@@ -19,3 +19,5 @@ Read validates lengths, version, slot, ranges, inventory, current location, prer
 ## Build and replay
 
 GNU Make 4.3+ tracks separate native, sanitizer and ARM objects. Use `./build.sh clean` if switching compilers, SDKs, flags or fonts. This keeps saves, local toolchains, captures and archives. Headless builds do not generate art. `./build.sh trace` derives the command stream and event index from the adventure test. The six columns are stick X, forward, held mask, pressed mask, turn and tilt. The last two may be omitted. `./build.sh tour` checks the replay and creates a labeled contact sheet. Use `python3 tools/tour.py bridge tower` for a partial capture. Offscreen runs use disposable storage.
+
+Ground shading uses a separate ES2 material. The offline build surveys the actual C tree, house and road positions and paints a 1024-square RGB565 map in world coordinates. It occupies 2 MiB on disk before compression and about 2.67 MiB with mipmaps on a driver that retains 565. Contact shadows and footsteps use the same triangular height function as this surface. This bake covers the starting valley only.

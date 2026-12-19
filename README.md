@@ -8,7 +8,9 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Watch the original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.2** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, enter a buried chamber, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, a tea recipe and a cottage with storage, two decor choices and a garden.
+**Preview 0.3** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, enter a buried chamber, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, a tea recipe and a cottage with storage, two decor choices and a garden.
+
+![The road to Orrin](docs/shots/laneway.png)
 
 ## Play the development preview
 
@@ -29,7 +31,7 @@ Use Left and Right in the journal to switch between quests, gear and six skills.
 
 ![Optional hint in the journal](docs/shots/journal.png)
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.2 loads 0.1 profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.3 loads 0.1 and 0.2 profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

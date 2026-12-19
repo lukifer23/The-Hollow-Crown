@@ -12,33 +12,35 @@
     F(GetShaderInfoLog)                                                                            \
     F(CreateProgram)                                                                               \
     F(AttachShader)                                                                                \
-    F(BindAttribLocation) F(LinkProgram) F(GetProgramiv) F(DeleteShader) F(UseProgram)             \
-        F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) \
-            F(GetError) F(GenBuffers) F(BindBuffer) F(BufferData) F(GenTextures) F(BindTexture)    \
-                F(TexImage2D) F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer)               \
-                    F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer)                \
-                        F(RenderbufferStorage) F(FramebufferRenderbuffer)                          \
-                            F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable) \
-                                F(Disable) F(EnableVertexAttribArray) F(VertexAttribPointer)       \
-                                    F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram)      \
-                                        F(DeleteBuffers) F(DeleteTextures) F(DeleteFramebuffers)   \
-                                            F(DeleteRenderbuffers)
+    F(BindAttribLocation)                                                                          \
+    F(LinkProgram)                                                                                 \
+    F(GetProgramiv) F(DeleteShader) F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString)  \
+        F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) F(BindBuffer)         \
+            F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D)            \
+                F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)     \
+                    F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)                 \
+                        F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport)           \
+                            F(ClearColor) F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray) \
+                                F(VertexAttribPointer) F(DrawArrays) F(BlendFunc) F(ReadPixels)    \
+                                    F(DeleteProgram) F(DeleteBuffers) F(DeleteTextures)            \
+                                        F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], sheet[];
+extern unsigned char sky[], sheet[], meadow[];
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
 V eye;
 float yaw, pitch, day;
 Vertex verts[90000];
 int nv;
-static GLuint worldP, quadP, atlas, view, skytex, depth, fbo, land;
+static GLuint worldP, soilP, groundtex, quadP, atlas, view, skytex, depth, fbo, land;
 static int width;
 typedef struct {
     int start, count;
     float x, z;
 } Cell;
-static Cell cells[68];
+enum { CHUNKS = 64, INDOORS = CHUNKS, MONUMENTS = INDOORS + HOME, GROUND = MONUMENTS + 1 };
+static Cell cells[GROUND + CHUNKS];
 // Preserve tree spans inside a cell so foliage between camera and player
 // can be omitted without resubmitting a buffer or cutting a hole in terrain.
 typedef struct {
@@ -125,14 +127,25 @@ bool renderer(void) {
     GetShaderPrecisionFormat(GL_FRAGMENT_SHADER, GL_MEDIUM_FLOAT, range, &prec);
     fprintf(stderr, "%s | %s | texture %d mediump %d\n", GetString(GL_RENDERER),
             GetString(GL_VERSION), max, prec);
-    worldP = program(
+    if (max < 1024) {
+        fprintf(stderr, "The landscape needs 1024-pixel textures.\n");
+        return false;
+    }
+    const char *vs =
         "attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog;varying lowp vec4 tint;"
+        "varying mediump vec2 uv;varying lowp vec4 haze;"
         "void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
         "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.007-0."
         "56,z);"
-        "vec3 lit=mix(color.rgb*vec3(.42,.52,.78),color.rgb,cam.w);"
-        "tint=vec4(mix(lit,fog.rgb,smoothstep(fog.w*.25,fog.w,z)),color.a);}",
-        "precision mediump float;varying lowp vec4 tint;void main(){gl_FragColor=tint;}");
+        "uv=(pos.xz+vec2(64.,40.))/128.;"
+        "haze=vec4(fog.rgb,smoothstep(fog.w*.25,fog.w,z));"
+        "tint=vec4(mix(color.rgb*vec3(.42,.52,.78),color.rgb,cam.w),color.a);}";
+    worldP = program(vs, "precision mediump float;varying lowp vec4 tint,haze;void main(){"
+                         "gl_FragColor=vec4(mix(tint.rgb,haze.rgb,haze.a),tint.a);}");
+    soilP =
+        program(vs, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
+                    "uniform sampler2D tex;void main(){lowp vec3 c=texture2D(tex,uv).rgb*tint.rgb;"
+                    "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
     quadP =
         program("attribute vec4 pos;attribute vec4 color;varying mediump vec2 uv;varying lowp vec4 "
                 "tint;void "
@@ -143,6 +156,18 @@ bool renderer(void) {
                 "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),t.a);}");
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
     texture(&skytex, 1024, 256, GL_RGB, sky);
+    GenTextures(1, &groundtex);
+    BindTexture(GL_TEXTURE_2D, groundtex);
+    TexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 1024, 1024, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, meadow);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    GenerateMipmap(GL_TEXTURE_2D);
+    if (GetError() != GL_NO_ERROR) {
+        fprintf(stderr, "Landscape texture failed\n");
+        return false;
+    }
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
     resize(320);
@@ -152,16 +177,19 @@ bool renderer(void) {
     Vertex *all = malloc(600000 * sizeof(Vertex));
     if (!all)
         return false;
-    for (int i = 0; i < 68; i++) {
-        int x = i % 8 * 16 - 64, z = i / 8 * 16 - 40;
+    for (int i = 0; i < COUNT(cells); i++) {
+        int row = i < GROUND ? i : i - GROUND;
+        int x = row % 8 * 16 - 64, z = row / 8 * 16 - 40;
         nv = 0;
         offset = total;
-        if (i < 64)
+        if (i < CHUNKS)
             terrain(x, z);
-        else if (i == 67)
+        else if (i >= GROUND)
+            soil(x, z);
+        else if (i == MONUMENTS)
             buildLandmarks();
         else
-            room(i - 63);
+            room(i - INDOORS + 1);
         if (nv + total > 600000) {
             fprintf(stderr, "Static budget exceeded\n");
             free(all);
@@ -268,6 +296,42 @@ void logo(void) {
         sprite(64 + i * 2, 39 + i * 3, 512, 100, 0, 312 / 512.f, 1, 100 / 512.f,
                i ? 0x142337 : 0xffe9af, 255);
 }
+static void cameraUniforms(GLuint id, int a) {
+    UseProgram(id);
+
+    float s = sinf(yaw), c = cosf(yaw);
+    Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
+    Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
+    float f = .32f + .68f * day;
+    Uniform4f(GetUniformLocation(id, "fog"), a ? .12f : .73f * f, a ? .11f : .82f * f,
+              a ? .2f : .85f * f, a ? 32 : 76);
+}
+// Join adjacent visible ranges and split only at a skipped tree. The
+// ground and the scenery have identical chunk order but different shaders.
+static void submitCells(int base, const bool *visible, const Span *skip, int skips) {
+    int i = 0, j = 0;
+    while (i < CHUNKS) {
+        if (!visible[i]) {
+            i++;
+            continue;
+        }
+        int start = cells[base + i].start;
+        int end = start;
+        do {
+            end += cells[base + i].count;
+            i++;
+        } while (i < CHUNKS && visible[i]);
+        while (j < skips && skip[j].start < end) {
+            if (skip[j].start >= start) {
+                batch(start, skip[j].start - start);
+                start = skip[j].end;
+            }
+            j++;
+        }
+        batch(start, end - start);
+    }
+}
+
 void frame(Game *g) {
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     Game preview;
@@ -315,17 +379,24 @@ void frame(Game *g) {
             Disable(GL_BLEND);
         }
     }
-    UseProgram(worldP);
-    Enable(GL_DEPTH_TEST);
     float s = sinf(yaw), c = cosf(yaw);
-    Uniform4f(GetUniformLocation(worldP, "cam"), eye.x, eye.y, eye.z, day);
-    Uniform4f(GetUniformLocation(worldP, "rot"), s, c, sinf(pitch), cosf(pitch));
-    float f = .32f + .68f * day;
-    Uniform4f(GetUniformLocation(worldP, "fog"), a ? .12f : .73f * f, a ? .11f : .82f * f,
-              a ? .2f : .85f * f, a ? 32 : 76);
+    Enable(GL_DEPTH_TEST);
     BindBuffer(GL_ARRAY_BUFFER, land);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
+    bool visible[CHUNKS];
+    if (!a) {
+        for (int i = 0; i < CHUNKS; i++) {
+            Cell b = cells[i];
+            float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
+            visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f + 22;
+            stats.cells += visible[i];
+        }
+        cameraUniforms(soilP, a);
+        BindTexture(GL_TEXTURE_2D, groundtex);
+        submitCells(GROUND, visible, NULL, 0);
+    }
+    cameraUniforms(worldP, a);
     Span skip[16];
     int skips = 0;
     if (!a && g->page > CREATE)
@@ -336,20 +407,12 @@ void frame(Game *g) {
                 fabsf(x * c - z * s) < .42f + 2.28f * t.size)
                 skip[skips++] = spans[i];
         }
-    if (!a)
-        batch(cells[67].start, cells[67].count);
-    for (int i = a ? 63 + a : 0; i < (a ? 64 + a : 64); i++) {
-        Cell b = cells[i];
-        float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-        if (!a && (d < -14 || d > 88 || fabsf(x * c - z * s) > d * .82f + 22))
-            continue;
-        int start = b.start, end = start + b.count;
-        for (int j = 0; j < skips; j++)
-            if (skip[j].start >= start && skip[j].start < end) {
-                batch(start, skip[j].start - start);
-                start = skip[j].end;
-            }
-        batch(start, end - start);
+    if (!a) {
+        batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
+        submitCells(0, visible, skip, skips);
+    } else {
+        Cell b = cells[INDOORS + a - 1];
+        batch(b.start, b.count);
         stats.cells++;
     }
     BindBuffer(GL_ARRAY_BUFFER, 0);
@@ -388,6 +451,8 @@ void capture(const char *name) {
 }
 void shutdownGL(void) {
     DeleteProgram(worldP);
+    DeleteProgram(soilP);
+    DeleteTextures(1, &groundtex);
     DeleteProgram(quadP);
     DeleteBuffers(1, &land);
     DeleteTextures(1, &atlas);

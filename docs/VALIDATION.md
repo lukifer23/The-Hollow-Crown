@@ -44,3 +44,17 @@ A clean Git export of 0b00ef9 with explicit SDK/tool paths produced the identica
 Linux native and ASan/UBSan headless runs, SDL virtual controller and offscreen bridge/tower checks passed. The same simulation and migration assertions ran under qemu-arm-static. Includes every landmark, both quest tracks, map pinning, rank limits and effects, real v1 fixture upgrade, protected future records, interrupted writes and the save/restart/continue story. The ARM executable and package passed inspection (highest GLIBC 2.34). No physical run for this revision.
 
 On this host's NVIDIA offscreen driver at 480 wide, unpaced with dummy audio, the accelerated route recorded 1,411 play frames at median/p95/p99/worst 0.133/0.166/0.216/1.718 ms. Thirty transition frames measured 0.140/0.229/0.242/0.242 ms. First frame 105.31 ms, process high-water 135,300 KiB, maximum save 0.080 ms in temporary storage. The driver can queue work. These timings measure the host loop and submission.
+
+## 0.3 characters, camera and painted valley
+
+Desktop ASan and UBSan verified mesh bounds on 432 traveler poses and 20 resident models at two distances. Reviewed the movement frames and dialogue camera, first-person setting and character customization captures. The save/restart route now tests appearance as well. Native, sanitizer and ARM emulation runs found connected approaches for all 34 interactions on a half-metre grid. The ARM package passed ABI and checksum checks.
+
+NVIDIA offscreen, 480 wide, dummy audio, no pacing, 1,396 gameplay frames on the same command stream. Costs are host submissions. Ground rendering and actor visibility were measured in sequence.
+
+| Pass | Median tris | Median draws | Peak KiB | Median ms | p95 | p99 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Updated models | 25,329 | 26 | 135,860 | .157 | .259 | .296 | 1.348 |
+| RGB565 ground | 30,791 | 25 | 139,932 | .157 | .264 | .288 | 2.420 |
+| Ground culling, batched draws, actor culling | 19,849 | 14 | 139,236 | .096 | .198 | .222 | 4.018 |
+
+The last pass measured 34 transition frames at .134/.196/.218/.218 ms, first frame 80.95 ms, maximum temporary save .076 ms. The slowest play frame warrants monitoring. Of 26 paired screenshots, 22 were unchanged. Four changed in small distant wildlife areas. A read-only check on the GA36-MB A23 found the supervisor's application group populated. No on-device performance result for these changes yet.

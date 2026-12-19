@@ -30,6 +30,8 @@ int finishContacts(void);
 void buildLandmarks(void);
 void treerange(int i, int start);
 void terrain(int x, int z);
+void soil(int x, int z);
+bool inView(float x, float z, float radius);
 void room(int area);
 void hud(Game *g);
 void rect(int x, int y, int w, int h, Color c, int alpha);

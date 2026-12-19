@@ -124,6 +124,17 @@ static void towers(void) {
     taper(-3, 3.35, 1, 1.1, 1, .22, 10, 0xffd370);
     taper(-3, 4.8, 1, .48, .16, .9, 8, 0xf4a637);
 }
+void soil(int X, int Z) {
+    for (int x = X; x < X + 16; x += 2)
+        for (int z = Z; z < Z + 16; z += 2) {
+            if (dist(x, z - 25) > 79)
+                continue;
+            V a = land(x, z), b = land(x + 2, z), c = land(x + 2, z + 2), d = land(x, z + 2);
+            float k = clamp(.93f + .078f * (a.y - c.y), .64f, 1);
+            tri(a, b, c, shade(0xffffff, k));
+            tri(a, c, d, shade(0xffffff, k + .035f));
+        }
+}
 void terrain(int X, int Z) {
     seed = 333u + X * 11231u + Z * 7727u;
     for (int x = X; x < X + 16; x += 2)
@@ -131,13 +142,11 @@ void terrain(int X, int Z) {
             float r = dist(x, z - 25);
             if (r > 79)
                 continue;
-            Color green = r > 60 ? 0x416958 : abs(z - 28) < 5 ? 0xb4a279 : 0x81a854;
-            V a = land(x, z), b = land(x + 2, z), c = land(x + 2, z + 2), d = land(x, z + 2);
-            float k = .9f + .16f * randf() + .06f * (a.y - b.y);
-            tri(a, b, c, shade(green, k));
-            tri(a, c, d, shade(green, k + .05));
             if (r < 58 && fabsf(x - road(z)) > 2.1f && abs(z - 28) > 4) {
                 float u = x + randf() * 2, v = z + randf() * 2, y = ground(u, v) - .055;
+                if (fabsf(u - road(v)) < 2.19f ||
+                    (fabsf(u) < 14 && v > -18 && v < 21 && (int)(randf() * 3)))
+                    continue;
                 for (int j = 0; j < 3; j++) {
                     float o = j * .13;
                     tri((V){u + o - .11, y, v}, (V){u + o + .09, y, v + .08},
@@ -189,18 +198,6 @@ void buildLandmarks(void) {
     box3(7.5, .3, 2.6, .59, .55, .42, 0x383148);
     box3(7.5, .8, 2.6, .83, .25, .42, 0x534456);
 
-    for (int j = -32; j < 65; j++) {
-        if (j >= 24 && j < 32)
-            continue;
-        float x = road(j), u = road(j + 1), w = 1.72 + .16 * sinf(j * 1.3);
-        V a = land(x - w, j), b = land(x + w, j), c = land(u + 1.9, j + 1),
-          d = land(u - 1.9, j + 1);
-        a.y += .061;
-        b.y += .061;
-        c.y += .061;
-        d.y += .061;
-        quad(a, b, c, d, shade(0xd4ad73, .97 + .05 * randf()));
-    }
     for (int j = -1; j <= 1; j += 2)
         for (int k = 0; k < 6; k++) {
             float x = j * .34f, z = 32.2f + k * .68f + j * .17f;

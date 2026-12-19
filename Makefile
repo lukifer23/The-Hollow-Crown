@@ -5,7 +5,8 @@ SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
 CHECKS := tests/adventure.c tests/journal.c tests/reach.c
 ALL := $(wildcard src/*/*.c)
-ART := build/width.h build/type.bin build/sky.bin
+TYPE := build/width.h build/type.bin build/sky.bin
+ART := $(TYPE) build/valley.bin
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
@@ -20,9 +21,15 @@ san_test := $(call debugobj,$(CORE) $(CHECKS))
 arm_test := $(call armobj,$(CORE) $(CHECKS))
 
 # Only GPU code consumes generated metrics. Simulation works without SDL and fonts.
-$(ART) &: tools/art.py tools/icons.py
+$(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
+build/survey: $(call native,src/game/world.c src/game/sites.c tools/survey.c)
+	$(CC) $(OPT) $^ -lm -o $@
+build/survey.txt: build/survey
+	$< >$@
+build/valley.bin: tools/paint.py build/survey.txt
+	python3 tools/paint.py
 build/people.h: tools/tailor.py tools/sculpt.py
 	python3 tools/tailor.py
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
@@ -45,7 +52,7 @@ build/san/%.o: %.c Makefile
 build/cross/%.o: %.c Makefile
 	@mkdir -p $(@D)
 	$(ARM) -MMD -MP -c "$<" -o "$@"
--include $(wildcard build/*/src/*/*.d build/*/tests/*.d)
+-include $(wildcard build/*/src/*/*.d build/*/tests/*.d build/*/tools/*.d)
 
 desktop: build/crown
 build/crown: $(native_game)
@@ -93,5 +100,5 @@ tour: desktop trace
 	python3 tools/tour.py
 clean:
 	rm -rf build/native build/san build/cross
-	rm -f build/crown build/adventure build/debug build/failures build/pad build/sanitize build/poses build/people.h $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/crown build/adventure build/debug build/failures build/pad build/sanitize build/poses build/people.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture tour

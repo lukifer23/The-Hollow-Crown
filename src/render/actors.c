@@ -1,5 +1,11 @@
 #include "rig.h"
 static V base;
+static float viewSin, viewCos;
+bool inView(float x, float z, float radius) {
+    float u = x - eye.x, v = z - eye.z;
+    float d = u * viewSin + v * viewCos;
+    return d > -radius && fabsf(u * viewCos - v * viewSin) < .85f * d + radius * 1.65f + 1.45f;
+}
 static float sn, cs;
 static void pivot(float x, float y, float z, float a) {
     base = (V){x, y, z};
@@ -41,6 +47,8 @@ static void diamond(float x, float y, float z, Color c) {
     taper(x, y + .31, z, .2, 0, .31, 4, c);
 }
 static void rabbit(float x, float y, float z, float a, float bounce) {
+    if (!inView(x, z, 1) || dist(eye.x - x, eye.z - z) > 30)
+        return;
     contact(FIELD, x, z, .3f, .34f, 146);
     pivot(x, y + bounce, z, a);
     part(0, .22, -.21, 0, .24, .19, .22, .16, 0xffdfb1);
@@ -86,6 +94,8 @@ void scene(Game *g) {
         facing = (g->showBack ? 0 : PI) - .44f;
     }
     bool portrait = portraitCamera(g);
+    viewSin = sinf(yaw);
+    viewCos = cosf(yaw);
     if (!portrait && dist(eye.x - p.x, eye.z - p.z) > 1.15) {
         contact(a, p.x, p.z, .57f, .426f, 176 - g->y * 77);
         traveler(g, (V){p.x, gy + g->y, p.z}, facing);
@@ -93,7 +103,7 @@ void scene(Game *g) {
     stats.actors = !portrait && dist(eye.x - p.x, eye.z - p.z) > 1.15;
     for (int i = 0; i < SITES; i++) {
         Site b = sites[i];
-        if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44)
+        if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
         if (i < TRACK) {
@@ -231,7 +241,7 @@ void scene(Game *g) {
         }
         for (int i = 0; i < nhouses; i++) {
             House b = houses[i];
-            if (dist(b.x - p.x, b.z - p.z) > 38)
+            if (dist(b.x - p.x, b.z - p.z) > 38 || !inView(b.x, b.z, 5))
                 continue;
             for (int j = 0; j < 4; j++) {
                 float k = fmodf(t + i + j, 4);
