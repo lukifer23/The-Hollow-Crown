@@ -10,3 +10,7 @@ mkdir "$d/village"
 build/adventure "$d/village" village route
 mv "$d/village/route" build/village.txt
 mv "$d/village/points.txt" build/village-points.txt
+mkdir "$d/lamp"
+build/adventure "$d/lamp" lamp route
+mv "$d/lamp/route" build/lamp.txt
+mv "$d/lamp/points.txt" build/lamp-points.txt

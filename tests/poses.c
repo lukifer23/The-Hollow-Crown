@@ -6,6 +6,14 @@
 #include <float.h>
 
 static int peak, poseIndex;
+static void creatureBounds(void) {
+    assert(nv > 600 && nv % 3 == 0 && nv < 6144);
+    for (int j = 0; j < nv; j++) {
+        Vertex v = verts[j];
+        assert(isfinite(v.x) && isfinite(v.y) && isfinite(v.z));
+        assert(fabsf(v.x) < 3 && fabsf(v.z) < 3 && v.y > -.07f && v.y < 3.33f);
+    }
+}
 static void bounds(void) {
     assert(nv > 300 && nv % 3 == 0 && nv < 6000);
     if (nv > peak)
@@ -54,4 +62,14 @@ int main(void) {
             bounds();
         }
     printf("PASS 20 villager and 432 traveler poses, peak %d triangles\n", peak / 3);
+    for (int i = 0; i < 120; i++) {
+        float t = i * .1123f;
+        nv = 0;
+        drake((V){0}, t, t, 1, i % 2, (i % 3) / 2.f);
+        creatureBounds();
+        nv = 0;
+        hare((V){0}, t, t, 1, t, (i % 5) / 4.f);
+        creatureBounds();
+    }
+    puts("PASS 240 companion poses");
 }

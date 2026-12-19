@@ -54,9 +54,11 @@ enum {
     ANGLING,
     PANTRY,
     WEAVING,
-    DRESSING
+    DRESSING,
+    NAMING
 };
-enum { QUESTS, PACK, SKILLS, BOOK_TABS };
+enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
+enum { HARE, BELLWING, PETS };
 enum { QUEST_COUNT = 2 };
 enum { UI = 1, BELL, STEEL, CHIME, HURT, MAGIC, FOOT, ROAR, SPLASH, BIRD };
 // These IDs are part of the persistent world format.
@@ -201,13 +203,25 @@ typedef struct {
     int coat, hair, skin, style;
 } Outfit;
 typedef struct {
+    bool active;
+    float x, z, yaw, phase, speed;
+    int stuck;
+} Buddy;
+typedef struct {
+    Point path[48];
+    int area, start, length;
+    Buddy pet[PETS];
+} Party;
+typedef struct {
+    Party party;
+    int naming, letter, nickname, respond;
     Outfit previous;
     Needlework loom;
     bool take;
     Rod rod;
     Camera view;
     bool tired, showBack;
-    int poseTime, tile;
+    int poseTime, tile, hatching;
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer;
@@ -260,6 +274,14 @@ Needlework decor(const Save *p);
 void openLoom(Game *g);
 void loomInput(Game *g, Cmd c);
 void dress(Game *g, bool accept);
+bool adopted(const Save *p, int kind);
+bool following(const Save *p, int kind);
+bool watchesTown(const Save *p);
+int bond(const Save *p, int kind);
+int petName(const Save *p, int kind);
+void nameText(int name, char *buf);
+void handleFriends(Game *g, Cmd c);
+void follow(Game *g);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
 void enter(Game *g, int area, float x, float z);

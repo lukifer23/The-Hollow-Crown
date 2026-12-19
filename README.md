@@ -27,7 +27,7 @@ On a controller use both sticks, A to confirm, B to dodge or cancel, X to attack
 
 ## Plan your trip
 
-Use Left and Right in the journal to switch between quests, gear and six skills. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare and equip it. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
+Use Left and Right in the journal to switch between quests, gear, skills and Friends. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare and equip it. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
 
 Vico trades by the striped awning. Press Left or Right at the stall to buy or sell. At the Copper Kettle, walk to the fire to brew tea, prepare honey cordial or cook a trout supper. Gather wild honey and blue sky glass or buy them with coins. Ask Talla about upgrades after collecting your gear.
 
@@ -49,6 +49,14 @@ The Hush Below connects four chambers. Listen at the well and explore both wings
 ![Singing Rill](docs/shots/rill.png)
 ![Light path in the archive](docs/shots/archive.png)
 
+## A friend for the road
+
+Open the journal and press Left for Friends. Up and Down switch between Reed and Cinder. Use A to invite a friend along or ask them to rest. X gives Reed a starbloom or Cinder a trout. Each heart helps restore stamina or mana. Friends keep their hearts between visits. Choose Y to give your friend a nickname, up to six letters. Use A for a letter, X to erase and Y to keep the name. Clear the name to go back to the original.
+
+If Cinder stays at the bell, the hatchling guards the town and restores health and mana nearby. Give treats near the bell. The choice at the nest is permanent for this traveler.
+
+![Crossing the bridge with Cinder](docs/shots/friends.png)
+
 ## Saving
 
 Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.5 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
@@ -63,6 +71,7 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
 python3 tools/tour.py --route village --out build/village
+python3 tools/tour.py --route lamp --out build/lamp
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot

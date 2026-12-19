@@ -66,7 +66,12 @@
     F(140, steps, 9)             \
     F(141, mirrors, 31)          \
     F(142, seals, 3)             \
-    F(143, histories, 3)
+    F(143, histories, 3)         \
+    F(150, rabbitName, 321272406) \
+    F(151, drakeName, 321272406) \
+    F(152, rabbitBond, 5)        \
+    F(153, drakeBond, 5)         \
+    F(154, resting, 3)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

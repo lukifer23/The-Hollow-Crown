@@ -1,0 +1,141 @@
+"""Original bind-space creatures of Hearthvale. +Z is the nose."""
+from math import cos, sin, tau
+from sculpt import Mesh, export
+
+
+def barrel(m, bone, paint, n, *rows, caps="bt"):
+    """Sections running from tail to nose (z, width, height, center y, center x)."""
+    loops=[]
+    for row in rows:
+        z,w,h,y,x=(*row,0)[:5]
+        loops.append([(x+w*cos(tau*j/n),y+h*sin(tau*j/n),z) for j in range(n)])
+    m.loft(bone,paint,loops,caps)
+
+
+def eyes(m, x, y, z, sx, sy, pupil="ONYX", rim="AMBER"):
+    # Layered gemstone iris with a very dark rim and a point of skylight.
+    for j in (-1,1):
+        for k,(width,color) in enumerate(((1.25,"ONYX"),(1.07,rim),(.814,pupil),(.291,"GLINT"))):
+            def point(a):
+                u=width*sx*cos(a)
+                h=width*sy*sin(a)
+                return (j*x+u-(.029 if k==3 else 0),
+                        y+h+(.035 if k==3 else 0),
+                        z+.012*k+(.026 if k==3 else 0)-j*u*.53)
+            m.poly("SKULL",color,*(point(a*tau/9) for a in range(9)),light=12 if k==3 else 9)
+
+
+def cinder():
+    """A bellwing. Petal-shaped ears, two-tone gilded pinions and a tail lantern."""
+    m=Mesh("bellwing")
+    barrel(m,"BODY","HIDE",8,(-.59,.141,.116,.665),(-.321,.339,.314,.676),
+           (.064,.333,.339,.694),(.309,.311,.324,.759),(.469,.223,.212,.843))
+    m.profile("BODY",["HIDE","RIDGE","HIDE"],8,
+              (.716,.324,.269,0,.249),(.977,.266,.223,0,.353),
+              (1.139,.198,.18,0,.4),(1.259,.229,.192,0,.447),caps="t")
+    # Throat and belly scales
+    for y,x,z,r in [(.754,0,.46,.183),(.943,0,.534,.194),(1.119,0,.549,.144)]:
+        m.poly("BODY","CREST",(x-r,y+.104,z+.035),(x,y+.141,z+.103),(x+r,y+.104,z+.035),
+               (x+r*.74,y-.068,z-.02),(x,y-.154,z+.11),(x-r*.74,y-.068,z-.02),light=10)
+    m.profile("SKULL",["BELLY","HIDE","HIDE","RIDGE"],10,
+              (1.065,.218,.248,0,.527),(1.151,.382,.357,0,.512),
+              (1.428,.421,.383,0,.464),(1.592,.337,.286,0,.438),
+              (1.679,.211,.176,0,.42),caps="bt")
+    barrel(m,"SKULL",["HIDE","BELLY"],8,
+           (.714,.248,.151,1.204),(.962,.193,.123,1.223),(1.043,.122,.084,1.235))
+    m.profile("JAW","BELLY",7,(1.044,.138,.17,0,.816),(1.106,.205,.221,0,.801),
+              (1.145,.184,.259,0,.78),caps="bt")
+    m.stem("JAW","ONYX",(-.157,1.145,.971),(.157,1.145,.971),.014,.014,4)
+    eyes(m,.208,1.383,.801,.098,.121,rim="AMBER")
+    for index,j in enumerate((-1,1)):
+        m.stem("SKULL","ONYX",(.078*j,1.275,1.022),(.084*j,1.291,1.049),.016,.021,5,caps="t")
+        m.stem("SKULL","CREST",(.237*j,1.528,.329),(.409*j,1.873,.023),.112,.04,6)
+        m.stem("SKULL","AMBER",(.409*j,1.873,.023),(.404*j,1.941,-.039),.046,0,6)
+        ear=f"FAN{index}"
+        m.poly(ear,"RIDGE",(j*.338,1.47,.516),(j*.682,1.693,.17),
+               (j*.497,1.369,.202),(j*.389,1.319,.441))
+        m.poly(ear,"MEMBRANE",(j*.374,1.441,.496),(j*.646,1.654,.212),
+               (j*.468,1.398,.282))
+        m.stem("SKULL","RIDGE",(j*.172,1.531,.799),(j*.334,1.562,.657),.047,.021)
+        for k in range(3):
+            m.stem("SKULL","CREST",(j*(.292+k*.033),1.28-k*.021,.683-k*.087),
+                   (j*(.31+k*.039),1.305-k*.021,.709-k*.087),.025,.024,4,caps='t')
+        for back in (0,1):
+            bone=f"LEG{back*2+index}"
+            x=j*(.219+back*.02)
+            z=.243-back*.572
+            m.stem(bone,"HIDE",(x,.641,z),(x*1.164,.341,z-.072),.121,.073,6,caps="b")
+            barrel(m,bone,"RIDGE",6,(z-.194,.068,.071,.32,x*1.164),
+                   (z-.014,.115,.096,.293,x*1.164),(z+.118,.086,.058,.32,x*1.164))
+            for k in (-1,1):
+                m.stem(bone,"CREST",(x*1.164+k*.042,.32,z+.078),
+                       (x*1.164+k*.061,.297,z+.201),.042,0,4)
+        upper,lower=f"SAIL{index}",f"TIP{index}"
+        root=(.211*j,.896,.149)
+        elbow=(.849*j,1.468,.123)
+        first=(.717*j,.866,-.577)
+        m.stem(upper,"RIDGE",root,elbow,.1,.064,6,caps="bt")
+        m.poly(upper,"SAFFRON",root,elbow,first,(.181*j,.804,-.396),light=10)
+        m.stem(upper,"CREST",elbow,(.869*j,1.697,.139),.063,0,5)
+        # The moving wingtip meets a rigid spar. Its trailing edge is scalloped.
+        tips=[first,(1.191*j,.72,-.867),(1.319*j,.974,-.654),
+              (1.62*j,.901,-.74),(1.636*j,1.217,-.415),(1.927*j,1.366,-.327),
+              (1.634*j,1.58,-.123),(1.134*j,1.628,.051)]
+        for i,(a,b) in enumerate(zip(tips,tips[1:])):
+            m.poly(lower,"MEMBRANE" if i%2 else "SAFFRON",elbow,a,b,light=6+i)
+            if i%2==0:
+                m.stem(lower,"CREST",elbow,b,.033,.009,4)
+        m.stem(lower,"RIDGE",elbow,tips[-1],.069,.047,5)
+        m.stem(lower,"RIDGE",tips[-1],tips[-2],.049,.031,5)
+        m.stem(lower,"RIDGE",tips[-2],tips[-3],.033,0,5)
+    for i in range(3):
+        z=.36-.131*i
+        m.stem("SKULL","AMBER",(0,1.567-i*.04,z),(.005,1.816-i*.058,z-.143),.097,0,5)
+    for i in range(4):
+        z=.05-i*.13
+        m.stem("BODY","AMBER",(0,.961-i*.028,z),(0,1.153-i*.039,z-.132),.071,0,5)
+    tail=[(0,.67,-.443),(0,.644,-.881),(0,.75,-1.237),(0,.845,-1.56)]
+    for i,(a,b) in enumerate(zip(tail,tail[1:])):
+        m.stem(f"TENDRIL{i}","HIDE",a,b,.159-.044*i,.119-.044*i,7)
+    barrel(m,"TENDRIL2",["AMBER","SAFFRON","CREST"],6,
+           (-1.891,0,0,.941),(-1.733,.098,.131,.881),
+           (-1.554,.074,.111,.847),(-1.513,.038,.041,.84))
+    return m
+
+
+def reed():
+    m=Mesh("riverHare")
+    barrel(m,"BODY",["RIDGE","HIDE","HIDE"],8,
+           (-.342,.089,.126,.243),(-.219,.226,.235,.269),
+           (.005,.206,.211,.248),(.199,.143,.147,.263))
+    m.profile("SKULL",["BELLY","HIDE","HIDE"],9,(.215,.123,.123,0,.278),
+              (.308,.198,.186,0,.279),(.482,.184,.158,0,.259),
+              (.572,.118,.098,0,.228),caps="bt")
+    eyes(m,.103,.406,.416,.04,.049,rim="RIDGE")
+    m.profile("BODY","RIDGE",8,(.204,.154,.154,0,.16),
+              (.25,.184,.183,0,.154),(.292,.167,.14,0,.131))
+    for n,j in enumerate((-1,1)):
+        ear=f"FAN{n}"
+        m.profile(ear,"HIDE",6,(.44,.048,.045,.096*j,.217),
+                  (.799,.082,.057,.142*j,.083),(.956,.043,.036,.154*j,.042),
+                  (.984,0,0,.157*j,.041),caps="b")
+        m.poly(ear,"MEMBRANE",(.095*j,.54,.236),(.203*j,.803,.117),
+               (.156*j,.944,.084),(.081*j,.796,.118),light=10)
+        barrel(m,"SKULL","BELLY",6,(.401,.061,.058,.317,j*.047),
+               (.484,.058,.047,.313,j*.043),(.507,.027,.026,.316,j*.041))
+        m.profile(f"LEG{n+2}","HIDE",6,(.042,.089,.14,j*.173,-.131),
+                  (.19,.117,.158,j*.177,-.156),(.314,.082,.091,j*.171,-.184),
+                  (.345,.046,.062,j*.153,-.197),caps="t")
+        for k in (0,1):
+            m.profile(f"LEG{n+k*2}","BELLY",6,(.015,.071,.115,j*(.1+.084*k),.153-.203*k),
+                     (.061,.079,.119,j*(.1+.084*k),.151-.204*k),
+                     (.132,.054,.076,j*(.1+.084*k),.119-.233*k),caps="bt")
+    m.poly("SKULL","MEMBRANE",(-.029,.349,.51),(.029,.349,.51),(0,.318,.519),light=12)
+    barrel(m,"BODY","BELLY",6,(-.481,.039,.044,.328),(-.395,.108,.106,.32),
+           (-.294,.064,.093,.298))
+    m.stem("BODY","AMBER",(0,.173,.311),(0,.19,.341),.048,.051,6,caps="bt")
+    return m
+
+
+if __name__=="__main__":
+    export("bestiary.h",[cinder(),reed()])

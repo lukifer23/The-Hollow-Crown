@@ -20,5 +20,7 @@ void landFish(void);
 void marketWalk(void);
 void throughTheWell(bool reverse);
 void hushChecks(void);
+void friendsChecks(void);
+void lampWalk(void);
 bool startRecording(const char *filename);
 void stopRecording(void);

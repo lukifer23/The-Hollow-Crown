@@ -1,0 +1,129 @@
+#include "interface.h"
+#include "rig.h"
+
+bool visiting(const Game *g) {
+    return g->page == NAMING || (g->page == BOOK && g->bookTab == FRIENDS);
+}
+void portraitPet(Game *g) {
+    int k = g->row;
+    float t = g->poseTime * DT;
+    eye = (V){.732f, 1.486f, -2.911f};
+    pitch = .159f;
+    yaw = 0;
+    furnishings(g);
+    if (!adopted(&g->p, k))
+        return;
+    float angle = PI - .371f + .19f * sinf(t * 1.712f);
+    V v = {-.462f, 0, 0};
+    contact(HOME, v.x, v.z, .611f, .439f, 144);
+    if (k == HARE) {
+        float h = g->respond ? fabsf(sinf(g->respond * .095f)) : 0;
+        v.y = .025f;
+        hare(v, angle, t, 1.62f, PI * .5f, h);
+    } else {
+        float call = g->respond ? .727f + .242f * sinf(t * 9) : .083f;
+        v.y = .357f + .194f * call;
+        drake(v, angle, t, .579f, .495f, call);
+    }
+    stats.actors++;
+}
+void partyMembers(Game *g) {
+    float t = g->poseTime * DT;
+    for (int k = 0; k < PETS; k++) {
+        const Buddy *b = g->party.pet + k;
+        float d = dist(b->x - eye.x, b->z - eye.z);
+        if (!b->active || d < 1.173f || d > 32 || !inView(b->x, b->z, 1.32f))
+            continue;
+        float y = surface(g->p.area, b->x, b->z);
+        if (k == HARE) {
+            contact(g->p.area, b->x, b->z, .31, .379, 170);
+            hare((V){b->x, y + .018f, b->z}, b->yaw, t, .864f, b->phase,
+                 clamp(b->speed * .406f, 0, 1));
+        } else {
+            bool bell = g->p.area == FIELD && !following(&g->p, k);
+            if (!bell)
+                contact(g->p.area, b->x, b->z, .61, .492, 99);
+            float h = bell ? 5.989f : following(&g->p, k) ? 1.108f : .381f;
+            drake((V){b->x, y + h + .109f * sinf(t * 3.92f), b->z}, b->yaw, t,
+                  .516f + .027f * g->p.drakeBond, 1, 0);
+        }
+        stats.actors++;
+    }
+}
+
+static void namePanel(Game *g) {
+    rect(0, 0, 640, 480, INK, 139);
+    panel(67, 43, 506, 396);
+    label(-320, 62, 1, GOLD, "A name for %s", g->naming ? "Cinder" : "Reed");
+    char name[7];
+    nameText(g->nickname, name);
+    for (int i = 0; i < 6; i++) {
+        int x = 161 + 54 * i;
+        rect(x, 115, 48, 44, i == (int)strlen(name) ? SELECTED : 0x22314a, 255);
+        if (i < (int)strlen(name))
+            label(-x - 24, 119, 1, CREAM, "%c", name[i]);
+    }
+    label(-320, 169, 0, MUTED, "An empty name restores the original.");
+    for (int i = 0; i < 27; i++) {
+        int x = 91 + (i % 9) * 51, y = 213 + (i / 9) * 48;
+        bool hot = i == g->letter;
+        rect(x, y, 47, 43, hot ? SELECTED : 0x22314a, 255);
+        if (hot)
+            rect(x, y, 47, 3, GOLD, 255);
+        if (i == 26)
+            icon(x + 9, y + 7, 29, I_CHECK, TEAL);
+        else
+            label(-x - 23, y + 8, 0, hot ? GOLD : CREAM, "%c", 'A' + i);
+    }
+    label(-320, 380, 0, CREAM, "A   Add     X   Erase     Y   Keep     B   Back");
+}
+
+void friendPanel(Game *g) {
+    if (g->page == NAMING) {
+        namePanel(g);
+        return;
+    }
+    int k = g->row;
+    Save *p = &g->p;
+    bool known = adopted(p, k);
+    bool guard = k == BELLWING && watchesTown(p);
+    int treat = k == HARE ? STARBLOOM : TROUT;
+    int hearts = bond(p, k);
+    char name[7];
+    nameText(petName(p, k), name);
+    panel(288, 86, 328, 371);
+    label(-452, 100, 0, TEAL, "Up / Down    %s", k ? "Bellwing" : "Rabbit");
+    label(-452, 133, 1, GOLD, "%s", known ? *name ? name : k ? "Cinder" : "Reed" : "A new friend");
+    if (!known) {
+        paragraph(k ? "A tiny voice in the darkness. Where did the bell's echo go?"
+                    : "Len's rabbit knows how to mend the old lamps. Look along the river.",
+                  313, 197, 283, CREAM);
+        label(313, 359, 0, TEAL, "A   Follow the story");
+        label(313, 406, 0, MUTED, "B   Close");
+        return;
+    }
+    for (int i = 0; i < 5; i++)
+        icon(352 + 41 * i, 174, 33, I_HEART, i < hearts ? RUST : 0x475772);
+    const char *skill = k == HARE ? "Helps you catch your breath."
+                        : guard   ? "Restores health near the bell."
+                                  : "Speeds up mana recovery.";
+    paragraph(hearts ? skill : "Give a treat to earn a heart.", 306, 212, 294, CREAM);
+    if (g->notice)
+        label(-451, 268, 0, GOLD, "%s", g->msg);
+    else
+        label(-451, 268, 0, TEAL, "%s",
+              guard             ? "Keeping the village warm"
+              : following(p, k) ? "Traveling together"
+                                : "Resting in Hearthvale");
+    rect(304, 301, 297, 1, GOLD, 125);
+    if (guard)
+        label(309, 314, 0, MUTED, "Guards the bell");
+    else
+        label(309, 314, 0, CREAM, "A   %s", following(p, k) ? "Rest in town" : "Come with me");
+    if (hearts >= 5)
+        label(309, 346, 0, CREAM, "X   Play");
+    else
+        label(309, 346, 0, CREAM, "X   Give %s    %d", item(treat)->name, stock(p, treat));
+    label(309, 378, 0, CREAM, "Y   Choose a nickname");
+    label(309, 413, 0, MUTED, "B   Close");
+}

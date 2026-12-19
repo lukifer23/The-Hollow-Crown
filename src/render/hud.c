@@ -195,6 +195,9 @@ void hud(Game *g) {
     case SUPPLIES:
         drawShop(g);
         break;
+    case NAMING:
+        friendPanel(g);
+        break;
     case BOOK:
     case MAP:
         drawJournal(g);
@@ -302,12 +305,17 @@ void hud(Game *g) {
         break;
     }
     case CHOICE:
-        panel(60, 218, 520, 217);
-        label(-320, 237, 1, GOLD, "A dragon called Cinder");
+        if (g->hatching) {
+            rect(187, 426, 266, 35, INK, 214);
+            label(-320, 431, 0, CREAM, "A   Skip      B   Step back");
+            break;
+        }
+        panel(60, 248, 520, 217);
+        label(-320, 267, 1, GOLD, "A dragon called Cinder");
         wrap("A voice like a tiny bell. 'Will you take me with you? Or shall I warm your village?'",
-             82, 282, 45);
-        row(g, 0, 79, 343, 482, "Travel with me");
-        row(g, 1, 79, 385, 482, "Watch over Brindlewick");
+             82, 312, 45);
+        row(g, 0, 79, 373, 482, "Travel with me");
+        row(g, 1, 79, 415, 482, "Watch over Brindlewick");
         break;
     }
     if (g->notice && (g->page == PLAY || g->page == PAUSE || g->page == TITLE)) {

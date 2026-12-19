@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Ibuil
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c
+CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
 ART := $(TYPE) build/valley.bin
@@ -32,6 +32,9 @@ build/valley.bin: tools/paint.py build/survey.txt
 	python3 tools/paint.py
 build/people.h: tools/tailor.py tools/sculpt.py
 	python3 tools/tailor.py
+build/bestiary.h: tools/bestiary.py tools/sculpt.py
+	python3 tools/bestiary.py
+build/native/src/render/beasts.o build/san/src/render/beasts.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
 build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
 build/native/art.o: src/render/assets.S $(ART)
@@ -99,6 +102,7 @@ capture: desktop trace
 tour: desktop trace
 	python3 tools/tour.py
 clean:
+	rm -f build/bestiary.h
 	rm -rf build/native build/san build/cross
 	rm -f build/crown build/adventure build/debug build/failures build/pad build/sanitize build/poses build/people.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture tour

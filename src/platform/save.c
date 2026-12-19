@@ -29,7 +29,9 @@ bool valid(const Save *p) {
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
 #undef CHECK
-    if ((p->seals & RIVER_KEY && p->steps != RILL_COUNT) ||
+    if ((!(p->flags & REED) && (p->rabbitName || p->rabbitBond || (p->resting & 1))) ||
+        (!(p->flags & HATCH) && (p->drakeName || p->drakeBond || (p->resting & 2))) ||
+        (p->seals & RIVER_KEY && p->steps != RILL_COUNT) ||
         (p->seals & LIGHT_KEY && !traceLight(p->mirrors).lit) ||
         (p->area >= HUSH && !(p->flags & OPEN)) || (p->quick && !edible(p->quick)) ||
         ((p->upgrades || (p->flags & FORGED)) && !(p->flags & ARMED)))

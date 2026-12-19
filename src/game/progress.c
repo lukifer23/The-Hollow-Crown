@@ -72,7 +72,7 @@ const Landmark landmarks[] = {
     {256, STRANGER, "Veil's hollow", "Ask the stranger why the old kings needed a crown."},
     {512, CHEST, "A hidden cache", "Somebody left their travel money here in a hurry."},
     {1024, TOWER, "The watchtower", "A blue light still shines over the old imperial road."},
-    {2048, COTTAGE, "Hillside cottage", "A garden, a tea cupboard and a warm bed for a traveler."},
+    {2048, COTTAGE, "Hillside cottage", "A garden, a pantry and a warm bed for a traveler."},
     {4096, HEALER, "Pear tree yard", "Ivi tends to wounded travelers for free."},
     {8192, SAGE, "Clockmaker hill", "Una reads the signs on the imperial clocks."}};
 const int nlandmarks = COUNT(landmarks);

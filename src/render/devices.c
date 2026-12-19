@@ -136,7 +136,7 @@ void devices(Game *g) {
             Site s = sites[n];
             bool lit = p->puzzle > i;
             Color c = lit ? MOONLIT : moon(i);
-            if (lit) {
+            if (lit && !(p->flags & BOSS)) {
                 dais(s.x, .037, s.z, 1.33f, .074, 14, MOONLIT);
                 limb((V){s.x, 1.191, s.z}, (V){0, 4.25, 13.164}, .025, .025, 4, c);
             }
@@ -144,7 +144,7 @@ void devices(Game *g) {
             wheel((V){s.x, 1.823f + .156f * sinf(t * 2.4f + i), s.z}, .674, .067, 16,
                   lit ? PEARL : BRONZE);
         }
-        rune(RUNE_SUN, (V){0, 4.25, 13.132}, 1.72, true, p->puzzle == 3 ? SUNLIT : BRONZE);
+        rune(RUNE_SUN, (V){0, 4.25, 13.132}, 1.72, true, p->puzzle == 3 && !(p->flags & BOSS) ? SUNLIT : BRONZE);
         break;
     }
     for (int i = 0; i < 34; i++) {

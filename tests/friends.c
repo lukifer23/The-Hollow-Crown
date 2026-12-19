@@ -1,0 +1,177 @@
+#include "pilot.h"
+
+static void friends(void) {
+    press(SELECT);
+    press(LEFT);
+    assert(g.page == BOOK && g.bookTab == FRIENDS);
+}
+
+static void feed(void) {
+    for (int i = 1; i <= 5; i++) {
+        press(X);
+        assert(bond(&g.p, g.row) == i && g.respond);
+    }
+    int n = stock(&g.p, g.row == HARE ? STARBLOOM : TROUT);
+    press(X);
+    assert(bond(&g.p, g.row) == 5 && stock(&g.p, g.row == HARE ? STARBLOOM : TROUT) == n);
+}
+
+void friendsChecks(void) {
+    char text[7];
+    nameText(321272406, text);
+    assert(!strcmp(text, "Zzzzzz"));
+    nameText(0, text);
+    assert(!*text);
+    Save both = {.x = 0,
+                 .z = -3.5f,
+                 .hp = 30,
+                 .flags = ARMED | REED | HATCH | BOSS | COMPANION | WOOD,
+                 .weapon = SWORD,
+                 .puzzle = 3,
+                 .herbs = 6,
+                 .fish = 6};
+    resume(&g, both);
+    friends();
+    assert(g.row == HARE);
+    feed();
+    press(Y);
+    assert(g.page == NAMING);
+    press(UP);
+    press(LEFT);
+    press(LEFT);
+    for (int i = 0; i < 8; i++)
+        press(A);
+    assert(g.nickname == 321272406);
+    press(X);
+    press(Y);
+    nameText(g.p.rabbitName, text);
+    assert(g.page == BOOK && !strcmp(text, "Zzzzz"));
+    press(A);
+    assert(!following(&g.p, HARE));
+    press(DOWN);
+    feed();
+    press(Y);
+    press(A);
+    press(RIGHT);
+    press(A);
+    press(Y);
+    nameText(g.p.drakeName, text);
+    assert(!strcmp(text, "Ab"));
+    press(B);
+    Save saved;
+    assert(load(g.slot, &saved) == SLOT_READY && saved.herbs == 1 && saved.fish == 1 &&
+           saved.rabbitBond == 5 && saved.drakeBond == 5 && saved.resting == 1 &&
+           saved.rabbitName == g.p.rabbitName && saved.drakeName == g.p.drakeName);
+    resume(&g, saved);
+    friends();
+    press(A);
+    press(B);
+    assert(following(&g.p, HARE) && following(&g.p, BELLWING));
+    g.mana = g.energy = 0;
+    cmd((Cmd){0});
+    assert(g.energy > .38f && g.mana > .22f);
+    go(0, 20);
+    go(0, 30);
+    go(-4, 33);
+    go(0, 33);
+    go(0, 20);
+    // Avoid cutting across the river, and regain the traveler after
+    // winding through houses and running against the town wall.
+    for (int i = 0; i < 3700; i++) {
+        cmd((Cmd){.z = .96f, .turn = .28f * sinf(i * .002f), .held = SPRINT});
+        for (int k = 0; k < PETS; k++) {
+            Buddy b = g.party.pet[k];
+            assert(b.active && isfinite(b.yaw) && !solid(FIELD, b.x, b.z, .171f));
+            assert(dist(g.p.x - b.x, g.p.z - b.z) < 10.84f);
+        }
+    }
+    both.flags &= ~COMPANION;
+    resume(&g, both);
+    assert(watchesTown(&g.p) && !following(&g.p, BELLWING));
+    friends();
+    press(DOWN);
+    press(A);
+    feed();
+    press(B);
+    assert(watchesTown(&g.p) && !following(&g.p, BELLWING));
+    for (int i = 0; i < 60; i++)
+        cmd((Cmd){0});
+    assert(g.p.hp == 37);
+    resume(&g, (Save){.hp = 100, .z = -3.5f});
+    friends();
+    press(A);
+    assert(g.page == PLAY && g.p.tracked == 1);
+    puts("PASS pet nicknames, treats, rest, movement, magic and bell healing");
+}
+
+void lampWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    friends();
+    mark("empty");
+    press(A);
+    go(4, -18);
+    use(HERB1);
+    go(0, -6);
+    go(-6, -4);
+    use(HERB2);
+    go(0, -4);
+    go(0, 19);
+    go(-2.2, 19);
+    use(SHEPHERD);
+    look(-10, 21, .128f);
+    go(-7.93f, 20.812f);
+    mark("collar");
+    use(BURROW);
+    assert(following(&g.p, HARE));
+    friends();
+    press(X);
+    mark("reed");
+    assert(g.p.rabbitBond == 1);
+    press(Y);
+    press(LEFT);
+    press(UP);
+    press(LEFT);
+    press(LEFT);
+    press(A);
+    press(DOWN);
+    press(RIGHT);
+    press(RIGHT);
+    press(A);
+    press(LEFT);
+    press(LEFT);
+    press(DOWN);
+    press(A);
+    press(Y);
+    assert(g.p.rabbitName != 0);
+    mark("named");
+    press(B);
+    go(-3.6, 21);
+    go(0, 20);
+    go(0, -8);
+    go(3.7, -8);
+    use(TRADER);
+    press(DOWN);
+    press(A);
+    assert(g.p.herbs == 1 && g.p.gold == 7);
+    press(B);
+    go(0, -6);
+    go(0, 20);
+    go(-10, 21);
+    go(-14, 17);
+    use(HERB3);
+    go(-19.63f, 19);
+    look(-21, 19, .028f);
+    use(LANTERN);
+    mark("beacon");
+    assert(g.p.flags & BEACON && g.p.gold == 25 && !g.p.weapon);
+    press(START);
+    press(UP);
+    press(A);
+    assert(g.page == TITLE);
+    init(&g);
+    press(A);
+    assert(g.page == PLAY && g.p.flags & BEACON && g.p.rabbitName && g.p.rabbitBond == 1 &&
+           g.party.pet[HARE].active);
+}

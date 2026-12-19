@@ -258,7 +258,16 @@ void journalInput(Game *g, Cmd c) {
     if (tab) {
         g->bookTab = (g->bookTab + BOOK_TABS + tab) % BOOK_TABS;
         g->hint = 0;
-        g->row = g->bookTab == QUESTS ? g->p.tracked : 0;
+        g->row = g->bookTab == QUESTS
+                     ? g->p.tracked
+                     : (g->bookTab == FRIENDS && !adopted(&g->p, HARE) && adopted(&g->p, BELLWING)
+                            ? BELLWING
+                            : 0);
+        g->notice = 0;
+        return;
+    }
+    if (g->bookTab == FRIENDS) {
+        handleFriends(g, c);
         return;
     }
     int n = g->bookTab == QUESTS ? QUEST_COUNT : g->bookTab == SKILLS ? SKILL_COUNT : 3;

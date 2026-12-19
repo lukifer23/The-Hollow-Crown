@@ -42,6 +42,7 @@ void resume(Game *g, Save p) {
                 .enemy = {{4, 46, (p.flags & WOOD) ? 0 : 60, 0, 0, 0, 0},
                           {0, 7, (p.flags & BOSS) ? 0 : 145, 0, 0, 0, 0}}};
     g->target = nearest(g);
+    follow(g);
     updateCamera(g, true);
 }
 void refreshSlots(Game *g) {
@@ -104,6 +105,10 @@ static void menu(Game *g, Cmd c) {
     g->sound = UI;
     if (g->page == PANTRY) {
         pantryInput(g, c);
+        return;
+    }
+    if (g->page == NAMING) {
+        handleFriends(g, c);
         return;
     }
     if (g->page == WEAVING) {
@@ -369,10 +374,22 @@ void step(Game *g, Cmd c) {
     g->sound = 0;
     if (g->saved)
         g->saved--;
+    if (g->respond)
+        g->respond--;
     if (g->notice)
         g->notice--;
     if (g->page == ANGLING) {
         angleLine(g, c);
+        return;
+    }
+    if (g->page == CHOICE && g->hatching) {
+        if (c.hit & B) {
+            g->hatching = 0;
+            g->page = PLAY;
+        } else if (c.hit & A)
+            g->hatching = 0;
+        else if (--g->hatching == 57)
+            g->sound = CHIME;
         return;
     }
     if (g->page != PLAY) {
@@ -402,9 +419,16 @@ void step(Game *g, Cmd c) {
         p->crop++;
     if (g->tick % 1800 == 0)
         g->save = 1;
-    if ((p->flags & BEACON) && !p->area && dist(p->x + 3, p->z - 1) < 9 && g->tick % 60 == 0 &&
-        p->hp < 100)
-        p->hp++;
+    if (!p->area && g->tick % 60 == 0) {
+        float bell = dist(p->x + 3, p->z - 1);
+        if (p->flags & BEACON && bell < 9 && p->hp < 100)
+            p->hp++;
+        if (watchesTown(p) && bell < 20) {
+            if (p->hp < 100)
+                p->hp = (int)fminf(p->hp + 2 + bond(p, BELLWING), 100);
+            g->mana = fminf(100, g->mana + 18);
+        }
+    }
     if (g->tick % 683 == 0 && !p->area)
         g->sound = BIRD;
     if (g->invul)
@@ -448,8 +472,8 @@ void step(Game *g, Cmd c) {
         if (g->energy <= 1)
             g->tired = true;
     } else
-        g->energy = fminf(100, g->energy + .24f);
-    g->mana = fminf(100, g->mana + .16f);
+        g->energy = fminf(100, g->energy + .24f + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
+    g->mana = fminf(100, g->mana + .16f + (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
     if (!g->attack && m > .1f)
         g->face = atan2f(x, z);
     if (c.held & L)
@@ -485,5 +509,6 @@ void step(Game *g, Cmd c) {
         interact(g, g->target);
     if (p->area != previousArea)
         g->target = nearest(g);
+    follow(g);
     updateCamera(g, p->area != previousArea);
 }

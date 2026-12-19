@@ -52,3 +52,7 @@ void limb(V a, V b, float r, float t, int n, Color c);
 Color shade(Color c, float k);
 
 void recordFrame(void);
+bool visiting(const Game *g);
+void portraitPet(Game *g);
+void partyMembers(Game *g);
+void friendPanel(Game *g);

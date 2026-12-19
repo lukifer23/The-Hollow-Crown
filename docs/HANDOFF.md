@@ -4,7 +4,7 @@ Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measure
 
 The 0.1 interactive preview is installed at /home/player/hollow-crown-preview on the development unit. The earlier preview is in hollow-crown-preview.previous. No shared menu changes. Recheck device identity and supervisor state before doing anything, especially if a player could be using it. Never automate input into a real profile. The test runner uses a temporary journal and the packaging script embeds its generated command trace alongside the executable.
 
-Main has a tabbed journal, optional hints, two trackable quests, skill training, a discovery map, v1 migration and a controller test page. The camera now supports both shoulder and first-person views. Character art uses a posed rig, and the road surface comes from the world survey. The village includes a fishery, a kitchen, a trading post, a forge and a cottage with a working loom, pantry and bed. The Hush Below has four rooms, two interlocking seals, independent shortcuts, maps and hidden records. See README for inputs.
+Main has a tabbed journal, optional hints, two trackable quests, skill training, a discovery map, v1 migration and a controller test page. The camera now supports both shoulder and first-person views. Character art uses a posed rig, and the road surface comes from the world survey. The village includes a fishery, a kitchen, a trading post, a forge and a cottage with a working loom, pantry and bed. The Hush Below has four rooms, two interlocking seals, independent shortcuts, maps and hidden records. Friends have a care page and nicknames. A hatching sequence leads to travel or bell healing. See README for inputs.
 
 Next work in priority order
 

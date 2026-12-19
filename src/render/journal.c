@@ -177,20 +177,24 @@ void drawJournal(Game *g) {
             valleyMap(g);
         return;
     }
-    panel(25, 19, 590, 443);
-    const char *names[] = {"Journal", "Pack", "Skills"};
-    const int icons[] = {I_BOOK, I_PACK, I_SPARK};
+    panel(25, 19, 590, g->bookTab == FRIENDS ? 62 : 443);
+    const char *names[] = {"Journal", "Pack", "Skills", "Friends"};
+    const int icons[] = {I_BOOK, I_PACK, I_SPARK, I_PAW};
     label(46, 45, 0, GOLD, "<");
     for (int i = 0; i < BOOK_TABS; i++) {
-        int x = 79 + i * 165;
+        int x = 73 + i * 127;
         bool hot = i == g->bookTab;
         Color tint = hot ? GOLD : MUTED;
         icon(x, 43, 26, icons[i], tint);
         label(x + 33, 43, 0, tint, "%s", names[i]);
         if (hot)
-            rect(x, 77, 133, 3, GOLD, 255);
+            rect(x, 77, 119, 3, GOLD, 255);
     }
     label(580, 45, 0, GOLD, ">");
+    if (g->bookTab == FRIENDS) {
+        friendPanel(g);
+        return;
+    }
     rect(49, 407, 542, 1, GOLD, 110);
     switch (g->bookTab) {
     case QUESTS:

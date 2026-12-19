@@ -252,6 +252,7 @@ void interact(Game *g, int i) {
         else {
             g->page = CHOICE;
             g->dialog = NEST;
+            g->hatching = 90;
             g->row = 0;
             return;
         }

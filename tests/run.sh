@@ -6,6 +6,8 @@ trap 'rm -rf "$dir"' EXIT
 "$@" "$dir" finish
 mkdir "$dir/village"
 "$@" "$dir/village" village
+mkdir "$dir/lamp"
+"$@" "$dir/lamp" lamp
 mkdir "$dir/market"
 "$@" "$dir/market" market
 "$@" "$dir" unit

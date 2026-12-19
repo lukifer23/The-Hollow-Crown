@@ -52,6 +52,8 @@ static void start(void) {
     press(RIGHT);
     mark("ranks");
     press(RIGHT);
+    assert(g.bookTab == FRIENDS);
+    press(RIGHT);
     press(A);
     mark("atlas");
     press(SELECT);
@@ -106,6 +108,13 @@ static void finish(void) {
     go(0, 8.65);
     use(NEST);
     assert(g.page == CHOICE);
+    for (int i = 0; i < 98; i++) {
+        cmd((Cmd){0});
+        if (i == 18)
+            mark("shell");
+        if (i == 72)
+            mark("wings");
+    }
     mark("nest");
     press(A);
     mark("cinder");
@@ -115,10 +124,30 @@ static void finish(void) {
     go(0, -12);
     use(EXIT);
     mark("hill");
+    press(SELECT);
+    press(LEFT);
+    assert(g.bookTab == FRIENDS && g.row == BELLWING);
+    mark("cinderbook");
+    press(Y);
+    press(RIGHT);
+    press(RIGHT);
+    press(A);
+    press(DOWN);
+    press(A);
+    mark("nickname");
+    press(B);
+    assert(!g.p.drakeName);
+    press(A);
+    assert(!following(&g.p, BELLWING));
+    press(A);
+    assert(following(&g.p, BELLWING));
+    press(SELECT);
     go(7, 56);
     go(4, 47);
     go(2, 40);
     go(0, 33);
+    go(0, 28);
+    mark("trail");
     go(0, -2);
     use(KEEPER);
     assert(g.p.flags & PAID);
@@ -210,6 +239,7 @@ static void more(void) {
     resume(&g,
            (Save){.hp = 100, .area = VAULT, .x = 0, .z = 8.68, .puzzle = 3, .flags = BOSS | OPEN});
     use(NEST);
+    press(A); // skip the hatching animation
     press(DOWN);
     press(A);
     assert((g.p.flags & HATCH) && !(g.p.flags & COMPANION));
@@ -366,6 +396,7 @@ static void unit(void) {
     marketChecks();
     fishingChecks();
     hushChecks();
+    friendsChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
     go(0, 1.7);
@@ -405,6 +436,8 @@ int main(int argc, char **argv) {
         return 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
+    else if (!strcmp(argv[2], "lamp"))
+        lampWalk();
     else if (!strcmp(argv[2], "market"))
         marketWalk();
     else if (!strcmp(argv[2], "start"))

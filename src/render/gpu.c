@@ -14,16 +14,17 @@
     F(AttachShader)                                                                                \
     F(BindAttribLocation)                                                                          \
     F(LinkProgram)                                                                                 \
-    F(GetProgramiv) F(DeleteShader) F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString)  \
-        F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) F(BindBuffer)         \
-            F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D)            \
-                F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)     \
-                    F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)                 \
-                        F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport)           \
-                            F(ClearColor) F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray) \
-                                F(VertexAttribPointer) F(DrawArrays) F(BlendFunc) F(ReadPixels)    \
-                                    F(DeleteProgram) F(DeleteBuffers) F(DeleteTextures)            \
-                                        F(DeleteFramebuffers) F(DeleteRenderbuffers)
+    F(GetProgramiv)                                                                                \
+    F(DeleteShader) F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv)   \
+        F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) F(BindBuffer) F(BufferData)          \
+            F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri)         \
+                F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers)  \
+                    F(BindRenderbuffer) F(RenderbufferStorage) F(FramebufferRenderbuffer)          \
+                        F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable)     \
+                            F(Disable) F(EnableVertexAttribArray) F(VertexAttribPointer)           \
+                                F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram)          \
+                                    F(DeleteBuffers) F(DeleteTextures) F(DeleteFramebuffers)       \
+                                        F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
 extern unsigned char sky[], sheet[], meadow[];
@@ -39,7 +40,7 @@ typedef struct {
     int start, count;
     float x, z;
 } Cell;
-enum { CHUNKS = 64, INDOORS = CHUNKS, MONUMENTS = INDOORS + AREAS-1, GROUND = MONUMENTS + 1 };
+enum { CHUNKS = 64, INDOORS = CHUNKS, MONUMENTS = INDOORS + AREAS - 1, GROUND = MONUMENTS + 1 };
 static Cell cells[GROUND + CHUNKS];
 // Preserve tree spans inside a cell so foliage between camera and player
 // can be omitted without resubmitting a buffer or cutting a hole in terrain.
@@ -335,7 +336,11 @@ static void submitCells(int base, const bool *visible, const Span *skip, int ski
 void frame(Game *g) {
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     Game preview;
-    if (g->page <= CREATE) {
+    if (visiting(g)) {
+        preview = *g;
+        preview.p.area = HOME;
+        g = &preview;
+    } else if (g->page <= CREATE) {
         preview = *g;
         if (g->page == TITLE)
             preview.p = (Save){.z = -27, .hp = 100};

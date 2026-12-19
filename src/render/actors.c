@@ -74,6 +74,45 @@ static void sparkle(V pos, float t, float r, Color col) {
         taper(x, pos.y + k, z, .06, 0, .17, 4, col);
     }
 }
+static void cradle(const Game *g) {
+    bool birth = g->page == CHOICE;
+    float t = g->poseTime * DT;
+    if (!(g->p.flags & HATCH) && (!birth || g->hatching > 57)) {
+        float bob = .045f * sinf(t * 2), x = birth ? .117f * sinf(g->hatching * .741f) : 0;
+        taper(x, .889f + bob, 11, .457f, .689f, .61f, 10, 0x1e9b9b);
+        taper(x, 1.499f + bob, 11, .689f, .644f, .324f, 10, 0x62e2db);
+        taper(x, 1.823f + bob, 11, .644f, .363f, .51f, 10, 0xffdc96);
+        taper(x, 2.333f + bob, 11, .363f, .111f, .134f, 10, 0xffefbe);
+        for (int i = 0; i < 10; i++) {
+            float a = .6283f * i;
+            float u = x + .665f * sinf(a), v = 11 + .665f * cosf(a);
+            taper(u, 1.323f + bob, v, .015, .107, .239, 5, PEARL);
+            taper(u, 1.562f + bob, v, .107, 0, .237, 5, PEARL);
+        }
+        sparkle((V){x, 1, 11}, t, .855f, 0x89fff2);
+        return;
+    }
+    float lift = birth ? clamp((57.f - g->hatching) / 28.f, 0, 1) : 1;
+    for (int j = 0; j < 10; j++) {
+        float u = j * PI / 5, r = .399f + lift * .613f;
+        float h = .867f + (j % 3) * .034f;
+        if (birth)
+            h += sinf(lift * PI) * .702f;
+        float x = r * sinf(u), z = 11 + r * cosf(u);
+        limb((V){x, h, z}, (V){x * 1.24f, h + .204f + .117f * (j % 3), z + .17f * cosf(u)}, .244,
+             .018, 5, j % 2 ? 0x75fcee : 0xffd884);
+    }
+    if (birth || g->p.flags & COMPANION) {
+        float y = .846f + lift * .393f + .081f * sinf(t * 2.18f);
+        float angle = PI - .191f + .183f * sinf(t * 1.413f);
+        drake((V){0, y, 11}, angle, t, .632f + .257f * lift, 1,
+              birth ? .7f + .3f * sinf(t * 6) : .12f);
+        stats.actors++;
+        if (birth && g->hatching > 24)
+            sparkle((V){0, 1.22f, 11}, t, 1.25f, PEARL);
+    }
+}
+
 void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
@@ -82,6 +121,10 @@ void scene(Game *g) {
     yaw = p.yaw;
     pitch = g->pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
+    if (visiting(g)) {
+        portraitPet(g);
+        return;
+    }
     if (g->page == TITLE) {
         eye = (V){2.4, 5.6, -23};
         yaw = -.085;
@@ -102,6 +145,13 @@ void scene(Game *g) {
         facing = (g->showBack ? 0 : PI) - .44f;
     }
     bool portrait = portraitCamera(g);
+    if (g->page == CHOICE) {
+        portrait = true;
+        float progress = 1 - g->hatching / 90.f;
+        eye = (V){.581f, 1.861f, 7.041f - progress * .298f};
+        yaw = -.139f;
+        pitch = .056f + progress * .068f;
+    }
     if (g->page == WEAVING) {
         portrait = true;
         if (g->row == 0) {
@@ -192,7 +242,7 @@ void scene(Game *g) {
                 sparkle((V){x, y + 1.5, z}, t, .6, 0xffea7e);
         } else if (i == BURROW) {
             if (!(p.flags & REED))
-                rabbit(x, y, z, PI, .05 * fabsf(sinf(t * 4)));
+                hare((V){x, y + .025f, z}, PI, t, 1, 0, 0);
         } else if (i == GARDEN) {
             box3(x, y, z, 1, .13, 1, 0x774439);
             if (p.crop)
@@ -233,41 +283,14 @@ void scene(Game *g) {
         furnishings(g);
     if (places[a].underground)
         devices(g);
-    if (a == VAULT) {
-        if (!(p.flags & HATCH)) {
-            float bob = .045f * sinf(t * 2);
-            taper(0, .8f + bob, 11, .57f, .72f, .8f, 9, 0x75fcee);
-            taper(0, 1.6f + bob, 11, .72f, .21f, .74f, 9, 0xffe6a3);
-            sparkle((V){0, 1, 11}, t, .87, 0x89fff2);
-        } else {
-            for (int j = 0; j < 8; j++) {
-                float u = j * PI / 4;
-                taper(.64f * sinf(u), .8, 11 + .64f * cosf(u), .22, 0, .22f + .16f * (j % 2), 5,
-                      0x75fcee);
-            }
-            pivot(1.32f, 1.f + .16f * sinf(t * 3), 11.25f, PI + .25f * sinf(1.8f * t));
-            beast(t * 5, 2, 0x259ca8);
-            stats.actors++;
-        }
-    }
+    if (a == VAULT)
+        cradle(g);
+    if (!portrait && g->page > TITLE)
+        partyMembers(g);
     if (!a) {
-        if (p.flags & REED) {
-            float x = p.x + cosf(g->face) * 1.05, z = p.z - sinf(g->face) * 1.05;
-            if (!solid(FIELD, x, z, .15))
-                rabbit(x, surface(0, x, z), z, g->face, .17 * fabsf(sinf(g->walk)));
-        }
         if (p.flags & BEACON) {
             sparkle((V){-3, 2.6, 1}, t, 1.3, 0xffdf66);
             lantern(-1.4, 0, 0, true);
-        }
-        if (p.flags & HATCH) {
-            bool pet = p.flags & COMPANION;
-            if (pet)
-                contact(a, p.x - 1.68f, p.z + 1, .75f, .57f, 89);
-            pivot(pet ? p.x - 1.68 : -3, (pet ? gy + 1.55 : 6) + .3 * sinf(t * 3),
-                  pet ? p.z + 1 : -1, pet ? g->face : PI);
-            beast(t * 5, 2, 0x259ca8);
-            stats.actors++;
         }
         if (p.flags & PAID)
             for (int j = -5; j <= 5; j++)
