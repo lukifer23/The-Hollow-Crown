@@ -124,6 +124,62 @@ void foes(Game *g) {
         if (g->fight.sparks[i].life > 0)
             burst(a, g->fight.sparks + i);
 }
+static void pip(int x, int y, Color color) {
+    rect(x - 5, y - 4, 11, 9, INK, 203);
+    rect(x - 2, y - 2, 5, 5, color, 255);
+}
+
+void reticle(const Game *g, int weaponId) {
+    if (g->wild.progress || g->p.riding)
+        return;
+    if (!g->opt.firstPerson) {
+        if (!g->opt.assist && (weaponId == BOW || weaponId == STAFF))
+            pip(320, 240, CREAM);
+        return;
+    }
+    int n = assistedTarget(g, weaponId);
+    int id = n >= 0 ? n : g->fight.focus;
+    if (!hostile(g, id)) {
+        pip(320, 240, CREAM);
+        return;
+    }
+    const Enemy *e = &g->enemy[id];
+    float dx = e->x - eye.x, dz = e->z - eye.z;
+    float d = dx * sinf(yaw) + dz * cosf(yaw), across = dx * cosf(yaw) - dz * sinf(yaw);
+    float h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[id].kind) - eye.y;
+    float z = d * cosf(pitch) - h * sinf(pitch), up = h * cosf(pitch) + d * sinf(pitch);
+    float k = 435.2f * lensScale / fmaxf(.28f, z);
+    int x = 320 + (int)(k * across), y = 240 - (int)(k * up);
+    if (z < .28f || x < 20 || x > 620 || y < 115 || y > 393) {
+        // A visible warning when the opponent winds up beyond the lens.
+        if (e->wind || e->wave) {
+            if (z < .28f || x < 20 || x > 620) {
+                x = across < 0 ? 22 : 618;
+                y = 240;
+            } else {
+                x = clamp(x, 40, 600);
+                y = clamp(y, 123, 390);
+            }
+            icon(x - 17, y - 17, 34, I_SHIELD, RUST);
+        }
+        pip(320, 240, CREAM);
+        return;
+    }
+    if (n < 0) {
+        pip(320, 240, CREAM);
+        return;
+    }
+    // Leave the center clear at low resolutions. Gold brackets indicate
+    // a target close enough to turn toward but just out of reach.
+    bool near = dist(dx, dz) <= weapon(weaponId)->reach;
+    int offset = near ? 9 : 15;
+    for (int i = -1; i <= 1; i += 2) {
+        int left = x + i * offset;
+        rect(left - 2, y - 8, 5, 17, INK, 192);
+        rect(left - 1, y - 6, 3, 13, near ? TEAL : GOLD, 255);
+    }
+}
+
 void danger(const Game *g) {
     int id = g->fight.focus;
     if (!hostile(g, id))

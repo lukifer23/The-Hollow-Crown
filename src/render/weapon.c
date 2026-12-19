@@ -74,6 +74,8 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
         broadhead(nock, addV(nock, scaleV(d, .886f / fmaxf(.16f, dist(d.x, dist(d.y, d.z))))));
     }
     drawModel(r, forged ? &rowanBow : &ashBow);
+    if (p->firstPerson)
+        return;
     Joint *q = r->pose + CASE;
     rotateJoint(q, body->pose + CAPE, (V){0}, .033f, 0, -.66f);
     q->pos = transform(body->pose + CAPE, (V){.216f, 1.118f, -.408f});
@@ -126,12 +128,21 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
     for (int j = 0; j <= 9; j++) {
         float u = j / 9.f, age = start + (end - start) * u;
         GuardPose a = sampleStrike(p->form, age);
+        if (p->firstPerson)
+            a = closeGrip(p, a);
         float r =
             1.266f + .297f * sinf(PI * u) * sinf(PI * clamp((age - move->contact + 1) / 6, 0, 1));
         float width = sinf(u * PI) * .162f * clamp((move->through + 4 - p->age) * .32f, 0, 1);
         V next = lightEdge(root, a, r - width);
         V edge = lightEdge(root, a, r - width * .34f);
         V top = lightEdge(root, a, r);
+        // Edge-on sweeps collapse to a fine line in the close view.
+        // Leave a curved wake perpendicular to the projected stroke.
+        if (p->firstPerson) {
+            V drift = p->form == SUNFALL ? (V){-.54f, 0, 0} : (V){0, -.54f, 0};
+            next = addV(next, scaleV(drift, width));
+            edge = addV(edge, scaleV(drift, .36f * width));
+        }
         if (j == 9 && p->age <= move->through)
             next = edge = top = transform(blade, (V){0, 0, 1.27f});
         if (j) {
@@ -142,6 +153,18 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
         rim = edge;
         outer = top;
     }
+}
+
+void sunDisk(Joint *shield, const Rig *body, const Pose *p) {
+    float open = p->brace;
+    rotateJoint(shield, body->pose + WAIST, (V){0}, -.137f + .56f * (1 - open),
+                -.13f - 1.07f * (1 - open), .075f);
+    if (!p->firstPerson) {
+        shield->x = scaleV(shield->x, open);
+        shield->y = scaleV(shield->y, open);
+        shield->z = scaleV(shield->z, open);
+    }
+    shield->pos = grip(body, 0);
 }
 
 void dressHands(const Rig *body, const Pose *p, bool sharp) {
@@ -156,17 +179,11 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             trail(body->pose + WAIST, h, p, sharp);
     } else if (p->weapon == STAFF)
         staff(&r, p, sharp);
-    else if (p->weapon == BOW)
+    else if (p->weapon == BOW && !(p->firstPerson && p->guard))
         bow(&r, body, p, sharp);
     if (p->guard) {
         Joint *shield = r.pose + BUCKLER;
-        float open = p->brace;
-        rotateJoint(shield, body->pose + WAIST, (V){0}, -.137f + .56f * (1 - open),
-                    -.13f - 1.07f * (1 - open), .075f);
-        shield->x = scaleV(shield->x, open);
-        shield->y = scaleV(shield->y, open);
-        shield->z = scaleV(shield->z, open);
-        shield->pos = grip(body, 0);
+        sunDisk(shield, body, p);
         drawModel(&r, &sunGuard);
     }
 }

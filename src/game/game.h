@@ -309,7 +309,7 @@ typedef struct {
     float axes[6];
 } PadState;
 typedef struct {
-    float x, y, z, arm, lift, pitch, orbit, rise;
+    float x, y, z, arm, lift, pitch, orbit, rise, bias;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -436,6 +436,8 @@ void handleFriends(Game *g, Cmd c);
 void follow(Game *g);
 void populate(Game *g);
 bool hostile(const Game *g, int n);
+int assistedTarget(const Game *g, int id);
+float targetHeight(int kind);
 void attackStep(Game *g, Cmd c);
 void moveGuide(Game *g, Cmd c);
 void strike(Game *g, int enemy, int id, int amount);

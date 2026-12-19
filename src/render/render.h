@@ -15,7 +15,7 @@ typedef struct {
 } Stats;
 extern Stats stats;
 extern V eye;
-extern float yaw, pitch, day;
+extern float yaw, pitch, day, lensScale;
 extern const Color coats[DYES_COAT], hairDyes[DYES_HAIR], complexions[SKIN_TONES];
 extern int resolution[4];
 extern Vertex verts[90000];
@@ -25,6 +25,7 @@ bool frame(Game *g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game *g);
+void firstArms(const Game *g);
 static inline bool packView(const Game *g) {
     return g->page == BOOK && g->bookTab == PACK && g->p.weapon;
 }

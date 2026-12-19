@@ -173,7 +173,44 @@ static void stanceContinuity(void) {
     puts("PASS feet through Sunfall, wrists and sword point at 25 follow-up timings");
 }
 
+static int visorPeak, visorCount;
+static void closeBounds(const Game *g) {
+    nv = 0;
+    firstArms(g);
+    assert(nv > 300 && nv % 3 == 0 && nv < 6300);
+    for (int i = 0; i < nv; i++) {
+        Vertex v = verts[i];
+        assert(fabsf(v.x) < 3 && fabsf(v.y) < 3 && v.z > -.7f && v.z < 4);
+    }
+    if (nv > visorPeak)
+        visorPeak = nv;
+    visorCount++;
+}
+
+static void closePoses(void) {
+    Game g = {.page = PLAY};
+    for (int f = 0; f < FORMS; f++) {
+        g.p.weapon = g.attackId = f == DRAW_BOW ? BOW : f == KINDLE || f == MEND ? STAFF : SWORD;
+        g.fight.action.form = f;
+        for (int i = 0; i <= forms[f].duration; i++) {
+            g.attack = forms[f].duration - i;
+            g.poseTime = i;
+            closeBounds(&g);
+        }
+    }
+    nv = 0;
+    g.p.riding = 1;
+    firstArms(&g);
+    assert(!nv);
+    g.p.riding = 0;
+    g.wild.subject = 0;
+    g.wild.progress = 1;
+    firstArms(&g);
+    assert(!nv);
+}
+
 int main(void) {
+    closePoses();
     articulated();
     stanceContinuity();
     Joint base, elbow;
@@ -225,10 +262,13 @@ int main(void) {
                 g.stride = 1.19f;
                 g.walk = i * PI / 24;
                 nv = printCount = 0;
+                closeBounds(&g);
+                nv = 0;
                 traveler(&g, (V){0}, i * .45f);
                 bounds();
             }
     }
+    printf("PASS %d first person poses, peak %d triangles\n", visorCount, visorPeak / 3);
     printf("PASS %d villager and %d traveler poses, peak %d triangles\n", 2 * RESIDENTS,
            144 * COUNT(gear) * noutfits, peak / 3);
     fflush(stdout);

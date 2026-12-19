@@ -56,6 +56,36 @@ static void parapet(float r, int n, bool half) {
     }
 }
 
+// The watch is open all the way round. At the rail the player can
+// look past the eaves to the ring road and inner courts below.
+static void lowerTown(void) {
+    static const Color plots[] = {0x55835e, 0x588659, 0x6b8654, 0x49765c, 0x578561};
+    for (int i = 0; i < 48; i++) {
+        float a = i * PI / 24, b = (i + 1) * PI / 24;
+        V nearA = spoke(a, 12, -15.32f, 0), nearB = spoke(b, 12, -15.32f, 0);
+        V roadA = spoke(a, 16, -15.34f, 0), roadB = spoke(b, 16, -15.34f, 0);
+        V lawnA = spoke(a, 37, -15.5f, 0), lawnB = spoke(b, 37, -15.5f, 0);
+        tri((V){0, -15.32f, 0}, nearA, nearB, 0x78655c);
+        quad(nearA, nearB, roadB, roadA, i % 3 ? 0xb3835a : 0xb78761);
+        quad(roadA, roadB, lawnB, lawnA, i % 6 ? plots[i % COUNT(plots)] : 0xab7959);
+        float ridge = -5 + 3 * sinf(a * 7), next = -5 + 3 * sinf(b * 7);
+        quad(lawnA, lawnB, spoke(b, 68, next, 0), spoke(a, 68, ridge, 0),
+             plots[(i + 2) % COUNT(plots)]);
+        if (i % 4 == 2) {
+            V p = spoke(a, 17.5f, -15.5f, 0);
+            taper(p.x, p.y, p.z, .43f, .28f, 3.7f, 5, 0x63434b);
+            taper(p.x, p.y + 2.6f, p.z, 1.83f, 2.45f, 1.49f, 6, 0x2c5e58);
+            taper(p.x, p.y + 4.09f, p.z, 2.45f, 0, 2.45f, 6, i % 3 ? 0x498250 : 0xb77931);
+        }
+    }
+}
+
+static V windowCorner(V p, float height, float delta, float side, float angle, float half) {
+    float d = (2.31f + .86f * delta / height) * cosf(half) + .02f;
+    return (V){p.x + d * sinf(angle) + side * cosf(angle), p.y + height - delta,
+               p.z - d * cosf(angle) + side * sinf(angle)};
+}
+
 void trainingGround(bool small) {
     float radius = small ? 4.82f : 10.93f;
     taper(0, -.46, 0, radius - .12f, radius, .435, 32, 0x423745);
@@ -75,6 +105,7 @@ void trainingGround(bool small) {
     inlay(small ? 2.88f : BOW_RING, small ? 0 : encounters[CAPTAIN].z);
     if (small)
         return;
+    lowerTown();
     // Brindlewick and the chimneys of the imperial aqueduct below the rail.
     for (int i = 0; i < 36; i++) {
         float a = i * PI / 18;
@@ -87,6 +118,19 @@ void trainingGround(bool small) {
         taper(p.x, p.y + h, p.z, 2.98, 1.66, 1.46, 6, i % 3 ? 0x854452 : 0x3f536c);
         taper(p.x, p.y + h + 1.46f, p.z, 1.66, 0, tower ? 5.56 : 1.62, 6,
               i % 3 ? 0x9d5351 : 0x446075);
+        if (tower || !(i % 2)) {
+            // Warm window slits on the inward wall and a band under the roof.
+            taper(p.x, p.y + h - .66f, p.z, 2.54f, 2.63f, .617f, tower ? 8 : 5, 0x655166);
+            float half = PI / (tower ? 8 : 5);
+            float face = (.5f + floorf(-a / (2 * half))) * 2 * half;
+            for (int j = -1; j <= 1; j += 2) {
+                float l = .57f * j - .216f, r = l + .432f;
+                quad(windowCorner(p, h, 3.94f, l, face, half),
+                     windowCorner(p, h, 3.94f, r, face, half),
+                     windowCorner(p, h, 2.23f, r, face, half),
+                     windowCorner(p, h, 2.23f, l, face, half), i % 3 ? 0x4c455b : 0xffcd70);
+            }
+        }
         if (tower)
             taper(p.x, p.y + h + 6.75f, p.z, .21, 0, 1.66, 5, 0xfbc865);
     }

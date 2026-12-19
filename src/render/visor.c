@@ -1,0 +1,133 @@
+#include "humanoid.h"
+
+enum { FIST, SLEEVE, RIM };
+enum { SKIN, SHADE, NAIL, CORD, CLOTH, TRIM, METAL, LINING, PIPING, EMBER, RIVET };
+#include "gloves.h"
+
+// Project the actor's palm goals into the small space between the lens
+// and the opponent. Strike timing, charge and arc stay in simulation ticks.
+GuardPose closeGrip(const Pose *p, GuardPose a) {
+    float phase = p->phase, step = p->stride * (1 - p->plant);
+    float dx = .032f * step * sinf(phase);
+    float dy =
+        -.022f * step * cosf(2 * phase) + .009f * p->breath - .072f * p->land + .013f * p->vertical;
+    float set = p->plant;
+    if (p->weapon == BOW) {
+        float draw = a.charge;
+        a.left = (V){-.307f + .374f * (a.left.x + .391f) + .009f * draw + dx,
+                     -.331f + .313f * (a.left.y - .904f) + .032f * draw + dy,
+                     .92f + .563f * (a.left.z - .236f)};
+        a.right =
+            (V){a.left.x + .111f + .138f * draw, a.left.y - .036f, a.left.z - .196f - .423f * draw};
+        a.bend = .414f * (1 - set) + a.bend;
+        a.roll -= .157f * draw;
+    } else if (p->weapon == STAFF) {
+        a.right = (V){.356f + .625f * (a.right.x - .432f) + dx,
+                      -.36f + .326f * (a.right.y - .96f) + dy, 1.027f + .38f * (a.right.z - .217f)};
+        a.bend = .661f + .49f * a.bend;
+        a.yaw = .46f * a.yaw + .087f * (1 - set);
+        a.roll -= .082f * (1 - set);
+    } else {
+        a.right = (V){.302f + .717f * (a.right.x - .414f) + dx,
+                      -.27f + .34f * (a.right.y - .822f) + dy, .76f + .337f * (a.right.z - .24f)};
+        a.bend = a.bend * .47f - .095f - .732f * (1 - set);
+        a.yaw = .68f * a.yaw + .16f * (1 - set);
+        a.roll += .39f * (1 - set);
+    }
+    if (p->guard) {
+        a.left = (V){-.831f + .371f * p->brace + dx, -.869f + .555f * p->brace + dy, .871f};
+        a.right.x -= .051f * p->brace;
+    }
+    return a;
+}
+
+static void hand(Rig *r, const Joint *tool, bool right, bool sword) {
+    int s = right ? 1 : -1;
+    Joint *f = r->pose + FIST;
+    rotateJoint(f, tool, (V){0}, sword ? PI * .5f : 0, 0, 0);
+    f->x = scaleV(f->x, s);
+    drawModel(r, &knuckles);
+
+    // Connect wrist and elbow. Keep the broad end of the sleeve below
+    // the screen through the overhead swing and the backhand.
+    V at = transform(f, (V){.032f, -.006f, -.071f});
+    V elbow = {.415f * s, -.593f, .397f};
+    V v = addV(at, scaleV(elbow, -1));
+    float hz = dist(v.x, v.z);
+    Joint *u = r->pose + SLEEVE;
+    rootJoint(u, at, atan2f(v.x, v.z), 1);
+    rotateJoint(u, u, (V){0}, -atan2f(v.y, hz), 0, 0);
+    u->z = scaleV(v, 1 / .48f);
+    drawModel(r, &bracer);
+}
+
+void firstArms(const Game *g) {
+    if (g->p.riding || (g->wild.progress && g->wild.subject >= 0))
+        return;
+    Pose p = {.role = -1,
+              .firstPerson = true,
+              .elapsed = g->poseTime * DT,
+              .phase = g->walk,
+              .stride = g->stride,
+              .breath = sinf(g->poseTime * .039f),
+              .vertical = g->vy,
+              .land = sinf(PI * g->gait.landing / 12)};
+    carryWeapon(&p, g);
+    if (!p.guard && !p.weapon)
+        return;
+    if (g->dodge)
+        evadePose(&p, EVADE_TICKS - g->dodge, atan2f(g->dashX, g->dashZ) - g->p.yaw);
+    wield(&p);
+    p.arms = closeGrip(&p, p.arms);
+
+    Rig body;
+    rootJoint(body.pose + WAIST, (V){0}, 0, 1);
+    for (int i = 0; i < 2; i++) {
+        V pt = i ? p.arms.right : p.arms.left;
+        V origin = addV(pt, (V){i ? -.285f : .285f, -.677f, -.094f});
+        rootJoint(body.pose + PALM_L + i, origin, 0, 1);
+    }
+    dressHands(&body, &p, improved(&g->p, p.weapon));
+
+    Rig sleeves;
+    const Pattern *s = design(g->p.outfit);
+    Color skin = complexions[g->p.skin];
+    const Color palette[] = {skin,
+                             shade(skin, .71f),
+                             shade(skin, 1.19f),
+                             0x54303a,
+                             coats[g->p.coat],
+                             0xe9a13b,
+                             s ? s->metal : 0x803f29,
+                             s ? s->lining : 0x512831,
+                             s ? s->piping : 0xffd37c,
+                             s ? s->fire : 0x87fff3,
+                             0xb45228};
+    paintRig(&sleeves, palette, COUNT(palette));
+    if (p.guard) {
+        Joint *disk = sleeves.pose + RIM;
+        sunDisk(disk, &body, &p);
+        drawModel(&sleeves, &sunDiskBack);
+        hand(&sleeves, disk, false, false);
+    }
+    if (p.weapon && !(p.weapon == BOW && p.guard)) {
+        Joint tool;
+        rotateJoint(&tool, body.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
+        tool.pos = p.weapon == BOW ? p.arms.left : p.arms.right;
+        hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD);
+        if (p.weapon == BOW && p.attacking && p.age >= 2 && p.age < 20) {
+            V fingers = p.arms.right;
+            float reach = clamp((7 - p.age) / 5.f, 0, 1);
+            if (p.age >= forms[DRAW_BOW].contact) {
+                GuardPose full = closeGrip(&p, sampleStrike(DRAW_BOW, forms[DRAW_BOW].contact - 1));
+                fingers = full.right;
+                reach = (p.age - forms[DRAW_BOW].contact + 1) / 5.f;
+            }
+            fingers.x += reach * .53f;
+            fingers.y -= reach * reach * .35f;
+            fingers.z -= reach * .19f;
+            rootJoint(&tool, fingers, -.458f, .92f);
+            hand(&sleeves, &tool, true, false);
+        }
+    }
+}

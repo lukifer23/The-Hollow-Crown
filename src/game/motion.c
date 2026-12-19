@@ -64,6 +64,40 @@ void moveTraveler(Game *g, float dx, float dz) {
     slide(p->area, &p->x, &p->z, dx, dz, radius);
 }
 
+float targetHeight(int kind) {
+    static const float center[] = {[HOUND] = 1.244f,
+                                   [WARDEN] = 2.057f,
+                                   [COBBLE] = .819f,
+                                   [LANTERN_MOTH] = 1.389f,
+                                   [BRASS_OWL] = 1.34f};
+    _Static_assert(COUNT(center) == SPECIES, "body centers");
+    return center[kind];
+}
+
+// The stick continues to control pitch throughout. With assistance, add
+// a gentle slope correction only while an opponent is ahead of the eye.
+static float sightline(const Game *g, bool snap) {
+    const Save *p = &g->p;
+    int id = g->fight.focus;
+    if (g->opt.steady || !g->opt.assist)
+        return 0;
+    float goal = 0;
+    if (hostile(g, id) && !p->riding) {
+        const Enemy *e = &g->enemy[id];
+        float dx = e->x - p->x, dz = e->z - p->z, d = fmaxf(.5f, dist(dx, dz));
+        float front = (dx * sinf(p->yaw) + dz * cosf(p->yaw)) / d;
+        float weight = clamp((front - .65f) * 3.74f, 0, 1) * clamp((13 - d) * .33f, 0, 1);
+        float delta = surface(p->area, p->x, p->z) + 1.59f - surface(p->area, e->x, e->z) -
+                      targetHeight(encounters[id].kind);
+        // Taper the assistance as the player tilts deliberately away
+        // from the default angle, particularly on steep trails.
+        float manual = clamp(fabsf(g->pitch - .22f) / .41f, 0, 1);
+        goal = weight * (1 - manual * manual) * clamp(atan2f(delta, d) - .22f, -.53f, .281f);
+    }
+    float bias = g->view.bias;
+    return snap ? goal : bias + clamp((goal - bias) * .119f, -.014f, .014f);
+}
+
 void updateCamera(Game *g, bool snap) {
     const Save *p = &g->p;
     Camera *view = &g->view;
@@ -71,9 +105,15 @@ void updateCamera(Game *g, bool snap) {
     float baseY = surface(p->area, p->x, p->z) + (p->riding ? 2.05f : 1.45f);
     float focus = baseY + g->y * (g->opt.steady ? .07f : .64f);
     if (g->opt.firstPerson) {
-        *view = (Camera){.x = p->x, .y = baseY + .14f + g->y, .z = p->z, .pitch = g->pitch};
+        float bias = sightline(g, snap);
+        *view = (Camera){.x = p->x,
+                         .y = baseY + .14f + g->y,
+                         .z = p->z,
+                         .bias = bias,
+                         .pitch = clamp(g->pitch + bias, -.493f, .86f)};
         return;
     }
+    view->bias = 0;
     // Raise the boom a little in close quarters. Small creatures and the
     // markings at their feet otherwise disappear behind the cloak.
     float lift = 0, orbit = 0, rise = 0;

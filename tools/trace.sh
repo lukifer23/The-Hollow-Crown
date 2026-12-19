@@ -12,3 +12,4 @@ for name in village lamp hunt score roads ride wild river snow spar inscribe; do
     mv "$d/$name/route" "build/$name.txt"
     mv "$d/$name/points.txt" "build/$name-points.txt"
 done
+python3 tools/visor.py --trace

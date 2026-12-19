@@ -4,7 +4,7 @@ static float viewSin, viewCos;
 bool inView(float x, float z, float radius) {
     float u = x - eye.x, v = z - eye.z;
     float d = u * viewSin + v * viewCos;
-    return d > -radius && fabsf(u * viewCos - v * viewSin) < .85f * d + radius * 1.65f + 1.45f;
+    return d > -radius && fabsf(u * viewCos - v * viewSin) < .85f * d / lensScale + radius * 1.65f + 1.45f;
 }
 static void diamond(float x, float y, float z, Color c) {
     taper(x, y, z, .01, .2, .31, 4, c);

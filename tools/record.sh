@@ -4,6 +4,7 @@ export SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
 route=${ROUTE:-adventure}
 verify=()
 case "$route" in
+    visor) verify=(--verify-inscribe); file=visor;;
     adventure) verify=(--verify-story); file=First-Light;;
     roads|river|snow|spar|inscribe) verify=("--verify-$route"); file=$route;;
     village|lamp|hunt|score|ride|wild) file=$route;;

@@ -48,6 +48,9 @@ build/people.h: tools/tailor.py tools/livery.py tools/wardrobe.py tools/folk.py 
 build/captain.h: tools/captain.py tools/sculpt.py
 	python3 tools/captain.py
 build/native/src/render/coach.o build/san/src/render/coach.o build/cross/src/render/coach.o: build/captain.h
+build/gloves.h: tools/grip.py tools/sculpt.py
+	python3 tools/grip.py
+build/native/src/render/visor.o build/san/src/render/visor.o build/cross/src/render/visor.o: build/gloves.h
 build/arsenal.h: tools/smith.py tools/sculpt.py
 	python3 tools/smith.py
 build/native/src/render/weapon.o build/san/src/render/weapon.o build/cross/src/render/weapon.o: build/arsenal.h
@@ -138,5 +141,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/captain.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/gloves.h build/captain.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: music desktop headless tekko debug test emulate package benchmark trace clean capture tour

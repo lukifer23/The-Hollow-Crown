@@ -9,7 +9,10 @@ const Technique forms[FORMS] = {
     [SLIPCUT] = {"Slipcut", 26, 8, 12, 8},    [MEND] = {"Hearthfire", 38, 17, 17, 0},
 };
 _Static_assert(ENCOUNTERS <= 32, "a bit for each enemy hit by one swing");
-static int aim(const Game *g, int id) {
+int assistedTarget(const Game *g, int id) {
+    const Weapon *w = weapon(id);
+    if (!w || !g->opt.assist)
+        return -1;
     const Save *p = &g->p;
     float best = 1e4f;
     int index = -1;
@@ -18,7 +21,7 @@ static int aim(const Game *g, int id) {
             continue;
         const Enemy *e = g->enemy + i;
         float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz);
-        if (d > weapon(id)->reach + .6f)
+        if (d > w->reach + .6f)
             continue;
         float dot = (dx * sinf(p->yaw) + dz * cosf(p->yaw)) / fmaxf(.001f, d);
         if (dot < .19f && d > 3.5f)
@@ -35,7 +38,7 @@ static int aim(const Game *g, int id) {
 
 static void faceTarget(Game *g, int id, bool first) {
     float target = g->p.yaw;
-    int n = g->opt.assist ? aim(g, id) : -1;
+    int n = assistedTarget(g, id);
     if (n >= 0) {
         const Enemy *e = g->enemy + n;
         target = atan2f(e->x - g->p.x, e->z - g->p.z);

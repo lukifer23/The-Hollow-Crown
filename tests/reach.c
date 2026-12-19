@@ -140,6 +140,22 @@ void reachChecks(void) {
         assert(!cameraBlocked(TRAINING, g.view.x, g.view.z, g.view.y));
     }
     g.opt.firstPerson = 1;
+    resume(&g, (Save){.hp = 100, .area = TRAINING, .z = -4.4f, .weapon = BOW});
+    g.fight.focus = CAPTAIN;
+    assert(assistedTarget(&g, BOW) == CAPTAIN && assistedTarget(&g, SWORD) == -1);
+    for (int i = 0; i < 70; i++) {
+        float old = g.view.pitch;
+        updateCamera(&g, false);
+        assert(fabsf(g.view.pitch - old) < .0141f);
+    }
+    assert(g.view.pitch < .053f && g.pitch == .22f && g.view.z == g.p.z);
+    g.opt.steady = 1;
+    updateCamera(&g, true);
+    assert(g.view.pitch == g.pitch);
+    g.opt.steady = g.opt.assist = 0;
+    updateCamera(&g, true);
+    assert(g.view.pitch == g.pitch && assistedTarget(&g, BOW) == -1);
+    g.opt.assist = 1;
     resume(&g, (Save){.hp = 100, .x = .7f, .z = -5});
     for (int i = 0; i < 60; i++)
         step(&g, (Cmd){.z = 1});

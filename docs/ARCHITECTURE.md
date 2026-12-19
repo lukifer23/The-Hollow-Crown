@@ -56,6 +56,8 @@ A live sequence keeps the finishing pose through the recovery window. The next w
 
 In assisted shoulder view, a nearby opponent ahead of the traveler can pull the camera around the player. The boom is collision-tested at the resulting angle. Camera orbit stays out of input, aiming, saves and first-person view. Steady camera suppresses automatic lift and orbit. Combat warnings take the top row while quest directions are hidden. The High Watch keeps both rows so a learner can still see the current exercise.
 
+First-person hands use the same weapon meshes, finishes, finger anchors and timing curves. The shoulder pose drives a second set of wrist goals in eye space. Each sleeve spans its wrist to a point below the view. The renderer clears only depth after drawing the landscape and submits this layer as one batch, so nearby walls cannot cut off the blade. Perspective stays wider on the landscape. Proximity, manual tilt and facing weight a small pitch correction for slopes. Steady camera or disabling aim assistance removes it. Reticle brackets query the same line and range checks as an actual attack. Pitch changes the view. Combat bearings remain horizontal.
+
 ## Sunmarks
 
 Optional profile tags 194 and 195 hold the Sun and Moon choices using permanent identifiers from progress.h. Missing values leave the slots empty. Only rank-one or higher marks can be equipped. Swapping moves the displaced mark into the other slot. A repeated or unearned mark fails validation. Unrecognized identities protect the bank from overwrite.

@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from tour import capture, markers, gallery
-from views import B,L,RIGHT,SPRINT,X,Y
+from views import SCREENS,B,L,RIGHT,SPRINT,X,Y
 
 STEPS={
     "hop": (1, 3, 6, 8, 11, 13, 15, 16),
@@ -13,14 +13,18 @@ STEPS={
     "run": (2, 5, 8, 11, 14, 17, 20, 23),
     "walk": (2, 5, 8, 11, 14, 17, 20, 23),
     "guard": (1,2,3,4,6,8,11,15),
+    "wall": (30,54,66,82,94,98,102,106),
     "chain": tuple(range(2,84,2))
 }
 
 
-def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build/crown"):
+def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build/crown", first=False):
     # The entrance to the High Watch has space and light from all sides.
     at_gate=markers("build/spar-points.txt")["high"]
     start=Path("build/spar.txt").read_text().splitlines()[:2*(at_gate+1)]
+    if first:
+        for key in SCREENS["first"][2:]:
+            start.extend((f"0 0 {key} {key}","0 0 0 0"))
     for _ in range(weapon):
         start.extend((f"0 0 {RIGHT} {RIGHT}","0 0 0 0"))
     turn=radians(angle)
@@ -28,6 +32,8 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
         u=min(max(turn,-.04),.04)
         start.append(f"0 0 0 0 {u/.04} 0")
         turn-=u
+    if name=="wall":
+        start.extend(["0 0 0 0 0 1"]*10)
     start.extend(["0 0 0 0"]*60)
     if len(start)%2:
         start.append("0 0 0 0")
@@ -46,8 +52,9 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
                 if name in ("guard","chain"):
                     x=z=0
                 key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
-                     "chain":X}[name]
-                commands.append(f"{x} {z} {key} {key if n==1 else 0}")
+                     "chain":X,"wall":X if n>=94 else 0}[name]
+                press = n==(94 if name=="wall" else 1)
+                commands.append(f"{x} {z} {key} {key if press else 0}")
                 if n in points:
                     frames.append(f"{name}{n} {len(commands)//2-1} 0 0 0 2")
             route.write_text("\n".join(commands)+"\n")
@@ -59,6 +66,7 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("name",choices=STEPS)
+    p.add_argument("--first",action="store_true")
     p.add_argument("--angle",type=float,default=0,help="camera turn in degrees from north")
     p.add_argument("--direction",type=float,default=90,help="world heading in degrees from north")
     p.add_argument("--weapon",type=int,choices=range(3),default=0)

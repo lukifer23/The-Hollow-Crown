@@ -193,10 +193,7 @@ static void hudPlay(Game *g) {
         lockPanel(g);
     danger(g);
     sketchMeter(g);
-    if (g->opt.firstPerson || (!g->opt.assist && (p.weapon == BOW || p.weapon == STAFF))) {
-        rect(317, 238, 7, 5, INK, 170);
-        rect(319, 239, 3, 3, CREAM, 255);
-    }
+    reticle(g,id);
     if (g->target >= 0) {
         panel(124, 401, 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"

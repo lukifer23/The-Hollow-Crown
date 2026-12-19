@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.15** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.16** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -21,6 +21,10 @@ Take Talla's three weapons up to the High Watch in Brindlewick. Look for two red
 ![The gold archery ring on the High Watch](docs/shots/high-watch.png)
 
 [Watch the new footwork in the village and woods](docs/shots/footwork.mp4). Hold X through the return cut to lift the sword into Sunfall. Move the stick as you tap B to spring sideways, or release it to hop back. The assisted shoulder view moves around you as enemies get close. Turn on Steady camera to keep a fixed angle.
+
+Choose **Start → Settings → View → First person** to look down the bowstring and see the back of the shield. [Watch a rooftop lesson through the traveler's eyes](docs/shots/visor.mp4).
+
+![Drawing the ash bow on the High Watch](docs/shots/archery.png)
 
 ## Sunmarks
 
@@ -145,7 +149,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.15 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.16 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -168,6 +172,9 @@ python3 tools/looks.py --close
 python3 tools/outfits.py --style 3 --coat 1 --width 320
 python3 tools/moves.py pack cut sun draw cast slip mend guard
 python3 tools/footwork.py chain --width 320
+python3 tools/footwork.py wall --first --direction 180 --angle 180
+python3 tools/visor.py --width 320
+ROUTE=visor WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/footwork.py hop --angle 90 --direction 0 --weapon 1 --out build/leap
 python3 tools/tour.py --route snow --out build/snow
 python3 tools/tour.py --route spar --out build/spar

@@ -113,3 +113,18 @@ for i,name in enumerate(DESIGNS):
             changed=sum(max(px)>45 for px in zip(*[iter(cropped.tobytes())]*3))
             assert changed>3400,(name,other,view,changed)
 print("PASS five different front and back outfit silhouettes at 320x240")
+
+from visor import visor
+hands=visor(("arrow","stretch","swing","resound","restored"),width=320)
+# The arrow hand and pale string must remain visible on the archer's right.
+line=iter(hands["arrow"].crop((330,174,397,321)).tobytes())
+assert sum(r>206 and g>201 and b>164 for r,g,b in zip(line,line,line))>225
+# Distinguish the cut from the raised shield in the lower left corner.
+left=ImageChops.difference(hands["swing"], hands["resound"]).crop((23,244,237,390))
+assert sum(max(px)>45 for px in zip(*[iter(left.tobytes())]*3))>11000
+# Retain both eyes of the stone hound on the rising path. A view pitched
+# too far toward the ground shows only the forelegs when the cast ends.
+for x in (252,333):
+    glint=iter(hands["restored"].crop((x,128,x+62,232)).tobytes())
+    assert sum(g>112 and b>118 and r<.76*g for r,g,b in zip(glint,glint,glint))>12,x
+print("PASS first-person draw, cut, guard, uphill framing and skill replay at 320")

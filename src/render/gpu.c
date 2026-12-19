@@ -51,7 +51,7 @@ static const struct {
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
 V eye;
-float yaw, pitch, day;
+float yaw, pitch, day, lensScale = 1;
 Vertex verts[90000];
 int nv;
 static float lensShift;
@@ -236,7 +236,7 @@ bool renderer(void) {
         "void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
         "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.007-0."
         "56,z);"
-        "gl_Position.x+=lens.x*z;uv=(pos.xz+vec2(64.,40.))/128.;"
+        "gl_Position.xy*=lens.y;gl_Position.x+=lens.x*z;uv=(pos.xz+vec2(64.,40.))/128.;"
         "printed=pattern;skin=color.rgb;"
         "light=mix(vec3(.42,.52,.78),vec3(1.),cam.w)*color.a*1.25;"
         "haze=vec4(fog.rgb,smoothstep(fog.w*.25,fog.w,z));"
@@ -373,7 +373,7 @@ static void cameraUniforms(GLuint id, int a) {
     UseProgram(id);
 
     float s = sinf(yaw), c = cosf(yaw);
-    Uniform4f(GetUniformLocation(id, "lens"), lensShift, 0, 0, 0);
+    Uniform4f(GetUniformLocation(id, "lens"), lensShift, lensScale, 0, 0);
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
@@ -421,6 +421,7 @@ bool frame(Game *g) {
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     bool fitting = fittingRoom(g);
     lensShift = fitting ? -188.f / 320 : 0;
+    lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress ? .792f : 1;
     Game preview;
     if (g->page == SKATING) {
         preview = *g;
@@ -467,16 +468,17 @@ bool frame(Game *g) {
         sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
         flush(windowTex, 0);
     } else if (outside(a) || a == TRAINING || g->page == MOVES) {
-        sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .263f + pitch * .60f, .21, .806,
+        float halfSky = .105f / lensScale, top=.666f-.403f/lensScale + pitch*.60f;
+        sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2*halfSky, .806f/lensScale,
                shade(0xffffff, .35f + day * .65f), 255);
         flush(skytex, 0);
         if (day < .6f) {
             Enable(GL_BLEND);
             for (int j = 0; j < 430; j++) {
                 float u = fmodf(j * .61803399f + .5f - yaw / (2 * PI) + 1, 1) - .5f;
-                float v = (j * 53 % 137) * .003f - .263f - pitch * .60f;
-                if (fabsf(u) < .105f && v > 0)
-                    rect(320 + 3047 * u, 595 * v, j % 2 + 1, j % 2 + 1, 0xc6eafc,
+                float v = (j * 53 % 137) * .003f - top;
+                if (fabsf(u) < halfSky && v > 0)
+                    rect(320 + 3047 * u * lensScale, 595 * v * lensScale, j % 2 + 1, j % 2 + 1, 0xc6eafc,
                          (.6f - day) * 370);
             }
             flush(atlas, 1);
@@ -494,7 +496,7 @@ bool frame(Game *g) {
             for (int i = 0; i < CHUNKS; i++) {
                 Cell b = cells[i];
                 float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-                visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f + 22;
+                visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
                 stats.cells += visible[i];
             }
             cameraUniforms(soilP, a);
@@ -541,6 +543,19 @@ bool frame(Game *g) {
         Enable(GL_BLEND);
         batch(opaque, nv - opaque);
         Disable(GL_BLEND);
+    }
+    if (g->opt.firstPerson && g->page == PLAY) {
+        // One camera-local submission. The world color is retained even
+        // when a wall is closer to the eye than the tip of a sword.
+        nv = 0;
+        firstArms(g);
+        if (nv) {
+            Clear(GL_DEPTH_BUFFER_BIT);
+            Uniform4f(GetUniformLocation(worldP, "lens"), 0, 1, 0, 0);
+            Uniform4f(GetUniformLocation(worldP, "cam"), 0, 0, 0, day);
+            Uniform4f(GetUniformLocation(worldP, "rot"), 0, 1, 0, 1);
+            batch(0, nv);
+        }
     }
     BindFramebuffer(GL_FRAMEBUFFER, 0);
     Viewport(0, 0, 640, 480);

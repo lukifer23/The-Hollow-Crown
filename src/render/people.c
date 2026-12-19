@@ -59,18 +59,12 @@ const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63,
                           0xc5cdda, 0x82508a, 0x245570, 0x4a3027};
 const Color complexions[] = {0xf5b07c, 0xa85838, 0x743f30, 0xd78359, 0xffcfac, 0x573134, 0xcd8667};
 
-typedef struct {
-    int id;
-    const Model *road, *detail;
-    Color metal, fire, lining, piping, bright;
-} Pattern;
-
 static const Pattern patterns[] = {
     {FEATHER_MAIL, &guardTravel, &guardFine, 0x304a76, 0xf05c36, 0x1b3056, 0xffeaac, 0x609fbe},
     {POST_RIDER, &postTravel, &postFine, 0x774131, 0xfec361, 0x582335, 0xf4ae43, 0xa03934},
     {GLASSBINDER, &glassTravel, &glassFine, 0x454883, 0x66fffc, 0x292756, 0x267e99, 0x9890fe},
     {STORMWEAVE, &snowTravel, &snowFine, 0x304f78, 0x67ddff, 0x26304f, 0x8ae7fe, 0x5195bf}};
-static const Pattern *design(int id) {
+const Pattern *design(int id) {
     for (int i = 0; i < COUNT(patterns); ++i)
         if (patterns[i].id == id)
             return &patterns[i];

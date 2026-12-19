@@ -39,6 +39,14 @@ The camera moves to the side as an enemy gets close. Your traveler still aims wh
 
 Story difficulty gives you extra time to guard. Change the difficulty or aim assistance from Start, Settings. If Ivi brings you home, your pack comes too.
 
+### Looking down the bowstring
+
+Open **Start → Settings → View**. Choose **First person** and press B twice. Look for two blue-green lines around the opponent your weapon will turn toward. Gold lines mean you need one more step for that weapon. If a shield symbol appears near the edge, an enemy outside your view is winding up. Guard or move clear.
+
+The camera follows the slope to help you see someone up or downhill. Turn on Steady camera to hold your own angle. Turn off aim assistance to choose the direction of every swing and shot yourself. Shots travel along the ground slope. Use the right stick to line up left and right.
+
+![A stone hound on the road to the tower](shots/sightline.png)
+
 ## Fen's rooftop lesson
 
 Take the road east between the houses. The door under two red banners leads up to the High Watch. You can also track **The Feather Guard** in the journal. Captain Clack swings hard but her gloves are stuffed with pillows. You won't lose health here.

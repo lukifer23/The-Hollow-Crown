@@ -47,7 +47,7 @@ typedef struct {
     float brace, ready, link, plant;
     float gather, previous, soar, spring;
     int form, age;
-    bool attacking;
+    bool attacking, firstPerson;
     GuardPose arms;
     int weapon, role;
     Point grade;
@@ -58,6 +58,14 @@ static inline V grip(const Rig *r, int hand) {
     return transform(r->pose + PALM_L + hand, (V){hand ? .285f : -.285f, .677f, .094f});
 }
 
+typedef struct {
+    int id;
+    const Model *road, *detail;
+    Color metal, fire, lining, piping, bright;
+} Pattern;
+const Pattern *design(int id);
+void sunDisk(Joint *shield, const Rig *body, const Pose *p);
+GuardPose closeGrip(const Pose *p, GuardPose a);
 void evadePose(Pose *p, float age, float direction);
 void skeleton(Rig *r, const Look *a, V feet, float angle, Pose pose);
 void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V target, V pole,
