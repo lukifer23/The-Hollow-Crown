@@ -185,7 +185,7 @@ def hood():
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(10):
+    for i in range(11):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -256,6 +256,21 @@ def outfits():
             for j in (-1,1):
                 m.stem("NECK","WOOL",(j*.268,1.815,.161),(j*.201,1.252,.188),.117,.08,6)
             m.profile("RIBS","DEEP",8,(1.28,.298,.28),(1.543,.23,.31),caps="t")
+        if i==10:
+            # Ama pins two red harvest ribbons into the straw braid of her hat.
+            m.profile("NECK",["BRASS","TRIM","TRIM","COLLAR","TRIM"],11,
+                      (1.792,.538,.507),(1.839,.556,.537),(1.906,.305,.303),
+                      (1.933,.301,.298),(2.009,.293,.29),(2.071,.228,.234), caps="bt")
+            for j in (-1,1):
+                for k in range(4):
+                    y=1.583-.137*k
+                    a=(j*(.269+(k%2)*.025),y,.072)
+                    b=(j*(.288-(k%2)*.024),y-.146,.109)
+                    m.stem("NECK","HAIRLIGHT" if k%2 else "HAIR",a,b,.092,.077,5,"bt")
+                m.stem("NECK","COLLAR",b,(b[0],b[1]-.071,.136),.075,.046,5,"bt")
+            m.profile("WAIST",["COLLAR","WOOL"],9,(.387,.38,.317),
+                      (.442,.371,.303),(.86,.269,.202))
+            m.stem("RIBS","LEATHER",(-.206,.795,.202),(.182,1.283,.148),.037,.037,5)
         yield m
 
 

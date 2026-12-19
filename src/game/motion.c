@@ -6,10 +6,11 @@ static bool closeTo(float x, float z, float a, float b, float radius) {
 }
 
 bool occupied(int area, float x, float z, float radius) {
-    if (area == FIELD)
-        for (int i = KEEPER; i < TRACK; i++)
-            if (closeTo(x, z, sites[i].x, sites[i].z, radius + .33f))
-                return true;
+    for (int n = 0; n < RESIDENTS; n++) {
+        const Site *actor = &sites[actorSite(n)];
+        if (actor->area == area && closeTo(x, z, actor->x, actor->z, radius + .33f))
+            return true;
+    }
     return false;
 }
 
@@ -47,22 +48,27 @@ void slide(int area, float *x, float *z, float dx, float dz, float radius) {
 
 void moveTraveler(Game *g, float dx, float dz) {
     Save *p = &g->p;
-    if (!p->area)
-        for (int i = KEEPER; i < TRACK; i++)
-            separate(p->x, p->z, &dx, &dz, sites[i].x, sites[i].z, .65f);
+    float radius = p->riding ? .49f : .32f;
+    for (int n = 0; n < RESIDENTS; n++) {
+        const Site *actor = &sites[actorSite(n)];
+        if (actor->area == p->area)
+            separate(p->x, p->z, &dx, &dz, actor->x, actor->z, radius + .33f);
+    }
+    if (p->area == WINDMERE && !p->riding)
+        separate(p->x, p->z, &dx, &dz, sites[ROWAN].x, sites[ROWAN].z, 1.11f);
     for (int i = 0; i < ENCOUNTERS; i++) {
         Enemy *e = g->enemy + i;
         if (e->hp > 0 && encounters[i].area == p->area)
             separate(p->x, p->z, &dx, &dz, e->x, e->z, species[encounters[i].kind].radius + .32f);
     }
-    slide(p->area, &p->x, &p->z, dx, dz, .32f);
+    slide(p->area, &p->x, &p->z, dx, dz, radius);
 }
 
 void updateCamera(Game *g, bool snap) {
     const Save *p = &g->p;
     Camera *view = &g->view;
     float s = sinf(p->yaw), c = cosf(p->yaw);
-    float baseY = surface(p->area, p->x, p->z) + 1.45f;
+    float baseY = surface(p->area, p->x, p->z) + (p->riding ? 2.05f : 1.45f);
     float focus = baseY + g->y * (g->opt.steady ? .07f : .64f);
     if (g->opt.firstPerson) {
         *view = (Camera){.x = p->x, .y = baseY + .14f + g->y, .z = p->z, .pitch = g->pitch};
@@ -82,7 +88,7 @@ void updateCamera(Game *g, bool snap) {
     view->pitch = fminf(.86f, g->pitch + view->lift * .241f);
     // Trace a short boom from the shoulder, letting low objects pass below
     // the lens. Pull in immediately and ease back after clearing the wall.
-    float wanted = 4.45f;
+    float wanted = p->riding ? 5.85f : 4.45f;
     float slope = tanf(view->pitch);
     float shoulder = .115f + .163f * view->lift;
     float dx = -s + shoulder * c, dz = -c - shoulder * s;

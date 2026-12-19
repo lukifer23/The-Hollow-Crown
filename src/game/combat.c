@@ -82,6 +82,10 @@ void hurt(Game *g, int n, bool wave) {
             moveTraveler(g, dx * k, dz * k);
         g->sound = HURT;
     }
+    if (g->p.riding) {
+        dismount(g);
+        note(g, "Rowan has stepped back to safety");
+    }
     g->p.hp -= loss;
     g->invul = 48;
 }

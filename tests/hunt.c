@@ -187,7 +187,8 @@ void huntWalk(void) {
     assert(g.p.cleared == 3 && g.p.gold == 36 && (g.p.flags & FOUND));
     mark("still");
     press(SELECT);
-    press(UP);
+    for (int n = 0; n < QUEST_COUNT && g.row != Q_ROAD; n++)
+        press(DOWN);
     assert(g.row == Q_ROAD);
     press(Y);
     mark("thread");

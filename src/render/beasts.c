@@ -201,3 +201,56 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
         drawModel(&r, &glassWings);
     }
 }
+// The hind and front knees fold in opposite directions. The planted
+// diagonal pair travels backwards while the free pair tucks and reaches.
+float hartLift(float t, float phase, float speed) {
+    return .012f * sinf(t * 2.14f) + speed * (.098f * cosf(2 * phase) - .048f);
+}
+
+void sunhart(V origin, float angle, float t, float phase, float speed, float size, bool post,
+             float graze) {
+    static const Color fur[] = {0xcf7137, 0x158b95, 0xffebbd, 0xffc348, 0xffbb39,
+                                0x66343b, 0xf2a03e, 0x291f35, 0xffffe9};
+    Rig r;
+    paintRig(&r, fur, COUNT(fur));
+    Joint *p = r.pose;
+    float lift = hartLift(t, phase, speed);
+    origin.y += size * lift;
+    rootJoint(p + BODY, origin, angle, size);
+    rotateJoint(p + SKULL, p + BODY, (V){0, 1.732, .81},
+                .076f * sinf(t * 1.76f) + .176f * speed * sinf(phase * 2) + graze * .427f,
+                .139f * sinf(t * 2.573f) * (1 - speed), .049f * sinf(t * 1.5f));
+    for (int i = 0; i < 2; i++) {
+        float j = i ? 1 : -1;
+        rotateJoint(p + FAN0 + i, p + SKULL, (V){j * .447f, 2.381f, .732f},
+                    .389f * sinf(phase * 2 - .56f) * speed, 0, j * .18f * sinf(t * 3.16f));
+    }
+    for (int i = 0; i < 4; i++) {
+        int back = i / 2;
+        float j = i % 2 ? 1 : -1, x = (.227f + .021f * back) * j, z = .491f - 1.05f * back;
+        float ph = phase + (i == 0 || i == 3 ? 0 : PI) + back * .24f;
+        float ahead = .578f * speed * sinf(ph);
+        float step = .256f * speed * fmaxf(0, cosf(ph));
+        float knee = back ? .128f : -.056f;
+        float a = dist(.57f, knee), b = dist(.48f, knee);
+        float length = clamp(dist(1.05f + lift - step, ahead), .32f, a + b - .001f);
+        float footAngle = atan2f(ahead, 1.05f + lift - step);
+        float sign = back ? 1 : -1;
+        float hip =
+            atan2f(knee, .57f) - footAngle -
+            sign * acosf(clamp((a * a + length * length - b * b) / (2 * a * length), -1, 1));
+        float ankle =
+            atan2f(-knee, .48f) - footAngle +
+            sign * acosf(clamp((b * b + length * length - a * a) / (2 * b * length), -1, 1));
+        rotateJoint(p + LEG0 + i, p + BODY, (V){x, 1.05f, z}, hip, 0, 0);
+        rotateJoint(p + FOOT0 + i, p + LEG0 + i, (V){x, .48f, z + knee}, ankle - hip, 0, 0);
+        Joint *hoof = p + FOOT0 + i;
+        float base = transform(hoof, (V){x, 0, z + .039f}).y - fabsf(hoof->z.y) * .141f;
+        hoof->pos.y += fmaxf(0, origin.y - size * lift - base);
+    }
+    rotateJoint(p + TENDRIL0, p + BODY, (V){0, 1.188, -.762},
+                .123f * sinf(t * 5.1f) + .471f * speed, .29f * sinf(t * 2.77f), 0);
+    drawModel(&r, &sunhartModel);
+    if (post)
+        drawModel(&r, &postBags);
+}

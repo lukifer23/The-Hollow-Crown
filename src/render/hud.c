@@ -106,8 +106,9 @@ static void hudPlay(Game *g) {
     rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
     rect(42, 38, g->energy * 1.31, 10, 0xb8e478, 255);
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
-    label(15, 81, 0, INK, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
-    label(14, 80, 0, CREAM, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
+    const char *equipment = p.riding ? "Rowan" : p.weapon ? weapon(p.weapon)->name : "Traveler";
+    label(15, 81, 0, INK, "%s", equipment);
+    label(14, 80, 0, CREAM, "%s", equipment);
     if (g->opt.guide && (p.area == HOME || p.area == INN)) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
@@ -123,6 +124,16 @@ static void hudPlay(Game *g) {
                   ang = remainderf(atan2f(pt.x - p.x, pt.z - p.z) - p.yaw, 2 * PI);
             label(-571, 18, 0, GOLD, "%s %.0fm", ang < -.22 ? "<<" : ang > .22 ? ">>" : "^", d);
         }
+    }
+    if (runningCourse(p.riding)) {
+        rect(199, 53, 428, 36, INK, 211);
+        label(210, 59, 0, GOLD, "Gate %d / %d", p.riding - 1, GATES);
+        if (!g->timed)
+            label(357, 59, 0, TEAL, "Resumed   /   No clock");
+        else if (p.bestLap)
+            label(357, 59, 0, TEAL, "%.1fs    Best %.2fs", g->lapTicks / 60.f, p.bestLap / 60.f);
+        else
+            label(390, 59, 0, CREAM, "No time limit");
     }
     if (g->skillTimer || g->foundTimer) {
         bool up = g->skillTimer > 0;
@@ -143,7 +154,13 @@ static void hudPlay(Game *g) {
     }
     if (g->target >= 0) {
         panel(124, 401, 392, 44);
-        label(-320, 411, 0, GOLD, "A   %s", sites[g->target].name);
+        const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
+                                                                         : sites[g->target].name;
+        label(-320, 411, 0, GOLD, "A   %s", action);
+    } else if (p.riding || g->whistle) {
+        rect(144, 428, 352, 36, INK, 211);
+        label(-320, 434, 0, CREAM, "%s",
+              p.riding ? "L2   Gallop        B   Dismount" : "Hold Up to call Rowan");
     } else if (p.area == FIELD && g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
         rect(96, 430, 448, 35, INK, 211);
         label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
@@ -289,12 +306,15 @@ void hud(Game *g) {
                                "A / E    Talk or use       Y / Space    Jump",
                                "X / Click    Attack        B / Q    Dodge",
                                "L1 / F    Block        R1 / R    Magic",
-                               "R2 / Right click    Bow      Down    Drink tea",
-                               "Left / Right    Change weapon",
+                               "R2 / Right click    Bow      Down    Quick item",
+                               p.sunhart & COURIER ? "Hold Up    Ride       B / Q    Dismount"
+                                                   : "Left / Right    Change weapon",
                                "Select / Tab    Journal      Start / Esc    Pause",
                                "B / Q    Back        Enter    Confirm"};
-        for (int i = 0; i < 9; i++)
-            label(83, 107 + 34 * i, 0, CREAM, "%s", lines[i]);
+        for (int i = 0; i < COUNT(lines); i++)
+            label(83, 107 + 32 * i, 0, CREAM, "%s", lines[i]);
+        if (p.sunhart & COURIER)
+            label(83, 395, 0, TEAL, "Left / Right    Change weapon");
         break;
     }
     case CHOICE:

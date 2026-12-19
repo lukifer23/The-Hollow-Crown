@@ -3,9 +3,9 @@
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD};
+    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD, I_LEAF};
     static const char *const names[QUEST_COUNT] = {"Brindlewick", "Flood lantern", "Listening bell",
-                                                   "Old patrol"};
+                                                   "Old patrol", "Windmere"};
     int first = (g->row / 2) * 2;
     for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
         int x = 48 + (i - first) * 278;
@@ -24,6 +24,9 @@ static void quests(Game *g) {
     if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_RIDE && p->bestLap) {
+        icon(54, 339, 25, I_CROWN, GOLD);
+        label(89, 340, 0, CREAM, "Best lap    %.2fs     Y / Space    Hint", p->bestLap / 60.f);
     } else {
         icon(54, 339, 25, I_BOOK, MUTED);
         label(89, 340, 0, MUTED, "Y / Space    Read a hint");

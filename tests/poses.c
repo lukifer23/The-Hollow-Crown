@@ -38,10 +38,10 @@ int main(void) {
     V a = transform(&base, hinge), b = transform(&elbow, hinge);
     assert(dist(a.x - b.x, a.y - b.y) + fabsf(a.z - b.z) < .0001f);
     Game g = {.page = PLAY};
-    for (int i = 0; i < TRACK; i++)
+    for (int i = 0; i < RESIDENTS; i++)
         for (int n = 0; n < 2; n++) {
             nv = 0;
-            villager(&g, i, (V){0}, .36f, n ? 20 : 2);
+            villager(&g, actorSite(i), (V){0}, .36f, n ? 20 : 2);
             bounds();
         }
     for (int w = 0; w < COUNT(gear); w++)
@@ -61,7 +61,7 @@ int main(void) {
             traveler(&g, (V){0}, i * .45f);
             bounds();
         }
-    printf("PASS 20 villager and 432 traveler poses, peak %d triangles\n", peak / 3);
+    printf("PASS 22 villager and 432 traveler poses, peak %d triangles\n", peak / 3);
     for (int i = 0; i < 120; i++) {
         float t = i * .1123f;
         nv = 0;
@@ -72,6 +72,19 @@ int main(void) {
         creatureBounds();
     }
     puts("PASS 240 companion poses");
+    for (int i = 0; i < 180; i++) {
+        float t = i * .104f;
+        nv = 0;
+        sunhart((V){0}, t, t, t, i / 179.f, 1, true, .6f);
+        creatureBounds();
+        g.p.riding = 1;
+        g.walk = t;
+        nv = 0;
+        traveler(&g, (V){0}, t);
+        for (int j = 0; j < nv; j++)
+            assert(isfinite(verts[j].y) && verts[j].y > .48f && verts[j].y < 3.5f);
+    }
+    puts("PASS 180 post runs and seated poses");
     for (int kind = 0; kind < SPECIES; ++kind) {
         float low = 10, high = -10;
         int most = 0;

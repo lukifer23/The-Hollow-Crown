@@ -13,13 +13,16 @@ const char *questTitle(int i) {
     static const char *const titles[QUEST_COUNT] = {[Q_BELL] = "The Bell That Rang at Dawn",
                                                     [Q_LAMP] = "The Lamp and the Hare",
                                                     [Q_SCORE] = "A Song for the Mountain",
-                                                    [Q_ROAD] = "The Last Patrol"};
+                                                    [Q_ROAD] = "The Last Patrol",
+                                                    [Q_RIDE] = "A Shadow for Rowan"};
     return titles[i];
 }
 
 const Task *questStep(const Game *g, int quest) {
     static const Task returnRoad[] = {{0, WIND_BACK, "East to Brindlewick"},
                                       {0, FALLS_BACK, "West to Brindlewick"}};
+    if (quest == Q_RIDE && g->p.area == WINDMERE)
+        return localTask(g, quest);
     if (g->p.area == WINDMERE || g->p.area == BELLWATER)
         return &returnRoad[g->p.area - WINDMERE];
     static const Task stones[] = {{0, MOON, "Read the three stones"},
@@ -60,12 +63,23 @@ void trackQuest(Game *g, int id) {
 }
 const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
+    if (runningCourse(g->p.riding))
+        return localTask(g, Q_RIDE);
+    if (g->p.tracked == Q_RIDE && completed(&g->p, Q_RIDE) && !g->pin && outside(g->p.area)) {
+        static const Task call = {0, -1, "Hold Up to call Rowan"};
+        static const Task ride = {0, -1, "The mail runs again"};
+        return g->p.riding ? &ride : &call;
+    }
     if (g->pin && outside(g->p.area))
         return &pinned;
     return questStep(g, g->p.tracked);
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (quest == Q_RIDE && (p->area == WINDMERE || p->area == FIELD))
+        return p->area == FIELD ? "Take the road west from Brindlewick. Cross the arch at the "
+                                  "valley's edge to reach the orchards."
+                                : chapter(p, quest)->hint;
     if (p->area == WINDMERE || p->area == BELLWATER)
         return "Follow the broad road to the stone arch with two golden lanterns. Pass between "
                "them to return.";
@@ -184,6 +198,12 @@ const char *questStory(const Game *g, int quest) {
 bool waypoint(const Game *g, Point *to) {
     const Save *p = &g->p;
     int id = goal(g)->site;
+    if (id == -10)
+        id = nextApple(p);
+    if (id == -11) {
+        *to = circuit[p->riding - 2];
+        return true;
+    }
     if (id == -1)
         return false;
     if (id == -5)

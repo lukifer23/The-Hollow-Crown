@@ -31,6 +31,12 @@ bool valid(const Save *p) {
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
 #undef CHECK
+    if (((p->sunhart & FED_ROWAN) && (!(p->sunhart & MET_AMA) || p->apples != 7)) ||
+        ((p->sunhart & COURIER) && !(p->sunhart & FED_ROWAN)) ||
+        (p->bestLap && !(p->sunhart & COURIER)) ||
+        (p->riding == 1 && (!(p->sunhart & COURIER) || !outside(p->area))) ||
+        (runningCourse(p->riding) && (p->area != WINDMERE || !(p->sunhart & FED_ROWAN))))
+        return false;
     if (((p->tales & SCORE) && p->histories != 3) || ((p->tales & PIPES) && !(p->tales & SCORE)) ||
         (p->melody && !(p->tales & PIPES)) || ((p->tales & LETTER) && !(p->flags & FOUND)) ||
         ((p->tales & STRIDER) && (!(p->tales & LETTER) || (p->cleared & 3) != 3)))
@@ -76,7 +82,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 5,
+    FORMAT = 6,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),

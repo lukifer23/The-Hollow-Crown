@@ -84,6 +84,8 @@ const Landmark landmarks[] = {
     {4, HONEY_ORCHARD, "Bramble orchard", "The hives fill with sweet apple honey every morning."},
     {8, WISH_POOL, "Wishing pool", "A quiet place to fish beneath the lavender hill."},
     {16, HERON_RISE, "Heron rise", "A carved bird watches from the northern ridge."},
+    {32, ROWAN, "Sunhart meadow",
+     "Eight gates wind through the hills. Find Ama east of the meadow."},
     {1, FALLS_BACK, "Western gate", "Cross the bridge and walk west to get home."},
     {2, PADDLE_HOUSE, "Paddle house", "The ancient wheel that once turned backwards."},
     {4, GLASS_BANK, "Glitter bank", "Mineral veins follow the eastern bank."},

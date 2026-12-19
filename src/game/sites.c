@@ -109,4 +109,13 @@ const Site sites[SITES] = {
     [FOAM_SHELF] = {BELLWATER, -8, 58.5f, 0xb5fffa, "Listen to the falls",
                     "The waterfall is louder here. Beneath the rush you hear five voices counting "
                     "backwards. They never say one."},
-    [DRY_FORD] = {BELLWATER, -25, -14.5f, 0xa8ffef, "Search a dry streambed", ""}};
+    [DRY_FORD] = {BELLWATER, -25, -14.5f, 0xa8ffef, "Search a dry streambed", ""},
+    [AMA] = {WINDMERE, 5.83f, 17, 0x398463, "Ama the orchard keeper",
+             "The sun surprised Rowan on his mail round. He hid in my trees. Bring him one of each "
+             "apple, red, gold and green."},
+    [ROWAN] = {WINDMERE, -3, 24, 0xcb7845, "Rowan the sunhart",
+               "His bag is full of letters. He sniffs your pockets. Hungry? Ask the orchard keeper "
+               "by the road."},
+    [APPLE_RED] = {WINDMERE, 15, 18.61f, 0xec4739, "Red apple", ""},
+    [APPLE_GOLD] = {WINDMERE, 23.42f, 26, 0xffc32e, "Golden apple", ""},
+    [APPLE_GREEN] = {WINDMERE, 16.56f, 32, 0x98e72f, "Green apple", ""}};

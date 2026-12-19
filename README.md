@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Watch the original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.7** connects three parts of Hearthvale by two old roads. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.8** connects three parts of Hearthvale by two old roads. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -47,6 +47,10 @@ Finish Orrin's quest to claim the cottage south of the forge. The pantry holds 9
 Leave the village square on the path just south of Una. Head west through the lantern arch to Windmere, past apple trees and the sails of the white mill. Follow the path south to fish at the wishing pool. The east road leads to Bellwater Falls. Cross the timber bridge to the watermill or follow the near bank up to the waterfall. Press A at an arch to cross. Companions can travel with you. Each area keeps its own list of discovered places.
 
 ![Windmere](docs/shots/sails.png)
+Meet Ama by the orchard. Find the three kinds of fallen apple and bring them to Rowan, the sunhart in the meadow. Press A again and follow the gold flags at your own pace. Complete the circuit to ride anywhere outdoors. Hold Up to call Rowan, press B or Q to dismount and hold L2 or Shift to gallop. Stop by the meadow on foot for a new timed run. Returning from a save during a run keeps your next gate and turns off the clock.
+
+![Rowan on the mail route](docs/shots/rider.png)
+
 ![Bellwater Falls](docs/shots/waterfall.png)
 
 ## The wildwood
@@ -81,7 +85,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.7 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.8 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -97,6 +101,7 @@ python3 tools/tour.py --route lamp --out build/lamp
 python3 tools/tour.py --route hunt --out build/hunt
 python3 tools/tour.py --route score --out build/song
 python3 tools/tour.py --route roads --out build/roads
+python3 tools/tour.py --route ride --out build/ride
 ROUTE=roads WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
@@ -107,4 +112,4 @@ Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --
 
 Read [validation and raw results](docs/VALIDATION.md), [architecture and saves](docs/ARCHITECTURE.md), [Tekko prerequisites](docs/TEKKO.md), [handoff](docs/HANDOFF.md) and [roadmap](docs/ROADMAP.md).
 
-Each outdoor area is about 118 m across. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions, mounts, a shared launcher tile and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Each outdoor area is about 118 m across. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions, a shared launcher tile and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.

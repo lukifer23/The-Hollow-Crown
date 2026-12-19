@@ -43,6 +43,9 @@ void paintRig(Rig *r, const Color *palette, int n);
 void drawModel(const Rig *r, const Model *m);
 void traveler(const Game *g, V feet, float angle);
 void villager(const Game *g, int id, V feet, float angle, float distance);
+float hartLift(float t, float phase, float speed);
+void sunhart(V origin, float angle, float t, float phase, float speed, float size, bool post,
+             float graze);
 void drake(V origin, float angle, float time, float size, float flight, float call);
 void hare(V origin, float angle, float time, float size, float phase, float hop);
 void opponent(const Enemy *e, int kind, V pos, float t);

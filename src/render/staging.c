@@ -3,7 +3,7 @@
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
 bool portraitCamera(const Game *g) {
-    if (g->page != TALK || g->dialog >= TRACK)
+    if (g->page != TALK || actorIndex(g->dialog) < 0)
         return false;
     const Site *b = &sites[g->dialog];
     float start = atan2f(b->x - g->p.x, b->z - g->p.z);

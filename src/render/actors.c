@@ -89,6 +89,68 @@ static void cradle(const Game *g) {
     }
 }
 
+static void postRoad(const Game *g, float t) {
+    int target = g->p.riding - 2;
+    for (int i = target; i < GATES && i <= target + 1; i++) {
+        Point gate = circuit[i], prev = circuit[i ? i - 1 : GATES - 1];
+        if (!inView(gate.x, gate.z, 4) || dist(eye.x - gate.x, eye.z - gate.z) > 43)
+            continue;
+        float angle = atan2f(gate.x - prev.x, gate.z - prev.z);
+        bool hot = i == target;
+        Color cloth = hot ? 0xff9c1a : 0x279591;
+        for (int j = -1; j <= 1; j += 2) {
+            float x = gate.x + j * cosf(angle) * 2.7f, z = gate.z - j * sinf(angle) * 2.7f;
+            float y = surface(WINDMERE, x, z);
+            if (dist(x - eye.x, z - eye.z) < 2.8f)
+                continue;
+            taper(x, y - .19f, z, .074, .056, 3.68, 6, 0x753e33);
+            if (hot) {
+                for (int k = 0; k < 5; k++)
+                    taper(x, y + .41f * k + .35f, z, .102, .102, .209, 5, 0xffc94d);
+            }
+            taper(x, y + 3.48f, z, .131, 0, .376, 5, cloth);
+            float flap = .254f * sinf(t * 5.f + j + i);
+            V a = {x, y + 3.43f, z}, b = {x, y + 2.51f, z};
+            V c = {x - j * cosf(angle) * 1.17f + flap * sinf(angle), y + 2.856f,
+                   z + j * sinf(angle) * 1.17f + flap * cosf(angle)};
+            tri(a, b, c, cloth);
+            V u = {x, y + 3.251f, z}, v = {x, y + 2.698f, z};
+            V tip = {(x + c.x) * .5f + .026f * sinf(angle), y + 2.909f,
+                     (z + c.z) * .5f + .026f * cosf(angle)};
+            tri(u, v, tip, hot ? 0xfffaac : 0xaeedc9);
+            if (hot)
+                sparkle((V){x, y + 1.77f, z}, t, .34f, 0xffff9e);
+        }
+        if (hot) {
+            float h = surface(WINDMERE, gate.x, gate.z);
+            float last = 0;
+            for (int k = -7; k <= 7; k++) {
+                float u = k * .381f;
+                float v = h + 3.541f + .251f * (float)(k * k) / 49 + .086f * sinf(t * 3 + u);
+                V to = {gate.x + u * cosf(angle), v, gate.z - u * sinf(angle)};
+                V from = {gate.x + (u - .381f) * cosf(angle), last,
+                          gate.z - (u - .381f) * sinf(angle)};
+                if (k > -7) {
+                    limb(from, to, .022f, .022f, 4, 0xbd5833);
+                    tri(from, to, (V){(to.x + from.x) / 2, v - .371f, (to.z + from.z) / 2},
+                        k % 2 ? 0xffbd32 : 0xfff3a8);
+                }
+                last = v;
+            }
+            diamond(gate.x, h + 2.51f + .16f * sinf(t * 3), gate.z, 0xffdd4f);
+            sparkle((V){gate.x, h + .076f, gate.z}, t, 1.8f, 0xffe694);
+        }
+    }
+}
+static void windfall(float x, float y, float z, Color color, float t) {
+    taper(x, y - .01f, z, .138f, .272f, .251f, 7, color);
+    taper(x, y + .239f, z, .272f, .173f, .169f, 7, color);
+    taper(x, y + .391f, z, .174f, .013f, .009f, 7, color);
+    limb((V){x, y + .383f, z}, (V){x + .061f, y + .578f, z}, .026f, .014f, 4, 0x754434);
+    tri((V){x, y + .469f, z}, (V){x + .264f, y + .596f, z}, (V){x + .179f, y + .482f, z + .083f},
+        0x468323);
+    sparkle((V){x, y, z}, t, .52f, 0xffea93);
+}
 void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
@@ -156,11 +218,17 @@ void scene(Game *g) {
     }
     viewSin = sinf(yaw);
     viewCos = cosf(yaw);
-    if (!portrait && dist(eye.x - p.x, eye.z - p.z) > 1.15) {
+    bool mounted = p.riding && g->page != TITLE;
+    if (!portrait && dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : 1.15f)) {
+        if (mounted) {
+            contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
+            sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1, true, 0);
+        }
         contact(a, p.x, p.z, .57f, .426f, 176 - g->y * 77);
         traveler(g, (V){p.x, gy + g->y, p.z}, facing);
     }
-    stats.actors = !portrait && dist(eye.x - p.x, eye.z - p.z) > 1.15;
+    stats.actors =
+        !portrait && dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : 1.15f) ? 1 + mounted : 0;
     for (int i = 0; i < SITES; i++) {
         Site b = sites[i];
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
@@ -179,7 +247,21 @@ void scene(Game *g) {
                 diamond(x, y + 3.92f, z, b.color);
             continue;
         }
-        if (i < TRACK) {
+        if (i == ROWAN) {
+            if (!mounted && dist(x - eye.x, z - eye.z) > 1.6f) {
+                contact(a, x, z, .83f, .87f, 165);
+                sunhart((V){x, y, z}, 1.982f, t, 0, 0, 1, true, .81f * fmaxf(0, sinf(t * 1.23f)));
+                stats.actors++;
+                if (g->opt.guide && goal(g)->site == ROWAN)
+                    diamond(x, y + 3.04f, z, 0xffc346);
+            }
+        } else if (i >= APPLE_RED && i <= APPLE_GREEN) {
+            if (!(p.apples & (1 << (i - APPLE_RED)))) {
+                windfall(x, y, z, b.color, t);
+                if (g->opt.guide && goal(g)->site == -10 && nextApple(&p) == i)
+                    diamond(x, y + 1.17f + .104f * sinf(t * 3), z, 0xffde61);
+            }
+        } else if (actorIndex(i) >= 0) {
             float d = dist(x - eye.x, z - eye.z);
             if (d > 33 || d < .43f)
                 continue;
@@ -245,6 +327,8 @@ void scene(Game *g) {
     }
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);
+    if (a == WINDMERE && runningCourse(p.riding) && g->page != TITLE)
+        postRoad(g, t);
     foes(g);
     if (a == HOME || a == INN)
         furnishings(g);

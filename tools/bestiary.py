@@ -1,6 +1,7 @@
 """Original bind-space creatures of Hearthvale. +Z is the nose."""
 from math import cos, sin, tau
 from sculpt import Mesh, export, barrel
+from stag import hart, saddle
 from guardians import keeper, hound, imp, moth
 
 
@@ -130,4 +131,4 @@ def reed():
 
 
 if __name__=="__main__":
-    export("bestiary.h",[cinder(),reed(),hound(),*keeper(),imp(),moth()])
+    export("bestiary.h",[cinder(),reed(),hound(),*keeper(),imp(),moth(),hart(),saddle()])

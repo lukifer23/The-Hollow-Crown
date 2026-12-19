@@ -146,7 +146,7 @@ static bool pathFree(int area, Point a, Point b) {
 }
 static Point offsetOf(const Save *p, int kind) {
     float s = sinf(p->yaw), c = cosf(p->yaw);
-    float w = kind == HARE ? 1.16f : -1.054f;
+    float w = (kind == HARE ? 1.16f : -1.054f) * (p->riding ? 1.37f : 1);
     Point origin = {p->x, p->z};
     static const float offset[] = {1, .74f, -.94f, .43f, -.42f};
     for (int j = 0; j < COUNT(offset); j++) {
@@ -177,7 +177,7 @@ static void walkWith(const Save *p, Party *a, int kind) {
         }
     }
     float x = pt.x - b->x, z = pt.z - b->z, d = dist(x, z);
-    float stride = fminf(d * 5.8f, 9.49f) * DT;
+    float stride = fminf(d * 5.8f, p->riding ? 14.1f : 9.49f) * DT;
     if (d > .067f)
         slide(p->area, &b->x, &b->z, stride * x / d, stride * z / d, .18f);
     float moved = dist(b->x - here.x, b->z - here.z);

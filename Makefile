@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Ibuil
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/recital.c tests/roads.c
+CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/recital.c tests/roads.c tests/ride.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
 ART := $(TYPE) build/valley.bin build/windmere.bin build/falls.bin
@@ -34,7 +34,7 @@ build/windmere.bin build/falls.bin: build/%.bin: tools/countryside.py build/surv
 	python3 tools/countryside.py $*
 build/people.h: tools/tailor.py tools/sculpt.py
 	python3 tools/tailor.py
-build/bestiary.h: tools/bestiary.py tools/sculpt.py tools/guardians.py
+build/bestiary.h: tools/bestiary.py tools/sculpt.py tools/guardians.py tools/stag.py
 	python3 tools/bestiary.py
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h

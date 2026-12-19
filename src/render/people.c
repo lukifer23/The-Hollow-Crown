@@ -42,21 +42,23 @@ enum Material {
 #include "people.h"
 
 const Color coats[3] = {0xba3848, 0x11848b, 0x804dac};
-static const Model *const costumes[] = {&dress0, &dress1, &dress2, &dress3, &dress4,
-                                        &dress5, &dress6, &dress7, &dress8, &dress9};
-_Static_assert(COUNT(costumes) == TRACK, "a costume for each resident");
+static const Model *const costumes[] = {&dress0, &dress1, &dress2, &dress3, &dress4, &dress5,
+                                        &dress6, &dress7, &dress8, &dress9, &dress10};
+_Static_assert(COUNT(costumes) == RESIDENTS, "a costume for each resident");
 
 typedef struct {
     float height, breadth;
     Color hair, skin, scarf;
 } Look;
 static const Look residents[] = {
-    {1.01f, 1.04f, 0xdcd4ba, 0xe9a675, 0xf4aa38}, {1.035f, 1.11f, 0x512f38, 0xb76b49, 0xfa9f41},
-    {.965f, 1.13f, 0x844629, 0xf4af7d, 0x843837}, {.95f, 1.04f, 0x332943, 0x985439, 0x90e2c3},
-    {.96f, .98f, 0x864d35, 0xe49863, 0xe7be61},   {.83f, .94f, 0xc85e28, 0xf7b980, 0xfece6d},
-    {1.06f, .96f, 0xa9a3ad, 0x994f36, 0xd19f57},  {1.055f, 1.07f, 0x593e32, 0xba6a46, 0xc64434},
-    {1, .94f, 0x583034, 0xf3b787, 0xffd374},      {1.09f, .96f, 0x35293a, 0xb77d62, 0x84e6e7},
+    {1.01f, 1.04f, 0xdcd4ba, 0xe9a675, 0xf4aa38},   {1.035f, 1.11f, 0x512f38, 0xb76b49, 0xfa9f41},
+    {.965f, 1.13f, 0x844629, 0xf4af7d, 0x843837},   {.95f, 1.04f, 0x332943, 0x985439, 0x90e2c3},
+    {.96f, .98f, 0x864d35, 0xe49863, 0xe7be61},     {.83f, .94f, 0xc85e28, 0xf7b980, 0xfece6d},
+    {1.06f, .96f, 0xa9a3ad, 0x994f36, 0xd19f57},    {1.055f, 1.07f, 0x593e32, 0xba6a46, 0xc64434},
+    {1, .94f, 0x583034, 0xf3b787, 0xffd374},        {1.09f, .96f, 0x35293a, 0xb77d62, 0x84e6e7},
+    {1.014f, 1.041f, 0x45303c, 0x9e553a, 0xcc3c3b},
 };
+_Static_assert(COUNT(residents) == RESIDENTS, "a look for every resident");
 const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63, 0xc5cdda};
 const Color complexions[] = {0xf5b07c, 0xa85838, 0x743f30, 0xd78359, 0xffcfac};
 
@@ -89,7 +91,7 @@ typedef struct {
     float stride, phase, lift, roll, lean, turn, look, breath;
     float attack;
     int weapon;
-    bool guard;
+    bool guard, seated;
 } Pose;
 
 static void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
@@ -104,8 +106,8 @@ static void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
                 p.roll + .034f * b);
     rotateJoint(j + NECK, j + RIBS, (V){0, 1.39, 0}, -.48f * p.lean - .027f * p.breath,
                 p.look - .58f * p.turn + .084f * b, -p.roll * .45f);
-    rotateJoint(j + CAPE, j + RIBS, (V){0, 1.32, -.17}, .032f + .105f * p.stride + fabsf(b) * .136f,
-                0, .05f * b);
+    rotateJoint(j + CAPE, j + RIBS, (V){0, 1.32, -.17},
+                (p.seated ? .691f : .032f) + .105f * p.stride + fabsf(b) * .136f, 0, .05f * b);
 
     for (int k = 0; k < 2; k++) {
         int sign = k ? 1 : -1;
@@ -144,8 +146,18 @@ static void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
             low = -.65f;
             yaw = .34f;
         }
-        rotateJoint(j + THIGH_L + k, j + WAIST, (V){sign * .128f, .737f, 0}, hip, 0, 0);
-        rotateJoint(j + SHIN_L + k, j + THIGH_L + k, (V){sign * .128f, .348f, .025f}, shin, 0, 0);
+        if (p.seated) {
+            hip = -.936f;
+            shin = 1.279f;
+            ankle = -.213f;
+            high = -.441f;
+            low = -.742f;
+            yaw = -.248f * sign;
+        }
+        rotateJoint(j + THIGH_L + k, j + WAIST, (V){sign * .128f, .737f, 0}, hip, 0,
+                    p.seated ? .793f * sign : 0);
+        rotateJoint(j + SHIN_L + k, j + THIGH_L + k, (V){sign * .128f, .348f, .025f}, shin, 0,
+                    p.seated ? -.316f * sign : 0);
         rotateJoint(j + BOOT_L + k, j + SHIN_L + k, (V){sign * .128f, .095f, 0}, ankle, 0, 0);
         rotateJoint(j + ARM_L + k, j + RIBS, (V){sign * .303f, 1.216f, 0}, high, yaw, out);
         rotateJoint(j + ELBOW_L + k, j + ARM_L + k, (V){sign * .302f, .97f, .018f}, low, 0, 0);
@@ -162,7 +174,8 @@ static void body(const Rig *r, bool far, bool hair) {
 void villager(const Game *g, int id, V feet, float angle, float distance) {
     if (distance > 33)
         return;
-    const Look *a = residents + id;
+    int index = actorIndex(id);
+    const Look *a = residents + index;
     Rig r;
     dyes(&r, a, sites[id].color);
     float t = g->poseTime * DT + id * 3.75f;
@@ -171,7 +184,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
         p.lean = -.076f;
     skeleton(&r, a, feet, angle, p);
     body(&r, distance > 13.5f, id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER);
-    drawModel(&r, costumes[id]);
+    drawModel(&r, costumes[index]);
 }
 
 static void gearInHand(const Rig *r, Pose p, bool sharp) {
@@ -239,7 +252,13 @@ void traveler(const Game *g, V feet, float angle) {
               .guard = g->shield,
               .attack = swing,
               .weapon = g->attack ? g->attackId : g->p.weapon};
-    if (g->dodge) {
+    if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
+        float speed = fminf(1, g->stride);
+        p = (Pose){.seated = true,
+                   .breath = p.breath,
+                   .lean = .085f + .241f * speed,
+                   .lift = .874f + hartLift(g->tick * DT, g->walk, speed)};
+    } else if (g->dodge) {
         float crouch = sinf(g->dodge * PI / 16);
         p.lean += .57f * crouch;
         p.lift = -.195f * crouch;
@@ -261,5 +280,13 @@ void traveler(const Game *g, V feet, float angle) {
         drawModel(&r, &ponytail);
     if (g->p.style == 2)
         drawModel(&r, &hillHood);
+    if (p.seated) {
+        for (int i = 0; i < 2; i++) {
+            float j = i ? 1 : -1;
+            V palm = transform(r.pose + ELBOW_L + i, (V){.302f * j, .696f, .16f});
+            V rein = transform(r.pose + WAIST, (V){.21f * j, .61f, .68f});
+            limb(palm, rein, .016f, .022f, 4, 0x58303b);
+        }
+    }
     gearInHand(&r, p, g->p.flags & FORGED);
 }

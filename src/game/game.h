@@ -60,7 +60,7 @@ enum {
 };
 enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
-enum { Q_BELL = 0, Q_LAMP = 1, Q_SCORE = 2, Q_ROAD = 3, QUEST_COUNT };
+enum { Q_BELL = 0, Q_LAMP = 1, Q_SCORE = 2, Q_ROAD = 3, Q_RIDE = 4, QUEST_COUNT };
 enum {
     UI = 1,
     BELL,
@@ -164,6 +164,11 @@ enum {
     GLASS_BANK,
     FOAM_SHELF,
     DRY_FORD,
+    AMA,
+    ROWAN,
+    APPLE_RED,
+    APPLE_GOLD,
+    APPLE_GREEN,
     SITES
 };
 typedef struct {
@@ -173,6 +178,18 @@ typedef struct {
     const char *name, *line;
 } Site;
 extern const Site sites[SITES];
+enum { RESIDENTS = TRACK + 1 };
+static inline int actorIndex(int site) {
+    return (unsigned)site < TRACK ? site : site == AMA ? TRACK : -1;
+}
+static inline int actorSite(int index) {
+    return index < TRACK ? index : AMA;
+}
+enum { MET_AMA = 1, FED_ROWAN = 2, COURIER = 4, GATES = 8 };
+extern const Point circuit[GATES];
+static inline bool runningCourse(int riding) {
+    return riding > 1;
+}
 typedef struct {
     float x, z, w, d, h;
     Color roof;
@@ -250,6 +267,8 @@ typedef struct {
     Buddy pet[PETS];
 } Party;
 typedef struct {
+    int whistle, lapTicks;
+    bool timed;
     Recital recital;
     Party party;
     int naming, letter, nickname, respond;
@@ -331,6 +350,11 @@ void fire(Game *g, int n, int weapon, float x, float z, float yaw, float reach, 
 void impact(Game *g, float x, float z, float y, Color color, int strength);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
+void rideInput(Game *g, Cmd *input);
+void passGate(Game *g);
+void dismount(Game *g);
+const char *orchard(Game *g, int site);
+int nextApple(const Save *p);
 void enter(Game *g, int area, float x, float z);
 int nearest(Game *g);
 const Task *goal(const Game *g);

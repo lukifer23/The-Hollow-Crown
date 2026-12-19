@@ -324,6 +324,7 @@ void step(Game *g, Cmd c) {
     float s = .016f + .006f * g->opt.speed;
     p->yaw = remainderf(p->yaw + c.turn * s, 2 * PI);
     g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1), -.25, .86);
+    rideInput(g, &c);
     if ((c.hit & (LEFT | RIGHT)) && p->weapon) {
         p->weapon = 11 * (1 + (p->weapon / 11 + (c.hit & RIGHT ? 0 : 1)) % 3);
         g->sound = UI;
@@ -344,15 +345,17 @@ void step(Game *g, Cmd c) {
     }
     if (g->energy >= 22 || !(c.held & SPRINT))
         g->tired = false;
-    float v = 4.4f;
+    float v = p->riding ? 7.8f : 4.4f;
     if (g->dodge) {
         g->dodge--;
         v = 10;
         x = g->dashX;
         z = g->dashZ;
     } else if ((c.held & SPRINT) && m > .2f && g->energy > 1 && !g->tired) {
-        v = 7.3f;
-        g->energy -= .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
+        v = p->riding ? 12.4f : 7.3f;
+        g->energy -= p->riding
+                         ? .181f
+                         : .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
         if (g->energy <= 1)
             g->tired = true;
     } else
@@ -375,7 +378,7 @@ void step(Game *g, Cmd c) {
     float target = clamp(len * 60 * .176f, 0, 1.19f);
     g->stride += clamp(target - g->stride, -.245f, .19f);
     float w = g->walk;
-    g->walk = fmodf(w + len * 3, 2 * PI);
+    g->walk = fmodf(w + len * (p->riding ? 1.46f : 3.f), 2 * PI);
     if (!g->y && sinf(g->walk) * sinf(w) < 0)
         g->sound = FOOT;
     if (g->pin && outside(p->area)) {
@@ -384,9 +387,10 @@ void step(Game *g, Cmd c) {
             g->pin = 0;
     }
     chart(g);
+    passGate(g);
     if (p->area == RILL)
         walkRill(g);
-    if (!combat(g, c))
+    if (!combat(g, p->riding ? (Cmd){0} : c))
         return;
     g->target = nearest(g);
     int previousArea = p->area;

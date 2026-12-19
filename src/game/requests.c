@@ -65,12 +65,52 @@ static const Chapter patrol[] = {
      "you to run with a longer stride.",
      "Hold L2 or Shift to sprint. Long stride lets you travel farther on the same stamina."},
 };
+enum { FRUIT_READY = 8 };
+static const Chapter mail[] = {
+    {MET_AMA,
+     {0, AMA, "Meet Ama in Windmere"},
+     "At sunrise the post stopped coming. Somebody saw the post runner hiding among the apple "
+     "trees west of Brindlewick.",
+     "Take the west road from the village. Turn north at the first orchard. Ama wears a broad "
+     "straw hat."},
+    {FRUIT_READY,
+     {0, -10, "Find three kinds of apple"},
+     "Rowan saw his own shadow on the road. It chased him all the way home. Ama thinks he might "
+     "like some lunch.",
+     "Look for three glints beneath the orchard trees. One red apple in the south, gold in the "
+     "middle and green to the north."},
+    {FED_ROWAN,
+     {0, ROWAN, "Bring Rowan his lunch"},
+     "Three apples for a sunhart. Ama says his kind used to run the post all the way to the White "
+     "Spine.",
+     "Go west from the apple trees. Look for the high golden antlers in the meadow between the "
+     "orchard and the mill."},
+    {COURIER,
+     {0, ROWAN, "Ride the post road"},
+     "A bell hangs from each antler. Show Rowan that daylight can be safe. Take him around the old "
+     "mail route.",
+     "Use A beside Rowan to mount. Ride between the bright flags. Hold L2 or Shift to gallop. "
+     "There's no deadline."},
+    {0,
+     {0, ROWAN, "Ride the circuit again"},
+     "The letters have gone out at last. Rowan knows you now. Wherever you whistle, he comes "
+     "running.",
+     "Hold Up in open country to call Rowan. B gets you down. Start another round in the meadow to "
+     "beat your best."},
+};
 static int facts(const Save *p) {
     return p->tales | (p->histories == 3 ? TWO_RECORDS : 0) |
            (p->melody == VERSES ? TUNE_LEARNED : 0) | (p->flags & FOUND ? NOTE_FOUND : 0) |
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_RIDE) {
+        const Chapter *m = mail;
+        int done = p->sunhart | (p->apples == 7 ? FRUIT_READY : 0);
+        while (m->condition & done)
+            ++m;
+        return m;
+    }
     const Chapter *c = quest == Q_SCORE ? song : quest == Q_ROAD ? patrol : NULL;
     if (c) {
         int done = facts(p);
@@ -91,6 +131,15 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (!c)
         return NULL;
+    if (quest == Q_RIDE) {
+        static const Task west = {0, WEST_ROAD, "West to Windmere"};
+        static const Task lap = {0, -11, "Ride to the gold flags"};
+        if (p->area == FIELD)
+            return &west;
+        if (p->area == WINDMERE)
+            return runningCourse(p->riding) ? &lap : &c->task;
+        return NULL;
+    }
     if (p->area == FIELD) {
         static const Task equipment = {0, SMITH, "Ask Talla for weapons"};
         if (quest == Q_ROAD && p->cleared != 3 && !p->weapon)

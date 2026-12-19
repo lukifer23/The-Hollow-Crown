@@ -17,8 +17,9 @@ int nearest(Game *g) {
     int id = -1;
     for (int i = 0; i < SITES; i++) {
         Site s = sites[i];
-        if (s.area != p.area || (i == CHEST && (p.flags & FOUND)) ||
-            (i >= SUN && i <= STAR && p.puzzle == 3) ||
+        if (s.area != p.area || (p.riding && i == ROWAN) ||
+            (i >= APPLE_RED && i <= APPLE_GREEN && (p.apples & (1 << (i - APPLE_RED)))) ||
+            (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
             continue;
         const Forage *f = sourceAt(i);
@@ -33,6 +34,8 @@ int nearest(Game *g) {
     return id;
 }
 void enter(Game *g, int area, float x, float z) {
+    if (!outside(area) || runningCourse(g->p.riding))
+        dismount(g);
     g->p.area = area;
     g->pin = 0;
     g->fight = (Fight){.focus = -1};
@@ -58,7 +61,14 @@ static void award(Game *g, int flag, int coins, int xp) {
 void interact(Game *g, int i) {
     Save *p = &g->p;
     const char *line = sites[i].line;
+    if (p->riding && (i < WEST_ROAD || i > FALLS_BACK))
+        dismount(g);
     g->sound = UI;
+    if (i >= AMA && i <= APPLE_GREEN) {
+        line = orchard(g, i);
+        if (!line)
+            return;
+    }
     if (i >= HUSH_UP && i <= TALLY) {
         line = below(g, i);
         if (!line)
