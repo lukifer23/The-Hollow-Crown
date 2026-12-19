@@ -16,8 +16,8 @@ const Site sites[SITES] = {
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
                 "crossed the north bridge."},
     [SMITH] = {FIELD, 7, 1, 0xa3432d, "Talla  /  Smith",
-               "Take my old sword, bow and spark staff. Switch with Left or Right. Follow the blue "
-               "prints by the river."},
+               "Sword, bow and spark staff. All three fold into that cuff! Tap Left or Right. "
+               "Follow the blue prints north."},
     [INNKEEPER] = {FIELD, -8, 0, 0xb7903e, "Marn  /  Innkeeper",
                    "My kettle is always hot. Bring two starblooms inside and brew some tea. Down "
                    "takes a sip."},

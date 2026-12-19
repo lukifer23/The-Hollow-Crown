@@ -148,6 +148,36 @@ def shield():
     return m
 
 
+def backplate(low=False):
+    m=Mesh("sunDiskRoad" if low else "sunDiskBack")
+    if low:
+        for k in range(10):
+            a=tau*k/10
+            def v(da,r):
+                return (r*cos(a+da),r*sin(a+da),.036)
+            m.poly("BUCKLER","GILT",v(0,.31),v(.628,.31),v(.628,.276),v(0,.276),light=11)
+            m.poly("BUCKLER","ENAMEL",v(-.276,.211),v(0,.294),v(.276,.211),
+                   v(0,.123),light=11)
+        return m
+    # Matching inlaid hoops inside the ten-sided sun shield.
+    for r in (.303,.141):
+        barrel(m,"BUCKLER","GILT",10,(.047,r+.015,r+.015,0),
+               (.034,r,r,0),(.047,r-.016,r-.016,0),caps='')
+    for k in range(10):
+        a=tau*k/10
+        x,y=cos(a)*.302,sin(a)*.302
+        barrel(m,"BUCKLER","GILT",5,(.024,.01,.01,y,x),
+               (.041,.026,.026,y,x),caps="b")
+        def v(da,r):
+            return (r*cos(a+da),r*sin(a+da),.045)
+        m.poly("BUCKLER","ENAMEL",v(-.269,.23),v(0,.29),v(.269,.23),v(0,.162),light=10-k%4)
+        m.poly("BUCKLER","IVORY",v(-.074,.244),v(0,.286),v(.074,.244),v(0,.189),light=12)
+    m.stem("BUCKLER","HIDE",(0,-.123,0),(0,.123,0),.036,.036,8,"bt")
+    for s in (-1,1):
+        m.stem("BUCKLER","WRAP",(0,.109*s,.004),(0,.122*s,.063),.033,.043,6,"b")
+    return m
+
+
 if __name__=="__main__":
     export("arsenal.h",[f(level) for f in (sword,bow,staff) for level in (False,True)]
-           +[quiver(),shield()])
+           +[quiver(),shield(),backplate(),backplate(True)])

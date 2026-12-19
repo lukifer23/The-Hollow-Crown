@@ -1,4 +1,4 @@
-# First Light 0.16
+# First Light 0.17
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -9,6 +9,6 @@ Main has a tabbed journal, optional hints, ten trackable quests, skill training,
 Next work in priority order
 
 1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Keep the launcher separate until that passes.
-2. Smooth weapon changes and add repeatable encounters for the new skills. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
+2. The folding cuff and guard transitions are in. Add repeatable encounters for the new skills. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
 3. Open the high sanctuary after ringing the storm gong. Link the first of five lights to the mystery of the bell. Check landscape upload latency on the device. Maintain the v1 through v8 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 4. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

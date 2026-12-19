@@ -235,6 +235,7 @@ bool combat(Game *g, Cmd c) {
     if (!g->shield)
         f->parry = 0;
     attackStep(g, c);
+    equipStep(g, c);
     // The parry takes effect immediately. Arms and feet take a few
     // ticks to settle, and can reverse anywhere through the raise.
     if (g->attack || g->dodge || p->riding)

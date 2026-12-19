@@ -39,6 +39,7 @@ static inline V transform(const Joint *j, V v) {
 
 void rootJoint(Joint *j, V base, float yaw, float scale);
 void rotateJoint(Joint *j, const Joint *parent, V hinge, float bend, float twist, float roll);
+void pigment(Rig *r, int index, Color tint);
 void paintRig(Rig *r, const Color *palette, int n);
 void drawModel(const Rig *r, const Model *m);
 void traveler(const Game *g, V feet, float angle);

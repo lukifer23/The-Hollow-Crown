@@ -170,11 +170,29 @@ void carryWeapon(Pose *p, const Game *g) {
     p->weapon = g->attack ? g->attackId : g->p.weapon;
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
     p->guard = p->brace > 0;
+    p->parrying = g->fight.parry > 0;
+    if (p->guard && hostile(g, g->fight.focus)) {
+        const Enemy *e = &g->enemy[g->fight.focus];
+        float d = dist(e->x - g->p.x, e->z - g->p.z);
+        p->closeGuard = ease((6.25f - d) * .32f);
+    }
     p->ready = a->poised && p->weapon == SWORD ? poised(a->window) : 0;
     p->link = poised(a->fromWindow);
     p->gather = ease((CHAIN_TICKS + 7.f - a->window) / 11);
     p->previous = ease((CHAIN_TICKS + 7.f - a->fromWindow) / 11);
     p->attacking = g->attack || p->ready > 0;
+    const Handling *h = &g->fight.hand;
+    if (h->id) {
+        if (h->id != p->weapon) {
+            p->attacking = false;
+            p->ready = p->link = 0;
+        }
+        p->weapon = h->id;
+        p->fold = 1 - ease((float)h->length / UNFOLDED);
+        p->recover = ease((float)h->recovery / FOLLOW_THROUGH);
+        p->carryForm = h->form;
+        p->carryAge = h->age;
+    }
 }
 
 static GuardPose finish(int form, float u) {
@@ -242,8 +260,18 @@ void wield(Pose *p) {
         p->turnSpeed *= .56f;
     } else if (p->guard) {
         GuardPose high = reply[0].pose;
-        high.left.x = -.109f;
-        high.left.z = .513f;
+        // Keep the disk out to the side at range. In close quarters
+        // turn the chest, cover the center and lower the back knee.
+        float close = p->closeGuard;
+        high.left.x = -.571f + .644f * close;
+        high.left.z = .406f + .31f * close;
+        high.left.y += .111f + .066f * close;
+        high.turn += .609f * close;
+        high.lean += .106f * close;
+        high.sink += .112f * close;
+        high.right.y += .071f * close;
+        high.right.z -= .185f * close;
+        high.bend -= .313f * close;
         high.left.y += .018f * p->breath;
         if (p->weapon == STAFF)
             high.bend = .152f;
@@ -296,6 +324,42 @@ void wield(Pose *p) {
             a.bend += (p->weapon == SWORD ? -.615f : .17f) * arc;
             a.roll -= s * .43f * arc;
         }
+    }
+    // Cant the long limb out past the shoulder. A slight lean lets the
+    // viewer see the drawn string running back to the cheek.
+    if (!p->firstPerson && p->weapon == BOW && p->attacking && p->form == DRAW_BOW) {
+        float v = p->plant;
+        a.roll -= .815f * v;
+        a.left.x += .144f * v;
+        a.right.x += .141f * v;
+        a.right.y += .062f * v;
+        a.turn += .16f * v;
+        p->roll += .138f * v;
+        p->look -= .131f * v;
+    }
+    if (p->recover) {
+        // Let the blade finish travelling as the shield rises, with
+        // no delay to guard or dodge protection.
+        GuardPose last = sampleStrike(p->carryForm, p->carryAge + .5f * (1 - p->recover));
+        a = blend(a, last, p->recover);
+        p->plant = fmaxf(p->plant, p->recover);
+    }
+    if (p->fold) {
+        // Both palms meet over the brass clasps in the middle of the
+        // exchange. The hand moving in takes over at that shared pose.
+        GuardPose clasp = {{.207f, 1.058f, .372f},
+                           {-.179f, 1.072f, .398f},
+                           -.092f,
+                           .105f,
+                           .023f,
+                           .17f,
+                           -.096f,
+                           -.38f,
+                           0};
+        if (p->guard)
+            clasp.left = a.left;
+        a = blend(a, clasp, p->fold);
+        a.roll += .416f * p->fold * (p->weapon == BOW ? 1 : -1);
     }
     p->turn += a.turn;
     p->lean += a.lean;

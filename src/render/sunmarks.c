@@ -1,5 +1,14 @@
 #include "interface.h"
 
+Color gemTint(int mark) {
+    static const Color light[] = {[BLADES] = 0xff6659,    [ARCHERY] = 0xffad28,
+                                  [SORCERY] = 0x4aff9e,   [DEFENSE] = 0x36e6ff,
+                                  [EXPLORING] = 0xb88aff, [CRAFT] = 0xff9abb};
+    _Static_assert(COUNT(light) == SKILL_COUNT, "all Sunmark gems");
+    int skill = markSkill(mark);
+    return skill < 0 ? 0x91c6d9 : light[skill];
+}
+
 static void socketRow(const Game *g, int slot) {
     bool hot = g->markSlot == slot;
     int y = 277 + slot * 41;
@@ -14,6 +23,7 @@ static void socketRow(const Game *g, int slot) {
         return;
     }
     icon(201, y + 4, 29, I_RUSH + skill, TEAL);
+    icon(402, y + 7, 23, I_SPARK, gemTint(marks[skill].id));
     label(240, y + 7, 0, TEAL, "%s", marks[skill].name);
     label(435, y + 7, 0, CREAM, "%s", disciplines[skill].name);
 }

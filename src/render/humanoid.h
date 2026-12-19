@@ -44,10 +44,12 @@ typedef struct {
     float stride, phase, speed, lift, roll, lean, turn, look, breath;
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
     float gesture, evadeAge;
-    float brace, ready, link, plant;
+    float brace, ready, link, plant, closeGuard;
     float gather, previous, soar, spring;
     int form, age;
-    bool attacking, firstPerson;
+    bool attacking, firstPerson, parrying;
+    float fold, recover;
+    int carryForm, carryAge;
     GuardPose arms;
     int weapon, role;
     Point grade;

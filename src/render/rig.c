@@ -32,11 +32,15 @@ void rotateJoint(Joint *j, const Joint *parent, V hinge, float bend, float twist
     k.pos = addV(pivot, scaleV(vector(&k, hinge), -1));
     *j = k;
 }
+void pigment(Rig *r, int index, Color tint) {
+    assert(index >= 0 && index < MAX_PAINTS);
+    for (int v = 0; v < 16; v++)
+        r->palette[index][v] = shade(tint, .63f + v / 22.f);
+}
 void paintRig(Rig *r, const Color *palette, int n) {
     assert(n <= MAX_PAINTS);
     for (int i = 0; i < n; i++)
-        for (int v = 0; v < 16; v++)
-            r->palette[i][v] = shade(palette[i], .63f + v / 22.f);
+        pigment(r, i, palette[i]);
 }
 void drawModel(const Rig *r, const Model *m) {
     V out[1024];

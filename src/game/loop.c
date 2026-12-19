@@ -41,6 +41,7 @@ void resume(Game *g, Save p) {
                 .invul = 90,
                 .fight.focus = -1};
     populate(g);
+    g->fight.hand = (Handling){.id = p.weapon, .length = UNFOLDED};
     resetCoach(g);
     placeWildlife(g);
     g->target = nearest(g);
@@ -382,7 +383,12 @@ void step(Game *g, Cmd c) {
     g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1), -.25, .86);
     rideInput(g, &c);
     if ((c.hit & (LEFT | RIGHT)) && p->weapon) {
-        p->weapon = 11 * (1 + (p->weapon / 11 + (c.hit & RIGHT ? 0 : 1)) % 3);
+        for (int i = 0; i < COUNT(gear); i++)
+            if (gear[i].id == p->weapon) {
+                int delta = c.hit & RIGHT ? 1 : COUNT(gear) - 1;
+                p->weapon = gear[(i + delta) % COUNT(gear)].id;
+                break;
+            }
         g->sound = UI;
     }
     if (c.hit & DOWN)

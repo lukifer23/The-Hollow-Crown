@@ -1,4 +1,4 @@
-"""Close view of the traveler's grip, sleeves and the back of the sun disk."""
+"""Close view of the traveler's grip, sleeves and engraved cuffs."""
 from math import sin, cos, tau
 from sculpt import Mesh, barrel, export
 
@@ -49,26 +49,5 @@ def sleeve():
     return m
 
 
-def shield():
-    m=Mesh("sunDiskBack")
-    # Matching inlaid hoops inside the ten-sided sun shield.
-    for r in (.303,.141):
-        barrel(m,"RIM","TRIM",10,(.047,r+.015,r+.015,0),
-               (.034,r,r,0),(.047,r-.016,r-.016,0),caps='')
-    for k in range(10):
-        a=tau*k/10
-        x,y=cos(a)*.302,sin(a)*.302
-        barrel(m,"RIM",["RIVET","TRIM"],5,(.03,.006,.006,y,x),
-               (.034,.021,.021,y,x),(.049,.026,.026,y,x),caps="b")
-        def v(da,r):
-            return (r*cos(a+da),r*sin(a+da),.045)
-        m.poly("RIM","METAL",v(-.269,.23),v(0,.29),v(.269,.23),v(0,.162),light=10-k%4)
-        m.poly("RIM","PIPING",v(-.074,.244),v(0,.286),v(.074,.244),v(0,.189),light=12)
-    m.stem("RIM","CORD",(0,-.123,0),(0,.123,0),.036,.036,8,"bt")
-    for s in (-1,1):
-        m.stem("RIM","RIVET",(0,.109*s,.004),(0,.122*s,.063),.033,.043,6,"b")
-    return m
-
-
 if __name__=="__main__":
-    export("gloves.h",[hand(),sleeve(),shield()])
+    export("gloves.h",[hand(),sleeve()])

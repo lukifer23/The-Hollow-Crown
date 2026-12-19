@@ -187,6 +187,36 @@ static void closeBounds(const Game *g) {
     visorCount++;
 }
 
+static void loadoutBudget(void) {
+    int count = 0;
+    for (int n = 0; n < noutfits; n++)
+        for (int style = 0; style < HAIRCUTS; style++)
+            for (int i = 0; i < COUNT(gear); i++)
+                for (int level = 0; level < 2; level++) {
+                    Game g = {.page = PLAY};
+                    g.p.weapon = gear[i].id;
+                    g.p.upgrades = level ? 3 : 0;
+                    g.p.flags = level ? FORGED : 0;
+                    g.p.style = style;
+                    g.p.outfit = outfits[n].id;
+                    g.p.sunMark = SLIP_EDGE;
+                    g.p.moonMark = BELL_WARD;
+                    g.shield = 1;
+                    g.fight.parry = 5;
+                    g.fight.brace = BRACE_TICKS;
+                    g.fight.focus = ROAD_HOUND;
+                    g.enemy[ROAD_HOUND] = (Enemy){.hp = 10, .z = 2.88f};
+                    for (int stage = 1; stage <= 2; stage++) {
+                        g.fight.hand = (Handling){.id = g.p.weapon, .length = stage * UNFOLDED / 2};
+                        closeBounds(&g);
+                        nv = printCount = 0;
+                        traveler(&g, (V){0}, 0);
+                        bounds();
+                        ++count;
+                    }
+                }
+    printf("PASS %d outfits, haircuts, finishes and guard exchanges\n", count);
+}
 static void closePoses(void) {
     Game g = {.page = PLAY};
     for (int f = 0; f < FORMS; f++) {
@@ -210,6 +240,7 @@ static void closePoses(void) {
 }
 
 int main(void) {
+    loadoutBudget();
     closePoses();
     articulated();
     stanceContinuity();
@@ -258,6 +289,7 @@ int main(void) {
                 g.dashX = sinf((i + 7 * w) * .734f);
                 g.dashZ = cosf((i + 7 * w) * .734f);
                 g.shield = i > 115;
+                g.fight.parry = g.shield ? 1 : 0;
                 g.fight.brace = i > 115 ? 1 + (i - 116) % BRACE_TICKS : 0;
                 g.stride = 1.19f;
                 g.walk = i * PI / 24;

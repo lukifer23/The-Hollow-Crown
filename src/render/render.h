@@ -25,6 +25,7 @@ bool frame(Game *g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game *g);
+Color gemTint(int mark);
 void firstArms(const Game *g);
 static inline bool packView(const Game *g) {
     return g->page == BOOK && g->bookTab == PACK && g->p.weapon;

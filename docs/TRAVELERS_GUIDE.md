@@ -12,6 +12,8 @@ Orrin is the man in blue at the bell. Look to the right for Talla by the anvil, 
 
 Open Select, then Right to visit your pack. Use Up and Down to compare equipment. Use the right stick to turn your traveler. Press A to equip the highlighted weapon. A small plus after the name marks an upgrade. Press X to see it in action.
 
+Out on the road, tap Left or Right to fold the weapon back into its cuff and open the next one. While you hold R1 or R2, the staff or bow stays in your hands between attacks. Let go and your chosen weapon returns. Keep an eye on the blue bar if you're using the staff.
+
 ![Sunsteel in the pack](shots/steel.png)
 
 In the move guide, step through the moves with the arrows. L1 and R1 turn the view. A repeats the move, Y slows it down and B goes back. The gold mark shows where you are in the movement. Watch for the blue part of the line where the weapon connects.
@@ -28,7 +30,7 @@ In the move guide, step through the moves with the arrows. L1 and R1 turn the vi
 Watch the copper marks on the ground. The gold line under your opponent's health fills as the blow approaches.
 
 * Move the left stick sideways and tap B to dodge. Without a direction you'll hop back. Save about a quarter of the green bar for this. You can press B as your sword finishes its cut. Watch where you'll land so you have room to move.
-* Hold L1 to block. If you raise your guard just before the hit, listen for a bell. Tap X for a counter, even if you're holding a bow.
+* Hold L1 to block. The rim sparkles during the few moments when a perfect guard can catch the blow. Listen for a bell. Tap X for a counter, even if you're holding a bow.
 * If the floor itself lights up in a ring, jump as the wave approaches. You have time to land before the next one.
 
 ![The keeper about to swing](shots/brass.png)
@@ -53,6 +55,8 @@ Take the road east between the houses. The door under two red banners leads up t
 
 ![Captain Clack raises her glove](shots/clack.png)
 
+![Bell Ward ringing after a perfect guard](shots/catch.png)
+
 The four marks below the Captain's name show how you're doing. The next one to try is gold. Finish any lesson and its mark turns blue.
 
 * **Blade** — Step within three metres with Sunsteel and hold X until the third swing lands.
@@ -67,6 +71,8 @@ Each feather gives practice in that skill. Earn all four for 30 XP and 12 coins.
 ## Sunmarks
 
 Every skill earns a Sunmark at rank one. To see how far you've come, open **Select**, go right twice to **Skills** and press A. Use Left or Right to choose a mark. Up or Down picks the Sun or Moon slot. Press A to put the mark there. Press A again to take it off. You can switch any time for free. Your rank bonuses stay with you.
+
+Look for the colored spark beside each skill. The Sun slot colors the stone on your right cuff and the Moon slot colors the left. Watch the stones when you draw the bow in first person.
 
 ![Two equipped Sunmarks](shots/sunmarks.png)
 

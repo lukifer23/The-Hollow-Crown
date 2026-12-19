@@ -439,6 +439,7 @@ bool hostile(const Game *g, int n);
 int assistedTarget(const Game *g, int id);
 float targetHeight(int kind);
 void attackStep(Game *g, Cmd c);
+void equipStep(Game *g, Cmd c);
 void moveGuide(Game *g, Cmd c);
 void strike(Game *g, int enemy, int id, int amount);
 bool combat(Game *g, Cmd c);

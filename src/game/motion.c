@@ -249,6 +249,10 @@ void travel(Game *g, Cmd c) {
     if (g->attack && ((c.held & L) || (m->queueDodge && g->energy >= rollCost && !g->y))) {
         const Technique *move = forms + g->fight.action.form;
         if (move->duration - g->attack >= move->through) {
+            Handling *h = &g->fight.hand;
+            h->form = g->fight.action.form;
+            h->age = move->duration - g->attack;
+            h->recovery = FOLLOW_THROUGH;
             g->attack = 0;
             g->fight.action.buffer = g->fight.action.queued = 0;
         }

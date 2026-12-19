@@ -62,7 +62,8 @@ void poseArms(Joint *j, const Pose *p, float step) {
         float twist = -s * .09f;
         if (p->weapon || p->guard) {
             bool right = k != 0;
-            if (p->guard || p->attacking || (right ? p->weapon != BOW : p->weapon == BOW)) {
+            if (p->guard || p->attacking || p->fold || p->recover ||
+                (right ? p->weapon != BOW : p->weapon == BOW)) {
                 weaponArm(j, p, k);
                 continue;
             }

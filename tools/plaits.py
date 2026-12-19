@@ -9,16 +9,30 @@ from sculpt import Mesh, cross, unit, sub
 CROWN = "NECK"
 
 
+class FieldCut(Mesh):
+    """Keep the outer profile, reduce the sides of a lock at game scale."""
+    def __init__(self,name):
+        super().__init__(name+"Field")
+
+    def profile(self,bone,color,n,*levels,**options):
+        return super().profile(bone,color,4 if n<=7 else 7,*levels,**options)
+
+    def stem(self,bone,color,a,b,r0,r1,n=5,caps=""):
+        return super().stem(bone,color,a,b,r0,r1,4,caps)
+
+
+
 def lock(m, levels, normal=(0,0,1), joint=CROWN, bright=True):
+    sides=4 if isinstance(m,FieldCut) else 5
     rings=[]
     for i,(x,y,z,w,d) in enumerate(levels):
         t=unit(sub(levels[min(i+1,len(levels)-1)][:3],levels[max(0,i-1)][:3]))
         s=unit(cross(normal,t))
         n=cross(t,s)
-        rings.append([tuple(a + w*r*cos(tau*k/5) + d*v*sin(tau*k/5)
-                           for a,r,v in zip((x,y,z),s,n)) for k in range(5)])
+        rings.append([tuple(a + w*r*cos(tau*k/sides) + d*v*sin(tau*k/sides)
+                           for a,r,v in zip((x,y,z),s,n)) for k in range(sides)])
     for h,(low,high) in enumerate(zip(rings,rings[1:])):
-        for k in range(5):
+        for k in range(sides):
             shade="HAIRLIGHT" if bright and k==2 and h==1 else "HAIR"
             light=(4,9,10,7,5)[k]-(h==len(rings)-2)*2
             m.poly(joint,shade,low[k-1],low[k],high[k],high[k-1],light=light)
@@ -55,8 +69,9 @@ def fringe(m, trim=False):
 
 
 def nape(m):
-    for k in range(7):
-        a=(k-3)*.429
+    steps=5 if isinstance(m,FieldCut) else 7
+    for k in range(steps):
+        a=(k/(steps-1)-.5)*2.574
         s,c=sin(a),cos(a)
         lock(m,[(s*.218,1.749,-c*.177-.031,.087,.061),
                 (s*.225,1.622,-c*.215-.028,.097,.052),
@@ -65,8 +80,8 @@ def nape(m):
              (s,0,-c),bright=k in (2,5))
 
 
-def pony():
-    m=Mesh("ribbonKnot")
+def pony(build=Mesh):
+    m=build("ribbonKnot")
     fringe(m)
     nape(m)
     # Tied into a loose spray, with its own swinging joint.
@@ -86,8 +101,8 @@ def pony():
     return m
 
 
-def crop():
-    m=Mesh("windcut")
+def crop(build=Mesh):
+    m=build("windcut")
     nape(m)
     # Short, windswept crown. Fan the front locks from a low part.
     for i in range(4):
@@ -107,11 +122,12 @@ def crop():
     return m
 
 
-def wave():
-    m=Mesh("longWave")
+def wave(build=Mesh):
+    m=build("longWave")
     fringe(m)
-    for i in range(9):
-        a=(i-4)*.347
+    steps=7 if isinstance(m,FieldCut) else 9
+    for i in range(steps):
+        a=(i/(steps-1)-.5)*2.776
         s,c=sin(a),cos(a)
         lock(m,[(s*.203,1.813,-c*.171,.094,.061),
                 (s*.251,1.702,-c*.224-.04,.105,.071),
@@ -123,8 +139,8 @@ def wave():
     return m
 
 
-def plait():
-    m=Mesh("doublePlait")
+def plait(build=Mesh):
+    m=build("doublePlait")
     fringe(m,True)
     for j,s in enumerate((-1,1)):
         bone="BRAID_L" if s<0 else "BRAID_R"
@@ -155,10 +171,11 @@ def curls(m, count, top, radius, size, start=0):
                   (h+.667*w,.78*w,.81*w,x,z),(h+w,.317*w,.351*w,x+.011,z),caps="t")
 
 
-def coils():
-    m=Mesh("cloudCurls")
-    curls(m,8,1.829,.201,.14)
-    curls(m,4,1.942,.098,.126,1)
+def coils(build=Mesh):
+    m=build("cloudCurls")
+    field=isinstance(m,FieldCut)
+    curls(m,7 if field else 8,1.829,.201,.14)
+    curls(m,3 if field else 4,1.942,.098,.126,1)
     for s in (-1,1):
         for k in range(3):
             x,z=s*(.219-.061*k),.026-.114*k
@@ -168,8 +185,8 @@ def coils():
     return m
 
 
-def crest():
-    m=Mesh("stormCrest")
+def crest(build=Mesh):
+    m=build("stormCrest")
     # The shaved sides are a darker undercut, with the crown combed back in ridges.
     m.profile(CROWN,"BROW",10,(1.46,.176,.106,0,-.097),
               (1.658,.237,.156,0,-.053),(1.791,.263,.242,0,.008),
@@ -184,8 +201,8 @@ def crest():
     return m
 
 
-def headcover():
-    m=Mesh("hillHood")
+def headcover(build=Mesh):
+    m=build("hillHood")
     m.profile(CROWN,["DEEP","WOOL","WOOL","WOOL"],10,(1.311,.238,.204,0,-.132),
               (1.59,.291,.226,0,-.111),(1.826,.302,.272,0,-.063),
               (2.008,.184,.221,0,-.051),(2.018,.124,.101,0,-.113),caps="t")
@@ -207,4 +224,5 @@ def headcover():
 
 
 def haircuts():
-    return [foundation(),foundation(True),pony(),crop(),headcover(),wave(),plait(),coils(),crest()]
+    styles=(pony,crop,headcover,wave,plait,coils,crest)
+    return [foundation(),foundation(True),*(f() for f in styles),*(f(FieldCut) for f in styles)]

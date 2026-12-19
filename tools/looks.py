@@ -18,7 +18,34 @@ CASES = [
 ]
 
 
-def looks(close=False, reverse=False, turn=0, width=480, binary="build/crown"):
+def field_looks(width,binary,reverse):
+    # Confirm every look in a fresh character slot. Rotate the real
+    # shoulder camera to see the field model at the valley entrance.
+    shots={}
+    with tempfile.TemporaryDirectory() as d:
+        route,index=Path(d)/"play.txt",Path(d)/"points.txt"
+        for name,values in CASES:
+            keys=[A]
+            for n,v in enumerate(values):
+                if n:
+                    keys.append(DOWN)
+                keys.extend([RIGHT]*v)
+            keys.append(A)
+            lines=[]
+            for k in keys:
+                lines.extend((f"0 0 {k} {k}","0 0 0 0"))
+            if not reverse:
+                lines.extend(["0 0 0 0 1 0"]*78)
+            lines.extend(["0 0 0 0"]*30)
+            route.write_text("\n".join(lines)+"\n")
+            index.write_text(f"{name} {len(lines)//2-1} 0 0 0 2\n")
+            shots.update(capture(width=width,binary=binary,route=route,index=index))
+    return shots
+
+
+def looks(close=False, reverse=False, turn=0, width=480, binary="build/crown", field=False):
+    if field:
+        return field_looks(width,binary,reverse)
     lines=[]
     frames=[]
 
@@ -52,6 +79,7 @@ def looks(close=False, reverse=False, turn=0, width=480, binary="build/crown"):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--field",action="store_true")
     p.add_argument("--close",action="store_true")
     p.add_argument("--reverse",action="store_true")
     p.add_argument("--turn", type=int,default=0)

@@ -58,8 +58,16 @@ typedef struct {
     int queued, buffer, counter, slip;
     unsigned struck;
 } Sequence;
+// A grip can fold into the traveler's bracer and open into another
+// tool. This transient animation clock never delays a combat command.
+enum { UNFOLDED = 12, FOLLOW_THROUGH = 7 };
+typedef struct {
+    int id, length;
+    int recovery, form, age;
+} Handling;
 typedef struct {
     Sequence action;
+    Handling hand;
     Missile shots[PROJECTILES];
     Impact sparks[IMPACTS];
     int spark, parry, focus, conflict, searches;

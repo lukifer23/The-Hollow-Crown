@@ -112,7 +112,8 @@ static void hudPlay(Game *g) {
     rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
     rect(42, 38, g->energy * 1.31, 10, 0xb8e478, 255);
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
-    int id = g->attack ? g->attackId : p.weapon;
+    const Handling *h = &g->fight.hand;
+    int id = g->attack ? g->attackId : h->id && h->length == UNFOLDED ? h->id : p.weapon;
     const char *equipment = p.riding ? "Rowan" : id ? weapon(id)->name : "Traveler";
     const char *plus = !p.riding && improved(&p, id) ? " +" : "";
     label(15, 81, 0, INK, "%s%s", equipment, plus);
@@ -193,7 +194,7 @@ static void hudPlay(Game *g) {
         lockPanel(g);
     danger(g);
     sketchMeter(g);
-    reticle(g,id);
+    reticle(g, id);
     if (g->target >= 0) {
         panel(124, 401, 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"

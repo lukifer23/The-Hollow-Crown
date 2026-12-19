@@ -110,7 +110,64 @@ static void firingCheck(int id) {
     assert(!b->left && r.enemy[BRASS_KEEPER].hp == 145);
 }
 
+static void exchanges(void) {
+    for (int id = 0; id < COUNT(gear); id++) {
+        int start = gear[id].id;
+        for (int gap = 0; gap < 13; gap++) {
+            // Change tool, then ask for a primary or quick action at every
+            // point during the exchange. Contact must never wait for art.
+            for (int k = 0; k < 3; k++) {
+                Game r = settled(start);
+                step(&r, (Cmd){.hit = RIGHT});
+                int target = gear[(id + 1) % COUNT(gear)].id;
+                assert(r.p.weapon == target);
+                advance(&r, gap);
+                if (gap >= 11)
+                    assert(r.fight.hand.id == target && r.fight.hand.length == UNFOLDED);
+                int button = k == 1 ? SHOT : k == 2 ? R : X;
+                int use = k == 1 ? BOW : k == 2 ? STAFF : target;
+                step(&r, (Cmd){.hit = button, .held = button});
+                const Technique *move = forms + r.fight.action.form;
+                assert(r.attackId == use && r.attack == move->duration);
+                for (int t = 1; t < move->duration; t++) {
+                    step(&r, (Cmd){.held = button});
+                    const Handling h = r.fight.hand;
+                    assert(h.length >= 0 && h.length <= UNFOLDED);
+                    if (t >= move->contact - 2 || (use == BOW && t >= 6))
+                        assert(h.id == use && h.length == UNFOLDED);
+                }
+                int n = 0;
+                while (r.cool) {
+                    assert(++n <= 16);
+                    step(&r, (Cmd){.held = button});
+                    assert(r.fight.hand.id == use && r.fight.hand.length == UNFOLDED);
+                    if (r.attack > 1)
+                        break;
+                }
+                assert(r.attack == forms[r.fight.action.form].duration && r.p.weapon == target);
+                advance(&r, move->duration + 13);
+                assert(r.fight.hand.id == target && r.fight.hand.length == UNFOLDED);
+            }
+        }
+    }
+    Game r = settled(SWORD);
+    step(&r, (Cmd){.hit = RIGHT});
+    for (int i = 0; i < 20; i++)
+        step(&r, (Cmd){.hit = i % 2 ? RIGHT : LEFT});
+    advance(&r, 12);
+    assert(r.p.weapon == BOW && r.fight.hand.id == BOW && r.fight.hand.length == UNFOLDED);
+    r = settled(SWORD);
+    step(&r, (Cmd){.hit = X});
+    advance(&r, forms[SWEEP_OUT].through);
+    step(&r, (Cmd){.hit = L, .held = L});
+    assert(r.shield && r.fight.parry && r.fight.hand.recovery > 0 && !r.attack);
+    advance(&r, FOLLOW_THROUGH);
+    assert(!r.fight.hand.recovery);
+    puts("PASS 117 weapon exchanges, rapid reversals, held quick actions and guard recovery");
+}
+
 void fencingChecks(void) {
+    exchanges();
     swordCheck();
     Game defense = settled(SWORD);
     for (int n = 1; n <= BRACE_TICKS; n++) {

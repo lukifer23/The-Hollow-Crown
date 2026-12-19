@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from tour import capture, markers, gallery
-from views import SCREENS,B,L,RIGHT,SPRINT,X,Y
+from views import SCREENS,B,L,R,RIGHT,SHOT,SPRINT,X,Y
 
 STEPS={
     "hop": (1, 3, 6, 8, 11, 13, 15, 16),
@@ -14,6 +14,9 @@ STEPS={
     "walk": (2, 5, 8, 11, 14, 17, 20, 23),
     "guard": (1,2,3,4,6,8,11,15),
     "wall": (30,54,66,82,94,98,102,106),
+    "switch": tuple(range(2,38,2)),
+    "quick": tuple(range(2,52,2)) + tuple(range(74,100,2)),
+    "cancel": tuple(range(6,32,2)),
     "chain": tuple(range(2,84,2))
 }
 
@@ -49,11 +52,18 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
             frames=[]
             for n in range(1,max(points)+1):
                 x,z=sin(aim),cos(aim)
-                if name in ("guard","chain"):
+                if name in ("guard","chain","switch","quick","cancel"):
                     x=z=0
                 key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
-                     "chain":X,"wall":X if n>=94 else 0}[name]
+                     "chain":X,"wall":X if n>=94 else 0,
+                     "switch":RIGHT if n in (2,14,26) else 0,
+                     "quick": SHOT if 2<=n<=49 else R if n>=76 else 0,
+                     "cancel":X if n<=12 else L}[name]
                 press = n==(94 if name=="wall" else 1)
+                if name=="switch" or name=="quick":
+                    press = n in ((2,14,26) if name=="switch" else (2,76))
+                if name=="cancel" and n==13:
+                    press = True
                 commands.append(f"{x} {z} {key} {key if press else 0}")
                 if n in points:
                     frames.append(f"{name}{n} {len(commands)//2-1} 0 0 0 2")

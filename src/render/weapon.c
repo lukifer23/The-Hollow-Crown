@@ -42,6 +42,30 @@ static void plate(Rig *r, bool forged) {
     _Static_assert(COUNT(dye) == PIGMENTS, "all armament colors");
     paintRig(r, dye, PIGMENTS);
 }
+static void shorten(Joint *j, float length) {
+    j->x = scaleV(j->x, length);
+    j->y = scaleV(j->y, length);
+    j->z = scaleV(j->z, length);
+}
+
+// The glass link turns around the folding grip. All seven sparks
+// originate at the bracer and fade before an attack's hit window.
+static void linkLight(V hand, const Pose *p) {
+    float w = sinf(PI * p->fold * .88f);
+    for (int i = 0; i < 7; i++) {
+        float a = i * 2 * PI / 7 + p->elapsed * 11;
+        V orbit = addV(hand, (V){.144f * cosf(a), .089f * sinf(2 * a), .144f * sinf(a)});
+        float radius = (i % 2 ? .024f : .041f) * w;
+        V base = addV(orbit, (V){-radius, 0, 0}), edge = addV(orbit, (V){radius, 0, 0});
+        V shadow = addV(orbit, (V){0, 0, radius}), tip = addV(orbit, (V){0, 1.48f * radius, 0});
+        Color c = i % 2 ? 0xfff9cf : 0x53ffef;
+        tri(base, edge, tip, c);
+        tri(edge, shadow, tip, c);
+        tri(shadow, base, tip, 0xfcba4e);
+        tri(edge, base, shadow, 0xf08029);
+    }
+}
+
 static void broadhead(V tail, V tip) {
     V delta = addV(tip, scaleV(tail, -1));
     V root = addV(tail, scaleV(delta, .84f));
@@ -79,6 +103,7 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     Joint *q = r->pose + CASE;
     rotateJoint(q, body->pose + CAPE, (V){0}, .033f, 0, -.66f);
     q->pos = transform(body->pose + CAPE, (V){.216f, 1.118f, -.408f});
+    shorten(q, 1 - p->fold);
     drawModel(r, &quiver);
 }
 
@@ -94,7 +119,7 @@ static void staff(Rig *r, const Pose *p, bool forged) {
     for (int i = 0; i < 3; i++) {
         float a = t * 4 + energy * 3 + i * 2 * PI / 3, radius = .163f + energy * .22f;
         V v = transform(crystal, (V){cosf(a) * radius, .044f * sinf(a * 2), sinf(a) * radius});
-        float size = .022f + energy * .061f;
+        float size = (.022f + energy * .061f) * (1 - p->fold);
         taper(v.x, v.y - size, v.z, .001f, size, size, 4,
               p->attacking && p->form == MEND ? 0x76ff90 : 0x43fff2);
         taper(v.x, v.y, v.z, size, 0, size, 4, 0xfffeed);
@@ -160,6 +185,7 @@ void sunDisk(Joint *shield, const Rig *body, const Pose *p) {
     rotateJoint(shield, body->pose + WAIST, (V){0}, -.137f + .56f * (1 - open),
                 -.13f - 1.07f * (1 - open), .075f);
     if (!p->firstPerson) {
+        open *= 1.11f;
         shield->x = scaleV(shield->x, open);
         shield->y = scaleV(shield->y, open);
         shield->z = scaleV(shield->z, open);
@@ -173,17 +199,41 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
     Joint *h = r.pose + GRIP;
     rotateJoint(h, body->pose + WAIST, (V){0}, p->arms.bend, p->arms.yaw, p->arms.roll);
     h->pos = grip(body, 1);
-    if (p->weapon == SWORD) {
+    if (p->fold > 0 && p->weapon) {
+        float size = 1 - p->fold;
+        V hand = grip(body, p->weapon != BOW);
+        linkLight(hand, p);
+        // The blade retracts through the guard. Bow limbs and staff
+        // telescope along the upright grip before it closes.
+        shorten(h, sqrtf(size));
+        if (p->weapon == SWORD)
+            h->z = scaleV(h->z, sqrtf(size));
+        else
+            h->y = scaleV(h->y, sqrtf(size));
+    }
+    if (p->weapon == SWORD && p->fold < 1) {
         drawModel(&r, sharp ? &noonEdge : &morningEdge);
         if (p->attacking)
             trail(body->pose + WAIST, h, p, sharp);
-    } else if (p->weapon == STAFF)
+    } else if (p->weapon == STAFF && p->fold < 1)
         staff(&r, p, sharp);
-    else if (p->weapon == BOW && !(p->firstPerson && p->guard))
+    else if (p->weapon == BOW && p->fold < 1 && !(p->firstPerson && p->guard))
         bow(&r, body, p, sharp);
     if (p->guard) {
         Joint *shield = r.pose + BUCKLER;
         sunDisk(shield, body, p);
         drawModel(&r, &sunGuard);
+        drawModel(&r, p->firstPerson ? &sunDiskBack : &sunDiskRoad);
+        if (p->parrying) {
+            // Light the edge only while a perfect guard can still catch
+            // the blow. Each spoke lines up with a point on the sun disk.
+            for (int i = 0; i < 10; i++) {
+                float a = 2 * PI * i / 10;
+                float x = cosf(a), y = sinf(a);
+                V rim = transform(shield, (V){.435f * x, .435f * y, .095f});
+                V point = transform(shield, (V){.549f * x, .549f * y, .097f});
+                limb(rim, point, .035f, 0, 4, i % 2 ? 0xffef94 : 0x74fff2);
+            }
+        }
     }
 }

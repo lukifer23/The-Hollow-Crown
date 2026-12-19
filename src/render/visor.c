@@ -1,7 +1,7 @@
 #include "humanoid.h"
 
 enum { FIST, SLEEVE, RIM };
-enum { SKIN, SHADE, NAIL, CORD, CLOTH, TRIM, METAL, LINING, PIPING, EMBER, RIVET };
+enum { SKIN, SHADE, NAIL, CORD, CLOTH, TRIM, METAL, LINING, PIPING, EMBER };
 #include "gloves.h"
 
 // Project the actor's palm goals into the small space between the lens
@@ -33,6 +33,12 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
         a.bend = a.bend * .47f - .095f - .732f * (1 - set);
         a.yaw = .68f * a.yaw + .16f * (1 - set);
         a.roll += .39f * (1 - set);
+    }
+    if (p->fold) {
+        V tucked = {.332f, -.422f, .72f};
+        a.right = addV(scaleV(a.right, 1 - p->fold), scaleV(tucked, p->fold));
+        tucked.x = -tucked.x;
+        a.left = addV(scaleV(a.left, 1 - p->fold), scaleV(tucked, p->fold));
     }
     if (p->guard) {
         a.left = (V){-.831f + .371f * p->brace + dx, -.869f + .555f * p->brace + dy, .871f};
@@ -101,19 +107,20 @@ void firstArms(const Game *g) {
                              s ? s->metal : 0x803f29,
                              s ? s->lining : 0x512831,
                              s ? s->piping : 0xffd37c,
-                             s ? s->fire : 0x87fff3,
-                             0xb45228};
+                             s ? s->fire : 0x87fff3};
     paintRig(&sleeves, palette, COUNT(palette));
+    Color sun = gemTint(g->p.sunMark), moon = gemTint(g->p.moonMark);
     if (p.guard) {
+        pigment(&sleeves, EMBER, moon);
         Joint *disk = sleeves.pose + RIM;
         sunDisk(disk, &body, &p);
-        drawModel(&sleeves, &sunDiskBack);
         hand(&sleeves, disk, false, false);
     }
     if (p.weapon && !(p.weapon == BOW && p.guard)) {
         Joint tool;
         rotateJoint(&tool, body.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
         tool.pos = p.weapon == BOW ? p.arms.left : p.arms.right;
+        pigment(&sleeves, EMBER, p.weapon == BOW ? moon : sun);
         hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD);
         if (p.weapon == BOW && p.attacking && p.age >= 2 && p.age < 20) {
             V fingers = p.arms.right;
@@ -127,6 +134,7 @@ void firstArms(const Game *g) {
             fingers.y -= reach * reach * .35f;
             fingers.z -= reach * .19f;
             rootJoint(&tool, fingers, -.458f, .92f);
+            pigment(&sleeves, EMBER, sun);
             hand(&sleeves, &tool, true, false);
         }
     }

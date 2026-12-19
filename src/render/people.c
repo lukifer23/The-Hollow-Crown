@@ -31,6 +31,8 @@ enum Material {
     POLISH,
     FABRIC,
     SCARLET,
+    SUNSTONE,
+    MOONSTONE,
     DYES
 };
 #include "people.h"
@@ -100,7 +102,9 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
                       0xaccae6,
                       0,
                       coat,
-                      0xdb4237};
+                      0xdb4237,
+                      0xffcc5d,
+                      0x88dfea};
     _Static_assert(COUNT(colors) == DYES, "palette length");
     if (s) {
         colors[METAL] = s->metal;
@@ -167,6 +171,8 @@ void traveler(const Game *g, V feet, float angle) {
                              complexions[g->p.skin], 0xffbb4b};
     const Pattern *outfit = design(outfitView(g) ? outfits[g->row].id : g->p.outfit);
     dyes(&r, &playerLook, coats[g->p.coat], outfit);
+    pigment(&r, SUNSTONE, gemTint(g->p.sunMark));
+    pigment(&r, MOONSTONE, gemTint(g->p.moonMark));
     Pose p = {.role = -1,
               .stride = g->stride,
               .speed = g->gait.speed,
@@ -235,11 +241,17 @@ void traveler(const Game *g, V feet, float angle) {
         outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
     body(&r, base, false, g->p.style != 2);
     expression(g, r.pose + NECK, playerLook.skin, -1, g->p.features);
+    if (g->p.weapon)
+        drawModel(&r, p.display ? &wristFine : &wristField);
     drawModel(&r, outfit ? (p.display ? outfit->detail : outfit->road) : &sunMantle);
     static const Model *const cuts[] = {&ribbonKnot,  &windcut,    &hillHood,  &longWave,
                                         &doublePlait, &cloudCurls, &stormCrest};
     _Static_assert(COUNT(cuts) == HAIRCUTS, "traveler haircuts");
-    drawModel(&r, cuts[g->p.style]);
+    static const Model *const fieldCuts[] = {&ribbonKnotField, &windcutField,     &hillHoodField,
+                                             &longWaveField,   &doublePlaitField, &cloudCurlsField,
+                                             &stormCrestField};
+    _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
+    drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
     if (p.seated) {
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;

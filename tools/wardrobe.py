@@ -169,6 +169,19 @@ def mantle():
                 paint="BRASS" if j==3 else "DEEP" if k==3 or j==4 else "WOOL"
                 m.poly(joint,paint,bands[j][k],bands[j+1][k],bands[j+1][k+1],
                        bands[j][k+1],light=[10,8,12,8][k]+(s-1)//2)
+    # A border in two shades of thread. The central rays and paired
+    # studs are large enough to read from the shoulder at 320 wide.
+    for s in (-1,1):
+        def seam(x,y,depth=.011):
+            return (s*x,y,-.363+(y-.748)*.225-depth)
+        m.poly("CAPE","DEEP",seam(.238,1.19),seam(.19,.87),seam(.119,.75),
+               seam(.172,1.136),light=11)
+        m.poly("CAPE","TRIM",seam(.233,1.142,.017),seam(.205,.992,.017),
+               seam(.161,.959,.018),seam(.191,1.141,.019),light=8)
+        m.poly("CAPE","TRIM",seam(.178,.842,.016),seam(.132,.761,.019),
+               seam(.098,.755,.018),seam(.164,.874,.018),light=10)
+        m.poly("CAPE","SUNSTONE" if s>0 else "MOONSTONE",seam(.193,.969,.025),
+               seam(.215,.895,.026),seam(.185,.856,.027),seam(.153,.901,.025),light=12)
     # Short folded hood. Bias the velvet hem to catch the rim light.
     m.profile("RIBS",["DEEP","WOOL","DEEP"],9,(1.051,.043,.027,0,-.326),
               (1.214,.286,.136,0,-.217),(1.32,.315,.151,0,-.185),
@@ -192,4 +205,32 @@ def mantle():
             y=.725-i*.035
             m.poly("HEM_L" if s<0 else "HEM_R","TRIM",
                    pt(x-.02,y-.039),pt(x,y+.018),pt(x+.02,y-.039),pt(x,y-.072),light=10)
+    return m
+
+
+def cuffs(fine):
+    """Two folding bracelets. The right holds the sun, the left the moon."""
+    m=Mesh("wristFine" if fine else "wristField")
+    for side,s in (("L",-1),("R",1)):
+        joint="ELBOW_"+side
+        x=s*.285
+        gem="SUNSTONE" if s>0 else "MOONSTONE"
+        if not fine:
+            m.profile(joint,["BRASS",gem],6,(.716,.093,.094,x,.068),
+                      (.736,.104,.101,x,.06),(.766,.099,.097,x,.055))
+            continue
+        m.profile(joint,["BRASS","INK","TRIM"],8,
+                  (.70,.084,.088,x,.074),(.722,.096,.093,x,.068),
+                  (.782,.103,.101,x,.055),(.794,.091,.089,x,.051),caps="bt")
+        for i in range(6):
+            a=pi*i/3
+            def stud(w,y,r):
+                return (x+r*sin(w),.75+y,.061-y*.28+r*cos(w))
+            v=[stud(a-.39,0,.113),stud(a,.052,.113),
+               stud(a+.39,0,.113),stud(a,-.052,.113)]
+            m.poly(joint,"BRASS",*v,light=9)
+            m.poly(joint,gem,stud(a-.298,0,.118),stud(a,.034,.114),
+                   stud(a+.298,0,.118),stud(a,-.034,.114),light=12)
+            m.poly(joint,"IVORY",stud(a-.16,.009,.122),stud(a,.029,.12),
+                       stud(a+.14,.007,.122),light=14)
     return m
