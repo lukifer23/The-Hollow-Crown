@@ -18,15 +18,6 @@ const char *questTitle(int i) {
     return titles[i];
 }
 
-const Task *roadTo(int from, int to) {
-    static const Task exits[] = {{0, WEST_ROAD, "West to Windmere"},
-                                 {0, EAST_ROAD, "East to Bellwater"},
-                                 {0, WIND_BACK, "East to Brindlewick"},
-                                 {0, FALLS_BACK, "West to Brindlewick"}};
-    if (from == FIELD)
-        return &exits[to != WINDMERE];
-    return &exits[2 + (from != WINDMERE)];
-}
 const Task *questStep(const Game *g, int quest) {
 
     static const Task stones[] = {{0, MOON, "Read the three stones"},

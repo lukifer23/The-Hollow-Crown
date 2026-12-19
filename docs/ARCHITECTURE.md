@@ -34,6 +34,10 @@ The watchtower connects four underground rooms with fixed IDs. The footstep puzz
 
 Bellwater uses optional v7 tags 170 to 174. Each cistern packs twelve two-bit pipe orientations into one word. A bounded flood follows matching outlets, including the three-way junction. The reader checks that every completion flag matches its actual flow. The Counting House uses a central plaza and three remote islands. Only the rendering copy of a traveler moves over the abyss. The simulation commits a safe dock position when a crossing finishes. Interrupted trips reopen at the last saved foothold. After the weighing, the two locked weights must still satisfy both clues for a save to load.
 
+## Old roads
+
+Each road is a pair of sites with an inward normal at each end. When the world is built, a breadth-first search from each landscape records the first hop for each reachable destination. The journal, gate collisions and travel use this table. A crossing places the traveler four metres inside the destination, facing inland. The LANDSCAPES list in country.h connects stable location IDs to compact survey slots, baked ground tiles and independent journal discovery masks. tests/reach.c checks paired arches, mounted arrival clearance and routing between every pair.
+
 ## Encounters
 
 Encounter definitions bind rewards and permanent victory bits to species and spawn points. Nearby creatures patrol, notice, approach a last known position, wind up and recover or return to their territory. The navigator floods at most 264 local cells per search, with one search per fixed step. Only the next waypoint survives the search. The melee arc follows the attacker until the aim locks. Missiles travel through the world at a fixed speed and use the same obstruction test as the glasswing warning. A ring may touch the player only once per wave. A well-timed guard stuns an attacker. Sixteen missile and twelve impact slots bound activity.

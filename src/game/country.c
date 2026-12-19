@@ -3,10 +3,10 @@
 
 // The collision survey is small enough to keep for inactive saves. Large
 // meshes and painted surfaces belong to the current landscape alone.
-static Grove surveys[3];
+static Grove surveys[OUTDOORS];
 Grove *grove(int area) {
     assert(outside(area));
-    return &surveys[area == FIELD ? 0 : area - WINDMERE + 1];
+    return &surveys[surveyIndex(area)];
 }
 
 const Trail trails[] = {

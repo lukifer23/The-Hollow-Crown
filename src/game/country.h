@@ -25,8 +25,26 @@ typedef struct {
 } Trail;
 extern const Trail trails[];
 extern const int ntrails;
+// Area IDs stay permanent in journals. The compact survey slots can be reordered.
+// clang-format off
+#define LANDSCAPES(F) \
+    F(FIELD, valley, 1024, discoveries) \
+    F(WINDMERE, windmere, 512, windSites) \
+    F(BELLWATER, falls, 512, fallsSites)
+#define LAND_INDEX(area, image, size, flags) INDEX_##area,
+enum { LANDSCAPES(LAND_INDEX) OUTDOORS };
+#undef LAND_INDEX
+static inline int surveyIndex(int a) {
+    switch(a) {
+#define LAND_NUMBER(area, image, size, flags) case area: return INDEX_##area;
+    LANDSCAPES(LAND_NUMBER)
+#undef LAND_NUMBER
+    default: return -1;
+    }
+}
+// clang-format on
 static inline bool outside(int a) {
-    return a == FIELD || a == WINDMERE || a == BELLWATER;
+    return surveyIndex(a) >= 0;
 }
 Grove *grove(int area);
 float countryGround(int area, float x, float z);

@@ -94,6 +94,7 @@ static bool buildings(float x, float z, float r) {
     return dist(x - 8, z - 69) < 4 + r || box(x, z, -3, 1, 1.45, 1.45, r);
 }
 void world(void) {
+    connectRoads();
     Grove *woods = grove(FIELD);
     seed = 81;
     woods->count = 0;
@@ -121,7 +122,9 @@ void world(void) {
     }
     woods->count = kept;
     indexTrees(woods);
-    for (int a = WINDMERE; a <= BELLWATER; ++a) {
+    for (int a = 1; a < AREAS; ++a) {
+        if (!outside(a))
+            continue;
         seedUplands(a);
         indexTrees(grove(a));
     }
@@ -174,9 +177,7 @@ bool islandFloor(float x, float z, float r) {
     return dist(x, z - 11.26f) <= 3.57f - r;
 }
 static bool blocked(int area, float x, float z, float r, float height, int except) {
-    if (outside(area) && fabsf(fabsf(x) - 48) < .53f + r &&
-        fabsf(fabsf(z - 12) - 2.085f) < .52f + r &&
-        (area == FIELD || (area == WINDMERE) == (x > 0)))
+    if (outside(area) && gateBlocked(area, x, z, r))
         return true;
     if (!outside(area)) {
         if ((unsigned)area >= AREAS || fabsf(x) > places[area].width - r ||

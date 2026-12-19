@@ -147,13 +147,10 @@ const Task *localTask(const Game *g, int quest) {
         return area == p->area ? &c->task : roadTo(p->area, area);
     }
     if (quest == Q_RIDE) {
-        static const Task west = {0, WEST_ROAD, "West to Windmere"};
         static const Task lap = {0, -11, "Ride to the gold flags"};
-        if (p->area == FIELD)
-            return &west;
         if (p->area == WINDMERE)
             return runningCourse(p->riding) ? &lap : &c->task;
-        return NULL;
+        return roadTo(p->area, WINDMERE);
     }
     if (p->area == FIELD) {
         static const Task equipment = {0, SMITH, "Ask Talla for weapons"};

@@ -213,6 +213,13 @@ typedef struct {
     const char *name, *line;
 } Site;
 extern const Site sites[SITES];
+typedef struct {
+    int site, other, dx, dz;
+} Gate;
+void connectRoads(void);
+const Gate *gateAt(int site);
+Point arrival(const Gate *gate);
+bool gateBlocked(int area, float x, float z, float r);
 enum { RESIDENTS = TRACK + 3 };
 static inline int actorIndex(int site) {
     return (unsigned)site < TRACK ? site

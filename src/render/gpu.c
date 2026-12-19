@@ -18,7 +18,8 @@
     F(DeleteShader)                                                                                \
     F(UseProgram)                                                                                  \
     F(GetUniformLocation)                                                                          \
-    F(Uniform4f) F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) \
+    F(Uniform4f)                                                                                   \
+    F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers)              \
         F(BindBuffer) F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D)  \
             F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)         \
                 F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)                     \
@@ -29,7 +30,18 @@
                                     F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], sheet[], meadow[], windmere[], falls[];
+extern unsigned char sky[], sheet[];
+#define TILE_DECL(area, image, width, flags) extern const unsigned char tile_##image[];
+LANDSCAPES(TILE_DECL)
+#undef TILE_DECL
+static const struct {
+    const unsigned char *data;
+    int width;
+} maps[OUTDOORS] = {
+#define TILE_DEF(area, image, width, flags) [INDEX_##area] = {tile_##image, width},
+    LANDSCAPES(TILE_DEF)
+#undef TILE_DEF
+};
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
 V eye;
@@ -165,8 +177,11 @@ static bool makeScenery(int area) {
 
 static bool changeLandscape(int area) {
     Uint64 begin = SDL_GetPerformanceCounter();
-    int size = area == FIELD ? 1024 : 512;
-    const unsigned char *tile = area == FIELD ? meadow : area == WINDMERE ? windmere : falls;
+    int i = surveyIndex(area);
+    if (i < 0)
+        return false;
+    int size = maps[i].width;
+    const unsigned char *tile = maps[i].data;
     BindTexture(GL_TEXTURE_2D, groundtex);
     TexImage2D(GL_TEXTURE_2D, 0, GL_RGB, size, size, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, tile);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);

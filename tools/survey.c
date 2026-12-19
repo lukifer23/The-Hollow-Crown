@@ -2,10 +2,14 @@
 #include "game.h"
 int main(int argc, char **argv) {
     world();
-    int area = argc < 2                       ? FIELD
-               : !strcmp(argv[1], "windmere") ? WINDMERE
-               : !strcmp(argv[1], "falls")    ? BELLWATER
-                                              : -1;
+    int area = argc < 2 ? FIELD : -1;
+    if (argc >= 2) {
+#define MATCH(place, image, width, flags)                                                          \
+    if (!strcmp(argv[1], #image))                                                                  \
+        area = place;
+        LANDSCAPES(MATCH)
+#undef MATCH
+    }
     if (area < 0)
         return 2;
     const Grove *w = grove(area);

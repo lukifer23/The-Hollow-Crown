@@ -30,7 +30,7 @@ build/native/src/audio/mixer.o build/san/src/audio/mixer.o build/cross/src/audio
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
-build/survey: $(call native,src/game/world.c src/game/sites.c src/game/country.c tools/survey.c)
+build/survey: $(call native,src/game/world.c src/game/sites.c src/game/country.c src/game/roads.c tools/survey.c)
 	$(CC) $(OPT) $^ -lm -o $@
 build/survey.txt: build/survey
 	$< >$@

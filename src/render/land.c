@@ -152,8 +152,8 @@ void terrain(int area, int X, int Z) {
     villageDetails(X, Z);
 }
 void buildLandmarks(int area) {
-    for (int i = WEST_ROAD; i <= FALLS_BACK; ++i)
-        if (sites[i].area == area)
+    for (int i = WEST_ROAD; i < SITES; ++i)
+        if (sites[i].area == area && gateAt(i))
             roadArch(i);
     if (area != FIELD) {
         countryBuildings(area);

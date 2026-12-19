@@ -1,0 +1,65 @@
+#include "game.h"
+
+// Each threshold owns its orientation. The paired end defines the arrival,
+// including facing, so a road can bend while it is out of view.
+static const Gate gates[] = {
+    {WEST_ROAD, WIND_BACK, 1, 0},
+    {WIND_BACK, WEST_ROAD, -1, 0},
+    {EAST_ROAD, FALLS_BACK, -1, 0},
+    {FALLS_BACK, EAST_ROAD, 1, 0},
+};
+static const Gate *bySite[SITES];
+static const Gate *first[AREAS][AREAS];
+static Task directions[SITES];
+
+const Gate *gateAt(int site) {
+    return (unsigned)site < SITES ? bySite[site] : NULL;
+}
+Point arrival(const Gate *gate) {
+    const Site *s = sites + gate->site;
+    return (Point){s->x + gate->dx * 4, s->z + gate->dz * 4};
+}
+void connectRoads(void) {
+    for (int i = 0; i < COUNT(gates); i++) {
+        const Gate *gate = gates + i;
+        int id = gate->site;
+        bySite[id] = gate;
+        directions[id] = (Task){0, id, sites[id].name};
+    }
+    memset(first, 0, sizeof first);
+    for (int start = 0; start < AREAS; start++) {
+        if (!outside(start))
+            continue;
+        int q[AREAS] = {start}, tail = 1;
+        for (int at = 0; at < tail; at++) {
+            int a = q[at];
+            for (int i = 0; i < COUNT(gates); i++) {
+                const Gate *gate = gates + i;
+                if (sites[gate->site].area != a)
+                    continue;
+                int b = sites[gate->other].area;
+                if (b == start || first[start][b])
+                    continue;
+                first[start][b] = a == start ? gate : first[start][a];
+                q[tail++] = b;
+            }
+        }
+    }
+}
+const Task *roadTo(int from, int to) {
+    static const Task explore = {0, -1, "Explore the valley"};
+    const Gate *g = first[from][to];
+    return g ? &directions[g->site] : &explore;
+}
+bool gateBlocked(int area, float x, float z, float r) {
+    for (int i = 0; i < COUNT(gates); i++) {
+        const Gate *g = gates + i;
+        const Site *s = sites + g->site;
+        if (s->area != area)
+            continue;
+        float u = fabsf(x - s->x), v = fabsf(z - s->z);
+        if ((g->dx ? u : v) < .53f + r && fabsf((g->dx ? v : u) - 2.085f) < .52f + r)
+            return true;
+    }
+    return false;
+}

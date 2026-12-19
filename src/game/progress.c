@@ -107,16 +107,31 @@ bool visibleMark(const Save *p, int id) {
     int area = chartArea(p);
     if (sites[landmarks[id].site].area != area)
         return false;
-    int mask = area == FIELD ? p->discoveries : area == WINDMERE ? p->windSites : p->fallsSites;
-    return mask & landmarks[id].flag;
+    switch (area) {
+#define KNOWN(place, image, size, flags)                                                           \
+    case place:                                                                                    \
+        return p->flags & landmarks[id].flag;
+        LANDSCAPES(KNOWN)
+#undef KNOWN
+    default:
+        return false;
+    }
 }
 void chart(Game *g) {
     Save *p = &g->p;
     if (!outside(p->area) || g->tick % 6)
         return;
-    int *known = p->area == FIELD      ? &p->discoveries
-                 : p->area == WINDMERE ? &p->windSites
-                                       : &p->fallsSites;
+    int *known = NULL;
+    switch (p->area) {
+#define KNOW(place, image, size, flags)                                                            \
+    case place:                                                                                    \
+        known = &p->flags;                                                                         \
+        break;
+        LANDSCAPES(KNOW)
+#undef KNOW
+    default:
+        return;
+    }
     for (int i = 0; i < nlandmarks; i++) {
         const Landmark *l = landmarks + i;
         const Site *site = sites + l->site;

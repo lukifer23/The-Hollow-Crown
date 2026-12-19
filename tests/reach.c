@@ -59,7 +59,33 @@ static void flood(int area, int startZ) {
     }
 }
 
+static void roadsCheck(void) {
+    for (int i = 0; i < SITES; i++) {
+        const Gate *gate = gateAt(i);
+        if (!gate)
+            continue;
+        assert(gate->site == i && gateAt(gate->other) && gateAt(gate->other)->other == i);
+        int area = sites[i].area;
+        assert(outside(area) && gate->dx * gate->dx + gate->dz * gate->dz == 1);
+        Point p = arrival(gate);
+        assert(!solid(area, p.x, p.z, .66f) && !occupied(area, p.x, p.z, .66f));
+        assert(clear(area, p.x, p.z, sites[i].x, sites[i].z));
+    }
+    for (int a = 0; a < AREAS; a++)
+        for (int b = 0; b < AREAS; b++) {
+            if (!outside(a) || !outside(b))
+                continue;
+            int here = a;
+            for (int hop = 0; hop < AREAS && here != b; hop++) {
+                const Gate *step = gateAt(roadTo(here, b)->site);
+                assert(step && sites[step->site].area == here);
+                here = sites[step->other].area;
+            }
+            assert(here == b);
+        }
+}
 void reachChecks(void) {
+    roadsCheck();
     flood(FIELD, -27);
     flood(WINDMERE, 12);
     flood(BELLWATER, 12);

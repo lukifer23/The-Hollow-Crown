@@ -62,7 +62,17 @@ static void award(Game *g, int flag, int coins, int xp) {
 void interact(Game *g, int i) {
     Save *p = &g->p;
     const char *line = sites[i].line;
-    if (p->riding && (i < WEST_ROAD || i > FALLS_BACK))
+    const Gate *gate = gateAt(i);
+    if (gate) {
+        const Gate *other = gateAt(gate->other);
+        Point pt = arrival(other);
+        int area = sites[other->site].area;
+        enter(g, area, pt.x, pt.z);
+        g->face = p->yaw = atan2f(other->dx, other->dz);
+        note(g, area == FIELD ? "Brindlewick" : places[area].name);
+        return;
+    }
+    if (p->riding)
         dismount(g);
     g->sound = UI;
     if (i >= TIDE_DOOR && i <= DIADEM) {
@@ -87,17 +97,6 @@ void interact(Game *g, int i) {
             return;
     }
     switch (i) {
-    case WEST_ROAD:
-    case EAST_ROAD:
-    case WIND_BACK:
-    case FALLS_BACK: {
-        bool west = i == WEST_ROAD || i == FALLS_BACK;
-        int to = i == WEST_ROAD ? WINDMERE : i == EAST_ROAD ? BELLWATER : FIELD;
-        enter(g, to, west ? 44 : -44, 12);
-        g->face = p->yaw = west ? -PI / 2 : PI / 2;
-        note(g, to == FIELD ? "Brindlewick" : places[to].name);
-        return;
-    }
     case SAGE:
     case PIP:
     case GUARD:
