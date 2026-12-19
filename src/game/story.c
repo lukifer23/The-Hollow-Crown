@@ -18,7 +18,7 @@ const Site sites[SITES]={
 [FISH]={FIELD,-6,23.6,0x6cceff,"Cast a line",""},
 [HERB1]={FIELD,4,-18,0x8bffff,"Gather starbloom",""},
 [HERB2]={FIELD,-6,-4,0x8bffff,"Gather starbloom",""},
-[HERB3]={FIELD,8,38,0x8bffff,"Gather starbloom",""},
+[HERB3]={FIELD,-14,17,0x8bffff,"Gather starbloom",""},
 [HERB4]={FIELD,-4,56,0x8bffff,"Gather starbloom",""},
 [GARDEN]={FIELD,5,-15,0xcafb65,"Kitchen garden",""},
 [SUN]={VAULT,4,-3,0xffa94e,"Sun stone",""},
@@ -30,7 +30,10 @@ const Site sites[SITES]={
 [BED]={HOME,-3,2,0xffb981,"Sleep until dawn",""},
 [RETURN]={INN,0,-4,0xffdf99,"Back to Brindlewick",""},
 [STORE]={HOME,3,2,0x8beffe,"Tea cupboard",""},
-[LEAVE]={HOME,0,-4,0xffdf99,"Back to Brindlewick",""}};
+[LEAVE]={HOME,0,-4,0xffdf99,"Back to Brindlewick",""},
+[LOOM]={HOME,0,4,0xffca55,"Choose cottage decor",""},
+[BURROW]={FIELD,-10,21,0xe79a55,"Reed the rabbit",""},
+[LANTERN]={FIELD,-21,19,0xff994e,"The flood lantern",""}};
 const Task arc[]={
 {HEARD,KEEPER,"Find Orrin by the bell"},{ARMED,SMITH,"Visit Talla at the forge"},
 {PRINTS,TRACK,"Check tracks across the bridge"},{WOOD,TOWER,"Defeat the stone hound on the road"},
@@ -82,7 +85,19 @@ else if(!(p->flags&FORGED)){if(p->gold<15)line="I can sharpen Sunsteel for 15 co
 else {g->page=CHOICE;g->dialog=i;g->row=0;return;}}
 else line="A sharp blade calls for a steady hand.";break;
 case SHEPHERD:if(p->flags&FAVOR)line="The lambs have blue tongues now. But they sleep like stones!";
-else if(p->herbs){p->herbs--;award(g,FAVOR,10,20);line="One bloom is plenty. Here's ten coins for the trouble!";}break;
+else if(p->herbs){p->herbs--;award(g,FAVOR,10,20);line="Ten coins for that bloom! Look for Reed, my rabbit, west of the fishing spot.";}break;
+case BURROW:
+if(p->flags&REED)line="Reed always comes back to this bank to listen for the lamps.";
+else if(!(p->flags&FAVOR))line="A rabbit with a tiny brass collar! The tag says 'If lost, ask Len about the lamps.'";
+else {award(g,REED,0,10);line="Reed joins you! A tiny map on her collar shows a lantern farther west on this bank. Bring two starblooms.";}
+break;
+case LANTERN:
+if(p->flags&BEACON)line="Reed's lamp shines again. The bell now restores health to anyone resting nearby.";
+else if(!(p->flags&REED))line="A print like a rabbit's paw seals the glass. Find its owner along this riverbank.";
+else if(p->herbs<2)line="Reed lifts the latch. Two starblooms could kindle this old lamp.";
+else {p->herbs-=2;award(g,BEACON,18,40);line="The bell sings back across the valley. Its light heals you now. Len left 18 coins beneath the wick.";}
+break;
+case LOOM:g->page=CHOICE;g->dialog=i;g->row=0;return;
 case HEALER:p->hp=100;g->sound=CHIME;break;
 case TRADER:if(p->fish&&p->gold<=9995){p->fish--;award(g,0,4,0);line="Four coins for a river trout. The old road is good for business!";}break;
 case TRACK:if(!(p->flags&PRINTS))award(g,PRINTS,0,10);break;

@@ -7,24 +7,32 @@
 static double now(void){return SDL_GetPerformanceCounter()*1000./SDL_GetPerformanceFrequency();}
 static Cmd route(int t){
 Cmd c={0};
-if(t==0||t==3||t==350||t==360)c.hit=A;
+if(t==4||t==7||t==350||t==360)c.hit=A;
 if(t>10&&t<343)c.z=1;
 if(t>380&&t<850)c.z=1;
 if(t>=850)c.turn=.5f;
 return c;}
 int main(int argc,char**argv){
-bool bench=false,shots=false,hidden=false;int frames=360,res=-1;double pace=0;
-char tmp[]="/tmp/crown-XXXXXX";const char*dir=NULL;const char*csv=NULL;
+bool card=false,record=false,bench=false,shots=false,hidden=false;int frames=360,res=-1;double pace=0;
+char tmp[100]="/tmp/crown-XXXXXX";const char*dir=NULL;const char*csv=NULL,*trace=NULL,*snap=NULL;int snapFrame=-1;
 for(int i=1;i<argc;i++){
 if(!strcmp(argv[i],"--bench")&&i+1<argc){bench=true;csv=argv[++i];}
 else if(!strcmp(argv[i],"--frames")&&i+1<argc)frames=atoi(argv[++i]);
 else if(!strcmp(argv[i],"--data")&&i+1<argc)dir=argv[++i];
 else if(!strcmp(argv[i],"--width")&&i+1<argc){int w=atoi(argv[++i]);for(int j=0;j<4;j++)if(w==resolution[j])res=j;if(res<0)return 2;}
+else if(!strcmp(argv[i],"--trace")&&i+1<argc)trace=argv[++i];
+else if(!strcmp(argv[i],"--snap")&&i+2<argc){snapFrame=atoi(argv[++i]);snap=argv[++i];}
+else if(!strcmp(argv[i],"--card-test"))card=true;
+else if(!strcmp(argv[i],"--record"))record=shots=true;
 else if(!strcmp(argv[i],"--shots"))shots=true;
 else if(!strcmp(argv[i],"--hidden"))hidden=true;
 else if(!strcmp(argv[i],"--half"))pace=1000./27.565;
 else if(!strcmp(argv[i],"--tekko"))pace=1000./55.13;
 else {fprintf(stderr,"Invalid option %s\n",argv[i]);return 2;}}
+if(trace&&!bench&&!shots)return 2;
+FILE*commands=trace?fopen(trace,"r"):NULL;
+if(trace&&!commands)return 2;
+if(card&&bench)strcpy(tmp,"/home/player/.local/crown-test-XXXXXX");
 if(bench||shots)dir=mkdtemp(tmp);
 if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_TIMER)){fprintf(stderr,"%s\n",SDL_GetError());return 2;}
 double start=now();
@@ -69,21 +77,28 @@ if(!bench&&!shots&&grab!=(g.page==PLAY)){grab=g.page==PLAY;SDL_SetRelativeMouseM
 int n=bench||shots?2:ticks(&acc,dt),old=g.page,area=g.p.area;double saveMs=0;
 for(int j=0;j<n;j++){
 Cmd c=bench||shots?route(tick++):input();
+if(commands){
+c=(Cmd){0};
+if(fscanf(commands,"%f %f %u %u",&c.x,&c.z,&c.held,&c.hit)!=4||!(fabsf(c.x)<=1.01f&&fabsf(c.z)<=1.01f))return 3;
+}
 step(&g,c);if(g.sound||j==0)sound(&g);
 if(g.save){double a=now();finishSave(&g);saveMs+=now()-a;}}
 double t1=now();
 frame(&g);
+if(i==snapFrame&&snap)capture(snap);
 if(shot)capture("hollow-crown.bmp");
-if(shots&&(i==0||i==1||i==12||i==99||i==176||i==220||i==387)){char name[64];snprintf(name,sizeof name,"build/frame-%03d.bmp",i);capture(name);}
+if(record)recordFrame();else if(shots&&(i==0||i==2||i==12||i==99||i==176||i==220||i==387||(commands&&i%10==0))){char name[64];snprintf(name,sizeof name,"build/frame-%03d.bmp",i);capture(name);}
 double t2=now();SDL_GL_SwapWindow(w);
 double t3=now();
 if(pace&&t3-last<pace-1)SDL_Delay((Uint32)(pace-(t3-last)));
+if(pace&&strcmp(SDL_GetCurrentVideoDriver(),"KMSDRM"))while(now()-last<pace){}
 double end=now();
 stats.sim=t1-begin;stats.render=t2-t1;stats.present=t3-t2;stats.frame=end-last;last=end;
 struct rusage usage;getrusage(RUSAGE_SELF,&usage);stats.rss=usage.ru_maxrss;
 if(!i)fprintf(stderr,"First frame %.2f ms\n",end-start);
 if(out)fprintf(out,"%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f\n",i,!i?"first":old!=g.page||area!=g.p.area?"transition":g.page==PLAY?"play":"menu",stats.frame,stats.sim,stats.render,stats.present,stats.rss,stats.tris,stats.calls,stats.actors,stats.cells,resolution[g.opt.res],saveMs);
 if((bench||shots)&&i+1>=frames)break;}
+if(commands){fclose(commands);fprintf(stderr,"Route flags=%x area=%d gold=%d xp=%d page=%d\n",g.p.flags,g.p.area,g.p.gold,g.p.xp,g.page);}
 if(out)fclose(out);
 if(!bench&&!shots&&g.page!=TITLE&&g.page!=CREATE&&!writeSave(g.slot,&g.p))fprintf(stderr,"Exit save failed\n");
 detach();audioClose();shutdownGL();SDL_GL_DeleteContext(ctx);SDL_DestroyWindow(w);SDL_Quit();

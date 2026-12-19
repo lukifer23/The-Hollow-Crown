@@ -17,7 +17,15 @@ int nv;
 static GLuint worldP,quadP,atlas,view,skytex,depth,fbo,land;
 static int width;
 typedef struct{int start,count;float x,z;} Cell;
-static Cell cells[67];
+static Cell cells[68];
+// Preserve tree spans inside a cell so foliage between camera and player
+// can be omitted without resubmitting a buffer or cutting a hole in terrain.
+typedef struct {int id,start,end;} Span;
+static Span spans[500];
+static int offset,spanCount;
+void treerange(int i,int start){spans[spanCount++]=(Span){i,offset+start,offset+nv};}
+static void batch(int start,int count){if(count<=0)return;DrawArrays(GL_TRIANGLES,start,count);stats.calls++;stats.tris+=count/3;}
+
 static GLuint shader(GLenum kind,const char*src){
 GLuint s=CreateShader(kind);ShaderSource(s,1,&src,NULL);CompileShader(s);int ok;GetShaderiv(s,GL_COMPILE_STATUS,&ok);
 if(!ok){char buf[1024];GetShaderInfoLog(s,sizeof buf,NULL,buf);fprintf(stderr,"%s\n",buf);exit(2);}return s;}
@@ -46,7 +54,7 @@ fprintf(stderr,"%s | %s | texture %d mediump %d\n",GetString(GL_RENDERER),GetStr
 worldP=program(
 "attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog;varying lowp vec4 tint;"
 "void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
-"gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.003-0.24,z);"
+"gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.007-0.56,z);"
 "vec3 lit=mix(color.rgb*vec3(.42,.52,.78),color.rgb,cam.w);"
 "tint=vec4(mix(lit,fog.rgb,smoothstep(fog.w*.25,fog.w,z)),1.);}",
 "precision mediump float;varying lowp vec4 tint;void main(){gl_FragColor=tint;}");
@@ -58,8 +66,8 @@ texture(&atlas,512,512,GL_ALPHA,sheet);texture(&skytex,1024,256,GL_RGB,sky);
 GenFramebuffers(1,&fbo);GenRenderbuffers(1,&depth);resize(320);
 GenBuffers(1,&land);BindBuffer(GL_ARRAY_BUFFER,land);
 int total=0;Vertex* all=malloc(600000*sizeof(Vertex));if(!all)return false;
-for(int i=0;i<67;i++){
-int x=i%8*16-64,z=i/8*16-40;nv=0;if(i<64)terrain(x,z);else room(i-63);
+for(int i=0;i<68;i++){
+int x=i%8*16-64,z=i/8*16-40;nv=0;offset=total;if(i<64)terrain(x,z);else if(i==67)landmarks();else room(i-63);
 if(nv+total>600000){fprintf(stderr,"Static budget exceeded\n");free(all);return false;}
 cells[i]=(Cell){total,nv,x+8,z+8};memcpy(all+total,verts,nv*sizeof(Vertex));total+=nv;}
 BufferData(GL_ARRAY_BUFFER,total*sizeof(Vertex),all,GL_STATIC_DRAW);free(all);
@@ -98,9 +106,17 @@ Uniform4f(GetUniformLocation(worldP,"rot"),s,c,sinf(pitch),cosf(pitch));
 float f=.32f+.68f*day;
 Uniform4f(GetUniformLocation(worldP,"fog"),a?.12f:.73f*f,a?.11f:.82f*f,a?.2f:.85f*f,a?32:76);
 BindBuffer(GL_ARRAY_BUFFER,land);VertexAttribPointer(0,3,GL_FLOAT,0,sizeof(Vertex),0);VertexAttribPointer(1,4,GL_UNSIGNED_BYTE,1,sizeof(Vertex),(void*)12);
+Span skip[16];int skips=0;
+if(!a&&g->page>CREATE)for(int i=0;i<spanCount&&skips<COUNT(skip);i++){
+Tree t=trees[spans[i].id];float x=t.x-eye.x,z=t.z-eye.z,d=x*s+z*c;
+if(t.kind!=4&&d> -2.6f&&d<4.35f&&fabsf(x*c-z*s)<2.22f*t.size)skip[skips++]=spans[i];}
+if(!a)batch(cells[67].start,cells[67].count);
 for(int i=a?63+a:0;i<(a?64+a:64);i++){Cell b=cells[i];float x=b.x-eye.x,z=b.z-eye.z,d=x*s+z*c;
 if(!a&&(d< -14||d>88||fabsf(x*c-z*s)>d*.82f+22))continue;
-DrawArrays(GL_TRIANGLES,b.start,b.count);stats.tris+=b.count/3;stats.calls++;stats.cells++;}
+int start=b.start,end=start+b.count;
+for(int j=0;j<skips;j++)if(skip[j].start>=start&&skip[j].start<end){
+batch(start,skip[j].start-start);start=skip[j].end;}
+batch(start,end-start);stats.cells++;}
 BindBuffer(GL_ARRAY_BUFFER,0);VertexAttribPointer(0,3,GL_FLOAT,0,sizeof(Vertex),verts);VertexAttribPointer(1,4,GL_UNSIGNED_BYTE,1,sizeof(Vertex),&verts[0].r);
 DrawArrays(GL_TRIANGLES,0,nv);stats.tris+=nv/3;stats.calls++;
 BindFramebuffer(GL_FRAMEBUFFER,0);Viewport(0,0,640,480);Disable(GL_DEPTH_TEST);
@@ -112,3 +128,13 @@ if(!s)return;ReadPixels(0,0,640,480,GL_RGBA,GL_UNSIGNED_BYTE,s->pixels);
 unsigned char tmp[2560],*p=s->pixels;for(int i=0;i<240;i++){unsigned char*a=p+i*2560,*b=p+(479-i)*2560;memcpy(tmp,a,2560);memcpy(a,b,2560);memcpy(b,tmp,2560);}
 if(SDL_SaveBMP(s,name))fprintf(stderr,"%s\n",SDL_GetError());SDL_FreeSurface(s);}
 void shutdownGL(void){DeleteProgram(worldP);DeleteProgram(quadP);DeleteBuffers(1,&land);DeleteTextures(1,&atlas);DeleteTextures(1,&view);DeleteTextures(1,&skytex);DeleteFramebuffers(1,&fbo);DeleteRenderbuffers(1,&depth);}
+
+void recordFrame(void){
+#ifndef TEKKO
+static unsigned char pixels[640*480*4];
+ReadPixels(0,0,640,480,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
+if(fwrite(pixels,1,sizeof pixels,stdout)!=sizeof pixels)exit(3);
+#else
+fprintf(stderr,"Record on desktop only.\n");exit(2);
+#endif
+}

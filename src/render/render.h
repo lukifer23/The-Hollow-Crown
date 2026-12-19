@@ -16,6 +16,8 @@ void frame(Game*g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game*g);
+void landmarks(void);
+void treerange(int i,int start);
 void terrain(int x,int z);
 void room(int area);
 void hud(Game*g);
@@ -28,3 +30,5 @@ void box3(float x,float y,float z,float w,float h,float d,Color c);
 void taper(float x,float y,float z,float r,float top,float h,int n,Color c);
 void limb(V a,V b,float r,float t,int n,Color c);
 Color shade(Color c,float k);
+
+void recordFrame(void);

@@ -21,8 +21,8 @@ for(int j=-1;j<=1;j+=2){rect(320+j*122-55,149,110,2,GOLD,255);rect(320+j*70-3,14
 label(-320,138,0,CREAM,"FIRST LIGHT");
 panel(146,251,348,171);
 if(g->page==TITLE){
-for(int i=0;i<3;i++){Save p;int r=load(i,&p);char b[80];snprintf(b,sizeof b,"%d    %s",i+1,r==0?"New journey":r<0?"Protected save":r==2?"Recover backup":places[p.area]);row(g,i,156,264+i*35,328,b);
-if(r>0)label(419,268+i*35,0,GOLD,"Lv %d",1+p.xp/50);}
+for(int i=0;i<3;i++){int r=g->slotState[i];char b[80];snprintf(b,sizeof b,"%d    %s",i+1,r==0?"New journey":r<0?"Protected save":r==2?"Recover backup":places[g->slotArea[i]]);row(g,i,156,264+i*35,328,b);
+if(r>0)label(419,268+i*35,0,GOLD,"Lv %d",g->slotLevel[i]);}
 row(g,3,156,374,328,"Exit game");}
 else {label(-320,263,1,GOLD,"Choose your cloak");
 const char*names[]={"Rowan red","River teal","Dusk violet"};
@@ -57,7 +57,7 @@ label(76,171,0,CREAM,"Sun tea %d     Starblooms %d     Trout %d",p.tea,p.herbs,p
 if(p.weapon)for(int i=0;i<3;i++){
 Weapon w=gear[i];label(76,213+29*i,0,w.id==p.weapon?GOLD:CREAM,"%-12s   %d damage    %.0fm   %s",w.name,damage(g,w.id),w.reach,p.weapon==w.id?"Ready":"");}
 else label(76,227,0,GOLD,"Talla keeps spare gear by the forge.");
-wrap(p.flags&FAVOR?"Len's lambs are well. Vico buys trout for four coins. Look west of the tower road for treasure.":"Len needs a starbloom for the lambs. Find him north of the bell, before the bridge.",76,311,46);
+wrap(p.flags&BEACON?"Flood lantern lit. Rest near the village bell to recover health.":p.flags&REED?"Follow the river west past the fishing spot. Bring two blooms to the flood lantern.":p.flags&FAVOR?"Reed is west of the fishing spot. Follow the south riverbank.":"Len needs a starbloom for the lambs. Find him north of the bell, before the bridge.",76,311,46);
 label(-320,405,0,GOLD,"A   Map            B   Close");}
 static void map(Game*g){
 panel(34,27,572,425);label(-320,40,1,GOLD,"Hearthvale   /   North");
@@ -94,12 +94,12 @@ const char*lines[]={"Left stick / WASD    Move      L2 / Shift    Run","Right st
 for(int i=0;i<9;i++)label(83,107+34*i,0,CREAM,"%s",lines[i]);break;}
 case CHOICE:{
 panel(60,218,520,217);
-bool egg=g->dialog==NEST,smith=g->dialog==SMITH;
-label(-320,237,1,GOLD,"%s",egg?"A dragon called Cinder":smith?"Temper Sunsteel?":"Tea cupboard");
-if(egg)wrap("A voice like a tiny bell. 'Will you take me with you? Or shall I warm your village?'",82,282,45);
+bool egg=g->dialog==NEST,smith=g->dialog==SMITH,loom=g->dialog==LOOM;
+label(-320,237,1,GOLD,"%s",loom?"Dress the cottage":egg?"A dragon called Cinder":smith?"Temper Sunsteel?":"Tea cupboard");
+if(loom)label(83,293,0,CREAM,"Change any time. No coins needed.");else if(egg)wrap("A voice like a tiny bell. 'Will you take me with you? Or shall I warm your village?'",82,282,45);
 else if(smith)label(83,293,0,CREAM,"15 coins    Sword damage +9");
 else label(83,293,0,CREAM,"Packed %d        Stored %d",p.tea,p.stored);
-row(g,0,79,343,482,egg?"Travel with me":smith?"Sharpen my sword":"Store one tea");row(g,1,79,385,482,egg?"Watch over Brindlewick":smith?"Maybe later":"Take one tea");break;}}
+row(g,0,79,343,482,loom?"Lantern festival":egg?"Travel with me":smith?"Sharpen my sword":"Store one tea");row(g,1,79,385,482,loom?"Summer meadow":egg?"Watch over Brindlewick":smith?"Maybe later":"Take one tea");break;}}
 if(g->notice&&g->page!=TALK){rect(88,174,464,38,INK,241);label(-320,181,0,GOLD,"%s",g->msg);}
 if(g->opt.stats&&g->page==PLAY){rect(6,106,315,125,INK,222);
 label(12,111,0,TEAL,"%.1f fps  %.2f ms   %d KiB",1000/fmaxf(.01,stats.frame),stats.frame,stats.rss);

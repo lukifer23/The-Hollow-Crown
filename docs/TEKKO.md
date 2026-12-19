@@ -1,0 +1,31 @@
+# GA36-MB standalone preview
+
+The Linux development unit identified as goodluckOS GA36MB over USB. The serial shell reported GA36-MB A23, armv7l, a 506092 KiB memory total, 455288 KiB available, 45.9 GiB free on the VFAT player partition and goodluckOS 0.0.1. appctl supported launch-application and reported a populated launcher. Do not select an install method from the OS number. No persistent launcher registration.
+
+## Build
+
+Use Zig 0.14.1, readelf, GNU Make, SDL 2.32.10 headers, and the private matching ARM SDL2 library. In an ignored .env.local set ZIG to the binary, SDL_HEADERS to the folder containing SDL.h and TEKKO_SDK to the folder containing libSDL2.so or libSDL2-2.0.so. This host discovered Zig in Barellwing/artifacts/tekko-tools/python/ziglang and SDL under LumenWild/src/build/{SDL2-2.32.10/include,sdlarm}. These are optional build-time defaults. No SDK files are shipped. Run from project root.
+
+```sh
+./build.sh tekko
+./build.sh package
+./build.sh emulate
+```
+
+The package is build/First-Light.tar.gz. Emulation additionally needs qemu-arm-static and ARM_ROOT pointing to a compatible glibc sysroot. It runs the headless test program only.
+
+The first ARM launch failed with an unresolved __aeabi_ul2d. The host-built SDL exposed compiler helpers absent on the handheld. tools/abi.sh derives a link-only interface from the SDK and hides every non-SDL export, forcing compiler support into the executable. This file never goes in the package. Check build/arm-inspection.txt for hard float ARM, /lib/ld-linux-armhf.so.3, libSDL2-2.0.so.0, libm.so.6, libc.so.6 and highest required GLIBC (2.34 here). GLES2 symbols come from SDL_GL_GetProcAddress.
+
+## Standalone installation
+
+1. Identify the specific unit and USB interfaces with lsusb, udevadm and fuser. Avoid any active serial console or MTP transfer. Use a single authorized connection. Do not change roles or system settings.
+2. In the device shell check the board, df -h /home/player /tmp, /proc/meminfo and appctl status. Require the launcher populated with no application. Check /home/player/.local is writable by player. Do not proceed over any existing preview directory. Keep all saves separate.
+3. Transfer the archive to a fresh temporary location, compare SHA-256, check tar -tzf paths, then extract under /home/player. The clock on this unit produced future timestamp warnings. Use checksums for identity. No changes to device time are needed.
+4. Run the commands below separately. Wait for the launcher to return before play. Verification creates an isolated random directory on the player partition, removes successful test saves and leaves logs and CSV in /tmp. Check the logged end state and CSV length. A supervisor launch acknowledgement alone does not indicate success.
+
+```sh
+sh /home/player/hollow-crown-preview/launch.sh verify
+sh /home/player/hollow-crown-preview/launch.sh play
+```
+
+Use Start, Save and return to title, then Exit game. Live saves belong in /home/player/.local/hollow-crown-preview. To roll back, wait for the launcher, move only the preview application directory aside and restore a prior verified preview if needed. Retain the data directory. There is no boot hook or launcher edit to undo. Any shared menu entry is separate future work.

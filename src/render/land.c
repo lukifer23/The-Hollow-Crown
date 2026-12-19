@@ -29,7 +29,12 @@ box3(x,y-1.6f,z,w,b.h+1.6f,d,0xe6b977);
 box3(x,y-1,z,w+.04,1.55,d+.04,0x685665);
 for(int j=-1;j<=1;j+=2){
 float u=x+w*j;
-box3(u,y-.5,z,.12,b.h+.6,d+.1,beam);
+for(int k=-1;k<=1;k+=2)box3(u,y-.5,z+k*d,.12,b.h+.6,.1,beam);
+box3(u,h-.32,z,.12,.32,d+.1,beam);
+box3(u,y+.93,z,.16,1.36,.85,beam);
+box3(u+j*.17,y+1.06,z,.06,1.10,.7,0xffd687);
+box3(u+j*.24,y+1.02,z,.04,1.18,.055,beam);
+box3(u+j*.24,y+1.56,z,.05,.09,.71,beam);
 box3(x,h-.18,z+j*d,w,.2,.12,beam);
 box3(x,y+.15,z+j*d,.76,2.28,.12,beam);
 box3(x,y+.15,z+j*(d+.12),.58,2.06,.04,0x995732);
@@ -82,30 +87,43 @@ if(randf()<.28)taper(u,y+.24,v,.12,.04,.14,4,randf()<.5?0xffbf41:0xffeee0);}}
 #define HERE(x,z) ((x)>=X&&(x)<X+16&&(z)>=Z&&(z)<Z+16)
 for(int i=0;i<ntree;i++){
 Tree b=trees[i];if(!HERE(b.x,b.z))continue;
-float x=b.x,z=b.z,h=b.size,y=ground(x,z);
-if(b.kind==4){taper(x,y-.4,z,h*1.2,h*.63,h*1.44,6,0x777684);continue;}
+float x=b.x,z=b.z,h=b.size,y=ground(x,z);int begin=nv;
+if(b.kind==4){taper(x,y-.4,z,h*1.2,h*.63,h*1.44,6,0x777684);treerange(i,begin);continue;}
 taper(x,y-.5,z,.32*h,.14*h,4*h,5,0x683f36);
 if(b.kind<2){for(int j=0;j<3;j++)taper(x,y+h*(1.2+j*1.35),z,h*(1.86-j*.34),0,h*3.3,7,shade(b.kind?0x206353:0x244e51,1+j*.14));}
 else{
 Color col=b.kind==2?0xd78336:0x67a13e;
 taper(x,y+1.9*h,z,1.1*h,2.25*h,1.58*h,7,shade(col,.77));
 taper(x,y+3.48*h,z,2.25*h,.68*h,1.87*h,7,col);
-taper(x+h,y+4.25*h,z,.96*h,.32*h,1.47*h,5,shade(col,1.21));}}
+taper(x+h,y+4.25*h,z,.96*h,.32*h,1.47*h,5,shade(col,1.21));}treerange(i,begin);}
 for(int i=0;i<nhouses;i++)if(HERE(houses[i].x,houses[i].z))house(houses[i]);
-if(HERE(0,0)){
+}
+void landmarks(void){
 towers();
+for(int j=0;j<16;j++){
+float x=-4+j*.55;
+taper(x,-.15,-1.6+.28*sinf(j),.28,.25,.21,6,0xb69270);}
+for(int i=0;i<6;i++){
+float x=6.5f+i*.48;
+box3(x,ground(x,1)-.25,2.6,.24,.55,.73,0x745161);}
+box3(7.5,.3,2.6,.59,.55,.42,0x383148);
+box3(7.5,.8,2.6,.83,.25,.42,0x534456);
+
 for(int j=-32;j<65;j++){
 if(j>=24&&j<32)continue;
 float x=road(j),u=road(j+1),w=1.72+.16*sinf(j*1.3);
 V a=land(x-w,j),b=land(x+w,j),c=land(u+1.9,j+1),d=land(u-1.9,j+1);
 a.y+=.061;b.y+=.061;c.y+=.061;d.y+=.061;
 quad(a,b,c,d,shade(0xd4ad73,.97+.05*randf()));}
+for(int j=-1;j<=1;j+=2)for(int k=0;k<6;k++){
+float x=j*.34f,z=32.2f+k*.68f+j*.17f;
+taper(x,ground(x,z)+.11,z,.16,.12,.035,6,0x51efed);}
 for(int j=0;j<16;j++)box3(0,-.22,24.25+.5*j,2,.30,.239,shade(0xa46240,.8+.25*randf()));
 for(int j=-1;j<=1;j+=2){
 box3(2*j,.82,28,.07,.15,4.2,0x6b4037);
 for(int k=0;k<=4;k++)box3(2*j,-.4,24+k*2,.13,1.6,.13,0x603629);}
 box3(0,-.7,28,64,.35,3.51,0x399ba9);
-for(int j=0;j<55;j++)box3(randf()*70-35,-.34,25.5+randf()*5,.12+randf()*.61,.01,.04,0x92e3d0);}
+for(int j=0;j<55;j++)box3(randf()*70-35,-.34,25.5+randf()*5,.12+randf()*.61,.01,.04,0x92e3d0);
 }
 void room(int a){
 int w=a==VAULT?8:5,d=a==VAULT?14:5;

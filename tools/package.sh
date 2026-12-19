@@ -1,0 +1,24 @@
+#!/bin/bash
+set -eu
+arm=build/arm/crown
+test -x "$arm"
+readelf -WhldVs "$arm" >build/arm-inspection.txt
+grep -q 'Machine:.*ARM' build/arm-inspection.txt
+grep -q 'hard-float ABI' build/arm-inspection.txt
+grep -q 'interpreter: /lib/ld-linux-armhf.so.3' build/arm-inspection.txt
+! grep 'UND.*__aeabi' build/arm-inspection.txt || exit 2
+deps=$(awk '/NEEDED/{print $NF}' build/arm-inspection.txt|sort|xargs)
+test "$deps" = '[libSDL2-2.0.so.0] [libc.so.6] [libm.so.6]'
+version=$(grep -oE 'GLIBC_[0-9.]+' build/arm-inspection.txt|sort -Vu|tail -1)
+test "$(printf '%s\n' "$version" GLIBC_2.36|sort -V|tail -1)" = GLIBC_2.36
+echo "Highest GLIBC requirement $version"
+dest=build/hollow-crown-preview
+mkdir -p "$dest"
+cp "$arm" packaging/{FONT-LICENSE,launch.sh} THIRD_PARTY.md build/adventure.txt "$dest/"
+(
+cd "$dest"
+sha256sum crown launch.sh FONT-LICENSE THIRD_PARTY.md adventure.txt >SHA256SUMS
+sha256sum -c SHA256SUMS
+)
+tar -C build -czf build/First-Light.tar.gz hollow-crown-preview/{SHA256SUMS,crown,launch.sh,FONT-LICENSE,THIRD_PARTY.md,adventure.txt}
+sha256sum build/First-Light.tar.gz

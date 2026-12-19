@@ -8,12 +8,14 @@ Settings opt=g->opt;int slot=g->slot;
 *g=(Game){.page=PLAY,.slot=slot,.opt=opt,.p=p,.pitch=.22f,.face=p.yaw,.energy=100,.mana=100,.target=-1,.invul=90,
 .enemy={{4,46,(p.flags&WOOD)?0:60,0,0,0},{0,7,(p.flags&BOSS)?0:145,0,0,0}}};
 g->target=nearest(g);}
-void init(Game*g){*g=(Game){.opt={1,1,1,4,0,7,6,8,1,0}};options(&g->opt,false);resume(g,(Save){.z=-27,.hp=100,.tea=2});g->page=TITLE;}
+void refreshSlots(Game*g){
+for(int i=0;i<3;i++){Save p={0};g->slotState[i]=load(i,&p);g->slotArea[i]=p.area;g->slotLevel[i]=1+p.xp/50;}}
+void init(Game*g){*g=(Game){.opt={1,1,1,4,0,7,6,8,1,0}};options(&g->opt,false);resume(g,(Save){.z=-27,.hp=100,.tea=2});g->page=TITLE;refreshSlots(g);}
 void finishSave(Game*g){
 if(!g->save)return;
 int mode=g->save;g->save=0;
 if(writeSave(g->slot,&g->p)){
-if(mode==2){g->page=TITLE;g->row=g->slot;g->notice=0;}
+if(mode==2){g->page=TITLE;g->row=g->slot;g->notice=0;refreshSlots(g);}
 else if(mode==3)note(g,"Saved");
 else g->saved=90;
 }else{note(g,"Save failed! Check storage.");g->page=PAUSE;g->row=2;}}
@@ -22,6 +24,9 @@ Save*p=&g->p;g->page=PLAY;
 if(g->dialog==NEST){p->flags|=HATCH;
 if(g->row==0)p->flags|=COMPANION;
 p->xp+=25;note(g,g->row?"Cinder flies to the village bell":"Cinder joins you");}
+else if(g->dialog==LOOM){
+if(g->row==0)p->flags|=DECOR;else p->flags&=~DECOR;
+note(g,g->row?"Cottage set for summer":"Lantern festival lights hung");}
 else if(g->dialog==SMITH){if(g->row==0&&p->gold>=15){p->gold-=15;p->flags|=FORGED;note(g,"Sunsteel sharpened");}}
 else if(g->row==0&&p->tea&&p->stored<99){p->tea--;p->stored++;note(g,"Tea stored");}
 else if(g->row==1&&p->stored&&p->tea<99){p->tea++;p->stored--;note(g,"Tea packed");}
@@ -49,7 +54,7 @@ case TITLE:{
 if(g->row==3){g->quit=1;break;}
 g->slot=g->row;Save s;int r=load(g->slot,&s);
 if(r>0){resume(g,s);note(g,r==2?"Backup recovered":"Welcome back");}
-else if(!r){g->page=CREATE;g->row=0;}
+else if(!r){g->page=CREATE;g->row=0;g->notice=0;}
 else note(g,"Protected file. Check saves.");break;}
 case CREATE:resume(g,(Save){.z=-27,.hp=100,.tea=2,.coat=g->row});g->save=1;g->sound=BELL;break;
 case PAUSE:g->oldRow=g->row;
@@ -69,7 +74,7 @@ if(g->cool)g->cool--;
 if(g->beam)g->beam--;
 if(g->attack)g->attack--;
 if(g->attack==9){
-int id=g->blocking; // attack ID latched at swing start
+int id=g->attackId; // attack ID latched at swing start
 const Weapon*w=weapon(id);
 float dot=(dx*sinf(g->face)+dz*cosf(g->face))/k;
 bool hit=sight&&d<=w->reach&&(d<1||dot>(id==SWORD?.15f:.93f));
@@ -80,7 +85,7 @@ if(!g->cool&&!g->dodge&&(c.held&(X|R|SHOT))){
 int id=c.held&R?STAFF:c.held&SHOT?BOW:p->weapon;
 if(!p->weapon){if(c.hit&(X|R|SHOT))note(g,"Ask Talla for equipment");}
 else if(id!=STAFF||g->mana>=20){
-if(id==STAFF)g->mana-=20;g->blocking=id;g->attack=15;g->cool=id==SWORD?26:37;g->sound=id==SWORD?STEEL:UI;
+if(id==STAFF)g->mana-=20;g->attackId=id;g->attack=15;g->cool=id==SWORD?26:37;g->sound=id==SWORD?STEEL:UI;
 g->face=p->yaw;if(g->opt.assist&&sight&&d<=weapon(id)->reach+.6f)g->face=atan2f(dx,dz);}
 }
 if(!live)return;
@@ -109,6 +114,7 @@ if(c.hit&(START|SELECT)){g->page=c.hit&START?PAUSE:BOOK;g->row=0;g->notice=0;ret
 g->tick=(g->tick+1)%5184000;p->clock=(p->clock+1)%51840;
 if(!p->clock)p->picked=0;if(p->catchWait)p->catchWait--;if(p->crop&&p->crop<3601)p->crop++;
 if(g->tick%1800==0)g->save=1;
+if((p->flags&BEACON)&&!p->area&&dist(p->x+3,p->z-1)<9&&g->tick%60==0&&p->hp<100)p->hp++;
 if(g->tick%683==0&&!p->area)g->sound=BIRD;
 if(g->invul)g->invul--;
 if(c.hit&UP){p->yaw=g->face;g->pitch=.22f;}

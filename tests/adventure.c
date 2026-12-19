@@ -1,0 +1,81 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+#include "game.h"
+#include <assert.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/stat.h>
+static Game g;
+static FILE *trace;
+static void cmd(Cmd c){
+if(trace)fprintf(trace,"%.6f %.6f %u %u\n",c.x,c.z,c.held,c.hit);
+step(&g,c);finishSave(&g);assert(g.save==0);}
+static void press(int b){cmd((Cmd){.held=b,.hit=b});cmd((Cmd){0});}
+static void go(float x,float z){
+assert(g.page==PLAY);
+for(int n=0;n<1200;n++){
+float dx=x-g.p.x,dz=z-g.p.z,d=dist(dx,dz);
+if(d<.18f)return;
+float s=sinf(g.p.yaw),c=cosf(g.p.yaw);
+cmd((Cmd){.x=(dx*c-dz*s)/d,.z=(dx*s+dz*c)/d,.held=SPRINT});}
+fprintf(stderr,"Blocked %.2f %.2f -> %.2f %.2f area %d page %d\n",g.p.x,g.p.z,x,z,g.p.area,g.page);abort();}
+static void use(int i){
+if(nearest(&g)!=i){fprintf(stderr,"Expected %d got %d at %.2f %.2f\n",i,nearest(&g),g.p.x,g.p.z);abort();}
+press(A);if(g.page==TALK){for(int n=0;n<20;n++)cmd((Cmd){0});press(A);}}
+static void fight(int a){
+for(int i=0;i<650&&g.enemy[a].hp>0;i++)cmd((Cmd){.held=R});
+assert(g.enemy[a].hp<=0&&g.p.hp>0);}
+static void start(void){
+init(&g);press(A);assert(g.page==CREATE);press(DOWN);press(A);assert(g.page==PLAY&&g.p.coat==1);
+press(SELECT);press(A);assert(g.page==MAP);press(B);press(B);
+go(0,-2);use(KEEPER);assert(g.p.flags&HEARD);
+go(6,0);use(SMITH);assert(g.p.weapon==SWORD);
+press(RIGHT);assert(g.p.weapon==BOW);press(LEFT);assert(g.p.weapon==SWORD);
+go(0,4);go(0,33);use(TRACK);go(2,40);fight(0);assert(g.p.gold==8);
+press(START);press(DOWN);press(DOWN);press(A);assert(g.page==PAUSE);
+press(UP);press(A);assert(g.page==TITLE);}
+static void finish(void){
+init(&g);press(A);assert(g.page==PLAY&&g.p.flags&WOOD);
+go(4,47);go(7,56);go(8,63);use(TOWER);assert(g.p.area==VAULT);
+go(4,-3);use(SUN);assert(!g.p.puzzle);go(-4,-3);use(MOON);go(0,0);use(STAR);go(4,-3);use(SUN);assert(g.p.puzzle==3);
+go(2,1);fight(1);go(0,11);use(NEST);assert(g.page==CHOICE);press(A);
+assert(g.p.flags&COMPANION);go(0,-12);use(EXIT);
+go(7,56);go(4,47);go(2,40);go(0,33);go(0,-2);use(KEEPER);
+assert(g.p.flags&PAID);int coins=g.p.gold;use(KEEPER);assert(coins==g.p.gold);
+go(4,-4);go(4,-17);go(10,-17);use(COTTAGE);assert(g.p.area==HOME);
+go(3,2);use(STORE);press(A);assert(g.p.stored==1);
+go(-3,2);use(BED);assert(g.p.clock<6);go(0,-4);use(LEAVE);
+assert(g.p.flags&DEED);assert(writeSave(g.slot,&g.p));}
+static void unit(void){
+double acc=0;assert(ticks(&acc,1)==6);acc=0;assert(ticks(&acc,1./30)==2);
+assert(!stick(.1,.1).x&&fabsf(stick(.92,.92).x-.707f)<.01);
+assert(solid(0,10,-12,.3)&&!solid(0,0,28,.3)&&solid(0,-5,28,.3));
+assert(!clear(FIELD,10,-18,10,-7));
+for(int i=0;i<SITES;i++){Site s=sites[i];if(!s.name||solid(s.area,s.x,s.z,.32)){fprintf(stderr,"Invalid site %d\n",i);abort();}}
+for(int i=0;arc[i].flag;i++)assert(arc[i].site>=0&&arc[i].site<SITES&&arc[i].goal);
+init(&g);assert(load(2,&g.p)==0);
+Save s=g.p;s.x=NAN;assert(!valid(&s));s=g.p;s.weapon=45;assert(!valid(&s));s=g.p;s.fish=-1;assert(!valid(&s));
+s=g.p;assert(writeSave(2,&s));s.gold=2;assert(writeSave(2,&s));
+FILE*f=fopen("dawn-2-0.save","wb");assert(f);fputs("DA",f);fclose(f);
+assert(load(2,&s)==2&&s.gold==0);assert(writeSave(2,&s)&&!access("dawn-2-0.save.bad0",F_OK));
+f=fopen("dawn-2-0.save.pending","wb");assert(f);fclose(f);assert(load(2,&s)==1);
+f=fopen("dawn-1-1.save","wb");assert(f);fputs("broken",f);fclose(f);assert(load(1,&s)<0&&!writeSave(1,&s));
+assert(options(&g.opt,true));g.opt.speed=0;assert(options(&g.opt,false)&&g.opt.speed==4);
+resume(&g,(Save){.hp=100,.flags=ARMED,.weapon=SWORD,.x=4,.z=44});
+for(int j=0;j<160;j++)cmd((Cmd){.held=X});assert(g.p.flags&WOOD);
+resume(&g,(Save){.hp=1,.x=4,.z=44});
+for(int j=0;j<420;j++)cmd((Cmd){0});assert(g.p.hp==100&&g.p.z<0);
+resume(&g,(Save){.hp=100,.x=-6,.z=23.6});use(FISH);use(FISH);assert(g.p.fish==1);
+go(0,20);go(0,-8);go(5,-8);use(TRADER);use(TRADER);assert(!g.p.fish&&g.p.gold==4);
+resume(&g,(Save){.hp=100,.x=-15,.z=48});use(CHEST);assert(g.p.flags&FOUND&&nearest(&g)!=CHEST);
+resume(&g,(Save){.hp=100,.x=-12,.z=.5,.herbs=2});use(DOOR);go(0,3);use(HEARTH);assert(!g.p.herbs&&g.p.tea==1);
+for(int j=0;j<110000;j++){cmd((Cmd){.turn=.7,.z=.9,.hit=j%254?0:Y});assert(valid(&g.p));}}
+int main(int argc,char**argv){
+if(argc<3||chdir(argv[1])||!storage("."))return 2;
+world();if(argc==4){trace=fopen(argv[3],"a");assert(trace);}
+if(!strcmp(argv[2],"start"))start();
+else if(!strcmp(argv[2],"finish"))finish();
+else unit();
+if(trace)fclose(trace);
+printf("PASS %s flags=%x coins=%d XP=%d\n",argv[2],g.p.flags,g.p.gold,g.p.xp);}

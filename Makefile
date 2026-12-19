@@ -15,3 +15,24 @@ build/arm/crown: $(ALL) $(HEAD) build/width.h tools/abi.sh Makefile
 	bash tools/abi.sh
 	mkdir -p build/arm
 	"$(ZIG)" cc $(CFLAGS) -O3 -s -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 -DTEKKO -I"$(SDL_HEADERS)" $(ALL) build/api.so -lm -o $@
+headless: build/adventure
+build/adventure: $(CORE) $(HEAD) tests/adventure.c
+	$(CC) $(CFLAGS) -O2 $(CORE) tests/adventure.c -lm -o $@
+test: headless
+	bash tests/run.sh build/adventure
+	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(CORE) tests/adventure.c -lm -o build/sanitize
+	bash tests/run.sh build/sanitize
+emulate: tekko
+	"$(ZIG)" cc $(CFLAGS) -O2 -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(CORE) tests/adventure.c -lm -o build/arm-test
+	bash tests/run.sh qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-test
+trace: headless
+	bash tools/trace.sh
+package: tekko trace
+	bash tools/package.sh
+benchmark: desktop trace
+	bash tools/bench.sh
+capture: desktop trace
+	bash tools/record.sh
+clean:
+	rm -f build/{crown,adventure,debug,width.h,sky.bin,type.bin,arm/crown}
+.PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture
