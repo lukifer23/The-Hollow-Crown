@@ -39,6 +39,7 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 ./build.sh debug         # build/debug with ASan + UBSan
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
 python3 tools/views.py   # capture menus and arrival under build/views
+./build.sh tour          # named scenes and contact sheet in build/tour
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot

@@ -1,34 +1,79 @@
-CFLAGS=-std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Ibuild -Wall -Wextra
-CORE=$(wildcard src/game/*.c) src/platform/save.c
-ALL=$(wildcard src/*/*.c) src/render/assets.S
-HEAD=$(wildcard src/*/*.h)
-SDL=$(shell pkg-config --cflags --libs sdl2)
-build/width.h: tools/art.py tools/icons.py
-	python3 $<
+.DEFAULT_GOAL := desktop
+WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Ibuild -Wall -Wextra
+OPT := -O3 -g
+SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
+CORE := $(wildcard src/game/*.c) src/platform/save.c
+CHECKS := tests/adventure.c tests/journal.c
+ALL := $(wildcard src/*/*.c)
+ART := build/width.h build/type.bin build/sky.bin
+SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
+SDL_LIBS = $(shell pkg-config --libs sdl2)
+ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
+native = $(patsubst %.c,build/native/%.o,$(1))
+debugobj = $(patsubst %.c,build/san/%.o,$(1))
+armobj = $(patsubst %.c,build/cross/%.o,$(1))
+native_game := $(call native,$(ALL)) build/native/art.o
+san_game := $(call debugobj,$(ALL)) build/native/art.o
+cross_game := $(call armobj,$(ALL)) build/cross/art.o
+native_test := $(call native,$(CORE) $(CHECKS))
+san_test := $(call debugobj,$(CORE) $(CHECKS))
+arm_test := $(call armobj,$(CORE) $(CHECKS))
+
+# Only GPU code consumes generated metrics. Simulation works without SDL and fonts.
+$(ART) &: tools/art.py tools/icons.py
+	@mkdir -p build
+	python3 tools/art.py
+build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
+build/native/art.o: src/render/assets.S $(ART)
+	@mkdir -p $(@D)
+	$(CC) -c $< -o $@
+build/cross/art.o: src/render/assets.S $(ART)
+	@mkdir -p $(@D)
+	$(ARM) -c $< -o $@
+
+# Make compiler dependencies private to each target configuration.
+$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
+build/native/%.o: %.c Makefile
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(CFLAGS) $(EXTRA) -MMD -MP -c "$<" -o "$@"
+build/san/%.o: %.c Makefile
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(SAN) $(EXTRA) -MMD -MP -c "$<" -o "$@"
+build/cross/%.o: %.c Makefile
+	@mkdir -p $(@D)
+	$(ARM) -MMD -MP -c "$<" -o "$@"
+-include $(wildcard build/*/src/*/*.d build/*/tests/*.d)
+
 desktop: build/crown
-build/crown: $(ALL) $(HEAD) build/width.h
-	$(CC) $(CFLAGS) -O3 -g $(ALL) $(SDL) -lm -o $@
-debug: $(ALL) $(HEAD) build/width.h
-	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined $(ALL) $(SDL) -lm -o build/debug
+build/crown: $(native_game)
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ $(SDL_LIBS) -lm -o $@
+debug: build/debug
+build/debug: $(san_game)
+	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
 tekko: build/arm/crown
-build/arm/crown: $(ALL) $(HEAD) build/width.h tools/abi.sh Makefile
+build/arm/crown: $(cross_game) build/api.so
+	@mkdir -p $(@D)
+	$(ARM) -s $^ -lm -o $@
+build/api.so: tools/abi.sh Makefile $(wildcard .env.local)
 	bash tools/abi.sh
-	mkdir -p build/arm
-	"$(ZIG)" cc $(CFLAGS) -O3 -s -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 -DTEKKO -I"$(SDL_HEADERS)" $(ALL) build/api.so -lm -o $@
 headless: build/adventure
-build/adventure: $(CORE) $(HEAD) tests/adventure.c tests/journal.c
-	$(CC) $(CFLAGS) -O2 $(CORE) tests/adventure.c tests/journal.c -lm -o $@
-test: trace desktop
-	$(CC) $(CFLAGS) -O2 $(CORE) tests/failures.c -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat -o build/failures
+build/adventure: $(native_test)
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
+build/sanitize: $(san_test)
+	$(CC) $(SAN) $^ -lm -o $@
+build/failures: $(call native,$(CORE) tests/failures.c)
+	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat -o $@
+build/pad: $(call native,$(CORE) src/platform/input.c tests/pad.c)
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
+test: trace desktop build/failures build/pad build/sanitize
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
-	$(CC) $(CFLAGS) -Isrc/platform -O2 $(CORE) src/platform/input.c tests/pad.c $(SDL) -lm -o build/pad
 	build/pad
 	python3 tests/graphics.py
 	bash tests/run.sh build/adventure
-	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(CORE) tests/adventure.c tests/journal.c -lm -o build/sanitize
 	bash tests/run.sh build/sanitize
-emulate: tekko
-	"$(ZIG)" cc $(CFLAGS) -O2 -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(CORE) tests/adventure.c tests/journal.c -lm -o build/arm-test
+build/arm-test: $(arm_test)
+	$(ARM) $^ -lm -o $@
+emulate: tekko build/arm-test
 	bash tests/run.sh qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-test
 trace: headless
 	bash tools/trace.sh
@@ -38,6 +83,9 @@ benchmark: desktop trace
 	bash tools/bench.sh
 capture: desktop trace
 	bash tools/record.sh
+tour: desktop trace
+	python3 tools/tour.py
 clean:
-	rm -f build/crown build/adventure build/debug build/width.h build/sky.bin build/type.bin build/arm/crown
-.PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture
+	rm -rf build/native build/san build/cross
+	rm -f build/crown build/adventure build/debug build/failures build/pad build/sanitize $(ART) build/arm/crown build/arm-test build/api.so
+.PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture tour

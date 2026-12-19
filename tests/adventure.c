@@ -7,10 +7,24 @@
 #include <unistd.h>
 #include <sys/stat.h>
 static Game g;
-static FILE *trace;
+static FILE *trace, *points;
+static int tick;
+static bool rewarded;
+static void cmd(Cmd);
+static void mark(const char *name) {
+    // Each rendered replay frame consumes two real simulation ticks.
+    if (tick & 1)
+        cmd((Cmd){0});
+    if (points) {
+        assert(tick > 0);
+        fprintf(points, "%s %d %.3f %.3f %d %d\n", name, (tick - 1) / 2, g.p.x, g.p.z, g.p.area,
+                g.page);
+    }
+}
 static void cmd(Cmd c) {
+    tick++;
     if (trace)
-        fprintf(trace, "%.6f %.6f %u %u\n", c.x, c.z, c.held, c.hit);
+        fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
     step(&g, c);
     finishSave(&g);
     assert(g.save == 0);
@@ -39,28 +53,46 @@ static void use(int i) {
     }
     press(A);
     if (g.page == TALK) {
+        if (i == KEEPER) {
+            mark(g.p.flags & PAID ? rewarded ? "afterword" : "reward" : "orrin");
+            rewarded |= (g.p.flags & PAID) != 0;
+        }
+        if (i == SMITH)
+            mark("talla");
+        if (i == TRACK)
+            mark("tracks");
         for (int n = 0; n < 20; n++)
             cmd((Cmd){0});
         press(A);
     }
 }
 static void fight(int a) {
-    for (int i = 0; i < 650 && g.enemy[a].hp > 0; i++)
+    for (int i = 0; i < 650 && g.enemy[a].hp > 0; i++) {
         cmd((Cmd){.held = R});
+        if (i == 10)
+            mark(a ? "guardian" : "hound");
+    }
     assert(g.enemy[a].hp <= 0 && g.p.hp > 0);
 }
 static void start(void) {
     init(&g);
+    cmd((Cmd){0});
+    cmd((Cmd){0});
+    mark("title");
     press(A);
     assert(g.page == CREATE);
+    mark("cloak");
     press(DOWN);
     press(A);
     assert(g.page == PLAY && g.p.coat == 1);
+    mark("arrival");
     press(SELECT);
     press(A);
     assert(g.page == MAP);
     press(B);
     press(B);
+    go(0, -9);
+    mark("lane");
     go(0, -2);
     use(KEEPER);
     assert(g.p.flags & HEARD);
@@ -71,7 +103,21 @@ static void start(void) {
     assert(g.p.weapon == BOW);
     press(LEFT);
     assert(g.p.weapon == SWORD);
+    press(SELECT);
+    press(RIGHT);
+    mark("equipment");
+    press(RIGHT);
+    mark("ranks");
+    press(RIGHT);
+    press(A);
+    mark("atlas");
+    press(SELECT);
     go(0, 4);
+    mark("square");
+    go(0, 20);
+    mark("river");
+    go(0, 27);
+    mark("bridge");
     go(0, 33);
     use(TRACK);
     go(2, 40);
@@ -92,8 +138,11 @@ static void finish(void) {
     assert(g.page == PLAY && g.p.flags & WOOD);
     go(4, 47);
     go(7, 56);
+    mark("tower");
     go(8, 63);
+    mark("gate");
     use(TOWER);
+    mark("vault");
     assert(g.p.area == VAULT);
     go(4, -3);
     use(SUN);
@@ -102,6 +151,7 @@ static void finish(void) {
     use(MOON);
     go(0, 0);
     use(STAR);
+    mark("clock");
     go(4, -3);
     use(SUN);
     assert(g.p.puzzle == 3);
@@ -110,10 +160,13 @@ static void finish(void) {
     go(0, 11);
     use(NEST);
     assert(g.page == CHOICE);
+    mark("nest");
     press(A);
+    mark("cinder");
     assert(g.p.flags & COMPANION);
     go(0, -12);
     use(EXIT);
+    mark("hill");
     go(7, 56);
     go(4, 47);
     go(2, 40);
@@ -128,6 +181,7 @@ static void finish(void) {
     go(4, -17);
     go(10, -17);
     use(COTTAGE);
+    mark("home");
     assert(g.p.area == HOME);
     go(3, 2);
     use(STORE);
@@ -310,8 +364,14 @@ int main(int argc, char **argv) {
         return 2;
     world();
     if (argc == 4) {
-        trace = fopen(argv[3], "a");
-        assert(trace);
+        trace = fopen(argv[3], "a+");
+        points = fopen("points.txt", "a");
+        assert(trace && points);
+        rewind(trace);
+        int c;
+        while ((c = fgetc(trace)) != EOF)
+            tick += c == '\n';
+        assert(!ferror(trace));
     }
     if (!strcmp(argv[2], "start"))
         start();
@@ -332,7 +392,10 @@ int main(int argc, char **argv) {
         unit();
     else
         return 2;
-    if (trace)
-        fclose(trace);
+    if (trace) {
+        if (tick & 1)
+            cmd((Cmd){0});
+        assert(!fclose(trace) && !fclose(points));
+    }
     printf("PASS %s flags=%x coins=%d XP=%d\n", argv[2], g.p.flags, g.p.gold, g.p.xp);
 }

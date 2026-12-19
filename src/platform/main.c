@@ -1,6 +1,8 @@
 #include "platform.h"
 #include "render.h"
 #include <unistd.h>
+#include <ctype.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
@@ -19,14 +21,53 @@ static Cmd route(int t) {
         c.turn = .5f;
     return c;
 }
+// Replays use real simulation commands. Accept the original four columns
+// and the extended form with two analog camera axes.
+static bool readCommand(FILE *f, Cmd *out) {
+    char line[144];
+    if (!fgets(line, sizeof line, f) || !strchr(line, '\n'))
+        return false;
+    char *p = line, *end;
+    double values[6] = {0};
+    int n = 0;
+    while (n < 6) {
+        while (isspace((unsigned char)*p))
+            ++p;
+        if (!*p)
+            break;
+        errno = 0;
+        double v = strtod(p, &end);
+        if (errno || p == end || !isfinite(v) || !isspace((unsigned char)*end))
+            return false;
+        if (n < 2 && fabs(v) > 1.01)
+            return false;
+        if ((n == 2 || n == 3) && (v < 0 || v >= 16384 || v != (int)v))
+            return false;
+        if (n >= 4 && fabs(v) > 50)
+            return false;
+        values[n++] = v;
+        p = end;
+    }
+    while (isspace((unsigned char)*p))
+        ++p;
+    if (*p || (n != 4 && n != 6))
+        return false;
+    *out =
+        (Cmd){values[0], values[1], values[4], values[5], (unsigned)values[2], (unsigned)values[3]};
+    return true;
+}
 int main(int argc, char **argv) {
     bool verify = false, card = false, record = false, bench = false, shots = false, hidden = false;
     int frames = 360, res = -1;
     double pace = 0;
     char tmp[100] = "/tmp/crown-XXXXXX";
     const char *dir = NULL;
-    const char *csv = NULL, *trace = NULL, *snap = NULL;
-    int snapFrame = -1;
+    const char *csv = NULL, *trace = NULL;
+    struct Snapshot {
+        int frame;
+        const char *path;
+    } snapshots[96];
+    int nshots = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--bench") && i + 1 < argc) {
             bench = true;
@@ -45,8 +86,12 @@ int main(int argc, char **argv) {
         } else if (!strcmp(argv[i], "--trace") && i + 1 < argc)
             trace = argv[++i];
         else if (!strcmp(argv[i], "--snap") && i + 2 < argc) {
-            snapFrame = atoi(argv[++i]);
-            snap = argv[++i];
+            if (nshots == COUNT(snapshots))
+                return 2;
+            int index = atoi(argv[++i]);
+            if (index < 0)
+                return 2;
+            snapshots[nshots++] = (struct Snapshot){index, argv[++i]};
         } else if (!strcmp(argv[i], "--verify-story"))
             verify = true;
         else if (!strcmp(argv[i], "--card-test"))
@@ -127,7 +172,7 @@ int main(int argc, char **argv) {
                 "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms\n");
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
-    int tick = 0;
+    int tick = 0, result = 0;
     for (int i = 0; !g.quit; i++) {
         double begin = now(), dt = (begin - prev) / 1000;
         prev = begin;
@@ -182,11 +227,10 @@ int main(int argc, char **argv) {
         double saveMs = 0;
         for (int j = 0; j < n; j++) {
             Cmd c = bench || shots ? route(tick++) : input(&g);
-            if (commands) {
-                c = (Cmd){0};
-                if (fscanf(commands, "%f %f %u %u", &c.x, &c.z, &c.held, &c.hit) != 4 ||
-                    !(fabsf(c.x) <= 1.01f && fabsf(c.z) <= 1.01f))
-                    return 3;
+            if (commands && !readCommand(commands, &c)) {
+                fprintf(stderr, "Invalid or missing command at tick %d\n", tick);
+                result = 3;
+                break;
             }
             int before = g.page;
             step(&g, c);
@@ -200,10 +244,13 @@ int main(int argc, char **argv) {
                 saveMs += now() - a;
             }
         }
+        if (result)
+            break;
         double t1 = now();
         frame(&g);
-        if (i == snapFrame && snap)
-            capture(snap);
+        for (int s = 0; s < nshots; s++)
+            if (i == snapshots[s].frame)
+                capture(snapshots[s].path);
         if (shot)
             capture("hollow-crown.bmp");
         if (record)
@@ -249,10 +296,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Route flags=%x area=%d gold=%d xp=%d page=%d\n", g.p.flags, g.p.area,
                 g.p.gold, g.p.xp, g.page);
     }
-    int result = 0;
     if (out && fclose(out))
         result = 4;
-    if (verify) {
+    if (verify && !result) {
         Save latest = {0};
         int required =
             DEED | COMPANION | PAID | HATCH | BOSS | WOOD | ARMED | HEARD | PRINTS | OPEN;
