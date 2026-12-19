@@ -45,7 +45,7 @@ typedef struct {
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
     float gesture, evadeAge;
     float brace, ready, link, plant;
-    float gather, previous;
+    float gather, previous, soar, spring;
     int form, age;
     bool attacking;
     GuardPose arms;

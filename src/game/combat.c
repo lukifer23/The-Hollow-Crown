@@ -23,7 +23,9 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                        w ? w->release : 0,
                        w ? w->height - 1.23f + g->y : 0,
                        g->p.area == TRAINING &&
-                           dist(x - g->enemy[CAPTAIN].x, z - g->enemy[CAPTAIN].z) >= BOW_RING};
+                           dist(x - g->enemy[CAPTAIN].x, z - g->enemy[CAPTAIN].z) >= BOW_RING,
+                       n < 0 && weaponId == BOW && bears(&g->p, AMBER_EYE),
+                       {x, z}};
         g->sound = weaponId == BOW ? LOOSE : MAGIC;
         return;
     }
@@ -35,6 +37,7 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     Fight *f = &g->fight;
     f->impactTime = 33;
+    f->farShot = false;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -100,6 +103,10 @@ void hurt(Game *g, int n, bool wave) {
         g->invul = 28;
         g->fight.parry = 0;
         g->fight.action.counter = 50;
+        if (bears(&g->p, BELL_WARD)) {
+            g->mana = fminf(100, g->mana + 20);
+            g->fight.ward = 42;
+        }
         note(g, "Perfect guard!   X   Counter");
         if (n == CAPTAIN && !g->bout.running)
             onLesson(g, GUARD_MARK);
@@ -145,6 +152,12 @@ static void projectileStep(Game *g, Missile *b, float length) {
     b->z = z;
     b->left -= length;
     if (b->owner >= 0) {
+        if (g->fight.ward && dist(x - p->x, z - p->z) < 2.23f &&
+            missileLine(p->area, x, z, p->x, p->z)) {
+            impact(g, x, z, 1.23f + b->rise, 0x95fffe, 2);
+            b->left = 0;
+            return;
+        }
         if (dist(x - p->x, z - p->z) < .571f && clear(p->area, x, z, p->x, p->z)) {
             hurt(g, b->owner, false);
             b->left = 0;
@@ -158,7 +171,12 @@ static void projectileStep(Game *g, Missile *b, float length) {
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
             continue;
-        strike(g, j, b->weapon, b->damage);
+        bool far = b->amber && dist(e->x - b->origin.x, e->z - b->origin.z) >= FAR_RANGE;
+        strike(g, j, b->weapon, b->damage + (far ? FAR_BONUS : 0));
+        if (far) {
+            g->fight.farShot = true;
+            impact(g, e->x, e->z, 1.52f, 0xffc64a, 2);
+        }
         if (j == CAPTAIN && b->weapon == BOW) {
             if (b->outsideRing)
                 onLesson(g, AIM_MARK);
@@ -194,6 +212,10 @@ bool combat(Game *g, Cmd c) {
     if (!outside(p->area) && p->area != VAULT && p->area != TRAINING)
         return true;
     Fight *f = &g->fight;
+    if (f->ward)
+        --f->ward;
+    if (f->healing)
+        --f->healing;
     if (f->impactTime)
         --f->impactTime;
     if (f->hurtTime)

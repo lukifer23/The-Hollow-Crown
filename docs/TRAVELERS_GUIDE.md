@@ -56,6 +56,24 @@ Each feather gives practice in that skill. Earn all four for 30 XP and 12 coins.
 
 [Watch a traveler earn all four feathers and try a rematch](shots/spar.mp4)
 
+## Sunmarks
+
+Every skill earns a Sunmark at rank one. To see how far you've come, open **Select**, go right twice to **Skills** and press A. Use Left or Right to choose a mark. Up or Down picks the Sun or Moon slot. Press A to put the mark there. Press A again to take it off. You can switch any time for free. Your rank bonuses stay with you.
+
+![Two equipped Sunmarks](shots/sunmarks.png)
+
+* **Slipcut** comes from Blades. Get close, dodge sideways with B and tap X as your boots come down. With Sunsteel equipped you'll surge forward and cut upward for 8 bonus damage. A backstep works too if you start close enough.
+* **Amber Eye** comes from Archery. Fire at a target at least five metres away for 12 extra damage. Fire from outside the gold ring on the roof to see the difference. You can keep moving while the arrow flies.
+* **Hearthfire** comes from Magic. Hold L1 and tap R1 on the road or in a fight. The staff spends 32 mana and heals up to 30 health. Your guard drops during the spell. Step out of danger before you cast.
+* **Bell Ward** comes from Defense. A perfect guard gives you 20 mana and draws a blue ring around you. It catches incoming shots for a little under a second.
+* **Updraft** comes from Exploration. Jump with Y while outdoors on foot and press it a second time in the air. Wait until the top of your first jump to go highest.
+* **Pocket Stove** comes from Crafting. Cook something in the inn to earn it. Outdoors on foot, away from a fight, press Y in your pack to open Supplies. Another Y lets you cook with the same ingredients you use at the inn.
+
+The move guide includes Slipcut and Hearthfire even before you've earned them. Try the Captain's four lessons to unlock all four fighting techniques.
+
+![Practicing a healing spell](shots/hearthfire.png)
+![Using Updraft by the village bell](shots/updraft.png)
+
 ## Outfits
 
 Open the journal and press Left twice. You can try on any outfit, even before you earn it. Move Up or Down to change the preview. Turn with the right stick or J and L, flip around with Y or zoom with X. A wears an outfit you own. On a locked outfit A tracks the adventure that earns it. Use B to leave.

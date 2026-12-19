@@ -189,6 +189,17 @@ int main(void) {
             villager(&g, actorSite(i), (V){0}, .36f, n ? 20 : 2);
             bounds();
         }
+    for (int f = SLIPCUT; f <= MEND; f++) {
+        g.p.weapon = g.attackId = f == SLIPCUT ? SWORD : STAFF;
+        g.fight.action.form = f;
+        for (int age = 0; age < forms[f].duration; age++) {
+            g.attack = forms[f].duration - age;
+            g.poseTime = age;
+            nv = printCount = 0;
+            traveler(&g, (V){0}, .22f * age);
+            bounds();
+        }
+    }
     for (int n = 0; n < noutfits; n++) {
         g.p.outfit = outfits[n].id;
         for (int w = 0; w < COUNT(gear); w++)

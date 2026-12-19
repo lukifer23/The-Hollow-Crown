@@ -70,16 +70,27 @@ print("PASS seven traveler portraits, both painted eyes visible")
 
 from moves import moves
 from PIL import ImageChops
-poses=moves(("pack","sun","draw","cast"))
+poses=moves(("pack","sun","draw","cast","slip","mend"))
 # Each view must present a visibly different loadout on the traveler's half.
 def difference(a,b,crop):
     view=ImageChops.difference(poses[a],poses[b]).crop(crop)
     return sum(max(px)>50 for px in zip(*[iter(view.tobytes())]*3))
 for a,b in (("steel","ash"),("ash","glass"),("steel","glass")):
     assert difference(a,b,(22,92,248,383))>2000,(a,b)
-for a,b in (("sun10","sun14"),("draw7","draw17"),("cast9","cast16")):
+for a,b in (("sun10","sun14"),("draw7","draw17"),("cast9","cast16"),("slip6","slip13"),("mend12","mend24")):
     assert difference(a,b,(227,128,438,363))>3000,(a,b)
-print("PASS distinct gear, sword swing, bow draw and spell release")
+print("PASS distinct gear, sword swing, bow draw, Slipcut and both staff moves")
+marks=capture(("amber","ward","stove","rising","leap","restored"),width=320,
+              route="build/inscribe.txt",index="build/inscribe-points.txt",verify=True)
+for i,name in enumerate(("amber","ward","stove")):
+    x=193+i*170
+    # Each pair of marks lights a different location, and both slots show an icon.
+    halo=iter(marks[name].crop((x-34,76,x+34,143)).tobytes())
+    assert sum(r>175 and g>130 and b<137 for r,g,b in zip(halo,halo,halo))>145,(name,x)
+    for y in (282,323):
+        ink=iter(marks[name].crop((199,y,232,y+30)).tobytes())
+        assert sum(g>159 and b>149 and r<151 for r,g,b in zip(ink,ink,ink))>36,(name,y)
+print("PASS three different Sunmark pairs at 320 wide and verified field replay")
 
 spar=capture(("high","stretch","timer","record"),route="build/spar.txt",
              index="build/spar-points.txt",verify=True)

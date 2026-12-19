@@ -65,6 +65,26 @@ static const Key spark[] = {
     {21,{{.323,1.086,.566},{-.431,.833,.034},-.362,.23,.105,.17,.733,-.152,0}},
     {30,RILL}
 };
+static const Key slip[] = {
+    {0,IDLE},
+    {3,{{.471,.788,.187},{-.261,1.181,.464}, .58,.335,.215,1.442,.227,-.745,0}},
+    {6,{{.591,.919,-.006},{-.286,1.132,.42},.682,.286,.106,1.949,.314,.316,.38}},
+    {8,{{.571,.784,.479},{-.557,.933,.157}, .116,.237,.121,.94,.336,.528,.56}},
+    {10,{{.27,1.091,.748},{-.614,.826,-.211},-.436,.212,.091,.052,-.373,.72,1}},
+    {13,{{-.098,1.537,.43},{-.443,.877,-.362},-.941,-.114,.037,-1.46,-1.197,.269,.74}},
+    {16,{{-.121,1.428,.376},{-.42,.927,-.305},-.817,-.091,.058,-1.76,-1.106,-.114,.18}},
+    {21,{{.273,1.094,.522},{-.456,.932,-.007},-.231,.132,.091,-.381,-.39,-.56,0}},
+    {26,IDLE}
+};
+static const Key mend[] = {
+    {0,RILL},
+    {5,{{.542,.889,.14},{-.131,1.082,.46},.368,.061,.093,.555,.274,-.026,.24}},
+    {12,{{.327,1.079,.521},{-.124,1.114,.428},.157,.091,.128,.038,-.178,.24,.86}},
+    {17,{{.402,1.396,.243},{-.031,1.242,.254},.067,-.137,.047,.043,-.043,.316,1}},
+    {20,{{.51,1.482,.134},{-.028,1.159,.302},-.131,-.149,0,.133,.045,.286,.96}},
+    {27,{{.62,1.175,.109},{-.442,1.108,.424},-.236,-.077,.019,.383,.099,-.271,.464}},
+    {38,RILL}
+};
 // clang-format on
 
 // Monotone cubic tangents keep the sword clear of the ground and let a
@@ -85,7 +105,8 @@ GuardPose sampleStrike(int form, float t) {
         int count;
     } choices[] = {{crosscut, COUNT(crosscut)}, {backhand, COUNT(backhand)},
                    {overhead, COUNT(overhead)}, {reply, COUNT(reply)},
-                   {archery, COUNT(archery)},   {spark, COUNT(spark)}};
+                   {archery, COUNT(archery)},   {spark, COUNT(spark)},
+                   {slip, COUNT(slip)},         {mend, COUNT(mend)}};
     _Static_assert(COUNT(choices) == FORMS, "one key set for each move");
     const Key *keys = choices[form].keys;
     int n = choices[form].count, i = 0;
@@ -186,6 +207,12 @@ static GuardPose attackPose(Pose *p) {
     float t = p->age;
     GuardPose a = sampleStrike(p->form, t);
     float set = fminf(8, move->contact - 1);
+    if (p->form == SLIPCUT) {
+        p->spring = sinf(PI * clamp((t - 2) / 7, 0, 1));
+        p->roll -= .244f * p->spring;
+        p->lift += .219f * p->spring;
+        p->nod -= .082f * p->spring;
+    }
     if (p->link && (p->form == SWEEP_BACK || p->form == SUNFALL)) {
         const Key *next = p->form == SWEEP_BACK ? backhand + 1 : overhead + 1;
         if (t < next->tick) {
@@ -230,6 +257,14 @@ void wield(Pose *p) {
             a.right.z += .173f * step;
             a.bend -= .163f * p->stride;
             a.yaw += .472f * p->stride;
+        }
+        if (p->soar) {
+            a.right.x += .301f * p->soar;
+            a.left.x -= .213f * p->soar;
+            a.right.y += .382f * p->soar;
+            a.left.y += .304f * p->soar;
+            if (p->weapon == SWORD)
+                a.bend -= .621f * p->soar;
         }
         if (p->display) {
             // Lift the blade beside the face to read its edge, inlay and guard.

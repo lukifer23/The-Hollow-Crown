@@ -35,7 +35,8 @@ typedef struct {
 typedef struct {
     int owner, weapon, damage;
     float x, z, dx, dz, left, launch, rise;
-    bool outsideRing;
+    bool outsideRing, amber;
+    Point origin;
 } Missile;
 typedef struct {
     int life, strength;
@@ -43,7 +44,7 @@ typedef struct {
     Color color;
 } Impact;
 enum { BRACE_TICKS = 5, CHAIN_TICKS = 25 };
-enum { SWEEP_OUT, SWEEP_BACK, SUNFALL, RIPOSTE, DRAW_BOW, KINDLE, FORMS };
+enum { SWEEP_OUT, SWEEP_BACK, SUNFALL, RIPOSTE, DRAW_BOW, KINDLE, SLIPCUT, MEND, FORMS };
 typedef struct {
     const char *name;
     int duration, contact, through, bonus;
@@ -54,7 +55,7 @@ typedef struct {
     // The previous follow-through survives into the next wind-up.
     int fromWindow;
     bool poised;
-    int queued, buffer, counter;
+    int queued, buffer, counter, slip;
     unsigned struck;
 } Sequence;
 typedef struct {
@@ -62,7 +63,8 @@ typedef struct {
     Missile shots[PROJECTILES];
     Impact sparks[IMPACTS];
     int spark, parry, focus, conflict, searches;
-    int brace;
+    int brace, ward, healing;
+    bool farShot;
     int impactTime, amount, lastTarget, lastForm, hurtTime;
 } Fight;
 bool walkableLine(int area, Point from, Point to, float radius);

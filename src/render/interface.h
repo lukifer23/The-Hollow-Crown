@@ -32,7 +32,15 @@ enum Icon {
     I_MOON,
     I_SUN,
     I_PEOPLE,
-    I_PAW
+    I_PAW,
+    I_RUSH,
+    I_FAR,
+    I_MEND,
+    I_WARD,
+    I_UPDRAFT,
+    I_STOVE,
+    I_BEZEL,
+    I_LOCK
 };
 static inline bool combatBanner(const Game *g) {
     return g->p.area != TRAINING && g->fight.conflict && hostile(g, g->fight.focus);
@@ -44,6 +52,7 @@ void row(Game *g, int i, int x, int y, int w, const char *name);
 int textWidth(const char *text, int size);
 int paragraph(const char *s, int x, int y, int width, Color c);
 void drawJournal(Game *g);
+void marksPanel(const Game *g);
 void lessonPanel(const Game *g);
 void armory(Game *g);
 void fittingPanel(const Game *g);

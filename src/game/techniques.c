@@ -6,6 +6,7 @@ const Technique forms[FORMS] = {
     [SWEEP_OUT] = {"Crosscut", 22, 7, 11, 0}, [SWEEP_BACK] = {"Return cut", 19, 6, 10, 3},
     [SUNFALL] = {"Sunfall", 29, 12, 16, 12},  [RIPOSTE] = {"Riposte", 23, 5, 9, 17},
     [DRAW_BOW] = {"Draw", 27, 15, 15, 0},     [KINDLE] = {"Kindle", 30, 13, 13, 0},
+    [SLIPCUT] = {"Slipcut", 26, 8, 12, 8},    [MEND] = {"Hearthfire", 38, 17, 17, 0},
 };
 _Static_assert(ENCOUNTERS <= 32, "a bit for each enemy hit by one swing");
 static int aim(const Game *g, int id) {
@@ -52,7 +53,10 @@ static void sweep(Game *g, int age) {
     const Technique *move = forms + a->form;
     float forward = cosf(g->face), side = sinf(g->face);
     float t = (float)(age - move->contact) / (move->through - move->contact);
-    float angle = (1 - 2 * t) * (a->form == SWEEP_OUT ? 1.07f : a->form == SWEEP_BACK ? -1.07f : 0);
+    float angle = (1 - 2 * t) * (a->form == SWEEP_OUT    ? 1.07f
+                                 : a->form == SWEEP_BACK ? -1.07f
+                                 : a->form == SLIPCUT    ? .71f
+                                                         : 0);
     float radius = weapon(SWORD)->reach;
     float extent = a->form == SUNFALL ? .84f : a->form == RIPOSTE ? .67f : .72f;
     for (int i = 0; i < ENCOUNTERS; ++i) {
@@ -77,13 +81,37 @@ static void sweep(Game *g, int age) {
     }
 }
 
+// The low approach is a real, collision-tested step. Hold the
+// heading during the push so a missed cut cannot turn in place.
+static void advanceCut(Game *g, int age) {
+    static const float travel[] = {.068f, .167f, .255f, .262f, .197f, .116f, .048f};
+    int n = age - 3;
+    if ((unsigned)n < COUNT(travel))
+        moveTraveler(g, sinf(g->face) * travel[n], cosf(g->face) * travel[n]);
+}
+
 static void playMove(Game *g) {
     Sequence *a = &g->fight.action;
     const Technique *move = forms + a->form;
     const Weapon *w = weapon(g->attackId);
     int age = move->duration - --g->attack;
-    if (age < move->contact)
+    if (a->form == MEND) {
+        if (age == move->contact) {
+            int gain = (int)fminf(100 - g->p.hp, HEAL_AMOUNT);
+            g->p.hp += gain;
+            g->fight.healing = 38;
+            g->sound = CHIME;
+            g->save = 1;
+            char line[64];
+            snprintf(line, sizeof line, "Hearthfire   +%d health", gain);
+            note(g, line);
+        }
+        return;
+    }
+    if (age < move->contact && (a->form != SLIPCUT || age <= 3))
         faceTarget(g, w->id, false);
+    if (a->form == SLIPCUT)
+        advanceCut(g, age);
     if (age < move->contact || age > move->through)
         return;
     if (w->id == SWORD)
@@ -96,23 +124,20 @@ static int binding(const Save *p, unsigned buttons) {
     return buttons & R ? STAFF : buttons & SHOT ? BOW : buttons & X ? p->weapon : 0;
 }
 
-static void begin(Game *g, int id, bool reply) {
+static void begin(Game *g, int id, int form) {
     Sequence *a = &g->fight.action;
-    int form = id == STAFF ? KINDLE
-               : id == BOW ? DRAW_BOW
-               : reply     ? RIPOSTE
-               : a->window ? a->next
-                           : SWEEP_OUT;
     // The counters already advanced this tick. Start exactly at the
     // shoulder and grip position visible on the preceding frame.
     a->fromWindow = a->poised && (form == SWEEP_BACK || form == SUNFALL) ? a->window + 1 : 0;
     a->poised = form == SWEEP_OUT || form == SWEEP_BACK;
     a->form = form;
     a->struck = 0;
-    a->queued = a->counter = a->buffer = 0;
+    a->queued = a->counter = a->buffer = a->slip = 0;
     g->attackId = id;
     g->attack = forms[form].duration;
     g->cool = weaponDelay(&g->p, id);
+    if (form == MEND)
+        g->cool = 51;
     if (form == SWEEP_BACK)
         g->cool -= 4;
     if (form == SUNFALL)
@@ -124,7 +149,8 @@ static void begin(Game *g, int id, bool reply) {
         a->window = 0;
     g->sound = id == SWORD ? SWEEP : RUSTLE;
     g->shield = g->fight.parry = 0;
-    faceTarget(g, id, true);
+    if (form != MEND)
+        faceTarget(g, id, true);
 }
 
 void attackStep(Game *g, Cmd c) {
@@ -140,6 +166,10 @@ void attackStep(Game *g, Cmd c) {
         a->poised = false;
     if (a->counter)
         --a->counter;
+    if (a->slip)
+        --a->slip;
+    if (g->dodge || g->y || p->weapon != SWORD || !bears(p, SLIP_EDGE))
+        a->slip = 0;
     if (a->buffer && !--a->buffer)
         a->queued = 0;
     if (p->riding) {
@@ -154,6 +184,20 @@ void attackStep(Game *g, Cmd c) {
     }
     // A press at the end of the swing or a roll survives until the next
     // opening. Holding the button is enough to repeat a full sequence.
+    if ((c.held & L) && (c.hit & R) && bears(p, HEARTHFIRE)) {
+        a->buffer = a->queued = 0;
+        if (p->hp == 100)
+            note(g, "Health is full");
+        else if (g->mana < HEAL_COST)
+            note(g, "Hearthfire needs 32 mana");
+        else if (!g->shield || g->cool)
+            note(g, "Wait until you can guard");
+        else {
+            g->mana -= HEAL_COST;
+            begin(g, STAFF, MEND);
+        }
+        return;
+    }
     bool reply = a->counter && ((c.held | c.hit) & X);
     if (c.hit & actions) {
         a->queued = reply ? SWORD : binding(p, c.hit);
@@ -178,7 +222,13 @@ void attackStep(Game *g, Cmd c) {
         }
         g->mana -= spellCost(p);
     }
-    begin(g, id, reply);
+    int form = id == STAFF ? KINDLE
+               : id == BOW ? DRAW_BOW
+               : reply     ? RIPOSTE
+               : a->slip   ? SLIPCUT
+               : a->window ? a->next
+                           : SWEEP_OUT;
+    begin(g, id, form);
 }
 
 // The journal's lesson runs on its own clock. No live attack, resource or
@@ -214,7 +264,8 @@ void moveGuide(Game *g, Cmd c) {
     if (g->lesson.time >= (move->duration + 33) * 3)
         g->lesson.time = 0;
     if (g->lesson.time / 3 == move->contact && old != move->contact)
-        g->sound = form == KINDLE     ? MAGIC
+        g->sound = form == MEND       ? CHIME
+                   : form == KINDLE   ? MAGIC
                    : form == DRAW_BOW ? LOOSE
                    : form == FORMS    ? STEEL
                                       : SWEEP;

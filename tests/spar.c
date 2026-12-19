@@ -150,9 +150,10 @@ static void sunfall(bool first) {
     assert((g.bout.running ? g.bout.marks : g.p.badges) & CUT_MARK);
     waitTicks(36);
 }
-void sparWalk(void) {
+void earnFeathers(bool preview) {
     newArrival();
-    guide();
+    if (preview)
+        guide();
     upTheStairs();
     shoot(SHOT);
     assert(g.p.badges == AIM_MARK);
@@ -168,6 +169,10 @@ void sparWalk(void) {
     shoot(R);
     assert(g.p.badges == GRADUATED && g.p.gold == 12 && g.p.xp == 35 && g.p.hp == 100);
     mark("graduated");
+}
+
+void sparWalk(void) {
+    earnFeathers(true);
     wearReward(FEATHER_MAIL, "feather", "owl");
     mark("armored");
     waitTicks(120);

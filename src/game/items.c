@@ -189,6 +189,7 @@ const char *tradeProblem(const Save *p, int shop, int row) {
 }
 void openShop(Game *g, int shop) {
     g->page = SHOP;
+    g->campKitchen = false;
     g->shop = shop;
     g->notice = 0;
     g->row = 0;
@@ -196,7 +197,9 @@ void openShop(Game *g, int shop) {
 void trading(Game *g, Cmd c) {
     int h = c.hit;
     if (h & B) {
-        g->page = PLAY;
+        g->page = g->campKitchen ? SUPPLIES : PLAY;
+        g->row = g->campKitchen ? g->oldRow : 0;
+        g->campKitchen = false;
         g->notice = 0;
         return;
     }
@@ -232,6 +235,18 @@ void trading(Game *g, Cmd c) {
 
 void supplies(Game *g, Cmd c) {
     int h = c.hit;
+    if ((h & Y) && !(h & (SELECT | B)) && bears(&g->p, POCKET_STOVE)) {
+        if (!outside(g->p.area) || g->p.riding || g->y || g->dodge)
+            note(g, "Stand outdoors on foot to cook");
+        else if (g->attack || g->fight.conflict)
+            note(g, "Wait until the fighting stops");
+        else {
+            g->oldRow = g->row;
+            openShop(g, KITCHEN);
+            g->campKitchen = true;
+        }
+        return;
+    }
     if (h & (B | Y | SELECT)) {
         g->page = h & SELECT ? PLAY : BOOK;
         g->row = 0;

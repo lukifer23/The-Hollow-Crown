@@ -155,7 +155,16 @@ float evadeDistance(float age) {
 static void jump(Game *g, Cmd c) {
     if (g->gait.landing)
         --g->gait.landing;
-    if (c.hit & Y)
+    if (g->gait.updraft)
+        g->gait.updraft--;
+    if ((c.hit & Y) && g->y > 0 && !g->gait.secondJump && !g->p.riding && outside(g->p.area) &&
+        bears(&g->p, UPDRAFT)) {
+        g->gait.secondJump = true;
+        g->gait.updraft = 27;
+        g->gait.queueJump = 0;
+        g->vy = 5.61f;
+        g->sound = BIRD;
+    } else if (c.hit & Y)
         g->gait.queueJump = 6;
     if (g->gait.queueJump) {
         if (!g->y && !g->dodge) {
@@ -171,6 +180,8 @@ static void jump(Game *g, Cmd c) {
             g->sound = LAND;
             g->gait.landing = 12;
         }
+        g->gait.secondJump = false;
+        g->gait.updraft = 0;
         g->y = g->vy = 0;
     }
 }
@@ -265,6 +276,8 @@ void travel(Game *g, Cmd c) {
         g->stride = fmaxf(0, g->stride - .187f);
         if (!g->dodge && !g->y) {
             g->walk = 0;
+            if (p->weapon == SWORD && bears(p, SLIP_EDGE))
+                g->fight.action.slip = 19;
             if (!g->sound)
                 g->sound = FOOT;
         }

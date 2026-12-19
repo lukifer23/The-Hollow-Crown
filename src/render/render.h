@@ -94,5 +94,6 @@ void portraitPet(Game *g);
 void partyMembers(Game *g);
 void friendPanel(Game *g);
 void foes(Game *g);
+void showMarks(const Game *g);
 void danger(const Game *g);
 void pipes(const Game *g);

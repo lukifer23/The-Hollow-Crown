@@ -69,6 +69,8 @@ static void skills(Game *g) {
             rect(48, y, 544, 34, SELECTED, 255);
         icon(53, y + 3, 28, i, GOLD);
         label(91, y + 5, 0, CREAM, "%s", disciplines[i].name);
+        if (bears(p, marks[i].id))
+            icon(203, y + 6, 22, p->sunMark == marks[i].id ? I_SUN : I_MOON, TEAL);
         label(231, y + 5, 0, GOLD, "Rank %d", level);
         for (int j = 0; j < 5; j++)
             rect(319 + j * 27, y + 13, 23, 8, j < level ? GOLD : 0x49556a, 255);
@@ -80,7 +82,7 @@ static void skills(Game *g) {
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
     label(54, 371, 0, CREAM, "%s", d->practice);
-    label(-320, 417, 0, CREAM, "Up / Down   Inspect     X   Field guide    B   Close");
+    label(-320, 417, 0, CREAM, "A   Sunmarks       X   Field guide       B   Close");
 }
 
 static int mx(float x) {

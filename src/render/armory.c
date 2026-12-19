@@ -6,7 +6,7 @@ void demonstration(const Game *g) {
     day = 1;
     pitch = .073f;
     eye = (V){0, 1.649f, -4.55f};
-    if (g->lesson.form == SUNFALL) {
+    if (g->lesson.form == SUNFALL || g->lesson.form == SLIPCUT) {
         eye.z = -5.247f;
         eye.y = 1.969f;
     }
@@ -17,10 +17,10 @@ void demonstration(const Game *g) {
     bool parry = f == FORMS;
     if (parry)
         f = SWEEP_OUT;
-    int id = f == KINDLE ? STAFF : f == DRAW_BOW ? BOW : SWORD;
+    int id = (f == KINDLE || f == MEND) ? STAFF : f == DRAW_BOW ? BOW : SWORD;
     actor.p.weapon = id;
     actor.p.riding = 0;
-    actor.p.yaw = PI - 1.02f + g->spin;
+    actor.p.yaw = PI - (f == MEND ? .397f : 1.02f) + g->spin;
     actor.walk = actor.stride = actor.y = actor.vy = 0;
     actor.dodge = 0;
     actor.gait = (Locomotion){0};
@@ -29,7 +29,13 @@ void demonstration(const Game *g) {
     actor.fight = (Fight){.action.form = f, .brace = parry ? BRACE_TICKS : 0};
     actor.attack = parry ? 0 : (int)fmaxf(0, forms[f].duration - age);
     traveler(&actor, (V){0, .025, 0}, actor.p.yaw);
-    if (id != SWORD && age >= forms[f].contact) {
+    if (f == MEND && age >= forms[f].contact) {
+        actor.p.x = actor.p.z = 0;
+        actor.p.area = TRAINING;
+        actor.fight.healing = (int)fmaxf(0, 38 + forms[f].contact - age);
+        showMarks(&actor);
+    }
+    if (id != SWORD && f != MEND && age >= forms[f].contact) {
         const Weapon *w = weapon(id);
         float flight = (age - forms[f].contact) * (id == BOW ? 32.f : 21.f) * DT;
         float range = w->release + flight;
@@ -56,7 +62,10 @@ void lessonPanel(const Game *g) {
         "Time L1 just before a hit. Then tap X to counter.",
         "Face your target. Press R2 or use X with the bow.",
         "Use R1 or press X with the staff. Mana refills over time.",
+        "Wear Slipcut. Dodge, then press X with Sunsteel.",
+        "Wear Hearthfire. Hold L1 and tap R1 to heal.",
         "Hold L1 to guard. Watch your stamina."};
+    _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;
     const char *name = f == FORMS ? "Guard" : forms[f].name;
     panel(16, 14, 608, 53);

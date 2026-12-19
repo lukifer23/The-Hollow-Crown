@@ -85,12 +85,16 @@ static void staff(Rig *r, const Pose *p, bool forged) {
     float t = p->elapsed, energy = p->arms.charge;
     rotateJoint(crystal, h, (V){0}, 0, t * 2.8f + energy * 2.1f, 0);
     crystal->pos = transform(h, (V){0, .987f + .028f * sinf(3.6f * t) + .083f * energy, 0});
+    if (p->form == MEND && p->attacking)
+        for (int i = 0; i < 16; i++)
+            r->palette[GEMSTONE][i] = shade(0x6cffa3, .63f + i / 22.f);
     drawModel(r, forged ? &floodStaff : &rillStaff);
     for (int i = 0; i < 3; i++) {
         float a = t * 4 + energy * 3 + i * 2 * PI / 3, radius = .163f + energy * .22f;
         V v = transform(crystal, (V){cosf(a) * radius, .044f * sinf(a * 2), sinf(a) * radius});
         float size = .022f + energy * .061f;
-        taper(v.x, v.y - size, v.z, .001f, size, size, 4, 0x43fff2);
+        taper(v.x, v.y - size, v.z, .001f, size, size, 4,
+              p->attacking && p->form == MEND ? 0x76ff90 : 0x43fff2);
         taper(v.x, v.y, v.z, size, 0, size, 4, 0xfffeed);
     }
 }
@@ -117,7 +121,7 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
     }
     float end = fminf(p->age, move->through + .35f),
           start = fmaxf(move->contact - 1, p->age - 3.85f);
-    Color bright = sharp || p->form == SUNFALL ? 0x70fff5 : 0xffc14a;
+    Color bright = sharp || p->form == SUNFALL || p->form == SLIPCUT ? 0x70fff5 : 0xffc14a;
     V inner = {0}, rim = {0}, outer = {0};
     for (int j = 0; j <= 9; j++) {
         float u = j / 9.f, age = start + (end - start) * u;

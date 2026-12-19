@@ -121,6 +121,10 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == SUNMARKS) {
+        browseMarks(g, c);
+        return;
+    }
     if (g->page == FIELD_GUIDE) {
         guideInput(g, c);
         return;

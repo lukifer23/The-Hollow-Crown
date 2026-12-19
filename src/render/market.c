@@ -52,8 +52,9 @@ static void bag(const Game *g) {
     }
     int id = goods[g->row].id;
     description(g, id);
-    label(-320, 418, 0, CREAM, "%s",
-          edible(id) ? "A  Use      X  Set quick item      B  Pack" : "B   Return to pack");
+    const char *stove = bears(p, POCKET_STOVE) ? "Y  Cook     " : "";
+    label(-320, 418, 0, CREAM, "%s%sB  Pack", edible(id) ? "A  Use     X  Set quick item     " : "",
+          stove);
 }
 static void recipe(const Save *p, const Deal *deal) {
     int x = 54;
@@ -72,7 +73,7 @@ static void station(const Game *g) {
     const Save *p = &g->p;
     const Stall *s = stalls + g->shop;
     bool merchant = g->shop == BUY || g->shop == SELL;
-    label(50, 35, 1, GOLD, "%s", s->title);
+    label(50, 35, 1, GOLD, "%s", g->campKitchen ? "Pocket Stove" : s->title);
     icon(445, 39, 25, I_COIN, GOLD);
     label(478, 40, 0, CREAM, "%d", p->gold);
     if (merchant) {
@@ -130,7 +131,8 @@ static void station(const Game *g) {
         if (issue)
             label(56, 374, 0, RUST, "%s", issue);
     }
-    label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   Leave", s->verb);
+    label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   %s", s->verb,
+          g->campKitchen ? "Supplies" : "Leave");
 }
 
 void drawShop(Game *g) {

@@ -88,7 +88,7 @@ void poseArms(Joint *j, const Pose *p, float step) {
             float t = clamp(p->vertical * .161f, -1, 1);
             high = s * .53f * t;
             low = -.31f;
-            out = s * (.662f - .483f * t);
+            out = s * (.662f - .483f * t + p->soar * .74f);
         } else if (p->role == SHEPHERD && k) {
             high = 0;
             low = 0;

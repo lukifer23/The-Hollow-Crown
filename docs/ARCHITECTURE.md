@@ -56,6 +56,12 @@ A live sequence keeps the finishing pose through the recovery window. The next w
 
 In assisted shoulder view, a nearby opponent ahead of the traveler can pull the camera around the player. The boom is collision-tested at the resulting angle. Camera orbit stays out of input, aiming, saves and first-person view. Steady camera suppresses automatic lift and orbit. Combat warnings take the top row while quest directions are hidden. The High Watch keeps both rows so a learner can still see the current exercise.
 
+## Sunmarks
+
+Optional profile tags 194 and 195 hold the Sun and Moon choices using permanent identifiers from progress.h. Missing values leave the slots empty. Only rank-one or higher marks can be equipped. Swapping moves the displaced mark into the other slot. A repeated or unearned mark fails validation. Unrecognized identities protect the bank from overwrite.
+
+The simulation checks techniques when the player acts. A missile retains its release point and Amber Eye status through gear changes. Range compares that point with the target at impact. Slipcut adds seven collision-tested steps after a dodge. Hearthfire charges on start and heals once on frame 17. Bell Ward intercepts enemy shots in clear space for 42 ticks. Updraft resets on landing. The portable stove reuses the inn's transaction and returns to Supplies.
+
 ## Practice on the High Watch
 
 The Captain uses the regular command, targeting, collision, projectile, contact, guard and recovery code. Her hinge stays fixed, her strikes do zero damage and striking the target reports the damage a real foe would take. The archery test records distance on release. The defense test remembers a timely dodge out of the incoming arc. Training grants a skill increase only on the first completion of each lesson. A timed attempt has separate temporary marks and needs a successful riposte. Exiting or reloading cancels the attempt. Quest completion and the reward derive from the permanent four-bit mask.

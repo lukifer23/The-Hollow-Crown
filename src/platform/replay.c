@@ -51,6 +51,11 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && (s.flags & required) == required && s.stored == 1 &&
                s.gold == 61 && s.xp == 180 && s.seals == BOTH_KEYS;
     }
+    if (!strcmp(name, "inscribe"))
+        return s.area == FIELD && s.sunMark == HEARTHFIRE && s.moonMark == BELL_WARD &&
+               p->sunMark == s.sunMark && p->moonMark == s.moonMark && s.flags == (ARMED | WOOD) &&
+               s.gold == 8 && s.xp == 70 && s.badges == GRADUATED && s.crafting >= 10 &&
+               s.tea == 4 && !s.herbs && p->tea == s.tea && p->hp == s.hp && s.hp == 100;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

@@ -63,6 +63,11 @@ void projectile(float base, const Missile *b) {
     V tip = {x, h, z};
     if (b->weapon == BOW) {
         V end = {x - .914f * b->dx, h, z - .914f * b->dz};
+        if (b->amber) {
+            V glow = {x - b->dx * 1.68f, h, z - b->dz * 1.68f};
+            limb(glow, tip, .002f, .087f, 5, 0xffba37);
+            limb(glow, end, .01f, .052f, 4, 0xffffea);
+        }
         limb(end, tip, .034, .034, 4, 0xffde83);
         limb(tip, (V){x + .259f * b->dx, h, z + .259f * b->dz}, .097, .011, 4, 0xfff5d5);
         limb(end, (V){x - .664f * b->dx, h, z - .664f * b->dz}, .111, .035, 4, 0xf16f45);
@@ -166,7 +171,7 @@ void danger(const Game *g) {
     }
     const Fight *f = &g->fight;
     if (f->impactTime && f->lastTarget == id) {
-        const char *name = forms[f->lastForm].name;
+        const char *name = f->farShot ? "Amber Eye" : forms[f->lastForm].name;
         int rise = (33 - f->impactTime) / 6;
         rect(438, top + 6 - rise, 184, 34, INK, 218);
         label(-530, top + 11 - rise, 0, TEAL, "%s    %d", name, f->amount);

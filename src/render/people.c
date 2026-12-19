@@ -207,6 +207,10 @@ void traveler(const Game *g, V feet, float angle) {
         p.stride = 0;
         p.vertical = g->vy;
         p.lean = .079f - .039f * g->vy;
+        p.soar = sinf(PI * g->gait.updraft / 27.f);
+        p.roll -= p.soar * .24f;
+        p.turn += p.soar * .39f;
+        p.nod -= p.soar * .16f;
     }
     if (!p.seated && !p.skating && !p.airborne && !fittingRoom(g) && g->page != MOVES)
         p.grade = footing(g->p.area, g->p.x, g->p.z, angle, .792f);

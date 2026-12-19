@@ -362,6 +362,8 @@ void scene(Game *g) {
     if (a == TRAINING)
         trainingMotion(g);
     foes(g);
+    if (!portrait && g->page >= PLAY)
+        showMarks(g);
     if (a == HOME || a == INN)
         furnishings(g);
     if (places[a].underground)

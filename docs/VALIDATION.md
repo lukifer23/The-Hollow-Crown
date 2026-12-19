@@ -152,3 +152,9 @@ Linux native and ASan/UBSan tests, the SDL virtual pad, offscreen graphics, QEMU
 [1,588-frame desktop run](../benchmarks/desktop/0.14-spar-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=spar WIDTHS=480 ./build.sh benchmark` on Linux, unpaced NVIDIA offscreen and dummy audio. The 1,030 play intervals measured 0.183/0.370/0.404/2.078 ms median/p95/p99/worst including the GPU wait. The 23 transitions measured 0.242/0.391/0.506/0.506 ms. First frame came at 116.81 ms. Peak process RSS was 131,084 KiB and the longest save was 0.092 ms. These are desktop measurements.
 
 GA36-MB A23 reported a running application at 22:38 UTC on 19 December. The serial preflight logged out without installing anything. Last verified on-card preview remains 0.1.
+
+## 0.15 Sunmarks
+
+Verified Linux native, ASan/UBSan, virtual controller, graphics, ARM simulation and mixer in QEMU, ARM ELF checks and the standalone package. The inscribe replay earns four feathers, equips Slipcut and Amber Eye, returns from title, checks a rising cut and long shot, parries under Bell Ward, buys ingredients, cooks in two places, jumps again in the air, takes a hit and uses Hearthfire. Three reloads verify both marks, the four teas, full health, 8 coins and 70 XP by the end. The move tests sample both new animations. The image check covers the paired marks at 320 wide. Added unknown IDs in both slots to the incompatible-bank tests.
+
+[1,842-frame Linux CSV](../benchmarks/desktop/0.15-inscribe-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=inscribe WIDTHS=480 ./build.sh benchmark` with NVIDIA offscreen, dummy audio and no pacing. Play median/p95/p99/worst measured 0.234/0.372/0.398/2.296 ms over 1,592 frames with GPU wait included. The 48 transitions measured 0.269/0.381/0.507/0.507 ms. First frame took 119.92 ms, peak process RSS was 131,220 KiB and the longest save took 0.099 ms. No 0.15 handheld measurements yet.

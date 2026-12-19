@@ -409,6 +409,7 @@ static void unit(void) {
     movementChecks();
     journalChecks();
     outfitChecks();
+    markChecks();
     reachChecks();
     combatChecks();
     fencingChecks();
@@ -465,6 +466,8 @@ int main(int argc, char **argv) {
         snowWalk();
     else if (!strcmp(argv[2], "spar"))
         sparWalk();
+    else if (!strcmp(argv[2], "inscribe"))
+        inscribeWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

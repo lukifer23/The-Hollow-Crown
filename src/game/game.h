@@ -62,7 +62,8 @@ enum {
     REVEAL,
     FERRY,
     SKATING,
-    MOVES
+    MOVES,
+    SUNMARKS
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -334,7 +335,8 @@ typedef struct {
 } Party;
 typedef struct {
     float speed, turn, heading, push;
-    int landing, queueJump, queueDodge;
+    int landing, queueJump, queueDodge, updraft;
+    bool secondJump;
 } Locomotion;
 typedef struct {
     Locomotion gait;
@@ -355,7 +357,8 @@ typedef struct {
     bool take;
     Rod rod;
     Camera view;
-    bool tired, closeUp;
+    bool tired, closeUp, campKitchen;
+    int markSlot;
     struct {
         int form, time;
         bool slow;
@@ -389,6 +392,7 @@ extern const int nlandmarks;
 void train(Game *g, int skill, int amount);
 void chart(Game *g);
 void journalInput(Game *g, Cmd c);
+void browseMarks(Game *g, Cmd c);
 float ground(float x, float z);
 float surface(int area, float x, float z);
 bool cameraBlocked(int area, float x, float z, float height);

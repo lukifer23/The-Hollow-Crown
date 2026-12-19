@@ -397,6 +397,11 @@ void journalInput(Game *g, Cmd c) {
             g->page = PLAY;
             note(g, "Following this quest");
         }
+    } else if (g->bookTab == SKILLS && (h & A)) {
+        g->page = SUNMARKS;
+        g->notice = 0;
+        g->markSlot = g->p.moonMark == marks[g->row].id ||
+                      (g->p.sunMark && !g->p.moonMark && g->p.sunMark != marks[g->row].id);
     } else if (g->bookTab == SKILLS && (h & X)) {
         g->page = FIELD_GUIDE;
         g->row = 0;

@@ -128,13 +128,18 @@ static Foot placement(const Pose *p, int sign) {
             z += .043f * push;
         }
     }
+    if (!p->airborne && p->spring > 0) {
+        height += p->spring * (sign < 0 ? .263f : .197f);
+        z -= p->spring * (sign < 0 ? .27f : .055f);
+        heel += p->spring * (sign < 0 ? .741f : .21f);
+    }
     if (p->evading) {
         evadeStep(p, sign, &x, &z, &height, &heel);
     } else if (p->airborne) {
         float k = clamp(.5f + .0833f * p->vertical, 0, 1), lead = sign * k;
-        x = sign * .17f;
-        z = lead * .24f - .109f * k;
-        height = (sign > 0 ? .285f : .162f) * k;
+        x = sign * (.17f + p->soar * .119f);
+        z = lead * .24f - .109f * k + sign * p->soar * .204f;
+        height = (sign > 0 ? .285f : .162f) * k + (sign < 0 ? .13f : -.06f) * p->soar;
         heel = (.28f + (sign < 0 ? .54f : .11f)) * k;
     } else if (p->skating) {
         x = sign * (.15f + .1f * strength);

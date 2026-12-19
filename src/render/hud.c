@@ -117,14 +117,20 @@ static void hudPlay(Game *g) {
     const char *plus = !p.riding && improved(&p, id) ? " +" : "";
     label(15, 81, 0, INK, "%s%s", equipment, plus);
     label(14, 80, 0, CREAM, "%s%s", equipment, plus);
-    if (p.weapon == SWORD && !p.riding &&
-        ((g->attackId == SWORD && g->attack) || g->fight.action.window)) {
+    if (!p.riding && !g->shield && g->fight.action.slip) {
+        rect(14, 105, 126, 32, INK, 225);
+        label(23, 108, 0, TEAL, "X   Slipcut");
+    } else if (p.weapon == SWORD && !p.riding && !g->shield &&
+               ((g->attackId == SWORD && g->attack) || g->fight.action.window)) {
         int form = g->fight.action.form;
-        for (int j = 0; j < 3; j++) {
-            rect(16 + j * 43, 106, 39, 7, INK, 196);
-            rect(18 + j * 43, 107, 35, 5, j <= form ? form >= SUNFALL ? TEAL : GOLD : 0x48516a,
-                 255);
-        }
+        if (form == SLIPCUT)
+            label(15, 104, 0, TEAL, "Slipcut");
+        else
+            for (int j = 0; j < 3; j++) {
+                rect(16 + j * 43, 106, 39, 7, INK, 196);
+                rect(18 + j * 43, 107, 35, 5, j <= form ? form >= SUNFALL ? TEAL : GOLD : 0x48516a,
+                     255);
+            }
     }
     if (g->opt.guide && (p.area == HOME || p.area == INN)) {
         rect(199, 12, 428, 36, INK, 211);
@@ -169,13 +175,19 @@ static void hudPlay(Game *g) {
     } else if ((g->skillTimer || g->foundTimer) && !crowded) {
         bool up = g->skillTimer > 0;
         int x = duel && !g->bout.running ? 338 : 14;
-        rect(x, 341, 288, 36, INK, 218);
-        icon(x + 7, 346, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
-        if (up)
-            label(x + 40, 347, 0, GOLD, "%s   Rank %d", disciplines[g->skillUp].name,
+        bool learned = up && rank(&p, g->skillUp) == 1;
+        int y = learned ? 315 : 341;
+        rect(x, y, 288, 377 - y, INK, 218);
+        icon(x + 7, y + 5, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
+        if (up) {
+            label(x + 40, y + 6, 0, GOLD, "%s   Rank %d", disciplines[g->skillUp].name,
                   rank(&p, g->skillUp));
-        else
-            label(x + 40, 347, 0, TEAL, "%s", landmarks[g->found].name);
+            if (learned) {
+                icon(x + 7, y + 31, 26, I_RUSH + g->skillUp, TEAL);
+                label(x + 40, y + 32, 0, TEAL, "%s   /   Skills", marks[g->skillUp].name);
+            }
+        } else
+            label(x + 40, y + 6, 0, TEAL, "%s", landmarks[g->found].name);
     }
     if (places[p.area].underground)
         lockPanel(g);
@@ -223,6 +235,9 @@ void hud(Game *g) {
     case DRESSING:
     case CREATE:
         title(g);
+        break;
+    case SUNMARKS:
+        marksPanel(g);
         break;
     case MOVES:
         lessonPanel(g);
