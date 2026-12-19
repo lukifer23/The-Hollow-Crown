@@ -23,6 +23,9 @@ arm_test := $(call armobj,$(CORE) $(CHECKS))
 $(ART) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
+build/people.h: tools/tailor.py tools/sculpt.py
+	python3 tools/tailor.py
+build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
 build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
 build/native/art.o: src/render/assets.S $(ART)
 	@mkdir -p $(@D)
@@ -32,7 +35,7 @@ build/cross/art.o: src/render/assets.S $(ART)
 	$(ARM) -c $< -o $@
 
 # Make compiler dependencies private to each target configuration.
-$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
+$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c) $(call debugobj,tests/poses.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
 build/native/%.o: %.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(CFLAGS) $(EXTRA) -MMD -MP -c "$<" -o "$@"
@@ -65,7 +68,10 @@ build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat -o $@
 build/pad: $(call native,$(CORE) src/platform/input.c tests/pad.c)
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
-test: trace desktop build/failures build/pad build/sanitize
+build/poses: $(filter-out build/san/src/platform/main.o,$(san_game)) build/san/tests/poses.o
+	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
+test: trace desktop build/failures build/pad build/sanitize build/poses
+	build/poses
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
 	build/pad
 	python3 tests/graphics.py
@@ -87,5 +93,5 @@ tour: desktop trace
 	python3 tools/tour.py
 clean:
 	rm -rf build/native build/san build/cross
-	rm -f build/crown build/adventure build/debug build/failures build/pad build/sanitize $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/crown build/adventure build/debug build/failures build/pad build/sanitize build/poses build/people.h $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture tour

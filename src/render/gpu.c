@@ -9,18 +9,20 @@
     F(ShaderSource)                                                                                \
     F(CompileShader)                                                                               \
     F(GetShaderiv)                                                                                 \
-    F(GetShaderInfoLog) F(CreateProgram) F(AttachShader) F(BindAttribLocation) F(LinkProgram)      \
-        F(GetProgramiv) F(DeleteShader) F(UseProgram) F(GetUniformLocation) F(Uniform4f)           \
-            F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers)      \
-                F(BindBuffer) F(BufferData) F(GenTextures) F(BindTexture) F(TexImage2D)            \
-                    F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) \
-                        F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)             \
-                            F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport)       \
-                                F(ClearColor) F(Clear) F(Enable) F(Disable)                        \
-                                    F(EnableVertexAttribArray) F(VertexAttribPointer)              \
-                                        F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram)  \
-                                            F(DeleteBuffers) F(DeleteTextures)                     \
-                                                F(DeleteFramebuffers) F(DeleteRenderbuffers)
+    F(GetShaderInfoLog)                                                                            \
+    F(CreateProgram)                                                                               \
+    F(AttachShader)                                                                                \
+    F(BindAttribLocation) F(LinkProgram) F(GetProgramiv) F(DeleteShader) F(UseProgram)             \
+        F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) \
+            F(GetError) F(GenBuffers) F(BindBuffer) F(BufferData) F(GenTextures) F(BindTexture)    \
+                F(TexImage2D) F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer)               \
+                    F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer)                \
+                        F(RenderbufferStorage) F(FramebufferRenderbuffer)                          \
+                            F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable) \
+                                F(Disable) F(EnableVertexAttribArray) F(VertexAttribPointer)       \
+                                    F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram)      \
+                                        F(DeleteBuffers) F(DeleteTextures) F(DeleteFramebuffers)   \
+                                            F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
 extern unsigned char sky[], sheet[];
@@ -129,7 +131,7 @@ bool renderer(void) {
         "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.007-0."
         "56,z);"
         "vec3 lit=mix(color.rgb*vec3(.42,.52,.78),color.rgb,cam.w);"
-        "tint=vec4(mix(lit,fog.rgb,smoothstep(fog.w*.25,fog.w,z)),1.);}",
+        "tint=vec4(mix(lit,fog.rgb,smoothstep(fog.w*.25,fog.w,z)),color.a);}",
         "precision mediump float;varying lowp vec4 tint;void main(){gl_FragColor=tint;}");
     quadP =
         program("attribute vec4 pos;attribute vec4 color;varying mediump vec2 uv;varying lowp vec4 "
@@ -271,8 +273,9 @@ void frame(Game *g) {
     Game preview;
     if (g->page <= CREATE) {
         preview = *g;
-        preview.p = (Save){.z = -27, .coat = g->page == CREATE ? g->row : 0, .hp = 100};
-        preview.walk = 0;
+        if (g->page == TITLE)
+            preview.p = (Save){.z = -27, .hp = 100};
+        preview.walk = preview.stride = 0;
         preview.moving = 0;
         preview.shield = 0;
         preview.attack = 0;
@@ -288,6 +291,7 @@ void frame(Game *g) {
         resize(w);
     nv = 0;
     scene(g);
+    int opaque = finishContacts();
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
     Viewport(0, 0, w, w * 3 / 4);
     Disable(GL_BLEND);
@@ -351,9 +355,12 @@ void frame(Game *g) {
     BindBuffer(GL_ARRAY_BUFFER, 0);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
-    DrawArrays(GL_TRIANGLES, 0, nv);
-    stats.tris += nv / 3;
-    stats.calls++;
+    batch(0, opaque);
+    if (nv > opaque) {
+        Enable(GL_BLEND);
+        batch(opaque, nv - opaque);
+        Disable(GL_BLEND);
+    }
     BindFramebuffer(GL_FRAMEBUFFER, 0);
     Viewport(0, 0, 640, 480);
     Disable(GL_DEPTH_TEST);

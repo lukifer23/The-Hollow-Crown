@@ -82,7 +82,14 @@ static void start(void) {
     press(A);
     assert(g.page == CREATE);
     mark("cloak");
+    press(RIGHT);
     press(DOWN);
+    press(DOWN);
+    press(LEFT);
+    press(DOWN);
+    press(RIGHT);
+    press(Y);
+    mark("mantle");
     press(A);
     assert(g.page == PLAY && g.p.coat == 1);
     mark("arrival");
@@ -136,6 +143,7 @@ static void finish(void) {
     init(&g);
     press(A);
     assert(g.page == PLAY && g.p.flags & WOOD);
+    assert(g.p.coat == 1 && g.p.hair == 4 && g.p.skin == 1 && g.p.style == 0);
     go(4, 47);
     go(7, 56);
     mark("tower");
@@ -220,7 +228,7 @@ static void more(void) {
     use(LANTERN);
     use(LANTERN);
     assert(g.p.gold == 28 && g.p.flags & BEACON);
-    go(-14,17);
+    go(-14, 17);
     go(-10, 21);
     go(0, 20);
     go(0, 0);

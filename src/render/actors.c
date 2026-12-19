@@ -1,5 +1,4 @@
-#include "render.h"
-const Color coats[3] = {0xb72e36, 0x167c81, 0x78428b};
+#include "rig.h"
 static V base;
 static float sn, cs;
 static void pivot(float x, float y, float z, float a) {
@@ -12,60 +11,6 @@ static V at(float x, float y, float z) {
 }
 static void part(float x, float y, float z, float X, float Y, float Z, float r, float t, Color c) {
     limb(at(x, y, z), at(X, Y, Z), r, t, 6, c);
-}
-static void person(Color coat, int id, float stride, float swing, int equip) {
-    Color boot = 0x382635,
-          hair = id == KEEPER ? 0xd6d1b7
-                 : id == PIP  ? 0xa84920
-                              : 0x532836,
-          skin = id % 3 == 1 ? 0xb6704e : 0xffc182;
-    for (int j = -1; j <= 1; j += 2) {
-        float k = j * stride;
-        part(j * .14, .79, 0, j * .16, .4, k * .21, .14, .107, 0x34304a);
-        part(j * .16, .44, k * .21, j * .17, .1 + fabsf(k) * .11, k * .36, .12, .083, boot);
-        part(j * .17, .12 + fabsf(k) * .11, k * .36 - .07, j * .17, .1 + fabsf(k) * .11,
-             k * .36 + .16, .116, .09, boot);
-        float u = j * (.38f + (j > 0 ? swing * .45f : 0)), v = .85f + (j > 0 ? swing * .56f : 0),
-              w = .15f - k * .27f + (j > 0 ? swing * .52f : 0);
-        part(j * .25, 1.24, 0, u, 1.01, w * .48, .15, .12, coat);
-        part(u, 1.06, w * .48, u, v, w, .112, .09, boot);
-        part(u, v + .05, w, u, v - .08, w, .1, .075, skin);
-        if (j > 0 && equip) {
-            if (equip == SWORD) {
-                part(u, v, w, u + .5, v - .49 + swing * .97, w + 1.02, .085, 0, 0xe2f9ff);
-                part(u - .15, v, w + .09, u + .19, v, w + .06, .05, .05, 0xfbbb4b);
-            }
-            if (equip == STAFF) {
-                part(u, v - .79, w, u, v + 1, w, .048, .048, boot);
-                part(u, v + .97, w, u, v + 1.27, w, .155, 0, 0x82ffff);
-            }
-            if (equip == BOW)
-                for (int k = -1; k <= 1; k += 2)
-                    part(u, v, w, u, v + .74 * k, w - .29, .06, .02, 0xc77b36);
-        }
-    }
-    part(0, .59, 0, 0, 1.27, 0, .36, .27, coat);
-    part(0, .83, 0, 0, .94, 0, .35, .33, boot);
-    part(0, 1.22, 0, 0, 1.38, 0, .36, .26, 0xffb431);
-    part(0, 1.35, 0, 0, 1.75, 0, .22, .305, skin);
-    part(0, 1.67, -.02, 0, 1.91, -.04, .33, .21, hair);
-    part(0, 1.73, -.13, 0, 1.44, -.18, .29, .22, hair);
-    for (int j = -1; j <= 1; j += 2)
-        part(.1 * j, 1.55, .23, .1 * j, 1.62, .24, .034, .026, boot);
-    if (id == KEEPER)
-        part(0, 1.49, .15, 0, 1.12, .29, .2, 0, hair);
-    if (id >= 0 && id % 2 == 0) {
-        part(0, 1.78, 0, 0, 1.85, 0, .42, .32, coat);
-        part(0, 1.85, 0, 0, 2.2, -.14, .31, .02, coat);
-    }
-    if (id < 0) {
-        float hem = -.47f - .12f * fabsf(stride);
-        quad(at(-.26, 1.32, -.2), at(.26, 1.32, -.2), at(.39, .54, hem), at(-.39, .54, hem), coat);
-        tri(at(0, 1.18, -.29), at(-.098, .94, (hem - .2) * .5 - .04),
-            at(.098, .94, (hem - .2) * .5 - .04), 0xffda6a);
-        part(0, 1.27, -.12, 0, 1.6, -.23, .33, .23, shade(coat, .8));
-        part(0, 1.82, -.12, 0, 2.22, -.29, .12, .045, hair);
-    }
 }
 static void beast(float t, int kind, Color c) {
     bool bird = kind == 2;
@@ -96,6 +41,7 @@ static void diamond(float x, float y, float z, Color c) {
     taper(x, y + .31, z, .2, 0, .31, 4, c);
 }
 static void rabbit(float x, float y, float z, float a, float bounce) {
+    contact(FIELD, x, z, .3f, .34f, 146);
     pivot(x, y + bounce, z, a);
     part(0, .22, -.21, 0, .24, .19, .22, .16, 0xffdfb1);
     part(0, .28, .18, 0, .4, .22, .14, .12, 0xffd3b1);
@@ -137,30 +83,28 @@ void scene(Game *g) {
         eye = (V){1.14, 1.74, -29.7};
         yaw = 0;
         pitch = .25;
-        facing = PI - .44f;
+        facing = (g->showBack ? 0 : PI) - .44f;
     }
-    if (dist(eye.x - p.x, eye.z - p.z) > 1.15) {
-        taper(p.x, gy + .03, p.z, .51, .51, .01, 9, 0x745c50);
-        pivot(p.x, gy + g->y + (g->dodge ? -.24 : 0), p.z, facing);
-        person(coats[p.coat], -1, g->moving ? sinf(g->walk) : 0,
-               g->attack ? sinf(PI * g->attack / 16) : 0, g->attack ? g->attackId : p.weapon);
-        if (g->shield) {
-            part(-.29, .99, .38, -.29, .99, .52, .46, .44, 0xe9b953);
-            part(-.29, .99, .52, -.29, .99, .59, .38, .34, 0x31556a);
-            part(-.29, .99, .59, -.29, .99, .69, .145, .08, 0xe9b953);
-        }
+    bool portrait = portraitCamera(g);
+    if (!portrait && dist(eye.x - p.x, eye.z - p.z) > 1.15) {
+        contact(a, p.x, p.z, .57f, .426f, 176 - g->y * 77);
+        traveler(g, (V){p.x, gy + g->y, p.z}, facing);
     }
-    stats.actors = 1;
+    stats.actors = !portrait && dist(eye.x - p.x, eye.z - p.z) > 1.15;
     for (int i = 0; i < SITES; i++) {
         Site b = sites[i];
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44)
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
         if (i < TRACK) {
-            pivot(x, y, z, atan2f(p.x - x, p.z - z));
-            person(b.color, i, .035f * sinf(t + i), 0, 0);
+            float d = dist(x - eye.x, z - eye.z);
+            if (d > 33 || d < .43f)
+                continue;
+            float facing = portrait && g->dialog == i ? yaw + PI + .18f : atan2f(p.x - x, p.z - z);
+            contact(a, x, z, .54f, .43f, 167);
+            villager(g, i, (V){x, y, z}, facing, d);
             stats.actors++;
-            if (g->opt.guide && goal(g)->site == i)
+            if (!portrait && g->opt.guide && goal(g)->site == i)
                 diamond(x, y + 2.4 + .14 * sinf(t * 3), z, 0xffce38);
         } else if (i == CHEST) {
             if (!(p.flags & FOUND)) {
@@ -197,6 +141,7 @@ void scene(Game *g) {
         Enemy e = g->enemy[a];
         if (e.hp > 0 && dist(p.x - e.x, p.z - e.z) < 42) {
             float y = surface(a, e.x, e.z);
+            contact(a, e.x, e.z, a ? 1.16f : .85f, 1, 180);
             pivot(e.x, y, e.z, atan2f(p.x - e.x, p.z - e.z));
             beast(t * 8, a, e.flash ? 0xffffff : e.wind ? 0xff542d : a ? 0xe09c32 : 0x64607c);
             stats.actors++;
@@ -268,6 +213,8 @@ void scene(Game *g) {
         }
         if (p.flags & HATCH) {
             bool pet = p.flags & COMPANION;
+            if (pet)
+                contact(a, p.x - 1.68f, p.z + 1, .75f, .57f, 89);
             pivot(pet ? p.x - 1.68 : -3, (pet ? gy + 1.55 : 6) + .3 * sinf(t * 3),
                   pet ? p.z + 1 : -1, pet ? g->face : PI);
             beast(t * 5, 2, 0x259ca8);

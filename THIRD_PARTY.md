@@ -2,3 +2,4 @@ Dawnforge code, characters, world, score and art are original to this project. N
 
 * [SDL2](https://github.com/libsdl-org/SDL/tree/SDL2) (zlib), dynamically linked, supplied by the system. GLES2 entry points resolved at runtime. Linux libc and libm supplied by the OS.
 * The embedded bitmap type sheet uses Liberation Sans Bold and Liberation Serif Bold (SIL OFL 1.1, see packaging/FONT-LICENSE). Pillow and the fonts are build tools only. The mountain artwork is generated from original instructions in tools/art.py.
+* Character designs, clothing, heraldry and joint poses are original. tools/sculpt.py and tools/tailor.py create indexed character meshes from hand-authored profiles and paint assignments. tools/icons.py draws the original journal and HUD symbols. No downloaded model or animation files.

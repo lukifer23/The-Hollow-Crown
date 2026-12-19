@@ -131,7 +131,7 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     int n = g->page == TITLE     ? 4
-            : g->page == CREATE  ? 3
+            : g->page == CREATE  ? 4
             : g->page == PAUSE   ? 6
             : g->page == OPTIONS ? 13
             : g->page == CHOICE  ? 2
@@ -144,6 +144,7 @@ static void menu(Game *g, Cmd c) {
         if (g->page == CREATE) {
             g->page = TITLE;
             g->row = g->slot;
+            refreshSlots(g);
             return;
         }
         if (g->page == OPTIONS || g->page == HELP || g->page == PAD_CHECK) {
@@ -167,6 +168,14 @@ static void menu(Game *g, Cmd c) {
         updateCamera(g, true);
         return;
     }
+    if (g->page == CREATE) {
+        int *parts[] = {&g->p.coat, &g->p.style, &g->p.hair, &g->p.skin};
+        int counts[] = {3, 3, 5, 5};
+        int n = counts[g->row], *v = parts[g->row];
+        *v = (*v + lr + n) % n;
+        if (h & Y)
+            g->showBack = !g->showBack;
+    }
     if (!(h & A)) {
         if ((h & START) && g->page == PAUSE)
             g->page = PLAY;
@@ -187,6 +196,7 @@ static void menu(Game *g, Cmd c) {
                     : r == SLOT_MOVED   ? "Moved to nearby safe ground"
                                         : "Welcome back");
         } else if (!r) {
+            resume(g, (Save){.z = -27, .hp = 100, .tea = 2});
             g->page = CREATE;
             g->row = 0;
             g->notice = 0;
@@ -195,7 +205,7 @@ static void menu(Game *g, Cmd c) {
         break;
     }
     case CREATE:
-        resume(g, (Save){.z = -27, .hp = 100, .tea = 2, .coat = g->row});
+        resume(g, g->p);
         g->save = 1;
         g->sound = BELL;
         note(g, "Brindlewick   /   The first sunrise in 300 years");
@@ -353,6 +363,7 @@ static void combat(Game *g, Cmd c) {
     }
 }
 void step(Game *g, Cmd c) {
+    g->poseTime = (g->poseTime + 1) % 5184000;
     g->sound = 0;
     if (g->saved)
         g->saved--;
@@ -454,6 +465,8 @@ void step(Game *g, Cmd c) {
     moveTraveler(g, v * x * DT, v * z * DT);
     float len = dist(ox - p->x, oz - p->z);
     g->moving = len > .001f;
+    float target = clamp(len * 60 * .176f, 0, 1.19f);
+    g->stride += clamp(target - g->stride, -.245f, .19f);
     float w = g->walk;
     g->walk = fmodf(w + len * 3, 2 * PI);
     if (!g->y && sinf(g->walk) * sinf(w) < 0)

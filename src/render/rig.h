@@ -1,0 +1,45 @@
+#pragma once
+#include "render.h"
+
+typedef struct {
+    int16_t x, y, z;
+    uint8_t joint;
+} JointPoint;
+typedef struct {
+    uint16_t a, b, c;
+    uint8_t paint, light;
+} Facet;
+typedef struct {
+    const JointPoint *points;
+    const Facet *faces;
+    int count, triangles;
+} Model;
+#define MODEL(name) {name##_points, name##_faces, COUNT(name##_points), COUNT(name##_faces)}
+typedef struct {
+    V pos, x, y, z;
+} Joint;
+enum { MAX_JOINTS = 32, MAX_PAINTS = 32 };
+typedef struct {
+    Joint pose[MAX_JOINTS];
+    Color palette[MAX_PAINTS][16];
+} Rig;
+
+static inline V addV(V a, V b) {
+    return (V){a.x + b.x, a.y + b.y, a.z + b.z};
+}
+static inline V scaleV(V v, float f) {
+    return (V){v.x * f, v.y * f, v.z * f};
+}
+static inline V vector(const Joint *j, V v) {
+    return addV(scaleV(j->x, v.x), addV(scaleV(j->y, v.y), scaleV(j->z, v.z)));
+}
+static inline V transform(const Joint *j, V v) {
+    return addV(j->pos, vector(j, v));
+}
+
+void rootJoint(Joint *j, V base, float yaw, float scale);
+void rotateJoint(Joint *j, const Joint *parent, V hinge, float bend, float twist, float roll);
+void paintRig(Rig *r, const Color *palette, int n);
+void drawModel(const Rig *r, const Model *m);
+void traveler(const Game *g, V feet, float angle);
+void villager(const Game *g, int id, V feet, float angle, float distance);

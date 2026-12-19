@@ -41,7 +41,10 @@
     F(105, exploration, 100)     \
     F(106, crafting, 100)        \
     F(110, discoveries, 65535)   \
-    F(111, tracked, 1)
+    F(111, tracked, 1)           \
+    F(112, hair, 4)              \
+    F(113, skin, 4)              \
+    F(114, style, 2)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

@@ -43,12 +43,13 @@ static void title(Game *g) {
         }
         label(-320, 138, 0, CREAM, "FIRST LIGHT");
     } else {
-        panel(252, 64, 348, 118);
-        label(-426, 82, 1, GOLD, "A road in the light");
-        label(-426, 124, 0, CREAM, "The first dawn in 300 years.");
-        label(-426, 148, 0, TEAL, "And a bell without a clapper.");
+        panel(252, 36, 367, 118);
+        label(-436, 54, 1, GOLD, "A road in the light");
+        label(-436, 96, 0, CREAM, "The first dawn in 300 years.");
+        label(-436, 120, 0, TEAL, "And a bell without a clapper.");
     }
-    panel(g->page == TITLE ? 146 : 252, 251, 348, 171);
+    if (g->page == TITLE)
+        panel(146, 251, 348, 171);
     if (g->page == TITLE) {
         for (int i = 0; i < 3; i++) {
             int r = g->slotState[i];
@@ -64,15 +65,29 @@ static void title(Game *g) {
         }
         row(g, 3, 156, 374, 328, "Exit game");
     } else {
-        label(-426, 263, 1, GOLD, "Choose your cloak");
-        const char *names[] = {"Rowan red", "River teal", "Dusk violet"};
-        for (int j = 0; j < 3; j++) {
-            row(g, j, 264, 303 + j * 35, 324, names[j]);
-            rect(546, 307 + j * 35, 24, 20, coats[j], 255);
+        panel(252, 176, 367, 246);
+        label(-436, 191, 1, GOLD, "Your traveler");
+        const char *styles[] = {"Knot", "Short", "Hood"};
+        const char *keys[] = {"Cloak", "Style", "Hair", "Skin"};
+        const char *values[] = {"", styles[g->p.style], "", ""};
+        Color picks[] = {coats[g->p.coat], 0, hairDyes[g->p.hair], complexions[g->p.skin]};
+        for (int i = 0; i < 4; i++) {
+            int y = 234 + i * 34;
+            row(g, i, 264, y, 342, keys[i]);
+            label(420, y + 3, 0, TEAL, "<");
+            label(559, y + 3, 0, TEAL, ">");
+            if (picks[i]) {
+                rect(454, y + 3, 84, 22, INK, 255);
+                rect(456, y + 5, 80, 18, picks[i], 255);
+            } else
+                label(-496, y + 3, 0, CREAM, "%s", values[i]);
         }
+        label(-436, 380, 0, GOLD, "Y   Turn around      A   Begin");
     }
     rect(76, 432, 488, 34, INK, 210);
-    label(-320, 437, 0, CREAM, "A  /  Enter     Choose       Up or Down     Browse");
+    label(-320, 437, 0, CREAM, "%s",
+          g->page == TITLE ? "A  /  Enter     Choose       Up or Down     Browse"
+                           : "Arrows   Customize      B  /  Q   Back");
 }
 static void hudPlay(Game *g) {
     Save p = g->p;

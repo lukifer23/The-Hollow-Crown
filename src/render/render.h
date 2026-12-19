@@ -15,7 +15,7 @@ typedef struct {
 extern Stats stats;
 extern V eye;
 extern float yaw, pitch, day;
-extern const Color coats[3];
+extern const Color coats[3], hairDyes[5], complexions[5];
 extern int resolution[4];
 extern Vertex verts[90000];
 extern int nv;
@@ -24,6 +24,9 @@ void frame(Game *g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game *g);
+bool portraitCamera(const Game *g);
+void contact(int area, float x, float z, float w, float d, int density);
+int finishContacts(void);
 void buildLandmarks(void);
 void treerange(int i, int start);
 void terrain(int x, int z);

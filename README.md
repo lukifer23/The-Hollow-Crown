@@ -19,7 +19,7 @@ Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with
 ./build/crown
 ```
 
-Choose a slot with arrows and Enter. Pick a cloak, follow the road to Orrin and look for the gold diamond. Travel with WASD, look with the mouse or J/L and I/K, interact with E, jump with Space and run with Shift. Click to attack, Q to dodge or back out, F to block, R to cast, right click to shoot. Tap Left or Right to change weapons, Down for tea and Up to face forward. Tab opens the journal. Escape pauses. Choose Shoulder or First person under View in Settings. Settings, Field notes and a live controller check are on the pause page.
+Choose a slot with arrows and Enter. Use the arrows to choose a cloak, hairstyle, hair color and skin tone. Space shows the back. Confirm with Enter, follow the road to Orrin and look for the gold diamond. Travel with WASD, look with the mouse or J/L and I/K, interact with E, jump with Space and run with Shift. Click to attack, Q to dodge or back out, F to block, R to cast, right click to shoot. Tap Left or Right to change weapons, Down for tea and Up to face forward. Tab opens the journal. Escape pauses. Choose Shoulder or First person under View in Settings. Settings, Field notes and a live controller check are on the pause page.
 
 On a controller use both sticks, A to confirm, B to dodge or cancel, X to attack, Y to jump, L1 to guard, R1 for sparks, L2 to run and R2 for the bow. D-pad matches keyboard arrows. Start pauses and Select opens the journal. Avoid Start and Select together on goodluckOS.
 

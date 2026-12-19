@@ -145,14 +145,15 @@ typedef struct {
 } Camera;
 typedef struct {
     Camera view;
-    bool tired;
+    bool tired, showBack;
+    int poseTime;
     PadState pad;
     int skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer;
     Save p;
     Settings opt;
     Enemy enemy[2];
-    float face, pitch, y, vy, walk, energy, mana, dashX, dashZ, boltX, boltZ, fromX, fromZ;
+    float face, pitch, y, vy, walk, stride, energy, mana, dashX, dashZ, boltX, boltZ, fromX, fromZ;
     int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId, beam,
         sound, notice, saved, tick, moving, save, quit;
     int slotState[3], slotLevel[3], slotArea[3];
