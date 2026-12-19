@@ -10,7 +10,11 @@ const Task arc[] = {
     {HATCH, TOWER, "Find the nest below"},     {PAID, KEEPER, "Bring the news to Orrin"},
     {DEED, COTTAGE, "Claim your cottage"},     {0, -1, "Explore Hearthvale"}};
 const char *questTitle(int i) {
-    return i == 1 ? "The Lamp and the Hare" : "The Bell That Rang at Dawn";
+    static const char *const titles[QUEST_COUNT] = {[Q_BELL] = "The Bell That Rang at Dawn",
+                                                    [Q_LAMP] = "The Lamp and the Hare",
+                                                    [Q_SCORE] = "A Song for the Mountain",
+                                                    [Q_ROAD] = "The Last Patrol"};
+    return titles[i];
 }
 
 const Task *questStep(const Game *g, int quest) {
@@ -23,6 +27,9 @@ const Task *questStep(const Game *g, int quest) {
     static const Task outside[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
+    const Task *local = localTask(g, quest);
+    if (local)
+        return local;
     if (p->area >= HUSH && p->area <= ARCHIVE)
         return hushGoal(g, quest);
     if (p->area == INN || p->area == HOME)
@@ -56,6 +63,12 @@ const Task *goal(const Game *g) {
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
     const Task *q = questStep(g, quest);
+    const Chapter *c = chapter(p, quest);
+    if (c && localTask(g, quest)) {
+        if (q->site == SMITH)
+            return "Ask Talla at the forge for a sword, a bow and a staff. Look for the red coat.";
+        return c->hint;
+    }
     if (p->area >= HUSH && p->area <= ARCHIVE) {
         if (quest || p->flags & HATCH)
             return "Return to the well and take the south door up to Hearthvale.";
@@ -113,6 +126,9 @@ const char *hintFor(const Game *g, int quest) {
 
 const char *questStory(const Game *g, int quest) {
     const Save *p = &g->p;
+    const Chapter *c = chapter(p, quest);
+    if (c)
+        return c->story;
     if (quest) {
         if (p->flags & BEACON)
             return "Reed taught the flood lantern to shine again. The bell sends its warmth to "
@@ -168,8 +184,11 @@ bool waypoint(const Game *g, Point *to) {
     else if (id == -6) {
         int k = traceLight(p->mirrors).target;
         *to = (Point){sites[k].x, sites[k].z};
-    } else if (id == -2 || id == -7) {
-        const Enemy *foe = g->enemy + (id == -2 ? ROAD_HOUND : BRASS_KEEPER);
+    } else if (id == -2 || id == -7 || id == -8 || id == -9) {
+        const Enemy *foe = g->enemy + (id == -2   ? ROAD_HOUND
+                                       : id == -7 ? BRASS_KEEPER
+                                       : id == -8 ? CACHE_STONE
+                                                  : WOOD_MOTH);
         *to = (Point){foe->x, foe->z};
     } else {
         if (id == -4)

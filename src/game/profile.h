@@ -41,7 +41,7 @@
     F(105, exploration, 100)     \
     F(106, crafting, 100)        \
     F(110, discoveries, 65535)   \
-    F(111, tracked, 1)           \
+    F(111, tracked, QUEST_COUNT - 1) \
     F(112, hair, 4)              \
     F(113, skin, 4)              \
     F(114, style, 2)             \
@@ -72,7 +72,9 @@
     F(152, rabbitBond, 5)        \
     F(153, drakeBond, 5)         \
     F(154, resting, 3)           \
-    F(155, cleared, 3)
+    F(155, cleared, 3)           \
+    F(160, tales, 15)            \
+    F(161, melody, 3)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

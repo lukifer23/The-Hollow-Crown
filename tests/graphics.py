@@ -16,3 +16,13 @@ for name, im in views.items():
         left=iter(im.crop((315,300,347,369)).tobytes())
         assert sum(r>110 and r>g*1.32 and b<g for r,g,b in zip(left,left,left))>1050, 'bridge missing'
 print('PASS rendered bell investigation, bridge, guardian, choice and homecoming')
+
+views=capture(("listen","echoes","evening","morning"), route="build/score.txt",
+              index="build/score-points.txt")
+assert views["listen"].tobytes() != views["echoes"].tobytes()
+for name, sounding in (("listen", 1), ("echoes", 0)):
+    for index,x in enumerate((177,251,325,396)):
+        p=iter(views[name].crop((x,136,x+56,222)).tobytes())
+        bright=sum(1 for r,g,b in zip(p,p,p) if g>188 and r>181 and b>173)
+        assert (bright>1000)==(index==sounding), (name,index,bright)
+print('PASS visible note matches each sampled pipe strike')

@@ -56,6 +56,14 @@ The Hush Below connects four chambers. Listen at the well and explore both wings
 ![Light path in the archive](docs/shots/archive.png)
 ![Jumping a wave in Cradle Hall](docs/shots/wave.png)
 
+## Stories off the main road
+
+Brindlewick has four journal entries. Look for the hidden page and the height chart below the tower, then take the clues to Una and Pip. In **A Song for the Mountain**, echo the chimes with the D-pad or arrow keys. X plays a phrase again, Y shows the notes and B leaves. Each finished verse saves. Learn all three to choose the time of day or play your own music.
+
+![Learning the chimes](docs/shots/chimes.png)
+
+For **The Last Patrol**, seek the chest west of the road in the woods. Ask Veil about a message woven into silver thread. Finishing the story teaches a new stride that uses less stamina while sprinting.
+
 ## A friend for the road
 
 Open the journal and press Left for Friends. Up and Down switch between Reed and Cinder. Use A to invite a friend along or ask them to rest. X gives Reed a starbloom or Cinder a trout. Each heart helps restore stamina or mana. Friends keep their hearts between visits. Choose Y to give your friend a nickname, up to six letters. Use A for a letter, X to erase and Y to keep the name. Clear the name to go back to the original.
@@ -80,6 +88,7 @@ python3 tools/views.py   # capture menus and arrival under build/views
 python3 tools/tour.py --route village --out build/village
 python3 tools/tour.py --route lamp --out build/lamp
 python3 tools/tour.py --route hunt --out build/hunt
+python3 tools/tour.py --route score --out build/song
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot

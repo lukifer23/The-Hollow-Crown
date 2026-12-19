@@ -64,6 +64,18 @@ void interact(Game *g, int i) {
             return;
     }
     switch (i) {
+    case SAGE:
+    case PIP:
+    case GUARD:
+    case STRANGER:
+        line = villageRequest(g, i);
+        break;
+    case CHIMES:
+        if (p->tales & PIPES) {
+            startRecital(g);
+            return;
+        }
+        break;
     case KEEPER:
         if ((p->flags & (HEARD | ARMED | PRINTS | WOOD | HATCH)) ==
             (HEARD | ARMED | PRINTS | WOOD | HATCH)) {

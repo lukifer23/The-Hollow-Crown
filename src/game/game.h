@@ -55,12 +55,28 @@ enum {
     PANTRY,
     WEAVING,
     DRESSING,
-    NAMING
+    NAMING,
+    CARILLON
 };
 enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
-enum { QUEST_COUNT = 2 };
-enum { UI = 1, BELL, STEEL, CHIME, HURT, MAGIC, FOOT, ROAR, SPLASH, BIRD };
+enum { Q_BELL = 0, Q_LAMP = 1, Q_SCORE = 2, Q_ROAD = 3, QUEST_COUNT };
+enum {
+    UI = 1,
+    BELL,
+    STEEL,
+    CHIME,
+    HURT,
+    MAGIC,
+    FOOT,
+    ROAR,
+    SPLASH,
+    BIRD,
+    TONE_LOW,
+    TONE_MIDDLE,
+    TONE_HIGH,
+    TONE_TOP
+};
 // These IDs are part of the persistent world format.
 enum { FIELD = 0, VAULT = 1, INN = 2, HOME = 3, HUSH = 4, RILL = 5, ARCHIVE = 6, AREAS };
 typedef struct {
@@ -124,6 +140,7 @@ enum {
     LENS,
     MEMORY,
     TALLY,
+    CHIMES,
     SITES
 };
 typedef struct {
@@ -179,6 +196,7 @@ extern const Weapon gear[3];
 #include "progress.h"
 
 #include "combat.h"
+#include "tales.h"
 typedef struct {
     bool connected;
     unsigned buttons;
@@ -210,6 +228,7 @@ typedef struct {
     Buddy pet[PETS];
 } Party;
 typedef struct {
+    Recital recital;
     Party party;
     int naming, letter, nickname, respond;
     Outfit previous;
@@ -297,6 +316,12 @@ const char *questTitle(int i);
 const char *questStory(const Game *g, int quest);
 const char *hintFor(const Game *g, int quest);
 const Task *questStep(const Game *g, int quest);
+bool completed(const Save *p, int quest);
+const Chapter *chapter(const Save *p, int quest);
+const Task *localTask(const Game *g, int quest);
+const char *villageRequest(Game *g, int site);
+void startRecital(Game *g);
+void playChimes(Game *g, Cmd input);
 bool waypoint(const Game *g, Point *to);
 void trackQuest(Game *g, int id);
 int discovered(const Save *p);

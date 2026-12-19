@@ -22,6 +22,8 @@ void throughTheWell(bool reverse);
 void hushChecks(void);
 void friendsChecks(void);
 void combatChecks(void);
+void recitalWalk(void);
+void recitalChecks(void);
 void huntWalk(void);
 void lampWalk(void);
 bool startRecording(const char *filename);

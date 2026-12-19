@@ -121,6 +121,12 @@ void scene(Game *g) {
         facing = (g->showBack ? 0 : PI) - .44f;
     }
     bool portrait = portraitCamera(g);
+    if (g->page == CARILLON) {
+        portrait = true;
+        eye = (V){-3, 1.34f, -3.29f};
+        yaw = 0;
+        pitch = -.17f;
+    }
     if (g->page == CHOICE) {
         portrait = true;
         float progress = 1 - g->hatching / 90.f;
@@ -160,9 +166,14 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
-        if (g->page == WEAVING || g->page == DRESSING || i == LOOM ||
+        if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING || i == LOOM ||
             (g->page == ANGLING && i == FISH))
             continue;
+        if (i == CHIMES) {
+            if (g->opt.guide && goal(g)->site == i)
+                diamond(x, 1.19f, z - .19f, 0xffce38);
+            continue;
+        }
         if (i < TRACK) {
             float d = dist(x - eye.x, z - eye.z);
             if (d > 33 || d < .43f)
@@ -237,6 +248,8 @@ void scene(Game *g) {
     if (!portrait && g->page > TITLE)
         partyMembers(g);
     if (!a) {
+        if ((p.tales & PIPES) && inView(-3, 1, 2.6f))
+            pipes(g);
         if (p.flags & BEACON) {
             sparkle((V){-3, 2.6, 1}, t, 1.3, 0xffdf66);
             lantern(-1.4, 0, 0, true);

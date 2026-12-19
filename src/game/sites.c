@@ -85,4 +85,7 @@ const Site sites[SITES] = {
                 "moving. I miss the sound of bees."},
     [TALLY] = {RILL, -6, 11.7f, 0x7defff, "Marks on the wall",
                "A height chart. The name above each mark is Cinder. The last line stands taller "
-               "than the door. How big was this child?"}};
+               "than the door. How big was this child?"},
+    [CHIMES] = {FIELD, -3, -.58f, 0xffce8c, "Brindlewick bell",
+                "Four empty hooks. Someone has carved little arrows on them. Pip might know what "
+                "was here."}};

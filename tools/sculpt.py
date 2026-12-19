@@ -123,4 +123,3 @@ def barrel(m, bone, paint, n, *rows, caps="bt"):
         z,w,h,y,x=(*row,0)[:5]
         loops.append([(x+w*cos(tau*j/n),y+h*sin(tau*j/n),z) for j in range(n)])
     m.loft(bone,paint,loops,caps)
-

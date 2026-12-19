@@ -18,6 +18,8 @@ SCREENS = {
     "arrival": START_GAME,
     "journal": START_GAME + [SELECT],
     "hints": START_GAME + [SELECT,DOWN,Y],
+    "score": START_GAME + [SELECT,DOWN,DOWN,Y],
+    "patrol": START_GAME + [SELECT,UP,Y],
     "skills": START_GAME + [SELECT,LEFT,LEFT],
     "friends": START_GAME + [SELECT,LEFT],
     "pack": START_GAME + [SELECT,RIGHT],

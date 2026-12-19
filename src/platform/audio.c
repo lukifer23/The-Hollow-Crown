@@ -83,14 +83,21 @@ void sound(Game *g) {
         return;
     SDL_LockAudioDevice(device);
     volume = g->opt.volume;
-    music = g->opt.music;
+    music = g->page == CARILLON ? 0 : g->opt.music;
     effects = g->opt.effects;
     river = g->p.area ? 0 : (int)clamp(12 - fabsf(g->p.z - 28), 0, 10);
     tune = g->page <= CREATE               ? 0
            : places[g->p.area].underground ? 3
-           : g->fight.conflict || g->cool   ? 2
+           : g->fight.conflict || g->cool  ? 2
                                            : 1;
     int i = g->sound;
+    if (i >= TONE_LOW && i <= TONE_TOP) {
+        static const float tones[] = {293.66f, 369.99f, 440.f, 587.33f};
+        float base = tones[i - TONE_LOW];
+        play(6 + cursor++ % 6, base, 1.82f, .176f, .005f);
+        play(6 + cursor++ % 6, base * 2.754f, .715f, .052f, 0);
+        i = 0;
+    }
     if (i) {
         static const float hz[] = {0, 620, 493, 185, 880, 98, 740, 85, 62, 277, 1280},
                            dur[] = {0, .16, 2, .18, .8, .31, .56, .12, .48, .42, .18};

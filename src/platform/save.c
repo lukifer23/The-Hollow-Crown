@@ -29,6 +29,10 @@ bool valid(const Save *p) {
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
 #undef CHECK
+    if (((p->tales & SCORE) && p->histories != 3) || ((p->tales & PIPES) && !(p->tales & SCORE)) ||
+        (p->melody && !(p->tales & PIPES)) || ((p->tales & LETTER) && !(p->flags & FOUND)) ||
+        ((p->tales & STRIDER) && (!(p->tales & LETTER) || (p->cleared & 3) != 3)))
+        return false;
     if ((!(p->flags & REED) && (p->rabbitName || p->rabbitBond || (p->resting & 1))) ||
         (!(p->flags & HATCH) && (p->drakeName || p->drakeBond || (p->resting & 2))) ||
         (p->seals & RIVER_KEY && p->steps != RILL_COUNT) ||
@@ -69,7 +73,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 3,
+    FORMAT = 4,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -124,7 +128,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
     }
         FIELDS(READ)
 #undef READ
-        if (version < 3 && r->p.area > HOME)
+        if ((version < 3 && r->p.area > HOME) || (version == 3 && r->p.area > ARCHIVE))
             return -1;
         float *v[] = {&r->p.x, &r->p.z, &r->p.yaw};
         for (int i = 0; i < 3; i++) {

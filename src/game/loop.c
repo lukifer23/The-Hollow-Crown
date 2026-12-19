@@ -258,6 +258,10 @@ void step(Game *g, Cmd c) {
         g->respond--;
     if (g->notice)
         g->notice--;
+    if (g->page == CARILLON) {
+        playChimes(g, c);
+        return;
+    }
     if (g->page == ANGLING) {
         angleLine(g, c);
         return;
@@ -348,7 +352,7 @@ void step(Game *g, Cmd c) {
         z = g->dashZ;
     } else if ((c.held & SPRINT) && m > .2f && g->energy > 1 && !g->tired) {
         v = 7.3f;
-        g->energy -= .32f - .025f * rank(p, EXPLORING);
+        g->energy -= .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
         if (g->energy <= 1)
             g->tired = true;
     } else

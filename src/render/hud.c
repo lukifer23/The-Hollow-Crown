@@ -144,7 +144,7 @@ static void hudPlay(Game *g) {
     if (g->target >= 0) {
         panel(124, 401, 392, 44);
         label(-320, 411, 0, GOLD, "A   %s", sites[g->target].name);
-    } else if (g->tick < 420 && !(p.flags & HEARD)) {
+    } else if (g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
         rect(96, 430, 448, 35, INK, 211);
         label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
     }
@@ -174,6 +174,9 @@ void hud(Game *g) {
         break;
     case ANGLING:
         fishingHud(g);
+        break;
+    case CARILLON:
+        recitalPanel(g);
         break;
     case WEAVING:
         loomPanel(g);

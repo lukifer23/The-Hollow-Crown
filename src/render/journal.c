@@ -3,17 +3,22 @@
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    for (int i = 0; i < QUEST_COUNT; i++) {
-        int x = 48 + i * 278;
-        bool done = p->flags & (i ? BEACON : DEED);
+    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD};
+    static const char *const names[QUEST_COUNT] = {"Brindlewick", "Flood lantern", "Listening bell",
+                                                   "Old patrol"};
+    int first = (g->row / 2) * 2;
+    for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
+        int x = 48 + (i - first) * 278;
+        bool done = completed(p, i);
         bool hot = g->row == i;
         rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
-        icon(x + 10, 102, 28, done ? I_CHECK : i ? I_LAMP : I_BELL, done ? TEAL : GOLD);
-        label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", i ? "Flood lantern" : "Brindlewick");
+        icon(x + 10, 102, 28, done ? I_CHECK : symbols[i], done ? TEAL : GOLD);
+        label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", names[i]);
         if (p->tracked == i)
             icon(x + 231, 104, 22, I_PIN, TEAL);
     }
     label(52, 151, 1, GOLD, "%s", questTitle(g->row));
+    label(452, 158, 0, MUTED, "Up / Down   %d/%d", g->row + 1, QUEST_COUNT);
     label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
     if (g->hint) {

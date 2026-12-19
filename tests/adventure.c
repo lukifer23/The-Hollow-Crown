@@ -405,6 +405,7 @@ static void unit(void) {
     journalChecks();
     reachChecks();
     combatChecks();
+    recitalChecks();
     marketChecks();
     fishingChecks();
     hushChecks();
@@ -448,6 +449,8 @@ int main(int argc, char **argv) {
         return 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
+    else if (!strcmp(argv[2], "score"))
+        recitalWalk();
     else if (!strcmp(argv[2], "hunt"))
         huntWalk();
     else if (!strcmp(argv[2], "lamp"))
