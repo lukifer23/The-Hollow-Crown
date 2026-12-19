@@ -86,16 +86,19 @@ void journalChecks(void) {
     for (int j = 0; j < nlandmarks; j++) {
         Landmark l = landmarks[j];
         assert(l.flag && !(l.flag & (l.flag - 1)) && l.site >= 0 && l.site < SITES &&
-               !sites[l.site].area);
+               outside(sites[l.site].area));
         for (int k = 0; k < j; k++)
-            assert(landmarks[k].flag != l.flag && landmarks[k].site != l.site);
+            assert((sites[landmarks[k].site].area != sites[l.site].area ||
+                    landmarks[k].flag != l.flag) &&
+                   landmarks[k].site != l.site);
+        p.area = sites[l.site].area;
         p.x = sites[l.site].x;
         p.z = sites[l.site].z;
-        if (solid(FIELD, p.x, p.z, .32f))
+        if (solid(p.area, p.x, p.z, .32f))
             p.z -= 1.2f;
-        assert(!solid(FIELD, p.x, p.z, .32f));
+        assert(!solid(p.area, p.x, p.z, .32f));
         resume(&g, p);
         chart(&g);
-        assert((g.p.discoveries & l.flag) && discovered(&g.p) == 1);
+        assert(visibleMark(&g.p, j) && discovered(&g.p) == 1);
     }
 }

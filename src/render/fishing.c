@@ -39,7 +39,7 @@ static void trout(float x, float y, float z, float t, float length) {
 #undef P
 }
 
-void fishingScene(const Game *g) {
+static void castView(const Game *g) {
     const Rod *r = &g->rod;
     float t = g->poseTime * DT;
     float center = sites[FISH].x;
@@ -94,11 +94,27 @@ void fishingScene(const Game *g) {
     taper(x, y + .06f, z, .025, .025, .123, 5, 0xffcb4c);
 }
 
+void fishingScene(const Game *g) {
+    int start = nv;
+    castView(g);
+    // The rod, line, ripples and trout share a local frame on the bank.
+    if (g->p.area == WINDMERE) {
+        V shift = {sites[WISH_POOL].x - sites[FISH].x, .28f, -42.01f};
+        eye.x += shift.x;
+        eye.y += shift.y;
+        eye.z += shift.z;
+        for (int i = start; i < nv; i++) {
+            verts[i].x += shift.x;
+            verts[i].y += shift.y;
+            verts[i].z += shift.z;
+        }
+    }
+}
 void fishingHud(Game *g) {
     const Rod *r = &g->rod;
     panel(19, 14, 602, 55);
     icon(31, 25, 32, I_FISH, TEAL);
-    label(77, 30, 0, GOLD, "Minnow bend");
+    label(77, 30, 0, GOLD, "%s", g->p.area == WINDMERE ? "Wishing pool" : "Minnow bend");
     label(257, 30, 0, CREAM, "Trout   %d", g->p.catches);
     if (g->p.longest)
         label(417, 30, 0, CREAM, "Best   %d cm", g->p.longest);

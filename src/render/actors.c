@@ -93,7 +93,7 @@ void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
     float t = g->tick * DT, gy = surface(a, p.x, p.z);
-    day = a ? 1 : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
+    day = !outside(a) ? 1 : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     yaw = p.yaw;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
@@ -167,11 +167,16 @@ void scene(Game *g) {
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
         if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING || i == LOOM ||
-            (g->page == ANGLING && i == FISH))
+            (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
             continue;
         if (i == CHIMES) {
             if (g->opt.guide && goal(g)->site == i)
                 diamond(x, 1.19f, z - .19f, 0xffce38);
+            continue;
+        }
+        if (i == HERON_RISE) {
+            if (g->opt.guide)
+                diamond(x, y + 3.92f, z, b.color);
             continue;
         }
         if (i < TRACK) {
@@ -238,6 +243,8 @@ void scene(Game *g) {
         } else if (i != NEST && i != HEARTH && i != BED && i != STORE)
             diamond(x, y + .55 + .17 * sinf(t * 3), z, b.color);
     }
+    if (a == WINDMERE || a == BELLWATER)
+        countryMotion(g);
     foes(g);
     if (a == HOME || a == INN)
         furnishings(g);

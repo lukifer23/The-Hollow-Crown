@@ -17,9 +17,10 @@ draw=ImageDraw.Draw(im)
 trees=[]
 houses=[]
 road=[]
+trails=[]
 for line in (out/"survey.txt").read_text().splitlines():
     what,*fields=line.split()
-    {"T":trees,"H":houses,"R":road}[what].append(tuple(map(float,fields)))
+    {"T":trees,"H":houses,"R":road,"P":trails}[what].append(tuple(map(float,fields)))
 
 
 def xy(x,z):
@@ -100,6 +101,14 @@ for path in paths:
     strip(path,.96,(177,166,86,160))
     strip(path,.66,(205,170,113,220))
     strip(path,.42,(230,190,131,180))
+for radius,*points in trails:
+    path=list(zip(points[::2],points[1::2]))
+    strip(path,radius,(177,151,92,160))
+    strip(path,radius*.77,(219,178,118,210))
+    for i in range(1150):
+        x=rand(-51,51)
+        r=rand(.05,.26)
+        swatch(x,12+rand(-1.54,1.54),r,r*.63,pick(((146,114,74,92),(255,206,147,121))),5)
 swatch(-.45,0,4.5,5.2,"#c4a570",20)
 for w,c in [(2.1,(197,177,87,100)),(1.88,"#b79860"),(1.73,"#d8aa68"),(1.48,"#e5bb7a")]:
     strip(road,w,c)

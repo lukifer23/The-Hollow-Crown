@@ -29,7 +29,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 4, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 5, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
@@ -52,6 +52,17 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert previous == v1.read_bytes() and pack('<4I',143,3,155,2) in v2.read_bytes()
 
+    # Keep the chime score and quest selection across the outdoor expansion.
+    (Path(directory)/"dawn-3-0.save").write_bytes(signed(pack("<14I",*values)))
+    (Path(directory)/"dawn-3-1.save").unlink()
+    v2.unlink()
+    chimes=pack('<8I',111,2,143,3,160,3,161,2)
+    previous=signed(original[:4]+pack('<I',4)+original[8:92]+chimes)
+    v1.write_bytes(previous)
+    run(directory, 'migrate')
+    assert previous == v1.read_bytes()
+    assert pack('<II',111,2) in v2.read_bytes() and chimes[-16:] in v2.read_bytes()
+
     # An old resting spot is now inside the cottage. Recover locally.
     v2.unlink()
     v1.write_bytes(signed(original[:80] + pack('<ff',10,-12) + original[88:92]))
@@ -70,7 +81,8 @@ with TemporaryDirectory() as directory:
         assert v1.read_bytes() == signed(payload)
 
     # Even if the peer bank can still be read, don't replace a newer game's data.
-    for protected in (current[:4] + pack('<I', 5) + current[8:-4],
+    for protected in (current[:4] + pack('<I', 6) + current[8:-4],
+                      current[:16] + pack('<I', 70) + current[20:-4],
                       current[:-4] + pack('<II', 48879, 37)):
         v1.write_bytes(original)
         v2.write_bytes(signed(protected))

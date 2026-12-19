@@ -15,7 +15,8 @@
     F(BindAttribLocation)                                                                          \
     F(LinkProgram)                                                                                 \
     F(GetProgramiv)                                                                                \
-    F(DeleteShader) F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv)   \
+    F(DeleteShader)                                                                                \
+    F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv)                   \
         F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) F(BindBuffer) F(BufferData)          \
             F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri)         \
                 F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers)  \
@@ -27,14 +28,15 @@
                                         F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], sheet[], meadow[];
+extern unsigned char sky[], sheet[], meadow[], windmere[], falls[];
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
 V eye;
 float yaw, pitch, day;
 Vertex verts[90000];
 int nv;
-static GLuint worldP, soilP, groundtex, quadP, atlas, view, skytex, depth, fbo, land;
+static GLuint worldP, soilP, groundtex, quadP, atlas, view, skytex, depth, fbo, land, inside;
+static int loaded = -1;
 static int width;
 typedef struct {
     int start, count;
@@ -47,7 +49,7 @@ static Cell cells[GROUND + CHUNKS];
 typedef struct {
     int id, start, end;
 } Span;
-static Span spans[500];
+static Span spans[CANOPY];
 static int offset, spanCount;
 void treerange(int i, int start) {
     spans[spanCount++] = (Span){i, offset + start, offset + nv};
@@ -116,6 +118,75 @@ static void resize(int w) {
     }
     width = w;
 }
+// Cell ranges describe one outdoor landscape and a separate indoor buffer.
+// The CPU staging array lives only for this transfer, never on steady frames.
+static bool makeScenery(int area) {
+    BindBuffer(GL_ARRAY_BUFFER, area < 0 ? inside : land);
+    int total = 0;
+    Vertex *all = malloc(600000 * sizeof(Vertex));
+    if (!all)
+        return false;
+    for (int i = 0; i < COUNT(cells); i++) {
+        if ((i >= INDOORS && i < MONUMENTS) != (area < 0))
+            continue;
+        if (area < 0 && outside(i - INDOORS + 1))
+            continue;
+        int row = i < GROUND ? i : i - GROUND;
+        int x = row % 8 * 16 - 64, z = row / 8 * 16 - 40;
+        nv = 0;
+        offset = total;
+        if (i < CHUNKS)
+            terrain(area, x, z);
+        else if (i >= GROUND)
+            soil(area, x, z);
+        else if (i == MONUMENTS)
+            buildLandmarks(area);
+        else
+            room(i - INDOORS + 1);
+        if (nv + total > 600000) {
+            fprintf(stderr, "Static budget exceeded\n");
+            free(all);
+            return false;
+        }
+        cells[i] = (Cell){total, nv, x + 8, z + 8};
+        memcpy(all + total, verts, nv * sizeof(Vertex));
+        total += nv;
+    }
+    BufferData(GL_ARRAY_BUFFER, total * sizeof(Vertex), all, GL_STATIC_DRAW);
+    free(all);
+    if (area >= 0) {
+        stats.streamKiB += total * sizeof(Vertex) / 1024;
+        stats.geometryKiB = total * sizeof(Vertex) / 1024;
+    }
+    fprintf(stderr, "landscape %d, %d triangles, %d KiB\n", area, total / 3, total / 64);
+    return GetError() == GL_NO_ERROR;
+}
+
+static bool changeLandscape(int area) {
+    Uint64 begin = SDL_GetPerformanceCounter();
+    int size = area == FIELD ? 1024 : 512;
+    const unsigned char *tile = area == FIELD ? meadow : area == WINDMERE ? windmere : falls;
+    BindTexture(GL_TEXTURE_2D, groundtex);
+    TexImage2D(GL_TEXTURE_2D, 0, GL_RGB, size, size, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, tile);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    GenerateMipmap(GL_TEXTURE_2D);
+    if (GetError() != GL_NO_ERROR) {
+        fprintf(stderr, "Landscape texture failed\n");
+        return false;
+    }
+    spanCount = 0;
+    stats.streamKiB = size * size * 2 / 1024;
+    if (!makeScenery(area))
+        return false;
+    loaded = area;
+    stats.streamMs = 1000.0 * (SDL_GetPerformanceCounter() - begin) / SDL_GetPerformanceFrequency();
+    stats.lastStreamMs = stats.streamMs;
+    return true;
+}
+
 bool renderer(void) {
 #define LINK(n)                                                                                    \
     if (!(n = (__typeof__(n))SDL_GL_GetProcAddress("gl" #n))) {                                    \
@@ -158,51 +229,13 @@ bool renderer(void) {
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
     texture(&skytex, 1024, 256, GL_RGB, sky);
     GenTextures(1, &groundtex);
-    BindTexture(GL_TEXTURE_2D, groundtex);
-    TexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 1024, 1024, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, meadow);
-    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
-    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    GenerateMipmap(GL_TEXTURE_2D);
-    if (GetError() != GL_NO_ERROR) {
-        fprintf(stderr, "Landscape texture failed\n");
-        return false;
-    }
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
     resize(320);
     GenBuffers(1, &land);
-    BindBuffer(GL_ARRAY_BUFFER, land);
-    int total = 0;
-    Vertex *all = malloc(600000 * sizeof(Vertex));
-    if (!all)
+    GenBuffers(1, &inside);
+    if (!makeScenery(-1) || !changeLandscape(FIELD))
         return false;
-    for (int i = 0; i < COUNT(cells); i++) {
-        int row = i < GROUND ? i : i - GROUND;
-        int x = row % 8 * 16 - 64, z = row / 8 * 16 - 40;
-        nv = 0;
-        offset = total;
-        if (i < CHUNKS)
-            terrain(x, z);
-        else if (i >= GROUND)
-            soil(x, z);
-        else if (i == MONUMENTS)
-            buildLandmarks();
-        else
-            room(i - INDOORS + 1);
-        if (nv + total > 600000) {
-            fprintf(stderr, "Static budget exceeded\n");
-            free(all);
-            return false;
-        }
-        cells[i] = (Cell){total, nv, x + 8, z + 8};
-        memcpy(all + total, verts, nv * sizeof(Vertex));
-        total += nv;
-    }
-    BufferData(GL_ARRAY_BUFFER, total * sizeof(Vertex), all, GL_STATIC_DRAW);
-    free(all);
-    fprintf(stderr, "static %d triangles, %d KiB\n", total / 3, total / 64);
     EnableVertexAttribArray(0);
     EnableVertexAttribArray(1);
     BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -304,8 +337,9 @@ static void cameraUniforms(GLuint id, int a) {
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
-    Uniform4f(GetUniformLocation(id, "fog"), a ? .12f : .73f * f, a ? .11f : .82f * f,
-              a ? .2f : .85f * f, a ? 32 : 76);
+    bool room = !outside(a);
+    Uniform4f(GetUniformLocation(id, "fog"), room ? .12f : .73f * f, room ? .11f : .82f * f,
+              room ? .2f : .85f * f, room ? 32 : 76);
 }
 // Join adjacent visible ranges and split only at a skipped tree. The
 // ground and the scenery have identical chunk order but different shaders.
@@ -333,7 +367,9 @@ static void submitCells(int base, const bool *visible, const Span *skip, int ski
     }
 }
 
-void frame(Game *g) {
+bool frame(Game *g) {
+    stats.streamMs = 0;
+    stats.streamKiB = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     Game preview;
     if (visiting(g)) {
@@ -355,6 +391,8 @@ void frame(Game *g) {
         g = &preview;
     }
     int a = g->p.area, w = resolution[g->opt.res];
+    if (outside(a) && loaded != a && !changeLandscape(a))
+        return false;
     if (w != width)
         resize(w);
     nv = 0;
@@ -366,7 +404,7 @@ void frame(Game *g) {
     Disable(GL_DEPTH_TEST);
     ClearColor(.09, .085, .16, 1);
     Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    if (!a) {
+    if (outside(a)) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .263f + pitch * .60f, .21, .806,
                shade(0xffffff, .35f + day * .65f), 255);
         flush(skytex, 0);
@@ -385,11 +423,11 @@ void frame(Game *g) {
     }
     float s = sinf(yaw), c = cosf(yaw);
     Enable(GL_DEPTH_TEST);
-    BindBuffer(GL_ARRAY_BUFFER, land);
+    BindBuffer(GL_ARRAY_BUFFER, outside(a) ? land : inside);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
     bool visible[CHUNKS];
-    if (!a) {
+    if (outside(a)) {
         for (int i = 0; i < CHUNKS; i++) {
             Cell b = cells[i];
             float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
@@ -403,15 +441,15 @@ void frame(Game *g) {
     cameraUniforms(worldP, a);
     Span skip[16];
     int skips = 0;
-    if (!a && g->page > CREATE)
+    if (outside(a) && g->page > CREATE)
         for (int i = 0; i < spanCount && skips < COUNT(skip); i++) {
-            Tree t = trees[spans[i].id];
+            Tree t = grove(a)->trees[spans[i].id];
             float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
             if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
                 fabsf(x * c - z * s) < .42f + 2.28f * t.size)
                 skip[skips++] = spans[i];
         }
-    if (!a) {
+    if (outside(a)) {
         batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
         submitCells(0, visible, skip, skips);
     } else {
@@ -436,6 +474,7 @@ void frame(Game *g) {
     Enable(GL_BLEND);
     hud(g);
     flush(atlas, 1);
+    return true;
 }
 void capture(const char *name) {
     SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 640, 480, 32, SDL_PIXELFORMAT_RGBA32);
@@ -459,6 +498,8 @@ void shutdownGL(void) {
     DeleteTextures(1, &groundtex);
     DeleteProgram(quadP);
     DeleteBuffers(1, &land);
+    DeleteBuffers(1, &inside);
+    loaded = -1;
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
     DeleteTextures(1, &skytex);

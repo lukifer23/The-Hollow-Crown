@@ -21,6 +21,8 @@ bool storage(const char *path) {
     return true;
 }
 bool valid(const Save *p) {
+    if ((unsigned)p->area >= AREAS)
+        return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
         return false;
@@ -37,7 +39,8 @@ bool valid(const Save *p) {
         (!(p->flags & HATCH) && (p->drakeName || p->drakeBond || (p->resting & 2))) ||
         (p->seals & RIVER_KEY && p->steps != RILL_COUNT) ||
         (p->seals & LIGHT_KEY && !traceLight(p->mirrors).lit) ||
-        (p->area >= HUSH && !(p->flags & OPEN)) || (p->quick && !edible(p->quick)) ||
+        ((p->area >= HUSH && p->area <= ARCHIVE) && !(p->flags & OPEN)) ||
+        (p->quick && !edible(p->quick)) ||
         ((p->upgrades || (p->flags & FORGED)) && !(p->flags & ARMED)))
         return false;
     return isfinite(p->x) && isfinite(p->z) && isfinite(p->yaw) && fabsf(p->yaw) < 7 &&
@@ -73,7 +76,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 4,
+    FORMAT = 5,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -128,8 +131,10 @@ static int decode(Record *r, int slot, Buf *b, int n) {
     }
         FIELDS(READ)
 #undef READ
-        if ((version < 3 && r->p.area > HOME) || (version == 3 && r->p.area > ARCHIVE))
+        if ((version < 3 && r->p.area > HOME) || (version <= 4 && r->p.area > ARCHIVE))
             return -1;
+        if (r->p.area >= AREAS)
+            return -2;
         float *v[] = {&r->p.x, &r->p.z, &r->p.yaw};
         for (int i = 0; i < 3; i++) {
             uint32_t u = get(b);

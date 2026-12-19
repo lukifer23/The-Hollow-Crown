@@ -35,7 +35,7 @@ void contact(int area, float x, float z, float w, float d, int density) {
 }
 static V point(const Contact *s, float x, float z) {
     float h = surface(s->area, x, z);
-    if (s->area && fabsf(x) < 1.7f)
+    if (!outside(s->area) && fabsf(x) < 1.7f)
         h += .025f;
     return (V){x, h + .017f, z};
 }

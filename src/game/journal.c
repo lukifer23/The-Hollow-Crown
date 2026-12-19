@@ -18,6 +18,10 @@ const char *questTitle(int i) {
 }
 
 const Task *questStep(const Game *g, int quest) {
+    static const Task returnRoad[] = {{0, WIND_BACK, "East to Brindlewick"},
+                                      {0, FALLS_BACK, "West to Brindlewick"}};
+    if (g->p.area == WINDMERE || g->p.area == BELLWATER)
+        return &returnRoad[g->p.area - WINDMERE];
     static const Task stones[] = {{0, MOON, "Read the three stones"},
                                   {0, STAR, "Find the next light"},
                                   {0, SUN, "Find the last light"}};
@@ -56,12 +60,15 @@ void trackQuest(Game *g, int id) {
 }
 const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
-    if (g->pin && g->p.area == FIELD)
+    if (g->pin && outside(g->p.area))
         return &pinned;
     return questStep(g, g->p.tracked);
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == WINDMERE || p->area == BELLWATER)
+        return "Follow the broad road to the stone arch with two golden lanterns. Pass between "
+               "them to return.";
     const Task *q = questStep(g, quest);
     const Chapter *c = chapter(p, quest);
     if (c && localTask(g, quest)) {
@@ -219,6 +226,11 @@ bool waypoint(const Game *g, Point *to) {
             *to = (Point){0, ((to->z > 28) != approach) ? 33 : 23};
         } else if (p->z > 24 && p->z < 32)
             *to = (Point){0, to->z > 28 ? 33 : 23};
+    } else if (p->area == BELLWATER && p->x * to->x <= 0) {
+        if (fabsf(p->z - 12) > 1.7f)
+            *to = (Point){p->x < 0 ? -7 : 7, 12};
+        else if (fabsf(p->x) < 5 || fabsf(to->z - 12) > 1.7f)
+            *to = (Point){to->x < 0 ? -7 : 7, 12};
     } else if (p->area == HUSH && id != WELL && !clear(HUSH, p->x, p->z, to->x, to->z)) {
         // Pass the central well on its nearest open side.
         if (fabsf(to->z) > 10)
@@ -232,14 +244,14 @@ bool waypoint(const Game *g, Point *to) {
 int discovered(const Save *p) {
     int count = 0;
     for (int i = 0; i < nlandmarks; i++)
-        count += (p->discoveries & landmarks[i].flag) != 0;
+        count += visibleMark(p, i);
     return count;
 }
 int mapLandmark(const Save *p, int row) {
     if (row <= 0)
         return -1;
     for (int i = 0; i < nlandmarks; i++)
-        if ((p->discoveries & landmarks[i].flag) && !--row)
+        if (visibleMark(p, i) && !--row)
             return i;
     return -1;
 }

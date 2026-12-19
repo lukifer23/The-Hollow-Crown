@@ -4,33 +4,31 @@ const House houses[] = {
     {12, 6, 3.3, 3, 3, 0xc76c36}, {-7, 16, 3, 2.8, 3.1, 0x37677a},  {17, 17, 3, 3, 4, 0x90425a},
     {-23, -2, 3, 3, 4, 0x425477}, {26, -6, 4, 3, 4.5, 0xa43e32},    {-20, -19, 3, 3, 3, 0x567273}};
 const int nhouses = COUNT(houses);
-Tree trees[500];
-int ntree;
+
 // Four-metre buckets keep local collision and line checks independent of
 // the number of trees in the valley. Zero is an empty list, IDs are 1-based.
-enum { BUCKETS = 32 };
-static int16_t bins[BUCKETS][BUCKETS], linkNext[COUNT(trees)];
+
 static int bucket(float v) {
     return (int)clamp(floorf(v * .25f) + 16, 0, BUCKETS - 1);
 }
-static void indexTrees(void) {
-    memset(bins, 0, sizeof bins);
-    for (int i = 0; i < ntree; i++) {
-        Tree t = trees[i];
-        int16_t *b = &bins[bucket(t.x)][bucket(t.z - 25)];
-        linkNext[i] = *b;
+static void indexTrees(Grove *woods) {
+    memset(woods->bins, 0, sizeof woods->bins);
+    for (int i = 0; i < woods->count; i++) {
+        Tree t = woods->trees[i];
+        int16_t *b = &woods->bins[bucket(t.x)][bucket(t.z - 25)];
+        woods->next[i] = *b;
         *b = i + 1;
     }
 }
 enum { CAMERA_RAY = -3 };
-static bool treesBlock(float x, float z, float r, float height, bool camera) {
+static bool treesBlock(const Grove *woods, float x, float z, float r, float height, bool camera) {
     float pad = 1.6f + r;
     int i0 = bucket(x - pad), i1 = bucket(x + pad), j0 = bucket(z - pad - 25),
         j1 = bucket(z + pad - 25);
     for (int i = i0; i <= i1; i++)
         for (int j = j0; j <= j1; j++)
-            for (int k = bins[i][j] - 1; k >= 0; k = linkNext[k] - 1) {
-                Tree t = trees[k];
+            for (int k = woods->bins[i][j] - 1; k >= 0; k = woods->next[k] - 1) {
+                Tree t = woods->trees[k];
                 // The renderer removes intervening tree spans for the shoulder
                 // camera. Keep boulders solid, and never let arrows pass trunks.
                 if (camera && t.kind != 4)
@@ -71,8 +69,12 @@ float ground(float x, float z) {
     return h0 * (1 - b) + heightAt(u, v + 2) * (b - a) + h1 * a;
 }
 float surface(int area, float x, float z) {
-    if (area)
+    if (!outside(area))
         return 0;
+    if (area == BELLWATER && fabsf(x) < 5.5f && fabsf(z - 12) < 2.12f)
+        return .27f;
+    if (area != FIELD)
+        return countryGround(area, x, z);
     if (fabsf(z - 28) < 4 && fabsf(x) < 2.05f)
         return .08f;
     return ground(x, z);
@@ -90,24 +92,37 @@ static bool buildings(float x, float z, float r) {
     return dist(x - 8, z - 69) < 4 + r || box(x, z, -3, 1, 1.45, 1.45, r);
 }
 void world(void) {
+    Grove *woods = grove(FIELD);
     seed = 81;
-    ntree = 0;
-    for (int k = 0; k < 1800 && ntree < COUNT(trees); k++) {
+    woods->count = 0;
+    for (int k = 0; k < 1800 && woods->count < CANOPY; k++) {
         float x = rnd() * 120 - 60, z = rnd() * 124 - 38;
         if (dist(x, z - 25) > 63 || fabsf(z - 28) < 4 || fabsf(x - road(z)) < 3.3f ||
             buildings(x, z, 2) || (fabsf(x) < 15 && z > -19 && z < 20))
             continue;
         bool ok = true;
-        for (int i = 0; i < SITES; i++)
+        for (int i = 0; i <= CHIMES; i++)
             if (!sites[i].area && dist(x - sites[i].x, z - sites[i].z) < 3)
                 ok = false;
-        for (int i = 0; i < ntree; i++)
-            if (dist(x - trees[i].x, z - trees[i].z) < 2.6f)
+        for (int i = 0; i < woods->count; i++)
+            if (dist(x - woods->trees[i].x, z - woods->trees[i].z) < 2.6f)
                 ok = false;
         if (ok)
-            trees[ntree++] = (Tree){x, z, .65f + rnd() * .8f, (int)(rnd() * 5)};
+            woods->trees[woods->count++] = (Tree){x, z, .65f + rnd() * .8f, (int)(rnd() * 5)};
     }
-    indexTrees();
+    // Preserve the old seed stream. A road clears only its own corridor.
+    int kept = 0;
+    for (int i = 0; i < woods->count; ++i) {
+        Tree t = woods->trees[i];
+        if (!onTrail(FIELD, t.x, t.z, 1.6f))
+            woods->trees[kept++] = t;
+    }
+    woods->count = kept;
+    indexTrees(woods);
+    for (int a = WINDMERE; a <= BELLWATER; ++a) {
+        seedUplands(a);
+        indexTrees(grove(a));
+    }
 }
 
 // Low furniture stops feet, not a view over the top. A zero depth
@@ -117,6 +132,7 @@ typedef struct {
     float x, z, w, d, h;
 } Fixture;
 static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.96f},
+                                   {WINDMERE, HERON_RISE, 0, 62, .86f, 0, 1.08f},
                                    {FIELD, -1, 7.7, 2.6, 1.5f, .74f, 1.1f},
                                    {FIELD, CHEST, -15, 48, .74f, .45f, .8f},
                                    {FIELD, LANTERN, -21, 19, .42f, 0, 2.2f},
@@ -141,7 +157,11 @@ static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.9
                                    {ARCHIVE, MEMORY, 6, -9.9f, .735f, .5f, 1.5f},
                                    {ARCHIVE, LENS, 0, 12.3f, 1.11f, .621f, 3.7f}};
 static bool blocked(int area, float x, float z, float r, float height, int except) {
-    if (area) {
+    if (outside(area) && fabsf(fabsf(x) - 48) < .53f + r &&
+        fabsf(fabsf(z - 12) - 2.085f) < .52f + r &&
+        (area == FIELD || (area == WINDMERE) == (x > 0)))
+        return true;
+    if (!outside(area)) {
         if ((unsigned)area >= AREAS || fabsf(x) > places[area].width - r ||
             fabsf(z) > places[area].depth - r)
             return true;
@@ -159,9 +179,14 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == VAULT && fabsf(fabsf(x) - 6) < .6f + r && fabsf(fabsf(z) - 5) < .6f + r)
             return true;
     } else {
-        if (dist(x, z - 25) > 59 - r || buildings(x, z, r) ||
-            (height < 1.1f && fabsf(z - 28) < 3.5f + r && fabsf(x) > 2.05f - r) ||
-            treesBlock(x, z, r, height, except == CAMERA_RAY))
+        if (dist(x, z - 25) > 59 - r ||
+            treesBlock(grove(area), x, z, r, height, except == CAMERA_RAY))
+            return true;
+        if (area == FIELD) {
+            if (buildings(x, z, r) ||
+                (height < 1.1f && fabsf(z - 28) < 3.5f + r && fabsf(x) > 2.05f - r))
+                return true;
+        } else if (landscapeBlocks(area, x, z, r, height))
             return true;
     }
     for (int i = 0; i < COUNT(fixtures); i++) {
@@ -209,7 +234,7 @@ bool visibleSite(float x, float z, int site) {
 bool recoverPosition(Save *p) {
     if (!isfinite(p->x) || !isfinite(p->z))
         return false;
-    if (p->area == FIELD) {
+    if (outside(p->area)) {
         if (dist(p->x, p->z - 25) > 59)
             return false;
     } else if ((unsigned)p->area >= AREAS || fabsf(p->x) > places[p->area].width ||

@@ -14,11 +14,11 @@ test "$(printf '%s\n' "$version" GLIBC_2.36|sort -V|tail -1)" = GLIBC_2.36
 echo "Highest GLIBC requirement $version"
 dest=build/hollow-crown-preview
 mkdir -p "$dest"
-cp "$arm" packaging/{FONT-LICENSE,launch.sh} THIRD_PARTY.md build/adventure.txt "$dest/"
+cp "$arm" packaging/{FONT-LICENSE,launch.sh} THIRD_PARTY.md build/{adventure,roads}.txt "$dest/"
 (
 cd "$dest"
-sha256sum crown launch.sh FONT-LICENSE THIRD_PARTY.md adventure.txt >SHA256SUMS
+sha256sum crown launch.sh FONT-LICENSE THIRD_PARTY.md adventure.txt roads.txt >SHA256SUMS
 sha256sum -c SHA256SUMS
 )
-tar -C build -czf build/First-Light.tar.gz hollow-crown-preview/{SHA256SUMS,crown,launch.sh,FONT-LICENSE,THIRD_PARTY.md,adventure.txt}
+tar -C build -czf build/First-Light.tar.gz hollow-crown-preview/{SHA256SUMS,crown,launch.sh,FONT-LICENSE,THIRD_PARTY.md,adventure.txt,roads.txt}
 sha256sum build/First-Light.tar.gz

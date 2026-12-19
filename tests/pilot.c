@@ -99,7 +99,7 @@ void stopRecording(void) {
 }
 
 void landFish(void) {
-    use(FISH);
+    use(g.p.area==WINDMERE?WISH_POOL:FISH);
     assert(g.page == ANGLING);
     for (int i = 0; i < 250 && g.rod.mode != BITE; i++) {
         if (i == 62)

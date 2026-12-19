@@ -212,7 +212,7 @@ void follow(Game *g) {
                          .x = k == HARE ? sites[BURROW].x : -3,
                          .z = k == HARE ? sites[BURROW].z : -1.11,
                          .yaw = PI};
-        } else if (following(p, k) && (p->area == FIELD || p->area == HOME || p->area == INN)) {
+        } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN)) {
             walkWith(p, a, k);
         } else
             b->active = false;

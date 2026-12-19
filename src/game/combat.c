@@ -197,7 +197,7 @@ static void attack(Game *g, Cmd c) {
 
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
-    if (p->area != FIELD && p->area != VAULT)
+    if (!outside(p->area) && p->area != VAULT)
         return true;
     Fight *f = &g->fight;
     f->focus = -1;

@@ -3,10 +3,10 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Ibuil
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/recital.c
+CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/recital.c tests/roads.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
-ART := $(TYPE) build/valley.bin
+ART := $(TYPE) build/valley.bin build/windmere.bin build/falls.bin
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
@@ -24,12 +24,14 @@ arm_test := $(call armobj,$(CORE) $(CHECKS))
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
-build/survey: $(call native,src/game/world.c src/game/sites.c tools/survey.c)
+build/survey: $(call native,src/game/world.c src/game/sites.c src/game/country.c tools/survey.c)
 	$(CC) $(OPT) $^ -lm -o $@
 build/survey.txt: build/survey
 	$< >$@
 build/valley.bin: tools/paint.py build/survey.txt
 	python3 tools/paint.py
+build/windmere.bin build/falls.bin: build/%.bin: tools/countryside.py build/survey
+	python3 tools/countryside.py $*
 build/people.h: tools/tailor.py tools/sculpt.py
 	python3 tools/tailor.py
 build/bestiary.h: tools/bestiary.py tools/sculpt.py tools/guardians.py

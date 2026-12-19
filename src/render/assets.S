@@ -6,4 +6,8 @@ sheet: .incbin "build/type.bin"
 sky: .incbin "build/sky.bin"
 .global meadow
 meadow: .incbin "build/valley.bin"
+.global windmere
+windmere: .incbin "build/windmere.bin"
+.global falls
+falls: .incbin "build/falls.bin"
 .section .note.GNU-stack,"",%progbits

@@ -10,7 +10,7 @@ enum { WIDTH = 256, POINTS = WIDTH * WIDTH };
 static uint8_t seen[POINTS];
 static int queue[POINTS];
 static void flood(int area, int startZ) {
-    int centerZ = area == FIELD ? 25 : 0;
+    int centerZ = outside(area) ? 25 : 0;
     int head = 0, tail = 0;
     memset(seen, 0, sizeof seen);
     int start = (WIDTH / 2 + 2 * (startZ - centerZ)) * WIDTH + WIDTH / 2;
@@ -51,6 +51,8 @@ static void flood(int area, int startZ) {
 
 void reachChecks(void) {
     flood(FIELD, -27);
+    flood(WINDMERE, 12);
+    flood(BELLWATER, 12);
     flood(VAULT, -10);
     flood(HOME, -2);
     flood(INN, -2);

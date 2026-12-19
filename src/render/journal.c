@@ -113,40 +113,74 @@ static int my(float z) {
 static void valleyMap(Game *g) {
     const Save *p = &g->p;
     panel(17, 16, 606, 448);
-    label(41, 33, 1, GOLD, "Hearthvale");
+    int area = chartArea(p);
+    label(41, 33, 1, GOLD, "%s", places[area].name);
     int total = discovered(p), selected = mapLandmark(p, g->row);
-    label(370, 40, 0, TEAL, "%d / %d places found", total, nlandmarks);
+    label(370, 40, 0, TEAL, "%d / %d places found", total, chartSize(area));
     rect(36, 75, 330, 330, 0x283e45, 255);
     for (int y = -59; y <= 59; y++) {
         int w = (int)sqrtf(59 * 59 - y * y);
         rect(mx(-w), my(y + 25) - 1, 2 * (mx(w) - mx(0)) + 1, 3, 0x41665b, 255);
     }
-    for (int j = 0; j < ntree; j += 3) {
-        Tree t = trees[j];
+    for (int j = 0; j < grove(area)->count; j += 3) {
+        Tree t = grove(area)->trees[j];
         if (t.kind == 4 || dist(t.x, t.z - 25) > 58)
             continue;
         int x = mx(t.x), y = my(t.z);
         rect(x - 2, y - 3, 4, 6, 0x223f3d, 150);
         rect(x - 1, y - 5, 2, 2, 0x223f3d, 150);
     }
-    rect(46, my(31), 310, 17, 0x4294ae, 255);
-    for (int j = -31; j < 68; j++)
-        rect(mx(road(j)) - 2, my(j) - 2, 5, 4, 0xe4c48a, 255);
-    for (int j = 0; j < nhouses; j++) {
-        House h = houses[j];
-        rect(mx(h.x) - 6, my(h.z) - 5, 12, 10, 0xa3573b, 255);
-        rect(mx(h.x) - 6, my(h.z) - 5, 12, 3, 0xe9b06d, 255);
+    for (int i = 0; i < ntrails; i++) {
+        const Trail *t = trails + i;
+        if (t->area != area)
+            continue;
+        for (int j = 1; j < t->n; ++j) {
+            Point a = t->points[j - 1], b = t->points[j];
+            int n = 1 + (int)(dist(b.x - a.x, b.z - a.z) * 1.371f);
+            for (int k = 0; k <= n; ++k)
+                rect(mx(a.x + (b.x - a.x) * k / n) - 2, my(a.z + (b.z - a.z) * k / n) - 2, 4, 4,
+                     0xf0cc8e, 255);
+        }
     }
-    rect(mx(0) - 5, my(32), 11, 22, 0xf1b55e, 255);
+    if (area == FIELD) {
+        rect(46, my(31), 310, 17, 0x4294ae, 255);
+        for (int j = -31; j < 68; j++)
+            rect(mx(road(j)) - 2, my(j) - 2, 5, 4, 0xe4c48a, 255);
+        for (int j = 0; j < nhouses; j++) {
+            House h = houses[j];
+            rect(mx(h.x) - 6, my(h.z) - 5, 12, 10, 0xa3573b, 255);
+            rect(mx(h.x) - 6, my(h.z) - 5, 12, 3, 0xe9b06d, 255);
+        }
+        rect(mx(0) - 5, my(32), 11, 22, 0xf1b55e, 255);
+    } else if (area == WINDMERE) {
+        for (int k = -18; k <= 18; k++) {
+            float w = 28 * sqrtf(1 - k * k / 324.f);
+            rect(mx(-10) - w, my(-10) + k, 2 * w + 1, 2, 0x529daa, 255);
+        }
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 5; j++)
+                rect(mx(15 + 5 * i) - 3, my(20 + j * 6 + (j > 2 ? 3 : 0)) - 3, 6, 6, 0xc6ce64, 255);
+        rect(mx(-16) - 9, my(21) - 8, 18, 16, 0xb57549, 255);
+        rect(mx(-16) - 7, my(21) - 3, 14, 3, CREAM, 255);
+        rect(mx(-16) - 1, my(21) - 7, 3, 13, CREAM, 255);
+    } else {
+        rect(mx(-4), my(62), 22, 235, 0x4eafc4, 255);
+        rect(mx(-6), my(14), 32, 10, 0xf1b55e, 255);
+        rect(mx(5), my(32), 21, 23, 0xb36c41, 255);
+        rect(mx(5), my(32), 21, 6, 0xc3b08a, 255);
+        for (int i = -8; i < 9; i++)
+            rect(mx(i * 3) - 3, my(62) - i % 3, 7, 8, 0x738697, 255);
+        rect(mx(-4), my(62), 21, 10, 0x91f8ef, 255);
+    }
     for (int i = 0; i < nlandmarks; i++)
-        if (p->discoveries & landmarks[i].flag) {
+        if (visibleMark(p, i)) {
             const Site *site = sites + landmarks[i].site;
             int x = mx(site->x), y = my(site->z);
             rect(x - 4, y - 4, 9, 9, INK, 255);
             rect(x - 2, y - 2, 5, 5, GOLD, 255);
         }
     label(47, 82, 0, CREAM, "N");
-    if (p->area == FIELD) {
+    if (outside(p->area)) {
         int x = mx(p->x), y = my(p->z);
         for (int i = 0; i <= 13; i++)
             rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
@@ -163,10 +197,10 @@ static void valleyMap(Game *g) {
         label(383, 96, 0, GOLD, "Quest route");
         paragraph(questStep(g, p->tracked)->goal, 383, 149, 215, CREAM);
         Point pt;
-        if (!p->area && waypoint(g, &pt))
+        if (outside(p->area) && waypoint(g, &pt))
             icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
     }
-    label(383, 297, 0, MUTED, "%s", p->area ? "Indoors" : "White   You");
+    label(383, 297, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
     label(383, 342, 0, TEAL, "Up / Down");
     label(383, 368, 0, CREAM, "Browse places");
     label(-320, 420, 0, CREAM, "%s",

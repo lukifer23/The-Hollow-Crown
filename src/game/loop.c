@@ -378,7 +378,7 @@ void step(Game *g, Cmd c) {
     g->walk = fmodf(w + len * 3, 2 * PI);
     if (!g->y && sinf(g->walk) * sinf(w) < 0)
         g->sound = FOOT;
-    if (g->pin && p->area == FIELD) {
+    if (g->pin && outside(p->area)) {
         const Site *s = sites + landmarks[g->pin - 1].site;
         if (dist(s->x - p->x, s->z - p->z) < 2.5f)
             g->pin = 0;

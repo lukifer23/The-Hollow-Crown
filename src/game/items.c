@@ -56,8 +56,10 @@ bool changeStock(Save *p, int id, int amount) {
     }
 }
 
-const Forage forage[] = {
-    {HIVE1, COMB, 1}, {HIVE2, COMB, 2}, {GLASS1, SKY_GLASS, 4}, {GLASS2, SKY_GLASS, 8}};
+const Forage forage[] = {{HIVE1, COMB, 1},          {HIVE2, COMB, 2},
+                         {GLASS1, SKY_GLASS, 4},    {GLASS2, SKY_GLASS, 8},
+                         {HONEY_ORCHARD, COMB, 16}, {GLASS_BANK, SKY_GLASS, 32},
+                         {DRY_FORD, SKY_GLASS, 64}};
 const int nforage = COUNT(forage);
 const Forage *sourceAt(int site) {
     for (int i = 0; i < nforage; i++)

@@ -144,7 +144,7 @@ static void hudPlay(Game *g) {
     if (g->target >= 0) {
         panel(124, 401, 392, 44);
         label(-320, 411, 0, GOLD, "A   %s", sites[g->target].name);
-    } else if (g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
+    } else if (p.area == FIELD && g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
         rect(96, 430, 448, 35, INK, 211);
         label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
     }
@@ -317,13 +317,14 @@ void hud(Game *g) {
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }
     if (g->opt.stats && g->page == PLAY) {
-        rect(6, 106, 315, 125, INK, 222);
+        rect(6, 106, 333, 148, INK, 222);
         label(12, 111, 0, TEAL, "%.1f fps  %.2f ms   %d KiB", 1000 / fmaxf(.01, stats.frame),
               stats.frame, stats.rss);
         label(12, 134, 0, CREAM, "Sim %.2f    Draw %.2f", stats.sim, stats.render);
         label(12, 157, 0, CREAM, "Swap %.2f    %d actors", stats.present, stats.actors);
         label(12, 180, 0, CREAM, "%d tris   %d calls", stats.tris, stats.calls);
-        label(12, 203, 0, CREAM, "%d cells   %d px   resident", stats.cells,
-              resolution[g->opt.res]);
+        label(12, 203, 0, CREAM, "%d cells   %d px   %d KiB", stats.cells, resolution[g->opt.res],
+              stats.geometryKiB);
+        label(12, 226, 0, TEAL, "Last landscape    %.2f ms", stats.lastStreamMs);
     }
 }

@@ -25,7 +25,8 @@ The first ARM launch failed with an unresolved __aeabi_ul2d. The host-built SDL 
 
 ```sh
 sh /home/player/hollow-crown-preview/launch.sh verify
+sh /home/player/hollow-crown-preview/launch.sh roads
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
-Use Start, Save and return to title, then Exit game. Live saves belong in /home/player/.local/hollow-crown-preview. To roll back, wait for the launcher, move only the preview application directory aside and restore a prior verified preview if needed. Retain the data directory. There is no boot hook or launcher edit to undo. Any shared menu entry is separate future work.
+The optional roads verification walks both outdoor crossings and checks the discoveries and inventory on return. It also uses isolated card storage. Use Start, Save and return to title, then Exit game. Live saves belong in /home/player/.local/hollow-crown-preview. To roll back, wait for the launcher, move only the preview application directory aside and restore a prior verified preview if needed. Retain the data directory. Keep saved profiles separate from older binaries after a format upgrade. There is no boot hook or launcher edit to undo. Any shared menu entry is separate future work.

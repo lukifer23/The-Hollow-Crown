@@ -1,11 +1,29 @@
 // Export actual world-space footprints for offline painting. Never run on the device.
 #include "game.h"
-int main(void) {
+int main(int argc, char **argv) {
     world();
-    for (int i = 0; i < ntree; i++) {
-        Tree t = trees[i];
+    int area = argc < 2                       ? FIELD
+               : !strcmp(argv[1], "windmere") ? WINDMERE
+               : !strcmp(argv[1], "falls")    ? BELLWATER
+                                              : -1;
+    if (area < 0)
+        return 2;
+    const Grove *w = grove(area);
+    for (int i = 0; i < w->count; i++) {
+        Tree t = w->trees[i];
         printf("T %.3f %.3f %.3f %d\n", t.x, t.z, t.size, t.kind);
     }
+    for (int i = 0; i < ntrails; ++i) {
+        const Trail *p = trails + i;
+        if (p->area != area)
+            continue;
+        printf("P %.3f", p->radius);
+        for (int j = 0; j < p->n; ++j)
+            printf(" %.3f %.3f", p->points[j].x, p->points[j].z);
+        puts("");
+    }
+    if (area != FIELD)
+        return ferror(stdout) ? 1 : 0;
     for (int i = 0; i < nhouses; i++) {
         House h = houses[i];
         printf("H %.3f %.3f %.3f %.3f %.3f\n", h.x, h.z, h.w, h.d, h.h);

@@ -34,6 +34,7 @@ int nearest(Game *g) {
 }
 void enter(Game *g, int area, float x, float z) {
     g->p.area = area;
+    g->pin = 0;
     g->fight = (Fight){.focus = -1};
     g->tile = -1;
     g->notice = g->skillTimer = g->foundTimer = 0;
@@ -64,6 +65,17 @@ void interact(Game *g, int i) {
             return;
     }
     switch (i) {
+    case WEST_ROAD:
+    case EAST_ROAD:
+    case WIND_BACK:
+    case FALLS_BACK: {
+        bool west = i == WEST_ROAD || i == FALLS_BACK;
+        int to = i == WEST_ROAD ? WINDMERE : i == EAST_ROAD ? BELLWATER : FIELD;
+        enter(g, to, west ? 44 : -44, 12);
+        g->face = p->yaw = west ? -PI / 2 : PI / 2;
+        note(g, to == FIELD ? "Brindlewick" : places[to].name);
+        return;
+    }
     case SAGE:
     case PIP:
     case GUARD:
@@ -199,9 +211,13 @@ void interact(Game *g, int i) {
     case HIVE2:
     case GLASS1:
     case GLASS2:
+    case HONEY_ORCHARD:
+    case GLASS_BANK:
+    case DRY_FORD:
         collect(g, sourceAt(i));
         return;
     case FISH:
+    case WISH_POOL:
         cast(g);
         return;
     case CHEST:

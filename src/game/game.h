@@ -78,7 +78,18 @@ enum {
     TONE_TOP
 };
 // These IDs are part of the persistent world format.
-enum { FIELD = 0, VAULT = 1, INN = 2, HOME = 3, HUSH = 4, RILL = 5, ARCHIVE = 6, AREAS };
+enum {
+    FIELD = 0,
+    VAULT = 1,
+    INN = 2,
+    HOME = 3,
+    HUSH = 4,
+    RILL = 5,
+    ARCHIVE = 6,
+    WINDMERE = 7,
+    BELLWATER = 8,
+    AREAS
+};
 typedef struct {
     const char *name;
     int width, depth;
@@ -141,6 +152,18 @@ enum {
     MEMORY,
     TALLY,
     CHIMES,
+    WEST_ROAD,
+    EAST_ROAD,
+    WIND_BACK,
+    FALLS_BACK,
+    WHITE_MILL,
+    HONEY_ORCHARD,
+    WISH_POOL,
+    HERON_RISE,
+    PADDLE_HOUSE,
+    GLASS_BANK,
+    FOAM_SHELF,
+    DRY_FORD,
     SITES
 };
 typedef struct {
@@ -160,8 +183,7 @@ typedef struct {
     float x, z, size;
     int kind;
 } Tree;
-extern Tree trees[500];
-extern int ntree;
+#include "country.h"
 typedef struct {
     int flag, site;
     const char *goal;
@@ -325,6 +347,9 @@ void playChimes(Game *g, Cmd input);
 bool waypoint(const Game *g, Point *to);
 void trackQuest(Game *g, int id);
 int discovered(const Save *p);
+int chartArea(const Save *p);
+int chartSize(int area);
+bool visibleMark(const Save *p, int id);
 int mapLandmark(const Save *p, int row);
 const Weapon *weapon(int id);
 int damage(Game *g, int id);

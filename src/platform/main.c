@@ -57,7 +57,8 @@ static bool readCommand(FILE *f, Cmd *out) {
     return true;
 }
 int main(int argc, char **argv) {
-    bool verify = false, card = false, record = false, bench = false, shots = false, hidden = false;
+    bool verify = false, roads = false, card = false, record = false, bench = false, shots = false,
+         hidden = false;
     int frames = 360, res = -1;
     double pace = 0;
     char tmp[100] = "/tmp/crown-XXXXXX";
@@ -94,6 +95,8 @@ int main(int argc, char **argv) {
             snapshots[nshots++] = (struct Snapshot){index, argv[++i]};
         } else if (!strcmp(argv[i], "--verify-story"))
             verify = true;
+        else if (!strcmp(argv[i], "--verify-roads"))
+            roads = true;
         else if (!strcmp(argv[i], "--card-test"))
             card = true;
         else if (!strcmp(argv[i], "--record"))
@@ -111,7 +114,7 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
-    if ((verify && !trace) || (trace && !bench && !shots) || frames < 1)
+    if (((verify || roads) && !trace) || (trace && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
     if (trace && !commands)
@@ -168,8 +171,8 @@ int main(int argc, char **argv) {
         return 2;
     }
     if (out)
-        fprintf(out,
-                "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms\n");
+        fprintf(out, "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
+                     "area,stream_kib,stream_ms\n");
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
     int tick = 0, result = 0;
@@ -247,7 +250,11 @@ int main(int argc, char **argv) {
         if (result)
             break;
         double t1 = now();
-        frame(&g);
+        if (!frame(&g)) {
+            fprintf(stderr, "Unable to load scenery for %s\n", places[g.p.area].name);
+            result = 3;
+            break;
+        }
         for (int s = 0; s < nshots; s++)
             if (i == snapshots[s].frame)
                 capture(snapshots[s].path);
@@ -281,13 +288,14 @@ int main(int argc, char **argv) {
         if (!i)
             fprintf(stderr, "First frame %.2f ms\n", end - start);
         if (out)
-            fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f\n", i,
+            fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f\n", i,
                     !i                                  ? "first"
                     : old != g.page || area != g.p.area ? "transition"
                     : g.page == PLAY                    ? "play"
                                                         : "menu",
                     stats.frame, stats.sim, stats.render, stats.present, stats.rss, stats.tris,
-                    stats.calls, stats.actors, stats.cells, resolution[g.opt.res], saveMs);
+                    stats.calls, stats.actors, stats.cells, resolution[g.opt.res], saveMs, g.p.area,
+                    stats.streamKiB, stats.streamMs);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }
@@ -298,6 +306,20 @@ int main(int argc, char **argv) {
     }
     if (out && fclose(out))
         result = 4;
+    if (roads && !result) {
+        Save latest = {0};
+        if (g.page != PLAY || g.p.area != FIELD || load(0, &latest) != SLOT_READY ||
+            latest.area != FIELD || (latest.windSites & 30) != 30 ||
+            (latest.fallsSites & 14) != 14 || latest.honey != 1 || latest.fish != 1 ||
+            latest.glass != 1 || latest.catches != 1 || latest.windSites != g.p.windSites ||
+            latest.fallsSites != g.p.fallsSites) {
+            fprintf(stderr, "Road replay verification failed\n");
+            result = 5;
+        } else
+            fprintf(
+                stderr,
+                "Verified both roads, local discoveries, trout, glass and honey after reload\n");
+    }
     if (verify && !result) {
         Save latest = {0};
         int required =

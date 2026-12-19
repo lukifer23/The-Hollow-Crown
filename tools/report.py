@@ -3,6 +3,11 @@ for path in sys.argv[1:]:
     data=list(csv.DictReader(open(path)))
     assert data and all(int(r['frame'])==i and r['save_ms'] is not None for i,r in enumerate(data))
     print(path,'peak KiB',max(int(r['rss_kib']) for r in data),'peak save ms',max(float(r['save_ms']) for r in data))
+    transfers=sorted(float(r["stream_ms"]) for r in data if int(r.get("stream_kib",0))>0)
+    if transfers:
+        print("landscape uploads",len(transfers),"CPU median/p95/p99/worst",
+              round(statistics.median(transfers),3),
+              *(transfers[math.ceil(len(transfers)*p)-1] for p in (.95,.99,1)))
     for phase in ('first','transition','menu','play'):
         rows=[r for r in data if r['phase']==phase]
         if not rows: continue

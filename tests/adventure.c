@@ -449,6 +449,8 @@ int main(int argc, char **argv) {
         return 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
+    else if (!strcmp(argv[2], "roads"))
+        roadsWalk();
     else if (!strcmp(argv[2], "score"))
         recitalWalk();
     else if (!strcmp(argv[2], "hunt"))

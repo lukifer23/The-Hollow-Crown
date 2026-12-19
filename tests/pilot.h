@@ -22,6 +22,7 @@ void throughTheWell(bool reverse);
 void hushChecks(void);
 void friendsChecks(void);
 void combatChecks(void);
+void roadsWalk(void);
 void recitalWalk(void);
 void recitalChecks(void);
 void huntWalk(void);

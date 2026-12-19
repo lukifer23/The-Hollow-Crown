@@ -58,8 +58,8 @@ static float randf(void) {
     seed = seed * 1664525 + 1013904223;
     return (seed >> 8) / 16777216.f;
 }
-static V land(float x, float z) {
-    return (V){x, ground(x, z), z};
+static V land(int a, float x, float z) {
+    return (V){x, countryGround(a, x, z), z};
 }
 static void towers(void) {
     float h = ground(8, 69);
@@ -78,45 +78,54 @@ static void towers(void) {
     for (int j = -1; j <= 1; j += 2)
         box3(8 + j * 1.45f, h, 65, .22, 4, .6, 0x76fff9);
 }
-void soil(int X, int Z) {
+void soil(int area, int X, int Z) {
     for (int x = X; x < X + 16; x += 2)
         for (int z = Z; z < Z + 16; z += 2) {
             if (dist(x, z - 25) > 79)
                 continue;
-            V a = land(x, z), b = land(x + 2, z), c = land(x + 2, z + 2), d = land(x, z + 2);
+            V a = land(area, x, z), b = land(area, x + 2, z), c = land(area, x + 2, z + 2),
+              d = land(area, x, z + 2);
             float k = clamp(.93f + .078f * (a.y - c.y), .64f, 1);
             tri(a, b, c, shade(0xffffff, k));
             tri(a, c, d, shade(0xffffff, k + .035f));
         }
 }
-void terrain(int X, int Z) {
+void terrain(int area, int X, int Z) {
     seed = 333u + X * 11231u + Z * 7727u;
-    for (int x = X; x < X + 16; x += 2)
-        for (int z = Z; z < Z + 16; z += 2) {
-            float r = dist(x, z - 25);
-            if (r > 79)
-                continue;
-            if (r < 58 && fabsf(x - road(z)) > 2.1f && abs(z - 28) > 4) {
-                float u = x + randf() * 2, v = z + randf() * 2, y = ground(u, v) - .055;
-                if (fabsf(u - road(v)) < 2.19f ||
-                    (fabsf(u) < 14 && v > -18 && v < 21 && (int)(randf() * 3)))
+    if (area != FIELD)
+        fieldPlants(area, X, Z);
+    else
+        for (int x = X; x < X + 16; x += 2)
+            for (int z = Z; z < Z + 16; z += 2) {
+                float r = dist(x, z - 25);
+                if (r > 79)
                     continue;
-                for (int j = 0; j < 3; j++) {
-                    float o = j * .13;
-                    tri((V){u + o - .11, y, v}, (V){u + o + .09, y, v + .08},
-                        (V){u + o * 1.5, y + .15 + randf() * .36, v}, j ? 0x537e49 : 0xa8c853);
+                if (r < 58 && fabsf(x - road(z)) > 2.1f && abs(z - 28) > 4) {
+                    float u = x + randf() * 2, v = z + randf() * 2, y = ground(u, v) - .055;
+                    if (fabsf(u - road(v)) < 2.19f || onTrail(FIELD, u, v, 0) ||
+                        (fabsf(u) < 14 && v > -18 && v < 21 && (int)(randf() * 3)))
+                        continue;
+                    for (int j = 0; j < 3; j++) {
+                        float o = j * .13;
+                        tri((V){u + o - .11, y, v}, (V){u + o + .09, y, v + .08},
+                            (V){u + o * 1.5, y + .15 + randf() * .36, v}, j ? 0x537e49 : 0xa8c853);
+                    }
+                    if (randf() < .28)
+                        taper(u, y + .24, v, .12, .04, .14, 4, randf() < .5 ? 0xffbf41 : 0xffeee0);
                 }
-                if (randf() < .28)
-                    taper(u, y + .24, v, .12, .04, .14, 4, randf() < .5 ? 0xffbf41 : 0xffeee0);
             }
-        }
 #define HERE(x, z) ((x) >= X && (x) < X + 16 && (z) >= Z && (z) < Z + 16)
-    for (int i = 0; i < ntree; i++) {
-        Tree b = trees[i];
+    for (int i = 0; i < grove(area)->count; i++) {
+        Tree b = grove(area)->trees[i];
         if (!HERE(b.x, b.z))
             continue;
-        float x = b.x, z = b.z, h = b.size, y = ground(x, z);
+        float x = b.x, z = b.z, h = b.size, y = countryGround(area, x, z);
         int begin = nv;
+        if (b.kind > TREE_BOULDER) {
+            canopy(b, y);
+            treerange(i, begin);
+            continue;
+        }
         if (b.kind == 4) {
             taper(x, y - .4, z, h * 1.2, h * .63, h * 1.44, 6, 0x777684);
             treerange(i, begin);
@@ -135,12 +144,21 @@ void terrain(int X, int Z) {
         }
         treerange(i, begin);
     }
+    if (area != FIELD)
+        return;
     for (int i = 0; i < nhouses; i++)
         if (HERE(houses[i].x, houses[i].z))
             house(i);
     villageDetails(X, Z);
 }
-void buildLandmarks(void) {
+void buildLandmarks(int area) {
+    for (int i = WEST_ROAD; i <= FALLS_BACK; ++i)
+        if (sites[i].area == area)
+            roadArch(i);
+    if (area != FIELD) {
+        countryBuildings(area);
+        return;
+    }
     towers();
     for (int j = 0; j < 16; j++) {
         float x = -4 + j * .55;

@@ -74,20 +74,53 @@ const Landmark landmarks[] = {
     {1024, TOWER, "The watchtower", "A blue light still shines over the old imperial road."},
     {2048, COTTAGE, "Hillside cottage", "A garden, a pantry and a warm bed for a traveler."},
     {4096, HEALER, "Pear tree yard", "Ivi tends to wounded travelers for free."},
-    {8192, SAGE, "Clockmaker hill", "Una reads the signs on the imperial clocks."}};
+    {8192, SAGE, "Clockmaker hill", "Una reads the signs on the imperial clocks."},
+    {16384, WEST_ROAD, "Western arch", "The west road runs through the wheat fields of Windmere."},
+    {32768, EAST_ROAD, "Eastern arch",
+     "The east road leads to Bellwater and a river of blue glass."},
+    {1, WIND_BACK, "Lantern gate", "The way back to Brindlewick. Follow the broad path east."},
+    {2, WHITE_MILL, "White windmill",
+     "Farmers have kept this mill turning for three hundred years."},
+    {4, HONEY_ORCHARD, "Bramble orchard", "The hives fill with sweet apple honey every morning."},
+    {8, WISH_POOL, "Wishing pool", "A quiet place to fish beneath the lavender hill."},
+    {16, HERON_RISE, "Heron rise", "A carved bird watches from the northern ridge."},
+    {1, FALLS_BACK, "Western gate", "Cross the bridge and walk west to get home."},
+    {2, PADDLE_HOUSE, "Paddle house", "The ancient wheel that once turned backwards."},
+    {4, GLASS_BANK, "Glitter bank", "Mineral veins follow the eastern bank."},
+    {8, FOAM_SHELF, "Foam shelf", "At the foot of the falls the stone itself speaks."},
+    {16, DRY_FORD, "Dry ford", "Blue glass glitters in the last bed of the old river."}};
 const int nlandmarks = COUNT(landmarks);
+int chartArea(const Save *p) {
+    return outside(p->area) ? p->area : FIELD;
+}
+int chartSize(int area) {
+    int total = 0;
+    for (int i = 0; i < nlandmarks; ++i)
+        total += sites[landmarks[i].site].area == area;
+    return total;
+}
+bool visibleMark(const Save *p, int id) {
+    int area = chartArea(p);
+    if (sites[landmarks[id].site].area != area)
+        return false;
+    int mask = area == FIELD ? p->discoveries : area == WINDMERE ? p->windSites : p->fallsSites;
+    return mask & landmarks[id].flag;
+}
 void chart(Game *g) {
     Save *p = &g->p;
-    if (p->area != FIELD || g->tick % 6)
+    if (!outside(p->area) || g->tick % 6)
         return;
+    int *known = p->area == FIELD      ? &p->discoveries
+                 : p->area == WINDMERE ? &p->windSites
+                                       : &p->fallsSites;
     for (int i = 0; i < nlandmarks; i++) {
         const Landmark *l = landmarks + i;
-        if (p->discoveries & l->flag)
-            continue;
         const Site *site = sites + l->site;
+        if (site->area != p->area || (*known & l->flag))
+            continue;
         if (dist(site->x - p->x, site->z - p->z) > 3.1f || !visibleSite(p->x, p->z, l->site))
             continue;
-        p->discoveries |= l->flag;
+        *known |= l->flag;
         g->found = i;
         g->foundTimer = 144;
         train(g, EXPLORING, 5);

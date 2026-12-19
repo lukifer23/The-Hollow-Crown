@@ -1,9 +1,10 @@
 #include "game.h"
 const Place places[AREAS] = {
-    [FIELD] = {"Hearthvale", 59, 59, false},      [VAULT] = {"Cradle Hall", 8, 14, true},
-    [INN] = {"Copper Kettle", 5, 5, false},       [HOME] = {"Hillside cottage", 5, 5, false},
-    [HUSH] = {"The Hush Below", 11, 15, true},    [RILL] = {"Singing Rill", 10, 15, true},
-    [ARCHIVE] = {"Lantern Archive", 11, 14, true}};
+    [FIELD] = {"Hearthvale", 59, 59, false},         [VAULT] = {"Cradle Hall", 8, 14, true},
+    [INN] = {"Copper Kettle", 5, 5, false},          [HOME] = {"Hillside cottage", 5, 5, false},
+    [HUSH] = {"The Hush Below", 11, 15, true},       [RILL] = {"Singing Rill", 10, 15, true},
+    [ARCHIVE] = {"Lantern Archive", 11, 14, true},   [WINDMERE] = {"Windmere", 59, 59, false},
+    [BELLWATER] = {"Bellwater Falls", 59, 59, false}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -88,4 +89,24 @@ const Site sites[SITES] = {
                "than the door. How big was this child?"},
     [CHIMES] = {FIELD, -3, -.58f, 0xffce8c, "Brindlewick bell",
                 "Four empty hooks. Someone has carved little arrows on them. Pip might know what "
-                "was here."}};
+                "was here."},
+    [WEST_ROAD] = {FIELD, -48, 12, 0xfbe896, "West to Windmere", ""},
+    [EAST_ROAD] = {FIELD, 48, 12, 0x9eefff, "East to Bellwater Falls", ""},
+    [WIND_BACK] = {WINDMERE, 48, 12, 0xffc066, "East to Brindlewick", ""},
+    [FALLS_BACK] = {BELLWATER, -48, 12, 0xffc066, "West to Brindlewick", ""},
+    [WHITE_MILL] = {WINDMERE, -16, 16.13f, 0xffd681, "The white windmill",
+                    "Grain from a hundred harvests sleeps here, one jar from each. The first loaf "
+                    "of summer is always for the birds."},
+    [HONEY_ORCHARD] = {WINDMERE, 12, 26, 0xffc674, "Orchard honeycomb", ""},
+    [WISH_POOL] = {WINDMERE, -10, -18.38f, 0x89f3ff, "Fish at a wishing pool", ""},
+    [HERON_RISE] = {WINDMERE, 0, 62, 0xdefc8f, "A stone heron",
+                    "For the first time in three hundred years, the heron casts a shadow. A real "
+                    "sundial. Someone on this hill always believed."},
+    [PADDLE_HOUSE] = {BELLWATER, 9, 22.94f, 0x9fffee, "Bellwater mill",
+                      "A wheel turns on the river. Scratches on the wall show the opposite "
+                      "direction. Something once made the water climb."},
+    [GLASS_BANK] = {BELLWATER, 15, 49, 0xa2ffe6, "Vein of sky glass", ""},
+    [FOAM_SHELF] = {BELLWATER, -8, 58.5f, 0xb5fffa, "Listen to the falls",
+                    "The waterfall is louder here. Beneath the rush you hear five voices counting "
+                    "backwards. They never say one."},
+    [DRY_FORD] = {BELLWATER, -25, -14.5f, 0xa8ffef, "Search a dry streambed", ""}};

@@ -4,7 +4,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // clang-format off
 #define FIELDS(F)      \
-    F(area, AREAS - 1) \
+    F(area, 1023)      \
     F(coat, 2)         \
     F(hp, 100)         \
     F(flags, 65535)    \
@@ -50,7 +50,7 @@
     F(122, cordial, 99)          \
     F(123, supper, 99)           \
     F(124, quick, 7)             \
-    F(125, harvest, 15)          \
+    F(125, harvest, 127)         \
     F(126, upgrades, 3)          \
     F(127, catches, 9999)        \
     F(128, longest, 58)          \
@@ -74,7 +74,9 @@
     F(154, resting, 3)           \
     F(155, cleared, 3)           \
     F(160, tales, 15)            \
-    F(161, melody, 3)
+    F(161, melody, 3)            \
+    F(162, windSites, 65535)     \
+    F(163, fallsSites, 65535)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \
