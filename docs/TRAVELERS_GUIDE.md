@@ -1,0 +1,50 @@
+# A traveler's guide to Avarra
+
+## Your first morning
+
+Pick an empty slot. You can turn your traveler with the shoulders and see the detail in their face with X. Choose A when you're ready. If you ever want a new look, keep an eye out for a loom.
+
+Orrin is the man in blue at the bell. Look to the right for Talla by the anvil, just past Vico's striped awning. Ask her for equipment. She gives you all three weapons. There are no classes, so try each one.
+
+![Talla](shots/talla.png)
+
+## Three things to try before crossing the bridge
+
+Open Select, then Right to visit your pack. Use Up and Down to compare equipment. Use the right stick to turn your traveler. Press A to equip the highlighted weapon. A small plus after the name marks an upgrade. Press X to see it in action.
+
+![Sunsteel in the pack](shots/steel.png)
+
+In the move guide, step through the moves with the arrows. L1 and R1 turn the view. A repeats the move, Y slows it down and B goes back. The gold mark shows where you are in the movement. Watch for the blue part of the line where the weapon connects.
+
+1. **Crosscut, Return cut, Sunfall.** Equip Sunsteel, face down the road and hold X. Look at the three marks below the weapon name as you swing. The third cut can stun a small creature. You can also tap X near the end of each swing to go straight into the next.
+2. **Draw and release.** Aim at a tree and press R2. Arrows stop at cover. It takes a moment to draw the string. Turn toward your target before you let the arrow go.
+3. **Kindle.** Press R1 with any weapon ready. A spark takes 20 mana. Blue on the meter is the mana you have left. Let it refill as you move.
+
+![Practicing Sunfall](shots/sunfall.png)
+![Drawing the bow](shots/draw.png)
+
+## What to do when something sees you
+
+Watch the copper marks on the ground. The gold line under your opponent's health fills as the blow approaches.
+
+* Move the left stick sideways and tap B to dodge. Without a direction you'll hop back. Save about a quarter of the green bar for this.
+* Hold L1 to block. If you raise your guard just before the hit, listen for a bell. Tap X for a counter, even if you're holding a bow.
+* If the floor itself lights up in a ring, jump as the wave approaches. You have time to land before the next one.
+
+Story difficulty gives you extra time to guard. Change the difficulty or aim assistance from Start, Settings. If Ivi brings you home, your pack comes too.
+
+## Working at the forge
+
+After getting your weapons, visit Talla again. Take along some coins and sky glass. Vico sells glass, or look for it on the old roads.
+
+| Weapon | Cost | Benefit |
+| --- | --- | --- |
+| Sunsteel | 15 coins | 9 extra damage |
+| Ash bow | 12 coins and 1 glass | 6 extra damage and faster follow-up shots |
+| Spark staff | 17 coins and 1 glass | 4 extra damage and 15 mana per spark |
+
+## At the keyboard
+
+Use WASD and the mouse. Left click or X attacks, right click or C shoots, R casts and F guards. Shift runs, Space jumps and Q dodges. E or Enter confirms. Tab opens the journal. In the journal, use arrows to browse, X for moves, F and R to turn, Space for slow motion and Q to return. Escape pauses.
+
+[Return to the world guide](../README.md)

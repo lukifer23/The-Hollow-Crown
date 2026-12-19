@@ -28,17 +28,30 @@ typedef struct {
 } Enemy;
 typedef struct {
     int owner, weapon, damage;
-    float x, z, dx, dz, left;
+    float x, z, dx, dz, left, launch, rise;
 } Missile;
 typedef struct {
     int life, strength;
     float x, z, height;
     Color color;
 } Impact;
+enum { SWEEP_OUT, SWEEP_BACK, SUNFALL, RIPOSTE, DRAW_BOW, KINDLE, FORMS };
 typedef struct {
+    const char *name;
+    int duration, contact, through, bonus;
+} Technique;
+extern const Technique forms[FORMS];
+typedef struct {
+    int form, next, window;
+    int queued, buffer, counter;
+    unsigned struck;
+} Sequence;
+typedef struct {
+    Sequence action;
     Missile shots[PROJECTILES];
     Impact sparks[IMPACTS];
     int spark, parry, focus, conflict, searches;
+    int impactTime, amount, lastTarget, lastForm, hurtTime;
 } Fight;
 bool walkableLine(int area, Point from, Point to, float radius);
 bool nextStep(int area, Point from, Point to, float radius, Point *out);

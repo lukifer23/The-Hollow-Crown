@@ -1,6 +1,7 @@
 #include "game.h"
-const Weapon gear[] = {
-    {SWORD, 19, 3, "Sunsteel"}, {BOW, 14, 16, "Ash bow"}, {STAFF, 24, 12, "Spark staff"}};
+const Weapon gear[] = {{SWORD, 19, 3, "Sunsteel", 0, 0},
+                       {BOW, 14, 16, "Ash bow", .99f, 1.35f},
+                       {STAFF, 24, 12, "Spark staff", 1.642f, 1.34f}};
 const Weapon *weapon(int id) {
     for (int i = 0; i < 3; i++)
         if (gear[i].id == id)
@@ -46,7 +47,9 @@ void enter(Game *g, int area, float x, float z) {
     g->p.yaw = g->face = area ? 0 : PI;
     g->pitch = .20f;
     g->vy = g->y = 0;
-    g->dodge = g->attack = g->cool = 0;
+    g->gait = (Locomotion){0};
+    g->stride = 0;
+    g->dodge = g->attack = g->cool = g->shield = 0;
     g->invul = 70;
     placeWildlife(g);
     g->save = 1;

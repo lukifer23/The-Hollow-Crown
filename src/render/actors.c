@@ -146,7 +146,20 @@ void scene(Game *g) {
         pitch = .17;
     }
     float facing = g->face;
+    if (g->page == MOVES) {
+        demonstration(g);
+        return;
+    }
     if (fittingRoom(g)) {
+        if (packView(g)) {
+            eye = (V){0, 1.649f, -3.544f};
+            yaw = 0;
+            pitch = .137f;
+            day = 1;
+            traveler(g, (V){0}, PI - .42f + g->spin);
+            stats.actors = 1;
+            return;
+        }
         eye = g->closeUp ? (V){0, 1.641f, -1.73f} : (V){0, 1.411f, -2.785f};
         yaw = 0;
         pitch = .145f;

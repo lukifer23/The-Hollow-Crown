@@ -1,0 +1,139 @@
+#include "pilot.h"
+
+static Game settled(int id) {
+    Game g = {.opt = {.mode = 1, .assist = 0}};
+    resume(&g, (Save){.hp = 100,
+                      .flags = ARMED | OPEN,
+                      .puzzle = 3,
+                      .weapon = id,
+                      .area = VAULT,
+                      .x = 2,
+                      .z = 3.5f});
+    g.invul = 0;
+    g.enemy[BRASS_KEEPER] = (Enemy){.hp = 145, .x = 2, .z = 5.8f, .wait = 600};
+    return g;
+}
+static void advance(Game *g, int n) {
+    for (int j = 0; j < n; j++)
+        step(g, (Cmd){0});
+}
+static void swordCheck(void) {
+    Game r = settled(SWORD);
+    Enemy *e = r.enemy + BRASS_KEEPER;
+    // A very short press. Contact is in the middle of the crosscut.
+    step(&r, (Cmd){.hit = X});
+    assert(r.attack == forms[SWEEP_OUT].duration && r.fight.action.form == SWEEP_OUT);
+    advance(&r, 7);
+    assert(e->hp == 145);
+    advance(&r, 1);
+    assert(e->hp == 126 && r.p.blades == 2);
+    advance(&r, 11);
+    step(&r, (Cmd){.hit = X});
+    assert(r.fight.action.buffer);
+    advance(&r, 6);
+    assert(r.attack && r.fight.action.form == SWEEP_BACK);
+    advance(&r, 12);
+    assert(e->hp == 104 && r.p.blades == 4);
+    step(&r, (Cmd){.hit = X});
+    advance(&r, 9);
+    assert(r.attack == forms[SUNFALL].duration && r.fight.action.form == SUNFALL);
+    advance(&r, 60);
+    assert(!r.attack && e->hp == 73 && r.p.blades == 6);
+    step(&r, (Cmd){.hit = X});
+    assert(r.fight.action.form == SWEEP_OUT);
+
+    // Hold through the entire set and idle through the timeout.
+    r = settled(SWORD);
+    for (int i = 0; i < 79; ++i)
+        step(&r, (Cmd){.held = X});
+    assert(r.p.blades == 6 && e->hp == 73);
+    advance(&r, 35);
+    step(&r, (Cmd){.hit = X});
+    advance(&r, 58);
+    assert(e->hp == 52 && !r.fight.action.window);
+
+    r = settled(SWORD);
+    e->x = .217f;
+    e->z = 4.265f;
+    step(&r, (Cmd){.hit = X});
+    advance(&r, 9);
+    assert(e->hp == 145);
+    advance(&r, 2);
+    assert(e->hp == 126);
+    r = settled(SWORD);
+    e->z = 1.6f;
+    step(&r, (Cmd){.hit = X});
+    advance(&r, 20);
+    assert(e->hp == 145);
+    r = settled(SWORD);
+    step(&r, (Cmd){.hit = X});
+    advance(&r, 7);
+    step(&r, (Cmd){.hit = B, .x = -1});
+    assert(r.gait.queueDodge && !r.dodge);
+    advance(&r, 4);
+    assert(r.dodge && !r.attack && r.energy <= 76 && r.dashX < -.99f);
+
+    r = settled(BOW);
+    e->wait = 0;
+    e->wind = 1;
+    e->aim = PI;
+    step(&r, (Cmd){.hit = L, .held = L});
+    assert(r.fight.action.counter);
+    step(&r, (Cmd){.hit = X, .held = L | X});
+    assert(!r.shield && r.attackId == SWORD && r.fight.action.form == RIPOSTE);
+    advance(&r, 15);
+    assert(e->hp == 109 && !r.fight.action.counter && r.p.weapon == BOW);
+}
+
+static void firingCheck(int id) {
+    Game r = settled(id);
+    r.enemy[BRASS_KEEPER].z = 11;
+    step(&r, (Cmd){.hit = X});
+    int wind = forms[r.fight.action.form].contact;
+    advance(&r, wind - 1);
+    Missile *b = r.fight.shots;
+    assert(b->left == 0);
+    step(&r, (Cmd){0});
+    const Weapon *w = weapon(id);
+    assert(b->left > 0 && fabsf(b->z - r.p.z - w->release) < .0001f && !b->launch);
+    assert(fabsf(b->left + w->release - w->reach) < .0001f);
+    advance(&r, 30);
+    assert(b->left <= 0 && r.enemy[BRASS_KEEPER].hp == 145 - w->damage);
+    for (int k = 1; k < PROJECTILES; k++)
+        assert(!r.fight.shots[k].left);
+    r = settled(id);
+    r.enemy[BRASS_KEEPER].x = r.p.x = 6;
+    r.p.z = 3.9f;
+    assert(!solid(VAULT, 6, 3.9f, .32));
+    step(&r, (Cmd){.hit = X});
+    advance(&r, 35);
+    assert(!b->left && r.enemy[BRASS_KEEPER].hp == 145);
+}
+
+void fencingChecks(void) {
+    swordCheck();
+    firingCheck(BOW);
+    firingCheck(STAFF);
+    Game r = settled(SWORD);
+    int hp = r.enemy[BRASS_KEEPER].hp;
+    step(&r, (Cmd){.hit = SELECT});
+    step(&r, (Cmd){.hit = RIGHT});
+    step(&r, (Cmd){.hit = DOWN});
+    step(&r, (Cmd){.hit = X});
+    assert(r.page == MOVES && r.lesson.form == DRAW_BOW);
+    step(&r, (Cmd){.hit = Y});
+    assert(r.lesson.slow);
+    for (int i = 0; i <= FORMS; ++i) {
+        advance(&r, 234);
+        step(&r, (Cmd){.hit = LEFT, .held = R});
+    }
+    assert(r.spin != 0 && r.lesson.form == DRAW_BOW && r.mana == 100 && r.energy == 100 &&
+           r.enemy[BRASS_KEEPER].hp == hp && r.p.weapon == SWORD && !r.attack && !r.p.blades);
+    step(&r, (Cmd){.hit = B});
+    assert(!r.spin && r.row == 1 && r.page == BOOK);
+    step(&r, (Cmd){.hit = A});
+    step(&r, (Cmd){.hit = B});
+    assert(r.p.weapon == BOW && r.page == PLAY);
+    puts("PASS directional cut windows, buffered chain, riposte, release, close cover and move "
+         "guide");
+}

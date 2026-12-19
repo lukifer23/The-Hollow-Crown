@@ -75,6 +75,13 @@ static Foot placement(const Pose *p, int sign) {
         z -= sign * .159f;
         facing += sign * .17f;
     }
+    if (p->attacking && !p->airborne) {
+        float opening = clamp(p->arms.sink * 7, 0, 1) * (1 - strength);
+        float lead = p->weapon == BOW ? -1.f : 1.f;
+        x += sign * .09f * opening;
+        z += sign * .226f * lead * opening;
+        facing += sign * .226f * opening;
+    }
     x += sinf(p->direction) * sweep * strength;
     z += cosf(p->direction) * sweep * strength;
     height *= strength;

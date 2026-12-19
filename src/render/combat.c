@@ -57,9 +57,9 @@ static void warning(int area, const Enemy *e, int kind) {
         }
     }
 }
-static void projectile(int area, const Missile *b) {
+void projectile(float base, const Missile *b) {
     float x = b->x, z = b->z;
-    float h = surface(area, x, z) + 1.23f;
+    float h = base + 1.23f + b->rise;
     V tip = {x, h, z};
     if (b->weapon == BOW) {
         V end = {x - .914f * b->dx, h, z - .914f * b->dz};
@@ -111,8 +111,10 @@ void foes(Game *g) {
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)
-        if (g->fight.shots[i].left > 0)
-            projectile(a, g->fight.shots + i);
+        if (g->fight.shots[i].left > 0) {
+            const Missile *b = g->fight.shots + i;
+            projectile(surface(a, b->x, b->z), b);
+        }
     for (int i = 0; i < IMPACTS; i++)
         if (g->fight.sparks[i].life > 0)
             burst(a, g->fight.sparks + i);
@@ -132,6 +134,13 @@ void danger(const Game *g) {
     label(-320, 59, 0, e->wind ? GOLD : CREAM, "%s", message);
     rect(222, 89, 196, 6, 0x523048, 255);
     rect(222, 89, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
+    const Fight *f = &g->fight;
+    if (f->impactTime && f->lastTarget == id) {
+        const char *name = forms[f->lastForm].name;
+        int rise = (33 - f->impactTime) / 6;
+        rect(438, 63 - rise, 184, 34, INK, 218);
+        label(-530, 68 - rise, 0, TEAL, "%s    %d", name, f->amount);
+    }
     if (e->wind) {
         int n = (e->pulse ? 72 : species[def->kind].windup) + (g->opt.mode == 0 ? 12 : 0);
         rect(211, 102, 218 * (n - e->wind) / n, 4, GOLD, 255);

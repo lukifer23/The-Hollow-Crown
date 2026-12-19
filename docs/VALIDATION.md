@@ -124,3 +124,9 @@ Checked 432 traveler and 28 resident poses, with a peak of 2,100 triangles in th
 On the [half-refresh replay](../benchmarks/desktop/0.10-snow-half.csv.gz), with the same CPU list (two sibling hardware threads) and PACE=--half, play intervals were 36.278/36.494/36.929/2713.133 ms and transitions were 36.278/36.346/36.818/36.818 ms. Three play frames spent 2.58 to 2.71 seconds in drawing. None included a save or area change. The stalls warrant a separate driver and scheduling investigation.
 
 The [synchronized comparison](../benchmarks/desktop/0.10-snow-half-sync.csv.gz) used the same inputs with SYNC_GPU=1 and PACE=--half. Play measured 36.278/36.681/37.001/37.626 ms and transitions 36.278/36.705/37.235/37.235 ms. The additional glFinish wait measured 1.806/2.381/3.497/4.055 ms across all frames, with 135,472 KiB peak RSS. That run did not reproduce the stalls. A single comparison cannot identify their cause. Ordinary play never forces this wait.
+
+## 0.11 Weapons and handling
+
+Linux, ASan/UBSan, ARM emulation, ELF and package checks passed. Automated combat checked a single edge press, held and buffered three-hit chains, timeout, late side contact, a miss behind the traveler, dodge direction retained during recovery, countering with a bow equipped, projectile release, damage and adjacent cover. The seven move views left the live fight unchanged. Tests capture distinct weapon previews, a sword strike, bow draw and cast. The pose run peaked at 2,342 triangles after simplifying the quiver and shield. The initial effect on a thrust ran outside the intended reach and was trimmed.
+
+Reviewed the 640×480 game captures in the pack, from several angles in the guide and during the hunt. Moved the pack camera, changed the grip for inspection and joined the light trail to the weapon tip. Controller feel and feedback still need physical playtesting.

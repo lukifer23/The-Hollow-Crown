@@ -125,7 +125,6 @@ void traveler(const Game *g, V feet, float angle) {
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
                              complexions[g->p.skin], 0xffbb4b};
     dyes(&r, &playerLook, coats[g->p.coat]);
-    float swing = g->attack ? sinf(g->attack * PI / 16) : 0;
     Pose p = {.role = -1,
               .stride = g->stride,
               .speed = g->gait.speed,
@@ -137,10 +136,11 @@ void traveler(const Game *g, V feet, float angle) {
               .look = clamp(remainderf(g->p.yaw - angle, 2 * PI), -.69f, .69f) * .381f,
               .phase = g->walk,
               .breath = sinf(g->poseTime * .039f),
-              .turn = -.44f * swing,
               .lean = .212f * g->stride,
               .guard = g->shield,
-              .attack = swing,
+              .attacking = g->attack > 0,
+              .form = g->fight.action.form,
+              .age = forms[g->fight.action.form].duration - g->attack,
               .weapon = g->attack ? g->attackId : g->p.weapon};
     if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
         float speed = fminf(1, g->stride);
@@ -167,7 +167,7 @@ void traveler(const Game *g, V feet, float angle) {
         p.vertical = g->vy;
         p.lean = .079f - .039f * g->vy;
     }
-    if (!p.seated && !p.skating && !p.airborne && !fittingRoom(g))
+    if (!p.seated && !p.skating && !p.airborne && !fittingRoom(g) && g->page != MOVES)
         p.grade = footing(g->p.area, g->p.x, g->p.z, angle, .792f);
     if (fittingRoom(g)) {
         p = (Pose){.role = -1, .display = true, .elapsed = p.elapsed, .breath = p.breath};
@@ -176,6 +176,20 @@ void traveler(const Game *g, V feet, float angle) {
         p.turn = -.1f;
         p.roll = -.035f;
         p.stride = p.lean = p.lift = 0;
+        if (packView(g)) {
+            p.weapon = gear[g->row].id;
+            p.turn = 0;
+            p.roll = -.014f;
+        }
+    }
+    if (p.weapon || p.guard)
+        wield(&p);
+    if (g->fight.hurtTime && g->page == PLAY && !p.evading && !p.seated) {
+        float recoil = sinf(PI * sqrtf(1 - g->fight.hurtTime / 18.f));
+        p.lean -= .294f * recoil;
+        p.roll += .134f * recoil;
+        p.lift -= .074f * recoil;
+        p.nod -= .217f * recoil;
     }
     skeleton(&r, &playerLook, feet, angle, p);
     body(&r, p.display ? &townNear : &townField, false, g->p.style != 2);
@@ -193,5 +207,6 @@ void traveler(const Game *g, V feet, float angle) {
             limb(palm, rein, .016f, .022f, 4, 0x58303b);
         }
     }
-    dressHands(&r, p, g->p.flags & FORGED);
+    if (p.weapon || p.guard)
+        dressHands(&r, &p, improved(&g->p, p.weapon));
 }

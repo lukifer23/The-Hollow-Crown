@@ -38,6 +38,19 @@ static bool gesture(Joint *j, const Pose *p, int k) {
     return false;
 }
 
+static float along(V axis, V delta) {
+    return axis.x * delta.x + axis.y * delta.y + axis.z * delta.z;
+}
+static void weaponArm(Joint *j, const Pose *p, int k) {
+    const Joint *chest = j + RIBS;
+    V to = transform(j + WAIST, k ? p->arms.right : p->arms.left);
+    V delta = addV(to, scaleV(chest->pos, -1));
+    V target = {along(chest->x, delta), along(chest->y, delta), along(chest->z, delta)};
+    float s = k ? 1 : -1, draw = p->weapon == BOW && k ? p->arms.charge : 0;
+    V pole = {s * (.69f + draw * .63f), -.94f + draw * .82f, -.56f};
+    reachHand(j, k, target, pole, s * (.07f + .27f * draw));
+}
+
 void poseArms(Joint *j, const Pose *p, float step) {
     for (int k = 0; k < 2; k++) {
         int s = k ? 1 : -1;
@@ -47,6 +60,13 @@ void poseArms(Joint *j, const Pose *p, float step) {
         float low = -.212f - .743f * p->stride - .18f * fabsf(swing);
         float out = s * (.12f + .08f * p->stride + .019f * p->breath);
         float twist = -s * .09f;
+        if (p->weapon || p->guard) {
+            bool right = k != 0;
+            if (p->guard || p->attacking || (right ? p->weapon != BOW : p->weapon == BOW)) {
+                weaponArm(j, p, k);
+                continue;
+            }
+        }
         if (gesture(j, p, k))
             continue;
         if (p->skating) {
@@ -73,30 +93,6 @@ void poseArms(Joint *j, const Pose *p, float step) {
         } else if (p->role == PIP) {
             high = .156f;
             low = -.967f;
-        }
-        if (k && !p->attack && (p->weapon == BOW || p->weapon == STAFF)) {
-            reachHand(j, k, (V){.434f, .984f + .056f * swing, .273f}, (V){.525f, -.636f, -1}, .09f);
-            continue;
-        }
-        if (p->weapon == BOW && p->attack > 0) {
-            high = -1.372f;
-            twist = s * -.345f;
-            out = .046f * s;
-            low = k ? -1.11f * p->attack : -.079f;
-        } else if (k && p->attack > 0) {
-            high = -1.7f * p->attack;
-            twist = p->weapon == SWORD ? -.86f * p->attack : -.19f * p->attack;
-            low = -.23f * p->attack;
-            out += .39f * p->attack;
-        } else if (k && p->weapon) {
-            high = .054f + .246f * swing;
-            low = -.29f - .26f * p->stride;
-            out = .22f;
-        }
-        if (!k && p->guard) {
-            high = -.72f;
-            low = -.718f;
-            twist = .417f;
         }
         rotateJoint(j + ARM_L + k, j + RIBS, (V){x, 1.216f, 0}, high, twist, out);
         rotateJoint(j + ELBOW_L + k, j + ARM_L + k, (V){x, .963f, 0}, low, 0, 0);

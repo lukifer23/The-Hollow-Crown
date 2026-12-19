@@ -8,9 +8,11 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Watch the White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.10** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.11** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
+
+[Read the traveler's guide to weapons, controls and upgrades](docs/TRAVELERS_GUIDE.md)
 
 ## Play the development preview
 
@@ -32,7 +34,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Plan your trip
 
-Use Left and Right in the journal to switch between quests, gear, skills and Friends. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare and equip it. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
+Use Left and Right in the journal to switch between quests, gear, skills and Friends. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare it on your traveler. X opens the move guide and A equips the weapon. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
 
 Vico trades by the striped awning. Press Left or Right at the stall to buy or sell. At the Copper Kettle, walk to the fire to brew tea, prepare honey cordial or cook a trout supper. Gather wild honey and blue sky glass or buy them with coins. Ask Talla about upgrades after collecting your gear.
 
@@ -84,6 +86,11 @@ The mill at Bellwater has started counting backwards. Find Orla on the east bank
 
 ## The wildwood
 
+Hold X for three sword strikes. The last can stun smaller opponents. After a perfectly timed guard, tap X for an immediate counter. In the pack's move guide, use Left or Right to change moves, Y to slow them down and the shoulders to rotate the view.
+
+![Viewing Sunsteel](docs/shots/steel.png)
+![The third strike](docs/shots/sunfall.png)
+
 The stone hound hunts on the road. Follow the copper line on the ground and dodge sideways before it strikes. Hold L1 or F to block. Time your guard just before impact to stun an attacker. Shoot the glasswing from cover and listen for the millstone imp near the old cache. Arrows and spells stop at trees, rocks and stone pillars. Steady camera in Settings disables the extra lift during close fights.
 
 ![Dodging the stone hound](docs/shots/dodge.png)
@@ -120,7 +127,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.10 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.11 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -140,6 +147,7 @@ python3 tools/tour.py --route ride --out build/ride
 python3 tools/tour.py --route wild --out build/wild
 python3 tools/tour.py --route river --out build/river
 python3 tools/looks.py --close
+python3 tools/moves.py pack cut sun draw cast guard
 python3 tools/tour.py --route snow --out build/snow
 ROUTE=snow WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264

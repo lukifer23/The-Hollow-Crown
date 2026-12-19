@@ -33,10 +33,20 @@ typedef struct {
     Color hair, skin, scarf;
 } Look;
 
+// Hand goals in pelvis space keep the grip and the opposing hand in
+// agreement as the chest turns through the arc of a strike.
+typedef struct {
+    V right, left;
+    float turn, lean, sink;
+    float yaw, bend, roll, charge;
+} GuardPose;
 typedef struct {
     float stride, phase, speed, lift, roll, lean, turn, look, breath;
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
-    float attack, gesture;
+    float gesture;
+    int form, age;
+    bool attacking;
+    GuardPose arms;
     int weapon, role;
     Point grade;
     bool guard, seated, skating, airborne, display, talking, evading;
@@ -51,4 +61,6 @@ void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V t
               float length);
 void reachHand(Joint *j, int k, V target, V pole, float wrist);
 void poseArms(Joint *j, const Pose *p, float step);
-void dressHands(const Rig *r, Pose pose, bool sharp);
+void wield(Pose *pose);
+GuardPose sampleStrike(int form, float t);
+void dressHands(const Rig *r, const Pose *pose, bool improved);

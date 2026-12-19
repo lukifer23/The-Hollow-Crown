@@ -24,9 +24,10 @@
     F(GetIntegerv)                                                                                 \
     F(GetShaderPrecisionFormat)                                                                    \
     F(GetError)                                                                                    \
-    F(GenBuffers) F(BindBuffer) F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture)      \
-        F(TexImage2D) F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer)                       \
-            F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage) \
+    F(GenBuffers)                                                                                  \
+    F(BindBuffer) F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D)      \
+        F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)             \
+            F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)                         \
                 F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport) F(ClearColor)     \
                     F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray)                       \
                         F(DisableVertexAttribArray) F(VertexAttribPointer) F(DrawArrays)           \
@@ -463,7 +464,7 @@ bool frame(Game *g) {
     if (fitting) {
         sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
         flush(windowTex, 0);
-    } else if (outside(a)) {
+    } else if (outside(a) || g->page == MOVES) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .263f + pitch * .60f, .21, .806,
                shade(0xffffff, .35f + day * .65f), 255);
         flush(skytex, 0);
@@ -482,7 +483,7 @@ bool frame(Game *g) {
     }
     float s = sinf(yaw), c = cosf(yaw);
     Enable(GL_DEPTH_TEST);
-    if (!fitting) {
+    if (!fitting && g->page != MOVES) {
         BindBuffer(GL_ARRAY_BUFFER, outside(a) ? land : inside);
         VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);

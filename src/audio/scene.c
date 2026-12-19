@@ -57,7 +57,7 @@ Soundscape listenTo(const Game *g) {
         s.theme = a == VAULT ? M_BOSS : M_CHASE;
     if (g->page == CARILLON)
         s.music = 0;
-    if (g->page == TALK || g->page == BOOK || g->page == PAUSE)
+    if (g->page == TALK || g->page == BOOK || g->page == MOVES || g->page == PAUSE)
         s.music *= .65f;
     return s;
 }

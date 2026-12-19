@@ -28,6 +28,8 @@ static void bounds(void) {
     float low = FLT_MAX, high = -FLT_MAX;
     for (int i = 0; i < nv; i++) {
         Vertex v = verts[i];
+        if (fabsf(v.x) >= 3 || fabsf(v.z) >= 3 || fabsf(v.y) >= 4)
+            fprintf(stderr, "bad pose %d vertex %d %.3f %.3f %.3f\n", poseIndex, i, v.x, v.y, v.z);
         assert(fabsf(v.x) < 3 && fabsf(v.z) < 3 && fabsf(v.y) < 4);
         low = fminf(low, v.y);
         high = fmaxf(high, v.y);
@@ -124,7 +126,12 @@ int main(void) {
             g.p.skin = (i / 5) % SKIN_TONES;
             g.p.weapon = gear[w].id;
             g.attackId = g.p.weapon;
-            g.attack = i < 72 ? i % 16 : 0;
+            g.fight.action.form = w == 1 ? DRAW_BOW : w == 2 ? KINDLE : i / 18;
+            if (i >= 72)
+                g.fight.action.form = 0;
+            g.attack = i < 72 ? forms[g.fight.action.form].duration - (i % 18) : 0;
+            g.p.upgrades = i % 2 ? 3 : 0;
+            g.p.flags = i % 2 ? FORGED : 0;
             g.dodge = i >= 72 && i < 88 ? i % 16 : 0;
             g.shield = i > 115;
             g.stride = 1.19f;

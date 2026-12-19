@@ -25,8 +25,13 @@ bool frame(Game *g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game *g);
+static inline bool packView(const Game *g) {
+    return g->page == BOOK && g->bookTab == PACK && g->p.weapon;
+}
+void demonstration(const Game *g);
+void projectile(float ground,const Missile *b);
 static inline bool fittingRoom(const Game *g) {
-    return g->page == CREATE || g->page == DRESSING;
+    return g->page == CREATE || g->page == DRESSING || packView(g);
 }
 void fishingScene(const Game *g);
 void fishingHud(Game *g);

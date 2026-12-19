@@ -1,0 +1,173 @@
+#include "humanoid.h"
+
+// Keys are at simulation ticks. The palm positions, shoulder turn, forward
+// lean and lowering of the hips lead the orientation of the weapon.
+typedef struct {
+    int tick;
+    GuardPose pose;
+} Key;
+#define IDLE {{.414, .822, .24}, {-.36, .72, .104}, -.04, 0, 0, .389, .357, -1.02, 0}
+#define ASH {{.36, .72, .104}, {-.391, .904, .236}, .06, 0, 0, -.169, .01, .399, 0}
+#define RILL {{.432, .96, .217}, {-.36, .72, .104}, -.06, 0, 0, 0, .096, -.189, 0}
+// clang-format off
+static const Key crosscut[] = {
+    {0, IDLE},
+    {5, {{.59,1.334,.124},{-.281,1.008,.51}, .61,-.095,.053, 1.93,-.714,-.468,0}},
+    {7, {{.61,1.276,.367},{-.51,.862,.273}, .19,.057,.081, 1.112,-.204,-.316,0}},
+    {9, {{.246,1.17,.649},{-.618,.963,-.179}, -.338,.186,.14, -.112,.026,-.25,0}},
+    {12,{{-.208,.942,.469},{-.36,1.08,-.486}, -.967,.269,.147,-1.42,.244,-.2,0}},
+    {16,{{-.154,.924,.42},{-.338,.847,-.328},-.621,.14,.095,-1.562,.365,-.8,0}},
+    {22,IDLE}
+};
+static const Key backhand[] = {
+    {0,IDLE},
+    {4, {{-.123,.862,.456},{-.41,1.004,-.279},-.687,.224,.129,-1.675,.411,.416,0}},
+    {6, {{-.067,.914,.591},{-.452,.918,-.261},-.549,.186,.117,-1.063,.216,.521,0}},
+    {8, {{.228,1.101,.592},{-.62,.93,-.064},-.164,.122,.096,.014,-.287,.543,0}},
+    {11,{{.683,1.341,.186},{-.388,.916,.356},.543,-.125,.041,1.463,-.732,.434,0}},
+    {14,{{.612,1.303,.102},{-.352,.796,.319},.51,-.096,.012,1.863,-.87,-.226,0}},
+    {19,IDLE}
+};
+static const Key overhead[] = {
+    {0,IDLE},
+    {6, {{.558,1.56,.194},{-.392,1.083,.374}, .452,-.092,.068,1.01,-1.596,-1.081,0}},
+    {10,{{.37,1.728,.115},{-.472,1.344,.312}, .395,-.206,.057,.496,-2.224,-1.328,.5}},
+    {12,{{.287,1.496,.507},{-.572,1.011,.03}, .154,.101,.119,.198,-1.12,-1.256,.74}},
+    {14,{{.213,.819,.603},{-.58,.892,-.261},-.342,.432,.197,-.038,.255,-1.41,1}},
+    {17,{{.185,.652,.59},{-.444,1.021,-.396},-.502,.556,.226,-.146,.288,-1.381,.37}},
+    {22,{{.312,.73,.493},{-.44,.834,-.13},-.23,.266,.136,.051,.268,-1.206,0}},
+    {29,IDLE}
+};
+static const Key reply[] = {
+    {0,{{.565,.913,.167},{-.116,1.118,.479},.245,.034,.046, .858,.024,-.98,0}},
+    {3,{{.622,1.094,-.06},{-.034,1.111,.516},.554,-.07,.109,.252,-.09,-.568,0}},
+    {6,{{.086,1.164,.776},{-.574,1.064,-.266},-.924,.286,.169,-.032,.045,-.14,1}},
+    {10,{{.012,1.16,.794},{-.4,1.12,-.551},-.993,.325,.19,.035,.056,-.32,.46}},
+    {15,{{.228,.931,.486},{-.49,.816,-.2},-.37,.13,.093,.222,.087,-.743,0}},
+    {23,IDLE}
+};
+static const Key archery[] = {
+    {0,ASH},
+    {4,{{.357,1.377,.086},{-.259,1.106,.408},.368,-.03,.015,.108,.052,.373,0}},
+    {7,{{.136,1.336,.331},{-.127,1.291,.539},.604,-.011,.049,-.023,.085,.187,.075}},
+    {13,{{.176,1.398,.216},{.049,1.336,.708},.841,.013,.081,-.079,.031,.115,1}},
+    {15,{{.176,1.398,.216},{.049,1.336,.708},.841,.013,.081,-.079,.031,.115,1}},
+    {17,{{.366,1.379,-.061},{.028,1.328,.68},.993,-.042,.073,-.12,.116,.183,.02}},
+    {20,{{.435,1.235,-.184},{-.151,1.285,.576},.764,-.064,.064,-.248,.145,.291,0}},
+    {27,ASH}
+};
+static const Key spark[] = {
+    {0,RILL},
+    {5,{{.606,1.283,.219},{-.091,1.048,.433},.396,-.079,.046,.671,-.368,-.244,.45}},
+    {10,{{.534,1.327,-.099},{-.01,1.279,.526},.641,-.134,.093,.074,-.736,-.208,1}},
+    {13,{{.106,1.252,.654},{-.466,.965,-.239},-.638,.254,.117,-.048,1.246,-.076,1}},
+    {16,{{.124,1.112,.716},{-.588,1.027,-.107},-.742,.37,.159,-.086,1.511,-.099,.37}},
+    {21,{{.323,1.086,.566},{-.431,.833,.034},-.362,.23,.105,.17,.733,-.152,0}},
+    {30,RILL}
+};
+// clang-format on
+
+// Monotone cubic tangents keep the sword clear of the ground and let a
+// contact or release key be passed at speed.
+static float rate(float before, float after) {
+    return before * after > 0 ? (2 * before * after) / (before + after) : 0;
+}
+typedef struct {
+    float h, h0, h1, w, w0, w1;
+} Curve;
+static float tween(Curve k, float a, float b, float c, float d) {
+    float m = (c - b) / k.h;
+    return b + (c - b) * k.w + k.w0 * rate((b - a) / k.h0, m) + k.w1 * rate(m, (d - c) / k.h1);
+}
+GuardPose sampleStrike(int form, float t) {
+    static const struct {
+        const Key *keys;
+        int count;
+    } choices[] = {{crosscut, COUNT(crosscut)}, {backhand, COUNT(backhand)},
+                   {overhead, COUNT(overhead)}, {reply, COUNT(reply)},
+                   {archery, COUNT(archery)},   {spark, COUNT(spark)}};
+    _Static_assert(COUNT(choices) == FORMS, "one key set for each move");
+    const Key *keys = choices[form].keys;
+    int n = choices[form].count, i = 0;
+    if (t <= 0)
+        return keys[0].pose;
+    if (t >= keys[n - 1].tick)
+        return keys[n - 1].pose;
+    while (keys[i + 1].tick < t)
+        i++;
+    const Key *b = keys + i, *a = i ? b - 1 : b, *c = b + 1, *d = i + 2 < n ? c + 1 : c;
+    float h = c->tick - b->tick, u = (t - b->tick) / h;
+    Curve k = {h,
+               fmaxf(1, b->tick - a->tick),
+               fmaxf(1, d->tick - c->tick),
+               u * u * (3 - 2 * u),
+               h * u * (1 - u) * (1 - u),
+               h * u * u * (u - 1)};
+#define CHANNEL(field) tween(k, a->pose.field, b->pose.field, c->pose.field, d->pose.field)
+    GuardPose result = {{CHANNEL(right.x), CHANNEL(right.y), CHANNEL(right.z)},
+                        {CHANNEL(left.x), CHANNEL(left.y), CHANNEL(left.z)},
+                        CHANNEL(turn),
+                        CHANNEL(lean),
+                        CHANNEL(sink),
+                        CHANNEL(yaw),
+                        CHANNEL(bend),
+                        CHANNEL(roll),
+                        CHANNEL(charge)};
+#undef CHANNEL
+    return result;
+}
+
+void wield(Pose *p) {
+    GuardPose a = p->weapon == BOW     ? (GuardPose)ASH
+                  : p->weapon == STAFF ? (GuardPose)RILL
+                                       : (GuardPose)IDLE;
+    float step = p->stride * cosf(p->phase - .372f * PI);
+    if (p->attacking) {
+        a = sampleStrike(p->form, p->age);
+        p->look *= .36f;
+        p->lean *= .37f;
+        p->turnSpeed *= .56f;
+    } else if (p->guard) {
+        a = reply[0].pose;
+        a.left.x = -.109f;
+        a.left.z = .513f;
+        a.left.y += .018f * p->breath;
+        if (p->weapon == STAFF)
+            a.bend = .152f;
+    } else {
+        a.right.y += .064f * step + .016f * p->breath;
+        a.left.y -= .051f * step + .016f * p->breath;
+        a.bend += .083f * step + .016f * p->breath;
+        if (p->weapon == SWORD) {
+            a.right.z += .173f * step;
+            a.bend -= .163f * p->stride;
+            a.yaw += .472f * p->stride;
+        }
+        if (p->display) {
+            // Lift the blade beside the face to read its edge, inlay and guard.
+            if (p->weapon==SWORD) {
+                a.right=(V){.446f,.911f,.32f};
+                a.yaw=1.011f;
+                a.bend=-1.288f+.025f*p->breath;
+                a.roll=-.626f;
+            } else if (p->weapon==BOW) {
+                a.left=(V){-.462f,.951f,.242f};
+                a.bend=.025f;
+                a.roll=.146f;
+                a.yaw=-.934f;
+            } else {
+                a.right=(V){.501f,1.041f,.188f};
+                a.bend=.019f;
+            }
+        }
+        if (p->evading) {
+            a.right.y += .24f;
+            a.left.y += .184f;
+            a.bend = p->weapon == SWORD ? -.108f : .279f;
+        }
+    }
+    p->turn += a.turn;
+    p->lean += a.lean;
+    p->lift -= a.sink;
+    p->arms = a;
+}

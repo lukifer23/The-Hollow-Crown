@@ -161,12 +161,26 @@ void travel(Game *g, Cmd c) {
     } else
         x = z = 0;
     magnitude = fminf(magnitude, 1);
-    if ((c.hit & B) && g->energy >= 25 && !g->dodge && !g->attack && !p->riding && !g->y) {
+    if (m->queueDodge)
+        --m->queueDodge;
+    if ((c.hit & B) && !p->riding && !g->dodge) {
+        m->queueDodge = 7;
+        g->dashX = magnitude > .1f ? x : -sinf(p->yaw);
+        g->dashZ = magnitude > .1f ? z : -cosf(p->yaw);
+    }
+    // Recover into a defensive action as soon as the active frames end.
+    if (g->attack && ((c.held & L) || (m->queueDodge && g->energy >= 25 && !g->y))) {
+        const Technique *move = forms + g->fight.action.form;
+        if (move->duration - g->attack >= move->through) {
+            g->attack = 0;
+            g->fight.action.buffer = g->fight.action.queued = 0;
+        }
+    }
+    if (m->queueDodge && g->energy >= 25 && !g->dodge && !g->attack && !p->riding && !g->y) {
+        m->queueDodge = 0;
         g->energy -= 25;
         g->sound = RUSTLE;
         g->dodge = 16;
-        g->dashX = magnitude > .1f ? x : -sinf(p->yaw);
-        g->dashZ = magnitude > .1f ? z : -cosf(p->yaw);
     }
     if (g->energy >= 22 || !(c.held & SPRINT))
         g->tired = false;
@@ -179,7 +193,8 @@ void travel(Game *g, Cmd c) {
         x = g->dashX;
         z = g->dashZ;
         magnitude = 1;
-    } else if (!guard && (c.held & SPRINT) && magnitude > .2f && g->energy > 1 && !g->tired) {
+    } else if (!guard && !g->attack && (c.held & SPRINT) && magnitude > .2f && g->energy > 1 &&
+               !g->tired) {
         v = p->riding ? 12.4f : 7.3f;
         g->energy -= p->riding
                          ? .181f
@@ -199,6 +214,8 @@ void travel(Game *g, Cmd c) {
     m->turn += .257f * (turn / .32f - m->turn);
     if (guard && !dodging)
         v *= .52f;
+    else if (g->attack && !dodging && !g->y)
+        v *= g->attackId == SWORD ? .64f : .48f;
     jump(g, c);
     // Don't keep drifting after the player lets go near a door or ledge.
     float speed = v * magnitude;

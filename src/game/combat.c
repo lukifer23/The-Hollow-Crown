@@ -11,16 +11,31 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
         Missile *b = &g->fight.shots[i];
         if (b->left > 0)
             continue;
-        *b = (Missile){n, weaponId, power, x, z, sinf(yaw), cosf(yaw), reach};
+        const Weapon *w = weapon(weaponId);
+        *b = (Missile){n,
+                       weaponId,
+                       power,
+                       x,
+                       z,
+                       sinf(yaw),
+                       cosf(yaw),
+                       reach,
+                       w ? w->release : 0,
+                       w ? w->height - 1.23f + g->y : 0};
         g->sound = weaponId == BOW ? LOOSE : MAGIC;
         return;
     }
 }
-static void strike(Game *g, int n, int id, int amount) {
+void strike(Game *g, int n, int id, int amount) {
     Enemy *e = g->enemy + n;
     const Encounter *foe = encounters + n;
     if (!hostile(g, n))
         return;
+    Fight *f = &g->fight;
+    f->impactTime = 33;
+    f->amount = amount;
+    f->lastTarget = n;
+    f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
     e->hp -= amount;
     e->flash = 9;
     e->last = (Point){g->p.x, g->p.z};
@@ -66,7 +81,8 @@ void hurt(Game *g, int n, bool wave) {
         impact(g, g->p.x, g->p.z, 1.06, 0x8ffff6, 2);
         g->invul = 28;
         g->fight.parry = 0;
-        note(g, "Perfect guard!");
+        g->fight.action.counter = 50;
+        note(g, "Perfect guard!   X   Counter");
         return;
     }
     if (g->shield) {
@@ -81,6 +97,7 @@ void hurt(Game *g, int n, bool wave) {
         for (int j = 0; j < 5; j++)
             moveTraveler(g, dx * k, dz * k);
         g->sound = HURT;
+        g->fight.hurtTime = 17;
     }
     if (g->p.riding) {
         dismount(g);
@@ -90,120 +107,65 @@ void hurt(Game *g, int n, bool wave) {
     g->invul = 48;
 }
 
+static void projectileStep(Game *g, Missile *b, float length) {
+    const Save *p = &g->p;
+    float x = b->x + b->dx * length, z = b->z + b->dz * length;
+    if (!missileLine(p->area, b->x, b->z, x, z)) {
+        impact(g, b->x, b->z, 1.19f + b->rise, 0xffae55, 1);
+        b->left = 0;
+        return;
+    }
+    b->x = x;
+    b->z = z;
+    b->left -= length;
+    if (b->owner >= 0) {
+        if (dist(x - p->x, z - p->z) < .571f && clear(p->area, x, z, p->x, p->z)) {
+            hurt(g, b->owner, false);
+            b->left = 0;
+        }
+        return;
+    }
+    for (int j = 0; j < ENCOUNTERS; j++) {
+        if (!hostile(g, j))
+            continue;
+        Enemy *e = g->enemy + j;
+        if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
+            !clear(p->area, x, z, e->x, e->z))
+            continue;
+        strike(g, j, b->weapon, b->damage);
+        b->left = 0;
+        return;
+    }
+}
 static void projectiles(Game *g) {
-    Save *p = &g->p;
     for (int i = 0; i < PROJECTILES; i++) {
         Missile *b = &g->fight.shots[i];
         if (b->left <= 0)
             continue;
-        float speed = b->owner >= 0 ? 7.54f : b->weapon == BOW ? 32.f : 21.f;
-        float len = fminf(b->left, speed * DT);
-        float x = b->x + b->dx * len, z = b->z + b->dz * len;
-        if (!missileLine(p->area, b->x, b->z, x, z)) {
-            impact(g, b->x, b->z, 1.19f, 0xffae55, 1);
-            b->left = 0;
-            continue;
-        }
-        b->x = x;
-        b->z = z;
-        b->left -= len;
-        if (b->owner >= 0) {
-            if (dist(x - p->x, z - p->z) < .571f && clear(p->area, x, z, p->x, p->z)) {
-                hurt(g, b->owner, false);
-                b->left = 0;
-            }
-            continue;
-        }
-        for (int j = 0; j < ENCOUNTERS; j++) {
-            if (!hostile(g, j))
-                continue;
-            Enemy *e = g->enemy + j;
-            if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
-                !clear(p->area, x, z, e->x, e->z))
-                continue;
-            strike(g, j, b->weapon, b->damage);
-            b->left = 0;
-            break;
+        if (b->launch > 0) {
+            // Start the visible flight at the arrowhead or crystal, but
+            // sweep the entire reach from the body to catch close cover.
+            float length = fminf(b->left, b->launch);
+            b->launch = 0;
+            for (int j = 0; j < 4 && b->left > 0; j++)
+                projectileStep(g, b, length * .25f);
+        } else {
+            float speed = b->owner >= 0 ? 7.54f : b->weapon == BOW ? 32.f : 21.f;
+            float length = fminf(b->left, speed * DT);
+            b->rise *= 1 - length * .261f;
+            projectileStep(g, b, length);
         }
     }
 }
-static int aim(const Game *g, int id) {
-    const Save *p = &g->p;
-    float best = 1e4f;
-    int index = -1;
-    for (int i = 0; i < ENCOUNTERS; i++) {
-        if (!hostile(g, i))
-            continue;
-        const Enemy *e = g->enemy + i;
-        float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz);
-        if (d > weapon(id)->reach + .6f)
-            continue;
-        float dot = (dx * sinf(p->yaw) + dz * cosf(p->yaw)) / fmaxf(.001f, d);
-        if (dot < .19f && d > 3.5f)
-            continue;
-        float priority = d + 3.61f * (1 - dot);
-        if (priority < best && (id == SWORD ? clear(p->area, p->x, p->z, e->x, e->z)
-                                            : missileLine(p->area, p->x, p->z, e->x, e->z))) {
-            best = priority;
-            index = i;
-        }
-    }
-    return index;
-}
-static void attack(Game *g, Cmd c) {
-    Save *p = &g->p;
-    if (g->cool)
-        g->cool--;
-    if (g->attack && --g->attack == 9) {
-        int id = g->attackId;
-        const Weapon *w = weapon(id);
-        if (id != SWORD)
-            fire(g, -1, id, p->x, p->z, g->face, w->reach, damage(g, id));
-        else
-            for (int i = 0; i < ENCOUNTERS; i++) {
-                if (!hostile(g, i))
-                    continue;
-                Enemy *e = g->enemy + i;
-                float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz);
-                float dot = dx * sinf(g->face) + dz * cosf(g->face);
-                if (d <= w->reach && (d < 1 || dot > d * .15f) &&
-                    clear(p->area, p->x, p->z, e->x, e->z))
-                    strike(g, i, id, damage(g, id));
-            }
-    }
-    if (g->cool || g->dodge || g->shield || !(c.held & (X | R | SHOT)))
-        return;
-    int id = c.held & R ? STAFF : c.held & SHOT ? BOW : p->weapon;
-    if (!p->weapon) {
-        if (c.hit & (X | R | SHOT))
-            note(g, "Ask Talla for equipment");
-        return;
-    }
-    if (id == STAFF) {
-        if (g->mana < spellCost(p)) {
-            if (c.hit & (R | X))
-                note(g, "Mana is recharging");
-            return;
-        }
-        g->mana -= spellCost(p);
-    }
-    g->attackId = id;
-    g->attack = 15;
-    g->cool = weaponDelay(p, id);
-    g->sound = id == SWORD ? SWEEP : RUSTLE;
-    g->face = p->yaw;
-    int index = g->opt.assist ? aim(g, id) : -1;
-    if (index != -1) {
-        Enemy *e = g->enemy + index;
-        g->face = atan2f(e->x - p->x, e->z - p->z);
-    }
-}
-
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
     if (!outside(p->area) && p->area != VAULT)
         return true;
     Fight *f = &g->fight;
+    if (f->impactTime)
+        --f->impactTime;
+    if (f->hurtTime)
+        --f->hurtTime;
     f->focus = -1;
     f->searches = 0;
     for (int i = 0; i < IMPACTS; i++)
@@ -218,7 +180,7 @@ bool combat(Game *g, Cmd c) {
         f->parry = g->opt.mode == 0 ? 18 : 10;
     if (!g->shield)
         f->parry = 0;
-    attack(g, c);
+    attackStep(g, c);
     projectiles(g);
     float best = 1e4;
     for (int i = 0; i < ENCOUNTERS; i++) {

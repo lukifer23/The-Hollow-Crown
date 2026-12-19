@@ -61,7 +61,8 @@ enum {
     SLUICE,
     REVEAL,
     FERRY,
-    SKATING
+    SKATING,
+    MOVES
 };
 enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -278,6 +279,7 @@ typedef struct {
     int id, damage;
     float reach;
     const char *name;
+    float release, height;
 } Weapon;
 extern const Weapon gear[3];
 #include "profile.h"
@@ -327,7 +329,7 @@ typedef struct {
 } Party;
 typedef struct {
     float speed, turn, heading, push;
-    int landing, queueJump;
+    int landing, queueJump, queueDodge;
 } Locomotion;
 typedef struct {
     Locomotion gait;
@@ -349,6 +351,10 @@ typedef struct {
     Rod rod;
     Camera view;
     bool tired, closeUp;
+    struct {
+        int form, time;
+        bool slow;
+    } lesson;
     float spin;
     int poseTime, tile, hatching, speaking, wake;
     PadState pad;
@@ -417,6 +423,9 @@ void handleFriends(Game *g, Cmd c);
 void follow(Game *g);
 void populate(Game *g);
 bool hostile(const Game *g, int n);
+void attackStep(Game *g, Cmd c);
+void moveGuide(Game *g, Cmd c);
+void strike(Game *g, int enemy, int id, int amount);
 bool combat(Game *g, Cmd c);
 void advanceEnemy(Game *g, int n);
 void hurt(Game *g, int n, bool pulse);

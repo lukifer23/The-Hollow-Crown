@@ -379,6 +379,11 @@ void journalInput(Game *g, Cmd c) {
     } else if (g->bookTab == SKILLS && (h & X)) {
         g->page = FIELD_GUIDE;
         g->row = 0;
+    } else if (g->bookTab == PACK && (h & X) && g->p.weapon) {
+        g->lesson.form = g->row == 0 ? SWEEP_OUT : g->row == 1 ? DRAW_BOW : KINDLE;
+        g->lesson.time = 0;
+        g->spin = 0;
+        g->page = MOVES;
     } else if (g->bookTab == PACK && (h & Y)) {
         g->page = SUPPLIES;
         g->row = 0;

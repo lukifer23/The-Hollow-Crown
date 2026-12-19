@@ -24,6 +24,7 @@ void hushChecks(void);
 void friendsChecks(void);
 void movementChecks(void);
 void combatChecks(void);
+void fencingChecks(void);
 void wildWalk(void);
 void countWalk(void);
 void riverWalk(void);

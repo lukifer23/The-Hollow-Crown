@@ -1,52 +1,163 @@
 #include "humanoid.h"
 
-void dressHands(const Rig *r, Pose p, bool sharp) {
-    V hand = grip(r, 1);
-    Joint h;
-    rotateJoint(&h, r->pose + WAIST, (V){0, 0, 0}, .42f + .92f * p.lift - .95f * p.attack,
-                .44f - .95f * p.attack, -.07f);
-    h.pos = hand;
-#define LOCAL(x, y, z) transform(&h, (V){x, y, z})
-    if (p.weapon == SWORD) {
-        Color metal = sharp ? 0x9bedfd : 0xc7d8df;
-        limb(LOCAL(0, 0, -.22), LOCAL(0, 0, .18), .032, .035, 5, 0x663935);
-        limb(LOCAL(0, 0, -.24), LOCAL(0, 0, -.16), .056, .043, 6, 0xf0ae44);
-        limb(LOCAL(-.19, 0, .146), LOCAL(.19, 0, .146), .043, .043, 6, 0xf9b93c);
-        V a = LOCAL(-.071, 0, .16), b = LOCAL(.071, 0, .16), v = LOCAL(0, .032, .16),
-          w = LOCAL(0, -.032, .16);
-        V tip = LOCAL(0, 0, 1.19);
-        tri(a, v, tip, metal);
-        tri(v, b, tip, 0xfffde0);
-        tri(b, w, tip, metal);
-        tri(w, a, tip, 0x7aaabd);
-        if (sharp)
-            limb(LOCAL(0, .035, .18), LOCAL(0, .014, .928), .018, .007, 4, 0xffffff);
-    } else if (p.weapon == STAFF) {
-        rotateJoint(&h, r->pose + RIBS, (V){0}, p.attack * .9f, 0, -.15f);
-        h.pos = hand;
-        limb(LOCAL(0, -.64, 0), LOCAL(0, .851, 0), .031, .047, 6, 0x823d2a);
-        for (int k = -1; k <= 1; k += 2)
-            limb(LOCAL(0, .77, 0), LOCAL(.148 * k, 1.074, 0), .053, .015, 5, 0xfbae43);
-        limb(LOCAL(0, .87, 0), LOCAL(0, 1.073, 0), .01, .106, 6, 0x1cb8ce);
-        limb(LOCAL(0, 1.073, 0), LOCAL(0, 1.254, 0), .106, 0, 6, 0xadffff);
-    } else if (p.weapon == BOW) {
-        rotateJoint(&h, r->pose + RIBS, (V){0}, .131f, 0, -.324f);
-        if (p.attack)
-            hand = grip(r, 0);
-        h.pos = hand;
-        for (int k = -1; k <= 1; k += 2) {
-            V a = LOCAL(0, k * .44, .09), b = LOCAL(0, k * .719, -.19);
-            limb(hand, a, .043, .033, 5, 0xa35533);
-            limb(a, b, .036, .014, 5, 0xe89449);
-            limb(b, LOCAL(0, 0, -.19 - .39 * p.attack), .007, .007, 3, 0xffefc9);
+enum { GRIP, TIP_UP, TIP_DOWN, CASE, STONE, BUCKLER };
+enum {
+    GILT,
+    AMBER,
+    HIDE,
+    WRAP,
+    ASH_GRAIN,
+    FLETCH,
+    SUN_INK,
+    ENAMEL,
+    WHITE,
+    SHINE,
+    FACE,
+    BLUED,
+    IVORY,
+    GLINT,
+    GEMSTONE,
+    WATER,
+    PIGMENTS
+};
+#include "arsenal.h"
+
+static void plate(Rig *r, bool forged) {
+    const Color dye[] = {0xffc857,
+                         0xb9612e,
+                         0x562d32,
+                         0xad552d,
+                         0xa3522b,
+                         0xe3463d,
+                         0x252338,
+                         0x21516e,
+                         0xfffee7,
+                         0xffe296,
+                         forged ? 0x72dced : 0xcfe5ee,
+                         forged ? 0x247497 : 0x7194ac,
+                         0xffedbe,
+                         0xc6fff7,
+                         forged ? 0x42f8e9 : 0x13a7bd,
+                         0x57edf7};
+    _Static_assert(COUNT(dye) == PIGMENTS, "all armament colors");
+    paintRig(r, dye, PIGMENTS);
+}
+static void broadhead(V tail, V tip) {
+    V delta = addV(tip, scaleV(tail, -1));
+    V root = addV(tail, scaleV(delta, .84f));
+    limb(tail, root, .018f, .014f, 4, 0xffc56a);
+    limb(root, tip, .068f, 0, 4, 0xfff9dc);
+    limb(tail, addV(tail, scaleV(delta, .183f)), .049f, .02f, 4, 0xdd352f);
+}
+static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
+    Joint *h = r->pose + GRIP;
+    if (p->guard) {
+        rotateJoint(h, body->pose + CAPE, (V){0}, 0, PI, -.84f);
+        h->pos = transform(body->pose + CAPE, (V){0, 1.053f, -.449f});
+    } else
+        h->pos = grip(body, 0);
+    float draw = p->arms.charge;
+    V nock = transform(h, (V){0, .016, -.19});
+    bool pulling = p->attacking && p->age >= 7 && p->age < forms[DRAW_BOW].contact;
+    if (pulling)
+        nock = grip(body, 1);
+    for (int k = 0; k < 2; k++) {
+        Joint *tip = r->pose + (k ? TIP_UP : TIP_DOWN);
+        int s = k ? 1 : -1;
+        rotateJoint(tip, h, (V){0, s * .391f, .063f}, -s * .26f * draw, 0, 0);
+        V knot = transform(tip, (V){0, s * .682f, -.19f});
+        limb(knot, nock, .009f, .009f, 3, 0xfff3cd);
+    }
+    if (pulling) {
+        V at = transform(h, (V){.061, .049, .004});
+        V d = addV(at, scaleV(nock, -1));
+        broadhead(nock, addV(nock, scaleV(d, .886f / fmaxf(.16f, dist(d.x, dist(d.y, d.z))))));
+    }
+    drawModel(r, forged ? &rowanBow : &ashBow);
+    Joint *q = r->pose + CASE;
+    rotateJoint(q, body->pose + CAPE, (V){0}, .033f, 0, -.66f);
+    q->pos = transform(body->pose + CAPE, (V){.216f, 1.118f, -.408f});
+    drawModel(r, &quiver);
+}
+
+static void staff(Rig *r, const Pose *p, bool forged) {
+    Joint *h = r->pose + GRIP, *crystal = r->pose + STONE;
+    float t = p->elapsed, energy = p->arms.charge;
+    rotateJoint(crystal, h, (V){0}, 0, t * 2.8f + energy * 2.1f, 0);
+    crystal->pos = transform(h, (V){0, .987f + .028f * sinf(3.6f * t) + .083f * energy, 0});
+    drawModel(r, forged ? &floodStaff : &rillStaff);
+    for (int i = 0; i < 3; i++) {
+        float a = t * 4 + energy * 3 + i * 2 * PI / 3, radius = .163f + energy * .22f;
+        V v = transform(crystal, (V){cosf(a) * radius, .044f * sinf(a * 2), sinf(a) * radius});
+        float size = .022f + energy * .061f;
+        taper(v.x, v.y - size, v.z, .001f, size, size, 4, 0x43fff2);
+        taper(v.x, v.y, v.z, size, 0, size, 4, 0xfffeed);
+    }
+}
+
+// The light edge lingers briefly behind the actual blade. Resample the
+// authored movement in actor space, including the turn through contact.
+static V lightEdge(const Joint *root, GuardPose a, float distance) {
+    return transform(
+        root, addV(a.right, (V){distance * sinf(a.yaw) * cosf(a.bend), -distance * sinf(a.bend),
+                                distance * cosf(a.yaw) * cosf(a.bend)}));
+}
+static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sharp) {
+    const Technique *move = forms + p->form;
+    if (p->age < move->contact || p->age > move->through + 3)
+        return;
+    if (p->form == RIPOSTE) {
+        V at = transform(root, p->arms.right);
+        float glow = clamp((p->age - 3) * .33f, 0, 1) * clamp((13 - p->age) * .334f, 0, 1);
+        V origin = lightEdge(root, p->arms, .771f);
+        V end = lightEdge(root, p->arms, 1.27f + .79f * glow);
+        limb(origin, end, .089f * glow, .005f, 6, 0x64efe3);
+        limb(addV(at, scaleV(root->y, .042f)), end, .038f * glow, .002f, 4, 0xfffeed);
+        return;
+    }
+    float end = fminf(p->age, move->through + .35f),
+          start = fmaxf(move->contact - 1, p->age - 3.85f);
+    Color bright = sharp || p->form == SUNFALL ? 0x70fff5 : 0xffc14a;
+    V inner = {0}, rim = {0}, outer = {0};
+    for (int j = 0; j <= 9; j++) {
+        float u = j / 9.f, age = start + (end - start) * u;
+        GuardPose a = sampleStrike(p->form, age);
+        float r =
+            1.266f + .297f * sinf(PI * u) * sinf(PI * clamp((age - move->contact + 1) / 6, 0, 1));
+        float width = sinf(u * PI) * .162f * clamp((move->through + 4 - p->age) * .32f, 0, 1);
+        V next = lightEdge(root, a, r - width);
+        V edge = lightEdge(root, a, r - width * .34f);
+        V top = lightEdge(root, a, r);
+        if (j == 9 && p->age <= move->through)
+            next = edge = top = transform(blade, (V){0, 0, 1.27f});
+        if (j) {
+            quad(inner, rim, edge, next, bright);
+            quad(rim, outer, top, edge, 0xfff8d7);
         }
+        inner = next;
+        rim = edge;
+        outer = top;
     }
-    if (p.guard) {
-        h = r->pose[RIBS];
-        h.pos = grip(r, 0);
-        limb(LOCAL(0, 0, 0), LOCAL(0, 0, .13), .471, .453, 10, 0xf5b947);
-        limb(LOCAL(0, 0, .13), LOCAL(0, 0, .196), .396, .365, 10, 0x254f73);
-        limb(LOCAL(0, 0, .19), LOCAL(0, 0, .288), .17, .094, 8, 0xefad32);
+}
+
+void dressHands(const Rig *body, const Pose *p, bool sharp) {
+    Rig r;
+    plate(&r, sharp);
+    Joint *h = r.pose + GRIP;
+    rotateJoint(h, body->pose + WAIST, (V){0}, p->arms.bend, p->arms.yaw, p->arms.roll);
+    h->pos = grip(body, 1);
+    if (p->weapon == SWORD) {
+        drawModel(&r, sharp ? &noonEdge : &morningEdge);
+        if (p->attacking)
+            trail(body->pose + WAIST, h, p, sharp);
+    } else if (p->weapon == STAFF)
+        staff(&r, p, sharp);
+    else if (p->weapon == BOW)
+        bow(&r, body, p, sharp);
+    if (p->guard) {
+        Joint *shield = r.pose + BUCKLER;
+        rotateJoint(shield, body->pose + WAIST, (V){0}, -.137f, -.13f, .075f);
+        shield->pos = grip(body, 0);
+        drawModel(&r, &sunGuard);
     }
-#undef LOCAL
 }

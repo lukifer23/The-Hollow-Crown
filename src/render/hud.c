@@ -112,9 +112,20 @@ static void hudPlay(Game *g) {
     rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
     rect(42, 38, g->energy * 1.31, 10, 0xb8e478, 255);
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
-    const char *equipment = p.riding ? "Rowan" : p.weapon ? weapon(p.weapon)->name : "Traveler";
-    label(15, 81, 0, INK, "%s", equipment);
-    label(14, 80, 0, CREAM, "%s", equipment);
+    int id = g->attack ? g->attackId : p.weapon;
+    const char *equipment = p.riding ? "Rowan" : id ? weapon(id)->name : "Traveler";
+    const char *plus = !p.riding && improved(&p, id) ? " +" : "";
+    label(15, 81, 0, INK, "%s%s", equipment, plus);
+    label(14, 80, 0, CREAM, "%s%s", equipment, plus);
+    if (p.weapon == SWORD && !p.riding &&
+        ((g->attackId == SWORD && g->attack) || g->fight.action.window)) {
+        int form = g->fight.action.form;
+        for (int j = 0; j < 3; j++) {
+            rect(16 + j * 43, 106, 39, 7, INK, 196);
+            rect(18 + j * 43, 107, 35, 5, j <= form ? form >= SUNFALL ? TEAL : GOLD : 0x48516a,
+                 255);
+        }
+    }
     if (g->opt.guide && (p.area == HOME || p.area == INN)) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
@@ -183,7 +194,7 @@ static void hudPlay(Game *g) {
         label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
     }
     if (g->shield) {
-        rect(15, 101, 103, 30, INK, 205);
+        rect(15, 101, 103, 30, INK, 243);
         label(23, 104, 0, GOLD, "Guarding");
     }
     if (g->invul > 32 && g->invul < 49 && p.hp < 100) {
@@ -202,6 +213,9 @@ void hud(Game *g) {
     case DRESSING:
     case CREATE:
         title(g);
+        break;
+    case MOVES:
+        lessonPanel(g);
         break;
     case PLAY:
         hudPlay(g);

@@ -45,32 +45,8 @@ static void pack(Game *g) {
     icon(454, 101, 25, I_COIN, GOLD);
     label(486, 102, 0, CREAM, "%d", p->gold);
     rect(49, 139, 542, 1, MUTED, 110);
-    if (p->weapon) {
-        int current = damage(g, p->weapon);
-        for (int i = 0; i < COUNT(gear); i++) {
-            const Weapon *w = gear + i;
-            int y = 155 + i * 40;
-            int power = damage(g, w->id);
-            if (g->row == i)
-                rect(48, y, 545, 36, SELECTED, 255);
-            icon(57, y + 4, 28, i, GOLD);
-            label(96, y + 6, 0, CREAM, "%s", w->name);
-            label(234, y + 6, 0, CREAM, "%d damage", power);
-            label(370, y + 6, 0, CREAM, "%.0f m", w->reach);
-            if (p->weapon == w->id)
-                label(469, y + 6, 0, GOLD, "Ready");
-            else
-                label(469, y + 6, 0, power >= current ? TEAL : RUST, "%+d", power - current);
-        }
-        const char *notes[] = {
-            "A wide swing for enemies close at hand.", "Quick arrows. Keep your distance and aim.",
-            improved(p, STAFF) ? "Each shot costs 15 mana. Recharges over time."
-                               : "Each shot costs 20 mana. Recharges over time."};
-        label(53, 286, 0, MUTED, "%s", notes[g->row]);
-    } else {
-        icon(295, 178, 50, I_BLADE, GOLD);
-        label(-320, 242, 0, CREAM, "Talla keeps spare gear by the forge.");
-    }
+    icon(295, 178, 50, I_BLADE, GOLD);
+    label(-320, 242, 0, CREAM, "Talla keeps spare gear by the forge.");
     rect(49, 324, 542, 1, MUTED, 110);
     icon(52, 342, 25, I_TEA, RUST);
     label(84, 343, 0, CREAM, "Tea   %d", p->tea);
@@ -80,9 +56,7 @@ static void pack(Game *g) {
     label(431, 343, 0, CREAM, "Trout   %d", p->fish);
     int quick = quickItem(p);
     label(53, 376, 0, MUTED, "Down   %s   x%d", item(quick)->name, stock(p, quick));
-    label(-320, 417, 0, CREAM, "%s",
-          p->weapon ? "A   Equip       Y   Supplies       B   Close"
-                    : "Y   Supplies       B   Close");
+    label(-320, 417, 0, CREAM, "Y   Supplies       B   Close");
 }
 
 static void skills(Game *g) {
@@ -230,6 +204,10 @@ void drawJournal(Game *g) {
             underMap(g);
         else
             valleyMap(g);
+        return;
+    }
+    if (packView(g)) {
+        armory(g);
         return;
     }
     panel(25, 19, 590, g->bookTab == FRIENDS ? 62 : 443);

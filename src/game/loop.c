@@ -101,6 +101,12 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == MOVES) {
+        moveGuide(g, c);
+        return;
+    }
+    if (g->page == BOOK && g->bookTab == PACK)
+        g->spin = remainderf(g->spin + clamp(c.turn, -1, 1) * .046f, 2 * PI);
     if (g->page == CREATE || g->page == DRESSING) {
         float rotation = clamp(c.turn, -1, 1) * .046f;
         rotation += (!!(c.held & R) - !!(c.held & L)) * .035f;
@@ -319,6 +325,8 @@ void step(Game *g, Cmd c) {
         return;
     }
     if (g->page != PLAY) {
+        g->gait.queueDodge = g->gait.queueJump = 0;
+        g->fight.action.buffer = g->fight.action.queued = 0;
         menu(g, c);
         return;
     }
@@ -326,6 +334,7 @@ void step(Game *g, Cmd c) {
     if (c.hit & (START | SELECT)) {
         g->page = c.hit & START ? PAUSE : BOOK;
         g->bookTab = QUESTS;
+        g->spin = 0;
         g->hint = 0;
         g->row = g->page == BOOK ? p->tracked : 0;
         g->notice = 0;

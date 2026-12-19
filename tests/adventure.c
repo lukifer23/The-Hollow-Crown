@@ -407,6 +407,7 @@ static void unit(void) {
     journalChecks();
     reachChecks();
     combatChecks();
+    fencingChecks();
     recitalChecks();
     marketChecks();
     fishingChecks();
