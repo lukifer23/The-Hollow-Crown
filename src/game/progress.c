@@ -90,7 +90,9 @@ const Landmark landmarks[] = {
     {2, PADDLE_HOUSE, "Paddle house", "The ancient wheel that once turned backwards."},
     {4, GLASS_BANK, "Glitter bank", "Mineral veins follow the eastern bank."},
     {8, FOAM_SHELF, "Foam shelf", "At the foot of the falls the stone itself speaks."},
-    {16, DRY_FORD, "Dry ford", "Blue glass glitters in the last bed of the old river."}};
+    {16, DRY_FORD, "Dry ford", "Blue glass glitters in the last bed of the old river."},
+    {32, WEST_CISTERN, "West cistern", "The copper pipes carry water from the old well."},
+    {64, EAST_CISTERN, "East cistern", "A double outlet sends water under the mill."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;

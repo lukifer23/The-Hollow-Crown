@@ -82,7 +82,12 @@
     F(166, riding, GATES + 1)    \
     F(167, bestLap, 359999)      \
     F(168, sketches, 15)         \
-    F(169, softStep, 1)
+    F(169, softStep, 1)          \
+    F(170, mill, 31)             \
+    F(171, westPipe, 16777215)   \
+    F(172, eastPipe, 16777215)   \
+    F(173, ledger, 7)            \
+    F(174, weights, 15)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

@@ -13,33 +13,40 @@ const char *questTitle(int i) {
     static const char *const titles[QUEST_COUNT] = {
         [Q_BELL] = "The Bell That Rang at Dawn", [Q_LAMP] = "The Lamp and the Hare",
         [Q_SCORE] = "A Song for the Mountain",   [Q_ROAD] = "The Last Patrol",
-        [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi"};
+        [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi",
+        [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn"};
     return titles[i];
 }
 
+const Task *roadTo(int from, int to) {
+    static const Task exits[] = {{0, WEST_ROAD, "West to Windmere"},
+                                 {0, EAST_ROAD, "East to Bellwater"},
+                                 {0, WIND_BACK, "East to Brindlewick"},
+                                 {0, FALLS_BACK, "West to Brindlewick"}};
+    if (from == FIELD)
+        return &exits[to != WINDMERE];
+    return &exits[2 + (from != WINDMERE)];
+}
 const Task *questStep(const Game *g, int quest) {
-    static const Task returnRoad[] = {{0, WIND_BACK, "East to Brindlewick"},
-                                      {0, FALLS_BACK, "West to Brindlewick"}};
-    if ((quest == Q_WILD && outside(g->p.area)) || (quest == Q_RIDE && g->p.area == WINDMERE))
-        return localTask(g, quest);
-    if (g->p.area == WINDMERE || g->p.area == BELLWATER)
-        return &returnRoad[g->p.area - WINDMERE];
+
     static const Task stones[] = {{0, MOON, "Read the three stones"},
                                   {0, STAR, "Find the next light"},
                                   {0, SUN, "Find the last light"}};
     static const Task keeper = {0, -7, "Defeat the brass keeper"};
     static const Task hatch = {HATCH, NEST, "Listen to the nest"};
     static const Task retreat = {0, EXIT, "Climb to daylight"};
-    static const Task outside[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
+    static const Task doors[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
     const Task *local = localTask(g, quest);
     if (local)
         return local;
+    if (outside(p->area) && p->area != FIELD)
+        return roadTo(p->area, FIELD);
     if (p->area >= HUSH && p->area <= ARCHIVE)
         return hushGoal(g, quest);
     if (p->area == INN || p->area == HOME)
-        return &outside[p->area - INN];
+        return &doors[p->area - INN];
     if (p->area == VAULT) {
         if (quest || p->flags & HATCH || !p->weapon)
             return &retreat;
@@ -75,6 +82,21 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == LEDGER)
+        return quest == Q_LEDGER ? ledgerChapter(p)->hint
+                                 : "Ride a ferry to the central square and take the south walkway "
+                                   "up to Bellwater.";
+    if (quest == Q_LEDGER && outside(p->area) && (p->ledger & KEYSTONE))
+        return "Nim counted five fires in the crown. The first light fell like snow and pointed "
+               "toward the White Spine.";
+    if (quest == Q_LEDGER && outside(p->area))
+        return p->area == BELLWATER ? ledgerChapter(p)->hint
+                                    : "Take the east road from Brindlewick. The oldest door in the "
+                                      "valley lies under the waterfall.";
+    if (quest == Q_RIVER && outside(p->area))
+        return p->area == BELLWATER ? riverChapter(p)->hint
+                                    : "Go east from Brindlewick. Cross the river at Bellwater and "
+                                      "follow the right bank to the mill.";
     if (quest == Q_WILD && outside(p->area))
         return pages(p)->hint;
     if (quest == Q_RIDE && (p->area == WINDMERE || p->area == FIELD))
@@ -251,11 +273,16 @@ bool waypoint(const Game *g, Point *to) {
             *to = (Point){0, ((to->z > 28) != approach) ? 33 : 23};
         } else if (p->z > 24 && p->z < 32)
             *to = (Point){0, to->z > 28 ? 33 : 23};
-    } else if (p->area == BELLWATER && p->x * to->x <= 0) {
+    } else if (p->area == BELLWATER && id == TIDE_DOOR && p->x <= 1.56f && p->z > 50) {
+        if (fabsf(p->z - 58.28f) > 1)
+            *to = (Point){-6.28f, 58.28f};
+    } else if (p->area == BELLWATER && p->z > 56.8f && p->x >= -4.91f && p->x < 1.61f) {
+        *to = (Point){-6.28f, 58.28f};
+    } else if (p->area == BELLWATER && p->x * (id == TIDE_DOOR ? -1 : to->x) <= 0) {
         if (fabsf(p->z - 12) > 1.7f)
             *to = (Point){p->x < 0 ? -7 : 7, 12};
         else if (fabsf(p->x) < 5 || fabsf(to->z - 12) > 1.7f)
-            *to = (Point){to->x < 0 ? -7 : 7, 12};
+            *to = (Point){to->x < 0 || id == TIDE_DOOR ? -7 : 7, 12};
     } else if (p->area == HUSH && id != WELL && !clear(HUSH, p->x, p->z, to->x, to->z)) {
         // Pass the central well on its nearest open side.
         if (fabsf(to->z) > 10)

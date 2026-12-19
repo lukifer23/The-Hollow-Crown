@@ -31,6 +31,16 @@ bool valid(const Save *p) {
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
 #undef CHECK
+    if ((p->area == LEDGER || p->weights || p->ledger) && !(p->mill & COUNTED))
+        return false;
+    if (p->area == LEDGER && p->z > 7 && !(p->ledger & WEIGHED))
+        return false;
+    if ((p->ledger & WEIGHED) && (!(p->ledger & MET_NIM) || weight(p, 0) != 2 || weight(p, 1) != 3))
+        return false;
+    if ((p->ledger & KEYSTONE) && !(p->ledger & WEIGHED))
+        return false;
+    if (!validRiver(p))
+        return false;
     if (p->softStep && p->sketches != 15)
         return false;
     if (((p->sunhart & FED_ROWAN) && (!(p->sunhart & MET_AMA) || p->apples != 7)) ||

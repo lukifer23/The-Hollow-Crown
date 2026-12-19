@@ -3,9 +3,11 @@
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD, I_LEAF, I_PAW};
+    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD,
+                                             I_LEAF, I_PAW,  I_SUN,  I_CROWN};
     static const char *const names[QUEST_COUNT] = {"Brindlewick", "Flood lantern", "Listening bell",
-                                                   "Old patrol",  "Windmere",      "Wildlife"};
+                                                   "Old patrol",  "Windmere",      "Wildlife",
+                                                   "Bellwater",   "Counting House"};
     int first = (g->row / 2) * 2;
     for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
         int x = 48 + (i - first) * 278;

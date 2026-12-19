@@ -61,7 +61,7 @@ int main(void) {
             traveler(&g, (V){0}, i * .45f);
             bounds();
         }
-    printf("PASS 22 villager and 432 traveler poses, peak %d triangles\n", peak / 3);
+    printf("PASS %d villager and 432 traveler poses, peak %d triangles\n", 2 * RESIDENTS, peak / 3);
     for (int i = 0; i < 120; i++) {
         float t = i * .1123f;
         nv = 0;

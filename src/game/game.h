@@ -57,11 +57,24 @@ enum {
     DRESSING,
     NAMING,
     CARILLON,
-    FIELD_GUIDE
+    FIELD_GUIDE,
+    SLUICE,
+    REVEAL,
+    FERRY
 };
 enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
-enum { Q_BELL = 0, Q_LAMP = 1, Q_SCORE = 2, Q_ROAD = 3, Q_RIDE = 4, Q_WILD = 5, QUEST_COUNT };
+enum {
+    Q_BELL = 0,
+    Q_LAMP = 1,
+    Q_SCORE = 2,
+    Q_ROAD = 3,
+    Q_RIDE = 4,
+    Q_WILD = 5,
+    Q_RIVER = 6,
+    Q_LEDGER = 7,
+    QUEST_COUNT
+};
 enum {
     UI = 1,
     BELL,
@@ -89,6 +102,7 @@ enum {
     ARCHIVE = 6,
     WINDMERE = 7,
     BELLWATER = 8,
+    LEDGER = 9,
     AREAS
 };
 typedef struct {
@@ -170,6 +184,22 @@ enum {
     APPLE_RED,
     APPLE_GOLD,
     APPLE_GREEN,
+    ORLA,
+    WEST_CISTERN,
+    EAST_CISTERN,
+    TIDE_DOOR,
+    TIDE_STAIR,
+    NIM,
+    WEST_DOCK,
+    EAST_DOCK,
+    NORTH_DOCK,
+    IRON_DOCK,
+    GLASS_DOCK,
+    SKY_DOCK,
+    WEST_BELL,
+    EAST_BELL,
+    COUNTER,
+    DIADEM,
     SITES
 };
 typedef struct {
@@ -179,12 +209,16 @@ typedef struct {
     const char *name, *line;
 } Site;
 extern const Site sites[SITES];
-enum { RESIDENTS = TRACK + 1 };
+enum { RESIDENTS = TRACK + 3 };
 static inline int actorIndex(int site) {
-    return (unsigned)site < TRACK ? site : site == AMA ? TRACK : -1;
+    return (unsigned)site < TRACK ? site
+           : site == AMA          ? TRACK
+           : site == ORLA         ? TRACK + 1
+           : site == NIM          ? TRACK + 2
+                                  : -1;
 }
 static inline int actorSite(int index) {
-    return index < TRACK ? index : AMA;
+    return index < TRACK ? index : index == TRACK ? AMA : index == TRACK + 1 ? ORLA : NIM;
 }
 enum { MET_AMA = 1, FED_ROWAN = 2, COURIER = 4, GATES = 8 };
 extern const Point circuit[GATES];
@@ -238,6 +272,14 @@ extern const Weapon gear[3];
 #include "combat.h"
 #include "tales.h"
 #include "wildlife.h"
+#include "sluice.h"
+enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
+int weight(const Save *p, int side);
+bool islandFloor(float x, float z, float r);
+bool dock(int site);
+Point landing(int site);
+const Chapter *ledgerChapter(const Save *p);
+const Task *ledgerGoal(const Save *p, int quest);
 typedef struct {
     bool connected;
     unsigned buttons;
@@ -269,6 +311,11 @@ typedef struct {
     Buddy pet[PETS];
 } Party;
 typedef struct {
+    int boat, crossing;
+    Point passage;
+    Sluice sluice;
+    int reveal;
+    float paddle, current;
     Wildlife wild;
     int whistle, lapTicks;
     bool timed;
@@ -353,6 +400,12 @@ void fire(Game *g, int n, int weapon, float x, float z, float yaw, float reach, 
 void impact(Game *g, float x, float z, float y, Color color, int strength);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
+const char *countHours(Game *g, int id);
+void crossingStep(Game *g, Cmd c);
+void aboard(Game *g);
+const char *workMill(Game *g, int id);
+void sluiceInput(Game *g, Cmd c);
+void unveiling(Game *g, Cmd c);
 void placeWildlife(Game *g);
 void studyWildlife(Game *g, Cmd c);
 void guideInput(Game *g, Cmd c);

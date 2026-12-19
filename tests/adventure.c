@@ -451,6 +451,8 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strcmp(argv[2], "wild"))
         wildWalk();
+    else if (!strcmp(argv[2], "river"))
+        riverWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

@@ -185,7 +185,7 @@ def hood():
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(11):
+    for i in range(13):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -202,7 +202,7 @@ def outfits():
             else:
                 m.profile("NECK",["TRIM","WOOL"],8,(1.838,.296,.298),
                           (1.935,.278,.276),(2.072,.182,.187,.026,-.03),caps="t")
-        if i in (1,2,5):
+        if i in (1,2,5,11):
             shade="LEATHER" if i==1 else "IVORY" if i==2 else "DEEP"
             # Broad apron with brass fasteners and pockets.
             front=[(-.256,.551,.205),(.256,.551,.205),(.23,.878,.195),(.14,1.228,.178),(-.14,1.228,.178),(-.23,.878,.195)]
@@ -227,7 +227,7 @@ def outfits():
         if i==4:
             m.stem("ELBOW_R","LEATHER",(.31,-.01,.26),(.31,1.9,.079),.031,.043,5)
             m.profile("ELBOW_R","TRIM",6,(1.853,.081,.081,.31,.081),(2.015,.012,.013,.31,.081))
-        if i==6:
+        if i in (6,11):
             for j in (-1,1):
                 for k in range(7):
                     ring=lambda i:(j*.101+.081*sin(i*2*pi/7),1.595+.081*cos(i*2*pi/7),.27)
@@ -239,7 +239,7 @@ def outfits():
             for j in (-1,1):
                 m.profile("NECK","MAIL_PLATE",6,(1.451,.042,.062,j*.216,.08),(1.782,.095,.143,j*.207,.018),caps="b")
                 m.profile("RIBS","MAIL_PLATE",7,(1.118,.157,.178,.311*j,0),(1.312,.113,.129,.293*j,0),caps="t")
-        if i in (6,8,9):
+        if i in (6,8,9,12):
             m.profile("WAIST",["DEEP","TRIM","WOOL"],9,(.12,.403,.32),
                       (.186,.399,.314),(.218,.389,.318),(.863,.264,.186))
         if i==8:
@@ -271,6 +271,22 @@ def outfits():
             m.profile("WAIST",["COLLAR","WOOL"],9,(.387,.38,.317),
                       (.442,.371,.303),(.86,.269,.202))
             m.stem("RIBS","LEATHER",(-.206,.795,.202),(.182,1.283,.148),.037,.037,5)
+        if i==11:
+            m.profile("NECK",["DEEP","WOOL","COLLAR"],9,
+                      (1.751,.31,.297),(1.816,.314,.31),(1.993,.263,.276),
+                      (2.041,.161,.174),caps="t")
+            m.stem("NECK","COLLAR",(.061,1.918,-.22),(.3,1.585,-.386),.085,.038,6,"t")
+            for j in (-1,1):
+                m.stem("RIBS","BRASS",(j*.074,.681,.231),(j*.129,.814,.237),.012,.033,6,"t")
+            m.stem("RIBS","MAIL_PLATE",(-.162,.694,.215),(.02,1.047,.201),.029,.041,4,"bt")
+        if i==12:
+            m.profile("NECK",["BRASS","WOOL","TRIM","DEEP"],8,(1.771,.314,.313),(1.843,.323,.324),
+                      (1.992,.315,.318),(2.023,.314,.317),(2.115,.187,.19),caps="t")
+            m.stem("NECK","GEM",(0,1.922,.281),(0,1.922,.351),.122,.093,8,"t")
+            for j in (-1,1):
+                m.stem("NECK","HAIR",(.237*j,1.624,-.032),(.321*j,1.032,-.033),.092,.044,6)
+                m.stem("RIBS","TRIM",(.212*j,1.326,.045),(0,.966,.181),.016,.019,4)
+            m.stem("RIBS","BRASS",(0,.913,.181),(0,.913,.219),.078,.078,8,"t")
         yield m
 
 

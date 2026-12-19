@@ -7,8 +7,8 @@ if [[ -n "${VM_KIB:-}" ]]; then ulimit -v "$VM_KIB"; fi
 out=$(mktemp -d build/run.XXXXXX)
 case ${ROUTE:-adventure} in
 adventure) input=build/adventure.txt; verify=--verify-story;;
-roads) input=build/roads.txt; verify=--verify-roads;;
-*) echo 'Set ROUTE to adventure or roads' >&2; exit 2;;
+roads|river) input=build/$ROUTE.txt; verify=--verify-$ROUTE;;
+*) echo 'Set ROUTE to adventure, roads or river' >&2; exit 2;;
 esac
 for w in ${WIDTHS:-320 400 480 640}; do
 build/crown --hidden --bench "$out/$w.csv" --width "$w" --frames $(($(wc -l <"$input")/2)) "$verify" --trace "$input" ${PACE:-}

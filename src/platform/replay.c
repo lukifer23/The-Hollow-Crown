@@ -1,0 +1,65 @@
+#include "platform.h"
+#include <ctype.h>
+#include <errno.h>
+#include <stdlib.h>
+
+// Replays use real simulation commands. Accept the original four columns
+// and the extended form with two analog camera axes.
+bool readCommand(FILE *f, Cmd *out) {
+    char line[144];
+    if (!fgets(line, sizeof line, f) || !strchr(line, '\n'))
+        return false;
+    char *p = line, *end;
+    double values[6] = {0};
+    int n = 0;
+    while (n < 6) {
+        while (isspace((unsigned char)*p))
+            ++p;
+        if (!*p)
+            break;
+        errno = 0;
+        double v = strtod(p, &end);
+        if (errno || p == end || !isfinite(v) || !isspace((unsigned char)*end))
+            return false;
+        if (n < 2 && fabs(v) > 1.01)
+            return false;
+        if ((n == 2 || n == 3) && (v < 0 || v >= 16384 || v != (int)v))
+            return false;
+        if (n >= 4 && fabs(v) > 50)
+            return false;
+        values[n++] = v;
+        p = end;
+    }
+    while (isspace((unsigned char)*p))
+        ++p;
+    if (*p || (n != 4 && n != 6))
+        return false;
+    *out =
+        (Cmd){values[0], values[1], values[4], values[5], (unsigned)values[2], (unsigned)values[3]};
+    return true;
+}
+
+bool verifyRun(const Game *g, const char *name) {
+    Save s = {0};
+    const Save *p = &g->p;
+    if (g->page != PLAY || load(0, &s) != SLOT_READY || p->area != s.area || p->flags != s.flags ||
+        s.gold != p->gold || s.xp != p->xp)
+        return false;
+    if (!strcmp(name, "story")) {
+        int required =
+            DEED | COMPANION | PAID | HATCH | BOSS | WOOD | ARMED | HEARD | PRINTS | OPEN;
+        return s.area == FIELD && (s.flags & required) == required && s.stored == 1 &&
+               s.gold == 61 && s.xp == 180 && s.seals == BOTH_KEYS;
+    }
+    if (!strcmp(name, "roads"))
+        return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
+               s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&
+               s.windSites == p->windSites && s.fallsSites == p->fallsSites;
+    if (!strcmp(name, "river"))
+        return s.area == BELLWATER && s.gold == 12 && s.xp == 125 &&
+               s.mill == (MET_ORLA | WEST_FLOW | EAST_FLOW | REVERSED | COUNTED) &&
+               s.ledger == (MET_NIM | WEIGHED | KEYSTONE) && weight(&s, 0) == 2 &&
+               weight(&s, 1) == 3 && p->mill == s.mill && p->ledger == s.ledger &&
+               s.weights == p->weights && s.westPipe == p->westPipe && s.eastPipe == p->eastPipe;
+    return false;
+}

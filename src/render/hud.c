@@ -126,7 +126,14 @@ static void hudPlay(Game *g) {
         if (waypoint(g, &pt)) {
             float d = dist(pt.x - p.x, pt.z - p.z),
                   ang = remainderf(atan2f(pt.x - p.x, pt.z - p.z) - p.yaw, 2 * PI);
-            label(-571, 18, 0, GOLD, "%s %.0fm", ang < -.22 ? "<<" : ang > .22 ? ">>" : "^", d);
+            if (g->target >= 0 && g->target == q->site)
+                label(-571, 18, 0, TEAL, "Here");
+            else
+                label(-571, 18, 0, GOLD, "%s %.0fm",
+                      ang < -.22  ? "<<"
+                      : ang > .22 ? ">>"
+                                  : "^",
+                      fmaxf(1, d));
         }
     }
     if (runningCourse(p.riding)) {
@@ -161,6 +168,9 @@ static void hudPlay(Game *g) {
         panel(124, 401, 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                                                                          : sites[g->target].name;
+        if (p.area == LEDGER && (p.ledger & WEIGHED) &&
+            (g->target == WEST_BELL || g->target == EAST_BELL))
+            action = "Listen to the bell";
         label(-320, 411, 0, GOLD, "A   %s", action);
     } else if (p.riding || g->whistle) {
         rect(144, 428, 352, 36, INK, 211);
@@ -196,6 +206,16 @@ void hud(Game *g) {
         break;
     case ANGLING:
         fishingHud(g);
+        break;
+    case FERRY:
+        rect(174, 418, 292, 44, INK, 223);
+        label(-320, 428, 0, GOLD, "A    Finish crossing");
+        break;
+    case SLUICE:
+        sluicePanel(g);
+        break;
+    case REVEAL:
+        revealPanel(g);
         break;
     case CARILLON:
         recitalPanel(g);

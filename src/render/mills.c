@@ -88,9 +88,9 @@ static void millHouse(void) {
 static V spoke(float x, float a, float r) {
     return (V){x, 3.012f + r * sinf(a), 28 + r * cosf(a)};
 }
-static void paddles(float t) {
+static void paddles(float angle) {
     for (int k = 0; k < 14; k++) {
-        float a = k * PI / 7 + t * .643f, b = a + PI / 7;
+        float a = k * PI / 7 + angle, b = a + PI / 7;
         for (int j = 0; j < 2; ++j) {
             float x = 1.87f + j * 2.34f;
             limb(spoke(x, a, .2f), spoke(x, a, 3.52f), .126f, .108f, 4, WALNUT);
@@ -116,7 +116,7 @@ static void riverBridge(void) {
             box3(0, .692f + k * .487f, 12 + j * 2.081f, 5.36, .094f, .105f, WALNUT);
     }
 }
-void watercourse(float t);
+void watercourse(const Game *g);
 void gorge(void);
 static void heron(void) {
     float h = countryGround(WINDMERE, 0, 62);
@@ -161,7 +161,7 @@ void countryMotion(const Game *g) {
         }
     } else {
         if (inView(4, 28, 6))
-            paddles(t);
-        watercourse(t);
+            paddles(g->paddle);
+        watercourse(g);
     }
 }

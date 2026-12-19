@@ -1,10 +1,14 @@
 #include "game.h"
-const Place places[AREAS] = {
-    [FIELD] = {"Hearthvale", 59, 59, false},         [VAULT] = {"Cradle Hall", 8, 14, true},
-    [INN] = {"Copper Kettle", 5, 5, false},          [HOME] = {"Hillside cottage", 5, 5, false},
-    [HUSH] = {"The Hush Below", 11, 15, true},       [RILL] = {"Singing Rill", 10, 15, true},
-    [ARCHIVE] = {"Lantern Archive", 11, 14, true},   [WINDMERE] = {"Windmere", 59, 59, false},
-    [BELLWATER] = {"Bellwater Falls", 59, 59, false}};
+const Place places[AREAS] = {[FIELD] = {"Hearthvale", 59, 59, false},
+                             [VAULT] = {"Cradle Hall", 8, 14, true},
+                             [INN] = {"Copper Kettle", 5, 5, false},
+                             [HOME] = {"Hillside cottage", 5, 5, false},
+                             [HUSH] = {"The Hush Below", 11, 15, true},
+                             [RILL] = {"Singing Rill", 10, 15, true},
+                             [ARCHIVE] = {"Lantern Archive", 11, 14, true},
+                             [WINDMERE] = {"Windmere", 59, 59, false},
+                             [BELLWATER] = {"Bellwater Falls", 59, 59, false},
+                             [LEDGER] = {"The Counting House", 15, 15, true}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -118,4 +122,28 @@ const Site sites[SITES] = {
                "by the road."},
     [APPLE_RED] = {WINDMERE, 15, 18.61f, 0xec4739, "Red apple", ""},
     [APPLE_GOLD] = {WINDMERE, 23.42f, 26, 0xffc32e, "Golden apple", ""},
-    [APPLE_GREEN] = {WINDMERE, 16.56f, 32, 0x98e72f, "Green apple", ""}};
+    [APPLE_GREEN] = {WINDMERE, 16.56f, 32, 0x98e72f, "Green apple", ""},
+    [ORLA] = {BELLWATER, 14.33f, 19.16f, 0x25658a, "Orla  /  Millwright",
+              "Pipes on both banks once fed the wheel from below. Open the two cisterns and meet "
+              "me by the mill."},
+    [WEST_CISTERN] = {BELLWATER, -8.04f, 27, 0x86ecef, "West cistern",
+                      "The copper pipe hums in tune with the waterwheel."},
+    [EAST_CISTERN] = {BELLWATER, 15.38f, 39.7f, 0xffc672, "East cistern",
+                      "Two streams twist together. The wheel turns a little faster."},
+    [TIDE_DOOR] = {BELLWATER, 0, 58.92f, 0x99edff, "The Counting House",
+                   "Five dents surround a lock. Someone on the bank is counting."},
+    [TIDE_STAIR] = {LEDGER, 0, -13.3f, 0xffc458, "Up to Bellwater", ""},
+    [NIM] = {LEDGER, -2.11f, -2.2f, 0x863d79, "Nim  /  Last counter",
+             "We borrowed five hours of dawn. The glass bell took one more than the iron bell. Set "
+             "their weights to pay it back."},
+    [WEST_DOCK] = {LEDGER, -3.8f, 0, 0xffcb5b, "Sail to the iron bell", ""},
+    [EAST_DOCK] = {LEDGER, 3.8f, 0, 0x9ae6ff, "Sail to the glass bell", ""},
+    [NORTH_DOCK] = {LEDGER, 0, 3.86f, 0xffeda2, "Sail to the crown", ""},
+    [IRON_DOCK] = {LEDGER, -8.81f, 0, 0xffcb5b, "Sail to the square", ""},
+    [GLASS_DOCK] = {LEDGER, 8.81f, 0, 0x9ae6ff, "Sail to the square", ""},
+    [SKY_DOCK] = {LEDGER, 0, 8.81f, 0xffeda2, "Sail to the square", ""},
+    [WEST_BELL] = {LEDGER, -12.45f, 0, 0xffcb5b, "Add an iron weight", ""},
+    [EAST_BELL] = {LEDGER, 12.45f, 0, 0x9ae6ff, "Add a glass weight", ""},
+    [COUNTER] = {LEDGER, 0, .29f, 0xffde83, "Weigh the hours", ""},
+    [DIADEM] = {LEDGER, 0, 12.6f, 0xfff297, "The borrowed crown",
+                "A hollow band. Five settings without a single stone."}};

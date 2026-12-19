@@ -1,5 +1,7 @@
 #pragma once
 #include "game.h"
+bool readCommand(FILE *f, Cmd *out);
+bool verifyRun(const Game *game, const char *name);
 void audioInit(void);
 void audioPause(bool p);
 void audioClose(void);

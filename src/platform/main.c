@@ -1,8 +1,6 @@
 #include "platform.h"
 #include "render.h"
 #include <unistd.h>
-#include <ctype.h>
-#include <errno.h>
 #include <stdlib.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
@@ -21,44 +19,9 @@ static Cmd route(int t) {
         c.turn = .5f;
     return c;
 }
-// Replays use real simulation commands. Accept the original four columns
-// and the extended form with two analog camera axes.
-static bool readCommand(FILE *f, Cmd *out) {
-    char line[144];
-    if (!fgets(line, sizeof line, f) || !strchr(line, '\n'))
-        return false;
-    char *p = line, *end;
-    double values[6] = {0};
-    int n = 0;
-    while (n < 6) {
-        while (isspace((unsigned char)*p))
-            ++p;
-        if (!*p)
-            break;
-        errno = 0;
-        double v = strtod(p, &end);
-        if (errno || p == end || !isfinite(v) || !isspace((unsigned char)*end))
-            return false;
-        if (n < 2 && fabs(v) > 1.01)
-            return false;
-        if ((n == 2 || n == 3) && (v < 0 || v >= 16384 || v != (int)v))
-            return false;
-        if (n >= 4 && fabs(v) > 50)
-            return false;
-        values[n++] = v;
-        p = end;
-    }
-    while (isspace((unsigned char)*p))
-        ++p;
-    if (*p || (n != 4 && n != 6))
-        return false;
-    *out =
-        (Cmd){values[0], values[1], values[4], values[5], (unsigned)values[2], (unsigned)values[3]};
-    return true;
-}
 int main(int argc, char **argv) {
-    bool verify = false, roads = false, card = false, record = false, bench = false, shots = false,
-         hidden = false;
+    const char *verify = NULL;
+    bool card = false, record = false, bench = false, shots = false, hidden = false;
     int frames = 360, res = -1;
     double pace = 0;
     char tmp[100] = "/tmp/crown-XXXXXX";
@@ -93,10 +56,8 @@ int main(int argc, char **argv) {
             if (index < 0)
                 return 2;
             snapshots[nshots++] = (struct Snapshot){index, argv[++i]};
-        } else if (!strcmp(argv[i], "--verify-story"))
-            verify = true;
-        else if (!strcmp(argv[i], "--verify-roads"))
-            roads = true;
+        } else if (!strncmp(argv[i], "--verify-", 9) && !verify)
+            verify = argv[i] + 9;
         else if (!strcmp(argv[i], "--card-test"))
             card = true;
         else if (!strcmp(argv[i], "--record"))
@@ -114,7 +75,7 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
-    if (((verify || roads) && !trace) || (trace && !bench && !shots) || frames < 1)
+    if ((verify && !trace) || (trace && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
     if (trace && !commands)
@@ -306,31 +267,12 @@ int main(int argc, char **argv) {
     }
     if (out && fclose(out))
         result = 4;
-    if (roads && !result) {
-        Save latest = {0};
-        if (g.page != PLAY || g.p.area != FIELD || load(0, &latest) != SLOT_READY ||
-            latest.area != FIELD || (latest.windSites & 30) != 30 ||
-            (latest.fallsSites & 14) != 14 || latest.honey != 1 || latest.fish != 1 ||
-            latest.glass != 1 || latest.catches != 1 || latest.windSites != g.p.windSites ||
-            latest.fallsSites != g.p.fallsSites) {
-            fprintf(stderr, "Road replay verification failed\n");
-            result = 5;
-        } else
-            fprintf(
-                stderr,
-                "Verified both roads, local discoveries, trout, glass and honey after reload\n");
-    }
     if (verify && !result) {
-        Save latest = {0};
-        int required =
-            DEED | COMPANION | PAID | HATCH | BOSS | WOOD | ARMED | HEARD | PRINTS | OPEN;
-        if (g.page != PLAY || g.p.area != FIELD || (g.p.flags & required) != required ||
-            load(0, &latest) != 1 || latest.flags != g.p.flags || latest.stored != 1 ||
-            latest.gold != 61 || latest.xp != 180 || latest.seals != BOTH_KEYS) {
-            fprintf(stderr, "Adventure verification failed\n");
+        if (!verifyRun(&g, verify)) {
+            fprintf(stderr, "%s replay verification failed\n", verify);
             result = 5;
         } else
-            fprintf(stderr, "Verified quest reward, dragon, home and stored tea after reload\n");
+            fprintf(stderr, "Verified %s progress and rewards after reload\n", verify);
     }
     if (g.page == DRESSING)
         dress(&g, false);

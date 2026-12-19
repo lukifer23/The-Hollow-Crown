@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Watch the original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.8** connects three parts of Hearthvale by two old roads. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.9** connects three parts of Hearthvale by two old roads. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and three more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -53,6 +53,17 @@ Meet Ama by the orchard. Find the three kinds of fallen apple and bring them to 
 
 ![Bellwater Falls](docs/shots/waterfall.png)
 
+## When the River Climbs
+
+The mill at Bellwater has started counting backwards. Find Orla on the east bank or follow the old pipes to a cistern. Move between pipe sections with the stick or arrows, press A to turn one and Y for help. B keeps your progress. When both banks are flowing, return to the mill door and listen for the fifth voice.
+
+![Feeding the east cistern](docs/shots/split.png)
+![A door behind the water](docs/shots/rising.png)
+
+**Five Hours of Dawn** leads below the falls into the Counting House. Ask Nim about the time the city borrowed. Board the turquoise ferries with A. Use Select then A for a live map of the islands. The north ferry is waiting for both bells to ring together. You can reach the crown without drawing a weapon.
+
+![The sky ferry](docs/shots/skyboat.png)
+
 ## The wildwood
 
 The stone hound hunts on the road. Follow the copper line on the ground and dodge sideways before it strikes. Hold L1 or F to block. Time your guard just before impact to stun an attacker. Shoot the glasswing from cover and listen for the millstone imp near the old cache. Arrows and spells stop at trees, rocks and stone pillars. Steady camera in Settings disables the extra lift during close fights.
@@ -91,7 +102,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.8 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.9 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -109,7 +120,8 @@ python3 tools/tour.py --route score --out build/song
 python3 tools/tour.py --route roads --out build/roads
 python3 tools/tour.py --route ride --out build/ride
 python3 tools/tour.py --route wild --out build/wild
-ROUTE=roads WIDTHS=480 ./build.sh benchmark
+python3 tools/tour.py --route river --out build/river
+ROUTE=river WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot

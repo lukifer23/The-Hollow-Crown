@@ -26,6 +26,16 @@ static void flood(int area, int startZ) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (site >= 0 && dock(site) && !reached[site]) {
+            Point to = landing(site);
+            assert(!solid(area, to.x, to.z, .32f));
+            int node =
+                (WIDTH / 2 + (int)roundf(to.z * 2)) * WIDTH + WIDTH / 2 + (int)roundf(to.x * 2);
+            if (!seen[node]) {
+                seen[node] = 1;
+                queue[tail++] = node;
+            }
+        }
         if (site >= 0)
             reached[site] = true;
         for (int i = 0; i < 4; i++) {
@@ -53,6 +63,7 @@ void reachChecks(void) {
     flood(FIELD, -27);
     flood(WINDMERE, 12);
     flood(BELLWATER, 12);
+    flood(LEDGER, -11);
     flood(VAULT, -10);
     flood(HOME, -2);
     flood(INN, -2);

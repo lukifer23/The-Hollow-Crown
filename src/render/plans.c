@@ -21,7 +21,12 @@ void lockPanel(Game *g) {
     const Save *p = &g->p;
     if (!g->opt.guide || p->area == VAULT)
         return;
-    if (p->area == RILL) {
+    if (p->area == LEDGER) {
+        rect(322, 54, 305, 38, INK, 228);
+        label(340, 61, 0, GOLD, "Iron  %d", weight(p, 0));
+        label(445, 61, 0, TEAL, "Glass  %d", weight(p, 1));
+        label(548, 61, 0, CREAM, "=  %d", weight(p, 0) + weight(p, 1));
+    } else if (p->area == RILL) {
         rect(423, 54, 204, 38, INK, 227);
         for (int k = 0; k < 3; k++) {
             if (p->steps % 3 == k && p->steps < RILL_COUNT)
@@ -103,6 +108,37 @@ void underMap(Game *g) {
     label(46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
+    case LEDGER:
+        rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, INK, 255);
+        rect(173, 232, 40, 156, SELECTED, 255);
+        for (int i = 0; i < 4; i++) {
+            int x = mx(i == 1 ? -11.25f : i == 2 ? 11.25f : 0), y = my(i == 3 ? 11.25f : 0);
+            int r = i == 0 ? 51 : 37;
+            for (int z = -r; z <= r; z++) {
+                int k = sqrtf(r * r - z * z);
+                rect(x - k, y + z, 2 * k + 1, 1, SELECTED, 255);
+            }
+        }
+        for (int i = WEST_DOCK; i <= NORTH_DOCK; i++) {
+            Point to = landing(i);
+            int x = mx(sites[i].x), y = my(sites[i].z);
+            for (int j = 0; j <= 6; j++) {
+                rect(x + (mx(to.x) - x) * j / 6 - 2, y + (my(to.z) - y) * j / 6 - 2, 4, 4,
+                     i == NORTH_DOCK && !(p->ledger & WEIGHED) ? RUST : TEAL, 255);
+            }
+        }
+        source(NIM, I_PEOPLE, GOLD);
+        source(COUNTER, I_SUN, CREAM);
+        source(DIADEM, I_CROWN, GOLD);
+        icon(57, 213, 23, I_BELL, GOLD);
+        icon(306, 213, 23, I_BELL, TEAL);
+        label(-69, 238, 0, GOLD, "%d", weight(p, 0));
+        label(-317, 238, 0, TEAL, "%d", weight(p, 1));
+        line = p->ledger & WEIGHED
+                   ? "The north route is open. The ferries return to the central square."
+                   : "West is iron. East is glass. Take the blue ferries. Use the middle dial to "
+                     "test the weights.";
+        break;
     case HUSH:
         rect(183 - w + 14, 222, 2 * w - 8, 20, SELECTED, 255);
         rect(183, 236 - d, 20, 2 * d - 8, SELECTED, 255);
@@ -143,11 +179,14 @@ void underMap(Game *g) {
         rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
     rect(x - 6, y - 6, 13, 13, INK, 255);
     rect(x - 4, y - 4, 9, 9, 0xffffff, 255);
-    label(342, 92, 0, TEAL, "%s", goal(g)->goal);
-    paragraph(line, 342, 143, 246, CREAM);
-    label(342, 290, 0, MUTED, "White   You");
-    label(342, 322, 0, TEAL, "South door");
-    label(342, 351, 0, CREAM, "%s",
-          p->area == VAULT || p->area == HUSH ? "Up to Hearthvale" : "Back to the well");
+    int left = p->area == LEDGER ? 369 : 342;
+    paragraph(goal(g)->goal, left, 77, 588 - left, TEAL);
+    paragraph(line, left, 143, 588 - left, CREAM);
+    label(left, 290, 0, MUTED, "White   You");
+    label(left, 322, 0, TEAL, "South door");
+    label(left, 351, 0, CREAM, "%s",
+          p->area == LEDGER                     ? "Back to Bellwater"
+          : p->area == VAULT || p->area == HUSH ? "Up to Hearthvale"
+                                                : "Back to the well");
     label(-320, 418, 0, CREAM, "A   Return to play              B   Journal");
 }

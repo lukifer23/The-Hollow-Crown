@@ -24,6 +24,8 @@ void hushChecks(void);
 void friendsChecks(void);
 void combatChecks(void);
 void wildWalk(void);
+void countWalk(void);
+void riverWalk(void);
 void rideWalk(void);
 void roadsWalk(void);
 void recitalWalk(void);

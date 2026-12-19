@@ -121,6 +121,9 @@ void devices(Game *g) {
     float t = g->poseTime * DT;
     Save *p = &g->p;
     switch (p->area) {
+    case LEDGER:
+        clockwork(g);
+        break;
     case RILL:
         rill(g, t);
         break;
@@ -144,7 +147,8 @@ void devices(Game *g) {
             wheel((V){s.x, 1.823f + .156f * sinf(t * 2.4f + i), s.z}, .674, .067, 16,
                   lit ? PEARL : BRONZE);
         }
-        rune(RUNE_SUN, (V){0, 4.25, 13.132}, 1.72, true, p->puzzle == 3 && !(p->flags & BOSS) ? SUNLIT : BRONZE);
+        rune(RUNE_SUN, (V){0, 4.25, 13.132}, 1.72, true,
+             p->puzzle == 3 && !(p->flags & BOSS) ? SUNLIT : BRONZE);
         break;
     }
     for (int i = 0; i < 34; i++) {

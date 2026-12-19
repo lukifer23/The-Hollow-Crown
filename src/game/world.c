@@ -73,6 +73,8 @@ float surface(int area, float x, float z) {
         return 0;
     if (area == BELLWATER && fabsf(x) < 5.5f && fabsf(z - 12) < 2.12f)
         return .27f;
+    if (area == BELLWATER && x >= -6.4f && x <= 1.57f && fabsf(z - 58.28f) < 1.26f)
+        return .218f;
     if (area != FIELD)
         return countryGround(area, x, z);
     if (fabsf(z - 28) < 4 && fabsf(x) < 2.05f)
@@ -131,7 +133,13 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.96f},
+static const Fixture fixtures[] = {{LEDGER, WEST_BELL, -12.45f, 0, 1.02f, 0, 4.86f},
+                                   {LEDGER, EAST_BELL, 12.45f, 0, 1.02f, 0, 4.86f},
+                                   {LEDGER, COUNTER, 0, .29f, .958f, 0, 1.24f},
+                                   {LEDGER, DIADEM, 0, 12.6f, 1.06f, 0, 2.07f},
+                                   {BELLWATER, WEST_CISTERN, -8.04f, 27, .77f, 0, 1.77f},
+                                   {BELLWATER, EAST_CISTERN, 15.38f, 39.7f, .77f, 0, 1.77f},
+                                   {FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.96f},
                                    {WINDMERE, HERON_RISE, 0, 62, .86f, 0, 1.08f},
                                    {FIELD, -1, 7.7, 2.6, 1.5f, .74f, 1.1f},
                                    {FIELD, CHEST, -15, 48, .74f, .45f, .8f},
@@ -156,6 +164,15 @@ static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.9
                                    {RILL, TALLY, -6, 11.7f, .781f, .44f, 3.15f},
                                    {ARCHIVE, MEMORY, 6, -9.9f, .735f, .5f, 1.5f},
                                    {ARCHIVE, LENS, 0, 12.3f, 1.11f, .621f, 3.7f}};
+bool islandFloor(float x, float z, float r) {
+    if (dist(x, z) <= 4.84f - r)
+        return true;
+    if (fabsf(x) <= 1.92f - r && z < 0)
+        return true;
+    if (dist(fabsf(x) - 11.26f, z) <= 3.57f - r)
+        return true;
+    return dist(x, z - 11.26f) <= 3.57f - r;
+}
 static bool blocked(int area, float x, float z, float r, float height, int except) {
     if (outside(area) && fabsf(fabsf(x) - 48) < .53f + r &&
         fabsf(fabsf(z - 12) - 2.085f) < .52f + r &&
@@ -164,6 +181,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
     if (!outside(area)) {
         if ((unsigned)area >= AREAS || fabsf(x) > places[area].width - r ||
             fabsf(z) > places[area].depth - r)
+            return true;
+        if (area == LEDGER && height < .25f && !islandFloor(x, z, r))
             return true;
         if (area == HUSH && fabsf(fabsf(x) - 6.48f) < .784f + r &&
             fabsf(fabsf(z) - 7.682f) < .784f + r)
@@ -202,6 +221,9 @@ bool solid(int area, float x, float z, float r) {
     return blocked(area, x, z, r, 0, -2);
 }
 bool cameraBlocked(int area, float x, float z, float height) {
+    // The lower edge of the view can skim the top of the counter before the eye does.
+    if (area == LEDGER && height < 1.92f && dist(x, z - .29f) < 1.24f)
+        return true;
     return blocked(area, x, z, .25f, height, CAMERA_RAY);
 }
 static bool sightline(int area, float x, float z, float u, float v, int except) {

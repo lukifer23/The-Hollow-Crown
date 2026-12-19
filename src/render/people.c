@@ -42,8 +42,9 @@ enum Material {
 #include "people.h"
 
 const Color coats[3] = {0xba3848, 0x11848b, 0x804dac};
-static const Model *const costumes[] = {&dress0, &dress1, &dress2, &dress3, &dress4, &dress5,
-                                        &dress6, &dress7, &dress8, &dress9, &dress10};
+static const Model *const costumes[] = {&dress0,  &dress1,  &dress2, &dress3, &dress4,
+                                        &dress5,  &dress6,  &dress7, &dress8, &dress9,
+                                        &dress10, &dress11, &dress12};
 _Static_assert(COUNT(costumes) == RESIDENTS, "a costume for each resident");
 
 typedef struct {
@@ -56,7 +57,8 @@ static const Look residents[] = {
     {.96f, .98f, 0x864d35, 0xe49863, 0xe7be61},     {.83f, .94f, 0xc85e28, 0xf7b980, 0xfece6d},
     {1.06f, .96f, 0xa9a3ad, 0x994f36, 0xd19f57},    {1.055f, 1.07f, 0x593e32, 0xba6a46, 0xc64434},
     {1, .94f, 0x583034, 0xf3b787, 0xffd374},        {1.09f, .96f, 0x35293a, 0xb77d62, 0x84e6e7},
-    {1.014f, 1.041f, 0x45303c, 0x9e553a, 0xcc3c3b},
+    {1.014f, 1.041f, 0x45303c, 0x9e553a, 0xcc3c3b}, {1.06f, 1.092f, 0xf5b150, 0xc67d48, 0x9ae3de},
+    {.913f, 1.019f, 0x98c9cf, 0x774639, 0xfee474},
 };
 _Static_assert(COUNT(residents) == RESIDENTS, "a look for every resident");
 const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63, 0xc5cdda};

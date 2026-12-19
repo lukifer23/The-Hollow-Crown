@@ -16,16 +16,17 @@
     F(LinkProgram)                                                                                 \
     F(GetProgramiv)                                                                                \
     F(DeleteShader)                                                                                \
-    F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv)                   \
-        F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) F(BindBuffer) F(BufferData)          \
-            F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri)         \
-                F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers)  \
-                    F(BindRenderbuffer) F(RenderbufferStorage) F(FramebufferRenderbuffer)          \
-                        F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable)     \
-                            F(Disable) F(EnableVertexAttribArray) F(VertexAttribPointer)           \
-                                F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram)          \
-                                    F(DeleteBuffers) F(DeleteTextures) F(DeleteFramebuffers)       \
-                                        F(DeleteRenderbuffers)
+    F(UseProgram)                                                                                  \
+    F(GetUniformLocation)                                                                          \
+    F(Uniform4f) F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) \
+        F(BindBuffer) F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D)  \
+            F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)         \
+                F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)                     \
+                    F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport) F(ClearColor) \
+                        F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray)                   \
+                            F(VertexAttribPointer) F(DrawArrays) F(BlendFunc) F(ReadPixels)        \
+                                F(DeleteProgram) F(DeleteBuffers) F(DeleteTextures)                \
+                                    F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
 extern unsigned char sky[], sheet[], meadow[], windmere[], falls[];
@@ -338,6 +339,10 @@ static void cameraUniforms(GLuint id, int a) {
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
     bool room = !outside(a);
+    if (a == LEDGER) {
+        Uniform4f(GetUniformLocation(id, "fog"), .155f, .108f, .273f, 46);
+        return;
+    }
     Uniform4f(GetUniformLocation(id, "fog"), room ? .12f : .73f * f, room ? .11f : .82f * f,
               room ? .2f : .85f * f, room ? 32 : 76);
 }
@@ -372,7 +377,11 @@ bool frame(Game *g) {
     stats.streamKiB = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     Game preview;
-    if (visiting(g)) {
+    if (g->page == FERRY) {
+        preview = *g;
+        aboard(&preview);
+        g = &preview;
+    } else if (visiting(g)) {
         preview = *g;
         preview.p.area = HOME;
         g = &preview;

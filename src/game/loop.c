@@ -263,6 +263,27 @@ void step(Game *g, Cmd c) {
         g->respond--;
     if (g->notice)
         g->notice--;
+    if (g->p.area == BELLWATER && (g->page == PLAY || g->page == REVEAL)) {
+        float drive = g->page == REVEAL      ? clamp(1 - g->reveal / 40.f, -1, 1)
+                      : g->p.mill & REVERSED ? -1
+                                             : 1;
+        g->paddle = remainderf(g->paddle + drive * DT * .643f, 2 * PI);
+        g->current += drive * DT;
+        if (fabsf(g->current) > 7200)
+            g->current = 0;
+    }
+    if (g->page == FERRY) {
+        crossingStep(g, c);
+        return;
+    }
+    if (g->page == SLUICE) {
+        sluiceInput(g, c);
+        return;
+    }
+    if (g->page == REVEAL) {
+        unveiling(g, c);
+        return;
+    }
     if (g->page == CARILLON) {
         playChimes(g, c);
         return;

@@ -26,3 +26,15 @@ for name, sounding in (("listen", 1), ("echoes", 0)):
         bright=sum(1 for r,g,b in zip(p,p,p) if g>188 and r>181 and b>173)
         assert (bright>1000)==(index==sounding), (name,index,bright)
 print('PASS visible note matches each sampled pipe strike')
+
+views=capture(("hidden", "awake", "skyboat", "frombelow"), route="build/river.txt",
+              index="build/river-points.txt", verify=True)
+# Check for broad fields of cloak colour at the dock, on the moving ferry
+# and at the exit. A foreground dial or a spray burst can obscure them.
+for name, box in (("skyboat", (235,188,322,304)), ("awake", (130,209,350,378)),
+                  ("frombelow", (213,250,315,350))):
+    p=iter(views[name].crop(box).tobytes())
+    assert sum(r>87 and r>g*1.7 and b>g for r,g,b in zip(p,p,p))>2000, name
+p=iter(views["hidden"].crop((296,211,345,270)).tobytes())
+assert sum(r>225 and g>151 and b<131 for r,g,b in zip(p,p,p))>800
+print("PASS waterfall star, visible rider, landing and crown on reload")

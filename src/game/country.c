@@ -79,7 +79,8 @@ bool landscapeBlocks(int area, float x, float z, float r, float height) {
     if (area == WINDMERE)
         return dist(x + 16, z - 21) < 4.18f + r || (height < .8f && pond(x, z) < 11.7f + 1.55f * r);
     if (area == BELLWATER)
-        return (height < 1.05f && fabsf(x) < 4.52f + r && fabsf(z - 12) > 1.99f - r) ||
+        return (height < 1.05f && fabsf(x) < 4.52f + r && fabsf(z - 12) > 1.99f - r &&
+                !(x <= 1.56f - r && fabsf(z - 58.28f) < 1.26f - r)) ||
                (fabsf(x - 9) < 4.1f + r && fabsf(z - 28) < 4.41f + r) || z > 61.85f - r;
     return false;
 }

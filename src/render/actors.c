@@ -165,6 +165,10 @@ void scene(Game *g) {
         sketchView(g);
         portrait = true;
     }
+    if (g->page == REVEAL) {
+        portrait = true;
+        riverCamera(g);
+    }
     if (g->page == CARILLON) {
         portrait = true;
         eye = (V){-3, 1.34f, -3.29f};
@@ -220,6 +224,24 @@ void scene(Game *g) {
         if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING || i == LOOM ||
             (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
             continue;
+        if (i == TIDE_STAIR || i == TIDE_DOOR) {
+            if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+                dist(x - p.x, z - p.z) > 2.7f)
+                diamond(x, y + 1.57f, z, b.color);
+            continue;
+        }
+        if (i >= WEST_DOCK && i <= DIADEM) {
+            if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+                dist(x - p.x, z - p.z) > 2.71f && dist(eye.x - x, eye.z - z) > 3.37f)
+                diamond(x, y + (dock(i) ? 1.17f : i == COUNTER ? 1.86f : 3.75f), z, 0xffda62);
+            continue;
+        }
+        if (i == EAST_CISTERN || i == WEST_CISTERN) {
+            cistern(g, i);
+            if (g->opt.guide && goal(g)->site == i)
+                diamond(x, y + 2.42f, z, 0xffc548);
+            continue;
+        }
         if (i == CHIMES) {
             if (g->opt.guide && goal(g)->site == i)
                 diamond(x, 1.19f, z - .19f, 0xffce38);

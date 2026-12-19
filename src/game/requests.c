@@ -104,6 +104,10 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_LEDGER)
+        return ledgerChapter(p);
+    if (quest == Q_RIVER)
+        return riverChapter(p);
     if (quest == Q_WILD)
         return pages(p);
     if (quest == Q_RIDE) {
@@ -131,11 +135,13 @@ bool completed(const Save *p, int quest) {
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
-    if (!c)
+    if (p->area == LEDGER || (outside(p->area) && quest == Q_LEDGER))
+        return ledgerGoal(p, quest);
+    if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
+    if (quest == Q_RIVER)
+        return p->area == BELLWATER ? &c->task : roadTo(p->area, BELLWATER);
     if (quest == Q_WILD) {
-        if (!outside(p->area))
-            return NULL;
         int k = unseenKind(p);
         int area = k == KINDS ? FIELD : kinds[k].area;
         return area == p->area ? &c->task : roadTo(p->area, area);

@@ -65,6 +65,17 @@ void interact(Game *g, int i) {
     if (p->riding && (i < WEST_ROAD || i > FALLS_BACK))
         dismount(g);
     g->sound = UI;
+    if (i >= TIDE_DOOR && i <= DIADEM) {
+        line = countHours(g, i);
+        if (!line)
+            return;
+    }
+    if (i == ORLA || i == WEST_CISTERN || i == EAST_CISTERN || i == PADDLE_HOUSE ||
+        i == FOAM_SHELF) {
+        line = workMill(g, i);
+        if (!line)
+            return;
+    }
     if (i >= AMA && i <= APPLE_GREEN) {
         line = orchard(g, i);
         if (!line)
@@ -205,6 +216,10 @@ void interact(Game *g, int i) {
         return;
     case LEAVE:
         enter(g, FIELD, 10, -17);
+        if (p->tracked == Q_BELL && !(p->mill & COUNTED)) {
+            trackQuest(g, Q_RIVER);
+            note(g, "A letter from Orla at Bellwater mill");
+        }
         return;
     case COTTAGE:
         if (!(p->flags & PAID))
