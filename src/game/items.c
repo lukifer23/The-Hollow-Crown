@@ -128,7 +128,7 @@ int weaponBonus(const Save *p, int id) {
     return id == SWORD ? 9 : id == BOW ? 6 : 4;
 }
 int spellCost(const Save *p) {
-    return improved(p, STAFF) ? 15 : 20;
+    return (improved(p, STAFF) ? 15 : 20) - (p->outfit == GLASSBINDER ? 4 : 0);
 }
 int weaponDelay(const Save *p, int id) {
     return id == SWORD ? 26 : id == BOW && improved(p, id) ? 30 : 37;

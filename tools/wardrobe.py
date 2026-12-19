@@ -129,7 +129,7 @@ def arm(m, s, side, low, field):
 
 
 def clothes(low=False, field=False, folk=False):
-    m=Mesh("residentsNear" if folk else "townDistant" if low else "townField" if field else "townNear")
+    m=Mesh(("residentsNear" if field else "liveryBase") if folk else "townDistant" if low else "townField" if field else "townNear")
     n=5 if low else 6 if field else 8
     m.profile("WAIST","TROUSERS",n,(.712,.221,.143),(.906,.206,.15))
     m.profile("RIBS",["WOOL","WOOL","WOOL"],n,(.81,.236,.18),(.961,.202,.159),

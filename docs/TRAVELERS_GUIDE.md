@@ -50,6 +50,23 @@ Each feather gives practice in that skill. Earn all four for 30 XP and 12 coins.
 
 [Watch a traveler earn all four feathers and try a rematch](shots/spar.mp4)
 
+## Outfits
+
+Open the journal and press Left twice. You can try on any outfit, even before you earn it. Move Up or Down to change the preview. Turn with the right stick or J and L, flip around with Y or zoom with X. A wears an outfit you own. On a locked outfit A tracks the adventure that earns it. Use B to leave.
+
+Choose one outfit at a time. Switching costs nothing and keeps your cloak color. If you finished the adventure in an earlier preview, you already have its outfit.
+
+| Outfit | How to earn it | What it does |
+| --- | --- | --- |
+| Wayfarer | Yours when you arrive | Your original tunic and sunburst cloak |
+| Feather Guard | Collect four feathers from Captain Clack | Take about a quarter less damage. You have five extra ticks, about 0.08 seconds, to time a perfect guard. |
+| Windmere Post | Complete Rowan's mail run | Sprint 12% faster on foot and spend a quarter less stamina sprinting. |
+| Glassbinder | Find the crown in the Counting House | A spark costs 16 mana, or 11 with Talla's upgrade. Your own mana recovery is 50% faster. |
+| Stormweave | Ring the storm gong in the White Spine | Dodge for 18 stamina and deal 4 extra damage per arrow. |
+
+![The sealed letter on the post runner's bag](shots/mailbag.png)
+![The sky glass shoulders and clasp](shots/glassbinder.png)
+
 ## Working at the forge
 
 After getting your weapons, visit Talla again. Take along some coins and sky glass. Vico sells glass, or look for it on the old roads.

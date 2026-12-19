@@ -52,3 +52,16 @@ void supplies(Game *g, Cmd c);
 const char *tradeProblem(const Save *p, int shop, int row);
 const Forage *sourceAt(int site);
 void collect(Game *g, const Forage *f);
+
+// Outfit IDs are saved. The list is ordered for browsing in the journal.
+enum { WAYFARER = 0, FEATHER_MAIL = 12, POST_RIDER = 32, GLASSBINDER = 47, STORMWEAVE = 65 };
+typedef struct {
+    int id, quest;
+    const char *name, *benefit, *source;
+} Outfit;
+extern const Outfit outfits[];
+extern const int noutfits;
+int outfitRow(int id);
+bool canWear(const Save *p, int id);
+void wardrobe(Game *g, Cmd c);
+void earnedOutfit(Game *g, int id);

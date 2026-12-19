@@ -5,8 +5,7 @@
     F(SUN_TEA, stored)                                                                             \
     F(STARBLOOM, storedHerbs)                                                                      \
     F(TROUT, storedFish)                                                                           \
-    F(COMB, storedHoney) F(SKY_GLASS, storedGlass) F(NECTAR, storedCordial)                        \
-        F(SUPPER, storedSupper)
+    F(COMB, storedHoney) F(SKY_GLASS, storedGlass) F(NECTAR, storedCordial) F(SUPPER, storedSupper)
 
 int inPantry(const Save *p, int id) {
     switch (id) {
@@ -98,7 +97,7 @@ void loomInput(Game *g, Cmd c) {
     // Only the preview changes until the player chooses to keep the work.
     if (h & Y) {
         Save *p = &g->p;
-        g->previous = (Outfit){p->coat, p->hair, p->skin, p->style, p->features};
+        g->previous = (Appearance){p->coat, p->hair, p->skin, p->style, p->features};
         g->row = 0;
         g->page = DRESSING;
         g->closeUp = false;

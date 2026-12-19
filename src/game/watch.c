@@ -132,6 +132,7 @@ void onLesson(Game *g, int mark) {
         int gold = (int)fminf(12, 9999 - p->gold);
         p->gold += gold;
         gainExperience(p, 30);
+        earnedOutfit(g, FEATHER_MAIL);
         char line[72];
         snprintf(line, sizeof line, "Feather Guard!    +%d coins    +30 XP", gold);
         note(g, line);

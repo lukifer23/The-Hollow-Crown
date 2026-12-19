@@ -163,6 +163,8 @@ void scene(Game *g) {
             return;
         }
         eye = g->closeUp ? (V){0, 1.641f, -1.73f} : (V){0, 1.411f, -2.785f};
+        if (outfitView(g))
+            eye = g->closeUp ? (V){0, 1.472f, -1.904f} : (V){0, 1.402f, -2.923f};
         yaw = 0;
         pitch = .145f;
         day = 1;

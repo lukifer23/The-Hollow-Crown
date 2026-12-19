@@ -4,6 +4,7 @@ from math import pi, sin, cos
 from plaits import haircuts
 from folk import details
 from wardrobe import clothes, mantle
+from livery import liveries
 
 
 def face(low):
@@ -167,4 +168,4 @@ def outfits():
 
 if __name__=="__main__":
     export("people.h", [clothes(False),clothes(True),clothes(field=True),clothes(field=True,folk=True),face(False),face(True),
-                        *haircuts(),mantle(),*outfits(),*details()])
+                        *haircuts(),mantle(),*outfits(),*details(),clothes(folk=True),*liveries()])

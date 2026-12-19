@@ -42,6 +42,8 @@ bool valid(const Save *p) {
     if (((p->badges || p->area == TRAINING) && !(p->flags & ARMED)) ||
         (p->bestBout && p->badges != GRADUATED))
         return false;
+    if (!canWear(p, p->outfit))
+        return false;
     if (!validRiver(p) || !winterValid(p))
         return false;
     if (p->softStep && p->sketches != 15)
@@ -200,6 +202,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
     }
     if (slot != 3) {
         Save *p = &r->p;
+        if (outfitRow(p->outfit) < 0)
+            return -2;
         float x = p->x, z = p->z;
         if (!recoverPosition(p) || !valid(p))
             return -1;

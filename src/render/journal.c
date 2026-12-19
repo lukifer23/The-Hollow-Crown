@@ -246,22 +246,27 @@ void drawJournal(Game *g) {
             valleyMap(g);
         return;
     }
+    if (outfitView(g)) {
+        fittingPanel(g);
+        return;
+    }
     if (packView(g)) {
         armory(g);
         return;
     }
     panel(25, 19, 590, g->bookTab == FRIENDS ? 62 : 443);
-    const char *names[] = {"Journal", "Pack", "Skills", "Friends"};
-    const int icons[] = {I_BOOK, I_PACK, I_SPARK, I_PAW};
+    const char *names[] = {"Journal", "Pack", "Skills", "Outfits", "Friends"};
+    const int icons[] = {I_BOOK, I_PACK, I_SPARK, I_SHIELD, I_PAW};
+    _Static_assert(COUNT(icons) == BOOK_TABS && COUNT(names) == BOOK_TABS, "All tabs labelled");
     label(46, 45, 0, GOLD, "<");
     for (int i = 0; i < BOOK_TABS; i++) {
-        int x = 73 + i * 127;
+        int x = 68 + i * 102;
         bool hot = i == g->bookTab;
         Color tint = hot ? GOLD : MUTED;
-        icon(x, 43, 26, icons[i], tint);
-        label(x + 33, 43, 0, tint, "%s", names[i]);
+        icon(x, 43, 23, icons[i], tint);
+        label(x + 27, 43, 0, tint, "%s", names[i]);
         if (hot)
-            rect(x, 77, 119, 3, GOLD, 255);
+            rect(x, 77, 94, 3, GOLD, 255);
     }
     label(580, 45, 0, GOLD, ">");
     if (g->bookTab == FRIENDS) {

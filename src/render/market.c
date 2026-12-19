@@ -121,7 +121,7 @@ static void station(const Game *g) {
     if (sel->improve) {
         const char *changes[] = {"A tempered edge adds 9 damage per strike.",
                                  "Sky glass tips add 6 damage. Fire arrows faster.",
-                                 "Focus spells for 15 mana. Add 4 spell damage."};
+                                 "Save 5 mana per cast. Add 4 spell damage."};
         paragraph(changes[discipline(sel->improve)], 56, 316, 525, CREAM);
     } else
         description(g, sel->item);

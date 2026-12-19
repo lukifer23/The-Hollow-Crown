@@ -106,7 +106,7 @@ static void menu(Game *g, Cmd c) {
         moveGuide(g, c);
         return;
     }
-    if (g->page == BOOK && g->bookTab == PACK)
+    if (g->page == BOOK && (g->bookTab == PACK || g->bookTab == OUTFITS))
         g->spin = remainderf(g->spin + clamp(c.turn, -1, 1) * .046f, 2 * PI);
     if (g->page == CREATE || g->page == DRESSING) {
         float rotation = clamp(c.turn, -1, 1) * .046f;
@@ -341,9 +341,11 @@ void step(Game *g, Cmd c) {
         g->notice = 0;
         return;
     }
-    if (g->skillTimer)
+    if (g->outfitTimer)
+        --g->outfitTimer;
+    else if (g->skillTimer)
         g->skillTimer--;
-    if (g->foundTimer && !g->skillTimer)
+    if (g->foundTimer && !g->skillTimer && !g->outfitTimer)
         g->foundTimer--;
     g->tick = (g->tick + 1) % 5184000;
     p->clock = (p->clock + 1) % 51840;

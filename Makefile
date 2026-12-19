@@ -43,7 +43,7 @@ build/valley.bin: tools/paint.py build/survey.txt
 	python3 tools/paint.py
 $(COUNTRY_MAPS): build/%.bin: tools/countryside.py build/survey
 	python3 tools/countryside.py $*
-build/people.h: tools/tailor.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
+build/people.h: tools/tailor.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
 	python3 tools/tailor.py
 build/captain.h: tools/captain.py tools/sculpt.py
 	python3 tools/captain.py

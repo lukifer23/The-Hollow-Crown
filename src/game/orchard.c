@@ -98,6 +98,7 @@ void passGate(Game *g) {
         p->bestLap = g->lapTicks;
     if (first) {
         p->sunhart |= COURIER;
+        earnedOutfit(g, POST_RIDER);
         gainExperience(p, 45);
         train(g, EXPLORING, 12);
         note(g, "Rowan trusts you! Hold Up to call him");

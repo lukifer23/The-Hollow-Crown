@@ -102,3 +102,79 @@ void journalChecks(void) {
         assert(visibleMark(&g.p, j) && discovered(&g.p) == 1);
     }
 }
+
+void outfitChecks(void) {
+    Game t = {.opt.mode = 1};
+    Save base = {.z = -27, .hp = 100, .flags = ARMED, .weapon = SWORD};
+    assert(valid(&base) && outfitRow(WAYFARER) >= 0 && !canWear(&base, 255));
+    int count = 0;
+    for (int i = 0; i < noutfits; i++) {
+        const Outfit *o = outfits + i;
+        assert(outfitRow(o->id) == i);
+        if (o->id == WAYFARER)
+            continue;
+        Save locked = base;
+        locked.outfit = o->id;
+        assert(!valid(&locked));
+        resume(&t, base);
+        tap(&t, SELECT);
+        tap(&t, LEFT);
+        tap(&t, LEFT);
+        for (int k = 0; k < i; k++)
+            tap(&t, DOWN);
+        assert(t.page == BOOK && t.bookTab == OUTFITS && t.row == i);
+        tap(&t, X);
+        tap(&t, Y);
+        assert(t.closeUp && fabsf(fabsf(t.spin) - PI) < .01f && !t.p.outfit);
+        tap(&t, A);
+        assert(t.page == PLAY && t.p.tracked == o->quest && !t.p.outfit);
+        ++count;
+    }
+    assert(count == 4);
+    // Check actual damage and parry opportunity before and after.
+    resume(&t, base);
+    t.invul = 0;
+    hurt(&t, ROAD_HOUND, false);
+    int loss = 100 - t.p.hp;
+    step(&t, (Cmd){.hit = L, .held = L});
+    int window = t.fight.parry;
+    Save armor = base;
+    armor.badges = GRADUATED;
+    armor.outfit = FEATHER_MAIL;
+    assert(valid(&armor));
+    resume(&t, armor);
+    t.invul = 0;
+    hurt(&t, ROAD_HOUND, false);
+    assert(100 - t.p.hp == (3 * loss + 2) / 4 && 100 - t.p.hp < loss);
+    step(&t, (Cmd){.hit = L, .held = L});
+    assert(t.fight.parry == window + 5);
+    // Compare the same uninterrupted on-foot sprint on level ground.
+    Game ref = {0};
+    resume(&ref, base);
+    Save post = base;
+    post.apples = 7;
+    post.sunhart = MET_AMA | FED_ROWAN | COURIER;
+    post.outfit = POST_RIDER;
+    assert(valid(&post));
+    resume(&t, post);
+    for (int i = 0; i < 68; i++) {
+        Cmd c = {.z = 1, .held = SPRINT};
+        step(&ref, c);
+        step(&t, c);
+    }
+    assert(fabsf(t.gait.speed - ref.gait.speed * 1.12f) < .004f);
+    assert(fabsf((100 - t.energy) - (100 - ref.energy) * .75f) < .002f);
+    // A fresh wardrobe never gives out a locked set. Loadout effects
+    // are applied after rank and forge changes.
+    Save snow = base;
+    snow.outfit = STORMWEAVE;
+    snow.snow = MET_YARA | WOKE_RIME | RANG_GONG;
+    snow.suns = SUNS_ALL;
+    assert(valid(&snow));
+    resume(&t, snow);
+    assert(damage(&t, BOW) == damage(&ref, BOW) + 4 && damage(&t, STAFF) == damage(&ref, STAFF));
+    t.energy = 18;
+    step(&t, (Cmd){.hit = B});
+    assert(!t.energy && t.dodge);
+    puts("PASS locked tracking, four outfit gates, guard, sprint, stamina, bow and dodge");
+}

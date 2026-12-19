@@ -64,6 +64,9 @@ static void start(void) {
     press(RIGHT);
     mark("ranks");
     press(RIGHT);
+    assert(g.bookTab == OUTFITS);
+    mark("livery");
+    press(RIGHT);
     assert(g.bookTab == FRIENDS);
     press(RIGHT);
     press(A);
@@ -405,6 +408,7 @@ static void unit(void) {
     more();
     movementChecks();
     journalChecks();
+    outfitChecks();
     reachChecks();
     combatChecks();
     fencingChecks();

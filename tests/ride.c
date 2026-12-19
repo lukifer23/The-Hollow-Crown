@@ -95,6 +95,7 @@ void rideWalk(void) {
         if (!lap) {
             assert(!g.p.bestLap);
             mark("license");
+            wearReward(POST_RIDER, "post", "letter");
             go(-1.3f, 24);
             press(B);
             use(ROWAN);
@@ -128,6 +129,7 @@ void rideWalk(void) {
     look(0, 61, .028f);
     mark("hartbridge");
     loadAgain();
+    assert(g.p.outfit == POST_RIDER);
     press(B);
     assert(!g.p.riding && !g.dodge && valid(&g.p));
     Save bad = g.p;

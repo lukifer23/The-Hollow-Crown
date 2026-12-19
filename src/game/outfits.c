@@ -1,0 +1,51 @@
+#include "game.h"
+
+const Outfit outfits[] = {
+    {WAYFARER, -1, "Wayfarer", "A sunburst cloak and your first pair of walking boots.",
+     "Yours from the start"},
+    {FEATHER_MAIL, Q_FEN, "Feather Guard", "Take 25% less damage. More time for a perfect guard.",
+     "Earn all four feathers."},
+    {POST_RIDER, Q_RIDE, "Windmere Post", "Sprint 12% faster on foot and spend 25% less stamina.",
+     "Finish the mail run."},
+    {GLASSBINDER, Q_LEDGER, "Glassbinder",
+     "Sparks cost 4 less mana. The blue bar refills 50% faster.", "Find the empty crown."},
+    {STORMWEAVE, Q_RIME, "Stormweave",
+     "Dodge for 18 stamina instead of 25. Arrows do 4 more damage.", "Ring the storm gong."}};
+const int noutfits = COUNT(outfits);
+int outfitRow(int id) {
+    for (int i = 0; i < noutfits; i++)
+        if (outfits[i].id == id)
+            return i;
+    return -1;
+}
+bool canWear(const Save *p, int id) {
+    int i = outfitRow(id);
+    return i >= 0 && (outfits[i].quest < 0 || completed(p, outfits[i].quest));
+}
+void earnedOutfit(Game *g, int id) {
+    if (!canWear(&g->p, id))
+        return;
+    g->newOutfit = outfitRow(id);
+    g->outfitTimer = 202;
+}
+void wardrobe(Game *g, Cmd c) {
+    unsigned h = c.hit;
+    int d = !!(h & DOWN) - !!(h & UP);
+    g->row = (g->row + noutfits + d) % noutfits;
+    if (h & Y)
+        g->spin = remainderf(g->spin + PI, 2 * PI);
+    if (h & X)
+        g->closeUp = !g->closeUp;
+    if (!(h & A))
+        return;
+    const Outfit *item = &outfits[g->row];
+    if (!canWear(&g->p, item->id)) {
+        trackQuest(g, item->quest);
+        g->page = PLAY;
+        note(g, item->source);
+    } else if (item->id != g->p.outfit) {
+        g->p.outfit = item->id;
+        g->save = 1;
+        g->sound = CHIME;
+    }
+}

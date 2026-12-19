@@ -159,7 +159,13 @@ static void hudPlay(Game *g) {
         else
             label(390, 59, 0, CREAM, "No time limit");
     }
-    if ((g->skillTimer || g->foundTimer) && !(p.area == TRAINING && g->target >= 0 && g->notice)) {
+    if (g->outfitTimer && !(p.area == TRAINING && g->target >= 0 && g->notice)) {
+        rect(14, 320, 283, 57, INK, 229);
+        icon(23, 335, 28, I_SHIELD, GOLD);
+        label(60, 323, 0, TEAL, "New outfit   /   Select");
+        label(60, 347, 0, GOLD, "%s", outfits[g->newOutfit].name);
+    } else if ((g->skillTimer || g->foundTimer) &&
+               !(p.area == TRAINING && g->target >= 0 && g->notice)) {
         bool up = g->skillTimer > 0;
         rect(14, 341, 292, 36, INK, 218);
         icon(21, 346, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);

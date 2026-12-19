@@ -357,12 +357,24 @@ void journalInput(Game *g, Cmd c) {
     if (tab) {
         g->bookTab = (g->bookTab + BOOK_TABS + tab) % BOOK_TABS;
         g->hint = 0;
+        if (g->bookTab == OUTFITS) {
+            g->row = g->outfitTimer ? g->newOutfit : outfitRow(g->p.outfit);
+            g->outfitTimer = 0;
+            g->spin = 0;
+            g->closeUp = false;
+            g->notice = 0;
+            return;
+        }
         g->row = g->bookTab == QUESTS
                      ? g->p.tracked
                      : (g->bookTab == FRIENDS && !adopted(&g->p, HARE) && adopted(&g->p, BELLWING)
                             ? BELLWING
                             : 0);
         g->notice = 0;
+        return;
+    }
+    if (g->bookTab == OUTFITS) {
+        wardrobe(g, c);
         return;
     }
     if (g->bookTab == FRIENDS) {

@@ -97,6 +97,8 @@ void countWalk(void) {
     use(DIADEM);
     use(DIADEM);
     assert(completed(&g.p, Q_LEDGER) && g.p.xp == 125);
+    wearReward(GLASSBINDER, "prism", "facet");
+    assert(spellCost(&g.p) == 16);
     go(0, 9);
     sail(SKY_DOCK, NULL);
     go(1.663f, 2.1f);
@@ -107,9 +109,20 @@ void countWalk(void) {
     press(UP);
     press(A);
     press(A);
-    assert(g.p.ledger == 7 && valid(&g.p));
+    assert(g.p.ledger == 7 && valid(&g.p) && g.p.outfit == GLASSBINDER);
     assert(g.p.tracked == Q_BELL && goal(&g)->site == FALLS_BACK);
     mark("frombelow");
+    Game wearer = g;
+    wearer.mana = 0;
+    for (int i = 0; i < 90; i++)
+        step(&wearer, (Cmd){0});
+    assert(fabsf(wearer.mana - 21.6f) < .01f);
+    wearer.p.flags |= ARMED;
+    wearer.p.weapon = STAFF;
+    wearer.p.upgrades |= 2;
+    assert(valid(&wearer.p) && spellCost(&wearer.p) == 11);
+    step(&wearer, (Cmd){.hit = X});
+    assert(wearer.attack && fabsf(wearer.mana - 10.84f) < .01f);
     Save bad = g.p;
     bad.weights = 0;
     assert(!valid(&bad));
@@ -123,6 +136,10 @@ void countWalk(void) {
     bad.mill &= ~COUNTED;
     assert(!valid(&bad));
     bad = g.p;
+    bad.ledger &= ~KEYSTONE;
+    assert(!valid(&bad));
+    bad.outfit = WAYFARER;
+    assert(valid(&bad));
     bad.ledger = MET_NIM;
     bad.area = LEDGER;
     bad.x = 0;

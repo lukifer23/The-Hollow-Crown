@@ -124,6 +124,7 @@ with TemporaryDirectory() as directory:
 
     # Even if the peer bank can still be read, don't replace a newer game's data.
     for protected in (current[:4] + pack('<I', 10) + current[8:-4],
+                      current[:92]+pack('<II',193,254),
                       current[:92]+pack('<II',111,300),
                       current[:16] + pack('<I', 70) + current[20:-4],
                       current[:-4] + pack('<II', 48879, 37)):

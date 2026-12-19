@@ -107,12 +107,43 @@ void armory(Game *g) {
         label(285, 308, 0, TEAL, "%s", forged ? "Talla's upgrade" : "Equipped");
     else
         label(285, 308, 0, difference >= 0 ? TEAL : RUST, "%+d damage per hit", difference);
+    char mana[68];
+    snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
     const char *tips[] = {"Hold X for three strikes. Guard just before a hit to counter.",
                           forged ? "R2 shoots an arrow. Lighter limbs draw faster."
                                  : "R2 shoots an arrow even with a different weapon ready.",
-                          forged ? "R1 casts for 15 mana. Wait to recharge."
-                                 : "R1 casts for 20 mana. Wait to recharge."};
+                          mana};
     paragraph(tips[g->row], 285, 346, 309, MUTED);
     rect(18, 428, 604, 38, INK, 242);
     label(-320, 435, 0, CREAM, "A  Equip     X  Moves     Y  Supplies     B  Close");
+}
+
+void fittingPanel(const Game *g) {
+    const Save *p = &g->p;
+    const Outfit *current = outfits + g->row;
+    bool earned = canWear(p, current->id);
+    panel(265, 21, 354, 63);
+    label(-442, 33, 1, GOLD, "<     Outfits     >");
+    panel(265, 94, 354, 323);
+    for (int i = 0; i < noutfits; i++) {
+        const Outfit *o = &outfits[i];
+        bool worn = p->outfit == o->id, owned = canWear(p, o->id);
+        int y = 104 + i * 36;
+        if (g->row == i)
+            rect(277, y, 330, 34, SELECTED, 255);
+        icon(285, y + 5, 24, owned ? I_SHIELD : I_PIN, worn ? TEAL : owned ? GOLD : MUTED);
+        label(319, y + 5, 0, g->row == i ? GOLD : owned ? CREAM : MUTED, "%s", o->name);
+        if (worn) {
+            icon(514, y + 5, 22, I_CHECK, TEAL);
+            label(541, y + 5, 0, TEAL, "Worn");
+        } else if (!owned)
+            label(537, y + 5, 0, MUTED, "Quest");
+    }
+    rect(281, 290, 320, 1, GOLD, 145);
+    label(284, 300, 0, earned ? TEAL : GOLD, "%s",
+          earned && current->quest >= 0 ? "Earned in the field" : current->source);
+    paragraph(current->benefit, 284, 333, 321, CREAM);
+    rect(16, 428, 608, 38, INK, 241);
+    label(-320, 435, 0, CREAM, "A  %s     X  %s     Y  Turn     B  Close",
+          earned ? "Wear" : "Track quest", g->closeUp ? "Full view" : "Zoom");
 }

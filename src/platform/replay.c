@@ -57,14 +57,17 @@ bool verifyRun(const Game *g, const char *name) {
                s.windSites == p->windSites && s.fallsSites == p->fallsSites;
     if (!strcmp(name, "spar"))
         return s.area == FIELD && s.gold == 12 && s.xp == 35 && s.flags == ARMED && s.hp == 100 &&
-               p->hp == 100 && s.badges == GRADUATED && s.badges == p->badges && s.bestBout > 0 &&
+               p->hp == 100 && s.outfit == FEATHER_MAIL && p->outfit == s.outfit &&
+               s.badges == GRADUATED && s.badges == p->badges && s.bestBout > 0 &&
                s.bestBout == p->bestBout && completed(&s, Q_FEN) && !g->bout.running;
     if (!strcmp(name, "snow"))
         return s.area == WINDMERE && s.snow == (MET_YARA | WOKE_RIME | RANG_GONG) &&
-               s.suns == SUNS_ALL && s.xp == 64 && s.snow == p->snow && s.suns == p->suns &&
-               s.iceStop == p->iceStop && s.snowSites == p->snowSites;
+               s.outfit == STORMWEAVE && p->outfit == s.outfit && s.suns == SUNS_ALL &&
+               s.xp == 64 && s.snow == p->snow && s.suns == p->suns && s.iceStop == p->iceStop &&
+               s.snowSites == p->snowSites;
     if (!strcmp(name, "river"))
-        return s.area == BELLWATER && s.gold == 12 && s.xp == 125 &&
+        return s.area == BELLWATER && s.outfit == GLASSBINDER && p->outfit == s.outfit &&
+               s.gold == 12 && s.xp == 125 &&
                s.mill == (MET_ORLA | WEST_FLOW | EAST_FLOW | REVERSED | COUNTED) &&
                s.ledger == (MET_NIM | WEIGHED | KEYSTONE) && weight(&s, 0) == 2 &&
                weight(&s, 1) == 3 && p->mill == s.mill && p->ledger == s.ledger &&

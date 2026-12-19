@@ -165,6 +165,7 @@ void snowWalk(void) {
     use(GONG);
     use(GONG);
     assert(g.p.xp == 64);
+    wearReward(STORMWEAVE, "storm", "compass");
     go(-30, 28);
     look(4, 4, .25f);
     mark("pass");

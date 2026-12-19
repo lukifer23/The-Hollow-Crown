@@ -83,6 +83,7 @@ const char *winterVisit(Game *g, int id) {
                    "sleep.";
         if (!(p->snow & RANG_GONG)) {
             p->snow |= RANG_GONG;
+            earnedOutfit(g, STORMWEAVE);
             g->save = 1;
             gainExperience(p, 10);
             return "You strike the gong. A bell answers you from behind the clouds. Another from a "

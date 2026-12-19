@@ -117,30 +117,34 @@ int main(void) {
             villager(&g, actorSite(i), (V){0}, .36f, n ? 20 : 2);
             bounds();
         }
-    for (int w = 0; w < COUNT(gear); w++)
-        for (int i = 0; i < 144; i++) {
-            g.p.coat = i % DYES_COAT;
-            g.p.style = (i / 3) % HAIRCUTS;
-            g.p.features = (i / 7) % FEATURES;
-            g.p.hair = i % DYES_HAIR;
-            g.p.skin = (i / 5) % SKIN_TONES;
-            g.p.weapon = gear[w].id;
-            g.attackId = g.p.weapon;
-            g.fight.action.form = w == 1 ? DRAW_BOW : w == 2 ? KINDLE : i / 18;
-            if (i >= 72)
-                g.fight.action.form = 0;
-            g.attack = i < 72 ? forms[g.fight.action.form].duration - (i % 18) : 0;
-            g.p.upgrades = i % 2 ? 3 : 0;
-            g.p.flags = i % 2 ? FORGED : 0;
-            g.dodge = i >= 72 && i < 88 ? i % 16 : 0;
-            g.shield = i > 115;
-            g.stride = 1.19f;
-            g.walk = i * PI / 24;
-            nv = printCount = 0;
-            traveler(&g, (V){0}, i * .45f);
-            bounds();
-        }
-    printf("PASS %d villager and 432 traveler poses, peak %d triangles\n", 2 * RESIDENTS, peak / 3);
+    for (int n = 0; n < noutfits; n++) {
+        g.p.outfit = outfits[n].id;
+        for (int w = 0; w < COUNT(gear); w++)
+            for (int i = 0; i < 144; i++) {
+                g.p.coat = i % DYES_COAT;
+                g.p.style = (i / 3) % HAIRCUTS;
+                g.p.features = (i / 7) % FEATURES;
+                g.p.hair = i % DYES_HAIR;
+                g.p.skin = (i / 5) % SKIN_TONES;
+                g.p.weapon = gear[w].id;
+                g.attackId = g.p.weapon;
+                g.fight.action.form = w == 1 ? DRAW_BOW : w == 2 ? KINDLE : i / 18;
+                if (i >= 72)
+                    g.fight.action.form = 0;
+                g.attack = i < 72 ? forms[g.fight.action.form].duration - (i % 18) : 0;
+                g.p.upgrades = i % 2 ? 3 : 0;
+                g.p.flags = i % 2 ? FORGED : 0;
+                g.dodge = i >= 72 && i < 88 ? i % 16 : 0;
+                g.shield = i > 115;
+                g.stride = 1.19f;
+                g.walk = i * PI / 24;
+                nv = printCount = 0;
+                traveler(&g, (V){0}, i * .45f);
+                bounds();
+            }
+    }
+    printf("PASS %d villager and %d traveler poses, peak %d triangles\n", 2 * RESIDENTS,
+           144 * COUNT(gear) * noutfits, peak / 3);
     fflush(stdout);
     assert(peak <= 2400 * 3);
     for (int i = 0; i < 120; i++) {

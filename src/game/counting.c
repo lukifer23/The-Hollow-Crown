@@ -172,6 +172,7 @@ const char *countHours(Game *g, int id) {
     if (!(p->ledger & WEIGHED))
         return "There is no light here.";
     p->ledger |= KEYSTONE;
+    earnedOutfit(g, GLASSBINDER);
     gainExperience(p, 30);
     g->sound = CHIME;
     g->save = 1;

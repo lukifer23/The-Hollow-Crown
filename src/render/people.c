@@ -22,6 +22,15 @@ enum Material {
     IVORY,
     INK,
     GEM,
+    GILT,
+    METAL,
+    FIRE,
+    LINING,
+    PIPING,
+    FROST,
+    POLISH,
+    FABRIC,
+    SCARLET,
     DYES
 };
 #include "people.h"
@@ -50,7 +59,25 @@ const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63,
                           0xc5cdda, 0x82508a, 0x245570, 0x4a3027};
 const Color complexions[] = {0xf5b07c, 0xa85838, 0x743f30, 0xd78359, 0xffcfac, 0x573134, 0xcd8667};
 
-static void dyes(Rig *r, const Look *a, Color coat) {
+typedef struct {
+    int id;
+    const Model *road, *detail;
+    Color metal, fire, lining, piping, bright;
+} Pattern;
+
+static const Pattern patterns[] = {
+    {FEATHER_MAIL, &guardTravel, &guardFine, 0x304a76, 0xf05c36, 0x1b3056, 0xffeaac, 0x609fbe},
+    {POST_RIDER, &postTravel, &postFine, 0x774131, 0xfec361, 0x582335, 0xf4ae43, 0xa03934},
+    {GLASSBINDER, &glassTravel, &glassFine, 0x454883, 0x66fffc, 0x292756, 0x267e99, 0x9890fe},
+    {STORMWEAVE, &snowTravel, &snowFine, 0x304f78, 0x67ddff, 0x26304f, 0x8ae7fe, 0x5195bf}};
+static const Pattern *design(int id) {
+    for (int i = 0; i < COUNT(patterns); ++i)
+        if (patterns[i].id == id)
+            return &patterns[i];
+    return NULL;
+}
+
+static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
     Color colors[] = {coat,
                       shade(coat, .58f),
                       0xffcc62,
@@ -70,9 +97,29 @@ static void dyes(Rig *r, const Look *a, Color coat) {
                       0x397d78,
                       0xffeecc,
                       0x241e36,
-                      0x7efcde};
+                      0x7efcde,
+                      0xf4a432,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0xaccae6,
+                      0,
+                      coat,
+                      0xdb4237};
     _Static_assert(COUNT(colors) == DYES, "palette length");
-    paintRig(r, colors, DYES);
+    if (s) {
+        colors[METAL] = s->metal;
+        colors[FIRE] = s->fire;
+        colors[LINING] = colors[DEEP] = s->lining;
+        colors[PIPING] = s->piping;
+        colors[POLISH] = s->bright;
+        if (s->id == GLASSBINDER)
+            colors[GILT] = 0xe4c381;
+        if (s->id == FEATHER_MAIL || s->id == STORMWEAVE)
+            colors[LEATHER] = s->lining;
+    }
+    paintRig(r, colors, s ? DYES : GILT);
 }
 
 static void body(const Rig *r, const Model *clothes, bool far, bool hair) {
@@ -91,7 +138,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     int index = actorIndex(id);
     const Look *a = residents + index;
     Rig r;
-    dyes(&r, a, sites[id].color);
+    dyes(&r, a, sites[id].color, NULL);
     float t = g->poseTime * DT + id * 3.75f;
     Pose p = {.role = id,
               .elapsed = t,
@@ -124,7 +171,8 @@ void traveler(const Game *g, V feet, float angle) {
     Rig r;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
                              complexions[g->p.skin], 0xffbb4b};
-    dyes(&r, &playerLook, coats[g->p.coat]);
+    const Pattern *outfit = design(outfitView(g) ? outfits[g->row].id : g->p.outfit);
+    dyes(&r, &playerLook, coats[g->p.coat], outfit);
     Pose p = {.role = -1,
               .stride = g->stride,
               .speed = g->gait.speed,
@@ -192,9 +240,11 @@ void traveler(const Game *g, V feet, float angle) {
         p.nod -= .217f * recoil;
     }
     skeleton(&r, &playerLook, feet, angle, p);
-    body(&r, p.display ? &townNear : &townField, false, g->p.style != 2);
+    const Model *base =
+        outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
+    body(&r, base, false, g->p.style != 2);
     expression(g, r.pose + NECK, playerLook.skin, -1, g->p.features);
-    drawModel(&r, &sunMantle);
+    drawModel(&r, outfit ? (p.display ? outfit->detail : outfit->road) : &sunMantle);
     static const Model *const cuts[] = {&ribbonKnot,  &windcut,    &hillHood,  &longWave,
                                         &doublePlait, &cloudCurls, &stormCrest};
     _Static_assert(COUNT(cuts) == HAIRCUTS, "traveler haircuts");

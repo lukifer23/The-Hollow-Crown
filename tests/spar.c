@@ -168,6 +168,8 @@ void sparWalk(void) {
     shoot(R);
     assert(g.p.badges == GRADUATED && g.p.gold == 12 && g.p.xp == 35 && g.p.hp == 100);
     mark("graduated");
+    wearReward(FEATHER_MAIL, "feather", "owl");
+    mark("armored");
     waitTicks(120);
     go(-3.75, -5.1);
     use(HOURGLASS);
@@ -198,7 +200,8 @@ void sparWalk(void) {
     press(UP);
     press(A);
     press(A);
-    assert(valid(&g.p) && g.p.bestBout == best && completed(&g.p, Q_FEN));
+    assert(valid(&g.p) && g.p.bestBout == best && completed(&g.p, Q_FEN) &&
+           g.p.outfit == FEATHER_MAIL);
     Save bad = g.p;
     bad.badges = 14;
     assert(!valid(&bad));

@@ -64,7 +64,7 @@ enum {
     SKATING,
     MOVES
 };
-enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
+enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
 enum {
     Q_BELL = 0,
@@ -321,7 +321,7 @@ typedef struct {
 } Needlework;
 typedef struct {
     int coat, hair, skin, style, features;
-} Outfit;
+} Appearance;
 typedef struct {
     bool active;
     float x, z, yaw, phase, speed;
@@ -350,7 +350,7 @@ typedef struct {
     Recital recital;
     Party party;
     int naming, letter, nickname, respond;
-    Outfit previous;
+    Appearance previous;
     Needlework loom;
     bool take;
     Rod rod;
@@ -365,6 +365,7 @@ typedef struct {
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer;
+    int newOutfit, outfitTimer;
     Save p;
     Settings opt;
     Enemy enemy[ENCOUNTERS];

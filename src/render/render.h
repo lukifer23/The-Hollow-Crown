@@ -33,8 +33,11 @@ void trainingGround(bool small);
 void trainingMotion(const Game *g);
 void demonstration(const Game *g);
 void projectile(float ground, const Missile *b);
+static inline bool outfitView(const Game *g) {
+    return g->page == BOOK && g->bookTab == OUTFITS;
+}
 static inline bool fittingRoom(const Game *g) {
-    return g->page == CREATE || g->page == DRESSING || packView(g);
+    return g->page == CREATE || g->page == DRESSING || packView(g) || outfitView(g);
 }
 void fishingScene(const Game *g);
 void fishingHud(Game *g);

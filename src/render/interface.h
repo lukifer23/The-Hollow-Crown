@@ -42,6 +42,7 @@ int paragraph(const char *s, int x, int y, int width, Color c);
 void drawJournal(Game *g);
 void lessonPanel(const Game *g);
 void armory(Game *g);
+void fittingPanel(const Game *g);
 void revealPanel(Game *g);
 void icePanel(const Game *g);
 void sluicePanel(Game *g);

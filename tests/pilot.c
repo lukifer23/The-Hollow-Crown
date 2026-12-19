@@ -130,3 +130,26 @@ void landFish(void) {
     press(A);
     assert(g.page == PLAY);
 }
+
+void wearReward(int id, const char *front, const char *back) {
+    assert(g.page == PLAY && g.outfitTimer && g.p.outfit != id && canWear(&g.p, id));
+    int old = g.p.outfit;
+    press(SELECT);
+    press(LEFT);
+    press(LEFT);
+    assert(g.page == BOOK && g.bookTab == OUTFITS && g.row == outfitRow(id));
+    for (int i = 0; i < 21; i++)
+        cmd((Cmd){0});
+    mark(front);
+    press(Y);
+    for (int i = 0; i < 19; i++)
+        cmd((Cmd){0});
+    mark(back);
+    assert(g.p.outfit == old);
+    press(A);
+    assert(g.page == BOOK && g.bookTab == OUTFITS && g.p.outfit == id && valid(&g.p));
+    Save loaded;
+    assert(load(g.slot, &loaded) == SLOT_READY && loaded.outfit == id && loaded.xp == g.p.xp);
+    press(B);
+    assert(g.page == PLAY && !g.dodge);
+}

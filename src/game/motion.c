@@ -165,6 +165,7 @@ void travel(Game *g, Cmd c) {
     } else
         x = z = 0;
     magnitude = fminf(magnitude, 1);
+    float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
     if (m->queueDodge)
         --m->queueDodge;
     if ((c.hit & B) && !p->riding && !g->dodge) {
@@ -173,16 +174,16 @@ void travel(Game *g, Cmd c) {
         g->dashZ = magnitude > .1f ? z : -cosf(p->yaw);
     }
     // Recover into a defensive action as soon as the active frames end.
-    if (g->attack && ((c.held & L) || (m->queueDodge && g->energy >= 25 && !g->y))) {
+    if (g->attack && ((c.held & L) || (m->queueDodge && g->energy >= rollCost && !g->y))) {
         const Technique *move = forms + g->fight.action.form;
         if (move->duration - g->attack >= move->through) {
             g->attack = 0;
             g->fight.action.buffer = g->fight.action.queued = 0;
         }
     }
-    if (m->queueDodge && g->energy >= 25 && !g->dodge && !g->attack && !p->riding && !g->y) {
+    if (m->queueDodge && g->energy >= rollCost && !g->dodge && !g->attack && !p->riding && !g->y) {
         m->queueDodge = 0;
-        g->energy -= 25;
+        g->energy -= rollCost;
         g->sound = RUSTLE;
         g->dodge = 16;
     }
@@ -199,15 +200,16 @@ void travel(Game *g, Cmd c) {
         magnitude = 1;
     } else if (!guard && !g->attack && (c.held & SPRINT) && magnitude > .2f && g->energy > 1 &&
                !g->tired) {
-        v = p->riding ? 12.4f : 7.3f;
-        g->energy -= p->riding
-                         ? .181f
-                         : .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
+        bool post = p->outfit == POST_RIDER && !p->riding;
+        v = p->riding ? 12.4f : post ? 7.3f * 1.12f : 7.3f;
+        float cost = .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
+        g->energy -= p->riding ? .181f : post ? cost * .75f : cost;
         if (g->energy <= 1)
             g->tired = true;
     } else
         g->energy = fminf(100, g->energy + .24f + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
-    g->mana = fminf(100, g->mana + .16f + (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
+    g->mana = fminf(100, g->mana + (p->outfit == GLASSBINDER ? .24f : .16f) +
+                             (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
     float turn = 0;
     if (!g->attack && !dodging && (magnitude > .054f || guard)) {
         float target = guard ? p->yaw : atan2f(x, z);

@@ -127,6 +127,8 @@ void hurt(Game *g, int n, bool wave) {
         dismount(g);
         note(g, "Rowan has stepped back to safety");
     }
+    if (loss > 0 && g->p.outfit == FEATHER_MAIL)
+        loss = (3 * loss + 2) / 4;
     g->p.hp -= loss;
     g->invul = 48;
 }
@@ -207,7 +209,7 @@ bool combat(Game *g, Cmd c) {
         --f->parry;
     g->shield = (c.held & L) && g->energy >= 12 - rank(p, DEFENSE) && !g->attack && !g->dodge;
     if (g->shield && (c.hit & L))
-        f->parry = g->opt.mode == 0 ? 18 : 10;
+        f->parry = (g->opt.mode == 0 ? 18 : 10) + (p->outfit == FEATHER_MAIL ? 5 : 0);
     if (!g->shield)
         f->parry = 0;
     attackStep(g, c);

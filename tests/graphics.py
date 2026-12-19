@@ -88,3 +88,13 @@ assert sum(r>127 and r>1.9*g and b<96 for r,g,b in zip(data,data,data))>150
 data=iter(spar["timer"].crop((449,309,619,344)).tobytes())
 assert sum(r>188 and g>126 and b<147 for r,g,b in zip(data,data,data))>185
 print("PASS Captain Clack, visible wind-up and unobstructed rematch clock")
+
+from outfits import outfits,DESIGNS
+fits=outfits(style=3,coat=1,width=320,turn=5)
+for i,name in enumerate(DESIGNS):
+    for other in DESIGNS[:i]:
+        for view in ("","_back"):
+            cropped=ImageChops.difference(fits[name+view],fits[other+view]).crop((46,194,228,380))
+            changed=sum(max(px)>45 for px in zip(*[iter(cropped.tobytes())]*3))
+            assert changed>3400,(name,other,view,changed)
+print("PASS five different front and back outfit silhouettes at 320x240")
