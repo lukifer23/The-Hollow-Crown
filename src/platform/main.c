@@ -304,7 +304,7 @@ int main(int argc, char **argv) {
             DEED | COMPANION | PAID | HATCH | BOSS | WOOD | ARMED | HEARD | PRINTS | OPEN;
         if (g.page != PLAY || g.p.area != FIELD || (g.p.flags & required) != required ||
             load(0, &latest) != 1 || latest.flags != g.p.flags || latest.stored != 1 ||
-            latest.gold != 61 || latest.xp != 180) {
+            latest.gold != 61 || latest.xp != 180 || latest.seals != BOTH_KEYS) {
             fprintf(stderr, "Adventure verification failed\n");
             result = 5;
         } else

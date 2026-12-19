@@ -39,7 +39,7 @@ typedef struct {
     int start, count;
     float x, z;
 } Cell;
-enum { CHUNKS = 64, INDOORS = CHUNKS, MONUMENTS = INDOORS + HOME, GROUND = MONUMENTS + 1 };
+enum { CHUNKS = 64, INDOORS = CHUNKS, MONUMENTS = INDOORS + AREAS-1, GROUND = MONUMENTS + 1 };
 static Cell cells[GROUND + CHUNKS];
 // Preserve tree spans inside a cell so foliage between camera and player
 // can be omitted without resubmitting a buffer or cutting a hole in terrain.

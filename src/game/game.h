@@ -59,7 +59,14 @@ enum {
 enum { QUESTS, PACK, SKILLS, BOOK_TABS };
 enum { QUEST_COUNT = 2 };
 enum { UI = 1, BELL, STEEL, CHIME, HURT, MAGIC, FOOT, ROAR, SPLASH, BIRD };
-enum { FIELD = 0, VAULT = 1, INN = 2, HOME = 3 };
+// These IDs are part of the persistent world format.
+enum { FIELD = 0, VAULT = 1, INN = 2, HOME = 3, HUSH = 4, RILL = 5, ARCHIVE = 6, AREAS };
+typedef struct {
+    const char *name;
+    int width, depth;
+    bool underground;
+} Place;
+extern const Place places[AREAS];
 enum {
     KEEPER,
     SMITH,
@@ -99,6 +106,22 @@ enum {
     HIVE2,
     GLASS1,
     GLASS2,
+    HUSH_UP,
+    WATER_WAY,
+    LIGHT_WAY,
+    SEAL,
+    WELL,
+    RILL_BACK,
+    VALVE,
+    ARCHIVE_BACK,
+    MIRROR_A,
+    MIRROR_B,
+    MIRROR_C,
+    MIRROR_D,
+    MIRROR_E,
+    LENS,
+    MEMORY,
+    TALLY,
     SITES
 };
 typedef struct {
@@ -184,7 +207,7 @@ typedef struct {
     Rod rod;
     Camera view;
     bool tired, showBack;
-    int poseTime;
+    int poseTime, tile;
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer;
@@ -239,6 +262,7 @@ void loomInput(Game *g, Cmd c);
 void dress(Game *g, bool accept);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
+void enter(Game *g, int area, float x, float z);
 int nearest(Game *g);
 const Task *goal(const Game *g);
 const char *questTitle(int i);
@@ -262,3 +286,4 @@ void finishSave(Game *g);
 Point shapeStick(float x, float z, float dead);
 int deadPercent(int index);
 int ticks(double *acc, double dt);
+#include "underhill.h"

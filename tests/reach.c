@@ -54,6 +54,9 @@ void reachChecks(void) {
     flood(VAULT, -10);
     flood(HOME, -2);
     flood(INN, -2);
+    flood(HUSH, -10);
+    flood(RILL, -10);
+    flood(ARCHIVE, -10);
     assert(solid(VAULT, 0, 11, .32f) && solid(VAULT, 4, -3, .32f) && solid(HOME, -3, 2, .32f));
     assert(visibleSite(0, 8.6f, NEST) && visibleSite(-1.4, 2, BED));
     assert(!clear(HOME, 1, 2, 4.1, 2));

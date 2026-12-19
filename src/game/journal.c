@@ -23,6 +23,8 @@ const Task *questStep(const Game *g, int quest) {
     static const Task outside[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
+    if (p->area >= HUSH && p->area <= ARCHIVE)
+        return hushGoal(g, quest);
     if (p->area == INN || p->area == HOME)
         return &outside[p->area - INN];
     if (p->area == VAULT) {
@@ -54,6 +56,11 @@ const Task *goal(const Game *g) {
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
     const Task *q = questStep(g, quest);
+    if (p->area >= HUSH && p->area <= ARCHIVE) {
+        if (quest || p->flags & HATCH)
+            return "Return to the well and take the south door up to Hearthvale.";
+        return hushHint(g);
+    }
     if (p->area == VAULT) {
         if (!p->weapon)
             return "Climb back up the south stairs. Talla has weapons at the forge.";
@@ -127,6 +134,15 @@ const char *questStory(const Game *g, int quest) {
     if (p->flags & HATCH)
         return "The pulse in the egg matched the sound from the hill. There is another note, far "
                "deeper than the first.";
+    if (p->area == RILL)
+        return "Moon, star, sun. Nine stones remember this tune. Each note sends a ripple through "
+               "the water.";
+    if (p->area == ARCHIVE)
+        return "A beam of morning light spills from the wall. The mirrors can bend its path to the "
+               "amber lens.";
+    if (p->area == HUSH)
+        return "Two locks guard the northern door. Water comes from the west. Light comes from the "
+               "east.";
     if (p->area == VAULT)
         return "An old clock is carved under the dust. It starts in darkness. A last star hangs in "
                "the sky, waiting for morning.";
@@ -147,7 +163,12 @@ bool waypoint(const Game *g, Point *to) {
     int id = goal(g)->site;
     if (id == -1)
         return false;
-    if (id == -2)
+    if (id == -5)
+        *to = stoneAt(p->steps);
+    else if (id == -6) {
+        int k = traceLight(p->mirrors).target;
+        *to = (Point){sites[k].x, sites[k].z};
+    } else if (id == -2)
         *to = (Point){g->enemy[0].x, g->enemy[0].z};
     else {
         if (id == -4)
@@ -178,6 +199,12 @@ bool waypoint(const Game *g, Point *to) {
             *to = (Point){0, ((to->z > 28) != approach) ? 33 : 23};
         } else if (p->z > 24 && p->z < 32)
             *to = (Point){0, to->z > 28 ? 33 : 23};
+    } else if (p->area == HUSH && id != WELL && !clear(HUSH, p->x, p->z, to->x, to->z)) {
+        // Pass the central well on its nearest open side.
+        if (fabsf(to->z) > 10)
+            *to = (Point){p->x < 0 ? -4.56f : 4.56f, 0};
+        else
+            *to = (Point){0, p->z > 0 ? 4.56f : -4.56f};
     }
     return true;
 }
@@ -204,6 +231,14 @@ void journalInput(Game *g, Cmd c) {
     }
     int d = !!(h & DOWN) - !!(h & UP);
     if (g->page == MAP) {
+        if (places[g->p.area].underground) {
+            if (h & B) {
+                g->page = BOOK;
+                g->row = g->p.tracked;
+            } else if (h & A)
+                g->page = PLAY;
+            return;
+        }
         int n = 1 + discovered(&g->p);
         g->row = (g->row + n + d) % n;
         if (h & B) {

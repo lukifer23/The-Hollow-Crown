@@ -29,7 +29,9 @@ bool valid(const Save *p) {
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
 #undef CHECK
-    if ((p->quick && !edible(p->quick)) ||
+    if ((p->seals & RIVER_KEY && p->steps != RILL_COUNT) ||
+        (p->seals & LIGHT_KEY && !traceLight(p->mirrors).lit) ||
+        (p->area >= HUSH && !(p->flags & OPEN)) || (p->quick && !edible(p->quick)) ||
         ((p->upgrades || (p->flags & FORGED)) && !(p->flags & ARMED)))
         return false;
     return isfinite(p->x) && isfinite(p->z) && isfinite(p->yaw) && fabsf(p->yaw) < 7 &&
@@ -65,7 +67,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 2,
+    FORMAT = 3,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -120,6 +122,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
     }
         FIELDS(READ)
 #undef READ
+        if (version < 3 && r->p.area > HOME)
+            return -1;
         float *v[] = {&r->p.x, &r->p.z, &r->p.yaw};
         for (int i = 0; i < 3; i++) {
             uint32_t u = get(b);

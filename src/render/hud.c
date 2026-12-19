@@ -1,3 +1,4 @@
+#include "dungeon.h"
 #include "interface.h"
 void panel(int x, int y, int w, int h) {
     rect(x + 3, y + 4, w, h, 0x0a1023, 110);
@@ -30,7 +31,6 @@ static void wrap(const char *s, int x, int y, int len) {
         y += 25;
     }
 }
-static const char *places[] = {"Hearthvale", "The Hush Below", "Copper Kettle", "Hillside cottage"};
 static void title(Game *g) {
     rect(0, 0, 640, 480, 0x142033, 60);
     if (g->page == TITLE) {
@@ -63,7 +63,7 @@ static void title(Game *g) {
                      r == 0                ? "New journey"
                      : r < 0               ? "Protected save"
                      : r == SLOT_RECOVERED ? "Recover backup"
-                                           : places[g->slotArea[i]]);
+                                           : places[g->slotArea[i]].name);
             row(g, i, 156, 264 + i * 35, 328, b);
             if (r > 0)
                 label(419, 268 + i * 35, 0, GOLD, "Lv %d", g->slotLevel[i]);
@@ -134,6 +134,8 @@ static void hudPlay(Game *g) {
         else
             label(54, 347, 0, TEAL, "%s", landmarks[g->found].name);
     }
+    if (places[p.area].underground)
+        lockPanel(g);
     if (p.area < 2) {
         Enemy e = g->enemy[p.area];
         if (e.hp > 0 && dist(e.x - p.x, e.z - p.z) < 13 && (!p.area || p.puzzle == 3)) {
@@ -208,7 +210,7 @@ void hud(Game *g) {
         break;
     case PAUSE: {
         panel(131, 78, 378, 322);
-        label(-320, 96, 1, GOLD, "%s", places[p.area]);
+        label(-320, 96, 1, GOLD, "%s", places[p.area].name);
         const char *items[] = {"Resume",   "Field notes",      "Save now",
                                "Settings", "Controller check", "Save and return to title"};
         for (int j = 0; j < 6; j++)

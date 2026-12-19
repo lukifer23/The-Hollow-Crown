@@ -1,0 +1,153 @@
+#include "interface.h"
+#include "dungeon.h"
+
+static void glyph(int x, int y, int n, Color c) {
+    switch (n) {
+    case RUNE_MOON:
+        icon(x - 12, y - 12, 24, I_MOON, c);
+        break;
+    case RUNE_STAR:
+        icon(x - 12, y - 12, 24, I_SPARK, c);
+        break;
+    case RUNE_SUN:
+        icon(x - 12, y - 12, 24, I_SUN, c);
+        break;
+    default:
+        rect(x - 3, y - 3, 6, 6, c, 233);
+        break;
+    }
+}
+void lockPanel(Game *g) {
+    const Save *p = &g->p;
+    if (!g->opt.guide || p->area == VAULT)
+        return;
+    if (p->area == RILL) {
+        rect(423, 54, 204, 38, INK, 227);
+        for (int k = 0; k < 3; k++) {
+            if (p->steps % 3 == k && p->steps < RILL_COUNT)
+                rect(429 + k * 39, 58, 34, 30, SELECTED, 255);
+            glyph(446 + k * 39, 74, k, k == 2 ? GOLD : CREAM);
+        }
+        label(559, 62, 0, TEAL, "%d / 9", p->steps);
+    } else if (p->area == HUSH) {
+        rect(379, 54, 248, 36, INK, 227);
+        icon(389, 59, 24, p->seals & RIVER_KEY ? I_CHECK : I_MOON, TEAL);
+        label(421, 60, 0, CREAM, "Water");
+        icon(515, 59, 24, p->seals & LIGHT_KEY ? I_CHECK : I_SUN, GOLD);
+        label(546, 60, 0, CREAM, "Light");
+    } else if (p->area == ARCHIVE) {
+        rect(413, 54, 214, 36, INK, 227);
+        icon(423, 59, 24, I_SUN, GOLD);
+        label(459, 60, 0, TEAL, "%s", traceLight(p->mirrors).lit ? "Lens lit" : "Map   Select, A");
+    }
+}
+static int mx(float x) {
+    return 193 + (int)roundf(10.6f * x);
+}
+static int my(float z) {
+    return 232 - (int)roundf(10.6f * z);
+}
+static void source(int id, int iconId, Color c) {
+    icon(mx(sites[id].x) - 14, my(sites[id].z) - 14, 28, iconId, c);
+}
+static void lightMap(const Save *p) {
+    LightPath b = traceLight(p->mirrors);
+    for (int i = 1; i < b.count; i++) {
+        int x = mx(b.points[i - 1].x), y = my(b.points[i - 1].z);
+        int u = mx(b.points[i].x), v = my(b.points[i].z);
+        if (u < x) {
+            int k = u;
+            u = x;
+            x = k;
+        }
+        if (v < y) {
+            int k = v;
+            v = y;
+            y = k;
+        }
+        rect(x - 2, y - 2, u - x + 5, v - y + 5, GOLD, 255);
+    }
+    for (int k = MIRROR_A; k <= MIRROR_E; k++) {
+        int x = mx(sites[k].x), y = my(sites[k].z);
+        int dy = tilted(p->mirrors, k) ? -1 : 1;
+        rect(x - 11, y - 11, 22, 22, INK, 243);
+        for (int i = -8; i <= 8; i++)
+            rect(x + i - 1, y + dy * i - 1, 4, 4, TEAL, 255);
+    }
+    source(LENS, I_SUN, b.lit ? GOLD : MUTED);
+    source(MEMORY, I_BOOK, CREAM);
+}
+static void riverMap(const Save *p) {
+    rect(mx(-10), my(7.5f), 212, 159, 0x33637b, 255);
+    for (int i = 0; i < 15; i++) {
+        int x = mx(3 * (i % 3 - 1)), y = my(3 * (i / 3 - 2));
+        int index = stoneNumber(i);
+        rect(x - 15, y - 15, 30, 30, index >= 0 && index < p->steps ? SELECTED : INK, 255);
+        glyph(x, y, index < 0 ? RUNE_FOG : index % 3,
+              index < 0          ? MUTED
+              : index < p->steps ? TEAL
+                                 : GOLD);
+    }
+    source(VALVE, I_HAMMER, p->steps == RILL_COUNT ? TEAL : CREAM);
+    source(TALLY, I_BOOK, CREAM);
+}
+
+void underMap(Game *g) {
+    const Save *p = &g->p;
+    Place area = places[p->area];
+    panel(24, 17, 592, 446);
+    label(-320, 31, 1, GOLD, "%s", area.name);
+    int w = mx(area.width) - 193, d = 232 - my(area.depth);
+    rect(192 - w, 231 - d, 2 * w + 2, 2 * d + 2, 0x738394, 255);
+    rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, 0x1e3046, 255);
+    label(46, 79, 0, MUTED, "N");
+    const char *line;
+    switch (p->area) {
+    case HUSH:
+        rect(183 - w + 14, 222, 2 * w - 8, 20, SELECTED, 255);
+        rect(183, 236 - d, 20, 2 * d - 8, SELECTED, 255);
+        for (int k = -32; k <= 32; k++) {
+            int r = sqrtf(32 * 32 - k * k);
+            rect(193 - r, 232 + k, r * 2, 1, INK, 255);
+        }
+        source(WELL, I_BELL, CREAM);
+        source(WATER_WAY, I_MOON, TEAL);
+        source(LIGHT_WAY, I_SUN, GOLD);
+        source(SEAL, cradleOpen(p) ? I_CHECK : I_CROWN, cradleOpen(p) ? TEAL : GOLD);
+        line = "West to Singing Rill. East to the archive. Both locks open the north door.";
+        break;
+    case ARCHIVE:
+        lightMap(p);
+        line = "Gold shows the light. Turn a blue mirror with A. Aim for the sun at the top.";
+        break;
+    case RILL:
+        riverMap(p);
+        line =
+            "Moon, star, sun. Sing it three times. Lit stones stay green. Turn the wheel up north.";
+        break;
+    default:
+        for (int i = 0; i < 3; i++) {
+            int k = (int[]){MOON, STAR, SUN}[i];
+            glyph(mx(sites[k].x), my(sites[k].z), i, p->puzzle > i ? TEAL : CREAM);
+        }
+        source(NEST, I_CROWN, GOLD);
+        for (int i = -1; i <= 1; i += 2)
+            for (int k = -1; k <= 1; k += 2)
+                rect(mx(i * 6) - 7, my(k * 5) - 7, 14, 14, MUTED, 255);
+        line = "Three stones wind the clock. The nest lies beyond the keeper.";
+        break;
+    }
+    rect(179, 227 + d, 28, 10, TEAL, 255);
+    int x = mx(p->x), y = my(p->z);
+    for (int i = 0; i < 16; i++)
+        rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
+    rect(x - 6, y - 6, 13, 13, INK, 255);
+    rect(x - 4, y - 4, 9, 9, 0xffffff, 255);
+    label(342, 92, 0, TEAL, "%s", goal(g)->goal);
+    paragraph(line, 342, 143, 246, CREAM);
+    label(342, 290, 0, MUTED, "White   You");
+    label(342, 322, 0, TEAL, "South door");
+    label(342, 351, 0, CREAM, "%s",
+          p->area == VAULT || p->area == HUSH ? "Up to Hearthvale" : "Back to the well");
+    label(-320, 418, 0, CREAM, "A   Return to play              B   Journal");
+}

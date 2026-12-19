@@ -86,6 +86,7 @@ static void finish(void) {
     go(8, 63);
     mark("gate");
     use(TOWER);
+    throughTheWell(false);
     mark("vault");
     assert(g.p.area == VAULT);
     go(4, -4.3);
@@ -364,6 +365,7 @@ static void unit(void) {
     reachChecks();
     marketChecks();
     fishingChecks();
+    hushChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
     go(0, 1.7);

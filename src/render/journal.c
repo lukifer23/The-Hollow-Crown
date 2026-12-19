@@ -1,3 +1,4 @@
+#include "dungeon.h"
 #include "interface.h"
 
 static void quests(Game *g) {
@@ -170,7 +171,10 @@ static void valleyMap(Game *g) {
 
 void drawJournal(Game *g) {
     if (g->page == MAP) {
-        valleyMap(g);
+        if (places[g->p.area].underground)
+            underMap(g);
+        else
+            valleyMap(g);
         return;
     }
     panel(25, 19, 590, 443);

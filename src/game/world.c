@@ -129,11 +129,26 @@ static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.9
                                    {VAULT, NEST, 0, 11, 1.68f, 0, 2.38f},
                                    {VAULT, SUN, 4, -3, .69f, 0, 1.1f},
                                    {VAULT, MOON, -4, -3, .69f, 0, 1.1f},
-                                   {VAULT, STAR, 0, 0, .69f, 0, 1.1f}};
+                                   {VAULT, STAR, 0, 0, .69f, 0, 1.1f},
+                                   {HUSH, WELL, 0, 0, 3.22f, 0, 1.25f},
+                                   {RILL, VALVE, 0, 12.5f, 1.14f, .72f, 2.81f},
+                                   {RILL, TALLY, -6, 11.7f, .781f, .44f, 3.15f},
+                                   {ARCHIVE, MEMORY, 6, -9.9f, .735f, .5f, 1.5f},
+                                   {ARCHIVE, LENS, 0, 12.3f, 1.11f, .621f, 3.7f}};
 static bool blocked(int area, float x, float z, float r, float height, int except) {
     if (area) {
-        if (fabsf(x) > (area == VAULT ? 8 : 5) - r || fabsf(z) > (area == VAULT ? 14 : 5) - r)
+        if ((unsigned)area >= AREAS || fabsf(x) > places[area].width - r ||
+            fabsf(z) > places[area].depth - r)
             return true;
+        if (area == HUSH && fabsf(fabsf(x) - 6.48f) < .784f + r &&
+            fabsf(fabsf(z) - 7.682f) < .784f + r)
+            return true;
+        if (area == RILL && height < .5f && fabsf(x) > 4.5f - r && fabsf(z) < 7.5f + r)
+            return true;
+        if (area == ARCHIVE && height < 3.5f)
+            for (int k = MIRROR_A; k <= MIRROR_E; k++)
+                if (k != except && dist(x - sites[k].x, z - sites[k].z) < .87f + r)
+                    return true;
         if ((area == HOME || area == INN) && fabsf(x) < 1.12f + r && z < -4.57f + r)
             return true;
         if (area == VAULT && fabsf(fabsf(x) - 6) < .6f + r && fabsf(fabsf(z) - 5) < .6f + r)
@@ -183,10 +198,8 @@ bool recoverPosition(Save *p) {
     if (p->area == FIELD) {
         if (dist(p->x, p->z - 25) > 59)
             return false;
-    } else if (p->area == VAULT) {
-        if (fabsf(p->x) > 8 || fabsf(p->z) > 14)
-            return false;
-    } else if ((p->area != INN && p->area != HOME) || fabsf(p->x) > 5 || fabsf(p->z) > 5) {
+    } else if ((unsigned)p->area >= AREAS || fabsf(p->x) > places[p->area].width ||
+               fabsf(p->z) > places[p->area].depth) {
         return false;
     }
     if (!solid(p->area, p->x, p->z, .31f))

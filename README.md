@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Watch the original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.4** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, enter a buried chamber, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.5** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -42,7 +42,16 @@ Finish Orrin's quest to claim the cottage south of the forge. The pantry holds 9
 ![The Copper Kettle](docs/shots/inn.png)
 ![Choosing a new rug and quilt](docs/shots/loom.png)
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.4 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+## Beneath the watchtower
+
+The Hush Below connects four chambers. Listen at the well and explore both wings. The Singing Rill follows a rhythm in your footsteps. In the Lantern Archive you can turn the mirrors to send one shaft of morning light through the shelves. Look for a discarded log and a curious set of marks on a wall. Use Select then A for a live plan of your room, including the reflected light. The way back to daylight starts at the south end of the well hall.
+
+![Singing Rill](docs/shots/rill.png)
+![Light path in the archive](docs/shots/archive.png)
+
+## Saving
+
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.5 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -63,4 +72,4 @@ Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --
 
 Read [validation and raw results](docs/VALIDATION.md), [architecture and saves](docs/ARCHITECTURE.md), [Tekko prerequisites](docs/TEKKO.md), [handoff](docs/HANDOFF.md) and [roadmap](docs/ROADMAP.md).
 
-The valley is about 118 m across. The world, models, music, camera and combat are early work. The tower has a single chamber. Co-op, additional regions, mounts, a shared launcher tile and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+The valley is about 118 m across. The world, models, music, camera and combat are early work. Co-op, additional regions, mounts, a shared launcher tile and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.

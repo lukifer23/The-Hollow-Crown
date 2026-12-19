@@ -1,4 +1,4 @@
-#include "render.h"
+#include "dungeon.h"
 #include <stdlib.h>
 Color shade(Color c, float k) {
     return ((int)fminf(255, (c >> 16) * k) << 16) | ((int)fminf(255, ((c >> 8) & 255) * k) << 8) |
@@ -163,27 +163,8 @@ void buildLandmarks(void) {
         box3(randf() * 70 - 35, -.34, 25.5 + randf() * 5, .12 + randf() * .61, .01, .04, 0x92e3d0);
 }
 void room(int a) {
-    if (a != VAULT) {
+    if (places[a].underground)
+        depths(a);
+    else
         shelter(a);
-        return;
-    }
-    int w = 8, d = 14;
-    for (int j = -d; j < d; j++)
-        box3(0, -.2, j + .5, w, .2, .496, shade(0x565079, 1 + (j % 3) * .08));
-    Color col = 0x383552;
-    for (int j = -1; j <= 1; j += 2) {
-        box3(j * (w + .2), 0, 0, .2, 9, d, col);
-        box3(0, 0, j * (d + .2), w, 9, .2, col);
-        for (int k = -d; k < d; k += 3) {
-            box3(j * (w - .1), 0, k, .15, 8, .15, 0x492d45);
-            box3(j * (w - .24), 2, k, .12, .72, .12, 0xffb84a);
-        }
-        for (int k = -1; k <= 1; k += 2) {
-            taper(6 * j, 0, 5 * k, .68, .55, 8, 8, 0x68658c);
-            taper(6 * j, 2, 5 * k, .68, .68, .21, 8, 0x81fefa);
-        }
-    }
-    box3(0, 0, 0, 1.7, .025, d - .25, 0x27355c);
-    box3(0, 0, -d + .12, 1.2, 3, .11, 0x703d29);
-    taper(0, 0, 11, 2, 1, .8, 10, 0x79719a);
 }

@@ -29,9 +29,19 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 2, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 3, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
+
+    # v2 kept the ordered core and may have nonzero optional tags.
+    v2.unlink()
+    previous=signed(original[:4]+pack('<I',2)+original[8:92]+pack('<4I',120,2,127,1))
+    v1.write_bytes(previous)
+    (Path(directory)/'dawn-3-0.save').write_bytes(signed(pack('<14I', *values)))
+    (Path(directory)/'dawn-3-1.save').unlink()
+    run(directory,'migrate')
+    assert v1.read_bytes()==previous
+    assert pack('<4I',120,2,127,1) in v2.read_bytes()
 
     # An old resting spot is now inside the cottage. Recover locally.
     v2.unlink()
@@ -51,7 +61,7 @@ with TemporaryDirectory() as directory:
         assert v1.read_bytes() == signed(payload)
 
     # Even if the peer bank can still be read, don't replace a newer game's data.
-    for protected in (current[:4] + pack('<I', 3) + current[8:-4],
+    for protected in (current[:4] + pack('<I', 4) + current[8:-4],
                       current[:-4] + pack('<II', 48879, 37)):
         v1.write_bytes(original)
         v2.write_bytes(signed(protected))

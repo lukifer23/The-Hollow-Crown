@@ -1,4 +1,9 @@
 #include "game.h"
+const Place places[AREAS] = {
+    [FIELD] = {"Hearthvale", 59, 59, false},      [VAULT] = {"Cradle Hall", 8, 14, true},
+    [INN] = {"Copper Kettle", 5, 5, false},       [HOME] = {"Hillside cottage", 5, 5, false},
+    [HUSH] = {"The Hush Below", 11, 15, true},    [RILL] = {"Singing Rill", 10, 15, true},
+    [ARCHIVE] = {"Lantern Archive", 11, 14, true}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -58,4 +63,26 @@ const Site sites[SITES] = {
     [HIVE1] = {FIELD, -16.5f, -7.6f, 0xffc74c, "Collect honeycomb", ""},
     [HIVE2] = {FIELD, 13, 15, 0xffc74c, "Collect honeycomb", ""},
     [GLASS1] = {FIELD, -13, 38, 0x63efff, "Mine sky glass", ""},
-    [GLASS2] = {FIELD, 17, 52, 0x63efff, "Mine sky glass", ""}};
+    [GLASS2] = {FIELD, 17, 52, 0x63efff, "Mine sky glass", ""},
+    [HUSH_UP] = {HUSH, 0, -14, 0xffec91, "Up to Hearthvale", ""},
+    [WATER_WAY] = {HUSH, -10, 0, 0x73fffa, "West to Singing Rill", ""},
+    [LIGHT_WAY] = {HUSH, 10, 0, 0xffba46, "East to the archive", ""},
+    [SEAL] = {HUSH, 0, 14, 0xffffff, "Door to Cradle Hall", ""},
+    [WELL] = {HUSH, 0, -3.16f, 0xffdb8e, "The listening well",
+              "Water on my left. Light on my right. Turn them both and I shall sing. Beneath my "
+              "song, the youngest sleeps."},
+    [RILL_BACK] = {RILL, 0, -14, 0xffdd76, "Back to the well", ""},
+    [VALVE] = {RILL, 0, 12.5f, 0x8efbee, "Turn the tide wheel", ""},
+    [ARCHIVE_BACK] = {ARCHIVE, 0, -13, 0xffdd76, "Back to the well", ""},
+    [MIRROR_A] = {ARCHIVE, -6, -6, 0xffcd80, "Turn the heron mirror", ""},
+    [MIRROR_B] = {ARCHIVE, -6, 6, 0xffcd80, "Turn the fox mirror", ""},
+    [MIRROR_C] = {ARCHIVE, 6, 6, 0xffcd80, "Turn the stag mirror", ""},
+    [MIRROR_D] = {ARCHIVE, 6, 0, 0xffcd80, "Turn the hare mirror", ""},
+    [MIRROR_E] = {ARCHIVE, 0, 0, 0xffcd80, "Turn the moth mirror", ""},
+    [LENS] = {ARCHIVE, 0, 12.3f, 0xffd985, "Wake the amber lens", ""},
+    [MEMORY] = {ARCHIVE, 6, -9.9f, 0x7defff, "Last page of a log",
+                "Day 1. We took the sun away. By noon the thing under the mountain had stopped "
+                "moving. I miss the sound of bees."},
+    [TALLY] = {RILL, -6, 11.7f, 0x7defff, "Marks on the wall",
+               "A height chart. The name above each mark is Cinder. The last line stands taller "
+               "than the door. How big was this child?"}};

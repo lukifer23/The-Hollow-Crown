@@ -18,5 +18,7 @@ void marketChecks(void);
 void fishingChecks(void);
 void landFish(void);
 void marketWalk(void);
+void throughTheWell(bool reverse);
+void hushChecks(void);
 bool startRecording(const char *filename);
 void stopRecording(void);

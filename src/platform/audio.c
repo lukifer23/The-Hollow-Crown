@@ -86,7 +86,10 @@ void sound(Game *g) {
     music = g->opt.music;
     effects = g->opt.effects;
     river = g->p.area ? 0 : (int)clamp(12 - fabsf(g->p.z - 28), 0, 10);
-    tune = g->page <= CREATE ? 0 : g->p.area == VAULT ? 3 : g->enemy[0].wind || g->cool ? 2 : 1;
+    tune = g->page <= CREATE               ? 0
+           : places[g->p.area].underground ? 3
+           : g->enemy[0].wind || g->cool   ? 2
+                                           : 1;
     int i = g->sound;
     if (i) {
         static const float hz[] = {0, 620, 493, 185, 880, 98, 740, 85, 62, 277, 1280},

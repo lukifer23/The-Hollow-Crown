@@ -31,8 +31,10 @@ int nearest(Game *g) {
     }
     return id;
 }
-static void enter(Game *g, int area, float x, float z) {
+void enter(Game *g, int area, float x, float z) {
     g->p.area = area;
+    g->tile = -1;
+    g->notice = g->skillTimer = g->foundTimer = 0;
     g->p.x = x;
     g->p.z = z;
     g->p.yaw = g->face = area ? 0 : PI;
@@ -54,6 +56,11 @@ void interact(Game *g, int i) {
     Save *p = &g->p;
     const char *line = sites[i].line;
     g->sound = UI;
+    if (i >= HUSH_UP && i <= TALLY) {
+        line = below(g, i);
+        if (!line)
+            return;
+    }
     switch (i) {
     case KEEPER:
         if ((p->flags & (HEARD | ARMED | PRINTS | WOOD | HATCH)) ==
@@ -135,7 +142,8 @@ void interact(Game *g, int i) {
         break;
     case TOWER:
         p->flags |= OPEN;
-        enter(g, VAULT, 0, -10);
+        enter(g, HUSH, 0, -10.75f);
+        note(g, "The Hush Below");
         return;
     case EXIT:
         enter(g, FIELD, 8, 62);

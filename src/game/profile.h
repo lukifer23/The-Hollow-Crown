@@ -4,7 +4,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // clang-format off
 #define FIELDS(F)      \
-    F(area, 3)         \
+    F(area, AREAS - 1) \
     F(coat, 2)         \
     F(hp, 100)         \
     F(flags, 65535)    \
@@ -62,7 +62,11 @@
     F(135, storedSupper, 99)     \
     F(136, fabric, 3)            \
     F(137, emblem, 3)            \
-    F(138, shelf, 3)
+    F(138, shelf, 3)             \
+    F(140, steps, 9)             \
+    F(141, mirrors, 31)          \
+    F(142, seals, 3)             \
+    F(143, histories, 3)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

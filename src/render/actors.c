@@ -1,3 +1,4 @@
+#include "dungeon.h"
 #include "rig.h"
 static V base;
 static float viewSin, viewCos;
@@ -157,11 +158,12 @@ void scene(Game *g) {
                 diamond(x, y + .39, z, b.color);
             }
         } else if (i >= SUN && i <= STAR) {
-            bool on = p.puzzle > (i == SUN ? 2 : i == STAR ? 1 : 0);
             taper(x, 0, z, .78, .55, 1.1, 7, 0x55476a);
-            diamond(x, 1.2 + .16 * sinf(t * 3), z, on ? 0x89ff94 : b.color);
-            if (on)
-                taper(x, 1, z, .11, 0, 1.5, 5, 0x54dfbd);
+            taper(x, .994, z, .665, .644, .148, 7, BRONZE);
+        } else if (i == VALVE || i == LENS || (i >= MIRROR_A && i <= MIRROR_E) || i == WELL ||
+                   i == TALLY || i == MEMORY) {
+            if (i == TALLY || i == MEMORY)
+                diamond(x, y + 1.48f, z, b.color);
         } else if (sourceAt(i)) {
             const Forage *f = sourceAt(i);
             if (f->item == COMB) {
@@ -229,6 +231,8 @@ void scene(Game *g) {
              g->attackId == BOW ? 0xffda72 : 0x74ffff);
     if (a == HOME || a == INN)
         furnishings(g);
+    if (places[a].underground)
+        devices(g);
     if (a == VAULT) {
         if (!(p.flags & HATCH)) {
             float bob = .045f * sinf(t * 2);

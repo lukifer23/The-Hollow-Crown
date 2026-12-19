@@ -37,6 +37,7 @@ void resume(Game *g, Save p) {
                 .energy = 100,
                 .mana = 100,
                 .target = -1,
+                .tile = -1,
                 .invul = 90,
                 .enemy = {{4, 46, (p.flags & WOOD) ? 0 : 60, 0, 0, 0, 0},
                           {0, 7, (p.flags & BOSS) ? 0 : 145, 0, 0, 0, 0}}};
@@ -475,6 +476,8 @@ void step(Game *g, Cmd c) {
             g->pin = 0;
     }
     chart(g);
+    if (p->area == RILL)
+        walkRill(g);
     combat(g, c);
     g->target = nearest(g);
     int previousArea = p->area;
