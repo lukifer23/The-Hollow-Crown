@@ -69,11 +69,17 @@ The Hush Below connects four chambers. Listen at the well and explore both wings
 
 ## Stories off the main road
 
-Brindlewick has four journal entries. Look for the hidden page and the height chart below the tower, then take the clues to Una and Pip. In **A Song for the Mountain**, echo the chimes with the D-pad or arrow keys. X plays a phrase again, Y shows the notes and B leaves. Each finished verse saves. Learn all three to choose the time of day or play your own music.
+Look for the hidden page and the height chart below the tower, then take the clues to Una and Pip. In **A Song for the Mountain**, echo the chimes with the D-pad or arrow keys. X plays a phrase again, Y shows the notes and B leaves. Each finished verse saves. Learn all three to choose the time of day or play your own music.
 
 ![Learning the chimes](docs/shots/chimes.png)
 
 For **The Last Patrol**, seek the chest west of the road in the woods. Ask Veil about a message woven into silver thread. Finishing the story teaches a new stride that uses less stamina while sprinting.
+
+## Ivi's field guide
+
+Open Skills in the journal and press X to browse the guide or A from inside it to track **Four Pages for Ivi**. Walk quietly, face a wild animal from a few steps away and hold L1 or F while standing still. Keep holding to watch it. Each completed sketch adds an illustrated page. Look for hares in the lanes, cloud lambs by Len, reed fawns in Windmere and river kites along Bellwater. Ivi teaches Quiet Step when you bring all four back. Use guard before an enemy detects you to walk past at a closer distance.
+
+![A river kite over Bellwater](docs/shots/kite.png)
 
 ## A friend for the road
 
@@ -102,6 +108,7 @@ python3 tools/tour.py --route hunt --out build/hunt
 python3 tools/tour.py --route score --out build/song
 python3 tools/tour.py --route roads --out build/roads
 python3 tools/tour.py --route ride --out build/ride
+python3 tools/tour.py --route wild --out build/wild
 ROUTE=roads WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured

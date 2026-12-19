@@ -59,6 +59,11 @@ Color shade(Color c, float k);
 
 void recordFrame(void);
 bool visiting(const Game *g);
+void showWildlife(const Game *g);
+void guidePortrait(Game *g);
+void sketchView(const Game *g);
+void guidePanel(Game *g);
+void sketchMeter(const Game *g);
 void portraitPet(Game *g);
 void partyMembers(Game *g);
 void friendPanel(Game *g);

@@ -1,6 +1,7 @@
 """Original bind-space creatures of Hearthvale. +Z is the nose."""
 from math import cos, sin, tau
 from sculpt import Mesh, export, barrel
+from flock import lamb, kite
 from stag import hart, saddle
 from guardians import keeper, hound, imp, moth
 
@@ -105,8 +106,6 @@ def reed():
               (.308,.198,.186,0,.279),(.482,.184,.158,0,.259),
               (.572,.118,.098,0,.228),caps="bt")
     eyes(m,.103,.406,.416,.04,.049,rim="RIDGE")
-    m.profile("BODY","RIDGE",8,(.204,.154,.154,0,.16),
-              (.25,.184,.183,0,.154),(.292,.167,.14,0,.131))
     for n,j in enumerate((-1,1)):
         ear=f"FAN{n}"
         m.profile(ear,"HIDE",6,(.44,.048,.045,.096*j,.217),
@@ -126,9 +125,16 @@ def reed():
     m.poly("SKULL","MEMBRANE",(-.029,.349,.51),(.029,.349,.51),(0,.318,.519),light=12)
     barrel(m,"BODY","BELLY",6,(-.481,.039,.044,.328),(-.395,.108,.106,.32),
            (-.294,.064,.093,.298))
+    return m
+
+
+def collar():
+    m=Mesh("hareCollar")
+    m.profile("BODY","RIDGE",8,(.204,.154,.154,0,.16),
+              (.25,.184,.183,0,.154),(.292,.167,.14,0,.131))
     m.stem("BODY","AMBER",(0,.173,.311),(0,.19,.341),.048,.051,6,caps="bt")
     return m
 
 
 if __name__=="__main__":
-    export("bestiary.h",[cinder(),reed(),hound(),*keeper(),imp(),moth(),hart(),saddle()])
+    export("bestiary.h",[cinder(),reed(),collar(),hound(),*keeper(),imp(),moth(),hart(),saddle(),lamb(),kite()])

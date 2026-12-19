@@ -51,7 +51,7 @@ def gallery(views, output):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--route",choices=["adventure","village","lamp","hunt","score","roads","ride"],default="adventure")
+    p.add_argument("--route",choices=["adventure","village","lamp","hunt","score","roads","ride","wild"],default="adventure")
     p.add_argument("names",nargs="*")
     p.add_argument("--width",type=int,default=480)
     p.add_argument("--binary", default="build/crown")

@@ -48,6 +48,7 @@ void enter(Game *g, int area, float x, float z) {
     g->vy = g->y = 0;
     g->dodge = g->attack = g->cool = 0;
     g->invul = 70;
+    placeWildlife(g);
     g->save = 1;
     g->sound = CHIME;
 }
@@ -165,6 +166,18 @@ void interact(Game *g, int i) {
         return;
     case HEALER:
         p->hp = 100;
+        if (p->softStep)
+            line = "Your drawings are up by the beds. Little Tor has been teaching his feet to "
+                   "walk like a fawn.";
+        else if (p->sketches == 15) {
+            p->softStep = 1;
+            gainExperience(p, 35);
+            g->save = 1;
+            line = "All four! Watch the fawn's feet. That's how you move quietly. Hold L1 to slip "
+                   "past wild things before they see you.";
+        } else if (p->sketches || p->tracked == Q_WILD)
+            line = "The children here can't go out yet. Draw them the animals of the valley? Face "
+                   "one and hold L1 still for a moment.";
         g->sound = CHIME;
         break;
     case TRADER:

@@ -56,11 +56,12 @@ enum {
     WEAVING,
     DRESSING,
     NAMING,
-    CARILLON
+    CARILLON,
+    FIELD_GUIDE
 };
 enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
-enum { Q_BELL = 0, Q_LAMP = 1, Q_SCORE = 2, Q_ROAD = 3, Q_RIDE = 4, QUEST_COUNT };
+enum { Q_BELL = 0, Q_LAMP = 1, Q_SCORE = 2, Q_ROAD = 3, Q_RIDE = 4, Q_WILD = 5, QUEST_COUNT };
 enum {
     UI = 1,
     BELL,
@@ -236,6 +237,7 @@ extern const Weapon gear[3];
 
 #include "combat.h"
 #include "tales.h"
+#include "wildlife.h"
 typedef struct {
     bool connected;
     unsigned buttons;
@@ -267,6 +269,7 @@ typedef struct {
     Buddy pet[PETS];
 } Party;
 typedef struct {
+    Wildlife wild;
     int whistle, lapTicks;
     bool timed;
     Recital recital;
@@ -350,6 +353,13 @@ void fire(Game *g, int n, int weapon, float x, float z, float yaw, float reach, 
 void impact(Game *g, float x, float z, float y, Color color, int strength);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
+void placeWildlife(Game *g);
+void studyWildlife(Game *g, Cmd c);
+void guideInput(Game *g, Cmd c);
+int unseenKind(const Save *p);
+Point animalLead(const Game *g);
+const Chapter *pages(const Save *p);
+const Task *roadTo(int from, int to);
 void rideInput(Game *g, Cmd *input);
 void passGate(Game *g);
 void dismount(Game *g);

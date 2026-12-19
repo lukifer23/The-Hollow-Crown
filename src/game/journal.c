@@ -10,18 +10,17 @@ const Task arc[] = {
     {HATCH, TOWER, "Find the nest below"},     {PAID, KEEPER, "Bring the news to Orrin"},
     {DEED, COTTAGE, "Claim your cottage"},     {0, -1, "Explore Hearthvale"}};
 const char *questTitle(int i) {
-    static const char *const titles[QUEST_COUNT] = {[Q_BELL] = "The Bell That Rang at Dawn",
-                                                    [Q_LAMP] = "The Lamp and the Hare",
-                                                    [Q_SCORE] = "A Song for the Mountain",
-                                                    [Q_ROAD] = "The Last Patrol",
-                                                    [Q_RIDE] = "A Shadow for Rowan"};
+    static const char *const titles[QUEST_COUNT] = {
+        [Q_BELL] = "The Bell That Rang at Dawn", [Q_LAMP] = "The Lamp and the Hare",
+        [Q_SCORE] = "A Song for the Mountain",   [Q_ROAD] = "The Last Patrol",
+        [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi"};
     return titles[i];
 }
 
 const Task *questStep(const Game *g, int quest) {
     static const Task returnRoad[] = {{0, WIND_BACK, "East to Brindlewick"},
                                       {0, FALLS_BACK, "West to Brindlewick"}};
-    if (quest == Q_RIDE && g->p.area == WINDMERE)
+    if ((quest == Q_WILD && outside(g->p.area)) || (quest == Q_RIDE && g->p.area == WINDMERE))
         return localTask(g, quest);
     if (g->p.area == WINDMERE || g->p.area == BELLWATER)
         return &returnRoad[g->p.area - WINDMERE];
@@ -76,6 +75,8 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (quest == Q_WILD && outside(p->area))
+        return pages(p)->hint;
     if (quest == Q_RIDE && (p->area == WINDMERE || p->area == FIELD))
         return p->area == FIELD ? "Take the road west from Brindlewick. Cross the arch at the "
                                   "valley's edge to reach the orchards."
@@ -198,6 +199,10 @@ const char *questStory(const Game *g, int quest) {
 bool waypoint(const Game *g, Point *to) {
     const Save *p = &g->p;
     int id = goal(g)->site;
+    if (id == WILD_TARGET) {
+        *to = animalLead(g);
+        return true;
+    }
     if (id == -10)
         id = nextApple(p);
     if (id == -11) {
@@ -338,6 +343,9 @@ void journalInput(Game *g, Cmd c) {
             g->page = PLAY;
             note(g, "Following this quest");
         }
+    } else if (g->bookTab == SKILLS && (h & X)) {
+        g->page = FIELD_GUIDE;
+        g->row = 0;
     } else if (g->bookTab == PACK && (h & Y)) {
         g->page = SUPPLIES;
         g->row = 0;

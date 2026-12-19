@@ -96,6 +96,10 @@ static void title(Game *g) {
                            : "Arrows   Customize      B  /  Q   Back");
 }
 static void hudPlay(Game *g) {
+    if (g->wild.progress) {
+        sketchMeter(g);
+        return;
+    }
     Save p = g->p;
     rect(13, 12, 171, 64, INK, 207);
     icon(16, 15, 21, I_HEART, 0xf47563);
@@ -148,6 +152,7 @@ static void hudPlay(Game *g) {
     if (places[p.area].underground)
         lockPanel(g);
     danger(g);
+    sketchMeter(g);
     if (g->opt.firstPerson || (!g->opt.assist && (p.weapon == BOW || p.weapon == STAFF))) {
         rect(317, 238, 7, 5, INK, 170);
         rect(319, 239, 3, 3, CREAM, 255);
@@ -204,6 +209,9 @@ void hud(Game *g) {
     case SHOP:
     case SUPPLIES:
         drawShop(g);
+        break;
+    case FIELD_GUIDE:
+        guidePanel(g);
         break;
     case NAMING:
         friendPanel(g);
@@ -331,7 +339,8 @@ void hud(Game *g) {
         row(g, 1, 79, 415, 482, "Watch over Brindlewick");
         break;
     }
-    if (g->notice && (g->page == PLAY || g->page == PAUSE || g->page == TITLE)) {
+    if (g->notice &&
+        ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);

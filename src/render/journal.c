@@ -3,9 +3,9 @@
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD, I_LEAF};
+    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD, I_LEAF, I_PAW};
     static const char *const names[QUEST_COUNT] = {"Brindlewick", "Flood lantern", "Listening bell",
-                                                   "Old patrol", "Windmere"};
+                                                   "Old patrol",  "Windmere",      "Wildlife"};
     int first = (g->row / 2) * 2;
     for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
         int x = 48 + (i - first) * 278;
@@ -104,7 +104,7 @@ static void skills(Game *g) {
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
     label(54, 371, 0, CREAM, "%s", d->practice);
-    label(-320, 417, 0, CREAM, "Up or Down   Inspect        B   Close");
+    label(-320, 417, 0, CREAM, "Up / Down   Inspect     X   Field guide    B   Close");
 }
 
 static int mx(float x) {

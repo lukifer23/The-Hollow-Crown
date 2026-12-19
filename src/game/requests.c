@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_WILD)
+        return pages(p);
     if (quest == Q_RIDE) {
         const Chapter *m = mail;
         int done = p->sunhart | (p->apples == 7 ? FRUIT_READY : 0);
@@ -131,6 +133,13 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (!c)
         return NULL;
+    if (quest == Q_WILD) {
+        if (!outside(p->area))
+            return NULL;
+        int k = unseenKind(p);
+        int area = k == KINDS ? FIELD : kinds[k].area;
+        return area == p->area ? &c->task : roadTo(p->area, area);
+    }
     if (quest == Q_RIDE) {
         static const Task west = {0, WEST_ROAD, "West to Windmere"};
         static const Task lap = {0, -11, "Ride to the gold flags"};

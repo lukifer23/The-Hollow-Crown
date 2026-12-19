@@ -41,6 +41,7 @@ void resume(Game *g, Save p) {
                 .invul = 90,
                 .fight.focus = -1};
     populate(g);
+    placeWildlife(g);
     g->target = nearest(g);
     follow(g);
     updateCamera(g, true);
@@ -103,6 +104,10 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == FIELD_GUIDE) {
+        guideInput(g, c);
+        return;
+    }
     if (g->page == PANTRY) {
         pantryInput(g, c);
         return;
@@ -392,9 +397,10 @@ void step(Game *g, Cmd c) {
         walkRill(g);
     if (!combat(g, p->riding ? (Cmd){0} : c))
         return;
+    studyWildlife(g, c);
     g->target = nearest(g);
     int previousArea = p->area;
-    if ((c.hit & A) && g->target >= 0)
+    if ((c.hit & A) && g->target >= 0 && !g->wild.progress)
         interact(g, g->target);
     if (p->area != previousArea)
         g->target = nearest(g);

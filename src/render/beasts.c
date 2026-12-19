@@ -63,7 +63,8 @@ void drake(V origin, float angle, float t, float size, float flight, float call)
     drawModel(&r, &bellwing);
 }
 
-void hare(V origin, float angle, float t, float size, float phase, float hop) {
+static void drawHare(V origin, float angle, float t, float size, float phase, float hop,
+                     bool tame) {
     const Color colors[] = {[HIDE] = 0xf7c485,  [RIDGE] = 0x159e9e,   [BELLY] = 0xffe9c7,
                             [CREST] = 0x9b4f2f, [SAFFRON] = 0xffb851, [MEMBRANE] = 0xeb7e70,
                             [AMBER] = 0xffbe36, [ONYX] = 0x231b2e,    [GLINT] = 0xffffff};
@@ -84,6 +85,12 @@ void hare(V origin, float angle, float t, float size, float phase, float hop) {
         rotateJoint(p + LEG2 + i, p + BODY, (V){.177f * j, .276, -.173}, .693f * k, 0, 0);
     }
     drawModel(&r, &riverHare);
+    if (tame)
+        drawModel(&r, &hareCollar);
+}
+
+void hare(V origin, float angle, float t, float size, float phase, float hop) {
+    drawHare(origin, angle, t, size, phase, hop, true);
 }
 
 static void buckle(Rig *r, const Enemy *e, int kind) {
@@ -208,7 +215,7 @@ float hartLift(float t, float phase, float speed) {
 }
 
 void sunhart(V origin, float angle, float t, float phase, float speed, float size, bool post,
-             float graze) {
+             float graze, Point grade) {
     static const Color fur[] = {0xcf7137, 0x158b95, 0xffebbd, 0xffc348, 0xffbb39,
                                 0x66343b, 0xf2a03e, 0x291f35, 0xffffe9};
     Rig r;
@@ -216,7 +223,11 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
     Joint *p = r.pose;
     float lift = hartLift(t, phase, speed);
     origin.y += size * lift;
-    rootJoint(p + BODY, origin, angle, size);
+    Joint groundPose;
+    rootJoint(&groundPose, origin, angle, size);
+    // Pitch the spine about the hips. The legs plant vertically from
+    // the rotated sockets so the lower limbs still fold under gravity.
+    rotateJoint(p + BODY, &groundPose, (V){0, 1.05f, 0}, -atanf(grade.z), 0, atanf(grade.x));
     rotateJoint(p + SKULL, p + BODY, (V){0, 1.732, .81},
                 .076f * sinf(t * 1.76f) + .176f * speed * sinf(phase * 2) + graze * .427f,
                 .139f * sinf(t * 2.573f) * (1 - speed), .049f * sinf(t * 1.5f));
@@ -233,8 +244,10 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
         float step = .256f * speed * fmaxf(0, cosf(ph));
         float knee = back ? .128f : -.056f;
         float a = dist(.57f, knee), b = dist(.48f, knee);
-        float length = clamp(dist(1.05f + lift - step, ahead), .32f, a + b - .001f);
-        float footAngle = atan2f(ahead, 1.05f + lift - step);
+        float hipY = (transform(p + BODY, (V){x, 1.05f, z}).y - origin.y) / size;
+        float rise = grade.x * x + grade.z * (z + ahead);
+        float length = clamp(dist(hipY + lift - rise - step, ahead), .32f, a + b - .001f);
+        float footAngle = atan2f(ahead, hipY + lift - rise - step);
         float sign = back ? 1 : -1;
         float hip =
             atan2f(knee, .57f) - footAngle -
@@ -242,15 +255,67 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
         float ankle =
             atan2f(-knee, .48f) - footAngle +
             sign * acosf(clamp((b * b + length * length - a * a) / (2 * b * length), -1, 1));
-        rotateJoint(p + LEG0 + i, p + BODY, (V){x, 1.05f, z}, hip, 0, 0);
+        Joint socket = groundPose;
+        socket.pos.y += size * (hipY - 1.05f);
+        rotateJoint(p + LEG0 + i, &socket, (V){x, 1.05f, z}, hip, 0, 0);
         rotateJoint(p + FOOT0 + i, p + LEG0 + i, (V){x, .48f, z + knee}, ankle - hip, 0, 0);
         Joint *hoof = p + FOOT0 + i;
         float base = transform(hoof, (V){x, 0, z + .039f}).y - fabsf(hoof->z.y) * .141f;
-        hoof->pos.y += fmaxf(0, origin.y - size * lift - base);
+        float toe = cosf(ankle) * (.039f - knee) - sinf(ankle) * .48f;
+        float footZ = z + knee * cosf(hip) + .57f * sinf(-hip) + toe;
+        hoof->pos.y += fmaxf(0, origin.y + size * (grade.x * x + grade.z * footZ - lift) - base);
     }
     rotateJoint(p + TENDRIL0, p + BODY, (V){0, 1.188, -.762},
                 .123f * sinf(t * 5.1f) + .471f * speed, .29f * sinf(t * 2.77f), 0);
     drawModel(&r, &sunhartModel);
     if (post)
         drawModel(&r, &postBags);
+}
+
+void wildModel(int kind, V origin, float angle, float t, float phase, float pace, float size,
+               Point grade) {
+    if (kind == MEADOW_HARE) {
+        drawHare(origin, angle, t, size, phase, fminf(pace * 1.68f, 1), false);
+        return;
+    }
+    if (kind == WIND_FAWN) {
+        sunhart(origin, angle, t, phase, pace, size, false, .72f + .69f * sinf(t * 1.86f), grade);
+        return;
+    }
+    static const Color wool[] = {0xffefc7, 0x238789, 0xe4c495, 0xffcb47, 0xda8278,
+                                 0x55404c, 0xffce69, 0x19162a, 0xffffff};
+    static const Color wing[] = {0x2ebbd4, 0x245aa8, 0xfffcd1, 0x7bf7f1, 0xf69323,
+                                 0x245886, 0xed9145, 0x14243d, 0xffffff};
+    Rig r;
+    paintRig(&r, kind == FOLD_LAMB ? wool : wing, COUNT(wool));
+    Joint *p = r.pose;
+    if (kind == FOLD_LAMB) {
+        float look = .146f * sinf(t * 3.1f) + .611f * fmaxf(0, sinf(t * 1.64f)) * (1 - pace);
+        origin.y += .058f * pace * fabsf(sinf(phase));
+        rootJoint(p + BODY, origin, angle, size);
+        rotateJoint(p + SKULL, p + BODY, (V){0, .653, .285}, look, .24f * sinf(t * 2.39f),
+                    .053f * sinf(t * 3.7f));
+        for (int i = 0; i < 4; i++) {
+            float k = i % 2 ? 1 : -1;
+            rotateJoint(p + LEG0 + i, p + BODY, (V){.154f * k, .322f, .229f - .473f * (i / 2)},
+                        (i == 0 || i == 3 ? 1 : -1) * .92f * sqrtf(pace) * sinf(phase), 0, 0);
+        }
+        drawModel(&r, &cloudLamb);
+    } else {
+        float flap = t * (11.65f);
+        origin.y += .091f * size * sinf(t * 4.184f);
+        rootJoint(p + BODY, origin, angle, size);
+        rotateJoint(p + SKULL, p + BODY, (V){0, .1, .132}, .151f * sinf(t * 3.6f),
+                    .235f * sinf(t * 2.7f), .097f * sinf(t * 6));
+        for (int i = 0; i < 2; i++) {
+            float k = i ? 1 : -1;
+            rotateJoint(p + SAIL0 + i, p + BODY, (V){k * .139f, .1, 0}, 0, 0,
+                        k * .746f * sinf(flap));
+            rotateJoint(p + TIP0 + i, p + SAIL0 + i, (V){k * .548f, .1, 0}, 0, 0,
+                        k * .451f * sinf(flap - 1.14f));
+        }
+        rotateJoint(p + TENDRIL0, p + BODY, (V){0, 0, -.218f}, -.213f + .186f * sinf(t * 3.34f),
+                    .083f * sinf(t * 4.17f), 0);
+        drawModel(&r, &riverKite);
+    }
 }

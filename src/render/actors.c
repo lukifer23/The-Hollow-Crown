@@ -1,40 +1,14 @@
 #include "dungeon.h"
 #include "rig.h"
-static V base;
 static float viewSin, viewCos;
 bool inView(float x, float z, float radius) {
     float u = x - eye.x, v = z - eye.z;
     float d = u * viewSin + v * viewCos;
     return d > -radius && fabsf(u * viewCos - v * viewSin) < .85f * d + radius * 1.65f + 1.45f;
 }
-static float sn, cs;
-static void pivot(float x, float y, float z, float a) {
-    base = (V){x, y, z};
-    sn = sinf(a);
-    cs = cosf(a);
-}
-static V at(float x, float y, float z) {
-    return (V){base.x + x * cs + z * sn, base.y + y, base.z + z * cs - x * sn};
-}
-static void part(float x, float y, float z, float X, float Y, float Z, float r, float t, Color c) {
-    limb(at(x, y, z), at(X, Y, Z), r, t, 6, c);
-}
 static void diamond(float x, float y, float z, Color c) {
     taper(x, y, z, .01, .2, .31, 4, c);
     taper(x, y + .31, z, .2, 0, .31, 4, c);
-}
-static void rabbit(float x, float y, float z, float a, float bounce) {
-    if (!inView(x, z, 1) || dist(eye.x - x, eye.z - z) > 30)
-        return;
-    contact(FIELD, x, z, .3f, .34f, 146);
-    pivot(x, y + bounce, z, a);
-    part(0, .22, -.21, 0, .24, .19, .22, .16, 0xffdfb1);
-    part(0, .28, .18, 0, .4, .22, .14, .12, 0xffd3b1);
-    for (int j = -1; j <= 1; j += 2) {
-        part(.06 * j, .43, .2, .1 * j, .76, .14, .05, .03, 0xffdab0);
-        part(.093 * j, .37, .28, .093 * j, .405, .28, .022, .018, 0x31253c);
-    }
-    stats.actors++;
 }
 static void lantern(float x, float y, float z, bool lit) {
     taper(x, y, z, .21, .16, 1.55, 6, 0x603e41);
@@ -160,7 +134,10 @@ void scene(Game *g) {
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
     if (visiting(g)) {
-        portraitPet(g);
+        if (g->page == FIELD_GUIDE)
+            guidePortrait(g);
+        else
+            portraitPet(g);
         return;
     }
     if (g->page == TITLE) {
@@ -183,6 +160,11 @@ void scene(Game *g) {
         facing = (g->showBack ? 0 : PI) - .44f;
     }
     bool portrait = portraitCamera(g);
+    bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
+    if (sketch) {
+        sketchView(g);
+        portrait = true;
+    }
     if (g->page == CARILLON) {
         portrait = true;
         eye = (V){-3, 1.34f, -3.29f};
@@ -222,7 +204,8 @@ void scene(Game *g) {
     if (!portrait && dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : 1.15f)) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
-            sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1, true, 0);
+            sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1, true, 0,
+                    footing(a, p.x, p.z, facing, 1));
         }
         contact(a, p.x, p.z, .57f, .426f, 176 - g->y * 77);
         traveler(g, (V){p.x, gy + g->y, p.z}, facing);
@@ -250,7 +233,8 @@ void scene(Game *g) {
         if (i == ROWAN) {
             if (!mounted && dist(x - eye.x, z - eye.z) > 1.6f) {
                 contact(a, x, z, .83f, .87f, 165);
-                sunhart((V){x, y, z}, 1.982f, t, 0, 0, 1, true, .81f * fmaxf(0, sinf(t * 1.23f)));
+                sunhart((V){x, y, z}, 1.982f, t, 0, 0, 1, true, .81f * fmaxf(0, sinf(t * 1.23f)),
+                        footing(a, x, z, 1.982f, 1));
                 stats.actors++;
                 if (g->opt.guide && goal(g)->site == ROWAN)
                     diamond(x, y + 3.04f, z, 0xffc346);
@@ -329,6 +313,8 @@ void scene(Game *g) {
         countryMotion(g);
     if (a == WINDMERE && runningCourse(p.riding) && g->page != TITLE)
         postRoad(g, t);
+    if ((!portrait || sketch) && outside(a) && g->page != TITLE && g->page != CREATE)
+        showWildlife(g);
     foes(g);
     if (a == HOME || a == INN)
         furnishings(g);
@@ -349,11 +335,6 @@ void scene(Game *g) {
             for (int j = -5; j <= 5; j++)
                 tri((V){j, 4, -3}, (V){j + .81, 4, -3}, (V){j + .4, 3.28, -3},
                     j % 2 ? 0xec6850 : 0xffcc54);
-        for (int i = 0; i < 6; i++) {
-            float x = i * 2 - 7 + 1.35 * sinf(t * 1.6 + i), z = i % 2 ? 13 : -19,
-                  y = surface(0, x, z) + fabsf(sinf(t * 4 + i)) * .22;
-            rabbit(x, y, z, cosf(t * 1.6 + i) > 0 ? PI / 2 : -PI / 2, 0);
-        }
         for (int i = 0; i < nhouses; i++) {
             House b = houses[i];
             if (dist(b.x - p.x, b.z - p.z) > 38 || !inView(b.x, b.z, 5))

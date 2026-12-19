@@ -131,7 +131,8 @@ void advanceEnemy(Game *g, int n) {
     }
     if (e->memory > 0)
         --e->memory;
-    if (line && (d < s->alert || e->memory) && away < s->leash) {
+    float alert = (!keeper && p->softStep && g->shield && !g->y) ? s->alert * .45f : s->alert;
+    if (line && (d < alert || e->memory) && away < s->leash) {
         bool fresh = e->state == PATROL;
         e->memory = 168;
         e->last = (Point){p->x, p->z};

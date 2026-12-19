@@ -5,15 +5,18 @@ static FILE *trace, *points;
 static int tick;
 static bool rewarded;
 
-void mark(const char *name) {
+void markHeld(const char *name, Cmd c) {
     // Each rendered replay frame consumes two real simulation ticks.
     if (tick & 1)
-        cmd((Cmd){0});
+        cmd(c);
     if (points) {
         assert(tick > 0);
         fprintf(points, "%s %d %.3f %.3f %d %d\n", name, (tick - 1) / 2, g.p.x, g.p.z, g.p.area,
                 g.page);
     }
+}
+void mark(const char *name) {
+    markHeld(name, (Cmd){0});
 }
 void cmd(Cmd c) {
     tick++;
@@ -99,7 +102,7 @@ void stopRecording(void) {
 }
 
 void landFish(void) {
-    use(g.p.area==WINDMERE?WISH_POOL:FISH);
+    use(g.p.area == WINDMERE ? WISH_POOL : FISH);
     assert(g.page == ANGLING);
     for (int i = 0; i < 250 && g.rod.mode != BITE; i++) {
         if (i == 62)

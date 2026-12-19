@@ -96,3 +96,7 @@ Linux, ASan/UBSan, ARM functional emulation and package verification passed. Che
 ## 0.8 A Shadow for Rowan
 
 The Linux, sanitizer and ARM emulation tests passed, including 72 reachable interaction sites, v1–5 upgrades and two complete circuits with no repeat quest reward. The ride trace starts with a new character, collects an apple out of order, uses Save and return in the orchard and halfway round the course, remounts after canceling, sets a record and crosses both roads on Rowan. Its 2,408-frame Linux graphics replay reached Bellwater on foot with 55 XP. Inspected the saddle, Ama, foreground flags and orchard. Hid distant gates to clear the starting line. The pose test sampled 180 sunhart and rider pairs. No physical controller or panel check of this version.
+
+## 0.8 Field guide
+
+The wild route draws four species through normal commands, reads the book and checks that Ivi teaches Quiet Step once. A guarded approach to the stone hound at seven metres avoided its notice only with Quiet Step. Both approaches triggered notice at three metres. The 2,345-frame desktop replay reached the healer with 67 XP. Inspected the observation view, guide pages and character close-ups. Corrected two indoor dens, a foreground obstruction and sunhart footing on sloping ground. Tests now include 384 wildlife poses, 48 foot placement grades, a v6 riding record and a future tracked quest with a readable older bank. Linux, ASan/UBSan, QEMU ARM and package verification passed. Real hardware is still on 0.1.

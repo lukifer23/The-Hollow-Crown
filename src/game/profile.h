@@ -80,7 +80,9 @@
     F(164, apples, 7)            \
     F(165, sunhart, 7)           \
     F(166, riding, GATES + 1)    \
-    F(167, bestLap, 359999)
+    F(167, bestLap, 359999)      \
+    F(168, sketches, 15)         \
+    F(169, softStep, 1)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

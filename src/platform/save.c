@@ -31,6 +31,8 @@ bool valid(const Save *p) {
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
 #undef CHECK
+    if (p->softStep && p->sketches != 15)
+        return false;
     if (((p->sunhart & FED_ROWAN) && (!(p->sunhart & MET_AMA) || p->apples != 7)) ||
         ((p->sunhart & COURIER) && !(p->sunhart & FED_ROWAN)) ||
         (p->bestLap && !(p->sunhart & COURIER)) ||
@@ -82,7 +84,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 6,
+    FORMAT = 7,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -153,6 +155,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag <= prev)
             return -1;
         prev = tag;
+        if (slot != 3 && tag == 111 && value >= QUEST_COUNT)
+            return -2;
         if (slot == 3) {
             switch (tag) {
 #define FIELD(id, key, limit)                                                                      \
