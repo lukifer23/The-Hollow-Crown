@@ -71,7 +71,8 @@
     F(151, drakeName, 321272406) \
     F(152, rabbitBond, 5)        \
     F(153, drakeBond, 5)         \
-    F(154, resting, 3)
+    F(154, resting, 3)           \
+    F(155, cleared, 3)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

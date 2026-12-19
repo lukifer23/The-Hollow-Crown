@@ -3,12 +3,23 @@
 #include <unistd.h>
 #include <sys/stat.h>
 static void fight(int a) {
+    bool jumped = false;
     for (int i = 0; i < 650 && g.enemy[a].hp > 0; i++) {
-        cmd((Cmd){.held = R});
+        const Enemy *e = &g.enemy[a];
+        bool wave = a == BRASS_KEEPER && e->pulse && !jumped;
+        if (wave && e->wind == 41)
+            mark("windup");
+        if (wave && e->wind == 9)
+            press(Y);
+        if (wave && e->wave == 16) {
+            mark("vaulting");
+            jumped = true;
+        }
+        cmd((Cmd){.held = wave || (a && e->hp < 70 && !jumped) ? 0 : R});
         if (i == 10)
             mark(a ? "guardian" : "hound");
     }
-    assert(g.enemy[a].hp <= 0 && g.p.hp > 0);
+    assert(g.enemy[a].hp <= 0 && g.p.hp > 0 && (!a || jumped));
 }
 static void start(void) {
     init(&g);
@@ -257,9 +268,9 @@ static void more(void) {
     while (g.enemy[1].wind > 18)
         cmd((Cmd){0});
     press(Y);
-    for (int j = 0; j < 20; j++)
+    for (int j = 0; j < 46; j++)
         cmd((Cmd){0});
-    assert(g.p.hp == 100);
+    assert(g.enemy[BRASS_KEEPER].hitWave && !g.enemy[BRASS_KEEPER].wave && g.p.hp == 100);
     assert(!clear(VAULT, 6, 3, 6, 7));
     resume(
         &g,
@@ -393,6 +404,7 @@ static void unit(void) {
     more();
     journalChecks();
     reachChecks();
+    combatChecks();
     marketChecks();
     fishingChecks();
     hushChecks();
@@ -436,6 +448,8 @@ int main(int argc, char **argv) {
         return 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
+    else if (!strcmp(argv[2], "hunt"))
+        huntWalk();
     else if (!strcmp(argv[2], "lamp"))
         lampWalk();
     else if (!strcmp(argv[2], "market"))

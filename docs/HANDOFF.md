@@ -1,4 +1,4 @@
-# First Light 0.5
+# First Light 0.6
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -9,6 +9,6 @@ Main has a tabbed journal, optional hints, two trackable quests, skill training,
 Next work in priority order
 
 1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Keep the launcher separate until that passes.
-2. Refine character and weapon impact timing, add specialist villages and creature behaviors. Trees near the camera can pop. Enemies use visibility and home steering, not pathfinding. Several activities are single interactions. Audio is synthesized and has not had a listening pass.
+2. Add specialist villages and wildlife behaviors. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. Audio is synthesized and has not had a listening pass.
 3. Expand the valley beyond its current ring and give the dungeon records a role in the next quest. Add height and terrain cell streaming only with measured need. Maintain the v1 and v2 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 4. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

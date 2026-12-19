@@ -19,7 +19,7 @@ void cast(Game *g) {
     g->rod =
         (Rod){.mode = CASTING, .delay = 74 + (int)(roll % 97), .size = 18 + (int)(roll >> 14) % 41};
     g->page = ANGLING;
-    g->notice = g->attack = g->beam = g->shield = g->dodge = 0;
+    g->notice = g->attack = g->shield = g->dodge = 0;
     g->sound = FOOT;
 }
 static void phase(Game *g, int mode, int sound) {

@@ -72,4 +72,38 @@ int main(void) {
         creatureBounds();
     }
     puts("PASS 240 companion poses");
+    for (int kind = 0; kind < SPECIES; ++kind) {
+        float low = 10, high = -10;
+        int most = 0;
+        for (int i = 0; i < 180; ++i) {
+            float t = i * .164f;
+            const Species *s = species + kind;
+            Enemy foe = {.state = i < 72    ? CHASE
+                                  : i < 156 ? WARNING
+                                            : RECOVER,
+                         .walk = t,
+                         .speed = i < 72 ? s->speed : 0,
+                         .yaw = t * .35f,
+                         .pulse = kind == WARDEN && i % 2,
+                         .wind = (i >= 72 && i < 156) ? 156 - i : 0,
+                         .stun = i > 172,
+                         .flash = i % 32 < 9 ? i % 32 : 0,
+                         .wait = i >= 156 ? s->rest + 156 - i : 0};
+            nv = 0;
+            opponent(&foe, kind, (V){0}, t);
+            assert(nv > 300 && nv % 3 == 0 && nv < 8400);
+            if (nv > most)
+                most = nv;
+            for (int j = 0; j < nv; j++) {
+                Vertex v = verts[j];
+                assert(isfinite(v.y) && fabsf(v.x) < 3 && fabsf(v.z) < 3);
+                low = fminf(low, v.y);
+                high = fmaxf(high, v.y);
+            }
+        }
+        printf("Opponent %d height %.3f..%.3f peak %d triangles\n", kind, low, high, most / 3);
+        fflush(stdout);
+        assert(low > -.08f && high < 4.7f);
+    }
+    printf("PASS %d opponent poses\n", SPECIES * 180);
 }

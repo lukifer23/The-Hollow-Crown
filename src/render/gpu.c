@@ -348,7 +348,6 @@ void frame(Game *g) {
         preview.moving = 0;
         preview.shield = 0;
         preview.attack = 0;
-        preview.beam = 0;
         preview.face = 0;
         preview.y = 0;
         preview.dodge = 0;

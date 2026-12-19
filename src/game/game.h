@@ -178,17 +178,14 @@ extern const Weapon gear[3];
 #include "profile.h"
 #include "progress.h"
 
-typedef struct {
-    float x, z;
-    int hp, wind, wait, flash, pulse;
-} Enemy;
+#include "combat.h"
 typedef struct {
     bool connected;
     unsigned buttons;
     float axes[6];
 } PadState;
 typedef struct {
-    float x, y, z, arm;
+    float x, y, z, arm, lift, pitch;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -227,9 +224,10 @@ typedef struct {
     int found, foundTimer;
     Save p;
     Settings opt;
-    Enemy enemy[2];
-    float face, pitch, y, vy, walk, stride, energy, mana, dashX, dashZ, boltX, boltZ, fromX, fromZ;
-    int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId, beam,
+    Enemy enemy[ENCOUNTERS];
+    Fight fight;
+    float face, pitch, y, vy, walk, stride, energy, mana, dashX, dashZ;
+    int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId,
         sound, notice, saved, tick, moving, save, quit;
     int slotState[3], slotLevel[3], slotArea[3];
     char msg[160];
@@ -253,6 +251,7 @@ bool visibleSite(float x, float z, int site);
 float road(float z);
 bool solid(int area, float x, float z, float r);
 bool clear(int area, float x, float z, float u, float v);
+bool missileLine(int area, float x, float z, float u, float v);
 void world(void);
 void updateCamera(Game *g, bool snap);
 bool occupied(int area, float x, float z, float radius);
@@ -282,6 +281,13 @@ int petName(const Save *p, int kind);
 void nameText(int name, char *buf);
 void handleFriends(Game *g, Cmd c);
 void follow(Game *g);
+void populate(Game *g);
+bool hostile(const Game *g, int n);
+bool combat(Game *g, Cmd c);
+void advanceEnemy(Game *g, int n);
+void hurt(Game *g, int n, bool pulse);
+void fire(Game *g, int n, int weapon, float x, float z, float yaw, float reach, int power);
+void impact(Game *g, float x, float z, float y, Color color, int strength);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
 void enter(Game *g, int area, float x, float z);

@@ -19,30 +19,6 @@ static V at(float x, float y, float z) {
 static void part(float x, float y, float z, float X, float Y, float Z, float r, float t, Color c) {
     limb(at(x, y, z), at(X, Y, Z), r, t, 6, c);
 }
-static void beast(float t, int kind, Color c) {
-    bool bird = kind == 2;
-    float h = kind == 1 ? 1.4 : .65;
-    part(0, h, -.6, 0, h + .13, .52, .39, .5, c);
-    part(0, h + .04, .34, 0, h + .45, .67, .36, .41, c);
-    part(0, h + .28, .61, 0, h + .26, 1.08, .31, .18, shade(c, .7));
-    part(0, h, -.55, .3 * sinf(t), h + .3, -1.43, .21, .02, c);
-    for (int j = -1; j <= 1; j += 2) {
-        part(j * .26, h + .6, .48, j * .4, h + 1, -.02, .16, .02, 0xffbd58);
-        part(j * .215, h + .41, .83, j * .21, h + .43, .98, .09, .06, 0x7bfffb);
-        for (int i = -1; i <= 1; i += 2)
-            part(j * .27, h, i * .38, j * .36, bird ? .24 : .08, i * .46 + j * i * .21 * sinf(t),
-                 .2, .12, c);
-        if (bird) {
-            V tip = at(j * 1.45, h + .57 + .62 * sinf(t), -.55);
-            tri(at(j * .24, h + .28, .24), tip, at(j * .32, h, -.68), 0xffa34e);
-            tri(at(j * .24, h + .28, .24), at(j * 1, h + .62 + .38 * sinf(t), .06), tip, 0xffda87);
-        }
-        if (kind == 1)
-            part(j * .38, h + .28, .14, j * .95, h - .6, .67, .39, .32, 0x86564e);
-    }
-    if (kind == 1)
-        part(0, h + .44, 0, 0, h + 1.32, 0, .7, .19, c);
-}
 static void diamond(float x, float y, float z, Color c) {
     taper(x, y, z, .01, .2, .31, 4, c);
     taper(x, y + .31, z, .2, 0, .31, 4, c);
@@ -119,7 +95,7 @@ void scene(Game *g) {
     float t = g->tick * DT, gy = surface(a, p.x, p.z);
     day = a ? 1 : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     yaw = p.yaw;
-    pitch = g->pitch;
+    pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
     if (visiting(g)) {
         portraitPet(g);
@@ -251,34 +227,7 @@ void scene(Game *g) {
         } else if (i != NEST && i != HEARTH && i != BED && i != STORE)
             diamond(x, y + .55 + .17 * sinf(t * 3), z, b.color);
     }
-    if (a < 2) {
-        Enemy e = g->enemy[a];
-        if (e.hp > 0 && dist(p.x - e.x, p.z - e.z) < 42) {
-            float y = surface(a, e.x, e.z);
-            contact(a, e.x, e.z, a ? 1.16f : .85f, 1, 180);
-            pivot(e.x, y, e.z, atan2f(p.x - e.x, p.z - e.z));
-            beast(t * 8, a, e.flash ? 0xffffff : e.wind ? 0xff542d : a ? 0xe09c32 : 0x64607c);
-            stats.actors++;
-            if (e.flash)
-                sparkle(base, t, .72, 0xffbe55);
-            if (e.wind && e.pulse) {
-                float r = 6.5f * (1 - e.wind / 72.f);
-                for (int j = 0; j < 28; j++)
-                    taper(e.x + r * sinf(j * PI / 14), .10, e.z + r * cosf(j * PI / 14), .13, 0,
-                          .29, 4, 0xffc25e);
-            }
-            if (e.wind)
-                for (int j = 0; j < 20; j++) {
-                    float r = e.pulse ? 6.5 : a ? 3.6 : 2.5;
-                    float x = e.x + r * sinf(j * PI / 10), z = e.z + r * cosf(j * PI / 10);
-                    taper(x, surface(a, x, z) + .08, z, .15, 0, .26, 4, 0xff391b);
-                }
-        }
-    }
-    if (g->beam)
-        limb((V){g->fromX, gy + 1.2, g->fromZ},
-             (V){g->boltX, surface(a, g->boltX, g->boltZ) + 1, g->boltZ}, .08, .045, 5,
-             g->attackId == BOW ? 0xffda72 : 0x74ffff);
+    foes(g);
     if (a == HOME || a == INN)
         furnishings(g);
     if (places[a].underground)

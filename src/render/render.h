@@ -56,3 +56,5 @@ bool visiting(const Game *g);
 void portraitPet(Game *g);
 void partyMembers(Game *g);
 void friendPanel(Game *g);
+void foes(Game *g);
+void danger(const Game *g);

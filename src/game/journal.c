@@ -17,7 +17,7 @@ const Task *questStep(const Game *g, int quest) {
     static const Task stones[] = {{0, MOON, "Read the three stones"},
                                   {0, STAR, "Find the next light"},
                                   {0, SUN, "Find the last light"}};
-    static const Task keeper = {0, NEST, "Defeat the brass keeper"};
+    static const Task keeper = {0, -7, "Defeat the brass keeper"};
     static const Task hatch = {HATCH, NEST, "Listen to the nest"};
     static const Task retreat = {0, EXIT, "Climb to daylight"};
     static const Task outside[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
@@ -168,9 +168,10 @@ bool waypoint(const Game *g, Point *to) {
     else if (id == -6) {
         int k = traceLight(p->mirrors).target;
         *to = (Point){sites[k].x, sites[k].z};
-    } else if (id == -2)
-        *to = (Point){g->enemy[0].x, g->enemy[0].z};
-    else {
+    } else if (id == -2 || id == -7) {
+        const Enemy *foe = g->enemy + (id == -2 ? ROAD_HOUND : BRASS_KEEPER);
+        *to = (Point){foe->x, foe->z};
+    } else {
         if (id == -4)
             id = landmarks[g->pin - 1].site;
         if (id == -3) {

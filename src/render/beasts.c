@@ -16,7 +16,11 @@ enum AnimalBone {
     TIP1,
     TENDRIL0,
     TENDRIL1,
-    TENDRIL2
+    TENDRIL2,
+    FOOT0,
+    FOOT1,
+    FOOT2,
+    FOOT3
 };
 enum Paint { HIDE, RIDGE, BELLY, CREST, SAFFRON, MEMBRANE, AMBER, ONYX, GLINT };
 #include "bestiary.h"
@@ -80,4 +84,120 @@ void hare(V origin, float angle, float t, float size, float phase, float hop) {
         rotateJoint(p + LEG2 + i, p + BODY, (V){.177f * j, .276, -.173}, .693f * k, 0, 0);
     }
     drawModel(&r, &riverHare);
+}
+
+static void buckle(Rig *r, const Enemy *e, int kind) {
+    static const Color palettes[][9] = {
+        [HOUND] = {0x4c536e, 0x38354d, 0x262441, 0xffc163, 0x7fc9a4, 0xbd6652, 0xd78438, 0x142433,
+                   0x7ffff8},
+        [WARDEN] = {0xc97833, 0x66404a, 0xed9146, 0xffdb78, 0xfa7b51, 0xb04339, 0xfac468, 0x2a2942,
+                    0x7df8ff},
+        [COBBLE] = {0x737e86, 0x4b4a64, 0x344254, 0xe9c766, 0x9eb942, 0x62ac4b, 0xe3864a, 0x1d2841,
+                    0xffdb59},
+        [LANTERN_MOTH] = {0xe56da7, 0x593466, 0xd74b78, 0xa78bf3, 0x71d8ff, 0xae55d8, 0xfba756,
+                          0x31234a, 0xe1ffe4}};
+    Color colors[9];
+    memcpy(colors, palettes[kind], sizeof colors);
+    if (e->wind) {
+        colors[GLINT] = 0xff8058;
+        colors[CREST] = 0xf86b39;
+    }
+    if (e->stun)
+        colors[GLINT] = 0xfffbaf;
+    if (e->flash)
+        for (int i = 0; i < COUNT(colors); i++)
+            colors[i] = shade(colors[i], 1 + .119f * e->flash);
+    paintRig(r, colors, COUNT(colors));
+}
+
+static void dogPose(Rig *r, const Enemy *e, float t, float stride, float raise, float hit) {
+    Joint *p = r->pose;
+    rotateJoint(p + SKULL, p + BODY, (V){0, 1.196, .539},
+                -.43f * raise + .436f * hit + .049f * sinf(t * 3.93f), .086f * sinf(t * 3), 0);
+    rotateJoint(p + JAW, p + SKULL, (V){0, 1.108, .892}, .433f * raise + .063f, 0, 0);
+    for (int i = 0; i < 4; i++) {
+        float j = i % 2 ? 1 : -1, k = i / 2;
+        float w = e->walk + (i == 0 || i == 3 ? 0 : PI);
+        float bend = .714f * stride * sinf(w);
+        float step = stride * fmaxf(0, cosf(w));
+        float x = j * (.286f + .024f * k), z = .446f - k * .969f;
+        rotateJoint(p + LEG0 + i, p + BODY, (V){x, .887f - .095f * k, z}, bend, 0, 0);
+        rotateJoint(p + FOOT0 + i, p + LEG0 + i, (V){x * 1.12f, .466f, z - .066f + .212f * k},
+                    -.41f * bend + step * .433f, 0, 0);
+        p[FOOT0 + i].pos.y += step * .095f;
+    }
+    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .852, -.581}, -.426f * raise, .284f * sinf(t * 4),
+                0);
+    rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146, -1.076}, -.373f * stride,
+                .325f * sinf(t * 4 - .418f), 0);
+    drawModel(r, &quarryHound);
+}
+
+static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise, float hit,
+                      float floorY) {
+    Joint *p = r->pose;
+    rotateJoint(p + SKULL, p + BODY, (V){0, 2.298, 0}, .126f + (e->stun ? .393f : -.291f * raise),
+                .126f * sinf(t * 1.716f), 0);
+    for (int i = 0; i < 2; i++) {
+        float j = i ? 1 : -1;
+        float swing = j * .526f * stride * sinf(e->walk);
+        rotateJoint(p + LEG0 + i, p + BODY, (V){.332f * j, 1.035, 0}, swing, 0, 0);
+        rotateJoint(p + FOOT0 + i, p + LEG0 + i, (V){.426f * j, .436, .153},
+                    -.731f * swing + .479f * stride * fmaxf(0, j * cosf(e->walk)), 0, 0);
+        // The long bronze toes can tip through the floor during a windup.
+        Joint *shoe = p + FOOT0 + i;
+        float base = transform(shoe, (V){.47f * j, .017f, .13f}).y - .347f * fabsf(shoe->x.y) -
+                     .466f * fabsf(shoe->z.y);
+        shoe->pos.y += fmaxf(0, floorY - base);
+        float weight = (e->pulse || (e->attacks + i + (hit > 0)) % 2 == 0) ? 1 : .114f;
+        rotateJoint(p + SAIL0 + i, p + BODY, (V){j * .813f, 2.143f, -.014f},
+                    -swing * .51f - weight * (raise * 2.143f + hit * 1.132f), 0, j * .196f * raise);
+        rotateJoint(p + TIP0 + i, p + SAIL0 + i, (V){j * 1.098f, 1.623f, .053f},
+                    -.097f + .38f * weight * (raise - hit), -.132f * j, -.218f * j * hit);
+    }
+    drawModel(r, &brassFrame);
+    drawModel(r, &brassHands);
+}
+
+void opponent(const Enemy *e, int kind, V pos, float t) {
+    Rig r;
+    buckle(&r, e, kind);
+    Joint *p = r.pose;
+    float stride = clamp(e->speed / species[kind].speed, 0, 1);
+    float w = (float)e->wind / (e->pulse ? 72 : species[kind].windup);
+    float raise = e->wind ? clamp(1.74f * (1 - w), 0, 1) * clamp(w * 6.72f, 0, 1) : 0;
+    int rest = e->pulse ? 83 : species[kind].rest;
+    float hit = e->state == RECOVER ? clamp(1 - (rest - e->wait) / 16.f, 0, 1) : 0;
+    pos.y += .043f * stride * fabsf(sinf(e->walk));
+    if (kind == LANTERN_MOTH)
+        pos.y += .146f * sinf(t * 3);
+    if (kind == COBBLE)
+        pos.y += .313f * raise + .21f * stride * fabsf(sinf(e->walk));
+    Joint base;
+    rootJoint(&base, pos, e->yaw, 1);
+    float impact = .089f * hit - e->flash * .009f;
+    rotateJoint(p + BODY, &base, (V){0, kind == WARDEN ? 1.435f : .731f, 0}, impact, 0,
+                e->stun ? .149f * sinf(t * 9) : .035f * sinf(t * 4));
+    if (kind == HOUND)
+        dogPose(&r, e, t, stride, raise, hit);
+    else if (kind == WARDEN)
+        clockPose(&r, e, t, stride, raise, hit, pos.y);
+    else if (kind == COBBLE) {
+        for (int i = 0; i < 2; i++) {
+            float j = i ? 1 : -1;
+            rotateJoint(p + LEG0 + i, p + BODY, (V){.26f * j, .239f, 0},
+                        .54f * j * sinf(e->walk) * stride, 0, 0);
+            rotateJoint(p + SAIL0 + i, p + BODY, (V){.61f * j, .917f, .014f}, -hit * 1.31f, 0,
+                        j * 1.97f * raise);
+        }
+        drawModel(&r, &millImp);
+    } else {
+        rotateJoint(p + SKULL, p + BODY, (V){0, 1.343f, 0}, -.384f * raise, 0, 0);
+        for (int i = 0; i < 2; i++) {
+            float j = i ? 1 : -1;
+            rotateJoint(p + SAIL0 + i, p + BODY, (V){.11f * j, 1.296f, .021f}, 0,
+                        j * (.413f + .786f * sinf(t * 10.56f)), j * .181f * raise);
+        }
+        drawModel(&r, &glassWings);
+    }
 }

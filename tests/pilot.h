@@ -21,6 +21,8 @@ void marketWalk(void);
 void throughTheWell(bool reverse);
 void hushChecks(void);
 void friendsChecks(void);
+void combatChecks(void);
+void huntWalk(void);
 void lampWalk(void);
 bool startRecording(const char *filename);
 void stopRecording(void);

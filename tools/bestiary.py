@@ -1,15 +1,7 @@
 """Original bind-space creatures of Hearthvale. +Z is the nose."""
 from math import cos, sin, tau
-from sculpt import Mesh, export
-
-
-def barrel(m, bone, paint, n, *rows, caps="bt"):
-    """Sections running from tail to nose (z, width, height, center y, center x)."""
-    loops=[]
-    for row in rows:
-        z,w,h,y,x=(*row,0)[:5]
-        loops.append([(x+w*cos(tau*j/n),y+h*sin(tau*j/n),z) for j in range(n)])
-    m.loft(bone,paint,loops,caps)
+from sculpt import Mesh, export, barrel
+from guardians import keeper, hound, imp, moth
 
 
 def eyes(m, x, y, z, sx, sy, pupil="ONYX", rim="AMBER"):
@@ -138,4 +130,4 @@ def reed():
 
 
 if __name__=="__main__":
-    export("bestiary.h",[cinder(),reed()])
+    export("bestiary.h",[cinder(),reed(),hound(),*keeper(),imp(),moth()])

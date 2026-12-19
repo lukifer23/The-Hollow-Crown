@@ -39,8 +39,8 @@ void resume(Game *g, Save p) {
                 .target = -1,
                 .tile = -1,
                 .invul = 90,
-                .enemy = {{4, 46, (p.flags & WOOD) ? 0 : 60, 0, 0, 0, 0},
-                          {0, 7, (p.flags & BOSS) ? 0 : 145, 0, 0, 0, 0}}};
+                .fight.focus = -1};
+    populate(g);
     g->target = nearest(g);
     follow(g);
     updateCamera(g, true);
@@ -249,126 +249,6 @@ static void menu(Game *g, Cmd c) {
         break;
     }
 }
-static void combat(Game *g, Cmd c) {
-    Save *p = &g->p;
-    int a = p->area;
-    if (a > VAULT)
-        return;
-    Enemy *e = &g->enemy[a];
-    bool live = e->hp > 0 && (!a || p->puzzle == 3);
-    float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz), k = fmaxf(.001f, d);
-    bool sight = live && d < 19 && clear(a, p->x, p->z, e->x, e->z);
-    g->shield = (c.held & L) && g->energy >= 12 - rank(p, DEFENSE) && !g->attack && !g->dodge;
-    if (e->flash)
-        e->flash--;
-    if (g->cool)
-        g->cool--;
-    if (g->beam)
-        g->beam--;
-    if (g->attack)
-        g->attack--;
-    if (g->attack == 9) {
-        int id = g->attackId; // attack ID latched at swing start
-        const Weapon *w = weapon(id);
-        float dot = (dx * sinf(g->face) + dz * cosf(g->face)) / k;
-        bool hit = sight && d <= w->reach && (d < 1 || dot > (id == SWORD ? .15f : .93f));
-        if (id != SWORD) {
-            g->beam = 10;
-            g->fromX = p->x;
-            g->fromZ = p->z;
-            g->boltX = hit ? e->x : p->x + sinf(g->face) * w->reach;
-            g->boltZ = hit ? e->z : p->z + cosf(g->face) * w->reach;
-            g->sound = MAGIC;
-        }
-        if (hit) {
-            e->hp -= damage(g, id);
-            e->flash = 10;
-            train(g, discipline(id), e->hp <= 0 ? 6 : 2);
-            g->sound = STEEL;
-            if (e->hp <= 0) {
-                p->flags |= a ? BOSS : WOOD;
-                gainExperience(p, a ? 60 : 35);
-                p->gold = clamp(p->gold + (a ? 18 : 8), 0, 9999);
-                g->save = 1;
-                g->sound = CHIME;
-                note(g, a ? "Keeper stilled   +18 coins" : "Hound stilled   +8 coins");
-                return;
-            }
-        }
-    }
-    if (!g->cool && !g->dodge && (c.held & (X | R | SHOT))) {
-        int id = c.held & R ? STAFF : c.held & SHOT ? BOW : p->weapon;
-        if (!p->weapon) {
-            if (c.hit & (X | R | SHOT))
-                note(g, "Ask Talla for equipment");
-        } else if (id != STAFF || g->mana >= spellCost(p)) {
-            if (id == STAFF)
-                g->mana -= spellCost(p);
-            g->attackId = id;
-            g->attack = 15;
-            g->cool = weaponDelay(p, id);
-            g->sound = id == SWORD ? STEEL : UI;
-            g->face = p->yaw;
-            if (g->opt.assist && sight && d <= weapon(id)->reach + .6f)
-                g->face = atan2f(dx, dz);
-        }
-    }
-    if (!live)
-        return;
-    if (e->wait)
-        e->wait--;
-    // Below half health the guardian rings a widening shock wave.
-    // A jump, dodge or guard can answer it. Never penetrate a column.
-    float range = e->pulse ? 6.5f : a ? 3.6f : 2.5f;
-    if (e->wind) {
-        if (!--e->wind) {
-            e->wait = e->pulse ? 78 : 50;
-            g->sound = ROAR;
-            if (d < range && sight && !g->invul && (g->dodge || (e->pulse && g->y >= .35f))) {
-                train(g, DEFENSE, 5);
-            } else if (d < range && sight && !g->invul) {
-                int loss = (a ? 21 : 13) * (g->opt.mode + 1) / 2;
-                if (g->shield) {
-                    loss /= 4;
-                    g->energy -= 12 - rank(p, DEFENSE);
-                    train(g, DEFENSE, 4);
-                    g->sound = STEEL;
-                } else {
-                    g->sound = HURT;
-                    for (int i = 0; i < 5; i++)
-                        moveTraveler(g, -dx * .10f / k, -dz * .10f / k);
-                }
-                p->hp -= loss;
-                g->invul = 48;
-                if (p->hp <= 0) {
-                    p->hp = 100;
-                    p->area = FIELD;
-                    p->x = 0;
-                    p->z = -5;
-                    p->yaw = 0;
-                    resume(g, *p);
-                    note(g, "Ivi brought you home. Bag safe.");
-                    g->save = 1;
-                }
-            }
-        }
-        return;
-    }
-    if (e->wait || e->flash)
-        return;
-    e->pulse = a && e->hp <= 80;
-    if (sight && d < (e->pulse ? 6 : range - .55f)) {
-        e->wind = e->pulse ? 72 : a ? 56 : 38;
-        g->sound = ROAR;
-    } else if (sight && d < (a ? 18 : 10)) {
-        float v = (a ? 2.4f : 3.6f) * DT / k;
-        slide(a, &e->x, &e->z, -dx * v, -dz * v, .35f);
-    } else {
-        float u = (a ? 0 : 4) + sinf(g->tick * .018f) * 1.6f - e->x, v = (a ? 7 : 46) - e->z;
-        float m = fmaxf(1, dist(u, v));
-        slide(a, &e->x, &e->z, u * DT / m, v * DT / m, .35f);
-    }
-}
 void step(Game *g, Cmd c) {
     g->poseTime = (g->poseTime + 1) % 5184000;
     g->sound = 0;
@@ -502,7 +382,8 @@ void step(Game *g, Cmd c) {
     chart(g);
     if (p->area == RILL)
         walkRill(g);
-    combat(g, c);
+    if (!combat(g, c))
+        return;
     g->target = nearest(g);
     int previousArea = p->area;
     if ((c.hit & A) && g->target >= 0)

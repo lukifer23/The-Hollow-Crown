@@ -78,3 +78,9 @@ Linux NVIDIA offscreen with dummy audio, 480 pixels wide, unconstrained, unpaced
 ## Companion checks
 
 Tested both dragon choices, travel and town healing effects, all five bond levels, nickname limits and saving, both friends together through 3,700 movement ticks and 240 creature poses. The separate lamp route walks from character creation to adopting and naming Reed, shopping, lighting the lamp and reloading with the friend still present, entirely unarmed. Linux, sanitizer, ARM emulation and package checks passed. Reviewed the egg, wing motion, choice, trail, name editor and portraits. The last read-only supervisor check on the GA36-MB A23 still showed a populated application group. Logged out without staging changes.
+
+## 0.6 Wildwood encounters
+
+The hunt replay guards against an imp, opens the chest, dodges the hound, evades a glasswing, uses the bow and reloads with all three victories and 36 coins. The bell replay now jumps an expanding shock wave. Linux, ASan/UBSan, QEMU ARM and package checks passed. Reviewed attacks in the woods and vault, lifted the close combat camera, removed tree interference and corrected foot placement. Tested 720 opponent poses for finite coordinates and body bounds. A pillar blocked melee, both directions of missile fire and shock damage. The keeper successfully planned around it. Separate checks cover timed guard, ordinary block, knockback, invulnerability, assisted aim, manual aim and delayed projectile hits.
+
+[Unpaced 480-wide Linux CSV](../benchmarks/desktop/0.6-480.csv.gz) uses the NVIDIA offscreen driver and dummy audio. Median/p95/p99/worst were .092/.200/.233/2.396 ms across 2,307 play frames and .107/.196/.255/.255 ms across 71 transitions. First frame 114.23 ms, peak host RSS 141,212 KiB, max save .075 ms. The graphics driver can queue work. These are desktop frame intervals. The 0.6 build has not been run on a console.

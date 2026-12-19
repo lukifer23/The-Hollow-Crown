@@ -22,7 +22,8 @@ static void indexTrees(void) {
         *b = i + 1;
     }
 }
-static bool treesBlock(float x, float z, float r, float height) {
+enum { CAMERA_RAY = -3 };
+static bool treesBlock(float x, float z, float r, float height, bool camera) {
     float pad = 1.6f + r;
     int i0 = bucket(x - pad), i1 = bucket(x + pad), j0 = bucket(z - pad - 25),
         j1 = bucket(z + pad - 25);
@@ -30,6 +31,10 @@ static bool treesBlock(float x, float z, float r, float height) {
         for (int j = j0; j <= j1; j++)
             for (int k = bins[i][j] - 1; k >= 0; k = linkNext[k] - 1) {
                 Tree t = trees[k];
+                // The renderer removes intervening tree spans for the shoulder
+                // camera. Keep boulders solid, and never let arrows pass trunks.
+                if (camera && t.kind != 4)
+                    continue;
                 float w = r + (t.kind == 4 ? 1.02f : .26f) * t.size;
                 float dx = x - t.x, dz = z - t.z;
                 if (dx * dx + dz * dz < w * w && (t.kind != 4 || height < 1.3f * t.size))
@@ -156,7 +161,7 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
     } else {
         if (dist(x, z - 25) > 59 - r || buildings(x, z, r) ||
             (height < 1.1f && fabsf(z - 28) < 3.5f + r && fabsf(x) > 2.05f - r) ||
-            treesBlock(x, z, r, height))
+            treesBlock(x, z, r, height, except == CAMERA_RAY))
             return true;
     }
     for (int i = 0; i < COUNT(fixtures); i++) {
@@ -172,7 +177,7 @@ bool solid(int area, float x, float z, float r) {
     return blocked(area, x, z, r, 0, -2);
 }
 bool cameraBlocked(int area, float x, float z, float height) {
-    return blocked(area, x, z, .25f, height, -2);
+    return blocked(area, x, z, .25f, height, CAMERA_RAY);
 }
 static bool sightline(int area, float x, float z, float u, float v, int except) {
     int n = (int)(dist(u - x, v - z) * 5) + 1;
@@ -183,6 +188,15 @@ static bool sightline(int area, float x, float z, float u, float v, int except) 
 }
 bool clear(int a, float x, float z, float u, float v) {
     return sightline(a, x, z, u, v, -2);
+}
+// Include the far endpoint. A shot travels at most 54 cm per tick, and the
+// glasswing telegraph is drawn in segments of comparable length.
+bool missileLine(int a, float x, float z, float u, float v) {
+    int n = (int)(dist(u - x, v - z) * 6) + 1;
+    for (int i = 1; i <= n; i++)
+        if (blocked(a, x + (u - x) * i / n, z + (v - z) * i / n, .12f, 1.19f, -2))
+            return false;
+    return true;
 }
 bool visibleSite(float x, float z, int site) {
     const Site *s = sites + site;

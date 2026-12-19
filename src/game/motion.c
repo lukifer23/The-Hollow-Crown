@@ -50,10 +50,10 @@ void moveTraveler(Game *g, float dx, float dz) {
     if (!p->area)
         for (int i = KEEPER; i < TRACK; i++)
             separate(p->x, p->z, &dx, &dz, sites[i].x, sites[i].z, .65f);
-    if (p->area <= VAULT) {
-        Enemy *e = g->enemy + p->area;
-        if (e->hp > 0)
-            separate(p->x, p->z, &dx, &dz, e->x, e->z, p->area == VAULT ? 1.1f : .86f);
+    for (int i = 0; i < ENCOUNTERS; i++) {
+        Enemy *e = g->enemy + i;
+        if (e->hp > 0 && encounters[i].area == p->area)
+            separate(p->x, p->z, &dx, &dz, e->x, e->z, species[encounters[i].kind].radius + .32f);
     }
     slide(p->area, &p->x, &p->z, dx, dz, .32f);
 }
@@ -65,14 +65,27 @@ void updateCamera(Game *g, bool snap) {
     float baseY = surface(p->area, p->x, p->z) + 1.45f;
     float focus = baseY + g->y * (g->opt.steady ? .07f : .64f);
     if (g->opt.firstPerson) {
-        *view = (Camera){p->x, baseY + .14f + g->y, p->z, 0};
+        *view = (Camera){.x = p->x, .y = baseY + .14f + g->y, .z = p->z, .pitch = g->pitch};
         return;
     }
+    // Raise the boom a little in close quarters. Small creatures and the
+    // markings at their feet otherwise disappear behind the cloak.
+    float lift = 0;
+    if (!g->opt.steady && g->fight.conflict && hostile(g, g->fight.focus)) {
+        const Enemy *e = &g->enemy[g->fight.focus];
+        float d = dist(e->x - p->x, e->z - p->z);
+        lift = clamp((9.f - d) * .25f, 0, 1);
+        if (encounters[g->fight.focus].kind == WARDEN)
+            lift *= .47f;
+    }
+    view->lift = snap ? lift : view->lift + clamp(lift - view->lift, -.024f, .036f);
+    view->pitch = fminf(.86f, g->pitch + view->lift * .241f);
     // Trace a short boom from the shoulder, letting low objects pass below
     // the lens. Pull in immediately and ease back after clearing the wall.
     float wanted = 4.45f;
-    float slope = tanf(g->pitch);
-    float dx = -s + .115f * c, dz = -c - .115f * s;
+    float slope = tanf(view->pitch);
+    float shoulder = .115f + .163f * view->lift;
+    float dx = -s + shoulder * c, dz = -c - shoulder * s;
     float target = 0, bottom = baseY - .98f;
     for (int i = 1; i <= 27; i++) {
         float d = wanted * i / 27;

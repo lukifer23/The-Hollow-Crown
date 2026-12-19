@@ -1,0 +1,176 @@
+#include "game.h"
+
+const Encounter encounters[] = {
+    [ROAD_HOUND] = {"Stone hound", HOUND, FIELD, 4, 46, 60, 35, 8, WOOD, 0},
+    [BRASS_KEEPER] = {"Brass keeper", WARDEN, VAULT, 0, 7, 145, 60, 18, BOSS, 0},
+    [CACHE_STONE] = {"Millstone imp", COBBLE, FIELD, -15, 49, 49, 18, 7, 0, 1},
+    [WOOD_MOTH] = {"Glasswing", LANTERN_MOTH, FIELD, 16, 51, 44, 21, 9, 0, 2},
+};
+const Species species[] = {
+    // pace, hearing, home radius, body, reach, anticipation, rest, strength
+    [HOUND] = {3.78, 10.1, 16, .46, 2.61, 38, 51, 13},
+    [WARDEN] = {2.41, 23, 26, .693, 3.58, 56, 54, 21},
+    [COBBLE] = {2.86, 8, 11.3, .427, 2.24, 53, 48, 12},
+    [LANTERN_MOTH] = {2.51, 9.2, 12, .397, 9.41, 61, 65, 14},
+};
+
+void populate(Game *g) {
+    for (int i = 0; i < ENCOUNTERS; i++) {
+        const Encounter *e = encounters + i;
+        bool lost = (g->p.flags & e->flag) || (e->bit & g->p.cleared);
+        g->enemy[i] =
+            (Enemy){.x = e->x, .z = e->z, .hp = lost ? 0 : e->hp, .yaw = PI, .state = PATROL};
+    }
+}
+bool hostile(const Game *g, int n) {
+    return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && encounters[n].area == g->p.area &&
+           (n != BRASS_KEEPER || g->p.puzzle == 3);
+}
+
+static void steer(Game *g, int n, Point goal, float pace, float stop) {
+    Enemy *e = &g->enemy[n];
+    const Species *s = &species[encounters[n].kind];
+    Point start = {e->x, e->z}, toward = goal;
+    if (dist(goal.x - e->x, goal.z - e->z) <= stop)
+        return;
+    bool blocked = !walkableLine(g->p.area, start, goal, s->radius);
+    if (e->replan && blocked) {
+        --e->replan;
+        toward = e->path;
+    } else if (blocked) {
+        if (g->fight.searches)
+            return;
+        ++g->fight.searches;
+        nextStep(g->p.area, start, goal, s->radius, &e->path);
+        e->replan = 17;
+        toward = e->path;
+    }
+    float x = toward.x - start.x, z = toward.z - start.z, d = dist(x, z);
+    if (d < .078f) {
+        e->replan = 0;
+        return;
+    }
+    float step = fminf(pace * DT, d);
+    Point next = {e->x + step * x / d, e->z + step * z / d};
+    if (dist(g->p.x - next.x, g->p.z - next.z) < s->radius + .306f)
+        return;
+    for (int j = 0; j < ENCOUNTERS; j++) {
+        if (j == n || !hostile(g, j))
+            continue;
+        if (dist(g->enemy[j].x - next.x, g->enemy[j].z - next.z) <
+            s->radius + species[encounters[j].kind].radius)
+            return;
+    }
+    slide(g->p.area, &e->x, &e->z, step * x / d, step * z / d, s->radius);
+    float delta = dist(start.x - e->x, start.z - e->z);
+    e->speed = delta / DT;
+    e->walk = fmodf(e->walk + delta * 3.4f, 2 * PI);
+    float turn = remainderf(atan2f(x, z) - e->yaw, 2 * PI);
+    e->yaw = remainderf(e->yaw + clamp(turn, -.18f, .18f), 2 * PI);
+}
+
+static void release(Game *g, int n, bool line, float distance) {
+    Enemy *e = &g->enemy[n];
+    int kind = encounters[n].kind;
+    const Species *s = &species[kind];
+    e->state = RECOVER;
+    ++e->attacks;
+    e->wait = e->pulse ? 83 : s->rest;
+    g->sound = ROAR;
+    if (e->pulse) {
+        e->wave = 26;
+        e->hitWave = 0;
+        impact(g, e->x, e->z, .1f, 0xffbc56, 2);
+    } else if (kind == LANTERN_MOTH) {
+        fire(g, n, 0, e->x, e->z, e->aim, s->reach + 1.5f, s->damage);
+    } else {
+        float x = g->p.x - e->x, z = g->p.z - e->z;
+        float dot = x * sinf(e->aim) + z * cosf(e->aim);
+        if (line && distance < s->reach && (distance < 1.03f || dot > distance * .26f))
+            hurt(g, n, false);
+        impact(g, e->x + 1.04f * sinf(e->aim), e->z + 1.04f * cosf(e->aim), .19, 0xff886a, 1);
+    }
+}
+
+void advanceEnemy(Game *g, int n) {
+    Enemy *e = &g->enemy[n];
+    const Encounter *spawn = encounters + n;
+    const Species *s = species + spawn->kind;
+    Save *p = &g->p;
+    bool keeper = spawn->kind == WARDEN;
+    float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
+    e->speed = 0;
+    if (e->flash)
+        --e->flash;
+    if (d > 31 && e->state == PATROL)
+        return;
+    float away = dist(p->x - spawn->x, p->z - spawn->z);
+    bool line = d <= s->alert + 4 && clear(p->area, e->x, e->z, p->x, p->z);
+    if (e->wave) {
+        float r = (27 - e->wave) * .25f;
+        if (!e->hitWave && fabsf(d - r) <= .484f && line) {
+            hurt(g, n, true);
+            e->hitWave = 1;
+        }
+        --e->wave;
+    }
+    if (e->stun) {
+        --e->stun;
+        return;
+    }
+    if (e->wind) {
+        if (e->wind > s->windup - 14 && !e->pulse)
+            e->aim = e->yaw = atan2f(dx, dz);
+        if (!--e->wind)
+            release(g, n, line, d);
+        return;
+    }
+    if (e->wait) {
+        --e->wait;
+        return;
+    }
+    if (e->memory > 0)
+        --e->memory;
+    if (line && (d < s->alert || e->memory) && away < s->leash) {
+        bool fresh = e->state == PATROL;
+        e->memory = 168;
+        e->last = (Point){p->x, p->z};
+        e->yaw = atan2f(dx, dz);
+        if (!keeper && fresh && d > s->reach * .9f) {
+            e->state = NOTICE;
+            e->wait = 18;
+            e->replan = 0;
+            return;
+        }
+    }
+    if (!e->memory || away > s->leash) {
+        float home = dist(e->x - spawn->x, e->z - spawn->z);
+        if (home > 2.35f || e->state == WITHDRAW) {
+            e->state = home < .52f ? PATROL : WITHDRAW;
+            e->memory = 0;
+            steer(g, n, (Point){spawn->x, spawn->z}, s->speed, .351f);
+        } else {
+            e->state = PATROL;
+            if (d < 22 && !keeper) {
+                float a = g->tick * .0097f + 2.12f * n;
+                Point wander = {spawn->x + 1.59f * sinf(a), spawn->z + .891f * cosf(a)};
+                if (!solid(p->area, wander.x, wander.z, s->radius))
+                    steer(g, n, wander, 1.13f, .31f);
+            }
+        }
+        return;
+    }
+    g->fight.conflict = 175;
+    e->pulse = keeper && e->hp <= spawn->hp * .56f;
+    if (line && d < (e->pulse ? 6.03f : s->reach - .38f)) {
+        e->state = WARNING;
+        e->aim = e->yaw = atan2f(dx, dz);
+        e->wind = e->pulse ? 72 : s->windup;
+        if (g->opt.mode == 0)
+            e->wind += 12;
+        g->sound = ROAR;
+        return;
+    }
+    e->state = CHASE;
+    steer(g, n, e->last, s->speed, .7f);
+}

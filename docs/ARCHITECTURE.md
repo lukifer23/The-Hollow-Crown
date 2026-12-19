@@ -25,3 +25,7 @@ Ground shading uses a separate ES2 material. The offline build surveys the actua
 The item catalog in src/game/items.c maps stable IDs to bounded counters. Shop, cooking and equipment transactions run on a candidate save. Only a successful exchange replaces the live state and grants training. Tests check reselling, capacity and duplicate upgrades. The village route uses the same recorded sticks, camera and buttons as the bell route.
 
 The watchtower connects four underground rooms with fixed IDs. The footstep puzzle tracks the longest completed prefix. Five two-sided mirrors trace a cardinal grid ray. A visited incoming direction bounds the search. The in-world beam, optional direction hints, map and lens interaction use the same result. Older saves that have already started the cradle clock can re-enter it without the new locks.
+
+## Encounters
+
+Encounter definitions bind rewards and permanent victory bits to species and spawn points. Nearby creatures patrol, notice, approach a last known position, wind up and recover or return to their territory. The navigator floods at most 264 local cells per search, with one search per fixed step. Only the next waypoint survives the search. The melee arc follows the attacker until the aim locks. Missiles travel through the world at a fixed speed and use the same obstruction test as the glasswing warning. A ring may touch the player only once per wave. A well-timed guard stuns an attacker. Sixteen missile and twelve impact slots bound activity.

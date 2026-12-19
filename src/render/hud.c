@@ -136,17 +136,7 @@ static void hudPlay(Game *g) {
     }
     if (places[p.area].underground)
         lockPanel(g);
-    if (p.area < 2) {
-        Enemy e = g->enemy[p.area];
-        if (e.hp > 0 && dist(e.x - p.x, e.z - p.z) < 13 && (!p.area || p.puzzle == 3)) {
-            rect(217, 58, 206, 39, INK, 210);
-            label(-320, 61, 0, e.wind ? GOLD : CREAM, "%s",
-                  e.wind   ? e.pulse ? "Jump the wave!" : "Dodge or guard!"
-                  : p.area ? "Brass keeper"
-                           : "Stone hound");
-            rect(225, 88, 190 * e.hp / (p.area ? 145 : 60), 5, 0xe96452, 255);
-        }
-    }
+    danger(g);
     if (g->opt.firstPerson || (!g->opt.assist && (p.weapon == BOW || p.weapon == STAFF))) {
         rect(317, 238, 7, 5, INK, 170);
         rect(319, 239, 3, 3, CREAM, 255);
@@ -319,7 +309,7 @@ void hud(Game *g) {
         break;
     }
     if (g->notice && (g->page == PLAY || g->page == PAUSE || g->page == TITLE)) {
-        int y = g->page == PLAY ? (p.area == VAULT ? 302 : 110) : 144;
+        int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }

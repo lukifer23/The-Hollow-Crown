@@ -18,6 +18,7 @@ int nearest(Game *g) {
     for (int i = 0; i < SITES; i++) {
         Site s = sites[i];
         if (s.area != p.area || (i == CHEST && (p.flags & FOUND)) ||
+            (i >= SUN && i <= STAR && p.puzzle == 3) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
             continue;
         const Forage *f = sourceAt(i);
@@ -33,6 +34,7 @@ int nearest(Game *g) {
 }
 void enter(Game *g, int area, float x, float z) {
     g->p.area = area;
+    g->fight = (Fight){.focus = -1};
     g->tile = -1;
     g->notice = g->skillTimer = g->foundTimer = 0;
     g->p.x = x;
@@ -40,7 +42,7 @@ void enter(Game *g, int area, float x, float z) {
     g->p.yaw = g->face = area ? 0 : PI;
     g->pitch = .20f;
     g->vy = g->y = 0;
-    g->dodge = g->beam = g->attack = g->cool = 0;
+    g->dodge = g->attack = g->cool = 0;
     g->invul = 70;
     g->save = 1;
     g->sound = CHIME;
@@ -237,6 +239,8 @@ void interact(Game *g, int i) {
             note(g, p->puzzle == 3   ? "The keeper wakes!"
                     : p->puzzle == 1 ? "Moon lit. One last star..."
                                      : "Star lit. What follows night?");
+            if (p->puzzle == 3)
+                g->notice = 51;
             return;
         } else {
             p->puzzle = 0;

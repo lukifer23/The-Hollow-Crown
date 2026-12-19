@@ -114,3 +114,13 @@ def export(file, meshes):
         for m in meshes:
             m.write(f)
     print(file,sum(len(m.verts) for m in meshes),"points",sum(len(m.faces) for m in meshes),"facets")
+
+
+def barrel(m, bone, paint, n, *rows, caps="bt"):
+    """Sections running from tail to nose (z, width, height, center y, center x)."""
+    loops=[]
+    for row in rows:
+        z,w,h,y,x=(*row,0)[:5]
+        loops.append([(x+w*cos(tau*j/n),y+h*sin(tau*j/n),z) for j in range(n)])
+    m.loft(bone,paint,loops,caps)
+

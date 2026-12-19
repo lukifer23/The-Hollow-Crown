@@ -1,0 +1,44 @@
+#pragma once
+// Stable encounter keys are independent of rendering slots. The first
+// two legacy victories are kept in the original quest flags.
+enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, SPECIES };
+enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
+enum { ROAD_HOUND, BRASS_KEEPER, CACHE_STONE, WOOD_MOTH, ENCOUNTERS };
+enum { PROJECTILES = 16, IMPACTS = 12 };
+typedef struct {
+    const char *name;
+    int kind, area;
+    float x, z;
+    int hp, xp, coins;
+    int flag, bit;
+} Encounter;
+extern const Encounter encounters[ENCOUNTERS];
+typedef struct {
+    float speed, alert, leash, radius, reach;
+    int windup, rest, damage;
+} Species;
+extern const Species species[SPECIES];
+
+typedef struct {
+    float x, z;
+    int hp, wind, wait, flash, pulse;
+    float yaw, walk, speed, aim, travel;
+    int state, memory, replan, stun, wave, hitWave, attacks;
+    Point last, path;
+} Enemy;
+typedef struct {
+    int owner, weapon, damage;
+    float x, z, dx, dz, left;
+} Missile;
+typedef struct {
+    int life, strength;
+    float x, z, height;
+    Color color;
+} Impact;
+typedef struct {
+    Missile shots[PROJECTILES];
+    Impact sparks[IMPACTS];
+    int spark, parry, focus, conflict, searches;
+} Fight;
+bool walkableLine(int area, Point from, Point to, float radius);
+bool nextStep(int area, Point from, Point to, float radius, Point *out);
