@@ -1,0 +1,99 @@
+#include "pilot.h"
+#include <stdlib.h>
+Game g;
+static FILE *trace, *points;
+static int tick;
+static bool rewarded;
+
+void mark(const char *name) {
+    // Each rendered replay frame consumes two real simulation ticks.
+    if (tick & 1)
+        cmd((Cmd){0});
+    if (points) {
+        assert(tick > 0);
+        fprintf(points, "%s %d %.3f %.3f %d %d\n", name, (tick - 1) / 2, g.p.x, g.p.z, g.p.area,
+                g.page);
+    }
+}
+void cmd(Cmd c) {
+    tick++;
+    if (trace)
+        fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
+    step(&g, c);
+    finishSave(&g);
+    assert(g.save == 0);
+}
+void press(int b) {
+    cmd((Cmd){.held = b, .hit = b});
+    cmd((Cmd){0});
+}
+void go(float x, float z) {
+    assert(g.page == PLAY);
+    for (int n = 0; n < 1200; n++) {
+        float dx = x - g.p.x, dz = z - g.p.z, d = dist(dx, dz);
+        if (d < .18f)
+            return;
+        float s = sinf(g.p.yaw), c = cosf(g.p.yaw);
+        cmd((Cmd){.x = (dx * c - dz * s) / d, .z = (dx * s + dz * c) / d, .held = SPRINT});
+    }
+    fprintf(stderr, "Blocked %.2f %.2f -> %.2f %.2f area %d page %d\n", g.p.x, g.p.z, x, z,
+            g.p.area, g.page);
+    abort();
+}
+void use(int i) {
+    if (nearest(&g) != i) {
+        fprintf(stderr, "Expected %d got %d at %.2f %.2f\n", i, nearest(&g), g.p.x, g.p.z);
+        abort();
+    }
+    press(A);
+    if (g.page == TALK) {
+        if (i == KEEPER) {
+            mark(g.p.flags & PAID ? rewarded ? "afterword" : "reward" : "orrin");
+            rewarded |= (g.p.flags & PAID) != 0;
+        }
+        if (i == SMITH)
+            mark("talla");
+        if (i == TRACK)
+            mark("tracks");
+        for (int n = 0; n < 20; n++)
+            cmd((Cmd){0});
+        press(A);
+    }
+}
+
+void look(float x, float z, float pitch) {
+    float angle = atan2f(x - g.p.x, z - g.p.z);
+    float speed = .016f + .006f * g.opt.speed;
+    for (int j = 0; j < 100; j++) {
+        float turn = remainderf(angle - g.p.yaw, 2 * PI) / speed;
+        float tilt = (pitch - g.pitch) / speed;
+        if (fabsf(turn) < .001 && fabsf(tilt) < .001)
+            break;
+        cmd((Cmd){.turn = clamp(turn, -1, 1), .tilt = clamp(tilt, -1, 1)});
+    }
+    for (int n = 0; n < 18; n++)
+        cmd((Cmd){0});
+    assert(fabsf(remainderf(g.p.yaw - angle, 2 * PI)) < .01f && fabsf(g.pitch - pitch) < .01f);
+}
+
+bool startRecording(const char *filename) {
+
+    trace = fopen(filename, "a+");
+    points = fopen("points.txt", "a");
+    if (!trace || !points)
+        return false;
+    rewind(trace);
+    int c;
+    while ((c = fgetc(trace)) != EOF)
+        tick += c == '\n';
+    assert(!ferror(trace));
+
+    return true;
+}
+void stopRecording(void) {
+    if (trace) {
+        if (tick & 1)
+            cmd((Cmd){0});
+        assert(!fclose(trace) && !fclose(points));
+    }
+}

@@ -37,7 +37,21 @@ typedef struct {
     float x, z, turn, tilt;
     unsigned held, hit;
 } Cmd;
-enum { TITLE, CREATE, PLAY, TALK, PAUSE, BOOK, OPTIONS, CHOICE, MAP, HELP, PAD_CHECK };
+enum {
+    TITLE,
+    CREATE,
+    PLAY,
+    TALK,
+    PAUSE,
+    BOOK,
+    OPTIONS,
+    CHOICE,
+    MAP,
+    HELP,
+    PAD_CHECK,
+    SHOP,
+    SUPPLIES
+};
 enum { QUESTS, PACK, SKILLS, BOOK_TABS };
 enum { QUEST_COUNT = 2 };
 enum { UI = 1, BELL, STEEL, CHIME, HURT, MAGIC, FOOT, ROAR, SPLASH, BIRD };
@@ -77,6 +91,10 @@ enum {
     LOOM,
     BURROW,
     LANTERN,
+    HIVE1,
+    HIVE2,
+    GLASS1,
+    GLASS2,
     SITES
 };
 typedef struct {
@@ -148,7 +166,7 @@ typedef struct {
     bool tired, showBack;
     int poseTime;
     PadState pad;
-    int skillUp, skillTimer, bookTab, hint, pin;
+    int shop, skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer;
     Save p;
     Settings opt;
@@ -159,6 +177,7 @@ typedef struct {
     int slotState[3], slotLevel[3], slotArea[3];
     char msg[160];
 } Game;
+#include "items.h"
 typedef struct {
     unsigned flag;
     int site;

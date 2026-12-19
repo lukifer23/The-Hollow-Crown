@@ -9,7 +9,7 @@ const Weapon *weapon(int id) {
 }
 int damage(Game *g, int id) {
     return weapon(id)->damage + (int)clamp(g->p.xp / 50, 0, 8) * 2 + mastery(&g->p, id) +
-           ((g->p.flags & FORGED) && id == SWORD ? 9 : 0);
+           weaponBonus(&g->p, id);
 }
 int nearest(Game *g) {
     Save p = g->p;
@@ -19,6 +19,9 @@ int nearest(Game *g) {
         Site s = sites[i];
         if (s.area != p.area || (i == CHEST && (p.flags & FOUND)) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
+            continue;
+        const Forage *f = sourceAt(i);
+        if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
         if (d < best && visibleSite(p.x, p.z, i)) {
@@ -72,17 +75,10 @@ void interact(Game *g, int i) {
         if (!(p->flags & ARMED)) {
             award(g, ARMED, 0, 5);
             p->weapon = SWORD;
-        } else if (!(p->flags & FORGED)) {
-            if (p->gold < 15)
-                line = "I can sharpen Sunsteel for 15 coins. Nine more damage per swing.";
-            else {
-                g->page = CHOICE;
-                g->dialog = i;
-                g->row = 0;
-                return;
-            }
-        } else
-            line = "A sharp blade calls for a steady hand.";
+        } else {
+            openShop(g, ANVIL);
+            return;
+        }
         break;
     case SHEPHERD:
         if (p->flags & FAVOR)
@@ -131,11 +127,9 @@ void interact(Game *g, int i) {
         g->sound = CHIME;
         break;
     case TRADER:
-        if (p->fish && p->gold <= 9995) {
-            p->fish--;
-            award(g, 0, 4, 0);
-            line = "Four coins for a river trout. The old road is good for business!";
-        }
+        if (p->fish)
+            line = "Fresh trout! I'll give you four coins for each one. You can also cook them "
+                   "with honey inside the inn.";
         break;
     case TRACK:
         if (!(p->flags & PRINTS))
@@ -167,7 +161,7 @@ void interact(Game *g, int i) {
         }
         break;
     case BED:
-        p->clock = p->picked = 0;
+        p->clock = p->harvest = p->picked = 0;
         p->hp = 100;
         p->catchWait = 0;
         if (p->crop)
@@ -181,15 +175,14 @@ void interact(Game *g, int i) {
         g->row = 0;
         return;
     case HEARTH:
-        if (p->herbs >= 2 && p->tea < 99) {
-            p->herbs -= 2;
-            p->tea++;
-            train(g, CRAFT, 5);
-            g->save = 1;
-            line = "Sun tea brewed. Press Down for a warm sip when you are hurt.";
-        } else
-            line = "Bring two starblooms and room for tea.";
-        break;
+        openShop(g, KITCHEN);
+        return;
+    case HIVE1:
+    case HIVE2:
+    case GLASS1:
+    case GLASS2:
+        collect(g, sourceAt(i));
+        return;
     case FISH:
         if (!p->catchWait && p->fish < 99) {
             p->fish++;
@@ -225,12 +218,13 @@ void interact(Game *g, int i) {
     case HERB2:
     case HERB3:
     case HERB4:
-        if (p->herbs < 99) {
+        if (changeStock(p, STARBLOOM, 1)) {
             p->picked |= 1 << (i - HERB1);
-            p->herbs++;
             g->sound = CHIME;
             note(g, "Starbloom collected");
-        }
+            g->save = 1;
+        } else
+            note(g, "No room for blooms");
         return;
     case SUN:
     case MOON:

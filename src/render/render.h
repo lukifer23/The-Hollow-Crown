@@ -28,6 +28,8 @@ bool portraitCamera(const Game *g);
 void contact(int area, float x, float z, float w, float d, int density);
 int finishContacts(void);
 void buildLandmarks(void);
+void house(int index);
+void villageDetails(int X,int Z);
 void treerange(int i, int start);
 void terrain(int x, int z);
 void soil(int x, int z);

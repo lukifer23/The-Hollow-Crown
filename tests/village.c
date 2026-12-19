@@ -1,0 +1,83 @@
+#include "pilot.h"
+
+static void talk(int id, const char *name) {
+    assert(nearest(&g) == id);
+    press(A);
+    assert(g.page == TALK && g.dialog == id);
+    mark(name);
+    press(B);
+}
+
+void runVillage(void) {
+    init(&g);
+    press(A);
+    assert(g.page == CREATE);
+    press(A);
+    go(0, -22);
+    look(10, -12, -.065f);
+    mark("cottage");
+    go(-2.5f, -15);
+    talk(PIP, "pip");
+    go(0, -10);
+    look(5, -8, .14f);
+    mark("market");
+    go(3.7f, -8);
+    talk(TRADER, "vico");
+    use(TRADER);
+    assert(g.page == SHOP);
+    mark("stall");
+    press(RIGHT);
+    mark("selling");
+    press(B);
+    go(0, -6);
+    look(-3, 1, -.164f);
+    mark("bell");
+    go(-4, -4);
+    look(-12, 2, -.155f);
+    mark("inn");
+    go(-7, -1);
+    talk(INNKEEPER, "marn");
+    go(-11, .45f);
+    use(DOOR);
+    assert(g.p.area == INN);
+    mark("kettle");
+    go(0, 1.6);
+    use(HEARTH);
+    press(DOWN);
+    mark("recipes");
+    press(B);
+    go(0, -3.6);
+    use(RETURN);
+    go(-6, -2.3f);
+    go(0, -3);
+    talk(KEEPER, "bellkeeper");
+    look(7, 1, -.026f);
+    mark("forge");
+    go(6, 0);
+    use(SMITH);
+    use(SMITH);
+    press(DOWN);
+    mark("upgrades");
+    press(B);
+    press(SELECT);
+    press(RIGHT);
+    press(Y);
+    mark("supplies");
+    press(SELECT);
+    go(0, 4);
+    go(-5, 9.5f);
+    talk(HEALER, "ivi");
+    go(0, 11);
+    go(3, 15.8f);
+    talk(SAGE, "una");
+    go(-2, 19);
+    talk(SHEPHERD, "len");
+    go(1, 22);
+    talk(GUARD, "fen");
+    look(-6, 24, .1f);
+    mark("bank");
+    go(0, 32.5f);
+    go(1.96f, 39);
+    look(-9, 42, .125f);
+    mark("wilds");
+}

@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Watch the original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.3** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, enter a buried chamber, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, a tea recipe and a cottage with storage, two decor choices and a garden.
+**Preview 0.3** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, enter a buried chamber, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, two decor choices and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -27,7 +27,9 @@ On a controller use both sticks, A to confirm, B to dodge or cancel, X to attack
 
 ## Plan your trip
 
-Use Left and Right in the journal to switch between quests, gear and six skills. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare and equip it.
+Use Left and Right in the journal to switch between quests, gear and six skills. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare and equip it. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
+
+Vico trades by the striped awning. Press Left or Right at the stall to buy or sell. At the Copper Kettle, walk to the fire to brew tea, prepare honey cordial or cook a trout supper. Gather wild honey and blue sky glass or buy them with coins. Ask Talla about upgrades after collecting your gear.
 
 ![Optional hint in the journal](docs/shots/journal.png)
 
@@ -42,6 +44,7 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route village --out build/village
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot

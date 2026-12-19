@@ -1,71 +1,7 @@
-#ifdef NDEBUG
-#undef NDEBUG
-#endif
-#include "game.h"
-#include <assert.h>
+#include "pilot.h"
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
-static Game g;
-static FILE *trace, *points;
-static int tick;
-static bool rewarded;
-static void cmd(Cmd);
-static void mark(const char *name) {
-    // Each rendered replay frame consumes two real simulation ticks.
-    if (tick & 1)
-        cmd((Cmd){0});
-    if (points) {
-        assert(tick > 0);
-        fprintf(points, "%s %d %.3f %.3f %d %d\n", name, (tick - 1) / 2, g.p.x, g.p.z, g.p.area,
-                g.page);
-    }
-}
-static void cmd(Cmd c) {
-    tick++;
-    if (trace)
-        fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
-    step(&g, c);
-    finishSave(&g);
-    assert(g.save == 0);
-}
-static void press(int b) {
-    cmd((Cmd){.held = b, .hit = b});
-    cmd((Cmd){0});
-}
-static void go(float x, float z) {
-    assert(g.page == PLAY);
-    for (int n = 0; n < 1200; n++) {
-        float dx = x - g.p.x, dz = z - g.p.z, d = dist(dx, dz);
-        if (d < .18f)
-            return;
-        float s = sinf(g.p.yaw), c = cosf(g.p.yaw);
-        cmd((Cmd){.x = (dx * c - dz * s) / d, .z = (dx * s + dz * c) / d, .held = SPRINT});
-    }
-    fprintf(stderr, "Blocked %.2f %.2f -> %.2f %.2f area %d page %d\n", g.p.x, g.p.z, x, z,
-            g.p.area, g.page);
-    abort();
-}
-static void use(int i) {
-    if (nearest(&g) != i) {
-        fprintf(stderr, "Expected %d got %d at %.2f %.2f\n", i, nearest(&g), g.p.x, g.p.z);
-        abort();
-    }
-    press(A);
-    if (g.page == TALK) {
-        if (i == KEEPER) {
-            mark(g.p.flags & PAID ? rewarded ? "afterword" : "reward" : "orrin");
-            rewarded |= (g.p.flags & PAID) != 0;
-        }
-        if (i == SMITH)
-            mark("talla");
-        if (i == TRACK)
-            mark("tracks");
-        for (int n = 0; n < 20; n++)
-            cmd((Cmd){0});
-        press(A);
-    }
-}
 static void fight(int a) {
     for (int i = 0; i < 650 && g.enemy[a].hp > 0; i++) {
         cmd((Cmd){.held = R});
@@ -345,7 +281,10 @@ static void unit(void) {
     go(0, -8);
     go(4, -8);
     use(TRADER);
-    use(TRADER);
+    assert(g.page == SHOP && g.shop == SELL);
+    press(A);
+    press(A);
+    press(B);
     assert(!g.p.fish && g.p.gold == 4);
     resume(&g, (Save){.hp = 100, .x = -15, .z = 46.6});
     use(CHEST);
@@ -353,10 +292,14 @@ static void unit(void) {
     more();
     journalChecks();
     reachChecks();
+    marketChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
     go(0, 1.7);
     use(HEARTH);
+    assert(g.page == SHOP && g.shop == KITCHEN);
+    press(A);
+    press(B);
     assert(!g.p.herbs && g.p.tea == 1);
     for (int j = 0; j < 110000; j++) {
         cmd((Cmd){.turn = .7, .z = .9, .hit = j % 254 ? 0 : Y});
@@ -385,17 +328,13 @@ int main(int argc, char **argv) {
     if (argc < 3 || chdir(argv[1]) || !storage("."))
         return 2;
     world();
-    if (argc == 4) {
-        trace = fopen(argv[3], "a+");
-        points = fopen("points.txt", "a");
-        assert(trace && points);
-        rewind(trace);
-        int c;
-        while ((c = fgetc(trace)) != EOF)
-            tick += c == '\n';
-        assert(!ferror(trace));
-    }
-    if (!strcmp(argv[2], "start"))
+    if (argc == 4 && !startRecording(argv[3]))
+        return 2;
+    if (!strcmp(argv[2], "village"))
+        runVillage();
+    else if (!strcmp(argv[2], "market"))
+        marketWalk();
+    else if (!strcmp(argv[2], "start"))
         start();
     else if (!strcmp(argv[2], "finish"))
         finish();
@@ -414,10 +353,6 @@ int main(int argc, char **argv) {
         unit();
     else
         return 2;
-    if (trace) {
-        if (tick & 1)
-            cmd((Cmd){0});
-        assert(!fclose(trace) && !fclose(points));
-    }
+    stopRecording();
     printf("PASS %s flags=%x coins=%d XP=%d\n", argv[2], g.p.flags, g.p.gold, g.p.xp);
 }

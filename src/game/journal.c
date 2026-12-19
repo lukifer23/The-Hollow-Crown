@@ -242,6 +242,10 @@ void journalInput(Game *g, Cmd c) {
             g->page = PLAY;
             note(g, "Following this quest");
         }
+    } else if (g->bookTab == PACK && (h & Y)) {
+        g->page = SUPPLIES;
+        g->row = 0;
+        g->notice = 0;
     } else if (g->bookTab == PACK && (h & A) && g->p.weapon) {
         g->p.weapon = gear[g->row].id;
         g->sound = STEEL;

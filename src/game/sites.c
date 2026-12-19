@@ -9,7 +9,7 @@ const Site sites[SITES] = {
     [INNKEEPER] = {FIELD, -8, 0, 0xb7903e, "Marn  /  Innkeeper",
                    "My kettle is always hot. Bring two starblooms inside and brew some tea. Down "
                    "takes a sip."},
-    [TRADER] = {FIELD, 5, -8, 0x764c94, "Vico  /  Fish buyer",
+    [TRADER] = {FIELD, 5, -8, 0x764c94, "Vico  /  Road merchant",
                 "A road grew in the night! Now I can sell fish up north. Bring me a trout and I'll "
                 "pay four coins."},
     [SHEPHERD] = {FIELD, -3, 19, 0x558651, "Len  /  Shepherd",
@@ -47,11 +47,15 @@ const Site sites[SITES] = {
     [STAR] = {VAULT, 0, 0, 0x50ffee, "Star stone", ""},
     [NEST] = {VAULT, 0, 11, 0x62ffee, "The humming nest", ""},
     [EXIT] = {VAULT, 0, -13, 0xffe98a, "Climb to daylight", ""},
-    [HEARTH] = {INN, 0, 3, 0xff9955, "Brew tea  /  2 blooms", ""},
+    [HEARTH] = {INN, 0, 3, 0xff9955, "Cook at the hearth", ""},
     [BED] = {HOME, -3, 2, 0xffb981, "Sleep until dawn", ""},
     [RETURN] = {INN, 0, -4, 0xffdf99, "Back to Brindlewick", ""},
     [STORE] = {HOME, 3, 2, 0x8beffe, "Tea cupboard", ""},
     [LEAVE] = {HOME, 0, -4, 0xffdf99, "Back to Brindlewick", ""},
     [LOOM] = {HOME, 0, 4, 0xffca55, "Choose cottage decor", ""},
     [BURROW] = {FIELD, -10, 21, 0xe79a55, "Reed the rabbit", ""},
-    [LANTERN] = {FIELD, -21, 19, 0xff994e, "The flood lantern", ""}};
+    [LANTERN] = {FIELD, -21, 19, 0xff994e, "The flood lantern", ""},
+    [HIVE1] = {FIELD, -16.5f, -7.6f, 0xffc74c, "Collect honeycomb", ""},
+    [HIVE2] = {FIELD, 13, 15, 0xffc74c, "Collect honeycomb", ""},
+    [GLASS1] = {FIELD, -13, 38, 0x63efff, "Mine sky glass", ""},
+    [GLASS2] = {FIELD, 17, 52, 0x63efff, "Mine sky glass", ""}};

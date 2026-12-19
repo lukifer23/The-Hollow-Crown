@@ -1,0 +1,252 @@
+#include "game.h"
+
+const Item goods[] = {
+    {SUN_TEA, "Sun tea", "Restores health. Crafting skill makes each cup stronger.", 50, 0, 0},
+    {NECTAR, "Honey cordial", "Fills mana and restores 30 stamina. Handy for a long fight.", 0, 30,
+     100},
+    {SUPPER, "Trout supper", "Restores 65 health and fills your stamina.", 65, 100, 0},
+    {STARBLOOM, "Starbloom", "A cool blue flower. Use it in the inn kitchen or plant it at home.",
+     0, 0, 0},
+    {TROUT, "River trout",
+     "Silver scales catch the sunlight. Cook one at the inn or sell it to Vico.", 0, 0, 0},
+    {COMB, "Honeycomb", "Look for wild hives near the orchards. Needed for cordial and supper.", 0,
+     0, 0},
+    {SKY_GLASS, "Sky glass", "Find blue glass in the hills. Talla fits it to bows and staffs.", 0,
+     0, 0}};
+const int ngoods = COUNT(goods);
+const Item *item(int id) {
+    for (int i = 0; i < ngoods; i++)
+        if (goods[i].id == id)
+            return goods + i;
+    return NULL;
+}
+bool edible(int id) {
+    const Item *it = item(id);
+    return it && (it->health || it->energy || it->mana);
+}
+// This is the only conversion between item identifiers and persistent counters.
+#define INVENTORY(F)                                                                               \
+    F(SUN_TEA, tea)                                                                                \
+    F(STARBLOOM, herbs)                                                                            \
+    F(TROUT, fish) F(COMB, honey) F(SKY_GLASS, glass) F(NECTAR, cordial) F(SUPPER, supper)
+int stock(const Save *p, int id) {
+    switch (id) {
+#define GET(tag, n)                                                                                \
+    case tag:                                                                                      \
+        return p->n;
+        INVENTORY(GET)
+#undef GET
+    default:
+        return 0;
+    }
+}
+bool changeStock(Save *p, int id, int amount) {
+    int before = stock(p, id);
+    if (amount < -before || amount > 99 - before)
+        return false;
+    switch (id) {
+#define SET(tag, n)                                                                                \
+    case tag:                                                                                      \
+        p->n = before + amount;                                                                    \
+        return true;
+        INVENTORY(SET)
+#undef SET
+    default:
+        return false;
+    }
+}
+
+const Forage forage[] = {
+    {HIVE1, COMB, 1}, {HIVE2, COMB, 2}, {GLASS1, SKY_GLASS, 4}, {GLASS2, SKY_GLASS, 8}};
+const int nforage = COUNT(forage);
+const Forage *sourceAt(int site) {
+    for (int i = 0; i < nforage; i++)
+        if (forage[i].site == site)
+            return forage + i;
+    return NULL;
+}
+void collect(Game *g, const Forage *f) {
+    if (g->p.harvest & f->bit)
+        return;
+    if (!changeStock(&g->p, f->item, 1)) {
+        note(g, "No room in your pack");
+        return;
+    }
+    g->p.harvest |= f->bit;
+    char message[70];
+    snprintf(message, sizeof message, "%s   +1", item(f->item)->name);
+    note(g, message);
+    g->sound = CHIME;
+    g->save = 1;
+}
+
+int quickItem(const Save *p) {
+    return p->quick ? p->quick : SUN_TEA;
+}
+void consume(Game *g, int id) {
+    Save *p = &g->p;
+    const Item *it = item(id);
+    if (!it || !edible(id))
+        return;
+    if (!stock(p, id)) {
+        note(g, "None packed. Try the inn kitchen.");
+        return;
+    }
+    int health = id == SUN_TEA ? teaHealing(p) : it->health;
+    int h = clamp(p->hp + health, 0, 100);
+    float mana = clamp(g->mana + it->mana, 0, 100);
+    float energy = clamp(g->energy + it->energy, 0, 100);
+    if (h == p->hp && mana - g->mana < 1 && energy - g->energy < 1) {
+        note(g, "Already full");
+        return;
+    }
+    if (!changeStock(p, id, -1))
+        return;
+    char message[90];
+    if (id == NECTAR)
+        snprintf(message, sizeof message, "Honey cordial   Mana replenished");
+    else
+        snprintf(message, sizeof message, "%s   +%d health%s", it->name, h - p->hp,
+                 it->energy ? "   Stamina full" : "");
+    note(g, message);
+    p->hp = h;
+    g->energy = energy;
+    g->mana = mana;
+    g->sound = CHIME;
+}
+
+bool improved(const Save *p, int id) {
+    if (id == SWORD)
+        return (p->flags & FORGED) != 0;
+    return (p->upgrades & (id == BOW ? 1 : id == STAFF ? 2 : 0)) != 0;
+}
+int weaponBonus(const Save *p, int id) {
+    if (!improved(p, id))
+        return 0;
+    return id == SWORD ? 9 : id == BOW ? 6 : 4;
+}
+int spellCost(const Save *p) {
+    return improved(p, STAFF) ? 15 : 20;
+}
+int weaponDelay(const Save *p, int id) {
+    return id == SWORD ? 26 : id == BOW && improved(p, id) ? 30 : 37;
+}
+
+// A positive price is paid to the traveler. A zero is a recipe.
+static const Deal buying[] = {{.item = SUN_TEA, .coins = -9},
+                              {.item = STARBLOOM, .coins = -3},
+                              {.item = COMB, .coins = -5},
+                              {.item = SKY_GLASS, .coins = -11}};
+static const Deal selling[] = {{.item = TROUT, .coins = 4},  {.item = SUPPER, .coins = 8},
+                               {.item = COMB, .coins = 2},   {.item = SKY_GLASS, .coins = 6},
+                               {.item = NECTAR, .coins = 5}, {.item = SUN_TEA, .coins = 4}};
+static const Deal cooking[] = {{.item = SUN_TEA, .needs = {{STARBLOOM, 2}}},
+                               {.item = NECTAR, .needs = {{STARBLOOM, 1}, {COMB, 1}}},
+                               {.item = SUPPER, .needs = {{TROUT, 1}, {COMB, 1}}}};
+static const Deal forge[] = {{.coins = -15, .improve = SWORD},
+                             {.coins = -12, .improve = BOW, .needs = {{SKY_GLASS, 1}}},
+                             {.coins = -17, .improve = STAFF, .needs = {{SKY_GLASS, 1}}}};
+const Stall stalls[] = {[BUY] = {"Vico's market", "Buy", buying, COUNT(buying)},
+                        [SELL] = {"Vico's market", "Sell", selling, COUNT(selling)},
+                        [KITCHEN] = {"Copper Kettle", "Cook", cooking, COUNT(cooking)},
+                        [ANVIL] = {"Talla's forge", "Upgrade", forge, COUNT(forge)}};
+
+// Work on a copy. A failed exchange has no effect on money, skills or stock.
+static const char *exchange(Save *next, int shop, int row) {
+    if ((unsigned)shop >= SHOP_COUNT || (unsigned)row >= (unsigned)stalls[shop].count)
+        return "Unknown offer";
+    const Deal *d = &stalls[shop].deals[row];
+    if (d->improve) {
+        if (!next->weapon || !weapon(d->improve))
+            return "Ask Talla for equipment";
+        if (improved(next, d->improve))
+            return "Already upgraded";
+        if (d->improve == SWORD)
+            next->flags |= FORGED;
+        else
+            next->upgrades |= d->improve == BOW ? 1 : 2;
+    }
+    if (next->gold < -d->coins)
+        return "Need more coins";
+    if (next->gold > 9999 - d->coins)
+        return "Purse full";
+    next->gold += d->coins;
+    for (int i = 0; i < COUNT(d->needs); i++) {
+        Cost cost = d->needs[i];
+        if (cost.count && !changeStock(next, cost.item, -cost.count))
+            return "Missing ingredients";
+    }
+    if (d->item && !changeStock(next, d->item, shop == SELL ? -1 : 1))
+        return shop == SELL ? "None in your pack" : "Pack full";
+    return NULL;
+}
+
+const char *tradeProblem(const Save *p, int shop, int row) {
+    Save copy = *p;
+    return exchange(&copy, shop, row);
+}
+void openShop(Game *g, int shop) {
+    g->page = SHOP;
+    g->shop = shop;
+    g->notice = 0;
+    g->row = 0;
+}
+void trading(Game *g, Cmd c) {
+    int h = c.hit;
+    if (h & B) {
+        g->page = PLAY;
+        g->notice = 0;
+        return;
+    }
+    if ((h & (LEFT | RIGHT | L | R)) && (g->shop == BUY || g->shop == SELL)) {
+        openShop(g, g->shop == BUY ? SELL : BUY);
+        return;
+    }
+    const Stall *station = stalls + g->shop;
+    int d = !!(h & DOWN) - !!(h & UP);
+    g->row = (g->row + station->count + d) % station->count;
+    if (d)
+        g->notice = 0;
+    if (!(h & A))
+        return;
+    Save next = g->p;
+    const char *issue = exchange(&next, g->shop, g->row);
+    if (issue) {
+        note(g, issue);
+        return;
+    }
+    g->p = next;
+    const Deal *deal = station->deals + g->row;
+    if (g->shop == KITCHEN || g->shop == ANVIL)
+        train(g, CRAFT, 5);
+    const char *verb[] = {"Bought", "Sold", "Prepared", "Upgraded"};
+    char message[92];
+    snprintf(message, sizeof message, "%s   %s", verb[g->shop],
+             deal->improve ? weapon(deal->improve)->name : item(deal->item)->name);
+    g->sound = deal->improve ? STEEL : CHIME;
+    note(g, message);
+    g->save = 1;
+}
+
+void supplies(Game *g, Cmd c) {
+    int h = c.hit;
+    if (h & (B | Y | SELECT)) {
+        g->page = h & SELECT ? PLAY : BOOK;
+        g->row = 0;
+        g->notice = 0;
+        return;
+    }
+    int d = !!(h & DOWN) - !!(h & UP);
+    g->row = (g->row + ngoods + d) % ngoods;
+    if (d)
+        g->notice = 0;
+    int id = goods[g->row].id;
+    if (!edible(id))
+        return;
+    if (h & X) {
+        g->p.quick = id;
+        note(g, "Ready on Down");
+        g->sound = CHIME;
+    } else if (h & A)
+        consume(g, id);
+}

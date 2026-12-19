@@ -111,7 +111,8 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{FIELD, -1, 7.7, 2.6, 1.5f, .74f, 1.1f},
+static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.96f},
+                                   {FIELD, -1, 7.7, 2.6, 1.5f, .74f, 1.1f},
                                    {FIELD, CHEST, -15, 48, .74f, .45f, .8f},
                                    {FIELD, LANTERN, -21, 19, .42f, 0, 2.2f},
                                    {INN, HEARTH, 0, 4, 1.8f, .61f, 4},

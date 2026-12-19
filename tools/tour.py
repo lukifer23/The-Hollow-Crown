@@ -51,9 +51,13 @@ def gallery(views, output):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--route",choices=["adventure","village"],default="adventure")
     p.add_argument("names",nargs="*")
     p.add_argument("--width",type=int,default=480)
     p.add_argument("--binary", default="build/crown")
     p.add_argument("--out",type=Path,default=Path("build/tour"))
     a=p.parse_args()
-    gallery(capture(a.names,a.width,a.binary,verify=not a.names),a.out)
+    main=a.route=="adventure"
+    points="build/points.txt" if main else f"build/{a.route}-points.txt"
+    gallery(capture(a.names,a.width,a.binary,route=f"build/{a.route}.txt",index=points,
+                    verify=not a.names and main),a.out)

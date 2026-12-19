@@ -1,0 +1,179 @@
+#include "pilot.h"
+#include <stdlib.h>
+
+static int price(int shop, int id) {
+    const Stall *s = stalls + shop;
+    for (int i = 0; i < s->count; i++)
+        if (s->deals[i].item == id)
+            return abs(s->deals[i].coins);
+    return 0;
+}
+
+static void catalog(void) {
+    for (int i = 0; i < ngoods; i++) {
+        const Item *it = goods + i;
+        assert(it->id > 0 && item(it->id) == it && it->name && it->detail);
+        Save p = {0};
+        assert(changeStock(&p, it->id, 99) && !changeStock(&p, it->id, 1));
+        assert(stock(&p, it->id) == 99 && changeStock(&p, it->id, -99));
+        assert(!changeStock(&p, it->id, -1) && !stock(&p, it->id));
+        int cost = price(BUY, it->id);
+        if (cost)
+            assert(price(SELL, it->id) < cost);
+    }
+    for (int shop = 0; shop < SHOP_COUNT; shop++) {
+        const Stall *s = stalls + shop;
+        assert(s->deals && s->count && s->title && s->verb);
+        for (int i = 0; i < s->count; i++) {
+            const Deal *d = s->deals + i;
+            assert(d->improve ? weapon(d->improve) != NULL : item(d->item) != NULL);
+            int total = 0;
+            bool purchasable = true;
+            for (int j = 0; j < COUNT(d->needs); j++) {
+                Cost c = d->needs[j];
+                if (!c.item)
+                    continue;
+                assert(c.count > 0 && item(c.item));
+                if (!price(BUY, c.item))
+                    purchasable = false;
+                total += price(BUY, c.item) * c.count;
+            }
+            // No positive coin loop using inventory bought from the stall.
+            if (shop == KITCHEN && purchasable)
+                assert(price(SELL, d->item) < total);
+        }
+    }
+    for (int i = 0; i < nforage; i++) {
+        Forage f = forage[i];
+        assert(item(f.item) && f.site >= 0 && f.site < SITES && f.bit && !(f.bit & (f.bit - 1)));
+        for (int j = 0; j < i; j++)
+            assert(forage[j].site != f.site && forage[j].bit != f.bit);
+    }
+}
+
+static void shouldFail(Game *shop) {
+    Save before = shop->p;
+    shop->save = 0;
+    step(shop, (Cmd){.hit = A, .held = A});
+    assert(!memcmp(&before, &shop->p, sizeof before) && !shop->save && shop->notice);
+}
+
+void marketChecks(void) {
+    catalog();
+    Game shop = {0};
+    resume(&shop,
+           (Save){.hp = 100, .flags = ARMED, .weapon = SWORD, .tea = 99, .gold = 50, .herbs = 2});
+    assert(!changeStock(&shop.p, 847, 1));
+    openShop(&shop, BUY);
+    shouldFail(&shop);
+    shop.p.tea = 0;
+    shop.p.gold = 0;
+    shouldFail(&shop);
+    openShop(&shop, SELL);
+    shouldFail(&shop);
+    shop.p.fish = 1;
+    shop.p.gold = 9999;
+    shouldFail(&shop);
+    shop.p.gold = 50;
+    openShop(&shop, KITCHEN);
+    shop.row = 1;
+    shouldFail(&shop); // first ingredient available, second missing
+    assert(shop.p.herbs == 2);
+    shop.p.honey = 99;
+    shop.p.cordial = 99;
+    shouldFail(&shop);
+    openShop(&shop, ANVIL);
+    shop.row = 2;
+    shouldFail(&shop); // price affordable without required sky glass
+    shop.p.glass = 2;
+    for (int i = 0; i < 3; i++) {
+        int id = gear[i].id;
+        int base = damage(&shop, id);
+        shop.row = i;
+        step(&shop, (Cmd){.hit = A});
+        assert(improved(&shop.p, id) && damage(&shop, id) > base);
+        shouldFail(&shop);
+    }
+    assert(spellCost(&shop.p) == 15 && weaponDelay(&shop.p, BOW) == 30);
+    assert(!shop.p.glass && shop.p.gold == 6 && shop.p.crafting == 15);
+    shop.p.quick = COMB;
+    assert(!valid(&shop.p));
+    shop.p.quick = NECTAR;
+    shop.p.honey = 0;
+    collect(&shop, forage);
+    collect(&shop, forage);
+    assert(shop.p.honey == 1);
+    shop.page = PLAY;
+    shop.p.clock = 51839;
+    step(&shop, (Cmd){0});
+    assert(!shop.p.harvest);
+    collect(&shop, forage);
+    assert(shop.p.honey == 2);
+    shop.mana = 100;
+    shop.energy = 100;
+    consume(&shop, NECTAR);
+    assert(shop.p.cordial == 99);
+    shop.mana = 8;
+    consume(&shop, NECTAR);
+    assert(shop.p.cordial == 98 && shop.mana == 100);
+    assert(writeSave(0, &shop.p));
+    Save saved;
+    assert(load(0, &saved) == SLOT_READY && saved.cordial == 98 && saved.upgrades == 3 &&
+           saved.quick == NECTAR && saved.glass == 0);
+    puts("PASS stock, economy, recipes, equipment, harvest and supply limits");
+}
+
+// Use a fresh character and normal interactions from the southern approach.
+void marketWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    go(4, -18);
+    use(HERB1);
+    go(0, -8);
+    go(0, 19);
+    go(-2, 19);
+    use(SHEPHERD);
+    assert(g.p.gold == 10 && !g.p.herbs && !g.p.weapon);
+    go(-6, 22.9f);
+    use(FISH);
+    assert(g.p.fish == 1);
+    go(0, 20);
+    go(0, -8);
+    go(3.7, -8);
+    use(TRADER);
+    assert(g.shop == SELL && g.page == SHOP);
+    press(A);
+    assert(g.p.gold == 14 && !g.p.fish);
+    press(LEFT);
+    press(DOWN);
+    press(A);
+    press(DOWN);
+    press(A);
+    assert(g.p.gold == 6 && g.p.herbs == 1 && g.p.honey == 1);
+    press(B);
+    go(0, -5);
+    go(-6, -3);
+    go(-11, 0);
+    use(DOOR);
+    go(0, 1.6);
+    use(HEARTH);
+    press(DOWN);
+    press(A);
+    assert(g.p.cordial == 1 && !g.p.herbs && !g.p.honey);
+    press(B);
+    press(SELECT);
+    press(RIGHT);
+    press(Y);
+    press(DOWN);
+    press(X);
+    press(SELECT);
+    assert(g.p.quick == NECTAR && g.page == PLAY);
+    press(START);
+    press(UP);
+    press(A);
+    assert(g.page == TITLE);
+    press(A);
+    assert(g.page == PLAY && g.p.quick == NECTAR && g.p.gold == 6 && g.p.cordial == 1 &&
+           g.p.area == INN);
+}

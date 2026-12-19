@@ -168,6 +168,10 @@ void hud(Game *g) {
     case PLAY:
         hudPlay(g);
         break;
+    case SHOP:
+    case SUPPLIES:
+        drawShop(g);
+        break;
     case BOOK:
     case MAP:
         drawJournal(g);
@@ -176,7 +180,10 @@ void hud(Game *g) {
         panel(31, 296, 578, 168);
         label(53, 308, 1, GOLD, "%s", sites[g->dialog].name);
         wrap(g->msg, 53, 350, 47);
-        label(513, 430, 0, TEAL, "A   OK");
+        if (g->dialog == TRADER)
+            label(366, 430, 0, TEAL, "A  Trade      B  Leave");
+        else
+            label(513, 430, 0, TEAL, "A   OK");
         break;
     case PAUSE: {
         panel(131, 78, 378, 322);
@@ -273,32 +280,30 @@ void hud(Game *g) {
     }
     case CHOICE: {
         panel(60, 218, 520, 217);
-        bool egg = g->dialog == NEST, smith = g->dialog == SMITH, loom = g->dialog == LOOM;
+        bool egg = g->dialog == NEST, loom = g->dialog == LOOM;
         label(-320, 237, 1, GOLD, "%s",
-              loom    ? "Dress the cottage"
-              : egg   ? "A dragon called Cinder"
-              : smith ? "Temper Sunsteel?"
-                      : "Tea cupboard");
+              loom  ? "Dress the cottage"
+              : egg ? "A dragon called Cinder"
+
+                    : "Tea cupboard");
         if (loom)
             label(83, 293, 0, CREAM, "Change any time. No coins needed.");
         else if (egg)
             wrap("A voice like a tiny bell. 'Will you take me with you? Or shall I warm your "
                  "village?'",
                  82, 282, 45);
-        else if (smith)
-            label(83, 293, 0, CREAM, "15 coins    Sword damage +9");
         else
             label(83, 293, 0, CREAM, "Packed %d        Stored %d", p.tea, p.stored);
         row(g, 0, 79, 343, 482,
-            loom    ? "Lantern festival"
-            : egg   ? "Travel with me"
-            : smith ? "Sharpen my sword"
-                    : "Store one tea");
+            loom  ? "Lantern festival"
+            : egg ? "Travel with me"
+
+                  : "Store one tea");
         row(g, 1, 79, 385, 482,
-            loom    ? "Summer meadow"
-            : egg   ? "Watch over Brindlewick"
-            : smith ? "Maybe later"
-                    : "Take one tea");
+            loom  ? "Summer meadow"
+            : egg ? "Watch over Brindlewick"
+
+                  : "Take one tea");
         break;
     }
     }

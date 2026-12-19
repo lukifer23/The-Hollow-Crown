@@ -170,7 +170,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     if (g->page == TALK && g->dialog == id)
         p.lean = -.076f;
     skeleton(&r, a, feet, angle, p);
-    body(&r, distance > 13.5f, id != STRANGER);
+    body(&r, distance > 13.5f, id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER);
     drawModel(&r, costumes[id]);
 }
 

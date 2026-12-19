@@ -1,0 +1,54 @@
+#pragma once
+// IDs travel in save files. Display order lives in the arrays below.
+enum ItemID {
+    NO_ITEM = 0,
+    SUN_TEA = 1,
+    STARBLOOM = 2,
+    TROUT = 3,
+    COMB = 4,
+    SKY_GLASS = 5,
+    NECTAR = 6,
+    SUPPER = 7
+};
+typedef struct {
+    int id;
+    const char *name, *detail;
+    int health, energy, mana;
+} Item;
+typedef struct {
+    int item, count;
+} Cost;
+typedef struct {
+    int item, coins, improve;
+    Cost needs[2];
+} Deal;
+enum { BUY, SELL, KITCHEN, ANVIL, SHOP_COUNT };
+typedef struct {
+    const char *title, *verb;
+    const Deal *deals;
+    int count;
+} Stall;
+typedef struct {
+    int site, item, bit;
+} Forage;
+extern const Item goods[];
+extern const int ngoods;
+extern const Stall stalls[SHOP_COUNT];
+extern const Forage forage[];
+extern const int nforage;
+const Item *item(int id);
+bool edible(int id);
+int stock(const Save *p, int id);
+bool changeStock(Save *p, int id, int amount);
+int quickItem(const Save *p);
+int weaponBonus(const Save *p, int id);
+int spellCost(const Save *p);
+int weaponDelay(const Save *p, int id);
+bool improved(const Save *p, int id);
+void consume(Game *g, int id);
+void openShop(Game *g, int shop);
+void trading(Game *g, Cmd c);
+void supplies(Game *g, Cmd c);
+const char *tradeProblem(const Save *p, int shop, int row);
+const Forage *sourceAt(int site);
+void collect(Game *g, const Forage *f);

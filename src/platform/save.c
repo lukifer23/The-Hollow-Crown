@@ -29,6 +29,9 @@ bool valid(const Save *p) {
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
 #undef CHECK
+    if ((p->quick && !edible(p->quick)) ||
+        ((p->upgrades || (p->flags & FORGED)) && !(p->flags & ARMED)))
+        return false;
     return isfinite(p->x) && isfinite(p->z) && isfinite(p->yaw) && fabsf(p->yaw) < 7 &&
            !solid(p->area, p->x, p->z, .31f) && p->hp > 0 &&
            ((p->flags & ARMED) ? weapon(p->weapon) != NULL : !p->weapon) &&

@@ -44,7 +44,14 @@
     F(111, tracked, 1)           \
     F(112, hair, 4)              \
     F(113, skin, 4)              \
-    F(114, style, 2)
+    F(114, style, 2)             \
+    F(120, honey, 99)            \
+    F(121, glass, 99)            \
+    F(122, cordial, 99)          \
+    F(123, supper, 99)           \
+    F(124, quick, 7)             \
+    F(125, harvest, 15)          \
+    F(126, upgrades, 3)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

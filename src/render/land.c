@@ -61,44 +61,6 @@ static float randf(void) {
 static V land(float x, float z) {
     return (V){x, ground(x, z), z};
 }
-static void house(House b) {
-    float x = b.x, z = b.z, y = ground(x, z), w = b.w, d = b.d, h = y + b.h;
-    Color beam = 0x59383a;
-    box3(x, y - 1.6f, z, w, b.h + 1.6f, d, 0xe6b977);
-    box3(x, y - 1, z, w + .04, 1.55, d + .04, 0x685665);
-    for (int j = -1; j <= 1; j += 2) {
-        float u = x + w * j;
-        for (int k = -1; k <= 1; k += 2)
-            box3(u, y - .5, z + k * d, .12, b.h + .6, .1, beam);
-        box3(u, h - .32, z, .12, .32, d + .1, beam);
-        box3(u, y + .93, z, .16, 1.36, .85, beam);
-        box3(u + j * .17, y + 1.06, z, .06, 1.10, .7, 0xffd687);
-        box3(u + j * .24, y + 1.02, z, .04, 1.18, .055, beam);
-        box3(u + j * .24, y + 1.56, z, .05, .09, .71, beam);
-        box3(x, h - .18, z + j * d, w, .2, .12, beam);
-        box3(x, y + .15, z + j * d, .76, 2.28, .12, beam);
-        box3(x, y + .15, z + j * (d + .12), .58, 2.06, .04, 0x995732);
-        box3(x, y + .19, z + j * (d + .26), .94, .18, .35, 0x92816b);
-        for (int k = -1; k <= 1; k += 2) {
-            float v = x + k * w * .63;
-            box3(v, y + .92, z + j * d, .63, 1.28, .1, beam);
-            box3(v, y + 1.05, z + j * (d + .11), .48, 1, .04, 0xffd370);
-            box3(v, y + 1, z + j * (d + .16), .06, 1.16, .04, beam);
-            box3(v, y + 1.5, z + j * (d + .16), .55, .08, .04, beam);
-        }
-        tri((V){u, h, z - d}, (V){u, h, z + d}, (V){u, h + 2.9, z}, 0xc68655);
-        for (int k = 0; k < 3; k++) {
-            float m = j * (d + .6) / 3;
-            float a = z + m * k, e = z + m * (k + 1), p = h + 3.12 - k, q = p - 1.15;
-            quad((V){x - w - .55, p, a}, (V){x + w + .55, p, a}, (V){x + w + .55, q, e},
-                 (V){x - w - .55, q, e}, shade(b.roof, (1 - .09 * k) * (1 + j * .09)));
-            box3(x, q - .08, e, w + .59, .16, .12, shade(b.roof, .63));
-        }
-    }
-    box3(x, h + 3, z, w + .72, .28, .18, beam);
-    box3(x + w * .63, h, z + .6, .41, 3.75, .45, 0x86574c);
-    box3(x + w * .63, h + 3.65, z + .6, .55, .34, .6, 0x593943);
-}
 static void towers(void) {
     float h = ground(8, 69);
     taper(8, h - 2, 69, 4.4, 3.3, 16, 12, 0x858299);
@@ -113,16 +75,8 @@ static void towers(void) {
     taper(8, h + 14, 69, 2, 0, 7, 8, 0x36537a);
     taper(8, h + 21, 69, .28, 0, 3, 5, 0xffca5e);
     box3(8, h, 65, 1.36, 3.5, .4, 0x212138);
-    for (int j = -1; j <= 1; j += 2) {
-        box3(8 + j * 1.45, h, 65, .22, 4, .6, 0x76fff9);
-        box3(-3 + j * 1.2, 0, 1, .21, 6, 1.2, 0x603736);
-    }
-    box3(-3, 5.6, 1, 1.7, .5, 1.55, 0x48283b);
-    taper(-3, 6, 1, 2.65, .12, 3, 4, 0x336578);
-    taper(-3, 8.9, 1, .13, 0, 1.6, 6, 0xffcd4d);
-    taper(-3, 3.4, 1, 1, .53, 1.5, 10, 0xf4a637);
-    taper(-3, 3.35, 1, 1.1, 1, .22, 10, 0xffd370);
-    taper(-3, 4.8, 1, .48, .16, .9, 8, 0xf4a637);
+    for (int j = -1; j <= 1; j += 2)
+        box3(8 + j * 1.45f, h, 65, .22, 4, .6, 0x76fff9);
 }
 void soil(int X, int Z) {
     for (int x = X; x < X + 16; x += 2)
@@ -183,7 +137,8 @@ void terrain(int X, int Z) {
     }
     for (int i = 0; i < nhouses; i++)
         if (HERE(houses[i].x, houses[i].z))
-            house(houses[i]);
+            house(i);
+    villageDetails(X, Z);
 }
 void buildLandmarks(void) {
     towers();
@@ -191,13 +146,6 @@ void buildLandmarks(void) {
         float x = -4 + j * .55;
         taper(x, -.15, -1.6 + .28 * sinf(j), .28, .25, .21, 6, 0xb69270);
     }
-    for (int i = 0; i < 6; i++) {
-        float x = 6.5f + i * .48;
-        box3(x, ground(x, 1) - .25, 2.6, .24, .55, .73, 0x745161);
-    }
-    box3(7.5, .3, 2.6, .59, .55, .42, 0x383148);
-    box3(7.5, .8, 2.6, .83, .25, .42, 0x534456);
-
     for (int j = -1; j <= 1; j += 2)
         for (int k = 0; k < 6; k++) {
             float x = j * .34f, z = 32.2f + k * .68f + j * .17f;

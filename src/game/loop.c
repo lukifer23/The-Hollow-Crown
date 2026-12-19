@@ -101,13 +101,6 @@ static void choose(Game *g) {
         else
             p->flags &= ~DECOR;
         note(g, g->row ? "Cottage set for summer" : "Lantern festival lights hung");
-    } else if (g->dialog == SMITH) {
-        if (g->row == 0 && p->gold >= 15) {
-            p->gold -= 15;
-            p->flags |= FORGED;
-            train(g, CRAFT, 6);
-            note(g, "Sunsteel sharpened");
-        }
     } else if (g->row == 0 && p->tea && p->stored < 99) {
         p->tea--;
         p->stored++;
@@ -126,6 +119,14 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == SHOP) {
+        trading(g, c);
+        return;
+    }
+    if (g->page == SUPPLIES) {
+        supplies(g, c);
+        return;
+    }
     if (g->page == BOOK || g->page == MAP) {
         journalInput(g, c);
         return;
@@ -238,7 +239,10 @@ static void menu(Game *g, Cmd c) {
         choose(g);
         break;
     case TALK:
-        g->page = PLAY;
+        if (g->dialog == TRADER)
+            openShop(g, g->p.fish ? SELL : BUY);
+        else
+            g->page = PLAY;
         break;
     }
 }
@@ -294,12 +298,12 @@ static void combat(Game *g, Cmd c) {
         if (!p->weapon) {
             if (c.hit & (X | R | SHOT))
                 note(g, "Ask Talla for equipment");
-        } else if (id != STAFF || g->mana >= 20) {
+        } else if (id != STAFF || g->mana >= spellCost(p)) {
             if (id == STAFF)
-                g->mana -= 20;
+                g->mana -= spellCost(p);
             g->attackId = id;
             g->attack = 15;
-            g->cool = id == SWORD ? 26 : 37;
+            g->cool = weaponDelay(p, id);
             g->sound = id == SWORD ? STEEL : UI;
             g->face = p->yaw;
             if (g->opt.assist && sight && d <= weapon(id)->reach + .6f)
@@ -389,7 +393,7 @@ void step(Game *g, Cmd c) {
     g->tick = (g->tick + 1) % 5184000;
     p->clock = (p->clock + 1) % 51840;
     if (!p->clock)
-        p->picked = 0;
+        p->picked = p->harvest = 0;
     if (p->catchWait)
         p->catchWait--;
     if (p->crop && p->crop < 3601)
@@ -414,15 +418,8 @@ void step(Game *g, Cmd c) {
         p->weapon = 11 * (1 + (p->weapon / 11 + (c.hit & RIGHT ? 0 : 1)) % 3);
         g->sound = UI;
     }
-    if ((c.hit & DOWN) && p->tea && p->hp < 100) {
-        int h = p->hp;
-        p->hp = clamp(p->hp + teaHealing(p), 0, 100);
-        p->tea--;
-        g->sound = CHIME;
-        char text[40];
-        snprintf(text, sizeof text, "Sun tea   +%d health", p->hp - h);
-        note(g, text);
-    }
+    if (c.hit & DOWN)
+        consume(g, quickItem(p));
     float x = c.x * cosf(p->yaw) + c.z * sinf(p->yaw), z = c.z * cosf(p->yaw) - c.x * sinf(p->yaw);
     float m = dist(x, z);
     if (m > 1) {

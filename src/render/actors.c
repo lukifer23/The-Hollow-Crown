@@ -132,6 +132,28 @@ void scene(Game *g) {
             diamond(x, 1.2 + .16 * sinf(t * 3), z, on ? 0x89ff94 : b.color);
             if (on)
                 taper(x, 1, z, .11, 0, 1.5, 5, 0x54dfbd);
+        } else if (sourceAt(i)) {
+            const Forage *f = sourceAt(i);
+            if (f->item == COMB) {
+                taper(x, y, z, .22, .26, .51, 6, 0x734734);
+                for (int j = 0; j < 4; j++) {
+                    float r = .32f + .06f * sinf(j * 1.63f);
+                    taper(x, y + .51f + .154f * j, z, r, r * .93f, .145f, 7,
+                          j % 2 ? 0xe29639 : 0xffb94f);
+                }
+                taper(x, y + 1.12f, z, .42, 0, .317f, 7, 0x794729);
+                if (!(p.harvest & f->bit)) {
+                    sparkle((V){x, y + .68f, z}, t, .64f, 0xffbd50);
+                    diamond(x, y + 1.39f + .089f * sinf(t * 3), z, 0xffea92);
+                }
+            } else {
+                taper(x, y - .11, z, .63, .36, .42, 7, 0x5f5769);
+                if (!(p.harvest & f->bit))
+                    for (int k = -1; k <= 1; k++)
+                        limb((V){x, y + .02f, z},
+                             (V){x + .391f * k, y + 1.32f - .383f * fabsf((float)k), z + .114f * k},
+                             .228f, .016f, 5, k ? 0x3085b6 : 0x68faf6);
+            }
         } else if (i == LANTERN) {
             lantern(x, y, z, p.flags & BEACON);
             if (p.flags & BEACON)

@@ -51,9 +51,10 @@ static void pack(Game *g) {
             else
                 label(469, y + 6, 0, power >= current ? TEAL : RUST, "%+d", power - current);
         }
-        const char *notes[] = {"A wide swing for enemies close at hand.",
-                               "Quick arrows. Keep your distance and aim.",
-                               "Each shot costs 20 mana. Mana returns over time."};
+        const char *notes[] = {
+            "A wide swing for enemies close at hand.", "Quick arrows. Keep your distance and aim.",
+            improved(p, STAFF) ? "Each shot costs 15 mana. Recharges over time."
+                               : "Each shot costs 20 mana. Recharges over time."};
         label(53, 286, 0, MUTED, "%s", notes[g->row]);
     } else {
         icon(295, 178, 50, I_BLADE, GOLD);
@@ -66,8 +67,11 @@ static void pack(Game *g) {
     label(236, 343, 0, CREAM, "Blooms   %d", p->herbs);
     icon(399, 342, 25, I_FISH, 0x8bddfc);
     label(431, 343, 0, CREAM, "Trout   %d", p->fish);
-    label(53, 376, 0, MUTED, "Press Down to drink tea and heal up to %d HP.", teaHealing(p));
-    label(-320, 417, 0, CREAM, "%s", p->weapon ? "A   Equip       B   Close" : "B   Close");
+    int quick = quickItem(p);
+    label(53, 376, 0, MUTED, "Down   %s   x%d", item(quick)->name, stock(p, quick));
+    label(-320, 417, 0, CREAM, "%s",
+          p->weapon ? "A   Equip       Y   Supplies       B   Close"
+                    : "Y   Supplies       B   Close");
 }
 
 static void skills(Game *g) {
