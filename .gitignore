@@ -1,0 +1,14 @@
+build/
+.env*
+*.local
+*.save*
+*.bmp
+*.csv
+*.mp4
+__pycache__/
+.zed/
+.vscode/
+*.swp
+sdk/
+private/
+*.so*
