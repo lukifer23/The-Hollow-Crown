@@ -31,6 +31,10 @@ Use Left and Right in the journal to switch between quests, gear and six skills.
 
 Vico trades by the striped awning. Press Left or Right at the stall to buy or sell. At the Copper Kettle, walk to the fire to brew tea, prepare honey cordial or cook a trout supper. Gather wild honey and blue sky glass or buy them with coins. Ask Talla about upgrades after collecting your gear.
 
+Cast at Minnow Bend, just west of the bridge. Wait for the float to dip and press A or E. Hold it and move the gold band with the left stick or arrows to reel in the fish. B or Q puts the rod away. Story mode lets you hold the button through the bite and take as much time as you need.
+
+![Reeling in a trout](docs/shots/trout.png)
+
 ![Optional hint in the journal](docs/shots/journal.png)
 
 Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.3 loads 0.1 and 0.2 profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.

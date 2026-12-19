@@ -156,7 +156,7 @@ Cmd input(Game *g) {
 #define K(n) k[SDL_SCANCODE_##n]
     l.x += K(D) - K(A);
     l.z += K(W) - K(S);
-    if (g->page != PLAY && g->page != PAD_CHECK)
+    if (g->page != PLAY && g->page != ANGLING && g->page != PAD_CHECK)
         hit |= navigate(l);
     Cmd c = {l.x,  l.z, r.x + K(L) - K(J) + mouseX * .085f, r.z + K(K) - K(I) + mouseY * .085f,
              held, hit};

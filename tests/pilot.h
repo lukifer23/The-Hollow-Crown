@@ -15,6 +15,8 @@ void use(int site);
 void look(float x, float z, float pitch);
 void runVillage(void);
 void marketChecks(void);
+void fishingChecks(void);
+void landFish(void);
 void marketWalk(void);
 bool startRecording(const char *filename);
 void stopRecording(void);

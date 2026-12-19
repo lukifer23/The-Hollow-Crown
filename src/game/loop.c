@@ -373,6 +373,10 @@ void step(Game *g, Cmd c) {
         g->saved--;
     if (g->notice)
         g->notice--;
+    if (g->page == ANGLING) {
+        angleLine(g, c);
+        return;
+    }
     if (g->page != PLAY) {
         menu(g, c);
         return;

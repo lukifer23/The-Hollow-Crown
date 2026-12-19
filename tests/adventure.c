@@ -274,7 +274,7 @@ static void unit(void) {
         cmd((Cmd){0});
     assert(g.p.hp == 100 && g.p.z < 0);
     resume(&g, (Save){.hp = 100, .x = -6, .z = 23.6});
-    use(FISH);
+    landFish();
     use(FISH);
     assert(g.p.fish == 1);
     go(0, 20);
@@ -293,6 +293,7 @@ static void unit(void) {
     journalChecks();
     reachChecks();
     marketChecks();
+    fishingChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
     go(0, 1.7);

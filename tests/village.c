@@ -76,6 +76,9 @@ void runVillage(void) {
     talk(GUARD, "fen");
     look(-6, 24, .1f);
     mark("bank");
+    go(-6, 23);
+    landFish();
+    go(0, 21);
     go(0, 32.5f);
     go(1.96f, 39);
     look(-9, 42, .125f);

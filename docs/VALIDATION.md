@@ -58,3 +58,7 @@ NVIDIA offscreen, 480 wide, dummy audio, no pacing, 1,396 gameplay frames on the
 | Ground culling, batched draws, actor culling | 19,849 | 14 | 139,236 | .096 | .198 | .222 | 4.018 |
 
 The last pass measured 34 transition frames at .134/.196/.218/.218 ms, first frame 80.95 ms, maximum temporary save .076 ms. The slowest play frame warrants monitoring. Of 26 paired screenshots, 22 were unchanged. Four changed in small distant wildlife areas. A read-only check on the GA36-MB A23 found the supervisor's application group populated. No on-device performance result for these changes yet.
+
+## Brindlewick activities
+
+The village and market routes exercise trading, gathering, recipes, weapon improvements and fishing with directional and button commands. Linux, ASan/UBSan and ARM emulation passed. The fishing checks cover early and missed bites, retry, catch limits, all three difficulty modes, a held button after landing and persistence of the catch. Reviewed the float, hook, reeling and record screens at 640×480.

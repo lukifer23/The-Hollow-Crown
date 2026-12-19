@@ -136,8 +136,11 @@ void marketWalk(void) {
     use(SHEPHERD);
     assert(g.p.gold == 10 && !g.p.herbs && !g.p.weapon);
     go(-6, 22.9f);
-    use(FISH);
+    landFish();
     assert(g.p.fish == 1);
+    Save river;
+    assert(load(g.slot, &river) == SLOT_READY && river.catches == 1 &&
+           river.longest == g.p.longest && river.fish == 1);
     go(0, 20);
     go(0, -8);
     go(3.7, -8);
@@ -176,4 +179,49 @@ void marketWalk(void) {
     press(A);
     assert(g.page == PLAY && g.p.quick == NECTAR && g.p.gold == 6 && g.p.cordial == 1 &&
            g.p.area == INN);
+}
+
+void fishingChecks(void) {
+    for (int difficulty = 0; difficulty < 3; difficulty++) {
+        Game f = {0};
+        f.opt.mode = difficulty;
+        resume(&f, (Save){.hp = 100, .x = -6, .z = 23});
+        step(&f, (Cmd){.hit = A});
+        assert(f.page == ANGLING);
+        step(&f, (Cmd){.hit = A});
+        assert(f.rod.mode == CASTING);
+        for (int i = 0; i < 460; i++)
+            step(&f, (Cmd){0});
+        assert(f.rod.mode == SLIPPED && f.p.fish == 0);
+        step(&f, (Cmd){.hit = A});
+        assert(f.rod.mode == CASTING);
+        step(&f, (Cmd){.hit = B});
+        assert(f.page == PLAY && !f.p.fish && !f.p.catchWait);
+        step(&f, (Cmd){.hit = A});
+        for (int i = 0; i < 250 && f.rod.mode != BITE; i++)
+            step(&f, (Cmd){0});
+        assert(f.rod.mode == BITE);
+        step(&f, (Cmd){.hit = A, .held = A});
+        for (int k = 0; k < 560 && f.rod.mode == REEL; k++) {
+            float d = f.rod.trout - f.rod.cursor;
+            step(&f, (Cmd){.held = A, .x = clamp(8 * d, -1, 1)});
+        }
+        assert(f.rod.mode == LANDED && f.p.fish == 1 && f.p.catches == 1 && f.p.longest >= 18 &&
+               f.p.longest <= 58 && f.save);
+        step(&f, (Cmd){.hit = B});
+        step(&f, (Cmd){.hit = A});
+        assert(f.page == PLAY && f.p.fish == 1);
+        f.p.fish = 99;
+        f.p.catchWait = 0;
+        step(&f, (Cmd){.hit = A});
+        assert(f.page == PLAY && f.p.fish == 99);
+        f.p.fish = 0;
+        step(&f, (Cmd){.hit = A});
+        for (int i = 0; i < 260 && f.rod.mode != REEL; i++)
+            step(&f, (Cmd){.held = A, .hit = difficulty && f.rod.mode == BITE ? A : 0});
+        assert(f.rod.mode == REEL);
+        for (int i = 0; i < 1540; i++)
+            step(&f, (Cmd){0});
+        assert(f.rod.mode == (difficulty ? SLIPPED : REEL) && !f.p.fish);
+    }
 }

@@ -97,3 +97,33 @@ void stopRecording(void) {
         assert(!fclose(trace) && !fclose(points));
     }
 }
+
+void landFish(void) {
+    use(FISH);
+    assert(g.page == ANGLING);
+    for (int i = 0; i < 250 && g.rod.mode != BITE; i++) {
+        if (i == 62)
+            mark("float");
+        cmd((Cmd){0});
+    }
+    assert(g.rod.mode == BITE);
+    mark("bite");
+    press(A);
+    assert(g.rod.mode == REEL);
+    // The test follows the same float and band shown to a player.
+    for (int i = 0; i < 400 && g.rod.mode == REEL; i++) {
+        float e = g.rod.trout - g.rod.cursor;
+        unsigned dir = e > .049f ? RIGHT : e < -.049f ? LEFT : 0;
+        cmd((Cmd){.held = A | dir});
+        if (i == 60)
+            mark("reel");
+    }
+    assert(g.rod.mode == LANDED && g.p.fish > 0);
+    mark("trout");
+    int n = g.p.fish;
+    for (int i = 0; i < 128; i++)
+        cmd((Cmd){.held = A});
+    assert(g.rod.mode == LANDED && g.p.fish == n);
+    press(A);
+    assert(g.page == PLAY);
+}

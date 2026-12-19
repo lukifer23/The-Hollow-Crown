@@ -184,14 +184,8 @@ void interact(Game *g, int i) {
         collect(g, sourceAt(i));
         return;
     case FISH:
-        if (!p->catchWait && p->fish < 99) {
-            p->fish++;
-            p->catchWait = 1200;
-            g->sound = SPLASH;
-            line = "A silver trout! Vico buys fish near the southern gate.";
-        } else
-            line = "Let the water settle before casting again.";
-        break;
+        cast(g);
+        return;
     case CHEST:
         p->tea = clamp(p->tea + 2, 0, 99);
         award(g, FOUND, 12, 10);

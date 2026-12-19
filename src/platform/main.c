@@ -199,7 +199,7 @@ int main(int argc, char **argv) {
                     (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST) ||
                     ev.type == SDL_CONTROLLERDEVICEREMOVED) {
                     resetInput();
-                    if (g.page == PLAY) {
+                    if (g.page == PLAY || g.page == ANGLING) {
                         g.page = PAUSE;
                         g.row = 0;
                     }
@@ -216,7 +216,7 @@ int main(int argc, char **argv) {
             SDL_Delay(40);
             continue;
         }
-        if (!bench && !shots && g.page != PLAY && dt < .024) {
+        if (!bench && !shots && g.page != PLAY && g.page != ANGLING && dt < .024) {
             SDL_Delay((Uint32)(24 - 1000 * dt));
         }
         if (!bench && !shots && grab != (g.page == PLAY)) {

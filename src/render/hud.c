@@ -168,6 +168,9 @@ void hud(Game *g) {
     case PLAY:
         hudPlay(g);
         break;
+    case ANGLING:
+        fishingHud(g);
+        break;
     case SHOP:
     case SUPPLIES:
         drawShop(g);

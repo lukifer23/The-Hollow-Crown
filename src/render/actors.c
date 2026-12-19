@@ -94,6 +94,10 @@ void scene(Game *g) {
         facing = (g->showBack ? 0 : PI) - .44f;
     }
     bool portrait = portraitCamera(g);
+    if (g->page == ANGLING) {
+        portrait = true;
+        fishingScene(g);
+    }
     viewSin = sinf(yaw);
     viewCos = cosf(yaw);
     if (!portrait && dist(eye.x - p.x, eye.z - p.z) > 1.15) {
@@ -106,6 +110,8 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
+        if (g->page == ANGLING && i == FISH)
+            continue;
         if (i < TRACK) {
             float d = dist(x - eye.x, z - eye.z);
             if (d > 33 || d < .43f)

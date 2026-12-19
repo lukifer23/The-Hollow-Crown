@@ -50,7 +50,8 @@ enum {
     HELP,
     PAD_CHECK,
     SHOP,
-    SUPPLIES
+    SUPPLIES,
+    ANGLING
 };
 enum { QUESTS, PACK, SKILLS, BOOK_TABS };
 enum { QUEST_COUNT = 2 };
@@ -161,7 +162,14 @@ typedef struct {
 typedef struct {
     float x, y, z, arm;
 } Camera;
+enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
+    int mode, time, delay, size, progress;
+    float cursor, trout;
+    bool aligned, record;
+} Rod;
+typedef struct {
+    Rod rod;
     Camera view;
     bool tired, showBack;
     int poseTime;
@@ -205,6 +213,10 @@ void refreshSlots(Game *g);
 void init(Game *g);
 void resume(Game *g, Save s);
 void step(Game *g, Cmd c);
+int biteTime(int difficulty);
+float hookWidth(int difficulty);
+void cast(Game *g);
+void angleLine(Game *g, Cmd c);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
 int nearest(Game *g);

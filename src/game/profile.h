@@ -51,7 +51,9 @@
     F(123, supper, 99)           \
     F(124, quick, 7)             \
     F(125, harvest, 15)          \
-    F(126, upgrades, 3)
+    F(126, upgrades, 3)          \
+    F(127, catches, 9999)        \
+    F(128, longest, 58)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \
