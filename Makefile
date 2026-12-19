@@ -19,6 +19,8 @@ headless: build/adventure
 build/adventure: $(CORE) $(HEAD) tests/adventure.c
 	$(CC) $(CFLAGS) -O2 $(CORE) tests/adventure.c -lm -o $@
 test: trace desktop
+	$(CC) $(CFLAGS) -O2 $(CORE) tests/failures.c -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat -o build/failures
+	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
 	$(CC) $(CFLAGS) -Isrc/platform -O2 $(CORE) src/platform/input.c tests/pad.c $(SDL) -lm -o build/pad
 	build/pad
 	python3 tests/graphics.py

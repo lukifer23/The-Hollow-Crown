@@ -1,0 +1,91 @@
+// GNU ld --wrap redirects only this test executable's file operations.
+#include "game.h"
+#include <assert.h>
+#include <errno.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+
+enum Failure { OK, FULL, SHORT, SYNC, DENIED } failure;
+
+ssize_t __real_write(int fd, const void *buf, size_t count);
+int __real_fsync(int fd);
+int __real_renameat(int olddir, const char *oldname, int newdir, const char *newname);
+
+ssize_t __wrap_write(int fd, const void *buf, size_t count) {
+    if (failure == FULL) {
+        errno = ENOSPC;
+        return -1;
+    }
+    return __real_write(fd, buf, failure == SHORT ? count / 2 : count);
+}
+
+int __wrap_fsync(int fd) {
+    if (failure == SYNC) {
+        errno = EIO;
+        return -1;
+    }
+    return __real_fsync(fd);
+}
+
+int __wrap_renameat(int a, const char *b, int c, const char *d) {
+    if (failure == DENIED) {
+        errno = EACCES;
+        return -1;
+    }
+    return __real_renameat(a, b, c, d);
+}
+
+static void flip(const char *name, off_t offset) {
+    int fd = open(name, O_RDWR);
+    assert(fd >= 0);
+    unsigned char byte;
+    assert(pread(fd, &byte, 1, offset) == 1);
+    byte ^= 1;
+    assert(pwrite(fd, &byte, 1, offset) == 1);
+    assert(!close(fd));
+}
+
+int main(int argc, char **argv) {
+    assert(argc == 2 && !chdir(argv[1]) && storage("."));
+    world();
+    Game g;
+    init(&g);
+    g.page = PLAY;
+    g.p.gold = 10;
+    assert(writeSave(0, &g.p));
+    g.p.gold = 15;
+    assert(writeSave(0, &g.p));
+    g.p.gold = 20;
+    Save disk;
+    for (int i = FULL; i <= DENIED; i++) {
+        failure = i;
+        g.save = 2;
+        finishSave(&g);
+        assert(g.page == PAUSE && g.notice && strstr(g.msg, "failed"));
+        failure = OK;
+        assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15);
+    }
+    assert(writeSave(0, &g.p));
+    assert(load(0, &disk) == 1 && disk.gold == 20);
+    // Newer schema in one bank prevents writing even over a good peer.
+    flip("dawn-0-1.save", 5);
+    assert(load(0, &disk) < 0 && !writeSave(0, &g.p));
+    flip("dawn-0-1.save", 5);
+    // A damaged checksum leaves an older, valid revision.
+    struct stat st;
+    assert(!stat("dawn-0-1.save", &st));
+    flip("dawn-0-1.save", st.st_size - 1);
+    assert(load(0, &disk) == 2 && disk.gold == 15);
+    assert(writeSave(0, &disk) && !access("dawn-0-1.save.bad0", F_OK));
+    for (int slot = 1; slot <= 2; slot++) {
+        g.p.gold = slot;
+        assert(writeSave(slot, &g.p));
+    }
+    assert(load(0, &disk) == 1 && disk.gold == 15);
+    for (int slot = 1; slot <= 2; slot++)
+        assert(load(slot, &disk) == 1 && disk.gold == slot);
+    puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
+         "schema, bad CRC");
+}
