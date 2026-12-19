@@ -295,7 +295,8 @@ void scene(Game *g) {
             float d = dist(x - eye.x, z - eye.z);
             if (d > 33 || d < .43f)
                 continue;
-            float facing = portrait && g->dialog == i ? yaw + PI + .18f : atan2f(p.x - x, p.z - z);
+            float facing =
+                portrait && g->dialog == i ? yaw + PI + .18f : g->folk[actorIndex(i)].facing;
             contact(a, x, z, .54f, .43f, 167);
             villager(g, i, (V){x, y, z}, facing, d);
             stats.actors++;

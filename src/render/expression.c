@@ -113,15 +113,21 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
         mood = (beat >= 128 && beat <= 133) || (beat >= 372 && beat <= 377) ? 4 : 3;
     assert(style >= 0 && style < 6);
     assert(printCount + PORTRAIT_POINTS <= COUNT(prints));
+    // Leave the outer eye and the cheek break in place. These
+    // samples match the roadFace caps in the mesh generator.
+    static const int field[] = {0, 1, 3, 4, 6};
+    bool fine = player ? fittingRoom(g) : talking;
+    int columns = fine ? 7 : COUNT(field);
     for (int side = -1; side <= 1; side += 2) {
         PrintVertex line[2][7];
         for (int j = 0; j < COUNT(bands); ++j) {
             PrintVertex *row = line[j % 2], *prev = line[1 - j % 2];
-            for (int i = 0; i < 7; i++)
-                row[i] = vertex(head, skin, side, j, i, style, mood, mouth, j <= 3);
+            for (int i = 0; i < columns; i++)
+                row[i] =
+                    vertex(head, skin, side, j, fine ? i : field[i], style, mood, mouth, j <= 3);
             if (!j)
                 continue;
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i + 1 < columns; i++) {
                 prints[printCount++] = prev[i];
                 prints[printCount++] = row[i];
                 prints[printCount++] = row[i + 1];
@@ -130,8 +136,9 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
                 prints[printCount++] = prev[i + 1];
             }
             if (j == 3)
-                for (int i = 0; i < 7; i++)
-                    row[i] = vertex(head, skin, side, j, i, style, mood, mouth, false);
+                for (int i = 0; i < columns; i++)
+                    row[i] =
+                        vertex(head, skin, side, j, fine ? i : field[i], style, mood, mouth, false);
         }
     }
 }

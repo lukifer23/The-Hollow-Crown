@@ -8,11 +8,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.18** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.19** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
 [Read the traveler's guide to weapons, controls and upgrades](docs/TRAVELERS_GUIDE.md)
+
+## A morning in Brindlewick
+
+Vico flips a coin under the awning. Marn is carrying enough tea for two. Stop by the forge and listen for three taps and a long pause while Talla inspects her work. [Watch Talla at the anvil](docs/shots/forge.mp4).
+
+![Talla lifts her hammer over the hot bar](docs/shots/forge.png)
 
 ## The Feather Guard
 
@@ -60,7 +66,7 @@ On a controller use both sticks, A to confirm, B to dodge or cancel, X to attack
 You can change your appearance for free at the cottage loom. Pick Y in the weaving menu, then A to keep the look or B to cancel.
 
 ![Choosing a traveler](docs/shots/traveler.png)
-![Windcut in amber](docs/shots/windcut.png)
+![All seven hairstyles seen from the front and back in character creation](docs/shots/hair.png)
 
 ## Plan your trip
 
@@ -161,7 +167,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.18 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.19 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

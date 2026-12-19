@@ -79,3 +79,9 @@ The three performance records are 60 Hz simulation ticks. The act table binds ea
 Only the curtain writes a result. Cancel, leave, load and defeat clear the temporary opponents and all projectiles. The Captain's spot is walkable while the clockwork players are out. Reloading there moves the player back to the normal starting mark. The mirror shield unlocks from three nonzero records. A successful timed guard reverses ownership of one existing missile, which must still cross the room and hit a body. Bell Ward can catch the next shots.
 
 The clockwork meshes use the same indexed C representation as the traveler's gear. The Rook has 1,810 triangles in three parts, including a fan of nine independent enamel feathers. Its rush lane uses the same travel distance and width as the simulation. The playbill reuses the fitting room and its native-resolution text.
+
+## People at work
+
+Each of the fourteen fixed residents has a facing, a head angle, a proximity flag and a short greeting timer. The simulation moves these toward the traveler or a work position. The enter and leave distances differ so that a small step back won't trigger a second greeting. These values reset on arrival in a region and never go into saves. The interaction sites stay fixed.
+
+The wrist solver drives both the traveler and the townspeople. Work tools inherit the palm position. Large props use the midpoint of the grips. Talla's lift, strike, rebound and sparks use the same three beat times as the sound event. The model test measures the underside of the hammer in world coordinates. Faces of nearby workers use four spans per half while dialogue retains six. Props disappear past 15.5 m, portrait details past 7.7 m.

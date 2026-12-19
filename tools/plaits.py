@@ -80,10 +80,37 @@ def nape(m):
              (s,0,-c),bright=k in (2,5))
 
 
+def stroke(m, paint, *points, joint=CROWN, light=12):
+    """Tapered patches on the back of a lock. Widths follow the local tangent."""
+    def edge(k,side):
+        x,y,z,w=points[k]
+        dx,dy,_,_=sub(points[min(k+1,len(points)-1)],points[max(0,k-1)])
+        d=(dx*dx+dy*dy)**.5
+        return (x-side*w*dy/d,y+side*w*dx/d,z)
+    for k in range(len(points)-1):
+        m.poly(joint,paint,edge(k,-1),edge(k,1),edge(k+1,1),edge(k+1,-1),light=light)
+
+
+def glint(m,x,y,z,w,h,paint="TRIM",joint=CROWN):
+    m.poly(joint,paint,(x-w,y,z),(x,y+h,z),(x+w,y,z),(x,y-h,z),light=15)
+
+
+def sweep(m, under=False):
+    # Side locks follow the comb down and away from the part.
+    for s in (-1,1):
+        for j in range(1 if under and isinstance(m,FieldCut) else 2):
+            y=1.794+.071*j
+            lock(m,[(s*.039,y,-.198,.062,.039),
+                    (s*.129,y-.063,-.229,.06,.051),
+                    (s*.207,y-.107,-.168,.052,.045),
+                    (s*.268,y-.156,-.13,0,0)],(s*.45,0,-1),bright=j==1)
+
+
 def pony(build=Mesh):
     m=build("ribbonKnot")
     fringe(m)
     nape(m)
+    sweep(m,True)
     # Tied into a loose spray, with its own swinging joint.
     m.stem(CROWN,"HAIR",(-.022,1.81,-.117),(.042,1.87,-.289),.162,.089,7)
     m.stem(CROWN,"BRASS",(.026,1.854,-.241),(.042,1.884,-.315),.123,.108,7,"t")
@@ -98,12 +125,27 @@ def pony(build=Mesh):
             (.138,1.889,-.516,.067,.053),(.127,1.783,-.565,0,0)], (1,.9,-1),"PLUME")
     for s in (-1,1):
         m.stem("PLUME","TRIM",(.044,1.881,-.317),(.054+.198*s,1.798,-.342),.029,.047,4,"t")
+    for i in (-1,0,1):
+        x=.044+.106*i
+        stroke(m,"BROW",(x-.025,1.953-.04*abs(i),-.509+.049*abs(i),0),
+               (x+.014*i,1.813,-.598+.057*abs(i),.017),
+               (x+.029*i,1.652,-.524+.017*abs(i),.014),
+               (x+.051*i,1.532+.067*i,-.465,0),joint="PLUME",light=10)
+        stroke(m,"HAIRLIGHT",(x,1.893,-.571+.047*abs(i),0),
+               (x-.028,1.788,-.595+.04*abs(i),.021),
+               (x,1.722,-.577+.036*abs(i),0),joint="PLUME",light=11)
     return m
 
 
 def crop(build=Mesh):
     m=build("windcut")
     nape(m)
+    sweep(m)
+    for i in range(3):
+        x=.097*i-.033
+        lock(m,[(x-.154,1.893,-.124,.057,.033),(x-.039,1.864,-.224,.081,.056),
+                (x+.021,1.769,-.24,.074,.034),(x+.127,1.713,-.267+.053*i,0,0)],
+             (0,.31,-1),bright=i==0)
     # Short, windswept crown. Fan the front locks from a low part.
     for i in range(4):
         z=.184-.086*i
@@ -129,19 +171,48 @@ def wave(build=Mesh):
     for i in range(steps):
         a=(i/(steps-1)-.5)*2.776
         s,c=sin(a),cos(a)
+        curl=.043*sin(i*2.62)
         lock(m,[(s*.203,1.813,-c*.171,.094,.061),
-                (s*.251,1.702,-c*.224-.04,.105,.071),
-                (s*.237,1.53,-c*.266-.046,.088,.085),
-                (s*.283,1.362,-c*.335-.087,.125,.079),
-                (s*.312+.018,1.236,-c*.322-.091,.11,.093),
+                (s*.251+curl*.45,1.702,-c*.224-.04,.105,.071),
+                (s*.237+curl,1.53,-c*.266-.046,.095,.085),
+                (s*.283-curl*.68,1.362,-c*.335-.087,.125,.079),
+                (s*.312+.018-curl,1.236,-c*.322-.091,.11,.093),
                 (s*.373+.063,1.074+.074*(i%3),-c*.397-.039,0,0)],
-             (s,0,-c),joint="MANE",bright=i%3!=0)
+             (s,0,-c),joint="MANE",bright=False)
+        if abs(s)<.94:
+            stroke(m,"BROW",(s*.255+.021,1.68,-c*.26-.076,0),
+                   (s*.244+curl+.048,1.49,-c*.294-.135,.015),
+                   (s*.3-curl+.051,1.311,-c*.318-.19,.018),
+                   (s*.321+.039,1.169,-c*.34-.112,0),joint="MANE",light=12)
+            stroke(m,"HAIRLIGHT",(s*.243,1.671,-c*.237-.116,0),
+                   (s*.235+curl-.014,1.521,-c*.27-.137,.024),
+                   (s*.276-.012,1.421,-c*.31-.152,0),joint="MANE",light=9+i%4)
     return m
 
 
 def plait(build=Mesh):
     m=build("doublePlait")
     fringe(m,True)
+    # Wrap the hair under the braid, so its clasp is seated in the knot.
+    m.profile(CROWN,"HAIR",9,(1.495,.073,.069,0,-.159),(1.613,.169,.117,0,-.197),
+              (1.724,.183,.124,0,-.196),(1.859,.118,.101,0,-.127))
+    # Two woven bands cross the nape and meet the coat clasp.
+    for s in (-1,1):
+        for i in range(3):
+            x=s*(i*.077+.032)
+            h=1.689+.064*i
+            z=-.297+.033*i*i
+            m.poly(CROWN,"HAIR",(x-.074*s,h+.061,z+.014),(x-.038*s,h-.041,z+.012),
+                   (x+.066*s,h+.033,z+.063),(x+.017*s,h+.098,z-.011),light=6+i)
+            m.poly(CROWN,"HAIRLIGHT",(x-.047*s,h+.026,z-.008),(x-.008*s,h-.034,z-.01),
+                   (x+.065*s,h+.019,z+.032),(x+.03*s,h+.049,z-.022),light=12-i)
+        lock(m,[(.111*s,1.593,-.206,.048,.037),
+                (.151*s,1.523,-.254,.057,.049),(.193*s,1.448,-.218,.046,.046),
+                (.256*s,1.35,-.066,0,0)],(.27*s,.054,-1),bright=False)
+    m.stem(CROWN,"BRASS",(0,1.656,-.295),(0,1.656,-.34),.086,.07,6,"t")
+    glint(m,0,1.656,-.342,.088,.094,"WOOL")
+    glint(m,0,1.656,-.346,.056,.065)
+    glint(m,0,1.656,-.353,.028,.039,"GEM")
     for j,s in enumerate((-1,1)):
         bone="BRAID_L" if s<0 else "BRAID_R"
         for i in range(6):
@@ -160,33 +231,61 @@ def plait(build=Mesh):
     return m
 
 
-def curls(m, count, top, radius, size, start=0):
-    for i in range(count):
-        a=i*tau/count+.24
-        h=top+sin(i*2.17+start)*.024+.054*max(0,cos(a))
-        x,z=radius*sin(a),radius*cos(a)
-        w=size*(.97+.08*sin(i*2.03))
-        m.profile(CROWN,["HAIR","HAIR","HAIRLIGHT" if i%3==0 else "HAIR"],5,
-                  (h-w*.97,.46*w,.48*w,x,z),(h-.13*w,w,w,x,z),
-                  (h+.667*w,.78*w,.81*w,x,z),(h+w,.317*w,.351*w,x+.011,z),caps="t")
+def rosette(m, a, r, height, w, seed, field):
+    """Sculpt the locks from the scalp out. Gold reflected on the curved
+    upper edge, with a darker core turned inward like a curled fern."""
+    n=4 if field else 7
+    rings=[]
+    for z,k,turn in ((-.42,.72,-.6),(.54,1,0),(.996,.699,.32),(1.06,.233,.73)):
+        points=[]
+        for i in range(n):
+            b=i*tau/n+turn+seed*.233
+            x=w*k*sin(b)
+            y=height+w*k*cos(b)+.024*sin(3.3*seed)
+            d=r+w*z
+            points.append((d*sin(a)+x*cos(a),y,d*cos(a)-x*sin(a)))
+        rings.append(points)
+    for j,(lo,hi) in enumerate(zip(rings,rings[1:])):
+        for i in range(n):
+            sun=cos((i-.5)*tau/n+.32+seed*.233)
+            light=round(8+sun*4)-j
+            paint="HAIRLIGHT" if sun>.792 and j==1 else "HAIR"
+            m.poly(CROWN,paint,lo[i-1],lo[i],hi[i],hi[i-1],light=light)
+    m.poly(CROWN,"BROW",*rings[-1],light=10)
 
 
 def coils(build=Mesh):
     m=build("cloudCurls")
     field=isinstance(m,FieldCut)
-    curls(m,7 if field else 8,1.829,.201,.14)
-    curls(m,3 if field else 4,1.942,.098,.126,1)
+    for i in range(7):
+        a=i*tau/7+.247
+        rosette(m,a,.194,1.842+.032*max(0,cos(a)),.143,i,field)
+    for i in range(5):
+        rosette(m,tau/2+(i-2)*.748,.191,1.648,.112,i+1,field)
+    for i in range(3):
+        a=i*tau/3+.59
+        x,z=.084*sin(a),.084*cos(a)
+        m.profile(CROWN,["HAIR","HAIR","HAIRLIGHT" if i==1 else "HAIR"],6,
+                  (1.822,.105,.11,x,z),(1.955,.144,.144,x,z),
+                  (2.028,.114,.114,x,z),(2.066,.057,.053,x,z),caps="t")
     for s in (-1,1):
-        for k in range(3):
-            x,z=s*(.219-.061*k),.026-.114*k
-            m.profile(CROWN,"HAIR",5,(1.529,.061,.074,x,z),(1.66,.106,.131,x,z),
-                      (1.755,.071,.088,x,z))
         m.stem(CROWN,"BRASS",(s*.17,1.8,.204),(s*.25,1.77,.186),.02,.019,5,"bt")
     return m
 
 
 def crest(build=Mesh):
     m=build("stormCrest")
+    for s in (-1,1):
+        for j in range(3):
+            y=1.873-j*.073
+            z=-.24-.043*sin(j)
+            lock(m,[(0,y-.018,z,.041,.044),(.084*s,y,z-.036,.057,.039),
+                    (.15*s,y+.014,z+.024,.043,.032),(.238*s,y+.097,z+.091,0,0)],
+                 (s*.31,.073,-1),bright=j<1)
+        for j in range(2):
+            y=1.501+.057*j
+            stroke(m,"BROW",(.037*s,y,-.248,0),(.132*s,y+.041,-.215,.017),
+                   (.196*s,y+.074,-.162,.016),(.221*s,y+.111,-.103,0),light=8)
     # The shaved sides are a darker undercut, with the crown combed back in ridges.
     m.profile(CROWN,"BROW",10,(1.46,.176,.106,0,-.097),
               (1.658,.237,.156,0,-.053),(1.791,.263,.242,0,.008),
@@ -217,6 +316,25 @@ def headcover(build=Mesh):
         m.stem(CROWN,"TRIM",(s*.225,1.752,.244),(s*.201,1.476,.211),.014,.017,4)
     m.profile(CROWN,["WOOL","WOOL","DEEP"],10,(1.81,.313,.319),
               (1.88,.306,.301),(2.033,.16,.18,0,-.044),(2.106,.028,.024,-.01,-.303),caps="bt")
+    # Gold edging along the rear seam and an eight-ray sun clasp.
+    for s in (-1,1):
+        stroke(m,"DEEP",(.285*s,1.601,-.199,.019),(.19*s,1.699,-.289,.03),
+               (0,1.54,-.345,.03),light=11)
+        stroke(m,"TRIM",(.268*s,1.69,-.186,.016),(.168*s,1.615,-.296,.014),
+               (0,1.531,-.35,.014),light=11)
+        stroke(m,"DEEP",(.072*s,2.058,-.247,.021),(.196*s,1.958,-.235,.036),
+               (.273*s,1.811,-.175,.031),(.31*s,1.719,-.12,0),light=14)
+        glint(m,.126*s,1.731,-.327,.018,.05)
+    stroke(m,"DEEP",(0,2.055,-.266,.031),(0,1.826,-.365,.047),
+           (0,1.544,-.345,.008),light=10)
+    m.stem(CROWN,"DEEP",(0,1.826,-.291),(0,1.826,-.381),.165,.124,8,"t")
+    for i in range(8):
+        a=i*tau/8
+        x,y=.118*sin(a),1.826+.131*cos(a)
+        stroke(m,"TRIM",(0,1.826,-.401,0),(x*.63,1.826+(y-1.826)*.62,-.392,.017),
+               (x,y,-.377,0),light=14)
+    glint(m,0,1.826,-.415,.067,.071,"BRASS")
+    glint(m,0,1.826,-.427,.041,.051,"GEM")
     m.stem(CROWN,"BRASS",(0,1.864,.314),(0,1.864,.344),.053,.043,6,"t")
     m.stem(CROWN,"GEM",(0,1.863,.344),(0,1.863,.353),.032,.021,5,"t")
     fringe(m,True)

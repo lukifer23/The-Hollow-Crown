@@ -53,6 +53,7 @@ void enter(Game *g, int area, float x, float z) {
     g->dodge = g->attack = g->cool = g->shield = 0;
     g->invul = 70;
     placeWildlife(g);
+    updateNeighbors(g, true);
     g->save = 1;
     g->sound = CHIME;
 }

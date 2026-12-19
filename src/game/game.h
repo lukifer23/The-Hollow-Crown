@@ -99,7 +99,8 @@ enum {
     LOOSE,
     SWEEP,
     RUSTLE,
-    LAND
+    LAND,
+    TONGS
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -341,7 +342,13 @@ typedef struct {
     bool secondJump;
 } Locomotion;
 typedef struct {
+    float facing, glance, attention;
+    int welcome;
+    bool nearby;
+} Neighbor;
+typedef struct {
     Locomotion gait;
+    Neighbor folk[RESIDENTS];
     int boat, crossing;
     Point passage;
     Skater skater;
@@ -392,6 +399,8 @@ typedef struct {
 } Landmark;
 extern const Landmark landmarks[];
 extern const int nlandmarks;
+void updateNeighbors(Game *g, bool place);
+int hammerBeat(int tick);
 void train(Game *g, int skill, int amount);
 void chart(Game *g);
 void journalInput(Game *g, Cmd c);

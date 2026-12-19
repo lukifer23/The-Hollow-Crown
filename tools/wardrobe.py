@@ -105,6 +105,12 @@ def arm(m, s, side, low, field):
                   (.998,.086,.088,x),caps="t")
         m.profile(palm,"SKIN",5,(.609,.055,.074,x,.11),(.676,.078,.086,x,.098),
                   (.748,.071,.064,x,.062),caps="b")
+        # A closed grip with a thumb over two curled knuckles.
+        m.stem(palm,"SKIN",(x-.037*s,.712,.112),(x-.077*s,.668,.147),.037,.03,4,"t")
+        for i in range(2):
+            y=.639+.026*i
+            m.poly(palm,"BLUSH",(x+.038*s,y,.161),(x-.011*s,y-.007,.188),
+                   (x-.028*s,y+.003,.177),light=8)
         return
     # Layered flared sleeve and soft elbow shadow under the hem.
     m.profile(upper,["DEEP","WOOL","WOOL","WOOL"],7,(.931,.079,.081,x),

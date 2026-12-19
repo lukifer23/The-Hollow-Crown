@@ -18,7 +18,7 @@ static void creatureBounds(void) {
 static void bounds(void) {
     int points = nv + printCount;
     assert(nv > 300 && nv % 3 == 0);
-    assert(printCount == 0 || printCount == PORTRAIT_POINTS);
+    assert(printCount == 0 || printCount == FIELD_FACE_POINTS);
     for (int i = 0; i < printCount; i++) {
         V p = prints[i].point;
         assert(fabsf(p.x) < 3 && fabsf(p.z) < 3 && p.y > .72f && p.y < 3.6f);
@@ -239,7 +239,74 @@ static void closePoses(void) {
     assert(!nv);
 }
 
+static void smithContact(void) {
+    // Follow the end cap of the hammer through each stroke and rebound.
+    Game g = {.page = PLAY, .p.area = FIELD};
+    const Site *forge = sites + SMITH;
+    float floor = ground(forge->x, forge->z);
+    float apex = 0;
+    int hits = 0;
+    int when[] = {0, 66, 141};
+    for (int i = 0; i < 288; i++) {
+        g.poseTime = g.tick = i;
+        nv = printCount = 0;
+        villager(&g, SMITH, (V){0}, 0, 3.9f);
+        V center = {0};
+        int samples = 0;
+        float low = 5;
+        Color face = shade(0xc5dae4, 1.18f);
+        for (int k = 0; k < nv; k++) {
+            Vertex v = verts[k];
+            if ((((Color)v.r << 16) | ((Color)v.g << 8) | v.b) == face) {
+                low = fminf(low, v.y);
+                center = addV(center, (V){v.x, v.y, v.z});
+                ++samples;
+            }
+        }
+        assert(samples == 18);
+        center = scaleV(center, 1.f / samples);
+        assert(low + floor > 1.15f);
+        apex = fmaxf(apex, center.y);
+        if (!hammerBeat(i)) {
+            assert(hits < COUNT(when) && i == when[hits]);
+            hits++;
+            assert(fabsf(center.y + floor - 1.166f) < .012f);
+            assert(fabsf(center.z - 1.327f) < .02f);
+            assert(center.x > .21f && center.x < .73f);
+        }
+    }
+    assert(apex > 2.29f && hits == 3);
+    printf("PASS three strikes over 288 ticks, hot stock contact and rebound\n");
+}
 int main(void) {
+    smithContact();
+    Game crowd = {.page = PLAY};
+    int samples = 0;
+    for (int i = 0; i < RESIDENTS; i++) {
+        int id = actorSite(i);
+        const Site *site = sites + id;
+        crowd.p.area = site->area;
+        for (int step = 0; step < 318; step++) {
+            crowd.tick = crowd.poseTime = step;
+            float angle = step * .029f, range = 4.9f + 3.34f * cosf(step * .04f);
+            crowd.p.x = site->x + range * sinf(angle);
+            crowd.p.z = site->z + range * cosf(angle);
+            Neighbor before = crowd.folk[i];
+            updateNeighbors(&crowd, !step);
+            Neighbor now = crowd.folk[i];
+            if (step) {
+                assert(fabsf(remainderf(now.facing - before.facing, 2 * PI)) < .113f);
+                assert(fabsf(now.glance - before.glance) < .088f);
+            }
+            if (step % 3 == 0) {
+                nv = printCount = 0;
+                villager(&crowd, id, (V){0}, now.facing, range);
+                bounds();
+                samples++;
+            }
+        }
+    }
+    printf("PASS %d working and greeting poses for %d people\n", samples, RESIDENTS);
     loadoutBudget();
     closePoses();
     articulated();

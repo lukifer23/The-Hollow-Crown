@@ -73,6 +73,13 @@ const Pattern *design(int id) {
     return NULL;
 }
 
+// A little sky in the catchlight keeps detail on dark hair and avoids
+// clipping pale dyes to white.
+static Color highlight(Color c) {
+    int r = c >> 16, g = (c >> 8) & 255, b = c & 255;
+    return ((r + (255 - r) * 23 / 100) << 16) | ((g + (255 - g) * 19 / 100) << 8) |
+           (b + (255 - b) * 26 / 100);
+}
 static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
     Color colors[] = {coat,
                       shade(coat, .58f),
@@ -86,7 +93,7 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
                       shade(a->skin, .81f),
                       0x893e3a,
                       a->hair,
-                      shade(a->hair, 1.29f),
+                      highlight(a->hair),
                       shade(a->hair, .61f),
                       0x35314b,
                       0x261e35,
@@ -120,9 +127,9 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
     paintRig(r, colors, s ? DYES : GILT);
 }
 
-static void body(const Rig *r, const Model *clothes, bool far, bool hair) {
+static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool fine) {
     drawModel(r, far ? &townDistant : clothes);
-    drawModel(r, far ? &farFace : &portrait);
+    drawModel(r, far ? &farFace : fine ? &portrait : &roadFace);
     if (hair)
         drawModel(r, far ? &farHair : &haircut);
 }
@@ -144,6 +151,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
               .look = .112f * sinf(t),
               .turn = .055f * sinf(t * .43f)};
     p.roll = .032f * cosf(t * .79f);
+    occupation(g, &p);
     if (g->page == TALK && g->dialog == id) {
         float u = g->speaking * DT;
         p.talking = true;
@@ -159,10 +167,12 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     if (distance <= 10.f)
         expression(g, r.pose + NECK, a->skin, id, eyeStyle[index]);
     body(&r, &residentsNear, distance > 10.f,
-         id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER);
+         id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER, p.talking);
     drawModel(&r, costumes[index]);
     if (distance < 7.7f)
         drawModel(&r, details[index]);
+    if (distance < 15.5f && !p.talking)
+        toolsInHand(&r, &p, distance < 9.3f);
 }
 
 void traveler(const Game *g, V feet, float angle) {
@@ -239,7 +249,7 @@ void traveler(const Game *g, V feet, float angle) {
     skeleton(&r, &playerLook, feet, angle, p);
     const Model *base =
         outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
-    body(&r, base, false, g->p.style != 2);
+    body(&r, base, false, g->p.style != 2, p.display);
     expression(g, r.pose + NECK, playerLook.skin, -1, g->p.features);
     if (g->p.weapon)
         drawModel(&r, p.display ? &wristFine : &wristField);

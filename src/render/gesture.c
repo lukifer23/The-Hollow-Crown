@@ -14,6 +14,8 @@ void reachHand(Joint *j, int k, V target, V pole, float wrist) {
 static bool gesture(Joint *j, const Pose *p, int k) {
     int sign = k ? 1 : -1;
     float v = p->gesture;
+    if (p->role >= 0 && !p->talking && workHand(j, p, k))
+        return true;
     if ((p->display && !k) || (p->role == SMITH && k) || (p->role == INNKEEPER && !k)) {
         reachHand(j, k, (V){sign * .247f, .875f, .183f}, (V){1.01f * sign, -.48f, -.73f},
                   -.24f * sign);

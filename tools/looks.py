@@ -53,8 +53,12 @@ def looks(close=False, reverse=False, turn=0, width=480, binary="build/crown", f
         lines.extend((f"0 0 {key} {key}", "0 0 0 0"))
 
     press(A)
+    # Give the camera sixteen ticks to settle and avoid catching a blink
+    # midway through the line-up of face samples.
     if close:
         press(X)
+        for _ in range(8):
+            press(0)
     if reverse:
         press(Y)
     for _ in range(turn):

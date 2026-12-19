@@ -7,8 +7,8 @@ from wardrobe import clothes, mantle, cuffs
 from livery import liveries
 
 
-def face(low):
-    m=Mesh("farFace" if low else "portrait")
+def face(low, field=False):
+    m=Mesh("farFace" if low else "roadFace" if field else "portrait")
     if low:
         m.profile("NECK","SKIN",7,(1.392,.129,.159,0,.033),
                   (1.607,.224,.229,0,.02),(1.83,.208,.201))
@@ -21,17 +21,19 @@ def face(low):
     # Close the underside of the chin and the crown beneath the hair.
     for y,points in [(1.397,[(0,.163),(.036,.156),(.059,.133),(.077,.112),(.091,.032),(.053,-.048),(0,-.069)]),
                      (1.885,[(0,.092),(.04,.087),(.068,.076),(.094,.054),(.11,.019),(.073,-.069),(0,-.078)])]:
+        if field:
+            points=[points[k] for k in (0,1,3,4,6)]  # expression.c road bands
         m.poly("NECK","SKIN",*((x,y,z) for x,z in points),
                *((-x,y,z) for x,z in reversed(points[1:-1])),light=5)
     for j in (-1,1):
         def at(x,y,z):
             return j*x,y,z
-        m.profile("NECK","SKIN",6,(1.489,.025,.032,.207*j,.014),
+        m.profile("NECK","SKIN",4 if field else 6,(1.489,.025,.032,.207*j,.014),
                   (1.576,.06,.058,.221*j,.018),(1.652,.037,.025,.243*j,.003),
                   (1.683,.003,.001,.268*j,.009),caps="t")
         m.poly("NECK","BLUSH",at(.214,1.538,.063),at(.246,1.56,.078),
                at(.264,1.632,.041),at(.229,1.611,.055),light=8)
-        m.stem("NECK","BRASS",at(.235,1.528,.048),at(.236,1.485,.067),.022,.012,5,"t")
+        m.stem("NECK","BRASS",at(.235,1.528,.048),at(.236,1.485,.067),.022,.012,4 if field else 5,"t")
     # A small sloping nose. The bridge joins the skin between the eyes.
     a,b,c,d,e = (-.022,1.54,.219),(.022,1.54,.219),(0,1.553,.256),(0,1.628,.226),(0,1.533,.225)
     m.poly("NECK","BLUSH",a,e,b,c,light=8)
@@ -167,5 +169,5 @@ def outfits():
 
 
 if __name__=="__main__":
-    export("people.h", [clothes(False),clothes(True),clothes(field=True),clothes(field=True,folk=True),face(False),face(True),
+    export("people.h", [clothes(False),clothes(True),clothes(field=True),clothes(field=True,folk=True),face(False),face(True),face(False,True),
                         *haircuts(),mantle(),cuffs(True),cuffs(False),*outfits(),*details(),clothes(folk=True),*liveries()])

@@ -183,6 +183,13 @@ static void effect(Mixer *m, const Game *g) {
     case RUSTLE:
         fx(m, S_TURF, 51 + v, .179f);
         break;
+    case TONGS: {
+        const Site *anvil = sites + SMITH;
+        float k = clamp(1 - dist(p->x - anvil->x, p->z - anvil->z) * .079f, 0, 1);
+        fx(m, S_STEEL, 61 + v, .169f * k);
+        fx(m, S_MALLET, 57 + v, .143f * k);
+        break;
+    }
     case LAND:
         fx(m, S_STEP, 53 + v, .263f);
         fx(m, S_TURF, 58 + v, .101f);

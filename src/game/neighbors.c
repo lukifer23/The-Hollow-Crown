@@ -1,0 +1,60 @@
+#include "game.h"
+
+// Where each resident looks when working. Only direction and gestures
+// change, so visitors can always reach the same person at the same place.
+static const float work[] = {
+    [KEEPER] = -1.018f, [SMITH] = 0,     [INNKEEPER] = 1.79f, [TRADER] = -1.41f, [SHEPHERD] = .61f,
+    [PIP] = 2.074f,     [SAGE] = -1.94f, [GUARD] = -.23f,     [HEALER] = 1.56f,  [STRANGER] = 1.14f,
+    [AMA] = 2.431f,     [ORLA] = 1.9f,   [NIM] = 2.84f,       [YARA] = 1.1f};
+
+// Time since the last impact. The rhythm leaves a space for Talla
+// to inspect the bar every third tap.
+int hammerBeat(int tick) {
+    int t = tick % 288;
+    return t >= 141 ? t - 141 : t >= 66 ? t - 66 : t;
+}
+
+void updateNeighbors(Game *g, bool place) {
+    const Save *p = &g->p;
+    for (int i = 0; i < RESIDENTS; i++) {
+        int id = actorSite(i);
+        const Site *s = sites + id;
+        Neighbor *n = g->folk + i;
+        float home = work[id];
+        if (place)
+            *n = (Neighbor){.facing = home};
+        if (p->area != s->area)
+            continue;
+        float x = p->x - s->x, z = p->z - s->z;
+        if (fabsf(x) > 33 || fabsf(z) > 33)
+            continue;
+        float d = dist(x, z);
+        if (n->welcome > 0)
+            --n->welcome;
+        if (d < 3.7f && !n->nearby) {
+            n->nearby = true;
+            if (!place)
+                n->welcome = 94;
+        }
+        if (d > 5.6f)
+            n->nearby = false;
+        float look = clamp((8.68f - d) * .31f, 0, 1);
+        float body = clamp((3.72f - d) * .865f, 0, 1);
+        float goal = d < .001f ? n->facing : look > 0 ? atan2f(x, z) : home;
+        float turn = body > .316f ? goal : home;
+        float k = place ? 1 : clamp(n->attention + .49f, .49f, 1);
+        if (id == SMITH && !place && n->attention < .72f)
+            turn = home;
+        n->attention = place ? body : n->attention + clamp(body - n->attention, -.027f, .035f);
+        float change = remainderf(turn - n->facing, 2 * PI);
+        n->facing = remainderf(
+            n->facing + (place ? change : clamp(change * .214f, -.112f * k, .112f * k)), 2 * PI);
+        // A passer-by outside peripheral vision won't snap a reader's neck around.
+        float side = remainderf(goal - n->facing, 2 * PI);
+        float glance = clamp(side, -.69f, .69f) * look * clamp((2.48f - fabsf(side)) * 1.74f, 0, 1);
+        n->glance += place ? glance : clamp(glance - n->glance, -.087f, .087f);
+        if (id == SMITH && !place && d < 12.6f && g->page == PLAY && !g->sound &&
+            n->attention < .055f && fabsf(n->facing) < .035f && !hammerBeat(g->tick))
+            g->sound = TONGS;
+    }
+}

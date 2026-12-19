@@ -45,6 +45,9 @@ $(COUNTRY_MAPS): build/%.bin: tools/countryside.py build/survey
 	python3 tools/countryside.py $*
 build/people.h: tools/tailor.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
 	python3 tools/tailor.py
+build/workshop.h: tools/workshop.py tools/sculpt.py
+	python3 tools/workshop.py
+build/native/src/render/occupation.o build/san/src/render/occupation.o build/cross/src/render/occupation.o: build/workshop.h
 build/rook.h: tools/rook.py tools/sculpt.py
 	python3 tools/rook.py
 build/native/src/render/rook.o build/san/src/render/rook.o build/cross/src/render/rook.o: build/rook.h
@@ -144,5 +147,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/gloves.h build/captain.h build/rook.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: music desktop headless tekko debug test emulate package benchmark trace clean capture tour

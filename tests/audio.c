@@ -42,6 +42,23 @@ static void soundChecks(void) {
     assert(listenTo(&g).theme == M_PARADE);
     g.fight.conflict = 0;
     g.p.area = FIELD;
+    // Tap on the near side of the anvil, across the square and out of earshot.
+    g.sound = TONGS;
+    g.p.x = sites[SMITH].x;
+    g.p.z = sites[SMITH].z;
+    mixInit(&a);
+    mixGame(&a, &g);
+    assert(a.voices[MUSIC_VOICES].gain > .15f && a.voices[MUSIC_VOICES + 1].left);
+    g.p.x += 8;
+    mixInit(&b);
+    mixGame(&b, &g);
+    assert(b.voices[MUSIC_VOICES].gain > .04f && b.voices[MUSIC_VOICES].gain < .08f);
+    g.p.z += 11;
+    mixInit(&b);
+    mixGame(&b, &g);
+    assert(!b.voices[MUSIC_VOICES].left);
+    g.p.x = 0;
+    g.p.z = 28;
     g.page = CARILLON;
     assert(listenTo(&g).music == 0);
     int16_t samples[8192], other[8192];
@@ -82,7 +99,7 @@ static void soundChecks(void) {
     g.opt.music = g.opt.effects = 10;
     mixInit(&b);
     for (int i = 0; i < 320; i++) {
-        g.sound = 1 + i % LAND;
+        g.sound = 1 + i % TONGS;
         g.p.area = i % AREAS;
         mixGame(&b, &g);
         mixFrames(&b, samples, 17 + i % 11);

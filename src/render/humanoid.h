@@ -43,7 +43,8 @@ typedef struct {
 typedef struct {
     float stride, phase, speed, lift, roll, lean, turn, look, breath;
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
-    float gesture, evadeAge;
+    float gesture, evadeAge, work, welcome, swing;
+    int beat;
     float brace, ready, link, plant, closeGuard;
     float gather, previous, soar, spring;
     int form, age;
@@ -73,6 +74,9 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose pose);
 void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V target, V pole,
               float length);
 void reachHand(Joint *j, int k, V target, V pole, float wrist);
+void occupation(const Game *g, Pose *pose);
+bool workHand(Joint *j, const Pose *p, int side);
+void toolsInHand(const Rig *r, const Pose *p, bool detailed);
 void poseArms(Joint *j, const Pose *p, float step);
 void carryWeapon(Pose *p, const Game *g);
 void wield(Pose *pose);

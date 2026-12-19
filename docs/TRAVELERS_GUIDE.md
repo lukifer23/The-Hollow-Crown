@@ -6,7 +6,17 @@ Pick an empty slot. You can turn your traveler with the shoulders and see the de
 
 Orrin is the man in blue at the bell. Look to the right for Talla by the anvil, just past Vico's striped awning. Ask her for equipment. She gives you all three weapons. There are no classes, so try each one.
 
+Listen for three uneven taps, then a rest. That's Talla checking the bar on the anvil. Walk up to her at any time. She'll put the hammer down when you get close.
+
 ![Talla](shots/talla.png)
+
+### A game on the way to the bridge
+
+Find a little bird with turning wings, two cups of tea and a book tied with a blue ribbon. Check the hands of the people along the road. Try watching from four or five steps away. Walk closer and they'll turn to greet you.
+
+Fen watches the north bank through a spyglass. Look back from the first boards of the bridge.
+
+![Fen with the spyglass](shots/spyglass.png)
 
 ## Three things to try before crossing the bridge
 

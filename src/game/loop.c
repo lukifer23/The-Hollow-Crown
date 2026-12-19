@@ -48,6 +48,7 @@ void resume(Game *g, Save p) {
         g->p.z = -5.63f;
     }
     placeWildlife(g);
+    updateNeighbors(g, true);
     g->target = nearest(g);
     follow(g);
     updateCamera(g, true);
@@ -421,5 +422,6 @@ void step(Game *g, Cmd c) {
     if (p->area != previousArea)
         g->target = nearest(g);
     follow(g);
+    updateNeighbors(g, false);
     updateCamera(g, p->area != previousArea);
 }
