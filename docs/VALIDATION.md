@@ -18,3 +18,19 @@ Full story preview executable SHA-256 744406beea29cae228bf5fbb162ada288bc88d52c5
 * Headless route runs new game and continue in separate processes. It uses movement input, not warps. Unit fixtures separately seed inventory and combat cases. GCC ASan and UBSan passed, including 110000 simulation steps. ARM headless replay passed under qemu-arm-static with assertions enabled. No emulated GPU test.
 * Desktop full route matched the handheld flags. Offscreen NVIDIA 480 wide unpaced median/p95/p99/max 0.132/0.166/0.203/1.805 ms. These are asynchronous host submission intervals without display sync. They cannot predict handheld performance.
 * F12 captures the current framebuffer. tools/record.sh runs the scripted adventure as silent video at simulation speed. Review found a bridge culled with the village and foliage blocking the camera. Landmarks now have a separate draw range and obstructing tree spans are skipped. More contact and clipping review is needed.
+
+## Current 0.1 preview after guardian and UI changes
+
+Executable SHA-256 25d236b972cc5ab08fe7de9cf3f5fe043273a2d1bca5f584d260886618ddb251. Standalone folder verified before launch. [On-card CSV](../benchmarks/first-light-01.csv) has 1553 rows from the updated command route. The replay separately reopens the latest bank and requires the expected quest flags, 61 coins, 180 XP and one stored tea. It passed and returned to the launcher. A separate interactive launch opened the dedicated directory, pad and ALSA, and logged its first frame at 1824.03 ms. Physical controls, sound quality and panel appearance still require a human.
+
+| Phase | Frames | median ms | p95 | p99 | worst |
+|---|---:|---:|---:|---:|---:|
+| Play |1447|18.139|18.291|19.175|36.144|
+| Transition |30|18.127|36.068|36.372|36.372|
+| Menu |75|18.136|18.940|37.100|37.100|
+
+First frame after SDL init 1813.33 ms. Peak 18576 KiB. Median play simulation 0.225 ms, drawing 4.678 ms, swap 12.942 ms. Worst save 12.776 ms in this run. Test logs show an inaccurate device clock, so use generation numbers and monotonic timers. These are short, scripted samples on one console.
+
+Desktop paced offscreen with affinity 0,1 and 480 width measured 18.139/18.140/18.382/19.248 ms play median/p95/p99/worst. Desktop peak was 135564 KiB. These measurements reflect the imposed 55.13 Hz cap. The virtual SDL pad passed edge, stick and trigger tests. Visual regression tests sample the deck and player colors on approach to the tower. Additional fixtures passed Reed's noncombat quest, the second dragon choice, changing decor and jumping the guardian pulse.
+
+The graphical ASan run on the NVIDIA offscreen backend reported 1822 bytes in seven allocations at exit. A separate minimal SDL window and context lifecycle with no game code reproduced both direct allocation sizes and the same total. A Wayland diagnostic with D-Bus disabled still reported 128 bytes. No graphical leak-free claim. Headless ASan/UBSan passed. There has been no destructive power-loss test.

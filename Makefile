@@ -1,4 +1,4 @@
-CFLAGS=-std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Ibuild -Wall -Wextra -Wno-misleading-indentation
+CFLAGS=-std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Ibuild -Wall -Wextra
 CORE=$(wildcard src/game/*.c) src/platform/save.c
 ALL=$(wildcard src/*/*.c) src/render/assets.S
 HEAD=$(wildcard src/*/*.h)
@@ -18,7 +18,10 @@ build/arm/crown: $(ALL) $(HEAD) build/width.h tools/abi.sh Makefile
 headless: build/adventure
 build/adventure: $(CORE) $(HEAD) tests/adventure.c
 	$(CC) $(CFLAGS) -O2 $(CORE) tests/adventure.c -lm -o $@
-test: headless
+test: trace desktop
+	$(CC) $(CFLAGS) -Isrc/platform -O2 $(CORE) src/platform/input.c tests/pad.c $(SDL) -lm -o build/pad
+	build/pad
+	python3 tests/graphics.py
 	bash tests/run.sh build/adventure
 	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(CORE) tests/adventure.c -lm -o build/sanitize
 	bash tests/run.sh build/sanitize
@@ -34,5 +37,5 @@ benchmark: desktop trace
 capture: desktop trace
 	bash tools/record.sh
 clean:
-	rm -f build/{crown,adventure,debug,width.h,sky.bin,type.bin,arm/crown}
+	rm -f build/crown build/adventure build/debug build/width.h build/sky.bin build/type.bin build/arm/crown
 .PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture
