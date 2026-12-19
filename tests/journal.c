@@ -91,6 +91,9 @@ void journalChecks(void) {
             assert(landmarks[k].flag != l.flag && landmarks[k].site != l.site);
         p.x = sites[l.site].x;
         p.z = sites[l.site].z;
+        if (solid(FIELD, p.x, p.z, .32f))
+            p.z -= 1.2f;
+        assert(!solid(FIELD, p.x, p.z, .32f));
         resume(&g, p);
         chart(&g);
         assert((g.p.discoveries & l.flag) && discovered(&g.p) == 1);

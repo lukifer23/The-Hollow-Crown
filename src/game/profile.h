@@ -45,7 +45,8 @@
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \
-    F(2, steady, 1)
+    F(2, steady, 1)        \
+    F(3, firstPerson, 1)
 
 // clang-format on
 #define DECLARE_VALUE(n, m) int n;

@@ -77,7 +77,7 @@ int nearest(Game *g) {
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
-        if (d < best && clear(p.area, p.x, p.z, s.x, s.z)) {
+        if (d < best && visibleSite(p.x, p.z, i)) {
             id = i;
             best = d;
         }

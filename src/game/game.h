@@ -141,6 +141,11 @@ typedef struct {
     float axes[6];
 } PadState;
 typedef struct {
+    float x, y, z, arm;
+} Camera;
+typedef struct {
+    Camera view;
+    bool tired;
     PadState pad;
     int skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer;
@@ -165,10 +170,17 @@ void train(Game *g, int skill, int amount);
 void chart(Game *g);
 void journalInput(Game *g, Cmd c);
 float ground(float x, float z);
+float surface(int area, float x, float z);
+bool cameraBlocked(int area, float x, float z, float height);
+bool visibleSite(float x, float z, int site);
 float road(float z);
 bool solid(int area, float x, float z, float r);
 bool clear(int area, float x, float z, float u, float v);
 void world(void);
+void updateCamera(Game *g, bool snap);
+bool occupied(int area, float x, float z, float radius);
+void slide(int area, float *x, float *z, float dx, float dz, float radius);
+void moveTraveler(Game *g, float dx, float dz);
 void refreshSlots(Game *g);
 void init(Game *g);
 void resume(Game *g, Save s);

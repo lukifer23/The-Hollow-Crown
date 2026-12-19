@@ -119,10 +119,14 @@ static void hudPlay(Game *g) {
             rect(225, 88, 190 * e.hp / (p.area ? 145 : 60), 5, 0xe96452, 255);
         }
     }
+    if (g->opt.firstPerson || (!g->opt.assist && (p.weapon == BOW || p.weapon == STAFF))) {
+        rect(317, 238, 7, 5, INK, 170);
+        rect(319, 239, 3, 3, CREAM, 255);
+    }
     if (g->target >= 0) {
         panel(124, 401, 392, 44);
         label(-320, 411, 0, GOLD, "A   %s", sites[g->target].name);
-    } else if (g->tick < 420) {
+    } else if (g->tick < 420 && !(p.flags & HEARD)) {
         rect(96, 430, 448, 35, INK, 211);
         label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
     }
@@ -172,10 +176,10 @@ void hud(Game *g) {
         Settings s = g->opt;
         panel(88, 16, 464, 448);
         label(-320, 25, 1, GOLD, "Settings");
-        const char *keys[] = {"Difficulty",  "Guidance",        "Aim assist",
-                              "Look speed",  "Invert vertical", "Master volume",
-                              "Music",       "Effects",         "3D width",
-                              "Performance", "Stick dead zone", "Steady camera"};
+        const char *keys[] = {
+            "Difficulty",      "Guidance",      "Aim assist", "Look speed", "Invert vertical",
+            "Master volume",   "Music",         "Effects",    "3D width",   "Performance",
+            "Stick dead zone", "Steady camera", "View"};
         const char *modes[] = {"Story", "Adventure", "Legend"};
         int vals[] = {0,
                       s.guide,
@@ -188,13 +192,15 @@ void hud(Game *g) {
                       resolution[s.res],
                       s.stats,
                       deadPercent(s.deadzone),
-                      s.steady};
+                      s.steady,
+                      s.firstPerson};
         for (int i = 0; i < COUNT(keys); i++) {
-            row(g, i, 104, 63 + 30 * i, 432, keys[i]);
+            row(g, i, 104, 55 + 29 * i, 432, keys[i]);
             char b[22];
             snprintf(b, sizeof b, "%d%s", vals[i], i == 10 ? "%" : "");
-            label(393, 66 + 30 * i, 0, TEAL, "%s",
-                  !i                                                ? modes[s.mode]
+            label(364, 58 + 29 * i, 0, TEAL, "%s",
+                  !i        ? modes[s.mode]
+                  : i == 12 ? (s.firstPerson ? "First person" : "Shoulder")
                   : i == 1 || i == 2 || i == 4 || i == 9 || i == 11 ? vals[i] ? "On" : "Off"
                                                                     : b);
         }
@@ -281,9 +287,10 @@ void hud(Game *g) {
         break;
     }
     }
-    if (g->notice && g->page != TALK) {
-        rect(62, 144, 516, 38, INK, 241);
-        label(-320, 151, 0, GOLD, "%s", g->msg);
+    if (g->notice && (g->page == PLAY || g->page == PAUSE || g->page == TITLE)) {
+        int y = g->page == PLAY ? (p.area == VAULT ? 302 : 110) : 144;
+        rect(62, y, 516, 38, INK, 238);
+        label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }
     if (g->opt.stats && g->page == PLAY) {
         rect(6, 106, 315, 125, INK, 222);

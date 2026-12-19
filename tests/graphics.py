@@ -9,9 +9,9 @@ for name, im in views.items():
     assert im.size==(640,480)
     if name in ("bridge","tower","guardian"):
         # Teal cloak should remain visible below the center of the viewport.
-        torso=iter(im.crop((295,245,345,323)).tobytes())
+        torso=iter(im.crop((240,245,290,323)).tobytes())
         assert sum(g>75 and g>r*1.6 and b>r*1.6 for r,g,b in zip(torso,torso,torso))>900, name+' traveler occluded'
     if name=="bridge":
-        left=iter(im.crop((224,300,270,369)).tobytes())
-        assert sum(r>110 and r>g*1.32 and b<g for r,g,b in zip(left,left,left))>1300, 'bridge missing'
+        left=iter(im.crop((315,300,347,369)).tobytes())
+        assert sum(r>110 and r>g*1.32 and b<g for r,g,b in zip(left,left,left))>1050, 'bridge missing'
 print('PASS rendered bell investigation, bridge, guardian, choice and homecoming')

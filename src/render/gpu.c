@@ -8,19 +8,19 @@
     F(CreateShader)                                                                                \
     F(ShaderSource)                                                                                \
     F(CompileShader)                                                                               \
-    F(GetShaderiv) F(GetShaderInfoLog) F(CreateProgram) F(AttachShader) F(BindAttribLocation)      \
-        F(LinkProgram) F(GetProgramiv) F(DeleteShader) F(UseProgram) F(GetUniformLocation)         \
-            F(Uniform4f) F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError)       \
-                F(GenBuffers) F(BindBuffer) F(BufferData) F(GenTextures) F(BindTexture)            \
-                    F(TexImage2D) F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer)           \
-                        F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer)            \
-                            F(RenderbufferStorage) F(FramebufferRenderbuffer)                      \
-                                F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear)       \
-                                    F(Enable) F(Disable) F(EnableVertexAttribArray)                \
-                                        F(VertexAttribPointer) F(DrawArrays) F(BlendFunc)          \
-                                            F(ReadPixels) F(DeleteProgram) F(DeleteBuffers)        \
-                                                F(DeleteTextures) F(DeleteFramebuffers)            \
-                                                    F(DeleteRenderbuffers)
+    F(GetShaderiv)                                                                                 \
+    F(GetShaderInfoLog) F(CreateProgram) F(AttachShader) F(BindAttribLocation) F(LinkProgram)      \
+        F(GetProgramiv) F(DeleteShader) F(UseProgram) F(GetUniformLocation) F(Uniform4f)           \
+            F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers)      \
+                F(BindBuffer) F(BufferData) F(GenTextures) F(BindTexture) F(TexImage2D)            \
+                    F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) \
+                        F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)             \
+                            F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport)       \
+                                F(ClearColor) F(Clear) F(Enable) F(Disable)                        \
+                                    F(EnableVertexAttribArray) F(VertexAttribPointer)              \
+                                        F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram)  \
+                                            F(DeleteBuffers) F(DeleteTextures)                     \
+                                                F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
 extern unsigned char sky[], sheet[];
@@ -328,7 +328,8 @@ void frame(Game *g) {
         for (int i = 0; i < spanCount && skips < COUNT(skip); i++) {
             Tree t = trees[spans[i].id];
             float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
-            if (t.kind != 4 && d > -2.6f && d < 4.35f && fabsf(x * c - z * s) < 2.22f * t.size)
+            if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
+                fabsf(x * c - z * s) < .42f + 2.28f * t.size)
                 skip[skips++] = spans[i];
         }
     if (!a)

@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Ibuil
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/journal.c
+CHECKS := tests/adventure.c tests/journal.c tests/reach.c
 ALL := $(wildcard src/*/*.c)
 ART := build/width.h build/type.bin build/sky.bin
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)

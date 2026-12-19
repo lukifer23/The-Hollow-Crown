@@ -1,0 +1,80 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+#include "game.h"
+#include <assert.h>
+
+// Search connected free ground in 50 cm steps. Proximity alone isn't
+// enough. A real player must be able to select each site from there.
+enum { WIDTH = 256, POINTS = WIDTH * WIDTH };
+static uint8_t seen[POINTS];
+static int queue[POINTS];
+static void flood(int area, int startZ) {
+    int centerZ = area == FIELD ? 25 : 0;
+    int head = 0, tail = 0;
+    memset(seen, 0, sizeof seen);
+    int start = (WIDTH / 2 + 2 * (startZ - centerZ)) * WIDTH + WIDTH / 2;
+    seen[start] = 1;
+    queue[tail++] = start;
+    Game g = {0};
+    g.p.area = area;
+    bool reached[SITES] = {0};
+    static const int dir[] = {-1, 1, -WIDTH, WIDTH};
+    while (head < tail) {
+        int q = queue[head++];
+        float x = (q % WIDTH - WIDTH / 2) * .5f, z = (q / WIDTH - WIDTH / 2) * .5f + centerZ;
+        g.p.x = x;
+        g.p.z = z;
+        int site = nearest(&g);
+        if (site >= 0)
+            reached[site] = true;
+        for (int i = 0; i < 4; i++) {
+            int next = q + dir[i];
+            if (next < 0 || next >= POINTS || seen[next])
+                continue;
+            float u = (next % WIDTH - WIDTH / 2) * .5f,
+                  v = (next / WIDTH - WIDTH / 2) * .5f + centerZ;
+            if (fabsf(u - x) > .5f || solid(area, u, v, .32f) || occupied(area, u, v, .32f) ||
+                solid(area, (x + u) * .5f, (z + v) * .5f, .32f))
+                continue;
+            seen[next] = true;
+            queue[tail++] = next;
+        }
+    }
+    for (int i = 0; i < SITES; i++) {
+        if (sites[i].area == area && !reached[i]) {
+            fprintf(stderr, "No route to %s in area %d\n", sites[i].name, area);
+            assert(reached[i]);
+        }
+    }
+}
+
+void reachChecks(void) {
+    flood(FIELD, -27);
+    flood(VAULT, -10);
+    flood(HOME, -2);
+    flood(INN, -2);
+    assert(solid(VAULT, 0, 11, .32f) && solid(VAULT, 4, -3, .32f) && solid(HOME, -3, 2, .32f));
+    assert(visibleSite(0, 8.6f, NEST) && visibleSite(-1.4, 2, BED));
+    assert(!clear(HOME, 1, 2, 4.1, 2));
+    assert(surface(FIELD, 0, 28) == .08f);
+    Game g = {0};
+    resume(&g, (Save){.hp = 100, .area = HOME, .x = 0, .z = -3.8f});
+    assert(g.view.arm < 1.05f && g.view.z > -4.8f);
+    float before = g.view.arm;
+    step(&g, (Cmd){.z = 1});
+    assert(g.view.arm >= before && g.view.arm - before < .17f);
+    for (int i = 0; i < 400; i++) {
+        step(&g, (Cmd){.turn = .57f, .z = .55f, .tilt = .8f * cosf(i * .1f)});
+        assert(!cameraBlocked(HOME, g.view.x, g.view.z, g.view.y));
+        assert(g.view.arm <= 4.46f && g.view.arm >= 0);
+    }
+    g.opt.firstPerson = 1;
+    step(&g, (Cmd){0});
+    assert(!g.view.arm && g.view.x == g.p.x && g.view.z == g.p.z);
+    resume(&g, (Save){.hp = 100, .x = .7f, .z = -5});
+    for (int i = 0; i < 60; i++)
+        step(&g, (Cmd){.z = 1});
+    assert(!occupied(FIELD, g.p.x, g.p.z, .31f) && nearest(&g) == KEEPER && g.p.z < -2.6f);
+    printf("PASS connected routes to %d interaction sites, collision and camera\n", SITES);
+}

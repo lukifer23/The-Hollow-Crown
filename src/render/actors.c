@@ -13,9 +13,6 @@ static V at(float x, float y, float z) {
 static void part(float x, float y, float z, float X, float Y, float Z, float r, float t, Color c) {
     limb(at(x, y, z), at(X, Y, Z), r, t, 6, c);
 }
-static float floorY(int a, float x, float z) {
-    return a ? 0 : fabsf(z - 28) < 4 ? .08f : ground(x, z);
-}
 static void person(Color coat, int id, float stride, float swing, int equip) {
     Color boot = 0x382635,
           hair = id == KEEPER ? 0xd6d1b7
@@ -125,35 +122,26 @@ static void sparkle(V pos, float t, float r, Color col) {
 void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
-    float t = g->tick * DT, gy = floorY(a, p.x, p.z);
+    float t = g->tick * DT, gy = surface(a, p.x, p.z);
     day = a ? 1 : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     yaw = p.yaw;
     pitch = g->pitch;
-    float s = sinf(yaw), c = cosf(yaw);
-    eye = (V){p.x, gy + 1.4f + g->y * (g->opt.steady ? .06f : .64f), p.z};
-    for (float d = .16; d < 4.5; d += .14) {
-        float x = p.x - s * d, z = p.z - c * d;
-        if (solid(a, x, z, .12))
-            break;
-        eye = (V){x,
-                  fmaxf(floorY(a, x, z) + .4,
-                        gy + 1.46f + g->y * (g->opt.steady ? .06f : .64f) + d * tanf(pitch)),
-                  z};
-    }
+    eye = (V){g->view.x, g->view.y, g->view.z};
     if (g->page == TITLE) {
         eye = (V){2.4, 5.6, -23};
         yaw = -.085;
         pitch = .17;
     }
+    float facing = g->face;
     if (g->page == CREATE) {
         eye = (V){1.14, 1.74, -29.7};
         yaw = 0;
         pitch = .25;
-        g->face = PI - .44f;
+        facing = PI - .44f;
     }
     if (dist(eye.x - p.x, eye.z - p.z) > 1.15) {
         taper(p.x, gy + .03, p.z, .51, .51, .01, 9, 0x745c50);
-        pivot(p.x, gy + g->y + (g->dodge ? -.24 : 0), p.z, g->face);
+        pivot(p.x, gy + g->y + (g->dodge ? -.24 : 0), p.z, facing);
         person(coats[p.coat], -1, g->moving ? sinf(g->walk) : 0,
                g->attack ? sinf(PI * g->attack / 16) : 0, g->attack ? g->attackId : p.weapon);
         if (g->shield) {
@@ -167,7 +155,7 @@ void scene(Game *g) {
         Site b = sites[i];
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44)
             continue;
-        float x = b.x, z = b.z, y = floorY(a, x, z);
+        float x = b.x, z = b.z, y = surface(a, x, z);
         if (i < TRACK) {
             pivot(x, y, z, atan2f(p.x - x, p.z - z));
             person(b.color, i, .035f * sinf(t + i), 0, 0);
@@ -208,7 +196,7 @@ void scene(Game *g) {
     if (a < 2) {
         Enemy e = g->enemy[a];
         if (e.hp > 0 && dist(p.x - e.x, p.z - e.z) < 42) {
-            float y = floorY(a, e.x, e.z);
+            float y = surface(a, e.x, e.z);
             pivot(e.x, y, e.z, atan2f(p.x - e.x, p.z - e.z));
             beast(t * 8, a, e.flash ? 0xffffff : e.wind ? 0xff542d : a ? 0xe09c32 : 0x64607c);
             stats.actors++;
@@ -224,13 +212,13 @@ void scene(Game *g) {
                 for (int j = 0; j < 20; j++) {
                     float r = e.pulse ? 6.5 : a ? 3.6 : 2.5;
                     float x = e.x + r * sinf(j * PI / 10), z = e.z + r * cosf(j * PI / 10);
-                    taper(x, floorY(a, x, z) + .08, z, .15, 0, .26, 4, 0xff391b);
+                    taper(x, surface(a, x, z) + .08, z, .15, 0, .26, 4, 0xff391b);
                 }
         }
     }
     if (g->beam)
         limb((V){g->fromX, gy + 1.2, g->fromZ},
-             (V){g->boltX, floorY(a, g->boltX, g->boltZ) + 1, g->boltZ}, .08, .045, 5,
+             (V){g->boltX, surface(a, g->boltX, g->boltZ) + 1, g->boltZ}, .08, .045, 5,
              g->attackId == BOW ? 0xffda72 : 0x74ffff);
     if (a == HOME) {
         bool fest = p.flags & DECOR;
@@ -251,13 +239,28 @@ void scene(Game *g) {
         if (fest)
             sparkle((V){0, 1.4, 4}, t, 2, 0xffce52);
     }
-    if (a == VAULT && !(p.flags & HATCH))
-        sparkle((V){0, 1, 11}, t, .87, 0x89fff2);
+    if (a == VAULT) {
+        if (!(p.flags & HATCH)) {
+            float bob = .045f * sinf(t * 2);
+            taper(0, .8f + bob, 11, .57f, .72f, .8f, 9, 0x75fcee);
+            taper(0, 1.6f + bob, 11, .72f, .21f, .74f, 9, 0xffe6a3);
+            sparkle((V){0, 1, 11}, t, .87, 0x89fff2);
+        } else {
+            for (int j = 0; j < 8; j++) {
+                float u = j * PI / 4;
+                taper(.64f * sinf(u), .8, 11 + .64f * cosf(u), .22, 0, .22f + .16f * (j % 2), 5,
+                      0x75fcee);
+            }
+            pivot(1.32f, 1.f + .16f * sinf(t * 3), 11.25f, PI + .25f * sinf(1.8f * t));
+            beast(t * 5, 2, 0x259ca8);
+            stats.actors++;
+        }
+    }
     if (!a) {
         if (p.flags & REED) {
             float x = p.x + cosf(g->face) * 1.05, z = p.z - sinf(g->face) * 1.05;
             if (!solid(FIELD, x, z, .15))
-                rabbit(x, floorY(0, x, z), z, g->face, .17 * fabsf(sinf(g->walk)));
+                rabbit(x, surface(0, x, z), z, g->face, .17 * fabsf(sinf(g->walk)));
         }
         if (p.flags & BEACON) {
             sparkle((V){-3, 2.6, 1}, t, 1.3, 0xffdf66);
@@ -276,7 +279,7 @@ void scene(Game *g) {
                     j % 2 ? 0xec6850 : 0xffcc54);
         for (int i = 0; i < 6; i++) {
             float x = i * 2 - 7 + 1.35 * sinf(t * 1.6 + i), z = i % 2 ? 13 : -19,
-                  y = floorY(0, x, z) + fabsf(sinf(t * 4 + i)) * .22;
+                  y = surface(0, x, z) + fabsf(sinf(t * 4 + i)) * .22;
             rabbit(x, y, z, cosf(t * 1.6 + i) > 0 ? PI / 2 : -PI / 2, 0);
         }
         for (int i = 0; i < nhouses; i++) {

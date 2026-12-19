@@ -85,8 +85,7 @@ void chart(Game *g) {
         if (p->discoveries & l->flag)
             continue;
         const Site *site = sites + l->site;
-        if (dist(site->x - p->x, site->z - p->z) > 3.1f ||
-            !clear(FIELD, p->x, p->z, site->x, site->z))
+        if (dist(site->x - p->x, site->z - p->z) > 3.1f || !visibleSite(p->x, p->z, l->site))
             continue;
         p->discoveries |= l->flag;
         g->found = i;

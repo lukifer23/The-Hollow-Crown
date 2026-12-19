@@ -41,6 +41,7 @@ void resume(Game *g, Save p) {
                 .enemy = {{4, 46, (p.flags & WOOD) ? 0 : 60, 0, 0, 0, 0},
                           {0, 7, (p.flags & BOSS) ? 0 : 145, 0, 0, 0, 0}}};
     g->target = nearest(g);
+    updateCamera(g, true);
 }
 void refreshSlots(Game *g) {
     for (int i = 0; i < 3; i++) {
@@ -132,7 +133,7 @@ static void menu(Game *g, Cmd c) {
     int n = g->page == TITLE     ? 4
             : g->page == CREATE  ? 3
             : g->page == PAUSE   ? 6
-            : g->page == OPTIONS ? 12
+            : g->page == OPTIONS ? 13
             : g->page == CHOICE  ? 2
                                  : 1;
     int d = !!(h & DOWN) - !!(h & UP), lr = !!(h & RIGHT) - !!(h & LEFT);
@@ -156,12 +157,14 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     if (g->page == OPTIONS) {
-        int *values[] = {&g->opt.mode,   &g->opt.guide,  &g->opt.assist,   &g->opt.speed,
-                         &g->opt.invert, &g->opt.volume, &g->opt.music,    &g->opt.effects,
-                         &g->opt.res,    &g->opt.stats,  &g->opt.deadzone, &g->opt.steady};
-        int caps[] = {3, 2, 2, 9, 2, 11, 11, 11, 4, 2, 5, 2};
+        int *values[] = {&g->opt.mode,       &g->opt.guide,  &g->opt.assist,   &g->opt.speed,
+                         &g->opt.invert,     &g->opt.volume, &g->opt.music,    &g->opt.effects,
+                         &g->opt.res,        &g->opt.stats,  &g->opt.deadzone, &g->opt.steady,
+                         &g->opt.firstPerson};
+        int caps[] = {3, 2, 2, 9, 2, 11, 11, 11, 4, 2, 5, 2, 2};
         int *v = values[g->row], cap = caps[g->row];
         *v = (*v + cap + lr + !!(h & A)) % cap;
+        updateCamera(g, true);
         return;
     }
     if (!(h & A)) {
@@ -228,12 +231,6 @@ static void menu(Game *g, Cmd c) {
         g->page = PLAY;
         break;
     }
-}
-static void move(int area, float *x, float *z, float dx, float dz, float r) {
-    if (!solid(area, *x + dx, *z, r))
-        *x += dx;
-    if (!solid(area, *x, *z + dz, r))
-        *z += dz;
 }
 static void combat(Game *g, Cmd c) {
     Save *p = &g->p;
@@ -322,7 +319,7 @@ static void combat(Game *g, Cmd c) {
                 } else {
                     g->sound = HURT;
                     for (int i = 0; i < 5; i++)
-                        move(a, &p->x, &p->z, -dx * .10f / k, -dz * .10f / k, .32f);
+                        moveTraveler(g, -dx * .10f / k, -dz * .10f / k);
                 }
                 p->hp -= loss;
                 g->invul = 48;
@@ -348,11 +345,11 @@ static void combat(Game *g, Cmd c) {
         g->sound = ROAR;
     } else if (sight && d < (a ? 18 : 10)) {
         float v = (a ? 2.4f : 3.6f) * DT / k;
-        move(a, &e->x, &e->z, -dx * v, -dz * v, .35f);
+        slide(a, &e->x, &e->z, -dx * v, -dz * v, .35f);
     } else {
         float u = (a ? 0 : 4) + sinf(g->tick * .018f) * 1.6f - e->x, v = (a ? 7 : 46) - e->z;
         float m = fmaxf(1, dist(u, v));
-        move(a, &e->x, &e->z, u * DT / m, v * DT / m, .35f);
+        slide(a, &e->x, &e->z, u * DT / m, v * DT / m, .35f);
     }
 }
 void step(Game *g, Cmd c) {
@@ -427,15 +424,19 @@ void step(Game *g, Cmd c) {
         g->dashX = m > .1f ? x : -sinf(p->yaw);
         g->dashZ = m > .1f ? z : -cosf(p->yaw);
     }
+    if (g->energy >= 22 || !(c.held & SPRINT))
+        g->tired = false;
     float v = 4.4f;
     if (g->dodge) {
         g->dodge--;
         v = 10;
         x = g->dashX;
         z = g->dashZ;
-    } else if ((c.held & SPRINT) && m > .2f && g->energy > 1) {
+    } else if ((c.held & SPRINT) && m > .2f && g->energy > 1 && !g->tired) {
         v = 7.3f;
         g->energy -= .32f - .025f * rank(p, EXPLORING);
+        if (g->energy <= 1)
+            g->tired = true;
     } else
         g->energy = fminf(100, g->energy + .24f);
     g->mana = fminf(100, g->mana + .16f);
@@ -450,7 +451,7 @@ void step(Game *g, Cmd c) {
     if (g->y < 0)
         g->y = g->vy = 0;
     float ox = p->x, oz = p->z;
-    move(p->area, &p->x, &p->z, v * x * DT, v * z * DT, .32f);
+    moveTraveler(g, v * x * DT, v * z * DT);
     float len = dist(ox - p->x, oz - p->z);
     g->moving = len > .001f;
     float w = g->walk;
@@ -465,6 +466,10 @@ void step(Game *g, Cmd c) {
     chart(g);
     combat(g, c);
     g->target = nearest(g);
+    int previousArea = p->area;
     if ((c.hit & A) && g->target >= 0)
         interact(g, g->target);
+    if (p->area != previousArea)
+        g->target = nearest(g);
+    updateCamera(g, p->area != previousArea);
 }

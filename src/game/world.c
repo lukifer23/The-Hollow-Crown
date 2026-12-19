@@ -6,6 +6,37 @@ const House houses[] = {
 const int nhouses = COUNT(houses);
 Tree trees[500];
 int ntree;
+// Four-metre buckets keep local collision and line checks independent of
+// the number of trees in the valley. Zero is an empty list, IDs are 1-based.
+enum { BUCKETS = 32 };
+static int16_t bins[BUCKETS][BUCKETS], linkNext[COUNT(trees)];
+static int bucket(float v) {
+    return (int)clamp(floorf(v * .25f) + 16, 0, BUCKETS - 1);
+}
+static void indexTrees(void) {
+    memset(bins, 0, sizeof bins);
+    for (int i = 0; i < ntree; i++) {
+        Tree t = trees[i];
+        int16_t *b = &bins[bucket(t.x)][bucket(t.z - 25)];
+        linkNext[i] = *b;
+        *b = i + 1;
+    }
+}
+static bool treesBlock(float x, float z, float r, float height) {
+    float pad = 1.6f + r;
+    int i0 = bucket(x - pad), i1 = bucket(x + pad), j0 = bucket(z - pad - 25),
+        j1 = bucket(z + pad - 25);
+    for (int i = i0; i <= i1; i++)
+        for (int j = j0; j <= j1; j++)
+            for (int k = bins[i][j] - 1; k >= 0; k = linkNext[k] - 1) {
+                Tree t = trees[k];
+                float w = r + (t.kind == 4 ? 1.02f : .26f) * t.size;
+                float dx = x - t.x, dz = z - t.z;
+                if (dx * dx + dz * dz < w * w && (t.kind != 4 || height < 1.3f * t.size))
+                    return true;
+            }
+    return false;
+}
 static unsigned seed;
 static float rnd(void) {
     seed = seed * 1664525u + 1013904223u;
@@ -16,12 +47,32 @@ float road(float z) {
            : z < 31 ? 0
                     : 8 * clamp((z - 31) / 36, 0, 1) + 3 * sinf((z - 31) * .17f);
 }
-float ground(float x, float z) {
+static float heightAt(float x, float z) {
     float h = clamp((fabsf(x) - 15) * .08f, 0, 1) * (1.5f + sinf(x * .16f) + sinf(z * .24f)) +
               clamp((z - 33) * .09f, 0, 1) * (2 + .8f * sinf(x * .22f) + .6f * cosf(z * .3f));
     return h * clamp((fabsf(z - 28) - 4) / 6, 0, 1) - 1.2f * clamp((4 - fabsf(z - 28)) / 2, 0, 1) +
            clamp((dist(x, z - 25) - 53) * .49f, 0, 16);
 }
+// Match the diagonal used by terrain(), including on sloped ground.
+float ground(float x, float z) {
+    float u = floorf(x * .5f) * 2, v = floorf(z * .5f) * 2;
+    float a = (x - u) * .5f, b = (z - v) * .5f;
+    float h0 = heightAt(u, v);
+    if (a == 0 && b == 0)
+        return h0;
+    float h1 = heightAt(u + 2, v + 2);
+    if (a > b)
+        return h0 * (1 - a) + heightAt(u + 2, v) * (a - b) + h1 * b;
+    return h0 * (1 - b) + heightAt(u, v + 2) * (b - a) + h1 * a;
+}
+float surface(int area, float x, float z) {
+    if (area)
+        return 0;
+    if (fabsf(z - 28) < 4 && fabsf(x) < 2.05f)
+        return .08f;
+    return ground(x, z);
+}
+
 static bool box(float x, float z, float a, float b, float w, float d, float r) {
     return fabsf(x - a) < w + r && fabsf(z - b) < d + r;
 }
@@ -51,31 +102,68 @@ void world(void) {
         if (ok)
             trees[ntree++] = (Tree){x, z, .65f + rnd() * .8f, (int)(rnd() * 5)};
     }
+    indexTrees();
 }
-bool solid(int area, float x, float z, float r) {
+
+// Low furniture stops feet, not a view over the top. A zero depth
+// denotes a round footprint. Site IDs allow reaching the object itself.
+typedef struct {
+    int area, site;
+    float x, z, w, d, h;
+} Fixture;
+static const Fixture fixtures[] = {{FIELD, -1, 7.7, 2.6, 1.5f, .74f, 1.1f},
+                                   {FIELD, CHEST, -15, 48, .74f, .45f, .8f},
+                                   {FIELD, LANTERN, -21, 19, .42f, 0, 2.2f},
+                                   {INN, HEARTH, 0, 4, 1.8f, .61f, 4},
+                                   {INN, HEARTH, 0, 3, .72f, 0, 1.55f},
+                                   {HOME, BED, -3, 2, 1, 1.65f, .85f},
+                                   {HOME, STORE, 3, 2, .72f, .42f, 2},
+                                   {HOME, -1, -2.65f, 4.35f, 1.66f, .32f, 1.25f},
+                                   {HOME, -1, 2.65f, 4.35f, 1.66f, .32f, 1.25f},
+                                   {VAULT, NEST, 0, 11, 1.68f, 0, 2.38f},
+                                   {VAULT, SUN, 4, -3, .69f, 0, 1.1f},
+                                   {VAULT, MOON, -4, -3, .69f, 0, 1.1f},
+                                   {VAULT, STAR, 0, 0, .69f, 0, 1.1f}};
+static bool blocked(int area, float x, float z, float r, float height, int except) {
     if (area) {
         if (fabsf(x) > (area == VAULT ? 8 : 5) - r || fabsf(z) > (area == VAULT ? 14 : 5) - r)
             return true;
         if (area == VAULT && fabsf(fabsf(x) - 6) < .6f + r && fabsf(fabsf(z) - 5) < .6f + r)
             return true;
-        return false;
+    } else {
+        if (dist(x, z - 25) > 59 - r || buildings(x, z, r) ||
+            (height < 1.1f && fabsf(z - 28) < 3.5f + r && fabsf(x) > 2.05f - r) ||
+            treesBlock(x, z, r, height))
+            return true;
     }
-    if (dist(x, z - 25) > 59 - r || buildings(x, z, r) ||
-        (fabsf(z - 28) < 3.5f + r && fabsf(x) > 2.05f - r))
-        return true;
-    for (int i = 0; i < ntree; i++) {
-        Tree t = trees[i];
-        if (fabsf(t.x - x) < 2 && dist(t.x - x, t.z - z) < r + (t.kind == 4 ? .8f : .24f) * t.size)
+    for (int i = 0; i < COUNT(fixtures); i++) {
+        const Fixture *f = fixtures + i;
+        if (f->area != area || height > f->h || f->site == except)
+            continue;
+        if (f->d > 0 ? box(x, z, f->x, f->z, f->w, f->d, r) : dist(x - f->x, z - f->z) < r + f->w)
             return true;
     }
     return false;
 }
-bool clear(int a, float x, float z, float u, float v) {
-    int n = (int)(dist(u - x, v - z) * 4) + 1;
+bool solid(int area, float x, float z, float r) {
+    return blocked(area, x, z, r, 0, -2);
+}
+bool cameraBlocked(int area, float x, float z, float height) {
+    return blocked(area, x, z, .25f, height, -2);
+}
+static bool sightline(int area, float x, float z, float u, float v, int except) {
+    int n = (int)(dist(u - x, v - z) * 5) + 1;
     for (int i = 1; i < n; i++)
-        if (solid(a, x + (u - x) * i / n, z + (v - z) * i / n, .03f))
+        if (blocked(area, x + (u - x) * i / n, z + (v - z) * i / n, .035f, 1.15f, except))
             return false;
     return true;
+}
+bool clear(int a, float x, float z, float u, float v) {
+    return sightline(a, x, z, u, v, -2);
+}
+bool visibleSite(float x, float z, int site) {
+    const Site *s = sites + site;
+    return sightline(s->area, x, z, s->x, s->z, site);
 }
 
 // When a later edition adds scenery to an old resting place, nudge the

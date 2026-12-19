@@ -23,6 +23,7 @@ SCREENS = {
     "pad": PAUSED + [UP, UP, A],
     "help": PAUSED + [DOWN, A],
     "settings": PAUSED + [DOWN, DOWN, DOWN, A],
+    "first": PAUSED + [DOWN, DOWN, DOWN, A, UP, A, B, B],
 }
 
 

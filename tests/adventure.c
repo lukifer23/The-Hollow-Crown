@@ -144,26 +144,29 @@ static void finish(void) {
     use(TOWER);
     mark("vault");
     assert(g.p.area == VAULT);
-    go(4, -3);
+    go(4, -4.3);
     use(SUN);
     assert(!g.p.puzzle);
-    go(-4, -3);
+    go(-4, -4.3);
     use(MOON);
-    go(0, 0);
+    go(0, -1.38);
     use(STAR);
     mark("clock");
-    go(4, -3);
+    go(4, -4.3);
     use(SUN);
     assert(g.p.puzzle == 3);
+    go(2.15, -4.34);
     go(2, 1);
     fight(1);
-    go(0, 11);
+    go(0, 8.65);
     use(NEST);
     assert(g.page == CHOICE);
     mark("nest");
     press(A);
     mark("cinder");
     assert(g.p.flags & COMPANION);
+    go(-2, 2);
+    go(-2, -3);
     go(0, -12);
     use(EXIT);
     mark("hill");
@@ -183,11 +186,11 @@ static void finish(void) {
     use(COTTAGE);
     mark("home");
     assert(g.p.area == HOME);
-    go(3, 2);
+    go(1.53, 1.68);
     use(STORE);
     press(A);
     assert(g.p.stored == 1);
-    go(-3, 2);
+    go(-1.49, 1.68);
     use(BED);
     assert(g.p.clock < 6);
     go(0, -4);
@@ -204,7 +207,7 @@ static void more(void) {
     use(HERB2);
     go(0, -4);
     go(0, 19);
-    go(-3, 19);
+    go(-2.2, 19);
     use(SHEPHERD);
     assert(g.p.flags & FAVOR);
     go(-10, 21);
@@ -213,10 +216,11 @@ static void more(void) {
     go(-14, 17);
     use(HERB3);
     assert(g.p.herbs == 2);
-    go(-21, 19);
+    go(-19.8, 19);
     use(LANTERN);
     use(LANTERN);
     assert(g.p.gold == 28 && g.p.flags & BEACON);
+    go(-14,17);
     go(-10, 21);
     go(0, 20);
     go(0, 0);
@@ -225,11 +229,13 @@ static void more(void) {
     assert(g.p.hp > 80);
     // Visit the vault before Orrin and choose the second ending.
     resume(&g,
-           (Save){.hp = 100, .area = VAULT, .x = 0, .z = 11, .puzzle = 3, .flags = BOSS | OPEN});
+           (Save){.hp = 100, .area = VAULT, .x = 0, .z = 8.68, .puzzle = 3, .flags = BOSS | OPEN});
     use(NEST);
     press(DOWN);
     press(A);
     assert((g.p.flags & HATCH) && !(g.p.flags & COMPANION));
+    go(-2, 2);
+    go(-2, -3);
     go(0, -12);
     use(EXIT);
     assert(goal(&g)->site == KEEPER);
@@ -258,6 +264,7 @@ static void more(void) {
     assert(!(g.p.flags & DECOR));
 }
 void journalChecks(void);
+void reachChecks(void);
 static void unit(void) {
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
@@ -268,7 +275,13 @@ static void unit(void) {
     assert(!clear(FIELD, 10, -18, 10, -7));
     for (int i = 0; i < SITES; i++) {
         Site s = sites[i];
-        if (!s.name || solid(s.area, s.x, s.z, .32)) {
+        bool accessible = false;
+        for (int j = 0; j < 32; j++) {
+            float x = s.x + 2.25f * sinf(j * PI / 16), z = s.z + 2.25f * cosf(j * PI / 16);
+            if (!solid(s.area, x, z, .32f) && visibleSite(x, z, i))
+                accessible = true;
+        }
+        if (!s.name || !accessible) {
             fprintf(stderr, "Invalid site %d\n", i);
             abort();
         }
@@ -322,18 +335,19 @@ static void unit(void) {
     assert(g.p.fish == 1);
     go(0, 20);
     go(0, -8);
-    go(5, -8);
+    go(4, -8);
     use(TRADER);
     use(TRADER);
     assert(!g.p.fish && g.p.gold == 4);
-    resume(&g, (Save){.hp = 100, .x = -15, .z = 48});
+    resume(&g, (Save){.hp = 100, .x = -15, .z = 46.6});
     use(CHEST);
     assert(g.p.flags & FOUND && nearest(&g) != CHEST);
     more();
     journalChecks();
+    reachChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
-    go(0, 3);
+    go(0, 1.7);
     use(HEARTH);
     assert(!g.p.herbs && g.p.tea == 1);
     for (int j = 0; j < 110000; j++) {
