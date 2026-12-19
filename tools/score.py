@@ -1,0 +1,169 @@
+"""Original score in 6/8. Lower-case letters start on middle C. Dash holds."""
+from pathlib import Path
+
+# Root below middle C, open fifth, third, upper root, colour note.
+chords = {
+    "D": (38,45,54,50,64), "G": (43,50,59,55,69),
+    "A": (45,52,61,57,71), "As": (45,52,62,57,71),
+    "Bm": (47,54,62,59,73), "Em": (40,47,55,52,62),
+    "F#m": (42,49,57,54,64), "C": (36,43,52,48,62),
+    "Dm": (38,45,53,50,60), "F": (41,48,57,53,67),
+    "Am": (45,52,60,57,67), "Bb": (46,53,62,58,72),
+    "Gm": (43,50,58,55,65), "Cs": (36,43,53,48,62),
+    "Es": (40,47,57,52,62), "Ds": (38,45,55,50,64),
+    "Bs": (47,54,64,59,69), "Fs": (41,48,58,53,67),
+}
+
+# Each phrase has four bars. Rests leave room for the local soundscape.
+phrases = {
+    # Song of the first bell. The same intervals are played by Pip.
+    "bell": ("D G As D", "d - f# D - - / a - D b g - / a - - f# e - / d - - - . ."),
+    "dawn": ("D Bm G As", "d - f# D - - / a - f# d - - / g - a b - D / E - - - . ."),
+    "answer": ("Bm A G D", "F# - E D - b / C# - - E - - / D - b a g - / a - f# d - -"),
+    "sun": ("Em F#m G A", "b - g e - f# / a - C# E - - / G - F# E D b / a - - - . ."),
+    "lanes": ("G D Em As", ". . d g - a / f# - e d - - / . e f# b - g / a - - . . ."),
+    "loft": ("G Bm A D", "b - a g - a / D - - f# - - / a - b C# - e / f# - - - . ."),
+    "child": ("D G D As", "a - f# a - e / d - b g - - / f# a D E - D / a - - - . ."),
+    "road": ("Em D G D", "b g e b - a / f# - a D - - / D - b a g e / f# - - d - -"),
+    "letter": ("G D G D", "b - g d g a / f# a D a - - / b g a D - b / a - f# d - -"),
+    "pace": ("G C D G", "g a b D - E / G - E D c - / d f# a f# E D / b - g g - -"),
+    "sails": ("C G Em D", "E - G E D c / d - g b - - / e g b E - D / a - - f# - -"),
+    "corn": ("G C D G", "d - g b - D / E - c e - g / a - D a - f# / g - - - . ."),
+    "wheel": ("Em G D As", "e - - b - - / D - a b - - / a - - d - f# / e - - - . ."),
+    "echo": ("Em Bm G A", "E - D b - g / a - b D - - / g - - b - g / e - - . . ."),
+    "rise": ("G A Bm Em", "g - a b D - / E - a C# E - / F# - - D - b / e - - - . ."),
+    "rest": ("Bm G Em As", ". . b f# - - / . d g . . . / . . b e - - / . . . . . ."),
+    "night": ("Bm Em G F#m", "D - - C# - b / . . g e - - / . . b a - g / f# - - - . ."),
+    "star": ("G Bm Em Ds", ". . . b - - / D - - F# - - / E - - b - - / a - - - . ."),
+    "inn": ("D A G D", "a - d f# - a / C# - b a - e / d e g b - g / a - f# d - -"),
+    "kettle": ("Em A Bm D", "g e f# g - b / C# a e a - C# / D - b f# - d / a - - - . ."),
+    "home": ("D G Em D", "f# a D a - - / g - b d e g / b - a g - e / f# - - d - -"),
+    "hush": ("Dm Bb Cs Dm", "d - - . . . / . . . a - - / g - - . c - / d - - - . ."),
+    "cradle": ("Gm Dm Bb Am", "d - - g - - / . . D f - - / . . . d - f / e - - - . ."),
+    "lost": ("Dm F Gm As", ". . . a - - / c - - f - g / d - - . . . / . . . e - -"),
+    "cold": ("Dm Gm Am Dm", ". a - . . . / g - d . . f / e - - a - - / d - - - . ."),
+    "debt": ("Em C Am Ds", "e - . b - . / c - . E - . / a - b c - e / d - - - . ."),
+    "iron": ("Em G C Bm", ". . . g - - / b - . D - - / E - - e - - / . . . b - -"),
+    "glass": ("C D Em Em", "E D c . . . / D a f# . . . / e g b E - D / b - - - . ."),
+    "chase": ("Bm G Em F#m", "b . b D - C# / b g . g - d / e . b g - e / f# - a f# - ."),
+    "tread": ("Bm Em G F#m", "f# f# . f# a b / E - b g . e / D - b g d g / f# - . a - ."),
+    "guard": ("Dm Bb Gm Am", "d . d a . a / f - . D - . / d . g d . g / a - e c - ."),
+    "wave": ("Dm C Bb As", "a - f D . d / g - e c . e / f g f d . f / e - - a - -"),
+    "antlers": ("G D Em C", "g b g D - b / a d f# a D E / b g b E - g / c - - g - e"),
+    "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
+}
+
+# A, A', bridge, return. An underscore lets the accompaniment carry a verse.
+pieces = [
+    ("TITLE", 144, "harp", "reed", "bell dawn answer bell _rest sun answer bell"),
+    ("FIELDS", 161, "lute", "reed", "lanes loft _child road bell _lanes child road"),
+    ("ORCHARD", 186, "lute", "dulcimer", "letter pace sails corn _letter pace _sails corn"),
+    ("FALLS", 141, "harp", "dulcimer", "wheel _echo rise wheel echo _rise iron glass"),
+    ("NIGHT", 109, "harp", "reed", "night _rest star _night rest _night star rest"),
+    ("HEARTH", 169, "lute", "reed", "inn kettle inn home _lanes kettle _inn home"),
+    ("HUSH", 96, "harp", "mallet", "hush _cradle lost cold _hush cradle _lost cold"),
+    ("CLOCK", 133, "dulcimer", "mallet", "iron debt _glass debt glass _iron rise glass"),
+    ("CHASE", 260, "lute", "viol", "chase tread chase _tread tread chase sun tread"),
+    ("BOSS", 231, "lute", "viol", "guard wave _guard wave guard lost guard wave"),
+    ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
+]
+
+def pitch(token):
+    n = "c d ef g a b".index(token[0].lower())
+    return 60 + n + 12*token[0].isupper() + token.count("#") - token[1:].count("b")
+
+
+def arrange(theme, tempo, strings, lead, steps):
+    beat = 60*22050 / tempo
+    bars = [p for p in steps.split()]
+    events = []
+    def emit(at, instrument, key, duration, level):
+        assert .002<level<.4 and 29<=key<=88
+        events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
+
+    rush = theme in ("CHASE","BOSS")
+    quiet = theme in ("HUSH","NIGHT")
+    dance = theme in ("HEARTH","ORCHARD","POST")
+    ticking = theme == "CLOCK"
+    for line, code in enumerate(bars):
+        chords_in_line, melody = phrases[code.strip("_")]
+        harmony, tune = chords_in_line.split(), melody.split("/")
+        assert len(harmony)==len(tune)==4
+        for measure, (c, notes) in enumerate(zip(harmony, tune)):
+            t = (line*4 + measure)*6
+            root, fifth, third, top, color = chords[c]
+            if t==0 and theme=="TITLE":
+                emit(t, "bell",62,10,.139)
+            # Bass ostinato and a slow inner voice that breathe between phrases.
+            if not quiet or measure%2==0:
+                emit(t,"drum" if rush else "bass",60 if rush else root,4,.195 if rush else .139)
+            if not dance or line%2==0:
+                emit(t+.01,"viol",root,5.38,.136 if rush else .086)
+                if not rush and (line%2==0 or quiet):
+                    emit(t+.12,"viol",fifth,5.45,.064)
+            melody_notes = notes.split()
+            assert len(melody_notes)==6,code
+            for i, token in enumerate(melody_notes):
+                if token in ".-" or code.startswith("_"):
+                    continue
+                count = 1
+                while i+count < 6 and melody_notes[i+count]=="-":
+                    count += 1
+                key = pitch(token)
+                player = lead if line not in (2,5) or rush else ("reed" if lead=="dulcimer" else "dulcimer")
+                if rush:
+                    key -= 12
+                volume = .159 if player=="reed" else .19 if player=="viol" else .184
+                emit(t+i+.023,player,key,count+(.17 if player in ("reed","viol") else 1.42),
+                     volume*(1 if i%3==0 else .87)*(.7 if quiet else 1))
+            # Finger patterns contain rests to leave the lead and the town audible.
+            pattern = (top, fifth, third, top+7, third, color)
+            if line in (1,5,6):
+                pattern = (fifth, third, top+7, top, color, third)
+            if measure==3 or line==3:
+                pattern = (top, third, color, fifth, top+7, third)
+            for i,key in enumerate(pattern):
+                if quiet and i not in (0,3,5) or (quiet and i==5 and measure%2):
+                    continue
+                if rush and i in (3,4):
+                    key -= 12
+                if not rush and not dance and (i==(line+2)%6 or i==5 and measure==3):
+                    continue
+                level = .115 if i%3==0 else .081 if i%2 else .099
+                emit(t+i+.041*(i%2),strings,key,1.7 if rush else 3.82,
+                     level*(.73 if quiet else .82 if ticking else 1.05))
+            if rush or dance and (line%2 or theme=="POST"):
+                emit(t+3,"drum",65 if rush else 61,2,.146 if rush else .085)
+                if rush:
+                    emit(t+4.96,"drum",69,1.36,.082)
+                    emit(t+3.065,"bass",fifth,2.24,.173)
+                for v in (1.94,3.02,5.02):
+                    emit(t+v,"shaker",58 if v>4 else 65,.67,.046)
+            if ticking:
+                emit(t,"wood",56,1,.067)
+                emit(t+3,"wood",62,1,.053)
+    return round(beat*len(bars)*24), sorted(events)
+
+
+def compile_book():
+    with Path("build/score.h").open("w") as f:
+        print("// Score and durations from tools/score.py",file=f)
+        print("static const ScoreNote notes[] = {",file=f)
+        index, total = [],0
+        for name, *plan in pieces:
+            duration, events = arrange(name,*plan)
+            assert events[-1][0] < duration
+            index.append((name,total,len(events),duration))
+            total += len(events)
+            for stamp, length, clip, key, gain in events:
+                print("{%d,%d,S_%s,%d,%d},"%(stamp,length,clip.upper(),key,gain),file=f)
+        print("};\nstatic const Piece pieces[THEMES] = {",file=f)
+        for name,start,count,end in index:
+            print("[M_%s]={%d,%d,%d},"% (name,start,count,end),file=f)
+        print("};",file=f)
+        print("%d cues, %d notes, %.1f minutes" %
+              (len(pieces),total,sum(x[-1] for x in index)/(60*22050)))
+
+
+if __name__ == "__main__":
+    compile_book()

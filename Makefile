@@ -1,18 +1,19 @@
 .DEFAULT_GOAL := desktop
-WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Ibuild -Wall -Wextra
+WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/audio -Ibuild -Wall -Wextra
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
 CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
-ART := $(TYPE) build/valley.bin build/windmere.bin build/falls.bin
+ART := $(TYPE) build/bank.bin build/valley.bin build/windmere.bin build/falls.bin
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
 native = $(patsubst %.c,build/native/%.o,$(1))
 debugobj = $(patsubst %.c,build/san/%.o,$(1))
 armobj = $(patsubst %.c,build/cross/%.o,$(1))
+MIX := $(CORE) $(wildcard src/audio/*.c) tests/audio.c
 native_game := $(call native,$(ALL)) build/native/art.o
 san_game := $(call debugobj,$(ALL)) build/native/art.o
 cross_game := $(call armobj,$(ALL)) build/cross/art.o
@@ -21,6 +22,11 @@ san_test := $(call debugobj,$(CORE) $(CHECKS))
 arm_test := $(call armobj,$(CORE) $(CHECKS))
 
 # Only GPU code consumes generated metrics. Simulation works without SDL and fonts.
+build/bank.bin build/bank.h &: tools/instruments.py
+	python3 tools/instruments.py
+build/score.h: tools/score.py
+	python3 tools/score.py
+build/native/src/audio/mixer.o build/san/src/audio/mixer.o build/cross/src/audio/mixer.o: build/bank.h build/score.h
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
@@ -82,8 +88,19 @@ build/pad: $(call native,$(CORE) src/platform/input.c tests/pad.c)
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
 build/poses: $(filter-out build/san/src/platform/main.o,$(san_game)) build/san/tests/poses.o
 	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
-test: trace desktop build/failures build/pad build/sanitize build/poses
+build/soundcheck: $(call native,$(MIX)) build/native/art.o
+	$(CC) $(OPT) $^ -lm -o $@
+build/soundcheck-san: $(call debugobj,$(MIX)) build/native/art.o
+	$(CC) $(SAN) $^ -lm -o $@
+build/arm-soundcheck: $(call armobj,$(MIX)) build/cross/art.o
+	$(ARM) $^ -lm -o $@
+music: build/soundcheck
+	build/soundcheck build/score.pcm
+	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
+test: build/soundcheck build/soundcheck-san trace desktop build/failures build/pad build/sanitize build/poses
 	build/poses
+	build/soundcheck
+	build/soundcheck-san
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
 	build/pad
 	python3 tests/graphics.py
@@ -91,7 +108,8 @@ test: trace desktop build/failures build/pad build/sanitize build/poses
 	bash tests/run.sh build/sanitize
 build/arm-test: $(arm_test)
 	$(ARM) $^ -lm -o $@
-emulate: tekko build/arm-test
+emulate: tekko build/arm-test build/arm-soundcheck
+	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-soundcheck
 	bash tests/run.sh qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-test
 trace: headless
 	bash tools/trace.sh
@@ -104,7 +122,7 @@ capture: desktop trace
 tour: desktop trace
 	python3 tools/tour.py
 clean:
-	rm -f build/bestiary.h
+	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/crown build/adventure build/debug build/failures build/pad build/sanitize build/poses build/people.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
-.PHONY: desktop headless tekko debug test emulate package benchmark trace clean capture tour
+	rm -f build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+.PHONY: music desktop headless tekko debug test emulate package benchmark trace clean capture tour

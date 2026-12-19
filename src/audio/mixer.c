@@ -1,0 +1,329 @@
+#include "mixer.h"
+
+// Samples are immutable and linked once, including one zero guard per clip.
+// The host and target both use little-endian signed PCM.
+typedef struct {
+    unsigned start, frames;
+    int root;
+} Clip;
+typedef struct {
+    uint32_t at, duration;
+    uint8_t sample, key, gain;
+} ScoreNote;
+typedef struct {
+    unsigned start, count, length;
+} Piece;
+#include "bank.h"
+#include "score.h"
+extern const int16_t recordings[];
+
+unsigned songLength(int theme) {
+    return pieces[theme].length;
+}
+unsigned bankBytes(void) {
+    const Clip *last = &clips[CLIPS - 1];
+    return (last->start + last->frames + 1) * sizeof(int16_t);
+}
+
+static uint32_t roll(Mixer *m) {
+    m->random = m->random * 1664525u + 1013904223u;
+    return m->random;
+}
+static float bipolar(Mixer *m) {
+    return (roll(m) >> 8) * (2.f / 16777216.f) - 1.f;
+}
+
+void mixInit(Mixer *m) {
+    memset(m, 0, sizeof *m);
+    m->random = 452775;
+    m->playing = -1;
+    m->nature = MIX_HZ * 2;
+    m->timber = 16243;
+    m->drip = 11013;
+}
+
+static void release(Voice *v, unsigned n) {
+    if (v->left && v->left > n) {
+        v->left = v->release = n;
+        v->decrement = v->gain / n;
+    }
+}
+static void cue(Mixer *m, int channel, int sample, int pitch, unsigned duration, float gain) {
+    if (gain < .001f)
+        return;
+    int start = channel ? MUSIC_VOICES : 0, end = channel ? VOICES : MUSIC_VOICES;
+    Voice *v = m->voices + start;
+    // A footstep may steal another effect's fading tail, never a melody note.
+    for (int i = start; i < end; i++) {
+        Voice *other = &m->voices[i];
+        if (!other->left) {
+            v = other;
+            break;
+        }
+        if (other->gain * other->left < v->gain * v->left)
+            v = other;
+    }
+    if (v->left) {
+        ++m->stolen[channel];
+        m->tail[channel] += v->last;
+    }
+    Clip c = clips[sample];
+    int offset = pitch - c.root;
+    uint32_t step = pitchStep[(int)clamp(offset, -36, 36) + 36];
+    uint32_t n = (c.frames << 16) / step;
+    if (duration && n > duration)
+        n = duration;
+    if (!n)
+        return;
+    unsigned decay = n / 3 + 1;
+    if (decay > MIX_HZ / 7)
+        decay = MIX_HZ / 7;
+    *v = (Voice){.samples = recordings + c.start,
+                 .rate = step,
+                 .left = n,
+                 .release = decay,
+                 .gain = gain,
+                 .decrement = gain / decay};
+}
+
+static void fx(Mixer *m, int clip, int key, float gain) {
+    cue(m, 1, clip, key, 0, gain);
+}
+static void effect(Mixer *m, const Game *g) {
+    const Save *p = &g->p;
+    int id = g->sound;
+    int v = (int)(roll(m) >> 30) - 1;
+    if (id >= TONE_LOW && id <= TONE_TOP) {
+        const int notesByKey[] = {62, 66, 69, 74};
+        fx(m, S_MALLET, notesByKey[id - TONE_LOW], .353f);
+        fx(m, S_HARP, notesByKey[id - TONE_LOW] - 12, .054f);
+        return;
+    }
+    switch (id) {
+    case UI:
+        fx(m, S_WOOD, 66, .124f);
+        cue(m, 1, S_LUTE, 69, 3272, .062f);
+        break;
+    case BELL:
+        fx(m, S_BELL, 62, .326f);
+        break;
+    case STEEL:
+        fx(m, S_STEEL, 71 + v, .259f);
+        fx(m, S_STEP, 56 + v, .31f);
+        break;
+    case CHIME:
+        fx(m, S_DULCIMER, 74, .202f);
+        fx(m, S_MALLET, 69, .172f);
+        fx(m, S_HARP, 62, .127f);
+        break;
+    case HURT:
+        fx(m, S_DRUM, 56, .36f);
+        fx(m, S_STEP, 52 + v, .32f);
+        break;
+    case MAGIC:
+        fx(m, S_SPIRIT, 60 + v, .28f);
+        fx(m, S_MALLET, 78, .125f);
+        break;
+    case FOOT: {
+        int alt = (int)(m->steps++ % 2);
+        int key = 57 + alt + v;
+        bool timber =
+            (p->area == INN || p->area == HOME || (p->area == FIELD && fabsf(p->z - 28) < 4) ||
+             (p->area == BELLWATER && fabsf(p->x) < 5 && fabsf(p->z - 12) < 2));
+        if (p->riding) {
+            fx(m, S_HOOF, key, .177f);
+            fx(m, S_DRUM, 67 + alt, .074f);
+        } else {
+            fx(m, S_STEP, key, .069f + g->stride * .037f);
+            if (timber)
+                fx(m, S_WOOD, key - 4, .088f);
+            else if (outside(p->area))
+                fx(m, S_TURF, key - 3, .094f);
+            else
+                fx(m, S_TWIG, key, .079f);
+        }
+        break;
+    }
+    case ROAR: {
+        int kind = HOUND;
+        float range = 90;
+        for (int i = 0; i < ENCOUNTERS; i++) {
+            const Enemy *e = g->enemy + i;
+            if (!hostile(g, i))
+                continue;
+            float d = dist(e->x - p->x, e->z - p->z);
+            if (d < range) {
+                range = d;
+                kind = encounters[i].kind;
+            }
+        }
+        float amp = .19f + .152f * clamp(1 - range / 13, 0, 1);
+        if (kind == LANTERN_MOTH)
+            fx(m, S_HOOT, 65 + v, amp);
+        else if (kind == WARDEN || kind == COBBLE) {
+            fx(m, S_STEEL, kind == WARDEN ? 47 : 58, amp * .81f);
+            fx(m, S_CHUFF, kind == WARDEN ? 53 : 65, amp * .76f);
+        } else
+            fx(m, S_CHUFF, 60 + v, amp);
+        break;
+    }
+    case SPLASH:
+        fx(m, S_SPLASH, 58 + v, .281f);
+        break;
+    case BIRD:
+        fx(m, S_BIRD, 53 + v, .117f);
+        break;
+    case LOOSE:
+        fx(m, S_STRING, 50 + v, .29f);
+        fx(m, S_SWING, 69, .103f);
+        break;
+    case SWEEP:
+        fx(m, S_SWING, 55 + v, .204f);
+        break;
+    case RUSTLE:
+        fx(m, S_TURF, 51 + v, .179f);
+        break;
+    case LAND:
+        fx(m, S_STEP, 53 + v, .263f);
+        fx(m, S_TURF, 58 + v, .101f);
+        break;
+    }
+}
+void mixGame(Mixer *m, const Game *g) {
+    m->scene = listenTo(g);
+    if (g->sound)
+        effect(m, g);
+}
+
+static float approach(float old, float next, float speed) {
+    return fabsf(next - old) < .000003f ? next : old + (next - old) * speed;
+}
+static float ambience(Mixer *m) {
+    float n = bipolar(m);
+    m->air += .057f * (n - m->air);
+    m->gust += .00018f * (m->air - m->gust);
+    m->rush += .419f * (n - m->rush);
+    float air = (m->air + .65f * m->gust) * (.102f + 2.12f * m->gust);
+    return air * m->level.wind + (m->rush * .055f + m->air * .081f) * m->level.water +
+           m->level.crossing * m->air * .196f;
+}
+
+static void surroundings(Mixer *m) {
+    const Soundscape *s = &m->scene;
+    if (!m->nature) {
+        int key = 54 + (roll(m) >> 29);
+        fx(m, S_BIRD, key, s->birds * (.063f + .024f * bipolar(m)));
+        fx(m, S_HOOT, 55 + (roll(m) >> 30), s->owls * .093f);
+        m->nature = MIX_HZ * 4 + roll(m) % (MIX_HZ * 8);
+    }
+    if (!m->timber) {
+        fx(m, S_HOOF, 47 + ((roll(m) >> 30) & 1), .097f * s->mill);
+        fx(m, S_SPLASH, 48 + (roll(m) >> 30), .091f * s->mill);
+        m->timber = 13383;
+    }
+    if (!m->spark) {
+        int key = 38 + (roll(m) >> 27);
+        fx(m, S_TWIG, key, s->fire * (.082f + .037f * bipolar(m)));
+        m->spark = 961 + roll(m) % 9351;
+    }
+    if (!m->drip) {
+        fx(m, S_MALLET, 77 + (roll(m) >> 30) * 3, s->drips * .039f);
+        m->drip = MIX_HZ * 2 + roll(m) % (MIX_HZ * 3);
+    }
+}
+
+enum { BLOCK = 64 };
+static void voices(Mixer *m, unsigned count, float buses[2][BLOCK]) {
+    unsigned active = 0;
+    for (int i = 0; i < VOICES; i++) {
+        Voice *v = &m->voices[i];
+        if (!v->left)
+            continue;
+        ++active;
+        float *dest = buses[i >= MUSIC_VOICES];
+        unsigned n = v->left < count ? v->left : count;
+        for (unsigned k = 0; k < n; k++) {
+            const int16_t *sample = v->samples + (v->phase >> 16);
+            float t = (v->phase & 65535) / 65536.f;
+            float value = sample[0] + (sample[1] - sample[0]) * t;
+            if (v->left <= v->release)
+                v->gain -= v->decrement;
+            v->last = value * (v->gain / 32768);
+            dest[k] += v->last;
+            --v->left;
+            v->phase += v->rate;
+        }
+    }
+    if (active > m->peakVoices)
+        m->peakVoices = active;
+}
+static float room(Mixer *m, int channel, float value) {
+    unsigned i = m->echo;
+    float *t = m->delay[channel];
+    float wet = .67f * t[(i - 1759) & (ECHO - 1)] + .45f * t[(i - 3593) & (ECHO - 1)];
+    float dry = value + m->tail[channel];
+    m->tail[channel] = approach(m->tail[channel], 0, .031f);
+    float next = dry + .405f * wet;
+    t[i] = fabsf(next) < .000001f ? 0 : next;
+    return dry + wet * m->level.room;
+}
+static void blend(Mixer *m, int16_t *out, unsigned count) {
+    float buses[2][BLOCK] = {{0}};
+    voices(m, count, buses);
+    Soundscape *a = &m->level, *b = &m->scene;
+    for (unsigned j = 0; j < count; j++) {
+        a->volume = approach(a->volume, b->volume, .006f);
+        a->music = approach(a->music, b->music, .0028f);
+        a->effects = approach(a->effects, b->effects, .006f);
+        a->water = approach(a->water, b->water, .00052f);
+        a->wind = approach(a->wind, b->wind, .00052f);
+        a->crossing = approach(a->crossing, b->crossing, .001f);
+        a->room = approach(a->room, b->room, .00074f);
+        float song = room(m, 0, buses[0][j]) * a->music;
+        float sounds = room(m, 1, buses[1][j] + ambience(m)) * a->effects;
+        m->echo = (m->echo + 1) & (ECHO - 1);
+        float sample = (song + sounds) * a->volume * 1.31f;
+        // A continuous knee bounds even a crowd of simultaneous strikes.
+        if (fabsf(sample) > .79f) {
+            float e = fabsf(sample) - .79f;
+            sample = copysignf(.79f + .205f * e / (.205f + e), sample);
+            ++m->limited;
+        }
+        out[j] = (int16_t)(sample * 32767.f);
+    }
+}
+
+static unsigned minimum(unsigned a, unsigned b) {
+    return a < b ? a : b;
+}
+void mixFrames(Mixer *m, int16_t *out, unsigned frames) {
+    const Piece *p = pieces + m->scene.theme;
+    if (m->playing != m->scene.theme) {
+        for (int i = 0; i < MUSIC_VOICES; i++)
+            release(&m->voices[i], MIX_HZ / 3);
+        m->playing = m->scene.theme;
+        m->position = m->event = 0;
+    }
+    while (frames) {
+        if (m->position == p->length)
+            m->event = m->position = 0;
+        const ScoreNote *score = notes + p->start;
+        while (m->event < p->count && score[m->event].at == m->position) {
+            const ScoreNote *e = &score[m->event++];
+            cue(m, 0, e->sample, e->key, e->duration, e->gain / 255.f);
+        }
+        surroundings(m);
+        unsigned next = m->event == p->count ? p->length : score[m->event].at;
+        unsigned count = minimum(minimum(BLOCK, frames), next - m->position);
+        count = minimum(count, minimum(m->timber, m->nature));
+        count = minimum(count, minimum(m->spark, m->drip));
+        blend(m, out, count);
+        frames -= count;
+        m->position += count;
+        m->timber -= count;
+        m->nature -= count;
+        m->spark -= count;
+        m->drip -= count;
+        out += count;
+    }
+}

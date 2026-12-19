@@ -339,8 +339,6 @@ void step(Game *g, Cmd c) {
             g->mana = fminf(100, g->mana + 18);
         }
     }
-    if (g->tick % 683 == 0 && !p->area)
-        g->sound = BIRD;
     if (g->invul)
         g->invul--;
     if (c.hit & UP) {
@@ -365,6 +363,7 @@ void step(Game *g, Cmd c) {
     }
     if ((c.hit & B) && g->energy >= 25 && !g->dodge && !g->attack) {
         g->energy -= 25;
+        g->sound = RUSTLE;
         g->dodge = 16;
         g->dashX = m > .1f ? x : -sinf(p->yaw);
         g->dashZ = m > .1f ? z : -cosf(p->yaw);
@@ -395,8 +394,11 @@ void step(Game *g, Cmd c) {
         g->vy = 6;
     g->vy -= 17 * DT;
     g->y += g->vy * DT;
-    if (g->y < 0)
+    if (g->y < 0) {
+        if (g->vy < -3)
+            g->sound = LAND;
         g->y = g->vy = 0;
+    }
     float ox = p->x, oz = p->z;
     moveTraveler(g, v * x * DT, v * z * DT);
     float len = dist(ox - p->x, oz - p->z);
@@ -405,7 +407,7 @@ void step(Game *g, Cmd c) {
     g->stride += clamp(target - g->stride, -.245f, .19f);
     float w = g->walk;
     g->walk = fmodf(w + len * (p->riding ? 1.46f : 3.f), 2 * PI);
-    if (!g->y && sinf(g->walk) * sinf(w) < 0)
+    if (!g->sound && !g->y && sinf(g->walk) * sinf(w) < 0)
         g->sound = FOOT;
     if (g->pin && outside(p->area)) {
         const Site *s = sites + landmarks[g->pin - 1].site;

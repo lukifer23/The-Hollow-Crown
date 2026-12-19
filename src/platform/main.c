@@ -26,7 +26,7 @@ int main(int argc, char **argv) {
     double pace = 0;
     char tmp[100] = "/tmp/crown-XXXXXX";
     const char *dir = NULL;
-    const char *csv = NULL, *trace = NULL;
+    const char *csv = NULL, *trace = NULL, *pcm = NULL;
     struct Snapshot {
         int frame;
         const char *path;
@@ -60,6 +60,8 @@ int main(int argc, char **argv) {
             verify = argv[i] + 9;
         else if (!strcmp(argv[i], "--card-test"))
             card = true;
+        else if (!strcmp(argv[i], "--pcm") && i + 1 < argc)
+            pcm = argv[++i];
         else if (!strcmp(argv[i], "--record"))
             record = shots = true;
         else if (!strcmp(argv[i], "--shots"))
@@ -75,7 +77,7 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
-    if ((verify && !trace) || (trace && !bench && !shots) || frames < 1)
+    if ((pcm && !record) || (verify && !trace) || (trace && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
     if (trace && !commands)
@@ -123,7 +125,10 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Renderer failed\n");
         return 2;
     }
-    audioInit();
+    if (!audioInit(pcm)) {
+        perror("Cannot create audio recording");
+        return 4;
+    }
     attach();
     SDL_ShowCursor(0);
     FILE *out = bench ? fopen(csv, "wx") : NULL;
@@ -200,7 +205,7 @@ int main(int argc, char **argv) {
             step(&g, c);
             if (before != g.page)
                 resetInput();
-            if (g.sound || j == 0)
+            if (pcm || g.sound || j == 0)
                 sound(&g);
             if (g.save) {
                 double a = now();
@@ -279,7 +284,8 @@ int main(int argc, char **argv) {
     if (!bench && !shots && g.page != TITLE && g.page != CREATE && !writeSave(g.slot, &g.p))
         fprintf(stderr, "Exit save failed\n");
     detach();
-    audioClose();
+    if (!audioClose())
+        result = 4;
     shutdownGL();
     SDL_GL_DeleteContext(ctx);
     SDL_DestroyWindow(w);

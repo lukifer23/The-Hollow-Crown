@@ -12,7 +12,7 @@ Use Zig 0.14.1, readelf, GNU Make, SDL 2.32.10 headers, and the private matching
 ./build.sh emulate
 ```
 
-The package is build/First-Light.tar.gz. Emulation additionally needs qemu-arm-static and ARM_ROOT pointing to a compatible glibc sysroot. It runs the headless test program only.
+The package is build/First-Light.tar.gz. Emulation additionally needs qemu-arm-static and ARM_ROOT pointing to a compatible glibc sysroot. It runs the headless simulation and the mixer checks. It cannot verify GLES, the speakers, controller feel or refresh timing.
 
 The first ARM launch failed with an unresolved __aeabi_ul2d. The host-built SDL exposed compiler helpers absent on the handheld. tools/abi.sh derives a link-only interface from the SDK and hides every non-SDL export, forcing compiler support into the executable. This file never goes in the package. Check build/arm-inspection.txt for hard float ARM, /lib/ld-linux-armhf.so.3, libSDL2-2.0.so.0, libm.so.6, libc.so.6 and highest required GLIBC (2.34 here). GLES2 symbols come from SDL_GL_GetProcAddress.
 

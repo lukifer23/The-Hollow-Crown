@@ -10,4 +10,7 @@ meadow: .incbin "build/valley.bin"
 windmere: .incbin "build/windmere.bin"
 .global falls
 falls: .incbin "build/falls.bin"
+.balign 4
+.global recordings
+recordings: .incbin "build/bank.bin"
 .section .note.GNU-stack,"",%progbits

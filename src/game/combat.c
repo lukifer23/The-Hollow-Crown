@@ -12,7 +12,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
         if (b->left > 0)
             continue;
         *b = (Missile){n, weaponId, power, x, z, sinf(yaw), cosf(yaw), reach};
-        g->sound = weaponId == BOW ? FOOT : MAGIC;
+        g->sound = weaponId == BOW ? LOOSE : MAGIC;
         return;
     }
 }
@@ -190,7 +190,7 @@ static void attack(Game *g, Cmd c) {
     g->attackId = id;
     g->attack = 15;
     g->cool = weaponDelay(p, id);
-    g->sound = id == SWORD ? STEEL : UI;
+    g->sound = id == SWORD ? SWEEP : RUSTLE;
     g->face = p->yaw;
     int index = g->opt.assist ? aim(g, id) : -1;
     if (index != -1) {

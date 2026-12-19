@@ -6,7 +6,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![Brindlewick title screen](docs/shots/000.png)
 
-[Watch the original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
+[Watch the Bellwater desktop replay with sound](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
 **Preview 0.9** connects three parts of Hearthvale by two old roads. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and three more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
@@ -123,9 +123,13 @@ python3 tools/tour.py --route wild --out build/wild
 python3 tools/tour.py --route river --out build/river
 ROUTE=river WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
+ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
+./build.sh music         # 11 pieces in build/score.wav with FFmpeg
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot
 ```
+
+Music changes with the area, time of day and nearby threats. Settings has master, music and effects levels. Set the master to zero to mute. Pip's lesson quiets the score so you can hear each chime.
 
 Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --width 480` or `--half`. The default game width is 480. Pick 320, 400, 480 or 640 in Settings. For a bounded benchmark try `CPU_LIST=0,1 WIDTHS=480 PACE=--tekko ./build.sh benchmark`. The optional VM_KIB limit constrains virtual address space, which desktop GPU drivers can reserve in large amounts. It is not an RSS limit or a CPU emulator.
 

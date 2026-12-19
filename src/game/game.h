@@ -89,7 +89,11 @@ enum {
     TONE_LOW,
     TONE_MIDDLE,
     TONE_HIGH,
-    TONE_TOP
+    TONE_TOP,
+    LOOSE,
+    SWEEP,
+    RUSTLE,
+    LAND
 };
 // These IDs are part of the persistent world format.
 enum {

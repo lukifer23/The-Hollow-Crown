@@ -2,9 +2,15 @@
 
 ## Ownership
 
-The SDL thread polls one active controller plus keyboard and mouse, advances simulation at 60 Hz with a six-step catch-up cap, draws and presents. Real play uses elapsed time. Test replays consume two commands per frame so a frame index identifies a scene. The audio callback mixes six synthesized music voices and six effects from fixed tables. Changes to shared parameters are under the SDL audio lock. No decoding or I/O in the callback.
+The SDL thread polls one active controller plus keyboard and mouse, advances simulation at 60 Hz with a six-step catch-up cap, draws and presents. Real play uses elapsed time. Test replays consume two commands per frame so a frame index identifies a scene. The audio callback shares the game mixer's state under the SDL audio lock. No decoding, allocation or I/O in the callback.
 
 The game layer knows no SDL or GL. Cmd separates held and edge-triggered actions. Game contains transient state, Save holds the persistent subset and Settings belongs to the installation. The UI state machine consumes its own inputs. A held button cannot confirm a new page until released. A separate live controller view displays axis motion before the adjustable dead zone. Journal pages derive objectives from flags, hints from progress and directions from actual landmarks. Skill benefits use points from the normal combat, exploration and crafting systems. Story locations live in the Site table. Independent flags handle reordered quest visits. Combat and steering use visibility queries. A four-metre spatial grid accelerates tree and rock tests. Foot collision, rays to interactions and the camera share obstacle footprints with different height rules. The shoulder camera retracts immediately, then eases back on fixed ticks. Both views consume the same simulation. Dynamic objects are fixed slots. This single-player state still needs explicit actor ownership, command sequencing and separate shared and personal journals before network work.
+
+## Music and sound
+
+The host computes 16 kHz mono signed samples from the instrument definitions and compiles 6/8 notation into timed note lists. The game runs the sequencer and linear interpolator at 22,050 Hz. Fourteen music and ten effects slots have separate room returns. Changing scene shortens the previous notes' release. Position and time control the wind, wheel, birds, fire and water. The mixer attenuates ambient sources, smooths volume changes and applies a soft peak limiter. The SDL callback handles up to 64 frames at a time, stopping at note and effect boundaries. The SDL device requests 512 samples per callback.
+
+Video recording uses the same mixer without opening SDL audio. The command player sends exactly 735 mono samples per two fixed ticks, then FFmpeg combines the raw track with the 30 Hz video. Use `ROUTE=river ./build.sh capture`. The soundtrack export concatenates the pieces in tools/score.py order at full volume. It excludes the location and action effects.
 
 ## Drawing
 

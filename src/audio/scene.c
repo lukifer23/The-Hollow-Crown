@@ -1,0 +1,63 @@
+#include "mixer.h"
+
+static float nearSound(const Save *p, float x, float z, float radius) {
+    float t = clamp(1 - dist(p->x - x, p->z - z) / radius, 0, 1);
+    return t * t * (3 - 2 * t);
+}
+Soundscape listenTo(const Game *g) {
+    const Save *p = &g->p;
+    int a = p->area;
+    Soundscape s = {.volume = .1f * g->opt.volume,
+                    .music = .1f * g->opt.music,
+                    .effects = .1f * g->opt.effects,
+                    .room = .11f,
+                    .theme = M_TITLE};
+    if (g->page <= CREATE) {
+        s.wind = .38f;
+        return s;
+    }
+    bool night = p->clock >= 29900 && p->clock < 48800;
+    if (outside(a)) {
+        s.theme = night ? M_NIGHT : a == BELLWATER ? M_FALLS : a == WINDMERE ? M_ORCHARD : M_FIELDS;
+        s.wind = a == WINDMERE ? .8f : .53f;
+        s.birds = night ? 0 : g->fight.conflict ? .13f : .7f;
+        s.owls = night ? .75f : 0;
+        if (a == FIELD) {
+            s.water = .7f * clamp((14 - fabsf(p->z - 28)) / 10, 0, 1);
+            s.fire = nearSound(p, 7, 1, 9);
+        } else if (a == WINDMERE) {
+            s.water = .51f * nearSound(p, sites[WISH_POOL].x, sites[WISH_POOL].z, 15);
+        } else if (a == BELLWATER) {
+            s.water = .69f * clamp((18 - fabsf(p->x)) / 12, 0, 1) + .64f * nearSound(p, 0, 60, 27);
+            s.mill = nearSound(p, 9, 24, 22);
+            if (g->page == REVEAL) {
+                s.water = 1.24f;
+                s.mill = g->reveal < 82 ? 1 : 0;
+            }
+        }
+        if (runningCourse(p->riding))
+            s.theme = M_POST;
+    } else if (places[a].underground) {
+        s.theme = a == LEDGER ? M_CLOCK : M_HUSH;
+        s.room = .47f;
+        s.drips = a == LEDGER ? .46f : .86f;
+        s.wind = .32f;
+        if (a == RILL)
+            s.water = .54f;
+        if (a == HUSH)
+            s.water = .37f * nearSound(p, 0, 0, 13);
+        if (g->page == FERRY)
+            s.crossing = 1;
+    } else {
+        s.theme = M_HEARTH;
+        s.fire = .34f + .66f * nearSound(p, sites[HEARTH].x, sites[HEARTH].z, 6);
+        s.room = .19f;
+    }
+    if (g->fight.conflict)
+        s.theme = a == VAULT ? M_BOSS : M_CHASE;
+    if (g->page == CARILLON)
+        s.music = 0;
+    if (g->page == TALK || g->page == BOOK || g->page == PAUSE)
+        s.music *= .65f;
+    return s;
+}

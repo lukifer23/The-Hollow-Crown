@@ -1,0 +1,142 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+#include "mixer.h"
+#include <assert.h>
+#include <stdlib.h>
+#include <time.h>
+
+static Mixer a, b;
+static const Soundscape levels = {.volume = 1, .music = 1, .effects = 1, .room = .19f};
+
+static double energy(const int16_t *line, unsigned n) {
+    double sum = 0;
+    for (unsigned j = 0; j < n; ++j)
+        sum += (double)line[j] * line[j];
+    return sum;
+}
+static double powerAt(const int16_t *line, unsigned n, double hz) {
+    double re = 0, im = 0, phase = 2. * PI * hz / MIX_HZ;
+    for (unsigned j = 0; j < n; j++) {
+        re += line[j] * cos(phase * j);
+        im += line[j] * sin(phase * j);
+    }
+    return sqrt(re * re + im * im) / n;
+}
+static void soundChecks(void) {
+    Game g = {.opt = {.music = 10, .volume = 10, .effects = 10}, .page = PLAY, .p = {.hp = 100}};
+    assert(listenTo(&g).theme == M_FIELDS);
+    float dry = listenTo(&g).water;
+    g.p.z = 28;
+    assert(dry == 0 && listenTo(&g).water > .6f);
+    g.p.area = LEDGER;
+    assert(listenTo(&g).theme == M_CLOCK);
+    g.p.area = VAULT;
+    g.fight.conflict = 1;
+    assert(listenTo(&g).theme == M_BOSS);
+    g.fight.conflict = 0;
+    g.p.area = FIELD;
+    g.page = CARILLON;
+    assert(listenTo(&g).music == 0);
+    int16_t samples[8192], other[8192];
+    const double pitch[] = {293.66, 369.99, 440, 587.33};
+    for (int i = 0; i < 4; i++) {
+        mixInit(&a);
+        g.sound = TONE_LOW + i;
+        mixGame(&a, &g);
+        mixFrames(&a, samples, 8192);
+        double tone = powerAt(samples, 8192, pitch[i]);
+        assert(tone > 500);
+        for (int j = 0; j < 4; j++)
+            if (i != j)
+                assert(tone > 4 * powerAt(samples, 8192, pitch[j]));
+    }
+    g.p.area = BELLWATER;
+    g.p.z = 60;
+    g.page = PLAY;
+    g.sound = BELL;
+    mixInit(&a);
+    mixGame(&a, &g);
+    b = a;
+    mixFrames(&a, samples, 8192);
+    for (int k = 0; k < 128; k++) {
+        mixFrames(&b, other + k * 64, 1);
+        mixFrames(&b, other + k * 64 + 1, 63);
+    }
+    assert(!memcmp(samples, other, sizeof samples));
+    g.opt.volume = 0;
+    mixGame(&a, &g);
+    mixFrames(&a, samples, 8192);
+    assert(energy(samples + 4096, 4096) == 0);
+    g.opt.volume = 10;
+    g.opt.music = g.opt.effects = 0;
+    mixGame(&a, &g);
+    mixFrames(&a, samples, 8192);
+    assert(energy(samples + 6144, 2048) == 0);
+    g.opt.music = g.opt.effects = 10;
+    mixInit(&b);
+    for (int i = 0; i < 320; i++) {
+        g.sound = 1 + i % LAND;
+        g.p.area = i % AREAS;
+        mixGame(&b, &g);
+        mixFrames(&b, samples, 17 + i % 11);
+    }
+    assert(b.peakVoices == VOICES && b.stolen[0] && b.stolen[1]);
+    printf("PASS distance, scene transitions, mute, four tuned bells, callback splits and voice "
+           "limits\n");
+}
+static unsigned score(int theme, FILE *track) {
+    int16_t line[512];
+    mixInit(&a);
+    a.scene = levels;
+    a.scene.theme = theme;
+    unsigned end = songLength(theme);
+    assert(end >= MIX_HZ * 30);
+    int peak = 0, jump = 0, prev = 0;
+    double sum = 0;
+    for (unsigned k = 0; k < end; k += COUNT(line)) {
+        unsigned n = end - k < COUNT(line) ? end - k : COUNT(line);
+        mixFrames(&a, line, n);
+        sum += energy(line, n);
+        for (unsigned j = 0; j < n; j++) {
+            int v = abs((int)line[j]);
+            if (v > peak)
+                peak = v;
+            int delta = abs((int)line[j] - prev);
+            if (delta > jump)
+                jump = delta;
+            prev = line[j];
+        }
+        if (track)
+            assert(fwrite(line, sizeof *line, n, track) == n);
+    }
+    double db = 10 * log10(sum / end / (32768. * 32768.));
+    printf("music %2d %5.1fs RMS %5.1f dB peak %5d slope %5d voices %2u stolen %u limited %u\n",
+           theme, end / (float)MIX_HZ, db, peak, jump, a.peakVoices, a.stolen[0], a.limited);
+    fflush(stdout);
+    assert(db > -42 && db < -10 && peak < 32700 && a.limited < end / 1000);
+    assert(a.stolen[0] == 0 && a.peakVoices <= MUSIC_VOICES);
+    assert(a.position == end);
+    mixFrames(&a, line, 512);
+    assert(a.position == 512);
+    return end;
+}
+int main(int argc, char **argv) {
+    soundChecks();
+    FILE *track = NULL;
+    if (argc == 2) {
+        track = fopen(argv[1], "wb");
+        assert(track);
+    } else
+        assert(argc == 1);
+    double seconds = 0;
+    clock_t start = clock();
+    for (int i = 0; i < THEMES; i++)
+        seconds += score(i, track) / (double)MIX_HZ;
+    double elapsed = (double)(clock() - start) / CLOCKS_PER_SEC;
+    if (track)
+        assert(!fclose(track));
+    assert(bankBytes() < 1280u * 1024 && sizeof a < 48u * 1024);
+    printf("PASS %.2f seconds mixed in %.3f CPU seconds (%.2f%%), bank %u bytes, state %zu bytes\n",
+           seconds, elapsed, elapsed * 100 / seconds, bankBytes(), sizeof a);
+}
