@@ -176,7 +176,7 @@ void terrain(int X, int Z) {
         if (HERE(houses[i].x, houses[i].z))
             house(houses[i]);
 }
-void landmarks(void) {
+void buildLandmarks(void) {
     towers();
     for (int j = 0; j < 16; j++) {
         float x = -4 + j * .55;

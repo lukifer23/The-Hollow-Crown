@@ -1,9 +1,13 @@
 #include "game.h"
-Point stick(float x, float z) {
+int deadPercent(int index) {
+    static const int sizes[] = {18, 24, 30, 10, 14};
+    return sizes[(unsigned)index < COUNT(sizes) ? index : 0];
+}
+Point shapeStick(float x, float z, float dead) {
     float r = dist(x, z);
-    if (r <= .18f)
+    if (r <= dead)
         return (Point){0};
-    float k = clamp((r - .18f) / .76f, 0, 1) / r;
+    float k = clamp((r - dead) / (.94f - dead), 0, 1) / r;
     return (Point){x * k, z * k};
 }
 int ticks(double *acc, double dt) {
@@ -47,7 +51,14 @@ void refreshSlots(Game *g) {
     }
 }
 void init(Game *g) {
-    *g = (Game){.opt = {1, 1, 1, 4, 0, 7, 6, 8, 2, 0}};
+    *g = (Game){.opt = {.mode = 1,
+                        .guide = 1,
+                        .assist = 1,
+                        .speed = 4,
+                        .volume = 7,
+                        .music = 6,
+                        .effects = 8,
+                        .res = 2}};
     options(&g->opt, false);
     resume(g, (Save){.z = -27, .hp = 100, .tea = 2});
     g->page = TITLE;
@@ -81,7 +92,7 @@ static void choose(Game *g) {
         p->flags |= HATCH;
         if (g->row == 0)
             p->flags |= COMPANION;
-        p->xp += 25;
+        gainExperience(p, 25);
         note(g, g->row ? "Cinder flies to the village bell" : "Cinder joins you");
     } else if (g->dialog == LOOM) {
         if (g->row == 0)
@@ -93,6 +104,7 @@ static void choose(Game *g) {
         if (g->row == 0 && p->gold >= 15) {
             p->gold -= 15;
             p->flags |= FORGED;
+            train(g, CRAFT, 6);
             note(g, "Sunsteel sharpened");
         }
     } else if (g->row == 0 && p->tea && p->stored < 99) {
@@ -113,10 +125,14 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == BOOK || g->page == MAP) {
+        journalInput(g, c);
+        return;
+    }
     int n = g->page == TITLE     ? 4
             : g->page == CREATE  ? 3
-            : g->page == PAUSE   ? 5
-            : g->page == OPTIONS ? 10
+            : g->page == PAUSE   ? 6
+            : g->page == OPTIONS ? 12
             : g->page == CHOICE  ? 2
                                  : 1;
     int d = !!(h & DOWN) - !!(h & UP), lr = !!(h & RIGHT) - !!(h & LEFT);
@@ -129,34 +145,23 @@ static void menu(Game *g, Cmd c) {
             g->row = g->slot;
             return;
         }
-        if (g->page == OPTIONS || g->page == HELP) {
+        if (g->page == OPTIONS || g->page == HELP || g->page == PAD_CHECK) {
             if (g->page == OPTIONS && !options(&g->opt, true))
                 note(g, "Settings write failed");
             g->page = PAUSE;
             g->row = g->oldRow;
             return;
         }
-        if (g->page == MAP) {
-            g->page = BOOK;
-            return;
-        }
         g->page = PLAY;
         return;
     }
     if (g->page == OPTIONS) {
-        int *values[] = {&g->opt.mode,   &g->opt.guide,  &g->opt.assist, &g->opt.speed,
-                         &g->opt.invert, &g->opt.volume, &g->opt.music,  &g->opt.effects,
-                         &g->opt.res,    &g->opt.stats};
-        int caps[] = {3, 2, 2, 9, 2, 11, 11, 11, 4, 2};
+        int *values[] = {&g->opt.mode,   &g->opt.guide,  &g->opt.assist,   &g->opt.speed,
+                         &g->opt.invert, &g->opt.volume, &g->opt.music,    &g->opt.effects,
+                         &g->opt.res,    &g->opt.stats,  &g->opt.deadzone, &g->opt.steady};
+        int caps[] = {3, 2, 2, 9, 2, 11, 11, 11, 4, 2, 5, 2};
         int *v = values[g->row], cap = caps[g->row];
         *v = (*v + cap + lr + !!(h & A)) % cap;
-        return;
-    }
-    if (g->page == BOOK || g->page == MAP) {
-        if (h & SELECT)
-            g->page = PLAY;
-        else if (h & A)
-            g->page = g->page == MAP ? BOOK : MAP;
         return;
     }
     if (!(h & A)) {
@@ -175,7 +180,9 @@ static void menu(Game *g, Cmd c) {
         int r = load(g->slot, &s);
         if (r > 0) {
             resume(g, s);
-            note(g, r == 2 ? "Backup recovered" : "Welcome back");
+            note(g, r == SLOT_RECOVERED ? "Backup recovered"
+                    : r == SLOT_MOVED   ? "Moved to nearby safe ground"
+                                        : "Welcome back");
         } else if (!r) {
             g->page = CREATE;
             g->row = 0;
@@ -206,6 +213,9 @@ static void menu(Game *g, Cmd c) {
             g->page = OPTIONS;
             break;
         case 4:
+            g->page = PAD_CHECK;
+            break;
+        case 5:
             g->save = 2;
             break;
         }
@@ -234,7 +244,7 @@ static void combat(Game *g, Cmd c) {
     bool live = e->hp > 0 && (!a || p->puzzle == 3);
     float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz), k = fmaxf(.001f, d);
     bool sight = live && d < 19 && clear(a, p->x, p->z, e->x, e->z);
-    g->shield = (c.held & L) && g->energy >= 12 && !g->attack && !g->dodge;
+    g->shield = (c.held & L) && g->energy >= 12 - rank(p, DEFENSE) && !g->attack && !g->dodge;
     if (e->flash)
         e->flash--;
     if (g->cool)
@@ -259,10 +269,11 @@ static void combat(Game *g, Cmd c) {
         if (hit) {
             e->hp -= damage(g, id);
             e->flash = 10;
+            train(g, discipline(id), e->hp <= 0 ? 6 : 2);
             g->sound = STEEL;
             if (e->hp <= 0) {
                 p->flags |= a ? BOSS : WOOD;
-                p->xp += a ? 60 : 35;
+                gainExperience(p, a ? 60 : 35);
                 p->gold = clamp(p->gold + (a ? 18 : 8), 0, 9999);
                 g->save = 1;
                 g->sound = CHIME;
@@ -299,11 +310,14 @@ static void combat(Game *g, Cmd c) {
         if (!--e->wind) {
             e->wait = e->pulse ? 78 : 50;
             g->sound = ROAR;
-            if (d < range && sight && !g->invul && !g->dodge && (!e->pulse || g->y < .35f)) {
+            if (d < range && sight && !g->invul && (g->dodge || (e->pulse && g->y >= .35f))) {
+                train(g, DEFENSE, 5);
+            } else if (d < range && sight && !g->invul) {
                 int loss = (a ? 21 : 13) * (g->opt.mode + 1) / 2;
                 if (g->shield) {
                     loss /= 4;
-                    g->energy -= 12;
+                    g->energy -= 12 - rank(p, DEFENSE);
+                    train(g, DEFENSE, 4);
                     g->sound = STEEL;
                 } else {
                     g->sound = HURT;
@@ -354,10 +368,16 @@ void step(Game *g, Cmd c) {
     Save *p = &g->p;
     if (c.hit & (START | SELECT)) {
         g->page = c.hit & START ? PAUSE : BOOK;
-        g->row = 0;
+        g->bookTab = QUESTS;
+        g->hint = 0;
+        g->row = g->page == BOOK ? p->tracked : 0;
         g->notice = 0;
         return;
     }
+    if (g->skillTimer)
+        g->skillTimer--;
+    if (g->foundTimer && !g->skillTimer)
+        g->foundTimer--;
     g->tick = (g->tick + 1) % 5184000;
     p->clock = (p->clock + 1) % 51840;
     if (!p->clock)
@@ -388,7 +408,7 @@ void step(Game *g, Cmd c) {
     }
     if ((c.hit & DOWN) && p->tea && p->hp < 100) {
         int h = p->hp;
-        p->hp = clamp(p->hp + 50, 0, 100);
+        p->hp = clamp(p->hp + teaHealing(p), 0, 100);
         p->tea--;
         g->sound = CHIME;
         char text[40];
@@ -415,7 +435,7 @@ void step(Game *g, Cmd c) {
         z = g->dashZ;
     } else if ((c.held & SPRINT) && m > .2f && g->energy > 1) {
         v = 7.3f;
-        g->energy -= .32f;
+        g->energy -= .32f - .025f * rank(p, EXPLORING);
     } else
         g->energy = fminf(100, g->energy + .24f);
     g->mana = fminf(100, g->mana + .16f);
@@ -437,6 +457,12 @@ void step(Game *g, Cmd c) {
     g->walk = fmodf(w + len * 3, 2 * PI);
     if (!g->y && sinf(g->walk) * sinf(w) < 0)
         g->sound = FOOT;
+    if (g->pin && p->area == FIELD) {
+        const Site *s = sites + landmarks[g->pin - 1].site;
+        if (dist(s->x - p->x, s->z - p->z) < 2.5f)
+            g->pin = 0;
+    }
+    chart(g);
     combat(g, c);
     g->target = nearest(g);
     if ((c.hit & A) && g->target >= 0)

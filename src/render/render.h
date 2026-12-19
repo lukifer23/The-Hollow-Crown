@@ -24,7 +24,7 @@ void frame(Game *g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game *g);
-void landmarks(void);
+void buildLandmarks(void);
 void treerange(int i, int start);
 void terrain(int x, int z);
 void room(int area);

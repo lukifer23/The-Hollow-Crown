@@ -19,7 +19,7 @@ Full story preview executable SHA-256 744406beea29cae228bf5fbb162ada288bc88d52c5
 * Desktop full route matched the handheld flags. Offscreen NVIDIA 480 wide unpaced median/p95/p99/max 0.132/0.166/0.203/1.805 ms. These are asynchronous host submission intervals without display sync. They cannot predict handheld performance.
 * F12 captures the current framebuffer. tools/record.sh runs the scripted adventure as silent video at simulation speed. Review found a bridge culled with the village and foliage blocking the camera. Landmarks now have a separate draw range and obstructing tree spans are skipped. More contact and clipping review is needed.
 
-## Current 0.1 preview after guardian and UI changes
+## Physical 0.1 preview after guardian and UI changes
 
 Executable SHA-256 25d236b972cc5ab08fe7de9cf3f5fe043273a2d1bca5f584d260886618ddb251. Standalone folder verified before launch. [On-card CSV](../benchmarks/first-light-01.csv) has 1553 rows from the updated command route. The replay separately reopens the latest bank and requires the expected quest flags, 61 coins, 180 XP and one stored tea. It passed and returned to the launcher. A separate interactive launch opened the dedicated directory, pad and ALSA, and logged its first frame at 1824.03 ms. Physical controls, sound quality and panel appearance still require a human.
 
@@ -38,3 +38,9 @@ The graphical ASan run on the NVIDIA offscreen backend reported 1822 bytes in se
 ### Reproduction and save fault injection
 
 A clean Git export of 0b00ef9 with explicit SDK/tool paths produced the identical ARM executable and adventure trace. Its Linux tests passed independently of the development build tree. The separate Linux tests/failures.c target uses linker-wrapped system calls on disposable profiles. Simulated ENOSPC, a short write, failed file fsync and denied rename each kept the previous 15-coin revision readable after reopening storage and left Save and return on the pause screen with error feedback. A newer version blocked writes. A bad CRC recovered the prior revision, retaining the damaged bank on the next write. Two other slots retained independent balances. These failures were injected on the host only.
+
+## 0.2 journal and skills
+
+Linux native and ASan/UBSan headless runs, SDL virtual controller and offscreen bridge/tower checks passed. The same simulation and migration assertions ran under qemu-arm-static. Includes every landmark, both quest tracks, map pinning, rank limits and effects, real v1 fixture upgrade, protected future records, interrupted writes and the save/restart/continue story. The ARM executable and package passed inspection (highest GLIBC 2.34). No physical run for this revision.
+
+On this host's NVIDIA offscreen driver at 480 wide, unpaced with dummy audio, the accelerated route recorded 1,411 play frames at median/p95/p99/worst 0.133/0.166/0.216/1.718 ms. Thirty transition frames measured 0.140/0.229/0.242/0.242 ms. First frame 105.31 ms, process high-water 135,300 KiB, maximum save 0.080 ms in temporary storage. The driver can queue work. These timings measure the host loop and submission.

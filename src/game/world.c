@@ -77,3 +77,34 @@ bool clear(int a, float x, float z, float u, float v) {
             return false;
     return true;
 }
+
+// When a later edition adds scenery to an old resting place, nudge the
+// traveler onto nearby land in the same area. Never trust coordinates that
+// are outside the world, even if their record has a valid checksum.
+bool recoverPosition(Save *p) {
+    if (!isfinite(p->x) || !isfinite(p->z))
+        return false;
+    if (p->area == FIELD) {
+        if (dist(p->x, p->z - 25) > 59)
+            return false;
+    } else if (p->area == VAULT) {
+        if (fabsf(p->x) > 8 || fabsf(p->z) > 14)
+            return false;
+    } else if ((p->area != INN && p->area != HOME) || fabsf(p->x) > 5 || fabsf(p->z) > 5) {
+        return false;
+    }
+    if (!solid(p->area, p->x, p->z, .31f))
+        return true;
+    for (int r = 1; r <= 32; ++r) {
+        for (int j = 0; j < 24; ++j) {
+            float angle = j * (2 * PI / 24);
+            float x = p->x + r * .25f * sinf(angle), z = p->z + r * .25f * cosf(angle);
+            if (!solid(p->area, x, z, .45f)) {
+                p->x = x;
+                p->z = z;
+                return true;
+            }
+        }
+    }
+    return false;
+}

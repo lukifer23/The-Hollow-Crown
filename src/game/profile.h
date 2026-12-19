@@ -1,0 +1,63 @@
+#pragma once
+
+// The ordered core is shared with the first preview. Never reuse an ID.
+// Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
+// clang-format off
+#define FIELDS(F)      \
+    F(area, 3)         \
+    F(coat, 2)         \
+    F(hp, 100)         \
+    F(flags, 65535)    \
+    F(weapon, 33)      \
+    F(gold, 9999)      \
+    F(herbs, 99)       \
+    F(tea, 99)         \
+    F(fish, 99)        \
+    F(xp, 9999)        \
+    F(clock, 51839)    \
+    F(puzzle, 3)       \
+    F(picked, 15)      \
+    F(crop, 3601)      \
+    F(stored, 99)      \
+    F(catchWait, 1200)
+
+#define SETS(F)       \
+    F(mode, 2)        \
+    F(guide, 1)       \
+    F(assist, 1)      \
+    F(speed, 8)       \
+    F(invert, 1)      \
+    F(volume, 10)     \
+    F(music, 10)      \
+    F(effects, 10)    \
+    F(res, 3)         \
+    F(stats, 1)
+
+#define PROGRESS(F)              \
+    F(101, blades, 100)          \
+    F(102, archery, 100)         \
+    F(103, magic, 100)           \
+    F(104, defense, 100)         \
+    F(105, exploration, 100)     \
+    F(106, crafting, 100)        \
+    F(110, discoveries, 65535)   \
+    F(111, tracked, 1)
+
+#define PREFERENCES(F)     \
+    F(1, deadzone, 4)      \
+    F(2, steady, 1)
+
+// clang-format on
+#define DECLARE_VALUE(n, m) int n;
+#define DECLARE_TAG(id, n, m) int n;
+typedef struct {
+    FIELDS(DECLARE_VALUE)
+    float x, z, yaw;
+    PROGRESS(DECLARE_TAG)
+} Save;
+typedef struct {
+    SETS(DECLARE_VALUE)
+    PREFERENCES(DECLARE_TAG)
+} Settings;
+#undef DECLARE_VALUE
+#undef DECLARE_TAG

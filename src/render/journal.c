@@ -1,0 +1,198 @@
+#include "interface.h"
+
+static void quests(Game *g) {
+    Save *p = &g->p;
+    for (int i = 0; i < QUEST_COUNT; i++) {
+        int x = 48 + i * 278;
+        bool done = p->flags & (i ? BEACON : DEED);
+        bool hot = g->row == i;
+        rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
+        icon(x + 10, 102, 28, done ? I_CHECK : i ? I_LAMP : I_BELL, done ? TEAL : GOLD);
+        label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", i ? "Flood lantern" : "Brindlewick");
+        if (p->tracked == i)
+            icon(x + 231, 104, 22, I_PIN, TEAL);
+    }
+    label(52, 151, 1, GOLD, "%s", questTitle(g->row));
+    label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
+    paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
+    if (g->hint) {
+        rect(48, 314, 544, 84, 0x273849, 230);
+        paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else {
+        icon(54, 339, 25, I_BOOK, MUTED);
+        label(89, 340, 0, MUTED, "Y / Space    Read a hint");
+    }
+    label(-320, 417, 0, CREAM, "A   Map        X   Track quest        B   Close");
+}
+
+static void pack(Game *g) {
+    Save *p = &g->p;
+    icon(51, 101, 25, I_HEART, RUST);
+    label(82, 102, 0, CREAM, "%d / 100", p->hp);
+    icon(222, 101, 25, I_CROWN, GOLD);
+    label(253, 102, 0, CREAM, "Lv %d    %d XP", p->xp / 50 + 1, p->xp);
+    icon(454, 101, 25, I_COIN, GOLD);
+    label(486, 102, 0, CREAM, "%d", p->gold);
+    rect(49, 139, 542, 1, MUTED, 110);
+    if (p->weapon) {
+        int current = damage(g, p->weapon);
+        for (int i = 0; i < COUNT(gear); i++) {
+            const Weapon *w = gear + i;
+            int y = 155 + i * 40;
+            int power = damage(g, w->id);
+            if (g->row == i)
+                rect(48, y, 545, 36, SELECTED, 255);
+            icon(57, y + 4, 28, i, GOLD);
+            label(96, y + 6, 0, CREAM, "%s", w->name);
+            label(234, y + 6, 0, CREAM, "%d damage", power);
+            label(370, y + 6, 0, CREAM, "%.0f m", w->reach);
+            if (p->weapon == w->id)
+                label(469, y + 6, 0, GOLD, "Ready");
+            else
+                label(469, y + 6, 0, power >= current ? TEAL : RUST, "%+d", power - current);
+        }
+        const char *notes[] = {"A wide swing for enemies close at hand.",
+                               "Quick arrows. Keep your distance and aim.",
+                               "Each shot costs 20 mana. Mana returns over time."};
+        label(53, 286, 0, MUTED, "%s", notes[g->row]);
+    } else {
+        icon(295, 178, 50, I_BLADE, GOLD);
+        label(-320, 242, 0, CREAM, "Talla keeps spare gear by the forge.");
+    }
+    rect(49, 324, 542, 1, MUTED, 110);
+    icon(52, 342, 25, I_TEA, RUST);
+    label(84, 343, 0, CREAM, "Tea   %d", p->tea);
+    icon(204, 342, 25, I_BLOOM, TEAL);
+    label(236, 343, 0, CREAM, "Blooms   %d", p->herbs);
+    icon(399, 342, 25, I_FISH, 0x8bddfc);
+    label(431, 343, 0, CREAM, "Trout   %d", p->fish);
+    label(53, 376, 0, MUTED, "Press Down to drink tea and heal up to %d HP.", teaHealing(p));
+    label(-320, 417, 0, CREAM, "%s", p->weapon ? "A   Equip       B   Close" : "B   Close");
+}
+
+static void skills(Game *g) {
+    const Save *p = &g->p;
+    for (int i = 0; i < SKILL_COUNT; i++) {
+        int y = 93 + 38 * i;
+        int n = training(p, i), level = rank(p, i);
+        int next = nextRank(level);
+        if (i == g->row)
+            rect(48, y, 544, 34, SELECTED, 255);
+        icon(53, y + 3, 28, i, GOLD);
+        label(91, y + 5, 0, CREAM, "%s", disciplines[i].name);
+        label(231, y + 5, 0, GOLD, "Rank %d", level);
+        for (int j = 0; j < 5; j++)
+            rect(319 + j * 27, y + 13, 23, 8, j < level ? GOLD : 0x49556a, 255);
+        if (next)
+            label(472, y + 5, 0, TEAL, "%d / %d", n, next);
+        else
+            label(472, y + 5, 0, TEAL, "Master");
+    }
+    const Discipline *d = disciplines + g->row;
+    label(54, 336, 0, GOLD, "%s", d->effect);
+    label(54, 371, 0, CREAM, "%s", d->practice);
+    label(-320, 417, 0, CREAM, "Up or Down   Inspect        B   Close");
+}
+
+static int mx(float x) {
+    return 201 + (int)roundf(x * 2.55f);
+}
+static int my(float z) {
+    return 240 - (int)roundf((z - 25) * 2.55f);
+}
+static void valleyMap(Game *g) {
+    const Save *p = &g->p;
+    panel(17, 16, 606, 448);
+    label(41, 33, 1, GOLD, "Hearthvale");
+    int total = discovered(p), selected = mapLandmark(p, g->row);
+    label(370, 40, 0, TEAL, "%d / %d places found", total, nlandmarks);
+    rect(36, 75, 330, 330, 0x283e45, 255);
+    for (int y = -59; y <= 59; y++) {
+        int w = (int)sqrtf(59 * 59 - y * y);
+        rect(mx(-w), my(y + 25) - 1, 2 * (mx(w) - mx(0)) + 1, 3, 0x41665b, 255);
+    }
+    for (int j = 0; j < ntree; j += 3) {
+        Tree t = trees[j];
+        if (t.kind == 4 || dist(t.x, t.z - 25) > 58)
+            continue;
+        int x = mx(t.x), y = my(t.z);
+        rect(x - 2, y - 3, 4, 6, 0x223f3d, 150);
+        rect(x - 1, y - 5, 2, 2, 0x223f3d, 150);
+    }
+    rect(46, my(31), 310, 17, 0x4294ae, 255);
+    for (int j = -31; j < 68; j++)
+        rect(mx(road(j)) - 2, my(j) - 2, 5, 4, 0xe4c48a, 255);
+    for (int j = 0; j < nhouses; j++) {
+        House h = houses[j];
+        rect(mx(h.x) - 6, my(h.z) - 5, 12, 10, 0xa3573b, 255);
+        rect(mx(h.x) - 6, my(h.z) - 5, 12, 3, 0xe9b06d, 255);
+    }
+    rect(mx(0) - 5, my(32), 11, 22, 0xf1b55e, 255);
+    for (int i = 0; i < nlandmarks; i++)
+        if (p->discoveries & landmarks[i].flag) {
+            const Site *site = sites + landmarks[i].site;
+            int x = mx(site->x), y = my(site->z);
+            rect(x - 4, y - 4, 9, 9, INK, 255);
+            rect(x - 2, y - 2, 5, 5, GOLD, 255);
+        }
+    label(47, 82, 0, CREAM, "N");
+    if (p->area == FIELD) {
+        int x = mx(p->x), y = my(p->z);
+        for (int i = 0; i <= 13; i++)
+            rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
+        rect(x - 5, y - 5, 11, 11, INK, 255);
+        rect(x - 3, y - 3, 7, 7, 0xffffff, 255);
+    }
+    if (selected >= 0) {
+        const Landmark *l = landmarks + selected;
+        const Site *s = sites + l->site;
+        icon(mx(s->x) - 14, my(s->z) - 26, 28, I_PIN, GOLD);
+        label(383, 96, 0, GOLD, "%s", l->name);
+        paragraph(l->description, 383, 149, 215, CREAM);
+    } else {
+        label(383, 96, 0, GOLD, "Quest route");
+        paragraph(questStep(g, p->tracked)->goal, 383, 149, 215, CREAM);
+        Point pt;
+        if (!p->area && waypoint(g, &pt))
+            icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
+    }
+    label(383, 297, 0, MUTED, "%s", p->area ? "Indoors" : "White   You");
+    label(383, 342, 0, TEAL, "Up / Down");
+    label(383, 368, 0, CREAM, "Browse places");
+    label(-320, 420, 0, CREAM, "%s",
+          selected >= 0 ? "A   Mark this place        B   Journal"
+                        : "A   Follow quest        B   Journal");
+}
+
+void drawJournal(Game *g) {
+    if (g->page == MAP) {
+        valleyMap(g);
+        return;
+    }
+    panel(25, 19, 590, 443);
+    const char *names[] = {"Journal", "Pack", "Skills"};
+    const int icons[] = {I_BOOK, I_PACK, I_SPARK};
+    label(46, 45, 0, GOLD, "<");
+    for (int i = 0; i < BOOK_TABS; i++) {
+        int x = 79 + i * 165;
+        bool hot = i == g->bookTab;
+        Color tint = hot ? GOLD : MUTED;
+        icon(x, 43, 26, icons[i], tint);
+        label(x + 33, 43, 0, tint, "%s", names[i]);
+        if (hot)
+            rect(x, 77, 133, 3, GOLD, 255);
+    }
+    label(580, 45, 0, GOLD, ">");
+    rect(49, 407, 542, 1, GOLD, 110);
+    switch (g->bookTab) {
+    case QUESTS:
+        quests(g);
+        break;
+    case PACK:
+        pack(g);
+        break;
+    case SKILLS:
+        skills(g);
+        break;
+    }
+}

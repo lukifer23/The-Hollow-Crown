@@ -37,7 +37,9 @@ typedef struct {
     float x, z, turn, tilt;
     unsigned held, hit;
 } Cmd;
-enum { TITLE, CREATE, PLAY, TALK, PAUSE, BOOK, OPTIONS, CHOICE, MAP, HELP };
+enum { TITLE, CREATE, PLAY, TALK, PAUSE, BOOK, OPTIONS, CHOICE, MAP, HELP, PAD_CHECK };
+enum { QUESTS, PACK, SKILLS, BOOK_TABS };
+enum { QUEST_COUNT = 2 };
 enum { UI = 1, BELL, STEEL, CHIME, HURT, MAGIC, FOOT, ROAR, SPLASH, BIRD };
 enum { FIELD = 0, VAULT = 1, INN = 2, HOME = 3 };
 enum {
@@ -126,31 +128,22 @@ typedef struct {
     const char *name;
 } Weapon;
 extern const Weapon gear[3];
-// Disk schema v1. Preserve field order and numeric IDs.
-#define FIELDS(F)                                                                                  \
-    F(area, 3)                                                                                     \
-    F(coat, 2)                                                                                     \
-    F(hp, 100) F(flags, 65535) F(weapon, 33) F(gold, 9999) F(herbs, 99) F(tea, 99) F(fish, 99)     \
-        F(xp, 9999) F(clock, 51839) F(puzzle, 3) F(picked, 15) F(crop, 3601) F(stored, 99)         \
-            F(catchWait, 1200)
-#define SETS(F)                                                                                    \
-    F(mode, 2)                                                                                     \
-    F(guide, 1)                                                                                    \
-    F(assist, 1) F(speed, 8) F(invert, 1) F(volume, 10) F(music, 10) F(effects, 10) F(res, 3)      \
-        F(stats, 1)
-#define INT(n, m) int n;
-typedef struct {
-    FIELDS(INT) float x, z, yaw;
-} Save;
-typedef struct {
-    SETS(INT)
-} Settings;
-#undef INT
+#include "profile.h"
+#include "progress.h"
+
 typedef struct {
     float x, z;
     int hp, wind, wait, flash, pulse;
 } Enemy;
 typedef struct {
+    bool connected;
+    unsigned buttons;
+    float axes[6];
+} PadState;
+typedef struct {
+    PadState pad;
+    int skillUp, skillTimer, bookTab, hint, pin;
+    int found, foundTimer;
     Save p;
     Settings opt;
     Enemy enemy[2];
@@ -160,6 +153,17 @@ typedef struct {
     int slotState[3], slotLevel[3], slotArea[3];
     char msg[160];
 } Game;
+typedef struct {
+    unsigned flag;
+    int site;
+    const char *name;
+    const char *description;
+} Landmark;
+extern const Landmark landmarks[];
+extern const int nlandmarks;
+void train(Game *g, int skill, int amount);
+void chart(Game *g);
+void journalInput(Game *g, Cmd c);
 float ground(float x, float z);
 float road(float z);
 bool solid(int area, float x, float z, float r);
@@ -173,6 +177,14 @@ void note(Game *g, const char *s);
 void interact(Game *g, int i);
 int nearest(Game *g);
 const Task *goal(const Game *g);
+const char *questTitle(int i);
+const char *questStory(const Game *g, int quest);
+const char *hintFor(const Game *g, int quest);
+const Task *questStep(const Game *g, int quest);
+bool waypoint(const Game *g, Point *to);
+void trackQuest(Game *g, int id);
+int discovered(const Save *p);
+int mapLandmark(const Save *p, int row);
 const Weapon *weapon(int id);
 int damage(Game *g, int id);
 int load(int slot, Save *p);
@@ -180,6 +192,9 @@ bool writeSave(int slot, const Save *p);
 bool storage(const char *dir);
 bool options(Settings *s, bool put);
 bool valid(const Save *p);
+bool recoverPosition(Save *p);
+enum { SLOT_PROTECTED = -1, SLOT_EMPTY = 0, SLOT_READY = 1, SLOT_RECOVERED = 2, SLOT_MOVED = 3 };
 void finishSave(Game *g);
-Point stick(float x, float z);
+Point shapeStick(float x, float z, float dead);
+int deadPercent(int index);
 int ticks(double *acc, double dt);

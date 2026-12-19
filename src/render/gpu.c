@@ -1,4 +1,4 @@
-#include "render.h"
+#include "interface.h"
 #define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
 #include <SDL_opengles2.h>
 #include <stddef.h>
@@ -6,20 +6,21 @@
 #include "width.h"
 #define API(F)                                                                                     \
     F(CreateShader)                                                                                \
-    F(ShaderSource) F(CompileShader) F(GetShaderiv) F(GetShaderInfoLog) F(CreateProgram)           \
-        F(AttachShader) F(BindAttribLocation) F(LinkProgram) F(GetProgramiv) F(DeleteShader)       \
-            F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv)           \
-                F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) F(BindBuffer) F(BufferData)  \
-                    F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri)                   \
-                        F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)              \
-                            F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)         \
-                                F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport)   \
-                                    F(ClearColor) F(Clear) F(Enable) F(Disable)                    \
-                                        F(EnableVertexAttribArray) F(VertexAttribPointer)          \
-                                            F(DrawArrays) F(BlendFunc) F(ReadPixels)               \
-                                                F(DeleteProgram) F(DeleteBuffers)                  \
-                                                    F(DeleteTextures) F(DeleteFramebuffers)        \
-                                                        F(DeleteRenderbuffers)
+    F(ShaderSource)                                                                                \
+    F(CompileShader)                                                                               \
+    F(GetShaderiv) F(GetShaderInfoLog) F(CreateProgram) F(AttachShader) F(BindAttribLocation)      \
+        F(LinkProgram) F(GetProgramiv) F(DeleteShader) F(UseProgram) F(GetUniformLocation)         \
+            F(Uniform4f) F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError)       \
+                F(GenBuffers) F(BindBuffer) F(BufferData) F(GenTextures) F(BindTexture)            \
+                    F(TexImage2D) F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer)           \
+                        F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer)            \
+                            F(RenderbufferStorage) F(FramebufferRenderbuffer)                      \
+                                F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear)       \
+                                    F(Enable) F(Disable) F(EnableVertexAttribArray)                \
+                                        F(VertexAttribPointer) F(DrawArrays) F(BlendFunc)          \
+                                            F(ReadPixels) F(DeleteProgram) F(DeleteBuffers)        \
+                                                F(DeleteTextures) F(DeleteFramebuffers)            \
+                                                    F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
 extern unsigned char sky[], sheet[];
@@ -156,7 +157,7 @@ bool renderer(void) {
         if (i < 64)
             terrain(x, z);
         else if (i == 67)
-            landmarks();
+            buildLandmarks();
         else
             room(i - 63);
         if (nv + total > 600000) {
@@ -205,6 +206,43 @@ static void flush(GLuint tex, int font) {
 void rect(int x, int y, int w, int h, Color c, int a) {
     sprite(x, y, w, h, .003, .996, 0, 0, c, a);
 }
+void icon(int x, int y, int size, int id, Color tint) {
+    sprite(x, y, size, size, (id % 16) * 32 / 512.f, (412 + (id / 16) * 32) / 512.f, 32 / 512.f,
+           32 / 512.f, tint, 255);
+}
+
+static int advance(unsigned char ch, int size) {
+    return ch >= 32 && ch < 128 ? widths[96 * size + ch - 32] : 0;
+}
+int textWidth(const char *s, int size) {
+    int w = 0;
+    while (*s)
+        w += advance(*s++, size);
+    return w;
+}
+int paragraph(const char *s, int x, int y, int width, Color c) {
+    while (*s) {
+        int n = 0, w = 0, space = 0;
+        while (s[n] && s[n] != '\n' && n < 240) {
+            w += advance(s[n], 0);
+            if (w > width && n)
+                break;
+            if (s[n] == ' ')
+                space = n;
+            n++;
+        }
+        if (s[n] && s[n] != '\n' && space)
+            n = space;
+        label(x, y, 0, c, "%.*s", n, s);
+        s += n;
+        while (*s == ' ')
+            s++;
+        if (*s == '\n')
+            s++;
+        y += 25;
+    }
+    return y;
+}
 void label(int x, int y, int size, Color c, const char *fmt, ...) {
     char s[256];
     va_list args;
@@ -212,13 +250,8 @@ void label(int x, int y, int size, Color c, const char *fmt, ...) {
     vsnprintf(s, sizeof s, fmt, args);
     va_end(args);
     int n = size ? 16 : 21, k = size ? 32 : 24;
-    if (x < 0) {
-        int w = 0;
-        for (char *t = s; *t; t++)
-            if ((unsigned)(*t - 32) < 96)
-                w += widths[96 * size + (*t - 32)];
-        x = -x - w / 2;
-    }
+    if (x < 0)
+        x = -x - textWidth(s, size) / 2;
     for (char *t = s; *t; t++) {
         int i = *t - 32;
         if ((unsigned)i >= 96)

@@ -1,0 +1,42 @@
+#pragma once
+#include "render.h"
+
+#define CREAM 0xfff2d6
+#define GOLD 0xffcc69
+#define INK 0x10182d
+#define TEAL 0x81e6d3
+#define MUTED 0xb7c6d7
+#define SELECTED 0x336468
+#define RUST 0xff976c
+enum Icon {
+    I_BLADE,
+    I_BOW,
+    I_SPARK,
+    I_SHIELD,
+    I_COMPASS,
+    I_HAMMER,
+    I_HEART,
+    I_LEAF,
+    I_COIN,
+    I_TEA,
+    I_BLOOM,
+    I_FISH,
+    I_HOME,
+    I_PIN,
+    I_BELL,
+    I_LAMP,
+    I_CROWN,
+    I_PACK,
+    I_BOOK,
+    I_CHECK,
+    I_MOON,
+    I_SUN,
+    I_PEOPLE,
+    I_PAW
+};
+void icon(int x, int y, int size, int id, Color tint);
+void panel(int x, int y, int w, int h);
+void row(Game *g, int i, int x, int y, int w, const char *name);
+int textWidth(const char *text, int size);
+int paragraph(const char *s, int x, int y, int width, Color c);
+void drawJournal(Game *g);

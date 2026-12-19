@@ -138,8 +138,8 @@ int main(int argc, char **argv) {
                 g.quit = 1;
             if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F12)
                 shot = true;
-            if (ev.type == SDL_MOUSEMOTION && grab)
-                mouse(ev.motion.xrel, ev.motion.yrel);
+            if (!bench && !shots && !paused)
+                inputEvent(&ev, grab);
             if (ev.type == SDL_CONTROLLERDEVICEADDED || ev.type == SDL_CONTROLLERDEVICEREMOVED)
                 attach();
             if (!bench && !shots) {
@@ -147,11 +147,13 @@ int main(int argc, char **argv) {
                     (ev.type == SDL_WINDOWEVENT &&
                      ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)) {
                     paused = false;
+                    resetInput();
                     audioPause(false);
                 }
                 if (ev.type == SDL_APP_WILLENTERBACKGROUND ||
                     (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST) ||
                     ev.type == SDL_CONTROLLERDEVICEREMOVED) {
+                    resetInput();
                     if (g.page == PLAY) {
                         g.page = PAUSE;
                         g.row = 0;
@@ -179,14 +181,17 @@ int main(int argc, char **argv) {
         int n = bench || shots ? 2 : ticks(&acc, dt), old = g.page, area = g.p.area;
         double saveMs = 0;
         for (int j = 0; j < n; j++) {
-            Cmd c = bench || shots ? route(tick++) : input();
+            Cmd c = bench || shots ? route(tick++) : input(&g);
             if (commands) {
                 c = (Cmd){0};
                 if (fscanf(commands, "%f %f %u %u", &c.x, &c.z, &c.held, &c.hit) != 4 ||
                     !(fabsf(c.x) <= 1.01f && fabsf(c.z) <= 1.01f))
                     return 3;
             }
+            int before = g.page;
             step(&g, c);
+            if (before != g.page)
+                resetInput();
             if (g.sound || j == 0)
                 sound(&g);
             if (g.save) {

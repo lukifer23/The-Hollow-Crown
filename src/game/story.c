@@ -55,45 +55,6 @@ const Site sites[SITES] = {
     [LOOM] = {HOME, 0, 4, 0xffca55, "Choose cottage decor", ""},
     [BURROW] = {FIELD, -10, 21, 0xe79a55, "Reed the rabbit", ""},
     [LANTERN] = {FIELD, -21, 19, 0xff994e, "The flood lantern", ""}};
-const Task arc[] = {{HEARD, KEEPER, "Find Orrin by the bell"},
-                    {ARMED, SMITH, "Visit Talla at the forge"},
-                    {PRINTS, TRACK, "Check tracks across the bridge"},
-                    {WOOD, TOWER, "Defeat the stone hound on the road"},
-                    {OPEN, TOWER, "Enter the old watchtower"},
-                    {BOSS, NEST, "Wake and defeat the brass keeper"},
-                    {HATCH, NEST, "Listen to the nest"},
-                    {PAID, KEEPER, "Bring the news to Orrin"},
-                    {DEED, COTTAGE, "Claim your hillside cottage"},
-                    {0, -1, "Explore Hearthvale"}};
-const Task *goal(const Game *g) {
-    static const Task stones = {0, MOON, "Light moon, star, then sun"};
-    static const Task combat = {0, NEST, "Defeat the brass keeper"};
-    static const Task leave = {0, EXIT, "Climb back to the valley"};
-    static const Task tower = {0, TOWER, "Go back beneath the tower"};
-    static const Task outside[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
-    static const Task wolf = {0, -2, "Defeat the stone hound"};
-    Save p = g->p;
-    if (p.area >= INN)
-        return &outside[p.area - INN];
-    if (p.area == VAULT) {
-        if (p.flags & HATCH)
-            return &leave;
-        if (p.puzzle != 3)
-            return &stones;
-        if (!(p.flags & BOSS))
-            return &combat;
-        return &arc[6];
-    }
-    for (int i = 0; arc[i].flag; i++)
-        if (!(p.flags & arc[i].flag)) {
-            if (i == 3)
-                return &wolf;
-            if (i == 5 || i == 6)
-                return &tower;
-            return &arc[i];
-        }
-    return &arc[COUNT(arc) - 1];
-}
 const Weapon gear[] = {
     {SWORD, 19, 3, "Sunsteel"}, {BOW, 14, 16, "Ash bow"}, {STAFF, 24, 12, "Spark staff"}};
 const Weapon *weapon(int id) {
@@ -103,7 +64,8 @@ const Weapon *weapon(int id) {
     return NULL;
 }
 int damage(Game *g, int id) {
-    return weapon(id)->damage + g->p.xp / 50 * 2 + ((g->p.flags & FORGED) && id == SWORD ? 9 : 0);
+    return weapon(id)->damage + (int)clamp(g->p.xp / 50, 0, 8) * 2 + mastery(&g->p, id) +
+           ((g->p.flags & FORGED) && id == SWORD ? 9 : 0);
 }
 int nearest(Game *g) {
     Save p = g->p;
@@ -137,7 +99,7 @@ static void enter(Game *g, int area, float x, float z) {
 static void award(Game *g, int flag, int coins, int xp) {
     g->p.flags |= flag;
     g->p.gold = clamp(g->p.gold + coins, 0, 9999);
-    g->p.xp += xp;
+    gainExperience(&g->p, xp);
     g->save = 1;
     g->sound = BELL;
 }
@@ -278,7 +240,9 @@ void interact(Game *g, int i) {
         if (p->herbs >= 2 && p->tea < 99) {
             p->herbs -= 2;
             p->tea++;
-            line = "Sun tea brewed. Press Down to restore 50 health.";
+            train(g, CRAFT, 5);
+            g->save = 1;
+            line = "Sun tea brewed. Press Down for a warm sip when you are hurt.";
         } else
             line = "Bring two starblooms and room for tea.";
         break;
@@ -302,10 +266,13 @@ void interact(Game *g, int i) {
         else if (!p->crop && p->herbs) {
             p->herbs--;
             p->crop = 1;
+            g->save = 1;
             line = "Planted! Come back in a minute or sleep until dawn.";
         } else if (p->crop == 3601 && p->herbs <= 96) {
             p->crop = 0;
             p->herbs += 3;
+            train(g, CRAFT, 3);
+            g->save = 1;
             line = "Three fresh starblooms!";
         } else
             line = p->crop ? "Still growing, or your bag is full." : "Plant one starbloom here.";

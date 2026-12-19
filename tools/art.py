@@ -20,6 +20,8 @@ for txt,y,size,spacing in [('T H E',312,21,3),('HOLLOW CROWN',336,52,1)]:
     for c in txt:
         draw.text((x,y),c,font=f,fill=255)
         x+=f.getlength(c)+spacing
+from icons import draw_icons
+draw_icons(im)
 draw.rectangle((0,508,3,511),fill=255)
 (out/'type.bin').write_bytes(im.tobytes())
 (out/'width.h').write_text('static const unsigned char widths[]={'+','.join(map(str,widths))+'};\n')

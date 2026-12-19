@@ -130,12 +130,15 @@ void scene(Game *g) {
     yaw = p.yaw;
     pitch = g->pitch;
     float s = sinf(yaw), c = cosf(yaw);
-    eye = (V){p.x, gy + 1.4f + g->y * .64f, p.z};
+    eye = (V){p.x, gy + 1.4f + g->y * (g->opt.steady ? .06f : .64f), p.z};
     for (float d = .16; d < 4.5; d += .14) {
         float x = p.x - s * d, z = p.z - c * d;
         if (solid(a, x, z, .12))
             break;
-        eye = (V){x, fmaxf(floorY(a, x, z) + .4, gy + 1.46f + g->y * .64f + d * tanf(pitch)), z};
+        eye = (V){x,
+                  fmaxf(floorY(a, x, z) + .4,
+                        gy + 1.46f + g->y * (g->opt.steady ? .06f : .64f) + d * tanf(pitch)),
+                  z};
     }
     if (g->page == TITLE) {
         eye = (V){2.4, 5.6, -23};

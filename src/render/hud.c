@@ -1,15 +1,11 @@
-#include "render.h"
-#define CREAM 0xfff2d6
-#define GOLD 0xffcc69
-#define INK 0x10182d
-#define TEAL 0x81e6d3
-static void panel(int x, int y, int w, int h) {
+#include "interface.h"
+void panel(int x, int y, int w, int h) {
     rect(x + 3, y + 4, w, h, 0x0a1023, 110);
     rect(x, y, w, h, INK, 230);
     rect(x, y, w, 2, GOLD, 230);
     rect(x, y + h - 2, w, 2, 0x967957, 255);
 }
-static void row(Game *g, int i, int x, int y, int w, const char *name) {
+void row(Game *g, int i, int x, int y, int w, const char *name) {
     bool hot = i == g->row;
     if (hot) {
         rect(x, y, w, 29, 0x336468, 255);
@@ -58,10 +54,10 @@ static void title(Game *g) {
             int r = g->slotState[i];
             char b[80];
             snprintf(b, sizeof b, "%d    %s", i + 1,
-                     r == 0   ? "New journey"
-                     : r < 0  ? "Protected save"
-                     : r == 2 ? "Recover backup"
-                              : places[g->slotArea[i]]);
+                     r == 0                ? "New journey"
+                     : r < 0               ? "Protected save"
+                     : r == SLOT_RECOVERED ? "Recover backup"
+                                           : places[g->slotArea[i]]);
             row(g, i, 156, 264 + i * 35, 328, b);
             if (r > 0)
                 label(419, 268 + i * 35, 0, GOLD, "Lv %d", g->slotLevel[i]);
@@ -80,28 +76,37 @@ static void title(Game *g) {
 }
 static void hudPlay(Game *g) {
     Save p = g->p;
-    rect(13, 12, 171, 58, INK, 207);
-    rect(22, 21, p.hp * 1.5, 11, 0xf47563, 255);
-    rect(22, 37, g->energy * 1.5, 6, 0xb8e478, 255);
-    rect(22, 48, g->mana * 1.5, 6, 0x67e2fa, 255);
-    label(15, 73, 0, INK, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
-    label(14, 72, 0, CREAM, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
+    rect(13, 12, 171, 64, INK, 207);
+    icon(16, 15, 21, I_HEART, 0xf47563);
+    icon(16, 35, 19, I_LEAF, 0xb8e478);
+    icon(16, 53, 19, I_SPARK, 0x67e2fa);
+    for (int j = 0; j < 3; j++)
+        rect(42, 20 + 18 * j, 131, 10, 0x435168, 220);
+    rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
+    rect(42, 38, g->energy * 1.31, 10, 0xb8e478, 255);
+    rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
+    label(15, 81, 0, INK, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
+    label(14, 80, 0, CREAM, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
     if (g->opt.guide) {
         const Task *q = goal(g);
         rect(199, 12, 428, 36, INK, 211);
         label(210, 18, 0, CREAM, "%s", q->goal);
-        if (q->site != -1) {
-            float x = q->site == -2 ? g->enemy[0].x : sites[q->site].x,
-                  z = q->site == -2 ? g->enemy[0].z : sites[q->site].z;
-            if (p.area == VAULT && p.puzzle < 3 && q->site == MOON) {
-                int id = p.puzzle == 1 ? STAR : p.puzzle == 2 ? SUN : MOON;
-                x = sites[id].x;
-                z = sites[id].z;
-            }
-            float d = dist(x - p.x, z - p.z),
-                  ang = remainderf(atan2f(x - p.x, z - p.z) - p.yaw, 2 * PI);
-            label(535, 18, 0, GOLD, "%s %.0fm", ang < -.22 ? "<<" : ang > .22 ? ">>" : "^", d);
+        Point pt;
+        if (waypoint(g, &pt)) {
+            float d = dist(pt.x - p.x, pt.z - p.z),
+                  ang = remainderf(atan2f(pt.x - p.x, pt.z - p.z) - p.yaw, 2 * PI);
+            label(-571, 18, 0, GOLD, "%s %.0fm", ang < -.22 ? "<<" : ang > .22 ? ">>" : "^", d);
         }
+    }
+    if (g->skillTimer || g->foundTimer) {
+        bool up = g->skillTimer > 0;
+        rect(14, 341, 292, 36, INK, 218);
+        icon(21, 346, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
+        if (up)
+            label(54, 347, 0, GOLD, "%s   Rank %d", disciplines[g->skillUp].name,
+                  rank(&p, g->skillUp));
+        else
+            label(54, 347, 0, TEAL, "%s", landmarks[g->found].name);
     }
     if (p.area < 2) {
         Enemy e = g->enemy[p.area];
@@ -134,55 +139,6 @@ static void hudPlay(Game *g) {
         label(551, 380, 0, TEAL, "Saved");
     }
 }
-static void book(Game *g) {
-    Save p = g->p;
-    panel(44, 33, 552, 413);
-    label(-320, 49, 1, GOLD, "The Bell That Rang at Dawn");
-    label(-320, 92, 0, TEAL, "%s", goal(g)->goal);
-    label(76, 137, 0, CREAM, "Level %d     %d XP     %d coins     Health %d", p.xp / 50 + 1, p.xp,
-          p.gold, p.hp);
-    label(76, 171, 0, CREAM, "Sun tea %d     Starblooms %d     Trout %d", p.tea, p.herbs, p.fish);
-    if (p.weapon)
-        for (int i = 0; i < 3; i++) {
-            Weapon w = gear[i];
-            label(76, 213 + 29 * i, 0, w.id == p.weapon ? GOLD : CREAM,
-                  "%-12s   %d damage    %.0fm   %s", w.name, damage(g, w.id), w.reach,
-                  p.weapon == w.id ? "Ready" : "");
-        }
-    else
-        label(76, 227, 0, GOLD, "Talla keeps spare gear by the forge.");
-    wrap(
-        p.flags & BEACON ? "Flood lantern lit. Rest near the village bell to recover health."
-        : p.flags & REED
-            ? "Follow the river west past the fishing spot. Bring two blooms to the flood lantern."
-        : p.flags & FAVOR
-            ? "Reed is west of the fishing spot. Follow the south riverbank."
-            : "Len needs a starbloom for the lambs. Find him north of the bell, before the bridge.",
-        76, 311, 46);
-    label(-320, 405, 0, GOLD, "A   Map            B   Close");
-}
-static void map(Game *g) {
-    panel(34, 27, 572, 425);
-    label(-320, 40, 1, GOLD, "Hearthvale   /   North");
-    rect(55, 85, 316, 314, 0x325b53, 255);
-    rect(55, 224, 316, 15, 0x4583ac, 255);
-    for (int j = -30; j < 68; j++)
-        rect(206 + road(j) * 3, 310 - j * 3, 9, 4, 0xccab73, 255);
-    for (int j = 0; j < nhouses; j++)
-        rect(201 + houses[j].x * 3, 304 - houses[j].z * 3, 17, 17, 0x994740, 255);
-    int ids[] = {KEEPER, SMITH, TRADER, SHEPHERD, TOWER, FISH, COTTAGE, DOOR};
-    const char *tags[] = {"Bell",  "Forge",   "Market",  "Shepherd",
-                          "Tower", "Fishing", "Cottage", "Inn"};
-    for (int i = 0; i < 8; i++) {
-        Site b = sites[ids[i]];
-        label(205 + b.x * 3, 299 - b.z * 3, 0, GOLD, "%d", i + 1);
-        label(400, 100 + i * 31, 0, CREAM, "%d   %s", i + 1, tags[i]);
-    }
-    if (!g->p.area)
-        rect(206 + g->p.x * 3, 306 - g->p.z * 3, 9, 9, 0xffffff, 255);
-    label(400, 363, 0, TEAL, "%s", g->p.area ? "Indoors" : "White   You");
-    label(-320, 411, 0, GOLD, "B   Journal");
-}
 void hud(Game *g) {
     Save p = g->p;
     switch (g->page) {
@@ -194,10 +150,8 @@ void hud(Game *g) {
         hudPlay(g);
         break;
     case BOOK:
-        book(g);
-        break;
     case MAP:
-        map(g);
+        drawJournal(g);
         break;
     case TALK:
         panel(31, 296, 578, 168);
@@ -206,34 +160,78 @@ void hud(Game *g) {
         label(513, 430, 0, TEAL, "A   OK");
         break;
     case PAUSE: {
-        panel(131, 92, 378, 286);
-        label(-320, 110, 1, GOLD, "%s", places[p.area]);
-        const char *items[] = {"Resume", "Field notes", "Save now", "Settings",
-                               "Save and return to title"};
-        for (int j = 0; j < 5; j++)
-            row(g, j, 145, 164 + j * 39, 350, items[j]);
+        panel(131, 78, 378, 322);
+        label(-320, 96, 1, GOLD, "%s", places[p.area]);
+        const char *items[] = {"Resume",   "Field notes",      "Save now",
+                               "Settings", "Controller check", "Save and return to title"};
+        for (int j = 0; j < 6; j++)
+            row(g, j, 145, 148 + j * 39, 350, items[j]);
         break;
     }
     case OPTIONS: {
         Settings s = g->opt;
-        panel(88, 31, 464, 422);
-        label(-320, 40, 1, GOLD, "Settings");
-        const char *keys[] = {"Difficulty",      "Guidance",      "Aim assist", "Look speed",
-                              "Invert vertical", "Master volume", "Music",      "Effects",
-                              "3D width",        "Performance"};
+        panel(88, 16, 464, 448);
+        label(-320, 25, 1, GOLD, "Settings");
+        const char *keys[] = {"Difficulty",  "Guidance",        "Aim assist",
+                              "Look speed",  "Invert vertical", "Master volume",
+                              "Music",       "Effects",         "3D width",
+                              "Performance", "Stick dead zone", "Steady camera"};
         const char *modes[] = {"Story", "Adventure", "Legend"};
-        int vals[] = {0,        s.guide, s.assist,  s.speed,           s.invert,
-                      s.volume, s.music, s.effects, resolution[s.res], s.stats};
-        for (int i = 0; i < 10; i++) {
-            row(g, i, 104, 84 + 32 * i, 432, keys[i]);
+        int vals[] = {0,
+                      s.guide,
+                      s.assist,
+                      s.speed,
+                      s.invert,
+                      s.volume,
+                      s.music,
+                      s.effects,
+                      resolution[s.res],
+                      s.stats,
+                      deadPercent(s.deadzone),
+                      s.steady};
+        for (int i = 0; i < COUNT(keys); i++) {
+            row(g, i, 104, 63 + 30 * i, 432, keys[i]);
             char b[22];
-            snprintf(b, sizeof b, "%d", vals[i]);
-            label(393, 87 + 32 * i, 0, TEAL, "%s",
-                  !i                                     ? modes[s.mode]
-                  : i == 1 || i == 2 || i == 4 || i == 9 ? vals[i] ? "On" : "Off"
-                                                         : b);
+            snprintf(b, sizeof b, "%d%s", vals[i], i == 10 ? "%" : "");
+            label(393, 66 + 30 * i, 0, TEAL, "%s",
+                  !i                                                ? modes[s.mode]
+                  : i == 1 || i == 2 || i == 4 || i == 9 || i == 11 ? vals[i] ? "On" : "Off"
+                                                                    : b);
         }
-        label(-320, 412, 0, CREAM, "Left / Right   Change       B   Save and back");
+        label(-320, 430, 0, CREAM, "Left / Right   Change       B   Save and back");
+        break;
+    }
+    case PAD_CHECK: {
+        panel(44, 30, 552, 420);
+        label(-320, 41, 1, GOLD, "Controller check");
+        label(-320, 81, 0, g->pad.connected ? TEAL : GOLD, "%s",
+              g->pad.connected ? "Press one control at a time"
+                               : "Connect a controller to check it");
+        const char *names[] = {"A",  "B",  "X",    "Y",    "L1",    "R1",    "L2",
+                               "R2", "Up", "Down", "Left", "Right", "Start", "Select"};
+        for (int i = 0; i < COUNT(names); i++) {
+            int x = 69 + i % 7 * 73, y = 118 + i / 7 * 39;
+            int down = g->pad.buttons & (1u << i);
+            rect(x, y, 65, 32, down ? TEAL : 0x243752, 255);
+            label(-x - 32, y + 4, 0, down ? INK : CREAM, "%s", names[i]);
+        }
+        for (int i = 0; i < 2; i++) {
+            int x = 142 + i * 150, y = 270;
+            rect(x - 54, y - 54, 109, 109, 0x243752, 255);
+            int dead = deadPercent(g->opt.deadzone) * 54 / 100;
+            rect(x - dead, y - dead, dead * 2, dead * 2, 0x466070, 220);
+            rect(x - 53, y, 107, 1, CREAM, 130);
+            rect(x, y - 53, 1, 107, CREAM, 130);
+            rect(x - 4 + g->pad.axes[i * 2] * 51, y - 4 + g->pad.axes[i * 2 + 1] * 51, 9, 9, GOLD,
+                 255);
+            label(-x, 331, 0, CREAM, "%s", i ? "Look" : "Move");
+            label(399, 216 + i * 56, 0, CREAM, "%s   %.0f%%", i ? "R2" : "L2",
+                  g->pad.axes[4 + i] * 100);
+            rect(400, 245 + i * 56, 149, 13, 0x243752, 255);
+            rect(400, 245 + i * 56, 149 * g->pad.axes[4 + i], 13, TEAL, 255);
+        }
+        label(-320, 367, 0, GOLD, "Start + Select together exits on Tekko");
+        label(-320, 407, 0, CREAM, "B   Back to pause");
         break;
     }
     case HELP: {

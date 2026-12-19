@@ -1,0 +1,249 @@
+#include "game.h"
+static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
+                                 {REED, BURROW, "Find Reed by the river"},
+                                 {BEACON, LANTERN, "Relight the flood lantern"},
+                                 {0, -1, "Rest near the bell to heal"}}};
+const Task arc[] = {
+    {HEARD, KEEPER, "Find Orrin by the bell"}, {ARMED, SMITH, "Meet Talla at the forge"},
+    {PRINTS, TRACK, "Study the glass tracks"}, {WOOD, -2, "Face the stone hound"},
+    {OPEN, TOWER, "Enter the watchtower"},     {BOSS, TOWER, "Return to the brass keeper"},
+    {HATCH, TOWER, "Find the nest below"},     {PAID, KEEPER, "Bring the news to Orrin"},
+    {DEED, COTTAGE, "Claim your cottage"},     {0, -1, "Explore Hearthvale"}};
+const char *questTitle(int i) {
+    return i == 1 ? "The Lamp and the Hare" : "The Bell That Rang at Dawn";
+}
+
+const Task *questStep(const Game *g, int quest) {
+    static const Task stones[] = {{0, MOON, "Read the three stones"},
+                                  {0, STAR, "Find the next light"},
+                                  {0, SUN, "Find the last light"}};
+    static const Task keeper = {0, NEST, "Defeat the brass keeper"};
+    static const Task hatch = {HATCH, NEST, "Listen to the nest"};
+    static const Task retreat = {0, EXIT, "Climb to daylight"};
+    static const Task outside[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
+    static const Task bloom = {0, -3, "Gather a starbloom"};
+    const Save *p = &g->p;
+    if (p->area == INN || p->area == HOME)
+        return &outside[p->area - INN];
+    if (p->area == VAULT) {
+        if (quest || p->flags & HATCH || !p->weapon)
+            return &retreat;
+        if (p->puzzle < 3)
+            return &stones[p->puzzle];
+        return p->flags & BOSS ? &hatch : &keeper;
+    }
+    const Task *t = quest ? steps[0] : arc;
+    while (t->flag && (p->flags & t->flag))
+        t++;
+    if (quest && ((t->flag == FAVOR && !p->herbs) || (t->flag == BEACON && p->herbs < 2)) &&
+        p->picked != 15)
+        return &bloom;
+    return t;
+}
+
+void trackQuest(Game *g, int id) {
+    g->p.tracked = id;
+    g->pin = 0;
+}
+const Task *goal(const Game *g) {
+    static const Task pinned = {0, -4, "Reach the marked place"};
+    if (g->pin && g->p.area == FIELD)
+        return &pinned;
+    return questStep(g, g->p.tracked);
+}
+const char *hintFor(const Game *g, int quest) {
+    const Save *p = &g->p;
+    const Task *q = questStep(g, quest);
+    if (p->area == VAULT) {
+        if (!p->weapon)
+            return "Climb back up the south stairs. Talla has weapons at the forge.";
+        if (q->site == EXIT)
+            return "Leave by the gold light at the south end of the hall.";
+        if (p->puzzle < 3)
+            return "Touch the west moon, the central star, then the east sun. A wrong note resets "
+                   "all three.";
+        if (!(p->flags & BOSS))
+            return "Attack while it rests. Jump when the orange ring reaches you or guard with L1.";
+        return "Listen at the egg beyond the guardian. Both choices let you keep exploring.";
+    }
+    if (p->area != FIELD)
+        return "Walk to the door on the south wall. Look for the gold glint.";
+    if (quest) {
+        if (p->flags & BEACON)
+            return "The lamp feeds warmth to the bell. You can recover in Brindlewick for free.";
+        if (p->picked == 15 && p->herbs < 2)
+            return "Blooms return at dawn. An owned cottage also lets you sleep until sunrise.";
+        if (!(p->flags & FAVOR))
+            return "Look for a blue flower near the inn. Len waits west of the north bridge.";
+        if (!(p->flags & REED))
+            return "Walk west from the fishing spot. Look for the rabbit with the brass collar.";
+        return "Bring two blue flowers. Follow the south bank west past Reed until you see the "
+               "lamp.";
+    }
+    switch (q->flag) {
+    case HEARD:
+        return "Follow the road north past the houses. Orrin wears a blue hat beside the bell.";
+    case ARMED:
+        return "Walk east from the bell to the anvil. Talla wears a brick-red coat.";
+    case PRINTS:
+        return "Use the bridge north of Brindlewick. Inspect the blue hoofprints on the far side.";
+    case WOOD:
+        return "Follow the woodland road. Keep moving when the hound turns red. R1 casts a spark.";
+    case OPEN:
+    case BOSS:
+    case HATCH:
+        return "The tower door faces south. Look for a gold glint between the blue lights.";
+    case PAID:
+        return "Follow the woodland road south. Cross the bridge and look for the bell to the "
+               "west.";
+    case DEED:
+        return "The cottage has a blue roof south of Talla's anvil. Try the door on the garden "
+               "side.";
+    default:
+        return "Follow the river west. An old cache lies among the trees north of the water.";
+    }
+}
+
+const char *questStory(const Game *g, int quest) {
+    const Save *p = &g->p;
+    if (quest) {
+        if (p->flags & BEACON)
+            return "Reed taught the flood lantern to shine again. The bell sends its warmth to "
+                   "anyone nearby.";
+        if (p->flags & REED)
+            return "A tiny map inside Reed's collar shows a lamp on the riverbank. It needs two "
+                   "starblooms.";
+        if (p->flags & FAVOR)
+            return "Len's lambs are safe, but Reed is still out by the water. A brass tag glints "
+                   "through the reeds.";
+        return "Three lambs wandered into the hills at dawn. All came back trembling. The shepherd "
+               "needs a starbloom to settle them.";
+    }
+    if (p->flags & PAID)
+        return p->flags & COMPANION ? "Cinder chose the road. Every time the hatchling sings, the "
+                                      "bell in Brindlewick answers."
+                                    : "Cinder chose the belfry. When a cold wind comes down from "
+                                      "the mountains, the chimneys glow.";
+    if (p->flags & HATCH)
+        return "The pulse in the egg matched the sound from the hill. There is another note, far "
+               "deeper than the first.";
+    if (p->area == VAULT)
+        return "An old clock is carved under the dust. It starts in darkness. A last star hangs in "
+               "the sky, waiting for morning.";
+    if (p->flags & PRINTS)
+        return "Warm hoofprints run beneath blue glass. A brass chain scraped the ground all the "
+               "way to the old tower.";
+    if (p->flags & HEARD)
+        return "Orrin buried the clapper himself. What rang the bell? Someone saw blue lights on "
+               "the far side of the river.";
+    return "For three hundred years nobody saw the sun. This morning it rose. The village bell "
+           "rang all by itself.";
+}
+
+// Return the next reachable direction. A distant target across the river
+// first leads to the approach of the crossing, not straight into deep water.
+bool waypoint(const Game *g, Point *to) {
+    const Save *p = &g->p;
+    int id = goal(g)->site;
+    if (id == -1)
+        return false;
+    if (id == -2)
+        *to = (Point){g->enemy[0].x, g->enemy[0].z};
+    else {
+        if (id == -4)
+            id = landmarks[g->pin - 1].site;
+        if (id == -3) {
+            float best = 1e6;
+            for (int i = HERB1; i <= HERB4; i++) {
+                if (p->picked & (1 << (i - HERB1)))
+                    continue;
+                float d = dist(p->x - sites[i].x, p->z - sites[i].z);
+                if (d < best) {
+                    best = d;
+                    id = i;
+                }
+            }
+        }
+        if ((unsigned)id >= SITES)
+            return false;
+        *to = (Point){sites[id].x, sites[id].z};
+    }
+    if (p->area == FIELD) {
+        if (p->z < 23 && to->z > 31)
+            *to = (Point){0, 23};
+        else if (p->z > 33 && to->z < 25)
+            *to = (Point){0, 33};
+        else if (p->z >= 23 && p->z <= 33 && (p->z - 28) * (to->z - 28) <= 0) {
+            bool approach = fabsf(p->x) > 1.55f;
+            *to = (Point){0, ((to->z > 28) != approach) ? 33 : 23};
+        } else if (p->z > 24 && p->z < 32)
+            *to = (Point){0, to->z > 28 ? 33 : 23};
+    }
+    return true;
+}
+
+int discovered(const Save *p) {
+    int count = 0;
+    for (int i = 0; i < nlandmarks; i++)
+        count += (p->discoveries & landmarks[i].flag) != 0;
+    return count;
+}
+int mapLandmark(const Save *p, int row) {
+    if (row <= 0)
+        return -1;
+    for (int i = 0; i < nlandmarks; i++)
+        if ((p->discoveries & landmarks[i].flag) && !--row)
+            return i;
+    return -1;
+}
+void journalInput(Game *g, Cmd c) {
+    unsigned h = c.hit;
+    if (h & SELECT) {
+        g->page = PLAY;
+        return;
+    }
+    int d = !!(h & DOWN) - !!(h & UP);
+    if (g->page == MAP) {
+        int n = 1 + discovered(&g->p);
+        g->row = (g->row + n + d) % n;
+        if (h & B) {
+            g->page = BOOK;
+            g->row = g->p.tracked;
+        } else if (h & A) {
+            g->pin = mapLandmark(&g->p, g->row) + 1;
+            g->page = PLAY;
+        }
+        return;
+    }
+    if (h & B) {
+        g->page = PLAY;
+        return;
+    }
+    int tab = !!(h & (RIGHT | R)) - !!(h & (LEFT | L));
+    if (tab) {
+        g->bookTab = (g->bookTab + BOOK_TABS + tab) % BOOK_TABS;
+        g->hint = 0;
+        g->row = g->bookTab == QUESTS ? g->p.tracked : 0;
+        return;
+    }
+    int n = g->bookTab == QUESTS ? QUEST_COUNT : g->bookTab == SKILLS ? SKILL_COUNT : 3;
+    g->row = (g->row + d + n) % n;
+    if (d)
+        g->hint = 0;
+    if (g->bookTab == QUESTS) {
+        if (h & Y)
+            g->hint = !g->hint;
+        if (h & (X | A))
+            trackQuest(g, g->row);
+        if (h & A) {
+            g->page = MAP;
+            g->row = 0;
+        } else if (h & X) {
+            g->page = PLAY;
+            note(g, "Following this quest");
+        }
+    } else if (g->bookTab == PACK && (h & A) && g->p.weapon) {
+        g->p.weapon = gear[g->row].id;
+        g->sound = STEEL;
+    }
+}

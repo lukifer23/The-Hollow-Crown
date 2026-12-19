@@ -1,0 +1,98 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+#include "game.h"
+#include <assert.h>
+
+// Exercise the menus through simulation commands, also on ARM.
+static void tap(Game *g, unsigned button) {
+    step(g, (Cmd){.hit = button, .held = button});
+    step(g, (Cmd){0});
+}
+
+void journalChecks(void) {
+    Game g = {0};
+    Save p = {.hp = 20, .flags = ARMED, .weapon = BOW, .z = -2, .tea = 2, .herbs = 1};
+    resume(&g, p);
+    Point point;
+    assert(waypoint(&g, &point) && point.x == sites[KEEPER].x);
+    for (int i = 0; i < 12; i++)
+        step(&g, (Cmd){0});
+    assert(discovered(&g.p) == 1 && g.p.exploration == 5 && rank(&g.p, EXPLORING) == 1);
+    assert(g.skillUp == EXPLORING && g.skillTimer && g.save);
+    tap(&g, SELECT);
+    tap(&g, DOWN);
+    tap(&g, Y);
+    assert(g.hint && g.p.tracked == 0 && g.page == BOOK);
+    tap(&g, X);
+    assert(g.p.tracked == 1 && g.page == PLAY && goal(&g)->site == SHEPHERD);
+    tap(&g, SELECT);
+    tap(&g, A);
+    assert(g.page == MAP && g.row == 0);
+    tap(&g, UP);
+    assert(g.row == 1 && mapLandmark(&g.p, g.row) == 0);
+    tap(&g, A);
+    assert(g.pin == 0); // marking an already reached destination clears it
+    for (int i = 0; i < 90; i++)
+        step(&g, (Cmd){.z = -1});
+    tap(&g, SELECT);
+    tap(&g, A);
+    tap(&g, DOWN);
+    tap(&g, A);
+    assert(g.pin == 1 && waypoint(&g, &point) && point.x == sites[KEEPER].x);
+    tap(&g, SELECT);
+    tap(&g, RIGHT);
+    assert(g.bookTab == PACK && g.p.weapon == BOW);
+    tap(&g, UP);
+    tap(&g, A);
+    assert(g.p.weapon == STAFF);
+    tap(&g, R);
+    assert(g.bookTab == SKILLS);
+    tap(&g, UP);
+    assert(g.row == SKILL_COUNT - 1);
+    tap(&g, B);
+    int initial = damage(&g, STAFF);
+    train(&g, SORCERY, 10);
+    assert(damage(&g, STAFF) == initial + 2 && mastery(&g.p, SWORD) == 0);
+    train(&g, CRAFT, 100000);
+    tap(&g, DOWN);
+    assert(g.p.hp == 95 && g.p.tea == 1);
+    for (int i = 0; i < SKILL_COUNT; i++) {
+        train(&g, i, INT32_MAX);
+        assert(training(&g.p, i) == 100 && rank(&g.p, i) == 5 && !nextRank(rank(&g.p, i)));
+    }
+    Save bad = g.p;
+    bad.tracked = QUEST_COUNT;
+    assert(!valid(&bad));
+    bad = g.p;
+    bad.blades = 101;
+    assert(!valid(&bad));
+    assert(writeSave(0, &g.p));
+    Save copy = {0};
+    assert(load(0, &copy) == SLOT_READY && copy.tracked == 1 &&
+           copy.discoveries == g.p.discoveries && copy.magic == 100);
+    resume(&g, copy);
+    assert(!g.pin && g.p.weapon == STAFF && goal(&g)->site == SHEPHERD);
+    g.p.flags |= HEARD | PRINTS | WOOD;
+    trackQuest(&g, 0);
+    assert(waypoint(&g, &point) && point.x == 0 && point.z == 23);
+    g.p.z = 24;
+    g.p.x = -8;
+    assert(waypoint(&g, &point) && point.x == 0 && point.z == 23);
+    g.p.x = 0;
+    assert(waypoint(&g, &point) && point.x == 0 && point.z == 33);
+    g.p.z = 33;
+    assert(waypoint(&g, &point) && point.x == sites[TOWER].x);
+    for (int j = 0; j < nlandmarks; j++) {
+        Landmark l = landmarks[j];
+        assert(l.flag && !(l.flag & (l.flag - 1)) && l.site >= 0 && l.site < SITES &&
+               !sites[l.site].area);
+        for (int k = 0; k < j; k++)
+            assert(landmarks[k].flag != l.flag && landmarks[k].site != l.site);
+        p.x = sites[l.site].x;
+        p.z = sites[l.site].z;
+        resume(&g, p);
+        chart(&g);
+        assert((g.p.discoveries & l.flag) && discovered(&g.p) == 1);
+    }
+}

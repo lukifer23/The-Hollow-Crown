@@ -25,6 +25,9 @@ bool valid(const Save *p) {
     if ((unsigned)p->n > m)                                                                        \
         return false;
     FIELDS(CHECK)
+#define CHECK_TAG(id, n, m) CHECK(n, m)
+    PROGRESS(CHECK_TAG)
+#undef CHECK_TAG
 #undef CHECK
     return isfinite(p->x) && isfinite(p->z) && isfinite(p->yaw) && fabsf(p->yaw) < 7 &&
            !solid(p->area, p->x, p->z, .31f) && p->hp > 0 &&
@@ -57,53 +60,139 @@ static uint32_t crc(Buf *b) {
     return ~c;
 }
 #define ONE(n, m) +1
-enum { DATA = 3 FIELDS(ONE), PREF = 0 SETS(ONE) };
-_Static_assert(DATA < 240 && PREF < 240 && sizeof(float) == 4, "record size");
+#define PAIR(id, n, m) +2
+enum {
+    FORMAT = 2,
+    DATA = 3 FIELDS(ONE),
+    PREF = 0 SETS(ONE),
+    MAX_DATA = DATA PROGRESS(PAIR),
+    MAX_PREF = PREF PREFERENCES(PAIR)
+};
+#undef PAIR
+#undef ONE
+_Static_assert(MAX_DATA < 240 && MAX_PREF < 240 && sizeof(float) == 4, "record size");
 typedef struct {
     Save p;
     Settings s;
     uint32_t rev;
     char name[32];
     int status;
+    bool moved;
 } Record;
+// -2 protects incompatible or inaccessible data. -1 permits recovery only
+// if there is another validated bank. Integrity is checked before migration.
+static int decode(Record *r, int slot, Buf *b, int n) {
+    if (n < 16 || get(b) != 0x4e574144u)
+        return -1;
+    uint32_t version = get(b);
+    if (!version || version > FORMAT)
+        return -2;
+    int base = 4 * (5 + (slot == 3 ? PREF : DATA));
+    if (n < base || n == (int)sizeof b->data || (n - base) % 8 || (version == 1 && n != base) ||
+        get(b) != (unsigned)slot)
+        return -1;
+    r->rev = get(b);
+    b->i = n - 4;
+    uint32_t sum = crc(b);
+    if (!r->rev || get(b) != sum)
+        return -1;
+    b->i = 16;
+    if (slot == 3) {
+#define READ(n, m)                                                                                 \
+    {                                                                                              \
+        uint32_t v = get(b);                                                                       \
+        if (v > m)                                                                                 \
+            return -1;                                                                             \
+        r->s.n = (int)v;                                                                           \
+    }
+        SETS(READ)
+#undef READ
+    } else {
+#define READ(n, m)                                                                                 \
+    {                                                                                              \
+        uint32_t v = get(b);                                                                       \
+        if (v > m)                                                                                 \
+            return -1;                                                                             \
+        r->p.n = (int)v;                                                                           \
+    }
+        FIELDS(READ)
+#undef READ
+        float *v[] = {&r->p.x, &r->p.z, &r->p.yaw};
+        for (int i = 0; i < 3; i++) {
+            uint32_t u = get(b);
+            memcpy(v[i], &u, 4);
+        }
+    }
+    unsigned prev = 0;
+    while (b->i < n - 4) {
+        uint32_t tag = get(b), value = get(b);
+        if (tag <= prev)
+            return -1;
+        prev = tag;
+        if (slot == 3) {
+            switch (tag) {
+#define FIELD(id, key, limit)                                                                      \
+    case id:                                                                                       \
+        if (value > limit)                                                                         \
+            return -1;                                                                             \
+        r->s.key = (int)value;                                                                     \
+        break;
+                PREFERENCES(FIELD)
+#undef FIELD
+            default:
+                return -2;
+            }
+        } else {
+            switch (tag) {
+#define FIELD(id, key, limit)                                                                      \
+    case id:                                                                                       \
+        if (value > limit)                                                                         \
+            return -1;                                                                             \
+        r->p.key = (int)value;                                                                     \
+        break;
+                PROGRESS(FIELD)
+#undef FIELD
+            default:
+                return -2;
+            }
+        }
+    }
+    if (slot != 3) {
+        Save *p = &r->p;
+        float x = p->x, z = p->z;
+        if (!recoverPosition(p) || !valid(p))
+            return -1;
+        r->moved = x != p->x || z != p->z;
+    }
+    return 1;
+}
 static int readOne(Record *r, int slot, int bank) {
     snprintf(r->name, sizeof r->name, "dawn-%d-%d.save", slot, bank);
     int fd = openat(dir, r->name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
     if (fd < 0)
         return errno == ENOENT ? 0 : -2;
     Buf b = {0};
-    int n = read(fd, b.data, sizeof b.data);
-    close(fd);
-    if (n < 0)
+    int n = 0;
+    struct stat st;
+    if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+        close(fd);
         return -2;
-    if (n < 16 || get(&b) != 0x4e574144)
-        return -1;
-    if (get(&b) != 1)
-        return -2;
-    if (n != 4 * (5 + (slot == 3 ? PREF : DATA)) || get(&b) != (unsigned)slot)
-        return -1;
-    r->rev = get(&b);
-    if (slot == 3) {
-#define READ(n, m)                                                                                 \
-    r->s.n = get(&b);                                                                              \
-    if ((unsigned)r->s.n > m)                                                                      \
-        return -1;
-        SETS(READ)
-#undef READ
-    } else {
-#define READ(n, m) r->p.n = get(&b);
-        FIELDS(READ)
-#undef READ
-        float *v[] = {&r->p.x, &r->p.z, &r->p.yaw};
-        for (int i = 0; i < 3; i++) {
-            uint32_t u = get(&b);
-            memcpy(v[i], &u, 4);
-        }
-        if (!valid(&r->p))
-            return -1;
     }
-    uint32_t sum = crc(&b);
-    return sum == get(&b) && r->rev ? 1 : -1;
+    while (n < (int)sizeof b.data) {
+        ssize_t k = read(fd, b.data + n, sizeof b.data - n);
+        if (k < 0 && errno == EINTR)
+            continue;
+        if (!k)
+            break;
+        if (k < 0) {
+            close(fd);
+            return -2;
+        }
+        n += (int)k;
+    }
+    if (close(fd))
+        return -2;
+    return decode(r, slot, &b, n);
 }
 static int accessSlot(int slot, Record *val, bool putIt) {
     if (dir < 0 || (unsigned)slot > 3)
@@ -121,13 +210,16 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         return -1;
     if (!putIt) {
         *val = *good;
-        return !exists ? 0 : out->status < 0 ? 2 : 1;
+        return !exists           ? SLOT_EMPTY
+               : out->status < 0 ? SLOT_RECOVERED
+               : good->moved     ? SLOT_MOVED
+                                 : SLOT_READY;
     }
     if (good->rev == UINT32_MAX)
         return -1;
     Buf b = {0};
     put(&b, 0x4e574144);
-    put(&b, 1);
+    put(&b, FORMAT);
     put(&b, slot);
     put(&b, good->rev + 1);
     if (slot == 3) {
@@ -136,6 +228,15 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         return -1;                                                                                 \
     put(&b, val->s.n);
         SETS(WRITE)
+#undef WRITE
+#define WRITE(id, key, limit)                                                                      \
+    if ((unsigned)val->s.key > limit)                                                              \
+        return -1;                                                                                 \
+    if (val->s.key) {                                                                              \
+        put(&b, id);                                                                               \
+        put(&b, val->s.key);                                                                       \
+    }
+        PREFERENCES(WRITE)
 #undef WRITE
     } else {
         if (!valid(&val->p))
@@ -149,8 +250,22 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             memcpy(&u, v + i, 4);
             put(&b, u);
         }
+#define WRITE(id, key, limit)                                                                      \
+    if (val->p.key) {                                                                              \
+        put(&b, id);                                                                               \
+        put(&b, val->p.key);                                                                       \
+    }
+        PROGRESS(WRITE)
+#undef WRITE
     }
     put(&b, crc(&b));
+    // Refuse to replace a bank if schema edits produced an unreadable record.
+    Record check = {0};
+    int length = b.i;
+    b.i = 0;
+    if (decode(&check, slot, &b, length) != 1 || check.moved)
+        return -1;
+    b.i = length;
     char tmp[64];
     snprintf(tmp, sizeof tmp, "%s.pending", out->name);
     if (unlinkat(dir, tmp, 0) && errno != ENOENT)

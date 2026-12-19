@@ -203,12 +203,13 @@ static void more(void) {
     press(A);
     assert(!(g.p.flags & DECOR));
 }
+void journalChecks(void);
 static void unit(void) {
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
     acc = 0;
     assert(ticks(&acc, 1. / 30) == 2);
-    assert(!stick(.1, .1).x && fabsf(stick(.92, .92).x - .707f) < .01);
+    assert(!shapeStick(.1, .1, .18f).x && fabsf(shapeStick(.92, .92, .18f).x - .707f) < .01);
     assert(solid(0, 10, -12, .3) && !solid(0, 0, 28, .3) && solid(0, -5, 28, .3));
     assert(!clear(FIELD, 10, -18, 10, -7));
     for (int i = 0; i < SITES; i++) {
@@ -219,7 +220,7 @@ static void unit(void) {
         }
     }
     for (int i = 0; arc[i].flag; i++)
-        assert(arc[i].site >= 0 && arc[i].site < SITES && arc[i].goal);
+        assert((arc[i].site == -2 || arc[i].site >= 0) && arc[i].site < SITES && arc[i].goal);
     init(&g);
     assert(load(2, &g.p) == 0);
     Save s = g.p;
@@ -275,6 +276,7 @@ static void unit(void) {
     use(CHEST);
     assert(g.p.flags & FOUND && nearest(&g) != CHEST);
     more();
+    journalChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
     go(0, 3);
@@ -284,6 +286,24 @@ static void unit(void) {
         cmd((Cmd){.turn = .7, .z = .9, .hit = j % 254 ? 0 : Y});
         assert(valid(&g.p));
     }
+}
+static void migrate(void) {
+    Save old, updated;
+    Settings opt = {0};
+    assert(load(0, &old) == SLOT_READY);
+    assert(old.gold == 61 && old.xp == 180 && old.flags == 0x12ff && old.stored == 1);
+    assert(!old.blades && !old.exploration && !old.crafting);
+    assert(options(&opt, false) && opt.volume == 7 && opt.res == 1 && !opt.deadzone);
+    opt.deadzone = 3;
+    assert(options(&opt, true));
+    opt.deadzone = 0;
+    assert(options(&opt, false) && opt.deadzone == 3);
+    old.blades = 22;
+    old.exploration = 10;
+    old.crafting = 6;
+    assert(writeSave(0, &old) && load(0, &updated) == SLOT_READY);
+    assert(updated.blades == 22 && updated.exploration == 10 && updated.crafting == 6);
+    assert(updated.flags == old.flags && updated.gold == 61 && updated.xp == 180);
 }
 int main(int argc, char **argv) {
     if (argc < 3 || chdir(argv[1]) || !storage("."))
@@ -297,8 +317,21 @@ int main(int argc, char **argv) {
         start();
     else if (!strcmp(argv[2], "finish"))
         finish();
-    else
+    else if (!strcmp(argv[2], "migrate"))
+        migrate();
+    else if (!strcmp(argv[2], "relocate")) {
+        assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
+        assert(dist(g.p.x - 10, g.p.z + 12) < 5 && g.p.gold == 61 && g.p.stored == 1);
+    } else if (!strcmp(argv[2], "reject")) {
+        assert(load(0, &g.p) == SLOT_PROTECTED);
+        init(&g);
+        press(A);
+        assert(g.page == TITLE && !writeSave(0, &g.p));
+        return 0;
+    } else if (!strcmp(argv[2], "unit"))
         unit();
+    else
+        return 2;
     if (trace)
         fclose(trace);
     printf("PASS %s flags=%x coins=%d XP=%d\n", argv[2], g.p.flags, g.p.gold, g.p.xp);
