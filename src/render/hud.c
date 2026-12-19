@@ -133,7 +133,9 @@ static void hudPlay(Game *g) {
                      255);
             }
     }
-    if (g->opt.guide && (p.area == HOME || p.area == INN)) {
+    if (g->parade.active)
+        paradeHUD(g);
+    else if (g->opt.guide && (p.area == HOME || p.area == INN)) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
@@ -199,6 +201,8 @@ static void hudPlay(Game *g) {
         panel(124, 401, 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                                                                          : sites[g->target].name;
+        if (g->target == PARADE_DRUM && g->parade.active)
+            action = "End this act";
         if (g->target == HOURGLASS && g->bout.running)
             action = "Stop rematch";
         if (p.area == LEDGER && (p.ledger & WEIGHED) &&
@@ -236,6 +240,9 @@ void hud(Game *g) {
         break;
     case SUNMARKS:
         marksPanel(g);
+        break;
+    case PLAYBILL:
+        showAct(g);
         break;
     case MOVES:
         lessonPanel(g);

@@ -128,3 +128,15 @@ for x in (252,333):
     glint=iter(hands["restored"].crop((x,128,x+62,232)).tobytes())
     assert sum(g>112 and b>118 and r<.76*g for r,g,b in zip(glint,glint,glint))>12,x
 print("PASS first-person draw, cut, guard, uphill framing and skill replay at 320")
+
+stage=capture(("rook","rush","ring","mirror","rewardShield"), width=320,route="build/parade.txt",
+              index="build/parade-points.txt",verify=True)
+for moment in ("rush","ring"):
+    # Teal feathers and red clock have to survive below the status bars.
+    region=stage[moment].crop((273,72,511,232))
+    pixels=list(zip(*[iter(region.tobytes())]*3))
+    assert sum(r>195 and g<120 and b<105 for r,g,b in pixels)>130,moment
+    assert sum(b>120 and b>r*1.6 and g>98 for r,g,b in pixels)>175,moment
+reward=ImageChops.difference(stage["rook"],stage["rewardShield"]).crop((270,130,600,381))
+assert sum(max(px)>65 for px in zip(*[iter(reward.tobytes())]*3))>5100
+print("PASS parade at 320, clock and tail above the traveler, prize and reload")

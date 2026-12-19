@@ -63,7 +63,8 @@ enum {
     FERRY,
     SKATING,
     MOVES,
-    SUNMARKS
+    SUNMARKS,
+    PLAYBILL
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -222,6 +223,7 @@ enum {
     WATCH_DOOR,
     WATCH_EXIT,
     HOURGLASS,
+    PARADE_DRUM,
     SITES
 };
 typedef struct {
@@ -374,6 +376,7 @@ typedef struct {
     Enemy enemy[ENCOUNTERS];
     Fight fight;
     Bout bout;
+    Parade parade;
     float face, pitch, y, vy, walk, stride, energy, mana, dashX, dashZ;
     int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId,
         sound, notice, saved, tick, moving, save, quit;
@@ -448,6 +451,11 @@ const Task *watchTask(const Game *g, int quest);
 void visitWatch(Game *g, int site);
 void resetCoach(Game *g);
 void coaching(Game *g);
+void playbill(Game *g);
+void chooseAct(Game *g, Cmd cmd);
+void paradeStep(Game *g);
+void paradeEnemy(Game *g, int n);
+void enemyStep(Game *g, int n, Point goal, float pace, float stop);
 void onLesson(Game *g, int mark);
 int nextExercise(const Game *g);
 void advanceEnemy(Game *g, int n);

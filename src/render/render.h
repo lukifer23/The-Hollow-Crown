@@ -32,6 +32,7 @@ static inline bool packView(const Game *g) {
 }
 void watchHouse(float x, float y, float z);
 void trainingGround(bool small);
+void modelAct(const Game *g);
 void trainingMotion(const Game *g);
 void demonstration(const Game *g);
 void projectile(float ground, const Missile *b);

@@ -67,7 +67,7 @@ void lessonPanel(const Game *g) {
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;
-    const char *name = f == FORMS ? "Guard" : forms[f].name;
+    const char *name = f == FORMS ? mirrorShield(&g->p) ? "Mirror shield" : "Guard" : forms[f].name;
     panel(16, 14, 608, 53);
     label(38, 28, 0, MUTED, "<   Move   %d / %d   >", f + 1, FORMS + 1);
     label(-325, 23, 1, GOLD, "%s", name);
@@ -118,7 +118,9 @@ void armory(Game *g) {
         label(285, 308, 0, difference >= 0 ? TEAL : RUST, "%+d damage per hit", difference);
     char mana[68];
     snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
-    const char *tips[] = {"Hold X for three strikes. Guard just before a hit to counter.",
+    const char *tips[] = {mirrorShield(p)
+                              ? "Mirror shield returns shots on a perfect guard."
+                              : "Hold X for three strikes. Guard just before a hit to counter.",
                           forged ? "R2 shoots an arrow. Lighter limbs draw faster."
                                  : "R2 shoots an arrow even with a different weapon ready.",
                           mana};

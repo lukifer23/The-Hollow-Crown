@@ -18,7 +18,7 @@ int nearest(Game *g) {
     int id = -1;
     for (int i = 0; i < SITES; i++) {
         Site s = sites[i];
-        if (s.area != p.area || (p.riding && i == ROWAN) ||
+        if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) ||
             (i >= APPLE_RED && i <= APPLE_GREEN && (p.apples & (1 << (i - APPLE_RED)))) ||
             (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
@@ -108,6 +108,9 @@ void interact(Game *g, int i) {
             return;
     }
     switch (i) {
+    case PARADE_DRUM:
+        playbill(g);
+        return;
     case WATCH_DOOR:
     case WATCH_EXIT:
     case HOURGLASS:

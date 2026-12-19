@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.17** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.18** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -29,6 +29,14 @@ Choose **Start → Settings → View → First person** to look down the bowstri
 Talla's folding cuff lets you change gear mid-fight. Hold R2 for repeated shots or R1 to cast until you run short of mana. Let go to bring back the weapon you chose in your pack. The gold rim of the shield lights up for a perfect guard.
 
 ![Catching the Captain's punch with Bell Ward](docs/shots/catch.png)
+
+## The Tin Parade
+
+With four feathers, visit the drum east of the High Watch stairs. Face a clockwork hound, a pair of dancing kites and the Grand Rook from the palace clock. Hits tear ribbons. Keep all of them for a sun rosette. Win each act once to unlock a **mirror shield** that sends a shot back on a perfect guard.
+
+![The Rook spreads its tail and lowers its head](docs/shots/rook.png)
+
+[Playbill and controls](docs/TRAVELERS_GUIDE.md#the-tin-parade) · [Watch a desktop run with the parade theme](docs/shots/parade.mp4)
 
 ## Sunmarks
 
@@ -153,7 +161,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.17 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.18 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -186,13 +194,15 @@ ROUTE=visor WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/footwork.py hop --angle 90 --direction 0 --weapon 1 --out build/leap
 python3 tools/tour.py --route snow --out build/snow
 python3 tools/tour.py --route spar --out build/spar
+python3 tools/tour.py --route parade --out build/parade
+ROUTE=parade WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/tour.py --route inscribe --out build/inscribe
 ROUTE=inscribe WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=spar WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=snow WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
-./build.sh music         # 11 pieces in build/score.wav with FFmpeg
+./build.sh music         # 12 pieces in build/score.wav with FFmpeg
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot
 ```

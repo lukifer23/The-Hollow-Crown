@@ -98,7 +98,11 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(192, bestBout, 359999)      \
     F(193, outfit, 255)          \
     F(194, sunMark, 255)         \
-    F(195, moonMark, 255)
+    F(195, moonMark, 255)        \
+    F(200, boltTime, 359999)     \
+    F(201, kiteTime, 359999)     \
+    F(202, rookTime, 359999)     \
+    F(203, rosettes, 7)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

@@ -34,6 +34,12 @@ static void soundChecks(void) {
     g.p.area = VAULT;
     g.fight.conflict = 1;
     assert(listenTo(&g).theme == M_BOSS);
+    g.p.area = TRAINING;
+    g.parade.active = true;
+    assert(listenTo(&g).theme == M_PARADE);
+    g.parade.active = false;
+    g.page = PLAYBILL;
+    assert(listenTo(&g).theme == M_PARADE);
     g.fight.conflict = 0;
     g.p.area = FIELD;
     g.page = CARILLON;

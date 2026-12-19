@@ -25,21 +25,42 @@ static void warning(int area, const Enemy *e, int kind) {
     if (!e->wind)
         return;
     float near = species[kind].radius, r = species[kind].reach;
-    Color c = e->wind < 13 ? 0xff4c27 : 0xff9154;
+    Color c = e->wind < 13 ? 0xff4c27 : e->toy ? 0xff623f : 0xff9154;
     if (e->pulse) {
         dangerArc(area, e, 6.5f, PI, c, .073f);
         dangerArc(area, e, .68f + clamp(e->wind / 72.f, 0, 1) * 5.72f, PI, 0xffda99, .066f);
         return;
     }
-    if (kind == LANTERN_MOTH) {
-        V start = at(area, e, e->aim, 0, .089f);
-        for (int i = 1; i <= 28; i++) {
-            V end = at(area, e, e->aim, (r + 1.5f) * i / 28, .089f);
-            if (!missileLine(area, start.x, start.z, end.x, end.z))
+    if (e->move == CLOCK_RUSH) {
+        V side = {cosf(e->aim) * (near + .659f), 0, -sinf(e->aim) * (near + .659f)};
+        for (int i = 1; i <= 17; i++) {
+            float z = (i - 1) * RUSH_STEP * 2;
+            V u = at(area, e, e->aim, z, .085f),
+              v = at(area, e, e->aim, z + RUSH_STEP * 1.84f, .085f);
+            if (solid(area, v.x, v.z, near))
                 break;
-            if (i % 3)
-                limb(start, end, .087f, .087f, 4, c);
-            start = end;
+            for (int s = -1; s <= 1; s += 2)
+                quad(addV(u, scaleV(side, s)), addV(v, scaleV(side, s)),
+                     addV(v, scaleV(side, .91f * s)), addV(u, scaleV(side, .91f * s)), c);
+            if (i % 3 == 2) {
+                tri(addV(u, scaleV(side, .375f)), v, addV(u, scaleV(side, -.375f)), 0xffbd67);
+            }
+        }
+        return;
+    }
+    if (kind == LANTERN_MOTH || e->move == CLOCK_VOLLEY) {
+        int fan = kind == CROWN_ROOK ? 1 : 0;
+        for (int j = -fan; j <= fan; j++) {
+            V start = at(area, e, e->aim, 0, .089f);
+            for (int i = 1; i <= 28; i++) {
+                V end =
+                    at(area, e, e->aim + j * FAN_ANGLE, (e->toy ? 22.f : r + 1.5f) * i / 28, .089f);
+                if (!missileLine(area, start.x, start.z, end.x, end.z))
+                    break;
+                if (i % 3)
+                    limb(start, end, .087f, .087f, 4, c);
+                start = end;
+            }
         }
         return;
     }
@@ -72,7 +93,7 @@ void projectile(float base, const Missile *b) {
         limb(tip, (V){x + .259f * b->dx, h, z + .259f * b->dz}, .097, .011, 4, 0xfff5d5);
         limb(end, (V){x - .664f * b->dx, h, z - .664f * b->dz}, .111, .035, 4, 0xf16f45);
     } else {
-        Color glow = b->owner >= 0 ? 0xff795e : 0x75fffa;
+        Color glow = b->owner >= 0 ? 0xff795e : b->reflected ? 0xffdd48 : 0x75fffa;
         V tail = {x - .981f * b->dx, h, z - .981f * b->dz};
         limb(tail, tip, .012, .171, 6, glow);
         taper(x, h - .241, z, .004, .211, .231, 7, glow);
@@ -186,12 +207,14 @@ void danger(const Game *g) {
         return;
     const Encounter *def = encounters + id;
     const Enemy *e = g->enemy + id;
-    const char *message = e->stun                            ? "Stunned!"
-                          : e->pulse && (e->wave || e->wind) ? "Jump the wave!"
+    const char *message = e->stun                                          ? "Stunned!"
+                          : e->pulse && (e->wave || e->wind)               ? "Jump the wave!"
+                          : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
+                          : e->wind && e->move == CLOCK_VOLLEY             ? "Block or move!"
                           : e->wind
                               ? (def->kind == LANTERN_MOTH ? "Move sideways!" : "Dodge or guard!")
                               : def->name;
-    int top = combatBanner(g) ? 12 : 57;
+    int top = combatBanner(g) || g->parade.active ? 12 : 57;
     rect(211, top, 218, 46, INK, 222);
     label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
     if (id == CAPTAIN) {
@@ -217,7 +240,7 @@ void danger(const Game *g) {
                                                          : "Hold L1 to block or tap B to dodge"
                               : mark == AIM_MARK   ? "Step outside the gold ring and fire R2"
                               : mark == SPARK_MARK ? "Aim at the Captain and cast with R1"
-                                                   : "South stairs   /   Hourglass to race";
+                                                   : "Hourglass west   /   Tin Parade east";
             rect(85, 426, 470, 38, INK, 218);
             label(-320, 433, 0, CREAM, "%s", tip);
         }
@@ -227,13 +250,17 @@ void danger(const Game *g) {
     }
     const Fight *f = &g->fight;
     if (f->impactTime && f->lastTarget == id) {
-        const char *name = f->farShot ? "Amber Eye" : forms[f->lastForm].name;
-        int rise = (33 - f->impactTime) / 6;
+        const char *name = f->reflected ? "Mirror"
+                           : f->farShot ? "Amber Eye"
+                                        : forms[f->lastForm].name;
+        int rise = (33 - f->impactTime) / 6 - (g->parade.active ? 51 : 0);
         rect(438, top + 6 - rise, 184, 34, INK, 218);
         label(-530, top + 11 - rise, 0, TEAL, "%s    %d", name, f->amount);
     }
     if (e->wind) {
-        int n = (e->pulse ? 72 : species[def->kind].windup) + (g->opt.mode == 0 ? 12 : 0);
+        int n = e->windLength
+                    ? e->windLength
+                    : (e->pulse ? 72 : species[def->kind].windup) + (g->opt.mode == 0 ? 12 : 0);
         rect(211, top + 45, 218 * (n - e->wind) / n, 4, GOLD, 255);
     }
 }

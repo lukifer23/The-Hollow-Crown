@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "rig.h"
 
 // The same brass practice circle appears at two scales. On the High Watch
 // its outer edge is exactly the minimum shooting distance for the bow.
@@ -194,6 +195,51 @@ void watchHouse(float x, float y, float z) {
         (V){x, y + 2.977f, z - .394f}, 0xe77b37);
 }
 
+static void paradeDrum(const Game *g, float t) {
+    float x = sites[PARADE_DRUM].x, z = sites[PARADE_DRUM].z;
+    if (!inView(x, z, 1.32f) || dist(eye.x - x, eye.z - z) < 1.08f)
+        return;
+    taper(x, .17f, z, .135f, .104f, 1.38f, 6, 0x763e39);
+    taper(x, .82f, z, .128f, .154f, .23f, 6, 0xf2a843);
+    V middle = {x, 1.51f, z}, toward = {-.66f, 0, .7513f}, side = {.7513f, 0, .66f};
+    for (int i = 0; i < 3; i++) {
+        V v = addV(middle, scaleV(toward, .196f * i - .294f));
+        V w = addV(v, scaleV(toward, .214f));
+        limb(v, w, .591f, .591f, 12, i == 1 ? 0xb73537 : 0xe69a33);
+    }
+    for (int i = 0; i < 12; i++) {
+        float a = i * PI / 6;
+        V v = addV(middle, scaleV(side, .609f * cosf(a)));
+        v.y += .609f * sinf(a);
+        limb(addV(v, scaleV(toward, -.179f)), addV(v, scaleV(toward, .18f)), .044f, .044f, 4,
+             0xffc667);
+        V w = addV(middle, scaleV(toward, .323f));
+        for (int s = -1; s <= 1; s += 2) {
+            float b = a + s * PI / 12;
+            V end = addV(w, scaleV(side, .592f * cosf(b)));
+            end.y += .592f * sinf(b);
+            tri(w, addV(v, scaleV(toward, .323f)), end, i % 2 ? 0xffe5a3 : 0xfcd490);
+        }
+    }
+    for (int s = -1; s <= 1; s += 2) {
+        V v = addV(addV(middle, scaleV(toward, .38f)), scaleV(side, .321f * s));
+        V w = addV(addV(middle, scaleV(toward, .401f)), scaleV(side, -.318f * s));
+        v.y += .343f + .053f * sinf(t * 5 + s);
+        w.y -= .38f;
+        limb(w, v, .044f, .035f, 5, 0x513248);
+        taper(v.x, v.y - .115f, v.z, .081f, .112f, .145f, 6, 0xc64123);
+        taper(v.x, v.y + .03f, v.z, .112f, 0, .086f, 6, 0xee7251);
+    }
+    if (g->p.badges == GRADUATED && !g->parade.active) {
+        for (int i = 0; i < ACTS; i++) {
+            float a = x + (i - 1) * .274f, b = z + (i - 1) * .24f;
+            float h = 2.39f + .094f * sinf(t * 2.64f + i) - (i == 1 ? 0 : .17f);
+            Color jewel = bestTime(&g->p, i) ? 0x6ffff2 : 0xffc85e;
+            taper(a, h - .149f, b, 0, .118f, .202f, 5, jewel);
+            taper(a, h + .053f, b, .118f, 0, .129f, 5, 0xffeda5);
+        }
+    }
+}
 void trainingMotion(const Game *g) {
     float t = g->poseTime * DT;
     for (int s = -1; s <= 1; s += 2) {
@@ -209,6 +255,7 @@ void trainingMotion(const Game *g) {
     }
     if (g->page == MOVES)
         return;
+    paradeDrum(g, t);
     float x = sites[HOURGLASS].x, z = sites[HOURGLASS].z;
     if (!inView(x, z, .62f))
         return;

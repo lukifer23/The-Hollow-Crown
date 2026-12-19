@@ -76,7 +76,7 @@ static void sweep(Game *g, int age) {
         a->struck |= 1u << i;
         strike(g, i, SWORD, damage(g, SWORD) + move->bonus);
         if (e->hp > 0 && (a->form == SUNFALL || a->form == RIPOSTE) &&
-            encounters[i].kind != WARDEN) {
+            encounters[i].kind != WARDEN && i != ROOK) {
             e->stun = (int)fmaxf(e->stun, 24);
             e->state = RECOVER;
             e->wind = 0;

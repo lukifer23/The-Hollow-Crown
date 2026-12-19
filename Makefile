@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin
@@ -45,6 +45,9 @@ $(COUNTRY_MAPS): build/%.bin: tools/countryside.py build/survey
 	python3 tools/countryside.py $*
 build/people.h: tools/tailor.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
 	python3 tools/tailor.py
+build/rook.h: tools/rook.py tools/sculpt.py
+	python3 tools/rook.py
+build/native/src/render/rook.o build/san/src/render/rook.o build/cross/src/render/rook.o: build/rook.h
 build/captain.h: tools/captain.py tools/sculpt.py
 	python3 tools/captain.py
 build/native/src/render/coach.o build/san/src/render/coach.o build/cross/src/render/coach.o: build/captain.h
@@ -141,5 +144,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/gloves.h build/captain.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/gloves.h build/captain.h build/rook.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: music desktop headless tekko debug test emulate package benchmark trace clean capture tour

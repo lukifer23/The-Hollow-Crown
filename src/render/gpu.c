@@ -419,7 +419,7 @@ bool frame(Game *g) {
     stats.streamMs = 0;
     stats.streamKiB = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
-    bool fitting = fittingRoom(g);
+    bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress ? .792f : 1;
     Game preview;

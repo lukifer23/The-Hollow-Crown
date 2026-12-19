@@ -222,6 +222,13 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
     if (p->guard) {
         Joint *shield = r.pose + BUCKLER;
         sunDisk(shield, body, p);
+        if (p->mirror) {
+            pigment(&r, GILT, 0xadf8ff);
+            pigment(&r, ENAMEL, 0x5359ac);
+            pigment(&r, HIDE, 0x223a6d);
+            pigment(&r, GEMSTONE, 0xffb839);
+            pigment(&r, IVORY, 0x84ffc8);
+        }
         drawModel(&r, &sunGuard);
         drawModel(&r, p->firstPerson ? &sunDiskBack : &sunDiskRoad);
         if (p->parrying) {
@@ -232,7 +239,7 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
                 float x = cosf(a), y = sinf(a);
                 V rim = transform(shield, (V){.435f * x, .435f * y, .095f});
                 V point = transform(shield, (V){.549f * x, .549f * y, .097f});
-                limb(rim, point, .035f, 0, 4, i % 2 ? 0xffef94 : 0x74fff2);
+                limb(rim, point, .035f, 0, 4, i % 2 ? p->mirror ? 0xd19aff : 0xffef94 : 0x74fff2);
             }
         }
     }

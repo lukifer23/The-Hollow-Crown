@@ -367,6 +367,13 @@ int main(void) {
                          .walk = t,
                          .speed = i < 72 ? s->speed : 0,
                          .yaw = t * .35f,
+                         .toy = kind == CROWN_ROOK                   ? ROOK
+                                : i % 2 == 0 && kind == HOUND        ? BOLT
+                                : i % 2 == 0 && kind == LANTERN_MOTH ? PEAL
+                                                                     : 0,
+                         .move = kind == CROWN_ROOK ? CLOCK_RUSH + i % 3 : 0,
+                         .windLength = kind == CROWN_ROOK ? 84 : 0,
+                         .drive = kind == CROWN_ROOK && i < 20 ? RUSH_LENGTH - i : 0,
                          .pulse = kind == WARDEN && i % 2,
                          .wind = (i >= 72 && i < 156) ? 156 - i : 0,
                          .stun = i > 172,

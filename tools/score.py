@@ -47,6 +47,11 @@ phrases = {
     "glass": ("C D Em Em", "E D c . . . / D a f# . . . / e g b E - D / b - - - . ."),
     "chase": ("Bm G Em F#m", "b . b D - C# / b g . g - d / e . b g - e / f# - a f# - ."),
     "tread": ("Bm Em G F#m", "f# f# . f# a b / E - b g . e / D - b g d g / f# - . a - ."),
+    # A palace drum and a wooden bird imitate one another.
+    "windup": ("G D Em G", "d . g b g . / d . f# a - f# / e g b E b g / d . g b - ."),
+    "vanes": ("C G Bm D", "E D c g c e / d - b g . a / b . D F# D b / a - a D - -"),
+    "clatter": ("Em Am D G", "g e . b e g / a . e a c . / f# e d a f# D / g b g . b ."),
+    "gears": ("C Am D G", "E - g c e g / a . c E - c / D . a f# a d / g - - . . ."),
     "guard": ("Dm Bb Gm Am", "d . d a . a / f - . D - . / d . g d . g / a - e c - ."),
     "wave": ("Dm C Bb As", "a - f D . d / g - e c . e / f g f d . f / e - - a - -"),
     "antlers": ("G D Em C", "g b g D - b / a d f# a D E / b g b E - g / c - - g - e"),
@@ -65,6 +70,7 @@ pieces = [
     ("CLOCK", 133, "dulcimer", "mallet", "iron debt _glass debt glass _iron rise glass"),
     ("CHASE", 260, "lute", "viol", "chase tread chase _tread tread chase sun tread"),
     ("BOSS", 231, "lute", "viol", "guard wave _guard wave guard lost guard wave"),
+    ("PARADE", 226, "lute", "mallet", "windup vanes clatter gears _windup clatter vanes gears"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
 ]
 
@@ -83,7 +89,7 @@ def arrange(theme, tempo, strings, lead, steps):
 
     rush = theme in ("CHASE","BOSS")
     quiet = theme in ("HUSH","NIGHT")
-    dance = theme in ("HEARTH","ORCHARD","POST")
+    dance = theme in ("HEARTH","ORCHARD","POST","PARADE")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
         chords_in_line, melody = phrases[code.strip("_")]
@@ -139,6 +145,11 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+3.065,"bass",fifth,2.24,.173)
                 for v in (1.94,3.02,5.02):
                     emit(t+v,"shaker",58 if v>4 else 65,.67,.046)
+            if theme=="PARADE":
+                for offset in (0,2.86,3.08,5.03):
+                    emit(t+offset, "wood", 60 if offset==0 else 65, .61, .097 if offset==0 else .064)
+                if not line%2:
+                    emit(t+3.05,"drum",65,2,.137)
             if ticking:
                 emit(t,"wood",56,1,.067)
                 emit(t+3,"wood",62,1,.053)

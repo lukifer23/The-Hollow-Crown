@@ -59,6 +59,8 @@ Soundscape listenTo(const Game *g) {
     }
     if (g->fight.conflict)
         s.theme = a == VAULT ? M_BOSS : M_CHASE;
+    if (g->page == PLAYBILL || g->parade.active)
+        s.theme = M_PARADE;
     if (g->page == CARILLON)
         s.music = 0;
     if (g->page == TALK || g->page == BOOK || g->page == MOVES || g->page == PAUSE)

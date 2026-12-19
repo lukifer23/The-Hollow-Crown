@@ -1,14 +1,44 @@
 #pragma once
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
-enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, SPECIES };
+enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
-enum { ROAD_HOUND, BRASS_KEEPER, CACHE_STONE, WOOD_MOTH, CAPTAIN, ENCOUNTERS };
+enum {
+    ROAD_HOUND,
+    BRASS_KEEPER,
+    CACHE_STONE,
+    WOOD_MOTH,
+    CAPTAIN,
+    BOLT,
+    PEAL,
+    CHIME_KITE,
+    ROOK,
+    ENCOUNTERS
+};
 enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };
 typedef struct {
     int ticks, marks;
     bool running, evaded;
 } Bout;
+enum { BOLT_ACT, KITES_ACT, ROOK_ACT, ACTS };
+enum { PARADE_BROWSE, PARADE_WON, PARADE_LOST, PARADE_RETIRED };
+enum { CLOCK_RUSH = 1, CLOCK_VOLLEY, CLOCK_WAVE };
+#define FAN_ANGLE .342f
+#define RUSH_STEP .316f
+enum { RUSH_LENGTH = 34 };
+typedef struct {
+    int first, last, xp, coins;
+    const char *title, *blurb, *advice;
+} Act;
+extern const Act acts[ACTS];
+typedef struct {
+    int act, result, ribbons, initial, ticks, coins;
+    bool active, first, record, newShield;
+} Parade;
+int bestTime(const Save *p, int act);
+static inline bool mirrorShield(const Save *p) {
+    return p->boltTime && p->kiteTime && p->rookTime;
+}
 enum { COACH_TARGET = -13, BOW_RING = 5 };
 enum { PROJECTILES = 16, IMPACTS = 12 };
 typedef struct {
@@ -31,11 +61,12 @@ typedef struct {
     float yaw, walk, speed, aim, travel;
     int state, memory, replan, stun, wave, hitWave, attacks;
     Point last, path;
+    int toy, move, drive, windLength;
 } Enemy;
 typedef struct {
     int owner, weapon, damage;
     float x, z, dx, dz, left, launch, rise;
-    bool outsideRing, amber;
+    bool outsideRing, amber, reflected;
     Point origin;
 } Missile;
 typedef struct {
@@ -72,7 +103,7 @@ typedef struct {
     Impact sparks[IMPACTS];
     int spark, parry, focus, conflict, searches;
     int brace, ward, healing;
-    bool farShot;
+    bool farShot, reflected;
     int impactTime, amount, lastTarget, lastForm, hurtTime;
 } Fight;
 bool walkableLine(int area, Point from, Point to, float radius);

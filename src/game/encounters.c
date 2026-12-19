@@ -2,6 +2,10 @@
 
 const Encounter encounters[] = {
     [CAPTAIN] = {"Captain Clack", BRASS_OWL, TRAINING, 0, 1.5f, 1, 0, 0, 0, 0},
+    [BOLT] = {"Copper Bolt", HOUND, TRAINING, 0, 4, 148, 0, 0, 0, 0},
+    [PEAL] = {"Peal", LANTERN_MOTH, TRAINING, -3.4f, 2.55f, 87, 0, 0, 0, 0},
+    [CHIME_KITE] = {"Chime", LANTERN_MOTH, TRAINING, 3.4f, 2.55f, 87, 0, 0, 0, 0},
+    [ROOK] = {"Grand Rook", CROWN_ROOK, TRAINING, 0, 3.86f, 382, 0, 0, 0, 0},
     [ROAD_HOUND] = {"Stone hound", HOUND, FIELD, 4, 46, 60, 35, 8, WOOD, 0},
     [BRASS_KEEPER] = {"Brass keeper", WARDEN, VAULT, 0, 7, 145, 60, 18, BOSS, 0},
     [CACHE_STONE] = {"Millstone imp", COBBLE, FIELD, -15, 49, 49, 18, 7, 0, 1},
@@ -10,6 +14,7 @@ const Encounter encounters[] = {
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
     [BRASS_OWL] = {0, 9, 16, .661f, 3.42f, 64, 98, 0},
+    [CROWN_ROOK] = {3.19, 24, 24, .737, 4.73, 53, 46, 0},
     [HOUND] = {3.78, 10.1, 16, .46, 2.61, 38, 51, 13},
     [WARDEN] = {2.41, 23, 26, .693, 3.58, 56, 54, 21},
     [COBBLE] = {2.86, 8, 11.3, .427, 2.24, 53, 48, 12},
@@ -19,7 +24,7 @@ const Species species[] = {
 void populate(Game *g) {
     for (int i = 0; i < ENCOUNTERS; i++) {
         const Encounter *e = encounters + i;
-        bool lost = (g->p.flags & e->flag) || (e->bit & g->p.cleared);
+        bool lost = i >= BOLT || (g->p.flags & e->flag) || (e->bit & g->p.cleared);
         g->enemy[i] =
             (Enemy){.x = e->x, .z = e->z, .hp = lost ? 0 : e->hp, .yaw = PI, .state = PATROL};
     }
@@ -29,7 +34,7 @@ bool hostile(const Game *g, int n) {
            (n != BRASS_KEEPER || g->p.puzzle == 3);
 }
 
-static void steer(Game *g, int n, Point goal, float pace, float stop) {
+void enemyStep(Game *g, int n, Point goal, float pace, float stop) {
     Enemy *e = &g->enemy[n];
     const Species *s = &species[encounters[n].kind];
     Point start = {e->x, e->z}, toward = goal;
@@ -95,6 +100,10 @@ static void release(Game *g, int n, bool line, float distance) {
 }
 
 void advanceEnemy(Game *g, int n) {
+    if (n >= BOLT) {
+        paradeEnemy(g, n);
+        return;
+    }
     if (n == CAPTAIN) {
         coaching(g);
         return;
@@ -155,14 +164,14 @@ void advanceEnemy(Game *g, int n) {
         if (home > 2.35f || e->state == WITHDRAW) {
             e->state = home < .52f ? PATROL : WITHDRAW;
             e->memory = 0;
-            steer(g, n, (Point){spawn->x, spawn->z}, s->speed, .351f);
+            enemyStep(g, n, (Point){spawn->x, spawn->z}, s->speed, .351f);
         } else {
             e->state = PATROL;
             if (d < 22 && !keeper) {
                 float a = g->tick * .0097f + 2.12f * n;
                 Point wander = {spawn->x + 1.59f * sinf(a), spawn->z + .891f * cosf(a)};
                 if (!solid(p->area, wander.x, wander.z, s->radius))
-                    steer(g, n, wander, 1.13f, .31f);
+                    enemyStep(g, n, wander, 1.13f, .31f);
             }
         }
         return;
@@ -179,5 +188,5 @@ void advanceEnemy(Game *g, int n) {
         return;
     }
     e->state = CHASE;
-    steer(g, n, e->last, s->speed, .7f);
+    enemyStep(g, n, e->last, s->speed, .7f);
 }

@@ -23,7 +23,7 @@ void combatChecks(void) {
         const Encounter *d = &encounters[i];
         assert((unsigned)d->kind < SPECIES && d->name && d->hp > 0);
         assert(!solid(d->area, d->x, d->z, species[d->kind].radius));
-        if (i == CAPTAIN)
+        if (d->area == TRAINING)
             assert(!d->bit && !d->flag && !d->xp && !d->coins);
         else
             assert(!!d->bit != !!d->flag);

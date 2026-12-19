@@ -25,6 +25,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                        g->p.area == TRAINING &&
                            dist(x - g->enemy[CAPTAIN].x, z - g->enemy[CAPTAIN].z) >= BOW_RING,
                        n < 0 && weaponId == BOW && bears(&g->p, AMBER_EYE),
+                       false,
                        {x, z}};
         g->sound = weaponId == BOW ? LOOSE : MAGIC;
         return;
@@ -38,6 +39,9 @@ void strike(Game *g, int n, int id, int amount) {
     Fight *f = &g->fight;
     f->impactTime = 33;
     f->farShot = false;
+    f->reflected = false;
+    if (n == ROOK && !e->stun && !e->wait)
+        amount = (amount + 1) / 2;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -65,6 +69,10 @@ void strike(Game *g, int n, int id, int amount) {
     if (e->hp > 0)
         return;
     e->wind = e->wave = 0;
+    if (n >= BOLT && n <= ROOK) {
+        g->sound = CHIME;
+        return;
+    }
     Save *p = &g->p;
     p->flags |= foe->flag;
     p->cleared |= foe->bit;
@@ -136,7 +144,11 @@ void hurt(Game *g, int n, bool wave) {
     }
     if (loss > 0 && g->p.outfit == FEATHER_MAIL)
         loss = (3 * loss + 2) / 4;
-    g->p.hp -= loss;
+    if (g->parade.active) {
+        if (!g->shield && g->parade.ribbons > 0)
+            --g->parade.ribbons;
+    } else
+        g->p.hp -= loss;
     g->invul = 48;
 }
 
@@ -159,8 +171,28 @@ static void projectileStep(Game *g, Missile *b, float length) {
             return;
         }
         if (dist(x - p->x, z - p->z) < .571f && clear(p->area, x, z, p->x, p->z)) {
-            hurt(g, b->owner, false);
+            int owner = b->owner;
+            bool mirror = g->shield && g->fight.parry && !g->invul && !g->dodge &&
+                          mirrorShield(p) && hostile(g, owner);
+            hurt(g, owner, false);
             b->left = 0;
+            if (mirror) {
+                // Turn the same projectile around. Subsequent steps still
+                // test walls and other bodies before reaching the attacker.
+                Enemy *e = g->enemy + owner;
+                float d = fmaxf(.001f, dist(e->x - x, e->z - z));
+                *b = (Missile){.owner = -1,
+                               .weapon = STAFF,
+                               .damage = 26,
+                               .x = x,
+                               .z = z,
+                               .dx = (e->x - x) / d,
+                               .dz = (e->z - z) / d,
+                               .left = 22,
+                               .reflected = true,
+                               .origin = {x, z}};
+                note(g, "Mirror shield   /   Return shot!");
+            }
         }
         return;
     }
@@ -173,6 +205,8 @@ static void projectileStep(Game *g, Missile *b, float length) {
             continue;
         bool far = b->amber && dist(e->x - b->origin.x, e->z - b->origin.z) >= FAR_RANGE;
         strike(g, j, b->weapon, b->damage + (far ? FAR_BONUS : 0));
+        if (b->reflected)
+            g->fight.reflected = true;
         if (far) {
             g->fight.farShot = true;
             impact(g, e->x, e->z, 1.52f, 0xffc64a, 2);
@@ -257,6 +291,10 @@ bool combat(Game *g, Cmd c) {
             best = weight;
             f->focus = i;
         }
+    }
+    if (g->parade.active) {
+        paradeStep(g);
+        return g->page == PLAY;
     }
     if (p->hp > 0)
         return true;

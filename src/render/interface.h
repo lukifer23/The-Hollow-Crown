@@ -54,6 +54,8 @@ int paragraph(const char *s, int x, int y, int width, Color c);
 void reticle(const Game *g, int weaponId);
 void drawJournal(Game *g);
 void marksPanel(const Game *g);
+void showAct(const Game *g);
+void paradeHUD(const Game *g);
 void lessonPanel(const Game *g);
 void armory(Game *g);
 void fittingPanel(const Game *g);

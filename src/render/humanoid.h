@@ -53,7 +53,7 @@ typedef struct {
     GuardPose arms;
     int weapon, role;
     Point grade;
-    bool guard, seated, skating, airborne, display, talking, evading;
+    bool mirror, guard, seated, skating, airborne, display, talking, evading;
 } Pose;
 
 static inline V grip(const Rig *r, int hand) {

@@ -36,6 +36,7 @@ void sparWalk(void);
 void earnFeathers(bool preview);
 void lessonChecks(void);
 void inscribeWalk(void);
+void paradeWalk(void);
 void rideWalk(void);
 void roadsWalk(void);
 void recitalWalk(void);

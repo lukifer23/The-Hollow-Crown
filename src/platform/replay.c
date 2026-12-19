@@ -56,6 +56,11 @@ bool verifyRun(const Game *g, const char *name) {
                p->sunMark == s.sunMark && p->moonMark == s.moonMark && s.flags == (ARMED | WOOD) &&
                s.gold == 8 && s.xp == 70 && s.badges == GRADUATED && s.crafting >= 10 &&
                s.tea == 4 && !s.herbs && p->tea == s.tea && p->hp == s.hp && s.hp == 100;
+    if (!strcmp(name, "parade"))
+        return s.area == TRAINING && s.hp == 100 && s.gold == 53 && s.xp == 100 &&
+               s.badges == GRADUATED && mirrorShield(&s) && p->boltTime == s.boltTime &&
+               p->kiteTime == s.kiteTime && p->rookTime == s.rookTime && !g->parade.active &&
+               hostile(g, CAPTAIN);
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

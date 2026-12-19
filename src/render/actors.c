@@ -4,7 +4,8 @@ static float viewSin, viewCos;
 bool inView(float x, float z, float radius) {
     float u = x - eye.x, v = z - eye.z;
     float d = u * viewSin + v * viewCos;
-    return d > -radius && fabsf(u * viewCos - v * viewSin) < .85f * d / lensScale + radius * 1.65f + 1.45f;
+    return d > -radius &&
+           fabsf(u * viewCos - v * viewSin) < .85f * d / lensScale + radius * 1.65f + 1.45f;
 }
 static void diamond(float x, float y, float z, Color c) {
     taper(x, y, z, .01, .2, .31, 4, c);
@@ -148,6 +149,10 @@ void scene(Game *g) {
         pitch = .17;
     }
     float facing = g->face;
+    if (g->page == PLAYBILL) {
+        modelAct(g);
+        return;
+    }
     if (g->page == MOVES) {
         demonstration(g);
         return;
@@ -240,9 +245,11 @@ void scene(Game *g) {
             continue;
         if (g->page == SKATING)
             continue;
+        if (i == PARADE_DRUM)
+            continue;
         if (i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
             i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {
-            if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+            if (g->page == PLAY && !g->parade.active && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 2.7f)
                 diamond(x, y + (i == HOURGLASS ? 2.15f : 1.57f), z, b.color);
             continue;

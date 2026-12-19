@@ -105,6 +105,23 @@ static void buckle(Rig *r, const Enemy *e, int kind) {
                           0x31234a, 0xe1ffe4}};
     Color colors[9];
     memcpy(colors, palettes[kind], sizeof colors);
+    if (e->toy == BOLT) {
+        const Color bronze[] = {0xdb6425, 0xc53b30, 0xffdb7a, 0xffb831, 0x36abd1,
+                                0x963653, 0xf6e677, 0x211933, 0x8ffffc};
+        memcpy(colors, bronze, sizeof colors);
+    } else if (e->toy == PEAL || e->toy == CHIME_KITE) {
+        bool left = e->toy == PEAL;
+        const Color silk[] = {0xdc7114,
+                              0x252750,
+                              0xffc461,
+                              0xffcb3f,
+                              left ? 0xfa4073 : 0x32b9ec,
+                              left ? 0x7a285a : 0x353892,
+                              0xfbedc8,
+                              0x272045,
+                              0x93ffef};
+        memcpy(colors, silk, sizeof colors);
+    }
     if (e->wind) {
         colors[GLINT] = 0xff8058;
         colors[CREST] = 0xf86b39;
@@ -138,6 +155,23 @@ static void dogPose(Rig *r, const Enemy *e, float t, float stride, float raise, 
     rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146, -1.076}, -.373f * stride,
                 .325f * sinf(t * 4 - .418f), 0);
     drawModel(r, &quarryHound);
+    if (e->toy == BOLT) {
+        V base = transform(p + BODY, (V){0, 1.19f, -.206f});
+        V tip = transform(p + BODY, (V){0, 1.78f, -.206f});
+        limb(base, tip, .076f, .044f, 6, 0xeeba47);
+        float a = t * (e->drive ? 12 : 2.57f);
+        for (int s = -1; s <= 1; s += 2) {
+            V prev = tip;
+            for (int i = 1; i <= 8; i++) {
+                float theta = i * PI / 4;
+                float off = s * .153f * (1 - cosf(theta));
+                V next = addV(
+                    tip, vector(p + BODY, (V){cosf(a) * off, .147f * sinf(theta), sinf(a) * off}));
+                limb(prev, next, .044f, .044f, 4, 0xffca4a);
+                prev = next;
+            }
+        }
+    }
 }
 
 static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise, float hit,
@@ -167,6 +201,10 @@ static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise
 }
 
 void opponent(const Enemy *e, int kind, V pos, float t) {
+    if (kind == CROWN_ROOK) {
+        rook(e, pos, t);
+        return;
+    }
     if (kind == BRASS_OWL) {
         coach(e, pos, t);
         return;
@@ -175,7 +213,9 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
     buckle(&r, e, kind);
     Joint *p = r.pose;
     float stride = clamp(e->speed / species[kind].speed, 0, 1);
-    float w = (float)e->wind / (e->pulse ? 72 : species[kind].windup);
+    float w = (float)e->wind / (e->windLength ? e->windLength
+                                : e->pulse    ? 72
+                                              : species[kind].windup);
     float raise = e->wind ? clamp(1.74f * (1 - w), 0, 1) * clamp(w * 6.72f, 0, 1) : 0;
     int rest = e->pulse ? 83 : species[kind].rest;
     float hit = e->state == RECOVER ? clamp(1 - (rest - e->wait) / 16.f, 0, 1) : 0;
@@ -210,6 +250,22 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
                         j * (.413f + .786f * sinf(t * 10.56f)), j * .181f * raise);
         }
         drawModel(&r, &glassWings);
+        if (e->toy == PEAL || e->toy == CHIME_KITE)
+            for (int i = 0; i < 2; i++) {
+                float side = i ? 1 : -1;
+                V prev = transform(p + SAIL0 + i, (V){side * .312f, .935f, 0});
+                for (int j = 0; j < 5; j++) {
+                    V next =
+                        transform(p + SAIL0 + i,
+                                  (V){side * (.39f + .079f * j + .156f * sinf(t * 6 - .86f * j)),
+                                      .871f - .13f * j, -.154f * j - .08f});
+                    limb(prev, next, .069f, .055f, 3,
+                         j % 2            ? 0xffdc67
+                         : e->toy == PEAL ? 0xff7263
+                                          : 0x61e5fa);
+                    prev = next;
+                }
+            }
     }
 }
 // The hind and front knees fold in opposite directions. The planted

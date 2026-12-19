@@ -170,6 +170,7 @@ void carryWeapon(Pose *p, const Game *g) {
     p->weapon = g->attack ? g->attackId : g->p.weapon;
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
     p->guard = p->brace > 0;
+    p->mirror = mirrorShield(&g->p);
     p->parrying = g->fight.parry > 0;
     if (p->guard && hostile(g, g->fight.focus)) {
         const Enemy *e = &g->enemy[g->fight.focus];

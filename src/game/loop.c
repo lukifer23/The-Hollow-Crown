@@ -43,6 +43,10 @@ void resume(Game *g, Save p) {
     populate(g);
     g->fight.hand = (Handling){.id = p.weapon, .length = UNFOLDED};
     resetCoach(g);
+    if (p.area == TRAINING && dist(p.x, p.z - encounters[CAPTAIN].z) < 1) {
+        g->p.x = 0;
+        g->p.z = -5.63f;
+    }
     placeWildlife(g);
     g->target = nearest(g);
     follow(g);
@@ -103,6 +107,10 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == PLAYBILL) {
+        chooseAct(g, c);
+        return;
+    }
     if (g->page == MOVES) {
         moveGuide(g, c);
         return;

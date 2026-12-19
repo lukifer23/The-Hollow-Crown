@@ -65,11 +65,9 @@ void moveTraveler(Game *g, float dx, float dz) {
 }
 
 float targetHeight(int kind) {
-    static const float center[] = {[HOUND] = 1.244f,
-                                   [WARDEN] = 2.057f,
-                                   [COBBLE] = .819f,
-                                   [LANTERN_MOTH] = 1.389f,
-                                   [BRASS_OWL] = 1.34f};
+    static const float center[] = {[HOUND] = 1.244f,    [WARDEN] = 2.057f,
+                                   [COBBLE] = .819f,    [LANTERN_MOTH] = 1.389f,
+                                   [BRASS_OWL] = 1.34f, [CROWN_ROOK] = 1.63f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
@@ -128,7 +126,7 @@ void updateCamera(Game *g, bool snap) {
         float close = lift * clamp((front - .32f) / .48f, 0, 1);
         if (g->opt.assist)
             orbit = close * .526f;
-        if (encounters[g->fight.focus].kind == WARDEN) {
+        if (encounters[g->fight.focus].kind == WARDEN || g->fight.focus == ROOK) {
             rise = close * .53f;
             lift *= .52f;
         }

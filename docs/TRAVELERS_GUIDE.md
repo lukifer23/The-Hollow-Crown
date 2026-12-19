@@ -68,6 +68,24 @@ Each feather gives practice in that skill. Earn all four for 30 XP and 12 coins.
 
 [Watch a traveler earn all four feathers and try a rematch](shots/spar.mp4)
 
+## The Tin Parade
+
+Look for a drum with crossed sticks east of the High Watch stairs. It wakes up when you earn four feathers. If the hourglass is running, turn it again first. Press **A** at the drum, choose an act with **Left** or **Right** and press **A** to begin. You can play the acts in any order.
+
+![The Grand Rook on the playbill](shots/playbill.png)
+
+Hits cost a ribbon each. You have five on Story, three on Adventure or two on Legend. Your health is safe. Watch the clock in the top right if you like chasing records. Take as long as you need.
+
+* **Copper Bolt** crouches before launching down a red lane. Step out of it or tap L1 as he reaches you. Press X to counter while he's still winding up his spring.
+* **Peal and Chime** weave back and forth. Move sideways to avoid their shots. Fire at the kite that stops to aim. Each has its own health bar.
+* **The Grand Rook** fans out three sparks. Guard or move between them. When the ring appears, jump with Y just before the gold line fills. Watch out for the charge. Its armor halves damage when it moves in and winds up. Attack after its move or stun it with a perfect guard.
+
+![Jumping over the clock's wave](shots/clock-wave.png)
+
+Beat all three acts to keep a **mirror shield**. Tap L1 just before a shot reaches you to return it for 26 damage. It works against glasswings on the road too. Keep every ribbon for a sun rosette. Each first win gives coins and XP. You can practice for skill ranks and faster times as often as you like.
+
+Press A by the drum to retire, or take the stairs back to the village. If you save and quit during a round, you'll return to a quiet roof with your earned prizes.
+
 ## Sunmarks
 
 Every skill earns a Sunmark at rank one. To see how far you've come, open **Select**, go right twice to **Skills** and press A. Use Left or Right to choose a mark. Up or Down picks the Sun or Moon slot. Press A to put the mark there. Press A again to take it off. You can switch any time for free. Your rank bonuses stay with you.

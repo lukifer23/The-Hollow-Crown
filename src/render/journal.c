@@ -219,22 +219,23 @@ static void watchMap(const Game *g) {
     icon(187, 205, 28, I_SHIELD, GOLD);
     icon(187, 356, 28, I_HOME, RUST);
     icon(125, 311, 28, I_SUN, TEAL);
+    icon(281, 333, 28, I_CROWN, CREAM);
     int x = 201 + 14 * g->p.x, y = 240 - 14 * g->p.z;
     for (int i = 0; i <= 15; i++)
         rect(x - 1 + sinf(g->p.yaw) * i, y - 1 - cosf(g->p.yaw) * i, 3, 3, CREAM, 255);
     disc(x, y, 6, INK);
     disc(x, y, 4, CREAM);
-    for (int i = 0; i < 3; i++) {
-        int ids[] = {I_SHIELD, I_SUN, I_HOME};
-        Color c[] = {GOLD, TEAL, RUST};
-        const char *name[] = {"Captain Clack", "Hourglass", "Stairs"};
+    for (int i = 0; i < 4; i++) {
+        int ids[] = {I_SHIELD, I_SUN, I_HOME, I_CROWN};
+        Color c[] = {GOLD, TEAL, RUST, CREAM};
+        const char *name[] = {"Captain Clack", "Hourglass", "Stairs", "Tin Parade"};
         icon(380, 91 + i * 42, 28, ids[i], c[i]);
         label(416, 93 + i * 42, 0, c[i], "%s", name[i]);
     }
-    label(384, 223, 0, CREAM, "White   You");
-    paragraph("Fire your bow outside the gold ring.", 384, 268, 215, MUTED);
+    label(384, 257, 0, CREAM, "White   You");
+    paragraph("Fire your bow outside the gold ring.", 384, 288, 215, MUTED);
     if (g->p.bestBout)
-        label(384, 355, 0, TEAL, "Best    %.2f s", g->p.bestBout * DT);
+        label(384, 373, 0, TEAL, "Best    %.2f s", g->p.bestBout * DT);
     label(-320, 420, 0, CREAM, "A   Continue        B   Journal");
 }
 

@@ -167,7 +167,8 @@ const Site sites[SITES] = {
                       "Someone has left a pair of tiny, knitted wings to dry here."},
     [WATCH_DOOR] = {FIELD, 17, 13.24f, 0xf7c463, "Climb to the High Watch", ""},
     [WATCH_EXIT] = {TRAINING, 0, -9.26f, 0xffd979, "Back to Brindlewick", ""},
-    [HOURGLASS] = {TRAINING, -4.4f, -6.1f, 0x6ceced, "Turn the hourglass", ""}};
+    [HOURGLASS] = {TRAINING, -4.4f, -6.1f, 0x6ceced, "Turn the hourglass", ""},
+    [PARADE_DRUM] = {TRAINING, 6.72f, -7.66f, 0xff9458, "The Tin Parade", ""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA};

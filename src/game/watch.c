@@ -27,8 +27,8 @@ static const Chapter watch[] = {
      {0, HOURGLASS, "Try a timed rematch"},
      "A feather falls from the Captain's cap. It's made of gold foil, with a tiny outline of your "
      "face pressed into it.",
-     "Turn the hourglass west of the stairs for a rematch. This time counter a perfect "
-     "guard. No time limit."}};
+     "Turn the west hourglass for a timed rematch. Or beat the drum east of the stairs to "
+     "challenge three clockwork acts in the Tin Parade."}};
 static const Chapter gearFirst = {ARMED,
                                   {0, SMITH, "Ask Talla for equipment"},
                                   "Fen says the best teacher in Brindlewick is an owl. Talla keeps "
@@ -68,6 +68,9 @@ const Task *watchTask(const Game *g, int quest) {
 
 void resetCoach(Game *g) {
     g->bout = (Bout){0};
+    g->parade = (Parade){0};
+    for (int n = BOLT; n <= ROOK; ++n)
+        g->enemy[n] = (Enemy){0};
     const Encounter *home = encounters + CAPTAIN;
     g->enemy[CAPTAIN] = (Enemy){.hp = 1, .x = home->x, .z = home->z, .yaw = PI, .wait = 34};
 }
