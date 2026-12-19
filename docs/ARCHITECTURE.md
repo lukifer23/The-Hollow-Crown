@@ -52,6 +52,10 @@ The move table in src/game/techniques.c owns duration, release and hit windows a
 
 The render layer samples hand targets and body weight with monotone cubic interpolation. A two-link solve locates elbows and palms as the shoulders turn. The quiver follows the mantle, the bow tips bend, and the string follows the dominant hand. The move guide shows this same rig and timing on a rendering copy. Only its view and clock change. No practice hit or spell expenditure is committed by this menu.
 
+A live sequence keeps the finishing pose through the recovery window. The next wind-up starts at the wrist angles and weight of the previous tick. The leading foot plants before the damage window, then stays put through a held combo. Hip travel offsets the local ankle goals. Shield visibility rises and falls over five ticks independently of the guard check. A dodge samples one 16-tick displacement curve for both collision and foot placement. Blocked motion still obeys world collision.
+
+In assisted shoulder view, a nearby opponent ahead of the traveler can pull the camera around the player. The boom is collision-tested at the resulting angle. Camera orbit stays out of input, aiming, saves and first-person view. Steady camera suppresses automatic lift and orbit. Combat warnings take the top row while quest directions are hidden. The High Watch keeps both rows so a learner can still see the current exercise.
+
 ## Practice on the High Watch
 
 The Captain uses the regular command, targeting, collision, projectile, contact, guard and recovery code. Her hinge stays fixed, her strikes do zero damage and striking the target reports the damage a real foe would take. The archery test records distance on release. The defense test remembers a timely dodge out of the incoming arc. Training grants a skill increase only on the first completion of each lesson. A timed attempt has separate temporary marks and needs a successful riposte. Exiting or reloading cancels the attempt. Quest completion and the reward derive from the permanent four-bit mask.

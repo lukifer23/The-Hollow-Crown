@@ -185,7 +185,7 @@ void coaching(Game *g) {
     bool hit = d <= s->reach && x * sinf(e->aim) + z * cosf(e->aim) > d * .26f;
     // The natural backstep takes you out of reach. Remember a timely
     // dodge starting in the arc even when the glove no longer touches.
-    if (e->wind <= 16 && g->dodge && hit)
+    if (e->wind <= EVADE_TICKS && g->dodge && hit)
         g->bout.evaded = true;
     if (--e->wind)
         return;

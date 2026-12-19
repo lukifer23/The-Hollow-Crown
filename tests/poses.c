@@ -100,10 +100,82 @@ static void articulated(void) {
             assert(fabsf(planted.z - anchor) < .0001f);
         }
     }
-    puts("PASS hand at hip, steps on grades and stance without foot sliding");
+    for (int turn = 0; turn < 16; turn++) {
+        float heading = turn * PI / 8;
+        for (int n = 0; n <= EVADE_TICKS; n++) {
+            Pose p = {.role = -1};
+            evadePose(&p, n, heading);
+            float z = cosf(heading), x = sinf(heading), d = evadeDistance(n);
+            skeleton(&r, &a, (V){x * d, 0, z * d}, 0, p);
+            for (int k = 0; k < 2; k++) {
+                int s = k ? 1 : -1;
+                V foot = transform(r.pose + BOOT_L + k, (V){s * .12f, .111f, 0});
+                if (n == 8)
+                    assert(foot.y > .31f);
+                if (n <= 2 || n >= EVADE_TICKS - 2) {
+                    float ground = n <= 2 ? 0 : evadeDistance(EVADE_TICKS);
+                    assert(fabsf(foot.x - (s * .163f + ground * x)) < .0003f);
+                    assert(fabsf(foot.z - (-s * .049f + ground * z)) < .0003f);
+                    assert(fabsf(foot.y - .105f) < .001f);
+                }
+            }
+        }
+    }
+    puts("PASS hand at hip, steps on grades, planted soles and 16 dodge directions");
 }
+static float gap(V a, V b) {
+    return dist(a.y - b.y, dist(a.x - b.x, a.z - b.z));
+}
+
+static void stanceContinuity(void) {
+    const Look look = {.height = 1, .breadth = 1};
+    for (int wait = 0; wait < CHAIN_TICKS; wait++) {
+        Game g = {0};
+        resume(&g,
+               (Save){.area = TRAINING, .hp = 100, .flags = ARMED, .weapon = SWORD, .z = -5.63f});
+        V hand = {0}, tip = {0}, anchor = {0};
+        int seen = 0;
+        for (int tick = 0; tick < 140; tick++) {
+            bool cut =
+                !tick || (seen < 3 && !g.cool && g.fight.action.window == CHAIN_TICKS + 1 - wait);
+            if (!wait && seen < 3 && g.cool == 1)
+                cut = true;
+            step(&g, (Cmd){.hit = cut ? X : 0});
+            Pose p = {.role = -1};
+            carryWeapon(&p, &g);
+            wield(&p);
+            Rig r;
+            skeleton(&r, &look, (V){0}, .31f, p);
+            V boot = transform(r.pose + BOOT_R, (V){.12f, .111f, 0});
+            V at = grip(&r, 1);
+            Joint blade;
+            rotateJoint(&blade, r.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
+            V end = addV(at, scaleV(blade.z, 1.27f));
+            if (cut) {
+                assert(p.attacking && p.form == seen && !p.age);
+                if (seen) {
+                    assert(gap(hand, at) < .055f);
+                    assert(gap(tip, end) < .145f);
+                }
+                seen++;
+            }
+            if (!wait) {
+                if (tick == 6)
+                    anchor = boot;
+                if (tick >= 6 && tick <= 66)
+                    assert(gap(boot, anchor) < .0001f);
+            }
+            hand = at;
+            tip = end;
+        }
+        assert(seen == 3 && !g.attack && !g.fight.action.window);
+    }
+    puts("PASS feet through Sunfall, wrists and sword point at 25 follow-up timings");
+}
+
 int main(void) {
     articulated();
+    stanceContinuity();
     Joint base, elbow;
     V hinge = {.24f, .99f, .04f};
     rootJoint(&base, (V){6, 3, 4}, .85f, 1.05f);
@@ -135,7 +207,10 @@ int main(void) {
                 g.p.upgrades = i % 2 ? 3 : 0;
                 g.p.flags = i % 2 ? FORGED : 0;
                 g.dodge = i >= 72 && i < 88 ? i % 16 : 0;
+                g.dashX = sinf((i + 7 * w) * .734f);
+                g.dashZ = cosf((i + 7 * w) * .734f);
                 g.shield = i > 115;
+                g.fight.brace = i > 115 ? 1 + (i - 116) % BRACE_TICKS : 0;
                 g.stride = 1.19f;
                 g.walk = i * PI / 24;
                 nv = printCount = 0;

@@ -116,6 +116,30 @@ void reachChecks(void) {
     g.opt.firstPerson = 1;
     step(&g, (Cmd){0});
     assert(!g.view.arm && g.view.x == g.p.x && g.view.z == g.p.z);
+    // The shoulder may move around a nearby opponent, but the input
+    // axes, manual aim and fixed camera must all retain their reference.
+    g.opt.firstPerson = 0;
+    g.opt.assist = 1;
+    resume(&g, (Save){.hp = 100, .area = TRAINING, .z = -1});
+    g.fight.focus = CAPTAIN;
+    updateCamera(&g, true);
+    float side = g.view.x;
+    assert(side > 3.0f && g.view.orbit > .49f && g.p.yaw == 0);
+    g.opt.assist = 0;
+    updateCamera(&g, true);
+    assert(!g.view.orbit && g.view.x < side && g.view.lift > 0);
+    g.opt.steady = 1;
+    g.opt.assist = 1;
+    updateCamera(&g, true);
+    assert(!g.view.lift && !g.view.orbit && !g.view.rise);
+    g.opt.steady = 0;
+    for (int i = 0; i < 360; i++) {
+        float before = g.view.orbit;
+        step(&g, (Cmd){.turn = .85f});
+        assert(isfinite(g.view.pitch) && fabsf(g.view.orbit - before) < .0221f);
+        assert(!cameraBlocked(TRAINING, g.view.x, g.view.z, g.view.y));
+    }
+    g.opt.firstPerson = 1;
     resume(&g, (Save){.hp = 100, .x = .7f, .z = -5});
     for (int i = 0; i < 60; i++)
         step(&g, (Cmd){.z = 1});

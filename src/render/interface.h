@@ -34,6 +34,10 @@ enum Icon {
     I_PEOPLE,
     I_PAW
 };
+static inline bool combatBanner(const Game *g) {
+    return g->p.area != TRAINING && g->fight.conflict && hostile(g, g->fight.focus);
+}
+
 void icon(int x, int y, int size, int id, Color tint);
 void panel(int x, int y, int w, int h);
 void row(Game *g, int i, int x, int y, int w, const char *name);

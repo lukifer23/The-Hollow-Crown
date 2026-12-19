@@ -156,7 +156,12 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
         bow(&r, body, p, sharp);
     if (p->guard) {
         Joint *shield = r.pose + BUCKLER;
-        rotateJoint(shield, body->pose + WAIST, (V){0}, -.137f, -.13f, .075f);
+        float open = p->brace;
+        rotateJoint(shield, body->pose + WAIST, (V){0}, -.137f + .56f * (1 - open),
+                    -.13f - 1.07f * (1 - open), .075f);
+        shield->x = scaleV(shield->x, open);
+        shield->y = scaleV(shield->y, open);
+        shield->z = scaleV(shield->z, open);
         shield->pos = grip(body, 0);
         drawModel(&r, &sunGuard);
     }

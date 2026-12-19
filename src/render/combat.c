@@ -130,13 +130,14 @@ void danger(const Game *g) {
                           : e->wind
                               ? (def->kind == LANTERN_MOTH ? "Move sideways!" : "Dodge or guard!")
                               : def->name;
-    rect(211, 57, 218, 46, INK, 222);
-    label(-320, 59, 0, e->wind ? GOLD : CREAM, "%s", message);
+    int top = combatBanner(g) ? 12 : 57;
+    rect(211, top, 218, 46, INK, 222);
+    label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
     if (id == CAPTAIN) {
         int marks = g->bout.running ? g->bout.marks : g->p.badges;
         for (int j = 0; j < 4; j++) {
             int bit = 1 << j;
-            rect(222 + j * 50, 89, 46, 6,
+            rect(222 + j * 50, top + 32, 46, 6,
                  (marks & bit)            ? TEAL
                  : bit == nextExercise(g) ? GOLD
                                           : 0x435168,
@@ -160,18 +161,18 @@ void danger(const Game *g) {
             label(-320, 433, 0, CREAM, "%s", tip);
         }
     } else {
-        rect(222, 89, 196, 6, 0x523048, 255);
-        rect(222, 89, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
+        rect(222, top + 32, 196, 6, 0x523048, 255);
+        rect(222, top + 32, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
     }
     const Fight *f = &g->fight;
     if (f->impactTime && f->lastTarget == id) {
         const char *name = forms[f->lastForm].name;
         int rise = (33 - f->impactTime) / 6;
-        rect(438, 63 - rise, 184, 34, INK, 218);
-        label(-530, 68 - rise, 0, TEAL, "%s    %d", name, f->amount);
+        rect(438, top + 6 - rise, 184, 34, INK, 218);
+        label(-530, top + 11 - rise, 0, TEAL, "%s    %d", name, f->amount);
     }
     if (e->wind) {
         int n = (e->pulse ? 72 : species[def->kind].windup) + (g->opt.mode == 0 ? 12 : 0);
-        rect(211, 102, 218 * (n - e->wind) / n, 4, GOLD, 255);
+        rect(211, top + 45, 218 * (n - e->wind) / n, 4, GOLD, 255);
     }
 }

@@ -48,6 +48,43 @@ typedef struct {
     float tilt, pivot, roll;
 } Foot;
 
+void evadePose(Pose *p, float age, float direction) {
+    p->evading = true;
+    p->evadeAge = age;
+    p->direction = direction;
+    float side = sinf(direction), forward = cosf(direction);
+    float t = age / EVADE_TICKS, move = sinf(PI * t);
+    float flight = sinf(PI * clamp((age - 2) / (EVADE_TICKS - 4), 0, 1));
+    float weight = sinf(2 * PI * t);
+    p->stride = 0;
+    p->push = 0;
+    p->turnSpeed = 0;
+    p->lean = (.28f + .414f * forward) * move + .139f * weight;
+    p->turn = side * (.23f * move - .201f * weight);
+    p->roll = -side * (.457f * move + .153f * weight);
+    p->lift = .093f * flight - .154f * weight * weight;
+    p->tilt = -.7f * p->roll;
+    p->nod = -.141f * weight;
+    p->look -= .237f * move * side;
+}
+
+// Load both legs, draw the trailing foot up and then reach out to land.
+// During ground contact, subtract the root displacement from each ankle.
+static void evadeStep(const Pose *p, int sign, float *x, float *z, float *height, float *heel) {
+    float t = p->evadeAge;
+    float side = sinf(p->direction), forward = cosf(p->direction);
+    float u = clamp((t - 2) / (EVADE_TICKS - 4), 0, 1);
+    float arc = sinf(PI * u);
+    float motion = t <= 2                 ? -evadeDistance(t)
+                   : t >= EVADE_TICKS - 2 ? evadeDistance(EVADE_TICKS) - evadeDistance(t)
+                                          : (2 * u - 1) * (evadeDistance(2) + .26f * arc);
+    float lead = sign * (side + .38f * forward >= 0 ? 1 : -1);
+    *x = sign * .163f + side * motion + sign * arc * (.051f + .099f * fabsf(side));
+    *z = sign * -.049f + forward * motion + arc * (.161f * sign - .194f);
+    *height = arc * (.29f - .061f * lead + .054f * sinf(2 * PI * u) * lead);
+    *heel = arc * (.383f - .235f * lead + .18f * (1 - u));
+}
+
 static Foot placement(const Pose *p, int sign) {
     float strength = clamp(p->stride * 2.76f, 0, 1);
     float speed = p->speed > .1f ? p->speed : p->stride * 5.67f;
@@ -70,25 +107,29 @@ static Foot placement(const Pose *p, int sign) {
     float x = sign * (.163f - .046f * strength),
           z = sign * (p->display ? .11f : -.049f) * (1 - strength);
     float facing = sign * .138f * (1 - strength);
-    if (p->guard) {
-        x += sign * .055f;
-        z -= sign * .159f;
-        facing += sign * .17f;
-    }
-    if (p->attacking && !p->airborne) {
-        float opening = clamp(p->arms.sink * 7, 0, 1) * (1 - strength);
-        float lead = p->weapon == BOW ? -1.f : 1.f;
-        x += sign * .09f * opening;
-        z += sign * .226f * lead * opening;
-        facing += sign * .226f * opening;
-    }
+
     x += sinf(p->direction) * sweep * strength;
     z += cosf(p->direction) * sweep * strength;
     height *= strength;
+    if (p->plant && !p->airborne) {
+        int lead = p->weapon == BOW || p->guard ? -1 : 1;
+        float weight = p->plant * (1 - strength);
+        if (sign == lead) {
+            float step = p->guard ? .214f : p->weapon == BOW ? .241f : .366f;
+            x += sign * .102f * weight;
+            z += step * weight;
+            height += .121f * sinf(PI * p->plant) * (1 - strength);
+            facing += sign * .173f * weight;
+        } else {
+            // Let the rear heel rise around the toe as weight moves
+            // forwards. The ball of the foot remains on the ground.
+            float push = weight * clamp(p->arms.lean * 1.8f, 0, 1);
+            heel += .418f * push;
+            z += .043f * push;
+        }
+    }
     if (p->evading) {
-        x = sign * (.213f + .11f * fabsf(sinf(p->direction)));
-        z = sign * .183f;
-        height = heel = 0;
+        evadeStep(p, sign, &x, &z, &height, &heel);
     } else if (p->airborne) {
         float k = clamp(.5f + .0833f * p->vertical, 0, 1), lead = sign * k;
         x = sign * .17f;
@@ -133,6 +174,8 @@ static void leg(Joint *j, const Pose *p, int k, Foot f, float drop) {
 
 static void cloth(Joint *j, const Pose *p, float step) {
     float wind = .047f + .047f * sinf(2.96f * p->elapsed) + .253f * p->stride;
+    if (p->evading)
+        wind += .238f * sinf(PI * p->evadeAge / EVADE_TICKS);
     float trail = wind + .108f * fabsf(step) + .316f * p->airborne + p->land * .21f;
     if (p->seated)
         trail += .62f;
@@ -158,6 +201,16 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     float drop = p.lift + bounce - .13f * p.land;
     Foot left = placement(&p, -1), right = placement(&p, 1);
     if (!p.seated) {
+        // Move the center of mass over the lead foot. Countershift the leg
+        // targets in the same local frame so the soles stay on their marks.
+        float advance = p.plant * clamp(.061f + p.arms.lean * .32f, 0, .197f);
+        advance *= 1 - clamp(p.stride * 2.76f, 0, 1);
+        if (!p.airborne && advance > 0) {
+            feet.x += sinf(angle) * advance * a->height;
+            feet.z += cosf(angle) * advance * a->height;
+            left.at.z -= advance;
+            right.at.z -= advance;
+        }
         float low = fminf(supportHeight(left, -1), supportHeight(right, 1));
         drop = fminf(drop, low);
     } else

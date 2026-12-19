@@ -308,7 +308,7 @@ typedef struct {
     float axes[6];
 } PadState;
 typedef struct {
-    float x, y, z, arm, lift, pitch;
+    float x, y, z, arm, lift, pitch, orbit, rise;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -402,6 +402,8 @@ void updateCamera(Game *g, bool snap);
 bool occupied(int area, float x, float z, float radius);
 void slide(int area, float *x, float *z, float dx, float dz, float radius);
 void moveTraveler(Game *g, float dx, float dz);
+enum { EVADE_TICKS = 16 };
+float evadeDistance(float age);
 float strideDistance(float speed);
 void travel(Game *g, Cmd c);
 void refreshSlots(Game *g);

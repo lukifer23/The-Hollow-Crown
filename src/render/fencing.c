@@ -117,23 +117,111 @@ GuardPose sampleStrike(int form, float t) {
     return result;
 }
 
+static float ease(float u) {
+    u = clamp(u, 0, 1);
+    return u * u * (3 - 2 * u);
+}
+
+static GuardPose blend(GuardPose a, GuardPose b, float w) {
+#define MIX(key) a.key + w *(b.key - a.key)
+    return (GuardPose){{MIX(right.x), MIX(right.y), MIX(right.z)},
+                       {MIX(left.x), MIX(left.y), MIX(left.z)},
+                       MIX(turn),
+                       MIX(lean),
+                       MIX(sink),
+                       MIX(yaw),
+                       MIX(bend),
+                       MIX(roll),
+                       MIX(charge)};
+#undef MIX
+}
+
+// Keep the tip on the side where the cut ended while the player decides
+// what to do next. Ease home before the last few ticks of the input window.
+static float poised(int remaining) {
+    return ease((remaining - 3.f) / (CHAIN_TICKS - 9));
+}
+
+void carryWeapon(Pose *p, const Game *g) {
+    const Sequence *a = &g->fight.action;
+    p->form = a->form;
+    p->age = forms[p->form].duration - g->attack;
+    p->weapon = g->attack ? g->attackId : g->p.weapon;
+    p->brace = ease((float)g->fight.brace / BRACE_TICKS);
+    p->guard = p->brace > 0;
+    p->ready = a->poised && p->weapon == SWORD ? poised(a->window) : 0;
+    p->link = poised(a->fromWindow);
+    p->gather = ease((CHAIN_TICKS + 7.f - a->window) / 11);
+    p->previous = ease((CHAIN_TICKS + 7.f - a->fromWindow) / 11);
+    p->attacking = g->attack || p->ready > 0;
+}
+
+static GuardPose finish(int form, float u) {
+    // Rotate the wrist into the reverse grip on the way down. On the
+    // return, draw the elbow back and gather the blade over the shoulder.
+    const GuardPose low = {{-.056f, .801f, .436f},
+                           {-.358f, .803f, -.131f},
+                           -.443f,
+                           .053f,
+                           .066f,
+                           -1.302f,
+                           .332f,
+                           .236f,
+                           0};
+    const GuardPose high = {{.574f, 1.414f, .078f},
+                            {-.366f, .91f, .233f},
+                            .397f,
+                            -.033f,
+                            .045f,
+                            1.406f,
+                            -1.118f,
+                            -.702f,
+                            0};
+    return form == SWEEP_OUT ? blend(crosscut[COUNT(crosscut) - 2].pose, low, u)
+                             : blend(backhand[COUNT(backhand) - 2].pose, high, u);
+}
+
+static GuardPose attackPose(Pose *p) {
+    const Technique *move = forms + p->form;
+    float t = p->age;
+    GuardPose a = sampleStrike(p->form, t);
+    float set = fminf(8, move->contact - 1);
+    if (p->link && (p->form == SWEEP_BACK || p->form == SUNFALL)) {
+        const Key *next = p->form == SWEEP_BACK ? backhand + 1 : overhead + 1;
+        if (t < next->tick) {
+            GuardPose last = finish(p->form == SWEEP_BACK ? SWEEP_OUT : SWEEP_BACK, p->previous);
+            a = blend(a, blend(last, next->pose, ease(t / next->tick)), p->link);
+        }
+    }
+    if (p->ready && t > (p->form == SWEEP_OUT ? 16 : 14))
+        a = blend(a, finish(p->form, p->gather), p->ready);
+    // Foot arrives before the cutting edge, stays fixed through contact
+    // and only steps back when the shoulders have begun to unwind.
+    float out = ease(t / set);
+    float back = ease((move->duration - t) / fminf(9, move->duration - move->through - 2));
+    p->plant = (out + p->link * (1 - out)) * (back + p->ready * (1 - back));
+    return a;
+}
+
 void wield(Pose *p) {
     GuardPose a = p->weapon == BOW     ? (GuardPose)ASH
                   : p->weapon == STAFF ? (GuardPose)RILL
                                        : (GuardPose)IDLE;
     float step = p->stride * cosf(p->phase - .372f * PI);
     if (p->attacking) {
-        a = sampleStrike(p->form, p->age);
+        a = attackPose(p);
         p->look *= .36f;
         p->lean *= .37f;
         p->turnSpeed *= .56f;
     } else if (p->guard) {
-        a = reply[0].pose;
-        a.left.x = -.109f;
-        a.left.z = .513f;
-        a.left.y += .018f * p->breath;
+        GuardPose high = reply[0].pose;
+        high.left.x = -.109f;
+        high.left.z = .513f;
+        high.left.y += .018f * p->breath;
         if (p->weapon == STAFF)
-            a.bend = .152f;
+            high.bend = .152f;
+        a = blend(a, high, p->brace);
+        p->plant = p->brace;
     } else {
         a.right.y += .064f * step + .016f * p->breath;
         a.left.y -= .051f * step + .016f * p->breath;
@@ -145,25 +233,33 @@ void wield(Pose *p) {
         }
         if (p->display) {
             // Lift the blade beside the face to read its edge, inlay and guard.
-            if (p->weapon==SWORD) {
-                a.right=(V){.446f,.911f,.32f};
-                a.yaw=1.011f;
-                a.bend=-1.288f+.025f*p->breath;
-                a.roll=-.626f;
-            } else if (p->weapon==BOW) {
-                a.left=(V){-.462f,.951f,.242f};
-                a.bend=.025f;
-                a.roll=.146f;
-                a.yaw=-.934f;
+            if (p->weapon == SWORD) {
+                a.right = (V){.446f, .911f, .32f};
+                a.yaw = 1.011f;
+                a.bend = -1.288f + .025f * p->breath;
+                a.roll = -.626f;
+            } else if (p->weapon == BOW) {
+                a.left = (V){-.462f, .951f, .242f};
+                a.bend = .025f;
+                a.roll = .146f;
+                a.yaw = -.934f;
             } else {
-                a.right=(V){.501f,1.041f,.188f};
-                a.bend=.019f;
+                a.right = (V){.501f, 1.041f, .188f};
+                a.bend = .019f;
             }
         }
         if (p->evading) {
-            a.right.y += .24f;
-            a.left.y += .184f;
-            a.bend = p->weapon == SWORD ? -.108f : .279f;
+            float t = p->evadeAge / EVADE_TICKS;
+            float arc = sinf(PI * t), s = sinf(p->direction);
+            a.right.y += (.313f + .07f * s) * arc;
+            a.left.y += (.257f - .077f * s) * arc;
+            a.right.x += .219f * arc;
+            a.left.x -= .221f * arc;
+            a.right.z -= .257f * arc * cosf(p->direction);
+            a.left.z += .236f * arc;
+            a.yaw += .582f * arc;
+            a.bend += (p->weapon == SWORD ? -.615f : .17f) * arc;
+            a.roll -= s * .43f * arc;
         }
     }
     p->turn += a.turn;

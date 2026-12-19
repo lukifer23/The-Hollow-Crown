@@ -112,6 +112,15 @@ static void firingCheck(int id) {
 
 void fencingChecks(void) {
     swordCheck();
+    Game defense = settled(SWORD);
+    for (int n = 1; n <= BRACE_TICKS; n++) {
+        step(&defense, (Cmd){.held = L, .hit = n == 1 ? L : 0});
+        assert(defense.shield && defense.fight.parry && defense.fight.brace == n);
+    }
+    for (int n = BRACE_TICKS - 1; n >= 0; n--) {
+        step(&defense, (Cmd){0});
+        assert(!defense.shield && !defense.fight.parry && defense.fight.brace == n);
+    }
     firingCheck(BOW);
     firingCheck(STAFF);
     Game r = settled(SWORD);

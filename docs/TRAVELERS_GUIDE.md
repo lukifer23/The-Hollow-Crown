@@ -27,9 +27,15 @@ In the move guide, step through the moves with the arrows. L1 and R1 turn the vi
 
 Watch the copper marks on the ground. The gold line under your opponent's health fills as the blow approaches.
 
-* Move the left stick sideways and tap B to dodge. Without a direction you'll hop back. Save about a quarter of the green bar for this.
+* Move the left stick sideways and tap B to dodge. Without a direction you'll hop back. Save about a quarter of the green bar for this. You can press B as your sword finishes its cut. Watch where you'll land so you have room to move.
 * Hold L1 to block. If you raise your guard just before the hit, listen for a bell. Tap X for a counter, even if you're holding a bow.
 * If the floor itself lights up in a ring, jump as the wave approaches. You have time to land before the next one.
+
+![The keeper about to swing](shots/brass.png)
+
+The camera moves to the side as an enemy gets close. Your traveler still aims where you point. If you like to keep the view behind you, turn on Steady camera under Settings.
+
+[Watch the shield, three cuts and a sideways dodge](shots/footwork.mp4)
 
 Story difficulty gives you extra time to guard. Change the difficulty or aim assistance from Start, Settings. If Ivi brings you home, your pack comes too.
 

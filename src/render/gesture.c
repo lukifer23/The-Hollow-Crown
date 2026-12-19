@@ -78,9 +78,12 @@ void poseArms(Joint *j, const Pose *p, float step) {
             low = -.701f;
             twist = -s * .254f;
         } else if (p->evading) {
-            high = -.35f + .64f * s;
-            low = -.51f;
-            out = s * .742f;
+            float t = p->evadeAge / EVADE_TICKS;
+            float arc = sinf(PI * t);
+            float lead = s * sinf(p->direction);
+            high += arc * (.644f * cosf(p->direction) + .578f * lead) - .382f * sinf(2 * PI * t);
+            low -= .58f * arc;
+            out += s * (.792f - .281f * lead) * arc;
         } else if (p->airborne) {
             float t = clamp(p->vertical * .161f, -1, 1);
             high = s * .53f * t;

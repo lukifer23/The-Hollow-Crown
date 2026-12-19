@@ -184,12 +184,8 @@ void traveler(const Game *g, V feet, float angle) {
               .look = clamp(remainderf(g->p.yaw - angle, 2 * PI), -.69f, .69f) * .381f,
               .phase = g->walk,
               .breath = sinf(g->poseTime * .039f),
-              .lean = .212f * g->stride,
-              .guard = g->shield,
-              .attacking = g->attack > 0,
-              .form = g->fight.action.form,
-              .age = forms[g->fight.action.form].duration - g->attack,
-              .weapon = g->attack ? g->attackId : g->p.weapon};
+              .lean = .212f * g->stride};
+    carryWeapon(&p, g);
     if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
         float speed = fminf(1, g->stride);
         p = (Pose){.role = -1,
@@ -204,11 +200,8 @@ void traveler(const Game *g, V feet, float angle) {
         p.lean = .38f * p.stride;
         p.roll = .13f * sinf(p.phase) * p.stride;
     } else if (g->dodge) {
-        float crouch = sinf(g->dodge * PI / 16);
-        p.evading = true;
-        p.lean += .57f * crouch;
-        p.lift = -.195f * crouch;
-        p.roll = .31f * crouch;
+        float direction = atan2f(g->dashX, g->dashZ) - angle;
+        evadePose(&p, EVADE_TICKS - g->dodge, direction);
     } else if (g->y > 0) {
         p.airborne = true;
         p.stride = 0;

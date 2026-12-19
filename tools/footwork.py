@@ -1,0 +1,70 @@
+"""Inspect actual control response, including airborne and planted frames."""
+import argparse
+from math import sin,cos,radians
+from pathlib import Path
+import tempfile
+
+from tour import capture, markers, gallery
+from views import B,L,RIGHT,SPRINT,X,Y
+
+STEPS={
+    "hop": (1, 3, 6, 8, 11, 13, 15, 16),
+    "jump": (2,7,13,21,30,39,44,48),
+    "run": (2, 5, 8, 11, 14, 17, 20, 23),
+    "walk": (2, 5, 8, 11, 14, 17, 20, 23),
+    "guard": (1,2,3,4,6,8,11,15),
+    "chain": tuple(range(2,84,2))
+}
+
+
+def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build/crown"):
+    # The entrance to the High Watch has space and light from all sides.
+    at_gate=markers("build/spar-points.txt")["high"]
+    start=Path("build/spar.txt").read_text().splitlines()[:2*(at_gate+1)]
+    for _ in range(weapon):
+        start.extend((f"0 0 {RIGHT} {RIGHT}","0 0 0 0"))
+    turn=radians(angle)
+    while abs(turn)>.0001:
+        u=min(max(turn,-.04),.04)
+        start.append(f"0 0 0 0 {u/.04} 0")
+        turn-=u
+    start.extend(["0 0 0 0"]*60)
+    if len(start)%2:
+        start.append("0 0 0 0")
+    aim=radians(direction-angle)
+    snaps={}
+    with tempfile.TemporaryDirectory() as tmp:
+        route,index=Path(tmp)/"footwork.txt",Path(tmp)/"moments.txt"
+        for parity in (0,1):
+            points=[n for n in STEPS[name] if n%2==parity]
+            if not points:
+                continue
+            commands=start+["0 0 0 0"]*parity
+            frames=[]
+            for n in range(1,max(points)+1):
+                x,z=sin(aim),cos(aim)
+                if name in ("guard","chain"):
+                    x=z=0
+                key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
+                     "chain":X}[name]
+                commands.append(f"{x} {z} {key} {key if n==1 else 0}")
+                if n in points:
+                    frames.append(f"{name}{n} {len(commands)//2-1} 0 0 0 2")
+            route.write_text("\n".join(commands)+"\n")
+            index.write_text("\n".join(frames)+"\n")
+            snaps.update(capture(width=width,binary=binary,route=route,index=index))
+    return {f"{name}{n}":snaps[f"{name}{n}"] for n in STEPS[name]}
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("name",choices=STEPS)
+    p.add_argument("--angle",type=float,default=0,help="camera turn in degrees from north")
+    p.add_argument("--direction",type=float,default=90,help="world heading in degrees from north")
+    p.add_argument("--weapon",type=int,choices=range(3),default=0)
+    p.add_argument("--out",type=Path,default=Path("build/footwork"))
+    p.add_argument("--width",type=int,default=480)
+    p.add_argument("--binary",default="build/crown")
+    options=vars(p.parse_args())
+    out=options.pop("out")
+    gallery(motion(**options),out)

@@ -26,7 +26,7 @@ void demonstration(const Game *g) {
     actor.gait = (Locomotion){0};
     actor.shield = parry;
     actor.attackId = id;
-    actor.fight.action.form = f;
+    actor.fight = (Fight){.action.form = f, .brace = parry ? BRACE_TICKS : 0};
     actor.attack = parry ? 0 : (int)fmaxf(0, forms[f].duration - age);
     traveler(&actor, (V){0, .025, 0}, actor.p.yaw);
     if (id != SWORD && age >= forms[f].contact) {

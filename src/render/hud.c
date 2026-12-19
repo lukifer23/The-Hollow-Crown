@@ -131,7 +131,7 @@ static void hudPlay(Game *g) {
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "Cottage   /   Rest, store or decorate");
-    } else if (g->opt.guide) {
+    } else if (g->opt.guide && !combatBanner(g)) {
         const Task *q = goal(g);
         rect(199, 12, 428, 36, INK, 211);
         label(210, 18, 0, CREAM, "%s", q->goal);
@@ -159,21 +159,23 @@ static void hudPlay(Game *g) {
         else
             label(390, 59, 0, CREAM, "No time limit");
     }
-    if (g->outfitTimer && !(p.area == TRAINING && g->target >= 0 && g->notice)) {
+    bool duel = combatBanner(g) || p.area == TRAINING;
+    bool crowded = duel && g->target >= 0 && g->notice;
+    if (g->outfitTimer && !crowded) {
         rect(14, 320, 283, 57, INK, 229);
         icon(23, 335, 28, I_SHIELD, GOLD);
         label(60, 323, 0, TEAL, "New outfit   /   Select");
         label(60, 347, 0, GOLD, "%s", outfits[g->newOutfit].name);
-    } else if ((g->skillTimer || g->foundTimer) &&
-               !(p.area == TRAINING && g->target >= 0 && g->notice)) {
+    } else if ((g->skillTimer || g->foundTimer) && !crowded) {
         bool up = g->skillTimer > 0;
-        rect(14, 341, 292, 36, INK, 218);
-        icon(21, 346, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
+        int x = duel && !g->bout.running ? 338 : 14;
+        rect(x, 341, 288, 36, INK, 218);
+        icon(x + 7, 346, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
         if (up)
-            label(54, 347, 0, GOLD, "%s   Rank %d", disciplines[g->skillUp].name,
+            label(x + 40, 347, 0, GOLD, "%s   Rank %d", disciplines[g->skillUp].name,
                   rank(&p, g->skillUp));
         else
-            label(54, 347, 0, TEAL, "%s", landmarks[g->found].name);
+            label(x + 40, 347, 0, TEAL, "%s", landmarks[g->found].name);
     }
     if (places[p.area].underground)
         lockPanel(g);
@@ -397,7 +399,7 @@ void hud(Game *g) {
     if (g->notice &&
         ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
-        if (g->page == PLAY && p.area == TRAINING)
+        if (g->page == PLAY && (p.area == TRAINING || combatBanner(g)))
             y = g->target < 0 ? 426 : 355;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);

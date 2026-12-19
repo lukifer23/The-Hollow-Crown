@@ -43,7 +43,9 @@ typedef struct {
 typedef struct {
     float stride, phase, speed, lift, roll, lean, turn, look, breath;
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
-    float gesture;
+    float gesture, evadeAge;
+    float brace, ready, link, plant;
+    float gather, previous;
     int form, age;
     bool attacking;
     GuardPose arms;
@@ -56,11 +58,13 @@ static inline V grip(const Rig *r, int hand) {
     return transform(r->pose + PALM_L + hand, (V){hand ? .285f : -.285f, .677f, .094f});
 }
 
+void evadePose(Pose *p, float age, float direction);
 void skeleton(Rig *r, const Look *a, V feet, float angle, Pose pose);
 void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V target, V pole,
               float length);
 void reachHand(Joint *j, int k, V target, V pole, float wrist);
 void poseArms(Joint *j, const Pose *p, float step);
+void carryWeapon(Pose *p, const Game *g);
 void wield(Pose *pose);
 GuardPose sampleStrike(int form, float t);
 void dressHands(const Rig *r, const Pose *pose, bool improved);

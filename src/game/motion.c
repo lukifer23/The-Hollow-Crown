@@ -76,14 +76,22 @@ void updateCamera(Game *g, bool snap) {
     }
     // Raise the boom a little in close quarters. Small creatures and the
     // markings at their feet otherwise disappear behind the cloak.
-    float lift = 0;
+    float lift = 0, orbit = 0, rise = 0;
     if (!g->opt.steady && (g->fight.conflict || p->area == TRAINING) &&
         hostile(g, g->fight.focus)) {
         const Enemy *e = &g->enemy[g->fight.focus];
         float d = dist(e->x - p->x, e->z - p->z);
         lift = clamp((9.f - d) * .25f, 0, 1);
-        if (encounters[g->fight.focus].kind == WARDEN)
-            lift *= .47f;
+        // Swing the camera around the shoulder when a close opponent is
+        // ahead. Never steer the character, aim or movement from the view.
+        float front = (s * (e->x - p->x) + c * (e->z - p->z)) / fmaxf(.01f, d);
+        float close = lift * clamp((front - .32f) / .48f, 0, 1);
+        if (g->opt.assist)
+            orbit = close * .526f;
+        if (encounters[g->fight.focus].kind == WARDEN) {
+            rise = close * .53f;
+            lift *= .52f;
+        }
     }
     // Frame a large resting creature above the traveler's shoulder.
     if (!g->opt.steady && p->area == SPINE) {
@@ -93,14 +101,20 @@ void updateCamera(Game *g, bool snap) {
         lift = fmaxf(lift, 1.56f * clamp((17 - d) * .097f, 0, 1) * facing);
     }
     view->lift = snap ? lift : view->lift + clamp(lift - view->lift, -.024f, .036f);
-    view->pitch = fminf(.86f, g->pitch + view->lift * .241f);
+    view->pitch = fminf(.86f, g->pitch + view->lift * .221f);
+    view->orbit = snap ? orbit : view->orbit + clamp((orbit - view->orbit) * .129f, -.014f, .022f);
+    if (fabsf(view->orbit - orbit) < .0001f)
+        view->orbit = orbit;
+    view->rise = snap ? rise : view->rise + clamp(rise - view->rise, -.026f, .034f);
+    focus += view->rise;
     // Trace a short boom from the shoulder, letting low objects pass below
     // the lens. Pull in immediately and ease back after clearing the wall.
     float wanted = p->riding ? 5.85f : 4.45f;
     float slope = tanf(view->pitch);
     float shoulder = .115f + .163f * view->lift;
-    if (p->area == TRAINING && !g->opt.steady)
-        shoulder += .125f * view->lift;
+    float oblique = p->yaw - view->orbit;
+    s = sinf(oblique);
+    c = cosf(oblique);
     float dx = -s + shoulder * c, dz = -c - shoulder * s;
     float target = 0, bottom = baseY - .98f;
     for (int i = 1; i <= 27; i++) {
@@ -129,6 +143,13 @@ void updateCamera(Game *g, bool snap) {
 // lengthen the stride instead of playing a walk at twice its tempo.
 float strideDistance(float speed) {
     return .69f + .297f * clamp(speed, 0, 7.3f);
+}
+
+// A low leap with two push-off ticks and a two-tick catch. Both the
+// displacement and boot placement are evaluated from this curve.
+float evadeDistance(float age) {
+    float t = clamp(age / EVADE_TICKS, 0, 1);
+    return 2.674f * t * t * (3 - 2 * t);
 }
 
 static void jump(Game *g, Cmd c) {
@@ -185,7 +206,8 @@ void travel(Game *g, Cmd c) {
         m->queueDodge = 0;
         g->energy -= rollCost;
         g->sound = RUSTLE;
-        g->dodge = 16;
+        g->dodge = EVADE_TICKS;
+        m->landing = 0;
     }
     if (g->energy >= 22 || !(c.held & SPRINT))
         g->tired = false;
@@ -193,7 +215,8 @@ void travel(Game *g, Cmd c) {
     float v = p->riding ? 7.8f : 4.4f;
     if (dodging) {
         // Short anticipation, a forceful push, then a controlled recovery.
-        v = 3.4f + 10.4f * sinf((16.5f - g->dodge) * PI / 16);
+        int age = EVADE_TICKS - g->dodge;
+        v = (evadeDistance(age + 1) - evadeDistance(age)) / DT;
         --g->dodge;
         x = g->dashX;
         z = g->dashZ;
@@ -235,6 +258,18 @@ void travel(Game *g, Cmd c) {
     if (g->moving)
         m->heading = atan2f(dx, dz);
     m->speed = len / DT;
+    if (dodging) {
+        // The next ground contact resumes from a quiet stance, not the
+        // middle of a running cycle. Keep the velocity for collision tests.
+        m->push *= .64f;
+        g->stride = fmaxf(0, g->stride - .187f);
+        if (!g->dodge && !g->y) {
+            g->walk = 0;
+            if (!g->sound)
+                g->sound = FOOT;
+        }
+        return;
+    }
     m->push += .26f * (clamp((m->speed - prior) * .55f, -1, 1) - m->push);
     float target = clamp(m->speed * .176f, 0, 1.19f);
     g->stride += clamp(target - g->stride, -.162f, .178f);

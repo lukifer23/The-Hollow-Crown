@@ -103,6 +103,10 @@ static void begin(Game *g, int id, bool reply) {
                : reply     ? RIPOSTE
                : a->window ? a->next
                            : SWEEP_OUT;
+    // The counters already advanced this tick. Start exactly at the
+    // shoulder and grip position visible on the preceding frame.
+    a->fromWindow = a->poised && (form == SWEEP_BACK || form == SUNFALL) ? a->window + 1 : 0;
+    a->poised = form == SWEEP_OUT || form == SWEEP_BACK;
     a->form = form;
     a->struck = 0;
     a->queued = a->counter = a->buffer = 0;
@@ -114,7 +118,7 @@ static void begin(Game *g, int id, bool reply) {
     if (form == SUNFALL)
         g->cool += 9;
     if (form == SWEEP_OUT || form == SWEEP_BACK) {
-        a->window = g->cool + 25;
+        a->window = g->cool + CHAIN_TICKS;
         a->next = form == SWEEP_OUT ? SWEEP_BACK : SUNFALL;
     } else
         a->window = 0;
@@ -132,6 +136,8 @@ void attackStep(Game *g, Cmd c) {
         playMove(g);
     if (a->window)
         --a->window;
+    if (!a->window || g->shield || g->dodge || p->weapon != SWORD)
+        a->poised = false;
     if (a->counter)
         --a->counter;
     if (a->buffer && !--a->buffer)

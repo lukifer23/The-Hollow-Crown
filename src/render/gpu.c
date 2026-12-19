@@ -441,6 +441,7 @@ bool frame(Game *g) {
         preview.walk = preview.stride = 0;
         preview.moving = 0;
         preview.shield = 0;
+        preview.fight = (Fight){.focus = -1};
         preview.attack = 0;
         preview.face = 0;
         preview.y = 0;
@@ -449,8 +450,6 @@ bool frame(Game *g) {
         g = &preview;
     }
     int a = g->p.area, w = resolution[g->opt.res];
-    if (a == TRAINING && !fitting && g->page != MOVES)
-        lensShift = .285f * g->view.lift;
     if (outside(a) && loaded != a && !changeLandscape(a))
         return false;
     if (w != width)

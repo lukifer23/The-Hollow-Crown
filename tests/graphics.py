@@ -9,9 +9,13 @@ for name, im in views.items():
     assert im.size==(640,480)
     if name in ("bridge","tower","guardian"):
         # Teal cloak should remain visible below the center of the viewport.
-        x = 213 if name=="guardian" else 240
-        torso=iter(im.crop((x,245,x+50,323)).tobytes())
+        x, y = (191,308) if name=="guardian" else (240,245)
+        torso=iter(im.crop((x,y,x+50,y+78)).tobytes())
         assert sum(g>75 and g>r*1.6 and b>r*1.6 for r,g,b in zip(torso,torso,torso))>900, name+' traveler occluded'
+    if name=="guardian":
+        # The warning bar used to cover the brass head in close combat.
+        cap=iter(im.crop((258,80,326,146)).tobytes())
+        assert sum(r>190 and r>1.4*g and g>1.5*b for r,g,b in zip(cap,cap,cap))>530, 'hidden helm'
     if name=="bridge":
         left=iter(im.crop((315,300,347,369)).tobytes())
         assert sum(r>110 and r>g*1.32 and b<g for r,g,b in zip(left,left,left))>1050, 'bridge missing'
@@ -79,7 +83,7 @@ print("PASS distinct gear, sword swing, bow draw and spell release")
 
 spar=capture(("high","stretch","timer","record"),route="build/spar.txt",
              index="build/spar-points.txt",verify=True)
-for name,crop in (("high",(295,185,345,229)), ("stretch",(285,182,330,229))):
+for name,crop in (("high",(319,185,369,229)), ("stretch",(285,182,330,229))):
     data=iter(spar[name].crop(crop).tobytes())
     assert sum(r>162 and r>1.85*g and b<85 for r,g,b in zip(data,data,data))>125,name+" missing target"
 # Count red glove pixels above the target and the gold clock numerals.
