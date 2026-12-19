@@ -71,6 +71,8 @@ float ground(float x, float z) {
 float surface(int area, float x, float z) {
     if (!outside(area))
         return 0;
+    if (area == SPINE && fabsf(x) < 1.87f && z > 9.28f && z < 12.67f)
+        return 5.02f;
     if (area == BELLWATER && fabsf(x) < 5.5f && fabsf(z - 12) < 2.12f)
         return .27f;
     if (area == BELLWATER && x >= -6.4f && x <= 1.57f && fabsf(z - 58.28f) < 1.26f)
@@ -136,7 +138,9 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{LEDGER, WEST_BELL, -12.45f, 0, 1.02f, 0, 4.86f},
+static const Fixture fixtures[] = {{SPINE, GONG, -33, 30, 1.38f, .6f, 3.14f},
+                                   {SPINE, WIND_SHELTER, 25, 1, .569f, .51f, 1.285f},
+                                   {LEDGER, WEST_BELL, -12.45f, 0, 1.02f, 0, 4.86f},
                                    {LEDGER, EAST_BELL, 12.45f, 0, 1.02f, 0, 4.86f},
                                    {LEDGER, COUNTER, 0, .29f, .958f, 0, 1.24f},
                                    {LEDGER, DIADEM, 0, 12.6f, 1.06f, 0, 2.07f},

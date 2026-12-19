@@ -23,6 +23,7 @@ int main(int argc, char **argv) {
     const char *verify = NULL;
     bool card = false, record = false, bench = false, shots = false, hidden = false;
     int frames = 360, res = -1;
+    bool syncGpu = false;
     double pace = 0;
     char tmp[100] = "/tmp/crown-XXXXXX";
     const char *dir = NULL;
@@ -68,6 +69,8 @@ int main(int argc, char **argv) {
             shots = true;
         else if (!strcmp(argv[i], "--hidden"))
             hidden = true;
+        else if (!strcmp(argv[i], "--sync-gpu"))
+            syncGpu = true;
         else if (!strcmp(argv[i], "--half"))
             pace = 1000. / 27.565;
         else if (!strcmp(argv[i], "--tekko"))
@@ -77,7 +80,8 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
-    if ((pcm && !record) || (verify && !trace) || (trace && !bench && !shots) || frames < 1)
+    if ((syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
+        (trace && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
     if (trace && !commands)
@@ -114,6 +118,11 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Create ES2 context: %s\n", SDL_GetError());
         return 2;
     }
+    void (*finish)(void) = syncGpu ? SDL_GL_GetProcAddress("glFinish") : NULL;
+    if (syncGpu && !finish) {
+        fprintf(stderr, "GPU sync requested but glFinish is unavailable\n");
+        return 2;
+    }
     SDL_GL_SetSwapInterval((bench || shots) && !pace ? 0 : 1);
     fprintf(stderr, "SDL %s swap %d\n", SDL_GetCurrentVideoDriver(), SDL_GL_GetSwapInterval());
     world();
@@ -138,7 +147,7 @@ int main(int argc, char **argv) {
     }
     if (out)
         fprintf(out, "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
-                     "area,stream_kib,stream_ms\n");
+                     "area,stream_kib,stream_ms,sync_ms\n");
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
     int tick = 0, result = 0;
@@ -235,6 +244,13 @@ int main(int argc, char **argv) {
             capture(name);
         }
         double t2 = now();
+        // Serializing offscreen benchmarks makes queued driver work observable.
+        // Never force a finish on the interactive rendering path.
+        double submitted = t2;
+        if (finish) {
+            finish();
+            t2 = now();
+        }
         SDL_GL_SwapWindow(w);
         double t3 = now();
         if (pace && t3 - last < pace - 1)
@@ -254,14 +270,14 @@ int main(int argc, char **argv) {
         if (!i)
             fprintf(stderr, "First frame %.2f ms\n", end - start);
         if (out)
-            fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f\n", i,
+            fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f\n", i,
                     !i                                  ? "first"
                     : old != g.page || area != g.p.area ? "transition"
                     : g.page == PLAY                    ? "play"
                                                         : "menu",
                     stats.frame, stats.sim, stats.render, stats.present, stats.rss, stats.tris,
                     stats.calls, stats.actors, stats.cells, resolution[g.opt.res], saveMs, g.p.area,
-                    stats.streamKiB, stats.streamMs);
+                    stats.streamKiB, stats.streamMs, t2 - submitted);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }

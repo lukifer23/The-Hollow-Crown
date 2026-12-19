@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_RIME)
+        return winterChapter(p);
     if (quest == Q_LEDGER)
         return ledgerChapter(p);
     if (quest == Q_RIVER)
@@ -139,6 +141,8 @@ const Task *localTask(const Game *g, int quest) {
         return ledgerGoal(p, quest);
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
+    if (quest == Q_RIME)
+        return p->area == SPINE ? &c->task : roadTo(p->area, SPINE);
     if (quest == Q_RIVER)
         return p->area == BELLWATER ? &c->task : roadTo(p->area, BELLWATER);
     if (quest == Q_WILD) {

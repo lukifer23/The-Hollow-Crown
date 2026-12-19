@@ -127,7 +127,9 @@ void terrain(int area, int X, int Z) {
             continue;
         }
         if (b.kind == 4) {
-            taper(x, y - .4, z, h * 1.2, h * .63, h * 1.44, 6, 0x777684);
+            taper(x, y - .4, z, h * 1.2, h * .63, h * 1.44, 6, area == SPINE ? 0x6779a4 : 0x777684);
+            if (area == SPINE)
+                taper(x, y + h * 1.31f - .44f, z, h * .76f, h * .51f, h * .29f, 6, 0xe6f6ff);
             treerange(i, begin);
             continue;
         }
@@ -155,6 +157,10 @@ void buildLandmarks(int area) {
     for (int i = WEST_ROAD; i < SITES; ++i)
         if (sites[i].area == area && gateAt(i))
             roadArch(i);
+    if (area == SPINE) {
+        snowLandmarks();
+        return;
+    }
     if (area != FIELD) {
         countryBuildings(area);
         return;

@@ -8,7 +8,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", 59, 59, false},
                              [ARCHIVE] = {"Lantern Archive", 11, 14, true},
                              [WINDMERE] = {"Windmere", 59, 59, false},
                              [BELLWATER] = {"Bellwater Falls", 59, 59, false},
-                             [LEDGER] = {"The Counting House", 15, 15, true}};
+                             [LEDGER] = {"The Counting House", 15, 15, true},
+                             [SPINE] = {"The White Spine", 59, 59, false}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -146,4 +147,33 @@ const Site sites[SITES] = {
     [EAST_BELL] = {LEDGER, 12.45f, 0, 0x9ae6ff, "Add a glass weight", ""},
     [COUNTER] = {LEDGER, 0, .29f, 0xffde83, "Weigh the hours", ""},
     [DIADEM] = {LEDGER, 0, 12.6f, 0xfff297, "The borrowed crown",
-                "A hollow band. Five settings without a single stone."}};
+                "A hollow band. Five settings without a single stone."},
+    [NORTH_ARCH] = {WINDMERE, 0, 72, 0xadf3ff, "North to the White Spine", ""},
+    [SOUTH_ARCH] = {SPINE, 0, -24, 0xffcb87, "South to Windmere", ""},
+    [YARA] = {SPINE, -3, -9, 0xda4127, "Yara  /  Rope maker",
+              "Rime went to sleep on the east bank. Now her three little suns are stuck out on the "
+              "ice. Borrow my skates at the pier."},
+    [SKATES] = {SPINE, 0, 11.373f, 0xffc95e, "Yara's skates",
+                "Two pairs of bone skates. One small enough for a mouse."},
+    [RIME] = {SPINE, 24, 39, 0x98f7ff, "Rime",
+              "A long white dragon sleeps here. A bell like Orrin's hangs from her ear. Three "
+              "empty cups run down her harness."},
+    [AERIE] = {SPINE, 0, 61, 0xffdd81, "Sanctuary of the Wind",
+               "Here we kept the first fire. It was a gift. The emperor made it a tax."},
+    [GONG] = {SPINE, -33, 30, 0xf8a977, "The signal gong",
+              "In a whiteout, ring twice. A dragon will hear."},
+    [WIND_SHELTER] = {SPINE, 25, 1, 0xffe0a8, "Rest by the stove",
+                      "Someone has left a pair of tiny, knitted wings to dry here."}};
+
+static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
+                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA};
+_Static_assert(COUNT(townsfolk) == RESIDENTS, "Mismatch between actors and poses");
+int actorSite(int index) {
+    return townsfolk[index];
+}
+int actorIndex(int site) {
+    for (int i = 0; i < RESIDENTS; i++)
+        if (site == townsfolk[i])
+            return i;
+    return -1;
+}

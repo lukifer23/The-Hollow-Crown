@@ -39,7 +39,7 @@ bool valid(const Save *p) {
         return false;
     if ((p->ledger & KEYSTONE) && !(p->ledger & WEIGHED))
         return false;
-    if (!validRiver(p))
+    if (!validRiver(p) || !winterValid(p))
         return false;
     if (p->softStep && p->sketches != 15)
         return false;
@@ -94,7 +94,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 7,
+    FORMAT = 8,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),

@@ -69,12 +69,19 @@ void interact(Game *g, int i) {
         int area = sites[other->site].area;
         enter(g, area, pt.x, pt.z);
         g->face = p->yaw = atan2f(other->dx, other->dz);
+        if (area == SPINE && !(p->snow & MET_YARA))
+            trackQuest(g, Q_RIME);
         note(g, area == FIELD ? "Brindlewick" : places[area].name);
         return;
     }
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= YARA && i <= WIND_SHELTER) {
+        line = winterVisit(g, i);
+        if (!line)
+            return;
+    }
     if (i >= TIDE_DOOR && i <= DIADEM) {
         line = countHours(g, i);
         if (!line)
@@ -328,6 +335,7 @@ void interact(Game *g, int i) {
         break;
     }
     g->page = TALK;
+    g->speaking = 0;
     g->dialog = i;
     snprintf(g->msg, sizeof g->msg, "%s", line);
     g->notice = 0;

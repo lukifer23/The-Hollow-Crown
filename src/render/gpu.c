@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "expression.h"
 #define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
 #include <SDL_opengles2.h>
 #include <stddef.h>
@@ -19,18 +20,21 @@
     F(UseProgram)                                                                                  \
     F(GetUniformLocation)                                                                          \
     F(Uniform4f)                                                                                   \
-    F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers)              \
-        F(BindBuffer) F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D)  \
-            F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)         \
-                F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)                     \
-                    F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport) F(ClearColor) \
-                        F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray)                   \
-                            F(VertexAttribPointer) F(DrawArrays) F(BlendFunc) F(ReadPixels)        \
-                                F(DeleteProgram) F(DeleteBuffers) F(DeleteTextures)                \
-                                    F(DeleteFramebuffers) F(DeleteRenderbuffers)
+    F(GetString)                                                                                   \
+    F(GetIntegerv)                                                                                 \
+    F(GetShaderPrecisionFormat)                                                                    \
+    F(GetError)                                                                                    \
+    F(GenBuffers) F(BindBuffer) F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture)      \
+        F(TexImage2D) F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer)                       \
+            F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage) \
+                F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport) F(ClearColor)     \
+                    F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray)                       \
+                        F(DisableVertexAttribArray) F(VertexAttribPointer) F(DrawArrays)           \
+                            F(BlendFunc) F(ReadPixels) F(DeleteProgram) F(DeleteBuffers)           \
+                                F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], sheet[];
+extern unsigned char sky[], sheet[], pigments[], windowView[];
 #define TILE_DECL(area, image, width, flags) extern const unsigned char tile_##image[];
 LANDSCAPES(TILE_DECL)
 #undef TILE_DECL
@@ -48,7 +52,9 @@ V eye;
 float yaw, pitch, day;
 Vertex verts[90000];
 int nv;
-static GLuint worldP, soilP, groundtex, quadP, atlas, view, skytex, depth, fbo, land, inside;
+static float lensShift;
+static GLuint windowTex, facesP, facesTex, worldP, soilP, groundtex, quadP, atlas, view, skytex,
+    depth, fbo, land, inside;
 static int loaded = -1;
 static int width;
 typedef struct {
@@ -96,6 +102,7 @@ static GLuint program(const char *vs, const char *fs) {
     AttachShader(p, b);
     BindAttribLocation(p, 0, "pos");
     BindAttribLocation(p, 1, "color");
+    BindAttribLocation(p, 2, "pattern");
     LinkProgram(p);
     int ok;
     GetProgramiv(p, GL_LINK_STATUS, &ok);
@@ -220,12 +227,16 @@ bool renderer(void) {
         return false;
     }
     const char *vs =
-        "attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog;varying lowp vec4 tint;"
+        "attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog,lens;varying lowp vec4 "
+        "tint;"
+        "attribute vec2 pattern;varying mediump vec2 printed;varying lowp vec3 light,skin;"
         "varying mediump vec2 uv;varying lowp vec4 haze;"
         "void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
         "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.007-0."
         "56,z);"
-        "uv=(pos.xz+vec2(64.,40.))/128.;"
+        "gl_Position.x+=lens.x*z;uv=(pos.xz+vec2(64.,40.))/128.;"
+        "printed=pattern;skin=color.rgb;"
+        "light=mix(vec3(.42,.52,.78),vec3(1.),cam.w)*color.a*1.25;"
         "haze=vec4(fog.rgb,smoothstep(fog.w*.25,fog.w,z));"
         "tint=vec4(mix(color.rgb*vec3(.42,.52,.78),color.rgb,cam.w),color.a);}";
     worldP = program(vs, "precision mediump float;varying lowp vec4 tint,haze;void main(){"
@@ -234,6 +245,13 @@ bool renderer(void) {
         program(vs, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
                     "uniform sampler2D tex;void main(){lowp vec3 c=texture2D(tex,uv).rgb*tint.rgb;"
                     "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
+    // Ink alpha describes how much pigment covers the base skin colour.
+    // Surface patches share the regular depth test and write opaque pixels.
+    facesP = program(vs, "precision mediump float;varying lowp vec3 light,skin;"
+                         "varying lowp vec4 haze;varying mediump vec2 printed;"
+                         "uniform sampler2D tex;void main(){lowp vec4 t=texture2D(tex,printed);"
+                         "lowp vec3 c=mix(skin,t.rgb,t.a)*light;"
+                         "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
     quadP =
         program("attribute vec4 pos;attribute vec4 color;varying mediump vec2 uv;varying lowp vec4 "
                 "tint;void "
@@ -243,6 +261,9 @@ bool renderer(void) {
                 "void main(){vec4 "
                 "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),t.a);}");
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
+    texture(&facesTex, 512, 512, GL_RGBA, pigments);
+    texture(&windowTex, 640, 480, GL_RGB, windowView);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
     GenTextures(1, &groundtex);
     GenFramebuffers(1, &fbo);
@@ -350,10 +371,15 @@ static void cameraUniforms(GLuint id, int a) {
     UseProgram(id);
 
     float s = sinf(yaw), c = cosf(yaw);
+    Uniform4f(GetUniformLocation(id, "lens"), lensShift, 0, 0, 0);
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
     bool room = !outside(a);
+    if (a == SPINE) {
+        Uniform4f(GetUniformLocation(id, "fog"), .706f * f, .827f * f, .973f * f, 89);
+        return;
+    }
     if (a == LEDGER) {
         Uniform4f(GetUniformLocation(id, "fog"), .155f, .108f, .273f, 46);
         return;
@@ -391,8 +417,14 @@ bool frame(Game *g) {
     stats.streamMs = 0;
     stats.streamKiB = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
+    bool fitting = fittingRoom(g);
+    lensShift = fitting ? -188.f / 320 : 0;
     Game preview;
-    if (g->page == FERRY) {
+    if (g->page == SKATING) {
+        preview = *g;
+        skatePose(&preview);
+        g = &preview;
+    } else if (g->page == FERRY) {
         preview = *g;
         aboard(&preview);
         g = &preview;
@@ -419,7 +451,7 @@ bool frame(Game *g) {
         return false;
     if (w != width)
         resize(w);
-    nv = 0;
+    nv = printCount = 0;
     scene(g);
     int opaque = finishContacts();
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
@@ -428,7 +460,10 @@ bool frame(Game *g) {
     Disable(GL_DEPTH_TEST);
     ClearColor(.09, .085, .16, 1);
     Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    if (outside(a)) {
+    if (fitting) {
+        sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
+        flush(windowTex, 0);
+    } else if (outside(a)) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .263f + pitch * .60f, .21, .806,
                shade(0xffffff, .35f + day * .65f), 255);
         flush(skytex, 0);
@@ -447,41 +482,55 @@ bool frame(Game *g) {
     }
     float s = sinf(yaw), c = cosf(yaw);
     Enable(GL_DEPTH_TEST);
-    BindBuffer(GL_ARRAY_BUFFER, outside(a) ? land : inside);
-    VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
-    VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
-    bool visible[CHUNKS];
-    if (outside(a)) {
-        for (int i = 0; i < CHUNKS; i++) {
-            Cell b = cells[i];
-            float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-            visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f + 22;
-            stats.cells += visible[i];
+    if (!fitting) {
+        BindBuffer(GL_ARRAY_BUFFER, outside(a) ? land : inside);
+        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
+        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
+        bool visible[CHUNKS];
+        if (outside(a)) {
+            for (int i = 0; i < CHUNKS; i++) {
+                Cell b = cells[i];
+                float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
+                visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f + 22;
+                stats.cells += visible[i];
+            }
+            cameraUniforms(soilP, a);
+            BindTexture(GL_TEXTURE_2D, groundtex);
+            submitCells(GROUND, visible, NULL, 0);
         }
-        cameraUniforms(soilP, a);
-        BindTexture(GL_TEXTURE_2D, groundtex);
-        submitCells(GROUND, visible, NULL, 0);
-    }
-    cameraUniforms(worldP, a);
-    Span skip[16];
-    int skips = 0;
-    if (outside(a) && g->page > CREATE)
-        for (int i = 0; i < spanCount && skips < COUNT(skip); i++) {
-            Tree t = grove(a)->trees[spans[i].id];
-            float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
-            if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
-                fabsf(x * c - z * s) < .42f + 2.28f * t.size)
-                skip[skips++] = spans[i];
+        cameraUniforms(worldP, a);
+        Span skip[16];
+        int skips = 0;
+        if (outside(a) && g->page > CREATE)
+            for (int i = 0; i < spanCount && skips < COUNT(skip); i++) {
+                Tree t = grove(a)->trees[spans[i].id];
+                float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
+                if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
+                    fabsf(x * c - z * s) < .42f + 2.28f * t.size)
+                    skip[skips++] = spans[i];
+            }
+        if (outside(a)) {
+            batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
+            submitCells(0, visible, skip, skips);
+        } else {
+            Cell b = cells[INDOORS + a - 1];
+            batch(b.start, b.count);
+            stats.cells++;
         }
-    if (outside(a)) {
-        batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
-        submitCells(0, visible, skip, skips);
-    } else {
-        Cell b = cells[INDOORS + a - 1];
-        batch(b.start, b.count);
-        stats.cells++;
-    }
+    } else
+        cameraUniforms(worldP, a);
     BindBuffer(GL_ARRAY_BUFFER, 0);
+    if (printCount) {
+        cameraUniforms(facesP, a);
+        BindTexture(GL_TEXTURE_2D, facesTex);
+        EnableVertexAttribArray(2);
+        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), prints);
+        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &prints[0].r);
+        VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &prints[0].u);
+        batch(0, printCount);
+        DisableVertexAttribArray(2);
+        cameraUniforms(worldP, a);
+    }
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
     batch(0, opaque);
@@ -518,6 +567,9 @@ void capture(const char *name) {
 }
 void shutdownGL(void) {
     DeleteProgram(worldP);
+    DeleteProgram(facesP);
+    DeleteTextures(1, &facesTex);
+    DeleteTextures(1, &windowTex);
     DeleteProgram(soilP);
     DeleteTextures(1, &groundtex);
     DeleteProgram(quadP);

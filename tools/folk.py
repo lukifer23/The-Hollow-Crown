@@ -1,0 +1,295 @@
+"""Portrait-scale tailoring. Keep the job's silhouette in dress*, add detail up close."""
+from math import cos, sin, tau
+from sculpt import Mesh
+from plaits import lock, fringe
+from wardrobe import badge
+
+NECK, CHEST = "NECK","RIBS"
+
+
+def bobbin(m, joint, x,y,z,r,clasp="TRIM"):
+    m.stem(joint,"BRASS",(x,y,z-.033),(x,y,z),r*1.1,r,7,"t")
+    m.stem(joint,clasp,(x,y,z),(x,y,z+.019),r*.711,r*.585,6,"t")
+
+
+def flower(m, joint, x, y, z, r, color):
+    for i in range(5):
+        a=tau*i/5+.31
+        def petal(t,d,h):
+            return (x+d*r*sin(t),y+d*r*cos(t),z+r*h)
+        m.poly(joint,color,(x,y,z),petal(a-.53,.683,.31),petal(a,1,.23),
+               petal(a+.53,.684,.31),light=11+i%3)
+    bobbin(m,joint,x,y,z+.014,r*.344)
+
+
+def sideburn(m,s,long=False):
+    end=1.365 if long else 1.534
+    lock(m,[(s*.173,1.819,.092,.113,.067),(s*.212,1.708,.117,.071,.057),
+            (s*.217,1.593,.106,.044,.026),(s*.206,end,.136,0,0)],(s*.77,0,1))
+
+
+def lapels(m, color, clasp):
+    for s in (-1,1):
+        m.poly(CHEST,color,(s*.214,1.298,.047),(s*.177,1.331,.098),
+               (s*.144,1.247,.178),(0,1.158,.194),(s*.194,1.204,.149),light=10-s)
+        m.poly(CHEST,"BRASS",(s*.197,1.286,.128),(s*.151,1.211,.175),
+               (0,1.125,.205),(s*.14,1.239,.179),light=10)
+    badge(m,CHEST,0,1.132,.201,.054,clasp)
+
+
+def orrin(m):
+    # A fur-edged blue cap and a white beard combed into three points.
+    for i in range(-2,3):
+        x=.071*i
+        y=1.101+abs(i)*.068
+        lock(m,[(x,1.462,.182,.061,.06),(x*.946,1.372,.264,.077,.039),
+                (x*.721,y+.096,.294-.013*abs(i),.046,.043),
+                (x*.666,y,.346,0,0)],(i*.4,0,1))
+    for s in (-1,1):
+        sideburn(m,s,True)
+        lock(m,[(0,1.511,.236,.026,.028),(s*.065,1.504,.266,.051,.046),
+                (s*.136,1.468,.232,.034,.049),(s*.2,1.535,.195,0,0)])
+        lock(m,[(s*.03,1.69,.236,.017,.021),(s*.126,1.718,.208,.028,.026),
+                (s*.164,1.704,.185,.018,.017),(s*.222,1.717,.159,0,0)])
+        m.stem(CHEST,"TRIM",(s*.216,1.284,.082),(s*.267,.881,.085),.016,.022,5)
+    m.profile(NECK,"TRIM",10,(1.788,.413,.39),(1.81,.416,.395))
+    # A tiny brass bell on the brim.
+    m.profile(NECK,["BRASS","TRIM","BRASS"],7,(1.836,.092,.071,-.1,.32),
+              (1.881,.061,.059,-.1,.321),(1.94,.051,.049,-.1,.315),
+              (1.968,.003,.001,-.1,.309),caps="b")
+    bobbin(m,NECK,-.1,1.827,.371,.024)
+    m.profile(CHEST,["DEEP","WOOL"],10,(1.081,.309,.206),
+              (1.177,.382,.219),(1.322,.241,.158),caps="t")
+
+
+def talla(m):
+    # A bronze-bound apron, blue steel tongs, soot and tied-up curls.
+    fringe(m,True)
+    for s in (-1,1):
+        sideburn(m,s)
+        for i in range(3):
+            x,z=s*(.219+.017*i),.074-.156*i
+            y=1.68+.059*i
+            m.profile(NECK,["HAIR","HAIRLIGHT"],6,(y-.154,.031,.057,x,z),
+                      (y,.112,.123,x,z),(y+.087,.05,.041,x,z))
+        bobbin(m,NECK,s*.24,1.505,.092,.034)
+        m.stem(CHEST,"BRASS",(s*.107,1.134,.216),(s*.127,1.206,.196),.017,.017,5)
+        m.profile("ARM_R" if s>0 else "ARM_L",["SKIN","WOOL","DEEP"],7,
+                  (.945,.094,.101,s*.285,0),(1.131,.124,.124,s*.285,0),
+                  (1.169,.13,.134,s*.282,0),(1.187,.125,.12,s*.274,0))
+    for x,y,z in [(-.121,1.548,.217),(-.149,1.525,.187),(-.132,1.521,.2)]:
+        m.poly(NECK,"LEATHER",(x-.017,y,z),(x+.014,y-.012,z+.012),
+               (x+.009,y+.004,z+.013),light=8)
+    m.profile(NECK,"COLLAR",9,(1.736,.292,.272),(1.796,.297,.282))
+    bobbin(m,NECK,.169,1.792,.248,.058,"GEM")
+    m.stem(CHEST,"MAIL_PLATE",(-.113,.798,.239),(.101,1.013,.181),.025,.032,5)
+    m.stem(CHEST,"MAIL_PLATE",(-.054,.761,.226),(.172,.947,.169),.025,.03,5)
+    m.poly(CHEST,"POUCH",(-.221,.842,.227),(.223,.842,.227),
+           (.219,.934,.222),(-.227,.934,.222),light=10)
+
+
+def marn(m):
+    for s in (-1,1):
+        sideburn(m,s,True)
+        for k in range(3):
+            x=s*(.179+.04*k)
+            y=1.681-.029*k
+            m.profile(NECK,["HAIR","HAIRLIGHT"],7,(y-.116,.06,.051,x,-.037*k),
+                      (y,.101,.097,x,-.025*k),(y+.115,.054,.066,x,-.02*k))
+        m.stem(CHEST,"COLLAR",(s*.182,1.314,.078),(0,1.239,.19),.046,.056,6)
+    m.profile(NECK,"COLLAR",10,(1.757,.307,.291),(1.826,.309,.305))
+    flower(m,NECK,.204,1.805,.243,.11,"IVORY")
+    m.poly(CHEST,"COLLAR",(-.182,1.148,.205),(.18,1.148,.205),
+           (0,1.268,.211),light=12)
+    m.poly(CHEST,"DEEP",(-.091,1.155,.209),(.137,1.224,.213),
+           (.099,1.109,.227),light=12)
+    flower(m,CHEST,-.101,.97,.216,.057,"WOOL")
+
+
+def vico(m):
+    for s in (-1,1):
+        sideburn(m,s,True)
+        m.stem(NECK,"TRIM",(s*.266,1.586,.072),(s*.273,1.399,.056),.018,.024,5,"t")
+        bobbin(m,NECK,s*.273,1.402,.077,.049,"GEM")
+        lock(m,[(s*.068,1.424,.139,.031,.039),(s*.062,1.394,.202,.056,.045),
+                (s*.024,1.34,.181,.044,.038),(s*.044,1.276,.221,0,0)])
+    lapels(m,"TRIM","GEM")
+    for i in range(11):
+        a=i*tau/11
+        x,z=.329*sin(a),.317*cos(a)
+        m.stem(NECK,"COLLAR",(x,1.867,z),(x*.85,1.986,z*.85),.031,.047,4)
+    for i in range(5):
+        bobbin(m,CHEST,.091*(i-2),.952+.026*abs(i-2),.22-.066*abs(i-2),.043,"BRASS")
+
+
+def len_flock(m):
+    fringe(m)
+    # A linen cloak with a collar of spring fleece.
+    for i in range(12):
+        a=tau*i/12
+        x,z=.274*sin(a),.205*cos(a)
+        y=1.268-.046*cos(a)
+        m.profile(CHEST,"IVORY",6,(y-.114,.056,.06,x,z),(y,.127,.106,x,z),
+                  (y+.095,.054,.052,x,z),caps="bt")
+    for i in range(5):
+        m.poly(NECK,"COLLAR",(.144,1.881,.26),(.24+.034*i,1.956+.051*i,.208),
+               (.191+.031*i,1.987+.038*i,.176),light=9+i)
+    badge(m,CHEST,0,1.163,.313,.071,"WOOL")
+
+
+def pip(m):
+    fringe(m)
+    for s in (-1,1):
+        # Protective amber glasses pushed up over the forehead.
+        bobbin(m,NECK,s*.13,1.848,.313,.12,"MAIL_PLATE")
+        m.poly(NECK,"IVORY",(s*.144-.061,1.889,.333),
+               (s*.144+.013,1.908,.333),(s*.144-.047,1.846,.335),light=14)
+        m.stem("ARM_L" if s<0 else "ARM_R","TRIM",(s*.29,1.066,0),(s*.284,1.194,0),.118,.136,6)
+    m.stem(NECK,"POUCH",(-.046,1.839,.309),(.046,1.839,.309),.021,.019,5)
+    m.stem(CHEST,"POUCH",(-.122,.763,.195),(.031,.983,.198),.022,.031,5)
+    m.stem(CHEST,"MAIL_PLATE",(-.033,1.034,.21),(.101,.938,.208),.053,.049,5,"bt")
+    m.profile(CHEST,"COLLAR",9,(1.236,.231,.193),(1.343,.214,.176),caps="t")
+
+
+def pince_nez(m):
+    # Align both rims with the iris instead of the lower cheek.
+    m.stem(NECK,"BRASS",(-.025,1.633,.267),(.025,1.633,.267),.01,.01,4)
+    for s in (-1,1):
+        m.stem(NECK,"BRASS",(s*.179,1.637,.242),(s*.228,1.621,.044),.009,.01,4)
+        sideburn(m,s,True)
+
+
+def una(m):
+    pince_nez(m)
+    lapels(m,"DEEP","TRIM")
+    for s in (-1,1):
+        for i in range(3):
+            y=1.504-.149*i
+            x=s*(.268+.019*(i%2))
+            m.stem(NECK,"HAIRLIGHT" if i%2 else "HAIR",
+                   (x,y+.106,.062),(x-.026*s,y-.117,.105),.071,.056,6,"bt")
+        m.stem(CHEST,"IVORY",(s*.067,.722,.241),(s*.194,1.057,.229),.039,.059,6,"t")
+        m.stem(CHEST,"COLLAR",(s*.134,.883,.242),(s*.153,.936,.24),.057,.06,6)
+    m.profile(NECK,"DEEP",9,(1.814,.415,.399),(1.837,.409,.394))
+    for i in range(5):
+        a=(i-2)*.51
+        badge(m,NECK,.26*sin(a),1.952,.269*cos(a),.041,"IVORY")
+
+
+def fen(m):
+    m.stem(NECK,"DEEP",(0,2,.036),(0,2.107,-.202),.129,.091,6)
+    for k in range(4):
+        x=(k-2)*.039
+        m.stem(NECK,"COLLAR",(x,1.988,-.109),(x,2.194,-.409),.058,.017,5,"t")
+    for s in (-1,1):
+        m.stem(NECK,"BRASS",(s*.176,1.733,.262),(s*.212,1.495,.183),.022,.011,5)
+        for j in range(3):
+            m.poly(NECK,"IVORY",(s*.17,1.815,.256),(s*(.253+.056*j),1.968-.062*j,.197),
+                   (s*.254,1.85-.014*j,.252),light=12-j)
+        # Segmented steel pauldrons follow the upper arms.
+        arm="ARM_L" if s<0 else "ARM_R"
+        m.profile(arm,["BRASS","MAIL_PLATE","IVORY","MAIL_PLATE"],7,
+                  (1.077,.141,.147,s*.319),(1.115,.143,.151,s*.327),
+                  (1.214,.149,.161,s*.315),(1.239,.141,.158,s*.309),
+                  (1.321,.109,.117,s*.266),caps="t")
+        bobbin(m,arm,s*.382,1.156,.141,.035)
+    m.profile(CHEST,["MAIL_PLATE","BRASS","MAIL_PLATE"],9,(.956,.241,.192),
+              (1.201,.292,.236),(1.237,.281,.239),(1.283,.231,.185))
+    badge(m,CHEST,0,1.133,.226,.112,"WOOL")
+    badge(m,NECK,0,1.814,.314,.075,"COLLAR")
+    m.profile(CHEST,"COLLAR",9,(1.261,.258,.211),(1.376,.181,.173),caps="t")
+
+
+def ivi(m):
+    fringe(m)
+    for i in range(9):
+        a=(i-4)*.427
+        flower(m,NECK,.286*sin(a),1.789+.018*(i%2),.303*cos(a),.082 if i==4 else .06,
+               "COLLAR" if i%2 else "IVORY")
+    for s in (-1,1):
+        lock(m,[(s*.231,1.641,-.09,.11,.071),(s*.259,1.494,.038,.096,.056),
+                (s*.218,1.281,.192,.09,.07),(s*.148,.947,.197,0,0)],(s*.42,.3,.93))
+        m.poly(CHEST,"IVORY",(0,1.066,.22),(s*.21,1.242,.157),(s*.118,1.327,.117),
+               (0,1.227,.18),light=10)
+        for i in range(2):
+            x=s*(.061+.073*i)
+            m.poly(CHEST,"COLLAR",(x,.924,.164),(x-.04,1.104,.183),
+                   (x-.028,1.028,.189),light=11)
+    flower(m,CHEST,.084,1.204,.217,.091,"TRIM")
+
+
+def veil(m):
+    for s in (-1,1):
+        sideburn(m,s)
+        m.stem(NECK,"GEM",(s*.197,1.752,.301),(s*.23,1.401,.19),.014,.019,4)
+        m.stem(NECK,"DEEP",(s*.19,1.77,.281),(s*.239,1.261,.193),.041,.081,6)
+        m.stem(NECK,"GEM",(s*.219,1.744,.285),(0,1.809,.361),.014,.016,5)
+        for i in range(3):
+            m.poly(CHEST,"COLLAR",(.091*s,1.211-i*.079,.191),(0,1.154-i*.079,.223),
+                   (.112*s,1.138-i*.079,.169),light=11-i)
+    badge(m,NECK,0,1.821,.35,.049,"GEM")
+
+
+def ama(m):
+    fringe(m,True)
+    # The apple grower carries ripe fruit wrapped in white linen.
+    for s in (-1,1):
+        m.stem(CHEST,"IVORY",(s*.135,1.309,.097),(0,1.204,.19),.052,.092,5)
+    for i in range(4):
+        x=.121*(i-1.5)
+        y=.78+.051*(i%2)
+        m.profile(CHEST,"COLLAR" if i%3 else "TRIM",7,(y-.081,.03,.02,x,.189),
+                  (y,.089,.092,x,.194),(y+.072,.057,.053,x,.195),caps="t")
+        m.stem(CHEST,"LEATHER",(x,y+.072,.196),(x+.027,y+.13,.207),.014,.01,4)
+    m.profile(CHEST,"IVORY",8,(.55,.16,.094,0,.191),(.751,.26,.112,0,.216))
+    flower(m,NECK,.207,1.934,.246,.113,"COLLAR")
+
+
+def orla(m):
+    pince_nez(m)
+    fringe(m,True)
+    for s in (-1,1):
+        m.stem(NECK,"BRASS",(s*.188,1.623,.237),(s*.228,1.456,.21),.009,.013,4)
+        bobbin(m,NECK,s*.236,1.456,.222,.03)
+        m.stem(CHEST,"LEATHER",(s*.066,.939,.21),(s*.157,1.108,.219),.03,.022,5)
+        bobbin(m,CHEST,s*.157,1.109,.249,.056,"MAIL_PLATE")
+    badge(m,NECK,.092,1.882,.29,.073,"GEM")
+
+
+def nim(m):
+    for s in (-1,1):
+        sideburn(m,s,True)
+        m.stem(NECK,"TRIM",(s*.228,1.82,.223),(s*.249,1.388,.129),.014,.011,5)
+        badge(m,NECK,s*.245,1.417,.147,.041,"GEM")
+        m.stem(CHEST,"POUCH",(s*.201,1.251,.156),(s*.11,.932,.164),.047,.036,5)
+    lapels(m,"BRASS","GEM")
+    m.stem(CHEST,"TRIM",(-.172,.739,.132),(.254,.961,.211),.108,.088,8,"bt")
+    for i in range(7):
+        a=i*tau/7
+        x,z=.325*sin(a),.323*cos(a)
+        m.stem(NECK,"TRIM",(x,1.913,z),(x*.966,1.981,z*.98),.021,.033,5)
+
+
+def yara(m):
+    fringe(m)
+    for s in (-1,1):
+        sideburn(m,s,True)
+        m.profile(NECK,["COLLAR","IVORY","IVORY"],6,
+                  (1.207,.093,.097,s*.328,.047),(1.259,.083,.094,s*.327,.033),
+                  (1.337,.077,.065,s*.333,.028),(1.421,.018,.021,s*.34,.028),caps="b")
+        m.stem(NECK,"IVORY",(s*.303,1.807,.102),(s*.317,1.662,.176),.059,.057,6,"t")
+        bobbin(m,NECK,s*.316,1.671,.216,.061,"COLLAR")
+    m.profile(CHEST,["IVORY","COLLAR","IVORY"],9,(1.213,.289,.205),
+              (1.269,.324,.238),(1.34,.281,.218),(1.411,.214,.194),caps="t")
+    badge(m,NECK,0,1.899,.319,.088,"COLLAR")
+    for i in range(5):
+        x=.133*cos(i*tau/5)
+        z=.133*sin(i*tau/5)
+        m.stem(NECK,"IVORY",(x*.33,2.076,z*.33),(x*.58,2.161,z*.58),.057,.046,6,"t")
+
+
+def details():
+    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara)):
+        m=Mesh("detail"+str(i))
+        make(m)
+        yield m

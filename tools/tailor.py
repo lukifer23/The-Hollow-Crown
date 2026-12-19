@@ -1,191 +1,48 @@
 """Hearthvale's travelers and craftspeople. Hand-shaped sections in bind space."""
 from sculpt import Mesh, export
 from math import pi, sin, cos
-
-
-def clothes(low):
-    m=Mesh("townDistant" if low else "townNear")
-    n=5 if low else 8
-    m.profile("WAIST","TROUSERS",n,(.65,.25,.164),(.9,.23,.157))
-    m.profile("RIBS",["WOOL","WOOL","COLLAR"],n,(.715,.28,.21),(.92,.224,.16),
-              (1.26,.296,.185),(1.355,.16,.126),caps="t")
-    m.profile("RIBS","LEATHER",n,(.828,.273,.202),(.921,.25,.185))
-    m.profile("RIBS","COLLAR",n,(1.25,.292,.203),(1.39,.233,.18,0,-.025),caps="t")
-    m.profile("NECK","SKIN",5,(1.29,.11,.118),(1.5,.13,.123))
-    if not low:
-        # A folded neckcloth, a crossing strap and brass belt clasp.
-        m.profile("RIBS",["TRIM","COLLAR"],9,(1.276,.3,.218),
-                  (1.296,.306,.224),(1.374,.277,.208),caps="t")
-        m.poly("RIBS","TRIM",(-.12,1.312,.21),(.12,1.312,.21),(.005,1.185,.194))
-        for k in range(6):
-            def strap(x,j):
-                return (-.222+.063*j+.061*x, 1.291-.073*x,
-                        .197+.011*cos((x-2)*.72)-.027*(x>5))
-            m.poly("RIBS","LEATHER",strap(k,0),strap(k+1,0),
-                   strap(k+1,1),strap(k,1),light=9+k%2)
-        m.poly("RIBS","BRASS",(-.065,.833,.196),(.065,.833,.196),(.065,.917,.189),(-.065,.917,.189),light=12)
-        m.poly("RIBS","INK",(-.038,.85,.2),(.038,.85,.2),(.038,.901,.199),(-.038,.901,.199))
-        m.profile("RIBS","POUCH",6,(.697,.091,.074,-.237,.107),(.863,.127,.09,-.228,.112),caps="bt")
-        m.profile("RIBS","LEATHER",6,(.81,.131,.094,-.228,.112),(.884,.11,.082,-.228,.112),caps="t")
-        m.stem("RIBS","BRASS",(-.226,.798,.208),(-.226,.8,.216),.025,.026,6,"t")
-
-    for j,side in ((1,"R"),(-1,"L")):
-        hip,calf,upper,lower=("THIGH_"+side,"SHIN_"+side,"ARM_"+side,"ELBOW_"+side)
-        x=.128*j
-        m.profile(hip,"TROUSERS",n,(.32,.082,.088,x,.024),(.72,.121,.136,x,0),(.8,.107,.101,x,0))
-        m.profile(calf,"LEATHER",n,(.078,.08,.073,x,-.004),(.378,.096,.103,x,.028),caps="t")
-        m.profile("BOOT_"+side,["INK","LEATHER"],n,(.01,.094,.152,x,.06),
-                  (.058,.098,.169,x,.062),(.153,.084,.126,x,.053),caps="bt")
-        if not low:
-            m.profile(calf,"POUCH",6,(.27,.1,.109,x,.018),(.343,.112,.12,x,.026),caps="t")
-            m.profile(calf,"BRASS",6,(.275,.103,.113,x,.018),(.296,.106,.116,x,.022))
-        x=.302*j
-        m.profile(upper,"WOOL",n,(.951,.093,.095,x,.012),
-                  (1.206,.121,.131,x,0),(1.27,.081,.084,x-.032*j,0),caps="t")
-        m.profile(lower,"LEATHER",n,(.741,.069,.076,x,.129),(.999,.093,.098,x,.01),caps="t")
-        m.profile(lower,"SKIN",n,(.629,.058,.069,x,.181),(.707,.082,.093,x,.159),
-                  (.789,.067,.058,x,.125),caps="bt")
-        if not low:
-            m.profile(upper,"TRIM",6,(.993,.105,.108,x,.012),(1.048,.111,.114,x,.008))
-            m.profile(lower,"POUCH",6,(.763,.08,.084,x,.12),(.888,.094,.096,x,.055))
-            m.profile(lower,"BRASS",6,(.773,.086,.087,x,.112),(.791,.087,.091,x,.108))
-            m.stem(lower,"SKIN",(x-.041*j,.757,.175),(x-.083*j,.698,.213),.042,.043,5,"t")
-    return m
+from plaits import haircuts
+from folk import details
+from wardrobe import clothes, mantle
 
 
 def face(low):
     m=Mesh("farFace" if low else "portrait")
-    # A broad brow, narrow chin, slightly forward cheek plane and inset ears.
-    sections=[(1.385,.117,.134,.055),(1.48,.21,.192,.04),
-              (1.643,.249,.213,.029),(1.79,.243,.206,.018),(1.88,.133,.152,0)]
-    profile=[]
-    for y,w,d,z in sections:
-        profile.append([(w*x,y,z+d*k) for x,k in (
-            (.455,1),(.86,.64),(1,.02),(.77,-.66),(.35,-1),(-.35,-1),
-            (-.77,-.66),(-1,.02),(-.86,.64),(-.455,1))])
     if low:
-        m.profile("NECK","SKIN",6,(1.365,.132,.147,0,.04),(1.55,.261,.265,0,.02),
-                  (1.83,.224,.203,0,.018))
-    else:
-        m.loft("NECK","SKIN",profile,"bt")
+        m.profile("NECK","SKIN",7,(1.392,.129,.159,0,.033),
+                  (1.607,.224,.229,0,.02),(1.83,.208,.201))
+        for side in (-1, 1):
+            m.poly("NECK","EYES",(side*.045,1.576,.258),(side*.141,1.589,.209),
+                   (side*.146,1.658,.21),(side*.042,1.65,.258),light=10)
+        return m
+
+    # The oval of the face uses painted, curved bands in expression.c.
+    # Close the underside of the chin and the crown beneath the hair.
+    for y,points in [(1.397,[(0,.163),(.036,.156),(.059,.133),(.077,.112),(.091,.032),(.053,-.048),(0,-.069)]),
+                     (1.885,[(0,.092),(.04,.087),(.068,.076),(.094,.054),(.11,.019),(.073,-.069),(0,-.078)])]:
+        m.poly("NECK","SKIN",*((x,y,z) for x,z in points),
+               *((-x,y,z) for x,z in reversed(points[1:-1])),light=5)
     for j in (-1,1):
-        def point(x,y,z):
-            return (j*x,y,z)
-        if not low:
-            m.profile("NECK","SKIN",6,(1.478,.022,.032,.223*j,.007),
-                      (1.568,.07,.064,.232*j,.023),(1.649,.03,.021,.254*j,.011),caps="t")
-            m.stem("NECK","BRASS",point(.25,1.53,.039),point(.251,1.479,.061),.023,.017,5,"t")
-            m.poly("NECK","BLUSH",point(.114,1.535,.231), point(.184,1.517,.177),point(.137,1.494,.214),light=10)
-            m.poly("NECK","BROW",point(.045,1.679,.247),point(.124,1.692,.241),
-                   point(.164,1.677,.219),point(.12,1.71,.244),point(.055,1.707,.251),light=9)
-        # Painted almond-shaped eyes, deep iris and catchlight.
-        m.poly("NECK","EYES",point(.045,1.577,.247),point(.083,1.547,.247),
-               point(.129,1.558,.229),point(.14,1.619,.228),
-               point(.116,1.647,.243),point(.061,1.638,.249),light=10)
-        if not low:
-            m.poly("NECK","IRIS",point(.073,1.561,.249),point(.116,1.564,.241),
-                   point(.115,1.588,.244),point(.068,1.589,.251),light=13)
-            m.poly("NECK","IVORY",point(.065,1.609,.254),point(.087,1.61,.253),
-                   point(.087,1.631,.253),point(.066,1.63,.254),light=15)
-    if not low:
-        m.poly("NECK","LIP",(-.047,1.482,.237),(0,1.462,.235),(.052,1.484,.237),
-               (0,1.474,.24),light=7)
-        m.poly("NECK","SKIN",(-.028,1.528,.242),(.026,1.528,.242),(.003,1.551,.272),light=7)
-        m.poly("NECK","SKIN",(.026,1.528,.242),(.001,1.59,.242),(.003,1.551,.272),light=12)
-        m.poly("NECK","SKIN",(.001,1.59,.242),(-.028,1.528,.242),(.003,1.551,.272),light=10)
-    return m
-
-
-def locks(low):
-    m=Mesh("farHair" if low else "haircut")
-    n=6 if low else 10
-    m.profile("NECK","HAIR",n,(1.47,.216,.164,0,-.102),(1.692,.275,.197,0,-.087),
-              (1.822,.279,.25,0,-.026),(1.942,.163,.177,0,-.03),caps="bt")
-    m.profile("NECK","HAIR",n,(1.761,.276,.259,0,0),(1.866,.266,.264,0,.015),
-              (1.958,.113,.135,0,0),caps="t")
-    if not low:
-        for j in (-1,1):
-            m.stem("NECK","HAIR",(j*.201,1.831,.076),(j*.196,1.517,.146),.113,.015,5)
-            m.stem("NECK","HAIRLIGHT",(j*.215,1.841,.073),(j*.245,1.654,.11),.092,0,4)
-            m.stem("NECK","HAIR",(j*.19,1.63,-.117),(j*.223,1.388,-.139),.128,.02,5)
-        for i in range(5):
-            x=(i-2)*.086
-            z=.229-1.42*x*x
-            m.stem("NECK","HAIR" if i%2 else "HAIRLIGHT",(x,1.85,z-.05),
-                   (x-.082,1.687+.041*(i%3),z+.02),.095,0,5)
-        for i in range(5):
-            x=(i-2)*.075
-            z=-.209+1.6*x*x
-            m.stem("NECK","HAIRLIGHT" if i%2 else "HAIR",(x+.032,1.79,z),
-                   (x,1.415+.04*(i%2),z-.031),.089,0,5)
-    return m
-
-
-def mantle():
-    m=Mesh("sunMantle")
-    # The cape bends from its top seam. Two gold points at the hem repeat
-    # the sunrise motif of the bell and the tall roofs of Brindlewick.
-    rows=[
-        (1.32,.249,-.204,.104,0),
-        (1.18,.327,-.247,.071,0),
-        (.827,.337,-.336,.062,-.017),
-        (.598,.361,-.394,.058,-.091),
-        (.555,.366,-.407,.054,-.091),
-        (.514,.373,-.415,.054,-.091)]
-    loops=[]
-    for y,w,z,f,k in rows:
-        loops.append([(q*w,y+abs(q)*k,z+q*q*f+.013*(i%2)) for i,q in enumerate((-1,-.8,-.46,0,.46,.8,1))])
-    for j in range(5):
-        for i in range(6):
-            mat="BRASS" if j==3 else "DEEP" if i in (0,5) or j==4 else "WOOL"
-            m.poly("CAPE",mat,loops[j][i],loops[j+1][i],loops[j+1][i+1],loops[j][i+1],
-                   light=[7,10,8,12,9,7][i]-(2 if j==0 else 0))
-    # Folded hood, in shadow behind the neck.
-    m.profile("RIBS",["DEEP","WOOL","DEEP"],8,(.989,.043,.025,0,-.32),
-              (1.202,.32,.136,0,-.224),(1.34,.347,.164,0,-.195),
-              (1.427,.228,.112,0,-.133),caps="t")
-    m.profile("RIBS","TRIM",8,(1.263,.354,.147,0,-.209),
-              (1.302,.356,.154,0,-.207))
-    def pt(x,y):
-        return (x,y,-.375+(y-.76)*.238)
-    for i in range(8):
-        a=i*pi/4
-        z=.125 if i%2==0 else .086
-        def ray(t,r):
-            return pt(sin(t)*r,.797+cos(t)*r)
-        m.poly("CAPE","TRIM",ray(a-.47,.068),ray(a,z),ray(a+.47,.068),light=12)
-    m.poly("CAPE","BRASS",*[pt(sin(i*pi/4)*.051,.797+cos(i*pi/4)*.051) for i in range(8)],light=14)
-    return m
-
-
-def tail():
-    m=Mesh("ponytail")
-    # Cord and knotted tail nested into the hair.
-    m.stem("NECK","HAIR",(-.03,1.83,-.162),(.033,1.894,-.329),.122,.099,7)
-    m.stem("NECK","TRIM",(.022,1.88,-.29),(.042,1.902,-.353),.119,.105,7)
-    m.stem("NECK","HAIR",(.042,1.902,-.353),(.089,1.778,-.467),.102,.138,6)
-    m.stem("NECK","HAIR",(.089,1.778,-.467),(.083,1.489,-.437),.138,.02,6)
-    m.stem("NECK","HAIRLIGHT",(.09,1.75,-.523),(.131,1.525,-.487),.072,0,5)
-    return m
-
-
-def hood():
-    m=Mesh("hillHood")
-    m.profile("NECK",["DEEP","WOOL","WOOL"],9,(1.303,.281,.21,0,-.14),
-              (1.612,.318,.319,0,-.107),(1.845,.331,.333,0,-.053),
-              (2.036,.163,.221,0,-.049),caps="t")
-    for j in (-1,1):
-        m.stem("NECK","WOOL",(j*.204,1.854,.142),(j*.236,1.402,.112),.134,.081,6)
-        m.stem("NECK","DEEP",(j*.225,1.833,.224),(j*.226,1.38,.152),.057,.045,5)
-    m.profile("NECK",["TRIM","WOOL"],9,(1.771,.336,.357),(1.81,.342,.361),
-              (1.967,.285,.27,0,-.022),caps="b")
+        def at(x,y,z):
+            return j*x,y,z
+        m.profile("NECK","SKIN",6,(1.489,.025,.032,.207*j,.014),
+                  (1.576,.06,.058,.221*j,.018),(1.652,.037,.025,.243*j,.003),
+                  (1.683,.003,.001,.268*j,.009),caps="t")
+        m.poly("NECK","BLUSH",at(.214,1.538,.063),at(.246,1.56,.078),
+               at(.264,1.632,.041),at(.229,1.611,.055),light=8)
+        m.stem("NECK","BRASS",at(.235,1.528,.048),at(.236,1.485,.067),.022,.012,5,"t")
+    # A small sloping nose. The bridge joins the skin between the eyes.
+    a,b,c,d,e = (-.022,1.54,.219),(.022,1.54,.219),(0,1.553,.256),(0,1.628,.226),(0,1.533,.225)
+    m.poly("NECK","BLUSH",a,e,b,c,light=8)
+    m.poly("NECK","SKIN",b,d,c,light=8)
+    m.poly("NECK","SKIN",d,a,c,light=12)
     return m
 
 
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(13):
+    for i in range(14):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -230,7 +87,7 @@ def outfits():
         if i in (6,11):
             for j in (-1,1):
                 for k in range(7):
-                    ring=lambda i:(j*.101+.081*sin(i*2*pi/7),1.595+.081*cos(i*2*pi/7),.27)
+                    ring=lambda i:(j*.096+.083*sin(i*2*pi/7),1.624+.086*cos(i*2*pi/7),.26)
                     m.stem("NECK","BRASS",ring(k),ring(k+1),.012,.012,3)
         if i==7:
             m.profile("NECK",["BRASS","MAIL_PLATE","INK"],9,(1.714,.315,.312),
@@ -287,9 +144,27 @@ def outfits():
                 m.stem("NECK","HAIR",(.237*j,1.624,-.032),(.321*j,1.032,-.033),.092,.044,6)
                 m.stem("RIBS","TRIM",(.212*j,1.326,.045),(0,.966,.181),.016,.019,4)
             m.stem("RIBS","BRASS",(0,.913,.181),(0,.913,.219),.078,.078,8,"t")
+        if i==13:
+            # A red boiled-wool hat, woollen ear covers and a coil of rescue line.
+            m.profile("NECK",["IVORY","WOOL","DEEP","IVORY"],10,
+                      (1.762,.321,.31),(1.843,.347,.342),(1.936,.305,.306),
+                      (2.091,.11,.102),(2.172,.056,.052),caps="t")
+            for sign in (-1,1):
+                m.stem("NECK","IVORY",(sign*.287,1.816,.021),
+                       (sign*.314,1.592,.035),.109,.084,7,"bt")
+                m.stem("NECK","DEEP",(sign*.314,1.592,.035),
+                       (sign*.346,1.217,-.008),.041,.032,5,"b")
+                m.stem("NECK","COLLAR",(sign*.346,1.217,-.008),
+                       (sign*.365,1.098,.018),.031,.076,5,"bt")
+            for j in range(3):
+                for k in range(10):
+                    def ring(i):
+                        u=i*pi/5
+                        return (.164*cos(u)-.12,1.01+.241*sin(u),.213+j*.018)
+                    m.stem("RIBS","BRASS" if j==1 else "POUCH",ring(k),ring(k+1),.023,.022,4)
         yield m
 
 
 if __name__=="__main__":
-    export("people.h", [clothes(False),clothes(True),face(False),face(True),
-                        locks(False),locks(True),mantle(),tail(),hood(),*outfits()])
+    export("people.h", [clothes(False),clothes(True),clothes(field=True),clothes(field=True,folk=True),face(False),face(True),
+                        *haircuts(),mantle(),*outfits(),*details()])

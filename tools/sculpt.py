@@ -52,7 +52,11 @@ class Mesh:
             points=(verts[0],verts[i],verts[i+1])
             if length(cross(sub(points[1],points[0]),sub(points[2],points[0])))<.000001:
                 continue
-            idx=tuple(self.vertex(point,bone) for point in points)
+            if isinstance(bone, tuple):
+                assert len(bone)==len(verts)
+                idx=tuple(self.vertex(verts[k], bone[k]) for k in (0,i,i+1))
+            else:
+                idx=tuple(self.vertex(point,bone) for point in points)
             assert len(set(idx))==3, (self.name, points)
             level=tint(*points) if light is None else light
             assert 0<=level<16

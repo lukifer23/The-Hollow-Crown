@@ -92,7 +92,16 @@ const Landmark landmarks[] = {
     {8, FOAM_SHELF, "Foam shelf", "At the foot of the falls the stone itself speaks."},
     {16, DRY_FORD, "Dry ford", "Blue glass glitters in the last bed of the old river."},
     {32, WEST_CISTERN, "West cistern", "The copper pipes carry water from the old well."},
-    {64, EAST_CISTERN, "East cistern", "A double outlet sends water under the mill."}};
+    {64, EAST_CISTERN, "East cistern", "A double outlet sends water under the mill."},
+    {64, NORTH_ARCH, "The snow road",
+     "The road north over Heron Rise runs to the dragon sanctuary."},
+    {1, SOUTH_ARCH, "Ski pass", "Follow the trail downhill and south to Windmere."},
+    {2, YARA, "Knotted ropes", "Yara makes harnesses for the wind dragons."},
+    {4, SKATES, "Mirror lake", "The blue ice carries you until you reach a stone."},
+    {8, RIME, "A dragon's bed", "A little snow brings out the stars in a dragon's scales."},
+    {16, AERIE, "Wind sanctuary", "High above the clouds, the keepers of winter watched the dawn."},
+    {32, GONG, "Storm gong", "A brass gong on the west ridge. Rime knows its voice."},
+    {64, WIND_SHELTER, "Post shelter", "Light a fire by the blue door and rest your feet."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;

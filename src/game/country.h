@@ -9,7 +9,9 @@ enum {
     TREE_APPLE_TREE,
     TREE_BIRCH,
     TREE_CEDAR,
-    TREE_PLUM
+    TREE_PLUM,
+    TREE_SNOW,
+    TREE_CRYSTAL
 };
 typedef struct {
     int count;
@@ -30,7 +32,8 @@ extern const int ntrails;
 #define LANDSCAPES(F) \
     F(FIELD, valley, 1024, discoveries) \
     F(WINDMERE, windmere, 512, windSites) \
-    F(BELLWATER, falls, 512, fallsSites)
+    F(BELLWATER, falls, 512, fallsSites) \
+    F(SPINE, winter, 512, snowSites)
 #define LAND_INDEX(area, image, size, flags) INDEX_##area,
 enum { LANDSCAPES(LAND_INDEX) OUTDOORS };
 #undef LAND_INDEX

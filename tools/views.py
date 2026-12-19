@@ -13,7 +13,7 @@ PAUSED = START_GAME + [START]
 SCREENS = {
     "title": [0],
     "cloak": [A],
-    "hood": [A,LEFT,DOWN,LEFT,DOWN,LEFT,DOWN,RIGHT,RIGHT],
+    "hood": [A,LEFT,DOWN,RIGHT,RIGHT,DOWN,LEFT,DOWN,RIGHT,RIGHT],
     "short": [A,RIGHT,DOWN,RIGHT,DOWN,RIGHT,RIGHT,DOWN,RIGHT],
     "arrival": START_GAME,
     "journal": START_GAME + [SELECT],

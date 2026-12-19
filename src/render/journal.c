@@ -3,11 +3,11 @@
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK, I_SHIELD,
-                                             I_LEAF, I_PAW,  I_SUN,  I_CROWN};
-    static const char *const names[QUEST_COUNT] = {"Brindlewick", "Flood lantern", "Listening bell",
-                                                   "Old patrol",  "Windmere",      "Wildlife",
-                                                   "Bellwater",   "Counting House"};
+    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK,  I_SHIELD, I_LEAF,
+                                             I_PAW,  I_SUN,  I_CROWN, I_SPARK};
+    static const char *const names[QUEST_COUNT] = {
+        "Brindlewick", "Flood lantern", "Listening bell", "Old patrol", "Windmere",
+        "Wildlife",    "Bellwater",     "Counting House", "White Spine"};
     int first = (g->row / 2) * 2;
     for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
         int x = 48 + (i - first) * 278;
@@ -168,6 +168,17 @@ static void valleyMap(Game *g) {
         rect(mx(-16) - 9, my(21) - 8, 18, 16, 0xb57549, 255);
         rect(mx(-16) - 7, my(21) - 3, 14, 3, CREAM, 255);
         rect(mx(-16) - 1, my(21) - 7, 3, 13, CREAM, 255);
+    } else if (area == SPINE) {
+        rect(mx(-14), my(40), 76, 76, 0x5fb9d2, 255);
+        for (int i = 0; i < ICE_CELLS; i++)
+            if (icePillar(i)) {
+                Point h = iceCenter(i);
+                rect(mx(h.x) - 3, my(h.z) - 2, 6, 6, 0x334661, 255);
+            }
+        rect(mx(0) - 11, my(66), 22, 16, 0xdb7055, 255);
+        rect(mx(0) - 5, my(63), 10, 5, CREAM, 255);
+        rect(mx(-8) - 8, my(-3), 16, 13, 0xdb7055, 255);
+        rect(mx(25) - 8, my(6), 16, 13, 0x8ebfd6, 255);
     } else {
         rect(mx(-4), my(62), 22, 235, 0x4eafc4, 255);
         rect(mx(-6), my(14), 32, 10, 0xf1b55e, 255);

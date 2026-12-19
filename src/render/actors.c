@@ -146,18 +146,14 @@ void scene(Game *g) {
         pitch = .17;
     }
     float facing = g->face;
-    if (g->page == CREATE) {
-        eye = (V){1.14, 1.74, -29.7};
+    if (fittingRoom(g)) {
+        eye = g->closeUp ? (V){0, 1.641f, -1.73f} : (V){0, 1.411f, -2.785f};
         yaw = 0;
-        pitch = .25;
-        facing = (g->showBack ? 0 : PI) - .44f;
-    }
-    if (g->page == DRESSING) {
-        eye = (V){1.14, 1.74, -2.68};
-        p.x = p.z = gy = 0;
-        yaw = 0;
-        pitch = .25;
-        facing = (g->showBack ? 0 : PI) - .44f;
+        pitch = .145f;
+        day = 1;
+        traveler(g, (V){0}, PI - .445f + g->spin);
+        stats.actors = 1;
+        return;
     }
     bool portrait = portraitCamera(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
@@ -205,7 +201,9 @@ void scene(Game *g) {
     viewSin = sinf(yaw);
     viewCos = cosf(yaw);
     bool mounted = p.riding && g->page != TITLE;
-    if (!portrait && dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : 1.15f)) {
+    bool showPlayer = !portrait && (g->page == SKATING ||
+                                    dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : 1.15f));
+    if (showPlayer) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
             sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1, true, 0,
@@ -214,8 +212,7 @@ void scene(Game *g) {
         contact(a, p.x, p.z, .57f, .426f, 176 - g->y * 77);
         traveler(g, (V){p.x, gy + g->y, p.z}, facing);
     }
-    stats.actors =
-        !portrait && dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : 1.15f) ? 1 + mounted : 0;
+    stats.actors = showPlayer ? 1 + mounted : 0;
     for (int i = 0; i < SITES; i++) {
         Site b = sites[i];
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
@@ -224,7 +221,9 @@ void scene(Game *g) {
         if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING || i == LOOM ||
             (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
             continue;
-        if (i == TIDE_STAIR || i == TIDE_DOOR) {
+        if (g->page == SKATING)
+            continue;
+        if (i == TIDE_STAIR || i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {
             if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 2.7f)
                 diamond(x, y + 1.57f, z, b.color);
@@ -330,6 +329,11 @@ void scene(Game *g) {
                     taper(x + j * .6, y + .12, z, .2, 0, p.crop == 3601 ? 1 : .42, 5, 0x96e943);
         } else if (i != NEST && i != HEARTH && i != BED && i != STORE)
             diamond(x, y + .55 + .17 * sinf(t * 3), z, b.color);
+    }
+    if (a == SPINE) {
+        winterScene(g);
+        if (g->page == SKATING)
+            return;
     }
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);

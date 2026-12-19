@@ -1,0 +1,63 @@
+"""Photograph real outfit and face selections from one session in the creator."""
+import argparse
+import tempfile
+from pathlib import Path
+
+from tour import capture, gallery
+from views import A, DOWN, UP, RIGHT, LEFT, R, X, Y
+
+# The colour order is shared with the creation screen.
+CASES = [
+    ("knot",   (0,0,0,0,0)),
+    ("wind",   (1,1,2,2,1)),
+    ("hood",   (2,2,4,4,2)),
+    ("waves",  (3,3,6,3,3)),
+    ("braids", (4,4,3,1,4)),
+    ("curls",  (5,5,1,5,5)),
+    ("crest",  (1,6,5,6,3)),
+]
+
+
+def looks(close=False, reverse=False, turn=0, width=480, binary="build/crown"):
+    lines=[]
+    frames=[]
+
+    def press(key):
+        lines.extend((f"0 0 {key} {key}", "0 0 0 0"))
+
+    press(A)
+    if close:
+        press(X)
+    if reverse:
+        press(Y)
+    for _ in range(turn):
+        press(R)
+
+    previous = (0,0,0,0,0)
+    for name, values in CASES:
+        for i,(v,old) in enumerate(zip(values,previous)):
+            if i:
+                press(DOWN)
+            for _ in range(abs(v-old)):
+                press(RIGHT if v>old else LEFT)
+        previous=values
+        frames.append(f"{name} {len(lines)//2-1} 0 0 0 1")
+        press(DOWN)
+    with tempfile.TemporaryDirectory() as temp:
+        route,index=Path(temp)/"choose.txt",Path(temp)/"choose-points.txt"
+        route.write_text("\n".join(lines)+"\n")
+        index.write_text("\n".join(frames)+"\n")
+        return capture(width=width,binary=binary,route=route,index=index)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--close",action="store_true")
+    p.add_argument("--reverse",action="store_true")
+    p.add_argument("--turn", type=int,default=0)
+    p.add_argument("--out",type=Path, default=Path("build/looks"))
+    p.add_argument("--width",type=int,default=480)
+    p.add_argument("--binary",default="build/crown")
+    options=vars(p.parse_args())
+    out=options.pop("out")
+    gallery(looks(**options),out)

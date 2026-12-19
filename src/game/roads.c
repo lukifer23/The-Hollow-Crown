@@ -3,10 +3,8 @@
 // Each threshold owns its orientation. The paired end defines the arrival,
 // including facing, so a road can bend while it is out of view.
 static const Gate gates[] = {
-    {WEST_ROAD, WIND_BACK, 1, 0},
-    {WIND_BACK, WEST_ROAD, -1, 0},
-    {EAST_ROAD, FALLS_BACK, -1, 0},
-    {FALLS_BACK, EAST_ROAD, 1, 0},
+    {WEST_ROAD, WIND_BACK, 1, 0},  {WIND_BACK, WEST_ROAD, -1, 0},   {EAST_ROAD, FALLS_BACK, -1, 0},
+    {FALLS_BACK, EAST_ROAD, 1, 0}, {NORTH_ARCH, SOUTH_ARCH, 0, -1}, {SOUTH_ARCH, NORTH_ARCH, 0, 1},
 };
 static const Gate *bySite[SITES];
 static const Gate *first[AREAS][AREAS];

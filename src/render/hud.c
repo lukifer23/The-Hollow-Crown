@@ -32,7 +32,8 @@ static void wrap(const char *s, int x, int y, int len) {
     }
 }
 static void title(Game *g) {
-    rect(0, 0, 640, 480, 0x142033, 60);
+    if (g->page == TITLE)
+        rect(0, 0, 640, 480, 0x142033, 60);
     if (g->page == TITLE) {
         for (int i = 0; i < 18; i++)
             rect(0, i * 9, 640, 9, INK, 170 - i * 9);
@@ -42,16 +43,14 @@ static void title(Game *g) {
             rect(320 + j * 70 - 3, 147, 6, 6, GOLD, 255);
         }
         label(-320, 138, 0, CREAM, "FIRST LIGHT");
-    } else if (g->page == DRESSING) {
-        panel(252, 36, 367, 118);
-        label(-436, 54, 1, GOLD, "The cottage loom");
-        label(-436, 96, 0, CREAM, "Change your look for free.");
-        label(-436, 120, 0, TEAL, "Come back any time.");
     } else {
-        panel(252, 36, 367, 118);
-        label(-436, 54, 1, GOLD, "A road in the light");
-        label(-436, 96, 0, CREAM, "The first dawn in 300 years.");
-        label(-436, 120, 0, TEAL, "And a bell without a clapper.");
+        bool home = g->page == DRESSING;
+        panel(265, 21, 354, 117);
+        label(-442, 36, 1, GOLD, "%s", home ? "The cottage loom" : "A road in the light");
+        label(-442, 76, 0, CREAM, "%s",
+              home ? "Change your look for free." : "The first dawn in 300 years.");
+        label(-442, 101, 0, TEAL, "%s",
+              home ? "Come back any time." : "And a bell without a clapper.");
     }
     if (g->page == TITLE)
         panel(146, 251, 348, 171);
@@ -70,30 +69,33 @@ static void title(Game *g) {
         }
         row(g, 3, 156, 374, 328, "Exit game");
     } else {
-        panel(252, 176, 367, 246);
-        label(-436, 191, 1, GOLD, "Your traveler");
-        const char *styles[] = {"Knot", "Short", "Hood"};
-        const char *keys[] = {"Cloak", "Style", "Hair", "Skin"};
-        const char *values[] = {"", styles[g->p.style], "", ""};
-        Color picks[] = {coats[g->p.coat], 0, hairDyes[g->p.hair], complexions[g->p.skin]};
-        for (int i = 0; i < 4; i++) {
-            int y = 234 + i * 34;
-            row(g, i, 264, y, 342, keys[i]);
-            label(420, y + 3, 0, TEAL, "<");
-            label(559, y + 3, 0, TEAL, ">");
+        panel(265, 153, 354, 263);
+        label(-442, 163, 1, GOLD, "Your traveler");
+        static const char *const styles[HAIRCUTS] = {"Knot",   "Windcut", "Hood", "Waves",
+                                                     "Braids", "Curls",   "Crest"};
+        static const char *const faces[FEATURES] = {"Lagoon", "Amber", "Tide",
+                                                    "Silver", "Berry", "Moss"};
+        const char *keys[] = {"Cloak", "Style", "Hair", "Skin", "Face"};
+        const char *values[] = {"", styles[g->p.style], "", "", faces[g->p.features]};
+        Color picks[] = {coats[g->p.coat], 0, hairDyes[g->p.hair], complexions[g->p.skin], 0};
+        for (int i = 0; i < COUNT(keys); i++) {
+            int y = 201 + i * 34;
+            row(g, i, 277, y, 330, keys[i]);
+            label(407, y + 3, 0, TEAL, "<");
+            label(573, y + 3, 0, TEAL, ">");
             if (picks[i]) {
-                rect(454, y + 3, 84, 22, INK, 255);
-                rect(456, y + 5, 80, 18, picks[i], 255);
+                rect(450, y + 3, 90, 22, INK, 255);
+                rect(452, y + 5, 86, 18, picks[i], 255);
             } else
-                label(-496, y + 3, 0, CREAM, "%s", values[i]);
+                label(-495, y + 3, 0, CREAM, "%s", values[i]);
         }
-        label(-436, 380, 0, GOLD, "Y   Turn around      A   %s",
+        label(-442, 377, 0, GOLD, "X  %s     Y  Turn     A  %s", g->closeUp ? "Full view" : "Zoom",
               g->page == DRESSING ? "Keep" : "Begin");
     }
-    rect(76, 432, 488, 34, INK, 210);
-    label(-320, 437, 0, CREAM, "%s",
+    rect(39, 430, 562, 36, INK, 223);
+    label(-320, 436, 0, CREAM, "%s",
           g->page == TITLE ? "A  /  Enter     Choose       Up or Down     Browse"
-                           : "Arrows   Customize      B  /  Q   Back");
+                           : "Arrows   Choose      L1 / R1   Rotate      B   Back");
 }
 static void hudPlay(Game *g) {
     if (g->wild.progress) {
@@ -207,6 +209,9 @@ void hud(Game *g) {
     case ANGLING:
         fishingHud(g);
         break;
+    case SKATING:
+        icePanel(g);
+        break;
     case FERRY:
         rect(174, 418, 292, 44, INK, 223);
         label(-320, 428, 0, GOLD, "A    Finish crossing");
@@ -241,13 +246,21 @@ void hud(Game *g) {
         drawJournal(g);
         break;
     case TALK:
-        panel(31, 296, 578, 168);
-        label(53, 308, 1, GOLD, "%s", sites[g->dialog].name);
-        wrap(g->msg, 53, 350, 47);
+        for (int i = 0; i < 8; i++)
+            rect(0, 282 + i * 4, 640, 4, INK, 10 + 12 * i);
+        rect(0, 314, 640, 166, INK, 249);
+        rect(0, 313, 640, 2, GOLD, 191);
+        rect(24, 293, 592, 46, INK, 250);
+        rect(24, 292, 592, 2, GOLD, 245);
+        rect(24, 293, 4, 44, GOLD, 240);
+        rect(612, 293, 4, 44, GOLD, 240);
+        icon(41, 302, 28, I_SUN, GOLD);
+        label(80, 298, 1, GOLD, "%s", sites[g->dialog].name);
+        paragraph(g->msg, 40, 344, 560, CREAM);
         if (g->dialog == TRADER)
-            label(366, 430, 0, TEAL, "A  Trade      B  Leave");
+            label(394, 444, 0, TEAL, "A  Trade      B  Leave");
         else
-            label(513, 430, 0, TEAL, "A   OK");
+            label(533, 444, 0, TEAL, "A  OK");
         break;
     case PAUSE: {
         panel(131, 78, 378, 322);

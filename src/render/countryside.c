@@ -12,6 +12,10 @@ void canopy(Tree b, float y) {
     bool birch = b.kind == TREE_BIRCH, apple = b.kind == TREE_APPLE_TREE;
     Color bark = birch ? 0xe3ccb0 : 0x633c3c;
     float a = x * .581f + z * .41f;
+    if (b.kind == TREE_CRYSTAL || b.kind == TREE_SNOW) {
+        frostPine(b, y);
+        return;
+    }
     if (b.kind == TREE_CEDAR) {
         taper(x, y - .71f, z, .33f * h, .102f * h, 6.93f * h, 6, 0x4e3d4c);
         for (int j = 0; j < 5; j++) {
@@ -60,20 +64,20 @@ static float drawRand(uint32_t *seed) {
 void fieldPlants(int a, int X, int Z) {
     bool farm = a == WINDMERE;
     unsigned seed = 17403u * X + Z * 3299u;
-    for (int i = 0; i < 102; i++) {
+    for (int i = 0; i < (a == SPINE ? 21 : 102); i++) {
         float x = X + drawRand(&seed) * 16, z = Z + drawRand(&seed) * 16;
         if (dist(x, z - 25) > 57 || landscapeBlocks(a, x, z, .15f, 0) || onTrail(a, x, z, 0))
             continue;
         float h = .182f + .433f * drawRand(&seed), y = countryGround(a, x, z) - .068f;
         bool lavender = farm && z < 9 && x < -2;
-        Color leaf = farm ? 0xc4b349 : 0x458d6c;
+        Color leaf = a == SPINE ? 0x6385b1 : farm ? 0xc4b349 : 0x458d6c;
         for (int j = -1; j <= 1; j++) {
             float u = x + .118f * j;
             tri((V){u - .12f, y, z}, (V){u + .09f, y, z - .042f},
                 (V){u + .203f * j, y + h, z + .13f}, shade(leaf, .93f + .247f * j));
         }
         if (lavender || drawRand(&seed) < .21f) {
-            Color c = lavender ? 0xad84ce : farm ? 0xffed90 : 0x99fffa;
+            Color c = a == SPINE ? 0xff8665 : lavender ? 0xad84ce : farm ? 0xffed90 : 0x99fffa;
             taper(x, y + h * .55f, z + .061f, .103f, .076f, lavender ? .45f : .193f, 4, c);
         }
     }
@@ -93,6 +97,7 @@ void fieldPlants(int a, int X, int Z) {
 }
 
 void roadArch(int site) {
+    int start = nv;
     const Site *s = &sites[site];
     float x = s->x, z = s->z, y = countryGround(s->area, x, z);
     Color tile = s->color == 0x9eefff ? 0x377084 : 0xa04439;
@@ -116,4 +121,10 @@ void roadArch(int site) {
     for (int k = -1; k <= 1; k += 2)
         limb((V){x + .56f * k, y + 4.43f, z}, (V){x + .92f * k, y + 4.43f, z}, .571f, .445f, 8,
              s->color);
+    if (gateAt(site)->dz)
+        for (int i = start; i < nv; i++) {
+            float u = verts[i].x - x;
+            verts[i].x = x + verts[i].z - z;
+            verts[i].z = z - u;
+        }
 }

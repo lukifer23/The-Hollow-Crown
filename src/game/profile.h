@@ -2,10 +2,11 @@
 
 // The ordered core is shared with the first preview. Never reuse an ID.
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
+enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 };
 // clang-format off
 #define FIELDS(F)      \
     F(area, 1023)      \
-    F(coat, 2)         \
+    F(coat, DYES_COAT - 1)         \
     F(hp, 100)         \
     F(flags, 65535)    \
     F(weapon, 33)      \
@@ -42,9 +43,9 @@
     F(106, crafting, 100)        \
     F(110, discoveries, 65535)   \
     F(111, tracked, QUEST_COUNT - 1) \
-    F(112, hair, 4)              \
-    F(113, skin, 4)              \
-    F(114, style, 2)             \
+    F(112, hair, DYES_HAIR - 1)              \
+    F(113, skin, SKIN_TONES - 1)              \
+    F(114, style, HAIRCUTS - 1)             \
     F(120, honey, 99)            \
     F(121, glass, 99)            \
     F(122, cordial, 99)          \
@@ -87,7 +88,12 @@
     F(171, westPipe, 16777215)   \
     F(172, eastPipe, 16777215)   \
     F(173, ledger, 7)            \
-    F(174, weights, 15)
+    F(174, weights, 15)          \
+    F(180, snowSites, 65535)     \
+    F(181, iceStop, 81)          \
+    F(182, suns, 7)              \
+    F(183, snow, 7)               \
+    F(190, features, FEATURES - 1)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

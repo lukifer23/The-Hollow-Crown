@@ -1,7 +1,8 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
-#include "rig.h"
+#include "humanoid.h"
+#include "expression.h"
 #include <assert.h>
 #include <float.h>
 
@@ -15,9 +16,15 @@ static void creatureBounds(void) {
     }
 }
 static void bounds(void) {
-    assert(nv > 300 && nv % 3 == 0 && nv < 6000);
-    if (nv > peak)
-        peak = nv;
+    int points = nv + printCount;
+    assert(nv > 300 && nv % 3 == 0);
+    assert(printCount == 0 || printCount == PORTRAIT_POINTS);
+    for (int i = 0; i < printCount; i++) {
+        V p = prints[i].point;
+        assert(fabsf(p.x) < 3 && fabsf(p.z) < 3 && p.y > .72f && p.y < 3.6f);
+    }
+    if (points > peak)
+        peak = points;
     float low = FLT_MAX, high = -FLT_MAX;
     for (int i = 0; i < nv; i++) {
         Vertex v = verts[i];
@@ -30,7 +37,71 @@ static void bounds(void) {
     assert(low > -.08f && low < .42f && high > 1.28f && high < 3.6f);
     poseIndex++;
 }
+static void reachLimits(void) {
+    Joint base, upper, lower;
+    rootJoint(&base, (V){0}, 0, 1);
+    V shoulder = {0, 1, 0}, elbow = {0, .75f, 0}, knuckle = {0, .45f, 0};
+    const V aims[] = {{0, 1, 0}, {0, 1, 4}, {0, -3, 0}, {0, 1.2f, 0}, {0, 1, .09f}};
+    for (int i = 0; i < COUNT(aims); i++) {
+        V to = aims[i], pole = {to.x, to.y - 1, to.z};
+        twoBones(&upper, &lower, &base, shoulder, elbow, to, pole, .30f);
+        V a = transform(&upper, elbow), b = transform(&lower, elbow);
+        assert(dist(a.x - b.x, a.y - b.y) + fabsf(a.z - b.z) < .001f);
+        V tip = transform(&lower, knuckle);
+        float reach = dist(dist(tip.x, tip.y - 1), tip.z);
+        float d = dist(dist(pole.x, pole.y), pole.z);
+        assert(fabsf(reach - clamp(d, .05f, .55f)) < .0005f);
+        V axes[] = {upper.x, upper.y, upper.z, lower.x, lower.y, lower.z};
+        for (int j = 0; j < COUNT(axes); ++j) {
+            V v = axes[j];
+            assert(fabsf(dist(v.x, dist(v.y, v.z)) - 1) < .0001f);
+        }
+    }
+}
+static void articulated(void) {
+    reachLimits();
+    Rig r;
+    Look a = {.height = 1, .breadth = 1};
+    for (int i = 0; i < 64; i++) {
+        Pose p = {
+            .role = -1, .display = true, .grade = {.31f * cosf(i * .1f), .395f * sinf(i * .1f)}};
+        skeleton(&r, &a, (V){0}, 0, p);
+        for (int k = 0; k < 2; k++) {
+            float x = k ? .12f : -.12f;
+            V knee = transform(r.pose + THIGH_L + k, (V){x, .437f, 0});
+            V top = transform(r.pose + SHIN_L + k, (V){x, .437f, 0});
+            V ankle = transform(r.pose + SHIN_L + k, (V){x, .111f, 0});
+            V joint = transform(r.pose + BOOT_L + k, (V){x, .111f, 0});
+            assert(dist(knee.x - top.x, knee.y - top.y) + fabsf(knee.z - top.z) < .001f);
+            assert(dist(ankle.x - joint.x, ankle.y - joint.y) + fabsf(ankle.z - joint.z) < .001f);
+            for (int j = 0; j < 2; j++) {
+                V sole = transform(r.pose + BOOT_L + k, (V){x, .017f, j ? .178f : -.069f});
+                assert(fabsf(sole.y - sole.x * p.grade.x - sole.z * p.grade.z) < .053f);
+            }
+        }
+        V hand = grip(&r, 0);
+        V hip = transform(r.pose + RIBS, (V){-.247f, .875f, .183f});
+        assert(dist(hip.x - hand.x, hip.y - hand.y) + fabsf(hip.z - hand.z) < .002f);
+    }
+    for (int i = 0; i < 3; i++) {
+        float speed = ((float[]){2.2f, 4.4f, 7.3f})[i];
+        float step = strideDistance(speed);
+        Pose p = {.role = -1, .speed = speed, .stride = fminf(1.19f, .176f * speed)};
+        float anchor = 0;
+        for (int j = 0; j <= 12; ++j) {
+            float t = j / 64.f;
+            p.phase = 2 * PI * t;
+            skeleton(&r, &a, (V){0, 0, t * step}, 0, p);
+            V planted = transform(r.pose + BOOT_R, (V){.12f, .111f, 0});
+            if (!j)
+                anchor = planted.z;
+            assert(fabsf(planted.z - anchor) < .0001f);
+        }
+    }
+    puts("PASS hand at hip, steps on grades and stance without foot sliding");
+}
 int main(void) {
+    articulated();
     Joint base, elbow;
     V hinge = {.24f, .99f, .04f};
     rootJoint(&base, (V){6, 3, 4}, .85f, 1.05f);
@@ -40,16 +111,17 @@ int main(void) {
     Game g = {.page = PLAY};
     for (int i = 0; i < RESIDENTS; i++)
         for (int n = 0; n < 2; n++) {
-            nv = 0;
+            nv = printCount = 0;
             villager(&g, actorSite(i), (V){0}, .36f, n ? 20 : 2);
             bounds();
         }
     for (int w = 0; w < COUNT(gear); w++)
         for (int i = 0; i < 144; i++) {
-            g.p.coat = i % 3;
-            g.p.style = (i / 3) % 3;
-            g.p.hair = i % 5;
-            g.p.skin = (i / 5) % 5;
+            g.p.coat = i % DYES_COAT;
+            g.p.style = (i / 3) % HAIRCUTS;
+            g.p.features = (i / 7) % FEATURES;
+            g.p.hair = i % DYES_HAIR;
+            g.p.skin = (i / 5) % SKIN_TONES;
             g.p.weapon = gear[w].id;
             g.attackId = g.p.weapon;
             g.attack = i < 72 ? i % 16 : 0;
@@ -57,17 +129,19 @@ int main(void) {
             g.shield = i > 115;
             g.stride = 1.19f;
             g.walk = i * PI / 24;
-            nv = 0;
+            nv = printCount = 0;
             traveler(&g, (V){0}, i * .45f);
             bounds();
         }
     printf("PASS %d villager and 432 traveler poses, peak %d triangles\n", 2 * RESIDENTS, peak / 3);
+    fflush(stdout);
+    assert(peak <= 2400 * 3);
     for (int i = 0; i < 120; i++) {
         float t = i * .1123f;
-        nv = 0;
+        nv = printCount = 0;
         drake((V){0}, t, t, 1, i % 2, (i % 3) / 2.f);
         creatureBounds();
-        nv = 0;
+        nv = printCount = 0;
         hare((V){0}, t, t, 1, t, (i % 5) / 4.f);
         creatureBounds();
     }
@@ -75,7 +149,7 @@ int main(void) {
     for (int k = 0; k < KINDS; k++) {
         for (int i = 0; i < 96; i++) {
             float t = i * .061f;
-            nv = 0;
+            nv = printCount = 0;
             wildModel(k, (V){0}, t, t, t, i / 95.f, 1, (Point){0});
             assert(nv > 390 && nv < 5800);
             for (int j = 0; j < nv; j++)
@@ -86,12 +160,12 @@ int main(void) {
     puts("PASS 384 field guide poses");
     for (int i = 0; i < 180; i++) {
         float t = i * .104f;
-        nv = 0;
+        nv = printCount = 0;
         sunhart((V){0}, t, t, t, i / 179.f, 1, true, .6f, (Point){0});
         creatureBounds();
         g.p.riding = 1;
         g.walk = t;
-        nv = 0;
+        nv = printCount = 0;
         traveler(&g, (V){0}, t);
         for (int j = 0; j < nv; j++)
             assert(isfinite(verts[j].y) && verts[j].y > .48f && verts[j].y < 3.5f);
@@ -100,7 +174,7 @@ int main(void) {
     for (int i = 0; i < 48; i++) {
         float angle = i * .131f;
         Point grade = {.33f * cosf(angle), .41f * sinf(angle)};
-        nv = 0;
+        nv = printCount = 0;
         sunhart((V){0}, 0, .271f, .014f, 0, 1, false, 0, grade);
         float feet[4] = {9, 9, 9, 9};
         for (int j = 0; j < nv; j++) {
@@ -129,7 +203,7 @@ int main(void) {
                          .stun = i > 172,
                          .flash = i % 32 < 9 ? i % 32 : 0,
                          .wait = i >= 156 ? s->rest + 156 - i : 0};
-            nv = 0;
+            nv = printCount = 0;
             opponent(&foe, kind, (V){0}, t);
             assert(nv > 300 && nv % 3 == 0 && nv < 8400);
             if (nv > most)

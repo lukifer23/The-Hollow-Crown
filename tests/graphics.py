@@ -38,3 +38,28 @@ for name, box in (("skyboat", (235,188,322,304)), ("awake", (130,209,350,378)),
 p=iter(views["hidden"].crop((296,211,345,270)).tobytes())
 assert sum(r>225 and g>151 and b<131 for r,g,b in zip(p,p,p))>800
 print("PASS waterfall star, visible rider, landing and crown on reload")
+
+snow=capture(("line","skating","sleeper","rime"),route="build/snow.txt",
+             index="build/snow-points.txt",verify=True)
+for name,box in (("line",(307,365,334,391)),("skating",(303,247,340,287))):
+    p=iter(snow[name].crop(box).tobytes())
+    assert sum(r>68 and r>1.55*g and r>b*1.06 for r,g,b in zip(p,p,p))>92,name+' skater invisible'
+for name,awake in (("sleeper",False),("rime",True)):
+    p=iter(snow[name].crop((273,159,331,213)).tobytes())
+    assert (sum(r>192 and g>121 and b<132 for r,g,b in zip(p,p,p))>296)==awake,name
+print("PASS overhead skater at the pier and in flight, sleeping and open eyes")
+
+from looks import looks
+portraits=looks(close=True)
+assert len(portraits)==7
+for name,im in portraits.items():
+    # Both eyes pick up window light. A missing face panel shows the backdrop
+    # through the temples, including on the lowest-light complexion.
+    for left in (74,134):
+        box=im.crop((left,135,left+48,202))
+        data=iter(box.tobytes())
+        dark=sum(r<87 and g<63 and b<83 for r,g,b in zip(data,data,data))
+        data=iter(box.tobytes())
+        glint=sum(r>194 and g>181 and b>143 for r,g,b in zip(data,data,data))
+        assert dark>55 and glint>4,(name,left,dark,glint)
+print("PASS seven traveler portraits, both painted eyes visible")

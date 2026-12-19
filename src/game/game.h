@@ -60,7 +60,8 @@ enum {
     FIELD_GUIDE,
     SLUICE,
     REVEAL,
-    FERRY
+    FERRY,
+    SKATING
 };
 enum { QUESTS, PACK, SKILLS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -73,6 +74,7 @@ enum {
     Q_WILD = 5,
     Q_RIVER = 6,
     Q_LEDGER = 7,
+    Q_RIME = 8,
     QUEST_COUNT
 };
 enum {
@@ -107,6 +109,7 @@ enum {
     WINDMERE = 7,
     BELLWATER = 8,
     LEDGER = 9,
+    SPINE = 10,
     AREAS
 };
 typedef struct {
@@ -204,6 +207,14 @@ enum {
     EAST_BELL,
     COUNTER,
     DIADEM,
+    NORTH_ARCH,
+    SOUTH_ARCH,
+    YARA,
+    SKATES,
+    RIME,
+    AERIE,
+    GONG,
+    WIND_SHELTER,
     SITES
 };
 typedef struct {
@@ -220,17 +231,9 @@ void connectRoads(void);
 const Gate *gateAt(int site);
 Point arrival(const Gate *gate);
 bool gateBlocked(int area, float x, float z, float r);
-enum { RESIDENTS = TRACK + 3 };
-static inline int actorIndex(int site) {
-    return (unsigned)site < TRACK ? site
-           : site == AMA          ? TRACK
-           : site == ORLA         ? TRACK + 1
-           : site == NIM          ? TRACK + 2
-                                  : -1;
-}
-static inline int actorSite(int index) {
-    return index < TRACK ? index : index == TRACK ? AMA : index == TRACK + 1 ? ORLA : NIM;
-}
+enum { RESIDENTS = TRACK + 4 };
+int actorSite(int index);
+int actorIndex(int site);
 enum { MET_AMA = 1, FED_ROWAN = 2, COURIER = 4, GATES = 8 };
 extern const Point circuit[GATES];
 static inline bool runningCourse(int riding) {
@@ -284,6 +287,7 @@ extern const Weapon gear[3];
 #include "tales.h"
 #include "wildlife.h"
 #include "sluice.h"
+#include "winter.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -309,7 +313,7 @@ typedef struct {
     int fabric, emblem, shelf;
 } Needlework;
 typedef struct {
-    int coat, hair, skin, style;
+    int coat, hair, skin, style, features;
 } Outfit;
 typedef struct {
     bool active;
@@ -322,8 +326,14 @@ typedef struct {
     Buddy pet[PETS];
 } Party;
 typedef struct {
+    float speed, turn, heading, push;
+    int landing, queueJump;
+} Locomotion;
+typedef struct {
+    Locomotion gait;
     int boat, crossing;
     Point passage;
+    Skater skater;
     Sluice sluice;
     int reveal;
     float paddle, current;
@@ -338,8 +348,9 @@ typedef struct {
     bool take;
     Rod rod;
     Camera view;
-    bool tired, showBack;
-    int poseTime, tile, hatching;
+    bool tired, closeUp;
+    float spin;
+    int poseTime, tile, hatching, speaking, wake;
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer;
@@ -378,6 +389,8 @@ void updateCamera(Game *g, bool snap);
 bool occupied(int area, float x, float z, float radius);
 void slide(int area, float *x, float *z, float dx, float dz, float radius);
 void moveTraveler(Game *g, float dx, float dz);
+float strideDistance(float speed);
+void travel(Game *g, Cmd c);
 void refreshSlots(Game *g);
 void init(Game *g);
 void resume(Game *g, Save s);
@@ -413,6 +426,11 @@ void note(Game *g, const char *s);
 void interact(Game *g, int i);
 const char *countHours(Game *g, int id);
 void crossingStep(Game *g, Cmd c);
+void startSkating(Game *g);
+void iceStep(Game *g, Cmd c);
+void skatePose(Game *preview);
+const char *winterVisit(Game *g, int id);
+void byTheLake(const Save *p, Point *target);
 void aboard(Game *g);
 const char *workMill(Game *g, int id);
 void sluiceInput(Game *g, Cmd c);

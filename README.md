@@ -6,9 +6,9 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![Brindlewick title screen](docs/shots/000.png)
 
-[Watch the Bellwater desktop replay with sound](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
+[Watch the White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.9** connects three parts of Hearthvale by two old roads. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and three more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.10** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -21,15 +21,22 @@ Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with
 ./build/crown
 ```
 
-Choose a slot with arrows and Enter. Use the arrows to choose a cloak, hairstyle, hair color and skin tone. Space shows the back. Confirm with Enter, follow the road to Orrin and look for the gold diamond. Travel with WASD, look with the mouse or J/L and I/K, interact with E, jump with Space and run with Shift. Click to attack, Q to dodge or back out, F to block, R to cast, right click to shoot. Tap Left or Right to change weapons, Down for tea and Up to face forward. Tab opens the journal. Escape pauses. Choose Shoulder or First person under View in Settings. Settings, Field notes and a live controller check are on the pause page.
+Choose a slot with arrows and Enter. Choose a cloak, hairstyle, hair color, skin tone and face with the arrows. X zooms in, Space turns you around and F and R rotate. On a controller use X, Y and either the right stick or the shoulder buttons. Confirm with Enter, follow the road to Orrin and look for the gold diamond. Travel with WASD, look with the mouse or J/L and I/K, interact with E, jump with Space and run with Shift. Click to attack, Q to dodge or back out, F to block, R to cast, right click to shoot. Tap Left or Right to change weapons, Down for tea and Up to face forward. Tab opens the journal. Escape pauses. Choose Shoulder or First person under View in Settings. Settings, Field notes and a live controller check are on the pause page.
 
 On a controller use both sticks, A to confirm, B to dodge or cancel, X to attack, Y to jump, L1 to guard, R1 for sparks, L2 to run and R2 for the bow. D-pad matches keyboard arrows. Start pauses and Select opens the journal. Avoid Start and Select together on goodluckOS.
+
+You can change your appearance for free at the cottage loom. Pick Y in the weaving menu, then A to keep the look or B to cancel.
+
+![Choosing a traveler](docs/shots/traveler.png)
+![Windcut in amber](docs/shots/windcut.png)
 
 ## Plan your trip
 
 Use Left and Right in the journal to switch between quests, gear, skills and Friends. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare and equip it. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
 
 Vico trades by the striped awning. Press Left or Right at the stall to buy or sell. At the Copper Kettle, walk to the fire to brew tea, prepare honey cordial or cook a trout supper. Gather wild honey and blue sky glass or buy them with coins. Ask Talla about upgrades after collecting your gear.
+
+![Talla at the forge](docs/shots/talla.png)
 
 Cast at Minnow Bend, just west of the bridge. Wait for the float to dip and press A or E. Hold it and move the gold band with the left stick or arrows to reel in the fish. B or Q puts the rod away. Story mode lets you hold the button through the bite and take as much time as you need.
 
@@ -52,6 +59,17 @@ Meet Ama by the orchard. Find the three kinds of fallen apple and bring them to 
 ![Rowan on the mail route](docs/shots/rider.png)
 
 ![Bellwater Falls](docs/shots/waterfall.png)
+
+## Three Little Suns
+
+Take the north arch in Windmere to the White Spine. Visit Yara outside the red lodge, then borrow her skates at the pier. On Mirror Lake, the D-pad or arrow keys start a glide. Collect the little suns as you slide. Y shows a useful move. X takes you back to the pier with your lights. B leaves the ice after the current glide. Come back later to pick up where you left off.
+
+![Yara by the lodge](docs/shots/yara.png)
+![Gliding across Mirror Lake](docs/shots/line.png)
+
+Follow the east bank to meet the dragon who once delivered the mountain post. Listen for an answer from beyond the pass when you ring the storm gong.
+
+![Rime waking up](docs/shots/rime.png)
 
 ## When the River Climbs
 
@@ -102,7 +120,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.9 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.10 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -121,7 +139,9 @@ python3 tools/tour.py --route roads --out build/roads
 python3 tools/tour.py --route ride --out build/ride
 python3 tools/tour.py --route wild --out build/wild
 python3 tools/tour.py --route river --out build/river
-ROUTE=river WIDTHS=480 ./build.sh benchmark
+python3 tools/looks.py --close
+python3 tools/tour.py --route snow --out build/snow
+ROUTE=snow WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
 ./build.sh music         # 11 pieces in build/score.wav with FFmpeg
@@ -131,7 +151,7 @@ ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
 
 Music changes with the area, time of day and nearby threats. Settings has master, music and effects levels. Set the master to zero to mute. Pip's lesson quiets the score so you can hear each chime.
 
-Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --width 480` or `--half`. The default game width is 480. Pick 320, 400, 480 or 640 in Settings. For a bounded benchmark try `CPU_LIST=0,1 WIDTHS=480 PACE=--tekko ./build.sh benchmark`. The optional VM_KIB limit constrains virtual address space, which desktop GPU drivers can reserve in large amounts. It is not an RSS limit or a CPU emulator.
+Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --width 480` or `--half`. The default game width is 480. Pick 320, 400, 480 or 640 in Settings. For a bounded benchmark try `CPU_LIST=0,1 WIDTHS=480 PACE=--tekko ./build.sh benchmark`. Use `SYNC_GPU=1` for benchmarks that wait for GPU completion after each frame. This reports the wait separately and includes it in draw time. The optional VM_KIB limit constrains virtual address space, which desktop GPU drivers can reserve in large amounts. It is not an RSS limit or a CPU emulator.
 
 Read [validation and raw results](docs/VALIDATION.md), [architecture and saves](docs/ARCHITECTURE.md), [Tekko prerequisites](docs/TEKKO.md), [handoff](docs/HANDOFF.md) and [roadmap](docs/ROADMAP.md).
 

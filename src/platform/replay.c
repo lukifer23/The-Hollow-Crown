@@ -55,6 +55,10 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&
                s.windSites == p->windSites && s.fallsSites == p->fallsSites;
+    if (!strcmp(name, "snow"))
+        return s.area == WINDMERE && s.snow == (MET_YARA | WOKE_RIME | RANG_GONG) &&
+               s.suns == SUNS_ALL && s.xp == 64 && s.snow == p->snow && s.suns == p->suns &&
+               s.iceStop == p->iceStop && s.snowSites == p->snowSites;
     if (!strcmp(name, "river"))
         return s.area == BELLWATER && s.gold == 12 && s.xp == 125 &&
                s.mill == (MET_ORLA | WEST_FLOW | EAST_FLOW | REVERSED | COUNTED) &&

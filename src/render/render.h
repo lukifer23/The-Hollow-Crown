@@ -16,7 +16,7 @@ typedef struct {
 extern Stats stats;
 extern V eye;
 extern float yaw, pitch, day;
-extern const Color coats[3], hairDyes[5], complexions[5];
+extern const Color coats[DYES_COAT], hairDyes[DYES_HAIR], complexions[SKIN_TONES];
 extern int resolution[4];
 extern Vertex verts[90000];
 extern int nv;
@@ -25,13 +25,24 @@ bool frame(Game *g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game *g);
+static inline bool fittingRoom(const Game *g) {
+    return g->page == CREATE || g->page == DRESSING;
+}
 void fishingScene(const Game *g);
 void fishingHud(Game *g);
+float actorHeight(int id);
 bool portraitCamera(const Game *g);
 void contact(int area, float x, float z, float w, float d, int density);
 int finishContacts(void);
 void buildLandmarks(int area);
 void roadArch(int site);
+void frostPine(Tree b, float y);
+void snowLandmarks(void);
+void iceSheet(void);
+void iceMotion(const Game *g);
+void winterScene(Game *g);
+void rimeView(const Game *g);
+void courierDragon(const Game *g);
 void countryBuildings(int area);
 void cistern(const Game *g, int site);
 void riverCamera(const Game *g);

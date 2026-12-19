@@ -84,6 +84,13 @@ void updateCamera(Game *g, bool snap) {
         if (encounters[g->fight.focus].kind == WARDEN)
             lift *= .47f;
     }
+    // Frame a large resting creature above the traveler's shoulder.
+    if (!g->opt.steady && p->area == SPINE) {
+        float x = sites[RIME].x - p->x, z = sites[RIME].z - p->z;
+        float d = dist(x, z);
+        float facing = clamp((x * s + z * c) / fmaxf(1, d), 0, 1);
+        lift = fmaxf(lift, 1.56f * clamp((17 - d) * .097f, 0, 1) * facing);
+    }
     view->lift = snap ? lift : view->lift + clamp(lift - view->lift, -.024f, .036f);
     view->pitch = fminf(.86f, g->pitch + view->lift * .241f);
     // Trace a short boom from the shoulder, letting low objects pass below
@@ -112,4 +119,105 @@ void updateCamera(Game *g, bool snap) {
     view->z = p->z + dz * target;
     bottom = fmaxf(bottom, surface(p->area, view->x, view->z) + .45f);
     view->y = fmaxf(bottom, focus + slope * target);
+}
+
+// Distance travelled in one complete left-right cycle. At full speed
+// lengthen the stride instead of playing a walk at twice its tempo.
+float strideDistance(float speed) {
+    return .69f + .297f * clamp(speed, 0, 7.3f);
+}
+
+static void jump(Game *g, Cmd c) {
+    if (g->gait.landing)
+        --g->gait.landing;
+    if (c.hit & Y)
+        g->gait.queueJump = 6;
+    if (g->gait.queueJump) {
+        if (!g->y && !g->dodge) {
+            g->vy = 6;
+            g->gait.landing = g->gait.queueJump = 0;
+        } else
+            --g->gait.queueJump;
+    }
+    g->vy -= 17 * DT;
+    g->y += g->vy * DT;
+    if (g->y <= 0) {
+        if (g->vy < -3) {
+            g->sound = LAND;
+            g->gait.landing = 12;
+        }
+        g->y = g->vy = 0;
+    }
+}
+
+void travel(Game *g, Cmd c) {
+    Save *p = &g->p;
+    Locomotion *m = &g->gait;
+    float x = c.x * cosf(p->yaw) + c.z * sinf(p->yaw), z = c.z * cosf(p->yaw) - c.x * sinf(p->yaw);
+    float magnitude = dist(x, z);
+    if (magnitude > .001f) {
+        x /= magnitude;
+        z /= magnitude;
+    } else
+        x = z = 0;
+    magnitude = fminf(magnitude, 1);
+    if ((c.hit & B) && g->energy >= 25 && !g->dodge && !g->attack && !p->riding && !g->y) {
+        g->energy -= 25;
+        g->sound = RUSTLE;
+        g->dodge = 16;
+        g->dashX = magnitude > .1f ? x : -sinf(p->yaw);
+        g->dashZ = magnitude > .1f ? z : -cosf(p->yaw);
+    }
+    if (g->energy >= 22 || !(c.held & SPRINT))
+        g->tired = false;
+    bool dodging = g->dodge != 0, guard = (c.held & L) != 0;
+    float v = p->riding ? 7.8f : 4.4f;
+    if (dodging) {
+        // Short anticipation, a forceful push, then a controlled recovery.
+        v = 3.4f + 10.4f * sinf((16.5f - g->dodge) * PI / 16);
+        --g->dodge;
+        x = g->dashX;
+        z = g->dashZ;
+        magnitude = 1;
+    } else if (!guard && (c.held & SPRINT) && magnitude > .2f && g->energy > 1 && !g->tired) {
+        v = p->riding ? 12.4f : 7.3f;
+        g->energy -= p->riding
+                         ? .181f
+                         : .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
+        if (g->energy <= 1)
+            g->tired = true;
+    } else
+        g->energy = fminf(100, g->energy + .24f + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
+    g->mana = fminf(100, g->mana + .16f + (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
+    float turn = 0;
+    if (!g->attack && !dodging && (magnitude > .054f || guard)) {
+        float target = guard ? p->yaw : atan2f(x, z);
+        float delta = remainderf(target - g->face, 2 * PI);
+        turn = clamp(delta, -.32f, .32f);
+        g->face = remainderf(g->face + turn, 2 * PI);
+    }
+    m->turn += .257f * (turn / .32f - m->turn);
+    if (guard && !dodging)
+        v *= .52f;
+    jump(g, c);
+    // Don't keep drifting after the player lets go near a door or ledge.
+    float speed = v * magnitude;
+    float prior = m->speed;
+    if (!dodging && !p->riding)
+        speed = fminf(speed, prior + (g->y ? .81f : 1.446f));
+    float ox = p->x, oz = p->z;
+    moveTraveler(g, speed * x * DT, speed * z * DT);
+    float dx = p->x - ox, dz = p->z - oz, len = dist(dx, dz);
+    g->moving = len > .001f;
+    if (g->moving)
+        m->heading = atan2f(dx, dz);
+    m->speed = len / DT;
+    m->push += .26f * (clamp((m->speed - prior) * .55f, -1, 1) - m->push);
+    float target = clamp(m->speed * .176f, 0, 1.19f);
+    g->stride += clamp(target - g->stride, -.162f, .178f);
+    float w = g->walk;
+    if (!g->y)
+        g->walk = fmodf(w + len * (p->riding ? 1.46f : 2 * PI / strideDistance(m->speed)), 2 * PI);
+    if (!g->sound && !g->y && !dodging && g->moving && ((int)(g->walk / PI) != (int)(w / PI)))
+        g->sound = FOOT;
 }

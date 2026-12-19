@@ -12,7 +12,7 @@ Soundscape listenTo(const Game *g) {
                     .effects = .1f * g->opt.effects,
                     .room = .11f,
                     .theme = M_TITLE};
-    if (g->page <= CREATE) {
+    if ((unsigned)a >= AREAS || g->page <= CREATE) {
         s.wind = .38f;
         return s;
     }

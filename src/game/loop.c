@@ -101,6 +101,16 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == CREATE || g->page == DRESSING) {
+        float rotation = clamp(c.turn, -1, 1) * .046f;
+        rotation += (!!(c.held & R) - !!(c.held & L)) * .035f;
+        rotation += (!!(h & R) - !!(h & L)) * .167f;
+        if (h & Y)
+            rotation += PI;
+        if (h & X)
+            g->closeUp = !g->closeUp;
+        g->spin = remainderf(g->spin + rotation, 2 * PI);
+    }
     if (!h)
         return;
     g->sound = UI;
@@ -133,7 +143,7 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     int n = g->page == TITLE                             ? 4
-            : (g->page == CREATE || g->page == DRESSING) ? 4
+            : (g->page == CREATE || g->page == DRESSING) ? 5
             : g->page == PAUSE                           ? 6
             : g->page == OPTIONS                         ? 13
             : g->page == CHOICE                          ? 2
@@ -175,12 +185,10 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     if (g->page == CREATE || g->page == DRESSING) {
-        int *parts[] = {&g->p.coat, &g->p.style, &g->p.hair, &g->p.skin};
-        int counts[] = {3, 3, 5, 5};
+        int *parts[] = {&g->p.coat, &g->p.style, &g->p.hair, &g->p.skin, &g->p.features};
+        int counts[] = {DYES_COAT, HAIRCUTS, DYES_HAIR, SKIN_TONES, FEATURES};
         int n = counts[g->row], *v = parts[g->row];
         *v = (*v + lr + n) % n;
-        if (h & Y)
-            g->showBack = !g->showBack;
     }
     if (!(h & A)) {
         if ((h & START) && g->page == PAUSE)
@@ -257,6 +265,10 @@ static void menu(Game *g, Cmd c) {
 void step(Game *g, Cmd c) {
     g->poseTime = (g->poseTime + 1) % 5184000;
     g->sound = 0;
+    if ((g->page == TALK || g->page == PLAY) && g->wake)
+        --g->wake;
+    if (g->page == TALK && g->speaking < 600)
+        ++g->speaking;
     if (g->saved)
         g->saved--;
     if (g->respond)
@@ -271,6 +283,10 @@ void step(Game *g, Cmd c) {
         g->current += drive * DT;
         if (fabsf(g->current) > 7200)
             g->current = 0;
+    }
+    if (g->page == SKATING) {
+        iceStep(g, c);
+        return;
     }
     if (g->page == FERRY) {
         crossingStep(g, c);
@@ -355,60 +371,7 @@ void step(Game *g, Cmd c) {
     }
     if (c.hit & DOWN)
         consume(g, quickItem(p));
-    float x = c.x * cosf(p->yaw) + c.z * sinf(p->yaw), z = c.z * cosf(p->yaw) - c.x * sinf(p->yaw);
-    float m = dist(x, z);
-    if (m > 1) {
-        x /= m;
-        z /= m;
-    }
-    if ((c.hit & B) && g->energy >= 25 && !g->dodge && !g->attack) {
-        g->energy -= 25;
-        g->sound = RUSTLE;
-        g->dodge = 16;
-        g->dashX = m > .1f ? x : -sinf(p->yaw);
-        g->dashZ = m > .1f ? z : -cosf(p->yaw);
-    }
-    if (g->energy >= 22 || !(c.held & SPRINT))
-        g->tired = false;
-    float v = p->riding ? 7.8f : 4.4f;
-    if (g->dodge) {
-        g->dodge--;
-        v = 10;
-        x = g->dashX;
-        z = g->dashZ;
-    } else if ((c.held & SPRINT) && m > .2f && g->energy > 1 && !g->tired) {
-        v = p->riding ? 12.4f : 7.3f;
-        g->energy -= p->riding
-                         ? .181f
-                         : .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
-        if (g->energy <= 1)
-            g->tired = true;
-    } else
-        g->energy = fminf(100, g->energy + .24f + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
-    g->mana = fminf(100, g->mana + .16f + (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
-    if (!g->attack && m > .1f)
-        g->face = atan2f(x, z);
-    if (c.held & L)
-        v *= .52f;
-    if ((c.hit & Y) && g->y == 0)
-        g->vy = 6;
-    g->vy -= 17 * DT;
-    g->y += g->vy * DT;
-    if (g->y < 0) {
-        if (g->vy < -3)
-            g->sound = LAND;
-        g->y = g->vy = 0;
-    }
-    float ox = p->x, oz = p->z;
-    moveTraveler(g, v * x * DT, v * z * DT);
-    float len = dist(ox - p->x, oz - p->z);
-    g->moving = len > .001f;
-    float target = clamp(len * 60 * .176f, 0, 1.19f);
-    g->stride += clamp(target - g->stride, -.245f, .19f);
-    float w = g->walk;
-    g->walk = fmodf(w + len * (p->riding ? 1.46f : 3.f), 2 * PI);
-    if (!g->sound && !g->y && sinf(g->walk) * sinf(w) < 0)
-        g->sound = FOOT;
+    travel(g, c);
     if (g->pin && outside(p->area)) {
         const Site *s = sites + landmarks[g->pin - 1].site;
         if (dist(s->x - p->x, s->z - p->z) < 2.5f)

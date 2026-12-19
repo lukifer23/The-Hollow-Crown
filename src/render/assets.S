@@ -2,6 +2,10 @@
 .balign 4
 .global sheet
 sheet: .incbin "build/type.bin"
+.global windowView
+windowView: .incbin "build/atelier.bin"
+.global pigments
+pigments: .incbin "build/portraits.bin"
 .global sky
 sky: .incbin "build/sky.bin"
 .global tile_valley
@@ -10,6 +14,8 @@ tile_valley: .incbin "build/valley.bin"
 tile_windmere: .incbin "build/windmere.bin"
 .global tile_falls
 tile_falls: .incbin "build/falls.bin"
+.global tile_winter
+tile_winter: .incbin "build/winter.bin"
 .balign 4
 .global recordings
 recordings: .incbin "build/bank.bin"

@@ -1,4 +1,4 @@
-"""Paint the west and east roads. One little-endian RGB565 tile per landscape."""
+"""Paint regional roads, snow and vegetation. One little-endian RGB565 tile per landscape."""
 from array import array
 import math
 from pathlib import Path
@@ -10,6 +10,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 name = sys.argv[1]
 farm = name == 'windmere'
+winter = name == 'winter'
+river = name == 'falls'
 data = subprocess.check_output(['build/survey',name],text=True)
 trees, trails = [], []
 for line in data.splitlines():
@@ -32,6 +34,8 @@ def leaf(x,z,w,h):
 
 palette=('#a3b653','#98bb61','#b3be5c','#66a555','#d9b661','#99b24c') if farm else (
     '#398279','#51965c','#37876b','#648575','#6f9c61','#6aab82')
+if winter:
+    palette=('#e9f4ff','#c0dff4','#cee0fa','#dbeff4','#b9d2ee','#e1edfe')
 im=Image.new('RGB',(size,size),palette[1])
 pen=ImageDraw.Draw(im)
 for i in range(2270):
@@ -41,17 +45,19 @@ if farm:
     for j in range(4):
         x=15+5*j
         pen.rectangle([uv(x-1.64,17),uv(x+1.64,50)],'#90783b')
-else:
+elif river:
     for i in range(1500):
         x=rand(-64,64)
         z=rand(59,85)
         pen.polygon(leaf(x,z,rand(.9,4.5),rand(1,2)),rng.choice(('#457496','#65909e','#739989')))
 im=im.filter(ImageFilter.GaussianBlur(3))
 pen=ImageDraw.Draw(im,'RGBA')
+flakes=((248,245,255,129),(61,130,166,32),(133,181,217,76)) if winter else (
+    (221,216,114,70),(31,95,70,52),(178,204,109,56))
 for i in range(21600):
     x,z=rand(-64,64),rand(-40,88)
     pen.polygon(leaf(x,z,rand(.15,.86),rand(.085,.49)),
-                rng.choice(((221,216,114,70),(31,95,70,52),(178,204,109,56))))
+                rng.choice(flakes))
 if farm:
     for w,c in [(13,'#beae64'),(12.3,'#e5c981'),(11.5,'#bc955e'),(10.7,'#5d8d73')]:
         pen.ellipse([uv(-10-w,-10-w/1.55),uv(-10+w,-10+w/1.55)],c)
@@ -59,16 +65,28 @@ if farm:
         x,z=rand(-26,-4),rand(-23,8)
         if math.hypot(x+10,(z+10)*1.55)>14:
             pen.polygon(leaf(x,z,.29,.16),rng.choice(('#b2a973','#9fb16e','#887798')))
-else:
+elif river:
     for w,c in [(6.3,'#7a9e77'),(5.25,'#abb990'),(4.82,'#d2c49f'),(4.1,'#699e8e')]:
         pen.rectangle([uv(-w,-40),uv(w,62)],c)
     for i in range(1410):
         x,z=rng.choice((-1,1))*rand(3.76,6.22),rand(-40,62)
         pen.polygon(leaf(x,z,rand(.12,.51),.19),rng.choice(('#acb7a1','#d2d4af','#779681')))
+elif winter:
+    for i in range(462):
+        x,z=rand(-58,58),rand(-33,82)
+        pen.polygon([uv(x,z),uv(x+rand(.88,4.58),z+rand(-.6,.6)),uv(x+.43,z+.13)],
+                    (248,253,253,177))
+    for w,c in [(14.8,'#b7d8f2'),(14.4,'#8abbde'),(13.8,'#608fc0'),(13.57,'#5a9fc3')]:
+        pen.rounded_rectangle([uv(-w,26-w),uv(w,26+w)],3,c)
+    # Two short rails of a sledge run lead away from the door.
+    for i in (-1,1):
+        pen.line([uv(-8+i*.4,-4),uv(-6+i*.4,-10),uv(-4+i*.4,-11),uv(0,-13)],'#82a4c4',1)
 # Footpaths follow exactly the same authored lines as the clearance mask.
 for radius,*points in trails:
     path=list(zip(points[::2],points[1::2]))
     colors=('#bf984f','#daa65c','#efc077') if farm else ('#90866e','#aba183','#d6c195')
+    if winter:
+        colors=('#98b7cf','#b99586','#e6c7a3')
     for t,c in zip((1,.81,.64),colors):
         pen.line([uv(*v) for v in path],c,width=round(radius*px*2*t),joint='curve')
     for (a,b),(c,d) in zip(path,path[1:]):
@@ -86,7 +104,13 @@ for x,z,r,k in trees:
         pen.polygon(leaf(x+1.3*r,z-1.58*r,r*1.94,r*1.68),91)
 if farm:
     pen.polygon([uv(-20,21),uv(-20,18),uv(-12,10),uv(-6,13),uv(-15,25)],90)
-else:
+elif winter:
+    for x,z in [(-8,-4),(25,6)]:
+        pen.rounded_rectangle([uv(x-4,z-5),uv(x+6,z+4)],8,99)
+    for i in (-1,1):
+        pen.polygon([uv(i*4.8-1,58),uv(i*4.8+1,58),uv(i*4.8+4.8,53)],100)
+    pen.ellipse([uv(-5.83,60),uv(9,70)],110)
+elif river:
     pen.rectangle([uv(5,23),uv(15,32)],124)
     pen.rectangle([uv(-5,10),uv(6,14)],103)
 im=Image.composite(Image.new('RGB',im.size,'#1e3950'),im,sun.filter(ImageFilter.GaussianBlur(1.6)))

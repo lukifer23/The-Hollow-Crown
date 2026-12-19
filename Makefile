@@ -3,10 +3,11 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/counting.c
+CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
-ART := $(TYPE) build/bank.bin build/valley.bin build/windmere.bin build/falls.bin
+COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin
+ART := $(TYPE) build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin $(COUNTRY_MAPS)
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
@@ -27,6 +28,10 @@ build/bank.bin build/bank.h &: tools/instruments.py
 build/score.h: tools/score.py
 	python3 tools/score.py
 build/native/src/audio/mixer.o build/san/src/audio/mixer.o build/cross/src/audio/mixer.o: build/bank.h build/score.h
+build/atelier.bin: tools/atelier.py
+	python3 tools/atelier.py
+build/portraits.bin: tools/portraits.py
+	python3 tools/portraits.py
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
@@ -36,10 +41,13 @@ build/survey.txt: build/survey
 	$< >$@
 build/valley.bin: tools/paint.py build/survey.txt
 	python3 tools/paint.py
-build/windmere.bin build/falls.bin: build/%.bin: tools/countryside.py build/survey
+$(COUNTRY_MAPS): build/%.bin: tools/countryside.py build/survey
 	python3 tools/countryside.py $*
-build/people.h: tools/tailor.py tools/sculpt.py
+build/people.h: tools/tailor.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
 	python3 tools/tailor.py
+build/windwyrm.h: tools/windwyrm.py tools/sculpt.py
+	python3 tools/windwyrm.py
+build/native/src/render/rime.o build/san/src/render/rime.o build/cross/src/render/rime.o: build/windwyrm.h
 build/bestiary.h: tools/bestiary.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py
 	python3 tools/bestiary.py
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/cross/src/render/beasts.o: build/bestiary.h

@@ -3,6 +3,10 @@ for path in sys.argv[1:]:
     data=list(csv.DictReader(open(path)))
     assert data and all(int(r['frame'])==i and r['save_ms'] is not None for i,r in enumerate(data))
     print(path,'peak KiB',max(int(r['rss_kib']) for r in data),'peak save ms',max(float(r['save_ms']) for r in data))
+    waits=sorted(float(r.get("sync_ms",0)) for r in data)
+    if waits[-1]:
+        print("GPU wait included in draw, median/p95/p99/worst",round(statistics.median(waits),3),
+              *(waits[math.ceil(len(waits)*p)-1] for p in (.95,.99,1)))
     transfers=sorted(float(r["stream_ms"]) for r in data if int(r.get("stream_kib",0))>0)
     if transfers:
         print("landscape uploads",len(transfers),"CPU median/p95/p99/worst",

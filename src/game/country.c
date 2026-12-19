@@ -10,6 +10,15 @@ Grove *grove(int area) {
 }
 
 const Trail trails[] = {
+    {SPINE, 2.11f, 5, {{0, -30}, {0, -16}, {0, -9}, {0, 3}, {0, 12}}},
+    {SPINE, 1.63f, 8, {{0, 3}, {12, 4}, {21, 9}, {21, 26}, {24, 38}, {18, 48}, {5, 52}, {0, 61}}},
+    {SPINE, 1.36f, 5, {{10, 4}, {14, -1}, {20, -2}, {24, -1}, {25, 1}}},
+    {SPINE,
+     1.47f,
+     8,
+     {{0, 3}, {-12, 5}, {-21, 13}, {-24, 23}, {-32, 29}, {-24, 43}, {-12, 51}, {5, 52}}},
+    {SPINE, 1.14f, 4, {{-21, 13}, {-36, 8}, {-40, 16}, {-32, 29}}},
+    {WINDMERE, 1.24f, 4, {{0, 59}, {-2.81f, 62}, {-2.81f, 64}, {0, 68}}},
     {FIELD, 1.71f, 2, {{-51, 12}, {51, 12}}},
     {WINDMERE, 2.27f, 7, {{52, 12}, {30, 12}, {20, 10}, {4, 12}, {-12, 12}, {-19, 10}, {-26, 12}}},
     {WINDMERE, 1.56f, 7, {{-22, 11}, {-24, 18}, {-24, 28}, {-16, 38}, {-6, 42}, {0, 59}, {0, 73}}},
@@ -51,6 +60,25 @@ static float pond(float x, float z) {
 static float elevation(int area, float x, float z) {
     float rim = clamp((dist(x, z - 25) - 51) * .55f, 0, 15);
     float low = 1.45f + .95f * cosf(x * .17f) * sinf(z * .128f) + .522f * cosf((x - z) * .24f);
+    if (area == SPINE) {
+        // The ice shelf stays planar. Slow grades climb to an amphitheatre
+        // of granite above it. The ridgeline flattens under the sanctuary.
+        float shelf = clamp(fmaxf(fabsf(x) - 16, fabsf(z - 26) - 16) * .144f, 0, 1);
+        float north = clamp((z - 40) * .05f, 0, 1);
+        float pass =
+            4.8f + 9.34f * north * north * (3 - 2 * north) - 4.64f * clamp((7 - z) * .039f, 0, 1);
+        float hills = fmaxf(0, fabsf(x) - 26) * .29f + 2.94f * clamp((-x - 23) / 9, 0, 1);
+        float rough = (low - 1.45f) * 1.57f;
+        if (z > 42)
+            rough *= clamp((55 - z) * .112f, 0, 1);
+        float height = pass + rim + shelf * (rough + hills);
+        float apron = clamp((7.8f - fmaxf(fabsf(x + 8), fabsf(z + 4))) * .36f, 0, 1);
+        height += (2.16f - height) * apron;
+        apron = clamp((7.8f - fmaxf(fabsf(x - 25), fabsf(z - 6))) * .36f, 0, 1);
+        height += (4.68f - height) * apron;
+        apron = clamp((8 - dist(x - 26, z - 42)) * .25f, 0, 1);
+        return height + (5.13f - height) * apron;
+    }
     if (area == WINDMERE) {
         float heights =
             low + 5.3f * clamp((z - 39) * .062f, 0, 1) + 2.3f * clamp((-x - 23) * .061f, 0, 1);
@@ -76,6 +104,14 @@ float countryGround(int area, float x, float z) {
     return (h * (1 - b) + w->height[j + 1][i] * (b - a) + top * a) / 256;
 }
 bool landscapeBlocks(int area, float x, float z, float r, float height) {
+    if (area == SPINE) {
+        return (height < .72f && fabsf(x) < 13.55f + r && fabsf(z - 26) < 13.55f + r) ||
+               (fabsf(x + 8) < 3.61f + r && fabsf(z + 4) < 3.53f + r) ||
+               (fabsf(x - 25) < 3.67f + r && fabsf(z - 6) < 3.72f + r) ||
+               (dist(x, z - 67) < 5.55f + r) ||
+               (fabsf(fabsf(x) - 4.8f) < .913f + r && fabsf(z - 58) < .913f + r) ||
+               (fabsf(x - 26.32f) < 3.6f + r && fabsf(z - 42.7f) < 2.96f + r);
+    }
     if (area == WINDMERE)
         return dist(x + 16, z - 21) < 4.18f + r || (height < .8f && pond(x, z) < 11.7f + 1.55f * r);
     if (area == BELLWATER)
@@ -103,8 +139,9 @@ void seedUplands(int area) {
                     (Tree){x, z, 1.f + .071f * ((j + i * 5) % 3), TREE_APPLE_TREE};
             }
     }
-    unsigned seed = farm ? 9231803 : 312947;
-    int limit = farm ? 230 : 320;
+    bool winter = area == SPINE;
+    unsigned seed = farm ? 9231803 : winter ? 3267008 : 312947;
+    int limit = farm ? 230 : winter ? 253 : 320;
     for (int n = 0; n < 2300 && w->count < limit; n++) {
         float x = sample(&seed) * 122 - 61, z = sample(&seed) * 122 - 36;
         float size = .68f + sample(&seed) * .74f;
@@ -114,7 +151,10 @@ void seedUplands(int area) {
         if (farm && ((x > 11 && x < 35 && z > 16 && z < 52) || dist(x + 5, z - 26) < 11 ||
                      dist(x + 16, z - 21) < 10 || dist(x - 1, z - 59) < 8))
             continue;
-        if (!farm && (fabsf(x) < 9 || dist(x - 9, z - 28) < 10))
+        if (winter && (dist(x, z - 63) < 10 || dist(x - 26, z - 42) < 8 ||
+                       (fabsf(x) < 17.4f && fabsf(z - 26) < 17.4f)))
+            continue;
+        if (area == BELLWATER && (fabsf(x) < 9 || dist(x - 9, z - 28) < 10))
             continue;
         bool free = true;
         for (int j = WEST_ROAD; j < SITES; ++j)
@@ -125,14 +165,17 @@ void seedUplands(int area) {
                 free = false;
         if (!free)
             continue;
-        int kind = farm ? (k < .16f   ? TREE_BOULDER
-                           : k < .59f ? TREE_BIRCH
-                           : k < .82f ? TREE_AMBER_TREE
-                                      : TREE_PLUM)
-                        : (k < .29f   ? TREE_BOULDER
-                           : k < .72f ? TREE_CEDAR
-                           : k < .87f ? TREE_FIR
-                                      : TREE_BIRCH);
+        int kind = winter ? (k < .21f   ? TREE_BOULDER
+                             : k < .79f ? TREE_SNOW
+                                        : TREE_CRYSTAL)
+                   : farm ? (k < .16f   ? TREE_BOULDER
+                             : k < .59f ? TREE_BIRCH
+                             : k < .82f ? TREE_AMBER_TREE
+                                        : TREE_PLUM)
+                          : (k < .29f   ? TREE_BOULDER
+                             : k < .72f ? TREE_CEDAR
+                             : k < .87f ? TREE_FIR
+                                        : TREE_BIRCH);
         w->trees[w->count++] = (Tree){x, z, size, kind};
     }
 }

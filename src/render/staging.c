@@ -3,19 +3,24 @@
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
 bool portraitCamera(const Game *g) {
+    if (g->page == TALK && g->dialog == RIME) {
+        rimeView(g);
+        return true;
+    }
     if (g->page != TALK || actorIndex(g->dialog) < 0)
         return false;
     const Site *b = &sites[g->dialog];
+    float scale = actorHeight(g->dialog);
     float start = atan2f(b->x - g->p.x, b->z - g->p.z);
     static const float turn[] = {-.27f, .27f, 0, -.75f, .75f, -1.24f, 1.24f};
     for (int i = 0; i < COUNT(turn); i++) {
         float a = start + turn[i];
-        float x = b->x - sinf(a) * 2.03f, z = b->z - cosf(a) * 2.03f;
+        float x = b->x - sinf(a) * 2.193f * scale, z = b->z - cosf(a) * 2.193f * scale;
         if (cameraBlocked(b->area, x, z, 1.52f) || !visibleSite(x, z, g->dialog))
             continue;
         yaw = a;
-        pitch = .172f;
-        eye = (V){x, surface(b->area, b->x, b->z) + (g->dialog == PIP ? 1.26f : 1.57f), z};
+        pitch = .195f;
+        eye = (V){x, surface(b->area, b->x, b->z) + 1.61f * scale, z};
         return true;
     }
     return false;

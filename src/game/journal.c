@@ -14,7 +14,8 @@ const char *questTitle(int i) {
         [Q_BELL] = "The Bell That Rang at Dawn", [Q_LAMP] = "The Lamp and the Hare",
         [Q_SCORE] = "A Song for the Mountain",   [Q_ROAD] = "The Last Patrol",
         [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi",
-        [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn"};
+        [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn",
+        [Q_RIME] = "Three Little Suns"};
     return titles[i];
 }
 
@@ -77,6 +78,18 @@ const char *hintFor(const Game *g, int quest) {
         return quest == Q_LEDGER ? ledgerChapter(p)->hint
                                  : "Ride a ferry to the central square and take the south walkway "
                                    "up to Bellwater.";
+    if (quest == Q_RIME && outside(p->area)) {
+        if (p->area == SPINE)
+            return winterChapter(p)->hint;
+        if (p->area == WINDMERE)
+            return "Follow the orchard path up to Heron Rise. The north gate is just beyond the "
+                   "stone bird.";
+        return "Leave Brindlewick on the west road to Windmere. Take the north gate over Heron "
+               "Rise.";
+    }
+    if (p->area == SPINE)
+        return "The south pass leads back to Windmere. Take the path around either side of Mirror "
+               "Lake.";
     if (quest == Q_LEDGER && outside(p->area) && (p->ledger & KEYSTONE))
         return "Nim counted five fires in the crown. The first light fell like snow and pointed "
                "toward the White Spine.";
@@ -254,6 +267,8 @@ bool waypoint(const Game *g, Point *to) {
             return false;
         *to = (Point){sites[id].x, sites[id].z};
     }
+    if (p->area == SPINE)
+        byTheLake(p, to);
     if (p->area == FIELD) {
         if (p->z < 23 && to->z > 31)
             *to = (Point){0, 23};

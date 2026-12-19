@@ -32,7 +32,8 @@ static void start(void) {
     press(RIGHT);
     press(DOWN);
     press(DOWN);
-    press(LEFT);
+    for (int i = 0; i < 4; ++i)
+        press(RIGHT);
     press(DOWN);
     press(RIGHT);
     press(Y);
@@ -402,6 +403,7 @@ static void unit(void) {
     use(CHEST);
     assert(g.p.flags & FOUND && nearest(&g) != CHEST);
     more();
+    movementChecks();
     journalChecks();
     reachChecks();
     combatChecks();
@@ -453,6 +455,8 @@ int main(int argc, char **argv) {
         wildWalk();
     else if (!strcmp(argv[2], "river"))
         riverWalk();
+    else if (!strcmp(argv[2], "snow"))
+        snowWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
