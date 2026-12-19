@@ -249,7 +249,8 @@ void traveler(const Game *g, V feet, float angle) {
         p.phase = 1.33f;
         p.lean = -.11f;
     }
-    if (g->page == CREATE) {
+    if (g->page == CREATE || g->page == DRESSING) {
+        p.weapon = 0;
         p.look = .064f;
         p.stride = p.lean = p.lift = 0;
     }

@@ -86,31 +86,13 @@ void finishSave(Game *g) {
         g->row = 2;
     }
 }
-static void choose(Game *g) {
-    Save *p = &g->p;
+static void hatch(Game *g) {
     g->page = PLAY;
-    if (g->dialog == NEST) {
-        p->flags |= HATCH;
-        if (g->row == 0)
-            p->flags |= COMPANION;
-        gainExperience(p, 25);
-        note(g, g->row ? "Cinder flies to the village bell" : "Cinder joins you");
-    } else if (g->dialog == LOOM) {
-        if (g->row == 0)
-            p->flags |= DECOR;
-        else
-            p->flags &= ~DECOR;
-        note(g, g->row ? "Cottage set for summer" : "Lantern festival lights hung");
-    } else if (g->row == 0 && p->tea && p->stored < 99) {
-        p->tea--;
-        p->stored++;
-        note(g, "Tea stored");
-    } else if (g->row == 1 && p->stored && p->tea < 99) {
-        p->tea++;
-        p->stored--;
-        note(g, "Tea packed");
-    } else
-        note(g, "Check tea and free space");
+    g->p.flags |= HATCH;
+    if (g->row == 0)
+        g->p.flags |= COMPANION;
+    gainExperience(&g->p, 25);
+    note(g, g->row ? "Cinder flies to the village bell" : "Cinder joins you");
     g->save = 1;
     g->sound = CHIME;
 }
@@ -119,6 +101,14 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == PANTRY) {
+        pantryInput(g, c);
+        return;
+    }
+    if (g->page == WEAVING) {
+        loomInput(g, c);
+        return;
+    }
     if (g->page == SHOP) {
         trading(g, c);
         return;
@@ -131,17 +121,21 @@ static void menu(Game *g, Cmd c) {
         journalInput(g, c);
         return;
     }
-    int n = g->page == TITLE     ? 4
-            : g->page == CREATE  ? 4
-            : g->page == PAUSE   ? 6
-            : g->page == OPTIONS ? 13
-            : g->page == CHOICE  ? 2
-                                 : 1;
+    int n = g->page == TITLE                             ? 4
+            : (g->page == CREATE || g->page == DRESSING) ? 4
+            : g->page == PAUSE                           ? 6
+            : g->page == OPTIONS                         ? 13
+            : g->page == CHOICE                          ? 2
+                                                         : 1;
     int d = !!(h & DOWN) - !!(h & UP), lr = !!(h & RIGHT) - !!(h & LEFT);
     g->row = (g->row + d + n) % n;
     if (h & B) {
         if (g->page == TITLE)
             return;
+        if (g->page == DRESSING) {
+            dress(g, false);
+            return;
+        }
         if (g->page == CREATE) {
             g->page = TITLE;
             g->row = g->slot;
@@ -169,7 +163,7 @@ static void menu(Game *g, Cmd c) {
         updateCamera(g, true);
         return;
     }
-    if (g->page == CREATE) {
+    if (g->page == CREATE || g->page == DRESSING) {
         int *parts[] = {&g->p.coat, &g->p.style, &g->p.hair, &g->p.skin};
         int counts[] = {3, 3, 5, 5};
         int n = counts[g->row], *v = parts[g->row];
@@ -235,8 +229,11 @@ static void menu(Game *g, Cmd c) {
         }
         g->row = 0;
         break;
+    case DRESSING:
+        dress(g, true);
+        break;
     case CHOICE:
-        choose(g);
+        hatch(g);
         break;
     case TALK:
         if (g->dialog == TRADER)

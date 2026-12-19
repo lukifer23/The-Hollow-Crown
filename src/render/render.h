@@ -37,6 +37,8 @@ void terrain(int x, int z);
 void soil(int x, int z);
 bool inView(float x, float z, float radius);
 void room(int area);
+void shelter(int area);
+void furnishings(const Game *g);
 void hud(Game *g);
 void rect(int x, int y, int w, int h, Color c, int alpha);
 void label(int x, int y, int size, Color c, const char *fmt, ...)

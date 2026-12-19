@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Watch the original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.3** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, enter a buried chamber, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, two decor choices and a garden.
+**Preview 0.4** covers a compact valley around Brindlewick. Investigate the glass tracks, cross the river, enter a buried chamber, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. There are ten villagers, three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -37,7 +37,12 @@ Cast at Minnow Bend, just west of the bridge. Wait for the float to dip and pres
 
 ![Optional hint in the journal](docs/shots/journal.png)
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.3 loads 0.1 and 0.2 profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Finish Orrin's quest to claim the cottage south of the forge. The pantry holds 99 of each supply. Choose a direction with Left or Right, then A to move one or X for a stack. At the loom use Up and Down to choose a furnishing, Left and Right to preview designs, A to keep them or B to cancel. Y opens the wardrobe. Sleep to restore health and ripen your garden.
+
+![The Copper Kettle](docs/shots/inn.png)
+![Choosing a new rug and quilt](docs/shots/loom.png)
+
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.4 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

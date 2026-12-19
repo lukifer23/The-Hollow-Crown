@@ -53,7 +53,16 @@
     F(125, harvest, 15)          \
     F(126, upgrades, 3)          \
     F(127, catches, 9999)        \
-    F(128, longest, 58)
+    F(128, longest, 58)          \
+    F(130, storedHerbs, 99)      \
+    F(131, storedFish, 99)       \
+    F(132, storedHoney, 99)      \
+    F(133, storedGlass, 99)      \
+    F(134, storedCordial, 99)    \
+    F(135, storedSupper, 99)     \
+    F(136, fabric, 3)            \
+    F(137, emblem, 3)            \
+    F(138, shelf, 3)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

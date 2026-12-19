@@ -116,9 +116,14 @@ static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.9
                                    {FIELD, CHEST, -15, 48, .74f, .45f, .8f},
                                    {FIELD, LANTERN, -21, 19, .42f, 0, 2.2f},
                                    {INN, HEARTH, 0, 4, 1.8f, .61f, 4},
-                                   {INN, HEARTH, 0, 3, .72f, 0, 1.55f},
+                                   {INN, HEARTH, 0, 3.057, 1.76f, .87f, 1.55f},
+                                   {INN, -1, 3.165, -.37, 1.46f, 1.29f, 1.06f},
+                                   {INN, -1, -3.165, -.37, 1.46f, 1.29f, 1.06f},
+                                   {INN, -1, 3.615, 4.39, 1.14f, .52f, 1.4f},
+                                   {INN, -1, -3.615, 4.39, 1.14f, .52f, 1.4f},
+                                   {HOME, LOOM, 0, 4.811, .9f, .21f, 3.22f},
                                    {HOME, BED, -3, 2, 1, 1.65f, .85f},
-                                   {HOME, STORE, 3, 2, .72f, .42f, 2},
+                                   {HOME, STORE, 3, 2, .81f, .49f, 2.2},
                                    {HOME, -1, -2.65f, 4.35f, 1.66f, .32f, 1.25f},
                                    {HOME, -1, 2.65f, 4.35f, 1.66f, .32f, 1.25f},
                                    {VAULT, NEST, 0, 11, 1.68f, 0, 2.38f},
@@ -128,6 +133,8 @@ static const Fixture fixtures[] = {{FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.9
 static bool blocked(int area, float x, float z, float r, float height, int except) {
     if (area) {
         if (fabsf(x) > (area == VAULT ? 8 : 5) - r || fabsf(z) > (area == VAULT ? 14 : 5) - r)
+            return true;
+        if ((area == HOME || area == INN) && fabsf(x) < 1.12f + r && z < -4.57f + r)
             return true;
         if (area == VAULT && fabsf(fabsf(x) - 6) < .6f + r && fabsf(fabsf(z) - 5) < .6f + r)
             return true;

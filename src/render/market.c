@@ -143,3 +143,48 @@ void drawShop(Game *g) {
         label(56, 374, 0, GOLD, "%s", g->msg);
     rect(49, 406, 542, 1, GOLD, 110);
 }
+
+void pantryPanel(Game *g) {
+    panel(24, 18, 592, 445);
+    icon(48, 39, 31, I_HOME, GOLD);
+    label(98, 36, 1, GOLD, "Cottage pantry");
+    label(51, 85, 0, MUTED, "<   Change direction   >");
+    for (int i = 0; i < 2; i++) {
+        int x = 310 + 131 * i;
+        if (i == g->take)
+            rect(x, 82, 121, 32, SELECTED, 255);
+        label(-x - 60, 85, 0, i == g->take ? GOLD : CREAM, "%s", i ? "To pack" : "To pantry");
+    }
+    for (int i = 0; i < ngoods; i++) {
+        int y = 124 + 33 * i;
+        int id = goods[i].id;
+        if (i == g->row)
+            rect(47, y, 548, 31, SELECTED, 255);
+        icon(56, y + 3, 26, glyph(id), tint(id));
+        label(94, y + 4, 0, CREAM, "%s", goods[i].name);
+        label(-370, y + 4, 0, GOLD, "%d", inPantry(&g->p, id));
+        label(-501, y + 4, 0, TEAL, "%d", stock(&g->p, id));
+    }
+    rect(51, 361, 536, 1, GOLD, 123);
+    label(-320, 376, 0, g->notice ? GOLD : MUTED, "%s",
+          g->notice ? g->msg
+          : g->take ? "Take supplies from home"
+                    : "Put supplies away");
+    label(-320, 419, 0, CREAM, "A   Move one     X   Move stack     B   Close");
+}
+
+void loomPanel(Game *g) {
+    const char *fabrics[] = {"Summer meadow", "Lantern festival", "Midnight sky", "Peach orchard"};
+    const char *banners[] = {"Dewdrop", "Dawn", "Star", "Frost"};
+    const char *display[] = {"Flowers", "Lanterns", "Sky glass"};
+    const char *what[] = {"Rug and quilt", "Banner", "Windowsills"};
+    const char *which[] = {fabrics[g->loom.fabric], banners[g->loom.emblem],
+                           display[g->loom.shelf - 1]};
+    panel(30, 283, 580, 180);
+    for (int i = 0; i < 3; i++) {
+        int y = 296 + i * 37;
+        row(g, i, 49, y, 540, what[i]);
+        label(-425, y + 4, 0, g->row == i ? GOLD : CREAM, "<   %s   >", which[i]);
+    }
+    label(-320, 421, 0, TEAL, "A   Keep decor      Y   Clothes      B   Cancel");
+}

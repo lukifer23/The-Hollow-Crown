@@ -163,11 +163,14 @@ void buildLandmarks(void) {
         box3(randf() * 70 - 35, -.34, 25.5 + randf() * 5, .12 + randf() * .61, .01, .04, 0x92e3d0);
 }
 void room(int a) {
-    int w = a == VAULT ? 8 : 5, d = a == VAULT ? 14 : 5;
+    if (a != VAULT) {
+        shelter(a);
+        return;
+    }
+    int w = 8, d = 14;
     for (int j = -d; j < d; j++)
-        box3(0, -.2, j + .5, w, .2, .496,
-             shade(a == VAULT ? 0x565079 : 0x97553f, 1 + (j % 3) * .08));
-    Color col = a == VAULT ? 0x383552 : 0xd29263;
+        box3(0, -.2, j + .5, w, .2, .496, shade(0x565079, 1 + (j % 3) * .08));
+    Color col = 0x383552;
     for (int j = -1; j <= 1; j += 2) {
         box3(j * (w + .2), 0, 0, .2, 9, d, col);
         box3(0, 0, j * (d + .2), w, 9, .2, col);
@@ -175,22 +178,12 @@ void room(int a) {
             box3(j * (w - .1), 0, k, .15, 8, .15, 0x492d45);
             box3(j * (w - .24), 2, k, .12, .72, .12, 0xffb84a);
         }
-        if (a == VAULT)
-            for (int k = -1; k <= 1; k += 2) {
-                taper(6 * j, 0, 5 * k, .68, .55, 8, 8, 0x68658c);
-                taper(6 * j, 2, 5 * k, .68, .68, .21, 8, 0x81fefa);
-            }
+        for (int k = -1; k <= 1; k += 2) {
+            taper(6 * j, 0, 5 * k, .68, .55, 8, 8, 0x68658c);
+            taper(6 * j, 2, 5 * k, .68, .68, .21, 8, 0x81fefa);
+        }
     }
-    box3(0, 0, 0, 1.7, .025, d - .25, a == VAULT ? 0x27355c : 0x933545);
+    box3(0, 0, 0, 1.7, .025, d - .25, 0x27355c);
     box3(0, 0, -d + .12, 1.2, 3, .11, 0x703d29);
-    if (a == VAULT) {
-        taper(0, 0, 11, 2, 1, .8, 10, 0x79719a);
-    } else if (a == HOME) {
-        box3(-3, 0, 2, 1, .6, 1.65, 0x864633);
-        box3(-3, .6, 2, 1, .24, 1.65, 0xeec398);
-        box3(3, 0, 2, .7, 2, .41, 0x79412c);
-    } else {
-        box3(0, 0, 4, 1.8, 4, .61, 0x59374a);
-        taper(0, 0, 3, .8, 0, 1.9, 7, 0xffb445);
-    }
+    taper(0, 0, 11, 2, 1, .8, 10, 0x79719a);
 }

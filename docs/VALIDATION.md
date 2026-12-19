@@ -62,3 +62,9 @@ The last pass measured 34 transition frames at .134/.196/.218/.218 ms, first fra
 ## Brindlewick activities
 
 The village and market routes exercise trading, gathering, recipes, weapon improvements and fishing with directional and button commands. Linux, ASan/UBSan and ARM emulation passed. The fishing checks cover early and missed bites, retry, catch limits, all three difficulty modes, a held button after landing and persistence of the catch. Reviewed the float, hook, reeling and record screens at 640×480.
+
+## 0.4 homes and interiors
+
+All seven pantry supplies round-tripped between pack and storage with capped transfers in both directions. Verified wardrobe cancellation, persistent wardrobe changes, preview cancellation and saved furnishings. The command route visits the inn, cottage and loom. Reviewed renders of the rooms, clothing previews and UI at 640×480. Fixed blocked views of the copper pot and the windowsill. Native, ASan/UBSan, ARM emulation, executable inspection and standalone packaging passed.
+
+[Desktop 480-wide paced CSV](../benchmarks/desktop/0.4-480-paced.csv.gz) was recorded before the last windowsill camera adjustment. Ran with CPU_LIST=0,1 WIDTHS=480 PACE=--tekko, NVIDIA offscreen, dummy audio. Median/p95/p99/worst over 1,439 play frames were 18.139/18.153/18.485/19.108 ms and 40 transition frames 18.139/18.197/18.326/18.326 ms. Startup to first frame 101.25 ms, host high-water 140,440 KiB, max save 0.262 ms. This measures desktop pacing. No physical performance result for this revision.

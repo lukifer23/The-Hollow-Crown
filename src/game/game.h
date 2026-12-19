@@ -51,7 +51,10 @@ enum {
     PAD_CHECK,
     SHOP,
     SUPPLIES,
-    ANGLING
+    ANGLING,
+    PANTRY,
+    WEAVING,
+    DRESSING
 };
 enum { QUESTS, PACK, SKILLS, BOOK_TABS };
 enum { QUEST_COUNT = 2 };
@@ -169,6 +172,15 @@ typedef struct {
     bool aligned, record;
 } Rod;
 typedef struct {
+    int fabric, emblem, shelf;
+} Needlework;
+typedef struct {
+    int coat, hair, skin, style;
+} Outfit;
+typedef struct {
+    Outfit previous;
+    Needlework loom;
+    bool take;
     Rod rod;
     Camera view;
     bool tired, showBack;
@@ -217,6 +229,14 @@ int biteTime(int difficulty);
 float hookWidth(int difficulty);
 void cast(Game *g);
 void angleLine(Game *g, Cmd c);
+int inPantry(const Save *p, int id);
+int transferStock(Save *p, int id, bool take, bool stack);
+void openPantry(Game *g);
+void pantryInput(Game *g, Cmd c);
+Needlework decor(const Save *p);
+void openLoom(Game *g);
+void loomInput(Game *g, Cmd c);
+void dress(Game *g, bool accept);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
 int nearest(Game *g);

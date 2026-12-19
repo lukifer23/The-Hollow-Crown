@@ -42,6 +42,8 @@ void runVillage(void) {
     assert(g.p.area == INN);
     mark("kettle");
     go(0, 1.6);
+    look(0, 3.5f, .042f);
+    mark("hearth");
     use(HEARTH);
     press(DOWN);
     mark("recipes");

@@ -78,7 +78,8 @@ void updateCamera(Game *g, bool snap) {
         float d = wanted * i / 27;
         float x = p->x + dx * d, z = p->z + dz * d;
         float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
-        if (cameraBlocked(p->area, x, z, y - h) || (p->area && y > 7.7f))
+        if (cameraBlocked(p->area, x, z, y - h) ||
+            (p->area && y > (p->area == VAULT ? 7.7f : 4.82f)))
             break;
         // Keep the camera on the visible side of any tall change in grade.
         if (h > focus + slope * d + .15f)

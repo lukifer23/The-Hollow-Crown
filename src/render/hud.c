@@ -42,6 +42,11 @@ static void title(Game *g) {
             rect(320 + j * 70 - 3, 147, 6, 6, GOLD, 255);
         }
         label(-320, 138, 0, CREAM, "FIRST LIGHT");
+    } else if (g->page == DRESSING) {
+        panel(252, 36, 367, 118);
+        label(-436, 54, 1, GOLD, "The cottage loom");
+        label(-436, 96, 0, CREAM, "Change your look for free.");
+        label(-436, 120, 0, TEAL, "Come back any time.");
     } else {
         panel(252, 36, 367, 118);
         label(-436, 54, 1, GOLD, "A road in the light");
@@ -82,7 +87,8 @@ static void title(Game *g) {
             } else
                 label(-496, y + 3, 0, CREAM, "%s", values[i]);
         }
-        label(-436, 380, 0, GOLD, "Y   Turn around      A   Begin");
+        label(-436, 380, 0, GOLD, "Y   Turn around      A   %s",
+              g->page == DRESSING ? "Keep" : "Begin");
     }
     rect(76, 432, 488, 34, INK, 210);
     label(-320, 437, 0, CREAM, "%s",
@@ -102,7 +108,12 @@ static void hudPlay(Game *g) {
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
     label(15, 81, 0, INK, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
     label(14, 80, 0, CREAM, "%s", p.weapon ? weapon(p.weapon)->name : "Traveler");
-    if (g->opt.guide) {
+    if (g->opt.guide && (p.area == HOME || p.area == INN)) {
+        rect(199, 12, 428, 36, INK, 211);
+        label(-413, 18, 0, CREAM, "%s",
+              p.area == INN ? "Copper Kettle   /   Cook at the fire"
+                            : "Cottage   /   Rest, store or decorate");
+    } else if (g->opt.guide) {
         const Task *q = goal(g);
         rect(199, 12, 428, 36, INK, 211);
         label(210, 18, 0, CREAM, "%s", q->goal);
@@ -162,6 +173,7 @@ void hud(Game *g) {
     Save p = g->p;
     switch (g->page) {
     case TITLE:
+    case DRESSING:
     case CREATE:
         title(g);
         break;
@@ -170,6 +182,12 @@ void hud(Game *g) {
         break;
     case ANGLING:
         fishingHud(g);
+        break;
+    case WEAVING:
+        loomPanel(g);
+        break;
+    case PANTRY:
+        pantryPanel(g);
         break;
     case SHOP:
     case SUPPLIES:
@@ -281,34 +299,14 @@ void hud(Game *g) {
             label(83, 107 + 34 * i, 0, CREAM, "%s", lines[i]);
         break;
     }
-    case CHOICE: {
+    case CHOICE:
         panel(60, 218, 520, 217);
-        bool egg = g->dialog == NEST, loom = g->dialog == LOOM;
-        label(-320, 237, 1, GOLD, "%s",
-              loom  ? "Dress the cottage"
-              : egg ? "A dragon called Cinder"
-
-                    : "Tea cupboard");
-        if (loom)
-            label(83, 293, 0, CREAM, "Change any time. No coins needed.");
-        else if (egg)
-            wrap("A voice like a tiny bell. 'Will you take me with you? Or shall I warm your "
-                 "village?'",
-                 82, 282, 45);
-        else
-            label(83, 293, 0, CREAM, "Packed %d        Stored %d", p.tea, p.stored);
-        row(g, 0, 79, 343, 482,
-            loom  ? "Lantern festival"
-            : egg ? "Travel with me"
-
-                  : "Store one tea");
-        row(g, 1, 79, 385, 482,
-            loom  ? "Summer meadow"
-            : egg ? "Watch over Brindlewick"
-
-                  : "Take one tea");
+        label(-320, 237, 1, GOLD, "A dragon called Cinder");
+        wrap("A voice like a tiny bell. 'Will you take me with you? Or shall I warm your village?'",
+             82, 282, 45);
+        row(g, 0, 79, 343, 482, "Travel with me");
+        row(g, 1, 79, 385, 482, "Watch over Brindlewick");
         break;
-    }
     }
     if (g->notice && (g->page == PLAY || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT ? 302 : 110) : 144;

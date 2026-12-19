@@ -118,9 +118,7 @@ void interact(Game *g, int i) {
         }
         break;
     case LOOM:
-        g->page = CHOICE;
-        g->dialog = i;
-        g->row = 0;
+        openLoom(g);
         return;
     case HEALER:
         p->hp = 100;
@@ -143,7 +141,7 @@ void interact(Game *g, int i) {
         enter(g, FIELD, 8, 62);
         return;
     case DOOR:
-        enter(g, INN, 0, -2);
+        enter(g, INN, -.743f, -1.19f);
         return;
     case RETURN:
         enter(g, FIELD, -12, 0);
@@ -156,7 +154,7 @@ void interact(Game *g, int i) {
             line = "A brass keyhole, shaped like the village bell.";
         else {
             p->flags |= DEED;
-            enter(g, HOME, 0, -2);
+            enter(g, HOME, 0, -1.19f);
             return;
         }
         break;
@@ -170,9 +168,7 @@ void interact(Game *g, int i) {
         g->save = 1;
         break;
     case STORE:
-        g->page = CHOICE;
-        g->dialog = i;
-        g->row = 0;
+        openPantry(g);
         return;
     case HEARTH:
         openShop(g, KITCHEN);

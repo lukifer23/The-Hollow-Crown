@@ -132,11 +132,45 @@ static void finish(void) {
     assert(g.p.area == HOME);
     go(1.53, 1.68);
     use(STORE);
+    assert(g.page == PANTRY);
     press(A);
+    mark("pantry");
+    press(B);
     assert(g.p.stored == 1);
     go(-1.49, 1.68);
     use(BED);
     assert(g.p.clock < 6);
+    go(0, 2.65f);
+    use(LOOM);
+    assert(g.page == WEAVING);
+    press(RIGHT);
+    mark("weave");
+    press(DOWN);
+    press(RIGHT);
+    mark("banner");
+    press(DOWN);
+    press(RIGHT);
+    mark("lights");
+    press(Y);
+    assert(g.page == DRESSING);
+    press(LEFT);
+    press(DOWN);
+    press(LEFT);
+    mark("wardrobe");
+    press(B);
+    assert(g.page == WEAVING && g.p.coat == 1 && g.p.style == 0);
+    press(A);
+    assert(g.p.flags & DECOR);
+    go(0, -1.37f);
+    mark("festival");
+    go(0, 2.35f);
+    use(LOOM);
+    press(LEFT);
+    press(DOWN);
+    press(LEFT);
+    press(DOWN);
+    press(LEFT);
+    press(A);
     go(0, -4);
     use(LEAVE);
     assert(g.p.flags & DEED);
@@ -200,12 +234,48 @@ static void more(void) {
         &g,
         (Save){.hp = 100, .area = HOME, .flags = DEED | PAID | HATCH | BOSS, .puzzle = 3, .z = 4});
     use(LOOM);
+    press(RIGHT);
     press(A);
     assert(g.p.flags & DECOR);
     use(LOOM);
-    press(DOWN);
+    press(LEFT);
     press(A);
     assert(!(g.p.flags & DECOR));
+    use(LOOM);
+    press(LEFT);
+    press(DOWN);
+    press(LEFT);
+    press(DOWN);
+    press(LEFT);
+    press(Y);
+    press(RIGHT);
+    press(A);
+    assert(g.page == WEAVING && g.p.coat == 1);
+    press(A);
+    Save restored;
+    assert(load(g.slot, &restored) == SLOT_READY && restored.coat == 1 && restored.fabric == 3 &&
+           restored.shelf == 3 && restored.emblem == 3);
+    use(LOOM);
+    press(RIGHT);
+    press(B);
+    assert(g.p.fabric == 3 && g.page == PLAY);
+
+    for (int i = 0; i < ngoods; i++) {
+        int id = goods[i].id;
+        assert(changeStock(&g.p, id, 97));
+        assert(transferStock(&g.p, id, false, true) == 97);
+        assert(!stock(&g.p, id) && inPantry(&g.p, id) == 97);
+        assert(changeStock(&g.p, id, 5));
+        assert(transferStock(&g.p, id, false, true) == 2 && stock(&g.p, id) == 3);
+        assert(!transferStock(&g.p, id, false, false));
+        assert(transferStock(&g.p, id, true, true) == 96);
+        assert(stock(&g.p, id) == 99 && inPantry(&g.p, id) == 3);
+        assert(!transferStock(&g.p, id, true, false));
+    }
+    assert(!transferStock(&g.p, 53, false, true));
+    assert(writeSave(g.slot, &g.p) && load(g.slot, &restored) == SLOT_READY);
+    for (int i = 0; i < ngoods; i++)
+        assert(stock(&restored, goods[i].id) == 99 && inPantry(&restored, goods[i].id) == 3);
 }
 void journalChecks(void);
 void reachChecks(void);

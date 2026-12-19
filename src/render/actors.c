@@ -93,7 +93,30 @@ void scene(Game *g) {
         pitch = .25;
         facing = (g->showBack ? 0 : PI) - .44f;
     }
+    if (g->page == DRESSING) {
+        eye = (V){1.14, 1.74, -2.68};
+        p.x = p.z = gy = 0;
+        yaw = 0;
+        pitch = .25;
+        facing = (g->showBack ? 0 : PI) - .44f;
+    }
     bool portrait = portraitCamera(g);
+    if (g->page == WEAVING) {
+        portrait = true;
+        if (g->row == 0) {
+            eye = (V){0, 2.54, -4.336};
+            yaw = 0;
+            pitch = .253;
+        } else if (g->row == 1) {
+            eye = (V){0, 1.69, 1.01};
+            yaw = 0;
+            pitch = .167;
+        } else {
+            eye = (V){2.57, 1.736, 2.55};
+            yaw = 0;
+            pitch = .541;
+        }
+    }
     if (g->page == ANGLING) {
         portrait = true;
         fishingScene(g);
@@ -110,7 +133,8 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
-        if (g->page == ANGLING && i == FISH)
+        if (g->page == WEAVING || g->page == DRESSING || i == LOOM ||
+            (g->page == ANGLING && i == FISH))
             continue;
         if (i < TRACK) {
             float d = dist(x - eye.x, z - eye.z);
@@ -203,25 +227,8 @@ void scene(Game *g) {
         limb((V){g->fromX, gy + 1.2, g->fromZ},
              (V){g->boltX, surface(a, g->boltX, g->boltZ) + 1, g->boltZ}, .08, .045, 5,
              g->attackId == BOW ? 0xffda72 : 0x74ffff);
-    if (a == HOME) {
-        bool fest = p.flags & DECOR;
-        for (int j = -1; j <= 1; j += 2) {
-            for (int k = 0; k < 4; k++) {
-                float u = 1.4f + k * .84;
-                if (fest)
-                    lantern(j * u, 0, 4.35, true);
-                else {
-                    taper(j * u, 0, 4.35, .22, .34, .69, 6, 0xc26d41);
-                    taper(j * u, .69, 4.35, .44, .13, .67, 6, 0x88b148);
-                    diamond(j * u, 1.19, 4.35, 0xff9a91);
-                }
-            }
-            box3(j * 2.4, 2.9, 4.87, 1.1, 1.36, .07, fest ? 0xa13741 : 0x376674);
-            diamond(j * 2.4, 3.28, 4.7, 0xffce5a);
-        }
-        if (fest)
-            sparkle((V){0, 1.4, 4}, t, 2, 0xffce52);
-    }
+    if (a == HOME || a == INN)
+        furnishings(g);
     if (a == VAULT) {
         if (!(p.flags & HATCH)) {
             float bob = .045f * sinf(t * 2);

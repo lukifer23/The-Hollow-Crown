@@ -310,6 +310,8 @@ int main(int argc, char **argv) {
         } else
             fprintf(stderr, "Verified quest reward, dragon, home and stored tea after reload\n");
     }
+    if (g.page == DRESSING)
+        dress(&g, false);
     if (!bench && !shots && g.page != TITLE && g.page != CREATE && !writeSave(g.slot, &g.p))
         fprintf(stderr, "Exit save failed\n");
     detach();
