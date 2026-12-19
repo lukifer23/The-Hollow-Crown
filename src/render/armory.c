@@ -1,43 +1,6 @@
 #include "interface.h"
 #include "rig.h"
 
-// The bell tower roof. A low parapet leaves the weapon silhouette against
-// the mountains, with a brass footwork circle below it.
-static void roof(float t) {
-    taper(0, -.25, 0, 4.75, 4.82, .229, 24, 0x625963);
-    taper(0, -.03, 0, 2.88, 2.88, .021, 24, 0xdca455);
-    taper(0, -.011, 0, 2.8, 2.8, .012, 24, 0x594758);
-    taper(0, .001, 0, .742, .742, .012, 16, 0x3e3546);
-    for (int i = 0; i < 24; i++) {
-        float a = i * 2 * PI / 24;
-        float x = 4.19f * sinf(a), z = 4.19f * cosf(a);
-        if (z < -1.4f)
-            continue;
-        float b = a + 2 * PI / 24;
-        limb((V){x, .594, z}, (V){4.19f * sinf(b), .594f, 4.19f * cosf(b)}, .09, .09, 5, 0x615568);
-        taper(x, 0, z, .179, .123, .68, 6, 0x56485b);
-        taper(x, .68, z, .153, .094, .11, 6, 0xc4894a);
-    }
-    for (int s = -1; s <= 1; s += 2) {
-        float x = s * 3.51f, z = 1.98f;
-        taper(x, 0, z, .144, .056, 3.77, 6, 0x3b344a);
-        taper(x, 3.6, z, .145, 0, .426, 6, 0xffc86d);
-        limb((V){x - s * .096f, 3.32, z}, (V){x + s * 1.072f, 3.32, z}, .06, .059, 5, 0xd29a52);
-        Color flags[] = {0xaf3941, 0x6e2a3a, 0xe3bc71, 0x853342};
-        for (int i = 0; i < 7; i++) {
-            float a = .064f * sinf(t * 1.332f + .76f * i) * i;
-            float b = .064f * sinf(t * 1.332f + .76f * (i + 1)) * (i + 1);
-            float y = 3.33f - i * .31f;
-            V l = {x + s * .167f, y, z + a}, r = {x + s * .95f, y, z + a};
-            V ll = {l.x, y - .31f, z + b}, rr = {r.x, y - .31f, z + b};
-            if (i == 6)
-                tri(l, r, (V){x + s * .597f, y - .53f, z + b}, flags[2]);
-            else
-                quad(l, r, rr, ll, flags[i == 1 || i == 5 ? 2 : i < 3 ? 1 : 0]);
-        }
-    }
-}
-
 void demonstration(const Game *g) {
     yaw = 0;
     day = 1;
@@ -47,7 +10,8 @@ void demonstration(const Game *g) {
         eye.z = -5.247f;
         eye.y = 1.969f;
     }
-    roof(g->poseTime * DT);
+    trainingGround(true);
+    trainingMotion(g);
     Game actor = *g;
     int f = g->lesson.form, age = g->lesson.time / 3;
     bool parry = f == FORMS;

@@ -29,6 +29,8 @@ void wildWalk(void);
 void countWalk(void);
 void riverWalk(void);
 void snowWalk(void);
+void sparWalk(void);
+void lessonChecks(void);
 void rideWalk(void);
 void roadsWalk(void);
 void recitalWalk(void);

@@ -4,10 +4,10 @@
 static void quests(Game *g) {
     Save *p = &g->p;
     static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK,  I_SHIELD, I_LEAF,
-                                             I_PAW,  I_SUN,  I_CROWN, I_SPARK};
+                                             I_PAW,  I_SUN,  I_CROWN, I_SPARK,  I_SHIELD};
     static const char *const names[QUEST_COUNT] = {
-        "Brindlewick", "Flood lantern", "Listening bell", "Old patrol", "Windmere",
-        "Wildlife",    "Bellwater",     "Counting House", "White Spine"};
+        "Brindlewick", "Flood lantern", "Listening bell", "Old patrol",  "Windmere",
+        "Wildlife",    "Bellwater",     "Counting House", "White Spine", "The High Watch"};
     int first = (g->row / 2) * 2;
     for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
         int x = 48 + (i - first) * 278;
@@ -198,9 +198,49 @@ static void valleyMap(Game *g) {
                         : "A   Follow quest        B   Journal");
 }
 
+static void disc(int x, int y, int r, Color c) {
+    for (int i = -r; i <= r; i++) {
+        int w = (int)sqrtf((float)(r * r - i * i));
+        rect(x - w, y + i, 2 * w + 1, 1, c, 255);
+    }
+}
+static void watchMap(const Game *g) {
+    panel(17, 16, 606, 448);
+    label(41, 33, 1, GOLD, "The High Watch");
+    label(411, 40, 0, TEAL, "Brindlewick");
+    rect(36, 75, 330, 330, 0x283e56, 255);
+    disc(201, 240, 146, 0x89757a);
+    disc(201, 240, 139, 0x504255);
+    disc(201, 219, 70, GOLD);
+    disc(201, 219, 66, 0x88543e);
+    label(47, 82, 0, CREAM, "N");
+    icon(187, 205, 28, I_SHIELD, GOLD);
+    icon(187, 356, 28, I_HOME, RUST);
+    icon(125, 311, 28, I_SUN, TEAL);
+    int x = 201 + 14 * g->p.x, y = 240 - 14 * g->p.z;
+    for (int i = 0; i <= 15; i++)
+        rect(x - 1 + sinf(g->p.yaw) * i, y - 1 - cosf(g->p.yaw) * i, 3, 3, CREAM, 255);
+    disc(x, y, 6, INK);
+    disc(x, y, 4, CREAM);
+    for (int i = 0; i < 3; i++) {
+        int ids[] = {I_SHIELD, I_SUN, I_HOME};
+        Color c[] = {GOLD, TEAL, RUST};
+        const char *name[] = {"Captain Clack", "Hourglass", "Stairs"};
+        icon(380, 91 + i * 42, 28, ids[i], c[i]);
+        label(416, 93 + i * 42, 0, c[i], "%s", name[i]);
+    }
+    label(384, 223, 0, CREAM, "White   You");
+    paragraph("Fire your bow outside the gold ring.", 384, 268, 215, MUTED);
+    if (g->p.bestBout)
+        label(384, 355, 0, TEAL, "Best    %.2f s", g->p.bestBout * DT);
+    label(-320, 420, 0, CREAM, "A   Continue        B   Journal");
+}
+
 void drawJournal(Game *g) {
     if (g->page == MAP) {
-        if (places[g->p.area].underground)
+        if (g->p.area == TRAINING)
+            watchMap(g);
+        else if (places[g->p.area].underground)
             underMap(g);
         else
             valleyMap(g);

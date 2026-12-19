@@ -37,6 +37,10 @@ Soundscape listenTo(const Game *g) {
         }
         if (runningCourse(p->riding))
             s.theme = M_POST;
+    } else if (a == TRAINING) {
+        s.theme = g->bout.running ? M_POST : M_ORCHARD;
+        s.wind = .67f;
+        s.birds = .44f;
     } else if (places[a].underground) {
         s.theme = a == LEDGER ? M_CLOCK : M_HUSH;
         s.room = .47f;

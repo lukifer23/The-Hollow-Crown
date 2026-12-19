@@ -33,6 +33,23 @@ Watch the copper marks on the ground. The gold line under your opponent's health
 
 Story difficulty gives you extra time to guard. Change the difficulty or aim assistance from Start, Settings. If Ivi brings you home, your pack comes too.
 
+## Fen's rooftop lesson
+
+Take the road east between the houses. The door under two red banners leads up to the High Watch. You can also track **The Feather Guard** in the journal. Captain Clack swings hard but her gloves are stuffed with pillows. You won't lose health here.
+
+![Captain Clack raises her glove](shots/clack.png)
+
+The four marks below the Captain's name show how you're doing. The next one to try is gold. Finish any lesson and its mark turns blue.
+
+* **Blade** — Step within three metres with Sunsteel and hold X until the third swing lands.
+* **Guard** — Watch for the raised glove. Hold L1 to block or dodge with B just before it comes down.
+* **Bow** — Make sure your boots are outside the big gold circle as you fire with R2.
+* **Magic** — Aim at the red target on the Captain's chest and press R1.
+
+Each feather gives practice in that skill. Earn all four for 30 XP and 12 coins. Want to try again? Turn the hourglass by the steps. For the timed guard feather, tap L1 just as the gold line fills, then tap X as soon as the bell rings. Your best time is on the rooftop map. Turn the glass again to stop, or use the south stairs to return to town. You keep your feathers when you leave. A timed run starts fresh after a reload.
+
+[Watch a traveler earn all four feathers and try a rematch](shots/spar.mp4)
+
 ## Working at the forge
 
 After getting your weapons, visit Talla again. Take along some coins and sky glass. Vico sells glass, or look for it on the old roads.

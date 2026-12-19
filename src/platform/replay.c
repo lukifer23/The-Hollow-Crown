@@ -55,6 +55,10 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&
                s.windSites == p->windSites && s.fallsSites == p->fallsSites;
+    if (!strcmp(name, "spar"))
+        return s.area == FIELD && s.gold == 12 && s.xp == 35 && s.flags == ARMED && s.hp == 100 &&
+               p->hp == 100 && s.badges == GRADUATED && s.badges == p->badges && s.bestBout > 0 &&
+               s.bestBout == p->bestBout && completed(&s, Q_FEN) && !g->bout.running;
     if (!strcmp(name, "snow"))
         return s.area == WINDMERE && s.snow == (MET_YARA | WOKE_RIME | RANG_GONG) &&
                s.suns == SUNS_ALL && s.xp == 64 && s.snow == p->snow && s.suns == p->suns &&

@@ -76,3 +76,15 @@ for a,b in (("steel","ash"),("ash","glass"),("steel","glass")):
 for a,b in (("sun10","sun14"),("draw7","draw17"),("cast9","cast16")):
     assert difference(a,b,(227,128,438,363))>3000,(a,b)
 print("PASS distinct gear, sword swing, bow draw and spell release")
+
+spar=capture(("high","stretch","timer","record"),route="build/spar.txt",
+             index="build/spar-points.txt",verify=True)
+for name,crop in (("high",(295,185,345,229)), ("stretch",(285,182,330,229))):
+    data=iter(spar[name].crop(crop).tobytes())
+    assert sum(r>162 and r>1.85*g and b<85 for r,g,b in zip(data,data,data))>125,name+" missing target"
+# Count red glove pixels above the target and the gold clock numerals.
+data=iter(spar["stretch"].crop((339,134,383,178)).tobytes())
+assert sum(r>127 and r>1.9*g and b<96 for r,g,b in zip(data,data,data))>150
+data=iter(spar["timer"].crop((449,309,619,344)).tobytes())
+assert sum(r>188 and g>126 and b<147 for r,g,b in zip(data,data,data))>185
+print("PASS Captain Clack, visible wind-up and unobstructed rematch clock")

@@ -182,6 +182,8 @@ void house(int index) {
     }
     shingles((Wall){x, y, z, north ? 0 : 1, north ? -1 : 0, north ? w : d}, north ? d : w, h, peak,
              b.roof);
+    if (index == 5)
+        watchHouse(x, y, z - d);
     float top = y + h + peak + .7f;
     x += w * .63f;
     z += .6f;

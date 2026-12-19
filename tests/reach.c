@@ -90,8 +90,9 @@ void reachChecks(void) {
     flood(WINDMERE, 12);
     flood(BELLWATER, 12);
     flood(LEDGER, -11);
-    flood(SPINE,-20);
+    flood(SPINE, -20);
     flood(VAULT, -10);
+    flood(TRAINING, -5);
     flood(HOME, -2);
     flood(INN, -2);
     flood(HUSH, -10);

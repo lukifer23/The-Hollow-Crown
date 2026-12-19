@@ -1,0 +1,186 @@
+#include "interface.h"
+
+// The same brass practice circle appears at two scales. On the High Watch
+// its outer edge is exactly the minimum shooting distance for the bow.
+static V spoke(float a, float r, float y, float z) {
+    return (V){sinf(a) * r, y, z + cosf(a) * r};
+}
+
+static void inlay(float radius, float z) {
+    const Color boards[] = {0x6b5153, 0x735957, 0x7b6058, 0x775655, 0x795b54};
+    const Color border[] = {0xc68940, 0xffdb77, 0x273f51, 0x3d5860, 0xe5a451};
+    const float cuts[] = {1, .991f, .96f, .93f, .869f, .851f};
+    for (int i = 0; i < 48; i++) {
+        float a = i * PI / 24, b = (i + 1) * PI / 24;
+        for (int j = 0; j < COUNT(border); j++) {
+            float r = radius * cuts[j], l = radius * cuts[j + 1];
+            quad(spoke(a, l, .003, z), spoke(a, r, .003, z), spoke(b, r, .003, z),
+                 spoke(b, l, .003, z), j == 3 && i % 2 ? 0x334957 : border[j]);
+        }
+        if (i % 2) {
+            float mid = (a + b) * .5f;
+            quad(spoke(a, radius * .897f, .014, z), spoke(mid, radius * .857f, .014, z),
+                 spoke(b, radius * .897f, .014, z), spoke(mid, radius * .921f, .014, z), 0xd79a4a);
+        }
+        float r = radius * .851f;
+        tri(spoke(a, r, .003, z), spoke(b, r, .003, z), (V){0, .003, z}, boards[(i / 2) % 5]);
+        if (i % 3 == 0) {
+            float d = i % 6 ? .411f : .674f;
+            V left = spoke(a - .147f, radius * .219f, .013, z),
+              right = spoke(a + .147f, radius * .219f, .013, z),
+              tip = spoke(a, d * radius, .013, z), mid = spoke(a, .187f * radius, .013, z);
+            tri(left, tip, mid, 0xba7846);
+            tri(mid, tip, right, 0x99593f);
+        }
+    }
+    taper(0, .005, z, radius * .217f, radius * .217f, .009, 24, 0xaf7541);
+    taper(0, .014, z, radius * .196f, radius * .196f, .008, 24, 0x392d3a);
+}
+
+static void parapet(float r, int n, bool half) {
+    for (int i = 0; i < n; i++) {
+        float a = i * 2 * PI / n, b = (i + 1) * 2 * PI / n;
+        V p = spoke(a, r, .617f, 0), q = spoke(b, r, .617f, 0);
+        if (half && p.z < -1.4f)
+            continue;
+        limb(p, q, .096, .094, 5, 0x665068);
+        taper(p.x, -.037, p.z, .202, .14, .757, 6, 0x50455b);
+        taper(p.x, .72, p.z, .166, .109, .115, 6, 0xc48a48);
+        if (!half) {
+            limb(spoke(a, r, .18f, 0), spoke(b, r, .18f, 0), .216, .216, 5, 0x564c61);
+            if (i % 4 == 0) {
+                taper(p.x, .836, p.z, .127, .081, .227, 6, 0xffbc4a);
+                taper(p.x, 1.063, p.z, .147, 0, .221, 6, 0x883337);
+            }
+        }
+    }
+}
+
+void trainingGround(bool small) {
+    float radius = small ? 4.82f : 10.93f;
+    taper(0, -.46, 0, radius - .12f, radius, .435, 32, 0x423745);
+    int n = small ? 24 : 32;
+    for (int i = 0; i < n; i++) {
+        float a = (i + .009f) * 2 * PI / n, b = (i + .991f) * 2 * PI / n;
+        Color stone[] = {0x6a6070, 0x736876, 0x655969, 0x665d6c, 0x726572};
+        tri((V){0, -.012, 0}, spoke(a, radius, -.012, 0), spoke(b, radius, -.012, 0), stone[i % 5]);
+        if (!small) {
+            quad(spoke(a, 9.83f, -.003, 0), spoke(a, 9.49f, -.003, 0), spoke(b, 9.49f, -.003, 0),
+                 spoke(b, 9.83f, -.003, 0), i % 2 ? 0x50465c : 0x3b364b);
+            tri(spoke(a, 9.38f, -.003, 0), spoke((a + b) * .5f, 8.45f, -.003, 0),
+                spoke(b, 9.38f, -.003, 0), 0x89737b);
+        }
+    }
+    parapet(small ? 4.19f : 10.45f, n, small);
+    inlay(small ? 2.88f : BOW_RING, small ? 0 : encounters[CAPTAIN].z);
+    if (small)
+        return;
+    // Brindlewick and the chimneys of the imperial aqueduct below the rail.
+    for (int i = 0; i < 36; i++) {
+        float a = i * PI / 18;
+        V p = spoke(a, 27 + 8 * sinf(7 * a), -16, 0);
+        float h = 13.4f + 2.28f * cosf(5 * a) + 1.6f * cosf(13 * a);
+        bool tower = i % 5 == 1;
+        if (tower)
+            h += 3.4f;
+        taper(p.x, p.y, p.z, 3.17, 2.31, h, tower ? 8 : 5, 0xa5837b);
+        taper(p.x, p.y + h, p.z, 2.98, 1.66, 1.46, 6, i % 3 ? 0x854452 : 0x3f536c);
+        taper(p.x, p.y + h + 1.46f, p.z, 1.66, 0, tower ? 5.56 : 1.62, 6,
+              i % 3 ? 0x9d5351 : 0x446075);
+        if (tower)
+            taper(p.x, p.y + h + 6.75f, p.z, .21, 0, 1.66, 5, 0xfbc865);
+    }
+    // Stairwell grips and stripes at the south parapet.
+    for (int i = 0; i < 6; i++)
+        box3(0, -.008, -8.71f - .253f * i, 1.065, .026, .103, i % 2 ? 0x51363b : 0x875441);
+    for (int s = -1; s <= 1; s += 2) {
+        float x = s * 1.143f;
+        taper(x, 0, -8.73, .132, .087, .716, 6, 0x693a3f);
+        limb((V){x, .718f, -8.73f}, (V){x, .961, -10.34f}, .102, .092, 6, 0xe8a549);
+    }
+}
+static void pedestal(float x, float z) {
+    taper(x, -.015, z, .611, .478, .149, 8, 0x41364a);
+    taper(x, .134, z, .49, .236, .435, 8, 0x254862);
+    taper(x, .57, z, .296, .447, .139, 8, 0xd58235);
+    taper(x, .709, z, .45, .429, .096, 8, 0x5e2a37);
+    taper(x, 1.81, z, .462, .451, .113, 8, 0x6d3533);
+    taper(x, 1.923, z, .474, .294, .079, 8, 0xf2ad48);
+    for (int s = -1; s <= 1; s += 2)
+        for (int j = -1; j <= 1; j += 2)
+            taper(x + s * .301f, .798f, z + j * .244f, .046, .054, 1.023, 5, 0xffcb65);
+}
+
+static void banner(float x, float y, float z, int s, float t) {
+    taper(x, y, z, .144, .056, 3.77, 6, 0x3b344a);
+    taper(x, y + 3.6f, z, .145, 0, .426, 6, 0xffc86d);
+    limb((V){x - s * .096f, y + 3.32f, z}, (V){x + s * 1.072f, y + 3.32f, z}, .06, .059, 5,
+         0xd29a52);
+    for (int i = 0; i < 7; i++) {
+        float a = .064f * sinf(t * 1.332f + .76f * i) * i;
+        float b = .064f * sinf(t * 1.332f + .76f * (i + 1)) * (i + 1);
+        float h = y + 3.33f - i * .31f;
+        V l = {x + s * .167f, h, z + a}, r = {x + s * .95f, h, z + a};
+        V ll = {l.x, h - .31f, z + b}, rr = {r.x, h - .31f, z + b};
+        if (i == 6)
+            tri(l, r, (V){x + s * .555f, h - .53f, z + b}, 0xfbc478);
+        else
+            quad(l, r, rr, ll, i == 1 || i == 5 ? 0xffce70 : i < 3 ? 0x8b283e : 0xbc3340);
+        if (i == 3) {
+            float mid = x + s * .559f;
+            V u = {mid, h + .22f, z + a - .025f}, v = {mid, h - .541f, z + b - .025f};
+            quad(u, (V){mid - .229f, h - .15f, z + (a + b) * .5f - .026f}, v,
+                 (V){mid + .229f, h - .15f, z + (a + b) * .5f - .026f}, 0xffe6a4);
+        }
+    }
+}
+
+void watchHouse(float x, float y, float z) {
+    for (int s = -1; s <= 1; s += 2)
+        banner(x + s * 1.36f, y + .967f, z - .505f, s, 0);
+    limb((V){x, y + 3.198f, z}, (V){x, y + 3.198f, z - .32f}, .542, .465, 10, 0xd18c40);
+    limb((V){x, y + 3.198f, z - .32f}, (V){x, y + 3.198f, z - .37f}, .384, .384, 10, 0x374661);
+    for (int s = -1; s <= 1; s += 2) {
+        float u = x + s * .177f;
+        limb((V){u, y + 3.219f, z - .36f}, (V){u, y + 3.219f, z - .397f}, .148, .155, 7, 0xffdf85);
+        tri((V){u - s * .114f, y + 3.247f, z - .397f}, (V){u + s * .224f, y + 3.524f, z - .39f},
+            (V){u + s * .073f, y + 3.235f, z - .405f}, 0xffbf53);
+    }
+    tri((V){x - .091f, y + 3.123f, z - .397f}, (V){x + .091f, y + 3.123f, z - .397f},
+        (V){x, y + 2.977f, z - .394f}, 0xe77b37);
+}
+
+void trainingMotion(const Game *g) {
+    float t = g->poseTime * DT;
+    for (int s = -1; s <= 1; s += 2) {
+        if (g->page == MOVES) {
+            banner(s * 3.51f, 0, 1.98f, s, t);
+            continue;
+        }
+        for (int k = -1; k <= 1; k += 2) {
+            float x = s * (k < 0 ? 1.51f : 5.64f), z = k < 0 ? -10.41f : 8.914f;
+            if (dist(eye.x - x, eye.z - z) > 2.f && inView(x, z, 1.6f))
+                banner(x, 0, z, s, t + s);
+        }
+    }
+    if (g->page == MOVES)
+        return;
+    float x = sites[HOURGLASS].x, z = sites[HOURGLASS].z;
+    if (!inView(x, z, .62f))
+        return;
+    float dx = g->p.x - eye.x, dz = g->p.z - eye.z, d = dist(dx, dz);
+    if (d > 1.f && (x - g->p.x) * dx + (z - g->p.z) * dz < 0 &&
+        fabsf((x - eye.x) * dz - (z - eye.z) * dx) < .893f * d)
+        return;
+    pedestal(x, z);
+    Color sand = g->bout.running ? 0x65faff : 0xffcf51;
+    taper(x, .817, z, .31, .028, .483, 9, 0x5dacc0);
+    taper(x, 1.3, z, .028, .31, .487, 9, 0x74c0ce);
+    float pulse = g->bout.running ? .5f + .48f * sinf(t * 3.21f) : .155f;
+    taper(x, .817, z, .333, .338f - .26f * pulse, .476f * pulse, 9, sand);
+    taper(x, 1.3, z, .029, .325f - .264f * pulse, .482f * (1 - pulse), 9, sand);
+    if (g->bout.running)
+        for (int i = 0; i < 4; i++)
+            taper(x, 1.24f - .391f * fmodf(i * .25f + t * 2, 1), z + .087f, .036, 0, .079, 4,
+                  0xffffff);
+}

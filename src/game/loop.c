@@ -41,6 +41,7 @@ void resume(Game *g, Save p) {
                 .invul = 90,
                 .fight.focus = -1};
     populate(g);
+    resetCoach(g);
     placeWildlife(g);
     g->target = nearest(g);
     follow(g);

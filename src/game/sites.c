@@ -9,7 +9,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", 59, 59, false},
                              [WINDMERE] = {"Windmere", 59, 59, false},
                              [BELLWATER] = {"Bellwater Falls", 59, 59, false},
                              [LEDGER] = {"The Counting House", 15, 15, true},
-                             [SPINE] = {"The White Spine", 59, 59, false}};
+                             [SPINE] = {"The White Spine", 59, 59, false},
+                             [TRAINING] = {"The High Watch", 11, 11, false}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -32,8 +33,8 @@ const Site sites[SITES] = {
               "The old clocks start at night. Moon first, then one last star. Only then does the "
               "sun rise."},
     [GUARD] = {FIELD, 2, 22, 0x406984, "Fen  /  Guard",
-               "When stone turns red, move! Hold L1 to guard or dodge sideways. Your staff can "
-               "reach across a clearing."},
+               "See the two banners on the red house? Climb the stairs to practice with "
+               "the Captain. Her gloves are full of feathers."},
     [HEALER] = {FIELD, -6, 10, 0x358574, "Ivi  /  Healer",
                 "There. As good as new. I kept a lamp lit for three hundred winters. Today I "
                 "planted a pear tree."},
@@ -163,7 +164,10 @@ const Site sites[SITES] = {
     [GONG] = {SPINE, -33, 30, 0xf8a977, "The signal gong",
               "In a whiteout, ring twice. A dragon will hear."},
     [WIND_SHELTER] = {SPINE, 25, 1, 0xffe0a8, "Rest by the stove",
-                      "Someone has left a pair of tiny, knitted wings to dry here."}};
+                      "Someone has left a pair of tiny, knitted wings to dry here."},
+    [WATCH_DOOR] = {FIELD, 17, 13.24f, 0xf7c463, "Climb to the High Watch", ""},
+    [WATCH_EXIT] = {TRAINING, 0, -9.26f, 0xffd979, "Back to Brindlewick", ""},
+    [HOURGLASS] = {TRAINING, -4.4f, -6.1f, 0x6ceced, "Turn the hourglass", ""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA};

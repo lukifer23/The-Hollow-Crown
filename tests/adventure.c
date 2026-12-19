@@ -408,6 +408,7 @@ static void unit(void) {
     reachChecks();
     combatChecks();
     fencingChecks();
+    lessonChecks();
     recitalChecks();
     marketChecks();
     fishingChecks();
@@ -458,6 +459,8 @@ int main(int argc, char **argv) {
         riverWalk();
     else if (!strcmp(argv[2], "snow"))
         snowWalk();
+    else if (!strcmp(argv[2], "spar"))
+        sparWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

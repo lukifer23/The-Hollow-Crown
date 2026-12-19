@@ -15,7 +15,7 @@ const char *questTitle(int i) {
         [Q_SCORE] = "A Song for the Mountain",   [Q_ROAD] = "The Last Patrol",
         [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi",
         [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn",
-        [Q_RIME] = "Three Little Suns"};
+        [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns"};
     return titles[i];
 }
 
@@ -74,6 +74,13 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == TRAINING && quest != Q_FEN)
+        return "Use the stairs under the twin red banners on the south rim.";
+    if (quest == Q_FEN && p->area == FIELD && p->weapon)
+        return "Head east along the old road between the houses. At the red roof with two flags, "
+               "look for a door facing south.";
+    if (quest == Q_FEN && (p->area == TRAINING || p->area == FIELD))
+        return watchChapter(p)->hint;
     if (p->area == LEDGER)
         return quest == Q_LEDGER ? ledgerChapter(p)->hint
                                  : "Ride a ferry to the central square and take the south walkway "
@@ -242,6 +249,8 @@ bool waypoint(const Game *g, Point *to) {
     else if (id == -6) {
         int k = traceLight(p->mirrors).target;
         *to = (Point){sites[k].x, sites[k].z};
+    } else if (id == COACH_TARGET) {
+        *to = (Point){g->enemy[CAPTAIN].x, g->enemy[CAPTAIN].z};
     } else if (id == -2 || id == -7 || id == -8 || id == -9) {
         const Enemy *foe = g->enemy + (id == -2   ? ROAD_HOUND
                                        : id == -7 ? BRASS_KEEPER
@@ -321,7 +330,7 @@ void journalInput(Game *g, Cmd c) {
     }
     int d = !!(h & DOWN) - !!(h & UP);
     if (g->page == MAP) {
-        if (places[g->p.area].underground) {
+        if (places[g->p.area].underground || g->p.area == TRAINING) {
             if (h & B) {
                 g->page = BOOK;
                 g->row = g->p.tracked;

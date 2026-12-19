@@ -93,7 +93,9 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(181, iceStop, 81)          \
     F(182, suns, 7)              \
     F(183, snow, 7)               \
-    F(190, features, FEATURES - 1)
+    F(190, features, FEATURES - 1) \
+    F(191, badges, 15)             \
+    F(192, bestBout, 359999)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

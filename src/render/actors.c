@@ -129,7 +129,9 @@ void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
     float t = g->tick * DT, gy = surface(a, p.x, p.z);
-    day = !outside(a) ? 1 : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
+    day = !outside(a) && a != TRAINING
+              ? 1
+              : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     yaw = p.yaw;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
@@ -236,10 +238,11 @@ void scene(Game *g) {
             continue;
         if (g->page == SKATING)
             continue;
-        if (i == TIDE_STAIR || i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {
+        if (i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
+            i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {
             if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 2.7f)
-                diamond(x, y + 1.57f, z, b.color);
+                diamond(x, y + (i == HOURGLASS ? 2.15f : 1.57f), z, b.color);
             continue;
         }
         if (i >= WEST_DOCK && i <= DIADEM) {
@@ -354,6 +357,8 @@ void scene(Game *g) {
         postRoad(g, t);
     if ((!portrait || sketch) && outside(a) && g->page != TITLE && g->page != CREATE)
         showWildlife(g);
+    if (a == TRAINING)
+        trainingMotion(g);
     foes(g);
     if (a == HOME || a == INN)
         furnishings(g);

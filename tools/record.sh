@@ -5,7 +5,7 @@ route=${ROUTE:-adventure}
 verify=()
 case "$route" in
     adventure) verify=(--verify-story); file=First-Light;;
-    roads|river|snow) verify=("--verify-$route"); file=$route;;
+    roads|river|snow|spar) verify=("--verify-$route"); file=$route;;
     village|lamp|hunt|score|ride|wild) file=$route;;
     *) echo "Unknown ROUTE $route" >&2; exit 2;;
 esac

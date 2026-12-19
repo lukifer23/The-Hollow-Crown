@@ -76,6 +76,7 @@ enum {
     Q_RIVER = 6,
     Q_LEDGER = 7,
     Q_RIME = 8,
+    Q_FEN = 9,
     QUEST_COUNT
 };
 enum {
@@ -111,6 +112,7 @@ enum {
     BELLWATER = 8,
     LEDGER = 9,
     SPINE = 10,
+    TRAINING = 11,
     AREAS
 };
 typedef struct {
@@ -216,6 +218,9 @@ enum {
     AERIE,
     GONG,
     WIND_SHELTER,
+    WATCH_DOOR,
+    WATCH_EXIT,
+    HOURGLASS,
     SITES
 };
 typedef struct {
@@ -364,6 +369,7 @@ typedef struct {
     Settings opt;
     Enemy enemy[ENCOUNTERS];
     Fight fight;
+    Bout bout;
     float face, pitch, y, vy, walk, stride, energy, mana, dashX, dashZ;
     int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId,
         sound, notice, saved, tick, moving, save, quit;
@@ -427,6 +433,13 @@ void attackStep(Game *g, Cmd c);
 void moveGuide(Game *g, Cmd c);
 void strike(Game *g, int enemy, int id, int amount);
 bool combat(Game *g, Cmd c);
+const Chapter *watchChapter(const Save *p);
+const Task *watchTask(const Game *g, int quest);
+void visitWatch(Game *g, int site);
+void resetCoach(Game *g);
+void coaching(Game *g);
+void onLesson(Game *g, int mark);
+int nextExercise(const Game *g);
 void advanceEnemy(Game *g, int n);
 void hurt(Game *g, int n, bool pulse);
 void fire(Game *g, int n, int weapon, float x, float z, float yaw, float reach, int power);

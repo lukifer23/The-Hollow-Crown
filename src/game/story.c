@@ -40,6 +40,7 @@ void enter(Game *g, int area, float x, float z) {
     g->p.area = area;
     g->pin = 0;
     g->fight = (Fight){.focus = -1};
+    resetCoach(g);
     g->tile = -1;
     g->notice = g->skillTimer = g->foundTimer = 0;
     g->p.x = x;
@@ -107,6 +108,11 @@ void interact(Game *g, int i) {
             return;
     }
     switch (i) {
+    case WATCH_DOOR:
+    case WATCH_EXIT:
+    case HOURGLASS:
+        visitWatch(g, i);
+        return;
     case SAGE:
     case PIP:
     case GUARD:

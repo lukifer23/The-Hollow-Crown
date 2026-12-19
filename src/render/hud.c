@@ -159,7 +159,7 @@ static void hudPlay(Game *g) {
         else
             label(390, 59, 0, CREAM, "No time limit");
     }
-    if (g->skillTimer || g->foundTimer) {
+    if ((g->skillTimer || g->foundTimer) && !(p.area == TRAINING && g->target >= 0 && g->notice)) {
         bool up = g->skillTimer > 0;
         rect(14, 341, 292, 36, INK, 218);
         icon(21, 346, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
@@ -181,6 +181,8 @@ static void hudPlay(Game *g) {
         panel(124, 401, 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                                                                          : sites[g->target].name;
+        if (g->target == HOURGLASS && g->bout.running)
+            action = "Stop rematch";
         if (p.area == LEDGER && (p.ledger & WEIGHED) &&
             (g->target == WEST_BELL || g->target == EAST_BELL))
             action = "Listen to the bell";
@@ -389,6 +391,8 @@ void hud(Game *g) {
     if (g->notice &&
         ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
+        if (g->page == PLAY && p.area == TRAINING)
+            y = g->target < 0 ? 426 : 355;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }

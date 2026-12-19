@@ -1,9 +1,15 @@
 #pragma once
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
-enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, SPECIES };
+enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
-enum { ROAD_HOUND, BRASS_KEEPER, CACHE_STONE, WOOD_MOTH, ENCOUNTERS };
+enum { ROAD_HOUND, BRASS_KEEPER, CACHE_STONE, WOOD_MOTH, CAPTAIN, ENCOUNTERS };
+enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };
+typedef struct {
+    int ticks, marks;
+    bool running, evaded;
+} Bout;
+enum { COACH_TARGET = -13, BOW_RING = 5 };
 enum { PROJECTILES = 16, IMPACTS = 12 };
 typedef struct {
     const char *name;
@@ -29,6 +35,7 @@ typedef struct {
 typedef struct {
     int owner, weapon, damage;
     float x, z, dx, dz, left, launch, rise;
+    bool outsideRing;
 } Missile;
 typedef struct {
     int life, strength;

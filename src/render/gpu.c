@@ -25,14 +25,15 @@
     F(GetShaderPrecisionFormat)                                                                    \
     F(GetError)                                                                                    \
     F(GenBuffers)                                                                                  \
-    F(BindBuffer) F(BufferData) F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D)      \
-        F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D)             \
-            F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage)                         \
-                F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport) F(ClearColor)     \
-                    F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray)                       \
-                        F(DisableVertexAttribArray) F(VertexAttribPointer) F(DrawArrays)           \
-                            F(BlendFunc) F(ReadPixels) F(DeleteProgram) F(DeleteBuffers)           \
-                                F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
+    F(BindBuffer)                                                                                  \
+    F(BufferData)                                                                                  \
+    F(GenerateMipmap) F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri)                 \
+        F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers)          \
+            F(BindRenderbuffer) F(RenderbufferStorage) F(FramebufferRenderbuffer)                  \
+                F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable) F(Disable)  \
+                    F(EnableVertexAttribArray) F(DisableVertexAttribArray) F(VertexAttribPointer)  \
+                        F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram) F(DeleteBuffers) \
+                            F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
 extern unsigned char sky[], sheet[], pigments[], windowView[];
@@ -376,7 +377,7 @@ static void cameraUniforms(GLuint id, int a) {
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
-    bool room = !outside(a);
+    bool room = !outside(a) && a != TRAINING;
     if (a == SPINE) {
         Uniform4f(GetUniformLocation(id, "fog"), .706f * f, .827f * f, .973f * f, 89);
         return;
@@ -448,6 +449,8 @@ bool frame(Game *g) {
         g = &preview;
     }
     int a = g->p.area, w = resolution[g->opt.res];
+    if (a == TRAINING && !fitting && g->page != MOVES)
+        lensShift = .285f * g->view.lift;
     if (outside(a) && loaded != a && !changeLandscape(a))
         return false;
     if (w != width)
@@ -464,7 +467,7 @@ bool frame(Game *g) {
     if (fitting) {
         sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
         flush(windowTex, 0);
-    } else if (outside(a) || g->page == MOVES) {
+    } else if (outside(a) || a == TRAINING || g->page == MOVES) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .263f + pitch * .60f, .21, .806,
                shade(0xffffff, .35f + day * .65f), 255);
         flush(skytex, 0);
@@ -519,7 +522,7 @@ bool frame(Game *g) {
             stats.cells++;
         }
     } else
-        cameraUniforms(worldP, a);
+        cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     if (printCount) {
         cameraUniforms(facesP, a);

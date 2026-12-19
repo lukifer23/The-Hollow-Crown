@@ -21,7 +21,9 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                        cosf(yaw),
                        reach,
                        w ? w->release : 0,
-                       w ? w->height - 1.23f + g->y : 0};
+                       w ? w->height - 1.23f + g->y : 0,
+                       g->p.area == TRAINING &&
+                           dist(x - g->enemy[CAPTAIN].x, z - g->enemy[CAPTAIN].z) >= BOW_RING};
         g->sound = weaponId == BOW ? LOOSE : MAGIC;
         return;
     }
@@ -36,6 +38,18 @@ void strike(Game *g, int n, int id, int amount) {
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
+    if (n == CAPTAIN) {
+        e->flash = 10;
+        impact(g, e->x, e->z, 1.18f, 0xffdc64, 1);
+        g->sound = STEEL;
+        if (id == SWORD && f->action.form == SUNFALL)
+            onLesson(g, CUT_MARK);
+        if (id == SWORD && f->action.form == RIPOSTE)
+            onLesson(g, GUARD_MARK);
+        if (id == STAFF)
+            onLesson(g, SPARK_MARK);
+        return;
+    }
     e->hp -= amount;
     e->flash = 9;
     e->last = (Point){g->p.x, g->p.z};
@@ -62,11 +76,14 @@ void strike(Game *g, int n, int id, int amount) {
 }
 
 void hurt(Game *g, int n, bool wave) {
-    if (g->invul || g->p.hp <= 0)
+    if ((g->invul && n != CAPTAIN) || g->p.hp <= 0)
         return;
     if (g->dodge || (wave && g->y >= .35f)) {
-        train(g, DEFENSE, 5);
         g->sound = CHIME;
+        if (n != CAPTAIN)
+            train(g, DEFENSE, 5);
+        else if (!g->bout.running)
+            onLesson(g, GUARD_MARK);
         return;
     }
     Enemy *e = g->enemy + n;
@@ -76,27 +93,34 @@ void hurt(Game *g, int n, bool wave) {
         e->stun = 60;
         e->wind = 0;
         e->state = RECOVER;
-        train(g, DEFENSE, 6);
+        if (n != CAPTAIN)
+            train(g, DEFENSE, 6);
         g->sound = BELL;
         impact(g, g->p.x, g->p.z, 1.06, 0x8ffff6, 2);
         g->invul = 28;
         g->fight.parry = 0;
         g->fight.action.counter = 50;
         note(g, "Perfect guard!   X   Counter");
+        if (n == CAPTAIN && !g->bout.running)
+            onLesson(g, GUARD_MARK);
         return;
     }
     if (g->shield) {
         loss /= 4;
         g->energy = fmaxf(0, g->energy - (12 - rank(&g->p, DEFENSE)));
-        train(g, DEFENSE, 4);
         g->sound = STEEL;
+        if (n != CAPTAIN)
+            train(g, DEFENSE, 4);
+        else if (!g->bout.running)
+            onLesson(g, GUARD_MARK);
         impact(g, g->p.x, g->p.z, 1.03, 0xffbd6b, 1);
     } else {
         float dx = g->p.x - e->x, dz = g->p.z - e->z;
         float k = .105f / fmaxf(.001f, dist(dx, dz));
-        for (int j = 0; j < 5; j++)
-            moveTraveler(g, dx * k, dz * k);
-        g->sound = HURT;
+        if (n != CAPTAIN)
+            for (int j = 0; j < 5; j++)
+                moveTraveler(g, dx * k, dz * k);
+        g->sound = n == CAPTAIN ? RUSTLE : HURT;
         g->fight.hurtTime = 17;
     }
     if (g->p.riding) {
@@ -133,6 +157,12 @@ static void projectileStep(Game *g, Missile *b, float length) {
             !clear(p->area, x, z, e->x, e->z))
             continue;
         strike(g, j, b->weapon, b->damage);
+        if (j == CAPTAIN && b->weapon == BOW) {
+            if (b->outsideRing)
+                onLesson(g, AIM_MARK);
+            else if (!(AIM_MARK & (g->bout.running ? g->bout.marks : p->badges)))
+                note(g, "Try an arrow outside the gold ring");
+        }
         b->left = 0;
         return;
     }
@@ -159,7 +189,7 @@ static void projectiles(Game *g) {
 }
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
-    if (!outside(p->area) && p->area != VAULT)
+    if (!outside(p->area) && p->area != VAULT && p->area != TRAINING)
         return true;
     Fight *f = &g->fight;
     if (f->impactTime)

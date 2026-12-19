@@ -77,7 +77,8 @@ void updateCamera(Game *g, bool snap) {
     // Raise the boom a little in close quarters. Small creatures and the
     // markings at their feet otherwise disappear behind the cloak.
     float lift = 0;
-    if (!g->opt.steady && g->fight.conflict && hostile(g, g->fight.focus)) {
+    if (!g->opt.steady && (g->fight.conflict || p->area == TRAINING) &&
+        hostile(g, g->fight.focus)) {
         const Enemy *e = &g->enemy[g->fight.focus];
         float d = dist(e->x - p->x, e->z - p->z);
         lift = clamp((9.f - d) * .25f, 0, 1);
@@ -98,6 +99,8 @@ void updateCamera(Game *g, bool snap) {
     float wanted = p->riding ? 5.85f : 4.45f;
     float slope = tanf(view->pitch);
     float shoulder = .115f + .163f * view->lift;
+    if (p->area == TRAINING && !g->opt.steady)
+        shoulder += .125f * view->lift;
     float dx = -s + shoulder * c, dz = -c - shoulder * s;
     float target = 0, bottom = baseY - .98f;
     for (int i = 1; i <= 27; i++) {
@@ -105,7 +108,8 @@ void updateCamera(Game *g, bool snap) {
         float x = p->x + dx * d, z = p->z + dz * d;
         float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
         if (cameraBlocked(p->area, x, z, y - h) ||
-            (!outside(p->area) && y > (places[p->area].underground ? 7.7f : 4.82f)))
+            (!outside(p->area) && p->area != TRAINING &&
+             y > (places[p->area].underground ? 7.7f : 4.82f)))
             break;
         // Keep the camera on the visible side of any tall change in grade.
         if (h > focus + slope * d + .15f)

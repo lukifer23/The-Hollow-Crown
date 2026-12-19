@@ -138,7 +138,8 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{SPINE, GONG, -33, 30, 1.38f, .6f, 3.14f},
+static const Fixture fixtures[] = {{TRAINING, HOURGLASS, -4.4f, -6.1f, .36f, 0, 1.73f},
+                                   {SPINE, GONG, -33, 30, 1.38f, .6f, 3.14f},
                                    {SPINE, WIND_SHELTER, 25, 1, .569f, .51f, 1.285f},
                                    {LEDGER, WEST_BELL, -12.45f, 0, 1.02f, 0, 4.86f},
                                    {LEDGER, EAST_BELL, 12.45f, 0, 1.02f, 0, 4.86f},
@@ -183,6 +184,8 @@ bool islandFloor(float x, float z, float r) {
 static bool blocked(int area, float x, float z, float r, float height, int except) {
     if (outside(area) && gateBlocked(area, x, z, r))
         return true;
+    if (area == TRAINING && height < 1.2f && dist(x, z) > 10.33f - r)
+        return true;
     if (!outside(area)) {
         if ((unsigned)area >= AREAS || fabsf(x) > places[area].width - r ||
             fabsf(z) > places[area].depth - r)
@@ -226,6 +229,8 @@ bool solid(int area, float x, float z, float r) {
     return blocked(area, x, z, r, 0, -2);
 }
 bool cameraBlocked(int area, float x, float z, float height) {
+    if (area == TRAINING && height > 1.25f)
+        return false;
     // The lower edge of the view can skim the top of the counter before the eye does.
     if (area == LEDGER && height < 1.92f && dist(x, z - .29f) < 1.24f)
         return true;

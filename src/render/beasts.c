@@ -167,6 +167,10 @@ static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise
 }
 
 void opponent(const Enemy *e, int kind, V pos, float t) {
+    if (kind == BRASS_OWL) {
+        coach(e, pos, t);
+        return;
+    }
     Rig r;
     buckle(&r, e, kind);
     Joint *p = r.pose;

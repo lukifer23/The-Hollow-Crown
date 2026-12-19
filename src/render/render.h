@@ -28,8 +28,11 @@ void scene(Game *g);
 static inline bool packView(const Game *g) {
     return g->page == BOOK && g->bookTab == PACK && g->p.weapon;
 }
+void watchHouse(float x, float y, float z);
+void trainingGround(bool small);
+void trainingMotion(const Game *g);
 void demonstration(const Game *g);
-void projectile(float ground,const Missile *b);
+void projectile(float ground, const Missile *b);
 static inline bool fittingRoom(const Game *g) {
     return g->page == CREATE || g->page == DRESSING || packView(g);
 }

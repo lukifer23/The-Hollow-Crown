@@ -132,8 +132,37 @@ void danger(const Game *g) {
                               : def->name;
     rect(211, 57, 218, 46, INK, 222);
     label(-320, 59, 0, e->wind ? GOLD : CREAM, "%s", message);
-    rect(222, 89, 196, 6, 0x523048, 255);
-    rect(222, 89, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
+    if (id == CAPTAIN) {
+        int marks = g->bout.running ? g->bout.marks : g->p.badges;
+        for (int j = 0; j < 4; j++) {
+            int bit = 1 << j;
+            rect(222 + j * 50, 89, 46, 6,
+                 (marks & bit)            ? TEAL
+                 : bit == nextExercise(g) ? GOLD
+                                          : 0x435168,
+                 255);
+        }
+        if (g->bout.running) {
+            int y = g->target >= 0 && g->notice ? 308 : 339;
+            rect(428, y, 194, 36, INK, 233);
+            label(-525, y + 6, 0, GOLD, "Time   %.2f s", g->bout.ticks * DT);
+        }
+        if (g->opt.guide && !g->notice && g->target < 0 && g->p.tracked == Q_FEN) {
+            int mark = nextExercise(g);
+            const char *tip = mark == CUT_MARK     ? "Step close and hold X for three swings"
+                              : mark == GUARD_MARK ? g->bout.running
+                                                         ? "Tap L1 just before the hit, then X"
+                                                         : "Hold L1 to block or tap B to dodge"
+                              : mark == AIM_MARK   ? "Step outside the gold ring and fire R2"
+                              : mark == SPARK_MARK ? "Aim at the Captain and cast with R1"
+                                                   : "South stairs   /   Hourglass to race";
+            rect(85, 426, 470, 38, INK, 218);
+            label(-320, 433, 0, CREAM, "%s", tip);
+        }
+    } else {
+        rect(222, 89, 196, 6, 0x523048, 255);
+        rect(222, 89, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
+    }
     const Fight *f = &g->fight;
     if (f->impactTime && f->lastTarget == id) {
         const char *name = forms[f->lastForm].name;
