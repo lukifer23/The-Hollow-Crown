@@ -1,0 +1,10 @@
+import csv, sys, statistics, math
+for path in sys.argv[1:]:
+    data=list(csv.DictReader(open(path)))
+    assert data and all(int(r['frame'])==i and r['save_ms'] is not None for i,r in enumerate(data))
+    print(path,'peak KiB',max(int(r['rss_kib']) for r in data),'peak save ms',max(float(r['save_ms']) for r in data))
+    for phase in ('first','transition','menu','play'):
+        rows=[r for r in data if r['phase']==phase]
+        if not rows: continue
+        times=sorted(float(r['ms']) for r in rows)
+        print(phase,len(rows),'median/p95/p99/worst',round(statistics.median(times),3),*(times[math.ceil(len(times)*p)-1] for p in (.95,.99,1)), 'median sim/draw/swap',*(round(statistics.median(float(r[k]) for r in rows),3) for k in ('sim','draw','swap')))

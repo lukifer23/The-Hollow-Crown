@@ -1,0 +1,122 @@
+#include "render.h"
+#include <stdlib.h>
+Color shade(Color c,float k){return ((int)fminf(255,(c>>16)*k)<<16)|((int)fminf(255,((c>>8)&255)*k)<<8)|(int)fminf(255,(c&255)*k);}
+void tri(V a,V b,V c,Color col){
+if(nv+3>COUNT(verts))abort();V pts[]={a,b,c};for(int i=0;i<3;i++)verts[nv++]=(Vertex){pts[i].x,pts[i].y,pts[i].z,col>>16,col>>8,col,255};}
+void quad(V a,V b,V c,V d,Color col){tri(a,b,c,col);tri(c,d,a,col);}
+void box3(float x,float y,float z,float w,float h,float d,Color c){
+V a={x-w,y,z-d},b={x+w,y,z-d},e={x+w,y,z+d},f={x-w,y,z+d};
+V A={x-w,y+h,z-d},B={x+w,y+h,z-d},E={x+w,y+h,z+d},F={x-w,y+h,z+d};
+quad(a,b,B,A,c);quad(b,e,E,B,shade(c,1.15));quad(f,a,A,F,shade(c,.68));quad(e,f,F,E,shade(c,.84));quad(A,B,E,F,shade(c,1.25));quad(a,b,e,f,shade(c,.55));}
+static V ring(V a,V u,V v,float s,float c,float r){return(V){a.x+r*(s*u.x+c*v.x),a.y+r*(s*u.y+c*v.y),a.z+r*(s*u.z+c*v.z)};}
+void limb(V a,V b,float r,float t,int n,Color col){
+float x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,h=dist(x,z),l=dist(h,y);if(l<.00001f)return;
+V u=h>.0001?(V){z/h,0,-x/h}:(V){1,0,0},v={y*u.z/l,(z*u.x-x*u.z)/l,-y*u.x/l};
+V p=ring(a,u,v,0,1,r),q=ring(b,u,v,0,1,t);
+for(int i=1;i<=n;i++){
+float s=sinf(i*2*PI/n),c=cosf(i*2*PI/n);
+V f=ring(a,u,v,s,c,r),g=ring(b,u,v,s,c,t);
+Color m=shade(col,.84f+.18f*s-.10f*c);
+tri(p,f,q,m);if(t){tri(q,f,g,m);tri(b,q,g,shade(col,1.18));}p=f;q=g;}}
+void taper(float x,float y,float z,float r,float top,float h,int n,Color c){limb((V){x,y,z},(V){x,y+h,z},r,top,n,c);}
+static unsigned seed;
+static float randf(void){seed=seed*1664525+1013904223;return (seed>>8)/16777216.f;}
+static V land(float x,float z){return(V){x,ground(x,z),z};}
+static void house(House b){
+float x=b.x,z=b.z,y=ground(x,z),w=b.w,d=b.d,h=y+b.h;
+Color beam=0x59383a;
+box3(x,y-1.6f,z,w,b.h+1.6f,d,0xe6b977);
+box3(x,y-1,z,w+.04,1.55,d+.04,0x685665);
+for(int j=-1;j<=1;j+=2){
+float u=x+w*j;
+box3(u,y-.5,z,.12,b.h+.6,d+.1,beam);
+box3(x,h-.18,z+j*d,w,.2,.12,beam);
+box3(x,y+.15,z+j*d,.76,2.28,.12,beam);
+box3(x,y+.15,z+j*(d+.12),.58,2.06,.04,0x995732);
+box3(x,y+.19,z+j*(d+.26),.94,.18,.35,0x92816b);
+for(int k=-1;k<=1;k+=2){
+float v=x+k*w*.63;
+box3(v,y+.92,z+j*d,.63,1.28,.1,beam);
+box3(v,y+1.05,z+j*(d+.11),.48,1,.04,0xffd370);
+box3(v,y+1,z+j*(d+.16),.06,1.16,.04,beam);
+box3(v,y+1.5,z+j*(d+.16),.55,.08,.04,beam);}
+tri((V){u,h,z-d},(V){u,h,z+d},(V){u,h+2.9,z},0xc68655);
+for(int k=0;k<3;k++){float m=j*(d+.6)/3;
+float a=z+m*k,e=z+m*(k+1),p=h+3.12-k,q=p-1.15;
+quad((V){x-w-.55,p,a},(V){x+w+.55,p,a},(V){x+w+.55,q,e},(V){x-w-.55,q,e},shade(b.roof,(1-.09*k)*(1+j*.09)));
+box3(x,q-.08,e,w+.59,.16,.12,shade(b.roof,.63));}}
+box3(x,h+3,z,w+.72,.28,.18,beam);
+box3(x+w*.63,h,z+.6,.41,3.75,.45,0x86574c);box3(x+w*.63,h+3.65,z+.6,.55,.34,.6,0x593943);}
+static void towers(void){
+float h=ground(8,69);
+taper(8,h-2,69,4.4,3.3,16,12,0x858299);
+for(int j=0;j<4;j++)taper(8,h+j*4,69,4.55-j*.24,4.48-j*.24,.55,12,0x545676);
+taper(8,h+13,69,3.5,4.3,1.3,12,0x66607c);
+for(int j=0;j<10;j++){
+float s=sinf(j*.6283),c=cosf(j*.6283);
+box3(8+3.65*s,h+14,69+3.65*c,.48,1.6,.55,0x817998);
+taper(8+3.7*s,h+9,69+3.7*c,.35,.28,2.4,5,0x56edea);}
+taper(8,h+14,69,2,0,7,8,0x36537a);taper(8,h+21,69,.28,0,3,5,0xffca5e);
+box3(8,h,65,1.36,3.5,.4,0x212138);
+for(int j=-1;j<=1;j+=2){box3(8+j*1.45,h,65,.22,4,.6,0x76fff9);
+box3(-3+j*1.2,0,1,.21,6,1.2,0x603736);}
+box3(-3,5.6,1,1.7,.5,1.55,0x48283b);
+taper(-3,6,1,2.65,.12,3,4,0x336578);
+taper(-3,8.9,1,.13,0,1.6,6,0xffcd4d);
+taper(-3,3.4,1,1,.53,1.5,10,0xf4a637);
+taper(-3,3.35,1,1.1,1,.22,10,0xffd370);
+taper(-3,4.8,1,.48,.16,.9,8,0xf4a637);}
+void terrain(int X,int Z){
+seed=333u+X*11231u+Z*7727u;
+for(int x=X;x<X+16;x+=2)for(int z=Z;z<Z+16;z+=2){
+float r=dist(x,z-25);if(r>79)continue;
+Color green=r>60?0x416958:abs(z-28)<5?0xb4a279:0x81a854;
+V a=land(x,z),b=land(x+2,z),c=land(x+2,z+2),d=land(x,z+2);
+float k=.9f+.16f*randf()+.06f*(a.y-b.y);
+tri(a,b,c,shade(green,k));tri(a,c,d,shade(green,k+.05));
+if(r<58&&fabsf(x-road(z))>2.1f&&abs(z-28)>4){
+float u=x+randf()*2,v=z+randf()*2,y=ground(u,v)-.055;
+for(int j=0;j<3;j++){
+float o=j*.13;tri((V){u+o-.11,y,v},(V){u+o+.09,y,v+.08},(V){u+o*1.5,y+.15+randf()*.36,v},j?0x537e49:0xa8c853);}
+if(randf()<.28)taper(u,y+.24,v,.12,.04,.14,4,randf()<.5?0xffbf41:0xffeee0);}}
+#define HERE(x,z) ((x)>=X&&(x)<X+16&&(z)>=Z&&(z)<Z+16)
+for(int i=0;i<ntree;i++){
+Tree b=trees[i];if(!HERE(b.x,b.z))continue;
+float x=b.x,z=b.z,h=b.size,y=ground(x,z);
+if(b.kind==4){taper(x,y-.4,z,h*1.2,h*.63,h*1.44,6,0x777684);continue;}
+taper(x,y-.5,z,.32*h,.14*h,4*h,5,0x683f36);
+if(b.kind<2){for(int j=0;j<3;j++)taper(x,y+h*(1.2+j*1.35),z,h*(1.86-j*.34),0,h*3.3,7,shade(b.kind?0x206353:0x244e51,1+j*.14));}
+else{
+Color col=b.kind==2?0xd78336:0x67a13e;
+taper(x,y+1.9*h,z,1.1*h,2.25*h,1.58*h,7,shade(col,.77));
+taper(x,y+3.48*h,z,2.25*h,.68*h,1.87*h,7,col);
+taper(x+h,y+4.25*h,z,.96*h,.32*h,1.47*h,5,shade(col,1.21));}}
+for(int i=0;i<nhouses;i++)if(HERE(houses[i].x,houses[i].z))house(houses[i]);
+if(HERE(0,0)){
+towers();
+for(int j=-32;j<65;j++){
+if(j>=24&&j<32)continue;
+float x=road(j),u=road(j+1),w=1.72+.16*sinf(j*1.3);
+V a=land(x-w,j),b=land(x+w,j),c=land(u+1.9,j+1),d=land(u-1.9,j+1);
+a.y+=.061;b.y+=.061;c.y+=.061;d.y+=.061;
+quad(a,b,c,d,shade(0xd4ad73,.97+.05*randf()));}
+for(int j=0;j<16;j++)box3(0,-.22,24.25+.5*j,2,.30,.239,shade(0xa46240,.8+.25*randf()));
+for(int j=-1;j<=1;j+=2){
+box3(2*j,.82,28,.07,.15,4.2,0x6b4037);
+for(int k=0;k<=4;k++)box3(2*j,-.4,24+k*2,.13,1.6,.13,0x603629);}
+box3(0,-.7,28,64,.35,3.51,0x399ba9);
+for(int j=0;j<55;j++)box3(randf()*70-35,-.34,25.5+randf()*5,.12+randf()*.61,.01,.04,0x92e3d0);}
+}
+void room(int a){
+int w=a==VAULT?8:5,d=a==VAULT?14:5;
+for(int j=-d;j<d;j++)box3(0,-.2,j+.5,w,.2,.496,shade(a==VAULT?0x565079:0x97553f,1+(j%3)*.08));
+Color col=a==VAULT?0x383552:0xd29263;
+for(int j=-1;j<=1;j+=2){
+box3(j*(w+.2),0,0,.2,9,d,col);box3(0,0,j*(d+.2),w,9,.2,col);
+for(int k=-d;k<d;k+=3){box3(j*(w-.1),0,k,.15,8,.15,0x492d45);box3(j*(w-.24),2,k,.12,.72,.12,0xffb84a);}
+if(a==VAULT)for(int k=-1;k<=1;k+=2){taper(6*j,0,5*k,.68,.55,8,8,0x68658c);taper(6*j,2,5*k,.68,.68,.21,8,0x81fefa);}}
+box3(0,0,0,1.7,.025,d-.25,a==VAULT?0x27355c:0x933545);
+box3(0,0,-d+.12,1.2,3,.11,0x703d29);
+if(a==VAULT){taper(0,0,11,2,1,.8,10,0x79719a);taper(0,.8,11,.57,.72,.8,8,0x75fcee);taper(0,1.6,11,.72,.21,.74,8,0xffe6a3);}
+else if(a==HOME){box3(-3,0,2,1,.6,1.65,0x864633);box3(-3,.6,2,1,.24,1.65,0xeec398);box3(3,0,2,.7,2,.41,0x79412c);}
+else {box3(0,0,4,1.8,4,.61,0x59374a);taper(0,0,3,.8,0,1.9,7,0xffb445);}}

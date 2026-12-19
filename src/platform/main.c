@@ -1,0 +1,91 @@
+#include "platform.h"
+#include "render.h"
+#include <unistd.h>
+#include <stdlib.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
+static double now(void){return SDL_GetPerformanceCounter()*1000./SDL_GetPerformanceFrequency();}
+static Cmd route(int t){
+Cmd c={0};
+if(t==0||t==3||t==350||t==360)c.hit=A;
+if(t>10&&t<343)c.z=1;
+if(t>380&&t<850)c.z=1;
+if(t>=850)c.turn=.5f;
+return c;}
+int main(int argc,char**argv){
+bool bench=false,shots=false,hidden=false;int frames=360,res=-1;double pace=0;
+char tmp[]="/tmp/crown-XXXXXX";const char*dir=NULL;const char*csv=NULL;
+for(int i=1;i<argc;i++){
+if(!strcmp(argv[i],"--bench")&&i+1<argc){bench=true;csv=argv[++i];}
+else if(!strcmp(argv[i],"--frames")&&i+1<argc)frames=atoi(argv[++i]);
+else if(!strcmp(argv[i],"--data")&&i+1<argc)dir=argv[++i];
+else if(!strcmp(argv[i],"--width")&&i+1<argc){int w=atoi(argv[++i]);for(int j=0;j<4;j++)if(w==resolution[j])res=j;if(res<0)return 2;}
+else if(!strcmp(argv[i],"--shots"))shots=true;
+else if(!strcmp(argv[i],"--hidden"))hidden=true;
+else if(!strcmp(argv[i],"--half"))pace=1000./27.565;
+else if(!strcmp(argv[i],"--tekko"))pace=1000./55.13;
+else {fprintf(stderr,"Invalid option %s\n",argv[i]);return 2;}}
+if(bench||shots)dir=mkdtemp(tmp);
+if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_TIMER)){fprintf(stderr,"%s\n",SDL_GetError());return 2;}
+double start=now();
+char*pref=NULL;if(!dir&&!bench&&!shots)dir=pref=SDL_GetPrefPath("Dawnforge","HollowCrown");
+if(!dir||!storage(dir)){fprintf(stderr,"Cannot lock data directory\n");return 2;}
+SDL_free(pref);
+SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_ES);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,2);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,0);
+SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);
+unsigned flags=SDL_WINDOW_OPENGL|(hidden?SDL_WINDOW_HIDDEN:0);
+#ifdef TEKKO
+flags|=SDL_WINDOW_FULLSCREEN;
+#endif
+SDL_Window*w=SDL_CreateWindow("The Hollow Crown",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,640,480,flags);
+SDL_GLContext ctx=w?SDL_GL_CreateContext(w):NULL;
+if(!ctx){fprintf(stderr,"Create ES2 context: %s\n",SDL_GetError());return 2;}
+SDL_GL_SetSwapInterval((bench||shots)&&!pace?0:1);
+fprintf(stderr,"SDL %s swap %d\n",SDL_GetCurrentVideoDriver(),SDL_GL_GetSwapInterval());
+world();Game g;init(&g);if(res>=0)g.opt.res=res;
+if(!renderer()){fprintf(stderr,"Renderer failed\n");return 2;}
+audioInit();attach();SDL_ShowCursor(0);
+FILE*out=bench?fopen(csv,"wx"):NULL;
+if(bench&&!out){perror("CSV");return 2;}
+if(out)fprintf(out,"frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms\n");
+double prev=now(),last=prev,acc=0;bool paused=false,grab=false;
+int tick=0;
+for(int i=0;!g.quit;i++){
+double begin=now(),dt=(begin-prev)/1000;prev=begin;
+SDL_Event ev;bool shot=false;
+while(SDL_PollEvent(&ev)){
+if(ev.type==SDL_QUIT)g.quit=1;
+if(ev.type==SDL_KEYDOWN&&ev.key.keysym.sym==SDLK_F12)shot=true;
+if(ev.type==SDL_MOUSEMOTION&&grab)mouse(ev.motion.xrel,ev.motion.yrel);
+if(ev.type==SDL_CONTROLLERDEVICEADDED||ev.type==SDL_CONTROLLERDEVICEREMOVED)attach();
+if(!bench&&!shots){
+if(ev.type==SDL_WINDOWEVENT&&ev.window.event==SDL_WINDOWEVENT_FOCUS_GAINED){paused=false;audioPause(false);}
+if((ev.type==SDL_WINDOWEVENT&&ev.window.event==SDL_WINDOWEVENT_FOCUS_LOST)||ev.type==SDL_CONTROLLERDEVICEREMOVED){
+if(g.page==PLAY){g.page=PAUSE;g.row=0;}
+if(ev.type==SDL_WINDOWEVENT){paused=true;audioPause(true);}}}}
+if(g.quit)break;
+if(paused){SDL_Delay(40);continue;}
+if(!bench&&!shots&&grab!=(g.page==PLAY)){grab=g.page==PLAY;SDL_SetRelativeMouseMode(grab);}
+int n=bench||shots?2:ticks(&acc,dt),old=g.page,area=g.p.area;double saveMs=0;
+for(int j=0;j<n;j++){
+Cmd c=bench||shots?route(tick++):input();
+step(&g,c);if(g.sound||j==0)sound(&g);
+if(g.save){double a=now();finishSave(&g);saveMs+=now()-a;}}
+double t1=now();
+frame(&g);
+if(shot)capture("hollow-crown.bmp");
+if(shots&&(i==0||i==1||i==12||i==99||i==176||i==220||i==387)){char name[64];snprintf(name,sizeof name,"build/frame-%03d.bmp",i);capture(name);}
+double t2=now();SDL_GL_SwapWindow(w);
+double t3=now();
+if(pace&&t3-last<pace-1)SDL_Delay((Uint32)(pace-(t3-last)));
+double end=now();
+stats.sim=t1-begin;stats.render=t2-t1;stats.present=t3-t2;stats.frame=end-last;last=end;
+struct rusage usage;getrusage(RUSAGE_SELF,&usage);stats.rss=usage.ru_maxrss;
+if(!i)fprintf(stderr,"First frame %.2f ms\n",end-start);
+if(out)fprintf(out,"%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f\n",i,!i?"first":old!=g.page||area!=g.p.area?"transition":g.page==PLAY?"play":"menu",stats.frame,stats.sim,stats.render,stats.present,stats.rss,stats.tris,stats.calls,stats.actors,stats.cells,resolution[g.opt.res],saveMs);
+if((bench||shots)&&i+1>=frames)break;}
+if(out)fclose(out);
+if(!bench&&!shots&&g.page!=TITLE&&g.page!=CREATE&&!writeSave(g.slot,&g.p))fprintf(stderr,"Exit save failed\n");
+detach();audioClose();shutdownGL();SDL_GL_DeleteContext(ctx);SDL_DestroyWindow(w);SDL_Quit();
+if(bench||shots){char f[128];for(int j=0;j<2;j++){snprintf(f,sizeof f,"%s/dawn-0-%d.save",tmp,j);unlink(f);}rmdir(tmp);}
+return 0;}

@@ -1,0 +1,114 @@
+#include "render.h"
+#define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
+#include <SDL_opengles2.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include "width.h"
+#define API(F) F(CreateShader) F(ShaderSource) F(CompileShader) F(GetShaderiv) F(GetShaderInfoLog) F(CreateProgram) F(AttachShader) F(BindAttribLocation) F(LinkProgram) F(GetProgramiv) F(DeleteShader) F(UseProgram) F(GetUniformLocation) F(Uniform4f) F(GetString) F(GetIntegerv) F(GetShaderPrecisionFormat) F(GetError) F(GenBuffers) F(BindBuffer) F(BufferData) F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri) F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer) F(RenderbufferStorage) F(FramebufferRenderbuffer) F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray) F(VertexAttribPointer) F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram) F(DeleteBuffers) F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
+#define DECL(n) static __typeof__(&gl##n) n;
+API(DECL)
+extern unsigned char sky[],sheet[];
+int resolution[]={320,400,480,640};
+Stats stats;
+V eye;
+float yaw,pitch,day;
+Vertex verts[90000];
+int nv;
+static GLuint worldP,quadP,atlas,view,skytex,depth,fbo,land;
+static int width;
+typedef struct{int start,count;float x,z;} Cell;
+static Cell cells[67];
+static GLuint shader(GLenum kind,const char*src){
+GLuint s=CreateShader(kind);ShaderSource(s,1,&src,NULL);CompileShader(s);int ok;GetShaderiv(s,GL_COMPILE_STATUS,&ok);
+if(!ok){char buf[1024];GetShaderInfoLog(s,sizeof buf,NULL,buf);fprintf(stderr,"%s\n",buf);exit(2);}return s;}
+static GLuint program(const char*vs,const char*fs){
+GLuint a=shader(GL_VERTEX_SHADER,vs),b=shader(GL_FRAGMENT_SHADER,fs),p=CreateProgram();
+AttachShader(p,a);AttachShader(p,b);BindAttribLocation(p,0,"pos");BindAttribLocation(p,1,"color");LinkProgram(p);
+int ok;GetProgramiv(p,GL_LINK_STATUS,&ok);if(!ok){fprintf(stderr,"Shader link failed\n");exit(2);}DeleteShader(a);DeleteShader(b);return p;}
+static void texture(GLuint*id,int w,int h,int fmt,const void*data){
+if(!*id)GenTextures(1,id);BindTexture(GL_TEXTURE_2D,*id);
+TexImage2D(GL_TEXTURE_2D,0,fmt,w,h,0,fmt,GL_UNSIGNED_BYTE,data);
+TexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+TexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+TexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,fmt==GL_RGB?GL_REPEAT:GL_CLAMP_TO_EDGE);
+TexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);}
+static void resize(int w){
+int h=w*3/4;texture(&view,w,h,GL_RGBA,NULL);
+BindFramebuffer(GL_FRAMEBUFFER,fbo);FramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,view,0);
+BindRenderbuffer(GL_RENDERBUFFER,depth);RenderbufferStorage(GL_RENDERBUFFER,GL_DEPTH_COMPONENT16,w,h);
+FramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER,depth);
+if(CheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE||GetError()){fprintf(stderr,"Unsupported RGBA + depth16 at %d\n",w);exit(2);}width=w;}
+bool renderer(void){
+#define LINK(n) if(!(n=(__typeof__(n))SDL_GL_GetProcAddress("gl"#n))){fprintf(stderr,"Missing gl%s\n",#n);return false;}
+API(LINK)
+int max,range[2],prec;GetIntegerv(GL_MAX_TEXTURE_SIZE,&max);GetShaderPrecisionFormat(GL_FRAGMENT_SHADER,GL_MEDIUM_FLOAT,range,&prec);
+fprintf(stderr,"%s | %s | texture %d mediump %d\n",GetString(GL_RENDERER),GetString(GL_VERSION),max,prec);
+worldP=program(
+"attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog;varying lowp vec4 tint;"
+"void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
+"gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.003-0.24,z);"
+"vec3 lit=mix(color.rgb*vec3(.42,.52,.78),color.rgb,cam.w);"
+"tint=vec4(mix(lit,fog.rgb,smoothstep(fog.w*.25,fog.w,z)),1.);}",
+"precision mediump float;varying lowp vec4 tint;void main(){gl_FragColor=tint;}");
+quadP=program(
+"attribute vec4 pos;attribute vec4 color;varying mediump vec2 uv;varying lowp vec4 tint;void main(){gl_Position=vec4(pos.x/320.-1.,1.-pos.y/240.,0.,1.);uv=pos.zw;tint=color;}",
+"precision mediump float;varying mediump vec2 uv;varying lowp vec4 tint;uniform sampler2D tex;uniform vec4 mode;"
+"void main(){vec4 t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),t.a);}");
+texture(&atlas,512,512,GL_ALPHA,sheet);texture(&skytex,1024,256,GL_RGB,sky);
+GenFramebuffers(1,&fbo);GenRenderbuffers(1,&depth);resize(320);
+GenBuffers(1,&land);BindBuffer(GL_ARRAY_BUFFER,land);
+int total=0;Vertex* all=malloc(600000*sizeof(Vertex));if(!all)return false;
+for(int i=0;i<67;i++){
+int x=i%8*16-64,z=i/8*16-40;nv=0;if(i<64)terrain(x,z);else room(i-63);
+if(nv+total>600000){fprintf(stderr,"Static budget exceeded\n");free(all);return false;}
+cells[i]=(Cell){total,nv,x+8,z+8};memcpy(all+total,verts,nv*sizeof(Vertex));total+=nv;}
+BufferData(GL_ARRAY_BUFFER,total*sizeof(Vertex),all,GL_STATIC_DRAW);free(all);
+fprintf(stderr,"static %d triangles, %d KiB\n",total/3,total/64);
+EnableVertexAttribArray(0);EnableVertexAttribArray(1);BlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+return GetError()==GL_NO_ERROR;}
+typedef struct{float x,y,u,v;unsigned char r,g,b,a;} Sprite;
+static Sprite ui[12000];static int count;
+static void sprite(float x,float y,float w,float h,float u,float v,float du,float dv,Color c,int a){
+if(count+6>COUNT(ui))return;
+for(int j=0;j<6;j++){int i=(j==3?0:j==4?2:j==5?3:j),r=i==1||i==2,b=i>=2;
+ui[count++]=(Sprite){x+r*w,y+b*h,u+r*du,v+b*dv,c>>16,c>>8,c,a};}}
+static void flush(GLuint tex,int font){
+UseProgram(quadP);BindBuffer(GL_ARRAY_BUFFER,0);BindTexture(GL_TEXTURE_2D,tex);Uniform4f(GetUniformLocation(quadP,"mode"),font,0,0,0);
+VertexAttribPointer(0,4,GL_FLOAT,0,sizeof(Sprite),ui);
+VertexAttribPointer(1,4,GL_UNSIGNED_BYTE,1,sizeof(Sprite),&ui[0].r);DrawArrays(GL_TRIANGLES,0,count);count=0;stats.calls++;}
+void rect(int x,int y,int w,int h,Color c,int a){sprite(x,y,w,h,.003,.996,0,0,c,a);}
+void label(int x,int y,int size,Color c,const char*fmt,...){
+char s[256];va_list args;va_start(args,fmt);vsnprintf(s,sizeof s,fmt,args);va_end(args);
+int n=size?16:21,k=size?32:24;
+if(x<0){int w=0;for(char*t=s;*t;t++)w+=widths[96*size+(*t-32)];x=-x-w/2;}
+for(char*t=s;*t;t++){int i=*t-32;if((unsigned)i>=96)continue;
+sprite(x,y,k,k,(i%n*k)/512.f,(i/n*k+120*size)/512.f,k/512.f,k/512.f,c,255);x+=widths[96*size+i];}}
+void logo(void){for(int i=1;i>=0;i--)sprite(64+i*2,39+i*3,512,100,0,312/512.f,1,100/512.f,i?0x142337:0xffe9af,255);}
+void frame(Game*g){
+stats.tris=stats.calls=stats.cells=stats.actors=0;
+int a=g->p.area,w=resolution[g->opt.res];if(w!=width)resize(w);
+nv=0;scene(g);
+BindFramebuffer(GL_FRAMEBUFFER,fbo);Viewport(0,0,w,w*3/4);
+Disable(GL_BLEND);Disable(GL_DEPTH_TEST);ClearColor(.09,.085,.16,1);Clear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+if(!a){sprite(0,0,640,480,.395f+yaw/(2*PI),.263f+pitch*.60f,.21,.806,shade(0xffffff,.35f+day*.65f),255);flush(skytex,0);}
+UseProgram(worldP);Enable(GL_DEPTH_TEST);
+float s=sinf(yaw),c=cosf(yaw);
+Uniform4f(GetUniformLocation(worldP,"cam"),eye.x,eye.y,eye.z,day);
+Uniform4f(GetUniformLocation(worldP,"rot"),s,c,sinf(pitch),cosf(pitch));
+float f=.32f+.68f*day;
+Uniform4f(GetUniformLocation(worldP,"fog"),a?.12f:.73f*f,a?.11f:.82f*f,a?.2f:.85f*f,a?32:76);
+BindBuffer(GL_ARRAY_BUFFER,land);VertexAttribPointer(0,3,GL_FLOAT,0,sizeof(Vertex),0);VertexAttribPointer(1,4,GL_UNSIGNED_BYTE,1,sizeof(Vertex),(void*)12);
+for(int i=a?63+a:0;i<(a?64+a:64);i++){Cell b=cells[i];float x=b.x-eye.x,z=b.z-eye.z,d=x*s+z*c;
+if(!a&&(d< -14||d>88||fabsf(x*c-z*s)>d*.82f+22))continue;
+DrawArrays(GL_TRIANGLES,b.start,b.count);stats.tris+=b.count/3;stats.calls++;stats.cells++;}
+BindBuffer(GL_ARRAY_BUFFER,0);VertexAttribPointer(0,3,GL_FLOAT,0,sizeof(Vertex),verts);VertexAttribPointer(1,4,GL_UNSIGNED_BYTE,1,sizeof(Vertex),&verts[0].r);
+DrawArrays(GL_TRIANGLES,0,nv);stats.tris+=nv/3;stats.calls++;
+BindFramebuffer(GL_FRAMEBUFFER,0);Viewport(0,0,640,480);Disable(GL_DEPTH_TEST);
+sprite(0,0,640,480,0,1,1,-1,0xffffff,255);flush(view,0);
+Enable(GL_BLEND);hud(g);flush(atlas,1);}
+void capture(const char*name){
+SDL_Surface *s=SDL_CreateRGBSurfaceWithFormat(0,640,480,32,SDL_PIXELFORMAT_RGBA32);
+if(!s)return;ReadPixels(0,0,640,480,GL_RGBA,GL_UNSIGNED_BYTE,s->pixels);
+unsigned char tmp[2560],*p=s->pixels;for(int i=0;i<240;i++){unsigned char*a=p+i*2560,*b=p+(479-i)*2560;memcpy(tmp,a,2560);memcpy(a,b,2560);memcpy(b,tmp,2560);}
+if(SDL_SaveBMP(s,name))fprintf(stderr,"%s\n",SDL_GetError());SDL_FreeSurface(s);}
+void shutdownGL(void){DeleteProgram(worldP);DeleteProgram(quadP);DeleteBuffers(1,&land);DeleteTextures(1,&atlas);DeleteTextures(1,&view);DeleteTextures(1,&skytex);DeleteFramebuffers(1,&fbo);DeleteRenderbuffers(1,&depth);}

@@ -1,0 +1,30 @@
+#pragma once
+#include "game.h"
+#include <SDL.h>
+typedef struct{float x,y,z;unsigned char r,g,b,a;} Vertex;
+typedef struct{float x,y,z;} V;
+typedef struct{float frame,sim,render,present;int rss,tris,calls,cells,actors;} Stats;
+extern Stats stats;
+extern V eye;
+extern float yaw,pitch,day;
+extern const Color coats[3];
+extern int resolution[4];
+extern Vertex verts[90000];
+extern int nv;
+bool renderer(void);
+void frame(Game*g);
+void capture(const char *name);
+void shutdownGL(void);
+void scene(Game*g);
+void terrain(int x,int z);
+void room(int area);
+void hud(Game*g);
+void rect(int x,int y,int w,int h,Color c,int alpha);
+void label(int x,int y,int size,Color c,const char*fmt,...) __attribute__((format(printf,5,6)));
+void logo(void);
+void tri(V a,V b,V c,Color col);
+void quad(V a,V b,V c,V d,Color col);
+void box3(float x,float y,float z,float w,float h,float d,Color c);
+void taper(float x,float y,float z,float r,float top,float h,int n,Color c);
+void limb(V a,V b,float r,float t,int n,Color c);
+Color shade(Color c,float k);
