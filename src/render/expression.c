@@ -1,4 +1,6 @@
 #include "expression.h"
+#include "humanoid.h"
+#include "memories.h"
 #include <assert.h>
 
 PrintVertex prints[(RESIDENTS + 1) * PORTRAIT_POINTS];
@@ -31,48 +33,79 @@ static PrintVertex vertex(const Joint *head, Color skin, int side, int r, int k,
                           int mood, int mouth, bool bottom) {
     const Band *b = bands + r;
     Point p = b->rim[k];
-    static const float jaw[FEATURES] = {-.049f, .093f, .053f, .072f, -.07f, .021f};
+    static const float jaw[FEATURES] = {-.036f, .161f, .019f, .109f, -.092f, .085f};
+    static const float cheek[FEATURES] = {1.044f, .961f, 1.092f, .994f, 1.006f, 1.071f};
     if (r > 0 && r < 4)
-        p.x *= 1 + jaw[style] * (r == 3 ? .416f : 1.f);
+        p.x *= 1 + jaw[style] * (r == 3 ? .277f : 1.f);
+    if (r == 3 || r == 4)
+        p.x *= cheek[style];
+    float drop = 0;
+    // Pull the jaw down as a wide vowel opens. No seam at the chin.
+    if (mouth == 3 || mouth == 4 || mouth == 5) {
+        float weight = mouth == 5 ? 1 : mouth == 3 ? .77f : .54f;
+        if (r == 1 || r == 2) {
+            p.z -= weight * (r == 1 ? .006f : .003f);
+            drop = weight * (r == 1 ? .007f : .009f) * (1 - k / 6.f);
+        }
+    }
     // Stay away from adjacent atlas frames, even with mediump UV interpolation.
     float u, v;
     if (bottom) {
         u = 128 * (mouth % 4) + 64 + side * uu[k] * 62;
-        v = 430 + 40 * (mouth / 4) + 2 + 36 * clamp((1.55f - b->y) / .113f, 0, 1);
+        v = 420 + 30 * (mouth / 4) + 1 + 28 * clamp((1.55f - b->y) / .113f, 0, 1);
     } else {
-        u = style * 84 + 1 + 82 * uu[k];
-        v = mood * 86 + 1 + 84 * clamp((1.761f - b->y) / .211f, 0, 1);
+        int cell = style + FEATURES * mood;
+        u = (cell % 7) * 72 + 1 + 70 * uu[k];
+        v = (cell / 7) * 60 + 1 + 58 * clamp((1.761f - b->y) / .211f, 0, 1);
     }
-    float sun = 1 - .064f * side * p.x / .219f;
-    return (PrintVertex){
-        transform(head, (V){p.x * side, b->y, p.z}), skin >> 16,          skin >> 8,          skin,
-        (uint8_t)(204 * foil[k] * b->light * sun),   (uint16_t)(u * 128), (uint16_t)(v * 128)};
+    float sun = 1 - .093f * side * p.x / .219f;
+    // Shadows cast by the hairline, warm reflected light on the cheeks.
+    float light = r == 6 ? .896f : r == 7 ? .796f : r == 4 && k == 0 ? 1.055f : 1;
+    float warm = (r == 3 && k > 0 && k < 4) ? .927f : 1;
+    return (PrintVertex){transform(head, (V){p.x * side, b->y - drop, p.z}),
+                         skin >> 16,
+                         (uint8_t)(((skin >> 8) & 255) * warm),
+                         (uint8_t)((skin & 255) * warm),
+                         (uint8_t)(204 * foil[k] * b->light * sun * light),
+                         (uint16_t)(u * 128),
+                         (uint16_t)(v * 128)};
 }
 
 // Match short vowel poses to the line on screen, then settle into a listening pose.
 // This is an animation timer only. It never advances dialogue for the player.
 static int syllable(const Game *g, int fallback) {
-    size_t i = (size_t)g->speaking / 3;
+    if (g->speaking < 7)
+        return fallback;
+    size_t i = (size_t)(g->speaking - 7) / 3;
     if (i >= strlen(g->msg))
         return fallback;
-    switch (g->msg[i]) {
+    unsigned char c = (unsigned char)g->msg[i];
+    if (c >= 'A' && c <= 'Z')
+        c += 'a' - 'A';
+    switch (c) {
     case ' ':
     case ',':
     case '.':
     case '!':
     case '?':
+        return fallback;
     case 'm':
     case 'p':
     case 'b':
-        return 0;
+        return 8;
+    case 's':
+    case 'z':
+    case 't':
+    case 'f':
+    case 'v':
+        return 10;
     case 'a':
-    case 'A':
     case 'e':
-    case 'E':
         return 5;
+    case 'w':
     case 'u':
+        return 9;
     case 'o':
-    case 'O':
         return 3;
     default:
         return 4;
@@ -82,7 +115,7 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
     bool player = who < 0;
     bool talking = !player && g->page == TALK && g->dialog == who;
     int clock = g->poseTime + ((who + 1) * 53);
-    int mood = 0, mouth = 0;
+    int mood = 0, mouth = 0, glance = 0;
     if (player) {
         if (g->attack || g->shield || g->dodge) {
             mood = 2;
@@ -90,28 +123,64 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
         } else if (g->p.hp < 28 && g->page == PLAY) {
             mood = 1;
             mouth = 6;
-        } else if (g->page == CREATE || g->page == DRESSING)
-            mouth = style == 1 || style == 3 ? 7 : style == 4 ? 0 : 2;
+        } else if (g->page == CREATE || g->page == DRESSING) {
+            static const int smile[FEATURES] = {0, 11, 2, 7, 0, 11};
+            mouth = smile[style];
+            if (clock % 353 > 262 && clock % 353 < 290)
+                glance = 1;
+        } else if (g->page == PLAY && fabsf(g->gait.turn) > .35f)
+            glance = g->gait.turn > 0 ? 1 : -1;
     } else {
-        if (who == GUARD || who == STRANGER) {
+        if (who == STRANGER) {
             mood = 2;
-            mouth = 7;
+            mouth = 8;
+        } else if (who == GUARD) {
+            mood = g->p.badges == GRADUATED ? 0 : 2;
+            mouth = g->p.badges == GRADUATED ? 11 : 7;
+        } else if (who == SMITH || who == ORLA || who == TRADER) {
+            mouth = 11;
+        } else if (who == KEEPER) {
+            mood = g->p.flags & PAID ? 7 : 1;
+            mouth = g->p.flags & PAID ? 0 : 8;
         } else if ((who == SHEPHERD && !(g->p.flags & WOOD)) ||
                    (who == YARA && !(g->p.snow & WOKE_RIME))) {
             mood = 1;
             mouth = 1;
-        } else if (who == PIP || who == INNKEEPER || who == TRADER) {
+        } else if (who == PIP || who == INNKEEPER || who == AMA) {
             mouth = 2;
-        }
-        if (talking)
+        } else if (who == HEALER || who == SHEPHERD || who == YARA)
+            mood = 7;
+        if (talking) {
+            int t = g->speaking;
+            int aside = glanceAt(g, who);
+            bool dawn = g->stories.mode == QUOTE && g->stories.question;
+            if (dawn && who != STRANGER) {
+                mood = (t > aside + 18 && t < aside + 101) ? 7 : 0;
+                mouth = (who == GUARD || who == SHEPHERD || who == AMA) ? 2 : 11;
+            } else if (g->stories.mode == QUOTE && (who == SAGE || who == KEEPER || who == NIM))
+                mood = t < 48 ? 1 : 0;
+            // A quick sideways glance towards the place in the story.
+            // Let each speaker finish with their own listening face.
+            if (t >= aside && t < aside + 18 && mood != 2)
+                glance = (who == SHEPHERD || who == PIP || who == HEALER) ? -1 : 1;
+            if ((who == PIP || who == INNKEEPER || who == TRADER) && t >= 86 && t < 157)
+                mood = 7;
             mouth = syllable(g, mouth);
+        } else if (actorIndex(who) >= 0) {
+            const Neighbor *folk = &g->folk[actorIndex(who)];
+            if (fabsf(folk->glance) > .17f && mood == 0)
+                glance = folk->glance > 0 ? 1 : -1;
+        }
     }
     // A short blink at unequal intervals. Never blink on entering a greeting.
     int beat = clock % 463;
     if ((!talking || g->speaking > 35) &&
         ((beat >= 126 && beat <= 135) || (beat >= 370 && beat <= 379)))
         mood = (beat >= 128 && beat <= 133) || (beat >= 372 && beat <= 377) ? 4 : 3;
-    assert(style >= 0 && style < 6);
+    if (mood == 3 || mood == 4)
+        glance = 0;
+    _Static_assert(FEATURES == 6, "face sheet layout");
+    assert(style >= 0 && style < FEATURES);
     assert(printCount + PORTRAIT_POINTS <= COUNT(prints));
     // Leave the outer eye and the cheek break in place. These
     // samples match the roadFace caps in the mesh generator.
@@ -119,12 +188,13 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
     bool fine = player ? fittingRoom(g) : talking;
     int columns = fine ? 7 : COUNT(field);
     for (int side = -1; side <= 1; side += 2) {
+        int eye = glance ? (side == glance ? 6 : 5) : mood;
         PrintVertex line[2][7];
         for (int j = 0; j < COUNT(bands); ++j) {
             PrintVertex *row = line[j % 2], *prev = line[1 - j % 2];
             for (int i = 0; i < columns; i++)
                 row[i] =
-                    vertex(head, skin, side, j, fine ? i : field[i], style, mood, mouth, j <= 3);
+                    vertex(head, skin, side, j, fine ? i : field[i], style, eye, mouth, j <= 3);
             if (!j)
                 continue;
             for (int i = 0; i + 1 < columns; i++) {
@@ -138,7 +208,7 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
             if (j == 3)
                 for (int i = 0; i < columns; i++)
                     row[i] =
-                        vertex(head, skin, side, j, fine ? i : field[i], style, mood, mouth, false);
+                        vertex(head, skin, side, j, fine ? i : field[i], style, eye, mouth, false);
         }
     }
 }

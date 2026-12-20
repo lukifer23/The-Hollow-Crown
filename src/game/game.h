@@ -65,7 +65,8 @@ enum {
     MOVES,
     SUNMARKS,
     PLAYBILL,
-    AIRMAIL
+    AIRMAIL,
+    ALBUM
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -82,6 +83,7 @@ enum {
     Q_FEN = 9,
     Q_SKY = 10,
     Q_SIGNALS = 11,
+    Q_QUILT = 12,
     QUEST_COUNT
 };
 enum {
@@ -377,6 +379,9 @@ typedef struct {
     bool timed;
     Recital recital;
     Party party;
+    struct {
+        int mode, question, reader;
+    } stories;
     int naming, letter, nickname, respond;
     Appearance previous;
     Needlework loom;

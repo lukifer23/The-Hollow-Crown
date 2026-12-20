@@ -8,6 +8,15 @@ static float dot(V a, V b) {
 static V cross(V a, V b) {
     return (V){a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
+// Residents have different breadth and height. Transposing the basis
+// would lose scale when a hand reaches from the chest to the face.
+V localVector(const Joint *basis, V v) {
+    V a = cross(basis->y, basis->z);
+    V b = cross(basis->z, basis->x);
+    V c = cross(basis->x, basis->y);
+    return scaleV((V){dot(a, v), dot(b, v), dot(c, v)}, 1 / dot(a, basis->x));
+}
+
 static V minus(V a, V b) {
     return (V){a.x - b.x, a.y - b.y, a.z - b.z};
 }

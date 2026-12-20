@@ -1,14 +1,15 @@
 #include "dungeon.h"
 #include "interface.h"
+#include "memories.h"
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[] = {I_BELL, I_LAMP,  I_BOOK,  I_SHIELD, I_LEAF, I_PAW,
-                                  I_SUN,  I_CROWN, I_SPARK, I_SHIELD, I_BOOK, I_BOW};
-    static const char *const names[] = {"Brindlewick",    "Flood lantern",  "Listening bell",
-                                        "Old patrol",     "Windmere",       "Wildlife",
-                                        "Bellwater",      "Counting House", "White Spine",
-                                        "The High Watch", "The Kite Sea",   "Sunstring Trail"};
+    static const int symbols[] = {I_BELL,  I_LAMP,  I_BOOK,   I_SHIELD, I_LEAF, I_PAW,   I_SUN,
+                                  I_CROWN, I_SPARK, I_SHIELD, I_BOOK,   I_BOW,  I_PEOPLE};
+    static const char *const names[] = {
+        "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
+        "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
+        "The Kite Sea", "Sunstring Trail", "Pip's quilt"};
     _Static_assert(COUNT(names) == QUEST_COUNT && COUNT(symbols) == QUEST_COUNT,
                    "One icon and label per quest");
     int first = (g->row / 2) * 2;
@@ -29,6 +30,11 @@ static void quests(Game *g) {
     if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_QUILT) {
+        icon(54, 330, 29, I_PEOPLE, TEAL);
+        label(95, 333, 0, CREAM, "%d of %d voices    /    %d stories", storyCount(heard(p)),
+              PATCHES, storyCount(p->nightTales) + storyCount(p->dawnTales));
+        label(56, 366, 0, MUTED, "Y / Space    Read a hint");
     } else if (g->row == Q_SIGNALS) {
         for (int i = 0; i < SIGNALS; i++) {
             int x = 51 + 177 * i;

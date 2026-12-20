@@ -23,6 +23,7 @@ enum JointID {
     PALM_R,
     HEM_L,
     HEM_R,
+    SIGNING,
     HUMAN_JOINTS
 };
 
@@ -48,7 +49,7 @@ typedef struct {
     float stride, phase, speed, lift, roll, lean, turn, look, breath;
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
     float gesture, evadeAge, work, welcome, swing;
-    int beat;
+    int beat, cue, hand;
     float brace, ready, link, plant, closeGuard;
     float gather, previous, soar, spring;
     int form, age;
@@ -78,9 +79,14 @@ void sunDisk(Joint *shield, const Rig *body, const Pose *p);
 GuardPose closeGrip(const Pose *p, GuardPose a);
 void evadePose(Pose *p, float age, float direction);
 void skeleton(Rig *r, const Look *a, V feet, float angle, Pose pose);
+V localVector(const Joint *basis, V direction);
 void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V target, V pole,
               float length);
 void reachHand(Joint *j, int k, V target, V pole, float wrist);
+enum { OPEN_HAND, FINGER_POINT, PALM_UP, PROMISE, SALUTE, SPECTACLES };
+void storytelling(const Game *g, Pose *p);
+bool speakingHand(Joint *j, const Pose *p, int k);
+int glanceAt(const Game *g, int role);
 void occupation(const Game *g, Pose *pose);
 bool workHand(Joint *j, const Pose *p, int side);
 void toolsInHand(const Rig *r, const Pose *p, bool detailed);

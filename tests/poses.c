@@ -2,6 +2,7 @@
 #undef NDEBUG
 #endif
 #include "humanoid.h"
+#include "memories.h"
 #include "expression.h"
 #include <assert.h>
 #include <float.h>
@@ -157,6 +158,62 @@ static float gap(V a, V b) {
     return dist(a.y - b.y, dist(a.x - b.x, a.z - b.z));
 }
 
+static void greetings(void) {
+    float tipError = 0, reach = 0;
+    int touched = 0, count = 0, most = 0;
+    for (int i = 0; i < RESIDENTS; ++i) {
+        int id = actorSite(i);
+        Game g = {.page = TALK, .dialog = id, .p.area = sites[id].area};
+        snprintf(g.msg, sizeof g.msg,
+                 "Bring a bell, a cup of tea, a tune for the tower. Have you time for a story?");
+        for (int mode = 0; mode < 3; mode++) {
+            g.stories.mode = mode ? QUOTE : 0;
+            g.stories.question = mode == 2;
+            if (mode)
+                snprintf(g.msg, sizeof g.msg, "%s", memories[memoryIndex(id)].story[mode - 1]);
+            for (int wide = 0; wide < 2; ++wide) {
+                Look look = {.height = actorHeight(id), .breadth = wide ? 1.22f : .94f};
+                V prev = {0};
+                float angle = i * .221f + wide;
+                for (int t = 0; t < 198; ++t) {
+                    g.speaking = t;
+                    g.poseTime = 43 * i + 163 * wide + t;
+                    Pose p = {.role = id, .breath = sinf(g.poseTime * DT * 1.98f)};
+                    storytelling(&g, &p);
+                    Rig rig;
+                    skeleton(&rig, &look, (V){0}, angle, p);
+                    V tip = transform(rig.pose + SIGNING, (V){-.066f, .19f, .013f});
+                    if (t)
+                        reach = fmaxf(reach, gap(tip, prev));
+                    prev = tip;
+                    if (p.gesture == 1 && (p.cue == SPECTACLES || p.cue == SALUTE)) {
+                        V mark =
+                            id == GUARD ? (V){.183f, 1.746f, .271f} : (V){.132f, 1.554f, .273f};
+                        tipError = fmaxf(tipError, gap(tip, transform(rig.pose + NECK, mark)));
+                        ++touched;
+                    }
+                    ++count;
+                    if (!wide && !(t % 6)) {
+                        nv = printCount = 0;
+                        villager(&g, id, (V){0}, angle, 2.19f);
+                        assert(printCount == PORTRAIT_POINTS && nv > 500);
+                        int total = nv + printCount;
+                        if (total > most)
+                            most = total;
+                        for (int j = 0; j < nv; j++) {
+                            Vertex v = verts[j];
+                            assert(fabsf(v.x) < 2.3f && fabsf(v.z) < 2.3f && fabsf(v.y) < 3.29f);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    printf("Speakers %d gestures %d touches %d peak %d triangles finger error %.5f max step %.5f\n",
+           RESIDENTS, count, touched, most / 3, tipError, reach);
+    fflush(stdout);
+    assert(touched == 324 && tipError < .0002f && reach < .121f && most <= 2400 * 3);
+}
 static void maulPoses(void) {
     const Look look = {.height = 1, .breadth = 1};
     for (int f = SWING_BELL; f <= GREAT_TOLL; ++f) {
@@ -349,6 +406,7 @@ static void smithContact(void) {
 void footworkChecks(void);
 int main(void) {
     footworkChecks();
+    greetings();
     flightBounds();
     maulPoses();
     smithContact();

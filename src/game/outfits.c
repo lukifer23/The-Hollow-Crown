@@ -10,7 +10,10 @@ const Outfit outfits[] = {
     {GLASSBINDER, Q_LEDGER, "Glassbinder",
      "Sparks cost 4 less mana. The blue bar refills 50% faster.", "Find the empty crown."},
     {STORMWEAVE, Q_RIME, "Stormweave",
-     "Dodge for 18 stamina instead of 25. Arrows do 4 more damage.", "Ring the storm gong."}};
+     "Dodge for 18 stamina instead of 25. Arrows do 4 more damage.", "Ring the storm gong."},
+    {PATCHWORK, Q_QUILT, "Patchwork",
+     "Sun tea also fills your stamina and mana. Pick patch colors in Friends.",
+     "Stitch five stories with Pip."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)

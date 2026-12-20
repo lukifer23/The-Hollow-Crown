@@ -14,6 +14,8 @@ void reachHand(Joint *j, int k, V target, V pole, float wrist) {
 static bool gesture(Joint *j, const Pose *p, int k) {
     int sign = k ? 1 : -1;
     float v = p->gesture;
+    if (p->talking && speakingHand(j, p, k))
+        return true;
     if (p->role >= 0 && !p->talking && workHand(j, p, k))
         return true;
     if ((p->display && !k) || (p->role == SMITH && k) || (p->role == INNKEEPER && !k)) {
@@ -23,6 +25,10 @@ static bool gesture(Joint *j, const Pose *p, int k) {
     }
     if (p->role == SHEPHERD && k)
         return false;
+    if (p->talking && p->cue == PROMISE) {
+        reachHand(j, k, (V){sign * .174f, .943f, .23f}, (V){sign * .43f, -1, -.6f}, -.5f * sign);
+        return true;
+    }
     if (p->role == SAGE || p->role == HEALER || p->role == STRANGER) {
         reachHand(j, k, (V){.083f * sign, .954f + .041f * sign + v * .116f, .299f},
                   (V){sign * .572f, -1, -.6f}, -.5f * sign);
@@ -30,11 +36,6 @@ static bool gesture(Joint *j, const Pose *p, int k) {
     }
     if (p->role == GUARD && !k) {
         reachHand(j, k, (V){.052f, 1.048f, .253f}, (V){-.48f, -.79f, -.3f}, .371f);
-        return true;
-    }
-    if (p->talking && k == (p->role == SMITH || p->role == SHEPHERD ? 0 : 1)) {
-        reachHand(j, k, (V){sign * (.311f + .171f * v), .768f + .501f * v, .214f + .102f * v},
-                  (V){sign * .48f, -1, -.5f}, sign * .649f * v);
         return true;
     }
     return false;

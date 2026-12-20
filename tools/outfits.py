@@ -6,7 +6,7 @@ import tempfile
 from tour import capture, gallery
 from views import A, DOWN, RIGHT, LEFT, X, Y, SELECT
 
-DESIGNS=("wayfarer","guard","post","glass","storm")
+DESIGNS=("wayfarer","guard","post","glass","storm","quilt")
 
 
 def outfits(style=1, coat=0, width=480, binary="build/crown",turn=0):

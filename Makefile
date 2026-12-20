@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin
@@ -45,7 +45,7 @@ build/valley.bin: tools/paint.py build/survey.txt
 	python3 tools/paint.py
 $(COUNTRY_MAPS): build/%.bin: tools/countryside.py build/survey
 	python3 tools/countryside.py $*
-build/people.h: tools/tailor.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
+build/people.h: tools/tailor.py tools/storyhands.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
 	python3 tools/tailor.py
 build/workshop.h: tools/workshop.py tools/sculpt.py
 	python3 tools/workshop.py

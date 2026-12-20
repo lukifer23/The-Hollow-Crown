@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "interface.h"
+#include "memories.h"
 void panel(int x, int y, int w, int h) {
     rect(x + 3, y + 4, w, h, 0x0a1023, 110);
     rect(x, y, w, h, INK, 230);
@@ -229,7 +230,8 @@ static void hudPlay(Game *g) {
     sketchMeter(g);
     reticle(g, id);
     if (g->target >= 0) {
-        panel(124, 401, 392, 44);
+        bool friend = memoryIndex(g->target) >= 0;
+        panel(friend ? 68 : 124, 401, friend ? 504 : 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                                                                          : sites[g->target].name;
         if (g->target == PARADE_DRUM && g->parade.active)
@@ -239,7 +241,11 @@ static void hudPlay(Game *g) {
         if (p.area == LEDGER && (p.ledger & WEIGHED) &&
             (g->target == WEST_BELL || g->target == EAST_BELL))
             action = "Listen to the bell";
-        label(-320, 411, 0, GOLD, "A   %s", action);
+        if (friend) {
+            label(88, 411, 0, GOLD, "A   %s", action);
+            label(406, 411, 0, TEAL, "L1 + A    Stories");
+        } else
+            label(-320, 411, 0, GOLD, "A   %s", action);
     } else if (p.riding || g->whistle) {
         rect(144, 428, 352, 36, INK, 211);
         label(-320, 434, 0, CREAM, "%s",
@@ -336,10 +342,17 @@ void hud(Game *g) {
     case MAP:
         drawJournal(g);
         break;
+    case ALBUM:
+        albumPanel(g);
+        break;
     case TALK:
+        if (g->stories.mode) {
+            talesPanel(g);
+            break;
+        }
         for (int i = 0; i < 8; i++)
             rect(0, 282 + i * 4, 640, 4, INK, 10 + 12 * i);
-        rect(0, 314, 640, 166, INK, 249);
+        rect(0, 314, 640, 166, INK, 255);
         rect(0, 313, 640, 2, GOLD, 191);
         rect(24, 293, 592, 46, INK, 250);
         rect(24, 292, 592, 2, GOLD, 245);
@@ -348,6 +361,8 @@ void hud(Game *g) {
         icon(41, 302, 28, I_SUN, GOLD);
         label(80, 298, 1, GOLD, "%s", sites[g->dialog].name);
         paragraph(g->msg, 40, 344, 560, CREAM);
+        if (memoryIndex(g->dialog) >= 0)
+            label(43, 444, 0, TEAL, "X   Stories");
         if (g->dialog == TRADER)
             label(394, 444, 0, TEAL, "A  Trade      B  Leave");
         else

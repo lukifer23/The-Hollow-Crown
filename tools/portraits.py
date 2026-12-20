@@ -3,6 +3,7 @@ Each panel replaces a curved patch of skin. Alpha is pigment coverage.
 Left and right eyes share linen. X grows outwards from the nose.
 """
 from pathlib import Path
+from math import sin, cos
 
 from PIL import Image, ImageDraw
 
@@ -49,15 +50,22 @@ class Panel:
         return self.im.resize((self.im.width//S, self.im.height//S), Image.Resampling.LANCZOS)
 
 
+# 7 x 7 cells fit eight expressions per face, twelve vowel shapes
+# and a two-pixel gutter on the same 512-pixel sheet as the first six.
 def eye(style, mood):
+    looking = -1 if mood==5 else 1 if mood==6 else 0
+    pleased = mood==7
+    if looking or pleased:
+        mood=0
     panel = Panel(84, 86)
     paint, oval = panel.paint, panel.round
     rim, iris, sky, eyebrow, arch, lid = STYLES[style]
-    # Soft wash at the temple.
-    for i in range(13):
-        oval((235, 86, 76, i*5+6), 59, 76, 20-i, 8-.36*i)
+    # Wrap colour from cheek into the lower eyelid. Stop short of the
+    # panel seam and keep the warm wash on dark complexions transparent.
+    for i in range(15):
+        oval((238, 90, 71, i*3+5), 57, 74, 23-i, 8-.33*i)
     tilt = (0, -6, 8, -4, 0)[mood]
-    base = 24 - arch
+    base = 24 - arch - (3 if pleased else 0)
     thick = (4, 9, 6, 10, 4, 6)[style]
     paint(eyebrow, curve((13, base+tilt),
         ((24,base-5+tilt), (53,base-14-tilt), (70,base+2-tilt)),
@@ -69,12 +77,14 @@ def eye(style, mood):
         paint(eyebrow, [(11,base+tilt),(51,base-5-tilt),(70,base+3-tilt),
                         (51,base+1-tilt),(19,base+thick+tilt)])
     if mood == 4:
-        paint(INK, curve((14,56), ((29,42), (44,42), (69,56)),
-                         ((45,50), (34,51), (14,56))))
+        paint(INK, curve((12,53), ((25,57), (44,61), (69,50)),
+                         ((56,62), (32,66), (12,53))))
+        paint((112,47,48,88),curve((15,47),((27,39),(51,39),(61,48)),
+                                    ((49,40),(26,43),(15,47))))
         return panel.finish()
     # Smooth almond, warm white rim, painted glass iris, a single large glint.
     top = 34-lid + (5 if mood == 2 else 0) + (12 if mood == 3 else 0)
-    finish = 66+lid
+    finish = 66+lid - (6 if pleased else 0)
     inside = 53 + (7 if mood == 2 else -3 if mood == 1 else 0) + (3 if mood == 3 else 0)
     paint((126,47,47,103), curve((12,inside), ((16,top-5), (43,top-11), (65,top+6)),
                             ((43,top-7), (21,top+4), (12,inside))))
@@ -83,24 +93,41 @@ def eye(style, mood):
     if style in (1,3,5):
         white = curve((10, inside), ((19,top+1), (48,top-4), (62,top+4)),
                       ((56, finish+7), (28,finish+3), (10,inside)))
+    if style==3:
+        white=curve((12, inside), ((21,top), (44,top), (59,top+6)),
+                    ((62,finish+1),(27,finish+9),(12,inside)))
+    if pleased:
+        white=curve((12,inside+1), ((20,top-7), (45,top-8), (62,top+10)),
+                    ((61,finish+9), (32,finish-12), (12,inside+1)))
     paint(PEARL, white)
     pupil = Panel(84, 86)
     r = (16.8,15.5,17.5,17,18,16.8)[style]+lid - (1 if mood == 1 else 0)
-    x, y = 37, 49 + lid*.42
+    x, y = (36,36,38,35,37,34)[style]+looking*7.4, 49 + lid*.42
+    # A cool crescent, warm flecks and short radial strokes inside
+    # the iris. The pupil is round even on the narrow silver eyes.
     pupil.round(rim, x, y, r, r+4)
-    pupil.round(iris, x, y+2, r-2.55, r+.4)
-    pupil.round(sky, x+.2, y+8, r-4, r-7)
-    pupil.round("#201b30", x, y-3, r-5, r-.6)
+    pupil.round(iris, x, y+2, r-2.25, r+.4)
+    pupil.round(sky, x+.2, y+7, r-3.5, r-5)
+    pupil.round(iris, x+.2, y+3, r-3.7, r-4)
+    for a in (-.92,-.56,-.31,.236,.53,.84):
+        def fleck(theta, scale):
+            return (x+r*scale*sin(theta),y+r*scale*cos(theta)+.97)
+        pupil.paint(sky,[fleck(a,.53),fleck(a-.095,.86),fleck(a+.089,.87)])
+    pupil.round("#19172d", x, y-3.6, r*.581, r*.799)
     pupil.paint((39, 24, 55, 143), curve((7,29), ((8,57), (51,34), (69,52)),
                                                 ((78,15), (53,16), (7,29))))
-    pupil.round(PEARL, x-6, y-5.6, 5.3, 5.3)
-    pupil.round("#ffffff", x+6, y+7.6, 2.4, 2.4)
+    pupil.round("#fffbe7", x-6, y-5.6, 4.8, 5)
+    pupil.round("#ffffff", x+5.5, y+6, 2.2, 2.4)
+    pupil.round("#fff8b6", x-5.2, y+11.1, 1.5, 1.2)
     mask = Panel(84, 86)
     mask.paint("white", white)
     panel.im.paste(pupil.im, mask=Image.composite(pupil.im.getchannel("A"),
                         Image.new("L", pupil.im.size), mask.im.getchannel("A")))
     # The upper lash tapers under the outer corner.
-    if style in (1,3,5):
+    if style==3:
+        paint(INK, curve((12,inside),((16,top-4),(51,top-5),(66,top+4)),
+                        ((50,top+2),(23,top+1),(12,inside))))
+    elif style in (1,5):
         paint(INK, curve((9,inside+2),((11,top-4), (42,top-7), (65,top+1)),
                          ((62,top+9), (58,finish-3), (53,finish-2)),
                          ((58,finish-9), (57,top+13), (57,top+7)),
@@ -117,6 +144,9 @@ def eye(style, mood):
                         ((56,finish-5), (57,top+14), (57,top+11)),
                         ((44,top), (23,top+1), (11,inside+1))))
         paint(INK, [(58,top+10),(71,top+13),(60,top+17)])
+    if pleased:
+        paint((125,56,43,125), curve((14,57), ((31,53),(44,49),(61,59)),
+                                ((43,52),(32,55),(14,57))))
     if style in (0, 2, 5):
         for x,y,r in ((26,74,1.55), (36,77,1.65), (58,72,1.9), (69,76,1.2)):
             oval((114, 44, 36, 176), x,y,r,r)
@@ -129,8 +159,9 @@ def eye(style, mood):
 def mouth(form):
     panel = Panel(128, 40)
     paint, oval = panel.paint, panel.round
-    oval((241, 117, 86, 85), 64, 24, 13, 4.5)
-    dark = "#622c39"
+    oval((132, 53, 43, 33), 64, 30, 11, 2.2)
+    oval((225, 98, 69, 85), 64, 22, 14, 5)
+    dark = "#562738"
     if form == 0:  # slight smile
         paint(dark, curve((42,14), ((52,22), (70,22), (86,12)),
                           ((76,26), (51,27), (42,14))))
@@ -161,16 +192,34 @@ def mouth(form):
     elif form == 7:
         paint(dark, curve((41,18), ((54,14), (73,17), (87,11)),
                           ((83,20), (54,21), (41,18))))
+    elif form == 8: # tight-lipped
+        paint(dark, curve((47,18), ((57,17),(72,17),(81,18)),
+                          ((75,22),(54,21),(47,18))))
+    elif form == 9: # small rounded vowel
+        oval(dark, 64,18,6.8,5.4)
+        oval("#df756e",64,21,3,1.2)
+    elif form == 10: # teeth behind the lip
+        paint(dark,curve((46,14),((55,11),(76,11),(83,17)),
+                          ((77,23),(51,24),(46,14))))
+        paint(PEARL,curve((50,15),((59,14),(74,14),(78,16)),
+                           ((69,19),(54,19),(50,15))))
+    elif form == 11: # an uneven little smile
+        paint(dark,curve((43,16),((54,21),(72,21),(84,9)),
+                          ((80,22),(53,27),(43,16))))
+        paint((130,52,46,124),[(83,8),(86,15),(80,10)])
     return panel.finish()
 
 
 def sheet():
     fabric = Image.new("RGBA", PAPER)
     for i in range(6):
-        for j in range(5):
-            fabric.paste(eye(i,j), (i*84,j*86))
-    for i in range(8):
-        fabric.paste(mouth(i), (128*(i%4),430+40*(i//4)))
+        for j in range(8):
+            k=i+6*j
+            cell=eye(i,j).resize((72,60),Image.Resampling.LANCZOS)
+            fabric.paste(cell, (k%7*72,k//7*60))
+    for i in range(12):
+        cell=mouth(i).resize((128,30),Image.Resampling.LANCZOS)
+        fabric.paste(cell, (128*(i%4),420+30*(i//4)))
     return fabric
 
 

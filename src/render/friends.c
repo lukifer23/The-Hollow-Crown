@@ -12,7 +12,7 @@ void portraitPet(Game *g) {
     pitch = .159f;
     yaw = 0;
     furnishings(g);
-    if (!adopted(&g->p, k))
+    if (k == PETS || !adopted(&g->p, k))
         return;
     float angle = PI - .371f + .19f * sinf(t * 1.712f);
     V v = {-.462f, 0, 0};
@@ -85,7 +85,13 @@ void friendPanel(Game *g) {
         return;
     }
     int k = g->row;
+    if (k == PETS) {
+        quiltPreview(g);
+        return;
+    }
     Save *p = &g->p;
+    panel(24, 403, 257, 51);
+    label(40, 416, 0, CREAM, "Up / Down    Pets & quilt");
     bool known = adopted(p, k);
     bool guard = k == BELLWING && watchesTown(p);
     int treat = k == HARE ? STARBLOOM : TROUT;

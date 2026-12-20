@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 
 // A chapter names the next fact that will let the story move on. Facts
 // come from the world, so a discovery made before a conversation counts.
@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_QUILT)
+        return quiltChapter(p);
     if (quest == Q_SIGNALS)
         return signalChapter(p);
     if (quest == Q_SKY)
@@ -143,6 +145,8 @@ bool completed(const Save *p, int quest) {
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
+    if (quest == Q_QUILT && p->woven)
+        return &c->task;
     if (p->area == KITE_SEA) {
         static const Task descend = {0, -1, "Return to the White Spine"};
         return quest == Q_SKY ? &c->task : &descend;
@@ -153,6 +157,8 @@ const Task *localTask(const Game *g, int quest) {
         return watchTask(g, quest);
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
+    if (quest == Q_QUILT)
+        return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
     if (quest == Q_SIGNALS)
         return signalTask(p);
     if (quest == Q_RIME || quest == Q_SKY)

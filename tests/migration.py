@@ -29,7 +29,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 13, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 14, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
@@ -144,6 +144,16 @@ with TemporaryDirectory() as directory:
     run(directory,"migrate")
     assert previous==v1.read_bytes() and flight[-24:] in v2.read_bytes()
 
+    # A v13 archer keeps the Kingfisher upgrade across storybook migration.
+    (Path(directory)/"dawn-3-0.save").write_bytes(signed(pack("<14I",*values)))
+    (Path(directory)/"dawn-3-1.save").unlink()
+    v2.unlink()
+    flight=pack("<4I",102,15,214,7)
+    previous=signed(original[:4]+pack("<I",13)+original[8:92]+flight)
+    v1.write_bytes(previous)
+    run(directory,"migrate")
+    assert previous==v1.read_bytes() and flight[-8:] in v2.read_bytes()
+
     # An old resting spot is now inside the cottage. Recover locally.
     v2.unlink()
     v1.write_bytes(signed(original[:80] + pack('<ff',10,-12) + original[88:92]))
@@ -151,7 +161,13 @@ with TemporaryDirectory() as directory:
 
     # Reject nonfinite and implausible positions, even with a recomputed CRC.
     cases = [original[:80] + pack('<f', f) + original[84:92] for f in (float('nan'), 1e20)]
-    cases += [current[:92] + pack('<II', 190, 6),
+    cases += [current[:92] + pack('<II', 215, 16384),
+              current[:92] + pack('<II', 216, 2),
+              current[:92] + pack('<II', 217, 1),
+              current[:92] + pack('<4I', 215, 3, 218, 1),
+              current[:92] + pack('<4I', 215, 62, 218, 1),
+              current[:92] + pack('<II', 193, 79),
+              current[:92] + pack('<II', 190, 6),
               current[:92] + pack('<II', 114, 7),
               current[:92] + pack('<II', 101, 101),
               current[:92] + pack('<II', 203, 1),
@@ -175,7 +191,7 @@ with TemporaryDirectory() as directory:
         assert v1.read_bytes() == signed(payload)
 
     # Even if the peer bank can still be read, don't replace a newer game's data.
-    for protected in (current[:4] + pack('<I', 14) + current[8:-4],
+    for protected in (current[:4] + pack('<I', unpack_from('<I',current,4)[0]+1) + current[8:-4],
                       current[:92]+pack('<II',193,254),
                       current[:92]+pack('<II',194,205),
                       current[:92]+pack('<II',195,17),

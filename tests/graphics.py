@@ -115,7 +115,7 @@ for i,name in enumerate(DESIGNS):
             cropped=ImageChops.difference(fits[name+view],fits[other+view]).crop((46,194,228,380))
             changed=sum(max(px)>45 for px in zip(*[iter(cropped.tobytes())]*3))
             assert changed>3400,(name,other,view,changed)
-print("PASS five different front and back outfit silhouettes at 320x240")
+print("PASS six different front and back outfit silhouettes at 320x240")
 
 from visor import visor
 hands=visor(("arrow","stretch","swing","resound","restored"),width=320)
@@ -167,9 +167,12 @@ print("PASS maul blue release, hound visibility, wave, embers and steady reward 
 # a wing. The rider must move left, leaving room for the three post bells.
 sea=capture(("wings","eggs","pears","sails","hearth","fire","swift"),
             width=320,route="build/kite.txt",index="build/kite-points.txt",verify=True)
-def sky_pixels(frame, bounds, fn):
-    p=iter(sea[frame].crop(bounds).tobytes())
+def pixels_in(frame,bounds,fn):
+    p=iter(frame.crop(bounds).tobytes())
     return sum(fn(r,g,b) for r,g,b in zip(p,p,p))
+
+def sky_pixels(frame,bounds,fn):
+    return pixels_in(sea[frame],bounds,fn)
 for frame in ("eggs","pears","sails","hearth","fire"):
     assert sky_pixels(frame,(90,72,302,256),lambda r,g,b:r>101 and r>1.5*g and r>1.37*b)>800, frame
 site=(325,105,558,326)
@@ -201,3 +204,25 @@ assert signal_colors("eaststring",(438,240,467,272))[0]>75, "third person vane h
 assert signal_colors("bluebow",(430,229,464,274))[1]>170, "relit vane missing"
 assert signal_colors("bluebow",(4,248,58,290))[1]>125, "kingfisher feathers missing"
 print("PASS 320-wide aim, field signals and Kingfisher after reload")
+
+from lines import lines
+talk = lines(("pip","una","fen"),(1,38,103),width=320)
+for speaker in ("pip","una","fen"):
+    moving=talk[speaker+"38"]
+    quiet=talk[speaker+"103"]
+    for bounds,minimum in (((183,118,402,288),920),((264,95,370,189),127)):
+        pixels=ImageChops.difference(moving,quiet).crop(bounds)
+        changed=sum(max(px)>37 for px in zip(*[iter(pixels.tobytes())]*3))
+        assert changed>minimum,(speaker,bounds,changed)
+    assert moving.crop((35,342,599,435)).tobytes()==quiet.crop((35,342,599,435)).tobytes()
+print("PASS talking faces, hands and stable subtitles at 320x240")
+
+book=capture(("review","thread","diamonds","passOrrin","tea"), width=320,verify=True,
+             route="build/quilt.txt",index="build/quilt-points.txt")
+for name,fn in (("review",lambda r,g,b:b>2*r and b>92),("thread",lambda r,g,b:r>2*b and r>115)):
+    n=pixels_in(book[name],(142,167,199,213),fn)
+    assert n>720,(name,n)
+for name,box in (("diamonds",(74,204,194,296)),("passOrrin",(215,243,323,337))):
+    n=pixels_in(book[name],box,lambda r,g,b:g>88 and g>r*1.6 and b>r*1.5)
+    assert n>560,(name,n)
+print("PASS re-stitching, field coat visible past bellkeeper and continued quilt")

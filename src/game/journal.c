@@ -16,7 +16,8 @@ const char *questTitle(int i) {
         [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi",
         [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn",
         [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
-        [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail"};
+        [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
+        [Q_QUILT] = "A Quilt of Voices"};
     return titles[i];
 }
 
@@ -75,6 +76,8 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (quest == Q_QUILT && p->woven)
+        return chapter(p, quest)->hint;
     if (p->area == KITE_SEA)
         return quest == Q_SKY ? skyChapter(p)->hint
                               : "Hold Down for one second to take Rime back to the White Spine.";
@@ -128,7 +131,7 @@ const char *hintFor(const Game *g, int quest) {
     const Task *q = questStep(g, quest);
     const Chapter *c = chapter(p, quest);
     if (c && localTask(g, quest)) {
-        if (q->site == SMITH)
+        if (quest != Q_QUILT && q->site == SMITH)
             return "Ask Talla at the forge for a sword, a bow and a staff. Look for the red coat.";
         return c->hint;
     }

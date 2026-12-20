@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 int deadPercent(int index) {
     static const int sizes[] = {18, 24, 30, 10, 14};
     return sizes[(unsigned)index < COUNT(sizes) ? index : 0];
@@ -133,6 +133,12 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == ALBUM || (g->page == TALK && g->stories.mode)) {
+        storyInput(g, h);
+        return;
+    }
+    if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
+        return;
     if (g->page == SUNMARKS) {
         browseMarks(g, c);
         return;
@@ -432,12 +438,18 @@ void step(Game *g, Cmd c) {
     if (!combat(g, p->riding ? (Cmd){0} : c))
         return;
     settleSteps(g);
-    studyWildlife(g, c);
     g->target = nearest(g);
+    // A villager can be standing in front of an animal. The explicit
+    // L1 + A conversation takes priority over a passive sketch on L1.
+    Cmd study = c;
+    if ((c.hit & A) && actorIndex(g->target) >= 0)
+        study.held &= ~L;
+    studyWildlife(g, study);
     int previousArea = p->area;
     if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {
         lowerBow(g);
-        interact(g, g->target);
+        if (!((c.held | c.hit) & L) || !askForStory(g, g->target))
+            interact(g, g->target);
     }
     if (p->area != previousArea)
         g->target = nearest(g);

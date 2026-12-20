@@ -249,8 +249,63 @@ def snow(m,near):
     badge(m,"RIBS",-.078,1.219,.301,.072,"SCARLET")
 
 
+def quilt(m, near):
+    # Marn's copper thread and Pip's blue flannel. Fourteen separate
+    # diamonds on the middle panel change with the player's storybook.
+    cloak(m,.419,.36,lambda u:.068*u*u, "BRASS")
+    for sign,k in ((-1,"L"),(1,"R")):
+        hem="HEM_"+k
+        for i in range(3):
+            x=sign*(.05+.111*i)
+            y=.438+.012*i
+            z=-.497+.011*i
+            plume(m,hem,(x-.048,y+.134,z+.027),(x,y-.032,z-.021),.032,"POLISH","IVORY")
+            if near:
+                plume(m,hem,(x+.036,y+.134,z+.026),(x,y-.032,z-.023),.032,"GILT","PIPING")
+                m.stem(hem,"BRASS",(x,y,z),(x+.011*sign,y-.087,z),.013,.024,4,"b")
+            else:
+                m.poly(hem,"BRASS",(x-.03,y,z),(x+.011*sign,y-.093,z),(x+.044,y+.09,z))
+        m.profile("ARM_"+k,["METAL","PIPING","POLISH","PIPING"],8 if near else 5,
+                  (.977,.103,.104,sign*.283),(1.012,.123,.129,sign*.285),
+                  (1.061,.145,.143,sign*.286),(1.204,.164,.159,sign*.286),
+                  (1.295,.109,.126,sign*.264),caps="t")
+        m.profile("ELBOW_"+k,["BRASS","FABRIC"],6 if near else 4,
+                  (.716,.119,.115,sign*.285,.061),(.763,.12,.119,sign*.285,.058),
+                  (.932,.096,.099,sign*.284,.026))
+        if near:
+            m.profile("SHIN_"+k,["LEATHER","POLISH"],7,
+                      (.167,.109,.122,sign*.12),(.339,.121,.121,sign*.12),(.409,.14,.141,sign*.12))
+        else:
+            m.profile("SHIN_"+k,"POLISH",4,(.338,.143,.152,sign*.12),(.407,.14,.144,sign*.12))
+        diamond(m,"SHIN_"+k,(sign*.122,.355,.131),.05,.051,"GILT")
+        if near:
+            for y in (1.13,1.211):
+                diamond(m,"ARM_"+k,(sign*.292,y,.167),.058,.047,"GILT")
+            for i in range(5):
+                x=sign*(.05+i*.056)
+                y=1.205-.15*abs(x)
+                diamond(m,"CAPE",(x,y,-.288),.019,.022,"IVORY")
+    m.profile("RIBS",["LINING","FABRIC","PIPING","IVORY"],10 if near else 7,
+              (.893,.245,.19),(.94,.25,.197),(1.186,.286,.222),
+              (1.291,.274,.219),(1.332,.211,.178))
+    # Overlapping broad pennants wrap the shoulders. One long scarf
+    # crosses the chest, fixed by the little star from the bucket story.
+    for sign in (-1,1):
+        for k in range(3):
+            x=sign*.117*k
+            v=1.03+.062*k
+            z=.26-.018*k*k
+            plume(m,"RIBS",(x,v,z),(sign*(.112+.103*k),1.295,z-.01),
+                  .101,"PIPING" if k%2 else "METAL","POLISH")
+            diamond(m,"RIBS",(x,v+.066,z+.047),.027,.039,"GILT")
+    m.profile("RIBS",["BRASS","POLISH","PIPING","IVORY"],11 if near else 5,
+              (1.227,.263,.235),(1.254,.314,.269),(1.306,.31,.276),
+              (1.349,.252,.233),(1.388,.204,.197),caps="t")
+    badge(m,"RIBS",.134,1.245,.304,.079,"FIRE")
+
+
 def liveries():
-    for designer in (guard,post,glass,snow):
+    for designer in (guard,post,glass,snow,quilt):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

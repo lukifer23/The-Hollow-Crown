@@ -231,3 +231,19 @@ The native and sanitized suites, SDL virtual controller, 320-wide offscreen chec
 | Play | 1,104 | 0.183 | 0.387 | 0.421 | 2.045 |
 | Transitions | 27 | 0.212 | 0.432 | 0.476 | 0.476 |
 | Menus | 885 | 0.171 | 0.206 | 0.225 | 0.804 |
+
+## 0.24 A Quilt of Voices
+
+Passed native and ASan/UBSan tests, SDL virtual controller checks, NVIDIA offscreen screenshots, qemu-arm-static headless and mixer runs and package verification. The 2,648-frame quilt replay asks nine people for eleven memories, holds conversations open, checks the new coat and a different stitch, refreshes stamina at full health and reloads with 25 XP and no main quest flags. All 16,384 speaker subsets were checked against the eligibility rule. The migration suite loads versions 1–13, rejects mismatched patches and protects newer saves. The first attempt to interview Ivi was intercepted by wildlife sketching. The same route now checks the corrected priority.
+
+The first field garment took the busiest traveler sample to 2,497 triangles. Simplified tassels, cuffs and collar brought this to 2,377 over 3,456 samples, under the unchanged 2,400 limit. The speaker run checked 16,632 poses with a peak of 2,183 triangles, 324 finger contacts, peak contact error 0.00001 m and largest finger step 0.07129 m. The 320-wide check covers expressions, gestures, fixed subtitles, stitching colors and a passing resident blocking the camera. [27 seconds of the controller run with its original game audio](shots/voices.mp4).
+
+[Desktop CSV](../benchmarks/desktop/0.24-quilt-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=quilt WIDTHS=480 ./build.sh benchmark` with RTX 2050, 480×360 scene, 640×480 HUD, GPU wait included, dummy audio and uncapped presentation. First frame 94.03 ms from process start, peak RSS 134,980 KiB and longest measured save 0.103 ms. All times below are in ms.
+
+| Phase | Frames | Median | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| Play | 763 | 0.365 | 0.420 | 0.484 | 2.309 |
+| Transitions | 41 | 0.350 | 0.403 | 0.510 | 0.510 |
+| Menus | 1,843 | 0.188 | 0.362 | 0.375 | 2.045 |
+
+ARM hard-float package SHA-256 `9586ea1ac1ccd89af37c298eddd8c31ade09a95c14276dbb88440cfe1486bdb3`. The executable requires at most GLIBC 2.34. No 0.24 physical run. The connected handheld's installed executable still matched 0.1 and the application was active at 01:21 UTC on 20 December.

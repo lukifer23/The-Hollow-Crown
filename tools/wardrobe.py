@@ -87,7 +87,7 @@ def leg(m, s, side, low, field):
         m.poly(calf,"BRASS",(x,.18,.089),(x+j*.044,.266,.082),(x,.236,.103),light=9)
 
 
-def arm(m, s, side, low, field):
+def arm(m, s, side, low, field, hands):
     upper,lower,palm="ARM_"+side,"ELBOW_"+side,"PALM_"+side
     x=.285*s
     if low:
@@ -103,6 +103,8 @@ def arm(m, s, side, low, field):
         m.profile(lower,["LEATHER","BRASS","LEATHER"],5,
                   (.704,.071,.072,x,.07),(.751,.074,.078,x,.058),(.772,.078,.083,x,.051),
                   (.998,.086,.088,x),caps="t")
+        if hands:
+            m=hands[int(s>0)]
         m.profile(palm,"SKIN",5,(.609,.055,.074,x,.11),(.676,.078,.086,x,.098),
                   (.748,.071,.064,x,.062),caps="b")
         # A closed grip with a thumb over two curled knuckles.
@@ -134,7 +136,15 @@ def arm(m, s, side, low, field):
                (x-.036*s,y+.003,.169),light=9)
 
 
-def clothes(low=False, field=False, folk=False):
+def hands_and_body():
+    # Share the field torso between residents and the traveler's special
+    # outfits. Only the gesturing hand changes during a conversation.
+    hands=(Mesh("fistLeft"), Mesh("fistRight"))
+    yield clothes(field=True,folk=True,hands=hands)
+    yield from hands
+
+
+def clothes(low=False, field=False, folk=False, hands=None):
     m=Mesh(("residentsNear" if field else "liveryBase") if folk else "townDistant" if low else "townField" if field else "townNear")
     n=5 if low else 6 if field else 8
     m.profile("WAIST","TROUSERS",n,(.712,.221,.143),(.906,.206,.15))
@@ -152,7 +162,7 @@ def clothes(low=False, field=False, folk=False):
         uniform(m)
     for j,side in ((1,"R"),(-1,"L")):
         leg(m,j,side,low,field)
-        arm(m,j,side,low,field)
+        arm(m,j,side,low,field,hands)
     return m
 
 

@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -47,7 +47,7 @@ bool valid(const Save *p) {
         if ((won && p->badges != GRADUATED) || (!won && (p->rosettes & (1 << act))))
             return false;
     }
-    if (!canWear(p, p->outfit) || !validMarks(p))
+    if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p))
         return false;
     if (!validRiver(p) || !winterValid(p) || !skyValid(p) || !validSignals(p))
         return false;
@@ -104,7 +104,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 13,
+    FORMAT = 14,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),

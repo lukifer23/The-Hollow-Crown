@@ -3,7 +3,8 @@ from sculpt import Mesh, export
 from math import pi, sin, cos
 from plaits import haircuts
 from folk import details
-from wardrobe import clothes, mantle, cuffs
+from wardrobe import clothes, mantle, cuffs, hands_and_body
+from storyhands import greeting
 from livery import liveries
 
 
@@ -34,12 +35,35 @@ def face(low, field=False):
         m.poly("NECK","BLUSH",at(.214,1.538,.063),at(.246,1.56,.078),
                at(.264,1.632,.041),at(.229,1.611,.055),light=8)
         m.stem("NECK","BRASS",at(.235,1.528,.048),at(.236,1.485,.067),.022,.012,4 if field else 5,"t")
-    # A small sloping nose. The bridge joins the skin between the eyes.
-    a,b,c,d,e = (-.022,1.54,.219),(.022,1.54,.219),(0,1.553,.256),(0,1.628,.226),(0,1.533,.225)
-    m.poly("NECK","BLUSH",a,e,b,c,light=8)
-    m.poly("NECK","SKIN",b,d,c,light=8)
-    m.poly("NECK","SKIN",d,a,c,light=12)
     return m
+
+
+def noses():
+    # Half breadth, height of tip, projection, height of bridge.
+    # The bellkeeper and scholar have their own longer, weathered profiles.
+    for i,(w,y,z,h) in enumerate((
+        (.023,1.555,.259,1.617), (.032,1.552,.262,1.639),
+        (.023,1.561,.255,1.611), (.026,1.547,.274,1.646),
+        (.022,1.552,.266,1.628), (.03,1.551,.256,1.615),
+        (.041,1.539,.289,1.648), (.027,1.543,.281,1.647))):
+        m=Mesh("bridge"+str(i))
+        brow=(0,h,.222)
+        root=(0,y-.019,.214)
+        tip=(0,y,z)
+        high=(0,y+.013,z-.007)
+        low=(0,y-.012,z-.011)
+        for s in (-1,1):
+            wing=(s*w,y-.007,.232)
+            base=(s*w*1.26,y-.011,.213)
+            alar=(s*w*.51,y-.001,z-.009)
+            ridge=(s*w*.41,y+.021,z-.015)
+            m.poly("NECK","SKIN",brow,high,ridge,(s*w*.81,y+.012,.209),light=9-s)
+            m.poly("NECK","SKIN",brow,ridge,base,light=8-s)
+            m.poly("NECK","SKIN",base,ridge,alar,wing,light=10-s*2)
+            m.poly("NECK","SKIN",ridge,high,tip,alar,light=12-s)
+            m.poly("NECK","SKIN",tip,low,wing,alar,light=7)
+            m.poly("NECK","BLUSH",wing,low,root,base,light=7)
+        yield m
 
 
 def outfits():
@@ -169,5 +193,5 @@ def outfits():
 
 
 if __name__=="__main__":
-    export("people.h", [clothes(False),clothes(True),clothes(field=True),clothes(field=True,folk=True),face(False),face(True),face(False,True),
-                        *haircuts(),mantle(),cuffs(True),cuffs(False),*outfits(),*details(),clothes(folk=True),*liveries()])
+    export("people.h", [clothes(False),clothes(True),clothes(field=True),*hands_and_body(),greeting(True),greeting(False),face(False),face(True),face(False,True),
+                        *noses(),*haircuts(),mantle(),cuffs(True),cuffs(False),*outfits(),*details(),clothes(folk=True),*liveries()])

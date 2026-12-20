@@ -1,4 +1,5 @@
 #include "humanoid.h"
+#include "memories.h"
 #include "expression.h"
 
 enum Material {
@@ -65,7 +66,8 @@ static const Pattern patterns[] = {
     {FEATHER_MAIL, &guardTravel, &guardFine, 0x304a76, 0xf05c36, 0x1b3056, 0xffeaac, 0x609fbe},
     {POST_RIDER, &postTravel, &postFine, 0x774131, 0xfec361, 0x582335, 0xf4ae43, 0xa03934},
     {GLASSBINDER, &glassTravel, &glassFine, 0x454883, 0x66fffc, 0x292756, 0x267e99, 0x9890fe},
-    {STORMWEAVE, &snowTravel, &snowFine, 0x304f78, 0x67ddff, 0x26304f, 0x8ae7fe, 0x5195bf}};
+    {STORMWEAVE, &snowTravel, &snowFine, 0x304f78, 0x67ddff, 0x26304f, 0x8ae7fe, 0x5195bf},
+    {PATCHWORK, &quiltTravel, &quiltFine, 0x2e6377, 0xffce59, 0x41274d, 0xd94342, 0xf79733}};
 const Pattern *design(int id) {
     for (int i = 0; i < COUNT(patterns); ++i)
         if (patterns[i].id == id)
@@ -127,8 +129,23 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
     paintRig(r, colors, s ? DYES : GILT);
 }
 
-static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool fine) {
+static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool fine, int shape,
+                 const Pose *p) {
+    static const Model *const noses[] = {&bridge0, &bridge1, &bridge2, &bridge3,
+                                         &bridge4, &bridge5, &bridge6, &bridge7};
+    _Static_assert(COUNT(noses) == FEATURES + 2, "profiles for each face plus Orrin and Una");
+    if (!far)
+        drawModel(r, noses[shape]);
     drawModel(r, far ? &townDistant : clothes);
+    if (clothes == &residentsNear && !far) {
+        for (int i = 0; i < 2; i++) {
+            if (!p->talking || p->hand != i)
+                drawModel(r, i ? &fistRight : &fistLeft);
+            else
+                drawModel(r, p->cue == FINGER_POINT || p->cue == SPECTACLES ? &pointFinger
+                                                                            : &openPalm);
+        }
+    }
     drawModel(r, far ? &farFace : fine ? &portrait : &roadFace);
     if (hair)
         drawModel(r, far ? &farHair : &haircut);
@@ -152,27 +169,46 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
               .turn = .055f * sinf(t * .43f)};
     p.roll = .032f * cosf(t * .79f);
     occupation(g, &p);
-    if (g->page == TALK && g->dialog == id) {
-        float u = g->speaking * DT;
-        p.talking = true;
-        p.lean = -.047f;
-        p.look = -.134f + .038f * sinf(2.49f * u);
-        p.turn = .145f * cosf(u * .8f + index);
-        p.tilt = .056f * sinf(1.94f * u + index);
-        p.nod = .045f * sinf(6.28f * u) * clamp(4 - u, 0, 1);
-        p.gesture = .23f + .72f * powf(sinf(2.27f * u), 2) * clamp(4 - u, 0, 1);
-    }
+    if (g->page == TALK && g->dialog == id)
+        storytelling(g, &p);
     skeleton(&r, a, feet, angle, p);
     static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0, 2, 3, 1};
     if (distance <= 10.f)
         expression(g, r.pose + NECK, a->skin, id, eyeStyle[index]);
     body(&r, &residentsNear, distance > 10.f,
-         id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER, p.talking);
+         id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER, p.talking,
+         id == KEEPER ? FEATURES
+         : id == SAGE ? FEATURES + 1
+                      : eyeStyle[index],
+         &p);
     drawModel(&r, costumes[index]);
     if (distance < 7.7f)
         drawModel(&r, details[index]);
     if (distance < 15.5f && !p.talking)
         toolsInHand(&r, &p, distance < 9.3f);
+}
+
+// Rest coordinates follow the same top fold as livery.cloak. Attach both
+// halves to CAPE so the central seam stays closed during jumps and turns.
+static V patchPoint(const Joint *cape, float x, float y, float seam) {
+    return transform(cape, (V){x, y, -.317f + (y - 1.014f) * .2395f - seam});
+}
+static void patchwork(const Joint *cape, const Save *p) {
+    int i = 0;
+    for (int r = 0; r < 4; r++) {
+        int width = r == 0 || r == 3 ? 3 : 4;
+        for (int c = 0; c < width; c++, i++) {
+            float y = 1.078f - .106f * r, x = .138f * (c - (width - 1) * .5f);
+            bool known = heard(p) & memories[i].bit;
+            bool dawn = patchSide(p, i);
+            Color high = !known ? 0x689999 : dawn ? 0xffed87 : 0x83fbe5;
+            Color low = !known ? 0x364466 : dawn ? 0xf76b35 : 0x3878e9;
+            V a = patchPoint(cape, x - .064f, y, .01f), b = patchPoint(cape, x, y + .05f, .01f),
+              d = patchPoint(cape, x + .064f, y, .01f), e = patchPoint(cape, x, y - .05f, .01f);
+            tri(a, b, d, high);
+            tri(a, d, e, low);
+        }
+    }
 }
 
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
@@ -276,11 +312,13 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     }
     const Model *base =
         outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
-    body(&r, base, false, g->p.style != 2, p.display);
+    body(&r, base, false, g->p.style != 2, p.display, g->p.features, &p);
     expression(g, r.pose + NECK, playerLook.skin, -1, g->p.features);
     if (g->p.weapon)
         drawModel(&r, p.display ? &wristFine : &wristField);
     drawModel(&r, outfit ? (p.display ? outfit->detail : outfit->road) : &sunMantle);
+    if (outfit && outfit->id == PATCHWORK)
+        patchwork(r.pose + CAPE, &g->p);
     static const Model *const cuts[] = {&ribbonKnot,  &windcut,    &hillHood,  &longWave,
                                         &doublePlait, &cloudCurls, &stormCrest};
     _Static_assert(COUNT(cuts) == HAIRCUTS, "traveler haircuts");

@@ -98,6 +98,9 @@ void consume(Game *g, int id) {
     int h = clamp(p->hp + health, 0, 100);
     float mana = clamp(g->mana + it->mana, 0, 100);
     float energy = clamp(g->energy + it->energy, 0, 100);
+    bool quilt = id == SUN_TEA && p->outfit == PATCHWORK;
+    if (quilt)
+        mana = energy = 100;
     if (h == p->hp && mana - g->mana < 1 && energy - g->energy < 1) {
         note(g, "Already full");
         return;
@@ -105,7 +108,12 @@ void consume(Game *g, int id) {
     if (!changeStock(p, id, -1))
         return;
     char message[90];
-    if (id == NECTAR)
+    if (quilt && h == p->hp)
+        snprintf(message, sizeof message, "Sun tea    /    Stamina and mana full");
+    else if (quilt)
+        snprintf(message, sizeof message, "Sun tea   +%d health   Stamina and mana full",
+                 h - p->hp);
+    else if (id == NECTAR)
         snprintf(message, sizeof message, "Honey cordial   Mana replenished");
     else
         snprintf(message, sizeof message, "%s   +%d health%s", it->name, h - p->hp,

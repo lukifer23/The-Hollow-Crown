@@ -130,7 +130,7 @@ void outfitChecks(void) {
         assert(t.page == PLAY && t.p.tracked == o->quest && !t.p.outfit);
         ++count;
     }
-    assert(count == 4);
+    assert(count == noutfits - 1 && count == 5);
     // Check actual damage and parry opportunity before and after.
     resume(&t, base);
     t.invul = 0;
@@ -176,5 +176,5 @@ void outfitChecks(void) {
     t.energy = 18;
     step(&t, (Cmd){.hit = B});
     assert(!t.energy && t.dodge);
-    puts("PASS locked tracking, four outfit gates, guard, sprint, stamina, bow and dodge");
+    puts("PASS locked tracking, five outfit gates, guard, sprint, stamina, bow and dodge");
 }

@@ -35,6 +35,19 @@ In the move guide, step through the moves with the arrows. L1 and R1 turn the vi
 ![Practicing Sunfall](shots/sunfall.png)
 ![Drawing the bow](shots/draw.png)
 
+## A Quilt of Voices
+
+Pip wears great big goggles just south of the bell. The apprentice wants to sew a coat out of Brindlewick's memories. **Track A Quilt of Voices** in your journal if you want directions.
+
+* Tap **X** during a conversation to ask about the long night or the first morning. **L1 + A** goes straight to stories, even at the forge or a shop. At a keyboard use **F + E**. You can gather stories before you meet Pip.
+* Use **Up** and **Down** to pick a question and **A** to ask. The first answer gives you a patch. **A** lets you ask again. Both answers go into your book. A moon means the long night, a sun means the first morning.
+* Listen to Pip and four other people. Try the merchant, the innkeeper, the bellkeeper and the smith. Go back to Pip and choose **Sew a coat from our stories**. You get Patchwork, 25 XP and five points in Crafting. People still have stories after you finish.
+* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the fourteen squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
+
+![Fen's two memories in the storybook](shots/quilt.png)
+
+![The chosen stories on a Patchwork coat](shots/patchwork.png)
+
 ## The Bell maul
 
 Ask Talla for equipment, then speak to her again. On the last line of the forge menu, bring her **two sky glass and one honeycomb**. Look in the hills for blue glass and in the orchards for hives. Vico can sell you the whole set for 27 coins. You can earn enough by helping Len with Reed and lighting the flood lantern.
@@ -170,6 +183,7 @@ Choose one outfit at a time. Switching costs nothing and keeps your cloak color.
 | Windmere Post | Complete Rowan's mail run | Sprint 12% faster on foot and spend a quarter less stamina sprinting. |
 | Glassbinder | Find the crown in the Counting House | A spark costs 16 mana, or 11 with Talla's upgrade. Your own mana recovery is 50% faster. |
 | Stormweave | Ring the storm gong in the White Spine | Dodge for 18 stamina and deal 4 extra damage per arrow. |
+| Patchwork | Sew five stories with Pip | Sun tea fills both stamina and mana, even if you already have full health. |
 
 ![The sealed letter on the post runner's bag](shots/mailbag.png)
 ![The sky glass shoulders and clasp](shots/glassbinder.png)

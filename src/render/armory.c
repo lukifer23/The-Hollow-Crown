@@ -176,9 +176,9 @@ void fittingPanel(const Game *g) {
     for (int i = 0; i < noutfits; i++) {
         const Outfit *o = &outfits[i];
         bool worn = p->outfit == o->id, owned = canWear(p, o->id);
-        int y = 104 + i * 36;
+        int y = 103 + i * 30;
         if (g->row == i)
-            rect(277, y, 330, 34, SELECTED, 255);
+            rect(277, y, 330, 30, SELECTED, 255);
         icon(285, y + 5, 24, owned ? I_SHIELD : I_PIN, worn ? TEAL : owned ? GOLD : MUTED);
         label(319, y + 5, 0, g->row == i ? GOLD : owned ? CREAM : MUTED, "%s", o->name);
         if (worn) {

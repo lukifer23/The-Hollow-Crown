@@ -7,6 +7,26 @@ bool inView(float x, float z, float radius) {
     return d > -radius &&
            fabsf(u * viewCos - v * viewSin) < .85f * d / lensScale + radius * 1.65f + 1.45f;
 }
+// Passing a resident can put the camera directly behind their hat.
+// Test a short, tapered sight line to the traveler's shoulders. Keep
+// conversations, first person and people in front of the player intact.
+static bool inTheWay(const Game *g, int id, float h) {
+    const Site *s = sites + id;
+    float dx = g->p.x - eye.x, dz = g->p.z - eye.z;
+    float r = dx * dx + dz * dz;
+    if (r < .49f)
+        return false;
+    float x = s->x - eye.x, z = s->z - eye.z;
+    float t = (x * dx + z * dz) / r;
+    if (t <= 0 || t >= 1)
+        return false;
+    float offset = dx * z - dz * x;
+    float width = .45f + .28f * t;
+    if (offset * offset >= width * width * r)
+        return false;
+    float chest = surface(g->p.area, g->p.x, g->p.z) + 1.1f + g->y;
+    return h + 2.08f * actorHeight(id) > eye.y + (chest - eye.y) * t - .28f;
+}
 static void diamond(float x, float y, float z, Color c) {
     taper(x, y, z, .01, .2, .31, 4, c);
     taper(x, y + .31, z, .2, 0, .31, 4, c);
@@ -297,7 +317,7 @@ void scene(Game *g) {
             }
         } else if (actorIndex(i) >= 0) {
             float d = dist(x - eye.x, z - eye.z);
-            if (d > 33 || d < .43f)
+            if (d > 33 || d < .43f || (d < 7 && showPlayer && inTheWay(g, i, y)))
                 continue;
             float facing =
                 portrait && g->dialog == i ? yaw + PI + .18f : g->folk[actorIndex(i)].facing;

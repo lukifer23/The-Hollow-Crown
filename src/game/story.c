@@ -352,6 +352,7 @@ void interact(Game *g, int i) {
         break;
     }
     g->page = TALK;
+    g->stories.mode = 0;
     g->speaking = 0;
     g->dialog = i;
     snprintf(g->msg, sizeof g->msg, "%s", line);

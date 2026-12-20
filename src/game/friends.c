@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 
 bool adopted(const Save *p, int kind) {
     return (p->flags & (kind == HARE ? REED : HATCH)) != 0;
@@ -60,13 +60,18 @@ void handleFriends(Game *g, Cmd c) {
         return;
     }
     if (h & (UP | DOWN)) {
-        g->row = 1 - g->row;
+        g->row = (g->row + (h & UP ? PETS : 1)) % (PETS + 1);
         g->notice = 0;
         g->respond = 0;
         return;
     }
     Save *p = &g->p;
     int k = g->row;
+    if (k == PETS) {
+        if (h & A)
+            openAlbum(g);
+        return;
+    }
     if (!adopted(p, k)) {
         if (h & A) {
             trackQuest(g, k == HARE ? 1 : 0);

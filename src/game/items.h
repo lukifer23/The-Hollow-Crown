@@ -54,7 +54,14 @@ const Forage *sourceAt(int site);
 void collect(Game *g, const Forage *f);
 
 // Outfit IDs are saved. The list is ordered for browsing in the journal.
-enum { WAYFARER = 0, FEATHER_MAIL = 12, POST_RIDER = 32, GLASSBINDER = 47, STORMWEAVE = 65 };
+enum {
+    WAYFARER = 0,
+    FEATHER_MAIL = 12,
+    POST_RIDER = 32,
+    GLASSBINDER = 47,
+    STORMWEAVE = 65,
+    PATCHWORK = 79
+};
 typedef struct {
     int id, quest;
     const char *name, *benefit, *source;
