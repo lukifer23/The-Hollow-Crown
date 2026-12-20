@@ -14,6 +14,9 @@ All named [controller routes](../tests/routes.txt), the two-part adventure and t
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
 ./build.sh check-visibility  # compare to full terrain submission
 make check-map           # extended navigation sample at riding width
+# Optionally log endpoints, metres, turns, peak A* visits and CPU microseconds.
+# Choose an unused filename. The logger refuses to overwrite an existing file.
+MAP_REPORT=build/walks.csv make check-map
 python3 tools/tour.py --route decorator --out build/decorator
 ROUTE=decorator ./build.sh capture  # build/decorator.mp4, a new traveler earns the cottage
 python3 tools/tour.py --route tern --out build/tern

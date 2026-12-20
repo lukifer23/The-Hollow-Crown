@@ -1,10 +1,12 @@
-# The Age of Adventure · 0.63.1
+# The Age of Adventure · 0.64
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.61](VALIDATION.md#physical-061) and a second has the 0.30 build at 21f473b. The third has a fresh [0.63](VALIDATION.md#physical-063) install. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.60 game and verified data snapshot carry the suffix `.pre-061`. Preserve the older `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.64 [Trace the road](TRAVELERS_GUIDE.md#my-flags) finds crossings from terrain and collision. The compass no longer needs explicit detours at Greywater or the windlass cliff. In Waypoints press L2 on a planned walk or a saved flag, then Left / Right to follow the dots and B to return without choosing. Save format stays 29. The land is unchanged in this update.
 
 0.63.1 [Muddy paws at the door](TRAVELERS_GUIDE.md#a-room-of-your-own) gives Rowan separate knees and hocks. Reed bounds and sits up to listen. Press R1 in the cottage to arrange furniture with the floor plan, or A at the loom for fabric and windowsills. A player who left Cinder on watch now hears the distant bell at the broken egg. No new save fields. The three handheld installations above are unchanged.
 
@@ -69,4 +71,4 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Adventure](ROADMAP.md) with regional pathfinding, then branch the geography east and west with through routes and a reason to leave the road. Before writing the Watch, read [the five fires and the fort glass](NARRATIVE.md). Keep a side adventure open to a traveler who never talked to Orrin.
+Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Adventure](ROADMAP.md) by branching the geography east and west with through routes and a reason to leave the road. Before writing the Watch, read [the five fires and the fort glass](NARRATIVE.md). Keep a side adventure open to a traveler who never talked to Orrin.

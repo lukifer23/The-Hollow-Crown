@@ -6,7 +6,44 @@ static Game fresh(void) {
     return game;
 }
 
+// Coming back down Eda's blue cord, two boulders fill the corners of
+// the bend. Exercise the exact catch and approaches from either side.
+static void cartBend(void) {
+    Game probe = fresh();
+    for (int pass = 0; pass < 2; pass++) {
+        for (int rev = 0; rev < 2; rev++) {
+            float x = rev ? -124 : -122, z = rev ? 101 : 96;
+            probe.p.x = rev ? -122 : -124;
+            probe.p.z = rev ? 96 : 101;
+            probe.p.riding = pass;
+            for (int i = 0; i < 180; i++) {
+                float u = probe.p.x, v = probe.p.z, dx = x - u, dz = z - v, d = dist(dx, dz);
+                if (d < .12f)
+                    break;
+                float stride = pass ? .146f : .079f;
+                moveTraveler(&probe, dx * stride / d, dz * stride / d);
+                assert(dist(probe.p.x - u, probe.p.z - v) <= stride + .00002f);
+                assert(!solid(FIELD, probe.p.x, probe.p.z, pass ? .49f : .32f));
+            }
+            assert(dist(x - probe.p.x, z - probe.p.z) < .12f);
+        }
+    }
+    probe.p.riding = 0;
+    probe.p.x = -122.669891f;
+    probe.p.z = 97.588348f;
+    moveTraveler(&probe, .030f, -.074f);
+    assert(probe.p.z < 97.53f && !solid(FIELD, probe.p.x, probe.p.z, .32f));
+    // Push squarely into the rock's west flank without gliding through.
+    probe.p.x = -122.673f;
+    probe.p.z = 97.5f;
+    for (int i = 0; i < 80; i++)
+        moveTraveler(&probe, .121f, 0);
+    assert(probe.p.x <= -122.67f && probe.p.z == 97.5f);
+    puts("PASS blue cord boulders in both directions, on foot and mounted, and head-on stop");
+}
+
 void movementChecks(void) {
+    cartBend();
     Game walk = fresh();
     float last = 0;
     for (int i = 0; i < 7; i++) {

@@ -59,6 +59,8 @@ Edit `content/paper-lock.json`. The grid starts in the southwest corner, three c
 
 `make headless` builds the host tool `tools/footpaths.c` from the same terrain, trees, gates and collisions as the game. Its output in `build/footpaths.inc` is generated. Edit the source geography or fixtures to fix a closed approach. Leave enough space at a door for both a walkable point and a clear line to select it. Check visual clearance, too.
 
+The same build runs `tools/passes.c` on the outdoor graph. A new pass needs enough width along and across the route. The bake checks its own crossing records and access to the border of each 32 m square. Use `make check-map` after editing a mountain, bridge or cliff. To inspect the longest paths, set `MAP_REPORT` to a new disposable CSV path before running the check. Keep the old approach in the tests when adding a new survey.
+
 A named discovery should work from every other discovery. The unit suite checks the generated routes between pairs, then follows the actual HUD turn points to interaction range in the valley and underground. Add new entrances and destinations to `tests/signposts.c`. The command replay `postmark` also checks real objective changes, conversation, play, map and reloading.
 
 ## Regional gate signs

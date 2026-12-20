@@ -104,7 +104,12 @@ From the open country of Hearthvale, including Brindlewick, the Bellcut and Salt
 * **See more.** **L1** zooms out. **R1** zooms in. Start with all of Hearthvale, zoom in on a district, then use the two closer views to see paths and houses. The right panel shows the direction and direct distance from you to the cursor.
 * **Pick a place.** Move the left stick. Each tap on the D-pad moves one metre. A gold cross means there's a path or open ground within four metres. An orange cross means try a different spot. If the closest trail is a little way off, you can check where the flag will go before you save it.
 * **Plan the walk.** Press **A**. Look for the blue-green dots. The distance now follows the bends. Choose **Red kite**, **Blue shell**, **Amber sun** or **Lilac leaf** with **Up / Down**. **A** saves the spot and puts the flag on your compass. If the flag was in use you get one more chance to keep its old spot.
+* **Trace the road.** When you see a dotted route, press **L2** (left Shift on a keyboard). **Left / Right** steps along it. **Up** jumps to where you are and **Down** to where you’re going. **L1 / R1** zooms. Blue dots are ahead, white dots are behind the gold marker. Look out for a familiar landmark’s name as you pass. Press **B** when you’re done. You can do this before committing to a flag, on a route you’re following, in My flags, or on the way home to the bell.
 * **Come back.** Press **R2** at the cursor for **My flags**. Pick one and press **A** to follow it. **X** lets you move it, **Y** takes it down after you confirm. **B** backs out one step. **Select** closes the map without making any pending changes.
+
+| Looking down the road | A closer look at the pass |
+|---|---|
+| ![Tracing a proposed flag from Brindlewick](shots/trailOut.png) | ![The way back through the Bellcut](shots/trailBack.png) |
 
 | A path by the houses | Finding a favorite spot again |
 |---|---|

@@ -493,10 +493,20 @@ typedef struct {
     int count, next, area, site, pin, planned, explored;
     bool riding, found;
 } GuidePath;
-enum { ATLAS_CLOSED, MOVE_CURSOR, SET_FLAG, LIST_FLAGS, ERASE_FLAG, BELL_ROUTE, REPLACE_FLAG };
+enum {
+    ATLAS_CLOSED,
+    MOVE_CURSOR,
+    SET_FLAG,
+    LIST_FLAGS,
+    ERASE_FLAG,
+    BELL_ROUTE,
+    REPLACE_FLAG,
+    TRACE_PATH
+};
 typedef struct {
     Point cursor, proposed;
     int mode, zoom, slot, moving, steps, touching;
+    int beforeTrace, oldZoom, stop, lastStop;
     bool clear, adjusted;
     GuidePath trial;
     float distance;
@@ -592,6 +602,8 @@ bool flagLanding(Point want, Point *landing);
 void previewTrail(const Game *g, GuidePath *trail, Point to);
 void atlasOpen(Game *g);
 void atlasInput(Game *g, Cmd c);
+bool canTrace(const Game *g);
+Point tracePoint(const Game *g, int stop);
 void reachFlag(Game *g);
 
 #include "items.h"

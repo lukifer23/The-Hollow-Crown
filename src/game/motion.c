@@ -104,7 +104,36 @@ void moveTraveler(Game *g, float dx, float dz) {
             return;
         }
     }
+    float u = p->x, v = p->z;
     slide(p->area, &p->x, &p->z, dx, dz, radius);
+    if (p->area != FIELD || p->x != u || p->z != v || (!dx && !dz))
+        return;
+    // Both axes can run into a round rock even when the stick points
+    // well past its center. Project that rejected step along the tangent.
+    // Never invent a sideways direction for a head-on impact.
+    Point center;
+    if (!groveContact(u + dx, v + dz, radius, 0, false, &center))
+        return;
+    float a = u - center.x, b = v - center.z, denom = a * a + b * b;
+    if (denom < .0001f)
+        return;
+    float rate = (dz * a - dx * b) / denom;
+    float x = u - b * rate, z = v + a * rate;
+    if ((x - u) * dx + (z - v) * dz < .000001f || solid(FIELD, x, z, radius) ||
+        occupied(g, FIELD, x, z, radius))
+        return;
+    float high = surface(FIELD, x, z) - surface(FIELD, u, v);
+    if (high > g->y + stepRise(dist(x - u, z - v)) ||
+        (dryBridge(u, v, 0) && !dryBridge(x, z, 0) && high < -.46f && g->y < .64f))
+        return;
+    for (int i = 0; i < ENCOUNTERS; i++) {
+        const Enemy *e = g->enemy + i;
+        if (e->hp > 0 && encounters[i].area == FIELD &&
+            closeTo(x, z, e->x, e->z, species[encounters[i].kind].radius + room))
+            return;
+    }
+    p->x = x;
+    p->z = z;
 }
 
 float targetHeight(int kind) {

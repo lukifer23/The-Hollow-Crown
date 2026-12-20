@@ -1,10 +1,18 @@
 #include <stdlib.h>
-#include "footpaths.h"
+#include "trailgrid.h"
 #include "footpaths.inc"
 
-// Sparse weighted A*. The budget is per search, independent of the size
-// of the world. Only the trail of turns survives a request.
-enum { VISITS = 12288, HASH = 32768 };
+// A* on nearby steps or regional junctions. Reuse the same sparse
+// workspace, then keep only the turns. A local edge costs 10, a
+// diagonal 14. Long journeys use an admissible octile lower bound.
+enum { VISITS = 4096, HASH = 8192, NEARBY = 1536 };
+typedef struct {
+    uint16_t x, z;
+} Junction;
+typedef struct {
+    Junction at[VISITS];
+    int count;
+} Steps;
 typedef struct {
     uint16_t x, z, via, slot;
     int cost, rank;
@@ -14,6 +22,10 @@ typedef struct {
     uint16_t table[HASH], heap[VISITS + 1];
     int used, count;
 } Search;
+_Static_assert(HASH > VISITS && !(HASH & (HASH - 1)),
+               "Search requires a sparse power-of-two table");
+_Static_assert(sizeof(Search) + sizeof(Steps) + 2 * sizeof(WalkTree) + 4 * TRAIL_AREA < 122880,
+               "Route scratch must fit 120 KiB");
 static unsigned mask(Footmap m, int x, int z) {
     if ((unsigned)x >= (unsigned)m.cols * PATH_SIDE || (unsigned)z >= (unsigned)m.rows * PATH_SIDE)
         return 0;
@@ -42,14 +54,17 @@ static void put(Search *s, int slot, int index) {
     s->heap[slot] = index;
     s->nodes[index].slot = slot;
 }
-static void offer(Search *s, int i, int parent, int cost, int u, int v) {
+static int estimate(int x, int z, int u, int v, int straight, int extra) {
+    int dx = abs(u - x), dz = abs(v - z);
+    return straight * (dx > dz ? dx : dz) + extra * (dx > dz ? dz : dx);
+}
+static void offer(Search *s, int i, int parent, int cost, int estimateLeft) {
     Node *n = &s->nodes[i];
     if (n->cost <= cost || (n->cost < INT32_MAX && !n->slot))
         return;
-    int dx = abs(u - n->x), dz = abs(v - n->z);
     n->cost = cost;
     n->via = parent;
-    n->rank = cost + 12 * (dx > dz ? dx : dz) + 5 * (dx > dz ? dz : dx);
+    n->rank = cost + estimateLeft;
     int k = n->slot ? n->slot : ++s->count;
     while (k > 1 && n->rank < s->nodes[s->heap[k / 2]].rank) {
         put(s, k, s->heap[k / 2]);
@@ -78,10 +93,10 @@ static int take(Search *s) {
     return root;
 }
 
-static int route(Search *s, Footmap m, int x, int z, int u, int v) {
+static int route(Search *s, Footmap m, int x, int z, int u, int v, int limit) {
     s->count = s->used = 0;
     memset(s->table, 0, sizeof s->table);
-    offer(s, nodeFor(s, x, z), 0, 0, u, v);
+    offer(s, nodeFor(s, x, z), 0, 0, estimate(x, z, u, v, 12, 5));
     while (s->count) {
         int i = take(s);
         Node n = s->nodes[i];
@@ -91,10 +106,11 @@ static int route(Search *s, Footmap m, int x, int z, int u, int v) {
         for (int d = 0; d < 8; d++) {
             if (!(exits & (1u << d)))
                 continue;
-            int child = nodeFor(s, n.x + stepX[d], n.z + stepZ[d]);
-            if (!child)
+            int q = n.x + stepX[d], r = n.z + stepZ[d];
+            int child = nodeFor(s, q, r);
+            if (!child || s->used > limit)
                 return 0;
-            offer(s, child, i, n.cost + (d % 2 ? 14 : 10), u, v);
+            offer(s, child, i, n.cost + (d % 2 ? 14 : 10), estimate(q, r, u, v, 12, 5));
         }
     }
     return 0;
@@ -142,7 +158,6 @@ static bool anchor(const Game *g, Point p, Point other, bool start, int *u, int 
 // Keep the centres of traversable edges until a full, wider line of
 // sight is available. This lets the needle turn early around corners.
 static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v);
-static bool valleyLeg(GuidePath *t, Point from, Point to, int x, int z, int u, int v);
 // The footpath bake keeps only the component connected to Brindlewick.
 // A flag lands directly on a certified junction, including at a page seam.
 // Never quietly snap across a wide river or off the edge of a cliff.
@@ -187,67 +202,13 @@ static bool plan(const Game *g, GuidePath *t, Point from, Point to) {
     int x = 0, z = 0, u = 0, v = 0;
     if (!anchor(g, from, to, true, &x, &z) || !anchor(g, to, from, false, &u, &v))
         return false;
-    // The lamp steps join the two southern surveys on a narrow spur.
-    // Break long trips here so the coast and uplands can share one open set.
-    if (p->area == FIELD &&
-        ((from.z > -445 && to.z < REACH_EDGE) || (to.z > -445 && from.z < REACH_EDGE))) {
-        Point pass = {-3, -475};
-        int bx = (int)pass.x - maps[FIELD].x, bz = (int)pass.z - maps[FIELD].z;
-        return valleyLeg(t, from, pass, x, z, bx, bz) && valleyLeg(t, pass, to, bx, bz, u, v);
-    }
-    return valleyLeg(t, from, to, x, z, u, v);
-}
-
-static bool valleyLeg(GuidePath *t, Point from, Point to, int x, int z, int u, int v) {
-    // Greywater divides the region all the way to the boundary. The two
-    // approaches can be solved independently with the same bounded workspace.
-    if (t->area == FIELD && (from.z - greyZ(from.x)) * (to.z - greyZ(to.x)) < 0) {
-        float best = 1e6f;
-        int bx = 0, bz = 0;
-        for (int i = 0; i < nCrossings; i++) {
-            Point a = {crossings[i], roundf(greyZ(crossings[i]))};
-            float cost = gap(from, a) + gap(to, a);
-            if (cost < best) {
-                best = cost;
-                bx = (int)a.x - maps[FIELD].x;
-                bz = (int)a.z - maps[FIELD].z;
-            }
-        }
-        if (!linkLeg(t, from, x, z, bx, bz))
-            return false;
-        from = spot(maps[FIELD], bx, bz);
-        x = bx;
-        z = bz;
-    }
-    // To climb onto the west headland from the cut, choose one of the
-    // two shoulders of the cliff. Searching straight into its 60 m face
-    // can exhaust the entire open set long before either pass is reached.
-    if (t->area == FIELD) {
-        Point a = spot(maps[FIELD], x, z), b = spot(maps[FIELD], u, v);
-        if (a.x > b.x) {
-            Point tmp = a;
-            a = b;
-            b = tmp;
-        }
-        if (a.x < -34 && b.x > -32 && a.z < -265 && a.z > -402 && b.z < -245 &&
-            surface(FIELD, a.x, a.z) > 24) {
-            Point north = {-45, -265}, south = {-58, -402};
-            Point pass =
-                gap(a, north) + gap(b, north) <= gap(a, south) + gap(b, south) ? north : south;
-            int bx = (int)pass.x - maps[FIELD].x, bz = (int)pass.z - maps[FIELD].z;
-            if (!linkLeg(t, from, x, z, bx, bz))
-                return false;
-            from = pass;
-            x = bx;
-            z = bz;
-        }
-    }
     return linkLeg(t, from, x, z, u, v);
 }
+
 // A shortcut crosses a sequence of unit squares. Use the wider baked
 // edges on their perimeter. For a cardinal or diagonal line follow
 // exactly the certified edges. The immediate step also uses live collision.
-static bool corridor(Footmap m, Node a, Node b) {
+static bool corridor(Footmap m, Junction a, Junction b) {
     int x = a.x, z = a.z;
     int dx = abs(b.x - x), dz = abs(b.z - z);
     int sx = b.x > x ? 1 : -1, sz = b.z > z ? 1 : -1;
@@ -282,79 +243,205 @@ static bool corridor(Footmap m, Node a, Node b) {
     return true;
 }
 
-static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
-    Footmap m = maps[t->area];
+// Only the endpoint squares are filled at runtime. Interior maps and
+// short local trips continue to use individual footpath edges.
+static void localTree(WalkTree *tree, int x, int z) {
+    Footmap m = maps[FIELD];
+    uint8_t edges[TRAIL_AREA] = {0};
+    int u = x / TRAIL_SIDE * (TRAIL_SIDE / PATH_SIDE),
+        v = z / TRAIL_SIDE * (TRAIL_SIDE / PATH_SIDE);
+    for (int j = 0; j < TRAIL_SIDE / PATH_SIDE && j + v < m.rows; j++)
+        for (int i = 0; i < TRAIL_SIDE / PATH_SIDE && i + u < m.cols; i++) {
+            const uint8_t *data = links[m.pages[(v + j) * m.cols + u + i]];
+            for (int k = 0; k < PATH_SIDE; k++)
+                memcpy(edges + (j * PATH_SIDE + k) * TRAIL_SIDE + i * PATH_SIDE,
+                       data + k * PATH_SIDE, PATH_SIDE);
+        }
+    sealEdges(edges);
+    walkFrom(tree, edges, withinSquare(x, z));
+}
+
+// The entry tree points backwards to the player. Reverse that part
+// once. At the far end we already face the right way.
+static bool appendTree(Steps *path, const WalkTree *tree, int x, int z, int root, bool entry) {
+    if (entry)
+        path->at[path->count++] = (Junction){x, z};
+    while (withinSquare(x, z) != root) {
+        int d = tree->back[withinSquare(x, z)];
+        x += stepX[d];
+        z += stepZ[d];
+        if (path->count == COUNT(path->at))
+            return false;
+        path->at[path->count++] = (Junction){x, z};
+    }
+    if (entry)
+        for (int i = 0, j = path->count - 1; i < j; i++, j--) {
+            Junction tmp = path->at[i];
+            path->at[i] = path->at[j];
+            path->at[j] = tmp;
+        }
+    return true;
+}
+
+static bool appendRoad(Steps *path, int a, int b) {
+    int x = landings[a].x, z = landings[a].z;
+    for (unsigned i = landings[a].first; i < landings[a + 1].first; i++) {
+        if (roadsBetween[i].to != b)
+            continue;
+        for (unsigned j = roadsBetween[i].trail; j < roadsBetween[i + 1].trail; j++) {
+            int d = strides[j] & 7;
+            for (int n = strides[j] >> 3; n >= 0; n--) {
+                if (path->count == COUNT(path->at))
+                    return false;
+                x += stepX[d];
+                z += stepZ[d];
+                path->at[path->count++] = (Junction){x, z};
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+// Search gateway IDs, borrowing the same queue and visited table as a
+// local request. Exact entry and exit costs prevent a spur on one side
+// of a knife edge being mistaken for an approach on the other side.
+static bool regional(Search *s, Steps *path, int x, int z, int u, int v) {
+    WalkTree start, end;
+    int a = squareFor(TRAIL_COLS, x, z), b = squareFor(TRAIL_COLS, u, v);
+    s->count = s->used = 0;
+    localTree(&start, x, z);
+    if (a == b && start.cost[withinSquare(u, v)] != UINT16_MAX)
+        return appendTree(path, &start, u, v, withinSquare(x, z), true);
+    localTree(&end, u, v);
+    memset(s->table, 0, sizeof s->table);
+    for (int i = squareGate[a]; i < squareGate[a + 1]; i++) {
+        Landing g = landings[i];
+        int cost = start.cost[withinSquare(g.x, g.z)];
+        if (cost == UINT16_MAX)
+            continue;
+        int node = nodeFor(s, i, 0);
+        if (!node)
+            return false;
+        offer(s, node, 0, cost, estimate(g.x, g.z, u, v, 10, 4));
+    }
+    int final = 0, best = INT32_MAX;
+    while (s->count) {
+        int i = take(s);
+        Node n = s->nodes[i];
+        if (n.rank >= best)
+            break;
+        int id = n.x;
+        Landing g = landings[id];
+        if (id >= squareGate[b] && id < squareGate[b + 1]) {
+            int finish = end.cost[withinSquare(g.x, g.z)];
+            if (finish != UINT16_MAX && n.cost + finish < best) {
+                best = n.cost + finish;
+                final = i;
+            }
+        }
+        for (unsigned k = g.first; k < landings[id + 1].first; k++) {
+            Passage arc = roadsBetween[k];
+            int cost = n.cost + arc.cost;
+            if (cost >= best)
+                continue;
+            int next = nodeFor(s, arc.to, 0);
+            if (!next)
+                return false;
+            if (s->nodes[next].cost > cost) {
+                Landing e = landings[arc.to];
+                offer(s, next, i, cost, estimate(e.x, e.z, u, v, 10, 4));
+            }
+        }
+    }
+    if (!final)
+        return false;
+    int n = 0;
+    for (int i = final; i; i = s->nodes[i].via)
+        s->heap[n++] = s->nodes[i].x;
+    Landing g = landings[s->heap[n - 1]], h = landings[s->heap[0]];
+    if (!appendTree(path, &start, g.x, g.z, withinSquare(x, z), true))
+        return false;
+    while (--n > 0)
+        if (!appendRoad(path, s->heap[n], s->heap[n - 1]))
+            return false;
+    return appendTree(path, &end, h.x, h.z, withinSquare(u, v), false);
+}
+
+static bool directions(GuidePath *t, Steps *path, int x, int z, int u, int v) {
     Search s;
-    int last = route(&s, m, x, z, u, v);
+    path->count = 0;
+    if (t->area != FIELD || estimate(x, z, u, v, 10, 4) < 660) {
+        int at = route(&s, maps[t->area], x, z, u, v, t->area == FIELD ? NEARBY : VISITS);
+        t->explored = s.used;
+        if (at) {
+            int n = 0;
+            for (int k = at; k; k = s.nodes[k].via)
+                s.heap[n++] = k;
+            while (n > 0) {
+                Node p = s.nodes[s.heap[--n]];
+                path->at[path->count++] = (Junction){p.x, p.z};
+            }
+            return true;
+        }
+        if (t->area != FIELD)
+            return false;
+    }
+    bool found = regional(&s, path, x, z, u, v);
     if (s.used > t->explored)
         t->explored = s.used;
-    // A flag can be on a narrow shelf approachable only from behind.
-    // The compiled edges are reciprocal. Start inside the shelf on a
-    // bounded retry and use the exact same storage and smoothing pass.
-    bool reverse = !last && t->area == FIELD;
-    if (reverse) {
-        last = route(&s, m, u, v, x, z);
-        if (s.used > t->explored)
-            t->explored = s.used;
-    }
-    if (!last)
+    return found;
+}
+
+static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
+    Footmap m = maps[t->area];
+    Steps path;
+    if (!directions(t, &path, x, z, u, v))
         return false;
-    // The open set is no longer needed. Reuse its storage in reverse.
-    int n = 0;
-    for (int l = last; l; l = s.nodes[l].via)
-        s.heap[n++] = l;
-    if (reverse)
-        for (int i = 0; i < n / 2; i++) {
-            uint16_t tmp = s.heap[i];
-            s.heap[i] = s.heap[n - 1 - i];
-            s.heap[n - 1 - i] = tmp;
-        }
-    Node prev = s.nodes[s.heap[n - 1]];
-    if (gap(spot(m, prev.x, prev.z), from) > .05f && t->count < COUNT(t->bends))
-        t->bends[t->count++] = spot(m, prev.x, prev.z);
-    while (n > 0) {
-        int edge = n - 1, skip = 1;
-        Point target = spot(m, s.nodes[s.heap[edge]].x, s.nodes[s.heap[edge]].z);
-        while (edge > 0) {
-            int k = edge > skip ? edge - skip : 0;
-            Node b = s.nodes[s.heap[k]];
-            Point ahead = spot(m, b.x, b.z);
-            if (!corridor(m, prev, b)) {
+    Junction prev = path.at[0];
+    if (gap(spot(m, x, z), from) > .05f && path.count > 1)
+        t->bends[t->count++] = spot(m, x, z);
+    int index = 0;
+    do {
+        int edge = index, skip = 1;
+        while (edge + 1 < path.count) {
+            int k = edge + skip < path.count ? edge + skip : path.count - 1;
+            if (!corridor(m, prev, path.at[k])) {
                 if (skip == 1)
                     break;
                 skip = 1;
                 continue;
             }
-            target = ahead;
             edge = k;
             if (skip < 8)
                 skip *= 2;
         }
-        // On a steep face a line between two certified headings can
-        // climb faster than either. Recheck the final shortcut against the
-        // actual triangles and shorten it toward the first proven edge.
+        Junction next = path.at[edge];
+        Point target = spot(m, next.x, next.z);
         if (t->area == FIELD) {
+            // On a steep face, a cross-slope shortcut can climb faster
+            // than either of the certified headings on its perimeter.
             Point a = spot(m, prev.x, prev.z);
-            while (edge + 1 < n && !footLine(FIELD, a, target, .49f)) {
-                edge += (n - edge) / 2;
-                Node b = s.nodes[s.heap[edge]];
-                target = spot(m, b.x, b.z);
+            while (edge > index + 1 && !footLine(FIELD, a, target, .49f)) {
+                edge = index + (edge - index) / 2;
+                next = path.at[edge];
+                target = spot(m, next.x, next.z);
             }
         }
-        // On long trips through several passes, fold consecutive short
-        // kinks only when the combined segment has extra riding clearance.
         if (t->count >= 2 && t->area == FIELD && t->count >= COUNT(t->bends) / 2 &&
             gap(t->bends[t->count - 2], target) < 36 &&
-            footLine(FIELD, t->bends[t->count - 2], target, .56f)) {
+            footLine(FIELD, t->bends[t->count - 2], target, .56f))
             t->bends[t->count - 1] = target;
-        } else {
+        else {
             if (t->count == COUNT(t->bends))
                 return false;
             t->bends[t->count++] = target;
         }
-        prev = s.nodes[s.heap[edge]];
-        n = edge;
-    }
+        if (edge == index && index + 1 < path.count)
+            return false;
+        index = edge;
+        prev = next;
+    } while (index + 1 < path.count);
     return true;
 }
 

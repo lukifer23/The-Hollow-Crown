@@ -77,19 +77,71 @@ void atlasOpen(Game *g) {
     if (g->opt.guide || flagIndex(g) >= 0)
         guideTurn(g, &next, &remaining);
 }
-static void preview(Game *g, Point target) {
+static void measureRoute(Game *g) {
     MapDesk *d = &g->desk;
-    d->proposed = target;
-    previewTrail(g, &d->trial, target);
     d->distance = 0;
     Point last = {g->p.x, g->p.z};
     if (d->trial.found)
-        for (int i = 0; i < d->trial.count; i++) {
+        for (int i = d->trial.next; i < d->trial.count; i++) {
             Point q = d->trial.bends[i];
             d->distance += dist(q.x - last.x, q.z - last.z);
             last = q;
         }
 }
+static void preview(Game *g, Point target) {
+    MapDesk *d = &g->desk;
+    d->proposed = target;
+    previewTrail(g, &d->trial, target);
+    measureRoute(g);
+}
+
+// Inspect a trip without ever moving the cursor, placing a flag, changing
+// the tracked story or walking the player. Only known places can be named.
+bool canTrace(const Game *g) {
+    const MapDesk *d = &g->desk;
+    if (d->mode == MOVE_CURSOR)
+        return d->moving < 0 && (g->opt.guide || flagIndex(g) >= 0) && g->guide.found &&
+               g->guide.pin == g->pin;
+    bool marked = d->mode == LIST_FLAGS && g->p.flagsOnMap[d->slot].set;
+    return (d->mode == SET_FLAG || d->mode == BELL_ROUTE || marked) && d->trial.found;
+}
+
+static void beginTrace(Game *g) {
+    MapDesk *d = &g->desk;
+    if (d->mode == MOVE_CURSOR) {
+        d->trial = g->guide;
+        measureRoute(g);
+    }
+    d->beforeTrace = d->mode;
+    d->oldZoom = d->zoom;
+    d->mode = TRACE_PATH;
+    d->zoom = 2;
+    d->stop = 0;
+    d->lastStop = 1 + (int)(d->distance / 64);
+}
+
+// Equally spaced pages along the real polyline, including the precise
+// start and destination. This also handles a flag at our own feet.
+Point tracePoint(const Game *g, int stop) {
+    const MapDesk *d = &g->desk;
+    Point a = {g->p.x, g->p.z};
+    if (stop <= 0 || !d->lastStop)
+        return a;
+    float left = d->distance * stop / d->lastStop;
+    for (int i = d->trial.next; i < d->trial.count; i++) {
+        Point b = d->trial.bends[i];
+        float dx = b.x - a.x, dz = b.z - a.z;
+        float length = dist(dx, dz);
+        if (length > 0 && left <= length && stop < d->lastStop) {
+            float t = clamp(left / length, 0, 1);
+            return (Point){a.x + t * dx, a.z + t * dz};
+        }
+        left -= length;
+        a = b;
+    }
+    return a;
+}
+
 static void browse(Game *g, int slot) {
     MapDesk *d = &g->desk;
     d->mode = LIST_FLAGS;
@@ -178,6 +230,28 @@ void atlasInput(Game *g, Cmd c) {
     unsigned h = c.hit;
     int k = d->slot;
     int delta = !!(h & (RIGHT | DOWN)) - !!(h & (LEFT | UP));
+    if (d->mode == TRACE_PATH) {
+        if (h & (B | SPRINT)) {
+            d->zoom = d->oldZoom;
+            d->mode = d->beforeTrace;
+        } else if (h & UP)
+            d->stop = 0;
+        else if (h & DOWN)
+            d->stop = d->lastStop;
+        else if (h & LEFT && d->stop > 0)
+            d->stop--;
+        else if (h & RIGHT && d->stop < d->lastStop)
+            d->stop++;
+        else if (h & L && d->zoom)
+            d->zoom--;
+        else if (h & R && d->zoom < 3)
+            d->zoom++;
+        return;
+    }
+    if ((h & SPRINT) && !(h & B) && canTrace(g)) {
+        beginTrace(g);
+        return;
+    }
     if (h & B) {
         if (d->mode == MOVE_CURSOR && d->moving < 0)
             d->mode = ATLAS_CLOSED;

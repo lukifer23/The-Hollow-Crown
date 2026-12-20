@@ -103,7 +103,7 @@ float bridgeFloor(float x, float z) {
     return ground(x, z);
 }
 
-static bool growing(float x, float z, float r, float height, bool camera) {
+bool groveContact(float x, float z, float r, float height, bool camera, Point *center) {
     // A tree is owned by its root's 4 m square. Check neighbours even
     // across a page boundary. No dependence on GPU residency or query order.
     float reach = r + 1.61f;
@@ -123,8 +123,11 @@ static bool growing(float x, float z, float r, float height, bool camera) {
                 continue;
             float d = (rock ? 1.02f : .3f) * t.size + r;
             float dx = t.x - x, dz = t.z - z;
-            if (dx * dx + dz * dz < d * d)
+            if (dx * dx + dz * dz < d * d) {
+                if (center)
+                    *center = (Point){t.x, t.z};
                 return true;
+            }
         }
     return false;
 }
@@ -155,7 +158,7 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
             if (height < h->h && fabsf(x - h->x) < r + h->w && fabsf(z - h->z) < r + h->d)
                 return true;
         }
-    if (growing(x, z, r, height, camera))
+    if (groveContact(x, z, r, height, camera, NULL))
         return true;
     for (int i = 0; i < NMARKS; i++) {
         const Waymark *m = waymarks + i;

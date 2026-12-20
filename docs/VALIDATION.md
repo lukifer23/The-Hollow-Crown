@@ -1534,3 +1534,27 @@ Desktop offscreen at 480×360, UI at 640×480, GPU synchronization on, CPU affin
 | [Ride](../benchmarks/desktop/0.63.1-ride-480.csv.gz) | 2,374 | 0.286 | 0.475 | 0.573 | 2.269 | 0.320 / 0.969 | 0.155 | 162,292 |
 | [Lamp](../benchmarks/desktop/0.63.1-lamp-480.csv.gz) | 817 | 0.437 | 0.527 | 0.604 | 0.830 | 0.366 / 1.039 | 0.085 | 162,060 |
 | [Decorator](../benchmarks/desktop/0.63.1-decorator-480.csv.gz) | 5,817 | 0.298 | 0.520 | 0.601 | 2.399 | 0.278 / 2.099 | 0.109 | 162,208 |
+
+## Trace the road · 0.64
+
+20 December 2026. With the same 2,048 sampled landings and 65,536 directed walks on the HP, every version passed the mounted line and endpoint checks. Each plan was timed with process CPU time around `previewTrail`. Peak search counts measure occupied nodes, whose meaning changes from individual metre steps to regional entrances. Times below are microseconds. They include neither drawing nor following the path.
+
+| Planner | Added trail data, bytes | Peak nodes | Most bends | Mean walk, m | Median μs | p95 | p99 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.63.1 | 0 | 12,288 | 109 | 381.97 | 228 | 887 | 1,248 | 2,492 |
+| 32 m, crossings every 14 m or less | 527,735 | 2,246 | 80 | 366.59 | 229 | 572 | 672 | 1,344 |
+| 48 m, 18 m | 377,767 | 1,537 | 78 | 367.99 | 256 | 575 | 668 | 995 |
+| **32 m, 18 m** | 404,429 | 1,839 | 85 | 367.03 | 219 | 556 | 668 | 1,134 |
+
+The chosen bake connects all 246,319 reachable points to 3,175 entrances and 32,516 connections. Compared with the first row, 60,483 trips were shorter and 2,694 longer. Four grew by more than 10 m, with a maximum increase of 11.6 m. These are walkable suggestions. The planner does not promise a shortest path. [Run the survey](BUILD.md) with `MAP_REPORT` set to a new filename.
+
+* 768 PASS records in the native and sanitizer run, including storage failure injection. A different route to Eda's visit exposed a snag at the blue cord boulder. Tested the fix against the original visit, both directions past the rock on foot and mounted, and a direct push into it.
+* ARM hard-float ELF and the standalone package passed their checks. QEMU produced 295 PASS records with disposable profiles, including the connected Odyssey and the new rock regression.
+* 50 offscreen SDL replays covered 315,695 frames with completion and reload checks. All 140 visibility frames matched full submission. Reviewed the [outbound route](shots/trailOut.png), [Bellcut](shots/trailCut.png), [coast](shots/trailEnd.png) and [return](shots/trailBack.png) in the flags replay.
+
+Synchronized desktop offscreen runs at 480×360 with a 640×480 interface, CPU affinity 0 and 2. Milliseconds. Other builds were active. No physical Tekko measurements for this revision.
+
+| Play route | Frames | Median | p95 | p99 | Worst | Transition median / worst | Peak save | Peak KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Flags](../benchmarks/desktop/0.64-flags-480.csv.gz) | 6,247 | 0.229 | 0.385 | 0.495 | 2.707 | 0.510 / 1.269 | 0.129 | 161,656 |
+| [Visitors](../benchmarks/desktop/0.64-visitors-480.csv.gz) | 5,903 | 0.232 | 0.412 | 0.490 | 2.478 | 0.318 / 1.039 | 0.176 | 164,620 |

@@ -80,7 +80,7 @@ build/geography.inc: tools/region.py tools/bellcut.py content/hearthvale.json
 	@mkdir -p build
 	python3 tools/region.py $@
 build/native/src/game/region.o build/san/src/game/region.o build/cross/src/game/region.o: build/geography.inc
-build/footpaths: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/layout.c src/game/country.c src/game/roads.c tools/footpaths.c)
+build/footpaths: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/layout.c src/game/country.c src/game/roads.c tools/footpaths.c tools/passes.c)
 	$(CC) $(OPT) $^ -lm -o $@
 # Two local invocations can reach the same survey concurrently. Give
 # each generator a private temporary and publish only a complete result.

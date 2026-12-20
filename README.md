@@ -82,7 +82,15 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Adventure
 
-**Preview 0.63.1 · Muddy paws at the door**
+**Preview 0.64 · Trace the road**
+
+Want to see where you’ll cross the river before setting off? On the Hearthvale map, open **Waypoints** with **R2**. Choose a place and press **A** to preview the walk. Press **L2** to trace it. Now tap **Right** to follow the turns or **Down** to look at the far end. **B** takes you back without moving your flag.
+
+| Halfway through the Bellcut | The last bend into Saltwake |
+|---|---|
+| ![The marker midway between the high cliffs and Wickwood](docs/shots/trailCut.png) | ![A red kite marks the destination on the causeway](docs/shots/trailEnd.png) |
+
+**0.63.1 · Muddy paws at the door**
 
 Run down the lane with Reed. Stop at a quiet spot and wait for those ears to turn. A hare lands on the front paws first, swings the back feet underneath and springs away. Look for the same gait in Ivi’s meadow hares. Out on the post road, Rowan can plant a hoof and bend the knee forward while the lower joint folds back.
 
@@ -192,7 +200,7 @@ In Hearthvale, press **Select → A → R2** to open the map cursor. **L1** zoom
 
 | The village streets | From Brindlewick to the coast |
 |---|---|
-| ![Nine homes and the bridge on the surveyed village inset](docs/shots/villagePaper.png) | ![A 595 m walk to the red kite flag at Saltwake](docs/shots/walkPreview.png) |
+| ![Nine homes and the bridge on the surveyed village inset](docs/shots/villagePaper.png) | ![A 577 m walk to the red kite flag at Saltwake](docs/shots/walkPreview.png) |
 
 ## South of the wedding tree
 
@@ -253,6 +261,7 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Journal and pause | Select and Start separately | Tab and Escape |
 | Story so far | Start, then Y | Escape, then Space |
 | Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
+| Trace a walk on the map | L2, Left / Right | Left Shift, Left / Right |
 | Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |
 | Return to the bell from the cursor | Y, A | Space, E |
 | Arrange furniture and shelves anywhere in the cottage | R1 | R |
@@ -264,7 +273,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.63.1 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.64 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

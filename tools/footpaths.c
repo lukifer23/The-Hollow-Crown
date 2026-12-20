@@ -2,6 +2,7 @@
 // open pasture, water and forest share tiles in the executable.
 #include "footpaths.h"
 #include <stdlib.h>
+void routes(int width, int height, const uint8_t *edges);
 
 static uint8_t tiles[UINT16_MAX][PATH_SIDE * PATH_SIDE];
 static int count;
@@ -83,6 +84,7 @@ static void build(int area, Footmap m) {
             if (ok[k] != 2)
                 edge[k] = 0;
         free(queue);
+        routes(width, height, edge);
     }
     printf("static const uint16_t pages%d[]={\n", area);
     for (int j = 0; j < height; j += PATH_SIDE) {

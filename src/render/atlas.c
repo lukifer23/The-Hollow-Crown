@@ -52,11 +52,11 @@ static void ringAt(int x, int y, Color c) {
     rect(x - 1, y - 1, 3, 3, c, 255);
 }
 
-static bool lineOfTravel(Viewport v, Point start, const GuidePath *trail) {
+static bool lineOfTravel(Viewport v, Point start, const GuidePath *trail, float already) {
     if (!trail->found)
         return false;
     bool drawn = false;
-    float next = 4;
+    float next = 4, shown = already * v.scale;
     for (int k = trail->next; k < trail->count; ++k) {
         Point end = trail->bends[k];
         float dx = (end.x - start.x) * v.scale, dy = (start.z - end.z) * v.scale;
@@ -67,24 +67,48 @@ static bool lineOfTravel(Viewport v, Point start, const GuidePath *trail) {
             if (inside(u, w, 3)) {
                 drawn = true;
                 rect(u - 3, w - 3, 6, 6, INK, 211);
-                rect(u - 2, w - 2, 4, 4, TEAL, 255);
+                rect(u - 2, w - 2, 4, 4, next < shown ? CREAM : TEAL, 255);
             }
             next += 8;
         }
         next -= length;
+        shown -= length;
         start = end;
     }
     return drawn;
 }
 
-static void mapName(Viewport v, int x, float z, const char *name, Color tint) {
-    int y = north(v, z);
-    int w = textWidth(name, 0) + 10;
-    if (y < 76 || y > 394 || x < 29 || x + w > 379)
+// Anchor the label to world coordinates as the sheet pans. A region
+// name should never sit beside an unrelated valley off the same latitude.
+static void mapName(Viewport v, float x, float z, bool left, const char *name, Color tint) {
+    int u = east(v, x), y = north(v, z), w = textWidth(name, 0) + 10;
+    if (!inside(u, y, 15))
         return;
-    rect(x, y - 12, w, 25, INK, 221);
-    label(x + 5, y - 12, 0, tint, "%s", name);
+    if (u - w - 23 < 29)
+        left = false;
+    if (u + w + 23 > 379)
+        left = true;
+    int target = left ? u - w - 23 : u + 23;
+    if (target < 29 || target + w > 379 || (y < 109 && target < 65))
+        return;
+    rect(left ? u - 23 : u + 5, y - 1, 18, 3, INK, 235);
+    rect(left ? u - 23 : u + 5, y, 18, 1, tint, 235);
+    rect(target, y - 12, w, 25, INK, 231);
+    label(target + 5, y - 12, 0, tint, "%s", name);
 }
+
+static void targetCorners(int x, int y, Color tint) {
+    for (int dx = -1; dx <= 1; dx += 2)
+        for (int dy = -1; dy <= 1; dy += 2) {
+            int a = x + dx * 16, b = y + dy * 16;
+            int i = dx < 0 ? 0 : -8, j = dy < 0 ? 0 : -8;
+            rect(a + i - 2, b - 2, 13, 5, INK, 244);
+            rect(a - 2, b + j - 2, 5, 13, INK, 244);
+            rect(a + i - 1, b - 1, 11, 3, tint, 255);
+            rect(a - 1, b + j - 1, 3, 11, tint, 255);
+        }
+}
+
 static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
     const Save *p = &g->p;
     int bx = east(v, -3), by = north(v, 1);
@@ -113,15 +137,12 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
             rect(x - 2, y - 2, 5, 5, GOLD, 255);
         }
     }
-    if (g->desk.zoom == 0) {
-        mapName(v, 34, 155, "Ridge", CREAM);
-        mapName(v, 229, -4, "Brindlewick", GOLD);
-        mapName(v, 34, -336, "Bellcut", CREAM);
-        mapName(v, 255, -587, "Saltwake", CREAM);
-    } else if (g->desk.zoom == 1) {
-        mapName(v, 221, -4, "Brindlewick", GOLD);
-        mapName(v, 79, -336, "Bellcut", CREAM);
-        mapName(v, 260, -589, "Saltwake", CREAM);
+    if (g->desk.zoom <= 1) {
+        mapName(v, -3, 1, false, "Brindlewick", GOLD);
+        mapName(v, -5, -336, true, "Bellcut", CREAM);
+        mapName(v, waymarks[TIDE_COURT].x, waymarks[TIDE_COURT].z, false, "Saltwake", CREAM);
+        if (!g->desk.zoom)
+            mapName(v, 16, 159, true, "Ridge", CREAM);
     }
     if (g->desk.mode == MOVE_CURSOR && (g->opt.guide || flagIndex(g) >= 0)) {
         Point to;
@@ -163,16 +184,88 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
     }
     int cx = east(v, focus.x), cy = north(v, focus.z);
     const MapDesk *d = &g->desk;
+    if (d->mode == TRACE_PATH) {
+        Point finish = d->trial.bends[d->trial.count - 1];
+        int u = east(v, finish.x), w = north(v, finish.z);
+        if (inside(u, w - 12, 15)) {
+            if (d->beforeTrace == BELL_ROUTE)
+                icon(u - 11, w - 11, 22, I_BELL, GOLD);
+            else if (d->beforeTrace == MOVE_CURSOR)
+                icon(u - 13, w - 24, 26, I_PIN, TEAL);
+            else
+                flagSymbol(d->slot, u, w, 10);
+        }
+        if (!d->stop || d->stop == d->lastStop)
+            targetCorners(cx, cy, GOLD);
+        else
+            ringAt(cx, cy, GOLD);
+        return;
+    }
     Color tint = d->mode == MOVE_CURSOR  ? (d->clear ? GOLD : RUST)
                  : d->mode == BELL_ROUTE ? GOLD
                                          : ink[d->slot];
-    ringAt(cx, cy, tint);
+    if (dist(focus.x - p->x, focus.z - p->z) * v.scale < 8 || d->mode == BELL_ROUTE ||
+        d->mode == LIST_FLAGS)
+        targetCorners(cx, cy, tint);
+    else
+        ringAt(cx, cy, tint);
 }
 
 static const char *bearing(Point a, Point b) {
     static const char *const octants[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
     int oct = (int)roundf(atan2f(b.x - a.x, b.z - a.z) * 4 / PI);
     return octants[(oct + 8) % 8];
+}
+
+static void showTrace(const Game *g, Point at, float passed) {
+    const MapDesk *d = &g->desk;
+    int k = d->beforeTrace == BELL_ROUTE    ? HOME_BELL
+            : d->beforeTrace == MOVE_CURSOR ? flagIndex(g)
+                                            : d->slot;
+    if (k >= 0)
+        label(391, 26, 0, TEAL, "To   %s", flagName(k));
+    else
+        label(391, 26, 0, TEAL, "Your route");
+    label(391, 66, 0, GOLD, "%s", valleyName(at.x, at.z));
+    label(391, 97, 0, CREAM, "%.0f of %.0f m", passed, d->distance);
+    int x = 399 + 197 * d->stop / d->lastStop;
+    rect(398, 134, 199, 6, 0x3e516c, 255);
+    if (x > 399)
+        rect(398, 134, x - 398, 6, TEAL, 255);
+    rect(x - 4, 130, 9, 14, GOLD, 255);
+    if (d->stop == d->lastStop)
+        label(391, 159, 0, GOLD, "End of the path");
+    else {
+        Point next = tracePoint(g, d->stop + 1);
+        label(391, 159, 0, TEAL, "Next stretch   %s", bearing(at, next));
+    }
+    int sight = -1;
+    float best = 28;
+    for (int k = 0; k < NMARKS; k++) {
+        if (!seenPlace(&g->p, k))
+            continue;
+        float q = dist(waymarks[k].x - at.x, waymarks[k].z - at.z);
+        if (q < best) {
+            best = q;
+            sight = k;
+        }
+    }
+    if (sight >= 0) {
+        label(391, 198, 0, MUTED, "Near");
+        paragraph(waymarks[sight].name, 391, 223, 216, CREAM);
+    } else if (!d->stop)
+        paragraph("Start here. Follow the blue dots.", 391, 205, 212, CREAM);
+    else if (d->stop < d->lastStop)
+        paragraph("White dots behind you. Blue dots ahead.", 391, 198, 214, MUTED);
+    else
+        paragraph(d->beforeTrace == MOVE_CURSOR ? "Your route is still active."
+                                                : "Go back to choose this route.",
+                  391, 205, 214, CREAM);
+    rect(391, 293, 217, 1, SELECTED, 255);
+    label(391, 309, 0, GOLD, "Left / Right   Step");
+    label(391, 341, 0, CREAM, "Up   Start");
+    label(391, 373, 0, CREAM, "Down   End");
+    label(-320, 427, 0, GOLD, "L1 / R1   Zoom        B   Back to map");
 }
 
 static void choices(const Game *g) {
@@ -327,7 +420,9 @@ void atlasView(Game *g) {
     Point here = {g->p.x, g->p.z};
     bool preview =
         d->mode != MOVE_CURSOR && !(d->mode == LIST_FLAGS && !g->p.flagsOnMap[d->slot].set);
-    Point q = preview ? d->proposed : d->cursor;
+    bool tracing = d->mode == TRACE_PATH;
+    Point q = tracing ? tracePoint(g, d->stop) : preview ? d->proposed : d->cursor;
+    float passed = tracing ? d->distance * d->stop / d->lastStop : 0;
     const float sizes[] = {1152, 512, 256, 128};
     float span = sizes[d->zoom], margin = span * .068f;
     float west = -COUNTRY_SIDE * FIELD_CELL, top = HEART_Z - west;
@@ -337,7 +432,7 @@ void atlasView(Game *g) {
                          : (top + SOUTH_ORIGIN + span) * .5f;
     Viewport v = {left, high, span, 352 / span};
     panel(15, 11, 610, 456);
-    label(33, 19, 1, GOLD, "Waypoints");
+    label(33, 19, 1, GOLD, "%s", tracing ? "Trace route" : "Waypoints");
     if (d->zoom)
         label(203, 27, 0, CREAM, "%.0f m across", span);
     else
@@ -345,16 +440,22 @@ void atlasView(Game *g) {
     int used = 0;
     for (int i = 0; i < MAP_FLAGS; ++i)
         used += g->p.flagsOnMap[i].set;
-    label(391, 27, 0, TEAL, "%d / %d flags saved", used, MAP_FLAGS);
+    if (canTrace(g))
+        label(391, 27, 0, TEAL, "L2   Trace route");
+    else if (!tracing)
+        label(391, 27, 0, TEAL, "%d / %d flags saved", used, MAP_FLAGS);
     atlasWindow(28, 61, 352, left, high, span);
     int nx = east(v, q.x) < 78 && north(v, q.z) < 122 ? 344 : 34;
     rect(nx, 68, 24, 26, INK, 224);
     label(nx + 5, 68, 0, CREAM, "N");
     bool dots = false;
     if (preview)
-        dots = lineOfTravel(v, here, &d->trial);
+        dots = lineOfTravel(v, here, &d->trial, passed);
     else if ((g->opt.guide || flagIndex(g) >= 0) && g->guide.found && g->guide.pin == g->pin)
-        dots = lineOfTravel(v, here, &g->guide);
+        dots = lineOfTravel(v, here, &g->guide, 0);
     landmarksOnPaper(g, v, q);
-    help(g, q, here, dots);
+    if (tracing)
+        showTrace(g, q, passed);
+    else
+        help(g, q, here, dots);
 }

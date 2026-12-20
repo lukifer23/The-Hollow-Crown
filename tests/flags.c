@@ -1,6 +1,7 @@
 #include "pilot.h"
 #include "footpaths.h"
 #include <stdlib.h>
+#include <time.h>
 
 // Keep the camera on the direction of travel. Ask the real compass for
 // the next turn. No teleports, chosen waypoints or straight-line fallback.
@@ -81,6 +82,54 @@ static void restore(int active) {
     resumeTrip();
     assert(flagIndex(&g) == active);
 }
+static void readWay(const char *start, const char *middle, const char *end) {
+    int mode = g.desk.mode, zoom = g.desk.zoom, clock = g.p.clock, pin = g.pin;
+    Point cursor = g.desk.cursor, aim = g.desk.proposed;
+    int at = g.desk.slot;
+    assert(canTrace(&g));
+    press(SPRINT);
+    assert(g.page == MAP && g.desk.mode == TRACE_PATH && g.desk.lastStop >= 8 && g.desk.stop == 0);
+    int n = g.desk.lastStop;
+    Point a = tracePoint(&g, 0);
+    assert(a.x == g.p.x && a.z == g.p.z);
+    press(LEFT);
+    assert(!g.desk.stop && !canTrace(&g));
+    if (start)
+        still(start);
+    for (int i = 1; i <= n; i++) {
+        press(RIGHT);
+        Point b = tracePoint(&g, i);
+        assert(g.desk.stop == i && dist(a.x - b.x, a.z - b.z) < 64.01f);
+        assert(!solid(FIELD, b.x, b.z, .3f));
+        a = b;
+        if (i == n / 2 && middle) {
+            press(R);
+            assert(g.desk.zoom == 3);
+            still(middle);
+            press(L);
+        }
+    }
+    assert(a.x == g.desk.trial.bends[g.desk.trial.count - 1].x &&
+           a.z == g.desk.trial.bends[g.desk.trial.count - 1].z);
+    press(RIGHT);
+    assert(g.desk.stop == n);
+    if (end)
+        still(end);
+    press(UP);
+    assert(g.desk.stop == 0);
+    press(DOWN);
+    assert(g.desk.stop == n);
+    press(LEFT);
+    assert(g.desk.stop == n - 1);
+    press(A);
+    press(Y);
+    press(X);
+    assert(g.desk.mode == TRACE_PATH);
+    press(B);
+    assert(g.desk.slot == at && g.desk.mode == mode && g.desk.zoom == zoom && g.p.clock == clock &&
+           g.pin == pin && g.desk.cursor.x == cursor.x && g.desk.cursor.z == cursor.z &&
+           g.desk.proposed.x == aim.x && g.desk.proposed.z == aim.z);
+}
 void flagsWalk(void) {
     init(&g);
     pauseSteps(25);
@@ -116,6 +165,8 @@ void flagsWalk(void) {
     press(L);
     press(L);
     still("walkPreview");
+    readWay("trailOut", "trailCut", "trailEnd");
+    assert(!g.pin && !g.p.flagsOnMap[0].set);
     press(B);
     press(X);
     assert(!g.p.flagsOnMap[0].set && !g.pin &&
@@ -135,6 +186,11 @@ void flagsWalk(void) {
     press(L);
     assert(g.guide.found && g.guide.pin == g.pin);
     still("wholeJourney");
+    readWay(NULL, "trackedRoad", NULL);
+    press(SHOT);
+    assert(g.desk.mode == LIST_FLAGS && g.desk.slot == 0);
+    readWay(NULL, NULL, NULL);
+    press(B);
     press(SELECT);
     useNeedle(0);
     still("redArrival");
@@ -177,6 +233,7 @@ void flagsWalk(void) {
     assert(g.desk.mode == BELL_ROUTE && g.desk.trial.found);
     press(L);
     still("homewardCompass");
+    readWay("trailHead", "trailBack", "trailBell");
     press(A);
     restore(HOME_BELL);
     useNeedle(HOME_BELL);
@@ -184,6 +241,8 @@ void flagsWalk(void) {
     restore(-1);
     assert(g.p.flagsOnMap[0].set && g.p.flagsOnMap[0].z == -592 && !g.p.flagsOnMap[1].set);
     assert(!g.p.flags && g.p.tracked == tracked && !g.p.xp);
+    puts("PASS trace a proposed flag, active journey, saved flag and return to the bell without "
+         "edits");
     printf("PASS four map scales, preview, wet ground, move, undo, remove, remembered flags, both "
            "journeys by the needle\n");
 }
@@ -312,6 +371,12 @@ void mapSurvey(bool wide) {
     }
     GuidePath line = {0};
     int peak = 0, turns = 0;
+    const char *path = wide ? getenv("MAP_REPORT") : NULL;
+    FILE *log = path ? fopen(path, "wx") : NULL;
+    assert(!path || log);
+    if (log)
+        fputs("x,z,target_x,target_z,meters,bends,peak_nodes,plan_us\n", log);
+    double sum = 0;
     for (int i = -special; i < pairs; i++) {
         Point a, b;
         if (i < 0) {
@@ -323,7 +388,10 @@ void mapSurvey(bool wide) {
         }
         probe.p.x = a.x;
         probe.p.z = a.z;
+        clock_t start = log ? clock() : 0;
         previewTrail(&probe, &line, b);
+        clock_t cost = log ? clock() - start : 0;
+        float meters = 0;
         if (!line.found)
             fprintf(stderr, "No mounted route %.0f %.0f to %.0f %.0f, %d searched, %d turns\n", a.x,
                     a.z, b.x, b.z, line.explored, line.count);
@@ -334,10 +402,18 @@ void mapSurvey(bool wide) {
             turns = line.count;
         for (int j = 0; j < line.count; j++) {
             assert(footLine(FIELD, a, line.bends[j], .49f));
+            meters += dist(a.x - line.bends[j].x, a.z - line.bends[j].z);
             a = line.bends[j];
         }
         assert(dist(a.x - b.x, a.z - b.z) < .01f);
+        sum += meters;
+        if (log)
+            fprintf(log, "%.0f,%.0f,%.0f,%.0f,%.3f,%d,%d,%.1f\n", probe.p.x, probe.p.z, b.x, b.z,
+                    meters, line.count, line.explored, 1e6 * cost / CLOCKS_PER_SEC);
     }
+    if (log)
+        assert(!ferror(log) && !fclose(log));
+    printf("Mean trip %.2fm\n", sum / (pairs + special));
     printf("PASS flag navigation sample, %d trips, %d search high water, %d most turns\n",
            pairs + special, peak, turns);
 }

@@ -149,6 +149,7 @@ bool dryBridge(float x, float z, float radius);
 float bridgeFloor(float x, float z);
 bool countryObstruction(float x, float z, float r, float height, bool camera);
 bool plantedTree(int i, int j, int slot, Tree *tree);
+bool groveContact(float x, float z, float radius, float height, bool camera, Point *center);
 bool onLane(float x, float z, float margin);
 int districtAt(float x, float z);
 
