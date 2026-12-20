@@ -1139,3 +1139,23 @@ RTX 2050, CPU affinity 0 and 2, synchronized GPU, no display pacing. Frame and s
 | [pasture](../benchmarks/desktop/0.52-pasture-480.csv.gz) play | 4,845 | 0.271 | 0.431 | 0.477 | 2.293 | 109.04 | 152,420 | 0.162 |
 | pasture menu | 5 | 0.290 | 0.462 | 0.462 | 0.462 |  | | |
 | pasture transition | 25 | 0.332 | 0.495 | 0.710 | 0.710 |  | | |
+
+## Physical 0.52
+
+20 December. Original GA36-MB A23, supervisor, 480×360 internal, native interface. The staged [943eed3](https://github.com/lukifer23/The-Hollow-Crown/commit/943eed3) build ran Bellcut through the first journey, save, reload and six sightings. After comparing the save snapshot and retaining the 0.51 application, verified the installed manifest and existing menu hashes. Long Road and Pasture ran from the installed path. All three command replays used disposable on-card profiles and passed the checks after reload. Executable SHA-256 `caab6d5ff84ccd9d3a9a626d0c039b8bc7cec2f91ee86b5975c85890cb0af863`. Times in ms. The first rendered frame is separate from play, menus and transitions.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [bellcut](../benchmarks/tekko/0.52-bellcut-480.csv.gz) play | 8,625 | 18.148 | 36.052 | 36.264 | 54.897 | 2836.07 | 38,184 | 17.290 |
+| bellcut menu | 731 | 18.141 | 36.190 | 36.306 | 38.019 |  | | |
+| bellcut transition | 29 | 18.217 | 44.095 | 44.579 | 44.579 |  | | |
+| [longroad](../benchmarks/tekko/0.52-longroad-480.csv.gz) play | 8,628 | 18.154 | 36.135 | 36.291 | 61.546 | 2829.18 | 36,944 | 28.835 |
+| longroad menu | 801 | 18.155 | 36.242 | 36.964 | 38.357 |  | | |
+| longroad transition | 22 | 18.325 | 36.072 | 36.253 | 36.253 |  | | |
+| [pasture](../benchmarks/tekko/0.52-pasture-480.csv.gz) play | 4,845 | 18.215 | 36.221 | 36.958 | 62.132 | 2833.64 | 36,936 | 51.908 |
+| pasture menu | 5 | 18.131 | 18.385 | 18.385 | 18.385 |  | | |
+| pasture transition | 25 | 32.854 | 37.021 | 49.576 | 49.576 |  | | |
+
+* Bellcut prepared 172 patches, evicted 136 and kept at most 36. Largest upload 202,464 bytes. CPU preparation median / p95 / p99 / worst came to 1.043 / 1.776 / 2.086 / 2.829 ms. Upload calls took 0.512 / 1.035 / 1.703 / 1.865 ms. No whole landscape changes. Of 8,625 play frames, 512 exceeded 27 ms.
+* Both northern traces align with [0.51](#physical-051) by play frame, area, actors, actor triangles and near triangles. Long Road went from 687 to 770 frames above 27 ms, with mean interval 19.584 to 19.759 ms. Mean horizon triangles rose from 7,629 to 8,360. Pasture went from 972 to 1,187 frames above 27 ms, mean interval 21.782 to 22.590 ms. Mean horizon triangles rose from 9,027 to 11,109. The view over the barn still submitted 36,512 triangles in 54 calls with 269 of 539 frames over 27 ms. Inspect the distant southern geometry elsewhere on this route.
+* All three routes had one early play frame over 50 ms in the draw alone (Bellcut 54, Long Road 159, Pasture 41). No save or cell preparation on these frames. Pasture frame 1,072 included a 51.908 ms save. Keep that observation separate from the cost of drawing. This is one run per route. Button feel, sound and long thermal behavior still need player testing.
