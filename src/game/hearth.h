@@ -7,10 +7,17 @@ enum {
     HEARTH_RADIUS = 252,
     COUNTRY_SIDE = (HEARTH_RADIUS + 4) / FIELD_CELL,
     SOUTH_SIDE = 8,
+    SOUTH_BANDS = 2,
+    SURVEY_COUNT = 1 + SOUTH_BANDS,
+    COUNTRY_ROWS = 2 * COUNTRY_SIDE + SOUTH_BANDS * SOUTH_SIDE,
+    FIRST_ROW = -COUNTRY_SIDE - SOUTH_BANDS * SOUTH_SIDE,
     SOUTH_EDGE = HEART_Z - COUNTRY_SIDE * FIELD_CELL,
-    SOUTH_ORIGIN = SOUTH_EDGE - SOUTH_SIDE * FIELD_CELL,
+    REACH_EDGE = SOUTH_EDGE - SOUTH_SIDE * FIELD_CELL,
+    SOUTH_ORIGIN = HEART_Z + FIRST_ROW * FIELD_CELL,
     NORTH_COUNT = 4 * COUNTRY_SIDE * COUNTRY_SIDE,
-    PAGE_COUNT = NORTH_COUNT + SOUTH_SIDE * SOUTH_SIDE
+    SOUTH_COUNT = SOUTH_SIDE * SOUTH_SIDE,
+    PAGE_COUNT = NORTH_COUNT + SOUTH_BANDS * SOUTH_COUNT,
+    PAPER_HEIGHT = COUNTRY_ROWS * 22
 };
 enum {
     FIRST_STONE = 0,
@@ -43,6 +50,15 @@ enum {
     BELL_RUNNER = 27,
     SALT_GATE = 28,
     HUSH_CAVE = 29,
+    PASS_BOWL = 30,
+    GULL_BACK = 31,
+    HALF_HULL = 32,
+    SALT_STITCH = 33,
+    TIDE_COURT = 34,
+    SUN_HOUSE = 35,
+    LAMP_LOFT = 36,
+    WIND_CUP = 37,
+    DAYMARK = 38,
     NMARKS
 };
 enum {
@@ -71,7 +87,16 @@ enum {
     SITE_WINCH,
     SITE_RUNNER,
     SITE_LOCK,
-    SITE_PIPES
+    SITE_PIPES,
+    SITE_BOWL,
+    SITE_AERIE,
+    SITE_HULL,
+    SITE_STITCH,
+    SITE_COURT,
+    SITE_PAN,
+    SITE_LOFT,
+    SITE_KITE,
+    SITE_PRISM
 };
 typedef struct {
     int kind;
@@ -84,6 +109,12 @@ typedef struct {
     int count;
     const Point *path;
 } Track;
+typedef struct {
+    float x, z, w, d, h;
+    int roof;
+} TideHouse;
+extern const TideHouse tideHouses[];
+extern const int nTideHouses;
 extern const Track lanes[];
 extern const int nlanes, nCrossings, nRiver;
 extern const Waymark waymarks[NMARKS];
@@ -130,20 +161,44 @@ static inline bool villageBlock(int i, int j) {
     return i >= -2 && i < 2 && j >= -2 && j < 2;
 }
 // Pages are in sheet order (tools/bellcut.py). World coordinates survive
-// eviction and save/load. No padding pages beside the narrower sheet.
+// eviction and save/load. Each extension appends pages south of the
+// previous one. There are no padding pages beside a narrow sheet.
+static inline int surveyRow(int j) {
+    return j >= -COUNTRY_SIDE ? 0 : 1 + (-COUNTRY_SIDE - 1 - j) / SOUTH_SIDE;
+}
+static inline int surveyStart(int band) {
+    return band ? NORTH_COUNT + (band - 1) * SOUTH_COUNT : 0;
+}
 static inline int pageIndex(int i, int j) {
     if (i >= -COUNTRY_SIDE && i < COUNTRY_SIDE && j >= -COUNTRY_SIDE && j < COUNTRY_SIDE)
         return (j + COUNTRY_SIDE) * (2 * COUNTRY_SIDE) + i + COUNTRY_SIDE;
-    if (i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2 && j >= -COUNTRY_SIDE - SOUTH_SIDE &&
-        j < -COUNTRY_SIDE)
-        return NORTH_COUNT + (j + COUNTRY_SIDE + SOUTH_SIDE) * SOUTH_SIDE + i + SOUTH_SIDE / 2;
+    if (i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2 && j >= FIRST_ROW && j < -COUNTRY_SIDE) {
+        int band = surveyRow(j);
+        int row = j + COUNTRY_SIDE + band * SOUTH_SIDE;
+        return surveyStart(band) + row * SOUTH_SIDE + i + SOUTH_SIDE / 2;
+    }
     return -1;
 }
-static inline bool inCountry(float x, float z, float margin) {
+static inline bool beforeSaltwake(float x, float z, float margin) {
     if (!isfinite(x) || !isfinite(z))
         return false;
     if (dist(x, z - HEART_Z) <= HEARTH_RADIUS - margin)
         return true;
     return z < -106 && (dist(x, z - clamp(z, -335, -178)) <= 72 - margin ||
                         dist(x, (z + 352) * .944f) <= 118 - margin);
+}
+
+static inline bool inCountry(float x, float z, float margin) {
+    return beforeSaltwake(x, z, margin) ||
+           (z < -420 && (dist(x, z - clamp(z, -574, -462)) <= 41 - margin ||
+                         dist(x, (z + 611) * .968f) <= 119 - margin));
+}
+// Centre of the swinging bell. Its support is one metre north.
+static inline void stitchBell(int side, float *x, float *z) {
+    *x = side < 0 ? -28 : 26;
+    *z = side < 0 ? -579 : -586;
+}
+#define BRINE_LEVEL 1.25f
+static inline bool saltPool(float x, float z) {
+    return z < -535 && z > -652 && fabsf(x) < 40;
 }

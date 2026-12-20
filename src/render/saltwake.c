@@ -1,0 +1,455 @@
+#include "dungeon.h"
+
+// Saltwake. Limewash over tarred plinths, copper beaten like the fins of
+// a fish. The vent in every roof once carried the salt smoke out to sea.
+enum {
+    PITCH = 0x33283e,
+    TEAK = 0x744139,
+    LIME = 0xffdfb9,
+    TIDE = 0x267276,
+    SURF = 0x59b6a6,
+    REEF = 0xe85a42,
+    DEEP = 0x174960,
+    BRASS = 0xe29938,
+    RUST = 0x9f4230,
+    FOAM = 0xb7ecd8
+};
+
+static void finRoof(float x, float y, float z, float w, float d, float h, int kind, bool small) {
+    const Color tile[] = {TIDE, DEEP, RUST};
+    Color c = tile[kind];
+    // A swept ridge with raised corners. The seam follows the roof pitch
+    // and continues across the lip in the colours of the local sailmaker.
+    for (int s = -1; s <= 1; s += 2) {
+        V a = {x - w, y + .14f, z + s * d}, b = {x, y - .16f, z + s * d},
+          e = {x + w, y + .14f, z + s * d};
+        V p = {x - .71f * w, y + h, z}, q = {x + .71f * w, y + h, z};
+        quad(a, b, q, p, shade(c, s < 0 ? .73f : 1.12f));
+        tri(b, e, q, shade(c, s < 0 ? .82f : 1.19f));
+        tri((V){x + s * w, y + .14f, z - d}, (V){x + s * w, y + .14f, z + d}, s < 0 ? p : q,
+            shade(c, s < 0 ? .65f : 1.33f));
+        if (small)
+            continue;
+        limb(a, b, .077f, .087f, 4, BRASS);
+        limb(b, e, .087f, .077f, 4, BRASS);
+        limb(a, p, .09f, .06f, 4, SURF);
+        limb(e, q, .09f, .06f, 4, SURF);
+        V tip = {x + s * .87f * w, y + h + .55f, z};
+        limb(s > 0 ? q : p, tip, .13f, .025f, 4, SUNLIT);
+        for (int k = -2; k <= 2; k++) {
+            float u = .23f * k;
+            V start = {x + w * u, y - .12f + .30f * fabsf(u), z + s * d};
+            limb(start, (V){x + .66f * w * u, y + h + .04f, z}, .05f, .04f, 3, shade(c, 1.38f));
+        }
+    }
+    if (!small)
+        box3(x, y + h - .085f, z, w * .75f, .17f, .12f, BRASS);
+}
+
+static void grate(float x, float y, float z, float half, bool east, bool lit) {
+    Color c = lit ? 0xffc773 : SURF;
+    for (int k = 0; k < 2; k++) {
+        float r = half - k * .095f;
+        box3(x, y + k * .098f, z, east ? .137f + .075f * k : r, half * 2.48f - k * .19f,
+             east ? r : .137f + .075f * k, k ? c : PITCH);
+    }
+    box3(x, y, z, east ? .269f : .047f, half * 2.48f, east ? .047f : .269f, TEAK);
+    box3(x, y + half * 1.66f, z, east ? .271f : half, .065f, east ? half : .271f, TEAK);
+}
+
+static void tideHome(const TideHouse *t, bool small) {
+    float x = t->x, z = t->z, y = ground(x, z), w = t->w, d = t->d, h = t->h;
+    float eave = h * .61f;
+    Color c = t->roof == 1 ? 0xe7b887 : t->roof ? 0xfbd7af : 0xdca179;
+    box3(x, y - 1.8f, z, w, eave + 1.89f, d, c);
+    finRoof(x, y + eave, z, w + .66f, d + .64f, h * .28f, t->roof, small);
+    taper(x, y + h * .75f, z, .42f, .31f, h * .19f, 5, PITCH);
+    taper(x, y + h * .94f, z, .64f, 0, h * .078f, 5, BRASS);
+    if (small) {
+        for (int s = -1; s <= 1; s += 2)
+            for (int a = -1; a <= 1; a += 2) {
+                float u = x + w * .45f * s, v = z + d * a;
+                quad((V){u - .52f, y + 1.3f, v + .25f * a}, (V){u + .52f, y + 1.3f, v + .25f * a},
+                     (V){u + .52f, y + 2.6f, v + .25f * a}, (V){u - .52f, y + 2.6f, v + .25f * a},
+                     DEEP);
+                u = x + (w + .25f) * s;
+                v = z + d * .45f * a;
+                quad((V){u, y + 1.3f, v - .52f}, (V){u, y + 1.3f, v + .52f},
+                     (V){u, y + 2.6f, v + .52f}, (V){u, y + 2.6f, v - .52f}, DEEP);
+            }
+        return;
+    }
+    box3(x, y - .51f, z, w + .05f, 1.26f, d + .05f, SLATE);
+    box3(x, y + eave - .34f, z, w + .13f, .25f, d + .13f, TEAK);
+    int front = x > 57 ? -1 : 1;
+    for (int s = -1; s <= 1; s += 2) {
+        for (int a = -1; a <= 1; a += 2) {
+            box3(x + s * (w - .08f), y - .28f, z + a * (d - .08f), .18f, eave + .2f, .18f, TEAK);
+            grate(x + s * w * .49f, y + eave * .27f, z + a * d, .47f, false, a == 1);
+        }
+        grate(x + w * front, y + 1.04f, z + d * .58f * s, .435f, true, s == 1);
+    }
+    box3(x + front * w, y, z, .14f, 2.43f, .73f, PITCH);
+    box3(x + front * w, y, z, .17f, 2.2f, .58f, TIDE);
+    box3(x + front * w, y + 1.54f, z, .188f, .12f, .39f, SUNLIT);
+    for (int k = 0; k < 5; k++)
+        box3(x + front * (w + .43f), y + 2.44f, z + .38f * (k - 2), .64f, .14f, .19f,
+             k % 2 ? LIME : REEF);
+}
+
+// Water uses one horizontal plane with a fixed world-space tile grid.
+// The same plane is used by movement and aerial recovery. The shallows
+// are painted on the relief, leaving a white ring along either bank.
+static void brine(int i, int j, bool small) {
+    int step = small ? 8 : 4;
+    for (int u = 0; u < 32; u += step)
+        for (int v = 0; v < 32; v += step) {
+            int x = i * 32 + u, z = HEART_Z + j * 32 + v;
+            if (x < -40 || x >= 40 || z + step <= -652 || z >= -535)
+                continue;
+            float a = fmaxf(z, -652), b = fminf(z + step, -535);
+            float h = ground(x + step * .5f, (a + b) * .5f);
+            // Keep the far mesh slightly wider than the detailed waterline.
+            if (h > (small ? 8 : 6))
+                continue;
+            float y = BRINE_LEVEL;
+            Color c = h < -2 ? 0x2388a4 : h < .4f ? 0x389fb1 : 0x5dc3bf;
+            unsigned k = (unsigned)x * 593u + (unsigned)z * 353u;
+            quad((V){x, y, a}, (V){x + step, y, a}, (V){x + step, y, b}, (V){x, y, b},
+                 shade(c, .93f + ((k >> 4) % 8) * .014f));
+            if (!small && h < .6f && ((k >> 4) & 3))
+                tri((V){x + .3f, y + .025f, a + 1}, (V){x + 2.2f, y + .025f, a + .88f},
+                    (V){x + 3.6f, y + .025f, a + 1.14f}, h < -2 ? 0x56bfd2 : FOAM);
+        }
+}
+
+void tidePage(int i, int j, bool small) {
+    if (j >= -COUNTRY_SIDE - SOUTH_SIDE)
+        return;
+    if (i >= -2 && i < 2)
+        brine(i, j, small);
+    for (int s = -1; s <= 1; s += 2) {
+        float x, z;
+        stitchBell(s, &x, &z);
+        if (blockX(x) != i || blockZ(z) != j)
+            continue;
+        float y = ground(x, z);
+        taper(x, y - 1, z + 1, .19f, .12f, 4.22f, 5, TEAK);
+        box3(x, y + 2.9f, z + .52f, .16f, .21f, .86f, TEAK);
+        if (small)
+            taper(x, y + 2, z, .48f, .22f, .93f, 5, SUNLIT);
+    }
+    if (i > 0)
+        for (int k = 0; k < nTideHouses; ++k) {
+            const TideHouse *t = tideHouses + k;
+            if (blockX(t->x) == i && blockZ(t->z) == j)
+                tideHome(t, small);
+        }
+}
+
+static void daymark(float x, float y, float z, bool small) {
+    int n = small ? 6 : 10;
+    taper(x, y - 3, z, 4.9f, 4.48f, 6, n, SLATE);
+    // Build the bands end-to-end. Two nested shells shimmer at long
+    // range on the handheld depth buffer.
+    const float band[] = {3, 4.5f, 7.4f, 12.5f, 15.4f, 21};
+    for (int k = 1; k < COUNT(band); ++k) {
+        float u = band[k - 1], v = band[k];
+        taper(x, y + u, z, 4.51f - (u - 3) * .112f, 4.51f - (v - 3) * .112f, v - u, n,
+              k % 2 ? LIME : REEF);
+    }
+    taper(x, y + 21, z, 2.52f, 4.37f, 2.4f, n, TIDE);
+    taper(x, y + 23.4f, z, 4.46f, 4.46f, .51f, n, BRASS);
+    for (int s = -1; s <= 1; s += 2) {
+        taper(x + 3 * s, y + 23.8f, z, .39f, .28f, 6.8f, small ? 4 : 6, PITCH);
+        if (!small) {
+            taper(x + s * 3.5f, y - .4f, z, .7f, .61f, 4.56f, 6, COPPER);
+            taper(x + s * 3.5f, y + 4.16f, z, 1.15f, 0, 1.58f, 6, BRASS);
+        }
+    }
+    wheel((V){x, y + 27, z}, 3.15f, .33f, small ? 10 : 24, BRASS);
+    wheel((V){x, y + 27, z + .06f}, 2.86f, .115f, small ? 8 : 22, PEARL);
+    // The old lamp is gone. Glaziers hung one diamond-shaped pane.
+    V mid = {x, y + 27, z};
+    tri((V){x, y + 29.8f, z}, (V){x - 1.81f, mid.y, z}, (V){x, y + 24.2f, z}, FOAM);
+    tri((V){x, y + 29.8f, z}, (V){x + 1.81f, mid.y, z}, (V){x, y + 24.2f, z}, MOONLIT);
+    taper(x, y + 30.05f, z, 4.26f, 1.24f, 1.82f, 8, DEEP);
+    taper(x, y + 31.86f, z, 1.32f, 0, 2.97f, 5, BRASS);
+    if (small)
+        return;
+    for (int k = 0; k < 6; k++) {
+        float a = k * .84f;
+        V a1 = {x + sinf(a) * (4.31f - .318f * k), y + 4 + 2.84f * k,
+                z + cosf(a) * (4.31f - .318f * k)};
+        box3(a1.x, a1.y, a1.z, .42f, 1.31f, .42f, DEEP);
+    }
+    box3(x, y, z + 4.29f, 1.05f, 3.21f, .35f, PITCH);
+    box3(x, y, z + 4.43f, .86f, 2.94f, .23f, DEEP);
+    wheel((V){x, y + 2.1f, z + 4.69f}, .57f, .13f, 16, SUNLIT);
+    for (int k = 0; k < 12; k++) {
+        float a = k * PI / 6;
+        taper(x + 4.24f * sinf(a), y + 23.9f, z + 4.24f * cosf(a), .075f, .059f, 1.18f, 4, BRASS);
+    }
+    dais(x, y + 25.08f, z, 4.4f, .26f, 12, SUNLIT);
+}
+
+static void tideCourt(float x, float y, float z, bool small) {
+    box3(x, y - 1.74f, z, 3.4f, 2.37f, 3.4f, SLATE);
+    box3(x, y + .63f, z, 3.42f, .3f, 3.42f, LIME);
+    box3(x, y + .93f, z, 2.25f, 4.86f, 2.25f, TIDE);
+    for (int s = -1; s <= 1; s += 2)
+        for (int t = -1; t <= 1; t += 2) {
+            float u = x + s * 3, v = z + t * 3;
+            taper(u, y + .92f, v, .35f, .27f, 5.21f, small ? 4 : 6, TEAK);
+            if (small)
+                continue;
+            for (int k = 0; k < 6; k++) {
+                taper(u, y + 1.44f + k * .415f, v, .396f - .006f * k, .38f - .006f * k,
+                      k == 0 ? .104f : .061f, 6, k == 0 ? MOONLIT : BRASS);
+            }
+            taper(u, y + 4.89f, v, .31f, .81f, .92f, 6, BRASS);
+            grate(x + s * 2.25f, y + 2.1f, z + t * 1.17f, .625f, true, true);
+            grate(x + t * 1.17f, y + 2.1f, z + s * 2.25f, .625f, false, true);
+        }
+    box3(x, y + 5.62f, z, 3.48f, .4f, 3.48f, REEF);
+    finRoof(x, y + 6, z, 4.72f, 4.72f, 2.7f, 0, small);
+    taper(x, y + 7.7f, z, 2.29f, 1.8f, 3.38f, 6, LIME);
+    taper(x, y + 11, z, 2.64f, .23f, 3.66f, 6, TIDE);
+    taper(x, y + 14.55f, z, .32f, .06f, 2.44f, 5, BRASS);
+    tri((V){x, y + 16.95f, z}, (V){x, y + 15.44f, z}, (V){x + 4, y + 15.11f, z + 1}, REEF);
+    if (!small) {
+        for (int k = 0; k < 3; k++)
+            box3(x + 3.37f + .43f * k, y - .45f, z, .23f, 1.3f - .26f * k, 1.55f, 0xad806b);
+        for (int s = -1; s <= 1; s += 2) {
+            wheel((V){x, y + 10, z + 2 * s}, .97f, .14f, 16, BRASS);
+            rune(RUNE_SUN, (V){x, y + 10, z + 2.02f * s}, .75f, true, REEF);
+        }
+    }
+}
+
+static void lanternLoft(float x, float y, float z, bool small) {
+    box3(x, y - 1.8f, z, 3.87f, 4.2f, 3.89f, SLATE);
+    box3(x, y + 2.4f, z, 3.85f, 4.2f, 3.88f, REEF);
+    box3(x, y + 6.6f, z, 3.54f, 3.56f, 3.61f, LIME);
+    finRoof(x, y + 6.36f, z, 4.52f, 4.52f, 1.63f, 1, small);
+    finRoof(x, y + 10, z, 4.56f, 4.57f, 2.86f, 0, small);
+    box3(x - 2.1f, y + 11, z - 2.24f, .47f, 2.73f, .54f, RUST);
+    if (small)
+        return;
+    for (int d = -1; d <= 1; d += 2) {
+        for (int k = -1; k <= 1; k++) {
+            grate(x + 3.53f * d, y + 7.61f, z + k * 2.1f, .61f, true, true);
+            grate(x + k * 2.1f, y + 7.61f, z + 3.6f * d, .61f, false, true);
+            grate(x + k * 2.1f, y + 3.35f, z + 3.87f * d, .54f, false, false);
+        }
+    }
+    box3(x + 3.875f, y + .14f, z, .045f, 5.45f, 3.5f, PITCH);
+    for (int k = 0; k < 2; k++) {
+        float v = y + .76f + 2.37f * k;
+        box3(x + 3.96f, v, z, .26f, .14f, 3.58f, TEAK);
+        for (int i = -2; i <= 2; i++) {
+            float u = x + 4.01f, a = z + 1.26f * i;
+            taper(u, v + .13f, a, .32f, .43f, .28f, 5, BRASS);
+            taper(u, v + .41f, a, .43f, .32f, .77f, 5, i == 2 && !k ? MOONLIT : SUNLIT);
+            taper(u, v + 1.18f, a, .39f, .11f, .36f, 5, TIDE);
+        }
+    }
+}
+
+static void pans(float x, float y, float z, bool small) {
+    box3(x, y - 1.2f, z, 4.09f, 1.76f, 3.22f, SLATE);
+    box3(x + 2.61f, y + .54f, z, 1.42f, 4.6f, 3.18f, LIME);
+    finRoof(x + 1.77f, y + 5, z, 2.87f, 3.86f, 2.4f, 2, small);
+    for (int s = -1; s <= 1; s += 2) {
+        taper(x + 2.52f, y + 5, z + s * 1.91f, .42f, .59f, s < 0 ? 4.75f : 3.68f, 6, TIDE);
+        if (!small) {
+            box3(x - 2.04f, y + .53f, z + s * 1.47f, 1.81f, .47f, 1.31f, TEAK);
+            box3(x - 2.04f, y + 1, z + s * 1.47f, 1.62f, .075f, 1.12f, s < 0 ? SURF : FOAM);
+            for (int k = 0; k < 3; k++)
+                taper(x - 3.03f + k, y + 1.07f, z + 1.47f * s + .22f * k, .59f, .22f,
+                      .27f + .13f * k, 6, LIME);
+            V joint = {x - .56f, y + 2.73f, z + s * 1.52f};
+            limb((V){x + 1.5f, y + 2.73f, joint.z}, joint, .18f, .18f, 6, COPPER);
+            limb(joint, (V){x - .56f, y + 1.66f, joint.z}, .19f, .225f, 6, COPPER);
+        }
+    }
+}
+
+static void windFish(float x, float y, float z, bool small) {
+    taper(x, y - 1, z, 1.86f, .91f, 2.3f, 6, SLATE);
+    taper(x, y + 1.3f, z, .28f, .135f, 11.65f, 5, TEAK);
+    V head = {x, y + 12, z}, body = {x + 2, y + 12.2f, z + .64f},
+      tail = {x + 6, y + 13.1f, z + 1.97f};
+    limb(head, body, .64f, 1.28f, 7, REEF);
+    limb(body, tail, 1.29f, .29f, 7, BRASS);
+    V end = {tail.x + 2.4f, tail.y + .2f, tail.z + .91f};
+    tri(tail, (V){end.x, end.y + 1.3f, end.z}, (V){end.x - .84f, end.y, end.z - .24f}, REEF);
+    tri(tail, (V){end.x - .84f, end.y, end.z - .24f}, (V){end.x, end.y - 1.3f, end.z}, RUST);
+    if (small)
+        return;
+    for (int s = -1; s <= 1; s += 2) {
+        V spot = {body.x - .74f, body.y + .25f, body.z - .22f + s * 1.08f};
+        limb(spot, (V){spot.x, spot.y, spot.z + .07f * s}, .34f, .32f, 7, LIME);
+        limb(spot, (V){spot.x - .05f, spot.y, spot.z + .11f * s}, .19f, .17f, 6, PITCH);
+        tri(body, (V){body.x + 3, body.y - .85f, body.z + 2.45f * s},
+            (V){tail.x - .82f, tail.y, tail.z}, TIDE);
+        V anchor = {x + .31f * s, y + 1.21f, z + .68f};
+        limb(anchor, head, .034f, .034f, 3, LIME);
+    }
+    for (int k = 0; k < 14; k++)
+        box3(x, y + 1.41f + k * .55f, z + .67f - .035f * k, .39f - .019f * k, .057f, .063f, BRASS);
+}
+
+static void brokenHull(float x, float y, float z, bool small) {
+    for (int s = -1; s <= 1; s += 2) {
+        V a = {x, y + .76f, z - 5}, b = {x + 2.68f * s, y - .61f, z - .71f},
+          c = {x + 2.41f * s, y + .34f, z + 4};
+        V d = {x, y + 4.6f, z - 5.24f}, e = {x + 2.04f * s, y + 2.43f, z - .93f},
+          f = {x + 1.99f * s, y + 2.73f, z + 4.34f};
+        quad(a, b, e, d, s < 0 ? TIDE : TEAK);
+        quad(b, c, f, e, s < 0 ? DEEP : RUST);
+        limb(d, e, .19f, .15f, 4, PITCH);
+        limb(e, f, .15f, .17f, 4, TEAK);
+        if (small)
+            continue;
+        for (int k = 0; k < 5; k++) {
+            float t = z - 1 + k * 1.22f;
+            limb((V){x + 1.93f * s, y + 2.43f + .09f * k, t},
+                 (V){x + 2.89f * s, y - .4f + .21f * k, t}, .16f, .14f, 4, BRONZE);
+        }
+        float r = s > 0 ? .21f : .16f;
+        taper(x + 1.83f, y + 2.6f, z + .4f * s, r, r + .023f, .37f, 8, s > 0 ? FOAM : LIME);
+        if (s < 0)
+            taper(x + 1.83f, y + 2.78f, z + .4f * s, .19f, .19f, .04f, 8, BRASS);
+    }
+    box3(x, y + 2.36f, z + 1.35f, 2.19f, .24f, 3.04f, TEAK);
+    limb((V){x, y, z - 3}, (V){x + 1.79f, y + 5.8f, z - .89f}, .23f, .12f, 5, PITCH);
+}
+
+static void tollBowl(float x, float y, float z, bool small) {
+    taper(x, y - 1, z, 2.36f, 2.01f, 1.37f, 8, SLATE);
+    taper(x, y + .37f, z, 1.68f, .81f, .88f, 8, TIDE);
+    taper(x, y + 1.25f, z, .97f, 2.21f, .81f, 10, BRASS);
+    taper(x, y + 2.06f, z, 1.89f, .3f, .35f, 8, LIME);
+    if (small)
+        return;
+    dais(x, y + 2.1f, z, 2.36f, .29f, 16, SUNLIT);
+    for (int k = 0; k < 12; k++) {
+        float a = k * PI / 6;
+        taper(x + 1.57f * sinf(a), y + 1.82f, z + 1.57f * cosf(a), .18f, .05f, .61f, 4, FOAM);
+    }
+    taper(x + 2.18f, y + 1.88f, z, .24f, .34f, .27f, 7, REEF);
+    taper(x + 2.2f, y + 2.15f, z, .091f, .113f, .012f, 6, RUST);
+}
+
+static void seat(float x, float y, float z, bool small) {
+    box3(x, y - .91f, z, 2.19f, 1.26f, 1.66f, TEAK);
+    box3(x, y + .3f, z, .62f, .67f, .81f, BRONZE);
+    box3(x, y + .94f, z, .84f, .15f, .95f, REEF);
+    for (int s = -1; s <= 1; s += 2) {
+        limb((V){x - .61f, y + .28f, z + s * .8f}, (V){x - 1.13f, y + 2.56f, z + s * .8f}, .11f,
+             .084f, 4, TEAK);
+        if (!small)
+            box3(x, y + 1.37f, z + s * .83f, .78f, .14f, .11f, TEAK);
+    }
+    quad((V){x - .74f, y + 1, z - .83f}, (V){x - .74f, y + 1, z + .83f},
+         (V){x - 1.1f, y + 2.44f, z + .83f}, (V){x - 1.1f, y + 2.44f, z - .83f}, LIME);
+    taper(x - 1.65f, y + .29f, z - 1.22f, .112f, .062f, 9, 4, TEAK);
+    tri((V){x - 1.65f, y + 9.29f, z - 1.22f}, (V){x - 1.65f, y + 7.92f, z - 1.22f},
+        (V){x + 1, y + 8.61f, z - 1.98f}, REEF);
+    if (!small) {
+        tri((V){x - .31f, y + 1.103f, z - .19f}, (V){x + .4f, y + 1.103f, z + .22f},
+            (V){x + .15f, y + 1.128f, z - .22f}, FOAM);
+    }
+}
+
+static void stitch(float x, float y, float z, bool small) {
+    taper(x, y - 1.85f, z, 1.22f, .88f, 3.81f, 6, SLATE);
+    taper(x, y + 1.96f, z, .92f, .33f, 1.34f, 6, COPPER);
+    wheel((V){x, y + 4.34f, z}, 1.14f, .27f, 12, SUNLIT);
+    if (!small) {
+        taper(x, y + 1.96f, z, .39f, .18f, 1.93f, 5, DEEP);
+        taper(x, y + 3.81f, z, .18f, 0, .78f, 5, MOONLIT);
+    }
+}
+
+void shoreSite(int n, float y, bool small) {
+    float x = waymarks[n].x, z = waymarks[n].z;
+    switch (n) {
+    case PASS_BOWL:
+        tollBowl(x, y, z, small);
+        break;
+    case GULL_BACK:
+        seat(x, y, z, small);
+        break;
+    case HALF_HULL:
+        brokenHull(x, y, z, small);
+        break;
+    case SALT_STITCH:
+        stitch(x, y, z, small);
+        break;
+    case TIDE_COURT:
+        tideCourt(x, y, z, small);
+        break;
+    case SUN_HOUSE:
+        pans(x, y, z, small);
+        break;
+    case LAMP_LOFT:
+        lanternLoft(x, y, z, small);
+        break;
+    case WIND_CUP:
+        windFish(x, y, z, small);
+        break;
+    case DAYMARK:
+        daymark(x, y, z, small);
+        break;
+    }
+}
+
+// A flock trades banks above the pans. No actor slots, random draws or
+// collision. Let them turn in loose pairs, then coast on the return run.
+static void tern(float a, float flap, float lift) {
+    float c = cosf(a), s = sinf(a);
+    V root = {5 + 36 * c, 11 + lift + 5 * sinf(a * 3), -591 + 42 * s};
+    if (!inView(root.x, root.z, 2))
+        return;
+    V head = {root.x - .52f * s, root.y + .11f, root.z + .52f * c};
+    V tail = {root.x + .53f * s, root.y - .09f, root.z - .53f * c};
+    float beat = .3f + .44f * sinf(flap) * clamp(.6f + s, 0, 1);
+    for (int d = -1; d <= 1; d += 2) {
+        V wrist = {root.x + d * .61f * c, root.y + beat + .14f * d * c, root.z + d * .61f * s};
+        V tip = {root.x + d * 1.15f * c + .42f * s, root.y + beat * 1.68f - .34f + d * .27f * c,
+                 root.z + d * 1.15f * s - .42f * c};
+        tri(head, tail, wrist, LIME);
+        tri(tail, wrist, tip, SLATE);
+    }
+}
+void saltAir(const Game *g) {
+    float t = g->tick / 60.f;
+    if (dist(eye.x, eye.z + 591) < 142) {
+        for (int k = 0; k < 7; ++k)
+            tern(t * .231f + k * .142f + (k / 3) * 2, t * 6 + k * 2.1f, k * .81f);
+        for (int s = -1; s <= 1; s += 2) {
+            float x, z;
+            stitchBell(s, &x, &z);
+            if (!inView(x, z, 2) || dist(eye.x - x, eye.z - z) > 104)
+                continue;
+            float y = ground(x, z) + 2.9f;
+            V socket = {x, y, z};
+            float sway = .26f * sinf(t * 2 + s) * sinf(.77f * t);
+            V rim = {x + sway, y - .73f, z};
+            limb(socket, rim, .27f, .46f, 6, BRASS);
+            limb(rim, (V){x + 1.2f * sway, y - .86f, z}, .52f, .56f, 6, SUNLIT);
+        }
+    }
+    if (inView(2, -713, 6) && dist(eye.x - 2, eye.z + 713) < 229) {
+        float y = ground(2, -713) + 27;
+        float r = .32f + 1.96f * powf(.5f + .5f * sinf(1.36f * t), 7);
+        for (int s = -1; s <= 1; s += 2) {
+            tri((V){2, y + s * r * 1.59f, -712.9f}, (V){2 + .2f * r, y, -712.9f},
+                (V){2 - .2f * r, y, -712.9f}, PEARL);
+            tri((V){2 + s * r * 2, y, -712.9f}, (V){2, y + .22f * r, -712.9f},
+                (V){2, y - .22f * r, -712.9f}, PEARL);
+        }
+    }
+}

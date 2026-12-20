@@ -127,3 +127,11 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 **What the traveler knows.** A letter addressed to Dad, a rule about the weight of a passenger, a child's height marked all the way to the lintel and a load that rang. The letter records a destination the child hoped to reach. It gives no name, date or proof of arrival. Keep the child's voice matter-of-fact. The adults can do the worrying when someone reads it to them.
 
 **What the village knows.** Pip thinks a bell fits the stain. Talla knows how hollow metal carries sound. She fears someone rang it with a child inside. Vico knows that an empty wagon goes unrecorded and tells you how he smuggled his sister out. Leave room for two different uses of the same trick. No one in Brindlewick can identify the writer from this letter alone.
+
+### What the coast remembers
+
+**On the road.** The lock stopped the royal sledge. People could still leave on foot by the lamp steps. Small wagons climbing empty paid no salt. The wax and the worn rung suggest children made that journey. Neither identifies the writer of the letter. Let someone without the letter find this place, too.
+
+**In Saltwake.** Families once kept a coal under every drying pan. After the first sunrise one pan came outside. A lamp maker hung a piece of window glass at the Daymark. The tide court recorded the direction of the shadows before anyone knew how long the sun would last. This is an inland salt reach. Its brine and the river at the Waterworks are separate. Opening the river cannot change these pools.
+
+**For later conversations.** The three signs at the loft identify the old lamp route. The name Bess remains private until a person who actually knew the address explains it. A player who walks straight here may notice the odd lamp. They cannot yet know whose fare was paid. The two tea mugs are a separate family memory.

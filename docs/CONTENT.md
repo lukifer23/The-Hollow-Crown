@@ -13,7 +13,7 @@ Run `./build.sh test` for sign and edge tests, full lane clearance at 20 cm inte
 
 ## The Bellcut
 
-The two entries in [bellcut.py](../tools/bellcut.py) define sheet origins in signed 32 m cells and cell counts per side. Keep C `pageIndex`, the draw sheets, the survey bounds, the atlas and the signed Z offset in agreement. Do not allocate cells for the empty corners alongside the southern road. The height compiler evaluates the same point for adjoining pages. Preserve the two-metre seam at Z −232, even in coarse views.
+The three entries in [bellcut.py](../tools/bellcut.py) define sheet origins in signed 32 m cells and cell counts per side. Keep C `pageIndex`, the draw sheets, the survey bounds, the atlas and the signed Z offset in agreement. Do not allocate cells for the empty corners alongside the southern road. The height compiler evaluates the same point for adjoining pages. Preserve the two-metre seams at Z −232 and −488, even in coarse views.
 
 For `salt_run`, `winch_path`, `pipe_road` and `wick_lane`, put a height in LEVELS for each waypoint and meet the adjacent lane's grade at a fork. Keep each rise below 74 cm per metre. Towers use level foundations. Keep the cable's 24 sections under midpoint ownership in `src/render/bellcut.c`. Check the halo of the anchor cells from the heights and the gate. A near shelf for the camera is as important as clearance for the traveler.
 
@@ -122,3 +122,7 @@ Run `./build.sh headless` to compile the C tables and `python3 tests/conversatio
 Keep the curve in src/game/cable.c. The field artist uses wirePoint and wireHeight in the two distance bands and the ride uses both functions every tick. Changing either dock requires clearance checks along the full route, including the roofs. Keep an unobstructed walking approach within inspection reach.
 
 The three painted pipes are indices 5, 3 and 2 in increasing height. Each needs a permanent bit, word, color, shape and matching pitch in the glass. Their world order reverses from the north. The `line` route covers the windows, brake and voices. The `odyssey` route uses the second brake solution and opens the Leafwing. To inspect the controls, render `counter balanced rainPipe pipeKey wickKey address hanging copperAir` in the first route. The evidence predicate CRADLE_POST requires the letter, so it cannot be satisfied just by passing under the wire.
+
+## Southern coast
+
+The six tracks of Saltwake use `SALT_GRADES`. Grade the entire width through each bend. `salt_houses` holds X, Z, half-width, half-depth, height and roof palette 0–2. The house foundations, paths, chart, collision and both scales of scenery use the same footprints. Keep the alleys clear for Rowan. These homes are exteriors. Only the nine entries in `places` carry discovery IDs. Keep the wind cup, the two bells and the Daymark recognizable at both scales. Check the route `saltwake` through `firstBrine`, `lanternRoad`, `windows`, `causeway`, `wholeCoast` and `dayPin`. Inspect the coast from either side of the seam and compare the 14 named outdoor frames against full submission.

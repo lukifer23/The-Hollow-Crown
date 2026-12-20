@@ -40,6 +40,13 @@ static void soundChecks(void) {
     southern.p.clock = 360;
     assert(flood.water > .7f && listenTo(&southern).water < .25f);
     assert(!flood.pipes && flood.crossing > .42f);
+    southern.p.x = -4;
+    southern.p.z = -581;
+    southern.p.clock = 120;
+    assert(listenTo(&southern).water > .5f && listenTo(&southern).drips > .31f);
+    southern.p.x = 48;
+    southern.p.z = -605;
+    assert(listenTo(&southern).pipes > .48f);
     southern.p.x = waymarks[HUSH_CAVE].x;
     southern.p.z = waymarks[HUSH_CAVE].z + 4;
     Mixer hollow;

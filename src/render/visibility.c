@@ -90,6 +90,18 @@ Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origi
             screenWall(&f, 1, x, h.w, z, h.d, y - .86f, y + h.h - .135f);
             screenWall(&f, 2, z, h.d, x, h.w, y - .86f, y + h.h - .135f);
         }
+    // Both Saltwake LODs keep the continuous limewashed wall under
+    // the roof. Leave off the foundation lip, grates and awnings.
+    if (origin.z < -514 && origin.z > -675 && origin.x > -8)
+        for (int k = 0; k < nTideHouses; ++k) {
+            const TideHouse *h = tideHouses + k;
+            float x = h->x - origin.x, z = h->z - origin.z;
+            if (x * x + z * z > 34 * 34 || x * s + z * c < -6)
+                continue;
+            float y = ground(h->x, h->z) - origin.y;
+            screenWall(&f, 1, x, h->w, z, h->d, y - 1.57f, y + .61f * h->h - .21f);
+            screenWall(&f, 2, z, h->d, x, h->w, y - 1.57f, y + .61f * h->h - .21f);
+        }
     const int halls[] = {BARLEY, SPLIT_MILL, SHAREHOUSE, SUN_REST, LAMP_HOUSE};
     for (int k = 0; k < COUNT(halls); k++) {
         const Waymark *m = waymarks + halls[k];

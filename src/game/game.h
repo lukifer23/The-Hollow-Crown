@@ -502,7 +502,7 @@ typedef struct {
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
-    int chartPan; // -1 north, +1 south, 0 follow the selected landmark
+    int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
     int newOutfit, outfitTimer;
     Save p;
     Settings opt;

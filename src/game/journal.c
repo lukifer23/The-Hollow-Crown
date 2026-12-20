@@ -661,7 +661,11 @@ void journalInput(Game *g, Cmd c) {
             int n=1+readCount(&g->p);
             if (d) g->chartPan=0;
             else if (h & (L|R|LEFT|RIGHT)) {
-                g->chartPan=h&(L|LEFT) ? -1 : 1;
+                int mark=markedPlace(&g->p,g->row);
+                float z=mark<0 ? g->p.z:waymarks[mark].z;
+                int sheet=g->chartPan ? (g->chartPan<0 ? 0:g->chartPan) : surveyRow(blockZ(z));
+                sheet=clamp(sheet+(h&(L|LEFT)?-1:1),0,SOUTH_BANDS);
+                g->chartPan=sheet?sheet:-1;
                 g->row=0;
                 return;
             }

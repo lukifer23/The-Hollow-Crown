@@ -142,6 +142,7 @@ static bool anchor(const Game *g, Point p, Point other, bool start, int *u, int 
 // Keep the centres of traversable edges until a full, wider line of
 // sight is available. This lets the needle turn early around corners.
 static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v);
+static bool valleyLeg(GuidePath *t, Point from, Point to, int x, int z, int u, int v);
 static bool plan(Game *g, Point from, Point to) {
     const Save *p = &g->p;
     GuidePath *t = &g->guide;
@@ -161,9 +162,21 @@ static bool plan(Game *g, Point from, Point to) {
     int x = 0, z = 0, u = 0, v = 0;
     if (!anchor(g, from, to, true, &x, &z) || !anchor(g, to, from, false, &u, &v))
         return false;
+    // The lamp steps join the two southern surveys on a narrow spur.
+    // Break long trips here so the coast and uplands can share one open set.
+    if (p->area == FIELD &&
+        ((from.z > -445 && to.z < REACH_EDGE) || (to.z > -445 && from.z < REACH_EDGE))) {
+        Point pass = {-3, -475};
+        int bx = (int)pass.x - maps[FIELD].x, bz = (int)pass.z - maps[FIELD].z;
+        return valleyLeg(t, from, pass, x, z, bx, bz) && valleyLeg(t, pass, to, bx, bz, u, v);
+    }
+    return valleyLeg(t, from, to, x, z, u, v);
+}
+
+static bool valleyLeg(GuidePath *t, Point from, Point to, int x, int z, int u, int v) {
     // Greywater divides the region all the way to the boundary. The two
     // approaches can be solved independently with the same bounded workspace.
-    if (p->area == FIELD && (from.z - greyZ(from.x)) * (to.z - greyZ(to.x)) < 0) {
+    if (t->area == FIELD && (from.z - greyZ(from.x)) * (to.z - greyZ(to.x)) < 0) {
         float best = 1e6f;
         int bx = 0, bz = 0;
         for (int i = 0; i < nCrossings; i++) {
@@ -184,7 +197,7 @@ static bool plan(Game *g, Point from, Point to) {
     // To climb onto the west headland from the cut, choose one of the
     // two shoulders of the cliff. Searching straight into its 60 m face
     // can exhaust the entire open set long before either pass is reached.
-    if (p->area == FIELD) {
+    if (t->area == FIELD) {
         Point a = spot(maps[FIELD], x, z), b = spot(maps[FIELD], u, v);
         if (a.x > b.x) {
             Point tmp = a;
@@ -288,9 +301,17 @@ static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
                 target = spot(m, b.x, b.z);
             }
         }
-        if (t->count == COUNT(t->bends))
-            return false;
-        t->bends[t->count++] = target;
+        // On long trips through several passes, fold consecutive short
+        // kinks only when the combined segment has extra riding clearance.
+        if (t->count >= 2 && t->area == FIELD && t->count >= COUNT(t->bends) / 2 &&
+            gap(t->bends[t->count - 2], target) < 36 &&
+            footLine(FIELD, t->bends[t->count - 2], target, .56f)) {
+            t->bends[t->count - 1] = target;
+        } else {
+            if (t->count == COUNT(t->bends))
+                return false;
+            t->bends[t->count++] = target;
+        }
         prev = s.nodes[s.heap[edge]];
         n = edge;
     }

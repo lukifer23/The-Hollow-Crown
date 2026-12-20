@@ -168,7 +168,8 @@ void walkingChecks(void) {
               .flags = HEARD | ARMED | PRINTS | WOOD,
               .weapon = SWORD,
               .placesRead = (1 << BELL_CUT) - 1,
-              .cutRead = (1 << (NMARKS-BELL_CUT)) - 1};
+              .cutRead = (1 << (PASS_BOWL - BELL_CUT)) - 1,
+              .shore = (1u << (NMARKS - PASS_BOWL)) - 1};
     p.sunhart = MET_AMA | FED_ROWAN | COURIER;
     p.apples = 7;
     planChecks(p);

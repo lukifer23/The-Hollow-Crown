@@ -291,6 +291,8 @@ void scene(Game *g) {
     viewCos = cosf(yaw);
     if (a==FIELD) {
         copperLine(g);
+        if (eye.z < -365)
+            saltAir(g);
         countryLife(g);
         paperBoats(g);
     }

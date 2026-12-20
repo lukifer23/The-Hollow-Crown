@@ -10,7 +10,7 @@ static void rest(float x, float z, float pitch, const char *frame) {
     pauseSteps(61);
 }
 
-static void leaveVillage(void) {
+void leaveVillage(void) {
     hike(0, -36);
     hike(8, -42);
     hike(20, -65);

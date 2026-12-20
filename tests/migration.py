@@ -260,6 +260,7 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<4I', 101, 2, 101, 9),
               current[:92] + pack('<II', 48879, 0),
               current[:92] + pack('<II', 0x20001, 1), # stamp without invitation
+              current[:92] + pack('<II', 0x30001, 0), # empty regional record in town
               current[:92] + pack('<II', 0x20002, 0), # absent is implicit
               current[:92] + pack('<II', 0x20002, 1), # no station visited
               current[:92] + pack('<4I', 244, 2, 0x20002, 65), # letter without crossing
@@ -313,6 +314,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20001,3),
                       current[:92]+pack('<II',0x20002,128),
                       current[:92]+pack('<II',0x20003,1),
+                      current[:92]+pack('<II',0x30001,1<<31),
+                      current[:92]+pack('<II',0x30002,1),
                       current[:92]+pack('<II',111,23),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero

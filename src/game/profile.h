@@ -156,6 +156,7 @@ typedef struct {
     PROGRESS(DECLARE_TAG)
     uint32_t conversations[CONTACTS];
     int breakfast, line;
+    unsigned shore;
 } Save;
 typedef struct {
     SETS(DECLARE_VALUE)

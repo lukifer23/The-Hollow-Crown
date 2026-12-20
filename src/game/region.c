@@ -2,6 +2,7 @@
 
 #include "geography.inc"
 
+const int nTideHouses = COUNT(tideHouses);
 const int nRails = COUNT(rails);
 const int nlanes = COUNT(lanes), nCrossings = COUNT(crossings), nRiver = COUNT(greywater);
 _Static_assert(COUNT(survey) == PAGE_COUNT, "incomplete relief");
@@ -13,16 +14,18 @@ const Relief *reliefAt(int i, int j) {
 }
 
 float fieldSample(int x, int z) {
-    bool south = z < SOUTH_EDGE;
-    int width = south ? SOUTH_SIDE : 2 * COUNTRY_SIDE;
-    int bottom = south ? SOUTH_ORIGIN : SOUTH_EDGE;
+    int band = z >= SOUTH_EDGE     ? 0
+               : z <= SOUTH_ORIGIN ? SOUTH_BANDS
+                                   : 1 + (SOUTH_EDGE - 1 - z) / (SOUTH_SIDE * FIELD_CELL);
+    int width = band ? SOUTH_SIDE : 2 * COUNTRY_SIDE;
+    int bottom = SOUTH_EDGE - band * SOUTH_SIDE * FIELD_CELL;
     int span = width * FIELD_CELL;
     // Integer grid only. Shift before division so that negative coordinates
     // and shared outer corners use the same two-metre sample.
     int i = (int)clamp(x + span / 2, 0, span), j = (int)clamp(z - bottom, 0, span);
     int u = i == span ? i / FIELD_CELL - 1 : i / FIELD_CELL;
     int v = j == span ? j / FIELD_CELL - 1 : j / FIELD_CELL;
-    const Relief *page = &survey[(south ? NORTH_COUNT : 0) + v * width + u];
+    const Relief *page = &survey[surveyStart(band) + v * width + u];
     int index = (j - v * FIELD_CELL) / 2 * 17 + (i - u * FIELD_CELL) / 2;
     return page->level[index] / 256.f;
 }
@@ -131,6 +134,14 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
         return true;
     if (height < 1.1f && fabsf(x - 197) < 1.99f && fabsf(z - 56) < 11)
         return true;
+    if (z < -575 && z > -590 && height < 3.27f) {
+        float u, v;
+        stitchBell(x < 0 ? -1 : 1, &u, &v);
+        if (dist(x - u, z - v - 1) < r + .19f || (height > 1.68f && dist(x - u, z - v) < r + .55f))
+            return true;
+    }
+    if (saltPool(x, z) && ground(x, z) + height < BRINE_LEVEL + r * .65f)
+        return true;
     if (height < 1.1f && greyDepth(x, z) > -r) {
         int k = bridgeNear(x);
         if (k < 0 || fabsf(x - crossings[k]) > (crossings[k] ? 2.15f : 2.05f) - r)
@@ -138,14 +149,21 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
     }
     if (fabsf(x) < 60 && fabsf(z - HEART_Z) < 60)
         return false;
+    if (z < -540 && z > -643 && x > 20)
+        for (int i = 0; i < nTideHouses; ++i) {
+            const TideHouse *h = tideHouses + i;
+            if (height < h->h && fabsf(x - h->x) < r + h->w && fabsf(z - h->z) < r + h->d)
+                return true;
+        }
     if (growing(x, z, r, height, camera))
         return true;
     for (int i = 0; i < NMARKS; i++) {
         const Waymark *m = waymarks + i;
         float dx = fabsf(m->x - x), dz = fabsf(m->z - z);
-        static const float heights[] = {4,  20, 3, 0, 10, 12, 32, 9,  0, 6,  3, 22, 7,
-                                        19, 7,  8, 8, 16, 3,  4,  11, 4, 14, 5, 36, 12};
-        _Static_assert(COUNT(heights) == SITE_PIPES + 1, "flight clearance");
+        static const float heights[] = {4,  20, 3, 0,  10, 12, 32, 9,  0,  6,  3,  22,
+                                        7,  19, 7, 8,  8,  16, 3,  4,  11, 4,  14, 5,
+                                        36, 12, 4, 13, 6,  8,  18, 10, 14, 16, 35};
+        _Static_assert(COUNT(heights) == SITE_PRISM + 1, "flight clearance");
         if (m->w <= 0 || dx > m->w + r || height > heights[m->kind])
             continue;
         if (m->d ? dz < m->d + r : dist(dx, dz) < m->w + r)
@@ -154,6 +172,8 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
     return false;
 }
 int districtAt(float x, float z) {
+    if (z < REACH_EDGE)
+        return x < -36 ? 11 : x < 32 || z < -650 ? 12 : 13;
     if (z < -225)
         return x < -24 ? 8 : x > 25 ? 10 : 9;
     if (dist(x, z - 24) < 58)

@@ -56,6 +56,16 @@ On the new build, look north along the main street and tip the camera up. A gold
 
 The marker from an existing quest can still point you home. You can switch guidance off in Settings. The original arches still take you to the other regions.
 
+### Saltwake
+
+The great gate is shut. Look for the little road round its east tower. You can walk south from the village on your first morning with no special gear.
+
+* **At the fork** the left road climbs past a bowl of white salt. Look for the red flag of the tide court and a fish flying over the roofs. Try the lantern loft on the water side of town.
+* **At the pans** the shallow line between the two pools is a causeway. Follow the sound of water and look for copper. Cross on foot or ride Rowan. The deep blue water stops you at the edge.
+* **At the striped tower** turn round to see both routes home. For a higher path, take the west bank, past a boat with two mugs. Climb the zigzags to a chair facing the wind. Try a glide toward the roofs. The hill road rejoins the lamp steps above the toll bowl.
+
+Press **A** to record nine places here. Read a note again whenever you like. The coast has its own sheet. From the valley map **R1** goes south one sheet and **L1** goes north. **Up** and **Down** follow the places you have recorded.
+
 ### The Bellcut
 
 From Brindlewick, take the south road. Keep going past South Relay and the wedding tree. When you see a great spool of rope, look up. The copper line over your head runs from one side of the valley to the other.
@@ -64,7 +74,7 @@ From Brindlewick, take the south road. Keep going past South Relay and the weddi
 * **Straight ahead** takes you down the middle. Look at the bed of the abandoned sledge from above. What left that green circle? Follow the tracks until you can see a moon between two spires. The salt gate is sealed. You can record it and listen without opening it.
 * **East** climbs into Wickwood. Find the blue panes at the other end of the wire and the little scratches by the door. The woodland trail comes back over the ridge to the wedding road.
 
-Take the turns in either order. There are six places to record with **A**. You can do this before talking to Orrin. The valley map follows the place you're reading. Press **L1** for the north or **R1** for the south. A triangle at the edge means you or your destination are on the other sheet.
+Take the turns in either order. There are six places to record with **A**. You can do this before talking to Orrin. The valley map follows the place you're reading. Press **L1** for the north or **R1** for the south. A triangle at the edge means you or your destination are on another sheet.
 
 ![Looking across from the Copper Heights](shots/edgeLook.png)
 

@@ -6,7 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.55 · When the Wire Sang**
+**Preview 0.56 · The Salt Reach**
+
+Take the little road east of the sealed gate. Beyond the pass, the white pans of [Saltwake](docs/TRAVELERS_GUIDE.md#saltwake) reflect the daylight. Walk across the Stitch to the lamp makers' roofs, climb the western headland or follow the striped tower to the end of the spit.
+
+![Above the evaporation pools on the first approach to Saltwake](docs/shots/firstBrine.png)
+
+Hearthvale now stretches a kilometre from north to south without a loading gate. This build opens the coast for exploration. Its residents and the next chapter of the letter are still in development.
 
 A copper wire hangs high above the Bellcut. Someone once trusted it with the post. To get it moving again, listen for three voices in a hollow full of pipes.
 
@@ -65,7 +71,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.55 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.56 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -80,13 +86,13 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/valley.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
-Hearthvale spans 504 m east to west and 753 m north to south at its widest points. There are 30 places to record and just over 4 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 504 m east to west and about 1,010 m north to south at its widest points. There are 39 places to record and 5.21 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
-./build.sh check-routes       # Run 45 controller traces and verify saves
+./build.sh check-routes       # Run 46 controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
 ROUTE=line WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required

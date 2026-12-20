@@ -86,7 +86,7 @@ static void resize(int w) {
     width = w;
 }
 // The A23 defers substantial static-scene work to the first submission.
-// Exercise both terrain materials against the real depth attachment while
+// Exercise every terrain material against the real depth attachment while
 // loading. No swap, simulation, near-page requests or user data changes.
 static bool primeField(const Game *start) {
     Stats before = stats;
@@ -216,7 +216,7 @@ bool renderer(const Game *start) {
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    texture(&atlasTex, 352, 528, GL_RGB, valleyPaper);
+    texture(&atlasTex, 352, PAPER_HEIGHT, GL_RGB, valleyPaper);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -272,7 +272,7 @@ void drawChapter(int x, int y, int i) {
 }
 void drawPaper(int offset) {
     flush(atlas, 1);
-    sprite(28, 61, 352, 352, 0, offset/528.f, 1, 352.f/528.f, 0xffffff, 255);
+    sprite(28, 61, 352, 352, 0, offset/(float)PAPER_HEIGHT, 1, 352.f/PAPER_HEIGHT, 0xffffff, 255);
     flush(atlasTex, 0);
 }
 void rect(int x, int y, int w, int h, Color c, int a) {
@@ -408,6 +408,8 @@ bool frame(Game *g) {
     stats.streamKiB = stats.cacheHits = stats.prepared = stats.evicted = stats.uploadBytes = 0;
     stats.nearCells = stats.farCells = stats.cellLoads = stats.cellDrops = 0;
     stats.waitingCells = stats.cellBytes = stats.surveyMask = 0;
+    stats.rowLoads = stats.rowDrops = stats.waitingRows = stats.rowBytes = 0;
+    stats.rowCpuMs = stats.rowUploadMs = 0;
     stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
@@ -520,6 +522,10 @@ bool frame(Game *g) {
         beginCutaway(g);
         if (a == FIELD) {
             frustum = landscapeLens(yaw, pitch, lensScale, eye);
+            // A cold Continue can still be missing a building's row.
+            // Never cull behind a wall before its silhouette is ready.
+            if (stats.waitingRows)
+                frustum.walls = 0;
             frameRidges(&frustum);
             drawCountry(meadowP, worldP, &frustum);
         }

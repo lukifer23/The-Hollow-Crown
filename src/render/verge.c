@@ -92,6 +92,9 @@ static void tufts(FieldMesh *p, int i, int j) {
                                 : district == 8 ? 0xc56739
                                 : district == 9 ? 0xcaa16c
                                 : district == 10 ? 0x489984
+                                : district == 11 ? 0x977d49
+                                : district == 12 ? y<2.02f ? 0x318677 : 0xa7ac79
+                                : district == 13 ? 0x65986d
                                 : river         ? 0x43856a
                                 : wood          ? 0x428255
                                 : district == 1 ? 0xb59336

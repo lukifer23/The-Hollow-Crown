@@ -25,8 +25,8 @@ void regionMap(Game *g) {
     int selected = markedPlace(p, g->row);
     panel(15, 11, 610, 456);
     float focus = selected < 0 ? p->z : waymarks[selected].z;
-    scroll = g->chartPan ? (g->chartPan > 0 ? 176 : 0)
-                         : (int)clamp(roundf((-focus - 103) * .6875f), 0, 176);
+    scroll = g->chartPan ? (g->chartPan > 0 ? g->chartPan * 176 : 0)
+                         : (int)clamp(roundf((-focus - 103) * .6875f), 0, PAPER_HEIGHT - 352);
     drawPaper(scroll);
     label(34, 19, 1, GOLD, "Hearthvale");
     label(391, 27, 0, TEAL, "%d / %d recorded", readCount(p), NMARKS);
@@ -113,7 +113,8 @@ void regionMap(Game *g) {
         static const char *const names[] = {
             "Brindlewick",    "The Golden Fields", "Willowwood",     "Greywater Valley",
             "The Ridge",      "Old King's Road",   "Sunken Orchard", "Blackroot Approach",
-            "Copper Heights", "The Bellcut",       "Wickwood"};
+            "Copper Heights", "The Bellcut",       "Wickwood",       "Gull's Back",
+            "The Salt Reach", "Saltwake"};
         Point to;
         if (g->opt.guide && destination(g, &to)) {
             int u = paperX(to.x), v = paperY(to.z);

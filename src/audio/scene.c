@@ -78,6 +78,15 @@ Soundscape listenTo(const Game *g) {
                     s.crossing = g->line.braking || g->page != PLAY ? 0 : .31f;
                     s.birds *= .37f;
                 }
+                if (p->z < REACH_EDGE) {
+                    // The two pans lap against the Stitch. Beyond it a
+                    // quiet echo of the Bellcut pipes comes from the loft.
+                    tide = fmaxf(nearSound(p, 0, -560, 59), nearSound(p, 1, -614, 66));
+                    s.pipes = .62f * nearSound(p, 43, -605, 32);
+                    s.mill += .49f * nearSound(p, 69, -603, 28);
+                    s.birds *= .31f;
+                    s.drips = .4f * nearSound(p, -4, -578, 34);
+                }
                 if (tide > 0) {
                     float wave = .5f + .5f * sinf((p->clock % 480) * (2.f * PI / 480));
                     s.water += tide * (.21f + .68f * wave * wave);

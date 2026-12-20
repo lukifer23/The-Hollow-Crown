@@ -1254,3 +1254,22 @@ QEMU ARM suite, 224 PASS records. Verified ARMv7 hard-float package and the 1,95
 * `./build.sh check-visibility` compared 98 existing views to full geometry. The 45 SDL2 replays used 261,756 frames and verified each final bank. Odyssey reached 23 completed stories, 1,327 XP and 191 coins after the Leafwing launch and landing. The west brake can be solved second. An attempted return to the departure station earns no letter.
 * Reviewed 640×480 captures, adjusted the pipe camera so all seven mouths clear the text, moved lamps off the path of the rollers, and checked all three painted and all four unlit mouths. Corrected the initial visual test which had sampled the next dark pipe instead of the lit one. The continuous four-minute recording contains the menu, actual commands, extra reading time on the paused pages and the game's mixer.
 * QEMU ARM produced 248 PASS lines. ARMv7 hard-float ELF inspection, 19 packed asset checks and all package checksums passed. The full archive SHA256 is `e86087c8b6b363eb21d2c2d488cdcec0583ceb1359dba04099cd886c45dabf09`. A 1,684,977-byte update from 0.53.1 reproduced the package, kept 42 unchanged replays and rejected a mismatched base. The original Tekko is with its player on 0.53.1. No 0.55 device performance or installation is claimed.
+
+## 0.56 · The Salt Reach
+
+Native Linux x86_64, offscreen SDL2 on RTX 2050 with GPU synchronization, affinity 0 and 2, uncapped, no physical panel wait. All times are milliseconds. Run one graphics job at a time. When the visibility renderer shared the GPU, Saltwake play p95 rose to 1.308 ms. The data below are from the isolated rerun.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [saltwake](../benchmarks/desktop/0.56-saltwake-480.csv.gz) play | 8,698 | 0.194 | 0.357 | 0.692 | 2.480 | 111.93 | 155,468 | 0.109 |
+| saltwake menu | 959 | 0.171 | 0.197 | 0.414 | 2.102 |  | | |
+| saltwake transition | 37 | 0.231 | 0.699 | 2.380 | 2.380 |  | | |
+| [line](../benchmarks/desktop/0.56-line-480.csv.gz) play | 5,925 | 0.195 | 0.269 | 0.374 | 2.181 | 110.27 | 155,624 | 0.095 |
+| line menu | 418 | 0.141 | 0.186 | 0.475 | 2.008 |  | | |
+| line transition | 42 | 0.216 | 0.513 | 0.573 | 0.573 |  | | |
+
+* `saltwake` covers 9,695 frames from a fresh departure. At most 36 close patches and 24 distant rows were resident. There were 191 close preparations, 155 evictions, 11 row uploads and 8 row evictions. Peak requested work left at the end of a frame was 11 detail cells and 8 rows. Maximum per frame across both queues was one upload, including the swaps between the coast and title. The largest row transferred 66,288 bytes. Maximum row CPU and upload times were 0.0525 and 0.0369 ms. Maximum detail CPU and upload times were 0.1442 and 2.1979 ms. Terrain geometry peaked at 5,385 KiB, survey paint at 4,138 KiB, submissions at 42,163 triangles and 55 calls.
+* `./build.sh test` returned 641 PASS records across desktop simulation, ASan, UBSan, content, input, audio, migration, interrupted writes and GLES checks. The 384 pages pass every edge mask. The largest near page contained 6,254 triangles and the largest distant row 2,068. All 1,482 directed pairs of landmarks pass with riding clearance. Largest search used 8,195 of 12,288 nodes. The 5,210.2 m of lanes were checked at intervals of 20 cm or less.
+* 46 desktop SDL2 controller replays, 271,456 frames. The final banks reloaded correctly. Compared 112 views against the full geometry reference, including 14 from Saltwake. A real 0.55 test executable protected both 0.56 banks from `saltwake`, and separately a checksum-valid test record with empty discovery bits on the new sheet. SHA256 of each bank stayed unchanged.
+* Reviewed the pass, causeway, eastern streets, loft, Daymark, headland and all three chart positions at 640×480. Split the tower's overlapping bands, moved grates forward, added distant window shapes and used the solid house walls for occlusion. The southern basin could use more vegetation along the water, and the chart needs a clearer means of finding one's own routes.
+* ARMv7 hard-float build and 20 embedded asset checks passed. QEMU produced 250 PASS records. All package checksums passed. Standalone archive SHA256 `de350cc0356cf340b6edfa8ac319631d1a01f00114eb05fa275ccdece91c0356`. No physical measurements or device installation for 0.56 during the playtest.

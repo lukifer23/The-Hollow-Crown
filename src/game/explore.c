@@ -1,14 +1,18 @@
 #include "game.h"
 
-_Static_assert(BELL_CUT == 24 && NMARKS - BELL_CUT == 6, "review discovery banks");
+_Static_assert(BELL_CUT == 24 && PASS_BOWL - BELL_CUT == 6 && NMARKS - PASS_BOWL < 31,
+               "review discovery banks");
 
 bool seenPlace(const Save *p, int id) {
     if ((unsigned)id >= NMARKS)
         return false;
+    if (id >= PASS_BOWL)
+        return p->shore & (1 << (id - PASS_BOWL));
     return id < BELL_CUT ? p->placesRead & (1 << id) : p->cutRead & (1 << (id - BELL_CUT));
 }
 int readCount(const Save *p) {
-    return __builtin_popcount((unsigned)p->placesRead) + __builtin_popcount((unsigned)p->cutRead);
+    return __builtin_popcount((unsigned)p->placesRead) + __builtin_popcount((unsigned)p->cutRead) +
+           __builtin_popcount((unsigned)p->shore);
 }
 
 int nearbyPlace(const Game *g) {
@@ -58,6 +62,8 @@ void readPlace(Game *g, int id) {
     if (!seenPlace(&g->p, id)) {
         if (id < BELL_CUT)
             g->p.placesRead |= 1 << id;
+        else if (id >= PASS_BOWL)
+            g->p.shore |= 1 << (id - PASS_BOWL);
         else
             g->p.cutRead |= 1 << (id - BELL_CUT);
         train(g, EXPLORING, 3);

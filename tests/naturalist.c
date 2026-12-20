@@ -101,7 +101,7 @@ static void seamChecks(void) {
     Game walk = {.p = {.hp = 100, .area = FIELD}};
     placeWildlife(&walk);
     int maximum = 0, pages = 0;
-    for (int j = -COUNTRY_SIDE-SOUTH_SIDE; j < COUNTRY_SIDE; j++)
+    for (int j = FIRST_ROW; j < COUNTRY_SIDE; j++)
         for (int i = -COUNTRY_SIDE; i < COUNTRY_SIDE; i++) {
             if (!reliefAt(i, j))
                 continue;

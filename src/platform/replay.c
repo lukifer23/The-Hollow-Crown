@@ -67,6 +67,9 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "score"))
         return s.area == FIELD && s.tracked == Q_SCORE && completed(&s, Q_SCORE) &&
                s.histories == 3 && s.melody == VERSES && !s.weapon && s.xp == 65 && !s.gold;
+    if (!strcmp(name, "saltwake"))
+        return s.area == FIELD && !s.flags && !s.placesRead && !s.cutRead && s.shore == 511 &&
+               p->shore == s.shore && s.xp == 27 && dist(s.x + 3, s.z + 475) < .3f && valid(p);
     if (!strcmp(name, "bellcut"))
         return s.area == FIELD && !s.flags && !s.placesRead && s.cutRead == 63 &&
                p->cutRead == s.cutRead && s.xp == 18 && dist(s.x,s.z+27) < .3f && valid(p);

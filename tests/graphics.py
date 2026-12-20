@@ -346,17 +346,17 @@ print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plu
 
 # No whole-map work at an outdoor page edge. The starting band is always
 # resident, even during a cold miss. Every traversal must exercise reuse.
-def check_stream(frames):
+def check_stream(frames,expected=3):
     loads=drops=peak=visible=middle=indexed=hidden=ridges=surveys=0
     for row in frames:
         assert not int(row['map_built']) and not int(row['upload_bytes'])
         assert int(row['cell_built']) in (0,1)
         assert 0 <= int(row['cell_bytes']) <= 8000*48
         assert sum(int(row[k]) for k in ("near_tris","horizon_tris","static_tris","actor_tris"))==int(row["tris"])
-        assert 0<=int(row['index_bytes'])<=(16*16+8*8)*112*6
+        assert 0<=int(row['index_bytes'])<=(16*16+2*8*8)*112*6
         assert int(row['index_bytes'])%6==0
         mask=int(row['survey_mask'])
-        assert 0<=mask<4 and bool(mask)==bool(int(row['index_bytes']))
+        assert 0<=mask<8 and bool(mask)==bool(int(row['index_bytes']))
         surveys|=mask
         middle=max(middle,int(row['middle_cells']))
         hidden=max(hidden,int(row['wall_cuts']))
@@ -365,13 +365,15 @@ def check_stream(frames):
         assert 0 <= int(row['cache_cells']) <= 36
         assert 0 <= int(row['cell_pending']) < 36
         assert int(row['hills_kib']) < 16384
-        assert int(row['fields_tex_kib'])<=3480
+        assert 0 < int(row['cache_rows']) <= 24
+        assert int(row['cell_built'])+int(row['row_built']) <= 1
+        assert int(row['fields_tex_kib'])<=4140
         loads+=int(row['cell_built'])
         drops+=int(row['cell_evicted'])
         assert loads-drops==int(row['cache_cells'])
         peak=max(peak, int(row['near_cells']))
         visible=max(visible,int(row['far_cells']))
-    assert surveys==3, surveys
+    assert surveys==expected,(surveys,expected)
     assert peak>=7 and visible>=25 and drops>=36
     assert middle>=6 and hidden>=6 and ridges>=6 and indexed>4000, (middle,hidden,ridges,indexed)
     print("PASS continuous route, one upload budget, bounded retention",loads,drops,peak,visible)
@@ -640,7 +642,7 @@ assert pixels_in(wedding["sunhartMap"], (115,235,226,352), rose)>265
 print("PASS pale hart, hawk, twine, six buds, completed circle and pink map trail at 320")
 
 south = capture(("edgeLook", "moonGate", "threePanes", "runner", "scrollNorth", "scrollSouth"),
-                width=480, verify=True, metrics=check_stream,
+                width=480, verify=True, metrics=lambda f:check_stream(f,7),
                 route="build/bellcut.txt", index="build/bellcut-points.txt")
 azure = lambda r,g,b: g > 120 and b > 116 and r < g*.68
 assert pixels_in(south["threePanes"], (170,132,473,267), azure) > 16200
@@ -688,3 +690,12 @@ for x in (192,430):
     assert pixels_in(case["launchWire"],(x-48,134,x+48,236),lambda r,g,b:g>99 and g>r*1.35 and b>65)>350
 assert pixels_in(case["allTwentyThree"],(54,298,460,354),amber)>450
 print("PASS three pipe voices, three signal panes, both cable views, letter and 23 finished stories")
+
+coast = capture(("firstBrine","windows","turnGlass","wholeCoast"),width=480,
+                verify=True, metrics=lambda f:check_stream(f,7),
+                route="build/saltwake.txt",index="build/saltwake-points.txt")
+assert pixels_in(coast["firstBrine"],(130,106,540,304),azure)>1250
+assert pixels_in(coast["turnGlass"],(124,55,481,340),lambda r,g,b:r>165 and r>1.64*g and r>1.64*b)>650
+assert pixels_in(coast["windows"],(110,115,451,383),lambda r,g,b:r>198 and g>143 and b<136)>1800
+assert pixels_in(coast["wholeCoast"],(107,283,300,409),azure)>510
+print("PASS Saltwake, loft, Daymark, tidal chart and three survey submissions")

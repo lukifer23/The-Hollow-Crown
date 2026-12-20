@@ -10,16 +10,16 @@ from bellcut import boundary
 region = load()
 rng = Random(123)
 size = 704
-paper = Image.new("RGB", (size, size*3//2), "#223d47")
+paper = Image.new("RGB", (size, size*2), "#223d47")
 out = Path("build")
-base = Image.new("RGB",(1024,1536))
-for name,corner in (("fields",(0,0)), ("bellcut",(256,1024))):
+base = Image.new("RGB",(1024,2048))
+for name,corner in (("fields",(0,0)), ("bellcut",(256,1024)), ("reach",(256,1536))):
     base.paste(Image.open(out / (name+".png")).transpose(Image.Transpose.FLIP_TOP_BOTTOM),corner)
 base = base.filter(ImageFilter.GaussianBlur(3.1)).resize(paper.size)
 grid = range(-256, 257, 2)
-heights = Image.new("F", (257, 385))
+heights = Image.new("F", (257, 513))
 heights.putdata([region.level(x, CZ-z) / 256 if z<=256 or abs(x)<=128 else 0
-                 for z in range(-256,513,2) for x in grid])
+                 for z in range(-256,769,2) for x in grid])
 heights = heights.resize(paper.size, Image.Resampling.BILINEAR)
 image = paper.load()
 paint = base.load()
@@ -37,6 +37,9 @@ for v in range(1, paper.height-1):
         edge = -.124 if a > 9 and int(a/7) != int(height[u+1, v+1]/7) else 0
         k = .92 + slope + edge + rng.uniform(-.064,.064)
         red, green, blue = paint[u,v]
+        if 535 < (v-352)/1.375-CZ < 652 and abs(u-352)<55 and a<1.25:
+            image[u,v] = (79,190,188) if a>0 else (53,121,156)
+            continue
         image[u,v] = tuple(round(q*k) for q in
                            ((red*.64+29+a*.76),(green*.68+28+a*.41),(blue*.64+28+a*.89)))
 
@@ -77,6 +80,12 @@ for i in range(330):
     u,v=uv(x,z)
     ink.polygon([(u,v-10),(u-5,v+5),(u+5,v+5)],"#053d52b8")
     ink.polygon([(u,v-10),(u-4,v+3),(u,v+2)],"#88b997cb")
-paper=paper.resize((352,528), Image.Resampling.LANCZOS)
+for x,z,w,d,h,k in region.doc["salt_houses"] + [
+        p[3:7]+[0,0] for p in region.doc["places"] if p[2] in ("court","loft","pan")]:
+    u,v=uv(x,z)
+    ink.rectangle((u-4,v-4,u+4,v+4),"#373044")
+    ink.rectangle((u-3,v-3,u+3,v+3),"#6cd0c4" if k!=2 else "#da6d4e")
+    ink.line((u-3,v-3,u+2,v-3),"#ffeca0",1)
+paper=paper.resize((352,704), Image.Resampling.LANCZOS)
 paper.save(out/"chart.png")
 (out/"chart.bin").write_bytes(paper.tobytes())

@@ -110,8 +110,8 @@ int main(void) {
         int w = scale * (int)places[a].width, h = scale * (int)places[a].depth;
         int center = a == FIELD ? HEART_Z : outside(a) ? 25 : 0;
         if (a == FIELD) {
-            center -= SOUTH_SIDE * FIELD_CELL / 2;
-            h += SOUTH_SIDE * FIELD_CELL / 2;
+            center -= SOUTH_BANDS * SOUTH_SIDE * FIELD_CELL / 2;
+            h += SOUTH_BANDS * SOUTH_SIDE * FIELD_CELL / 2;
         }
         maps[a] = (Footmap){-w,
                             center - h,

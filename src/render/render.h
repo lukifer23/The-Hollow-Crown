@@ -19,6 +19,8 @@ typedef struct {
     int nearCells, farCells, cachedCells, cellLoads, cellDrops, waitingCells, cellBytes;
     int terrainKiB, paintKiB, surveyMask;
     float cellCpuMs, cellUploadMs;
+    int cachedRows, rowLoads, rowDrops, waitingRows, rowBytes;
+    float rowCpuMs, rowUploadMs;
 } Stats;
 extern Stats stats;
 enum { PILOT_MID = 199 };
@@ -115,6 +117,9 @@ void terrain(int area, int x, int z, bool middle);
 void villageCell(int x, int z);
 void middleTree(Tree t, bool village);
 void wayside(int i,int j,bool small);
+void saltAir(const Game *g);
+void tidePage(int i, int j, bool small);
+void shoreSite(int id, float y, bool small);
 void bellcutSite(int id,float y,bool small);
 void bellWire(int i,int j,bool small);
 float eaveHeight(int kind);

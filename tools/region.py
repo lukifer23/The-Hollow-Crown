@@ -11,7 +11,8 @@ SIZE = bellcut.SIZE
 CZ = bellcut.HEART_Z
 KINDS = ("marker", "windmill", "camp", "drybridge", "checkpoint", "mill", "orrery", "cabin",
          "falls", "ruin", "wagon", "tower", "statue", "beech", "kiln", "arch", "shelter",
-         "root", "skiff", "bees", "barn", "capstan", "winch", "runner", "lock", "pipes")
+         "root", "skiff", "bees", "barn", "capstan", "winch", "runner", "lock", "pipes",
+         "bowl", "aerie", "hull", "stitch", "court", "pan", "loft", "kite", "prism")
 SOURCE = Path("content/hearthvale.json")
 
 
@@ -72,14 +73,23 @@ def validate(doc):
             for _,key,_,a,b,w,d,*_ in doc["places"]:
                 if w and (abs(u-a) < w+.67 and abs(v-b) < (d or w)+.67):
                     check(not d and math.hypot(u-a,v-b) >= w+.67, ("fence in building",index,key))
+    homes = doc["salt_houses"]
+    check(1 <= len(homes) <= 16, "harbor capacity")
+    for i,(x,z,w,d,h,roof) in enumerate(homes):
+        check(28<x<99 and -636<z<-547 and 1<w<5 and 1<d<5 and 4<h<12
+              and roof in (0,1,2), ("tide home",i))
+        plots=[p[3:7] for p in doc["places"]]+homes[:i]
+        for a,b,u,v,*_ in plots:
+            check(abs(a-x)>u+w+1.2 or abs(b-z)>(v or u)+d+1.2, ("tight alleys",i,a,b))
     ids = set()
     for i, name, kind, x, z, w, d, title, line in doc["places"]:
-        check(type(i) is int and 0 <= i < 30 and i not in ids and name not in names, name)
+        check(type(i) is int and 0 <= i < 56 and i not in ids and name not in names, name)
         ids.add(i)
         names.add(name)
         check(re.fullmatch(r"[A-Z_]+", name) and kind in KINDS, name)
         check(legal(x,z) and 0 <= d < 7 and 0 <= w < 7, name)
-        check((z < bellcut.CUT) == (i >= 24), ("discovery sheet", name))
+        check((z < bellcut.CUT) == (i >= 24) and (z < bellcut.REACH) == (i >= 30),
+              ("discovery sheet", name))
         check(0 < len(title) <= 28 and 0 < len(line) <= 174 and
               all(" " <= c <= "~" for c in line+title), name)
         for j, other, _, a, b, u, v, *_ in doc["places"]:
@@ -120,6 +130,8 @@ def hash32(n):
 
 def district(x,z):
     """Indices are paint palettes. Never stored as player progression."""
+    if z < bellcut.REACH:
+        return 11 if x < -36 else 12 if x<32 or z < -650 else 13
     if z < -225:
         return 8 if x < -24 else 10 if x > 25 else 9
     if math.hypot(x,z-24) < 58:
@@ -144,6 +156,8 @@ class Region:
         self.radius = doc["radius"]
         self.graded = bellcut.grades(doc['roads'])
         self.places = sorted(doc["places"])
+        self.foundations = self.places + [(None,None,"tide",x,z,w,d,None,None)
+                                         for x,z,w,d,_,_ in doc["salt_houses"]]
         # Low clearings along the last part of each Toll House sightline.
         # Keep the same roots in the collision and the far/near scenery.
         positions = {p[1]:p[3:5] for p in self.places}
@@ -203,16 +217,17 @@ class Region:
     def level(self,x,z):
         y = self.elevation(x,z)
         # Buildings rest on level foundations that meet the surrounding slope.
-        for i,key,kind,u,v,w,d,title,line in self.places:
+        for i,key,kind,u,v,w,d,title,line in self.foundations:
             if kind not in ("windmill","barn","mill","tower","cabin","orrery","kiln","shelter","ruin","arch",
-                            "capstan","winch","runner","lock","pipes"):
+                            "capstan","winch","runner","lock","pipes",
+                            "bowl","aerie","hull","stitch","court","pan","loft","kite","prism","tide"):
                 continue
             distance = max(abs(x-u)-w,abs(z-v)-(d or w))
             if distance < 10:
-                blend = smooth((10-distance)/7)
+                blend = smooth((7-distance)/5) if kind in ("hull","tide") else smooth((10-distance)/7)
                 if kind == "mill":
                     blend *= smooth((z-37)/5)
-                y=mix(y,self.elevation(u,v),blend)
+                y=mix(y,6 if kind=="hull" else self.elevation(u,v),blend)
         rim = smooth((bellcut.boundary(x,z)+12)/24)
         y += rim*(19+3*math.sin(.17*x+.12*z))
         return round(256*y)
@@ -223,11 +238,14 @@ class Region:
         h = hash32(self.doc["seed"] ^ (u*1000003) ^ (v*917513))
         x,z=u+.875+(h%19)/8,v+.875+((h>>5)%19)/8
         region=district(x,z)
-        cover = (.27,.087,.66,.2,.16,.24,.17,.55,.21,.115,.47)[region]
+        cover = (.27,.087,.66,.2,.16,.24,.17,.55,.21,.115,.47,.226,.106,.184)[region]
         cover *= 1+.37*math.sin(x*.26)*math.cos(z*.19)
         if (h>>24) >= cover*256 or (abs(x)<66 and abs(z-CZ)<66):
             return 0
-        if z < -223 and (abs(x-bellcut.bend(z)) < 10 or
+        if z < bellcut.REACH and (self.elevation(x,z)<2.1 or
+              36 < x < 75 and -637 < z < -566 or -70 < x < 7 and abs(z+568)<6):
+            return 0
+        if bellcut.REACH <= z < -223 and (abs(x-bellcut.bend(z)) < 10 or
                          abs(z-(-339+(x+75)*13/150))<4 or
                          (-66 < x < -20 and abs(z+355)<13) or
                          (x < -20 and abs(z+362+.39*x)<12)):
@@ -239,12 +257,13 @@ class Region:
             return 0
         if any(path_distance(x,z,a,b)<4.45 for a,b in self.clearings):
             return 0
-        for i,key,kind,a,b,w,d,*_ in self.places:
+        for i,key,kind,a,b,w,d,*_ in self.foundations:
             if abs(x-a)<w+4.5 and abs(z-b)<(d or w)+4.5:
                 return 0
         types = ((0,1,2,3,4),(5,5,6,3,4),(1,6,7,7,4),(6,7,3,4,4),
                  (0,1,4,4,4),(0,2,3,6,4),(2,5,8,4,4),(7,11,12,12,4),
-                 (0,4,4,3,4),(4,4,4,4,6),(7,0,7,6,4))
+                 (0,4,4,3,4),(4,4,4,4,6),(7,0,7,6,4),
+                 (4,4,4,7,0),(4,6,4,3,6),(5,7,4,6,7))
         kind=types[region][(h>>10)%5]
         scale=round(64*(.69+((h>>16)%77)*.01)*(1.16 if region in (2,7) and kind!=4 else 1))
         return round((x-u)*8) | (round((z-v)*8)<<5) | (kind<<10) | (scale<<14)
@@ -259,7 +278,8 @@ class Region:
         for v in range(1,SIZE,2):
             mask=0
             for u in range(1,SIZE,2):
-                if self.verge(x+u,z+v)>.42 and self.water(x+u,z+v)>-.35:
+                if (self.verge(x+u,z+v)>.42 and self.water(x+u,z+v)>-.35 and
+                        (z+v >= bellcut.REACH or self.elevation(x+u,z+v)>1.9)):
                     mask |= 1 << (u//2)
             meadow.append(mask)
         return heights,trees,meadow
@@ -273,6 +293,10 @@ class Region:
         yield "const Waymark waymarks[NMARKS] = {"
         for i,key,kind,x,z,w,d,title,line in self.places:
             yield f" [{key}] = {{ SITE_{kind.upper()}, {x}, {z}, {w}, {d}, {json.dumps(title)}, {json.dumps(line)} }},"
+        yield "};"
+        yield "const TideHouse tideHouses[] = {"
+        for x,z,w,d,h,k in self.doc["salt_houses"]:
+            yield f" {{{x},{z},{w},{d},{h},{k}}},"
         yield "};"
         yield "const Point greywater[] = {"+",".join(f"{{{x},{z}}}" for x,z in self.doc["river"])+"};"
         yield "const int crossings[] = {"+",".join(map(str,self.doc["bridges"]))+"};"

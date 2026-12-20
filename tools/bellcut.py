@@ -5,8 +5,9 @@ HEART_Z = 24
 HEARTH_RADIUS = 252
 SIZE = 32
 # Left, bottom (in cells), width. Keep this order in pageIndex.
-SHEETS = ((-8, -8, 16), (-4, -16, 8))
+SHEETS = ((-8, -8, 16), (-4, -16, 8), (-4, -24, 8))
 CUT = -232
+REACH = -488
 
 
 def pages():
@@ -20,7 +21,9 @@ def boundary(x, z):
     """Negative on the playable side. See also inCountry in hearth.h."""
     return min(hypot(x, z-HEART_Z)-HEARTH_RADIUS,
                hypot(x, z-max(-335, min(-178,z)))-72,
-               hypot(x, (z+352)*.944)-118)
+               hypot(x, (z+352)*.944)-118,
+               hypot(x, z-max(-574, min(-462,z)))-41,
+               hypot(x, (z+611)*.968)-119)
 
 
 def bend(z):
@@ -57,7 +60,17 @@ def terrace(x,z):
 # Heights of successive road knots, in the same order as hearthvale.json.
 # Project to a short section of the graded bed on each bank. At hairpins
 # blend both grades to keep the shoulder smooth between the two cuts.
+SALT_GRADES = {
+    "lamp_steps": (5, 5, 5, 6, 9, 12, 15, 12, 8, 5, 4, 4, 4, 4, 5, 4, 6, 9, 14, 15),
+    "gulls_back": (9, 15, 17, 27, 35, 44, 52, 58, 59, 55, 45, 35, 26, 15, 8, 5, 6),
+    "salt_stitch": (35, 27, 17, 7, 3, 3, 3, 3.6, 4),
+    "kite_sands": (5, 7, 12, 11, 9, 6, 7, 5, 5),
+    "dry_gut": (7, 5, 4, 3, 4, 5),
+    "swing_lane": (4, 4, 4, 5),
+}
+
 LEVELS = {
+    **SALT_GRADES,
     "salt_run":   (27,26,23,20,14,8,5,5,4,4,4,5,5,5),
     "winch_path": (23,30,40,48,57,63,64,58,51,42,33,28,27),
     "pipe_road":  (28,20,12,6,5),
@@ -85,6 +98,8 @@ def grades(roads):
 
 def elevation(x,z,north,graded):
     h = terrace(x,z)
+    if z < -456:
+        h += (tidelands(x,z) - h) * smooth((-z-456)/41)
     total = weight = blend = 0
     for u,v,dx,dz,scale,base,rise in graded.get((x//SIZE,z//SIZE),()):
         t = min(1, max(0, ((x-u)*dx+(z-v)*dz)*scale))
@@ -105,3 +120,22 @@ def elevation(x,z,north,graded):
         top = 68.8 - .11*(x+53) + .31*sin(.34*x+.17*z)
         h += (top-h)*smooth(1-edge/9)
     return north+(h-north)*smooth((-z-206)/45)
+
+def tidelands(x, z):
+    """Wind-cut western headland, twin evaporation pools and the lamp spit."""
+    ripple = .28*sin(.37*x+.22*z) + .28*cos(.21*x-.31*z)
+    dune = 1.9*sin(x*.126+z*.054)+1.45*cos(x*.061-z*.135)
+    lane = x + 60 + 5*sin(.073*z)
+    flank = smooth((-x-31+5*cos(z*.063))/15)
+    summit = smooth((99-abs(z+559))/64)
+    folded = flank*(summit*(48+9*cos(.055*lane+.035*z))+11+4*cos(.131*x)+2*dune)
+    bank = smooth((x-64+.33*dune)/22)*smooth((95-abs(z+564))/48)
+    high = smooth((z+553)/40)
+    end = smooth((-z-654)/53)
+    bed = 3.9 + .61*dune + .41*ripple + high*(10+2.1*dune) + bank*(7+1.16*dune)
+    bed += folded + end*(9+2.1*dune)
+    # Two arms of one inlet. Leave a natural causeway to the north of the
+    # village and a gap for the tide keepers between the salt pans.
+    lagoon = hypot((x-1)*1.36, (z+594)*.887) + dune*.99
+    bed += (max(-5,(lagoon-44)*.42) - bed)*smooth((57-lagoon)/13)
+    return bed+ripple

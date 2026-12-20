@@ -21,7 +21,15 @@ bool storage(const char *path) {
     }
     return true;
 }
+// Presence also covers travel in the new territory before the first
+// landmark. A reader which does not know the coast must leave that bank alone.
+enum { REACH_SIGHTS = (1u << (NMARKS - PASS_BOWL)) - 1 };
+static bool onNewGround(const Save *p) {
+    return p->area == FIELD && !beforeSaltwake(p->x, p->z, 0);
+}
 bool valid(const Save *p) {
+    if (p->shore & ~REACH_SIGHTS)
+        return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p))
         return false;
 #define CHECK(n, m)                                                                                \
@@ -93,7 +101,13 @@ bool valid(const Save *p) {
 // values and their order. Others assign a stable 16-bit ID to each owner.
 // Each entry still takes exactly eight bytes, so the length check works for
 // every generation. The extra byte detects an oversized file on read.
-enum { BANK_BYTES = 4096, CONTACT_DOMAIN = 1, BREAKFAST = 0x20001, WIRE = 0x20002 };
+enum {
+    BANK_BYTES = 4096,
+    CONTACT_DOMAIN = 1,
+    BREAKFAST = 0x20001,
+    WIRE = 0x20002,
+    REACH_RECORD = 0x30001
+};
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
     int i;
@@ -123,7 +137,7 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 4,
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 6,
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -213,6 +227,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             memcpy(v[i], &u, 4);
         }
     }
+    bool hasCoast = false;
     unsigned prev = 0;
     while (b->i < n - 4) {
         uint32_t tag = get(b), value = get(b);
@@ -222,6 +237,13 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag == REACH_RECORD) {
+                if (value & ~REACH_SIGHTS)
+                    return -2;
+                hasCoast = true;
+                r->p.shore = value;
+                continue;
+            }
             if (tag == WIRE) {
                 if (value & ~WIRE_ALL)
                     return -2;
@@ -287,6 +309,10 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (version <= 16 && p->area == FIELD && dist(x, z - 25) > 59)
             return -1;
         if (version < 28 && p->area == FIELD && dist(x, z - HEART_Z) > HEARTH_RADIUS)
+            return -1;
+        if (!hasCoast && onNewGround(p))
+            return -1;
+        if (hasCoast && !p->shore && !onNewGround(p))
             return -1;
         if (!recoverPosition(p) || !valid(p))
             return -1;
@@ -399,6 +425,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.line) {
             put(&b, WIRE);
             put(&b, val->p.line);
+        }
+        if (val->p.shore || onNewGround(&val->p)) {
+            put(&b, REACH_RECORD);
+            put(&b, val->p.shore);
         }
     }
     put(&b, crc(&b));

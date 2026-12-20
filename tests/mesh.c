@@ -154,7 +154,7 @@ static void ridges(void) {
     buildRidges();
     int hits = 0, clear = 0;
     for (int i = -173; i < 181; i += 67)
-        for (int j = -451; j < 205; j += 69) {
+        for (int j = -727; j < 205; j += 69) {
             if (!inCountry(i, j, 1))
                 continue;
             V eye = {i, ground(i, j) + 2, j};
@@ -162,7 +162,7 @@ static void ridges(void) {
             frameRidges(&f);
             frameRidges(&f);
             for (int x = -204; x <= 205; x += 31)
-                for (int z = -461; z <= 236; z += 33) {
+                for (int z = -725; z <= 236; z += 33) {
                     float h = ground(x, z);
                     Bounds b = {{x - 4, h - 1, z - 4}, {x + 4, h + 4, z + 4}};
                     if (!behindRidge(&f, &b)) {
@@ -193,7 +193,7 @@ void meshChecks(void) {
     static Vertex data[SHEET_VERTICES];
     Seams above[HORIZON_SIDE] = {0}, left = {0};
     int peak = 0, pages = 0, high = 0;
-    Seams border[SOUTH_SIDE] = {0};
+    Seams border[SOUTH_BANDS][SOUTH_SIDE] = {0};
     for (int n = 0; n < SHEETS; n++) {
         const Sheet *sheet = landscape + n;
         horizonVertices(sheet, data);
@@ -221,10 +221,10 @@ void meshChecks(void) {
                             assert(above[col].starts[3] == here.starts[2]);
                         if (col)
                             assert(left.starts[1] == here.starts[0]);
-                        if (!n && !r && i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2)
-                            border[i + SOUTH_SIDE / 2] = here;
+                        if (n < SOUTH_BANDS && !r && i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2)
+                            border[n][i + SOUTH_SIDE / 2] = here;
                         if (n && r == sheet->side - 1)
-                            assert(border[col].starts[2] == here.starts[3]);
+                            assert(border[n - 1][col].starts[2] == here.starts[3]);
                         above[col] = left = here;
                     }
                     for (int h = 0; h < 4; h++)

@@ -19,7 +19,7 @@ for damage in (
     lambda d:d["dens"][0].__setitem__(1,"HOME"),
     lambda d:d["dens"][1].__setitem__(2,"UNICORN"),
     lambda d:d["dens"][2].__setitem__(3,float("nan")),
-    lambda d:d["dens"][3].__setitem__(4,-699),
+    lambda d:d["dens"][3].__setitem__(4,-735),
     lambda d:d["dens"][4].__setitem__(5,5.3),
     lambda d:d.update(dens=[[key,"FIELD" if k=="WIND_FAWN" else a,k,x,z,s]
                              for key,a,k,x,z,s in d["dens"]]),

@@ -4,7 +4,7 @@
 // A page has four 8 m squares along each side. Even with all edges
 // refined, at most 64 fan triangles and 48 edge splits are needed.
 enum {
-    SHEETS = 2,
+    SHEETS = SURVEY_COUNT,
     HORIZON_SIDE = COUNTRY_SIDE * 2,
     TILE_SIDE = FIELD_CELL / 8,
     TILES = TILE_SIDE * HORIZON_SIDE,
@@ -18,7 +18,7 @@ enum {
     NORTH = 4,
     WEST = 8
 };
-// The two surveys share a height field, but not a vertex buffer. Keep
+// The surveys share a height field, but not a vertex buffer. Keep
 // the largest possible index stream and reuse it for each sheet.
 typedef struct {
     int left, bottom, side;

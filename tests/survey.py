@@ -17,9 +17,12 @@ for key, index, value in (
     ("winch_path", 3, [-140,-280]), # over the lip
     ("pipe_road", -1, None),         # out of sync with baked grades
     ("LAMP_HOUSE", 4, -136),        # wrong sheet
-    ("BELL_RUNNER", 0, 34),         # overflow
+    ("BELL_RUNNER", 0, 56),         # overflow
     ("BELL_CUT", 0, 24.0),          # not a stable integer
-    ("SALT_GATE", 0, 25),           # duplicate
+    ("SALT_GATE", 0, 25),
+    ("PASS_BOWL",4,-470),
+    ("LAMP_LOFT",3,180),
+    ("salt_stitch",2,[-48,-737]),           # duplicate
 ):
     wrong = deepcopy(field)
     if key.islower():
@@ -40,7 +43,8 @@ for key, index, value in (
     raise AssertionError(key)
 
 pages = list(bellcut.pages())
-assert len(pages) == len(set(pages)) == 320
+assert len(pages) == len(set(pages)) == 384
 assert pages[255] == (7,7) and pages[256] == (-4,-16)
-assert pages[-1] == (3,-9) and (-5,-9) not in pages
-print("PASS both survey sheets, graded lanes and eight invalid edits")
+assert pages[319] == (3,-9) and pages[320] == (-4,-24)
+assert pages[-1] == (3,-17) and (-5,-9) not in pages and (-5,-24) not in pages
+print("PASS three survey sheets, graded lanes and eleven invalid edits")

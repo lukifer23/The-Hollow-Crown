@@ -33,6 +33,8 @@ tile_blackroot: .incbin "build/blackroot.bin"
 tile_fields: .incbin "build/fields.bin"
 .global tile_bellcut
 tile_bellcut: .incbin "build/bellcut.bin"
+.global tile_reach
+tile_reach: .incbin "build/reach.bin"
 .global valleyPaper
 valleyPaper: .incbin "build/chart.bin"
 .global grain
