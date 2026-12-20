@@ -1062,3 +1062,18 @@ Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Millisec
 | [odyssey](../benchmarks/desktop/0.50-odyssey-480.csv.gz) play | 38,278 | 0.269 | 0.440 | 0.522 | 2.408 | 99.76 | 155,632 | 0.181 |
 | odyssey menu | 4,089 | 0.200 | 0.328 | 0.404 | 2.293 |  | | |
 | odyssey transition | 560 | 0.291 | 0.519 | 0.584 | 1.042 |  | | |
+
+## Physical 0.50
+
+20 December · Original GA36-MB A23 at the idle launcher. Verified the 0.49 executable, manifest, selector and home process, then transferred a 1,500,896 byte update and verified the reassembled 0.50 package from 74a58b2. The staged Hedges trace used the post run, saved in the middle of a mounted rail crossing and jumped both ways. Kept the old game and a verified save directory under matching `.pre-050` names. Rechecked the live hashes and ran Pasture from the installed directory. Both supervisor launches used disposable profiles and a 480×360 scene. These are automatic controller traces with real drawing, storage and presentation. Both passed reward readback and returned to the existing home menu. Times are in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [hedges](../benchmarks/tekko/0.50-hedges-480.csv.gz) play | 2,961 | 18.248 | 36.273 | 37.019 | 41.574 | 2801.25 | 35,992 | 15.540 |
+| hedges menu | 146 | 18.221 | 36.209 | 36.278 | 36.320 |  | | |
+| hedges transition | 28 | 20.374 | 37.839 | 51.015 | 51.015 |  | | |
+| [pasture](../benchmarks/tekko/0.50-pasture-480.csv.gz) play | 4,845 | 18.208 | 36.256 | 37.013 | 42.824 | 2748.68 | 36,452 | 26.172 |
+| pasture menu | 5 | 18.387 | 36.250 | 36.250 | 36.250 |  | | |
+| pasture transition | 25 | 22.703 | 37.067 | 40.075 | 40.075 |  | | |
+
+The Hedges horizon and village warmups took 196.78 and 192.19 ms. Pasture took 195.70 and 191.38 ms. Pasture had 1,268 play frames over 27 ms. In frames 3,663–4,201 looking at the barn, 270 of 539 frames exceeded 27 ms. This view submitted 43,446 triangles in 37 calls with a mean frame time of 27.225 ms. Keep the trace and camera for the next comparison. A hands-on pass for jump timing and button feel remains open.
