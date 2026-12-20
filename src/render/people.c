@@ -262,6 +262,25 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .breath = p.breath,
                    .lean = .085f + .241f * speed,
                    .lift = .874f + hartLift(g->tick * DT, g->walk, speed)};
+    } else if (g->page == ROOT_RUN) {
+        const LeafRun *r = &g->leaf;
+        float t = r->tick * DT, k = r->lean, hop = r->lift;
+        float slope = branchAt(r->door,r->tick/(float)rideLength(g->opt.mode)).slope;
+        float settle = sinf(PI * r->landing / 14);
+        p = (Pose){.role = -1,
+                   .surfing = true,
+                   .elapsed = t,
+                   .turn = -.317f + k * .294f,
+                   .tilt = .12f * k,
+                   .look = .206f * k,
+                   .lean = .29f + .083f * cosf(5 * t) + .177f * settle,
+                   .roll = -.329f * k,
+                   .turnSpeed = .194f * k,
+                   .drape = {.663f * k, 1.78f + .31f * hop + .19f * cosf(13 * t)},
+                   .lift = -.118f - .112f * hop - .1f * settle,
+                   .soar = hop,
+                   .breath = sinf(4 * t),
+                   .grade = {-.168f * k, -slope * .873f + .116f * hop}};
     } else if (g->page == SKATING) {
         p.skating = true;
         p.weapon = 0;
@@ -281,7 +300,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.turn += p.soar * .39f;
         p.nod -= p.soar * .16f;
     }
-    if (!p.seated && !p.skating && !p.airborne && !fittingRoom(g) && g->page != MOVES)
+    if (!p.seated && !p.skating && !p.airborne && !p.surfing && !fittingRoom(g) && g->page != MOVES)
         p.grade = footing(g->p.area, g->p.x, g->p.z, angle, .792f);
     if (fittingRoom(g)) {
         p = (Pose){.role = -1, .display = true, .elapsed = p.elapsed, .breath = p.breath};

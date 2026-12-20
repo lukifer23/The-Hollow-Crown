@@ -1,0 +1,27 @@
+#pragma once
+
+enum { LOFT, CARVING, FOLDED, LANDED_LEAF, MAP_OF_MARCH };
+enum { ROOT_HOUSES = 4, EVERY_DOOR = 15, ROOT_LIGHTS = 5, HIGH_LIGHT = 3 };
+typedef struct {
+    int state, door, tick, points, caught, flash, landing;
+    bool lit, newLight, newStar;
+    float lane, speed, lift, vertical, lean, turn;
+} LeafRun;
+typedef struct {
+    float x, y, z, yaw, slope;
+} Branch;
+typedef struct {
+    Point at;
+    float radius;
+    int door;
+} GreatTree;
+extern const GreatTree elders[];
+extern const int nelders;
+const Chapter *forestChapter(const Save *p);
+int lightsNeeded(int mode);
+int rideLength(int mode);
+float pipLane(int door, int i);
+float pipT(int i);
+Branch branchAt(int door, float t);
+int nextDoor(const Save *p);
+bool streetLit(const Save *p, Point a, Point b);

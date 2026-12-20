@@ -91,6 +91,7 @@ void reachChecks(void) {
     flood(BELLWATER, 12);
     flood(LEDGER, -11);
     flood(SPINE, -20);
+    flood(BLACKROOT, 12);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

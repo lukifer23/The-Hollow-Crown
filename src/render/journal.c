@@ -2,14 +2,15 @@
 #include "interface.h"
 #include "memories.h"
 
+static void disc(int x, int y, int r, Color c);
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[] = {I_BELL,  I_LAMP,  I_BOOK,   I_SHIELD, I_LEAF, I_PAW,   I_SUN,
-                                  I_CROWN, I_SPARK, I_SHIELD, I_BOOK,   I_BOW,  I_PEOPLE};
+    static const int symbols[] = {I_BELL,  I_LAMP,  I_BOOK,   I_SHIELD, I_LEAF, I_PAW,    I_SUN,
+                                  I_CROWN, I_SPARK, I_SHIELD, I_BOOK,   I_BOW,  I_PEOPLE, I_LEAF};
     static const char *const names[] = {
         "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
-        "The Kite Sea", "Sunstring Trail", "Pip's quilt"};
+        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot"};
     _Static_assert(COUNT(names) == QUEST_COUNT && COUNT(symbols) == QUEST_COUNT,
                    "One icon and label per quest");
     int first = (g->row / 2) * 2;
@@ -145,10 +146,12 @@ static void valleyMap(Game *g) {
             continue;
         for (int j = 1; j < t->n; ++j) {
             Point a = t->points[j - 1], b = t->points[j];
+            Color paint = area == BLACKROOT ?
+                (streetLit(p,a,b) ? GOLD : 0xa48c90) : 0xf0cc8e;
             int n = 1 + (int)(dist(b.x - a.x, b.z - a.z) * 1.371f);
             for (int k = 0; k <= n; ++k)
                 rect(mx(a.x + (b.x - a.x) * k / n) - 2, my(a.z + (b.z - a.z) * k / n) - 2, 4, 4,
-                     0xf0cc8e, 255);
+                     paint, 255);
         }
     }
     if (area == FIELD) {
@@ -172,6 +175,20 @@ static void valleyMap(Game *g) {
         rect(mx(-16) - 9, my(21) - 8, 18, 16, 0xb57549, 255);
         rect(mx(-16) - 7, my(21) - 3, 14, 3, CREAM, 255);
         rect(mx(-16) - 1, my(21) - 7, 3, 13, CREAM, 255);
+    } else if (area == BLACKROOT) {
+        for (int i = 0; i < nelders; i++) {
+            const GreatTree *e = elders + i;
+            int x = mx(e->at.x), y = my(e->at.z), r = (int)(e->radius * 2.61f);
+            disc(x, y, r, 0x294155);
+            disc(x, y, r - 2, e->door == OLD_TREE ? 0x41c1af : 0x2f9980);
+            if (e->door >= 0) {
+                bool burning = e->door == OLD_TREE ? p->secondFire
+                                                   : (p->windows & (1 << (e->door - BAKER))) != 0;
+                disc(x, y, r / 2, burning ? GOLD : 0x60435b);
+                if (e->door != OLD_TREE)
+                    label(-x, y - 10, 0, burning ? INK : CREAM, "%d", 1 + e->door - BAKER);
+            }
+        }
     } else if (area == SPINE) {
         rect(mx(-14), my(40), 76, 76, 0x5fb9d2, 255);
         for (int i = 0; i < ICE_CELLS; i++)

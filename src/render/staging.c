@@ -7,6 +7,14 @@ bool portraitCamera(const Game *g) {
         rimeView(g);
         return true;
     }
+    if (g->page == TALK && g->dialog == WICK) {
+        const Site *s = sites + WICK;
+        yaw = 1.36f;
+        pitch = .28f;
+        eye = (V){s->x - 2.84f * sinf(yaw), surface(BLACKROOT, s->x, s->z) + 1.379f,
+                  s->z - 2.84f * cosf(yaw)};
+        return true;
+    }
     if (g->page != TALK || actorIndex(g->dialog) < 0)
         return false;
     const Site *b = &sites[g->dialog];

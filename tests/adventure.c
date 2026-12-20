@@ -416,6 +416,7 @@ static void unit(void) {
     stringChecks();
     lessonChecks();
     flightChecks();
+    forestChecks();
     recitalChecks();
     marketChecks();
     fishingChecks();
@@ -439,7 +440,7 @@ static void migrate(void) {
     Settings opt = {0};
     assert(load(0, &old) == SLOT_READY);
     assert(old.gold == 61 && old.xp == 180 && old.flags == 0x12ff && old.stored == 1);
-    assert(!old.blades && !old.exploration && !old.crafting);
+    assert(!old.blades && !old.exploration && old.crafting == (old.woven ? 5 : 0));
     assert(options(&opt, false) && opt.volume == 7 && opt.res == 1 && !opt.deadzone);
     opt.deadzone = 3;
     assert(options(&opt, true));
@@ -482,6 +483,8 @@ int main(int argc, char **argv) {
         quiltWalk();
     else if (!strcmp(argv[2], "weave"))
         weaveWalk();
+    else if (!strcmp(argv[2], "forest"))
+        forestWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

@@ -61,6 +61,16 @@ phrases = {
     "high": ("G Bm C D", "g - b D - - / F# - E D - b / c - g E - D / F# - - A - -"),
     "thermal": ("Em D C G", "E - - E D b / a - d f# - a / E - D c - g / b - - . . ."),
     "posthorn": ("D G Bm As", "d - f# D - - / b - D E D b / F# - - D - b / a - - . . ."),
+    # The wick answers itself an octave up. Hear the same five
+    # opening pitches skip through the faster downhill reel.
+    "wood": ("Bm Em A D", "f# - . b D - / E - b . . g / a - . e f# g / f# - - d - -"),
+    "door": ("G D Em Bm", ". b a g - - / . a f# e d - / e - b - E D / b - - f# - ."),
+    "moth": ("Em F#m G D", "g - . b - g / a - . C# - a / b - a b g e / f# - - . . ."),
+    "fox": ("Bm G Em F#m", "b - g f# - . / d - . g - . / b - D b g - / f# - - . . ."),
+    "leaf": ("Bm Em A D", "f# b D E - b / g e . b g e / a e f# g a C# / D - a f# d ."),
+    "spin": ("G Em D A", "d g a b - g / b g e g - e / a f# d a D a / C# - a . e a"),
+    "race": ("Bm F#m G A", "D b f# d f# b / C# a f# e f# a / b - a g b D / E - C# a - e"),
+    "homefire": ("G D Em Bm", "b a g d . g / a f# d D - a / g e g b g e / b - f# b - ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
 
@@ -78,6 +88,8 @@ pieces = [
     ("BOSS", 231, "lute", "viol", "guard wave _guard wave guard lost guard wave"),
     ("PARADE", 226, "lute", "mallet", "windup vanes clatter gears _windup clatter vanes gears"),
     ("FLIGHT", 181, "harp", "reed", "soar high thermal _posthorn _soar posthorn high thermal"),
+    ("WICK", 136, "harp", "mallet", "wood door _moth fox _wood moth door fox"),
+    ("BRANCHES", 243, "lute", "reed", "leaf spin _race homefire leaf race spin homefire"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
 ]
 
@@ -95,8 +107,8 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS")
-    quiet = theme in ("HUSH","NIGHT")
-    dance = theme in ("HEARTH","ORCHARD","POST","PARADE")
+    quiet = theme in ("HUSH","NIGHT","WICK")
+    dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
         chords_in_line, melody = phrases[code.strip("_")]
@@ -152,6 +164,14 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+3.065,"bass",fifth,2.24,.173)
                 for v in (1.94,3.02,5.02):
                     emit(t+v,"shaker",58 if v>4 else 65,.67,.046)
+            if theme=="WICK" and not measure%2:
+                emit(t+3.06,"bell",top+12,4.79,.065)
+                emit(t+4.99,"reed",third+12,2.29,.061)
+            if theme=="BRANCHES":
+                emit(t+.061,"wood",57,.66,.093)
+                emit(t+2.84,"wood",68,.83,.063)
+                if measure in (1,3):
+                    emit(t+3.082,"harp",top+19,1.72,.108)
             if theme=="PARADE":
                 for offset in (0,2.86,3.08,5.03):
                     emit(t+offset, "wood", 60 if offset==0 else 65, .61, .097 if offset==0 else .064)

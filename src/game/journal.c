@@ -17,7 +17,7 @@ const char *questTitle(int i) {
         [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn",
         [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
         [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
-        [Q_QUILT] = "A Quilt of Voices"};
+        [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door"};
     return titles[i];
 }
 
@@ -94,6 +94,19 @@ const char *hintFor(const Game *g, int quest) {
         return quest == Q_LEDGER ? ledgerChapter(p)->hint
                                  : "Ride a ferry to the central square and take the south walkway "
                                    "up to Bellwater.";
+    if (quest == Q_ROOTS && outside(p->area))
+        return p->area == BLACKROOT   ? forestChapter(p)->hint
+               : p->area == BELLWATER ? "Cross the bridge to the east. Walk uphill on the wide "
+                                        "path to the arch with the green lanterns."
+               : p->area == WINDMERE ? "Follow the east road through Brindlewick. The forest lies "
+                                       "just beyond Bellwater."
+               : p->area == SPINE
+                   ? "Take the south pass down to Windmere, then follow the road east."
+                   : "Take the east road through Bellwater. At the far end of the bridge keep "
+                     "going east.";
+    if (p->area == BLACKROOT)
+        return "The moss arch on the western edge leads to Bellwater. Cross the river there to get "
+               "home.";
     if (quest == Q_SIGNALS && outside(p->area) && p->area != SPINE)
         return signalChapter(p)->hint;
     if ((quest == Q_RIME || quest == Q_SKY) && outside(p->area)) {

@@ -105,7 +105,17 @@ const Landmark landmarks[] = {
     {8, RIME, "A dragon's bed", "A little snow brings out the stars in a dragon's scales."},
     {16, AERIE, "Wind sanctuary", "High above the clouds, the keepers of winter watched the dawn."},
     {32, GONG, "Storm gong", "A brass gong on the west ridge. Rime knows its voice."},
-    {64, WIND_SHELTER, "Post shelter", "Light a fire by the blue door and rest your feet."}};
+    {64, WIND_SHELTER, "Post shelter", "Light a fire by the blue door and rest your feet."},
+    {128, FOREST_ROAD, "Fern gate", "Follow the last bend east to the houses of Blackroot."},
+    {1, MOSS_ARCH, "The moss arch", "Go west to the falls. Cross the river to reach Brindlewick."},
+    {2, WICK, "Wick's lamp", "A lamplighter so small he needs a ladder to see his own work."},
+    {4, OLD_TREE, "The Oldest Tree", "Ride a leaf from the high boughs to take fire home."},
+    {8, BAKER, "Crumb Bakery", "The smell of warm cinnamon drifts through the round windows."},
+    {16, LUTE, "The Lute Maker", "All the songs of the night grow in these branches."},
+    {32, DYER, "Raincoat Row", "The weavers of the wood make cloth from falling rain."},
+    {64, BINDERY, "The Bookbinder", "A house with a tall roof for very long stories."},
+    {128, NIGHT_WELL, "Sky well", "Climb the eastern hill to drink a little rain."},
+    {256, FOX_PERCH, "Fox's letterbox", "The west hill post, open every year at midsummer."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;

@@ -8,6 +8,8 @@ windowView: .incbin "build/atelier.bin"
 pigments: .incbin "build/portraits.bin"
 .global cirrus
 cirrus: .incbin "build/cirrus.bin"
+.global gloam
+gloam: .incbin "build/gloam.bin"
 .global sky
 sky: .incbin "build/sky.bin"
 .global tile_valley
@@ -18,6 +20,8 @@ tile_windmere: .incbin "build/windmere.bin"
 tile_falls: .incbin "build/falls.bin"
 .global tile_winter
 tile_winter: .incbin "build/winter.bin"
+.global tile_blackroot
+tile_blackroot: .incbin "build/blackroot.bin"
 .balign 4
 .global recordings
 recordings: .incbin "build/bank.bin"

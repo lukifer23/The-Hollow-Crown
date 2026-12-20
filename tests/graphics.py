@@ -241,3 +241,18 @@ assert pixels_in(threaded["visorCharge"],(407,50,620,237),
 assert pixels_in(threaded["waitForIt"],(322,408,502,450),
                  lambda r,g,b: r>200 and g>147 and b<145)>212
 print("PASS Starweave guard hint, open hand, crystal, braid and fade at 320x240")
+
+forest=capture(("wick","branch","spring","dark","crumb","tide"),width=320,
+               route="build/forest.txt", index="build/forest-points.txt", verify=True)
+for name,bounds,fn,minimum in (
+        ("wick",(240,201,365,286),lambda r,g,b:g>148 and g-r>90 and b>151,708),
+        ("wick",(388,12,465,98),lambda r,g,b:r>220 and g>115,1140),
+        ("branch",(296,183,367,245),lambda r,g,b:g>169 and b>184 and b-r>75,146),
+        ("spring",(164,202,456,378),lambda r,g,b:r>193 and g>128 and b<118,725),
+        ("tide",(280,116,359,189),lambda r,g,b:r>151 and r>b*1.42 and g>98,739)):
+    n=pixels_in(forest[name],bounds,fn)
+    assert n>minimum,(name,n,minimum)
+def amber(name):
+    return pixels_in(forest[name],(458,105,600,251),lambda r,g,b:r>226 and g>198 and b<195)
+assert amber("crumb")>amber("dark")+1100
+print("PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at 320")

@@ -263,3 +263,18 @@ On the standing rig the largest one-tick crystal movement during Kindle fell fro
 | Menus | 234 | 0.176 | 0.220 | 0.443 | 0.837 |
 
 Standalone ARM hard-float package SHA-256 `5b9e32ebb6af1f5505ec95ed6dae12943e675cb4d5b1f28842a688997b359fd2`. Highest GLIBC symbol version 2.34. No physical run of this package during these tests.
+
+## 0.26 A Light at Every Door
+
+Passed native, ASan/UBSan, SDL virtual controller, offscreen, save interruption, migration, ARM headless and mixer QEMU tests. The [forest recording](shots/blackroot.mp4) is cut from the 3,751-frame game route. It starts unarmed, crosses two arches, pauses and abandons a ride, misses a target, catches 20 sparks, repeats the last door, visits Wick twice and continues with 34 coins and 80 XP. All four courses passed both analog and D-pad command tests on all three difficulty settings. First lighting before talking to Wick also passes. The image checks at 320 cover Wick, high spark, leaf, lit bakery and the [remembered city](shots/miniature.png). The 15 pieces mix for 1,065.18 seconds. The two new ones peak at 10 and 12 music voices, with no music voice steals or peak limiting in their individual full-volume renders.
+
+[Desktop CSV](../benchmarks/desktop/0.26-forest-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=forest WIDTHS=480 ./build.sh benchmark` on the RTX 2050. Unpaced, 480×360 internal, 640×480 output, offscreen, driver wait included. First frame 2,057.09 ms from startup. Values below in ms.
+
+| Group | Median | p95 | p99 | Max |
+|---|---:|---:|---:|---:|
+| Play, 3,402 frames | 0.220 | 0.320 | 0.396 | 2.204 |
+| Blackroot play, 2,462 frames | 0.225 | 0.262 | 0.321 | 2.204 |
+| Transitions, 32 frames | 0.288 | 5.321 | 5.752 | 5.752 |
+| Landscape uploads, 8 | 3.712 | 5.328 | 5.328 | 5.328 |
+
+Peak save 0.105 ms. Median play RSS 140,808 KiB exceeds the 128 MiB target on this host. Peak 141,900 KiB. Blackroot's static mesh has 67,594 triangles and occupies 3,168 KiB. Median 33,514 submitted triangles and 18 calls, peak 55,864 and 23. The standalone hard-float ARM package passed dependency, interpreter, symbol and file checks. No physical 0.26 test. The development unit was running 0.1 at the last read-only inspection.

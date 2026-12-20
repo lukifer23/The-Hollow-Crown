@@ -148,6 +148,11 @@ static Foot placement(const Pose *p, int sign) {
         z = lead * .24f - .109f * k + sign * p->soar * .204f;
         height = (sign > 0 ? .285f : .162f) * k + (sign < 0 ? .13f : -.06f) * p->soar;
         heel = (.28f + (sign < 0 ? .54f : .11f)) * k;
+    } else if (p->surfing) {
+        x = sign * .159f;
+        z = sign * .321f;
+        facing = -.817f + sign * .27f;
+        height = heel = 0;
     } else if (p->skating) {
         x = sign * (.15f + .1f * strength);
         z = sign * .208f * strength;

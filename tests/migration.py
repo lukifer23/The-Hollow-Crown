@@ -29,7 +29,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 14, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 15, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
@@ -154,6 +154,16 @@ with TemporaryDirectory() as directory:
     run(directory,"migrate")
     assert previous==v1.read_bytes() and flight[-8:] in v2.read_bytes()
 
+    # A v14 traveler retains all stitched memories.
+    (Path(directory)/"dawn-3-0.save").write_bytes(signed(pack("<14I",*values)))
+    (Path(directory)/"dawn-3-1.save").unlink()
+    v2.unlink()
+    cloth=pack("<8I",215,63,216,51,217,17,218,1)
+    previous=signed(original[:4]+pack("<I",14)+original[8:92]+pack("<2I",106,5)+cloth)
+    v1.write_bytes(previous)
+    run(directory,"migrate")
+    assert previous==v1.read_bytes() and cloth in v2.read_bytes()
+
     # An old resting spot is now inside the cottage. Recover locally.
     v2.unlink()
     v1.write_bytes(signed(original[:80] + pack('<ff',10,-12) + original[88:92]))
@@ -164,6 +174,9 @@ with TemporaryDirectory() as directory:
     cases += [current[:92] + pack('<II', 215, 16384),
               current[:92] + pack('<II', 216, 2),
               current[:92] + pack('<II', 217, 1),
+              current[:92] + pack('<II',223,1),
+              current[:92] + pack('<4I',221,1,224,1),
+              current[:92] + pack('<4I',222,15,224,1),
               current[:92] + pack('<4I', 215, 3, 218, 1),
               current[:92] + pack('<4I', 215, 62, 218, 1),
               current[:92] + pack('<II', 193, 79),

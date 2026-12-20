@@ -36,7 +36,7 @@
                             F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], cirrus[], sheet[], pigments[], windowView[];
+extern unsigned char sky[], cirrus[], gloam[], sheet[], pigments[], windowView[];
 #define TILE_DECL(area, image, width, flags) extern const unsigned char tile_##image[];
 LANDSCAPES(TILE_DECL)
 #undef TILE_DECL
@@ -204,6 +204,10 @@ static bool changeLandscape(int area) {
     }
     spanCount = 0;
     stats.streamKiB = size * size * 2 / 1024;
+    if ((area == BLACKROOT) != (loaded == BLACKROOT)) {
+        texture(&skytex, 1024, 256, GL_RGB, area == BLACKROOT ? gloam : sky);
+        stats.streamKiB += 768;
+    }
     if (!makeScenery(area))
         return false;
     loaded = area;
@@ -385,6 +389,10 @@ static void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id,"fog"),.745f*f,.863f*f,.941f*f,178);
         return;
     }
+    if (a == BLACKROOT) {
+        Uniform4f(GetUniformLocation(id, "fog"),.242f*f, .476f*f, .584f*f, 79);
+        return;
+    }
     if (a == SPINE) {
         Uniform4f(GetUniformLocation(id, "fog"), .706f * f, .827f * f, .973f * f, 89);
         return;
@@ -429,6 +437,8 @@ bool frame(Game *g) {
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA ? .792f : 1;
+    if (g->page == ROOT_RUN)
+        lensScale = g->leaf.state == MAP_OF_MARCH ? .986f : .825f;
     if (g->page==PLAY && !g->opt.steady)
         lensScale += g->view.aim*(g->opt.firstPerson ? .218f : .143f);
     Game preview;
@@ -523,7 +533,10 @@ bool frame(Game *g) {
             for (int i = 0; i < spanCount && skips < COUNT(skip); i++) {
                 Tree t = grove(a)->trees[spans[i].id];
                 float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
-                if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
+                if (g->page == ROOT_RUN && d > -3 && d < 14 && eye.y - 5 < countryGround(a,t.x,t.z)+9*t.size &&
+                    fabsf(x*c-z*s) < 3+2.5f*t.size)
+                    skip[skips++] = spans[i];
+                else if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
                     fabsf(x * c - z * s) < .42f + 2.28f * t.size)
                     skip[skips++] = spans[i];
             }

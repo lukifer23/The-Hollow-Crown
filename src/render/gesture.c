@@ -112,7 +112,12 @@ void poseArms(Joint *j, const Pose *p, float step) {
         }
         if (gesture(j, p, k))
             continue;
-        if (p->skating) {
+        if (p->surfing) {
+            high = s * (.404f - .55f * p->turnSpeed) + .091f * p->breath;
+            low = -.384f - .541f * p->soar;
+            out = s * (1.13f + .237f * p->soar) + p->roll * .61f;
+            twist = .321f * s;
+        } else if (p->skating) {
             high = .26f * p->stride;
             low = -.316f;
             out = s * (.64f + .67f * p->stride);

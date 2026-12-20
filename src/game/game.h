@@ -66,7 +66,8 @@ enum {
     SUNMARKS,
     PLAYBILL,
     AIRMAIL,
-    ALBUM
+    ALBUM,
+    ROOT_RUN
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -84,6 +85,7 @@ enum {
     Q_SKY = 10,
     Q_SIGNALS = 11,
     Q_QUILT = 12,
+    Q_ROOTS = 13,
     QUEST_COUNT
 };
 enum {
@@ -130,6 +132,7 @@ enum {
     SPINE = 10,
     TRAINING = 11,
     KITE_SEA = 12,
+    BLACKROOT = 13,
     AREAS
 };
 typedef struct {
@@ -239,6 +242,16 @@ enum {
     WATCH_EXIT,
     HOURGLASS,
     PARADE_DRUM,
+    FOREST_ROAD,
+    MOSS_ARCH,
+    WICK,
+    OLD_TREE,
+    BAKER,
+    LUTE,
+    DYER,
+    BINDERY,
+    NIGHT_WELL,
+    FOX_PERCH,
     SITES
 };
 typedef struct {
@@ -314,6 +327,7 @@ extern const Weapon gear[4];
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
+#include "roots.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -373,6 +387,7 @@ typedef struct {
     int boat, crossing;
     Point passage;
     Skater skater;
+    LeafRun leaf;
     Flight flight;
     Sluice sluice;
     int reveal;
@@ -428,6 +443,8 @@ void updateNeighbors(Game *g, bool place);
 int hammerBeat(int tick);
 void train(Game *g, int skill, int amount);
 void chart(Game *g);
+const char *forestVisit(Game *g, int site);
+void slideLeaf(Game *g, Cmd c);
 void journalInput(Game *g, Cmd c);
 void browseMarks(Game *g, Cmd c);
 float ground(float x, float z);

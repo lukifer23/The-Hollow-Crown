@@ -313,6 +313,9 @@ void hud(Game *g) {
     case ANGLING:
         fishingHud(g);
         break;
+    case ROOT_RUN:
+        leafPanel(g);
+        break;
     case SKATING:
         icePanel(g);
         break;
@@ -370,7 +373,9 @@ void hud(Game *g) {
         paragraph(g->msg, 40, 344, 560, CREAM);
         if (memoryIndex(g->dialog) >= 0)
             label(43, 444, 0, TEAL, "X   Stories");
-        if (g->dialog == TRADER)
+        if (g->dialog == WICK && p.secondFire)
+            label(280,444,0,TEAL,"A  See the city      B  Step away");
+        else if (g->dialog == TRADER)
             label(394, 444, 0, TEAL, "A  Trade      B  Leave");
         else
             label(533, 444, 0, TEAL, "A  OK");
@@ -501,7 +506,7 @@ void hud(Game *g) {
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }
-    if (g->opt.stats && g->page == PLAY) {
+    if (g->opt.stats && (g->page == PLAY || (g->page == ROOT_RUN && g->leaf.state == CARVING))) {
         rect(6, 106, 333, 148, INK, 222);
         label(12, 111, 0, TEAL, "%.1f fps  %.2f ms   %d KiB", 1000 / fmaxf(.01, stats.frame),
               stats.frame, stats.rss);

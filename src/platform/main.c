@@ -177,6 +177,8 @@ int main(int argc, char **argv) {
                     (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST) ||
                     ev.type == SDL_CONTROLLERDEVICEREMOVED) {
                     resetInput();
+                    if (g.page == ROOT_RUN && g.leaf.state == CARVING)
+                        g.leaf.state = FOLDED;
                     if (g.page == PLAY || g.page == ANGLING) {
                         lowerBow(&g);
                         g.page = PAUSE;
@@ -195,7 +197,7 @@ int main(int argc, char **argv) {
             SDL_Delay(40);
             continue;
         }
-        if (!bench && !shots && g.page != PLAY && g.page != ANGLING && dt < .024) {
+        if (!bench && !shots && g.page != PLAY && g.page != ANGLING && g.page != ROOT_RUN && dt < .024) {
             SDL_Delay((Uint32)(24 - 1000 * dt));
         }
         if (!bench && !shots && grab != (g.page == PLAY)) {
@@ -274,7 +276,7 @@ int main(int argc, char **argv) {
             fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f\n", i,
                     !i                                  ? "first"
                     : old != g.page || area != g.p.area ? "transition"
-                    : g.page == PLAY                    ? "play"
+                    : g.page == PLAY || (g.page == ROOT_RUN && g.leaf.state == CARVING) ? "play"
                                                         : "menu",
                     stats.frame, stats.sim, stats.render, stats.present, stats.rss, stats.tris,
                     stats.calls, stats.actors, stats.cells, resolution[g.opt.res], saveMs, g.p.area,

@@ -146,6 +146,8 @@ void terrain(int area, int X, int Z) {
         }
         treerange(i, begin);
     }
+    if (area == BLACKROOT)
+        forestCell(X, Z);
     if (area != FIELD)
         return;
     for (int i = 0; i < nhouses; i++)
@@ -157,6 +159,8 @@ void buildLandmarks(int area) {
     for (int i = WEST_ROAD; i < SITES; ++i)
         if (sites[i].area == area && gateAt(i))
             roadArch(i);
+    if (area == BLACKROOT)
+        return;
     if (area == SPINE) {
         snowLandmarks();
         return;

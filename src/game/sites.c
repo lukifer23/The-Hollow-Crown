@@ -11,7 +11,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", 59, 59, false},
                              [LEDGER] = {"The Counting House", 15, 15, true},
                              [SPINE] = {"The White Spine", 59, 59, false},
                              [TRAINING] = {"The High Watch", 11, 11, false},
-                             [KITE_SEA] = {"The Kite Sea", 97, 97, false}};
+                             [KITE_SEA] = {"The Kite Sea", 97, 97, false},
+                             [BLACKROOT] = {"Blackroot", 59, 59, false}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -169,7 +170,28 @@ const Site sites[SITES] = {
     [WATCH_DOOR] = {FIELD, 17, 13.24f, 0xf7c463, "Climb to the High Watch", ""},
     [WATCH_EXIT] = {TRAINING, 0, -9.26f, 0xffd979, "Back to Brindlewick", ""},
     [HOURGLASS] = {TRAINING, -4.4f, -6.1f, 0x6ceced, "Turn the hourglass", ""},
-    [PARADE_DRUM] = {TRAINING, 6.72f, -7.66f, 0xff9458, "The Tin Parade", ""}};
+    [PARADE_DRUM] = {TRAINING, 6.72f, -7.66f, 0xff9458, "The Tin Parade", ""},
+    [FOREST_ROAD] = {BELLWATER, 48, 12, 0x74edc6, "East to Blackroot", ""},
+    [MOSS_ARCH] = {BLACKROOT, -48, 12, 0x9eefff, "West to Bellwater", ""},
+    [WICK] = {BLACKROOT, -24, 15, 0xf19b58, "Wick  /  Lamplighter", ""},
+    [OLD_TREE] = {BLACKROOT, 0, 54, 0xffec8b, "The Oldest Tree", ""},
+    [BAKER] = {BLACKROOT, -34, 5.5f, 0xff9d55, "Crumb Bakery",
+               "A row of mooncakes. Each one has a bite missing. A sign reads, 'Tested for quality "
+               "by Wick.'"},
+    [LUTE] = {BLACKROOT, -13, -7.5f, 0x6eefff, "The Lute Maker",
+              "These lutes have no strings. The wood remembers the last tune played in the room."},
+    [DYER] = {BLACKROOT, 13, -7.5f, 0xff85c4, "Raincoat Row",
+              "A long coat, three short ones and one no bigger than a glove. The buttons are "
+              "little silver bells."},
+    [BINDERY] =
+        {BLACKROOT, 34, 5.5f, 0x99f595, "The Bookbinder",
+         "Every book here has a seed pressed into its last page. When a story ends, plant it."},
+    [NIGHT_WELL] = {BLACKROOT, 29, 39, 0x9efffd, "The upside-down well",
+                    "Rain falls up from the well into the leaves. A damp knot of green thread "
+                    "tightens around your wrist. You feel rested."},
+    [FOX_PERCH] = {BLACKROOT, -29, 44, 0xffc063, "The fox's letterbox",
+                   "To the child who will see the sun. Did it look the way I drew it? Inside the "
+                   "envelope is a yellow flower."}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA};

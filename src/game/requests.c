@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_ROOTS)
+        return forestChapter(p);
     if (quest == Q_QUILT)
         return quiltChapter(p);
     if (quest == Q_SIGNALS)
@@ -159,6 +161,8 @@ const Task *localTask(const Game *g, int quest) {
         return NULL;
     if (quest == Q_QUILT)
         return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
+    if (quest == Q_ROOTS)
+        return p->area == BLACKROOT ? &c->task : roadTo(p->area, BLACKROOT);
     if (quest == Q_SIGNALS)
         return signalTask(p);
     if (quest == Q_RIME || quest == Q_SKY)

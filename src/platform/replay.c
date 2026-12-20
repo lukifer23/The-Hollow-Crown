@@ -80,6 +80,9 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == TRAINING && s.weapon == STAFF && s.magic >= 15 && p->magic == s.magic &&
                s.gold == 33 && s.xp == 70 && s.boltTime && s.kiteTime && !s.rookTime &&
                !g->parade.active;
+    if (!strcmp(name, "forest"))
+        return s.area == BLACKROOT && s.wick && s.secondFire && s.windows == EVERY_DOOR &&
+               s.lanterns == EVERY_DOOR && s.gold == 34 && s.xp == 80 && !s.weapon;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

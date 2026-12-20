@@ -12,6 +12,10 @@ void canopy(Tree b, float y) {
     bool birch = b.kind == TREE_BIRCH, apple = b.kind == TREE_APPLE_TREE;
     Color bark = birch ? 0xe3ccb0 : 0x633c3c;
     float a = x * .581f + z * .41f;
+    if (b.kind == TREE_FERN || b.kind == TREE_FAN) {
+        woodTree(b,y);
+        return;
+    }
     if (b.kind == TREE_CRYSTAL || b.kind == TREE_SNOW) {
         frostPine(b, y);
         return;
@@ -64,20 +68,20 @@ static float drawRand(uint32_t *seed) {
 void fieldPlants(int a, int X, int Z) {
     bool farm = a == WINDMERE;
     unsigned seed = 17403u * X + Z * 3299u;
-    for (int i = 0; i < (a == SPINE ? 21 : 102); i++) {
+    for (int i = 0; i < (a == SPINE ? 21 : a == BLACKROOT ? 72 : 102); i++) {
         float x = X + drawRand(&seed) * 16, z = Z + drawRand(&seed) * 16;
         if (dist(x, z - 25) > 57 || landscapeBlocks(a, x, z, .15f, 0) || onTrail(a, x, z, 0))
             continue;
         float h = .182f + .433f * drawRand(&seed), y = countryGround(a, x, z) - .068f;
         bool lavender = farm && z < 9 && x < -2;
-        Color leaf = a == SPINE ? 0x6385b1 : farm ? 0xc4b349 : 0x458d6c;
+        Color leaf = a == BLACKROOT ? 0x2faa9b : a == SPINE ? 0x6385b1 : farm ? 0xc4b349 : 0x458d6c;
         for (int j = -1; j <= 1; j++) {
             float u = x + .118f * j;
             tri((V){u - .12f, y, z}, (V){u + .09f, y, z - .042f},
                 (V){u + .203f * j, y + h, z + .13f}, shade(leaf, .93f + .247f * j));
         }
         if (lavender || drawRand(&seed) < .21f) {
-            Color c = a == SPINE ? 0xff8665 : lavender ? 0xad84ce : farm ? 0xffed90 : 0x99fffa;
+            Color c = a == BLACKROOT ? (i % 3 ? 0x85fff4 : 0xff8bda) : a == SPINE ? 0xff8665 : lavender ? 0xad84ce : farm ? 0xffed90 : 0x99fffa;
             taper(x, y + h * .55f, z + .061f, .103f, .076f, lavender ? .45f : .193f, 4, c);
         }
     }
@@ -100,7 +104,7 @@ void roadArch(int site) {
     int start = nv;
     const Site *s = &sites[site];
     float x = s->x, z = s->z, y = countryGround(s->area, x, z);
-    Color tile = s->color == 0x9eefff ? 0x377084 : 0xa04439;
+    Color tile = site == FOREST_ROAD ? 0x1b9382 : s->color == 0x9eefff ? 0x377084 : 0xa04439;
     for (int j = -1; j <= 1; j += 2) {
         float u = z + 2.085f * j;
         box3(x, y - 1.54f, u, .53f, 2.43f, .52f, 0x676473);
@@ -108,7 +112,7 @@ void roadArch(int site) {
         box3(x, y + .941f, u, .306f, 3.6f, .312f, 0x53333c);
         box3(x, y + 4.031f, u, .447f, .251f, .435f, 0xffc373);
         for (int k = -1; k <= 1; k += 2) {
-            taper(x + k * .41f, y + 2.12f, u, .26f, .26f, .67f, 6, 0xffcc64);
+            taper(x + k * .41f, y + 2.12f, u, .26f, .26f, .67f, 6, site == FOREST_ROAD ? s->color : 0xffcc64);
             taper(x + k * .41f, y + 2.785f, u, .348f, .091f, .35f, 6, 0x44506a);
             limb((V){x + k * .22f, y + 3.093f, u}, (V){x + k * .22f, y + 4.342f, z + j * .64f},
                  .131f, .128f, 5, 0x6e3934);

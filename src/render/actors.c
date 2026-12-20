@@ -201,6 +201,10 @@ void scene(Game *g) {
         skyScene(g);
         return;
     }
+    if (g->page == ROOT_RUN) {
+        leafScene(g);
+        return;
+    }
     bool portrait = portraitCamera(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
     if (sketch) {
@@ -271,7 +275,7 @@ void scene(Game *g) {
             continue;
         if (i == PARADE_DRUM)
             continue;
-        if (i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
+        if (i >= WICK || i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
             i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {
             if (g->page == PLAY && !g->parade.active && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 2.7f)
@@ -385,6 +389,8 @@ void scene(Game *g) {
         if (g->page == SKATING)
             return;
     }
+    if (a == BLACKROOT)
+        livingWood(g);
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);
     if (a == WINDMERE && runningCourse(p.riding) && g->page != TITLE)

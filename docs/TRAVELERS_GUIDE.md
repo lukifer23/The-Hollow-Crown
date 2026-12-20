@@ -233,6 +233,23 @@ The **twelve blue feathers** are a separate challenge from Fen's rooftop lessons
 
 On the keyboard use W to fly, A and D to turn, S to reverse, Space to climb, Q to dive, Shift to speed up, X for letters and Enter to confirm. The arrow keys act like the D-pad.
 
+## A Light at Every Door
+
+![Wick the lamplighter](shots/wick.png)
+
+Head east through Bellwater. Go through the arch with green lamps. The lamplighter has a candle on his tail. Start with Wick or take the winding path north to **the Oldest Tree**.
+
+* Press **A** at the tall door. Choose a bough with Left or Right. Press **A** again to ride.
+* The leaf goes forward on its own. Use the left stick or hold **Left / Right** to steer. The two white marks below your feet show where you are. Line them up with the spark. Turning off Guidance hides this strip and the jump prompts.
+* For the fourth spark, steer first. When the blue light is close, tap **Y** to jump. On a keyboard use the arrows and Space.
+* Collect one spark on Story, three on Adventure or four on Legend. Each lit house earns 10 XP. Catch all five in one ride to put a star over its door and earn four coins. You can get that star on a later ride.
+* **B** pauses a ride. **A** resumes it. Press **B** again to step down at the tree. On arrival, press **A** to choose another bough, **X** to repeat this ride or **B** to step off by the door. Walk up to a lit door and try **A**.
+* The journal remembers each new light. If you stop before stepping off, you will wake up at the tree. Take a look at your map. Each street lights as you go.
+
+When four windows shine, go back to Wick. Turn the little city with Left or Right. The second fire is worth 40 XP and 18 coins. You can visit the model again whenever you want.
+
+[Watch one ride](shots/blackroot.mp4)
+
 ## At the keyboard
 
 Use WASD and the mouse. Left click or X attacks, right click or C shoots, R casts and F guards. Shift runs, Space jumps and Q dodges. E or Enter confirms. Tab opens the journal. In the journal, use arrows to browse, X for moves, F and R to turn, Space for slow motion and Q to return. Escape pauses.

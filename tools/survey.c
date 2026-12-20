@@ -26,6 +26,11 @@ int main(int argc, char **argv) {
             printf(" %.3f %.3f", p->points[j].x, p->points[j].z);
         puts("");
     }
+    if (area == BLACKROOT)
+        for (int i = 0; i < nelders; ++i) {
+            const GreatTree *t = elders+i;
+            printf("E %.3f %.3f %.3f\n", t->at.x, t->at.z, t->radius);
+        }
     if (area != FIELD)
         return ferror(stdout) ? 1 : 0;
     for (int i = 0; i < nhouses; i++) {

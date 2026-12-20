@@ -284,7 +284,11 @@ static void menu(Game *g, Cmd c) {
         hatch(g);
         break;
     case TALK:
-        if (g->dialog == TRADER)
+        if (g->dialog == WICK && g->p.secondFire) {
+            g->leaf = (LeafRun){.state=MAP_OF_MARCH};
+            g->page = ROOT_RUN;
+            g->sound = MAGIC;
+        } else if (g->dialog == TRADER)
             openShop(g, g->p.fish ? SELL : BUY);
         else
             g->page = PLAY;
@@ -312,6 +316,10 @@ void step(Game *g, Cmd c) {
         g->current += drive * DT;
         if (fabsf(g->current) > 7200)
             g->current = 0;
+    }
+    if (g->page == ROOT_RUN) {
+        slideLeaf(g, c);
+        return;
     }
     if (g->page == AIRMAIL) {
         skyMenu(g, c);

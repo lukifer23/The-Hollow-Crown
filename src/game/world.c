@@ -138,7 +138,10 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{TRAINING, HOURGLASS, -4.4f, -6.1f, .36f, 0, 1.73f},
+static const Fixture fixtures[] = {{BLACKROOT, NIGHT_WELL, 29, 39, .87f, 0, 1.4f},
+                                   {BLACKROOT, FOX_PERCH, -29, 44, .43f, 0, 1.8f},
+                                   {BLACKROOT, WICK, -24, 15, .497f, 0, 1.63f},
+                                   {TRAINING, HOURGLASS, -4.4f, -6.1f, .36f, 0, 1.73f},
                                    {SPINE, GONG, -33, 30, 1.38f, .6f, 3.14f},
                                    {SPINE, WIND_SHELTER, 25, 1, .569f, .51f, 1.285f},
                                    {LEDGER, WEST_BELL, -12.45f, 0, 1.02f, 0, 4.86f},

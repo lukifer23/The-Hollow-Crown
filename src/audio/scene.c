@@ -33,7 +33,19 @@ Soundscape listenTo(const Game *g) {
         s.wind = a == WINDMERE ? .8f : .53f;
         s.birds = night ? 0 : g->fight.conflict ? .13f : .7f;
         s.owls = night ? .75f : 0;
-        if (a == FIELD) {
+        if (a == BLACKROOT) {
+            bool riding = g->page == ROOT_RUN && g->leaf.state != MAP_OF_MARCH;
+            s.theme = riding ? M_BRANCHES : M_WICK;
+            s.wind = riding && g->leaf.state == CARVING ? .87f + .227f * g->leaf.lift : .26f;
+            s.birds = night || riding ? 0 : .31f;
+            s.owls = night ? .91f : .22f;
+            s.fire = riding ? 0 : .47f * nearSound(p, -24, 15, 7);
+            s.drips = riding ? 0 : .624f * nearSound(p, 29, 39, 16);
+            s.water = .3f * s.drips;
+            s.room = .218f;
+            if (g->page == ROOT_RUN && g->leaf.state != CARVING)
+                s.music *= .58f;
+        } else if (a == FIELD) {
             s.water = .7f * clamp((14 - fabsf(p->z - 28)) / 10, 0, 1);
             s.fire = nearSound(p, 7, 1, 9);
         } else if (a == WINDMERE) {

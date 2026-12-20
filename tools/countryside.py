@@ -12,11 +12,12 @@ name = sys.argv[1]
 farm = name == 'windmere'
 winter = name == 'winter'
 river = name == 'falls'
+forest = name == 'blackroot'
 data = subprocess.check_output(['build/survey',name],text=True)
-trees, trails = [], []
+trees, trails, elders = [], [], []
 for line in data.splitlines():
     key,*values=line.split()
-    {'T':trees,'P':trails}[key].append(tuple(map(float,values)))
+    {'T':trees,'P':trails,'E':elders}[key].append(tuple(map(float,values)))
 rng=Random(362100 + farm)
 rand=rng.uniform
 px=4
@@ -36,6 +37,8 @@ palette=('#a3b653','#98bb61','#b3be5c','#66a555','#d9b661','#99b24c') if farm el
     '#398279','#51965c','#37876b','#648575','#6f9c61','#6aab82')
 if winter:
     palette=('#e9f4ff','#c0dff4','#cee0fa','#dbeff4','#b9d2ee','#e1edfe')
+if forest:
+    palette=('#264660','#1f3850','#295666','#3e506a','#28635c','#195555')
 im=Image.new('RGB',(size,size),palette[1])
 pen=ImageDraw.Draw(im)
 for i in range(2270):
@@ -54,6 +57,8 @@ im=im.filter(ImageFilter.GaussianBlur(3))
 pen=ImageDraw.Draw(im,'RGBA')
 flakes=((248,245,255,129),(61,130,166,32),(133,181,217,76)) if winter else (
     (221,216,114,70),(31,95,70,52),(178,204,109,56))
+if forest:
+    flakes=((55,178,146,41),(101,220,196,36),(132,89,191,55),(22,23,51,36))
 for i in range(21600):
     x,z=rand(-64,64),rand(-40,88)
     pen.polygon(leaf(x,z,rand(.15,.86),rand(.085,.49)),
@@ -81,21 +86,60 @@ elif winter:
     # Two short rails of a sledge run lead away from the door.
     for i in (-1,1):
         pen.line([uv(-8+i*.4,-4),uv(-6+i*.4,-10),uv(-4+i*.4,-11),uv(0,-13)],'#82a4c4',1)
+if forest:
+    # Silvery secondary veins and carpets of purple wood sorrel.
+    for i in range(182):
+        x,z=rand(-60,60),rand(-34,77)
+        for j in range(13):
+            u,v=rand(-1,1),rand(-.73,.73)
+            pen.polygon(leaf(x+u,z+v,.211,.205),rng.choice(((213,98,211,179),(79,213,176,203))))
+    for x,z,r in elders:
+        for j in range(12):
+            a=j*math.pi/6.+.42
+            pts=[uv(x,z)]
+            for n in range(1,6):
+                a+=rand(-.31,.31)
+                u=x+math.cos(a)*r*.48*n
+                v=z+math.sin(a)*r*.48*n
+                pts.append(uv(u,v))
+            for n,tone in enumerate(('#1c2438','#664064','#457472')):
+                pen.line(pts,tone,width=6-n*2,joint='curve')
 # Footpaths follow exactly the same authored lines as the clearance mask.
 for radius,*points in trails:
     path=list(zip(points[::2],points[1::2]))
     colors=('#bf984f','#daa65c','#efc077') if farm else ('#90866e','#aba183','#d6c195')
     if winter:
         colors=('#98b7cf','#b99586','#e6c7a3')
+    if forest:
+        colors=('#1d3542','#a0656c','#885862')
     for t,c in zip((1,.81,.64),colors):
         pen.line([uv(*v) for v in path],c,width=round(radius*px*2*t),joint='curve')
     for (a,b),(c,d) in zip(path,path[1:]):
         length=math.hypot(c-a,d-b)
-        for i in range(int(length*19)):
+        for i in range(int(length*(6 if forest else 19))):
             f,t=rand(0,1),rand(-radius,radius)/length
             x,z=a+(c-a)*f+(d-b)*t,b+(d-b)*f-(c-a)*t
             col=rng.choice(((69,53,46,53),(250,225,148,118),(122,103,80,67)))
+            if forest:
+                col=rng.choice(((29,47,50,71),(247,168,85,38),(83,60,81,102)))
             pen.polygon(leaf(x,z,rand(.05,.36),rand(.05,.27)),col)
+        if forest:
+            # Inlaid, rounded root steps with soft edges and a line
+            # of lighter wood between the feet of the walker.
+            dx,dz=(c-a)/length,(d-b)/length
+            for j in range(round(length)):
+                x,z=a+dx*(j+.55),b+dz*(j+.55)
+                edge=radius*rand(.56,.677)
+                def stone(t,u):
+                    return uv(x+t*dx+u*dz,z+t*dz-u*dx)
+                points=[stone(-.451,-edge*.77),stone(-.26,-edge),stone(.223,-edge),
+                        stone(.381,-edge*.563),stone(.41,edge*.67),
+                        stone(.23,edge),stone(-.276,edge),stone(-.356,edge*.677)]
+                pen.polygon(points,rng.choice(('#bf8169','#e09d6e','#c38970','#cf8968')))
+                pen.line([stone(-.39,-edge*.34),stone(-.39,edge*.64)],'#ecaf7c')
+                for sign in (-1,1):
+                    if not j%3:
+                        pen.point(stone(0,sign*radius*.892),'#e3ab66')
 sun=Image.new('L',im.size)
 pen=ImageDraw.Draw(sun)
 for x,z,r,k in trees:
@@ -113,6 +157,9 @@ elif winter:
 elif river:
     pen.rectangle([uv(5,23),uv(15,32)],124)
     pen.rectangle([uv(-5,10),uv(6,14)],103)
+if forest:
+    for x,z,r in elders:
+        pen.ellipse([uv(x-r*1.28,z-r*1.28),uv(x+r*1.28,z+r*1.28)],125)
 im=Image.composite(Image.new('RGB',im.size,'#1e3950'),im,sun.filter(ImageFilter.GaussianBlur(1.6)))
 path=Path('build')/name
 im.save(path.with_suffix('.png'))

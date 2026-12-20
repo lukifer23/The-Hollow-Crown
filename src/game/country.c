@@ -9,7 +9,29 @@ Grove *grove(int area) {
     return &surveys[surveyIndex(area)];
 }
 
+const GreatTree elders[] = {
+    {{0, 64}, 8.72f, OLD_TREE}, {{-34, -1}, 5.28f, BAKER},  {{-13, -14}, 5.13f, LUTE},
+    {{13, -14}, 5.13f, DYER},   {{34, -1}, 5.28f, BINDERY}, {{-32, 31}, 4.14f, -1},
+    {{34, 31}, 4.62f, -1},      {{-44, 42}, 3.85f, -1},     {{46, 41}, 3.99f, -1},
+    {{-25, 57}, 4.11f, -1},     {{29, 55}, 3.84f, -1},      {{0, -7}, 3.66f, -1},
+    {{-48, 21}, 3.7f, -1},      {{48, 20}, 3.84f, -1}};
+const int nelders = COUNT(elders);
 const Trail trails[] = {
+    {BELLWATER, 1.98f, 4, {{26, 14}, {35, 17}, {41, 13}, {53, 12}}},
+    {BLACKROOT,
+     2.25f,
+     9,
+     {{-52, 12}, {-37, 12}, {-29, 16}, {-22, 14}, {-12, 12}, {0, 15}, {12, 12}, {24, 12}, {34, 6}}},
+    {BLACKROOT, 2.47f, 7, {{0, 15}, {-3, 21}, {-2, 27}, {3, 34}, {5, 41}, {0, 48}, {0, 55}}},
+    {BLACKROOT, 1.57f, 5, {{-34, 5}, {-33, 11}, {-20, 8}, {-13, 2}, {-13, -8}}},
+    {BLACKROOT, 1.71f, 4, {{-13, 2}, {-4, 6}, {5, 6}, {13, 2}}},
+    {BLACKROOT, 1.57f, 4, {{13, -8}, {13, 2}, {21, 5}, {24, 12}}},
+    {BLACKROOT,
+     1.47f,
+     8,
+     {{-22, 14}, {-20, 21}, {-22, 29}, {-24, 38}, {-29, 44}, {-20, 49}, {-8, 51}, {0, 48}}},
+    {BLACKROOT, 1.34f, 7, {{24, 12}, {25, 23}, {24, 31}, {29, 39}, {22, 46}, {14, 45}, {5, 41}}},
+    {BLACKROOT, 1.41f, 5, {{-24, 38}, {-12, 36}, {3, 34}, {12, 30}, {24, 31}}},
     {SPINE, 2.11f, 5, {{0, -30}, {0, -16}, {0, -9}, {0, 3}, {0, 12}}},
     {SPINE, 1.63f, 8, {{0, 3}, {12, 4}, {21, 9}, {21, 26}, {24, 38}, {18, 48}, {5, 52}, {0, 61}}},
     {SPINE, 1.36f, 5, {{10, 4}, {14, -1}, {20, -2}, {24, -1}, {25, 1}}},
@@ -60,6 +82,13 @@ static float pond(float x, float z) {
 static float elevation(int area, float x, float z) {
     float rim = clamp((dist(x, z - 25) - 51) * .55f, 0, 15);
     float low = 1.45f + .95f * cosf(x * .17f) * sinf(z * .128f) + .522f * cosf((x - z) * .24f);
+    if (area == BLACKROOT) {
+        float crest = clamp((z - 19) * .026f, 0, 1);
+        float garden = clamp((z - 6) * .099f, 0, 1);
+        float soil = .69f + .53f * garden * (low - 1.45f);
+        float bluff = 1.44f * clamp((fabsf(x) - 14) * .071f, 0, 1) * sinf(PI * crest);
+        return soil + 6.77f * crest * crest * (3 - 2 * crest) + bluff + rim;
+    }
     if (area == SPINE) {
         // The ice shelf stays planar. Slow grades climb to an amphitheatre
         // of granite above it. The ridgeline flattens under the sanctuary.
@@ -104,6 +133,15 @@ float countryGround(int area, float x, float z) {
     return (h * (1 - b) + w->height[j + 1][i] * (b - a) + top * a) / 256;
 }
 bool landscapeBlocks(int area, float x, float z, float r, float height) {
+    if (area == BLACKROOT) {
+        for (int k = 0; k < nelders; ++k) {
+            const GreatTree *a = elders + k;
+            float dx = a->at.x - x, dz = a->at.z - z, w = a->radius + r;
+            if (dx * dx + dz * dz < w * w)
+                return true;
+        }
+        return false;
+    }
     if (area == SPINE) {
         return (height < .72f && fabsf(x) < 13.55f + r && fabsf(z - 26) < 13.55f + r) ||
                (fabsf(x + 8) < 3.61f + r && fabsf(z + 4) < 3.53f + r) ||
@@ -140,8 +178,9 @@ void seedUplands(int area) {
             }
     }
     bool winter = area == SPINE;
-    unsigned seed = farm ? 9231803 : winter ? 3267008 : 312947;
-    int limit = farm ? 230 : winter ? 253 : 320;
+    bool forest = area == BLACKROOT;
+    unsigned seed = forest ? 224688 : farm ? 9231803 : winter ? 3267008 : 312947;
+    int limit = forest ? 218 : farm ? 230 : winter ? 253 : 320;
     for (int n = 0; n < 2300 && w->count < limit; n++) {
         float x = sample(&seed) * 122 - 61, z = sample(&seed) * 122 - 36;
         float size = .68f + sample(&seed) * .74f;
@@ -165,17 +204,20 @@ void seedUplands(int area) {
                 free = false;
         if (!free)
             continue;
-        int kind = winter ? (k < .21f   ? TREE_BOULDER
-                             : k < .79f ? TREE_SNOW
-                                        : TREE_CRYSTAL)
-                   : farm ? (k < .16f   ? TREE_BOULDER
-                             : k < .59f ? TREE_BIRCH
-                             : k < .82f ? TREE_AMBER_TREE
-                                        : TREE_PLUM)
-                          : (k < .29f   ? TREE_BOULDER
-                             : k < .72f ? TREE_CEDAR
-                             : k < .87f ? TREE_FIR
-                                        : TREE_BIRCH);
+        int kind = forest   ? (k < .12f   ? TREE_BOULDER
+                               : k < .42f ? TREE_FAN
+                                          : TREE_FERN)
+                   : winter ? (k < .21f   ? TREE_BOULDER
+                               : k < .79f ? TREE_SNOW
+                                          : TREE_CRYSTAL)
+                   : farm   ? (k < .16f   ? TREE_BOULDER
+                               : k < .59f ? TREE_BIRCH
+                               : k < .82f ? TREE_AMBER_TREE
+                                          : TREE_PLUM)
+                            : (k < .29f   ? TREE_BOULDER
+                               : k < .72f ? TREE_CEDAR
+                               : k < .87f ? TREE_FIR
+                                          : TREE_BIRCH);
         w->trees[w->count++] = (Tree){x, z, size, kind};
     }
 }

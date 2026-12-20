@@ -3,11 +3,11 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
-COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin
-ART := $(TYPE) build/cirrus.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin $(COUNTRY_MAPS)
+COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
+ART := $(TYPE) build/cirrus.bin build/gloam.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin $(COUNTRY_MAPS)
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
@@ -28,6 +28,8 @@ build/bank.bin build/bank.h &: tools/instruments.py
 build/score.h: tools/score.py
 	python3 tools/score.py
 build/native/src/audio/mixer.o build/san/src/audio/mixer.o build/cross/src/audio/mixer.o: build/bank.h build/score.h
+build/gloam.bin: tools/gloam.py
+	python3 tools/gloam.py
 build/cirrus.bin: tools/cirrus.py
 	python3 tools/cirrus.py
 build/atelier.bin: tools/atelier.py
@@ -59,6 +61,9 @@ build/native/src/render/coach.o build/san/src/render/coach.o build/cross/src/ren
 build/gloves.h: tools/grip.py tools/sculpt.py
 	python3 tools/grip.py
 build/native/src/render/visor.o build/san/src/render/visor.o build/cross/src/render/visor.o: build/gloves.h
+build/wick.h: tools/wick.py tools/sculpt.py
+	python3 tools/wick.py
+build/native/src/render/wick.o build/san/src/render/wick.o build/cross/src/render/wick.o: build/wick.h
 build/vane.h: tools/vane.py tools/sculpt.py
 	python3 tools/vane.py
 build/native/src/render/signals.o build/san/src/render/signals.o build/cross/src/render/signals.o: build/vane.h
@@ -152,5 +157,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: music desktop headless tekko debug test emulate package benchmark trace clean capture tour
