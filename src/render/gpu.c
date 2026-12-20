@@ -216,7 +216,7 @@ bool renderer(const Game *start) {
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    texture(&atlasTex, 352, PAPER_HEIGHT, GL_RGB, valleyPaper);
+    texture(&atlasTex, 704, PAPER_HEIGHT * 2, GL_RGB, valleyPaper);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -269,6 +269,22 @@ void drawChapter(int x, int y, int i) {
     flush(atlas, 1);
     sprite(x, y, 168, 192, (i%3)/3.f, (i/3)/3.f, 1.f/3, 1.f/3, 0xffffff, 255);
     flush(storyTex, 0);
+}
+// Clip the map, never the cursor. At either end of a long journey
+// permit a little room beyond the paper so the crosshair remains exact.
+void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
+    float width = 2 * COUNTRY_SIDE * FIELD_CELL;
+    float height = COUNTRY_ROWS * FIELD_CELL;
+    float north = HEART_Z + width * .5f;
+    float x = fmaxf(left, -.5f * width), z = fminf(top, north);
+    float w = fminf(.5f * width, left + size) - x, h = z - fmaxf(SOUTH_ORIGIN, top - size);
+    float scale = pixels / size;
+    rect(u, v, pixels, pixels, 0x223d47, 255);
+    flush(atlas, 1);
+    sprite(u + roundf((x - left) * scale), v + roundf((top - z) * scale), roundf(w * scale),
+           roundf(h * scale), x / width + .5f, (north - z) / height, w / width, h / height,
+           0xffffff, 255);
+    flush(atlasTex, 0);
 }
 void drawPaper(int offset) {
     flush(atlas, 1);

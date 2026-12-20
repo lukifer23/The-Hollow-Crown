@@ -12,4 +12,6 @@ done
 "$@" "$dir" unit
 mkdir "$dir/memory"
 "$@" "$dir/memory" twoRivers
+mkdir "$dir/flagarch"
+"$@" "$dir/flagarch" flagarch
 python3 tests/migration.py "$@"

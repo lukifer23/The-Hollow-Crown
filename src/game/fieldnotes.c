@@ -140,7 +140,7 @@ void guideInput(Game *g, Cmd c) {
         g->page = BOOK;
         g->row = EXPLORING;
     } else if ((c.hit & Y) && k >= IVI_PAGES && sketched(&g->p, k) && g->p.area == FIELD) {
-        g->pin = nlandmarks + 1 + HEALER;
+        pinDirection(g, nlandmarks + 1 + HEALER);
         g->page = PLAY;
         note(g, "Ask Ivi about Tor's window");
     } else if ((c.hit & X) && k >= IVI_PAGES && sketched(&g->p, k)) {
@@ -159,7 +159,7 @@ void guideInput(Game *g, Cmd c) {
             note(g, "Following Ivi's field guide");
         } else if (outside(g->p.area)) {
             bool clear = fieldPin(g) == k;
-            g->pin = clear ? 0 : -NMARKS - 1 - k;
+            pinDirection(g, clear ? 0 : -NMARKS - 1 - k);
             note(g, clear ? "Animal trail cleared" : "Following an animal trail");
         } else {
             note(g, "Find the trail outdoors");

@@ -27,7 +27,29 @@ enum { REACH_SIGHTS = (1u << (NMARKS - PASS_BOWL)) - 1 };
 static bool onNewGround(const Save *p) {
     return p->area == FIELD && !beforeSaltwake(p->x, p->z, 0);
 }
+static bool validFlags(const Save *p) {
+    if ((unsigned)p->followFlag > MAP_FLAGS + 1)
+        return false;
+    for (int i = 0; i < MAP_FLAGS; ++i) {
+        MapFlag at = p->flagsOnMap[i];
+        if (!at.set) {
+            if (p->followFlag == i + 1 || at.x || at.z)
+                return false;
+            continue;
+        }
+        if (!inCountry(at.x, at.z, 0))
+            return false;
+        for (int j = 0; j < i; j++) {
+            MapFlag q = p->flagsOnMap[j];
+            if (q.set && q.x == at.x && q.z == at.z)
+                return false;
+        }
+    }
+    return true;
+}
 bool valid(const Save *p) {
+    if (!validFlags(p))
+        return false;
     if (p->shore & ~REACH_SIGHTS)
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p))
@@ -106,7 +128,9 @@ enum {
     CONTACT_DOMAIN = 1,
     BREAKFAST = 0x20001,
     WIRE = 0x20002,
-    REACH_RECORD = 0x30001
+    REACH_RECORD = 0x30001,
+    FLAG_BASE = 0x40001,
+    FLAG_ACTIVE = 0x40010
 };
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
@@ -137,7 +161,7 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 6,
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 6 + 2 * (MAP_FLAGS + 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -237,6 +261,19 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag >= FLAG_BASE && tag < FLAG_BASE + MAP_FLAGS) {
+                int x = (int)(value & 65535) - 32768, z = (int)(value >> 16) - 32768;
+                r->p.flagsOnMap[tag - FLAG_BASE] = (MapFlag){x, z, true};
+                continue;
+            }
+            if (tag == FLAG_ACTIVE) {
+                if (value > MAP_FLAGS + 1)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.followFlag = (int)value;
+                continue;
+            }
             if (tag == REACH_RECORD) {
                 if (value & ~REACH_SIGHTS)
                     return -2;
@@ -429,6 +466,17 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.shore || onNewGround(&val->p)) {
             put(&b, REACH_RECORD);
             put(&b, val->p.shore);
+        }
+        for (int i = 0; i < MAP_FLAGS; ++i) {
+            MapFlag p = val->p.flagsOnMap[i];
+            if (!p.set)
+                continue;
+            put(&b, FLAG_BASE + i);
+            put(&b, ((uint32_t)(p.z + 32768) << 16) | (uint32_t)(p.x + 32768));
+        }
+        if (val->p.followFlag) {
+            put(&b, FLAG_ACTIVE);
+            put(&b, val->p.followFlag);
         }
     }
     put(&b, crc(&b));

@@ -1273,3 +1273,24 @@ Native Linux x86_64, offscreen SDL2 on RTX 2050 with GPU synchronization, affini
 * 46 desktop SDL2 controller replays, 271,456 frames. The final banks reloaded correctly. Compared 112 views against the full geometry reference, including 14 from Saltwake. A real 0.55 test executable protected both 0.56 banks from `saltwake`, and separately a checksum-valid test record with empty discovery bits on the new sheet. SHA256 of each bank stayed unchanged.
 * Reviewed the pass, causeway, eastern streets, loft, Daymark, headland and all three chart positions at 640×480. Split the tower's overlapping bands, moved grates forward, added distant window shapes and used the solid house walls for occlusion. The southern basin could use more vegetation along the water, and the chart needs a clearer means of finding one's own routes.
 * ARMv7 hard-float build and 20 embedded asset checks passed. QEMU produced 250 PASS records. All package checksums passed. Standalone archive SHA256 `de350cc0356cf340b6edfa8ac319631d1a01f00114eb05fa275ccdece91c0356`. No physical measurements or device installation for 0.56 during the playtest.
+
+## 0.57 · The Way Home
+
+Linux x86_64, RTX 2050, SDL2 offscreen with GPU synchronization, CPUs 0 and 2, no frame cap. These measure work without a panel wait. Times are milliseconds. Reproduce with `CPU_LIST=0,2 ROUTE=flags SYNC_GPU=1 WIDTHS=480 ./build.sh benchmark`.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [flags](../benchmarks/desktop/0.57-flags-480.csv.gz) play | 6,390 | 0.207 | 0.330 | 0.439 | 2.287 | 162.59 | 161,112 | 0.137 |
+| flags menu | 646 | 0.350 | 0.494 | 0.685 | 1.497 |  | | |
+| flags transition | 32 | 0.386 | 0.913 | 0.946 | 0.946 |  | | |
+| [saltwake](../benchmarks/desktop/0.57-saltwake-480.csv.gz) play | 8,698 | 0.193 | 0.352 | 0.700 | 2.420 | 115.76 | 161,804 | 0.106 |
+| saltwake menu | 959 | 0.171 | 0.205 | 0.511 | 2.193 |  | | |
+| saltwake transition | 37 | 0.225 | 0.714 | 0.718 | 0.718 |  | | |
+
+
+* Tested all 47 SDL controller traces for 278,525 frames, including fresh reads of the final banks. Compared 118 frames with the full-geometry renderer, six on the new walk. `./build.sh test` printed 661 PASS records including the Linux simulation, sanitizers, failure injection, migrations, gamepad, audio, graphics and data checks.
+* On `flags` a new traveler chose a spot beside the loft, saved, resumed, followed the HUD around the sealed gate to Saltwake, canceled an erasure, made and moved a second flag, then returned to the bell and recovered Orrin's objective. Inspected the screenshots and frames from a 7,069-frame, 235.63 s recording. `flagarch` took a detour through Windmere. A simulated held stick was required to return to center before changing the selected flag. The button sequence and dead zones still need a human controller pass.
+* We found 13 missing results in an initial 4,096 plans on the one-way search. Reversing the search after failure resolved the sample. `make check-map` sampled 2,048 reachable nodes, including trips to the bell, in 65,536 directed journeys. All planned segments passed a 0.49 m mounted clearance check. The largest plan had 109 of 128 possible bends. A search reached the 12,288-node limit. This checks the geography. It does not simulate every rider, wandering resident, edge case or possible coordinate.
+* The return trip hit 36 resident details and 24 scenery rows, with 212 detail builds, 176 evictions, 19 row uploads and 16 row evictions. At most one page or row uploaded per frame. Maxima were 11 details and 8 rows pending, 5,512 KiB of terrain geometry, 43,754 triangles and 56 draw calls.
+* A 0.56 west-pass fixture at 27 XP retained its original payload after migration. After a restart all four slots filled and the test rejected overlapping placements and exercised cancel and replace. The actual 9530fa5 reader protected both new flag banks and SHA256 checks confirmed that neither changed.
+* QEMU returned 258 PASS records. The hard-float ARM executable and 20 embedded assets passed inspection. The package checksum is `f37d2c3a5f4ac1265b082825263862c713150bac3f7faa8703a169539298f76d`. Reconstructed and verified the update from 0.53.1 with 41 shared controller traces.

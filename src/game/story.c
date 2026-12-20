@@ -52,7 +52,8 @@ void enter(Game *g, int area, float x, float z) {
     if (!outside(area) || runningCourse(g->p.riding))
         dismount(g);
     g->p.area = area;
-    g->pin = 0;
+    if (flagIndex(g) < 0)
+        g->pin = 0;
     g->fight = (Fight){.focus = -1};
     resetCoach(g);
     g->tile = -1;
@@ -94,7 +95,7 @@ void interact(Game *g, int i) {
         const Gate *other = gateAt(gate->other);
         Point pt = arrival(other);
         int area = sites[other->site].area;
-        int trail = fieldPin(g)>=0 || visitingSite(g)>=0 ? g->pin:0;
+        int trail = fieldPin(g) >= 0 || visitingSite(g) >= 0 || flagIndex(g) >= 0 ? g->pin : 0;
         enter(g, area, pt.x, pt.z);
         g->pin=trail;
         g->face = p->yaw = atan2f(other->dx, other->dz);

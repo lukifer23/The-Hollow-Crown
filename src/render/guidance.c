@@ -6,7 +6,7 @@ bool mapTrail(Game *g, int (*mx)(float), int (*my)(float), bool local) {
     Point a = {g->p.x, g->p.z}, b;
     float length;
     const GuidePath *t = &g->guide;
-    if (!g->opt.guide || !guideTurn(g, &b, &length) || !t->found ||
+    if ((!g->opt.guide && flagIndex(g) < 0) || !guideTurn(g, &b, &length) || !t->found ||
         (g->target >= 0 && goal(g)->site == g->target))
         return false;
     float next = 6;

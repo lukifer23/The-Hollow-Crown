@@ -301,14 +301,19 @@ static void valleyMap(Game *g) {
     const Save *p = &g->p;
     panel(17, 16, 606, 448);
     int area = chartArea(p);
-    label(41, 33, 1, GOLD, "%s", places[area].name);
+    label(41, 33, 1, GOLD, "%s", area == FIELD ? "Brindlewick" : places[area].name);
     int total = discovered(p), selected = mapLandmark(p, g->row);
     label(370, 40, 0, TEAL, "%d / %d places found", total, chartSize(area));
     rect(36, 75, 330, 330, 0x283e45, 255);
-    for (int y = -59; y <= 59; y++) {
-        int w = (int)sqrtf(59 * 59 - y * y);
-        rect(mx(-w), my(y + 25) - 1, 2 * (mx(w) - mx(0)) + 1, 3, 0x41665b, 255);
-    }
+    if (area == FIELD) {
+        // This inset and the four waypoint scales use one survey.
+        float half = 165 / 2.55f;
+        atlasWindow(36, 75, 330, -half, 25 + half, 2 * half);
+    } else
+        for (int y = -59; y <= 59; y++) {
+            int w = (int)sqrtf(59 * 59 - y * y);
+            rect(mx(-w), my(y + 25) - 1, 2 * (mx(w) - mx(0)) + 1, 3, 0x41665b, 255);
+        }
     for (int j = 0; j < grove(area)->count; j += 3) {
         Tree t = grove(area)->trees[j];
         if (t.kind == 4 || dist(t.x, t.z - 25) > 58)
@@ -317,7 +322,7 @@ static void valleyMap(Game *g) {
         rect(x - 2, y - 3, 4, 6, 0x223f3d, 150);
         rect(x - 1, y - 5, 2, 2, 0x223f3d, 150);
     }
-    for (int i = 0; i < ntrails; i++) {
+    for (int i = 0; area != FIELD && i < ntrails; i++) {
         const Trail *t = trails + i;
         if (t->area != area)
             continue;
@@ -331,15 +336,12 @@ static void valleyMap(Game *g) {
         }
     }
     if (area == FIELD) {
-        rect(46, my(31), 310, 17, 0x4294ae, 255);
-        for (int j = -31; j < 68; j++)
-            rect(mx(road(j)) - 2, my(j) - 2, 5, 4, 0xe4c48a, 255);
-        for (int j = 0; j < nhouses; j++) {
-            House h = houses[j];
-            rect(mx(h.x) - 6, my(h.z) - 5, 12, 10, 0xa3573b, 255);
-            rect(mx(h.x) - 6, my(h.z) - 5, 12, 3, 0xe9b06d, 255);
+        for (int k = 0; k < MAP_FLAGS; k++) {
+            MapFlag m = p->flagsOnMap[k];
+            if (m.set && mx(m.x) >= 41 && mx(m.x) < 344 && my(m.z) >= 94 && my(m.z) < 399)
+                flagSymbol(k, mx(m.x), my(m.z), 8);
         }
-        rect(mx(0) - 5, my(32), 11, 22, 0xf1b55e, 255);
+        rect(41, 81, 23, 25, INK, 218);
     } else if (area == WINDMERE) {
         for (int k = -18; k <= 18; k++) {
             float w = 28 * sqrtf(1 - k * k / 324.f);
@@ -417,19 +419,22 @@ static void valleyMap(Game *g) {
     } else {
         label(383, 96, 0, GOLD, g->pin ? "Pinned route"
                                           : completed(p,p->tracked) ? "Finished" : "Quest route");
-        paragraph(mapGoal(g), 383, 149, 215, CREAM);
+        int bottom = paragraph(mapGoal(g), 383, 136, 215, CREAM);
         Point pt;
         if (outside(p->area) && destination(g,&pt)) {
             if (p->area!=FIELD || dist(pt.x,pt.z-25)<61)
                 icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
-            else label(383,216,0,GOLD,"X   See goal");
+            else if (bottom < 230)
+                label(383, 229, 0, GOLD, "X   See goal");
         }
     }
     if (p->area == FIELD) {
         label(383, 260, 0, TEAL, "X   Whole valley");
         label(383, 288, 0, TEAL, "Y   People");
+        label(383, 316, 0, GOLD, "R2   Waypoints");
     }
-    label(383, 316, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
+    if (p->area != FIELD)
+        label(383, 316, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
     label(383, 342, 0, TEAL, "Up / Down");
     label(383, 368, 0, CREAM, "Browse places");
     label(-320, 420, 0, CREAM, "%s",
@@ -484,6 +489,8 @@ void drawJournal(Game *g) {
             watchMap(g);
         else if (places[g->p.area].underground || g->p.area == SCHOOLROOM)
             underMap(g);
+        else if (g->p.area == FIELD && g->desk.mode)
+            atlasView(g);
         else if (g->p.area==FIELD && g->peopleChart)
             townBook(g);
         else if (g->p.area==FIELD && g->regionChart)

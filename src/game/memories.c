@@ -217,7 +217,7 @@ static void leaf(Game *g, unsigned h) {
             g->hint=1;
             return;
         }
-        g->pin=visitingSite(g)==id?0:nlandmarks+1+id;
+        pinDirection(g, visitingSite(g) == id ? 0 : nlandmarks + 1 + id);
         g->page=PLAY;
         note(g,g->pin ? findResident(id)->goal : "Visit cleared");
         return;

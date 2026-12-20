@@ -1,5 +1,25 @@
 # A traveler's guide to Avarra
 
+## My flags
+
+From the open country of Hearthvale, including Brindlewick, the Bellcut and Saltwake, press **Select → A → R2**. On a keyboard use **Tab → E → C**. The world pauses while you plan.
+
+* **Find yourself.** Look for the white diamond. When you're looking at a faraway place it moves to the edge, with the word **You**. Press **X** to bring the map back to you. **N** is north.
+* **See more.** **L1** zooms out. **R1** zooms in. Start with all of Hearthvale, zoom in on a district, then use the two closer views to see paths and houses. The right panel shows the direction and direct distance from you to the cursor.
+* **Pick a place.** Move the left stick. Each tap on the D-pad moves one metre. A gold cross means there's a path or open ground within four metres. An orange cross means try a different spot. If the closest trail is a little way off, you can check where the flag will go before you save it.
+* **Plan the walk.** Press **A**. Look for the blue-green dots. The distance now follows the bends. Choose **Red kite**, **Blue shell**, **Amber sun** or **Lilac leaf** with **Up / Down**. **A** saves the spot and puts the flag on your compass. If the flag was in use you get one more chance to keep its old spot.
+* **Come back.** Press **R2** at the cursor for **My flags**. Pick one and press **A** to follow it. **X** lets you move it, **Y** takes it down after you confirm. **B** backs out one step. **Select** closes the map without making any pending changes.
+
+| A path by the houses | Finding a favorite spot again |
+|---|---|
+| ![A close view of the eastern shore](shots/byLoft.png) | ![Red kite saved in the first slot](shots/remembered.png) |
+
+**Lost?** At the cursor, press **Y**, look at the route and press **A**. The compass takes you back to the bell in Brindlewick. This always leaves room for four of your own flags.
+
+![The return path ends beside Orrin at the foot of the bell](shots/welcomeBell.png)
+
+Follow your own flag even with Guidance turned off. At another walking landscape the needle leads to the way back. Follow the local exit from a building. When you get close on the ground, your story takes over again. The flag stays where you put it. To end the detour early, open the map and press **A** on **Clear pin**, or choose an open story and press **X** in the journal.
+
 ## When the Wire Sang
 
 Head [south](#the-bellcut) from Brindlewick. You can follow the high path on the west side or the woods to the east. Look for a copper wire crossing the valley. Press **A** to inspect either end or the pipes below the western shelf. Press **Y** to try them and open a journal page. **B** lets you leave at any time. If you're already tracking a different story, inspect the place again and press **X**.

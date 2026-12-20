@@ -67,6 +67,14 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "score"))
         return s.area == FIELD && s.tracked == Q_SCORE && completed(&s, Q_SCORE) &&
                s.histories == 3 && s.melody == VERSES && !s.weapon && s.xp == 65 && !s.gold;
+    if (!strcmp(name, "flags")) {
+        Point home = flagPoint(&s, HOME_BELL);
+        return s.area == FIELD && !s.followFlag && s.flagsOnMap[0].set &&
+               s.flagsOnMap[0].z == -592 && !s.flagsOnMap[1].set && !s.flagsOnMap[2].set &&
+               !s.flagsOnMap[3].set && p->flagsOnMap[0].x == s.flagsOnMap[0].x && !g->pin &&
+               !s.flags && !s.xp && s.flagsOnMap[0].x == 45 &&
+               dist(s.x - home.x, s.z - home.z) < 2.4f && valid(p);
+    }
     if (!strcmp(name, "saltwake"))
         return s.area == FIELD && !s.flags && !s.placesRead && !s.cutRead && s.shore == 511 &&
                p->shore == s.shore && s.xp == 27 && dist(s.x + 3, s.z + 475) < .3f && valid(p);

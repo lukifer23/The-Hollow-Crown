@@ -76,6 +76,14 @@ void regionMap(Game *g) {
             icon(x - 10, y - 24, 20, I_BLOOM, 0xff92af);
         }
     }
+    for (int i = 0; i < MAP_FLAGS; ++i) {
+        MapFlag m = p->flagsOnMap[i];
+        if (!m.set)
+            continue;
+        int x = paperX(m.x), y = paperY(m.z);
+        if (y >= 78 && y < 410)
+            flagSymbol(i, x, y, 8);
+    }
     int x = paperX(p->x), y = paperY(p->z);
     if (!onPaper(y))
         edge(x, y, 0xffffff);
@@ -101,45 +109,54 @@ void regionMap(Game *g) {
     if (selected >= 0) {
         const Waymark *m = waymarks + selected;
         icon(paperX(m->x) - 14, fmaxf(61, paperY(m->z) - 26), 28, I_PIN, GOLD);
-        paragraph(m->name, 391, 73, 218, GOLD);
+        int last = paragraph(m->name, 391, 66, 218, GOLD);
         const char *line = inscription(p, selected);
         if (selected == LINTEL && roadOpen(p))
             line = p->towpath & ROAD_PASS
                        ? "Ride the market cart to Brindlewick. Tippet trades on the farm road."
                        : "The lamps led to an order from the palace. Why seal a river?";
-        paragraph(line, 391, 132, 218, CREAM);
-        label(391, 305, 0, TEAL, "%.0f m from here", dist(m->x - p->x, m->z - p->z));
+        last = paragraph(line, 391, last + 8, 218, CREAM);
+        if (last <= 282)
+            label(391, 284, 0, TEAL, "%.0f m from here", dist(m->x - p->x, m->z - p->z));
     } else {
-        static const char *const names[] = {
-            "Brindlewick",    "The Golden Fields", "Willowwood",     "Greywater Valley",
-            "The Ridge",      "Old King's Road",   "Sunken Orchard", "Blackroot Approach",
-            "Copper Heights", "The Bellcut",       "Wickwood",       "Gull's Back",
-            "The Salt Reach", "Saltwake"};
         Point to;
-        if (g->opt.guide && destination(g, &to)) {
+        bool routed = (g->opt.guide || flagIndex(g) >= 0) && destination(g, &to);
+        bool off = false;
+        if (routed) {
             int u = paperX(to.x), v = paperY(to.z);
-            if (onPaper(v))
-                icon(u - 14, fmaxf(61, v - 26), 28, I_PIN, TEAL);
-            else
+            if (onPaper(v)) {
+                if (dist(to.x - p->x, to.z - p->z) > 14)
+                    icon(u - 14, fmaxf(61, v - 26), 28, I_PIN, TEAL);
+            } else {
                 edge(u, v, TEAL);
-            paragraph(mapGoal(g), 391, 73, 218, GOLD);
+                off = true;
+            }
+            paragraph(mapGoal(g), 391, 69, 216, GOLD);
         } else
-            paragraph(names[districtAt(p->x, p->z)], 391, 73, 218, GOLD);
-        paragraph(
-            p->garland >= VOWS_ALIGHT
-                ? (roadOpen(p) ? "Pink dots trace the wedding post. The flower marks Mallow. Green "
-                                 "dots trace the towpath."
-                               : "Pink dots trace the wedding post. The flower marks Mallow. She "
-                                 "visits all three stops every six hours.")
-            : roadOpen(p)
-                ? "The green dots trace the lamplit towpath. It runs past the Toll House to the "
-                  "farm and the mill."
-                : "White marks your spot. Stop at places that catch your eye and press A to put "
-                  "them on your map.",
-            391, 132, 218, CREAM);
-        label(391, 305, 0, TEAL, "%.0f m from the bell", dist(p->x + 3, p->z - 1));
+            paragraph(valleyName(p->x, p->z), 391, 69, 216, GOLD);
+        if (off) {
+            bool up = paperY(to.z) < 66;
+            label(391, 132, 0, TEAL, up ? "L   North to" : "R   South to");
+            paragraph(valleyName(to.x, to.z), 391, 160, 216, CREAM);
+            label(391, 207, 0, MUTED, "%.0f m direct", dist(to.x - p->x, to.z - p->z));
+            paragraph("R2 then L for all Hearthvale.", 391, 240, 215, CREAM);
+        } else {
+            int last = paragraph(
+                p->garland >= VOWS_ALIGHT
+                    ? (roadOpen(p) ? "Pink dots show the wedding post. Green dots show the "
+                                     "towpath. Look for Mallow's flower."
+                                   : "Pink dots show the wedding post. Mallow's flower visits each "
+                                     "stop every six hours.")
+                : roadOpen(p) ? "Green dots trace the towpath past the Toll House, farm and mill."
+                              : "White marks you. Follow the gold dots. Use R2 to plan a trip or "
+                                "find the bell.",
+                391, 132, 215, CREAM);
+            if (last <= 282)
+                label(391, 284, 0, TEAL, "%.0f m from the bell", dist(p->x + 3, p->z - 1));
+        }
     }
-    label(391, 337, 0, CREAM, "X    Village map");
+    label(391, 311, 0, GOLD, "R2    Waypoints");
+    label(391, 336, 0, CREAM, "X    Village map");
     label(391, 364, 0, TEAL, "Y    People");
     label(391, 391, 0, CREAM, "Up / Down    Browse");
     label(-320, 426, 0, GOLD, "%s",

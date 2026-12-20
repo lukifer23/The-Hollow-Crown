@@ -452,8 +452,18 @@ typedef struct {
     int count, next, area, site, pin, planned, explored;
     bool riding, found;
 } GuidePath;
+enum { ATLAS_CLOSED, MOVE_CURSOR, SET_FLAG, LIST_FLAGS, ERASE_FLAG, BELL_ROUTE, REPLACE_FLAG };
+typedef struct {
+    Point cursor, proposed;
+    int mode, zoom, slot, moving, steps, touching;
+    bool clear, adjusted;
+    GuidePath trial;
+    float distance;
+} MapDesk;
+
 typedef struct {
     GuidePath guide;
+    MapDesk desk;
     SchoolView school;
     Locomotion gait;
     Neighbor folk[RESIDENTS];
@@ -516,6 +526,22 @@ typedef struct {
     int slotState[3], slotLevel[3], slotArea[3];
     char msg[160];
 } Game;
+// Personal routes occupy a range beyond the discovery and wildlife pins.
+enum { PERSONAL = -2048, HOME_BELL = MAP_FLAGS };
+static inline int flagIndex(const Game *g) {
+    int k = PERSONAL - g->pin;
+    return (unsigned)k <= HOME_BELL ? k : -1;
+}
+void pinDirection(Game *g, int pin);
+const char *flagName(int k);
+const char *valleyName(float x, float z);
+Point flagPoint(const Save *p, int k);
+bool flagLanding(Point want, Point *landing);
+void previewTrail(const Game *g, GuidePath *trail, Point to);
+void atlasOpen(Game *g);
+void atlasInput(Game *g, Cmd c);
+void reachFlag(Game *g);
+
 #include "items.h"
 typedef struct {
     unsigned flag;

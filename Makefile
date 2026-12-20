@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
@@ -93,9 +93,9 @@ build/survey: $(call native,src/game/region.c src/game/rails.c src/game/world.c 
 # any terrain. Keep paint and texture timestamps when its output agrees.
 build/survey.txt $(patsubst build/%.bin,build/survey-%.txt,$(COUNTRY_MAPS)): build/survey
 	$(call update_if_changed,$< $(patsubst build/survey-%.txt,%,$(filter build/survey-%.txt,$@)))
-build/village.png: tools/paint.py build/survey.txt
+build/village.png: tools/paint.py tools/lanes.py build/survey.txt
 	python3 tools/paint.py
-build/chart.bin: tools/atlas.py build/fields.bin build/bellcut.bin build/reach.bin
+build/chart.bin: tools/atlas.py tools/lanes.py build/survey.txt build/fields.bin build/bellcut.bin build/reach.bin
 	python3 tools/atlas.py
 build/valley.bin build/fields.bin build/bellcut.bin build/reach.bin build/grain.bin &: tools/fields.py tools/mipmaps.py tools/region.py tools/bellcut.py content/hearthvale.json build/village.png
 	python3 tools/fields.py
@@ -229,6 +229,8 @@ package: tekko trace
 	bash tools/package.sh
 endurance: desktop headless build/sanitize
 	python3 tools/endurance.py
+check-map: headless
+	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/adventure", d.name, "mapsurvey"], check=True)'
 check-routes: desktop trace
 	bash tests/replays.sh
 benchmark: desktop trace
@@ -241,4 +243,4 @@ clean:
 	rm -f build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
 	rm -f build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
-.PHONY: check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour
+.PHONY: check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

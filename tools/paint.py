@@ -1,6 +1,7 @@
 """Paint Hearthvale at eight texels per metre using the simulation's survey."""
 import math
 from pathlib import Path
+from lanes import paths
 from random import Random
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -84,18 +85,6 @@ for i in range(1420):
 
 # Local paths into the forge, cottage, inn and farmyard; long meadow walks
 # follow the lamp and the ruined tower. The broad road follows the C curve.
-paths=[
-    [(-1,-15.7),(2,-15.9),(5,-16.9),(8,-16.9),(10,-15)],
-    [(-1.1,-12),(-4,-12.5),(-6,-13.9),(-9,-13.1)],
-    [(-1.4,-8),(2,-8.6),(5,-8.25),(8,-7.8)],
-    [(1,1),(4,1),(6,.4),(9,.3),(12,3)],
-    [(0,-2),(-4,-1.5),(-7,-.7),(-10,.46),(-12,2)],
-    [(0,7),(-4,8.6),(-7,10.5),(-7,13.5)],
-    [(0,12),(3.6,13.5),(8.4,12.9),(12,12.6),(17,14.1)],
-    [(0,19),(-4,20),(-5.4,22),(-6,24.6)],
-    [(-4,20),(-7,20),(-10,21),(-14,18),(-17,17),(-20.8,18.9)],
-    [(2.5,40),(-2,40.5),(-6,41.6),(-9,42)]
-]
 for path in paths:
     strip(path,.96,(177,166,86,160))
     strip(path,.66,(205,170,113,220))

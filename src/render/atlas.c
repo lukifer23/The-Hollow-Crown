@@ -1,0 +1,356 @@
+#include <stdlib.h>
+#include "interface.h"
+
+// Reuse one baked chart at four scales. Metres increase north in the game
+// and pixels increase down the display. Project every layer through the
+// same transform, including the trail and the crosshair near the edge.
+typedef struct {
+    float left, top, size, scale;
+} Viewport;
+
+static int east(Viewport v, float x) {
+    return 28 + (int)roundf((x - v.left) * v.scale);
+}
+static int north(Viewport v, float z) {
+    return 61 + (int)roundf((v.top - z) * v.scale);
+}
+static bool inside(int x, int y, int margin) {
+    return x >= 28 + margin && x < 380 - margin && y >= 61 + margin && y < 413 - margin;
+}
+static const Color ink[MAP_FLAGS] = {0xff846c, 0x74dfff, 0xffda68, 0xe4a3ff};
+
+// The four colored pennants also differ in silhouette. Draw the pole
+// to the actual location. Let the bright tip stand clear of a road.
+void flagSymbol(int k, int x, int y, int r) {
+    int h = 2 * r;
+    rect(x - 2, y - h, 5, h + 3, INK, 250);
+    rect(x - 1, y - h + 1, 2, h, CREAM, 255);
+    for (int i = 0; i < r + 2; i++) {
+        int tail = abs(r / 2 - i);
+        int width = (int)(r * 1.48f);
+        if (k == 0)
+            width -= tail * 2;
+        if (k == 1)
+            width -= r / 2 - tail;
+        if (k == 2)
+            width -= i / 2;
+        if (k == 3)
+            width -= tail;
+        rect(x + 1, y - h + i, width + 2, 1, INK, 255);
+        if (i > 0 && i <= r)
+            rect(x + 1, y - h + i, width, 1, ink[k], 255);
+    }
+}
+static void ringAt(int x, int y, Color c) {
+    for (int d = -1; d <= 1; d += 2) {
+        rect(x + 9 * d - 6, y - 2, 13, 5, INK, 237);
+        rect(x + 9 * d - 4, y - 1, 9, 2, c, 255);
+        rect(x - 2, y + 9 * d - 6, 5, 13, INK, 237);
+        rect(x - 1, y + 9 * d - 4, 2, 9, c, 255);
+    }
+    rect(x - 2, y - 2, 5, 5, INK, 255);
+    rect(x - 1, y - 1, 3, 3, c, 255);
+}
+
+static bool lineOfTravel(Viewport v, Point start, const GuidePath *trail) {
+    if (!trail->found)
+        return false;
+    bool drawn = false;
+    float next = 4;
+    for (int k = trail->next; k < trail->count; ++k) {
+        Point end = trail->bends[k];
+        float dx = (end.x - start.x) * v.scale, dy = (start.z - end.z) * v.scale;
+        float length = dist(dx, dy);
+        float x = east(v, start.x), y = north(v, start.z);
+        while (next < length) {
+            int u = roundf(x + dx * next / length), w = roundf(y + dy * next / length);
+            if (inside(u, w, 3)) {
+                drawn = true;
+                rect(u - 3, w - 3, 6, 6, INK, 211);
+                rect(u - 2, w - 2, 4, 4, TEAL, 255);
+            }
+            next += 8;
+        }
+        next -= length;
+        start = end;
+    }
+    return drawn;
+}
+
+static void mapName(Viewport v, int x, float z, const char *name, Color tint) {
+    int y = north(v, z);
+    int w = textWidth(name, 0) + 10;
+    if (y < 76 || y > 394 || x < 29 || x + w > 379)
+        return;
+    rect(x, y - 12, w, 25, INK, 221);
+    label(x + 5, y - 12, 0, tint, "%s", name);
+}
+static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
+    const Save *p = &g->p;
+    int bx = east(v, -3), by = north(v, 1);
+    if (inside(bx, by, 13)) {
+        rect(bx - 12, by - 12, 24, 24, INK, 220);
+        icon(bx - 11, by - 11, 22, I_BELL, GOLD);
+    }
+    for (int i = 0; i < NMARKS; ++i) {
+        if (!seenPlace(p, i))
+            continue;
+        int x = east(v, waymarks[i].x), y = north(v, waymarks[i].z);
+        if (!inside(x, y, 5))
+            continue;
+        rect(x - 4, y - 4, 9, 9, INK, 248);
+        rect(x - 2, y - 2, 5, 5, GOLD, 255);
+    }
+    if (g->desk.zoom >= 2) {
+        for (int i = 0; i < nlandmarks; i++) {
+            if (!visibleMark(p, i))
+                continue;
+            const Site *s = &sites[landmarks[i].site];
+            int x = east(v, s->x), y = north(v, s->z);
+            if (!inside(x, y, 5))
+                continue;
+            rect(x - 4, y - 4, 9, 9, INK, 248);
+            rect(x - 2, y - 2, 5, 5, GOLD, 255);
+        }
+    }
+    if (g->desk.zoom == 0) {
+        mapName(v, 34, 155, "Ridge", CREAM);
+        mapName(v, 229, -4, "Brindlewick", GOLD);
+        mapName(v, 34, -336, "Bellcut", CREAM);
+        mapName(v, 255, -587, "Saltwake", CREAM);
+    } else if (g->desk.zoom == 1) {
+        mapName(v, 221, -4, "Brindlewick", GOLD);
+        mapName(v, 79, -336, "Bellcut", CREAM);
+        mapName(v, 260, -589, "Saltwake", CREAM);
+    }
+    if (g->desk.mode == MOVE_CURSOR && (g->opt.guide || flagIndex(g) >= 0)) {
+        Point to;
+        if (destination(g, &to)) {
+            int x = east(v, to.x), y = north(v, to.z);
+            if (inside(x, y - 11, 15) && dist(to.x - p->x, to.z - p->z) * v.scale > 13) {
+                icon(x - 14, y - 26, 28, I_PIN, INK);
+                icon(x - 12, y - 24, 24, I_PIN, TEAL);
+            }
+        }
+    }
+    // Edge diamond points toward the player even on a close-up of
+    // the opposite shore. Keep the cursor inside the chart at all times.
+    int x = east(v, p->x), y = north(v, p->z);
+    bool present = inside(x, y, 10);
+    if (!present) {
+        float dx = x - 204.f, dy = y - 237.f;
+        float s = 164.f / fmaxf(fabsf(dx), fabsf(dy));
+        x = roundf(204 + s * dx);
+        y = roundf(237 + s * dy);
+    }
+    for (int i = -9; i <= 9; ++i) {
+        int w = 9 - abs(i);
+        rect(x - w, y + i, 2 * w + 1, 1, INK, 255);
+        if (w >= 3)
+            rect(x - w + 3, y + i, 2 * w - 5, 1, 0xffffff, 255);
+    }
+    if (!present || (dist(focus.x - p->x, focus.z - p->z) * v.scale > 67 && g->desk.zoom > 1)) {
+        int lx = x > 208 ? x - 46 : x + 11;
+        int ty = clamp(y - 12, 63, 385);
+        rect(lx, ty, 37, 25, INK, 236);
+        label(lx + 1, ty, 0, CREAM, "You");
+    }
+    for (int i = 0; i < MAP_FLAGS; i++) {
+        MapFlag m = p->flagsOnMap[i];
+        int u = east(v, m.x), w = north(v, m.z);
+        if (m.set && inside(u, w, 18))
+            flagSymbol(i, u, w, 8);
+    }
+    int cx = east(v, focus.x), cy = north(v, focus.z);
+    const MapDesk *d = &g->desk;
+    Color tint = d->mode == MOVE_CURSOR  ? (d->clear ? GOLD : RUST)
+                 : d->mode == BELL_ROUTE ? GOLD
+                                         : ink[d->slot];
+    ringAt(cx, cy, tint);
+}
+
+static const char *bearing(Point a, Point b) {
+    static const char *const octants[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+    int oct = (int)roundf(atan2f(b.x - a.x, b.z - a.z) * 4 / PI);
+    return octants[(oct + 8) % 8];
+}
+
+static void choices(const Game *g) {
+    const MapDesk *d = &g->desk;
+    for (int i = 0; i < MAP_FLAGS; ++i) {
+        int y = 177 + i * 39;
+        bool chosen = d->slot == i;
+        if (chosen)
+            rect(390, y - 4, 217, 33, SELECTED, 252);
+        flagSymbol(i, 399, y + 22, 11);
+        label(425, y, 0, chosen ? CREAM : MUTED, "%s", flagName(i));
+        if (g->p.flagsOnMap[i].set)
+            icon(578, y + 1, 22, flagIndex(g) == i ? I_COMPASS : I_PIN, ink[i]);
+    }
+}
+
+static void help(const Game *g, Point at, Point here, bool dots) {
+    const MapDesk *d = &g->desk;
+    int k = d->slot;
+    bool saved = g->p.flagsOnMap[k].set;
+    float r = dist(here.x - at.x, here.z - at.z);
+    const char *area = valleyName(at.x, at.z);
+    const char *back = "B   Map";
+    const char *action = "A   Place a flag";
+    int mode = d->mode;
+    const char *length = d->trial.found ? "%.0f m on foot" : "%.0f m direct";
+    if (mode == MOVE_CURSOR) {
+        label(391, 65, 0, GOLD, "%s", area);
+        if (r < 1.5f)
+            label(391, 94, 0, CREAM, "You are here");
+        else
+            label(391, 94, 0, CREAM, "%.0f m %s of you", r, bearing(here, at));
+        bool on = d->touching >= 0 && d->touching != d->moving;
+        if (on && d->moving >= 0) {
+            label(391, 133, 0, RUST, "Flag already here");
+            action = "Move a little farther";
+        } else if (on) {
+            label(391, 133, 0, ink[d->touching], "%s", flagName(d->touching));
+            action = "A   View flag";
+        } else if (!d->clear) {
+            paragraph("Choose a path or open ground.", 391, 133, 215, RUST);
+            action = "Move to dry land";
+        } else if (d->adjusted) {
+            float step = dist(at.x - d->proposed.x, at.z - d->proposed.z);
+            label(391, 133, 0, TEAL, "Path %.0f m away", step);
+            action = "A   See nearby spot";
+        } else
+            label(391, 133, 0, TEAL, "Clear ground");
+        if (d->moving >= 0) {
+            label(391, 189, 0, ink[d->moving], "Moving %s", flagName(d->moving));
+            back = "B   Cancel";
+        } else {
+            const char *near = NULL;
+            float best = 10;
+            for (int i = 0; i < NMARKS; i++)
+                if (seenPlace(&g->p, i)) {
+                    float distance = dist(at.x - waymarks[i].x, at.z - waymarks[i].z);
+                    if (distance < best) {
+                        best = distance;
+                        near = waymarks[i].name;
+                    }
+                }
+            if (d->zoom >= 2) {
+                best = fminf(best, 6);
+                for (int i = 0; i < nlandmarks; i++) {
+                    if (!visibleMark(&g->p, i))
+                        continue;
+                    const Site *s = &sites[landmarks[i].site];
+                    float distance = dist(at.x - s->x, at.z - s->z);
+                    if (distance < best) {
+                        best = distance;
+                        near = landmarks[i].name;
+                    }
+                }
+            }
+            if (near)
+                paragraph(near, 391, 186, 214, CREAM);
+            else if (dots)
+                label(391, 193, 0, TEAL, "Dots    Your route");
+            else
+                label(391, 193, 0, MUTED, "White    You");
+        }
+        label(391, 254, 0, CREAM, "Stick    Move");
+        label(391, 282, 0, CREAM, "D-pad    Nudge");
+        label(391, 310, 0, CREAM, "X    Find me");
+        if (d->moving < 0) {
+            label(391, 343, 0, GOLD, "Y    Back to the bell");
+            label(391, 375, 0, TEAL, "R2    My flags");
+        }
+    } else if (mode == BELL_ROUTE) {
+        label(391, 66, 0, GOLD, "Brindlewick bell");
+        label(391, 103, 0, TEAL, length, d->trial.found ? d->distance : r);
+        paragraph("Follow the compass home. Your four flags and your story stay in place.", 391,
+                  156, 213, CREAM);
+        paragraph("The white diamond shows where you are.", 391, 313, 213, MUTED);
+        action = "A   Guide me home";
+        back = "B   Cancel";
+    } else if (mode == ERASE_FLAG || mode == REPLACE_FLAG) {
+        bool erase = mode == ERASE_FLAG;
+        MapFlag m = g->p.flagsOnMap[k];
+        label(391, 65, 0, ink[k], "%s", flagName(k));
+        label(391, 110, 0, GOLD, erase ? "Take it down?" : "Replace this flag?");
+        char ask[150];
+        if (erase)
+            snprintf(ask, sizeof ask, "Remove the flag at %s? You keep all your discoveries.",
+                     valleyName(m.x, m.z));
+        else
+            snprintf(ask, sizeof ask, "Your old spot at %s will be lost. Put the flag at %s?",
+                     valleyName(m.x, m.z), area);
+        paragraph(ask, 391, 157, 213, CREAM);
+        action = erase ? "A   Remove" : "A   Replace";
+        back = "B   Keep it";
+    } else {
+        bool list = mode == LIST_FLAGS;
+        if (list && !saved) {
+            label(391, 67, 0, TEAL, "Unused flag");
+            paragraph("Pick a spot for it on the map.", 391, 101, 212, CREAM);
+        } else {
+            label(391, 67, 0, GOLD, "%s", area);
+            label(391, 97, 0, TEAL, length, d->trial.found ? d->distance : r);
+            if (d->moving < 0)
+                label(391, 132, 0, MUTED, "Up / Down    Choose");
+        }
+        choices(g);
+        if (list) {
+            if (saved) {
+                label(391, 345, 0, CREAM, "X   Move flag");
+                label(391, 375, 0, RUST, "Y   Remove flag");
+            }
+            action = saved ? "A   Guide me there" : "A   Pick a spot";
+            back = "B   Cursor";
+        } else {
+            if (!saved)
+                label(391, 351, 0, TEAL, "Unused flag");
+            else if (d->moving < 0)
+                label(391, 351, 0, RUST, "Already in use");
+            else
+                label(391, 351, 0, TEAL, "Keep this new spot?");
+            action = saved && d->moving < 0 ? "A   Replace..." : "A   Save and follow";
+            back = "B   Go back";
+        }
+    }
+    label(-320, 427, 0, GOLD, "%s      L / R   Zoom      %s", action, back);
+}
+
+void atlasView(Game *g) {
+    const MapDesk *d = &g->desk;
+    Point here = {g->p.x, g->p.z};
+    bool preview =
+        d->mode != MOVE_CURSOR && !(d->mode == LIST_FLAGS && !g->p.flagsOnMap[d->slot].set);
+    Point q = preview ? d->proposed : d->cursor;
+    const float sizes[] = {1152, 512, 256, 128};
+    float span = sizes[d->zoom], margin = span * .068f;
+    float west = -COUNTRY_SIDE * FIELD_CELL, top = HEART_Z - west;
+    float left =
+        span > 512 ? -span * .5f : clamp(q.x - span * .5f, west - margin, -west - span + margin);
+    float high = d->zoom ? clamp(q.z + span * .5f, SOUTH_ORIGIN + span - margin, top + margin)
+                         : (top + SOUTH_ORIGIN + span) * .5f;
+    Viewport v = {left, high, span, 352 / span};
+    panel(15, 11, 610, 456);
+    label(33, 19, 1, GOLD, "Waypoints");
+    if (d->zoom)
+        label(203, 27, 0, CREAM, "%.0f m across", span);
+    else
+        label(203, 27, 0, CREAM, "All Hearthvale");
+    int used = 0;
+    for (int i = 0; i < MAP_FLAGS; ++i)
+        used += g->p.flagsOnMap[i].set;
+    label(391, 27, 0, TEAL, "%d / %d flags saved", used, MAP_FLAGS);
+    atlasWindow(28, 61, 352, left, high, span);
+    int nx = east(v, q.x) < 78 && north(v, q.z) < 122 ? 344 : 34;
+    rect(nx, 68, 24, 26, INK, 224);
+    label(nx + 5, 68, 0, CREAM, "N");
+    bool dots = false;
+    if (preview)
+        dots = lineOfTravel(v, here, &d->trial);
+    else if ((g->opt.guide || flagIndex(g) >= 0) && g->guide.found && g->guide.pin == g->pin)
+        dots = lineOfTravel(v, here, &g->guide);
+    landmarksOnPaper(g, v, q);
+    help(g, q, here, dots);
+}

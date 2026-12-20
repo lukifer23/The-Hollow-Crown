@@ -5,6 +5,8 @@
 const char *mapGoal(const Game *g) {
     const Task *t = goal(g);
     if (t->site == -4) {
+        if (flagIndex(g) >= 0)
+            return flagName(flagIndex(g));
         if (g->pin > 0 && g->pin <= nlandmarks)
             return landmarks[g->pin - 1].name;
         if (g->pin < 0 && g->pin >= -NMARKS)

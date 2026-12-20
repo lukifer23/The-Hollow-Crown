@@ -5,6 +5,7 @@ from random import Random
 from PIL import Image, ImageDraw, ImageFilter
 
 from region import CZ, load
+from lanes import paths
 from bellcut import boundary
 
 region = load()
@@ -53,7 +54,22 @@ def stroke(points, tones):
 
 for name,w,pts in region.doc["roads"]:
     stroke(pts, [(round(3*w)+2,"#44394791"),(round(3*w),"#f2cc86cc")])
-stroke([(0,-35),(0,30),(6,52),(7,66)],[(6,"#ffcd89")])
+# The village footprint moves with the real houses, paths, central curve
+# and east/west trail. No stand-in symbols at approximate addresses.
+houses,road=[],[]
+for record in (out/"survey.txt").read_text().splitlines():
+    kind,*fields=record.split()
+    if kind=="H":
+        houses.append(tuple(map(float,fields)))
+    if kind=="R":
+        road.append(tuple(map(float,fields)))
+    if kind=="P":
+        radius,*points=map(float,fields)
+        stroke(list(zip(points[::2],points[1::2])),[(round(2.75*radius),"#e7bd84c2")])
+assert houses and len(road)>1
+for path in paths:
+    stroke(path, [(2,"#f2cc86bd")])
+stroke(road,[(5,"#ffcd89")])
 stroke(region.doc["river"],[(15,"#efe3a0cb"),(11,"#4dadc1"),(6,"#326c93")])
 for d,col in [(33,"#efe6bd"),(31,"#4bb3bb"),(27,"#357399")]:
     ink.ellipse((uv(-166-d,12+d/1.29),uv(-166+d,12-d/1.29)),col)
@@ -68,11 +84,15 @@ for j in range(500):
     u,v=uv(x,z)
     ink.polygon([(u,v-9),(u-5,v+5),(u+5,v+5)],"#12374599")
     ink.polygon([(u,v-9),(u-4,v+3),(u,v+2)],"#8bb980a4")
-for x,z in [(-11,9),(9,7),(-10,-9),(11,-9),(-19,-1),(18,13)]:
-    u,v=uv(x,z)
-    ink.rectangle((u-5,v-5,u+5,v+5),"#593b47")
-    ink.rectangle((u-4,v-4,u+4,v+2),"#d46745")
-    ink.line((u-4,v-3,u+3,v-3),"#ffd482",2)
+def roof(x,z,w,d,c):
+    a,b=uv(x-w,z+d)
+    u,v=uv(x+w,z-d)
+    ink.rectangle((a,b,u,v),"#422c3b")
+    ink.rectangle((a+1,b+1,u-1,v-1),c)
+    ink.line((a+1,b+1,u-1,b+1),"#ffd482",1)
+
+for x,z,w,d,h in houses:
+    roof(x,z,w,d,"#d46745")
 for i in range(330):
     x,z=rng.uniform(32,108),rng.uniform(-418,-255)
     if boundary(x,z)>-7 or region.verge(x,z)<4:
@@ -82,10 +102,8 @@ for i in range(330):
     ink.polygon([(u,v-10),(u-4,v+3),(u,v+2)],"#88b997cb")
 for x,z,w,d,h,k in region.doc["salt_houses"] + [
         p[3:7]+[0,0] for p in region.doc["places"] if p[2] in ("court","loft","pan")]:
-    u,v=uv(x,z)
-    ink.rectangle((u-4,v-4,u+4,v+4),"#373044")
-    ink.rectangle((u-3,v-3,u+3,v+3),"#6cd0c4" if k!=2 else "#da6d4e")
-    ink.line((u-3,v-3,u+2,v-3),"#ffeca0",1)
-paper=paper.resize((352,704), Image.Resampling.LANCZOS)
+    roof(x,z,w,d,"#6cd0c4" if k!=2 else "#da6d4e")
+# Keep the native chart bake for the detailed 256 m window. One image
+# feeds the valley sheets, overview and zoomed-in collection of flags.
 paper.save(out/"chart.png")
 (out/"chart.bin").write_bytes(paper.tobytes())

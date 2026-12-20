@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.56 · The Salt Reach**
+**Preview 0.57 · The Way Home**
+
+Found a quiet spot you want to visit again? Leave a flag there. Each traveler can keep four favorite places. See the [waypoint guide](docs/TRAVELERS_GUIDE.md#my-flags).
+
+In Hearthvale, press **Select → A → R2** to open the map cursor. **L1** zooms out to show the whole trip. Move the stick, press **A** to preview the walk, then **A** to save and follow. **Y → A** at the cursor points you home to Brindlewick’s bell at any time. Watch the needle turn as you approach a bridge. When you arrive, your old quest takes over.
+
+| The village streets | From Brindlewick to the coast |
+|---|---|
+| ![Nine homes and the bridge on the surveyed village inset](docs/shots/villagePaper.png) | ![A 595 m walk to the red kite flag at Saltwake](docs/shots/walkPreview.png) |
+
+## South of the wedding tree
 
 Take the little road east of the sealed gate. Beyond the pass, the white pans of [Saltwake](docs/TRAVELERS_GUIDE.md#saltwake) reflect the daylight. Walk across the Stitch to the lamp makers' roofs, climb the western headland or follow the striped tower to the end of the spit.
 
@@ -64,6 +74,9 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | Story so far | Start, then Y | Escape, then Space |
+| Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
+| Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |
+| Return to the bell from the cursor | Y, A | Space, E |
 
 Pressing Start and Select together can close the game on goodluckOS. Pause to choose Shoulder or First person, adjust assistance or check the controller.
 
@@ -71,7 +84,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.56 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.57 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -84,7 +97,7 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 ![An overlook above Brindlewick](docs/shots/overlook.png)
 
-[Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/valley.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
+[Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/walkPreview.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
 Hearthvale spans 504 m east to west and about 1,010 m north to south at its widest points. There are 39 places to record and 5.21 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
@@ -92,9 +105,10 @@ Hearthvale spans 504 m east to west and about 1,010 m north to south at its wide
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
-./build.sh check-routes       # Run 46 controller traces and verify saves
+./build.sh check-routes       # Render all controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
-ROUTE=line WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+make check-map                # Probe 65,536 routes with riding clearance
+ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required
 ```
 

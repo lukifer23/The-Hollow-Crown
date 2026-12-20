@@ -699,3 +699,28 @@ assert pixels_in(coast["turnGlass"],(124,55,481,340),lambda r,g,b:r>165 and r>1.
 assert pixels_in(coast["windows"],(110,115,451,383),lambda r,g,b:r>198 and g>143 and b<136)>1800
 assert pixels_in(coast["wholeCoast"],(107,283,300,409),azure)>510
 print("PASS Saltwake, loft, Daymark, tidal chart and three survey submissions")
+
+# A route must be visible on the whole chart both during placement and
+# after Continue. Keep the exact cursor and pennant inks at native size.
+atlas=capture(("villagePaper","tallMap","noWater","byLoft","walkPreview","southBeyond",
+               "wholeJourney","remembered","eraseAsk","homewardCompass","welcomeBell"),
+              route="build/flags.txt", index="build/flags-points.txt",verify=True,
+              metrics=lambda f:check_stream(f,7))
+def spots(name,ink,box=(28,61,380,413)):
+    return sum(n for n,c in atlas[name].crop(box).convert("RGB").getcolors(640*480)
+               if c == tuple(bytes.fromhex(ink)))
+assert spots("villagePaper","d46745")>850
+assert spots("noWater","ff976c")>=65 and spots("noWater","35799c")>2600
+assert spots("byLoft","ffcc69")>=65 and spots("byLoft","6cd0c4")>860
+assert spots("tallMap","ff846c")==0
+for k in ("wholeJourney","walkPreview","homewardCompass"):
+    assert spots(k,"81e6d3")>235 and spots(k,"ff846c")>40, k
+assert spots("southBeyond","81e6d3")>=40
+assert spots("remembered","ff846c")>85
+assert spots("eraseAsk","ff846c",(390,61,607,411))>160
+# Arriving returns the needle to Orrin (off to the right, gold).
+# The save acknowledgement is teal at the foot of the screen.
+assert spots("welcomeBell","ffcc69",(532,9,626,54))>150
+assert spots("welcomeBell","ffcc69",(183,110,463,156))>360
+assert spots("welcomeBell","81e6d3",(536,378,624,409))>130
+print("PASS Brindlewick footprints, salt roofs, wet cursor, preview and restored trail, south arrow and bell arrival")

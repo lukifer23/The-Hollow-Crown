@@ -428,3 +428,11 @@ You can reach this bed by following the parallel tracks downhill. Tip the camera
 | ![Green ring on the runners](shots/runner.png) | ![Reading the singers' hollow entry](shots/scrollSouth.png) |
 
 `ROUTE=bellcut ./build.sh capture` records a complete walking trip from the title screen with six reading pauses. The route uses the ordinary save and continue controls at the spool, the salt gate and on returning to town. The 0.52 film runs 5 minutes 35 seconds at 640×480. No camera cuts or developer travel commands.
+
+## From the bell to the brine
+
+Run `ROUTE=flags ./build.sh capture` to record a first trip through the three sheets of Hearthvale. The simulated stick turns toward each bend supplied by the same needle as the HUD. There are no location jumps. The 0.57 journey includes title, save and continue screens, map previews, an edit and a return to town. It takes just under four minutes.
+
+| The walk out | The last few steps home |
+|---|---|
+| ![Previewing a flag in Saltwake](shots/walkPreview.png) | ![The traveler's story resumes beside the bell](shots/welcomeBell.png) |

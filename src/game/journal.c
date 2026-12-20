@@ -81,7 +81,7 @@ const Task *questStep(const Game *g, int quest) {
 
 void trackQuest(Game *g, int id) {
     g->p.tracked = id;
-    g->pin = 0;
+    pinDirection(g, 0);
 }
 // Walking under an arch or catching a petal can reveal a story without
 // agreeing to follow it. Even a return to Orrin is a real destination.
@@ -116,6 +116,8 @@ const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
+    if (flagIndex(g) >= 0 && outside(g->p.area))
+        return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
     int trail=fieldPin(g);
     if (g->p.riding && (trail >= 0 || (!g->pin && g->p.tracked == Q_WILD))) {
         int k = trail >= 0 ? trail : unseenKind(&g->p);
@@ -461,6 +463,12 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         if(crossing) guideCrossing(p,to);
         return true;
     }
+    if (id == -4 && flagIndex(g) >= 0 && p->area == FIELD) {
+        *to = flagPoint(p, flagIndex(g));
+        if (crossing)
+            guideCrossing(p, to);
+        return true;
+    }
     if (id == -4 && (g->pin == 0 || g->pin > nlandmarks || g->pin < -NMARKS ||
                      (g->pin < 0 && p->area != FIELD)))
         return false;
@@ -601,6 +609,7 @@ int mapLandmark(const Save *p, int row) {
 void journalInput(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (h & SELECT) {
+        g->desk.mode = ATLAS_CLOSED;
         g->page = PLAY;
         return;
     }
@@ -610,6 +619,14 @@ void journalInput(Game *g, Cmd c) {
     }
     int d = !!(h & DOWN) - !!(h & UP);
     if (g->page == MAP) {
+        if (g->p.area == FIELD && g->desk.mode) {
+            atlasInput(g, c);
+            return;
+        }
+        if (g->p.area == FIELD && !g->peopleChart && (h & SHOT) && !(h & B)) {
+            atlasOpen(g);
+            return;
+        }
         if (g->p.area == KITE_SEA) {
             g->row = (g->row + d + PERCHES) % PERCHES;
             if (h & B) {
@@ -645,7 +662,7 @@ void journalInput(Game *g, Cmd c) {
                 g->row=0;
             } else if (h&A) {
                 int id=residentAt(&g->p,g->row);
-                g->pin=nlandmarks+1+id;
+                pinDirection(g, nlandmarks + 1 + id);
                 g->page=PLAY;
                 note(g,findResident(id)->goal);
             }
@@ -674,7 +691,7 @@ void journalInput(Game *g, Cmd c) {
                 g->page=BOOK;
                 g->row=g->p.tracked;
             } else if(h&A) {
-                g->pin=-1-markedPlace(&g->p,g->row);
+                pinDirection(g, -1 - markedPlace(&g->p, g->row));
                 g->page=PLAY;
             }
             return;
@@ -685,7 +702,7 @@ void journalInput(Game *g, Cmd c) {
             g->page = BOOK;
             g->row = g->p.tracked;
         } else if (h & A) {
-            g->pin = mapLandmark(&g->p, g->row) + 1;
+            pinDirection(g, mapLandmark(&g->p, g->row) + 1);
             g->page = PLAY;
         }
         return;
@@ -754,12 +771,17 @@ void journalInput(Game *g, Cmd c) {
         // live destination or reinstate an already-delivered Fox task.
         if ((h & (X | A)) && !completed(&g->p, g->row)) {
             bool changed = g->p.tracked != g->row;
-            trackQuest(g, g->row);
-            if (changed)
-                g->save = 1;
+            // Reopening the map on the current page is a read. X is the
+            // explicit request to leave a personal route and follow a quest.
+            if (changed || (h & X)) {
+                trackQuest(g, g->row);
+                if (changed)
+                    g->save = 1;
+            }
         }
         if (h & A) {
             g->page = MAP;
+            g->desk.mode = ATLAS_CLOSED;
             g->peopleChart=false;
             g->chartPan=0;
             g->regionChart=g->p.area==FIELD && dist(g->p.x,g->p.z-25)>58;

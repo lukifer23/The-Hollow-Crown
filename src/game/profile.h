@@ -4,7 +4,11 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 18 };
+enum { CONTACTS = 18, MAP_FLAGS = 4 };
+typedef struct {
+    int16_t x, z;
+    bool set;
+} MapFlag;
 enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 };
 // clang-format off
 #define FIELDS(F)      \
@@ -157,6 +161,8 @@ typedef struct {
     uint32_t conversations[CONTACTS];
     int breakfast, line;
     unsigned shore;
+    MapFlag flagsOnMap[MAP_FLAGS];
+    int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance
 } Save;
 typedef struct {
     SETS(DECLARE_VALUE)

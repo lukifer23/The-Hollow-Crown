@@ -331,6 +331,7 @@ void twoRivers(void);
 void reachChecks(void);
 static void unit(void) {
     walkingChecks();
+    mapSurvey(false);
     regionalChecks();
     millChecks();
     fleetChecks();
@@ -543,6 +544,14 @@ int main(int argc, char **argv) {
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
         visitorsWalk();
+    else if (!strcmp(argv[2], "mapsurvey"))
+        mapSurvey(true);
+    else if (!strcmp(argv[2], "flagarch"))
+        otherSide();
+    else if (!strcmp(argv[2], "before_flags") || !strcmp(argv[2], "after_flags"))
+        flagHistory(!strcmp(argv[2], "after_flags"));
+    else if (!strcmp(argv[2], "flags"))
+        flagsWalk();
     else if (!strcmp(argv[2], "saltwake"))
         saltwalk();
     else if (!strcmp(argv[2], "bellcut"))

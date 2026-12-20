@@ -37,6 +37,7 @@ void windLift(Game *g, Cmd c) {
 
 Save safeProfile(const Game *g) {
     Save p = g->p;
+    p.followFlag = flagIndex(g) + 1;
     if (g->gait.over) {
         p.x = g->gait.lastGround.x;
         p.z = g->gait.lastGround.z;
@@ -63,7 +64,8 @@ bool groundWing(Game *g, float x, float z) {
             m->over = false;
         else if ((g->y <= 1.912f || !flightClear(p->area, p->x, p->z, g->y)) &&
                  !(p->area == FIELD && overRail(p->x, p->z, radius, g->y))) {
-            *p = safeProfile(g);
+            p->x = m->lastGround.x;
+            p->z = m->lastGround.z;
             m->over = false;
             g->y = g->vy = 0;
             m->gliding = m->folded = m->secondJump = false;

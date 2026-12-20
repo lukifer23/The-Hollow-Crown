@@ -42,6 +42,9 @@ void resume(Game *g, Save p) {
                 .tile = -1,
                 .invul = 90,
                 .fight.focus = -1};
+    if (p.followFlag > 0)
+        g->pin = PERSONAL - (p.followFlag - 1);
+    g->p.followFlag = 0;
     populate(g);
     if (p.area == KITE_SEA)
         skyResume(g);
@@ -153,6 +156,12 @@ static void menu(Game *g, Cmd c) {
         if (h & X)
             g->closeUp = !g->closeUp;
         g->spin = remainderf(g->spin + rotation, 2 * PI);
+    }
+    if (g->page == MAP && g->desk.mode) {
+        if (h & ~(UP | DOWN | LEFT | RIGHT) || (h && g->desk.mode != MOVE_CURSOR))
+            g->sound = UI;
+        journalInput(g, c);
+        return;
     }
     if (!h)
         return;
@@ -578,6 +587,7 @@ void step(Game *g, Cmd c) {
     travel(g, c);
     walkHart(g, false);
     tendFlock(g,false);
+    reachFlag(g);
     if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
         g->pin=0;
     if (g->pin > 0 && g->pin<=nlandmarks && outside(p->area)) {

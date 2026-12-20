@@ -47,6 +47,26 @@ int main(void) {
     for (int i = 1; i < 24; i++)
         assert(!input(&g).hit);
     assert(input(&g).hit == DOWN);
+    g.page = MAP;
+    g.desk.mode = MOVE_CURSOR;
+    SDL_JoystickSetVirtualAxis(j, 5, 32767);
+    SDL_PumpEvents();
+    assert(input(&g).hit == SHOT);
+    for (int i = 0; i < 33; i++) {
+        Cmd slide = input(&g);
+        assert(!slide.hit && slide.z < -.94f);
+    }
+    g.desk.mode = SET_FLAG;
+    for (int i = 0; i < 33; i++)
+        assert(!input(&g).hit);
+    SDL_JoystickSetVirtualAxis(j, 1, 0);
+    SDL_JoystickSetVirtualAxis(j, 5, -32767);
+    SDL_PumpEvents();
+    assert(!input(&g).hit);
+    SDL_JoystickSetVirtualAxis(j, 1, -32767);
+    SDL_PumpEvents();
+    assert(input(&g).hit == UP);
+    g.desk.mode = ATLAS_CLOSED;
     resetInput();
     g.page = PLAY;
     SDL_Event ev = {.type = SDL_CONTROLLERBUTTONDOWN};

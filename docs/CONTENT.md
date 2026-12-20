@@ -126,3 +126,9 @@ The three painted pipes are indices 5, 3 and 2 in increasing height. Each needs 
 ## Southern coast
 
 The six tracks of Saltwake use `SALT_GRADES`. Grade the entire width through each bend. `salt_houses` holds X, Z, half-width, half-depth, height and roof palette 0–2. The house foundations, paths, chart, collision and both scales of scenery use the same footprints. Keep the alleys clear for Rowan. These homes are exteriors. Only the nine entries in `places` carry discovery IDs. Keep the wind cup, the two bells and the Daymark recognizable at both scales. Check the route `saltwake` through `firstBrine`, `lanternRoad`, `windows`, `causeway`, `wholeCoast` and `dayPin`. Inspect the coast from either side of the seam and compare the 14 named outdoor frames against full submission.
+
+## Chart and waypoint checks
+
+Move homes in the source geography. `tools/atlas.py` reads the surveyed village footprints and road curve from `build/survey.txt`, the same lanes as the village painting from `tools/lanes.py`, and the coast and crossings from the regional document. The chart hides undiscovered names. The inked buildings are silhouettes, not promises of accessible interiors.
+
+Compare `villagePaper`, `byLoft`, `walkPreview`, `southBeyond`, `wholeJourney` and `remembered` from the `flags` route. Inspect the projection at all four scales and both outer edges after a geography change. Keep existing flag slots stable. Run `make check-map` to sample directional reachability. For any new crossing, also walk it with the actual controller command loop and check the route after a cold load.

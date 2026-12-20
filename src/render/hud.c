@@ -206,8 +206,9 @@ static void hudPlay(Game *g) {
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "Cottage   /   Rest, store or decorate");
-    } else if (g->opt.guide && !combatBanner(g) &&
-               (g->pin || !outside(p.area) || runningCourse(p.riding) || !completed(&p, p.tracked))) {
+    } else if ((g->opt.guide || flagIndex(g) >= 0) && !combatBanner(g) &&
+               (g->pin || !outside(p.area) || runningCourse(p.riding) ||
+                !completed(&p, p.tracked))) {
         const Task *q = goal(g);
         rect(199, 12, 428, 36, INK, 211);
         int visit = visitingSite(g);

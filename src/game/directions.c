@@ -143,9 +143,30 @@ static bool anchor(const Game *g, Point p, Point other, bool start, int *u, int 
 // sight is available. This lets the needle turn early around corners.
 static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v);
 static bool valleyLeg(GuidePath *t, Point from, Point to, int x, int z, int u, int v);
-static bool plan(Game *g, Point from, Point to) {
+// The footpath bake keeps only the component connected to Brindlewick.
+// A flag lands directly on a certified junction, including at a page seam.
+// Never quietly snap across a wide river or off the edge of a cliff.
+bool flagLanding(Point want, Point *landing) {
+    if (!inCountry(want.x, want.z, 0))
+        return false;
+    Footmap m = maps[FIELD];
+    int cx = (int)roundf(want.x * m.scale) - m.x, cz = (int)roundf(want.z * m.scale) - m.z;
+    float best = 4.01f, groundHere = ground(want.x, want.z);
+    for (int i = -4; i <= 4; i++)
+        for (int j = -4; j <= 4; j++) {
+            if (!mask(m, cx + i, cz + j))
+                continue;
+            Point q = spot(m, cx + i, cz + j);
+            float d = gap(q, want);
+            if (d >= best || fabsf(ground(q.x, q.z) - groundHere) > 3.5f)
+                continue;
+            best = d;
+            *landing = q;
+        }
+    return best <= 4.f;
+}
+static bool plan(const Game *g, GuidePath *t, Point from, Point to) {
     const Save *p = &g->p;
-    GuidePath *t = &g->guide;
     t->start = from;
     t->checked = from;
     t->goal = to;
@@ -263,12 +284,27 @@ static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
     int last = route(&s, m, x, z, u, v);
     if (s.used > t->explored)
         t->explored = s.used;
+    // A flag can be on a narrow shelf approachable only from behind.
+    // The compiled edges are reciprocal. Start inside the shelf on a
+    // bounded retry and use the exact same storage and smoothing pass.
+    bool reverse = !last && t->area == FIELD;
+    if (reverse) {
+        last = route(&s, m, u, v, x, z);
+        if (s.used > t->explored)
+            t->explored = s.used;
+    }
     if (!last)
         return false;
     // The open set is no longer needed. Reuse its storage in reverse.
     int n = 0;
     for (int l = last; l; l = s.nodes[l].via)
         s.heap[n++] = l;
+    if (reverse)
+        for (int i = 0; i < n / 2; i++) {
+            uint16_t tmp = s.heap[i];
+            s.heap[i] = s.heap[n - 1 - i];
+            s.heap[n - 1 - i] = tmp;
+        }
     Node prev = s.nodes[s.heap[n - 1]];
     if (gap(spot(m, prev.x, prev.z), from) > .05f && t->count < COUNT(t->bends))
         t->bends[t->count++] = spot(m, prev.x, prev.z);
@@ -318,6 +354,9 @@ static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
     return true;
 }
 
+void previewTrail(const Game *g, GuidePath *trail, Point to) {
+    trail->found = plan(g, trail, (Point){g->p.x, g->p.z}, to);
+}
 static float offTrack(Point a, Point b, Point p) {
     float dx = b.x - a.x, dz = b.z - a.z;
     float t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz + .0001f), 0, 1);
@@ -418,7 +457,7 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         }
     }
     if (rebuild)
-        t->found = plan(g, at, to);
+        t->found = plan(g, t, at, to);
     if (!t->found) {
         if (!waypoint(g, next))
             return false;

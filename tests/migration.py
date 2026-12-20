@@ -261,6 +261,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 48879, 0),
               current[:92] + pack('<II', 0x20001, 1), # stamp without invitation
               current[:92] + pack('<II', 0x30001, 0), # empty regional record in town
+              current[:92]+pack('<II',0x40001,0),             # past both survey edges
+              current[:92]+pack('<II',0x40010,1),             # missing active flag
+              current[:92]+pack('<II',0x40010,0),             # empty follow record
+              current[:92]+pack('<4I',0x40001,0x80008000,0x40003,0x80008000),
               current[:92] + pack('<II', 0x20002, 0), # absent is implicit
               current[:92] + pack('<II', 0x20002, 1), # no station visited
               current[:92] + pack('<4I', 244, 2, 0x20002, 65), # letter without crossing
@@ -316,6 +320,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20003,1),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
+                      current[:92]+pack('<II',0x40005,0x7ff58001),
+                      current[:92]+pack('<II',0x40010,6),
                       current[:92]+pack('<II',111,23),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
@@ -525,3 +531,15 @@ for route in ("odyssey", "social"):
         assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
         bank.unlink()
         run(directory, "after_wire")
+
+# 9530fa5 on the western descent from Saltwake, before personal flags.
+with TemporaryDirectory() as directory:
+    seed=bytes.fromhex(Path("tests/fixtures/saltwake-v29.hex").read_text())
+    assert signed(seed[:-4])==seed and unpack_from("<I",seed,4)[0]==29
+    bank=Path(directory)/"dawn-0-0.save"
+    bank.write_bytes(seed)
+    run(directory,"before_flags")
+    new=(Path(directory)/"dawn-0-1.save").read_bytes()
+    assert bank.read_bytes()==seed and signed(new[:-4])==new and new[16:-4]==seed[16:-4]
+    bank.unlink()
+    run(directory,"after_flags")

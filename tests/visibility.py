@@ -25,5 +25,6 @@ compare("bellcut", ("secondSheet saltSpool twinMasts winch edgeLook heights sing
                     "upstream silentBed lampWall threePanes wickwood northTurn southHawk laneSouth "
                     "tealTowers gateRoad runner amberTrail lintel homeSails homeBell").split())
 compare("hedges", "takeRail aboveRail roseRail reachRail clearRail woodGate bootsRail".split())
+compare("flags","followRed lastStreet redArrival findBell lastTurn welcomeBell".split())
 compare("saltwake", ("firstToll firstBrine lanternRoad fishKite hall saltPans windows farPrism "
                      "turnGlass twoTides twoMugs causeway westernRim wingsBelow").split())
