@@ -17,6 +17,17 @@ Once you've helped Wick in Blackroot, ride or walk up the winding road. Dismount
 
 If you save over the river or a rooftop, the game remembers the last safe ground. Carry on flying after a manual save. When you load, your boots will be on land. With Sunsteel ready you can fold your wings and hold **X** on a high approach. Kestrel will wait for a low, clear landing. Let go to cancel the approach, then hold Y again to reopen the mantle.
 
+## Finding a friend
+
+In Hearthvale, open **Select → A → Y**. The People page shows the time and where everyone is. Pick a name with Up or Down and press **A**. Turn on Guidance in Settings if you want the arrow. Follow it as the person walks. You can speak to them anywhere. Your quest stays in the book and its directions come back after the visit. To cancel, track any quest with **X**.
+
+![Where everyone is at 11:07](shots/dayBook.png)
+
+* Look for Talla in red at the forge, at Vico's stall before lunch or outside the Copper Kettle at supper. She can give you your first weapons and improve them on the road.
+* Len counts the flock by Reed, then checks the pasture west of town. Bring a blue flower. Mark Len to talk even if Reed stands closer.
+* Pip takes a brass bird down to the stones south of town, then comes back to see Ivi. Fen checks both ends of the bridge and climbs the watch stairs.
+* A place on the map stays put. Marking the forge takes you to the anvil. Choosing Talla finds the smith.
+
 ## Your first morning
 
 On the test Tekko, start at Barrelwing. Press **Down three times**, then **A** on the golden crown. To leave a trip, choose **Start → Save and return to title → Exit game**. Wait for the save message before switching off.
@@ -56,7 +67,7 @@ In the move guide, step through the moves with the arrows. L1 and R1 turn the vi
 
 ## A Quilt of Voices
 
-Pip wears great big goggles just south of the bell. The apprentice wants to sew a coat out of Brindlewick's memories. **Track A Quilt of Voices** in your journal if you want directions.
+Pip wears great big goggles and starts the day south of the bell. The apprentice wants to sew a coat out of Brindlewick's memories. **Track A Quilt of Voices** in your journal if you want directions.
 
 * Tap **X** during a conversation to ask about the long night or the first morning. **L1 + A** goes straight to stories, even at the forge or a shop. At a keyboard use **F + E**. You can gather stories before you meet Pip.
 * Use **Up** and **Down** to pick a question and **A** to ask. The first answer gives you a patch. **A** lets you ask again. Both answers go into your book. A moon means the long night, a sun means the first morning.

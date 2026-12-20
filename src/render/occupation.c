@@ -42,6 +42,16 @@ void occupation(const Game *g, Pose *p) {
     p->beat = hammerBeat(g->tick);
     p->swing = .5f + .5f * sinf(p->elapsed * 1.783f);
     p->nod = .131f * p->welcome;
+    if (n->moving || n->stride>0 || (id==SMITH && !onDuty(g,id))) {
+        p->role=-1;
+        p->phase=n->walk;
+        p->speed=n->speed;
+        p->stride=n->stride;
+        p->direction=n->heading-n->facing;
+        p->lean=.052f*n->stride;
+        p->nod+=n->moving ? 0 : p->work*(.073f+.092f*p->swing);
+        return;
+    }
     if (id == SAGE || id == NIM || id == HEALER || id == PIP) {
         p->nod += .294f * p->work;
         p->look = (1 - p->work) * p->look + .115f * p->work * sinf(1.722f * p->elapsed);

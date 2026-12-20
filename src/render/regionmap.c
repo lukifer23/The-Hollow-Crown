@@ -44,8 +44,9 @@ void regionMap(const Game *g) {
                   391, 132, 218, CREAM);
         label(391, 305, 0, TEAL, "%.0f m from the bell", dist(p->x + 3, p->z - 1));
     }
-    label(391, 346, 0, CREAM, "X    Village map");
-    label(391, 374, 0, CREAM, "Up / Down    Browse");
+    label(391, 337, 0, CREAM, "X    Village map");
+    label(391, 364, 0, TEAL, "Y    People");
+    label(391, 391, 0, CREAM, "Up / Down    Browse");
     label(-320, 426, 0, GOLD, "%s",
           selected >= 0 ? "A   Mark this place          B   Journal"
                         : "A   Follow quest          B   Journal");

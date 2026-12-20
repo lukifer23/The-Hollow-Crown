@@ -149,23 +149,24 @@ static bool pathFree(int area, Point a, Point b) {
             return false;
     return true;
 }
-static Point offsetOf(const Save *p, int kind) {
+static Point offsetOf(const Game *g, int kind, Point origin) {
+    const Save *p=&g->p;
     float s = sinf(p->yaw), c = cosf(p->yaw);
     float w = (kind == HARE ? 1.16f : -1.054f) * (p->riding ? 1.37f : 1);
-    Point origin = {p->x, p->z};
     static const float offset[] = {1, .74f, -.94f, .43f, -.42f};
     for (int j = 0; j < COUNT(offset); j++) {
-        Point pt = {p->x + c * w * offset[j] + .574f * s, p->z - s * w * offset[j] + .574f * c};
-        if (pathFree(p->area, origin, pt) && !occupied(p->area, pt.x, pt.z, .215f))
+        Point pt = {origin.x + c * w * offset[j] + .574f * s, origin.z - s * w * offset[j] + .574f * c};
+        if (pathFree(p->area, origin, pt) && !occupied(g,p->area, pt.x, pt.z, .215f))
             return pt;
     }
     return origin;
 }
 
-static void walkWith(const Save *p, Party *a, int kind) {
+static void walkWith(const Game *g, Party *a, int kind, Point origin) {
+    const Save *p=&g->p;
     Buddy *b = a->pet + kind;
-    Point pt = offsetOf(p, kind);
-    if (!b->active || b->stuck >= 120 || dist(p->x - b->x, p->z - b->z) > 10.7f) {
+    Point pt = offsetOf(g, kind, origin);
+    if (!b->active || b->stuck >= 120 || dist(origin.x - b->x, origin.z - b->z) > 10.7f) {
         *b = (Buddy){.active = true, .x = pt.x, .z = pt.z, .yaw = p->yaw};
         return;
     }
@@ -200,7 +201,8 @@ void follow(Game *g) {
         *a = (Party){.area = p->area};
     if (!(p->flags & (HATCH | REED)))
         return;
-    remember(a, (Point){p->x, p->z});
+    Point origin=g->gait.over?g->gait.lastGround:(Point){p->x,p->z};
+    remember(a, origin);
     for (int k = 0; k < PETS; k++) {
         Buddy *b = &a->pet[k];
         bool resting = adopted(p, k) && !following(p, k);
@@ -218,7 +220,7 @@ void follow(Game *g) {
                          .z = k == HARE ? sites[BURROW].z : -1.11,
                          .yaw = PI};
         } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN)) {
-            walkWith(p, a, k);
+            walkWith(g, a, k, origin);
         } else
             b->active = false;
     }

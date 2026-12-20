@@ -46,3 +46,27 @@ void returnWalk(bool continued) {
     press(A);
     assert(g.page == TITLE);
 }
+
+// 0.31 after the seven-stop Long Road circuit. Resume the same traveler
+// twice across the file upgrade and look up Pip away from the loom.
+void fromLongRoad(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit = A, .held = A});
+    const Save *p = &g.p;
+    assert(g.page == PLAY && p->area == FIELD && p->clock == 17078 && !p->sunrises);
+    assert(p->placesRead == 367 && p->coat == 5 && p->xp == 21 && p->exploration == 21);
+    assert(dist(p->x, p->z + 27) < .1f && g.folk[PIP].away);
+    if (after) {
+        go(0, -36);
+        go(8, -42);
+        go(15.8f, -45);
+        use(PIP);
+        assert(p->placesRead == 367 && p->xp == 21);
+    } else {
+        press(START);
+        press(UP);
+        press(A);
+        assert(g.page == TITLE);
+    }
+}

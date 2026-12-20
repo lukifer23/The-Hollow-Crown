@@ -5,10 +5,10 @@ static bool closeTo(float x, float z, float a, float b, float radius) {
     return u * u + v * v < radius * radius;
 }
 
-bool occupied(int area, float x, float z, float radius) {
+bool occupied(const Game *g,int area, float x, float z, float radius) {
     for (int n = 0; n < RESIDENTS; n++) {
-        const Site *actor = &sites[actorSite(n)];
-        if (actor->area == area && closeTo(x, z, actor->x, actor->z, radius + .33f))
+        Site actor = liveSite(g,actorSite(n));
+        if (actor.area == area && closeTo(x, z, actor.x, actor.z, radius + .33f))
             return true;
     }
     return false;
@@ -58,14 +58,14 @@ void moveTraveler(Game *g, float dx, float dz) {
                 g->gait.lastGround = (Point){p->x, p->z};
             p->x = x;
             p->z = z;
-            g->gait.over = solid(p->area, x, z, .32f) || occupied(p->area, x, z, .32f);
+            g->gait.over = solid(p->area, x, z, .32f) || occupied(g,p->area, x, z, .32f);
             return;
         }
     }
     for (int n = 0; n < RESIDENTS; n++) {
-        const Site *actor = &sites[actorSite(n)];
-        if (actor->area == p->area)
-            separate(p->x, p->z, &dx, &dz, actor->x, actor->z, radius + .33f);
+        Site actor = liveSite(g,actorSite(n));
+        if (actor.area == p->area)
+            separate(p->x, p->z, &dx, &dz, actor.x, actor.z, radius + .33f);
     }
     if (p->area == WINDMERE && !p->riding)
         separate(p->x, p->z, &dx, &dz, sites[ROWAN].x, sites[ROWAN].z, 1.11f);

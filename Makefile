@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
@@ -41,6 +41,10 @@ build/portraits.bin: tools/portraits.py
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
+build/routines.inc: tools/routines.py content/brindlewick.json
+	@mkdir -p build
+	python3 tools/routines.py $@
+build/native/src/game/routines.o build/cross/src/game/routines.o build/san/src/game/routines.o: build/routines.inc
 build/geography.inc: tools/region.py content/hearthvale.json
 	@mkdir -p build
 	python3 tools/region.py $@
@@ -145,6 +149,7 @@ music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
 test: build/soundcheck build/soundcheck-san trace desktop build/failures build/pad build/sanitize build/poses
+	python3 tests/routines.py
 	build/poses
 	build/soundcheck
 	build/soundcheck-san
@@ -173,5 +178,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/fullview build/village.png build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

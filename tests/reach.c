@@ -44,7 +44,7 @@ static void flood(int area, int startZ) {
                 continue;
             float u = (next % WIDTH - WIDTH / 2) * .5f,
                   v = (next / WIDTH - WIDTH / 2) * .5f + centerZ;
-            if (fabsf(u - x) > .5f || solid(area, u, v, .32f) || occupied(area, u, v, .32f) ||
+            if (fabsf(u - x) > .5f || solid(area, u, v, .32f) || occupied(&g,area, u, v, .32f) ||
                 solid(area, (x + u) * .5f, (z + v) * .5f, .32f))
                 continue;
             seen[next] = true;
@@ -68,7 +68,7 @@ static void roadsCheck(void) {
         int area = sites[i].area;
         assert(outside(area) && gate->dx * gate->dx + gate->dz * gate->dz == 1);
         Point p = arrival(gate);
-        assert(!solid(area, p.x, p.z, .66f) && !occupied(area, p.x, p.z, .66f));
+        assert(!solid(area, p.x, p.z, .66f) && !occupied(NULL,area, p.x, p.z, .66f));
         assert(clear(area, p.x, p.z, sites[i].x, sites[i].z));
     }
     for (int a = 0; a < AREAS; a++)
@@ -100,7 +100,7 @@ void reachChecks(void) {
     flood(RILL, -10);
     flood(ARCHIVE, -10);
     assert(solid(VAULT, 0, 11, .32f) && solid(VAULT, 4, -3, .32f) && solid(HOME, -3, 2, .32f));
-    assert(visibleSite(0, 8.6f, NEST) && visibleSite(-1.4, 2, BED));
+    assert(visibleSite(NULL,0, 8.6f, NEST) && visibleSite(NULL,-1.4, 2, BED));
     assert(!clear(HOME, 1, 2, 4.1, 2));
     assert(surface(FIELD, 0, 28) == .08f);
     Game g = {0};
@@ -160,6 +160,6 @@ void reachChecks(void) {
     resume(&g, (Save){.hp = 100, .x = .7f, .z = -5});
     for (int i = 0; i < 60; i++)
         step(&g, (Cmd){.z = 1});
-    assert(!occupied(FIELD, g.p.x, g.p.z, .31f) && nearest(&g) == KEEPER && g.p.z < -2.6f);
+    assert(!occupied(&g,FIELD, g.p.x, g.p.z, .31f) && nearest(&g) == KEEPER && g.p.z < -2.6f);
     printf("PASS connected routes to %d interaction sites, collision and camera\n", SITES);
 }

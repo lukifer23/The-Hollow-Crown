@@ -139,14 +139,20 @@ void runVillage(void) {
     go(-1.525f, 19.46f);
     look(2, 22, .09f);
     mark("watch");
-    go(.07f, 25.96f);
-    look(2, 22, .098f);
+    go(0, 22);
+    // Fen passes on the way to the river. Let her reach the bank.
+    for (int i = 0; i < 360 && g.folk[GUARD].at.x < 10; ++i)
+        cmd((Cmd){0});
+    assert(g.folk[GUARD].at.x >= 10);
+    go(6.4f, 22.03f);
+    look(10.1f, 22, .098f);
     for (int i = 0; i < 460 && sinf(.826f * (g.poseTime * DT + GUARD * 3.75f)) < .76f; ++i)
         cmd((Cmd){0});
     mark("glass");
     viewSwitch();
-    go(1, 22);
+    go(8.72f, 22.1f);
     talk(GUARD, "fen");
+    go(1, 22);
     look(-6, 24, .1f);
     mark("bank");
     go(-6, 23);

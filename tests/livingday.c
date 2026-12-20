@@ -1,0 +1,271 @@
+#include "pilot.h"
+
+// Wait by sending neutral commands. This visits every minute and permits
+// ordinary enemy, wildlife, autosave, greeting and weather updates.
+static void until(int hour, int minute) {
+    int target = ((hour + 18) % 24 * 60 + minute) * MINUTE_TICKS;
+    if (target < g.p.clock)
+        target += DAY_TICKS;
+    int n = target - g.p.clock;
+    assert(g.page == PLAY && n < DAY_TICKS / 3);
+    while (n-- > 0)
+        cmd((Cmd){0});
+    assert(g.page == PLAY && localMinute(&g.p) == hour * 60 + minute);
+}
+
+static void directions(int id, const char *name) {
+    press(SELECT);
+    press(A);
+    int time = g.p.clock;
+    assert(g.page == MAP);
+    press(Y);
+    assert(g.peopleChart);
+    for (int j = 0; j < townSize(&g.p) && g.row != id; j++)
+        press(DOWN);
+    assert(g.row == id);
+    mark(name);
+    assert(time == g.p.clock);
+    press(A);
+    assert(g.page == PLAY && goal(&g)->site == id && g.pin > nlandmarks);
+}
+
+void livingDay(void) {
+    init(&g);
+    press(A);
+    press(A);
+    go(4, -18);
+    use(HERB1);
+    go(0, -6);
+    go(0, -3);
+    use(KEEPER);
+    assert(g.p.flags == HEARD && g.p.herbs == 1);
+    viewSwitch();
+    go(0, 9);
+    go(-1, 16);
+    look(5.15f, 22, .06f);
+    mark("morning");
+    until(6, 59);
+    assert(g.folk[GUARD].moving);
+    mark("patrol");
+    until(7, 34);
+    go(-.22f, 19.35f);
+    look(-6, 21, .099f);
+    until(7, 42);
+    assert(g.folk[SHEPHERD].moving);
+    mark("toFold");
+    until(7, 52);
+    directions(SHEPHERD, "counting");
+    go(-5, 20.62f);
+    go(-8.9f, 21.03f);
+    assert(g.pin && nearest(&g) == SHEPHERD);
+    use(SHEPHERD);
+    assert(!g.pin && (g.p.flags & FAVOR) && !g.p.herbs && g.p.gold == 10);
+    go(-6, 19.74f);
+    go(0, 17);
+    go(0, 11);
+    go(0, -4);
+    go(-.24f, -8.6f);
+    look(-2.8f, -5.47f, .09f);
+    until(8, 36);
+    assert(g.folk[PIP].moving);
+    mark("bellWalk");
+    until(9, 12);
+    go(0, -3);
+    go(0, 14);
+    go(-1, 21);
+    look(.94f, 27, .035f);
+    until(9, 33);
+    assert(g.folk[GUARD].moving && g.folk[GUARD].at.z > 26);
+    mark("bridgePatrol");
+    until(9, 57);
+    assert(g.folk[GUARD].at.z > 33);
+    go(0, 12);
+    go(4.84f, 2.91f);
+    look(7, 1, .144f);
+    until(10, 32);
+    mark("morningForge");
+    until(10, 47);
+    assert(!onDuty(&g, SMITH));
+    go(1, -3.61f);
+    look(4.2f, -7.5f, .079f);
+    until(11, 7);
+    assert(goal(&g)->site == SMITH);
+    Point pt;
+    assert(waypoint(&g, &pt) && pt.z < -7);
+    press(SELECT);
+    press(Y);
+    assert(g.hint && strstr(hintFor(&g, Q_BELL), "Vico"));
+    mark("findSmith");
+    press(SELECT);
+    directions(SMITH, "people");
+    mark("marketDay");
+    go(2.74f, -6.57f);
+    assert(g.pin && nearest(&g) == SMITH);
+    press(A);
+    assert(!g.pin && g.dialog == SMITH && g.page == TALK && g.p.weapon == SWORD);
+    mark("fieldKit");
+    int t = g.p.clock;
+    for (int n = 0; n < 125; n++)
+        cmd((Cmd){0});
+    assert(g.p.clock == t);
+    press(A);
+    use(SMITH);
+    assert(g.page == SHOP);
+    press(B);
+    viewSwitch();
+    go(0, -6);
+    go(-4, -4);
+    look(-8, 0, .015f);
+    until(11, 45);
+    directions(PIP, "southLane");
+    go(0, -7);
+    go(0, -27);
+    go(0, -36);
+    go(8, -42);
+    go(11, -39);
+    look(17, -45, .117f);
+    until(12, 16);
+    mark("fieldStudy");
+    Site post = liveSite(&g, PIP);
+    go(post.x - 1.36f, post.z + .47f);
+    use(PIP);
+    assert(g.page == PLAY && !g.pin);
+    go(8, -42);
+    go(0, -36);
+    go(0, -22);
+    look(0, -8, .024f);
+    until(13, 10);
+    mark("noon");
+    go(0, -8);
+    go(-5.88f, -2.66f);
+    go(-11, .45f);
+    use(DOOR);
+    assert(g.p.area == INN);
+    until(14, 18);
+    go(0, -3.6f);
+    use(RETURN);
+    go(-6, -2.3f);
+    go(0, -3);
+    go(0, 12);
+    look(-5.7f, 9.3f, .105f);
+    until(16, 27);
+    mark("study");
+    go(0, -3.68f);
+    go(.77f, -7.18f);
+    look(.8f, -2.88f, .044f);
+    until(18, 18);
+    assert(g.folk[SMITH].moving);
+    mark("supperWalk");
+    go(-3.53f, -5.65f);
+    look(-7, -1, .026f);
+    until(19, 15);
+    mark("dusk");
+    directions(SMITH, "supperTime");
+    go(-5.93f, -2.32f);
+    use(SMITH);
+    assert(g.page == SHOP);
+    press(B);
+    go(0, -5);
+    go(0, -14.3f);
+    look(0, 0, -.145f);
+    until(20, 55);
+    assert(onDuty(&g, SMITH));
+    mark("nightStreet");
+    until(22, 45);
+    press(START);
+    press(UP);
+    press(A);
+    assert(g.page == TITLE);
+    press(A);
+    assert(g.page == PLAY && g.p.sunrises == 0 && localMinute(&g.p) == 22 * 60 + 45);
+    until(2, 30);
+    mark("midnight");
+    until(5, 32);
+    mark("firstLight");
+    until(6, 2);
+    assert(g.p.sunrises == 1 && !g.p.picked && onDuty(&g, PIP));
+    mark("tomorrow");
+    press(START);
+    press(UP);
+    press(A);
+    press(A);
+    assert(g.page == PLAY && g.p.sunrises == 1 && localMinute(&g.p) == 362);
+    assert(g.p.flags == (HEARD | ARMED | FAVOR) && g.p.xp == 30 && g.p.gold == 10 &&
+           (g.p.discoveries & 2));
+    mark("secondDay");
+}
+
+// Sample every live footstep, including on the bridge and at day wrap.
+// The observer remains near the centre, above the path to avoid greeting.
+void itineraryChecks(void) {
+    Game sim = {0};
+    resume(&sim, (Save){.hp = 100, .z = 1});
+    for (int i = 0; i <= STRANGER; i++) {
+        assert(i == actorIndex(i) && actorSite(i) == i && findResident(i)->site == i);
+        Site a = liveSite(&sim, i);
+        assert(a.x == sites[i].x && a.z == sites[i].z && stationName(&sim, i));
+    }
+    int walks = 0, steps = 0;
+    float length = 0;
+    for (int tick = 0; tick < DAY_TICKS; tick++) {
+        Point old[STRANGER + 1];
+        for (int i = 0; i <= STRANGER; i++)
+            old[i] = sim.folk[i].at;
+        passTime(&sim.p, 1);
+        sim.y = 3;
+        updateNeighbors(&sim, false);
+        for (int i = 0; i <= STRANGER; i++) {
+            Neighbor *n = &sim.folk[i];
+            float d = dist(n->at.x - old[i].x, n->at.z - old[i].z);
+            if (!d)
+                continue;
+            assert(d <= 2.401f * DT && isfinite(n->walk));
+            assert(!solid(FIELD, n->at.x, n->at.z, .38f));
+            assert(fabsf(surface(FIELD, n->at.x, n->at.z) - surface(FIELD, old[i].x, old[i].z)) <
+                   .12f);
+            for (int j = 0; j <= STRANGER; j++) {
+                if (i == j)
+                    continue;
+                Point b = sim.folk[j].at;
+                if (dist(n->at.x - b.x, n->at.z - b.z) < .69f) {
+                    fprintf(stderr, "Collision on itinerary at tick %d between %d and %d\n",
+                            sim.p.clock, i, j);
+                    assert(0);
+                }
+            }
+            steps++;
+            length += d;
+            walks |= 1 << i;
+        }
+    }
+    assert(walks == ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH)));
+    assert(!sim.p.clock && sim.p.sunrises == 1);
+    for (int i = 0; i <= STRANGER; i++)
+        assert(onDuty(&sim, i));
+    printf("PASS %d resident steps across %.1f m and one sunrise\n", steps, length);
+
+    // Stay directly in Fen's path for a full crossing, release and watch
+    // the walk resume without an instantaneous jump to the river.
+    resume(&sim, (Save){.hp = 100, .x = 5, .z = 22, .clock = 2000});
+    for (int i = 0; i < 900; i++) {
+        passTime(&sim.p, 1);
+        if (i == 560)
+            sim.p.z = 18;
+        float prior = sim.folk[GUARD].at.x;
+        updateNeighbors(&sim, false);
+        float x = sim.folk[GUARD].at.x;
+        if (i < 560)
+            assert(x < 3);
+        assert(fabsf(x - prior) < .067f);
+    }
+    assert(sim.folk[GUARD].at.x > 6);
+    Save s = {.clock = DAY_TICKS - 10,
+              .harvest = 2,
+              .picked = 1,
+              .crop = 3550,
+              .catchWait = 30,
+              .sunrises = 99999};
+    passTime(&s, 80);
+    assert(!s.harvest && !s.picked && s.crop == 3601 && !s.catchWait && !s.sunrises &&
+           s.clock == 70);
+}

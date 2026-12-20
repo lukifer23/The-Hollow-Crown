@@ -25,14 +25,15 @@ bool portraitCamera(const Game *g) {
     }
     if (g->page != TALK || actorIndex(g->dialog) < 0)
         return false;
-    const Site *b = &sites[g->dialog];
+    Site actor=liveSite(g,g->dialog);
+    const Site *b = &actor;
     float scale = actorHeight(g->dialog);
     float start = atan2f(b->x - g->p.x, b->z - g->p.z);
     static const float turn[] = {-.27f, .27f, 0, -.75f, .75f, -1.24f, 1.24f};
     for (int i = 0; i < COUNT(turn); i++) {
         float a = start + turn[i];
         float x = b->x - sinf(a) * 2.193f * scale, z = b->z - cosf(a) * 2.193f * scale;
-        if (cameraBlocked(b->area, x, z, 1.52f) || !visibleSite(x, z, g->dialog))
+        if (cameraBlocked(b->area, x, z, 1.52f) || !visibleSite(g,x,z,g->dialog))
             continue;
         yaw = a;
         pitch = .195f;

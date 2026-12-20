@@ -1,0 +1,118 @@
+#include "game.h"
+
+// The first ten sites are also Brindlewick's actor indices. Locations in
+// the schedule are static. Each simulation owns its residents' progress.
+typedef struct {
+    int tick;
+    Point at;
+    float yaw;
+    const char *caption;
+    bool moving, home;
+} Stop;
+typedef struct {
+    int start, count;
+} Plan;
+#include "routines.inc"
+
+const char *stationName(const Game *g, int id) {
+    static const char *const work[STRANGER + 1] = {
+        [KEEPER] = "By the bell",   [INNKEEPER] = "The Copper Kettle",
+        [SAGE] = "Clockmaker hill", [HEALER] = "Pear tree yard",
+        [TRADER] = "Market cross",  [STRANGER] = "Veil's hollow"};
+    if ((unsigned)id > STRANGER)
+        return NULL;
+    return g->folk[id].station ? g->folk[id].station : work[id];
+}
+
+bool onDuty(const Game *g, int id) {
+    return (unsigned)id > STRANGER || !g->folk[id].away;
+}
+
+static const Stop *findStop(Plan plan, int time) {
+    int lo = plan.start, hi = lo + plan.count;
+    while (hi - lo > 1) {
+        int mid = lo + (hi - lo) / 2;
+        if (stops[mid].tick <= time)
+            lo = mid;
+        else
+            hi = mid;
+    }
+    return stops + lo;
+}
+
+static Point pointAt(const Stop *a, int time) {
+    if (!a->moving)
+        return a->at;
+    const Stop *b = a + 1;
+    float f = (float)(time - a->tick) / (b->tick - a->tick);
+    return (Point){a->at.x + f * (b->at.x - a->at.x), a->at.z + f * (b->at.z - a->at.z)};
+}
+
+static float range(const Save *p, Point at) {
+    float x = p->x - at.x, z = p->z - at.z;
+    return x * x + z * z;
+}
+
+void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
+    Plan plan = plans[id];
+    if (!plan.count)
+        return;
+    const Save *p = &g->p;
+    int now = p->clock;
+    const Stop *stop = findStop(plan, now);
+    Point pt = pointAt(stop, now);
+    bool remote = place || !n->station || (range(p, n->at) > 40 * 40 && range(p, pt) > 40 * 40);
+    if (!remote) {
+        // Absorb late arrivals by shortening a rest, never by skipping a
+        // corner or walking faster. Pause in conversational range.
+        const Stop *last = findStop(plan, n->moment);
+        if (last != stop || last->moving) {
+            int next = (n->moment + 1) % DAY_TICKS;
+            if (g->y < 1.92f && range(p, n->at) < 2.41f * 2.41f &&
+                (last->moving || findStop(plan, next)->moving))
+                next = n->moment;
+            if (now != next) {
+                now = next;
+                stop = findStop(plan, now);
+                pt = pointAt(stop, now);
+            }
+        }
+    }
+    float step = remote ? 0 : dist(pt.x - n->at.x, pt.z - n->at.z);
+    n->speed = step / DT;
+    n->moving = step > .0001f;
+    n->stride = remote ? 0 : n->stride + clamp(n->speed * .176f - n->stride, -.076f, .081f);
+    if (n->moving) {
+        WalkCycle cycle = walkCycle(n->speed, n->stride, 0, 1);
+        n->walk = fmodf(n->walk + step * 2 * PI / fmaxf(.04f, cycle.distance), 2 * PI);
+    }
+    n->at = pt;
+    n->moment = now;
+    n->station = stop->caption;
+    n->heading = stop->home ? direction : stop->yaw;
+    n->away = !stop->home;
+    if (remote) {
+        n->facing = n->heading;
+        n->nearby = false;
+        n->welcome = 0;
+        n->attention = n->glance = 0;
+    }
+}
+
+const Task *findResident(int id) {
+    static const Task visits[] = {{0, KEEPER, "Find Orrin"},   {0, SMITH, "Find Talla"},
+                                  {0, INNKEEPER, "Find Marn"}, {0, TRADER, "Find Vico"},
+                                  {0, SHEPHERD, "Find Len"},   {0, PIP, "Find Pip"},
+                                  {0, SAGE, "Find Una"},       {0, GUARD, "Find Fen"},
+                                  {0, HEALER, "Find Ivi"},     {0, STRANGER, "Find Veil"}};
+    _Static_assert(COUNT(visits) == STRANGER + 1, "Add a name for each villager");
+    return visits + id;
+}
+
+int townSize(const Save *p) {
+    // Keep Veil's hollow secret until the first visit.
+    for (int i = 0; i < nlandmarks; ++i)
+        if (landmarks[i].site == STRANGER && visibleMark(p, i))
+            return STRANGER + 1;
+    return STRANGER;
+}

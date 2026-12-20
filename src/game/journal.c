@@ -4,7 +4,7 @@ static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
                                  {BEACON, LANTERN, "Relight the flood lantern"},
                                  {0, -1, "Rest near the bell to heal"}}};
 const Task arc[] = {
-    {HEARD, KEEPER, "Find Orrin by the bell"}, {ARMED, SMITH, "Meet Talla at the forge"},
+    {HEARD, KEEPER, "Find Orrin by the bell"}, {ARMED, SMITH, "Ask Talla for weapons"},
     {PRINTS, TRACK, "Study the glass tracks"}, {WOOD, -2, "Face the stone hound"},
     {OPEN, TOWER, "Enter the watchtower"},     {BOSS, TOWER, "Return to the brass keeper"},
     {HATCH, TOWER, "Find the nest below"},     {PAID, KEEPER, "Bring the news to Orrin"},
@@ -84,6 +84,7 @@ const Task *goal(const Game *g) {
         static const Task ride = {0, -1, "The mail runs again"};
         return g->p.riding ? &ride : &call;
     }
+    if(g->pin>nlandmarks && g->p.area==FIELD) return findResident(g->pin-nlandmarks-1);
     if (g->pin && outside(g->p.area))
         return &pinned;
     return questStep(g, g->p.tracked);
@@ -93,6 +94,10 @@ const char *hintFor(const Game *g, int quest) {
     if (completed(p, quest) && outside(p->area)) {
         const Chapter *last = chapter(p, quest);
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
+    }
+    if(p->area==FIELD) {
+        int id=questStep(g,quest)->site;
+        if(!onDuty(g,id)) return stationName(g,id);
     }
     if (p->area == KITE_SEA)
         return quest == Q_SKY ? skyChapter(p)->hint
@@ -341,7 +346,8 @@ bool waypoint(const Game *g, Point *to) {
         }
         if ((unsigned)id >= SITES)
             return false;
-        *to = (Point){sites[id].x, sites[id].z};
+        Site site=goal(g)->site==-4 ? sites[id] : liveSite(g,id);
+        *to = (Point){site.x,site.z};
     }
     if (p->area == SPINE)
         byTheLake(p, to);
@@ -418,6 +424,24 @@ void journalInput(Game *g, Cmd c) {
                 g->row = g->p.tracked;
             } else if (h & A)
                 g->page = PLAY;
+            return;
+        }
+        if (g->p.area==FIELD && (h&Y)) {
+            g->peopleChart=!g->peopleChart;
+            g->row=g->peopleChart && g->pin>nlandmarks ? g->pin-nlandmarks-1 : 0;
+            return;
+        }
+        if (g->p.area==FIELD && g->peopleChart) {
+            int count=townSize(&g->p);
+            g->row=(g->row+count+d)%count;
+            if (h&B) {
+                g->peopleChart=false;
+                g->row=0;
+            } else if (h&A) {
+                g->pin=nlandmarks+1+g->row;
+                g->page=PLAY;
+                note(g,findResident(g->row)->goal);
+            }
             return;
         }
         if (g->p.area==FIELD && (h & X)) {
@@ -505,6 +529,7 @@ void journalInput(Game *g, Cmd c) {
             trackQuest(g, g->row);
         if (h & A) {
             g->page = MAP;
+            g->peopleChart=false;
             g->regionChart=g->p.area==FIELD && dist(g->p.x,g->p.z-25)>58;
             g->row = g->p.area == KITE_SEA ? g->flight.goal : 0;
         } else if (h & X) {

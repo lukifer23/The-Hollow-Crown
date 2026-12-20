@@ -327,6 +327,7 @@ void journalChecks(void);
 void reachChecks(void);
 static void unit(void) {
     regionalChecks();
+    itineraryChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
     acc = 0;
@@ -339,7 +340,7 @@ static void unit(void) {
         bool accessible = false;
         for (int j = 0; j < 32; j++) {
             float x = s.x + 2.25f * sinf(j * PI / 16), z = s.z + 2.25f * cosf(j * PI / 16);
-            if (!solid(s.area, x, z, .32f) && visibleSite(x, z, i))
+            if (!solid(s.area, x, z, .32f) && visibleSite(NULL,x, z, i))
                 accessible = true;
         }
         if (!s.name || !accessible) {
@@ -499,6 +500,8 @@ int main(int argc, char **argv) {
         ridgeWalk();
     else if (!strcmp(argv[2], "crossing"))
         crossingWalk();
+    else if (!strcmp(argv[2], "livingday"))
+        livingDay();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -519,6 +522,10 @@ int main(int argc, char **argv) {
         returnWalk(false);
     else if (!strcmp(argv[2], "returned"))
         returnWalk(true);
+    else if (!strcmp(argv[2], "dawn17"))
+        fromLongRoad(false);
+    else if (!strcmp(argv[2], "dawn18"))
+        fromLongRoad(true);
     else if (!strcmp(argv[2], "migrate"))
         migrate();
     else if (!strcmp(argv[2], "relocate")) {

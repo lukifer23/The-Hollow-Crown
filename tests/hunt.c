@@ -214,6 +214,9 @@ void huntWalk(void) {
     go(-6, 34);
     go(0, 33);
     go(0, 22);
+    Point aim;
+    assert(waypoint(&g, &aim) && aim.x > 9);
+    go(aim.x - 1.9f, aim.z);
     press(A);
     assert(g.page == TALK && g.dialog == GUARD);
     mark("patrol");

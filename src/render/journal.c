@@ -147,6 +147,28 @@ static int mx(float x) {
 static int my(float z) {
     return 240 - (int)roundf((z - 25) * 2.55f);
 }
+static void townBook(const Game *g) {
+    const Save *p=&g->p;
+    static const int symbols[] = {I_BELL,I_HAMMER,I_TEA,I_COIN,I_PAW,I_BOOK,I_MOON,I_SHIELD,I_BLOOM,I_COMPASS};
+    int minute=localMinute(p);
+    panel(20,16,600,448);
+    icon(39,34,32,I_PEOPLE,TEAL);
+    label(81,27,1,GOLD,"Brindlewick");
+    label(515,39,0,CREAM,"%02d:%02d",minute/60,minute%60);
+    const int count=townSize(p);
+    for(int i=0;i<count;i++) {
+        int y=80+32*i;
+        Site s=liveSite(g,i);
+        bool hot=i==g->row;
+        rect(37,y,566,31,hot?SELECTED: i%2?0x202d44:0x1c2940,255);
+        icon(42,y+3,25,symbols[i],hot?GOLD:TEAL);
+        label(76,y+4,0,hot?GOLD:CREAM,"%s",s.name);
+        label(304,y+4,0,g->folk[i].moving?GOLD:TEAL,"%s",g->folk[i].moving?"On the move":stationName(g,i));
+        label(-565,y+4,0,CREAM,"%.0f m",dist(p->x-s.x,p->z-s.z));
+    }
+    label(-320,421,0,CREAM,"Up / Down   Choose      A   Find      B   Map");
+}
+
 static void valleyMap(Game *g) {
     const Save *p = &g->p;
     panel(17, 16, 606, 448);
@@ -244,7 +266,7 @@ static void valleyMap(Game *g) {
     }
     for (int i = 0; i < nlandmarks; i++)
         if (visibleMark(p, i)) {
-            const Site *site = sites + landmarks[i].site;
+            const Site *site = sites+landmarks[i].site;
             int x = mx(site->x), y = my(site->z);
             rect(x - 4, y - 4, 9, 9, INK, 255);
             rect(x - 2, y - 2, 5, 5, GOLD, 255);
@@ -259,7 +281,7 @@ static void valleyMap(Game *g) {
     }
     if (selected >= 0) {
         const Landmark *l = landmarks + selected;
-        const Site *s = sites + l->site;
+        const Site *s = sites+l->site;
         icon(mx(s->x) - 14, my(s->z) - 26, 28, I_PIN, GOLD);
         label(383, 96, 0, GOLD, "%s", l->name);
         paragraph(l->description, 383, 149, 215, CREAM);
@@ -270,9 +292,11 @@ static void valleyMap(Game *g) {
         if (outside(p->area) && waypoint(g, &pt))
             icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
     }
-    if (p->area == FIELD)
-        label(383, 267, 0, TEAL, "X   Whole valley");
-    label(383, 297, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
+    if (p->area == FIELD) {
+        label(383, 260, 0, TEAL, "X   Whole valley");
+        label(383, 288, 0, TEAL, "Y   People");
+    }
+    label(383, 316, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
     label(383, 342, 0, TEAL, "Up / Down");
     label(383, 368, 0, CREAM, "Browse places");
     label(-320, 420, 0, CREAM, "%s",
@@ -328,6 +352,8 @@ void drawJournal(Game *g) {
             watchMap(g);
         else if (places[g->p.area].underground)
             underMap(g);
+        else if (g->p.area==FIELD && g->peopleChart)
+            townBook(g);
         else if (g->p.area==FIELD && g->regionChart)
             regionMap(g);
         else

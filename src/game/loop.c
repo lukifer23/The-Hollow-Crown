@@ -393,13 +393,7 @@ void step(Game *g, Cmd c) {
     if (g->foundTimer && !g->skillTimer && !g->outfitTimer)
         g->foundTimer--;
     g->tick = (g->tick + 1) % 5184000;
-    p->clock = (p->clock + 1) % 51840;
-    if (!p->clock)
-        p->picked = p->harvest = 0;
-    if (p->catchWait)
-        p->catchWait--;
-    if (p->crop && p->crop < 3601)
-        p->crop++;
+    passTime(p, 1);
     if (g->tick % 1800 == 0)
         g->save = 1;
     if (!p->area && g->tick % 60 == 0) {
@@ -446,11 +440,12 @@ void step(Game *g, Cmd c) {
     }
     if (c.hit & DOWN)
         consume(g, quickItem(p));
+    updateNeighbors(g, false);
     travel(g, c);
     if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
         g->pin=0;
-    if (g->pin > 0 && outside(p->area)) {
-        const Site *s = sites + landmarks[g->pin - 1].site;
+    if (g->pin > 0 && g->pin<=nlandmarks && outside(p->area)) {
+        const Site *s=sites+landmarks[g->pin-1].site;
         if (dist(s->x - p->x, s->z - p->z) < 2.5f)
             g->pin = 0;
     }
@@ -474,6 +469,7 @@ void step(Game *g, Cmd c) {
     int previousArea = p->area;
     if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {
         lowerBow(g);
+        if(g->pin==nlandmarks+1+g->target) g->pin=0;
         if (!((c.held | c.hit) & L) || !askForStory(g, g->target))
             interact(g, g->target);
     } else if ((c.hit & A) && !g->wild.progress && !descending) {
@@ -483,6 +479,5 @@ void step(Game *g, Cmd c) {
     if (p->area != previousArea)
         g->target = nearest(g);
     follow(g);
-    updateNeighbors(g, false);
     updateCamera(g, p->area != previousArea);
 }

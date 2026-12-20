@@ -40,14 +40,9 @@ static void waitForLight(Game *g, unsigned hit) {
         return;
     int hour = g->row ? 31860 : 0;
     int waited = hour - p->clock;
-    if (waited <= 0) {
-        waited += 51840;
-        p->picked = p->harvest = 0;
-    }
-    if (p->crop)
-        p->crop = (int)fminf(p->crop + waited, 3601);
-    p->catchWait = (int)fmaxf(p->catchWait - waited, 0);
-    p->clock = hour;
+    passTime(p, waited <= 0 ? waited + DAY_TICKS : waited);
+    updateNeighbors(g, true);
+    g->target = nearest(g);
     g->sound = BELL;
     g->save = 1;
     g->page = PLAY;

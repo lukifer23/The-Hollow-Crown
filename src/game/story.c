@@ -20,8 +20,15 @@ int nearest(Game *g) {
     Save p = g->p;
     float best = 2.65;
     int id = -1;
+    // A chosen resident can stand closer to an object than the player's
+    // shoulder. Give the explicit visit priority until A actually reaches it.
+    int visit=g->pin-nlandmarks-1;
+    if(p.area==FIELD && (unsigned)visit<=STRANGER) {
+        Site s=liveSite(g,visit);
+        if(dist(s.x-p.x,s.z-p.z)<best && visibleSite(g,p.x,p.z,visit)) return visit;
+    }
     for (int i = 0; i < SITES; i++) {
-        Site s = sites[i];
+        Site s = liveSite(g,i);
         if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) ||
             (i >= APPLE_RED && i <= APPLE_GREEN && (p.apples & (1 << (i - APPLE_RED)))) ||
             (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
@@ -31,7 +38,7 @@ int nearest(Game *g) {
         if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
-        if (d < best && visibleSite(p.x, p.z, i)) {
+        if (d < best && visibleSite(g,p.x, p.z, i)) {
             id = i;
             best = d;
         }
@@ -261,7 +268,7 @@ void interact(Game *g, int i) {
         }
         break;
     case BED:
-        p->clock = p->harvest = p->picked = 0;
+        passTime(p, DAY_TICKS - p->clock);
         p->hp = 100;
         p->catchWait = 0;
         if (p->crop)

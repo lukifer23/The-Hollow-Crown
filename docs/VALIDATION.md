@@ -441,3 +441,11 @@ Two further installed runs on the same unit completed with 178 XP (crossing) and
 | [ridge](../benchmarks/tekko/0.31-ridge-480.csv.gz) play | 7,561 | 18.178 | 36.259 | 36.982 | 47.239 | 2095.18 | 35,472 | 25.668 |
 | ridge menu | 332 | 18.242 | 36.321 | 36.979 | 37.109 |  | | |
 | ridge transition | 43 | 18.314 | 108.519 | 406.611 | 406.611 |  | | |
+
+## 0.32 • A day in Brindlewick
+
+The `livingday` trace is 52,218 controller commands from a new traveler. It receives weapons at the market, uses Talla's service there and at supper, pays a starbloom to Len near Reed, follows Pip to the south lane, watches Fen cross the bridge, enters the inn, saves and continues at night, then saves and continues after dawn. It retains 30 XP, 10 coins, the blade and one elapsed sunrise. The character selection holds priority until conversation, solving the case where the closer rabbit took Len's A prompt. The patrol and village routes now meet Fen on the east bank.
+
+The collision test sampled 15,304 movement ticks across 421.6 m of resident travel. Checked static obstacles, the bridge surface, resident separation, yielding, name and home mappings, clock wrap and resumption. Rejected twelve invalid authoring inputs. Save format 18 reads the original 0.31 circuit fixture and upgrades its alternate bank before a second process visits Pip. The earlier return test still visits the first stone from a 0.28 Kestrel profile.
+
+`./build.sh test`, `./build.sh emulate` and `./build.sh package` passed, including ASan/UBSan simulation and poses, virtual SDL pad, image checks, storage fault injection and QEMU ARM simulation and sound. Reviewed the People page, field visits and lighting over a full day at 640×480 on Linux. This version still has weak night colour. This ARM build has no handheld result yet.

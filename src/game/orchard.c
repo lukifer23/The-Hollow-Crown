@@ -31,7 +31,7 @@ void dismount(Game *g) {
 static void saddle(Game *g, bool trial) {
     Save *p = &g->p;
     if (g->attack || g->dodge || g->y || solid(p->area, p->x, p->z, .49f) ||
-        occupied(p->area, p->x, p->z, .49f)) {
+        occupied(g,p->area, p->x, p->z, .49f)) {
         note(g, "Stand on open ground to ride");
         return;
     }

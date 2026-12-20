@@ -149,7 +149,7 @@ static void choose(Game *g, int n, bool flee) {
         float away = dist(g->p.x - to.x, g->p.z - to.z);
         if (origin > (flee ? 7.1f : 3.3f) || away < 1.3f ||
             solid(h->area, to.x, to.z, kind->radius) ||
-            occupied(h->area, to.x, to.z, kind->radius) ||
+            occupied(g,h->area, to.x, to.z, kind->radius) ||
             !clear(h->area, a->at.x, a->at.z, to.x, to.z) ||
             !freeOfFlock(&g->wild, to, n, kind->radius))
             continue;
@@ -193,7 +193,7 @@ static void wander(Game *g, int n, bool alarm, float d) {
         float fraction = fminf(speed * DT / length, 1);
         Point next = {a->at.x + dx * fraction, a->at.z + dz * fraction};
         if (!solid(h->area, next.x, next.z, kind->radius) &&
-            !occupied(h->area, next.x, next.z, kind->radius) &&
+            !occupied(g,h->area, next.x, next.z, kind->radius) &&
             freeOfFlock(&g->wild, next, n, kind->radius)) {
             a->at = next;
             a->phase = fmodf(a->phase + fraction * length * (h->kind == WIND_FAWN ? 2.91f : 5.38f),

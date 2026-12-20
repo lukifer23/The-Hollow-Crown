@@ -111,7 +111,7 @@ static void recoil(Game *g, int n) {
     Point next = {e->x + portion * e->shove.x, e->z + portion * e->shove.z};
     e->stagger = 0;
     if (!walkableLine(g->p.area, (Point){e->x, e->z}, next, r) ||
-        occupied(g->p.area, next.x, next.z, r) || dist(g->p.x - next.x, g->p.z - next.z) < r + .32f)
+        occupied(g,g->p.area, next.x, next.z, r) || dist(g->p.x - next.x, g->p.z - next.z) < r + .32f)
         return;
     for (int j = 0; j < ENCOUNTERS; j++)
         if (j != n && hostile(g, j) &&

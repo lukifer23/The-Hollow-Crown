@@ -205,3 +205,12 @@ int actorIndex(int site) {
             return i;
     return -1;
 }
+
+Site liveSite(const Game *g, int id) {
+    Site s=sites[id];
+    if (g && (unsigned)id<=STRANGER && g->folk[id].station) {
+        s.x=g->folk[id].at.x;
+        s.z=g->folk[id].at.z;
+    }
+    return s;
+}

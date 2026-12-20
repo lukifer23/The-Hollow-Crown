@@ -278,9 +278,9 @@ bool sweptShot(int area,Point a,float y, Point b,float endY) {
     }
     return true;
 }
-bool visibleSite(float x, float z, int site) {
-    const Site *s = sites + site;
-    return sightline(s->area, x, z, s->x, s->z, site);
+bool visibleSite(const Game *g,float x, float z, int site) {
+    Site s=liveSite(g,site);
+    return sightline(s.area, x, z, s.x, s.z, site);
 }
 
 // When a later edition adds scenery to an old resting place, nudge the

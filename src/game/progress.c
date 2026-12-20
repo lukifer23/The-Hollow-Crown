@@ -157,10 +157,10 @@ void chart(Game *g) {
     }
     for (int i = 0; i < nlandmarks; i++) {
         const Landmark *l = landmarks + i;
-        const Site *site = sites + l->site;
+        const Site *site = sites+l->site;
         if (site->area != p->area || (*known & l->flag))
             continue;
-        if (dist(site->x - p->x, site->z - p->z) > 3.1f || !visibleSite(p->x, p->z, l->site))
+        if (dist(site->x - p->x, site->z - p->z) > 3.1f || !visibleSite(NULL,p->x, p->z, l->site))
             continue;
         *known |= l->flag;
         g->found = i;

@@ -6,7 +6,9 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.31** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
+**Preview 0.32** brings daily routines to Brindlewick. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen and Pip are today. Press **A** to find someone, even on the move. [Finding a friend](docs/TRAVELERS_GUIDE.md#finding-a-friend) explains who goes where.
+
+**The Long Road** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
 
 Once Wick lends you Leafwing, climb above the watchtower to the brass sun and jump toward the bell. The blue mantle can carry you over the roofs and across the river in one glide.
 
@@ -101,6 +103,9 @@ Above Mirror Lake, three old letters in a dragon's postbag have lost their addre
 [Flight controls and clues](docs/TRAVELERS_GUIDE.md#flying-with-rime) · [Watch a desktop flight with the new score](docs/shots/flight.mp4)
 
 ## A morning in Brindlewick
+
+![Fen on the way to the north bank](docs/shots/bridgePatrol.png)
+
 
 Vico flips a coin under the awning. Marn is carrying enough tea for two. Stop by the forge and listen for three taps and a long pause while Talla inspects her work. [Watch Talla at the anvil](docs/shots/forge.mp4).
 
@@ -261,7 +266,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.31 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.32 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -274,6 +279,7 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route livingday --out build/town bridgePatrol people fieldStudy dusk
 python3 tools/tour.py --route village --out build/village
 python3 tools/lines.py --out build/lines
 python3 tools/tour.py --route quilt --out build/quilt

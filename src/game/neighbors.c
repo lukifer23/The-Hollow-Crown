@@ -1,7 +1,7 @@
 #include "game.h"
 
-// Where each resident looks when working. Only direction and gestures
-// change, so visitors can always reach the same person at the same place.
+// Facing at the resident's original work station. A route can change
+// the direction and position for the current activity.
 static const float work[] = {
     [KEEPER] = -1.018f, [SMITH] = 0,     [INNKEEPER] = 1.79f, [TRADER] = -1.41f, [SHEPHERD] = .61f,
     [PIP] = 2.074f,     [SAGE] = -1.94f, [GUARD] = -.23f,     [HEALER] = 1.56f,  [STRANGER] = 1.14f,
@@ -22,10 +22,13 @@ void updateNeighbors(Game *g, bool place) {
         Neighbor *n = g->folk + i;
         float home = work[id];
         if (place)
-            *n = (Neighbor){.facing = home};
+            *n = (Neighbor){.facing = home, .at = {s->x, s->z}, .heading = home};
         if (p->area != s->area)
             continue;
-        float x = p->x - s->x, z = p->z - s->z;
+        if (s->area == FIELD)
+            routine(g, id, n, place, home);
+        home = n->heading;
+        float x = p->x - n->at.x, z = p->z - n->at.z;
         if (fabsf(x) > 33 || fabsf(z) > 33)
             continue;
         float d = dist(x, z);
@@ -43,7 +46,7 @@ void updateNeighbors(Game *g, bool place) {
         float goal = d < .001f ? n->facing : look > 0 ? atan2f(x, z) : home;
         float turn = body > .316f ? goal : home;
         float k = place ? 1 : clamp(n->attention + .49f, .49f, 1);
-        if (id == SMITH && !place && n->attention < .72f)
+        if ((n->moving || (id == SMITH && !n->away)) && !place && n->attention < .72f)
             turn = home;
         n->attention = place ? body : n->attention + clamp(body - n->attention, -.027f, .035f);
         float change = remainderf(turn - n->facing, 2 * PI);
@@ -53,7 +56,7 @@ void updateNeighbors(Game *g, bool place) {
         float side = remainderf(goal - n->facing, 2 * PI);
         float glance = clamp(side, -.69f, .69f) * look * clamp((2.48f - fabsf(side)) * 1.74f, 0, 1);
         n->glance += place ? glance : clamp(glance - n->glance, -.087f, .087f);
-        if (id == SMITH && !place && d < 12.6f && g->page == PLAY && !g->sound &&
+        if (id == SMITH && !n->away && !place && d < 12.6f && g->page == PLAY && !g->sound &&
             n->attention < .055f && fabsf(n->facing) < .035f && !hammerBeat(g->tick))
             g->sound = TONGS;
     }

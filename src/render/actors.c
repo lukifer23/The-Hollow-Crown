@@ -11,7 +11,8 @@ bool inView(float x, float z, float radius) {
 // Test a short, tapered sight line to the traveler's shoulders. Keep
 // conversations, first person and people in front of the player intact.
 static bool inTheWay(const Game *g, int id, float h) {
-    const Site *s = sites + id;
+    Site moving=liveSite(g,id);
+    const Site *s = &moving;
     float dx = g->p.x - eye.x, dz = g->p.z - eye.z;
     float r = dx * dx + dz * dz;
     if (r < .49f)
@@ -269,7 +270,7 @@ void scene(Game *g) {
                   g->fight.action.dive.crest);
     stats.actors = showPlayer ? 1 + mounted : 0;
     for (int i = 0; i < SITES; i++) {
-        Site b = sites[i];
+        Site b = liveSite(g,i);
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);

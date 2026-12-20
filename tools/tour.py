@@ -55,7 +55,7 @@ def gallery(views, output):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--route",choices=["adventure","village","lamp","hunt","score","roads","ride","wild","river","snow","spar","inscribe","parade","foundry","kite","trail","quilt","weave","forest","glide","kestrel","longroad","ridge","crossing"],default="adventure")
+    p.add_argument("--route",choices=["adventure","village","lamp","hunt","score","roads","ride","wild","river","snow","spar","inscribe","parade","foundry","kite","trail","quilt","weave","forest","glide","kestrel","longroad","ridge","crossing","livingday"],default="adventure")
     p.add_argument("names",nargs="*")
     p.add_argument("--width",type=int,default=480)
     p.add_argument("--binary", default="build/crown")
@@ -64,4 +64,4 @@ if __name__ == "__main__":
     main=a.route=="adventure"
     points="build/points.txt" if main else f"build/{a.route}-points.txt"
     gallery(capture(a.names,a.width,a.binary,route=f"build/{a.route}.txt",index=points,
-                    verify=not a.names and (main or a.route in ("roads","river","snow","spar","inscribe","parade","foundry","kite","trail","quilt","weave","forest","glide","kestrel","longroad","ridge","crossing"))),a.out)
+                    verify=not a.names and (main or a.route in ("roads","river","snow","spar","inscribe","parade","foundry","kite","trail","quilt","weave","forest","glide","kestrel","longroad","ridge","crossing","livingday"))),a.out)
