@@ -54,11 +54,15 @@ sh /home/player/hollow-crown-preview/launch.sh ridge
 sh /home/player/hollow-crown-preview/launch.sh crossing
 sh /home/player/hollow-crown-preview/launch.sh livingday
 sh /home/player/hollow-crown-preview/launch.sh secondchance
+# 0.35 and later
+sh /home/player/hollow-crown-preview/launch.sh unmarked
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
 The kestrel run earns the Leafwing, returns to Talla for Sunsteel and the 15-coin upgrade, dives in first person at the bridge and lands an enhanced cut on the hound. It continues with 27 coins and 120 XP. For physical testing, tap Y then X near the apex, hold Y and add X, then check L1 and B after contact. Check the gold and blue inlay in both camera modes.
+
+The unmarked route checks the new investigation, a wrong bearing, a restart with one lamp lit, both market cart trips and a sale and purchase with Tippet. Use only a 0.35 or newer package for this route.
 
 The livingday run advances a whole day and includes two title returns, the four walking residents and a cast in a shower. The shorter secondchance run spends four blooms in the kitchen, returns to Marn, waits until dawn, relights the lamp and checks for a duplicate reward after loading.
 

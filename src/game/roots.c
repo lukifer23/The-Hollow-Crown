@@ -102,6 +102,8 @@ const char *forestVisit(Game *g, int site) {
         bool met = p->wick;
         p->wick = 1;
         g->save = 1;
+        if (p->secondFire && roadOpen(p))
+            return "Three lamps by the river? The same lights are on my model! Follow the canal toward the palace bell. Here, look.";
         if (p->secondFire)
             return "Hold Y to glide in the open air. Shall I show you the city "
                    "again? Look for the bell at the very center.";

@@ -52,6 +52,9 @@ static inline bool outfitView(const Game *g) {
 static inline bool fittingRoom(const Game *g) {
     return g->page == CREATE || g->page == DRESSING || packView(g) || outfitView(g);
 }
+void surveyCamera(const Game *g);
+void tippet(const Game *g);
+void towpathLights(const Game *g);
 void fishingScene(const Game *g);
 void fishingHud(Game *g);
 float actorHeight(int id);

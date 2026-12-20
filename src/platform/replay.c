@@ -106,6 +106,11 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area==FIELD && s.sunrises==1 && p->sunrises==1 && s.clock<900 && s.flags==(ARMED|HEARD|FAVOR) && s.gold==10 && s.xp==30 && !s.herbs && s.fish==1 && s.catches==1 && s.longest==p->longest && (s.discoveries&2);
     if (!strcmp(name, "secondchance"))
         return s.area == FIELD && completed(&s,Q_LAMP) && s.tracked == Q_LAMP && s.sunrises == 1 && s.tea == 4 && !s.herbs && s.gold == 36 && (s.flags & WOOD) && !(s.flags & (HEARD|PRINTS|DEED));
+    if (!strcmp(name, "unmarked"))
+        return s.area == FIELD && completed(&s, Q_VANISHED) && s.tracked == Q_VANISHED &&
+               s.towpath == (TOWPATH_LIT | ROAD_PASS) && s.towpath == p->towpath &&
+               s.placesRead == p->placesRead && s.xp == 37 && s.gold == 1 && s.tea==1 && s.herbs==1 &&
+               dist(s.x - 5, s.z + 8) < 2.6f;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

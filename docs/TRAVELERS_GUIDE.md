@@ -17,6 +17,18 @@ Once you've helped Wick in Blackroot, ride or walk up the winding road. Dismount
 
 If you save over the river or a rooftop, the game remembers the last safe ground. Carry on flying after a manual save. When you load, your boots will be on land. With Sunsteel ready you can fold your wings and hold **X** on a high approach. Kestrel will wait for a low, clear landing. Let go to cancel the approach, then hold Y again to reopen the mantle.
 
+## The Road That Vanished
+
+Find the little pillar on the fork south of Brindlewick. Or ask Veil about the old road, beyond the north bridge. **A** examines a place. **X** on a clue follows the investigation. You can put it down and carry on with another story. Select opens your journal. Look for **Old towpath** on the last page.
+
+**Hints if you're stuck**
+
+* One name, one glass and one sign of water will do, in any order. For the name, try the milestone, the flooded house, the last barge or Veil. For the glass, look at the tent east of the windmill or the blue wagon in Willowwood. For water, try the bridge over grass, the old mill or the falls.
+* Walk east through the arch on the Brindlewick road. Keep walking past it to stay in the valley. The little tower with the red flag is the Toll House. Stand by the slate and press **A**, then **X** to fit the glass.
+* Turn with either stick or **Left / Right**. Match the riddle to a real landmark. Press **A** when the brackets turn green. **X** picks another unlit lamp. **Y** shows a hint and the direction to turn. **B** steps away. Every lamp you light stays lit after a successful save.
+* Go west and talk to Vico under the striped canopy. Your first visit after relighting the road earns **25 XP** and a pass. **Y** with Vico rides east. **A** then **X** at the Toll House rides west. Both trips are free and take 25 minutes in the valley.
+* Meet Tippet, the brass bird that carries Vico's shop along the farm road. Stand near the basket and press **A** to trade. Try the east arch at 06:00, 09:00 or noon. Tippet stops there for a little while every three hours. Visit Wick after lighting Blackroot to see where the three lamps lead.
+
 ## Fishing in the rain
 
 Watch the ridge from Brindlewick. If the gold ring disappears in cloud, head to the fishing spot just west of the bridge. Stand on the south bank and press **A** to cast. The rain makes tiny rings. Wait for the big splash and the **Hook the fish!** message, then hold **A** and steer to keep the fish in the gold band. The trout bite sooner in a shower, and a small one can be bigger than usual. You can fish on clear days too.

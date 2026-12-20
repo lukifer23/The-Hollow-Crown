@@ -69,7 +69,8 @@ enum {
     ALBUM,
     ROOT_RUN,
     FOX_REPLY,
-    WAYSIDE
+    WAYSIDE,
+    SURVEY_GLASS
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -89,6 +90,7 @@ enum {
     Q_QUILT = 12,
     Q_ROOTS = 13,
     Q_PETALS = 14,
+    Q_VANISHED = 15,
     QUEST_COUNT
 };
 enum {
@@ -334,6 +336,7 @@ extern const Weapon gear[4];
 #include "winter.h"
 #include "flight.h"
 #include "roots.h"
+#include "osier.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -431,6 +434,7 @@ typedef struct {
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer, inspected;
+    SurveyView survey;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -636,6 +640,10 @@ void playChimes(Game *g, Cmd input);
 bool waypoint(const Game *g, Point *to);
 void trackQuest(Game *g, int id);
 void leadQuest(Game *g, int id);
+void wayInput(Game *g);
+void marketCart(Game *g);
+void surveyInput(Game *g, Cmd c);
+const char *lostRoadDialogue(Game *g, int site);
 bool needsDawn(const Save *p);
 int discovered(const Save *p);
 int chartArea(const Save *p);

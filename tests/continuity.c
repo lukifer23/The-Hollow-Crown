@@ -146,5 +146,6 @@ void consistencyChecks(void) {
     orrin();
     blossom();
     petals();
+    osierChecks();
     puts("PASS 64 bellkeeper arrivals, 256 bloom states and 192 guidance samples on Fox's lilies");
 }

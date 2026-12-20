@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
@@ -41,6 +41,10 @@ build/portraits.bin: tools/portraits.py
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
+build/osier.inc: tools/osier.py tools/routines.py content/osier.json content/hearthvale.json
+	@mkdir -p build
+	python3 tools/osier.py $@
+build/native/src/game/osier.o build/cross/src/game/osier.o build/san/src/game/osier.o: build/osier.inc
 build/routines.inc: tools/routines.py content/brindlewick.json
 	@mkdir -p build
 	python3 tools/routines.py $@
@@ -69,6 +73,9 @@ build/people.h: tools/tailor.py tools/storyhands.py tools/livery.py tools/wardro
 build/workshop.h: tools/workshop.py tools/sculpt.py
 	python3 tools/workshop.py
 build/native/src/render/occupation.o build/san/src/render/occupation.o build/cross/src/render/occupation.o: build/workshop.h
+build/tippet.h: tools/tippet.py tools/sculpt.py
+	python3 tools/tippet.py
+build/native/src/render/courier.o build/san/src/render/courier.o build/cross/src/render/courier.o: build/tippet.h
 build/rook.h: tools/rook.py tools/sculpt.py
 	python3 tools/rook.py
 build/native/src/render/rook.o build/san/src/render/rook.o build/cross/src/render/rook.o: build/rook.h
@@ -153,6 +160,7 @@ music: build/soundcheck
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
 test: build/soundcheck build/soundcheck-san trace desktop build/failures build/pad build/sanitize build/poses
 	python3 tests/routines.py
+	python3 tests/osier.py
 	build/poses
 	build/soundcheck
 	build/soundcheck-san
@@ -181,5 +189,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

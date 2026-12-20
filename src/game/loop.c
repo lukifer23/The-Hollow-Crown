@@ -148,6 +148,15 @@ static void menu(Game *g, Cmd c) {
         storyInput(g, h);
         return;
     }
+    if (g->page == WAYSIDE && (h & X) && !(h & B)) {
+        wayInput(g);
+        return;
+    }
+    if (g->page == TALK && g->dialog == TRADER && (h & Y) && !(h & B) &&
+        (g->p.towpath & ROAD_PASS)) {
+        marketCart(g);
+        return;
+    }
     if (g->page == TALK && g->dialog == INNKEEPER && (h & Y) && needsDawn(&g->p)) {
         passTime(&g->p, DAY_TICKS - g->p.clock);
         updateNeighbors(g, true);
@@ -342,6 +351,10 @@ void step(Game *g, Cmd c) {
         if (fabsf(g->current) > 7200)
             g->current = 0;
     }
+    if (g->page == SURVEY_GLASS) {
+        surveyInput(g, c);
+        return;
+    }
     if (g->page == FOX_REPLY) {
         writeLetter(g, c);
         return;
@@ -496,6 +509,11 @@ void step(Game *g, Cmd c) {
     } else if ((c.hit & A) && !g->wild.progress && !descending) {
         int place=nearbyPlace(g);
         if(place>=0) readPlace(g,place);
+        else if (g->y<.3f && !g->gait.gliding && canTradeOutside(&g->p)) {
+            lowerBow(g);
+            openShop(g,g->p.fish ? SELL : BUY);
+            g->sound=CHIME;
+        }
     }
     if (p->area != previousArea)
         g->target = nearest(g);

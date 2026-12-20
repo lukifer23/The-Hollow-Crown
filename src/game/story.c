@@ -255,11 +255,15 @@ void interact(Game *g, int i) {
                    "one and hold L1 still for a moment.";
         g->sound = CHIME;
         break;
-    case TRADER:
-        if (p->fish)
+    case TRADER: {
+        const char *road = lostRoadDialogue(g, i);
+        if (road)
+            line = road;
+        else if (p->fish)
             line = "Fresh trout! I'll give you four coins for each one. You can also cook them "
                    "with honey inside the inn.";
         break;
+    }
     case TRACK:
         if (!(p->flags & PRINTS))
             award(g, PRINTS, 0, 10);

@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_VANISHED)
+        return towpathChapter(p);
     if (quest == Q_PETALS)
         return petalChapter(p);
     if (quest == Q_ROOTS)
@@ -169,7 +171,7 @@ const Task *localTask(const Game *g, int quest) {
         return watchTask(g, quest);
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
-    if (quest == Q_QUILT)
+    if (quest == Q_QUILT || quest == Q_VANISHED)
         return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
     if (p->area == BLACKROOT && quest == Q_PETALS && !p->secondFire)
         return &forestChapter(p)->task;
@@ -254,8 +256,10 @@ const char *villageRequest(Game *g, int site) {
         const Favor *f = &neighbors[n];
         if (site != f->site)
             continue;
-        if (p->tales & f->condition)
-            return f->after;
+        if (p->tales & f->condition) {
+            const char *road = lostRoadDialogue(g, site);
+            return road ? road : f->after;
+        }
         int quest = site == SAGE || site == PIP ? Q_SCORE : Q_ROAD;
         if (chapter(p, quest)->condition == f->condition) {
             p->tales |= f->condition;
@@ -281,5 +285,6 @@ const char *villageRequest(Game *g, int site) {
     if (site == GUARD && p->tracked == Q_ROAD)
         return "Look for the chest northwest of here. If you find a note, take it to the traveler "
                "by the old road.";
-    return sites[site].line;
+    const char *road = lostRoadDialogue(g, site);
+    return road ? road : sites[site].line;
 }

@@ -1,6 +1,6 @@
 # The Long Road
 
-Hearthvale now has a continuous walking circuit through farms and the Greywater crossings to a high lookout, with a western return through the woods. Preserve the original center, arches, indoor transitions and character progress. Put the waterworks beneath the mill and give the lost road a consequence that changes the way people use the valley.
+Hearthvale now has a continuous walking circuit through farms and the Greywater crossings to a high lookout, with a western return through the woods. Preserve the original center, arches, indoor transitions and character progress. The restored road now brings a market and a two-way cart. Put the Waterworks beneath the mill and let the player decide what to do with the water.
 
 * Recheck quest blockers, turn-ins and story consistency as part of each expansion. Track what was learned, who knows it, what the map shows, which rewards have been paid and what survives a reload.
 * Measure preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge, high landings and dives. Continue the format 16 regression across new releases.
@@ -11,7 +11,7 @@ Hearthvale now has a continuous walking circuit through farms and the Greywater 
 
 Progress is recorded in [HANDOFF](HANDOFF.md) and [validation](VALIDATION.md). This is a direction for development, not a list of shipped features.
 
-1. **The Long Road.** Hearthvale now has a continuous 504 m walking region. Develop a day in Brindlewick, the Golden Fields and Willowwood. Tie schedules and weather to the field guide and alternative ways to find people. Investigate the ancient dry bridge, the missing river and the sealed mill. Let the outcome change homes, trade and travel.
+1. **The Long Road.** Hearthvale now has a continuous 504 m walking region. Develop a day in Brindlewick, the Golden Fields and Willowwood. Tie schedules and weather to the field guide and alternative ways to find people. Carry the investigation at the dry bridge into the flooded homes of Osier.
 2. **Below the mill.** Build on lessons from the Hush Below for the Forgotten Waterworks. Connect sluices, historical records and two surface entrances. Keep exploration and noncombat solutions viable.
 3. **The old roads.** Connect the regions of Avarra with a continuing story and independent adventures. Develop companions, mounts, crafting, homes and discovery alongside the story. Give the crown a resolution, then keep the world open for return visits.
 4. **Shared journeys.** Build on tested command and save boundaries. Verify host authority, inventory custody, slow links and reconnects with disposable profiles. Test each physical transport before describing it as supported.

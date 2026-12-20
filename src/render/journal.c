@@ -7,15 +7,15 @@ static void quests(Game *g) {
     Save *p = &g->p;
     static const int symbols[] = {I_BELL, I_LAMP, I_BOOK,   I_SHIELD, I_LEAF,
                                   I_PAW,  I_SUN,  I_CROWN,  I_SPARK,  I_SHIELD,
-                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM};
+                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS};
     static const char *const names[] = {
         "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
-        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox"};
+        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath"};
     _Static_assert(COUNT(names) == QUEST_COUNT && COUNT(symbols) == QUEST_COUNT,
                    "One icon and label per quest");
-    int first = (g->row / 2) * 2;
-    for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
+    int first = (g->row / 2) * 2, count = journalCount(p);
+    for (int i = first; i < first + 2 && i < count; i++) {
         int x = 48 + (i - first) * 278;
         bool done = completed(p, i);
         bool hot = g->row == i;
@@ -26,7 +26,7 @@ static void quests(Game *g) {
             icon(x + 231, 104, 22, I_PIN, TEAL);
     }
     label(52, 151, 1, GOLD, "%s", questTitle(g->row));
-    label(452, 158, 0, MUTED, "Up / Down   %d/%d", g->row + 1, QUEST_COUNT);
+    label(431, 158, 0, MUTED, "Up / Down  %d/%d", g->row + 1, count);
     bool done = completed(p, g->row);
     if (done) {
         icon(52, 188, 28, I_CHECK, TEAL);
@@ -37,6 +37,17 @@ static void quests(Game *g) {
     if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_VANISHED) {
+        static const char *const clues[] = {"Name","Glass","Water","Tower"};
+        int facts = roadClues(p);
+        for (int i = 0; i < COUNT(clues); i++) {
+            int x = 53 + i * 133;
+            bool yes = facts & (1 << i);
+            icon(x, 323, 27, yes ? I_CHECK : I_BOOK, yes ? GOLD : MUTED);
+            label(x+34,325,0,yes?TEAL:MUTED,"%s",clues[i]);
+        }
+        label(56, 366, 0, MUTED, "%d of 3 lamps lit     /     Y   Read a hint",
+              __builtin_popcount(p->towpath & TOWPATH_LIT));
     } else if (g->row == Q_PETALS || g->row == Q_ROOTS) {
         bool roots = g->row == Q_ROOTS;
         for (int i = 0; i < (roots ? 4 : 3); i++) {

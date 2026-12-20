@@ -60,6 +60,7 @@ void skyHUD(const Game *g);
 void flightControls(void);
 void reticle(const Game *g, int weaponId);
 void drawJournal(Game *g);
+void surveyPanel(const Game *g);
 void regionMap(const Game *g);
 void drawPaper(void);
 void marksPanel(const Game *g);

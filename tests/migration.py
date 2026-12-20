@@ -29,7 +29,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 18, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 19, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
@@ -185,6 +185,12 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 215, 16384),
               current[:92] + pack('<II', 216, 2),
               current[:92] + pack('<II', 217, 1),
+              current[:92] + pack('<II',111,15),  # no evidence yet
+              current[:92] + pack('<II',229,1),   # lamp without a glass
+              current[:92] + pack('<II',229,16),  # pass without a road
+              current[:92] + pack('<II',229,32),
+              current[:92] + pack('<4I',227,13,229,2),  # no Toll House
+              current[:92] + pack('<4I',227,29,229,22), # missing lamp
               current[:92] + pack('<II',225,1),
               current[:92] + wood + pack('<4I',225,6,226,1),
               current[:92] + wood + pack('<4I',225,7,226,3),
@@ -223,6 +229,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',194,205),
                       current[:92]+pack('<II',195,17),
                       current[:92]+pack('<II',111,300),
+                      current[:4]+pack('<I',18)+current[8:92]+pack('<II',111,15),
+                      current[:4]+pack('<I',18)+current[8:92]+pack('<II',229,8),
                       current[:16] + pack('<I', 70) + current[20:-4],
                       current[:-4] + pack('<II', 48879, 37)):
         v1.write_bytes(original)
@@ -240,7 +248,7 @@ with TemporaryDirectory() as directory:
     run(directory,'return')
     run(directory,'returned')
     now=max(Path(directory).glob('dawn-0-*.save'),key=lambda p: unpack_from('<I',p.read_bytes(),12)[0]).read_bytes()
-    assert unpack_from('<I',now,4)[0]==18 and signed(now[:-4])==now
+    assert unpack_from('<I',now,4)[0]==19 and signed(now[:-4])==now
     assert pack("<II",227,1) in now[92:-4]
 
 # A synthetic 0.31 save after the command route. Preserve the original bank
@@ -253,5 +261,21 @@ with TemporaryDirectory() as directory:
     run(directory, 'dawn17')
     new = (Path(directory) / 'dawn-0-1.save').read_bytes()
     assert bank.read_bytes() == seed and signed(new[:-4]) == new
-    assert unpack_from('<I', new, 4)[0] == 18 and new[16:-4] == seed[16:-4]
+    assert unpack_from('<I', new, 4)[0] == 19 and new[16:-4] == seed[16:-4]
     run(directory, 'dawn18')
+
+# 0.34 at edb8057, six normal command routes in disposable directories.
+# Reserialize without taking a simulation step, compare every field, and
+# resume the new record in a fresh process with only that bank present.
+for path in sorted(Path("tests/fixtures").glob("*-v18.hex")):
+    with TemporaryDirectory() as directory:
+        seed = bytes.fromhex(path.read_text())
+        assert signed(seed[:-4]) == seed and unpack_from('<I',seed,4)[0]==18
+        bank = Path(directory)/"dawn-0-0.save"
+        bank.write_bytes(seed)
+        run(directory, 'before_lamps')
+        new = (Path(directory)/"dawn-0-1.save").read_bytes()
+        assert bank.read_bytes() == seed and signed(new[:-4]) == new
+        assert unpack_from('<I',new,4)[0] == 19 and new[16:-4] == seed[16:-4], path
+        bank.unlink()
+        run(directory, 'after_lamps')

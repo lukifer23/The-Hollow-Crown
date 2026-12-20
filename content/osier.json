@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "clues": [
+    ["FIRST_STONE", "name", "Hold a leaf against the scratches. Five letters come through in green. OSIER. A mason has cut a tiny boat below the name."],
+    ["OSIER", "name", "Someone measured a child's height on this doorpost. At the last notch a new hand carved 'Last day in Osier. Away by boat.'"],
+    ["BARGE", "name", "The name on the stern is upside down. Read it in the water. OSIER SCHOOL. Seven little pairs of clogs lie below the seats."],
+    ["OLD_SURVEY", "glass", "A cracked survey glass. Turn the brass rim and three pictures slide into view. A sheaf, a reed and a wheel. Take it to the Toll House."],
+    ["BLUE_CART", "glass", "The box below the axle held a spare survey glass. Its rim shows a sheaf, a reed and a wheel. A tag says 'Toll House, east of town.'"],
+    ["DRY_SPAN", "water", "Follow the rope burns down the post. Old shells under the bridge! The King's Road once carried boats."],
+    ["SPLIT_MILL", "water", "On the wheel, a brass plate reads 'Divert the King's Road. Close the southern gates.' The wood beneath it is still damp."],
+    ["FOUNTAIN_HEAD", "water", "Below the spray a map shows the river splitting in two. The south channel ends at a bridge. A cross marks the Toll House."],
+    ["LINTEL", "stand", "Three empty lamps above the toll slate. A brass socket in the sill is just the size of a survey glass."]
+  ],
+  "bearings": [
+    [1, "GOLDEN_MILL", "Sheaf", "Where grain goes round in the sky", "Find the red roof at Gannet Farm.", 12.5],
+    [2, "DRY_SPAN", "Reed", "Where boats once passed over grass", "Find the mooring rings on the dry bridge.", 0.4],
+    [4, "SPLIT_MILL", "Wheel", "Where a wheel has forgotten the river", "Find the still waterwheel across Greywater.", 5.1]
+  ],
+  "lanes": ["dry_ford", "quarry", "cart_track"],
+  "market": [
+    [0, "dry_ford", 1],
+    [12, "dry_ford", 1],
+    [19, "dry_ford", 2],
+    [32, "dry_ford", 3],
+    [41, "quarry", 2],
+    [53, "quarry", 1],
+    [65, "cart_track", 2],
+    [77, "cart_track", 1],
+    [86, "cart_track", 0],
+    [90, "cart_track", 0]
+  ]
+}

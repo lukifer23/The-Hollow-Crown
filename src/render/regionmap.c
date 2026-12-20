@@ -16,6 +16,21 @@ void regionMap(const Game *g) {
     label(391, 27, 0, TEAL, "%d / %d recorded", __builtin_popcount((unsigned)p->placesRead),
           NMARKS);
     label(41, 72, 0, CREAM, "N");
+    if (roadOpen(p)) {
+        for (int i = 0; i < nlanes; i++) {
+            if (!relitLane(i))
+                continue;
+            for (int j = 1; j < lanes[i].count; ++j) {
+                Point a = lanes[i].path[j - 1], b = lanes[i].path[j];
+                int n = (int)ceilf(dist(b.x - a.x, b.z - a.z) / 6.f);
+                for (int t = 0; t < n; ++t) {
+                    int x = paperX(a.x + (b.x - a.x) * t / n),
+                        y = paperY(a.z + (b.z - a.z) * t / n);
+                    rect(x - 1, y - 1, 3, 3, TEAL, 255);
+                }
+            }
+        }
+    }
     for (int i = 0; i < NMARKS; ++i) {
         if (!(p->placesRead & (1 << i)))
             continue;
@@ -32,16 +47,25 @@ void regionMap(const Game *g) {
         const Waymark *m = waymarks + selected;
         icon(paperX(m->x) - 14, paperY(m->z) - 26, 28, I_PIN, GOLD);
         paragraph(m->name, 391, 73, 218, GOLD);
-        paragraph(m->line, 391, 132, 218, CREAM);
+        const char *line = m->line;
+        if (selected == LINTEL && roadOpen(p))
+            line = p->towpath & ROAD_PASS
+                ? "Ride the market cart to Brindlewick. Tippet trades on the farm road."
+                : "The lamps led to an order from the palace. Why seal a river?";
+        paragraph(line, 391, 132, 218, CREAM);
         label(391, 305, 0, TEAL, "%.0f m from here", dist(m->x - p->x, m->z - p->z));
     } else {
         static const char *const names[] = {
             "Brindlewick", "The Golden Fields", "Willowwood",     "Greywater Valley",
             "The Ridge",   "Old King's Road",   "Sunken Orchard", "Blackroot Approach"};
         paragraph(names[districtAt(p->x, p->z)], 391, 73, 218, GOLD);
-        paragraph("White marks your path. Stop at places that catch your eye and press A to put "
+        paragraph(
+            roadOpen(p)
+                ? "The green dots trace the lamplit towpath. It runs past the Toll House to the "
+                  "farm and the mill."
+                : "White marks your path. Stop at places that catch your eye and press A to put "
                   "them on your map.",
-                  391, 132, 218, CREAM);
+            391, 132, 218, CREAM);
         label(391, 305, 0, TEAL, "%.0f m from the bell", dist(p->x + 3, p->z - 1));
     }
     label(391, 337, 0, CREAM, "X    Village map");

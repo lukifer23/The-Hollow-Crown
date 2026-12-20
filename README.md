@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.34** makes it easier to pick up a story again. A saved finish shows the quest title. If the fox already has your drawing, look for the check mark in the journal. Select a finished story, press **X** to look for an open one, then **X** to follow it.
+**Preview 0.35 · The Road That Vanished**. Why are there mooring rings on a bridge over grass? Follow the lane south of Brindlewick, rub a leaf on a milestone or ask Veil about a village missing from the map. Read a clue to add a story to the journal. Keep exploring in any order.
+
+![The bridge through the Toll House survey glass](docs/shots/sightReed.png)
+
+Find the old survey glass, sight the three landmarks from the Toll House and change the way the valley trades. [Traveler's guide and optional hints](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) · [The farm through the glass](docs/shots/sightSheaf.png) · [The mill](docs/shots/sightWheel.png).
+
+![Tippet carrying the market along the restored road](docs/shots/wren.png)
+
+**Following a quest** A saved finish shows the quest title. If the fox already has your drawing, look for the check mark in the journal. Select a finished story, press **X** to look for an open one, then **X** to follow it.
 
 Spent every flower on tea? [Wait with Marn](docs/TRAVELERS_GUIDE.md#the-lamp-and-the-hare) and finish Len's request in the morning. Rime's post, Fox's drawing and the Counting House now keep your chosen quest through their earlier steps.
 
@@ -278,7 +286,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.34 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.35 loads earlier profiles through format 18. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -333,6 +341,7 @@ python3 tools/footwork.py sight --first --weapon 1 --width 320
 python3 tools/moves.py sight
 ROUTE=trail WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=trail ./build.sh capture
+python3 tools/tour.py --route unmarked --out build/unmarked sightReed sightWheel wren
 python3 tools/reel.py trail build/shots.mp4 sunstring,54,108 windstring,54,118 eaststring,46,126
 ROUTE=kite WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/tour.py --route spar --out build/spar

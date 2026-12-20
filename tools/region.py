@@ -118,6 +118,13 @@ class Region:
         self.radius = doc["radius"]
         self.side = (self.radius + 4) // SIZE
         self.places = sorted(doc["places"])
+        # Low clearings along the last part of each Toll House sightline.
+        # Keep the same roots in the collision and the far/near scenery.
+        positions = {p[1]:p[3:5] for p in self.places}
+        self.clearings = []
+        for place in ("DRY_SPAN", "SPLIT_MILL", "GOLDEN_MILL"):
+            start, end = positions["LINTEL"], positions[place]
+            self.clearings.append(([mix(u,v,.42) for u,v in zip(start,end)],end))
         self.segments = {}
         for key, w, pts in doc["roads"]:
             for a,b in zip(pts,pts[1:]):
@@ -194,6 +201,8 @@ class Region:
             return 0
         if ((abs(x-128)<9 and -76<z<26) or self.water(x,z)<.7 or
             self.verge(x,z)<1.62 or (50<x<102 and -94<z<-52)):
+            return 0
+        if any(path_distance(x,z,a,b)<4.45 for a,b in self.clearings):
             return 0
         for i,key,kind,a,b,w,d,*_ in self.places:
             if abs(x-a)<w+4.5 and abs(z-b)<(d or w)+4.5:

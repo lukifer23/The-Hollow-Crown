@@ -105,6 +105,21 @@ void streetMap(const Game *g) {
             limb(p, q, .04f, .018f, 3, TOOTH);
         }
     }
+    if (roadOpen(&g->p)) {
+        // The same three lights now mark a submerged approach to the bell.
+        V last = point(core, 6.07f, PI, .37f);
+        for (int i = 0; i < BEARINGS; ++i) {
+            float lift = rise(tick, 24 + i * 16, 24);
+            V lamp = point(core, 5.43f - i * 1.29f, PI, .4f);
+            if (lift > 0) {
+                limb(last, lamp, .073f, .073f, 5, TIDE);
+                taper(lamp.x, y + .29f, lamp.z, .098f, .097f, .56f*lift, 5, BRICK);
+                taper(lamp.x, y + .29f + .54f*lift, lamp.z, .21f, .22f, .49f*lift, 6, TOOTH);
+                taper(lamp.x, y + .29f + lift, lamp.z, .27f, .032f, .31f*lift, 5, BRASS);
+            }
+            last = lamp;
+        }
+    }
     float toll = rise(tick, 77, 28);
     taper(x, y, z, 1.58f, 1.372f, .421f, 16, DEEP);
     taper(x, y + .417f, z, 1.42f, 1.351f, .13f, 16, TIDE);

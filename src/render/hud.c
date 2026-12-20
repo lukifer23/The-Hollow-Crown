@@ -282,6 +282,9 @@ static void hudPlay(Game *g) {
         const Waymark *m=waymarks+nearbyPlace(g);
         panel(100,401,440,44);
         label(-320,411,0,GOLD,"A    %s",m->name);
+    } else if (g->y<.3f && !g->gait.gliding && canTradeOutside(&p)) {
+        panel(100,401,440,44);
+        label(-320,411,0,GOLD,"A    Trade with Tippet");
     } else if (g->opt.guide && !g->y && onLily(&p)) {
         panel(79, 401, 482, 44);
         label(-320, 411, 0, GOLD, "%s",
@@ -392,12 +395,15 @@ void hud(Game *g) {
     case ALBUM:
         albumPanel(g);
         break;
+    case SURVEY_GLASS:
+        surveyPanel(g);
+        break;
     case WAYSIDE:
         panel(23,288,594,173);
         icon(41,300,27,I_COMPASS,GOLD);
         label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);
-        paragraph(waymarks[g->inspected].line,44,342,554,CREAM);
-        label(44,425,0,TEAL,"Recorded on the valley map");
+        paragraph(inscription(&p,g->inspected),44,342,554,CREAM);
+        label(44,425,0,TEAL,"%s",wayAction(&p,g->inspected));
         label(472,425,0,GOLD,"A   Close");
         break;
     case TALK:
@@ -422,6 +428,8 @@ void hud(Game *g) {
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
         else if (g->dialog == INNKEEPER && needsDawn(&p))
             label(258, 444, 0, TEAL, "Y  Wait for dawn     B  Step away");
+        else if (g->dialog == TRADER && (p.towpath & ROAD_PASS))
+            label(177, 444, 0, TEAL, "Y  East cart / 25 min     A  Trade     B  Leave");
         else if (g->dialog == TRADER)
             label(394, 444, 0, TEAL, "A  Trade      B  Leave");
         else

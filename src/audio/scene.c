@@ -52,6 +52,9 @@ Soundscape listenTo(const Game *g) {
             s.water = .7f * clamp((10.5f + greyDepth(p->x, p->z)) / 10, 0, 1);
             s.water += .72f * nearSound(p, fall->x, fall->z, 41);
             s.mill = .57f * nearSound(p, farm->x, farm->z, 26);
+            Courier courier;
+            if (courierAt(p, &courier))
+                s.mill += .46f * nearSound(p, courier.position.x, courier.position.z, 14);
             s.wind += .32f * clamp(surface(FIELD, p->x, p->z) / 45, 0, 1);
             s.fire = nearSound(p, 7, 1, 9);
         } else if (a == WINDMERE) {

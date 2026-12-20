@@ -190,7 +190,9 @@ void leafPanel(const Game *g) {
         panel(116, 18, 408, 56);
         label(-320, 27, 1, GOLD, "The Drowned March");
         panel(47, 386, 546, 76);
-        label(-320, 394, 0, TEAL, "Four towers guard the sunken bell.");
+        label(-320, 394, 0, TEAL, "%s", roadOpen(&g->p)
+              ? "Three lamps lead from Osier to the bell."
+              : "Four towers guard the sunken bell.");
         label(-320, 426, 0, CREAM, "Left / Right   Turn the city       A   Return");
         return;
     }

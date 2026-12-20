@@ -386,3 +386,12 @@ def banner(im):
     return pixels_in(im,(18,319,214,348),teal)
 assert banner(recovery["rekindled"])>185 and banner(recovery["backAgain"])<120
 print("PASS Marn offers dawn, lamp completion feedback and no repeated banner after continue")
+
+case=capture(("sightSheaf","sightReed","sightWheel","wren","birdshop","towpathDone"),
+             route="build/unmarked.txt",index="build/unmarked-points.txt",verify=True,width=480)
+assert pixels_in(case["sightSheaf"],(283,178,365,297),lambda r,g,b:r>145 and r>1.56*g)>430
+assert pixels_in(case["sightReed"],(241,204,412,282),lambda r,g,b:r>99 and r>1.17*g and r>1.05*b)>3800
+assert pixels_in(case["sightWheel"],(369,174,427,314),lambda r,g,b:g>132 and b>151 and g>r*1.28)>1800
+assert pixels_in(case["wren"],(405,179,604,386),lambda r,g,b:r>185 and r>1.11*g and r>1.6*b)>2500
+assert pixels_in(case["towpathDone"],(49,180,272,225),teal)>320
+print("PASS three real Toll House views, Tippet and the finished towpath")

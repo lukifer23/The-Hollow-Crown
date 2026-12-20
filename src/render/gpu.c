@@ -360,6 +360,8 @@ bool frame(Game *g) {
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA
                     ? .792f
                     : 1;
+    if (g->page == SURVEY_GLASS)
+        lensScale = 1.54f;
     if (g->page == ROOT_RUN)
         lensScale = g->leaf.state == MAP_OF_MARCH ? .986f : .825f;
     if (g->page == PLAY && !g->opt.steady)

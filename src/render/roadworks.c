@@ -140,6 +140,17 @@ static void eaves(const Waymark *m, float y, bool small) {
             box3(side, top + .22f, z, .21f, 1.37f, .4f, 0xffb541);
         }
         if (mill) {
+            box3(side, y + 3.43f, z, .18f, .34f, d, 0x6e3733);
+            for (int k = -1; k <= 1; k++) {
+                float u=side + s*.12f, b=z+k*2.34f;
+                box3(u, y + 4.06f, b, .096f, 1.76f, .54f, 0x412e49);
+                box3(u, y + 4.27f, b, .124f, 1.41f, .38f, 0x63738a);
+                box3(u, y + 4.21f, b, .151f, 1.64f, .071f, 0x57333b);
+                box3(u, y + 5.14f, b, .157f, .12f, .495f, 0x57333b);
+            }
+            for (int k = -1; k <= 1; k+=2)
+                limb((V){side, y+.36f, z+k*d}, (V){side, y+3.5f, z+k*.92f},
+                       .201f, .139f, 4, 0x824a3b);
             box3(x, y + 3.45f, q, w, .34f, .19f, 0x6e3733);
             for (int j = -2; j <= 2; j++) {
                 box3(x + 1.59f * j, y + 4.21f, q, .46f, 1.61f, .23f, 0x3b3745);
@@ -231,7 +242,7 @@ void windMachines(const Game *g) {
         sails(80, ground(80, -58), -58, t * .457f, dist(80 - eye.x, -58 - eye.z) < 67);
     if (inView(146, 46, 10))
         tailWheel((V){146, ground(146, 46) + 3.38f, 40.86f}, .18f,
-                  dist(146 - eye.x, 46 - eye.z) < 67);
+                  g->page == SURVEY_GLASS || dist(146 - eye.x, 46 - eye.z) < 67);
     if (inView(48, 177, 8)) {
         V m = {48, ground(48, 177) + 21.86f, 176.77f};
         float a = .55f * sinf(t * .36f);

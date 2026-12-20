@@ -73,7 +73,7 @@ static void station(const Game *g) {
     const Save *p = &g->p;
     const Stall *s = stalls + g->shop;
     bool merchant = g->shop == BUY || g->shop == SELL;
-    label(50, 35, 1, GOLD, "%s", g->campKitchen ? "Pocket Stove" : s->title);
+    label(50, 35, 1, GOLD, "%s", g->campKitchen ? "Pocket Stove" : merchant && canTradeOutside(p) ? "Tippet's market" : s->title);
     icon(445, 39, 25, I_COIN, GOLD);
     label(478, 40, 0, CREAM, "%d", p->gold);
     if (merchant) {

@@ -1,4 +1,4 @@
-# The Long Road · 0.34
+# The Long Road · 0.35
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,12 +6,13 @@ The original Tekko has [0.34](VALIDATION.md#physical-034) and a second has the 0
 
 ## Current build
 
-The FIELD simulation now covers a 252 m radius. The [authoring guide](CONTENT.md) covers survey pages, roads, bridge heights and discovery IDs. Format 18 reads 1–17. The 0.31 fixture preserves all seven circuit discoveries and returns to Pip in the south lane. The old 0.28 Kestrel save is exercised in two processes by the return route. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
+The FIELD simulation now covers a 252 m radius. The [authoring guide](CONTENT.md) covers survey pages, roads, bridge heights and discovery IDs. Format 19 reads 1–18. Six 0.34 saves check exact field preservation. The new road uses the existing discovery mask and five bits in tag 229. The 0.31 fixture preserves all seven circuit discoveries and returns to Pip in the south lane. The old 0.28 Kestrel save is exercised in two processes by the return route. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the fifteen quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the sixteen quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
+| Any-order evidence, three Toll House sights, both cart trips and Tippet's market | unmarked |
 | All blooms used up, dawn with Marn, Len's lamp across two restarts | secondchance |
 | Resident routines, the People page, afternoon trout in rain, dusk and a new sunrise | livingday |
 | One simulated hour, repeated inn visits and restarts, cache and process memory | `./build.sh endurance` |
@@ -35,8 +36,8 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 Next work in priority order
 
-1. Continue at the mill and crossings. Preserve the per-checkpoint journal checks, the secondchance route and explicit tracking through prerequisites. Review both fresh and late dialogue on each new story.
+1. The Road That Vanished returns an old towpath to service. Build the Waterworks under the split wheel, allow early entry and connect the turn-ins to Wick and Osier. Preserve the per-checkpoint journal checks, the secondchance route and explicit tracking through prerequisites. Review both fresh and late dialogue on each new story.
 2. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
 3. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
-4. Profile the first outdoor scene delay and compare updated routes on an idle handheld. Use `./build.sh check-visibility` for the high glide and walking views. Keep GPU sync disabled for endurance measurements and use it separately for desktop GPU stalls. Use the foundations at the mill and bridge for the vanished road. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v18 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
+4. The 0.34 warmup moved the first field upload earlier. Profile regional gate stalls and compare the updated routes on an idle handheld. Use `./build.sh check-visibility` for the high glide and walking views. Keep GPU sync disabled for endurance measurements and use it separately for desktop GPU stalls. Use the foundations at the mill and bridge for the vanished road. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v18 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 5. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

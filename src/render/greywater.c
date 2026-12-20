@@ -1,4 +1,4 @@
-#include "render.h"
+#include "dungeon.h"
 
 // Water follows Greywater's two shelves. The central 128 metres retain the
 // village's original paint and first bridge. Only the veil itself falls.
@@ -53,6 +53,11 @@ static void vanishedBridge(void) {
         box3(128, 6.46f, v, 9.5f, .46f, .17f, 0xb49e88);
         for (int n = -2; n <= 2; n++) {
             box3(128 + 4.48f * n, 6.38f, v, .32f, 1.24f, .32f, 0x776572);
+            if (n == -1 || n == 1) {
+                float post = 128 + 4.48f * n;
+                box3(post, 6.68f, v + s * .37f, .15f, .28f, .19f, 0x7b4034);
+                wheel((V){post, 6.24f, v + s * .55f}, .68f, .16f, 10, 0xffac39);
+            }
             taper(128 + 4.48f * n, 7.61f, v, .58f, .28f, .36f, 4, 0xefbb68);
             for (int k = 0; k < 3; ++k)
                 box3(128 + 4.48f * n, 6.75f + k * .169f, v, .326f, .045f, .329f, 0xb4b3b1);

@@ -505,6 +505,8 @@ int main(int argc, char **argv) {
         livingDay();
     else if (!strcmp(argv[2], "secondchance"))
         secondChance();
+    else if (!strcmp(argv[2], "unmarked"))
+        unmarkedWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -525,6 +527,10 @@ int main(int argc, char **argv) {
         returnWalk(false);
     else if (!strcmp(argv[2], "returned"))
         returnWalk(true);
+    else if (!strcmp(argv[2], "before_lamps"))
+        fromLastSun(false);
+    else if (!strcmp(argv[2], "after_lamps"))
+        fromLastSun(true);
     else if (!strcmp(argv[2], "dawn17"))
         fromLongRoad(false);
     else if (!strcmp(argv[2], "dawn18"))

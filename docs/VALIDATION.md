@@ -512,3 +512,20 @@ Elapsed times in ms. Median and nearest-rank percentiles by CSV phase exclude th
 The 0.33 livingday and 0.34 secondchance openings both submitted 51,707 triangles in 39 calls on frame 1. That frame fell from 417.637 to 28.198 ms. The work moved earlier. This run spent 197.70 ms on the horizon and 194.14 ms on village warmup before the title. Peak play time in secondchance coincided with a 114.771 ms save on frame 144. The worst glide transition was 133.634 ms on frame 950. The first uploads in regional gates still merit attention.
 
 The checked update transferred a 1,313,580-byte delta. Both the staging and installed manifests passed. Executable SHA-256 `e595577e3094762fffc3727b33946f0eb763da6a8a3835f867a5c8942513d66f`. The previous game and verified save snapshot use the paired suffix `.pre-034`. Launcher binary and selector checks passed unchanged after the runs. Captured CSV files were verified against their on-device hashes before temporary file cleanup and sync. The launcher resumed normally.
+
+## 0.35 · The Road That Vanished
+
+20 December on the same Linux host. `./build.sh test` produced 307 PASS records across builds and repeated scenarios. The existing command routes, ASan/UBSan, storage failure injection, virtual controller, audio, animations and offscreen graphics passed. The separate full-geometry comparison matched 46/46 views. QEMU ARM gameplay and audio produced 108 PASS records. ARM EABI5 hard-float, highest GLIBC 2.34, package manifests, differential reconstruction and refusal on base mismatch or overwrite all passed.
+
+* **unmarked** starts on the bell story, follows the south lane on foot, investigates the name and glass, tracks the case at the dry bridge and climbs to the survey view. It misses once, changes lenses, uses the hint, reloads after one match, sights the remaining two, returns west, checks one pass reward, rides both ways and trades with Tippet. It finishes on 37 XP, 1 coin, 1 tea and 1 bloom. It checks persistent progress again after reload.
+* All six alignment orders, 16,384 evidence/flag combinations, Veil before the patrol letter and 51,840 consecutive courier ticks passed. The compiler rejects bad clue, landmark and delivery references. The first screenshots revealed trees across two sights. The revised clearings and bridge rings were reviewed at 640×480.
+* Six disposable 0.34 profiles created at edb8057 were loaded from format 18, saved as 19 and reloaded in another process without the original bank. The original bank was verified unchanged before removal in the test directory. Every payload matched byte for byte. This includes seven pre-existing map entries, a completed Fox drawing and a sunrise after rain. Invalid lamp states and protected old or future tags were also exercised.
+
+[Desktop CSV](../benchmarks/desktop/0.35-unmarked-480.csv.gz) · RTX 2050, offscreen, CPU affinity 0,2, 480×360, GPU sync in draw. First frame log 123.70 ms. Peak RSS 141,660 KiB. Peak save 0.087 ms. There were 47 cell builds and 11 evictions, at most 36 resident, 11 waiting, 52,513 submitted triangles and 64 draws. No landscape replacements. This workload measures desktop throughput.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| Play | 3,258 | 0.207 | 0.368 | 0.457 | 2.186 |
+| Menus | 535 | 0.152 | 0.217 | 0.258 | 0.310 |
+| Transitions | 48 | 0.243 | 0.547 | 0.809 | 0.809 |
+| Frame zero | 1 | 0.580 | 0.580 | 0.580 | 0.580 |

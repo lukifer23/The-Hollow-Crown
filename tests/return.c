@@ -70,3 +70,36 @@ void fromLongRoad(bool after) {
         assert(g.page == TITLE);
     }
 }
+
+// New quest availability comes from evidence already in the old map.
+// Fox's finished quest must stay finished and revisitable across migration.
+void fromLastSun(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit = A, .held = A});
+    assert(g.page == PLAY && !g.p.towpath && valid(&g.p));
+    if (g.p.placesRead == 367) {
+        assert(roadClues(&g.p) == 7 && roadLead(&g.p) == LINTEL);
+        assert(g.p.xp == 21 && !g.p.tracked);
+    } else {
+        assert(!roadKnown(&g.p));
+    }
+    if (g.p.skyInk) {
+        assert(g.p.skyInk == 2 && completed(&g.p, Q_PETALS) && g.p.secondFire);
+        assert(questStep(&g, Q_PETALS)->site == -1);
+    }
+    if (!after) {
+        press(START);
+        press(UP);
+        press(A);
+        assert(g.page == TITLE);
+    } else {
+        int quest = g.p.tracked;
+        press(SELECT);
+        assert(g.page == BOOK && g.row == quest && g.row < journalCount(&g.p));
+        press(UP);
+        assert(g.row == (quest + journalCount(&g.p) - 1) % journalCount(&g.p));
+        press(B);
+        checkDirections(&g);
+    }
+}

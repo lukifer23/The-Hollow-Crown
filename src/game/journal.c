@@ -18,7 +18,7 @@ const char *questTitle(int i) {
         [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
         [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
         [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door",
-        [Q_PETALS] = "A Letter to Yesterday"};
+        [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished"};
     return titles[i];
 }
 
@@ -80,8 +80,9 @@ void leadQuest(Game *g, int id) {
 }
 
 int nextQuest(const Save *p, int current) {
-    for (int i = 1; i <= QUEST_COUNT; i++) {
-        int id = (current + i) % QUEST_COUNT;
+    int n = journalCount(p);
+    for (int i = 1; i <= n; i++) {
+        int id = (current + i) % n;
         if (!completed(p, id))
             return id;
     }
@@ -311,8 +312,8 @@ bool waypoint(const Game *g, Point *to) {
         return true;
     }
     int id = goal(g)->site;
-    if (id == -4 && g->pin<0 && p->area==FIELD) {
-        const Waymark *m=waymarks+(-g->pin-1);
+    if ((id == ROAD_TARGET || (id == -4 && g->pin<0)) && p->area==FIELD) {
+        const Waymark *m=waymarks+(id==ROAD_TARGET ? roadLead(p) : -g->pin-1);
         *to=(Point){m->x,m->z};
         guideCrossing(p,to);
         return true;
@@ -531,7 +532,7 @@ void journalInput(Game *g, Cmd c) {
         handleFriends(g, c);
         return;
     }
-    int n = g->bookTab == QUESTS   ? QUEST_COUNT
+    int n = g->bookTab == QUESTS   ? journalCount(&g->p)
             : g->bookTab == SKILLS ? SKILL_COUNT
                                    : weaponCount(&g->p);
     g->row = (g->row + d + n) % n;

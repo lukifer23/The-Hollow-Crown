@@ -209,6 +209,10 @@ void scene(Game *g) {
     }
     bool portrait = portraitCamera(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
+    if (g->page == SURVEY_GLASS) {
+        portrait = true;
+        surveyCamera(g);
+    }
     if (sketch) {
         sketchView(g);
         portrait = true;

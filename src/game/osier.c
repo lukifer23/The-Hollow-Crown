@@ -1,0 +1,318 @@
+#include "game.h"
+
+typedef struct {
+    int kind;
+    const char *line;
+} Evidence;
+
+typedef struct {
+    int tick;
+    Point pos;
+} CartStop;
+#include "osier.inc"
+
+bool cluePlace(int mark) {
+    return (unsigned)mark < NMARKS && evidence[mark].kind;
+}
+
+int roadClues(const Save *p) {
+    int facts = p->towpath & VEIL_TOLD ? INSCRIPTION : 0;
+    for (unsigned bits = p->placesRead; bits; bits &= bits - 1) {
+        int mark = __builtin_ctz(bits);
+        if (cluePlace(mark))
+            facts |= evidence[mark].kind;
+    }
+    return facts;
+}
+
+bool roadKnown(const Save *p) {
+    return roadClues(p) != 0;
+}
+
+int journalCount(const Save *p) {
+    return roadKnown(p) ? QUEST_COUNT : Q_VANISHED;
+}
+
+bool roadOpen(const Save *p) {
+    return (p->towpath & TOWPATH_LIT) == TOWPATH_LIT;
+}
+
+static bool ready(const Save *p) {
+    return roadClues(p) == (INSCRIPTION | SPYGLASS | MOORING | LANTERNS);
+}
+
+bool roadValid(const Save *p) {
+    if ((p->towpath & TOWPATH_LIT) && !ready(p))
+        return false;
+    if ((p->towpath & ROAD_PASS) && !roadOpen(p))
+        return false;
+    return p->tracked != Q_VANISHED || roadKnown(p);
+}
+
+int roadLead(const Save *p) {
+    int clues = roadClues(p);
+    if (!(clues & INSCRIPTION))
+        return FIRST_STONE;
+    if (!(clues & SPYGLASS))
+        return OLD_SURVEY;
+    if (!(clues & MOORING))
+        return DRY_SPAN;
+    return LINTEL;
+}
+
+const Chapter *towpathChapter(const Save *p) {
+    static const Chapter named = {INSCRIPTION,
+                                  {0, ROAD_TARGET, "Read the south milestone"},
+                                  "Every royal distance starts from a town. But someone scratched "
+                                  "the name off the stone on the south road.",
+                                  "Go south from Brindlewick. Turn left at the fork. Try the first "
+                                  "pillar, or ask Veil beyond the north bridge."};
+    static const Chapter lens = {SPYGLASS,
+                                 {0, ROAD_TARGET, "Find a survey glass"},
+                                 "Osier. A village off the maps. The surveyors who measured the "
+                                 "King's Road camped near a windmill.",
+                                 "Search the little camp east of Gannet Farm. A second glass "
+                                 "travelled west on a blue wagon."};
+    static const Chapter tied = {MOORING,
+                                 {0, ROAD_TARGET, "Study the dry bridge"},
+                                 "Three pictures on the rim of a glass. A sheaf, a reed and a "
+                                 "wheel. What grows in the middle of a road?",
+                                 "Go east from the camp to the bridge over grass. Look for signs "
+                                 "of water. Try the split wheel or the falls too."};
+    static const Chapter focus = {LANTERNS,
+                                  {0, ROAD_TARGET, "Fit glass at Toll House"},
+                                  "Osier's road was a river! Someone turned it aside. The Toll "
+                                  "House lamps once guided people along the bank.",
+                                  "Take the dry path east out of Brindlewick. Press A at the Toll "
+                                  "House, then X. Match each lamp to its view."};
+    static const Chapter route = {ROAD_PASS,
+                                  {0, TRADER, "Invite Vico to the road"},
+                                  "A line of lamps leads out of town. There's room for carts on "
+                                  "the old towpath. Vico could take a market out there.",
+                                  "Talk to Vico at the purple stall in Brindlewick. Follow the "
+                                  "lights west from the Toll House."};
+    static const Chapter home = {0,
+                                 {0, -1, "The carts run again"},
+                                 "Osier is on Vico's route book again. He left space beside the "
+                                 "name for a ferry. Who closed the gates at the mill?",
+                                 "Press Y with Vico for a free cart east. At the Toll House press "
+                                 "A then X to ride home. Both trips take 25 minutes."};
+    if (p->towpath & ROAD_PASS)
+        return &home;
+    if (roadOpen(p))
+        return &route;
+    switch (roadLead(p)) {
+    case FIRST_STONE:
+        return &named;
+    case OLD_SURVEY:
+        return &lens;
+    case DRY_SPAN:
+        return &tied;
+    default:
+        return &focus;
+    }
+}
+
+const char *inscription(const Save *p, int mark) {
+    if (mark == LINTEL && roadOpen(p))
+        return (p->towpath & ROAD_PASS)
+                   ? "Vico pinned a new slate above the fares. Market cart to Brindlewick. One "
+                     "seat reserved for the keeper of the lamps."
+                   : "The lamps wake. A slate slides open. 'By order of the palace. Divert the "
+                     "King's Road at the split wheel. Let no boats return.'";
+    if (mark == LINTEL && ready(p))
+        return "The glass fits! In the rim, the three pictures have turned dark. Each one covers a "
+               "tiny burn in the shape of a lamp.";
+    return cluePlace(mark) ? evidence[mark].line : waymarks[mark].line;
+}
+
+const char *wayAction(const Save *p, int mark) {
+    if (mark == LINTEL && (p->towpath & ROAD_PASS))
+        return "X   Cart to town   /   25 min";
+    if (mark == LINTEL && ready(p) && !roadOpen(p))
+        return "X   Use survey glass";
+    if (cluePlace(mark) && !(p->towpath & ROAD_PASS))
+        return "X   Track The Road That Vanished";
+    return "Recorded on the valley map";
+}
+
+const char *lostRoadDialogue(Game *g, int site) {
+    Save *p = &g->p;
+    if (site == STRANGER) {
+        if (roadOpen(p))
+            return "Saw a light from here last night. I kept my thumb over it, let go, put it "
+                   "back. Like playing peekaboo with an old friend.";
+        if (!(p->towpath & VEIL_TOLD)) {
+            p->towpath |= VEIL_TOLD;
+            g->save = 1;
+            return "My gran went to school by boat. Osier, she said. My map only shows a road. "
+                   "Find the survey camp east of the windmill.";
+        }
+    }
+    if (site == PIP && roadOpen(p))
+        return "I found Osier on the back of a music book. Three little lamps and a blue line that "
+               "runs right through the palace bell.";
+    if (site == TRADER && roadOpen(p)) {
+        if (!(p->towpath & ROAD_PASS)) {
+            p->towpath |= ROAD_PASS;
+            gainExperience(p, 25);
+            g->sound = BELL;
+            g->save = 1;
+            return "A pass for free cart rides! Look for Tippet near the Toll House. My little "
+                   "brass bird will carry the shop to Gannet Farm.";
+        }
+        if (!p->fish)
+            return "First delivery to the Toll House? Seven pairs of boots. There's mud in the old "
+                   "school. Hang on tight if you're coming!";
+    }
+    return NULL;
+}
+
+bool relitLane(int i) {
+    for (int k = 0; k < COUNT(lampRoads); ++k)
+        if (i == lampRoads[k])
+            return true;
+    return false;
+}
+
+void marketCart(Game *g) {
+    if (!(g->p.towpath & ROAD_PASS))
+        return;
+    bool east = g->page == TALK;
+    passTime(&g->p, 25 * MINUTE_TICKS);
+    dismount(g);
+    enter(g, FIELD, east ? 82.f : 3.3f, east ? 10.8f : -8.f);
+    g->p.yaw = g->face = east ? .30f : PI / 2;
+    g->page = PLAY;
+    g->target = nearest(g);
+    updateCamera(g, true);
+    follow(g);
+    note(g, east ? "Market cart   /   Toll House" : "Market cart   /   Brindlewick");
+}
+
+float bearingAngle(int i) {
+    const Waymark *pole = &waymarks[LINTEL], *m = &waymarks[bearings[i].place];
+    return atan2f(m->x - pole->x, m->z - pole->z);
+}
+
+int nextBearing(int mask, int selected, int delta) {
+    for (int i = 0; i < BEARINGS; i++) {
+        selected = (selected + BEARINGS + delta) % BEARINGS;
+        if (!(mask & bearings[selected].bit))
+            return selected;
+    }
+    return -1;
+}
+
+void wayInput(Game *g) {
+    Save *p = &g->p;
+    if (g->inspected == LINTEL) {
+        if (p->towpath & ROAD_PASS) {
+            marketCart(g);
+            return;
+        }
+        if (ready(p) && !roadOpen(p)) {
+            g->survey = (SurveyView){.yaw = 2.74f, .lamp = nextBearing(p->towpath, -1, 1)};
+            g->page = SURVEY_GLASS;
+            g->sound = MAGIC;
+            return;
+        }
+    }
+    if (cluePlace(g->inspected) && !(p->towpath & ROAD_PASS)) {
+        trackQuest(g, Q_VANISHED);
+        g->page = PLAY;
+        note(g, questTitle(Q_VANISHED));
+    }
+}
+
+float bearingError(const SurveyView *s) {
+    return remainderf(bearingAngle(s->lamp) - s->yaw, 2 * PI);
+}
+
+bool linedUp(const SurveyView *s) {
+    return fabsf(bearingError(s)) <= .085f;
+}
+
+void surveyInput(Game *g, Cmd c) {
+    SurveyView *s = &g->survey;
+    if (c.hit & (B | START | SELECT)) {
+        g->page = PLAY;
+        g->sound = UI;
+        return;
+    }
+    if (s->hold) {
+        if (!--s->hold) {
+            if (roadOpen(&g->p)) {
+                g->page = WAYSIDE;
+                g->sound = BELL;
+                return;
+            }
+            if (s->result > 0)
+                s->lamp = nextBearing(g->p.towpath, s->lamp, 1);
+            s->result = 0;
+        }
+        return;
+    }
+    if (c.hit & Y)
+        s->help = !s->help;
+    if (c.hit & X) {
+        g->sound = UI;
+        s->lamp = nextBearing(g->p.towpath, s->lamp, 1);
+        return;
+    }
+    unsigned buttons = c.held | c.hit;
+    float direction = !!(buttons & (RIGHT | R)) - !!(buttons & (LEFT | L));
+    float turn = clamp(c.turn + c.x + direction, -1, 1);
+    s->yaw = remainderf(s->yaw + turn * .026f, 2 * PI);
+    if (!(c.hit & A))
+        return;
+    if (!linedUp(s)) {
+        s->hold = 36;
+        s->result = -1;
+        g->sound = RUSTLE;
+        return;
+    }
+    s->yaw = bearingAngle(s->lamp);
+    g->p.towpath |= bearings[s->lamp].bit;
+    s->hold = 54;
+    s->result = 1;
+    train(g, EXPLORING, 4);
+    g->save = 1;
+    g->sound = CHIME;
+}
+
+// Travel on the authored centreline even while the player is on another
+// road. The clock is the only state this schedule needs after a reload.
+static Point deliveryAt(int ticks) {
+    int period = deliveries[COUNT(deliveries) - 1].tick;
+    ticks = (ticks + 2 * period) % (2 * period);
+    if (ticks > period)
+        ticks = 2 * period - ticks;
+    for (int i = 1; i < COUNT(deliveries); i++) {
+        const CartStop *a = deliveries + i - 1, *b = a + 1;
+        if (ticks > b->tick)
+            continue;
+        float f = (ticks - a->tick) / (float)(b->tick - a->tick);
+        return (Point){a->pos.x + (b->pos.x - a->pos.x) * f, a->pos.z + (b->pos.z - a->pos.z) * f};
+    }
+    return deliveries[0].pos;
+}
+bool courierAt(const Save *p, Courier *out) {
+    if (p->area != FIELD || !(p->towpath & ROAD_PASS))
+        return false;
+    out->position = deliveryAt(p->clock);
+    Point before = deliveryAt(p->clock - 48), after = deliveryAt(p->clock + 48);
+    float x = after.x - before.x, z = after.z - before.z;
+    // The waiting pose faces along the street. Ease in and out as the
+    // short baseline slows near a stop, including both turnarounds.
+    float speed = clamp(dist(x, z) / 1.22f, 0, 1);
+    out->yaw = PI / 2;
+    if (speed > 0)
+        out->yaw += remainderf(atan2f(x, z) - PI / 2, 2 * PI) * speed * speed * (3 - 2 * speed);
+    return true;
+}
+
+bool canTradeOutside(const Save *p) {
+    Courier c;
+    return courierAt(p, &c) && dist(c.position.x - p->x, c.position.z - p->z) < 4.25f;
+}

@@ -191,4 +191,6 @@ void wayside(int i, int j, bool small) {
 void countryLife(const Game *g) {
     spray(g);
     windMachines(g);
+    towpathLights(g);
+    tippet(g);
 }
