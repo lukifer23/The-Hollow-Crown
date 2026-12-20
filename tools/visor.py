@@ -44,6 +44,10 @@ if __name__=="__main__":
     arg.add_argument("--trace",action="store_true",help="prepare the Sunmark verification route")
     args=arg.parse_args()
     if args.trace:
-        prepare(Path("build/visor.txt"),Path("build/visor-points.txt"))
+        with tempfile.TemporaryDirectory(dir="build") as d:
+            script, index = Path(d)/"visor.txt", Path(d)/"visor-points.txt"
+            prepare(script, index)
+            script.replace("build/visor.txt")
+            index.replace("build/visor-points.txt")
         raise SystemExit(0)
     gallery(visor(args.names,args.width,route=args.route,at=args.at,verify=not args.names),args.out)

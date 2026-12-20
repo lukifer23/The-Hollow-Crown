@@ -1,6 +1,13 @@
 #!/bin/bash
 set -eu
-d=$(mktemp -d)
+# Package and visibility checks can both request a trace set. Use
+# same-filesystem renames so a reader cannot observe a partial route.
+mkdir -p build
+if command -v flock >/dev/null; then
+    exec 8>build/.traces.lock
+    flock 8
+fi
+d=$(mktemp -d build/traces.XXXXXX)
 trap 'rm -rf "$d"' EXIT
 build/adventure "$d" start route
 build/adventure "$d" finish route

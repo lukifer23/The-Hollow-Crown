@@ -2,6 +2,8 @@
 
 Run these commands in the project root. See the [preview](../README.md#play-the-development-preview) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
 
+When two builds request recordings, `tools/trace.sh` serializes generation with `flock` on Linux. Each recording and its index are prepared under `build/` and individually renamed into place on that filesystem. On systems without `flock` run one producer at a time. Wait for it to finish before reading a recording with its index.
+
 All named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
 
 ```sh

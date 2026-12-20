@@ -1354,3 +1354,26 @@ Linux x86_64, RTX 2050, SDL offscreen, GPU sync, CPUs 0 and 2. No frame cap or d
 * On `decorator` the peak resident static geometry estimate was 13,943 KiB. The 781 cottage frames peaked at 39,570 triangles and 34 draws. The whole trip peaked at 48,198 triangles and 57 calls. The streaming system built 26 close pages and one distant row, at most one of either per frame. Peak single page upload time was 0.348 ms. Desktop process memory includes the graphics stack.
 
 * QEMU ARMv7 hard-float simulation and audio printed 280 PASS records. Verified 20 embedded assets (19,881,040 bytes) and a maximum GLIBC requirement of 2.34. A first packaging run conflicted with another trace generation. Rebuilt separately and compared the packaged executable and new command trace byte for byte with the build before creating the transfer. The final standalone SHA256 is `788ea15ea6835df536d048f22ab32c84dd584eda537aad25bab7a5cbaf37a16a`. Verified reconstruction from 0.57 with 45 reused command traces and a 2,304,076-byte update.
+
+## Physical 0.59
+
+20 December. Original GA36-MB A23, build 100452e. Confirmed an idle launcher, free space, memory, identity and checksums first. Ran the complete cottage trip from a separate verified stage. Kept the old 0.57 application and a checked copy of the save directory. Ran the lamp road and map checks from the installed game. Each run used its own disposable card profile, two ticks per frame, KMSDRM and the 640×480 HUD. Times in ms. First frame is measured from launch and can include warm caches.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [decorator](../benchmarks/tekko/0.59-decorator-480.csv.gz) play | 5,817 | 18.206 | 36.275 | 37.076 | 54.545 | 3037.58 | 41,536 | 31.554 |
+| decorator menu | 1,343 | 18.165 | 36.272 | 37.038 | 37.279 |  | | |
+| decorator transition | 206 | 18.247 | 36.248 | 37.294 | 50.823 |  | | |
+| [tern](../benchmarks/tekko/0.59-tern-480.csv.gz) play | 4,946 | 18.141 | 18.445 | 36.105 | 40.245 | 3047.55 | 41,684 | 35.743 |
+| tern menu | 418 | 18.158 | 36.199 | 36.318 | 37.298 |  | | |
+| tern transition | 57 | 18.199 | 36.166 | 50.594 | 50.594 |  | | |
+| [flags](../benchmarks/tekko/0.59-flags-480.csv.gz) play | 6,390 | 18.156 | 36.151 | 36.322 | 46.933 | 1588.09 | 42,012 | 29.194 |
+| flags menu | 646 | 35.215 | 36.391 | 37.275 | 52.697 |  | | |
+| flags transition | 32 | 22.727 | 36.230 | 39.364 | 39.364 |  | | |
+
+
+The three replays verified progress and rewards after reload. All three reported survey mask 7. The cottage trip covered seven areas, including 781 cottage frames. Its slowest play frame was outdoors at frame 5,394 with 47,958 triangles, 36 calls and 33.838 ms in swap. No save ran on that frame. The lamp walk built 130 near pages and evicted 94. The flag walk built 212 and evicted 176. Both stayed within 36 slots. Maximum flag page preparation and upload took 2.206 and 1.813 ms.
+
+The same 6,390-frame flag walk on [0.57](#physical-057) had a play p95 of 36.161 ms. The busiest views and the map still spend time at half refresh. The 0.59 trip peaked at 42,012 KiB. These tests use recorded controls. Manual button feel, battery life and other units need separate checks.
+
+Verified every returned CSV by checksum, the installed game and the unchanged launcher. Removed temporary transfers and measurements, synced the card, checked the launcher was back and closed the host session. For the recording fix, ran two competing trace generators with the archived 0.59 runner and compared all 49 packaged recordings byte for byte.
