@@ -49,6 +49,26 @@ def validate(doc):
             if route & linked:
                 linked.update(route)
     check(all(route & linked for route in roads), "disconnected road")
+    # A cart or rider must be able to use the full width of every road.
+    # The 25 cm walk has an extra half-step of margin between samples.
+    fences = doc["rails"]
+    check(0 < len(fences) < 65535, "fence count")
+    for index, (x,z,dx,dz,count) in enumerate(fences):
+        length = math.hypot(dx, dz)
+        check(type(count) is int and 1 <= count <= 14 and 1.4 <= length <= 2.7
+              and count * length <= 24, ("fence spacing",index))
+        steps = math.ceil(length * count * 4)
+        for j in range(steps+1):
+            u, v = x + j*count*dx/steps, z + j*count*dz/steps
+            check(legal(u,v), ("fence outside valley",index))
+            for key,w,pts in doc["roads"]:
+                check(all(path_distance(u,v,a,b) > w+.776 for a,b in zip(pts,pts[1:])),
+                      ("fence on road",index,key))
+            for a,b,p,q,n in fences[:index]:
+                check(path_distance(u,v,(a,b),(a+p*n,b+q*n)) > 1.67, ("narrow gate",index))
+            for _,key,_,a,b,w,d,*_ in doc["places"]:
+                if w and (abs(u-a) < w+.67 and abs(v-b) < (d or w)+.67):
+                    check(not d and math.hypot(u-a,v-b) >= w+.67, ("fence in building",index,key))
     ids = set()
     for i, name, kind, x, z, w, d, title, line in doc["places"]:
         check(0 <= i < 31 and i not in ids and name not in names, name)
@@ -244,13 +264,32 @@ class Region:
         for key,w,pts in self.doc["roads"]:
             yield f' {{"{key}",{w},{len(pts)},(const Point[]){{'+",".join(f"{{{x},{z}}}" for x,z in pts)+"}},"
         yield "};"
+        # Six metres covers a galloping stride of lookahead plus clearance.
+        # A halo entry can collide from either side of a cell edge. Only
+        # the page containing the middle of the run emits its geometry.
+        refs, offsets, cells = [0], {}, {}
+        yield "const SplitRail rails[] = {"
+        for k,(x,z,dx,dz,n) in enumerate(self.doc["rails"], 1):
+            yield f" {{{x},{z},{dx},{dz},{n}}},"
+            for j in range(math.floor((min(z,z+dz*n)-CZ-6)/SIZE),
+                           math.floor((max(z,z+dz*n)-CZ+6)/SIZE)+1):
+                for i in range(math.floor((min(x,x+dx*n)-6)/SIZE),
+                               math.floor((max(x,x+dx*n)+6)/SIZE)+1):
+                    cells.setdefault((i,j),[]).append(k)
+        yield "};"
+        for key, values in cells.items():
+            if len(values) > 16 or len(refs) > 65535:
+                raise ValueError("fence density outside budget")
+            offsets[key] = len(refs)
+            refs.extend(values + [0])
+        yield "const uint16_t railRefs[] = {" + ",".join(map(str,refs)) + "};"
         yield "static const Relief survey[] = {"
         for j in range(-self.side,self.side):
             for i in range(-self.side,self.side):
                 levels,trees,meadow=self.page(i,j)
                 if min(levels)<-32768 or max(levels)>32767:
                     raise ValueError("terrain height outside fixed range")
-                yield "{{"+",".join(map(str,levels))+"},{"+",".join(map(str,trees))+"},{"+",".join(map(str,meadow))+"}},"
+                yield "{{"+",".join(map(str,levels))+"},"+str(offsets.get((i,j),0))+",{"+",".join(map(str,trees))+"},{"+",".join(map(str,meadow))+"}},"
         yield "};"
 
 

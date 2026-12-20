@@ -272,3 +272,11 @@ An open hill just south of the barley barn holds three ewes distinct from Len's 
 Quest 20 becomes visible from the dawn story, the barn, a whistle or the first time an ewe moves away. Tag 240 holds called and returned masks, Len's single award and the morning schedule. Tags 241–243 are Bran, Flax and Midge. A nonzero value minus one contains two 12-bit offsets at 64 units per metre from (40, −121). The movement radius includes spare clearance for rounding. Reject impossible mask pairs, off-pasture points, stored loose positions for returned animals and coordinates inside obstacles. A manual save preserves a group in motion. Checkpoints cover a whistle, a pause in movement, a return and leaving the active area.
 
 Returned sheep settle at their stalls. At the first dawn after Len receives the wool, daily outings become a function of the saved valley clock. On later visits no path history is loaded. Marn's Y action now advances the day for every traveler. The separate supply shortage test still picks a journal destination. Asking for a story, cancelling and receiving a gift leave the clock alone.
+
+## Field fences and jumping
+
+Eight authored runs share their endpoints between simulation and rendering. The spare two bytes between each page's height and plant arrays now index a short list with a six-metre border. Each run draws from its midpoint cell. Posts use the same ground samples on both sides of a page boundary. A ray or body checks the upper beam interpolated between the two posts and a higher cap at each post. Treat the volume below the upper rail as solid.
+
+A galloping sunhart covers 5.16 m in the 416 ms lookahead. Test the course of the stick against nearby runs. Ignore shallow angles, walks, combat and clear gaps. Nearby manual jumps use the same stronger lift. Preserve ordinary slide, body separation and terrain checks while clearing a rail. Only the air path across wood uses the lower clearance threshold. Keep the last safe ground under the normal save and recovery rules. A resumed rider needs clearance for a 49 cm radius.
+
+Rowan and the rider share compression on touchdown. The jumping sunhart pitches about the hips, folds the front legs before the rear and reaches on descent. The blanket and post bags ride on the same joint. No additional saved state.

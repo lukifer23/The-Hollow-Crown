@@ -56,10 +56,13 @@ bool groundWing(Game *g, float x, float z) {
             g->y = fminf(g->y, 6.24f);
     }
     if (m->over) {
-        bool clear = !solid(p->area, p->x, p->z, .32f) && !occupied(g,p->area, p->x, p->z, .32f);
+        float radius = p->riding ? .49f : .32f;
+        bool clear = !solid(p->area, p->x, p->z, radius) &&
+                     !occupied(g, p->area, p->x, p->z, radius);
         if (clear)
             m->over = false;
-        else if (g->y <= 1.912f || !flightClear(p->area, p->x, p->z, g->y)) {
+        else if ((g->y <= 1.912f || !flightClear(p->area, p->x, p->z, g->y)) &&
+                 !(p->area == FIELD && overRail(p->x, p->z, radius, g->y))) {
             *p = safeProfile(g);
             m->over = false;
             g->y = g->vy = 0;

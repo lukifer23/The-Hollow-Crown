@@ -606,7 +606,7 @@ int main(void) {
     for (int i = 0; i < 180; i++) {
         float t = i * .104f;
         nv = printCount = 0;
-        sunhart((V){0}, t, t, t, i / 179.f, 1, true, .6f, (Point){0});
+        sunhart((V){0}, t, t, t, i / 179.f, 1, true, .6f, (Point){0}, (HartSpring){0});
         creatureBounds();
         g.p.riding = 1;
         g.walk = t;
@@ -620,7 +620,7 @@ int main(void) {
         float angle = i * .131f;
         Point grade = {.33f * cosf(angle), .41f * sinf(angle)};
         nv = printCount = 0;
-        sunhart((V){0}, 0, .271f, .014f, 0, 1, false, 0, grade);
+        sunhart((V){0}, 0, .271f, .014f, 0, 1, false, 0, grade, (HartSpring){0});
         float feet[4] = {9, 9, 9, 9};
         for (int j = 0; j < nv; j++) {
             Vertex v = verts[j];

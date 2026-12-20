@@ -156,7 +156,7 @@ void procession(const Game *g) {
         float t = g->poseTime * DT, y = surface(FIELD, x, z);
         float rest = (1 - w->pace) * (.4f + .38f * cosf(t * 1.77f));
         sunhart((V){x, y, z}, w->yaw, t, w->step, w->pace, .93f, WEDDING_POST, rest,
-                footing(FIELD, x, z, w->yaw, .93f));
+                footing(FIELD, x, z, w->yaw, .93f), (HartSpring){0});
         if (d < 33)
             contact(FIELD, x, z, .78f, .96f, 151);
         if (d < 19 && w->pace < .55f)

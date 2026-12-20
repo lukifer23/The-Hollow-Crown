@@ -51,6 +51,7 @@ void learnPostRoad(void) {
     mark("ama");
     press(A);
     assert(goal(&g)->site == -10 && nextApple(&g.p) == APPLE_GREEN);
+    assert(strstr(hintFor(&g, Q_RIDE), "green glint"));
     go(8, 29);
     go(16.85, 30.75);
     use(APPLE_GREEN);
@@ -67,7 +68,7 @@ void learnPostRoad(void) {
     use(ROWAN);
     assert(g.p.sunhart == (MET_AMA | FED_ROWAN));
     use(ROWAN);
-    assert(g.p.riding == 2 && g.timed);
+    assert(g.p.riding == 2 && g.timed && strstr(hintFor(&g,Q_RIDE), "either side"));
     rest(30);
     mark("saddle");
     press(B);
@@ -86,6 +87,7 @@ void learnPostRoad(void) {
                 if (gate == 4) {
                     loadAgain();
                     assert(!g.timed && g.p.riding == gate + 2);
+                    assert(strstr(hintFor(&g,Q_RIDE), "earn the post coat"));
                     look(target.x, target.z, .2f);
                     mark("checkpoint");
                 }

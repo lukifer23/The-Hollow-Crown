@@ -2,6 +2,7 @@
 
 #include "geography.inc"
 
+const int nRails = COUNT(rails);
 const int nlanes = COUNT(lanes), nCrossings = COUNT(crossings), nRiver = COUNT(greywater);
 _Static_assert(COUNT(survey) == 4 * COUNTRY_SIDE * COUNTRY_SIDE, "incomplete relief");
 _Static_assert(sizeof(Relief) <= 868, "collision page growth");

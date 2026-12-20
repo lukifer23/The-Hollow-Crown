@@ -235,6 +235,20 @@ Take the west fork south of Brindlewick. Before you reach the river, turn south.
 
 ![The wedding post in the hills south of Brindlewick](shots/sunhartMap.png)
 
+## A Shadow for Rowan
+
+A sunhart with golden antlers saw his shadow for the first time and ran all the way home. Windmere has a pile of letters waiting for him.
+
+* Take the west arch from Brindlewick. In the orchard, find Ama in a straw hat. You can gather the fruit before you meet. Bring a red, gold and green apple to Rowan in the meadow west of the trees. Open **Select** and press **Y** on this story if you're missing one.
+* Feed him with **A**. Press **A** again to start. Ride through the eight pairs of gold flags. You can take a missed gate from either direction. A break in the middle stops the clock. Finish the ride to earn the coat anyway. **B** lets you get down and try again.
+* After your first finish, hold **Up** outdoors on clear ground to call him. To beat your time, go back to the meadow on foot. Starting another lap keeps your previous quest or map pin for the ride home.
+
+![Rowan clears the upper rail in the Golden Fields](shots/aboveRail.png)
+
+Try a run through the Golden Fields. Take the fork east on the south road out of Brindlewick. Keep between the fences to ride to Gannet Farm. The pale caps with a red band show you the openings.
+
+To take a shortcut across a fence, ride straight at it at a steady pace. Rowan will jump. On foot, move toward the rail and tap **Y**, or hold **L2** to sprint at it. If you let go right over the rail and can't land, you'll come down on the side you started from. A save above the fence brings you back to the last clear hoofprint.
+
 ## A Hill of Pink Sheep
 
 Len saw something on the first morning that nobody believed. **L1 + A** when you see the shepherd, then ask about the sunrise. Or keep the story for later and head south out of Brindlewick.

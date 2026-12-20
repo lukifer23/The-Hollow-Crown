@@ -74,10 +74,21 @@ extern const Waymark waymarks[NMARKS];
 extern const int crossings[];
 extern const Point greywater[];
 
+typedef struct {
+    float x, z, dx, dz;
+    int count;
+} SplitRail;
+extern const SplitRail rails[];
+extern const uint16_t railRefs[];
+extern const int nRails;
+bool overRail(float x, float z, float radius, float high);
+bool railBlocks(float x, float z, float radius, float aboveGround);
+
 // Read-only pages belong to this build, never to a saved game. One sample
 // halo includes both positive edges. A zero plant word denotes empty space.
 typedef struct {
     int16_t level[17 * 17];
+    uint16_t rails; // Offset to a zero-terminated list, including neighbouring runs.
     uint32_t plants[8 * 8];
     uint16_t verge[16];
 } Relief;

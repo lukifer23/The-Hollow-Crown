@@ -254,12 +254,19 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
 }
 // The hind and front knees fold in opposite directions. The planted
 // diagonal pair travels backwards while the free pair tucks and reaches.
-float hartLift(float t, float phase, float speed) {
-    return .012f * sinf(t * 2.14f) + speed * (.098f * cosf(2 * phase) - .048f);
+HartSpring hartSpring(const Game *g) {
+    float tuck = clamp(g->y * 1.85f, 0, 1);
+    float arc = tuck * clamp(g->vy / 6, -1, 1);
+    return (HartSpring){tuck, arc, sinf(PI * g->gait.landing / 12)};
+}
+
+float hartLift(float t, float phase, float speed, HartSpring spring) {
+    float rise = .012f * sinf(t * 2.14f) + speed * (.098f * cosf(2 * phase) - .048f);
+    return rise * (1 - spring.tuck) - .104f * spring.land;
 }
 
 void sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
-             float graze, Point grade) {
+             float graze, Point grade, HartSpring spring) {
     static const Color fur[] = {0xcf7137, 0x158b95, 0xffebbd, 0xffc348, 0xffbb39,
                                 0x66343b, 0xf2a03e, 0x291f35, 0xffffe9};
     Rig r;
@@ -267,7 +274,9 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
                                  0xb55a2c,0x19c2cb,0x262349,0xffffff};
     paintRig(&r, post==WEDDING_POST ? snow : fur, COUNT(fur));
     Joint *p = r.pose;
-    float lift = hartLift(t, phase, speed);
+    float lift = hartLift(t, phase, speed, spring);
+    grade.x *= 1 - spring.tuck;
+    grade.z = grade.z * (1 - spring.tuck) + .248f * spring.arc;
     origin.y += size * lift;
     Joint groundPose;
     rootJoint(&groundPose, origin, angle, size);
@@ -288,6 +297,12 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
         float ph = phase + (i == 0 || i == 3 ? 0 : PI) + back * .24f;
         float ahead = .578f * speed * sinf(ph);
         float step = .256f * speed * fmaxf(0, cosf(ph));
+        // The front legs gather first and reach for the ground ahead of
+        // the hind hooves. Do not freeze a gallop frame in the air.
+        float fold = clamp(spring.tuck + (back ? -.44f : .51f) * spring.arc, 0, 1);
+        float reach = (back ? -.348f : .341f) * (1 - fold);
+        ahead += spring.tuck * (reach - .24f * spring.arc + j * .052f - ahead);
+        step += spring.tuck * (.066f + .429f * fold - step);
         float knee = back ? .128f : -.056f;
         float a = dist(.57f, knee), b = dist(.48f, knee);
         float hipY = (transform(p + BODY, (V){x, 1.05f, z}).y - origin.y) / size;
@@ -362,7 +377,8 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
         return;
     }
     if (kind == WIND_FAWN) {
-        sunhart(origin, angle, t, phase, pace, size, false, .72f + .69f * sinf(t * 1.86f), grade);
+        sunhart(origin, angle, t, phase, pace, size, false, .72f + .69f * sinf(t * 1.86f),
+                grade, (HartSpring){0});
         return;
     }
     if (kind == FOLD_LAMB) {

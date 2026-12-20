@@ -41,7 +41,10 @@ static void saddle(Game *g, bool trial) {
     g->stride = 0;
     g->shield = 0;
     if (trial) {
-        trackQuest(g, Q_RIDE);
+        // The active course supplies its own goal. A replay must not
+        // erase another quest or the map pin waiting at the finish.
+        if (!(p->sunhart & COURIER))
+            trackQuest(g, Q_RIDE);
         p->yaw = g->face = atan2f(circuit[0].x - p->x, circuit[0].z - p->z);
         g->pitch = .27f;
         g->notice = 0;

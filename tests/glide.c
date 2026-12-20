@@ -245,6 +245,10 @@ void glideChecks(void) {
     assert(questStep(&t, Q_PETALS)->site == WICK);
     t.p.secondFire = 1;
     assert(questStep(&t, Q_PETALS)->site == PETAL_TARGET);
+    t.p.riding = 1;
+    assert(strstr(hintFor(&t, Q_PETALS), "press B") &&
+           strstr(questStep(&t, Q_PETALS)->goal, "Dismount"));
+    t.p.riding = 0;
     // Approach all targets from outside the intended course, in reverse.
     t.gait.gliding = true;
     for (int i = PETALS - 1; i >= 0; i--) {

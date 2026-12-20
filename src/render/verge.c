@@ -10,7 +10,9 @@ static void stile(float x, float z, float dx, float dz, int count) {
     for (int j = 0; j <= count; ++j) {
         float u = x + j * dx, v = z + j * dz, h = ground(u, v);
         taper(u, h - .28f, v, .126f, .117f, 1.35f, 4, 0x774334);
-        taper(u, h + 1.07f, v, .164f, 0, .19f, 4, 0xd28c51);
+        taper(u, h + 1.07f, v, .164f, 0, .19f, 4, j == 0 || j == count ? 0xffdf91 : 0xd28c51);
+        if (j == 0 || j == count)
+            taper(u, h + .9f, v, .142f, .145f, .105f, 4, 0xe55b3f);
         if (j) {
             for (int k = 0; k < 2; k++) {
                 float rise = .43f + k * .38f;
@@ -30,25 +32,21 @@ static void sheaf(float x, float y, float z) {
 }
 
 static void farmland(int i, int j) {
-    // Three runs of split rail leave the cart track and gate unobstructed.
+    const Relief *page = reliefAt(i, j);
+    for (int k = page->rails; railRefs[k]; ++k) {
+        SplitRail b = rails[railRefs[k] - 1];
+        if (i == blockX(b.x + .5f * b.count * b.dx) && j == blockZ(b.z + .5f * b.count * b.dz))
+            stile(b.x, b.z, b.dx, b.dz, b.count);
+    }
+    // Stack the tied sheaves against the threshing shed and mill wall.
     if (i == 2 && j == -3) {
-        stile(72, -59, 2.2f, .08f, 8);
-        sheaf(75, ground(75, -59), -59);
-        sheaf(74, ground(74, -59.5f), -59.5f);
-        sheaf(85, ground(85, -60), -60);
+        sheaf(76, ground(76, -59), -59);
+        sheaf(75.91f, ground(75.91f, -57.84f), -57.84f);
+        sheaf(79.6f, ground(79.6f, -53.9f), -53.9f);
     }
-    if (i == 2 && j == -4) {
-        // Leave a rider-width lane around each end of the west fence.
-        stile(62.95f, -71.4f, 1.76f, -.23f, 2);
-        stile(70.6f, -72.32f, 2.36f, .25f, 3);
-        stile(72, -84, 2.5f, 0, 9);
+    if (i == 2 && j == -4)
         for (int n = 0; n < 4; n++)
-            sheaf(63.14f, ground(63.14f, -80 + n * 1.2f), -80 + n * 1.2f);
-    }
-    if (i == 1 && j == -3) {
-        stile(33, -47, 2.24f, -.65f, 13);
-        stile(39, -57, 2.12f, -.64f, 10);
-    }
+            sheaf(63.51f, ground(63.51f, -80 + n * 1.2f), -80 + n * 1.2f);
 }
 static void tufts(int i, int j) {
     int X = FIELD_CELL * i, Z = HEART_Z + FIELD_CELL * j;

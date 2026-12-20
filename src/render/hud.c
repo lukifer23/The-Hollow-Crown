@@ -206,7 +206,7 @@ static void hudPlay(Game *g) {
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "Cottage   /   Rest, store or decorate");
     } else if (g->opt.guide && !combatBanner(g) &&
-               (g->pin || !outside(p.area) || p.tracked == Q_RIDE || !completed(&p, p.tracked))) {
+               (g->pin || !outside(p.area) || runningCourse(p.riding) || !completed(&p, p.tracked))) {
         const Task *q = goal(g);
         rect(199, 12, 428, 36, INK, 211);
         int visit = visitingSite(g);
@@ -332,6 +332,11 @@ static void hudPlay(Game *g) {
         label(-320, 411, 0, GOLD, "%s",
               g->opt.assist ? "Up   Line up      Hold forward and Y"
                             : "Face downhill    Hold forward and Y");
+    } else if (g->opt.guide && !g->y && p.area == FIELD &&
+               railBlocks(p.x, p.z, 1.39f, 0) && !g->notice) {
+        panel(72,401,496,44);
+        label(-320,411,0,TEAL,"%s",p.riding ? "Ride straight at the rail to jump"
+                                              : "Y   Jump      L2   Run over the rail");
     } else if (p.riding || g->whistle) {
         rect(144, 428, 352, 36, INK, 211);
         label(-320, 434, 0, CREAM, "%s",

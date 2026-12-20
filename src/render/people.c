@@ -260,11 +260,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .tilt = -.29f * f->bank};
     } else if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
         float speed = fminf(1, g->stride);
+        HartSpring s = hartSpring(g);
         p = (Pose){.role = -1,
                    .seated = true,
                    .breath = p.breath,
-                   .lean = .085f + .241f * speed,
-                   .lift = .874f + hartLift(g->tick * DT, g->walk, speed)};
+                   .lean = .085f + .241f * speed + .21f * s.tuck - .16f * s.arc + .24f * s.land,
+                   .look = p.look,
+                   .turnSpeed = p.turnSpeed * .5f,
+                   .lift = .874f + hartLift(g->tick * DT, g->walk, speed, s) + .056f * s.tuck};
     } else if (g->page == ROOT_RUN) {
         const LeafRun *r = &g->leaf;
         float t = r->tick * DT, k = r->lean, hop = r->lift;

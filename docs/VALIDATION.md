@@ -1041,3 +1041,24 @@ Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Millisec
 | [river](../benchmarks/tekko/0.49-river-480.csv.gz) play | 2,118 | 18.167 | 36.159 | 36.446 | 45.621 | 2783.13 | 36,168 | 32.879 |
 | river menu | 430 | 18.143 | 36.021 | 36.262 | 37.115 |  | | |
 | river transition | 66 | 18.319 | 36.957 | 49.601 | 49.601 |  | | |
+
+## 0.50 · Over the Rails
+
+20 December · Linux x86_64. `./build.sh test` produced 543 PASS records including sanitizers, failure injection, image checks and audio. 210 on the ARMv7 QEMU run. The cross-built ELF and standalone package passed inspection including all 41 traces. Those traces ran for 232,291 frames through separate desktop application processes with a disposable readback for each. 67 selected views matched full geometry.
+
+* The 3,136-frame Hedges route starts a new character, earns Rowan on the post road and rides out to the field. Save over a rail, reload, clear it both ways, ride up to the windmill and reload there. Reviewed the [crossing](shots/aboveRail.png). Tested 32 combinations of running, jumping, stopping, riding, direction and landing over posts or spans. Checked ground, camera, projectile and old position recovery at all 33 spans. The farm openings preserve the cart road and the route through the barley.
+* Checked a repeat ride with a map pin or an unfinished errand, starting and cancelling the run, hints through a resumed clock, the apple reached next, and the need to dismount at Fox’s lilies. Odyssey completes all 21 stories in 42,928 frames. Save format 27 continues to load earlier formats. Save recovery gives a mounted traveler the full 49 cm radius.
+* An aborted crossing can return the traveler to their last safe footing. Test the partial stick feel on a real controller. Sheep stay on the hill side of the new rails. The bounds leave space for existing format 27 clover positions.
+* Measurements in ms on the HP RTX 2050 with CPUs 0 and 2, offscreen SDL and GPU synchronization. These are separate from the A23 results.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [hedges](../benchmarks/desktop/0.50-hedges-480.csv.gz) play | 2,961 | 0.264 | 0.418 | 0.474 | 2.284 | 106.36 | 149,700 | 0.101 |
+| hedges menu | 146 | 0.231 | 0.302 | 1.016 | 2.111 |  | | |
+| hedges transition | 28 | 0.298 | 0.572 | 0.592 | 0.592 |  | | |
+| [longroad](../benchmarks/desktop/0.50-longroad-480.csv.gz) play | 8,628 | 0.196 | 0.258 | 0.361 | 2.320 | 102.47 | 148,792 | 0.100 |
+| longroad menu | 801 | 0.189 | 0.225 | 0.419 | 2.166 |  | | |
+| longroad transition | 22 | 0.226 | 0.410 | 0.439 | 0.439 |  | | |
+| [odyssey](../benchmarks/desktop/0.50-odyssey-480.csv.gz) play | 38,278 | 0.269 | 0.440 | 0.522 | 2.408 | 99.76 | 155,632 | 0.181 |
+| odyssey menu | 4,089 | 0.200 | 0.328 | 0.404 | 2.293 |  | | |
+| odyssey transition | 560 | 0.291 | 0.519 | 0.584 | 1.042 |  | | |

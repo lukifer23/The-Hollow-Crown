@@ -338,6 +338,7 @@ static void unit(void) {
     larkChecks();
     processionChecks();
     pastureChecks();
+    hedgeChecks();
     keepsakeChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
@@ -535,6 +536,8 @@ int main(int argc, char **argv) {
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
         visitorsWalk();
+    else if (!strcmp(argv[2], "hedges"))
+        hedgesWalk();
     else if (!strcmp(argv[2], "pasture"))
         pastureWalk(false);
     else if (!strcmp(argv[2], "wedding"))

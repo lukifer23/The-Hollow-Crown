@@ -105,11 +105,6 @@ const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
-    if (g->p.tracked == Q_RIDE && completed(&g->p, Q_RIDE) && !g->pin && outside(g->p.area)) {
-        static const Task call = {0, -1, "Hold Up to call Rowan"};
-        static const Task ride = {0, -1, "The mail runs again"};
-        return g->p.riding ? &ride : &call;
-    }
     int trail=fieldPin(g);
     if (g->p.riding && (trail >= 0 || (!g->pin && g->p.tracked == Q_WILD))) {
         int k = trail >= 0 ? trail : unseenKind(&g->p);
@@ -131,6 +126,14 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (quest == Q_RIDE && runningCourse(p->riding))
+        return !g->timed && (p->sunhart & COURIER)
+                   ? "Carry on from the next gold gate. This ride won't change your best time. "
+                     "Race again from the meadow to start the clock."
+               : g->timed ? "Follow the gold flags. You can take a missed gate from either side. "
+                          "Press B to leave the run."
+                        : "Carry on from the next gold gate. There's no clock after a break. "
+                          "You can still finish and earn the post coat.";
     if (quest == Q_LEDGER && (p->ledger & KEYSTONE) && outside(p->area))
         return "You have the crown. Open Skills and press Y to see its five windows.";
     if (completed(p, quest) && outside(p->area)) {
@@ -182,8 +185,12 @@ const char *hintFor(const Game *g, int quest) {
             return "Walk north from the ferry. Look for a band of gold in the tower.";
         return ledgerChapter(p)->hint;
     }
-    if (quest == Q_PETALS && p->area == BLACKROOT && p->secondFire)
+    if (quest == Q_PETALS && p->area == BLACKROOT && p->secondFire) {
+        if (p->riding && q->site == PETAL_TARGET)
+            return "Ride to the open lily and press B to get down. Stand on the flower. "
+                   "Face the petal and hold Y as you move forward.";
         return petalChapter(p)->hint;
+    }
     if ((quest == Q_ROOTS || quest == Q_PETALS) && p->area == BLACKROOT)
         return forestChapter(p)->hint;
     if (quest == Q_SIGNALS && outside(p->area))
@@ -204,8 +211,18 @@ const char *hintFor(const Game *g, int quest) {
                    "and hold L1 or F to draw.";
         return pages(p)->hint;
     }
-    if (quest == Q_RIDE && p->area == WINDMERE)
+    if (quest == Q_RIDE && p->area == WINDMERE) {
+        if (q->site == -10) {
+            int id = nextApple(p);
+            if (id == APPLE_RED)
+                return "Look under the southern tree beyond Ama. Press A by the red apple.";
+            if (id == APPLE_GOLD)
+                return "The gold apple lies under the tree farthest east. Look for a gold glint.";
+            if (id == APPLE_GREEN)
+                return "Walk north up the orchard path. Look beneath the last tree for a green glint.";
+        }
         return chapter(p, quest)->hint;
+    }
     if (quest == Q_SCORE && p->area >= HUSH && p->area <= ARCHIVE) {
         if (q->site == TALLY)
             return "Cross the stones to the far bank. Look left of the wheel for the height marks. "

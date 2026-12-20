@@ -91,6 +91,18 @@ void moveTraveler(Game *g, float dx, float dz) {
            surface(FIELD,p->x+dx,p->z+dz)+.46f<y && g->y<.64f)
             dz=0;
     }
+    if (p->area == FIELD && g->y > .74f && !g->attack) {
+        float x = p->x + dx, z = p->z + dz;
+        float high = g->y + surface(FIELD, p->x, p->z) - surface(FIELD, x, z);
+        if (overRail(x, z, radius, high) && !occupied(g, FIELD, x, z, radius)) {
+            if (!g->gait.over)
+                g->gait.lastGround = (Point){p->x, p->z};
+            p->x = x;
+            p->z = z;
+            g->gait.over = true;
+            return;
+        }
+    }
     slide(p->area, &p->x, &p->z, dx, dz, radius);
 }
 
@@ -256,7 +268,33 @@ float evadeDistance(float age) {
     return 2.674f * t * t * (3 - 2 * t);
 }
 
-static void jump(Game *g, Cmd c) {
+// Follow the stick through a rail at a run, even with the camera swung
+// to one side. The wood needs to intersect the intended path. Running
+// along the fence or through an opening must not trigger a leap.
+static bool runningAtRail(const Save *p, float dx, float dz) {
+    float x = p->x, z = p->z;
+    const Relief *page = reliefAt(blockX(x), blockZ(z));
+    if (!page || !page->rails)
+        return false;
+    float reach = p->riding ? .49f : .32f;
+    for (int k = page->rails; railRefs[k]; k++) {
+        const SplitRail *b = rails + railRefs[k]-1;
+        float length = dist(b->dx,b->dz);
+        float turn = b->dx*dz-b->dz*dx;
+        if (fabsf(turn) < .42f * length * dist(dx,dz))
+            continue;
+        float u = b->x - x, v = b->z - z;
+        float t = (v*b->dx-u*b->dz)/turn; // seconds until crossing
+        if (t < 0 || t > .416f)
+            continue;
+        float q = (dx*v-dz*u) / turn;
+        if (q*length > -reach && (q-b->count)*length < reach)
+            return true;
+    }
+    return false;
+}
+
+static void jump(Game *g, Cmd c, bool vault) {
     if (g->attack && g->fight.action.form == KESTREL) {
         int t = forms[KESTREL].duration - g->attack + 1; // contact resolves after travel
         if (t <= DIVE_LAND) {
@@ -290,12 +328,15 @@ static void jump(Game *g, Cmd c) {
         g->gait.queueJump = 0;
         g->vy = 5.61f;
         g->sound = BIRD;
-    } else if (c.hit & Y)
+    } else if ((c.hit & Y) || vault)
         g->gait.queueJump = 6;
     if (g->gait.queueJump) {
         if (!g->y && !g->dodge) {
             const WindFlower *spring = onLily(&g->p);
-            g->vy = spring ? 10.26f : 6;
+            bool rail = vault || (g->p.area == FIELD && railBlocks(g->p.x, g->p.z, 3.2f, 0));
+            g->vy = spring ? 10.26f : rail ? 7.79f : 6;
+            if (rail)
+                g->sound = RUSTLE;
             if (spring)
                 g->sound = BIRD;
             g->gait.landing = g->gait.queueJump = 0;
@@ -425,7 +466,10 @@ void travel(Game *g, Cmd c) {
         int t = forms[STARWEAVE].duration - g->attack;
         v *= clamp(fmaxf((13 - t) / 7.f, (t - WEAVE_LAST - 1) / 8.f), 0, 1);
     }
-    jump(g, c);
+    bool vault = p->area == FIELD && !g->y && !dodging && !guard && !g->attack &&
+                 !drawing(g) && magnitude > .56f && (p->riding || (c.held & SPRINT)) &&
+                 runningAtRail(p, v * magnitude * x, v * magnitude * z);
+    jump(g, c, vault);
     if (m->gliding) {
         x = sinf(g->face);
         z = cosf(g->face);

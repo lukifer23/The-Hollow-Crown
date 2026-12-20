@@ -48,11 +48,15 @@ void skyRider(const Game *g, const Joint *saddle);
 void windDragon(const Game *g);
 void villager(const Game *g, int id, V feet, float angle, float distance);
 Point footing(int area, float x, float z, float yaw, float size);
-float hartLift(float t, float phase, float speed);
+typedef struct {
+    float tuck, arc, land;
+} HartSpring;
+HartSpring hartSpring(const Game *g);
+float hartLift(float t, float phase, float speed, HartSpring spring);
 enum { WILD_HART, LETTER_POST, WEDDING_POST, HILL_BLANKET };
 void hillSheep(V at,float angle,float t,float phase,float pace,float size,Point grade,int id,float pink);
 void sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
-             float graze, Point grade);
+             float graze, Point grade, HartSpring spring);
 void wildModel(int kind, V origin, float yaw, float time, float phase, float pace, float size,
                Point grade);
 void drake(V origin, float angle, float time, float size, float flight, float call);

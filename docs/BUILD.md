@@ -1,0 +1,102 @@
+# Building and recording Dawnforge
+
+Run these commands in the project root. See the [preview](../README.md#play-the-development-preview) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
+
+All 39 named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
+
+```sh
+./build.sh headless      # build the simulation test runner
+./build.sh test          # native, sanitizer, virtual pad and image checks
+./build.sh check-routes  # render and verify every packaged command trace
+./build.sh debug         # build/debug with ASan + UBSan
+./build.sh benchmark     # four offscreen widths, CSV under build/run.*
+./build.sh check-visibility  # compare 67 frames to full terrain submission
+CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
+python3 tools/views.py   # capture menus and arrival under build/views
+./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route hedges --out build/hedges
+python3 tools/tour.py --route wedding --out build/wedding
+ROUTE=pasture ./build.sh capture   # The return to Gannet, with time to read
+ROUTE=wedding ./build.sh capture
+python3 tools/tour.py --route odyssey --out build/odyssey lightInGold engraving sevenNames
+ROUTE=odyssey WIDTHS=480 ./build.sh benchmark
+python3 tools/tour.py --route naturalist --out build/naturalist barley flint locket paperOwl window
+ROUTE=naturalist ./build.sh capture
+python3 tools/tour.py --route detour --out build/detour orchardArch summitArch bellArch fallsArch wickArch
+python3 tools/tour.py --route homestead --out build/homestead paperSun riverLights classOfSeven
+ROUTE=homestead ./build.sh capture  # from the mill to a decorated cottage
+python3 tools/tour.py --route livingday --out build/town bridgePatrol people fieldStudy dusk
+python3 tools/tour.py --route village --out build/village
+python3 tools/lines.py --out build/lines
+python3 tools/tour.py --route quilt --out build/quilt
+ROUTE=quilt ./build.sh capture
+python3 tools/tour.py --route lark --out build/lark
+ROUTE=lark ./build.sh capture
+python3 tools/tour.py --route visitors --out build/visitors
+ROUTE=visitors ./build.sh capture
+python3 tools/tour.py --route lamp --out build/lamp
+python3 tools/tour.py --route hunt --out build/hunt
+python3 tools/tour.py --route score --out build/song
+python3 tools/tour.py --route roads --out build/roads
+python3 tools/tour.py --route ride --out build/ride
+python3 tools/tour.py --route wild --out build/wild
+python3 tools/tour.py --route river --out build/river
+python3 tools/looks.py --close
+python3 tools/looks.py --field --reverse --width 320
+python3 tools/outfits.py --style 3 --coat 1 --width 320
+python3 tools/moves.py pack cut sun draw cast slip mend wheel weave guard
+python3 tools/tour.py --route weave --out build/weave
+python3 tools/tour.py --route forest --out build/forest
+python3 tools/tour.py --route glide --out build/glide
+python3 tools/tour.py --route kestrel --out build/kestrel
+python3 tools/footwork.py swoop --first --out build/swoop
+python3 tools/branches.py --width 320
+python3 tools/footwork.py weave --first --width 320
+python3 tools/footwork.py kindle --first
+ROUTE=weave ./build.sh capture
+python3 tools/footwork.py wheel --width 320 --first
+python3 tools/footwork.py reverse --direction 90 --out build/footwork-reverse
+python3 tools/footwork.py chain --width 320
+python3 tools/footwork.py switch --angle 180
+python3 tools/footwork.py quick --first
+python3 tools/footwork.py cancel
+python3 tools/footwork.py wall --first --direction 180 --angle 180
+python3 tools/visor.py --width 320
+ROUTE=visor WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+python3 tools/footwork.py hop --angle 90 --direction 0 --weapon 1 --out build/leap
+python3 tools/tour.py --route snow --out build/snow
+python3 tools/tour.py --route kite --out build/kite
+python3 tools/tour.py --route trail --out build/trail
+python3 tools/footwork.py sight --first --weapon 1 --width 320
+python3 tools/moves.py sight
+ROUTE=trail WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+ROUTE=trail ./build.sh capture
+python3 tools/tour.py --route unmarked --out build/unmarked sightReed sightWheel wren
+python3 tools/tour.py --route mill --out build/mill
+python3 tools/tour.py --route school --out build/school
+python3 tools/reel.py trail build/shots.mp4 sunstring,54,108 windstring,54,118 eaststring,46,126
+ROUTE=kite WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+python3 tools/tour.py --route spar --out build/spar
+python3 tools/tour.py --route foundry --out build/foundry
+python3 tools/footwork.py swing --weapon 3 --width 320
+python3 tools/footwork.py toll --weapon 3 --first --out build/toll
+ROUTE=foundry WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+python3 tools/tour.py --route parade --out build/parade
+ROUTE=parade WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+python3 tools/tour.py --route inscribe --out build/inscribe
+ROUTE=inscribe WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+ROUTE=spar WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+ROUTE=snow WIDTHS=480 ./build.sh benchmark
+ROUTE=ridge ./build.sh capture      # Wick's route and the glide
+ROUTE=crossing WIDTHS=480 ./build.sh benchmark  # Rowan, boundary saves, arrow and dive
+ROUTE=longroad ./build.sh capture  # uninterrupted circuit with sound
+./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
+ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
+./build.sh music         # 15 pieces in build/score.wav with FFmpeg
+./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
+./build.sh emulate       # QEMU functional checks with the ARM sysroot
+```
+
+Music changes with the area, time of day and nearby threats. Settings has master, music and effects levels. Set the master to zero to mute. Pip's lesson quiets the score so you can hear each chime.
+
+Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --width 480` or `--half`. The default game width is 480. Pick 320, 400, 480 or 640 in Settings. For a bounded benchmark try `CPU_LIST=0,1 WIDTHS=480 PACE=--tekko ./build.sh benchmark`. Use `SYNC_GPU=1` for benchmarks that wait for GPU completion after each frame. This reports the wait separately and includes it in draw time. The optional VM_KIB limit constrains virtual address space, which desktop GPU drivers can reserve in large amounts. It is not an RSS limit or a CPU emulator.

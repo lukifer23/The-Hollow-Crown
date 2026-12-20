@@ -86,3 +86,9 @@ Run `./build.sh trace` then `python3 tools/tour.py --route score --out build/sco
 `gannetEwes` in src/game/fold.c owns the clover beds, stalls, daily pasture and ribbons. Keep the order stable. These are the identities of tags 241–243. Test start, return and the full walk with `pastureChecks` in tests/pasture.c. Check the flags, the bell colors and space for a group of three in src/render/pasture.c. Keep the ribbon colors on the barn in step with the ewes.
 
 `tools/flock.py` authors the curled horns and plaits on the cloud lamb rig. `tools/stag.py` supplies a separate woven throw. Run `ROUTE=pasture ./build.sh capture` to review against the morning light and `python3 tools/tour.py --route odyssey --out build/odyssey threeOnFoot freshBlanket` for the mounted views. The short route has a different starting character from Odyssey.
+
+## Split rails
+
+Each run in `content/hearthvale.json` uses `[first x, first z, step x, step z, spans]`. A run of three spans has four posts. Put a path through a field by splitting a run. Leave more than 1.67 metres between ends. Red bands mark the gateposts. Keep each run under 24 m or exactly 24 m. Leave at least 0.8 m beyond the full painted road and respect buildings and the rim. The compiler checks the lane every quarter metre or less.
+
+Run `python3 tests/rails.py` for layout rejection. The headless tests sample every span, a post and midspan in both directions. Review `hedges` for an uninterrupted approach, reload, return jump and landing. Keep the clover meadow free of posts so format 27 ewe positions remain legal.

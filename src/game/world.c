@@ -20,7 +20,7 @@ static void indexTrees(Grove *woods) {
         *b = i + 1;
     }
 }
-enum { CAMERA_RAY = -3 };
+enum { CAMERA_RAY = -3, BELOW_RAILS = -4 };
 static bool treesBlock(const Grove *woods, float x, float z, float r, float height, bool camera) {
     float pad = 1.6f + r;
     int i0 = bucket(x - pad), i1 = bucket(x + pad), j0 = bucket(z - pad - 25),
@@ -227,6 +227,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
     } else {
         if (area == FIELD) {
+            if (except != BELOW_RAILS && railBlocks(x, z, r, height))
+                return true;
             if (countryObstruction(x, z, r, height, except == CAMERA_RAY))
                 return true;
             if (fabsf(x) > 66 || fabsf(z - 24) > 66)
@@ -249,6 +251,12 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
 }
 bool solid(int area, float x, float z, float r) {
     return blocked(area, x, z, r, 0, -2);
+}
+bool overRail(float x, float z, float radius, float high) {
+    // A low vault clears wood alone. Never let it bypass water or a wall
+    // by turning off ordinary ground collision globally.
+    return high > .74f && railBlocks(x, z, radius, 0) &&
+           !railBlocks(x, z, radius, high) && !blocked(FIELD, x, z, radius, 0, BELOW_RAILS);
 }
 bool flightClear(int area,float x,float z,float elevation){
     // No passage through a trunk, building, arch or the edge of the world.
@@ -324,13 +332,13 @@ bool recoverPosition(Save *p) {
                fabsf(p->z) > places[p->area].depth) {
         return false;
     }
-    if (!solid(p->area, p->x, p->z, .31f))
+    if (!solid(p->area, p->x, p->z, p->riding ? .49f : .31f))
         return true;
     for (int r = 1; r <= 32; ++r) {
         for (int j = 0; j < 24; ++j) {
             float angle = j * (2 * PI / 24);
             float x = p->x + r * .25f * sinf(angle), z = p->z + r * .25f * cosf(angle);
-            if (!solid(p->area, x, z, .45f)) {
+            if (!solid(p->area, x, z, p->riding ? .49f : .45f)) {
                 p->x = x;
                 p->z = z;
                 return true;

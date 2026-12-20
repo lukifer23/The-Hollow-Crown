@@ -66,6 +66,10 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "score"))
         return s.area == FIELD && s.tracked == Q_SCORE && completed(&s, Q_SCORE) &&
                s.histories == 3 && s.melody == VERSES && !s.weapon && s.xp == 65 && !s.gold;
+    if (!strcmp(name, "hedges"))
+        return s.area == FIELD && s.riding == 1 && completed(&s, Q_RIDE) && s.outfit == POST_RIDER &&
+               s.xp == 58 && (s.placesRead & (1 << GOLDEN_MILL)) && s.bestLap &&
+               s.bestLap == p->bestLap && dist(s.x - 80, s.z + 63.7f) < .3f;
     if (!strcmp(name, "ride"))
         return s.area == BELLWATER && completed(&s, Q_RIDE) && s.outfit == POST_RIDER &&
                !s.riding && !p->riding && s.bestLap && s.bestLap == p->bestLap && s.xp == 55;

@@ -94,6 +94,8 @@ void processionChecks(void);
 void weddingWalk(void);
 void pastureWalk(bool mounted);
 void pastureChecks(void);
+void hedgesWalk(void);
+void hedgeChecks(void);
 void carryWreath(void);
 void secondChance(void);
 void unmarkedWalk(void);

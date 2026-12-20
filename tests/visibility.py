@@ -20,3 +20,4 @@ compare("crossing", "fastCross hartJump spur readyToDrop falling lowDive backFro
 compare("ridge", "ledge lookDown overTower overBridge overRoofs southward landfall".split())
 compare("wedding", "mallow southBend wingMap treeArrive sixSprigs livingBeech tellJory".split())
 compare("pasture", "fieldFork barnLane firstEwe twoBells allAtGannet turnout breakfast".split())
+compare("hedges", "takeRail aboveRail roseRail reachRail clearRail woodGate bootsRail".split())
