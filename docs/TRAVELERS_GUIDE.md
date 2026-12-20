@@ -43,12 +43,26 @@ On a keyboard use **E** to open, **Tab** to change pages and the arrow keys to c
 
 ## A Room of Your Own
 
-After you help Cinder, return to Orrin. He leaves the key in the door of the blue-roofed cottage south of Talla's anvil. Step inside and walk over to the colored threads across from the door. Press **A** at the loom, then **R1** to arrange the room. On a keyboard use **E**, then **R**.
+After you help Cinder, return to Orrin. He leaves the key in the door of the blue-roofed cottage south of Talla's anvil. Step inside and press **R1** anywhere in the room. On a keyboard use **R**. In 0.63 and earlier, walk to the colored threads opposite the front door, press **A** at the loom and then **R1**. This way still works too.
+
+| Start with a nook | Move to a shelf |
+|---|---|
+| ![A seed chest by the door](shots/roomMap.png) | ![The clockwork moth at the west window](shots/mothWindow.png) |
+
+The little plan in the corner always shows the **front door at the bottom** and the **bed at the top left**. The gold outline marks the spot you are looking at. A solid square has something in it. An empty square is free. The plan shows how the room would look if you kept your changes.
 
 * **L1 or R1** switches between four big nooks and ten shelves. The row of little squares shows which spots are full.
 * **Left / Right** picks a spot. **Up / Down** lets you see what would fit there. A wrapped parcel gives a clue about a piece you've yet to earn. For small pieces, **X** turns them left, right or straight ahead.
 * **A** shows the changes. Check the cost and which piece will go into storage. **A** again saves. **B** goes back one step. Back out of the preview or pick another spot to leave things as they were.
 * **Y**, then **A**, puts the current piece away. To bring it back, choose a spot, find the piece with **Up / Down** and place it again. Choose a piece that's already on display to move it. There's only one of each. You never need to pay to move them.
+
+**Try it with a chair.** Start with the west nook by the door. Press **Right** to see the nook by the bed. Find the reading chair with **Up / Down**. Pick a different nook and find the chair again. Check the plan before pressing **A** twice. Now walk over to the new spot to sit and read.
+
+**Want new colors?** Walk to the loom and press **A**. Use **Up / Down** for the rug and quilt, banner or windowsills. **Left / Right** changes the preview. Press **A** to save the colors or **B** to leave them alone. At the loom you can still use **Y** to open the wardrobe or **R1** for furniture. Each furniture change saves separately.
+
+| Change the cloth | Store a pet bed |
+|---|---|
+| ![Quilt and rug at the loom](shots/inlayRug.png) | ![Putting the hare basket away is free and reversible](shots/basketStore.png) |
 
 | A gift to discover | A copy for your window |
 |---|---|
@@ -63,7 +77,7 @@ After you help Cinder, return to Orrin. He leaves the key in the door of the blu
 
 ### Things to make
 
-The loom uses what you're carrying first, then looks in your pantry. Check the supplies on the preview before you agree. Making a new piece gives a little crafting practice.
+The furniture menu uses what you're carrying first, then looks in your pantry. Check the supplies on the preview before you agree. Making a new piece gives a little crafting practice.
 
 | Piece | Where to learn | Supplies |
 |---|---|---|
@@ -365,6 +379,10 @@ Follow the road across the north bridge. Stop at the blue glass tracks at the fa
 Give Len one blue flower, then look for Reed on the south bank, west of the fishing spot. Read the tag, find two more flowers and carry them to the lantern farther west. The bell will keep you warm. You can do this before climbing the watchtower.
 
 If you've spent the flowers on cooking or given one to a pet, track **The Lamp and the Hare**. The arrow will find an unpicked flower. If all four are gone and you still need some, speak to Marn outside the Copper Kettle. Press **Y** to sit by the kettle until dawn. There's no charge. **B** lets you leave without waiting. All four plants will bloom again in the morning.
+
+Travel on foot with Reed, then wait a moment in a quiet clearing. Watch for the rabbit sitting up to listen. Near an unfamiliar creature, see where Reed looks. When you place a basket in the cottage, look for Reed asleep there even if you’re going out together in the morning.
+
+![Reed resting on the road in 0.63 and sitting up in 0.63.1](shots/reedListening-pair.png)
 
 ![Waiting for flowers with Marn](shots/freeRest.png)
 

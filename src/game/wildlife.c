@@ -234,7 +234,9 @@ static void wander(Game *g, int n, bool alarm, float d) {
                                                        : IBEX_STEP;
                 a->phase = nextStride(a->phase, fraction * length, h->size * legScale(feet),
                                       beastSpeed(h->kind, a->pace, h->size));
-            } else
+            } else if (h->kind == MEADOW_HARE)
+                a->phase = nextBound(a->phase, fraction * length, h->size, kind->speed * a->pace);
+            else
                 a->phase = fmodf(a->phase + fraction * length * 5.38f, 2 * PI);
             return;
         }

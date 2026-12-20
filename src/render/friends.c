@@ -1,5 +1,5 @@
 #include "interface.h"
-#include "rig.h"
+#include "animal.h"
 #include "room.h"
 
 bool visiting(const Game *g) {
@@ -21,7 +21,7 @@ void portraitPet(Game *g) {
     if (k == HARE) {
         float h = g->respond ? fabsf(sinf(g->respond * .095f)) : 0;
         v.y = .025f;
-        hare(v, angle, t, 1.62f, PI * .5f, h);
+        hare(v, angle, t, 1.62f, PI, h);
     } else {
         float call = g->respond ? .727f + .242f * sinf(t * 9) : .083f;
         v.y = .357f + .194f * call;
@@ -42,8 +42,7 @@ void partyMembers(Game *g) {
         float y = surface(g->p.area, b->x, b->z);
         if (k == HARE) {
             contact(g->p.area, b->x, b->z, .31, .379, 170);
-            hare((V){b->x, y + .018f, b->z}, b->yaw, t, .864f, b->phase,
-                 clamp(b->speed * .406f, 0, 1));
+            trailHare(b, g->p.area, y, t);
         } else {
             bool bell = g->p.area == FIELD && !following(&g->p, k);
             if (!bell)

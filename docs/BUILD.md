@@ -63,6 +63,8 @@ python3 tools/castbook.py --out build/after --before build/before
 python3 tools/castbook.py --out build/hooves ride corral wedding wild pasture quarry parade
 # Follow both wings through a bank, greet Reed and fly down to the empty shell.
 python3 tools/castbook.py --out build/wings kite lake pinions steadyflight lamp eggshell alight hightower score
+# Rowan from behind, Reed in profile, every stage of furnishing and the inn rug.
+python3 tools/castbook.py --out build/footfalls corral haunch burrow sidelong decor cottage kitchen
 # Supply a saved earlier desktop binary for the left half. Each must verify the same trip.
 CROWN_BEFORE=build/archive/crown060 ROUTE=village ./build.sh capture
 CROWN_BEFORE=build/archive/crown062 ROUTE=kite ./build.sh capture

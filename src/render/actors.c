@@ -319,9 +319,10 @@ void scene(Game *g) {
     if (g->page == WEAVING) {
         portrait = true;
         if (g->row == 0) {
-            eye = (V){0, 2.54, -4.336};
-            yaw = 0;
-            pitch = .253;
+            // Keep both the quilt and the center of the rug above the controls.
+            eye = (V){-.79f, 3.91f, -4.61f};
+            yaw = -.097f;
+            pitch = .839f;
         } else if (g->row == 1) {
             eye = (V){0, 1.69, 1.01};
             yaw = 0;

@@ -104,8 +104,13 @@ void friendsChecks(void) {
                  .herbs = 6,
                  .fish = 6};
     resume(&g, both);
-    for (int i = 0; i < 274; ++i)
+    for (int i = 0; i < 274; ++i) {
         cmd((Cmd){0});
+        if (i == 114)
+            assert(g.party.pet[HARE].settled == 1);
+        if (i == 53 || i == 206)
+            assert(g.party.pet[HARE].settled == 0);
+    }
     const Buddy *drake = g.party.pet + BELLWING;
     const Buddy *hare = g.party.pet + HARE;
     assert(drake->active && hare->active && drake->settled == 1);

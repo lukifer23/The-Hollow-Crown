@@ -122,7 +122,7 @@ static void effect(Mixer *m, const Game *g) {
         cue(m, 1, S_LUTE, 69, 3272, .062f);
         break;
     case BELL:
-        fx(m, S_BELL, 62, .326f);
+        fx(m, S_BELL, 62, g->page == TALK && g->dialog == NEST ? .134f : .326f);
         break;
     case STEEL:
         fx(m, S_STEEL, 71 + v, .259f);

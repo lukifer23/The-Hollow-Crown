@@ -187,12 +187,15 @@ static bool arrange(Game *g) {
 
 static void focusSpot(Game *g, int spot) {
     int id = onDisplay(&g->p, spot);
-    g->room = (RoomEdit){spot, id, displayTurn(&g->p, id), false};
+    g->room = (RoomEdit){spot, id, displayTurn(&g->p, id), false, g->room.fromFloor};
     g->notice = 0;
 }
 void openRoom(Game *g) {
     if (g->p.area != HOME || !(g->p.flags & DEED))
         return;
+    g->room.fromFloor = g->page == PLAY;
+    if (g->room.fromFloor)
+        g->loom = decor(&g->p);
     g->page = ARRANGE;
     focusSpot(g, BAY_FIRST);
 }
@@ -205,8 +208,13 @@ void roomInput(Game *g, unsigned h) {
             e->confirm = false;
         else if (id != onDisplay(&g->p, at) || e->turn != displayTurn(&g->p, id))
             focusSpot(g, at);
-        else
-            g->page = WEAVING;
+        else {
+            g->page = e->fromFloor ? PLAY : WEAVING;
+            if (e->fromFloor) {
+                g->target = nearest(g);
+                updateCamera(g, true);
+            }
+        }
         return;
     }
     if (e->confirm) {

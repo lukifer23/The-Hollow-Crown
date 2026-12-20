@@ -263,6 +263,17 @@ static void more(void) {
     assert((g.p.flags & HATCH) && !(g.p.flags & COMPANION));
     use(NEST);
     assert(watchesTown(&g.p) && strstr(g.msg, "Brindlewick"));
+    press(A);
+    assert(g.page == TALK && g.dialog == NEST);
+    int bells = 0;
+    for (int i = 0; i < 160; i++) {
+        cmd((Cmd){0});
+        if (g.sound == BELL)
+            ++bells;
+        assert(g.sound < TONE_LOW || g.sound > TONE_TOP);
+    }
+    assert(bells == 1);
+    press(B);
     go(-2, 2);
     go(-2, -3);
     go(0, -12);

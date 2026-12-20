@@ -21,13 +21,41 @@ typedef struct {
 // Front and rear limbs have separate sockets and bend in opposite directions.
 static const Leg joints[QUADRUPEDS][2] = {
     [HART_STEP] = {{.227f, .491f, 1.134f, .57f, .184f, .391f},
-                   {.248f, -.559f, 1.134f, .57f, .184f, .428f}},
+                   {.248f, -.559f, 1.134f, .57f, .184f, .409f}},
     [EWE_STEP] = {{.154f, .229f, .364f, .204f, .085f, .124f},
                   {.154f, -.244f, .364f, .204f, .085f, .131f}},
     [IBEX_STEP] = {{.163f, .342f, .784f, .407f, .137f, .273f},
                    {.163f, -.412f, .784f, .407f, .137f, .294f}},
     [HOUND_STEP] = {{.286f, .446f, .902f, .456f, .159f, .337f},
                     {.31f, -.523f, .844f, .436f, .159f, .331f}}};
+
+// Rowan's kneecap (stifle) points under the belly. The joint that
+// silhouettes against the tail is the hock, a bend in the other direction.
+// Solve a virtual hip-to-hock link first. Share more of the fold with the
+// hock as the foot gathers, then fit the two upper bones to that endpoint.
+static const float stifleY = .807f;
+static const float shankLength = .38f;
+static void rear(Joint *j, const Joint *base, int i, V hip, V hock, V target, float cannon) {
+    float side = i == 2 ? -1 : 1;
+    V bend = {hip.x, stifleY, hip.z};
+    float upper = hip.y - bend.y + shankLength;
+    float span = dist(dist(hip.x - target.x, hip.z - target.z), hip.y - target.y);
+    float share = .137f + .187f * gaitMix((.86f - span) * 2.5f);
+    float link = clamp(span - cannon + share * (upper + cannon - span), .174f, upper - .0003f);
+    V joint = {hip.x, hip.y - link, hip.z};
+    Joint bridge;
+    Joint *shin = j + FOOT0 + i;
+    twoBones(&bridge, shin, base, hip, joint, target, (V){side * .024f, 0, -1}, cannon);
+    V pivot = transform(shin, joint);
+    shin->pos = addV(pivot, scaleV(vector(shin, hock), -1));
+    V local = localVector(base, addV(pivot, scaleV(base->pos, -1)));
+    Joint *calf = j + LEG0 + i;
+    twoBones(j + THIGH0 + i - 2, calf, base, hip, bend, local, (V){side * .053f, 0, 1},
+             shankLength);
+    V knee = transform(calf, bend);
+    calf->y = scaleV(addV(knee, scaleV(pivot, -1)), 1 / (bend.y - hock.y));
+    calf->pos = addV(knee, scaleV(vector(calf, bend), -1));
+}
 
 // Work relative to the road, with each shoulder carried along by the
 // moving chest. A fetlock is distinct from its hoof. The latter keeps
@@ -76,7 +104,9 @@ static void leg(Joint *j, const Joint *root, StepKind kind, int i, HoofStep step
     float span = sqrtf(line.x * line.x + line.y * line.y + line.z * line.z);
     float tibia = leg.shin;
     V knee = {start.x, leg.knee, start.z};
-    float maximum = (start.y - knee.y) + tibia - .0002f;
+    bool haunch = hind && kind == HART_STEP;
+    float upper = haunch ? start.y - stifleY + shankLength : start.y - knee.y;
+    float maximum = upper + tibia - (haunch ? .001f : .0002f);
     if (span > maximum) {
         float excess = span - maximum;
         float travel = fminf(excess, scale * (hind ? .132f : .168f));
@@ -96,8 +126,12 @@ static void leg(Joint *j, const Joint *root, StepKind kind, int i, HoofStep step
     Joint base = *root;
     base.pos = addV(base.pos, vector(root, offset));
     Joint *shin = j + FOOT0 + i, *hoof = j + HOOF0 + i;
-    twoBones(j + LEG0 + i, shin, &base, start, knee, addV(target, scaleV(offset, -1)),
-             (V){side * .063f, 0, hind ? -1 : 1}, tibia);
+    V aim = addV(target, scaleV(offset, -1));
+    if (haunch)
+        rear(j, &base, i, start, knee, aim, tibia);
+    else
+        twoBones(j + LEG0 + i, shin, &base, start, knee, aim, (V){side * .063f, 0, hind ? -1 : 1},
+                 tibia);
     hoof->x = vector(root, local.x);
     hoof->y = vector(root, local.y);
     hoof->z = vector(root, local.z);

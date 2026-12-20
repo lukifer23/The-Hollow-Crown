@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 from tour import capture, gallery, markers
-from views import SPRINT, Y, A, B, START, SELECT, LEFT, UP, DOWN
+from views import SPRINT, Y, A, B, START, SELECT, LEFT, UP, DOWN, R
 from looks import looks
 from footwork import motion
 
@@ -13,6 +13,7 @@ ROUTES={
     "score":"chart oneRecord diary una lesson",
     "lamp":"collar reed named beacon",
     "adventure":"cloak mantle arrival lane orrin talla equipment livery hound guardian windup shell wings nest cinder cinderbook wardrobe festival",
+    "kitchen":"kettle hearth",
     "village":"apprentice pip toss welcome vico marn bellkeeper forge lift clang raised strike ivi una len fen bite reel",
     "spar":"close braids steel ash plunge nock guard closeShot stretch parried swing sunfall staff armored counter shuffle",
     "visor":"chart arrow closeShot stretch parried swing sunfall staff ward resound",
@@ -43,7 +44,7 @@ MOTION={
     "weave":dict(name="weave")
 }
 CASES={"detail":dict(close=True),"choice":{},"rear":dict(reverse=True),"profile":dict(close=True,turn=6)}
-NAMES=tuple(CASES)+tuple(ROUTES)+tuple(MOTION)+('corral','quarry','pinions','steadyflight','lake','alight','eggshell','hightower')
+NAMES=tuple(CASES)+tuple(ROUTES)+tuple(MOTION)+('corral','quarry','pinions','steadyflight','lake','alight','eggshell','hightower','decor','haunch','burrow','sidelong','cottage')
 
 def corral(binary, width):
     """Use the actual checkpoint restart on the post road. Camera looks north."""
@@ -154,7 +155,59 @@ def friends(group,binary,width):
         return capture(route=route,index=index,binary=binary,width=width)
 
 
+def decor(binary,width):
+    """Follow an owner from the front door to the loom and back to the reading chair."""
+    steps=markers("build/decorator-points.txt")
+    start=steps["firstChest"]
+    frames={"doorway":start-16,"loom":start-4,"rugs":start-2}
+    frames.update({key:steps[key] for key in ("firstChest","duckArrived","stillWrapped",
+                   "chairPreview","mothCost","mothCheck","shelfView8","willReplace","fullHouse",
+                   "storeBasket","fromFloor")})
+    with TemporaryDirectory() as tmp:
+        shows=Path(tmp)/"knot.txt"
+        shows.write_text("".join(f"{name} {at} 0 0 0 0\n" for name,at in frames.items()))
+        return capture(route="build/decorator.txt",index=shows,binary=binary,width=width)
+
+
+def walkout(group,binary,width):
+    """Check landings on-axis and diagonally. Each starts at a played milestone."""
+    route,key,steps={
+        "haunch":("ride","rider", (
+            ("break",18,0,0,0), ("walk",42,0,.243,0), ("rise",42,.57,.84,SPRINT),
+            ("bank",44,-.19,1,SPRINT|Y), ("after",24,-1,0,SPRINT))),
+        "burrow":("lamp","beacon", (
+            ("settle",180,0,0,0), ("bound",76,-.615,.759,0), ("run",86,-.33,.949,SPRINT),
+            ("greet",216,0,0,0))),
+        "sidelong":("lamp","beacon", (
+            ("past",64,-.615,.759,0),("lope",76,-1,0,0), ("dash",54,-1,0,SPRINT),
+            ("halt",58,0,0,0))),
+        "cottage":("decorator","duetRest", (
+            ("enter",2,0,0,R),("browse",2,0,0,DOWN),("shelves",2,0,0,R),
+            ("mirror",2,0,0,LEFT),("close",2,0,0,B)))
+    }[group]
+    at=markers(f"build/{route}-points.txt")[key]
+    moves=Path(f"build/{route}.txt").read_text().splitlines()[:2*(at+1)]
+    shows=[]
+    for label,duration,x,z,button in steps:
+        for i in range(duration):
+            moves.append(f"{x} {z} {button} {button if i==0 else 0}")
+            if i%2 and (duration<100 or (i-1)%8==0):
+                shows.append(f"{label}{i+1:02} {len(moves)//2-1} 0 0 0 0")
+    with TemporaryDirectory() as d:
+        path=Path(d)/"next.txt"
+        index=Path(d)/"scenes.txt"
+        path.write_text("\n".join(moves)+"\n")
+        index.write_text("\n".join(shows)+"\n")
+        return capture(route=path,index=index,binary=binary,width=width)
+
+
 def views(group,binary,width):
+    if group in ("haunch","burrow","sidelong","cottage"):
+        return walkout(group,binary,width)
+    if group=="kitchen":
+        return capture(ROUTES[group].split(),width,binary,"build/village.txt","build/village-points.txt")
+    if group=="decor":
+        return decor(binary,width)
     if group=="hightower":
         return capture(("tower","gate"),binary=binary,width=width)
     if group in ("alight","eggshell"):

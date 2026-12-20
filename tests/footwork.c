@@ -185,6 +185,7 @@ static void fourBeats(void) {
     static const float metres[] = {.37f, 1.67f, 2.512f, 4.17f, 7.8f, 10.42f, GALLOP_SPEED};
     float slip = 0, gap = 0, hovering = 0, shortest = 1, longest = 0;
     int samples = 0, flight = 0;
+    float kneeSlip = 0, femurError = 0, shinError = 0, minTuck = 10, maxTuck = -10;
     for (int speed = 0; speed < COUNT(metres); speed++)
         for (int hill = 0; hill < 12; hill++) {
             float scale = hill % 2 ? .68f : 1;
@@ -209,6 +210,24 @@ static void fourBeats(void) {
                       lower = transform(j + FOOT0 + i, ankle);
                     gap = fmaxf(gap, spatialError(upper, transform(j + FOOT0 + i, knee)));
                     gap = fmaxf(gap, spatialError(lower, transform(j + HOOF0 + i, ankle)));
+                    if (i >= 2) {
+                        Joint *thigh = j + THIGH0 + i - 2;
+                        V stifle = {x, .807f, z};
+                        V hip = transform(thigh, (V){x, 1.134f, z});
+                        V cap = transform(thigh, stifle);
+                        kneeSlip =
+                            fmaxf(kneeSlip, spatialError(cap, transform(j + LEG0 + i, stifle)));
+                        femurError =
+                            fmaxf(femurError, fabsf(spatialError(hip, cap) / scale - .327f));
+                        shinError =
+                            fmaxf(shinError, fabsf(spatialError(cap, upper) / scale - .38f));
+                        // Project onto the animal's forward direction, even
+                        // while the whole pair turns with the road.
+                        float tuck =
+                            ((cap.x - upper.x) * sinf(yaw) + (cap.z - upper.z) * cosf(yaw)) / scale;
+                        minTuck = fminf(minTuck, tuck);
+                        maxTuck = fmaxf(maxTuck, tuck);
+                    }
                     float hock = spatialError(lower, upper) / scale;
                     shortest = fminf(shortest, hock);
                     longest = fmaxf(longest, hock);
@@ -239,6 +258,13 @@ static void fourBeats(void) {
            samples, slip, hovering, gap, shortest, longest, flight);
     fflush(stdout);
     assert(samples > 23000 && slip < .0001f && gap < .00005f && hovering < .00008f);
+    printf("Stifle drift %.6f, femur/shank errors %.6f/%.6f, reach %.4f..%.4f m\n", kneeSlip,
+           femurError, shinError, minTuck, maxTuck);
+    fflush(stdout);
+    // Extended hind leg may trail the hock at toe-off. Under the belly
+    // the stifle should swing forward and leave the hock behind.
+    assert(minTuck > -.08f && maxTuck > .32f);
+    assert(kneeSlip < .00005f && femurError < .00005f && shinError < .00005f);
     assert(shortest > .38f && longest < .49f && flight > 500);
     puts("PASS walk, paired trot and airborne gallop over twelve grades and headings");
 }
@@ -310,7 +336,79 @@ static void onTheRoad(void) {
     puts("PASS mounted bends, reversals, jumping and settling on actual FIELD ground");
 }
 
+// A whole body hop can hide skating. Check each paw at the sole on the
+// actual grade, independently of the spine and its listen pose.
+static void rabbitFeet(void) {
+    const float speeds[] = {0, .42f, .87f, 1.6f, 3.73f, 5.4f, 7.9f, 10};
+    float gap = 0, slip = 0, low = 0, high = 0, small = 10, large = 0, rise = 0, minY = 10;
+    int held = 0, air = 0;
+    for (int k = 0; k < COUNT(speeds); ++k)
+        for (int hill = 0; hill < 12; hill++) {
+            float yaw = hill * PI / 6, d = 0, phase = 0, v = speeds[k];
+            Point grade = {.22f * sinf(yaw), .34f * cosf(yaw)};
+            V last[4] = {0};
+            bool planted[4] = {0};
+            for (int tick = 0; tick < 300; tick++) {
+                Joint p[MAX_JOINTS];
+                V at = {sinf(yaw) * d, d * grade.z, cosf(yaw) * d};
+                float alert = k ? 0 : gaitMix(1 - fabsf(150.f - tick) / 90.f);
+                harePose(p, at, yaw, REED_SIZE, tick * DT, phase,
+                         (HareMotion){v, alert, .39f * sinf(tick * .038f), grade, false});
+                int ground = 0;
+                for (int i = 0; i < 4; i++) {
+                    bool hind = i >= 2;
+                    float x = (i % 2 ? 1 : -1) * (hind ? .184f : .1f);
+                    V ankle = {x, .075f, hind ? -.191f : .08f},
+                      start = {x, hind ? .276f : .239f, ankle.z};
+                    V sole = transform(p + FOOT0 + i, (V){x, .015f, hind ? -.05f : .153f});
+                    V hip = transform(p + BODY, start), joint = transform(p + FOOT0 + i, ankle);
+                    gap = fmaxf(gap, spatialError(hip, transform(p + LEG0 + i, start)));
+                    gap = fmaxf(gap, spatialError(joint, transform(p + LEG0 + i, ankle)));
+                    float len = spatialError(hip, joint) / REED_SIZE;
+                    small = fminf(small, len);
+                    large = fmaxf(large, len);
+                    minY = fminf(minY, (hip.y - joint.y) / REED_SIZE);
+                    float z = (sole.x - at.x) * sinf(yaw) + (sole.z - at.z) * cosf(yaw);
+                    float floor = at.y + grade.x * x * REED_SIZE + grade.z * z;
+                    float clear = sole.y - floor;
+                    low = fminf(low, clear);
+                    float u = remainderf(phase / (2 * PI) + (hind ? -.061f : .061f), 1);
+                    float reach =
+                        fminf(hind ? .122f : .09f, (hind ? .128f : .104f) * boundLength(v));
+                    bool down = (hind || !alert) && fabsf(u) * boundLength(v) <= reach;
+                    if (down) {
+                        ground++;
+                        high = fmaxf(high, clear);
+                        if (planted[i] && k) {
+                            held++;
+                            slip = fmaxf(slip, spatialError(sole, last[i]));
+                        }
+                        last[i] = sole;
+                    }
+                    if (hind && !k)
+                        assert(down);
+                    if (!k && !hind && alert == 1)
+                        rise = fmaxf(rise, clear);
+                    planted[i] = down;
+                }
+                if (!ground && k)
+                    air++;
+                d += v * DT;
+                phase = nextBound(phase, v * DT, REED_SIZE, v);
+            }
+        }
+    printf("Hare %d planted paw-ticks, %d airborne, gap %.6f, drift %.6f, ground %.6f..%.6f, "
+           "leg %.4f..%.4f, lowest %.4f, lift %.3f\n",
+           held, air, gap, slip, low, high, small, large, minY, rise);
+    fflush(stdout);
+    assert(gap < .00005f && slip < .00005f && low > -.00003f && high < .00003f);
+    assert(held > 9000 && air > 15000 && rise > .182f);
+    assert(small > .056f && large < .30f && minY > .016f);
+    puts("PASS bound, push, listening and release on twelve grades and headings");
+}
+
 void footworkChecks(void) {
+    rabbitFeet();
     fourBeats();
     onTheRoad();
     counterbalance();

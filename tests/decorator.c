@@ -274,6 +274,25 @@ void decoratorWalk(void) {
     mark("longEnding");
     press(A);
     assert(g.page == PLAY && g.p.room.read == 3 && g.p.xp == 293);
+    assert(g.target != LOOM);
+    int timeAtChair = g.p.clock;
+    press(R);
+    assert(g.page == ARRANGE && g.room.fromFloor);
+    spot(BAY_LAST);
+    assert(g.room.choice == HARE_BASKET);
+    press(Y);
+    assert(g.room.confirm && g.room.choice == NO_PIECE);
+    mark("storeBasket");
+    press(B);
+    press(B);
+    assert(g.room.choice == HARE_BASKET && !g.room.confirm);
+    spot(WEST_GLASS);
+    assert(g.room.choice == MOTH_SPINNER);
+    mark("fromFloor");
+    press(B);
+    assert(g.page == PLAY && (g.p.clock - timeAtChair + DAY_TICKS) % DAY_TICKS <= 2 &&
+           placedAt(&g.p, HARE_BASKET) == BAY_LAST);
+    puts("PASS furniture from the reading chair, cancel storage and close at the same spot");
     puts("PASS the short ending, a story on a keepsake, the last page from Orrin and a moved "
          "reading chair");
     puts("PASS a gift before the deed, Pip's napkin, crafting, two beds, replacement, storage, "
@@ -495,7 +514,30 @@ void roomChecks(void) {
     assert(valid(&before) && !knownDesign(&before, MOTH_SPINNER) &&
            !knownDesign(&before, TIDE_SHIP));
     assert(!onDisplay(&before, LEFT_LEDGE) && onDisplay(&before, BAY_FIRST) == SEED_CHEST);
-    Game t = {.p = before, .page = WEAVING};
+    Game t;
+    resume(&t, before);
+    int clock = t.p.clock;
+    step(&t, (Cmd){.hit = R, .held = R});
+    assert(t.page == ARRANGE && t.room.fromFloor && t.room.choice == SEED_CHEST &&
+           t.loom.shelf == decor(&t.p).shelf && t.p.clock == clock);
+    step(&t, (Cmd){.hit = DOWN});
+    assert(t.room.choice == READING_CHAIR);
+    step(&t, (Cmd){.hit = A});
+    assert(t.room.confirm);
+    for (int i = 0; i < 3; i++)
+        step(&t, (Cmd){.hit = B});
+    assert(t.page == PLAY && t.p.clock == clock && t.target == nearest(&t) &&
+           onDisplay(&t.p, BAY_FIRST) == SEED_CHEST);
+    step(&t, (Cmd){.hit = R});
+    step(&t, (Cmd){.hit = DOWN});
+    step(&t, (Cmd){.hit = A});
+    step(&t, (Cmd){.hit = A});
+    assert(t.page == ARRANGE && t.save && t.room.fromFloor &&
+           onDisplay(&t.p, BAY_FIRST) == READING_CHAIR);
+    step(&t, (Cmd){.hit = B});
+    assert(t.page == PLAY && t.target == nearest(&t));
+    puts("PASS arrange from inside the cottage, preview, undo, move and return");
+    t = (Game){.p = before, .page = WEAVING};
     openRoom(&t);
     roomInput(&t, R);
     assert(t.page == ARRANGE && t.room.spot == SILL_FIRST);

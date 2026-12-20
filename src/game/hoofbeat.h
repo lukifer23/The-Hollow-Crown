@@ -52,5 +52,15 @@ static inline float nextStride(float angle, float metres, float scale, float eff
 static inline Point hartFoot(int i) {
     return (Point){(i & 1 ? 1 : -1) * (i < 2 ? .227f : .248f), i < 2 ? .491f : -.559f};
 }
+// One hare cycle is a bound. A longer leap carries a running hare
+// instead of speeding up the same little hop indefinitely.
+#define REED_SIZE .864f
+static inline float boundLength(float speed) {
+    return (.66f + .249f * fminf(speed, 12.f)) * sqrtf(clamp(speed / .82f, 0, 1));
+}
+static inline float nextBound(float phase, float meters, float size, float speed) {
+    float length = fmaxf(.16f, size * boundLength(speed));
+    return fmodf(phase + meters * 2 * PI / length, 2 * PI);
+}
 void settleMount(Game *g);
 HoofStep hoofprint(Hoofbeat gait, float angle, int leg);

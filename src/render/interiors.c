@@ -234,26 +234,65 @@ static void woven(float x, float y, float z, float size, Color c) {
     quad((V){x - size, y, z}, (V){x, y, z + size}, (V){x + size, y, z}, (V){x, y, z - size}, c);
 }
 
+// At the loom the old nested patches stood only 1 mm apart. Farther
+// diamonds lost their stripes in the 16-bit depth buffer. Tile one cloth
+// edge to edge. Each successive band shares its inner edge with the next.
+static void hem(V outer[4], V inner[4], Color c) {
+    for (int i = 0; i < 4; i++) {
+        int j = (i + 1) & 3;
+        quad(outer[i], outer[j], inner[j], inner[i], c);
+    }
+}
+static void thread(float x0, float x1, float z0, float z1, float w, Color cloth, Color edge,
+                   bool center) {
+    const float h = .024f;
+    float x = .5f * (x0 + x1), z = .5f * (z0 + z1);
+    V corners[] = {{x0, h, z0}, {x0, h, z1}, {x1, h, z1}, {x1, h, z0}};
+    V diamond[] = {{x - w, h, z}, {x, h, z + w}, {x + w, h, z}, {x, h, z - w}};
+    float r = w * (center ? .66f : .492f);
+    V middle[] = {{x - r, h, z}, {x, h, z + r}, {x + r, h, z}, {x, h, z - r}};
+    for (int i = 0; i < 4; i++) {
+        int j = (i + 1) & 3;
+        tri(corners[i], corners[j], diamond[i], cloth);
+        tri(diamond[i], corners[j], diamond[j], cloth);
+    }
+    hem(diamond, middle, center ? shade(cloth, 1.137f) : edge);
+    if (center) {
+        r = w * .24f;
+        V core[] = {{x - r, h, z}, {x, h, z + r}, {x + r, h, z}, {x, h, z - r}};
+        hem(middle, core, edge);
+        woven(x, h, z, r, cloth);
+    } else
+        woven(x, h, z, r, cloth);
+}
 static void carpet(bool home, Color c, Color edge) {
     float r = home ? 1.508f : 1.573f;
     float z = home ? 0 : -.678f;
     float d = home ? 3.866f : 2.8f;
-    box3(0, 0, z, r, .021, d, c);
-    for (int j = -1; j <= 1; j += 2) {
-        box3(j * (r - .176), .021, z, .087, .003, d - .081, edge);
-        box3(0, .021, z + j * (d - .142), r - .09, .003, .075, edge);
-        for (int k = -4; k <= 4; k++) {
-            float v = z + k * (d - .551f) * .24f;
-            woven(j * 1.091, .027, v, .159, edge);
-            woven(j * 1.091, .03, v, .076, c);
-        }
+    Color cloth = shade(c, 1.25f);
+    Color gold = shade(edge, 1.25f);
+    V frame[4][4];
+    for (int i = 0; i < 4; i++) {
+        float h = i ? .024f : 0, inset = i < 2 ? 0 : i == 2 ? .09f : .243f;
+        float x = r - inset, b = d - inset;
+        frame[i][0] = (V){-x, h, z - b};
+        frame[i][1] = (V){-x, h, z + b};
+        frame[i][2] = (V){x, h, z + b};
+        frame[i][3] = (V){x, h, z - b};
+        if (i)
+            hem(frame[i - 1], frame[i], i == 3 ? gold : i == 1 ? c : cloth);
     }
-    for (int k = -2; k <= 2; k++) {
-        float v = z + k * (d - .82f) * .46f;
-        float w = home ? .449f : .357f;
-        woven(0, .026, v, w, shade(c, 1.42f));
-        woven(0, .027, v, w * .66f, edge);
-        woven(0, .029, v, w * .24f, c);
+    float near = frame[3][0].z, far = frame[3][1].z;
+    for (int side = -1; side <= 1; ++side) {
+        float x0 = side < 0 ? frame[3][0].x : side ? .9f : -.9f;
+        float x1 = side > 0 ? frame[3][2].x : side ? -.9f : .9f;
+        int n = side ? 9 : 5;
+        float a = near;
+        for (int k = 1; k <= n; ++k) {
+            float b = k == n ? far : near + (far - near) * k / n;
+            thread(x0, x1, a, b, side ? .159f : home ? .449f : .357f, cloth, edge, !side);
+            a = b;
+        }
     }
 }
 

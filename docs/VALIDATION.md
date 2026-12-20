@@ -1518,3 +1518,19 @@ The kite route averaged 4,867 actor triangles per gameplay frame compared with 4
 Gameplay averaged 46.58 fps on story and 43.67 on score. Both traces include frames that missed half refresh. The slowest story frame (1625) included a 62.441 ms save. On score, frame 1015 had 17.404 ms of drawing and 32.330 ms in swap. The first landscape warmups took 218.64 / 197.87 / 106.02 ms for horizon, village and surveys on story, then 196.24 / 192.39 / 106.00 ms on score. Each run built 25 terrain cells. The slowest cell uploads were 2.153 and 1.948 ms. This is a different device and workload from the 0.61 comparisons.
 
 The supervised menu self-check passed before and after activation, including selecting the new tile and resolving all four native Doom commands. Verified the running menu, fallback files, standalone manifest, Lumenwild manifest, Barrelwing executable and cartridge checksums. The ordinary save directory was still absent. Removed only our temporary files, synchronized and closed the port. These are scripted on-device checks. They do not exercise physical buttons, free play, Rowan's new legs or Rime's new flight poses.
+
+## 0.63.1 · Muddy paws at the door
+
+* The complete native and sanitizer run printed 763 PASS records. Coverage includes interrupted and failed writes, the supported migrations and the connected Odyssey. One extra test visits the empty egg with Cinder still on watch and waits for exactly one bell. Decorator opens the room directly after the long ending, previews storage of Reed’s basket, cancels, visits the west window and returns to the reading chair.
+* Across twelve grades and headings the sunhart test recorded 35,400 planted samples. Worst drift was 0.010 mm, stifle separation 0.008 mm. The mounted FIELD test held 727 hoof ticks across 290 airborne ticks and 226 settling ticks with 0.004 mm worst anchor error. Reed and the meadow hare use the same tested pose. 10,968 planted paw ticks showed 0.004 mm worst drift on planar grades. These are rig measurements. Actual terrain can vary between the animal’s center and a foot.
+* Compared 520 paired frames across ten groups from the same controller inputs. Reviewed selected 640×480 frames and samples from an 81.6 s side-by-side ride recording (2,449 frames with game sound, kept locally). The old overhead preview showed stripes through the rug diamonds. Rebuilt the cloth geometry and repeated the pose suite, cottage and inn captures and 50 SDL replays with 316,185 frames and reload checks.
+* All 140 selected visibility frames matched full geometry. The ARM hard-float build passed ELF and package checks. QEMU printed 293 PASS records with disposable profiles. The updated carpet was included in the final ARM package. Physical performance and gamepad feel on 0.63.1 await a free console.
+* See the [room plan](shots/roomMap.png), [Reed listening](shots/reedListening-pair.png) and [Rowan at a walk](shots/rowanHock-pair.png). In both pairs 0.63 is on the left.
+
+Desktop offscreen at 480×360, UI at 640×480, GPU synchronization on, CPU affinity 0 and 2. Times in milliseconds. ARM emulation ran separately alongside these traces. These are development samples on the HP, with no handheld performance claim.
+
+| Play route | Frames | Median | p95 | p99 | Worst | Transition median / worst | Peak save | Peak KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Ride](../benchmarks/desktop/0.63.1-ride-480.csv.gz) | 2,374 | 0.286 | 0.475 | 0.573 | 2.269 | 0.320 / 0.969 | 0.155 | 162,292 |
+| [Lamp](../benchmarks/desktop/0.63.1-lamp-480.csv.gz) | 817 | 0.437 | 0.527 | 0.604 | 0.830 | 0.366 / 1.039 | 0.085 | 162,060 |
+| [Decorator](../benchmarks/desktop/0.63.1-decorator-480.csv.gz) | 5,817 | 0.298 | 0.520 | 0.601 | 2.399 | 0.278 / 2.099 | 0.109 | 162,208 |

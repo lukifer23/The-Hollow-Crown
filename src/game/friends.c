@@ -1,5 +1,6 @@
 #include "memories.h"
 #include "room.h"
+#include "hoofbeat.h"
 
 bool adopted(const Save *p, int kind) {
     return (p->flags & (kind == HARE ? REED : HATCH)) != 0;
@@ -200,6 +201,10 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     // settle over the last half second, then spring up on the first step.
     if (kind == BELLWING)
         b->settled = clamp(b->settled + (b->still > 135 ? 1 / 43.f : -1 / 15.f), 0, 1);
+    else {
+        bool listen = b->still > 66 && b->still < 172;
+        b->settled = clamp(b->settled + (listen ? 1 / 29.f : -1 / 13.f), 0, 1);
+    }
     float heading = d > .29f ? atan2f(x, z) : p->yaw;
     if (b->still > 74) {
         // Look back to the traveler first, then greet the other animal.
@@ -227,8 +232,9 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     float turn = clamp(remainderf(heading - b->yaw, 2 * PI), -speed, speed);
     b->yaw = remainderf(b->yaw + turn, 2 * PI);
     b->bank += clamp(-turn * clamp(b->speed * .62f, 0, 2.66f) - b->bank, -.041f, .041f);
-    b->phase = fmodf(b->phase + moved * 2.411f, 2 * PI);
     b->speed = clamp(b->speed + .27f * (moved / DT - b->speed), 0, 10);
+    b->phase = kind == HARE ? nextBound(b->phase, moved, REED_SIZE, b->speed)
+                            : fmodf(b->phase + moved * 2.411f, 2 * PI);
 }
 void follow(Game *g) {
     Party *a = &g->party;

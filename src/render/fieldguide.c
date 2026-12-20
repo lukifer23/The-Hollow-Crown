@@ -84,7 +84,7 @@ void showWildlife(const Game *g) {
         else
             wildModel(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face,
                       t + h->key * 2.43f, a->phase, a->pace, h->size,
-                      (h->kind == WIND_FAWN || h->kind == FOLD_LAMB)
+                      (h->kind == WIND_FAWN || h->kind == FOLD_LAMB || h->kind == MEADOW_HARE)
                           ? footing(area, x, z, a->face, h->size)
                           : (Point){0},
                       a->forage);

@@ -41,5 +41,5 @@ typedef struct {
 } Layout;
 typedef struct {
     int spot, choice, turn;
-    bool confirm;
+    bool confirm, fromFloor;
 } RoomEdit;

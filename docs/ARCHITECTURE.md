@@ -303,6 +303,10 @@ Rowan and the rider share compression on touchdown. The jumping sunhart pitches 
 
 Rowan keeps four temporary world contacts in `Locomotion`. Sample the surface on touchdown. Carry the same point around a bend, replant after an abrupt change of direction and release on takeoff. A dismount, a transition or a load clears the tracks. The saddle follows the chest with a separate pose for the mounted traveler. Mallow, grazing fawns, sheep, ibex and hounds use the local grade without allocating tracks. The shoulder slides under the coat to extend reach downhill. An excessive drop leaves a foot in the air. Each animal still collides as one body.
 
+On the sunhart skeleton the stifle (hind knee) and hock now have opposite bends. First solve from hip to ankle with a variable upper span and a backward pole. Use the resulting hock as the endpoint of a second two-bone solve with fixed thigh and shank lengths and a forward pole. This leaves the four existing support tracks and saddle intact.
+
+`src/render/reed.c` drives both Reed and meadow hares. A cycle covers a speed-dependent distance. The front pair lands first. The rear pair comes forward, takes the weight and pushes off. Use the grade under the animal and the distance within the bound to place the sole, then solve from that sole back to the shoulder or haunch. The quiet listening pose lifts only the front feet. A basket uses a separate resting pose. The listening timer and stride are transient.
+
 The stone hound counts fourteen ticks from the damage window to landing. A perfect guard suspends attack recovery while the landing continues. Copper Bolt uses the remaining distance down the painted lane to time a single bound. Neither changes the reach used by combat.
 
 ## The Bellcut and format 28
@@ -364,6 +368,8 @@ The 24th journal story uses slot 23. A traveler can start by inspecting any cold
 * Both schedules have to be serving tea before the scene opens. The loft can advance the game clock to 12:40 and rebuild all daily positions. The shared dialogue freezes time, like breakfast. Interrupted tea leaves the previous painted pair intact until the player chooses. The visitors' poses, shared camera, high note and current bird path are transient.
 
 ## Cottage layout
+
+The editor records where it opened. A direct R1 press in PLAY snapshots the installed fabrics. Back refreshes the play camera and nearest interaction. Opening from the loom keeps tentative colors and returns to the loom. The top-down plan projects the same bay and display anchors used by the preview, and calls `previewPiece` so a move also empties its source. Carpet stripes and diamonds share edges on one plane to avoid depth ties in the overhead view.
 
 The controller's room editor and the seated reader pause simulation. A piece has a permanent ID and either a default place, an explicit location or a storage record. The two original pieces of furniture and three possible gifts have different default places. A later gift yields to any deliberate occupant. For a replacement, set the old occupant to stored even if it started as a default. Moving the new occupant away must leave the spot empty. Draft changes in a local profile, use carried materials before pantry supplies and validate the resulting profile before changing the live one. The recipe, furniture, cost and crafting practice all belong to the same checkpoint. No payment for a preview, a move or a second look.
 

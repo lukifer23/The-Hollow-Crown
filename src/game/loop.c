@@ -469,6 +469,8 @@ void step(Game *g, Cmd c) {
         int key;
         if (shellSongAge(g, &key) == 0)
             g->sound = TONE_LOW + key;
+        else if (watchesTown(&g->p) && g->speaking == 28)
+            g->sound = BELL;
     }
     if (g->saved)
         g->saved--;
@@ -574,6 +576,13 @@ void step(Game *g, Cmd c) {
         g->hint = 0;
         g->row = g->page == BOOK ? p->tracked : 0;
         g->notice = 0;
+        return;
+    }
+    // There is no combat inside the cottage. The free shoulder button
+    // opens furniture from the doorway, including after a restart.
+    if (p->area == HOME && (p->flags & DEED) && (c.hit & R)) {
+        openRoom(g);
+        g->sound = UI;
         return;
     }
     if (g->outfitTimer)

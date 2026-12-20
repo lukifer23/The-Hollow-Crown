@@ -82,7 +82,15 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Adventure
 
-**Preview 0.63 · The shell that sings**
+**Preview 0.63.1 · Muddy paws at the door**
+
+Run down the lane with Reed. Stop at a quiet spot and wait for those ears to turn. A hare lands on the front paws first, swings the back feet underneath and springs away. Look for the same gait in Ivi’s meadow hares. Out on the post road, Rowan can plant a hoof and bend the knee forward while the lower joint folds back.
+
+| A bound on the road | Back at the cottage |
+|---|---|
+| ![Reed pushing off by the flood lantern](docs/shots/reedBound.png) | ![The cottage door with a shortcut to the room plan](docs/shots/doorwayR1.png) |
+
+**0.63 · The shell that sings**
 
 Take Cinder back to the broken egg beneath the watchtower. Press **A** and listen. Now find the little marks on [the height chart](docs/TRAVELERS_GUIDE.md#a-song-for-the-mountain) and see if Pip knows what comes next.
 
@@ -150,7 +158,13 @@ Take a seat in [your cottage](docs/TRAVELERS_GUIDE.md#a-room-of-your-own). There
 |---|---|
 | ![The traveler opens The sixth chair](docs/shots/chairTale.png) | ![Cinder and Reed side by side in the cottage](docs/shots/duetRest.png) |
 
-Walk across from the front door to the **colored threads**. Press **A**, then **R1** to decorate. **Left / Right** picks the spot. **Up / Down** previews what fits. Move your chair, put up a picture from Blackroot or try building something with glass and honeycomb. You can preview every change, turn a keepsake toward the light and put things away for another day. If you've already earned the cottage, your key still fits.
+Press **R1** anywhere inside to decorate. The little floor plan keeps the front door at the bottom. **Left / Right** picks the spot. **Up / Down** previews what fits. Move your chair, put up a picture from Blackroot or try building something with glass and honeycomb. You can preview every change, turn a keepsake toward the light and put things away for another day. If you've already earned the cottage, your key still fits.
+
+For the rug, quilt, banner and windowsills, walk to the **colored threads** opposite the door and press **A**. Try a color with **Left / Right**. **B** cancels, **A** keeps it. See [A Room of Your Own](docs/TRAVELERS_GUIDE.md#a-room-of-your-own) for recipes and how to move a gift.
+
+| Which nook am I in? | Comparing the rug and quilt |
+|---|---|
+| ![A floor plan with the west nook highlighted](docs/shots/roomMap.png) | ![Summer meadow at the loom](docs/shots/inlayRug.png) |
 
 | Pip's drawing comes to life | A corner for writing letters |
 |---|---|
@@ -241,7 +255,8 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
 | Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |
 | Return to the bell from the cursor | Y, A | Space, E |
-| Arrange the cottage at the loom | A, R1 | E, R |
+| Arrange furniture and shelves anywhere in the cottage | R1 | R |
+| Change the rug, banner or windowsills at the loom | A | E |
 
 **Change the camera** with **Start → Settings → Up once → A**. This switches between Third person and First person. Press **B** twice to return. On goodluckOS, pressing Start and Select together can close the game.
 
@@ -249,7 +264,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.63 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.63.1 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

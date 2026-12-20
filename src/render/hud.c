@@ -245,7 +245,7 @@ static void hudPlay(Game *g) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
-                            : "Cottage   /   Read, rest or decorate");
+                            : "R1   Decorate       Loom   Rugs and colors");
     } else if ((g->opt.guide || flagIndex(g) >= 0) && !combatBanner(g) &&
                (g->pin || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {

@@ -17,6 +17,42 @@ static void showCosts(const Save *p, int id, int y) {
     }
 }
 
+// Read the positions from the same nooks and wall anchors as the close-up.
+// Keep the front door at the bottom, even when the camera turns into a bay.
+static void roomPlan(const Game *g) {
+    int cx = 94, cy = 154;
+    panel(cx - 76, cy - 79, 152, 181);
+    rect(cx - 67, cy - 65, 134, 130, 0x26364c, 242);
+    rect(cx - 52, cy - 46, 28, 40, 0x597586, 255); // bed
+    rect(cx - 50, cy - 43, 24, 11, CREAM, 228);
+    rect(cx + 24, cy - 33, 28, 20, 0xa97454, 255); // pantry
+    rect(cx - 8, cy - 57, 16, 10, GOLD, 170);
+    rect(cx - 6, cy - 55, 12, 6, SELECTED, 255);
+    rect(cx - 18, cy - 11, 36, 37, SELECTED, 230);
+    rect(cx - 16, cy - 9, 32, 33, 0x273a50, 255);
+    rect(cx - 11, cy + 53, 22, 14, 0xac7758, 255);
+    rect(cx + 4, cy + 57, 4, 4, CREAM, 255);
+    label(-cx, cy + 69, 0, CREAM, "Front door");
+    for (int k = SILL_FIRST; k <= BAY_LAST; k++) {
+        bool bay = k >= BAY_FIRST;
+        V at = bay ? (V){0} : shelfCenter(k);
+        Point pos = bay ? roomBay(k) : (Point){at.x, at.z};
+        bool chosen = g->room.spot == k;
+        int span = bay ? 8 : 5;
+        int x = cx + (int)roundf(pos.x * 10.75f), y = cy - (int)roundf(pos.z * 10.75f);
+        bool full = previewPiece(g, k) != 0;
+        if (chosen) {
+            rect(x - span - 3, y - span - 3, span * 2 + 6, span * 2 + 6, INK, 255);
+            rect(x - span - 2, y - span - 2, span * 2 + 4, span * 2 + 4, GOLD, 255);
+        }
+        rect(x - span, y - span, span * 2, span * 2, INK, 255);
+        Color dot = chosen ? GOLD : full ? TEAL : 0x697992;
+        rect(x - span + 2, y - span + 2, span * 2 - 4, span * 2 - 4, dot, 255);
+        if (!full)
+            rect(x - span + 3, y - span + 3, span * 2 - 6, span * 2 - 6, INK, 255);
+    }
+}
+
 void roomPanel(const Game *g) {
     const RoomEdit *e = &g->room;
     const Save *p = &g->p;
@@ -36,7 +72,7 @@ void roomPanel(const Game *g) {
     icon(22, 19, 28, bay ? I_HOME : I_LAMP, GOLD);
     label(59, 16, 1, CREAM, "%s", bay ? "Nooks" : "Shelves");
     label(-320, 11, 0, GOLD, "<   %s   >", placeName(e->spot));
-    int n = bay ? 4 : 10;
+    int n = bay ? BAY_LAST - BAY_FIRST + 1 : EAST_GLASS - SILL_FIRST + 1;
     for (int k = 0; k < n; k++) {
         int slot = (bay ? BAY_FIRST : SILL_FIRST) + k, piece = onDisplay(p, slot);
         int x = 320 - n * 9 + k * 18;
@@ -44,6 +80,7 @@ void roomPanel(const Game *g) {
     }
     if (!e->confirm)
         label(464, 20, 0, TEAL, "R1   %s", bay ? "Shelves" : "Nooks");
+    roomPlan(g);
     panel(19, 305, 602, 162);
     icon(41, 319, 26,
          unknown  ? I_LOCK
@@ -51,9 +88,10 @@ void roomPanel(const Game *g) {
          : id     ? I_HOME
                   : I_PACK,
          unknown ? MUTED : GOLD);
-    label(78, 314, 1, CREAM, "%s", pieceName(p, id));
+    bool storing = e->confirm && !id;
+    label(78, 314, 1, CREAM, "%s", pieceName(p, storing ? here : id));
     if (e->confirm) {
-        label(442, 319, 0, GOLD, "%s here?", action);
+        label(442, 319, 0, GOLD, "%s%s", action, storing ? "?" : " here?");
     } else if (unknown)
         label(462, 317, 0, MUTED, "To discover");
     else if (id)
@@ -78,7 +116,8 @@ void roomPanel(const Game *g) {
                 info = line;
             }
         } else if (!id)
-            info = "Use Up or Down to preview a piece.";
+            info = bay ? "An empty nook. Try a chair or a pet bed."
+                       : "An empty shelf. Try a gift or a lamp.";
         else if (id == POT_LAMP)
             info = "A little copy of Old Bell's new house.";
         else if (id == READING_CHAIR)
@@ -91,7 +130,8 @@ void roomPanel(const Game *g) {
         else if (id == HARE_BASKET || id == WING_NEST)
             info = "A sleeping spot while your friend rests at home.";
         else if (same)
-            info = bay ? "Leave the floor free for friends." : "Try turning it towards the light.";
+            info = bay ? "Try a new layout. Previewing is free."
+                       : "Turn it to face the room or a window.";
         else
             info = "Try it here. Nothing moves until you confirm.";
         label(-320, 353, 0, unknown ? MUTED : CREAM, "%s", info);
@@ -102,14 +142,18 @@ void roomPanel(const Game *g) {
             label(-320, 394, 0, CREAM, "Uses supplies. %s goes into storage.", pieceName(p, here));
         else if (making)
             label(-320, 394, 0, CREAM, "Use supplies from your pack, then the pantry.");
+        else if (!id)
+            label(-320, 394, 0, CREAM, "Pick it again to bring it back for free.");
+        else if (from && from != e->spot)
+            label(-320, 394, 0, CREAM, "%s will be empty.", placeName(from));
         else
-            label(-320, 394, 0, CREAM, "You can change your mind at any time.");
+            label(-320, 394, 0, CREAM, "You can rearrange it again for free.");
         label(-320, 427, 0, TEAL, "A   %s and save         B   Back", action);
     } else {
         label(-320, 395, 0, CREAM, "Left / Right   Spot      Up / Down   Piece%s",
               id && !bay ? "      X   Turn" : "");
         label(-320, 427, 0, TEAL, "%s%sB   %s", !same && can ? "A   Review       " : "",
-              here ? "Y   Store       " : "", same ? "Loom" : "Cancel");
+              here ? "Y   Store       " : "", same ? (e->fromFloor ? "Done" : "Loom") : "Cancel");
     }
 }
 

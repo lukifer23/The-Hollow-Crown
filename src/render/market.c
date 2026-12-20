@@ -197,7 +197,7 @@ void loomPanel(Game *g) {
         label(-425, y + 4, 0, g->row == i ? GOLD : CREAM, "<   %s   >", which[i]);
     }
     label(-320, 409, 0, GOLD, "%s",
-          g->p.fleet & SHARED_LIGHT ? "R1   Room book      X   Play the seven sails"
-                                    : "R1   Room book");
+          g->p.fleet & SHARED_LIGHT ? "R1   Furniture and shelves      X   Seven sails"
+                                    : "R1   Arrange furniture and shelves");
     label(-320, 434, 0, TEAL, "A   Keep decor      Y   Wardrobe      B   Cancel");
 }

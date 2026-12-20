@@ -61,9 +61,20 @@ def hart():
             x=(.227+.021*k)*j
             z=.491-1.05*k
             hoof = f"HOOF{i+k*2}"
-            m.profile(bone,["HIDE","HIDE","HIDE"],7,
-                      (.489,.081,.081,x,z),(.727,.117,.146,x,z+.021*k),
-                      (.972,.166,.214,x,z+.032*k),(1.29,.113,.136,x,z),caps="t")
+            if k:
+                # The stifle carries the last part of the haunch. The shank
+                # points back toward the pale point of the hock.
+                m.profile(f"THIGH{i}", "HIDE", 7,
+                          (.734,.068,.074,x,z),(.883,.139,.154,x,z-.026),
+                          (1.037,.183,.232,x,z-.059),(1.237,.143,.164,x,z-.023),
+                          (1.311,.071,.086,x,z),caps="t")
+                m.profile(bone,["HIDE","HIDE","HIDE"],6,
+                          (.542,.053,.057,x,z-.011),(.597,.082,.092,x,z-.018),
+                          (.737,.106,.115,x,z),(.863,.089,.093,x,z),caps="bt")
+            else:
+                m.profile(bone,"HIDE",7,
+                          (.489,.081,.081,x,z),(.727,.117,.146,x,z),
+                          (.972,.166,.214,x,z),(1.315,.139,.162,x,z),caps="t")
             m.profile(foot,["BELLY","HIDE","HIDE"],6,
                       (.111,.078,.084,x,z),(.286,.065,.074,x,z),
                       (.457,.052,.055,x,z),(.636,.083,.086,x,z),caps="t")
@@ -223,7 +234,11 @@ def highland():
         for k in range(2):
             x=(.227+.021*k)*s
             z=.491-1.05*k
-            m.stem(f"LEG{i+k*2}","HIDE",(x,1.226,z),(x,.523,z),.182,.094,4)
+            if k:
+                m.stem(f"THIGH{i}","HIDE",(x,1.226,z),(x,.744,z),.194,.133,4)
+                m.stem(f"LEG{i+2}","HIDE",(x,.862,z),(x,.548,z),.126,.075,4)
+            else:
+                m.stem(f"LEG{i}","HIDE",(x,1.226,z),(x,.523,z),.182,.094,4)
             m.stem(f"FOOT{i+k*2}","BELLY",(x,.632,z),(x,.125,z),.094,.073,4)
             m.stem(f"HOOF{i+k*2}","ONYX",(x,.203,z),(x,0,z+.045),.067,.112,4,"t")
     m.stem("TENDRIL0","BELLY",(0,1.204,-.765),(0,.796,-1.215),.164,.041,5,"t")

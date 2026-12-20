@@ -106,58 +106,35 @@ void trailDrake(const Buddy *b, int area, float height, float t, float size, boo
     drawDrake(pos, b->yaw, t, size, 1 - settle, 0, false, b->bank, slope, true);
 }
 
-static void drawHare(V origin, float angle, float t, float size, float phase, float hop, bool tame,
-                     bool nest) {
+static void drawHare(V origin, float angle, float t, float size, float phase, bool tame,
+                     HareMotion motion) {
     const Color colors[] = {[HIDE] = 0xf7c485,  [RIDGE] = 0x159e9e,   [BELLY] = 0xffe9c7,
                             [CREST] = 0x9b4f2f, [SAFFRON] = 0xffb851, [MEMBRANE] = 0xeb7e70,
-                            [AMBER] = 0xffbe36, [ONYX] = 0x231b2e,    [GLINT] = 0xffffff};
+                            [AMBER] = 0xffbe36, [ONYX] = 0x231b2e,    [GLINT] = 0xffffff,
+                            [TAWNY] = 0xc57947};
     Rig r;
     paintRig(&r, colors, COUNT(colors));
     Joint *p = r.pose;
-    float air = fabsf(sinf(phase));
-    float k = hop * clamp((air - .166f) * 1.199f, 0, 1);
-    float push = hop * sinf(2 * phase);
-    float nap = nest ? clamp(.94f + 1.08f * sinf(t * .887f), 0, 1) : 0;
-    origin.y += size * (nest ? -.036f : .232f * k);
-    Joint base;
-    rootJoint(&base, origin, angle, size);
-    rotateJoint(p + BODY, &base, (V){0, .145f, 0}, -.233f * push, 0, 0);
-    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .299f, -.314f}, .292f * k + .084f * sinf(t * 7.2f),
-                .32f * sinf(t * 3.82f), 0);
-    if (nest)
-        p[BODY].y = scaleV(p[BODY].y, .948f + .027f * sinf(t * 3.4f));
-    rotateJoint(p + SKULL, p + BODY, (V){0, .31f, .187f},
-                .31f * nap + .135f * sinf(t * 3.261f) - k * .212f, .097f * sinf(t * 4.17f),
-                .084f * sinf(t * 2.4f) - .261f * nap);
-    eyelids(p, .406f, t, nap);
-    float sniff = .069f * (1 - nap) * sinf(t * 17.633f) * clamp(1.21f * sinf(t * 3.04f), 0, 1);
-    rotateJoint(p + JAW, p + SKULL, (V){0, .336f, .348f}, sniff, 0, 0);
-    for (int i = 0; i < 2; i++) {
-        float j = i ? 1 : -1;
-        rotateJoint(p + FAN0 + i, p + SKULL, (V){.096f * j, .45, .211f},
-                    -.383f * k - .142f * sinf(t * 4.77f + i) - 1.07f * nap, 0,
-                    -.095f * j * (sinf(t * 4.61f + i) + 1) - .476f * j * nap);
-        rotateJoint(p + LEG0 + i, p + BODY, (V){.107f * j, .218, .092}, -.783f * k - .136f * push,
-                    0, 0);
-        rotateJoint(p + LEG2 + i, p + BODY, (V){.177f * j, .276, -.173}, .652f * k + .393f * push,
-                    0, 0);
-        rotateJoint(p + FOOT0 + i, p + LEG0 + i, (V){j * .1f, .075f, .08f},
-                    .726f * k + .304f * push, 0, 0);
-        rotateJoint(p + FOOT2 + i, p + LEG2 + i, (V){j * .184f, .075f, -.191f},
-                    .623f * k - .648f * push, 0, 0);
-    }
+    harePose(p, origin, angle, size, t, phase, motion);
+    eyelids(p, .406f, t, motion.nest ? clamp(.94f + 1.08f * sinf(t * .887f), 0, 1) : 0);
     drawModel(&r, &riverHare);
     if (tame)
         drawModel(&r, &hareCollar);
 }
 
 void hare(V origin, float angle, float t, float size, float phase, float hop) {
-    drawHare(origin, angle, t, size, phase, hop, true, false);
+    drawHare(origin, angle, t, size, phase, true, (HareMotion){.speed = 1.51f * hop});
+}
+
+void trailHare(const Buddy *b, int area, float height, float t) {
+    Point grade = footing(area, b->x, b->z, b->yaw, REED_SIZE);
+    drawHare((V){b->x, height + .004f, b->z}, b->yaw, t, REED_SIZE, b->phase, true,
+             (HareMotion){b->speed, b->settled, b->bank, grade, false});
 }
 
 void restingFriend(V cushion, float angle, float t, float size, int kind) {
     if (kind == HARE)
-        drawHare(cushion, angle, t * .887f, size, 0, 0, true, true);
+        drawHare(cushion, angle, t * .887f, size, 0, true, (HareMotion){.nest = true});
     else
         drawDrake(cushion, angle, t * .84f, size, 0, 0, true, 0, (Point){0}, false);
 }
@@ -447,7 +424,8 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
         return;
     }
     if (kind == MEADOW_HARE) {
-        drawHare(origin, angle, t, size, phase, fminf(pace * 1.68f, 1), false, false);
+        drawHare(origin, angle, t, size, phase, false,
+                 (HareMotion){.speed = pace * kinds[MEADOW_HARE].speed, .grade = grade});
         return;
     }
     if (kind == WIND_FAWN) {
