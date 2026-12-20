@@ -529,3 +529,20 @@ The checked update transferred a 1,313,580-byte delta. Both the staging and inst
 | Menus | 535 | 0.152 | 0.217 | 0.258 | 0.310 |
 | Transitions | 48 | 0.243 | 0.547 | 0.809 | 0.809 |
 | Frame zero | 1 | 0.580 | 0.580 | 0.580 | 0.580 |
+
+## Physical 0.35
+
+20 December · original GA36-MB A23, KMSDRM, Mali-400 and ALSA. Two simulation ticks per scripted frame, disposable storage on the handheld. The staged unmarked run earned the pass and verified the trade and saved rewards. The installed copy returned from the 1.1 km longroad walk with seven discoveries and 21 XP after reload. Neither run measures human controller play. Times in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [unmarked](../benchmarks/tekko/0.35-unmarked-480.csv.gz) play | 3,258 | 18.209 | 36.291 | 37.052 | 51.610 | 2463.22 | 33,160 | 45.842 |
+| unmarked menu | 535 | 18.160 | 36.119 | 36.756 | 37.091 |  | | |
+| unmarked transition | 48 | 18.547 | 49.941 | 53.983 | 53.983 |  | | |
+| [longroad](../benchmarks/tekko/0.35-longroad-480.csv.gz) play | 8,555 | 18.169 | 36.217 | 36.501 | 52.349 | 2475.92 | 33,152 | 35.335 |
+| longroad menu | 801 | 18.190 | 36.290 | 37.061 | 37.277 |  | | |
+| longroad transition | 22 | 18.328 | 41.033 | 51.216 | 51.216 |  | | |
+
+Longroad built 138 cells and evicted 102 with a maximum of 36 resident and 11 queued. Peak cell preparation was 1.655 ms, peak upload 1.473 ms. Both routes stayed within Hearthvale throughout. The longroad median and p95 remain close to the same 9,379-frame circuit on 0.31 (18.171 and 36.206 ms). Both runs crossed single-refresh intervals frequently.
+
+A 1,391,158-byte differential produced executable SHA-256 `167e5f8fcfaa02c1845415f479c8f5d6c94adc6ee52b8f487eaf287d0c64cd43`. The previous game and checked data snapshot are paired under `.pre-035`. Launcher, selector, installed program and both captures passed checksum verification. Staging and disposable logs were removed, storage synced and the console left at the launcher.
