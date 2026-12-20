@@ -16,7 +16,7 @@ Spent every flower on tea? [Wait with Marn](docs/TRAVELERS_GUIDE.md#the-lamp-and
 
 ![Talla walking to supper at sunset](docs/shots/supperWalk.png)
 
-[Rain in town](docs/shots/rainyLane.png) · [Fishing during the shower](docs/shots/float.png) · [Lamps after dark](docs/shots/nightStreet.png)
+[Watch a day in Brindlewick](docs/shots/brindlewick.mp4) (36 seconds of desktop gameplay highlights with game audio) · [Rain in town](docs/shots/rainyLane.png) · [Fishing during the shower](docs/shots/float.png) · [Lamps after dark](docs/shots/nightStreet.png)
 
 Brindlewick now keeps its own hours. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen and Pip are today. Press **A** to find someone, even on the move. [Finding a friend](docs/TRAVELERS_GUIDE.md#finding-a-friend) explains who goes where.
 

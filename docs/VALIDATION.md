@@ -470,3 +470,17 @@ Native gameplay, audio, SDL virtual pad, ASan/UBSan, fault injection, save migra
 * The snow and kite journeys now choose the dragon post before visiting Yara. Verified the quest stays selected across the ice restart and leads to the sleeping dragon, gong and sanctuary. Glide checked first completion, both drawings, one reward and next-open tracking. Checked the journal and compass in 192 samples along the three lanes, all 256 flower progress combinations and 64 first conversations with Orrin.
 * Linux gameplay, ASan/UBSan, storage injection, virtual pad, offscreen graphics, all 46 visibility comparisons, migrations, QEMU ARM gameplay and audio, ARM packaging and differential reconstruction passed. Replay checks exercise all fifteen journal entries on saves and Select outside the mounted course. Finite waypoints and a local destination are necessary. Only traversed routes test playability.
 * The startup path submits both terrain materials into the small offscreen viewport before showing the title. It requests no near pages. Include this cost in time to first frame. Logs separate the horizon and village CPU submission times. They do not measure GPU execution in isolation.
+
+## Physical 0.33
+
+On the original GA36-MB A23, 294d128 in isolated staging ran the full livingday replay under the supervisor, using two simulation ticks per presented frame and a disposable on-card profile. The player simulation followed residents, fished, crossed sunset and returned after sunrise with 30 XP, ten coins and the catch. The device reported a verified reload on frame 26,289 of 26,289. The log below is from the actual ARM binary. [The short video](shots/brindlewick.mp4) shows selected sections of the same route rendered on desktop in 0.34.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [livingday](../benchmarks/tekko/0.33-livingday-480.csv.gz) play | 25,943 | 36.048 | 36.420 | 37.232 | 54.914 | 2161.16 | 35,656 | 16.028 |
+| livingday menu | 300 | 18.166 | 36.292 | 37.146 | 37.297 |  | | |
+| livingday transition | 45 | 35.974 | 36.934 | 417.637 | 417.637 |  | | |
+
+All intervals are ms. 22 detailed terrain pages, zero evictions, peak 57,890 triangles and 58 draws. Median/p95 CPU preparation 0.761/1.398 ms, submission 0.763/1.332 ms. The first FIELD transition spent 389.90 ms in static geometry submission, out of 417.637 ms total. The 84 frames from float to landing a trout stayed below 19.2 ms. From nightStreet to midnight, 6,034 intervals had a 36.126 ms median and 36.433 ms p95. These scripted routes measure frame intervals, not human control or listening tests.
+
+Reproduce the short desktop reel with `ROUTE=livingday ./build.sh capture`, then `python3 tools/reel.py livingday build/day.mp4 bridgePatrol,79,70 noon,44,93 riverRain,57,137 supperWalk,92,90 dusk,111,0 nightStreet,16,105 firstLight,85,89`. Each excerpt runs at its original speed and uses the recorded mix.
