@@ -116,6 +116,7 @@ void countryMotion(const Game *g);
 void fieldPlants(int a, int x, int z);
 void canopy(Tree b, float y);
 void house(int index);
+void watchtower(void);
 void villageDetails(int X, int Z);
 void treerange(int i, int start);
 void terrain(int area, int x, int z, bool middle);

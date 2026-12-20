@@ -122,7 +122,15 @@ At tick 10, a held X commits 24 stamina on level footing and switches to Great T
 
 The Kite Sea uses the same 60 Hz command stream as walking and riding. In flight.c the stick controls yaw and thrust, the vertical buttons control climb, and an optional heading controller adjusts for angle, braking distance and height. The wind floor rounds up before each island. Check a feather against a sphere and a post against a horizontal circle with a height limit. The three letters reference permanent address bits. The reply and first fire rewards depend on the old bits and commit only once.
 
-The rider's pelvis is attached to the dragon's chest joint. Wings hinge twice and the four-link tail follows the bank. The chase view includes a damped approach to a bell and an independent orbit. The wider depth range moves the near plane out to 1.4 m on this view only. The mesh for the cloud deck and five islands shares the indoor vertex buffer. Aircraft, bells, windmill sails, hoops and sparks use the per-frame pool. A loaded flight starts in a hover. No velocity, transient boost, camera animation or page state is trusted from disk.
+The rider's pelvis is attached to the dragon's chest joint. The inner sail, forewing and outer quills fold in sequence. The tail and the two steering fans follow the bank. The chase view includes a damped approach to a bell and an independent orbit. The wider depth range moves the near plane out to 1.4 m on this view only. The mesh for the cloud deck and five islands shares the indoor vertex buffer. Aircraft, bells, windmill sails, hoops and sparks use the per-frame pool. A loaded flight starts in a hover. No velocity, transient boost, camera animation or page state is trusted from disk.
+
+### Wings and voices
+
+Rime has 31 occupied joint slots out of 32, shared between the lake and the mail route. `tools/windwyrm.py` authors each section in the same reference pose. `src/render/frost.h` names the joint slots. The flight pose couples the main beat to the elbows, lets the pinions twist behind the wrists and brings the hocks down and the tail vanes out under braking. The chase view gives a raised wing more room. Keep the White Spine's distant proxy when working on the close poses.
+
+On the road the two followers keep transient counters in `Buddy`. After 74 quiet ticks they face the traveler. After 166 they can face each other. New wildlife signs take priority. While close and quiet, Cinder descends over 43 ticks, then takes off in 15 on the first step away. Riding, jumping, fighting and changing scenes break the pause. The companion, rest, nickname and guard decisions are in the profile. A fresh pose comes from the simulation.
+
+At the nest both the close view and `shellSongAge` check the same `following` predicate. The note edge in `step` and the open jaw in the pose use the speaking timer, so the world clock and player position stay put. The song reuses the first or final phrase from the bell lesson. Listening never scores a verse. `records.c` draws the note shapes beside the records. The new tower entrance fits just inside the existing four-metre collision radius, including its arch and inlay.
 
 ## Sunstring
 

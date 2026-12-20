@@ -5,11 +5,13 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 from tour import capture, gallery, markers
-from views import SPRINT, Y
+from views import SPRINT, Y, A, B, START, SELECT, LEFT, UP, DOWN
 from looks import looks
 from footwork import motion
 
 ROUTES={
+    "score":"chart oneRecord diary una lesson",
+    "lamp":"collar reed named beacon",
     "adventure":"cloak mantle arrival lane orrin talla equipment livery hound guardian windup shell wings nest cinder cinderbook wardrobe festival",
     "village":"apprentice pip toss welcome vico marn bellkeeper forge lift clang raised strike ivi una len fen bite reel",
     "spar":"close braids steel ash plunge nock guard closeShot stretch parried swing sunfall staff armored counter shuffle",
@@ -41,7 +43,7 @@ MOTION={
     "weave":dict(name="weave")
 }
 CASES={"detail":dict(close=True),"choice":{},"rear":dict(reverse=True),"profile":dict(close=True,turn=6)}
-NAMES=tuple(CASES)+tuple(ROUTES)+tuple(MOTION)+('corral','quarry')
+NAMES=tuple(CASES)+tuple(ROUTES)+tuple(MOTION)+('corral','quarry','pinions','steadyflight','lake','alight','eggshell','hightower')
 
 def corral(binary, width):
     """Use the actual checkpoint restart on the post road. Camera looks north."""
@@ -79,7 +81,90 @@ def quarry(binary, width):
         return capture(route=route,index=index,binary=binary,width=width)
 
 
+def pinions(binary, width):
+    """Wake Rime and follow the outbound wingbeats and the bank off the cold perch."""
+    key = markers("build/kite-points.txt")
+    samples = []
+    for label, start, stride, count in (
+            ("wake","sleeper",1,76), ("lift","liftOff",2,79), ("bank","cold",3,52)):
+        for i in range(count):
+            samples.append(f"{label}{i:02} {key[start]+i*stride} 0 0 0 0")
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp)/"beats.txt"
+        path.write_text("\n".join(samples)+"\n")
+        return capture(route="build/kite.txt",index=path,binary=binary,width=width)
+
+
+def steadyflight(binary, width):
+    # Switch on Steady camera through Settings. The extra pause never
+    # advances flight. Start from an ordinary new traveler each time.
+    cmds=Path("build/kite.txt").read_text().splitlines()
+    steps=(START,DOWN,DOWN,DOWN,A,UP,UP,A,B,B)
+    keys=[line for mask in steps for line in (f"0 0 {mask} {mask}", "0 0 0 0")]
+    cmds[4:4]=keys
+    key=markers("build/kite-points.txt")
+    samples=["reduce 9 0 0 0 0"]
+    for name in ("liftOff","wings","profile","banking","swift","sails"):
+        samples.append(f"{name} {key[name]+len(steps)} 0 0 0 0")
+    with TemporaryDirectory() as tmp:
+        route, index = Path(tmp)/"steady.txt",Path(tmp)/"stages.txt"
+        route.write_text("\n".join(cmds)+"\n")
+        index.write_text("\n".join(samples)+"\n")
+        return capture(route=route,index=index,binary=binary,width=width)
+
+
+def lake(binary, width):
+    """Compare the northbound approach across the ice with the curled silhouette."""
+    at=markers("build/kite-points.txt")["gold"]
+    with TemporaryDirectory() as tmp:
+        path=Path(tmp)/"shore.txt"
+        path.write_text("".join(f"snow{i:02} {at+i*5} 0 0 0 0\n" for i in range(77)))
+        return capture(route="build/kite.txt",index=path,binary=binary,width=width)
+
+
+def friends(group,binary,width):
+    """Stop at the watchtower. Stay together outside or send Cinder home."""
+    rest=group=="eggshell"
+    at=markers("build/points.txt")["cinder" if rest else "hill"]
+    cmds=Path("build/adventure.txt").read_text().splitlines()[:2*(at+1)]
+    shots=[]
+    if rest:
+        for n,(key,label) in enumerate(((SELECT,''),(LEFT,'order'),(A,'atBell'),(B,'emptyShell'),
+                                        (A,'inspect'),(B,''),(START,''),(UP,''),(A,''),(A,'reloadShell'),
+                                        (SELECT,''),(LEFT,''),(A,'comeBack'),(B,'byNest'))):
+            cmds.extend((f"0 0 {key} {key}", "0 0 0 0"))
+            if label:
+                shots.append(f"{label} {at+n+1} 0 0 0 0")
+        cmds.extend(("0 0 1 1","0 0 0 0"))
+        for n in range(49):
+            cmds.extend(("0 0 0 0","0 0 0 0"))
+            if n in (9,25,41):
+                shots.append(f"shellSong{n:02} {len(cmds)//2-1} 0 0 0 0")
+    else:
+        for n in range(316):
+            # Back into the door, where the side posts can hide the whole path.
+            move="-.294 -.956 64 0" if n>=234 else "0 0 0 0"
+            cmds.append(move)
+            if n%4==1:
+                shots.append(f"pause{n+1:03} {len(cmds)//2-1} 0 0 0 0")
+    with TemporaryDirectory() as tmp:
+        route, index=Path(tmp)/"companions.txt",Path(tmp)/"stages.txt"
+        route.write_text("\n".join(cmds)+"\n")
+        index.write_text("\n".join(shots)+"\n")
+        return capture(route=route,index=index,binary=binary,width=width)
+
+
 def views(group,binary,width):
+    if group=="hightower":
+        return capture(("tower","gate"),binary=binary,width=width)
+    if group in ("alight","eggshell"):
+        return friends(group,binary,width)
+    if group=="lake":
+        return lake(binary,width)
+    if group=="steadyflight":
+        return steadyflight(binary,width)
+    if group=="pinions":
+        return pinions(binary,width)
     if group=="quarry":
         return quarry(binary,width)
     if group=="corral":

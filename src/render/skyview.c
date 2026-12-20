@@ -176,9 +176,13 @@ void skyScene(const Game *g) {
     yaw = p->yaw + f->orbit - swing * k + launch * .819f;
     pitch =
         clamp(g->pitch + (.708f + (g->opt.steady ? .152f : 0)) * k + .138f * launch, -.19f, 1.19f);
-    float cam = 11.96f + clamp(f->speed * .034f, 0, .77f) + k * 10.161f + launch * 2.014f;
+    // The extended primaries and braking fan have the longest silhouette
+    // in a hover. Leave room below the mission strip in a steep bank.
+    float slow = clamp(1 - f->speed / 18, 0, 1);
+    float cam = 12.81f + 1.71f * slow + (g->opt.steady ? 1.392f : 3.727f * fabsf(f->bank)) +
+                k * 10.161f + launch * 1.17f;
     float boom = cam * cosf(pitch);
-    V focus = {p->x + 5.15f * k * sinf(p->yaw), f->altitude + 1.937f - 7.71f * k,
+    V focus = {p->x + 5.15f * k * sinf(p->yaw), f->altitude + 1.703f + .256f * slow - 7.71f * k,
                p->z + 5.15f * k * cosf(p->yaw)};
     eye = (V){focus.x - boom * sinf(yaw), focus.y + cam * sinf(pitch), focus.z - boom * cosf(yaw)};
     // Bring the lens up smoothly when backing into an island slope.

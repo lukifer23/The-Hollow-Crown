@@ -1,27 +1,6 @@
-#include "rig.h"
+#include "frost.h"
 
-enum {
-    DRAGON_CHEST,
-    HAUNCH,
-    RUDDER,
-    THROAT,
-    SKULL,
-    LIP,
-    CHIN,
-    EAR_L,
-    EAR_R,
-    BELL_L,
-    SAIL_L,
-    SAIL_R,
-    FORE_L,
-    FORE_R,
-    HIND_L,
-    HIND_R,
-    WRIST_L,
-    WRIST_R,
-    TAIL_MID,
-    TAIL_FIN
-};
+_Static_assert((int)COURIER_BONES <= MAX_JOINTS, "courier skeleton");
 enum {
     IVORY,
     SNOW,
@@ -78,6 +57,38 @@ static void frostCoat(Rig *r, bool warm, bool rare) {
     paintRig(r, shades, COUNT(shades));
 }
 
+static float ease01(float x) {
+    x = clamp(x, 0, 1);
+    return x * x * (3 - 2 * x);
+}
+
+// Block a little more of the iris each frame. The point on the brow
+// stays fixed in the skull's frame, even while the chin is moving.
+static float rimeGaze(Joint *j, int frame, float up, float alert) {
+    float open = ease01((up - .137f) * 2.21f);
+    float blink = fabsf(frame % 389 - 377.f);
+    if (up > .96f)
+        open *= ease01((blink - 2) / 9);
+    const Joint *head = j + RIME_HEAD;
+    float brow = 2.118f;
+    j[RIME_LID] = *head;
+    j[RIME_LID].y = scaleV(head->y, 1 - open);
+    j[RIME_LID].pos = addV(head->pos, scaleV(head->y, brow * open));
+    for (int k = 0; k < 2; ++k) {
+        int s = k ? 1 : -1;
+        float arch = -.111f * (1 - open) + (k ? alert : .37f * alert);
+        rotateJoint(j + RIME_BROW_L + k, head, (V){s * .768f, 2.196f, 2.32f}, -.065f * alert, 0,
+                    s * arch);
+    }
+    return open;
+}
+
+static void rimeEyes(Rig *r, float open) {
+    drawModel(r, open < .12f ? &dreaming : &brightEyes);
+    if (open >= .12f && open < .992f)
+        drawModel(r, &iceLids);
+}
+
 void courierDragon(const Game *g) {
     float time = g->poseTime * DT, up = waking(g);
     float lift = sinf(2.361f * time), prick = sinf(time * 3.127f);
@@ -88,7 +99,6 @@ void courierDragon(const Game *g) {
     if (range > 57 || !inView(origin.pos.x, origin.pos.z, 5))
         return;
     bool speak = (g->page == TALK && g->dialog == RIME) || g->page == AIRMAIL;
-    bool eyesOpen = up > .317f && g->poseTime % 389 < 379;
     frostCoat(&body, up > .18f, g->p.feathers == ALL_PLUMES);
     j[DRAGON_CHEST] = origin;
     j[DRAGON_CHEST].pos.y += lift * .036f;
@@ -99,25 +109,34 @@ void courierDragon(const Game *g) {
 
     float tilt = .581f * (1 - up) + .043f * lift;
     rotateJoint(j + THROAT, j + DRAGON_CHEST, (V){0, 1.03, .59}, tilt, .054f * up * prick, 0);
-    rotateJoint(j + SKULL, j + THROAT, (V){0, 1.73, 1.97}, -.82f * tilt + .051f * up * prick,
+    rotateJoint(j + RIME_HEAD, j + THROAT, (V){0, 1.73, 1.97}, -.82f * tilt + .051f * up * prick,
                 .137f + up * (speak ? .36f : .089f), .034f * lift - .061f * up);
-    j[LIP] = j[SKULL];
-    float words = (speak && g->speaking < 240) ? .121f * fabsf(sinf(time * 17.62f)) * up : 0;
-    rotateJoint(j + CHIN, j + SKULL, (V){0, 1.35, 2.22}, words, 0, 0);
+    j[LIP] = j[RIME_HEAD];
+    float stretch = sinf(PI * up);
+    float words = .187f * stretch + ((speak && g->speaking < 240)
+                                         ? .121f * fabsf(sinf(time * 17.62f)) * up * up
+                                         : .015f * lift * up);
+    float open = rimeGaze(j, g->poseTime, up, -.149f * stretch + .046f * prick * up);
+    rotateJoint(j + CHIN, j + RIME_HEAD, (V){0, 1.35, 2.22}, words, 0, 0);
     for (int k = 0; k < 2; k++) {
         int s = k ? 1 : -1;
-        rotateJoint(j + EAR_L + k, j + SKULL, (V){.618f * s, 1.923, 1.984}, 0, .049f * s * prick,
-                    s * (.13f * up - .215f + .041f * lift));
+        rotateJoint(j + EAR_L + k, j + RIME_HEAD, (V){.618f * s, 1.923, 1.984}, 0,
+                    .049f * s * prick,
+                    s * (.21f * up - .235f + .041f * lift + .215f * stretch * (k ? 1 : .38f)));
         rotateJoint(j + SAIL_L + k, j + DRAGON_CHEST, (V){.61f * s, 1.19, .321f}, 0,
                     .081f * lift * s, -s * (.075f + .067f * lift + .196f * sinf(PI * up)));
     }
     rotateJoint(j + BELL_L, j + EAR_R, (V){1.139, 2.178, 1.809}, -.136f * lift, 0, .1f * prick);
-    drawModel(&body, &rimeBody);
-    drawModel(&body, &rimeSails);
-    drawModel(&body, &rimeHead);
-    drawModel(&body, eyesOpen ? &brightEyes : &dreaming);
+    if (range > 28)
+        drawModel(&body, &shoreline);
+    else {
+        drawModel(&body, &rimeBody);
+        drawModel(&body, &rimeSails);
+        drawModel(&body, &rimeHead);
+        rimeEyes(&body, open);
+    }
     contact(SPINE, origin.pos.x, origin.pos.z, 2.91f, 2.57f, 188);
-    V snout = transform(j + SKULL, (V){0, 1.713f, 3.194f});
+    V snout = transform(j + RIME_HEAD, (V){0, 1.713f, 3.194f});
     contact(SPINE, snout.x, snout.z, 1.67f, 1.68f, 204 - up * 82);
     stats.actors++;
     if (range > 22)
@@ -128,51 +147,70 @@ void courierDragon(const Game *g) {
         if (u > 1)
             continue;
         float r = .083f * sinf(u * PI);
-        V v = transform(j + SKULL,
+        V v = transform(j + RIME_HEAD,
                         (V){i % 2 ? .236f : -.236f, 1.748f + u * .604f, 3.198f + u * 1.143f});
         taper(v.x, v.y, v.z, r, r * .477f, r * 1.361f, 5, 0xd7f5ff);
     }
 }
 
-// Dragon and rider use the same articulated chest. Flapping is strongest
-// during a climb. The wrist feathers trail the upper wing by half a beat.
-void windDragon(const Game *g) {
+// A stroke starts at the breast, then runs out through wrist and primary
+// feathers. Upstroke draws them aft. At speed the whole arm sweeps back.
+float courierPose(Joint *j, const Game *g) {
     const Flight *f = &g->flight;
     float t = g->poseTime * DT, u = f->beat;
     float rise = clamp(f->climb * .113f, 0, 1);
-    float glide = clamp(f->speed * .0625f - rise * .91f, 0, 1);
-    float stroke = (1 - .61f * glide) * (.536f + .131f * rise);
-    if (f->burst)
-        stroke *= .61f;
+    float fast = ease01((f->speed + .5f) / 20.f);
+    float glide = fast * (1 - .84f * rise);
+    float dive = ease01(f->angle * 3.25f);
+    float stretch = ease01(f->takeoff / 53.f);
+    float thrust = ease01(f->burst / 16.f) * ease01((105 - f->burst) / 16.f);
+    float stroke = (1 - .74f * glide) * (.541f + .168f * rise) * (1 - .4f * thrust);
     V feet = {g->p.x, f->altitude + (.057f + .194f * stroke) * sinf(u - 1.f), g->p.z};
-    Rig r;
-    frostCoat(&r, true, g->p.feathers == ALL_PLUMES);
-    Joint *j = r.pose, root;
+    Joint root;
     rootJoint(&root, feet, g->p.yaw, 1);
     rotateJoint(j + DRAGON_CHEST, &root, (V){0, .84f, 0}, f->angle + .037f * sinf(u), 0, f->bank);
     float chase = sinf(1.376f * t);
     rotateJoint(j + THROAT, j + DRAGON_CHEST, (V){0, 1.03, .59},
                 .107f * glide - .153f * rise + .045f * sinf(u - .94f), -.23f * f->bank,
                 -.086f * f->bank);
-    rotateJoint(j + SKULL, j + THROAT, (V){0, 1.73f, 1.97f}, -.116f * glide - .398f * f->angle,
+    rotateJoint(j + RIME_HEAD, j + THROAT, (V){0, 1.73f, 1.97f}, -.116f * glide - .398f * f->angle,
                 -.336f * f->bank + .091f * chase, -.4f * f->bank);
-    j[LIP] = j[SKULL];
-    rotateJoint(j + CHIN, j + SKULL, (V){0, 1.35, 2.22}, f->burst ? .157f : .051f, 0, 0);
+    j[LIP] = j[RIME_HEAD];
+    rotateJoint(j + CHIN, j + RIME_HEAD, (V){0, 1.35, 2.22}, .035f + .12f * thrust + .028f * rise,
+                0, 0);
     float beat = stroke * sinf(u);
+    float wind = stroke * cosf(u);
+    float trail = sinf(u - 1.29f) * stroke;
+    float recover = sinf(u - 2.03f) * stroke;
+    float brake = (1 - fast) * (1 - stretch) + .24f * fabsf(f->bank);
     for (int k = 0; k < 2; ++k) {
         int s = k ? 1 : -1;
-        rotateJoint(j + EAR_L + k, j + SKULL, (V){s * .618f, 1.923f, 1.984f}, -.176f * glide,
+        rotateJoint(j + EAR_L + k, j + RIME_HEAD, (V){s * .618f, 1.923f, 1.984f}, -.176f * glide,
                     .162f * s, s * (.074f + .057f * sinf(2 * u)));
-        rotateJoint(j + SAIL_L + k, j + DRAGON_CHEST, (V){.769f * s, 1.236f, .344f},
-                    .073f * cosf(u), s * (glide * .196f - .08f),
-                    s * (.041f + beat) - .253f * f->bank);
+        float inside = -s * f->bank;
+        rotateJoint(j + SAIL_L + k, j + DRAGON_CHEST, (V){.769f * s, 1.236f, .344f}, .154f * wind,
+                    s * (.208f * glide - .132f + .121f * wind + .119f * inside),
+                    s * (.048f + beat + .116f * inside));
         rotateJoint(j + WRIST_L + k, j + SAIL_L + k, (V){2.933f * s, 1.673f, 1.153f},
-                    -.164f * cosf(u - .62f), s * (.114f + .131f * glide),
-                    s * (.133f + stroke * .731f * sinf(u - 1.94f)));
+                    -.213f * wind + .105f * brake, s * (.072f + .163f * glide + .267f * wind),
+                    s * (.103f + .622f * trail - .11f * inside));
+        rotateJoint(j + PINION_L + k, j + WRIST_L + k, (V){3.967f * s, 1.54f, .88f},
+                    -.142f * trail + .06f * brake, s * (.047f + .121f * glide + .175f * wind),
+                    s * (.053f + .528f * recover - .079f * dive + .157f * inside));
+        // Draw the wrists up under the chest. The back feet hang down
+        // on approach, extend into the slipstream in a fast dive.
+        float tuck = clamp(.851f * fast + .201f * dive + .098f * rise, 0, 1);
+        float delay = .094f * trail + s * .124f * f->bank;
         rotateJoint(j + FORE_L + k, j + DRAGON_CHEST, (V){.535f * s, 1.067f, .72f},
-                    .031f + .347f * glide + .127f * beat, -.073f * s, .09f * s);
+                    .145f + .482f * tuck + delay - .279f * stretch, -.073f * s,
+                    s * (.1f - .188f * tuck));
+        rotateJoint(j + TALON_L + k, j + FORE_L + k, (V){.976f * s, .266f, .361f},
+                    -.275f - .401f * tuck + .18f * wind + .26f * stretch, -.107f * s, -.12f * s);
         rotateJoint(j + HIND_L + k, j + DRAGON_CHEST, (V){.609f * s, 1.067f, -1.619f},
-                    -.041f + .334f * glide + .086f * beat, -.054f * s, .113f * s);
+                    -.114f + .582f * tuck - delay, -.066f * s, s * (.106f + .113f * brake));
+        rotateJoint(j + HOCK_L + k, j + HIND_L + k, (V){.811f * s, .166f, -1.113f},
+                    -.517f + .223f * tuck + .104f * stretch + .118f * recover,
+                    s * (.11f * brake + .043f * beat), s * .082f);
     }
     rotateJoint(j + BELL_L, j + EAR_R, (V){1.139f, 2.178f, 1.809f},
                 -.34f * glide - .13f * sinf(u - 1.41f), 0, -.62f * f->bank);
@@ -185,9 +223,23 @@ void windDragon(const Game *g) {
                     .098f * cosf(wave) + .248f * f->bank, -.158f * f->bank);
         parent = links[i];
     }
+    // Spread the outer fan in a turn. All seven vanes share one base.
+    for (int k = 0; k < 2; ++k) {
+        int s = k ? 1 : -1;
+        float open = .366f * brake - .163f * glide - .082f * dive + .076f * recover;
+        rotateJoint(j + FAN_L + k, j + TAIL_FIN, (V){0, .509f, -4.67f},
+                    .167f * brake + s * .272f * f->bank, -s * open, s * .102f * wind);
+    }
+    return rimeGaze(j, g->poseTime, 1, f->bank * .16f);
+}
+
+void windDragon(const Game *g) {
+    Rig r;
+    frostCoat(&r, true, g->p.feathers == ALL_PLUMES);
+    float open = courierPose(r.pose, g);
     drawModel(&r, &courierBody);
     drawModel(&r, &courierSails);
     drawModel(&r, &rimeHead);
-    drawModel(&r, g->poseTime % 389 < 379 ? &brightEyes : &dreaming);
-    skyRider(g, j + DRAGON_CHEST);
+    rimeEyes(&r, open);
+    skyRider(g, r.pose + DRAGON_CHEST);
 }

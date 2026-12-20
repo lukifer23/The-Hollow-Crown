@@ -44,6 +44,11 @@ def cinder():
     eyes(m,.208,1.383,.801,.098,.121,rim="AMBER")
     for index,j in enumerate((-1,1)):
         m.stem("SKULL","ONYX",(.078*j,1.275,1.022),(.084*j,1.291,1.049),.016,.021,5,caps="t")
+        # A high soft cheek, then a second pair of short swept spines.
+        m.poly("SKULL","RIDGE",(.312*j,1.306,.57),(.428*j,1.444,.428),
+               (.53*j,1.288,.301),(.414*j,1.235,.369),light=8)
+        m.poly("SKULL","SAFFRON",(.324*j,1.274,.57),(.468*j,1.31,.386),
+               (.495*j,1.221,.347),light=12)
         m.stem("SKULL","CREST",(.237*j,1.528,.329),(.409*j,1.873,.023),.112,.04,6)
         m.stem("SKULL","AMBER",(.409*j,1.873,.023),(.404*j,1.941,-.039),.046,0,6)
         ear=f"FAN{index}"
@@ -51,6 +56,7 @@ def cinder():
                (j*.497,1.369,.202),(j*.389,1.319,.441))
         m.poly(ear,"MEMBRANE",(j*.374,1.441,.496),(j*.646,1.654,.212),
                (j*.468,1.398,.282))
+        m.stem(ear,"CREST",(j*.422,1.527,.349),(j*.721,1.779,.092),.043,.005,4)
         m.stem("SKULL","RIDGE",(j*.172,1.531,.799),(j*.334,1.562,.657),.047,.021)
         for k in range(3):
             m.stem("SKULL","CREST",(j*(.292+k*.033),1.28-k*.021,.683-k*.087),
@@ -60,6 +66,7 @@ def cinder():
             x=j*(.219+back*.02)
             z=.243-back*.572
             m.stem(bone,"HIDE",(x,.641,z),(x*1.164,.341,z-.072),.121,.073,6,caps="b")
+            bone=f"FOOT{back*2+index}"
             barrel(m,bone,"RIDGE",6,(z-.194,.068,.071,.32,x*1.164),
                    (z-.014,.115,.096,.293,x*1.164),(z+.118,.086,.058,.32,x*1.164))
             for k in (-1,1):
@@ -80,6 +87,13 @@ def cinder():
             m.poly(lower,"MEMBRANE" if i%2 else "SAFFRON",elbow,a,b,light=6+i)
             if i%2==0:
                 m.stem(lower,"CREST",elbow,b,.033,.009,4)
+        for i in (0,2,4):
+            # A pale pair of bars like the two hammer marks on a hand bell.
+            a,b=tips[i],tips[i+1]
+            def band(pt,k):
+                return tuple(x+(y-x)*k + (.009 if n==2 else 0)
+                             for n,(x,y) in enumerate(zip(elbow,pt)))
+            m.poly(lower,"CREST",band(a,.691),band(b,.719),band(b,.787),band(a,.729),light=13)
         m.stem(lower,"RIDGE",elbow,tips[-1],.069,.047,5)
         m.stem(lower,"RIDGE",tips[-1],tips[-2],.049,.031,5)
         m.stem(lower,"RIDGE",tips[-2],tips[-3],.033,0,5)
@@ -109,31 +123,52 @@ def reed():
     eyes(m,.103,.406,.416,.04,.049,rim="RIDGE")
     for n,j in enumerate((-1,1)):
         ear=f"FAN{n}"
-        m.profile(ear,"HIDE",6,(.44,.048,.045,.096*j,.217),
-                  (.799,.082,.057,.142*j,.083),(.956,.043,.036,.154*j,.042),
-                  (.984,0,0,.157*j,.041),caps="b")
-        m.poly(ear,"MEMBRANE",(.095*j,.54,.236),(.203*j,.803,.117),
-               (.156*j,.944,.084),(.081*j,.796,.118),light=10)
-        barrel(m,"SKULL","BELLY",6,(.401,.061,.058,.317,j*.047),
+        m.profile(ear,["HIDE","HIDE","CREST","ONYX"],7,
+                  (.44,.048,.045,.096*j,.217),(.724,.093,.052,.149*j,.132),
+                  (.867,.078,.039,.178*j,.091),(.945,.036,.032,.18*j,.057),
+                  (.977,0,0,.174*j,.034),caps="b")
+        m.poly(ear,"MEMBRANE",(.098*j,.543,.241),(.212*j,.75,.177),
+               (.179*j,.916,.111),(.108*j,.834,.141),(.091*j,.746,.193),light=10)
+        m.poly("SKULL","CREST",(.084*j,.504,.416),(.131*j,.507,.386),
+               (.18*j,.461,.315),(.126*j,.49,.4),light=9)
+        for i in (0,1):
+            m.stem("JAW","CREST",(j*.063,.329-i*.015,.491),
+                   (j*(.224+i*.015),.354-i*.045,.469),.006,.001,4)
+        barrel(m,"JAW","BELLY",6,(.401,.061,.058,.317,j*.047),
                (.484,.058,.047,.313,j*.043),(.507,.027,.026,.316,j*.041))
         m.profile(f"LEG{n+2}","HIDE",6,(.042,.089,.14,j*.173,-.131),
                   (.19,.117,.158,j*.177,-.156),(.314,.082,.091,j*.171,-.184),
                   (.345,.046,.062,j*.153,-.197),caps="t")
         for k in (0,1):
-            m.profile(f"LEG{n+k*2}","BELLY",6,(.015,.071,.115,j*(.1+.084*k),.153-.203*k),
+            x=j*(.1+.084*k)
+            z=.106-.271*k
+            m.stem(f"LEG{n+k*2}","HIDE",(x,.239+.037*k,z),
+                   (x,.075,z-.026),.067+.022*k,.048+.023*k,6)
+            m.profile(f"FOOT{n+k*2}","BELLY",6,(.015,.071,.115,j*(.1+.084*k),.153-.203*k),
                      (.061,.079,.119,j*(.1+.084*k),.151-.204*k),
                      (.132,.054,.076,j*(.1+.084*k),.119-.233*k),caps="bt")
-    m.poly("SKULL","MEMBRANE",(-.029,.349,.51),(.029,.349,.51),(0,.318,.519),light=12)
-    barrel(m,"BODY","BELLY",6,(-.481,.039,.044,.328),(-.395,.108,.106,.32),
+    # The white blaze splits into two cheeks just above a twitching nose.
+    m.poly("SKULL","BELLY",(-.026,.528,.373),(0,.545,.368),(.026,.528,.373),
+           (.019,.478,.413),(0,.398,.448),(-.022,.477,.411),light=13)
+    m.poly("JAW","CREST",(-.044,.349,.513),(-.017,.356,.515),
+           (.032,.352,.513),(.046,.338,.513),(0,.313,.521),light=10)
+    m.poly("JAW","MEMBRANE",(-.031,.349,.516),(.031,.349,.516),(0,.318,.524),light=12)
+    m.stem("JAW","ONYX",(0,.317,.518),(0,.294,.506),.008,.005,4)
+    barrel(m,"TENDRIL0","BELLY",6,(-.481,.039,.044,.328),(-.395,.108,.106,.32),
            (-.294,.064,.093,.298))
     return m
 
 
 def collar():
     m=Mesh("hareCollar")
-    m.profile("BODY","RIDGE",8,(.204,.154,.154,0,.16),
-              (.25,.184,.183,0,.154),(.292,.167,.14,0,.131))
-    m.stem("BODY","AMBER",(0,.173,.311),(0,.19,.341),.048,.051,6,caps="bt")
+    # A turquoise collar and the brass leaf from Len's burrow ribbon.
+    m.profile("BODY",["RIDGE","RIDGE","RIDGE"],8,(.195,.18,.173,0,.151),
+              (.222,.202,.194,0,.154),(.242,.21,.205,0,.154),
+              (.274,.21,.207,0,.159))
+    m.stem("BODY","AMBER",(0,.211,.338),(0,.188,.367),.023,.024,6,caps="bt")
+    m.poly("BODY","SAFFRON",(0,.224,.374),(.056,.163,.385),
+           (0,.106,.371),(-.052,.154,.383),light=14)
+    m.poly("BODY","CREST",(-.007,.208,.381),(.012,.16,.394),(0,.121,.38),light=11)
     return m
 
 

@@ -52,6 +52,9 @@ static void sparkle(V pos, float t, float r, Color col) {
 }
 static void cradle(const Game *g) {
     bool birth = g->page == CHOICE;
+    int key = 0;
+    int age = shellSongAge(g, &key);
+    float voice = age >= 0 && age < 24 ? sinf((age + 1) * PI / 25) : 0;
     float t = g->poseTime * DT;
     if (!(g->p.flags & HATCH) && (!birth || g->hatching > 57)) {
         float bob = .045f * sinf(t * 2), x = birth ? .117f * sinf(g->hatching * .741f) : 0;
@@ -74,15 +77,22 @@ static void cradle(const Game *g) {
         float h = .867f + (j % 3) * .034f;
         if (birth)
             h += sinf(lift * PI) * .702f;
+        else if (age >= 0 && (j + key) % 3 == 0)
+            h += .18f * voice;
         float x = r * sinf(u), z = 11 + r * cosf(u);
         limb((V){x, h, z}, (V){x * 1.24f, h + .204f + .117f * (j % 3), z + .17f * cosf(u)}, .244,
              .018, 5, j % 2 ? 0x75fcee : 0xffd884);
     }
-    if (birth || g->p.flags & COMPANION) {
+    if (birth || following(&g->p, BELLWING)) {
         float y = .846f + lift * .393f + .081f * sinf(t * 2.18f);
         float angle = PI - .191f + .183f * sinf(t * 1.413f);
+        if (voice > 0) {
+            y += .057f * voice * key;
+            angle += .135f * voice * (key - 1);
+            sparkle((V){0, 1.53f, 10.451f}, t, .614f, 0xffdf86);
+        }
         drake((V){0, y, 11}, angle, t, .632f + .257f * lift, 1,
-              birth ? .7f + .3f * sinf(t * 6) : .12f);
+              birth ? .7f + .3f * sinf(t * 6) : .12f + .854f * voice);
         stats.actors++;
         if (birth && g->hatching > 24)
             sparkle((V){0, 1.22f, 11}, t, 1.25f, PEARL);
@@ -277,6 +287,16 @@ void scene(Game *g) {
         yaw = 0;
         pitch = -.17f;
     }
+    if (g->page == TALK && (g->dialog == TALLY || g->dialog == MEMORY)) {
+        portrait = true;
+        recordCamera(g->dialog);
+    }
+    if (g->page == TALK && g->dialog == NEST && following(&g->p, BELLWING)) {
+        portrait = true;
+        eye = (V){1.18f, 1.806f, 6.38f};
+        yaw = -.247f;
+        pitch = .125f;
+    }
     if (g->page == CHOICE) {
         portrait = true;
         float progress = 1 - g->hatching / 90.f;
@@ -330,8 +350,12 @@ void scene(Game *g) {
         paperBoats(g);
     }
     bool mounted = p.riding && g->page != TITLE;
+    // A shelter or cliff behind the lens can fill most of the view with
+    // hair even out by the lake. Use the same clearance as the open valley.
+    bool backcountry = outside(a) && (a != FIELD || dist(p.x, p.z - 24) > 58);
+    float room = mounted ? 1.88f : backcountry ? 1.97f : 1.15f;
     bool showPlayer = !portrait && (g->line.active || g->page == SKATING ||
-                                    dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : (a==FIELD && dist(p.x,p.z-24)>58 ? 1.97f : 1.15f)));
+                                    dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
@@ -448,8 +472,8 @@ void scene(Game *g) {
             taper(x, .994, z, .665, .644, .148, 7, BRONZE);
         } else if (i == VALVE || i == LENS || (i >= MIRROR_A && i <= MIRROR_E) || i == WELL ||
                    i == TALLY || i == MEMORY) {
-            if (i == TALLY || i == MEMORY)
-                diamond(x, y + 1.48f, z, b.color);
+            if ((i == TALLY || i == MEMORY) && !portrait)
+                diamond(x, y + 1.48f, z - .55f, b.color);
         } else if (sourceAt(i)) {
             const Forage *f = sourceAt(i);
             if (f->item == COMB) {

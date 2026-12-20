@@ -61,22 +61,73 @@ static float randf(void) {
 static V land(int a, float x, float z) {
     return (V){x, countryGround(a, x, z), z};
 }
-static void towers(void) {
+// Lay the jambs and the archivolt along the tower's arc. The previous
+// flat posts projected into both the walking ring and the lens.
+static V front(float h, float x, float y, float radius) {
+    return (V){8 + x, h + y, 69 - sqrtf(radius * radius - x * x)};
+}
+
+static void watchGate(float h) {
+    for (int i = 0; i < 8; ++i) {
+        float a = -PI * .5f + i * PI / 8, b = a + PI / 8;
+        V low = front(h, 1.123f * sinf(a), 2.25f + 1.26f * cosf(a), 3.924f);
+        V high = front(h, 1.123f * sinf(b), 2.25f + 1.26f * cosf(b), 3.924f);
+        Color rock[] = {0x59627f, 0x9393a3, 0x6a7394, 0x8f8090};
+        Color shade = rock[i < 4 ? i : 7 - i];
+        quad(front(h, low.x - 8, -.72f, 3.924f), low, high, front(h, high.x - 8, -.72f, 3.924f),
+             0x201f39);
+        V u = front(h, 1.212f * sinf(a), 2.25f + 1.348f * cosf(a), 3.983f);
+        V v = front(h, 1.212f * sinf(b), 2.25f + 1.348f * cosf(b), 3.983f);
+        quad(low, high, v, u, i % 2 ? 0x63dedd : 0xb8ffff);
+        quad(u, v, front(h, 1.643f * sinf(b), 2.25f + 1.725f * cosf(b), 3.959f),
+             front(h, 1.643f * sinf(a), 2.25f + 1.725f * cosf(a), 3.959f), shade);
+    }
+    // Two channels of blue glass. The downward arrows repeat in the
+    // threshold and the first glimpse of the stairs below the arch.
+    for (int s = -1; s <= 1; s += 2) {
+        float x = 1.123f * s, u = 1.212f * s, v = 1.643f * s;
+        quad(front(h, x, -.72f, 3.924f), front(h, x, 2.25f, 3.924f), front(h, u, 2.25f, 3.983f),
+             front(h, u, -.72f, 3.983f), 0x78f5fa);
+        for (int i = 0; i < 4; i++) {
+            float y = 2.25f - .72f * i;
+            quad(front(h, u, y, 3.983f), front(h, v, y, 3.959f), front(h, v, y - .72f, 3.959f),
+                 front(h, u, y - .72f, 3.983f), i % 2 ? 0x666486 : 0x545677);
+            V pip = front(h, 1.413f * s, y - .36f, 3.99f);
+            tri(front(h, 1.302f * s, y - .178f, 3.99f), front(h, 1.529f * s, y - .178f, 3.99f), pip,
+                0xffce7b);
+        }
+        for (int i = 0; i < 3; i++) {
+            float y = .34f - i * .204f, wide = (.741f + i * .123f) * s;
+            quad(front(h, 0, y, 3.973f), front(h, wide, y, 3.973f),
+                 front(h, wide, y - .105f, 3.973f), front(h, 0, y - .105f, 3.973f), 0x515173);
+        }
+        for (int i = 0; i < 2; i++) {
+            float y = 2.49f + i * .31f;
+            quad(front(h, 0, y, 3.995f), front(h, .475f * s, y + .247f, 3.995f),
+                 front(h, .475f * s, y + .12f, 3.995f), front(h, 0, y - .123f, 3.995f),
+                 i ? 0xf5c879 : 0x68f9ef);
+        }
+    }
+    tri(front(h, 0, 4.208f, 3.994f), front(h, 0, 3.347f, 3.994f), front(h, -.27f, 3.79f, 3.994f),
+        0xffc36a);
+    tri(front(h, 0, 4.208f, 3.994f), front(h, .27f, 3.79f, 3.994f), front(h, 0, 3.347f, 3.994f),
+        0xd87d47);
+}
+
+void watchtower(void) {
     float h = ground(8, 69);
-    taper(8, h - 2, 69, 4.4, 3.3, 16, 12, 0x858299);
+    taper(8, h - 2, 69, 3.863f, 3.33f, 16, 12, 0x858299);
     for (int j = 0; j < 4; j++)
-        taper(8, h + j * 4, 69, 4.55 - j * .24, 4.48 - j * .24, .55, 12, 0x545676);
-    taper(8, h + 13, 69, 3.5, 4.3, 1.3, 12, 0x66607c);
+        taper(8, h + j * 4, 69, 3.85f - j * .117f, 3.81f - j * .117f, .48f, 12, 0x545676);
+    taper(8, h + 13, 69, 3.5f, 3.966f, 1.3f, 12, 0x66607c);
     for (int j = 0; j < 10; j++) {
-        float s = sinf(j * .6283), c = cosf(j * .6283);
-        box3(8 + 3.65 * s, h + 14, 69 + 3.65 * c, .48, 1.6, .55, 0x817998);
-        taper(8 + 3.7 * s, h + 9, 69 + 3.7 * c, .35, .28, 2.4, 5, 0x56edea);
+        float s = sinf(j * PI * .2f), c = cosf(j * PI * .2f);
+        box3(8 + 3.297f * s, h + 14, 69 + 3.297f * c, .434f, 1.6f, .44f, 0x817998);
+        taper(8 + 3.593f * s, h + 9, 69 + 3.593f * c, .35f, .28f, 2.4f, 5, 0x56edea);
     }
     taper(8, h + 14, 69, 2, 0, 7, 8, 0x36537a);
-    taper(8, h + 21, 69, .28, 0, 3, 5, 0xffca5e);
-    box3(8, h, 65, 1.36, 3.5, .4, 0x212138);
-    for (int j = -1; j <= 1; j += 2)
-        box3(8 + j * 1.45f, h, 65, .22, 4, .6, 0x76fff9);
+    taper(8, h + 21, 69, .28f, 0, 3, 5, 0xffca5e);
+    watchGate(h);
 }
 void soil(int area, int X, int Z) {
     for (int x = X; x < X + 16; x += 2)
@@ -187,7 +238,7 @@ void buildLandmarks(int area) {
         countryBuildings(area);
         return;
     }
-    towers();
+    watchtower();
     endLandmark();
     greywaterBanks();
     endLandmark();

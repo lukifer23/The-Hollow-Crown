@@ -1,10 +1,12 @@
-# The Age of Adventure · 0.62
+# The Age of Adventure · 0.63
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.61](VALIDATION.md#physical-061) and a second has the 0.30 build at 21f473b. Both use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.60 game and verified data snapshot carry the suffix `.pre-061`. Preserve the older `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. Both live menu hashes matched. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.63 [The shell that sings](ARCHITECTURE.md#wings-and-voices) connects the first three chimes to the broken shell and the chart in Singing Rill. Try taking Cinder along, sending your friend back for a rest and returning to the nest after playing the final verse. Compare the road companions, Rime's wings and the [tower entrance](shots/watchGate-pair.png) on kite, lamp, adventure and score. No new save fields.
 
 0.62 [Four feet off the ground](ARCHITECTURE.md#hoof-placement-and-combat-poses) changes the shared quadruped rig. Ride from the eighth gate to the falls, find the reed fawn, jump on a slope and parry the stone hound. Check `tests/footwork.c` for stance drift, slope contact and settling after a jump. Capture `corral` and `quarry` with `tools/castbook.py`. No change to saves, attack reach or profile ownership.
 
@@ -65,4 +67,4 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Continue [The Age of Adventure](ROADMAP.md) with Rime's wingbeats and banking, Cinder's flight and the cottage companions. Keep contact tests, silhouettes and the low-detail path. Then branch the geography east and west, with through routes and a reason to leave the road. Before writing the Watch, read [the five fires and the fort glass](NARRATIVE.md). Keep a side adventure open to a traveler who never talked to Orrin.
+Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Adventure](ROADMAP.md) with regional pathfinding, then branch the geography east and west with through routes and a reason to leave the road. Before writing the Watch, read [the five fires and the fort glass](NARRATIVE.md). Keep a side adventure open to a traveler who never talked to Orrin.

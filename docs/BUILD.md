@@ -61,8 +61,11 @@ python3 tools/castbook.py --out build/after --before build/before
 # corral follows a post road restart with a walk, trot, gallop, jump and reversal.
 # quarry puts the traveler at Glass Ford before drawing the staff.
 python3 tools/castbook.py --out build/hooves ride corral wedding wild pasture quarry parade
+# Follow both wings through a bank, greet Reed and fly down to the empty shell.
+python3 tools/castbook.py --out build/wings kite lake pinions steadyflight lamp eggshell alight hightower score
 # Supply a saved earlier desktop binary for the left half. Each must verify the same trip.
 CROWN_BEFORE=build/archive/crown060 ROUTE=village ./build.sh capture
+CROWN_BEFORE=build/archive/crown062 ROUTE=kite ./build.sh capture
 python3 tools/looks.py --close
 python3 tools/looks.py --field --reverse --width 320
 python3 tools/outfits.py --style 3 --coat 1 --width 320

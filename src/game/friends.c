@@ -189,7 +189,26 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
         slide(p->area, &b->x, &b->z, stride * x / d, stride * z / d, .18f);
     float moved = dist(b->x - here.x, b->z - here.z);
     b->stuck = d > .52f && moved < .003f ? b->stuck + 1 : 0;
+    bool quiet = d <= .29f && moved < .002f && !g->moving && !g->fight.conflict && !p->riding &&
+                 g->y == 0 && !g->attack;
+    if (quiet) {
+        if (b->still < 240)
+            ++b->still;
+    } else
+        b->still = 0;
+    // A pause to read a sign is shorter than a rest. Let a bellwing
+    // settle over the last half second, then spring up on the first step.
+    if (kind == BELLWING)
+        b->settled = clamp(b->settled + (b->still > 135 ? 1 / 43.f : -1 / 15.f), 0, 1);
     float heading = d > .29f ? atan2f(x, z) : p->yaw;
+    if (b->still > 74) {
+        // Look back to the traveler first, then greet the other animal.
+        const Buddy *other = &a->pet[kind == HARE ? BELLWING : HARE];
+        bool greet =
+            b->still > 166 && other->active && dist(b->x - other->x, b->z - other->z) < 2.79f;
+        Point face = greet ? (Point){other->x, other->z} : origin;
+        heading = atan2f(face.x - b->x, face.z - b->z);
+    }
     if (d <= .29f && p->area==FIELD && !g->moving && !g->fight.conflict) {
         // Point out unfamiliar wildlife without moving off the player's path.
         float best = kind==HARE ? 10.f : 14.f;
@@ -204,8 +223,10 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
             }
         }
     }
-    b->yaw =
-        remainderf(b->yaw + clamp(remainderf(heading - b->yaw, 2 * PI), -.196f, .196f), 2 * PI);
+    float speed = b->still > 74 ? .048f : .196f;
+    float turn = clamp(remainderf(heading - b->yaw, 2 * PI), -speed, speed);
+    b->yaw = remainderf(b->yaw + turn, 2 * PI);
+    b->bank += clamp(-turn * clamp(b->speed * .62f, 0, 2.66f) - b->bank, -.041f, .041f);
     b->phase = fmodf(b->phase + moved * 2.411f, 2 * PI);
     b->speed = clamp(b->speed + .27f * (moved / DT - b->speed), 0, 10);
 }
@@ -232,8 +253,11 @@ void follow(Game *g) {
             // resumes on walkable ground outside unless asked to stay.
             *b = (Buddy){0};
         } else if (resting && p->area == HOME) {
-            *b = (Buddy){
-                .active = true, .x = k == HARE ? -2.66f : 2.88f, .z = -1.42f, .yaw = PI - .271f};
+            *b = (Buddy){.active = true,
+                         .settled = 1,
+                         .x = k == HARE ? -2.66f : 2.88f,
+                         .z = -1.42f,
+                         .yaw = PI - .271f};
         } else if (resting && p->area == FIELD && !(p->flags & DEED)) {
             *b = (Buddy){.active = true,
                          .x = k == HARE ? sites[BURROW].x : -3,

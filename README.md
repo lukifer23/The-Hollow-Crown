@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.62 · Four feet off the ground**
+**Preview 0.63 · The shell that sings**
+
+Take Cinder back to the broken egg beneath the watchtower. Press **A** and listen. Now find the little marks on [the height chart](docs/TRAVELERS_GUIDE.md#a-song-for-the-mountain) and see if Pip knows what comes next.
+
+| The first three notes | Rime over the Twin Mills |
+|---|---|
+| ![Cinder sings into the shell](docs/shots/nestSong.png) | ![Rime banks over the Kite Sea](docs/shots/frostFlight.png) |
+
+Stop for a moment on a quiet stretch of road. Cinder will settle beside you. If Reed has come along, watch who turns to greet whom. Far to the north, [the White Spine post](docs/TRAVELERS_GUIDE.md#flying-with-rime) has a dragon with a wingspan of fifteen metres. Catch the twist in the wingtips as you slow down for a delivery.
+
+**0.62 · Four feet off the ground**
 
 Feed [Rowan](docs/TRAVELERS_GUIDE.md#a-shadow-for-rowan) three different apples. Take the post road at a walk, ease into a trot, then hold **L2** to gallop. Look sideways at the gold flags to catch the instant all four hooves leave the ground.
 
@@ -163,7 +173,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.62 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.63 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

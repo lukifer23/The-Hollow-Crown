@@ -16,7 +16,80 @@ static void feed(void) {
     assert(bond(&g.p, g.row) == 5 && stock(&g.p, g.row == HARE ? STARBLOOM : TROUT) == n);
 }
 
+static void shellSong(void) {
+    Save egg = {.hp = 100, .area = VAULT, .x = 0, .z = 8.6f, .puzzle = 3, .flags = BOSS | OPEN};
+    resume(&g, egg);
+    use(NEST);
+    press(A);
+    press(A);
+    assert(g.page == PLAY && following(&g.p, BELLWING));
+    int xp = g.p.xp;
+    use(NEST);
+    assert(strstr(g.msg, "Cinder sings"));
+    friends();
+    assert(g.row == BELLWING);
+    press(A);
+    press(B);
+    int slot = g.slot;
+    assert(!following(&g.p, BELLWING));
+    use(NEST);
+    assert(strstr(g.msg, "village bell"));
+    press(START);
+    press(UP);
+    press(A);
+    assert(g.page == TITLE);
+    init(&g);
+    for (int i = 0; i < slot; i++)
+        press(DOWN);
+    press(A);
+    assert(g.page == PLAY && g.p.area == VAULT && !following(&g.p, BELLWING));
+    use(NEST);
+    assert(strstr(g.msg, "village bell"));
+    friends();
+    press(A);
+    press(B);
+    use(NEST);
+    assert(following(&g.p, BELLWING) && strstr(g.msg, "Cinder sings") && g.p.xp == xp);
+    Save traveler = g.p;
+    const int melody[] = {TONE_LOW, TONE_MIDDLE, TONE_TOP, TONE_HIGH, TONE_MIDDLE, TONE_LOW};
+    for (int pass = 0; pass < 4; ++pass) {
+        if (pass == 1)
+            traveler.histories = 2;
+        if (pass == 2) {
+            traveler.histories = 3;
+            traveler.tales = SCORE;
+            traveler.drakeName = 321272406;
+        }
+        if (pass == 3) {
+            traveler.tales |= PIPES;
+            traveler.melody = VERSES;
+        }
+        assert(valid(&traveler));
+        resume(&g, traveler);
+        press(A);
+        assert(g.page == TALK && g.dialog == NEST);
+        assert(strstr(g.msg, pass == 3   ? "Pip"
+                             : pass == 2 ? "Una"
+                             : pass == 1 ? "chart"
+                                         : "hollow"));
+        assert(strstr(g.msg, pass >= 2 ? "Zzzzzz" : "Cinder"));
+        int heard = 0, pausedAt = g.p.clock;
+        for (int i = 0; i < 220; ++i) {
+            cmd((Cmd){0});
+            if (g.sound >= TONE_LOW && g.sound <= TONE_TOP) {
+                assert(heard < 6 && g.sound == melody[heard]);
+                ++heard;
+            }
+        }
+        assert(heard == (pass == 3 ? 6 : 3) && g.p.xp == xp);
+        assert(g.p.melody == traveler.melody && g.p.clock == pausedAt);
+        press(B);
+    }
+    puts("PASS empty shell after rest and reload, nickname, chart and both verses at the nest");
+}
+
 void friendsChecks(void) {
+    shellSong();
     char text[7];
     nameText(321272406, text);
     assert(!strcmp(text, "Zzzzzz"));
@@ -30,6 +103,17 @@ void friendsChecks(void) {
                  .puzzle = 3,
                  .herbs = 6,
                  .fish = 6};
+    resume(&g, both);
+    for (int i = 0; i < 274; ++i)
+        cmd((Cmd){0});
+    const Buddy *drake = g.party.pet + BELLWING;
+    const Buddy *hare = g.party.pet + HARE;
+    assert(drake->active && hare->active && drake->settled == 1);
+    assert(fabsf(remainderf(atan2f(hare->x - drake->x, hare->z - drake->z) - drake->yaw, 2 * PI)) <
+           .01f);
+    for (int i = 0; i < 24; i++)
+        cmd((Cmd){.z = -1});
+    assert(drake->settled == 0 && !drake->still);
     resume(&g, both);
     friends();
     assert(g.row == HARE);
@@ -81,6 +165,7 @@ void friendsChecks(void) {
         cmd((Cmd){.z = .96f, .turn = .28f * sinf(i * .002f), .held = SPRINT});
         for (int k = 0; k < PETS; k++) {
             Buddy b = g.party.pet[k];
+            assert(isfinite(b.bank) && fabsf(b.bank) < .54f && b.settled >= 0 && b.settled <= 1);
             assert(b.active && isfinite(b.yaw) && !solid(FIELD, b.x, b.z, .171f));
             assert(dist(g.p.x - b.x, g.p.z - b.z) < 10.84f);
         }

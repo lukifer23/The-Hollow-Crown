@@ -104,6 +104,7 @@ bool needsDawn(const Save *p) {
 void interact(Game *g, int i) {
     Save *p = &g->p;
     const char *line = sites[i].line;
+    char echo[120];
     const Gate *gate = gateAt(i);
     if (gate) {
         const Gate *other = gateAt(gate->other);
@@ -507,9 +508,26 @@ void interact(Game *g, int i) {
         break;
     }
     case NEST:
-        if (p->flags & HATCH)
-            line = "A curl of blue shell. Still warm.";
-        else if (!(p->flags & BOSS))
+        if (p->flags & HATCH) {
+            char pet[7];
+            nameText(p->drakeName, pet);
+            const char *words =
+                watchesTown(p) ? "An empty shell. Far overhead, the bell answers %s. Brindlewick "
+                                 "will be warm tonight."
+                : following(p, BELLWING)
+                    ? p->melody == VERSES ? "%s sings the whole tune from Pip's chimes. This time "
+                                            "you can sing the last three notes together."
+                      : p->tales & SCORE ? "%s sings into the shell. Those are the first three "
+                                           "notes on Una's page!"
+                      : p->histories & 2 ? "%s sings into a blue curl of shell. Three notes. Three "
+                                           "marks by the smallest line on the height chart."
+                                         : "%s sings into a blue curl of shell. Three notes, each "
+                                           "higher than the last. The hollow shell sings back."
+                : p->flags & DEED ? "The broken shell is cool. %s is resting at the cottage."
+                                  : "The broken shell is cool. %s is resting at the village bell.";
+            snprintf(echo, sizeof echo, words, *pet ? pet : "Cinder");
+            line = echo;
+        } else if (!(p->flags & BOSS))
             line = p->puzzle == 3 ? "The brass keeper holds the end of the chain. Wait for a gap between its blows."
                  : !p->weapon ? "A brass chain runs to a sleeping giant. A red thread catches on its hand. Talla at the forge will know what to do."
                               : "Brass chains bind the shell. Three stones bear the signs of the sky.";

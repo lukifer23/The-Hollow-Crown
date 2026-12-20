@@ -465,6 +465,11 @@ void step(Game *g, Cmd c) {
         --g->wake;
     if ((g->page == TALK || g->page == AIRMAIL) && g->speaking < 600)
         ++g->speaking;
+    if (g->page == TALK && g->dialog == NEST) {
+        int key;
+        if (shellSongAge(g, &key) == 0)
+            g->sound = TONE_LOW + key;
+    }
     if (g->saved)
         g->saved--;
     if (g->respond)

@@ -372,9 +372,13 @@ If you've spent the flowers on cooking or given one to a pet, track **The Lamp a
 
 Turn west at the well under the watchtower to reach Singing Rill. Cross the stones and look to the left of the dry wheel for **Cinder's height chart**. The east door at the well leads to the Lantern Archive. Look along the south wall near the entrance for **the last page of a log**. You can read either one first. The locks protect the hall beyond the well. Both records are on your side of those locks.
 
+![Names and three notes on the wall at Singing Rill](shots/growthChart.png)
+
+If you chose to take Cinder along, visit the broken egg again with your bellwing. Press **A** and listen for the three notes on the wall. If the shell is quiet, check **Select → Left → Friends**. A companion who's taking a rest can join you again. If you chose to leave Cinder in charge of the bell, the shell stays empty. You can finish the song with either choice.
+
 ![One record found, one still to read](shots/oneRecord.png)
 
-Show both to Una. She’ll tell you what the marks mean. Take the song to Pip, then try the hooks beside the village bell. Repeat each phrase with the arrows. **Y** shows the tune. If you leave, the bell remembers the phrases you finished.
+Show both to Una. She’ll tell you what the marks mean. Take the song to Pip, then try the hooks beside the village bell. Repeat each phrase with the arrows. **Y** shows the tune. If you leave, the bell remembers the phrases you finished. Once you've played all three, bring your traveling companion back to the nest for a duet.
 
 ### The Last Patrol
 
@@ -686,6 +690,8 @@ After getting your weapons, visit Talla again. Take along some coins and sky gla
 | Spark staff | 17 coins and 1 glass | 4 extra damage and 15 mana per spark |
 
 ## Flying with Rime
+
+![Waking up at Mirror Lake, 0.62 left and 0.63 right](shots/rimeAwake-pair.png)
 
 Go north from Windmere to the White Spine and track **Three Little Suns**. Meet Yara, skate the lake and wake Rime on the east bank. Ring the gong on the west ridge. The next trail leads to the brass sun north of the lake. Choose **Fly with Rime**. Anyone can fly, even without a weapon or the crown.
 

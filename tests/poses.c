@@ -5,6 +5,7 @@
 #include "memories.h"
 #include "expression.h"
 #include "animal.h"
+#include "frost.h"
 #include "country.h"
 #include <string.h>
 #include <assert.h>
@@ -159,6 +160,72 @@ static void articulated(void) {
 }
 static float gap(V a, V b) {
     return dist(a.y - b.y, dist(a.x - b.x, a.z - b.z));
+}
+
+static void courierChecks(void) {
+    Game g = {.p = {.area = KITE_SEA, .x = 29, .z = -56}};
+    float worst = 0, fan[2] = {0}, span[2] = {0}, travel[2] = {0};
+    int frames = 0, shut = 0;
+    for (int m = 0; m < 4; m++) {
+        float lo = 100, hi = -100;
+        for (int n = 0; n < 480; n++) {
+            g.poseTime = n;
+            g.p.yaw = n * PI / 240;
+            g.flight = (Flight){.altitude = 42,
+                                .beat = 2 * PI * n / 48,
+                                .speed = m == 0   ? 0
+                                         : m == 1 ? 24
+                                                  : 15,
+                                .climb = m == 2 ? 9.6f : 0,
+                                .bank = m == 3 ? .675f * cosf(n * .03f) : 0,
+                                .angle = m == 2 ? -.343f : 0};
+            Joint j[MAX_JOINTS];
+            float open = courierPose(j, &g);
+            assert(open >= 0 && open <= 1);
+            if (open < .12f)
+                shut++;
+            for (int k = 0; k < 2; k++) {
+                float s = k ? 1 : -1;
+                const struct {
+                    int parent, child;
+                    V anchor;
+                } pivots[] = {{DRAGON_CHEST, SAIL_L + k, {.769f * s, 1.236f, .344f}},
+                              {SAIL_L + k, WRIST_L + k, {2.933f * s, 1.673f, 1.153f}},
+                              {WRIST_L + k, PINION_L + k, {3.967f * s, 1.54f, .88f}},
+                              {FORE_L + k, TALON_L + k, {.976f * s, .266f, .361f}},
+                              {HIND_L + k, HOCK_L + k, {.811f * s, .166f, -1.113f}},
+                              {TAIL_FIN, FAN_L + k, {0, .509f, -4.67f}},
+                              {RIME_HEAD, RIME_LID, {s * .565f, 2.118f, 2.659f}}};
+                for (int i = 0; i < COUNT(pivots); i++) {
+                    V t = pivots[i].anchor;
+                    float error =
+                        gap(transform(j + pivots[i].parent, t), transform(j + pivots[i].child, t));
+                    assert(isfinite(error));
+                    worst = fmaxf(worst, error);
+                    frames++;
+                }
+            }
+            if (m >= 2)
+                continue;
+            V left = transform(j + PINION_L, (V){-7.13f, .83f, -1.11f});
+            V right = transform(j + PINION_R, (V){7.13f, .83f, -1.11f});
+            V a = transform(j + FAN_L, (V){-1.206f, .638f, -5.509f});
+            V b = transform(j + FAN_R, (V){1.206f, .638f, -5.509f});
+            lo = fminf(lo, left.y);
+            hi = fmaxf(hi, left.y);
+            span[m] = fmaxf(span[m], gap(left, right));
+            fan[m] += gap(a, b) / 480;
+        }
+        if (m < 2)
+            travel[m] = hi - lo;
+    }
+    printf(
+        "Rime %d hinges, seam %.7f, span %.2f/%.2f, stroke %.2f/%.2f, fan %.2f/%.2f, closed %d\n",
+        frames, worst, span[0], span[1], travel[0], travel[1], fan[0], fan[1], shut);
+    fflush(stdout);
+    assert(worst < .00003f && shut > 0 && shut < 70);
+    assert(span[0] > 13 && span[1] > 11 && travel[0] > 2 * travel[1] && fan[0] > fan[1] + .5f);
+    puts("PASS Rime shares pivots through hover, swift, climb, turn and blink");
 }
 
 static void greetings(void) {
@@ -564,10 +631,19 @@ void meshChecks(void);
 int main(void) {
     meshChecks();
     packingChecks();
+    nv = 0;
+    watchtower();
+    float wall = 0;
+    for (int i = 0; i < nv; i++)
+        wall = fmaxf(wall, dist(verts[i].x - 8, verts[i].z - 69));
+    printf("Watchtower %d triangles, maximum radius %.4f m\n", nv / 3, wall);
+    assert(nv > 600 && nv < 1800 && wall <= 4.0f);
+    nv = 0;
     footworkChecks();
     greetings();
     mealPoses();
     flightBounds();
+    courierChecks();
     for (int cut = 0; cut < BODY_CUTS; ++cut) {
         maulPoses(cut);
         staffPoses(cut);
@@ -687,6 +763,31 @@ int main(void) {
         creatureBounds();
     }
     puts("PASS 240 companion poses");
+    float minTap = 4, maxTap = -4, step = 0;
+    for (int facing = 0; facing < 8; facing++) {
+        float before = 0;
+        for (int i = 0; i < 244; ++i) {
+            float level = i < 220 ? clamp(i / 43.f, 0, 1) : clamp(1 - (i - 220) / 15.f, 0, 1);
+            Buddy b = {.yaw = facing * PI / 4, .settled = level, .bank = .51f * (1 - level)};
+            nv = printCount = 0;
+            trailDrake(&b, HOME, 0, (244 * facing + i) * DT, .649f, false);
+            creatureBounds();
+            float y = 5;
+            for (int n = 0; n < nv; n++)
+                y = fminf(y, verts[n].y);
+            if (i)
+                step = fmaxf(step, fabsf(y - before));
+            before = y;
+            if (level == 1) {
+                minTap = fminf(minTap, y);
+                maxTap = fmaxf(maxTap, y);
+            }
+        }
+    }
+    printf("Trail bellwing soles %.5f to %.5f, fastest step %.5f m\n", minTap, maxTap, step);
+    fflush(stdout);
+    assert(minTap > -.015f && maxTap < .016f && step < .238f);
+    puts("PASS 1952 landing, folded, takeoff and banking poses");
     for (int j = -1; j <= 1; j += 2) {
         const V seam[] = {{869.f * j / 1024, 1503.f / 1024, 126.f / 1024},
                           {734.f * j / 1024, 887.f / 1024, -591.f / 1024}};

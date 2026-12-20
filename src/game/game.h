@@ -448,7 +448,8 @@ typedef struct {
 typedef struct {
     bool active;
     float x, z, yaw, phase, speed;
-    int stuck;
+    float bank, settled;
+    int stuck, still;
 } Buddy;
 typedef struct {
     Point path[48];
@@ -854,6 +855,7 @@ const Task *localTask(const Game *g, int quest);
 const char *villageRequest(Game *g, int site);
 void startRecital(Game *g);
 void playChimes(Game *g, Cmd input);
+int shellSongAge(const Game *g, int *key);
 bool waypoint(const Game *g, Point *to);
 bool destination(const Game *g, Point *to);
 bool guideTurn(Game *g,Point *next,float *remaining);

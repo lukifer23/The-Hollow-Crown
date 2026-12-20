@@ -8,6 +8,21 @@ const Phrase phrases[VERSES] = {
 static int noteIndex(unsigned button) {
     return button == DOWN ? 0 : button == LEFT ? 1 : button == RIGHT ? 2 : 3;
 }
+enum { PRELUDE = 14, BETWEEN_NOTES = 32 };
+
+// The calendar never advances while listening. The shell and Pip's
+// pipes share the same intervals, but only the pipes score a performance.
+int shellSongAge(const Game *g, int *key) {
+    if (g->page != TALK || g->dialog != NEST || !following(&g->p, BELLWING))
+        return -1;
+    int age = g->speaking - PRELUDE;
+    const Phrase *phrase = phrases + (g->p.melody == VERSES ? VERSES - 1 : 0);
+    if (age < 0 || age >= phrase->count * BETWEEN_NOTES)
+        return -1;
+    *key = noteIndex(phrase->keys[age / BETWEEN_NOTES]);
+    return age % BETWEEN_NOTES;
+}
+
 static void ring(Game *g, int key) {
     g->recital.flash = 24;
     g->recital.key = key;
@@ -97,12 +112,12 @@ void playChimes(Game *g, Cmd input) {
         listen(g);
     if (r->playback) {
         int pos = r->playback - 1;
-        if (hit & A || pos >= 14 + phrase->count * 32) {
+        if (hit & A || pos >= PRELUDE + phrase->count * BETWEEN_NOTES) {
             r->playback = r->flash = 0;
             return;
         }
-        if (pos >= 14 && (pos - 14) % 32 == 0)
-            ring(g, noteIndex(phrase->keys[(pos - 14) / 32]));
+        if (pos >= PRELUDE && (pos - PRELUDE) % BETWEEN_NOTES == 0)
+            ring(g, noteIndex(phrase->keys[(pos - PRELUDE) / BETWEEN_NOTES]));
         ++r->playback;
         return;
     }

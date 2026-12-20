@@ -243,9 +243,7 @@ static void rill(void) {
     }
     box3(0, .01, 12.56, 1.16, .676, .73, SLATE);
     box3(0, .63, 12.573, .359, 2.586, .527, BASALT);
-    box3(-6, .02, 11.71, .747, 4.639, .36, SLATE);
-    for (int i = 0; i < 15; i++)
-        box3(-6.241, .351 + i * .257, 11.314, i % 3 ? .136 : .262, .047, .044, PEARL);
+    growthChart();
 }
 static void archive(void) {
     for (int j = -1; j <= 1; j += 2) {
@@ -282,9 +280,7 @@ static void archive(void) {
     box3(0, 0, 12.432, 1.14, 4.34, .556, SLATE);
     wheel((V){0, 2.62, 11.67}, 1.202, .164, 20, COPPER);
     wheel((V){0, 2.62, 11.653}, 1.38, .057, 20, SUNLIT);
-    box3(6, 0, -9.9, .715, 1.067, .49, BRONZE);
-    for (int j = -1; j <= 1; j += 2)
-        box3(6 + j * .291, 1.061, -9.9, .263, .086, .391, 0xffdda6);
+    keepersLog();
 }
 static void sanctuary(void) {
     taper(0, 0, 11, 2, 1.156, .8, 10, SLATE);

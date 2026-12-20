@@ -48,9 +48,7 @@ void partyMembers(Game *g) {
             bool bell = g->p.area == FIELD && !following(&g->p, k);
             if (!bell)
                 contact(g->p.area, b->x, b->z, .61, .492, 99);
-            float h = bell ? 5.989f : following(&g->p, k) ? 1.108f : .381f;
-            drake((V){b->x, y + h + .109f * sinf(t * 3.92f), b->z}, b->yaw, t,
-                  .516f + .027f * g->p.drakeBond, 1, 0);
+            trailDrake(b, g->p.area, y, t, .516f + .027f * g->p.drakeBond, bell);
         }
         stats.actors++;
     }

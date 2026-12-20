@@ -261,6 +261,8 @@ static void more(void) {
     press(DOWN);
     press(A);
     assert((g.p.flags & HATCH) && !(g.p.flags & COMPANION));
+    use(NEST);
+    assert(watchesTown(&g.p) && strstr(g.msg, "Brindlewick"));
     go(-2, 2);
     go(-2, -3);
     go(0, -12);

@@ -1473,7 +1473,7 @@ Average gameplay rates in the village and sparring ring were 39.66 and 49.67 fps
 * `./build.sh test` printed 753 PASS records including gameplay, migration, ASan/UBSan, storage faults and poses. The stone hound lands once in nine cases across three difficulties. A guard or dodge avoids damage. An unguarded traveler finishes with 94, 87 or 81 HP. A parry extends recovery without a second leap.
 * 35,400 supported poses across seven speeds, twelve headings and two sizes. Maximum support drift 0.000010 m, grade error 0.000003 m, joint gap 0.000008 m. Eight mounted FIELD runs measured 2,108 supports including 727 consecutive moving contacts, 214 replants, 290 airborne and 226 settled ticks. The largest error from a held position was 0.000004 m. A released hoof can still dip 0.0255 m into the slope.
 * All 50 disposable graphical replays passed with 316,168 frames and reload checks. Eleven scenes matched full geometry over 140 sampled frames. Reviewed the [gallop](shots/gallop14-pair.png), [fawn](shots/fawnbook-pair.png) and [pounce](shots/ford106-pair.png) against 0.61.1. The local 1 min 22 s side-by-side recording uses 2,449 frames at 30 Hz with audio, `CROWN_BEFORE=build/archive/crown0611 ROUTE=ride bash tools/record.sh`.
-* The ARMv7 hard-float build matches all 20 packed assets (20,195,218 bytes), highest GLIBC requirement 2.34. Reconstructed the new package locally from the 0.61 base, with 48 reused traces. Wrong base and destination collision checks passed. No physical 0.62 results yet.
+* The ARMv7 hard-float build matches all 20 packed assets (20,195,218 bytes), highest GLIBC requirement 2.34. Reconstructed the new package locally from the 0.61 base, with 48 reused traces. Wrong base and destination collision checks passed. ARM simulation, audio and migration under QEMU printed 290 PASS records. No physical 0.62 results yet.
 
 Desktop, 480×360, RTX 2050, GPU sync enabled, CPUs 0 and 2. Times in ms. The ARM simulation was also running during this sample. Use these traces to check submissions and find expensive views ahead of handheld runs.
 
@@ -1484,3 +1484,20 @@ Desktop, 480×360, RTX 2050, GPU sync enabled, CPUs 0 and 2. Times in ms. The AR
 | [pasture](../benchmarks/desktop/0.62-pasture-480.csv.gz) | 4,845 | 0.283 | 0.448 | 0.508 | 2.192 | 0.391 / 0.588 / 0.811 / 0.811 | 161,976 | 0.108 |
 
 Against the same 0.61.1 inputs, average actor geometry increased by 41, 24 and 22 triangles per gameplay frame respectively. Peak whole-scene submissions went from 57,151 to 57,151, 42,797 to 42,797 and 43,758 to 43,806 triangles. Peak calls stayed at 51, 50 and 62.
+
+## 0.63 · The shell that sings
+
+* `./build.sh test` printed 757 PASS records including sanitizer, migrations, storage faults, graphics, sound and input. The nest checks cover the guard, a rest that survives a restart, a nickname, either length of song, the chart before Una, XP and the frozen clock. The choices produce different text and different company.
+* The wing rig passed 26,880 hinge checks with a maximum gap of 0.0000057 m. Hover and swift flight spanned 15.01 and 12.23 m with strokes of 7.54 and 2.13 m. The flight pose set peaked at 4,680 rider and dragon triangles. 1,952 companion poses covered walking, banking, landing, refolding and takeoff. The settled bellwing's feet cleared the floor by 0.00387 m.
+* The post on the [old entrance](shots/blockedView-pair.png) could fill the camera after turning on the spot. The new arch has a maximum measured radius of 3.995 m. Reviewed the [archive](shots/keepersLog-pair.png), [Reed](shots/reedTag-pair.png) and lake under paired inputs. The local `kite-compare.mp4` pairs the two builds for 5,412 frames at 30 Hz with sound. All 50 replays passed, totaling 316,168 frames with restart verification. Eleven routes matched full geometry at 140 samples.
+* The ARM build matched 20 packed assets (20,195,218 bytes) and requires up to GLIBC 2.34. Verified a local reconstruction from 0.61 including 48 reused command traces, bad base and overwrite checks. No 0.63 hardware results yet.
+
+Desktop RTX 2050 at 480×360, CPUs 0 and 2 with GPU sync. The release checks were running alongside these samples. Times in ms.
+
+| Route | Play frames | Median | p95 | p99 | Worst | Transition median / p95 / p99 / worst | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| [kite](../benchmarks/desktop/0.63-kite-480.csv.gz) | 4,360 | 0.233 | 1.339 | 1.408 | 2.170 | 0.248 / 1.293 / 1.329 / 1.329 | 162,064 | 0.115 |
+| [score](../benchmarks/desktop/0.63-score-480.csv.gz) | 1,476 | 0.468 | 1.279 | 1.462 | 2.184 | 0.495 / 1.245 / 1.338 / 1.338 | 162,224 | 0.149 |
+| [adventure](../benchmarks/desktop/0.63-adventure-480.csv.gz) | 2,384 | 0.315 | 1.393 | 1.544 | 2.133 | 0.386 / 1.446 / 2.313 / 2.313 | 162,380 | 0.130 |
+
+The kite route averaged 4,867 actor triangles per gameplay frame compared with 4,812 on 0.61.1. Both reached 57,151 total triangles and 39 calls. The record hunt reached 44,759 triangles and 57 calls, the tower adventure 46,661 and 45.
