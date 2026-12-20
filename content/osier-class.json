@@ -1,5 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
+  "window": {
+    "source": 2,
+    "rings": [
+      {"slot": 0, "name": "Branch", "bend": 3, "color": "1daca6"},
+      {"slot": 1, "name": "River",  "bend": -2, "color": "3786d8"},
+      {"slot": 2, "name": "Wing",   "bend": 4, "color": "b060b8"}
+    ]
+  },
   "roll": [
     {"slot": 0, "name": "Nell", "fold": "sun", "wish": "I want a second shadow. One for each foot."},
     {"slot": 1, "name": "Rue", "fold": "moth", "wish": "When I grow up I'll make coats with wings."},

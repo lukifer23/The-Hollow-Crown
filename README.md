@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.43.1 · Under the Boughs**
+**Preview 0.44 · The Eighth Window**
+
+Seven pairs of shoes in a stranded school boat. Seven books open on desks across the river. And an eighth lamp, high above the door. Someone always stayed behind to count the children.
+
+![The round glass in Willowwood School](docs/shots/inClass.png)
+
+Take the west road through the ford toward Willowwood. At the school, **A** reads the door and **X** steps inside. Or find the boat first and take a rubbing from its hull. A teacher's puzzle connects the two places. Bring the window to life to send supplies between the school and home.
+
+[Walking directions and hints](docs/TRAVELERS_GUIDE.md#the-eighth-window) · [The glass in motion](docs/shots/eighthWindow.mp4) · [One traveler through all 19 stories](docs/VALIDATION.md#044--the-eighth-window)
+
+**Under the Boughs · 0.43.1**
 
 Follow the blue cord under the cedars. As you walk, low branches fade where they would hide you. The guide tells you when Jory sets off and when he reaches the school. If you save on someone's path, they'll leave you room to step out when you return.
 
@@ -32,7 +42,7 @@ There’s a boat on the back of the crown. Where was it going? Turn the gold in 
 
 You can meet Wick before Rime, bring either fire to Nim or recover the empty band first. **Select → Skills → Y** opens your keepsakes after the first find. Fox's last reply is there too. If the journal runs out of open stories, try **X** on a finished page.
 
-[How to read the carving](docs/TRAVELERS_GUIDE.md#two-fires) · [Fox's folded letter](docs/shots/greenLetter.png) · [One character through all 18 stories](docs/VALIDATION.md#041--two-fires)
+[How to read the carving](docs/TRAVELERS_GUIDE.md#two-fires) · [Fox's folded letter](docs/shots/greenLetter.png) · [The original 18-story route](docs/VALIDATION.md#041--two-fires)
 
 **Tor's Window · 0.40**
 
@@ -352,7 +362,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.43.1 writes format 23 and loads earlier profiles through format 22. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.44 writes format 24 and loads earlier profiles through format 23. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -377,6 +387,8 @@ python3 tools/tour.py --route village --out build/village
 python3 tools/lines.py --out build/lines
 python3 tools/tour.py --route quilt --out build/quilt
 ROUTE=quilt ./build.sh capture
+python3 tools/tour.py --route lark --out build/lark
+ROUTE=lark ./build.sh capture
 python3 tools/tour.py --route visitors --out build/visitors
 ROUTE=visitors ./build.sh capture
 python3 tools/tour.py --route lamp --out build/lamp

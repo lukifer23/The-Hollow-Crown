@@ -221,6 +221,7 @@ static void hudPlay(Game *g) {
         if (guideTurn(g, &pt, &d)) {
             int mark=nearbyPlace(g);
             if ((g->target>=0 && g->target==q->site) ||
+                (q->site==CLASS_TARGET && mark==classLead(&p)) ||
                 (q->site==ROAD_TARGET && mark==roadLead(&p)) ||
                 (q->site==WORKS_TARGET && (mark==SPLIT_MILL||mark==FOUNTAIN_HEAD)))
                 label(-571, 18, 0, TEAL, "Here");
@@ -419,6 +420,9 @@ void hud(Game *g) {
     case ALBUM:
         albumPanel(g);
         break;
+    case ROSE_WINDOW:
+        rosePanel(g);
+        break;
     case LOCK_PILOT:
         pilotPanel(g);
         break;
@@ -435,8 +439,16 @@ void hud(Game *g) {
         panel(23,288,594,173);
         icon(41,300,27,I_COMPASS,GOLD);
         label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);
-        paragraph(inscription(&p,g->inspected),44,342,554,CREAM);
-        if (millEntrance(&p,g->inspected)) {
+        paragraph(g->inspected == BARGE && g->school.keel ? keelNote(&p)
+                                                          : inscription(&p,g->inspected),44,342,554,CREAM);
+        if (g->inspected == BARGE) {
+            label(44,425,0,TEAL,"%s",g->school.keel ? "Y   Read the stern" : "Y   Rub the brass");
+            if (!(p.towpath & ROAD_PASS))
+                label(286,425,0,CREAM,"X   Track road");
+        } else if (windowSeat(&p,g->inspected)) {
+            label(44,425,0,TEAL,"%s",wayAction(&p,g->inspected));
+            label(257,425,0,CREAM,"%s",windowSeat(&p,g->inspected));
+        } else if (millEntrance(&p,g->inspected)) {
             label(44,425,0,TEAL,"%s",millEntrance(&p,g->inspected));
             if (cluePlace(g->inspected) && !(p.towpath & ROAD_PASS))
                 label(285,425,0,CREAM,"X   Track road");

@@ -127,7 +127,8 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(231, skiff, 971)          \
     F(232, fleet, 65535)       \
     F(233, hillside, 7)        \
-    F(234, nightlight, 4)
+    F(234, nightlight, 4)      \
+    F(235, lark, 4095)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

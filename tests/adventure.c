@@ -335,6 +335,7 @@ static void unit(void) {
     fleetChecks();
     itineraryChecks();
     visitorChecks();
+    larkChecks();
     keepsakeChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
@@ -532,6 +533,8 @@ int main(int argc, char **argv) {
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
         visitorsWalk();
+    else if (!strcmp(argv[2], "lark"))
+        larkWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -552,6 +555,8 @@ int main(int argc, char **argv) {
         returnWalk(false);
     else if (!strcmp(argv[2], "returned"))
         returnWalk(true);
+    else if (!strcmp(argv[2], "before_glass") || !strcmp(argv[2], "after_glass"))
+        beforeGlass(argv[2][0]=='a');
     else if (!strcmp(argv[2], "before_west") || !strcmp(argv[2], "after_west"))
         beforeWest(argv[2][0]=='a');
     else if (!strcmp(argv[2], "before_guide") || !strcmp(argv[2], "after_guide"))

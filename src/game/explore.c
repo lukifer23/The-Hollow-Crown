@@ -43,6 +43,7 @@ void readPlace(Game *g, int id) {
     lowerBow(g);
     g->page = WAYSIDE;
     g->inspected = id;
+    g->school.keel = false;
     g->notice = 0;
     g->sound = UI;
     if (!(g->p.placesRead & (1 << id))) {

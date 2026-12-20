@@ -71,13 +71,17 @@ sh /home/player/hollow-crown-preview/launch.sh naturalist
 sh /home/player/hollow-crown-preview/launch.sh odyssey
 # 0.42 and later
 sh /home/player/hollow-crown-preview/launch.sh visitors
+# 0.44 and later
+sh /home/player/hollow-crown-preview/launch.sh lark
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
+Lark runs 6,032 frames from the village through the school and the washed lane. Check the blue bird and its brass key, the doorway behind Jory and the moving rings. A partial solution survives Continue. Expect 36 XP, one tea in the cupboard, one in the pack and the bell story untouched.
+
 Visitors runs 6,828 command pairs. It meets Orla and returns across the arch to find Eda and Jory. Verify the blue wagon during Eda's greeting, both readings at the school, the Patchwork coat, 31 XP and one sunrise on reload. The guest list never needs real player data.
 
-Odyssey runs 32,714 frames. Allow at least ten minutes on the handheld. One traveler follows Fox before meeting Orrin, lights the first fire after the second, claims the crown, returns to Ivi, finds both hidden leads and finishes at the river. Verify 1,149 XP, 191 coins, green ink, both fires, Gannet water, seven boat lights and all eighteen journal stories on Continue. Use a disposable profile and keep the console attached until the launcher returns and transfers finish.
+Odyssey runs 35,492 frames from 0.44. Through 0.43.1 it ends at the river after 32,714 frames. Allow at least ten minutes on the handheld. One traveler follows Fox before meeting Orrin, lights the first fire after the second, claims the crown, returns to Ivi, finds the hidden leads and takes the last boat's rubbing to Willowwood. Verify 1,185 XP, 191 coins, green ink, both fires, Gannet water, seven boat lights and all nineteen journal stories on Continue. Through 0.43.1 expect 1,149 XP and eighteen stories. Use a disposable profile and keep the console attached until the launcher returns and transfers finish.
 
 Naturalist uses 10,720 ticks. Start at Brindlewick, find three species, listen for three replies and return to the window twice. Expect 36 XP, five Crafting points and an owl lamp after Continue. The four original pages stay empty. For a manual check use the speakers, L1 and Y at Ivi. Watch for slow frames on the climb and over the first trees in Willowwood.
 

@@ -120,6 +120,9 @@ const char *familyStory(Game *g) {
         return "Gran's notes, your tune! We hung boats on a string above my bed. I made "
                "you a set. At your cottage loom press X to make them sing.";
     }
+    if (p->lark & EIGHTH_LIGHT)
+        return "I told Gran about the eighth window. She put on an old pair of glasses. "
+               "'There! Do I look like her?'";
     if (heard(p) & JORY_BIT)
         return "Jory sent me a note for Gran. 'The river you wanted to see is here.' Then a blue "
                "thread fell out. It ran the whole length of the room.";

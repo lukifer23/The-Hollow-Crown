@@ -178,6 +178,22 @@ At the house in Willowwood, look behind the school for a bright cord with little
 
 ![A new light over the school steps](shots/classSteps.png)
 
+## The Eighth Window
+
+The children of Osier left seven pairs of shoes behind. Their new school has room for one more light. You can follow this story before you ever meet Orrin, with either Waterworks choice or without opening the mill.
+
+![The bird on a school boat](shots/keelPrint.png)
+
+* **Find the school.** Take the left branch at the fork south of Brindlewick. Follow the lane west, cross the wooden bridge and look for blue doors with white sails on the hill. Press **A** by the house, then **X**. If Eda or Jory answers first, press **Y** to read the door. **Y** on the door itself waits for dusk or dawn once you have their gift.
+* **Check the west wall.** Face the big round window from the doorway, then look left. Get close to the blackboard and press **A**. You can leave by the red door behind you. If you want directions, find **The Eighth Window** in the journal and press **X**.
+* **Try the other bank.** Cross the bridge south of the school. Follow the washed lane west to a stranded boat. Press **A** to read its name and **Y** to rub the brass. If you're talking to Jory, **Y** reads the boat first. The boat also gives you a name for The Road That Vanished. The two stories keep their own progress. You can find the boat first.
+* **Connect the glass.** Back inside the school, press **A** at the round window. Make a path from the gold center. Use **Up / Down** to pick a ring, **Left / Right** to turn it. Listen for three notes. **Y** suggests a turn. **B** puts the puzzle down and keeps your work. Once the whole path lights up, press **A**.
+* **Send a parcel.** The cupboard on the east wall shares all seven shelves with your cottage. Use **Left / Right** to switch direction, **A** for one item or **X** for a stack. If you haven't earned the cottage yet, you can still use this cupboard. Supplies in storage stay out of your pack until you take them back.
+
+Try the steps again at night. Ask Jory what happened when the children counted back.
+
+![A new sign above the school door](shots/schoolAfter.png)
+
 ## A Quilt of Voices
 
 Pip wears great big goggles and starts the day south of the bell. The apprentice wants to sew a coat out of Brindlewick's memories. **Track A Quilt of Voices** in your journal if you want directions.

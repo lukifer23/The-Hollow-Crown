@@ -81,6 +81,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = g->bout.running ? M_POST : M_ORCHARD;
         s.wind = .67f;
         s.birds = .44f;
+    } else if (a == SCHOOLROOM) {
+        s.theme = p->lark & EIGHTH_LIGHT ? M_HEARTH : M_ORCHARD;
+        s.birds = .19f * nearSound(p, 0, 6, 11);
+        s.room = .28f;
+        if (g->page == ROSE_WINDOW) s.music *= .36f;
     } else if (places[a].underground) {
         s.theme = a == LEDGER ? M_CLOCK : M_HUSH;
         s.room = .47f;

@@ -103,6 +103,10 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= CLASS_EXIT && i <= CLASS_PANTRY) {
+        line = classVisit(g,i);
+        if (!line) return;
+    }
     if (i >= MILL_UP && i <= SPAN_UP) {
         line=worksVisit(g,i);
         if (!line) return;

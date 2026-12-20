@@ -152,6 +152,10 @@ static void menu(Game *g, Cmd c) {
         storyInput(g, h);
         return;
     }
+    if (g->page == WAYSIDE && (h & Y) && !(h & B) && g->inspected == BARGE) {
+        rubKeel(g);
+        return;
+    }
     if (g->page == WAYSIDE && (h & Y) && !(h & B) && windowSeat(&g->p, g->inspected)) {
         waitOnSteps(g);
         return;
@@ -374,6 +378,10 @@ void step(Game *g, Cmd c) {
     }
     if (g->page == PAPER_FLEET) {
         fleetInput(g,c);
+        return;
+    }
+    if (g->page == ROSE_WINDOW) {
+        roseInput(g, c);
         return;
     }
     if (g->page == LOCK_PILOT) {

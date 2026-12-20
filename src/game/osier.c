@@ -31,14 +31,34 @@ bool roadKnown(const Save *p) {
     return roadClues(p) != 0;
 }
 
+// The first fifteen stories share a shelf. Later pages use stable
+// save IDs even when earlier discoveries are missing from the book.
+static int riverShelf(const Save *p) {
+    if (p->works & MILL_FLOW) return Q_FLEET + 1;
+    if (p->works & UNDER_MILL) return Q_WORKS + 1;
+    return roadKnown(p) ? Q_VANISHED + 1 : Q_VANISHED;
+}
 int journalCount(const Save *p) {
-    return p->works & MILL_FLOW ? QUEST_COUNT : p->works & UNDER_MILL ? Q_FLEET : roadKnown(p) ? Q_WORKS : Q_VANISHED;
+    return riverShelf(p) + schoolKnown(p);
+}
+int journalId(const Save *p,int row) {
+    int n = riverShelf(p);
+    if (row >= 0 && row < n) return row;
+    return row == n && schoolKnown(p) ? Q_WINDOW : -1;
+}
+int journalRow(const Save *p,int id) {
+    int n = riverShelf(p);
+    if (id>=0 && id<n) return id;
+    return id==Q_WINDOW && schoolKnown(p) ? n : -1;
 }
 
 // Only shown when the reader asks and every visible story is finished.
 // A rumor is never evidence. Leave the journal, chart and pin untouched.
 const char *loosePage(const Save *p) {
-    switch (journalCount(p)) {
+    switch (riverShelf(p)) {
+    case Q_FLEET + 1:
+        return schoolKnown(p) ? NULL :
+            "A length of blue twine. 'Seven pupils, eight windows. Look for the schoolhouse in the woods northwest of town.'";
     case Q_VANISHED:
         return "Pip left a rubbing of a stone marked V. Take the left fork south of Brindlewick. Who scratched the name out?";
     case Q_WORKS:
@@ -157,8 +177,8 @@ const char *inscription(const Save *p, int mark) {
 }
 
 const char *wayAction(const Save *p, int mark) {
-    if (windowSeat(p, mark))
-        return windowSeat(p, mark);
+    if (mark == SHAREHOUSE)
+        return "X   Enter school";
     if (mark == LINTEL && (p->towpath & ROAD_PASS))
         return "X   Cart to town   /   25 min";
     if (mark == LINTEL && ready(p) && !roadOpen(p))
@@ -248,6 +268,10 @@ int nextBearing(int mask, int selected, int delta) {
 
 void wayInput(Game *g) {
     Save *p = &g->p;
+    if (g->inspected == SHAREHOUSE) {
+        enterClass(g);
+        return;
+    }
     if (g->inspected == LINTEL) {
         if (p->towpath & ROAD_PASS) {
             marketCart(g);

@@ -185,6 +185,7 @@ void approach(int expected, float remaining, const char *frame) {
         if ((expected >= 0 && g.target == expected) ||
             (expected == -3 && g.target>=HERB1 && g.target<=HERB4 && !(g.p.picked&(1<<(g.target-HERB1)))) ||
             (expected == -10 && g.target==nextApple(&g.p)) ||
+            (expected == CLASS_TARGET && nearbyPlace(&g)==classLead(&g.p)) ||
             (expected == ROAD_TARGET && nearbyPlace(&g)==roadLead(&g.p)) ||
             (expected == SIGNAL_TARGET && onDisk(&g.p)) ||
             (expected == PETAL_TARGET && onLily(&g.p) == nextLily(&g.p)) ||

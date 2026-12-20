@@ -158,6 +158,8 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
+            if (id == Q_WINDOW)
+                t.p.placesRead |= 1 << SHAREHOUSE;
             if (id == Q_FLEET)
                 t.p.works |= DRIFT_LIFTED | BOTH_SEALS | ROLL_READ | OSIER_FLOW;
             int chosen = pin ? mapLandmark(&t.p, 1) + 1 : 0;

@@ -7,7 +7,7 @@
 static void followStory(int id) {
     assert(g.page == PLAY && !completed(&g.p, id));
     press(SELECT);
-    assert(g.page == BOOK && g.bookTab == QUESTS && id < journalCount(&g.p));
+    assert(g.page == BOOK && g.bookTab == QUESTS && journalRow(&g.p, id) >= 0);
     for (int n = 0; n < QUEST_COUNT && g.row != id; n++)
         press(DOWN);
     assert(g.row == id);
@@ -277,11 +277,13 @@ static void oldWay(void) {
     reached(Q_WORKS);
     launchFleet();
     reached(Q_FLEET);
-    unsigned all = (1u << QUEST_COUNT) - 1;
-    assert(finishedStories(&g.p) == all && nextQuest(&g.p, Q_FLEET) < 0 && !loosePage(&g.p));
+    unsigned all = (1u << (Q_FLEET + 1)) - 1;
+    assert(finishedStories(&g.p) == all && nextQuest(&g.p, Q_FLEET) < 0 && loosePage(&g.p));
     press(SELECT);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "schoolhouse"));
+    mark("schoolThread");
+    press(B);
     mark("allEighteen");
     openCase();
     mark("heirloom");
@@ -302,6 +304,9 @@ void odysseyWalk(void) {
     summits();
     falls();
     oldWay();
+    graduation();
+    reached(Q_WINDOW);
+    assert(finishedStories(&g.p)==(1u<<QUEST_COUNT)-1 && g.p.gold==191 && g.p.xp==1185);
 }
 
 static int primedPipe(int side) {

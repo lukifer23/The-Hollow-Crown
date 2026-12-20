@@ -128,7 +128,7 @@ static void effect(Mixer *m, const Game *g) {
         int alt = (int)(m->steps++ % 2);
         int key = 57 + alt + v;
         bool timber =
-            (p->area == INN || p->area == HOME ||
+            (p->area == INN || p->area == HOME || p->area == SCHOOLROOM ||
              (p->area == FIELD && ((bridgeNear(p->x) >= 0 && fabsf(p->z - greyZ(p->x)) < 4.8f) ||
                                    dryBridge(p->x, p->z, 0))) ||
              (p->area == BELLWATER && fabsf(p->x) < 5 && fabsf(p->z - 12) < 2));

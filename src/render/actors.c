@@ -215,6 +215,24 @@ void scene(Game *g) {
         portrait = true;
         boatCamera(g);
     }
+    if (g->page == TALK && g->dialog == LARK_SLATE && a == SCHOOLROOM) {
+        portrait = true;
+        eye = (V){-2.08f, 1.99f, 2.8f};
+        yaw = -PI * .5f;
+        pitch = .191f;
+    }
+    if (g->page == WAYSIDE && g->inspected == BARGE && g->school.keel) {
+        const Waymark *barge = waymarks + BARGE;
+        portrait = true;
+        eye = (V){barge->x, ground(barge->x,barge->z) + .791f, barge->z - 2.71f};
+        yaw = 0;
+        pitch = .326f;
+    }
+    if (g->page == ROSE_WINDOW) {
+        portrait = true;
+        yaw = pitch = 0;
+        eye = (V){0, 3.01f, .67f};
+    }
     if (g->page == LOCK_PILOT) {
         portrait = true;
         yaw=0;
@@ -441,6 +459,8 @@ void scene(Game *g) {
     }
     if (!portrait && g->page >= PLAY)
         showMarks(g);
+    if (a == SCHOOLROOM)
+        schoolScene(g);
     if (a == HOME || a == INN)
         furnishings(g);
     if (places[a].underground)

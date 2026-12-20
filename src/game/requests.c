@@ -104,6 +104,7 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_WINDOW) return classChapter(p);
     if (quest == Q_FLEET) return fleetChapter(p);
     if (quest == Q_WORKS)
         return worksChapter(p);
@@ -164,6 +165,8 @@ unsigned finishedStories(const Save *p) {
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
+    if (p->area == SCHOOLROOM || (quest == Q_WINDOW && outside(p->area)))
+        return classTask(p, quest);
     if (inWorks(p->area) || (quest == Q_WORKS && p->area == FIELD))
         return worksTask(p, quest);
     if (quest == Q_WORKS && outside(p->area))

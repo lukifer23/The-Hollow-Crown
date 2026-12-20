@@ -839,3 +839,26 @@ The median and upper percentiles recovered. The mean still costs 0.66 ms above t
 | postmark transition | 58 | 18.648 | 53.533 | 54.606 | 54.606 |  | | |
 
 The standard staging file for 0.43 was 2,721,639 bytes. For 0.43.1 the new option reused all 30 recordings and transferred 574,808 bytes. Local reconstruction also failed safely with a wrong executable, a missing or corrupt recording and existing output. The 0.42 game and verified save copy remain in the two `.pre-0431` locations. Postmark on installed 0.43.1 tried both drawings and reloaded the second choice with 34 coins and 105 XP. All four runs used disposable profiles. Verified the live app manifest, launcher script and running menu, removed the test files, synced and closed USB. These measurements used scripted controls. Hand feel and speaker balance still need a person.
+
+## 0.44 · The Eighth Window
+
+20 December · Linux desktop. The native run including sanitizers produced 463 PASS records. QEMU ARM user mode produced 174. Records include repeated tests and migrations in fresh processes. The combined driver exited on a signal after printing the final package hash. A separate `./build.sh package` returned zero, verified every file and found ARM hard float with highest GLIBC requirement 2.34. Executable SHA-256 `a6398276c6c7d02d90bc1a81306b2f925e6edbb77af0055caa88cc2ab12c95ab`. The three reference routes matched full geometry at 46 frames.
+
+* Lark started before the bell story. Walked to the school, followed the task to the boat and back, tried an incorrect turn, saved partial rings, recovered, lit the window and stored tea before earning a home. Returned to Orrin with 36 XP. The school cannot grant a second reward. All 512 starts reach the light within twelve suggested turns. The closed cupboard, packing both ways and the eight discovery orders on the journal shelf are covered.
+* Odyssey ran 70,984 input ticks. The same traveler began with Fox and the second fire, reached the original 18th ending with 1,149 XP, learned about the school from a loose page, found the hull before the slate and worked from the outside ring in. Reloaded with all 19 stories, both fires, 191 coins and 1,185 XP. Both routes ran with rendered controls at 320 and 480. The journal and save keep the underlying quest ID as earlier hidden pages become visible.
+* The format 24 reader exercised prior versions 1–23. Six real v23 fixtures from 0629dd5 cover Blue Twine, the two water choices, the road, Fox and the earlier complete book. Checked invalid tags, rotations before both marks, an unconnected but lit window and incorrect place flags. Storage tests included ENOSPC, short writes, failed sync, failed rename, damaged CRC and newer versions.
+* At 640×480 reviewed the [brass rubbing](shots/keelPrint.png), [classroom](shots/inClass.png) and [new roof light](shots/schoolAfter.png). Corrected the upper beam, camera framing, dry hull clue and the wait prompt. The revised check measures each of the two actions independently. Reviewed 21 points in a continuous 7,382-frame replay with mixer audio, 246.07 seconds including reading pauses in menus. The [37.8 second excerpt](shots/eighthWindow.mp4) starts on the way back to the round window. Reproduce the full recording with `ROUTE=lark ./build.sh capture`.
+
+Desktop 480×360, two host CPUs (0,2), offscreen and synchronized GPU completion. Milliseconds per frame with peak KiB and peak save latency across all phases. Lark peaked at 54,377 triangles and 68 draw calls. These are host timings.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [lark](../benchmarks/desktop/0.44-lark-480.csv.gz) play | 5,569 | 0.203 | 0.340 | 0.448 | 2.185 | 130.37 | 147,968 | 0.108 |
+| lark menu | 420 | 0.112 | 0.246 | 0.280 | 2.139 |  | | |
+| lark transition | 42 | 0.239 | 0.522 | 0.597 | 0.597 |  | | |
+| [odyssey](../benchmarks/desktop/0.44-odyssey-480.csv.gz) play | 30,924 | 0.253 | 0.445 | 0.523 | 2.433 | 101.68 | 154,904 | 0.127 |
+| odyssey menu | 4,064 | 0.203 | 0.326 | 0.395 | 2.414 |  | | |
+| odyssey transition | 503 | 0.281 | 0.496 | 0.586 | 2.807 |  | | |
+| [visitors](../benchmarks/desktop/0.44-visitors-480.csv.gz) play | 5,984 | 0.212 | 0.361 | 0.434 | 2.155 | 102.80 | 150,936 | 0.097 |
+| visitors menu | 747 | 0.201 | 0.337 | 0.456 | 0.817 |  | | |
+| visitors transition | 96 | 0.279 | 0.487 | 0.569 | 0.569 |  | | |

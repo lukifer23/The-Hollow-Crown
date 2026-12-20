@@ -48,7 +48,7 @@ bool valid(const Save *p) {
             return false;
     }
     if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p) || !roadValid(p) ||
-        !worksValid(p) || !fleetValid(p))
+        !worksValid(p) || !fleetValid(p) || !schoolValid(p))
         return false;
     if ((p->petals && !p->secondFire) || (p->skyInk && p->petals != SUN_FLOWER))
         return false;
@@ -111,7 +111,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 23,
+    FORMAT = 24,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -128,6 +128,24 @@ typedef struct {
     int status;
     bool moved;
 } Record;
+// The first ID outside each release's vocabulary. A later journal can
+// place a page before its visible neighbors without changing its saved ID.
+static bool futureField(uint32_t version, uint32_t tag, uint32_t value) {
+    static const struct {
+        unsigned since, field, story;
+    } revisions[] = {{19, 229, Q_VANISHED},
+                     {20, 230, Q_WORKS},
+                     {21, 232, Q_FLEET},
+                     {22, 233, Q_WINDOW},
+                     {24, 235, Q_WINDOW}};
+    if (version < 23 && tag >= 215 && tag <= 217 && value > 16383)
+        return true;
+    for (int i = 0; i < COUNT(revisions); ++i)
+        if (version < revisions[i].since)
+            return tag >= revisions[i].field || (tag == 111 && value >= revisions[i].story);
+    return tag == 111 && value >= QUEST_COUNT;
+}
+
 // -2 protects incompatible or inaccessible data. -1 permits recovery only
 // if there is another validated bank. Integrity is checked before migration.
 static int decode(Record *r, int slot, Buf *b, int n) {
@@ -168,7 +186,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
 #undef READ
         if ((version < 3 && r->p.area > HOME) || (version <= 4 && r->p.area > ARCHIVE))
             return -1;
-        if (r->p.area >= AREAS || (version < 20 && r->p.area >= PUMP_HALL))
+        if (r->p.area >= AREAS || (version < 24 && r->p.area >= SCHOOLROOM) ||
+            (version < 20 && r->p.area >= PUMP_HALL))
             return -2;
         float *v[] = {&r->p.x, &r->p.z, &r->p.yaw};
         for (int i = 0; i < 3; i++) {
@@ -182,12 +201,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag <= prev)
             return -1;
         prev = tag;
-        if (slot != 3 && ((tag == 111 && value >= (version < 19 ? Q_VANISHED : version < 20 ? Q_WORKS : version < 21 ? Q_FLEET : QUEST_COUNT)) ||
-                          (version < 23 && tag >= 215 && tag <= 217 && value > 16383) ||
-                          (version < 22 && tag >= 233) ||
-                          (version < 21 && tag >= 232) ||
-                          (version < 20 && tag >= 230) ||
-                          (tag == 229 && version < 19)))
+        if (slot != 3 && futureField(version, tag, value))
             return -2;
         if (slot == 3) {
             switch (tag) {

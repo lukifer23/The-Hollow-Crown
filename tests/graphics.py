@@ -474,7 +474,8 @@ assert pixels_in(nature["window"],(310,120,364,174),amber)>330
 assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
-case = capture(("greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel"),
+case = capture(("greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
+                "keelFirst", "wholeBook", "allNineteen"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
 leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
@@ -487,7 +488,10 @@ for name in ("engraving", "sevenNames"):
 assert case["engraving"].crop((305,190,590,344)).tobytes() != case["sevenNames"].crop((305,190,590,344)).tobytes()
 for name in ("rubbing","underWheel"):
     assert pixels_in(case[name], (52,330,561,406), amber) > 1800
-print("PASS one character through all 18 stories, Fox's reply, both fires, both leads and the carving")
+assert pixels_in(case["keelFirst"], (205,42,425,236), lambda r,g,b:r<131 and g>130 and b>94)>1500
+assert pixels_in(case["wholeBook"], (41,333,260,381), teal)>190
+assert pixels_in(case["allNineteen"], (110,104,546,170), amber)>800
+print("PASS one character through all 19 stories, Fox, both fires, both leads, carving and school")
 
 # Residents beyond the village belong in the scene even if their IDs
 # follow the Waterworks props. Check the faces as well as the captions.
@@ -509,7 +513,9 @@ assert pixels_in(family["glazier"], (232,75,415,265), brass) > 2000
 assert pixels_in(family["ferryman"], (236,121,403,259), ivory) > 6800
 assert pixels_in(family["joryAtWork"], (245,109,384,257), ivory) > 1200
 assert pixels_in(family["twoChoices"], (178,437,497,471), brass) > 500
-assert pixels_in(family["sunCatcher"], (41,418,370,450), bluegreen) > 740
+# Entering the school and waiting outside have separate prompts.
+assert pixels_in(family["sunCatcher"], (41,418,240,450), bluegreen) > 610
+assert pixels_in(family["sunCatcher"], (254,418,460,450), ivory) > 520
 assert pixels_in(family["westRanks"], (52,349,428,387), brass) > 320
 pane = (252,173,388,307)
 assert pixels_in(family["classSteps"], pane, brass) > 3000
@@ -521,3 +527,23 @@ for scene in ("willowEdge", "willowShade", "willowLight", "riverbound"):
     assert pixels_in(family[scene], (212,20,515,43), ivory) > 780, scene + " missing directions"
 print("PASS visible cloak, moving destinations and bounded tree coverage in Willowwood")
 print("PASS Eda and Jory, inspect from a conversation, People, working steps and patch colors")
+
+# At the lowest resolution the key must read separately from the boards.
+# Check both colors before solving, the connected line and the lit bird
+# on return. The two views of the school are on the southern path.
+lark = capture(("schoolHouse", "schoolPlan", "copiedChalk", "keelPrint", "threeRings",
+                "followLight", "connected", "eightNames", "blueParcel", "schoolAfter"),
+               width=320, route="build/lark.txt", index="build/lark-points.txt", verify=True)
+assert pixels_in(lark["copiedChalk"], (104,34,506,210), bluegreen)>3200
+assert pixels_in(lark["schoolPlan"], (108,143,316,366), bluegreen)>1300
+for paint in (bluegreen, brass):
+    assert pixels_in(lark["keelPrint"], (220,46,422,211), paint)>2000
+glass = (12,45,394,410)
+dim, ray, sun = [pixels_in(lark[name], glass, brass)
+                 for name in ("threeRings", "connected", "eightNames")]
+assert ray>dim+4200 and sun>ray+4000, (dim, ray, sun)
+assert pixels_in(lark["followLight"], (456,365,595,401), ivory)>300
+assert pixels_in(lark["blueParcel"], (230,414,448,454), ivory)>510
+roof = (237,107,381,192)
+assert pixels_in(lark["schoolAfter"], roof, brass)>pixels_in(lark["schoolHouse"], roof, brass)+740
+print("PASS slate, brass key, school map, lit glass, parcel cupboard and changed roof at 320")

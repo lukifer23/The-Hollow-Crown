@@ -25,7 +25,7 @@ void homesteadWalk(void) {
 }
 
 void launchFleet(void) {
-    assert(journalCount(&g.p) == QUEST_COUNT);
+    assert(journalCount(&g.p) == Q_FLEET + 1);
     choose(Q_FLEET);
     seek(STRANGER, "nearVeil");
     press(A);

@@ -51,6 +51,7 @@ void panel(int x, int y, int w, int h);
 void row(Game *g, int i, int x, int y, int w, const char *name);
 int textWidth(const char *text, int size);
 int paragraph(const char *s, int x, int y, int width, Color c);
+void rosePanel(const Game *g);
 void sailPanel(const Game *g);
 void albumPanel(const Game *g);
 void talesPanel(const Game *g);

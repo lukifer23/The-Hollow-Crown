@@ -75,7 +75,8 @@ enum {
     LOCK_PILOT,
     WATER_CHOICE,
     PAPER_FLEET,
-    KEEPSAKES
+    KEEPSAKES,
+    ROSE_WINDOW
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -98,6 +99,7 @@ enum {
     Q_VANISHED = 15,
     Q_WORKS = 16,
     Q_FLEET = 17,
+    Q_WINDOW = 18,
     QUEST_COUNT
 };
 enum {
@@ -154,6 +156,7 @@ enum {
     RAIN_STAIR = 15,
     PAPER_LOCK = 16,
     FLOODGATE = 17,
+    SCHOOLROOM = 18,
     AREAS
 };
 typedef struct {
@@ -279,6 +282,7 @@ enum {
     SEAL_BACK, SCHOOL_ROLL, CHANNEL_FORK, SPAN_UP,
     FOLDING_BENCH,
     EDA, JORY,
+    CLASS_EXIT, LARK_SLATE, ROSE_GLASS, CLASS_PANTRY,
     SITES
 };
 typedef struct {
@@ -360,6 +364,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "osier.h"
 #include "works.h"
 #include "fleet.h"
+#include "classroom.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -429,6 +434,7 @@ typedef struct {
 } GuidePath;
 typedef struct {
     GuidePath guide;
+    SchoolView school;
     Locomotion gait;
     Neighbor folk[RESIDENTS];
     int boat, crossing;
@@ -703,6 +709,10 @@ void suggestQuest(Game *g, int id);
 void leadQuest(Game *g, int id);
 void wayInput(Game *g);
 void lockInput(Game *g, Cmd c);
+void roseInput(Game *g, Cmd c);
+void enterClass(Game *g);
+void rubKeel(Game *g);
+const char *classVisit(Game *g, int site);
 void channelInput(Game *g, Cmd c);
 void downMill(Game *g);
 const char *worksVisit(Game *g, int site);

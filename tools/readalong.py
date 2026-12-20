@@ -10,6 +10,10 @@ RESTS = {"homestead": {
     "sevenSails": 4, "grandmother": 6, "paperSun": 3, "paperMoth": 3,
     "paperSwan": 3, "sendOff": 2, "boatString": 5, "orrin": 4,
     "talla": 4, "tracks": 3, "echo": 3, "reward": 4, "homeTreat": 2, "playAgain": 3
+}, "lark": {
+    "earlyClass": 6, "schoolPlan": 4, "copiedChalk": 5, "sevenClogs": 6,
+    "keelPrint": 6, "threeRings": 4, "followLight": 3, "firstBend": 2,
+    "connected": 2, "eightNames": 4, "blueParcel": 3
 }, "visitors": {
     "apprentice": 5, "twoStories": 2, "pipsNight": 5,
     "marketVoice": 5, "oneQuestion": 2, "vicosNight": 5, "millPatch": 3,

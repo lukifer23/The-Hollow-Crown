@@ -108,6 +108,16 @@ void underMap(Game *g) {
     label(46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
+    case SCHOOLROOM:
+        for (int j=0;j<2;j++)
+            for(int k=-1;k<=1;k+=2)
+                rect(mx(k*2.51f)-15,my(j?.13f:-2.65f)-6,31,12,0x915346,255);
+        source(ROSE_GLASS,I_SUN,GOLD);
+        source(LARK_SLATE,I_BOOK,TEAL);
+        source(CLASS_PANTRY,p->lark&EIGHTH_LIGHT?I_HOME:I_LOCK,GOLD);
+        source(CLASS_EXIT,I_RUSH,TEAL);
+        line="Blackboard to the west. Window to the north. Cupboard to the east.";
+        break;
     case PUMP_HALL:
         rect(mx(-11),my(1),234,22,SELECTED,255);
         rect(mx(-1),my(13),22,276,SELECTED,255);
@@ -218,7 +228,8 @@ void underMap(Game *g) {
     label(left, 290, 0, MUTED, "White   You");
     label(left, 322, 0, TEAL, "South door");
     label(left, 351, 0, CREAM, "%s",
-          p->area == PUMP_HALL ? "To the split wheel"
+          p->area == SCHOOLROOM ? "To Willowwood"
+          : p->area == PUMP_HALL ? "To the split wheel"
           : inWorks(p->area) ? "To Pump Gallery"
           : p->area == LEDGER                     ? "Back to Bellwater"
           : p->area == VAULT || p->area == HUSH ? "Up to Hearthvale"

@@ -7,16 +7,18 @@ static void quests(Game *g) {
     Save *p = &g->p;
     static const int symbols[] = {I_BELL, I_LAMP, I_BOOK,   I_SHIELD, I_LEAF,
                                   I_PAW,  I_SUN,  I_CROWN,  I_SPARK,  I_SHIELD,
-                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK, I_LAMP};
+                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK, I_LAMP, I_SUN};
     static const char *const names[] = {
         "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
-        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks", "Seven sails"};
+        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks", "Seven sails", "Willowwood"};
     _Static_assert(COUNT(names) == QUEST_COUNT && COUNT(symbols) == QUEST_COUNT,
                    "One icon and label per quest");
-    int first = (g->row / 2) * 2, count = journalCount(p);
-    for (int i = first; i < first + 2 && i < count; i++) {
-        int x = 48 + (i - first) * 278;
+    int slot = journalRow(p, g->row);
+    int first = (slot / 2) * 2, count = journalCount(p);
+    for (int j = first; j < first + 2 && j < count; j++) {
+        int i = journalId(p, j);
+        int x = 48 + (j - first) * 278;
         bool done = completed(p, i);
         bool hot = g->row == i;
         rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
@@ -26,7 +28,7 @@ static void quests(Game *g) {
             icon(x + 231, 104, 22, I_PIN, TEAL);
     }
     label(52, 151, 1, GOLD, "%s", questTitle(g->row));
-    label(431, 158, 0, MUTED, "Up / Down  %d/%d", g->row + 1, count);
+    label(431, 158, 0, MUTED, "Up / Down  %d/%d", slot + 1, count);
     bool done = completed(p, g->row);
     if (done) {
         icon(52, 188, 28, I_CHECK, TEAL);
@@ -42,6 +44,15 @@ static void quests(Game *g) {
     } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_WINDOW) {
+        static const char *const names[] = {"Chalk", "Print", "Light"};
+        for (int i=0; i<3; ++i) {
+            bool got = p->lark & (1<<i);
+            int x = 53 + i*168;
+            icon(x,323,27,got ? I_CHECK : I_SUN,got ? GOLD : MUTED);
+            label(x+34,325,0,got ? TEAL : MUTED,"%s",names[i]);
+        }
+        label(56,366,0,MUTED,"%d of 3 rings joined    /    Y   Read a hint",litRings(p));
     } else if (g->row == Q_FLEET) {
         const bool filled = afloat(p);
         const bool have[] = {p->fleet & NELL_PLAN, filled || p->glass, filled || p->honey, filled};
@@ -395,7 +406,7 @@ void drawJournal(Game *g) {
             skyMap(g);
         else if (g->p.area == TRAINING)
             watchMap(g);
-        else if (places[g->p.area].underground)
+        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM)
             underMap(g);
         else if (g->p.area==FIELD && g->peopleChart)
             townBook(g);

@@ -21,7 +21,9 @@ int inPantry(const Save *p, int id) {
 int transferStock(Save *p, int id, bool take, bool stack) {
     int packed = stock(p, id), home = inPantry(p, id);
     int available = take ? home : packed, space = 99 - (take ? packed : home);
-    if (available <= 0 || space <= 0 || !(p->flags & DEED) || p->area != HOME)
+    bool local = (p->area == HOME && (p->flags & DEED)) ||
+                 (p->area == SCHOOLROOM && (p->lark & EIGHTH_LIGHT));
+    if (available <= 0 || space <= 0 || !local)
         return 0;
     int n = stack ? (available < space ? available : space) : 1;
     int delta = take ? n : -n;

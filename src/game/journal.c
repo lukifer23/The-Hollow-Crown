@@ -19,7 +19,8 @@ const char *questTitle(int i) {
         [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
         [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door",
         [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished",
-        [Q_WORKS] = "The Forgotten Waterworks", [Q_FLEET] = "Seven Sails for Nell"};
+        [Q_WORKS] = "The Forgotten Waterworks", [Q_FLEET] = "Seven Sails for Nell",
+        [Q_WINDOW] = "The Eighth Window"};
     return titles[i];
 }
 
@@ -91,9 +92,9 @@ void leadQuest(Game *g, int id) {
 }
 
 int nextQuest(const Save *p, int current) {
-    int n = journalCount(p);
+    int n = journalCount(p), row = journalRow(p, current);
     for (int i = 1; i <= n; i++) {
-        int id = (current + i) % n;
+        int id = journalId(p, (row + i) % n);
         if (!completed(p, id))
             return id;
     }
@@ -135,6 +136,8 @@ const char *hintFor(const Game *g, int quest) {
         const Chapter *last = chapter(p, quest);
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
     }
+    if (p->area == SCHOOLROOM || (p->area == FIELD && quest == Q_WINDOW))
+        return classHint(p,quest);
     if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))
         return worksHint(p,quest);
     if(p->area==FIELD) {
@@ -143,6 +146,8 @@ const char *hintFor(const Game *g, int quest) {
             if (quest == Q_QUILT)
                 return canWeave(p) ? "Follow Pip's arrow or use the People page. Hold L1 and tap A, then pick the third line to sew the coat."
                                    : "Follow the moving arrow or use the People page. Hold L1 and tap A to ask for a story.";
+            if (!strcmp(stationName(g,id), "On the move"))
+                return "They're walking. Follow the arrow or choose People on the map. Walk up close and they'll stop to talk.";
             return stationName(g,id);
         }
     }
@@ -347,6 +352,13 @@ static bool locate(const Game *g, Point *to, bool crossing) {
         return true;
     }
     int id = goal(g)->site;
+    if (id == CLASS_TARGET && p->area == FIELD) {
+        int mark = classLead(p);
+        const Waymark *m = waymarks + mark;
+        *to = (Point){m->x, mark == SHAREHOUSE ? m->z - 4.45f : m->z - 2.46f};
+        if (crossing) guideCrossing(p, to);
+        return true;
+    }
     if (id == WORKS_TARGET && p->area == FIELD) {
         *to=(Point){152,46};
         if(crossing) guideCrossing(p,to);
@@ -492,7 +504,7 @@ void journalInput(Game *g, Cmd c) {
             }
             return;
         }
-        if (places[g->p.area].underground || g->p.area == TRAINING) {
+        if (places[g->p.area].underground || g->p.area == TRAINING || g->p.area == SCHOOLROOM) {
             if (h & B) {
                 g->page = BOOK;
                 g->row = g->p.tracked;
@@ -582,7 +594,11 @@ void journalInput(Game *g, Cmd c) {
     int n = g->bookTab == QUESTS   ? journalCount(&g->p)
             : g->bookTab == SKILLS ? SKILL_COUNT
                                    : weaponCount(&g->p);
-    g->row = (g->row + d + n) % n;
+    if (g->bookTab == QUESTS) {
+        int row = journalRow(&g->p, g->row);
+        g->row = journalId(&g->p, row < 0 ? 0 : (row + d + n) % n);
+    } else
+        g->row = (g->row + d + n) % n;
     if (d)
         g->hint = 0;
     if (g->bookTab == QUESTS) {

@@ -1,5 +1,6 @@
 Dawnforge code, characters, world, score and art are original to this project. No sibling source, assets, commercial data, SDK or firmware is distributed. Both local games informed platform decisions. The optional home menu adapter requires the owner’s separate build. Barrelwing has a root MIT license. No blanket license assumed for Lumenwild.
 
+* Miss Lark, the pupil roll, the paired bird marks, the schoolhouse interior, the grounded punt and the rotating glass window are original. See content/osier-class.json, tools/classroll.py and src/render/{classroom,schoolyard,shutters,wayside}.c. The puzzle uses the existing original instrument samples in the game mixer.
 * The folded evergreen sprays, flared trunks and procedural vertex colors in src/render/fieldmesh.c are original. The GLES2 branch cutaway uses an ordered 4×4 Bayer pattern computed in the shader. No external geometry or shader code. Willowwood images come from the visitors replay.
 * The rotating five-window band, seal cutouts, paper fox and case lining in src/render/keepsakes.c use original C geometry. The snowflake, leaf, ferry and fox drawings, inscriptions and camera views are original to this game.
 * The five road seals, arch roofs and pennants in src/render/countryside.c are original geometry. The detour images use the game's own controller replay.

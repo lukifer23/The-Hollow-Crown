@@ -19,6 +19,10 @@ Edit `content/brindlewick.json` (schema 1). One record per resident gives a walk
 
 The old Osier pupils reached the dry span by boat. A cart took all seven to a second school in Willowwood. Nell and Jory sat together. The teacher rode with them. Veil is Nell's grandchild and Eda is Jory's. The seven stops outside the village and their walking lines belong in `brindlewick.json`. The blue twine follows the trees behind the school to the wagon. Edit its attachment points and static joinery in `src/render/glass.c`. Keep the ground beside the line walkable. The closer of the worker and the wagon need not decide which action is available.
 
+The teacher is Miss Lark. The hull identifies her bird as a parcel carrier. The chalk drawing lacks the key. Keep the name on the hull legible on dry land, regardless of the water choice. Seven books, seven pairs of shoes and seven lamps go with the seven pupils. The eighth light belongs to their teacher.
+
+`content/osier-class.json` schema 2 gives each of three rings a permanent slot, short name, signed bend in eighths of a turn and six-digit RGB color. `tools/classroll.py` checks the source and simulates the ray out to the eighth stop. The window, hint and result share this table. Changing the source or bends after release needs a migration for old rotation bits, even if the path still connects. Edit the three names and colors without moving their IDs. Run `python3 tests/classroll.py` and `./build.sh test`. Review the wall and glass at 320 with `python3 tools/tour.py --route lark --width 320 --out build/lark-320`.
+
 Keep each speaker's patch ID stable in `src/game/memories.c`. The two sides must fit in three lines with the speaker's name. Review the speaking pose, the prompt and the coat. The 16 bits are now used. A seventeenth speaker needs an extension across the three masks and the patch geometry.
 
 ```sh

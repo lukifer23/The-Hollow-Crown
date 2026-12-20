@@ -386,7 +386,7 @@ bool frame(Game *g) {
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA
                     ? .792f
                     : 1;
-    if (g->page == LOCK_PILOT)
+    if (g->page == LOCK_PILOT || g->page == ROSE_WINDOW)
         lensShift = (PILOT_MID - 320) / 320.f;
     if (g->page == SURVEY_GLASS)
         lensScale = 1.54f;

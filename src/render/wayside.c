@@ -90,26 +90,63 @@ static void osier(float x, float y, float z, bool small) {
              0x47bada);
     }
 }
-static void wreck(float x, float y, float z, bool small, bool boat) {
-    float w = boat ? 1.78f : .92f, d = boat ? .9f : 1.93f;
+// The punt ran aground with its school shoes still under the benches.
+// A shallow bow and a split stern leave room for the ferryman's lamp.
+static void punt(float x, float y, float z, bool small) {
+    box3(x, y + .214f, z, 1.33f, .205f, .768f, 0x815340);
+    for (int s = -1; s <= 1; s += 2) {
+        box3(x, y + .212f, z + .909f * s, 1.311f, .778f, .135f, 0x89453c);
+        box3(x, y + .971f, z + .909f * s, 1.318f, .072f, .151f, 0xc78848);
+        for (int end = -1; end <= 1; end += 2) {
+            V a = {x + 1.31f * end, y + .218f, z + .763f * s};
+            V b = {x + 1.31f * end, y + 1.006f, z + 1.045f * s};
+            V c = {x + 2.12f * end, y + 1.301f, z};
+            V d = {x + 1.86f * end, y + .257f, z};
+            quad(a, b, c, d, 0x993b34);
+            tri(a, d, (V){x + 1.31f * end, y + .21f, z}, 0x75413e);
+            limb(b, c, .073f, .121f, 5, 0xd59c57);
+        }
+        if (small)
+            continue;
+        for (int j = 0; j < 3; j++) {
+            float v = y + .292f + .238f * j;
+            box3(x, v, z + 1.045f * s, 1.29f, .053f, .013f, j == 0 ? 0x522d3a : 0xb46140);
+        }
+        for (int j = -1; j <= 1; j += 2)
+            box3(x + j * .975f, y + .312f, z + 1.064f * s, .061f, .653f, .036f, 0x5e5553);
+        box3(x, y + .354f, z + 1.072f * s, .526f, .571f, .026f, 0xd88c3f);
+        box3(x, y + .406f, z + 1.099f * s, .481f, .469f, .017f, 0x174356);
+        box3(x + s * .904f, y + .812f, z, .178f, .074f, .776f, 0x905239);
+        limb((V){x - 1.306f, y + .77f, z + .562f * s}, (V){x + 1.53f, y + 1.214f, z - .59f * s},
+             .064f, .092f, 5, 0xd3a357);
+        box3(x + 1.636f, y + 1.183f, z - .59f * s, .36f, .092f, .13f, 0xbb7c44);
+    }
+    taper(x - 1.61f, y + .221f, z, .102f, .051f, 1.81f, 6, 0x533e41);
+    taper(x - 1.61f, y + 2.014f, z, .171f, .173f, .118f, 6, 0xb77538);
+    taper(x - 1.61f, y + 2.119f, z, .141f, .095f, .287f, 6, 0x28606b);
+    taper(x - 1.61f, y + 2.387f, z, .189f, .017f, .208f, 6, 0xb86136);
+    if (!small)
+        for (int n = 0; n < 7; ++n) {
+            float u = x + (n - 3) * .422f;
+            for (int foot = -1; foot <= 1; foot += 2)
+                box3(u + foot * .075f, y + .416f, z + .11f, .064f, .138f, .155f,
+                     n % 2 ? 0xf5a24a : 0x55a9ae);
+        }
+}
+static void wreck(float x, float y, float z, bool small) {
+    float w = .92f, d = 1.93f;
     box3(x, y + .27f, z, w, .19f, d, 0x815340);
     for (int s = -1; s <= 1; s += 2) {
-        box3(x + s * w, y + .45f, z, .17f, .58f, d, boat ? 0x983e37 : 0x346788);
+        box3(x + s * w, y + .45f, z, .17f, .58f, d, 0x346788);
         box3(x, y + .45f, z + s * d, w, .57f, .156f, 0x79504a);
         if (small)
             continue;
-        if (boat) {
-            limb((V){x - 1.36f, y + .57f, z + .7f * s}, (V){x + 1.66f, y + 1.23f, z - .69f * s},
-                 .083f, .094f, 5, 0xd3a357);
-            box3(x + 1.61f, y + 1.27f, z - .69f * s, .38f, .071f, .16f, 0xbb7c44);
-        } else {
-            for (int a = -1; a <= 1; a += 2)
-                limb((V){x + .82f * s, y + .34f, z + 1.34f * a},
-                     (V){x + 1.27f * s, y + .34f, z + 1.34f * a}, .57f, .57f, 7, 0x493543);
-            limb((V){x + s * .88f, y + .91f, z - 1.9f}, (V){x - .45f, y + 1.87f, z + 1.96f}, .12f,
-                 .17f, 5, 0x276584);
-            box3(x + s * .43f, y + .46f, z, .418f, .7f, .47f, 0xd0984c);
-        }
+        for (int a = -1; a <= 1; a += 2)
+            limb((V){x + .82f * s, y + .34f, z + 1.34f * a},
+                 (V){x + 1.27f * s, y + .34f, z + 1.34f * a}, .57f, .57f, 7, 0x493543);
+        limb((V){x + s * .88f, y + .91f, z - 1.9f}, (V){x - .45f, y + 1.87f, z + 1.96f}, .12f, .17f,
+             5, 0x276584);
+        box3(x + s * .43f, y + .46f, z, .418f, .7f, .47f, 0xd0984c);
     }
 }
 static void canopyMark(float x, float y, float z, bool small, bool root) {
@@ -194,8 +231,10 @@ void wayside(int i, int j, bool small) {
             osier(x, y, z, small);
             break;
         case SITE_WAGON:
+            wreck(x, y, z, small);
+            break;
         case SITE_SKIFF:
-            wreck(x, y, z, small, m->kind == SITE_SKIFF);
+            punt(x, y, z, small);
             break;
         case SITE_BEECH:
         case SITE_ROOT:
@@ -220,4 +259,5 @@ void countryLife(const Game *g) {
     towpathLights(g);
     tippet(g);
     schoolLight(g, false);
+    schoolyard(g);
 }

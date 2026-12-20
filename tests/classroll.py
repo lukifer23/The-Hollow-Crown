@@ -12,9 +12,16 @@ src = json.loads(Path("content/osier-class.json").read_text())
 built = compile_roll(src)
 assert built == Path("build/classroll.inc").read_text()
 src["roll"].reverse()
+src["window"]["rings"].reverse()
 assert built == compile_roll(src)
 for change in (
-    lambda s: s.update(version=2),
+    lambda s: s.update(version=3),
+    lambda s: s["window"].update(source=3),
+    lambda s: s["window"]["rings"].pop(),
+    lambda s: s["window"]["rings"][1].update(bend=0),
+    lambda s: s["window"]["rings"][1].update(slot=0),
+    lambda s: s["window"]["rings"][1].update(name=""),
+    lambda s: s["window"]["rings"][1].update(color="gold"),
     lambda s: s["roll"].pop(),
     lambda s: s["roll"].append(s["roll"][2]),
     lambda s: s["roll"][1].update(slot=7),
@@ -30,4 +37,4 @@ for change in (
     except ValueError:
         continue
     raise AssertionError(bad)
-print("PASS reordered class register, stable IDs, sail shapes and text limits")
+print("PASS reordered class register, stable IDs, sail shapes, text and connected glass rings")

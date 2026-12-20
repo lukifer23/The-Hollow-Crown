@@ -228,3 +228,38 @@ void beforeWest(bool after) {
         assert(waypoint(&g,&next) && isfinite(next.x) && isfinite(next.z));
     }
 }
+
+void beforeGlass(bool after) {
+    init(&g);
+    assert(g.slotState[0]==SLOT_READY);
+    cmd((Cmd){.hit=A,.held=A});
+    assert(g.page==PLAY && valid(&g.p) && !g.p.lark);
+    if (!after) {
+        assert(writeSave(0,&g.p));
+        return;
+    }
+    int pages = journalCount(&g.p);
+    assert((journalRow(&g.p,Q_WINDOW)>=0) == schoolKnown(&g.p));
+    int tracked = g.p.tracked;
+    press(SELECT);
+    for (int n=0; n<pages; ++n) {
+        int at=journalRow(&g.p, g.row);
+        assert(at>=0 && journalId(&g.p,at)==g.row);
+        press(DOWN);
+        assert(journalRow(&g.p,g.row)==(at+1)%pages);
+    }
+    assert(g.row==tracked && !completed(&g.p,Q_WINDOW));
+    if (schoolKnown(&g.p)) {
+        assert(g.p.woven && g.p.xp==31 && journalRow(&g.p,Q_WORKS)<0);
+        for (int n=0; n<pages && g.row!=Q_WINDOW; ++n) press(UP);
+        assert(g.row==Q_WINDOW);
+        press(X);
+        assert(g.page==PLAY && g.p.tracked==Q_WINDOW && goal(&g)->site==CLASS_TARGET);
+        resumeTrip();
+        assert(g.p.tracked==Q_WINDOW && valid(&g.p));
+    } else {
+        press(B);
+        assert(g.page==PLAY && g.p.tracked==tracked);
+    }
+    checkDirections(&g);
+}

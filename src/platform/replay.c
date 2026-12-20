@@ -140,8 +140,9 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "naturalist"))
         return s.area==FIELD && s.hillside==7 && s.nightlight==2 && s.xp==36 && s.crafting==5 && !s.sketches && !s.softStep && s.tracked==Q_BELL;
     if (!strcmp(name, "odyssey"))
-        return s.area==FIELD && s.xp==1149 && s.gold==191 && s.skyInk==2 &&
-               finishedStories(&s)==((1u<<(Q_FLEET+1))-1) && finishedStories(p)==finishedStories(&s) &&
+        return s.area==FIELD && s.xp==1185 && s.gold==191 && s.skyInk==2 &&
+               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_WINDOW &&
+               finishedStories(&s)==((1u<<QUEST_COUNT)-1) && finishedStories(p)==finishedStories(&s) &&
                (s.ledger & KEYSTONE) && s.firstFire && s.secondFire && s.woven && s.softStep &&
                s.signals==KINGFISHER && (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
     if (!strcmp(name, "visitors"))
@@ -151,6 +152,10 @@ bool verifyRun(const Game *g, const char *name) {
                s.nightTales==p->nightTales && s.dawnTales==p->dawnTales && s.bySun==p->bySun &&
                ((s.nightTales & s.dawnTales) & 49152)==49152 && (s.bySun&49152)==16384 &&
                !s.flags && s.tracked==Q_BELL;
+    if (!strcmp(name, "lark"))
+        return s.area==FIELD && s.tracked==Q_BELL && s.lark==p->lark &&
+               completed(&s,Q_WINDOW) && litRings(&s)==SHUTTERS && s.xp==36 &&
+               !s.flags && !s.works && s.stored==1 && s.tea==1 && s.gold==0;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

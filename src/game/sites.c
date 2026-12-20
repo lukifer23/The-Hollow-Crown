@@ -16,7 +16,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
 [PUMP_HALL] = {"Pump Gallery", 12, 14, true},
 [RAIN_STAIR] = {"Rain Stair", 10, 14, true},
 [PAPER_LOCK] = {"Paper Lock", 11, 14, true},
-[FLOODGATE] = {"The Branch House", 12, 14, true}};
+[FLOODGATE] = {"The Branch House", 12, 14, true},
+[SCHOOLROOM] = {"Willowwood School", 6, 7, false}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -217,7 +218,11 @@ const Site sites[SITES] = {
 [EDA] = {FIELD,-118,87,0x368583,"Eda  /  Windowwright",
          "A house can have seven windows and still be dark. Look up at the eaves. The old school had shutters on the inside, too."},
 [JORY] = {FIELD,-162,43,0x7a485c,"Jory  /  Ferryman",
-          "Take a seat on the landing. Listen. If you hear an oar knock three times, that's how we told the teacher we were coming."}};
+          "Take a seat on the landing. Listen. If you hear an oar knock three times, that's how we told the teacher we were coming."},
+[CLASS_EXIT] = {SCHOOLROOM,0,-6.71f,0xffdf92,"Out to Willowwood",""},
+[LARK_SLATE] = {SCHOOLROOM,-5.68f,2.8f,0x94e7d1,"Miss Lark's blackboard",""},
+[ROSE_GLASS] = {SCHOOLROOM,0,6.23f,0xffc668,"The eighth window",""},
+[CLASS_PANTRY] = {SCHOOLROOM,5.38f,2.8f,0xd09d73,"The parcel cupboard",""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY};

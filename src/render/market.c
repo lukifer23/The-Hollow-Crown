@@ -157,7 +157,7 @@ void drawShop(Game *g) {
 void pantryPanel(Game *g) {
     panel(24, 18, 592, 445);
     icon(48, 39, 31, I_HOME, GOLD);
-    label(98, 36, 1, GOLD, "Cottage pantry");
+    label(98, 36, 1, GOLD, "%s", g->p.area == SCHOOLROOM ? "Parcel cupboard" : "Cottage pantry");
     label(51, 85, 0, MUTED, "<   Change direction   >");
     for (int i = 0; i < 2; i++) {
         int x = 310 + 131 * i;

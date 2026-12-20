@@ -24,6 +24,12 @@ const char *familyGreeting(const Game *g, int site) {
                        : "The flame bends east. I held a scrap of glass up to it. I could see "
                          "warm windows in a city of trees.";
         if (beside(at, SHAREHOUSE)) {
+            if (p->lark & EIGHTH_LIGHT)
+                return "Eight lights! Grandad used to count up to seven, then turn round and "
+                       "count the dark window under his breath.";
+            if (p->lark & CHALK_MAP)
+                return "I saw the bird on the board! Grandad says there's another on the "
+                       "old boat. He used it as a step.";
             if (schoolGlass(p))
                 return "Grandad tied the light up for us. Pick our patches in Friends to change "
                        "the colors. We set one aside for your cottage, too.";
@@ -38,6 +44,12 @@ const char *familyGreeting(const Game *g, int site) {
         return "See the blue thread? One end at the wagon, the other on the school door. "
                "In between, a knot for every tree.";
     }
+    if ((p->lark & EIGHTH_LIGHT) && beside(at, SHAREHOUSE))
+        return "She called out our seven names. When we called hers she laughed so hard her "
+               "glasses slipped right off. Nell caught them.";
+    if ((p->lark & KEEL_PRINT) && beside(at, BARGE))
+        return "Teacher said the bird was the postman. Up and down the river, school to home, "
+               "even when the water went away.";
     if (beside(at, BARGE))
         return "The shortest oar was mine. The longest was Nell's, so she could poke the bottom "
                "and warn us before we ran aground.";
@@ -85,7 +97,7 @@ enum { OWL_LIGHT = (19 * 60 + 30 - 6 * 60) * MINUTE_TICKS };
 const char *windowSeat(const Save *p, int mark) {
     if (mark != SHAREHOUSE || p->area != FIELD || !schoolGlass(p))
         return NULL;
-    return p->clock < OWL_LIGHT ? "Y   Wait on the steps to dusk" : "Y   Wait on the steps to dawn";
+    return p->clock < OWL_LIGHT ? "Y   Wait for dusk" : "Y   Wait for dawn";
 }
 
 void waitOnSteps(Game *g) {
