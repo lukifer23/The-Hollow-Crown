@@ -292,9 +292,19 @@ const char *villageRequest(Game *g, int site) {
     if (site == SAGE && (p->histories || p->tracked == Q_SCORE))
         return "Each wing under the tower holds a clue. One beside a water wheel. One by the door "
                "to the archive.";
-    if (site == GUARD && p->tracked == Q_ROAD)
+    if (site == GUARD && p->tracked == Q_ROAD) {
+        if (p->tales & LETTER)
+            return p->cleared & 1
+                       ? "Veil's thread! There's still a glasswing on the north bank. "
+                         "Come back when our last signal stops flashing."
+                       : "Veil's thread! That millstone imp still thinks it's on patrol. "
+                         "Look beside the old chest on the north bank.";
+        if (p->flags & FOUND)
+            return "You found a note? Veil wears just that shade of silver. "
+                   "Try the road beyond the north bridge.";
         return "Look for the chest northwest of here. If you find a note, take it to the traveler "
                "by the old road.";
+    }
     const char *road = lostRoadDialogue(g, site);
     return road ? road : sites[site].line;
 }

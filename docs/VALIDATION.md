@@ -838,7 +838,7 @@ The median and upper percentiles recovered. The mean still costs 0.66 ms above t
 | postmark menu | 390 | 18.194 | 36.293 | 37.109 | 37.178 |  | | |
 | postmark transition | 58 | 18.648 | 53.533 | 54.606 | 54.606 |  | | |
 
-The standard staging file for 0.43 was 2,721,639 bytes. For 0.43.1 the new option reused all 30 recordings and transferred 574,808 bytes. Local reconstruction also failed safely with a wrong executable, a missing or corrupt recording and existing output. The 0.42 game and verified save copy remain in the two `.pre-0431` locations. Postmark on installed 0.43.1 tried both drawings and reloaded the second choice with 34 coins and 105 XP. All four runs used disposable profiles. Verified the live app manifest, launcher script and running menu, removed the test files, synced and closed USB. These measurements used scripted controls. Hand feel and speaker balance still need a person.
+The standard staging file for 0.43 was 2,721,639 bytes. For 0.43.1 the new option reused all 30 recordings and transferred 574,808 bytes. Local reconstruction also failed safely with a wrong executable, a missing or corrupt recording and existing output. The 0.42 game and verified save copy remain in the two `.pre-0431` locations. Postmark on installed 0.43.1 sent the green drawing and reloaded it with 34 coins and 105 XP. All four runs used disposable profiles. Verified the live app manifest, launcher script and running menu, removed the test files, synced and closed USB. These measurements used scripted controls. Hand feel and speaker balance still need a person.
 
 ## 0.44 · The Eighth Window
 
@@ -862,3 +862,25 @@ Desktop 480×360, two host CPUs (0,2), offscreen and synchronized GPU completion
 | [visitors](../benchmarks/desktop/0.44-visitors-480.csv.gz) play | 5,984 | 0.212 | 0.361 | 0.434 | 2.155 | 102.80 | 150,936 | 0.097 |
 | visitors menu | 747 | 0.201 | 0.337 | 0.456 | 0.817 |  | | |
 | visitors transition | 96 | 0.279 | 0.487 | 0.569 | 0.569 |  | | |
+
+## 0.45 · Finding your way
+
+20 December · Linux. `./build.sh test` produced 467 PASS records including sanitizers and graphics. `./build.sh emulate` produced 176 under QEMU ARM. These totals include repeated routes, save migrations and runs in new processes. All 46 visibility frames matched full geometry. The hard-float package and all files passed verification. The executable SHA-256 is `d42dfbef47976ecba4f7d60ac3241bf9b22d7029bdaf24b68bc5b7ae81a681ae`. Reconstruction from 0.43.1 reused 28 unchanged command traces. The save writer stays at 24, with migrations from 1–23 and the storage fault tests.
+
+* The Postmark replay sends the green picture, opens the list from the reply, steps away, reads the same reply and reloads. It tests two completed pages, a named pin on the map of a completed story, the return through two arches and the list near Orrin. XP remains 105 and coins 34. Glide covers both pictures.
+* Lark opens a list with one new discovery and three earlier IDs hidden. The 71,032-tick Odyssey follows one character through [all nineteen stories](shots/completeList.png), checks the empty filters and reloads with both fires, 1,185 XP and 191 coins. At save requests and journal opens the controller tests compare preview distances with actual destinations on a copy of the game outside the mail course.
+* Checked 64 arrivals at Orrin, 256 combinations of lamp progress, supplies and picked flowers, and four orders of resolving the patrol threats. Orrin remembers the unclaimed cottage, Len asks for the next missing part and Fen remembers the open chest. Reviewed Fox’s reply, the letterbox, the list reached from each caller, the checks at the end, the pinned lamp, the early school page and the nearby destinations at 640×480.
+
+Desktop with GPU sync and CPUs 0 and 2. Times in ms. First frame separate. The Linux driver and memory footprint differ from the console.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [postmark](../benchmarks/desktop/0.45-postmark-480.csv.gz) play | 5,406 | 0.230 | 0.314 | 0.401 | 2.469 | 131.49 | 150,436 | 0.197 |
+| postmark menu | 394 | 0.249 | 0.327 | 0.391 | 0.447 |  | | |
+| postmark transition | 74 | 0.281 | 0.556 | 1.035 | 1.035 |  | | |
+| [lark](../benchmarks/desktop/0.45-lark-480.csv.gz) play | 5,569 | 0.199 | 0.337 | 0.449 | 2.223 | 102.49 | 148,016 | 0.099 |
+| lark menu | 422 | 0.110 | 0.247 | 0.269 | 2.062 |  | | |
+| lark transition | 44 | 0.244 | 0.522 | 0.597 | 0.597 |  | | |
+| [odyssey](../benchmarks/desktop/0.45-odyssey-480.csv.gz) play | 30,924 | 0.252 | 0.443 | 0.520 | 2.442 | 100.12 | 154,844 | 0.172 |
+| odyssey menu | 4,070 | 0.202 | 0.324 | 0.398 | 2.221 |  | | |
+| odyssey transition | 521 | 0.276 | 0.480 | 0.584 | 1.014 |  | | |

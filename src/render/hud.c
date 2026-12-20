@@ -215,7 +215,8 @@ static void hudPlay(Game *g) {
         if (where)
             snprintf(visitLine, sizeof visitLine, "%s  /  %s", q->goal, where);
         label(210, 18, 0, CREAM, "%s",
-              where && textWidth(visitLine, 0) <= 303 ? visitLine : q->goal);
+              where && textWidth(visitLine, 0) <= 303 ? visitLine
+              : q->site == -4 ? mapGoal(g) : q->goal);
         Point pt;
         float d;
         if (guideTurn(g, &pt, &d)) {
@@ -420,6 +421,9 @@ void hud(Game *g) {
     case ALBUM:
         albumPanel(g);
         break;
+    case CONTENTS:
+        contentsPanel(g);
+        break;
     case ROSE_WINDOW:
         rosePanel(g);
         break;
@@ -472,7 +476,11 @@ void hud(Game *g) {
         icon(41, 302, 28, I_SUN, GOLD);
         label(80, 298, 1, GOLD, "%s", sites[g->dialog].name);
         paragraph(g->msg, 40, 344, 560, CREAM);
-        if (memoryIndex(g->dialog) >= 0)
+        if (g->dialog == FOX_PERCH && p.skyInk) {
+            icon(396, 302, 27, I_CHECK, TEAL);
+            label(429, 303, 0, TEAL, "Quest complete");
+            label(43, 444, 0, TEAL, "X   Quest list");
+        } else if (memoryIndex(g->dialog) >= 0)
             label(43, 444, 0, TEAL, "X   Stories");
         if (g->dialog == WICK && p.secondFire)
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
@@ -492,7 +500,8 @@ void hud(Game *g) {
             label(533, 444, 0, TEAL, "A  OK");
         break;
     case PAUSE: {
-        panel(131, 78, 378, 322);
+        panel(131, 78, 378, 360);
+        label(-320, 395, 0, TEAL, "X   Quest list");
         label(-320, 96, 1, GOLD, "%s", places[p.area].name);
         const char *items[] = {"Resume",   "Field notes",      "Save now",
                                "Settings", "Controller check", "Save and return to title"};

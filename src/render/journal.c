@@ -3,17 +3,25 @@
 #include "memories.h"
 
 static void disc(int x, int y, int r, Color c);
-static void quests(Game *g) {
-    Save *p = &g->p;
+int questIcon(int id) {
     static const int symbols[] = {I_BELL, I_LAMP, I_BOOK,   I_SHIELD, I_LEAF,
                                   I_PAW,  I_SUN,  I_CROWN,  I_SPARK,  I_SHIELD,
                                   I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK, I_LAMP, I_SUN};
+    _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
+    return symbols[id];
+}
+
+const char *questRegion(int id) {
     static const char *const names[] = {
         "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
         "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks", "Seven sails", "Willowwood"};
-    _Static_assert(COUNT(names) == QUEST_COUNT && COUNT(symbols) == QUEST_COUNT,
-                   "One icon and label per quest");
+    _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
+    return names[id];
+}
+
+static void quests(Game *g) {
+    Save *p = &g->p;
     int slot = journalRow(p, g->row);
     int first = (slot / 2) * 2, count = journalCount(p);
     for (int j = first; j < first + 2 && j < count; j++) {
@@ -22,8 +30,8 @@ static void quests(Game *g) {
         bool done = completed(p, i);
         bool hot = g->row == i;
         rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
-        icon(x + 10, 102, 28, done ? I_CHECK : symbols[i], done ? TEAL : GOLD);
-        label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", names[i]);
+        icon(x + 10, 102, 28, done ? I_CHECK : questIcon(i), done ? TEAL : GOLD);
+        label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", questRegion(i));
         if (p->tracked == i && !done)
             icon(x + 231, 104, 22, I_PIN, TEAL);
     }
@@ -35,6 +43,7 @@ static void quests(Game *g) {
         label(87, 193, 0, TEAL, "Quest complete");
     } else
         label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
+    label(470, 193, 0, MUTED, "R2 / C   List");
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
     const char *rumor=done && nextQuest(p,g->row)<0 ? loosePage(p) : NULL;
     if (g->hint==2 && rumor) {
@@ -339,8 +348,9 @@ static void valleyMap(Game *g) {
         label(383, 96, 0, GOLD, "%s", l->name);
         paragraph(l->description, 383, 149, 215, CREAM);
     } else {
-        label(383, 96, 0, GOLD, completed(p,p->tracked)?"Finished":"Quest route");
-        paragraph(questStep(g, p->tracked)->goal, 383, 149, 215, CREAM);
+        label(383, 96, 0, GOLD, g->pin ? "Pinned route"
+                                          : completed(p,p->tracked) ? "Finished" : "Quest route");
+        paragraph(mapGoal(g), 383, 149, 215, CREAM);
         Point pt;
         if (outside(p->area) && destination(g,&pt)) {
             if (p->area!=FIELD || dist(pt.x,pt.z-25)<61)
@@ -357,8 +367,7 @@ static void valleyMap(Game *g) {
     label(383, 368, 0, CREAM, "Browse places");
     label(-320, 420, 0, CREAM, "%s",
           selected >= 0 ? "A   Mark this place        B   Journal"
-                        : completed(p, p->tracked) ? "A   Explore        B   Journal"
-                                                    : "A   Follow quest        B   Journal");
+                        : mapAction(g));
 }
 
 static void disc(int x, int y, int r, Color c) {

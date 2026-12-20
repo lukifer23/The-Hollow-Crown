@@ -308,6 +308,12 @@ const char *questStory(const Game *g, int quest) {
         return "Three lambs wandered into the hills at dawn. All came back trembling. The shepherd "
                "needs a starbloom to settle them.";
     }
+    if ((p->flags & PAID) && !(p->flags & DEED))
+        return p->flags & COMPANION
+                   ? "Cinder chose the road. Orrin left a key for us in the blue-roofed cottage. "
+                     "One step through that door and we're home."
+                   : "Cinder chose the belfry. Orrin left me a key in the blue-roofed cottage. "
+                     "I'll hear them sing from my own doorstep.";
     if (p->flags & PAID)
         return p->flags & COMPANION ? "Cinder chose the road. Every time the hatchling sings, the "
                                       "bell in Brindlewick answers."
@@ -344,14 +350,14 @@ const char *questStory(const Game *g, int quest) {
            "rang all by itself.";
 }
 
-static bool locate(const Game *g, Point *to, bool crossing) {
+static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bool preview) {
     const Save *p = &g->p;
     if (p->area == KITE_SEA) {
         SkyPoint at = perches[g->flight.goal].sky;
         *to = (Point){at.x, at.z};
         return true;
     }
-    int id = goal(g)->site;
+    int id = task->site;
     if (id == CLASS_TARGET && p->area == FIELD) {
         int mark = classLead(p);
         const Waymark *m = waymarks + mark;
@@ -364,6 +370,9 @@ static bool locate(const Game *g, Point *to, bool crossing) {
         if(crossing) guideCrossing(p,to);
         return true;
     }
+    if (id == -4 && (g->pin == 0 || g->pin > nlandmarks || g->pin < -NMARKS ||
+                     (g->pin < 0 && p->area != FIELD)))
+        return false;
     if ((id == ROAD_TARGET || (id == -4 && g->pin<0)) && p->area==FIELD) {
         const Waymark *m=waymarks+(id==ROAD_TARGET ? roadLead(p) : -g->pin-1);
         *to=(Point){m->x,m->z};
@@ -385,7 +394,9 @@ static bool locate(const Game *g, Point *to, bool crossing) {
         return true;
     }
     if (id == WILD_TARGET) {
-        *to = animalLead(g);
+        if (preview && unseenKind(p) >= IVI_PAGES)
+            return false;
+        *to = preview ? animalTrail(g, unseenKind(p)) : animalLead(g);
         return true;
     }
     if (id == -10)
@@ -426,7 +437,7 @@ static bool locate(const Game *g, Point *to, bool crossing) {
         }
         if ((unsigned)id >= SITES)
             return false;
-        Site site=goal(g)->site==-4 ? sites[id] : liveSite(g,id);
+        Site site=task->site==-4 ? sites[id] : liveSite(g,id);
         *to = (Point){site.x,site.z};
     }
     if (!crossing) return true;
@@ -466,8 +477,21 @@ static bool locate(const Game *g, Point *to, bool crossing) {
 
 // Keep the simple crossing hints for special traversal and as a fallback
 // if there is no walking route from the player's current position.
-bool waypoint(const Game *g,Point *to) { return locate(g,to,true); }
-bool destination(const Game *g,Point *to) { return locate(g,to,false); }
+bool waypoint(const Game *g,Point *to) { return locate(g,to,true,goal(g),false); }
+bool destination(const Game *g,Point *to) { return locate(g,to,false,goal(g),false); }
+
+// In the contents the player can compare stories before making a choice.
+// Bypass any active pin, avoid crossing an arch, and leave route state alone.
+int questMetres(const Game *g, int id) {
+    const Save *p = &g->p;
+    if (!outside(p->area) || completed(p,id))
+        return -1;
+    const Task *task = questStep(g,id);
+    Point to;
+    if (gateAt(task->site) || !locate(g,&to,false,task,true))
+        return -1;
+    return (int)roundf(dist(to.x-p->x,to.z-p->z));
+}
 
 int discovered(const Save *p) {
     int count = 0;
@@ -487,6 +511,10 @@ void journalInput(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (h & SELECT) {
         g->page = PLAY;
+        return;
+    }
+    if (g->page == BOOK && g->bookTab == QUESTS && (h & SHOT) && !(h & B)) {
+        openContents(g);
         return;
     }
     int d = !!(h & DOWN) - !!(h & UP);
@@ -634,7 +662,8 @@ void journalInput(Game *g, Cmd c) {
             g->row = g->p.area == KITE_SEA ? g->flight.goal : 0;
         } else if (h & X) {
             g->page = PLAY;
-            note(g, "Following this quest");
+            note(g, runningCourse(g->p.riding) && g->row != Q_RIDE
+                        ? "Following after Rowan's run" : "Following this quest");
         }
     } else if (g->bookTab == SKILLS && (h & Y) && keepsakes(&g->p)) {
         openKeepsakes(g);

@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.44 · The Eighth Window**
+**Preview 0.45 · Finding your way**
+
+If Fox kept your picture, the letter arrived. Press **X** by the reply to see your quest list. Try **Here** to find something close by. You can read a hint without moving your pin, or press **X** on an open story to follow it.
+
+![Nearby stories on the way home from the letterbox](docs/shots/nearTasks.png)
+
+[Finding a quest](docs/TRAVELERS_GUIDE.md#finding-a-quest) · [Reading Fox’s reply](docs/shots/deliveredBox.png) · [What the replays check](docs/VALIDATION.md#045--finding-your-way)
+
+**The Eighth Window · 0.44**
 
 Seven pairs of shoes in a stranded school boat. Seven books open on desks across the river. And an eighth lamp, high above the door. Someone always stayed behind to count the children.
 
@@ -265,7 +273,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Plan your trip
 
-Use Left and Right in the journal to switch between quests, pack, skills, outfits and friends. Choose a quest with Up or Down. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare it on your traveler. X opens the move guide and A equips the weapon. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
+Use Left and Right in the journal to switch between quests, pack, skills, outfits and friends. Choose a quest with Up or Down. R2 (C) on a quest page opens the list. You can also use X from Pause. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare it on your traveler. X opens the move guide and A equips the weapon. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
 
 Choose **Outfits** to try on Feather Guard mail, Windmere Post leathers, Glassbinder robes, Stormweave and Patchwork. Press Y to turn around, X to zoom and A to wear the set or follow the quest that earns it. These clothes change how you move, guard and use weapons. [See the outfit guide](docs/TRAVELERS_GUIDE.md#outfits).
 
@@ -362,7 +370,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.44 writes format 24 and loads earlier profiles through format 23. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.45 writes format 24 and loads earlier profiles through format 23. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

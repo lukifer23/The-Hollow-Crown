@@ -36,8 +36,8 @@ static const Chapter correspondence[] = {
      {0, -1, "Fox wrote back"},
      "A little note came back. Fox saw your picture of the sky and drew a new pattern for your "
      "wings.",
-     "Try another drawing in the fox's letterbox. The light on your Leafwing will change to "
-     "match."}};
+     "Fox got your picture. Changing it at the letterbox just changes your wing color. "
+     "Use the quest list to choose where to go next."}};
 
 const Chapter *petalChapter(const Save *p) {
     if (!p->secondFire)
@@ -132,7 +132,7 @@ void writeLetter(Game *g, Cmd c) {
         g->dialog = FOX_PERCH;
         g->speaking = 0;
         snprintf(g->msg, sizeof g->msg, "%s    %s", foxAnswer(p->skyInk),
-                 first ? "Fox's stitch   +25 XP"
+                 first ? "Delivered   +25 XP"
                  : same ? "Fox kept your picture."
                         : "A new color for Leafwing.");
     }

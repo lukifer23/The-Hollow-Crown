@@ -77,11 +77,11 @@ sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
-Lark runs 6,032 frames from the village through the school and the washed lane. Check the blue bird and its brass key, the doorway behind Jory and the moving rings. A partial solution survives Continue. Expect 36 XP, one tea in the cupboard, one in the pack and the bell story untouched.
+Lark runs 6,036 frames in 0.45 and 6,032 in 0.44 from the village through the school and the washed lane. Check the blue bird and its brass key, the doorway behind Jory and the moving rings. A partial solution survives Continue. Expect 36 XP, one tea in the cupboard, one in the pack and the bell story untouched.
 
 Visitors runs 6,828 command pairs. It meets Orla and returns across the arch to find Eda and Jory. Verify the blue wagon during Eda's greeting, both readings at the school, the Patchwork coat, 31 XP and one sunrise on reload. The guest list never needs real player data.
 
-Odyssey runs 35,492 frames from 0.44. Through 0.43.1 it ends at the river after 32,714 frames. Allow at least ten minutes on the handheld. One traveler follows Fox before meeting Orrin, lights the first fire after the second, claims the crown, returns to Ivi, finds the hidden leads and takes the last boat's rubbing to Willowwood. Verify 1,185 XP, 191 coins, green ink, both fires, Gannet water, seven boat lights and all nineteen journal stories on Continue. Through 0.43.1 expect 1,149 XP and eighteen stories. Use a disposable profile and keep the console attached until the launcher returns and transfers finish.
+Odyssey runs 35,516 frames in 0.45 and 35,492 in 0.44. Through 0.43.1 it ends at the river after 32,714 frames. Allow at least ten minutes on the handheld. One traveler follows Fox before meeting Orrin, lights the first fire after the second, claims the crown, returns to Ivi, finds the hidden leads and takes the last boat's rubbing to Willowwood. Verify 1,185 XP, 191 coins, green ink, both fires, Gannet water, seven boat lights and all nineteen journal stories on Continue. Through 0.43.1 expect 1,149 XP and eighteen stories. Use a disposable profile and keep the console attached until the launcher returns and transfers finish.
 
 Naturalist uses 10,720 ticks. Start at Brindlewick, find three species, listen for three replies and return to the window twice. Expect 36 XP, five Crafting points and an owl lamp after Continue. The four original pages stay empty. For a manual check use the speakers, L1 and Y at Ivi. Watch for slow frames on the climb and over the first trees in Willowwood.
 
@@ -89,7 +89,7 @@ Detour uses 9,630 ticks. Twice turn away while the next landscape is being prepa
 
 Homestead uses 21,502 ticks. It checks the farm ending, gathering, the paper boats, a free change, Veil, Reed, the tower, the cottage and a final reload. In a manual test check the far-bank reply at the end of the seven notes and use X at the loom. Keep the music and effects sliders distinct.
 
-The postmark run follows the guide from spawn through two arches, all four windows, three petals and Fox's reply. It returns to the bell and verifies the saved drawing, both stories' rewards and the current quest. During a manual test, enter the lily from the side, tap Up, wait for the short turn and hold forward and Y. Confirm the gold needle is legible on the panel.
+In 0.45 Postmark runs 5,875 frames. Check X during the reply, the completed label on a return visit, R2 in the journal, a pinned lamp and X from Pause. Verify 105 XP and 34 coins after the restart. The postmark run follows the guide from spawn through two arches, all four windows, three petals and Fox's reply. It returns to the bell and verifies the saved drawing, both stories' rewards and the current quest. During a manual test, enter the lily from the side, tap Up, wait for the short turn and hold forward and Y. Confirm the gold needle is legible on the panel.
 
 The kestrel run earns the Leafwing, returns to Talla for Sunsteel and the 15-coin upgrade, dives in first person at the bridge and lands an enhanced cut on the hound. It continues with 27 coins and 120 XP. For physical testing, tap Y then X near the apex, hold Y and add X, then check L1 and B after contact. Check the gold and blue inlay in both camera modes.
 

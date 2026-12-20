@@ -7,6 +7,29 @@ void checkDirections(const Game *here) {
         return;
     Game view = *here;
     const Save *p = &view.p;
+    view.page = PAUSE;
+    openContents(&view);
+    const QuestList *list = &view.index;
+    assert(list->count == journalCount(p) && list->ids[list->cursor] == p->tracked);
+    for (int j = 0; j < list->count; ++j)
+        assert(list->ids[j] == journalId(p, j));
+    assert(list->totals[LIST_DONE] + list->totals[LIST_OPEN] == list->count);
+    assert(list->totals[LIST_HERE] <= list->totals[LIST_OPEN]);
+    for (int n = 0; n < LIST_FILTERS; ++n) {
+        browseContents(&view, (Cmd){.hit = RIGHT});
+        assert(list->count > 0 && list->count == list->totals[list->filter]);
+        for (int i = 0; i < list->count; ++i) {
+            int id = list->ids[i];
+            if (list->filter == LIST_HERE) {
+                assert(!completed(p,id) && list->metres[id] >= 0);
+                if (i)
+                    assert(list->metres[list->ids[i-1]] <= list->metres[id]);
+            } else if (list->filter != LIST_ALL)
+                assert(completed(p,id) == (list->filter == LIST_DONE));
+        }
+    }
+    browseContents(&view, (Cmd){.hit = B});
+    assert(view.pin == here->pin && view.p.tracked == here->p.tracked && view.page == PAUSE);
     for (int id = 0; id < QUEST_COUNT; ++id) {
         trackQuest(&view, id);
         const Task *task = questStep(&view, id);
@@ -30,6 +53,18 @@ void checkDirections(const Game *here) {
         }
         if (guided)
             assert(isfinite(pt.x) && isfinite(pt.z));
+        // The list ignores pins. Its distances must match the actual destination once followed.
+        if (journalRow(p,id) >= 0) {
+            int metres = -1;
+            if (outside(p->area) && !completed(p,id) && !gateAt(task->site) &&
+                destination(&view, &pt))
+                metres = (int)roundf(dist(pt.x-p->x,pt.z-p->z));
+            if (list->metres[id] != metres) {
+                fprintf(stderr,"%s in %s list distance %d, travel %d\n",
+                        questTitle(id),places[p->area].name,list->metres[id],metres);
+                assert(0);
+            }
+        }
     }
 }
 
@@ -79,6 +114,12 @@ static void orrin(void) {
         step(&s, (Cmd){.hit = B, .held = B});
         step(&s, (Cmd){.hit = A, .held = A});
         assert(s.p.gold == paid && s.p.xp == points && valid(&s.p));
+        if (eligible) {
+            assert(strstr(s.msg, "cottage") && strstr(questStory(&s, Q_BELL), "key"));
+            interact(&s, COTTAGE);
+            assert(s.p.area == HOME && completed(&s.p,Q_BELL));
+            assert(!strstr(questStory(&s, Q_BELL), "key"));
+        }
     }
 }
 
@@ -103,6 +144,13 @@ static void blossom(void) {
                                         : SHEPHERD;
                 assert(goal(&s)->site == want);
                 assert(needsDawn(&p) == (want == INNKEEPER));
+                if (stage) {
+                    interact(&s, SHEPHERD);
+                    const char *reminder = stage == 1 ? "rabbit"
+                                            : stage == 3 ? "bell"
+                                            : want == INNKEEPER ? "Marn" : "lantern";
+                    assert(strstr(s.msg, reminder) && s.p.herbs == herbs && !s.p.gold);
+                }
                 if (want == -3) {
                     Point t;
                     assert(waypoint(&s, &t));
@@ -201,7 +249,7 @@ static void foxSideTrip(void) {
             }
         }
     }
-    puts("PASS 16 other stories with and without pins through Fox's petals, both replies and map");
+    puts("PASS 17 other stories with and without pins through Fox's petals, both replies and map");
 }
 
 // The register itself identifies the town, even if the mill came first.
@@ -236,7 +284,31 @@ static void beforeTheMilestone(void) {
     }
     puts("PASS school first at both entrances, Veil and patrol rewards, Fox with 16 window patterns");
 }
+static void patrolOrder(void) {
+    for (int threats=0; threats < 4; ++threats) {
+        Game t={.p={.hp=100,.tracked=Q_ROAD,.weapon=SWORD,.flags=ARMED,.cleared=threats}};
+        interact(&t,GUARD);
+        assert(strstr(t.msg,"chest") && !t.p.xp);
+        t.p.flags |= FOUND;
+        interact(&t,GUARD);
+        assert(strstr(t.msg,"Veil") && !t.p.xp);
+        interact(&t,STRANGER);
+        assert((t.p.tales&LETTER) && t.p.xp==10);
+        interact(&t,GUARD);
+        if (threats != 3) {
+            assert(strstr(t.msg,(threats&1)?"glasswing":"millstone") && t.p.xp==10);
+            t.p.cleared=3;
+            interact(&t,GUARD);
+        }
+        assert(completed(&t.p,Q_ROAD) && t.p.gold==16 && t.p.xp==40);
+        interact(&t,GUARD);
+        assert(t.p.gold==16 && t.p.xp==40);
+    }
+    puts("PASS patrol chest, Veil, four threat orders and Fen's thread");
+}
+
 void consistencyChecks(void) {
+    patrolOrder();
     beforeTheMilestone();
     orrin();
     blossom();

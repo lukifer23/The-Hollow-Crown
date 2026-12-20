@@ -1,0 +1,105 @@
+#include "game.h"
+
+// The displayed route may be a detour. Read the pin that owns the needle,
+// including on the map of a completed story.
+const char *mapGoal(const Game *g) {
+    const Task *t = goal(g);
+    if (t->site == -4) {
+        if (g->pin > 0 && g->pin <= nlandmarks)
+            return landmarks[g->pin - 1].name;
+        if (g->pin < 0 && g->pin >= -NMARKS)
+            return waymarks[-1 - g->pin].name;
+    }
+    return t->goal;
+}
+
+const char *mapAction(const Game *g) {
+    if (g->pin)
+        return "A   Clear pin         B   Journal";
+    return completed(&g->p, g->p.tracked) ? "A   Explore        B   Journal"
+                                          : "A   Follow quest        B   Journal";
+}
+
+static bool matches(const QuestList *list, int filter, int id) {
+    bool done = list->complete & (1u << id);
+    switch (filter) {
+    case LIST_DONE:
+        return done;
+    case LIST_OPEN:
+        return !done;
+    case LIST_HERE:
+        return !done && list->metres[id] >= 0;
+    default:
+        return true;
+    }
+}
+
+static void filterList(Game *g, int chosen) {
+    QuestList *list = &g->index;
+    list->count = list->cursor = 0;
+    for (int row = 0; row < list->totals[LIST_ALL]; ++row) {
+        int id = journalId(&g->p, row);
+        if (!matches(list, list->filter, id))
+            continue;
+        int i = list->count++;
+        // Keep the order of the book except when comparing local distances.
+        if (list->filter == LIST_HERE)
+            while (i > 0 && list->metres[list->ids[i - 1]] > list->metres[id]) {
+                list->ids[i] = list->ids[i - 1];
+                --i;
+            }
+        list->ids[i] = id;
+    }
+    for (int k = 0; k < list->count; ++k)
+        if (list->ids[k] == chosen)
+            list->cursor = k;
+}
+
+void openContents(Game *g) {
+    QuestList *list = &g->index;
+    int id = g->page == TALK ? Q_PETALS : g->page == BOOK ? g->row : g->p.tracked;
+    *list = (QuestList){.from = g->page, .focus = g->row, .complete = finishedStories(&g->p)};
+    for (int row = 0; row < journalCount(&g->p); ++row) {
+        int story = journalId(&g->p, row);
+        list->metres[story] = questMetres(g, story);
+        for (int k = 0; k < LIST_FILTERS; ++k)
+            list->totals[k] += matches(list, k, story);
+    }
+    filterList(g, id);
+    g->page = CONTENTS;
+    g->sound = RUSTLE;
+}
+
+void browseContents(Game *g, Cmd c) {
+    QuestList *list = &g->index;
+    unsigned h = c.hit;
+    if (h & (B | SHOT | START | SELECT)) {
+        g->page = h & SELECT ? PLAY : list->from;
+        g->row = list->focus;
+        return;
+    }
+    int id = list->ids[list->cursor];
+    if (h & (LEFT | RIGHT | L | R)) {
+        int dir = h & (LEFT | L) ? -1 : 1;
+        do {
+            list->filter = (list->filter + LIST_FILTERS + dir) % LIST_FILTERS;
+        } while (!list->totals[list->filter]);
+        filterList(g, list->filter == LIST_HERE ? -1 : id);
+        g->sound = RUSTLE;
+    } else if (h & (UP | DOWN)) {
+        list->cursor = (list->cursor + list->count + (h & UP ? -1 : 1)) % list->count;
+    } else if ((h & X) && !completed(&g->p, id)) {
+        // Same explicit change of destination as X on the individual page.
+        g->page = BOOK;
+        g->bookTab = QUESTS;
+        g->row = id;
+        g->hint = 0;
+        journalInput(g, (Cmd){.hit = X});
+    } else if (h & (A | Y)) {
+        g->page = BOOK;
+        g->bookTab = QUESTS;
+        g->row = id;
+        g->hint = !!(h & Y);
+        g->notice = 0;
+    }
+}

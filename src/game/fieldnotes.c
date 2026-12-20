@@ -19,10 +19,11 @@ const Task *fieldVisit(const Game *g, int k) {
 }
 
 Point animalLead(const Game *g) {
-    const Save *p = &g->p;
     int target = fieldPin(g);
-    if (target < 0)
-        target = unseenKind(p);
+    return animalTrail(g, target >= 0 ? target : unseenKind(&g->p));
+}
+Point animalTrail(const Game *g, int target) {
+    const Save *p = &g->p;
     Point at = {p->x, p->z};
     float best = 1e6f;
     // Distant guidance is to the habitat, close guidance to the animal.

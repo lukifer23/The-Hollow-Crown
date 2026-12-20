@@ -62,7 +62,7 @@ void regionMap(Game *g) {
         Point to;
         if(g->opt.guide && destination(g,&to)){
             icon(paperX(to.x)-14,paperY(to.z)-26,28,I_PIN,TEAL);
-            paragraph(questStep(g,p->tracked)->goal,391,73,218,GOLD);
+            paragraph(mapGoal(g),391,73,218,GOLD);
         } else paragraph(names[districtAt(p->x, p->z)], 391, 73, 218, GOLD);
         paragraph(
             roadOpen(p)
@@ -78,5 +78,5 @@ void regionMap(Game *g) {
     label(391, 391, 0, CREAM, "Up / Down    Browse");
     label(-320, 426, 0, GOLD, "%s",
           selected >= 0 ? "A   Mark this place          B   Journal"
-                        : "A   Follow quest          B   Journal");
+                        : mapAction(g));
 }

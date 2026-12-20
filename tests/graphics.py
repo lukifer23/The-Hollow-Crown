@@ -432,12 +432,19 @@ print("PASS low-resolution helm, flowing intake, both endings, Purl and the scho
 # when the shortcut and save notices appear at the same time.
 assert pixels_in(mill["paperMap"], (257,169,272,309), paper)>225
 assert pixels_in(mill["firstWater"],(18,341,303,377),paper)>520
-postmark=capture(("holdY","letterDone","lastLetter"),width=480,route="build/postmark.txt",
+postmark=capture(("holdY","letterDone","lastLetter","mailHome","deliveredBox","pinnedMap",
+                  "postList","nearTasks","doneList"),width=480,route="build/postmark.txt",
                  index="build/postmark-points.txt",verify=True,metrics=check_landscapes)
 assert pixels_in(postmark["holdY"],(521,12,551,46),teal)>95
 assert pixels_in(postmark["letterDone"],(49,180,272,225),teal)>320
 assert pixels_in(postmark["lastLetter"],(132,166,300,256),paper)>520
-print("PASS guided Fox journey, needle, completed page, lock detour and separate reward")
+assert pixels_in(postmark["mailHome"],(392,294,595,330),teal)>680
+assert pixels_in(postmark["deliveredBox"],(44,82,580,111),teal)>820
+assert pixels_in(postmark["pinnedMap"],(382,96,604,177),paper)>310
+assert pixels_in(postmark["postList"],(91,364,415,390),paper)>660
+assert pixels_in(postmark["doneList"],(48,124,82,188),teal)>145
+assert pixels_in(postmark["nearTasks"],(510,120,585,338),teal)>730
+print("PASS guided Fox journey, reply, checks, chosen map pin, return and local quest list")
 arches=capture(("orchardArch","summitArch","bellArch","fallsArch","wickArch","notLost"),
                width=480,route="build/detour.txt",index="build/detour-points.txt",verify=True,
                metrics=lambda rows: check_landscapes(rows,True))

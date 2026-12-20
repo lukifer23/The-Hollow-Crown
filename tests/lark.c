@@ -46,6 +46,16 @@ void larkWalk(void) {
     assert(journalRow(&g.p, Q_WINDOW) == Q_VANISHED && journalCount(&g.p) == Q_VANISHED + 1);
     press(SELECT);
     mark("earlyClass");
+    press(SHOT);
+    assert(g.index.count == 16 && g.index.ids[g.index.cursor] == Q_WINDOW &&
+           !g.index.totals[LIST_HERE] && !g.index.totals[LIST_DONE]);
+    mark("looseList");
+    press(R);
+    assert(g.index.filter == LIST_OPEN);
+    press(R);
+    assert(g.index.filter == LIST_ALL);
+    press(A);
+    assert(g.page == BOOK && g.row == Q_WINDOW);
     press(DOWN);
     assert(g.row == Q_BELL);
     press(UP);
@@ -321,6 +331,15 @@ void graduation(void) {
     press(SELECT);
     assert(g.row == Q_WINDOW && journalCount(&g.p) == QUEST_COUNT);
     mark("wholeBook");
+    press(SHOT);
+    assert(g.index.totals[LIST_DONE] == QUEST_COUNT);
+    press(RIGHT);
+    assert(g.index.filter == LIST_DONE);
+    mark("completeList");
+    press(X);
+    assert(g.page == CONTENTS);
+    press(B);
+    assert(g.page == BOOK && g.row == Q_WINDOW);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
     mark("allNineteen");

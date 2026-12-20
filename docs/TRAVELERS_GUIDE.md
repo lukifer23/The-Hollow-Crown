@@ -45,6 +45,18 @@ Once you've helped Wick in Blackroot, ride or walk up the winding road. Dismount
 
 If you save over the river or a rooftop, the game remembers the last safe ground. Carry on flying after a manual save. When you load, your boots will be on land. With Sunsteel ready you can fold your wings and hold **X** on a high approach. Kestrel will wait for a low, clear landing. Let go to cancel the approach, then hold Y again to reopen the mantle.
 
+## Finding a quest
+
+**Start → X** opens the quest list anywhere you can pause. While reading a quest, **R2** or **C** opens it at that story. Try **X** when you hear back from Fox, too.
+
+* **Left / Right** changes the list. **All** follows the order in your book. **Open** shows unfinished adventures. **Here** sorts the next steps in your outdoor region by distance. **Done** reminds you what changed. Empty lists are dim and the arrows skip them.
+* **Up / Down** picks a story. **A** reads it. **Y** reads it with a hint. **B** backs out. Browsing keeps the quest you’re following and any pin on your map.
+* **X** on an open story follows it and clears the pin. You can return to the others whenever you like. While riding a mail circuit, follow the gold flags first or get off Rowan with **B**.
+* The meters measure a straight line. The trail may bend around a cliff or head for a bridge. If you have a pin, the map names its destination. **A** on the route clears the pin. **B** keeps it.
+* The list grows as you explore. If you finish every story you know, try **X** on a finished journal page. You may find a loose page with a clue.
+
+![Finding the next step back at the bell](shots/nearTasks.png)
+
 ## The Road That Vanished
 
 Find the little pillar on the fork south of Brindlewick. Or ask Veil about the old road, beyond the north bridge. **A** examines a place. **X** on a clue follows the investigation. You can put it down and carry on with another story. Select opens your journal. Look for **Old towpath** beside Letterbox.
@@ -440,7 +452,7 @@ Wick lends you a **Leafwing** when you bring him news of all four windows. Look 
 * The petals work in any order. Dismount first if you're riding Rowan. The arrow stays with the lily you're using until you leave that lane or collect its petal. Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
 * Missed one? Let go of **Y** to land or tap **B** to drop faster. A lily can lift you as many times as you like. If you run out of height above an obstacle, you land on the last safe patch.
 * At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Your first reply is worth 25 XP. Send a new picture any time to change your wings.
-* Already got Fox's picture or read “Fox has your drawing”? You finished the story. You can leave the forest. The letterbox stays open for a color change. You keep all three petals. The journal shows Fox's exact words. In **Skills → Y**, flip the envelope over to see the seal. Only the most recent reply is kept.
+* Did Fox keep your picture? **That means you finished the story.** The check shows your current wing color. Press **A** there to read the reply for free, or pick the other picture to change color. Press **X** at the reply to choose your next quest. You keep all three petals. The journal shows Fox's exact words. In **Skills → Y**, flip the envelope over to see the seal. Only the most recent reply is kept.
 * On a completed journal entry, **X** shows the next open quest. Read it, then **X** again to follow it, or **B** to explore on your own. To get back to Brindlewick from Blackroot, go west through the moss arch and continue west across Bellwater.
 
 ![Looking downhill after tapping Up on a wind lily](shots/lineUp.png)
@@ -449,7 +461,9 @@ Wick lends you a **Leafwing** when you bring him news of all four windows. Look 
 
 ![Completed page and next open quest](shots/foxComplete.png)
 
-![Fox's two pictures](shots/fox.png)
+![Choosing the first picture](shots/fox.png)
+
+![The return visit after Fox has written back](shots/deliveredBox.png)
 
 You can glide outdoors on foot, even away from Blackroot. On flat ground a jump gives you a short glide. Try a downhill run for a longer flight. With **Updraft** equipped, tap Y to jump and hold the second press to glide. On the keyboard use Space for Y and the Up arrow to face downhill.
 

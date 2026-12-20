@@ -175,7 +175,10 @@ void interact(Game *g, int i) {
         bool first = !(p->flags & HEARD);
         if (first)
             award(g, HEARD, 0, 5);
-        if (p->flags & PAID)
+        if ((p->flags & PAID) && !(p->flags & DEED))
+            line = "I left the key in the door. Look south of Talla's anvil for the blue roof. "
+                   "Step inside and that little cottage is yours.";
+        else if (p->flags & PAID)
             line = (p->flags & COMPANION)
                        ? "That little dragon sings in its sleep. Our bell answers every note."
                        : "Look up! Our little bell dragon keeps watch. No more cold nights.";
@@ -221,8 +224,21 @@ void interact(Game *g, int i) {
             line = "The blue flowers open at first light. Come sit by the kettle. I can wake you at dawn. No charge.";
         break;
     case SHEPHERD:
-        if (p->flags & FAVOR)
-            line = "The lambs have blue tongues now. But they sleep like stones!";
+        if (p->flags & BEACON)
+            line = "The lambs have blue tongues now. But they sleep like stones! "
+                   "Hear that hum? Reed's lamp is singing to the bell.";
+        else if (p->flags & REED)
+            line = p->herbs >= 2
+                       ? "Two blooms! Take those to the lantern west of Reed's burrow. "
+                         "I'll watch for the light from here."
+                       : p->picked == 15
+                             ? "No blooms left? Ask Marn to wake you at dawn. You'll need two "
+                               "to light the lantern west of Reed's burrow."
+                             : "Reed likes to watch the lamps. Take two starblooms to the "
+                               "lantern west of her burrow.";
+        else if (p->flags & FAVOR)
+            line = "The lambs are sleeping. Reed's still out there. Look for a rabbit with "
+                   "a brass collar just west of the fishing spot.";
         else if (p->herbs) {
             p->herbs--;
             award(g, FAVOR, 10, 20);
@@ -316,7 +332,9 @@ void interact(Game *g, int i) {
         return;
     case COTTAGE:
         if (!(p->flags & PAID))
-            line = "A brass keyhole, shaped like the village bell.";
+            line = (p->flags & HATCH)
+                       ? "The door is locked. Ask Orrin by the bell about this cottage."
+                       : "A brass keyhole, shaped like the village bell.";
         else {
             p->flags |= DEED;
             enter(g, HOME, 0, -1.19f);

@@ -148,6 +148,15 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == CONTENTS) {
+        browseContents(g, c);
+        return;
+    }
+    if ((h & X) && !(h & B) && (g->page == PAUSE ||
+        (g->page == TALK && g->dialog == FOX_PERCH && g->p.skyInk))) {
+        openContents(g);
+        return;
+    }
     if (g->page == ALBUM || (g->page == TALK && g->stories.mode)) {
         storyInput(g, h);
         return;

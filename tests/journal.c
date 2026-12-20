@@ -10,7 +10,43 @@ static void tap(Game *g, unsigned button) {
     step(g, (Cmd){0});
 }
 
+static void chooseQuest(void) {
+    Game v = {0};
+    resume(&v,(Save){.hp=100,.flags=ARMED,.weapon=BOW,.z=-2,.x=-2});
+    v.pin=nlandmarks+1+SHEPHERD;
+    tap(&v, START);
+    tap(&v, DOWN);
+    int paused=v.p.clock, pin=v.pin;
+    tap(&v, X);
+    assert(v.page==CONTENTS && v.index.cursor==0 && !v.index.totals[LIST_DONE]);
+    tap(&v, DOWN);
+    tap(&v, B);
+    assert(v.page==PAUSE && v.row==1 && v.pin==pin && v.p.clock==paused);
+    tap(&v, X);
+    tap(&v, DOWN);
+    tap(&v, Y);
+    assert(v.page==BOOK && v.row==Q_LAMP && v.hint && v.pin==pin && v.p.tracked==Q_BELL);
+    tap(&v, SHOT);
+    tap(&v, R);
+    tap(&v, A);
+    assert(v.row==Q_LAMP && !v.hint && v.pin==pin && v.p.clock==paused);
+    tap(&v, SHOT);
+    tap(&v, X);
+    assert(v.page==PLAY && v.p.tracked==Q_LAMP && !v.pin && v.save);
+    assert(v.p.hp==100 && !v.fight.conflict && !v.attack);
+    v.pin=-1;
+    assert(!strcmp(mapGoal(&v),waymarks[0].name));
+    assert(strstr(mapAction(&v),"Clear pin"));
+    tap(&v,SELECT);
+    tap(&v,SHOT);
+    tap(&v,UP);
+    tap(&v,SELECT);
+    assert(v.page==PLAY && v.p.tracked==Q_LAMP && v.pin==-1);
+    puts("PASS reading, hints, pin and pause restored, explicit follow without a stray attack");
+}
+
 void journalChecks(void) {
+    chooseQuest();
     Game g = {0};
     Save p = {.hp = 20, .flags = ARMED, .weapon = BOW, .z = -2, .tea = 2, .herbs = 1};
     resume(&g, p);

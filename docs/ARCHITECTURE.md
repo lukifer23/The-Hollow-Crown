@@ -1,5 +1,11 @@
 # Dawnforge
 
+## Quest list and destinations
+
+The contents page snapshots only the visible journal IDs, completion mask and distance to each local next step while paused. Rows are temporary. The ID follows a story across different discovery orders. Here skips other landscapes and indoor steps. It uses the same target lookup as travel before any bridge or path adjustment. An animal pin can select a different species during play, so previewing Ivi’s story queries her next species directly. Only X on an unfinished row uses the tracking action. Closing the list restores the caller’s row, including during a letter.
+
+Map headings read the live goal, including a person, a trail or a named place. A pin is separate from the saved quest. At each save request and journal opening outside a mail run the replay checks compare the visible list with the destination after selecting each story on a copy of the game.
+
 ## Ownership
 
 The SDL thread polls one active controller plus keyboard and mouse, advances simulation at 60 Hz with a six-step catch-up cap, draws and presents. Real play uses elapsed time. Test replays consume two commands per frame so a frame index identifies a scene. The audio callback shares the game mixer's state under the SDL audio lock. No decoding, allocation or I/O in the callback.

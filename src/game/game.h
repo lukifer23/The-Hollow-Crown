@@ -76,7 +76,8 @@ enum {
     WATER_CHOICE,
     PAPER_FLEET,
     KEEPSAKES,
-    ROSE_WINDOW
+    ROSE_WINDOW,
+    CONTENTS
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -102,6 +103,13 @@ enum {
     Q_WINDOW = 18,
     QUEST_COUNT
 };
+enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
+typedef struct {
+    // Snapshot of the visible pages while the simulation is paused.
+    int from, focus, filter, cursor, count;
+    int totals[LIST_FILTERS], ids[QUEST_COUNT], metres[QUEST_COUNT];
+    unsigned complete;
+} QuestList;
 enum {
     UI = 1,
     BELL,
@@ -474,6 +482,7 @@ typedef struct {
     SurveyView survey;
     Helmsman pilot;
     Launch folds;
+    QuestList index;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -539,6 +548,11 @@ void openKeepsakes(Game *g);
 void keepsakeInput(Game *g, Cmd c);
 void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
+void openContents(Game *g);
+void browseContents(Game *g, Cmd c);
+int questMetres(const Game *g, int id);
+const char *mapGoal(const Game *g);
+const char *mapAction(const Game *g);
 void browseMarks(Game *g, Cmd c);
 float ground(float x, float z);
 float surface(int area, float x, float z);
@@ -679,6 +693,7 @@ const char *launchVisit(Game *g);
 const char *familyStory(Game *g);
 int unseenKind(const Save *p);
 Point animalLead(const Game *g);
+Point animalTrail(const Game *g, int target);
 const Chapter *pages(const Save *p);
 const Task *roadTo(int from, int to);
 void rideInput(Game *g, Cmd *input);
