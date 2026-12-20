@@ -2,7 +2,7 @@
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
-The 0.1 interactive preview is installed at /home/player/hollow-crown-preview on the development unit. The earlier preview is in hollow-crown-preview.previous. No shared menu changes. Recheck device identity and supervisor state before doing anything, especially if a player could be using it. Never automate input into a real profile. The test runner uses a temporary journal and the packaging script embeds its generated command trace alongside the executable.
+The development Tekko has 0.28 at /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. Both on-card routes and the live launcher process were verified. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
 
@@ -29,7 +29,7 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=kestrel
 
 Next work in priority order
 
-1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Keep the launcher separate until that passes.
+1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
 2. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
-3. Refine traveler and resident details, then follow Wick's miniature to the Drowned March. Check landscape upload latency on the device. Maintain the v1 through v15 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
+3. Refine traveler and resident details, then follow Wick's miniature to the Drowned March. Investigate the 69.56 ms median landscape rebuild and occasional two-refresh gameplay frames on this device. Maintain the v1 through v15 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 4. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

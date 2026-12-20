@@ -306,3 +306,21 @@ Peak save 0.165 ms. Peak RSS 142,388 KiB. Blackroot play reached 55,967 submitte
 | Menu, 457 frames | 0.203 | 0.309 | 0.376 | 0.488 |
 | Transitions, 54 frames | 0.322 | 4.982 | 7.263 | 7.263 |
 | Landscape uploads, 10 | 3.755 | 6.799 | 6.799 | 6.799 |
+
+## Physical 0.28
+
+Installed 19 December (local), 20 December UTC. Standalone build [10f60d9](https://github.com/lukifer23/The-Hollow-Crown/commit/10f60d978803081923faf73a7486d509ad966c32) on the GA36-MB A23. Verified live executable SHA-256 `f29184cc9a9dca8e7fb565681c160b8f9427fe429d5beaba2669ee1c2c947d9c` and 20 files against the manifest. Internal 480×360, 640×480 presentation, KMSDRM swap 1, Mali400 GLES 2.0 Mesa 26.1.8, ALSA and the GA36 pad detected. Each supervised run used its own temporary card directory and returned to the launcher. Verified both CSV transfers by SHA-256 before compression. Timings below in ms.
+
+| Run | Frames | Median | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| [Story play](../benchmarks/tekko/0.28-adventure-480.csv.gz) | 2,384 | 18.157 | 36.206 | 36.389 | 37.440 |
+| Story menu | 205 | 18.156 | 35.634 | 36.167 | 36.958 |
+| Story transitions | 71 | 18.177 | 36.213 | 50.290 | 50.290 |
+| [Kestrel play](../benchmarks/tekko/0.28-kestrel-480.csv.gz) | 4,762 | 18.182 | 36.255 | 36.990 | 42.908 |
+| Kestrel menu | 457 | 18.204 | 36.302 | 37.043 | 39.497 |
+| Kestrel transitions | 54 | 18.320 | 93.043 | 96.654 | 96.654 |
+| Kestrel landscape builds and uploads | 10 | 69.561 | 90.994 | 90.994 | 90.994 |
+
+Story first frame 2,260.69 ms, RSS peak 28,856 KiB, peak save 31.55 ms, loaded flags 12ff, 61 coins, 180 XP. Kestrel first frame 2,160.92 ms, RSS peak 30,748 KiB, peak save 13.649 ms, loaded flags 80a, 27 coins, 120 XP. Cache state uncontrolled. Slower frames cross the two-refresh budget. Two commands per frame means these replays measure real drawing on hardware but do not reproduce real-time controller input.
+
+The optional [menu](TEKKO.md#home-menu) passed both a staged and installed supervised self-test. The selector, game command, 30 library entries including four native Doom choices, settings and power navigation passed. Only command construction was tested for other games. The process spawned after return to home matched `4e66a06be471ca57b7b0ab13e888d8a28d2c78a004e02cd61aacb3416a8928e2`. The original Lumenwild manifest still passed. Host verification checked every pixel of three home states and exercised all six selector return codes, fallback on a missing game and absent or mismatched menu files. Physical button response, panel readability, sound quality and extended play remain human checks.

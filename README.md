@@ -6,6 +6,10 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![Brindlewick title screen](docs/shots/000.png)
 
+**On the development Tekko** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [Handheld measurements](docs/VALIDATION.md#physical-028)
+
+![Crown tile](docs/shots/crown-card.png)
+
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
 **Preview 0.28** connects three parts of Hearthvale with the White Spine, the islands of the Kite Sea and the streets of Blackroot. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
@@ -319,4 +323,4 @@ Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --
 
 Read [validation and raw results](docs/VALIDATION.md), [architecture and saves](docs/ARCHITECTURE.md), [Tekko prerequisites](docs/TEKKO.md), [handoff](docs/HANDOFF.md) and [roadmap](docs/ROADMAP.md).
 
-Each walking area is about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions, a shared launcher tile and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Each walking area is about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.

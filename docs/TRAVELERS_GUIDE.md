@@ -2,6 +2,8 @@
 
 ## Your first morning
 
+On the test Tekko, start at Barrelwing. Press **Down three times**, then **A** on the golden crown. To leave a trip, choose **Start → Save and return to title → Exit game**. Wait for the save message before switching off.
+
 Pick an empty slot. You can turn your traveler with the shoulders and see the detail in their face with X. Choose A when you're ready. If you ever want a new look, keep an eye out for a loom.
 
 Orrin is the man in blue at the bell. Look to the right for Talla by the anvil, just past Vico's striped awning. Ask her for equipment. She gives you three weapons. Try each one. Visit her again to make a fourth.

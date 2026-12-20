@@ -1,6 +1,6 @@
-# GA36-MB standalone preview
+# GA36-MB preview
 
-The Linux development unit identified as goodluckOS GA36MB over USB. The serial shell reported GA36-MB A23, armv7l, a 506092 KiB memory total, 455288 KiB available, 45.9 GiB free on the VFAT player partition and goodluckOS 0.0.1. appctl supported launch-application and reported a populated launcher. Do not select an install method from the OS number. No persistent launcher registration.
+The Linux development unit identified as goodluckOS GA36MB over USB. The serial shell reported GA36-MB A23, armv7l, a 506092 KiB memory total, 455288 KiB available, 45.9 GiB free on the VFAT player partition and goodluckOS 0.0.1. appctl supported launch-application and reported a populated launcher. Do not select an install method from the OS number. The [optional home menu](#home-menu) was installed separately after the 0.28 standalone tests.
 
 ## Build
 
@@ -21,7 +21,7 @@ The first ARM launch failed with an unresolved __aeabi_ul2d. The host-built SDL 
 1. Identify the specific unit and USB interfaces with lsusb, udevadm and fuser. Avoid any active serial console or MTP transfer. Use a single authorized connection. Do not change roles or system settings.
 2. In the device shell check the board, df -h /home/player /tmp, /proc/meminfo and appctl status. Require the launcher populated with no application. Check /home/player/.local is writable by player. Do not proceed over any existing preview directory. Keep all saves separate.
 3. Transfer the archive to a fresh temporary location, compare SHA-256, check tar -tzf paths, then extract under /home/player. The clock on this unit produced future timestamp warnings. Use checksums for identity. No changes to device time are needed.
-4. Run the commands below separately. Wait for the launcher to return before play. Verification creates an isolated random directory on the player partition, removes successful test saves and leaves logs and CSV in /tmp. Check the logged end state and CSV length. A supervisor launch acknowledgement alone does not indicate success.
+4. Run the commands below separately. Wait for the launcher to return before play. Verification creates an isolated random directory on the player partition, cleans up slot zero on exit in 0.28 but may leave settings banks and leaves logs and CSV in /tmp. Check the logged end state and CSV length. A supervisor launch acknowledgement alone does not indicate success.
 
 ```sh
 sh /home/player/hollow-crown-preview/launch.sh verify
@@ -49,4 +49,44 @@ The glide run adds three wind lilies, a save and continue over Wick, the reply f
 
 The forest run crosses two arches, lights the four Blackroot houses, turns the drowned city and checks the street lamps, stars, 80 XP and 34 coins on reload. For a physical control check, try the optional lane indicator with the left stick and again with the D-pad. Test the jump after the blue cue and resume a paused ride.
 
-The weave run learns Starweave on the High Watch, checks the practice page and beats the paired kites in both views with a save and continue. The quilt run records nine speakers, earns Patchwork, changes a remembered story and checks tea, coat and choices after reload. The trail run shoots from three marks with L1 and R2, switches views, reloads twice and checks that all birds and the Kingfisher finish survive. The kite run skates Mirror Lake, checks all three letter replies, lights the hearth, collects twelve feathers and returns to the sanctuary with 169 XP. The visor run switches to first person on the High Watch using the settings page, then follows the same commands and checks as inscribe. The optional roads verification walks both outdoor crossings and checks the discoveries and inventory on return. The river run checks the two valves, the north ferry and the empty crown after reload. The snow run checks Mirror Lake after reloading, the wind dragon and the storm gong. The spar run checks the rooftop lessons, interrupted rematch, counter, best time, rank-two Sunwheel, slow replay, guard footwork, reward and return to the village. The inscribe run earns all six Sunmarks, changes the pair, uses them in training and in the field and checks health, supplies and marks after reload. The parade run checks three ribbon challenges and the mirror shield after reload. The foundry run buys materials, forges a Bell maul, switches views, defeats the hound and checks the balance, crafting skill and equipped maul on reload. All verification routes use isolated card storage. Use Start, Save and return to title, then Exit game. Live saves belong in /home/player/.local/hollow-crown-preview. To roll back, wait for the launcher, move only the preview application directory aside and restore a prior verified preview if needed. Retain the data directory. Keep saved profiles separate from older binaries after a format upgrade. There is no boot hook or launcher edit to undo. Any shared menu entry is separate future work.
+The weave run learns Starweave on the High Watch, checks the practice page and beats the paired kites in both views with a save and continue. The quilt run records nine speakers, earns Patchwork, changes a remembered story and checks tea, coat and choices after reload. The trail run shoots from three marks with L1 and R2, switches views, reloads twice and checks that all birds and the Kingfisher finish survive. The kite run skates Mirror Lake, checks all three letter replies, lights the hearth, collects twelve feathers and returns to the sanctuary with 169 XP. The visor run switches to first person on the High Watch using the settings page, then follows the same commands and checks as inscribe. The optional roads verification walks both outdoor crossings and checks the discoveries and inventory on return. The river run checks the two valves, the north ferry and the empty crown after reload. The snow run checks Mirror Lake after reloading, the wind dragon and the storm gong. The spar run checks the rooftop lessons, interrupted rematch, counter, best time, rank-two Sunwheel, slow replay, guard footwork, reward and return to the village. The inscribe run earns all six Sunmarks, changes the pair, uses them in training and in the field and checks health, supplies and marks after reload. The parade run checks three ribbon challenges and the mirror shield after reload. The foundry run buys materials, forges a Bell maul, switches views, defeats the hound and checks the balance, crafting skill and equipped maul on reload. All verification routes use isolated card storage. Use Start, Save and return to title, then Exit game. Live saves belong in /home/player/.local/hollow-crown-preview. To roll back, wait for the launcher, move only the preview application directory aside and restore a prior verified preview if needed. Retain the data directory. Keep saved profiles separate from older binaries after a format upgrade. The standalone package never changes the menu. The separate menu can be restored independently.
+
+## Home menu
+
+![The Hollow Crown](shots/crown-card.png)
+
+On the verified development unit, go **Down three times from Barrelwing → A**. Doom is still available under **X → Left → Native**. The new button uses the existing library's supervised handoff after SDL teardown. Its entire command is `/home/player/hollow-crown-preview/crown --data /home/player/.local/hollow-crown-preview`. The stock menu, the other games and their manifests stay intact. The application package does not contain or require a menu.
+
+The optional `bash packaging/launcher/build.sh` after `./build.sh tekko` uses an authorized copy of the owner's existing home3 output. Set `HOME3` if it is outside the default sibling location. Requires the pinned inputs listed in adapt.py, /usr/include/SDL2, host SDL2 and zlib development files, Pillow and the same fonts as the game. It writes **only** to ignored build/menu. Do not publish or package its generated files. It checks the untouched ARM executable byte for byte before accepting the build, then checks the new binary's imports and the host menu's pixels, inputs, launch request and fallback behavior. A link-only interface names the existing system libz.so.1. It never ships.
+
+### Installation record
+
+* The preview update retained the earlier .previous directory and placed the former 0.1 application in `/home/player/hollow-crown-preview.pre-028`. A separate copy of the original profile directory is at `/home/player/.local/hollow-crown-preview.pre-028`. Retain it before upgrading to format 16. Never give an old program access to an upgraded profile.
+* With the launcher idle, compare the model, console paths and existing launcher and menu hashes to the build inputs. Stage under fresh names. Check every file. Run the staged binary with `--verify` via appctl and examine its output. Wait for the launcher. Keep a verified copy of the old selector and menu, including their embedded art, **before** activating anything.
+* This deployment placed the new `home` in `/home/player/.local/hollow-crown-menu` alongside `launcher.before`, `home.before` and `launcher.after`. Only the three-game branch of `/home/player/.local/launcher.sh` changes. After `sh -n` and checksums, stage its replacement on the same volume and rename into place while idle. Sync, read back and verify it. Run the installed menu's `--verify` through appctl, let the supervisor restart the launcher and compare the new process executable hash. Never kill a game or reboot to refresh a menu.
+* If the game is removed, the separate menu is damaged or the previous launcher executable changes, the selector runs the original menu. If a future update changes these files, re-evaluate the new launcher rather than restoring an obsolete selector.
+
+### Revert only the menu
+
+On this unit the following checks and restores the known previous selector. Verify the device again. Run from an authorized serial shell only with the launcher idle, no transfers and no active player. Leave both game folders and all profiles in place. The menu refreshes after the next normal exit or a supervised verification run.
+
+```sh
+(
+set -e
+cd /home/player/.local
+test ! -e launcher.crown-restore
+echo 'a60b08c3b4f4a90545fa7b7413aa6a3e3d0e49c98b1e368f65de8b96c3b0c87e  hollow-crown-menu/launcher.before' | sha256sum -c -
+echo 'e5286a45e1490322b0cf66768fc330637198d6fe5a19a14629a7b125ef3f526b  launcher.sh' | sha256sum -c -
+echo '9b472563e1457cb835997d893fa3ab9433df208a5485e17a2174f8dee65fe864  ../lumenwild-v2/home' | sha256sum -c -
+cp hollow-crown-menu/launcher.before launcher.crown-restore
+sh -n launcher.crown-restore
+echo 'a60b08c3b4f4a90545fa7b7413aa6a3e3d0e49c98b1e368f65de8b96c3b0c87e  launcher.crown-restore' | sha256sum -c -
+state=$(appctl status)
+echo "$state" | grep '^appd: running'
+echo "$state" | grep '^launcher cgroup: populated'
+if echo "$state" | grep '^application cgroup: populated'; then exit 3; fi
+mv -f launcher.crown-restore launcher.sh
+sync
+echo 'a60b08c3b4f4a90545fa7b7413aa6a3e3d0e49c98b1e368f65de8b96c3b0c87e  launcher.sh' | sha256sum -c -
+)
+```
