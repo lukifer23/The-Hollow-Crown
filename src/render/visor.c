@@ -21,6 +21,14 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
             (V){a.left.x + .111f + .138f * draw, a.left.y - .036f, a.left.z - .196f - .423f * draw};
         a.bend = .414f * (1 - set) + a.bend;
         a.roll -= .157f * draw;
+    } else if (p->weapon == MAUL) {
+        float lift=clamp((a.right.y-1.086f)*1.77f,0,1);
+        a.right=(V){.207f+.653f*(a.right.x-.25f)+dx+.276f*lift,
+                    -.288f+.352f*(a.right.y-1.064f)+dy-.087f*lift,
+                    1.145f+.273f*(a.right.z-.395f)};
+        a.bend=.454f*a.bend-.076f*(1-set)+.126f*lift;
+        a.yaw=.368f*a.yaw+.058f*(1-set)+.287f*lift;
+        a.left = addV(a.right, scaleV(shaft(a), -MAUL_SPACING));
     } else if (p->weapon == STAFF) {
         a.right = (V){.356f + .625f * (a.right.x - .432f) + dx,
                       -.36f + .326f * (a.right.y - .96f) + dy, 1.027f + .38f * (a.right.z - .217f)};
@@ -121,7 +129,12 @@ void firstArms(const Game *g) {
         rotateJoint(&tool, body.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
         tool.pos = p.weapon == BOW ? p.arms.left : p.arms.right;
         pigment(&sleeves, EMBER, p.weapon == BOW ? moon : sun);
-        hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD);
+        hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD || p.weapon == MAUL);
+        if (p.weapon == MAUL && !p.guard) {
+            tool.pos = p.arms.left;
+            pigment(&sleeves, EMBER, moon);
+            hand(&sleeves, &tool, false, true);
+        }
         if (p.weapon == BOW && p.attacking && p.age >= 2 && p.age < 20) {
             V fingers = p.arms.right;
             float reach = clamp((7 - p.age) / 5.f, 0, 1);

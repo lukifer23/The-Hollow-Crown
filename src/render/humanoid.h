@@ -40,6 +40,10 @@ typedef struct {
     float turn, lean, sink;
     float yaw, bend, roll, charge;
 } GuardPose;
+#define MAUL_SPACING .3125f
+static inline V shaft(GuardPose a) {
+    return (V){sinf(a.yaw) * cosf(a.bend), -sinf(a.bend), cosf(a.yaw) * cosf(a.bend)};
+}
 typedef struct {
     float stride, phase, speed, lift, roll, lean, turn, look, breath;
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
@@ -54,6 +58,7 @@ typedef struct {
     GuardPose arms;
     int weapon, role;
     Point grade;
+    bool released, clearNote;
     bool mirror, guard, seated, skating, airborne, display, talking, evading;
 } Pose;
 

@@ -6,6 +6,7 @@ static Game settled(int id) {
                       .flags = ARMED | OPEN,
                       .puzzle = 3,
                       .weapon = id,
+                      .maul = id == MAUL,
                       .area = VAULT,
                       .x = 2,
                       .z = 3.5f});
@@ -118,6 +119,7 @@ static void exchanges(void) {
             // point during the exchange. Contact must never wait for art.
             for (int k = 0; k < 3; k++) {
                 Game r = settled(start);
+                r.p.maul = 1;
                 step(&r, (Cmd){.hit = RIGHT});
                 int target = gear[(id + 1) % COUNT(gear)].id;
                 assert(r.p.weapon == target);
@@ -131,6 +133,7 @@ static void exchanges(void) {
                 assert(r.attackId == use && r.attack == move->duration);
                 for (int t = 1; t < move->duration; t++) {
                     step(&r, (Cmd){.held = button});
+                    move = forms + r.fight.action.form;
                     const Handling h = r.fight.hand;
                     assert(h.length >= 0 && h.length <= UNFOLDED);
                     if (t >= move->contact - 2 || (use == BOW && t >= 6))
@@ -145,7 +148,7 @@ static void exchanges(void) {
                         break;
                 }
                 assert(r.attack == forms[r.fight.action.form].duration && r.p.weapon == target);
-                advance(&r, move->duration + 13);
+                advance(&r, forms[GREAT_TOLL].duration + 13);
                 assert(r.fight.hand.id == target && r.fight.hand.length == UNFOLDED);
             }
         }
@@ -163,10 +166,81 @@ static void exchanges(void) {
     assert(r.shield && r.fight.parry && r.fight.hand.recovery > 0 && !r.attack);
     advance(&r, FOLLOW_THROUGH);
     assert(!r.fight.hand.recovery);
-    puts("PASS 117 weapon exchanges, rapid reversals, held quick actions and guard recovery");
+    puts("PASS 156 weapon exchanges, rapid reversals, held quick actions and guard recovery");
+}
+
+static void maulChecks(void) {
+    for (int release = 1; release <= 35; ++release) {
+        Game r = settled(MAUL);
+        bool heavy = release > RAISE_MAUL;
+        bool clear = release >= NOTE_OPEN && release <= NOTE_CLOSE;
+        int form = heavy ? GREAT_TOLL : SWING_BELL;
+        int power = damage(&r, MAUL) + forms[form].bonus + (clear ? NOTE_BONUS : 0);
+        step(&r, (Cmd){.hit = X, .held = X});
+        for (int age = 1; age <= forms[form].duration; age++) {
+            step(&r, (Cmd){.held = age < release ? X : 0});
+            if (age >= RAISE_MAUL)
+                assert(r.fight.action.form == form);
+            if (age < forms[form].contact)
+                assert(r.enemy[BRASS_KEEPER].hp == 145);
+        }
+        assert(r.fight.action.clearNote == clear);
+        assert(r.enemy[BRASS_KEEPER].hp == 145 - power && r.p.crafting == 2);
+        assert(heavy ? r.energy < 100 && r.energy > 100 - TOLL_COST : r.energy == 100);
+    }
+    Game wall = settled(MAUL);
+    wall.p.x = wall.enemy[BRASS_KEEPER].x = 6;
+    wall.p.z = 3.9f;
+    wall.enemy[BRASS_KEEPER].z = 6.11f;
+    for (int t = 0; t < 66; t++)
+        step(&wall, (Cmd){.held = X});
+    assert(wall.enemy[BRASS_KEEPER].hp == 145 && wall.fight.action.bell.z < 4.41f);
+    Game low = settled(MAUL);
+    low.energy = 3;
+    for (int t = 0; t < 22; t++)
+        step(&low, (Cmd){.held = X});
+    assert(low.fight.action.form == SWING_BELL && low.energy > 3);
+    for (int t = 1; t <= NOTE_CLOSE; t++) {
+        for (int escape = 0; escape < 2; escape++) {
+            Game r = settled(MAUL);
+            for (int j = 0; j < t; j++)
+                step(&r, (Cmd){.held = X});
+            int out = escape ? B : L;
+            step(&r, (Cmd){.hit = out, .held = out});
+            assert(!r.attack && (escape ? r.dodge : r.shield));
+            advance(&r, 64);
+            assert(r.enemy[BRASS_KEEPER].hp == 145 && !r.fight.action.struck);
+        }
+    }
+    puts("PASS maul release at 35 timings, 56 cancels, low stamina and pillar cover");
+}
+static void stillCheck(void) {
+    Game r = settled(MAUL);
+    Enemy *e = r.enemy + BRASS_KEEPER;
+    e->wind = e->wave = 8;
+    strike(&r, BRASS_KEEPER, MAUL, 146);
+    assert(!hostile(&r, BRASS_KEEPER) && !e->wind && !e->wave && e->fading == STILL_TICKS);
+    assert(e->recoil.z > 0 && e->recoil.z <= .24f);
+    assert(frameOpponent(&r) == BRASS_KEEPER && assistedTarget(&r, MAUL) < 0);
+    Game restored = r;
+    resume(&restored, r.p);
+    assert(!hostile(&restored, BRASS_KEEPER) && frameOpponent(&restored) < 0 &&
+           restored.p.gold == 18 && !restored.enemy[BRASS_KEEPER].fading);
+    assert((r.p.flags & BOSS) && r.p.gold == 18 && r.p.xp == 60 && r.save);
+    for (int i = 1; i <= STILL_TICKS; i++) {
+        strike(&r, BRASS_KEEPER, MAUL, 146);
+        advance(&r, 1);
+        assert(!hostile(&r, BRASS_KEEPER) && e->fading == STILL_TICKS - i);
+        assert(r.p.hp == 100 && r.p.gold == 18 && r.p.xp == 60);
+    }
+    resume(&r, r.p);
+    assert(!hostile(&r, BRASS_KEEPER) && !e->fading);
+    puts("PASS stilled guardian has no attack, collision or second payout");
 }
 
 void fencingChecks(void) {
+    stillCheck();
+    maulChecks();
     exchanges();
     swordCheck();
     Game defense = settled(SWORD);

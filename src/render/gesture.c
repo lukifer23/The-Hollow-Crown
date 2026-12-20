@@ -53,7 +53,46 @@ static void weaponArm(Joint *j, const Pose *p, int k) {
     reachHand(j, k, target, pole, s * (.07f + .27f * draw));
 }
 
+static float norm2(V v) {
+    return along(v, v);
+}
+static V within(V from, V goal) {
+    V v = addV(goal, scaleV(from, -1));
+    float n = norm2(v);
+    return n > .55f * .55f ? addV(from, scaleV(v, .55f / sqrtf(n))) : goal;
+}
+// Translate the grip, never rotate the shaft to compensate for a short
+// reach. The lead hand must be inside both arm spheres when the rear
+// shoulder is shifted up the handle. The overlap is always nonempty.
+static void twoHands(Joint *j, const Pose *p) {
+    const Joint *chest = j + RIBS;
+    V to = transform(j + WAIST, p->arms.right);
+    V delta = addV(to, scaleV(chest->pos, -1));
+    V shaftGap = vector(j + WAIST, scaleV(shaft(p->arms), MAUL_SPACING));
+    V grip = {along(chest->x, delta), along(chest->y, delta), along(chest->z, delta)};
+    V offset = {along(chest->x, shaftGap), along(chest->y, shaftGap), along(chest->z, shaftGap)};
+    V right = {.285f, 1.216f, 0}, left = addV((V){-.285f, 1.216f, 0}, offset);
+    V tip = within(right, grip);
+    if (norm2(addV(tip, scaleV(left, -1))) > .55f * .55f) {
+        tip = within(left, grip);
+        if (norm2(addV(tip, scaleV(right, -1))) > .55f * .55f) {
+            V half = scaleV(addV(right, scaleV(left, -1)), .5f);
+            V mid = addV(left, half);
+            V v = addV(grip, scaleV(mid, -1));
+            V plane = addV(v, scaleV(half, -along(half, v) / norm2(half)));
+            float r2 = .55f * .55f - norm2(half);
+            tip = addV(mid, scaleV(plane, sqrtf(r2 / fmaxf(norm2(plane), 1e-7f))));
+        }
+    }
+    reachHand(j, 1, tip, (V){.683f, -.811f, -.653f}, .117f);
+    reachHand(j, 0, addV(tip, scaleV(offset, -1)), (V){-.647f, -.708f, -.845f}, -.177f);
+}
+
 void poseArms(Joint *j, const Pose *p, float step) {
+    if (p->weapon == MAUL && !p->fold && !p->brace) {
+        twoHands(j, p);
+        return;
+    }
     for (int k = 0; k < 2; k++) {
         int s = k ? 1 : -1;
         float x = .285f * s;

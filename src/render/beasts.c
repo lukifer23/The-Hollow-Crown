@@ -154,8 +154,8 @@ static void dogPose(Rig *r, const Enemy *e, float t, float stride, float raise, 
                 0);
     rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146, -1.076}, -.373f * stride,
                 .325f * sinf(t * 4 - .418f), 0);
-    drawModel(r, &quarryHound);
-    if (e->toy == BOLT) {
+    drawEmbers(r, &quarryHound, e->fading, 2);
+    if (e->toy == BOLT && !e->fading) {
         V base = transform(p + BODY, (V){0, 1.19f, -.206f});
         V tip = transform(p + BODY, (V){0, 1.78f, -.206f});
         limb(base, tip, .076f, .044f, 6, 0xeeba47);
@@ -196,8 +196,8 @@ static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise
         rotateJoint(p + TIP0 + i, p + SAIL0 + i, (V){j * 1.098f, 1.623f, .053f},
                     -.097f + .38f * weight * (raise - hit), -.132f * j, -.218f * j * hit);
     }
-    drawModel(r, &brassFrame);
-    drawModel(r, &brassHands);
+    drawEmbers(r, &brassFrame, e->fading, 3.56f);
+    drawEmbers(r, &brassHands, e->fading, 3.56f);
 }
 
 void opponent(const Enemy *e, int kind, V pos, float t) {
@@ -219,6 +219,14 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
     float raise = e->wind ? clamp(1.74f * (1 - w), 0, 1) * clamp(w * 6.72f, 0, 1) : 0;
     int rest = e->pulse ? 83 : species[kind].rest;
     float hit = e->state == RECOVER ? clamp(1 - (rest - e->wait) / 16.f, 0, 1) : 0;
+    float still = e->fading ? clamp((STILL_TICKS - e->fading) * .083f, 0, 1) : 0;
+    stride *= 1 - still;
+    if (still) {
+        // Crouch into the first step back, then lift the face into the light.
+        hit = .58f * sinf(PI * still);
+        raise = .53f * still * still;
+        pos.y += (kind == WARDEN ? .087f : .252f) * sinf(PI * still);
+    }
     pos.y += .043f * stride * fabsf(sinf(e->walk));
     if (kind == LANTERN_MOTH)
         pos.y += .146f * sinf(t * 3);
@@ -241,7 +249,7 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
             rotateJoint(p + SAIL0 + i, p + BODY, (V){.61f * j, .917f, .014f}, -hit * 1.31f, 0,
                         j * 1.97f * raise);
         }
-        drawModel(&r, &millImp);
+        drawEmbers(&r, &millImp, e->fading, 1.91f);
     } else {
         rotateJoint(p + SKULL, p + BODY, (V){0, 1.343f, 0}, -.384f * raise, 0, 0);
         for (int i = 0; i < 2; i++) {
@@ -249,8 +257,8 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
             rotateJoint(p + SAIL0 + i, p + BODY, (V){.11f * j, 1.296f, .021f}, 0,
                         j * (.413f + .786f * sinf(t * 10.56f)), j * .181f * raise);
         }
-        drawModel(&r, &glassWings);
-        if (e->toy == PEAL || e->toy == CHIME_KITE)
+        drawEmbers(&r, &glassWings, e->fading, 2.2f);
+        if (!e->fading && (e->toy == PEAL || e->toy == CHIME_KITE))
             for (int i = 0; i < 2; i++) {
                 float side = i ? 1 : -1;
                 V prev = transform(p + SAIL0 + i, (V){side * .312f, .935f, 0});

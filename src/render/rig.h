@@ -42,6 +42,7 @@ void rotateJoint(Joint *j, const Joint *parent, V hinge, float bend, float twist
 void pigment(Rig *r, int index, Color tint);
 void paintRig(Rig *r, const Color *palette, int n);
 void drawModel(const Rig *r, const Model *m);
+void drawEmbers(const Rig *r, const Model *m, int remaining, float height);
 void traveler(const Game *g, V feet, float angle);
 void villager(const Game *g, int id, V feet, float angle, float distance);
 Point footing(int area, float x, float z, float yaw, float size);

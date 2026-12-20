@@ -470,6 +470,8 @@ int main(int argc, char **argv) {
         inscribeWalk();
     else if (!strcmp(argv[2], "parade"))
         paradeWalk();
+    else if (!strcmp(argv[2], "foundry"))
+        foundryWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

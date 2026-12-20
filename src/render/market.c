@@ -94,11 +94,16 @@ static void station(const Game *g) {
     const Deal *sel = s->deals + g->row;
     for (int i = 0; i < s->count; i++) {
         const Deal *d = s->deals + i;
-        int y = 116 + i * (merchant ? 31 : 44);
+        bool compact = merchant || s->count > 3;
+        int y = 116 + i * (compact ? 33 : 44);
         if (g->row == i)
-            rect(45, y, 550, merchant ? 30 : 39, SELECTED, 255);
-        int v = y + (merchant ? 3 : 7);
-        if (d->improve) {
+            rect(45, y, 550, compact ? 31 : 39, SELECTED, 255);
+        int v = y + (compact ? 3 : 7);
+        if (d->make) {
+            icon(57, v, 26, I_HAMMER, GOLD);
+            label(94, v, 0, CREAM, "Make a bell maul");
+            label(441, v, 0, p->maul ? TEAL : GOLD, "%s", p->maul ? "Made" : "Supplies");
+        } else if (d->improve) {
             icon(57, v, 26, discipline(d->improve), GOLD);
             label(94, v, 0, CREAM, "%s", weapon(d->improve)->name);
             if (improved(p, d->improve))
@@ -119,7 +124,10 @@ static void station(const Game *g) {
         rect(48, 259, 543, 1, MUTED, 122);
         recipe(p, sel);
     }
-    if (sel->improve) {
+    if (sel->make)
+        paragraph("Forge a two-handed maul. Hold X to send a wave across the ground.", 56, 316, 525,
+                  CREAM);
+    else if (sel->improve) {
         const char *changes[] = {"A tempered edge adds 9 damage per strike.",
                                  "Sky glass tips add 6 damage. Fire arrows faster.",
                                  "Save 5 mana per cast. Add 4 spell damage."};
@@ -131,8 +139,8 @@ static void station(const Game *g) {
         if (issue)
             label(56, 374, 0, RUST, "%s", issue);
     }
-    label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   %s", s->verb,
-          g->campKitchen ? "Supplies" : "Leave");
+    label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   %s",
+          sel->make ? "Make" : s->verb, g->campKitchen ? "Supplies" : "Leave");
 }
 
 void drawShop(Game *g) {

@@ -26,7 +26,10 @@ static void catalog(void) {
         assert(s->deals && s->count && s->title && s->verb);
         for (int i = 0; i < s->count; i++) {
             const Deal *d = s->deals + i;
-            assert(d->improve ? weapon(d->improve) != NULL : item(d->item) != NULL);
+            assert(!!d->make + !!d->improve + !!d->item == 1);
+            assert(d->make      ? weapon(d->make) != NULL
+                   : d->improve ? weapon(d->improve) != NULL
+                                : item(d->item) != NULL);
             int total = 0;
             bool purchasable = true;
             for (int j = 0; j < COUNT(d->needs); j++) {
@@ -96,6 +99,25 @@ void marketChecks(void) {
     }
     assert(spellCost(&shop.p) == 15 && weaponDelay(&shop.p, BOW) == 30);
     assert(!shop.p.glass && shop.p.gold == 6 && shop.p.crafting == 15);
+    Game smith = shop;
+    smith.row = 3;
+    smith.p.glass = 2;
+    smith.p.honey = 0;
+    smith.p.gold = 0;
+    shouldFail(&smith);
+    smith.p.honey = 1;
+    step(&smith, (Cmd){.hit = A});
+    assert(!smith.p.glass && !smith.p.honey && smith.p.maul && smith.p.weapon == MAUL);
+    assert(smith.save && smith.p.crafting == 20 && valid(&smith.p));
+    smith.p.glass = 2;
+    smith.p.honey = 1;
+    shouldFail(&smith);
+    smith.p.maul = 0;
+    assert(!valid(&smith.p));
+    smith.p.weapon = 0;
+    smith.p.flags = 0;
+    smith.p.upgrades = 0;
+    shouldFail(&smith);
     shop.p.quick = COMB;
     assert(!valid(&shop.p));
     shop.p.quick = NECTAR;

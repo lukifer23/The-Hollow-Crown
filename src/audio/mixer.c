@@ -183,6 +183,17 @@ static void effect(Mixer *m, const Game *g) {
     case RUSTLE:
         fx(m, S_TURF, 51 + v, .179f);
         break;
+    case WEIGHT:
+        fx(m, S_SWING, 47 + v, .28f);
+        fx(m, S_TURF, 42, .119f);
+        break;
+    case TRUE_NOTE:
+    case BELL_DROP:
+        fx(m, S_DRUM, 45, .337f);
+        fx(m, S_BELL, id == TRUE_NOTE ? 62 : 50, id == TRUE_NOTE ? .272f : .218f);
+        if (id == TRUE_NOTE)
+            fx(m, S_DULCIMER, 81, .19f);
+        break;
     case TONGS: {
         const Site *anvil = sites + SMITH;
         float k = clamp(1 - dist(p->x - anvil->x, p->z - anvil->z) * .079f, 0, 1);

@@ -4,7 +4,7 @@
 
 Pick an empty slot. You can turn your traveler with the shoulders and see the detail in their face with X. Choose A when you're ready. If you ever want a new look, keep an eye out for a loom.
 
-Orrin is the man in blue at the bell. Look to the right for Talla by the anvil, just past Vico's striped awning. Ask her for equipment. She gives you all three weapons. There are no classes, so try each one.
+Orrin is the man in blue at the bell. Look to the right for Talla by the anvil, just past Vico's striped awning. Ask her for equipment. She gives you three weapons. Try each one. Visit her again to make a fourth.
 
 Listen for three uneven taps, then a rest. That's Talla checking the bar on the anvil. Walk up to her at any time. She'll put the hammer down when you get close.
 
@@ -34,6 +34,21 @@ In the move guide, step through the moves with the arrows. L1 and R1 turn the vi
 
 ![Practicing Sunfall](shots/sunfall.png)
 ![Drawing the bow](shots/draw.png)
+
+## The Bell maul
+
+Ask Talla for equipment, then speak to her again. On the last line of the forge menu, bring her **two sky glass and one honeycomb**. Look in the hills for blue glass and in the orchards for hives. Vico can sell you the whole set for 27 coins. You can earn enough by helping Len with Reed and lighting the flood lantern.
+
+![Choosing the maul at Talla's forge](shots/maul-forge.png)
+
+* Tap X to swing from right to left. The gold curve shows the path of the blow. This costs no stamina.
+* Hold X with both boots on the ground for **Great Toll**. You need 24 stamina. Look for the white notch on your green bar. Below the notch you get the quick swing instead.
+* Watch the maul as it rises. **Release X on blue** for a clear note. The wave reaches farther and does 14 more damage. Holding through the swing still makes a wave. A wall stops it.
+* B or L1 lets you change your mind while the maul is rising. Once the heavy swing starts, you have to finish it. Crafting improves damage with both swings.
+
+![The rose on the bell turns blue](shots/blue-note.png)
+
+Practice in **Pack → X → Great Toll**. Y slows down the lesson. [Watch both swings and the wave in action](shots/maul.mp4).
 
 ## What to do when something sees you
 

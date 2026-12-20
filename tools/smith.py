@@ -178,6 +178,68 @@ def backplate(low=False):
     return m
 
 
+def maul():
+    """An eight-sided bell with a hollow heart of blue sky glass.
+
+    +Z runs up the shaft, from the rear palm through the front hand.
+    The flared striking skirt lies on -Y. Facets on both flanks keep
+    the bell motif visible from either side of an overhead swing.
+    """
+    m=Mesh("bellMaul")
+    barrel(m,"GRIP",["GILT","HIDE","WRAP","GILT","ASH_GRAIN","GILT","ENAMEL"],6,
+           (-.492,.095,.094,0),(-.421,.057,.057,0),(-.22,.06,.06,0),
+           (.132,.063,.063,0),(.191,.078,.078,0),
+           (.583,.068,.068,0),(.661,.118,.118,0),(.84,.155,.144,0))
+    # The two bands taper into the bell. A bright steel shoe carries the impact.
+    handle=len(m.verts)
+    m.profile("GRIP",["FACE","BLUED","GILT","AMBER","ENAMEL","SUN_INK","ENAMEL","GILT","BLUED"],8,
+        (-.311,.217,.246,0,.963),(-.264,.242,.277,0,.963),
+        (-.204,.242,.274,0,.963),(-.163,.226,.24,0,.963),
+        (-.082,.173,.219,0,.963),(.052,.181,.221,0,.963),
+        (.16,.154,.174,0,.963),(.176,.207,.196,0,.963),
+        (.223,.211,.198,0,.963),(.293,.144,.133,0,.963))
+    # A sunk copper striking face and a little eight-pointed rose
+    # on the crown. Keep the glass below the lip at the working end.
+    m.profile("GRIP",["AMBER","ENAMEL"],8,(-.311,.217,.246,0,.963),
+              (-.287,.147,.16,0,.963),(-.287,0,0,0,.963))
+    m.profile("GRIP",["SHINE","SUN_INK"],8,
+              (.293,.144,.133,0,.963),(.305,.118,.109,0,.963),(.305,0,0,0,.963))
+    for i in range(8):
+        a=tau*i/8
+        def lobe(t,r):
+            return (sin(t)*r,.308,.963+cos(t)*r)
+        tip=lobe(a,.105 if i%2==0 else .081)
+        bead=(0,.321,.963)
+        m.poly("GRIP","GILT",lobe(a-tau/16,.049),tip,bead,light=12)
+        m.poly("GRIP","SHINE",bead,tip,lobe(a+tau/16,.049),light=14)
+    m.profile("GRIP","GEMSTONE",6,(.315,.049,.049,0,.963),(.336,0,0,0,.963))
+    for s in (-1,1):
+        def star(t,wide,high,paint):
+            m.poly("GRIP",paint,(s*t,high,.964),(s*t,0,.964+wide),
+                   (s*t,-high,.964),(s*t,0,.964-wide),light=14)
+        star(.184,.146,.161,"GILT")
+        star(.187,.101,.114,"GEMSTONE")
+        star(.189,.042,.075,"WHITE")
+        # A little crown of amber teeth at the lip.
+        for i in (-1,0,1):
+            z=.963+i*.105
+            m.poly("GRIP","SHINE",(s*.211,-.167,z-.04),
+                   (s*.231,-.224,z),(s*.211,-.167,z+.04),light=14)
+    # Angle the head on its socket so the sole meets the floor flat
+    # when the hands come down with the haft tilted forward.
+    def seat(point,k):
+        if k<handle:
+            return point
+        x,y,z,joint=point
+        a=.284
+        v=y+319
+        u=z-986
+        return x,round(v*cos(a)+u*sin(a))-319,round(u*cos(a)-v*sin(a))+986,joint
+    m.verts={seat(point,k):k for point,k in m.verts.items()}
+    assert(len(m.verts)==1+max(m.verts.values()))
+    return m
+
+
 if __name__=="__main__":
     export("arsenal.h",[f(level) for f in (sword,bow,staff) for level in (False,True)]
-           +[quiver(),shield(),backplate(),backplate(True)])
+           +[quiver(),shield(),backplate(),backplate(True),maul()])

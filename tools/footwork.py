@@ -17,18 +17,21 @@ STEPS={
     "switch": tuple(range(2,38,2)),
     "quick": tuple(range(2,52,2)) + tuple(range(74,100,2)),
     "cancel": tuple(range(6,32,2)),
+    "toll": tuple(range(2,62,2)),
+    "swing": tuple(range(2,40,2)),
     "chain": tuple(range(2,84,2))
 }
 
 
 def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build/crown", first=False):
     # The entrance to the High Watch has space and light from all sides.
-    at_gate=markers("build/spar-points.txt")["high"]
-    start=Path("build/spar.txt").read_text().splitlines()[:2*(at_gate+1)]
+    route,gate=("foundry","ready") if weapon==3 else ("spar","high")
+    at_gate=markers(f"build/{route}-points.txt")[gate]
+    start=Path(f"build/{route}.txt").read_text().splitlines()[:2*(at_gate+1)]
     if first:
         for key in SCREENS["first"][2:]:
             start.extend((f"0 0 {key} {key}","0 0 0 0"))
-    for _ in range(weapon):
+    for _ in range(weapon%3):
         start.extend((f"0 0 {RIGHT} {RIGHT}","0 0 0 0"))
     turn=radians(angle)
     while abs(turn)>.0001:
@@ -52,10 +55,11 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
             frames=[]
             for n in range(1,max(points)+1):
                 x,z=sin(aim),cos(aim)
-                if name in ("guard","chain","switch","quick","cancel"):
+                if name in ("guard","chain","toll","swing","switch","quick","cancel"):
                     x=z=0
                 key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
-                     "chain":X,"wall":X if n>=94 else 0,
+                     "chain":X,"toll":X if n<=24 else 0,"swing":X if n<=3 else 0,
+                     "wall":X if n>=94 else 0,
                      "switch":RIGHT if n in (2,14,26) else 0,
                      "quick": SHOT if 2<=n<=49 else R if n>=76 else 0,
                      "cancel":X if n<=12 else L}[name]
@@ -79,7 +83,8 @@ if __name__=="__main__":
     p.add_argument("--first",action="store_true")
     p.add_argument("--angle",type=float,default=0,help="camera turn in degrees from north")
     p.add_argument("--direction",type=float,default=90,help="world heading in degrees from north")
-    p.add_argument("--weapon",type=int,choices=range(3),default=0)
+    p.add_argument("--weapon",type=int,choices=range(4),default=0,
+                   help='0 sword, 1 bow, 2 staff or 3 Bell maul')
     p.add_argument("--out",type=Path,default=Path("build/footwork"))
     p.add_argument("--width",type=int,default=480)
     p.add_argument("--binary",default="build/crown")

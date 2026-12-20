@@ -1,6 +1,6 @@
 #include "pilot.h"
 
-static void viewSwitch(void) {
+void viewSwitch(void) {
     press(START);
     for (int j = 0; j < 3; j++)
         press(DOWN);

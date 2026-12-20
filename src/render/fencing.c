@@ -85,6 +85,39 @@ static const Key mend[] = {
     {27,{{.62,1.175,.109},{-.442,1.108,.424},-.236,-.077,.019,.383,.099,-.271,.464}},
     {38,RILL}
 };
+// The left palm rides the shaft a handspan below the right. Its world
+// position is solved from the front grip after the shoulder turn.
+#define BELL_IDLE {{.25,1.064,.395},{0,0,0}, .064,.068,.017, 1.982,-.889,-.19,0}
+#define BELL_START \
+    {0,BELL_IDLE}, \
+    {5,{{.364,1.018,.326},{0,0,0},.258,.163,.067,1.794,-.504,-.38,0}}, \
+    {10,{{.498,1.306,.168},{0,0,0},.706,.025,.102,2.164,-.709,-.887,.12}}
+static const Key swing[] = {
+    BELL_START,
+    {12,{{.525,1.354,.229},{0,0,0},.69,.018,.089,2.059,-.531,-1.061,.23}},
+    {14,{{.566,1.207,.435},{0,0,0},.362,.121,.108,1.394,-.204,-1.479,.48}},
+    {17,{{.123,1.065,.618},{0,0,0},-.371,.27,.169,-.086,.031,-1.57,.82}},
+    {20,{{-.216,.984,.458},{0,0,0},-.921,.311,.15,-1.509,.042,-1.694,1}},
+    {23,{{-.362,1.042,.325},{0,0,0},-1.126,.278,.118,-2.281,-.202,-1.836,.43}},
+    {27,{{-.346,1.036,.434},{0,0,0},-.773,.181,.062,-1.781,-.135,-1.02,.03}},
+    {32,{{.078,.934,.56},{0,0,0},-.315,.172,.071,.023,.086,-.218,0}},
+    {37,BELL_IDLE}
+};
+static const Key tolling[] = {
+    BELL_START,
+    {15,{{.45,1.514,.199},{0,0,0},.696,-.1,.064,2.055,-1.137,-.543,.31}},
+    {20,{{.203,1.628,.391},{0,0,0},.379,-.171,.022,.68,-1.654,-.192,.609}},
+    {25,{{.061,1.638,.437},{0,0,0},.149,-.287,.043,.171,-2.018,-.093,.87}},
+    {28,{{.081,1.658,.416},{0,0,0},.126,-.243,.035,.088,-1.97,-.028,1}},
+    {30,{{.107,1.64,.364},{0,0,0},.097,-.061,.097,.067,-1.41,-.025,1}},
+    {32,{{.113,1.219,.614},{0,0,0},-.131,.217,.158,-.029,-.585,.017,1}},
+    {34,{{.064,.776,.539},{0,0,0},-.221,.586,.187,-.084,.284,0,1}},
+    {37,{{.053,.843,.561},{0,0,0},-.239,.553,.18,-.083,.175,.01,.732}},
+    {41,{{.048,.786,.536},{0,0,0},-.211,.579,.188,-.081,.291,0,.362}},
+    {46,{{.128,.793,.539},{0,0,0},-.144,.404,.134,.165,.303,-.038,.081}},
+    {53,{{.402,.896,.421},{0,0,0},.104,.184,.072,.954,.101,-.158,0}},
+    {60,BELL_IDLE}
+};
 // clang-format on
 
 // Monotone cubic tangents keep the sword clear of the ground and let a
@@ -106,7 +139,8 @@ GuardPose sampleStrike(int form, float t) {
     } choices[] = {{crosscut, COUNT(crosscut)}, {backhand, COUNT(backhand)},
                    {overhead, COUNT(overhead)}, {reply, COUNT(reply)},
                    {archery, COUNT(archery)},   {spark, COUNT(spark)},
-                   {slip, COUNT(slip)},         {mend, COUNT(mend)}};
+                   {slip, COUNT(slip)},         {mend, COUNT(mend)},
+                   {swing, COUNT(swing)},       {tolling, COUNT(tolling)}};
     _Static_assert(COUNT(choices) == FORMS, "one key set for each move");
     const Key *keys = choices[form].keys;
     int n = choices[form].count, i = 0;
@@ -166,6 +200,8 @@ static float poised(int remaining) {
 void carryWeapon(Pose *p, const Game *g) {
     const Sequence *a = &g->fight.action;
     p->form = a->form;
+    p->released = a->released;
+    p->clearNote = a->clearNote;
     p->age = forms[p->form].duration - g->attack;
     p->weapon = g->attack ? g->attackId : g->p.weapon;
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
@@ -232,6 +268,14 @@ static GuardPose attackPose(Pose *p) {
         p->lift += .219f * p->spring;
         p->nod -= .082f * p->spring;
     }
+    if (p->form == SWING_BELL || (p->form == GREAT_TOLL && t < RAISE_MAUL)) {
+        p->roll += (.164f * sinf(t * .254f) - .039f) * ease(t / 7) * ease((37 - t) / 8);
+    } else if (p->form == GREAT_TOLL) {
+        float impact = ease((t - 27) / 7) * ease((53 - t) / 13);
+        p->nod += .264f * impact;
+        p->roll -= .069f * impact;
+        p->look += .126f * impact;
+    }
     if (p->link && (p->form == SWEEP_BACK || p->form == SUNFALL)) {
         const Key *next = p->form == SWEEP_BACK ? backhand + 1 : overhead + 1;
         if (t < next->tick) {
@@ -250,7 +294,8 @@ static GuardPose attackPose(Pose *p) {
 }
 
 void wield(Pose *p) {
-    GuardPose a = p->weapon == BOW     ? (GuardPose)ASH
+    GuardPose a = p->weapon == MAUL    ? (GuardPose)BELL_IDLE
+                  : p->weapon == BOW   ? (GuardPose)ASH
                   : p->weapon == STAFF ? (GuardPose)RILL
                                        : (GuardPose)IDLE;
     float step = p->stride * cosf(p->phase - .372f * PI);
@@ -274,6 +319,11 @@ void wield(Pose *p) {
         high.right.z -= .185f * close;
         high.bend -= .313f * close;
         high.left.y += .018f * p->breath;
+        if (p->weapon == MAUL) {
+            high.yaw = 1.216f;
+            high.bend = -.884f;
+            high.roll = -.271f;
+        }
         if (p->weapon == STAFF)
             high.bend = .152f;
         a = blend(a, high, p->brace);
@@ -302,6 +352,11 @@ void wield(Pose *p) {
                 a.yaw = 1.011f;
                 a.bend = -1.288f + .025f * p->breath;
                 a.roll = -.626f;
+            } else if (p->weapon == MAUL) {
+                a.right = (V){.402f, 1.076f, .349f};
+                a.yaw = 1.573f;
+                a.bend = -1.121f + .018f * p->breath;
+                a.roll = .331f;
             } else if (p->weapon == BOW) {
                 a.left = (V){-.462f, .951f, .242f};
                 a.bend = .025f;
@@ -361,6 +416,11 @@ void wield(Pose *p) {
             clasp.left = a.left;
         a = blend(a, clasp, p->fold);
         a.roll += .416f * p->fold * (p->weapon == BOW ? 1 : -1);
+    }
+    if (p->weapon == MAUL) {
+        float loose = fmaxf(p->fold, p->brace);
+        V both = addV(a.right, scaleV(shaft(a), -MAUL_SPACING));
+        a.left = addV(scaleV(both, 1 - loose), scaleV(a.left, loose));
     }
     p->turn += a.turn;
     p->lean += a.lean;

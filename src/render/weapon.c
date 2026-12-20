@@ -180,6 +180,64 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
     }
 }
 
+// A ring of eight bright rivets charges over the bell's crown.
+// The head turns blue during the release window, then keeps the
+// colour of the note through the downswing and rebound.
+static void ringMaul(Rig *r, const Rig *body, const Pose *p) {
+    Joint *h = r->pose + GRIP;
+    bool toll = p->attacking && p->form == GREAT_TOLL;
+    bool azure =
+        toll && (p->clearNote || (!p->released && p->age >= NOTE_OPEN && p->age <= NOTE_CLOSE));
+    pigment(r, GEMSTONE, azure ? 0xdcffff : 0x59edf7);
+    if (azure) {
+        pigment(r, GILT, 0x74eafa);
+        pigment(r, BLUED, 0x3992dd);
+        pigment(r, FACE, 0xbafff4);
+    }
+    drawModel(r, &bellMaul);
+    if (!p->attacking)
+        return;
+    if (toll && p->age > RAISE_MAUL && p->age < 32) {
+        float t = clamp((p->age - RAISE_MAUL) * .115f, 0, 1) * clamp((32 - p->age) * .35f, 0, 1);
+        for (int i = 0; i < 8; i++) {
+            float a = i * .25f * PI + p->age * .113f;
+            float x = cosf(a), z = sinf(a);
+            V near = transform(h, (V){x * .263f, .18f, .88f + z * .263f});
+            V far = transform(
+                h, (V){x * (.266f + .098f * t), .22f + t * .142f, .88f + z * (.266f + .098f * t)});
+            limb(near, far, .037f * t, 0, 3, azure ? 0x86ffff : 0xffc448);
+        }
+    }
+    // Keep a short two-colour wake behind the actual head. Both views
+    // resample on the same clock, including the two ticks before impact.
+    int a = toll ? 29 : 12, b = toll ? 34 : 21;
+    if (p->age <= a || p->age > b + 3)
+        return;
+    float start = fmaxf(a, p->age - 3.55f), end = fminf(b, p->age);
+    V previous = {0}, rim = {0}, edge = {0};
+    for (int i = 0; i <= 8; i++) {
+        float u = i * .125f;
+        GuardPose pose = sampleStrike(p->form, start + (end - start) * u);
+        if (p->firstPerson)
+            pose = closeGrip(p, pose);
+        float width = (.024f + .217f * sinf(PI * u)) * clamp((b + 3.31f - p->age) * .44f, 0, 1);
+        V tip = lightEdge(body->pose + WAIST, pose, 1.16f);
+        if (i == 8 && p->age <= b)
+            tip = transform(h, (V){0, 0, 1.145f});
+        V along = scaleV(vector(body->pose + WAIST, shaft(pose)), -width);
+        if (p->firstPerson)
+            along = addV(along, toll ? (V){-.77f * width, 0, 0} : (V){0, -.79f * width, 0});
+        V inner = addV(tip, along), glow = addV(tip, scaleV(along, .32f));
+        if (i) {
+            quad(previous, rim, glow, inner, azure ? 0x41d7ee : 0xffab35);
+            quad(rim, edge, tip, glow, azure ? 0xd0fffd : 0xffed95);
+        }
+        previous = inner;
+        rim = glow;
+        edge = tip;
+    }
+}
+
 void sunDisk(Joint *shield, const Rig *body, const Pose *p) {
     float open = p->brace;
     rotateJoint(shield, body->pose + WAIST, (V){0}, -.137f + .56f * (1 - open),
@@ -206,7 +264,7 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
         // The blade retracts through the guard. Bow limbs and staff
         // telescope along the upright grip before it closes.
         shorten(h, sqrtf(size));
-        if (p->weapon == SWORD)
+        if (p->weapon == SWORD || p->weapon == MAUL)
             h->z = scaleV(h->z, sqrtf(size));
         else
             h->y = scaleV(h->y, sqrtf(size));
@@ -215,6 +273,8 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
         drawModel(&r, sharp ? &noonEdge : &morningEdge);
         if (p->attacking)
             trail(body->pose + WAIST, h, p, sharp);
+    } else if (p->weapon == MAUL && p->fold < 1) {
+        ringMaul(&r, body, p);
     } else if (p->weapon == STAFF && p->fold < 1)
         staff(&r, p, sharp);
     else if (p->weapon == BOW && p->fold < 1 && !(p->firstPerson && p->guard))

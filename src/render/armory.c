@@ -6,9 +6,15 @@ void demonstration(const Game *g) {
     day = 1;
     pitch = .073f;
     eye = (V){0, 1.649f, -4.55f};
-    if (g->lesson.form == SUNFALL || g->lesson.form == SLIPCUT) {
+    if (g->lesson.form == SUNFALL || g->lesson.form == SLIPCUT || g->lesson.form == SWING_BELL ||
+        g->lesson.form == GREAT_TOLL) {
         eye.z = -5.247f;
         eye.y = 1.969f;
+    }
+    bool maul = g->lesson.form == GREAT_TOLL || g->lesson.form == SWING_BELL;
+    if (maul) {
+        pitch = .172f;
+        eye.z = -5.464f;
     }
     trainingGround(true);
     trainingMotion(g);
@@ -17,25 +23,31 @@ void demonstration(const Game *g) {
     bool parry = f == FORMS;
     if (parry)
         f = SWEEP_OUT;
-    int id = (f == KINDLE || f == MEND) ? STAFF : f == DRAW_BOW ? BOW : SWORD;
+    int id = formWeapon(f);
     actor.p.weapon = id;
     actor.p.riding = 0;
-    actor.p.yaw = PI - (f == MEND ? .397f : 1.02f) + g->spin;
+    actor.p.yaw = PI - (maul ? .736f : f == MEND ? .397f : 1.02f) + g->spin;
     actor.walk = actor.stride = actor.y = actor.vy = 0;
     actor.dodge = 0;
     actor.gait = (Locomotion){0};
     actor.shield = parry;
     actor.attackId = id;
     actor.fight = (Fight){.action.form = f, .brace = parry ? BRACE_TICKS : 0};
+    actor.fight.action.clearNote = f == GREAT_TOLL && age >= NOTE_OPEN;
     actor.attack = parry ? 0 : (int)fmaxf(0, forms[f].duration - age);
     traveler(&actor, (V){0, .025, 0}, actor.p.yaw);
+    if (f == SWING_BELL)
+        halfSwing(TRAINING, (V){0, .025f, 0}, actor.p.yaw, age);
+    if (f == GREAT_TOLL)
+        bellWave(TRAINING, (Point){1.566f * sinf(actor.p.yaw), 1.566f * cosf(actor.p.yaw)}, age,
+                 true);
     if (f == MEND && age >= forms[f].contact) {
         actor.p.x = actor.p.z = 0;
         actor.p.area = TRAINING;
         actor.fight.healing = (int)fmaxf(0, 38 + forms[f].contact - age);
         showMarks(&actor);
     }
-    if (id != SWORD && f != MEND && age >= forms[f].contact) {
+    if ((id == BOW || id == STAFF) && f != MEND && age >= forms[f].contact) {
         const Weapon *w = weapon(id);
         float flight = (age - forms[f].contact) * (id == BOW ? 32.f : 21.f) * DT;
         float range = w->release + flight;
@@ -64,6 +76,8 @@ void lessonPanel(const Game *g) {
         "Use R1 or press X with the staff. Mana refills over time.",
         "Wear Slipcut. Dodge, then press X with Sunsteel.",
         "Wear Hearthfire. Hold L1 and tap R1 to heal.",
+        "Forge a maul with Talla. Tap X for a wide swing.",
+        "Hold X. Release on the blue mark for a stronger wave.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;
@@ -80,6 +94,9 @@ void lessonPanel(const Game *g) {
         int t = 3 * forms[f].duration;
         int now = g->lesson.time < t ? g->lesson.time : t;
         rect(33, 382, 574, 5, INK, 233);
+        if (f == GREAT_TOLL)
+            rect(33 + 574 * NOTE_OPEN / forms[f].duration, 382,
+                 574 * (NOTE_CLOSE - NOTE_OPEN + 1) / forms[f].duration, 5, 0x5dbbff, 255);
         rect(33 + 574 * forms[f].contact / forms[f].duration, 382,
              574 * (1 + forms[f].through - forms[f].contact) / forms[f].duration, 5, TEAL, 255);
         rect(33 + 574 * now / t, 379, 4, 11, GOLD, 255);
@@ -98,11 +115,12 @@ void armory(Game *g) {
     icon(473, 71, 22, I_COIN, GOLD);
     label(503, 70, 0, CREAM, "%d", p->gold);
     panel(265, 118, 354, 299);
-    for (int i = 0; i < COUNT(gear); i++) {
-        int y = 130 + i * 42, id = gear[i].id;
+    int count = weaponCount(p);
+    for (int i = 0; i < count; i++) {
+        int y = (count > 3 ? 122 : 130) + i * (count > 3 ? 35 : 42), id = gear[i].id;
         if (g->row == i)
-            rect(277, y, 330, 38, SELECTED, 255);
-        icon(286, y + 5, 27, i, GOLD);
+            rect(277, y, 330, count > 3 ? 34 : 38, SELECTED, 255);
+        icon(286, y + 5, 27, discipline(id), GOLD);
         label(324, y + 7, 0, CREAM, "%s%s", gear[i].name, improved(p, id) ? " +" : "");
         if (id == p->weapon) {
             icon(503, y + 7, 24, I_CHECK, TEAL);
@@ -123,7 +141,8 @@ void armory(Game *g) {
                               : "Hold X for three strikes. Guard just before a hit to counter.",
                           forged ? "R2 shoots an arrow. Lighter limbs draw faster."
                                  : "R2 shoots an arrow even with a different weapon ready.",
-                          mana};
+                          mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};
+    _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
     paragraph(tips[g->row], 285, 346, 309, MUTED);
     rect(18, 428, 604, 38, INK, 242);
     label(-320, 435, 0, CREAM, "A  Equip     X  Moves     Y  Supplies     B  Close");

@@ -35,6 +35,8 @@ void trainingGround(bool small);
 void modelAct(const Game *g);
 void trainingMotion(const Game *g);
 void demonstration(const Game *g);
+void halfSwing(int area, V root, float yaw, int age);
+void bellWave(int area, Point center, int age, bool perfect);
 void projectile(float ground, const Missile *b);
 static inline bool outfitView(const Game *g) {
     return g->page == BOOK && g->bookTab == OUTFITS;

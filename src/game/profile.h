@@ -9,7 +9,7 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(coat, DYES_COAT - 1)         \
     F(hp, 100)         \
     F(flags, 65535)    \
-    F(weapon, 33)      \
+    F(weapon, MAUL)      \
     F(gold, 9999)      \
     F(herbs, 99)       \
     F(tea, 99)         \
@@ -102,7 +102,8 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(200, boltTime, 359999)     \
     F(201, kiteTime, 359999)     \
     F(202, rookTime, 359999)     \
-    F(203, rosettes, 7)
+    F(203, rosettes, 7)         \
+    F(204, maul, 1)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

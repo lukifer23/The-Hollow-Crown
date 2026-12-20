@@ -61,6 +61,11 @@ bool verifyRun(const Game *g, const char *name) {
                s.badges == GRADUATED && mirrorShield(&s) && p->boltTime == s.boltTime &&
                p->kiteTime == s.kiteTime && p->rookTime == s.rookTime && !g->parade.active &&
                hostile(g, CAPTAIN);
+    if (!strcmp(name, "foundry"))
+        return s.area == FIELD && s.maul && p->maul && p->weapon == MAUL && s.weapon == MAUL &&
+               (s.flags & (WOOD | REED | BEACON | ARMED)) == (WOOD | REED | BEACON | ARMED) &&
+               !s.glass && !s.honey && s.gold == 9 && s.xp == 110 && p->crafting == s.crafting &&
+               s.crafting >= 11;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

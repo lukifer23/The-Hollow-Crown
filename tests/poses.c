@@ -127,6 +127,44 @@ static float gap(V a, V b) {
     return dist(a.y - b.y, dist(a.x - b.x, a.z - b.z));
 }
 
+static void maulPoses(void) {
+    const Look look = {.height = 1, .breadth = 1};
+    for (int f = SWING_BELL; f <= GREAT_TOLL; ++f) {
+        V before = {0};
+        for (int i = 0; i <= forms[f].duration; i++) {
+            Pose p = {.role = -1, .weapon = MAUL, .attacking = true, .age = i, .form = f};
+            wield(&p);
+            Rig r;
+            skeleton(&r, &look, (V){0}, 0, p);
+            Joint tool;
+            rotateJoint(&tool, r.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
+            tool.pos = grip(&r, 1);
+            V face = transform(&tool, (V){0, -.311f, .963f});
+            V rear = transform(&tool, (V){0, 0, -MAUL_SPACING});
+            V head = transform(r.pose + NECK, (V){0, 1.653f, 0});
+            float miss = gap(rear, grip(&r, 0));
+            float near = 100;
+            for (int u = -9; u <= 20; u++)
+                near = fminf(near, gap(head, transform(&tool, (V){0, 0, u * .05f})));
+            V tip = transform(&tool, (V){0, 0, .963f});
+            assert(miss < .002f);
+            assert(near > .32f && gap(head, tip) > .63f);
+            assert(face.y > -.015f && (!i || gap(before, tip) < .845f));
+            if (f == SWING_BELL && i >= forms[f].contact && i <= forms[f].through)
+                assert(fabsf(atan2f(tip.x, tip.z) - swingAngle(i)) < .177f);
+            if (f == GREAT_TOLL && i == forms[f].contact) {
+                assert(gap(face, (V){0, 0, 1.566f}) < .022f);
+                for (int k = -1; k <= 1; k += 2) {
+                    V edge = transform(&tool, (V){0, -.311f + k * .246f * sinf(.284f),
+                                                  .963f + k * .246f * cosf(.284f)});
+                    assert(fabsf(edge.y) < .015f);
+                }
+            }
+            before = tip;
+        }
+    }
+    puts("PASS both maul grips, head clearance, contact point and striking face");
+}
 static void stanceContinuity(void) {
     const Look look = {.height = 1, .breadth = 1};
     for (int wait = 0; wait < CHAIN_TICKS; wait++) {
@@ -220,7 +258,7 @@ static void loadoutBudget(void) {
 static void closePoses(void) {
     Game g = {.page = PLAY};
     for (int f = 0; f < FORMS; f++) {
-        g.p.weapon = g.attackId = f == DRAW_BOW ? BOW : f == KINDLE || f == MEND ? STAFF : SWORD;
+        g.p.weapon = g.attackId = formWeapon(f);
         g.fight.action.form = f;
         for (int i = 0; i <= forms[f].duration; i++) {
             g.attack = forms[f].duration - i;
@@ -279,6 +317,7 @@ static void smithContact(void) {
     printf("PASS three strikes over 288 ticks, hot stock contact and rebound\n");
 }
 int main(void) {
+    maulPoses();
     smithContact();
     Game crowd = {.page = PLAY};
     int samples = 0;
@@ -346,10 +385,14 @@ int main(void) {
                 g.p.skin = (i / 5) % SKIN_TONES;
                 g.p.weapon = gear[w].id;
                 g.attackId = g.p.weapon;
-                g.fight.action.form = w == 1 ? DRAW_BOW : w == 2 ? KINDLE : i / 18;
+                g.fight.action.form = w == 1   ? DRAW_BOW
+                                      : w == 2 ? KINDLE
+                                      : w == 3 ? i < 36 ? SWING_BELL : GREAT_TOLL
+                                               : i / 18;
                 if (i >= 72)
                     g.fight.action.form = 0;
-                g.attack = i < 72 ? forms[g.fight.action.form].duration - (i % 18) : 0;
+                g.attack =
+                    i < 72 ? forms[g.fight.action.form].duration - (i % (w == 3 ? 36 : 18)) : 0;
                 g.p.upgrades = i % 2 ? 3 : 0;
                 g.p.flags = i % 2 ? FORGED : 0;
                 g.dodge = i >= 72 && i < 88 ? i % 16 : 0;
@@ -462,5 +505,22 @@ int main(void) {
         fflush(stdout);
         assert(low > -.08f && high < 4.7f);
     }
+    for (int kind = HOUND; kind <= LANTERN_MOTH; kind++) {
+        Enemy foe = {.yaw = 1.6f};
+        for (int j = 0; j < STILL_TICKS; j++) {
+            foe.fading = STILL_TICKS - j;
+            foe.flash = j < 9 ? 9 - j : 0;
+            nv = printCount = 0;
+            opponent(&foe, kind, (V){0}, .167f);
+            assert(nv % 3 == 0 && nv < 6400);
+            if (j < 20)
+                assert(nv > 90);
+            if (j == STILL_TICKS - 1)
+                assert(nv == 0);
+            for (int v = 0; v < nv; v++)
+                assert(isfinite(verts[v].y) && verts[v].y > -.16f && verts[v].y < 6.2f);
+        }
+    }
+    puts("PASS 192 ember poses and complete fade");
     printf("PASS %d opponent poses\n", SPECIES * 180);
 }

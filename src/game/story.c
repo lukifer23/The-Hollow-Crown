@@ -1,9 +1,13 @@
 #include "game.h"
 const Weapon gear[] = {{SWORD, 19, 3, "Sunsteel", 0, 0},
                        {BOW, 14, 16, "Ash bow", .99f, 1.35f},
-                       {STAFF, 24, 12, "Spark staff", 1.642f, 1.34f}};
+                       {STAFF, 24, 12, "Spark staff", 1.642f, 1.34f},
+                       {MAUL, 28, 3, "Bell maul", 0, 0}};
+int weaponCount(const Save *p) {
+    return COUNT(gear) - !p->maul;
+}
 const Weapon *weapon(int id) {
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < COUNT(gear); i++)
         if (gear[i].id == id)
             return &gear[i];
     return NULL;

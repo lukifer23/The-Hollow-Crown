@@ -19,7 +19,7 @@ typedef struct {
     int item, count;
 } Cost;
 typedef struct {
-    int item, coins, improve;
+    int item, coins, improve, make;
     Cost needs[2];
 } Deal;
 enum { BUY, SELL, KITCHEN, ANVIL, SHOP_COUNT };

@@ -392,10 +392,11 @@ void step(Game *g, Cmd c) {
     g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1), -.25, .86);
     rideInput(g, &c);
     if ((c.hit & (LEFT | RIGHT)) && p->weapon) {
-        for (int i = 0; i < COUNT(gear); i++)
+        int n = weaponCount(p);
+        for (int i = 0; i < n; i++)
             if (gear[i].id == p->weapon) {
-                int delta = c.hit & RIGHT ? 1 : COUNT(gear) - 1;
-                p->weapon = gear[(i + delta) % COUNT(gear)].id;
+                int delta = c.hit & RIGHT ? 1 : n - 1;
+                p->weapon = gear[(i + delta) % n].id;
                 break;
             }
         g->sound = UI;

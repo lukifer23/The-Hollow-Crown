@@ -72,15 +72,26 @@ float targetHeight(int kind) {
     return center[kind];
 }
 
+int frameOpponent(const Game *g) {
+    int id = g->fight.focus;
+    if (hostile(g, id))
+        return id;
+    id = g->fight.lastTarget;
+    if ((unsigned)id < ENCOUNTERS && encounters[id].area == g->p.area && g->enemy[id].fading &&
+        g->fight.impactTime)
+        return id;
+    return -1;
+}
+
 // The stick continues to control pitch throughout. With assistance, add
 // a gentle slope correction only while an opponent is ahead of the eye.
 static float sightline(const Game *g, bool snap) {
     const Save *p = &g->p;
-    int id = g->fight.focus;
+    int id = frameOpponent(g);
     if (g->opt.steady || !g->opt.assist)
         return 0;
     float goal = 0;
-    if (hostile(g, id) && !p->riding) {
+    if (id >= 0 && !p->riding) {
         const Enemy *e = &g->enemy[id];
         float dx = e->x - p->x, dz = e->z - p->z, d = fmaxf(.5f, dist(dx, dz));
         float front = (dx * sinf(p->yaw) + dz * cosf(p->yaw)) / d;
@@ -115,18 +126,22 @@ void updateCamera(Game *g, bool snap) {
     // Raise the boom a little in close quarters. Small creatures and the
     // markings at their feet otherwise disappear behind the cloak.
     float lift = 0, orbit = 0, rise = 0;
-    if (!g->opt.steady && (g->fight.conflict || p->area == TRAINING) &&
-        hostile(g, g->fight.focus)) {
-        const Enemy *e = &g->enemy[g->fight.focus];
+    int id = frameOpponent(g);
+    if (!g->opt.steady && (g->fight.conflict || p->area == TRAINING) && id >= 0) {
+        const Enemy *e = &g->enemy[id];
         float d = dist(e->x - p->x, e->z - p->z);
         lift = clamp((9.f - d) * .25f, 0, 1);
         // Swing the camera around the shoulder when a close opponent is
         // ahead. Never steer the character, aim or movement from the view.
         float front = (s * (e->x - p->x) + c * (e->z - p->z)) / fmaxf(.01f, d);
         float close = lift * clamp((front - .32f) / .48f, 0, 1);
-        if (g->opt.assist)
-            orbit = close * .526f;
-        if (encounters[g->fight.focus].kind == WARDEN || g->fight.focus == ROOK) {
+        if (g->opt.assist) {
+            // A foe passing to the left would disappear behind the
+            // traveler's head. Add some shoulder room on that side.
+            float left = (s * (e->z - p->z) - c * (e->x - p->x)) / fmaxf(.01f, d);
+            orbit = close * (.526f + clamp(.82f * left, 0, .327f));
+        }
+        if (encounters[id].kind == WARDEN || id == ROOK) {
             rise = close * .53f;
             lift *= .52f;
         }
@@ -195,6 +210,10 @@ static void jump(Game *g, Cmd c) {
         --g->gait.landing;
     if (g->gait.updraft)
         g->gait.updraft--;
+    if (g->attack && g->fight.action.form == GREAT_TOLL) {
+        c.hit &= ~Y;
+        g->gait.queueJump = 0;
+    }
     if ((c.hit & Y) && g->y > 0 && !g->gait.secondJump && !g->p.riding && outside(g->p.area) &&
         bears(&g->p, UPDRAFT)) {
         g->gait.secondJump = true;
@@ -246,7 +265,12 @@ void travel(Game *g, Cmd c) {
     // Recover into a defensive action as soon as the active frames end.
     if (g->attack && ((c.held & L) || (m->queueDodge && g->energy >= rollCost && !g->y))) {
         const Technique *move = forms + g->fight.action.form;
-        if (move->duration - g->attack >= move->through) {
+        int age = move->duration - g->attack;
+        bool lift =
+            g->attackId == MAUL && age < (g->fight.action.form == GREAT_TOLL ? NOTE_CLOSE : 11);
+        if (age >= move->through || lift) {
+            if (lift)
+                g->cool = 8;
             Handling *h = &g->fight.hand;
             h->form = g->fight.action.form;
             h->age = move->duration - g->attack;
@@ -297,7 +321,12 @@ void travel(Game *g, Cmd c) {
     if (guard && !dodging)
         v *= .52f;
     else if (g->attack && !dodging && !g->y)
-        v *= g->attackId == SWORD ? .64f : .48f;
+        v *= g->attackId == MAUL ? .34f : g->attackId == SWORD ? .64f : .48f;
+    if (g->attack && g->fight.action.form == GREAT_TOLL) {
+        int age = forms[GREAT_TOLL].duration - g->attack;
+        if (age >= NOTE_CLOSE - 3 && age <= forms[GREAT_TOLL].through)
+            v = 0;
+    }
     jump(g, c);
     // Don't keep drifting after the player lets go near a door or ledge.
     float speed = v * magnitude;

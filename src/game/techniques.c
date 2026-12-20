@@ -3,11 +3,18 @@
 // Animation and gameplay share these clocks. Contact and through are the
 // inclusive hit window at 60 Hz. Projectiles release once at contact.
 const Technique forms[FORMS] = {
-    [SWEEP_OUT] = {"Crosscut", 22, 7, 11, 0}, [SWEEP_BACK] = {"Return cut", 19, 6, 10, 3},
-    [SUNFALL] = {"Sunfall", 29, 12, 16, 12},  [RIPOSTE] = {"Riposte", 23, 5, 9, 17},
-    [DRAW_BOW] = {"Draw", 27, 15, 15, 0},     [KINDLE] = {"Kindle", 30, 13, 13, 0},
-    [SLIPCUT] = {"Slipcut", 26, 8, 12, 8},    [MEND] = {"Hearthfire", 38, 17, 17, 0},
+    [SWEEP_OUT] = {"Crosscut", 22, 7, 11, 0},     [SWEEP_BACK] = {"Return cut", 19, 6, 10, 3},
+    [SUNFALL] = {"Sunfall", 29, 12, 16, 12},      [RIPOSTE] = {"Riposte", 23, 5, 9, 17},
+    [DRAW_BOW] = {"Draw", 27, 15, 15, 0},         [KINDLE] = {"Kindle", 30, 13, 13, 0},
+    [SLIPCUT] = {"Slipcut", 26, 8, 12, 8},        [MEND] = {"Hearthfire", 38, 17, 17, 0},
+    [SWING_BELL] = {"Half swing", 37, 14, 20, 0}, [GREAT_TOLL] = {"Great Toll", 60, 34, 45, 21},
 };
+int formWeapon(int f) {
+    return f == SWING_BELL || f == GREAT_TOLL ? MAUL
+           : f == KINDLE || f == MEND         ? STAFF
+           : f == DRAW_BOW                    ? BOW
+                                              : SWORD;
+}
 _Static_assert(ENCOUNTERS <= 32, "a bit for each enemy hit by one swing");
 int assistedTarget(const Game *g, int id) {
     const Weapon *w = weapon(id);
@@ -27,8 +34,9 @@ int assistedTarget(const Game *g, int id) {
         if (dot < .19f && d > 3.5f)
             continue;
         float priority = d + 3.61f * (1 - dot);
-        if (priority < best && (id == SWORD ? clear(p->area, p->x, p->z, e->x, e->z)
-                                            : missileLine(p->area, p->x, p->z, e->x, e->z))) {
+        if (priority < best &&
+            (id == SWORD || id == MAUL ? clear(p->area, p->x, p->z, e->x, e->z)
+                                       : missileLine(p->area, p->x, p->z, e->x, e->z))) {
             best = priority;
             index = i;
         }
@@ -56,11 +64,13 @@ static void sweep(Game *g, int age) {
     const Technique *move = forms + a->form;
     float forward = cosf(g->face), side = sinf(g->face);
     float t = (float)(age - move->contact) / (move->through - move->contact);
-    float angle = (1 - 2 * t) * (a->form == SWEEP_OUT    ? 1.07f
-                                 : a->form == SWEEP_BACK ? -1.07f
-                                 : a->form == SLIPCUT    ? .71f
-                                                         : 0);
-    float radius = weapon(SWORD)->reach;
+    float angle = a->form == SWING_BELL ? swingAngle(age)
+                                        : (1 - 2 * t) * (a->form == SWEEP_OUT    ? 1.07f
+                                                         : a->form == SWEEP_BACK ? -1.07f
+                                                         : a->form == SLIPCUT    ? .71f
+                                                                                 : 0);
+    int id = g->attackId;
+    float radius = weapon(id)->reach;
     float extent = a->form == SUNFALL ? .84f : a->form == RIPOSTE ? .67f : .72f;
     for (int i = 0; i < ENCOUNTERS; ++i) {
         if (a->struck & (1u << i) || !hostile(g, i))
@@ -74,7 +84,7 @@ static void sweep(Game *g, int age) {
         if (fabsf(bearing - angle) > arc || !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
         a->struck |= 1u << i;
-        strike(g, i, SWORD, damage(g, SWORD) + move->bonus);
+        strike(g, i, id, damage(g, id) + move->bonus);
         if (e->hp > 0 && (a->form == SUNFALL || a->form == RIPOSTE) &&
             encounters[i].kind != WARDEN && i != ROOK) {
             e->stun = (int)fmaxf(e->stun, 24);
@@ -111,13 +121,20 @@ static void playMove(Game *g) {
         }
         return;
     }
-    if (age < move->contact && (a->form != SLIPCUT || age <= 3))
+    if (a->form == SWING_BELL && age == 11)
+        g->sound = WEIGHT;
+    if (a->form == GREAT_TOLL && age == NOTE_CLOSE + 1)
+        g->sound = WEIGHT;
+    if (age < move->contact && (a->form != SLIPCUT || age <= 3) &&
+        (a->form != GREAT_TOLL || age <= NOTE_CLOSE))
         faceTarget(g, w->id, false);
     if (a->form == SLIPCUT)
         advanceCut(g, age);
     if (age < move->contact || age > move->through)
         return;
-    if (w->id == SWORD)
+    if (a->form == GREAT_TOLL)
+        toll(g, age);
+    else if (w->id == SWORD || w->id == MAUL)
         sweep(g, age);
     else if (age == move->contact)
         fire(g, -1, w->id, g->p.x, g->p.z, g->face, w->reach, damage(g, w->id));
@@ -135,6 +152,7 @@ static void begin(Game *g, int id, int form) {
     a->poised = form == SWEEP_OUT || form == SWEEP_BACK;
     a->form = form;
     a->struck = 0;
+    a->released = a->clearNote = false;
     a->queued = a->counter = a->buffer = a->slip = 0;
     g->attackId = id;
     g->attack = forms[form].duration;
@@ -161,6 +179,8 @@ void attackStep(Game *g, Cmd c) {
     Save *p = &g->p;
     if (g->cool)
         --g->cool;
+    if (g->attack && g->attackId == MAUL)
+        liftMaul(g, c);
     if (g->attack)
         playMove(g);
     if (a->window)
@@ -225,12 +245,13 @@ void attackStep(Game *g, Cmd c) {
         }
         g->mana -= spellCost(p);
     }
-    int form = id == STAFF ? KINDLE
-               : id == BOW ? DRAW_BOW
-               : reply     ? RIPOSTE
-               : a->slip   ? SLIPCUT
-               : a->window ? a->next
-                           : SWEEP_OUT;
+    int form = id == MAUL    ? SWING_BELL
+               : id == STAFF ? KINDLE
+               : id == BOW   ? DRAW_BOW
+               : reply       ? RIPOSTE
+               : a->slip     ? SLIPCUT
+               : a->window   ? a->next
+                             : SWEEP_OUT;
     begin(g, id, form);
 }
 
@@ -267,9 +288,11 @@ void moveGuide(Game *g, Cmd c) {
     if (g->lesson.time >= (move->duration + 33) * 3)
         g->lesson.time = 0;
     if (g->lesson.time / 3 == move->contact && old != move->contact)
-        g->sound = form == MEND       ? CHIME
-                   : form == KINDLE   ? MAGIC
-                   : form == DRAW_BOW ? LOOSE
-                   : form == FORMS    ? STEEL
-                                      : SWEEP;
+        g->sound = form == GREAT_TOLL   ? TRUE_NOTE
+                   : form == SWING_BELL ? WEIGHT
+                   : form == MEND       ? CHIME
+                   : form == KINDLE     ? MAGIC
+                   : form == DRAW_BOW   ? LOOSE
+                   : form == FORMS      ? STEEL
+                                        : SWEEP;
 }

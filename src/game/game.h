@@ -100,7 +100,10 @@ enum {
     SWEEP,
     RUSTLE,
     LAND,
-    TONGS
+    TONGS,
+    WEIGHT,
+    BELL_DROP,
+    TRUE_NOTE
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -283,14 +286,14 @@ enum {
     REED = 16384,
     BEACON = 32768
 };
-enum { SWORD = 11, BOW = 22, STAFF = 33 };
+enum { SWORD = 11, BOW = 22, STAFF = 33, MAUL = 44 };
 typedef struct {
     int id, damage;
     float reach;
     const char *name;
     float release, height;
 } Weapon;
-extern const Weapon gear[3];
+extern const Weapon gear[4];
 #include "profile.h"
 #include "progress.h"
 
@@ -448,6 +451,8 @@ void handleFriends(Game *g, Cmd c);
 void follow(Game *g);
 void populate(Game *g);
 bool hostile(const Game *g, int n);
+// Display only. A fading opponent can never be selected by aim or attacks.
+int frameOpponent(const Game *g);
 int assistedTarget(const Game *g, int id);
 float targetHeight(int kind);
 void attackStep(Game *g, Cmd c);
@@ -516,7 +521,12 @@ int chartArea(const Save *p);
 int chartSize(int area);
 bool visibleMark(const Save *p, int id);
 int mapLandmark(const Save *p, int row);
+void liftMaul(Game *g, Cmd c);
+void toll(Game *g, int age);
+float tollRadius(int age, bool clearNote);
+float swingAngle(float age);
 const Weapon *weapon(int id);
+int weaponCount(const Save *p);
 int damage(Game *g, int id);
 int load(int slot, Save *p);
 bool writeSave(int slot, const Save *p);

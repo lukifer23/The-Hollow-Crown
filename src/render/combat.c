@@ -117,23 +117,94 @@ static void burst(int area, const Impact *p) {
              p->color);
     }
 }
+// A half swing pushes a bright crescent out beyond the steel shoe.
+// The head follows this same bearing through the entire contact window.
+void halfSwing(int area, V root, float facing, int age) {
+    const Technique *s = forms + SWING_BELL;
+    if (age < s->contact || age > s->through + 4)
+        return;
+    float start = fmaxf(s->contact - .73f, age - 4.9f);
+    float finish = fminf(s->through + .47f, age + .38f);
+    V rim = {0}, mid = {0}, inside = {0};
+    bool join = false;
+    for (int n = 0; n <= 14; n++) {
+        float u = n / 14.f, strike = start + u * (finish - start);
+        float a = facing + swingAngle(strike);
+        float curl = sinf(PI * u) * clamp((s->through + 4.5f - age) * .31f, 0, 1);
+        float length = 1.66f + curl * .94f;
+        float height = 1.20f - .036f * (strike - s->contact) + .098f * curl;
+        V radial = {sinf(a), 0, cosf(a)};
+        V tip = addV(root, scaleV(radial, length));
+        tip.y += height;
+        bool free = clear(area, root.x, root.z, tip.x, tip.z);
+        V r = addV(tip, scaleV(radial, -.156f * curl));
+        r.y -= .045f * curl;
+        V q = addV(tip, scaleV(radial, -.334f * curl));
+        q.y -= .128f * curl;
+        if (join && free) {
+            quad(rim, mid, r, tip, 0xfff8bf);
+            quad(mid, inside, q, r, 0xffae32);
+            if (n % 3 == 0)
+                tri(q, r, addV(q, scaleV(radial, -.38f * curl)), 0xffdf61);
+        }
+        rim = tip;
+        mid = r;
+        inside = q;
+        join = free;
+    }
+}
+
+void bellWave(int area, Point center, int age, bool perfect) {
+    if (age < forms[GREAT_TOLL].contact || age > forms[GREAT_TOLL].through)
+        return;
+    Enemy source = {.x = center.x, .z = center.z};
+    float radius = tollRadius(age, perfect);
+    Color light = perfect ? 0x6cffee : 0xffc449;
+    dangerArc(area, &source, radius, PI, light, .095f);
+    // Eight shards of the glass bell lift from the advancing wave.
+    float rise = .39f * sinf(PI * (age - forms[GREAT_TOLL].contact) / 12.f);
+    for (int i = 0; i < 8; i++) {
+        float a = PI * i * .25f;
+        V u = at(area, &source, a, radius, .086f);
+        if (!clear(area, center.x, center.z, u.x, u.z))
+            continue;
+        V next = at(area, &source, a + .131f, radius, .086f);
+        V high = at(area, &source, a + .066f, radius + .097f, .128f + rise);
+        tri(u, next, high, 0xffffd7);
+        tri(u, high, at(area, &source, a - .081f, radius - .088f, .09f), light);
+    }
+}
 void foes(Game *g) {
+    if (g->attack && g->fight.action.form == GREAT_TOLL)
+        bellWave(g->p.area, g->fight.action.bell, forms[GREAT_TOLL].duration - g->attack,
+                 g->fight.action.clearNote);
     int a = g->p.area;
+    if (g->attack && g->fight.action.form == SWING_BELL)
+        halfSwing(a, (V){g->p.x, surface(a, g->p.x, g->p.z) + g->y, g->p.z}, g->face,
+                  forms[SWING_BELL].duration - g->attack);
     if (g->page <= CREATE)
         return;
     for (int i = 0; i < ENCOUNTERS; i++) {
         const Encounter *def = &encounters[i];
         const Enemy *e = &g->enemy[i];
-        if (def->area != a || e->hp <= 0 || dist(g->p.x - e->x, g->p.z - e->z) > 32)
+        if (def->area != a || (e->hp <= 0 && !e->fading) || dist(g->p.x - e->x, g->p.z - e->z) > 32)
             continue;
         bool guard = def->kind == WARDEN;
         if (e->wind || e->wave)
             warning(a, e, def->kind);
         if (!inView(e->x, e->z, 2.44f))
             continue;
-        float y = surface(a, e->x, e->z);
-        contact(a, e->x, e->z, guard ? 1.432f : .827f, 1, 180);
-        opponent(e, def->kind, (V){e->x, y, e->z}, g->poseTime * DT);
+        float x = e->x, z = e->z;
+        int shadeAlpha = 180;
+        if (e->fading) {
+            float u = clamp((STILL_TICKS - e->fading) / 14.f, 0, 1);
+            x += e->recoil.x * u * (2 - u);
+            z += e->recoil.z * u * (2 - u);
+            shadeAlpha = (int)(180 * clamp((e->fading - 18) / 22.f, 0, 1));
+        }
+        if (shadeAlpha)
+            contact(a, x, z, guard ? 1.432f : .827f, 1, shadeAlpha);
+        opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT);
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)
@@ -202,11 +273,18 @@ void reticle(const Game *g, int weaponId) {
 }
 
 void danger(const Game *g) {
-    int id = g->fight.focus;
-    if (!hostile(g, id))
+    int id = frameOpponent(g);
+    if (id < 0)
         return;
     const Encounter *def = encounters + id;
     const Enemy *e = g->enemy + id;
+    const Fight *f = &g->fight;
+    const char *name = f->reflected ? "Mirror" : f->farShot ? "Amber Eye" : forms[f->lastForm].name;
+    if (e->fading) {
+        rect(211, 12, 218, 36, INK, 224);
+        label(-320, 18, 0, TEAL, "%s    %d", name, f->amount);
+        return;
+    }
     const char *message = e->stun                                          ? "Stunned!"
                           : e->pulse && (e->wave || e->wind)               ? "Jump the wave!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
@@ -234,13 +312,14 @@ void danger(const Game *g) {
         }
         if (g->opt.guide && !g->notice && g->target < 0 && g->p.tracked == Q_FEN) {
             int mark = nextExercise(g);
-            const char *tip = mark == CUT_MARK     ? "Step close and hold X for three swings"
-                              : mark == GUARD_MARK ? g->bout.running
-                                                         ? "Tap L1 just before the hit, then X"
-                                                         : "Hold L1 to block or tap B to dodge"
-                              : mark == AIM_MARK   ? "Step outside the gold ring and fire R2"
-                              : mark == SPARK_MARK ? "Aim at the Captain and cast with R1"
-                                                   : "Hourglass west   /   Tin Parade east";
+            const char *tip =
+                mark == CUT_MARK && g->p.weapon != SWORD ? "Tap Left or Right to ready Sunsteel"
+                : mark == CUT_MARK                       ? "Step close and hold X for three swings"
+                : mark == GUARD_MARK ? g->bout.running ? "Tap L1 just before the hit, then X"
+                                                       : "Hold L1 to block or tap B to dodge"
+                : mark == AIM_MARK   ? "Step outside the gold ring and fire R2"
+                : mark == SPARK_MARK ? "Aim at the Captain and cast with R1"
+                                     : "Hourglass west   /   Tin Parade east";
             rect(85, 426, 470, 38, INK, 218);
             label(-320, 433, 0, CREAM, "%s", tip);
         }
@@ -248,11 +327,7 @@ void danger(const Game *g) {
         rect(222, top + 32, 196, 6, 0x523048, 255);
         rect(222, top + 32, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
     }
-    const Fight *f = &g->fight;
     if (f->impactTime && f->lastTarget == id) {
-        const char *name = f->reflected ? "Mirror"
-                           : f->farShot ? "Amber Eye"
-                                        : forms[f->lastForm].name;
         int rise = (33 - f->impactTime) / 6 - (g->parade.active ? 51 : 0);
         rect(438, top + 6 - rise, 184, 34, INK, 218);
         label(-530, top + 11 - rise, 0, TEAL, "%s    %d", name, f->amount);

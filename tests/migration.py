@@ -29,7 +29,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 10, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 11, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
@@ -113,6 +113,16 @@ with TemporaryDirectory() as directory:
     run(directory, "migrate")
     assert previous==v1.read_bytes() and lesson in v2.read_bytes()
 
+    # Keep all three rosettes on upgrade, including the mirror shield.
+    (Path(directory)/"dawn-3-0.save").write_bytes(signed(pack("<14I",*values)))
+    (Path(directory)/"dawn-3-1.save").unlink()
+    v2.unlink()
+    drum = pack("<8I",200,576,201,833,202,1997,203,7)
+    previous=signed(original[:4]+pack("<I",10)+original[8:92]+lesson+drum)
+    v1.write_bytes(previous)
+    run(directory, "migrate")
+    assert previous==v1.read_bytes() and drum in v2.read_bytes()
+
     # An old resting spot is now inside the cottage. Recover locally.
     v2.unlink()
     v1.write_bytes(signed(original[:80] + pack('<ff',10,-12) + original[88:92]))
@@ -124,6 +134,7 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 114, 7),
               current[:92] + pack('<II', 101, 101),
               current[:92] + pack('<II', 203, 1),
+              current[:92] + pack('<II', 204, 2),
               current[:92] + pack('<II', 202, 1),
               current[:92] + pack('<4I', 191, 15, 200, 360000),
               current[:92] + pack('<4I', 101, 2, 101, 9),
@@ -136,7 +147,7 @@ with TemporaryDirectory() as directory:
         assert v1.read_bytes() == signed(payload)
 
     # Even if the peer bank can still be read, don't replace a newer game's data.
-    for protected in (current[:4] + pack('<I', 11) + current[8:-4],
+    for protected in (current[:4] + pack('<I', 12) + current[8:-4],
                       current[:92]+pack('<II',193,254),
                       current[:92]+pack('<II',194,205),
                       current[:92]+pack('<II',195,17),

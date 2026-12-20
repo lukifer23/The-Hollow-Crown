@@ -68,8 +68,8 @@ bool valid(const Save *p) {
         (p->seals & RIVER_KEY && p->steps != RILL_COUNT) ||
         (p->seals & LIGHT_KEY && !traceLight(p->mirrors).lit) ||
         ((p->area >= HUSH && p->area <= ARCHIVE) && !(p->flags & OPEN)) ||
-        (p->quick && !edible(p->quick)) ||
-        ((p->upgrades || (p->flags & FORGED)) && !(p->flags & ARMED)))
+        (p->quick && !edible(p->quick)) || (p->weapon == MAUL && !p->maul) ||
+        ((p->maul || p->upgrades || (p->flags & FORGED)) && !(p->flags & ARMED)))
         return false;
     return isfinite(p->x) && isfinite(p->z) && isfinite(p->yaw) && fabsf(p->yaw) < 7 &&
            !solid(p->area, p->x, p->z, .31f) && p->hp > 0 &&
@@ -104,7 +104,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 10,
+    FORMAT = 11,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),

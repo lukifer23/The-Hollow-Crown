@@ -8,7 +8,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.19** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try three weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.20** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -20,9 +20,17 @@ Vico flips a coin under the awning. Marn is carrying enough tea for two. Stop by
 
 ![Talla lifts her hammer over the hot bar](docs/shots/forge.png)
 
+## A bell you can carry
+
+Bring Talla two pieces of sky glass and a honeycomb. She can cast a **Bell maul** for you. Tap X for a wide swing or hold to send a wave across the ground. Let go when the head turns blue to ring a clear note.
+
+![A two-handed Bell maul with a sky glass heart](docs/shots/maul.png)
+
+[Forge recipe and timing](docs/TRAVELERS_GUIDE.md#the-bell-maul) · [Watch Great Toll on the rooftop and in the woods](docs/shots/maul.mp4)
+
 ## The Feather Guard
 
-Take Talla's three weapons up to the High Watch in Brindlewick. Look for two red banners on the east road, or track **The Feather Guard** from your journal. Captain Clack will teach you to fight with a pair of old boxing gloves. Earn her four feathers in any order, then turn the hourglass and try to beat your best time. You can stop for a break or leave by the south stairs.
+Take Talla's three starting weapons up to the High Watch in Brindlewick. Look for two red banners on the east road, or track **The Feather Guard** from your journal. Captain Clack will teach you to fight with a pair of old boxing gloves. Earn her four feathers in any order, then turn the hourglass and try to beat your best time. You can stop for a break or leave by the south stairs.
 
 ![The gold archery ring on the High Watch](docs/shots/high-watch.png)
 
@@ -167,7 +175,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.19 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.20 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -200,6 +208,10 @@ ROUTE=visor WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/footwork.py hop --angle 90 --direction 0 --weapon 1 --out build/leap
 python3 tools/tour.py --route snow --out build/snow
 python3 tools/tour.py --route spar --out build/spar
+python3 tools/tour.py --route foundry --out build/foundry
+python3 tools/footwork.py swing --weapon 3 --width 320
+python3 tools/footwork.py toll --weapon 3 --first --out build/toll
+ROUTE=foundry WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/tour.py --route parade --out build/parade
 ROUTE=parade WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/tour.py --route inscribe --out build/inscribe

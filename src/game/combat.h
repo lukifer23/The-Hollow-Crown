@@ -40,7 +40,7 @@ static inline bool mirrorShield(const Save *p) {
     return p->boltTime && p->kiteTime && p->rookTime;
 }
 enum { COACH_TARGET = -13, BOW_RING = 5 };
-enum { PROJECTILES = 16, IMPACTS = 12 };
+enum { PROJECTILES = 16, IMPACTS = 12, STILL_TICKS = 48 };
 typedef struct {
     const char *name;
     int kind, area;
@@ -62,6 +62,9 @@ typedef struct {
     int state, memory, replan, stun, wave, hitWave, attacks;
     Point last, path;
     int toy, move, drive, windLength;
+    // The victory and rewards are immediate. Only the image remains.
+    int fading;
+    Point recoil;
 } Enemy;
 typedef struct {
     int owner, weapon, damage;
@@ -75,17 +78,32 @@ typedef struct {
     Color color;
 } Impact;
 enum { BRACE_TICKS = 5, CHAIN_TICKS = 25 };
-enum { SWEEP_OUT, SWEEP_BACK, SUNFALL, RIPOSTE, DRAW_BOW, KINDLE, SLIPCUT, MEND, FORMS };
+enum {
+    SWEEP_OUT,
+    SWEEP_BACK,
+    SUNFALL,
+    RIPOSTE,
+    DRAW_BOW,
+    KINDLE,
+    SLIPCUT,
+    MEND,
+    SWING_BELL,
+    GREAT_TOLL,
+    FORMS
+};
+enum { RAISE_MAUL = 10, NOTE_OPEN = 18, NOTE_CLOSE = 28, TOLL_COST = 24, NOTE_BONUS = 14 };
 typedef struct {
     const char *name;
     int duration, contact, through, bonus;
 } Technique;
 extern const Technique forms[FORMS];
+int formWeapon(int form);
 typedef struct {
     int form, next, window;
     // The previous follow-through survives into the next wind-up.
     int fromWindow;
-    bool poised;
+    bool poised, released, clearNote;
+    Point bell;
     int queued, buffer, counter, slip;
     unsigned struck;
 } Sequence;

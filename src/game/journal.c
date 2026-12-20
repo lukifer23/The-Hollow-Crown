@@ -381,7 +381,9 @@ void journalInput(Game *g, Cmd c) {
         handleFriends(g, c);
         return;
     }
-    int n = g->bookTab == QUESTS ? QUEST_COUNT : g->bookTab == SKILLS ? SKILL_COUNT : 3;
+    int n = g->bookTab == QUESTS   ? QUEST_COUNT
+            : g->bookTab == SKILLS ? SKILL_COUNT
+                                   : weaponCount(&g->p);
     g->row = (g->row + d + n) % n;
     if (d)
         g->hint = 0;
@@ -406,7 +408,11 @@ void journalInput(Game *g, Cmd c) {
         g->page = FIELD_GUIDE;
         g->row = 0;
     } else if (g->bookTab == PACK && (h & X) && g->p.weapon) {
-        g->lesson.form = g->row == 0 ? SWEEP_OUT : g->row == 1 ? DRAW_BOW : KINDLE;
+        int id = gear[g->row].id;
+        g->lesson.form = id == MAUL    ? SWING_BELL
+                         : id == SWORD ? SWEEP_OUT
+                         : id == BOW   ? DRAW_BOW
+                                       : KINDLE;
         g->lesson.time = 0;
         g->spin = 0;
         g->page = MOVES;

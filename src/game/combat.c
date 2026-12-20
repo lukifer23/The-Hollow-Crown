@@ -68,7 +68,18 @@ void strike(Game *g, int n, int id, int amount) {
     g->sound = STEEL;
     if (e->hp > 0)
         return;
-    e->wind = e->wave = 0;
+    e->wind = e->wave = e->drive = 0;
+    e->fading = STILL_TICKS;
+    float dx = e->x - g->p.x, dz = e->z - g->p.z;
+    float fall = (foe->kind == WARDEN ? .23f : .61f) / fmaxf(.05f, dist(dx, dz));
+    Point origin = {e->x, e->z};
+    for (int k = 0; k < 3; k++, fall *= .5f) {
+        Point to = {e->x + dx * fall, e->z + dz * fall};
+        if (walkableLine(foe->area, origin, to, species[foe->kind].radius)) {
+            e->recoil = (Point){to.x - origin.x, to.z - origin.z};
+            break;
+        }
+    }
     if (n >= BOLT && n <= ROOK) {
         g->sound = CHIME;
         return;
@@ -76,11 +87,13 @@ void strike(Game *g, int n, int id, int amount) {
     Save *p = &g->p;
     p->flags |= foe->flag;
     p->cleared |= foe->bit;
+    int xp = p->xp;
     gainExperience(p, foe->xp);
+    xp = p->xp - xp;
     int reward = (int)fminf(9999 - p->gold, foe->coins);
     p->gold += reward;
     char line[72];
-    snprintf(line, sizeof line, "%s stilled    +%d coins", foe->name, reward);
+    snprintf(line, sizeof line, "%s stilled    +%d XP    +%d coins", foe->name, xp, reward);
     note(g, line);
     g->save = 1;
     g->sound = CHIME;
@@ -268,6 +281,14 @@ bool combat(Game *g, Cmd c) {
         f->parry = (g->opt.mode == 0 ? 18 : 10) + (p->outfit == FEATHER_MAIL ? 5 : 0);
     if (!g->shield)
         f->parry = 0;
+    for (int i = 0; i < ENCOUNTERS; i++) {
+        Enemy *e = g->enemy + i;
+        if (e->fading) {
+            --e->fading;
+            if (e->flash)
+                --e->flash;
+        }
+    }
     attackStep(g, c);
     equipStep(g, c);
     // The parry takes effect immediately. Arms and feet take a few

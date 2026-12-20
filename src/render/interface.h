@@ -43,7 +43,7 @@ enum Icon {
     I_LOCK
 };
 static inline bool combatBanner(const Game *g) {
-    return g->p.area != TRAINING && g->fight.conflict && hostile(g, g->fight.focus);
+    return g->p.area != TRAINING && g->fight.conflict && frameOpponent(g) >= 0;
 }
 
 void icon(int x, int y, int size, int id, Color tint);

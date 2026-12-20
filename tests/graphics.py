@@ -140,3 +140,22 @@ for moment in ("rush","ring"):
 reward=ImageChops.difference(stage["rook"],stage["rewardShield"]).crop((270,130,600,381))
 assert sum(max(px)>65 for px in zip(*[iter(reward.tobytes())]*3))>5100
 print("PASS parade at 320, clock and tail above the traveler, prize and reload")
+
+# The two-handed blow has to read on the low setting. Follow its colour
+# into the release cue, then check the animal stays clear of the traveler's
+# head as the wave reaches it. The same bottom row should hold the reward.
+forge=capture(("near","nearLift","hunt","bowed","stilled","fireflies"),
+              width=320,route="build/foundry.txt",index="build/foundry-points.txt",verify=True)
+def samples(frame, box, accept):
+    rgb=iter(forge[frame].crop(box).tobytes())
+    return sum(accept(r,g,b) for r,g,b in zip(rgb,rgb,rgb))
+def blue(frame):
+    return samples(frame,(408,100,621,241),lambda r,g,b: g>153 and b>r*1.47 and b>192)
+assert blue("nearLift") > blue("near")+1400, "missing blue release cue"
+for frame in ("hunt","bowed"):
+    assert samples(frame,(221,115,305,220),lambda r,g,b: b>r*1.18 and b>g*1.12 and b>42)>2300,frame
+assert samples("bowed",(66,241,420,368),lambda r,g,b: g>202 and b>203 and r<151)>1210
+assert samples("stilled",(222,122,322,225),lambda r,g,b: r>234 and g>172)>1710
+for frame in ("bowed","stilled","fireflies"):
+    assert samples(frame,(68,428,572,460),lambda r,g,b: r>230 and g>172 and b<177)>811,frame
+print("PASS maul blue release, hound visibility, wave, embers and steady reward at 320")

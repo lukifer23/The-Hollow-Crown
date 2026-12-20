@@ -11,8 +11,8 @@ const Item goods[] = {
      "Silver scales catch the sunlight. Cook one at the inn or sell it to Vico.", 0, 0, 0},
     {COMB, "Honeycomb", "Look for wild hives near the orchards. Needed for cordial and supper.", 0,
      0, 0},
-    {SKY_GLASS, "Sky glass", "Find blue glass in the hills. Talla fits it to bows and staffs.", 0,
-     0, 0}};
+    {SKY_GLASS, "Sky glass",
+     "Blue glass from the hills. Take two and a honeycomb to Talla for a maul.", 0, 0, 0}};
 const int ngoods = COUNT(goods);
 const Item *item(int id) {
     for (int i = 0; i < ngoods; i++)
@@ -131,7 +131,7 @@ int spellCost(const Save *p) {
     return (improved(p, STAFF) ? 15 : 20) - (p->outfit == GLASSBINDER ? 4 : 0);
 }
 int weaponDelay(const Save *p, int id) {
-    return id == SWORD ? 26 : id == BOW && improved(p, id) ? 30 : 37;
+    return id == MAUL ? 43 : id == SWORD ? 26 : id == BOW && improved(p, id) ? 30 : 37;
 }
 
 // A positive price is paid to the traveler. A zero is a recipe.
@@ -147,7 +147,8 @@ static const Deal cooking[] = {{.item = SUN_TEA, .needs = {{STARBLOOM, 2}}},
                                {.item = SUPPER, .needs = {{TROUT, 1}, {COMB, 1}}}};
 static const Deal forge[] = {{.coins = -15, .improve = SWORD},
                              {.coins = -12, .improve = BOW, .needs = {{SKY_GLASS, 1}}},
-                             {.coins = -17, .improve = STAFF, .needs = {{SKY_GLASS, 1}}}};
+                             {.coins = -17, .improve = STAFF, .needs = {{SKY_GLASS, 1}}},
+                             {.make = MAUL, .needs = {{SKY_GLASS, 2}, {COMB, 1}}}};
 const Stall stalls[] = {[BUY] = {"Vico's market", "Buy", buying, COUNT(buying)},
                         [SELL] = {"Vico's market", "Sell", selling, COUNT(selling)},
                         [KITCHEN] = {"Copper Kettle", "Cook", cooking, COUNT(cooking)},
@@ -158,6 +159,14 @@ static const char *exchange(Save *next, int shop, int row) {
     if ((unsigned)shop >= SHOP_COUNT || (unsigned)row >= (unsigned)stalls[shop].count)
         return "Unknown offer";
     const Deal *d = &stalls[shop].deals[row];
+    if (d->make) {
+        if (!next->weapon || !(next->flags & ARMED))
+            return "Ask Talla for equipment";
+        if (next->maul)
+            return "Bell maul already in your pack";
+        next->maul = 1;
+        next->weapon = d->make;
+    }
     if (d->improve) {
         if (!next->weapon || !weapon(d->improve))
             return "Ask Talla for equipment";
@@ -226,9 +235,13 @@ void trading(Game *g, Cmd c) {
         train(g, CRAFT, 5);
     const char *verb[] = {"Bought", "Sold", "Prepared", "Upgraded"};
     char message[92];
-    snprintf(message, sizeof message, "%s   %s", verb[g->shop],
-             deal->improve ? weapon(deal->improve)->name : item(deal->item)->name);
-    g->sound = deal->improve ? STEEL : CHIME;
+    if (deal->make)
+        snprintf(message, sizeof message, "%s ready! Tap X or hold for a slam.",
+                 weapon(deal->make)->name);
+    else
+        snprintf(message, sizeof message, "%s   %s", verb[g->shop],
+                 deal->improve ? weapon(deal->improve)->name : item(deal->item)->name);
+    g->sound = deal->make ? BELL : deal->improve ? STEEL : CHIME;
     note(g, message);
     g->save = 1;
 }

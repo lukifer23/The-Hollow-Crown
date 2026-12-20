@@ -111,6 +111,8 @@ static void hudPlay(Game *g) {
         rect(42, 20 + 18 * j, 131, 10, 0x435168, 220);
     rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
     rect(42, 38, g->energy * 1.31, 10, 0xb8e478, 255);
+    if (!p.riding && p.weapon == MAUL)
+        rect(42 + TOLL_COST * 1.31, 36, 2, 14, g->energy >= TOLL_COST ? CREAM : RUST, 255);
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
     const Handling *h = &g->fight.hand;
     int id = g->attack ? g->attackId : h->id && h->length == UNFOLDED ? h->id : p.weapon;
@@ -118,7 +120,21 @@ static void hudPlay(Game *g) {
     const char *plus = !p.riding && improved(&p, id) ? " +" : "";
     label(15, 81, 0, INK, "%s%s", equipment, plus);
     label(14, 80, 0, CREAM, "%s%s", equipment, plus);
-    if (!p.riding && !g->shield && g->fight.action.slip) {
+    if (id == MAUL && g->attack && g->fight.action.form == GREAT_TOLL) {
+        int age = forms[GREAT_TOLL].duration - g->attack;
+        bool note = g->fight.action.clearNote, ring = age > NOTE_CLOSE;
+        bool released = g->fight.action.released;
+        rect(14, 104, 162, 50, INK, 219);
+        label(21, 106, 0, note ? TEAL : CREAM, "%s",
+              note               ? "Clear note!"
+              : released || ring ? "Great Toll"
+              : age >= NOTE_OPEN ? "Release X"
+                                 : "Hold X");
+        rect(22, 138, 144, 8, 0x4f5c79, 255);
+        rect(22 + 4 * NOTE_OPEN, 138, 4 * (NOTE_CLOSE - NOTE_OPEN + 1), 8, note ? TEAL : 0x389bff,
+             255);
+        rect(22 + 4 * (int)fminf(age, 34), 135, 5, 14, GOLD, 255);
+    } else if (!p.riding && !g->shield && g->fight.action.slip) {
         rect(14, 105, 126, 32, INK, 225);
         label(23, 108, 0, TEAL, "X   Slipcut");
     } else if (p.weapon == SWORD && !p.riding && !g->shield &&
@@ -168,7 +184,7 @@ static void hudPlay(Game *g) {
         else
             label(390, 59, 0, CREAM, "No time limit");
     }
-    bool duel = combatBanner(g) || p.area == TRAINING;
+    bool duel = g->fight.conflict || p.area == TRAINING;
     bool crowded = duel && g->target >= 0 && g->notice;
     if (g->outfitTimer && !crowded) {
         rect(14, 320, 283, 57, INK, 229);
@@ -419,7 +435,8 @@ void hud(Game *g) {
     if (g->notice &&
         ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
-        if (g->page == PLAY && (p.area == TRAINING || combatBanner(g)))
+        if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict ||
+                                (g->attack && g->fight.action.form == GREAT_TOLL)))
             y = g->target < 0 ? 426 : 355;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);

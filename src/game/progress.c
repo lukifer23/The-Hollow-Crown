@@ -7,8 +7,8 @@ const Discipline disciplines[SKILL_COUNT] = {
     [SORCERY] = {"Magic", "Land spark spells.", "+2 spell damage per rank"},
     [DEFENSE] = {"Defense", "Block, dodge or jump a shock wave.", "Spend less stamina blocking"},
     [EXPLORING] = {"Exploration", "Find new places in Hearthvale.", "Run longer on a full bar"},
-    [CRAFT] = {"Crafting", "Brew tea, grow herbs and work at the forge.",
-               "+5 health from tea per rank"}};
+    [CRAFT] = {"Crafting", "Cook, garden, forge and swing a maul.",
+               "+5 tea healing and +2 maul damage"}};
 
 // Runtime addresses are independent of the explicit IDs used on disk.
 static const size_t statsOffset[SKILL_COUNT] = {
@@ -46,7 +46,11 @@ void train(Game *g, int skill, int amount) {
     }
 }
 int discipline(int id) {
-    return id == SWORD ? BLADES : id == BOW ? ARCHERY : id == STAFF ? SORCERY : -1;
+    return id == SWORD   ? BLADES
+           : id == BOW   ? ARCHERY
+           : id == STAFF ? SORCERY
+           : id == MAUL  ? CRAFT
+                         : -1;
 }
 int mastery(const Save *p, int id) {
     return 2 * rank(p, discipline(id));

@@ -42,18 +42,67 @@ void paintRig(Rig *r, const Color *palette, int n) {
     for (int i = 0; i < n; i++)
         pigment(r, i, palette[i]);
 }
-void drawModel(const Rig *r, const Model *m) {
-    V out[1024];
-    assert(m->count <= COUNT(out));
+static void modelVertices(const Rig *r, const Model *m, V *out) {
+    assert(m->count <= 1024);
     for (int i = 0; i < m->count; i++) {
         JointPoint p = m->points[i];
         assert(p.joint < MAX_JOINTS);
         out[i] = transform(&r->pose[p.joint], (V){p.x / 1024.f, p.y / 1024.f, p.z / 1024.f});
     }
+}
+void drawModel(const Rig *r, const Model *m) {
+    V out[1024];
+    modelVertices(r, m, out);
     for (int i = 0; i < m->triangles; i++) {
         Facet t = m->faces[i];
         assert(t.paint < MAX_PAINTS && t.light < 16 && t.a < m->count && t.b < m->count &&
                t.c < m->count);
         tri(out[t.a], out[t.b], out[t.c], r->palette[t.paint][t.light]);
+    }
+}
+
+// Sweep upward through the rest pose. Each facet keeps its neighbours
+// until the band of light reaches it, then folds around its own centre.
+// A few sparks float on. Their paths are stable at any rendering cadence.
+void drawEmbers(const Rig *r, const Model *m, int remaining, float height) {
+    int age = STILL_TICKS - remaining;
+    if (!remaining || age < 7) {
+        drawModel(r, m);
+        return;
+    }
+    V vertices[1024];
+    modelVertices(r, m, vertices);
+    for (int i = 0; i < m->triangles; i++) {
+        Facet f = m->faces[i];
+        float y = (m->points[f.a].y + m->points[f.b].y + m->points[f.c].y) / (3072.f * height);
+        int hash = (i * 67 + f.b * 11) % 101;
+        float moved = age - 7 - 8 * clamp(y, 0, 1) - .044f * hash;
+        if (moved > 27)
+            continue;
+        V a = vertices[f.a], b = vertices[f.b], c = vertices[f.c];
+        if (moved <= 0) {
+            tri(a, b, c, r->palette[f.paint][f.light]);
+            continue;
+        }
+        V center = scaleV(addV(a, addV(b, c)), 1.f / 3);
+        Color gold = hash < 43 ? 0xffc351 : hash < 87 ? 0xfff6a6 : 0x6cfdf5;
+        if (moved < 12) {
+            float k = moved / 12;
+            V shift = addV(scaleV(center, k), (V){0, .29f * k * k, 0});
+            tri(addV(scaleV(a, 1 - k), shift), addV(scaleV(b, 1 - k), shift),
+                addV(scaleV(c, 1 - k), shift), k < .28f ? 0xffffed : gold);
+        }
+        if (i % 17 || moved < 3)
+            continue;
+        float u = (moved - 3) / 24, theta = hash * 2.4f + u * 3.06f;
+        float d = (.35f + .006f * hash) * u;
+        float size = .065f * (1 - u * u);
+        V p = addV(center, (V){d * cosf(theta), u * (1.05f + .007f * hash), d * sinf(theta)});
+        V l = addV(p, (V){-size, 0, 0}), h = addV(p, (V){size, 0, 0});
+        V tip = addV(p, (V){0, 2 * size, 0}), tail = addV(p, (V){0, -size, .68f * size});
+        tri(l, h, tip, gold);
+        tri(l, tail, tip, 0xffffef);
+        tri(h, tail, tip, gold);
+        tri(l, h, tail, 0xff8c32);
     }
 }
