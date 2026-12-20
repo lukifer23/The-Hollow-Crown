@@ -614,3 +614,19 @@ QEMU user-mode ARM completed 117 PASS records. ELF32 ARM hard-float EABI5, SDL2,
 Postmark built two landscape maps with twelve hits. The two uploads had a 60.335 ms median and 72.831 ms maximum. First scenery submission also took about 49 ms per new landscape. This is a visible hitch at the gates. Peak 54,748 triangles and 56 draws. Longroad had no landscape replacements and prepared 138 cells with 102 evictions. Peak 36 resident, 11 pending. Maximum 1.712 ms cell preparation and 1.458 ms cell upload. Peak 52,012 triangles, 61 draws. Both runs missed refreshes even in play. Median pacing alone hides that cost.
 
 A 1,833,928-byte differential produced executable SHA-256 `8fc40ae950dae32b4d95a3be7b8a85df25ddabdc188e192b106e3ce431188d77`. Checked the manifest, both captured CSVs, installed executable, selector and launcher. Preserved 0.36 and a verified save copy alongside the originals under `.pre-037`. Cleared this run's staging and logs, synced storage, checked the idle launcher and released serial.
+
+## 0.38 · Seven Sails for Nell
+
+20 December · 350 PASS records in the combined Linux run including repeats. Native and ASan/UBSan, filesystem failure injection, SDL virtual controller, generated register, audio and graphics passed. All 46 visibility frames matched full submission. QEMU user-mode ARM passed 125 records. ELF32 ARM hard-float, SDL2, libc and libm, maximum GLIBC 2.34. The standalone build passed its manifest and reconstruction from 0.37. CPU tests and emulation do not measure handheld performance.
+
+* Tested all 65,536 register values. Simulated every one of the 2,187 full patterns through first launch, seven notes and two visits to Veil. Checked 1,024 combinations of materials, depleted sources and starbloom availability for Marn. Protected future tags, partial fleets, false acknowledgements and missing Veil history. The two Waterworks outcomes and green letter captured by cf72036 read in format 20, wrote identical gameplay fields under 21 and continued in a fresh process with only the new bank.
+* **homestead** uses 21,502 controller ticks from a new profile. Irrigate Gannet, gather supplies, back out, reload, launch the boats, check the bank during playback, change the design for free, return to Veil twice, befriend Reed, follow the bell through both wings and the vault, feed Reed and play the personalized string at home. Verified the exact seven folds, one rabbit heart, festival fabric, 71 coins and 339 XP after reload. The hunt route caught a bench taking priority over Fen near the east bank. Moved the bench closer to the bridge. Both routes now pass.
+* Reviewed in-game images at 640×480. The original page covered the hull. Raised the framing and added a 320×240 render test for the three sails, hull clearance and all seven cottage boats. The local H.264 recording has 13,421 frames at 30 Hz with 447.37 s of in-engine audio. Reviewed nine samples. `ROUTE=homestead ./build.sh capture` adds neutral controller time at reading prompts. The film is a command replay, including menu visits and restarts. The benchmark does not include the extra reading time.
+
+Linux offscreen, RTX 2050, CPU affinity 0,2. Synchronous GPU wait included. Times in ms. 99 cells prepared, 63 evictions, peak 36 resident and 11 pending, 0.084 ms peak preparation and 0.361 ms peak cell upload. No outdoor landscape replacements. Peak 54,556 triangles and 63 draws.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [homestead](../benchmarks/desktop/0.38-homestead-480.csv.gz) play | 8,946 | 0.204 | 0.420 | 0.498 | 2.289 | 126.78 | 144,096 | 0.105 |
+| homestead menu | 1,631 | 0.137 | 0.266 | 0.341 | 2.281 |  | | |
+| homestead transition | 173 | 0.226 | 0.487 | 0.631 | 0.714 |  | | |

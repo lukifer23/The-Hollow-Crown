@@ -1,32 +1,5 @@
 #include "pilot.h"
 
-// No world coordinates. Read the same needle shown during play and steer
-// the two sticks. Stop at the first action prompt, including a lily's rim.
-static void seek(int expected, const char *frame) {
-    assert(g.page == PLAY && g.opt.guide);
-    for (int n = 0; n < 4400; n += 2) {
-        assert(goal(&g)->site == expected);
-        if ((expected >= 0 && g.target == expected) ||
-            (expected == PETAL_TARGET && onLily(&g.p) == nextLily(&g.p))) {
-            if (frame)
-                mark(frame);
-            return;
-        }
-        Point t;
-        float d;
-        assert(guideTurn(&g, &t, &d) && g.guide.found && isfinite(d));
-        for (int k = 0; k < 2; k++) {
-            float x = t.x - g.p.x, z = t.z - g.p.z;
-            float angle = atan2f(x, z);
-            float turn = clamp(remainderf(angle - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
-            float dir = angle - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
-            cmd((Cmd){.turn = turn, .x = sinf(dir), .z = cosf(dir)});
-            assert(g.page == PLAY && g.p.hp > 0);
-        }
-    }
-    fprintf(stderr, "Lost the trail to %d at %.2f %.2f\n", expected, g.p.x, g.p.z);
-    assert(0);
-}
 static void followMap(const char *name) {
     int id = g.p.tracked;
     press(SELECT);

@@ -92,11 +92,7 @@ static void start(void) {
     press(A);
     assert(g.page == TITLE);
 }
-static void finish(void) {
-    init(&g);
-    press(A);
-    assert(g.page == PLAY && g.p.flags & WOOD);
-    assert(g.p.coat == 1 && g.p.hair == 4 && g.p.skin == 1 && g.p.style == 0);
+void bellNest(void) {
     go(4, 47);
     go(7, 56);
     mark("tower");
@@ -138,6 +134,13 @@ static void finish(void) {
     go(-2, -3);
     go(0, -12);
     use(EXIT);
+}
+static void finish(void) {
+    init(&g);
+    press(A);
+    assert(g.page == PLAY && g.p.flags & WOOD);
+    assert(g.p.coat == 1 && g.p.hair == 4 && g.p.skin == 1 && g.p.style == 0);
+    bellNest();
     mark("hill");
     press(SELECT);
     press(LEFT);
@@ -329,6 +332,7 @@ static void unit(void) {
     walkingChecks();
     regionalChecks();
     millChecks();
+    fleetChecks();
     itineraryChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
@@ -515,6 +519,8 @@ int main(int argc, char **argv) {
         schoolWalk();
     else if (!strcmp(argv[2], "postmark"))
         postmarkWalk();
+    else if (!strcmp(argv[2], "homestead"))
+        homesteadWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -535,6 +541,10 @@ int main(int argc, char **argv) {
         returnWalk(false);
     else if (!strcmp(argv[2], "returned"))
         returnWalk(true);
+    else if (!strcmp(argv[2], "before_sails"))
+        beforeSails(false);
+    else if (!strcmp(argv[2], "after_sails"))
+        beforeSails(true);
     else if (!strcmp(argv[2], "before_mill"))
         fromTowpath(false);
     else if (!strcmp(argv[2], "after_mill"))

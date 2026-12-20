@@ -34,3 +34,7 @@ Edit `content/paper-lock.json`. The grid starts in the southwest corner, three c
 `make headless` builds the host tool `tools/footpaths.c` from the same terrain, trees, gates and collisions as the game. Its output in `build/footpaths.inc` is generated. Edit the source geography or fixtures to fix a closed approach. Leave enough space at a door for both a walkable point and a clear line to select it. Check visual clearance, too.
 
 A named discovery should work from every other discovery. The unit suite checks the generated routes between pairs, then follows the actual HUD turn points to interaction range in the valley and underground. Add new entrances and destinations to `tests/signposts.c`. The command replay `postmark` also checks real objective changes, conversation, play, map and reloading.
+
+## The class at Osier
+
+Edit `content/osier-class.json`. The slot follows the pupil across reordering and indexes the packed save data. Never reuse a published slot. `tools/classroll.py` compiles the seven names, wishes and suggested folds into a read-only table. Use printable short dialogue up to 48 characters and a fold of sun, swan or moth. Check all wishes on the folding page at 640×480. Test malformed edits with `python3 tests/classroll.py` after building.

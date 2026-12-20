@@ -4,7 +4,7 @@ The Linux development unit identified as goodluckOS GA36MB over USB. The serial 
 
 ## Preview boundary
 
-The first handheld has [0.37](VALIDATION.md#physical-037), with the 0.36 game and a verified save snapshot under their respective `.pre-037` names. Older rollback pairs remain at `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031`. Restore a matched pair in an idle maintenance window only after preserving all later saves. The second has the [0.30 build](VALIDATION.md#physical-030). The Long Road package includes `longroad`, `ridge`, `crossing`, `livingday`, `secondchance`, `unmarked`, `mill`, `school` and `postmark` verification traces. `livingday` runs a full 14:24 of simulated travel, visits Talla away from the anvil and restarts twice. Allow several minutes and keep the unit connected and clear of player activity. For a physical check use the complete longroad, ridge and crossing traces individually. `./build.sh endurance` is a Linux development tool. Its long temporary controller file stays on the development machine. For comparison, stage the new package in a **different** disposable directory on an idle development unit and verify its manifest there. Run the executable in that folder through the supervisor with `--tekko --width 480 --bench /tmp/<unique>.csv --trace <absolute path>/longroad.txt --verify-longroad --frames <half the line count> --card-test`. The standard launch script targets the installed preview path. Do not run it against the wrong build. Keep production profiles and the menu untouched.
+The first handheld has [0.37](VALIDATION.md#physical-037), with the 0.36 game and a verified save snapshot under their respective `.pre-037` names. Older rollback pairs remain at `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031`. Restore a matched pair in an idle maintenance window only after preserving all later saves. The second has the [0.30 build](VALIDATION.md#physical-030). The Long Road package includes `longroad`, `ridge`, `crossing`, `livingday`, `secondchance`, `unmarked`, `mill`, `school`, `postmark` and `homestead` verification traces. `livingday` runs a full 14:24 of simulated travel, visits Talla away from the anvil and restarts twice. Allow several minutes and keep the unit connected and clear of player activity. For a physical check use the complete longroad, ridge and crossing traces individually. `./build.sh endurance` is a Linux development tool. Its long temporary controller file stays on the development machine. For comparison, stage the new package in a **different** disposable directory on an idle development unit and verify its manifest there. Run the executable in that folder through the supervisor with `--tekko --width 480 --bench /tmp/<unique>.csv --trace <absolute path>/longroad.txt --verify-longroad --frames <half the line count> --card-test`. The standard launch script targets the installed preview path. Do not run it against the wrong build. Keep production profiles and the menu untouched.
 
 ## Build
 
@@ -61,9 +61,13 @@ sh /home/player/hollow-crown-preview/launch.sh mill
 sh /home/player/hollow-crown-preview/launch.sh school
 # 0.37 and later
 sh /home/player/hollow-crown-preview/launch.sh postmark
+# 0.38 and later
+sh /home/player/hollow-crown-preview/launch.sh homestead
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
+
+Homestead uses 21,502 ticks. It checks the farm ending, gathering, the paper boats, a free change, Veil, Reed, the tower, the cottage and a final reload. In a manual test check the far-bank reply at the end of the seven notes and use X at the loom. Keep the music and effects sliders distinct.
 
 The postmark run follows the guide from spawn through two arches, all four windows, three petals and Fox's reply. It returns to the bell and verifies the saved drawing, both stories' rewards and the current quest. During a manual test, enter the lily from the side, tap Up, wait for the short turn and hold forward and Y. Confirm the gold needle is legible on the panel.
 

@@ -48,7 +48,7 @@ bool valid(const Save *p) {
             return false;
     }
     if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p) || !roadValid(p) ||
-        !worksValid(p))
+        !worksValid(p) || !fleetValid(p))
         return false;
     if ((p->petals && !p->secondFire) || (p->skyInk && p->petals != SUN_FLOWER))
         return false;
@@ -109,7 +109,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 20,
+    FORMAT = 21,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -180,7 +180,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag <= prev)
             return -1;
         prev = tag;
-        if (slot != 3 && ((tag == 111 && value >= (version < 19 ? Q_VANISHED : version < 20 ? Q_WORKS : QUEST_COUNT)) ||
+        if (slot != 3 && ((tag == 111 && value >= (version < 19 ? Q_VANISHED : version < 20 ? Q_WORKS : version < 21 ? Q_FLEET : QUEST_COUNT)) ||
+                          (version < 21 && tag >= 232) ||
                           (version < 20 && tag >= 230) ||
                           (tag == 229 && version < 19)))
             return -2;

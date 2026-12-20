@@ -1,4 +1,4 @@
-# The Long Road · 0.37
+# The Long Road · 0.38
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,12 +6,13 @@ The original Tekko has [0.37](VALIDATION.md#physical-037) and a second has the 0
 
 ## Current build
 
-The FIELD simulation now covers a 252 m radius. The [authoring guide](CONTENT.md) covers survey pages, roads, bridge heights and discovery IDs. Format 20 reads 1–19. The v19 fixture retains the pass and inventory in a fresh process. Areas 14–17 connect the two Hearthvale entrances and bridge shortcut. Tags 230 and 231 store shared water changes and the resumable paper boat. Six 0.34 saves check exact field preservation. The new road uses the existing discovery mask and five bits in tag 229. The 0.31 fixture preserves all seven circuit discoveries and returns to Pip in the south lane. The old 0.28 Kestrel save is exercised in two processes by the return route. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
+The FIELD simulation now covers a 252 m radius. The [authoring guide](CONTENT.md) covers survey pages, roads, bridge heights and discovery IDs. Format 21 reads 1–20. Three v20 fixtures recover both river outcomes and Fox's green drawing. Tag 232 stores the seven sails and Veil's thank-you. The v19 fixture retains the pass and inventory in a fresh process. Areas 14–17 connect the two Hearthvale entrances and bridge shortcut. Tags 230 and 231 store shared water changes and the resumable paper boat. Six 0.34 saves check exact field preservation. The new road uses the existing discovery mask and five bits in tag 229. The 0.31 fixture preserves all seven circuit discoveries and returns to Pip in the south lane. The old 0.28 Kestrel save is exercised in two processes by the return route. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the seventeen quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the eighteen quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
+| Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
 | Enter either way, pilot the lock, reload, irrigate or fish | mill, school |
 | Any-order evidence, three Toll House sights, both cart trips and Tippet's market | unmarked |
@@ -38,8 +39,8 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 Next work in priority order
 
-1. The Road That Vanished returns an old towpath to service. The two Waterworks endings run through gathering and fishing. The walking guide uses offline collision, and the school roll counts as evidence even on the first visit. Bring the effects of restoring water into companionship, craft and home life. Include a complete homestead command route. Preserve the per-checkpoint journal checks, the secondchance route and explicit tracking through prerequisites. Review both fresh and late dialogue on each new story.
+1. The Road That Vanished returns an old towpath to service. The two Waterworks endings run through gathering and fishing. The walking guide uses offline collision, and the school roll counts as evidence even on the first visit. The homestead route brings the seven school wishes home. Investigate the 0.37 first-use hitch on either side of the Blackroot gate and extend observation beyond the village. Preserve the per-checkpoint journal checks, the secondchance route and explicit tracking through prerequisites. Review both fresh and late dialogue on each new story.
 2. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
 3. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
-4. The 0.34 warmup moved the first field upload earlier. Profile regional gate stalls and compare the updated routes on an idle handheld. Use `./build.sh check-visibility` for the high glide and walking views. Keep GPU sync disabled for endurance measurements and use it separately for desktop GPU stalls. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v19 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
+4. The 0.34 warmup moved the first field upload earlier. Profile regional gate stalls and compare the updated routes on an idle handheld. Use `./build.sh check-visibility` for the high glide and walking views. Keep GPU sync disabled for endurance measurements and use it separately for desktop GPU stalls. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v20 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 5. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

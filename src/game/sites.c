@@ -212,7 +212,8 @@ const Site sites[SITES] = {
 [SEAL_BACK] = {FLOODGATE,0,-13,0xffdc83,"South to the pump",""},
 [SCHOOL_ROLL] = {FLOODGATE,-6,7,0xffe476,"Read the school register",""},
 [CHANNEL_FORK] = {FLOODGATE,0,1,0x68fdff,"The river compass",""},
-[SPAN_UP] = {FLOODGATE,11,0,0xffdc83,"Stair to the dry bridge",""}};
+[SPAN_UP] = {FLOODGATE,11,0,0xffdc83,"Stair to the dry bridge",""},
+[FOLDING_BENCH] = {FIELD,5.8f,23.43f,0xffbc72,"The folding bench","Seven tiny cleats and seven lengths of thread. A boat once tied up here."}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA};

@@ -19,7 +19,7 @@ const char *questTitle(int i) {
         [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
         [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door",
         [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished",
-        [Q_WORKS] = "The Forgotten Waterworks"};
+        [Q_WORKS] = "The Forgotten Waterworks", [Q_FLEET] = "Seven Sails for Nell"};
     return titles[i];
 }
 
@@ -61,7 +61,7 @@ const Task *questStep(const Game *g, int quest) {
     if (quest == Q_LAMP && ((t->flag == FAVOR && !p->herbs) ||
                             (t->flag == BEACON && p->herbs < 2))) {
         static const Task wait = {0, INNKEEPER, "Wait for dawn with Marn"};
-        return needsDawn(p) ? &wait : &bloom;
+        return p->picked == 15 ? &wait : &bloom;
     }
     return t;
 }
@@ -214,7 +214,7 @@ const char *hintFor(const Game *g, int quest) {
     if (quest) {
         if (p->flags & BEACON)
             return "The lamp feeds warmth to the bell. You can recover in Brindlewick for free.";
-        if (needsDawn(p))
+        if (q->site == INNKEEPER)
             return "All four flowers have gone. Talk to Marn outside the inn. Press Y to wait until sunrise for free.";
         if (q->site == -3)
             return "The arrow leads to an unpicked blue flower. Look for the light in the grass and press A.";

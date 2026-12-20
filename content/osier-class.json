@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "roll": [
+    {"slot": 0, "name": "Nell", "fold": "sun", "wish": "I want a second shadow. One for each foot."},
+    {"slot": 1, "name": "Rue", "fold": "moth", "wish": "When I grow up I'll make coats with wings."},
+    {"slot": 2, "name": "Ollo", "fold": "swan", "wish": "I'm going to teach my goose to fetch."},
+    {"slot": 3, "name": "Etta", "fold": "sun", "wish": "I wonder what the sun sounds like on tin."},
+    {"slot": 4, "name": "Neru", "fold": "swan", "wish": "I want to sail over the roofs of the city."},
+    {"slot": 5, "name": "Cal", "fold": "moth", "wish": "I'd carry a lamp for every lost moth."},
+    {"slot": 6, "name": "Jory", "fold": "sun", "wish": "I wish Nell could see the river again."}
+  ]
+}

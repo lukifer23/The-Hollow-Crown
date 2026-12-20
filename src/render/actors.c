@@ -209,6 +209,10 @@ void scene(Game *g) {
     }
     bool portrait = portraitCamera(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
+    if (g->page == PAPER_FLEET) {
+        portrait = true;
+        boatCamera(g);
+    }
     if (g->page == LOCK_PILOT) {
         portrait = true;
         yaw=0;
@@ -262,8 +266,10 @@ void scene(Game *g) {
     }
     viewSin = sinf(yaw);
     viewCos = cosf(yaw);
-    if (a==FIELD)
+    if (a==FIELD) {
         countryLife(g);
+        paperBoats(g);
+    }
     bool mounted = p.riding && g->page != TITLE;
     bool showPlayer = !portrait && (g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : (a==FIELD && dist(p.x,p.z-24)>58 ? 1.97f : 1.15f)));

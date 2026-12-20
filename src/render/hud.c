@@ -413,6 +413,9 @@ void hud(Game *g) {
     case LOCK_PILOT:
         pilotPanel(g);
         break;
+    case PAPER_FLEET:
+        sailPanel(g);
+        break;
     case WATER_CHOICE:
         chooseRiver(g);
         break;

@@ -76,6 +76,7 @@ static void award(Game *g, int flag, int coins, int xp) {
     g->sound = BELL;
 }
 bool needsDawn(const Save *p) {
+    if(waitForWax(p))return true;
     if (p->picked != 15 || (p->flags & BEACON))
         return false;
     return (p->flags & FAVOR) ? (p->flags & REED) && p->herbs < 2 : !p->herbs;
@@ -150,6 +151,10 @@ void interact(Game *g, int i) {
     case STRANGER:
         line = villageRequest(g, i);
         break;
+    case FOLDING_BENCH:
+        line = launchVisit(g);
+        if (!line) return;
+        break;
     case CHIMES:
         if (p->tales & PIPES) {
             startRecital(g);
@@ -200,7 +205,9 @@ void interact(Game *g, int i) {
         }
         break;
     case INNKEEPER:
-        if (needsDawn(p))
+        if (waitForWax(p))
+            line = "I know those folds. You want beeswax and sky glass? I can wake you at dawn. The kettle and the bed are free.";
+        else if (needsDawn(p))
             line = "The blue flowers open at first light. Come sit by the kettle. I can wake you at dawn. No charge.";
         break;
     case SHEPHERD:

@@ -161,14 +161,15 @@ static void menu(Game *g, Cmd c) {
         marketCart(g);
         return;
     }
-    if (g->page == TALK && g->dialog == INNKEEPER && (h & Y) && needsDawn(&g->p)) {
+    if (g->page == TALK && g->dialog == INNKEEPER && (h & Y) && !(h & B) && needsDawn(&g->p)) {
+        bool boats = waitForWax(&g->p);
         passTime(&g->p, DAY_TICKS - g->p.clock);
         updateNeighbors(g, true);
         g->target = nearest(g);
         g->sound = BELL;
         g->save = 1;
         g->page = PLAY;
-        note(g, "Dawn! The starblooms have opened");
+        note(g, boats ? "Dawn! Fresh comb and sky glass" : "Dawn! The starblooms have opened");
         updateCamera(g, true);
         return;
     }
@@ -354,6 +355,10 @@ void step(Game *g, Cmd c) {
         g->current += drive * DT;
         if (fabsf(g->current) > 7200)
             g->current = 0;
+    }
+    if (g->page == PAPER_FLEET) {
+        fleetInput(g,c);
+        return;
     }
     if (g->page == LOCK_PILOT) {
         lockInput(g,c);

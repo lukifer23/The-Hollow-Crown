@@ -32,7 +32,7 @@ bool roadKnown(const Save *p) {
 }
 
 int journalCount(const Save *p) {
-    return p->works & UNDER_MILL ? QUEST_COUNT : roadKnown(p) ? Q_WORKS : Q_VANISHED;
+    return p->works & MILL_FLOW ? QUEST_COUNT : p->works & UNDER_MILL ? Q_FLEET : roadKnown(p) ? Q_WORKS : Q_VANISHED;
 }
 
 bool roadOpen(const Save *p) {
@@ -154,6 +154,7 @@ const char *wayAction(const Save *p, int mark) {
 const char *lostRoadDialogue(Game *g, int site) {
     Save *p = &g->p;
     if (site == STRANGER) {
+        if(p->works&MILL_FLOW) return familyStory(g);
         if (p->works & ROLL_READ) {
             if (!(p->towpath & VEIL_TOLD)) {
                 p->towpath |= VEIL_TOLD;

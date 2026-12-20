@@ -196,5 +196,9 @@ void loomPanel(Game *g) {
         row(g, i, 49, y, 540, what[i]);
         label(-425, y + 4, 0, g->row == i ? GOLD : CREAM, "<   %s   >", which[i]);
     }
-    label(-320, 421, 0, TEAL, "A   Keep decor      Y   Clothes      B   Cancel");
+    if (g->p.fleet & SHARED_LIGHT) {
+        label(-320, 409, 0, GOLD, "X   Play the seven sails");
+        label(-320, 434, 0, TEAL, "A   Keep decor      Y   Clothes      B   Cancel");
+    } else
+        label(-320, 421, 0, TEAL, "A   Keep decor      Y   Clothes      B   Cancel");
 }

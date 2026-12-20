@@ -123,6 +123,16 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "postmark"))
         return s.area==FIELD && s.secondFire && s.skyInk==2 && s.petals==SUN_FLOWER && s.windows==EVERY_DOOR &&
                s.lanterns==EVERY_DOOR && s.gold==34 && s.xp==105 && s.tracked==Q_BELL && p->skyInk==s.skyInk && completed(&s,Q_PETALS);
+    if (!strcmp(name, "homestead")) {
+        const int paper[BOATS] = {SWAN, MOTH, SUN_SAIL, SUN_SAIL, SWAN, MOTH, SUN_SAIL};
+        for (int i = 0; i < BOATS; i++)
+            if (sailFor(s.fleet, i) != paper[i])
+                return false;
+        return s.area == HOME && (s.works & GANNET_FLOW) && completed(&s, Q_FLEET) &&
+               completed(&s, Q_BELL) && s.fleet == p->fleet && s.crafting >= 8 &&
+               s.rabbitBond == 1 && following(&s, HARE) && !s.honey && !s.glass &&
+               s.fabric == 1 && s.gold == 71 && s.xp == 339;
+    }
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

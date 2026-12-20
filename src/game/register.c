@@ -37,14 +37,14 @@ const Chapter *worksChapter(const Save *p) {
                                  {0, -1, "Water for the fields"},
                                  "The split wheel turns again. Under the windmill at Gannet Farm, "
                                  "a bed of starblooms has sprung up in the new water.",
-                                 "Press A then Y at Gannet Farm for two blooms every dawn. The "
-                                 "east stair in the Branch House opens a way to the bridge."};
+                                 "Press A then Y at Gannet Farm for two blooms each dawn. Take the "
+                                 "east stair to the bridge. Ask Veil about Nell."};
     static const Chapter osier = {0,
                                   {0, -1, "Water for the school"},
                                   "The split wheel turns again. In Osier the silt clears from the "
                                   "old school landing. Trout leap through the willow leaves.",
-                                  "Press A then Y at the Osier ruin to fish. The east stair in the "
-                                  "Branch House opens a way to the bridge."};
+                                  "Press A then Y at the Osier ruin to fish. Take the east stair to the "
+                                  "bridge. Ask Veil about Nell."};
     int w = p->works;
     if ((p->area == PAPER_LOCK || (w & RAIN_RUNNING)) && !(w & POST_DELIVERED))
         return &sail;

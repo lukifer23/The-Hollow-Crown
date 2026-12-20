@@ -421,3 +421,16 @@ assert pixels_in(postmark["holdY"],(521,12,551,46),teal)>95
 assert pixels_in(postmark["letterDone"],(49,180,272,225),teal)>320
 assert pixels_in(postmark["lastLetter"],(132,166,300,256),paper)>520
 print("PASS guided Fox journey, needle, completed page, lock detour and separate reward")
+
+sails=capture(("paperSun","paperMoth","paperSwan","classOfSeven"),width=320,
+              route="build/homestead.txt", index="build/homestead-points.txt", verify=True)
+# Look for each folded silhouette and the whole front edge above the controls.
+assert pixels_in(sails["paperSun"],(249,100,391,237),lambda r,g,b:r>219 and g>76 and b<101)>2100
+assert pixels_in(sails["paperMoth"],(175,101,465,250),lambda r,g,b:r>183 and b>90 and g<145)>1800
+assert pixels_in(sails["paperSwan"],(175,95,454,251),lambda r,g,b:r>185 and b>123 and g>200)>1250
+for shape in ("paperSun","paperMoth","paperSwan"):
+    assert pixels_in(sails[shape],(208,247,421,308),lambda r,g,b:r>169 and g>96 and b<202)>2600
+for i in range(7):
+    x=62+86*i
+    assert pixels_in(sails["classOfSeven"],(x-32,165,x+33,320),lambda r,g,b:r>185 and g>118 and b>92)>120
+print("PASS all three paper folds at 320, intact hulls and seven matching boats above the loom")

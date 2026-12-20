@@ -110,6 +110,8 @@ static void soundChecks(void) {
     assert(!b.voices[MUSIC_VOICES].left);
     g.p.x = 0;
     g.p.z = 28;
+    g.page = PAPER_FLEET;
+    assert(listenTo(&g).music == 0 && listenTo(&g).effects == .1f*g.opt.effects);
     g.page = CARILLON;
     assert(listenTo(&g).music == 0);
     int16_t samples[8192], other[8192];

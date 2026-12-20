@@ -51,6 +51,17 @@ Each eye on the pump belongs to one wing. Try either wing first. **Select → A*
 
 **After the choice**. Both routes turn the split wheel. Visit the mill again to look for Purl. For the farm, use **A → Y** at the red windmill with space for two starblooms. A new pair grows each dawn. For the school, follow the west lane out of the southern fork, cross the wooden bridge, then bend west under the trees. Look for rooftops rising out of the water. Press **A → Y** by the ruined school to fish.
 
+## Seven Sails for Nell
+
+Both choices in the Branch House open a new journal page. Veil, the traveler beyond the north bridge, knows the signature on the school letter. If you have a patrol note, give it to Veil and talk again. You can finish this story before earning your cottage.
+
+* Carry **one sky glass and one honeycomb** in your pack. Look west of the road near Veil for a blue rock, then cross the bridge to the village and try the east orchard. Vico sells both. If you've already used both nearby sources of something you need, Marn can wake you at dawn for free.
+* Go to the south bank, a few paces east of the bridge. Press **A** at the folding bench. Use **Up / Down** to read each pupil's wish and **Left / Right** to change the sail and its note. All three shapes work for every boat.
+* **A** shows the cost. **B** backs up. **A** again launches the boats and uses the supplies. You can step away during the tune without losing the boats. Tell Veil what you heard.
+* Press **X at the cottage loom** to hear the tune again. You can change the sails for free at the bench. The ones at home change too.
+
+![The seven paper boats hanging over the loom](shots/classOfSeven.png)
+
 ## Fishing in the rain
 
 Watch the ridge from Brindlewick. If the gold ring disappears in cloud, head to the fishing spot just west of the bridge. Stand on the south bank and press **A** to cast. The rain makes tiny rings. Wait for the big splash and the **Hook the fish!** message, then hold **A** and steer to keep the fish in the gold band. The trout bite sooner in a shower, and a small one can be bigger than usual. You can fish on clear days too.

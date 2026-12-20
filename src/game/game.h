@@ -72,7 +72,8 @@ enum {
     WAYSIDE,
     SURVEY_GLASS,
     LOCK_PILOT,
-    WATER_CHOICE
+    WATER_CHOICE,
+    PAPER_FLEET
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -94,6 +95,7 @@ enum {
     Q_PETALS = 14,
     Q_VANISHED = 15,
     Q_WORKS = 16,
+    Q_FLEET = 17,
     QUEST_COUNT
 };
 enum {
@@ -270,6 +272,7 @@ enum {
     STAIR_BACK, VEIL_UP, DRIFTWOOD, EAST_WHEEL,
     LOCK_BACK, HELM, PURL_DEN, POST_STAMP,
     SEAL_BACK, SCHOOL_ROLL, CHANNEL_FORK, SPAN_UP,
+    FOLDING_BENCH,
     SITES
 };
 typedef struct {
@@ -349,6 +352,7 @@ extern const Weapon gear[4];
 #include "roots.h"
 #include "osier.h"
 #include "works.h"
+#include "fleet.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -455,6 +459,7 @@ typedef struct {
     int found, foundTimer, inspected;
     SurveyView survey;
     Helmsman pilot;
+    Launch folds;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -635,6 +640,9 @@ void unveiling(Game *g, Cmd c);
 void placeWildlife(Game *g);
 void studyWildlife(Game *g, Cmd c);
 void guideInput(Game *g, Cmd c);
+void fleetInput(Game *g, Cmd c);
+const char *launchVisit(Game *g);
+const char *familyStory(Game *g);
 int unseenKind(const Save *p);
 Point animalLead(const Game *g);
 const Chapter *pages(const Save *p);

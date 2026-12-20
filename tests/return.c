@@ -130,3 +130,36 @@ void fromLastSun(bool after) {
         checkDirections(&g);
     }
 }
+
+// 0.37 at cf72036. Both river outcomes must reveal a new chapter, while
+// returning from Fox alone must never reveal Osier or change the stitch.
+void beforeSails(bool after) {
+    init(&g);
+    assert(g.slotState[0]==SLOT_READY);
+    cmd((Cmd){.hit=A,.held=A});
+    assert(g.page==PLAY && valid(&g.p) && !g.p.fleet);
+    if(g.p.works) {
+        assert(completed(&g.p,Q_WORKS) && g.p.tracked==Q_WORKS && !completed(&g.p,Q_FLEET));
+        assert(g.p.skiff==383 && (g.p.works&GANNET_FLOW ?
+            (g.p.herbs==2 && g.p.xp==94) : ((g.p.works&OSIER_FLOW)&&g.p.catches==1 && g.p.xp==84)));
+        assert(journalCount(&g.p)==18 && questStep(&g,Q_FLEET)->site==STRANGER);
+    }else{
+        assert(g.p.xp==105 && g.p.gold==34 && g.p.skyInk==2 && g.p.petals==SUN_FLOWER);
+        assert(completed(&g.p,Q_PETALS) && g.p.secondFire && g.p.tracked==Q_BELL);
+        assert(journalCount(&g.p)==15 && !roadKnown(&g.p));
+    }
+    if(!after) {
+        assert(writeSave(0,&g.p));
+        return;
+    }
+    checkDirections(&g);
+    if(!g.p.works)return;
+    press(SELECT);
+    press(DOWN);
+    assert(g.row==Q_FLEET);
+    press(X);
+    seek(STRANGER,NULL);
+    use(STRANGER);
+    resumeTrip();
+    assert(g.p.fleet==NELL_PLAN && (g.p.towpath&VEIL_TOLD) && questStep(&g,Q_FLEET)->site==GLASS1);
+}

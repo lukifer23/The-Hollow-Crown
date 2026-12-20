@@ -20,3 +20,4 @@ Dawnforge code, characters, world, score and art are original to this project. N
 * The cloud layer in tools/art.py, weather and firefly patterns in src/render/weather.c and rainfall in src/audio/mixer.c are original generated effects. They use no external images or sound recordings.
 * The Osier investigation, sight lines, market schedule and survey glass are original. tools/tippet.py authors the clockwork wren, its folded brass feathers, cap and slung basket using this project's mesh tools.
 * The Paper Lock plan, letter boat, blue-glazed arches, pump, Purl, school records and branching river story are original. Geometry is authored in src/render/aqueduct.c, lock.c, mill.c and wayside.c. The C puzzle logic reads compiled project data from tools/paperlock.py.
+* Nell's classmates, wishes, folded hulls and sails, river performance and cottage string are original project work. The three selectable notes and answering chime reuse the original mallet and harp samples.

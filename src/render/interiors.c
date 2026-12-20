@@ -288,7 +288,8 @@ void furnishings(const Game *g) {
         flames(g->poseTime * DT);
         return;
     }
-    Needlework n = g->page == WEAVING ? g->loom : decor(&g->p);
+    cottageBoats(g);
+    Needlework n = (g->page == WEAVING || g->page == PAPER_FLEET) ? g->loom : decor(&g->p);
     static const Color dyes[][2] = {
         {0x225a63, 0xffce85}, {0xb43845, 0xffb445}, {0x513e79, 0x9bf9ee}, {0x697932, 0xffbe9e}};
     Color cloth = dyes[n.fabric][0], edge = dyes[n.fabric][1];

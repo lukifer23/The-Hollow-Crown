@@ -1,0 +1,41 @@
+"""Add hands-off controller time inside dialogue and book pages for a recording."""
+from pathlib import Path
+import sys
+
+# Additional seconds at test markers. No frame edits or changes to live play.
+RESTS = {
+    "hiddenSteps": 3, "twoCheeks": 3, "bothLocks": 3, "otterStory": 3,
+    "nell": 5, "stuck": 3, "oar": 3, "needKey": 3, "rollCall": 5,
+    "chooseSchool": 3, "chooseBeds": 3, "waterWarning": 3,
+    "sevenSails": 4, "grandmother": 6, "paperSun": 3, "paperMoth": 3,
+    "paperSwan": 3, "sendOff": 2, "boatString": 5, "orrin": 4,
+    "talla": 4, "tracks": 3, "echo": 3, "reward": 4, "homeTreat": 2, "playAgain": 3
+}
+
+
+def readalong(path, out):
+    points = path.with_name(path.stem + "-points.txt")
+    waits = {}
+    seen = set()
+    for line in points.read_text().splitlines():
+        name, frame, x, z, area, page = line.split()
+        if name not in RESTS:
+            continue
+        n = 2 * (int(frame) + 1)
+        if page in ("0", "1", "2") or n in waits or name in seen:
+            raise ValueError(f"Expected a single menu or dialogue at {name}")
+        waits[n] = 60 * RESTS[name]
+        seen.add(name)
+    if seen != set(RESTS):
+        raise ValueError(f"Missing {set(RESTS)-seen}")
+    with path.open() as commands, out.open("x") as film:
+        for tick, line in enumerate(commands, 1):
+            film.write(line)
+            if tick in waits:
+                film.write("0 0 0 0 0 0\n" * waits.pop(tick))
+        if waits:
+            raise ValueError("Marker outside the game trace")
+
+
+if __name__ == "__main__":
+    readalong(Path(sys.argv[1]), Path(sys.argv[2]))

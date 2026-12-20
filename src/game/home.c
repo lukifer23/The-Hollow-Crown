@@ -94,6 +94,11 @@ void loomInput(Game *g, Cmd c) {
         g->page = PLAY;
         return;
     }
+    if ((h & X) && (g->p.fleet & SHARED_LIGHT)) {
+        g->folds = (Launch){.launch = LAUNCH_TICKS, .design = g->p.fleet};
+        g->page = PAPER_FLEET;
+        return;
+    }
     // Only the preview changes until the player chooses to keep the work.
     if (h & Y) {
         Save *p = &g->p;
