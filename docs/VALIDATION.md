@@ -787,3 +787,25 @@ HP Linux, RTX 2050 offscreen, cores 0 and 2 with GPU wait at 480×360. Unpaced. 
 | [postmark](../benchmarks/tekko/0.42-postmark-480.csv.gz) play | 5,406 | 18.175 | 36.234 | 36.545 | 43.029 | 2752.24 | 35,800 | 17.514 |
 | postmark menu | 390 | 18.190 | 36.317 | 37.120 | 53.951 |  | | |
 | postmark transition | 58 | 18.307 | 52.841 | 58.619 | 58.619 |  | | |
+
+## 0.43 · Under the Boughs
+
+20 December · The 0.42 HUD said “Find Jory by the river” while he walked to school. The new guide uses his live activity. At 20:00 he is still on his way back from the barge. His scheduled arrival is 20:13. Simulated 144 reloads at six walkers' scheduled positions, then checked talk availability and departure speed. In all cases the player kept the original position and clock and the resident started walking again.
+
+The Visitors trace matches 0.42 byte for byte. Added four distance-based views to the marker file. Reviewed [the path to the wagon](shots/willowShade.png) and [the walk to school](shots/riverbound.png) at 640×480 with both 320 and 480 internal widths. Checked the cloak and location captions on the 320 run. No exhausted tree ranges on Visitors, Crossing or Postmark. Visitors used the new shader on 4,424 of 6,828 frames. The peak was 7 masked calls and 700 masked triangles within a total peak of 67 calls and 55,315 triangles. Peak terrain residency rose from 6,869 to 7,087 KiB. The largest individual triangle count for coverage was in the Windmere orchard during Crossing at 2,916 triangles. A dither pattern can be visible on the nearest trunks. High glides still remove whole obstructing trees.
+
+Desktop HP RTX 2050, SDL offscreen with GPU synchronization, CPUs 0 and 2, unpaced. Times in ms. The table omits the first presentation interval from the phase counts. First frame includes initialization following SDL startup. Peak RSS covers the whole run.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [visitors](../benchmarks/desktop/0.43-visitors-480.csv.gz) play | 5,984 | 0.217 | 0.364 | 0.438 | 2.148 | 129.43 | 150,172 | 0.090 |
+| visitors menu | 747 | 0.202 | 0.344 | 0.469 | 0.757 |  | | |
+| visitors transition | 96 | 0.281 | 0.497 | 0.682 | 0.682 |  | | |
+| [crossing](../benchmarks/desktop/0.43-crossing-480.csv.gz) play | 9,453 | 0.236 | 0.407 | 0.470 | 2.279 | 99.89 | 151,596 | 0.116 |
+| crossing menu | 506 | 0.203 | 0.343 | 0.435 | 0.477 |  | | |
+| crossing transition | 84 | 0.313 | 0.501 | 2.279 | 2.279 |  | | |
+| [postmark](../benchmarks/desktop/0.43-postmark-480.csv.gz) play | 5,406 | 0.231 | 0.298 | 0.400 | 2.221 | 99.22 | 150,424 | 0.105 |
+| postmark menu | 390 | 0.234 | 0.326 | 0.394 | 0.510 |  | | |
+| postmark transition | 58 | 0.276 | 0.703 | 1.438 | 1.438 |  | | |
+
+Native Linux tests including ASan, UBSan, storage faults, audio, graphics and simulated input printed 433 PASS lines. ARM headless and sound tests under QEMU printed 160. Counts include repeated records. All 46 reference visibility frames matched. ARM package SHA-256 `59cf91c4513ce4b4954daa650dfcc6022e258d72c196dddaab066b8645971e02`. Format 23 unchanged.

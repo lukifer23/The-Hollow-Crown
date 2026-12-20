@@ -14,6 +14,7 @@ typedef struct {
     float streamMs, lastStreamMs, prepareMs, uploadMs;
     int uploadBytes, residentKiB, texturesKiB, residentMaps, cacheHits, prepared, evicted;
     int gateCells, gatePending, gateMiss, gateCancelled;
+    int coverDraws, coverTris, coverFallback;
     int nearCells, farCells, cachedCells, cellLoads, cellDrops, waitingCells, cellBytes;
     int terrainKiB, paintKiB;
     float cellCpuMs, cellUploadMs;

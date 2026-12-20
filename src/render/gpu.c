@@ -17,7 +17,7 @@ static float lensShift;
 static Weather weather;
 static bool nearLight;
 static GLuint cloudTex, atlasTex, letterTex, windowTex, facesP, facesTex, worldP, soilP, meadowP,
-    quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
+    leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width;
 void batch(int start, int count) {
     if (count <= 0)
@@ -139,7 +139,10 @@ bool renderer(const Game *start) {
         "tint;"
         "attribute vec2 pattern;varying mediump vec2 printed;varying lowp vec3 light,skin;"
         "varying mediump vec2 uv;varying lowp vec4 haze;"
+        "uniform vec4 opening; varying mediump vec2 cover;"
         "void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
+        "cover=vec2((d-opening.x-.78*clamp(pos.y-opening.z,0.,2.6))*opening.y,"
+        "dot(p.xz,vec2(rot.y,-rot.x))-opening.w*d);"
         "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*lens.z-"
         "lens.w,z);"
         "gl_Position.xy*=lens.y;gl_Position.x+=lens.x*z;uv=(pos.xz+vec2(64.,40.))/128.;"
@@ -149,6 +152,16 @@ bool renderer(const Game *start) {
         "tint=vec4(color.rgb*mix(vec3(1.),lightScale.rgb,step(.996,color.a)),color.a);}";
     worldP = program(vs, "precision mediump float;varying lowp vec4 tint,haze;void main(){"
                          "gl_FragColor=vec4(mix(tint.rgb,haze.rgb,haze.a),tint.a);}");
+    // Only a handful of partially obstructing crowns use screen-door
+    // coverage. Solid fragments still write depth. No alpha sorting or
+    // sampling from the scene, and the ordinary world shader stays opaque.
+    leavesP = program(vs,
+        "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 cover;"
+        "float pair(vec2 p){vec2 b=mod(floor(p),2.);return abs(b.x-b.y)*2.+b.y;}"
+        "void main(){vec2 f=gl_FragCoord.xy;"
+        "float visible=cover.x+clamp((abs(cover.y)-.703)*1.68,0.,1.9);"
+        "if(visible*16.<pair(f)*4.+pair(f*.5)+.5)discard;"
+        "gl_FragColor=vec4(mix(tint.rgb,haze.rgb,haze.a),1.);}");
     soilP =
         program(vs, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
                     "uniform sampler2D tex;void main(){lowp vec3 c=texture2D(tex,uv).rgb*tint.rgb;"
@@ -360,6 +373,7 @@ void cameraUniforms(GLuint id, int a) {
               room ? .2f : .85f * f, room ? 32 : 76);
 }
 bool frame(Game *g) {
+    stats.coverDraws = stats.coverTris = stats.coverFallback = 0;
     stats.gateCells = stats.gatePending = stats.gateMiss = stats.gateCancelled = 0;
     stats.streamMs = stats.prepareMs = stats.uploadMs = 0;
     stats.streamKiB = stats.cacheHits = stats.prepared = stats.evicted = stats.uploadBytes = 0;
@@ -473,11 +487,13 @@ bool frame(Game *g) {
     Uint64 skyDone = SDL_GetPerformanceCounter();
     if (!fitting && g->page != MOVES && g->page != KEEPSAKES) {
         Frustum frustum;
+        beginCutaway(g);
         if (a == FIELD) {
             frustum = landscapeLens(yaw, pitch, lensScale, eye);
             drawCountry(meadowP, worldP, &frustum);
         }
         staticGeometry(g, a, soilP, worldP, a == FIELD ? &frustum : NULL);
+        finishCutaway(leavesP, worldP, a);
     } else
         cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
     nearLight = a == FIELD && day < 1;
@@ -559,6 +575,7 @@ void capture(const char *name) {
     SDL_FreeSurface(s);
 }
 void shutdownGL(void) {
+    DeleteProgram(leavesP);
     DeleteProgram(worldP);
     DeleteProgram(facesP);
     DeleteTextures(1, &facesTex);

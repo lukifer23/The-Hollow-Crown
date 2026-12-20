@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.42 · Blue Twine**
+**Preview 0.43 · Under the Boughs**
+
+Follow the blue cord under the cedars. As you walk, low branches fade where they would hide you. The guide tells you when Jory sets off and when he reaches the school. If you save on someone's path, they'll leave you room to step out when you return.
+
+![Following Eda's trail between the cedars](docs/shots/willowShade.png)
+
+[Jory on the path](docs/shots/riverbound.png) · [Finding people](docs/TRAVELERS_GUIDE.md#blue-twine) · [Tests and measurements](docs/VALIDATION.md#043--under-the-boughs)
+
+**Blue Twine · 0.42**
 
 A line of blue cord disappears between the trees in Willowwood. At one end lies an old wagon. At the other, someone has painted a sail on a school door. Find Eda at work on a window and her grandfather Jory on the road up from Osier.
 
@@ -344,7 +352,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.42 writes format 23 and loads earlier profiles through format 22. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.43 writes format 23 and loads earlier profiles through format 22. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

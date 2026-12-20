@@ -166,10 +166,12 @@ In the move guide, step through the moves with the arrows. L1 and R1 turn the vi
 
 ## Blue Twine
 
+![Jory on his way to school](shots/riverbound.png)
+
 At the house in Willowwood, look behind the school for a bright cord with little flags. Follow it to the blue wagon. You can also start at the river by the ruins of Osier. Jory, one of the seven children on the register, still walks to school.
 
 * Find Eda by the school at first light. She takes her work to the wagon in the morning and visits the root with the little lamp before coming home. Look for Jory at the Osier landing at dawn, on the school steps late in the morning and by the old barge in the afternoon.
-* In Hearthvale press **Select → A → Y** for People. Highlight a name and press **A**. The needle follows a moving person. If Eda or Jory is beside something to read, **A** starts a conversation and **Y** inspects the place. You can get the survey glass this way.
+* In Hearthvale press **Select → A → Y** for People. Highlight a name and press **A**. The needle follows a moving person. “On the move” means they’re between stops. Follow the arrow and walk up to them. They'll stop to talk. If you wait at their destination, watch for the label to change. If Eda or Jory is beside something to read, **A** starts a conversation and **Y** inspects the place. You can get the survey glass this way.
 * From **Select → Left**, use **Up** or **Down** to reach the quilt and press **A**. Choose a speaker and press **Y** for directions. The needle follows the road through other valleys. **Y** again on that square clears the visit. If Nim's stairs are locked, the book offers the river hint instead.
 * Hear one memory from Eda and one from Jory, in either order. Try the school again. **Y** on the reading waits until dusk or dawn. Look for the owl, or go round the house and watch the light change. A copy of their gift waits over the bed if you have a cottage.
 * A patch can hold both memories. **A** turns it, **X** chooses which side to show. Change either of their two patches and look at the glass. You can do this even before you have the coat.

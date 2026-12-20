@@ -164,6 +164,10 @@ void wearReward(int id, const char *front, const char *back) {
 // No world coordinates. Read the same needle shown during play and steer
 // the two sticks. Stop at the first action prompt, including a lily's rim.
 void seek(int expected, const char *frame) {
+    approach(expected, 0, frame);
+}
+
+void approach(int expected, float remaining, const char *frame) {
     assert(g.page == PLAY && g.opt.guide);
     for (int n = 0; n < (expected==WILD_TARGET?7800:4400); n += 2) {
         if(goal(&g)->site!=expected) {
@@ -193,6 +197,10 @@ void seek(int expected, const char *frame) {
         Point t;
         float d;
         assert(guideTurn(&g, &t, &d) && g.guide.found && isfinite(d));
+        if (remaining > 0 && d <= remaining) {
+            mark(frame);
+            return;
+        }
         for (int k = 0; k < 2; k++) {
             float x = t.x - g.p.x, z = t.z - g.p.z;
             float angle = atan2f(x, z);

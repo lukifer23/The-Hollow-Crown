@@ -26,6 +26,12 @@ static void visit(int who, const char *view) {
         use(site);
         assert(visitingSite(&g) == who && g.p.tracked == tracked);
     }
+    if (who == EDA) {
+        approach(who, 55, "willowEdge");
+        approach(who, 42, "willowShade");
+        approach(who, 36, "willowLight");
+    } else if (who == JORY)
+        approach(who, 25, "riverbound");
     seek(who, NULL);
     assert(g.target == who);
 }
@@ -260,6 +266,61 @@ void visitorChecks(void) {
         Save p = {.area = LEDGER, .x = dock.x, .z = dock.z};
         assert(visitGoal(&p, NIM)->site == dockIds[i]);
         assert(visitGoal(&p, JORY)->site == dockIds[i]);
+    }
+    // Simulate an arrival on top of a character whose routine was
+    // delayed before the game closed. The resident waits on their own
+    // path until the traveler moves. Check day wrap and late travel.
+    const int walking[] = {SMITH, PIP, SHEPHERD, GUARD, EDA, JORY};
+    int arrivals = 0;
+    for (int hour = 0; hour < 24; ++hour)
+        for (int k = 0; k < COUNT(walking); ++k) {
+            int id = walking[k];
+            Save p = {.hp = 100, .clock = hour * 60 * MINUTE_TICKS, .z = -27};
+            resume(&sim, p);
+            Site spot = liveSite(&sim, id);
+            p.x = spot.x;
+            p.z = spot.z;
+            resume(&sim, p);
+            assert(sim.p.x == p.x && sim.p.z == p.z && sim.p.clock == p.clock);
+            Site at = liveSite(&sim, id);
+            float d = dist(at.x - p.x, at.z - p.z);
+            assert(d > 1 && d < 1.38f && !solid(FIELD, at.x, at.z, .29f));
+            assert(!occupied(&sim, FIELD, p.x, p.z, .32f));
+            sim.pin = nlandmarks + 1 + id;
+            assert(nearest(&sim) == id);
+            for (int step = 0; step < 6; ++step) {
+                passTime(&sim.p, 1);
+                updateNeighbors(&sim, false);
+                assert(nearest(&sim) == id && !sim.folk[actorIndex(id)].moving);
+            }
+            sim.p.x += 4;
+            for (int step = 0; step < 2; ++step) {
+                passTime(&sim.p, 1);
+                updateNeighbors(&sim, false);
+                float speed = sim.folk[actorIndex(id)].speed;
+                assert(speed > 0 && speed < 2.42f);
+            }
+            ++arrivals;
+        }
+    printf("PASS %d returns to occupied stops, including first light and midnight\n", arrivals);
+
+    // A pin follows the person through the day. The caption must
+    // not promise the river from the classroom or call a paused walker
+    // a seated one.
+    for (int hour = 6; hour <= 21; ++hour) {
+        Save p = {.hp = 100, .x = -100, .z = 49, .clock = (hour - 6) * 60 * MINUTE_TICKS};
+        resume(&sim, p);
+        sim.pin = nlandmarks + 1 + JORY;
+        assert(goal(&sim)->site == JORY && !strstr(goal(&sim)->goal, "river"));
+        const char *stop = stationName(&sim, JORY);
+        if (hour <= 8 || hour >= 21)
+            assert(!strcmp(stop, "River landing"));
+        if (hour == 9 || hour == 12 || hour == 14 || hour == 20)
+            assert(!strcmp(stop, "On the move"));
+        if (hour == 11)
+            assert(!strcmp(stop, "School steps"));
+        if (hour == 17)
+            assert(!strcmp(stop, "Checking the oars"));
     }
     // The prompt appeared, but at 2.41--2.65 m the old player could
     // turn to face a moving resident and miss the conversation.

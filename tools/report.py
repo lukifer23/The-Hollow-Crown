@@ -21,6 +21,12 @@ for path in sys.argv[1:]:
               for k in ("gate_pieces", "gate_fallback", "gate_cancel")),
               "peak pieces/waiting/bytes",
               *(max(int(r[k]) for r in data) for k in ("gate_pieces", "gate_pending", "upload_bytes")))
+    if 'cover_calls' in data[0]:
+        print("tree cutaway frames/peak calls/peak triangles/fallbacks",
+              sum(int(r["cover_calls"]) > 0 for r in data),
+              max(int(r["cover_calls"]) for r in data),
+              max(int(r["cover_tris"]) for r in data),
+              sum(int(r["cover_fallback"]) for r in data))
     if 'cache_cells' in data[0]:
         print("cells built/evicted",*(sum(int(r[k]) for r in data) for k in ('cell_built','cell_evicted')),
               "peak near/far/resident/pending",*(max(int(r[k]) for r in data)

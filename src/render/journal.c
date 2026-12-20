@@ -204,7 +204,7 @@ static void townBook(const Game *g) {
         rect(37,y,566,27,hot?SELECTED: i%2?0x202d44:0x1c2940,255);
         icon(42,y+2,23,id==EDA?I_HAMMER:id==JORY?I_FISH:symbols[id],hot?GOLD:TEAL);
         label(76,y+4,0,hot?GOLD:CREAM,"%s",s.name);
-        label(304,y+4,0,g->folk[k].moving?GOLD:TEAL,"%s",g->folk[k].moving?"On the move":stationName(g,id));
+        label(304,y+4,0,g->folk[k].moving?GOLD:TEAL,"%s",stationName(g,id));
         label(-565,y+4,0,CREAM,"%.0f m",dist(p->x-s.x,p->z-s.z));
     }
     label(-320,421,0,CREAM,"Up / Down   Choose      A   Find      B   Map");

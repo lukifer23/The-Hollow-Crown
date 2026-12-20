@@ -83,19 +83,96 @@ void silhouette(int i, int j) {
     }
 }
 
+static void brush(int index, Color color) {
+    verts[index].r = color >> 16;
+    verts[index].g = color >> 8;
+    verts[index].b = color;
+}
+
+// Spend the old trunk cap on a flared base instead. The narrow end
+// disappears into the top spray. Paint the foot in cool moss shades.
+static void rootFan(Tree t, float y, float height, float a, float b, Color bark) {
+    V foot[5], shaft[5];
+    float u = a, v = b;
+    float h = t.size;
+    V tip = {t.x + .133f * a * h, y + .88f * height, t.z + .154f * b * h};
+    for (int k = 0; k < 5; k++) {
+        float s = (.554f + .172f * v) * h;
+        foot[k] = (V){t.x + s * u, y - .447f, t.z + s * v};
+        shaft[k] = (V){t.x + (.223f * u + .036f * b) * h, y + (.72f + .21f * u) * h,
+                       t.z + (.223f * v + .029f * a) * h};
+        float old = u;
+        u = u * .309017f - v * .951057f;
+        v = old * .951057f + v * .309017f;
+    }
+    for (int k = 0; k < 5; k++) {
+        int j = (k + 1) % 5;
+        float light = 1.f + .33f * (shaft[k].x - t.x) / h - .76f * (shaft[k].z - t.z) / h;
+        Color low = shade(0x3f5248, light);
+        Color wood = shade(bark, light);
+        quad(foot[k], foot[j], shaft[j], shaft[k], wood);
+        brush(nv - 6, low);
+        brush(nv - 5, low);
+        brush(nv - 1, low);
+        tri(shaft[k], shaft[j], tip, wood);
+        brush(nv - 1, 0x301d33);
+    }
+}
+
+// Fold the hem of each spray into five uneven branch tips. Offsets
+// depend only on the tree, so a patch can be evicted and rebuilt.
+static void hillPine(Tree t, float y) {
+    float x = t.x, z = t.z, h = t.size;
+    bool cedar = t.kind == TREE_CEDAR;
+    float seed = x * .239f - z * .774f;
+    float a = sinf(seed), b = cosf(seed);
+    float skirt = fmaxf(2.18f, (cedar ? 1.62f : 1.45f) * h + .35f);
+    int layers = cedar ? 5 : 3;
+    float height = (cedar ? 9.98f : 7.1f) * h;
+    Color base = cedar                 ? (a > .13f ? 0x205c62 : 0x1e5563)
+                 : t.kind == TREE_PINE ? 0x245a52
+                                       : 0x23614a;
+    rootFan(t, y, height, a, b, cedar ? 0x643a42 : 0x764638);
+    for (int j = 0; j < layers; j++) {
+        float f = (float)j / (layers - 1);
+        float r = (cedar ? 2.31f : 1.88f) * h * (1.f - (cedar ? .52f : .42f) * f);
+        float lift = skirt + f * (height - h * 3.14f - skirt);
+        V tip = {x + .17f * h * a, y + lift + h * 3.14f, z + .15f * h * b};
+        Color green = shade(base, 1 + .46f * f + .093f * a);
+        V first = {0}, prev = {0};
+        float u = a, v = b;
+        for (int k = 0; k <= 10; k++) {
+            float l = k % 2 ? .724f : 1.f;
+            float drop = (k % 2 ? .23f : -.117f) + .084f * u;
+            V rim = k == 10 ? first : (V){x + l * r * u, y + lift + drop * h, z + l * r * v};
+            if (k == 0)
+                first = rim;
+            else {
+                tri(prev, rim, tip,
+                    shade(green, .996f + .137f * v + .047f * u + (k % 2 ? -.032f : .06f)));
+                brush(nv - 1, shade(green, j == layers - 1 ? 1.37f : .68f));
+            }
+            prev = rim;
+            float old = u;
+            u = u * .809017f - v * .587785f;
+            v = old * .587785f + v * .809017f;
+        }
+        float old = a;
+        a = .86f * a - .51f * b;
+        b = .51f * old + .86f * b;
+    }
+}
+
 static void youngTree(Tree t) {
     float x = t.x, z = t.z, h = t.size, y = ground(x, z);
     if (t.kind == TREE_BOULDER) {
         V a = {x, y - .59f * h, z}, b = {x + .29f * h, y + .97f * h, z - .19f * h};
         limb(a, b, 1.41f * h, .71f * h, 6, 0x777181);
         taper(b.x, b.y - .044f, b.z, .7f * h, 0, .26f * h, 6, 0x91a064);
-    } else if (t.kind == TREE_CEDAR || t.kind == TREE_FERN || t.kind == TREE_FAN) {
+    } else if (t.kind == TREE_FERN || t.kind == TREE_FAN) {
         canopy(t, y);
-    } else if (t.kind < 2) {
-        taper(x, y - .61f, z, h * .33f, h * .1f, 4.8f * h, 5, 0x653f39);
-        for (int j = 0; j < 3; ++j)
-            taper(x, y + (1.28f + j * 1.32f) * h, z, (1.88f - .34f * j) * h, 0, 3.26f * h, 6,
-                  shade(t.kind ? 0x236854 : 0x244e51, 1 + j * .15f));
+    } else if (t.kind < 2 || t.kind == TREE_CEDAR) {
+        hillPine(t, y);
     } else {
         static const Color colors[] = {0,        0,        0xd88540, 0x79a23f, 0,
                                        0x86b946, 0xc9ae46, 0,        0xe48c99};

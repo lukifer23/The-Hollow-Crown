@@ -209,7 +209,13 @@ static void hudPlay(Game *g) {
                (g->pin || !outside(p.area) || p.tracked == Q_RIDE || !completed(&p, p.tracked))) {
         const Task *q = goal(g);
         rect(199, 12, 428, 36, INK, 211);
-        label(210, 18, 0, CREAM, "%s", q->goal);
+        int visit = visitingSite(g);
+        const char *where = visit >= 0 && q->site == visit ? stationName(g, visit) : NULL;
+        char visitLine[80];
+        if (where)
+            snprintf(visitLine, sizeof visitLine, "%s  /  %s", q->goal, where);
+        label(210, 18, 0, CREAM, "%s",
+              where && textWidth(visitLine, 0) <= 303 ? visitLine : q->goal);
         Point pt;
         float d;
         if (guideTurn(g, &pt, &d)) {

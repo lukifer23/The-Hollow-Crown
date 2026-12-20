@@ -55,6 +55,23 @@ static float range(const Save *p, Point at) {
     return x * x + z * z;
 }
 
+// A resident can be late because the player held a conversation, and
+// saves only store the clock. At reload (or after a wait) the scheduled
+// destination may be occupied by the traveler. Let the resident arrive
+// a few steps late on the same path. No player displacement or new save
+// field. A seated stop can span hours, so step across it in one go.
+static int arrivalTime(Plan plan, const Save *p, int now) {
+    int at = now;
+    for (int i = 0; i < plan.count + 64; ++i) {
+        const Stop *s = findStop(plan, at);
+        if (s->moving && range(p, pointAt(s, at)) >= 1.08f * 1.08f)
+            return at;
+        int earlier = s->moving && at - s->tick >= 6 ? at - 6 : s->tick - 1;
+        at = earlier < 0 ? DAY_TICKS - 1 : earlier;
+    }
+    return now;
+}
+
 void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
     Plan plan = plans[id];
     if (!plan.count)
@@ -63,6 +80,11 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
     int now = p->clock;
     const Stop *stop = findStop(plan, now);
     Point pt = pointAt(stop, now);
+    if (place && range(p, pt) < (p->riding ? .82f * .82f : .65f * .65f)) {
+        now = arrivalTime(plan, p, now);
+        stop = findStop(plan, now);
+        pt = pointAt(stop, now);
+    }
     bool remote = place || !n->station || (range(p, n->at) > 40 * 40 && range(p, pt) > 40 * 40);
     if (!remote) {
         // Absorb late arrivals by shortening a rest, never by skipping a
@@ -91,7 +113,9 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
     }
     n->at = pt;
     n->moment = now;
-    n->station = stop->caption;
+    // An interrupted walker can stand still between two stations. Do not
+    // advertise the destination as their location before they get there.
+    n->station = stop->moving ? "On the move" : stop->caption;
     n->heading = stop->home ? direction : stop->yaw;
     n->away = !stop->home;
     if (remote) {
@@ -113,8 +137,8 @@ const Task *findResident(int id) {
                                   {0, ORLA, "Find Orla"},
                                   {0, NIM, "Find Nim"},
                                   {0, YARA, "Find Yara"},
-                                  {0, EDA, "Find Eda in Willowwood"},
-                                  {0, JORY, "Find Jory by the river"}};
+                                  {0, EDA, "Find Eda"},
+                                  {0, JORY, "Find Jory"}};
     for (int i = 0; i < COUNT(remote); i++)
         if (remote[i].site == id)
             return remote + i;

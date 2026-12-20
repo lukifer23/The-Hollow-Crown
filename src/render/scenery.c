@@ -390,18 +390,24 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
         submitCells(GROUND, groundVisible, NULL, 0);
     }
     cameraUniforms(worldP, a);
-    Span skip[16];
+    // Spans are in cell order. Keep every overlap even during a dive
+    // through a dense canopy, with scratch space bounded by the source.
+    static Span skip[CANOPY];
     int skips = 0;
     if (outside(a) && g->page > CREATE)
-        for (int i = 0; i < active->spanCount && skips < COUNT(skip); i++) {
+        for (int i = 0, cell = 0; i < active->spanCount; i++) {
+            while (cell + 1 < CHUNKS && cells[cell + 1].start <= spans[i].start)
+                ++cell;
+            if (!visible[cell])
+                continue;
             Tree t = grove(a)->trees[spans[i].id];
             float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
             if ((g->page == ROOT_RUN || (g->p.secondFire && g->y > .36f && !g->p.riding)) &&
                 d > -3 && d < 14 && eye.y - 5 < countryGround(a, t.x, t.z) + 9 * t.size &&
                 fabsf(x * c - z * s) < 3 + 2.5f * t.size)
                 skip[skips++] = spans[i];
-            else if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
-                     fabsf(x * c - z * s) < .42f + 2.28f * t.size)
+            else if (trimTree(active->vbo, spans[i].start, spans[i].end, t, d,
+                              fabsf(x * c - z * s)))
                 skip[skips++] = spans[i];
         }
     if (outside(a)) {

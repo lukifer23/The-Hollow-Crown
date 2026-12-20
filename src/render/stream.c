@@ -194,9 +194,12 @@ static void closeTrees(const Patch *p, float s, float c) {
         Tree t = a->tree;
         float dx = t.x - eye.x, dz = t.z - eye.z;
         float d = dx * s + dz * c;
-        if (d < -2.7f || d > (aloft ? 14.f : 4.54f + 1.84f * t.size) ||
-            fabsf(dx * c - dz * s) > (aloft ? 2.74f : .47f) + 2.29f * t.size ||
-            eye.y > ground(t.x, t.z) + 10 * t.size + 1.5f)
+        float side=fabsf(dx*c-dz*s);
+        if (aloft) {
+            if (d < -2.7f || d > 14.f || side > 2.74f + 2.29f*t.size ||
+                eye.y > ground(t.x,t.z)+10*t.size+1.5f)
+                continue;
+        } else if (!trimTree(p->buffer, a->start, a->end, t, d, side))
             continue;
         batch(start, a->start - start);
         start = a->end;

@@ -491,9 +491,17 @@ print("PASS one character through all 18 stories, Fox's reply, both fires, both 
 
 # Residents beyond the village belong in the scene even if their IDs
 # follow the Waterworks props. Check the faces as well as the captions.
-family = capture(("glazier", "ferryman", "joryAtWork", "classSteps", "coolPanes", "twoChoices",
+def check_trees(rows):
+    draws = [r for r in rows if int(r["cover_calls"])]
+    assert len(draws) > 500
+    assert max(int(r["cover_calls"]) for r in draws) <= 16
+    assert max(int(r["cover_tris"]) for r in draws) <= 1400
+    assert not any(int(r["cover_fallback"]) for r in draws)
+
+
+family = capture(("willowEdge", "willowShade", "willowLight", "riverbound", "glazier", "ferryman", "joryAtWork", "classSteps", "coolPanes", "twoChoices",
                   "sunCatcher", "westRanks"), width=320, route="build/visitors.txt",
-                 index="build/visitors-points.txt", verify=True)
+                 index="build/visitors-points.txt", verify=True, metrics=check_trees)
 bluegreen = lambda r,g,b: r<131 and g>130 and b>94
 ivory = lambda r,g,b: r>195 and b>153 and g>177
 brass = lambda r,g,b: r>193 and g>130 and b<152
@@ -507,4 +515,9 @@ pane = (252,173,388,307)
 assert pixels_in(family["classSteps"], pane, brass) > 3000
 assert (pixels_in(family["coolPanes"], pane, bluegreen) >
         pixels_in(family["classSteps"], pane, bluegreen) + 570)
+red = lambda r,g,b: r>150 and g<r*.66 and b<r*.63
+for scene in ("willowEdge", "willowShade", "willowLight", "riverbound"):
+    assert pixels_in(family[scene], (201,250,330,360), red) > 2000, scene + " hidden cloak"
+    assert pixels_in(family[scene], (212,20,515,43), ivory) > 780, scene + " missing directions"
+print("PASS visible cloak, moving destinations and bounded tree coverage in Willowwood")
 print("PASS Eda and Jory, inspect from a conversation, People, working steps and patch colors")

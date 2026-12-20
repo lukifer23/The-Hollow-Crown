@@ -220,3 +220,9 @@ Tags 215, 216 and 217 now accept 16 bits. Eda owns 0x4000 and Jory 0x8000 in all
 ## Embedded data
 
 Make knows the inputs to `src/render/assets.S`. Zig 0.14.1 can still reuse an old object when only an assembly `.incbin` input changes. The cross rule now passes a content digest as a compiler argument. `tools/embedded.py` also checks the linked executable against the exact aligned bytes of every source block, including on stripped ARM builds. `./build.sh` serializes shared builds with flock where available. Each Make invocation still runs up to four jobs. Use one Make process when invoking the Makefile directly.
+
+## Passing through Willowwood
+
+Tree spans already partition each scenery buffer. The camera sends intersecting crowns to a separate GLES2 program after the opaque pass. Projected distance to the subject, shoulder height and lateral separation control an ordered 4×4 coverage mask. Retained samples write depth. The subject can be the traveler, a speaker or an animal under study. At most 16 contiguous ranges borrow the same buffers each frame. On overflow the nearest obstructing tree can be hidden for a frame. Aerial runs retain their wider exclusion. Boulders still use ordinary camera collision. No extra textures, geometry uploads or per-tree alpha sorting. The new CSV fields count masked ranges, their triangles and overflow events. Calls and triangles in the existing totals include these.
+
+The guide takes a stop's caption from the live resident. A route segment keeps its “On the move” label even while paused to talk. On placement after a reload or a clock change, a scheduled walker cannot occupy the same spot as the player. Search a short distance back along their compiled path, skipping stationary periods in one step. Resume from that time once the player moves. The save still holds the player's position and world clock. Schedule delays remain transient.
