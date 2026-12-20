@@ -597,3 +597,20 @@ A 1,727,221-byte differential yielded executable SHA-256 `557197419af1f7d6d422d1
 | Frame zero | 1 | 0.509 | 0.509 | 0.509 | 0.509 |
 
 QEMU user-mode ARM completed 117 PASS records. ELF32 ARM hard-float EABI5, SDL2, libm and libc. Highest required symbol version GLIBC 2.34. The standalone package passed its manifest and local delta reconstruction checks. No results from physical play are inferred from emulation.
+
+## Physical 0.37
+
+20 December · original GA36-MB A23 via goodluckOS supervisor, KMSDRM, Mali-400 and ALSA. Isolated test profiles, two fixed steps per frame. These are on-device command replays. Neither runs a real profile or tests the physical buttons. The staged postmark run verified the green drawing, 34 coins and 105 XP on reload. After promotion, the installed longroad run returned to Brindlewick and verified 21 XP on reload. Times in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [postmark](../benchmarks/tekko/0.37-postmark-480.csv.gz) play | 5,406 | 18.171 | 36.245 | 36.916 | 44.793 | 2524.14 | 35,700 | 33.352 |
+| postmark menu | 390 | 18.191 | 36.309 | 37.153 | 37.280 |  | | |
+| postmark transition | 58 | 18.302 | 53.823 | 136.815 | 136.815 |  | | |
+| [longroad](../benchmarks/tekko/0.37-longroad-480.csv.gz) play | 8,555 | 18.175 | 36.207 | 36.373 | 50.768 | 2523.44 | 33,240 | 16.252 |
+| longroad menu | 801 | 18.200 | 36.285 | 37.060 | 37.635 |  | | |
+| longroad transition | 22 | 18.322 | 36.336 | 53.279 | 53.279 |  | | |
+
+Postmark built two landscape maps with twelve hits. The two uploads had a 60.335 ms median and 72.831 ms maximum. First scenery submission also took about 49 ms per new landscape. This is a visible hitch at the gates. Peak 54,748 triangles and 56 draws. Longroad had no landscape replacements and prepared 138 cells with 102 evictions. Peak 36 resident, 11 pending. Maximum 1.712 ms cell preparation and 1.458 ms cell upload. Peak 52,012 triangles, 61 draws. Both runs missed refreshes even in play. Median pacing alone hides that cost.
+
+A 1,833,928-byte differential produced executable SHA-256 `8fc40ae950dae32b4d95a3be7b8a85df25ddabdc188e192b106e3ce431188d77`. Checked the manifest, both captured CSVs, installed executable, selector and launcher. Preserved 0.36 and a verified save copy alongside the originals under `.pre-037`. Cleared this run's staging and logs, synced storage, checked the idle launcher and released serial.
