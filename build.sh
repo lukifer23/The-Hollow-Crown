@@ -14,4 +14,10 @@ case "$target" in
  [[ -x "$ZIG" || -x "$(command -v "$ZIG" || true)" ]] && [[ -f "$SDL_HEADERS/SDL.h" && -f "$SDL_ARM" ]] || { echo 'Set ZIG (0.14.1), SDL_HEADERS and TEKKO_SDK to ARM SDL2 library directory';exit 2; };;
  desktop|debug|benchmark|test|capture|tour|endurance|check-visibility) pkg-config --exists sdl2 || { echo 'Need pkg-config and SDL2 development headers'; exit 2; };;
 esac
+# A second terminal can request a build while tests are running. Share
+# only complete assets, object files and replays between invocations.
+if command -v flock >/dev/null; then
+    exec 9>build/.lock
+    flock -n 9 || { echo "Waiting for the current Crown build" >&2; flock 9; }
+fi
 exec make -j4 "$target"

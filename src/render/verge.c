@@ -38,7 +38,9 @@ static void farmland(int i, int j) {
         sheaf(85, ground(85, -60), -60);
     }
     if (i == 2 && j == -4) {
-        stile(63, -68, 2.36f, -.57f, 6);
+        // A gap between the barley rows and the goose yard.
+        stile(60.2f, -71.4f, 2.36f, -.23f, 2);
+        stile(70.6f, -72.32f, 2.36f, .25f, 3);
         stile(72, -84, 2.5f, 0, 9);
         for (int n = 0; n < 4; n++)
             sheaf(62, ground(62, -80 + n * 1.2f), -80 + n * 1.2f);

@@ -380,6 +380,8 @@ bool frame(Game *g) {
         lensScale = g->leaf.state == MAP_OF_MARCH ? .986f : .825f;
     if (g->page == PLAY && !g->opt.steady)
         lensScale += g->view.aim * (g->opt.firstPerson ? .218f : .143f);
+    // A portrait can borrow the cottage set. Its actions still depend on the real location.
+    Game *player=g;
     Game preview;
     if (g->page == SKATING) {
         preview = *g;
@@ -522,7 +524,7 @@ bool frame(Game *g) {
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);
     Enable(GL_BLEND);
-    hud(g);
+    hud(g->page==FIELD_GUIDE?player:g);
     flush(atlas, 1);
     if (g->page == FOX_REPLY) {
         sprite(47, 128, 256, 184, 0, 0, .5f, 1, 0xffffff, 255);

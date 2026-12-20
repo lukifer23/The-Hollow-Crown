@@ -48,7 +48,7 @@ static void reloadBook(void) {
     assert(g.page == PLAY && g.p.sketches == known);
 }
 static void checkDens(void) {
-    for (int j = 0; j < FLOCK_SIZE; j++) {
+    for (int j = 0; j < denCount; j++) {
         const Habitat *den = &habitat[j];
         if (solid(den->area, den->den.x, den->den.z, kinds[den->kind].radius)) {
             fprintf(stderr, "Bad den %d\n", j);

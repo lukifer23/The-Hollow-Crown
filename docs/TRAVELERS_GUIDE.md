@@ -80,6 +80,18 @@ Both choices in the Branch House open a new journal page. Veil, the traveler bey
 
 ![The seven paper boats hanging over the loom](shots/classOfSeven.png)
 
+## Tor's window
+
+The healer has a small patient who knows every leaf on the pear tree outside. Take a walk with a blank page and see what else you can bring back.
+
+* Press Select, go right twice to Skills and press X. Turn to pages five through seven. A follows the animal without changing your chosen story. Press A on the same page again to clear the trail.
+* Leave Rowan, walk up quietly and face the animal from a few steps away. Stand still and hold L1 or F until the pencil line fills. There's no need to buy a book or start a quest. If a friend suddenly turns to look at the grass, look that way too.
+* On the finished page press X to imitate the call. Wait a moment. A bird or ibex nearby may answer. Look for the barley geese south of Gannet Farm. For the ibex try the Meridian or the high door. An empty blue-banded perch in Willowwood is worth a second look at night.
+* From the same page in Hearthvale, Y points back to Ivi. Talk with A, press Y for **Tor's window**, choose with Left or Right and press A. B puts away the paper. Look up at the round window above Ivi. You can change the picture for free whenever you come back. You earn the crafting lesson once.
+* Ivi still teaches Quiet Step for the hare, lamb, fawn and river kite. Give her either gift first. X during conversation still asks for a quilt story.
+
+![Tor's lamp above Ivi's door](shots/window.png)
+
 ## Fishing in the rain
 
 Watch the ridge from Brindlewick. If the gold ring disappears in cloud, head to the fishing spot just west of the bridge. Stand on the south bank and press **A** to cast. The rain makes tiny rings. Wait for the big splash and the **Hook the fish!** message, then hold **A** and steer to keep the fish in the gold band. The trout bite sooner in a shower, and a small one can be bigger than usual. You can fish on clear days too.

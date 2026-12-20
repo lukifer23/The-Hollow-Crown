@@ -417,6 +417,7 @@ static void unit(void) {
     movementChecks();
     journalChecks();
     consistencyChecks();
+    natureChecks();
     outfitChecks();
     markChecks();
     reachChecks();
@@ -523,6 +524,8 @@ int main(int argc, char **argv) {
         homesteadWalk();
     else if (!strcmp(argv[2], "detour"))
         detourWalk();
+    else if (!strcmp(argv[2], "naturalist"))
+        natureWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -543,6 +546,8 @@ int main(int argc, char **argv) {
         returnWalk(false);
     else if (!strcmp(argv[2], "returned"))
         returnWalk(true);
+    else if (!strcmp(argv[2], "before_guide") || !strcmp(argv[2], "after_guide"))
+        beforeGuide(argv[2][0]=='a');
     else if (!strcmp(argv[2], "before_sails"))
         beforeSails(false);
     else if (!strcmp(argv[2], "after_sails"))

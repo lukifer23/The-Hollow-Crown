@@ -4,6 +4,7 @@
 #include "humanoid.h"
 #include "memories.h"
 #include "expression.h"
+#include "animal.h"
 #include <assert.h>
 #include <float.h>
 
@@ -589,7 +590,19 @@ int main(void) {
                        verts[j].y > (k == SKIMMER ? -1.12f : -.071f) && verts[j].y < 3.13f);
         }
     }
-    puts("PASS 384 field guide poses");
+    printf("PASS %d field guide poses\n", KINDS * 96);
+    for (int k = IVI_PAGES; k < KINDS; k++) {
+        for (int i = 0; i < 128; i++) {
+            float t = .068f*i, f=(i%32)/31.f;
+            nv = printCount = 0;
+            valleyAnimal(k, (V){0}, t, t, 2*t, f, 1, (Point){0}, k==LOCKET_OWL?f:0, 1-f);
+            assert(nv > 390 && nv < 5800);
+            for (int j = 0; j < nv; j++)
+                assert(fabsf(verts[j].x) < 2.3f && fabsf(verts[j].z) < 2.3f &&
+                       verts[j].y > (k == LOCKET_OWL ? -.75f : -.19f) && verts[j].y < 3.13f);
+        }
+    }
+    printf("PASS %d foraging and flying poses\n", (KINDS-IVI_PAGES) * 128);
     for (int i = 0; i < 180; i++) {
         float t = i * .104f;
         nv = printCount = 0;

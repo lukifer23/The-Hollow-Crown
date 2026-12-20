@@ -1,5 +1,5 @@
 #include "interface.h"
-#include "rig.h"
+#include "animal.h"
 
 Point footing(int area, float x, float z, float yaw, float size) {
     float s = sinf(yaw), c = cosf(yaw);
@@ -9,22 +9,77 @@ Point footing(int area, float x, float z, float yaw, float size) {
     return (Point){clamp(side / (2 * w), -.37f, .37f), clamp(forward / (2 * l), -.51f, .51f)};
 }
 
+// The same lit paper dial goes on the guide table and in the south
+// gable beside Ivi's pear tree. Only the small cutout turns inside it.
+static void lampDial(int k, V center, float size, float t) {
+    V back = center, face = center;
+    back.z += size * .18f;
+    limb(back, face, size, size * .93f, 12, 0x674049);
+    back.z = face.z;
+    face.z -= size * .095f;
+    limb(back, face, .86f * size, .806f * size, 12, 0xffac4e);
+    back.z = face.z;
+    face.z -= .025f * size;
+    int first = nv;
+    limb(back, face, .767f * size, .735f * size, 12, 0xffec92);
+    for (int i = first; i < nv; i++)
+        verts[i].a = 0;
+    V animal = {face.x, center.y - .535f * size, face.z - .18f * size};
+    first = nv;
+    float scale = (k == LOCKET_OWL ? 1.09f : k == BARLEY_GOOSE ? .82f : .58f) * size;
+    float turn = k == LOCKET_OWL ? PI + .29f * sinf(t) : PI * .48f + .18f * sinf(t);
+    valleyAnimal(k, animal, turn, t, t, 0, scale, (Point){0}, 0, 0);
+    for (int i = first; i < nv; i++) {
+        Vertex *v = verts + i;
+        v->z = animal.z + (v->z - animal.z) * .17f;
+        bool bright = (v->b > 218 && v->g > 222) || (v->r > 151 && v->g > 119 && v->b < 111);
+        v->r = bright ? 237 : 76;
+        v->g = bright ? 149 : 36;
+        v->b = bright ? 56 : 68;
+        v->a = 0;
+    }
+}
+
 void showWildlife(const Game *g) {
     const int area = g->p.area;
     float t = g->tick * DT;
-    for (int n = 0; n < FLOCK_SIZE; n++) {
-        const Habitat *h = habitat + n;
+    if (area == FIELD && g->p.nightlight) {
+        House b = houses[4];
+        if (dist(eye.x - b.x, eye.z - b.z) < 25 && eye.z < b.z - b.d && inView(b.x, b.z - b.d, 2))
+            lampDial(lampKind(&g->p), (V){b.x, ground(b.x, b.z) + b.h + .914f, b.z - b.d - .218f},
+                     .836f, t);
+    }
+    for (int n = 0; n < g->wild.count; n++) {
+        const Habitat *h = homeOf(&g->wild, n);
         if (h->area != area)
             continue;
         const Animal *a = g->wild.animal + n;
         float x = a->at.x, z = a->at.z, d = dist(eye.x - x, eye.z - z);
+        // An empty roost must stay behind when the owl leaves the camera.
+        if (h->kind == LOCKET_OWL && dist(eye.x-h->den.x,eye.z-h->den.z)<28 &&
+            inView(h->den.x,h->den.z,1.12f)) {
+            float u = h->den.x, v = h->den.z, y = ground(u, v);
+            taper(u, y - .36f, v, .159f, .115f, 2.048f, 6, 0x613e44);
+            box3(u, y + 1.585f, v, .713f, .178f, .147f, 0x764a43);
+            for (int j = -1; j <= 1; j += 2) {
+                limb((V){u, y + 1.18f, v}, (V){u + j * .454f, y + 1.6f, v}, .062f, .068f, 5,
+                     0xbe8555);
+                taper(u + .567f * j, y + 1.458f, v, .105f, .092f, .362f, 6, 0x22bbc1);
+            }
+        }
         if (d > 23 || d < .81f || !inView(x, z, 1.56f))
             continue;
         float r = kinds[h->kind].radius;
-        contact(area, x, z, r * 1.46f, r * 1.34f, h->kind == SKIMMER ? 78 : 149);
-        wildModel(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face, t + n * 2.43f,
-                  a->phase, a->pace, h->size,
-                  h->kind == WIND_FAWN ? footing(area, x, z, a->face, h->size) : (Point){0});
+        contact(area, x, z, r * 1.46f, r * 1.34f, a->lift > 0 ? 78 : 149);
+        if (h->kind >= IVI_PAGES)
+            valleyAnimal(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face,
+                         t + h->key * 2.43f, a->phase, a->pace, h->size,
+                         h->kind == LOCKET_OWL ? (Point){0} : footing(area, x, z, a->face, h->size),
+                         a->flight, a->forage);
+        else
+            wildModel(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face,
+                      t + h->key * 2.43f, a->phase, a->pace, h->size,
+                      h->kind == WIND_FAWN ? footing(area, x, z, a->face, h->size) : (Point){0});
         stats.actors++;
     }
 }
@@ -35,37 +90,72 @@ void guidePortrait(Game *g) {
     pitch = .159f;
     yaw = 0;
     furnishings(g);
-    if (!(g->p.sketches & kinds[kind].stamp))
+    if (g->wild.binding) {
+        lampDial(kind, (V){-.346f, .966f, 0}, .841f, t);
         return;
-    static const float sizes[] = {1.559f, 1.224f, .59f, .833f};
+    }
+    if (!sketched(&g->p, kind))
+        return;
+    static const float sizes[KINDS] = {1.559f, 1.224f, .59f, .833f, 1.145f, 1.35f, .742f};
     V at = {-.456f, kind == SKIMMER ? .981f : 0, 0};
     contact(HOME, at.x, at.z, .741f, .561f, 149);
     wildModel(kind, at, PI - .675f + .283f * sinf(t * 1.11f), t, t, .0f, sizes[kind], (Point){0});
     stats.actors++;
+}
+static const char *pattern(const Save *p, int k) {
+    if (lampKind(p) == k)
+        return lampStory(k);
+    switch (k) {
+    case BARLEY_GOOSE:
+        return "Fold a wing over each side. When the lamp turns, the goose will dive for crumbs on "
+               "Tor's plate.";
+    case LOCKET_OWL:
+        return "Cut two round eyes in the paper. The owl can watch over Tor when the room goes "
+               "dark.";
+    default:
+        return "Trace the horns first. Leave space below the hooves for Tor to draw a mountain of "
+               "his own.";
+    }
 }
 void guidePanel(Game *g) {
     int i = g->row;
     const AnimalKind *a = &kinds[i];
     panel(24, 24, 592, 63);
     icon(43, 39, 34, I_PAW, TEAL);
-    label(86, 37, 1, GOLD, "Ivi's field guide");
-    label(448, 43, 0, CREAM, "Page   %d / %d", i + 1, KINDS);
-    bool found = g->p.sketches & a->stamp;
+    bool window = g->wild.binding;
+    bool found = sketched(&g->p, i);
+    label(86, 37, 1, GOLD, "%s", window ? "Tor's window" : "Ivi's field guide");
+    if (window)
+        label(443, 43, 0, TEAL, "Paper lamp");
+    else
+        label(448, 43, 0, CREAM, "Page   %d / %d", i + 1, KINDS);
     panel(283, 96, 333, 363);
     label(-449, 111, 1, GOLD, "%s", a->name);
-    label(306, 155, 0, TEAL, "%s", found ? "Sketch complete" : "Where to look");
-    paragraph(found ? a->notes : a->habitat, 306, 189, 287, CREAM);
+    label(306, 155, 0, TEAL, "%s",
+          window  ? (lampKind(&g->p) == i ? "Hanging in the window" : "Choose a drawing")
+          : found ? "Sketch complete"
+                  : "Where to look");
+    paragraph(window ? pattern(&g->p, i) : found ? a->notes : a->habitat, 306, 189, 287, CREAM);
     if (!found)
-        paragraph("Face it. Stand still and hold L1 or F to draw.", 306, 287, 287, GOLD);
-    rect(306, 361, 289, 2, GOLD, 119);
-    label(306, 376, 0, TEAL, "Left / Right    Turn page");
-    label(306, 412, 0, CREAM, "A   Track quest      B   Back");
-    for (int n = 0; n < KINDS; n++) {
-        rect(39 + n * 56, 407, 49, 47, INK, 223);
+        paragraph("Face it. Stand still and hold L1 or F to draw.", 306, 292, 287, GOLD);
+    if (found && !window && i >= IVI_PAGES)
+        label(306, 338, 0, GOLD, "%s",
+              g->p.area == FIELD ? "X   Call       Y   Find Ivi" : "X   Imitate the call");
+    rect(306, 368, 289, 2, GOLD, 119);
+    label(306, 377, 0, TEAL, "Left / Right    %s", window ? "Choose" : "Turn page");
+    const char *action = window ? (lampKind(&g->p) == i ? "Keep lamp" : "Hang lamp")
+                         : i < IVI_PAGES && !g->p.softStep ? "Track quest"
+                         : fieldPin(g) == i                ? "End trail"
+                         : outside(g->p.area)              ? "Find animal"
+                                                           : "Return";
+    label(306, 412, 0, CREAM, "A   %s     B   Back", action);
+    for (int n = window ? IVI_PAGES : 0; n < KINDS; n++) {
+        int x = 37 + (window ? n - IVI_PAGES : n) * 33;
+        rect(x, 416, 31, 37, INK, 222);
         if (n == i)
-            rect(39 + n * 56, 407, 49, 3, GOLD, 255);
-        bool sketched = (g->p.sketches & kinds[n].stamp) != 0;
-        icon(47 + n * 56, 414, 33, sketched ? I_CHECK : I_PAW, sketched ? TEAL : MUTED);
+            rect(x, 416, 31, 3, GOLD, 255);
+        bool ink = sketched(&g->p, n);
+        icon(x + 3, 422, 25, ink ? I_CHECK : I_PAW, ink ? TEAL : MUTED);
     }
 }
 void sketchView(const Game *g) {
@@ -74,23 +164,31 @@ void sketchView(const Game *g) {
     const Save *p = &g->p;
     float dx = a->at.x - p->x, dz = a->at.z - p->z;
     float d = dist(dx, dz);
-    float height[] = {.42f, .58f, .96f, .10f};
-    float width[] = {1.89f, 2.28f, 3.487f, 2.781f};
-    int k = habitat[n].kind;
-    float r = fminf(d, width[k]);
+    float height[KINDS] = {.42f, .58f, .96f, .10f, .659f, .526f, .979f};
+    float width[KINDS] = {1.89f, 2.28f, 3.487f, 2.781f, 2.64f, 2.49f, 3.41f};
+    int k = homeOf(&g->wild, n)->kind;
+    float r = fmaxf(.98f, fminf(d, width[k]));
     eye.x = a->at.x - dx * r / d;
     eye.z = a->at.z - dz * r / d;
     float focus = surface(p->area, a->at.x, a->at.z) + height[k] + a->lift;
-    eye.y = fmaxf(focus + .4f, surface(p->area, eye.x, eye.z) + .76f);
+    eye.y = fmaxf(focus + (k == BARLEY_GOOSE ? 1.06f : .4f), surface(p->area, eye.x, eye.z) + .76f);
     yaw = atan2f(dx, dz);
     pitch = atan2f(eye.y - focus, r);
 }
 void sketchMeter(const Game *g) {
     int n = g->wild.subject;
-    if (n < 0 || !outside(g->p.area) ||
-        (!g->wild.progress && (!g->opt.guide || g->p.tracked != Q_WILD)))
+    if (n < 0 || !outside(g->p.area))
         return;
-    const AnimalKind *k = kinds + habitat[n].kind;
+    if (!g->wild.progress) {
+        if (!g->opt.guide)
+            return;
+        const Animal *a = &g->wild.animal[n];
+        bool close = homeOf(&g->wild, n)->kind >= IVI_PAGES &&
+                     dist(a->at.x - g->p.x, a->at.z - g->p.z) < 5.7f;
+        if (!close && fieldPin(g) < 0 && (g->p.tracked != Q_WILD || g->p.softStep))
+            return;
+    }
+    const AnimalKind *k = kinds + homeOf(&g->wild, n)->kind;
     if (g->wild.progress) {
         for (int k = -1; k <= 1; k += 2)
             for (int j = -1; j <= 1; j += 2) {

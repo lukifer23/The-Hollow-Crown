@@ -156,6 +156,10 @@ static void menu(Game *g, Cmd c) {
         wayInput(g);
         return;
     }
+    if (g->page == TALK && g->dialog == HEALER && (h & Y) && !(h & B) && g->p.hillside) {
+        bindWindow(g);
+        return;
+    }
     if (g->page == TALK && g->dialog == TRADER && (h & Y) && !(h & B) &&
         (g->p.towpath & ROAD_PASS)) {
         marketCart(g);

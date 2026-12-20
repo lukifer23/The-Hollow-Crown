@@ -688,3 +688,20 @@ Returned through Bellwater in 18.264 ms and Brindlewick in 18.134 ms. The two bu
 | detour transition | 42 | 19.216 | 44.806 | 53.260 | 53.260 |  | | |
 
 All eight detour crossings measured between 18.229 and 22.450 ms with zero arch upload. Four complete builds, two evictions, two partial jobs discarded, no synchronous fallback. The frame after returning from Windmere took 52.471 ms, including 42.884 ms in swap with no scenery or cell upload. This is a residual presentation spike. These measurements cover the command runs at 480×360. Check cold remote loads and longer play separately.
+
+## 0.40 · Tor's Window
+
+20 December · Native Linux, ASan/UBSan, SDL virtual pad, storage failures, content files and offscreen GLES passed. The final desktop suite printed 387 PASS lines including three checks of embedded asset contents. ARMv7 user-mode QEMU printed 140 including the linked-asset checks. These counts include repeats. The 46 longroad, crossing and ridge views matched the renderer with culling disabled.
+
+* **naturalist** starts on the original bell story. Find geese near Gannet Farm and make a lamp. Reload, climb to the ibex, cross to Willowwood and bring the owl back to Ivi. Imitate three calls and hear three replies. Cancel and change the design at the window. After another reload expect three hillside sketches, five Crafting, 36 XP, the owl design and no changes to the four original pages or the chosen story. Both Ivi reward orders, all 64 sketch and lamp combinations, and a completed field guide across a gate have independent coverage.
+* All 256 cells agree with the reference habitat search. All 16,128 sampled guide queries match a full scan. Peak 10 animals in 14 slots. Each new home ran through a world day including both owls' flights. 672 standard poses and 384 flying or feeding poses passed. The 320-wide run checks rendered animals, the outdoor prompt, lamp choice and gable.
+* Format 22 reads older records. For the three format 21 fixtures, migration preserved the original bank and every previous payload byte. A second process read the new bank, browsed the new pages and continued. Storage tests include short write, ENOSPC, failed sync and rename, bad CRC and future schema.
+* ARM QEMU caught a crash on the first new calls. Zig 0.14.1 reused old assembly data with only 938,222 of the 1,008,724 required audio bytes. Comparison with the archived 0.39 package also found older valley, fields and chart textures. The new cross build passes a content key and checks all 17 packed assets, 14,719,740 bytes, against the final linked program. The stale object fails the check. The corrected mixer played 1,065.18 s in 0.595 CPU seconds on Linux and 14.832 CPU seconds in QEMU. Neither result measures the A23.
+* Two concurrent generators reproduced all six comparison files. On Linux a second `./build.sh` waited for the first before reusing compiler outputs. Use `ROUTE=naturalist ./build.sh capture` to recreate the 7,190-frame, 239.67 s recording. It has ordinary controller waits on reading pages, two in-game restarts and no cuts. Reviewed 20 frames plus named guide and sketch captures.
+* Linux RTX 2050, unpaced offscreen, CPU list 0,2 with GPU wait. The time table uses the ordinary 10,720-tick trace without the extra reading time. Values in milliseconds except where marked.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [naturalist](../benchmarks/desktop/0.40-naturalist-480.csv.gz) play | 5,280 | 0.212 | 0.441 | 0.473 | 2.420 | 128.06 | 147,348 | 0.079 |
+| naturalist menu | 36 | 0.180 | 0.449 | 1.146 | 1.146 |  | | |
+| naturalist transition | 43 | 0.259 | 0.482 | 0.592 | 0.592 |  | | |

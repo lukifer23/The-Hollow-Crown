@@ -1,28 +1,4 @@
-#include "rig.h"
-
-enum AnimalBone {
-    BODY,
-    SKULL,
-    JAW,
-    FAN0,
-    FAN1,
-    LEG0,
-    LEG1,
-    LEG2,
-    LEG3,
-    SAIL0,
-    SAIL1,
-    TIP0,
-    TIP1,
-    TENDRIL0,
-    TENDRIL1,
-    TENDRIL2,
-    FOOT0,
-    FOOT1,
-    FOOT2,
-    FOOT3
-};
-enum Paint { HIDE, RIDGE, BELLY, CREST, SAFFRON, MEMBRANE, AMBER, ONYX, GLINT };
+#include "animal.h"
 #include "bestiary.h"
 
 void drake(V origin, float angle, float t, float size, float flight, float call) {
@@ -342,6 +318,10 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
 
 void wildModel(int kind, V origin, float angle, float t, float phase, float pace, float size,
                Point grade) {
+    if (kind >= BARLEY_GOOSE) {
+        valleyAnimal(kind,origin,angle,t,phase,pace,size,grade,0,0);
+        return;
+    }
     if (kind == MEADOW_HARE) {
         drawHare(origin, angle, t, size, phase, fminf(pace * 1.68f, 1), false);
         return;

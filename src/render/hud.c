@@ -455,6 +455,8 @@ void hud(Game *g) {
             label(43, 444, 0, TEAL, "X   Stories");
         if (g->dialog == WICK && p.secondFire)
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
+        else if (g->dialog == HEALER && p.hillside)
+            label(286,444,0,TEAL,"Y   Tor's window     A   OK");
         else if (g->dialog == INNKEEPER && needsDawn(&p))
             label(258, 444, 0, TEAL, "Y  Wait for dawn     B  Step away");
         else if (g->dialog == TRADER && (p.towpath & ROAD_PASS))

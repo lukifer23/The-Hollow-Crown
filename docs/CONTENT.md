@@ -42,3 +42,11 @@ In src/game/roads.c every threshold needs a partner, inward direction and clear 
 ## The class at Osier
 
 Edit `content/osier-class.json`. The slot follows the pupil across reordering and indexes the packed save data. Never reuse a published slot. `tools/classroll.py` compiles the seven names, wishes and suggested folds into a read-only table. Use printable short dialogue up to 48 characters and a fold of sun, swan or moth. Check all wishes on the folding page at 640×480. Test malformed edits with `python3 tests/classroll.py` after building.
+
+## Habitats
+
+Add a den to `content/habitats.json` as `[key, area, species, x, z, scale]`. The 16-bit key is permanent. The list may change order. Each species needs at least one den in the landscape named on its guide page. Match the symbolic species and primary area tables in tools/habitats.py and src/game/wildlife.c. The first four sketches share the older Ivi quest. Keep their positions, reward and IDs stable.
+
+Keep the home clear of walls, trees and steep banks. Walk the approach on foot. An owl needs a clear loop above its rail. Run `./build.sh test` for order, capacity, clearance, roosts, movement and guide limits. The compiler rejects overlaps, missing homes, off-map points and more than 14 residents in a window. The current peak is ten. For distant guidance it bakes a shortlist per cell and species. A den farther from the entire page than the farthest corner of another den cannot be closest. The runtime compares the remaining candidates at the actual player position. The unit route checks those results against a full search near corners, edges and centers.
+
+To review call placement, draw the animal, open its page and press X. Listen for a quieter answer within 25 m after 55 ticks. Move away and try again. Ambient owl calls are nocturnal. A deliberate imitation can get an answer by day.

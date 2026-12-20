@@ -157,6 +157,30 @@ def creatures():
     bake("spirit", 1.174, spark, attack=.075, tail=.421)
 
 
+def hillside():
+    # Two low nasal notes, a lower returning hoot and a wind-whistle
+    # with a weak split octave. All modulation is baked here.
+    def goose(t):
+        u=t if t<.282 else t-.324
+        if u<0 or u>.282:
+            return 0
+        a=tau*((342 if t<.282 else 283)*u-356*u*u+.41*sin(23*u))
+        return (sin(a)+.82*sin(2*a)+.48*sin(3*a)+.37*sin(5*a)+.09*noise())*sin(pi*u/.282)**1.7
+    bake("goose",.63,goose,attack=.016)
+    def locket(t):
+        u=t if t<.29 else t-.344
+        d=.23 if t<.29 else .528
+        if u<0 or u>d:
+            return 0
+        a=tau*((597 if d<.3 else 414)*u+.74*sin(9*u))
+        return (sin(a)+.076*sin(2*a)+.027*noise())*sin(pi*u/d)**1.27
+    bake("locket",.879,locket,attack=.038)
+    def horn(t):
+        a=tau*(863*t+26*t*t+.057*sin(43*t))
+        return (.73*sin(a)+.31*sin(a*1.994)+.15*sin(a*2.016)+.111*noise())*sin(pi*t/.694)**2
+    bake("ibex",.694,horn,attack=.06)
+
+
 def emit():
     assert len(samples)*2 < 1280*1024
     folder = Path("build")
@@ -181,4 +205,5 @@ if __name__ == "__main__":
     metal()
     percussion()
     creatures()
+    hillside()
     emit()

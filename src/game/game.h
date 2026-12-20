@@ -127,7 +127,10 @@ enum {
     THREAD_TWO,
     THREAD_THREE,
     DIVE_CALL,
-    DIVE_TOUCH
+    DIVE_TOUCH,
+    GOOSE_CALL,
+    OWL_CALL,
+    IBEX_CALL
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -639,7 +642,13 @@ const char *workMill(Game *g, int id);
 void sluiceInput(Game *g, Cmd c);
 void unveiling(Game *g, Cmd c);
 void placeWildlife(Game *g);
+void surveyDens(Game *g);
 void studyWildlife(Game *g, Cmd c);
+int fieldPin(const Game *g);
+const Task *fieldVisit(const Game *g, int kind);
+void bindWindow(Game *g);
+const char *lampStory(int kind);
+int lampKind(const Save *p);
 void guideInput(Game *g, Cmd c);
 void fleetInput(Game *g, Cmd c);
 const char *launchVisit(Game *g);

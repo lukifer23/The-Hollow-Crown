@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.39 · The long way home**
+**Preview 0.40 · Tor's Window**
+
+Tor can see one pear tree from his bed. Bring him the rest of Hearthvale. Follow a family of geese through the barley, find the flint ibex high above the road or wait for a locket owl to leave its perch. Learn their calls. Ivi can turn one of your drawings into a lamp for the village.
+
+![A locket owl in the trees at Willowwood](docs/shots/locket.png)
+
+[How to sketch and call](docs/TRAVELERS_GUIDE.md#tors-window) · [The climb to the ibex](docs/shots/flint.png) · [Making the lamp](docs/shots/window.png)
+
+**The long way home**
 
 A mountain points north to the White Spine. A bell marks the way home. The arches now show where they lead and the game prepares the next landscape as you approach. A conversation, a crossing or an unexpected petal can leave your chosen quest right where you put it.
 
@@ -302,7 +310,7 @@ For **The Last Patrol**, seek the chest west of the road in the woods. Ask Veil 
 
 ## Ivi's field guide
 
-Open Skills in the journal and press X to browse the guide or A from inside it to track **Four Pages for Ivi**. Walk quietly, face a wild animal from a few steps away and hold L1 or F while standing still. Keep holding to watch it. Each completed sketch adds an illustrated page. Look for hares in the lanes, cloud lambs by Len, reed fawns in Windmere and river kites along Bellwater. Ivi teaches Quiet Step when you bring all four back. Use guard before an enemy detects you to walk past at a closer distance.
+Open Skills in the journal and press X to browse the guide. A on one of the first four pages tracks **Four Pages for Ivi** until you earn Quiet Step. Pages five to seven have independent trails and an optional gift. Walk quietly, face a wild animal from a few steps away and hold L1 or F while standing still. Keep holding to watch it. Each completed sketch adds an illustrated page. Look for hares in the lanes, cloud lambs by Len, reed fawns in Windmere and river kites along Bellwater. Ivi teaches Quiet Step when you bring all four back. Use guard before an enemy detects you to walk past at a closer distance.
 
 ![A river kite over Bellwater](docs/shots/kite.png)
 
@@ -316,7 +324,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.39 writes format 21 and loads earlier profiles through format 20. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.40 writes format 22 and loads earlier profiles through format 21. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -329,6 +337,8 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route naturalist --out build/naturalist barley flint locket paperOwl window
+ROUTE=naturalist ./build.sh capture
 python3 tools/tour.py --route detour --out build/detour orchardArch summitArch bellArch fallsArch wickArch
 python3 tools/tour.py --route homestead --out build/homestead paperSun riverLights classOfSeven
 ROUTE=homestead ./build.sh capture  # from the mill to a decorated cottage

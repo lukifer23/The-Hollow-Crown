@@ -165,10 +165,12 @@ void wearReward(int id, const char *front, const char *back) {
 // the two sticks. Stop at the first action prompt, including a lily's rim.
 void seek(int expected, const char *frame) {
     assert(g.page == PLAY && g.opt.guide);
-    for (int n = 0; n < 4400; n += 2) {
+    for (int n = 0; n < (expected==WILD_TARGET?7800:4400); n += 2) {
         assert(goal(&g)->site == expected);
         if ((expected >= 0 && g.target == expected) ||
-            (expected == PETAL_TARGET && onLily(&g.p) == nextLily(&g.p))) {
+            (expected == PETAL_TARGET && onLily(&g.p) == nextLily(&g.p)) ||
+            (expected == WILD_TARGET && g.wild.subject>=0 &&
+             homeOf(&g.wild,g.wild.subject)->kind==fieldPin(&g))) {
             if (frame)
                 mark(frame);
             return;

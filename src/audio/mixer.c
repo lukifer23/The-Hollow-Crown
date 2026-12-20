@@ -174,6 +174,14 @@ static void effect(Mixer *m, const Game *g) {
     case SPLASH:
         fx(m, S_SPLASH, 58 + v, .281f);
         break;
+    case GOOSE_CALL:
+    case OWL_CALL:
+    case IBEX_CALL: {
+        const int calls[] = {S_GOOSE,S_LOCKET,S_IBEX};
+        float level=g->wild.range ? clamp(1-g->wild.range/29,.08f,.85f) : 1;
+        fx(m,calls[id-GOOSE_CALL],(g->wild.range?57:60)+v,level*(id==IBEX_CALL?.123f:.167f));
+        break;
+    }
     case BIRD:
         fx(m, S_BIRD, 53 + v, .117f);
         break;

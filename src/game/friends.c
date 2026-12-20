@@ -189,6 +189,20 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     float moved = dist(b->x - here.x, b->z - here.z);
     b->stuck = d > .52f && moved < .003f ? b->stuck + 1 : 0;
     float heading = d > .29f ? atan2f(x, z) : p->yaw;
+    if (d <= .29f && p->area==FIELD && !g->moving && !g->fight.conflict) {
+        // Point out unfamiliar wildlife without moving off the player's path.
+        float best = kind==HARE ? 10.f : 14.f;
+        for(int n=0;n<g->wild.count;n++) {
+            int animal=homeOf(&g->wild,n)->kind;
+            if(animal<IVI_PAGES || sketched(p,animal)) continue;
+            Point pt=g->wild.animal[n].at;
+            float gap=dist(pt.x-b->x,pt.z-b->z);
+            if(gap<best && clear(p->area,b->x,b->z,pt.x,pt.z)) {
+                best=gap;
+                heading=atan2f(pt.x-b->x,pt.z-b->z);
+            }
+        }
+    }
     b->yaw =
         remainderf(b->yaw + clamp(remainderf(heading - b->yaw, 2 * PI), -.196f, .196f), 2 * PI);
     b->phase = fmodf(b->phase + moved * 2.411f, 2 * PI);

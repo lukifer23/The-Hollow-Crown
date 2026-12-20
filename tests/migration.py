@@ -29,7 +29,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 21, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 22, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
@@ -190,6 +190,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II',229,16),  # pass without a road
               current[:92] + pack('<II',229,32),
               current[:92] + pack('<II',111,17),  # fleet without restored water
+              current[:92] + pack('<II',233,8),
+              current[:92] + pack('<II',234,2),
+              current[:92] + pack('<4I',233,1,234,4),
+              current[:92] + pack('<4I',233,7,234,3),
               current[:92] + pack('<II',232,1),   # unknown pattern
               current[:92] + pack('<6I',227,32,230,175,232,1),  # missing Veil
               current[:92] + pack('<8I',227,32,229,8,230,175,232,3),  # no boats
@@ -252,6 +256,8 @@ with TemporaryDirectory() as directory:
                       current[:4]+pack('<I',19)+current[8:16]+pack('<I',14)+current[20:-4],
                       current[:4]+pack('<I',20)+current[8:92]+pack('<II',111,17),
                       current[:4]+pack('<I',20)+current[8:92]+pack('<II',232,1),
+                      current[:4]+pack('<I',21)+current[8:92]+pack('<II',233,1),
+                      current[:4]+pack('<I',21)+current[8:92]+pack('<4I',233,1,234,1),
                       current[:16] + pack('<I', 70) + current[20:-4],
                       current[:-4] + pack('<II', 48879, 37)):
         v1.write_bytes(original)
@@ -269,7 +275,7 @@ with TemporaryDirectory() as directory:
     run(directory,'return')
     run(directory,'returned')
     now=max(Path(directory).glob('dawn-0-*.save'),key=lambda p: unpack_from('<I',p.read_bytes(),12)[0]).read_bytes()
-    assert unpack_from('<I',now,4)[0]==21 and signed(now[:-4])==now
+    assert unpack_from('<I',now,4)[0]==22 and signed(now[:-4])==now
     assert pack("<II",227,1) in now[92:-4]
 
 # A synthetic 0.31 save after the command route. Preserve the original bank
@@ -282,7 +288,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'dawn17')
     new = (Path(directory) / 'dawn-0-1.save').read_bytes()
     assert bank.read_bytes() == seed and signed(new[:-4]) == new
-    assert unpack_from('<I', new, 4)[0] == 21 and new[16:-4] == seed[16:-4]
+    assert unpack_from('<I', new, 4)[0] == 22 and new[16:-4] == seed[16:-4]
     run(directory, 'dawn18')
 
 # 0.34 at edb8057, six normal command routes in disposable directories.
@@ -297,7 +303,7 @@ for path in sorted(Path("tests/fixtures").glob("*-v18.hex")):
         run(directory, 'before_lamps')
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from('<I',new,4)[0] == 21 and new[16:-4] == seed[16:-4], path
+        assert unpack_from('<I',new,4)[0] == 22 and new[16:-4] == seed[16:-4], path
         bank.unlink()
         run(directory, 'after_lamps')
 
@@ -309,7 +315,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'before_mill')
     new = (Path(directory)/'dawn-0-1.save').read_bytes()
     assert bank.read_bytes() == seed and signed(new[:-4]) == new
-    assert unpack_from('<I',new,4)[0] == 21 and new[16:-4] == seed[16:-4]
+    assert unpack_from('<I',new,4)[0] == 22 and new[16:-4] == seed[16:-4]
     bank.unlink()
     run(directory, 'after_mill')
 
@@ -323,6 +329,20 @@ for route in ("mill", "school", "postmark"):
         run(directory, 'before_sails')
         new = (Path(directory)/'dawn-0-1.save').read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from('<I', new, 4)[0] == 21 and new[16:-4] == seed[16:-4], route
+        assert unpack_from('<I', new, 4)[0] == 22 and new[16:-4] == seed[16:-4], route
         bank.unlink()
         run(directory, 'after_sails')
+
+# 26e7298 and f74f16c wrote these profiles in isolated route directories.
+for route in ("wild", "homestead", "postmark"):
+    with TemporaryDirectory() as directory:
+        seed = bytes.fromhex(Path(f'tests/fixtures/{route}-v21.hex').read_text())
+        assert signed(seed[:-4]) == seed and unpack_from('<I', seed, 4)[0] == 21
+        bank = Path(directory)/'dawn-0-0.save'
+        bank.write_bytes(seed)
+        run(directory, 'before_guide')
+        new = (Path(directory)/'dawn-0-1.save').read_bytes()
+        assert bank.read_bytes() == seed and signed(new[:-4]) == new
+        assert unpack_from('<I', new, 4)[0] == 22 and new[16:-4] == seed[16:-4], route
+        bank.unlink()
+        run(directory, 'after_guide')

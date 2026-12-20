@@ -108,6 +108,9 @@ const Task *goal(const Game *g) {
         static const Task ride = {0, -1, "The mail runs again"};
         return g->p.riding ? &ride : &call;
     }
+    int trail=fieldPin(g);
+    if (trail>=0 && outside(g->p.area))
+        return fieldVisit(g,trail);
     if(g->pin>nlandmarks && g->p.area==FIELD) return findResident(g->pin-nlandmarks-1);
     if (g->pin && outside(g->p.area))
         return &pinned;
@@ -600,6 +603,7 @@ void journalInput(Game *g, Cmd c) {
         g->markSlot = g->p.moonMark == marks[g->row].id ||
                       (g->p.sunMark && !g->p.moonMark && g->p.sunMark != marks[g->row].id);
     } else if (g->bookTab == SKILLS && (h & X)) {
+        g->wild.binding = false;
         g->page = FIELD_GUIDE;
         g->row = 0;
     } else if (g->bookTab == PACK && (h & X) && g->p.weapon) {

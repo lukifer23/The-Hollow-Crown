@@ -163,3 +163,35 @@ void beforeSails(bool after) {
     resumeTrip();
     assert(g.p.fleet==NELL_PLAN && (g.p.towpath&VEIL_TOLD) && questStep(&g,Q_FLEET)->site==GLASS1);
 }
+
+void beforeGuide(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit=A,.held=A});
+    assert(g.page==PLAY && !g.p.hillside && !g.p.nightlight && valid(&g.p));
+    if(g.p.softStep) {
+        assert(completed(&g.p,Q_WILD)&&g.p.sketches==15&&g.p.xp==67);
+    } else if(g.p.fleet) {
+        assert(completed(&g.p,Q_FLEET) && g.p.xp==339 && g.p.gold==71 && following(&g.p,HARE));
+    } else {
+        assert(g.p.skyInk==2 && completed(&g.p,Q_PETALS) && g.p.xp==105 && g.p.gold==34);
+    }
+    if(!after) {
+        assert(writeSave(0,&g.p));
+        return;
+    }
+    checkDirections(&g);
+    int old=g.p.tracked;
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    press(X);
+    assert(g.page==FIELD_GUIDE);
+    press(LEFT);
+    assert(g.row==FLINT_IBEX && !sketched(&g.p,g.row));
+    press(B);
+    press(B);
+    assert(g.page==PLAY && g.p.tracked==old);
+    resumeTrip();
+    assert(!g.p.hillside && !g.p.nightlight && g.p.tracked==old);
+}

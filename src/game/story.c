@@ -89,7 +89,9 @@ void interact(Game *g, int i) {
         const Gate *other = gateAt(gate->other);
         Point pt = arrival(other);
         int area = sites[other->site].area;
+        int animal = fieldPin(g)>=0?g->pin:0;
         enter(g, area, pt.x, pt.z);
+        g->pin=animal;
         g->face = p->yaw = atan2f(other->dx, other->dz);
         if (area == BLACKROOT && !p->secondFire)
             suggestQuest(g, Q_ROOTS);
@@ -252,7 +254,11 @@ void interact(Game *g, int i) {
         return;
     case HEALER:
         p->hp = 100;
-        if (p->softStep)
+        if (p->nightlight && (p->softStep || p->sketches!=15))
+            line=lampStory(lampKind(p));
+        else if (p->hillside && (p->softStep || p->sketches!=15))
+            line="Tor can see one pear tree from his bed. Could we make a lamp from your drawing? Give him a little more of the world.";
+        else if (p->softStep)
             line = "Your drawings are up by the beds. Little Tor has been teaching his feet to "
                    "walk like a fawn.";
         else if (p->sketches == 15) {
@@ -262,7 +268,7 @@ void interact(Game *g, int i) {
             line = "All four! Watch the fawn's feet. That's how you move quietly. Hold L1 to slip "
                    "past wild things before they see you.";
         } else if (p->sketches || p->tracked == Q_WILD)
-            line = "The children here can't go out yet. Draw them the animals of the valley? Face "
+            line = "The children here can't go out yet. Draw them four animals? Face "
                    "one and hold L1 still for a moment.";
         g->sound = CHIME;
         break;

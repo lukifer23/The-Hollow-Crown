@@ -457,3 +457,19 @@ for i in range(7):
     x=62+86*i
     assert pixels_in(sails["classOfSeven"],(x-32,165,x+33,320),lambda r,g,b:r>185 and g>118 and b>92)>120
 print("PASS all three paper folds at 320, intact hulls and seven matching boats above the loom")
+
+nature=capture(("barley","flint","locket","owlBook","paperOwl","window","watchman"),
+               width=320,route="build/naturalist.txt",index="build/naturalist-points.txt",verify=True)
+# A real sketch, a guide read outdoors, the shadow cutout and its smaller copy on the gable.
+plum=lambda r,g,b:r<116 and b>48 and r>g*1.4
+amber=lambda r,g,b:r>180 and g>118 and b<138
+cream=lambda r,g,b:r>183 and b>143 and g>180
+assert pixels_in(nature["barley"],(300,212,368,350),cream)>1200
+assert pixels_in(nature["flint"],(242,140,411,370),plum)>810
+assert pixels_in(nature["locket"],(245,155,388,325),lambda r,g,b:b>98 and b>g*1.39 and r>53)>4100
+assert pixels_in(nature["owlBook"],(304,335,548,359),amber)>410
+assert pixels_in(nature["paperOwl"],(64,156,182,312),plum)>7000
+assert pixels_in(nature["window"],(310,120,364,174),plum)>320
+assert pixels_in(nature["window"],(310,120,364,174),amber)>330
+assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
+print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")

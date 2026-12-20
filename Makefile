@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
@@ -41,6 +41,10 @@ build/portraits.bin: tools/portraits.py
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
+build/habitats.inc: tools/habitats.py tools/routines.py content/habitats.json
+	@mkdir -p build
+	python3 tools/habitats.py $@
+build/native/src/game/habitat.o build/cross/src/game/habitat.o build/san/src/game/habitat.o: build/habitats.inc
 build/classroll.inc: tools/classroll.py tools/routines.py content/osier-class.json
 	@mkdir -p build
 	python3 tools/classroll.py $@
@@ -63,17 +67,21 @@ build/geography.inc: tools/region.py content/hearthvale.json
 build/native/src/game/region.o build/san/src/game/region.o build/cross/src/game/region.o: build/geography.inc
 build/footpaths: $(call native,src/game/region.c src/game/world.c src/game/sites.c src/game/country.c src/game/roads.c tools/footpaths.c)
 	$(CC) $(OPT) $^ -lm -o $@
+# Two local invocations can reach the same survey concurrently. Give
+# each generator a private temporary and publish only a complete result.
+define update_if_changed
+@set -eu; tmp=$$(mktemp "$@.XXXXXX"); trap 'rm -f "$$tmp"' EXIT; \
+  $(1) >"$$tmp"; cmp -s "$$tmp" "$@" || mv "$$tmp" "$@"
+endef
 build/footpaths.inc: build/footpaths
-	$< >$@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+	$(call update_if_changed,$<)
 build/native/src/game/directions.o build/cross/src/game/directions.o build/san/src/game/directions.o: build/footpaths.inc
 build/survey: $(call native,src/game/region.c src/game/world.c src/game/sites.c src/game/country.c src/game/roads.c tools/survey.c)
 	$(CC) $(OPT) $^ -lm -o $@
 # Changes to a shared header can relink the survey tool without moving
 # any terrain. Keep paint and texture timestamps when its output agrees.
 build/survey.txt $(patsubst build/%.bin,build/survey-%.txt,$(COUNTRY_MAPS)): build/survey
-	$< $(patsubst build/survey-%.txt,%,$(filter build/survey-%.txt,$@)) >$@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+	$(call update_if_changed,$< $(patsubst build/survey-%.txt,%,$(filter build/survey-%.txt,$@)))
 build/village.png: tools/paint.py build/survey.txt
 	python3 tools/paint.py
 build/chart.bin: tools/atlas.py build/fields.bin
@@ -111,6 +119,9 @@ build/native/src/render/weapon.o build/san/src/render/weapon.o build/cross/src/r
 build/windwyrm.h: tools/windwyrm.py tools/sculpt.py
 	python3 tools/windwyrm.py
 build/native/src/render/rime.o build/san/src/render/rime.o build/cross/src/render/rime.o: build/windwyrm.h
+build/naturalist.h: tools/naturalist.py tools/sculpt.py
+	python3 tools/naturalist.py
+build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o: build/naturalist.h
 build/bestiary.h: tools/bestiary.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py
 	python3 tools/bestiary.py
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/cross/src/render/beasts.o: build/bestiary.h
@@ -119,9 +130,12 @@ build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/
 build/native/art.o: src/render/assets.S $(ART)
 	@mkdir -p $(@D)
 	$(CC) -c $< -o $@
-build/cross/art.o: src/render/assets.S $(ART)
+# Zig's assembler cache sees assets.S but can miss .incbin file changes.
+# Pass a content key to the compiler, then verify the linked bytes too.
+build/cross/art.o: src/render/assets.S $(ART) tools/embedded.py Makefile
 	@mkdir -p $(@D)
-	$(ARM) -c $< -o $@
+	@key=$$(python3 tools/embedded.py --key $(filter %.bin,$(ART))) && \
+	  $(ARM) -DDAWNFORGE_ART_ID=art_$$key -c $< -o $@
 
 # Make compiler dependencies private to each target configuration.
 $(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c tests/fullview.c) $(call debugobj,tests/poses.c tests/footwork.c tests/mesh.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
@@ -147,6 +161,7 @@ debug: build/debug
 build/debug: $(san_game)
 	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
 tekko: build/arm/crown
+	python3 tools/embedded.py build/arm/crown
 build/arm/crown: $(cross_game) build/api.so
 	@mkdir -p $(@D)
 	$(ARM) -s $^ -lm -o $@
@@ -173,7 +188,9 @@ music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
 test: build/soundcheck build/soundcheck-san trace desktop build/failures build/pad build/sanitize build/poses
+	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tests/routines.py
+	python3 tests/habitats.py
 	python3 tests/osier.py
 	python3 tests/paperlock.py
 	python3 tests/classroll.py
@@ -188,6 +205,7 @@ test: build/soundcheck build/soundcheck-san trace desktop build/failures build/p
 build/arm-test: $(arm_test)
 	$(ARM) $^ -lm -o $@
 emulate: tekko build/arm-test build/arm-soundcheck
+	python3 tools/embedded.py build/arm-soundcheck
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-soundcheck
 	bash tests/run.sh qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-test
 trace: headless
@@ -203,7 +221,7 @@ capture: desktop trace
 tour: desktop trace
 	python3 tools/tour.py
 clean:
-	rm -f build/bestiary.h build/bank.h build/score.h
+	rm -f build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

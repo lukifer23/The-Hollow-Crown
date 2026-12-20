@@ -56,6 +56,8 @@ bool valid(const Save *p) {
         return false;
     if (!validRiver(p) || !winterValid(p) || !skyValid(p) || !validSignals(p))
         return false;
+    if (p->nightlight && (!(p->hillside & p->nightlight) || (p->nightlight & (p->nightlight - 1))))
+        return false;
     if (p->softStep && p->sketches != 15)
         return false;
     if (((p->sunhart & FED_ROWAN) && (!(p->sunhart & MET_AMA) || p->apples != 7)) ||
@@ -109,7 +111,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 21,
+    FORMAT = 22,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -181,6 +183,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         prev = tag;
         if (slot != 3 && ((tag == 111 && value >= (version < 19 ? Q_VANISHED : version < 20 ? Q_WORKS : version < 21 ? Q_FLEET : QUEST_COUNT)) ||
+                          (version < 22 && tag >= 233) ||
                           (version < 21 && tag >= 232) ||
                           (version < 20 && tag >= 230) ||
                           (tag == 229 && version < 19)))

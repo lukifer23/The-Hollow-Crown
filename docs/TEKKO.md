@@ -65,9 +65,13 @@ sh /home/player/hollow-crown-preview/launch.sh postmark
 sh /home/player/hollow-crown-preview/launch.sh homestead
 # 0.39 and later
 sh /home/player/hollow-crown-preview/launch.sh detour
+# 0.40 and later
+sh /home/player/hollow-crown-preview/launch.sh naturalist
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
+
+Naturalist uses 10,720 ticks. Start at Brindlewick, find three species, listen for three replies and return to the window twice. Expect 36 XP, five Crafting points and an owl lamp after Continue. The four original pages stay empty. For a manual check use the speakers, L1 and Y at Ivi. Watch for slow frames on the climb and over the first trees in Willowwood.
 
 Detour uses 9,630 ticks. Twice turn away while the next landscape is being prepared. Cross all eight arches, meet the four residents and finish Len's lamp after the return to Brindlewick. Verify 28 coins, 70 XP and the bell tracked on reload. Compare the gate counters and the crossing rows against postmark. Report cold loads separately.
 

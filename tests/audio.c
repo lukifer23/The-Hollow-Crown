@@ -152,7 +152,7 @@ static void soundChecks(void) {
     g.opt.music = g.opt.effects = 10;
     mixInit(&b);
     for (int i = 0; i < 320; i++) {
-        g.sound = 1 + i % DIVE_TOUCH;
+        g.sound = 1 + i % IBEX_CALL;
         g.p.area = i % AREAS;
         mixGame(&b, &g);
         mixFrames(&b, samples, 17 + i % 11);
