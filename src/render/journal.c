@@ -34,7 +34,12 @@ static void quests(Game *g) {
     } else
         label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
-    if (g->hint) {
+    const char *rumor=done && nextQuest(p,g->row)<0 ? loosePage(p) : NULL;
+    if (g->hint==2 && rumor) {
+        rect(48,306,544,102,0x273849,230);
+        label(60,309,0,TEAL,"Tucked inside the back cover");
+        paragraph(rumor,59,333,520,GOLD);
+    } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
     } else if (g->row == Q_FLEET) {
@@ -110,6 +115,8 @@ static void quests(Game *g) {
         label(89, 340, 0, MUTED, "Y / Space    Read a hint");
     }
     label(-320, 417, 0, CREAM, !done ? "A   Map        X   Track quest        B   Close"
+                                   : rumor ? (g->hint==2 ? "A   Map        X   Put away        B   Close"
+                                                        : "A   Map        X   Loose page        B   Close")
                                    : nextQuest(p, g->row) >= 0
                                        ? "A   Map        X   Next open quest        B   Close"
                                        : "A   Map        X   Explore        B   Close");
@@ -169,7 +176,9 @@ static void skills(Game *g) {
     else if (g->row == ARCHERY && rank(p, ARCHERY) >= 2)
         practice = "Pierce   /   A full Sunstring hits twice in a line.";
     label(54, 371, 0, CREAM, "%s", practice);
-    label(-320, 417, 0, CREAM, "A   Sunmarks       X   Field guide       B   Close");
+    label(-320, 417, 0, CREAM, "%s",
+          keepsakes(p) ? "A   Sunmarks     X   Guide     Y   Keepsakes     B   Close"
+                       : "A   Sunmarks       X   Field guide       B   Close");
 }
 
 static int mx(float x) {

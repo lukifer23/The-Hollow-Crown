@@ -155,19 +155,24 @@ void earnFeathers(bool preview) {
     if (preview)
         guide();
     upTheStairs();
+    passWatch();
+    assert(g.p.gold==12 && g.p.xp==35 && g.p.hp==100);
+}
+void passWatch(void) {
+    int archery=g.p.archery, xp=g.p.xp,gold=g.p.gold;
     shoot(SHOT);
     assert(g.p.badges == AIM_MARK);
     restart();
-    assert(g.p.badges == AIM_MARK && g.p.archery == 5);
+    assert(g.p.badges == AIM_MARK && g.p.archery == archery+5);
     go(0, -.86f);
     look(0, 1.5f, .16f);
     shoot(SHOT);
-    assert(g.p.badges == AIM_MARK && g.p.archery == 5);
+    assert(g.p.badges == AIM_MARK && g.p.archery == archery+5);
     blockWing(false);
     sunfall(true);
     assert(g.p.badges == (GUARD_MARK | AIM_MARK | CUT_MARK));
     shoot(R);
-    assert(g.p.badges == GRADUATED && g.p.gold == 12 && g.p.xp == 35 && g.p.hp == 100);
+    assert(g.p.badges == GRADUATED && g.p.gold == gold+12 && g.p.xp == xp+30);
     mark("graduated");
 }
 

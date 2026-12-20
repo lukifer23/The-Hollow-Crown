@@ -139,6 +139,11 @@ bool verifyRun(const Game *g, const char *name) {
                (s.mill & MET_ORLA) && s.wick && !s.secondFire && !s.herbs;
     if (!strcmp(name, "naturalist"))
         return s.area==FIELD && s.hillside==7 && s.nightlight==2 && s.xp==36 && s.crafting==5 && !s.sketches && !s.softStep && s.tracked==Q_BELL;
+    if (!strcmp(name, "odyssey"))
+        return s.area==FIELD && s.xp==1149 && s.gold==191 && s.skyInk==2 &&
+               finishedStories(&s)==((1u<<(Q_FLEET+1))-1) && finishedStories(p)==finishedStories(&s) &&
+               (s.ledger & KEYSTONE) && s.firstFire && s.secondFire && s.woven && s.softStep &&
+               s.signals==KINGFISHER && (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

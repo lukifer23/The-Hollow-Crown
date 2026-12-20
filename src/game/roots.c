@@ -115,8 +115,14 @@ const char *forestVisit(Game *g, int site) {
             p->gold = (int)fminf(9999, p->gold + 18);
             g->energy = g->mana = 100;
             g->sound = BELL;
+            if (p->firstFire)
+                return "Hear that? My leaf is singing with Rime's snowflake! The bell in the "
+                       "drowned city sings back. Take my Leafwing. Hold Y to glide!   +40 XP";
+            if (p->ledger & KEYSTONE)
+                return "See the leaf in the gold? The second fire remembers the drowned city. "
+                       "Watch for its bell. Take my Leafwing. Hold Y to glide!   +40 XP";
             return "Look up! The second fire remembers the drowned city. Its bell is calling "
-                   "underwater. Take my Leafwing. Hold Y to glide!    +18 coins    +40 XP";
+                   "underwater. Take my Leafwing. Hold Y to glide!    +40 XP";
         }
         if (met || p->windows)
             return "Four doors, four lamps. Climb the Oldest Tree to the north. Ride a leaf and "

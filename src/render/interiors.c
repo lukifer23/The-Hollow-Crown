@@ -289,6 +289,9 @@ void furnishings(const Game *g) {
         return;
     }
     cottageBoats(g);
+    // On top of the tea cupboard. No new obstacles in the doorway or by the loom.
+    if (g->page != KEEPSAKES && (g->p.ledger & KEYSTONE))
+        goldenBand(&g->p, (V){3, 2.277f, 1.996f}, .392f, -.20f, false);
     Needlework n = (g->page == WEAVING || g->page == PAPER_FLEET) ? g->loom : decor(&g->p);
     static const Color dyes[][2] = {
         {0x225a63, 0xffce85}, {0xb43845, 0xffb445}, {0x513e79, 0x9bf9ee}, {0x697932, 0xffbe9e}};

@@ -96,6 +96,29 @@ static void launchAtGate(void) {
     press(A);
     assert(g.page == PLAY && g.p.area == KITE_SEA && valid(&g.p));
 }
+void finishAirMail(void) {
+    launchAtGate();
+    const int rounds[]={PEAR_WATCH,GOLD_ROOST,TWIN_MILLS};
+    const char *stamps[]={"winterPears","highRoost","twins"};
+    for(int n=0;n<COUNT(rounds);n++){
+        pin(rounds[n]);
+        cruise(NULL);
+        post(rounds[n],stamps[n]);
+        reopen();
+    }
+    press(UP);
+    cruise(NULL);
+    press(A);
+    assert(g.p.firstFire && completed(&g.p,Q_SKY));
+    assert(g.flight.card==FIRST_LIGHT);
+    mark("twoHearths");
+    rest(210);
+    press(A);
+    assert(g.page==PLAY);
+    for(int i=0;i<CALL_HOME;i++) cmd((Cmd){.held=DOWN});
+    assert(g.p.area==SPINE && valid(&g.p));
+}
+
 void kiteWalk(void) {
     wakeCourier();
     go(-24, 43);

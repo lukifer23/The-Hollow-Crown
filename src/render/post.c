@@ -99,8 +99,7 @@ void mailPanel(const Game *g) {
     }
     if (f->card == FIRST_LIGHT) {
         mailStrip("The first fire",
-                  "We put the sun to bed so the emperor could never take it. Another fire sleeps "
-                  "in the oldest tree in Blackroot.",
+                  firstLightStory(p),
                   p->ledger & KEYSTONE ? "First fire set in the crown      A   Fly on"
                                        : "First fire collected      A   Fly on",
                   I_LAMP);

@@ -109,6 +109,16 @@ const Task *goal(const Game *g) {
         return g->p.riding ? &ride : &call;
     }
     int trail=fieldPin(g);
+    if (g->p.riding && (trail >= 0 || (!g->pin && g->p.tracked == Q_WILD))) {
+        int k = trail >= 0 ? trail : unseenKind(&g->p);
+        if ((trail >= 0 || k < IVI_PAGES) && !sketched(&g->p, k) &&
+            kinds[k].area == g->p.area) {
+            Point at = animalLead(g);
+            static const Task dismount = {0, WILD_TARGET, "B   Dismount to sketch"};
+            if (dist(at.x - g->p.x, at.z - g->p.z) < 10)
+                return &dismount;
+        }
+    }
     if (trail>=0 && outside(g->p.area))
         return fieldVisit(g,trail);
     if(g->pin>nlandmarks && g->p.area==FIELD) return findResident(g->pin-nlandmarks-1);
@@ -118,6 +128,8 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (quest == Q_LEDGER && (p->ledger & KEYSTONE) && outside(p->area))
+        return "You have the crown. Open Skills and press Y to see its five windows.";
     if (completed(p, quest) && outside(p->area)) {
         const Chapter *last = chapter(p, quest);
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
@@ -178,9 +190,6 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SPINE)
         return "The south pass leads back to Windmere. Take the path around either side of Mirror "
                "Lake.";
-    if (quest == Q_LEDGER && outside(p->area) && (p->ledger & KEYSTONE))
-        return "Nim counted five fires in the crown. The first light fell like snow and pointed "
-               "toward the White Spine.";
     if (quest == Q_LEDGER && outside(p->area))
         return p->area == BELLWATER ? ledgerChapter(p)->hint
                                     : "Take the east road from Brindlewick. The oldest door in the "
@@ -189,8 +198,12 @@ const char *hintFor(const Game *g, int quest) {
         return p->area == BELLWATER ? riverChapter(p)->hint
                                     : "Go east from Brindlewick. Cross the river at Bellwater and "
                                       "follow the right bank to the mill.";
-    if (quest == Q_WILD && outside(p->area))
+    if (quest == Q_WILD && outside(p->area)) {
+        if (p->riding && unseenKind(p) < IVI_PAGES)
+            return "Ride to the habitat, then press B to dismount. Stand still facing the animal "
+                   "and hold L1 or F to draw.";
         return pages(p)->hint;
+    }
     if (quest == Q_RIDE && (p->area == WINDMERE || p->area == FIELD))
         return p->area == FIELD ? "Take the road west from Brindlewick. Cross the arch at the "
                                   "valley's edge to reach the orchards."
@@ -267,6 +280,11 @@ const char *questStory(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (quest == Q_SKY && p->area == SPINE && !(p->snow & RANG_GONG))
         return winterChapter(p)->story;
+    if (quest == Q_SKY && p->firstFire && p->secondFire)
+        return "Rime and Wick kept two pieces of the sun safe for three hundred years. When the "
+               "snowflake touched the leaf, both began to sing.";
+    if (quest == Q_PETALS && p->skyInk)
+        return foxAnswer(p->skyInk);
     if (quest == Q_PETALS && p->area == BLACKROOT && !p->secondFire)
         return forestChapter(p)->story;
     if (c)
@@ -574,6 +592,9 @@ void journalInput(Game *g, Cmd c) {
                 g->row = next;
                 g->hint = false;
                 g->sound = RUSTLE;
+            } else if (loosePage(&g->p)) {
+                g->hint = g->hint == 2 ? 0 : 2;
+                g->sound = RUSTLE;
             } else {
                 g->page = PLAY;
                 note(g, "All quests complete. The road is yours!");
@@ -597,6 +618,8 @@ void journalInput(Game *g, Cmd c) {
             g->page = PLAY;
             note(g, "Following this quest");
         }
+    } else if (g->bookTab == SKILLS && (h & Y) && keepsakes(&g->p)) {
+        openKeepsakes(g);
     } else if (g->bookTab == SKILLS && (h & A)) {
         g->page = SUNMARKS;
         g->notice = 0;

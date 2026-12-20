@@ -1,10 +1,12 @@
-# The Long Road · 0.40
+# The Long Road · 0.41
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.40](VALIDATION.md#physical-040) and a second has the 0.30 build at 21f473b. Both use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. The first ran a full day on 0.33, five routes on 0.34, the towpath investigation on 0.35, both Waterworks endings on 0.36, the guided Fox trip and valley loop on 0.37, the cottage and recovery routes on 0.38, Fox and Detour on 0.39, and Naturalist and Detour on 0.40. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. Its previous game and a verified copy of the save directory are alongside their originals with the suffix `.pre-040`. Preserve the older `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. Both live menu hashes matched. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.41 reconciles both fires, Nim and Fox in different story orders. Turn the band under Skills → Y. The reading changes with Osier evidence. Journal X offers a loose page if all visible stories are done but a hidden one remains. No added save fields. The odyssey replay uses one character from Fox to Nell and confirms all 18 stories after repeated exits and reloads. The route follows a child who looks for Fox before meeting Orrin.
 
 0.40 adds three optional species, location-sensitive calls, a companion gaze cue and Tor's paper window. See [the guide](TRAVELERS_GUIDE.md#tors-window) and [habitat authoring](CONTENT.md#habitats). A species trail is temporary and the first four pages still complete Ivi's original request. Use `ROUTE=naturalist ./build.sh capture` for the route with reading time.
 
@@ -16,6 +18,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the eighteen quests, controls 
 
 | Where to resume | Route or tool |
 |---|---|
+| Complete every journal story and turn the band before and after the mill | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |

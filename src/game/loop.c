@@ -125,6 +125,10 @@ static void menu(Game *g, Cmd c) {
         chooseAct(g, c);
         return;
     }
+    if (g->page == KEEPSAKES) {
+        keepsakeInput(g, c);
+        return;
+    }
     if (g->page == MOVES) {
         moveGuide(g, c);
         return;

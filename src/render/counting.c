@@ -185,17 +185,7 @@ void clockwork(Game *g) {
     }
     if (!(p->ledger & KEYSTONE)) {
         float y = 2.141f + .088f * sinf(t * 2);
-        dais(0, y, 12.6f, .546f, .069f, 10, LIGHT);
-        for (int k = 0; k < 10; k++) {
-            float u = t * .56f + PI * k / 5;
-            V b = around((V){0, y, 12.6f}, u, .497f);
-            V c = around((V){0, y, 12.6f}, u + PI / 5, .497f);
-            limb(b, c, .069, .069, 4, SUNLIT);
-            V tip = around((V){0, y + (k % 2 ? .31f : .523f), 12.6f}, u, .696f);
-            limb(b, tip, .121, .016, 5, LIGHT);
-            if (!(k % 2))
-                taper(tip.x, tip.y, tip.z, .074f, .018f, .095f, 5, MINT);
-        }
+        goldenBand(NULL, (V){0, y, 12.6f}, .652f, t * .56f, false);
     }
     if (open) {
         for (int i = 0; i < 36; i++) {

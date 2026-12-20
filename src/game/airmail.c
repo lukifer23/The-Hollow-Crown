@@ -26,6 +26,14 @@ const Letter letters[POST_BAG] = {
      PEAR_WATCH},
 };
 
+const char *firstLightStory(const Save *p) {
+    if (p->secondFire)
+        return "We put the sun to bed so the emperor could never take it. You found Wick's fire "
+               "too! Listen. The two are singing together.";
+    return "We put the sun to bed so the emperor could never take it. Another fire sleeps "
+           "in the oldest tree in Blackroot.";
+}
+
 const Chapter *skyChapter(const Save *p) {
     static const Chapter pages[] = {
         {1,

@@ -137,7 +137,9 @@ void guidePanel(Game *g) {
                   : "Where to look");
     paragraph(window ? pattern(&g->p, i) : found ? a->notes : a->habitat, 306, 189, 287, CREAM);
     if (!found)
-        paragraph("Face it. Stand still and hold L1 or F to draw.", 306, 292, 287, GOLD);
+        paragraph(g->p.riding ? "B to dismount first. Face it and hold L1 or F to draw."
+                              : "Face it. Stand still and hold L1 or F to draw.",
+                  306, 292, 287, GOLD);
     if (found && !window && i >= IVI_PAGES)
         label(306, 338, 0, GOLD, "%s",
               g->p.area == FIELD ? "X   Call       Y   Find Ivi" : "X   Imitate the call");

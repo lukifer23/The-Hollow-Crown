@@ -31,6 +31,15 @@ static void walk(float x, float z) {
     stroll(x, z, 0);
 }
 
+void lightRoad(void) {
+    fit();
+    focus("grain", "grainLamp");
+    focus("reeds", "reedLamp");
+    focus("watchWheel", "wheelLamp");
+    assert(roadOpen(&g.p) && g.page==WAYSIDE);
+    press(A);
+}
+
 void unmarkedWalk(void) {
     init(&g);
     press(A);

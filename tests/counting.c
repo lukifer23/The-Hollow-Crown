@@ -31,7 +31,8 @@ static void stairs(void) {
     use(TIDE_STAIR);
     assert(g.p.area == BELLWATER && valid(&g.p));
 }
-void countWalk(void) {
+void restoreHours(void) {
+    int xp=g.p.xp;
     assert(goal(&g)->site == TIDE_DOOR);
     go(-1, 58.28f);
     look(0, 61, .061f);
@@ -94,9 +95,14 @@ void countWalk(void) {
     go(0, 10.86f);
     look(0, 12.6f, .129f);
     mark("crown");
+    assert(nearest(&g) == DIADEM);
+    press(A);
+    assert(g.page == TALK);
+    mark("liftCrown");
+    pauseSteps(20);
+    press(A);
     use(DIADEM);
-    use(DIADEM);
-    assert(completed(&g.p, Q_LEDGER) && g.p.xp == 125);
+    assert(completed(&g.p, Q_LEDGER) && g.p.xp == xp+55);
     wearReward(GLASSBINDER, "prism", "facet");
     assert(spellCost(&g.p) == 16);
     go(0, 9);
@@ -110,6 +116,11 @@ void countWalk(void) {
     press(A);
     press(A);
     assert(g.p.ledger == 7 && valid(&g.p) && g.p.outfit == GLASSBINDER);
+}
+
+void countWalk(void) {
+    restoreHours();
+    assert(g.p.xp==125);
     assert(g.p.tracked == Q_BELL && goal(&g)->site == FALLS_BACK);
     mark("frombelow");
     Game wearer = g;

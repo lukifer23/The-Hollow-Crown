@@ -11,8 +11,8 @@ static const Chapter song[] = {
      "Look on the far bank of the Singing Rill and by the south door of the Lantern Archive."},
     {SCORE,
      {0, SAGE, "Show Una the records"},
-     "Cinder grew taller than a door. Another hand wrote of a sun taken away. Both left the same "
-     "little marks.",
+     "The old chart shows a Cinder taller than a door. The page about the stolen sun bears "
+     "the same little marks. Did one person write both?",
      "Una studies the clocks at the foot of the north hill in Brindlewick, just east of the road."},
     {PIPES,
      {0, PIP, "Take the song to Pip"},

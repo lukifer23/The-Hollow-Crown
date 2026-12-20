@@ -38,6 +38,7 @@ bool roadKnown(const Save *p);
 bool roadOpen(const Save *p);
 int roadLead(const Save *p);
 int journalCount(const Save *p);
+const char *loosePage(const Save *p);
 bool roadValid(const Save *p);
 const Chapter *towpathChapter(const Save *p);
 const char *inscription(const Save *p, int mark);

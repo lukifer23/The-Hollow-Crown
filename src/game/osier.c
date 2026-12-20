@@ -35,6 +35,19 @@ int journalCount(const Save *p) {
     return p->works & MILL_FLOW ? QUEST_COUNT : p->works & UNDER_MILL ? Q_FLEET : roadKnown(p) ? Q_WORKS : Q_VANISHED;
 }
 
+// Only shown when the reader asks and every visible story is finished.
+// A rumor is never evidence. Leave the journal, chart and pin untouched.
+const char *loosePage(const Save *p) {
+    switch (journalCount(p)) {
+    case Q_VANISHED:
+        return "Pip left a rubbing of a stone marked V. Take the left fork south of Brindlewick. Who scratched the name out?";
+    case Q_WORKS:
+        return "A note from Vico. 'A dry mill east of the Toll House. No door. I heard water running under the broken wheel.'";
+    default:
+        return NULL;
+    }
+}
+
 bool roadOpen(const Save *p) {
     return (p->towpath & TOWPATH_LIT) == TOWPATH_LIT;
 }

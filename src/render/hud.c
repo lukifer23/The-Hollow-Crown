@@ -397,6 +397,9 @@ void hud(Game *g) {
     case SUPPLIES:
         drawShop(g);
         break;
+    case KEEPSAKES:
+        keepsakePanel(g);
+        break;
     case FIELD_GUIDE:
         guidePanel(g);
         break;

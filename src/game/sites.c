@@ -154,7 +154,7 @@ const Site sites[SITES] = {
     [EAST_BELL] = {LEDGER, 12.45f, 0, 0x9ae6ff, "Add a glass weight", ""},
     [COUNTER] = {LEDGER, 0, .29f, 0xffde83, "Weigh the hours", ""},
     [DIADEM] = {LEDGER, 0, 12.6f, 0xfff297, "The borrowed crown",
-                "A hollow band. Five settings without a single stone."},
+                "Five little dents in the velvet. Each kept a different shape."},
     [NORTH_ARCH] = {WINDMERE, 0, 72, 0xadf3ff, "North to the White Spine", ""},
     [SOUTH_ARCH] = {SPINE, 0, -24, 0xffcb87, "South to Windmere", ""},
     [YARA] = {SPINE, -3, -9, 0xda4127, "Yara  /  Rope maker",

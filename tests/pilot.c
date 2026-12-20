@@ -166,11 +166,26 @@ void wearReward(int id, const char *front, const char *back) {
 void seek(int expected, const char *frame) {
     assert(g.page == PLAY && g.opt.guide);
     for (int n = 0; n < (expected==WILD_TARGET?7800:4400); n += 2) {
-        assert(goal(&g)->site == expected);
+        if(goal(&g)->site!=expected) {
+            fprintf(stderr,"Quest %s needs '%s' (%d) instead of %d in %s at %.2f %.2f\n",
+                questTitle(g.p.tracked),goal(&g)->goal,goal(&g)->site,expected,
+                places[g.p.area].name,g.p.x,g.p.z);
+            assert(0);
+        }
+        int species=fieldPin(&g);
+        if(species<0) species=unseenKind(&g.p);
+        if(expected==-8 || expected==-9) {
+            const Enemy *e=g.enemy+(expected==-8?CACHE_STONE:WOOD_MOTH);
+            if(dist(g.p.x-e->x,g.p.z-e->z)<6.25f && clear(g.p.area,g.p.x,g.p.z,e->x,e->z)) return;
+        }
         if ((expected >= 0 && g.target == expected) ||
+            (expected == -3 && g.target>=HERB1 && g.target<=HERB4 && !(g.p.picked&(1<<(g.target-HERB1)))) ||
+            (expected == -10 && g.target==nextApple(&g.p)) ||
+            (expected == ROAD_TARGET && nearbyPlace(&g)==roadLead(&g.p)) ||
+            (expected == SIGNAL_TARGET && onDisk(&g.p)) ||
             (expected == PETAL_TARGET && onLily(&g.p) == nextLily(&g.p)) ||
             (expected == WILD_TARGET && g.wild.subject>=0 &&
-             homeOf(&g.wild,g.wild.subject)->kind==fieldPin(&g))) {
+             homeOf(&g.wild,g.wild.subject)->kind==species)) {
             if (frame)
                 mark(frame);
             return;

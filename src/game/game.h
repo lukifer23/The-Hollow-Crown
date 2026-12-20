@@ -73,7 +73,8 @@ enum {
     SURVEY_GLASS,
     LOCK_PILOT,
     WATER_CHOICE,
-    PAPER_FLEET
+    PAPER_FLEET,
+    KEEPSAKES
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -513,6 +514,15 @@ void chart(Game *g);
 const char *forestVisit(Game *g, int site);
 void slideLeaf(Game *g, Cmd c);
 void writeLetter(Game *g,Cmd c);
+const char *foxAnswer(int ink);
+const char *firstLightStory(const Save *p);
+enum { GOLD_BAND, SNOW_SEAL, LEAF_SEAL, FOX_SEAL, KEEPS };
+bool kept(const Save *p, int kind);
+int keepsakes(const Save *p);
+int keepsakeLead(const Game *g);
+const char *keepsakeStory(const Game *g);
+void openKeepsakes(Game *g);
+void keepsakeInput(Game *g, Cmd c);
 void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
 void browseMarks(Game *g, Cmd c);

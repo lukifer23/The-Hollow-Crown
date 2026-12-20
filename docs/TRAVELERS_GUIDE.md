@@ -29,6 +29,8 @@ For a round trip, pick an open story at home with **Select**, **Up / Down**, the
 
 On a finished page **A** lets you look at the map and keep your current quest. **X** finds a story you can still finish. Press **X** once more to follow it. If you've sent Fox a picture, changing its color is just for fun.
 
+Finished every story you can see? Try **X** again. A loose page may be tucked inside the back cover. Read the handwriting and head out on foot. **X** puts it away. Finding the place adds the story to your journal.
+
 ### Following the needle
 
 Pick a quest with **Select** and **Up / Down**. **A** opens its map. Press **A** again to play. With Guidance on, the needle points along a walking route. Up means straight ahead, down means behind you. Turn the camera with the right stick until the needle turns blue-green. The distance includes the turns. **Here** means you can reach the person or object. Check the action at the bottom before pressing **A**.
@@ -81,6 +83,8 @@ Both choices in the Branch House open a new journal page. Veil, the traveler bey
 ![The seven paper boats hanging over the loom](shots/classOfSeven.png)
 
 ## Tor's window
+
+Riding Rowan? **B** to dismount before you sketch. Stand still and face the animal. **Hold L1** until you finish drawing.
 
 The healer has a small patient who knows every leaf on the pear tree outside. Take a walk with a blank page and see what else you can bring back.
 
@@ -388,6 +392,16 @@ When four windows shine, go back to Wick. Turn the little city with Left or Righ
 
 [Watch one ride](shots/blackroot.mp4)
 
+## Two fires
+
+Open **Select → Skills → Y** after finding a fire or the hollow crown. Turn the keepsake with **L1 / R1** or the right stick. **Left / Right** changes keepsakes. **A** goes to the related journal entry. Read the hint, then press **X** there if you want to follow it. **B** backs out. Looking leaves your current route alone.
+
+* A dragon among the clouds keeps a snowflake. A lamplighter in Blackroot keeps a leaf. You can find either one first. A fire you find before the crown will settle into the gold when you pick it up.
+* Found the band under Bellwater? Wait for the little boat to face you. Listen for a chime. Read the carving on the right. Look again after you learn more about the river. You can also see the band over the tea jars at home.
+* With both lights in place the other three settings stay dark in this preview. You can still finish every story in the journal.
+
+![The back of the crown](shots/engraving.png)
+
 ## A Letter to Yesterday
 
 Wick lends you a **Leafwing** when you bring him news of all four windows. Look for a red letterbox with a white-tipped tail on the west hill of Blackroot. You can also find the letterbox before you meet Wick. Its four windows are a clue. Keep **A Letter to Yesterday** selected to follow both parts of the story.
@@ -396,7 +410,7 @@ Wick lends you a **Leafwing** when you bring him news of all four windows. Look 
 * The petals work in any order. Dismount first if you're riding Rowan. The arrow stays with the lily you're using until you leave that lane or collect its petal. Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
 * Missed one? Let go of **Y** to land or tap **B** to drop faster. A lily can lift you as many times as you like. If you run out of height above an obstacle, you land on the last safe patch.
 * At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Your first reply is worth 25 XP. Send a new picture any time to change your wings.
-* Already got Fox's picture or read “Fox has your drawing”? You finished the story. You can leave the forest. The letterbox stays open for a color change. You keep all three petals.
+* Already got Fox's picture or read “Fox has your drawing”? You finished the story. You can leave the forest. The letterbox stays open for a color change. You keep all three petals. The journal shows Fox's exact words. In **Skills → Y**, flip the envelope over to see the seal. Only the most recent reply is kept.
 * On a completed journal entry, **X** shows the next open quest. Read it, then **X** again to follow it, or **B** to explore on your own. To get back to Brindlewick from Blackroot, go west through the moss arch and continue west across Bellwater.
 
 ![Looking downhill after tapping Up on a wind lily](shots/lineUp.png)

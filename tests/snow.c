@@ -64,7 +64,8 @@ static void checkGlides(void) {
     printf("PASS hints from %d ice positions and light sets\n", n);
 }
 
-static void onIce(void) {
+void skatePond(void) {
+    int base=g.p.xp;
     checkGlides();
     use(SKATES);
     assert(g.page == SKATING && g.skater.from == ICE_START);
@@ -110,7 +111,7 @@ static void onIce(void) {
     mark("gold");
     int xp = g.p.xp;
     use(SKATES);
-    assert(g.page == PLAY && xp == g.p.xp && xp == 32);
+    assert(g.page == PLAY && xp == g.p.xp && xp == base+32);
     Save bad = g.p;
     bad.iceStop = 11;
     assert(!valid(&bad));
@@ -135,7 +136,7 @@ void wakeCourier(void) {
     go(0, 10.6f);
     assert(nearest(&g) == SKATES);
     mark("landing");
-    onIce();
+    skatePond();
     go(0, 3);
     go(12, 4);
     go(24, -1);

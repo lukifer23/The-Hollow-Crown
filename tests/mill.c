@@ -66,7 +66,7 @@ static void toBridge(void) {
     walk(108, -18);
     walk(128, -18);
 }
-static void toMill(void) {
+void toSplitWheel(void) {
     walk(141, -18);
     walk(149, -18);
     walk(167, -5);
@@ -90,7 +90,7 @@ static void toFalls(void) {
 
 void walkToWheel(void) {
     toBridge();
-    toMill();
+    toSplitWheel();
 }
 void walkToVeil(void) {
     toFalls();
@@ -103,10 +103,18 @@ void millWalk(void) {
     press(A);
     walkToWheel();
     assert(!roadKnown(&g.p));
+    restoreFarm();
+    assert(g.p.xp==94 && !completed(&g.p,Q_VANISHED));
+}
+
+void restoreFarm(void) {
+    int bridge=(g.p.placesRead & (1<<DRY_SPAN))?0:3;
+    int farm=(g.p.placesRead & (1<<GOLDEN_MILL))?0:3;
+    int herbs=g.p.herbs;
     outlook(146, 46, .064f, "hiddenWheel");
     enterAt(SPLIT_MILL, "hiddenSteps", PUMP_HALL);
     assert(g.p.tracked == Q_WORKS && journalCount(&g.p) == 17 && g.p.works == UNDER_MILL);
-    assert(roadKnown(&g.p) && !completed(&g.p, Q_VANISHED));
+    assert(roadKnown(&g.p));
     pauseSteps(150);
     outlook(0, 0, -.132f, "pumpHall");
     mapAt("pumpPlan");
@@ -238,7 +246,7 @@ void millWalk(void) {
     enterAt(DRY_SPAN, "openedDoor", FLOODGATE);
     go(9.35f, 0);
     use(SPAN_UP);
-    assert(g.p.xp == xp + 4 + 3);
+    assert(g.p.xp == xp + 4 + bridge);
     walk(108, -18);
     walk(98, -32);
     walk(94, -44);
@@ -247,10 +255,10 @@ void millWalk(void) {
     outlook(80, -58, .188f, "newCrop");
     walk(80, -63.7f);
     enterAt(GOLDEN_MILL, "firstCrop", FIELD);
-    assert(g.p.herbs == 2 && (g.p.works & BED_PICKED));
+    assert(g.p.herbs == herbs+2 && (g.p.works & BED_PICKED));
     reload();
     enterAt(GOLDEN_MILL, "pickedBed", FIELD);
-    assert(g.p.herbs == 2 && g.p.xp == 94 && !(g.p.works & OSIER_FLOW));
+    assert(g.p.herbs == herbs+2 && g.p.xp == xp+4+bridge+farm && !(g.p.works & OSIER_FLOW));
     press(SELECT);
     mark("worksDone");
     press(B);

@@ -102,6 +102,11 @@ void liftPetal(Game *g) {
     }
 }
 
+const char *foxAnswer(int ink) {
+    return ink == 1 ? "'Pink like my sister's cheeks. You sent the sun all the way back to me.'"
+                    : "'Green like the underside of a leaf. Now I know what to paint.'";
+}
+
 void writeLetter(Game *g, Cmd c) {
     if (c.hit & (B | START)) {
         g->page = PLAY;
@@ -116,20 +121,19 @@ void writeLetter(Game *g, Cmd c) {
             g->page = PLAY;
             return;
         }
-        bool first = !p->skyInk;
+        bool first = !p->skyInk, same = p->skyInk == 1 + g->row;
         if (first)
             gainExperience(p, 25);
         p->skyInk = 1 + g->row;
         g->sound = BELL;
-        g->save = 1;
+        if (!same)
+            g->save = 1;
         g->page = TALK;
         g->dialog = FOX_PERCH;
         g->speaking = 0;
-        snprintf(g->msg, sizeof g->msg, "%s%s",
-                 p->skyInk == 1 ? "'Pink like my sister's cheeks. You sent "
-                                  "the sun all the way back to me.'"
-                                : "'Green like the underside of a leaf. Now I "
-                                  "know what to paint.'",
-                 first ? "    Fox's stitch   +25 XP" : "    A new color for Leafwing.");
+        snprintf(g->msg, sizeof g->msg, "%s    %s", foxAnswer(p->skyInk),
+                 first ? "Fox's stitch   +25 XP"
+                 : same ? "Fox kept your picture."
+                        : "A new color for Leafwing.");
     }
 }

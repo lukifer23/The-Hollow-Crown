@@ -471,7 +471,7 @@ bool frame(Game *g) {
     Enable(GL_DEPTH_TEST);
     nearLight = false;
     Uint64 skyDone = SDL_GetPerformanceCounter();
-    if (!fitting && g->page != MOVES) {
+    if (!fitting && g->page != MOVES && g->page != KEEPSAKES) {
         Frustum frustum;
         if (a == FIELD) {
             frustum = landscapeLens(yaw, pitch, lensScale, eye);
@@ -524,7 +524,7 @@ bool frame(Game *g) {
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);
     Enable(GL_BLEND);
-    hud(g->page==FIELD_GUIDE?player:g);
+    hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES ? player : g);
     flush(atlas, 1);
     if (g->page == FOX_REPLY) {
         sprite(47, 128, 256, 184, 0, 0, .5f, 1, 0xffffff, 255);

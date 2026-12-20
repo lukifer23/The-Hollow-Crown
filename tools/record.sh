@@ -6,7 +6,7 @@ verify=()
 case "$route" in
     visor) verify=(--verify-inscribe); file=visor;;
     adventure) verify=(--verify-story); file=First-Light;;
-    roads|river|snow|spar|inscribe|parade|foundry|kite|trail|quilt|weave|forest|glide|kestrel|longroad|ridge|crossing|livingday|secondchance|unmarked|mill|school|postmark|homestead|detour|naturalist) verify=("--verify-$route"); file=$route;;
+    roads|river|snow|spar|inscribe|parade|foundry|kite|trail|quilt|weave|forest|glide|kestrel|longroad|ridge|crossing|livingday|secondchance|unmarked|mill|school|postmark|homestead|detour|naturalist|odyssey) verify=("--verify-$route"); file=$route;;
     village|lamp|hunt|score|ride|wild) file=$route;;
     *) echo "Unknown ROUTE $route" >&2; exit 2;;
 esac

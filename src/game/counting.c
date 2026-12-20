@@ -105,6 +105,12 @@ const char *countHours(Game *g, int id) {
         return NULL;
     }
     if (id == NIM) {
+        if ((p->ledger & KEYSTONE) && p->firstFire && p->secondFire)
+            return "Two lights in five! My sister copied the third mark off a ferry ticket. "
+                   "The boat never came back from the marsh.";
+        if ((p->ledger & KEYSTONE) && p->secondFire)
+            return "One light in five. That little leaf is Wick's. See the snowflake beside it? "
+                   "There's a dragon in the White Spine who'd like to see you.";
         if ((p->ledger & KEYSTONE) && p->firstFire)
             return "Look at the snowflake on your crown. One light in five. My sister traced the "
                    "second to a tree so large a village grew inside it.";
@@ -179,6 +185,12 @@ const char *countHours(Game *g, int id) {
     gainExperience(p, 30);
     g->sound = CHIME;
     g->save = 1;
+    if (p->firstFire && p->secondFire)
+        return "Rime's snowflake and Wick's leaf settle into the gold. Two windows shine. "
+               "On the back, a tiny boat points to a bell beneath the water.";
+    if (p->secondFire)
+        return "Wick's fire slips into the crown. A green leaf opens in the gold. Beside it, "
+               "a cold little window in the shape of a snowflake.";
     if (p->firstFire)
         return "A spark from Rime's hearth leaps into the crown. One snowflake shines. Four dark "
                "windows wait for their fires.";

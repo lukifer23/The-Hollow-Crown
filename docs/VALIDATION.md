@@ -720,3 +720,19 @@ All eight detour crossings measured between 18.229 and 22.450 ms with zero arch 
 | detour transition | 42 | 19.250 | 46.668 | 53.536 | 53.536 |  | | |
 
 The first frame is separate. Naturalist prepared 83 cells and evicted 47. Maximum residency 36, peak queue 11, peak preparation 1.703 ms and upload 1.457 ms. Detour needed no fallback after two canceled approaches. Across its eight changes of landscape, frames took 18.191–20.379 ms with zero arch upload. Frame 2,435 just after the Windmere return took 51.276 ms. A 41.077 ms save occurred on a different transition at frame 1,271. Times in milliseconds, including presentation waits.
+
+## 0.41 · Two Fires
+
+20 December · The new **odyssey** route uses ordinary inputs from the title through all 18 stories on one traveler. Its first version caught a false “All quests complete” at 15. With every visible story done, follow the two loose pages to the old road and the mill. Only the final **X** after the boats returns to play with that message. The route saves and continues at each handoff, leaves Fox with green ink before seeing Orrin, meets Wick before Rime, recovers the crown after both, and returns to Ivi last among the original stories. It reads the carving twice and ends with Gannet water, all the lanterns on the towpath, both fires, 1,149 XP and 191 coins.
+
+* The 65,428 ticks include 32,714 rendered command pairs. Offscreen playback at 320×240 with the 640×480 interface compared the two loose pages, both fire shapes, the boat, Fox's envelope and the changed reading. Separate unit fixtures cover all six orders at the actual handoffs, both colors, repeat visits, no double rewards and no rerouting on inspection. A saved rider gets a dismount hint by a sketch subject.
+* No format change. Reading never adds evidence or spends an item. The test covers one complete journey. Other story orders still need playtesting. In particular the independent mill, school and homestead routes still exercise the alternate channel and entrance orders.
+* Native Linux, ASan/UBSan, injected storage failures, audio, virtual controller, content and offscreen GLES passed. 396 PASS lines. The ARMv7 hard-float QEMU suite printed 143. Both counts include repeated records. The 46 visibility reference frames agreed. The linked programs passed the 17-asset check. The 0.41 tarball SHA-256 is `484570586d750589a35baf2c11f2cb9731f8b7809f1843d3f0b8d802988bbdad`.
+
+HP Linux, RTX 2050, cores 0 and 2, offscreen GLES at 480×360 with a GPU wait. Times in milliseconds. First frame shown separately.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [odyssey](../benchmarks/desktop/0.41-odyssey-480.csv.gz) play | 28,249 | 0.250 | 0.440 | 0.511 | 2.454 | 126.49 | 152,868 | 0.175 |
+| odyssey menu | 3,978 | 0.199 | 0.320 | 0.396 | 2.309 |  | | |
+| odyssey transition | 486 | 0.275 | 0.489 | 0.568 | 1.090 |  | | |

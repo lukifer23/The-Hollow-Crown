@@ -170,7 +170,9 @@ The 512×64 cloud mask costs 32 KiB in GL_ALPHA. Clouds drift across the origina
 
 ## Quest continuity
 
-The journal derives completion from persistent facts. `leadQuest` accepts a story lead without displacing a chosen parent during the Blackroot, White Spine and Bellwater prerequisites. `trackQuest` remains an explicit choice. Each launch lane in Blackroot has a bounded radius within which both the journal and compass select its unclaimed petal.
+The journal derives completion from persistent facts. `loosePage` offers a clue when no discovered story is open and another remains hidden. Looking at a clue never awards a discovery. `keepsakes.c` derives the available pages from the existing band, fire and ink fields. Its spin and whether the back has been read are transient. The text is chosen again from the player's own road and mill history whenever they examine the carving. The cupboard, Counting House and case share the crown mesh with small and detailed variants.
+
+`leadQuest` accepts a story lead without displacing a chosen parent during the Blackroot, White Spine and Bellwater prerequisites. `trackQuest` remains an explicit choice. Each launch lane in Blackroot has a bounded radius within which both the journal and compass select its unclaimed petal.
 
 `resume` initializes a transient set of finished stories. A successful checkpoint compares the current set with that set and displays a named completion once. Neither the HUD nor reloading grants rewards. The pilot suite asks for all hints, story text, local sites and waypoints on save requests and journal commands, excluding active time trials on Rowan. Travel in the Kite Sea keeps its own island destination. These checks catch off-map targets but do not establish that every route is navigable. Controller replays cover the actual journey and reward.
 

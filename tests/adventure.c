@@ -334,6 +334,7 @@ static void unit(void) {
     millChecks();
     fleetChecks();
     itineraryChecks();
+    keepsakeChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
     acc = 0;
@@ -524,6 +525,8 @@ int main(int argc, char **argv) {
         homesteadWalk();
     else if (!strcmp(argv[2], "detour"))
         detourWalk();
+    else if (!strcmp(argv[2], "odyssey"))
+        odysseyWalk();
     else if (!strcmp(argv[2], "naturalist"))
         natureWalk();
     else if (!strcmp(argv[2], "ride"))

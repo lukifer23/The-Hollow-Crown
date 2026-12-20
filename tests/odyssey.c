@@ -1,0 +1,433 @@
+#include "pilot.h"
+#include "memories.h"
+
+// Start as the child who followed Fox before ever meeting the bellkeeper.
+// Play on using a single ordinary save. No inserted currency, quest flags,
+// time skips, position changes or character resets between adventures.
+static void followStory(int id) {
+    assert(g.page == PLAY && !completed(&g.p, id));
+    press(SELECT);
+    assert(g.page == BOOK && g.bookTab == QUESTS && id < journalCount(&g.p));
+    for (int n = 0; n < QUEST_COUNT && g.row != id; n++)
+        press(DOWN);
+    assert(g.row == id);
+    press(Y);
+    assert(g.hint);
+    press(X);
+    assert(g.page == PLAY && g.p.tracked == id && !g.pin);
+}
+static void reached(int id) {
+    assert(g.page == PLAY && completed(&g.p, id));
+    unsigned before = finishedStories(&g.p);
+    assert((before & (1u << id)) && valid(&g.p));
+    resumeTrip();
+    assert(finishedStories(&g.p) == before && (g.p.skyInk == 2));
+    printf("%2d. %s   %s   XP %d   coins %d   sunrise %d\n", __builtin_popcount(before),
+           questTitle(id), places[g.p.area].name, g.p.xp, g.p.gold, g.p.sunrises);
+}
+
+static void act(int site) {
+    seek(site, NULL);
+    use(site < 0 ? g.target : site);
+}
+
+static void turnBand(const char *name) {
+    for (int i = 0; i < 81; i++)
+        cmd((Cmd){.held = R});
+    assert(g.hint && g.page == KEEPSAKES);
+    mark(name);
+}
+static void openCase(void) {
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    assert(g.bookTab == SKILLS);
+    press(Y);
+    assert(g.page == KEEPSAKES && kept(&g.p, g.row));
+}
+static void readFox(void) {
+    openCase();
+    assert(g.row == LEAF_SEAL);
+    mark("littleLeaf");
+    press(RIGHT);
+    assert(g.row == FOX_SEAL && !strcmp(keepsakeStory(&g), foxAnswer(2)));
+    mark("greenLetter");
+    press(A);
+    assert(g.page == BOOK && g.bookTab == QUESTS && g.row == Q_PETALS && g.p.tracked == Q_BELL);
+    press(B);
+}
+static void morning(void) {
+    assert(nearest(&g) == KEEPER);
+    use(KEEPER);
+    act(SMITH);
+    act(TRACK);
+    go(2, 40);
+    fight(ROAD_HOUND);
+    bellNest();
+    act(KEEPER);
+    act(COTTAGE);
+    reached(Q_BELL);
+    followStory(Q_LAMP);
+    act(LEAVE);
+    act(-3);
+    act(SHEPHERD);
+    act(BURROW);
+    act(-3);
+    act(-3);
+    act(LANTERN);
+    reached(Q_LAMP);
+
+    followStory(Q_SCORE);
+    assert(g.p.histories == 1 || g.p.histories == 2);
+    act(TOWER);
+    act(LIGHT_WAY);
+    act(MEMORY);
+    act(ARCHIVE_BACK);
+    act(HUSH_UP);
+    act(SAGE);
+    act(PIP);
+    act(CHIMES);
+    for (int verse = 0; verse < VERSES; verse++)
+        playPhrase(verse);
+    press(A);
+    reached(Q_SCORE);
+}
+
+static void town(void) {
+    followStory(Q_QUILT);
+    for (int i = 0; i <= TO_WEAVE; i++) {
+        int who = goal(&g)->site;
+        assert(memoryIndex(who) >= 0);
+        seek(who, NULL);
+        press(A | L);
+        assert(g.stories.mode == ASK);
+        if (i == TO_WEAVE)
+            assert(who == PIP && g.stories.question == 2);
+        else if (i % 2)
+            press(DOWN);
+        press(A);
+        assert(i == TO_WEAVE ? g.stories.mode == FINISHED_QUILT : g.stories.mode == QUOTE);
+        press(B);
+    }
+    reached(Q_QUILT);
+    followStory(Q_FEN);
+    act(WATCH_DOOR);
+    passWatch();
+    reached(Q_FEN);
+    followStory(Q_ROAD);
+    act(WATCH_EXIT);
+    act(CHEST);
+    act(STRANGER);
+    for (int n = 0; n < 2; n++) {
+        int foe = n ? WOOD_MOTH : CACHE_STONE;
+        if (g.enemy[foe].hp <= 0)
+            continue;
+        seek(n ? -9 : -8, NULL);
+        look(g.enemy[foe].x, g.enemy[foe].z, .18f);
+        for (int j = 0; j < 360 && g.enemy[foe].hp > 0; j++)
+            cmd((Cmd){.held = SHOT});
+        assert(g.enemy[foe].hp <= 0);
+    }
+    act(GUARD);
+    reached(Q_ROAD);
+}
+static void picture(int k) {
+    assert(g.p.tracked == Q_WILD && k == unseenKind(&g.p));
+    seek(WILD_TARGET, NULL);
+    Point at = g.wild.animal[g.wild.subject].at;
+    look(at.x, at.z, .157f);
+    for (int i = 0; i < 95 && !sketched(&g.p, k); i++)
+        cmd((Cmd){.held = L});
+    assert(sketched(&g.p, k));
+    cmd((Cmd){0});
+}
+static void signal(const char *aim, const char *loose, const char *name) {
+    followStory(Q_SIGNALS);
+    seek(SIGNAL_TARGET, NULL);
+    const Signal *s = onDisk(&g.p);
+    look(s->vane.x, s->vane.z, .16f);
+    pauseSteps(34);
+    lightSignal(aim, loose, name);
+}
+static void orchards(void) {
+    followStory(Q_WILD);
+    picture(MEADOW_HARE);
+    picture(FOLD_LAMB);
+    signal("west", "sun", "flame");
+    followStory(Q_WILD);
+    act(WEST_ROAD);
+    picture(WIND_FAWN);
+    signal("orchard", "bird", "wing");
+    followStory(Q_RIDE);
+    act(AMA);
+    for (int i = 0; i < 3; i++)
+        act(-10);
+    act(ROWAN);
+    act(ROWAN);
+    for (int i = 0; i < GATES; i++) {
+        Point target;
+        assert(waypoint(&g, &target));
+        go(target.x, target.z);
+    }
+    reached(Q_RIDE);
+    press(B);
+}
+static void summits(void) {
+    followStory(Q_SKY);
+    act(NORTH_ARCH);
+    act(YARA);
+    seek(SKATES, NULL);
+    skatePond();
+    act(RIME);
+    act(GONG);
+    reached(Q_RIME);
+    seek(AERIE, NULL);
+    finishAirMail();
+    reached(Q_SKY);
+    openCase();
+    assert(g.row == SNOW_SEAL && keepsakeLead(&g) == Q_LEDGER);
+    mark("twinVoices");
+    press(A);
+    assert(g.page == BOOK && g.row == Q_LEDGER && g.hint);
+    press(B);
+    followStory(Q_WILD);
+    act(SOUTH_ARCH);
+    act(WIND_BACK);
+    act(EAST_ROAD);
+    picture(SKIMMER);
+    signal("falls", "gong", "kingfisher");
+    reached(Q_SIGNALS);
+}
+static void falls(void) {
+    followStory(Q_RIVER);
+    act(ORLA);
+    for (int i = 0; i < 2; i++) {
+        act(i ? WEST_CISTERN : EAST_CISTERN);
+        assert(g.page == SLUICE);
+        press(Y);
+        for (int j = 0; j < 32 && g.page == SLUICE; j++)
+            press(A);
+        assert(g.page == PLAY);
+    }
+    act(PADDLE_HOUSE);
+    assert(g.page == REVEAL);
+    pauseSteps(257);
+    act(FOAM_SHELF);
+    reached(Q_RIVER);
+    followStory(Q_LEDGER);
+    restoreHours();
+    reached(Q_LEDGER);
+    openCase();
+    assert(g.row == GOLD_BAND && !g.hint);
+    mark("lightInGold");
+    turnBand("engraving");
+    assert(strstr(keepsakeStory(&g), "Landing V"));
+    press(B);
+    assert(!g.hint && g.bookTab == SKILLS);
+    press(B);
+    followStory(Q_WILD);
+    act(FALLS_BACK);
+    act(HEALER);
+    reached(Q_WILD);
+    assert(journalCount(&g.p) == Q_VANISHED);
+    press(SELECT);
+    press(X);
+    assert(!strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p) && !roadKnown(&g.p));
+    mark("rubbing");
+    press(X);
+    assert(!g.hint && g.page == BOOK);
+    press(B);
+}
+
+static void oldWay(void) {
+    go(0, 12);
+    go(0, -36);
+    go(8, -42);
+    go(21, -48);
+    inspectMark(FIRST_STONE, NULL);
+    followStory(Q_VANISHED);
+    seek(ROAD_TARGET, NULL);
+    inspectMark(OLD_SURVEY, NULL);
+    seek(ROAD_TARGET, NULL);
+    inspectMark(DRY_SPAN, NULL);
+    seek(ROAD_TARGET, NULL);
+    inspectMark(LINTEL, NULL);
+    lightRoad();
+    act(TRADER);
+    assert(g.page == SHOP);
+    press(B);
+    reached(Q_VANISHED);
+    assert(journalCount(&g.p) == Q_WORKS);
+    press(SELECT);
+    press(X);
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    mark("underWheel");
+    press(B);
+    press(A);
+    assert(g.page == TALK && g.dialog == TRADER);
+    press(Y);
+    assert(g.page == PLAY && nearbyPlace(&g) == LINTEL);
+    // Follow the road east to the mill. The first stair is unsigned.
+    stroll(82, 8, 0);
+    stroll(99, 1, 0);
+    stroll(108, -18, 0);
+    toSplitWheel();
+    restoreFarm();
+    reached(Q_WORKS);
+    launchFleet();
+    reached(Q_FLEET);
+    unsigned all = (1u << QUEST_COUNT) - 1;
+    assert(finishedStories(&g.p) == all && nextQuest(&g.p, Q_FLEET) < 0 && !loosePage(&g.p));
+    press(SELECT);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    mark("allEighteen");
+    openCase();
+    mark("heirloom");
+    turnBand("sevenNames");
+    assert(strstr(keepsakeStory(&g), "seven names"));
+    press(A);
+    assert(g.page == BOOK && !g.hint && g.row == Q_WORKS && g.p.tracked == Q_FLEET);
+    press(B);
+}
+
+void odysseyWalk(void) {
+    postmarkWalk();
+    reached(Q_PETALS);
+    readFox();
+    morning();
+    town();
+    orchards();
+    summits();
+    falls();
+    oldWay();
+}
+
+static int primedPipe(int side) {
+    int code = 0;
+    for (int i = 0; i < 36 && !sendWater(side, code).opens; i++) {
+        int k = advice(side, code);
+        assert(k >= 0);
+        code = turnPipe(code, k);
+    }
+    assert(sendWater(side, code).opens);
+    return code;
+}
+
+// Unit fixtures at three decision points. The route above independently
+// earns both fires, the crown and all prerequisites on foot and in flight.
+static void threeKeepsakes(int a, int b, int c) {
+    Game t = {.page = PLAY,
+              .p = {.hp = 90,
+                    .mill = MET_ORLA | WEST_FLOW | EAST_FLOW | REVERSED | COUNTED,
+                    .westPipe = primedPipe(0),
+                    .eastPipe = primedPipe(1),
+                    .ledger = MET_NIM | WEIGHED,
+                    .weights = 1 | (2 << 2),
+                    .windows = EVERY_DOOR,
+                    .snow = MET_YARA | WOKE_RIME | RANG_GONG,
+                    .suns = SUNS_ALL,
+                    .sent = ALL_SENT}};
+    Save *p = &t.p;
+    int order[] = {a, b, c};
+    for (int i = 0; i < 3; i++) {
+        t.page = PLAY;
+        p->altitude = 0;
+        if (order[i] == GOLD_BAND) {
+            p->area = LEDGER;
+            p->x = 0;
+            p->z = 10.86f;
+            assert(valid(p));
+            interact(&t, DIADEM);
+            assert(!!p->firstFire == !!strstr(t.msg, "Rime's"));
+            assert(!!p->secondFire == !!strstr(t.msg, "Wick's"));
+            assert(!!strstr(t.msg, "Two windows") == !!(p->firstFire && p->secondFire));
+            interact(&t, DIADEM);
+            assert(strstr(t.msg, "velvet"));
+        } else if (order[i] == SNOW_SEAL) {
+            p->area = KITE_SEA;
+            SkyPoint point = perches[SKY_HEARTH].sky;
+            p->x = point.x;
+            p->z = point.z;
+            p->altitude = point.y * 1000;
+            assert(valid(p));
+            checkMail(&t, false);
+            assert(p->firstFire && !!strstr(firstLightStory(p), "singing") == !!p->secondFire);
+            checkMail(&t, false);
+        } else {
+            p->area = BLACKROOT;
+            p->x = -25;
+            p->z = 15;
+            assert(valid(p));
+            interact(&t, WICK);
+            assert(!!p->firstFire == !!strstr(t.msg, "Rime's"));
+            interact(&t, WICK);
+        }
+        assert(valid(p) && kept(p, order[i]) && keepsakes(p) == i + 1);
+        if (p->ledger & KEYSTONE) {
+            const char *nim = countHours(&t, NIM);
+            int n = p->firstFire + p->secondFire;
+            assert(strstr(nim, n == 2 ? "Two lights" : n ? "One light" : "Five lights"));
+        }
+        t.page = BOOK;
+        t.bookTab = SKILLS;
+        t.pin = 1;
+        int clock = p->clock;
+        step(&t, (Cmd){.hit = Y});
+        assert(t.page == KEEPSAKES);
+        int first = t.row;
+        int visited = 0;
+        for (int j = 0; j <= i; j++) {
+            assert(kept(p, t.row) && !(visited & (1 << t.row)));
+            visited |= 1 << t.row;
+            assert(*keepsakeStory(&t) && keepsakeLead(&t) < journalCount(p));
+            step(&t, (Cmd){.hit = LEFT});
+        }
+        assert(t.row == first && t.pin == 1 && p->clock == clock);
+        step(&t, (Cmd){.hit = B | A});
+        assert(t.page == BOOK && t.bookTab == SKILLS && t.hint == 0 && t.pin == 1);
+    }
+    assert(p->xp == 115 && p->gold == 18 && valid(p));
+    p->area = BLACKROOT;
+    p->altitude = 0;
+    p->x = -25;
+    p->z = 15;
+    p->petals = SUN_FLOWER;
+    for (int i = 0; i < 4; i++) {
+        t.page = FOX_REPLY;
+        t.row = i / 2;
+        t.save = 0;
+        step(&t, (Cmd){.hit = A});
+        assert(t.page == TALK && p->skyInk == 1 + i / 2 && p->xp == 140);
+        assert(strstr(t.msg, foxAnswer(p->skyInk)) &&
+               !strcmp(questStory(&t, Q_PETALS), foxAnswer(p->skyInk)));
+        assert(!!t.save == !(i % 2) && !!strstr(t.msg, "kept") == !!(i % 2));
+    }
+    assert(valid(p));
+}
+
+void keepsakeChecks(void) {
+    for (int a = 0; a < 3; a++)
+        for (int b = 0; b < 3; b++)
+            if (a != b)
+                threeKeepsakes(a, b, 3 - a - b);
+    Save traveler = {.hp = 80,
+                     .sunhart = MET_AMA | FED_ROWAN | COURIER,
+                     .apples = 7,
+                     .z = -20,
+                     .riding = 1,
+                     .tracked = Q_WILD};
+    Game t = {0};
+    assert(valid(&traveler));
+    resume(&t, traveler);
+    assert(t.p.riding && goal(&t)->site == WILD_TARGET && strstr(goal(&t)->goal, "Dismount"));
+    step(&t, (Cmd){.hit = B});
+    assert(!t.p.riding && !t.dodge && strstr(goal(&t)->goal, "Sketch"));
+    t.page = BOOK;
+    t.bookTab = SKILLS;
+    step(&t, (Cmd){.hit = Y});
+    assert(t.page == BOOK && !keepsakes(&t.p));
+    puts("PASS six crown and fire orders, Nim, Wick, Fox's two replies, repeats and mounted sketch "
+         "hints");
+}

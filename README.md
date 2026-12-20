@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.40 · Tor's Window**
+**Preview 0.41 · Two Fires**
+
+There’s a boat on the back of the crown. Where was it going? Turn the gold in your hands and see what the ferryman left there. The inscription takes on a different meaning at the old school.
+
+![Rime and Wick's fires in the hollow crown](docs/shots/lightInGold.png)
+
+You can meet Wick before Rime, bring either fire to Nim or recover the empty band first. **Select → Skills → Y** opens your keepsakes after the first find. Fox's last reply is there too. If the journal runs out of open stories, try **X** on a finished page.
+
+[How to read the carving](docs/TRAVELERS_GUIDE.md#two-fires) · [Fox's folded letter](docs/shots/greenLetter.png) · [One character through all 18 stories](docs/VALIDATION.md#041--two-fires)
+
+**Tor's Window · 0.40**
 
 Tor can see one pear tree from his bed. Bring him the rest of Hearthvale. Follow a family of geese through the barley, find the flint ibex high above the road or wait for a locket owl to leave its perch. Learn their calls. Ivi can turn one of your drawings into a lamp for the village.
 
@@ -80,7 +90,7 @@ Once Wick lends you Leafwing, climb above the watchtower to the brass sun and ju
 
 The 0.31 renderer skips out-of-view river sections and scenery. The [validation results](docs/VALIDATION.md#031--terrain-visibility) include the 504 m valley's terrain checks and route measurements.
 
-**On the two configured Tekkos (0.40 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-039) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.40 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-040) · [Second unit](docs/VALIDATION.md#physical-030)
 
 ![Crown tile](docs/shots/crown-card.png)
 
@@ -324,7 +334,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.40 writes format 22 and loads earlier profiles through format 21. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.41 writes format 22 and loads earlier profiles through format 21. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -337,6 +347,8 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route odyssey --out build/odyssey lightInGold engraving sevenNames
+ROUTE=odyssey WIDTHS=480 ./build.sh benchmark
 python3 tools/tour.py --route naturalist --out build/naturalist barley flint locket paperOwl window
 ROUTE=naturalist ./build.sh capture
 python3 tools/tour.py --route detour --out build/detour orchardArch summitArch bellArch fallsArch wickArch

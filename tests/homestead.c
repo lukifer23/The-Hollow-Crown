@@ -17,8 +17,14 @@ static void visit(int id, const char *name) {
     use(id);
 }
 
+static void tendHome(void);
 void homesteadWalk(void) {
     millWalk();
+    launchFleet();
+    tendHome();
+}
+
+void launchFleet(void) {
     assert(journalCount(&g.p) == QUEST_COUNT);
     choose(Q_FLEET);
     seek(STRANGER, "nearVeil");
@@ -81,6 +87,10 @@ void homesteadWalk(void) {
     use(STRANGER);
     resumeTrip();
     assert(g.p.fleet == (pattern | SHARED_LIGHT) && g.p.xp == xp + 25);
+}
+
+static void tendHome(void) {
+    int pattern=g.p.fleet & ~SHARED_LIGHT;
     choose(Q_LAMP);
     visit(SHEPHERD, NULL);
     visit(BURROW, "reedBank");

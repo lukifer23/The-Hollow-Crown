@@ -159,7 +159,9 @@ void scene(Game *g) {
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
     if (visiting(g)) {
-        if (g->page == FIELD_GUIDE)
+        if (g->page == KEEPSAKES)
+            keepsakePortrait(g);
+        else if (g->page == FIELD_GUIDE)
             guidePortrait(g);
         else
             portraitPet(g);

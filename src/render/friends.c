@@ -2,7 +2,7 @@
 #include "rig.h"
 
 bool visiting(const Game *g) {
-    return g->page == FIELD_GUIDE || g->page == NAMING ||
+    return g->page == KEEPSAKES || g->page == FIELD_GUIDE || g->page == NAMING ||
            (g->page == BOOK && g->bookTab == FRIENDS);
 }
 void portraitPet(Game *g) {

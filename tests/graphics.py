@@ -473,3 +473,18 @@ assert pixels_in(nature["window"],(310,120,364,174),plum)>320
 assert pixels_in(nature["window"],(310,120,364,174),amber)>330
 assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
+
+case = capture(("greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel"),
+               width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
+ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
+leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
+assert pixels_in(case["greenLetter"], (92,170,210,266),
+                 lambda r,g,b: r > 210 and 68 < g < 152 and b < 105) > 1800
+assert pixels_in(case["lightInGold"], (24,197,94,300), ice) > 290
+assert pixels_in(case["lightInGold"], (210,195,271,298), leaf) > 180
+for name in ("engraving", "sevenNames"):
+    assert pixels_in(case[name], (90,190,185,293), leaf) > 110
+assert case["engraving"].crop((305,190,590,344)).tobytes() != case["sevenNames"].crop((305,190,590,344)).tobytes()
+for name in ("rubbing","underWheel"):
+    assert pixels_in(case[name], (52,330,561,406), amber) > 1800
+print("PASS one character through all 18 stories, Fox's reply, both fires, both leads and the carving")

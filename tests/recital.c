@@ -10,7 +10,7 @@ static void chooseQuest(int id) {
     press(X);
     assert(g.page == PLAY && g.p.tracked == id);
 }
-static void playPhrase(int verse) {
+void playPhrase(int verse) {
     assert(g.page == CARILLON && g.p.melody == verse);
     const Phrase *phrase = &phrases[verse];
     assert(phrase->count >= 2 && phrase->count <= NOTES);

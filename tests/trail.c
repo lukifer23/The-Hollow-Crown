@@ -20,7 +20,7 @@ static void hold(int n) {
         assert(drawing(&g));
     }
 }
-static void send(const char *aim, const char *launch, const char *answer) {
+void lightSignal(const char *aim, const char *launch, const char *answer) {
     const Signal *s = onDisk(&g.p);
     Point p;
     assert(s && waypoint(&g, &p) && p.x == s->vane.x);
@@ -80,7 +80,7 @@ void trailWalk(void) {
     hold(10);
     waitTicks(85);
     assert(!g.p.signals && !g.p.archery);
-    send("sunstring", "flare", "rivercall");
+    lightSignal("sunstring", "flare", "rivercall");
     reload();
     // The wing still rings, but the reward was banked on the first shot.
     hold(44);
@@ -98,7 +98,7 @@ void trailWalk(void) {
     viewSwitch();
     assert(g.opt.firstPerson);
     look(-10, 16, .22f);
-    send("windstring", "glint", "millcall");
+    lightSignal("windstring", "glint", "millcall");
     viewSwitch();
     go(8, 12);
     go(20, 10);
@@ -120,7 +120,7 @@ void trailWalk(void) {
     waitTicks(28);
     look(10, 54, .21f);
     mark("fallsdisk");
-    send("eaststring", "flash", "fallscall");
+    lightSignal("eaststring", "flash", "fallscall");
     assert(g.p.signals == KINGFISHER && g.p.archery == 15 && completed(&g.p, Q_SIGNALS));
     waitTicks(53);
     assert(g.fight.ring && g.fight.newBow && !g.notice);
