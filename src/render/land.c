@@ -158,8 +158,11 @@ void terrain(int area, int X, int Z) {
 }
 void buildLandmarks(int area) {
     for (int i = WEST_ROAD; i < SITES; ++i)
-        if (sites[i].area == area && gateAt(i))
+        if (sites[i].area == area && gateAt(i)) {
             roadArch(i);
+            if (area == FIELD)
+                endLandmark();
+        }
     if (area == BLACKROOT)
         return;
     if (area == SPINE) {
@@ -171,11 +174,14 @@ void buildLandmarks(int area) {
         return;
     }
     towers();
+    endLandmark();
     greywaterBanks();
+    endLandmark();
     for (int j = 0; j < 16; j++) {
         float x = -4 + j * .55;
         taper(x, -.15, -1.6 + .28 * sinf(j), .28, .25, .21, 6, 0xb69270);
     }
+    endLandmark();
     for (int j = -1; j <= 1; j += 2)
         for (int k = 0; k < 6; k++) {
             float x = j * .34f, z = 32.2f + k * .68f + j * .17f;
@@ -188,6 +194,7 @@ void buildLandmarks(int area) {
         for (int k = 0; k <= 4; k++)
             box3(2 * j, -.4, 24 + k * 2, .13, 1.6, .13, 0x603629);
     }
+    endLandmark();
     box3(0, -.7, 28, 64, .35, 3.51, 0x399ba9);
     for (int j = 0; j < 55; j++)
         box3(randf() * 70 - 35, -.34, 25.5 + randf() * 5, .12 + randf() * .61, .01, .04, 0x92e3d0);

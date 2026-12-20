@@ -81,7 +81,10 @@ static void pool(void) {
 }
 void greywaterBanks(void) {
     pool();
+    endLandmark();
     for (int x = -256; x < 256; x += 2) {
+        if (x % FIELD_CELL == 0)
+            endLandmark();
         if ((x >= -64 && x < 64) || (x >= 194 && x < 200))
             continue;
         float z = greyZ(x), v = greyZ(x + 2), y = waterline(x);
@@ -96,10 +99,14 @@ void greywaterBanks(void) {
         tri((V){x, y + .064f, a}, (V){x + .81f, y + .064f, a + .15f}, (V){x + 1.82f, y + .064f, a},
             0x89d7c3);
     }
+    endLandmark();
     for (int i = 0; i < nCrossings; i++)
-        if (crossings[i])
+        if (crossings[i]) {
             footbridge(crossings[i]);
+            endLandmark();
+        }
     vanishedBridge();
+    endLandmark();
     // A sheet over the lip and vertical ribbons of foam.
     for (int i = 0; i < 16; ++i) {
         float z = 52 + i * .5f, u = 195.14f + .53f * sinf(i * 4.34f);

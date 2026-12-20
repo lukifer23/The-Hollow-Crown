@@ -456,7 +456,9 @@ static void smithContact(void) {
     printf("PASS three strikes over 288 ticks, hot stock contact and rebound\n");
 }
 void footworkChecks(void);
+void meshChecks(void);
 int main(void) {
+    meshChecks();
     footworkChecks();
     greetings();
     flightBounds();

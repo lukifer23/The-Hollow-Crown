@@ -376,3 +376,16 @@ Second GA36-MB A23, ARMv7 Linux. New installation of 21f473b. The 6,731,721 byte
 | Page upload submission | 0.8000 | 1.5940 | 1.5940 | 1.5940 |
 
 This short launch check reached about 27.6 FPS during the village walk. It cannot establish sustained performance. Rerun the complete field and glide routes on idle hardware with the next renderer. Assess speaker and control feel by hand.
+
+## 0.31 • Terrain visibility
+
+The sanitized mesh checks cover both resolutions of all 256 survey pages. Every perimeter has 64 matching two-metre segments, total projected area is 1,024 m² per page and near triangle samples agree with ground queries. Peak detailed page outside Brindlewick 4,603 triangles. Peak static row 3,860. Checked 192 camera orientations. The offscreen geometry reference (`make check-visibility`) matched all 32 Long Road, seven Ridge and seven Crossing captures at 640×480. It uses the same camera and materials with frustum rejection disabled.
+
+Desktop RTX 2050, CPU 0,2, 480×360 with GPU synchronization. Geometry columns cover play in FIELD only. Times cover all play including other landscapes. Each comparator used the same controller trace.
+
+| Route | FIELD median triangles, prior → now | FIELD peak triangles, prior → now | Median draws, prior → now | Median / p95 / p99 / worst ms | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| [Long Road](../benchmarks/desktop/0.31-visibility-480.csv.gz) | 38,997 → 26,874 | 67,979 → 52,012 | 47 → 40 | 0.180 / 0.231 / 0.342 / 2.155 | 143,096 |
+| [Crossing](../benchmarks/desktop/0.31-visibility-crossing-480.csv.gz) | 46,765 → 34,959 | 68,220 → 53,591 | 49 → 43 | 0.225 / 0.389 / 0.452 / 2.383 | 152,300 |
+
+The Long Road generated 138 detailed pages with 102 evictions. Page preparation median/p95 0.0421/0.0756 ms, submission 0.0222/0.0911 ms. 22 transition frames at 0.216/0.311/0.403/0.403 ms. Peak page upload 188,448 bytes. First frame 95.26 ms. Handheld benefit remains unmeasured.

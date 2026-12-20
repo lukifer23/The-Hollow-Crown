@@ -16,6 +16,7 @@ static const struct {
 typedef struct {
     int start, count;
     float x, z;
+    Bounds bounds;
 } Cell;
 enum { CHUNKS = 64, INDOORS = CHUNKS, MONUMENTS = INDOORS + AREAS - 1, GROUND = MONUMENTS + 1 };
 
@@ -37,6 +38,38 @@ static Landscape mapsInUse[3], *active;
 static int offset, oldest, indoorBytes;
 static GLuint inside;
 static Cell interior[AREAS];
+
+// The village buffer stays resident. Group the tower, each crossing,
+// arches and reaches of river by the actual bounds of each feature.
+static Cell monuments[2 * COUNTRY_SIDE + 40];
+static int monumentCount, head;
+
+void endLandmark(void) {
+    if (nv == head)
+        return;
+    if (monumentCount == COUNT(monuments) || nv < head)
+        abort();
+    monuments[monumentCount++] = (Cell){
+        .start = offset + head, .count = nv - head, .bounds = measure(verts + head, nv - head)};
+    head = nv;
+}
+
+static void drawMonuments(const Frustum *f) {
+    int start = 0, count = 0;
+    for (int i = 0; i < monumentCount; i++) {
+        const Cell *m = monuments + i;
+        if (inFrustum(f, &m->bounds)) {
+            if (!count)
+                start = m->start;
+            count += m->count;
+        } else if (count) {
+            batch(start, count);
+            count = 0;
+        }
+    }
+    if (count)
+        batch(start, count);
+}
 
 void treerange(int i, int start) {
     if (active->spanCount >= CANOPY)
@@ -67,16 +100,20 @@ static bool makeScenery(int area) {
             terrain(area, x, z);
         else if (i >= GROUND)
             soil(area, x, z);
-        else if (i == MONUMENTS)
+        else if (i == MONUMENTS) {
+            if (area == FIELD)
+                monumentCount = head = 0;
             buildLandmarks(area);
-        else
+            if (area == FIELD)
+                endLandmark();
+        } else
             room(i - INDOORS + 1);
         if (nv + total > 600000) {
             fprintf(stderr, "Static budget exceeded\n");
             free(all);
             return false;
         }
-        Cell c = {total, nv, x + 8, z + 8};
+        Cell c = {total, nv, x + 8, z + 8, measure(verts, nv)};
         if (area < 0)
             interior[i - INDOORS + 1] = c;
         else
@@ -214,27 +251,31 @@ static void submitCells(int base, const bool *visible, const Span *skip, int ski
     }
 }
 
-void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP) {
+void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Frustum *f) {
     float s = sinf(yaw), c = cosf(yaw);
-    float down = a==FIELD ? fmaxf(0,sinf(pitch))*fmaxf(0,eye.y)*.82f/lensScale:0;
     const Cell *cells = active->cells;
     const Span *spans = active->spans;
     BindBuffer(GL_ARRAY_BUFFER, outside(a) ? active->vbo : inside);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
-    bool visible[CHUNKS];
+    bool visible[CHUNKS], groundVisible[CHUNKS];
     if (outside(a)) {
         for (int i = 0; i < CHUNKS; i++) {
             Cell b = cells[i];
             float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-            visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22 + down;
-            if (a == FIELD && !nearVillage(i % 8 / 2 - 2, i / 16 - 2))
-                visible[i] = false;
-            stats.cells += visible[i];
+            if (f) {
+                bool use = nearVillage(i % 8 / 2 - 2, i / 16 - 2);
+                visible[i] = use && inFrustum(f, &b.bounds);
+                groundVisible[i] = use && inFrustum(f, &cells[GROUND + i].bounds);
+            } else {
+                visible[i] = groundVisible[i] =
+                    d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
+            }
+            stats.cells += visible[i] || groundVisible[i];
         }
         cameraUniforms(soilP, a);
         BindTexture(GL_TEXTURE_2D, active->tile);
-        submitCells(GROUND, visible, NULL, 0);
+        submitCells(GROUND, groundVisible, NULL, 0);
     }
     cameraUniforms(worldP, a);
     Span skip[16];
@@ -252,7 +293,10 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP) {
                 skip[skips++] = spans[i];
         }
     if (outside(a)) {
-        batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
+        if (f)
+            drawMonuments(f);
+        else
+            batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
         submitCells(0, visible, skip, skips);
     } else {
         Cell b = interior[a];

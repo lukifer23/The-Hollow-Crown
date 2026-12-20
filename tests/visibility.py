@@ -1,0 +1,20 @@
+"""Compare the optimized FIELD draw with complete GLES2 submission on the same host."""
+from pathlib import Path
+import sys
+
+from PIL import ImageChops
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from tour import capture
+
+def compare(route, names):
+    route_args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
+    visible = capture(names, **route_args)
+    reference = capture(names, binary="build/fullview", **route_args)
+    for name, image in visible.items():
+        difference = ImageChops.difference(image, reference[name])
+        assert not difference.getbbox(), (name, difference.getbbox())
+    print(f"PASS {route} matches full geometry in {len(visible)} frames")
+
+compare("longroad", ())
+compare("crossing", "fastCross hartJump spur readyToDrop falling lowDive backFromDive".split())
+compare("ridge", "ledge lookDown overTower overBridge overRoofs southward landfall".split())

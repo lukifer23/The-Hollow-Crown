@@ -59,6 +59,7 @@ bool portraitCamera(const Game *g);
 void contact(int area, float x, float z, float w, float d, int density);
 int finishContacts(void);
 void buildLandmarks(int area);
+void endLandmark(void);
 void forestCell(int x, int z);
 void woodTree(Tree t, float height);
 void livingWood(const Game *g);

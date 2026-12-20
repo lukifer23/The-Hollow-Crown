@@ -376,9 +376,12 @@ bool frame(Game *g) {
     }
     Enable(GL_DEPTH_TEST);
     if (!fitting && g->page != MOVES) {
-        if (a == FIELD)
-            drawCountry(meadowP, worldP);
-        staticGeometry(g, a, soilP, worldP);
+        Frustum frustum;
+        if (a == FIELD) {
+            frustum = landscapeLens(yaw, pitch, lensScale, eye);
+            drawCountry(meadowP, worldP, &frustum);
+        }
+        staticGeometry(g, a, soilP, worldP, a == FIELD ? &frustum : NULL);
     }
     else
         cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);

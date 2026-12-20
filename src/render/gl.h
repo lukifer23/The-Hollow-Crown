@@ -1,5 +1,6 @@
 #pragma once
 #include "render.h"
+#include "visibility.h"
 #define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
 #include <SDL_opengles2.h>
 #include <stddef.h>
@@ -46,12 +47,12 @@ void cameraUniforms(GLuint id, int area);
 void batch(int start, int count);
 bool firstScenery(void);
 bool prepareScenery(int area);
-void staticGeometry(const Game *g, int area, GLuint soil, GLuint world);
+void staticGeometry(const Game *g, int area, GLuint soil, GLuint world, const Frustum *f);
 void freeScenery(void);
 int groundTexture(GLuint tex, const unsigned char *data, int width);
 bool initCountry(void);
 bool prepareCountry(const Game *g);
-void drawCountry(GLuint meadow, GLuint world);
+void drawCountry(GLuint meadow, GLuint world, const Frustum *f);
 void freeCountry(void);
 bool nearVillage(int i, int j);
 static inline double elapsedMs(Uint64 start) {
