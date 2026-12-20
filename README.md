@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.41 · Two Fires**
+**Preview 0.42 · Blue Twine**
+
+A line of blue cord disappears between the trees in Willowwood. At one end lies an old wagon. At the other, someone has painted a sail on a school door. Find Eda at work on a window and her grandfather Jory on the road up from Osier.
+
+![Eda explains the missing wheel](docs/shots/glazier.png)
+
+**Select → Left → Friends** opens the way to the quilt. Pick a voice and press **Y** to follow the speaker through the arches. Two of those voices can change what you find at the school and what hangs over your bed. If someone is standing by the wagon, ask about it with **Y** while talking.
+
+[Where to start](docs/TRAVELERS_GUIDE.md#blue-twine) · [Jory at the school](docs/shots/joryAtWork.png) · [Walk the blue line](docs/shots/blueTwine.mp4) · [Tests and measurements](docs/VALIDATION.md#042--blue-twine)
+
+**Two Fires · 0.41**
 
 There’s a boat on the back of the crown. Where was it going? Turn the gold in your hands and see what the ferryman left there. The inscription takes on a different meaning at the old school.
 
@@ -74,7 +84,7 @@ Spent every flower on tea? [Wait with Marn](docs/TRAVELERS_GUIDE.md#the-lamp-and
 
 [Watch a day in Brindlewick](docs/shots/brindlewick.mp4) (36 seconds of desktop gameplay highlights with game audio) · [Rain in town](docs/shots/rainyLane.png) · [Fishing during the shower](docs/shots/float.png) · [Lamps after dark](docs/shots/nightStreet.png)
 
-Brindlewick now keeps its own hours. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen and Pip are today. Press **A** to find someone, even on the move. [Finding a friend](docs/TRAVELERS_GUIDE.md#finding-a-friend) explains who goes where.
+Brindlewick now keeps its own hours. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen, Pip, Eda and Jory are today. Press **A** to find someone, even on the move. [Finding a friend](docs/TRAVELERS_GUIDE.md#finding-a-friend) explains who goes where.
 
 **The Long Road** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
 
@@ -140,7 +150,7 @@ Let the kites cross. A thread of light can leap from one to the next, each jump 
 
 ## A Quilt of Voices
 
-What do you miss about the dark? Ask Pip, the apprentice south of the bell. Hold **L1** and tap **A** near anyone with a story, or choose **X** while talking. Sew five voices into a coat with space for nine more. Each time you change a patch in the journal, the coat changes too.
+What do you miss about the dark? Ask Pip, the apprentice south of the bell. Hold **L1** and tap **A** near anyone with a story, or choose **X** while talking. Sew five voices into a coat with space for eleven more. Each time you change a patch in the journal, the coat changes too.
 
 ![Una remembers her first book](docs/shots/elsewhere.png)
 
@@ -334,7 +344,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.41 writes format 22 and loads earlier profiles through format 21. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.42 writes format 23 and loads earlier profiles through format 22. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -359,6 +369,8 @@ python3 tools/tour.py --route village --out build/village
 python3 tools/lines.py --out build/lines
 python3 tools/tour.py --route quilt --out build/quilt
 ROUTE=quilt ./build.sh capture
+python3 tools/tour.py --route visitors --out build/visitors
+ROUTE=visitors ./build.sh capture
 python3 tools/tour.py --route lamp --out build/lamp
 python3 tools/tour.py --route hunt --out build/hunt
 python3 tools/tour.py --route score --out build/song

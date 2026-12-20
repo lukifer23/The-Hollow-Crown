@@ -288,8 +288,34 @@ def yara(m):
         m.stem(NECK,"IVORY",(x*.33,2.076,z*.33),(x*.58,2.161,z*.58),.057,.046,6,"t")
 
 
+def eda(m):
+    for s in (-1,1):
+        sideburn(m,s)
+        bobbin(m,NECK,s*.243,1.49,.123,.044,"COLLAR")
+        m.stem(NECK,"BRASS",(s*.246,1.456,.13),(s*.258,1.376,.14),.01,.01,4)
+        badge(m,NECK,s*.258,1.354,.146,.047,"GEM")
+    flower(m,NECK,-.252,1.877,.216,.087,"COLLAR")
+    m.stem(CHEST,"LEATHER",(-.228,1.283,.13),(.215,.89,.214),.045,.039,5)
+    for i in range(3):
+        x=.114*i-.147
+        m.stem(CHEST,"BRASS",(x,.708,.271),(x+.042,.949,.26),.013,.021,4,"t")
+    m.stem(CHEST,"POUCH",(-.224,.763,.23),(.187,.763,.23),.068,.064,4,"bt")
+    bobbin(m,CHEST,-.17,.781,.32,.037)
+
+
+def jory(m):
+    for s in (-1,1):
+        sideburn(m,s)
+        m.stem(NECK,"HAIR",(0,1.531,.259),(s*.207,1.409,.249),.046,.087,7,"t")
+        m.stem(CHEST,"COLLAR",(s*.178,1.167,.198),(s*.044,.972,.192),.039,.061,4)
+    for i in range(7):
+        x=(i-3)*.059
+        bobbin(m,NECK,x,1.905,.261-x*x,.023,"GEM" if i==0 else "IVORY")
+    badge(m,CHEST,0,.991,.222,.083,"TRIM")
+
+
 def details():
-    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara)):
+    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory)):
         m=Mesh("detail"+str(i))
         make(m)
         yield m

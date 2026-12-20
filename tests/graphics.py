@@ -220,7 +220,7 @@ print("PASS talking faces, hands and stable subtitles at 320x240")
 book=capture(("review","thread","diamonds","passOrrin","tea"), width=320,verify=True,
              route="build/quilt.txt",index="build/quilt-points.txt")
 for name,fn in (("review",lambda r,g,b:b>2*r and b>92),("thread",lambda r,g,b:r>2*b and r>115)):
-    n=pixels_in(book[name],(142,167,199,213),fn)
+    n=pixels_in(book[name],(40,167,97,213),fn)
     assert n>720,(name,n)
 for name,box in (("diamonds",(74,204,194,296)),("passOrrin",(215,243,323,337))):
     n=pixels_in(book[name],box,lambda r,g,b:g>88 and g>r*1.6 and b>r*1.5)
@@ -488,3 +488,23 @@ assert case["engraving"].crop((305,190,590,344)).tobytes() != case["sevenNames"]
 for name in ("rubbing","underWheel"):
     assert pixels_in(case[name], (52,330,561,406), amber) > 1800
 print("PASS one character through all 18 stories, Fox's reply, both fires, both leads and the carving")
+
+# Residents beyond the village belong in the scene even if their IDs
+# follow the Waterworks props. Check the faces as well as the captions.
+family = capture(("glazier", "ferryman", "joryAtWork", "classSteps", "coolPanes", "twoChoices",
+                  "sunCatcher", "westRanks"), width=320, route="build/visitors.txt",
+                 index="build/visitors-points.txt", verify=True)
+bluegreen = lambda r,g,b: r<131 and g>130 and b>94
+ivory = lambda r,g,b: r>195 and b>153 and g>177
+brass = lambda r,g,b: r>193 and g>130 and b<152
+assert pixels_in(family["glazier"], (232,75,415,265), brass) > 2000
+assert pixels_in(family["ferryman"], (236,121,403,259), ivory) > 6800
+assert pixels_in(family["joryAtWork"], (245,109,384,257), ivory) > 1200
+assert pixels_in(family["twoChoices"], (178,437,497,471), brass) > 500
+assert pixels_in(family["sunCatcher"], (41,418,370,450), bluegreen) > 740
+assert pixels_in(family["westRanks"], (52,349,428,387), brass) > 320
+pane = (252,173,388,307)
+assert pixels_in(family["classSteps"], pane, brass) > 3000
+assert (pixels_in(family["coolPanes"], pane, bluegreen) >
+        pixels_in(family["classSteps"], pane, bluegreen) + 570)
+print("PASS Eda and Jory, inspect from a conversation, People, working steps and patch colors")

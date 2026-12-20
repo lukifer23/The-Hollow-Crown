@@ -170,8 +170,10 @@ static void relic(int kind, float x, float y, float z, bool small) {
 }
 
 void wayside(int i, int j, bool small) {
-    if (!small)
+    if (!small) {
         verge(i, j);
+        cartLine(i, j);
+    }
     for (int n = 0; n < NMARKS; ++n) {
         const Waymark *m = waymarks + n;
         float x = m->x, z = m->z;
@@ -217,4 +219,5 @@ void countryLife(const Game *g) {
     windMachines(g);
     towpathLights(g);
     tippet(g);
+    schoolLight(g, false);
 }

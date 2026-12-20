@@ -13,7 +13,19 @@ Run `./build.sh test` for sign and edge tests, full lane clearance at 20 cm inte
 
 Edit `content/brindlewick.json` (schema 1). One record per resident gives a walking speed in m/s, named work stations and timed departures. A station has world x, z, facing in radians and the text in the People page. Departure times are 24-hour village time. Start at the original station at 06:00 and return to it before the next dawn. Add points to the optional third column to walk around walls or turn onto a bridge. A path leg must be at most 24 m. The compiler derives a tick of arrival per point by distance and speed.
 
-`make headless` generates the bounded C table with `tools/routines.py`. Run `python3 tests/routines.py` for schema checks. The unit route checks the first station against the original site, every moving step against real collision and other residents, the 24-hour wrap, and stopping and resuming around the traveler. `./build.sh test` also plays an ordinary day with camera, interactions and save/reload. Update `tests/livingday.c` to visit a changed itinerary when revising a route.
+`make headless` generates the bounded C table with `tools/routines.py`. Run `python3 tests/routines.py` for schema checks. The unit route checks the first station against the original site, every moving step against real collision and other residents, the 24-hour wrap, and stopping and resuming around the traveler. `./build.sh test` also plays an ordinary day with camera, interactions and save/reload. Update `tests/livingday.c` to visit a changed itinerary when revising a route. The two western workers use their own site IDs beyond the original ten. Use `actorIndex` for the runtime neighbor array and `residentAt` for a People row. `tests/signposts.c` exercises Eda and Jory on foot and on Rowan for 24 start times each. A field site beyond the central flood test must have a real approach test.
+
+### School and voices
+
+The old Osier pupils reached the dry span by boat. A cart took all seven to a second school in Willowwood. Nell and Jory sat together. The teacher rode with them. Veil is Nell's grandchild and Eda is Jory's. The seven stops outside the village and their walking lines belong in `brindlewick.json`. The blue twine follows the trees behind the school to the wagon. Edit its attachment points and static joinery in `src/render/glass.c`. Keep the ground beside the line walkable. The closer of the worker and the wagon need not decide which action is available.
+
+Keep each speaker's patch ID stable in `src/game/memories.c`. The two sides must fit in three lines with the speaker's name. Review the speaking pose, the prompt and the coat. The 16 bits are now used. A seventeenth speaker needs an extension across the three masks and the patch geometry.
+
+```sh
+./build.sh trace
+python3 tools/lines.py glazier ferryman --out build/tellers
+python3 tools/tour.py --width 320 --route visitors --out build/visitors-320
+```
 
 ## Osier and the Toll House
 

@@ -751,3 +751,23 @@ HP Linux, RTX 2050, cores 0 and 2, offscreen GLES at 480×360 with a GPU wait. T
 | odyssey transition | 486 | 18.301 | 50.953 | 54.044 | 54.438 |  | | |
 
 Times in ms including display waits. First frame separate. The 32,714 Odyssey frames took about 736 seconds on this unit. The replay advances two simulation ticks per frame. An ordinary play session uses the elapsed clock. Of the 28,249 play frames, 20 took over 40 ms. The worst, frame 12,935, spent 34.025 ms drawing and 24.951 ms presenting with no save or terrain upload. Odyssey built 108 terrain cells, evicted 72 and held at most 36. Peak preparation and upload were 1.413 and 1.900 ms. It used 645 gate pieces with no fallback. These measurements describe one run per route.
+
+## 0.42 · Blue Twine
+
+20 December · The new **visitors** route follows the player from the title through five conversations and a coat fitting. The same character visits Pip, Vico and Orla, returns through the arch, finds Eda in Willowwood and catches Jory on the way to school. The route reads a survey clue via Eda twice, earns it once, changes the glass colors, waits until dusk, reloads at the school, rests to dawn and returns to Pip. Final checks include both school and wagon, one sunrise, Patchwork, 31 XP, Eda's day and Jory's night. The bell remains tracked.
+
+* The 13,656 controller ticks include 6,828 rendered pairs. [The clip](shots/blueTwine.mp4) shows one continuous stretch of the walk. The full local recording is 345.6 seconds with game audio and extra reading time in menus and conversations. Reviewed 20 frames. A branch can still fill the view on the way up from Glass Ford. Moved the twine clear of a boulder.
+* This route exposed a disappearing talk prompt during the turn to Jory, the mill replacing a pinned visit's objective, and a clue hidden behind Eda's interaction. The first screenshot review caught a renderer filter hiding both people. Added 320×240 image checks for both portraits, Jory by the steps, the place prompt, the gift, its color change and the People page.
+* 42,310 moving steps covered 1,093.2 m in one day. The live needle steered 24 walks per new resident across the day, with and without Rowan. All 96 origin/voice combinations found a local destination in the pin test. Checked each return ferry and both family orders. The new profile fixtures came from six disposable runs on 1590755. The first upgrade leaves the old bank intact. After removal of the **test** source bank, a fresh process reads the new bank and checks progress. Bad high bits in version 22 are rejected.
+* A first desktop test job ended with signal 15 during graphics playback. The independent repeat completed. Native Linux including ASan/UBSan, storage failure injection, audio, control simulation and graphics printed 430 PASS lines. ARMv7 hard-float QEMU printed 159. These include repeated records. All 46 visibility frames matched the reference. Both ARM executables matched 17 embedded assets. Package SHA-256 `e01f6574847850d4e11820f65326f7804d63b9506cffac0c1d35c5a80f429b94`.
+
+HP Linux, RTX 2050 offscreen, cores 0 and 2 with GPU wait at 480×360. Unpaced. QEMU was running other tests concurrently. Times in ms. Visitors built 75 terrain cells, evicted 39 and reached 36 resident. Peak queue 11, peak cell work 0.130 ms, peak cell upload 0.647 ms. No fallback in 129 pieces at the arches.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [visitors](../benchmarks/desktop/0.42-visitors-480.csv.gz) play | 5,984 | 0.210 | 0.358 | 0.438 | 2.428 | 100.39 | 150,328 | 0.090 |
+| visitors menu | 747 | 0.199 | 0.338 | 0.455 | 2.118 |  | | |
+| visitors transition | 96 | 0.277 | 0.483 | 0.730 | 0.730 |  | | |
+| [odyssey](../benchmarks/desktop/0.42-odyssey-480.csv.gz) play | 28,249 | 0.254 | 0.451 | 0.535 | 2.343 | 102.89 | 153,004 | 0.214 |
+| odyssey menu | 3,978 | 0.202 | 0.327 | 0.413 | 2.345 |  | | |
+| odyssey transition | 486 | 0.282 | 0.497 | 0.575 | 1.262 |  | | |

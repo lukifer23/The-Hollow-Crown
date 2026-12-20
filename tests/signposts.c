@@ -46,6 +46,28 @@ static void followNeedle(Game *walk, int site, int mark) {
             walk->guide.explored, walk->guide.found, nearest(walk));
     assert(0);
 }
+void reachByGuide(int site) {
+    // Start before and during each shift. Alternate on foot and Rowan.
+    // Use an independent simulation so each route must reach a live greeting.
+    assert(actorIndex(site)>=0 && sites[site].area==FIELD);
+    Game walk={0};
+    Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
+            .sunhart=MET_AMA|FED_ROWAN|COURIER,.apples=7};
+    int count=0;
+    for(int minute=0;minute<24*60;minute+=60) {
+        p.clock=minute*MINUTE_TICKS;
+        p.riding=count%2;
+        resume(&walk,p);
+        walk.pin=nlandmarks+1+site;
+        followNeedle(&walk,site,-1);
+        assert(nearest(&walk)==site);
+        step(&walk,(Cmd){.hit=A,.held=A});
+        assert(walk.page==TALK && walk.dialog==site && !walk.pin);
+        count++;
+    }
+    printf("PASS %s reached from Brindlewick at %d departure times\n",sites[site].name,count);
+}
+
 static void pump(int area, float x, float z, int facts, int site) {
     Save p = {.area = area,
               .x = x,

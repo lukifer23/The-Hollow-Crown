@@ -144,6 +144,13 @@ bool verifyRun(const Game *g, const char *name) {
                finishedStories(&s)==((1u<<(Q_FLEET+1))-1) && finishedStories(p)==finishedStories(&s) &&
                (s.ledger & KEYSTONE) && s.firstFire && s.secondFire && s.woven && s.softStep &&
                s.signals==KINGFISHER && (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
+    if (!strcmp(name, "visitors"))
+        return s.area==FIELD && s.xp==31 && s.sunrises==1 && (s.placesRead & (1<<SHAREHOUSE)) &&
+               (s.placesRead & (1<<BLUE_CART)) &&
+               s.woven && s.crafting==5 && s.outfit==PATCHWORK &&
+               s.nightTales==p->nightTales && s.dawnTales==p->dawnTales && s.bySun==p->bySun &&
+               ((s.nightTales & s.dawnTales) & 49152)==49152 && (s.bySun&49152)==16384 &&
+               !s.flags && s.tracked==Q_BELL;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

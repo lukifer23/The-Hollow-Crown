@@ -56,6 +56,11 @@ void occupation(const Game *g, Pose *p) {
         p->nod += .294f * p->work;
         p->look = (1 - p->work) * p->look + .115f * p->work * sinf(1.722f * p->elapsed);
     }
+    if (id == EDA || id == JORY) {
+        p->swing = ease(.5f + .5f * sinf(p->elapsed * (id == EDA ? 1.62f : 2.14f)));
+        p->nod += p->work * (id == EDA ? .35f - .56f * p->swing : .329f);
+        p->look += p->work * .124f * sinf(p->elapsed * 1.4f);
+    }
     if (id == TRADER) {
         // A quick toss in the free hand, followed by a long glance at the road.
         float toss = clamp(((g->tick + 38) % 159 - 21) / 42.f, 0, 1);
@@ -124,6 +129,14 @@ bool workHand(Joint *j, const Pose *p, int k) {
         to = (V){-.29f + .092f * v, .852f + .342f * v * focus, .422f};
     } else if (id == ORLA && !k) {
         to = (V){-.319f - .051f * v, .864f + .261f * v * focus, .346f};
+    } else if (id == EDA) {
+        float raise = v * focus;
+        to = (V){s * .229f, .941f + .523f * raise + .054f * p->welcome,
+                 .391f + .074f * raise + s * (v - .5f) * .053f};
+    } else if (id == JORY) {
+        float pull = v * focus;
+        to = (V){s * (.137f + .177f * pull),
+                 .966f + .16f * pull + s * .106f, .403f - s * .074f * (1 - pull)};
     } else if (id == YARA) {
         to = k ? (V){.15f + .271f * v, .811f + .226f * v, .406f}
                : (V){-.268f, .994f - .087f * v, .39f};
@@ -176,6 +189,25 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
     int id = p->role;
     if (id == SMITH) {
         hammer(r, p, fine);
+        return;
+    }
+    if (id == EDA || id == JORY) {
+        V a = grip(r, 0), b = grip(r, 1), up = vector(r->pose + WAIST, (V){0, 1, 0});
+        if (id == EDA) {
+            glassStar(a, b, up, 0, p->swing, fine);
+            return;
+        }
+        V knot = addV(between(a, b, .52f), scaleV(up, -.112f + .084f * p->swing));
+        limb(a, knot, .018f, .019f, 4, 0x38befa);
+        limb(knot, b, .021f, .017f, 4, 0x38befa);
+        V floatTop = addV(a, scaleV(up, -.178f));
+        floatTop.x += .043f * sinf(p->elapsed * 3.91f);
+        V cork = addV(floatTop, scaleV(up, -.08f));
+        limb(a, floatTop, .014f, .013f, 3, 0x448bfa);
+        limb(floatTop, cork, .023f, .071f, 6, 0xff6126);
+        limb(cork, addV(cork, scaleV(up, -.117f)), .071f, .012f, 6, 0xffefc9);
+        if (fine)
+            limb(knot, addV(knot, scaleV(up, .041f)), .043f, .037f, 5, 0xffca51);
         return;
     }
     const Model *model = id == PIP                        ? &toyBird

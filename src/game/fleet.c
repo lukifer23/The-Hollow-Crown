@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 #include "classroll.inc"
 
 bool fleetValid(const Save *p) {
@@ -101,7 +101,7 @@ const char *familyStory(Game *g) {
     if (!p->fleet) {
         p->towpath |= VEIL_TOLD;
         p->fleet = NELL_PLAN;
-        if (p->tracked == Q_WORKS)
+        if (p->tracked == Q_WORKS && visitingSite(g) != STRANGER)
             trackQuest(g, Q_FLEET);
         g->sound = CHIME;
         g->save = 1;
@@ -120,6 +120,9 @@ const char *familyStory(Game *g) {
         return "Gran's notes, your tune! We hung boats on a string above my bed. I made "
                "you a set. At your cottage loom press X to make them sing.";
     }
+    if (heard(p) & JORY_BIT)
+        return "Jory sent me a note for Gran. 'The river you wanted to see is here.' Then a blue "
+               "thread fell out. It ran the whole length of the room.";
     return p->works & OSIER_FLOW ? "I took Nell's school book to the landing at Osier. For the "
                                    "first time I knew which way to face."
                                  : "Nell grew blue flowers in a little tin. I gave the last of her "

@@ -214,22 +214,31 @@ void livingDay(void) {
 void itineraryChecks(void) {
     Game sim = {0};
     resume(&sim, (Save){.hp = 100, .z = 1});
-    for (int i = 0; i <= STRANGER; i++) {
-        assert(i == actorIndex(i) && actorSite(i) == i && findResident(i)->site == i);
-        Site a = liveSite(&sim, i);
-        assert(a.x == sites[i].x && a.z == sites[i].z && stationName(&sim, i));
+    for (int i = 0; i < RESIDENTS; ++i) {
+        int id = actorSite(i);
+        assert(i == actorIndex(id) && findResident(id)->site == id);
+        Site a = liveSite(&sim, id);
+        assert(a.x == sites[id].x && a.z == sites[id].z);
+        if (a.area == FIELD)
+            assert(stationName(&sim, id));
     }
     int walks = 0, steps = 0;
     float length = 0;
     for (int tick = 0; tick < DAY_TICKS; tick++) {
-        Point old[STRANGER + 1];
-        for (int i = 0; i <= STRANGER; i++)
+        Point old[RESIDENTS];
+        for (int i = 0; i < RESIDENTS; i++)
             old[i] = sim.folk[i].at;
         passTime(&sim.p, 1);
         sim.y = 3;
         updateNeighbors(&sim, false);
-        for (int i = 0; i <= STRANGER; i++) {
+        for (int i = 0; i < RESIDENTS; i++) {
+            int id = actorSite(i);
+            if (sites[id].area != FIELD) continue;
             Neighbor *n = &sim.folk[i];
+            Site live = liveSite(&sim, id);
+            assert(live.x == n->at.x && live.z == n->at.z);
+            if (!(tick % MINUTE_TICKS))
+                assert(!solid(FIELD, n->at.x, n->at.z, .38f));
             float d = dist(n->at.x - old[i].x, n->at.z - old[i].z);
             if (!d)
                 continue;
@@ -237,8 +246,8 @@ void itineraryChecks(void) {
             assert(!solid(FIELD, n->at.x, n->at.z, .38f));
             assert(fabsf(surface(FIELD, n->at.x, n->at.z) - surface(FIELD, old[i].x, old[i].z)) <
                    .12f);
-            for (int j = 0; j <= STRANGER; j++) {
-                if (i == j)
+            for (int j = 0; j < RESIDENTS; j++) {
+                if (i == j || sites[actorSite(j)].area != FIELD)
                     continue;
                 Point b = sim.folk[j].at;
                 if (dist(n->at.x - b.x, n->at.z - b.z) < .69f) {
@@ -252,7 +261,8 @@ void itineraryChecks(void) {
             walks |= 1 << i;
         }
     }
-    assert(walks == ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH)));
+    assert(walks == ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH) |
+                     (1 << actorIndex(EDA)) | (1 << actorIndex(JORY))));
     assert(!sim.p.clock && sim.p.sunrises == 1);
     for (int i = 0; i <= STRANGER; i++)
         assert(onDuty(&sim, i));

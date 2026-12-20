@@ -3,7 +3,8 @@
 
 // Copper and blue cloth always carry different silhouettes, even without color.
 static const int emblems[] = {I_SPARK, I_COIN,   I_TEA,  I_BELL, I_HAMMER, I_BLOOM, I_BOOK,
-                              I_PAW,   I_SHIELD, I_MOON, I_LEAF, I_FISH,   I_CROWN, I_COMPASS};
+                              I_PAW,   I_SHIELD, I_MOON, I_LEAF, I_FISH,   I_CROWN, I_COMPASS,
+                              I_BEZEL, I_HOME};
 _Static_assert(COUNT(emblems) == PATCHES, "an embroidery for each speaker");
 
 static void ninePatch(int x, int y, int w, Color color) {
@@ -16,7 +17,7 @@ static void ninePatch(int x, int y, int w, Color color) {
 
 static void cloth(const Save *p, int selected, int y) {
     for (int i = 0; i < PATCHES; ++i) {
-        int x = 62 + i % ROW_LENGTH * 74;
+        int x = 34 + i % ROW_LENGTH * 72;
         int v = y + i / ROW_LENGTH * 72;
         bool sewn = heard(p) & memories[i].bit;
         int side = patchSide(p, i);
@@ -74,7 +75,8 @@ void albumPanel(const Game *g) {
         paragraph(hint, 60, 297, 519, MUTED);
     }
     rect(51, 401, 538, 1, GOLD, 200);
-    label(-320, 418, 0, GOLD, "D-pad    Move      A    Other side      B    Back");
+    const char *visit=albumAction(g);
+    label(-320, 418, 0, GOLD, "D-pad  Move     A  Turn     %s%sB  Back",visit?visit:"",visit?"     ":"");
 }
 void talesPanel(const Game *g) {
     const Save *p = &g->p;

@@ -213,10 +213,14 @@ const Site sites[SITES] = {
 [SCHOOL_ROLL] = {FLOODGATE,-6,7,0xffe476,"Read the school register",""},
 [CHANNEL_FORK] = {FLOODGATE,0,1,0x68fdff,"The river compass",""},
 [SPAN_UP] = {FLOODGATE,11,0,0xffdc83,"Stair to the dry bridge",""},
-[FOLDING_BENCH] = {FIELD,5.8f,23.43f,0xffbc72,"The folding bench","Seven tiny cleats and seven lengths of thread. A boat once tied up here."}};
+[FOLDING_BENCH] = {FIELD,5.8f,23.43f,0xffbc72,"The folding bench","Seven tiny cleats and seven lengths of thread. A boat once tied up here."},
+[EDA] = {FIELD,-118,87,0x368583,"Eda  /  Windowwright",
+         "A house can have seven windows and still be dark. Look up at the eaves. The old school had shutters on the inside, too."},
+[JORY] = {FIELD,-162,43,0x7a485c,"Jory  /  Ferryman",
+          "Take a seat on the landing. Listen. If you hear an oar knock three times, that's how we told the teacher we were coming."}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
-                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA};
+                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY};
 _Static_assert(COUNT(townsfolk) == RESIDENTS, "Mismatch between actors and poses");
 int actorSite(int index) {
     return townsfolk[index];
@@ -230,9 +234,10 @@ int actorIndex(int site) {
 
 Site liveSite(const Game *g, int id) {
     Site s=sites[id];
-    if (g && (unsigned)id<=STRANGER && g->folk[id].station) {
-        s.x=g->folk[id].at.x;
-        s.z=g->folk[id].at.z;
+    int k = (unsigned)id <= STRANGER ? id : id == EDA || id == JORY ? actorIndex(id) : -1;
+    if (g && k >= 0 && g->folk[k].station) {
+        s.x=g->folk[k].at.x;
+        s.z=g->folk[k].at.z;
     }
     return s;
 }

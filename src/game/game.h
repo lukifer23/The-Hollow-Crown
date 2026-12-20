@@ -7,6 +7,7 @@
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
 #define DT (1.f / 60)
+#define TALK_RANGE 2.65f
 typedef unsigned Color;
 typedef struct {
     float x, z;
@@ -277,6 +278,7 @@ enum {
     LOCK_BACK, HELM, PURL_DEN, POST_STAMP,
     SEAL_BACK, SCHOOL_ROLL, CHANNEL_FORK, SPAN_UP,
     FOLDING_BENCH,
+    EDA, JORY,
     SITES
 };
 typedef struct {
@@ -293,7 +295,7 @@ void connectRoads(void);
 const Gate *gateAt(int site);
 Point arrival(const Gate *gate);
 bool gateBlocked(int area, float x, float z, float r);
-enum { RESIDENTS = TRACK + 4 };
+enum { RESIDENTS = TRACK + 6 };
 int actorSite(int index);
 int actorIndex(int site);
 enum { MET_AMA = 1, FED_ROWAN = 2, COURIER = 4, GATES = 8 };
@@ -444,6 +446,7 @@ typedef struct {
     Party party;
     struct {
         int mode, question, reader;
+        bool glassGift;
     } stories;
     int naming, letter, nickname, respond;
     Appearance previous;
@@ -491,6 +494,7 @@ typedef struct {
 extern const Landmark landmarks[];
 extern const int nlandmarks;
 int nearbyPlace(const Game *g);
+int sharedPlace(const Game *g);
 void readPlace(Game *g,int id);
 int markedPlace(const Save *p,int row);
 void guideCrossing(const Save *p, Point *to);
@@ -508,6 +512,10 @@ const char *stationName(const Game *g, int site);
 bool onDuty(const Game *g, int site);
 const Task *findResident(int id);
 int townSize(const Save *p);
+int residentAt(const Save *p, int row);
+int visitingSite(const Game *g);
+const Task *visitGoal(const Save *p, int id);
+int residentRow(const Save *p, int site);
 int hammerBeat(int tick);
 void train(Game *g, int skill, int amount);
 void chart(Game *g);

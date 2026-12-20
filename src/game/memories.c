@@ -98,6 +98,20 @@ const Memory memories[PATCHES] = {
       "three hills away.",
       "There was a second mountain under the ice, upside down. I lay on my belly to wave to the "
       "girl on its summit."}},
+    {EDA_BIT,
+     EDA,
+     "Eda",
+     {"Grandad lent me his blue twine. I ran it from the broken wagon to the school, so he could "
+      "find the door without a lamp.",
+      "I'd spent a winter making one clear pane. When the sun came through, it put a window "
+      "on the floor. I stood inside it."}},
+    {JORY_BIT,
+     JORY,
+     "Jory",
+     {"Nell and I sat in our socks. At every bump our teacher counted seven. We always "
+      "called back 'Eight!' We counted her too.",
+      "Eda told me the river had turned to tin. I tapped it with my oar. All that light "
+      "came apart and went back together."}},
 };
 
 int memoryIndex(int site) {
@@ -151,7 +165,7 @@ const Chapter *quiltChapter(const Save *p) {
                                  "coat. Wear it from the Outfits page."};
     static const Chapter done = {0,
                                  {0, -1, "Read the quilt in Friends"},
-                                 "Pip left room for fourteen patches. Sun tea in your Patchwork "
+                                 "Pip left room for sixteen patches. Sun tea in your Patchwork "
                                  "coat will fill your stamina and mana too.",
                                  "Open Friends. Use Up or Down to reach the quilt. A reads a story "
                                  "and X picks which side shows."};
@@ -181,9 +195,31 @@ void openAlbum(Game *g) {
     g->page = ALBUM;
     g->stories.question = patchSide(&g->p, g->stories.reader);
 }
+const char *albumAction(const Game *g) {
+    if (!outside(g->p.area) && g->p.area != LEDGER)
+        return NULL;
+    int id=memories[g->stories.reader].site;
+    if (id==NIM && !(g->p.mill & COUNTED))
+        return "Y   River hint";
+    return id==visitingSite(g) ? "Y   Clear" : "Y   Find";
+}
 static void leaf(Game *g, unsigned h) {
     if (h & B) {
         g->page = BOOK;
+        return;
+    }
+    if ((h & Y) && albumAction(g)) {
+        int id=memories[g->stories.reader].site;
+        if (id==NIM && !(g->p.mill & COUNTED)) {
+            g->page=BOOK;
+            g->bookTab=QUESTS;
+            g->row=Q_LEDGER;
+            g->hint=1;
+            return;
+        }
+        g->pin=visitingSite(g)==id?0:nlandmarks+1+id;
+        g->page=PLAY;
+        note(g,g->pin ? findResident(id)->goal : "Visit cleared");
         return;
     }
     if (h & (LEFT | RIGHT | UP | DOWN)) {
@@ -220,6 +256,10 @@ void storyInput(Game *g, unsigned h) {
     }
     int mode = g->stories.mode;
     if (h & B || (mode == FINISHED_QUILT && h & A)) {
+        if (g->stories.glassGift) {
+            note(g, "A light at the house in the trees");
+            g->stories.glassGift = false;
+        }
         g->stories.mode = 0;
         g->page = PLAY;
         return;
@@ -258,6 +298,8 @@ void storyInput(Game *g, unsigned h) {
     g->stories.mode = QUOTE;
     if (heardStory(p, g->stories.reader, side))
         return;
+    if ((m->bit & GLASS_PAIR) && !(heard(p) & m->bit) && (heard(p) & GLASS_PAIR))
+        g->stories.glassGift = true;
     if (side) {
         if (!(p->nightTales & m->bit))
             p->bySun |= m->bit;

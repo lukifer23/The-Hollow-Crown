@@ -289,6 +289,7 @@ void furnishings(const Game *g) {
         return;
     }
     cottageBoats(g);
+    schoolLight(g, true);
     // On top of the tea cupboard. No new obstacles in the doorway or by the loom.
     if (g->page != KEEPSAKES && (g->p.ledger & KEYSTONE))
         goldenBand(&g->p, (V){3, 2.277f, 1.996f}, .392f, -.20f, false);

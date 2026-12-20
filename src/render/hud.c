@@ -466,6 +466,10 @@ void hud(Game *g) {
             label(177, 444, 0, TEAL, "Y  East cart / 25 min     A  Trade     B  Leave");
         else if (g->dialog == TRADER)
             label(394, 444, 0, TEAL, "A  Trade      B  Leave");
+        else if (sharedPlace(g) >= 0) {
+            label(180, 444, 0, GOLD, "Y  Inspect %s", waymarks[sharedPlace(g)].name);
+            label(533, 444, 0, TEAL, "A  OK");
+        }
         else
             label(533, 444, 0, TEAL, "A  OK");
         break;

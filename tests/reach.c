@@ -1,7 +1,7 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
-#include "game.h"
+#include "pilot.h"
 #include <assert.h>
 
 // Search connected free ground in 50 cm steps. Proximity alone isn't
@@ -53,6 +53,13 @@ static void flood(int area, int startZ) {
     }
     for (int i = 0; i < SITES; i++) {
         if (sites[i].area == area && !reached[i]) {
+            // Preserve half-metre coverage in the central square. For
+            // outlying sites walk there from the start with the live guide.
+            if (area == FIELD && (fabsf(sites[i].x) >= WIDTH / 4 ||
+                                   fabsf(sites[i].z - centerZ) >= WIDTH / 4)) {
+                reachByGuide(i);
+                continue;
+            }
             fprintf(stderr, "No route to %s in area %d\n", sites[i].name, area);
             assert(reached[i]);
         }

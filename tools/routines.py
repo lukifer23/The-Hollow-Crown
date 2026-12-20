@@ -7,7 +7,7 @@ import sys
 
 DAY = 51840
 MINUTE = 36
-KINDS = {"KEEPER", "SMITH", "INNKEEPER", "TRADER", "SHEPHERD", "PIP", "SAGE", "GUARD", "HEALER", "STRANGER"}
+KINDS = {"KEEPER", "SMITH", "INNKEEPER", "TRADER", "SHEPHERD", "PIP", "SAGE", "GUARD", "HEALER", "STRANGER", "EDA", "JORY"}
 
 
 def unique(pairs):
@@ -88,7 +88,7 @@ def compile_routines(data):
     for t,x,z,a,caption,moving,home in rows:
         out.append('    {%d, {%.5ff,%.5ff}, %.7ff, "%s", %d,%d},' %
                    (t,x,z,a,caption,moving,home))
-    out.append("};\nstatic const Plan plans[STRANGER+1] = {")
+    out.append("};\nstatic const Plan plans[SITES] = {")
     for site,(index,size) in tables.items():
         out.append(f"    [{site}] = {{{index},{size}}},")
     out.append("};")

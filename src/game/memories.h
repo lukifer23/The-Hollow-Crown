@@ -1,8 +1,9 @@
 #pragma once
 #include "game.h"
 
+enum { EDA_BIT = 1 << 14, JORY_BIT = 1 << 15, GLASS_PAIR = EDA_BIT | JORY_BIT };
 enum { ASK = 1, QUOTE, FINISHED_QUILT };
-enum { PATCHES = 14, ROW_LENGTH = 7, TO_WEAVE = 5, PIP_BIT = 1 };
+enum { PATCHES = 16, ROW_LENGTH = 8, TO_WEAVE = 5, PIP_BIT = 1 };
 typedef struct {
     int bit, site;
     const char *name;
@@ -16,11 +17,19 @@ bool canWeave(const Save *p);
 const Chapter *quiltChapter(const Save *p);
 bool askForStory(Game *g, int site);
 void openAlbum(Game *g);
+const char *albumAction(const Game *g);
 void storyInput(Game *g, unsigned hit);
 
 static inline int heard(const Save *p) {
     return p->nightTales | p->dawnTales;
 }
+static inline bool schoolGlass(const Save *p) {
+    return (heard(p) & GLASS_PAIR) == GLASS_PAIR;
+}
+const char *familyGreeting(const Game *g, int site);
+const char *windowStory(const Save *p);
+const char *windowSeat(const Save *p, int mark);
+void waitOnSteps(Game *g);
 static inline bool heardStory(const Save *p, int index, int dawn) {
     return (dawn ? p->dawnTales : p->nightTales) & memories[index].bit;
 }

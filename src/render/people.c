@@ -41,11 +41,11 @@ enum Material {
 const Color coats[DYES_COAT] = {0xc1364b, 0x11848b, 0x804dac, 0x2957ac, 0x318056, 0xd66628};
 static const Model *const details[] = {&detail0,  &detail1,  &detail2,  &detail3, &detail4,
                                        &detail5,  &detail6,  &detail7,  &detail8, &detail9,
-                                       &detail10, &detail11, &detail12, &detail13};
+                                       &detail10, &detail11, &detail12, &detail13, &detail14, &detail15};
 _Static_assert(COUNT(details) == RESIDENTS, "a portrait for each resident");
 static const Model *const costumes[] = {&dress0,  &dress1,  &dress2,  &dress3, &dress4,
                                         &dress5,  &dress6,  &dress7,  &dress8, &dress9,
-                                        &dress10, &dress11, &dress12, &dress13};
+                                        &dress10, &dress11, &dress12, &dress13, &dress14, &dress15};
 _Static_assert(COUNT(costumes) == RESIDENTS, "a costume for each resident");
 
 static const Look residents[] = {
@@ -56,6 +56,7 @@ static const Look residents[] = {
     {1, .94f, 0x583034, 0xf3b787, 0xffd374},        {1.09f, .96f, 0x35293a, 0xb77d62, 0x84e6e7},
     {1.014f, 1.041f, 0x45303c, 0x9e553a, 0xcc3c3b}, {1.06f, 1.092f, 0xf5b150, 0xc67d48, 0x9ae3de},
     {.913f, 1.019f, 0x98c9cf, 0x774639, 0xfee474},  {1.034f, 1.11f, 0x30293b, 0xb36c52, 0x66ecdf},
+    {.978f, 1.057f, 0x583034, 0x99523d, 0xffbf58},  {1.029f,1.123f,0xe4d6b2,0x895439,0x71cbd2},
 };
 _Static_assert(COUNT(residents) == RESIDENTS, "a look for every resident");
 const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63,
@@ -177,7 +178,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     if (g->page == TALK && g->dialog == id)
         storytelling(g, &p);
     skeleton(&r, a, feet, angle, p);
-    static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0, 2, 3, 1};
+    static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0, 2, 3, 1, 5, 3};
     if (distance <= 10.f)
         expression(g, r.pose + NECK, a->skin, id, eyeStyle[index]);
     body(&r, &residentsNear, distance > 10.f,
@@ -201,15 +202,17 @@ static V patchPoint(const Joint *cape, float x, float y, float seam) {
 static void patchwork(const Joint *cape, const Save *p) {
     int i = 0;
     for (int r = 0; r < 4; r++) {
-        int width = r == 0 || r == 3 ? 3 : 4;
+        int width = 4;
         for (int c = 0; c < width; c++, i++) {
-            float y = 1.078f - .106f * r, x = .138f * (c - (width - 1) * .5f);
+            float gap = (r == 0 || r == 3 ? .119f : .138f);
+            float y = 1.078f - .106f * r, x = gap * (c - (width - 1) * .5f);
+            float half = .46f * gap;
             bool known = heard(p) & memories[i].bit;
             bool dawn = patchSide(p, i);
             Color high = !known ? 0x689999 : dawn ? 0xffed87 : 0x83fbe5;
             Color low = !known ? 0x364466 : dawn ? 0xf76b35 : 0x3878e9;
-            V a = patchPoint(cape, x - .064f, y, .01f), b = patchPoint(cape, x, y + .05f, .01f),
-              d = patchPoint(cape, x + .064f, y, .01f), e = patchPoint(cape, x, y - .05f, .01f);
+            V a = patchPoint(cape, x - half, y, .01f), b = patchPoint(cape, x, y + .05f, .01f),
+              d = patchPoint(cape, x + half, y, .01f), e = patchPoint(cape, x, y - .05f, .01f);
             tri(a, b, d, high);
             tri(a, d, e, low);
         }

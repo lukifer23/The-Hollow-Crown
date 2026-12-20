@@ -111,7 +111,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 22,
+    FORMAT = 23,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -183,6 +183,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         prev = tag;
         if (slot != 3 && ((tag == 111 && value >= (version < 19 ? Q_VANISHED : version < 20 ? Q_WORKS : version < 21 ? Q_FLEET : QUEST_COUNT)) ||
+                          (version < 23 && tag >= 215 && tag <= 217 && value > 16383) ||
                           (version < 22 && tag >= 233) ||
                           (version < 21 && tag >= 232) ||
                           (version < 20 && tag >= 230) ||

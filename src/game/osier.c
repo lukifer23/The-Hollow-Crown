@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 
 typedef struct {
     int kind;
@@ -132,6 +132,8 @@ const Chapter *towpathChapter(const Save *p) {
 }
 
 const char *inscription(const Save *p, int mark) {
+    if (mark == SHAREHOUSE && (heard(p) & GLASS_PAIR))
+        return windowStory(p);
     if ((p->works & MILL_FLOW) && mark == SPLIT_MILL)
         return p->works & GANNET_FLOW ?
             "The wheel turns. A brass pipe runs under the road toward Gannet Farm. Fresh starblooms open there each morning." :
@@ -155,6 +157,8 @@ const char *inscription(const Save *p, int mark) {
 }
 
 const char *wayAction(const Save *p, int mark) {
+    if (windowSeat(p, mark))
+        return windowSeat(p, mark);
     if (mark == LINTEL && (p->towpath & ROAD_PASS))
         return "X   Cart to town   /   25 min";
     if (mark == LINTEL && ready(p) && !roadOpen(p))

@@ -14,10 +14,11 @@ SPEAKERS = {
     "river": ("orla", "nim"),
     "hunt": ("veil",),
     "snow": ("yara",),
+    "visitors": ("glazier", "ferryman"),
 }
 # Approximate time for each speaker's first emphasis, in 30 fps frames.
 PEAK = dict(pip=26, vico=41, marn=27, bellkeeper=49, talla=37, ivi=42, una=48, len=45,
-            fen=32, ama=23, orla=32, nim=40, veil=58, yara=40)
+            fen=32, ama=23, orla=32, nim=40, veil=58, yara=40, glazier=31, ferryman=37)
 
 
 def write_route(route, names, moments, file, index):

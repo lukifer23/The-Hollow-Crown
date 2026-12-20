@@ -300,7 +300,7 @@ void scene(Game *g) {
             continue;
         if (i == PARADE_DRUM)
             continue;
-        if (i >= WICK || i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
+        if ((i >= WICK && i <= FOLDING_BENCH) || i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
             i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {
             if (g->page == PLAY && !g->parade.active && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 2.7f)

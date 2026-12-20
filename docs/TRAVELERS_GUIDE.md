@@ -164,6 +164,18 @@ In the move guide, step through the moves with the arrows. L1 and R1 turn the vi
 ![Practicing Sunfall](shots/sunfall.png)
 ![Drawing the bow](shots/draw.png)
 
+## Blue Twine
+
+At the house in Willowwood, look behind the school for a bright cord with little flags. Follow it to the blue wagon. You can also start at the river by the ruins of Osier. Jory, one of the seven children on the register, still walks to school.
+
+* Find Eda by the school at first light. She takes her work to the wagon in the morning and visits the root with the little lamp before coming home. Look for Jory at the Osier landing at dawn, on the school steps late in the morning and by the old barge in the afternoon.
+* In Hearthvale press **Select → A → Y** for People. Highlight a name and press **A**. The needle follows a moving person. If Eda or Jory is beside something to read, **A** starts a conversation and **Y** inspects the place. You can get the survey glass this way.
+* From **Select → Left**, use **Up** or **Down** to reach the quilt and press **A**. Choose a speaker and press **Y** for directions. The needle follows the road through other valleys. **Y** again on that square clears the visit. If Nim's stairs are locked, the book offers the river hint instead.
+* Hear one memory from Eda and one from Jory, in either order. Try the school again. **Y** on the reading waits until dusk or dawn. Look for the owl, or go round the house and watch the light change. A copy of their gift waits over the bed if you have a cottage.
+* A patch can hold both memories. **A** turns it, **X** chooses which side to show. Change either of their two patches and look at the glass. You can do this even before you have the coat.
+
+![A new light over the school steps](shots/classSteps.png)
+
 ## A Quilt of Voices
 
 Pip wears great big goggles and starts the day south of the bell. The apprentice wants to sew a coat out of Brindlewick's memories. **Track A Quilt of Voices** in your journal if you want directions.
@@ -171,7 +183,7 @@ Pip wears great big goggles and starts the day south of the bell. The apprentice
 * Tap **X** during a conversation to ask about the long night or the first morning. **L1 + A** goes straight to stories, even at the forge or a shop. At a keyboard use **F + E**. You can gather stories before you meet Pip.
 * Use **Up** and **Down** to pick a question and **A** to ask. The first answer gives you a patch. **A** lets you ask again. Both answers go into your book. A moon means the long night, a sun means the first morning.
 * Listen to Pip and four other people. Try the merchant, the innkeeper, the bellkeeper and the smith. Go back to Pip and choose **Sew a coat from our stories**. You get Patchwork, 25 XP and five points in Crafting. People still have stories after you finish.
-* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the fourteen squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
+* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the sixteen squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
 
 ![Fen's two memories in the storybook](shots/quilt.png)
 

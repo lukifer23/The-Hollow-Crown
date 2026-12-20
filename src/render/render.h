@@ -56,6 +56,10 @@ static inline bool fittingRoom(const Game *g) {
 }
 void surveyCamera(const Game *g);
 void tippet(const Game *g);
+void schoolLight(const Game *g, bool cottage);
+void glassStar(V a, V b, V up, int sides, float gleam, bool fine);
+void cartLine(int i, int j);
+void schoolJoinery(const Waymark *m, float y, bool small);
 void towpathLights(const Game *g);
 void fishingScene(const Game *g);
 void fishingHud(Game *g);

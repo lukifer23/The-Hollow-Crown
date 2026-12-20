@@ -121,7 +121,8 @@ const Task *goal(const Game *g) {
     }
     if (trail>=0 && outside(g->p.area))
         return fieldVisit(g,trail);
-    if(g->pin>nlandmarks && g->p.area==FIELD) return findResident(g->pin-nlandmarks-1);
+    int visit=visitingSite(g);
+    if(visit>=0) return visitGoal(&g->p,visit);
     if (g->pin && outside(g->p.area))
         return &pinned;
     return questStep(g, g->p.tracked);
@@ -501,7 +502,7 @@ void journalInput(Game *g, Cmd c) {
         }
         if (g->p.area==FIELD && (h&Y)) {
             g->peopleChart=!g->peopleChart;
-            g->row=g->peopleChart && g->pin>nlandmarks ? g->pin-nlandmarks-1 : 0;
+            g->row=g->peopleChart && g->pin>nlandmarks ? residentRow(&g->p,g->pin-nlandmarks-1) : 0;
             return;
         }
         if (g->p.area==FIELD && g->peopleChart) {
@@ -511,9 +512,10 @@ void journalInput(Game *g, Cmd c) {
                 g->peopleChart=false;
                 g->row=0;
             } else if (h&A) {
-                g->pin=nlandmarks+1+g->row;
+                int id=residentAt(&g->p,g->row);
+                g->pin=nlandmarks+1+id;
                 g->page=PLAY;
-                note(g,findResident(g->row)->goal);
+                note(g,findResident(id)->goal);
             }
             return;
         }

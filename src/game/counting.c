@@ -91,16 +91,20 @@ const char *countHours(Game *g, int id) {
             return "Water pounds against the landing. An old miller's mark points downstream.";
         if (!(p->mill & COUNTED))
             return sites[id].line;
-        if (!(p->ledger & KEYSTONE))
-            trackQuest(g, Q_LEDGER);
+        int guest = visitingSite(g) == NIM ? g->pin : 0;
+        if (!guest && !(p->ledger & KEYSTONE))
+            leadQuest(g, Q_LEDGER);
         enter(g, LEDGER, 0, -9.74f);
+        g->pin=guest;
         note(g, "The Counting House   /   Underdeep");
         return NULL;
     }
     if (id == TIDE_STAIR) {
-        if ((p->ledger & KEYSTONE) && p->tracked == Q_LEDGER && !completed(p, Q_BELL))
+        int guest = visitingSite(g)>=0 ? g->pin : 0;
+        if (!guest && (p->ledger & KEYSTONE) && p->tracked == Q_LEDGER && !completed(p, Q_BELL))
             trackQuest(g, Q_BELL);
         enter(g, BELLWATER, .02f, 58.28f);
+        g->pin=guest;
         p->yaw = g->face = -PI * .5f;
         return NULL;
     }
@@ -121,7 +125,8 @@ const char *countHours(Game *g, int id) {
             return "The emperor set every clock to midnight. We kept counting. Take the north "
                    "ferry and see what our city saved.";
         p->ledger |= MET_NIM;
-        trackQuest(g, Q_LEDGER);
+        if (visitingSite(g) != NIM)
+            trackQuest(g, Q_LEDGER);
         g->save = 1;
         if (weight(p, 0) == 2 && weight(p, 1) == 3)
             return "You've counted them already! Two iron. Three glass. Use the dial in the centre "

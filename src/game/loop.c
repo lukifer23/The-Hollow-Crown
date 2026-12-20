@@ -152,12 +152,20 @@ static void menu(Game *g, Cmd c) {
         storyInput(g, h);
         return;
     }
+    if (g->page == WAYSIDE && (h & Y) && !(h & B) && windowSeat(&g->p, g->inspected)) {
+        waitOnSteps(g);
+        return;
+    }
     if (g->page == WAYSIDE && (h & Y) && !(h & B) && millEntrance(&g->p,g->inspected)) {
         downMill(g);
         return;
     }
     if (g->page == WAYSIDE && (h & X) && !(h & B)) {
         wayInput(g);
+        return;
+    }
+    if (g->page == TALK && (h & Y) && !(h & B) && sharedPlace(g) >= 0) {
+        readPlace(g, sharedPlace(g));
         return;
     }
     if (g->page == TALK && g->dialog == HEALER && (h & Y) && !(h & B) && g->p.hillside) {
@@ -530,9 +538,13 @@ void step(Game *g, Cmd c) {
     int previousArea = p->area;
     if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {
         lowerBow(g);
-        if(g->pin==nlandmarks+1+g->target) g->pin=0;
+        // A visit is still intentional during the greeting. Let leadQuest
+        // see it before clearing it, or a first meeting can steal the book.
+        int visit = nlandmarks + 1 + g->target;
         if (!((c.held | c.hit) & L) || !askForStory(g, g->target))
             interact(g, g->target);
+        if (g->pin == visit)
+            g->pin = 0;
     } else if ((c.hit & A) && !g->wild.progress && !descending) {
         int place=nearbyPlace(g);
         if(place>=0) readPlace(g,place);

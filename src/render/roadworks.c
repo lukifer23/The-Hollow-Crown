@@ -236,6 +236,8 @@ void roadworks(const Waymark *m, float y, bool small) {
     case SITE_CABIN:
     case SITE_BARN:
         eaves(m, y, small);
+        if (m == waymarks + SHAREHOUSE)
+            schoolJoinery(m, y, small);
         break;
     case SITE_TOWER:
         relay(x, y, z, small);

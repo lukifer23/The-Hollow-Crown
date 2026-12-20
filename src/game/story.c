@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 const Weapon gear[] = {{SWORD, 19, 3, "Sunsteel", 0, 0},
                        {BOW, 14, 16, "Ash bow", .99f, 1.35f},
                        {STAFF, 24, 12, "Spark staff", 1.642f, 1.34f},
@@ -18,12 +18,12 @@ int damage(Game *g, int id) {
 }
 int nearest(Game *g) {
     Save p = g->p;
-    float best = 2.65;
+    float best = TALK_RANGE;
     int id = -1;
     // A chosen resident can stand closer to an object than the player's
     // shoulder. Give the explicit visit priority until A actually reaches it.
-    int visit=g->pin-nlandmarks-1;
-    if(p.area==FIELD && (unsigned)visit<=STRANGER) {
+    int visit=visitingSite(g);
+    if(visit>=0 && p.area==sites[visit].area) {
         Site s=liveSite(g,visit);
         if(dist(s.x-p.x,s.z-p.z)<best && visibleSite(g,p.x,p.z,visit)) return visit;
     }
@@ -89,9 +89,9 @@ void interact(Game *g, int i) {
         const Gate *other = gateAt(gate->other);
         Point pt = arrival(other);
         int area = sites[other->site].area;
-        int animal = fieldPin(g)>=0?g->pin:0;
+        int trail = fieldPin(g)>=0 || visitingSite(g)>=0 ? g->pin:0;
         enter(g, area, pt.x, pt.z);
-        g->pin=animal;
+        g->pin=trail;
         g->face = p->yaw = atan2f(other->dx, other->dz);
         if (area == BLACKROOT && !p->secondFire)
             suggestQuest(g, Q_ROOTS);
@@ -139,6 +139,10 @@ void interact(Game *g, int i) {
             return;
     }
     switch (i) {
+    case EDA:
+    case JORY:
+        line = familyGreeting(g, i);
+        break;
     case PARADE_DRUM:
         playbill(g);
         return;

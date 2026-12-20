@@ -77,7 +77,7 @@ static void checkStorybook(void) {
         for (int k = 0; k < 2; k++)
             assert(strlen(m->story[k]) < sizeof g.msg);
     }
-    assert(all == 16383);
+    assert(all == 65535);
     for (int i = 0; i < RESIDENTS; i++)
         assert(memoryIndex(actorSite(i)) >= 0);
     for (int i = 0; i <= all; i++) {
@@ -99,7 +99,7 @@ static void checkStorybook(void) {
             assert(k >= 0 && !(memories[k].bit & i));
         }
     }
-    puts("PASS 14 voices, 28 memories, 16384 selections, no duplicate rewards");
+    puts("PASS 16 voices, 32 memories, 65536 selections, no duplicate rewards");
 }
 
 void quiltWalk(void) {
@@ -187,7 +187,6 @@ void quiltWalk(void) {
     mark("album");
     rest(60);
     press(UP);
-    press(RIGHT);
     assert(g.stories.reader == memoryIndex(GUARD));
     mark("tune");
     rest(66);

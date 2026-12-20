@@ -195,3 +195,36 @@ void beforeGuide(bool after) {
     resumeTrip();
     assert(!g.p.hillside && !g.p.nightlight && g.p.tracked==old);
 }
+
+// Authentic v22 banks from 1590755. Compare the entire payload in Python.
+// In a fresh process try both new People routes, then put the book down.
+void beforeWest(bool after) {
+    init(&g);
+    assert(g.slotState[0]==SLOT_READY);
+    cmd((Cmd){.hit=A,.held=A});
+    assert(g.page==PLAY && valid(&g.p) && (g.p.nightTales|g.p.dawnTales|g.p.bySun)<16384);
+    if (!after) {
+        assert(writeSave(0,&g.p));
+        return;
+    }
+    int story=g.p.tracked;
+    if(g.p.woven) {
+        assert(g.p.xp==1149 && g.p.gold==191 && g.p.skyInk==2);
+        assert(g.p.firstFire && g.p.secondFire && g.p.ledger&KEYSTONE);
+        assert((finishedStories(&g.p)&((1u<<18)-1))==((1u<<18)-1));
+    }
+    assert(g.p.area==FIELD);
+    for(int i=0;i<2;i++){
+        press(SELECT);
+        press(A);
+        press(Y);
+        assert(g.page==MAP && g.peopleChart);
+        int id=i?EDA:JORY;
+        for(int n=0;n<townSize(&g.p)&&residentAt(&g.p,g.row)!=id;n++) press(DOWN);
+        assert(g.row==residentRow(&g.p,id));
+        press(A);
+        assert(g.page==PLAY && goal(&g)->site==id && g.p.tracked==story);
+        Point next;
+        assert(waypoint(&g,&next) && isfinite(next.x) && isfinite(next.z));
+    }
+}

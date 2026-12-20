@@ -19,6 +19,8 @@ const char *stationName(const Game *g, int id) {
         [KEEPER] = "By the bell",   [INNKEEPER] = "The Copper Kettle",
         [SAGE] = "Clockmaker hill", [HEALER] = "Pear tree yard",
         [TRADER] = "Market cross",  [STRANGER] = "Veil's hollow"};
+    if (id == EDA || id == JORY)
+        return g->folk[actorIndex(id)].station;
     if ((unsigned)id > STRANGER)
         return NULL;
     return g->folk[id].station ? g->folk[id].station : work[id];
@@ -68,8 +70,9 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
         const Stop *last = findStop(plan, n->moment);
         if (last != stop || last->moving) {
             int next = (n->moment + 1) % DAY_TICKS;
-            if (g->y < 1.92f && range(p, n->at) < 2.41f * 2.41f &&
-                (last->moving || findStop(plan, next)->moving))
+            // Hold the whole interaction radius while the player turns.
+            if (g->y < 1.92f && range(p, n->at) < TALK_RANGE * TALK_RANGE &&
+                (last->moving || findStop(plan, next)->moving) && visibleSite(g, p->x, p->z, id))
                 next = n->moment;
             if (now != next) {
                 now = next;
@@ -106,13 +109,59 @@ const Task *findResident(int id) {
                                   {0, SAGE, "Find Una"},       {0, GUARD, "Find Fen"},
                                   {0, HEALER, "Find Ivi"},     {0, STRANGER, "Find Veil"}};
     _Static_assert(COUNT(visits) == STRANGER + 1, "Add a name for each villager");
-    return visits + id;
+    static const Task remote[] = {{0, AMA, "Find Ama"},
+                                  {0, ORLA, "Find Orla"},
+                                  {0, NIM, "Find Nim"},
+                                  {0, YARA, "Find Yara"},
+                                  {0, EDA, "Find Eda in Willowwood"},
+                                  {0, JORY, "Find Jory by the river"}};
+    for (int i = 0; i < COUNT(remote); i++)
+        if (remote[i].site == id)
+            return remote + i;
+    return (unsigned)id <= STRANGER ? visits + id : NULL;
 }
 
-int townSize(const Save *p) {
+static int villageCount(const Save *p) {
     // Keep Veil's hollow secret until the first visit.
     for (int i = 0; i < nlandmarks; ++i)
         if (landmarks[i].site == STRANGER && visibleMark(p, i))
             return STRANGER + 1;
     return STRANGER;
+}
+
+// Map rows are not site IDs. Veil's hidden row can appear between
+// visits to the same field worker. The pin keeps the original site.
+int townSize(const Save *p) {
+    return villageCount(p) + 2;
+}
+int residentAt(const Save *p, int row) {
+    int n = villageCount(p);
+    return row < n ? row : row == n ? EDA : JORY;
+}
+int residentRow(const Save *p, int site) {
+    for (int i = 0; i < townSize(p); ++i)
+        if (residentAt(p, i) == site)
+            return i;
+    return 0;
+}
+
+int visitingSite(const Game *g) {
+    if (g->pin <= nlandmarks)
+        return -1;
+    int id = g->pin - nlandmarks - 1;
+    return actorIndex(id) >= 0 ? id : -1;
+}
+
+// The Counting House has three disconnected landings. Route visitors
+// via the return ferry before sending them across the central square.
+const Task *visitGoal(const Save *p, int id) {
+    if (p->area == LEDGER) {
+        const Task *back = ledgerGoal(p, Q_QUILT);
+        return id == NIM && back->site == TIDE_STAIR ? findResident(id) : back;
+    }
+    if (id == NIM) {
+        static const Task door = {0, TIDE_DOOR, "Under the falls"};
+        return p->area == BELLWATER ? &door : roadTo(p->area, BELLWATER);
+    }
+    return sites[id].area == p->area ? findResident(id) : roadTo(p->area, sites[id].area);
 }

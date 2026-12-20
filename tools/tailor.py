@@ -69,7 +69,7 @@ def noses():
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(14):
+    for i in range(16):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -189,6 +189,28 @@ def outfits():
                         u=i*pi/5
                         return (.164*cos(u)-.12,1.01+.241*sin(u),.213+j*.018)
                     m.stem("RIBS","BRASS" if j==1 else "POUCH",ring(k),ring(k+1),.023,.022,4)
+        if i==14:
+            # Indigo head scarf, copper hair stick and a glazier's half-apron.
+            m.profile("NECK",["WOOL","COLLAR","WOOL","DEEP"],10,
+                      (1.718,.302,.28,0,-.047),(1.816,.351,.34,0,-.044),
+                      (1.876,.342,.345),(2.019,.234,.246,.082,-.043),
+                      (2.079,.053,.081,.21,-.091),caps="t")
+            m.profile("NECK","HAIR",8,(1.48,.17,.168,-.074,-.304),
+                      (1.717,.262,.231,-.118,-.312),(1.903,.12,.124,-.139,-.387),caps="bt")
+            m.stem("NECK","BRASS",(-.427,1.662,-.299),(.194,1.92,-.353),.035,.016,5,"bt")
+            m.profile("RIBS","LEATHER",9,(.596,.312,.244,0,.027),(.827,.3,.244,0,.027),
+                      (.946,.256,.219,0,.026))
+            m.stem("RIBS","COLLAR",(-.235,.63,.196),(.235,.63,.196),.029,.027,5,"bt")
+        if i==15:
+            # Rolled sou'wester with a sloping brim, folded reed collar and white beard.
+            m.profile("NECK",["DEEP","TRIM","WOOL","WOOL"],11,
+                      (1.779,.436,.392,0,-.058),(1.844,.443,.406,0,-.028),
+                      (1.895,.322,.316),(2.016,.289,.269,-.041,0),
+                      (2.062,.212,.185,-.106,0),caps="bt")
+            m.profile("NECK","HAIR",9,(1.122,.084,.065,0,.278),(1.302,.216,.171,0,.192),
+                      (1.479,.253,.134,0,.148),(1.551,.202,.113,0,.094),caps="b")
+            m.profile("RIBS",["DEEP","COLLAR","DEEP"],10,(1.13,.259,.214),
+                      (1.202,.365,.291),(1.304,.316,.249),(1.362,.221,.191))
         yield m
 
 

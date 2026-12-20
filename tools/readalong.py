@@ -10,6 +10,14 @@ RESTS = {"homestead": {
     "sevenSails": 4, "grandmother": 6, "paperSun": 3, "paperMoth": 3,
     "paperSwan": 3, "sendOff": 2, "boatString": 5, "orrin": 4,
     "talla": 4, "tracks": 3, "echo": 3, "reward": 4, "homeTreat": 2, "playAgain": 3
+}, "visitors": {
+    "apprentice": 5, "twoStories": 2, "pipsNight": 5,
+    "marketVoice": 5, "oneQuestion": 2, "vicosNight": 5, "millPatch": 3,
+    "millVoice": 5, "atOrla": 2, "orlasNight": 5, "farPatch": 4,
+    "glazier": 5, "blueTwine": 5, "clearGlass": 5, "oarsman": 3,
+    "ferryman": 6, "allAboard": 6, "silverRiver": 5, "sunCatcher": 5,
+    "twoChoices": 4, "wheelRim": 3, "schoolNight": 3, "westRanks": 4, "thanks": 6, "pocket": 5,
+    "westernCoat": 3, "westThread": 3, "westAlbum": 4
 }, "naturalist": {
     "gannet": 4, "meridian": 4, "blueRail": 4, "gooseBook": 6, "ibexBook": 6,
     "owlBook": 6, "pearTree": 6, "crumbs": 5, "paperGoose": 5, "paperOwl": 5,

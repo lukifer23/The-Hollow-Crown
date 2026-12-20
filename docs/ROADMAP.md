@@ -4,8 +4,8 @@ Hearthvale now has a continuous walking circuit through farms and the Greywater 
 
 * Keep the Fox-first, Nell-last journey playable. Recheck quest blockers, turn-ins and story consistency as part of each expansion. Include an alternate path through the new places and a partly finished save. Track what was learned, who knows it, what the map shows, which rewards have been paid and what survives a reload.
 * The detour route crosses every original arch and tests both cancellations. Keep measuring preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge, high landings and dives. Continue the format 16 regression across new releases.
-* Talla, Fen, Len and Pip have walking routes, and the People page tracks live services. The first weather fronts affect light, sound and fishing. The geese, ibex and owls have habitats in the fields, on the ridge and in Willowwood. Next bring residents along those roads. Protect the distinction between a place on the map and a person on the move.
-* The school register leads to Veil's family, a river craft and a playable keepsake at home. The first hillside picture lights Tor's window. Reed and Cinder look toward unfamiliar species. Give the new locations a place in the lives of the families behind those stories. Keep Wick's model of the Drowned March as a clue for later.
+* Talla, Fen, Len, Pip, Eda and Jory have walking routes, and the People page tracks live services. The first weather fronts affect light, sound and fishing. The geese, ibex and owls have habitats in the fields, on the ridge and in Willowwood. Eda and Jory share a school in the woods. Next explore what happened to the teacher and the second classroom. Protect the distinction between a place on the map and a person on the move.
+* The school register leads to Veil's family, a river craft and a playable keepsake at home. The first hillside picture lights Tor's window. Reed and Cinder look toward unfamiliar species. Keep the seven names, the landing, the cart and both river choices consistent as that story continues. Keep Wick's model of the Drowned March as a clue for later.
 
 ## Building Avarra
 
