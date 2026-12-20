@@ -212,7 +212,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the two configured Tekkos (0.61 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-061) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the three configured Tekkos (0.61, 0.30 and 0.63)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-061) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -269,6 +269,8 @@ Hearthvale spans 504 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+The [third Tekko running 0.63](docs/VALIDATION.md#physical-063) averaged 46.58 fps through the first adventure and 43.67 fps through the chimes quest at 480×360. Both reached the first frame in under 3.3 seconds. The slowest gameplay frame took 69 ms, including 62 ms for a save. Peak process memory was 43.1 MiB.
 
 On the [original Tekko at 480×360](docs/VALIDATION.md#physical-061) the 0.61 village run took 18.29 ms median and 36.34 ms p95 per gameplay frame. Sparring took 18.16 ms and 36.19 ms. Both controller replays verified progress after reloading from the card. Peak process memory was 40.8 MiB. The [0.60 results](docs/VALIDATION.md#physical-060) include the kettle crab trip and riding.
 

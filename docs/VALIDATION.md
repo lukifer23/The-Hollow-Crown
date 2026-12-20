@@ -1501,3 +1501,20 @@ Desktop RTX 2050 at 480×360, CPUs 0 and 2 with GPU sync. The release checks wer
 | [adventure](../benchmarks/desktop/0.63-adventure-480.csv.gz) | 2,384 | 0.315 | 1.393 | 1.544 | 2.133 | 0.386 / 1.446 / 2.313 / 2.313 | 162,380 | 0.130 |
 
 The kite route averaged 4,867 actor triangles per gameplay frame compared with 4,812 on 0.61.1. Both reached 57,151 total triangles and 39 calls. The record hunt reached 44,759 triangles and 57 calls, the tower adventure 46,661 and 45.
+
+## Physical 0.63
+
+20 December · Third GA36-MB A23. This unit had the three-game launcher and no Crown application or user data. The full 0.63 game (SHA-256 `ccdb560440ef22463a602fb824dcf3483a6d6bc6e1c31f5cdcb65d59c42c6925` for the executable) passed all 54 file checks. Ran the bell story in staging and the chimes adventure after promotion, each with the supervisor, 480×360, 640×480 HUD and a disposable card profile. Both verified their rewards after reload. The first reached 180 XP and 61 coins. The second reached 65 XP. Times in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [story](../benchmarks/tekko/0.63-story-480.csv.gz) play | 2,384 | 18.170 | 36.236 | 36.991 | 69.094 | 3289.43 | 44,120 | 62.441 |
+| story menu | 205 | 18.165 | 36.239 | 36.501 | 37.629 |  | | |
+| story transition | 71 | 18.195 | 36.275 | 41.118 | 41.118 |  | | |
+| [score](../benchmarks/tekko/0.63-score-480.csv.gz) play | 1,476 | 18.213 | 36.264 | 37.007 | 50.609 | 3061.15 | 42,232 | 14.953 |
+| score menu | 347 | 18.259 | 36.292 | 36.999 | 37.132 |  | | |
+| score transition | 41 | 18.324 | 36.238 | 40.081 | 40.081 |  | | |
+
+Gameplay averaged 46.58 fps on story and 43.67 on score. Both traces include frames that missed half refresh. The slowest story frame (1625) included a 62.441 ms save. On score, frame 1015 had 17.404 ms of drawing and 32.330 ms in swap. The first landscape warmups took 218.64 / 197.87 / 106.02 ms for horizon, village and surveys on story, then 196.24 / 192.39 / 106.00 ms on score. Each run built 25 terrain cells. The slowest cell uploads were 2.153 and 1.948 ms. This is a different device and workload from the 0.61 comparisons.
+
+The supervised menu self-check passed before and after activation, including selecting the new tile and resolving all four native Doom commands. Verified the running menu, fallback files, standalone manifest, Lumenwild manifest, Barrelwing executable and cartridge checksums. The ordinary save directory was still absent. Removed only our temporary files, synchronized and closed the port. These are scripted on-device checks. They do not exercise physical buttons, free play, Rowan's new legs or Rime's new flight poses.
