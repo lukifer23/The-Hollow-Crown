@@ -560,6 +560,8 @@ int main(int argc, char **argv) {
         returnWalk(true);
     else if (!strcmp(argv[2], "before_garland") || !strcmp(argv[2], "after_garland"))
         beforeGarland(!strcmp(argv[2], "after_garland"));
+    else if (!strcmp(argv[2], "before_dye") || !strcmp(argv[2], "after_dye"))
+        beforeDye(!strcmp(argv[2], "after_dye"));
     else if (!strcmp(argv[2], "before_glass") || !strcmp(argv[2], "after_glass"))
         beforeGlass(argv[2][0]=='a');
     else if (!strcmp(argv[2], "before_west") || !strcmp(argv[2], "after_west"))

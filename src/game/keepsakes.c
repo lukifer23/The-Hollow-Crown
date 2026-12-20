@@ -120,6 +120,10 @@ void keepsakeInput(Game *g, Cmd c) {
         g->sound = RUSTLE;
         return;
     }
+    if ((c.hit & Y) && g->row == FOX_SEAL) {
+        turnWing(g);
+        return;
+    }
     int d = !!(c.hit & (RIGHT | DOWN)) - !!(c.hit & (LEFT | UP));
     if (d && turnPage(g, d)) {
         g->sound = RUSTLE;

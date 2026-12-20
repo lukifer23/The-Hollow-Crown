@@ -282,3 +282,41 @@ void beforeGlass(bool after) {
     }
     checkDirections(&g);
 }
+
+// Format 25 can only identify the last picture on the letterbox. Preserve
+// exactly the note this traveler could read before upgrading.
+void beforeDye(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit = A, .held = A});
+    assert(g.page == PLAY && valid(&g.p) && !g.p.otherWing);
+    if (!after) {
+        assert(writeSave(0, &g.p));
+        return;
+    }
+    if (g.p.xp == 49) {
+        assert(g.p.garland == FAMILY_RING && !g.p.skyInk && !wingInk(&g.p));
+        assert(!kept(&g.p, FOX_SEAL) && !completed(&g.p, Q_PETALS));
+        return;
+    }
+    int xp = g.p.xp, tracked = g.p.tracked;
+    if (xp == 1234)
+        assert(g.p.garland == FAMILY_RING && g.p.gold == 191 &&
+               completed(&g.p, Q_WINDOW) && g.p.woven);
+    else
+        assert(xp == 105 && g.p.gold == 34);
+    assert(g.p.skyInk == 2 && wingInk(&g.p) == 2 && completed(&g.p, Q_PETALS));
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    press(Y);
+    for (int i = 0; i < KEEPS && g.row != FOX_SEAL; ++i)
+        press(RIGHT);
+    assert(g.page == KEEPSAKES && g.row == FOX_SEAL);
+    press(Y);
+    assert(wingInk(&g.p) == 1 && !strcmp(keepsakeStory(&g), foxAnswer(2)));
+    Save saved;
+    assert(load(g.slot, &saved) == SLOT_READY && saved.otherWing && saved.skyInk == 2);
+    assert(saved.xp == xp && saved.tracked == tracked && saved.gold == g.p.gold);
+    assert(saved.wreath == g.p.wreath && finishedStories(&saved) == finishedStories(&g.p));
+}

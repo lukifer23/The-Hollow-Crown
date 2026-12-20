@@ -98,7 +98,7 @@ void letterPanel(const Game *g) {
     rect(0, 0, 640, 480, INK, 164);
     panel(18, 22, 604, 436);
     label(-320, 34, 1, GOLD, "A Letter to Yesterday");
-    int ink = g->p.skyInk;
+    int ink = wingInk(&g->p);
     label(-320, 83, 0, ink ? TEAL : CREAM, "%s",
           ink ? "Delivered   /   Quest complete" : "Dear Fox, here's what I saw when the sun rose.");
     for (int j = 0; j < 2; j++) {
@@ -109,11 +109,13 @@ void letterPanel(const Game *g) {
         rect(x - 5, 316, 266, 48, chosen ? SELECTED : 0x162339, 255);
         label(-(x + 128), 327, 0, chosen ? CREAM : MUTED, "%s",
               j ? "The greenwood" : "The rose mountains");
-        if (g->p.skyInk == j + 1)
+        if (ink == j + 1)
             icon(x + 5, 326, 22, I_CHECK, tint);
     }
-    label(-320, 372, 0, TEAL, "%s", ink ? "The check marks your current wing color."
-                                        : "You can send a new picture later.");
+    label(-320, 372, 0, TEAL, "%s",
+          !ink ? "Send one picture. Unlock both wing colors."
+          : g->p.skyInk == 1 ? "Fox kept the mountains. The check marks your wings."
+                             : "Fox kept the greenwood. The check marks your wings.");
     label(-320, 413, 0, CREAM, "Left / Right   Choose      A   %s      B   Leave",
           !ink ? "Send" : ink == 1 + g->row ? "Read reply" : "Change color");
 }

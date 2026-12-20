@@ -74,3 +74,9 @@ To review call placement, draw the animal, open its page and press X. Listen for
 `content/procession.json` contains the walk through three existing stops. In a path, use `[x,z]` for a shoulder or `["south_lane",8,6]` for a stretch of painted road. The numbered road nodes are inclusive and can run backwards. The two paths must meet exactly at the hawk. The beech stop stays outside the playable ring. Keep the approach clear for a rider.
 
 `tools/procession.py` builds two tables of normalized distance. It rejects unknown lanes, gaps, tight reversals and legs over 255 m. `tests/procession.py` also checks that changing the order of independent lanes leaves the result identical. Replay wedding on foot and odyssey on Rowan after editing either file. The unit run checks both lanes with a 0.58 m clearance probe and every edge of the circle. Recheck the six-hour circuit and pace when changing distances.
+
+## New controller routes
+
+Add a lowercase route name on its own line in [tests/routes.txt](../tests/routes.txt), a dispatcher case in tests/adventure.c and a reload assertion in src/platform/replay.c. Give each route named moments with `mark` for the tour viewer. `tests/run.sh` and `tools/trace.sh` allocate a fresh profile for each run. The same list drives recording, benchmarks and the package manifest. The adventure uses two processes. Visor inserts a real camera change into Inscribe. These two exceptions are handled separately.
+
+Run `./build.sh trace` then `python3 tools/tour.py --route score --out build/score` after a desktop build. A complete tour verifies the reload. `./build.sh check-routes` checks every route in a new rendered process. Selecting individual frames only runs to the last requested frame. Use a measured route with `ROUTE=score WIDTHS=480 ./build.sh benchmark` before adding handheld measurements.

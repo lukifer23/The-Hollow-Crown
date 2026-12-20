@@ -75,11 +75,17 @@ sh /home/player/hollow-crown-preview/launch.sh odyssey
 sh /home/player/hollow-crown-preview/launch.sh visitors
 # 0.44 and later
 sh /home/player/hollow-crown-preview/launch.sh lark
+# 0.48 and later
+sh /home/player/hollow-crown-preview/launch.sh score
+sh /home/player/hollow-crown-preview/launch.sh market
+sh /home/player/hollow-crown-preview/launch.sh hunt
 # 0.46 and later
 sh /home/player/hollow-crown-preview/launch.sh wedding
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
+
+As of 0.48, `launch.sh` accepts any [named route](../tests/routes.txt) present in the verified manifest. It also accepts `verify` for the adventure and `visor` for the first-person variant. Start with score (two records and three phrases) and glide (one saved reply and both wing colors). Check that both return to the menu with the replay verified. Upgrading a real slot writes format 26. Rollback to 0.47 or older needs the matching older data.
 
 Wedding runs 5,900 frames in 0.46. Follow Mallow south, wait for her to stop, reload at the reeds and halfway round the tree, check the flower on the map and hear Jory's reply. Expect 49 XP, no coins and no bell progress on Continue. By hand, try a detour on each leg and stop for two seconds with three blooms open.
 

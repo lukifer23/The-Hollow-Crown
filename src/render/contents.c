@@ -7,16 +7,30 @@ static const char *outcome(const Save *p, int id) {
         return "A cottage of your own";
     case Q_LAMP:
         return "The flood lantern burns again";
+    case Q_SCORE:
+        return "The bell can call dawn or night";
+    case Q_ROAD:
+        return "Fen taught you Long stride";
     case Q_RIDE:
-        return "Hold Up outside to call Rowan";
+        return "Rowan answers your whistle";
+    case Q_WILD:
+        return "Ivi taught you Soft step";
+    case Q_RIVER:
+        return "A stair behind the falls";
     case Q_LEDGER:
         return "Five windows in the crown";
     case Q_RIME:
         return "Rime heard the gong";
     case Q_FEN:
         return "Captain Clack offers a rematch";
+    case Q_SIGNALS:
+        return "The bow is now Kingfisher";
+    case Q_QUILT:
+        return "Pip made you the Patchwork coat";
+    case Q_ROOTS:
+        return "Wick lent you Leafwing";
     case Q_PETALS:
-        return p->skyInk == 1 ? "Fox wrote back   /   Pink wings"
+        return wingInk(p) == 1 ? "Fox wrote back   /   Pink wings"
                               : "Fox wrote back   /   Green wings";
     default:
         return chapter(p, id)->task.goal;

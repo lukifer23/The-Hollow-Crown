@@ -407,7 +407,7 @@ static void threeKeepsakes(int a, int b, int c) {
         t.row = i / 2;
         t.save = 0;
         step(&t, (Cmd){.hit = A});
-        assert(t.page == TALK && p->skyInk == 1 + i / 2 && p->xp == 140);
+        assert(t.page == TALK && p->skyInk == 1 && wingInk(p) == 1 + i / 2 && p->xp == 140);
         assert(strstr(t.msg, foxAnswer(p->skyInk)) &&
                !strcmp(questStory(&t, Q_PETALS), foxAnswer(p->skyInk)));
         assert(!!t.save == !(i % 2) && !!strstr(t.msg, "kept") == !!(i % 2));

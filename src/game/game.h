@@ -303,6 +303,7 @@ typedef struct {
 extern const Site sites[SITES];
 typedef struct {
     int site, other, dx, dz;
+    const char *hint;
 } Gate;
 void connectRoads(void);
 const Gate *gateAt(int site);
@@ -541,6 +542,8 @@ const char *forestVisit(Game *g, int site);
 void slideLeaf(Game *g, Cmd c);
 void writeLetter(Game *g,Cmd c);
 const char *foxAnswer(int ink);
+int wingInk(const Save *p);
+void turnWing(Game *g);
 const char *firstLightStory(const Save *p);
 enum { GOLD_BAND, SNOW_SEAL, LEAF_SEAL, FOX_SEAL, KEEPS };
 bool kept(const Save *p, int kind);

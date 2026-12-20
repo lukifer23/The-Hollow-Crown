@@ -21,8 +21,17 @@ for name, im in views.items():
         assert sum(r>110 and r>g*1.32 and b<g for r,g,b in zip(left,left,left))>1050, 'bridge missing'
 print('PASS rendered bell investigation, bridge, guardian, choice and homecoming')
 
-views=capture(("listen","echoes","evening","morning"), route="build/score.txt",
-              index="build/score-points.txt")
+views=capture(("oneRecord","otherRecord","listen","echoes","evening","morning"),
+              route="build/score.txt", index="build/score-points.txt", verify=True)
+# The translucent paper shows the stream underneath. Compare foreground
+# strokes while the record list changes to directions for the other wing.
+def changed_ink(rect):
+    a,b = (views[name].crop(rect).convert("L").tobytes() for name in ("oneRecord","otherRecord"))
+    assert sum(v > 150 for v in a) > 750 and sum(v > 150 for v in b) > 750
+    return sum(abs(i-j) > 48 for i,j in zip(a,b))
+
+assert changed_ink((50,186,580,303)) == 0
+assert changed_ink((50,318,580,395)) > 1800
 assert views["listen"].tobytes() != views["echoes"].tobytes()
 for name, sounding in (("listen", 1), ("echoes", 0)):
     for index,x in enumerate((177,251,325,396)):
@@ -257,7 +266,8 @@ def amber(name):
 assert amber("crumb")>amber("dark")+1100
 print("PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at 320")
 
-glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard","foxStitch","foxComplete","nextJourney"),
+glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard","foxStitch","foxComplete","nextJourney",
+               "roseLetter","roseThread"),
               width=320, route="build/glide.txt",index="build/glide-points.txt",verify=True)
 sunlit=lambda r,g,b:r>205 and g>168 and b<148
 for name,bounds,fn,minimum in (
@@ -277,7 +287,10 @@ for name,bounds,fn,minimum in (
 assert pixels_in(glide["foxComplete"],(52,184,249,218), lambda r,g,b:g>180 and b>138 and g>r*1.25) > 320
 assert pixels_in(glide["foxStitch"],(18,319,212,349),lambda r,g,b:g>180 and b>138 and g>r*1.25)>185
 assert glide["foxComplete"].tobytes() != glide["nextJourney"].tobytes()
-print("PASS petal, mantle past canopy, grips, lily, two postcards, envelope and dyed wings at 320")
+assert glide["roseLetter"].crop((307,151,585,341)).tobytes()==glide["roseThread"].crop((307,151,585,341)).tobytes()
+assert pixels_in(glide["roseLetter"],(301,355,493,381),lambda r,g,b:g>180 and r<145 and b>125)>400
+assert pixels_in(glide["roseThread"],(301,355,493,381),lambda r,g,b:r>202 and g<190 and b>130)>400
+print("PASS petal, mantle, lily, two postcards, same saved reply and different wing dyes at 320")
 
 def check_landscapes(frames, detour=False):
     evictions=cancelled=0

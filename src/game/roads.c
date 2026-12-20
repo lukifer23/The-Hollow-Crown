@@ -3,9 +3,24 @@
 // Each threshold owns its orientation. The paired end defines the arrival,
 // including facing, so a road can bend while it is out of view.
 static const Gate gates[] = {
-    {WEST_ROAD, WIND_BACK, 1, 0},    {WIND_BACK, WEST_ROAD, -1, 0},  {EAST_ROAD, FALLS_BACK, -1, 0},
-    {FOREST_ROAD, MOSS_ARCH, -1, 0}, {MOSS_ARCH, FOREST_ROAD, 1, 0}, {FALLS_BACK, EAST_ROAD, 1, 0},
-    {NORTH_ARCH, SOUTH_ARCH, 0, -1}, {SOUTH_ARCH, NORTH_ARCH, 0, 1},
+    {WEST_ROAD, WIND_BACK, 1, 0,
+     "Follow the west road out of Brindlewick. At the red apple arch, press A for Windmere."},
+    {WIND_BACK, WEST_ROAD, -1, 0,
+     "Go east from the orchard. Press A under the bell arch to return to Brindlewick."},
+    {EAST_ROAD, FALLS_BACK, -1, 0,
+     "Follow the east road out of Brindlewick. Press A under the blue falls arch for Bellwater."},
+    {FOREST_ROAD, MOSS_ARCH, -1, 0,
+     "Follow the east road across Bellwater and up the hill. Press A at the green leaf "
+     "arch for Blackroot."},
+    {MOSS_ARCH, FOREST_ROAD, 1, 0,
+     "Take the west road past Wick. Press A at the mossy arch to return to Bellwater."},
+    {FALLS_BACK, EAST_ROAD, 1, 0,
+     "Go west from Bellwater Falls. Press A under the bell arch for Brindlewick."},
+    {NORTH_ARCH, SOUTH_ARCH, 0, -1,
+     "Follow the orchard path north to Heron Rise. Press A at the mountain arch for the White "
+     "Spine."},
+    {SOUTH_ARCH, NORTH_ARCH, 0, 1,
+     "Go south round either side of Mirror Lake. Press A under the apple arch for Windmere."},
 };
 static const Gate *bySite[SITES];
 static const Gate *first[AREAS][AREAS];

@@ -162,4 +162,6 @@ void runVillage(void) {
     go(1.96f, 39);
     look(-9, 42, .125f);
     mark("wilds");
+    resumeTrip();
+    assert(g.page == PLAY && g.p.catches == 1 && g.p.fish == 1);
 }

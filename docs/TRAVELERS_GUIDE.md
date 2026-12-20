@@ -151,6 +151,22 @@ If you've spent the flowers on cooking or given one to a pet, track **The Lamp a
 
 ![Waiting for flowers with Marn](shots/freeRest.png)
 
+### A Song for the Mountain
+
+Turn west at the well under the watchtower to reach Singing Rill. Cross the stones and look to the left of the dry wheel for **Cinder's height chart**. The east door at the well leads to the Lantern Archive. Look along the south wall near the entrance for **the last page of a log**. You can read either one first. The locks protect the hall beyond the well. Both records are on your side of those locks.
+
+![One record found, one still to read](shots/oneRecord.png)
+
+Show both to Una. She’ll tell you what the marks mean. Take the song to Pip, then try the hooks beside the village bell. Repeat each phrase with the arrows. **Y** shows the tune. If you leave, the bell remembers the phrases you finished.
+
+### The Last Patrol
+
+Look for the copper chest on the north bank, west of Veil. Take the note to Veil. The thread goes back to Fen after you've quieted the millstone imp by the chest and the glasswing east along the bank. Both count even before you find the note. If Fen is out on patrol, use **Select → A → Y** in Hearthvale to see the People page.
+
+### Five Hours of Dawn
+
+Once you've helped Orla at Bellwater and counted down at the falls, look for the door behind the water. Meet Nim in the square and try the west or east ferry. Read the two weights in your journal. **A** adds one to the bell on that landing. Four goes back to one. Aim for five hours in all, with glass one ahead of iron. Ride back and use the dial in the central square. Once you've balanced the hours, take the north ferry.
+
 ### A game on the way to the bridge
 
 Find a little bird with turning wings, two cups of tea and a book tied with a blue ribbon. Check the hands of the people along the road. Try watching from four or five steps away. Walk closer and they'll turn to greet you.
@@ -463,8 +479,9 @@ Wick lends you a **Leafwing** when you bring him news of all four windows. Look 
 * Walk onto the open petals. With aim assist on, tap **Up** to turn your traveler and camera toward the petal. With it off, turn to face the floating petal. Hold **Y** and push forward. Keep holding as the mantle opens.
 * The petals work in any order. Dismount first if you're riding Rowan. The arrow stays with the lily you're using until you leave that lane or collect its petal. Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
 * Missed one? Let go of **Y** to land or tap **B** to drop faster. A lily can lift you as many times as you like. If you run out of height above an obstacle, you land on the last safe patch.
-* At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Your first reply is worth 25 XP. Send a new picture any time to change your wings.
-* Did Fox keep your picture? **That means you finished the story.** The check shows your current wing color. Press **A** there to read the reply for free, or pick the other picture to change color. Press **X** at the reply to choose your next quest. You keep all three petals. The journal shows Fox's exact words. In **Skills → Y**, flip the envelope over to see the seal. Only the most recent reply is kept.
+* At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Fox writes back once and you earn 25 XP. Both wing colors unlock.
+* Did Fox keep your picture? **That means you finished the story.** The check shows your current wing color. Press **A** there to read the reply for free, or pick the other picture to change color. Press **X** at the reply to choose your next quest. You keep all three petals. The journal shows Fox's exact words. You can change colors anywhere. Open **Select**, go right twice to **Skills** and press **Y**. Turn to Fox's envelope with **Left / Right**. **Y** switches the color. **L1 / R1** turn the letter over to see the seal.
+* Starting with 0.48, Fox keeps the first drawing. Older saves keep the last reply visible before the update. Changing your wings leaves the letter, the story and the XP alone.
 * On a completed journal entry, **X** shows the next open quest. Read it, then **X** again to follow it, or **B** to explore on your own. To get back to Brindlewick from Blackroot, go west through the moss arch and continue west across Bellwater.
 
 ![Looking downhill after tapping Up on a wind lily](shots/lineUp.png)

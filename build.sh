@@ -12,7 +12,7 @@ target=${1:-desktop}
 case "$target" in
  tekko|package|emulate)
  [[ -x "$ZIG" || -x "$(command -v "$ZIG" || true)" ]] && [[ -f "$SDL_HEADERS/SDL.h" && -f "$SDL_ARM" ]] || { echo 'Set ZIG (0.14.1), SDL_HEADERS and TEKKO_SDK to ARM SDL2 library directory';exit 2; };;
- desktop|debug|benchmark|test|capture|tour|endurance|check-visibility) pkg-config --exists sdl2 || { echo 'Need pkg-config and SDL2 development headers'; exit 2; };;
+ desktop|debug|benchmark|test|capture|tour|endurance|check-visibility|check-routes) pkg-config --exists sdl2 || { echo 'Need pkg-config and SDL2 development headers'; exit 2; };;
 esac
 # A second terminal can request a build while tests are running. Share
 # only complete assets, object files and replays between invocations.

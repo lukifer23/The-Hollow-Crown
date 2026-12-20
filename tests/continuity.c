@@ -34,7 +34,13 @@ void checkDirections(const Game *here) {
         trackQuest(&view, id);
         const Task *task = questStep(&view, id);
         assert(questTitle(id)[0] && task && task->goal[0]);
-        assert(questStory(&view, id)[0] && hintFor(&view, id)[0]);
+        const char *hint = hintFor(&view, id);
+        assert(questStory(&view, id)[0] && hint[0]);
+        const Gate *gate = gateAt(task->site);
+        if (gate) {
+            assert(!strcmp(hint, gate->hint));
+            assert(strstr(hint, "ress A"));
+        }
         if (task->site >= 0 && (task->site >= SITES || sites[task->site].area != p->area)) {
             fprintf(stderr, "%s in %s gives an off-map target: %s (%d)\n", questTitle(id),
                     places[p->area].name, task->goal, task->site);
@@ -100,6 +106,13 @@ static void orrin(void) {
         assert(s.p.gold == (eligible ? 35 : 0));
         assert(s.p.xp == ((mask & 1) ? 0 : 5) + (eligible ? 40 : 0));
         assert(!completed(&s.p, Q_BELL));
+        if ((p.flags & HATCH) && !eligible) {
+            assert(strstr(s.msg, "Cinder"));
+            if (p.flags & ARMED) {
+                const char *left = p.flags & PRINTS ? "hound" : "tracks";
+                assert(strstr(s.msg, left) && strstr(questStory(&s, Q_BELL), left));
+            }
+        }
         if (eligible)
             assert(goal(&s)->site == COTTAGE);
         else if (!(mask & 2))
@@ -251,7 +264,7 @@ static void foxSideTrip(void) {
             }
         }
     }
-    puts("PASS 18 other stories with and without pins through Fox's petals, both replies and map");
+    puts("PASS other stories with and without pins through Fox's petals, both replies and map");
 }
 
 // The register itself identifies the town, even if the mill came first.
@@ -296,6 +309,8 @@ static void patrolOrder(void) {
         assert(strstr(t.msg,"Veil") && !t.p.xp);
         interact(&t,STRANGER);
         assert((t.p.tales&LETTER) && t.p.xp==10);
+        interact(&t, STRANGER);
+        assert(t.p.xp == 10 && strstr(t.msg, threats == 3 ? "Fen" : threats & 1 ? "glasswing" : "millstone"));
         interact(&t,GUARD);
         if (threats != 3) {
             assert(strstr(t.msg,(threats&1)?"glasswing":"millstone") && t.p.xp==10);
@@ -309,7 +324,58 @@ static void patrolOrder(void) {
     puts("PASS patrol chest, Veil, four threat orders and Fen's thread");
 }
 
+// Read either record before meeting the scholar. Revisiting the wrong
+// room, Pip or the hooks must point to the one thing still missing.
+static void bothRecords(void) {
+    for (int first = 1; first <= 2; ++first) {
+        Game t = {.p = {.hp = 100, .z = -10, .flags = OPEN, .tracked = Q_SCORE}};
+        bool log = first == 1;
+        t.p.area = log ? ARCHIVE : RILL;
+        t.p.x = log ? 4.4f : -5.61f;
+        t.p.z = log ? -10 : 10.3f;
+        interact(&t, log ? MEMORY : TALLY);
+        assert(t.p.histories == first && !t.p.tales && valid(&t.p));
+        const char *other = log ? "Singing Rill" : "Lantern Archive";
+        assert(strstr(hintFor(&t, Q_SCORE), other));
+        t.p.area = HUSH;
+        t.p.x = log ? 6.89f : -6.89f;
+        t.p.z = 0;
+        assert(goal(&t)->site == (log ? WATER_WAY : LIGHT_WAY));
+        assert(strstr(hintFor(&t, Q_SCORE), other));
+        t.p.area = FIELD;
+        assert(goal(&t)->site == TOWER);
+        interact(&t, SAGE);
+        assert(strstr(t.msg, other) && !t.p.xp);
+        interact(&t, PIP);
+        assert(strstr(t.msg, "Una") && !t.p.xp);
+        t.p.area = log ? RILL : ARCHIVE;
+        t.p.x = log ? -5.61f : 4.4f;
+        t.p.z = log ? 10.3f : -10;
+        assert(goal(&t)->site == (log ? TALLY : MEMORY));
+        interact(&t, goal(&t)->site);
+        assert(t.p.histories == 3 && !t.p.tales && !t.p.xp);
+        t.p.area = FIELD;
+        t.p.x = -3;
+        t.p.z = -2;
+        interact(&t, CHIMES);
+        assert(strstr(t.msg, "Una"));
+        interact(&t, PIP);
+        assert(strstr(t.msg, "Una") && !t.p.xp);
+        interact(&t, SAGE);
+        interact(&t, SAGE);
+        assert(strstr(t.msg, "Pip") && t.p.xp == 15);
+        interact(&t, CHIMES);
+        assert(strstr(t.msg, "Pip") && t.p.tales == SCORE);
+        interact(&t, PIP);
+        interact(&t, PIP);
+        assert(strstr(t.msg, "pipes") && t.p.xp == 25 && t.p.tales == (SCORE | PIPES));
+        assert(goal(&t)->site == CHIMES && valid(&t.p));
+    }
+    puts("PASS both record orders, wrong wing, early chimes, Pip and Una referrals");
+}
+
 void consistencyChecks(void) {
+    bothRecords();
     patrolOrder();
     beforeTheMilestone();
     orrin();

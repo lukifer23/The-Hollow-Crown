@@ -49,6 +49,10 @@ const Chapter *ledgerChapter(const Save *p) {
         return riverChapter(p);
     if (!(p->ledger & MET_NIM))
         return count;
+    // Either ferry can be the first one. Give a visitor who took the east
+    // crossing the local problem before pointing at the return boat.
+    if (p->area == LEDGER && p->x > 7 && weight(p, 1) != 3)
+        return count + 2;
     if (weight(p, 0) != 2)
         return count + 1;
     if (weight(p, 1) != 3)

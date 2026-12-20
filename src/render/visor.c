@@ -237,12 +237,9 @@ static void wingGrip(const Game *g, Rig *sleeves) {
              g->p.lanterns == EVERY_DOOR ? 0xffec9a : 0x89ffe5);
         V outside = addV(tip, (V){sign * .47f, .127f, -.044f});
         V back = addV(tip, (V){sign * .231f, -.207f, .216f});
-        tri(tip, outside, back,
-            g->p.skyInk == 1   ? 0xcd4977
-            : g->p.skyInk == 2 ? 0x48b453
-                               : 0x199385);
-        tri(tip, back, addV(tip, (V){sign * .411f, -.266f, .166f}),
-            g->p.skyInk == 1 ? 0xffafab : 0x9ed944);
+        int ink = wingInk(&g->p);
+        tri(tip, outside, back, ink == 1 ? 0xcd4977 : ink == 2 ? 0x48b453 : 0x199385);
+        tri(tip, back, addV(tip, (V){sign * .411f, -.266f, .166f}), ink == 1 ? 0xffafab : 0x9ed944);
         hand(sleeves, &stick, i, false, -1);
     }
 }

@@ -963,3 +963,23 @@ Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Millisec
 | [postmark](../benchmarks/tekko/0.46-postmark-480.csv.gz) play | 5,406 | 18.175 | 36.256 | 36.987 | 47.031 | 2732.86 | 36,100 | 17.834 |
 | postmark menu | 394 | 18.202 | 36.289 | 37.074 | 37.141 |  | | |
 | postmark transition | 74 | 18.300 | 47.328 | 52.889 | 52.889 |  | | |
+
+## 0.48 · The Letter Fox Kept
+
+20 December · Linux x86_64. `./build.sh test` produced 505 PASS records including sanitizers, storage failures and graphics. ARMv7 QEMU produced 193. The visibility pass compared 53 frames with full geometry. All 39 packaged traces ran in separate desktop processes and verified the saved result after 222,470 frames in total. This includes the village, lamp, market, hunt, score, ride and wild routes that had lacked a packaged reload check. The 0.47 to 0.48 package update reused 31 identical traces and passed local reconstruction and overwrite protection.
+
+* Read versions 1–25 and wrote 26. Retried the last four format 25 journeys from 306fd28 including both picture colors and the twenty-story Odyssey. Those saves only record the last color sent. Older overwritten replies cannot be recovered. A first delivery, a new wing color, the original words and a single XP award now survive another restart.
+* Checked either wing of the tower first, the reminders from Una and Pip, both landings, Veil's thread and the early nest. Reviewed the [single record](shots/oneRecord.png), the [reply after recoloring](shots/roseLetter.png), Fox's letterbox and the return pin at 640×480. The comparison for hints now checks the journal lettering. The stream continues to move behind the translucent page.
+* These runs used the HP RTX 2050, offscreen SDL, CPUs 0 and 2, GPU synchronization and disposable storage. Times are milliseconds. Handheld measurements are listed separately.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [score](../benchmarks/desktop/0.48-score-480.csv.gz) play | 1,476 | 0.266 | 0.462 | 0.563 | 2.030 | 125.34 | 147,392 | 0.172 |
+| score menu | 347 | 0.197 | 0.248 | 0.431 | 1.016 |  | | |
+| score transition | 41 | 0.317 | 0.498 | 0.552 | 0.552 |  | | |
+| [glide](../benchmarks/desktop/0.48-glide-480.csv.gz) play | 5,398 | 0.232 | 0.311 | 0.433 | 2.206 | 104.08 | 151,036 | 0.114 |
+| glide menu | 495 | 0.206 | 0.261 | 0.331 | 0.479 |  | | |
+| glide transition | 63 | 0.252 | 0.512 | 0.965 | 0.965 |  | | |
+| [river](../benchmarks/desktop/0.48-river-480.csv.gz) play | 2,118 | 0.236 | 0.401 | 0.459 | 2.103 | 108.87 | 147,616 | 0.080 |
+| river menu | 430 | 0.195 | 0.283 | 0.412 | 0.994 |  | | |
+| river transition | 66 | 0.271 | 0.453 | 0.550 | 0.550 |  | | |

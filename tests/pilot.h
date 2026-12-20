@@ -27,6 +27,7 @@ void beforeGuide(bool after);
 void beforeWest(bool after);
 void beforeGlass(bool after);
 void beforeGarland(bool after);
+void beforeDye(bool after);
 void beforeSails(bool after);
 void fromTowpath(bool after);
 void osierChecks(void);

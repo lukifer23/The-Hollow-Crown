@@ -245,7 +245,14 @@ void keepsakePanel(const Game *g) {
     paragraph(keepsakeStory(g), 306, 190, 286, CREAM);
     rect(306, 347, 287, 2, GOLD, 131);
     int id = keepsakeLead(g);
-    label(306, 365, 0, TEAL, "%s", questTitle(id));
+    if (k == FOX_SEAL) {
+        int color = wingInk(p);
+        Color dye = color == 1 ? 0xff9fbc : 0x74f0ca;
+        icon(302, 358, 25, I_LEAF, dye);
+        label(335, 358, 0, dye, "%s", color == 1 ? "Pink wings" : "Green wings");
+        label(306, 385, 0, CREAM, "Y   Change wing color");
+    } else
+        label(306, 365, 0, TEAL, "%s", questTitle(id));
     label(306, 412, 0, CREAM,
           completed(p, id) ? "A   Read story     B   Back" : "A   Read hint     B   Back");
     int n = keepsakes(p);

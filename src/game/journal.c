@@ -136,12 +136,16 @@ const char *hintFor(const Game *g, int quest) {
         const Chapter *last = chapter(p, quest);
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
     }
+    const Task *q = questStep(g, quest);
+    const Gate *gate = gateAt(q->site);
+    if (gate)
+        return gate->hint;
     if (p->area == SCHOOLROOM || (p->area == FIELD && quest == Q_WINDOW))
         return classHint(p,quest);
     if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))
         return worksHint(p,quest);
     if(p->area==FIELD) {
-        int id=questStep(g,quest)->site;
+        int id = q->site;
         if(!onDuty(g,id)) {
             if (quest == Q_QUILT)
                 return canWeave(p) ? "Follow Pip's arrow or use the People page. Hold L1 and tap A, then pick the third line to sew the coat."
@@ -163,61 +167,58 @@ const char *hintFor(const Game *g, int quest) {
                "look for a door facing south.";
     if (quest == Q_FEN && (p->area == TRAINING || p->area == FIELD))
         return watchChapter(p)->hint;
-    if (p->area == LEDGER)
-        return quest == Q_LEDGER ? ledgerChapter(p)->hint
-                                 : "Ride a ferry to the central square and take the south walkway "
-                                   "up to Bellwater.";
+    if (p->area == LEDGER) {
+        if (q->site == IRON_DOCK || q->site == GLASS_DOCK || q->site == SKY_DOCK)
+            return "Press A by the ferry on this landing to ride back to the central square.";
+        if (q->site == TIDE_STAIR)
+            return "Take the south walkway up to Bellwater.";
+        if (q->site == WEST_BELL)
+            return "You are on the iron landing. Press A by the bell to add a weight. After four "
+                   "it goes back to one. You need two.";
+        if (q->site == EAST_BELL)
+            return "You are on the glass landing. Press A by the bell until it has three weights.";
+        if (q->site == DIADEM)
+            return "Walk north from the ferry. Look for a band of gold in the tower.";
+        return ledgerChapter(p)->hint;
+    }
     if (quest == Q_PETALS && p->area == BLACKROOT && p->secondFire)
         return petalChapter(p)->hint;
-    if ((quest == Q_ROOTS || quest == Q_PETALS) && outside(p->area))
-        return p->area == BLACKROOT   ? forestChapter(p)->hint
-               : p->area == BELLWATER ? "Cross the bridge to the east. Walk uphill on the wide "
-                                        "path to the arch with the green lanterns."
-               : p->area == WINDMERE  ? "Follow the east road through Brindlewick. The forest lies "
-                                        "just beyond Bellwater."
-               : p->area == SPINE
-                   ? "Take the south pass down to Windmere, then follow the road east."
-                   : "Take the east road through Bellwater. At the far end of the bridge keep "
-                     "going east.";
-    if (p->area == BLACKROOT)
-        return "The moss arch on the western edge leads to Bellwater. Cross the river there to get "
-               "home.";
-    if (quest == Q_SIGNALS && outside(p->area) && p->area != SPINE)
+    if ((quest == Q_ROOTS || quest == Q_PETALS) && p->area == BLACKROOT)
+        return forestChapter(p)->hint;
+    if (quest == Q_SIGNALS && outside(p->area))
         return signalChapter(p)->hint;
-    if ((quest == Q_RIME || quest == Q_SKY) && outside(p->area)) {
-        if (p->area == SPINE)
-            return winterChapter(p)->hint;
-        if (p->area == WINDMERE)
-            return "Follow the orchard path up to Heron Rise. The north gate is just beyond the "
-                   "stone bird.";
-        return "Leave Brindlewick on the west road to Windmere. Take the north gate over Heron "
-               "Rise.";
+    if (quest == Q_RIME && p->area == SPINE)
+        return winterChapter(p)->hint;
+    if (quest == Q_LEDGER && p->area == BELLWATER) {
+        if (q->site == TIDE_DOOR)
+            return "Go upstream to the falls. Walk out onto the landing and press A at the "
+                   "Counting House door to reach Nim and the ferries.";
+        return ledgerChapter(p)->hint;
     }
-    if (p->area == SPINE)
-        return "The south pass leads back to Windmere. Take the path around either side of Mirror "
-               "Lake.";
-    if (quest == Q_LEDGER && outside(p->area))
-        return p->area == BELLWATER ? ledgerChapter(p)->hint
-                                    : "Take the east road from Brindlewick. The oldest door in the "
-                                      "valley lies under the waterfall.";
-    if (quest == Q_RIVER && outside(p->area))
-        return p->area == BELLWATER ? riverChapter(p)->hint
-                                    : "Go east from Brindlewick. Cross the river at Bellwater and "
-                                      "follow the right bank to the mill.";
+    if (quest == Q_RIVER && p->area == BELLWATER)
+        return riverChapter(p)->hint;
     if (quest == Q_WILD && outside(p->area)) {
         if (p->riding && unseenKind(p) < IVI_PAGES)
             return "Ride to the habitat, then press B to dismount. Stand still facing the animal "
                    "and hold L1 or F to draw.";
         return pages(p)->hint;
     }
-    if (quest == Q_RIDE && (p->area == WINDMERE || p->area == FIELD))
-        return p->area == FIELD ? "Take the road west from Brindlewick. Cross the arch at the "
-                                  "valley's edge to reach the orchards."
-                                : chapter(p, quest)->hint;
-    if (p->area == WINDMERE || p->area == BELLWATER)
-        return "Follow the broad road to the stone arch with two golden lanterns. Pass between "
-               "them to return.";
-    const Task *q = questStep(g, quest);
+    if (quest == Q_RIDE && p->area == WINDMERE)
+        return chapter(p, quest)->hint;
+    if (quest == Q_SCORE && p->area >= HUSH && p->area <= ARCHIVE) {
+        if (q->site == TALLY)
+            return "Cross the stones to the far bank. Look left of the wheel for the height marks. "
+                   "You can read them even when the wheel is dry.";
+        if (q->site == MEMORY)
+            return "The log is near the south door, east of the entrance. You can read the last "
+                   "page without turning a mirror.";
+        if (p->histories != 3)
+            return p->histories & 2
+                       ? "At the well take the east door to the Lantern Archive. The log is near "
+                         "the entrance."
+                       : "At the well take the west door to Singing Rill. The height marks are "
+                         "on the far bank.";
+    }
     const Chapter *c = chapter(p, quest);
     if (c && localTask(g, quest)) {
         if (quest != Q_QUILT && q->site == SMITH)
@@ -321,6 +322,12 @@ const char *questStory(const Game *g, int quest) {
                                       "the mountains, the chimneys glow.";
     if (p->flags & HATCH && !(p->flags & HEARD))
         return "Cinder has hatched. Orrin may know why the village bell rang just as a little dragon was waking.";
+    if (p->flags & HATCH && !(p->flags & PRINTS))
+        return "Cinder is awake. What left the glass tracks across the "
+               "north bridge?";
+    if (p->flags & HATCH && !(p->flags & WOOD))
+        return "Cinder is awake. The stone hound still guards the woodland road. I'll make "
+               "the path safe for the village.";
     if (p->flags & HATCH)
         return "The pulse in the egg matched the sound from the hill. There is another note, far "
                "deeper than the first.";

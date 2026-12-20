@@ -104,5 +104,5 @@ static void sail(const Rig *r, const Pose *p, int index, bool starred, int ink) 
 
 void leafMantle(const Rig *r, const Pose *p, const Save *s) {
     for (int i = 0; i < 2; i++)
-        sail(r, p, i, s->lanterns == EVERY_DOOR, s->skyInk);
+        sail(r, p, i, s->lanterns == EVERY_DOOR, wingInk(s));
 }

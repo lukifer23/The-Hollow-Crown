@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.47 · Across the Valley**
+**Preview 0.48 · The Letter Fox Kept**
+
+Fox keeps the picture you sent. You can change your wings anywhere without changing the reply. Open **Select → Skills → Y**, turn to Fox’s envelope and press **Y** again.
+
+![A pink sky for Fox, green wings for the traveler](docs/shots/roseLetter.png)
+
+If you found one of the records under the watchtower, the journal shows which one and sends you to the other wing. The Counting House now helps you with the bell on your own landing, even if you took the east ferry first.
+
+[Reading the reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [The two records](docs/TRAVELERS_GUIDE.md#a-song-for-the-mountain) · [Fixes and tests](docs/VALIDATION.md#048--the-letter-fox-kept)
+
+**Across the Valley · 0.47**
 
 From the Meridian, look past the watchtower. Can you pick out the sails at Gannet Farm? Follow the road back to Brindlewick or open Leafwing and see how far you can fly.
 
@@ -66,7 +76,7 @@ There’s a boat on the back of the crown. Where was it going? Turn the gold in 
 
 ![Rime and Wick's fires in the hollow crown](docs/shots/lightInGold.png)
 
-You can meet Wick before Rime, bring either fire to Nim or recover the empty band first. **Select → Skills → Y** opens your keepsakes after the first find. Fox's last reply is there too. If the journal runs out of open stories, try **X** on a finished page.
+You can meet Wick before Rime, bring either fire to Nim or recover the empty band first. **Select → Skills → Y** opens your keepsakes after the first find. Fox's reply is there too. If the journal runs out of open stories, try **X** on a finished page.
 
 [How to read the carving](docs/TRAVELERS_GUIDE.md#two-fires) · [Fox's folded letter](docs/shots/greenLetter.png) · [The original 18-story route](docs/VALIDATION.md#041--two-fires)
 
@@ -388,13 +398,16 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.47 writes format 25 and loads earlier profiles through format 24. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.48 writes format 26 and loads earlier profiles through format 25. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
+
+All 37 named [controller routes](tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
 
 ```sh
 ./build.sh headless      # build the simulation test runner
 ./build.sh test          # native, sanitizer, virtual pad and image checks
+./build.sh check-routes  # render and verify every packaged command trace
 ./build.sh debug         # build/debug with ASan + UBSan
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
 ./build.sh check-visibility  # compare 53 frames to full terrain submission

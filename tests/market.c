@@ -168,6 +168,7 @@ void marketWalk(void) {
     go(3.7, -8);
     use(TRADER);
     assert(g.shop == SELL && g.page == SHOP);
+    mark("troutSale");
     press(A);
     assert(g.p.gold == 14 && !g.p.fish);
     press(LEFT);
@@ -186,6 +187,7 @@ void marketWalk(void) {
     press(DOWN);
     press(A);
     assert(g.p.cordial == 1 && !g.p.herbs && !g.p.honey);
+    mark("cooking");
     press(B);
     press(SELECT);
     press(RIGHT);
@@ -194,6 +196,7 @@ void marketWalk(void) {
     press(X);
     press(SELECT);
     assert(g.p.quick == NECTAR && g.page == PLAY);
+    mark("packed");
     press(START);
     press(UP);
     press(A);

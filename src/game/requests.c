@@ -30,6 +30,23 @@ static const Chapter song[] = {
      "admit it.",
      "Come back to the chimes whenever you want to wait for first light or watch the stars."},
 };
+// Each find is independent. Both routes use the same tower entrance, but
+// there is no reason to search a room whose record is already in the book.
+static const Chapter findChart = {
+    TWO_RECORDS,
+    {0, TOWER, "Find the height chart"},
+    "The last page says the mountain fell still when the sun went away. Someone drew a line of "
+    "tiny marks under the date.",
+    "Under the watchtower, take the west door to Singing Rill. Cross the stones. Look left of "
+    "the wheel on the far bank."};
+static const Chapter findLog = {
+    TWO_RECORDS,
+    {0, TOWER, "Find the last page"},
+    "Every mark on the wall says Cinder. A little tune runs down the margin. Has anyone else "
+    "heard it?",
+    "Under the watchtower, take the east door to the Lantern Archive. Look east of the entrance "
+    "for the last page of the log."};
+
 static const Chapter patrol[] = {
     {NOTE_FOUND,
      {0, CHEST, "Find the old road chest"},
@@ -138,6 +155,10 @@ const Chapter *chapter(const Save *p, int quest) {
             ++m;
         return m;
     }
+    if (quest == Q_SCORE && p->histories == 1)
+        return &findChart;
+    if (quest == Q_SCORE && p->histories == 2)
+        return &findLog;
     const Chapter *c = quest == Q_SCORE ? song : quest == Q_ROAD ? patrol : NULL;
     if (c) {
         int done = facts(p);
@@ -268,6 +289,21 @@ const char *villageRequest(Game *g, int site) {
         if (site != f->site)
             continue;
         if (p->tales & f->condition) {
+            if (p->tracked == Q_SCORE && !completed(p, Q_SCORE)) {
+                if (site == SAGE && !(p->tales & PIPES))
+                    return "Take our notes to Pip. Four pipes are waiting for a tune! "
+                           "The People page will show you where to go.";
+                if (site == PIP || site == SAGE)
+                    return "The pipes are on the hooks by the bell. Press A there and play back "
+                           "what you hear. Y shows the whole tune.";
+            }
+            if (p->tracked == Q_ROAD && site == STRANGER && !(p->tales & STRIDER))
+                return !(p->cleared & 1) ? "The millstone still guards the old road chest. "
+                                           "Wait for it to strike, then swing."
+                     : !(p->cleared & 2) ? "My last signal is a glasswing now. Try the bow on "
+                                           "the north bank, east of the bridge."
+                                         : "Every knot is a name. Show the thread to Fen. "
+                                           "He'll know the one at the end.";
             const char *road = lostRoadDialogue(g, site);
             return road ? road : f->after;
         }
@@ -290,9 +326,21 @@ const char *villageRequest(Game *g, int site) {
             return f->line;
         }
     }
-    if (site == SAGE && (p->histories || p->tracked == Q_SCORE))
+    if (site == SAGE && (p->histories || p->tracked == Q_SCORE)) {
+        if (p->histories == 1)
+            return "I've seen those marks! Look for the height chart across Singing Rill. "
+                   "Take the west door at the well.";
+        if (p->histories == 2)
+            return "A tune on a height chart? Look in the Lantern Archive. The last page of a log "
+                   "lies just inside the door.";
         return "Each wing under the tower holds a clue. One beside a water wheel. One by the door "
                "to the archive.";
+    }
+    if (site == PIP && p->tracked == Q_SCORE)
+        return p->histories == 3
+                   ? "Two sets of marks! Ask Una what they mean. I'll fit the pipes to the hooks."
+                   : "Those hooks take four pipes. If we had a tune, I could make them sing. "
+                     "Una knows the old signs under the watchtower.";
     if (site == GUARD && p->tracked == Q_ROAD) {
         if (p->tales & LETTER)
             return p->cleared & 1

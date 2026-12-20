@@ -134,7 +134,8 @@ void glideWalk(void) {
     post();
     press(RIGHT);
     press(A);
-    assert(g.page == TALK && g.p.skyInk == 2 && g.p.xp == 105);
+    assert(g.page == TALK && g.p.skyInk == 1 && wingInk(&g.p) == 2 && g.p.xp == 105);
+    assert(strstr(g.msg, foxAnswer(1)) && strstr(g.msg, "Green wings"));
     mark("reply2");
     quiet(50);
     press(A);
@@ -144,8 +145,29 @@ void glideWalk(void) {
     press(A);
     press(A);
     assert(g.page == PLAY && g.p.secondFire && valid(&g.p) && !g.y && !g.gait.gliding);
-    assert(g.p.petals == 7 && g.p.skyInk == 2 && g.p.xp == 105);
+    assert(g.p.petals == 7 && g.p.skyInk == 1 && wingInk(&g.p) == 2 && g.p.xp == 105);
     mark("settled");
+
+    // The fox keeps the rose mountains. The traveler's mantle can change
+    // at home or on the road, with neither a new letter nor a second payout.
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    press(Y);
+    assert(g.page == KEEPSAKES && g.row == LEAF_SEAL);
+    press(RIGHT);
+    assert(g.row == FOX_SEAL && !strcmp(keepsakeStory(&g), foxAnswer(1)));
+    mark("roseLetter");
+    int clock = g.p.clock;
+    press(Y);
+    assert(g.p.skyInk == 1 && wingInk(&g.p) == 1 && g.p.xp == 105);
+    mark("roseThread");
+    press(Y);
+    assert(g.p.clock == clock && !g.pin && g.p.tracked == Q_PETALS);
+    assert(wingInk(&g.p) == 2 && !strcmp(keepsakeStory(&g), foxAnswer(1)));
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
     Point to;
     assert(completed(&g.p, Q_PETALS) && g.p.tracked == Q_PETALS);
     assert(goal(&g)->site == -1 && !waypoint(&g, &to));
@@ -159,7 +181,7 @@ void glideWalk(void) {
     assert(g.page == PLAY && g.p.tracked == Q_BELL && waypoint(&g, &to));
     assert(goal(&g)->site == MOSS_ARCH);
     resumeTrip();
-    assert(g.p.tracked == Q_BELL && g.p.skyInk == 2 && g.p.xp == 105);
+    assert(g.p.tracked == Q_BELL && g.p.skyInk == 1 && wingInk(&g.p) == 2 && g.p.xp == 105);
     mark("wayHome");
 }
 

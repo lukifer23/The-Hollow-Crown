@@ -173,6 +173,12 @@ void interact(Game *g, int i) {
             startRecital(g);
             return;
         }
+        if (p->tales & SCORE)
+            line = "Four empty hooks. Pip has the pipes. Take Una's notes to the apprentice "
+                   "before you play.";
+        else if (p->histories == 3)
+            line = "The little marks on the hooks match both records. Show them to Una, the "
+                   "scholar by the clocks.";
         break;
     case KEEPER: {
         bool first = !(p->flags & HEARD);
@@ -191,6 +197,15 @@ void interact(Game *g, int i) {
             award(g, PAID, 35, 40);
             line = "I buried the clapper myself. So it was Cinder singing through the empty bell! "
                    "Take 35 coins and the cottage south of the forge. Welcome home.";
+        } else if (p->flags & HATCH) {
+            if (!(p->flags & ARMED))
+                line = "Cinder is awake! Ask Talla for weapons. The road north still needs you.";
+            else if (!(p->flags & PRINTS))
+                line = "So the little voice was Cinder! One thing puzzles me. What made those "
+                       "glass tracks just over the north bridge?";
+            else
+                line = "I can hear Cinder singing! Help me make the road safe now. The stone "
+                       "hound still guards the path to the tower.";
         } else if (!(p->flags & ARMED)) {
             if (p->flags & PRINTS)
                 line = "Glass tracks, you say? I buried the clapper myself. What woke the bell? "

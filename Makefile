@@ -219,6 +219,8 @@ package: tekko trace
 	bash tools/package.sh
 endurance: desktop headless build/sanitize
 	python3 tools/endurance.py
+check-routes: desktop trace
+	bash tests/replays.sh
 benchmark: desktop trace
 	bash tools/bench.sh
 capture: desktop trace
@@ -229,4 +231,4 @@ clean:
 	rm -f build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
 	rm -f build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
-.PHONY: check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour
+.PHONY: check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

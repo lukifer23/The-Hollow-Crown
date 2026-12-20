@@ -20,6 +20,22 @@ const char *questRegion(int id) {
     return names[id];
 }
 
+// Marks describe evidence, not a forced order. A record can be read before
+// hearing the story. Do not turn a spent ingredient back into an open task.
+typedef struct {
+    const char *name;
+    bool done;
+} Entry;
+
+static void milestones(const Entry steps[4]) {
+    for (int i = 0; i < 4; ++i) {
+        int x = 53 + i * 133;
+        bool yes = steps[i].done;
+        icon(x, 323, 26, yes ? I_CHECK : I_BOOK, yes ? GOLD : MUTED);
+        label(x + 34, 325, 0, yes ? TEAL : MUTED, "%s", steps[i].name);
+    }
+}
+
 static void quests(Game *g) {
     Save *p = &g->p;
     int slot = journalRow(p, g->row);
@@ -53,6 +69,36 @@ static void quests(Game *g) {
     } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_BELL) {
+        int f = p->flags;
+        milestones((Entry[]){{"Gear", f & ARMED}, {"Tracks", f & PRINTS},
+                             {"Hound", f & WOOD}, {"Nest", f & HATCH}});
+        const char *status = (f & DEED) ? "Home at last" : (f & PAID) ? "Cottage key"
+                           : (f & HEARD) ? "Orrin's news" : "A bell at dawn";
+        label(55, 366, 0, MUTED, "%s    /    Y   Read a hint", status);
+    } else if (g->row == Q_LAMP) {
+        int f = p->flags;
+        milestones((Entry[]){{"Len", f & FAVOR}, {"Reed", f & REED},
+                             {"2 blooms", p->herbs >= 2 || (f & BEACON)}, {"Lamp", f & BEACON}});
+        if (done)
+            label(55, 366, 0, MUTED, "The bell heals you    /    Y   Read a hint");
+        else
+            label(55, 366, 0, MUTED, "Blooms in pack    %d    /    Y   Read a hint", p->herbs);
+    } else if (g->row == Q_SCORE) {
+        milestones((Entry[]){{"Chart", p->histories & 2}, {"Log", p->histories & 1},
+                             {"Una", p->tales & SCORE}, {"Pip", p->tales & PIPES}});
+        label(55, 366, 0, MUTED, "%d of %d phrases played    /    Y   Read a hint", p->melody,
+              VERSES);
+    } else if (g->row == Q_ROAD) {
+        milestones((Entry[]){{"Chest", p->flags & FOUND}, {"Veil", p->tales & LETTER},
+                             {"Imp", p->cleared & 1}, {"Moth", p->cleared & 2}});
+        label(55, 366, 0, MUTED, "%s    /    Y   Read a hint",
+              done ? "Long stride learned" : "Fen's missing patrol");
+    } else if (g->row == Q_LEDGER && (p->mill & COUNTED)) {
+        milestones((Entry[]){{"Nim", p->ledger & MET_NIM}, {"Iron", weight(p, 0) == 2},
+                             {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
+        label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
+              weight(p, 0), weight(p, 1));
     } else if (g->row==Q_GARLAND) {
         static const char *const steps[]={"Mallow","Map","Tree","Jory"};
         const int progress[]={SEEK_HAWK,SEEK_BEECH,VOWS_ALIGHT,FAMILY_RING};
@@ -73,24 +119,13 @@ static void quests(Game *g) {
         }
         label(56,366,0,MUTED,"%d of 3 rings joined    /    Y   Read a hint",litRings(p));
     } else if (g->row == Q_FLEET) {
-        const bool filled = afloat(p);
-        const bool have[] = {p->fleet & NELL_PLAN, filled || p->glass, filled || p->honey, filled};
-        const char *const parts[] = {"Book","Glass","Comb","Boats"};
-        for (int i = 0; i < 4; ++i) {
-            int x = 53 + i * 133;
-            icon(x, 323, 27, have[i] ? I_CHECK : I_LAMP, have[i] ? GOLD : MUTED);
-            label(x + 34, 325, 0, have[i] ? TEAL : MUTED, "%s", parts[i]);
-        }
+        bool filled = afloat(p);
+        milestones((Entry[]){{"Book", p->fleet & NELL_PLAN}, {"Glass", filled || p->glass},
+                             {"Comb", filled || p->honey}, {"Boats", filled}});
         label(56,366,0,MUTED,"%s   /   Y   Read a hint",filled ? "Seven afloat" : "Use supplies in your pack");
     } else if (g->row == Q_WORKS) {
-        static const int goals[] = {RAIN_RUNNING,POST_DELIVERED,ROLL_READ,MILL_FLOW};
-        static const char *names[] = {"Water","Post","Roll","Flow"};
-        for(int i=0; i<4; i++) {
-            int x=53+i*133;
-            bool yes=p->works&goals[i];
-            icon(x,323,27,yes ? I_CHECK : I_BOOK,yes ? GOLD : MUTED);
-            label(x+34,325,0,yes ? TEAL : MUTED,"%s",names[i]);
-        }
+        milestones((Entry[]){{"Water", p->works & RAIN_RUNNING}, {"Post", p->works & POST_DELIVERED},
+                             {"Roll", p->works & ROLL_READ}, {"Flow", p->works & MILL_FLOW}});
         label(56,366,0,MUTED,"%s   /   Y   Read a hint",p->works&PURL_FREE ? "Purl is free" : "Tracks by the lock");
     } else if (g->row == Q_VANISHED) {
         static const char *const clues[] = {"Name","Glass","Water","Tower"};

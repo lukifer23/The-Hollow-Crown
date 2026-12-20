@@ -34,6 +34,7 @@ static void stairs(void) {
 void restoreHours(void) {
     int xp=g.p.xp;
     assert(goal(&g)->site == TIDE_DOOR);
+    assert(strstr(hintFor(&g, Q_LEDGER), "Counting House door"));
     go(-1, 58.28f);
     look(0, 61, .061f);
     mark("platform");
@@ -63,9 +64,11 @@ void restoreHours(void) {
     go(10.97f, 0);
     look(12.45f, 0, .02f);
     mark("glass");
+    assert(goal(&g)->site == EAST_BELL && strstr(hintFor(&g, Q_LEDGER), "glass landing"));
     use(EAST_BELL);
     use(EAST_BELL);
     assert(weight(&g.p, 1) == 3);
+    assert(goal(&g)->site == GLASS_DOCK && strstr(hintFor(&g, Q_LEDGER), "central square"));
     go(9, 0);
     sail(GLASS_DOCK, NULL);
     press(START);
@@ -78,9 +81,11 @@ void restoreHours(void) {
     go(-3.83f, 0);
     sail(WEST_DOCK, "goldboat");
     go(-10.926f, 0);
+    assert(goal(&g)->site == WEST_BELL && strstr(hintFor(&g, Q_LEDGER), "iron landing"));
     use(WEST_BELL);
     look(-12.45f, 0, -.05f);
     mark("iron");
+    assert(goal(&g)->site == IRON_DOCK && strstr(hintFor(&g, Q_LEDGER), "central square"));
     go(-9, 0);
     sail(IRON_DOCK, NULL);
     go(-1.44f, .31f);

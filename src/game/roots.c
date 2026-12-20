@@ -149,7 +149,7 @@ const char *forestVisit(Game *g, int site) {
         }
         if (p->petals == SUN_FLOWER) {
             g->page = FOX_REPLY;
-            g->row = p->skyInk ? p->skyInk - 1 : 0;
+            g->row = p->skyInk ? wingInk(p) - 1 : 0;
             g->sound = RUSTLE;
             return NULL;
         }

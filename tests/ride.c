@@ -140,6 +140,7 @@ static void finishRide(void) {
     assert(g.p.outfit == POST_RIDER);
     press(B);
     assert(!g.p.riding && !g.dodge && valid(&g.p));
+    loadAgain();
     Save bad = g.p;
     bad.apples = 3;
     assert(!valid(&bad));

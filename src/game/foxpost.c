@@ -36,8 +36,8 @@ static const Chapter correspondence[] = {
      {0, -1, "Fox wrote back"},
      "A little note came back. Fox saw your picture of the sky and drew a new pattern for your "
      "wings.",
-     "Fox got your picture. Changing it at the letterbox just changes your wing color. "
-     "Use the quest list to choose where to go next."}};
+     "Fox kept your picture. In Skills, press Y and find the letter. "
+     "Use Y to change your wings. Your letter stays the same."}};
 
 const Chapter *petalChapter(const Save *p) {
     if (!p->secondFire)
@@ -107,6 +107,20 @@ const char *foxAnswer(int ink) {
                     : "'Green like the underside of a leaf. Now I know what to paint.'";
 }
 
+// Tag 226 is the picture Fox has. Through format 25 the most recently
+// selected picture was the only record. Preserve it when dyeing the wing.
+int wingInk(const Save *p) {
+    return p->otherWing && p->skyInk ? 3 - p->skyInk : p->skyInk;
+}
+
+void turnWing(Game *g) {
+    if (g->p.skyInk) {
+        g->p.otherWing ^= 1;
+        g->save = 1;
+        g->sound = CHIME;
+    }
+}
+
 void writeLetter(Game *g, Cmd c) {
     if (c.hit & (B | START)) {
         g->page = PLAY;
@@ -121,19 +135,22 @@ void writeLetter(Game *g, Cmd c) {
             g->page = PLAY;
             return;
         }
-        bool first = !p->skyInk, same = p->skyInk == 1 + g->row;
-        if (first)
+        bool first = !p->skyInk, same = wingInk(p) == 1 + g->row;
+        g->sound = RUSTLE;
+        if (first) {
+            p->skyInk = 1 + g->row;
             gainExperience(p, 25);
-        p->skyInk = 1 + g->row;
-        g->sound = BELL;
-        if (!same)
+            g->sound = BELL;
             g->save = 1;
+        } else if (!same)
+            turnWing(g);
         g->page = TALK;
         g->dialog = FOX_PERCH;
         g->speaking = 0;
         snprintf(g->msg, sizeof g->msg, "%s    %s", foxAnswer(p->skyInk),
                  first ? "Delivered   +25 XP"
                  : same ? "Fox kept your picture."
-                        : "A new color for Leafwing.");
+                 : wingInk(p) == 1 ? "Pink wings. Same letter!"
+                                   : "Green wings. Same letter!");
     }
 }

@@ -51,6 +51,27 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && (s.flags & required) == required && s.stored == 1 &&
                s.gold == 61 && s.xp == 180 && s.seals == BOTH_KEYS;
     }
+    if (!strcmp(name, "village"))
+        return s.area == FIELD && s.flags == (HEARD | ARMED) && s.catches == 1 &&
+               s.fish == 1 && p->fish == s.fish && s.weapon == SWORD && s.xp == 10;
+    if (!strcmp(name, "lamp"))
+        return s.area == FIELD && completed(&s, Q_LAMP) && s.rabbitName && s.rabbitBond == 1 &&
+               following(&s, HARE) && !s.weapon && s.gold == 25 && s.xp == 70;
+    if (!strcmp(name, "market"))
+        return s.area == INN && s.quick == NECTAR && s.cordial == 1 && !s.herbs && !s.honey &&
+               !s.fish && s.catches == 1 && s.gold == 6 && s.xp == 20;
+    if (!strcmp(name, "hunt"))
+        return s.area == FIELD && completed(&s, Q_ROAD) && s.tracked == Q_ROAD &&
+               s.cleared == 3 && s.gold == 52 && s.xp == 129;
+    if (!strcmp(name, "score"))
+        return s.area == FIELD && s.tracked == Q_SCORE && completed(&s, Q_SCORE) &&
+               s.histories == 3 && s.melody == VERSES && !s.weapon && s.xp == 65 && !s.gold;
+    if (!strcmp(name, "ride"))
+        return s.area == BELLWATER && completed(&s, Q_RIDE) && s.outfit == POST_RIDER &&
+               !s.riding && !p->riding && s.bestLap && s.bestLap == p->bestLap && s.xp == 55;
+    if (!strcmp(name, "wild"))
+        return s.area == FIELD && completed(&s, Q_WILD) && s.softStep && s.sketches == 15 &&
+               s.sketches == p->sketches && s.xp == 67;
     if (!strcmp(name, "inscribe"))
         return s.area == FIELD && s.sunMark == HEARTHFIRE && s.moonMark == BELL_WARD &&
                p->sunMark == s.sunMark && p->moonMark == s.moonMark && s.flags == (ARMED | WOOD) &&
@@ -86,7 +107,8 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "glide"))
         return s.area == BLACKROOT && s.secondFire && s.windows == EVERY_DOOR &&
                s.lanterns == EVERY_DOOR && s.gold == 34 && s.xp == 105 && s.petals == SUN_FLOWER &&
-               s.skyInk == 2 && p->skyInk == 2 && completed(&s,Q_PETALS) && s.tracked==Q_BELL &&
+               s.skyInk == 1 && s.skyInk == p->skyInk && wingInk(&s)==2 && wingInk(p)==2 &&
+               completed(&s,Q_PETALS) && s.tracked==Q_BELL &&
                goal(g)->site==MOSS_ARCH && !g->y && !g->gait.gliding;
     if (!strcmp(name, "kestrel"))
         return s.area == FIELD && s.secondFire &&
