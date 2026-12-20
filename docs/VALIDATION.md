@@ -946,3 +946,20 @@ Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Millisec
 
 
 [Endurance laps](../benchmarks/desktop/0.47-endurance-480.csv.gz) on CPUs 0,2 with ordinary unsynchronized submission covered 66 simulation minutes, 118,786 frames, 12 circuits and 176 saves. Each later lap built and evicted 123 cells. The cache stayed at 36. First and last play p95 were 0.190 and 0.197 ms. Median sampled live RSS rose from 163,128 KiB on the first lap to 166,096 on lap ten and stayed there through lap twelve. These samples contain desktop driver costs. They do not establish a handheld memory ceiling.
+
+## Physical 0.46
+
+20 December · original GA36-MB A23. 451,308 KiB available at preflight. The supervisor started each test on the idle unit with disposable data at 480×360. The unchanged launcher returned after each run. Verified the package and matched the installed executable to 2862cf4, with 0.45 and a verified copy of the player's data at `.pre-046`. The second handheld was untouched.
+
+* Staged Wedding ran 5,900 frames. The ring, Jory's gift, 49 XP and unstarted bell quest survived a restart. The run prepared 99 cells and evicted 63. The most expensive build took 1.983 ms and the slowest upload took 1.346 ms of CPU time.
+* Installed Postmark ran 5,875 frames, including Wick, Fox's reply, the quest list, a separate map pin, both arches back to town and a reload with 105 XP and 34 coins. Peak material switch time was 4.296 ms. No gate fallback.
+* These are the baseline routes for 0.47. Times are milliseconds, with startup, menus and transitions separate. Controller commands come from recordings. Handheld buttons and subjective pacing still need human feedback.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [wedding](../benchmarks/tekko/0.46-wedding-480.csv.gz) play | 5,872 | 18.178 | 36.196 | 36.944 | 42.788 | 2779.69 | 36,288 | 14.140 |
+| wedding menu | 3 | 18.450 | 36.188 | 36.188 | 36.188 |  | | |
+| wedding transition | 24 | 33.399 | 48.398 | 51.073 | 51.073 |  | | |
+| [postmark](../benchmarks/tekko/0.46-postmark-480.csv.gz) play | 5,406 | 18.175 | 36.256 | 36.987 | 47.031 | 2732.86 | 36,100 | 17.834 |
+| postmark menu | 394 | 18.202 | 36.289 | 37.074 | 37.141 |  | | |
+| postmark transition | 74 | 18.300 | 47.328 | 52.889 | 52.889 |  | | |
