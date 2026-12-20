@@ -49,6 +49,18 @@ void slide(int area, float *x, float *z, float dx, float dz, float radius) {
 void moveTraveler(Game *g, float dx, float dz) {
     Save *p = &g->p;
     float radius = p->riding ? .49f : .32f;
+    if (g->gait.gliding || g->gait.over) {
+        float x = p->x + dx, z = p->z + dz;
+        float high = g->y + surface(p->area, p->x, p->z) - surface(p->area, x, z);
+        if (high > 1.912f && flightClear(p->area, x, z, high)) {
+            if (!g->gait.over)
+                g->gait.lastGround = (Point){p->x, p->z};
+            p->x = x;
+            p->z = z;
+            g->gait.over = solid(p->area, x, z, .32f) || occupied(p->area, x, z, .32f);
+            return;
+        }
+    }
     for (int n = 0; n < RESIDENTS; n++) {
         const Site *actor = &sites[actorSite(n)];
         if (actor->area == p->area)
@@ -114,7 +126,12 @@ void updateCamera(Game *g, bool snap) {
     Camera *view = &g->view;
     float s = sinf(p->yaw), c = cosf(p->yaw);
     float baseY = surface(p->area, p->x, p->z) + (p->riding ? 2.05f : 1.45f);
+    float wings = g->gait.spread;
     float focus = baseY + g->y * (g->opt.steady ? .07f : .64f);
+    // Steady view still needs to follow a long slope. Keep the body
+    // in the frame after a second jump or a drop below the ridge.
+    if (p->secondFire && g->y > 0)
+        focus = fmaxf(focus, baseY + g->y - (g->opt.steady ? .77f : .41f));
     float aim = drawing(g) ? 1 : 0;
     if (!snap)
         aim = view->aim + clamp(aim - view->aim, -.048f, .055f);
@@ -175,6 +192,8 @@ void updateCamera(Game *g, bool snap) {
     // Trace a short boom from the shoulder, letting low objects pass below
     // the lens. Pull in immediately and ease back after clearing the wall.
     float wanted = p->riding ? 5.85f : 4.45f - aim * 1.57f;
+    if (!g->opt.steady)
+        wanted += wings * wings * (3 - 2 * wings) * 1.566f;
     float turnRoom = 0;
     if (!g->opt.steady && g->attack && g->fight.action.form == SUNWHEEL) {
         float t = forms[SUNWHEEL].duration - g->attack;
@@ -184,7 +203,7 @@ void updateCamera(Game *g, bool snap) {
     }
     float slope = tanf(view->pitch);
     float shoulder = .115f + .163f * view->lift + .248f * aim;
-    shoulder *= 1 - .657f * turnRoom;
+    shoulder *= (1 - .657f * turnRoom) * (1 - wings * .87f);
     float oblique = p->yaw - view->orbit;
     s = sinf(oblique);
     c = cosf(oblique);
@@ -240,19 +259,24 @@ static void jump(Game *g, Cmd c) {
         g->gait.queueJump = 6;
     if (g->gait.queueJump) {
         if (!g->y && !g->dodge) {
-            g->vy = 6;
+            const WindFlower *spring = onLily(&g->p);
+            g->vy = spring ? 10.26f : 6;
+            if (spring)
+                g->sound = BIRD;
             g->gait.landing = g->gait.queueJump = 0;
         } else
             --g->gait.queueJump;
     }
-    g->vy -= 17 * DT;
+    windLift(g, c);
+    if (g->gait.gliding)
+        return;
     g->y += g->vy * DT;
     if (g->y <= 0) {
         if (g->vy < -3) {
             g->sound = LAND;
             g->gait.landing = 12;
         }
-        g->gait.secondJump = false;
+        g->gait.folded = g->gait.secondJump = false;
         g->gait.updraft = 0;
         g->y = g->vy = 0;
     }
@@ -318,8 +342,8 @@ void travel(Game *g, Cmd c) {
         x = g->dashX;
         z = g->dashZ;
         magnitude = 1;
-    } else if (!guard && !g->attack && (c.held & SPRINT) && magnitude > .2f && g->energy > 1 &&
-               !g->tired) {
+    } else if (!guard && !g->attack && !m->gliding && (c.held & SPRINT) && magnitude > .2f &&
+               g->energy > 1 && !g->tired) {
         bool post = p->outfit == POST_RIDER && !p->riding;
         v = p->riding ? 12.4f : post ? 7.3f * 1.12f : 7.3f;
         float cost = .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
@@ -334,7 +358,8 @@ void travel(Game *g, Cmd c) {
     if (!g->attack && !dodging && (magnitude > .054f || guard)) {
         float target = guard ? p->yaw : atan2f(x, z);
         float delta = remainderf(target - g->face, 2 * PI);
-        turn = clamp(delta, -.32f, .32f);
+        float rate = m->gliding && (c.held & Y) && !guard ? .086f : .32f;
+        turn = clamp(delta, -rate, rate);
         g->face = remainderf(g->face + turn, 2 * PI);
     }
     m->turn += .257f * (turn / .32f - m->turn);
@@ -358,6 +383,11 @@ void travel(Game *g, Cmd c) {
         v *= clamp(fmaxf((13 - t) / 7.f, (t - WEAVE_LAST - 1) / 8.f), 0, 1);
     }
     jump(g, c);
+    if (m->gliding) {
+        x = sinf(g->face);
+        z = cosf(g->face);
+        v = 7.76f;
+    }
     // Don't keep drifting after the player lets go near a door or ledge.
     float speed = v * magnitude;
     float prior = m->speed;
@@ -365,6 +395,10 @@ void travel(Game *g, Cmd c) {
         speed = fminf(speed, prior + (g->y ? .81f : 1.446f));
     float ox = p->x, oz = p->z;
     moveTraveler(g, speed * x * DT, speed * z * DT);
+    if (m->gliding)
+        g->y += g->vy * DT;
+    if ((m->gliding || m->over) && groundWing(g, ox, oz))
+        return;
     float dx = p->x - ox, dz = p->z - oz, len = dist(dx, dz);
     g->moving = len > .001f;
     if (g->moving)

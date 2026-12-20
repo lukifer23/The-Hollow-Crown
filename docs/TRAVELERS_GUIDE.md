@@ -250,6 +250,19 @@ When four windows shine, go back to Wick. Turn the little city with Left or Righ
 
 [Watch one ride](shots/blackroot.mp4)
 
+## A Letter to Yesterday
+
+Wick lends you a **Leafwing** when you bring him news of all four windows. Look for a red letterbox with a white-tipped tail on the west hill of Blackroot. You can also start by finding a wind lily.
+
+* Walk onto the open petals. With aim assist on, tap **Up** to look downhill. With it off, turn to face the floating petal. Hold **Y** and push forward. Keep holding as the mantle opens.
+* Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
+* Missed one? Let go of **Y** to land or tap **B** to drop faster. A lily can lift you as many times as you like. If you run out of height above an obstacle, you land on the last safe patch.
+* At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Your first reply is worth 25 XP. Send a new picture any time to change your wings.
+
+![Fox's two pictures](shots/fox.png)
+
+You can glide outdoors on foot, even away from Blackroot. On flat ground a jump gives you a short glide. Try a downhill run for a longer flight. With **Updraft** equipped, tap Y to jump and hold the second press to glide. On the keyboard use Space for Y and the Up arrow to face downhill.
+
 ## At the keyboard
 
 Use WASD and the mouse. Left click or X attacks, right click or C shoots, R casts and F guards. Shift runs, Space jumps and Q dodges. E or Enter confirms. Tab opens the journal. In the journal, use arrows to browse, X for moves, F and R to turn, Space for slow motion and Q to return. Escape pauses.

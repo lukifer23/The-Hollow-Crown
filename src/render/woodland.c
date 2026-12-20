@@ -206,15 +206,38 @@ static void well(void) {
     for (int i = 0; i < 8; i++)
         pendant(about((V){29, y, 39}, .91f, i * PI * .25f, .66f), .41f, SAP);
 }
+static V letterPoint(float x, float h, float d) {
+    return (V){-29 + x, countryGround(BLACKROOT, -29, 44) + h, 44 - d};
+}
 static void letterbox(void) {
     float y = countryGround(BLACKROOT, -29, 44);
     taper(-29, y - .17f, 44, .171f, .139f, 1.63f, 7, BURL);
     box3(-29, y + 1.13f, 44, .535f, .72f, .423f, 0xbc4832);
-    box3(-29, y + 1.38f, 44, .291f, .134f, .451f, SHADOW);
+    // A carved fox. The mouth is the letter slot.
+    box3(-29, y + 1.14f, 44, .551f, .074f, .438f, 0xff883e);
+    box3(-29, y + 1.799f, 44, .572f, .081f, .461f, 0xff883e);
+    box3(-29, y + 1.298f, 44, .272f, .109f, .457f, SHADOW);
+    limb(letterPoint(0, 1.506f, .413f), letterPoint(0, 1.487f, .521f), .102f, .079f, 5, SHADOW);
     for (int k = -1; k <= 1; k += 2) {
         taper(-29 + .337f * k, y + 1.84f, 44, .219f, .02f, .473f, 5, 0xff892c);
-        box3(-29 + .29f * k, y + 1.66f, 44, .083f, .116f, .443f, SAP);
+        V cheek = letterPoint(k * .54f, 1.622f, .432f);
+        V lower = letterPoint(k * .29f, 1.197f, .441f);
+        V muzzle = letterPoint(0, 1.469f, .49f);
+        tri(lower, cheek, muzzle, 0xffe8b1);
+        tri(cheek, lower, letterPoint(.534f * k, 1.19f, .435f), 0xf99c52);
+        tri(cheek, lower, letterPoint(.676f * k, 1.469f, .401f), 0xffcd7b);
+        tri(letterPoint(k * .14f, 1.851f, .21f), letterPoint(k * .553f, 1.851f, .21f),
+            letterPoint(k * .394f, 2.34f, .149f), 0xe55535);
+        tri(letterPoint(k * .24f, 1.877f, .218f), letterPoint(k * .461f, 1.877f, .218f),
+            letterPoint(k * .384f, 2.2f, .165f), 0xffec96);
+        limb(letterPoint(k * .16f, 1.753f, .434f), letterPoint(k * .307f, 1.793f, .434f), .025f,
+             .042f, 4, SAP);
     }
+    V p = letterPoint(.501f, 1.37f, -.088f), q = letterPoint(.816f, 1.29f, -.044f),
+      r = letterPoint(.946f, 1.573f, -.044f);
+    limb(p, q, .094f, .167f, 6, 0xf77129);
+    limb(q, r, .181f, .16f, 6, 0xff9134);
+    limb(r, letterPoint(.903f, 1.891f, -.01f), .18f, .009f, 6, 0xffeed1);
 }
 void forestCell(int x, int z) {
     for (int n = 0; n < nelders; n++) {
@@ -240,6 +263,42 @@ static void crownlight(V p, float radius, Color color) {
     quad(a, addV(p, up), b, addV(p, scaleV(up, -1)), color);
     V c = addV(p, scaleV(up, -.17f)), d = addV(p, scaleV(up, .17f));
     quad(c, addV(p, right), d, addV(p, scaleV(right, -1)), color);
+}
+static void foxMail(const Game *g, float t) {
+    if (dist(eye.x + 29, eye.z - 44) > 29 || !inView(-29, 44, 1.8f))
+        return;
+    bool reading = g->page == TALK && g->dialog == FOX_PERCH;
+    float blink = clamp((cosf(t * 1.73f) - .984f) * 72, 0, 1);
+    for (int k = -1; k <= 1; k += 2) {
+        V eyelet = letterPoint(k * .269f, 1.666f, .432f);
+        if (!reading && blink < .83f) {
+            limb(eyelet, addV(eyelet, (V){0, 0, -.04f}), .068f, .061f, 8, SHADOW);
+            V glint = addV(eyelet, (V){.014f, .022f, -.041f});
+            limb(glint, addV(glint, (V){0, 0, -.008f}), .024f, .02f, 5, 0xffffff);
+        } else
+            for (int j = -1; j <= 1; j += 2)
+                limb(addV(eyelet, (V){0, .024f, 0}), addV(eyelet, (V){j * .086f, -.024f, 0}), .024f,
+                     .014f, 4, SHADOW);
+    }
+    if (!reading && !g->p.skyInk && !g->p.secondFire)
+        return;
+    float reach = .352f + .178f * sinf(2.96f * t);
+    V a = letterPoint(-.216f, 1.346f, .456f), b = letterPoint(.216f, 1.346f, .456f),
+      c = letterPoint(.216f, 1.346f - .38f * reach, .456f + reach),
+      d = letterPoint(-.216f, 1.346f - .38f * reach, .456f + reach);
+    quad(a, b, c, d, 0xfff3be);
+    V tip = letterPoint(0, 1.348f - .22f * reach, .455f + .571f * reach);
+    tri(addV(a, (V){0, .011f, 0}), addV(b, (V){0, .011f, 0}), addV(tip, (V){0, .011f, 0}),
+        0xffc770);
+    Color seal = g->p.skyInk == 2 ? 0x43d6b8 : 0xe7516e;
+    taper(tip.x, tip.y, tip.z, .045f, .051f, .022f, 7, seal);
+    if (reading)
+        for (int j = 0; j < 9; j++) {
+            float v = fmodf(j / 9.f + .317f * t, 1);
+            V p = letterPoint(.856f * cosf(j * 2.36f + t), 1.06f + 1.24f * v,
+                              .643f + .246f * sinf(j * 1.97f + t));
+            crownlight(p, .058f * sinf(v * PI), j % 2 ? seal : 0xffedad);
+        }
 }
 static void streetLights(const Game *g, float t) {
     if (!g->p.windows)
@@ -295,6 +354,9 @@ void livingWood(const Game *g) {
     }
     if (g->page == ROOT_RUN)
         return;
+    if (g->p.secondFire)
+        lilies(g);
+    foxMail(g, t);
     streetLights(g, t);
     float high = countryGround(BLACKROOT, 29, 39);
     for (int i = 0; i < 19; i++) {

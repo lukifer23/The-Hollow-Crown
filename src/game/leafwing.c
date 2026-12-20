@@ -1,0 +1,82 @@
+#include "game.h"
+
+// A held jump opens the mantle near the apex. Updraft is still a press
+// and spends its own second leap. No airtime or altitude enters a save.
+void windLift(Game *g, Cmd c) {
+    Locomotion *m = &g->gait;
+    bool was = m->gliding;
+    unsigned action = (c.hit | c.held) & (L | R | X | B | SHOT);
+    if (action || !(c.held & Y)) {
+        if (was && action)
+            m->folded = true;
+        else if (!(c.held & Y))
+            m->folded = false;
+    }
+    m->gliding = g->p.secondFire && outside(g->p.area) && !g->p.riding && g->y > 0 &&
+                 g->vy <= 1.44f && (c.held & Y) && !m->folded && !action && !g->dodge &&
+                 !g->attack && !drawing(g) && !g->fight.hurtTime;
+    if (m->gliding) {
+        if (!was)
+            g->sound = RUSTLE;
+        m->queueJump = 0;
+        // Coast along the descending path, with a small, bounded
+        // braking impulse on opening late. It cannot generate lift.
+        if (g->vy < -1.21f)
+            g->vy = fminf(-1.21f, g->vy + .711f);
+        else
+            g->vy = fmaxf(-1.21f, g->vy - 17 * DT);
+    } else {
+        g->vy -= 17 * DT;
+        if (was && (c.hit & B))
+            g->vy = fminf(-5.6f, g->vy);
+    }
+    m->spread = clamp(m->spread + (m->gliding ? .093f : -.139f), 0, 1);
+    float target = m->gliding ? clamp(m->turn * 4.34f, -1, 1) : 0;
+    m->bank += .187f * (target - m->bank);
+}
+
+Save safeProfile(const Game *g) {
+    Save p = g->p;
+    if (g->gait.over) {
+        p.x = g->gait.lastGround.x;
+        p.z = g->gait.lastGround.z;
+    }
+    return p;
+}
+// True on a forced return. That displacement must never feed the walk cycle.
+bool groundWing(Game *g, float x, float z) {
+    Locomotion *m = &g->gait;
+    Save *p = &g->p;
+    // Subtract the change in ground height to keep an actual
+    // descending world-space trajectory. Retain normal wall collision.
+    if (m->gliding) {
+        g->y += surface(p->area, x, z) - surface(p->area, p->x, p->z);
+        g->y = fminf(g->y, 6.24f);
+    }
+    if (m->over) {
+        bool clear = !solid(p->area, p->x, p->z, .32f) && !occupied(p->area, p->x, p->z, .32f);
+        if (clear)
+            m->over = false;
+        else if (g->y <= 1.912f || !flightClear(p->area, p->x, p->z, g->y)) {
+            *p = safeProfile(g);
+            m->over = false;
+            g->y = g->vy = 0;
+            m->gliding = m->folded = m->secondJump = false;
+            m->updraft = m->queueJump = 0;
+            m->landing = 12;
+            g->sound = LAND;
+            note(g, "Back on safe ground");
+            m->speed = m->push = m->spread = m->bank = g->stride = 0;
+            g->moving = 0;
+            return true;
+        }
+    }
+    if (!m->gliding || g->y > 0)
+        return false;
+    g->sound = LAND;
+    g->y = g->vy = 0;
+    m->landing = 12;
+    m->gliding = m->folded = m->secondJump = false;
+    m->updraft = m->queueJump = 0;
+    return false;
+}

@@ -299,6 +299,17 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.roll -= p.soar * .24f;
         p.turn += p.soar * .39f;
         p.nod -= p.soar * .16f;
+        if(g->gait.spread>0 && !p.guard && !p.attacking && !drawing(g)){
+            float u = g->gait.spread;
+            p.wing=u*u*(3-2*u);
+            p.weapon=0;
+            p.roll -= g->gait.bank*.457f*p.wing;
+            p.lean+=p.wing*(.403f+.03f*sinf(4.65f*p.elapsed));
+            p.nod-=p.wing*.151f;
+            p.turnSpeed*=.33f;
+            p.drape.z+=p.wing*.92f;
+            p.drape.x+=g->gait.bank*.479f;
+        }
     }
     if (!p.seated && !p.skating && !p.airborne && !p.surfing && !fittingRoom(g) && g->page != MOVES)
         p.grade = footing(g->p.area, g->p.x, g->p.z, angle, .792f);
@@ -366,6 +377,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             limb(palm, rein, .016f, .022f, 4, 0x58303b);
         }
     }
+    if(p.wing>.001f)
+        leafMantle(&r,&p,&g->p);
     if (p.weapon || p.guard)
         dressHands(&r, &p, improved(&g->p, p.weapon));
 }

@@ -300,7 +300,8 @@ int main(int argc, char **argv) {
     }
     if (g.page == DRESSING)
         dress(&g, false);
-    if (!bench && !shots && g.page != TITLE && g.page != CREATE && !writeSave(g.slot, &g.p))
+    Save exitProfile=safeProfile(&g);
+    if (!bench && !shots && g.page != TITLE && g.page != CREATE && !writeSave(g.slot, &exitProfile))
         fprintf(stderr, "Exit save failed\n");
     detach();
     if (!audioClose())

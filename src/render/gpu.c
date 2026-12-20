@@ -36,7 +36,7 @@
                             F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], cirrus[], gloam[], sheet[], pigments[], windowView[];
+extern unsigned char sky[], cirrus[], gloam[], cards[], sheet[], pigments[], windowView[];
 #define TILE_DECL(area, image, width, flags) extern const unsigned char tile_##image[];
 LANDSCAPES(TILE_DECL)
 #undef TILE_DECL
@@ -55,7 +55,7 @@ float yaw, pitch, day, lensScale = 1;
 Vertex verts[90000];
 int nv;
 static float lensShift;
-static GLuint windowTex, facesP, facesTex, worldP, soilP, groundtex, quadP, atlas, view, skytex, airtex,
+static GLuint letterTex, windowTex, facesP, facesTex, worldP, soilP, groundtex, quadP, atlas, view, skytex, airtex,
     depth, fbo, land, inside;
 static int loaded = -1;
 static int width;
@@ -268,6 +268,8 @@ bool renderer(void) {
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
     texture(&airtex, 1024, 256, GL_RGB, cirrus);
@@ -533,7 +535,8 @@ bool frame(Game *g) {
             for (int i = 0; i < spanCount && skips < COUNT(skip); i++) {
                 Tree t = grove(a)->trees[spans[i].id];
                 float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
-                if (g->page == ROOT_RUN && d > -3 && d < 14 && eye.y - 5 < countryGround(a,t.x,t.z)+9*t.size &&
+                if ((g->page == ROOT_RUN || (g->p.secondFire && g->y > .36f && !g->p.riding)) &&
+                    d > -3 && d < 14 && eye.y - 5 < countryGround(a,t.x,t.z)+9*t.size &&
                     fabsf(x*c-z*s) < 3+2.5f*t.size)
                     skip[skips++] = spans[i];
                 else if (t.kind != 4 && d > -2.6f && d < 4.6f + 1.86f * t.size &&
@@ -591,6 +594,11 @@ bool frame(Game *g) {
     Enable(GL_BLEND);
     hud(g);
     flush(atlas, 1);
+    if(g->page==FOX_REPLY){
+        sprite(47,128,256,184,0,0,.5f,1,0xffffff,255);
+        sprite(337,128,256,184,.5f,0,.5f,1,0xffffff,255);
+        flush(letterTex,0);
+    }
     return true;
 }
 void capture(const char *name) {
@@ -622,6 +630,7 @@ void shutdownGL(void) {
     loaded = -1;
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
+    DeleteTextures(1, &letterTex);
     DeleteTextures(1, &skytex);
     DeleteTextures(1, &airtex);
     DeleteFramebuffers(1, &fbo);

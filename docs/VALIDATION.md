@@ -278,3 +278,18 @@ Passed native, ASan/UBSan, SDL virtual controller, offscreen, save interruption,
 | Landscape uploads, 8 | 3.712 | 5.328 | 5.328 | 5.328 |
 
 Peak save 0.105 ms. Median play RSS 140,808 KiB exceeds the 128 MiB target on this host. Peak 141,900 KiB. Blackroot's static mesh has 67,594 triangles and occupies 3,168 KiB. Median 33,514 submitted triangles and 18 calls, peak 55,864 and 23. The standalone hard-float ARM package passed dependency, interpreter, symbol and file checks. No physical 0.26 test. The development unit was running 0.1 at the last read-only inspection.
+
+## 0.27 A Letter to Yesterday
+
+[24 seconds of the route](shots/leafwing.mp4). Native, ASan/UBSan, virtual pad, offscreen, migration, damaged bank, QEMU ARM headless and mixer suites passed. The 5,856 frames include a mid-flight save above Wick with a return to clear ground, both cameras, three petals, cancel, both replies, two colors and a single 25 XP payout. The continued profile has 34 coins and 105 XP. Unit cases also cover reversed petal order, short and held jumps, Updraft, action cancels and clearance recovery. At 320 the graphics checks cover both visible halves of the mantle through foliage, both grips, launch, picture choices, reply and dyes.
+
+[Desktop CSV](../benchmarks/desktop/0.27-glide-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=glide WIDTHS=480 ./build.sh benchmark` on the RTX 2050, offscreen, unpaced, 480×360 to 640×480. First frame 120.53 ms from startup. Filesystem and driver cache state uncontrolled. Wait for GPU included. Durations in ms.
+
+| Group | Median | p95 | p99 | Max |
+|---|---:|---:|---:|---:|
+| Play, 5,312 frames | 0.225 | 0.290 | 0.379 | 2.364 |
+| Blackroot play, 4,372 frames | 0.229 | 0.270 | 0.316 | 2.364 |
+| Transitions, 54 frames | 0.246 | 4.884 | 5.796 | 5.796 |
+| Landscape uploads, 12 | 3.680 | 5.366 | 5.366 | 5.366 |
+
+Peak save 0.165 ms. Peak RSS 142,388 KiB. Blackroot play reached 55,967 submitted triangles and 23 calls. Hard-float ARM package passed ELF and manifest checks. No physical 0.27 execution. The last inspection found the development unit busy in 0.1.

@@ -67,7 +67,8 @@ enum {
     PLAYBILL,
     AIRMAIL,
     ALBUM,
-    ROOT_RUN
+    ROOT_RUN,
+    FOX_REPLY
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -86,6 +87,7 @@ enum {
     Q_SIGNALS = 11,
     Q_QUILT = 12,
     Q_ROOTS = 13,
+    Q_PETALS = 14,
     QUEST_COUNT
 };
 enum {
@@ -374,7 +376,10 @@ typedef struct {
     bool steps;
     float speed, turn, heading, push;
     int landing, queueJump, queueDodge, updraft;
-    bool secondJump;
+    bool secondJump, gliding, folded;
+    float spread, bank;
+    bool over;
+    Point lastGround;
 } Locomotion;
 typedef struct {
     float facing, glance, attention;
@@ -445,6 +450,8 @@ void train(Game *g, int skill, int amount);
 void chart(Game *g);
 const char *forestVisit(Game *g, int site);
 void slideLeaf(Game *g, Cmd c);
+void writeLetter(Game *g,Cmd c);
+void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
 void browseMarks(Game *g, Cmd c);
 float ground(float x, float z);
@@ -470,6 +477,10 @@ typedef struct {
 } WalkCycle;
 WalkCycle walkCycle(float speed, float effort, float side, float forward);
 void travel(Game *g, Cmd c);
+void windLift(Game *g, Cmd c);
+bool groundWing(Game *g, float x, float z);
+bool flightClear(int area,float x,float z,float elevation);
+Save safeProfile(const Game *g);
 void refreshSlots(Game *g);
 void init(Game *g);
 void resume(Game *g, Save s);

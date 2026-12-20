@@ -110,7 +110,7 @@ void forestWalk(void) {
     press(RIGHT);
     press(A);
     press(SELECT);
-    press(UP);
+    for(int q=0;q<QUEST_COUNT && g.row!=Q_ROOTS;q++)press(UP);
     assert(g.row == Q_ROOTS);
     press(X);
     assert(g.page == PLAY && g.p.tracked == Q_ROOTS && goal(&g)->site == EAST_ROAD);

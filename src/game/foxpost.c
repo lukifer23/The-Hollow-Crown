@@ -1,0 +1,124 @@
+#include "game.h"
+
+const WindFlower windFlowers[PETALS] = {{1, {-24, 38}, {-22, 29}, "Fox path", 0xffca55},
+                                        {2, {5, 41}, {3, 34}, "Tree path", 0xff88ab},
+                                        {4, {24, 31}, {25, 23}, "Well path", 0x6ef7fe}};
+static const Chapter correspondence[] = {
+    {1,
+     {0, WICK, "Light four windows"},
+     "A child called Fox sent a letter three hundred years into the future. A pressed flower "
+     "sleeps inside.",
+     "Play A Light at Every Door first. Wick lends you a Leafwing when you bring back the lights."},
+    {2,
+     {0, PETAL_TARGET, "Glide from the west lily"},
+     "Three petals have escaped from a letter. Hold Y on an open lily and steer downhill into a "
+     "petal with your Leafwing.",
+     "Stand on the lily by the letterbox path. Face the floating gold petal. Hold Y and go "
+     "forward."},
+    {2,
+     {0, PETAL_TARGET, "Glide from the tree lily"},
+     "Fox asked if the sun looked like a drawing of a flower. Fly into the pink petal below the "
+     "Oldest Tree.",
+     "Face downhill from the pink lily at the bend. Hold Y and go forward. Try Up to face the "
+     "petal with aim assist."},
+    {2,
+     {0, PETAL_TARGET, "Glide from the east lily"},
+     "A sky-blue petal spins on the well path. Leap from the open lily and carry it on the edge of "
+     "your Leafwing.",
+     "Head for the well. Look downhill. Use Up on the blue lily with aim assist. Hold Y and move "
+     "forward."},
+    {4,
+     {0, FOX_PERCH, "Write back to Fox"},
+     "A flower for a child who never saw the sun. Place your drawing in the fox's letterbox. The "
+     "roots carry more than water.",
+     "The letterbox has two red ears. Look for it near the western hilltop."},
+    {0,
+     {0, FOX_PERCH, "Fox has your drawing"},
+     "A little note came back. Fox saw your picture of the sky and drew a new pattern for your "
+     "wings.",
+     "Try another drawing in the fox's letterbox. The light on your Leafwing will change to "
+     "match."}};
+
+const Chapter *petalChapter(const Save *p) {
+    if (!p->secondFire)
+        return correspondence;
+    for (int i = 0; i < PETALS; i++)
+        if (!(p->petals & windFlowers[i].bit))
+            return correspondence + i + 1;
+    return correspondence + (p->skyInk ? 5 : 4);
+}
+const WindFlower *onLily(const Save *p) {
+    if (!p->secondFire || p->area != BLACKROOT || p->riding)
+        return NULL;
+    for (int i = 0; i < PETALS; i++) {
+        const WindFlower *f = windFlowers + i;
+        if (dist(p->x - f->bud.x, p->z - f->bud.z) < 1.48f)
+            return f;
+    }
+    return NULL;
+}
+const WindFlower *nextLily(const Save *p) {
+    const WindFlower *near = onLily(p);
+    if (near && !(p->petals & near->bit))
+        return near;
+    for (int i = 0; i < PETALS; i++)
+        if (!(p->petals & windFlowers[i].bit))
+            return windFlowers + i;
+    return NULL;
+}
+float petalHeight(const WindFlower *f) {
+    return surface(BLACKROOT, f->bud.x, f->bud.z) + 3.31f;
+}
+void liftPetal(Game *g) {
+    Save *p = &g->p;
+    if (p->area != BLACKROOT || !g->gait.gliding || p->petals == SUN_FLOWER)
+        return;
+    for (int i = 0; i < PETALS; i++) {
+        const WindFlower *f = windFlowers + i;
+        if (p->petals & f->bit || dist(f->petal.x - p->x, f->petal.z - p->z) > 2.126f)
+            continue;
+        float wings = surface(p->area, p->x, p->z) + g->y + 1.246f;
+        if (fabsf(wings - petalHeight(f)) > 1.56f)
+            continue;
+        p->petals |= f->bit;
+        train(g, EXPLORING, 2);
+        bool done = p->petals == SUN_FLOWER;
+        note(g,
+             done ? "Three petals! Take them to the fox's letterbox" : "A petal from Fox's letter");
+        trackQuest(g, Q_PETALS);
+        g->save = 1;
+        g->sound = done ? TRUE_NOTE : THREAD_ONE + i;
+    }
+}
+
+void writeLetter(Game *g, Cmd c) {
+    if (c.hit & (B | START)) {
+        g->page = PLAY;
+        return;
+    }
+    if (c.hit & (LEFT | RIGHT | UP | DOWN)) {
+        g->row ^= 1;
+        g->sound = RUSTLE;
+    } else if (c.hit & A) {
+        Save *p = &g->p;
+        if (p->petals != SUN_FLOWER || !p->secondFire || p->area != BLACKROOT) {
+            g->page = PLAY;
+            return;
+        }
+        bool first = !p->skyInk;
+        if (first)
+            gainExperience(p, 25);
+        p->skyInk = 1 + g->row;
+        g->sound = BELL;
+        g->save = 1;
+        g->page = TALK;
+        g->dialog = FOX_PERCH;
+        g->speaking = 0;
+        snprintf(g->msg, sizeof g->msg, "%s%s",
+                 p->skyInk == 1 ? "A note in fresh ink! 'Pink like my sister's cheeks. You sent "
+                                  "the sun all the way back to me.'"
+                                : "A note in fresh ink! 'Green like the underside of a leaf. Now I "
+                                  "know what to paint.'",
+                 first ? "    A new stitch for Leafwing. +25 XP" : "    A new color for Leafwing.");
+    }
+}

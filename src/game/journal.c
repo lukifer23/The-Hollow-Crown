@@ -17,7 +17,8 @@ const char *questTitle(int i) {
         [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn",
         [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
         [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
-        [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door"};
+        [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door",
+        [Q_PETALS] = "A Letter to Yesterday"};
     return titles[i];
 }
 
@@ -94,12 +95,14 @@ const char *hintFor(const Game *g, int quest) {
         return quest == Q_LEDGER ? ledgerChapter(p)->hint
                                  : "Ride a ferry to the central square and take the south walkway "
                                    "up to Bellwater.";
-    if (quest == Q_ROOTS && outside(p->area))
+    if (quest == Q_PETALS && p->area == BLACKROOT && p->secondFire)
+        return petalChapter(p)->hint;
+    if ((quest == Q_ROOTS || quest == Q_PETALS) && outside(p->area))
         return p->area == BLACKROOT   ? forestChapter(p)->hint
                : p->area == BELLWATER ? "Cross the bridge to the east. Walk uphill on the wide "
                                         "path to the arch with the green lanterns."
-               : p->area == WINDMERE ? "Follow the east road through Brindlewick. The forest lies "
-                                       "just beyond Bellwater."
+               : p->area == WINDMERE  ? "Follow the east road through Brindlewick. The forest lies "
+                                        "just beyond Bellwater."
                : p->area == SPINE
                    ? "Take the south pass down to Windmere, then follow the road east."
                    : "Take the east road through Bellwater. At the far end of the bridge keep "
@@ -261,6 +264,13 @@ bool waypoint(const Game *g, Point *to) {
         return true;
     }
     int id = goal(g)->site;
+    if (id == PETAL_TARGET) {
+        const WindFlower *f = nextLily(p);
+        if (!f)
+            return false;
+        *to = onLily(p) == f || g->y > 0 ? f->petal : f->bud;
+        return true;
+    }
     if (id == SIGNAL_TARGET) {
         const Signal *s = signalAt(p->area);
         if (!s)

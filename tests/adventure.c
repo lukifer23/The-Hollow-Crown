@@ -417,6 +417,7 @@ static void unit(void) {
     lessonChecks();
     flightChecks();
     forestChecks();
+    glideChecks();
     recitalChecks();
     marketChecks();
     fishingChecks();
@@ -485,6 +486,8 @@ int main(int argc, char **argv) {
         weaveWalk();
     else if (!strcmp(argv[2], "forest"))
         forestWalk();
+    else if (!strcmp(argv[2], "glide"))
+        glideWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

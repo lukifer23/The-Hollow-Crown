@@ -24,4 +24,16 @@ float pipLane(int door, int i);
 float pipT(int i);
 Branch branchAt(int door, float t);
 int nextDoor(const Save *p);
+enum { PETAL_TARGET = -15, PETALS = 3, SUN_FLOWER = 7 };
+typedef struct {
+    int bit;
+    Point bud, petal;
+    const char *name;
+    Color ink;
+} WindFlower;
+extern const WindFlower windFlowers[PETALS];
+const Chapter *petalChapter(const Save *p);
+const WindFlower *onLily(const Save *p);
+const WindFlower *nextLily(const Save *p);
+float petalHeight(const WindFlower *f);
 bool streetLit(const Save *p, Point a, Point b);

@@ -8,6 +8,8 @@ windowView: .incbin "build/atelier.bin"
 pigments: .incbin "build/portraits.bin"
 .global cirrus
 cirrus: .incbin "build/cirrus.bin"
+.global cards
+cards: .incbin "build/postcards.bin"
 .global gloam
 gloam: .incbin "build/gloam.bin"
 .global sky

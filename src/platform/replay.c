@@ -83,6 +83,10 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "forest"))
         return s.area == BLACKROOT && s.wick && s.secondFire && s.windows == EVERY_DOOR &&
                s.lanterns == EVERY_DOOR && s.gold == 34 && s.xp == 80 && !s.weapon;
+    if (!strcmp(name, "glide"))
+        return s.area == BLACKROOT && s.secondFire && s.windows == EVERY_DOOR &&
+               s.lanterns == EVERY_DOOR && s.gold == 34 && s.xp == 105 && s.petals == SUN_FLOWER &&
+               s.skyInk == 2 && p->skyInk == 2 && !g->y && !g->gait.gliding;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

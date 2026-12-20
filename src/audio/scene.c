@@ -58,6 +58,7 @@ Soundscape listenTo(const Game *g) {
                 s.mill = g->reveal < 82 ? 1 : 0;
             }
         }
+        s.wind += g->gait.spread * (.31f + .044f * g->gait.speed);
         if (runningCourse(p->riding))
             s.theme = M_POST;
     } else if (a == TRAINING) {

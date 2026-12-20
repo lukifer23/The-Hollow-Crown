@@ -231,6 +231,12 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
 bool solid(int area, float x, float z, float r) {
     return blocked(area, x, z, r, 0, -2);
 }
+bool flightClear(int area,float x,float z,float elevation){
+    // No passage through a trunk, building, arch or the edge of the world.
+    // The ice puzzle owns its whole lake, even with the wings open.
+    if(area==SPINE && landscapeBlocks(area,x,z,.32f,0))return false;
+    return !blocked(area,x,z,.32f,elevation,-2);
+}
 bool cameraBlocked(int area, float x, float z, float height) {
     if (area == TRAINING && height > 1.25f)
         return false;

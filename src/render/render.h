@@ -61,6 +61,8 @@ void wick(const Game *g);
 void leafScene(const Game *g);
 void leafPanel(const Game *g);
 void streetMap(const Game *g);
+void lilies(const Game *g);
+void letterPanel(const Game *g);
 void roadArch(int site);
 void frostPine(Tree b, float y);
 void snowLandmarks(void);

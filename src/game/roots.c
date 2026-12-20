@@ -26,10 +26,15 @@ static const Chapter chapterWood[] = {
      {0, OLD_TREE, "Catch every spark"},
      "The second fire lit a street map of the drowned city. Someone took the palace bell "
      "underwater. It is still ringing.",
-     "Ride again to earn a little star above each door. Catch all five lights along one bough to "
-     "earn its star."}};
+     "Hold Y to glide outdoors with Wick's Leafwing. Catch all five lights on one ride to "
+     "earn a star above that door."},
+    {0,
+     {0, -1, "Four stars over Blackroot"},
+     "Every door shines. Wick lent you his Leafwing and showed you the drowned city. "
+     "A letterbox on the hill keeps the memory of summer.",
+     "Hold Y to glide outdoors. Look in the journal for A Letter to Yesterday."}};
 const Chapter *forestChapter(const Save *p) {
-    return chapterWood + (p->secondFire              ? 3
+    return chapterWood + (p->secondFire              ? (p->lanterns == EVERY_DOOR ? 4 : 3)
                           : p->windows == EVERY_DOOR ? 2
                           : p->wick || p->windows    ? 1
                                                      : 0);
@@ -98,7 +103,7 @@ const char *forestVisit(Game *g, int site) {
         p->wick = 1;
         g->save = 1;
         if (p->secondFire)
-            return "A branch for each street. A window for every star. Shall I show you the city "
+            return "Hold Y to glide in the open air. Shall I show you the city "
                    "again? Look for the bell at the very center.";
         if (p->windows == EVERY_DOOR) {
             p->secondFire = 1;
@@ -107,7 +112,7 @@ const char *forestVisit(Game *g, int site) {
             g->energy = g->mana = 100;
             g->sound = BELL;
             return "Look up! The second fire remembers the drowned city. Its bell is calling "
-                   "from under the water. Take these 18 coins for the ferry.    +40 XP";
+                   "underwater. Take my Leafwing. Hold Y to glide!    +18 coins    +40 XP";
         }
         if (met || p->windows)
             return "Four doors, four lamps. Climb the Oldest Tree to the north. Ride a leaf and "
@@ -126,6 +131,18 @@ const char *forestVisit(Game *g, int site) {
     if (site >= BAKER && site <= BINDERY && !(p->windows & (1 << (site - BAKER))))
         return "A cold brass latch. In the glass you see the Oldest Tree on the hill. A leaf is "
                "waiting for a rider.";
+    if (site == FOX_PERCH && p->secondFire) {
+        if (p->petals == SUN_FLOWER) {
+            g->page = FOX_REPLY;
+            g->row = p->skyInk ? p->skyInk - 1 : 0;
+            g->sound = RUSTLE;
+            return NULL;
+        }
+        trackQuest(g, Q_PETALS);
+        g->save = 1;
+        return "To the child who sees the sun. Is it yellow like my flower? "
+               "Three petals flew away. Find them above the lilies and send me a drawing.    Fox";
+    }
     if (site == NIGHT_WELL) {
         p->hp = 100;
         g->energy = g->mana = 100;
@@ -136,6 +153,8 @@ const char *forestVisit(Game *g, int site) {
 }
 
 static void stepOff(Game *g) {
+    if (g->leaf.state == MAP_OF_MARCH)
+        note(g, "Leafwing   /   Hold Y to glide outdoors");
     if (g->leaf.state == LANDED_LEAF) {
         const Site *end = sites + BAKER + g->leaf.door;
         enter(g, BLACKROOT, end->x, end->z + .86f);

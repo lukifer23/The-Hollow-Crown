@@ -82,7 +82,8 @@ void finishSave(Game *g) {
         return;
     int mode = g->save;
     g->save = 0;
-    if (writeSave(g->slot, &g->p)) {
+    Save snapshot=safeProfile(g);
+    if (writeSave(g->slot, &snapshot)) {
         if (mode == 2) {
             g->page = TITLE;
             g->row = g->slot;
@@ -317,6 +318,10 @@ void step(Game *g, Cmd c) {
         if (fabsf(g->current) > 7200)
             g->current = 0;
     }
+    if (g->page==FOX_REPLY){
+        writeLetter(g,c);
+        return;
+    }
     if (g->page == ROOT_RUN) {
         slideLeaf(g, c);
         return;
@@ -413,6 +418,9 @@ void step(Game *g, Cmd c) {
         bool aim = s && g->opt.assist && !p->riding && p->weapon &&
                    (p->tracked == Q_SIGNALS || drawing(g) || (c.held & L));
         p->yaw = aim ? atan2f(s->vane.x - p->x, s->vane.z - p->z) : g->face;
+        const WindFlower *lily=onLily(p);
+        if(lily && g->opt.assist && !g->y)
+            p->yaw=atan2f(lily->petal.x-p->x,lily->petal.z-p->z);
         g->pitch = .22f;
     }
     float s = .016f + .006f * g->opt.speed;
@@ -440,13 +448,14 @@ void step(Game *g, Cmd c) {
             g->pin = 0;
     }
     chart(g);
+    liftPetal(g);
     passGate(g);
     if (p->area == RILL)
         walkRill(g);
     if (!combat(g, p->riding ? (Cmd){0} : c))
         return;
     settleSteps(g);
-    g->target = nearest(g);
+    g->target = g->gait.gliding || g->gait.over ? -1 : nearest(g);
     // A villager can be standing in front of an animal. The explicit
     // L1 + A conversation takes priority over a passive sketch on L1.
     Cmd study = c;

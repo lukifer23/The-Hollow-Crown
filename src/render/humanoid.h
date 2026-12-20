@@ -51,7 +51,7 @@ typedef struct {
     float gesture, evadeAge, work, welcome, swing;
     int beat, cue, hand;
     float brace, ready, link, plant, closeGuard;
-    float gather, previous, soar, spring;
+    float gather, previous, soar, spring, wing;
     int form, age;
     bool attacking, firstPerson, parrying;
     float fold, recover, tension;
@@ -97,4 +97,5 @@ void carryWeapon(Pose *p, const Game *g);
 void wield(Pose *pose);
 V glassPoint(const Joint *hand, const Pose *p);
 GuardPose sampleStrike(int form, float t);
+void leafMantle(const Rig *r,const Pose *p,const Save *s);
 void dressHands(const Rig *r, const Pose *pose, bool improved);

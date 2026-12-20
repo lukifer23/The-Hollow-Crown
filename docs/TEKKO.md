@@ -37,9 +37,12 @@ sh /home/player/hollow-crown-preview/launch.sh trail
 sh /home/player/hollow-crown-preview/launch.sh quilt
 sh /home/player/hollow-crown-preview/launch.sh weave
 sh /home/player/hollow-crown-preview/launch.sh forest
+sh /home/player/hollow-crown-preview/launch.sh glide
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
+
+The glide run adds three wind lilies, a save and continue over Wick, the reply from Fox and both mantle colors. Expect 105 XP, 34 coins and the greenwood pattern at the end. Check holding Y while steering, dropping with B, the first-person handles, and the small postcard lettering on the panel.
 
 The forest run crosses two arches, lights the four Blackroot houses, turns the drowned city and checks the street lamps, stars, 80 XP and 34 coins on reload. For a physical control check, try the optional lane indicator with the left stick and again with the D-pad. Test the jump after the blue cue and resume a paused ride.
 

@@ -148,6 +148,13 @@ static Foot placement(const Pose *p, int sign) {
         z = lead * .24f - .109f * k + sign * p->soar * .204f;
         height = (sign > 0 ? .285f : .162f) * k + (sign < 0 ? .13f : -.06f) * p->soar;
         heel = (.28f + (sign < 0 ? .54f : .11f)) * k;
+        if(p->wing>0) {
+            float drift = sinf(p->elapsed * 5.93f)*.059f;
+            z+=p->wing*(-.331f+.088f*sign+drift*sign-z);
+            x+=p->wing*(sign*.121f-x);
+            heel+=p->wing*(.762f-sign*.14f+drift-heel);
+            height+=p->wing*(.239f+drift*sign-height);
+        }
     } else if (p->surfing) {
         x = sign * .159f;
         z = sign * .321f;

@@ -123,8 +123,11 @@ static void hudPlay(Game *g) {
     }
     const Handling *h = &g->fight.hand;
     int id = g->attack ? g->attackId : h->id && h->length == UNFOLDED ? h->id : p.weapon;
-    const char *equipment = p.riding ? "Rowan" : id ? gearName(&p, id) : "Traveler";
-    const char *plus = !p.riding && improved(&p, id) ? " +" : "";
+    const char *equipment = g->gait.gliding ? "Leafwing"
+                            : p.riding      ? "Rowan"
+                            : id            ? gearName(&p, id)
+                                            : "Traveler";
+    const char *plus = !p.riding && !g->gait.gliding && improved(&p, id) ? " +" : "";
     label(15, 81, 0, INK, "%s%s", equipment, plus);
     label(14, 80, 0, CREAM, "%s%s", equipment, plus);
     if (drawing(g)) {
@@ -253,6 +256,11 @@ static void hudPlay(Game *g) {
             label(406, 411, 0, TEAL, "L1 + A    Stories");
         } else
             label(-320, 411, 0, GOLD, "A   %s", action);
+    } else if (g->opt.guide && !g->y && onLily(&p)) {
+        panel(79, 401, 482, 44);
+        label(-320, 411, 0, GOLD, "%s",
+              g->opt.assist ? "Up    Face downhill     Hold Y    Take off"
+                            : "Face downhill and hold Y to take off");
     } else if (p.riding || g->whistle) {
         rect(144, 428, 352, 36, INK, 211);
         label(-320, 434, 0, CREAM, "%s",
@@ -312,6 +320,9 @@ void hud(Game *g) {
         break;
     case ANGLING:
         fishingHud(g);
+        break;
+    case FOX_REPLY:
+        letterPanel(g);
         break;
     case ROOT_RUN:
         leafPanel(g);
@@ -374,7 +385,7 @@ void hud(Game *g) {
         if (memoryIndex(g->dialog) >= 0)
             label(43, 444, 0, TEAL, "X   Stories");
         if (g->dialog == WICK && p.secondFire)
-            label(280,444,0,TEAL,"A  See the city      B  Step away");
+            label(280, 444, 0, TEAL, "A  See the city      B  Step away");
         else if (g->dialog == TRADER)
             label(394, 444, 0, TEAL, "A  Trade      B  Leave");
         else
@@ -466,7 +477,8 @@ void hud(Game *g) {
         label(-320, 58, 1, GOLD, "Field notes");
         const char *lines[] = {"Left stick / WASD    Move      L2 / Shift    Run",
                                "Right stick / Mouse    Look      Up    Recenter",
-                               "A / E    Talk or use       Y / Space    Jump",
+                               p.secondFire ? "A / E    Use     Y    Jump    Hold Y to glide"
+                                            : "A / E    Talk or use       Y / Space    Jump",
                                "X / Click    Attack        B / Q    Dodge",
                                "L1 / F    Block        R1 / R    Magic",
                                "R2 / Right click    Bow      Down    Quick item",

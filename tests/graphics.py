@@ -256,3 +256,22 @@ def amber(name):
     return pixels_in(forest[name],(458,105,600,251),lambda r,g,b:r>226 and g>198 and b<195)
 assert amber("crumb")>amber("dark")+1100
 print("PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at 320")
+
+glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard"),
+              width=320, route="build/glide.txt",index="build/glide-points.txt",verify=True)
+sunlit=lambda r,g,b:r>205 and g>168 and b<148
+for name,bounds,fn,minimum in (
+        ("bank",(304,138,358,214),sunlit,395),
+        ("free",(148,154,290,252),sunlit,316),
+        ("free",(335,194,461,267),sunlit,276),
+        ("nearFree",(20,248,161,401),sunlit,460),
+        ("nearFree",(492,281,621,426),sunlit,640),
+        ("treeLily",(236,275,377,382),lambda r,g,b:r>195 and r>g*1.37 and b>126,520),
+        ("rose",(142,166,471,267),lambda r,g,b:r>105 and b>1.6*g and r>1.6*g,1410),
+        ("green",(142,166,471,267),lambda r,g,b:g>95 and g>1.5*r and g>b,1760),
+        ("reply",(177,99,379,239),lambda r,g,b:r>180 and r>1.6*g and g>b,4863),
+        ("postcard",(47,128,303,312),lambda r,g,b:r>195 and b>127 and r>g,9476),
+        ("postcard",(337,128,593,312),lambda r,g,b:g>108 and g>1.5*r,5300)):
+    n=pixels_in(glide[name],bounds,fn)
+    assert n>minimum,(name,n,minimum)
+print("PASS petal, mantle past canopy, grips, lily, two postcards, envelope and dyed wings at 320")

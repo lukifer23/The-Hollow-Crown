@@ -48,6 +48,8 @@ void quiltWalk(void);
 void weaveWalk(void);
 void forestWalk(void);
 void forestChecks(void);
+void glideWalk(void);
+void glideChecks(void);
 void rideWalk(void);
 void roadsWalk(void);
 void recitalWalk(void);
