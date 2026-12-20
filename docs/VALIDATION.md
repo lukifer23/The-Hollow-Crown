@@ -736,3 +736,18 @@ HP Linux, RTX 2050, cores 0 and 2, offscreen GLES at 480×360 with a GPU wait. T
 | [odyssey](../benchmarks/desktop/0.41-odyssey-480.csv.gz) play | 28,249 | 0.250 | 0.440 | 0.511 | 2.454 | 126.49 | 152,868 | 0.175 |
 | odyssey menu | 3,978 | 0.199 | 0.320 | 0.396 | 2.309 |  | | |
 | odyssey transition | 486 | 0.275 | 0.489 | 0.568 | 1.090 |  | | |
+
+## Physical 0.41
+
+20 December · Original GA36-MB A23, build 1590755. The 2,580,343-byte update reconstructed the preview at executable SHA-256 `c5aced3c339cc0140b63c7be84e898e5e715dbd36a076fc4a280c8dbe681d5e0`. Postmark passed before installation. Kept 0.40 and a verified save snapshot as the `.pre-041` pair. Odyssey passed from the live installation with 191 coins, 1,149 XP and the saved story checks after reload. Both runs used isolated profiles and the supervisor. Verified the installed game, launcher and active home program, synced, removed checked temporary files and closed serial. Physical buttons and sound still need human testing.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [postmark](../benchmarks/tekko/0.41-postmark-480.csv.gz) play | 5,406 | 18.173 | 36.241 | 36.891 | 47.400 | 2745.32 | 35,848 | 35.853 |
+| postmark menu | 390 | 18.200 | 36.282 | 37.142 | 37.226 |  | | |
+| postmark transition | 58 | 18.287 | 53.591 | 53.841 | 53.841 |  | | |
+| [odyssey](../benchmarks/tekko/0.41-odyssey-480.csv.gz) play | 28,249 | 18.192 | 36.292 | 37.058 | 59.739 | 2757.35 | 36,172 | 41.434 |
+| odyssey menu | 3,978 | 18.164 | 36.258 | 36.992 | 38.181 |  | | |
+| odyssey transition | 486 | 18.301 | 50.953 | 54.044 | 54.438 |  | | |
+
+Times in ms including display waits. First frame separate. The 32,714 Odyssey frames took about 736 seconds on this unit. The replay advances two simulation ticks per frame. An ordinary play session uses the elapsed clock. Of the 28,249 play frames, 20 took over 40 ms. The worst, frame 12,935, spent 34.025 ms drawing and 24.951 ms presenting with no save or terrain upload. Odyssey built 108 terrain cells, evicted 72 and held at most 36. Peak preparation and upload were 1.413 and 1.900 ms. It used 645 gate pieces with no fallback. These measurements describe one run per route.
