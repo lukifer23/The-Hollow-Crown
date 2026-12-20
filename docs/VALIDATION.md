@@ -1018,3 +1018,26 @@ Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Millisec
 | [odyssey](../benchmarks/desktop/0.49-odyssey-480.csv.gz) play | 38,268 | 0.270 | 0.442 | 0.523 | 2.335 | 101.43 | 156,164 | 0.197 |
 | odyssey menu | 4,089 | 0.201 | 0.330 | 0.409 | 2.178 |  | | |
 | odyssey transition | 560 | 0.290 | 0.519 | 0.588 | 1.041 |  | | |
+
+## Physical 0.49
+
+20 December · original GA36-MB A23. The idle launcher reported 450,628 KiB available. Applied a verified 1,603,742-byte update from 0.47, including the 0.48 fixes. Glide verified the initial pink reply after changing the Leafwing to green and reloading. The regular save directory was copied, synchronized and checked file by file before the switch. The previous game and data snapshot carry the suffix `.pre-049`. The installed executable, package manifest and existing launcher passed the final checks.
+
+* Used stock supervision, 480×360, isolated profiles and the packaged controller commands. Pasture finished with 38 XP, Len’s blanket and the turnout on day two. Score verified both records and the melody at 65 XP. River took the glass ferry before iron and kept the crown and Glassbinder coat at 125 XP. These are physical replay measurements. A player has yet to evaluate these controls on the panel.
+* Pasture held at most 36 near cache entries. Built 37, evicted one. Peak preparation was 1.784 ms, upload 2.014 ms. Of 4,845 play frames, 1,272 exceeded 27 ms. Above the barn, frames 3,663 through 4,201 held 43,702 triangles. 270 of those 539 frames missed one refresh. This is a repeatable place to measure the cost of views across the barley.
+* Intervals, cold first frame and save times in ms. Each CSV is a checksum-verified copy from the console.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [glide](../benchmarks/tekko/0.49-glide-480.csv.gz) play | 5,398 | 18.189 | 36.257 | 36.974 | 37.370 | 2775.35 | 36,176 | 34.108 |
+| glide menu | 495 | 18.204 | 36.294 | 37.032 | 37.299 |  | | |
+| glide transition | 63 | 18.253 | 37.192 | 49.007 | 49.007 |  | | |
+| [pasture](../benchmarks/tekko/0.49-pasture-480.csv.gz) play | 4,845 | 18.211 | 36.254 | 36.997 | 47.035 | 2805.41 | 36,240 | 34.202 |
+| pasture menu | 5 | 35.112 | 35.199 | 35.199 | 35.199 |  | | |
+| pasture transition | 25 | 19.373 | 36.207 | 37.083 | 37.083 |  | | |
+| [score](../benchmarks/tekko/0.49-score-480.csv.gz) play | 1,476 | 18.198 | 36.228 | 37.032 | 51.676 | 2768.46 | 36,000 | 16.940 |
+| score menu | 347 | 18.233 | 36.345 | 37.063 | 37.109 |  | | |
+| score transition | 41 | 18.302 | 36.188 | 37.813 | 37.813 |  | | |
+| [river](../benchmarks/tekko/0.49-river-480.csv.gz) play | 2,118 | 18.167 | 36.159 | 36.446 | 45.621 | 2783.13 | 36,168 | 32.879 |
+| river menu | 430 | 18.143 | 36.021 | 36.262 | 37.115 |  | | |
+| river transition | 66 | 18.319 | 36.957 | 49.601 | 49.601 |  | | |
