@@ -13,7 +13,7 @@ void canopy(Tree b, float y) {
     Color bark = birch ? 0xe3ccb0 : 0x633c3c;
     float a = x * .581f + z * .41f;
     if (b.kind == TREE_FERN || b.kind == TREE_FAN) {
-        woodTree(b,y);
+        woodTree(b,y,false);
         return;
     }
     if (b.kind == TREE_CRYSTAL || b.kind == TREE_SNOW) {

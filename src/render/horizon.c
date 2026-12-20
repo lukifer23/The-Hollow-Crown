@@ -1,0 +1,132 @@
+#include "horizon.h"
+#include <assert.h>
+
+_Static_assert(TILE_SIDE == 4 && FIELD_CELL == 32, "Four page intervals per edge");
+_Static_assert(SHEET_VERTICES < 65536 && SHEET_VERTICES <= COUNT(verts),
+               "GLES2 16-bit index range");
+
+static Vertex sample(int i, int j) {
+    int x = i - COUNTRY_SIDE * FIELD_CELL, z = j - COUNTRY_SIDE * FIELD_CELL + HEART_Z;
+    float y = ground(x, z);
+    float slope = (ground(x + 2, z + 2) - ground(x - 2, z - 2)) * .25f;
+    int col = (int)(255 * clamp(.947f - .038f * slope, .68f, 1));
+    return (Vertex){x, y, z, col, col, col, 255};
+}
+
+void horizonVertices(Vertex *data) {
+    Vertex *v = data;
+    for (int z = 0; z <= TILES; z++)
+        for (int x = 0; x <= TILES; x++)
+            *v++ = sample(x * 8, z * 8);
+    for (int z = 0; z < TILES; z++)
+        for (int x = 0; x < TILES; x++)
+            *v++ = sample(x * 8 + 4, z * 8 + 4);
+    // Three additional intermediate vertices per interval on page
+    // boundaries. Both adjoining pages address exactly the same heights.
+    for (int vertical = 0; vertical < 2; vertical++)
+        for (int k = 0; k <= HORIZON_SIDE; k++)
+            for (int j = 0; j < TILES; j++)
+                for (int i = 2; i < 8; i += 2) {
+                    int u = 8 * j + i, w = FIELD_CELL * k;
+                    *v++ = vertical ? sample(w, u) : sample(u, w);
+                }
+    assert(v == data + SHEET_VERTICES);
+}
+
+static int mids(int x, int z, int side) {
+    if (side == 0 || side == 2)
+        return KNOTS + CENTERS + 3 * ((z + (side == 2)) / TILE_SIDE * TILES + x);
+    return KNOTS + CENTERS + EDGE_POINTS + 3 * ((x + (side == 1)) / TILE_SIDE * TILES + z);
+}
+
+static int boundary(int i, int j) {
+    return (i == 0 ? WEST : 0) | (i == 3 ? EAST : 0) | (j == 0 ? SOUTH : 0) | (j == 3 ? NORTH : 0);
+}
+
+static int segment(int i, int j, int k) {
+    return 1 << (k * 4 + (k % 2 ? j : i));
+}
+
+static void include(Bounds *b, const Vertex *v) {
+    if (v->y < b->lo.y)
+        b->lo.y = v->y;
+    if (v->y > b->hi.y)
+        b->hi.y = v->y;
+}
+
+static void face(GroundPlan *p, int a, int b, int c) {
+    assert(p->count + 3 <= MAX_INDICES);
+    p->indices[p->count++] = a;
+    p->indices[p->count++] = b;
+    p->indices[p->count++] = c;
+}
+
+void joinGround(GroundPlan *p, int col, int row, unsigned adjacent) {
+    if (p->adjacent == adjacent)
+        return;
+    p->adjacent = adjacent;
+    p->count = 0;
+    for (int j = 0; j < TILE_SIDE; j++)
+        for (int i = 0; i < TILE_SIDE; i++) {
+            int x = col * TILE_SIDE + i, z = row * TILE_SIDE + j;
+            int a = z * (TILES + 1) + x, b = a + 1, d = a + TILES + 1, c = d + 1;
+            int ring[] = {a, b, c, d, a};
+            int m = KNOTS + z * TILES + x;
+            int sides = boundary(i, j), split = sides & adjacent;
+            for (int k = 0; k < 4; k++)
+                if ((sides & (1 << k)) && (p->fine & segment(i, j, k)))
+                    split |= 1 << k;
+            int diagonal = p->diagonal[j * TILE_SIDE + i];
+            if (!split && diagonal) {
+                int t = diagonal - 1;
+                face(p, ring[t], ring[t + 1], ring[t + 2]);
+                face(p, ring[t + 2], ring[t + 3], ring[t]);
+                continue;
+            }
+            for (int k = 0; k < 4; k++) {
+                int prev = ring[k];
+                if (split & (1 << k)) {
+                    int q = mids(x, z, k);
+                    for (int l = 0; l < 3; l++) {
+                        int next = q + (k < 2 ? l : 2 - l);
+                        face(p, prev, next, m);
+                        prev = next;
+                    }
+                }
+                face(p, prev, ring[k + 1], m);
+            }
+        }
+}
+
+void planGround(GroundPlan *p, const Vertex *data, int col, int row) {
+    int x0 = (col - COUNTRY_SIDE) * FIELD_CELL, z0 = (row - COUNTRY_SIDE) * FIELD_CELL + HEART_Z;
+    p->bounds = (Bounds){{x0, 1e5f, z0}, {x0 + FIELD_CELL, -1e5f, z0 + FIELD_CELL}};
+    p->fine = 0;
+    p->adjacent = 255;
+    for (int j = 0; j < TILE_SIDE; j++)
+        for (int i = 0; i < TILE_SIDE; i++) {
+            int x = col * TILE_SIDE + i, z = row * TILE_SIDE + j;
+            int a = z * (TILES + 1) + x;
+            int r[] = {a, a + 1, a + TILES + 2, a + TILES + 1, a};
+            const Vertex *center = data + KNOTS + z * TILES + x;
+            include(&p->bounds, center);
+            // Collapse a fan only when its better diagonal is within
+            // 12 cm of the original center. Keep the other centers.
+            float u = fabsf((data[r[0]].y + data[r[2]].y) * .5f - center->y);
+            float v = fabsf((data[r[1]].y + data[r[3]].y) * .5f - center->y);
+            p->diagonal[j * TILE_SIDE + i] = u > .12f && v > .12f ? 0 : u <= v ? 1 : 2;
+            for (int k = 0; k < 4; k++) {
+                include(&p->bounds, data + r[k]);
+                if (!(boundary(i, j) & (1 << k)))
+                    continue;
+                const Vertex *q = data + mids(x, z, k);
+                float l = data[r[k < 2 ? k : k + 1]].y, h = data[r[k < 2 ? k + 1 : k]].y;
+                for (int t = 0; t < 3; t++) {
+                    include(&p->bounds, q + t);
+                    if (fabsf(q[t].y - (l + (h - l) * ((t + 1) * .25f))) > .15f)
+                        p->fine |= segment(i, j, k);
+                }
+            }
+        }
+    joinGround(p, col, row, 0);
+}

@@ -39,6 +39,7 @@ static GLuint surfaces[OUTDOORS];
 static int offset, oldest, indoorBytes;
 static GLuint inside;
 static Cell interior[AREAS];
+static Cell middle[CHUNKS], buildings[CHUNKS];
 
 // The village buffer stays resident. Group the tower, each crossing,
 // arches and reaches of river by the actual bounds of each feature.
@@ -86,7 +87,7 @@ static void buildPart(int area, int i, int total) {
     nv = 0;
     offset = total;
     if (i < CHUNKS)
-        terrain(area, x, z);
+        terrain(area, x, z, false);
     else if (i >= GROUND)
         soil(area, x, z);
     else if (i == MONUMENTS) {
@@ -114,12 +115,22 @@ static bool makeScenery(int area) {
     Vertex *all = malloc(600000 * sizeof(Vertex));
     if (!all)
         return false;
-    for (int i = 0; i < COUNT(active->cells); i++) {
+    int normal=COUNT(active->cells);
+    for (int i = 0; i < normal+(area==FIELD?2*CHUNKS:0); i++) {
         if ((i >= INDOORS && i < MONUMENTS) != (area < 0))
             continue;
         if (area < 0 && outside(i - INDOORS + 1))
             continue;
-        buildPart(area, i, total);
+        if(i < normal)
+            buildPart(area, i, total);
+        else {
+            int k=(i-normal)%CHUNKS, x=k%8*16-64, z=k/8*16-40;
+            bool homes=i>=normal+CHUNKS;
+            nv=0;
+            if(homes) villageCell(x,z);
+            else terrain(FIELD,x,z,true);
+            (homes?buildings:middle)[k]=(Cell){total,nv,x+8,z+8,measure(verts,nv)};
+        }
         if (nv + total > 600000) {
             fprintf(stderr, "Static budget exceeded\n");
             free(all);
@@ -338,18 +349,17 @@ void freeScenery(void) {
 
 // Join adjacent visible ranges and split only at a skipped tree. The
 // ground and the scenery have identical chunk order but different shaders.
-static void submitCells(int base, const bool *visible, const Span *skip, int skips) {
-    const Cell *cells = active->cells;
+static void submitCells(const Cell *cells, const bool *visible, const Span *skip, int skips) {
     int i = 0, j = 0;
     while (i < CHUNKS) {
         if (!visible[i]) {
             i++;
             continue;
         }
-        int start = cells[base + i].start;
+        int start = cells[i].start;
         int end = start;
         do {
-            end += cells[base + i].count;
+            end += cells[i].count;
             i++;
         } while (i < CHUNKS && visible[i]);
         while (j < skips && skip[j].start < end) {
@@ -370,24 +380,28 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     BindBuffer(GL_ARRAY_BUFFER, outside(a) ? active->vbo : inside);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
-    bool visible[CHUNKS], groundVisible[CHUNKS];
+    bool visible[CHUNKS], groundVisible[CHUNKS], woods[CHUNKS], homes[CHUNKS];
     if (outside(a)) {
         for (int i = 0; i < CHUNKS; i++) {
             Cell b = cells[i];
             float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
             if (f) {
                 bool use = nearVillage(i % 8 / 2 - 2, i / 16 - 2);
-                visible[i] = use && inFrustum(f, &b.bounds);
+                bool near=x*x+z*z < 37*37;
+                visible[i] = use && near && inFrustum(f, &b.bounds);
+                woods[i] = use && !near && inFrustum(f, &middle[i].bounds);
+                homes[i] = use && inFrustum(f, &buildings[i].bounds);
+                stats.middleCells+=woods[i];
                 groundVisible[i] = use && inFrustum(f, &cells[GROUND + i].bounds);
             } else {
                 visible[i] = groundVisible[i] =
                     d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
             }
-            stats.cells += visible[i] || groundVisible[i];
+            stats.cells += visible[i] || groundVisible[i] || (f && (woods[i] || homes[i]));
         }
         cameraUniforms(soilP, a);
         BindTexture(GL_TEXTURE_2D, surfaces[surveyIndex(a)]);
-        submitCells(GROUND, groundVisible, NULL, 0);
+        submitCells(cells+GROUND, groundVisible, NULL, 0);
     }
     cameraUniforms(worldP, a);
     // Spans are in cell order. Keep every overlap even during a dive
@@ -415,7 +429,11 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             drawMonuments(f);
         else
             batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
-        submitCells(0, visible, skip, skips);
+        submitCells(cells, visible, skip, skips);
+        if(f) {
+            submitCells(middle, woods, NULL, 0);
+            submitCells(buildings, homes, NULL, 0);
+        }
     } else {
         Cell b = interior[a];
         batch(b.start, b.count);

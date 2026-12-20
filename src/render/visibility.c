@@ -22,6 +22,44 @@ Bounds measure(const Vertex *data, int count) {
     return (Bounds){lo, hi};
 }
 
+// Use a smaller rectangle inside the opaque core shared by house()
+// and its distant silhouette. Stay beyond the widest lens' near plane.
+// A missing wall only submits more triangles.
+static void screenWall(Frustum *f, int axis, float delta, float reach, float offset, float width,
+                       float bottom, float top) {
+    float d = fabsf(delta) - reach + .065f;
+    if (d < .78f || d > 29 || f->walls == COUNT(f->wall))
+        return;
+    float inv = 1.f / d;
+    width -= .145f;
+    f->wall[f->walls++] =
+        (ScreenWall){d + .36f,  (offset - width) * inv,  (offset + width) * inv, bottom * inv,
+                     top * inv, delta < 0 ? -axis : axis};
+}
+
+static bool screened(const Frustum *f, const Bounds *b) {
+    float x = b->lo.x - f->eye.x, X = b->hi.x - f->eye.x;
+    float z = b->lo.z - f->eye.z, Z = b->hi.z - f->eye.z;
+    float y = b->lo.y - f->eye.y, Y = b->hi.y - f->eye.y;
+    for (int k = 0; k < f->walls; k++) {
+        const ScreenWall *w = f->wall + k;
+        bool east = w->axis == 1 || w->axis == -1;
+        float a = east ? x : z, bmax = east ? X : Z;
+        float near = w->axis > 0 ? a : -bmax, far = w->axis > 0 ? bmax : -a;
+        if (near < w->depth)
+            continue;
+        // Each edge of the rectangle forms a plane through the eye.
+        // Require every corner, including eaves and treetops, behind
+        // all four. The sign of the slope chooses the limiting corner.
+        if ((east ? z : x) < w->left * (w->left > 0 ? far : near) ||
+            (east ? Z : X) > w->right * (w->right < 0 ? far : near) ||
+            y < w->bottom * (w->bottom > 0 ? far : near) || Y > w->top * (w->top < 0 ? far : near))
+            continue;
+        return true;
+    }
+    return false;
+}
+
 // Match the unshifted FIELD vertex shader. For each clip plane, take
 // the corner farthest inside. If even that corner fails, the whole
 // range misses the screen. Include a small margin for edge rounding.
@@ -41,6 +79,17 @@ Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origi
         V n = f.side[i].normal;
         f.side[i].offset -= n.x * origin.x + n.y * origin.y + n.z * origin.z;
     }
+    f.eye = origin;
+    if (fabsf(origin.x) < 64 && fabsf(origin.z) < 64)
+        for (int k = 0; k < nhouses; k++) {
+            House h = houses[k];
+            float x = h.x - origin.x, z = h.z - origin.z;
+            if (x * x + z * z > 34 * 34 || x * s + z * c < -6)
+                continue;
+            float y = ground(h.x, h.z) - origin.y;
+            screenWall(&f, 1, x, h.w, z, h.d, y - .86f, y + h.h - .135f);
+            screenWall(&f, 2, z, h.d, x, h.w, y - .86f, y + h.h - .135f);
+        }
     return f;
 }
 
@@ -54,6 +103,10 @@ bool inFrustum(const Frustum *f, const Bounds *b) {
         float z = n.z < 0 ? b->lo.z : b->hi.z;
         if (n.x * x + n.y * y + n.z * z + f->side[i].offset < 0)
             return false;
+    }
+    if (f->walls && screened(f, b)) {
+        stats.wallCuts++;
+        return false;
     }
     return true;
 }

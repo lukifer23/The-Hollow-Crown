@@ -643,7 +643,7 @@ void hud(Game *g) {
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }
     if (g->opt.stats && (g->page == PLAY || (g->page == ROOT_RUN && g->leaf.state == CARVING))) {
-        rect(6, 106, 346, g->p.area==FIELD ? 218 : 148, INK, 222);
+        rect(6, 106, 346, g->p.area==FIELD ? 241 : 148, INK, 222);
         label(12, 111, 0, TEAL, "%.1f fps  %.2f ms   %d KiB", 1000 / fmaxf(.01, stats.frame),
               stats.frame, stats.rss);
         label(12, 134, 0, CREAM, "Sim %.2f    Draw %.2f", stats.sim, stats.render);
@@ -659,6 +659,8 @@ void hud(Game *g) {
             label(12,249,0,CREAM,"%d near    %d far    %d cached",stats.nearCells,stats.farCells,stats.cachedCells);
             label(12,272,0,CREAM,"%d waiting    %d KiB terrain",stats.waitingCells,stats.terrainKiB);
             label(12,295,0,TEAL,"Prep %.2f    Upload %.2f",stats.cellCpuMs,stats.cellUploadMs);
+            label(12,318,0,TEAL,"%d mid   %d hidden   %d KiB idx",stats.middleCells,
+                  stats.wallCuts, stats.horizonBytes/1024);
         }
     }
 }

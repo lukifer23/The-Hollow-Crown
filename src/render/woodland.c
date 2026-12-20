@@ -23,16 +23,29 @@ static void pendant(V c, float s, Color glass) {
     taper(x, y + .35f * s, z, .324f * s, .088f * s, .21f * s, 5, 0xd37f47);
     taper(x, y - .44f * s, z, .141f * s, 0, -.34f * s, 4, 0xffca76);
 }
-void woodTree(Tree t, float y) {
+static void cap(V center,float r,Color col,bool middle) {
+    if(!middle) {
+        parasol(center,r,col);
+        return;
+    }
+    taper(center.x,center.y,center.z,r,0,.56f*r,6,col);
+    taper(center.x,center.y,center.z,r,0,-.42f*r,6,shade(col,.59f));
+}
+
+void woodTree(Tree t, float y, bool middle) {
     float h = t.size;
     V base = {t.x, y - .64f, t.z};
     if (t.kind == TREE_FAN) {
         V head = about(base, .24f * h, 3, 1.78f * h + .41f);
         limb(base, head, .277f * h, .109f * h, 5, 0x746378);
-        parasol(head, 1.61f * h, t.z > 35 ? 0x5abbd2 : 0xd26e9a);
+        cap(head, 1.61f * h, t.z > 35 ? 0x5abbd2 : 0xd26e9a,middle);
         float a = t.x + t.z;
         for (int j = 0; j < 3; j++) {
             V b = about(base, .611f * h, a + j * 2, .837f * h + .5f);
+            if(middle) {
+                taper(b.x,b.y,b.z,.62f*h,0,.36f*h,4,j ? 0x76eddc:0xdb92fc);
+                continue;
+            }
             limb(base, b, .094f, .052f, 4, 0x989cbd);
             parasol(b, .62f * h, j ? 0x76eddc : 0xdb92fc);
         }
@@ -44,9 +57,9 @@ void woodTree(Tree t, float y) {
     Color c = t.x > 3 ? 0x1b8784 : 0x237690;
     for (int i = 0; i < 3; i++) {
         V tip = about(top, h * 2.38f, a + i * 2 * PI / 3, h * (1.51f + i * .45f));
-        limb(top, tip, .189f * h, .07f * h, 4, BARK);
-        parasol(tip, h * 2.182f, shade(c, .79f + i * .224f));
-        if (!i) {
+        limb(top, tip, .189f*h, middle ? 0 : .07f*h, 4, BARK);
+        cap(tip,h*2.182f,shade(c,.79f+i*.224f),middle);
+        if (!i && !middle) {
             V end = addV(tip, (V){.3f, -2.06f * h, 0});
             limb(tip, end, .036f, .057f, 3, 0x278178);
             taper(end.x, end.y, end.z, .189f, 0, -.44f, 4, 0x83f5ff);

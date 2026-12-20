@@ -7,7 +7,9 @@ typedef struct {
     Tree tree;
 } Crown;
 typedef struct {
-    int land;
+    // Ground, middle trees, shared buildings and verge, close trees.
+    // Either foliage tier draws in one contiguous batch.
+    int land, detail, nearTrees;
     int crowns;
     Crown spans[64];
     Bounds bounds[2];
@@ -15,7 +17,6 @@ typedef struct {
 
 // The same CPU builder supplies validation and runtime. Geometry goes to
 // the renderer's staging array. Near pages begin a fresh range at zero.
-// Distant layers append to a static row in ground and silhouette passes.
+// Distant silhouettes append to a single static row.
 bool fieldMesh(FieldMesh *page, int i, int j);
-void distantGround(int x, int z);
 void silhouette(int i, int j);

@@ -1,9 +1,10 @@
 #include "gl.h"
 #include "fieldmesh.h"
+#include "horizon.h"
 
 // Two scale bands share the same immutable collision pages and the same
-// material coordinates. The outer band survives every cache miss. Work on
-// it only at startup. The inner band follows the traveller in any direction.
+// material coordinates. The outer band survives every cache miss. Its vertex
+// buffers stay resident, with edge indices following the moving inner band.
 enum { SLOTS = 36, REACH = 86, SIDE = 2 * COUNTRY_SIDE };
 extern const unsigned char tile_fields[], grain[];
 typedef struct {
@@ -15,13 +16,15 @@ typedef struct {
 } Patch;
 typedef struct {
     GLuint buffer;
-    int start[2][SIDE + 1];
-    Bounds bounds[2][SIDE];
-    bool visible[2][SIDE];
+    int start[SIDE + 1];
+    Bounds bounds[SIDE];
+    bool visible[SIDE], land[SIDE], close[SIDE];
+    GroundPlan ground[SIDE];
 } Horizon;
 static Patch cache[SLOTS];
 static Horizon hills[SIDE];
-static GLuint ink, brush;
+static GLuint ink, brush, groundBuffer;
+static uint16_t elements[SIDE * SIDE * MAX_INDICES];
 static int farBytes, nearBytes;
 static unsigned serial;
 static bool aloft;
@@ -36,19 +39,12 @@ static bool makeRow(int row) {
     Horizon *r = hills + row;
     int j = row - COUNTRY_SIDE;
     nv = 0;
-    for (int layer = 0; layer < 2; layer++) {
-        for (int x = 0; x < SIDE; x++) {
-            r->start[layer][x] = nv;
-            int i = x - COUNTRY_SIDE;
-            if (!layer)
-                distantGround(i * FIELD_CELL, HEART_Z + j * FIELD_CELL);
-            else
-                silhouette(i, j);
-            int base = r->start[layer][x];
-            r->bounds[layer][x] = measure(verts + base, nv - base);
-        }
-        r->start[layer][SIDE] = nv;
+    for (int x = 0; x < SIDE; x++) {
+        int base = r->start[x] = nv;
+        silhouette(x - COUNTRY_SIDE, j);
+        r->bounds[x] = measure(verts + base, nv - base);
     }
+    r->start[SIDE] = nv;
     GenBuffers(1, &r->buffer);
     BindBuffer(GL_ARRAY_BUFFER, r->buffer);
     BufferData(GL_ARRAY_BUFFER, nv * sizeof(Vertex), verts, GL_STATIC_DRAW);
@@ -66,7 +62,17 @@ bool initCountry(void) {
     stats.paintKiB = (a + b) / 1024;
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    farBytes = nearBytes = 0;
+    nearBytes = 0;
+    horizonVertices(verts);
+    for (int row = 0; row < SIDE; row++)
+        for (int col = 0; col < SIDE; col++)
+            planGround(&hills[row].ground[col], verts, col, row);
+    GenBuffers(1, &groundBuffer);
+    BindBuffer(GL_ARRAY_BUFFER, groundBuffer);
+    farBytes = SHEET_VERTICES * sizeof(Vertex);
+    BufferData(GL_ARRAY_BUFFER, farBytes, verts, GL_STATIC_DRAW);
+    if (GetError() != GL_NO_ERROR)
+        return false;
     for (int row = 0; row < SIDE; ++row)
         if (!makeRow(row))
             return false;
@@ -80,6 +86,7 @@ void freeCountry(void) {
         DeleteBuffers(1, &cache[k].buffer);
     for (int row = 0; row < SIDE; row++)
         DeleteBuffers(1, &hills[row].buffer);
+    DeleteBuffers(1, &groundBuffer);
     DeleteTextures(1, &ink);
     DeleteTextures(1, &brush);
     memset(cache, 0, sizeof cache);
@@ -188,16 +195,22 @@ static void linkBuffer(GLuint buffer) {
 }
 
 static void closeTrees(const Patch *p, float s, float c) {
-    int start = p->mesh.land;
+    float dx = centerX(p->i) - eye.x, dz = centerZ(p->j) - eye.z;
+    if (dx * dx + dz * dz > 51 * 51) {
+        ++stats.middleCells;
+        batch(p->mesh.land, p->mesh.nearTrees - p->mesh.land);
+        return;
+    }
+    int start = p->mesh.detail;
     for (int k = 0; k < p->mesh.crowns; k++) {
         const Crown *a = p->mesh.spans + k;
         Tree t = a->tree;
         float dx = t.x - eye.x, dz = t.z - eye.z;
         float d = dx * s + dz * c;
-        float side=fabsf(dx*c-dz*s);
+        float side = fabsf(dx * c - dz * s);
         if (aloft) {
-            if (d < -2.7f || d > 14.f || side > 2.74f + 2.29f*t.size ||
-                eye.y > ground(t.x,t.z)+10*t.size+1.5f)
+            if (d < -2.7f || d > 14.f || side > 2.74f + 2.29f * t.size ||
+                eye.y > ground(t.x, t.z) + 10 * t.size + 1.5f)
                 continue;
         } else if (!trimTree(p->buffer, a->start, a->end, t, d, side))
             continue;
@@ -205,6 +218,33 @@ static void closeTrees(const Patch *p, float s, float c) {
         start = a->end;
     }
     batch(start, p->count - start);
+}
+// A single index stream covers all visible distant ground. Decide the
+// stitches from page residency, including neighbors just off screen.
+static void drawHorizon(void) {
+    int n = 0;
+    for (int row = 0; row < SIDE; row++) {
+        Horizon *r = hills + row;
+        for (int col = 0; col < SIDE; col++) {
+            if (!r->land[col])
+                continue;
+            int mask = (row > 0 && r[-1].close[col] ? SOUTH : 0) |
+                       (row + 1 < SIDE && r[1].close[col] ? NORTH : 0) |
+                       (col > 0 && r->close[col - 1] ? WEST : 0) |
+                       (col + 1 < SIDE && r->close[col + 1] ? EAST : 0);
+            GroundPlan *p = r->ground + col;
+            joinGround(p, col, row, mask);
+            memcpy(elements + n, p->indices, p->count * sizeof(uint16_t));
+            n += p->count;
+        }
+    }
+    if (!n)
+        return;
+    linkBuffer(groundBuffer);
+    DrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, elements);
+    ++stats.calls;
+    stats.tris += n / 3;
+    stats.horizonBytes = n * sizeof(uint16_t);
 }
 void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
     float s = sinf(yaw), c = cosf(yaw);
@@ -216,7 +256,8 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
             int i = col - COUNTRY_SIDE, j = row - COUNTRY_SIDE;
             float dx = centerX(i) - eye.x, dz = centerZ(j) - eye.z;
             float dist2 = dx * dx + dz * dz;
-            r->visible[0][col] = r->visible[1][col] = false;
+            r->land[col] = r->visible[col] = false;
+            r->close[col] = true;
             bool town = villageBlock(i, j);
             if (town && nearVillage(i, j))
                 continue;
@@ -226,9 +267,10 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
                     p->visible[a] = inFrustum(f, &p->mesh.bounds[a]);
                 stats.nearCells += p->visible[0] || p->visible[1];
             } else {
-                for (int a = 0; a < 2; ++a)
-                    r->visible[a][col] = inFrustum(f, &r->bounds[a][col]);
-                stats.farCells += r->visible[0][col] || r->visible[1][col];
+                r->close[col] = false;
+                r->land[col] = inFrustum(f, &r->ground[col].bounds);
+                r->visible[col] = inFrustum(f, &r->bounds[col]);
+                stats.farCells += r->land[col] || r->visible[col];
             }
         }
     }
@@ -237,6 +279,7 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
     ActiveTexture(GL_TEXTURE0);
     BindTexture(GL_TEXTURE_2D, ink);
     for (int layer = 0; layer < 2; layer++) {
+        int startTris = stats.tris;
         cameraUniforms(layer ? world : meadow, FIELD);
         for (int k = 0; k < SLOTS; k++) {
             Patch *p = cache + k;
@@ -248,11 +291,18 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
             else
                 batch(0, p->mesh.land);
         }
+        stats.closeTris += stats.tris - startTris;
+        startTris = stats.tris;
+        if (!layer) {
+            drawHorizon();
+            stats.horizonTris += stats.tris - startTris;
+            continue;
+        }
         for (int row = 0; row < SIDE; row++) {
             const Horizon *r = hills + row;
             bool bound = false;
             for (int i = 0; i < SIDE;) {
-                if (!r->visible[layer][i]) {
+                if (!r->visible[i]) {
                     i++;
                     continue;
                 }
@@ -260,12 +310,13 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
                     linkBuffer(r->buffer);
                     bound = true;
                 }
-                int start = r->start[layer][i];
+                int start = r->start[i];
                 do {
                     i++;
-                } while (i < SIDE && r->visible[layer][i]);
-                batch(start, r->start[layer][i] - start);
+                } while (i < SIDE && r->visible[i]);
+                batch(start, r->start[i] - start);
             }
         }
+        stats.horizonTris += stats.tris - startTris;
     }
 }

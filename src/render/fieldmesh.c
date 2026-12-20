@@ -1,36 +1,5 @@
 #include "fieldmesh.h"
 
-static V corner(float x, float z) {
-    return (V){x, ground(x, z), z};
-}
-
-// Inside a page, 8 m faces suffice for the distant silhouette. At the
-// perimeter keep every 2 m vertex, whatever the joining page's LOD.
-void distantGround(int X, int Z) {
-    for (int x = X; x < X + FIELD_CELL; x += 8)
-        for (int z = Z; z < Z + FIELD_CELL; z += 8) {
-            V p[] = {corner(x, z), corner(x + 8, z), corner(x + 8, z + 8), corner(x, z + 8)};
-            bool edges[] = {z == Z, x + 8 == X + FIELD_CELL, z + 8 == Z + FIELD_CELL, x == X};
-            V m = corner(x + 4, z + 4);
-            for (int k = 0; k < 4; k++) {
-                V a = p[k], b = p[(k + 1) % 4], prev = a;
-                int n = edges[k] ? 4 : 1;
-                for (int h = 1; h <= n; h++) {
-                    V next =
-                        h == n ? b
-                               : corner(a.x + (b.x - a.x) * h * .25f, a.z + (b.z - a.z) * h * .25f);
-                    float dx = next.x - prev.x, dz = next.z - prev.z;
-                    float fall = (m.y - prev.y) * (dx - dz) +
-                                 (next.y - prev.y) * (m.z - prev.z - m.x + prev.x);
-                    float slope =
-                        clamp(.947f - .038f * fall / (4 * (fabsf(dx) + fabsf(dz))), .68f, 1);
-                    tri(prev, next, m, shade(0xffffff, slope));
-                    prev = next;
-                }
-            }
-        }
-}
-
 static void outline(Tree t) {
     static const Color leaves[] = {0x2b5d57, 0x266e58, 0xd98334, 0x719b39, 0x706d7f,
                                    0x78a23b, 0xb8a638, 0x276d6b, 0xd18487, 0xbfeefa,
@@ -199,12 +168,21 @@ bool fieldMesh(FieldMesh *p, int i, int j) {
         for (int v = z; v < z + FIELD_CELL; v += 16)
             soil(FIELD, u, v);
     p->land = nv;
-    wayside(i, j, false);
-    p->crowns = 0;
+    Tree trees[64];
+    int count = 0;
     for (int k = 0; k < 64; k++) {
         Tree t;
         if (!plantedTree(i, j, k, &t))
             continue;
+        trees[count++] = t;
+        middleTree(t, false);
+    }
+    p->detail = nv;
+    wayside(i, j, false);
+    p->nearTrees = nv;
+    p->crowns = 0;
+    for (int k = 0; k < count; ++k) {
+        Tree t = trees[k];
         int at = nv;
         youngTree(t);
         if (t.kind != TREE_BOULDER)

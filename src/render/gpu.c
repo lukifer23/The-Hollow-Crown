@@ -381,6 +381,7 @@ bool frame(Game *g) {
     stats.waitingCells = stats.cellBytes = 0;
     stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
+    stats.horizonBytes = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA
@@ -497,6 +498,7 @@ bool frame(Game *g) {
     } else
         cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
     nearLight = a == FIELD && day < 1;
+    stats.townTris = stats.tris - stats.closeTris - stats.horizonTris;
     Uint64 hillsDone = SDL_GetPerformanceCounter();
     BindBuffer(GL_ARRAY_BUFFER, 0);
     if (printCount) {
@@ -533,6 +535,7 @@ bool frame(Game *g) {
             batch(0, nv);
         }
     }
+    stats.movingTris = stats.tris - stats.townTris - stats.closeTris - stats.horizonTris;
     Uint64 actorsDone = SDL_GetPerformanceCounter();
     BindFramebuffer(GL_FRAMEBUFFER, 0);
     Viewport(0, 0, 640, 480);

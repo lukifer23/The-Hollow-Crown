@@ -10,8 +10,17 @@ typedef struct {
     V normal;
     float offset;
 } Halfspace;
+// A solid house can hide complete field patches. Each axis-facing
+// wall defines a shadow with straight sides in coordinates from the eye.
+typedef struct {
+    float depth, left, right, bottom, top;
+    int axis;
+} ScreenWall;
 typedef struct {
     Halfspace side[6];
+    V eye;
+    int walls;
+    ScreenWall wall[20];
 } Frustum;
 
 Bounds measure(const Vertex *data, int count);

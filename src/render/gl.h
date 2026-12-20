@@ -31,13 +31,35 @@
     F(Uniform1i)                                                                                   \
     F(ActiveTexture)                                                                               \
     F(PixelStorei)                                                                                 \
-    F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri) F(GenFramebuffers)                \
-        F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer)         \
-            F(RenderbufferStorage) F(FramebufferRenderbuffer) F(CheckFramebufferStatus)            \
-                F(Viewport) F(ClearColor) F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray) \
-                    F(DisableVertexAttribArray) F(VertexAttribPointer) F(DrawArrays) F(BlendFunc)  \
-                        F(ReadPixels) F(DeleteProgram) F(DeleteBuffers) F(DeleteTextures)          \
-                            F(DeleteFramebuffers) F(DeleteRenderbuffers)
+    F(GenTextures)                                                                                 \
+    F(BindTexture)                                                                                 \
+    F(TexImage2D)                                                                                  \
+    F(TexParameteri)                                                                               \
+    F(GenFramebuffers)                                                                             \
+    F(BindFramebuffer)                                                                             \
+    F(FramebufferTexture2D)                                                                        \
+    F(GenRenderbuffers)                                                                            \
+    F(BindRenderbuffer)                                                                            \
+    F(RenderbufferStorage)                                                                         \
+    F(FramebufferRenderbuffer)                                                                     \
+    F(CheckFramebufferStatus)                                                                      \
+    F(Viewport)                                                                                    \
+    F(ClearColor)                                                                                  \
+    F(Clear)                                                                                       \
+    F(Enable)                                                                                      \
+    F(Disable)                                                                                     \
+    F(EnableVertexAttribArray)                                                                     \
+    F(DisableVertexAttribArray)                                                                    \
+    F(VertexAttribPointer)                                                                         \
+    F(DrawArrays)                                                                                  \
+    F(DrawElements)                                                                                \
+    F(BlendFunc)                                                                                   \
+    F(ReadPixels)                                                                                  \
+    F(DeleteProgram)                                                                               \
+    F(DeleteBuffers)                                                                               \
+    F(DeleteTextures)                                                                              \
+    F(DeleteFramebuffers)                                                                          \
+    F(DeleteRenderbuffers)
 
 #define DECLARE_GL(name) extern __typeof__(&gl##name) name;
 API(DECLARE_GL)

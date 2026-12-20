@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.46 · The Twelfth Ring**
+**Preview 0.47 · Across the Valley**
+
+From the Meridian, look past the watchtower. Can you pick out the sails at Gannet Farm? Follow the road back to Brindlewick or open Leafwing and see how far you can fly.
+
+![Leafwing above Greywater](docs/shots/aboveGreywater.png)
+
+The renderer now shares the distant ground between hills, simplifies branches further down the road and skips scenery hidden behind solid village walls. [How it works](docs/ARCHITECTURE.md#distant-ground-and-trees) · [Measurements](docs/VALIDATION.md#047--across-the-valley)
+
+**The Twelfth Ring · 0.46**
 
 Someone has tied a wedding bell to the antlers of a white sunhart. Follow her from the humming reeds to a stone hawk and an old beech. Can you leave a mark on the tree without cutting it?
 
@@ -136,7 +144,7 @@ Once Wick lends you Leafwing, climb above the watchtower to the brass sun and ju
 
 The 0.31 renderer skips out-of-view river sections and scenery. The [validation results](docs/VALIDATION.md#031--terrain-visibility) include the 504 m valley's terrain checks and route measurements.
 
-**On the two configured Tekkos (0.45 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0431) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.45 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-045) · [Second unit](docs/VALIDATION.md#physical-030)
 
 ![Crown tile](docs/shots/crown-card.png)
 
@@ -380,7 +388,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.46 writes format 25 and loads earlier profiles through format 24. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.47 writes format 25 and loads earlier profiles through format 24. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

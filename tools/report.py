@@ -21,6 +21,15 @@ for path in sys.argv[1:]:
               for k in ("gate_pieces", "gate_fallback", "gate_cancel")),
               "peak pieces/waiting/bytes",
               *(max(int(r[k]) for r in data) for k in ("gate_pieces", "gate_pending", "upload_bytes")))
+    if 'index_bytes' in data[0]:
+        cols = ('near_tris','horizon_tris','static_tris','actor_tris')
+        assert all(sum(int(r[c]) for c in cols)==int(r['tris']) for r in data)
+        valley=[r for r in data if r['phase']=='play' and r['area']=='0']
+        if valley:
+            print("Hearthvale mean triangles near/horizon/static/actor",
+                  *(round(statistics.mean(int(r[c]) for r in valley)) for c in cols),
+                  "peak middle cells/wall cuts/index bytes",
+                  *(max(int(r[c]) for r in valley) for c in ('middle_cells','wall_cuts','index_bytes')))
     if 'cover_calls' in data[0]:
         print("tree cutaway frames/peak calls/peak triangles/fallbacks",
               sum(int(r["cover_calls"]) > 0 for r in data),

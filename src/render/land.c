@@ -90,7 +90,7 @@ void soil(int area, int X, int Z) {
             tri(a, c, d, shade(0xffffff, k + .035f));
         }
 }
-void terrain(int area, int X, int Z) {
+void terrain(int area, int X, int Z, bool middle) {
     seed = 333u + X * 11231u + Z * 7727u;
     if (area != FIELD)
         fieldPlants(area, X, Z);
@@ -108,11 +108,19 @@ void terrain(int area, int X, int Z) {
                         continue;
                     for (int j = 0; j < 3; j++) {
                         float o = j * .13;
-                        tri((V){u + o - .11, y, v}, (V){u + o + .09, y, v + .08},
-                            (V){u + o * 1.5, y + .15 + randf() * .36, v}, j ? 0x537e49 : 0xa8c853);
+                        float top=y+.15+randf()*.36;
+                        if(middle && j!=1) continue;
+                        float spread=middle?.09f:0;
+                        tri((V){u + o - .11 - spread, y, v}, (V){u + o + .09 + spread, y, v + .08},
+                            (V){u + o * 1.5, top, v}, j ? 0x537e49 : 0xa8c853);
                     }
-                    if (randf() < .28)
-                        taper(u, y + .24, v, .12, .04, .14, 4, randf() < .5 ? 0xffbf41 : 0xffeee0);
+                    if (randf() < .28) {
+                        Color flower=randf()<.5 ? 0xffbf41 : 0xffeee0;
+                        if(middle)
+                            tri((V){u-.12f,y+.24f,v},(V){u+.15f,y+.24f,v+.06f},(V){u,y+.43f,v},flower);
+                        else
+                            taper(u, y + .24, v, .12, .04, .14, 4, flower);
+                    }
                 }
             }
 #define HERE(x, z) ((x) >= X && (x) < X + 16 && (z) >= Z && (z) < Z + 16)
@@ -120,6 +128,10 @@ void terrain(int area, int X, int Z) {
         Tree b = grove(area)->trees[i];
         if (!HERE(b.x, b.z))
             continue;
+        if(middle) {
+            middleTree(b,true);
+            continue;
+        }
         float x = b.x, z = b.z, h = b.size, y = countryGround(area, x, z);
         int begin = nv;
         if (b.kind > TREE_BOULDER) {
@@ -149,12 +161,14 @@ void terrain(int area, int X, int Z) {
     }
     if (area == BLACKROOT)
         forestCell(X, Z);
-    if (area != FIELD)
-        return;
+}
+
+void villageCell(int X, int Z) {
     for (int i = 0; i < nhouses; i++)
         if (HERE(houses[i].x, houses[i].z))
             house(i);
     villageDetails(X, Z);
+#undef HERE
 }
 void buildLandmarks(int area) {
     for (int i = WEST_ROAD; i < SITES; ++i)

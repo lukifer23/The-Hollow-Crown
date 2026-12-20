@@ -921,3 +921,28 @@ Desktop offscreen, CPU list 0,2, GPU synchronization enabled. Times in ms. RSS i
 | [odyssey](../benchmarks/desktop/0.46-odyssey-480.csv.gz) play | 36,488 | 0.261 | 0.436 | 0.513 | 2.476 | 99.95 | 155,028 | 0.148 |
 | odyssey menu | 4,086 | 0.201 | 0.323 | 0.389 | 2.166 |  | | |
 | odyssey transition | 546 | 0.279 | 0.496 | 0.584 | 1.175 |  | | |
+
+## 0.47 · Across the Valley
+
+20 December · Linux x86-64. `./build.sh test` produced 486 PASS records including sanitizers, storage faults, graphics, virtual controller and audio. The first ARM run was interrupted during testing. A fresh `./build.sh emulate` completed with 184 PASS records. The package passed the hard-float and shared library checks. All 32 command files match 0.46. The verified update from that build takes 610,057 bytes. No changes to player progress, format 25 or the survey.
+
+* Checked all 256 pages with all 16 close-neighbor masks, including paired edges, winding and complete coverage. The densest combined patch uses 6,254 of 8,000 triangles. `make check-visibility` matched all 53 samples against full geometry **at the same level of detail**. Reviewed the separate [glide](shots/aboveGreywater.png), roof, skyline and road views for tree silhouettes. Distant branches and hill shading intentionally differ from 0.46.
+* Compared the same 20,758 Hearthvale play frames of Odyssey with 0.46. Mean triangles went from 34,928 to 29,909 (−14.4%), calls from 42.1 to 36.3. The 7,341 frames that used to submit 40,000 triangles or more dropped by 17.0% on average. The wedding walk dropped from 27,199 to 24,399 triangles on average. Synchronized desktop times were similar.
+* Horizon buffers went from 2,497 KiB to 1,385 KiB. The CPU holds the bounded plans and index scratch. Odyssey peaked at 49,320 index bytes in one play frame, 300,192 bytes for a patch, 36 cached patches and 6,517 KiB of terrain geometry. Preparation peaked at 0.156 ms and patch submission at 0.509 ms. Pixel visibility and upload checks cover static scenery. Alpha effects, actors and the UI still have their own costs.
+
+Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Milliseconds except for process high water in KiB. Each replay checks the result after reloading.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [wedding](../benchmarks/desktop/0.47-wedding-480.csv.gz) play | 5,872 | 0.206 | 0.265 | 0.332 | 2.107 | 116.44 | 148,988 | 0.117 |
+| wedding menu | 3 | 0.219 | 0.220 | 0.220 | 0.220 |  | | |
+| wedding transition | 24 | 0.285 | 0.561 | 0.588 | 0.588 |  | | |
+| [postmark](../benchmarks/desktop/0.47-postmark-480.csv.gz) play | 5,406 | 0.226 | 0.291 | 0.387 | 2.231 | 103.01 | 151,040 | 0.116 |
+| postmark menu | 394 | 0.237 | 0.321 | 0.392 | 0.431 |  | | |
+| postmark transition | 74 | 0.265 | 0.495 | 1.036 | 1.036 |  | | |
+| [odyssey](../benchmarks/desktop/0.47-odyssey-480.csv.gz) play | 36,488 | 0.266 | 0.433 | 0.515 | 2.537 | 102.42 | 156,368 | 0.207 |
+| odyssey menu | 4,086 | 0.201 | 0.330 | 0.398 | 2.235 |  | | |
+| odyssey transition | 546 | 0.286 | 0.508 | 0.608 | 1.116 |  | | |
+
+
+[Endurance laps](../benchmarks/desktop/0.47-endurance-480.csv.gz) on CPUs 0,2 with ordinary unsynchronized submission covered 66 simulation minutes, 118,786 frames, 12 circuits and 176 saves. Each later lap built and evicted 123 cells. The cache stayed at 36. First and last play p95 were 0.190 and 0.197 ms. Median sampled live RSS rose from 163,128 KiB on the first lap to 166,096 on lap ten and stayed there through lap twelve. These samples contain desktop driver costs. They do not establish a handheld memory ceiling.

@@ -174,7 +174,8 @@ int main(int argc, char **argv) {
                      "map_cpu_ms,upload_ms,upload_bytes,geometry_kib,terrain_tex_kib,"
                      "near_cells,far_cells,cache_cells,cell_built,cell_evicted,cell_pending,cell_bytes,"
                      "hills_kib,fields_tex_kib,cell_cpu_ms,cell_upload_ms,"
-                     "gate_pieces,gate_pending,gate_fallback,gate_cancel,cover_calls,cover_tris,cover_fallback\n");
+                     "gate_pieces,gate_pending,gate_fallback,gate_cancel,cover_calls,cover_tris,cover_fallback,"
+                     "wall_cuts,middle_cells,near_tris,horizon_tris,static_tris,actor_tris,index_bytes\n");
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
     int tick = 0, result = 0;
@@ -301,7 +302,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "First frame %.2f ms\n", end - start);
         if (out)
             fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f,"
-                         "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d\n", i,
+                         "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", i,
                     !i                                  ? "first"
                     : old != g.page || area != g.p.area ? "transition"
                     : g.page == PLAY || (g.page == ROOT_RUN && g.leaf.state == CARVING) ? "play"
@@ -314,7 +315,8 @@ int main(int argc, char **argv) {
                     stats.nearCells,stats.farCells,stats.cachedCells,stats.cellLoads,stats.cellDrops,
                     stats.waitingCells, stats.cellBytes, stats.terrainKiB, stats.paintKiB, stats.cellCpuMs,stats.cellUploadMs,
                     stats.gateCells,stats.gatePending,stats.gateMiss,stats.gateCancelled,
-                    stats.coverDraws, stats.coverTris, stats.coverFallback);
+                    stats.coverDraws, stats.coverTris, stats.coverFallback,
+                    stats.wallCuts, stats.middleCells, stats.closeTris, stats.horizonTris, stats.townTris, stats.movingTris, stats.horizonBytes);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }
