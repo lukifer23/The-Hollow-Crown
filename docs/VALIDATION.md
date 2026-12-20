@@ -562,3 +562,20 @@ A 1,391,158-byte differential produced executable SHA-256 `167e5f8fcfaa02c184541
 | Menus | 1,000 | 0.126 | 0.257 | 0.268 | 2.182 |
 | Transitions | 88 | 0.182 | 0.501 | 0.591 | 0.591 |
 | Frame zero | 1 | 0.539 | 0.539 | 0.539 | 0.539 |
+
+## Physical 0.36
+
+20 December · original GA36-MB A23. KMSDRM, Mali-400, ALSA. Two simulation ticks per scripted frame and disposable storage. The staged mill route irrigated Gannet with 94 XP and two blooms on reload. The installed school route restored Osier and reloaded with 84 XP and one fish. These are scripted routes on hardware. Human stick and button comfort still needs review. Times in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [mill](../benchmarks/tekko/0.36-mill-480.csv.gz) play | 4,797 | 18.148 | 36.113 | 36.299 | 47.219 | 2524.10 | 33,000 | 38.725 |
+| mill menu | 1,000 | 18.147 | 36.243 | 36.370 | 44.935 |  | | |
+| mill transition | 88 | 18.179 | 50.775 | 53.189 | 53.189 |  | | |
+| [school](../benchmarks/tekko/0.36-school-480.csv.gz) play | 7,398 | 18.156 | 36.165 | 36.357 | 44.508 | 2511.02 | 33,308 | 36.795 |
+| school menu | 643 | 18.138 | 18.290 | 19.162 | 39.724 |  | | |
+| school transition | 45 | 18.191 | 44.614 | 50.098 | 50.098 |  | | |
+
+School crossed the valley after the dungeon, building 128 cells and evicting 92. Peak 36 resident and 11 queued, 1.725 ms peak preparation and 1.291 ms peak upload. Both routes reached 52,312 triangles and 63 draws and used the existing field texture throughout. The school start included 196.00 ms for the horizon and 192.83 ms for the village.
+
+A 1,727,221-byte differential yielded executable SHA-256 `557197419af1f7d6d422d13cf4d1d423d0e7270bb9878cf60c01ba797fc8f5cd`. Previous game and checked save snapshot paired under `.pre-036`. The live selector, launcher, program, manifest and both captures passed verification. Removed staging and disposable logs, synced storage, confirmed the idle launcher and closed the serial session.
