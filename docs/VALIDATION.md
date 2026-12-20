@@ -1193,3 +1193,24 @@ ARMv7 hard-float package verified. QEMU produced 224 PASS records including both
 | Long Road | 21,165 | 20,643 | 39.35 | 39.10 |
 
 QEMU ARM suite, 224 PASS records. Verified ARMv7 hard-float package and the 1,951,967-byte staged update built against 0.52, including all 42 unchanged controller files. Full archive SHA-256 `cd9104049f4040d007d1934b63197675835945129d21c8abac205ad2c69979e6`.
+
+## Physical 0.53.1
+
+20 December, original GA36-MB A23. Idle launcher, 449,860 KiB available, 45.4 GiB free on the player card, 62.9 MiB free on tmpfs. Verified the live 0.52 package, launcher, staged transfer and reconstructed files. Pasture ran from staging. Kept 0.52 and compared each file in the player data snapshot before installing 264d5b4. Long Road and Bellcut ran from the new application. All tests use disposable card profiles, controller traces at two ticks per frame and the real SDL/KMSDRM display. Times in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [pasture](../benchmarks/tekko/0.53.1-pasture-480.csv.gz) play | 4,845 | 18.206 | 36.213 | 36.979 | 58.973 | 2919.53 | 38,112 | 15.897 |
+| pasture menu | 5 | 18.356 | 36.250 | 36.250 | 36.250 |  | | |
+| pasture transition | 25 | 30.611 | 36.321 | 49.283 | 49.283 |  | | |
+| [longroad](../benchmarks/tekko/0.53.1-longroad-480.csv.gz) play | 8,628 | 18.152 | 36.127 | 36.290 | 37.731 | 2937.81 | 38,048 | 40.959 |
+| longroad menu | 801 | 18.156 | 36.261 | 37.033 | 37.648 |  | | |
+| longroad transition | 22 | 18.226 | 36.278 | 52.808 | 52.808 |  | | |
+| [bellcut](../benchmarks/tekko/0.53.1-bellcut-480.csv.gz) play | 8,625 | 18.148 | 35.948 | 36.232 | 37.213 | 2930.29 | 37,884 | 28.692 |
+| bellcut menu | 731 | 18.141 | 36.104 | 36.385 | 37.587 |  | | |
+| bellcut transition | 29 | 18.225 | 45.670 | 46.334 | 46.334 |  | | |
+
+* Loading submitted both ground paintings before the menu (`mask 3`). The extra survey took 55.72 / 57.35 / 59.63 ms for Pasture / Long Road / Bellcut. The first southern horizon remained at the [same frames as 0.52](#physical-052). On Pasture frame 41, draw fell from 53.603 to 6.440 ms. On Long Road frame 159, 60.188 to 6.072 ms. On Bellcut frame 54, 53.437 to 6.377 ms. The new frame intervals were 18.113 / 18.166 / 18.113 ms.
+* The same 539 frames at the barn still missed a refresh 269 times. Mean interval 27.191 to 27.190 ms despite 1,240 fewer submitted triangles and three fewer calls. Across Pasture the count over 27 ms fell from 1,187 to 1,130, with mean interval 22.590 to 22.377 ms. Across Long Road it fell from 770 to 733 and mean interval 19.759 to 19.682 ms. A single pair of runs gives limited evidence on steady-state speed.
+* Pasture frame 2 took 58.973 ms, including 57.076 ms in draw without a save. The slow draw breakdown put 26.95 ms in the final interface portion. This is a separate first-play cost, also visible to a lesser extent on 0.52. Keep testing the first play and menu frames independently. Long Road had one 40.959 ms save.
+* Bellcut went from 512 to 476 play frames over 27 ms, with mean interval 19.217 to 19.139 ms. The near cache loaded 172 patches, dropped 136 and topped out at 36. Play frames across the three pairs match on index, actors, actor triangles and area. Each test verified final state after reload. Retrieved and hashed the CSVs, verified the live manifest and unchanged menu, removed test files, synced and returned the handheld to the launcher. No manual controller result is inferred.
