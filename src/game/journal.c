@@ -15,7 +15,8 @@ const char *questTitle(int i) {
         [Q_SCORE] = "A Song for the Mountain",   [Q_ROAD] = "The Last Patrol",
         [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi",
         [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn",
-        [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns"};
+        [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
+        [Q_SKY] = "Letters from the Night"};
     return titles[i];
 }
 
@@ -74,6 +75,11 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == KITE_SEA)
+        return quest == Q_SKY ? skyChapter(p)->hint
+                              : "Hold Down for one second to take Rime back to the White Spine.";
+    if (p->area == SPINE && quest == Q_SKY)
+        return skyChapter(p)->hint;
     if (p->area == TRAINING && quest != Q_FEN)
         return "Use the stairs under the twin red banners on the south rim.";
     if (quest == Q_FEN && p->area == FIELD && p->weapon)
@@ -85,7 +91,7 @@ const char *hintFor(const Game *g, int quest) {
         return quest == Q_LEDGER ? ledgerChapter(p)->hint
                                  : "Ride a ferry to the central square and take the south walkway "
                                    "up to Bellwater.";
-    if (quest == Q_RIME && outside(p->area)) {
+    if ((quest == Q_RIME || quest == Q_SKY) && outside(p->area)) {
         if (p->area == SPINE)
             return winterChapter(p)->hint;
         if (p->area == WINDMERE)
@@ -231,6 +237,11 @@ const char *questStory(const Game *g, int quest) {
 // first leads to the approach of the crossing, not straight into deep water.
 bool waypoint(const Game *g, Point *to) {
     const Save *p = &g->p;
+    if (p->area == KITE_SEA) {
+        SkyPoint at = perches[g->flight.goal].sky;
+        *to = (Point){at.x, at.z};
+        return true;
+    }
     int id = goal(g)->site;
     if (id == WILD_TARGET) {
         *to = animalLead(g);
@@ -330,6 +341,19 @@ void journalInput(Game *g, Cmd c) {
     }
     int d = !!(h & DOWN) - !!(h & UP);
     if (g->page == MAP) {
+        if (g->p.area == KITE_SEA) {
+            g->row = (g->row + d + PERCHES) % PERCHES;
+            if (h & B) {
+                g->page = BOOK;
+                g->row = g->p.tracked;
+            } else if (h & A) {
+                g->flight.goal = g->row;
+                g->flight.looking = 0;
+                g->flight.steer = true;
+                g->page = PLAY;
+            }
+            return;
+        }
         if (places[g->p.area].underground || g->p.area == TRAINING) {
             if (h & B) {
                 g->page = BOOK;
@@ -394,7 +418,7 @@ void journalInput(Game *g, Cmd c) {
             trackQuest(g, g->row);
         if (h & A) {
             g->page = MAP;
-            g->row = 0;
+            g->row = g->p.area == KITE_SEA ? g->flight.goal : 0;
         } else if (h & X) {
             g->page = PLAY;
             note(g, "Following this quest");

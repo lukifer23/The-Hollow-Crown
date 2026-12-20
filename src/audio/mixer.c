@@ -177,6 +177,12 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_STRING, 50 + v, .29f);
         fx(m, S_SWING, 69, .103f);
         break;
+    case DOWNSTROKE: {
+        float lift = clamp(.67f + g->flight.climb * .06f - g->flight.speed * .021f, .18f, 1);
+        fx(m, S_SWING, 38 + v, lift * .143f);
+        fx(m, S_TURF, 45 + v, lift * .046f);
+        break;
+    }
     case SWEEP:
         fx(m, S_SWING, 55 + v, .204f);
         break;

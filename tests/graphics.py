@@ -159,3 +159,24 @@ assert samples("stilled",(222,122,322,225),lambda r,g,b: r>234 and g>172)>1710
 for frame in ("bowed","stilled","fireflies"):
     assert samples(frame,(68,428,572,460),lambda r,g,b: r>230 and g>172 and b<177)>811,frame
 print("PASS maul blue release, hound visibility, wave, embers and steady reward at 320")
+
+# The centered chase camera used to hide the entire landing site under
+# a wing. The rider must move left, leaving room for the three post bells.
+sea=capture(("wings","eggs","pears","sails","hearth","fire","swift"),
+            width=320,route="build/kite.txt",index="build/kite-points.txt",verify=True)
+def sky_pixels(frame, bounds, fn):
+    p=iter(sea[frame].crop(bounds).tobytes())
+    return sum(fn(r,g,b) for r,g,b in zip(p,p,p))
+for frame in ("eggs","pears","sails","hearth","fire"):
+    assert sky_pixels(frame,(90,72,302,256),lambda r,g,b:r>101 and r>1.5*g and r>1.37*b)>800, frame
+site=(325,105,558,326)
+for frame in ("eggs","sails"):
+    assert sky_pixels(frame,site,lambda r,g,b:r>101 and r>1.5*g and r>1.37*b)>8800, frame
+assert sky_pixels("pears",site,lambda r,g,b: g>96 and b>114 and r*1.5<g and b<g*1.8)>12700
+def sparks(frame):
+    return sky_pixels(frame,(372,151,438,256),lambda r,g,b:r>200 and r>g*1.13 and b<110)
+assert sparks("fire")>sparks("hearth")+970, "hearth fire hidden"
+def plumage(frame):
+    return sky_pixels(frame,(75,182,559,334),lambda r,g,b:b>116 and b>1.6*r and r>1.08*g)
+assert plumage("swift")>plumage("wings")+610, "reward colours absent"
+print("PASS island approaches, rider, fire and flight colours at 320")

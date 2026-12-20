@@ -7,7 +7,7 @@ from math import cos, sin, tau
 from sculpt import Mesh, barrel, export
 
 
-def pelt(m):
+def pelt(m, flying=False):
     barrel(m,"DRAGON_CHEST",["AZURE","IVORY","IVORY","SNOW","SNOW"],10,
            (-1.987,.357,.361,.74),(-1.472,.841,.633,.742),(-.453,1.006,.818,.894),
            (.318,.986,.826,.951),(.941,.762,.778,.912),(1.319,.489,.428,.866))
@@ -19,26 +19,33 @@ def pelt(m):
         for s in (-1,1):
             m.poly("THROAT","IVORY",(s*x,y-.26,z+.434),(s*(x+.174),y,z+.127),
                    (s*(x+.068),y+.272,z-.156),(s*(x+.255),y+.079,z-.383),light=8+i)
-    # A sweeping tail, capped by a fan of soft azure feathers.
-    last=(0,.744,-1.638)
-    for k,(pt,r,t) in enumerate([((.419,.661,-2.123),.514,.462),
-                               ((1.25,.443,-2.453),.485,.371),
-                               ((2.086,.381,-2.254),.397,.277),
-                               ((2.518,.313,-1.61),.304,.228),
-                               ((2.471,.363,-.844),.239,.159),
-                               ((2.179,.424,-.226),.178,.078)]):
-        m.stem("RUDDER" if k>=4 else "HAUNCH","AZURE" if k%2 else "ICE",last,pt,r,t,7,"t")
-        last=pt
-    for i in range(-2,3):
-        end=(1.91-.096*i,.517+.073*i,.693-.039*i*i)
-        mid=(2.066-.16*i,.573+.073*i,.133)
-        m.stem("RUDDER","LAPIS",last,mid,.077,.148,5)
-        m.stem("RUDDER","GLAZE",mid,end,.157,0,5)
-    for i in range(6):
-        z=1.163-i*.632
-        y=1.663-.633*(z/2.4)**2
-        m.stem("DRAGON_CHEST","LAPIS",(0,y-.206,z),(0,y+.264,z-.084),.21,.17,6)
-        m.stem("DRAGON_CHEST","GLAZE",(0,y+.231,z-.083),(0,y+.561,z-.434),.17,.009,6)
+    if flying:
+        flight_tail(m)
+    else:
+        # A sweeping tail, capped by a fan of soft azure feathers.
+        last=(0,.744,-1.638)
+        for k,(pt,r,t) in enumerate([((.419,.661,-2.123),.514,.462),
+                                   ((1.25,.443,-2.453),.485,.371),
+                                   ((2.086,.381,-2.254),.397,.277),
+                                   ((2.518,.313,-1.61),.304,.228),
+                                   ((2.471,.363,-.844),.239,.159),
+                                   ((2.179,.424,-.226),.178,.078)]):
+            m.stem("RUDDER" if k>=4 else "HAUNCH","AZURE" if k%2 else "ICE",last,pt,r,t,7,"t")
+            last=pt
+        for i in range(-2,3):
+            end=(1.91-.096*i,.517+.073*i,.693-.039*i*i)
+            mid=(2.066-.16*i,.573+.073*i,.133)
+            m.stem("RUDDER","LAPIS",last,mid,.077,.148,5)
+            m.stem("RUDDER","GLAZE",mid,end,.157,0,5)
+        for i in range(6):
+            z=1.163-i*.632
+            y=1.663-.633*(z/2.4)**2
+            m.stem("DRAGON_CHEST","LAPIS",(0,y-.206,z),(0,y+.264,z-.084),.21,.17,6)
+            m.stem("DRAGON_CHEST","GLAZE",(0,y+.231,z-.083),(0,y+.561,z-.434),.17,.009,6)
+    if flying:
+        for s in (-1,1):
+            tucked(m,s)
+        return
     for s in (-1,1):
         for k,z in enumerate((1.223,-1.116)):
             x=(.878+k*.117)*s
@@ -50,6 +57,150 @@ def pelt(m):
             for j in (-1,0,1):
                 m.stem(joint,"ANTLER",(x*.892+j*.184,.233,z+.4),
                        (x*.805+j*.249,.096,z+.731-.064*abs(j)),.113,.007,5)
+
+
+def tucked(m,s):
+    # On the wing the knee draws in, the hock points aft and the
+    # hind talons stream along the fan. Each limb still swings at the hip.
+    hind = "HIND_L" if s<0 else "HIND_R"
+    hip = (.609*s, 1.067, -1.619)
+    knee = (.811*s, .166, -1.113)
+    heel = (.826*s, -.037, -2.218)
+    m.stem(hind,"ICE",hip,knee,.326,.354,8,"t")
+    m.stem(hind,"IVORY",knee,heel,.368,.213,7,"b")
+    barrel(m,hind,["ICE","IVORY","AZURE","DUSK"],7,
+           (-2.928,.184,.117,-.236,.726*s),(-2.51,.319,.218,-.168,.812*s),
+           (-2.267,.238,.206,-.092,.82*s),(-2.199,.241,.215,-.08,.825*s),
+           (-2.058,.207,.186,-.035,.834*s))
+    for i in (-1,0,1):
+        m.stem(hind,"GILT",(.739*s+i*.137,-.224,-2.752),
+               (.671*s+i*.194,-.403,-3.231+abs(i)*.116),.117,.011,5)
+    fore = "FORE_L" if s<0 else "FORE_R"
+    shoulder = (.535*s,1.067,.72)
+    elbow = (.976*s,.266,.361)
+    wrist = (.911*s,-.097,1.063)
+    m.stem(fore,"IVORY",shoulder,elbow,.316,.279,7,"t")
+    m.stem(fore,"ICE",elbow,wrist,.284,.219,7,"b")
+    m.stem(fore,"GILT",(.915*s,-.038,.878),wrist,.247,.268,7,"t")
+    m.profile(fore,["ICE","IVORY","IVORY"],7,(-.553,.124,.193,.851*s,1.078),
+              (-.406,.291,.263,.901*s,1.167),(-.235,.258,.244,.91*s,1.154),
+              (-.073,.191,.21,.912*s,1.047),caps="bt")
+    for i in (-1,0,1):
+        m.stem(fore,"ANTLER",(.9*s+i*.167,-.412,1.177),
+               (.871*s+i*.186,-.764+abs(i)*.1,1.022),.108,0,5)
+
+
+def flight_tail(m):
+    # Four tapered sections overlap at the joint pivots when the tail turns.
+    tip=(0,.786,-1.382)
+    bones=["HAUNCH","RUDDER","TAIL_MID","TAIL_FIN"]
+    last=.673
+    for i,j in enumerate(bones):
+        end=(0,.75-.103*i,-2.33-i*.967)
+        w=[.52,.34,.236,.126][i]
+        m.stem(j,"IVORY" if i<2 else "ICE",tip,end,last,w,8,"t")
+        z=tip[2]-.26
+        m.stem(j,"AZURE",(0,tip[1]+last*.66,z),(0,tip[1]+last+.199,z-.06),.196,.151,6)
+        m.stem(j,"GLAZE",(0,tip[1]+last+.17,z-.052),(0,tip[1]+last+.472,z-.431),.169,0,6)
+        tip=(0,end[1],end[2]+.06)
+        last=w+.035
+    # Blue and gold vanes on the steering fan.
+    for i in range(-3,4):
+        root=(0,.509,-4.67)
+        left=(i*.23-.155,.43,-5.428+.040*i*i)
+        right=(i*.23+.155,.43,-5.428+.040*i*i)
+        point=(i*.357,.461,-6.291+.112*i*i)
+        ridge=(i*.218,.513,-5.437+.055*i*i)
+        for x in (left,right):
+            m.poly("TAIL_FIN","AZURE",root,x,ridge,light=9)
+            m.poly("TAIL_FIN","GILT" if not i else "GLAZE",x,ridge,point,light=12)
+            m.poly("TAIL_FIN","LAPIS",x,root,point,light=6)
+
+
+def extended(m,s):
+    # Rigid leading edges with a continuous, creased skin. The wrist
+    # carries the outer primaries while the elbow carries the coverts.
+    side="_L" if s<0 else "_R"
+    arm,hand="SAIL"+side,"WRIST"+side
+    shoulder=(s*.769,1.236,.344)
+    elbow=(s*2.933,1.673,1.153)
+    tip=(s*5.834,1.346,.471)
+    m.stem(arm,"AZURE",shoulder,elbow,.277,.203,7,"t")
+    m.stem(hand,"IVORY",elbow,tip,.224,.066,7,"t")
+    m.stem(hand,"GILT",elbow,(s*3.338,1.787,1.497),.217,.089,6)
+    m.stem(hand,"ANTLER",(s*3.338,1.787,1.497),(s*3.75,1.812,1.609),.09,0,5)
+    # Pale wing bars meet the indigo flight feathers.
+    bars=[("DRAGON_CHEST",(.757,1.247,.452),(.749,.948,-1.311)),
+          (arm,(1.792,1.452,.717),(1.561,.759,-1.618)),
+          (arm,(2.933,1.674,1.153),(2.634,.874,-1.836)),
+          (hand,(3.967,1.54,.88),(3.572,1.047,-1.644)),
+          (hand,(4.983,1.431,.68),(4.764,1.089,-1.603)),
+          (hand,(5.834,1.346,.471),(5.779,1.135,-.926))]
+    def at(i,frac):
+        _,a,b=bars[i]
+        x,y,z=(v+frac*(u-v) for v,u in zip(a,b))
+        return (s*x,y+.244*sin(frac*tau/2),z)
+    for i in range(5):
+        p,q=bars[i][0],bars[i+1][0]
+        for lo,hi,tone in [(0,.132,"SKY"),(.132,.453,"IVORY"),(.453,.526,"GILT"),
+                           (.526,.84,"AZURE"),(.84,1,"LAPIS")]:
+            m.poly((p,q,q,p),tone,at(i,lo),at(i+1,lo),at(i+1,hi),at(i,hi),light=7+(i%3))
+    # Pale crests visibly break up the long blue bars during a dive.
+    # Both ends of a mark use the two neighbouring bones of its panel.
+    for i in (1,3,4):
+        p,q=bars[i][0],bars[i+1][0]
+        a,b=at(i,.533),at(i+1,.533)
+        def crest(x):
+            v=at(i,x)
+            w=at(i+1,x)
+            return tuple((y+z)*.5 for y,z in zip(v,w))
+        def lifted(v):
+            return v[0],v[1]+.064,v[2]-.038
+        tip=lifted(crest(.81))
+        notch=lifted(crest(.638))
+        m.poly((p,p,q),"GLAZE",lifted(a),notch,tip,light=11)
+        m.poly((p,q,q),"SKY",notch,lifted(b),tip,light=10)
+    for i in range(12):
+        joint=arm if i<5 else hand
+        f=i/11
+        x=1.117+4.727*f
+        y=1.214+.321*f
+        base=(s*x,y,.13+.21*sin(f*3))
+        dx=.49+.363*f
+        end=(s*(x+.95*f-.247),y-.723+.241*f,-2.483+.71*f*f+1.527*f**8)
+        low=(s*(x-dx*.63),y-.41,-1.132+.987*f**7)
+        high=(s*(x+.611*dx),y-.358,-1.274+1.33*f**7)
+        ridge=(s*(x+.258*f),y-.108,-.878+.99*f**7)
+        m.poly(joint,"ICE",base,low,ridge,light=12)
+        m.poly(joint,"IVORY",ridge,high,base,light=13)
+        m.poly(joint,"AZURE",ridge,low,end,light=9)
+        m.poly(joint,"LAPIS",ridge,end,high,light=12)
+        m.poly(joint,"SKY",end,low,high,light=5)
+        if i in (1,4,7,10):
+            dot=tuple(.45*a+.55*b for a,b in zip(ridge,end))
+            m.stem(joint,"GILT",dot,end,.104,0,4)
+        # A shorter row of pale quills pinned against the leading bone.
+        a=(s*(x-.217),y+.127,.287)
+        b=(s*(x+.206),y+.16,.338)
+        c=(s*(x+.143),y-.046,-.678+.459*f**6)
+        m.poly(joint,"SNOW",a,b,c,light=9+i%4)
+
+
+def flying():
+    body=Mesh("courierBody")
+    pelt(body,True)
+    tack=Mesh("courierSails")
+    harness(tack)
+    # Padded traveling seat, horn and stirrup straps.
+    tack.profile("DRAGON_CHEST",["LEATHER","SCARLET","GILT","LEATHER"],8,
+                 (1.438,.795,.782,0,-.178),(1.771,.626,.723,0,-.211),
+                 (1.856,.479,.527,0,-.211),(1.91,.422,.484,0,-.211),
+                 (1.933,.37,.428,0,-.211),caps="t")
+    for s in (-1,1):
+        tack.stem("DRAGON_CHEST","GILT",(s*.194,1.829,.196),(s*.243,1.986,.385),.091,.06,5,"t")
+        tack.stem("DRAGON_CHEST","LEATHER",(s*.347,1.867,.001),(s*.913,1.026,-.13),.063,.083,5)
+        extended(tack,s)
+    return [body,tack]
 
 
 def sail(m, s):
@@ -175,4 +326,4 @@ if __name__=="__main__":
     harness(trim)
     h=Mesh("rimeHead")
     crown(h)
-    export("windwyrm.h",[m,trim,h,eyes(True),eyes(False)])
+    export("windwyrm.h",[m,trim,h,eyes(True),eyes(False)]+flying())

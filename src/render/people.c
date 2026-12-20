@@ -175,7 +175,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
         toolsInHand(&r, &p, distance < 9.3f);
 }
 
-void traveler(const Game *g, V feet, float angle) {
+static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
                              complexions[g->p.skin], 0xffbb4b};
@@ -196,7 +196,23 @@ void traveler(const Game *g, V feet, float angle) {
               .breath = sinf(g->poseTime * .039f),
               .lean = .212f * g->stride};
     carryWeapon(&p, g);
-    if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
+    if (saddle) {
+        const Flight *f = &g->flight;
+        float rush = clamp(f->speed / 20, 0, 1);
+        p = (Pose){.role = -1,
+                   .saddle = saddle,
+                   .seated = true,
+                   .speed = rush,
+                   .lift = 1.235f,
+                   .breath = p.breath,
+                   .elapsed = p.elapsed,
+                   .lean = .16f + .32f * rush - .31f * f->angle,
+                   .look = clamp(f->orbit * .33f, -.59f, .59f),
+                   .turn = -.169f * f->bank,
+                   .roll = -.327f * f->bank,
+                   .turnSpeed = -.26f * f->bank,
+                   .tilt = -.29f * f->bank};
+    } else if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
         float speed = fminf(1, g->stride);
         p = (Pose){.role = -1,
                    .seated = true,
@@ -272,4 +288,12 @@ void traveler(const Game *g, V feet, float angle) {
     }
     if (p.weapon || p.guard)
         dressHands(&r, &p, improved(&g->p, p.weapon));
+}
+
+void traveler(const Game *g, V feet, float angle) {
+    modelTraveler(g, feet, angle, NULL);
+}
+
+void skyRider(const Game *g, const Joint *saddle) {
+    modelTraveler(g, (V){0}, 0, saddle);
 }

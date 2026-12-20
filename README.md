@@ -8,11 +8,19 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.20** connects three parts of Hearthvale with the high passes of the White Spine. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.21** connects three parts of Hearthvale with the White Spine and the islands of the Kite Sea. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
 [Read the traveler's guide to weapons, controls and upgrades](docs/TRAVELERS_GUIDE.md)
+
+## Letters from the Night
+
+Above Mirror Lake, three old letters in a dragon's postbag have lost their addresses. Ring the storm gong and meet Rime at the brass sun on the north ridge. Fly through the hoops, read the seals and deliver the letters in any order.
+
+![A rider banking with Rime between the islands](docs/shots/banking.png)
+
+[Flight controls and clues](docs/TRAVELERS_GUIDE.md#flying-with-rime) · [Watch a desktop flight with the new score](docs/shots/flight.mp4)
 
 ## A morning in Brindlewick
 
@@ -175,7 +183,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.20 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.21 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -207,6 +215,8 @@ python3 tools/visor.py --width 320
 ROUTE=visor WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/footwork.py hop --angle 90 --direction 0 --weapon 1 --out build/leap
 python3 tools/tour.py --route snow --out build/snow
+python3 tools/tour.py --route kite --out build/kite
+ROUTE=kite WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/tour.py --route spar --out build/spar
 python3 tools/tour.py --route foundry --out build/foundry
 python3 tools/footwork.py swing --weapon 3 --width 320
@@ -220,7 +230,7 @@ ROUTE=spar WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=snow WIDTHS=480 ./build.sh benchmark
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
-./build.sh music         # 12 pieces in build/score.wav with FFmpeg
+./build.sh music         # 13 pieces in build/score.wav with FFmpeg
 ./build.sh package       # build/First-Light.tar.gz with the ARM SDK configured
 ./build.sh emulate       # QEMU functional checks with the ARM sysroot
 ```
@@ -231,4 +241,4 @@ Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --
 
 Read [validation and raw results](docs/VALIDATION.md), [architecture and saves](docs/ARCHITECTURE.md), [Tekko prerequisites](docs/TEKKO.md), [handoff](docs/HANDOFF.md) and [roadmap](docs/ROADMAP.md).
 
-Each outdoor area is about 118 m across. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions, a shared launcher tile and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Each walking area is about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions, a shared launcher tile and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.

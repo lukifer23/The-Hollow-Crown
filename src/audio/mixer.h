@@ -15,6 +15,7 @@ enum {
     M_BOSS,
     M_POST,
     M_PARADE,
+    M_FLIGHT,
     THEMES
 };
 

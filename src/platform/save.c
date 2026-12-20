@@ -49,7 +49,7 @@ bool valid(const Save *p) {
     }
     if (!canWear(p, p->outfit) || !validMarks(p))
         return false;
-    if (!validRiver(p) || !winterValid(p))
+    if (!validRiver(p) || !winterValid(p) || !skyValid(p))
         return false;
     if (p->softStep && p->sketches != 15)
         return false;
@@ -104,7 +104,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 11,
+    FORMAT = 12,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),

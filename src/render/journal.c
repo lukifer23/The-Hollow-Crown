@@ -3,11 +3,12 @@
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP, I_BOOK,  I_SHIELD, I_LEAF,
-                                             I_PAW,  I_SUN,  I_CROWN, I_SPARK,  I_SHIELD};
+    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP,  I_BOOK,  I_SHIELD, I_LEAF, I_PAW,
+                                             I_SUN,  I_CROWN, I_SPARK, I_SHIELD, I_BOOK};
     static const char *const names[QUEST_COUNT] = {
-        "Brindlewick", "Flood lantern", "Listening bell", "Old patrol",  "Windmere",
-        "Wildlife",    "Bellwater",     "Counting House", "White Spine", "The High Watch"};
+        "Brindlewick", "Flood lantern",  "Listening bell", "Old patrol",
+        "Windmere",    "Wildlife",       "Bellwater",      "Counting House",
+        "White Spine", "The High Watch", "The Kite Sea"};
     int first = (g->row / 2) * 2;
     for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
         int x = 48 + (i - first) * 278;
@@ -241,7 +242,9 @@ static void watchMap(const Game *g) {
 
 void drawJournal(Game *g) {
     if (g->page == MAP) {
-        if (g->p.area == TRAINING)
+        if (g->p.area == KITE_SEA)
+            skyMap(g);
+        else if (g->p.area == TRAINING)
             watchMap(g);
         else if (places[g->p.area].underground)
             underMap(g);

@@ -55,6 +55,12 @@ phrases = {
     "guard": ("Dm Bb Gm Am", "d . d a . a / f - . D - . / d . g d . g / a - e c - ."),
     "wave": ("Dm C Bb As", "a - f D . d / g - e c . e / f g f d . f / e - - a - -"),
     "antlers": ("G D Em C", "g b g D - b / a d f# a D E / b g b E - g / c - - g - e"),
+    # Rime's post call opens out in sixths, then climbs to the high A
+    # just as the harp drops away. The return starts with Pip's chime.
+    "soar": ("G D As Bm", "d - b - a g / f# - D - - a / e - D C# - a / b - - - . ."),
+    "high": ("G Bm C D", "g - b D - - / F# - E D - b / c - g E - D / F# - - A - -"),
+    "thermal": ("Em D C G", "E - - E D b / a - d f# - a / E - D c - g / b - - . . ."),
+    "posthorn": ("D G Bm As", "d - f# D - - / b - D E D b / F# - - D - b / a - - . . ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
 
@@ -71,6 +77,7 @@ pieces = [
     ("CHASE", 260, "lute", "viol", "chase tread chase _tread tread chase sun tread"),
     ("BOSS", 231, "lute", "viol", "guard wave _guard wave guard lost guard wave"),
     ("PARADE", 226, "lute", "mallet", "windup vanes clatter gears _windup clatter vanes gears"),
+    ("FLIGHT", 181, "harp", "reed", "soar high thermal _posthorn _soar posthorn high thermal"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
 ]
 
@@ -150,6 +157,13 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+offset, "wood", 60 if offset==0 else 65, .61, .097 if offset==0 else .064)
                 if not line%2:
                     emit(t+3.05,"drum",65,2,.137)
+            if theme == "FLIGHT":
+                if measure == 0 and line in (0, 3, 5, 7):
+                    emit(t + .037, "bell", top + 12, 5.8, .082)
+                if line in (3, 4):
+                    emit(t+3, "viol", third+12, 2.92, .104)
+                if line in (1, 6) and measure > 1:
+                    emit(t+2.94, "harp", top+19, 2.7, .109)
             if ticking:
                 emit(t,"wood",56,1,.067)
                 emit(t+3,"wood",62,1,.053)

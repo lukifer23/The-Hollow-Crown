@@ -10,7 +10,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", 59, 59, false},
                              [BELLWATER] = {"Bellwater Falls", 59, 59, false},
                              [LEDGER] = {"The Counting House", 15, 15, true},
                              [SPINE] = {"The White Spine", 59, 59, false},
-                             [TRAINING] = {"The High Watch", 11, 11, false}};
+                             [TRAINING] = {"The High Watch", 11, 11, false},
+                             [KITE_SEA] = {"The Kite Sea", 97, 97, false}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "

@@ -58,6 +58,7 @@ typedef struct {
     GuardPose arms;
     int weapon, role;
     Point grade;
+    const Joint *saddle;
     bool released, clearNote;
     bool mirror, guard, seated, skating, airborne, display, talking, evading;
 } Pose;

@@ -103,7 +103,11 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(201, kiteTime, 359999)     \
     F(202, rookTime, 359999)     \
     F(203, rosettes, 7)         \
-    F(204, maul, 1)
+    F(204, maul, 1)             \
+    F(210, altitude, 53000)      \
+    F(211, sent, 7)              \
+    F(212, firstFire, 1)         \
+    F(213, feathers, 4095)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

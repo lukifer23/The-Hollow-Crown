@@ -29,6 +29,18 @@ static void soundChecks(void) {
     float dry = listenTo(&g).water;
     g.p.z = 28;
     assert(dry == 0 && listenTo(&g).water > .6f);
+    g.p.area = KITE_SEA;
+    Soundscape hover = listenTo(&g);
+    assert(hover.theme == M_FLIGHT && hover.wind > .3f && !hover.fire);
+    g.flight.speed = 23;
+    assert(listenTo(&g).wind > hover.wind * 2);
+    g.page = AIRMAIL;
+    assert(listenTo(&g).music < hover.music && listenTo(&g).wind < hover.wind);
+    g.page = PLAY;
+    g.sound = DOWNSTROKE;
+    mixInit(&a);
+    mixGame(&a, &g);
+    assert(a.voices[MUSIC_VOICES].left && a.voices[MUSIC_VOICES + 1].left);
     g.p.area = LEDGER;
     assert(listenTo(&g).theme == M_CLOCK);
     g.p.area = VAULT;

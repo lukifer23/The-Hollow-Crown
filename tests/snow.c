@@ -109,7 +109,7 @@ static void onIce(void) {
     bad.suns = 1;
     assert(!valid(&bad));
 }
-void snowWalk(void) {
+void wakeCourier(void) {
     ascent();
     go(0, -13);
     look(-7, -6, .089f);
@@ -166,6 +166,9 @@ void snowWalk(void) {
     use(GONG);
     assert(g.p.xp == 64);
     wearReward(STORMWEAVE, "storm", "compass");
+}
+void snowWalk(void) {
+    wakeCourier();
     go(-30, 28);
     look(4, 4, .25f);
     mark("pass");

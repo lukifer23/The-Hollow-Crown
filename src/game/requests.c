@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_SKY)
+        return skyChapter(p);
     if (quest == Q_FEN)
         return watchChapter(p);
     if (quest == Q_RIME)
@@ -139,13 +141,17 @@ bool completed(const Save *p, int quest) {
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
+    if (p->area == KITE_SEA) {
+        static const Task descend = {0, -1, "Return to the White Spine"};
+        return quest == Q_SKY ? &c->task : &descend;
+    }
     if (p->area == LEDGER || (outside(p->area) && quest == Q_LEDGER))
         return ledgerGoal(p, quest);
     if (p->area == TRAINING || (quest == Q_FEN && outside(p->area)))
         return watchTask(g, quest);
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
-    if (quest == Q_RIME)
+    if (quest == Q_RIME || quest == Q_SKY)
         return p->area == SPINE ? &c->task : roadTo(p->area, SPINE);
     if (quest == Q_RIVER)
         return p->area == BELLWATER ? &c->task : roadTo(p->area, BELLWATER);

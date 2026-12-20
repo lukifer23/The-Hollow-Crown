@@ -177,6 +177,10 @@ void scene(Game *g) {
         stats.actors = 1;
         return;
     }
+    if (a == KITE_SEA) {
+        skyScene(g);
+        return;
+    }
     bool portrait = portraitCamera(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
     if (sketch) {

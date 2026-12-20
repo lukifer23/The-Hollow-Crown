@@ -3,7 +3,7 @@
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
 bool portraitCamera(const Game *g) {
-    if (g->page == TALK && g->dialog == RIME) {
+    if ((g->page == TALK && g->dialog == RIME) || (g->page == AIRMAIL && g->p.area == SPINE)) {
         rimeView(g);
         return true;
     }

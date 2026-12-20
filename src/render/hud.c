@@ -263,8 +263,14 @@ void hud(Game *g) {
     case MOVES:
         lessonPanel(g);
         break;
+    case AIRMAIL:
+        mailPanel(g);
+        break;
     case PLAY:
-        hudPlay(g);
+        if (p.area == KITE_SEA)
+            skyHUD(g);
+        else
+            hudPlay(g);
         break;
     case ANGLING:
         fishingHud(g);
@@ -400,6 +406,10 @@ void hud(Game *g) {
         break;
     }
     case HELP: {
+        if (p.area == KITE_SEA) {
+            flightControls();
+            break;
+        }
         panel(56, 43, 528, 396);
         label(-320, 58, 1, GOLD, "Field notes");
         const char *lines[] = {"Left stick / WASD    Move      L2 / Shift    Run",
@@ -438,6 +448,8 @@ void hud(Game *g) {
         if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict ||
                                 (g->attack && g->fight.action.form == GREAT_TOLL)))
             y = g->target < 0 ? 426 : 355;
+        if (g->page == PLAY && p.area == KITE_SEA)
+            y = 345;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }

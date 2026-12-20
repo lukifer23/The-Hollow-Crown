@@ -7,6 +7,36 @@
 #include <float.h>
 
 static int peak, poseIndex;
+
+static void flightBounds(void) {
+    Game g = {.page = PLAY, .p = {.area = KITE_SEA, .outfit = STORMWEAVE}};
+    float low = 8, high = -8;
+    int most = 0;
+    for (int i = 0; i < 420; i++) {
+        g.poseTime = i;
+        g.p.style = i % HAIRCUTS;
+        float angle = i * .164f;
+        g.flight = (Flight){.bank = .64f * sinf(angle * .25f),
+                            .speed = 12 + 14 * cosf(angle * .33f),
+                            .angle = .36f * sinf(angle * .241f),
+                            .beat = angle,
+                            .climb = 9.6f * cosf(angle * .313f)};
+        nv = printCount = 0;
+        windDragon(&g);
+        assert(nv > 5000 && nv % 3 == 0 && nv < 16000);
+        most = nv > most ? nv : most;
+        for (int j = 0; j < nv; j++) {
+            Vertex v = verts[j];
+            assert(isfinite(v.y) && fabsf(v.x) < 8.2f && fabsf(v.z) < 7.58f);
+            high = fmaxf(high, v.y);
+            low = fminf(low, v.y);
+        }
+    }
+    printf("Flight min %.3f max %.3f peak %d triangles\n", low, high, most / 3);
+    assert(low > -6 && high < 8.2f);
+    puts("PASS 420 rider and dragon poses across rise, bank and glide");
+}
+
 static void creatureBounds(void) {
     assert(nv > 600 && nv % 3 == 0 && nv < 6144);
     for (int j = 0; j < nv; j++) {
@@ -317,6 +347,7 @@ static void smithContact(void) {
     printf("PASS three strikes over 288 ticks, hot stock contact and rebound\n");
 }
 int main(void) {
+    flightBounds();
     maulPoses();
     smithContact();
     Game crowd = {.page = PLAY};

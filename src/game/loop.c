@@ -41,6 +41,8 @@ void resume(Game *g, Save p) {
                 .invul = 90,
                 .fight.focus = -1};
     populate(g);
+    if (p.area == KITE_SEA)
+        skyResume(g);
     g->fight.hand = (Handling){.id = p.weapon, .length = UNFOLDED};
     resetCoach(g);
     if (p.area == TRAINING && dist(p.x, p.z - encounters[CAPTAIN].z) < 1) {
@@ -288,7 +290,7 @@ void step(Game *g, Cmd c) {
     g->sound = 0;
     if ((g->page == TALK || g->page == PLAY) && g->wake)
         --g->wake;
-    if (g->page == TALK && g->speaking < 600)
+    if ((g->page == TALK || g->page == AIRMAIL) && g->speaking < 600)
         ++g->speaking;
     if (g->saved)
         g->saved--;
@@ -304,6 +306,10 @@ void step(Game *g, Cmd c) {
         g->current += drive * DT;
         if (fabsf(g->current) > 7200)
             g->current = 0;
+    }
+    if (g->page == AIRMAIL) {
+        skyMenu(g, c);
+        return;
     }
     if (g->page == SKATING) {
         iceStep(g, c);
@@ -383,6 +389,10 @@ void step(Game *g, Cmd c) {
     }
     if (g->invul)
         g->invul--;
+    if (p->area == KITE_SEA) {
+        skyStep(g, c);
+        return;
+    }
     if (c.hit & UP) {
         p->yaw = g->face;
         g->pitch = .22f;

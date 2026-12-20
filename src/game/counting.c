@@ -105,6 +105,9 @@ const char *countHours(Game *g, int id) {
         return NULL;
     }
     if (id == NIM) {
+        if ((p->ledger & KEYSTONE) && p->firstFire)
+            return "Look at the snowflake on your crown. One light in five. My sister traced the "
+                   "second to a tree so large a village grew inside it.";
         if (p->ledger & KEYSTONE)
             return "Five lights. One in the snow, one in the wood, one in the marsh, one in the "
                    "fire and one where the sea turns to glass.";
@@ -176,6 +179,9 @@ const char *countHours(Game *g, int id) {
     gainExperience(p, 30);
     g->sound = CHIME;
     g->save = 1;
+    if (p->firstFire)
+        return "A spark from Rime's hearth leaps into the crown. One snowflake shines. Four dark "
+               "windows wait for their fires.";
     return "An empty crown, warm in your hands. Five lights dance above it. One falls like snow "
            "and points to the White Spine.";
 }

@@ -17,7 +17,18 @@ Soundscape listenTo(const Game *g) {
         return s;
     }
     bool night = p->clock >= 29900 && p->clock < 48800;
-    if (outside(a)) {
+    if (a == KITE_SEA) {
+        const Flight *f = &g->flight;
+        s.theme = M_FLIGHT;
+        s.room = .235f;
+        float wind = .416f + fabsf(f->speed) * .027f + fabsf(f->climb) * .023f;
+        s.wind = g->page == PLAY ? wind : .21f;
+        SkyPoint hearth = perches[SKY_HEARTH].sky;
+        if (p->firstFire)
+            s.fire = .47f * nearSound(p, hearth.x, hearth.z, 23);
+        SkyPoint garden = perches[PEAR_WATCH].sky;
+        s.birds = nearSound(p, garden.x, garden.z, 28);
+    } else if (outside(a)) {
         s.theme = night ? M_NIGHT : a == BELLWATER ? M_FALLS : a == WINDMERE ? M_ORCHARD : M_FIELDS;
         s.wind = a == WINDMERE ? .8f : .53f;
         s.birds = night ? 0 : g->fight.conflict ? .13f : .7f;
@@ -63,7 +74,8 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_PARADE;
     if (g->page == CARILLON)
         s.music = 0;
-    if (g->page == TALK || g->page == BOOK || g->page == MOVES || g->page == PAUSE)
+    if (g->page == TALK || g->page == AIRMAIL || g->page == BOOK || g->page == MOVES ||
+        g->page == PAUSE)
         s.music *= .65f;
     return s;
 }

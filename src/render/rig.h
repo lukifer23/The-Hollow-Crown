@@ -44,6 +44,8 @@ void paintRig(Rig *r, const Color *palette, int n);
 void drawModel(const Rig *r, const Model *m);
 void drawEmbers(const Rig *r, const Model *m, int remaining, float height);
 void traveler(const Game *g, V feet, float angle);
+void skyRider(const Game *g, const Joint *saddle);
+void windDragon(const Game *g);
 void villager(const Game *g, int id, V feet, float angle, float distance);
 Point footing(int area, float x, float z, float yaw, float size);
 float hartLift(float t, float phase, float speed);

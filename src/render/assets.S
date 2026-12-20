@@ -6,6 +6,8 @@ sheet: .incbin "build/type.bin"
 windowView: .incbin "build/atelier.bin"
 .global pigments
 pigments: .incbin "build/portraits.bin"
+.global cirrus
+cirrus: .incbin "build/cirrus.bin"
 .global sky
 sky: .incbin "build/sky.bin"
 .global tile_valley

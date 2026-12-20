@@ -64,7 +64,8 @@ enum {
     SKATING,
     MOVES,
     SUNMARKS,
-    PLAYBILL
+    PLAYBILL,
+    AIRMAIL
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -79,6 +80,7 @@ enum {
     Q_LEDGER = 7,
     Q_RIME = 8,
     Q_FEN = 9,
+    Q_SKY = 10,
     QUEST_COUNT
 };
 enum {
@@ -101,6 +103,7 @@ enum {
     RUSTLE,
     LAND,
     TONGS,
+    DOWNSTROKE,
     WEIGHT,
     BELL_DROP,
     TRUE_NOTE
@@ -119,6 +122,7 @@ enum {
     LEDGER = 9,
     SPINE = 10,
     TRAINING = 11,
+    KITE_SEA = 12,
     AREAS
 };
 typedef struct {
@@ -302,6 +306,7 @@ extern const Weapon gear[4];
 #include "wildlife.h"
 #include "sluice.h"
 #include "winter.h"
+#include "flight.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -355,6 +360,7 @@ typedef struct {
     int boat, crossing;
     Point passage;
     Skater skater;
+    Flight flight;
     Sluice sluice;
     int reveal;
     float paddle, current;
@@ -484,6 +490,12 @@ void startSkating(Game *g);
 void iceStep(Game *g, Cmd c);
 void skatePose(Game *preview);
 const char *winterVisit(Game *g, int id);
+void inviteRide(Game *g);
+void skyMenu(Game *g, Cmd c);
+void skyStep(Game *g, Cmd c);
+void skyResume(Game *g);
+void checkMail(Game *g, bool read);
+void flyHome(Game *g);
 void byTheLake(const Save *p, Point *target);
 void aboard(Game *g);
 const char *workMill(Game *g, int id);

@@ -158,6 +158,31 @@ After getting your weapons, visit Talla again. Take along some coins and sky gla
 | Ash bow | 12 coins and 1 glass | 6 extra damage and faster follow-up shots |
 | Spark staff | 17 coins and 1 glass | 4 extra damage and 15 mana per spark |
 
+## Flying with Rime
+
+Go north from Windmere to the White Spine and track **Three Little Suns**. Meet Yara, skate the lake and wake Rime on the east bank. Ring the gong on the west ridge. The next trail leads to the brass sun north of the lake. Choose **Fly with Rime**. Anyone can fly, even without a weapon or the crown.
+
+| To do this | On the handheld |
+| --- | --- |
+| Fly, turn or hover | Push the left stick forward, left or right. Let go to hover. Pull back to reverse. |
+| Climb, dive or fly fast | Hold Y, B or L2. A current lifts you over the rooftops. |
+| Look around | Right stick. Flight uses a chase camera for both view settings. |
+| Read the letters | X, then Left or Right to turn the page. Y reveals the address. A points Rime there. B closes the bag. |
+| Follow a bell | Choose it with D-pad Left or Right. Press Up to face it again. Push forward to travel. Rime brakes near the bell. Turning or changing height puts you back in charge. |
+| Visit a post | A at a bell. Find its letter and choose A again. A wrong guess keeps your letter. Look for a flying flag when a reply arrives. |
+| Check the flight chart | Select, then A from Quests. Choose a post with Up or Down and A. |
+| Land | Fly to South Gate and press A twice, or hold Down for one second anywhere. All the letters and replies travel with you. |
+
+![A letter in the dragon post](shots/letter.png)
+
+Try matching the seals to what you see below. One person needs flour, another writes about eggs and someone has a plan for the pears. Listen at the bells again to hear the replies. Bring three to the highest island to light the first of the crown's five fires.
+
+![The flight chart with the rider and blue feathers](shots/chart.png)
+
+The **twelve blue feathers** are a separate challenge from Fen's rooftop lessons. A feather gives a burst of speed. Find them all for 24 XP, new wing colours and a faster L2 glide. Look above and below the cloud road. You can save while flying. On return Rime is hovering in the same spot.
+
+On the keyboard use W to fly, A and D to turn, S to reverse, Space to climb, Q to dive, Shift to speed up, X for letters and Enter to confirm. The arrow keys act like the D-pad.
+
 ## At the keyboard
 
 Use WASD and the mouse. Left click or X attacks, right click or C shoots, R casts and F guards. Shift runs, Space jumps and Q dodges. E or Enter confirms. Tab opens the journal. In the journal, use arrows to browse, X for moves, F and R to turn, Space for slow motion and Q to return. Escape pauses.

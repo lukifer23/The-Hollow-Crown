@@ -183,7 +183,7 @@ static void cloth(Joint *j, const Pose *p, float step) {
         wind += .238f * sinf(PI * p->evadeAge / EVADE_TICKS);
     float trail = wind + .108f * fabsf(step) + .316f * p->airborne + p->land * .21f;
     if (p->seated)
-        trail += .62f;
+        trail += p->saddle ? .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9) : .62f;
     rotateJoint(j + CAPE, j + RIBS, (V){0, 1.31f, -.16f}, trail, -.109f * p->turnSpeed,
                 .047f * step);
     float sway = .053f * p->breath - .252f * step + .29f * p->turnSpeed;
@@ -220,8 +220,13 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
         drop = fminf(drop, low);
     } else
         drop = p.lift;
-    feet.y += drop * a->height;
-    rootJoint(j + WAIST, feet, angle, a->height);
+    if (p.saddle) {
+        j[WAIST] = *p.saddle;
+        j[WAIST].pos = transform(p.saddle, (V){0, drop, -.226f});
+    } else {
+        feet.y += drop * a->height;
+        rootJoint(j + WAIST, feet, angle, a->height);
+    }
     j[WAIST].x = scaleV(j[WAIST].x, a->breadth);
     rotateJoint(j + RIBS, j + WAIST, (V){0, .883f, 0},
                 p.lean + .019f * p.breath + .103f * p.push + .265f * p.land,

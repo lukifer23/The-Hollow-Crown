@@ -36,7 +36,7 @@
                             F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
 #define DECL(n) static __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], sheet[], pigments[], windowView[];
+extern unsigned char sky[], cirrus[], sheet[], pigments[], windowView[];
 #define TILE_DECL(area, image, width, flags) extern const unsigned char tile_##image[];
 LANDSCAPES(TILE_DECL)
 #undef TILE_DECL
@@ -55,7 +55,7 @@ float yaw, pitch, day, lensScale = 1;
 Vertex verts[90000];
 int nv;
 static float lensShift;
-static GLuint windowTex, facesP, facesTex, worldP, soilP, groundtex, quadP, atlas, view, skytex,
+static GLuint windowTex, facesP, facesTex, worldP, soilP, groundtex, quadP, atlas, view, skytex, airtex,
     depth, fbo, land, inside;
 static int loaded = -1;
 static int width;
@@ -234,8 +234,7 @@ bool renderer(void) {
         "attribute vec2 pattern;varying mediump vec2 printed;varying lowp vec3 light,skin;"
         "varying mediump vec2 uv;varying lowp vec4 haze;"
         "void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
-        "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*1.007-0."
-        "56,z);"
+        "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*lens.z-lens.w,z);"
         "gl_Position.xy*=lens.y;gl_Position.x+=lens.x*z;uv=(pos.xz+vec2(64.,40.))/128.;"
         "printed=pattern;skin=color.rgb;"
         "light=mix(vec3(.42,.52,.78),vec3(1.),cam.w)*color.a*1.25;"
@@ -267,6 +266,7 @@ bool renderer(void) {
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
+    texture(&airtex, 1024, 256, GL_RGB, cirrus);
     GenTextures(1, &groundtex);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
@@ -373,11 +373,18 @@ static void cameraUniforms(GLuint id, int a) {
     UseProgram(id);
 
     float s = sinf(yaw), c = cosf(yaw);
-    Uniform4f(GetUniformLocation(id, "lens"), lensShift, lensScale, 0, 0);
+    // The chase camera stays well clear of the saddle in flight. Move
+    // the near plane from 28 cm to 1.4 m for the 207 m view on D16.
+    bool skyView = a == KITE_SEA && lensShift == 0;
+    Uniform4f(GetUniformLocation(id, "lens"), lensShift, lensScale, skyView ? 1.0135f : 1.007f, skyView ? 2.8f : .56f);
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
     bool room = !outside(a) && a != TRAINING;
+    if (a == KITE_SEA) {
+        Uniform4f(GetUniformLocation(id,"fog"),.745f*f,.863f*f,.941f*f,178);
+        return;
+    }
     if (a == SPINE) {
         Uniform4f(GetUniformLocation(id, "fog"), .706f * f, .827f * f, .973f * f, 89);
         return;
@@ -421,7 +428,7 @@ bool frame(Game *g) {
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
-    lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress ? .792f : 1;
+    lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA ? .792f : 1;
     Game preview;
     if (g->page == SKATING) {
         preview = *g;
@@ -467,6 +474,10 @@ bool frame(Game *g) {
     if (fitting) {
         sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
         flush(windowTex, 0);
+    } else if (a == KITE_SEA && g->page != MOVES) {
+        sprite(0,0,640,480,.395f+yaw/(2*PI),.206f+pitch*.706f,.21f,.806f,
+               shade(0xffffff,.32f+day*.68f),255);
+        flush(airtex,0);
     } else if (outside(a) || a == TRAINING || g->page == MOVES) {
         float halfSky = .105f / lensScale, top=.666f-.403f/lensScale + pitch*.60f;
         sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2*halfSky, .806f/lensScale,
@@ -544,14 +555,14 @@ bool frame(Game *g) {
         batch(opaque, nv - opaque);
         Disable(GL_BLEND);
     }
-    if (g->opt.firstPerson && g->page == PLAY) {
+    if (g->opt.firstPerson && g->page == PLAY && a != KITE_SEA) {
         // One camera-local submission. The world color is retained even
         // when a wall is closer to the eye than the tip of a sword.
         nv = 0;
         firstArms(g);
         if (nv) {
             Clear(GL_DEPTH_BUFFER_BIT);
-            Uniform4f(GetUniformLocation(worldP, "lens"), 0, 1, 0, 0);
+            Uniform4f(GetUniformLocation(worldP, "lens"), 0, 1, 1.007f, .56f);
             Uniform4f(GetUniformLocation(worldP, "cam"), 0, 0, 0, day);
             Uniform4f(GetUniformLocation(worldP, "rot"), 0, 1, 0, 1);
             batch(0, nv);
@@ -597,6 +608,7 @@ void shutdownGL(void) {
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
     DeleteTextures(1, &skytex);
+    DeleteTextures(1, &airtex);
     DeleteFramebuffers(1, &fbo);
     DeleteRenderbuffers(1, &depth);
 }

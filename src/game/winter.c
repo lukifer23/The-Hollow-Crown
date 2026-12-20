@@ -76,6 +76,15 @@ const char *winterVisit(Game *g, int id) {
         return "Mmm. You found my breakfast. Ring the storm gong on the west ridge. I want to let "
                "my family know I'm home.";
     }
+    if (id == AERIE) {
+        if (p->snow & RANG_GONG) {
+            inviteRide(g);
+            return NULL;
+        }
+        trackQuest(g, Q_RIME);
+        return "Only a dragon can cross. Ring the storm gong on the west ridge when the post "
+               "runner wakes.";
+    }
     if (id == GONG) {
         g->sound = BELL;
         if (!(p->snow & WOKE_RIME))
@@ -83,11 +92,12 @@ const char *winterVisit(Game *g, int id) {
                    "sleep.";
         if (!(p->snow & RANG_GONG)) {
             p->snow |= RANG_GONG;
+            trackQuest(g, Q_SKY);
             earnedOutfit(g, STORMWEAVE);
             g->save = 1;
             gainExperience(p, 10);
-            return "You strike the gong. A bell answers you from behind the clouds. Another from a "
-                   "mountain far away. And another.";
+            return "You strike the gong. A bell answers from behind the clouds. Rime is calling "
+                   "you to the sanctuary on the north ridge.";
         }
         return "The whole sky answers.";
     }

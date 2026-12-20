@@ -190,3 +190,16 @@ Linux native, ASan and UBSan, SDL virtual pad, offscreen GLES, headless ARM simu
 Combat tests sample 35 release times, 56 guard or dodge cancels, depleted stamina, pillar cover, duplicate payout prevention and 156 weapon exchanges. The two-hand test checks hand contact, the stance at impact and the Half swing direction. The first-person check measured 2,094 triangles at peak in 3,761 poses. Another 192 poses cover four creatures turning into light. At width 320 the replay checks the release cue, hound visibility, ring, embers and stable reward position. [See the hit](shots/woods.png) or [watch the 27.6-second desktop clip](shots/maul.mp4).
 
 [1,630-frame desktop CSV](../benchmarks/desktop/0.20-foundry-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=foundry WIDTHS=480 ./build.sh benchmark`. Unpaced Linux NVIDIA offscreen, dummy sound. First frame took 2,173.96 ms including startup. Median, p95, p99 and maximum were 0.325 / 0.413 / 0.474 / 2.158 ms across 1,383 play frames and 0.301 / 0.441 / 0.460 / 0.460 ms across 34 transitions. Median simulation, drawing including GPU wait and swap took 0.016 / 0.301 / 0.003 ms in play. The run peaked at 133,224 KiB RSS, 51,675 triangles, 23 calls and 0.092 ms per save. These measurements include host driver costs. Hardware timing remains unverified for this build.
+
+## 0.21 Letters from the Night
+
+Linux native, ASan/UBSan, SDL virtual pad, offscreen rendering and ARM headless QEMU tests passed. The kite replay starts at the first traveler, walks the roads, skates on Mirror Lake and takes off with Rime. It reads the wrong letter, tries the cold hearth, delivers all three letters without repeat payouts, lights the hearth, collects all twelve feathers by stick, lands two ways and reloads four times. Ends back in the sanctuary with 169 XP. Unit tests cover all six delivery orders, a descent with undelivered mail, the ceiling, wind boundary and illegal flight records. Image checks at 320 cover rider visibility, island approaches, fire and the gold and violet wing reward. The 420-pose flight pass peaked at 4,218 triangles for mount and rider. The thirteen pieces mixed 933.07 seconds without voice stealing. The 0.21 ARM executable has SHA-256 `a381c8fc0425e39532437ff1fc98c55398c01e3a623d418e3ba7b8abf5a3a2ca`, hard float and maximum GLIBC 2.34. No 0.21 physical measurements.
+
+[5,406-frame desktop CSV](../benchmarks/desktop/0.21-kite-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=kite WIDTHS=480 ./build.sh benchmark`. NVIDIA offscreen, unpaced with dummy sound. First frame 117.94 ms, peak RSS 139,640 KiB, slowest save 0.097 ms. Eight landscape uploads cost 2.528 ms median and 4.782 ms worst. Flight submitted a median 25,796 triangles and six draws.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Play | 4,361 | 0.211 | 0.320 | 0.381 | 2.795 |
+| Flight subset of play | 1,923 | 0.214 | 0.237 | 0.290 | 2.218 |
+| Transitions | 79 | 0.225 | 3.129 | 5.238 | 5.238 |
+| Menus | 965 | 0.217 | 0.242 | 0.303 | 2.207 |

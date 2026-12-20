@@ -54,6 +54,8 @@ void buildLandmarks(int area);
 void roadArch(int site);
 void frostPine(Tree b, float y);
 void snowLandmarks(void);
+void buildKiteSea(void);
+void skyScene(const Game *g);
 void iceSheet(void);
 void iceMotion(const Game *g);
 void winterScene(Game *g);
