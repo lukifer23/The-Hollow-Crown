@@ -162,11 +162,15 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "naturalist"))
         return s.area==FIELD && s.hillside==7 && s.nightlight==2 && s.xp==36 && s.crafting==5 && !s.sketches && !s.softStep && s.tracked==Q_BELL;
     if (!strcmp(name, "odyssey"))
-        return s.area==FIELD && s.xp==1234 && s.gold==191 && s.skyInk==2 &&
-               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_GARLAND && s.garland==FAMILY_RING &&
+        return s.area==FIELD && s.xp==1272 && s.gold==191 && s.skyInk==2 &&
+               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_SHEEP && s.garland==FAMILY_RING && (s.fold & WOOL_GIFT) &&
                finishedStories(&s)==((1u<<QUEST_COUNT)-1) && finishedStories(p)==finishedStories(&s) &&
                (s.ledger & KEYSTONE) && s.firstFire && s.secondFire && s.woven && s.softStep &&
                s.signals==KINGFISHER && (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
+    if (!strcmp(name, "pasture"))
+        return s.area==FIELD && s.xp==38 && !s.gold && !s.flags && completed(&s,Q_SHEEP) &&
+               s.tracked==Q_SHEEP && inFold(&s)==ALL_EWES && (s.fold&WOOL_GIFT) &&
+               s.fold==p->fold && (s.fold&TURNOUT) && s.sunrises==1 && !s.bran && !s.flax && !s.midge;
     if (!strcmp(name, "wedding"))
         return s.area==FIELD && s.tracked==Q_GARLAND && s.garland==FAMILY_RING &&
                s.wreath==FULL_WREATH && s.hoof==p->hoof && s.xp==49 && s.gold==0 &&

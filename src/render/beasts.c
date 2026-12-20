@@ -314,8 +314,41 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
     rotateJoint(p + TENDRIL0, p + BODY, (V){0, 1.188, -.762},
                 .123f * sinf(t * 5.1f) + .471f * speed, .29f * sinf(t * 2.77f), 0);
     drawModel(&r, &sunhartModel);
+    if (post == HILL_BLANKET) {
+        pigment(&r,RIDGE,0xdb4977);
+        pigment(&r,SAFFRON,0xffcd66);
+        drawModel(&r,&roseWool);
+    }
     if (post)
         drawModel(&r, post==WEDDING_POST ? &bridalBells : &postBags);
+}
+
+void hillSheep(V origin, float angle, float t, float phase, float pace, float size, Point grade,
+               int id, float pink) {
+    Color wool[] = {0xffefc7, 0x238789, 0xe4c495, 0xffcb47, 0xda8278,
+                    0x55404c, 0xffce69, 0x19162a, 0xffffff};
+    if(id>=0) {
+        wool[HIDE] -= ((unsigned)(pink*132) << 8) + (unsigned)(pink*38);
+        wool[RIDGE] = gannetEwes[id].ribbon;
+        wool[BELLY] = 0xefa97b;
+    }
+    Rig r;
+    paintRig(&r,wool,COUNT(wool));
+    Joint *p=r.pose;
+    float look=.146f*sinf(t*3.1f)+.611f*fmaxf(0,sinf(t*1.64f))*(1-pace);
+    origin.y+=size*(.012f+.058f*pace*fabsf(sinf(phase)));
+    Joint bed;
+    rootJoint(&bed,origin,angle,size);
+    rotateJoint(p+BODY,&bed,(V){0,.46f,0},-atanf(grade.z),0,atanf(grade.x));
+    rotateJoint(p+SKULL,p+BODY,(V){0,.653,.285},look,.24f*sinf(t*2.39f),
+                .053f*sinf(t*3.7f));
+    for(int i=0;i<4;i++) {
+        float k = i%2 ? 1:-1;
+        rotateJoint(p+LEG0+i,p+BODY,(V){.154f*k,.322f,.229f-.473f*(i/2)},
+                    (i==0||i==3?1:-1)*.92f*sqrtf(pace)*sinf(phase),0,0);
+    }
+    drawModel(&r,&cloudLamb);
+    if(id>=0) drawModel(&r,&hillHorns);
 }
 
 void wildModel(int kind, V origin, float angle, float t, float phase, float pace, float size,
@@ -332,26 +365,14 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
         sunhart(origin, angle, t, phase, pace, size, false, .72f + .69f * sinf(t * 1.86f), grade);
         return;
     }
-    static const Color wool[] = {0xffefc7, 0x238789, 0xe4c495, 0xffcb47, 0xda8278,
-                                 0x55404c, 0xffce69, 0x19162a, 0xffffff};
-    static const Color wing[] = {0x2ebbd4, 0x245aa8, 0xfffcd1, 0x7bf7f1, 0xf69323,
-                                 0x245886, 0xed9145, 0x14243d, 0xffffff};
-    Rig r;
-    paintRig(&r, kind == FOLD_LAMB ? wool : wing, COUNT(wool));
-    Joint *p = r.pose;
     if (kind == FOLD_LAMB) {
-        float look = .146f * sinf(t * 3.1f) + .611f * fmaxf(0, sinf(t * 1.64f)) * (1 - pace);
-        origin.y += .058f * pace * fabsf(sinf(phase));
-        rootJoint(p + BODY, origin, angle, size);
-        rotateJoint(p + SKULL, p + BODY, (V){0, .653, .285}, look, .24f * sinf(t * 2.39f),
-                    .053f * sinf(t * 3.7f));
-        for (int i = 0; i < 4; i++) {
-            float k = i % 2 ? 1 : -1;
-            rotateJoint(p + LEG0 + i, p + BODY, (V){.154f * k, .322f, .229f - .473f * (i / 2)},
-                        (i == 0 || i == 3 ? 1 : -1) * .92f * sqrtf(pace) * sinf(phase), 0, 0);
-        }
-        drawModel(&r, &cloudLamb);
+        hillSheep(origin,angle,t,phase,pace,size,grade,-1,0);
     } else {
+        static const Color wing[] = {0x2ebbd4, 0x245aa8, 0xfffcd1, 0x7bf7f1, 0xf69323,
+                                     0x245886, 0xed9145, 0x14243d, 0xffffff};
+        Rig r;
+        paintRig(&r, wing, COUNT(wing));
+        Joint *p = r.pose;
         float flap = t * (11.65f);
         origin.y += .091f * size * sinf(t * 4.184f);
         rootJoint(p + BODY, origin, angle, size);

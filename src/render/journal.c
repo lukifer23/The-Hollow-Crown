@@ -6,7 +6,7 @@ static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
     static const int symbols[] = {I_BELL, I_LAMP, I_BOOK,   I_SHIELD, I_LEAF,
                                   I_PAW,  I_SUN,  I_CROWN,  I_SPARK,  I_SHIELD,
-                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK, I_LAMP, I_SUN, I_BLOOM};
+                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK, I_LAMP, I_SUN, I_BLOOM, I_PAW};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -15,7 +15,7 @@ const char *questRegion(int id) {
     static const char *const names[] = {
         "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
-        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks", "Seven sails", "Willowwood", "South Relay"};
+        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks", "Seven sails", "Willowwood", "South Relay", "Gannet Farm"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -99,6 +99,12 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_SHEEP) {
+        int home = inFold(p);
+        milestones((Entry[]){{gannetEwes[0].name,home&1},{gannetEwes[1].name,home&2},
+                             {gannetEwes[2].name,home&4},{"Len",p->fold&WOOL_GIFT}});
+        label(55,366,0,MUTED,"%d of 3 home    /    Y   Read a hint",
+              __builtin_popcount((unsigned)home));
     } else if (g->row==Q_GARLAND) {
         static const char *const steps[]={"Mallow","Map","Tree","Jory"};
         const int progress[]={SEEK_HAWK,SEEK_BEECH,VOWS_ALIGHT,FAMILY_RING};

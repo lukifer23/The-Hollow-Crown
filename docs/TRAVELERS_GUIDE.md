@@ -123,6 +123,7 @@ In Hearthvale, open **Select → A → Y**. The People page shows the time and w
 ![Where everyone is at 11:07](shots/dayBook.png)
 
 * Look for Talla in red at the forge, at Vico's stall before lunch or outside the Copper Kettle at supper. She can give you your first weapons and improve them on the road.
+* Marn waits outside the Copper Kettle. Press **A**, then **Y** to wait for dawn. **B** leaves the time alone.
 * Len counts the flock by Reed, then checks the pasture west of town. Bring a blue flower. Mark Len to talk even if Reed stands closer.
 * Pip takes a brass bird down to the stones south of town, then comes back to see Ivi. Fen checks both ends of the bridge and climbs the watch stairs.
 * A place on the map stays put. Marking the forge takes you to the anvil. Choosing Talla finds the smith.
@@ -233,6 +234,21 @@ Take the west fork south of Brindlewick. Before you reach the river, turn south.
 * After you finish the circle, Mallow visits the reeds, the relay and the tree four times a day. The pink dots on the valley map trace her route. The flower moves with her.
 
 ![The wedding post in the hills south of Brindlewick](shots/sunhartMap.png)
+
+## A Hill of Pink Sheep
+
+Len saw something on the first morning that nobody believed. **L1 + A** when you see the shepherd, then ask about the sunrise. Or keep the story for later and head south out of Brindlewick.
+
+* Take the east fork. The windmill has red sails. The red barn nearby has three painted bells above the sheaves. Press **A** there, then **X** if you want help finding the flock.
+* Go round the barn to the flags and look uphill. There’s a pink patch to the west, one high up in the middle and one on the eastern slope. The adult sheep wear ribbons. Len’s little lambs by the village bridge can stay where they are.
+
+![Two ewes in the clover](shots/hillView.png)
+
+* **A** whistles for any loose sheep close enough to hear. Head back to the barn. Watch the message at the bottom of the screen. If it disappears when you run ahead, turn round and come closer. Your sheep will wait, even if you go home. **Select** shows their names. You can also walk behind a sheep and steer it from the back.
+* Go to the clear ground under the flags. Each homecoming puts a brass bell on the line. Was the wool really pink? Press **A** at the barn to read the note under the brush. Tell Len about it. You earn 35 XP and a wool blanket for Rowan. You can do this before you meet Rowan. When you do meet, look behind the saddle.
+* Ask Marn for a morning wake-up with **Y**. Anyone can do this for free. The sheep leave the barn just after seven and spend the day on the hill. Go back and see what color they are after breakfast.
+
+![Bran, Flax and Midge in the rose clover](shots/breakfast.png)
 
 ## A Quilt of Voices
 

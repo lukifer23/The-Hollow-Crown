@@ -48,7 +48,8 @@ bool valid(const Save *p) {
             return false;
     }
     if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p) || !roadValid(p) ||
-        !worksValid(p) || !fleetValid(p) || !schoolValid(p) || !garlandValid(p))
+        !worksValid(p) || !fleetValid(p) || !schoolValid(p) || !garlandValid(p) ||
+        !flockValid(p))
         return false;
     if (p->otherWing && !p->skyInk)
         return false;
@@ -113,7 +114,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 26,
+    FORMAT = 27,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -141,7 +142,8 @@ static bool futureField(uint32_t version, uint32_t tag, uint32_t value) {
                      {22, 233, Q_WINDOW},
                      {24, 235, Q_WINDOW},
                      {25, 236, Q_GARLAND},
-                     {26, 239, 20}};
+                     {26, 239, Q_SHEEP},
+                     {27, 240, Q_SHEEP}};
     if (version < 23 && tag >= 215 && tag <= 217 && value > 16383)
         return true;
     for (int i = 0; i < COUNT(revisions); ++i)

@@ -337,6 +337,7 @@ static void unit(void) {
     visitorChecks();
     larkChecks();
     processionChecks();
+    pastureChecks();
     keepsakeChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
@@ -534,6 +535,8 @@ int main(int argc, char **argv) {
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
         visitorsWalk();
+    else if (!strcmp(argv[2], "pasture"))
+        pastureWalk(false);
     else if (!strcmp(argv[2], "wedding"))
         weddingWalk();
     else if (!strcmp(argv[2], "lark"))
@@ -560,6 +563,8 @@ int main(int argc, char **argv) {
         returnWalk(true);
     else if (!strcmp(argv[2], "before_garland") || !strcmp(argv[2], "after_garland"))
         beforeGarland(!strcmp(argv[2], "after_garland"));
+    else if (!strcmp(argv[2], "before_wool") || !strcmp(argv[2], "after_wool"))
+        beforeWool(!strcmp(argv[2], "after_wool"));
     else if (!strcmp(argv[2], "before_dye") || !strcmp(argv[2], "after_dye"))
         beforeDye(!strcmp(argv[2], "after_dye"));
     else if (!strcmp(argv[2], "before_glass") || !strcmp(argv[2], "after_glass"))

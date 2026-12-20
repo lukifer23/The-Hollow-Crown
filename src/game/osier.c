@@ -39,7 +39,7 @@ static int riverShelf(const Save *p) {
     return roadKnown(p) ? Q_VANISHED + 1 : Q_VANISHED;
 }
 int journalCount(const Save *p) {
-    return riverShelf(p) + schoolKnown(p) + garlandKnown(p);
+    return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p);
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
@@ -48,7 +48,11 @@ int journalId(const Save *p,int row) {
         if (row == n) return Q_WINDOW;
         ++n;
     }
-    return row == n && garlandKnown(p) ? Q_GARLAND : -1;
+    if (garlandKnown(p)) {
+        if (row == n) return Q_GARLAND;
+        ++n;
+    }
+    return row == n && flockKnown(p) ? Q_SHEEP : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
@@ -63,8 +67,10 @@ int journalRow(const Save *p,int id) {
 const char *loosePage(const Save *p) {
     switch (riverShelf(p)) {
     case Q_FLEET + 1:
+        if (schoolKnown(p) && garlandKnown(p))
+            return flockKnown(p) ? NULL : "A strand of pink wool. 'I saw them behind the barley barn, just south of Gannet Farm. Ask Len.'";
         if (schoolKnown(p))
-            return garlandKnown(p) ? NULL : "Two lines from Ama. 'At the honey reeds, southwest of town, my gentlest sunhart waits for a wedding.'";
+            return "Two lines from Ama. 'At the honey reeds, southwest of town, my gentlest sunhart waits for a wedding.'";
         return
             "A length of blue twine. 'Seven pupils, eight windows. Look for the schoolhouse in the woods northwest of town.'";
     case Q_VANISHED:
@@ -160,6 +166,7 @@ const Chapter *towpathChapter(const Save *p) {
 }
 
 const char *inscription(const Save *p, int mark) {
+    if (mark==BARLEY) return barnWords(p);
     if (southernMark(mark)) return garlandWords(p, mark);
     if (mark == SHAREHOUSE && (heard(p) & GLASS_PAIR))
         return windowStory(p);
@@ -186,6 +193,7 @@ const char *inscription(const Save *p, int mark) {
 }
 
 const char *wayAction(const Save *p, int mark) {
+    if (mark==BARLEY && !(p->fold&WOOL_GIFT)) return "X   Track A Hill of Pink Sheep";
     if (southernMark(mark)) return garlandAction(p, mark);
     if (mark == SHAREHOUSE)
         return "X   Enter school";
@@ -278,6 +286,12 @@ int nextBearing(int mask, int selected, int delta) {
 
 void wayInput(Game *g) {
     Save *p = &g->p;
+    if (g->inspected==BARLEY && !(p->fold&WOOL_GIFT)) {
+        trackQuest(g,Q_SHEEP);
+        g->page=PLAY;
+        note(g,questTitle(Q_SHEEP));
+        return;
+    }
     if (southernMark(g->inspected)) {
         garlandInput(g);
         return;

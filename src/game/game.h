@@ -102,6 +102,7 @@ enum {
     Q_FLEET = 17,
     Q_WINDOW = 18,
     Q_GARLAND = 19,
+    Q_SHEEP = 20,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -143,7 +144,8 @@ enum {
     DIVE_TOUCH,
     GOOSE_CALL,
     OWL_CALL,
-    IBEX_CALL
+    IBEX_CALL,
+    SHEPHERD_CALL
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -376,6 +378,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "fleet.h"
 #include "classroom.h"
 #include "procession.h"
+#include "fold.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -487,6 +490,7 @@ typedef struct {
     Launch folds;
     QuestList index;
     Procession hart;
+    Flock flock;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -555,6 +559,10 @@ void keepsakeInput(Game *g, Cmd c);
 void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
 void walkHart(Game *g, bool entering);
+void tendFlock(Game *g, bool place);
+int callRange(const Game *g);
+void whistleFlock(Game *g);
+const char *pinkWool(Game *g);
 void garlandInput(Game *g);
 const char *garlandVisit(Game *g,int site);
 void openContents(Game *g);

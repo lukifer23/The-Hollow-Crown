@@ -174,6 +174,10 @@ static void effect(Mixer *m, const Game *g) {
     case SPLASH:
         fx(m, S_SPLASH, 58 + v, .281f);
         break;
+    case SHEPHERD_CALL:
+        fx(m, S_BIRD, 46+v, .134f);
+        fx(m, S_SPIRIT, 74, .127f);
+        break;
     case GOOSE_CALL:
     case OWL_CALL:
     case IBEX_CALL: {

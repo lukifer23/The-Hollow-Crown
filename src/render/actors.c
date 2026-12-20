@@ -299,7 +299,8 @@ void scene(Game *g) {
     if (showPlayer) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
-            sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1, true, 0,
+            sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1,
+                    p.fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, 0,
                     footing(a, p.x, p.z, facing, 1));
         }
         contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
@@ -353,7 +354,8 @@ void scene(Game *g) {
         if (i == ROWAN) {
             if (!mounted && dist(x - eye.x, z - eye.z) > 1.6f) {
                 contact(a, x, z, .83f, .87f, 165);
-                sunhart((V){x, y, z}, 1.982f, t, 0, 0, 1, true, .81f * fmaxf(0, sinf(t * 1.23f)),
+                sunhart((V){x, y, z}, 1.982f, t, 0, 0, 1,
+                        p.fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, .81f * fmaxf(0, sinf(t * 1.23f)),
                         footing(a, x, z, 1.982f, 1));
                 stats.actors++;
                 if (g->opt.guide && goal(g)->site == ROWAN)

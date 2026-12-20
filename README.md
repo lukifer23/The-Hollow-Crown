@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.48 · The Letter Fox Kept**
+**Preview 0.49 · A Hill of Pink Sheep**
+
+Len once saw a hillside full of pink sheep. By the time anyone else got there the sheep were white. You can settle the argument on your first morning out of Brindlewick.
+
+![The three ewes on their way to breakfast](docs/shots/turnout.png)
+
+Follow the red sails to Gannet Farm. Check the barley barn, listen to Len’s story or go straight up the hill. Whistle to lead the ewes, or walk behind them. You can bring a group home on Rowan. The sheep remember where you left them.
+
+[The shepherd’s guide](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Rowan’s new blanket](docs/shots/freshBlanket.png) · [One traveler through 21 stories](docs/VALIDATION.md#049--a-hill-of-pink-sheep)
+
+**The Letter Fox Kept · 0.48**
 
 Fox keeps the picture you sent. You can change your wings anywhere without changing the reply. Open **Select → Skills → Y**, turn to Fox’s envelope and press **Y** again.
 
@@ -398,11 +408,11 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.48 writes format 26 and loads earlier profiles through format 25. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.49 writes format 27 and loads earlier profiles through format 26. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
-All 37 named [controller routes](tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
+All 38 named [controller routes](tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
 
 ```sh
 ./build.sh headless      # build the simulation test runner
@@ -415,6 +425,7 @@ CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
 python3 tools/tour.py --route wedding --out build/wedding
+ROUTE=pasture ./build.sh capture   # The return to Gannet, with time to read
 ROUTE=wedding ./build.sh capture
 python3 tools/tour.py --route odyssey --out build/odyssey lightInGold engraving sevenNames
 ROUTE=odyssey WIDTHS=480 ./build.sh benchmark

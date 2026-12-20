@@ -110,6 +110,7 @@ void waitOnSteps(Game *g) {
     updateNeighbors(g, true);
     placeWildlife(g);
     walkHart(g, true);
+    tendFlock(g,true);
     g->target = nearest(g);
     updateCamera(g, true);
     note(g, dusk ? "A rustle in the branches" : "Light through the glass");

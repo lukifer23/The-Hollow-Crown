@@ -81,11 +81,15 @@ sh /home/player/hollow-crown-preview/launch.sh market
 sh /home/player/hollow-crown-preview/launch.sh hunt
 # 0.46 and later
 sh /home/player/hollow-crown-preview/launch.sh wedding
+# 0.49 and later
+sh /home/player/hollow-crown-preview/launch.sh pasture
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
 As of 0.48, `launch.sh` accepts any [named route](../tests/routes.txt) present in the verified manifest. It also accepts `verify` for the adventure and `visor` for the first-person variant. Start with score (two records and three phrases) and glide (one saved reply and both wing colors). Check that both return to the menu with the replay verified. Upgrading a real slot writes format 26. Rollback to 0.47 or older needs the matching older data.
+
+Pasture in 0.49 runs 4,876 frames. Verify a restart with Bran on the hillside, the brush, Len and Marn, then another restart with three ewes walking uphill. Check the pennants and rose wool against the wheat at 480×360 and watch presentation costs while riding back in Odyssey.
 
 Wedding runs 5,900 frames in 0.46. Follow Mallow south, wait for her to stop, reload at the reeds and halfway round the tree, check the flower on the map and hear Jory's reply. Expect 49 XP, no coins and no bell progress on Continue. By hand, try a detour on each leg and stop for two seconds with three blooms open.
 

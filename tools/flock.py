@@ -71,3 +71,21 @@ def kite():
         m.poly("TENDRIL0","RIDGE",(.094*j,0,-.19),(.248*j,.079,-.628),(0,.065,-.531),(0,0,-.263))
         m.stem("BODY","AMBER",(.077*j,-.081,.052),(.089*j,-.219,-.073),.021,.019,4)
     return m
+
+
+def curls():
+    """Swept horns and a ribbon broad enough to read from the saddle."""
+    m = Mesh("hillHorns")
+    for j in (-1, 1):
+        # A curling barley awn, pale at the tip.
+        points = ((.17,.86,.59),(.268,1.028,.566),(.333,1.057,.408),
+                  (.386,.96,.348),(.41,.845,.417),(.395,.846,.523))
+        widths = (.095,.081,.074,.054,.043,.006)
+        for k, (x,y,z) in enumerate(points[1:]):
+            a,b,c=points[k]
+            m.stem("SKULL", ("CREST","BELLY","CREST","BELLY","CREST")[k],
+                   (j*a,b,c), (j*x,y,z), widths[k], widths[k+1], 5, "bt")
+        # A plait across the rump. Short tails flick out behind.
+        m.stem("BODY","RIDGE",(.217*j,.764,-.312),(.18*j,.568,-.507),.067,.046,5,"bt")
+        m.poly("BODY","RIDGE",(.13*j,.625,-.52),(.159*j,.364,-.624),(.257*j,.556,-.517))
+    return m

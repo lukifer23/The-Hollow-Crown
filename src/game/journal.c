@@ -20,7 +20,8 @@ const char *questTitle(int i) {
         [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door",
         [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished",
         [Q_WORKS] = "The Forgotten Waterworks", [Q_FLEET] = "Seven Sails for Nell",
-        [Q_WINDOW] = "The Eighth Window", [Q_GARLAND] = "The Twelfth Ring"};
+        [Q_WINDOW] = "The Eighth Window", [Q_GARLAND] = "The Twelfth Ring",
+        [Q_SHEEP] = "A Hill of Pink Sheep"};
     return titles[i];
 }
 
@@ -365,6 +366,11 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         return true;
     }
     int id = task->site;
+    if (id == FOLD_TARGET && p->area == FIELD) {
+        *to = flockGoal(p);
+        if (crossing) guideCrossing(p, to);
+        return true;
+    }
     if (id == HART_TARGET && p->area == FIELD) {
         *to = garlandGoal(p);
         if (crossing) guideCrossing(p,to);

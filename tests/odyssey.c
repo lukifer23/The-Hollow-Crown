@@ -309,7 +309,10 @@ void odysseyWalk(void) {
     assert(finishedStories(&g.p)==(1u<<Q_GARLAND)-1 && g.p.gold==191 && g.p.xp==1185);
     carryWreath();
     reached(Q_GARLAND);
-    assert(finishedStories(&g.p)==(1u<<QUEST_COUNT)-1 && g.p.gold==191 && g.p.xp==1234);
+    assert(finishedStories(&g.p)==(1u<<Q_SHEEP)-1 && g.p.gold==191 && g.p.xp==1234);
+    pastureWalk(true);
+    reached(Q_SHEEP);
+    assert(finishedStories(&g.p)==(1u<<QUEST_COUNT)-1 && g.p.gold==191 && g.p.xp==1272);
 }
 
 static int primedPipe(int side) {

@@ -119,6 +119,7 @@ void roadworks(const Waymark *m,float y,bool small);
 void windMachines(const Game *g);
 void cottageWreath(const Save *p);
 void procession(const Game *g);
+void gannetFlock(const Game *g);
 void verge(int i,int j);
 void countryLife(const Game *g);
 void greywaterBanks(void);

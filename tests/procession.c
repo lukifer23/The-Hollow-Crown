@@ -271,11 +271,13 @@ void carryWreath(void) {
     press(A);
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SHEEP);
     mark("allTwenty");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && (g.row == Q_SHEEP || g.hint == 2));
+    mark("woolLead");
+    press(B);
     press(SELECT);
     press(A);
     if (g.regionChart)

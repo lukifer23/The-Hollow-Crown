@@ -124,3 +124,30 @@ def wedding():
         m.poly("TENDRIL0","SAFFRON",(.21*j,1.36,-.636),(.078*j,1.102,-.996),
                (.235*j,1.17,-1.487),(.247*j,1.306,-1.02),light=13)
     return m
+
+
+def throw():
+    """Rose wool above the post bags with a split for the tail."""
+    m=Mesh("roseWool")
+    for j in (-1,1):
+        inside=(.112*j,1.288,-.819)
+        middle=(.296*j,1.264,-.779)
+        outside=(.472*j,1.217,-.708)
+        seam=(.474*j,1.158,-.445)
+        hem=((.111*j,.863,-.891),(.331*j,.774,-.857),(.505*j,.919,-.76))
+        # Let both panels overhang the hip and the moving thigh.
+        for a,b,c,d in ((inside,middle,hem[1],hem[0]),(middle,outside,hem[2],hem[1])):
+            m.poly("BODY","RIDGE",a,b,c,d,light=12)
+            m.stem("BODY","SAFFRON",c,d,.028,.028,5)
+            m.poly("BODY","RIDGE",a,b,(b[0]*.72,1.461,-.425),
+                   (a[0]*.72,1.461,-.425),light=13)
+        m.poly("BODY","RIDGE",outside,seam,(.506*j,.957,-.428),hem[2])
+        m.poly("BODY","SAFFRON",(.22*j,1.067,-.901),(.294*j,1.17,-.884),
+               (.37*j,1.067,-.868),(.294*j,.96,-.884),light=14)
+        for k,(x,y,z) in enumerate(hem):
+            end=(x,y-.104,z-.032)
+            m.stem("BODY","SAFFRON",(x,y,z),end,.017,.013,4)
+            m.stem("BODY",["CREST","SAFFRON","CREST"][k],
+                   end,(x,y-.182,z-.044),.036,.062,6,"bt")
+        m.stem("BODY","SAFFRON",outside,hem[2],.018,.019,4)
+    return m

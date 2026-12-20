@@ -502,7 +502,8 @@ assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
 case = capture(("greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
-                "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor"),
+                "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
+                "allTwentyOne", "threeOnFoot", "freshBlanket"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
 leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
@@ -523,7 +524,21 @@ assert pixels_in(case["fullCircle"], (34,160,530,367), rose)>415
 assert pixels_in(case["allTwenty"], (54,298,420,347), amber)>485
 for paint in (teal,rose):
     assert pixels_in(case["weddingDoor"], (342,182,390,267), paint)>49
-print("PASS one character through all 20 stories, Fox, both fires, both leads, school and wreath")
+assert pixels_in(case["allTwentyOne"], (54,298,460,354), amber)>495
+assert pixels_in(case["threeOnFoot"], (45,105,595,367), rose)>1050
+assert pixels_in(case["freshBlanket"], (208,210,382,389),
+                 lambda r,g,b:r>142 and r>1.75*g and b>75 and b>g*1.33)>1450
+print("PASS one character through 21 stories, Fox, two fires, school, wreath and saddle blanket")
+
+flock = capture(("firstEwe", "oneHome", "hillView", "twoBells", "allAtGannet",
+                 "turnout","turnoutReload","breakfast"),
+                width=320, route="build/pasture.txt", index="build/pasture-points.txt", verify=True)
+for name,minimum in (("firstEwe", 450), ("hillView", 3000), ("twoBells", 1100)):
+    assert pixels_in(flock[name], (45,105,595,367), rose)>minimum
+assert pixels_in(flock["allAtGannet"], (45,105,595,367), rose)<180
+assert pixels_in(flock["breakfast"], (45,105,595,367), rose)>770
+assert pixels_in(flock["turnout"], (45,105,595,367), rose)<180
+print("PASS pink wool up the hill, white in the yard and pink after the next morning climb")
 
 # Residents beyond the village belong in the scene even if their IDs
 # follow the Waterworks props. Check the faces as well as the captions.

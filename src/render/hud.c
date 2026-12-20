@@ -319,6 +319,14 @@ static void hudPlay(Game *g) {
     } else if (g->y<.3f && !g->gait.gliding && canTradeOutside(&p)) {
         panel(100,401,440,44);
         label(-320,411,0,GOLD,"A    Trade with Tippet");
+    } else if (callRange(g)) {
+        int mask=callRange(g);
+        const char *name = mask&(mask-1) ? "the flock" : gannetEwes[__builtin_ctz((unsigned)mask)].name;
+        panel(74,401,492,44);
+        if (mask & ~p.fold)
+            label(-320,411,0,GOLD,"A    Whistle for %s",name);
+        else
+            label(-320,411,0,TEAL,"Lead %s to the barn flags",name);
     } else if (g->opt.guide && !g->y && onLily(&p)) {
         panel(79, 401, 482, 44);
         label(-320, 411, 0, GOLD, "%s",
@@ -497,7 +505,7 @@ void hud(Game *g) {
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
         else if (g->dialog == HEALER && p.hillside)
             label(286,444,0,TEAL,"Y   Tor's window     A   OK");
-        else if (g->dialog == INNKEEPER && needsDawn(&p))
+        else if (g->dialog == INNKEEPER)
             label(258, 444, 0, TEAL, "Y  Wait for dawn     B  Step away");
         else if (g->dialog == TRADER && (p.towpath & ROAD_PASS))
             label(177, 444, 0, TEAL, "Y  East cart / 25 min     A  Trade     B  Leave");

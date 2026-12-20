@@ -320,3 +320,27 @@ void beforeDye(bool after) {
     assert(saved.xp == xp && saved.tracked == tracked && saved.gold == g.p.gold);
     assert(saved.wreath == g.p.wreath && finishedStories(&saved) == finishedStories(&g.p));
 }
+
+// Actual 0.48 profiles, including a dyed wing and the twenty-story trip.
+void beforeWool(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit=A,.held=A});
+    assert(g.page == PLAY && valid(&g.p) && !g.p.fold && !g.p.bran && !g.p.midge && !g.p.flax);
+    if (!after) {
+        assert(writeSave(0,&g.p));
+        return;
+    }
+    if (g.p.xp == 1234) {
+        assert(g.p.garland == FAMILY_RING && g.p.gold == 191 &&
+               finishedStories(&g.p)==(1u<<Q_SHEEP)-1 && loosePage(&g.p));
+    } else if (g.p.xp == 36) {
+        assert(g.p.hillside == 7 && g.p.nightlight == 2);
+    } else if (g.p.xp == 49) {
+        assert(g.p.garland == FAMILY_RING);
+    } else {
+        assert(g.p.xp==105 && g.p.skyInk==1 && wingInk(&g.p)==2);
+        turnWing(&g);
+        assert(g.p.skyInk==1 && wingInk(&g.p)==1 && g.p.xp==105);
+    }
+}

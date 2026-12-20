@@ -65,6 +65,7 @@ void enter(Game *g, int area, float x, float z) {
     g->invul = 70;
     placeWildlife(g);
     walkHart(g, true);
+    tendFlock(g,true);
     updateNeighbors(g, true);
     g->save = 1;
     g->sound = CHIME;
@@ -240,9 +241,15 @@ void interact(Game *g, int i) {
             line = "I know those folds. You want beeswax and sky glass? I can wake you at dawn. The kettle and the bed are free.";
         else if (needsDawn(p))
             line = "The blue flowers open at first light. Come sit by the kettle. I can wake you at dawn. No charge.";
+        else if (p->fold & WOOL_GIFT)
+            line = "Len put a pink thread in my buttonhole. At seven the ewes go up the hill to "
+                   "find some more. Want to see them? I can wake you at six.";
         break;
-    case SHEPHERD:
-        if (p->flags & BEACON)
+    case SHEPHERD: {
+        const char *wool = pinkWool(g);
+        if (wool)
+            line = wool;
+        else if (p->flags & BEACON)
             line = "The lambs have blue tongues now. But they sleep like stones! "
                    "Hear that hum? Reed's lamp is singing to the bell.";
         else if (p->flags & REED)
@@ -263,6 +270,7 @@ void interact(Game *g, int i) {
             line = "Ten coins for that bloom! Look for Reed, my rabbit, west of the fishing spot.";
         }
         break;
+    }
     case BURROW:
         if (p->flags & REED)
             line = "Reed always comes back to this bank to listen for the lamps.";

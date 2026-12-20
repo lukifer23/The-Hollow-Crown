@@ -80,3 +80,9 @@ To review call placement, draw the animal, open its page and press X. Listen for
 Add a lowercase route name on its own line in [tests/routes.txt](../tests/routes.txt), a dispatcher case in tests/adventure.c and a reload assertion in src/platform/replay.c. Give each route named moments with `mark` for the tour viewer. `tests/run.sh` and `tools/trace.sh` allocate a fresh profile for each run. The same list drives recording, benchmarks and the package manifest. The adventure uses two processes. Visor inserts a real camera change into Inscribe. These two exceptions are handled separately.
 
 Run `./build.sh trace` then `python3 tools/tour.py --route score --out build/score` after a desktop build. A complete tour verifies the reload. `./build.sh check-routes` checks every route in a new rendered process. Selecting individual frames only runs to the last requested frame. Use a measured route with `ROUTE=score WIDTHS=480 ./build.sh benchmark` before adding handheld measurements.
+
+## Gannet Farm
+
+`gannetEwes` in src/game/fold.c owns the clover beds, stalls, daily pasture and ribbons. Keep the order stable. These are the identities of tags 241–243. Test start, return and the full walk with `pastureChecks` in tests/pasture.c. Check the flags, the bell colors and space for a group of three in src/render/pasture.c. Keep the ribbon colors on the barn in step with the ewes.
+
+`tools/flock.py` authors the curled horns and plaits on the cloud lamb rig. `tools/stag.py` supplies a separate woven throw. Run `ROUTE=pasture ./build.sh capture` to review against the morning light and `python3 tools/tour.py --route odyssey --out build/odyssey threeOnFoot freshBlanket` for the mounted views. The short route has a different starting character from Odyssey.

@@ -16,6 +16,8 @@ void passTime(Save *p, int ticks) {
         p->sunrises = (p->sunrises + 1) % 100000;
         p->picked = p->harvest = 0;
         p->works &= ~BED_PICKED;
+        if (p->fold & WOOL_GIFT)
+            p->fold |= TURNOUT;
     }
     if (p->crop && p->crop < 3601) {
         p->crop += ticks;

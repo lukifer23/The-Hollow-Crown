@@ -122,6 +122,61 @@ static void waterDoor(float x,float y,float z,int side) {
             limb((V){b,y+1.38f+j*.209f,z+.373f*k},(V){b,y+1.574f+j*.209f,z},.047f,.047f,5,MOONLIT);
 }
 
+// The gables face the farm lanes. Three clay pendants match the bells
+// under the flags. The high hay fork remains visible across the pasture.
+static void hayloft(const Waymark *m, float y, bool small) {
+    float x = m->x, z = m->z, w = m->w, d = m->d;
+    Color trim = 0xffcf87, board = 0x6c3632;
+    float a = x - w + .92f;
+    taper(a, y + 7.35f, z, .065f, .059f, 1.44f, 5, board);
+    taper(a, y + 8.77f, z, .146f, 0, .285f, 5, trim);
+    tri((V){a, y + 8.55f, z}, (V){a, y + 8.02f, z}, (V){a, y + 8.27f, z + 1.45f}, 0xffb529);
+    if (small)
+        return;
+    for (int s = -1; s <= 1; s += 2) {
+        float u = x + w * s, v = z + s * d;
+        // The loft throws a sliver of shade over the cluster of bells.
+        box3(u, y + 4.18f, z, .156f, .224f, d + .14f, board);
+        box3(u, y + 4.43f, z, .112f, 1.58f, .71f, 0x4b2f3e);
+        box3(u + s * .16f, y + 4.32f, z, .167f, .127f, .933f, trim);
+        for (int k = -1; k <= 1; k += 2) {
+            float side = z + k * (d - .33f);
+            limb((V){u, y + .48f, side}, (V){u, y + 4.22f, side}, .113f, .123f, 4, board);
+            limb((V){u, y + 4.2f, side}, (V){u, y + 6.67f, z}, .113f, .113f, 4, trim);
+            box3(u, y + 4.45f, z + k * .73f, .155f, 1.62f, .074f, trim);
+            box3(u, y + .32f, z + k * 1.58f, .136f, 3.91f, .086f, board);
+            limb((V){u, y + 1.16f, side}, (V){u, y + 2.67f, z + k * 1.61f}, .107f, .107f, 4, board);
+            box3(x + 2.14f * k, y + .33f, v, .094f, 3.93f, .093f, board);
+        }
+        box3(u, y + .68f, z, .106f, .171f, d, board);
+        for (int j = -1; j <= 1; j++) {
+            float pitch = 2.61f - .24f * fabsf((float)j);
+            taper(u + .11f * s, y + pitch - .061f, z + j * .75f, .347f, .314f, .102f, 7, trim);
+            taper(u + .125f * s, y + pitch + .84f, z + j * .75f, .087f, .052f, .11f, 6, trim);
+            limb((V){u + .125f * s, y + pitch + .91f, z + j * .75f},
+                 (V){u + .125f * s, y + 4.23f, z + j * .75f}, .036f, .036f, 4, board);
+            limb((V){u + .12f * s, y + pitch, z + j * .75f},
+                 (V){u + .14f * s, y + pitch + .86f, z + j * .75f}, .32f, .133f, 7,
+                 j < 0    ? 0xffbc43
+                 : j == 0 ? 0x67cec5
+                          : 0x80aeeb);
+            limb((V){u + .14f * s, y + pitch - .194f, z + j * .75f},
+                 (V){u + .14f * s, y + pitch + .1f, z + j * .75f}, .108f, .096f, 5, trim);
+        }
+        for (int i = 0; i < 5; i++) {
+            float t = i * .20f, b = t + .215f;
+            float height = y + 7.63f;
+            float start = z + (d + .61f) * s * t, end = z + (d + .61f) * s * b;
+            float top = height - 3.35f * t, bottom = height - 3.35f * b;
+            quad((V){x - w - .56f, top, start}, (V){x + w + .56f, top, start},
+                 (V){x + w + .56f, bottom, end}, (V){x - w - .56f, bottom, end},
+                 shade(s < 0 ? 0x77404a : 0x582e49, .88f + .057f * i));
+            limb((V){x - w - .56f, bottom, end}, (V){x + w + .56f, bottom, end}, .044f, .044f, 4,
+                 0x492844);
+        }
+    }
+}
+
 static void eaves(const Waymark *m, float y, bool small) {
     float x = m->x, z = m->z, w = m->w, d = m->d;
     bool barn = m->kind == SITE_BARN, mill = m->kind == SITE_MILL,
@@ -236,6 +291,7 @@ void roadworks(const Waymark *m, float y, bool small) {
     case SITE_CABIN:
     case SITE_BARN:
         eaves(m, y, small);
+        if (m->kind==SITE_BARN) hayloft(m,y,small);
         if (m == waymarks + SHAREHOUSE)
             schoolJoinery(m, y, small);
         break;

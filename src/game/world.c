@@ -257,6 +257,16 @@ bool flightClear(int area,float x,float z,float elevation){
     return !blocked(area,x,z,.32f,elevation,-2);
 }
 bool cameraBlocked(int area, float x, float z, float height) {
+    // The slates extend up to 56 cm past the plaster. The lens is wide
+    // enough to catch the underside as Rowan turns past a corner.
+    if (area == FIELD && height > 2.2f && fabsf(x)<33 && fabsf(z)<26) {
+        for (int i=0; i<nhouses; ++i) {
+            House h=houses[i];
+            if (box(x,z,h.x,h.z,h.w,h.d,.785f) &&
+                height>h.h-.65f && height<h.h+4.61f)
+                return true;
+        }
+    }
     if (area == TRAINING && height > 1.25f)
         return false;
     // The lower edge of the view can skim the top of the counter before the eye does.

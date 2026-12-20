@@ -38,12 +38,12 @@ static void farmland(int i, int j) {
         sheaf(85, ground(85, -60), -60);
     }
     if (i == 2 && j == -4) {
-        // A gap between the barley rows and the goose yard.
-        stile(60.2f, -71.4f, 2.36f, -.23f, 2);
+        // Leave a rider-width lane around each end of the west fence.
+        stile(62.95f, -71.4f, 1.76f, -.23f, 2);
         stile(70.6f, -72.32f, 2.36f, .25f, 3);
         stile(72, -84, 2.5f, 0, 9);
         for (int n = 0; n < 4; n++)
-            sheaf(62, ground(62, -80 + n * 1.2f), -80 + n * 1.2f);
+            sheaf(63.14f, ground(63.14f, -80 + n * 1.2f), -80 + n * 1.2f);
     }
     if (i == 1 && j == -3) {
         stile(33, -47, 2.24f, -.65f, 13);
@@ -63,6 +63,8 @@ static void tufts(int i, int j) {
             float z = Z + row * 2 + .18f + ((n >> 6) & 63) * .026f;
             int district = districtAt(x, z);
             bool crop = district == 1 && x > 34 && x < 93 && z > -91 && z < -47;
+            if (crop && x > 57 && x < 75 && z < -71.3f)
+                crop = false; // Keep the yard and brush path clear.
             if (crop) {
                 if (dist(x - 80, z + 58) < 5.21f || (fabsf(x - 68) < 6.5f && fabsf(z + 78) < 4.66f))
                     continue;

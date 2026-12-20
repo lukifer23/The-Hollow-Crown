@@ -121,6 +121,7 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_SHEEP) return flockPage(p);
     if (quest == Q_GARLAND) return garlandPage(p);
     if (quest == Q_WINDOW) return classChapter(p);
     if (quest == Q_FLEET) return fleetChapter(p);
@@ -203,7 +204,8 @@ const Task *localTask(const Game *g, int quest) {
         return watchTask(g, quest);
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
-    if (quest == Q_QUILT || quest == Q_VANISHED || quest == Q_FLEET || quest == Q_GARLAND)
+    if (quest == Q_QUILT || quest == Q_VANISHED || quest == Q_FLEET ||
+        quest == Q_GARLAND || quest == Q_SHEEP)
         return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
     if (p->area == BLACKROOT && quest == Q_PETALS && !p->secondFire)
         return &forestChapter(p)->task;

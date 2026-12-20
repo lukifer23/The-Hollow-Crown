@@ -52,6 +52,7 @@ void resume(Game *g, Save p) {
     }
     placeWildlife(g);
     walkHart(g, true);
+    tendFlock(g,true);
     updateNeighbors(g, true);
     g->target = nearest(g);
     follow(g);
@@ -191,7 +192,8 @@ static void menu(Game *g, Cmd c) {
         marketCart(g);
         return;
     }
-    if (g->page == TALK && g->dialog == INNKEEPER && (h & Y) && !(h & B) && needsDawn(&g->p)) {
+    if (g->page == TALK && g->dialog == INNKEEPER && (h & Y) && !(h & B)) {
+        bool field = !needsDawn(&g->p) && (g->p.fold & WOOL_GIFT);
         bool boats = waitForWax(&g->p);
         passTime(&g->p, DAY_TICKS - g->p.clock);
         updateNeighbors(g, true);
@@ -199,7 +201,9 @@ static void menu(Game *g, Cmd c) {
         g->sound = BELL;
         g->save = 1;
         g->page = PLAY;
-        note(g, boats ? "Dawn! Fresh comb and sky glass" : "Dawn! The starblooms have opened");
+        note(g, boats ? "Dawn! Fresh comb and sky glass"
+                : field ? "Dawn! The sheep leave the barn at seven"
+                        : "Dawn! The starblooms have opened");
         updateCamera(g, true);
         return;
     }
@@ -530,6 +534,7 @@ void step(Game *g, Cmd c) {
     updateNeighbors(g, false);
     travel(g, c);
     walkHart(g, false);
+    tendFlock(g,false);
     if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
         g->pin=0;
     if (g->pin > 0 && g->pin<=nlandmarks && outside(p->area)) {
@@ -571,6 +576,9 @@ void step(Game *g, Cmd c) {
             lowerBow(g);
             openShop(g,g->p.fish ? SELL : BUY);
             g->sound=CHIME;
+        } else if (callRange(g)) {
+            lowerBow(g);
+            whistleFlock(g);
         }
     }
     if (p->area != previousArea)
