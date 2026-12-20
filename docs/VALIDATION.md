@@ -705,3 +705,18 @@ All eight detour crossings measured between 18.229 and 22.450 ms with zero arch 
 | [naturalist](../benchmarks/desktop/0.40-naturalist-480.csv.gz) play | 5,280 | 0.212 | 0.441 | 0.473 | 2.420 | 128.06 | 147,348 | 0.079 |
 | naturalist menu | 36 | 0.180 | 0.449 | 1.146 | 1.146 |  | | |
 | naturalist transition | 43 | 0.259 | 0.482 | 0.592 | 0.592 |  | | |
+
+## Physical 0.40
+
+20 December · Original GA36-MB A23, build 047747a. The idle launcher and 0.39 package matched, with 450,804 KiB available and 45.7 GiB free. A 3,544,843-byte update reconstructed the game at SHA-256 `5889d7603c9115e833b400000eccac915b29ca9d15df2b96c88ed011cfd70978`. Naturalist passed before installation. Preserved the previous game and a verified save snapshot as the `.pre-040` pair. Detour passed from the live installation. Both were supervised replays with temporary profiles, including save and reload. Verified the package, unchanged launcher and active home program again, removed checked test files, synced and closed serial. These runs do not test the physical buttons or judge the speaker sound.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [naturalist](../benchmarks/tekko/0.40-naturalist-480.csv.gz) play | 5,280 | 18.223 | 36.319 | 37.099 | 49.234 | 2742.44 | 36,108 | 32.843 |
+| naturalist menu | 36 | 18.180 | 36.345 | 54.195 | 54.195 |  | | |
+| naturalist transition | 43 | 18.245 | 38.869 | 55.448 | 55.448 |  | | |
+| [detour](../benchmarks/tekko/0.40-detour-480.csv.gz) play | 4,695 | 18.214 | 36.308 | 37.123 | 51.276 | 2756.64 | 35,860 | 41.077 |
+| detour menu | 77 | 18.260 | 37.008 | 44.038 | 44.038 |  | | |
+| detour transition | 42 | 19.250 | 46.668 | 53.536 | 53.536 |  | | |
+
+The first frame is separate. Naturalist prepared 83 cells and evicted 47. Maximum residency 36, peak queue 11, peak preparation 1.703 ms and upload 1.457 ms. Detour needed no fallback after two canceled approaches. Across its eight changes of landscape, frames took 18.191–20.379 ms with zero arch upload. Frame 2,435 just after the Windmere return took 51.276 ms. A 41.077 ms save occurred on a different transition at frame 1,271. Times in milliseconds, including presentation waits.
