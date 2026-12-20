@@ -56,6 +56,12 @@ Soundscape listenTo(const Game *g) {
                 s.mill += .63f * nearSound(p,146,41,29);
                 s.water += .34f * nearSound(p,146,41,17);
             }
+            if (g->page==PLAY && p->z < -48) {
+                s.bridle = nearSound(p,g->hart.at.x,g->hart.at.z,26);
+                if (p->garland==WAKING_WOOD)
+                    s.music *= 1-.43f*nearSound(p,waymarks[LONELY_BEECH].x,
+                                                waymarks[LONELY_BEECH].z,22);
+            }
             Courier courier;
             if (courierAt(p, &courier))
                 s.mill += .46f * nearSound(p, courier.position.x, courier.position.z, 14);
@@ -116,7 +122,7 @@ Soundscape listenTo(const Game *g) {
     if (g->page == CARILLON || g->page == PAPER_FLEET)
         s.music = 0;
     if (g->page == TALK || g->page == AIRMAIL || g->page == BOOK || g->page == MOVES ||
-        g->page == PAUSE)
+        g->page == PAUSE || g->page == CONTENTS)
         s.music *= .65f;
     return s;
 }

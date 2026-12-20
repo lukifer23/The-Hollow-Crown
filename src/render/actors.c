@@ -10,23 +10,26 @@ bool inView(float x, float z, float radius) {
 // Passing a resident can put the camera directly behind their hat.
 // Test a short, tapered sight line to the traveler's shoulders. Keep
 // conversations, first person and people in front of the player intact.
-static bool inTheWay(const Game *g, int id, float h) {
-    Site moving=liveSite(g,id);
-    const Site *s = &moving;
+bool blocksView(const Game *g, V top, float halfWidth) {
     float dx = g->p.x - eye.x, dz = g->p.z - eye.z;
     float r = dx * dx + dz * dz;
     if (r < .49f)
         return false;
-    float x = s->x - eye.x, z = s->z - eye.z;
+    float x = top.x - eye.x, z = top.z - eye.z;
     float t = (x * dx + z * dz) / r;
     if (t <= 0 || t >= 1)
         return false;
     float offset = dx * z - dz * x;
-    float width = .45f + .28f * t;
+    float width = halfWidth + .28f * t;
     if (offset * offset >= width * width * r)
         return false;
     float chest = surface(g->p.area, g->p.x, g->p.z) + 1.1f + g->y;
-    return h + 2.08f * actorHeight(id) > eye.y + (chest - eye.y) * t - .28f;
+    return top.y > eye.y + (chest - eye.y) * t - .28f;
+}
+
+static bool inTheWay(const Game *g, int id, float h) {
+    Site s=liveSite(g,id);
+    return blocksView(g,(V){s.x,h+2.08f*actorHeight(id),s.z},.45f);
 }
 static void diamond(float x, float y, float z, Color c) {
     taper(x, y, z, .01, .2, .31, 4, c);
@@ -305,7 +308,7 @@ void scene(Game *g) {
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,
                   g->fight.action.dive.crest);
-    stats.actors = showPlayer ? 1 + mounted : 0;
+    stats.actors += showPlayer ? 1 + mounted : 0;
     for (int i = 0; i < SITES; i++) {
         Site b = liveSite(g,i);
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))

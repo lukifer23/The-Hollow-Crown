@@ -252,6 +252,16 @@ static void effect(Mixer *m, const Game *g) {
 }
 void mixGame(Mixer *m, const Game *g) {
     m->scene = listenTo(g);
+    // Trigger the pair of hooves from the articulated gait. Cadence follows
+    // the measured distance travelled rather than a second timer.
+    bool foot = g->hart.step >= PI;
+    float bridle=m->scene.bridle;
+    if (foot!=m->hoof && bridle>.01f && g->hart.pace>.23f) {
+        fx(m,S_HOOF,foot?59:54,bridle*g->hart.pace*.105f);
+        if (++m->tack%7==1)
+            fx(m,S_BELL,foot?78:81,.049f*bridle);
+    }
+    m->hoof=foot;
     if (g->sound)
         effect(m, g);
 }
@@ -276,6 +286,8 @@ static float ambience(Mixer *m) {
 static void surroundings(Mixer *m) {
     const Soundscape *s = &m->scene;
     if (!m->nature) {
+        if(s->bridle>.05f)
+            fx(m,S_MALLET,m->tack%2?71:74,s->bridle*.096f);
         int key = 54 + (roll(m) >> 29);
         fx(m, S_BIRD, key, s->birds * (.063f + .024f * bipolar(m)));
         fx(m, S_HOOT, 55 + (roll(m) >> 30), s->owls * .093f);

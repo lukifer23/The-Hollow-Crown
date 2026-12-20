@@ -206,6 +206,8 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
+            if (id == Q_GARLAND)
+                t.p.placesRead |= 1 << RELAY;
             if (id == Q_WINDOW)
                 t.p.placesRead |= 1 << SHAREHOUSE;
             if (id == Q_FLEET)
@@ -249,7 +251,7 @@ static void foxSideTrip(void) {
             }
         }
     }
-    puts("PASS 17 other stories with and without pins through Fox's petals, both replies and map");
+    puts("PASS 18 other stories with and without pins through Fox's petals, both replies and map");
 }
 
 // The register itself identifies the town, even if the mill came first.

@@ -258,12 +258,14 @@ float hartLift(float t, float phase, float speed) {
     return .012f * sinf(t * 2.14f) + speed * (.098f * cosf(2 * phase) - .048f);
 }
 
-void sunhart(V origin, float angle, float t, float phase, float speed, float size, bool post,
+void sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
              float graze, Point grade) {
     static const Color fur[] = {0xcf7137, 0x158b95, 0xffebbd, 0xffc348, 0xffbb39,
                                 0x66343b, 0xf2a03e, 0x291f35, 0xffffe9};
     Rig r;
-    paintRig(&r, fur, COUNT(fur));
+    static const Color snow[] = {0xe1edf7,0x086476,0xfff1d5,0xffb441,0xe64762,
+                                 0xb55a2c,0x19c2cb,0x262349,0xffffff};
+    paintRig(&r, post==WEDDING_POST ? snow : fur, COUNT(fur));
     Joint *p = r.pose;
     float lift = hartLift(t, phase, speed);
     origin.y += size * lift;
@@ -313,7 +315,7 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
                 .123f * sinf(t * 5.1f) + .471f * speed, .29f * sinf(t * 2.77f), 0);
     drawModel(&r, &sunhartModel);
     if (post)
-        drawModel(&r, &postBags);
+        drawModel(&r, post==WEDDING_POST ? &bridalBells : &postBags);
 }
 
 void wildModel(int kind, V origin, float angle, float t, float phase, float pace, float size,

@@ -49,7 +49,8 @@ void windDragon(const Game *g);
 void villager(const Game *g, int id, V feet, float angle, float distance);
 Point footing(int area, float x, float z, float yaw, float size);
 float hartLift(float t, float phase, float speed);
-void sunhart(V origin, float angle, float t, float phase, float speed, float size, bool post,
+enum { WILD_HART, LETTER_POST, WEDDING_POST };
+void sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
              float graze, Point grade);
 void wildModel(int kind, V origin, float yaw, float time, float phase, float pace, float size,
                Point grade);

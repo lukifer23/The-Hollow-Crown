@@ -6,7 +6,7 @@ static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
     static const int symbols[] = {I_BELL, I_LAMP, I_BOOK,   I_SHIELD, I_LEAF,
                                   I_PAW,  I_SUN,  I_CROWN,  I_SPARK,  I_SHIELD,
-                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK, I_LAMP, I_SUN};
+                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK, I_LAMP, I_SUN, I_BLOOM};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -15,7 +15,7 @@ const char *questRegion(int id) {
     static const char *const names[] = {
         "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
-        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks", "Seven sails", "Willowwood"};
+        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks", "Seven sails", "Willowwood", "South Relay"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -53,6 +53,16 @@ static void quests(Game *g) {
     } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row==Q_GARLAND) {
+        static const char *const steps[]={"Mallow","Map","Tree","Jory"};
+        const int progress[]={SEEK_HAWK,SEEK_BEECH,VOWS_ALIGHT,FAMILY_RING};
+        for(int i=0;i<4;i++) {
+            int x=54+i*135;
+            bool hot=p->garland>=progress[i];
+            icon(x,324,26,hot?I_CHECK:I_BLOOM,hot?TEAL:GOLD);
+            label(x+34,326,0,hot?TEAL:MUTED,"%s",steps[i]);
+        }
+        label(55,366,0,MUTED,"%d of 12 blooms    /    Y   Read a hint",sprigCount(p));
     } else if (g->row == Q_WINDOW) {
         static const char *const names[] = {"Chalk", "Print", "Light"};
         for (int i=0; i<3; ++i) {

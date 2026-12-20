@@ -87,3 +87,40 @@ def saddle():
         m.stem("BODY","SAFFRON",(.467*j,1.11,-.481),(.501*j,1.11,-.481),.052,.048,5,"t")
         m.stem("BODY","RIDGE",(.399*j,1.27,-.481),(.457*j,.967,-.481),.023,.026,4)
     return m
+
+
+def wedding():
+    """Mallow's plaited panniers, ribbons and sprays of bee flowers."""
+    m=Mesh("bridalBells")
+    m.profile("BODY",["RIDGE","SAFFRON","RIDGE"],9,(1.32,.297,.347,0,.59),
+              (1.36,.29,.337,0,.613),(1.45,.267,.31,0,.66),(1.49,.252,.308,0,.671))
+    m.stem("BODY","CREST",(0,1.365,.94),(0,1.264,1.019),.062,.115,7,"t")
+    barrel(m,"BODY",["RIDGE","SAFFRON","RIDGE"],8,
+           (-.596,.421,.41,1.103),(-.512,.442,.429,1.103),
+           (.026,.429,.421,1.101),(.106,.392,.389,1.09))
+    for i,j in enumerate((-1,1)):
+        x=.472*j
+        m.profile("BODY",["MEMBRANE","CREST","MEMBRANE","SAFFRON","CREST"],7,
+                  (.89,.135,.231,x,-.263),(.945,.151,.25,x,-.267),
+                  (.989,.166,.259,x,-.271),(1.212,.198,.302,x,-.283),
+                  (1.269,.218,.327,x,-.291),(1.306,.218,.327,x,-.29),caps="bt")
+        for k in range(3):
+            z=-.1-k*.195
+            y=1.54-.075*(k%2)
+            tip=(x*1.17,y,z)
+            m.stem("BODY","RIDGE",(x,1.21,z),tip,.018,.016,4)
+            m.stem("BODY",["SAFFRON","CREST","GLINT"][k],tip,
+                   (tip[0]+.034*j,y+.096,z),.093,.117,5,"t")
+        c=(.441*j,2.467,.736)
+        m.stem("SKULL","RIDGE",c,(.447*j,2.375,.732),.02,.02,4)
+        m.profile(f"FAN{i}",["CREST","SAFFRON"],6,(2.196,.086,.086,.447*j,.732),
+                  (2.319,.052,.052,.447*j,.732),(2.382,.034,.034,.447*j,.732),caps="bt")
+        for k in range(3):
+            # A flash of blue when seen head on, silhouettes from the rear.
+            u=(.22+.137*k)*j
+            h=2.42+.063*k
+            m.poly("SKULL","RIDGE",(u,h,.822),(u+.05*j,h+.09,.92),
+                   (u+.15*j,h+.14,.989),(u+.139*j,h-.02,.90),light=13)
+        m.poly("TENDRIL0","SAFFRON",(.21*j,1.36,-.636),(.078*j,1.102,-.996),
+               (.235*j,1.17,-1.487),(.247*j,1.306,-1.02),light=13)
+    return m

@@ -188,6 +188,18 @@ static void relic(int kind, float x, float y, float z, bool small) {
             box3(x, y + .06f, z - .91f * s, .42f * s, .78f * s, .18f * s, 0x302437);
             if (kind == SITE_KILN)
                 taper(x, y + .11f, z - 1.09f * s, .54f, 0, .36f, 5, 0xff692b);
+            else {
+                // Low earthen mouth to the east and five hollow reeds.
+                limb((V){x+.83f,y+.57f,z+.48f}, (V){x+1.1f,y+.57f,z+.68f}, .31f,.28f,7,0x372843);
+                for (int k=-2; k<=2; ++k) {
+                    float u=x+.98f+.134f*k, v=z+.72f-.155f*k;
+                    float h=1.5f+.199f*k;
+                    taper(u,y-.12f,v,.104f,.092f,h,7,k%2 ? 0x62a37f:0xfac65d);
+                    taper(u,y+h-.136f,v,.121f,.118f,.075f,7,0x882e38);
+                    taper(u,y+h-.052f,v,.083f,.08f,.011f,7,0x312739);
+                    taper(u,y+.94f,v,.114f,.118f,.097f,7,0x28647a);
+                }
+            }
         }
         return;
     }
@@ -260,4 +272,5 @@ void countryLife(const Game *g) {
     tippet(g);
     schoolLight(g, false);
     schoolyard(g);
+    procession(g);
 }

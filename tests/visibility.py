@@ -18,3 +18,4 @@ def compare(route, names):
 compare("longroad", ())
 compare("crossing", "fastCross hartJump spur readyToDrop falling lowDive backFromDive".split())
 compare("ridge", "ledge lookDown overTower overBridge overRoofs southward landfall".split())
+compare("wedding", "mallow southBend wingMap treeArrive sixSprigs livingBeech tellJory".split())

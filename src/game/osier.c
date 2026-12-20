@@ -39,17 +39,23 @@ static int riverShelf(const Save *p) {
     return roadKnown(p) ? Q_VANISHED + 1 : Q_VANISHED;
 }
 int journalCount(const Save *p) {
-    return riverShelf(p) + schoolKnown(p);
+    return riverShelf(p) + schoolKnown(p) + garlandKnown(p);
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
     if (row >= 0 && row < n) return row;
-    return row == n && schoolKnown(p) ? Q_WINDOW : -1;
+    if (schoolKnown(p)) {
+        if (row == n) return Q_WINDOW;
+        ++n;
+    }
+    return row == n && garlandKnown(p) ? Q_GARLAND : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
     if (id>=0 && id<n) return id;
-    return id==Q_WINDOW && schoolKnown(p) ? n : -1;
+    for (int i=n; i<journalCount(p); ++i)
+        if (journalId(p,i)==id) return i;
+    return -1;
 }
 
 // Only shown when the reader asks and every visible story is finished.
@@ -57,7 +63,9 @@ int journalRow(const Save *p,int id) {
 const char *loosePage(const Save *p) {
     switch (riverShelf(p)) {
     case Q_FLEET + 1:
-        return schoolKnown(p) ? NULL :
+        if (schoolKnown(p))
+            return garlandKnown(p) ? NULL : "Two lines from Ama. 'At the honey reeds, southwest of town, my gentlest sunhart waits for a wedding.'";
+        return
             "A length of blue twine. 'Seven pupils, eight windows. Look for the schoolhouse in the woods northwest of town.'";
     case Q_VANISHED:
         return "Pip left a rubbing of a stone marked V. Take the left fork south of Brindlewick. Who scratched the name out?";
@@ -152,6 +160,7 @@ const Chapter *towpathChapter(const Save *p) {
 }
 
 const char *inscription(const Save *p, int mark) {
+    if (southernMark(mark)) return garlandWords(p, mark);
     if (mark == SHAREHOUSE && (heard(p) & GLASS_PAIR))
         return windowStory(p);
     if ((p->works & MILL_FLOW) && mark == SPLIT_MILL)
@@ -177,6 +186,7 @@ const char *inscription(const Save *p, int mark) {
 }
 
 const char *wayAction(const Save *p, int mark) {
+    if (southernMark(mark)) return garlandAction(p, mark);
     if (mark == SHAREHOUSE)
         return "X   Enter school";
     if (mark == LINTEL && (p->towpath & ROAD_PASS))
@@ -268,6 +278,10 @@ int nextBearing(int mask, int selected, int delta) {
 
 void wayInput(Game *g) {
     Save *p = &g->p;
+    if (southernMark(g->inspected)) {
+        garlandInput(g);
+        return;
+    }
     if (g->inspected == SHAREHOUSE) {
         enterClass(g);
         return;

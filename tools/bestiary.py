@@ -2,7 +2,7 @@
 from math import cos, sin, tau
 from sculpt import Mesh, export, barrel
 from flock import lamb, kite
-from stag import hart, saddle
+from stag import hart, saddle, wedding
 from guardians import keeper, hound, imp, moth
 
 
@@ -137,4 +137,4 @@ def collar():
 
 
 if __name__=="__main__":
-    export("bestiary.h",[cinder(),reed(),collar(),hound(),*keeper(),imp(),moth(),hart(),saddle(),lamb(),kite()])
+    export("bestiary.h",[cinder(),reed(),collar(),hound(),*keeper(),imp(),moth(),hart(),saddle(),wedding(),lamb(),kite()])

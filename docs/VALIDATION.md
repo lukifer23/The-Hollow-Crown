@@ -901,3 +901,23 @@ Desktop with GPU sync and CPUs 0 and 2. Times in ms. First frame separate. The L
 | [odyssey](../benchmarks/tekko/0.45-odyssey-480.csv.gz) play | 30,924 | 18.197 | 36.301 | 37.076 | 66.200 | 2799.43 | 36,000 | 59.658 |
 | odyssey menu | 4,070 | 18.164 | 36.257 | 36.945 | 52.132 |  | | |
 | odyssey transition | 521 | 18.296 | 51.537 | 54.315 | 55.204 |  | | |
+
+## 0.46 · The Twelfth Ring
+
+20 December · Linux x86-64. `./build.sh test` produced 486 PASS records including sanitizer runs, storage failure injection, virtual pad, sound, presentation and gameplay. `./build.sh emulate` produced 184 PASS records with QEMU ARM user mode. The standalone ARMv7 hard-float package and update from 0.45 passed host verification. After fixing the actor count, reran graphics, the full-geometry comparison and both measurements below. All 53 reference frames matched, including seven on the south road.
+
+* Wedding walked from a new profile to the reeds and waited for Mallow. The 119.96 m road to the hawk and 104.27 m road to the tree share a bend. The replay resumes at a waiting hart and midway round the beech. It checks the three-flower autosave and the return to Jory for 49 total XP with no bell progress. The [pink route](shots/sunhartMap.png) shows the new timetable.
+* Odyssey finds the tree first, rides with Rowan, resumes on the road and circles the other way at night. All 20 stories, 1,234 XP, 191 coins, the wreath and the original ending survived a restart. The [night view](shots/fullCircle.png) and the cottage door check the visible gifts at 320×240. The journal can reveal its last five stories in different orders. Tests cover 16 combinations of river, school and wedding progress.
+* The format 25 run covers prior versions 1–24. Three disposable v24 fixtures from 1faa6eb preserve Fox, the school and the previous complete journal. Additional checks cover both lanes, every last unopened bud, rejection of an inconsistent ring, gliding over unopened flowers and fourteen full simulated days with different departure phases.
+* `ROUTE=wedding ./build.sh capture` recorded 6,860 frames with mixer audio, 3 min 49 s including reading time. Reviewed the approach, waiting point, map tube, vow, circle and family reply. The camera now hides the hart when she would pass through the view of the traveler. The full recording stays local.
+
+Desktop offscreen, CPU list 0,2, GPU synchronization enabled. Times in ms. RSS is process peak in KiB. The first frame includes startup. These are desktop timings.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [wedding](../benchmarks/desktop/0.46-wedding-480.csv.gz) play | 5,872 | 0.208 | 0.272 | 0.317 | 2.197 | 110.83 | 148,196 | 0.097 |
+| wedding menu | 3 | 0.225 | 0.228 | 0.228 | 0.228 |  | | |
+| wedding transition | 24 | 0.286 | 0.526 | 0.562 | 0.562 |  | | |
+| [odyssey](../benchmarks/desktop/0.46-odyssey-480.csv.gz) play | 36,488 | 0.261 | 0.436 | 0.513 | 2.476 | 99.95 | 155,028 | 0.148 |
+| odyssey menu | 4,086 | 0.201 | 0.323 | 0.389 | 2.166 |  | | |
+| odyssey transition | 546 | 0.279 | 0.496 | 0.584 | 1.175 |  | | |

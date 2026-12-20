@@ -8,8 +8,8 @@ out=$(mktemp -d build/run.XXXXXX)
 case ${ROUTE:-adventure} in
 adventure) input=build/adventure.txt; verify=--verify-story;;
 visor) input=build/visor.txt; verify=--verify-inscribe;;
-roads|river|snow|spar|inscribe|parade|foundry|kite|trail|quilt|weave|forest|glide|kestrel|longroad|ridge|crossing|livingday|secondchance|unmarked|mill|school|postmark|homestead|detour|naturalist|odyssey|visitors|lark) input=build/$ROUTE.txt; verify=--verify-$ROUTE;;
-*) echo 'Set ROUTE to adventure, roads, river, snow, spar, inscribe, parade, foundry, kite, trail, quilt, weave, forest, glide, kestrel, longroad, ridge, crossing, livingday, secondchance, unmarked, mill, school, postmark, homestead, detour, naturalist, odyssey, visitors, lark or visor' >&2; exit 2;;
+roads|river|snow|spar|inscribe|parade|foundry|kite|trail|quilt|weave|forest|glide|kestrel|longroad|ridge|crossing|livingday|secondchance|unmarked|mill|school|postmark|homestead|detour|naturalist|odyssey|visitors|lark|wedding) input=build/$ROUTE.txt; verify=--verify-$ROUTE;;
+*) echo 'Set ROUTE to adventure, roads, river, snow, spar, inscribe, parade, foundry, kite, trail, quilt, weave, forest, glide, kestrel, longroad, ridge, crossing, livingday, secondchance, unmarked, mill, school, postmark, homestead, detour, naturalist, odyssey, visitors, lark, wedding or visor' >&2; exit 2;;
 esac
 sync=()
 if [[ ${SYNC_GPU:-0} = 1 ]]; then sync=(--sync-gpu); fi

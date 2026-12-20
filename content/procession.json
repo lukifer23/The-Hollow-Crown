@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "legs": [
+    {
+      "from": "BEELINE",
+      "to": "RELAY",
+      "path": [[-112.4,-88.6],[-109.2,-91],["south_lane",8,6],[-37.6,-149.5]]
+    },
+    {
+      "from": "RELAY",
+      "to": "LONELY_BEECH",
+      "path": [[-37.6,-149.5],["hollow_lane",0,3],[10.4,-203.5]]
+    }
+  ]
+}

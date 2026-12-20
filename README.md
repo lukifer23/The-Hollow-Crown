@@ -6,7 +6,17 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.45 · Finding your way**
+**Preview 0.46 · The Twelfth Ring**
+
+Someone has tied a wedding bell to the antlers of a white sunhart. Follow her from the humming reeds to a stone hawk and an old beech. Can you leave a mark on the tree without cutting it?
+
+![Mallow at the honey trail](docs/shots/mallow.png)
+
+This walk is open on your first morning. The trail runs 224 m through the southern hills of Hearthvale. Mallow waits if you wander off. Take Rowan if you have him, or go on foot. Meet a ferryman who remembers the wedding and look inside your cottage when you get home.
+
+[How to find the trail](docs/TRAVELERS_GUIDE.md#the-twelfth-ring) · [The tree at night](docs/shots/fullCircle.png) · [One traveler through all 20 stories](docs/VALIDATION.md#046--the-twelfth-ring)
+
+**Finding your way · 0.45**
 
 If Fox kept your picture, the letter arrived. Press **X** by the reply to see your quest list. Try **Here** to find something close by. You can read a hint without moving your pin, or press **X** on an open story to follow it.
 
@@ -370,7 +380,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.45 writes format 24 and loads earlier profiles through format 23. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.46 writes format 25 and loads earlier profiles through format 24. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -379,10 +389,12 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 ./build.sh test          # native, sanitizer, virtual pad and image checks
 ./build.sh debug         # build/debug with ASan + UBSan
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
-./build.sh check-visibility  # compare 46 frames to full terrain submission
+./build.sh check-visibility  # compare 53 frames to full terrain submission
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route wedding --out build/wedding
+ROUTE=wedding ./build.sh capture
 python3 tools/tour.py --route odyssey --out build/odyssey lightInGold engraving sevenNames
 ROUTE=odyssey WIDTHS=480 ./build.sh benchmark
 python3 tools/tour.py --route naturalist --out build/naturalist barley flint locket paperOwl window

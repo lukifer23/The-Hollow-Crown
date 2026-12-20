@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
-from tour import capture
+from tour import capture, markers
 
 views=capture(("bridge","tower","guardian","nest","home"), verify=True)
 for name, im in views.items():
@@ -482,7 +482,7 @@ assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
 case = capture(("greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
-                "keelFirst", "wholeBook", "allNineteen"),
+                "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
 leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
@@ -497,8 +497,13 @@ for name in ("rubbing","underWheel"):
     assert pixels_in(case[name], (52,330,561,406), amber) > 1800
 assert pixels_in(case["keelFirst"], (205,42,425,236), lambda r,g,b:r<131 and g>130 and b>94)>1500
 assert pixels_in(case["wholeBook"], (41,333,260,381), teal)>190
-assert pixels_in(case["allNineteen"], (110,104,546,170), amber)>800
-print("PASS one character through all 19 stories, Fox, both fires, both leads, carving and school")
+rose = lambda r,g,b: r > 205 and 80 < g < 174 and b > 112 and b > g*1.07
+assert pixels_in(case["allNineteen"], (60,338,560,400), amber)>2400
+assert pixels_in(case["fullCircle"], (34,160,530,367), rose)>415
+assert pixels_in(case["allTwenty"], (54,298,420,347), amber)>485
+for paint in (teal,rose):
+    assert pixels_in(case["weddingDoor"], (342,182,390,267), paint)>49
+print("PASS one character through all 20 stories, Fox, both fires, both leads, school and wreath")
 
 # Residents beyond the village belong in the scene even if their IDs
 # follow the Waterworks props. Check the faces as well as the captions.
@@ -554,3 +559,26 @@ assert pixels_in(lark["blueParcel"], (230,414,448,454), ivory)>510
 roof = (237,107,381,192)
 assert pixels_in(lark["schoolAfter"], roof, brass)>pixels_in(lark["schoolHouse"], roof, brass)+740
 print("PASS slate, brass key, school map, lit glass, parcel cupboard and changed roof at 320")
+
+def check_sunhart(rows):
+    # countryLife submits Mallow before the traveler. Both must survive
+    # the actor counter update, including on the outside of a bend.
+    spots = markers("build/wedding-points.txt")
+    watch = {spots[name] for name in ("mallow", "southBend", "wingMap", "livingBeech")}
+    for row in rows:
+        frame = int(row["frame"])
+        if frame in watch:
+            assert int(row["actors"]) >= 2, (frame, row["actors"])
+            watch.remove(frame)
+    assert not watch
+
+wedding = capture(("mallow", "wingMap", "oldVows", "sixSprigs", "livingBeech", "ringBook", "sunhartMap"),
+                  width=320, route="build/wedding.txt", index="build/wedding-points.txt", verify=True, metrics=check_sunhart)
+assert pixels_in(wedding["mallow"], (61,82,218,311), ivory)>1900
+assert pixels_in(wedding["wingMap"], (284,100,484,238), teal)>850
+assert pixels_in(wedding["oldVows"], (22,420,321,463), bluegreen)>590
+assert pixels_in(wedding["sixSprigs"], (208,50,500,89), bluegreen)>805
+assert pixels_in(wedding["livingBeech"], (444,156,628,368), ivory)>9100
+assert pixels_in(wedding["ringBook"], (53,311,558,370), bluegreen)>700
+assert pixels_in(wedding["sunhartMap"], (115,304,226,421), rose)>265
+print("PASS pale hart, hawk, twine, six buds, completed circle and pink map trail at 320")

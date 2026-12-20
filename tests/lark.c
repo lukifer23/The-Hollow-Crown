@@ -327,12 +327,12 @@ void graduation(void) {
     assert(g.page == PLAY && goal(&g)->site == CLASS_EXIT);
     seek(CLASS_EXIT, NULL);
     use(CLASS_EXIT);
-    assert(g.p.area == FIELD && valid(&g.p) && !loosePage(&g.p));
+    assert(g.p.area == FIELD && valid(&g.p) && strstr(loosePage(&g.p),"sunhart"));
     press(SELECT);
-    assert(g.row == Q_WINDOW && journalCount(&g.p) == QUEST_COUNT);
+    assert(g.row == Q_WINDOW && journalCount(&g.p) == Q_GARLAND);
     mark("wholeBook");
     press(SHOT);
-    assert(g.index.totals[LIST_DONE] == QUEST_COUNT);
+    assert(g.index.totals[LIST_DONE] == Q_GARLAND);
     press(RIGHT);
     assert(g.index.filter == LIST_DONE);
     mark("completeList");
@@ -341,6 +341,7 @@ void graduation(void) {
     press(B);
     assert(g.page == BOOK && g.row == Q_WINDOW);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && g.hint==2);
     mark("allNineteen");
+    press(B);
 }

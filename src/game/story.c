@@ -64,6 +64,7 @@ void enter(Game *g, int area, float x, float z) {
     g->dodge = g->attack = g->cool = g->shield = 0;
     g->invul = 70;
     placeWildlife(g);
+    walkHart(g, true);
     updateNeighbors(g, true);
     g->save = 1;
     g->sound = CHIME;
@@ -145,7 +146,9 @@ void interact(Game *g, int i) {
     switch (i) {
     case EDA:
     case JORY:
-        line = familyGreeting(g, i);
+        line = garlandVisit(g, i);
+        if (!line)
+            line = familyGreeting(g, i);
         break;
     case PARADE_DRUM:
         playbill(g);

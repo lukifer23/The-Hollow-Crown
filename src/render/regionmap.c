@@ -31,6 +31,14 @@ void regionMap(Game *g) {
             }
         }
     }
+    if(p->garland>=VOWS_ALIGHT) {
+        for(int leg=0;leg<2;leg++)
+            for(int at=0;at<SOUTH_FRACTION;at+=1024) {
+                Point q=mailPoint(leg,at);
+                rect(paperX(q.x)-2,paperY(q.z)-2,5,5,INK,186);
+                rect(paperX(q.x)-1,paperY(q.z)-1,3,3,0xff92af,255);
+            }
+    }
     if(selected<0) mapTrail(g,paperX,paperY,false);
     for (int i = 0; i < NMARKS; ++i) {
         if (!(p->placesRead & (1 << i)))
@@ -38,6 +46,11 @@ void regionMap(Game *g) {
         int x = paperX(waymarks[i].x), y = paperY(waymarks[i].z);
         rect(x - 5, y - 5, 11, 11, INK, 255);
         rect(x - 3, y - 3, 7, 7, GOLD, 255);
+    }
+    if(p->garland>=VOWS_ALIGHT) {
+        int x=paperX(g->hart.at.x),y=paperY(g->hart.at.z);
+        icon(x-12,y-26,24,I_BLOOM,INK);
+        icon(x-10,y-24,20,I_BLOOM,0xff92af);
     }
     int x = paperX(p->x), y = paperY(p->z);
     for (int j = 0; j <= 13; ++j)
@@ -65,7 +78,10 @@ void regionMap(Game *g) {
             paragraph(mapGoal(g),391,73,218,GOLD);
         } else paragraph(names[districtAt(p->x, p->z)], 391, 73, 218, GOLD);
         paragraph(
-            roadOpen(p)
+            p->garland>=VOWS_ALIGHT
+                ? (roadOpen(p) ? "Pink dots trace the wedding post. The flower marks Mallow. Green dots trace the towpath."
+                               : "Pink dots trace the wedding post. The flower marks Mallow. She visits all three stops every six hours.")
+            : roadOpen(p)
                 ? "The green dots trace the lamplit towpath. It runs past the Toll House to the "
                   "farm and the mill."
                 : "White marks your spot. Stop at places that catch your eye and press A to put "

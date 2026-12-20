@@ -169,7 +169,9 @@ void seek(int expected, const char *frame) {
 
 void approach(int expected, float remaining, const char *frame) {
     assert(g.page == PLAY && g.opt.guide);
-    for (int n = 0; n < (expected==WILD_TARGET?7800:4400); n += 2) {
+    // A full walk across Hearthvale can exceed 500 m, plus bridge turns.
+    int budget = g.p.area == FIELD ? 9300 : expected == WILD_TARGET ? 7800 : 4400;
+    for (int n = 0; n < budget; n += 2) {
         if(goal(&g)->site!=expected) {
             fprintf(stderr,"Quest %s needs '%s' (%d) instead of %d in %s at %.2f %.2f\n",
                 questTitle(g.p.tracked),goal(&g)->goal,goal(&g)->site,expected,
@@ -185,6 +187,8 @@ void approach(int expected, float remaining, const char *frame) {
         if ((expected >= 0 && g.target == expected) ||
             (expected == -3 && g.target>=HERB1 && g.target<=HERB4 && !(g.p.picked&(1<<(g.target-HERB1)))) ||
             (expected == -10 && g.target==nextApple(&g.p)) ||
+            (expected == HART_TARGET && !followsLane(&g.p) &&
+             nearbyPlace(&g)==garlandMark(&g.p)) ||
             (expected == CLASS_TARGET && nearbyPlace(&g)==classLead(&g.p)) ||
             (expected == ROAD_TARGET && nearbyPlace(&g)==roadLead(&g.p)) ||
             (expected == SIGNAL_TARGET && onDisk(&g.p)) ||

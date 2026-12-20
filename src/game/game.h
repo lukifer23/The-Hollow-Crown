@@ -101,6 +101,7 @@ enum {
     Q_WORKS = 16,
     Q_FLEET = 17,
     Q_WINDOW = 18,
+    Q_GARLAND = 19,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -373,6 +374,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "works.h"
 #include "fleet.h"
 #include "classroom.h"
+#include "procession.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -483,6 +485,7 @@ typedef struct {
     Helmsman pilot;
     Launch folds;
     QuestList index;
+    Procession hart;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -548,6 +551,9 @@ void openKeepsakes(Game *g);
 void keepsakeInput(Game *g, Cmd c);
 void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
+void walkHart(Game *g, bool entering);
+void garlandInput(Game *g);
+const char *garlandVisit(Game *g,int site);
 void openContents(Game *g);
 void browseContents(Game *g, Cmd c);
 int questMetres(const Game *g, int id);

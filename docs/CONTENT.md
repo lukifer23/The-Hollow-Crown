@@ -66,3 +66,9 @@ Add a den to `content/habitats.json` as `[key, area, species, x, z, scale]`. The
 Keep the home clear of walls, trees and steep banks. Walk the approach on foot. An owl needs a clear loop above its rail. Run `./build.sh test` for order, capacity, clearance, roosts, movement and guide limits. The compiler rejects overlaps, missing homes, off-map points and more than 14 residents in a window. The current peak is ten. For distant guidance it bakes a shortlist per cell and species. A den farther from the entire page than the farthest corner of another den cannot be closest. The runtime compares the remaining candidates at the actual player position. The unit route checks those results against a full search near corners, edges and centers.
 
 To review call placement, draw the animal, open its page and press X. Listen for a quieter answer within 25 m after 55 ticks. Move away and try again. Ambient owl calls are nocturnal. A deliberate imitation can get an answer by day.
+
+## Mallow's post
+
+`content/procession.json` contains the walk through three existing stops. In a path, use `[x,z]` for a shoulder or `["south_lane",8,6]` for a stretch of painted road. The numbered road nodes are inclusive and can run backwards. The two paths must meet exactly at the hawk. The beech stop stays outside the playable ring. Keep the approach clear for a rider.
+
+`tools/procession.py` builds two tables of normalized distance. It rejects unknown lanes, gaps, tight reversals and legs over 255 m. `tests/procession.py` also checks that changing the order of independent lanes leaves the result identical. Replay wedding on foot and odyssey on Rowan after editing either file. The unit run checks both lanes with a 0.58 m clearance probe and every edge of the circle. Recheck the six-hour circuit and pace when changing distances.

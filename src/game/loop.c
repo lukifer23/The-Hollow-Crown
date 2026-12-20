@@ -51,6 +51,7 @@ void resume(Game *g, Save p) {
         g->p.z = -5.63f;
     }
     placeWildlife(g);
+    walkHart(g, true);
     updateNeighbors(g, true);
     g->target = nearest(g);
     follow(g);
@@ -528,6 +529,7 @@ void step(Game *g, Cmd c) {
         consume(g, quickItem(p));
     updateNeighbors(g, false);
     travel(g, c);
+    walkHart(g, false);
     if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
         g->pin=0;
     if (g->pin > 0 && g->pin<=nlandmarks && outside(p->area)) {

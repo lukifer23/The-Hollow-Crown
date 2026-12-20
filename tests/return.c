@@ -229,6 +229,25 @@ void beforeWest(bool after) {
     }
 }
 
+void beforeGarland(bool after) {
+    init(&g);
+    assert(g.slotState[0]==SLOT_READY);
+    cmd((Cmd){.hit=A,.held=A});
+    assert(g.page==PLAY && valid(&g.p) && !g.p.garland && !g.p.hoof && !g.p.wreath);
+    if (!after) {
+        assert(writeSave(0,&g.p));
+        return;
+    }
+    assert(!garlandKnown(&g.p) && !completed(&g.p,Q_GARLAND));
+    if(g.p.xp==1185) {
+        assert(g.p.skyInk==2 && g.p.gold==191 && completed(&g.p,Q_WINDOW));
+        assert(journalCount(&g.p)==Q_GARLAND && loosePage(&g.p));
+    } else if(g.p.xp==36) {
+        assert(!g.p.flags && completed(&g.p,Q_WINDOW) && roadKnown(&g.p) && journalRow(&g.p,Q_WINDOW)==16);
+    } else assert(g.p.skyInk==2 && g.p.xp==105 && g.p.gold==34);
+    checkDirections(&g);
+}
+
 void beforeGlass(bool after) {
     init(&g);
     assert(g.slotState[0]==SLOT_READY);

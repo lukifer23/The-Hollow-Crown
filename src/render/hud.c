@@ -222,6 +222,8 @@ static void hudPlay(Game *g) {
         if (guideTurn(g, &pt, &d)) {
             int mark=nearbyPlace(g);
             if ((g->target>=0 && g->target==q->site) ||
+                (q->site==HART_TARGET && !followsLane(&p) && p.garland!=WAKING_WOOD &&
+                 mark==garlandMark(&p)) ||
                 (q->site==CLASS_TARGET && mark==classLead(&p)) ||
                 (q->site==ROAD_TARGET && mark==roadLead(&p)) ||
                 (q->site==WORKS_TARGET && (mark==SPLIT_MILL||mark==FOUNTAIN_HEAD)))
@@ -231,6 +233,15 @@ static void hudPlay(Game *g) {
                 label(-585,18,0,GOLD,"%.0fm",fmaxf(1,d));
             }
         }
+    }
+    if (p.area==FIELD && p.garland==WAKING_WOOD &&
+        dist(p.x-waymarks[LONELY_BEECH].x,p.z-waymarks[LONELY_BEECH].z)<17) {
+        rect(199, 53, 428, 36, INK, 211);
+        for(int i=0;i<SPRIGS;++i) {
+            bool open=p.wreath&(1<<i);
+            icon(210+i*23,60,20,open?I_BLOOM:I_SUN,open?TEAL:0xc08936);
+        }
+        label(-552,59,0,GOLD,"%d / 12",sprigCount(&p));
     }
     if (runningCourse(p.riding)) {
         rect(199, 53, 428, 36, INK, 211);

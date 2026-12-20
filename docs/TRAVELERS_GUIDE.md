@@ -206,6 +206,18 @@ Try the steps again at night. Ask Jory what happened when the children counted b
 
 ![A new sign above the school door](shots/schoolAfter.png)
 
+## The Twelfth Ring
+
+Take the west fork south of Brindlewick. Before you reach the river, turn south. Listen for a bell among the bees. The white sunhart with flowers in her baskets is **Mallow**. Read the honey trail with **A** and call her with **X**. You can also find this story at the South Relay or the wedding tree.
+
+* Follow her on foot or ride Rowan. She slows down and waits if you stop. If you lose sight of her, open the quest list, choose **The Twelfth Ring** and press **X**. This also helps if the arrow still points at your previous story.
+* At the South Relay, read the stone hawk with **A**. Take the spool with **X**. Mallow turns back to the fork before climbing the hill.
+* At the tree, press **A** and **X**. Walk around the trunk near the golden buds. Either way works. A little tune and a row of flowers show how far you've come. Take a break and the open flowers will keep their places.
+* Find Jory at the river landing, the school or the stranded barge. **Select → A → Y** opens People. Choose Jory and press **A** for directions. Talking to him brings 40 XP and a wreath for the inside of your cottage door. If the cottage isn't yours yet, finish The Bell That Rang at Dawn and take another look.
+* After you finish the circle, Mallow visits the reeds, the relay and the tree four times a day. The pink dots on the valley map trace her route. The flower moves with her.
+
+![The wedding post in the hills south of Brindlewick](shots/sunhartMap.png)
+
 ## A Quilt of Voices
 
 Pip wears great big goggles and starts the day south of the bell. The apprentice wants to sew a coat out of Brindlewick's memories. **Track A Quilt of Voices** in your journal if you want directions.
