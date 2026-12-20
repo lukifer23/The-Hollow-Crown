@@ -74,6 +74,15 @@ const Chapter *lineChapter(const Save *p) {
                                  "last load empty. Someone was inside. Where did they go?",
                                  "A then Y at either end of the line to ride again. Press Y there "
                                  "to read the letter. Look down from the wire for the sledge."};
+    static const Chapter bess = {
+        0,
+        {0, -1, "Bess wrote the letter"},
+        "Bess at the lantern loft knew the jam stain on the letter. She's the child who rode "
+        "inside the last load. She made it all the way to Saltwake.",
+        "In Saltwake, ask Bess about the letter again with R1. She remembers what happened after "
+        "she got out."};
+    if (metWriter(p))
+        return &bess;
     if (p->line & WIRE_LETTER)
         return &done;
     if (wireReady(p))

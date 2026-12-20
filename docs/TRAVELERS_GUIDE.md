@@ -20,6 +20,33 @@ From the open country of Hearthvale, including Brindlewick, the Bellcut and Salt
 
 Follow your own flag even with Guidance turned off. At another walking landscape the needle leads to the way back. Follow the local exit from a building. When you get close on the ground, your story takes over again. The flag stays where you put it. To end the detour early, open the map and press **A** on **Clear pin**, or choose an open story and press **X** in the journal.
 
+## A Light to Follow
+
+**First trip**. From Brindlewick take the south road past the wedding tree and [through the Bellcut](#the-bellcut). Use the little road around the closed salt gate. About 500 m south of the village bell there's a bowl heaped with white salt. Look across the path. Press **A** by the bird with a crest like a flame. If you came up from Saltwake, a cold lamp or a question at the loft can get you started too.
+
+![Brass and the low bell at the first nest](shots/brassTag.png)
+
+* **Follow the wings.** Brass turns back to check on you. Stop to look around and he'll wait. If you beat him there, **A** at the next post calls him down. The journal's **X** tracks the next lamp.
+* **Play together.** Ring once with **A** and wait nearby for his high note. The lamps have one, two and three brass bands. Look first by the reeds, then east along the kite road and finally near the bridge. If you walk away before he answers, ring again. Each finished light stays on when you leave or save.
+* **Bring the light home.** Look for Bess in the big copper goggles. She moves between the tide court, the bridge and the loft. Speak to her once the lamps shine. She'll give you a little lamp to keep. It waits for you if you haven't earned the cottage yet.
+
+| The hill below the toll | A lamp maker and her tools |
+|---|---|
+| ![Brass heads down the lamp steps](shots/betweenHills.png) | ![Bess beside the road in Saltwake](shots/lampMaker.png) |
+
+### Tea at the loft
+
+Head around to the row of colored glass by the water. **A** reads the row of lamps. If someone speaks to you instead, choose **Y** to inspect the place. Press **Y** on the page for the lantern loft to wait for tea at 12:40. If they're already having tea, join them now. Or greet either one during their break and press **Y**. The world clock waits for the conversation.
+
+* **A** listens to the next speaker. **Left / Right** picks a pattern for two cups. Press **A** to keep it, or **B** to leave. On another visit you can change the paint.
+* You can have tea even if you've never met Brass. What they remember depends on what you've done and what you've talked about. Try asking Kit about salt with **R1** or ask Bess about the first morning with **X**.
+* After a meeting, open the map and press **Y** to find them in **People**. For someone you've yet to meet, open [A Quilt of Voices](#a-quilt-of-voices), pick their square and press **Y**.
+
+| A salt runner | The two friends' lunch break |
+|---|---|
+| ![Kit with the spool of the wind fish nearby](shots/saltRunner.png) | ![Their work and current positions on the People page](shots/teaTime.png) |
+| ![The rainbows Bess kept](shots/rainbow.png) | ![Choosing a cup pattern](shots/shelfPaint.png) |
+
 ## When the Wire Sang
 
 Head [south](#the-bellcut) from Brindlewick. You can follow the high path on the west side or the woods to the east. Look for a copper wire crossing the valley. Press **A** to inspect either end or the pipes below the western shelf. Press **Y** to try them and open a journal page. **B** lets you leave at any time. If you're already tracking a different story, inspect the place again and press **X**.
@@ -37,6 +64,8 @@ Have the [Leafwing](#a-letter-to-yesterday)? **Hold Y** high over the valley to 
 ![A Leafwing jump from the copper line above the gate road](shots/launchWire.png)
 
 Show Vico what you found. Pip has a theory about the sledge. Tell Talla about it and show her the letter too. Press **R1** during a greeting for Questions.
+
+Take the letter south, even if you visited the coast first. Compare the address with the glass by the lantern loft. Ask the lamp maker one question at a time. Watch the copper post picture in **Start → Y** as the story changes. There's someone back in Brindlewick who'd be glad to hear how the journey ended.
 
 ## A Place at the Table
 
@@ -366,7 +395,7 @@ Pip wears great big goggles and starts the day south of the bell. The apprentice
 * Tap **X** during a conversation to ask about the long night or the first morning. **L1 + A** goes straight to stories, even at the forge or a shop. At a keyboard use **F + E**. You can gather stories before you meet Pip.
 * Use **Up** and **Down** to pick a question and **A** to ask. The first answer gives you a patch. **A** lets you ask again. Both answers go into your book. A moon means the long night, a sun means the first morning.
 * Listen to Pip and four other people. Try the merchant, the innkeeper, the bellkeeper and the smith. Go back to Pip and choose **Sew a coat from our stories**. You get Patchwork, 25 XP and five points in Crafting. People still have stories after you finish.
-* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the sixteen squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
+* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the eighteen squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
 
 ![Fen's two memories in the storybook](shots/quilt.png)
 

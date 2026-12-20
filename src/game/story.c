@@ -149,6 +149,18 @@ void interact(Game *g, int i) {
             return;
     }
     switch (i) {
+    case BESS:
+    case KIT:
+        line = coastWelcome(g, i);
+        break;
+    case SALT_ROOST:
+    case REED_BEACON:
+    case KITE_BEACON:
+    case LOFT_BEACON:
+        line = raiseLamp(g, i);
+        if (!line)
+            return;
+        break;
     case EDA:
     case JORY:
         line = garlandVisit(g, i);

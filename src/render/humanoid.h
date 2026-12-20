@@ -65,6 +65,7 @@ typedef struct {
     bool released, clearNote;
     Dive dive;
     bool surfing, handrail;
+    int activity;
     bool fisher, mirror, guard, seated, atTable, skating, airborne, display, talking, evading;
 } Pose;
 

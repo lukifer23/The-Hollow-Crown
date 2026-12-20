@@ -1314,3 +1314,22 @@ Linux x86_64, RTX 2050, SDL2 offscreen with GPU synchronization, CPUs 0 and 2, n
 All three routes verified progression after reload. The second and third surveys first appeared on frames 54 and 572 of Saltwake and Line. Field warmup touched all three sheets before first swap. Median play is close to one refresh. The waypoint walk still spends time at half refresh, especially on menus. The slowest transition took 50.20 ms. Peak RSS was 40.3 MiB. Saltwake built 191 close pages and evicted 155, keeping at most 36. Worst measured page preparation and upload there took 2.46 and 1.93 ms.
 
 Verified the live game and unchanged menu again after the three clean returns. Copied each trace back by checksum, removed the temporary transfer and trace files, synced the card, confirmed the launcher and closed the connection. This run does not establish manual control feel, battery life or behavior on other units.
+
+## 0.58 · A Light to Follow
+
+Linux x86_64, RTX 2050, SDL offscreen at 480×360, GPU sync, CPUs 0 and 2. No frame cap or physical display wait. Measured in ms, with the separate ARM simulation also running. Reproduce with `CPU_LIST=0,2 ROUTE=tern SYNC_GPU=1 WIDTHS=480 ./build.sh benchmark`. Replace tern with flags for the second route.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [tern](../benchmarks/desktop/0.58-tern-480.csv.gz) play | 4,946 | 0.208 | 0.317 | 0.501 | 2.321 | 141.62 | 161,292 | 0.120 |
+| tern menu | 418 | 0.203 | 0.293 | 0.576 | 0.968 |  | | |
+| tern transition | 57 | 0.259 | 0.542 | 0.653 | 0.653 |  | | |
+| [flags](../benchmarks/desktop/0.58-flags-480.csv.gz) play | 6,390 | 0.211 | 0.328 | 0.436 | 2.290 | 116.73 | 162,280 | 0.161 |
+| flags menu | 646 | 0.346 | 0.387 | 0.576 | 1.058 |  | | |
+| flags transition | 32 | 0.371 | 0.738 | 0.809 | 0.809 |  | | |
+
+* The full Linux run printed 694 PASS records across gameplay, ASan and UBSan, storage failures, content, virtual pad, audio and images. The lamp journey appeared in both the fresh `tern` run (28 XP, no coins) and Odyssey (24 stories, 1,355 XP, 191 coins). Verified all three interrupted calls, 96 arrival times for tea and 24 departures each for the roost, all three posts and both moving residents. Walked 50,989 scheduled steps covering 1,336.1 m. Checked 262,144 possible sets of Quilt voices.
+* Verified 48 SDL controller replays covering 287,847 frames. Compared 130 captures against full scenery, including 12 on the lamp road. The first comparison found a changing spot on Bess's apron. Replaced an unavailable player dye and added checks of initialized palette entries to the desktop model path. Reviewed frames from a 7,852-frame Linux controller recording with audio, reading pauses and Continue. A separate continuation of Odyssey used the bell shortcut to walk back to the loom after tea. Installed a rack for the cups and checked the three loom views again.
+* The walk to tea used at most 36 close pages and 24 distant rows. It built 130 pages and 11 rows, evicted 94 and 8 respectively and never submitted more than one new page or row in a frame. Peak submission was 42,163 triangles and 55 calls. The highest individual page upload took 0.375 ms. These are desktop figures.
+* Migrated two 0.57 records created with 6ef62a4, including a flag at (45, −592) and an Odyssey with 23 stories. Verified older bank protection in the archived 0.57 executable against a new lamp save. The handheld still runs [0.57](#physical-057).
+* ARMv7 hard-float QEMU gameplay, storage migration and audio returned 272 PASS records. The package build verified all 20 embedded assets (19,881,040 bytes). The highest GLIBC requirement is 2.34. Verified the manifest and a 2,155,714-byte reconstruction from 0.57 with 45 unchanged controller traces. Standalone SHA256 `f7342986fd3e22bb40259915fb4ade345ebf28d7596211c29e74424172ef1f9f`. Linux graphics and all 48 replays also passed after the last cup rack change.

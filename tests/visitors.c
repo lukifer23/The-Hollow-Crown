@@ -270,7 +270,7 @@ void visitorChecks(void) {
     // Simulate an arrival on top of a character whose routine was
     // delayed before the game closed. The resident waits on their own
     // path until the traveler moves. Check day wrap and late travel.
-    const int walking[] = {SMITH, PIP, SHEPHERD, GUARD, EDA, JORY};
+    const int walking[] = {SMITH, PIP, SHEPHERD, GUARD, EDA, JORY, BESS, KIT};
     int arrivals = 0;
     for (int hour = 0; hour < 24; ++hour)
         for (int k = 0; k < COUNT(walking); ++k) {

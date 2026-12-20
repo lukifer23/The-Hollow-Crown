@@ -342,6 +342,7 @@ static void unit(void) {
     pastureChecks();
     socialChecks();
     cableChecks();
+    ternChecks();
     hedgeChecks();
     keepsakeChecks();
     double acc = 0;
@@ -552,6 +553,10 @@ int main(int argc, char **argv) {
         flagHistory(!strcmp(argv[2], "after_flags"));
     else if (!strcmp(argv[2], "flags"))
         flagsWalk();
+    else if (!strcmp(argv[2], "before_tern") || !strcmp(argv[2],"after_tern"))
+        ternHistory(!strcmp(argv[2],"after_tern"));
+    else if (!strcmp(argv[2], "tern"))
+        ternWalk(false);
     else if (!strcmp(argv[2], "saltwake"))
         saltwalk();
     else if (!strcmp(argv[2], "bellcut"))

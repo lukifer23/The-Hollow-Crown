@@ -220,7 +220,7 @@ bool renderer(const Game *start) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    texture(&storyTex, 504, 576, GL_RGB, chapters);
+    texture(&storyTex, 504, 768, GL_RGB, chapters);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
     texture(&cloudTex, 512, 64, GL_ALPHA, cloudCover);
@@ -267,7 +267,7 @@ static void flush(GLuint tex, int font) {
 }
 void drawChapter(int x, int y, int i) {
     flush(atlas, 1);
-    sprite(x, y, 168, 192, (i%3)/3.f, (i/3)/3.f, 1.f/3, 1.f/3, 0xffffff, 255);
+    sprite(x, y, 168, 192, (i % 3) / 3.f, (i / 3) / 4.f, 1.f / 3, 1.f / 4, 0xffffff, 255);
     flush(storyTex, 0);
 }
 // Clip the map, never the cursor. At either end of a long journey

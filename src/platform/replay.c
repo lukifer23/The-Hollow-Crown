@@ -75,6 +75,10 @@ bool verifyRun(const Game *g, const char *name) {
                !s.flags && !s.xp && s.flagsOnMap[0].x == 45 &&
                dist(s.x - home.x, s.z - home.z) < 2.4f && valid(p);
     }
+    if (!strcmp(name, "tern"))
+        return s.area==FIELD && s.lamps==LAMPS_KEPT && s.xp==28 && s.teaSet==CUP_SUN && s.lamps==p->lamps &&
+               !s.flags && !s.line && s.tracked==Q_TERN && (s.bySun>>16)==3 &&
+               (s.nightTales>>16)==3 && (s.dawnTales>>16)==3 && metBefore(&s,KIT) && valid(p);
     if (!strcmp(name, "saltwake"))
         return s.area == FIELD && !s.flags && !s.placesRead && !s.cutRead && s.shore == 511 &&
                p->shore == s.shore && s.xp == 27 && dist(s.x + 3, s.z + 475) < .3f && valid(p);
@@ -192,9 +196,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.xp == 83 && !s.gold && s.breakfast == TABLE_DUCK && s.tracked == Q_TABLE &&
                p->breakfast == s.breakfast && !memcmp(s.conversations,p->conversations,sizeof s.conversations);
     if (!strcmp(name, "odyssey"))
-        return s.area==FIELD && s.xp==1327 && s.line==WIRE_ALL && p->line==s.line && s.gold==191 && s.skyInk==2 &&
+        return s.area==FIELD && s.xp==1355 && s.teaSet==CUP_SUN && s.lamps==LAMPS_KEPT && metWriter(&s) && s.line==WIRE_ALL && p->line==s.line && s.gold==191 && s.skyInk==2 &&
                s.breakfast==TABLE_DOOR && p->breakfast==s.breakfast &&
-               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_CABLE && s.garland==FAMILY_RING && (s.fold & WOOL_GIFT) &&
+               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_TERN && s.garland==FAMILY_RING && (s.fold & WOOL_GIFT) &&
                finishedStories(&s)==((1u<<QUEST_COUNT)-1) && finishedStories(p)==finishedStories(&s) &&
                (s.ledger & KEYSTONE) && s.firstFire && s.secondFire && s.woven && s.softStep &&
                s.signals==KINGFISHER && (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);

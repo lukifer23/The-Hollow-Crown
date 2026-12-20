@@ -107,6 +107,7 @@ enum {
     Q_SHEEP = 20,
     Q_TABLE = 21,
     Q_CABLE = 22,
+    Q_TERN = 23,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -299,6 +300,8 @@ enum {
     EDA, JORY,
     CLASS_EXIT, LARK_SLATE, ROSE_GLASS, CLASS_PANTRY,
     BLUE_JUG,
+    BESS, KIT,
+    SALT_ROOST, REED_BEACON, KITE_BEACON, LOFT_BEACON,
     SITES
 };
 typedef struct {
@@ -316,7 +319,7 @@ void connectRoads(void);
 const Gate *gateAt(int site);
 Point arrival(const Gate *gate);
 bool gateBlocked(int area, float x, float z, float r);
-enum { RESIDENTS = TRACK + 6 };
+enum { RESIDENTS = TRACK + 8 };
 int actorSite(int index);
 int actorIndex(int site);
 enum { MET_AMA = 1, FED_ROWAN = 2, COURIER = 4, GATES = 8 };
@@ -385,6 +388,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "procession.h"
 #include "fold.h"
 #include "cable.h"
+#include "tern.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -445,6 +449,7 @@ typedef struct {
     float speed, walk, stride, heading;
     const char *station;
     bool away, moving;
+    int activity;
 } Neighbor;
 typedef struct {
     // A transient display hint, never used to move the player or recorded in saves.
@@ -466,6 +471,7 @@ typedef struct {
     MapDesk desk;
     SchoolView school;
     Locomotion gait;
+    FlightPath tern;
     Neighbor folk[RESIDENTS];
     int boat, crossing;
     Point passage;
@@ -557,6 +563,10 @@ int nearbyPlace(const Game *g);
 int sharedPlace(const Game *g);
 void readPlace(Game *g,int id);
 void openCable(Game *g);
+void tendTern(Game *g, bool reset);
+const char *raiseLamp(Game *g, int site);
+const char *coastWelcome(Game *g, int site);
+void askForLight(Game *g);
 void lineInput(Game *g, Cmd c);
 void rideLine(Game *g, Cmd c);
 int markedPlace(const Save *p,int row);

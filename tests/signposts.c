@@ -49,7 +49,8 @@ static void followNeedle(Game *walk, int site, int mark) {
 void reachByGuide(int site) {
     // Start before and during each shift. Alternate on foot and Rowan.
     // Use an independent simulation so each route must reach a live greeting.
-    assert(actorIndex(site)>=0 && sites[site].area==FIELD);
+    bool lamp = site >= SALT_ROOST && site <= LOFT_BEACON;
+    assert((actorIndex(site) >= 0 || lamp) && sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
             .sunhart=MET_AMA|FED_ROWAN|COURIER,.apples=7};
@@ -58,11 +59,24 @@ void reachByGuide(int site) {
         p.clock=minute*MINUTE_TICKS;
         p.riding=count%2;
         resume(&walk,p);
-        walk.pin=nlandmarks+1+site;
+        if (lamp) {
+            walk.p.lamps = LAMP_RUMOR + site - SALT_ROOST;
+            trackQuest(&walk, Q_TERN);
+            tendTern(&walk, true);
+            assert(goal(&walk)->site == site);
+        } else
+            walk.pin = nlandmarks + 1 + site;
         followNeedle(&walk,site,-1);
         assert(nearest(&walk)==site);
         step(&walk,(Cmd){.hit=A,.held=A});
-        assert(walk.page==TALK && walk.dialog==site && !walk.pin);
+        if (lamp && site > SALT_ROOST) {
+            assert(walk.page == PLAY && walk.tern.call);
+            int start = walk.p.lamps;
+            for (int i = 0; i < 500 && walk.p.lamps == start; i++)
+                step(&walk, (Cmd){0});
+            assert(walk.p.lamps == start + 1 && valid(&walk.p));
+        } else
+            assert(walk.page == TALK && walk.dialog == site && !walk.pin);
         count++;
     }
     printf("PASS %s reached from Brindlewick at %d departure times\n",sites[site].name,count);

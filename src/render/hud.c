@@ -303,6 +303,17 @@ static void hudPlay(Game *g) {
         panel(friend ? 68 : 124, 401, friend ? 504 : 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                                                                          : sites[g->target].name;
+        if (g->target >= SALT_ROOST && g->target <= LOFT_BEACON) {
+            int lamp = g->target - SALT_ROOST;
+            if (p.lamps >= TERN_SENT + lamp)
+                action = lamp == 3 ? "Look in the lamp" : "Inspect the lamp";
+            else if (p.lamps < LAMP_RUMOR + lamp)
+                action = "Read the post";
+            if (g->tern.call)
+                action = g->tern.call > 37 ? "Light!"
+                         : g->tern.waiting ? "Listen for Brass"
+                                           : "Stay close. Brass is coming.";
+        }
         if (g->target == PARADE_DRUM && g->parade.active)
             action = "End this act";
         if (g->target == HOURGLASS && g->bout.running)
@@ -314,7 +325,7 @@ static void hudPlay(Game *g) {
             label(88, 411, 0, GOLD, "A   %s", action);
             label(406, 411, 0, TEAL, "L1 + A    Stories");
         } else
-            label(-320, 411, 0, GOLD, "A   %s", action);
+            label(-320, 411, 0, GOLD, g->tern.call ? "%s" : "A   %s", action);
     } else if (nearbyPlace(g)>=0) {
         const Waymark *m=waymarks+nearbyPlace(g);
         panel(100,401,440,44);
@@ -492,6 +503,9 @@ void hud(Game *g) {
             label(44,425,0,TEAL,"%s",g->school.keel ? "Y   Read the stern" : "Y   Rub the brass");
             if (!(p.towpath & ROAD_PASS))
                 label(286,425,0,CREAM,"X   Track road");
+        } else if (g->inspected == LAMP_LOFT) {
+            label(44, 425, 0, TEAL, "%s",
+                  coastalTea(g) ? "Y   Join them for tea" : "Y   Wait for tea at 12:40");
         } else if (windowSeat(&p, g->inspected)) {
             label(44,425,0,TEAL,"%s",wayAction(&p,g->inspected));
             label(257,425,0,CREAM,"%s",windowSeat(&p,g->inspected));
@@ -541,6 +555,8 @@ void hud(Game *g) {
             label(177, 444, 0, TEAL, "Y  East cart / 25 min     A  Trade     B  Leave");
         else if (g->dialog == TRADER)
             label(394, 444, 0, TEAL, "A  Trade      B  Leave");
+        else if (canTakeTea(g))
+            label(273, 444, 0, GOLD, "Y   Join them for tea       A   OK");
         else if (sharedPlace(g) >= 0) {
             label(180, 444, 0, GOLD, "Y  Inspect %s", waymarks[sharedPlace(g)].name);
             label(533, 444, 0, TEAL, "A  OK");

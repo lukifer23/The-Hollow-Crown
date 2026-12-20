@@ -4,7 +4,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 18, MAP_FLAGS = 4 };
+enum { CONTACTS = 20, MAP_FLAGS = 4 };
 typedef struct {
     int16_t x, z;
     bool set;
@@ -116,9 +116,9 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(212, firstFire, 1)         \
     F(213, feathers, 4095)      \
     F(214, signals, 7)         \
-    F(215, nightTales, 65535)  \
-    F(216, dawnTales, 65535)   \
-    F(217, bySun, 65535)       \
+    F(215, nightTales, 262143)  \
+    F(216, dawnTales, 262143)   \
+    F(217, bySun, 262143)       \
     F(218, woven, 1)           \
     F(220, rootSites, 65535)   \
     F(221, wick, 1)            \
@@ -159,7 +159,7 @@ typedef struct {
     float x, z, yaw;
     PROGRESS(DECLARE_TAG)
     uint32_t conversations[CONTACTS];
-    int breakfast, line;
+    int breakfast, line, lamps, teaSet;
     unsigned shore;
     MapFlag flagsOnMap[MAP_FLAGS];
     int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance

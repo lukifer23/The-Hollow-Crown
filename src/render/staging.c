@@ -21,6 +21,30 @@ bool portraitCamera(const Game *g) {
         cableCamera(g);
         return true;
     }
+    bool ringing = g->page == PLAY && g->tern.call > 1 && !g->opt.firstPerson;
+    if (ringing || (g->page == TALK && g->dialog >= SALT_ROOST && g->dialog <= LOFT_BEACON)) {
+        const Site *s = sites + (ringing ? REED_BEACON + g->tern.leg : g->dialog);
+        float viewing = atan2f(s->x - g->p.x, s->z - g->p.z);
+        for (int i = 0; i < 3; i++) {
+            float a = viewing + (i == 2 ? 0.f : i == 0 ? .48f : -.48f);
+            float radius = ringing ? 3.08f : 2.14f;
+            float x = s->x - radius * sinf(a), z = s->z - radius * cosf(a);
+            if (cameraBlocked(FIELD, x, z, 1.85f) || !clearPortrait(g, *s, x, z))
+                continue;
+            yaw = a;
+            eye = (V){x, ground(s->x, s->z) + (ringing ? 2.01f : 2.29f), z};
+            pitch = ringing ? .132f : .216f;
+            return true;
+        }
+    }
+    if (g->page == TALK && g->stories.mode == SALT_TEA) {
+        Point b = g->folk[actorIndex(BESS)].at, k = g->folk[actorIndex(KIT)].at;
+        eye = (V){(b.x + k.x) * .5f, (ground(b.x, b.z) + ground(k.x, k.z)) * .5f + 1.604f,
+                  b.z + 3.45f};
+        yaw = PI;
+        pitch = .19f;
+        return true;
+    }
     if (g->page == TALK && g->stories.mode >= TABLE_INVITE) {
         bool seated = g->stories.mode == AT_TABLE;
         eye = seated ? (V){3.165f, 1.989f, -2.35f} : (V){.125f, 1.88f, -2.53f};

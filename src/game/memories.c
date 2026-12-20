@@ -112,6 +112,20 @@ const Memory memories[PATCHES] = {
       "called back 'Eight!' We counted her too.",
       "Eda told me the river had turned to tin. I tapped it with my oar. All that light "
       "came apart and went back together."}},
+    {1 << 16,
+     BESS,
+     "Bess",
+     {"Dad used to snip wicks above a saucer of milk. When he fell asleep, the cat "
+      "came in with a white chin and two glorious black eyebrows.",
+      "The loft filled up with rainbows. Every bit of glass I'd cut for other people "
+      "made one. I shut the door and kept them for half an hour."}},
+    {1 << 17,
+     KIT,
+     "Kit",
+     {"Mum tied a long cord round us both. One tug for stop. Two for go. "
+      "I used to tug three times and she'd send a biscuit down it.",
+      "I thought the new road through the salt would be warm. By the time I had both "
+      "boots off I'd found out what the long night kept in the stones."}},
 };
 
 int memoryIndex(int site) {
@@ -165,7 +179,7 @@ const Chapter *quiltChapter(const Save *p) {
                                  "coat. Wear it from the Outfits page."};
     static const Chapter done = {0,
                                  {0, -1, "Read the quilt in Friends"},
-                                 "Pip left room for sixteen patches. Sun tea in your Patchwork "
+                                 "Pip left room for eighteen patches. Sun tea in your Patchwork "
                                  "coat will fill your stamina and mana too.",
                                  "Open Friends. Use Up or Down to reach the quilt. A reads a story "
                                  "and X picks which side shows."};
@@ -193,6 +207,8 @@ static void stitch(Game *g) {
 }
 void openAlbum(Game *g) {
     g->page = ALBUM;
+    if ((unsigned)g->stories.reader >= PATCHES)
+        g->stories.reader = 0;
     g->stories.question = patchSide(&g->p, g->stories.reader);
 }
 const char *albumAction(const Game *g) {
@@ -224,7 +240,7 @@ static void leaf(Game *g, unsigned h) {
     }
     if (h & (LEFT | RIGHT | UP | DOWN)) {
         int k = (h & (UP | DOWN)) ? ROW_LENGTH : h & RIGHT ? 1 : -1;
-        g->stories.reader = (g->stories.reader + PATCHES + k) % PATCHES;
+        g->stories.reader = patchAt((quiltCell(g->stories.reader) + PATCHES + k) % PATCHES);
         openAlbum(g);
     } else if (h & A)
         g->stories.question ^= 1;

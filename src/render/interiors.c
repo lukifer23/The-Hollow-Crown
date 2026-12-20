@@ -309,6 +309,32 @@ void furnishings(const Game *g) {
         box3(-1.486f, 1.641f, 4.282f, .392f, .061f, .021f, BRASS);
         brassGift((V){-1.486f, 1.709f, 4.475f}, .512f, g->p.breakfast);
     }
+    if (g->p.teaSet) {
+        // A separate rack fixes the hooks to the wall even before the
+        // little lamp arrives. Keep both cups clear of the loom and flowers.
+        box3(1.399f, 1.617f, 4.791f, .39f, .073f, .191f, PINE);
+        for (int i = 0; i < 2; i++) {
+            float x = 1.194f + .361f * i;
+            float y = 1.358f, z = 4.58f;
+            taper(x, y, z, .103f, .126f, .202f, 8, 0x306d85);
+            taper(x, y + .195f, z, .127f, .133f, .028f, 8, 0xffd069);
+            limb((V){x, y + .212f, z}, (V){x, 1.654f, 4.64f}, .021f, .021f, 4, 0xe49936);
+            if (g->p.teaSet == CUP_SUN)
+                limb((V){x, y + .118f, z - .096f}, (V){x, y + .118f, z - .126f}, .069f, .068f, 8,
+                     0xffb532);
+            else
+                for (int side = -1; side <= 1; side += 2) {
+                    float u = x + .047f * side;
+                    taper(u, y + .069f, z - .111f, 0, .049f, .051f, 4, 0xffe69c);
+                    taper(u, y + .12f, z - .111f, .049f, 0, .051f, 4, 0xffffe5);
+                }
+        }
+    }
+    if (g->p.lamps == LAMPS_KEPT) {
+        box3(1.486f, 1.637f, 4.589f, .391f, .072f, .293f, PINE);
+        box3(1.486f, 1.641f, 4.282f, .392f, .061f, .021f, BRASS);
+        loftGift((V){1.486f, 1.709f, 4.475f}, g->poseTime * DT);
+    }
     cottageBoats(g);
     cottageWreath(&g->p);
     schoolLight(g, true);

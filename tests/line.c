@@ -176,11 +176,14 @@ void cableWalk(bool returning) {
         mark("landingWire");
         press(SELECT);
         press(SHOT);
-        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT);
+        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TERN &&
+               strstr(loosePage(&g.p), "feather"));
         mark("allTwentyThree");
         press(B);
         press(X);
-        assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+        assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "feather"));
+        mark("featherTip");
+        press(B);
     } else
         travelWire();
     assert(g.page == PLAY && !g.line.active && g.p.xp == xp + 37 && g.p.line == WIRE_ALL);
@@ -272,6 +275,14 @@ static void orders(void) {
             assert(!askWire(&t, SMITH, "child hid"));
             assert(askWire(&t, SMITH, "bell rode"));
             assert(askWire(&t, SMITH, "child hid") && strstr(t.msg, "teeth"));
+            assert(!askWire(&t, BESS, "go back"));
+            assert(askWire(&t, BESS, "letter") && metWriter(&t.p));
+            assert(!askWire(&t, BESS, "Dad") && !askWire(&t, KIT, "bell from"));
+            assert(askWire(&t, SMITH, "child made it") && strstr(t.msg, "No names"));
+            assert(!askWire(&t, SMITH, "child hid"));
+            assert(askWire(&t, BESS, "go back") && rescuedBirds(&t.p));
+            assert(askWire(&t, KIT, "bell from") && !knowsTheShoes(&t.p));
+            assert(askWire(&t, BESS, "Dad") && knowsTheShoes(&t.p));
             t.p.line &= ~WIRE_LETTER;
             assert(!valid(&t.p));
         }

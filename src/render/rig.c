@@ -34,11 +34,18 @@ void rotateJoint(Joint *j, const Joint *parent, V hinge, float bend, float twist
 }
 void pigment(Rig *r, int index, Color tint) {
     assert(index >= 0 && index < MAX_PAINTS);
+#ifndef TEKKO
+    r->paints |= UINT32_C(1) << index;
+#endif
     for (int v = 0; v < 16; v++)
         r->palette[index][v] = shade(tint, .63f + v / 22.f);
 }
 void paintRig(Rig *r, const Color *palette, int n) {
     assert(n <= MAX_PAINTS);
+#ifndef TEKKO
+    _Static_assert(MAX_PAINTS <= 32, "one paint bit per dye");
+    r->paints = 0;
+#endif
     for (int i = 0; i < n; i++)
         pigment(r, i, palette[i]);
 }
@@ -57,6 +64,9 @@ void drawModel(const Rig *r, const Model *m) {
         Facet t = m->faces[i];
         assert(t.paint < MAX_PAINTS && t.light < 16 && t.a < m->count && t.b < m->count &&
                t.c < m->count);
+#ifndef TEKKO
+        assert(r->paints & (UINT32_C(1) << t.paint));
+#endif
         tri(out[t.a], out[t.b], out[t.c], r->palette[t.paint][t.light]);
     }
 }
@@ -74,6 +84,9 @@ void drawEmbers(const Rig *r, const Model *m, int remaining, float height) {
     modelVertices(r, m, vertices);
     for (int i = 0; i < m->triangles; i++) {
         Facet f = m->faces[i];
+#ifndef TEKKO
+        assert(f.paint < MAX_PAINTS && (r->paints & (UINT32_C(1) << f.paint)));
+#endif
         float y = (m->points[f.a].y + m->points[f.b].y + m->points[f.c].y) / (3072.f * height);
         int hash = (i * 67 + f.b * 11) % 101;
         float moved = age - 7 - 8 * clamp(y, 0, 1) - .044f * hash;

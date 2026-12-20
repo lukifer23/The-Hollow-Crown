@@ -623,6 +623,98 @@
           "again": "High windows first. I wrote it on my ladder. If you ever meet a dragon with flour on its nose, keep it to yourself."
         }
       ]
+    },
+    {
+      "id": 19,
+      "speaker": "BESS",
+      "name": "Bess",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "BESS_WINGS",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why put a nest over a lamp?",
+          "reply": "Holds a fire-tern's feet snug. Brass strikes the spark up top. You ring the little bell below. He likes a walking partner.",
+          "again": "First perch is opposite the toll bowl, north of town. The feathers in the brasswork show the way back."
+        },
+        {
+          "slot": 2,
+          "key": "BESS_POST",
+          "when": "CRADLE_POST",
+          "after": [],
+          "ask": "Is this your letter from the cradle?",
+          "reply": "Oh. I expected it to be bigger. May I hold it? My writing. I copied EMPTY just as they painted it. That's my jam on the edge.",
+          "again": "I remember blowing on the ink. I never waited long enough. That's where the little tail on the Y came from."
+        },
+        {
+          "slot": 3,
+          "key": "BESS_CHILD",
+          "when": "ANYTIME",
+          "after": [
+            "BESS_POST"
+          ],
+          "ask": "Why did you go back inside?",
+          "reply": "A chick fell out of the bell rim when I sneezed. I went back for its brother. At the salt gate I walked out with a beak up each sleeve.",
+          "again": "Dad thought he heard me singing. I'd been trying to shush two fire-terns for miles."
+        },
+        {
+          "slot": 4,
+          "key": "BESS_DAD",
+          "when": "ANYTIME",
+          "after": [
+            "BESS_CHILD"
+          ],
+          "ask": "Did Dad ever get his letter?",
+          "reply": "No. He got me. He'd brought my coat, some bread and both my school shoes. Walked all that way with the laces round his neck.",
+          "again": "We lived above this loft till he died. He still cut my height on the old door every birthday. That last one? I was on his shoulders."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "speaker": "KIT",
+      "name": "Kit",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "KIT_RUN",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "How do you carry salt in a fog?",
+          "reply": "Badly. I caught a wheel on a rock. Lost two sacks. We used to have a fire-tern on lamp duty. Last I saw, he was still waiting at the toll.",
+          "again": "Walk north up the lamp steps. Ring the little bell across from the toll bowl. Brass knows the rest."
+        },
+        {
+          "slot": 2,
+          "key": "KIT_WORK",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Where does the salt go?",
+          "reply": "A little goes in the butter. A lot goes to the people who bury fish in barrels. The rest goes in a hole in my sock.",
+          "again": "The cart rattles on the old steps. I count the bumps. Takes my mind off what's dropping through the cracks."
+        },
+        {
+          "slot": 3,
+          "key": "KIT_BESS",
+          "when": "ANYTIME",
+          "after": [
+            "BESS_CHILD"
+          ],
+          "ask": "Ever heard a bell from the inside?",
+          "reply": "She taught me to put my head in a bucket when they test the big lamps. Best way to tell if you've missed a note. Worst way to see a step.",
+          "again": "She keeps a bucket at the bench. I moved it a very long way from the stairs."
+        },
+        {
+          "slot": 4,
+          "key": "KIT_LIGHT",
+          "when": "RETURNED_TERN",
+          "after": [],
+          "ask": "Are you still losing salt?",
+          "reply": "If I bring home a full sack, Mum will weigh it twice. Then she'll make me go back and deliver it.",
+          "again": "Bess only wants a pinch of salt for all that glass. Brass wants a whole fish."
+        }
+      ]
     }
   ]
 }

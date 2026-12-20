@@ -2,14 +2,22 @@
 #include "game.h"
 
 enum { EDA_BIT = 1 << 14, JORY_BIT = 1 << 15, GLASS_PAIR = EDA_BIT | JORY_BIT };
-enum { ASK = 1, QUOTE, FINISHED_QUILT, QUESTIONS, ANSWERING, TABLE_INVITE, AT_TABLE };
-enum { PATCHES = 16, ROW_LENGTH = 8, TO_WEAVE = 5, PIP_BIT = 1 };
+enum { ASK = 1, QUOTE, FINISHED_QUILT, QUESTIONS, ANSWERING, SALT_TEA, TABLE_INVITE, AT_TABLE };
+enum { PATCHES = 18, ROW_LENGTH = 9, TO_WEAVE = 5, PIP_BIT = 1 };
 typedef struct {
     int bit, site;
     const char *name;
     const char *story[2];
 } Memory;
 extern const Memory memories[PATCHES];
+// Two new patches extend the right-hand seam of both rows. The order
+// in memories[] is a save identity, independent of the visual grid.
+static inline int quiltCell(int i) {
+    return i < 8 ? i : i < 16 ? i + 1 : i == 16 ? 8 : 17;
+}
+static inline int patchAt(int cell) {
+    return cell < 8 ? cell : cell == 8 ? 16 : cell < 17 ? cell - 1 : 17;
+}
 int memoryIndex(int site);
 int storyCount(int bits);
 bool validQuilt(const Save *p);

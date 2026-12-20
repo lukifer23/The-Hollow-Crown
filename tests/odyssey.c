@@ -350,7 +350,11 @@ void odysseyWalk(void) {
     assert(finishedStories(&g.p) == (1u << Q_CABLE) - 1 && g.p.gold == 191 && g.p.xp == 1290);
     cableWalk(true);
     reached(Q_CABLE);
-    assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.gold == 191 && g.p.xp == 1327);
+    assert(finishedStories(&g.p) == (1u << Q_TERN) - 1 && g.p.gold == 191 && g.p.xp == 1327);
+    ternWalk(true);
+    reached(Q_TERN);
+    assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.gold == 191 && g.p.xp == 1355 &&
+           g.p.teaSet == CUP_SUN);
 }
 
 static int primedPipe(int side) {

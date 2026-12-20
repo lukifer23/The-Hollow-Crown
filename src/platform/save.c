@@ -52,7 +52,7 @@ bool valid(const Save *p) {
         return false;
     if (p->shore & ~REACH_SIGHTS)
         return false;
-    if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p))
+    if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -128,9 +128,13 @@ enum {
     CONTACT_DOMAIN = 1,
     BREAKFAST = 0x20001,
     WIRE = 0x20002,
+    TERN_RUN = 0x20003,
+    TEA_PAIR = 0x20004,
     REACH_RECORD = 0x30001,
     FLAG_BASE = 0x40001,
-    FLAG_ACTIVE = 0x40010
+    FLAG_ACTIVE = 0x40010,
+    NEW_SEAM = 0x50001,
+    EXTRA_PATCHES = (1u << (PATCHES - 16)) - 1
 };
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
@@ -161,7 +165,7 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 6 + 2 * (MAP_FLAGS + 1),
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 12 + 2 * (MAP_FLAGS + 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -261,6 +265,16 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag == NEW_SEAM) {
+                if (value & ~(EXTRA_PATCHES * 0x010101u))
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.nightTales |= (value & 255u) << 16;
+                r->p.dawnTales |= (value >> 8 & 255u) << 16;
+                r->p.bySun |= (value >> 16) << 16;
+                continue;
+            }
             if (tag >= FLAG_BASE && tag < FLAG_BASE + MAP_FLAGS) {
                 int x = (int)(value & 65535) - 32768, z = (int)(value >> 16) - 32768;
                 r->p.flagsOnMap[tag - FLAG_BASE] = (MapFlag){x, z, true};
@@ -279,6 +293,22 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     return -2;
                 hasCoast = true;
                 r->p.shore = value;
+                continue;
+            }
+            if (tag == TEA_PAIR) {
+                if (value > CUP_STARS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.teaSet = value;
+                continue;
+            }
+            if (tag == TERN_RUN) {
+                if (value > LAMPS_KEPT)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.lamps = value;
                 continue;
             }
             if (tag == WIRE) {
@@ -309,6 +339,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         }
         if (slot != 3 && futureField(version, tag, value))
             return -2;
+        if (slot != 3 && tag >= 215 && tag <= 217 && value > 65535)
+            return -1;
         if (slot == 3) {
             switch (tag) {
 #define FIELD(id, key, limit)                                                                      \
@@ -441,10 +473,16 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             memcpy(&u, v + i, 4);
             put(&b, u);
         }
+        // Keep the first 16 voices byte-compatible. A separate record
+        // past the flag domain lets older readers protect new voices.
+        Save base = val->p;
+        base.nightTales &= 65535;
+        base.dawnTales &= 65535;
+        base.bySun &= 65535;
 #define WRITE(id, key, limit)                                                                      \
-    if (val->p.key) {                                                                              \
+    if (base.key) {                                                                                \
         put(&b, id);                                                                               \
-        put(&b, val->p.key);                                                                       \
+        put(&b, base.key);                                                                         \
     }
         PROGRESS(WRITE)
 #undef WRITE
@@ -463,6 +501,14 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, WIRE);
             put(&b, val->p.line);
         }
+        if (val->p.lamps) {
+            put(&b, TERN_RUN);
+            put(&b, val->p.lamps);
+        }
+        if (val->p.teaSet) {
+            put(&b, TEA_PAIR);
+            put(&b, val->p.teaSet);
+        }
         if (val->p.shore || onNewGround(&val->p)) {
             put(&b, REACH_RECORD);
             put(&b, val->p.shore);
@@ -477,6 +523,12 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.followFlag) {
             put(&b, FLAG_ACTIVE);
             put(&b, val->p.followFlag);
+        }
+        unsigned extra =
+            (val->p.nightTales >> 16) | (val->p.dawnTales >> 16) << 8 | (val->p.bySun >> 16) << 16;
+        if (extra) {
+            put(&b, NEW_SEAM);
+            put(&b, extra);
         }
     }
     put(&b, crc(&b));

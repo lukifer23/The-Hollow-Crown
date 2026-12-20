@@ -509,14 +509,14 @@ assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
-            "goldCard", "flightCard", "cityCard", "foxCard")
+            "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
-                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree"),
+                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "walkHome"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
-sheet = Image.frombytes("RGB",(504,576),Path("build/chapters.bin").read_bytes())
+sheet = Image.frombytes("RGB",(504,768),Path("build/chapters.bin").read_bytes())
 for i, name in enumerate(chapters):
     x, y = i%3*168, i//3*192
     plate = sheet.crop((x,y,x+168,y+192))
@@ -526,7 +526,7 @@ for i, name in enumerate(chapters):
 assert pixels_in(case["pauseBook"],(379,395,490,425),teal)>180
 assert pixels_in(postmark["mailHome"],(251,443,383,470),teal)<8
 assert pixels_in(case["storyTypes"],(48,397,207,420),amber)>285
-print("PASS all nine story prints, questions and journal category at native UI resolution")
+print("PASS all twelve story prints, questions and journal category at native UI resolution")
 ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
 leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
 assert pixels_in(case["greenLetter"], (92,170,210,266),
@@ -689,7 +689,7 @@ assert pixels_in(post["inside"],(46,291,490,337),amber)>610
 for x in (192,430):
     assert pixels_in(case["launchWire"],(x-48,134,x+48,236),lambda r,g,b:g>99 and g>r*1.35 and b>65)>350
 assert pixels_in(case["allTwentyThree"],(54,298,460,354),amber)>450
-print("PASS three pipe voices, three signal panes, both cable views, letter and 23 finished stories")
+print("PASS three pipe voices, three signal panes, both cable views, letter and 23 finished stories before Saltwake")
 
 coast = capture(("firstBrine","windows","turnGlass","wholeCoast"),width=480,
                 verify=True, metrics=lambda f:check_stream(f,7),
@@ -724,3 +724,24 @@ assert spots("welcomeBell","ffcc69",(532,9,626,54))>150
 assert spots("welcomeBell","ffcc69",(183,110,463,156))>360
 assert spots("welcomeBell","81e6d3",(536,378,624,409))>130
 print("PASS Brindlewick footprints, salt roofs, wet cursor, preview and restored trail, south arrow and bell arrival")
+
+salt=capture(("brassTag","firstSpark","highNote","plume","lampMaker","runnerPatch","saltRunner",
+              "shelfPaint","littleCloud","noHands","teaTime","coastPrint"),width=480,
+             route="build/tern.txt",index="build/tern-points.txt",verify=True,
+             metrics=lambda f:check_stream(f,7))
+# The traveling camera used to hide most of the post behind the player's
+# head. Check for the bird above the brasswork, then a visibly lit pane.
+ember=lambda r,g,b:r>170 and r>1.62*g and g>b
+pane=lambda r,g,b:r>209 and g>170 and b<139
+for name in ("brassTag","highNote","plume"):
+    assert pixels_in(salt[name],(222,53,433,205),ember)>800,name
+for name in ("highNote","plume"):
+    assert pixels_in(salt[name],(270,191,365,310),pane)>680,name
+assert pixels_in(salt["firstSpark"],(270,202,365,276),pane)<680
+assert pixels_in(salt["lampMaker"],(238,49,405,178),lambda r,g,b:g>171 and b>135 and g>r*1.35)>900
+for name in ("littleCloud","noHands","shelfPaint"):
+    assert pixels_in(salt[name],(398,105,494,160),lambda r,g,b:g>150 and b>119 and g>r*1.3)>390,name
+assert pixels_in(salt["teaTime"],(39,366,571,413),amber)>50
+assert pixels_in(salt["shelfPaint"],(44,379,309,429),amber)>181
+assert pixels_in(case["allTwentyFour"],(36,315,493,353),amber)>260
+print("PASS Brass on three lamps, clear sight of the glass, Bess at tea, cup selection, shared schedule and 24 stories")

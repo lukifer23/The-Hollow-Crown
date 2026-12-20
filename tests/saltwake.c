@@ -22,7 +22,7 @@ static void view(float x, float z, float tilt, const char *name) {
     pauseSteps(61);
 }
 
-static void leavePass(void) {
+void walkToPass(void) {
     leaveVillage();
     stroll(-54, -157, SPRINT);
     stroll(-45, -181, SPRINT);
@@ -32,6 +32,9 @@ static void leavePass(void) {
     assert(beforeSaltwake(g.p.x, g.p.z, 0));
     lane("lamp_steps", 5, 5);
     assert(!beforeSaltwake(g.p.x, g.p.z, 0) && !g.p.shore);
+}
+static void leavePass(void) {
+    walkToPass();
     resumeTrip();
     view(-14, -495, .084f, "firstToll");
     stroll(-10.5f, -495, 0);

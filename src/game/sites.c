@@ -223,10 +223,18 @@ const Site sites[SITES] = {
 [LARK_SLATE] = {SCHOOLROOM,-5.68f,2.8f,0x94e7d1,"Miss Lark's blackboard",""},
 [ROSE_GLASS] = {SCHOOLROOM,0,6.23f,0xffc668,"The eighth window",""},
 [CLASS_PANTRY] = {SCHOOLROOM,5.38f,2.8f,0xd09d73,"The parcel cupboard",""},
+[SALT_ROOST]={FIELD,-7.9f,-495.7f,0xffdb7e,"Salt tern  /  The high lamp",""},
+[REED_BEACON]={FIELD,-3.3f,-524.2f,0xffce64,"Light the reed lamp",""},
+[KITE_BEACON]={FIELD,31,-546.5f,0xffa251,"Light the kite lamp",""},
+[LOFT_BEACON]={FIELD,50.6f,-595,0xffdb7e,"Light the harbor lamp",""},
+[BESS] = {FIELD,49,-607,0x20667c,"Bess  /  Lamp maker",
+          "Mind your sleeve. First day we had a sun, I lit my own cuff with the lens. Haven't charged for that lesson yet."},
+[KIT] = {FIELD,65,-608.6f,0xb34532,"Kit  /  Salt runner",
+          "Salt in my shoes. Salt in my ears. Mum gave me a cake for the walk and you can guess what that tasted like."},
 [BLUE_JUG] = {INN,1.74f,-.37f,0x52baae,"Breakfast with Marn",""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
-                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY};
+                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY, BESS, KIT};
 _Static_assert(COUNT(townsfolk) == RESIDENTS, "Mismatch between actors and poses");
 int actorSite(int index) {
     return townsfolk[index];
@@ -240,7 +248,7 @@ int actorIndex(int site) {
 
 Site liveSite(const Game *g, int id) {
     Site s=sites[id];
-    int k = (unsigned)id <= STRANGER ? id : id == EDA || id == JORY ? actorIndex(id) : -1;
+    int k = (unsigned)id <= STRANGER ? id : id == EDA || id == JORY || id==BESS || id==KIT ? actorIndex(id) : -1;
     if (g && k >= 0 && g->folk[k].station) {
         s.x=g->folk[k].at.x;
         s.z=g->folk[k].at.z;

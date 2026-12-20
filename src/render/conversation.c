@@ -26,14 +26,16 @@ static void brass(int x, int mark, bool selected) {
 
 void questionsPanel(const Game *g) {
     int mode = g->stories.mode;
-    bool topics = mode == QUESTIONS, table = mode >= TABLE_INVITE;
+    bool topics = mode == QUESTIONS, tea = mode == SALT_TEA, table = mode >= TABLE_INVITE;
     int top = topics ? 246 : 292;
     rect(0, top, 640, 480 - top, INK, 255);
     rect(0, top, 640, 2, GOLD, 230);
-    icon(35, top + 10, 29, table ? I_TEA : I_PEOPLE, GOLD);
+    icon(35, top + 10, 29, table || tea ? I_TEA : I_PEOPLE, GOLD);
     label(77, top + 4, 1, GOLD, "%s",
           mode == TABLE_INVITE ? "Copper Kettle" : speakerName(g->dialog));
-    if (table)
+    if (tea)
+        label(408, top + 12, 0, MUTED, "Tea at the loft");
+    else if (table)
         label(379, top + 12, 0, MUTED, "A Place at the Table");
     else if (memoryIndex(g->dialog) >= 0)
         label(493, top + 12, 0, TEAL, "X   Stories");
@@ -63,7 +65,21 @@ void questionsPanel(const Game *g) {
         return;
     }
     paragraph(g->msg, 40, 342, 560, CREAM);
-    if (tableChoice(g)) {
+    if (teaChoice(g)) {
+        for (int k = 0; k < 2; k++) {
+            int x = 43 + 277 * k;
+            bool hot = g->stories.stamp == k + 1;
+            rect(x, 379, 266, 50, hot ? SELECTED : 0x1d2b43, 255);
+            icon(x + 17, 388, 30, k ? I_SPARK : I_SUN, hot ? GOLD : TEAL);
+            label(x + 61, 391, 0, hot ? GOLD : CREAM, "%s", k ? "Two stars" : "A little sun");
+        }
+        label(40, 442, 0, TEAL, "Left / Right    Pick");
+        label(288, 442, 0, TEAL, "A   Paint");
+    } else if (tea) {
+        label(40, 442, 0, TEAL, "A    Continue");
+        if (g->stories.course >= 5)
+            label(246, 442, 0, GOLD, "Cups for home");
+    } else if (tableChoice(g)) {
         brass(40, TABLE_DUCK, g->stories.stamp == TABLE_DUCK);
         brass(334, TABLE_DOOR, g->stories.stamp == TABLE_DOOR);
         label(40, 442, 0, TEAL, "Left / Right   Pick");

@@ -56,6 +56,23 @@ void occupation(const Game *g, Pose *p) {
         p->nod += .294f * p->work;
         p->look = (1 - p->work) * p->look + .115f * p->work * sinf(1.722f * p->elapsed);
     }
+    if (id == BESS || id == KIT) {
+        p->activity = n->activity;
+        float period = p->activity == SERVE_TEA ? .97f : id == BESS ? 1.9f : 2.38f;
+        p->swing = ease(.43f + .67f * sinf(p->elapsed * period));
+        p->nod += p->work * (p->activity == SERVE_TEA ? .076f - .19f * p->swing
+                             : id == BESS             ? .423f - .45f * p->swing
+                                                      : .242f + .094f * p->swing);
+        if (p->activity == TURN_KITE) {
+            p->nod = -p->work * (.42f + .17f * p->swing);
+            p->lean = -.142f * p->work * p->swing;
+        } else if (p->activity == RAKE_SALT) {
+            p->lean = .269f * p->work * p->swing;
+            p->turn += .183f * p->swing;
+        }
+        p->look += p->work * .11f * sinf(p->elapsed * 1.56f);
+        p->turn -= p->work * .1f * sinf(p->elapsed * 1.27f);
+    }
     if (id == EDA || id == JORY) {
         p->swing = ease(.5f + .5f * sinf(p->elapsed * (id == EDA ? 1.62f : 2.14f)));
         p->nod += p->work * (id == EDA ? .35f - .56f * p->swing : .329f);
@@ -108,7 +125,22 @@ bool workHand(Joint *j, const Pose *p, int k) {
     float focus = p->work, v = p->swing;
     int id = p->role;
     V to;
-    if (id == SAGE || id == NIM) {
+    if (p->activity == SERVE_TEA) {
+        float raise = v * focus;
+        to = k ? (V){.147f - raise * .086f, 1.046f + raise * .347f, .422f - .148f * raise}
+               : (V){-.289f - .043f * v, .88f + .222f * (1 - v), .287f};
+    } else if (id == BESS) {
+        to = k ? (V){.245f - .104f * (1 - v) * focus, 1.007f + .18f * v * focus, .433f}
+               : (V){-.17f, .925f + .288f * focus * v, .438f + .063f * v};
+    } else if (p->activity == TURN_KITE) {
+        to = (V){s * .197f, 1.026f + .363f * focus + (k ? .1f : -.096f) * v,
+                 .321f + .118f * (1 - v)};
+    } else if (p->activity == RAKE_SALT) {
+        to = k ? (V){.286f, .873f + .097f * v, .207f + .146f * v}
+               : (V){.064f, 1.304f - .101f * v, .093f + .072f * v};
+    } else if (id == KIT) {
+        to = (V){s * .225f, .88f + .116f * v * focus, .427f + s * .04f * (v - .5f)};
+    } else if (id == SAGE || id == NIM) {
         to = (V){s * .207f, .874f + focus * (.207f + .021f * v), .391f};
     } else if (id == INNKEEPER) {
         to = (V){s * .256f, .907f + .041f * v + .116f * p->welcome, .379f};
@@ -189,6 +221,63 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
     int id = p->role;
     if (id == SMITH) {
         hammer(r, p, fine);
+        return;
+    }
+    if (id == BESS || id == KIT) {
+        V left = grip(r, 0), right = grip(r, 1);
+        if (p->activity == SERVE_TEA) {
+            V a = right;
+            Color c = id == KIT ? 0xffd888 : 0x68e4d4;
+            taper(a.x, a.y - .051f, a.z, .072f, .103f, .143f, 7, c);
+            taper(a.x, a.y + .092f, a.z, .091f, .091f, .009f, 7, 0x7c3821);
+            if (fine) {
+                for (int i = 0; i < 3; i++) {
+                    float t = fmodf(p->elapsed * .954f + i * .3f, 1);
+                    taper(a.x + .025f * sinf(4 * t), a.y + .12f + .22f * t, a.z, .012f * (1 - t), 0,
+                          .05f, 4, 0xffeccd);
+                }
+            }
+        } else if (p->activity == TURN_KITE) {
+            V reel = between(left, right, .5f);
+            limb(left, right, .044f, .044f, 5, 0x8a4733);
+            limb(between(left, right, .24f), between(left, right, .76f), .088f, .088f, 7, 0xe08638);
+            if (p->work > .95f && fine) {
+                const Waymark *m = waymarks + WIND_CUP;
+                V top = {m->x, ground(m->x, m->z) + 11.72f, m->z};
+                V knot = between(reel, top, .37f);
+                knot.y -= .51f - .22f * p->swing;
+                limb(reel, knot, .016f, .019f, 3, 0xffeca1);
+                limb(knot, top, .019f, .015f, 3, 0xffeca1);
+                limb(knot, addV(knot, (V){.141f, -.195f, .01f}), .097f, .019f, 4, 0xf1742f);
+            }
+        } else if (p->activity == RAKE_SALT) {
+            V end = addV(r->pose[WAIST].pos,
+                         vector(r->pose + WAIST, (V){.363f, 0, .961f + .211f * p->swing}));
+            end.y = ground(end.x, end.z) + .082f;
+            limb(addV(left, (V){0, .121f, 0}), right, .033f, .036f, 5, 0xaa613b);
+            limb(right, end, .036f, .043f, 5, 0xb16e46);
+            V cross = scaleV(r->pose[WAIST].x, .271f);
+            limb(addV(end, cross), addV(end, scaleV(cross, -1)), .083f, .081f, 4, 0xfdbd64);
+        } else if (id == BESS) {
+            V mount = addV(left, (V){0, -.067f, 0});
+            taper(mount.x, mount.y, mount.z, .087f, .122f, .045f, 7, 0xd89734);
+            taper(mount.x, mount.y + .045f, mount.z, .119f, .068f, .201f, 7, 0x75f3ec);
+            taper(mount.x, mount.y + .244f, mount.z, .069f, .075f, .067f, 7, 0xda8139);
+            // Polish a lens before lifting it to check the colour.
+            V tip = between(mount, right, .29f);
+            tip.y = mount.y + .111f;
+            limb(right, tip, .032f, .036f, 5, 0x9f5433);
+            limb(tip, between(tip, mount, .47f), .063f, .095f, 5, 0xffefd7);
+        } else {
+            V pan = between(left, right, .5f);
+            taper(pan.x, pan.y - .056f, pan.z, .184f, .262f, .121f, 8, 0xaa5829);
+            taper(pan.x, pan.y + .061f, pan.z, .258f, .266f, .047f, 8, 0xf4a74f);
+            taper(pan.x, pan.y + .078f, pan.z, .247f, .024f, .137f, 7, 0xfff5ea);
+            if (fine)
+                for (int i = 0; i < 5; i++)
+                    taper(pan.x + .145f * sinf(i * 1.3f), pan.y + .111f,
+                          pan.z + .145f * cosf(i * 1.3f), .057f, 0, .111f, 4, 0xffeecd);
+        }
         return;
     }
     if (id == EDA || id == JORY) {

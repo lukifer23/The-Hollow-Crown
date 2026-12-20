@@ -270,7 +270,7 @@ void readerChecks(const Save *seed) {
         speakers += bits != 0;
         answers += __builtin_popcount(bits >> 1);
     }
-    assert(speakers == 16 + !!seed->wick + !!(seed->snow & WOKE_RIME) && answers >= speakers);
+    assert(speakers == 18 + !!seed->wick + !!(seed->snow & WOKE_RIME) && answers >= speakers);
     for (int slot = 1; slot <= 2; slot++) {
         Save copy = t.p;
         if (invitedInside(&copy))

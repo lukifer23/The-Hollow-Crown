@@ -1,4 +1,4 @@
-"""The nine miniature relief prints in the traveler's book. RGB, native size."""
+"""The twelve miniature relief prints in the traveler's book. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -373,11 +373,100 @@ def fox(a):
             a.disc(x+6,y,3,MINT)
 
 
+def meal(a):
+    # A ladle in silhouette against the first hot bowl of the day.
+    a.stars()
+    a.halo(87,69,37)
+    a.ridge(107,WINE,RUST)
+    a.line(INK,4,(0,128),(168,128))
+    for x,y in [(17,74),(126,77),(143,92)]:
+        a.poly(INK,(x,y),(x+12,y-14),(x+25,y),(x+25,127),(x,127))
+        a.line(POP,2,(x-3,y),(x+12,y-16),(x+27,y))
+        for k in (5,15):
+            a.poly(GILT,(x+k,y+5),(x+k+5,y+5),(x+k+5,y+16),(x+k,y+16))
+    a.poly(INK,(0,124),(168,124),(168,192),(0,192))
+    for x in (29,80,121):
+        a.line(MILK,2,(x,127),(x+3,113),(x-2,104),(x+1,97))
+    a.line(INK,12,(93,85),(134,38))
+    a.line(HONEY,6,(93,85),(134,38))
+    a.disc(134,38,6,GILT,INK,1.7)
+    a.disc(134,38,2,WINE)
+    a.poly(INK,(47,80),(107,73),(101,89),(89,100),(68,103),(54,96))
+    a.line(POP,3,(48,83),(104,76))
+    a.line(GILT,1.8,(57,92),(66,98),(78,99))
+    a.line(RUST,3,(69,101),(69,135))
+    for x in (37,84,131):
+        a.poly(SEA,(16+x,135),(x+10,151),(x-10,151),(x-16,135))
+        a.line(GILT,3,(14+x,134),(x-14,134))
+        a.line(MINT,2,(10+x,155),(x-10,155))
+        a.flare(x,142,MILK,4)
+    a.line(WINE,4,(12,164),(156,164))
+    a.flare(87,47,RUST,8)
+
+
+def post(a):
+    a.stars()
+    a.halo(78,55,26)
+    a.ridge(108,SEA,MINT)
+    a.ridge(141,PINE,SEA)
+    for x,y,h in ((14,179,71),(32,180,48),(134,180,66),(154,181,93)):
+        a.fir(x,y,h,INK)
+    for y in (30,35):
+        a.line(INK,2,(-10,y),(72,y+29),(164,y+37))
+    a.line(INK,4,(74,60),(78,82))
+    a.disc(73,62,6,GILT,INK,2)
+    a.poly(INK,(44,82),(113,82),(107,120),(51,120))
+    a.poly(RUST,(47,83),(109,83),(106,98),(49,98))
+    a.line(HONEY,3,(46,87),(111,87))
+    for i in range(3):
+        a.flare(64+15*i,107,GILT,4)
+    # A private letter, tucked under the planks.
+    a.poly(INDIGO,(54,126),(130,113),(135,158),(61,171))
+    a.poly(MILK,(52,124),(126,111),(133,156),(59,169))
+    a.line(HONEY,2,(53,124),(94,142),(126,112))
+    a.line(HONEY,2,(60,169),(87,140))
+    a.line(HONEY,2,(103,139),(133,156))
+    a.disc(94,141,8,RUST)
+    a.flare(94,141,GILT,5)
+
+
+def tern(a):
+    a.stars()
+    a.halo(87,66,35)
+    a.ridge(115,PINE,SEA)
+    a.waves(130)
+    for x,y,s in ((30,115,1),(129,145,1.4),(58,162,.74)):
+        a.line(INK,5*s,(x,y),(x,y+30*s))
+        a.poly(GILT,(x-6*s,y-6*s),(x+6*s,y-6*s),(x+5*s,y+7*s),(x-5*s,y+7*s))
+        a.line(INK,2*s,(x-7*s,y+7*s),(x+7*s,y+7*s))
+        a.poly(INK,(x,y-17*s),(x+9*s,y-6*s),(x-9*s,y-6*s))
+        a.flare(x,y,MILK,7*s)
+    # Long scissors in the tail. Two wings tipped with drops of light.
+    a.poly(WINE,(77,82),(70,122),(42,139),(54,108),(22,125),(58,89))
+    a.poly(RUST,(78,86),(61,54),(25,33),(43,71),(65,93))
+    a.poly(HONEY,(57,64),(31,44),(44,70),(71,86))
+    a.poly(RUST,(71,74),(107,48),(144,37),(116,66),(137,65),(95,90))
+    a.poly(POP,(88,71),(117,50),(138,43),(109,67),(128,66),(91,87))
+    a.poly(GILT,(74,74),(119,50),(93,72),(116,72),(83,84))
+    a.disc(90,78,17,POP)
+    a.poly(POP,(69,72),(104,87),(85,102),(59,95))
+    a.poly(MILK,(105,83),(95,99),(73,103),(61,95),(82,92))
+    a.poly(WINE,(80,81),(54,65),(18,63),(32,78),(20,83),(48,94),(74,92))
+    a.poly(POP,(82,84),(56,68),(25,67),(51,83),(30,83),(57,91),(72,87))
+    a.poly(INK,(104,73),(121,84),(104,82))
+    a.disc(95,74,5,INK,MILK)
+    a.disc(96,73,1.5,MILK)
+    a.flare(117,93,GILT,9)
+    a.line(GILT,2,(117,104),(117,107))
+    a.disc(117,112,2,MILK)
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
-             (rime, INDIGO, POP), (grove, INDIGO, SEA), (fox, WINE, HONEY)]
-    art = Image.new("RGB", (W*3, H*3))
+             (rime, INDIGO, POP), (grove, INDIGO, SEA), (fox, WINE, HONEY),
+             (meal, INDIGO, POP), (post, PINE, SEA), (tern, INDIGO, SEA)]
+    art = Image.new("RGB", (W*3, H*4))
     for i, (carve, top, bottom) in enumerate(pages):
         page = Print(i, top, bottom)
         carve(page)

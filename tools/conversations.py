@@ -9,12 +9,12 @@ from routines import check, unique
 # ID 1..16 mirrors the original quilt bit, even if the quilt is rearranged.
 SPEAKERS = ("PIP", "TRADER", "INNKEEPER", "KEEPER", "SMITH", "HEALER",
             "SAGE", "SHEPHERD", "GUARD", "STRANGER", "AMA", "ORLA", "NIM",
-            "YARA", "EDA", "JORY", "RIME", "WICK")
+            "YARA", "EDA", "JORY", "RIME", "WICK", "BESS", "KIT")
 EVIDENCE = {
     "MADE_PIPES", "ANYTIME", "SAW_SLEDGE", "CRADLE_POST", "RIVER_GANNET", "RIVER_OSIER",
     "WORE_WOOL", "READ_REGISTER", "IVI_SUNRISE", "AT_WINDOW", "FOUND_REED",
     "FEN_SUNRISE", "PRESENTED_KNOT", "READ_WEDDING", "RETURNED_FIRE",
-    "GAVE_PICTURE", "HEARD_CHORD", "SECOND_FIRE"
+    "GAVE_PICTURE", "HEARD_CHORD", "SECOND_FIRE", "RETURNED_TERN"
 }
 
 

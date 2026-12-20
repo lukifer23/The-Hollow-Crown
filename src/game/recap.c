@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "conversations.h"
 
 // The book files memories by subject. Nothing infers the order in which
 // two independent stories happened, or adds a new save flag for reading.
@@ -12,9 +13,12 @@ enum Plate {
     DRAGON_POST,
     DOORS,
     FOX_MAIL,
+    FIRST_MEAL,
+    THE_LOAD,
+    WAYLIGHT,
     PLATES
 };
-_Static_assert(PLATES == 9, "The printer lays out three rows of three plates");
+_Static_assert(PLATES == 12, "The printer lays out four rows of three plates");
 
 static unsigned witnessed(const Save *p) {
     unsigned pages = 1u << SUNRISE;
@@ -34,6 +38,12 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << DOORS;
     if (p->petals || p->skyInk)
         pages |= 1u << FOX_MAIL;
+    if (p->breakfast)
+        pages |= 1u << FIRST_MEAL;
+    if (p->line)
+        pages |= 1u << THE_LOAD;
+    if (p->lamps)
+        pages |= 1u << WAYLIGHT;
     return pages;
 }
 
@@ -258,9 +268,71 @@ static StoryCard post(const Save *p) {
                        "If a letter can wait three hundred years, can I still answer?"};
 }
 
+static StoryCard meal(const Save *p) {
+    return (StoryCard){FIRST_MEAL, Q_TABLE, "A seat for Pip",
+                       "Pip used a ladle to tune the pipes. A new bowl from Talla and a very short "
+                       "apology put the four of us round a table at the Kettle.",
+                       p->breakfast == TABLE_DOOR
+                           ? "Can you see the little door we stamped into the brass?"
+                           : "Where has the duck on Marn's ladle been swimming today?"};
+}
+
+static StoryCard letter(const Save *p) {
+    StoryCard page = {THE_LOAD, Q_CABLE, "The last load",
+                      "A wire runs across Bellcut. Light on one side. A brake on the other. Who "
+                      "sent their letters straight over the valley?",
+                      "Can the three painted pipes tell us where the post went?"};
+    if (knowsTheShoes(p)) {
+        page.title = "Two school shoes";
+        page.memory = "Bess wrote the letter. Her father walked to the salt gate to find her, "
+                      "shoes round his neck. They made a home above the loft.";
+        page.question = "He found her. Who else was missing from the palace books?";
+    } else if (rescuedBirds(p)) {
+        page.memory = "Bess got two fire-tern chicks out of the load. She carried them up her "
+                      "sleeves so nobody would hear their cries.";
+        page.question = "Did her father ever find her?";
+    } else if (metWriter(p)) {
+        page.memory = "Bess recognised the writing and a little bit of jam. The child who hid in "
+                      "the last load grew up to make lamps in Saltwake.";
+        page.question = "What made Bess climb back inside?";
+    } else if (p->line & WIRE_LETTER) {
+        page.memory = "A child wrote to Dad from the wire. 'They wrote EMPTY on the last load.' "
+                      "The load rang when the child sneezed.";
+        page.question = "Who makes lamps south of the salt gate? Would they know the address?";
+    } else if (wireReady(p)) {
+        page.memory = "Light on both hills. The copper post is ready to cross the valley again.";
+        page.question = "What keeps sliding under the floorboards?";
+    } else if ((p->line & GLASS_WORDS) == GLASS_WORDS) {
+        page.question = "Rain, star, home. What happens if we light the signal at the wick house?";
+    }
+    return page;
+}
+
+static StoryCard coast(const Save *p) {
+    StoryCard page = {WAYLIGHT, Q_TERN, "A road in fog",
+                      "Someone left a bird to watch a lamp on the salt steps. On foggy days even "
+                      "the salt runners lose the road.",
+                      "Who is waiting across from the toll bowl?"};
+    if (p->lamps >= TERN_SENT) {
+        page.memory = "Brass the fire-tern carries a spark from one nest to the next. I ring the "
+                      "low bell and he sings the high note.";
+        page.question = "Can we take the light all the way back to town?";
+    }
+    if (p->lamps >= LOFT_LIT) {
+        page.memory = "Three lamps burn between the toll and the harbor. A salt cart can get "
+                      "through in fog. Brass is home.";
+        page.question = p->lamps < LAMPS_KEPT ? "The lamp maker left a message. Where's Bess?"
+                        : p->teaSet
+                            ? "Do you remember what we painted on the cups at the loft?"
+                            : "The little bird lamp is ours. Who else visits the loft at midday?";
+    }
+    return page;
+}
+
 StoryCard storyCard(const Save *p, int row) {
-    static StoryCard (*const compose[])(const Save *) = {
-        sunrise, chimes, towpath, millRecord, pupils, band, flight, doors, post};
+    static StoryCard (*const compose[])(const Save *) = {sunrise, chimes, towpath, millRecord,
+                                                         pupils,  band,   flight,  doors,
+                                                         post,    meal,   letter,  coast};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

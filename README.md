@@ -6,7 +6,21 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.57 · The Way Home**
+**Preview 0.58 · A Light to Follow**
+
+There’s a fire-tern with cold feet halfway down the hill to Saltwake. He can carry a spark, but he needs someone on the ground to ring the bell. Find him opposite the toll bowl. [Walk with Brass](docs/TRAVELERS_GUIDE.md#a-light-to-follow) on your very first morning or bring the letter you found on the copper post.
+
+| Brass hears the low bell | The last stretch of the salt road |
+|---|---|
+| ![The fire-tern on the kite lamp](docs/shots/highNote.png) | ![Brass spreads his wings on the last lamp](docs/shots/plume.png) |
+
+Bess cuts glass for the lamps. Kit hauls salt up the steps. At midday they put down their tools for a cup of tea. Drop by the lantern loft, listen to them argue about the weather and paint something to take home. Look for new memories in **Start → Y** and two new voices in Pip’s quilt.
+
+| Tea at the loft | Story so far |
+|---|---|
+| ![Kit offers Bess and the traveler a little piece of sky](docs/shots/littleCloud.png) | ![A fire-tern on the road in fog](docs/shots/coastPrint.png) |
+
+## The Way Home
 
 Found a quiet spot you want to visit again? Leave a flag there. Each traveler can keep four favorite places. See the [waypoint guide](docs/TRAVELERS_GUIDE.md#my-flags).
 
@@ -22,7 +36,7 @@ Take the little road east of the sealed gate. Beyond the pass, the white pans of
 
 ![Above the evaporation pools on the first approach to Saltwake](docs/shots/firstBrine.png)
 
-Hearthvale now stretches a kilometre from north to south without a loading gate. This build opens the coast for exploration. Its residents and the next chapter of the letter are still in development.
+Hearthvale now stretches a kilometre from north to south without a loading gate. Follow the fish kite to the salt pans or take the headland route over the hill. The shore houses still have their doors shut.
 
 A copper wire hangs high above the Bellcut. Someone once trusted it with the post. To get it moving again, listen for three voices in a hollow full of pipes.
 
@@ -84,11 +98,11 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.57 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.58 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 23 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 24 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Road That Vanished](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
 * [The Forgotten Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
@@ -110,6 +124,7 @@ On the [original Tekko at 480×360](docs/VALIDATION.md#physical-057) the 0.57 co
 ./build.sh check-routes       # Render all controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
 make check-map                # Probe 65,536 routes with riding clearance
+ROUTE=tern ./build.sh capture  # Full walk with sound and pauses to read
 ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required
 ```

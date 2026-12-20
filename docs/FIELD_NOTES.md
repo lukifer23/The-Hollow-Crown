@@ -6,13 +6,35 @@ Screenshots and notes from earlier previews. Read the traveler’s guide for the
 
 ## The Long Road
 
+**Preview 0.58 · A Light to Follow**
+
+Two travelers bring different stories to the same table. `tern` goes straight to Saltwake, stopping at three chimes. `odyssey` has already helped the people at the Copper Kettle and ridden the mail cradle. Try the second one after reading the letter. Both leave with something to hang by the loom.
+
+![A seat for a returning traveler](shots/mealPrint.png)
+
+<details>
+<summary>The letter and the last journey in 0.58, with spoilers</summary>
+
+| Before the tea runs out | A different story by the second cup |
+|---|---|
+| ![Bess remembers two shoes](shots/walkHome.png) | ![Bess's letter in Story so far](shots/letterPrint.png) |
+| ![The story list on the second journey](shots/allTwentyFour.png) | ![Two cups, a little door and a lamp at home](shots/loomwall.png) |
+
+</details>
+
+Run `ROUTE=tern ./build.sh capture` for a 4 min 22 s controller replay with the game's sound. It includes saves, Continue and pauses to read. The [lamp guide](TRAVELERS_GUIDE.md#a-light-to-follow) gives the directions from Brindlewick.
+
+**Previews 0.56–0.57 · The Salt Reach and The Way Home**
+
+The south road runs all the way from the wedding tree to the salt pans. Reach the striped Daymark on foot, take the high road back or mark a favorite spot and ask for directions from home. The [flag guide](TRAVELERS_GUIDE.md#my-flags) covers all four slots. Run `ROUTE=flags ./build.sh capture` to watch the two-way journey.
+
 **Preview 0.55 · When the Wire Sang**
 
 A brake in the high country, a child's song in the valley and a letter that never reached its reader. You can find all three without meeting anyone in town. The [guide](TRAVELERS_GUIDE.md#when-the-wire-sang) explains which lever does what.
 
 ![Three painted panes on the wick house](shots/address.png)
 
-Run `./build.sh desktop`, `./build.sh trace`, then `ROUTE=line bash tools/record.sh`. The player stops to read, tries the wrong signal, reverses direction, saves in midair and returns for the crossing. The longer `odyssey` route finishes with a Leafwing jump.
+Run `./build.sh desktop`, `./build.sh trace`, then `ROUTE=line bash tools/record.sh`. The player stops to read, tries the wrong signal, reverses direction, saves in midair and returns for the crossing. In 0.55 the longer `odyssey` route finished with a Leafwing jump.
 
 **Preview 0.54 · A Place at the Table**
 

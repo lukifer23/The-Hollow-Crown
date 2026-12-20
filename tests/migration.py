@@ -272,6 +272,12 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<4I', 244, 2, 0x20002, 3), # rain without reeds
               current[:92] + pack('<4I', 244, 32, 0x20002, 17), # brake without wheel
               current[:92] + pack('<6I', 244, 2, 0x20002, 1, 0x20002, 17),
+              current[:92] + pack('<II', 0x20003, 0), # empty lamp record
+              current[:92] + pack('<II', 0x20003, 6), # no Bess
+              current[:92] + pack('<II', 0x20004, 2), # no tea guests
+              current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
+              current[:92] + pack('<II', 0x10013, 5), # no cradle letter
+              current[:92] + pack('<II', 0x10014, 17), # no return trip
               current[:92] + pack('<II', 65538, 17), # Vico needs the letter
               current[:92] + pack('<II', 65537, 2), # question with no introduction
               current[:92] + pack('<II', 65537, 3), # no chimes
@@ -317,12 +323,15 @@ with TemporaryDirectory() as directory:
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',111,21),
                       current[:92]+pack('<II',0x20001,3),
                       current[:92]+pack('<II',0x20002,128),
-                      current[:92]+pack('<II',0x20003,1),
+                      current[:92]+pack('<II',0x20003,7),
+                      current[:92]+pack('<II',0x20004,3),
+                      current[:92]+pack('<II',0x20005,1),
+                      current[:92]+pack('<II',0x50001,4),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
                       current[:92]+pack('<II',0x40005,0x7ff58001),
                       current[:92]+pack('<II',0x40010,6),
-                      current[:92]+pack('<II',111,23),
+                      current[:92]+pack('<II',111,24),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
                       current[:92]+pack('<II',65536+512,1), # unknown speaker
@@ -543,3 +552,17 @@ with TemporaryDirectory() as directory:
     assert bank.read_bytes()==seed and signed(new[:-4])==new and new[16:-4]==seed[16:-4]
     bank.unlink()
     run(directory,"after_flags")
+
+# Actual last card writes from the 6ef62a4 headless routes before Saltwake
+# residents. Verify the absent extension and the old payload byte for byte.
+for route in ("flags", "odyssey"):
+    with TemporaryDirectory() as directory:
+        seed=bytes.fromhex(Path(f"tests/fixtures/{route}-057.hex").read_text())
+        assert signed(seed[:-4])==seed and unpack_from("<I",seed,4)[0]==29
+        bank=Path(directory)/"dawn-0-0.save"
+        bank.write_bytes(seed)
+        run(directory,"before_tern")
+        new=(Path(directory)/"dawn-0-1.save").read_bytes()
+        assert bank.read_bytes()==seed and signed(new[:-4])==new and new[16:-4]==seed[16:-4]
+        bank.unlink()
+        run(directory,"after_tern")

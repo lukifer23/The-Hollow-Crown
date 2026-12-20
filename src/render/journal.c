@@ -8,7 +8,7 @@ int questIcon(int id) {
     static const int symbols[] = {I_BELL,   I_LAMP,  I_BOOK,  I_SHIELD,  I_LEAF, I_PAW,
                                   I_SUN,    I_CROWN, I_SPARK, I_SHIELD,  I_BOOK, I_BOW,
                                   I_PEOPLE, I_LEAF,  I_BLOOM, I_COMPASS, I_BOOK, I_LAMP,
-                                  I_SUN,    I_BLOOM, I_PAW,   I_PEOPLE,  I_LAMP};
+                                  I_SUN,    I_BLOOM, I_PAW,   I_PEOPLE,  I_LAMP, I_SPARK};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -19,7 +19,7 @@ const char *questRegion(int id) {
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
         "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox",
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
-        "Gannet Farm",  "Copper Kettle",   "Bellcut"};
+        "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -103,6 +103,15 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_TERN) {
+        milestones((Entry[]){{"Tern", p->lamps >= TERN_SENT},
+                             {"Reeds", p->lamps >= REEDS_LIT},
+                             {"Kites", p->lamps >= KITES_LIT},
+                             {"Home", p->lamps >= LOFT_LIT}});
+        label(55, 366, 0, MUTED, "%s    /    Y   Read a hint",
+              done                   ? "A lamp from Bess"
+              : p->lamps == LOFT_LIT ? "Find Bess"
+                                     : "A path through the mist");
     } else if (g->row == Q_CABLE) {
         milestones((Entry[]){{"Reeds", (p->line & GLASS_WORDS) == GLASS_WORDS},
                              {"Light", p->line & WIRE_LIGHT},
@@ -283,13 +292,22 @@ static void townBook(const Game *g) {
     label(81,27,1,GOLD,"People of Hearthvale");
     label(515,39,0,CREAM,"%02d:%02d",minute/60,minute%60);
     const int count=townSize(p);
-    for(int i=0;i<count;i++) {
+    int first = g->row < 12 ? 0 : count - 12;
+    if (count > 12)
+        label(411, 39, 0, MUTED, "%d / %d", g->row + 1, count);
+    for (int i = first; i < count && i < first + 12; i++) {
         int id=residentAt(p,i), k=actorIndex(id);
-        int y=76+28*i;
+        int y = 76 + 28 * (i - first);
         Site s=liveSite(g,id);
         bool hot=i==g->row;
         rect(37,y,566,27,hot?SELECTED: i%2?0x202d44:0x1c2940,255);
-        icon(42,y+2,23,id==EDA?I_HAMMER:id==JORY?I_FISH:symbols[id],hot?GOLD:TEAL);
+        icon(42, y + 2, 23,
+             id == EDA    ? I_HAMMER
+             : id == JORY ? I_FISH
+             : id == KIT  ? I_LEAF
+             : id == BESS ? I_LAMP
+                          : symbols[id],
+             hot ? GOLD : TEAL);
         label(76,y+4,0,hot?GOLD:CREAM,"%s",s.name);
         label(304,y+4,0,g->folk[k].moving?GOLD:TEAL,"%s",stationName(g,id));
         label(-565,y+4,0,CREAM,"%.0f m",dist(p->x-s.x,p->z-s.z));

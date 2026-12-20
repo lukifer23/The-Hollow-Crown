@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "memories.h"
 #include "rig.h"
 static float viewSin, viewCos;
 bool inView(float x, float z, float radius) {
@@ -293,6 +294,8 @@ void scene(Game *g) {
         copperLine(g);
         if (eye.z < -365)
             saltAir(g);
+        if (eye.z < -431)
+            ternFlight(g);
         countryLife(g);
         paperBoats(g);
     }
@@ -324,6 +327,13 @@ void scene(Game *g) {
             continue;
         if (g->page == SKATING)
             continue;
+        if (i >= SALT_ROOST && i <= LOFT_BEACON) {
+            saltLantern(g, i, (V){x, y, z});
+            if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+                dist(x - p.x, z - p.z) > 3.4f)
+                diamond(x, y + 3.23f, z, 0xffd543);
+            continue;
+        }
         if (i == PARADE_DRUM || i == BLUE_JUG)
             continue;
         if ((i >= WICK && i <= FOLDING_BENCH) || i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
@@ -377,6 +387,8 @@ void scene(Game *g) {
                 continue;
             float facing =
                 portrait && g->dialog == i ? yaw + PI + .18f : g->folk[actorIndex(i)].facing;
+            if (g->page == TALK && g->stories.mode == SALT_TEA && (i == BESS || i == KIT))
+                facing = (i == BESS ? 1 : -1) * (g->dialog == i ? .67f : 1.09f);
             contact(a, x, z, .54f, .43f, 167);
             villager(g, i, (V){x, y, z}, facing, d);
             stats.actors++;

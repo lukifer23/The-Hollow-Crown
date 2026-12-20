@@ -406,3 +406,41 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
         drawModel(&r, &riverKite);
     }
 }
+
+void fireTern(V foot, const FlightPath *f, float t) {
+    static const Color colors[] = {[HIDE] = 0xeb5628,  [RIDGE] = 0x8b2639,   [BELLY] = 0xffebbb,
+                                   [CREST] = 0xffac16, [SAFFRON] = 0xffde42, [MEMBRANE] = 0x296f83,
+                                   [AMBER] = 0xff7830, [ONYX] = 0x261e3e,    [GLINT] = 0xfff9e1};
+    float lift = f->call > 38 && f->call < 80 ? sinf((f->call - 38) * PI / 42) : 0;
+    float open = fmaxf(f->spread, .86f * lift);
+    float strike = f->call >= 19 && f->call < 43 ? sinf((f->call - 19) * PI / 24) : 0;
+    float bob = cosf(2.74f * t);
+    Rig r;
+    Joint *j = r.pose;
+    paintRig(&r, colors, COUNT(colors));
+    foot.y += .054f * f->spread * cosf(f->beat);
+    rootJoint(j + BODY, foot, f->yaw, 1.14f);
+    rotateJoint(j + BODY, j + BODY, (V){0, .244f, .01f}, -.032f * bob - .131f * f->spread, 0,
+                -f->bank);
+    rotateJoint(j + SKULL, j + BODY, (V){0, .289f, .141f}, .087f * bob + .74f * strike,
+                .26f * (1 - open) * sinf(3.17f * t), .11f * (1 - open) * sinf(t * 1.57f));
+    rotateJoint(j + JAW, j + SKULL, (V){0, .371f, .301f}, f->call > 10 && f->call < 27 ? .364f : 0,
+                0, 0);
+    for (int i = 0; i < 2; i++) {
+        float s = i ? 1 : -1, fold = 1 - open;
+        rotateJoint(j + LEG0 + i, j + BODY, (V){s * .073f, .148f, .051f}, .9f * f->spread, 0, 0);
+        rotateJoint(j + TENDRIL0 + i, j + BODY, (V){s * .059f, .347f, -.283f},
+                    .14f * bob - .29f * fold, s * (.027f + .128f * open), .12f * s * fold);
+        rotateJoint(j + SAIL0 + i, j + BODY, (V){.127f * s, .331f, .086f}, 0, s * 1.15f * fold,
+                    s * ((.55f * lift + .4f * lift * sinf(f->beat)) +
+                         .795f * f->spread * sinf(f->beat) - .35f * fold));
+        rotateJoint(j + TIP0 + i, j + SAIL0 + i, (V){.401f * s, .366f, .107f}, 0, .216f * s * fold,
+                    s * (.38f * open * sinf(f->beat - 1.19f) - .11f * fold));
+    }
+    drawModel(&r, &brassTern);
+    if (f->spread > .02f || (f->call > 18 && f->call < 39)) {
+        V flame = transform(j + SKULL, (V){0, .34, .494});
+        taper(flame.x, flame.y - .065f, flame.z, .027f, .068f, .094f, 5, 0xffae36);
+        taper(flame.x, flame.y + .024f, flame.z, .071f, .008f, .077f, 5, 0xfffb92);
+    }
+}

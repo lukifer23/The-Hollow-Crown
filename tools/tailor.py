@@ -69,7 +69,7 @@ def noses():
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(16):
+    for i in range(18):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -211,6 +211,33 @@ def outfits():
                       (1.479,.253,.134,0,.148),(1.551,.202,.113,0,.094),caps="b")
             m.profile("RIBS",["DEEP","COLLAR","DEEP"],10,(1.13,.259,.214),
                       (1.202,.365,.291),(1.304,.316,.249),(1.362,.221,.191))
+        if i==16:
+            # The lamp maker pins her hair up and lifts a brass guard
+            # above her eyes. The heavy front leather catches hot glass.
+            m.profile("NECK",["HAIR","HAIRLIGHT","HAIR"],11,
+                      (1.65,.278,.226,0,-.106),(1.802,.316,.311,0,-.02),
+                      (1.917,.285,.297,-.04,-.044),(2.007,.184,.214,-.102,-.084),caps="t")
+            m.profile("NECK",["HAIR","TRIM","HAIR","HAIRLIGHT"],9,
+                      (1.876,.124,.128,-.129,-.206),(1.987,.13,.135,-.14,-.223),
+                      (2.02,.148,.148,-.148,-.232),(2.107,.202,.204,-.173,-.237),
+                      (2.203,.081,.085,-.185,-.21),caps="t")
+            m.profile("NECK","LEATHER",11,(1.806,.332,.328),(1.887,.329,.319))
+            m.poly("RIBS","LEATHER",(-.26,.62,.224),(.26,.62,.224),(.193,.981,.201),
+                   (.023,1.238,.189),(-.19,1.239,.18),light=10)
+            m.profile("RIBS",["WOOL","COLLAR"],11,(1.19,.283,.244),
+                      (1.281,.338,.227),(1.35,.184,.168))
+        if i==17:
+            # A salt-crusted hood, soft swept curls and the fin of a
+            # red wind fish tied onto the old rope sling.
+            m.profile("NECK",["HAIR","DEEP","COLLAR","HAIR"],10,
+                      (1.682,.302,.239,0,-.12),(1.738,.32,.304,0,-.042),
+                      (1.784,.328,.313),(1.832,.318,.313),(1.894,.277,.299),caps="t")
+            for s in (-1,1):
+                m.stem("NECK","HAIR",(.23*s,1.846,-.11),(.381*s,1.864,-.237),.118,.019,6,"t")
+            m.profile("RIBS",["IVORY","DEEP","WOOL","TRIM"],11,
+                      (1.061,.241,.224),(1.198,.391,.239),(1.252,.374,.238),
+                      (1.318,.322,.227),(1.367,.241,.222))
+            m.stem("RIBS","IVORY",(-.231,1.288,.143),(.24,.758,.227),.037,.066,5)
         yield m
 
 

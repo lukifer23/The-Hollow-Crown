@@ -22,6 +22,10 @@ enum { MAX_JOINTS = 32, MAX_PAINTS = 32 };
 typedef struct {
     Joint pose[MAX_JOINTS];
     Color palette[MAX_PAINTS][16];
+#ifndef TEKKO
+    // A face can be in bounds but outside the dyes supplied for its costume.
+    uint32_t paints;
+#endif
 } Rig;
 
 static inline V addV(V a, V b) {
@@ -59,6 +63,7 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
              float graze, Point grade, HartSpring spring);
 void wildModel(int kind, V origin, float yaw, float time, float phase, float pace, float size,
                Point grade);
+void fireTern(V foot, const FlightPath *f, float t);
 void drake(V origin, float angle, float time, float size, float flight, float call);
 void hare(V origin, float angle, float time, float size, float phase, float hop);
 void rook(const Enemy *e, V pos, float time);

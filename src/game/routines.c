@@ -1,4 +1,4 @@
-#include "game.h"
+#include "conversations.h"
 
 // The first ten sites are also Brindlewick's actor indices. Locations in
 // the schedule are static. Each simulation owns its residents' progress.
@@ -8,6 +8,7 @@ typedef struct {
     float yaw;
     const char *caption;
     bool moving, home;
+    unsigned char activity;
 } Stop;
 typedef struct {
     int start, count;
@@ -19,7 +20,7 @@ const char *stationName(const Game *g, int id) {
         [KEEPER] = "By the bell",   [INNKEEPER] = "The Copper Kettle",
         [SAGE] = "Clockmaker hill", [HEALER] = "Pear tree yard",
         [TRADER] = "Market cross",  [STRANGER] = "Veil's hollow"};
-    if (id == EDA || id == JORY)
+    if (id == EDA || id == JORY || id == BESS || id == KIT)
         return g->folk[actorIndex(id)].station;
     if ((unsigned)id > STRANGER)
         return NULL;
@@ -118,6 +119,7 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
     n->station = stop->moving ? "On the move" : stop->caption;
     n->heading = stop->home ? direction : stop->yaw;
     n->away = !stop->home;
+    n->activity = stop->activity;
     if (remote) {
         n->facing = n->heading;
         n->nearby = false;
@@ -133,12 +135,10 @@ const Task *findResident(int id) {
                                   {0, SAGE, "Find Una"},       {0, GUARD, "Find Fen"},
                                   {0, HEALER, "Find Ivi"},     {0, STRANGER, "Find Veil"}};
     _Static_assert(COUNT(visits) == STRANGER + 1, "Add a name for each villager");
-    static const Task remote[] = {{0, AMA, "Find Ama"},
-                                  {0, ORLA, "Find Orla"},
-                                  {0, NIM, "Find Nim"},
-                                  {0, YARA, "Find Yara"},
-                                  {0, EDA, "Find Eda"},
-                                  {0, JORY, "Find Jory"}};
+    static const Task remote[] = {{0, AMA, "Find Ama"},   {0, ORLA, "Find Orla"},
+                                  {0, NIM, "Find Nim"},   {0, YARA, "Find Yara"},
+                                  {0, EDA, "Find Eda"},   {0, JORY, "Find Jory"},
+                                  {0, BESS, "Find Bess"}, {0, KIT, "Find Kit"}};
     for (int i = 0; i < COUNT(remote); i++)
         if (remote[i].site == id)
             return remote + i;
@@ -156,11 +156,13 @@ static int villageCount(const Save *p) {
 // Map rows are not site IDs. Veil's hidden row can appear between
 // visits to the same field worker. The pin keeps the original site.
 int townSize(const Save *p) {
-    return villageCount(p) + 2;
+    return villageCount(p) + 2 + metBefore(p, BESS) + metBefore(p, KIT);
 }
 int residentAt(const Save *p, int row) {
     int n = villageCount(p);
-    return row < n ? row : row == n ? EDA : JORY;
+    if (row < n + 2)
+        return row < n ? row : row == n ? EDA : JORY;
+    return row == n + 2 && metBefore(p, BESS) ? BESS : KIT;
 }
 int residentRow(const Save *p, int site) {
     for (int i = 0; i < townSize(p); ++i)

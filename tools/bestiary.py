@@ -1,6 +1,7 @@
 """Original bind-space creatures of Hearthvale. +Z is the nose."""
 from math import cos, sin, tau
 from sculpt import Mesh, export, barrel
+from tern import tern
 from flock import lamb, kite, curls
 from stag import hart, saddle, wedding, throw
 from guardians import keeper, hound, imp, moth
@@ -137,4 +138,4 @@ def collar():
 
 
 if __name__=="__main__":
-    export("bestiary.h",[cinder(),reed(),collar(),hound(),*keeper(),imp(),moth(),hart(),saddle(),wedding(),throw(),lamb(),curls(),kite()])
+    export("bestiary.h",[cinder(),reed(),collar(),hound(),*keeper(),imp(),moth(),hart(),saddle(),wedding(),throw(),lamb(),curls(),kite(),tern()])

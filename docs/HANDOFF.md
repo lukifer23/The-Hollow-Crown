@@ -1,4 +1,4 @@
-# The Long Road · 0.57
+# The Long Road · 0.58
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,13 +6,15 @@ The original Tekko has [0.57](VALIDATION.md#physical-057) and a second has the 0
 
 ## Current build
 
-0.57 adds [My flags](TRAVELERS_GUIDE.md#my-flags). Try `flags` for the first walk from town to Saltwake and back, `flagarch` in the simulation for a side trip, and `make check-map` for the large mounted search sample. Format 29 now has [personal map records](ARCHITECTURE.md#personal-waypoints). Keep the handheld free while its owner is playing. Next, give the lamp loft someone to come back to. Read [the writer's notes](NARRATIVE.md) and check either order of visiting the coast and riding the copper post.
+0.58 adds [A Light to Follow](TRAVELERS_GUIDE.md#a-light-to-follow). Try `tern` on a new slot, `line` for the letter and `odyssey` for all 24 stories including the same journey after reading the post. Bess and Kit meet at the lantern loft at midday. Keep the two origin stories, independent cup choice and three permanent lights distinct. See [the salt steps](ARCHITECTURE.md#the-salt-steps). Next, revisit the Brindlewick cottage with both gifts and the ladle. Make their positions editable with the controller. Protect the older household gifts, storage, loom and exits.
 
-0.56 opens [Saltwake](TRAVELERS_GUIDE.md#saltwake), reachable on foot on the first day. The third sheet shares a seam at Z −488 and uses the same pool of 36 close pages plus a ring of 24 rows of distant scenery. See [the streaming and save notes](ARCHITECTURE.md#the-salt-reach). The `saltwake` route covers both passes and a save before recording any landmarks. No new characters at the coast yet.
+0.57 adds [My flags](TRAVELERS_GUIDE.md#my-flags). Try `flags` for the first walk from town to Saltwake and back, `flagarch` in the simulation for a side trip, and `make check-map` for the large mounted search sample. Format 29 now has [personal map records](ARCHITECTURE.md#personal-waypoints). Keep the handheld free while its owner is playing.
+
+0.56 opens [Saltwake](TRAVELERS_GUIDE.md#saltwake), reachable on foot on the first day. The third sheet shares a seam at Z −488 and uses the same pool of 36 close pages plus a ring of 24 rows of distant scenery. See [the streaming and save notes](ARCHITECTURE.md#the-salt-reach). The `saltwake` route covers both passes and a save before recording any landmarks. The coast first opened for walking in that version.
 
 0.55 adds [When the Wire Sang](TRAVELERS_GUIDE.md#when-the-wire-sang). The three stations and post cradle are open to every traveler. Only the journal, pieces of the address, solved machinery and letter persist. Save on the wire and Continue at the departure dock. See [Copper post](ARCHITECTURE.md#copper-post). Vico can explain the fare. Ask Pip and then Talla about the stain before showing her the letter. Two 0.54 saves preserve all earlier answers. No further handheld changes during the owner's playtest.
 
-0.54 adds [A Place at the Table](TRAVELERS_GUIDE.md#a-place-at-the-table). The new Questions menu uses a [compiled conversation book](CONTENT.md#conversation-book) and [format 29](ARCHITECTURE.md#conversation-records). Six 0.53 fixtures include the road before the sledge, both water choices, all 21 earlier quests and the cottage. The 22nd story can begin with Pip or Marn. The compass now checks for a person standing in its path. The first handheld still runs 0.53.1.
+0.54 adds [A Place at the Table](TRAVELERS_GUIDE.md#a-place-at-the-table). The new Questions menu uses a [compiled conversation book](CONTENT.md#conversation-book) and [format 29](ARCHITECTURE.md#conversation-records). Six 0.53 fixtures include the road before the sledge, both water choices, all 21 earlier quests and the cottage. The 22nd story can begin with Pip or Marn. The compass now checks for a person standing in its path. The first handheld remained at 0.53.1 through that update.
 
 0.53.1 prepares every ground painting during startup. Check the load log for `mask 3`. Compare frame 41 in Pasture, 54 in Bellcut and 159 in Long Road to the earlier physical traces. The ridge test now covers nine rays per box and the full-view comparison includes 24 southern views.
 

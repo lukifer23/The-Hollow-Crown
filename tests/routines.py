@@ -11,6 +11,7 @@ from routines import compile_routines, unique
 source = json.loads(Path("content/brindlewick.json").read_text(), object_pairs_hook=unique)
 assert compile_routines(source) == Path("build/routines.inc").read_text()
 for invalid in (
+    lambda d: d["days"][-1]["departures"][3].__setitem__(0,"12:29"),
     lambda d: d["days"].append(d["days"][0]),
     lambda d: d.update(schema=2),
     lambda d: d["days"][0].update(site="GHOST"),
@@ -38,4 +39,4 @@ except ValueError:
     pass
 else:
     raise AssertionError("Duplicate keys were accepted")
-print("PASS Brindlewick itinerary compilation and 12 rejected inputs")
+print("PASS Brindlewick itinerary compilation and 13 rejected inputs")

@@ -38,6 +38,16 @@ RESTS = {"homestead": {
     "ferryman": 6, "allAboard": 6, "silverRiver": 5, "sunCatcher": 5,
     "twoChoices": 4, "wheelRim": 3, "schoolNight": 3, "westRanks": 4, "thanks": 6, "pocket": 5,
     "westernCoat": 3, "westThread": 3, "westAlbum": 4
+}, "saltwake": {
+    "thumbprint": 5, "rungs": 5, "west": 4, "sunDried": 5, "addresses": 5,
+    "theOldLamp": 5, "mended": 5, "twoBells": 5, "theSeat": 5,
+    "wholeCoast": 4, "theCut": 2, "theNorth": 3, "dayPin": 4
+}, "tern": {
+    "brassTag": 6, "followBird": 5, "lampMaker": 6, "noSpoiler": 2,
+    "rainbow": 6, "runnerPatch": 3, "saltRunner": 5, "fullSack": 4,
+    "kitBoots": 4, "visitLoft": 4, "loftWait": 4, "littleCloud": 4,
+    "saltSteps": 5, "theLeap": 5, "noHands": 5, "shelfPaint": 2,
+    "extraPoint": 3, "teaTime": 3, "coastPrint": 5
 }, "naturalist": {
     "gannet": 4, "meridian": 4, "blueRail": 4, "gooseBook": 6, "ibexBook": 6,
     "owlBook": 6, "pearTree": 6, "crumbs": 5, "paperGoose": 5, "paperOwl": 5,

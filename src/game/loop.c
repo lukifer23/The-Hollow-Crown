@@ -57,6 +57,7 @@ void resume(Game *g, Save p) {
     placeWildlife(g);
     walkHart(g, true);
     tendFlock(g,true);
+    tendTern(g, true);
     updateNeighbors(g, true);
     g->target = nearest(g);
     follow(g);
@@ -186,6 +187,11 @@ static void menu(Game *g, Cmd c) {
         openContents(g);
         return;
     }
+    if (g->page == TALK &&
+        (g->stories.mode == SALT_TEA || ((h & Y) && !(h & B) && canTakeTea(g)))) {
+        teaInput(g, h);
+        return;
+    }
     if (g->page==TALK && g->stories.mode>=TABLE_INVITE) {
         tableInput(g,h);
         return;
@@ -209,6 +215,10 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == WAYSIDE && (h & Y) && !(h & B) && g->inspected == BARGE) {
         rubKeel(g);
+        return;
+    }
+    if (g->page == WAYSIDE && (h & Y) && !(h & B) && g->inspected == LAMP_LOFT) {
+        waitForTea(g);
         return;
     }
     if (g->page == WAYSIDE && (h & Y) && !(h & B) && windowSeat(&g->p, g->inspected)) {
@@ -587,6 +597,7 @@ void step(Game *g, Cmd c) {
     travel(g, c);
     walkHart(g, false);
     tendFlock(g,false);
+    tendTern(g, false);
     reachFlag(g);
     if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
         g->pin=0;

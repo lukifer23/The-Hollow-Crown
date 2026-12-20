@@ -41,7 +41,7 @@ static int riverShelf(const Save *p) {
 }
 int journalCount(const Save *p) {
     return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p) +
-           (p->line != 0);
+           (p->line != 0) + (p->lamps != 0);
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
@@ -63,7 +63,12 @@ int journalId(const Save *p,int row) {
             return Q_TABLE;
         ++n;
     }
-    return row == n && p->line ? Q_CABLE : -1;
+    if (p->line) {
+        if (row == n)
+            return Q_CABLE;
+        ++n;
+    }
+    return row == n && p->lamps ? Q_TERN : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
@@ -87,6 +92,9 @@ const char *loosePage(const Save *p) {
             if (!p->line)
                 return "A copper shaving. 'Follow the deep tracks south from the wedding tree. Try "
                        "Y at the west windlass.'";
+            if (!p->lamps)
+                return "A gold feather. 'On the steps south of the salt gate, a bird still waits "
+                       "by the toll bowl. Give his bell a ring.'";
             return NULL;
         }
         if (schoolKnown(p))

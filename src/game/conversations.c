@@ -21,7 +21,8 @@ enum {
     RETURNED_FIRE,
     GAVE_PICTURE,
     HEARD_CHORD,
-    SECOND_FIRE
+    SECOND_FIRE,
+    RETURNED_TERN
 };
 typedef struct {
     int key, evidence, required[2];
@@ -109,12 +110,23 @@ static bool available(const Save *p, const Topic *t) {
         return p->skyInk;
     case HEARD_CHORD:
         return p->melody == VERSES;
+    case RETURNED_TERN:
+        return p->lamps >= LOFT_LIT;
     case SECOND_FIRE:
         return p->secondFire;
     }
     return false;
 }
 
+bool knowsTheShoes(const Save *p) {
+    return told(p, TOPIC_BESS_DAD);
+}
+bool rescuedBirds(const Save *p) {
+    return told(p, TOPIC_BESS_CHILD);
+}
+bool metWriter(const Save *p) {
+    return told(p, TOPIC_BESS_POST);
+}
 bool tableKnown(const Save *p) {
     return told(p, TOPIC_MARN_HANDLE) || told(p, TOPIC_PIP_NOTE);
 }
@@ -167,7 +179,14 @@ int questionCount(const Game *g) {
 }
 Question questionAt(const Game *g, int row) {
     const Topic *t = question(g, row, NULL);
-    return t ? (Question){t->ask, told(&g->p, t->key)} : (Question){0};
+    if (!t)
+        return (Question){0};
+    const char *ask = t->ask;
+    if (t->key == TOPIC_TALLA_ECHO && metWriter(&g->p))
+        ask = "The child made it. I met the writer.";
+    if (t->key == TOPIC_KIT_RUN && g->p.lamps >= LOFT_LIT)
+        ask = "Can you see the new lights?";
+    return (Question){ask, told(&g->p, t->key)};
 }
 
 void askAround(Game *g, int site) {
@@ -224,8 +243,24 @@ void converse(Game *g, unsigned h) {
             leadQuest(g, Q_TABLE);
         g->save = 1;
         g->sound = CHIME;
-    } else if (t->key == TOPIC_PIP_NOTE || t->key == TOPIC_MARN_HANDLE ||
-               t->key == TOPIC_TALLA_BOWL || t->key == TOPIC_MARN_PLACE) {
+        if (t->key == TOPIC_KIT_RUN || t->key == TOPIC_BESS_WINGS)
+            askForLight(g);
+    }
+    if (t->key == TOPIC_TALLA_ECHO && metWriter(p)) {
+        line = first ? "Alive? Good. A hammer on that rim would go right through your teeth. Let's "
+                       "keep the name out of the books a little longer."
+                     : "I'm glad you found each other. No names. Somebody went to a lot of trouble "
+                       "to hide that passenger.";
+    } else if ((t->key == TOPIC_KIT_RUN || t->key == TOPIC_BESS_WINGS) && p->lamps >= TERN_SENT) {
+        line = p->lamps >= LOFT_LIT
+                   ? (g->dialog == BESS ? "Brass can teach the little ones now. Last time I had a "
+                                          "whole family of fire-terns there was a spark in my soup."
+                                        : "If the fog comes in I'll still see three pools of gold. "
+                                          "Makes me want to step very carefully.")
+                   : "Find the last lamp you lit. If you've gone ahead, ring the next bell and "
+                     "give him a moment. Fire-terns hear for miles.";
+    } else if (!first && (t->key == TOPIC_PIP_NOTE || t->key == TOPIC_MARN_HANDLE ||
+                          t->key == TOPIC_TALLA_BOWL || t->key == TOPIC_MARN_PLACE)) {
         const char *news = rememberLadle(p, g->dialog);
         if (news)
             line = news;

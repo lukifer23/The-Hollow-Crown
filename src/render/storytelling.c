@@ -15,7 +15,8 @@ static const Manner lines[] = {
     [HEALER] = {PROMISE, 0, 48, -.081f},        [STRANGER] = {FINGER_POINT, 1, 81, .057f},
     [AMA] = {OPEN_HAND, 1, 13, -.117f},         [ORLA] = {SPECTACLES, 1, 34, .109f},
     [NIM] = {PROMISE, 1, 49, -.058f},           [YARA] = {FINGER_POINT, 1, 44, -.117f},
-    [EDA] = {OPEN_HAND, 0, 45, .08f},           [JORY] = {FINGER_POINT, 1, 55, -.15f}};
+    [EDA] = {OPEN_HAND, 0, 45, .08f},           [JORY] = {FINGER_POINT, 1, 55, -.15f},
+    [BESS] = {PALM_UP, 0, 61, .107f},           [KIT] = {OPEN_HAND, 1, 19, -.17f}};
 
 // A second delivery for the sunrise. Fen finally drops the salute,
 // Pip offers a hand to the cat and Yara waves through the ice.
@@ -28,7 +29,8 @@ static Manner delivery(const Game *g, int role) {
         [HEALER] = {PALM_UP, 1, 41, .095f},     [STRANGER] = {PROMISE, 1, 83, .086f},
         [AMA] = {FINGER_POINT, 1, 43, .109f},   [ORLA] = {OPEN_HAND, 0, 55, -.122f},
         [NIM] = {FINGER_POINT, 1, 62, .083f},   [YARA] = {OPEN_HAND, 0, 94, -.08f},
-        [EDA] = {PALM_UP, 1, 56, -.12f},        [JORY] = {PROMISE, 0, 69, .09f}};
+        [EDA] = {PALM_UP, 1, 56, -.12f},        [JORY] = {PROMISE, 0, 69, .09f},
+        [BESS] = {PROMISE, 1, 29, -.068f},      [KIT] = {FINGER_POINT, 0, 17, -.136f}};
     if (g->stories.mode == AT_TABLE) {
         if (role == PIP && !g->p.breakfast && g->stories.course == 1)
             return (Manner){PROMISE, 1, 12, -.066f};

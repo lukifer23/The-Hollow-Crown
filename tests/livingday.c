@@ -261,8 +261,9 @@ void itineraryChecks(void) {
             walks |= 1 << i;
         }
     }
-    assert(walks == ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH) |
-                     (1 << actorIndex(EDA)) | (1 << actorIndex(JORY))));
+    assert(walks ==
+           ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH) | (1 << actorIndex(EDA)) |
+            (1 << actorIndex(JORY)) | (1 << actorIndex(BESS)) | (1 << actorIndex(KIT))));
     assert(!sim.p.clock && sim.p.sunrises == 1);
     for (int i = 0; i <= STRANGER; i++)
         assert(onDuty(&sim, i));

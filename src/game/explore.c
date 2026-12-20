@@ -39,7 +39,8 @@ int nearbyPlace(const Game *g) {
 // A stationary worker can overlap the only easy approach to a clue.
 // Offer the same interaction during the greeting, with exactly the same reach.
 int sharedPlace(const Game *g) {
-    if (g->page != TALK || g->stories.mode || (g->dialog != EDA && g->dialog != JORY))
+    if (g->page != TALK || g->stories.mode ||
+        (g->dialog != EDA && g->dialog != JORY && g->dialog != BESS && g->dialog != KIT))
         return -1;
     return nearbyPlace(g);
 }

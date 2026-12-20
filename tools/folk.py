@@ -314,8 +314,43 @@ def jory(m):
     badge(m,CHEST,0,.991,.222,.083,"TRIM")
 
 
+def bess(m):
+    for s in (-1,1):
+        sideburn(m,s,True)
+        x=.124*s
+        # Paired lenses, copper rims and the reflected furnace.
+        m.stem(NECK,"BRASS",(x,1.85,.259),(x,1.85,.34),.122,.112,10,"t")
+        m.stem(NECK,"GEM",(x,1.85,.341),(x,1.85,.361),.092,.082,10,"t")
+        bobbin(m,NECK,x-.025,1.887,.363,.021,"IVORY")
+        bobbin(m,NECK,.235*s,1.43,.127,.047,"TRIM")
+        m.stem(NECK,"TRIM",(s*.245,1.417,.125),(s*.264,1.322,.137),.011,.031,5,"t")
+    m.stem(NECK,"BRASS",(-.04,1.852,.331),(.04,1.852,.331),.019,.019,4)
+    m.stem(NECK,"HAIRLIGHT",(-.258,1.811,.18),(-.126,1.671,.244),.049,.005,6)
+    for i in range(3):
+        x=-.141+.11*i
+        m.stem(CHEST,"BRASS",(x,.719,.246),(x-.05,1.052,.25),.02,.013,5,"t")
+        bobbin(m,CHEST,x-.05,1.045,.25,.039,("GEM","IVORY","LIP")[i])
+    m.stem(CHEST,"POUCH",(-.229,.83,.262),(.179,.83,.262),.065,.071,6,"bt")
+
+
+def kit(m):
+    for s in (-1,1):
+        sideburn(m,s)
+    for i in range(5):
+        x=(i-2)*.114
+        y=1.88-.315*x*x
+        m.profile(NECK,["HAIR","HAIRLIGHT","HAIR"],6,(y-.04,.1,.123,x,.136),
+                  (y+.06,.14,.159,x,.133),(y+.155,.108,.124,x+.06,.085),
+                  (y+.155,.023,.038,x+.193,-.113),caps="bt")
+    m.stem(NECK,"TRIM",(-.26,1.871,.18),(-.328,2.044,.27),.057,.009,4,"t")
+    for i in range(5):
+        bobbin(m,CHEST,.033*i-.107,1.138-.037*i,.238,.026,"TRIM")
+    badge(m,CHEST,-.118,1.18,.243,.089,"GEM")
+    m.poly(CHEST,"COLLAR",(.115,1.241,.213),(.311,1.081,.207),(.192,.954,.221),light=12)
+
+
 def details():
-    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory)):
+    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit)):
         m=Mesh("detail"+str(i))
         make(m)
         yield m

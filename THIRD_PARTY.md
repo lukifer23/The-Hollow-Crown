@@ -41,3 +41,5 @@ Dawnforge code, characters, world, score and art are original to this project. N
 The Salt Reach uses original C geometry for the limewashed houses, striped Daymark, wind fish, terns and tide fittings. Its terrain pigments and chart are generated from the authored roads and relief with the existing offline Pillow tools. No outside models, audio or texture licenses were added.
 
 The waypoint pennants, cursor, map controls and revised survey painting in 0.57 are original. The Saltwake format 29 fixture was generated with a disposable character in the 9530fa5 controller route. Images in the waypoint guide are captures of this game.
+
+Brass, the salt lamps and the tea conversation are original work for 0.58. The fire-tern model comes from `tools/tern.py`. Bess and Kit use `tools/tailor.py` and `tools/folk.py`. Three more relief prints in `tools/chapters.py` illustrate the breakfast, the post and the lamp road. The two 0.57 fixtures are from disposable flags and Odyssey characters made with 6ef62a4.
