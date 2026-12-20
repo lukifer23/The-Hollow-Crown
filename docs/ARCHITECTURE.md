@@ -44,11 +44,17 @@ Each road is a pair of sites with an inward normal at each end. When the world i
 
 On Mirror Lake the board has nine rows of nine cells. The save contains the last complete stop and three light bits. The skater moves on a rendering copy of the traveler. Hints search a fixed queue of up to 648 position and light combinations on demand. Pending exit waits for the glide to land. Restarts return to the pier without dropping collected suns.
 
+## Steps and turns
+
+The simulation measures horizontal displacement after sliding. Travel distance drives a shared cycle in src/game/footwork.c. The stance phase becomes shorter as the traveler speeds up or moves sideways. The trailing foot gathers underneath the hip on a sidestep. Local ankle goals have a bounded catch-up distance on a reversal. These are transient pose targets. They never pull the player through collision. A pair of damped springs carries the motion into loose hair, cloak and hems.
+
 ## Encounters
 
 Encounter definitions bind rewards and permanent victory bits to species and spawn points. Nearby creatures patrol, notice, approach a last known position, wind up and recover or return to their territory. The navigator floods at most 264 local cells per search, with one search per fixed step. Only the next waypoint survives the search. The melee arc follows the attacker until the aim locks. Missiles travel through the world at a fixed speed and use the same obstruction test as the glasswing warning. A ring may touch the player only once per wave. A well-timed guard stuns an attacker. Sixteen missile and twelve impact slots bound activity.
 
 The move table in src/game/techniques.c owns duration, release and hit windows at 60 Hz. The sword samples a changing arc against clear space with a per-swing mask. Attacks can be chained by holding or with a press in the last twelve ticks of recovery. Dodge keeps the requested direction for seven ticks and can interrupt recovery once contact is over. A successful timed guard opens a 50-tick counter opportunity. Projectiles sweep four segments out to the held weapon before continuing at flight speed.
+
+Sunwheel is a single grounded L1 + X press with Sunsteel at Blades rank two. Riposte takes precedence. The 44-tick turn costs 32 stamina, sweeps from tick 11 through 27 and permits a defensive exit at tick 35. The traveler, blade trail, projected wrist, damaging arc and spark interception sample the same turn curve. Its angular change stays out of player and camera headings. The shoulder boom makes room for the edge unless Steady camera is on.
 
 The render layer samples hand targets and body weight with monotone cubic interpolation. A two-link solve locates elbows and palms as the shoulders turn. The quiver follows the mantle, the bow tips bend, and the string follows the dominant hand. The move guide shows this same rig and timing on a rendering copy. Only its view and clock change. No practice hit or spell expenditure is committed by this menu.
 
@@ -68,7 +74,7 @@ The simulation checks techniques when the player acts. A missile retains its rel
 
 ## Practice on the High Watch
 
-The Captain uses the regular command, targeting, collision, projectile, contact, guard and recovery code. Her hinge stays fixed, her strikes do zero damage and striking the target reports the damage a real foe would take. The archery test records distance on release. The defense test remembers a timely dodge out of the incoming arc. Training grants a skill increase only on the first completion of each lesson. A timed attempt has separate temporary marks and needs a successful riposte. Exiting or reloading cancels the attempt. Quest completion and the reward derive from the permanent four-bit mask.
+The Captain uses the regular command, targeting, collision, projectile, contact, guard and recovery code. Her hinge stays fixed, her strikes do zero damage and striking the target reports the damage a real foe would take. The archery test records distance on release. The defense test remembers a timely dodge out of the incoming arc. Each ordinary lesson trains its skill once. Completing a rematch brings Blades to at least rank two, including on older profiles. A timed attempt has separate temporary marks and needs a successful riposte. Exiting or reloading cancels the attempt. Quest completion and the reward derive from the permanent four-bit mask.
 
 The practice roof uses the bounded interior mesh buffer with outdoor sky and light. The move guide shares the inlay and rail code at a smaller scale. The clock is omitted when between the shoulder camera and the traveler. Captain Clack uses two indexed body meshes and eleven joints.
 

@@ -175,8 +175,16 @@ void updateCamera(Game *g, bool snap) {
     // Trace a short boom from the shoulder, letting low objects pass below
     // the lens. Pull in immediately and ease back after clearing the wall.
     float wanted = p->riding ? 5.85f : 4.45f - aim * 1.57f;
+    float turnRoom = 0;
+    if (!g->opt.steady && g->attack && g->fight.action.form == SUNWHEEL) {
+        float t = forms[SUNWHEEL].duration - g->attack;
+        turnRoom = clamp(t / 16, 0, 1) * clamp((WHEEL_LAND - t) / 12, 0, 1);
+        turnRoom = turnRoom * turnRoom * (3 - 2 * turnRoom);
+        wanted += turnRoom * .711f;
+    }
     float slope = tanf(view->pitch);
     float shoulder = .115f + .163f * view->lift + .248f * aim;
+    shoulder *= 1 - .657f * turnRoom;
     float oblique = p->yaw - view->orbit;
     s = sinf(oblique);
     c = cosf(oblique);
@@ -204,12 +212,6 @@ void updateCamera(Game *g, bool snap) {
     view->y = fmaxf(bottom, focus + slope * target);
 }
 
-// Distance travelled in one complete left-right cycle. At full speed
-// lengthen the stride instead of playing a walk at twice its tempo.
-float strideDistance(float speed) {
-    return .69f + .297f * clamp(speed, 0, 7.3f);
-}
-
 // A low leap with two push-off ticks and a two-tick catch. Both the
 // displacement and boot placement are evaluated from this curve.
 float evadeDistance(float age) {
@@ -222,7 +224,7 @@ static void jump(Game *g, Cmd c) {
         --g->gait.landing;
     if (g->gait.updraft)
         g->gait.updraft--;
-    if (g->attack && g->fight.action.form == GREAT_TOLL) {
+    if (g->attack && (g->fight.action.form == GREAT_TOLL || g->fight.action.form == SUNWHEEL)) {
         c.hit &= ~Y;
         g->gait.queueJump = 0;
     }
@@ -282,7 +284,8 @@ void travel(Game *g, Cmd c) {
         int age = move->duration - g->attack;
         bool lift =
             g->attackId == MAUL && age < (g->fight.action.form == GREAT_TOLL ? NOTE_CLOSE : 11);
-        if (age >= move->through || lift) {
+        int release = g->fight.action.form == SUNWHEEL ? WHEEL_LAND : move->through;
+        if (age >= release || lift) {
             if (lift)
                 g->cool = 8;
             Handling *h = &g->fight.hand;
@@ -343,6 +346,10 @@ void travel(Game *g, Cmd c) {
         if (age >= NOTE_CLOSE - 3 && age <= forms[GREAT_TOLL].through)
             v = 0;
     }
+    if (g->attack && g->fight.action.form == SUNWHEEL) {
+        int t = forms[SUNWHEEL].duration - g->attack;
+        v *= clamp(fmaxf((6 - t) / 6.f, (t - 31) / 7.f), 0, 1);
+    }
     jump(g, c);
     // Don't keep drifting after the player lets go near a door or ledge.
     float speed = v * magnitude;
@@ -372,10 +379,20 @@ void travel(Game *g, Cmd c) {
     }
     m->push += .26f * (clamp((m->speed - prior) * .55f, -1, 1) - m->push);
     float target = clamp(m->speed * .176f, 0, 1.19f);
-    g->stride += clamp(target - g->stride, -.162f, .178f);
+    if (guard || g->attack)
+        g->stride += clamp(target - g->stride, -.066f, .101f);
+    else
+        g->stride += clamp(target - g->stride, -.162f, .178f);
     float w = g->walk;
-    if (!g->y)
-        g->walk = fmodf(w + len * (p->riding ? 1.46f : 2 * PI / strideDistance(m->speed)), 2 * PI);
+    if (!g->y && len > 0) {
+        float pace = 1.46f;
+        if (!p->riding) {
+            float direction = m->heading - g->face;
+            WalkCycle cycle = walkCycle(m->speed, g->stride, sinf(direction), cosf(direction));
+            pace = 2 * PI / fmaxf(.04f, cycle.distance);
+        }
+        g->walk = fmodf(w + len * pace, 2 * PI);
+    }
     if (!g->sound && !g->y && !dodging && g->moving && ((int)(g->walk / PI) != (int)(w / PI)))
         g->sound = FOOT;
 }

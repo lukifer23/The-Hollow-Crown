@@ -196,7 +196,7 @@ static V lightEdge(const Joint *root, GuardPose a, float distance) {
 }
 static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sharp) {
     const Technique *move = forms + p->form;
-    if (p->age < move->contact || p->age > move->through + 3)
+    if (p->age < move->contact || p->age > move->through + 5)
         return;
     if (p->form == RIPOSTE) {
         V at = transform(root, p->arms.right);
@@ -207,34 +207,53 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
         limb(addV(at, scaleV(root->y, .042f)), end, .038f * glow, .002f, 4, 0xfffeed);
         return;
     }
-    float end = fminf(p->age, move->through + .35f),
-          start = fmaxf(move->contact - 1, p->age - 3.85f);
+    float end = fminf(p->age, move->through + .65f), start = fmaxf(move->contact - 1, p->age - 6.f);
+    float strength = clamp((move->through + 6 - p->age) * .191f, 0, 1);
     Color bright = sharp || p->form == SUNFALL || p->form == SLIPCUT ? 0x70fff5 : 0xffc14a;
-    V inner = {0}, rim = {0}, outer = {0};
+    V inner = {0}, rim = {0}, outer = {0}, streak = {0};
     for (int j = 0; j <= 9; j++) {
         float u = j / 9.f, age = start + (end - start) * u;
         GuardPose a = sampleStrike(p->form, age);
-        if (p->firstPerson)
-            a = closeGrip(p, a);
+        bool wheel = p->form == SUNWHEEL;
+        if (p->firstPerson) {
+            Pose view = *p;
+            view.age = (int)(age + .5f);
+            a = closeGrip(&view, a);
+        } else if (wheel) {
+            // Resample each point in the turn's original frame. Reusing
+            // the current waist would collapse a full circle to a dot.
+            float delta = wheelSpin(age) - wheelSpin(p->age);
+            float x = a.right.x, z = a.right.z, c = cosf(delta), s = sinf(delta);
+            a.right.x = c * x + s * z;
+            a.right.z = c * z - s * x;
+            a.yaw += delta;
+        }
         float r =
-            1.266f + .297f * sinf(PI * u) * sinf(PI * clamp((age - move->contact + 1) / 6, 0, 1));
-        float width = sinf(u * PI) * .162f * clamp((move->through + 4 - p->age) * .32f, 0, 1);
+            1.266f +
+            sinf(PI * u) *
+                (wheel ? .464f : .297f * sinf(PI * clamp((age - move->contact + 1) / 6, 0, 1)));
+        float width = sinf(u * PI) * (p->firstPerson ? .149f : .224f) * strength;
         V next = lightEdge(root, a, r - width);
         V edge = lightEdge(root, a, r - width * .34f);
         V top = lightEdge(root, a, r);
-        // Edge-on sweeps collapse to a fine line in the close view.
-        // Leave a curved wake perpendicular to the projected stroke.
-        if (p->firstPerson) {
-            V drift = p->form == SUNFALL ? (V){-.54f, 0, 0} : (V){0, -.54f, 0};
-            next = addV(next, scaleV(drift, width));
-            edge = addV(edge, scaleV(drift, .36f * width));
-        }
+        // A shallow fold keeps the light legible when looking along
+        // the stroke. The two faces meet on a thin white cutting edge.
+        V normal = p->form == SUNFALL ? root->x : root->y;
+        V offset = scaleV(normal, -width * (p->firstPerson ? .56f : .772f));
+        next = addV(next, offset);
+        edge = addV(edge, scaleV(offset, .342f));
+        V fine = addV(top, scaleV(offset, -.41f));
         if (j == 9 && p->age <= move->through)
             next = edge = top = transform(blade, (V){0, 0, 1.27f});
         if (j) {
             quad(inner, rim, edge, next, bright);
             quad(rim, outer, top, edge, 0xfff8d7);
+            if (!p->firstPerson && j < 8 && j > 1) {
+                V d = scaleV(offset, .109f);
+                quad(streak, fine, addV(fine, d), addV(streak, d), bright);
+            }
         }
+        streak = fine;
         inner = next;
         rim = edge;
         outer = top;

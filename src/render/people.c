@@ -186,6 +186,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     Pose p = {.role = -1,
               .stride = g->stride,
               .speed = g->gait.speed,
+              .drape = g->gait.swish,
+              .steps = g->gait.steps ? g->gait.shoe : NULL,
               .direction = g->gait.heading - angle,
               .elapsed = g->poseTime * DT,
               .turnSpeed = g->gait.turn,
@@ -249,6 +251,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.stride = p.lean = p.lift = 0;
         if (packView(g)) {
             p.weapon = gear[g->row].id;
+            p.fisher = g->p.signals == KINGFISHER;
             p.turn = 0;
             p.roll = -.014f;
         }
@@ -263,6 +266,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.nod -= .217f * recoil;
     }
     skeleton(&r, &playerLook, feet, angle, p);
+    if (g->page == PLAY && !p.seated && !p.airborne) {
+        for (int k = 0; k < 2; k++) {
+            V sole = transform(r.pose + BOOT_L + k, (V){k ? .12f : -.12f, .018f, .054f});
+            float amount = clamp(1 - (sole.y - surface(g->p.area, sole.x, sole.z)) * 6.3f, 0, 1);
+            if (amount > .08f)
+                contact(g->p.area, sole.x, sole.z, .192f, .204f, amount * 164);
+        }
+    }
     const Model *base =
         outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
     body(&r, base, false, g->p.style != 2, p.display);

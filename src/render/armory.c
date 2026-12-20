@@ -16,6 +16,10 @@ void demonstration(const Game *g) {
         pitch = .172f;
         eye.z = -5.464f;
     }
+    if (g->lesson.form == SUNWHEEL) {
+        eye = (V){0, 3.756f, -4.816f};
+        pitch = .559f;
+    }
     trainingGround(true);
     trainingMotion(g);
     Game actor = *g;
@@ -87,6 +91,7 @@ void lessonPanel(const Game *g) {
         "Forge a maul with Talla. Tap X for a wide swing.",
         "Hold X. Release on the blue mark for a stronger wave.",
         "Hold L1 + R2. Let go of R2 to fire. B dodges away.",
+        "Blades 2. Hold L1 and tap X with Sunsteel to turn.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;
@@ -149,8 +154,9 @@ void armory(Game *g) {
     char mana[68];
     snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
     const char *tips[] = {
-        mirrorShield(p) ? "Mirror shield returns shots on a perfect guard."
-                        : "Hold X for three strikes. Guard just before a hit to counter.",
+        rank(p, BLADES) >= 2 ? "L1 + X spins for 32 stamina. Cut through sparks."
+        : mirrorShield(p)    ? "Mirror shield returns shots on a perfect guard."
+                             : "Hold X for three strikes. Guard just before a hit to counter.",
         rank(p, ARCHERY) >= 2 ? "Hold L1 + R2. A full draw can hit two in a line."
                               : "R2 fires. Hold L1 + R2 for a stronger shot. Release R2.",
         mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};

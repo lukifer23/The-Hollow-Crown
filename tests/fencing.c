@@ -18,6 +18,94 @@ static void advance(Game *g, int n) {
     for (int j = 0; j < n; j++)
         step(g, (Cmd){0});
 }
+static void sunwheelCheck(void) {
+    Cmd spin = {.hit = L | X, .held = L | X};
+    Game u = settled(SWORD);
+    u.p.blades = 14;
+    step(&u, spin);
+    assert(!u.attack && u.energy == 100 && u.shield);
+    u.p.blades = 15;
+    u.energy = 30;
+    step(&u, spin);
+    assert(!u.attack && u.energy < WHEEL_COST);
+    u.energy = 93;
+    u.fight.action.counter = 14;
+    step(&u, spin);
+    assert(u.attack && u.fight.action.form == RIPOSTE && u.energy >= 93);
+    u = settled(SWORD);
+    u.p.blades = 15;
+    u.p.x = u.enemy[BRASS_KEEPER].x = 6;
+    u.p.z = 3.9f;
+    u.enemy[BRASS_KEEPER].z = 6.11f;
+    step(&u, spin);
+    advance(&u, 44);
+    assert(!u.fight.action.struck && u.enemy[BRASS_KEEPER].hp == 145);
+    const Technique *m = forms + SUNWHEEL;
+    for (int i = 0; i < 180; i++) {
+        u = settled(SWORD);
+        u.p.blades = 15;
+        u.face = u.p.yaw = i * PI / 90 - PI;
+        step(&u, spin);
+        assert(u.attack == m->duration && u.energy == 100 - WHEEL_COST);
+        int hit = 0;
+        for (int t = 1; t <= 99; t++) {
+            Cmd c = {.held = L | X, .hit = t == 16 ? Y : 0, .turn = t > 12 ? .58f : 0};
+            step(&u, c);
+            if (u.fight.action.struck && !hit) {
+                float diff = remainderf(u.face + wheelSpin(t) + WHEEL_EDGE, 2 * PI);
+                assert(t >= m->contact && t <= m->through && fabsf(diff) < .47f);
+                hit = t;
+            }
+            if (t <= WHEEL_LAND)
+                assert(u.attack == m->duration - t && !u.shield && !u.y);
+        }
+        assert(hit && !u.attack && u.shield && u.p.blades == 17);
+        assert(u.enemy[BRASS_KEEPER].hp == 145 - damage(&u, SWORD) - m->bonus);
+        assert(u.energy > 90);
+    }
+    // A projectile on the opposite bearing enters safely until the
+    // edge actually reaches it. Check every active and inactive tick.
+    for (int t = 1; t <= m->duration; t++) {
+        u = settled(SWORD);
+        u.p.blades = 16;
+        step(&u, spin);
+        advance(&u, t - 1);
+        float a = wheelSpin(t) + WHEEL_EDGE;
+        for (int k = 0; k < 2; ++k) {
+            int s = k ? -1 : 1;
+            u.fight.shots[k] = (Missile){.owner = BRASS_KEEPER,
+                                         .x = u.p.x + s * sinf(a) * 1.83f,
+                                         .z = u.p.z + s * cosf(a) * 1.83f,
+                                         .dx = -s * sinf(a),
+                                         .dz = -s * cosf(a),
+                                         .left = 11};
+        }
+        step(&u, (Cmd){0});
+        assert((u.fight.shots[0].left <= 0) == (t >= m->contact && t <= m->through));
+        assert(u.fight.shots[1].left > 0);
+    }
+    u = (Game){0};
+    resume(
+        &u,
+        (Save){.area = FIELD, .hp = 100, .z = -26, .weapon = SWORD, .flags = ARMED, .blades = 15});
+    // Put three different creatures at three compass points, including
+    // one behind. A whole revolution must pay damage only once per foe.
+    int foes[] = {ROAD_HOUND, CACHE_STONE, WOOD_MOTH};
+    unsigned mask = 0;
+    for (int i = 0; i < COUNT(foes); ++i) {
+        float a = (2 * PI / 3) * i;
+        u.enemy[foes[i]] =
+            (Enemy){.x = 1.75f * sinf(a), .z = -26 + 1.75f * cosf(a), .hp = 100, .stun = 80};
+        mask |= 1u << foes[i];
+    }
+    step(&u, spin);
+    advance(&u, m->duration);
+    assert(u.fight.action.struck == mask && u.p.blades == 21);
+    for (int i = 0; i < COUNT(foes); ++i)
+        assert(u.enemy[foes[i]].hp == 100 - 23 - m->bonus);
+    puts("PASS 180 Sunwheel bearings, 44 spark timings, cover, stamina, guard and counter");
+}
+
 static void swordCheck(void) {
     Game r = settled(SWORD);
     Enemy *e = r.enemy + BRASS_KEEPER;
@@ -242,6 +330,7 @@ void fencingChecks(void) {
     stillCheck();
     maulChecks();
     exchanges();
+    sunwheelCheck();
     swordCheck();
     Game defense = settled(SWORD);
     for (int n = 1; n <= BRACE_TICKS; n++) {

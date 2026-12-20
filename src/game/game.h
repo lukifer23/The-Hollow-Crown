@@ -107,6 +107,7 @@ enum {
     DOWNSTROKE,
     WEIGHT,
     BELL_DROP,
+    WHIRL,
     TRUE_NOTE
 };
 // These IDs are part of the persistent world format.
@@ -346,6 +347,12 @@ typedef struct {
     Buddy pet[PETS];
 } Party;
 typedef struct {
+    float x, z, lift, heel, toe;
+} GroundStep;
+typedef struct {
+    GroundStep shoe[2];
+    Point swish, flutter;
+    bool steps;
     float speed, turn, heading, push;
     int landing, queueJump, queueDodge, updraft;
     bool secondJump;
@@ -430,7 +437,13 @@ void slide(int area, float *x, float *z, float dx, float dz, float radius);
 void moveTraveler(Game *g, float dx, float dz);
 enum { EVADE_TICKS = 16 };
 float evadeDistance(float age);
+GroundStep soleStep(float clock, float pace, float effort, float dir, int sign);
+void settleSteps(Game *g);
 float strideDistance(float speed);
+typedef struct {
+    float distance, support;
+} WalkCycle;
+WalkCycle walkCycle(float speed, float effort, float side, float forward);
 void travel(Game *g, Cmd c);
 void refreshSlots(Game *g);
 void init(Game *g);
@@ -559,6 +572,8 @@ void liftMaul(Game *g, Cmd c);
 void toll(Game *g, int age);
 float tollRadius(int age, bool clearNote);
 float swingAngle(float age);
+float wheelSpin(float age);
+bool clipSpark(const Game *g, float x, float z);
 const Weapon *weapon(int id);
 int weaponCount(const Save *p);
 int damage(Game *g, int id);

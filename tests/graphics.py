@@ -92,7 +92,7 @@ for i,name in enumerate(("amber","ward","stove")):
         assert sum(g>159 and b>149 and r<151 for r,g,b in zip(ink,ink,ink))>36,(name,y)
 print("PASS three different Sunmark pairs at 320 wide and verified field replay")
 
-spar=capture(("high","stretch","timer","record"),route="build/spar.txt",
+spar=capture(("high","stretch","timer","record","wheel","turntable"),route="build/spar.txt",
              index="build/spar-points.txt",verify=True)
 for name,crop in (("high",(319,185,369,229)), ("stretch",(285,182,330,229))):
     data=iter(spar[name].crop(crop).tobytes())
@@ -102,7 +102,10 @@ data=iter(spar["stretch"].crop((339,134,383,178)).tobytes())
 assert sum(r>127 and r>1.9*g and b<96 for r,g,b in zip(data,data,data))>150
 data=iter(spar["timer"].crop((449,309,619,344)).tobytes())
 assert sum(r>188 and g>126 and b<147 for r,g,b in zip(data,data,data))>185
-print("PASS Captain Clack, visible wind-up and unobstructed rematch clock")
+for name,frame in (("wheel", (65,172,218,246)), ("turntable", (225,123,455,213))):
+    data=iter(spar[name].crop(frame).tobytes())
+    assert sum(r>230 and g>168 and b<133 for r,g,b in zip(data,data,data))>870,name+' hidden sweep'
+print("PASS Captain Clack, visible wind-up, rematch clock and both Sunwheel arcs")
 
 from outfits import outfits,DESIGNS
 fits=outfits(style=3,coat=1,width=320,turn=5)

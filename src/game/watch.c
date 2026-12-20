@@ -27,7 +27,7 @@ static const Chapter watch[] = {
      {0, HOURGLASS, "Try a timed rematch"},
      "A feather falls from the Captain's cap. It's made of gold foil, with a tiny outline of your "
      "face pressed into it.",
-     "Turn the west hourglass for a timed rematch. Or beat the drum east of the stairs to "
+     "Turn the west hourglass. Finish a rematch to learn Sunwheel. Beat the east drum to "
      "challenge three clockwork acts in the Tin Parade."}};
 static const Chapter gearFirst = {ARMED,
                                   {0, SMITH, "Ask Talla for equipment"},
@@ -141,6 +141,9 @@ void onLesson(Game *g, int mark) {
         note(g, line);
         return;
     }
+    // The first full four-part rematch teaches the Captain's turning cut.
+    if (rank(p, BLADES) < 2)
+        train(g, BLADES, nextRank(1) - p->blades);
     int ticks = b->ticks;
     bool best = !p->bestBout || p->bestBout > ticks;
     if (best && ticks > 0) {

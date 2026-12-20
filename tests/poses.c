@@ -346,7 +346,9 @@ static void smithContact(void) {
     assert(apex > 2.29f && hits == 3);
     printf("PASS three strikes over 288 ticks, hot stock contact and rebound\n");
 }
+void footworkChecks(void);
 int main(void) {
+    footworkChecks();
     flightBounds();
     maulPoses();
     smithContact();

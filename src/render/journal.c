@@ -95,7 +95,13 @@ static void skills(Game *g) {
     }
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
-    label(54, 371, 0, CREAM, "%s", d->practice);
+    const char *practice = d->practice;
+    if (g->row == BLADES)
+        practice = rank(p, BLADES) >= 2 ? "Sunwheel   /   Sunsteel + L1 and X"
+                                        : "Rank 2   /   Land cuts or finish a rematch.";
+    else if (g->row == ARCHERY && rank(p, ARCHERY) >= 2)
+        practice = "Pierce   /   A full Sunstring hits twice in a line.";
+    label(54, 371, 0, CREAM, "%s", practice);
     label(-320, 417, 0, CREAM, "A   Sunmarks       X   Field guide       B   Close");
 }
 

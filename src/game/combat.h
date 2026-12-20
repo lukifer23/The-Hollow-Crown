@@ -92,8 +92,11 @@ enum {
     SWING_BELL,
     GREAT_TOLL,
     SUNSTRING,
+    SUNWHEEL,
     FORMS
 };
+enum { WHEEL_COST = 32, WHEEL_LAND = 35 };
+#define WHEEL_EDGE 1.02f
 enum { NOCKED = 16, TAUT = 37, STRING_POWER = TAUT - NOCKED, STRING_EXTRA = 8 };
 enum { RAISE_MAUL = 10, NOTE_OPEN = 18, NOTE_CLOSE = 28, TOLL_COST = 24, NOTE_BONUS = 14 };
 typedef struct {

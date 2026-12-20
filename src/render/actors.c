@@ -235,7 +235,7 @@ void scene(Game *g) {
             sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1, true, 0,
                     footing(a, p.x, p.z, facing, 1));
         }
-        contact(a, p.x, p.z, .57f, .426f, 176 - g->y * 77);
+        contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
         traveler(g, (V){p.x, gy + g->y, p.z}, facing);
     }
     stats.actors = showPlayer ? 1 + mounted : 0;

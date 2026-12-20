@@ -215,3 +215,19 @@ Linux, ASan/UBSan, SDL virtual pad, 320-wide offscreen image checks, QEMU ARM he
 | Play | 3,291 | 0.246 | 0.413 | 0.443 | 2.799 |
 | Transitions | 27 | 0.298 | 4.568 | 5.083 | 5.083 |
 | Menus | 105 | 0.172 | 0.236 | 0.396 | 0.401 |
+
+## 0.23 Sunwheel and footwork
+
+The native and sanitized suites, SDL virtual controller, 320-wide offscreen checks, headless ARM QEMU run, audio tests, ARM ELF inspection and package verification passed. The spar replay wins a rematch, reaches Blades two, lands Sunwheel, studies the turn in slow motion, changes direction behind a shield and reloads. [Watch the desktop replay](shots/sunwheel.mp4). Hardware execution of this version remains unverified.
+
+* The flat-ground gait sweep at eight speeds, 32 headings and 96 samples per boot found 7,660 ankle crossings in 49,152 samples on the previous gait. With the new stride curves there were none. The narrowest spacing was 0.234 m. Peak horizontal ankle drift in a steady support phase fell from 0.37909 m to below 0.00001 m. Slopes and sudden input changes are separate cases.
+* Across 448 scripted guarded reversals, the peak one-tick horizontal ankle displacement measured 0.7161 m before easing and 0.1395 m after. The maximum toe turn was 0.1200 radians. The Sunwheel pivot radius was 0.0004 m and peak error between the tip and the damage bearing was 0.0121 radians.
+* Combat checks cover 180 headings, all 44 projectile timings, a pillar, three simultaneous opponents, counter priority, low stamina and a held input. Frame checks verify visible arcs in the arena and the guide. The pose sweep includes 3,863 first-person samples at up to 2,094 triangles. The existing traveler set peaked at 2,345 triangles.
+
+[Desktop spar CSV](../benchmarks/desktop/0.23-spar-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=spar WIDTHS=480 ./build.sh benchmark`. NVIDIA offscreen, unpaced, dummy audio, GPU completion included. First frame 88.97 ms after SDL initialization, peak RSS 133,816 KiB and peak save 0.111 ms. This run measures the desktop driver and replay.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| Play | 1,104 | 0.183 | 0.387 | 0.421 | 2.045 |
+| Transitions | 27 | 0.212 | 0.432 | 0.476 | 0.476 |
+| Menus | 885 | 0.171 | 0.206 | 0.225 | 0.804 |

@@ -183,6 +183,11 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_TURF, 45 + v, lift * .046f);
         break;
     }
+    case WHIRL:
+        fx(m, S_SWING, 44 + v, .251f);
+        fx(m, S_STRING, 67 + v, .105f);
+        fx(m, S_DULCIMER, 81, .084f);
+        break;
     case SWEEP:
         fx(m, S_SWING, 55 + v, .204f);
         break;

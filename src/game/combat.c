@@ -185,6 +185,12 @@ static void projectileStep(Game *g, Missile *b, float length) {
     b->z = z;
     b->left -= length;
     if (b->owner >= 0) {
+        if (clipSpark(g, x, z)) {
+            impact(g, x, z, 1.23f + b->rise, 0xffea7e, 2);
+            g->sound = CHIME;
+            b->left = 0;
+            return;
+        }
         if (g->fight.ward && dist(x - p->x, z - p->z) < 2.23f &&
             missileLine(p->area, x, z, p->x, p->z)) {
             impact(g, x, z, 1.23f + b->rise, 0x95fffe, 2);

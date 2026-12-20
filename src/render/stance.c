@@ -85,33 +85,31 @@ static void evadeStep(const Pose *p, int sign, float *x, float *z, float *height
     *heel = arc * (.383f - .235f * lead + .18f * (1 - u));
 }
 
+static bool wheeling(const Pose *p) {
+    return p->attacking && p->form == SUNWHEEL;
+}
 static Foot placement(const Pose *p, int sign) {
     float strength = clamp(p->stride * 2.76f, 0, 1);
-    float speed = p->speed > .1f ? p->speed : p->stride * 5.67f;
-    float run = clamp((speed - 1.6f) / 5.7f, 0, 1);
-    float cycle = p->phase / (2 * PI) + (sign < 0 ? .5f : 0);
-    float phase = cycle - floorf(cycle);
-    float support = .575f - .316f * run;
-    float extent = strideDistance(speed) * support * .5f;
-    float sweep = 0, height = 0, heel = 0;
-    if (phase <= support) {
-        // The planted sole travels exactly the distance covered by the hips.
-        sweep = extent * (1 - 2 * phase / support);
-        heel = clamp(phase / support - .784f, 0, 1) * 1.1f * run;
-    } else {
-        float v = (phase - support) / (1 - support), arc = sinf(PI * v);
-        sweep = extent * (2 * v * v * (3 - 2 * v) - 1);
-        height = arc * (.114f + run * (.34f - .264f * v));
-        heel = (.231f * run * (1 - v) + (.261f + .68f * run) * sinf(2 * PI * v) * arc) * strength;
-    }
-    float x = sign * (.163f - .046f * strength),
-          z = sign * (p->display ? .11f : -.049f) * (1 - strength);
-    float facing = sign * .138f * (1 - strength);
-
-    x += sinf(p->direction) * sweep * strength;
-    z += cosf(p->direction) * sweep * strength;
-    height *= strength;
-    if (p->plant && !p->airborne) {
+    GroundStep ground =
+        p->steps ? p->steps[sign > 0] : soleStep(p->phase, p->speed, p->stride, p->direction, sign);
+    float x = ground.x, z = p->display ? sign * .11f : ground.z;
+    float height = ground.lift, heel = ground.heel, facing = ground.toe;
+    if (wheeling(p)) {
+        // The left toe is the pivot. Fold the other knee and trail the
+        // heel, then reach past it to catch the weight on the way down.
+        float w = p->plant;
+        float high = sinf(PI * clamp((p->age - 6) / 24.f, 0, 1));
+        float catch = sinf(PI * clamp((p->age - 25) / 18.f, 0, 1));
+        float pivot = sign < 0 ? -.093f : .489f;
+        float tilt = sign < 0 ? .295f : .943f * high;
+        float toe = sign < 0 ? -.129f : -.318f * high;
+        float off = sign < 0 ? -sinf(pivot) * .129f : .296f + high * .087f;
+        x += w * (off - x);
+        z += w * (toe - z) + (sign > 0 ? .297f * catch : 0);
+        height += w * ((sign > 0 ? .117f + .171f * high : 0) - height);
+        heel += w * (tilt - heel);
+        facing += w * (pivot - facing);
+    } else if (p->plant && !p->airborne) {
         int lead = p->weapon == BOW || p->guard ? -1 : 1;
         float weight = p->plant * (1 - strength);
         if (sign == lead) {
@@ -172,30 +170,41 @@ static void leg(Joint *j, const Pose *p, int k, Foot f, float drop) {
         return;
     }
     f.at.y -= drop;
-    twoBones(upper, lower, j + WAIST, hip, knee, f.at, (V){.189f * s, 0, 1}, .326f);
+    twoBones(upper, lower, j + WAIST, hip, knee, f.at, (V){.189f * s + .63f * f.pivot, 0, 1},
+             .326f);
     rotateJoint(boot, j + WAIST, ankle, f.tilt, f.pivot, f.roll);
     boot->pos = minus(transform(j + WAIST, f.at), vector(boot, ankle));
 }
 
 static void cloth(Joint *j, const Pose *p, float step) {
-    float wind = .047f + .047f * sinf(2.96f * p->elapsed) + .253f * p->stride;
+    float drag = p->drape.x, billow = p->drape.z;
+    float lag = 0;
+    if (p->attacking && !p->guard && p->age > 0) {
+        GuardPose prior = sampleStrike(p->form, fmaxf(0, p->age - 4));
+        lag = clamp(prior.turn - p->arms.turn, -.88f, .88f);
+    }
+    float wind = .047f + .047f * sinf(2.96f * p->elapsed) + .171f * p->stride + .147f * billow +
+                 .121f * fabsf(drag);
     if (p->evading)
         wind += .238f * sinf(PI * p->evadeAge / EVADE_TICKS);
     float trail = wind + .108f * fabsf(step) + .316f * p->airborne + p->land * .21f;
     if (p->seated)
         trail += p->saddle ? .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9) : .62f;
-    rotateJoint(j + CAPE, j + RIBS, (V){0, 1.31f, -.16f}, trail, -.109f * p->turnSpeed,
-                .047f * step);
-    float sway = .053f * p->breath - .252f * step + .29f * p->turnSpeed;
+    rotateJoint(j + CAPE, j + RIBS, (V){0, 1.31f, -.16f}, trail,
+                -.109f * p->turnSpeed + .326f * lag - .089f * drag, .047f * step + .18f * drag);
+    float sway =
+        .053f * p->breath - .252f * step + .29f * p->turnSpeed - .235f * drag + .166f * lag;
     rotateJoint(j + PLUME, j + NECK, (V){.043, 1.88, -.298}, wind + .073f * step * step, sway,
                 -sway);
     rotateJoint(j + MANE, j + NECK, (V){0, 1.76, 0}, .32f * wind, .37f * sway, -.08f * sway);
     for (int k = 0; k < 2; k++) {
         int s = k ? 1 : -1;
         rotateJoint(j + BRAID_L + k, j + NECK, (V){.237f * s, 1.647f, 0}, step * .13f * s,
-                    -sway * .46f, .067f * s * p->stride);
-        rotateJoint(j + HEM_L + k, j + CAPE, (V){0, .748f, -.361f}, wind * .41f + step * .226f * s,
-                    -.092f * s * p->stride, .067f * s * wind + .116f * step);
+                    -sway * .46f, .067f * s * p->stride + .229f * drag - .159f * lag);
+        rotateJoint(j + HEM_L + k, j + CAPE, (V){0, .748f, -.361f},
+                    wind * .41f + step * .226f * s + .124f * billow * sinf(11 * p->elapsed + s),
+                    -.092f * s * p->stride + .186f * lag,
+                    .067f * s * wind + .116f * step + .156f * drag);
     }
 }
 
@@ -204,13 +213,25 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     float step = cosf(p.phase - .372f * PI) * p.stride;
     float bounce = -.016f - .028f * p.stride * cosf(2 * p.phase) + p.push * .012f;
     float drop = p.lift + bounce - .13f * p.land;
+    if (wheeling(&p)) {
+        float pivot = wheelSpin(p.age);
+        angle += pivot;
+        float s = sinf(pivot), c = cosf(pivot);
+        p.grade = (Point){p.grade.x * c - p.grade.z * s, p.grade.x * s + p.grade.z * c};
+    }
     Foot left = placement(&p, -1), right = placement(&p, 1);
     if (!p.seated) {
+        if (!p.evading && !p.airborne && !p.skating) {
+            float side = sinf(p.direction) * clamp(p.stride * 2.76f, 0, 1);
+            drop -= .066f * side * side;
+            p.roll -= .111f * side;
+            p.tilt += .077f * side;
+        }
         // Move the center of mass over the lead foot. Countershift the leg
         // targets in the same local frame so the soles stay on their marks.
         float advance = p.plant * clamp(.061f + p.arms.lean * .32f, 0, .197f);
         advance *= 1 - clamp(p.stride * 2.76f, 0, 1);
-        if (!p.airborne && advance > 0) {
+        if (!p.airborne && !wheeling(&p) && advance > 0) {
             feet.x += sinf(angle) * advance * a->height;
             feet.z += cosf(angle) * advance * a->height;
             left.at.z -= advance;

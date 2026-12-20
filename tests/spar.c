@@ -194,8 +194,43 @@ void sparWalk(void) {
     shoot(R);
     assert(!g.bout.running && g.p.bestBout && g.p.hp == 100);
     mark("record");
+    assert(rank(&g.p, BLADES) == 2);
     int best = g.p.bestBout;
-    waitTicks(110);
+    waitTicks(52);
+    look(0, 1.5f, .29f);
+    mark("lesson");
+    cmd((Cmd){.held = L | X, .hit = L | X});
+    assert(g.fight.action.form == SUNWHEEL && g.attack);
+    waitTicks(14);
+    mark("pivot");
+    waitTicks(6);
+    mark("wheel");
+    waitTicks(9);
+    mark("catch");
+    assert(g.fight.action.struck == (1u << CAPTAIN));
+    waitTicks(31);
+    press(SELECT);
+    press(RIGHT);
+    press(X);
+    press(LEFT);
+    press(LEFT);
+    assert(g.page == MOVES && g.lesson.form == SUNWHEEL);
+    if (!g.lesson.slow)
+        press(Y);
+    press(A);
+    waitTicks(58);
+    mark("turntable");
+    waitTicks(87);
+    press(B);
+    press(B);
+    assert(g.page == PLAY && !g.attack);
+    for (int i = 0; i < 110; i++) {
+        Cmd stepSide = {.x = i < 34 || i >= 89 ? 1 : -1, .z = -.44f, .held = L, .hit = i ? 0 : L};
+        cmd(stepSide);
+        if (i == 47)
+            markHeld("shuffle", stepSide);
+    }
+    waitTicks(20);
     go(0, -8.51f);
     look(0, -12, .026f);
     mark("stairs");
@@ -205,6 +240,7 @@ void sparWalk(void) {
     press(UP);
     press(A);
     press(A);
+    assert(rank(&g.p, BLADES) == 2);
     assert(valid(&g.p) && g.p.bestBout == best && completed(&g.p, Q_FEN) &&
            g.p.outfit == FEATHER_MAIL);
     Save bad = g.p;

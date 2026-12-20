@@ -113,6 +113,8 @@ static void hudPlay(Game *g) {
     rect(42, 38, g->energy * 1.31, 10, 0xb8e478, 255);
     if (!p.riding && p.weapon == MAUL)
         rect(42 + TOLL_COST * 1.31, 36, 2, 14, g->energy >= TOLL_COST ? CREAM : RUST, 255);
+    if (!p.riding && p.weapon == SWORD && rank(&p, BLADES) >= 2)
+        rect(42 + WHEEL_COST * 1.31, 36, 2, 14, g->energy >= WHEEL_COST ? CREAM : RUST, 255);
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
     const Handling *h = &g->fight.hand;
     int id = g->attack ? g->attackId : h->id && h->length == UNFOLDED ? h->id : p.weapon;
@@ -203,7 +205,8 @@ static void hudPlay(Game *g) {
     } else if ((g->skillTimer || g->foundTimer) && !crowded) {
         bool up = g->skillTimer > 0;
         int x = duel && !g->bout.running ? 338 : 14;
-        bool learned = up && rank(&p, g->skillUp) == 1;
+        bool wheel = up && g->skillUp == BLADES && rank(&p, BLADES) == 2;
+        bool learned = up && (rank(&p, g->skillUp) == 1 || wheel);
         int y = learned ? 315 : 341;
         rect(x, y, 288, 377 - y, INK, 218);
         icon(x + 7, y + 5, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
@@ -212,7 +215,10 @@ static void hudPlay(Game *g) {
                   rank(&p, g->skillUp));
             if (learned) {
                 icon(x + 7, y + 31, 26, I_RUSH + g->skillUp, TEAL);
-                label(x + 40, y + 32, 0, TEAL, "%s   /   Skills", marks[g->skillUp].name);
+                if (wheel)
+                    label(x + 40, y + 32, 0, TEAL, "Sunwheel   L1 + X");
+                else
+                    label(x + 40, y + 32, 0, TEAL, "%s   /   Skills", marks[g->skillUp].name);
             }
         } else
             label(x + 40, y + 6, 0, TEAL, "%s", landmarks[g->found].name);

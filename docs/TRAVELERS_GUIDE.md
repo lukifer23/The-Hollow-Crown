@@ -109,6 +109,16 @@ Each feather gives practice in that skill. Earn all four for 30 XP and 12 coins.
 
 [Watch a traveler earn all four feathers and try a rematch](shots/spar.mp4)
 
+### Sunwheel
+
+The Captain teaches a turning cut when you finish a timed rematch. You can also learn it on the road by reaching **Blades rank 2**. Keep both boots on the ground and equip Sunsteel. Hold **L1**, then tap **X**. On a keyboard hold **F** and tap **X** or click the left mouse button. You need 32 stamina. Look for the white notch on the green bar.
+
+The sword starts to your right, crosses in front of you and keeps going around your back. It can hit several creatures, once each. The bright edge can cut a flying spark. Time your turn so the spark and the edge meet. Don't count on the sword to stop a claw. If you hear the perfect guard bell, your next X is a counter instead.
+
+![Captain Clack's turning lesson](shots/turntable.png)
+
+Try **Pack → Sunsteel → X** and move left twice to see the whole turn. Press Y to slow it down. [Watch the rematch and the new move](shots/sunwheel.mp4).
+
 ## The Tin Parade
 
 Look for a drum with crossed sticks east of the High Watch stairs. It wakes up when you earn four feathers. If the hourglass is running, turn it again first. Press **A** at the drum, choose an act with **Left** or **Right** and press **A** to begin. You can play the acts in any order.

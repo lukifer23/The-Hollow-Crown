@@ -13,6 +13,7 @@ const Technique forms[FORMS] = {
     [MEND] = {"Hearthfire", 38, 17, 17, 0},
     [SWING_BELL] = {"Half swing", 37, 14, 20, 0},
     [GREAT_TOLL] = {"Great Toll", 60, 34, 45, 21},
+    [SUNWHEEL] = {"Sunwheel", 44, 11, 27, 10},
     [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 18},
 };
 int formWeapon(int f) {
@@ -71,20 +72,59 @@ static void faceTarget(Game *g, int id, bool first) {
     g->face = remainderf(g->face + clamp(delta, -limit, limit), 2 * PI);
 }
 
+// The traveler winds right, turns around one planted toe, then catches
+// the weight on the free leg. The lens and movement heading stay level.
+// Slower at each end, with continuous angular speed through both keys.
+float wheelSpin(float age) {
+    const Technique *m = forms + SUNWHEEL;
+    float u = clamp((age - m->contact) / (m->through - m->contact), 0, 1);
+    float wind = clamp(age / m->contact, 0, 1);
+    float land = clamp((WHEEL_LAND - age) / (WHEEL_LAND - (float)m->through), 0, 1);
+    float omega = 2 * PI * .578f / (m->through - m->contact);
+    return -2 * PI * u * (.578f + .422f * u * (3 - 2 * u)) +
+           omega * (m->contact * wind * wind * (1 - wind) -
+                    (WHEEL_LAND - m->through) * land * land * (1 - land));
+}
+
+static bool inArc(float angle, float extent, float d, float bearing) {
+    float arc = extent + .34f / fmaxf(.6f, d);
+    return fabsf(remainderf(bearing - angle, 2 * PI)) <= arc;
+}
+
+// Catch a moving spark only where the edge is passing. The backswing
+// and follow-through provide no protection.
+bool clipSpark(const Game *g, float x, float z) {
+    if (!g->attack || g->fight.action.form != SUNWHEEL)
+        return false;
+    const Technique *m = forms + SUNWHEEL;
+    int age = m->duration - g->attack;
+    if (age < m->contact || age > m->through)
+        return false;
+    const Save *p = &g->p;
+    float dx = x - p->x, dz = z - p->z, d = dist(dx, dz);
+    return d <= weapon(SWORD)->reach && d >= .44f &&
+           inArc(WHEEL_EDGE + wheelSpin(age), .384f, d, atan2f(dx, dz) - g->face) &&
+           missileLine(p->area, p->x, p->z, x, z);
+}
+
 static void sweep(Game *g, int age) {
     Save *p = &g->p;
     Sequence *a = &g->fight.action;
     const Technique *move = forms + a->form;
     float forward = cosf(g->face), side = sinf(g->face);
     float t = (float)(age - move->contact) / (move->through - move->contact);
-    float angle = a->form == SWING_BELL ? swingAngle(age)
-                                        : (1 - 2 * t) * (a->form == SWEEP_OUT    ? 1.07f
-                                                         : a->form == SWEEP_BACK ? -1.07f
-                                                         : a->form == SLIPCUT    ? .71f
-                                                                                 : 0);
+    float angle = a->form == SUNWHEEL     ? WHEEL_EDGE + wheelSpin(age)
+                  : a->form == SWING_BELL ? swingAngle(age)
+                                          : (1 - 2 * t) * (a->form == SWEEP_OUT    ? 1.07f
+                                                           : a->form == SWEEP_BACK ? -1.07f
+                                                           : a->form == SLIPCUT    ? .71f
+                                                                                   : 0);
     int id = g->attackId;
     float radius = weapon(id)->reach;
-    float extent = a->form == SUNFALL ? .84f : a->form == RIPOSTE ? .67f : .72f;
+    float extent = a->form == SUNWHEEL  ? .318f
+                   : a->form == SUNFALL ? .84f
+                   : a->form == RIPOSTE ? .67f
+                                        : .72f;
     for (int i = 0; i < ENCOUNTERS; ++i) {
         if (a->struck & (1u << i) || !hostile(g, i))
             continue;
@@ -93,8 +133,7 @@ static void sweep(Game *g, int age) {
         if (d > radius)
             continue;
         float bearing = atan2f(dx * forward - dz * side, dx * side + dz * forward);
-        float arc = extent + .34f / fmaxf(.6f, d);
-        if (fabsf(bearing - angle) > arc || !clear(p->area, p->x, p->z, e->x, e->z))
+        if (!inArc(angle, extent, d, bearing) || !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
         a->struck |= 1u << i;
         strike(g, i, id, damage(g, id) + move->bonus);
@@ -134,11 +173,15 @@ static void playMove(Game *g) {
         }
         return;
     }
+    if (a->form == SUNWHEEL && age == move->contact - 2)
+        g->sound = WHIRL;
+    if (a->form == SUNWHEEL && age == WHEEL_LAND - 3)
+        g->sound = FOOT;
     if (a->form == SWING_BELL && age == 11)
         g->sound = WEIGHT;
     if (a->form == GREAT_TOLL && age == NOTE_CLOSE + 1)
         g->sound = WEIGHT;
-    if (age < move->contact && (a->form != SLIPCUT || age <= 3) &&
+    if (age < move->contact && a->form != SUNWHEEL && (a->form != SLIPCUT || age <= 3) &&
         (a->form != GREAT_TOLL || age <= NOTE_CLOSE))
         faceTarget(g, w->id, false);
     if (a->form == SLIPCUT)
@@ -174,7 +217,7 @@ static void begin(Game *g, int id, int form) {
     g->attackId = id;
     g->attack = forms[form].duration;
     g->cool = weaponDelay(&g->p, id);
-    if (form == MEND)
+    if (form == MEND || form == SUNWHEEL)
         g->cool = 51;
     if (form == SWEEP_BACK)
         g->cool -= 4;
@@ -187,7 +230,9 @@ static void begin(Game *g, int id, int form) {
         a->window = 0;
     g->sound = id == SWORD ? SWEEP : RUSTLE;
     g->shield = g->fight.parry = 0;
-    if (form != MEND)
+    if (form == SUNWHEEL)
+        g->sound = RUSTLE;
+    else if (form != MEND)
         faceTarget(g, id, true);
 }
 
@@ -252,6 +297,20 @@ void attackStep(Game *g, Cmd c) {
         return;
     }
     bool reply = a->counter && ((c.held | c.hit) & X);
+    if (!reply && !g->attack && !g->dodge && (c.held & L) && (c.hit & X) && p->weapon == SWORD) {
+        a->queued = a->buffer = 0;
+        if (rank(p, BLADES) < 2)
+            note(g, "Reach Blades rank 2 for Sunwheel");
+        else if (g->energy < WHEEL_COST)
+            note(g, "Sunwheel needs 32 stamina");
+        else if (g->y || g->cool)
+            note(g, "Wait for your feet to settle");
+        else {
+            g->energy -= WHEEL_COST;
+            begin(g, SWORD, SUNWHEEL);
+        }
+        return;
+    }
     if (c.hit & actions) {
         a->queued = reply ? SWORD : binding(p, c.hit);
         a->buffer = 12;
@@ -318,7 +377,8 @@ void moveGuide(Game *g, Cmd c) {
     if (g->lesson.time >= (move->duration + 33) * 3)
         g->lesson.time = 0;
     if (g->lesson.time / 3 == move->contact && old != move->contact)
-        g->sound = form == GREAT_TOLL                        ? TRUE_NOTE
+        g->sound = form == SUNWHEEL                          ? WHIRL
+                   : form == GREAT_TOLL                      ? TRUE_NOTE
                    : form == SWING_BELL                      ? WEIGHT
                    : form == MEND                            ? CHIME
                    : form == KINDLE                          ? MAGIC

@@ -19,15 +19,22 @@ STEPS={
     "cancel": tuple(range(6,32,2)),
     "sight": tuple(range(2,48,4))+tuple(range(48,78,2)),
     "strafe": tuple(range(2,82,4)),
+    "shuffle": tuple(range(2,62,2)),
+    "reverse": tuple(range(2,68,2)),
+    "brake": tuple(range(2,40,2)),
+    "turn": tuple(range(2,70,2)),
     "toll": tuple(range(2,62,2)),
     "swing": tuple(range(2,40,2)),
+    "wheel": tuple(range(2,48,2)),
     "chain": tuple(range(2,84,2))
 }
 
 
-def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build/crown", first=False):
+def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build/crown", first=False, effort=1.0):
     # The entrance to the High Watch has space and light from all sides.
     route,gate=("foundry","ready") if weapon==3 else ("spar","high")
+    if name=="wheel":
+        gate="lesson"
     at_gate=markers(f"build/{route}-points.txt")[gate]
     start=Path(f"build/{route}.txt").read_text().splitlines()[:2*(at_gate+1)]
     if first:
@@ -56,12 +63,20 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
             commands=start+["0 0 0 0"]*parity
             frames=[]
             for n in range(1,max(points)+1):
-                x,z=sin(aim),cos(aim)
-                if name in ("guard","chain","toll","swing","switch","quick","cancel","sight"):
+                x,z=effort*sin(aim),effort*cos(aim)
+                if name=="reverse" and n>=25:
+                    x,z=-x,-z
+                if name=="turn" and n<16:
+                    x,z=0,effort
+                if name=="brake" and n>=19:
+                    x=z=0
+                if name in ("guard","chain","toll","swing","switch","quick","cancel","sight","wheel"):
                     x=z=0
                 key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
                      "sight":L|SHOT if n<=56 else 0,
                      "strafe":L|SHOT if n<=56 else 0,
+                     "shuffle":L,"reverse":L,"brake": SPRINT, "turn":SPRINT,
+                     "wheel":L|X if n==1 else 0,
                      "chain":X,"toll":X if n<=24 else 0,"swing":X if n<=3 else 0,
                      "wall":X if n>=94 else 0,
                      "switch":RIGHT if n in (2,14,26) else 0,
@@ -87,6 +102,7 @@ if __name__=="__main__":
     p.add_argument("--first",action="store_true")
     p.add_argument("--angle",type=float,default=0,help="camera turn in degrees from north")
     p.add_argument("--direction",type=float,default=90,help="world heading in degrees from north")
+    p.add_argument("--effort",type=float,default=1.0,help="Stick deflection after dead-zone shaping")
     p.add_argument("--weapon",type=int,choices=range(4),default=0,
                    help='0 sword, 1 bow, 2 staff or 3 Bell maul')
     p.add_argument("--out",type=Path,default=Path("build/footwork"))

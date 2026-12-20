@@ -431,6 +431,7 @@ void step(Game *g, Cmd c) {
         walkRill(g);
     if (!combat(g, p->riding ? (Cmd){0} : c))
         return;
+    settleSteps(g);
     studyWildlife(g, c);
     g->target = nearest(g);
     int previousArea = p->area;

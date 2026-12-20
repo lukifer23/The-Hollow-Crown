@@ -50,6 +50,19 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
         a.bend = a.bend * .47f - .095f - .732f * (1 - set);
         a.yaw = .68f * a.yaw + .16f * (1 - set);
         a.roll += .39f * (1 - set);
+        if (p->attacking && p->form == SUNWHEEL) {
+            // Carry the leading edge across the lens. Keep the horizon
+            // level while the character completes the spin.
+            float angle = WHEEL_EDGE + wheelSpin(p->age);
+            float side = sinf(angle), front = cosf(angle);
+            float arc = set * clamp((32.f - p->age) * .2f, 0, 1);
+            float low = clamp(.59f - front, 0, 1);
+            a.right.x += arc * (.546f * side - a.right.x);
+            a.right.y -= arc * (.048f + .416f * low);
+            a.right.z += arc * (.811f + .117f * front - a.right.z);
+            a.yaw += arc * (1.36f * side - a.yaw);
+            a.bend += arc * (.721f * low - .076f);
+        }
     }
     if (p->fold) {
         V tucked = {.332f, -.422f, .72f};

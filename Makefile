@@ -81,7 +81,7 @@ build/cross/art.o: src/render/assets.S $(ART)
 	$(ARM) -c $< -o $@
 
 # Make compiler dependencies private to each target configuration.
-$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c) $(call debugobj,tests/poses.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
+$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c) $(call debugobj,tests/poses.c tests/footwork.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
 build/native/%.o: %.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(CFLAGS) $(EXTRA) -MMD -MP -c "$<" -o "$@"
@@ -114,7 +114,7 @@ build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat -o $@
 build/pad: $(call native,$(CORE) src/platform/input.c tests/pad.c)
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
-build/poses: $(filter-out build/san/src/platform/main.o,$(san_game)) build/san/tests/poses.o
+build/poses: $(filter-out build/san/src/platform/main.o,$(san_game)) build/san/tests/poses.o build/san/tests/footwork.o
 	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
 build/soundcheck: $(call native,$(MIX)) build/native/art.o
 	$(CC) $(OPT) $^ -lm -o $@

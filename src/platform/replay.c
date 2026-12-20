@@ -80,7 +80,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.gold == 12 && s.xp == 35 && s.flags == ARMED && s.hp == 100 &&
                p->hp == 100 && s.outfit == FEATHER_MAIL && p->outfit == s.outfit &&
                s.badges == GRADUATED && s.badges == p->badges && s.bestBout > 0 &&
-               s.bestBout == p->bestBout && completed(&s, Q_FEN) && !g->bout.running;
+               s.bestBout == p->bestBout && s.blades == p->blades && rank(&s, BLADES) == 2 &&
+               completed(&s, Q_FEN) && !g->bout.running;
     if (!strcmp(name, "snow"))
         return s.area == WINDMERE && s.snow == (MET_YARA | WOKE_RIME | RANG_GONG) &&
                s.outfit == STORMWEAVE && p->outfit == s.outfit && s.suns == SUNS_ALL &&

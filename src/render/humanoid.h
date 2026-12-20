@@ -57,7 +57,8 @@ typedef struct {
     int carryForm, carryAge;
     GuardPose arms;
     int weapon, role;
-    Point grade;
+    Point grade, drape;
+    const GroundStep *steps;
     const Joint *saddle;
     bool released, clearNote;
     bool fisher, mirror, guard, seated, skating, airborne, display, talking, evading;

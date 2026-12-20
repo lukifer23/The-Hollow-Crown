@@ -131,6 +131,22 @@ static const Key tolling[] = {
     {53,{{.402,.896,.421},{0,0,0},.104,.184,.072,.954,.101,-.158,0}},
     {60,BELL_IDLE}
 };
+// Gather the free hand in front of the heart. The sword follows the
+// outside shoulder low to high as the ball of the left foot turns.
+static const Key sunwheel[] = {
+    {0, {{.565,.913,.167},{-.116,1.118,.479},.245,.034,.046, .858,.024,-.98,0}},
+    {5, {{.491,.996,-.189},{-.119,1.251,.474},.652,.118,.135,1.784,.449,-.664,0}},
+    {8, {{.647,1.039,.151},{.007,1.185,.416},.37,.137,.141,1.605,.317,-.248,.18}},
+    {11,{{.618,1.123,.381},{-.263,1.158,.389},-.137,.118,.078,1.029,.161,-.281,.58}},
+    {15,{{.616,1.311,.383},{-.489,1.091,.105},-.252,.131,.018,1.022,.013,-.208,.82}},
+    {20,{{.628,1.283,.395},{-.534,.928,-.026},-.297,.163,.014,1.014,-.133,-.169,1}},
+    {24,{{.611,1.132,.371},{-.461,.868,-.146},-.331,.191,.082,1.036,.136,-.356,.94}},
+    {27,{{.616,1.042,.382},{-.357,.992,-.308},-.404,.233,.151,1.025,.163,-.472,.77}},
+    {31,{{.178,.839,.641},{-.564,.901,-.207},-.675,.291,.187,-.093,.112,-.591,.47}},
+    {35,{{-.131,.931,.437},{-.361,1.083,-.413},-.907,.163,.127,-1.42,-.138,-.489,.26}},
+    {40,{{.109,.919,.534},{-.369,.864,-.088},-.454,.06,.058,-.603,.25,-.738,.12}},
+    {44,IDLE}
+};
 // clang-format on
 
 // Monotone cubic tangents keep the sword clear of the ground and let a
@@ -150,10 +166,10 @@ GuardPose sampleStrike(int form, float t) {
         const Key *keys;
         int count;
     } choices[] = {
-        {crosscut, COUNT(crosscut)}, {backhand, COUNT(backhand)},  {overhead, COUNT(overhead)},
-        {reply, COUNT(reply)},       {archery, COUNT(archery)},    {spark, COUNT(spark)},
-        {slip, COUNT(slip)},         {mend, COUNT(mend)},          {swing, COUNT(swing)},
-        {tolling, COUNT(tolling)},   {sunstring, COUNT(sunstring)}};
+        {crosscut, COUNT(crosscut)}, {backhand, COUNT(backhand)},   {overhead, COUNT(overhead)},
+        {reply, COUNT(reply)},       {archery, COUNT(archery)},     {spark, COUNT(spark)},
+        {slip, COUNT(slip)},         {mend, COUNT(mend)},           {swing, COUNT(swing)},
+        {tolling, COUNT(tolling)},   {sunstring, COUNT(sunstring)}, {sunwheel, COUNT(sunwheel)}};
     _Static_assert(COUNT(choices) == FORMS, "one key set for each move");
     const Key *keys = choices[form].keys;
     int n = choices[form].count, i = 0;
@@ -222,7 +238,7 @@ void carryWeapon(Pose *p, const Game *g) {
     p->weapon = g->attack ? g->attackId : g->p.weapon;
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
     p->guard = p->brace > 0;
-    p->fisher = g->p.signals==KINGFISHER;
+    p->fisher = g->p.signals == KINGFISHER;
     p->mirror = mirrorShield(&g->p);
     p->parrying = g->fight.parry > 0;
     if (p->guard && hostile(g, g->fight.focus)) {
@@ -289,6 +305,15 @@ static GuardPose attackPose(Pose *p) {
         p->lean -= .051f * pull;
         a.roll += .014f * p->breath * pull;
     }
+    if (p->form == SUNWHEEL) {
+        float spin = ease((t - 6) / 6) * ease((36 - t) / 10);
+        p->look -= 1.29f * spin;
+        p->roll -= .218f * spin;
+        p->tilt += .157f * spin;
+        p->lift += .065f * spin;
+        p->drape.x -= .851f * spin;
+        p->drape.z += 1.362f * spin;
+    }
     if (p->form == SLIPCUT) {
         p->spring = sinf(PI * clamp((t - 2) / 7, 0, 1));
         p->roll -= .244f * p->spring;
@@ -316,6 +341,10 @@ static GuardPose attackPose(Pose *p) {
     // and only steps back when the shoulders have begun to unwind.
     float out = ease(t / set);
     float back = ease((move->duration - t) / fminf(9, move->duration - move->through - 2));
+    if (p->form == SUNWHEEL) {
+        p->plant = ease(t / 10) * ease((37 - t) / 10);
+        return a;
+    }
     p->plant = (out + p->link * (1 - out)) * (back + p->ready * (1 - back));
     return a;
 }
