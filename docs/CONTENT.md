@@ -35,6 +35,10 @@ Edit `content/paper-lock.json`. The grid starts in the southwest corner, three c
 
 A named discovery should work from every other discovery. The unit suite checks the generated routes between pairs, then follows the actual HUD turn points to interaction range in the valley and underground. Add new entrances and destinations to `tests/signposts.c`. The command replay `postmark` also checks real objective changes, conversation, play, map and reloading.
 
+## Regional gate signs
+
+In src/game/roads.c every threshold needs a partner, inward direction and clear approach on both sides. The far site's area determines the emblem in src/render/countryside.c. Add a distinct two-sided enamel shape when introducing another destination. Preserve 2.085 m post offsets and test both riding and landing on either side. Rerun detour and check the named arch images. Inspect the GLES geometry high-water mark before adding to the legacy 3.5 MiB slots.
+
 ## The class at Osier
 
 Edit `content/osier-class.json`. The slot follows the pupil across reordering and indexes the packed save data. Never reuse a published slot. `tools/classroll.py` compiles the seven names, wishes and suggested folds into a read-only table. Use printable short dialogue up to 48 characters and a fold of sun, swan or moth. Check all wishes on the folding page at 640×480. Test malformed edits with `python3 tests/classroll.py` after building.

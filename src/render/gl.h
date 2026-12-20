@@ -26,6 +26,7 @@
     F(GetError)                                                                                    \
     F(GenBuffers)                                                                                  \
     F(BindBuffer)                                                                                  \
+    F(BufferSubData)                                                                               \
     F(BufferData)                                                                                  \
     F(Uniform1i)                                                                                   \
     F(ActiveTexture)                                                                               \
@@ -46,7 +47,8 @@ API(DECLARE_GL)
 void cameraUniforms(GLuint id, int area);
 void batch(int start, int count);
 bool firstScenery(void);
-bool prepareScenery(int area);
+bool prepareScenery(const Game *g);
+bool primeSurfaces(GLuint soil);
 void staticGeometry(const Game *g, int area, GLuint soil, GLuint world, const Frustum *f);
 void freeScenery(void);
 int groundTexture(GLuint tex, const unsigned char *data, int width);

@@ -604,7 +604,10 @@ void hud(Game *g) {
         label(12, 180, 0, CREAM, "%d tris   %d calls", stats.tris, stats.calls);
         label(12, 203, 0, CREAM, "%d cells   %d px   %d KiB", stats.cells, resolution[g->opt.res],
               stats.geometryKiB);
-        label(12, 226, 0, TEAL, "Last landscape    %.2f ms", stats.lastStreamMs);
+        if (stats.gatePending || stats.gateCells)
+            label(12, 226, 0, TEAL, "Arch %d left  %d KiB  %.2f ms", stats.gatePending, stats.streamKiB, stats.streamMs);
+        else
+            label(12, 226, 0, TEAL, "Last arch step    %.2f ms", stats.lastStreamMs);
         if (g->p.area==FIELD) {
             label(12,249,0,CREAM,"%d near    %d far    %d cached",stats.nearCells,stats.farCells,stats.cachedCells);
             label(12,272,0,CREAM,"%d waiting    %d KiB terrain",stats.waitingCells,stats.terrainKiB);

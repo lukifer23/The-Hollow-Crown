@@ -11,6 +11,24 @@ On the new build, look north along the main street and tip the camera up. A gold
 
 The marker from an existing quest can still point you home. You can switch guidance off in Settings. The original arches still take you to the other regions.
 
+### Reading the arches
+
+Look up at the gold rim above the road. **Press A** under the beam to travel. If you keep walking past an arch in Hearthvale, you stay in the valley.
+
+| Sign | Next stop |
+|---|---|
+| Red apple | Windmere, the orchards and Rowan |
+| Snow peak | The White Spine, north of Windmere |
+| Blue falls | Bellwater, Orla and the Counting House |
+| Green leaf | Blackroot, east of Bellwater |
+| Bell | Brindlewick |
+
+![The road from Windmere back to Brindlewick](shots/bellArch.png)
+
+For a round trip, pick an open story at home with **Select**, **Up / Down**, then **X**. Cross an arch. The needle will guide you back even if you stop to say hello to Ama, Yara, Orla or Wick. Your quest also survives catching a petal. Pins belong to the map you're on and clear on crossing. Starting a special activity can give you its own directions.
+
+On a finished page **A** lets you look at the map and keep your current quest. **X** finds a story you can still finish. Press **X** once more to follow it. If you've sent Fox a picture, changing its color is just for fun.
+
 ### Following the needle
 
 Pick a quest with **Select** and **Up / Down**. **A** opens its map. Press **A** again to play. With Guidance on, the needle points along a walking route. Up means straight ahead, down means behind you. Turn the camera with the right stick until the needle turns blue-green. The distance includes the turns. **Here** means you can reach the person or object. Check the action at the bottom before pressing **A**.

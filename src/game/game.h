@@ -341,6 +341,7 @@ typedef struct {
 } Weapon;
 extern const Weapon gear[4];
 #include "profile.h"
+int nearbyDistrict(const Save *p, float radius);
 #include "progress.h"
 
 #include "combat.h"
@@ -671,6 +672,7 @@ bool waypoint(const Game *g, Point *to);
 bool destination(const Game *g, Point *to);
 bool guideTurn(Game *g,Point *next,float *remaining);
 void trackQuest(Game *g, int id);
+void suggestQuest(Game *g, int id);
 void leadQuest(Game *g, int id);
 void wayInput(Game *g);
 void lockInput(Game *g, Cmd c);

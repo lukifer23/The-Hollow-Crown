@@ -279,18 +279,35 @@ assert pixels_in(glide["foxStitch"],(18,319,212,349),lambda r,g,b:g>180 and b>13
 assert glide["foxComplete"].tobytes() != glide["nextJourney"].tobytes()
 print("PASS petal, mantle past canopy, grips, lily, two postcards, envelope and dyed wings at 320")
 
-def check_landscapes(frames):
-    loads=hits=0
+def check_landscapes(frames, detour=False):
+    evictions=cancelled=0
+    loads=hits=pieces=0
     for row in frames:
         assert 1 <= int(row["map_slots"]) <= 3
-        assert 0 < int(row["terrain_tex_kib"]) <= 4096
+        # Five original mip chains (one 1024 and four 512s), two
+        # remote buffers plus the village and the interior buffer.
+        assert 0 < int(row["terrain_tex_kib"]) <= 5462
+        assert 0 < int(row["geometry_kib"]) <= 15000
+        assert not int(row["gate_fallback"])
+        assert 0 <= int(row["upload_bytes"]) <= 128 * 1024
+        assert 0 <= int(row["gate_pieces"]) <= 6
+        assert 0 <= int(row["gate_pending"]) <= 129
+        evictions+=int(row['map_evicted'])
+        cancelled+=int(row['gate_cancel'])
+        pieces += int(row["gate_pieces"])
         loads += int(row["map_built"])
         hits += int(row["map_hit"])
         if int(row["map_hit"]):
-            assert not int(row["map_built"]) and not int(row["map_evicted"])
+            assert not int(row["map_built"]) and not int(row["map_evicted"]) and not int(row["upload_bytes"])
         if int(row["map_built"]):
             assert int(row["upload_bytes"]) > 0
-    assert loads == 2 and hits >= 6, (loads,hits)
+    if detour:
+        assert loads==4 and hits>=8 and evictions==2 and cancelled==2, (loads,hits,evictions,cancelled)
+        assert 4*129<pieces<6*129
+        print("PASS four roads out and back with two reversals, bounded scenery and no cold entry")
+        return
+    assert not (evictions or cancelled)
+    assert loads == 2 and hits >= 6 and pieces==258, (loads,hits,pieces)
     print("PASS village and both remote landscapes retained across title and return")
 
 cut=capture(("morning","noon","highWing","lowWing","firstBlade","firstWind",
@@ -416,11 +433,17 @@ print("PASS low-resolution helm, flowing intake, both endings, Purl and the scho
 assert pixels_in(mill["paperMap"], (257,169,272,309), paper)>225
 assert pixels_in(mill["firstWater"],(18,341,303,377),paper)>520
 postmark=capture(("holdY","letterDone","lastLetter"),width=480,route="build/postmark.txt",
-                 index="build/postmark-points.txt",verify=True)
+                 index="build/postmark-points.txt",verify=True,metrics=check_landscapes)
 assert pixels_in(postmark["holdY"],(521,12,551,46),teal)>95
 assert pixels_in(postmark["letterDone"],(49,180,272,225),teal)>320
 assert pixels_in(postmark["lastLetter"],(132,166,300,256),paper)>520
 print("PASS guided Fox journey, needle, completed page, lock detour and separate reward")
+arches=capture(("orchardArch","summitArch","bellArch","fallsArch","wickArch","notLost"),
+               width=480,route="build/detour.txt",index="build/detour-points.txt",verify=True,
+               metrics=lambda rows: check_landscapes(rows,True))
+for name in ("orchardArch","summitArch","bellArch","fallsArch","wickArch"):
+    assert pixels_in(arches[name],(265,51,488,237),lambda r,g,b:r>215 and 146<g and b<151)>150,name
+print("PASS colored arch seals and the long way home to Reed")
 
 sails=capture(("paperSun","paperMoth","paperSwan","classOfSeven"),width=320,
               route="build/homestead.txt", index="build/homestead-points.txt", verify=True)

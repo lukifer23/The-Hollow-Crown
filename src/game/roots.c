@@ -137,7 +137,7 @@ const char *forestVisit(Game *g, int site) {
                "waiting for a rider.";
     if (site == FOX_PERCH) {
         if (!p->secondFire) {
-            trackQuest(g,Q_PETALS);
+            leadQuest(g, Q_PETALS);
             g->save = 1;
             return "A letter waits behind the glass. 'To the child who sees the sun.' Four little windows on the latch. Wick might know how to open it.";
         }
@@ -147,7 +147,7 @@ const char *forestVisit(Game *g, int site) {
             g->sound = RUSTLE;
             return NULL;
         }
-        trackQuest(g, Q_PETALS);
+        leadQuest(g, Q_PETALS);
         g->save = 1;
         return "To the child who sees the sun. Is it yellow like my flower? "
                "Three petals flew away. Find them above the lilies and send me a drawing.    Fox";

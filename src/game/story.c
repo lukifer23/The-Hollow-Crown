@@ -92,9 +92,9 @@ void interact(Game *g, int i) {
         enter(g, area, pt.x, pt.z);
         g->face = p->yaw = atan2f(other->dx, other->dz);
         if (area == BLACKROOT && !p->secondFire)
-            leadQuest(g, Q_ROOTS);
+            suggestQuest(g, Q_ROOTS);
         if (area == SPINE && !(p->snow & MET_YARA))
-            leadQuest(g, Q_RIME);
+            suggestQuest(g, Q_RIME);
         note(g, area == FIELD ? "Brindlewick" : places[area].name);
         return;
     }

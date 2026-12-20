@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.38 · Seven Sails for Nell**
+**Preview 0.39 · The long way home**
+
+A mountain points north to the White Spine. A bell marks the way home. The arches now show where they lead and the game prepares the next landscape as you approach. A conversation, a crossing or an unexpected petal can leave your chosen quest right where you put it.
+
+![The arch to Blackroot with a turquoise leaf](docs/shots/wickArch.png)
+
+[Reading the arches](docs/TRAVELERS_GUIDE.md#reading-the-arches) · [The bell on the way home](docs/shots/bellArch.png) · [Testing the long way home](docs/VALIDATION.md#039--the-long-way-home)
+
+**Seven Sails for Nell**
 
 Nell's class made seven wishes before the river dried up. After either Waterworks ending, talk to Veil, gather wax and sky glass and fold a little paper fleet. Each sail changes a note. Listen for an answer from the far bank.
 
@@ -308,7 +316,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.38 writes format 21 and loads earlier profiles through format 20. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.39 writes format 21 and loads earlier profiles through format 20. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -321,6 +329,7 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route detour --out build/detour orchardArch summitArch bellArch fallsArch wickArch
 python3 tools/tour.py --route homestead --out build/homestead paperSun riverLights classOfSeven
 ROUTE=homestead ./build.sh capture  # from the mill to a decorated cottage
 python3 tools/tour.py --route livingday --out build/town bridgePatrol people fieldStudy dusk

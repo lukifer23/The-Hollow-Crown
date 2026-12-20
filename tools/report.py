@@ -16,6 +16,11 @@ for path in sys.argv[1:]:
         print("maps built/hits/evicted", *(sum(int(r[k]) for r in data)
               for k in ('map_built','map_hit','map_evicted')), "peak slots/geometry KiB/map textures KiB",
               *(max(int(r[k]) for r in data) for k in ('map_slots', 'geometry_kib','terrain_tex_kib')))
+    if 'gate_pieces' in data[0]:
+        print("arch pieces/fallbacks/cancelled", *(sum(int(r[k]) for r in data)
+              for k in ("gate_pieces", "gate_fallback", "gate_cancel")),
+              "peak pieces/waiting/bytes",
+              *(max(int(r[k]) for r in data) for k in ("gate_pieces", "gate_pending", "upload_bytes")))
     if 'cache_cells' in data[0]:
         print("cells built/evicted",*(sum(int(r[k]) for r in data) for k in ('cell_built','cell_evicted')),
               "peak near/far/resident/pending",*(max(int(r[k]) for r in data)

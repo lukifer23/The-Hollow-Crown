@@ -100,11 +100,63 @@ void fieldPlants(int a, int X, int Z) {
         }
 }
 
+// The seal shows the place on the FAR side, even on a return journey.
+// Lay the inlay in one plane on each face before rotating the whole gate.
+static void roadSeal(float x, float y, float z, int side, int area, Color tile) {
+    limb((V){x + .56f * side, y, z}, (V){x + 1.05f * side, y, z}, 1.04f, .98f, 8, 0xffca6b);
+    limb((V){x + 1.05f * side, y, z}, (V){x + 1.13f * side, y, z}, .879f, .847f, 8,
+         shade(tile, .56f));
+    x += 1.165f * side;
+#define INLAY(u, v) ((V){x, y + (v), z + (u)})
+    if (area == WINDMERE) {
+        for (int j = -1; j <= 1; j += 2) {
+            quad(INLAY(0, .209f), INLAY(.326f * j, .304f), INLAY(.573f * j, .048f),
+                 INLAY(0, -.185f), j > 0 ? 0xff8260 : 0xffc282);
+            quad(INLAY(0, -.185f), INLAY(.573f * j, .048f), INLAY(.319f * j, -.455f),
+                 INLAY(0, -.39f), j > 0 ? 0xeb4952 : 0xf9684d);
+        }
+        tri(INLAY(-.024f, .25f), INLAY(-.374f, .473f), INLAY(-.143f, .572f), 0xc0fc84);
+        tri(INLAY(.034f, .217f), INLAY(.016f, .553f), INLAY(.182f, .573f), 0xfada88);
+    } else if (area == SPINE) {
+        tri(INLAY(-.65f, -.324f), INLAY(-.324f, .257f), INLAY(.05f, -.324f), 0x87ceff);
+        tri(INLAY(-.396f, -.324f), INLAY(.134f, .582f), INLAY(.614f, -.324f), 0xb6e9fd);
+        x += .03f * side;
+        tri(INLAY(-.192f, .024f), INLAY(.134f, .582f), INLAY(.426f, .031f), 0xffffff);
+    } else if (area == BLACKROOT) {
+        quad(INLAY(-.344f, -.33f), INLAY(-.449f, .255f), INLAY(.394f, .571f), INLAY(-.146f, .018f),
+             0x82ffcf);
+        quad(INLAY(-.246f, -.388f), INLAY(.02f, -.041f), INLAY(.394f, .571f), INLAY(.409f, -.176f),
+             0x49dcb9);
+        tri(INLAY(-.477f, -.576f), INLAY(-.326f, -.569f), INLAY(.051f, .109f), 0xffdd82);
+    } else if (area == BELLWATER) {
+        for (int n = -1; n <= 1; n++) {
+            float u = .325f * n, v = n ? .238f : .508f;
+            quad(INLAY(u - .121f, v), INLAY(u + .134f, v), INLAY(u + .082f, -.128f),
+                 INLAY(u - .088f, -.252f), n ? 0x64dffc : 0xf2ffff);
+        }
+        quad(INLAY(-.46f, -.363f), INLAY(.49f, -.279f), INLAY(.292f, -.42f), INLAY(-.11f, -.523f),
+             0xd9fbff);
+    } else {
+        // Brindlewick's bell has no clapper.
+        quad(INLAY(-.406f, -.186f), INLAY(-.277f, .302f), INLAY(.277f, .302f), INLAY(.406f, -.186f),
+             0xffda79);
+        tri(INLAY(-.3f, .29f), INLAY(0, .517f), INLAY(.3f, .29f), 0xffda79);
+        quad(INLAY(-.54f, -.368f), INLAY(-.398f, -.18f), INLAY(.398f, -.18f), INLAY(.54f, -.368f),
+             0xfff5b0);
+    }
+#undef INLAY
+}
+
 void roadArch(int site) {
     int start = nv;
     const Site *s = &sites[site];
     float x = s->x, z = s->z, y = countryGround(s->area, x, z);
-    Color tile = site == FOREST_ROAD ? 0x1b9382 : s->color == 0x9eefff ? 0x377084 : 0xa04439;
+    int area = sites[gateAt(site)->other].area;
+    Color tile = area == BLACKROOT   ? 0x167365
+                 : area == SPINE     ? 0x475392
+                 : area == BELLWATER ? 0x1f6592
+                 : area == WINDMERE  ? 0xb44141
+                                     : 0x993558;
     for (int j = -1; j <= 1; j += 2) {
         float u = z + 2.085f * j;
         box3(x, y - 1.54f, u, .53f, 2.43f, .52f, 0x676473);
@@ -112,7 +164,10 @@ void roadArch(int site) {
         box3(x, y + .941f, u, .306f, 3.6f, .312f, 0x53333c);
         box3(x, y + 4.031f, u, .447f, .251f, .435f, 0xffc373);
         for (int k = -1; k <= 1; k += 2) {
-            taper(x + k * .41f, y + 2.12f, u, .26f, .26f, .67f, 6, site == FOREST_ROAD ? s->color : 0xffcc64);
+            taper(x + k * .41f, y + 2.12f, u, .26f, .26f, .67f, 6,
+                  area == BLACKROOT ? 0x6fffd8
+                  : area == SPINE   ? 0xbdeaff
+                                    : 0xffcc64);
             taper(x + k * .41f, y + 2.785f, u, .348f, .091f, .35f, 6, 0x44506a);
             limb((V){x + k * .22f, y + 3.093f, u}, (V){x + k * .22f, y + 4.342f, z + j * .64f},
                  .131f, .128f, 5, 0x6e3934);
@@ -120,11 +175,30 @@ void roadArch(int site) {
     }
     box3(x, y + 4.28f, z, .515f, .418f, 2.83f, 0x472e38);
     box3(x, y + 4.656f, z, .635f, .193f, 3.07f, 0xeaba62);
-    box3(x, y + 4.841f, z, .866f, .374f, 3.2f, tile);
-    box3(x, y + 5.193f, z, .552f, .296f, 2.936f, shade(tile, 1.18f));
-    for (int k = -1; k <= 1; k += 2)
-        limb((V){x + .56f * k, y + 4.43f, z}, (V){x + .92f * k, y + 4.43f, z}, .571f, .445f, 8,
-             s->color);
+    box3(x, y + 4.841f, z, 1.01f, .152f, 3.33f, shade(tile, .76f));
+    box3(x, y + 5.82f, z, .136f, .16f, 2.55f, 0xe5a560);
+    for (int k = -1; k <= 1; k += 2) {
+        float ridge = z + k * 2.43f, tip = z + k * 3.33f;
+        quad((V){x + k * 1.01f, y + 4.99f, z - 3.33f}, (V){x + k * 1.01f, y + 4.99f, z + 3.33f},
+             (V){x, y + 5.93f, z + 2.43f}, (V){x, y + 5.93f, z - 2.43f},
+             shade(tile, k > 0 ? 1.28f : 1.05f));
+        tri((V){x, y + 5.93f, ridge}, (V){x + 1.01f, y + 4.99f, tip},
+            (V){x - 1.01f, y + 4.99f, tip}, tile);
+        taper(x, y + 5.94f, ridge, .113f, .028f, .55f, 5, 0xffde84);
+        for (int i = -1; i <= 1; i += 2) {
+            limb((V){x, y + 5.936f, ridge}, (V){x + 1.01f * i, y + 4.989f, tip}, .087f, .074f, 4,
+                 0xffcb72);
+            float l = x + i * .46f, d = z + k * 2.787f;
+            quad((V){l, y + 4.27f, d - .272f}, (V){l, y + 4.27f, d + .272f},
+                 (V){l, y + 3.19f, d + .272f}, (V){l, y + 3.19f, d - .272f}, shade(tile, 1.34f));
+            tri((V){l, y + 3.2f, d - .272f}, (V){l, y + 3.2f, d + .272f}, (V){l, y + 2.888f, d},
+                0xffc860);
+            l += i * .03f;
+            quad((V){l, y + 3.35f, d}, (V){l, y + 3.61f, d + .157f}, (V){l, y + 3.863f, d},
+                 (V){l, y + 3.61f, d - .157f}, 0xffdf88);
+        }
+        roadSeal(x, y + 4.849f, z, k, area, tile);
+    }
     if (gateAt(site)->dz)
         for (int i = start; i < nv; i++) {
             float u = verts[i].x - x;

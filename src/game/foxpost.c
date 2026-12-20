@@ -96,7 +96,7 @@ void liftPetal(Game *g) {
         bool done = p->petals == SUN_FLOWER;
         note(g,
              done ? "Three petals! Take them to the fox's letterbox" : "A petal from Fox's letter");
-        trackQuest(g, Q_PETALS);
+        suggestQuest(g, Q_PETALS);
         g->save = 1;
         g->sound = done ? TRUE_NOTE : THREAD_ONE + i;
     }

@@ -142,6 +142,66 @@ static void petals(void) {
         }
 }
 
+static void foxSideTrip(void) {
+    // No quest selection or map pin should be necessary to pick up a petal.
+    // A chosen story stays with the player through all three and the reply.
+    for (int id = 0; id < QUEST_COUNT; id++) {
+        if (id == Q_ROOTS || id == Q_PETALS)
+            continue;
+        for (int pin = 0; pin <= 1; pin++) {
+            Game t = {.p = {.hp = 100,
+                            .tracked = id,
+                            .area = BLACKROOT,
+                            .wick = 1,
+                            .windows = EVERY_DOOR,
+                            .secondFire = 1,
+                            .rootSites = 4,
+                            .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
+                            .works = UNDER_MILL}};
+            if (id == Q_FLEET)
+                t.p.works |= DRIFT_LIFTED | BOTH_SEALS | ROLL_READ | OSIER_FLOW;
+            int chosen = pin ? mapLandmark(&t.p, 1) + 1 : 0;
+            assert(!pin || (chosen > 0 && landmarks[chosen - 1].site == OLD_TREE));
+            t.pin = chosen;
+            assert(!completed(&t.p, id));
+            for (int i = PETALS - 1; i >= 0; i--) {
+                const WindFlower *f = &windFlowers[i];
+                t.p.x = f->petal.x;
+                t.p.z = f->petal.z;
+                t.gait.gliding = true;
+                t.y = petalHeight(f) - surface(BLACKROOT, t.p.x, t.p.z) - 1.246f;
+                liftPetal(&t);
+                assert(t.p.petals & f->bit);
+                assert(t.save && t.p.tracked == id && t.pin == chosen);
+                t.save = 0;
+                liftPetal(&t);
+                assert(!t.save);
+            }
+            t.gait.gliding = false;
+            t.y = 0;
+            t.p.x = -27.72f;
+            t.p.z = 42.57f;
+            assert(valid(&t.p));
+            assert(nearest(&t) == FOX_PERCH);
+            for (int i = 0; i < 2; i++) {
+                interact(&t, FOX_PERCH);
+                assert(t.page == FOX_REPLY);
+                writeLetter(&t, (Cmd){.hit = (i == pin ? LEFT : RIGHT)});
+                writeLetter(&t, (Cmd){.hit = A});
+                assert(completed(&t.p, Q_PETALS) && t.p.xp == 25 && t.p.tracked == id);
+                t.page = BOOK;
+                t.bookTab = QUESTS;
+                t.row = Q_PETALS;
+                journalInput(&t, (Cmd){.hit = A});
+                assert(t.page == MAP);
+                assert(t.p.tracked == id && t.pin == chosen);
+                assert(valid(&t.p));
+            }
+        }
+    }
+    puts("PASS 16 other stories with and without pins through Fox's petals, both replies and map");
+}
+
 // The register itself identifies the town, even if the mill came first.
 // Veil can still recognise the writer without consuming the patrol turn-in.
 static void beforeTheMilestone(void) {
@@ -179,6 +239,7 @@ void consistencyChecks(void) {
     orrin();
     blossom();
     petals();
+    foxSideTrip();
     osierChecks();
     puts("PASS 64 bellkeeper arrivals, 256 bloom states and 192 guidance samples on Fox's lilies");
 }

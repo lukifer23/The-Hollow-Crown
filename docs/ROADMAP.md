@@ -3,7 +3,7 @@
 Hearthvale now has a continuous walking circuit through farms and the Greywater crossings to a high lookout, with a western return through the woods. Preserve the original center, arches, indoor transitions and character progress. The restored road now brings a market and a two-way cart. The Waterworks connect the split wheel, Greywater Veil and the Bridge of Reeds. One branch irrigates Gannet Farm. The other makes fishing possible at Osier.
 
 * Recheck quest blockers, turn-ins and story consistency as part of each expansion. Track what was learned, who knows it, what the map shows, which rewards have been paid and what survives a reload.
-* Measure preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge, high landings and dives. Continue the format 16 regression across new releases.
+* The detour route crosses every original arch and tests both cancellations. Keep measuring preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge, high landings and dives. Continue the format 16 regression across new releases.
 * Talla, Fen, Len and Pip have walking routes, and the People page tracks live services. The first weather fronts affect light, sound and fishing. Next connect wildlife habitats and relationships to those places. Protect the distinction between a place on the map and a person on the move.
 * The school register leads to Veil's family, a river craft and a playable keepsake at home. Extend that connection into habitat observations and companion behavior. Keep Wick's model of the Drowned March as a clue for later.
 

@@ -521,6 +521,8 @@ int main(int argc, char **argv) {
         postmarkWalk();
     else if (!strcmp(argv[2], "homestead"))
         homesteadWalk();
+    else if (!strcmp(argv[2], "detour"))
+        detourWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

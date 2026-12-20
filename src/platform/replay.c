@@ -133,6 +133,10 @@ bool verifyRun(const Game *g, const char *name) {
                s.rabbitBond == 1 && following(&s, HARE) && !s.honey && !s.glass &&
                s.fabric == 1 && s.gold == 71 && s.xp == 339;
     }
+    if (!strcmp(name, "detour"))
+        return s.area == FIELD && completed(&s, Q_LAMP) && following(&s, HARE) &&
+               s.tracked == Q_BELL && s.gold == 28 && s.xp == 70 && (s.snow & MET_YARA) && (s.sunhart & MET_AMA) &&
+               (s.mill & MET_ORLA) && s.wick && !s.secondFire && !s.herbs;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

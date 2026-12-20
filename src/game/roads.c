@@ -14,6 +14,24 @@ static Task directions[SITES];
 const Gate *gateAt(int site) {
     return (unsigned)site < SITES ? bySite[site] : NULL;
 }
+// Outdoor approaches have disjoint 24 m bands. Keep the adjacency list
+// here so the renderer doesn't need a second copy of the paired arches.
+int nearbyDistrict(const Save *p, float radius) {
+    float best = radius * radius;
+    int target = -1;
+    for (int i = 0; i < COUNT(gates); ++i) {
+        const Site *entry = sites + gates[i].site;
+        if (entry->area != p->area)
+            continue;
+        float x = p->x - entry->x, z = p->z - entry->z;
+        if (x * x + z * z < best) {
+            best = x * x + z * z;
+            target = sites[gates[i].other].area;
+        }
+    }
+    return target;
+}
+
 Point arrival(const Gate *gate) {
     const Site *s = sites + gate->site;
     return (Point){s->x + gate->dx * 4, s->z + gate->dz * 4};

@@ -87,7 +87,7 @@ static void resize(int w) {
 // The A23 defers substantial static-scene work to the first submission.
 // Exercise both terrain materials against the real depth attachment while
 // loading. No swap, simulation, near-page requests or user data changes.
-static void primeField(const Game *start) {
+static bool primeField(const Game *start) {
     Stats before = stats;
     eye = (V){0, 2, -27};
     yaw = 0;
@@ -104,11 +104,17 @@ static void primeField(const Game *start) {
     mark = SDL_GetPerformanceCounter();
     staticGeometry(start, FIELD, soilP, worldP, &f);
     double village = elapsedMs(mark);
+    mark = SDL_GetPerformanceCounter();
+    if (!primeSurfaces(soilP))
+        return false;
+    double district = elapsedMs(mark);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     Disable(GL_DEPTH_TEST);
     BindFramebuffer(GL_FRAMEBUFFER, 0);
     fprintf(stderr, "Field warmup: horizon %.2f village %.2f ms\n", country, village);
+    fprintf(stderr, "Arch materials %.2f ms\n", district);
     stats = before;
+    return true;
 }
 
 bool renderer(const Game *start) {
@@ -192,7 +198,8 @@ bool renderer(const Game *start) {
     EnableVertexAttribArray(0);
     EnableVertexAttribArray(1);
     BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    primeField(start);
+    if (!primeField(start))
+        return false;
     return GetError() == GL_NO_ERROR;
 }
 typedef struct {
@@ -353,6 +360,7 @@ void cameraUniforms(GLuint id, int a) {
               room ? .2f : .85f * f, room ? 32 : 76);
 }
 bool frame(Game *g) {
+    stats.gateCells = stats.gatePending = stats.gateMiss = stats.gateCancelled = 0;
     stats.streamMs = stats.prepareMs = stats.uploadMs = 0;
     stats.streamKiB = stats.cacheHits = stats.prepared = stats.evicted = stats.uploadBytes = 0;
     stats.nearCells = stats.farCells = stats.cellLoads = stats.cellDrops = 0;
@@ -401,7 +409,7 @@ bool frame(Game *g) {
         g = &preview;
     }
     int a = g->p.area, w = resolution[g->opt.res];
-    if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(a))
+    if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(g))
         return false;
     if (a == FIELD && !fitting && g->page != MOVES && !prepareCountry(g))
         return false;

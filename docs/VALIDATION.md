@@ -647,3 +647,20 @@ Linux offscreen, RTX 2050, CPU affinity 0,2. Synchronous GPU wait included. Time
 Homestead retained the seven specific sails, Reed's first heart, festival decor, 71 coins and 339 XP. Secondchance finished with the lamp lit, 36 coins and 110 XP on reload. Peak homestead geometry 54,556 triangles and 63 draws. It prepared 99 cells with 63 evictions. Peak 36 resident, 11 pending, 1.590 ms preparation and 1.309 ms upload. No arch crossings on either route. First-run setup included 196.42 ms for the horizon and 193.08 ms for the village.
 
 The 1,999,039-byte update reconstructed executable SHA-256 `e88a757c56ed7aaa481cd40948c2c93105676283c1e76f16aa97ba391a7d4bc6`. Verified the manifest and CSVs. Kept the 0.37 game and a checked save snapshot at the paired `.pre-038` paths. Checked the installed binary, unchanged selector and live launcher, cleared the temporary transfer and test logs, synced and closed serial at the idle menu.
+
+## 0.39 · The long way home
+
+20 December · 358 PASS records including repeats across Linux native, ASan/UBSan, virtual controller, storage faults, content, audio and graphical checks. 127 in ARM user-mode QEMU. The 32 longroad, seven crossing and seven ridge views still match full submission. The ARM package passed the ELF checks with maximum GLIBC 2.34, manifest verification and reconstruction against 0.38. Save format remains 21.
+
+* **detour** takes 9,630 ticks. Pick Len's quest and start looking for Reed. Turn away from both gates, travel to Windmere and the Spine, return through Brindlewick, visit Bellwater and Blackroot and return by the needle. Stop to talk to all four hosts. With restarts along the way, light the lantern, switch to the bell story, view the completed lamp map and reload with 70 XP and 28 coins. The test checks both state and the five destination seals. Reviewed at 640×480.
+* Collected the three petals east to west, sent both colors and opened the finished Fox map while following each of the other 16 eligible stories, with and without a pin on the Oldest Tree. Received 25 XP once. Passing discoveries leave open quests alone. A deliberate new choice takes a checkpoint. Pins still belong to their local chart.
+* Linux offscreen, RTX 2050, CPU affinity 0,2 and GPU wait included. The first run includes the full 1.312 s to first frame. No pacing. The 0.37 postmark trace still crosses at frames 433 and 1,072, now with buffers ready at 302 and 956. The four detour regions finished at least 101 frames ahead. Four complete builds, two evictions and two discarded partial jobs. Both runs used at most six pieces and 131,072 bytes per frame with zero fallback and no arch upload on a crossing. Peak arch CPU prep 0.408 ms, peak upload submission 0.551 ms. Up to 14,202 KiB of reserved landscape and interior buffers plus 5,461 KiB of original terrain textures, separate from streamed Hearthvale. These times exclude handheld testing. A cold Continue can still do synchronous work.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [postmark](../benchmarks/desktop/0.39-postmark-480.csv.gz) play | 5,406 | 0.234 | 0.342 | 0.436 | 2.339 | 1312.06 | 149,788 | 0.105 |
+| postmark menu | 390 | 0.253 | 0.375 | 0.423 | 0.458 |  | | |
+| postmark transition | 58 | 0.283 | 0.588 | 1.163 | 1.163 |  | | |
+| [detour](../benchmarks/desktop/0.39-detour-480.csv.gz) play | 4,695 | 0.244 | 0.436 | 0.497 | 2.281 | 98.97 | 150,836 | 0.084 |
+| detour menu | 77 | 0.227 | 0.307 | 0.417 | 0.417 |  | | |
+| detour transition | 42 | 0.315 | 0.493 | 1.079 | 1.079 |  | | |

@@ -142,7 +142,7 @@ const char *orchard(Game *g, int site) {
             return "He ran the post again! Listen for the bells on his antlers. Hold Up in open "
                    "country and he'll find you.";
         p->sunhart |= MET_AMA;
-        trackQuest(g, Q_RIDE);
+        leadQuest(g, Q_RIDE);
         g->save = 1;
         if (p->sunhart & FED_ROWAN)
             return "Eight arches mark the mail road. Ride to the gold flags. Rowan will wait as "
@@ -154,7 +154,7 @@ const char *orchard(Game *g, int site) {
     }
     if (!(p->sunhart & MET_AMA))
         return sites[site].line;
-    trackQuest(g, Q_RIDE);
+    leadQuest(g, Q_RIDE);
     if (p->apples != 7)
         return "A red leaf, a gold leaf and a green one hang from his antlers. He looks at the "
                "apple trees to the east.";

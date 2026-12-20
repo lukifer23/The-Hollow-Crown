@@ -31,10 +31,11 @@ typedef struct {
 typedef struct {
     Cell cells[GROUND + CHUNKS];
     Span spans[CANOPY];
-    int area, spanCount, bytes, textureBytes;
-    GLuint vbo, tile;
+    int area, spanCount, bytes;
+    GLuint vbo;
 } Landscape;
-static Landscape mapsInUse[3], *active;
+static Landscape mapsInUse[3], *active, *writing;
+static GLuint surfaces[OUTDOORS];
 static int offset, oldest, indoorBytes;
 static GLuint inside;
 static Cell interior[AREAS];
@@ -72,16 +73,42 @@ static void drawMonuments(const Frustum *f) {
 }
 
 void treerange(int i, int start) {
-    if (active->spanCount >= CANOPY)
+    if (writing->spanCount >= CANOPY)
         abort();
-    active->spans[active->spanCount++] = (Span){i, offset + start, offset + nv};
+    writing->spans[writing->spanCount++] = (Span){i, offset + start, offset + nv};
+}
+
+// The synchronous field builder and the incremental arch builder must
+// emit identical offsets, bounds and tree spans, regardless of frame order.
+static void buildPart(int area, int i, int total) {
+    int row = i < GROUND ? i : i - GROUND;
+    int x = row % 8 * 16 - 64, z = row / 8 * 16 - 40;
+    nv = 0;
+    offset = total;
+    if (i < CHUNKS)
+        terrain(area, x, z);
+    else if (i >= GROUND)
+        soil(area, x, z);
+    else if (i == MONUMENTS) {
+        if (area == FIELD)
+            monumentCount = head = 0;
+        buildLandmarks(area);
+        if (area == FIELD)
+            endLandmark();
+    } else
+        room(i - INDOORS + 1);
+    Cell c = {total, nv, x + 8, z + 8, measure(verts, nv)};
+    if (area < 0)
+        interior[i - INDOORS + 1] = c;
+    else
+        writing->cells[i] = c;
 }
 
 // Cell ranges describe one outdoor landscape and a separate indoor buffer.
 // The CPU staging array lives only for this transfer, never on steady frames.
 static bool makeScenery(int area) {
     Uint64 begin = SDL_GetPerformanceCounter();
-    Cell *cells = active->cells;
+    writing = active;
     BindBuffer(GL_ARRAY_BUFFER, area < 0 ? inside : active->vbo);
     int total = 0;
     Vertex *all = malloc(600000 * sizeof(Vertex));
@@ -92,32 +119,12 @@ static bool makeScenery(int area) {
             continue;
         if (area < 0 && outside(i - INDOORS + 1))
             continue;
-        int row = i < GROUND ? i : i - GROUND;
-        int x = row % 8 * 16 - 64, z = row / 8 * 16 - 40;
-        nv = 0;
-        offset = total;
-        if (i < CHUNKS)
-            terrain(area, x, z);
-        else if (i >= GROUND)
-            soil(area, x, z);
-        else if (i == MONUMENTS) {
-            if (area == FIELD)
-                monumentCount = head = 0;
-            buildLandmarks(area);
-            if (area == FIELD)
-                endLandmark();
-        } else
-            room(i - INDOORS + 1);
+        buildPart(area, i, total);
         if (nv + total > 600000) {
             fprintf(stderr, "Static budget exceeded\n");
             free(all);
             return false;
         }
-        Cell c = {total, nv, x + 8, z + 8, measure(verts, nv)};
-        if (area < 0)
-            interior[i - INDOORS + 1] = c;
-        else
-            cells[i] = c;
         memcpy(all + total, verts, nv * sizeof(Vertex));
         total += nv;
     }
@@ -157,68 +164,173 @@ int groundTexture(GLuint tex, const unsigned char *data, int width) {
     return GetError() == GL_NO_ERROR ? bytes : 0;
 }
 
-bool prepareScenery(int area) {
-    if (active->area == area)
-        return true;
-    const int map = surveyIndex(area);
-    if (map < 0)
-        return false;
-    for (int i = 0; i < COUNT(mapsInUse); ++i) {
-        if (mapsInUse[i].area == area) {
-            active = mapsInUse + i;
-            if (i)
-                oldest = 3 - i;
+// Brindlewick stays pinned. An approach owns at most one incomplete
+// buffer. Never let staticGeometry see a partial buffer, even after a
+// load from a save beside a gate. The largest current district is 3173 KiB.
+enum {
+    ARCH_PARTS = CHUNKS * 2 + 1,
+    REMOTE_VERTICES = 224 * 1024,
+    BURST = 8192, // 128 KiB at 16 bytes per vertex
+    PIECES = 6
+};
+static struct {
+    Landscape *slot;
+    int area, part, used, waiting;
+    Vertex batch[COUNT(verts) + BURST];
+} progress;
+
+static Landscape *resident(int area) {
+    for (int i = 0; i < COUNT(mapsInUse); ++i)
+        if (mapsInUse[i].area == area)
+            return &mapsInUse[i];
+    return NULL;
+}
+static void choose(Landscape *s) {
+    active = s;
+    if (s != mapsInUse)
+        oldest = 3 - (int)(s - mapsInUse);
+    stats.geometryKiB = s->bytes / 1024;
+}
+
+// All generation and GLES work runs on the presentation thread. A cold
+// Continue can finish synchronously, but normal play advances one burst.
+static bool advance(int area) {
+    Uint64 begin = SDL_GetPerformanceCounter();
+    if (!progress.slot || progress.area != area) {
+        if (progress.slot)
+            ++stats.gateCancelled;
+        int k = active == mapsInUse + oldest ? 3 - oldest : oldest;
+        Landscape *s = mapsInUse + k;
+        if (s->area >= 0) {
+            ++stats.evicted;
+            --stats.residentMaps;
+        }
+        s->spanCount = 0;
+        s->area = -1;
+        progress.slot = s;
+        progress.area = area;
+        progress.part = progress.waiting = progress.used = 0;
+    }
+    writing = progress.slot;
+    for (int i = 0; i < PIECES && progress.part < ARCH_PARTS && progress.waiting < BURST; ++i) {
+        int n = progress.part++;
+        int part = n < CHUNKS ? n : n == CHUNKS ? MONUMENTS : GROUND + n - CHUNKS - 1;
+        buildPart(area, part, progress.used + progress.waiting);
+        if (progress.used + progress.waiting + nv > REMOTE_VERTICES) {
+            fprintf(stderr, "District %d exceeded the static vertex budget\n", area);
+            return false;
+        }
+        memcpy(progress.batch + progress.waiting, verts, nv * sizeof(Vertex));
+        progress.waiting += nv;
+        ++stats.gateCells;
+    }
+    stats.prepareMs += elapsedMs(begin);
+    if (progress.waiting) {
+        Uint64 upload = SDL_GetPerformanceCounter();
+        int count = progress.waiting < BURST ? progress.waiting : BURST;
+        BindBuffer(GL_ARRAY_BUFFER, writing->vbo);
+        BufferSubData(GL_ARRAY_BUFFER, progress.used * sizeof(Vertex), count * sizeof(Vertex),
+                      progress.batch);
+        if (GetError() != GL_NO_ERROR)
+            return false;
+        stats.uploadMs += elapsedMs(upload);
+        stats.uploadBytes += count * sizeof(Vertex);
+        progress.used += count;
+        progress.waiting -= count;
+        memmove(progress.batch, progress.batch + count, progress.waiting * sizeof(Vertex));
+    }
+    if (progress.part == ARCH_PARTS && !progress.waiting) {
+        writing->area = area;
+        writing->bytes = progress.used * sizeof(Vertex);
+        progress.slot = NULL;
+        ++stats.prepared;
+        ++stats.residentMaps;
+    }
+    stats.streamMs += elapsedMs(begin);
+    stats.lastStreamMs = stats.streamMs;
+    stats.streamKiB = stats.uploadBytes / 1024;
+    return true;
+}
+
+bool prepareScenery(const Game *g) {
+    int area = g->p.area;
+    if (active->area != area) {
+        if (surveyIndex(area) < 0)
+            return false;
+        Landscape *s = resident(area);
+        if (s)
             ++stats.cacheHits;
-            stats.geometryKiB = active->bytes / 1024;
-            return true;
+        else {
+            ++stats.gateMiss;
+            do {
+                if (!advance(area))
+                    return false;
+            } while (progress.slot);
+            s = resident(area);
+        }
+        choose(s);
+    } else if (g->page == PLAY) {
+        int to = nearbyDistrict(&g->p, 24.f);
+        if (to >= 0 && !resident(to) && !advance(to))
+            return false;
+    }
+    stats.gatePending = progress.slot ? ARCH_PARTS - progress.part + !!progress.waiting : 0;
+    return true;
+}
+
+// First use of a 512-square mip chain on the A23 took ~49 ms in 0.37.
+// Warm only the legacy arch materials using a tiny real draw at startup.
+// The continuous country shares one material across all its streamed cells.
+bool primeSurfaces(GLuint soil) {
+    Landscape *field = mapsInUse;
+    BindBuffer(GL_ARRAY_BUFFER, field->vbo);
+    VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
+    VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
+    cameraUniforms(soil, FIELD);
+    for (int i = 0; i < OUTDOORS; i++)
+        if (i != INDEX_FIELD) {
+            BindTexture(GL_TEXTURE_2D, surfaces[i]);
+            DrawArrays(GL_TRIANGLES, field->cells[GROUND + 12].start, 6);
+        }
+    return GetError() == GL_NO_ERROR;
+}
+
+bool firstScenery(void) {
+    progress.slot = NULL;
+    for (int i = 0; i < COUNT(mapsInUse); ++i) {
+        Landscape *s = mapsInUse + i;
+        s->area = -1;
+        GenBuffers(1, &s->vbo);
+        if (i) {
+            BindBuffer(GL_ARRAY_BUFFER, s->vbo);
+            BufferData(GL_ARRAY_BUFFER, REMOTE_VERTICES * sizeof(Vertex), NULL, GL_STATIC_DRAW);
         }
     }
-    Uint64 start = SDL_GetPerformanceCounter();
-    int index = area == FIELD ? 0 : oldest;
-    if (index)
-        oldest = 3 - index;
-    active = mapsInUse + index;
-    if (active->area >= 0)
-        ++stats.evicted;
-    else {
-        GenBuffers(1, &active->vbo);
-        GenTextures(1, &active->tile);
+    active = mapsInUse;
+    oldest = 1;
+    GenBuffers(1, &inside);
+    GenTextures(OUTDOORS, surfaces);
+    int textures = 0;
+    for (int i = 0; i < OUTDOORS; i++) {
+        int bytes = groundTexture(surfaces[i], maps[i].data, maps[i].width);
+        if (!bytes)
+            return false;
+        textures += bytes;
     }
-    active->spanCount = 0;
-    active->textureBytes = groundTexture(active->tile, maps[map].data, maps[map].width);
-    if (!active->textureBytes || !makeScenery(area))
+    if (!makeScenery(-1) || !makeScenery(FIELD) || !initCountry())
         return false;
-    active->area = area;
+    active->area = FIELD;
     stats.geometryKiB = active->bytes / 1024;
-    ++stats.prepared;
-    stats.streamKiB = stats.uploadBytes / 1024;
-    stats.lastStreamMs = stats.streamMs = elapsedMs(start);
-    int geometry = indoorBytes, textures = 0;
-    stats.residentMaps = 0;
-    for (int i = 0; i < COUNT(mapsInUse); ++i) {
-        geometry += mapsInUse[i].bytes;
-        textures += mapsInUse[i].textureBytes;
-        stats.residentMaps += mapsInUse[i].area >= 0;
-    }
-    stats.residentKiB = geometry / 1024;
+    stats.residentMaps = 1;
+    stats.residentKiB = (indoorBytes + active->bytes + 2 * REMOTE_VERTICES * sizeof(Vertex)) / 1024;
     stats.texturesKiB = textures / 1024;
     return true;
 }
 
-bool firstScenery(void) {
-    for (int i = 0; i < COUNT(mapsInUse); ++i)
-        mapsInUse[i].area = -1;
-    active = mapsInUse;
-    oldest = 1;
-    GenBuffers(1, &inside);
-    return makeScenery(-1) && prepareScenery(FIELD) && initCountry();
-}
-
 void freeScenery(void) {
-    for (int i = 0; i < COUNT(mapsInUse); ++i) {
-        DeleteTextures(1, &mapsInUse[i].tile);
+    DeleteTextures(OUTDOORS, surfaces);
+    for (int i = 0; i < COUNT(mapsInUse); ++i)
         DeleteBuffers(1, &mapsInUse[i].vbo);
-    }
     memset(mapsInUse, 0, sizeof mapsInUse);
     DeleteBuffers(1, &inside);
     freeCountry();
@@ -274,7 +386,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             stats.cells += visible[i] || groundVisible[i];
         }
         cameraUniforms(soilP, a);
-        BindTexture(GL_TEXTURE_2D, active->tile);
+        BindTexture(GL_TEXTURE_2D, surfaces[surveyIndex(a)]);
         submitCells(GROUND, groundVisible, NULL, 0);
     }
     cameraUniforms(worldP, a);

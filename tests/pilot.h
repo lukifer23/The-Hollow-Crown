@@ -86,6 +86,7 @@ void postmarkWalk(void);
 void rideBranch(int door, bool idleRun, bool repeat);
 void fleetChecks(void);
 void homesteadWalk(void);
+void detourWalk(void);
 void rideWalk(void);
 void learnPostRoad(void);
 void roadsWalk(void);

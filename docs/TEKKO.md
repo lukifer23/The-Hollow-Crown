@@ -63,9 +63,13 @@ sh /home/player/hollow-crown-preview/launch.sh school
 sh /home/player/hollow-crown-preview/launch.sh postmark
 # 0.38 and later
 sh /home/player/hollow-crown-preview/launch.sh homestead
+# 0.39 and later
+sh /home/player/hollow-crown-preview/launch.sh detour
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
+
+Detour uses 9,630 ticks. Twice turn away while the next landscape is being prepared. Cross all eight arches, meet the four residents and finish Len's lamp after the return to Brindlewick. Verify 28 coins, 70 XP and the bell tracked on reload. Compare the gate counters and the crossing rows against postmark. Report cold loads separately.
 
 Homestead uses 21,502 ticks. It checks the farm ending, gathering, the paper boats, a free change, Veil, Reed, the tower, the cottage and a final reload. In a manual test check the far-bank reply at the end of the seven notes and use X at the loom. Keep the music and effects sliders distinct.
 

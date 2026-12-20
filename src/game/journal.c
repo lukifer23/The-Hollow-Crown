@@ -70,14 +70,24 @@ void trackQuest(Game *g, int id) {
     g->p.tracked = id;
     g->pin = 0;
 }
-// A chosen story keeps its place while another provides a prerequisite.
-// Deliberate selections in the journal still override any of these.
+// Walking under an arch or catching a petal can reveal a story without
+// agreeing to follow it. Even a return to Orrin is a real destination.
+void suggestQuest(Game *g, int id) {
+    if (!g->pin && completed(&g->p, g->p.tracked) && !completed(&g->p, id))
+        trackQuest(g, id);
+}
+
+// Talking to someone is an invitation during the unstarted introduction.
+// Once a story is underway, changing the book is the player's choice.
+// Explicit modes (a race, taking flight) still show their own goals.
 void leadQuest(Game *g, int id) {
-    int active = g->p.tracked;
-    if ((active == Q_PETALS && id == Q_ROOTS) || (active == Q_SKY && id == Q_RIME) ||
-        (active == Q_LEDGER && id == Q_RIVER))
+    const Save *p = &g->p;
+    if (p->tracked == id || g->pin)
         return;
-    trackQuest(g,id);
+    if (p->tracked == Q_BELL && !(p->flags & HEARD) && !completed(p, id))
+        trackQuest(g, id);
+    else
+        suggestQuest(g, id);
 }
 
 int nextQuest(const Save *p, int current) {
@@ -567,8 +577,14 @@ void journalInput(Game *g, Cmd c) {
             }
             return;
         }
-        if (h & (X | A))
+        // A on a finished page opens the local map. It must not erase a
+        // live destination or reinstate an already-delivered Fox task.
+        if ((h & (X | A)) && !completed(&g->p, g->row)) {
+            bool changed = g->p.tracked != g->row;
             trackQuest(g, g->row);
+            if (changed)
+                g->save = 1;
+        }
         if (h & A) {
             g->page = MAP;
             g->peopleChart=false;

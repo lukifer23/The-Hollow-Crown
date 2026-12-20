@@ -13,6 +13,7 @@ typedef struct {
     int rss, tris, calls, cells, actors, streamKiB, geometryKiB;
     float streamMs, lastStreamMs, prepareMs, uploadMs;
     int uploadBytes, residentKiB, texturesKiB, residentMaps, cacheHits, prepared, evicted;
+    int gateCells, gatePending, gateMiss, gateCancelled;
     int nearCells, farCells, cachedCells, cellLoads, cellDrops, waitingCells, cellBytes;
     int terrainKiB, paintKiB;
     float cellCpuMs, cellUploadMs;
