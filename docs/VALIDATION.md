@@ -630,3 +630,20 @@ Linux offscreen, RTX 2050, CPU affinity 0,2. Synchronous GPU wait included. Time
 | [homestead](../benchmarks/desktop/0.38-homestead-480.csv.gz) play | 8,946 | 0.204 | 0.420 | 0.498 | 2.289 | 126.78 | 144,096 | 0.105 |
 | homestead menu | 1,631 | 0.137 | 0.266 | 0.341 | 2.281 |  | | |
 | homestead transition | 173 | 0.226 | 0.487 | 0.631 | 0.714 |  | | |
+
+## Physical 0.38
+
+20 December · GA36-MB A23 development unit, KMSDRM, Mali-400 and ALSA. Supervisor launched the staged homestead journey and then the installed secondchance recovery route. Both used isolated disposable profiles with two fixed steps per frame and verified the saved ending. These are physical runs with recorded commands. The buttons, speaker and panel still need human review. Times in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [homestead](../benchmarks/tekko/0.38-homestead-480.csv.gz) play | 8,946 | 18.176 | 36.271 | 37.037 | 45.485 | 2523.64 | 33,292 | 41.445 |
+| homestead menu | 1,631 | 18.149 | 36.232 | 36.363 | 37.233 |  | | |
+| homestead transition | 173 | 18.254 | 48.676 | 53.669 | 53.872 |  | | |
+| [secondchance](../benchmarks/tekko/0.38-secondchance-480.csv.gz) play | 2,029 | 18.368 | 36.355 | 37.140 | 50.693 | 2490.81 | 33,116 | 15.652 |
+| secondchance menu | 57 | 36.070 | 36.405 | 37.046 | 37.046 |  | | |
+| secondchance transition | 29 | 19.365 | 41.136 | 53.912 | 53.912 |  | | |
+
+Homestead retained the seven specific sails, Reed's first heart, festival decor, 71 coins and 339 XP. Secondchance finished with the lamp lit, 36 coins and 110 XP on reload. Peak homestead geometry 54,556 triangles and 63 draws. It prepared 99 cells with 63 evictions. Peak 36 resident, 11 pending, 1.590 ms preparation and 1.309 ms upload. No arch crossings on either route. First-run setup included 196.42 ms for the horizon and 193.08 ms for the village.
+
+The 1,999,039-byte update reconstructed executable SHA-256 `e88a757c56ed7aaa481cd40948c2c93105676283c1e76f16aa97ba391a7d4bc6`. Verified the manifest and CSVs. Kept the 0.37 game and a checked save snapshot at the paired `.pre-038` paths. Checked the installed binary, unchanged selector and live launcher, cleared the temporary transfer and test logs, synced and closed serial at the idle menu.
