@@ -4,10 +4,11 @@
 // and unconfirmed changes belong to this visit to the map.
 const char *valleyName(float x, float z) {
     static const char *const names[] = {
-        "Brindlewick",    "Golden Fields",   "Willowwood",     "Greywater Valley",
-        "The Ridge",      "Old King's Road", "Sunken Orchard", "Blackroot Approach",
-        "Copper Heights", "The Bellcut",     "Wickwood",       "Gull's Back",
-        "The Salt Reach", "Saltwake"};
+        "Brindlewick",    "Golden Fields",   "Willowwood",       "Greywater Valley",
+        "The Ridge",      "Old King's Road", "Sunken Orchard",   "Blackroot Approach",
+        "Copper Heights", "The Bellcut",     "Wickwood",         "Gull's Back",
+        "The Salt Reach", "Saltwake",        "The Laurel Stair", "The Molt",
+        "Last Watch"};
     if (!inCountry(x, z, 0))
         return "Beyond the hills";
     return names[districtAt(x, z)];
@@ -219,7 +220,7 @@ static void moveCursor(Game *g, Cmd c) {
         z *= speed * a;
     }
     float half = COUNTRY_SIDE * FIELD_CELL;
-    d->cursor.x = clamp(d->cursor.x + x, -half, half);
+    d->cursor.x = clamp(d->cursor.x + x, -half, EAST_END * FIELD_CELL);
     d->cursor.z = clamp(d->cursor.z + z, SOUTH_ORIGIN, HEART_Z + COUNTRY_SIDE * FIELD_CELL);
     locateCursor(g);
 }

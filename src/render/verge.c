@@ -88,17 +88,20 @@ static void tufts(FieldMesh *p, int i, int j) {
                     float h = .2f + .311f * ((n >> 12) & 31) / 32.f;
                     bool river = greyDepth(x, z) > -2.18f;
                     bool wood = district == 2 || district == 7 || district == 10;
-                    Color hue = crop            ? 0xe7a83c
-                                : district == 8 ? 0xc56739
-                                : district == 9 ? 0xcaa16c
+                    Color hue = crop             ? 0xe7a83c
+                                : district == 8  ? 0xc56739
+                                : district == 9  ? 0xcaa16c
                                 : district == 10 ? 0x489984
                                 : district == 11 ? 0x977d49
-                                : district == 12 ? y<2.02f ? 0x318677 : 0xa7ac79
+                                : district == 12 ? y < 2.02f ? 0x318677 : 0xa7ac79
                                 : district == 13 ? 0x65986d
-                                : river         ? 0x43856a
-                                : wood          ? 0x428255
-                                : district == 1 ? 0xb59336
-                                                : 0x62983e;
+                                : district == 14 ? 0x6d956e
+                                : district == 15 ? 0xc88732
+                                : district == 16 ? 0x80725a
+                                : river          ? 0x43856a
+                                : wood           ? 0x428255
+                                : district == 1  ? 0xb59336
+                                                 : 0x62983e;
                     if (river || crop)
                         h = h * 1.71f + .26f;
                     int count = crop ? 6 : 3;

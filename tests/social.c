@@ -197,7 +197,9 @@ void socialWalk(void) {
     resumeTrip();
     assert(g.p.breakfast == TABLE_DUCK && !g.p.gold && g.p.xp == 83);
 }
+static void watchQuestions(void);
 void socialChecks(void) {
+    watchQuestions();
     Save s = {.hp = 100, .area = FIELD, .x = 0, .z = -4, .tracked = Q_SCORE};
     assert(!metBefore(&s, SMITH) && !canDiscuss(&s, WICK) && !canDiscuss(&s, RIME));
     for (int n = 0; n <= 4; n++) {
@@ -219,6 +221,57 @@ static bool offered(Game *t, int id, const char *match) {
         if (strstr(questionAt(t, i).question, match))
             return true;
     return false;
+}
+
+static void answer(Game *t, int id, const char *match) {
+    assert(offered(t, id, match));
+    for (int i = 0; i < questionCount(t); i++)
+        if (strstr(questionAt(t, i).question, match)) {
+            t->stories.topic = i;
+            converse(t, A);
+            assert(questionAt(t, i).heard && valid(&t->p));
+            return;
+        }
+    assert(0);
+}
+
+// Try the glass first, or let Una work out how to burn a pie first.
+// A guess about a cold cup requires both accounts and the real table.
+static void watchQuestions(void) {
+    for (int glassFirst = 0; glassFirst <= 1; ++glassFirst) {
+        Game t = {.p = {.hp = 100, .x = 0, .z = -27, .area = FIELD}};
+        assert(!offered(&t, GUARD, "aim at") && !offered(&t, SAGE, "burn five") &&
+               !offered(&t, BESS, "bite out") && !offered(&t, TRADER, "cart that wide"));
+        readPlace(&t, WATCH_SEAL);
+        assert(!offered(&t, GUARD, "without a bolt"));
+        readPlace(&t, KINGSLIT);
+        assert(!offered(&t, GUARD, "without a bolt"));
+        answer(&t, GUARD, "aim at");
+        answer(&t, GUARD, "without a bolt");
+        if (glassFirst) {
+            readPlace(&t, FAR_LENS);
+            answer(&t, BESS, "bite out");
+            assert(!offered(&t, SAGE, "burn five"));
+        }
+        readPlace(&t, HOUR_TABLE);
+        assert(!offered(&t, BESS, "Una thinks"));
+        answer(&t, SAGE, "burn five");
+        if (!glassFirst) {
+            assert(!offered(&t, BESS, "Una thinks"));
+            answer(&t, BESS, "bite out");
+        }
+        answer(&t, BESS, "Una thinks");
+        assert(strstr(t.msg, "only one"));
+        answer(&t, BESS, "Una thinks");
+        assert(strstr(t.msg, "eyes shut"));
+        Save bad = t.p;
+        bad.passRead &= ~(1u << (HOUR_TABLE - LAUREL_POST));
+        assert(!valid(&bad));
+        bad = t.p;
+        bad.conversations[6] = 0; // Una was never told
+        assert(!valid(&bad));
+    }
+    puts("PASS gate evidence, both orders of the glass and missing accounts");
 }
 
 // Cross every topic edge available on a historical profile. This is a

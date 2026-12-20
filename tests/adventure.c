@@ -580,6 +580,8 @@ int main(int argc, char **argv) {
         decoratorWalk();
     else if (!strcmp(argv[2], "tern"))
         ternWalk(false);
+    else if (!strcmp(argv[2], "watch"))
+        watchWalk();
     else if (!strcmp(argv[2], "saltwake"))
         saltwalk();
     else if (!strcmp(argv[2], "bellcut"))

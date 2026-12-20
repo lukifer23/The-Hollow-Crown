@@ -33,6 +33,7 @@
     F(PixelStorei)                                                                                 \
     F(GenTextures)                                                                                 \
     F(BindTexture)                                                                                 \
+    F(TexSubImage2D)                                                                               \
     F(TexImage2D)                                                                                  \
     F(TexParameteri)                                                                               \
     F(GenFramebuffers)                                                                             \
@@ -76,7 +77,7 @@ bool trimTree(GLuint buffer, int start, int end, Tree tree, float depth, float s
 void finishCutaway(GLuint leaves, GLuint world, int area);
 void staticGeometry(const Game *g, int area, GLuint soil, GLuint world, const Frustum *f);
 void freeScenery(void);
-int groundTexture(GLuint tex, const unsigned char *data, int width);
+int groundTexture(GLuint tex, const unsigned char *data, int width, bool grey);
 bool initCountry(void);
 bool prepareCountry(const Game *g);
 void drawCountry(GLuint meadow, GLuint world, const Frustum *f);

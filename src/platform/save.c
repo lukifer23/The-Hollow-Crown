@@ -22,11 +22,25 @@ bool storage(const char *path) {
     }
     return true;
 }
-// Presence also covers travel in the new territory before the first
-// landmark. A reader which does not know the coast must leave that bank alone.
-enum { REACH_SIGHTS = (1u << (NMARKS - PASS_BOWL)) - 1 };
-static bool onNewGround(const Save *p) {
-    return p->area == FIELD && !beforeSaltwake(p->x, p->z, 0);
+// A blank pass stamp also protects an eastern position or an unvisited flag.
+// Older builds reject an unknown domain record before choosing a bank to replace.
+enum {
+    REACH_SIGHTS = (1u << (LAUREL_POST - PASS_BOWL)) - 1,
+    PASS_SIGHTS = (1u << (NMARKS - LAUREL_POST)) - 1
+};
+static bool coastRecord(const Save *p) {
+    return p->shore ||
+           (p->area == FIELD && beforePass(p->x, p->z, 0) && !beforeSaltwake(p->x, p->z, 0));
+}
+static bool passRecord(const Save *p) {
+    if (p->passRead || (p->area == FIELD && !beforePass(p->x, p->z, 0)))
+        return true;
+    for (int k = 0; k < MAP_FLAGS; k++) {
+        MapFlag at = p->flagsOnMap[k];
+        if (at.set && !beforePass(at.x, at.z, 0))
+            return true;
+    }
+    return false;
 }
 static bool validFlags(const Save *p) {
     if ((unsigned)p->followFlag > MAP_FLAGS + 1)
@@ -57,7 +71,7 @@ bool valid(const Save *p) {
         return false;
     if (!validFlags(p) || !validLayout(p) || !validPottery(p))
         return false;
-    if (p->shore & ~REACH_SIGHTS)
+    if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p))
         return false;
@@ -139,6 +153,7 @@ enum {
     TEA_PAIR = 0x20004,
     BORROWERS = 0x20005,
     REACH_RECORD = 0x30001,
+    PASS_RECORD = 0x30003, // 0x30002 is reserved by the future-data fixture
     FLAG_BASE = 0x40001,
     FLAG_ACTIVE = 0x40010,
     NEW_SEAM = 0x50001,
@@ -177,7 +192,10 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 20 + 2 * (MAP_FLAGS + FURNITURE_IDS),
+    // Five story, two regional, one active flag, extra seam, book,
+    // sketch and tailoring. Furniture index zero means no object.
+    TAGGED = 5 + 2 + 1 + 1 + 1 + 1 + 1,
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -269,7 +287,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             memcpy(v[i], &u, 4);
         }
     }
-    bool hasCoast = false;
+    bool hasCoast = false, hasPass = false;
     unsigned prev = 0;
     while (b->i < n - 4) {
         uint32_t tag = get(b), value = get(b);
@@ -340,6 +358,13 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.followFlag = (int)value;
+                continue;
+            }
+            if (tag == PASS_RECORD) {
+                if (value & ~PASS_SIGHTS)
+                    return -2;
+                hasPass = true;
+                r->p.passRead = value;
                 continue;
             }
             if (tag == REACH_RECORD) {
@@ -443,9 +468,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         if (version < 28 && p->area == FIELD && dist(x, z - HEART_Z) > HEARTH_RADIUS)
             return -1;
-        if (!hasCoast && onNewGround(p))
-            return -1;
-        if (hasCoast && !p->shore && !onNewGround(p))
+        if (hasCoast != coastRecord(p) || hasPass != passRecord(p))
             return -1;
         if (!recoverPosition(p) || !valid(p))
             return -1;
@@ -579,9 +602,13 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, BORROWERS);
             put(&b, val->p.borrowers);
         }
-        if (val->p.shore || onNewGround(&val->p)) {
+        if (coastRecord(&val->p)) {
             put(&b, REACH_RECORD);
             put(&b, val->p.shore);
+        }
+        if (passRecord(&val->p)) {
+            put(&b, PASS_RECORD);
+            put(&b, val->p.passRead);
         }
         for (int i = 0; i < MAP_FLAGS; ++i) {
             MapFlag p = val->p.flagsOnMap[i];

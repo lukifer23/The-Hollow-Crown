@@ -8,7 +8,10 @@ enum {
     COUNTRY_SIDE = (HEARTH_RADIUS + 4) / FIELD_CELL,
     SOUTH_SIDE = 8,
     SOUTH_BANDS = 2,
-    SURVEY_COUNT = 1 + SOUTH_BANDS,
+    PASS_SHEET = 1 + SOUTH_BANDS,
+    PASS_ROW = -6,
+    EAST_END = COUNTRY_SIDE + SOUTH_SIDE,
+    SURVEY_COUNT = PASS_SHEET + 1,
     COUNTRY_ROWS = 2 * COUNTRY_SIDE + SOUTH_BANDS * SOUTH_SIDE,
     FIRST_ROW = -COUNTRY_SIDE - SOUTH_BANDS * SOUTH_SIDE,
     SOUTH_EDGE = HEART_Z - COUNTRY_SIDE * FIELD_CELL,
@@ -16,7 +19,7 @@ enum {
     SOUTH_ORIGIN = HEART_Z + FIRST_ROW * FIELD_CELL,
     NORTH_COUNT = 4 * COUNTRY_SIDE * COUNTRY_SIDE,
     SOUTH_COUNT = SOUTH_SIDE * SOUTH_SIDE,
-    PAGE_COUNT = NORTH_COUNT + SOUTH_BANDS * SOUTH_COUNT,
+    PAGE_COUNT = NORTH_COUNT + (SURVEY_COUNT - 1) * SOUTH_COUNT,
     PAPER_HEIGHT = COUNTRY_ROWS * 22
 };
 enum {
@@ -60,6 +63,14 @@ enum {
     WIND_CUP = 37,
     DAYMARK = 38,
     SHELL_KILN = 39,
+    LAUREL_POST = 40,
+    FAR_LENS = 41,
+    WATCH_SEAL = 42,
+    HOUR_TABLE = 43,
+    KINGSLIT = 44,
+    OX_TOKEN = 45,
+    FIRST_HIDE = 46,
+    CROOK_REST = 47,
     NMARKS
 };
 enum {
@@ -97,8 +108,43 @@ enum {
     SITE_PAN,
     SITE_LOFT,
     SITE_KITE,
-    SITE_PRISM
+    SITE_PRISM,
+    SITE_CROWNSTONE,
+    SITE_SUNFRAME,
+    SITE_BENCH,
+    SITE_VISOR,
+    SITE_WHEEL,
+    SITE_MOLT,
+    SITE_SADDLE
 };
+enum {
+    WARD_WALL,
+    WARD_TURRET,
+    WARD_BEACON,
+    WARD_ARCH,
+    WARD_SALLY,
+    WARD_HALL,
+    WARD_BELFRY,
+    WARD_SCRIPTORIUM,
+    WARD_MESS,
+    WARD_FORGE,
+    WARD_STORE
+};
+typedef struct {
+    int kind;
+    float x, z, w, d, h;
+} WatchWork;
+extern const WatchWork watchWorks[];
+extern const int nWorks;
+// The spring, rise and half width also drive the painted arch. The first
+// course of each stone pier projects 34 cm into the opening.
+enum { COURT_Y = 72 };
+typedef struct {
+    float half, spring, rise;
+} WatchArch;
+static inline WatchArch watchArch(bool mainGate) {
+    return mainGate ? (WatchArch){4.2f, 6.67f, 2.28f} : (WatchArch){3, 3.83f, 1.39f};
+}
 typedef struct {
     int kind;
     float x, z, w, d;
@@ -163,9 +209,11 @@ static inline bool villageBlock(int i, int j) {
     return i >= -2 && i < 2 && j >= -2 && j < 2;
 }
 // Pages are in sheet order (tools/bellcut.py). World coordinates survive
-// eviction and save/load. Each extension appends pages south of the
-// previous one. There are no padding pages beside a narrow sheet.
-static inline int surveyRow(int j) {
+// eviction and save/load. The eastern spur shares rows with the valley.
+// Omit every empty page in the south and either side of the spur.
+static inline int surveyAt(int i, int j) {
+    if (i >= COUNTRY_SIDE && j >= PASS_ROW && j < PASS_ROW + SOUTH_SIDE)
+        return PASS_SHEET;
     return j >= -COUNTRY_SIDE ? 0 : 1 + (-COUNTRY_SIDE - 1 - j) / SOUTH_SIDE;
 }
 static inline int surveyStart(int band) {
@@ -175,10 +223,12 @@ static inline int pageIndex(int i, int j) {
     if (i >= -COUNTRY_SIDE && i < COUNTRY_SIDE && j >= -COUNTRY_SIDE && j < COUNTRY_SIDE)
         return (j + COUNTRY_SIDE) * (2 * COUNTRY_SIDE) + i + COUNTRY_SIDE;
     if (i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2 && j >= FIRST_ROW && j < -COUNTRY_SIDE) {
-        int band = surveyRow(j);
+        int band = surveyAt(i, j);
         int row = j + COUNTRY_SIDE + band * SOUTH_SIDE;
         return surveyStart(band) + row * SOUTH_SIDE + i + SOUTH_SIDE / 2;
     }
+    if (i >= COUNTRY_SIDE && i < EAST_END && j >= PASS_ROW && j < PASS_ROW + SOUTH_SIDE)
+        return surveyStart(PASS_SHEET) + (j - PASS_ROW) * SOUTH_SIDE + i - COUNTRY_SIDE;
     return -1;
 }
 static inline bool beforeSaltwake(float x, float z, float margin) {
@@ -190,10 +240,19 @@ static inline bool beforeSaltwake(float x, float z, float margin) {
                         dist(x, (z + 352) * .944f) <= 118 - margin);
 }
 
-static inline bool inCountry(float x, float z, float margin) {
+static inline bool beforePass(float x, float z, float margin) {
     return beforeSaltwake(x, z, margin) ||
            (z < -420 && (dist(x, z - clamp(z, -574, -462)) <= 41 - margin ||
                          dist(x, (z + 611) * .968f) <= 119 - margin));
+}
+static inline bool inCountry(float x, float z, float margin) {
+    if (beforePass(x, z, margin))
+        return true;
+    if (!(x > 175 && x < EAST_END * FIELD_CELL && z > -161 && z < 68))
+        return false;
+    return dist(x - clamp(x, 207, 314), z - 27) <= 32 - margin ||
+           dist(x - clamp(x, 209, 314), z + 55) <= 38 - margin ||
+           dist(x - 380, (z + 45) * 1.15f) <= 125 - margin;
 }
 // Centre of the swinging bell. Its support is one metre north.
 static inline void stitchBell(int side, float *x, float *z) {

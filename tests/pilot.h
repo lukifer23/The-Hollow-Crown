@@ -8,6 +8,8 @@
 // Real fixed-step commands only. These helpers do not edit the player.
 extern Game g;
 void consistencyChecks(void);
+void greetReader(int id, const char *name);
+void askReader(const char *contains, const char *frame);
 void visitReader(int who, const char *view);
 void tableWalk(bool pipFirst);
 void socialWalk(void);
@@ -107,6 +109,9 @@ void leaveVillage(void);
 void bellcutWalk(void);
 void walkToPass(void);
 void saltwalk(void);
+void followLane(const char *name, int from, int to);
+void watchWalk(void);
+void eastFlag(void);
 void ternWalk(bool returning);
 void roomChecks(void);
 void roomHistory(bool after);

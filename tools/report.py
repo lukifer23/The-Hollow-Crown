@@ -48,6 +48,12 @@ for path in sys.argv[1:]:
               max(int(r["cover_calls"]) for r in data),
               max(int(r["cover_tris"]) for r in data),
               sum(int(r["cover_fallback"]) for r in data))
+    if 'ink_bytes' in data[0]:
+        strips=[r for r in data if int(r['ink_bytes'])]
+        if strips:
+            print("outer paint strips/bytes/peak strip bytes/peak ms", len(strips),
+                  sum(int(r['ink_bytes']) for r in strips), max(int(r['ink_bytes']) for r in strips),
+                  max(float(r['ink_ms']) for r in strips))
     if 'cache_cells' in data[0]:
         print("cells built/evicted",*(sum(int(r[k]) for r in data) for k in ('cell_built','cell_evicted')),
               "peak near/far/resident/pending",*(max(int(r[k]) for r in data)

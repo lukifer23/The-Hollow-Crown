@@ -91,6 +91,14 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area==FIELD && s.lamps==LAMPS_KEPT && s.xp==28 && s.teaSet==CUP_SUN && s.lamps==p->lamps &&
                !s.flags && !s.line && s.tracked==Q_TERN && (s.bySun>>16)==3 &&
                (s.nightTales>>16)==3 && (s.dawnTales>>16)==3 && metBefore(&s,KIT) && valid(p);
+    if (!strcmp(name, "watch"))
+        return s.area == FIELD && !s.flags && s.xp == 24 && valid(p) && s.passRead == 255 &&
+               p->passRead == s.passRead && s.flagsOnMap[0].set && s.flagsOnMap[0].x == 425 &&
+               s.flagsOnMap[0].z == -34 && !s.followFlag && metBefore(&s, GUARD) &&
+               metBefore(&s, SAGE) && metBefore(&s, BESS) && metBefore(&s, TRADER) &&
+               !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
+               dist(s.x - sites[KEEPER].x, s.z - sites[KEEPER].z) < 5 &&
+               dist(p->x - s.x, p->z - s.z) < .3f;
     if (!strcmp(name, "saltwake"))
         return s.area == FIELD && !s.flags && !s.placesRead && !s.cutRead && s.shore == 511 &&
                p->shore == s.shore && s.xp == 27 && dist(s.x + 3, s.z + 475) < .3f && valid(p);

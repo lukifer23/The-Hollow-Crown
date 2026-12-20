@@ -247,6 +247,10 @@ void scene(Game *g) {
         yaw = 0;
         pitch = .279f;
     }
+    if (g->page == WAYSIDE && g->inspected >= LAUREL_POST) {
+        watchCamera(g->inspected);
+        portrait = true;
+    }
     if (g->page == WAYSIDE && g->inspected == RELAY) {
         portrait = true;
         hawkCamera();

@@ -40,7 +40,11 @@
     ["salt_stitch",1.3,[[-73,-604],[-60,-597],[-49,-587],[-33,-583],[-12,-585],[3,-581],[22,-588],[40,-595],[53,-601]]],
     ["kite_sands",1.15,[[30,-544],[47,-539],[66,-553],[72,-566],[69,-580],[85,-597],[77,-621],[56,-631],[42,-630]]],
     ["dry_gut",1.1,[[-33,-583],[-42,-599],[-38,-616],[-30,-635],[-29,-652],[-29,-667]]],
-    ["swing_lane",1.2,[[53,-579],[61,-592],[63,-610],[56,-631]]]
+    ["swing_lane",1.2,[[53,-579],[61,-592],[63,-610],[56,-631]]],
+    ["laurel_stair",2.15,[[223,23],[238,29],[253,26],[268,14],[292,13],[307,24],[331,31],[345,22],[328,7],[338,-7],[359,-11],[378,-29],[391,-34],[425,-34]]],
+    ["ox_cart",1.46,[[163,-62],[185,-55],[204,-63],[221,-65],[241,-51],[263,-56],[274,-72],[297,-81],[318,-100],[336,-104],[356,-91],[372,-87],[362,-112],[386,-119],[405,-107],[402,-92],[421,-99],[437,-89],[448,-80],[448,-48]]],
+    ["drovers_notch",1.08,[[268,14],[282,2],[269,-15],[283,-31],[263,-56]]],
+    ["heron_crook",1.03,[[318,-100],[313,-75],[325,-64],[350,-58],[342,-42],[322,-41],[317,-28],[338,-7]]]
   ],
   "salt_houses": [
     [42,-569,3.3,3.15,7.7,1],
@@ -51,6 +55,31 @@
     [55,-617,2.25,2.65,5.7,0],
     [38,-616,2.8,2.6,6.7,2],
     [60,-558,2.5,2.6,6.3,1]
+  ],
+  "last_watch": [
+    ["wall",408,-13,1.55,10,8],
+    ["wall",408,-54,1.55,10,8],
+    ["wall",424,-4,16,1.55,9],
+    ["wall",456,-4,16,1.55,10],
+    ["wall",426,-64,18,1.55,8],
+    ["wall",461,-64,11,1.55,8],
+    ["wall",472,-15,1.8,11,13],
+    ["wall",472,-53,1.8,11,13],
+    ["turret",408,-4,4.8,4.8,16],
+    ["turret",408,-64,4.8,4.8,14],
+    ["turret",472,-4,5.75,5.75,24],
+    ["turret",472,-64,5.75,5.75,29],
+    ["beacon",408,-26,4.45,4.45,21],
+    ["beacon",408,-42,4.45,4.45,21],
+    ["arch",408,-34,2.8,5,11],
+    ["sally",447,-64,3,1.6,6],
+    ["hall",462,-34,9,13,19],
+    ["belfry",462,-13.5,5.15,5.15,32],
+    ["belfry",462,-54.5,5.15,5.15,35],
+    ["scriptorium",442,-14,7.6,5.2,9],
+    ["mess",422,-14,7.1,4.9,6.6],
+    ["forge",421,-53,6.4,5.5,7],
+    ["store",437,-56,4.2,4.2,5.3]
   ],
   "places": [
     [0,"FIRST_STONE","marker",20,-50,0.48,0,"Stone V","Five miles to a place called Osier. Somebody scratched out the name with a key."],
@@ -92,6 +121,14 @@
     [36,"LAMP_LOFT","loft",43,-605,3.87,3.89,"The lantern loft","A rack of lamps, each with a different address. On the last one, a drop, a star and a roof. The brass is warm."],
     [37,"WIND_CUP","kite",79,-575,2.59,0,"The wind cup","A kite shaped like a fish. Its tail is a little rope ladder. The bottom rung is worn smooth by a very small boot."],
     [38,"DAYMARK","prism",2,-713,4.6,0,"The Daymark","An empty frame where the old lamp hung. The tide keepers have set a piece of ordinary window glass in its place. The sun does the rest."],
-    [39,"SHELL_KILN","kiln",-78,-662,2.12,2.25,"The Borrowers' Kiln","A line of warm pots, every one missing its bottom. A note in wet clay reads, 'Save your good cups. We have guests coming.'"]
+    [39,"SHELL_KILN","kiln",-78,-662,2.12,2.25,"The Borrowers' Kiln","A line of warm pots, every one missing its bottom. A note in wet clay reads, 'Save your good cups. We have guests coming.'"],
+    [40,"LAUREL_POST","crownstone",268,18,1.14,0,"The Laurel Stair","A laurel cut into stone. A second carver has added a row of tiny hooves. Each leaf makes a step for the next goat."],
+    [41,"FAR_LENS","sunframe",338,-12,1.28,1.18,"The last lookout","A flake of blue glass still clings to the rim. Look through the frame. Five little suns on the gate, and something wrong with one of them."],
+    [42,"WATCH_SEAL","crownstone",402,-39,1.04,0,"Citadel of the Last Watch","One door lies in the weeds. No scars where a bolt could have been. Did the guards ever need to lock the west gate?"],
+    [43,"HOUR_TABLE","bench",432,-29,1.72,0,"Five at breakfast","Five cups. Five deep rings on the tabletop. In the middle of each ring, a bright circle burnt into the wood. One has a bite missing."],
+    [44,"KINGSLIT","visor",469,-17.44,0.87,0,"A narrow view","An arrow aimed at a crown. Stand here and you're looking east, over the wall with all the arrow slits. Straight at King's Rest."],
+    [45,"OX_TOKEN","wheel",443,-69,1.37,0,"The other way in","Two deep ruts stop short of the arch. Those carts were too wide for the gate. No wonder they left a wheel behind."],
+    [46,"FIRST_HIDE","molt",330,-110,1.73,0,"Something outgrew this","Thin as onion skin. Big enough to make a sail for a skiff. Three-toed tracks lead down among the birches."],
+    [47,"CROOK_REST","saddle",327,-36,1.75,1.19,"Heron's Crook","There's room for one on the stone bench. The shepherd who slept here carved the two roads into the seat, and a line joining them."]
   ]
 }

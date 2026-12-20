@@ -21,6 +21,8 @@ typedef struct {
     float cellCpuMs, cellUploadMs;
     int cachedRows, rowLoads, rowDrops, waitingRows, rowBytes;
     float rowCpuMs, rowUploadMs;
+    int inkSheet, inkBytes, inkPending;
+    float inkMs;
 } Stats;
 extern Stats stats;
 enum { PILOT_MID = 199 };
@@ -123,6 +125,9 @@ void terrain(int area, int x, int z, bool middle);
 void villageCell(int x, int z);
 void middleTree(Tree t, bool village);
 void wayside(int i,int j,bool small);
+void watchPage(int i, int j, bool small);
+void watchMark(int id, float y, bool small);
+void watchCamera(int id);
 void saltLantern(const Game *g, int id, V foot);
 void loftGift(V base, float t);
 void ternFlight(const Game *g);

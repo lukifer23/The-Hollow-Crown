@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -82,7 +82,25 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Adventure
 
-**Preview 0.64 · Trace the road**
+### The Laurel Stair
+
+**Preview 0.65** opens two roads to the Citadel of the Last Watch. Start with empty pockets if you like. Follow the old road east from Brindlewick. At the stone with a laurel branch, look for tiny hoofprints on every leaf. If you catch sight of the animals that made them, stop a moment. Look up between the trees.
+
+![A flint ibex and the west gate as the road comes out above the pass](docs/shots/lastMist.png)
+
+The long way up starts near the charcoal burners. Climb the track where the carts went, between a birch wood and a wall of steep rock. The little arch gets you into the same courtyard. Find **Heron’s Crook** on the way down and see where the old shepherd scratched a shortcut into the seat.
+
+| The first towers above the trees | The broken glass on the stair |
+|---|---|
+| ![Looking across the valley toward two distant copper roofs](docs/shots/laurelWay.png) | ![Looking through a brass ring toward the five bright marks over the gate](docs/shots/gateGlass.png) |
+| **In the yard** | **The other way in** |
+| ![Copper roofs and sun windows on the great hall above the breakfast table](docs/shots/solarHall.png) | ![The supply gate and the ruts at the abandoned cart wheel](docs/shots/cartWay.png) |
+
+There’s a question hiding here. Which way do the defenses face? Ask Fen on your way back. If the marks on the table remind you of something from Saltwake, take a description to Una and Bess. Try **R1** in a conversation, then come back later to hear the other half. The courtyard, both gates and the walk around the walls are open. The doors into the buildings and the Vault are still shut.
+
+[Travel directions and optional hints](docs/TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) · [What the guards knew](docs/NARRATIVE.md#the-laurel-stair) (spoilers)
+
+**0.64 · Trace the road**
 
 Want to see where you’ll cross the river before setting off? On the Hearthvale map, open **Waypoints** with **R2**. Choose a place and press **A** to preview the walk. Press **L2** to trace it. Now tap **Right** to follow the turns or **Down** to look at the far end. **B** takes you back without moving your flag.
 
@@ -273,7 +291,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.64 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.65 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -288,7 +306,7 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/walkPreview.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
-Hearthvale spans 504 m east to west and about 1,010 m north to south at its widest points. There are 40 places to record and 5.21 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road. The Citadel, its Vault and co-op are still on the [roadmap](docs/ROADMAP.md). See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road. The Citadel interiors, the Vault and co-op are still on the [roadmap](docs/ROADMAP.md). See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
 
@@ -302,7 +320,7 @@ On the [original Tekko at 480×360](docs/VALIDATION.md#physical-061) the 0.61 vi
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
 ./build.sh check-routes       # Render all controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
-make check-map                # Probe 65,536 routes with riding clearance
+make check-map                # Probe 98,304 routes with riding clearance
 ROUTE=kettle ./build.sh capture  # Full walk with sound and pauses to read
 ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required

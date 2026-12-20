@@ -159,4 +159,14 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 
 **A clue to the Last Watch.** Tarn sometimes brings home glass from a ruined fort. Bess put a flame behind one piece. She counted five little suns on her wall. One had a bite taken out of it. She doesn't know the reason. Keep Avarra's single sun clear in the writing. The glass once told the watch which of the five offices was holding back daylight.
 
-**For the next chapter.** The Citadel of the Last Watch guarded a mountain pass before the long night. Approach from the valley and see the backs of the defenses. The keepers built them to face an imperial demand for daylight from King's Rest. The missing part of one disk is deliberate. Let a player who never met Bess make the same observation on the mountain. Reserve the meaning of the empty chair, the creature under the mountain and the choice at the throne for later. The fort, its watch and the crossing on Tarn's ferry are future destinations.
+## The Laurel Stair
+
+**What happened.** The keepers built the Citadel of the Last Watch to guard the pass in the last years before the long night. The west gate opened to the valley. Reinforcements, cooks and people asking for shelter all came up that road. The narrow slits face east toward King's Rest. The watch expected an imperial demand for daylight. The door that fell has no bolt. The defenders never meant to lock the people of the valley out.
+
+**What survived.** After the watch left, the road still served as a route to shelter. Vico's grandmother carried families long after the defenses went quiet. The little wheels on the supply side and the great cart ruts tell a different part of the story from the boots and beds Vico remembers. Tarn collects glass on his journeys. Nobody has to ride his ferry to reach the court.
+
+**What can be seen.** Five sun marks on the gate and five stains on the breakfast table. The same crescent missing from one disk in each set. Looking through the broken frame works even before the player meets Orrin or Bess. Five offices, one sun. The missing light was deliberately withheld, though the glass worker who ground the plate had no power to decide which office could do that.
+
+**What people guess.** Fen wants to know who slept safely. His second question needs both the arrow and the fallen door. Vico remembers the brake on a family cart. Una proposes an experiment she regrets. Bess knows about the shadow cast by the fort glass. The player carries Una's guess to her, and only someone who inspected the cups can hear the cold-cup theory. Neither woman has seen the watch ledger. Their theories are not a literal account of breakfast.
+
+**Still hidden.** The lost watch, the hall and the vault beneath it should explain who had the right to withhold an hour and how the throne tried to override that refusal. Preserve the deeper questions about the sixth chair, the sleeping creature and what it would cost to clear the debt. Leave the ferry crossing for a later trip.

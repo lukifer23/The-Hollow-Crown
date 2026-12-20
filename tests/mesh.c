@@ -193,7 +193,7 @@ void meshChecks(void) {
     static Vertex data[SHEET_VERTICES];
     Seams above[HORIZON_SIDE] = {0}, left = {0};
     int peak = 0, pages = 0, high = 0;
-    Seams border[SOUTH_BANDS][SOUTH_SIDE] = {0};
+    Seams border[SOUTH_BANDS][SOUTH_SIDE] = {0}, east[SOUTH_SIDE] = {0};
     for (int n = 0; n < SHEETS; n++) {
         const Sheet *sheet = landscape + n;
         horizonVertices(sheet, data);
@@ -223,7 +223,12 @@ void meshChecks(void) {
                             assert(left.starts[1] == here.starts[0]);
                         if (n < SOUTH_BANDS && !r && i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2)
                             border[n][i + SOUTH_SIDE / 2] = here;
-                        if (n && r == sheet->side - 1)
+                        if (!n && i == COUNTRY_SIDE - 1 && j >= PASS_ROW &&
+                            j < PASS_ROW + SOUTH_SIDE)
+                            east[j - PASS_ROW] = here;
+                        if (n == PASS_SHEET && !col)
+                            assert(east[r].starts[1] == here.starts[0]);
+                        if (n && n <= SOUTH_BANDS && r == sheet->side - 1)
                             assert(border[n - 1][col].starts[2] == here.starts[3]);
                         above[col] = left = here;
                     }

@@ -17,8 +17,8 @@ int nv;
 static float lensShift;
 static Weather weather;
 static bool nearLight;
-static GLuint cloudTex, atlasTex, letterTex, storyTex, windowTex, facesP, facesTex, worldP, soilP, meadowP,
-    leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
+static GLuint cloudTex, atlasTex, passTex, letterTex, storyTex, windowTex, facesP, facesTex, worldP,
+    soilP, meadowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width;
 void batch(int start, int count) {
     if (count <= 0)
@@ -218,6 +218,8 @@ bool renderer(const Game *start) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&atlasTex, 704, PAPER_HEIGHT * 2, GL_RGB, valleyPaper);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    texture(&passTex, 352, 352, GL_RGB, valleyPaper + 704 * PAPER_HEIGHT * 2 * 3);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&storyTex, PRINT_W * PRINT_COLS, PRINT_H * PRINT_ROWS, GL_RGB, chapters);
@@ -275,23 +277,28 @@ void drawChapter(int x, int y, int i) {
 // Clip the map, never the cursor. At either end of a long journey
 // permit a little room beyond the paper so the crosshair remains exact.
 void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
-    float width = 2 * COUNTRY_SIDE * FIELD_CELL;
-    float height = COUNTRY_ROWS * FIELD_CELL;
-    float north = HEART_Z + width * .5f;
-    float x = fmaxf(left, -.5f * width), z = fminf(top, north);
-    float w = fminf(.5f * width, left + size) - x, h = z - fmaxf(SOUTH_ORIGIN, top - size);
     float scale = pixels / size;
     rect(u, v, pixels, pixels, 0x223d47, 255);
     flush(atlas, 1);
-    sprite(u + roundf((x - left) * scale), v + roundf((top - z) * scale), roundf(w * scale),
-           roundf(h * scale), x / width + .5f, (north - z) / height, w / width, h / height,
-           0xffffff, 255);
-    flush(atlasTex, 0);
-}
-void drawPaper(int offset) {
-    flush(atlas, 1);
-    sprite(28, 61, 352, 352, 0, offset/(float)PAPER_HEIGHT, 1, 352.f/PAPER_HEIGHT, 0xffffff, 255);
-    flush(atlasTex, 0);
+    // Each crop stores only its own sheet. Round the screen edges, not
+    // widths, to make the joins identical on both sides of every zoom.
+    for (int i = 0; i < 2; ++i) {
+        float west = (i ? 1 : -1) * COUNTRY_SIDE * FIELD_CELL;
+        float north = HEART_Z + (i ? PASS_ROW + SOUTH_SIDE : COUNTRY_SIDE) * FIELD_CELL;
+        float width = (i ? SOUTH_SIDE : 2 * COUNTRY_SIDE) * FIELD_CELL;
+        float height = (i ? SOUTH_SIDE : COUNTRY_ROWS) * FIELD_CELL;
+        float x = fmaxf(left, west), z = fminf(top, north);
+        float east = fminf(west + width, left + size), south = fmaxf(north - height, top - size);
+        if (east <= x || south >= z)
+            continue;
+        int a = roundf((x - left) * scale), b = roundf((top - z) * scale);
+        int c = roundf((east - left) * scale), d = roundf((top - south) * scale);
+        if (a == c || b == d)
+            continue;
+        sprite(u + a, v + b, c - a, d - b, (x - west) / width, (north - z) / height,
+               (east - x) / width, (z - south) / height, 0xffffff, 255);
+        flush(i ? passTex : atlasTex, 0);
+    }
 }
 void rect(int x, int y, int w, int h, Color c, int a) {
     sprite(x, y, w, h, .003, .996, 0, 0, c, a);
@@ -428,6 +435,9 @@ bool frame(Game *g) {
     stats.waitingCells = stats.cellBytes = stats.surveyMask = 0;
     stats.rowLoads = stats.rowDrops = stats.waitingRows = stats.rowBytes = 0;
     stats.rowCpuMs = stats.rowUploadMs = 0;
+    stats.inkSheet = -1;
+    stats.inkBytes = stats.inkPending = 0;
+    stats.inkMs = 0;
     stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
@@ -440,6 +450,8 @@ bool frame(Game *g) {
         lensShift = (PILOT_MID - 320) / 320.f;
     if (g->page == SURVEY_GLASS)
         lensScale = 1.54f;
+    if (g->page == WAYSIDE && g->inspected == FAR_LENS)
+        lensScale = 2.26f;
     if (g->page == ROOT_RUN)
         lensScale = g->leaf.state == MAP_OF_MARCH ? .986f : .825f;
     if (g->page == PLAY && !g->opt.steady)
@@ -645,6 +657,7 @@ void shutdownGL(void) {
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
     DeleteTextures(1, &atlasTex);
+    DeleteTextures(1, &passTex);
     DeleteTextures(1, &letterTex);
     DeleteTextures(1, &storyTex);
     DeleteTextures(1, &cloudTex);

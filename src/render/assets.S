@@ -35,6 +35,8 @@ tile_fields: .incbin "build/fields.bin"
 tile_bellcut: .incbin "build/bellcut.bin"
 .global tile_reach
 tile_reach: .incbin "build/reach.bin"
+.global tile_watch
+tile_watch: .incbin "build/watch.bin"
 .global valleyPaper
 valleyPaper: .incbin "build/chart.bin"
 .global grain

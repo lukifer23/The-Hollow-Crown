@@ -1,10 +1,12 @@
-# The Age of Adventure · 0.64
+# The Age of Adventure · 0.65
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.61](VALIDATION.md#physical-061) and a second has the 0.30 build at 21f473b. The third has a fresh [0.63](VALIDATION.md#physical-063) install. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.60 game and verified data snapshot carry the suffix `.pre-061`. Preserve the older `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.65 [The Laurel Stair](TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) connects two approaches to the Citadel courtyard. The high road, supply entrance, drover's path, shepherd's track and eight observations are reachable from the start. Ask Fen, Vico, Una and Bess about the evidence. Building interiors and the vault are still closed. The six new topics use existing contact IDs. Protect the east with [the pass record](ARCHITECTURE.md#terrain-at-the-last-watch) in format 29.
 
 0.64 [Trace the road](TRAVELERS_GUIDE.md#my-flags) finds crossings from terrain and collision. The compass no longer needs explicit detours at Greywater or the windlass cliff. In Waypoints press L2 on a planned walk or a saved flag, then Left / Right to follow the dots and B to return without choosing. Save format stays 29. The land is unchanged in this update.
 
@@ -20,9 +22,9 @@ The original Tekko has [0.61](VALIDATION.md#physical-061) and a second has the 0
 
 0.60 [A House with Legs](TRAVELERS_GUIDE.md#a-house-with-legs) adds the west kiln, kettle crabs, a ceramic lamp, a personal story and three conversations about the ferry family. The eighth sketch, quest, layout and window use [format 29](ARCHITECTURE.md#a-house-with-legs). Use `kettle` from a fresh slot and `odyssey` for the opposite discovery order after tea. Preserve earlier flags under the kiln. Check the full roof at the school as well as the camera near the boat. The sheltered spot is for the crabs. There is no overnight shelter for the traveler there.
 
-* **World.** The FIELD spans about 504 × 1,010 m across three connected surveys. The [survey notes](CONTENT.md) cover roads, bridge heights and IDs. The [salt reach](ARCHITECTURE.md#the-salt-reach) shares the pool of 36 near pages with both older sheets. Use `make check-map` for the mounted routing sample, `flags` for an ordinary trip south and `flagarch` in the simulation to check a return from a separate landscape.
+* **World.** The FIELD spans about 757 × 1,010 m across four connected surveys. The [survey notes](CONTENT.md) cover roads, bridge heights and IDs. The [salt reach](ARCHITECTURE.md#the-salt-reach) shares the pool of 36 near pages with all three other sheets. Use `make check-map` for the mounted routing sample, `flags` for an ordinary trip south and `flagarch` in the simulation to check a return from a separate landscape.
 * **Persistence.** Read formats 1–29. Preserve the migration fixtures, deliberate unknown-record protections and disposable failures. Compare the [conversation book](CONTENT.md#conversation-book), [personal map](ARCHITECTURE.md#personal-waypoints) and [cottage records](ARCHITECTURE.md#cottage-layout) before appending keys. A gift can arrive before or after the deed. Never conflate a copy in the cottage with Fox's original drawing.
-* **Performance.** The barn is a repeatable high-cost view. Compare Pasture frames 3663–4201 and the outdoor sequences in Decorator. Recheck the horizon on the way out of each room. Element indices belong to interiors. Keep the full-view test, `mask 7` at startup and precomputed ground paints. See [previous releases](FIELD_NOTES.md), [builds](BUILD.md) and [measurements](VALIDATION.md).
+* **Performance.** The barn is a repeatable high-cost view. Compare Pasture frames 3663–4201 and the outdoor sequences in Decorator. Recheck the horizon on the way out of each room. Element indices belong to interiors. Keep the full-view test, `mask f` at startup and precomputed ground paints. See [previous releases](FIELD_NOTES.md), [builds](BUILD.md) and [measurements](VALIDATION.md).
 * **Verification.** Add command routes to `tests/routes.txt` and check their reloaded profiles in `src/platform/replay.c`. Run `./build.sh test`, `./build.sh check-routes`, `./build.sh check-visibility`, `./build.sh emulate` and `./build.sh package`. QEMU executes the ARM simulation and mixer. Verify the actual GLES2 build on an idle, identified handheld with disposable saves.
 
 The [traveler's guide](TRAVELERS_GUIDE.md) covers the 25 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
@@ -37,6 +39,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 25 quests, controls and un
 | Check a walking person and the view through the cedars | visitors |
 | Start at Marn, ask Pip, return at seven, choose a duck and come back for another meal | social |
 | Take the southern post, turn back, come home and try again | line |
+| Place a flag at the Watch, enter one gate, leave through the other, carry the clues to Saltwake, walk back to the bell | watch |
 | Take a flag to the coast, save and walk home | flags |
 | Join a fire-tern at the salt steps, then have tea | tern |
 | Adopt Reed, make a moth, move a chair and visit Orrin | decorator |
@@ -71,4 +74,4 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Adventure](ROADMAP.md) by branching the geography east and west with through routes and a reason to leave the road. Before writing the Watch, read [the five fires and the fort glass](NARRATIVE.md). Keep a side adventure open to a traveler who never talked to Orrin.
+Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Adventure](ROADMAP.md) from the trail near the golden skin. Let a traveler who never spoke to Orrin follow a wild dragon, with a different approach for a rider. Carry [the story of the glass](NARRATIVE.md#the-laurel-stair) into the Citadel rooms and the Vault.

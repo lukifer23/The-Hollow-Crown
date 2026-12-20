@@ -46,7 +46,9 @@
           "slot": 5,
           "key": "PIP_FLIGHT",
           "when": "MADE_MOTH",
-          "after": ["PIP_MOTH"],
+          "after": [
+            "PIP_MOTH"
+          ],
           "ask": "I made your moth. It flaps!",
           "reply": "It does? Wait till I tell Talla! I put mine together back to front. It walks. All the way across the table.",
           "again": "Marn calls it the hungry one. It has to have a crumb in front of it to go straight."
@@ -93,6 +95,15 @@
           "ask": "Why mark a heavy load EMPTY?",
           "reply": "Empty wagons go home for free. No toll. No weighing. Nobody writes your name in a book. I used that trick to get my sister out.",
           "again": "She made me swear I'd keep quiet. I have. Almost. Promise me you'll ask before you tell anyone that child's name."
+        },
+        {
+          "slot": 5,
+          "key": "VICO_WHEEL",
+          "when": "CART_RUT",
+          "after": [],
+          "ask": "Who'd drive a cart that wide?",
+          "reply": "Granny did, long after the watch left. Six beds going up. Coming down, the people who'd slept in them. She could load a cart, my gran.",
+          "again": "Past Heron's Crook she'd hang her boots over the brake. You always knew our cart. Smelled of hot socks."
         }
       ]
     },
@@ -324,6 +335,15 @@
           "ask": "The register says to keep silent.",
           "reply": "Somebody went back and put that order in. See the space between those last two lines? The letters barely fit.",
           "again": "What kind of person kept those names when the palace wanted no witnesses? I'd like to meet that teacher."
+        },
+        {
+          "slot": 4,
+          "key": "UNA_CUPS",
+          "when": "SAW_CUPS",
+          "after": [],
+          "ask": "Why burn five suns into a table?",
+          "reply": "Marn let me try cooking with my reading glass. It worked. Through the pie and into her best dish. Any windows near those cups?",
+          "again": "I still owe Marn a pie dish. If anyone asks, you're studying windows."
         }
       ]
     },
@@ -392,6 +412,26 @@
           "ask": "Veil called it a family knot.",
           "reply": "My sister's. See how the loops lean left? She would tie them with her teeth, hands full of patrol lamps.",
           "again": "A knot like that says two things. I'm still here. Come home."
+        },
+        {
+          "slot": 4,
+          "key": "FEN_CROWN",
+          "when": "SAW_AIM",
+          "after": [],
+          "ask": "Why aim at King's Rest?",
+          "reply": "Think of our bridge. Who'd you stop if you stood at the village end? Now put yourself on the far bank and ask again.",
+          "again": "If the pass guards were scared of anyone, it was somebody coming out of the capital."
+        },
+        {
+          "slot": 5,
+          "key": "FEN_BOLT",
+          "when": "FALLEN_DOOR",
+          "after": [
+            "FEN_CROWN"
+          ],
+          "ask": "What good's a door without a bolt?",
+          "reply": "For letting people in? My sister used to leave our latch up till I came home. Even after she knew I had a key.",
+          "again": "You can tell me how many guards stood on that wall. I'd like to know how many people slept behind it."
         }
       ]
     },
@@ -715,6 +755,27 @@
           "ask": "Where does Tarn take the ferry?",
           "reply": "Across the deep salt. These days he brings back bits of a fort. One window was as thick as my arm. Clear as ice.",
           "again": "I held a flame behind that glass. The wall lit up on the other side of the room. Five little suns. One had a bite out of it."
+        },
+        {
+          "slot": 7,
+          "key": "BESS_GRIND",
+          "when": "WATCH_SUN",
+          "after": [],
+          "ask": "I saw a bite out of a sun at the fort.",
+          "reply": "Draw it on my hand. Here? Right at the edge? That's just where the fort glass in my workshop throws its shadow.",
+          "again": "I turned the glass over. The bite moved to the other side of the room. It's ground right into the glass."
+        },
+        {
+          "slot": 8,
+          "key": "BESS_BITE",
+          "when": "SAW_CUPS",
+          "after": [
+            "BESS_GRIND",
+            "UNA_CUPS"
+          ],
+          "ask": "Una thinks a lens burnt the table.",
+          "reply": "Five cups? Oh, I'd pay to see that. Imagine taking your tea there and being the only one whose cup was cold.",
+          "again": "I can find the shadow with my fingers, eyes shut. Feel the cold. Somebody wanted that one cup left alone."
         }
       ]
     },

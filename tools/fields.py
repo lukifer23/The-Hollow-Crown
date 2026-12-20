@@ -13,15 +13,16 @@ out = Path("build")
 world = load()
 r = Random(world.doc["seed"])
 south = Random(world.doc["seed"] ^ 0xb311)
+watch = Random(world.doc['seed'] ^ 0xc17a)
 coast = Random(world.doc["seed"] ^ 0x5a17)
 scale = 2
 width = 1024
 radius = world.radius + 4
 assert radius * 2 * scale == width
 colors = ("#7da456","#c0a94c","#417858","#6f994a","#749554","#83994c","#548b71","#286667",
-          "#ac6551","#c39472","#407a74","#786278","#a9c393","#b88673")
+          "#ac6551","#c39472","#407a74","#786278","#a9c393","#b88673", "#768275", "#a98947", "#706882")
 accents = ("#b4cc60","#ffcb5b","#548b49","#81b061","#81915c","#b08749","#63a76a","#32837a",
-           "#dd8e4c","#efc786","#307263","#ce8167","#f1ebc6","#efbc83")
+           "#dd8e4c","#efc786","#307263","#ce8167","#f1ebc6","#efbc83", "#bbcd8c", "#f6b446", "#ab9fb0")
 
 
 def uv(x,z):
@@ -39,12 +40,12 @@ def line(points,radius,color):
         pen.ellipse(oval(x,z,radius,radius),color)
 
 
-# One continuous painting through the cut, then three power-of-two crops.
+# One continuous painting through the cut, then separate power-of-two crops.
 # Keep random brush strokes in their own stream per survey.
-im=Image.new("RGB",(width,width*2))
+im=Image.new("RGB",(width*3//2,width*2))
 pen=ImageDraw.Draw(im)
 for v in range(-3*radius+CZ,radius+CZ,4):
-    for u in range(-radius,radius,4):
+    for u in range(-radius,2*radius if -172<=v<=92 else radius,4):
         k=district(u,v)
         pen.rectangle((uv(u,v),uv(u+4,v+4)),colors[k])
 pen=ImageDraw.Draw(im,"RGBA")
@@ -63,6 +64,11 @@ for i in range(2450):
     k=district(x,z)
     pen.ellipse(oval(x,z,coast.uniform(2,6),coast.uniform(1,11)),
                 coast.choice((accents[k]+"9a","#50616b43","#f3d76b30")))
+for i in range(2330):
+    x,z=watch.uniform(247,520),watch.uniform(-172,91)
+    k=district(x,z)
+    pen.ellipse(oval(x,z,watch.uniform(2,15),watch.uniform(1,5)),
+                watch.choice((accents[k]+"81","#debb7343","#30404249")))
 im=im.filter(ImageFilter.GaussianBlur(8.5))
 pen=ImageDraw.Draw(im,"RGBA")
 # Fields are strips, with a strip of fallow ground between plantings.
@@ -102,8 +108,19 @@ for z in range(-668,-519):
             c=("#438b9f" if y<.54 else "#69c6c7" if y<1.2 else
                "#fffae2" if y<2 else "#e8d8b8" if y<2.57 else "#f5de9b64")
             pen.rectangle((uv(x-.5,z-.5),uv(x+.5,z+.5)),c)
+# Pale beds of exposed stone break through turf on the cut faces.
+for z in range(-168,89,2):
+    for x in range(242,513,2):
+        h=world.level(x,z)/256
+        rise=hypot(h-world.level(x+2,z)/256,h-world.level(x,z+2)/256)
+        if rise<1.73:
+            continue
+        c=("#79697c" if int(h/6)%2 else "#544e66") if rise>3 else "#bfb194"
+        pen.rectangle((uv(x-1,z-1),uv(x+1,z+1)),c+"dc")
+        if int(h)%6 in (0,1):
+            pen.line((uv(x-1,z),uv(x+1,z)),"#ffdd9e90",1)
 for key,w,points in world.doc["roads"]:
-    random = coast if key in bellcut.SALT_GRADES else south if key in bellcut.LEVELS else r
+    random = watch if key in bellcut.WATCH_GRADES else coast if key in bellcut.SALT_GRADES else south if key in bellcut.LEVELS else r
     for m,c in ((1.51,"#7866364b"),(1.16,"#aa874fff"),(.82,"#d9aa6fff"),(.50,"#e7bf87bd")):
         line(points,w*m,c)
     for (x,z),(a,b) in zip(points,points[1:]):
@@ -117,6 +134,19 @@ for key,w,points in world.doc["roads"]:
             chain=[(x+d*.96,z) for x,z in points[2:]]
             line(chain,.29,"#84514a9b")
             line([(x+.5,z) for x,z in chain],.27,"#fff4cca7")
+# The court paving joins the roads, east to the hall and south to the cart gate.
+for x in range(410,471,2):
+    for z in range(-62,-5,2):
+        tint = watch.choice(("#9a838b", "#b49d95", "#a99998", "#a297a4"))
+        pen.rectangle((uv(x-.82,z-.8),uv(x+.86,z+.78)), tint+"ee")
+for path,w in (([(402,-34),(454,-34)],3), ([(448,-65),(448,-34)],1.83),
+               ([(421,-47),(421,-18)],1.65), ([(442,-34),(442,-18)],1.56)):
+    for m,c in ((1.1,"#686074"),(.96,"#d9bb87"),(.82,"#cd9564")):
+        line(path,w*m,c)
+for i in range(13850):
+    x,z=watch.uniform(249,513),watch.uniform(-171,89)
+    pen.ellipse(oval(x,z,watch.uniform(.16,1.12),watch.uniform(.1,.36)),
+                watch.choice(("#fff4df61","#60283743","#2456422b")))
 for i in range(12900):
     x,z=south.uniform(-136,136),south.uniform(-488,-232)
     pen.ellipse(oval(x,z,south.uniform(.16,.8),south.uniform(.1,.45)),
@@ -147,7 +177,14 @@ for i,j in bellcut.pages():
 for _,name,kind,x,z,w,h,*_ in world.foundations:
     if w:
         d.ellipse(oval(x+.54*w,z-.5*w,w*1.6,(h or w)*1.61),137)
+for kind,x,z,w,h,y in world.doc["last_watch"]:
+    if kind not in ("arch","sally"):
+        d.rectangle((uv(x-w-1,z-h-y*.18),uv(x+w+y*.18,z+h+.6)),133)
 im=Image.composite(Image.new("RGB",im.size,"#182945"),im,shadow.filter(ImageFilter.GaussianBlur(2.06)))
+highland=im.crop((*uv(256,-168),*uv(512,88)))
+assert highland.size==(512,512)
+highland.save(out/"watch.png")
+bake(out/"watch.bin",highland)
 reach=im.crop((width//4,0,3*width//4,width//2))
 reach.save(out/"reach.png")
 bake(out/"reach.bin",reach)
@@ -174,4 +211,11 @@ for i in range(4400):
     x,z=r.randrange(128),r.randrange(128)
     k=r.randint(140,228)
     pen.line((x,z,x+r.randint(0,3),z+r.randint(0,1)),(k,k,k))
-bake(out/"grain.bin",grain)
+# This layer is exactly grey. GLES2 LUMINANCE preserves all 128 samples
+# along an edge and leaves room for both distant terrain mip chains.
+with (out/"grain.bin").open("wb") as outgrain:
+    while True:
+        outgrain.write(grain.getchannel("R").tobytes())
+        if grain.width==1:
+            break
+        grain=grain.resize((grain.width//2,grain.height//2),Image.Resampling.BOX)

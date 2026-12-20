@@ -272,6 +272,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<4I', 101, 2, 101, 9),
               current[:92] + pack('<II', 48879, 0),
               current[:92] + pack('<II', 0x20001, 1), # stamp without invitation
+              current[:92] + pack('<II', 0x30003, 0), # no east travel or pin
+              current[:92] + pack('<II', 0x40001, (32768-34)<<16 | 32768+425), # east without stamp
+              current[:80]+pack('<fff',425,-34,0), # unstamped east landing
+              current[:80]+pack('<fffII',425,-34,0,0x30001,1), # coast cannot vouch for the pass
               current[:92] + pack('<II', 0x30001, 0), # empty regional record in town
               current[:92]+pack('<II',0x40001,0),             # past both survey edges
               current[:92]+pack('<II',0x40010,1),             # missing active flag
@@ -372,6 +376,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x50001,4),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
+                      current[:92]+pack('<II',0x30003,1<<31),
                       current[:92]+pack('<II',0x40005,0x7ff58001),
                       current[:92]+pack('<II',0x40010,6),
                       current[:92]+pack('<II',111,25),

@@ -5,7 +5,7 @@ HEART_Z = 24
 HEARTH_RADIUS = 252
 SIZE = 32
 # Left, bottom (in cells), width. Keep this order in pageIndex.
-SHEETS = ((-8, -8, 16), (-4, -16, 8), (-4, -24, 8))
+SHEETS = ((-8, -8, 16), (-4, -16, 8), (-4, -24, 8), (8, -6, 8))
 CUT = -232
 REACH = -488
 
@@ -23,7 +23,10 @@ def boundary(x, z):
                hypot(x, z-max(-335, min(-178,z)))-72,
                hypot(x, (z+352)*.944)-118,
                hypot(x, z-max(-574, min(-462,z)))-41,
-               hypot(x, (z+611)*.968)-119)
+               hypot(x, (z+611)*.968)-119,
+               hypot(x-max(207,min(314,x)), z-27)-32,
+               hypot(x-max(209,min(314,x)), z+55)-38,
+               hypot(x-380, (z+45)*1.15)-125)
 
 
 def bend(z):
@@ -69,8 +72,15 @@ SALT_GRADES = {
     "swing_lane": (4, 4, 4, 5),
 }
 
+WATCH_GRADES = {
+    "laurel_stair": (28.7,30,31,32,33,36,41,45,54,58,62,68,72,72),
+    "ox_cart": (10.2,8.5,11,12,14,17,16,13,11,10,14,18,28,36,43,50,54,62,68,72),
+    "drovers_notch": (32,29,25,23,17),
+    "heron_crook": (11,14,21,29,36,44,49,58),
+}
 LEVELS = {
     **SALT_GRADES,
+    **WATCH_GRADES,
     "salt_run":   (27,26,23,20,14,8,5,5,4,4,4,5,5,5),
     "winch_path": (23,30,40,48,57,63,64,58,51,42,33,28,27),
     "pipe_road":  (28,20,12,6,5),
@@ -100,6 +110,17 @@ def elevation(x,z,north,graded):
     h = terrace(x,z)
     if z < -456:
         h += (tidelands(x,z) - h) * smooth((-z-456)/41)
+    h = roadbed(x,z,h,graded)
+    # A wind-scoured launch shelf above the old runner track. Its long
+    # flat lip gives a shoulder camera somewhere to stand behind a rider.
+    if -379 < z < -337 and -76 < x < -27:
+        edge = max(-x-64, x+38, abs(z+353-.13*(x+53))-5)
+        top = 68.8 - .11*(x+53) + .31*sin(.34*x+.17*z)
+        h += (top-h)*smooth(1-edge/9)
+    return north+(h-north)*smooth((-z-206)/45)
+
+
+def roadbed(x,z,h,graded):
     total = weight = blend = 0
     for u,v,dx,dz,scale,base,rise in graded.get((x//SIZE,z//SIZE),()):
         t = min(1, max(0, ((x-u)*dx+(z-v)*dz)*scale))
@@ -113,13 +134,39 @@ def elevation(x,z,north,graded):
         blend = max(blend, q)
     if weight:
         h += (total/weight-h)*blend
-    # A wind-scoured launch shelf above the old runner track. Its long
-    # flat lip gives a shoulder camera somewhere to stand behind a rider.
-    if -379 < z < -337 and -76 < x < -27:
-        edge = max(-x-64, x+38, abs(z+353-.13*(x+53))-5)
-        top = 68.8 - .11*(x+53) + .31*sin(.34*x+.17*z)
-        h += (top-h)*smooth(1-edge/9)
-    return north+(h-north)*smooth((-z-206)/45)
+    return h
+
+
+def highlands(x,z,west,graded):
+    """Twin spurs, a low hunting basin and a defensible saddle. Keep a
+    long line of sight from the uphill switchbacks into the upper ward."""
+    fold = 2.5*sin(x*.12+z*.027) + 1.7*cos(z*.13-x*.077) + .48*sin(.41*x+.18*z)
+    rise = smooth((x-237)/160)
+    crag = z + 9.4*cos(.064*x)+2.1*sin(.16*x)
+    # A rib of limestone breaks the flank between the watch road and the fold.
+    crest = 9 + 18*smooth((crag+42)/48) + 12*smooth((crag+27)/9)
+    crest += rise * (10 + 17*smooth((crag+82)/62))
+    crest += 31*smooth((crag-17)/36)*(.58+.39*sin(.157*x))
+    # Layers of harder rock on the south wall. An ancient slide left a
+    # ramp of scree where the ox road makes the first turn back uphill.
+    bluff = -z+3.8*sin(.19*x)+7.6*cos(.069*x)
+    crest += 21*smooth((bluff-107)/20)+24*smooth((bluff-131)/9)
+    crest -= 8*smooth((68-hypot(x-319,z+94))/38)
+    crest += 11*smooth((22-hypot(x-295,(z+105)*.63))/15)
+    crest += 13*smooth((16-hypot(x-358,(z+46)*.69))/6)
+    # Steep approach cliffs. Downhill wings can cross all three turf levels.
+    scarp = x + 7*sin(z*.12) + 3*cos(z*.21)
+    h = crest + fold
+    h += (67+fold-h)*smooth((scarp-369)/39)
+    h += (11+6*sin(x*.21))*smooth((abs(z+36)-44)/24)*smooth((x-397)/54)
+    h += (14+5*sin(z*.21+x*.15))*smooth((x-459)/24)
+    h = west + (h-west)*smooth((x-225)/69)
+    h = roadbed(x,z,h,graded)
+    # The old drill yard runs level all the way to both gates.
+    wall = max(abs(x-441)-34, abs(z+34)-33)
+    h += (72-h)*smooth((17-wall)/14)
+    return h
+
 
 def tidelands(x, z):
     """Wind-cut western headland, twin evaporation pools and the lamp spit."""

@@ -2,7 +2,7 @@
 
 // Walk the production tracks in both directions, including their hairpins.
 // A stall, invisible barrier or misplaced dwelling fails inside stroll().
-static void lane(const char *name, int a, int b) {
+void followLane(const char *name, int a, int b) {
     int i = 0;
     while (i < nlanes && strcmp(name, lanes[i].name))
         ++i;
@@ -27,10 +27,10 @@ void walkToPass(void) {
     stroll(-54, -157, SPRINT);
     stroll(-45, -181, SPRINT);
     stroll(-18, -197, SPRINT);
-    lane("salt_run", 0, 13);
-    lane("lamp_steps", 1, 4);
+    followLane("salt_run", 0, 13);
+    followLane("lamp_steps", 1, 4);
     assert(beforeSaltwake(g.p.x, g.p.z, 0));
-    lane("lamp_steps", 5, 5);
+    followLane("lamp_steps", 5, 5);
     assert(!beforeSaltwake(g.p.x, g.p.z, 0) && !g.p.shore);
 }
 static void leavePass(void) {
@@ -39,23 +39,23 @@ static void leavePass(void) {
     view(-14, -495, .084f, "firstToll");
     stroll(-10.5f, -495, 0);
     inspectMark(PASS_BOWL, "thumbprint");
-    lane("lamp_steps", 6, 7);
+    followLane("lamp_steps", 6, 7);
     view(21, -602, .15f, "firstBrine");
-    lane("lamp_steps", 8, 9);
+    followLane("lamp_steps", 8, 9);
     view(44, -591, .085f, "lanternRoad");
-    lane("kite_sands", 1, 3);
+    followLane("kite_sands", 1, 3);
     view(79, -575, -.243f, "fishKite");
-    lane("kite_sands", 4, 4);
+    followLane("kite_sands", 4, 4);
     stroll(75, -577, 0);
     inspectMark(WIND_CUP, "rungs");
     stroll(69, -580, 0);
     stroll(59, -581, 0);
-    lane("lamp_steps", 11, 11);
+    followLane("lamp_steps", 11, 11);
     view(46, -584, -.081f, "hall");
     stroll(51, -582, 0);
     inspectMark(TIDE_COURT, "west");
     stroll(53, -579, 0);
-    lane("swing_lane", 1, 1);
+    followLane("swing_lane", 1, 1);
     view(69, -603, .064f, "saltPans");
     stroll(63, -602, 0);
     inspectMark(SUN_HOUSE, "sunDried");
@@ -75,28 +75,28 @@ void saltwalk(void) {
     press(A);
     leavePass();
     resumeTrip();
-    lane("lamp_steps", 13, 15);
+    followLane("lamp_steps", 13, 15);
     view(2, -713, -.092f, "farPrism");
-    lane("lamp_steps", 16, 18);
+    followLane("lamp_steps", 16, 18);
     view(2, -713, -.235f, "turnGlass");
-    lane("lamp_steps", 19, 19);
+    followLane("lamp_steps", 19, 19);
     inspectMark(DAYMARK, "theOldLamp");
     view(30, -582, .142f, "twoTides");
-    lane("lamp_steps", 18, 16);
-    lane("gulls_back", 15, 13);
-    lane("gulls_back", 12, 12);
+    followLane("lamp_steps", 18, 16);
+    followLane("gulls_back", 15, 13);
+    followLane("gulls_back", 12, 12);
     view(-49, -622, .47f, "twoMugs");
     stroll(-54, -623, 0);
     inspectMark(HALF_HULL, "mended");
     stroll(-61, -625, 0);
-    lane("gulls_back", 11, 11);
-    lane("salt_stitch", 1, 3);
+    followLane("gulls_back", 11, 11);
+    followLane("salt_stitch", 1, 3);
     view(34, -589, .124f, "causeway");
-    lane("salt_stitch", 4, 4);
+    followLane("salt_stitch", 4, 4);
     stroll(-5, -581, 0);
     inspectMark(SALT_STITCH, "twoBells");
-    lane("salt_stitch", 4, 0);
-    lane("gulls_back", 10, 8);
+    followLane("salt_stitch", 4, 0);
+    followLane("gulls_back", 10, 8);
     view(42, -598, .492f, "westernRim");
     stroll(-68, -571.5f, 0);
     inspectMark(GULL_BACK, "theSeat");
@@ -129,9 +129,9 @@ void saltwalk(void) {
     assert(!g.pin);
     inspectMark(GULL_BACK, NULL);
     assert(g.p.xp == 27 && !g.p.flags && !g.p.cutRead && !g.p.placesRead);
-    lane("gulls_back", 8, 6);
+    followLane("gulls_back", 8, 6);
     view(45, -579, .443f, "wingsBelow");
-    lane("gulls_back", 5, 0);
+    followLane("gulls_back", 5, 0);
     resumeTrip();
     assert(g.p.shore == 511 && g.p.xp == 27);
     printf("PASS Saltwake from a fresh arrival, empty shore reload, nine notes, three charts, both "
@@ -139,8 +139,8 @@ void saltwalk(void) {
 }
 
 void acrossTheSalt(void) {
-    lane("salt_stitch", 8, 0);
-    lane("gulls_back", 12, 12);
+    followLane("salt_stitch", 8, 0);
+    followLane("gulls_back", 12, 12);
     view(-49, -622, .36f, "aCupOfSalt");
     stroll(-54, -623, 0);
     assert(nearbyPlace(&g) == HALF_HULL);

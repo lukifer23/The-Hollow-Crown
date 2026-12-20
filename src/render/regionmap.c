@@ -1,23 +1,31 @@
 #include "interface.h"
 #include <stdlib.h>
 
-static int scroll;
+static int scroll, shift;
 static int paperX(float x) {
-    return 204 + (int)roundf(x * .6875f);
+    return 204 - shift + (int)roundf(x * .6875f);
 }
 static int paperY(float z) {
     return 237 - scroll - (int)roundf((z - HEART_Z) * .6875f);
 }
 
-static bool onPaper(int y) {
-    return y >= 66 && y < 408;
+static bool onPaper(int x, int y) {
+    return x >= 35 && x < 373 && y >= 66 && y < 408;
 }
 
-// Keep the player and an out-of-view destination visible at the paper edge.
+// Keep out-of-view destinations on the correct edge. The straight line
+// from the center of the sheet points toward the real coordinates.
 static void edge(int x, int y, Color paint) {
-    int up = y < 66;
+    float dx = x - 204, dy = y - 237;
+    bool side = fabsf(dx) > fabsf(dy);
+    float scale = 164 / fmaxf(fabsf(dx), fabsf(dy));
+    x = 204 + roundf(dx * scale);
+    y = 237 + roundf(dy * scale);
     for (int i = 0; i < 7; ++i)
-        rect(x - i, up ? 64 + i : 409 - i, 1 + i * 2, 1, paint, 255);
+        if (side)
+            rect(x + (dx < 0 ? i : -i), y - i, 1, 1 + i * 2, paint, 255);
+        else
+            rect(x - i, y + (dy < 0 ? i : -i), 1 + i * 2, 1, paint, 255);
 }
 
 void regionMap(Game *g) {
@@ -25,13 +33,20 @@ void regionMap(Game *g) {
     int selected = markedPlace(p, g->row);
     panel(15, 11, 610, 456);
     float focus = selected < 0 ? p->z : waymarks[selected].z;
-    scroll = g->chartPan ? (g->chartPan > 0 ? g->chartPan * 176 : 0)
-                         : (int)clamp(roundf((-focus - 103) * .6875f), 0, PAPER_HEIGHT - 352);
-    drawPaper(scroll);
+    float at = selected < 0 ? p->x : waymarks[selected].x;
+    int sheet =
+        g->chartPan ? (g->chartPan < 0 ? 0 : g->chartPan) : surveyAt(blockX(at), blockZ(focus));
+    bool east = sheet == PASS_SHEET || (!g->chartPan && at > 238);
+    shift = east ? 176 : 0;
+    scroll = east          ? 44
+             : g->chartPan ? (g->chartPan > 0 ? g->chartPan * 176 : 0)
+                           : (int)clamp(roundf((-focus - 103) * .6875f), 0, PAPER_HEIGHT - 352);
+    atlasWindow(28, 61, 352, east ? 0 : -256, 280 - scroll / .6875f, 512);
     label(34, 19, 1, GOLD, "Hearthvale");
     label(391, 27, 0, TEAL, "%d / %d recorded", readCount(p), NMARKS);
     label(41, 72, 0, CREAM, "N");
-    label(202, 29, 0, CREAM, "L North   R South");
+    static const char *const sheets[] = {"Valley", "Bellcut", "Saltwake", "Pass"};
+    label(200, 29, 0, CREAM, "L   %s   R", sheets[east ? PASS_SHEET : sheet]);
     if (roadOpen(p)) {
         for (int i = 0; i < nlanes; i++) {
             if (!relitLane(i))
@@ -42,7 +57,7 @@ void regionMap(Game *g) {
                 for (int t = 0; t < n; ++t) {
                     int x = paperX(a.x + (b.x - a.x) * t / n),
                         y = paperY(a.z + (b.z - a.z) * t / n);
-                    if (onPaper(y))
+                    if (onPaper(x, y))
                         rect(x - 1, y - 1, 3, 3, TEAL, 255);
                 }
             }
@@ -52,7 +67,7 @@ void regionMap(Game *g) {
         for (int leg = 0; leg < 2; leg++)
             for (int at = 0; at < SOUTH_FRACTION; at += 1024) {
                 Point q = mailPoint(leg, at);
-                if (!onPaper(paperY(q.z)))
+                if (!onPaper(paperX(q.x), paperY(q.z)))
                     continue;
                 rect(paperX(q.x) - 2, paperY(q.z) - 2, 5, 5, INK, 186);
                 rect(paperX(q.x) - 1, paperY(q.z) - 1, 3, 3, 0xff92af, 255);
@@ -64,14 +79,14 @@ void regionMap(Game *g) {
         if (!seenPlace(p, i))
             continue;
         int x = paperX(waymarks[i].x), y = paperY(waymarks[i].z);
-        if (!onPaper(y))
+        if (!onPaper(x, y))
             continue;
         rect(x - 5, y - 5, 11, 11, INK, 255);
         rect(x - 3, y - 3, 7, 7, GOLD, 255);
     }
     if (p->garland >= VOWS_ALIGHT) {
         int x = paperX(g->hart.at.x), y = paperY(g->hart.at.z);
-        if (y >= 87 && y < 412) {
+        if (x >= 40 && x < 369 && y >= 87 && y < 412) {
             icon(x - 12, y - 26, 24, I_BLOOM, INK);
             icon(x - 10, y - 24, 20, I_BLOOM, 0xff92af);
         }
@@ -81,11 +96,11 @@ void regionMap(Game *g) {
         if (!m.set)
             continue;
         int x = paperX(m.x), y = paperY(m.z);
-        if (y >= 78 && y < 410)
+        if (x >= 39 && x < 361 && y >= 78 && y < 410)
             flagSymbol(i, x, y, 8);
     }
     int x = paperX(p->x), y = paperY(p->z);
-    if (!onPaper(y))
+    if (!onPaper(x, y))
         edge(x, y, 0xffffff);
     else {
         float s = sinf(p->yaw), c = cosf(p->yaw);
@@ -94,14 +109,15 @@ void regionMap(Game *g) {
             for (int j = 0; j <= 16 - 2 * pass; j++) {
                 int u = x + roundf(s * j), v = y - roundf(c * j);
                 int w = (j < 9 ? 6 : j < 13 ? 5 : 3) - 2 * pass;
-                if (v - w >= 61 && v + w < 413)
+                if (u - w >= 28 && u + w < 380 && v - w >= 61 && v + w < 413)
                     rect(u - w, v - w, 2 * w + 1, 2 * w + 1, color, 255);
             }
             int w = pass ? 7 : 10;
             for (int a = -w; a <= w; a++) {
                 int b = w - abs(a);
                 if (y + a >= 61 && y + a < 413)
-                    rect(x - b, y + a, 2 * b + 1, 1, color, 255);
+                    rect(fmaxf(28, x - b), y + a, fminf(380, x + b + 1) - fmaxf(28, x - b), 1,
+                         color, 255);
             }
         }
         rect(x - 2, y - 2, 5, 5, INK, 255);
@@ -124,9 +140,9 @@ void regionMap(Game *g) {
         bool off = false;
         if (routed) {
             int u = paperX(to.x), v = paperY(to.z);
-            if (onPaper(v)) {
+            if (onPaper(u, v)) {
                 if (dist(to.x - p->x, to.z - p->z) > 14)
-                    icon(u - 14, fmaxf(61, v - 26), 28, I_PIN, TEAL);
+                    icon(clamp(u - 14, 28, 352), fmaxf(61, v - 26), 28, I_PIN, TEAL);
             } else {
                 edge(u, v, TEAL);
                 off = true;
@@ -135,8 +151,14 @@ void regionMap(Game *g) {
         } else
             paragraph(valleyName(p->x, p->z), 391, 69, 216, GOLD);
         if (off) {
-            bool up = paperY(to.z) < 66;
-            label(391, 132, 0, TEAL, up ? "L   North to" : "R   South to");
+            int dest = surveyAt(blockX(to.x), blockZ(to.z));
+            int steps = (dest + SURVEY_COUNT - sheet) % SURVEY_COUNT;
+            label(391, 132, 0, TEAL, "%s   %s",
+                  steps == 3   ? "L"
+                  : steps == 2 ? "R R"
+                  : steps      ? "R"
+                               : "See",
+                  sheets[dest]);
             paragraph(valleyName(to.x, to.z), 391, 160, 216, CREAM);
             label(391, 207, 0, MUTED, "%.0f m direct", dist(to.x - p->x, to.z - p->z));
             paragraph("R2 then L for all Hearthvale.", 391, 240, 215, CREAM);

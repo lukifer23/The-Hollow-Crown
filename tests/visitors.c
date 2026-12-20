@@ -1,5 +1,6 @@
 #include "pilot.h"
 #include "memories.h"
+#include "conversations.h"
 
 static void openFor(int who) {
     press(SELECT);
@@ -34,6 +35,34 @@ void visitReader(int who, const char *view) {
         approach(who, 25, "riverbound");
     seek(who, NULL);
     assert(g.target == who);
+}
+
+void greetReader(int id, const char *name) {
+    Site s = liveSite(&g, id);
+    look(s.x, s.z, .122f);
+    pauseSteps(15);
+    if (g.target != id)
+        seek(id, NULL);
+    press(A);
+    assert(g.dialog == id && g.page == TALK && metBefore(&g.p, id));
+    pauseSteps(46);
+    if (name)
+        mark(name);
+}
+
+void askReader(const char *contains, const char *frame) {
+    press(R);
+    assert(g.stories.mode == QUESTIONS);
+    int n = questionCount(&g);
+    for (int i = 0; i < n && !strstr(questionAt(&g, g.stories.topic).question, contains); ++i)
+        press(DOWN);
+    assert(strstr(questionAt(&g, g.stories.topic).question, contains));
+    press(A);
+    pauseSteps(59);
+    assert(g.stories.mode == ANSWERING);
+    if (frame)
+        mark(frame);
+    press(A);
 }
 
 static void interview(int who, const char *greeting, const char *night, const char *sun) {

@@ -201,16 +201,17 @@ static bool makeScenery(int area) {
     return GetError() == GL_NO_ERROR;
 }
 
-int groundTexture(GLuint tex, const unsigned char *data, int width) {
+int groundTexture(GLuint tex, const unsigned char *data, int width, bool grey) {
     Uint64 start = SDL_GetPerformanceCounter();
     int bytes = 0;
     BindTexture(GL_TEXTURE_2D, tex);
-    // The one-texel tail is only two bytes. Mip chains are tightly packed.
-    PixelStorei(GL_UNPACK_ALIGNMENT, 2);
+    // The one-texel tail is only one or two bytes. Mip chains are tightly packed.
+    GLenum format = grey ? GL_LUMINANCE : GL_RGB;
+    GLenum type = grey ? GL_UNSIGNED_BYTE : GL_UNSIGNED_SHORT_5_6_5;
+    PixelStorei(GL_UNPACK_ALIGNMENT, grey ? 1 : 2);
     for (int w = width, level = 0; w > 0; w /= 2, ++level) {
-        TexImage2D(GL_TEXTURE_2D, level, GL_RGB, w, w, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5,
-                   data + bytes);
-        bytes += w * w * 2;
+        TexImage2D(GL_TEXTURE_2D, level, format, w, w, 0, format, type, data + bytes);
+        bytes += w * w * (grey ? 1 : 2);
     }
     PixelStorei(GL_UNPACK_ALIGNMENT, 4);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
@@ -371,7 +372,7 @@ bool firstScenery(void) {
     GenTextures(OUTDOORS, surfaces);
     int textures = 0;
     for (int i = 0; i < OUTDOORS; i++) {
-        int bytes = groundTexture(surfaces[i], maps[i].data, maps[i].width);
+        int bytes = groundTexture(surfaces[i], maps[i].data, maps[i].width, false);
         if (!bytes)
             return false;
         textures += bytes;

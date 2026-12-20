@@ -4,15 +4,16 @@
 static void joins(void) {
     assert(blockX(-.001f) == -1 && blockX(-32) == -1 && blockX(-32.01f) == -2);
     assert(blockZ(23.99f) == -1 && blockZ(-8) == -1 && blockZ(-8.01f) == -2);
-    assert(!reliefAt(COUNTRY_SIDE, 0) && !reliefAt(-COUNTRY_SIDE - 1, 2));
+    assert(reliefAt(COUNTRY_SIDE, 0) && !reliefAt(EAST_END, 0) && !reliefAt(-COUNTRY_SIDE - 1, 2));
     int edges = 0, trees = 0, pages = 0;
     assert(!reliefAt(-5, -9) && !reliefAt(0, FIRST_ROW - 1) && reliefAt(0, -17) &&
            !reliefAt(4, -16));
     for (int j = FIRST_ROW; j < COUNTRY_SIDE; ++j)
-        for (int i = -COUNTRY_SIDE; i < COUNTRY_SIDE; ++i) {
+        for (int i = -COUNTRY_SIDE; i < EAST_END; ++i) {
             const Relief *p = reliefAt(i, j), *east = reliefAt(i + 1, j),
                          *north = reliefAt(i, j + 1);
-            if (j < -COUNTRY_SIDE && (i < -SOUTH_SIDE / 2 || i >= SOUTH_SIDE / 2)) {
+            if ((j < -COUNTRY_SIDE && (i < -SOUTH_SIDE / 2 || i >= SOUTH_SIDE / 2)) ||
+                (i >= COUNTRY_SIDE && (j < PASS_ROW || j >= PASS_ROW + SOUTH_SIDE))) {
                 assert(!p);
                 continue;
             }
@@ -91,6 +92,12 @@ void regionalChecks(void) {
     // Above the original watchtower the same ray may now pass through sky.
     assert(!sweptShot(FIELD, (Point){6, 69}, 12, (Point){10, 69}, 12));
     assert(sweptShot(FIELD, (Point){6, 69}, 34, (Point){10, 69}, 34));
+    // Both openings work below the arch and stop the camera at the
+    // keystone and the piers. The cart gate has the lower clearance.
+    assert(!solid(FIELD, 408, -34, .65f) && !solid(FIELD, 447, -64, .65f));
+    assert(solid(FIELD, 408, -30.29f, .31f) && solid(FIELD, 449.57f, -64, .31f));
+    assert(!cameraBlocked(FIELD, 408, -34, 7) && cameraBlocked(FIELD, 408, -34, 9));
+    assert(!cameraBlocked(FIELD, 447, -64, 4) && cameraBlocked(FIELD, 447, -64, 5.3f));
     Save p = {.hp = 100, .x = -259, .z = 24};
     assert(!recoverPosition(&p) && !valid(&p));
     p.x = 48;

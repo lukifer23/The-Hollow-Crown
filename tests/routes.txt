@@ -46,3 +46,4 @@ flags
 tern
 decorator
 kettle
+watch

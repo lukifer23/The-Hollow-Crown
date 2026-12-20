@@ -82,13 +82,15 @@ static void restore(int active) {
     resumeTrip();
     assert(flagIndex(&g) == active);
 }
-static void readWay(const char *start, const char *middle, const char *end) {
+static void readWay(int stops, const char *start, const char *middle, const char *end) {
     int mode = g.desk.mode, zoom = g.desk.zoom, clock = g.p.clock, pin = g.pin;
     Point cursor = g.desk.cursor, aim = g.desk.proposed;
     int at = g.desk.slot;
     assert(canTrace(&g));
     press(SPRINT);
-    assert(g.page == MAP && g.desk.mode == TRACE_PATH && g.desk.lastStop >= 8 && g.desk.stop == 0);
+    assert(g.page == MAP && g.desk.mode == TRACE_PATH &&
+           g.desk.lastStop == 1 + (int)(g.desk.distance / 64) && g.desk.lastStop >= stops &&
+           g.desk.stop == 0);
     int n = g.desk.lastStop;
     Point a = tracePoint(&g, 0);
     assert(a.x == g.p.x && a.z == g.p.z);
@@ -130,6 +132,20 @@ static void readWay(const char *start, const char *middle, const char *end) {
            g.pin == pin && g.desk.cursor.x == cursor.x && g.desk.cursor.z == cursor.z &&
            g.desk.proposed.x == aim.x && g.desk.proposed.z == aim.z);
 }
+void eastFlag(void) {
+    int tracked = g.p.tracked;
+    flagDesk();
+    press(L);
+    cursor(425, -34);
+    assert(g.desk.clear && !g.desk.zoom);
+    press(A);
+    assert(g.desk.mode == SET_FLAG && g.desk.trial.found);
+    still("watchMap");
+    readWay(7, "westStart", "splitRoad", "citadelFlag");
+    press(A);
+    assert(g.p.flagsOnMap[0].set && g.p.flagsOnMap[0].x == 425 && g.p.tracked == tracked);
+    restore(0);
+}
 void flagsWalk(void) {
     init(&g);
     pauseSteps(25);
@@ -165,7 +181,7 @@ void flagsWalk(void) {
     press(L);
     press(L);
     still("walkPreview");
-    readWay("trailOut", "trailCut", "trailEnd");
+    readWay(8, "trailOut", "trailCut", "trailEnd");
     assert(!g.pin && !g.p.flagsOnMap[0].set);
     press(B);
     press(X);
@@ -186,10 +202,10 @@ void flagsWalk(void) {
     press(L);
     assert(g.guide.found && g.guide.pin == g.pin);
     still("wholeJourney");
-    readWay(NULL, "trackedRoad", NULL);
+    readWay(8, NULL, "trackedRoad", NULL);
     press(SHOT);
     assert(g.desk.mode == LIST_FLAGS && g.desk.slot == 0);
-    readWay(NULL, NULL, NULL);
+    readWay(8, NULL, NULL, NULL);
     press(B);
     press(SELECT);
     useNeedle(0);
@@ -233,7 +249,7 @@ void flagsWalk(void) {
     assert(g.desk.mode == BELL_ROUTE && g.desk.trial.found);
     press(L);
     still("homewardCompass");
-    readWay("trailHead", "trailBack", "trailBell");
+    readWay(8, "trailHead", "trailBack", "trailBell");
     press(A);
     restore(HOME_BELL);
     useNeedle(HOME_BELL);
@@ -353,10 +369,11 @@ void mapSurvey(bool wide) {
         {{30, 223}, {114, -359}},   {{204, 30}, {102, -291}},  {{106, -358}, {-88, -403}},
         {{-63, -401}, {-88, -403}}, {{31, -681}, {154, -169}},
     };
-    static Point candidates[2048];
+    static Point candidates[2048 + 512];
     unsigned seed = wide ? 177005u : 45822u;
     int n = wide ? 2048 : 32, pairs = wide ? 65536 : 96,
         special = wide ? 0 : sizeof ledges / sizeof ledges[0];
+    int side = wide ? 512 : 16, extra = wide ? 32768 : 96;
     Game probe = {0};
     resume(&probe,
            (Save){.hp = 100, .z = -27, .riding = 1, .sunhart = MET_AMA | FED_ROWAN | COURIER});
@@ -369,6 +386,18 @@ void mapSurvey(bool wide) {
             assert(++tries < 100);
         } while (!flagLanding(q, &candidates[i]));
     }
+    // Keep the first 65,536 trips reproducible. Use an independent seed
+    // for the new diagonal and lateral crossings in both directions.
+    unsigned lateral = 915882u;
+    for (int i = 0; i < side; i++) {
+        Point q;
+        int tries = 0;
+        do {
+            q.x = 256 + sample(&lateral) * 249;
+            q.z = -154 + sample(&lateral) * 218;
+            assert(++tries < 100);
+        } while (!flagLanding(q, &candidates[n + i]));
+    }
     GuidePath line = {0};
     int peak = 0, turns = 0;
     const char *path = wide ? getenv("MAP_REPORT") : NULL;
@@ -377,11 +406,17 @@ void mapSurvey(bool wide) {
     if (log)
         fputs("x,z,target_x,target_z,meters,bends,peak_nodes,plan_us\n", log);
     double sum = 0;
-    for (int i = -special; i < pairs; i++) {
+    for (int i = -special; i < pairs + extra; i++) {
         Point a, b;
         if (i < 0) {
             a = ledges[i + special][0];
             b = ledges[i + special][1];
+        } else if (i >= pairs) {
+            Point east = candidates[n + ((i - pairs) / 2) % side];
+            Point home = i - pairs < side * 2 ? flagPoint(&probe.p, HOME_BELL)
+                                              : candidates[(int)(sample(&lateral) * (n + side))];
+            a = i % 2 ? home : east;
+            b = i % 2 ? east : home;
         } else {
             a = candidates[i % n];
             b = i < n ? flagPoint(&probe.p, HOME_BELL) : candidates[(int)(sample(&seed) * n)];
@@ -413,9 +448,9 @@ void mapSurvey(bool wide) {
     }
     if (log)
         assert(!ferror(log) && !fclose(log));
-    printf("Mean trip %.2fm\n", sum / (pairs + special));
+    printf("Mean trip %.2fm\n", sum / (pairs + extra + special));
     printf("PASS flag navigation sample, %d trips, %d search high water, %d most turns\n",
-           pairs + special, peak, turns);
+           pairs + extra + special, peak, turns);
 }
 
 void followHome(void) {

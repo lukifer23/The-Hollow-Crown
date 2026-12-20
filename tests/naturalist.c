@@ -124,7 +124,7 @@ static void seamChecks(void) {
     placeWildlife(&walk);
     int maximum = 0, pages = 0;
     for (int j = FIRST_ROW; j < COUNTRY_SIDE; j++)
-        for (int i = -COUNTRY_SIDE; i < COUNTRY_SIDE; i++) {
+        for (int i = -COUNTRY_SIDE; i < EAST_END; i++) {
             if (!reliefAt(i, j))
                 continue;
             pages++;

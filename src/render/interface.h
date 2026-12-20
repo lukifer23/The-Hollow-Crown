@@ -85,7 +85,6 @@ void regionMap(Game *g);
 void atlasView(Game *g);
 void atlasWindow(int u, int v, int pixels, float left, float top, float size);
 void flagSymbol(int k, int x, int y, int size);
-void drawPaper(int offset);
 void marksPanel(const Game *g);
 void showAct(const Game *g);
 void paradeHUD(const Game *g);

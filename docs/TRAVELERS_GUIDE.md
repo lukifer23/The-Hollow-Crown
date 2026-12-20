@@ -96,9 +96,35 @@ Find the reading chair beside the bed. Press **A** to sit. Use **Left / Right** 
 
 Have you finished **The sixth chair**? Ask Orrin about the pie with **R1**, then read it again. There are four more stories to find. Try sharing breakfast, sending Fox a picture, painting cups and building the ship. You can put away a souvenir and keep its story.
 
+## Two roads to the Last Watch
+
+You can make this trip on your first morning. All four paths work on foot. On the **Hearthvale map**, turn the pages with **L1 / R1** until the title says **Pass**. For a closer look, open **Waypoints** with **R2**. The towers are on the far right of **All Hearthvale**. Try putting a flag in the space between their roofs. Pick a spot just inside the big west gate and the walk from the village lane is about 440 metres.
+
+| Plan from Brindlewick | Check the final turn with L2 then Down |
+|---|---|
+| ![All four connected surveys on one map](shots/watchMap.png) | ![A personal flag and the walking path to the courtyard](shots/citadelFlag.png) |
+
+* **Take the high road.** Head east past the turn for the falls. The road continues beyond the gull post. Look for a stone carved with leaves. Stick to the broad path as it doubles back between the cliffs. Look through the broken glass before going under the big arch.
+* **Take the cart road.** From the charcoal hollow head east, keeping the steep rocks on your left. Past the shimmering skin, the road swings through a tight bend and climbs toward the small south gate. If you entered from the other side, stand with your back to the great hall and turn left to find it.
+* **Change your mind.** Drover’s Notch joins the two roads near the laurel stone. Heron’s Crook climbs from the birches to the broken glass. Try looking for the shepherd’s bench where the path bends west.
+
+| The carver's model | Something much bigger |
+|---|---|
+| ![An ibex just above the laurel carving](shots/laurelHerd.png) | ![Three-toed tracks leading away from a golden molt](shots/goldShed.png) |
+
+**A little help in the courtyard.** Inspect things with **A**. Compare the five circles by the cups to the ones on the gate. On the far side of the courtyard, walk around the north end of the great hall. Find the stone arrow under the tall wall. Which way is the crown?
+
+| Five at breakfast | The other side of the fort |
+|---|---|
+| ![Cups set around five burns](shots/fiveCups.png) | ![Arrow and crown near the east wall](shots/eastWall.png) |
+
+**Who can I tell?** Use **Select → A → Y** in Hearthvale for People. Look for Fen, Vico or Una in Brindlewick. Ask Fen about the arrow before asking about the fallen door. Vico knows the cart road. If you found the cups you can ask Una about the marks and Bess about the bite, in either order. Ask Bess what she thinks of Una’s idea. Try the same question again. These visits won't use up any of your souvenirs or require a story assignment.
+
+![Bess has a different idea about why the cups are there](shots/coldCup.png)
+
 ## My flags
 
-From the open country of Hearthvale, including Brindlewick, the Bellcut and Saltwake, press **Select → A → R2**. On a keyboard use **Tab → E → C**. The world pauses while you plan.
+From the open country of Hearthvale, including Brindlewick, the Bellcut, Saltwake and the Last Watch, press **Select → A → R2**. On a keyboard use **Tab → E → C**. The world pauses while you plan.
 
 * **Find yourself.** Look for the white diamond. When you're looking at a faraway place it moves to the edge, with the word **You**. Press **X** to bring the map back to you. **N** is north.
 * **See more.** **L1** zooms out. **R1** zooms in. Start with all of Hearthvale, zoom in on a district, then use the two closer views to see paths and houses. The right panel shows the direction and direct distance from you to the cursor.

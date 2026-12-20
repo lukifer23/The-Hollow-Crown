@@ -10,8 +10,9 @@ _Static_assert(SHEET_VERTICES < 65536 && SHEET_VERTICES <= COUNT(verts),
 const Sheet landscape[SHEETS] = {
     GRID(HORIZON_SIDE, -COUNTRY_SIDE, -COUNTRY_SIDE, TILES),
     GRID(SOUTH_SIDE, -SOUTH_SIDE / 2, -COUNTRY_SIDE - SOUTH_SIDE, SOUTH_SIDE *TILE_SIDE),
-    GRID(SOUTH_SIDE, -SOUTH_SIDE / 2, FIRST_ROW, SOUTH_SIDE *TILE_SIDE)};
-_Static_assert(SHEETS == 3, "one horizon grid per survey");
+    GRID(SOUTH_SIDE, -SOUTH_SIDE / 2, FIRST_ROW, SOUTH_SIDE *TILE_SIDE),
+    GRID(SOUTH_SIDE, COUNTRY_SIDE, PASS_ROW, SOUTH_SIDE *TILE_SIDE)};
+_Static_assert(SHEETS == 4, "one horizon grid per survey");
 #undef GRID
 #undef SHEET
 _Static_assert((int)SOUTH_SIDE <= (int)HORIZON_SIDE, "scratch index and vertex capacity");

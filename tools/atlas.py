@@ -11,22 +11,22 @@ from bellcut import boundary
 region = load()
 rng = Random(123)
 size = 704
-paper = Image.new("RGB", (size, size*2), "#223d47")
+paper = Image.new("RGB", (size*3//2, size*2), "#223d47")
 out = Path("build")
-base = Image.new("RGB",(1024,2048))
-for name,corner in (("fields",(0,0)), ("bellcut",(256,1024)), ("reach",(256,1536))):
+base = Image.new("RGB",(1536,2048))
+for name,corner in (("fields",(0,0)), ("bellcut",(256,1024)), ("reach",(256,1536)), ("watch",(1024,384))):
     base.paste(Image.open(out / (name+".png")).transpose(Image.Transpose.FLIP_TOP_BOTTOM),corner)
 base = base.filter(ImageFilter.GaussianBlur(3.1)).resize(paper.size)
-grid = range(-256, 257, 2)
-heights = Image.new("F", (257, 513))
-heights.putdata([region.level(x, CZ-z) / 256 if z<=256 or abs(x)<=128 else 0
+grid = range(-256, 513, 2)
+heights = Image.new("F", (385, 513))
+heights.putdata([region.level(x, CZ-z) / 256 if (z<=256 and x<=256) or abs(x)<=128 or -64<=z<=192 else 0
                  for z in range(-256,769,2) for x in grid])
 heights = heights.resize(paper.size, Image.Resampling.BILINEAR)
 image = paper.load()
 paint = base.load()
 height = heights.load()
 for v in range(1, paper.height-1):
-    for u in range(1, size-1):
+    for u in range(1, paper.width-1 if 263<=v<=613 else size-1):
         r = boundary((u-352)/1.375, CZ-(v-352)/1.375)
         if r > 1.3:
             continue
@@ -70,7 +70,10 @@ assert houses and len(road)>1
 for path in paths:
     stroke(path, [(2,"#f2cc86bd")])
 stroke(road,[(5,"#ffcd89")])
-stroke(region.doc["river"],[(15,"#efe3a0cb"),(11,"#4dadc1"),(6,"#326c93")])
+river = list(region.doc["river"])
+# End the source inside the valley wall.
+river[-1]=(246,68.8)
+stroke(river,[(15,"#efe3a0cb"),(11,"#4dadc1"),(6,"#326c93")])
 for d,col in [(33,"#efe6bd"),(31,"#4bb3bb"),(27,"#357399")]:
     ink.ellipse((uv(-166-d,12+d/1.29),uv(-166+d,12-d/1.29)),col)
 for x in region.doc["bridges"]:
@@ -103,7 +106,15 @@ for i in range(330):
 for x,z,w,d,h,k in region.doc["salt_houses"] + [
         p[3:7]+[0,0] for p in region.doc["places"] if p[2] in ("court","loft","pan")]:
     roof(x,z,w,d,"#6cd0c4" if k!=2 else "#da6d4e")
+for kind,x,z,w,d,h in region.doc["last_watch"]:
+    if kind=="wall":
+        ink.rectangle((uv(x-w,z+d),uv(x+w,z-d)), "#86758e")
+    elif kind not in ("arch","sally"):
+        roof(x,z,w,d,"#237882" if kind in ("beacon","turret","belfry","hall") else "#c67857")
 # Keep the native chart bake for the detailed 256 m window. One image
 # feeds the valley sheets, overview and zoomed-in collection of flags.
 paper.save(out/"chart.png")
-(out/"chart.bin").write_bytes(paper.tobytes())
+# The east chart takes 352 square texels. Avoid storing the empty
+# rectangle beside the two southern sheets on a 512 MiB handheld.
+east=paper.crop((size,264,1056,616))
+(out/"chart.bin").write_bytes(paper.crop((0,0,size,2*size)).tobytes() + east.tobytes())

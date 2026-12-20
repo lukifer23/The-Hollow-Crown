@@ -11,9 +11,15 @@ Check both tree silhouettes from the air and at street height. One close patch h
 
 Run `./build.sh test` for sign and edge tests, full lane clearance at 20 cm intervals, old profiles, command routes, graphics and cache budgets. To review a change, use `./build.sh desktop && ./build.sh trace` then `python3 tools/tour.py --route longroad --out build/longroad`. The gallery is made by playing the route with the offscreen SDL driver. Use the full-size images to check contact, prompts and legibility. The 352 px journal chart in build/chart.png is painted from the relief, roads, river and village. Neither the authoring files nor a Python installation are required on the handheld.
 
+## The mountain pass
+
+Add height knots to `WATCH_GRADES` in `tools/bellcut.py` when editing the Laurel Stair, cart road or either cut between them. Each meeting point needs a common grade. The height compiler blends the first slopes into Greywater. Keep the court at 72 m. When editing a `last_watch` entry use kind, X, Z, half-width, half-depth and wall height. Towers use their radius for both horizontal values. Preserve a passage under both arches. The C bake includes the piers in routes and the artist’s arch dimensions live beside the collision shape in `hearth.h`.
+
+Use IDs 40–47 for the first eight discoveries on the pass, with the next free bits in the same [east record](ARCHITECTURE.md#terrain-at-the-last-watch). Stage the view in `watchCamera` at the actual location. Verify what the player reads against the physical object, particularly the lowest cup rim, the interrupted circle and the shape inside the frame. Try both `--width 320` and `--width 480` with `tools/tour.py --route watch`. Use the same evidence in question prerequisites. Recheck the visit in either order.
+
 ## The Bellcut
 
-The three entries in [bellcut.py](../tools/bellcut.py) define sheet origins in signed 32 m cells and cell counts per side. Keep C `pageIndex`, the draw sheets, the survey bounds, the atlas and the signed Z offset in agreement. Do not allocate cells for the empty corners alongside the southern road. The height compiler evaluates the same point for adjoining pages. Preserve the two-metre seams at Z −232 and −488, even in coarse views.
+The four entries in [bellcut.py](../tools/bellcut.py) define sheet origins in signed 32 m cells and cell counts per side. Keep C `pageIndex`, the draw sheets, the survey bounds, the atlas and the signed Z offset in agreement. Do not allocate cells for the empty corners alongside the southern road. The height compiler evaluates the same point for adjoining pages. Preserve the two-metre seams at Z −232, Z −488 and X +256, even in coarse views.
 
 For `salt_run`, `winch_path`, `pipe_road` and `wick_lane`, put a height in LEVELS for each waypoint and meet the adjacent lane's grade at a fork. Keep each rise below 74 cm per metre. Towers use level foundations. Keep the cable's 24 sections under midpoint ownership in `src/render/bellcut.c`. Check the halo of the anchor cells from the heights and the gate. A near shelf for the camera is as important as clearance for the traveler.
 

@@ -170,7 +170,7 @@ typedef struct {
     int breakfast, line, lamps, teaSet, borrowers;
     Layout room;
     Tailoring stitching;
-    unsigned shore;
+    unsigned shore, passRead;
     MapFlag flagsOnMap[MAP_FLAGS];
     int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance
 } Save;

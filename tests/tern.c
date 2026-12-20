@@ -2,34 +2,6 @@
 #include "conversations.h"
 #include "memories.h"
 
-static void greet(int id, const char *name) {
-    Site s = liveSite(&g, id);
-    look(s.x, s.z, .122f);
-    pauseSteps(15);
-    if (g.target != id)
-        seek(id, NULL);
-    press(A);
-    assert(g.dialog == id && g.page == TALK && metBefore(&g.p, id));
-    pauseSteps(46);
-    if (name)
-        mark(name);
-}
-
-static void topic(const char *contains, const char *frame) {
-    press(R);
-    assert(g.stories.mode == QUESTIONS);
-    int n = questionCount(&g);
-    for (int i = 0; i < n && !strstr(questionAt(&g, g.stories.topic).question, contains); ++i)
-        press(DOWN);
-    assert(strstr(questionAt(&g, g.stories.topic).question, contains));
-    press(A);
-    pauseSteps(59);
-    assert(g.stories.mode == ANSWERING);
-    if (frame)
-        mark(frame);
-    press(A);
-}
-
 static void remember(int who, const char *frame) {
     press(X);
     assert(g.stories.reader == memoryIndex(who) && g.stories.mode == ASK);
@@ -175,17 +147,17 @@ void ternWalk(bool returning) {
         xp = g.p.xp;
         assert((g.p.line & WIRE_LETTER) && !metWriter(&g.p));
         visitReader(BESS, "saltVoices");
-        greet(BESS, "letterOnTheSill");
-        topic("letter", "aShout");
+        greetReader(BESS, "letterOnTheSill");
+        askReader("letter", "aShout");
         assert(metWriter(&g.p) && strstr(chapter(&g.p, Q_CABLE)->story, "jam"));
-        topic("inside", "beaks");
-        topic("Dad", "bothShoes");
+        askReader("inside", "beaks");
+        askReader("Dad", "bothShoes");
         press(B);
         resumeTrip();
         visitReader(KIT, NULL);
-        greet(KIT, NULL);
-        topic("bell from", "buckets");
-        topic("fog", "saltSpill");
+        greetReader(KIT, NULL);
+        askReader("bell from", "buckets");
+        askReader("fog", "saltSpill");
         press(B);
         assert(g.p.lamps == LAMP_RUMOR);
         press(SELECT);
@@ -221,7 +193,7 @@ void ternWalk(bool returning) {
     resumeTrip();
     assert(g.p.lamps == LOFT_LIT && g.p.xp == xp && g.tern.leg == 3);
     seek(BESS, "findBess");
-    greet(BESS, "lampMaker");
+    greetReader(BESS, "lampMaker");
     assert(g.p.lamps == LAMPS_KEPT && completed(&g.p, Q_TERN));
     if (!returning) {
         press(R);
@@ -229,8 +201,8 @@ void ternWalk(bool returning) {
         mark("noSpoiler");
         remember(BESS, "rainbow");
         visitReader(KIT, "runnerPatch");
-        greet(KIT, "saltRunner");
-        topic("losing salt", "fullSack");
+        greetReader(KIT, "saltRunner");
+        askReader("losing salt", "fullSack");
         remember(KIT, "kitBoots");
         assert(townSize(&g.p) >= 13);
     } else {
@@ -251,7 +223,7 @@ void ternWalk(bool returning) {
     assert(g.p.lamps == LAMPS_KEPT && g.p.xp == xp + 25 && metBefore(&g.p, BESS) &&
            metBefore(&g.p, KIT));
     visitReader(BESS, NULL);
-    greet(BESS, "visitLoft");
+    greetReader(BESS, "visitLoft");
     press(B);
     assert(g.p.xp == xp + 25);
     resumeTrip();
@@ -286,8 +258,8 @@ void talkAboutCups(void) {
     const char *const scene[] = {"weddingGold", "snails", "farGlass", "fiveSuns"};
     for (int i = 0; i < 4; i++) {
         visitReader(who[i], NULL);
-        greet(who[i], NULL);
-        topic(prompt[i], scene[i]);
+        greetReader(who[i], NULL);
+        askReader(prompt[i], scene[i]);
         assert(g.stories.mode == QUESTIONS);
         assert(questionAt(&g, g.stories.topic).heard);
         press(B);

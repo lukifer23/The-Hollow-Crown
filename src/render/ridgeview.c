@@ -4,7 +4,7 @@
 // the straight chord or all five samples at 2 m spacing. Bound each half
 // independently, including the chord midpoint. Round down to 1/128 m.
 enum { CUT_TILES = SOUTH_SIDE * TILE_SIDE };
-static int16_t floorLine[2][2 * ((TILES + 1) * TILES + SOUTH_BANDS * (CUT_TILES + 1) * CUT_TILES)];
+static int16_t floorLine[2][2 * ((TILES + 1) * TILES + (SHEETS - 1) * (CUT_TILES + 1) * CUT_TILES)];
 
 static int16_t *line(int sheet, int axis, int k) {
     int first = sheet ? (TILES + 1) * TILES + (sheet - 1) * (CUT_TILES + 1) * CUT_TILES : 0;
@@ -47,7 +47,7 @@ void frameRidges(Frustum *f) {
         return;
     // A proof is local to one sheet. Never extend a screening line over
     // the open space beside the narrower one, even when viewing the join.
-    int sheet = surveyRow(blockZ(e.z));
+    int sheet = surveyAt(blockX(e.x), blockZ(e.z));
     if (sheet >= SHEETS)
         sheet = SHEETS - 1;
     const Sheet *map = landscape + sheet;

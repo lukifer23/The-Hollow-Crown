@@ -31,7 +31,7 @@ static void build(int area, Footmap m) {
             bool safe = !solid(area, a.x, a.z, radius);
             // Leave room to round a bend. One-metre zigzags along a
             // contour can pass the centre-line test on a near-vertical wall.
-            if (safe && area == FIELD && a.z < SOUTH_EDGE + FIELD_CELL) {
+            if (safe && area == FIELD && (a.z < SOUTH_EDGE + FIELD_CELL || a.x > 228)) {
                 float y = surface(area, a.x, a.z);
                 for (int d = 0; d < 8 && safe; d++) {
                     float r = (d & 1) ? .354f : .5f;
@@ -117,7 +117,8 @@ int main(void) {
         }
         maps[a] = (Footmap){-w,
                             center - h,
-                            (2 * w + PATH_SIDE - 1) / PATH_SIDE,
+                            (2 * w + (a == FIELD ? SOUTH_SIDE * FIELD_CELL : 0) + PATH_SIDE - 1) /
+                                PATH_SIDE,
                             (2 * h + PATH_SIDE - 1) / PATH_SIDE,
                             scale,
                             NULL};

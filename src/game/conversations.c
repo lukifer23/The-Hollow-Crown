@@ -27,7 +27,12 @@ enum {
     MADE_MOTH,
     READ_SIX,
     MENDED_MUG,
-    MET_BORROWERS
+    MET_BORROWERS,
+    SAW_AIM,
+    FALLEN_DOOR,
+    CART_RUT,
+    SAW_CUPS,
+    WATCH_SUN
 };
 typedef struct {
     int key, evidence, required[2];
@@ -91,6 +96,16 @@ static bool available(const Save *p, const Topic *t) {
         return seenPlace(p, HALF_HULL);
     case MET_BORROWERS:
         return p->borrowers & HULL_LIT;
+    case SAW_AIM:
+        return seenPlace(p, KINGSLIT);
+    case FALLEN_DOOR:
+        return seenPlace(p, WATCH_SEAL);
+    case CART_RUT:
+        return seenPlace(p, OX_TOKEN);
+    case SAW_CUPS:
+        return seenPlace(p, HOUR_TABLE);
+    case WATCH_SUN:
+        return seenPlace(p, HOUR_TABLE) || seenPlace(p, FAR_LENS);
     case SAW_SLEDGE:
         return seenPlace(p, BELL_RUNNER);
     case RIVER_GANNET:

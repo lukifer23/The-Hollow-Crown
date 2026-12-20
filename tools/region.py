@@ -12,7 +12,10 @@ CZ = bellcut.HEART_Z
 KINDS = ("marker", "windmill", "camp", "drybridge", "checkpoint", "mill", "orrery", "cabin",
          "falls", "ruin", "wagon", "tower", "statue", "beech", "kiln", "arch", "shelter",
          "root", "skiff", "bees", "barn", "capstan", "winch", "runner", "lock", "pipes",
-         "bowl", "aerie", "hull", "stitch", "court", "pan", "loft", "kite", "prism")
+         "bowl", "aerie", "hull", "stitch", "court", "pan", "loft", "kite", "prism",
+         "crownstone","sunframe","bench","visor","wheel","molt","saddle")
+WATCH_TYPES = {"wall","turret","beacon","arch","sally","hall","belfry","scriptorium","mess",
+               "forge","store"}
 SOURCE = Path("content/hearthvale.json")
 
 
@@ -81,6 +84,13 @@ def validate(doc):
         plots=[p[3:7] for p in doc["places"]]+homes[:i]
         for a,b,u,v,*_ in plots:
             check(abs(a-x)>u+w+1.2 or abs(b-z)>(v or u)+d+1.2, ("tight alleys",i,a,b))
+    watch = doc["last_watch"]
+    check({w[0] for w in watch} == WATCH_TYPES and len(watch)<=32, "ward works")
+    check(len({(x,z) for _,x,z,*_ in watch})==len(watch),"duplicate watch footprint")
+    for typ,x,z,w,d,h in watch:
+        check(405<=x<=473 and -65<=z<=-3 and .5<=w<=19 and .5<=d<=13 and 3<h<=39 and
+              max(abs(x-441)+w-34,abs(z+34)+d-33) <= 4, ("drill yard",typ,x,z))
+        check(typ not in ("belfry","beacon","turret") or w==d,("tower base",typ))
     ids = set()
     for i, name, kind, x, z, w, d, title, line in doc["places"]:
         check(type(i) is int and 0 <= i < 56 and i not in ids and name not in names, name)
@@ -88,7 +98,8 @@ def validate(doc):
         names.add(name)
         check(re.fullmatch(r"[A-Z_]+", name) and kind in KINDS, name)
         check(legal(x,z) and 0 <= d < 7 and 0 <= w < 7, name)
-        check((z < bellcut.CUT) == (i >= 24) and (z < bellcut.REACH) == (i >= 30),
+        check((z < bellcut.CUT) == (24<=i<40) and (z < bellcut.REACH) == (30<=i<40)
+              and (x > 256)==(i>=40),
               ("discovery sheet", name))
         check(0 < len(title) <= 28 and 0 < len(line) <= 174 and
               all(" " <= c <= "~" for c in line+title), name)
@@ -130,6 +141,8 @@ def hash32(n):
 
 def district(x,z):
     """Indices are paint palettes. Never stored as player progression."""
+    if x > 252:
+        return 16 if x>388 else 15 if z+33+9*math.cos(.064*x)<0 else 14
     if z < bellcut.REACH:
         return 11 if x < -36 else 12 if x<32 or z < -650 else 13
     if z < -225:
@@ -161,7 +174,9 @@ class Region:
         # Low clearings along the last part of each Toll House sightline.
         # Keep the same roots in the collision and the far/near scenery.
         positions = {p[1]:p[3:5] for p in self.places}
-        self.clearings = []
+        self.clearings = [((285,14),(405,-34)), ((338,-12),(408,-34)),
+                          ((249,27),(405,-37)), ((338,-7),(415,-27)), ((339,-7),(407,-34)),
+                          ((381,-34),(409,-34)), ((350,-90),(404,-56))]
         for place in ("DRY_SPAN", "SPLIT_MILL", "GOLDEN_MILL"):
             start, end = positions["LINTEL"], positions[place]
             self.clearings.append(([mix(u,v,.42) for u,v in zip(start,end)],end))
@@ -211,6 +226,8 @@ class Region:
         old += max(0,min(1,(z-33)*.09))*(2+.8*s(x*.22)+.6*c(z*.3))
         old = old*max(0,min(1,(abs(z-28)-4)/6)) - 1.2*max(0,min(1,(4-abs(z-28))/2))
         h = mix(old,h,smooth((r-52)/24))
+        if x > 175 and -180 <= z <= 100:
+            h = bellcut.highlands(x,z,h,self.graded)
         return bellcut.elevation(x,z,h,self.graded) if z < -206 else h
 
     @lru_cache(maxsize=8192)
@@ -220,7 +237,7 @@ class Region:
         for i,key,kind,u,v,w,d,title,line in self.foundations:
             if kind not in ("windmill","barn","mill","tower","cabin","orrery","kiln","shelter","ruin","arch",
                             "capstan","winch","runner","lock","pipes",
-                            "bowl","aerie","hull","stitch","court","pan","loft","kite","prism","tide"):
+                            "bowl","aerie","hull","stitch","court","pan","loft","kite","prism","tide","sunframe","bench","molt","saddle","crownstone","wheel"):
                 continue
             distance = max(abs(x-u)-w,abs(z-v)-(d or w))
             if distance < 10:
@@ -238,9 +255,16 @@ class Region:
         h = hash32(self.doc["seed"] ^ (u*1000003) ^ (v*917513))
         x,z=u+.875+(h%19)/8,v+.875+((h>>5)%19)/8
         region=district(x,z)
-        cover = (.27,.087,.66,.2,.16,.24,.17,.55,.21,.115,.47,.226,.106,.184)[region]
+        cover = (.27,.087,.66,.2,.16,.24,.17,.55,.21,.115,.47,.226,.106,.184,.234,.36,.133)[region]
         cover *= 1+.37*math.sin(x*.26)*math.cos(z*.19)
         if (h>>24) >= cover*256 or (abs(x)<66 and abs(z-CZ)<66):
+            return 0
+        if x>250:
+            # Avoid starting a canopy halfway up a cut face.
+            y = self.elevation(x,z)
+            if (abs(y-self.elevation(x+1,z))>1.43 or abs(y-self.elevation(x,z+1))>1.43):
+                return 0
+        if x>398 and x<483 and -76<z<9:
             return 0
         if z < bellcut.REACH and (self.elevation(x,z)<2.1 or
               36 < x < 75 and -637 < z < -566 or -70 < x < 7 and abs(z+568)<6):
@@ -263,7 +287,8 @@ class Region:
         types = ((0,1,2,3,4),(5,5,6,3,4),(1,6,7,7,4),(6,7,3,4,4),
                  (0,1,4,4,4),(0,2,3,6,4),(2,5,8,4,4),(7,11,12,12,4),
                  (0,4,4,3,4),(4,4,4,4,6),(7,0,7,6,4),
-                 (4,4,4,7,0),(4,6,4,3,6),(5,7,4,6,7))
+                 (4,4,4,7,0),(4,6,4,3,6),(5,7,4,6,7),
+                 (0,0,5,4,4),(5,5,6,7,4),(4,7,4,0,4))
         kind=types[region][(h>>10)%5]
         scale=round(64*(.69+((h>>16)%77)*.01)*(1.16 if region in (2,7) and kind!=4 else 1))
         return round((x-u)*8) | (round((z-v)*8)<<5) | (kind<<10) | (scale<<14)
@@ -293,6 +318,10 @@ class Region:
         yield "const Waymark waymarks[NMARKS] = {"
         for i,key,kind,x,z,w,d,title,line in self.places:
             yield f" [{key}] = {{ SITE_{kind.upper()}, {x}, {z}, {w}, {d}, {json.dumps(title)}, {json.dumps(line)} }},"
+        yield "};"
+        yield "const WatchWork watchWorks[] = {"
+        for kind,x,z,w,d,h in self.doc["last_watch"]:
+            yield f" {{WARD_{kind.upper()},{x},{z},{w},{d},{h}}},"
         yield "};"
         yield "const TideHouse tideHouses[] = {"
         for x,z,w,d,h,k in self.doc["salt_houses"]:
@@ -327,7 +356,7 @@ class Region:
         for i,j in bellcut.pages():
             levels,trees,meadow=self.page(i,j)
             if min(levels)<-32768 or max(levels)>32767:
-                raise ValueError("terrain height outside fixed range")
+                raise ValueError(f"terrain height outside fixed range on page {i},{j}")
             yield "{{"+",".join(map(str,levels))+"},"+str(offsets.get((i,j),0))+",{"+",".join(map(str,trees))+"},{"+",".join(map(str,meadow))+"}},"
         yield "};"
 

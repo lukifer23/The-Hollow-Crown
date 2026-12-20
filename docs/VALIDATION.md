@@ -1558,3 +1558,25 @@ Synchronized desktop offscreen runs at 480×360 with a 640×480 interface, CPU a
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Flags](../benchmarks/desktop/0.64-flags-480.csv.gz) | 6,247 | 0.229 | 0.385 | 0.495 | 2.707 | 0.510 / 1.269 | 0.129 | 161,656 |
 | [Visitors](../benchmarks/desktop/0.64-visitors-480.csv.gz) | 5,903 | 0.232 | 0.412 | 0.490 | 2.478 | 0.318 / 1.039 | 0.176 | 164,620 |
+
+## The Laurel Stair · 0.65
+
+20 December · HP Linux x86_64, NVIDIA RTX 2050. The four sheets occupy 448 pages with 14,280 matched boundary samples. The lane test walked 6,136.6 m at 20 cm intervals. Largest sampled rise 0.282 m. Habitat checks used 448 windows and 32,256 comparisons against the reference search. Peak 10 of 14 wildlife slots.
+
+* `./build.sh test` produced 781 PASS lines, including old formats, storage faults, ASan and UBSan. Reject an eastern landing or flag without the new stamp, redundant empty records, unavailable answers and inconsistent household knowledge. The conversation test checked 73 questions and 146 answers for fit. Both orders of the cold cup story worked.
+* `make check-map` reached the destination in 98,304 sampled directed walks, including 32,768 across the pass. Maximum 2,801 search entries and 91 bends. Longest sampled plan 1,102.016 m. The offline graph has 276,999 walkable points, 3,578 gateways and 35,270 verified connections with 438,680 direction bytes. Shared local tiles consume another 318,604 bytes.
+* 51 SDL command replays, 335,761 frames. `watch` set a flag in the court before leaving Brindlewick. Reached it from the west, left through the small arch, read all eight discoveries, earned 24 XP and returned with no bell quest flags. Fen, Una, Vico and Bess answered six questions. Asked Bess again after reloading. The route returned to Orrin without starting his story.
+* Reviewed native 640×480 captures with 320 and 480 internal widths. Adjusted the table framing, map labels and banner depth, matched the grooves, crown and door to the text. The graphics test counts the five cup rims and checks the interrupted sun at 320. Compared 169 frames in twelve routes, including 29 from the pass, against uncropped geometry with the same LOD. No pixel differences. Peak near mesh 6,254 of 8,000 triangles. Distant row peak 2,169.
+* `ROUTE=watch ./build.sh capture` recorded 22,736 H.264 frames with AAC sound in 757.87 s of game time. Includes save checks and quiet reading time on the same input stream. Reviewed twelve samples from the windmill through the walk home after dark. The [pictures and directions](TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) come from that route. The full movie stays local.
+
+Unpaced SDL offscreen, 480×360, CPU list 0,2 and GPU completion included in draw. Recorded during a background video encode. Milliseconds, process memory in KiB. Peak save measures isolated desktop writes. These are development-host measurements.
+
+| Route | Play frames | Median | p95 | p99 | Worst | Transition p95 / worst | Peak save | Peak RSS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Watch](../benchmarks/desktop/0.65-watch-480.csv.gz) | 18,414 | 0.234 | 0.461 | 0.607 | 2.484 | 0.829 / 2.256 | 0.210 | 163,056 |
+| [Flags](../benchmarks/desktop/0.65-flags-480.csv.gz) | 6,247 | 0.216 | 0.402 | 0.522 | 2.480 | 0.991 / 1.194 | 0.149 | 162,976 |
+| [Bellcut](../benchmarks/desktop/0.65-bellcut-480.csv.gz) | 8,625 | 0.229 | 0.461 | 0.598 | 2.634 | 0.635 / 0.803 | 0.144 | 163,304 |
+
+Watch built 343 detailed cells and replaced 307. Peak 36 near and 24 scenery slots. Ground paint 4,138 KiB, terrain geometry up to 5,731 KiB. Largest near submission 250,512 bytes. Watch peaked at 45,520 triangles and 63 calls. Both Watch and Flags changed the shared paint once. Arrival back at the village bell leaves the coast resident. Bellcut triggered both directions, 22 strips and 1,398,100 bytes total. Largest strip 65,536 bytes, slowest 0.0306 ms. No frame prepared a strip alongside a cell or a scenery row. Validate driver stalls and temperature on the console separately.
+
+The 0.65 Cortex-A7 hard-float build uses EABI5, `/lib/ld-linux-armhf.so.3`, SDL2, libm and libc. QEMU ARM returned 299 PASS records, including the east pass, old saves and journey home. All 55 standalone payload checks passed. Reconstructing the update from 0.64 reused 50 identical replays and verified the new manifest, wrong-base refusal and overwrite protection. This run did not touch a console. Physical results for the new road are outstanding.

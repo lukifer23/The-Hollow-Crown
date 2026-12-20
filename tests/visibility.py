@@ -30,3 +30,6 @@ compare("kettle", "kettleBank shellEyes borrowers hotClay clay fired newTenant n
 compare("tern", "warmFeet brassTag firstSpark highNote runHome plume lampMaker littleCloud saltSteps theLeap noHands teaCoast".split())
 compare("saltwake", ("firstToll firstBrine lanternRoad fishKite hall saltPans windows farPrism "
                      "turnGlass twoTides twoMugs causeway westernRim wingsBelow").split())
+compare("watch", ("westFoot laurelWay goatStone laurelHerd firstWatch highRuin yellowStone northSight gateGlass "
+                  "lastMist theWayIn gateView noBolt solarHall theMess roadOut meal fiveCups eastWall "
+                  "storehouse lowGate cartWay thinAir drop southernWatch goldShed antlers stoneRoads highBirches").split())

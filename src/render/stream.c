@@ -6,7 +6,7 @@
 // material coordinates. The outer band survives every cache miss. Its vertex
 // buffers stay resident, with edge indices following the moving inner band.
 enum { SLOTS = 36, ROW_SLOTS = 24, REACH = 86, SIDE = 2 * COUNTRY_SIDE };
-extern const unsigned char tile_fields[], tile_bellcut[], tile_reach[], grain[];
+extern const unsigned char tile_fields[], tile_bellcut[], tile_reach[], tile_watch[], grain[];
 typedef struct {
     GLuint buffer;
     int i, j, count;
@@ -24,6 +24,8 @@ typedef struct {
     GLuint buffer;
     Bounds bounds;
     int bytes;
+    int sheet, j;
+    float distance;
     bool visible;
 } Row;
 typedef struct {
@@ -36,9 +38,26 @@ typedef struct {
 static Patch cache[SLOTS];
 static Distant hills[PAGE_COUNT];
 static bool fine[PAGE_COUNT];
-static Row ranks[COUNTRY_ROWS], *owners[ROW_SLOTS];
+static Row ranks[COUNTRY_ROWS + SOUTH_SIDE], *owners[ROW_SLOTS];
 static Panorama vista[SHEETS];
 static GLuint brush;
+// The Salt Reach and the pass are over 340 m apart at the closest corners.
+// Share one full-resolution paint, with both far mip tails always available.
+enum {
+    COAST_SHEET = 2,
+    INK_WIDTH = 512,
+    INK_FAR = 64,
+    INK_LIMIT = 64 * 1024,
+    INK_SIZE = (INK_WIDTH * INK_WIDTH * 4 - 1) / 3 * 2,
+    INK_TAIL = (INK_FAR * INK_FAR * 4 - 1) / 3 * 2
+};
+_Static_assert(SHEETS == 4 && INK_WIDTH == SOUTH_SIDE * FIELD_CELL * 2, "review outer paint slots");
+static const unsigned char *const paint[SHEETS] = {tile_fields, tile_bellcut, tile_reach,
+                                                   tile_watch};
+static struct {
+    GLuint texture;
+    int ready, target, offset, level, row;
+} ink;
 static uint16_t elements[SIDE * SIDE * MAX_INDICES];
 static int farBytes, nearBytes;
 static unsigned serial;
@@ -79,6 +98,8 @@ static bool prepareSheet(int sheet, Row *rows) {
     for (int row = 0; row < map->side; row++) {
         Distant *pages = hills + pageIndex(map->left, row + map->bottom);
         Row *r = rows + row;
+        r->sheet = sheet;
+        r->j = row + map->bottom;
         for (int col = 0; col < map->side; col++) {
             planGround(map, &pages[col].ground, verts, col, row);
             if (!col)
@@ -90,17 +111,11 @@ static bool prepareSheet(int sheet, Row *rows) {
     return upload(&view->ground, map->vertices);
 }
 
-// Distance silhouettes use a second, fixed-size ring. Every row in the
-// window has a unique slot. The exact ground is always available, even on
-// the first frame of a distant save. Loading props cannot change collision.
-static Row *rowAt(int j) {
-    int sheet = surveyRow(j);
-    return vista[sheet].rows + (j - landscape[sheet].bottom);
-}
-static bool populateRow(int j) {
+// A row belongs to one sheet. The same latitude can now contain several.
+// Loading silhouettes never changes collision or the always-resident ground.
+static bool populateRow(Row *r, int slot) {
     Uint64 begin = SDL_GetPerformanceCounter();
-    int sheet = surveyRow(j);
-    Row *r = rowAt(j);
+    int j = r->j, sheet = r->sheet;
     const Sheet *map = landscape + sheet;
     Distant *pages = hills + pageIndex(map->left, j);
     nv = 0;
@@ -113,7 +128,6 @@ static bool populateRow(int j) {
         expand(&r->bounds, p->bounds);
     }
     expand(&vista[sheet].bounds, r->bounds);
-    int slot = (j - FIRST_ROW) % ROW_SLOTS;
     Row *old = owners[slot];
     if (old) {
         r->buffer = old->buffer;
@@ -138,32 +152,62 @@ static bool populateRow(int j) {
     nv = 0;
     return GetError() == GL_NO_ERROR;
 }
-static bool prepareRows(float z, bool loading, float patchCost) {
-    int center = blockZ(z);
-    int next = center;
-    float closest = 1e9f;
-    // Fill the ring up front at startup. Continue and Save & Exit can
-    // switch between far-apart views on consecutive frames. Re-rank
-    // from scratch after every switch and share one upload with detail.
-    for (int j = center - ROW_SLOTS / 2; j < center + ROW_SLOTS / 2; ++j) {
-        if (j < FIRST_ROW || j >= COUNTRY_SIDE || rowAt(j)->buffer)
-            continue;
-        float d = fabsf(centerZ(j) - z);
-        if (loading) {
-            if (!populateRow(j))
-                return false;
-        } else {
-            ++stats.waitingRows;
-            if (d < closest) {
-                closest = d;
-                next = j;
-            }
+static bool prepareRows(float x, float z, bool loading, float patchCost) {
+    // Rank the closest strips in two dimensions. Stable ties in page order
+    // keep a stationary traveler at a seam from evicting the same row forever.
+    Row *wanted[ROW_SLOTS];
+    int count = 0;
+    for (int i = 0; i < COUNT(ranks); i++) {
+        Row *r = ranks + i;
+        const Sheet *map = landscape + r->sheet;
+        float dx = x - clamp(x, map->left * FIELD_CELL, (map->left + map->side) * FIELD_CELL);
+        float dz = centerZ(r->j) - z;
+        r->distance = dx * dx + dz * dz;
+        int k = count;
+        while (k && wanted[k - 1]->distance > r->distance) {
+            if (k < ROW_SLOTS)
+                wanted[k] = wanted[k - 1];
+            k--;
+        }
+        if (k < ROW_SLOTS) {
+            wanted[k] = r;
+            if (count < ROW_SLOTS)
+                count++;
         }
     }
-    if (!stats.waitingRows || loading || closest * closest >= patchCost)
+    if (loading) {
+        for (int k = 0; k < count; k++)
+            if (!populateRow(wanted[k], k))
+                return false;
         return true;
+    }
+    int next = -1;
+    for (int i = count - 1; i >= 0; i--)
+        if (!wanted[i]->buffer) {
+            next = i;
+            ++stats.waitingRows;
+        }
+    if (next < 0 || wanted[next]->distance >= patchCost)
+        return true;
+    // At most one upload, shared with the detail band. Replace a distant
+    // row outside the working set, even after a continue at the opposite end.
+    int slot = -1;
+    for (int k = 0; k < ROW_SLOTS; k++) {
+        Row *old = owners[k];
+        if (!old) {
+            slot = k;
+            break;
+        }
+        if (slot >= 0 && old->distance <= owners[slot]->distance)
+            continue;
+        int j = 0;
+        while (j < count && old != wanted[j])
+            j++;
+        if (j == count)
+            slot = k;
+    }
     --stats.waitingRows;
-    return populateRow(next);
+    return slot >= 0 && populateRow(wanted[next], slot);
 }
 
 bool initCountry(void) {
@@ -171,20 +215,28 @@ bool initCountry(void) {
     nearBytes = farBytes = 0;
     int bytes = 0;
     Row *rows = ranks;
-    const unsigned char *paint[SHEETS] = {tile_fields, tile_bellcut, tile_reach};
     for (int sheet = 0; sheet < SHEETS; sheet++) {
         int side = landscape[sheet].side;
         GenTextures(1, &vista[sheet].paint);
-        int made = groundTexture(vista[sheet].paint, paint[sheet], side * FIELD_CELL * 2);
+        bool outer = sheet >= COAST_SHEET;
+        int made =
+            groundTexture(vista[sheet].paint, paint[sheet] + (outer ? INK_SIZE - INK_TAIL : 0),
+                          outer ? INK_FAR : side * FIELD_CELL * 2, false);
         if (!made || !prepareSheet(sheet, rows))
             return false;
         rows += side;
         bytes += made;
     }
-    if (!prepareRows(0, true, 0))
+    if (!prepareRows(0, -27, true, 0))
         return false;
+    ink.target = ink.ready = PASS_SHEET;
+    ink.offset = INK_SIZE;
+    GenTextures(1, &ink.texture);
+    if (groundTexture(ink.texture, paint[ink.ready], INK_WIDTH, false) != INK_SIZE)
+        return false;
+    bytes += INK_SIZE;
     GenTextures(1, &brush);
-    int b = groundTexture(brush, grain, 128);
+    int b = groundTexture(brush, grain, 128, true);
     if (!b)
         return false;
     stats.paintKiB = (bytes + b) / 1024;
@@ -204,6 +256,8 @@ void freeCountry(void) {
         DeleteBuffers(1, &vista[k].ground);
         DeleteTextures(1, &vista[k].paint);
     }
+    DeleteTextures(1, &ink.texture);
+    memset(&ink, 0, sizeof ink);
     DeleteTextures(1, &brush);
     memset(cache, 0, sizeof cache);
     memset(hills, 0, sizeof hills);
@@ -252,6 +306,56 @@ static Patch *lookup(int i, int j) {
     return NULL;
 }
 
+static float sheetDistance(int n, float x, float z) {
+    const Sheet *s = landscape + n;
+    float a = FIELD_CELL * s->left, b = FIELD_CELL * s->bottom + HEART_Z, w = FIELD_CELL * s->side;
+    return dist(x - clamp(x, a, a + w), z - clamp(z, b, b + w));
+}
+
+static bool sharePaint(float x, float z, bool available) {
+    int other = ink.target == PASS_SHEET ? COAST_SHEET : PASS_SHEET;
+    // Pick the nearest edge, with a two-stride dead band. When the
+    // traveler goes home, keep the most recently used remote portrait.
+    float d = sheetDistance(other, x, z);
+    if (d < 220 && d + 20 < sheetDistance(ink.target, x, z)) {
+        ink.target = other;
+        ink.level = ink.row = 0;
+        ink.offset = ink.ready == other ? INK_SIZE : 0;
+    }
+    if (available && ink.offset < INK_SIZE) {
+        Uint64 begin = SDL_GetPerformanceCounter();
+        // The shared slot is never sampled while partially replaced.
+        ink.ready = -1;
+        BindTexture(GL_TEXTURE_2D, ink.texture);
+        PixelStorei(GL_UNPACK_ALIGNMENT, 2);
+        int left = INK_LIMIT;
+        while (left && ink.offset < INK_SIZE) {
+            int w = INK_WIDTH >> ink.level, rows = left / (2 * w);
+            if (rows > w - ink.row)
+                rows = w - ink.row;
+            TexSubImage2D(GL_TEXTURE_2D, ink.level, 0, ink.row, w, rows, GL_RGB,
+                          GL_UNSIGNED_SHORT_5_6_5, paint[ink.target] + ink.offset);
+            left -= 2 * w * rows;
+            ink.offset += 2 * w * rows;
+            ink.row += rows;
+            if (ink.row == w) {
+                ++ink.level;
+                ink.row = 0;
+            }
+        }
+        PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        if (GetError() != GL_NO_ERROR)
+            return false;
+        stats.inkBytes = INK_LIMIT - left;
+        stats.inkMs = elapsedMs(begin);
+        if (ink.offset == INK_SIZE)
+            ink.ready = ink.target;
+    }
+    stats.inkSheet = ink.ready;
+    stats.inkPending = INK_SIZE - ink.offset;
+    return true;
+}
+
 bool prepareCountry(const Game *g) {
     // Recompute priorities. Even a complete reversal cannot leave obsolete
     // work queued. Never ask the graphics thread for two uploads per frame.
@@ -285,7 +389,10 @@ bool prepareCountry(const Game *g) {
                 v = j;
             }
         }
-    if (!prepareRows(z, false, best))
+    if (!prepareRows(x, z, false, best))
+        return false;
+    // Use only a free upload frame. A nearby page or skyline always wins.
+    if (!sharePaint(x, z, !stats.waitingCells && !stats.rowLoads))
         return false;
     if (!stats.waitingCells || stats.rowLoads)
         return true;
@@ -390,7 +497,7 @@ static void selectPages(const Frustum *f) {
         for (int layer = 0; layer < 2; layer++)
             p->visible[layer] = inFrustum(f, &p->mesh.bounds[layer]);
         if (p->visible[0] || p->visible[1]) {
-            vista[surveyRow(p->j)].close = true;
+            vista[surveyAt(p->i, p->j)].close = true;
             ++stats.nearCells;
         }
     }
@@ -495,13 +602,13 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
         if (!view->visible && !view->close)
             continue;
         float size = 1.f / (map->side * FIELD_CELL);
-        BindTexture(GL_TEXTURE_2D, view->paint);
+        BindTexture(GL_TEXTURE_2D, n == ink.ready ? ink.texture : view->paint);
         Uniform4f(survey, 128 * size, (-map->left * FIELD_CELL - 64) * size,
                   (-HEART_Z - map->bottom * FIELD_CELL - 40) * size, 0);
         int first = stats.tris;
         for (int k = 0; k < SLOTS; k++) {
             Patch *p = cache + k;
-            if (!p->visible[0] || p->j < map->bottom || p->j >= map->bottom + map->side)
+            if (!p->visible[0] || surveyAt(p->i, p->j) != n)
                 continue;
             linkBuffer(p->buffer);
             int start = plots(&p->mesh, 0, 0, p->mesh.soilCount, f);

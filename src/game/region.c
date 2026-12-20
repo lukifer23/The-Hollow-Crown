@@ -2,6 +2,7 @@
 
 #include "geography.inc"
 
+const int nWorks = COUNT(watchWorks);
 const int nTideHouses = COUNT(tideHouses);
 const int nRails = COUNT(rails);
 const int nlanes = COUNT(lanes), nCrossings = COUNT(crossings), nRiver = COUNT(greywater);
@@ -14,15 +15,21 @@ const Relief *reliefAt(int i, int j) {
 }
 
 float fieldSample(int x, int z) {
-    int band = z >= SOUTH_EDGE     ? 0
+    // Include the last row of samples at the northern edge of the spur.
+    bool east = x >= COUNTRY_SIDE * FIELD_CELL && z >= HEART_Z + PASS_ROW * FIELD_CELL &&
+                z <= HEART_Z + (PASS_ROW + SOUTH_SIDE) * FIELD_CELL;
+    int band = east                ? PASS_SHEET
+               : z >= SOUTH_EDGE   ? 0
                : z <= SOUTH_ORIGIN ? SOUTH_BANDS
                                    : 1 + (SOUTH_EDGE - 1 - z) / (SOUTH_SIDE * FIELD_CELL);
     int width = band ? SOUTH_SIDE : 2 * COUNTRY_SIDE;
-    int bottom = SOUTH_EDGE - band * SOUTH_SIDE * FIELD_CELL;
+    int bottom =
+        east ? HEART_Z + PASS_ROW * FIELD_CELL : SOUTH_EDGE - band * SOUTH_SIDE * FIELD_CELL;
     int span = width * FIELD_CELL;
     // Integer grid only. Shift before division so that negative coordinates
     // and shared outer corners use the same two-metre sample.
-    int i = (int)clamp(x + span / 2, 0, span), j = (int)clamp(z - bottom, 0, span);
+    int i = (int)clamp(east ? x - COUNTRY_SIDE * FIELD_CELL : x + span / 2, 0, span),
+        j = (int)clamp(z - bottom, 0, span);
     int u = i == span ? i / FIELD_CELL - 1 : i / FIELD_CELL;
     int v = j == span ? j / FIELD_CELL - 1 : j / FIELD_CELL;
     const Relief *page = &survey[surveyStart(band) + v * width + u];
@@ -132,8 +139,43 @@ bool groveContact(float x, float z, float r, float height, bool camera, Point *c
     return false;
 }
 
+static bool watchObstruction(float x, float z, float r, float height) {
+    for (int k = 0; k < nWorks; k++) {
+        const WatchWork *a = watchWorks + k;
+        float dx = fabsf(x - a->x), dz = fabsf(z - a->z);
+        if (dx >= a->w + r + .8f || dz >= a->d + r + .8f)
+            continue;
+        float h = ground(x, z) + height - COURT_Y;
+        if (a->kind == WARD_ARCH || a->kind == WARD_SALLY) {
+            bool mainGate = a->kind == WARD_ARCH;
+            WatchArch arch = watchArch(mainGate);
+            float across = mainGate ? dz : dx, along = mainGate ? dx : dz;
+            float wall = mainGate ? a->w : a->d;
+            if (along >= wall + r + .37f || across >= arch.half + .41f + r ||
+                h - r >= a->h + (mainGate ? 2.66f : .48f))
+                continue;
+            if (across + r >= arch.half - .34f)
+                return true;
+            float t = (across + r) / arch.half;
+            if (h + r >= arch.spring + arch.rise * sqrtf(1 - t * t) - .04f)
+                return true;
+            continue;
+        }
+        if (dx >= a->w + r || dz >= a->d + r)
+            continue;
+        if (a->kind == WARD_BEACON || a->kind == WARD_BELFRY || a->kind == WARD_TURRET) {
+            if (h < a->h + 12 && dist(dx, dz) < a->w + r)
+                return true;
+        } else if (h < a->h + (a->kind == WARD_WALL ? 1.2f : 5))
+            return true;
+    }
+    return false;
+}
+
 bool countryObstruction(float x, float z, float r, float height, bool camera) {
     if (!inCountry(x, z, r))
+        return true;
+    if (x > 397 && z > -74 && z < 6 && watchObstruction(x, z, r, height))
         return true;
     if (height < 1.1f && fabsf(x - 197) < 1.99f && fabsf(z - 56) < 11)
         return true;
@@ -163,10 +205,10 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
     for (int i = 0; i < NMARKS; i++) {
         const Waymark *m = waymarks + i;
         float dx = fabsf(m->x - x), dz = fabsf(m->z - z);
-        static const float heights[] = {4,  20, 3, 0,  10, 12, 32, 9,  0,  6,  3,  22,
-                                        7,  19, 7, 8,  8,  16, 3,  4,  11, 4,  14, 5,
-                                        36, 12, 4, 13, 6,  8,  18, 10, 14, 16, 35};
-        _Static_assert(COUNT(heights) == SITE_PRISM + 1, "flight clearance");
+        static const float heights[] = {4, 20, 3,  0,  10, 12, 32, 9, 0,  6, 3,  22, 7, 19,
+                                        7, 8,  8,  16, 3,  4,  11, 4, 14, 5, 36, 12, 4, 13,
+                                        6, 8,  18, 10, 14, 16, 35, 4, 7,  1, 3,  2,  1, 1};
+        _Static_assert(COUNT(heights) == SITE_SADDLE + 1, "flight clearance");
         if (m->w <= 0 || dx > m->w + r || height > heights[m->kind])
             continue;
         if (m->d ? dz < m->d + r : dist(dx, dz) < m->w + r)
@@ -175,6 +217,8 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
     return false;
 }
 int districtAt(float x, float z) {
+    if (x > 252)
+        return x > 388 ? 16 : z + 33 + 9 * cosf(.064f * x) < 0 ? 15 : 14;
     if (z < REACH_EDGE)
         return x < -36 ? 11 : x < 32 || z < -650 ? 12 : 13;
     if (z < -225)

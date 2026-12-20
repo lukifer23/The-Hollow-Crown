@@ -346,7 +346,12 @@ print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plu
 
 # No whole-map work at an outdoor page edge. The starting band is always
 # resident, even during a cold miss. Every traversal must exercise reuse.
-def check_stream(frames,expected=3):
+def check_stream(frames, expected=11, changes=()):
+    # A single RGB565 slot, including all ten mips. Only a complete image
+    # may enter service. The routes below travel the whole width of a band.
+    size = sum(2 * (512 >> level)**2 for level in range(10))
+    remaining = 0
+    finished = []
     loads=drops=peak=visible=middle=indexed=hidden=ridges=surveys=0
     for row in frames:
         assert not int(row['map_built']) and not int(row['upload_bytes'])
@@ -356,7 +361,7 @@ def check_stream(frames,expected=3):
         assert 0<=int(row['index_bytes'])<=(16*16+2*8*8)*112*6
         assert int(row['index_bytes'])%6==0
         mask=int(row['survey_mask'])
-        assert 0<=mask<8 and bool(mask)==bool(int(row['index_bytes']))
+        assert 0<=mask<16 and bool(mask)==bool(int(row['index_bytes']))
         surveys|=mask
         middle=max(middle,int(row['middle_cells']))
         hidden=max(hidden,int(row['wall_cuts']))
@@ -366,13 +371,29 @@ def check_stream(frames,expected=3):
         assert 0 <= int(row['cell_pending']) < 36
         assert int(row['hills_kib']) < 16384
         assert 0 < int(row['cache_rows']) <= 24
-        assert int(row['cell_built'])+int(row['row_built']) <= 1
+        sent = int(row['ink_bytes'])
+        assert 0 <= sent <= 65536
+        assert int(row['cell_built'])+int(row['row_built'])+bool(sent) <= 1
+        sheet = int(row['ink_sheet'])
+        assert sheet in (-1, 2, 3)
+        if sent:
+            remaining = (remaining or size) - sent
+            assert remaining == int(row["ink_pending"]) and remaining >= 0
+            if remaining:
+                assert sheet == -1
+            else:
+                finished.append(sheet)
+        elif remaining:
+            assert sheet == -1
+        elif sheet != -1:
+            assert sheet == (finished[-1] if finished else 3)
         assert int(row['fields_tex_kib'])<=4140
         loads+=int(row['cell_built'])
         drops+=int(row['cell_evicted'])
         assert loads-drops==int(row['cache_cells'])
         peak=max(peak, int(row['near_cells']))
         visible=max(visible,int(row['far_cells']))
+    assert tuple(finished) == changes and not remaining, (finished, remaining)
     assert surveys==expected,(surveys,expected)
     assert peak>=7 and visible>=25 and drops>=36
     assert middle>=6 and hidden>=6 and ridges>=6 and indexed>4000, (middle,hidden,ridges,indexed)
@@ -669,7 +690,7 @@ assert pixels_in(wedding["sunhartMap"], (115,235,226,352), rose)>265
 print("PASS pale hart, hawk, twine, six buds, completed circle and pink map trail at 320")
 
 south = capture(("edgeLook", "moonGate", "threePanes", "runner", "scrollNorth", "scrollSouth"),
-                width=480, verify=True, metrics=lambda f:check_stream(f,7),
+                width=480, verify=True, metrics=lambda f:check_stream(f,15,(2,3)),
                 route="build/bellcut.txt", index="build/bellcut-points.txt")
 azure = lambda r,g,b: g > 120 and b > 116 and r < g*.68
 assert pixels_in(south["threePanes"], (170,132,473,267), azure) > 16200
@@ -719,20 +740,20 @@ assert pixels_in(case["allTwentyThree"],(54,298,460,354),amber)>450
 print("PASS three pipe voices, three signal panes, both cable views, letter and 23 finished stories before Saltwake")
 
 coast = capture(("firstBrine","windows","turnGlass","wholeCoast"),width=480,
-                verify=True, metrics=lambda f:check_stream(f,7),
+                verify=True, metrics=lambda f:check_stream(f,15,(2,)),
                 route="build/saltwake.txt",index="build/saltwake-points.txt")
 assert pixels_in(coast["firstBrine"],(130,106,540,304),azure)>1250
 assert pixels_in(coast["turnGlass"],(124,55,481,340),lambda r,g,b:r>165 and r>1.64*g and r>1.64*b)>650
 assert pixels_in(coast["windows"],(110,115,451,383),lambda r,g,b:r>198 and g>143 and b<136)>1800
 assert pixels_in(coast["wholeCoast"],(107,283,300,409),azure)>510
-print("PASS Saltwake, loft, Daymark, tidal chart and three survey submissions")
+print("PASS Saltwake, loft, Daymark, tidal chart and shared terrain paint")
 
 # A route must be visible on the whole chart both during placement and
 # after Continue. Keep the exact cursor and pennant inks at native size.
 atlas=capture(("villagePaper","tallMap","noWater","byLoft","walkPreview","southBeyond",
                "wholeJourney","remembered","eraseAsk","homewardCompass","welcomeBell"),
               route="build/flags.txt", index="build/flags-points.txt",verify=True,
-              metrics=lambda f:check_stream(f,7))
+              metrics=lambda f:check_stream(f,15,(2,)))
 def spots(name,ink,box=(28,61,380,413)):
     return sum(n for n,c in atlas[name].crop(box).convert("RGB").getcolors(640*480)
                if c == tuple(bytes.fromhex(ink)))
@@ -755,7 +776,7 @@ print("PASS Brindlewick footprints, salt roofs, wet cursor, preview and restored
 salt=capture(("brassTag","firstSpark","highNote","plume","lampMaker","runnerPatch","saltRunner",
               "shelfPaint","littleCloud","noHands","teaTime","coastPrint"),width=480,
              route="build/tern.txt",index="build/tern-points.txt",verify=True,
-             metrics=lambda f:check_stream(f,7))
+             metrics=lambda f:check_stream(f,15,(2,)))
 # The traveling camera used to hide most of the post behind the player's
 # head. Check for the bird above the brasswork, then a visibly lit pane.
 ember=lambda r,g,b:r>170 and r>1.62*g and g>b
@@ -805,7 +826,7 @@ print("PASS ten glass moth views, sleeping companions, moving pages, two endings
 # camera and both persisted choices from the two coast visits.
 kiln = capture(("borrowers","newTenant","newShell","goldenCoat","potSupper","shellEyes",
                 "cupboard","lighter","wrongFoot","clay","emptyShelves"), width=480, route="build/kettle.txt",
-               index="build/kettle-points.txt",verify=True, metrics=lambda f:check_stream(f,7))
+               index="build/kettle-points.txt",verify=True, metrics=lambda f:check_stream(f,15,(2,)))
 check_clue(kiln["emptyShelves"],2)
 assert pixels_in(ImageChops.difference(kiln["wrongFoot"],kiln["clay"]), (481,90,520,250),
                  lambda r,g,b:max(r,g,b)>82)>600
@@ -823,3 +844,25 @@ assert pixels_in(case["allTwentyFive"],(36,315,493,353),amber)>260
 assert pixels_in(case["nightBorrower"],(230,90,392,277),lambda r,g,b:b>105 and r>117 and g<88)>1500
 assert pixels_in(case["fiveSuns"],(44,330,593,426),cream)>1300
 print("PASS three crabs, no early spare, moving shell, mast lamp, fort glass, 25 stories and plum glaze at home")
+
+# Stand on both sides of the arch. After going home the same traveler
+# crosses Bellcut and meets Bess. The trip home ends at the bell, 256 m
+# from the pass sheet. Keep the coast in the slot until the next approach.
+# The longer eastward stretch in the Bellcut replay tests the reverse swap.
+ward=capture(("laurelHerd","gateGlass","lastMist","noBolt","solarHall","fiveCups","eastWall",
+              "cartWay","goldShed","coldCup","homewardBell"), width=320,
+             route="build/watch.txt", index="build/watch-points.txt", verify=True,
+             metrics=lambda f:check_stream(f,15,(2,)))
+# Keep each cup rim and corresponding sun above the letters. The fourth
+# imprint has a piece missing at the left edge even at the lowest setting.
+brass=lambda r,g,b:r>220 and g>169 and b<155
+for x,y in ((320,38),(205,112),(434,114),(239,250),(401,250)):
+    assert pixels_in(ward["fiveCups"],(x-22,y-22,x+22,y+22),lambda r,g,b:b>r*1.63 and g>r*1.48)>172
+burns=[pixels_in(ward["fiveCups"],(x-22,y-22,x+22,y+22),brass)
+       for x,y in ((320,89),(249,135),(389,135),(279,210),(364,210))]
+assert min(burns)>480 and burns[3]+70<burns[4],burns
+brass=lambda r,g,b:r>193 and g>141 and b<164
+assert pixels_in(ward["gateGlass"],(294,100,367,172),brass)>1350
+assert pixels_in(ward["eastWall"],(253,72,384,143),brass)>1850
+assert pixels_in(ward["cartWay"],(40,40,251,238),brass)>135
+print("PASS fort glass, five cups, missing light, crown, cart and both remote terrain paints at 320")

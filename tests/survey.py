@@ -17,6 +17,9 @@ for key, index, value in (
     ("winch_path", 3, [-140,-280]), # over the lip
     ("pipe_road", -1, None),         # out of sync with baked grades
     ("LAMP_HOUSE", 4, -136),        # wrong sheet
+    ("laurel_stair", 3, [282,78]),
+    ("ox_cart", -1, None),
+    ("HOUR_TABLE", 3, 247),
     ("BELL_RUNNER", 0, 56),         # overflow
     ("BELL_CUT", 0, 24.0),          # not a stable integer
     ("SALT_GATE", 0, 25),
@@ -43,8 +46,9 @@ for key, index, value in (
     raise AssertionError(key)
 
 pages = list(bellcut.pages())
-assert len(pages) == len(set(pages)) == 384
+assert len(pages) == len(set(pages)) == 448
 assert pages[255] == (7,7) and pages[256] == (-4,-16)
 assert pages[319] == (3,-9) and pages[320] == (-4,-24)
-assert pages[-1] == (3,-17) and (-5,-9) not in pages and (-5,-24) not in pages
-print("PASS three survey sheets, graded lanes and eleven invalid edits")
+assert pages[383] == (3,-17) and (-5,-9) not in pages and (-5,-24) not in pages
+assert pages[384] == (8,-6) and pages[-1] == (15,1) and (8,2) not in pages
+print("PASS four survey sheets, graded lanes and fourteen invalid edits")

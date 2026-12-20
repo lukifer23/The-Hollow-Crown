@@ -97,6 +97,21 @@ static void mapName(Viewport v, float x, float z, bool left, const char *name, C
     label(target + 5, y - 12, 0, tint, "%s", name);
 }
 
+// Separate the two east-west anchors from the strip the route occupies.
+// At the widest zoom only 125 pixels separate the bell and the watch.
+static void nameAtEnd(Viewport v, Point focus, float x, float z, const char *name, Color tint,
+                      int side) {
+    int a = east(v, x), b = north(v, z), w = textWidth(name, 0) + 10;
+    int u = clamp(a - w / 2, 30, 378 - w), y = b + side * 43;
+    int cx = east(v, focus.x), cy = north(v, focus.z);
+    if ((cx >= u - 12 && cx <= u + w + 12 && abs(cy - y) < 24) || !inside(a, b, 16))
+        return;
+    rect(a - 1, side < 0 ? y + 13 : b + 13, 3, 18, INK, 220);
+    rect(a, side < 0 ? y + 13 : b + 13, 1, 18, tint, 255);
+    rect(u, y - 12, w, 25, INK, 235);
+    label(u + 5, y - 12, 0, tint, "%s", name);
+}
+
 static void targetCorners(int x, int y, Color tint) {
     for (int dx = -1; dx <= 1; dx += 2)
         for (int dy = -1; dy <= 1; dy += 2) {
@@ -138,7 +153,13 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
         }
     }
     if (g->desk.zoom <= 1) {
-        mapName(v, -3, 1, false, "Brindlewick", GOLD);
+        if (!g->desk.zoom) {
+            nameAtEnd(v, focus, -3, 1, "Brindlewick", GOLD, 1);
+            nameAtEnd(v, focus, 407, -34, "Last Watch", CREAM, -1);
+        } else {
+            mapName(v, -3, 1, false, "Brindlewick", GOLD);
+            mapName(v, 407, -34, true, "Last Watch", CREAM);
+        }
         mapName(v, -5, -336, true, "Bellcut", CREAM);
         mapName(v, waymarks[TIDE_COURT].x, waymarks[TIDE_COURT].z, false, "Saltwake", CREAM);
         if (!g->desk.zoom)
@@ -427,7 +448,8 @@ void atlasView(Game *g) {
     float span = sizes[d->zoom], margin = span * .068f;
     float west = -COUNTRY_SIDE * FIELD_CELL, top = HEART_Z - west;
     float left =
-        span > 512 ? -span * .5f : clamp(q.x - span * .5f, west - margin, -west - span + margin);
+        span > 512 ? (west + EAST_END * FIELD_CELL - span) * .5f
+                   : clamp(q.x - span * .5f, west - margin, EAST_END * FIELD_CELL - span + margin);
     float high = d->zoom ? clamp(q.z + span * .5f, SOUTH_ORIGIN + span - margin, top + margin)
                          : (top + SOUTH_ORIGIN + span) * .5f;
     Viewport v = {left, high, span, 352 / span};

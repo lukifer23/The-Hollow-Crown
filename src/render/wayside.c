@@ -219,6 +219,7 @@ static void relic(int kind, float x, float y, float z, bool small) {
 }
 
 void wayside(int i, int j, bool small) {
+    watchPage(i, j, small);
     tidePage(i, j, small);
     bellWire(i, j, small);
     if (!small)
@@ -229,6 +230,10 @@ void wayside(int i, int j, bool small) {
         if (blockX(x) != i || blockZ(z) != j)
             continue;
         float y = ground(x, z);
+        if (n >= LAUREL_POST) {
+            watchMark(n, y, small);
+            continue;
+        }
         if (n >= PASS_BOWL) {
             shoreSite(n,y,small);
             continue;
