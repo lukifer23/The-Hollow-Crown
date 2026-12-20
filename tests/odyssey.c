@@ -294,6 +294,37 @@ static void oldWay(void) {
     press(B);
 }
 
+static void everyPage(void) {
+    static const char *const marks[] = {"dawnCard",   "songCard",  "roadCard",
+                                        "waterCard",  "classCard", "goldCard",
+                                        "flightCard", "cityCard",  "foxCard"};
+    assert(recapCount(&g.p) == COUNT(marks));
+    int pin = g.pin, selected = g.p.tracked;
+    press(START);
+    mark("pauseBook");
+    press(DOWN);
+    int time = g.p.clock;
+    press(Y);
+    for (int i = 0; i < COUNT(marks); ++i) {
+        StoryCard card = storyCard(&g.p, g.row);
+        assert(g.page == RECAP && card.plate == i && completed(&g.p, card.quest));
+        mark(marks[i]);
+        press(RIGHT);
+    }
+    assert(g.row == 0);
+    press(B);
+    assert(g.page == PAUSE && g.row == 1);
+    press(Y);
+    press(L);
+    assert(g.row == COUNT(marks) - 1 && strstr(storyCard(&g.p, g.row).memory, "green"));
+    press(A);
+    assert(g.page == BOOK && g.row == Q_PETALS && g.bookTab == QUESTS && g.p.clock == time);
+    press(SHOT);
+    mark("storyTypes");
+    press(B);
+    press(B);
+    assert(g.page == PLAY && g.pin == pin && g.p.tracked == selected);
+}
 void odysseyWalk(void) {
     postmarkWalk();
     reached(Q_PETALS);
@@ -313,6 +344,7 @@ void odysseyWalk(void) {
     pastureWalk(true);
     reached(Q_SHEEP);
     assert(finishedStories(&g.p)==(1u<<QUEST_COUNT)-1 && g.p.gold==191 && g.p.xp==1272);
+    everyPage();
 }
 
 static int primedPipe(int side) {

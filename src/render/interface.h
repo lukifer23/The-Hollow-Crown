@@ -64,6 +64,8 @@ void reticle(const Game *g, int weaponId);
 int questIcon(int id);
 const char *questRegion(int id);
 void contentsPanel(const Game *g);
+void recapPanel(const Game *g);
+void drawChapter(int x, int y, int i);
 void drawJournal(Game *g);
 void surveyPanel(const Game *g);
 bool mapTrail(Game *g,int (*mx)(float),int (*my)(float),bool local);

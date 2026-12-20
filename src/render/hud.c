@@ -445,6 +445,9 @@ void hud(Game *g) {
     case ALBUM:
         albumPanel(g);
         break;
+    case RECAP:
+        recapPanel(g);
+        break;
     case CONTENTS:
         contentsPanel(g);
         break;
@@ -525,7 +528,7 @@ void hud(Game *g) {
         break;
     case PAUSE: {
         panel(131, 78, 378, 360);
-        label(-320, 395, 0, TEAL, "X   Quest list");
+        label(-320, 395, 0, TEAL, "X   Quest list     Y   Story so far");
         label(-320, 96, 1, GOLD, "%s", places[p.area].name);
         const char *items[] = {"Resume",   "Field notes",      "Save now",
                                "Settings", "Controller check", "Save and return to title"};

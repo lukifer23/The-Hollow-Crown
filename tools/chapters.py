@@ -1,0 +1,392 @@
+"""The nine miniature relief prints in the traveler's book. RGB, native size."""
+from math import cos, pi, sin
+from pathlib import Path
+from random import Random
+
+from PIL import Image, ImageColor, ImageDraw
+
+W, H, S = 168, 192, 3
+INK, INDIGO = "#131d34", "#292844"
+GILT, MILK, HONEY = "#ffcb63", "#fff3b8", "#d68844"
+PINE, SEA, MINT = "#164253", "#238a8a", "#87e7bd"
+POP, RUST, WINE = "#fa8152", "#bc443c", "#6d3049"
+
+
+def polar(x, y, r, a):
+    return x + r * cos(a), y + r * sin(a)
+
+
+def ring(x, y, r, n, a=-pi / 2):
+    return [polar(x, y, r, a + 2 * pi * i / n) for i in range(n)]
+
+
+class Print:
+    def __init__(self, seed, top, bottom):
+        self.image = Image.new("RGB", (W*S, H*S))
+        self.draw = ImageDraw.Draw(self.image)
+        self.rng = Random(seed + 1294)
+        for y in range(H*S):
+            t = min(1, y / (131*S))
+            color = tuple(round(a + t * (b-a)) for a, b in
+                          zip(ImageColor.getrgb(top), ImageColor.getrgb(bottom)))
+            self.draw.line((0, y, W*S, y), color)
+
+    def poly(self, color, *points):
+        self.draw.polygon([(round(x*S), round(y*S)) for x, y in points], color)
+
+    def line(self, color, w, *points):
+        self.draw.line([(round(x*S), round(y*S)) for x, y in points], color,
+                       width=round(w*S), joint="curve")
+
+    def disc(self, x, y, r, color, rim=None, w=1):
+        self.draw.ellipse(tuple(round(i*S) for i in (x-r, y-r, x+r, y+r)), color,
+                          outline=rim, width=round(w*S))
+
+    def flare(self, x, y, color, r):
+        self.poly(color, (x, y-r*1.4), (x+r*.23, y-r*.28), (x+r, y),
+                  (x+r*.23, y+r*.28), (x, y+r*1.4), (x-r*.23, y+r*.28),
+                  (x-r, y), (x-r*.23, y-r*.28))
+
+    def stars(self):
+        for _ in range(48):
+            self.disc(self.rng.randint(5, 163), self.rng.randint(3, 85),
+                      self.rng.choice([.4, .6, .9]), MILK)
+
+    def halo(self, x, y, r):
+        for i in range(48):
+            a = i * pi/24
+            self.line(GILT, .7 if i % 2 else 1.4, polar(x, y, r+4, a),
+                      polar(x, y, r+(11 if i % 2 else 24), a))
+        self.disc(x, y, r, GILT, MILK)
+        self.disc(x, y, r-4, MILK)
+
+    def ridge(self, y, color, edge):
+        x = -40
+        while x < W+40:
+            h = self.rng.randint(13, 44)
+            self.poly(color, (x-46, y+23), (x, y-h), (x+48, y+23))
+            self.poly(edge, (x-46, y+23), (x, y-h), (x-7, y-h+16),
+                      (x-5, y-h+16), (x-23, y+23))
+            x += self.rng.randint(25, 52)
+        self.poly(color, (0, y+12), (W, y+12), (W, H), (0, H))
+
+    def fir(self, x, y, h, c):
+        self.line(c, h*.055, (x, y), (x, y-h))
+        for i in range(3):
+            w = h*(.12+i*.03)
+            yy = y-h*(1-.21*i)
+            self.poly(c, (x, yy), (x+w, yy+h*.43), (x, yy+h*.38),
+                      (x-w, yy+h*.43))
+
+    def waves(self, y, c=SEA):
+        self.poly(c, (0, y), (W, y), (W, H), (0, H))
+        for _ in range(72):
+            x = self.rng.randrange(W)
+            b = self.rng.uniform(y+1, H)
+            self.line(self.rng.choice([MINT, PINE, GILT, PINE]), .8,
+                      (x, b), (x+self.rng.randrange(5, 23), b))
+
+    def finish(self):
+        # An arched cutout and paired diamonds at the foot of each print.
+        for s, r in ((-1, 75), (1, 75)):
+            curve = [polar(84, 78, r, -pi/2 + s*i*pi/60) for i in range(31)]
+            self.poly(INK, *curve, (84+s*84, 78), (84+s*84, 0), (84, 0))
+            self.line(GILT, 1.3, *curve, (84+s*75, 174), (84+s*67, 182), (84, 182))
+            x = 84+s*78
+            self.line(INK, 10, (x+s*2, 78), (x+s*2, 189))
+            self.line(INK, 10, (84, 188), (84+s*84, 188))
+            self.flare(84+s*63, 19, GILT, 6)
+            self.disc(84+s*73, 9, 1.3, MILK)
+            self.poly(GILT, *ring(84+s*56, 182, 3, 4))
+        self.poly(GILT, *ring(84, 182, 7, 4))
+        self.poly(INK, *ring(84, 182, 4.5, 4))
+        self.disc(84, 182, 1.3, MILK)
+        out = self.image.resize((W,H), Image.Resampling.LANCZOS)
+        pixels = []
+        for rgb in (out.get_flattened_data() if hasattr(out, "get_flattened_data")
+                    else out.getdata()):
+            v = self.rng.randint(-5,5)
+            pixels.append(tuple(max(0,min(255,i+v)) for i in rgb))
+        out.putdata(pixels)
+        return out
+
+def morning(a):
+    a.halo(84, 82, 43)
+    a.ridge(144, WINE, RUST)
+    for x in (12,29,124,145,160):
+        y = a.rng.randrange(127, 156)
+        a.poly(INDIGO, (x-15, y), (x, y-16), (x+17, y), (x+13, y),
+               (x+13, H), (x-13, H), (x-13, y))
+        a.line(GILT, 4, (x-4,y+2), (x-4,y+11))
+    # Empty bell, seen against the very first sunrise.
+    a.line(INK, 5, (84,3), (84,48))
+    a.disc(84, 48, 7, None, INK, 4)
+    a.poly(INK, (48,109),(48,104),(56,98),(63,69),(70,58),(84,53),
+           (98,58),(105,69),(112,98),(120,104),(120,109))
+    a.poly(HONEY, (57,101),(64,88),(68,67),(78,58),(74,70),(67,97))
+    a.poly(RUST, (93,61),(102,72),(109,99),(101,97))
+    a.line(GILT, 2, (49,106),(84,103),(119,106))
+    a.line(GILT, 2, (61,88),(73,86),(95,86),(107,88))
+    a.line(POP, 1, (62,84),(78,82),(101,83))
+    a.flare(84,72,GILT,7)
+    for i in range(3):
+        y = 116+i*6
+        a.line(MILK, 1, (59+i*4,y),(84,y+3),(109-i*4,y))
+    for x in (38,45,63,115,144):
+        a.fir(x, 179, a.rng.randrange(26,58), INK)
+    a.poly(INK, (0,155),(43,164),(92,170),(W,149),(W,H),(0,H))
+
+
+def tune(a):
+    a.stars()
+    a.disc(116,47,21,MILK)
+    a.disc(108,38,21,INDIGO)
+    a.ridge(133, PINE, SEA)
+    a.poly(MINT, (25,114),(85,65),(94,84),(102,101),(87,86),(82,93),(76,89))
+    a.poly(INDIGO, (19,133),(63,96),(85,65),(76,98),(61,117),(78,108),(123,136))
+    a.line(INK,6,(14,37),(29,54),(59,66),(92,70),(136,66),(158,52))
+    a.line(HONEY,1,(16,36),(30,53),(60,64),(92,68),(136,64),(158,50))
+    for x,y,h in [(41,60,48),(67,67,67),(94,69,45),(121,66,58)]:
+        a.disc(x,y+7,4,None,GILT,2)
+        a.line(INK,15,(x,y+11),(x,y+h))
+        a.line(HONEY,11,(x,y+11),(x,y+h))
+        a.line(MILK,3,(x-3,y+11),(x-3,y+h-2))
+        a.line(RUST,3,(x+4,y+11),(x+4,y+h-1))
+        a.line(PINE,2,(x-6,y+h-8),(x+5,y+h-8))
+        a.disc(x,y+h+3,3,MILK)
+    for i in range(3):
+        a.line(GILT, 1, *((x,144+4*i+sin(x*.061+i*.27)*7) for x in range(W)))
+    for x in (20,38,132,150):
+        a.fir(x,186,a.rng.randrange(47,78),INK)
+    a.flare(72,34,GILT,6)
+    a.flare(102,145,MINT,5)
+
+
+def road(a):
+    a.halo(116,74,24)
+    a.ridge(114, SEA, "#5abcb1")
+    a.waves(130, PINE)
+    for x in (14,34,56,73,129,149,155):
+        a.fir(x,135,a.rng.randrange(39,79),INDIGO)
+    a.poly(WINE, (0,90),(47,85),(88,86),(172,103),(171,117),
+           (135,112),(124,115),(109,132),(96,166),(75,162),
+           (68,132),(55,110),(42,105),(28,108),(0,136))
+    a.line(GILT, 5, (0,89),(47,84),(88,85),(172,102))
+    a.line(HONEY, 2, (0,95),(47,90),(88,91),(172,108))
+    for x,y in [(55,83),(93,84),(133,92)]:
+        a.line(INK,2,(x,y),(x,y-22))
+        a.disc(x,y-22,6,HONEY,INDIGO,2)
+        a.disc(x,y-22,3,MILK)
+    a.poly(INK, (0,148),(40,161),(70,168),(W,161),(W,H),(0,H))
+    # A missing name on mile V. Brambles are just reaching its foot.
+    a.poly(POP, (21,172),(27,106),(42,98),(56,107),(62,174))
+    a.poly(RUST, (42,98),(56,107),(62,174),(52,174),(48,108))
+    a.line(GILT, 3, (26,107),(41,99),(54,106))
+    a.line(INK, 3, (31,111),(37,124),(44,111))
+    for i in range(4):
+        a.line(WINE, 2, (30,133+3*i),(46,130+3*i))
+    for x in range(12,150,8):
+        h = a.rng.randrange(5,26)
+        a.line(MINT,1.3,(x,183),(x-3,183-h))
+        a.poly(SEA,(x-1,180),(x+6,174-h),(x+5,176))
+        if x%3==0:
+            a.disc(x-3,183-h,2,GILT)
+
+
+def wheel(a):
+    a.stars()
+    a.ridge(88, INDIGO, WINE)
+    for x in range(31,147,10):
+        a.line(a.rng.choice([PINE,SEA]),9,(x,79),(x,147))
+        a.line(MINT,1,(x+1,80),(x+2,128))
+    a.waves(138,PINE)
+    for i,(x,y) in enumerate(ring(84,88,58,14)):
+        a.line(WINE,8,(84,88),(x,y))
+        a.line(HONEY,2,(84,87),(x,y-1))
+        a.poly(POP,*ring(x,y,9,4,i*pi/7))
+    for r,c,w in [(53,INK,13),(55,GILT,2),(50,POP,3),(43,HONEY,1)]:
+        a.disc(84,88,r,None,c,w)
+    a.disc(84,88,15,INDIGO,GILT,3)
+    a.flare(84,88,MILK,8)
+    for x in range(22, 155, 11):
+        a.disc(x,146,a.rng.uniform(5,9),SEA)
+    a.waves(149,PINE)
+    # One folded school letter.
+    a.poly(MILK,(50,151),(78,151),(89,136),(95,153),(117,148),(99,166),(68,166))
+    a.poly(HONEY,(50,151),(86,158),(117,148),(99,166),(68,166))
+    a.poly(POP,(86,158),(117,148),(99,166),(68,166))
+
+def school(a):
+    a.stars()
+    for i in range(16):
+        pts = [polar(84,92,60,(k+8*i)*pi/64) for k in range(9)]
+        a.poly([INDIGO,PINE,WINE,PINE][i%4],(84,92),*pts)
+    for r,c,w in [(63,GILT,2),(58,HONEY,1),(47,INK,2),(45,MINT,1),(40,PINE,4),(36,GILT,1)]:
+        a.disc(84,92,r,None,c,w)
+    for i,(x,y) in enumerate(ring(84,92,51.5,8,pi/2)):
+        a.disc(x,y,8,INK)
+        a.disc(x,y,6.5,GILT if i==0 else MINT)
+        a.disc(x,y,4.8,WINE if i==0 else PINE)
+        a.flare(x,y,MILK,5)
+    # Blue glass lark, outspread wings, a white throat.
+    a.poly(MINT,(78,90),(66,62),(77,72),(75,62),(90,84),(116,62),
+           (109,77),(113,75),(102,88),(107,87),(87,102),(73,110),(55,121),(60,109),(51,110))
+    a.poly(MILK,(69,100),(83,95),(98,81),(105,84),(116,86),(105,89),(98,100),(87,104))
+    a.poly(SEA,(74,99),(55,80),(57,91),(51,90),(60,100),(46,98),(64,105))
+    a.disc(99,86,1.8,INK)
+    a.line(GILT,2,(83,108),(69,121))
+    a.poly(RUST,(48,121),(72,119),(73,133),(51,136))
+    a.line(GILT,1,(48,121),(61,127),(72,119))
+    for i in range(10):
+        x=17+i*15
+        a.line(PINE,2,(x,187),(x,174-i%3*7))
+        a.disc(x,170-i%3*7,4,HONEY)
+        a.flare(x,168-i%3*7,MILK,5)
+
+
+def band(a):
+    a.stars()
+    for r in (31,35,51,60,65):
+        a.disc(84,97,r,None,SEA if r%2 else HONEY,1)
+    for i,(x,y) in enumerate(ring(84,97,56,24)):
+        a.flare(x,y,GILT if i%2 else MINT,2+i%2*2)
+    a.disc(84,98,25,INDIGO,GILT,2)
+    a.halo(84,97,14)
+    a.poly(WINE,(18,85),(55,72),(113,72),(150,85),(119,106),(49,106))
+    a.poly(INK,(21,85),(56,76),(112,76),(147,85),(117,99),(51,99))
+    a.poly(HONEY,(18,84),(62,94),(108,94),(150,84),(137,128),(110,139),(57,139),(31,128))
+    a.poly(RUST,(150,84),(137,128),(110,139),(121,99))
+    for x,y,w in [(35,102,7),(56,109,9),(84,111,11),(112,109,9),(133,102,7)]:
+        a.poly(GILT,(x-w,y-10),(x,y-29),(x+w,y-10),(x+w,y+9),(x,y+17),(x-w,y+9))
+        a.poly(INK,(x-w+2,y-9),(x,y-18),(x+w-2,y-9),(x+w-2,y+7),
+               (x,y+13),(x-w+2,y+7))
+        a.flare(x,y,HONEY,4)
+    a.line(MILK,2,(31,124),(55,134),(113,134),(138,124))
+    a.waves(158)
+    for x in range(10,160,17):
+        a.line(GILT,1,(x,154),(x+7,154))
+
+def rime(a):
+    ice, snow, dusk = "#b2ede9", "#fff2cd", "#385072"
+    a.stars()
+    a.halo(65,82,37)
+    a.disc(65,82,33,POP)
+    a.ridge(165,dusk,ice)
+    for x,y,w in ((25,82,13),(145,53,18),(24,121,21)):
+        a.poly(INDIGO,(x-w,y),(x+w,y),(x+10,y+19),(x+5,y+12),(x-4,y+32))
+        a.poly(snow,(x-w,y),(x+w,y),(x,y-6))
+        a.fir(x-2,y-3,21,INDIGO)
+    # The far sail, tail and ventral plates, then near sail.
+    a.poly(dusk,(87,86),(76,61),(50,47),(29,55),(46,56),(57,66),
+           (62,82),(70,77),(81,95))
+    a.poly(PINE,(121,84),(95,94),(83,88),(61,98),(52,114),(40,135),
+           (23,133),(40,141),(45,149),(52,133),(63,119),(92,111),(119,95))
+    a.poly(snow,(23,133),(46,127),(52,111),(68,98),(87,88),(102,85),
+           (125,75),(131,85),(115,94),(94,101),(67,109),(54,121),(44,134))
+    a.poly(SEA,(58,103),(56,76),(43,43),(54,35),(87,61),(95,95))
+    a.poly(dusk,(57,97),(22,89),(36,79),(29,69),(41,65),(37,54),(53,58),
+           (65,80),(88,94))
+    a.poly(ice,(37,54),(43,43),(54,35),(87,61),(96,94),(81,71),(52,48))
+    a.line(snow,3,(24,87),(53,43),(85,63),(92,93))
+    a.line(ice,1.3,(48,50),(60,92))
+    a.line(ice,1.3,(50,50),(75,90))
+    a.line(dusk, 3.2, (94,79),(92,69),(113,74),(114,70),(129,72),(133,79),(146,81))
+    a.poly(snow,(105,85),(92,69),(113,74),(114,70),(129,72),(133,79),
+           (146,81),(142,89),(122,93),(110,94))
+    a.line(dusk,1.6,(130,87),(143,87))
+    a.poly(SEA,(129,78),(121,80),(113,76),(124,83))
+    a.disc(125,81,2,INK)
+    a.disc(141,83,1,INDIGO)
+    a.line(HONEY,3,(117,75),(108,63),(108,54))
+    a.line(GILT,2,(111,76),(99,67))
+    a.line(POP,3,(77,91),(81,109))
+    a.poly(WINE,(67,94),(92,87),(94,103),(69,110))
+    a.poly(MILK,(70,95),(90,90),(92,101),(72,106))
+    a.line(RUST,1,(70,95),(82,100),(90,90))
+    a.line(INK,3,(114,89),(118,99))
+    a.disc(119,101,4,GILT)
+    for x in (28,56,122,142):
+        a.fir(x,191, a.rng.randrange(16,44), INK)
+
+
+def grove(a):
+    a.stars()
+    a.disc(87,69,40,SEA)
+    a.disc(87,61,37,PINE)
+    for x,y in ((0,110),(38,75),(64,33),(108,43),(148,70),(167,93)):
+        a.disc(x,y,30,PINE)
+        for _ in range(45):
+            xx,yy=x+a.rng.randint(-38,38),y+a.rng.randint(-31,12)
+            a.poly(a.rng.choice([INK,SEA,PINE]),(xx,yy),(xx+7,yy-6),
+                   (xx+8,yy),(xx+3,yy+2))
+    a.poly(INK,(65,47),(72,74),(89,83),(108,63),(145,44),(112,78),(102,102),
+           (108,125),(153,154),(W,171),(116,151),(129,182),(88,151),
+           (42,173),(58,148),(8,176),(16,152),(68,123),(74,96),
+           (34,86),(21,60),(44,78),(62,81))
+    for x,y in [(36,104),(132,97),(69,118),(110,137)]:
+        a.line(INK,12,(x,y+10),(85,y))
+        a.poly(WINE,(x-13,y-10),(x+12,y-10),(x+12,y+13),(x-13,y+13))
+        a.poly(RUST,(x-17,y-9),(x-6,y-21),(x,y-30),(x+8,y-20),(x+17,y-9))
+        a.line(POP,1,(x-17,y-9),(x-4,y-24),(x,y-30))
+        a.disc(x,y+1,7,GILT,INDIGO,2)
+        a.line(MILK,1,(x-4,y+1),(x+4,y+1))
+        a.line(MILK,1,(x,y-3),(x,y+5))
+    for i in range(4):
+        x = 18+32*i
+        a.line(MINT,1.6,(x,184),(x+11,165),(81,152),(85,130))
+    a.flare(87, 65, GILT, 15)
+    a.flare(87, 65, MILK, 9)
+    for i in range(78):
+        a.disc(a.rng.randrange(W),a.rng.randrange(22,181),.96,
+               a.rng.choice([GILT,MINT,SEA]))
+
+
+def fox(a):
+    a.stars()
+    a.halo(81,81,43)
+    a.ridge(136,PINE,SEA)
+    for x in (12,32,130,147,164):
+        a.fir(x,168,a.rng.randrange(60,110),INK)
+    # Fox is the emblem on the letter. The child's appearance is unknown.
+    a.poly(RUST,(83,161),(38,144),(15,111),(40,118),(58,129),(87,134))
+    a.poly(MILK,(15,111),(40,118),(47,124),(37,124),(40,132),(31,131))
+    a.poly(POP,(62,158),(56,131),(65,105),(95,105),(108,125),(110,161))
+    a.poly(MILK,(65,106),(87,144),(96,127),(96,111))
+    a.poly(POP,(53,92),(43,73),(41,48),(70,67),(96,66),(121,46),
+           (117,74),(110,88),(123,99),(101,110),(82,120),(63,109),(39,100))
+    a.poly(WINE,(53,74),(46,57),(65,71))
+    a.poly(WINE,(100,70),(115,55),(110,74))
+    a.poly(MILK,(39,100),(55,91),(68,94),(82,110),(97,94),(109,91),
+           (123,99),(82,120))
+    for x in [65,98]:
+        a.line(INK,2.2,(x-6,86),(x,90),(x+5,86))
+    a.poly(INK,(76,106),(88,106),(82,113))
+    a.line(SEA,4,(63,110),(72,118),(90,120),(100,112))
+    a.poly(HONEY,(46,148),(132,122),(142,156),(56,181))
+    a.poly(MILK,(46,148),(132,122),(100,151))
+    a.disc(96,149,6,RUST)
+    a.flare(96,149,GILT,4)
+    for i in range(20):
+        x,y=a.rng.randrange(16,152),a.rng.randrange(127,193)
+        if abs(x-88)>47 or y>172:
+            a.line(SEA,1,(x,182),(x+6,y))
+            a.disc(x+6,y,3,MINT)
+
+
+def main():
+    pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
+             (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
+             (rime, INDIGO, POP), (grove, INDIGO, SEA), (fox, WINE, HONEY)]
+    art = Image.new("RGB", (W*3, H*3))
+    for i, (carve, top, bottom) in enumerate(pages):
+        page = Print(i, top, bottom)
+        carve(page)
+        art.paste(page.finish(), (i%3*W, i//3*H))
+    target = Path("build")
+    target.mkdir(exist_ok=True)
+    art.save(target / "chapters.png")
+    (target / "chapters.bin").write_bytes(art.tobytes())
+
+
+if __name__ == "__main__":
+    main()

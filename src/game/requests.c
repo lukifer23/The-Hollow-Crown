@@ -21,8 +21,8 @@ static const Chapter song[] = {
      "Pip in the orange coat works south of the inn. Look for the empty hooks at the bell."},
     {TUNE_LEARNED,
      {0, CHIMES, "Play the listening bell"},
-     "Pip made a set of chimes. You can play a song that no human has played in three hundred "
-     "years.",
+     "Pip fitted brass chimes to the bell. A tune that survived in snatches and humming "
+     "can ring out across the whole valley.",
      "Stand south of the bell. Echo one phrase at a time with the arrows. Y shows the whole tune."},
     {0,
      {0, CHIMES, "Choose dawn or night"},
@@ -67,7 +67,7 @@ static const Chapter patrol[] = {
      "rests."},
     {MOTH_QUIET,
      {0, -9, "Stop the glasswing"},
-     "The last flare from Fen's patrol became a moth. It keeps calling for help long after "
+     "The last flare from Veil's patrol became a moth. It keeps calling for help long after "
      "everyone has gone home.",
      "Follow the north bank east. The moth fires where its red line points. Step away and use the "
      "bow."},
@@ -78,7 +78,7 @@ static const Chapter patrol[] = {
      "Find the blue coat by the south end of the bridge. Fen knows a way to run farther."},
     {0,
      {0, -1, "Long stride learned"},
-     "The knots spell the names of the missing guards. Fen wears the thread on patrol and taught "
+     "The knots spell the names of the guards who came home. Fen wears the thread on patrol and taught "
      "you to run with a longer stride.",
      "Hold L2 or Shift to sprint. Long stride lets you travel farther on the same stamina."},
 };
@@ -277,7 +277,8 @@ static const Favor neighbors[] = {
     {GUARD, STRIDER, 30, 16,
      "Those knots! That's my family. Take 16 coins. Here's our long stride. Bend a knee, lean "
      "forward. Run farther now!",
-     "I took my first patrol past the chest this morning. The whole wood was singing."}};
+     "I run my thumb over those knots on the night watch. If I shut my eyes I can hear "
+     "them all arguing over who should make tea."}};
 const char *villageRequest(Game *g, int site) {
     Save *p = &g->p;
     if (site == GUARD && p->tracked == Q_SIGNALS && chapter(p, Q_ROAD)->condition != STRIDER)

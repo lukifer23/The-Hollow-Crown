@@ -46,8 +46,8 @@ int main(int argc, char **argv) {
     struct Snapshot {
         int frame;
         const char *path;
-    } snapshots[96];
-    int nshots = 0;
+    } snapshots[384]; // One pass through all of Odyssey, including the story book.
+    int nshots = 0, nextShot = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--bench") && i + 1 < argc) {
             bench = true;
@@ -66,12 +66,20 @@ int main(int argc, char **argv) {
         } else if (!strcmp(argv[i], "--trace") && i + 1 < argc)
             trace = argv[++i];
         else if (!strcmp(argv[i], "--snap") && i + 2 < argc) {
-            if (nshots == COUNT(snapshots))
+            if (nshots == COUNT(snapshots)) {
+                fprintf(stderr, "At most %d snapshots in one replay. Choose named views.\n",
+                        COUNT(snapshots));
                 return 2;
+            }
             int index = atoi(argv[++i]);
             if (index < 0)
                 return 2;
-            snapshots[nshots++] = (struct Snapshot){index, argv[++i]};
+            int at = nshots++;
+            while (at && snapshots[at - 1].frame > index) {
+                snapshots[at] = snapshots[at - 1];
+                --at;
+            }
+            snapshots[at] = (struct Snapshot){index, argv[++i]};
         } else if (!strncmp(argv[i], "--verify-", 9) && !verify)
             verify = argv[i] + 9;
         else if (!strcmp(argv[i], "--card-test"))
@@ -261,9 +269,8 @@ int main(int argc, char **argv) {
             result = 3;
             break;
         }
-        for (int s = 0; s < nshots; s++)
-            if (i == snapshots[s].frame)
-                capture(snapshots[s].path);
+        while (nextShot < nshots && snapshots[nextShot].frame == i)
+            capture(snapshots[nextShot++].path);
         if (shot)
             capture("hollow-crown.bmp");
         if (record)

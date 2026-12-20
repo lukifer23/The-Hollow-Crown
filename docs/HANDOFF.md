@@ -1,4 +1,4 @@
-# The Long Road · 0.52
+# The Long Road · 0.53
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,7 +6,9 @@ The original Tekko has [0.52](VALIDATION.md#physical-052) and a second has the 0
 
 ## Current build
 
-0.52 opens [The Bellcut](TRAVELERS_GUIDE.md#the-bellcut). One continuous field now reaches the salt gate. The [original unit](VALIDATION.md#physical-052) completed `bellcut` with a fresh traveler and a reload on the southern sheet. Check a cold start with a player save in this area when playtesting. The gate and the six observations are available without a quest. The next story pass should connect the sledge and signal house to the testimony at Osier, account for each player's discovery order and keep the truth of the second fire out of early greetings.
+0.53 adds [Story so far](TRAVELERS_GUIDE.md#story-so-far). Start then Y. Read [the writer's notes](NARRATIVE.md) before adding reveals. The full 21-story `odyssey` ends with a trip through all nine plates. `twoRivers` is a separate bank test for Veil's answers. The original Tekko is on 0.52 for player testing. Confirm availability before further maintenance.
+
+0.52 opens [The Bellcut](TRAVELERS_GUIDE.md#the-bellcut). One continuous field now reaches the salt gate. The [original unit](VALIDATION.md#physical-052) completed `bellcut` with a fresh traveler and a reload on the southern sheet. Check a cold start with a player save in this area when playtesting. The gate and the six observations are available without a quest. Pip can now comment on both the register and the green dust. Look for the next connection at the signal house.
 
 0.51 adds [The Clock Remembers](TRAVELERS_GUIDE.md#the-old-clock-remembers). `beforebell` runs the east wing first, tries the last note without a weapon and visits Orrin for the first time after Cinder. Avoid undoing the older clock unlock by clearing a correct note. On the [original Tekko](VALIDATION.md#physical-051) the barn view held the same cadence with extra calls. Across Pasture there were fewer frames over 27 ms.
 

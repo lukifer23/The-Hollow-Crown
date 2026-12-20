@@ -78,7 +78,7 @@ for name,im in portraits.items():
 print("PASS seven traveler portraits, both painted eyes visible")
 
 from moves import moves
-from PIL import ImageChops
+from PIL import Image, ImageChops, ImageStat
 poses=moves(("pack","sun","draw","cast","slip","mend","weave"))
 # Each view must present a visibly different loadout on the traveler's half.
 def difference(a,b,crop):
@@ -502,10 +502,25 @@ assert pixels_in(nature["window"],(310,120,364,174),amber)>330
 assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
-case = capture(("greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
+chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
+            "goldCard", "flightCard", "cityCard", "foxCard")
+case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
+# The actual atlas, in reading order. Detect a cropped print, swapped page
+# or a black texture on the GLES2 path at reduced world resolution.
+sheet = Image.frombytes("RGB",(504,576),Path("build/chapters.bin").read_bytes())
+for i, name in enumerate(chapters):
+    x, y = i%3*168, i//3*192
+    plate = sheet.crop((x,y,x+168,y+192))
+    delta = ImageChops.difference(plate,case[name].crop((47,95,215,287)))
+    assert max(ImageStat.Stat(delta).mean) < 2.1, name
+    assert pixels_in(case[name],(53,309,591,362),teal) > 550, name
+assert pixels_in(case["pauseBook"],(379,395,490,425),teal)>180
+assert pixels_in(postmark["mailHome"],(251,443,383,470),teal)<8
+assert pixels_in(case["storyTypes"],(48,397,207,420),amber)>285
+print("PASS all nine story prints, questions and journal category at native UI resolution")
 ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
 leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
 assert pixels_in(case["greenLetter"], (92,170,210,266),

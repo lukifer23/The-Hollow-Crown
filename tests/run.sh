@@ -10,4 +10,6 @@ for route in "${routes[@]}"; do
     "$@" "$dir/$route" "$route"
 done
 "$@" "$dir" unit
+mkdir "$dir/memory"
+"$@" "$dir/memory" twoRivers
 python3 tests/migration.py "$@"

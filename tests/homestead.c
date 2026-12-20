@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "memories.h"
 
 static void choose(int which) {
     press(SELECT);
@@ -83,6 +84,7 @@ void launchFleet(void) {
     press(A);
     mark("boatString");
     assert(g.page == TALK && completed(&g.p, Q_FLEET) && g.p.xp == xp + 25);
+    assert(strstr(g.msg, g.p.flags & DEED ? "loom" : "roof"));
     press(B);
     use(STRANGER);
     resumeTrip();
@@ -199,4 +201,62 @@ void fleetChecks(void) {
             assert(id == FOLDING_BENCH);
     }
     puts("PASS 65536 register values, 2187 sail tunes, 1024 supply and lamp combinations");
+}
+
+// Small end-of-quest fixtures. The full mill and school controller
+// journeys earn each outcome independently. Here we revisit Veil after
+// the same seven sails, with or without Jory and the teacher's window.
+void twoRivers(void) {
+    for (int i = 0; i < 2; i++) {
+        Save p = {.hp = 100,
+                  .x = 5.8f,
+                  .z = 22.3f,
+                  .tracked = Q_FLEET,
+                  .placesRead = 1 << SPLIT_MILL,
+                  .works = UNDER_MILL | DRIFT_LIFTED | BOTH_SEALS | ROLL_READ |
+                           (i ? GANNET_FLOW : OSIER_FLOW),
+                  .towpath = VEIL_TOLD,
+                  .fleet = NELL_PLAN};
+        for (int k = 0; k < BOATS; ++k)
+            p.fleet |= SUN_SAIL << (2 + 2 * k);
+        Game t = {.p = p};
+        interact(&t, STRANGER);
+        assert((t.p.fleet & SHARED_LIGHT) && t.p.xp == 25 && strstr(t.msg, "roof"));
+        assert(writeSave(i, &t.p));
+    }
+    for (int stage = 0; stage < 3; stage++) {
+        for (int i = 0; i < 2; i++) {
+            Save p;
+            assert(load(i, &p) == SLOT_READY);
+            assert(p.xp == 25 && (p.works & MILL_FLOW) == (i ? GANNET_FLOW : OSIER_FLOW));
+            assert(!!(heard(&p) & JORY_BIT) == (stage >= 1));
+            assert(!!(p.lark & EIGHTH_LIGHT) == (stage == 2));
+            Game t = {0};
+            resume(&t, p);
+            interact(&t, STRANGER);
+            assert(t.page == TALK && t.p.xp == 25 && !t.p.gold);
+            const char *word = stage == 2   ? "glasses"
+                               : stage == 1 ? (i ? "flower" : "Trout")
+                                            : (i ? "seeds" : "landing");
+            assert(strstr(t.msg, word) && !strstr(t.msg, i ? "Trout" : "Gannet"));
+            StoryCard card = storyCard(&p, 2);
+            assert(card.quest == Q_WORKS && !!strstr(card.memory, "Gannet") == i);
+            assert(!strstr(card.question, "sledge"));
+            t.p.cutRead |= 1 << (BELL_RUNNER - BELL_CUT);
+            assert(strstr(storyCard(&t.p, 2).question, "sledge"));
+            interact(&t, PIP);
+            assert(strstr(t.msg, "green dust"));
+            if (!stage)
+                p.nightTales |= JORY_BIT;
+            if (stage == 1) {
+                p.placesRead |= (1 << SHAREHOUSE) | (1 << BARGE);
+                p.lark = BOTH_TRACES | EIGHTH_LIGHT;
+                for (int j = 0; j < SHUTTERS; j++)
+                    p.lark |= firstRay(j) << (3 + 3 * j);
+            }
+            assert(valid(&p) && writeSave(i, &p));
+        }
+    }
+    puts("PASS two waterways over three reloads, Jory's note, Miss Lark, sledge evidence and one "
+         "gift");
 }

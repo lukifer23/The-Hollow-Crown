@@ -218,7 +218,7 @@ const char *lostRoadDialogue(Game *g, int site) {
             return "Osier School? My gran Nell was one of those seven! She always said the river ran out before the lessons did. I thought it was a joke.";
         }
         if (roadOpen(p))
-            return "Saw a light from here last night. I kept my thumb over it, let go, put it "
+            return "I can see a light from here. I put my thumb over it, let go, put it "
                    "back. Like playing peekaboo with an old friend.";
         if (!(p->towpath & VEIL_TOLD)) {
             p->towpath |= VEIL_TOLD;
@@ -227,6 +227,9 @@ const char *lostRoadDialogue(Game *g, int site) {
                    "Find the survey camp east of the windmill.";
         }
     }
+    if (site == PIP && (p->works & ROLL_READ) && seenPlace(p, BELL_RUNNER))
+        return "A ring of green dust on the sledge! Brass does that. I've got a green nose "
+               "from trying to tune the pipes by ear. See?";
     if (site == PIP && (p->works & ROLL_READ))
         return "The bell went down a dry canal? On runners! Like a sledge. Imagine trying to steer a bell. Imagine trying to stop.";
     if (site == PIP && roadOpen(p))

@@ -10,6 +10,8 @@ pigments: .incbin "build/portraits.bin"
 cirrus: .incbin "build/cirrus.bin"
 .global cards
 cards: .incbin "build/postcards.bin"
+.global chapters
+chapters: .incbin "build/chapters.bin"
 .global gloam
 gloam: .incbin "build/gloam.bin"
 .global sky

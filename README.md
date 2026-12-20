@@ -6,13 +6,19 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.52 · The Bellcut**
+**Preview 0.53 · Story so far**
+
+Coming back after a break? Press **Start**, then **Y**, to open your illustrated book. See what you have learned, turn to a question you left open and press **A** for the journal. The book remembers the waterway you chose and the picture Fox kept.
+
+![The first page on a new journey](docs/shots/firstPage.png)
+
+**Beyond the wedding tree**
 
 Follow the road past the wedding tree. Beyond the last bend a copper wire stretches across the sky. You can walk the high road to the windlass, search the woods for the house at the other end, or follow two deep grooves in the salt all the way south. Listen at the gate.
 
 ![The moon over the sealed salt gate](docs/shots/moonGate.png)
 
-[The Bellcut](docs/TRAVELERS_GUIDE.md#the-bellcut) · [The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#052--the-bellcut)
+[Story so far](docs/TRAVELERS_GUIDE.md#story-so-far) · [The Bellcut](docs/TRAVELERS_GUIDE.md#the-bellcut) · [The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#053--story-so-far)
 
 ## Play the development preview
 
@@ -40,6 +46,7 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Quick item | Down | Down |
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
 | Journal and pause | Select and Start separately | Tab and Escape |
+| Story so far | Start, then Y | Escape, then Space |
 
 Pressing Start and Select together can close the game on goodluckOS. Pause to choose Shoulder or First person, adjust assistance or check the controller.
 
@@ -47,7 +54,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.52 writes format 28 and loads earlier profiles through format 27. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.53 writes format 28 and loads earlier profiles through format 27. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -74,4 +81,4 @@ ROUTE=bellcut WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required
 ```
 
-[Build and capture commands](docs/BUILD.md) · [Validation and raw data](docs/VALIDATION.md) · [Architecture and saves](docs/ARCHITECTURE.md) · [Content authoring](docs/CONTENT.md) · [Handheld setup](docs/TEKKO.md) · [Handoff](docs/HANDOFF.md)
+[Build and capture commands](docs/BUILD.md) · [Validation and raw data](docs/VALIDATION.md) · [Architecture and saves](docs/ARCHITECTURE.md) · [Content authoring](docs/CONTENT.md) · [Story notes with spoilers](docs/NARRATIVE.md) · [Handheld setup](docs/TEKKO.md) · [Handoff](docs/HANDOFF.md)

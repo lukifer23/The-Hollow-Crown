@@ -136,7 +136,7 @@ Soundscape listenTo(const Game *g) {
     if (g->page == CARILLON || g->page == PAPER_FLEET)
         s.music = 0;
     if (g->page == TALK || g->page == AIRMAIL || g->page == BOOK || g->page == MOVES ||
-        g->page == PAUSE || g->page == CONTENTS)
+        g->page == PAUSE || g->page == CONTENTS || g->page == RECAP)
         s.music *= .65f;
     return s;
 }

@@ -93,7 +93,7 @@ static void quests(Game *g) {
         milestones((Entry[]){{"Chest", p->flags & FOUND}, {"Veil", p->tales & LETTER},
                              {"Imp", p->cleared & 1}, {"Moth", p->cleared & 2}});
         label(55, 366, 0, MUTED, "%s    /    Y   Read a hint",
-              done ? "Long stride learned" : "Fen's missing patrol");
+              done ? "Long stride learned" : "Veil's lost signals");
     } else if (g->row == Q_LEDGER && (p->mill & COUNTED)) {
         milestones((Entry[]){{"Nim", p->ledger & MET_NIM}, {"Iron", weight(p, 0) == 2},
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});

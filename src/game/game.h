@@ -77,7 +77,8 @@ enum {
     PAPER_FLEET,
     KEEPSAKES,
     ROSE_WINDOW,
-    CONTENTS
+    CONTENTS,
+    RECAP
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -568,6 +569,13 @@ void whistleFlock(Game *g);
 const char *pinkWool(Game *g);
 void garlandInput(Game *g);
 const char *garlandVisit(Game *g,int site);
+typedef struct {
+    int plate, quest;
+    const char *title, *memory, *question;
+} StoryCard;
+int recapCount(const Save *p);
+StoryCard storyCard(const Save *p, int row);
+void turnStory(Game *g, unsigned hit);
 void openContents(Game *g);
 void browseContents(Game *g, Cmd c);
 int questMetres(const Game *g, int id);

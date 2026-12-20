@@ -7,6 +7,14 @@ void checkDirections(const Game *here) {
         return;
     Game view = *here;
     const Save *p = &view.p;
+    int previous = -1;
+    for (int i = 0; i < recapCount(p); ++i) {
+        StoryCard card = storyCard(p, i);
+        assert(card.plate > previous && card.plate < 9 && journalRow(p, card.quest) >= 0);
+        assert(*card.title && *card.memory && *card.question);
+        assert(*questStep(&view, card.quest)->goal);
+        previous = card.plate;
+    }
     view.page = PAUSE;
     openContents(&view);
     const QuestList *list = &view.index;
@@ -294,9 +302,14 @@ static void beforeTheMilestone(void) {
     for(int n=0;n<=EVERY_DOOR;n++){
         Game t={.p={.hp=100,.area=BLACKROOT,.windows=n,.x=-28,.z=44}};
         interact(&t,FOX_PERCH);
+        if (n) {
+            assert(!strstr(questStory(&t,Q_ROOTS), "Wick"));
+            assert(!strstr(storyCard(&t.p,1).memory, "Wick"));
+        }
         assert(t.page==TALK && t.p.tracked==Q_PETALS && !completed(&t.p,Q_PETALS) && strstr(t.msg,"Wick"));
         assert(goal(&t)->site==(n==0||n==EVERY_DOOR?WICK:OLD_TREE));
         interact(&t,WICK);
+        if (n) assert(strstr(t.msg, "I'm Wick"));
         assert(t.p.tracked==Q_PETALS && goal(&t)->site==(n==EVERY_DOOR?PETAL_TARGET:OLD_TREE));
     }
     puts("PASS school first at both entrances, Veil and patrol rewards, Fox with 16 window patterns");

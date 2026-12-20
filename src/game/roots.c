@@ -34,6 +34,17 @@ static const Chapter chapterWood[] = {
      "A letterbox on the hill keeps the memory of summer.",
      "Hold Y to glide outdoors. Look in the journal for A Letter to Yesterday."}};
 const Chapter *forestChapter(const Save *p) {
+    // Players can ride before they learn who turned out the lamps.
+    static const Chapter alone[] = {
+        {2, {0, OLD_TREE, "Carry fire to four doors"},
+         "A spark in a window. A road lighting up beneath the leaves. How far do the roots run?",
+         "Take the lift up the Oldest Tree in the north. Ride a leaf down to the next house. Jump to reach the high sparks."},
+        {4, {0, WICK, "Find the lamplighter"},
+         "At the fourth window a bell rang out over the roots. A ladder fell over on the west road.",
+         "Go west along the glowing roots. The lamplighter with the tall tail has some explaining to do."},
+    };
+    if (!p->wick && p->windows && !p->secondFire)
+        return &alone[p->windows == EVERY_DOOR];
     return chapterWood + (p->secondFire              ? (p->lanterns == EVERY_DOOR ? 4 : 3)
                           : p->windows == EVERY_DOOR ? 2
                           : p->wick || p->windows    ? 1
@@ -115,6 +126,15 @@ const char *forestVisit(Game *g, int site) {
             p->gold = (int)fminf(9999, p->gold + 18);
             g->energy = g->mana = 100;
             g->sound = BELL;
+            if (!met && p->firstFire)
+                return "I'm Wick! I put those lamps out. You woke my fire. Hear it singing with "
+                       "Rime's? Even the drowned bell sings! Take my Leafwing. Hold Y to glide.";
+            if (!met && (p->ledger & KEYSTONE))
+                return "I'm Wick. I put those lamps out. You woke the leaf in your gold band! "
+                       "See the city under the water? Take my Leafwing. Hold Y to glide.";
+            if (!met)
+                return "I'm Wick! I put the lamps out at sunrise. You lit them and woke the "
+                       "second fire. See that city under the water? Take my Leafwing. Hold Y to glide.";
             if (p->firstFire)
                 return "Hear that? My leaf is singing with Rime's snowflake! The bell in the "
                        "drowned city sings back. Take my Leafwing. Hold Y to glide!   +40 XP";
@@ -124,7 +144,10 @@ const char *forestVisit(Game *g, int site) {
             return "Look up! The second fire remembers the drowned city. Its bell is calling "
                    "underwater. Take my Leafwing. Hold Y to glide!    +40 XP";
         }
-        if (met || p->windows)
+        if (!met && p->windows)
+            return "I'm Wick. See those dark windows? My fault. I thought the sun would light "
+                   "the way. Will you finish the other doors? I'll get my ladder.";
+        if (met)
             return "Four doors, four lamps. Climb the Oldest Tree to the north. Ride a leaf and "
                    "catch the sparks on your way down.";
         return "I put out the lamps when the sun rose. Now even my own door won't open! Ride a "

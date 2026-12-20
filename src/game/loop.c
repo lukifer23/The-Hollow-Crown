@@ -150,6 +150,17 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == RECAP) {
+        turnStory(g, h);
+        return;
+    }
+    if (g->page == PAUSE && (h & Y) && !(h & (B | START))) {
+        g->oldRow = g->row;
+        g->row = 0;
+        g->page = RECAP;
+        g->sound = RUSTLE;
+        return;
+    }
     if (g->page == CONTENTS) {
         browseContents(g, c);
         return;

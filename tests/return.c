@@ -17,6 +17,11 @@ void returnWalk(bool continued) {
     cmd((Cmd){.hit = A, .held = A});
     assert(g.page == PLAY && g.p.area == FIELD);
     preExpansion(&g.p);
+    // Both launches derive the same Blackroot memory from the 0.28 record.
+    // Only the second launch has evidence of a road through the fields.
+    assert(recapCount(&g.p) == (continued ? 3 : 2));
+    assert(strstr(storyCard(&g.p, recapCount(&g.p)-1).memory,"drowned"));
+    assert(!strstr(storyCard(&g.p,0).memory,"Cinder"));
     if (continued) {
         assert(g.p.placesRead == (1 << FIRST_STONE) && g.p.exploration >= 70 && g.p.xp == 123);
         assert(nearbyPlace(&g) == FIRST_STONE);

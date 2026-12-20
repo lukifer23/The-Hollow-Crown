@@ -327,6 +327,7 @@ static void more(void) {
         assert(stock(&restored, goods[i].id) == 99 && inPantry(&restored, goods[i].id) == 3);
 }
 void journalChecks(void);
+void twoRivers(void);
 void reachChecks(void);
 static void unit(void) {
     walkingChecks();
@@ -611,6 +612,8 @@ int main(int argc, char **argv) {
         return 0;
     } else if (!strcmp(argv[2], "signposts"))
         walkingChecks();
+    else if (!strcmp(argv[2], "twoRivers"))
+        twoRivers();
     else if (!strcmp(argv[2], "unit"))
         unit();
     else

@@ -1,5 +1,14 @@
 # A traveler's guide to Avarra
 
+## Story so far
+
+Open **Start**, then press **Y**. On the keyboard use **Escape**, then **Space**. Start with the memory of your first morning. The book fills in as you travel. A question in blue is something to wonder about, even if the gold line underneath already has a check mark.
+
+* Use **Left** and **Right** or the shoulders to turn pages. You can read in any order. The world waits.
+* **A** goes to the related journal entry. Read a hint with **Y**, look at the map with **A** or make an unfinished task your destination with **X**. Reading preserves the pin you already placed.
+* **B** goes back to Pause. For the full quest list, press **X** there instead. The line below the current goal tells you what kind of story you're looking at. The main story, regional stories, investigations, personal stories, training and collections can overlap.
+* Keep the picture you sent Fox separate from the colors you wear now. If your book says the letter was answered, you're done. You can change your wings as often as you like.
+
 ## Leaving Brindlewick in The Long Road
 
 On the new build, look north along the main street and tip the camera up. A golden ring stands on the ridge above the roofs. You can walk there on your first day.

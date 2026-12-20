@@ -1,0 +1,288 @@
+#include "memories.h"
+
+// The book files memories by subject. Nothing infers the order in which
+// two independent stories happened, or adds a new save flag for reading.
+enum Plate {
+    SUNRISE,
+    CHIME_PLATE,
+    TOWPATH,
+    FORK,
+    PUPILS,
+    DIADEM_PLATE,
+    DRAGON_POST,
+    DOORS,
+    FOX_MAIL,
+    PLATES
+};
+_Static_assert(PLATES == 9, "The printer lays out three rows of three plates");
+
+static unsigned witnessed(const Save *p) {
+    unsigned pages = 1u << SUNRISE;
+    if (p->histories)
+        pages |= 1u << CHIME_PLATE;
+    if (roadKnown(p))
+        pages |= 1u << TOWPATH;
+    if (p->works & UNDER_MILL)
+        pages |= 1u << FORK;
+    if (schoolKnown(p) || p->fleet)
+        pages |= 1u << PUPILS;
+    if (p->ledger & (WEIGHED | KEYSTONE))
+        pages |= 1u << DIADEM_PLATE;
+    if (p->snow & WOKE_RIME)
+        pages |= 1u << DRAGON_POST;
+    if (p->wick || p->windows)
+        pages |= 1u << DOORS;
+    if (p->petals || p->skyInk)
+        pages |= 1u << FOX_MAIL;
+    return pages;
+}
+
+int recapCount(const Save *p) {
+    return __builtin_popcount(witnessed(p));
+}
+
+static StoryCard sunrise(const Save *p) {
+    int f = p->flags;
+    StoryCard page = {SUNRISE, Q_BELL, "The first morning",
+                      "After three hundred years of dark, the sun came up. In Brindlewick a bell "
+                      "rang all by itself. I was just passing through.",
+                      "Did anyone see who rang the bell?"};
+    if (f & HATCH) {
+        page.memory = f & COMPANION ? "A dragon hatched under the tower. I asked Cinder to come "
+                                      "with me. That tiny voice could fill a bell tower."
+                                    : "A dragon hatched under the tower. I gave Cinder a home in "
+                                      "the belfry. On cold days the village chimneys glow.";
+        page.question = !(f & HEARD)  ? "Will the bellkeeper believe me?"
+                        : !(f & PAID) ? "What will Orrin make of a bell that sings?"
+                        : !(f & DEED) ? "Orrin left me a key. Which house has a blue roof?"
+                                      : "I have my own front door now. What else woke up?";
+    } else if (f & OPEN) {
+        page.memory = f & BOSS ? "Below the tower, I stopped a brass giant. The chain fell from "
+                                 "its hand and a small voice called from the nest."
+                               : "I found a hall under the watchtower. Water and light wind an old "
+                                 "clock. Something stirs beyond it.";
+        page.question = "What does the sound under the tower have to do with the bell?";
+    } else if (f & PRINTS) {
+        page.memory = "Blue glass over warm hoofprints on the far side of the village bridge. "
+                      "Something dragged a heavy chain toward the watchtower.";
+        page.question = "What crossed the bridge at first light?";
+    } else if (f & HEARD) {
+        page.memory = "Orrin buried the clapper himself. Yet the minute the sun came up, the empty "
+                      "bell rang. Something crossed the bridge.";
+        page.question = "How does an empty bell make a sound?";
+    }
+    return page;
+}
+
+static StoryCard chimes(const Save *p) {
+    StoryCard page = {
+        CHIME_PLATE, Q_SCORE, "A tune in the dark",
+        "A height chart and the last page of a log. Someone drew the very same marks on both.",
+        "What would Una make of those marks?"};
+    if (completed(p, Q_SCORE)) {
+        page.memory = "The log says the mountain went quiet when the sun went out. I played the "
+                      "dragons' song on Pip's chimes. A voice sang back.";
+        page.question = p->firstFire ? "The keepers hid the sun from the emperor. Did they know "
+                                       "what was sleeping underneath us?"
+                                     : "If it heard the music, is it still asleep?";
+    } else if (p->tales & SCORE) {
+        page.memory = "Una read the marks as notes. Each little dragon learns a song to keep the "
+                      "mountain asleep. Each is called Cinder.";
+        page.question = p->tales & PIPES ? "What will happen when I play it at the bell?"
+                                         : "Could Pip make something to play it on?";
+    } else if (p->histories == 1) {
+        page.memory = "A page in the Lantern Archive says someone took the sun away. By noon the "
+                      "mountain had stopped moving.";
+        page.question = "Do the marks under the date appear in the other wing?";
+    } else if (p->histories == 2) {
+        page.memory = "I found a height chart beside the Singing Rill. Every line says Cinder. The "
+                      "last one is higher than a door.";
+        page.question = "Who kept the records in the other wing?";
+    }
+    return page;
+}
+
+static StoryCard towpath(const Save *p) {
+    int clues = roadClues(p);
+    StoryCard page = {TOWPATH, Q_VANISHED, "A road with no road",
+                      "Somebody surveyed a road across a field. The evidence is still there, but "
+                      "the road itself is gone.",
+                      "What did the surveyors see?"};
+    if (p->towpath & ROAD_PASS) {
+        page.memory = "Three lamps guide Vico's carts to the Toll House again. The road was a "
+                      "towpath. Boats once went to Osier along it.";
+        page.question = p->works & ROLL_READ
+                            ? "Someone wanted Osier off the map. Who kept its name alive?"
+                            : "Who moved a whole river?";
+    } else if (roadOpen(p)) {
+        page.memory = "Through the old glass I lined up three lamps. All the way from town to the "
+                      "Toll House, a towpath came to light.";
+        page.question = "Could Vico fit a market cart along that path?";
+    } else if (clues & INSCRIPTION) {
+        page.memory = "I have a name for the place the road forgot. Osier. The surveyors who "
+                      "measured this valley left their tools behind.";
+        page.question = "Why would anyone leave a village off a map?";
+    }
+    return page;
+}
+
+static StoryCard millRecord(const Save *p) {
+    StoryCard page = {FORK, Q_WORKS, "Beneath the mill",
+                      "I found the workings of a whole river under a broken mill. Two seals guard "
+                      "the way to the Branch House.",
+                      "Why put a lock on a river?"};
+    if (p->works & ROLL_READ) {
+        page.memory = p->works & GANNET_FLOW
+                          ? "The palace emptied the river to send a bell down it. I turned the "
+                            "water to Gannet Farm. Blue flowers grow under the windmill."
+                      : p->works & OSIER_FLOW
+                          ? "The palace emptied the river to send a bell down it. I sent the water "
+                            "back to Osier. Trout leap by the school landing."
+                          : "The register says seven children escaped by cart. The palace ordered "
+                            "the river emptied and a bell sent down the channel.";
+        page.question =
+            !(p->works & MILL_FLOW)
+                ? "One river, two channels. Where would the children have sent the water?"
+            : seenPlace(p, BELL_RUNNER) ? "Could that great sledge have carried the bell south?"
+            : p->secondFire             ? "Is that the bell I saw in Wick's drowned city?"
+                                        : "Where do the tracks of a bell end?";
+    } else if (p->works & POST_DELIVERED) {
+        page.memory = "A paper boat found the school post. Seven children got out together. The "
+                      "register is still in the Branch House.";
+        page.question = "Who was keeping count?";
+    }
+    return page;
+}
+
+static StoryCard pupils(const Save *p) {
+    bool school = schoolKnown(p);
+    StoryCard page = {PUPILS, school ? Q_WINDOW : Q_FLEET, "Roll call",
+                      "In Willowwood there's a house where the children from Osier went to school. "
+                      "The lesson never quite ended.",
+                      "Where does the little glass bird belong?"};
+    if (p->lark & EIGHTH_LIGHT) {
+        page.memory = "Seven children counted themselves and called out 'Eight!' The last window "
+                      "at Willowwood School belongs to Miss Lark.";
+        page.question = p->fleet & SHARED_LIGHT ? "Did she hear the seven boats singing?"
+                                                : "Who else remembers their teacher?";
+    } else if (p->fleet) {
+        page.memory = afloat(p) ? "I put seven wishes out on the river. A light and a note for "
+                                  "each child. From the far bank came one more note."
+                                : "Veil's gran Nell was one of the seven. Her school book still "
+                                  "has a wish in each child's hand. We can make them float.";
+        page.question = afloat(p) ? "Who played the eighth note?" : "What would Nell wish for now?";
+        if (!(p->fleet & SHARED_LIGHT))
+            page.quest = Q_FLEET;
+    } else if (p->lark & KEEL_PRINT) {
+        page.memory = "On the last barge I copied the mark of a bird. A little parcel was hidden "
+                      "there, where a teacher counted her pupils.";
+        page.question = "What would happen if I took it to the school?";
+    }
+    return page;
+}
+
+static StoryCard band(const Save *p) {
+    if (p->ledger & KEYSTONE)
+        return (StoryCard){
+            DIADEM_PLATE, Q_LEDGER, "A circle of people",
+            "The first crown was a circle of people. Each kept a piece of dawn. The emperor shut "
+            "their light in gold. I carry that hollow band.",
+            (p->firstFire && p->secondFire)
+                ? "Snow and leaf are singing. Whose voices belong in the other three windows?"
+                : "There are five windows in the band. Who kept those fires?"};
+    return (StoryCard){DIADEM_PLATE, Q_LEDGER, "Borrowed hours",
+                       "Behind the falls, Nim has kept count through the long night. The city "
+                       "borrowed five hours of daylight. Iron took less than glass.",
+                       "What did the last counter leave in the tower?"};
+}
+
+static StoryCard flight(const Save *p) {
+    if (p->firstFire)
+        return (StoryCard){DRAGON_POST, Q_SKY, "The first fire",
+                           "We carried three letters to the sky. At the First Hearth I heard why "
+                           "the keepers hid the sun. The emperor wanted it all.",
+                           p->secondFire ? "Why do snow and leaf sing the same tune?"
+                           : p->histories & 1
+                               ? "Did hiding the sun also quiet the mountain?"
+                               : "A second fire in a tree. How did it burn for so long?"};
+    if (p->sent == ALL_SENT)
+        return (StoryCard){DRAGON_POST, Q_SKY, "Three replies",
+                           "A blanket, an egg, a pear in the snow. Rime and I brought every letter "
+                           "home. At each bell something answered.",
+                           "What will their three sparks light at the First Hearth?"};
+    if (p->sent)
+        return (StoryCard){DRAGON_POST, Q_SKY, "A reply from the sky",
+                           "Rime knew the way above the clouds. We took mail to a house from the "
+                           "long night. Its post bell answered!",
+                           "Will the other bells remember, too?"};
+    if (p->snow & RANG_GONG)
+        return (StoryCard){DRAGON_POST, Q_SKY, "Letters in the snow",
+                           "A bell answered the storm gong from behind the clouds. Rime can carry "
+                           "me up through the sun door. Three letters still need delivering.",
+                           "Who could be waiting for a letter that old?"};
+    return (StoryCard){DRAGON_POST, Q_RIME, "A dragon wakes",
+                       "Three little suns for breakfast! Rime woke by the frozen lake. She wants "
+                       "her family to know she is home.",
+                       "How far can the storm gong carry?"};
+}
+
+static StoryCard doors(const Save *p) {
+    if (p->secondFire)
+        return (StoryCard){DOORS, Q_ROOTS, "The second fire",
+                           "The four lamps brought a street map to life. Wick showed me a drowned "
+                           "city with a palace bell that still rings under water.",
+                           p->works & ROLL_READ
+                               ? "Was the city already under water when the bell arrived?"
+                               : "Can anyone down there hear us?"};
+    return (StoryCard){DOORS, Q_ROOTS, "The streets below",
+                       p->wick ? "At dawn Wick put out the lamps in Blackroot. The roots lost "
+                                 "their way. I can carry sparks to the windows by leaf."
+                               : "When fire reached a window in Blackroot, the road beneath it "
+                                 "began to glow. There are four doors on the hillside.",
+                       p->windows == EVERY_DOOR ? "Who rang a bell as the last fire caught?"
+                                                : "Where do the roots lead?"};
+}
+
+static StoryCard post(const Save *p) {
+    if (p->skyInk)
+        return (StoryCard){FOX_MAIL, Q_PETALS, "A letter answered",
+                           p->skyInk == 1
+                               ? "I drew a pink sky for Fox. An answer came back across three "
+                                 "hundred years. Pink like a sister's cheeks."
+                               : "I sent Fox a green sky. An answer came back across three hundred "
+                                 "years. Green like the underside of a leaf.",
+                           "What else can the roots carry across time?"};
+    return (StoryCard){FOX_MAIL, Q_PETALS, "A letter in bloom",
+                       "A child called Fox left a flower in a letter for someone who would see the "
+                       "sun. Petals drift in the wind above the lilies.",
+                       "If a letter can wait three hundred years, can I still answer?"};
+}
+
+StoryCard storyCard(const Save *p, int row) {
+    static StoryCard (*const compose[])(const Save *) = {
+        sunrise, chimes, towpath, millRecord, pupils, band, flight, doors, post};
+    _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
+    unsigned pages = witnessed(p);
+    for (int i = 0; i < PLATES; ++i)
+        if ((pages & (1u << i)) && row-- == 0)
+            return compose[i](p);
+    return sunrise(p);
+}
+
+void turnStory(Game *g, unsigned h) {
+    if (h & (B | START | SELECT)) {
+        g->row = g->oldRow;
+        g->page = h & (START | SELECT) ? PLAY : PAUSE;
+    } else if (h & (LEFT | RIGHT | L | R | UP | DOWN)) {
+        int n = recapCount(&g->p);
+        g->row = (g->row + n + (h & (L | LEFT | UP) ? -1 : 1)) % n;
+        if (n > 1)
+            g->sound = RUSTLE;
+    } else if (h & A) {
+        g->row = storyCard(&g->p, g->row).quest;
+        g->page = BOOK;
+        g->bookTab = QUESTS;
+        g->hint = g->notice = 0;
+        g->sound = RUSTLE;
+    }
+}

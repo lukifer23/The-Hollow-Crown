@@ -7,7 +7,7 @@ CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
-ART := $(TYPE) build/cirrus.bin build/gloam.bin build/postcards.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin build/fields.bin build/bellcut.bin build/grain.bin build/chart.bin $(COUNTRY_MAPS)
+ART := $(TYPE) build/cirrus.bin build/gloam.bin build/postcards.bin build/chapters.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin build/fields.bin build/bellcut.bin build/grain.bin build/chart.bin $(COUNTRY_MAPS)
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
@@ -28,6 +28,9 @@ build/bank.bin build/bank.h &: tools/instruments.py
 build/score.h: tools/score.py
 	python3 tools/score.py
 build/native/src/audio/mixer.o build/san/src/audio/mixer.o build/cross/src/audio/mixer.o: build/bank.h build/score.h
+build/chapters.bin: tools/chapters.py
+	@mkdir -p build
+	python3 tools/chapters.py
 build/postcards.bin: tools/postcards.py
 	python3 tools/postcards.py
 build/gloam.bin: tools/gloam.py

@@ -1159,3 +1159,21 @@ RTX 2050, CPU affinity 0 and 2, synchronized GPU, no display pacing. Frame and s
 * Bellcut prepared 172 patches, evicted 136 and kept at most 36. Largest upload 202,464 bytes. CPU preparation median / p95 / p99 / worst came to 1.043 / 1.776 / 2.086 / 2.829 ms. Upload calls took 0.512 / 1.035 / 1.703 / 1.865 ms. No whole landscape changes. Of 8,625 play frames, 512 exceeded 27 ms.
 * Both northern traces align with [0.51](#physical-051) by play frame, area, actors, actor triangles and near triangles. Long Road went from 687 to 770 frames above 27 ms, with mean interval 19.584 to 19.759 ms. Mean horizon triangles rose from 7,629 to 8,360. Pasture went from 972 to 1,187 frames above 27 ms, mean interval 21.782 to 22.590 ms. Mean horizon triangles rose from 9,027 to 11,109. The view over the barn still submitted 36,512 triangles in 54 calls with 269 of 539 frames over 27 ms. Inspect the distant southern geometry elsewhere on this route.
 * All three routes had one early play frame over 50 ms in the draw alone (Bellcut 54, Long Road 159, Pasture 41). No save or cell preparation on these frames. Pasture frame 1,072 included a 51.908 ms save. Keep that observation separate from the cost of drawing. This is one run per route. Button feel, sound and long thermal behavior still need player testing.
+
+## 0.53 · Story so far
+
+20 December. 579 PASS records from the Linux suite including ASan, UBSan, storage fault injection and graphics. All 43 rendered traces checked the final save, 244,917 frames total. The 89 full-geometry samples matched. The twoRivers test uses independent disposable slots, both flows, the same string of seven sails and returns before and after Jory and the eighth window. The return journey derives the Blackroot page from the original 0.28 bank, with the old road appearing after the next save.
+
+* Inspected the [new traveler](shots/firstPage.png), Pause, the [Gannet memory](shots/waterCard.png), the other eight prints and the quest list at 640×480. Moved an incorrect Y prompt from Fox's reply to Pause and added a rendered assertion for each screen. The nine picture regions must match the offline atlas in reading order even with the world set to 320×240. All 21 stories still finish with 1,272 XP and 191 coins.
+* Capturing all of Odyssey exceeded the former 96-image limit. The desktop program now takes 384 requests, sorts them once and visits the next target only. The full gallery ran with 214 views. A subsequent Pause marker brings the trace to 215.
+* To investigate the early [0.52 stalls](#physical-052), recorded the first nonempty southern ground submission in a temporary instrumented desktop build. It fell on Bellcut frame 54, Long Road 159 and Pasture 41. All three correspond to the long physical draws. Warm the material during initial loading and measure the same frames on the A23.
+
+RTX 2050, offscreen SDL2, affinity 0 and 2, synchronized GPU, no display pacing, QEMU suite running concurrently. Times in ms. Desktop memory includes the graphics driver.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [odyssey](../benchmarks/desktop/0.53-odyssey-480.csv.gz) play | 38,278 | 0.273 | 0.451 | 0.535 | 2.632 | 106.97 | 162,520 | 0.192 |
+| odyssey menu | 4,100 | 0.203 | 0.329 | 0.404 | 2.325 |  | | |
+| odyssey transition | 568 | 0.295 | 0.536 | 0.624 | 2.259 |  | | |
+
+ARMv7 hard-float package verified. QEMU produced 224 PASS records including both channels after reload. The full archive SHA-256 is `0f2bb75e78769a0bb1c645977fecc72a12cd917c0495c4298f057cac7ca6ca11`. The update from 0.52 reconstructed the package with 42 unchanged traces and rejected a wrong base. Physical validation here ends at [0.52](#physical-052).

@@ -17,6 +17,14 @@ static void chooseQuest(void) {
     tap(&v, START);
     tap(&v, DOWN);
     int paused=v.p.clock, pin=v.pin;
+    tap(&v, Y);
+    assert(v.page == RECAP && v.row == 0 && recapCount(&v.p) == 1);
+    assert(!strstr(storyCard(&v.p,0).memory, "Orrin"));
+    tap(&v, LEFT);
+    tap(&v, X);
+    assert(!v.row && v.page == RECAP);
+    tap(&v, B);
+    assert(v.page == PAUSE && v.row == 1 && v.pin == pin && v.p.clock == paused);
     tap(&v, X);
     assert(v.page==CONTENTS && v.index.cursor==0 && !v.index.totals[LIST_DONE]);
     tap(&v, DOWN);

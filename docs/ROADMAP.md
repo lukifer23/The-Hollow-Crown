@@ -13,6 +13,12 @@ Hearthvale now has a continuous walking circuit through farms and the Greywater 
 * Talla, Fen, Len, Pip, Eda and Jory have walking routes, and the People page tracks live services. The first weather fronts affect light, sound and fishing. The geese, ibex and owls have habitats in the fields, on the ridge and in Willowwood. Eda and Jory share a school in the woods. The second classroom gives the seven pupils and their teacher a shared history. Connect the first outward journey to discoveries on the washed lane and give the living families reasons to travel again. Protect the distinction between a place on the map and a person on the move.
 * The school register leads to Veil's family, a river craft and a playable keepsake at home. The first hillside picture lights Tor's window. Reed and Cinder look toward unfamiliar species. Keep the seven names, the landing, the cart and both river choices consistent as that story continues. Keep Wick's model of the Drowned March as a clue for later.
 
+## The Soul of Avarra
+
+* [Story so far](TRAVELERS_GUIDE.md#story-so-far) links learned facts to the 21-story journal. Keep the [campaign and character notes](NARRATIVE.md) current. Let the player decide when to tell someone about a distant discovery. Make the consequences local and visible.
+* The [0.52 northern routes](VALIDATION.md#physical-052) submit more distant geometry than 0.51. Look for fully screened faces in the southern sheet before adding another survey. Retest jumps, fast views and high glides against full submission.
+* Preserve the older stories when adding personal relationships and furnishing the cottage. Give both a bounded representation in the save before multiplying individual flags.
+
 ## Building Avarra
 
 Progress is recorded in [HANDOFF](HANDOFF.md) and [validation](VALIDATION.md). This is a direction for development, not a list of shipped features.

@@ -289,7 +289,7 @@ const char *hintFor(const Game *g, int quest) {
     }
     switch (q->flag) {
     case HEARD:
-        return "Follow the road north past the houses. Orrin wears a blue hat beside the bell.";
+        return "Find the bell in Brindlewick. Orrin wears a blue hat. On the People page of the village map you can follow him.";
     case ARMED:
         return "Walk east from the bell to the anvil. Talla wears a brick-red coat.";
     case PRINTS:
@@ -307,8 +307,7 @@ const char *hintFor(const Game *g, int quest) {
     case HATCH:
         return "The tower door faces south. Look for a gold glint between the blue lights.";
     case PAID:
-        return "Follow the woodland road south. Cross the bridge and look for the bell to the "
-               "west.";
+        return "Take the news back to Brindlewick. Orrin wears the blue hat beside the village bell.";
     case DEED:
         return "The cottage has a blue roof south of Talla's anvil. Try the door on the garden "
                "side.";
@@ -396,6 +395,16 @@ const char *questStory(const Game *g, int quest) {
     if (p->area == VAULT)
         return "An old clock is carved under the dust. It starts in darkness. A last star hangs in "
                "the sky, waiting for morning.";
+    if (p->flags & BOSS)
+        return "The brass keeper opened its hand. Something in the nest is calling out in the voice of Brindlewick's bell.";
+    if (p->flags & OPEN && cradleOpen(p))
+        return p->puzzle == 3
+                   ? "Three notes woke the brass keeper under the watchtower. What is it guarding so fiercely?"
+                   : "Both locks are open. The old clock in Cradle Hall is waiting for its next note.";
+    if (p->flags & OPEN && p->seals)
+        return p->seals == RIVER_KEY
+                   ? "The wheel is turning under the watchtower. The other lock at the well needs light."
+                   : "The mirrors brought light to the well. The other lock under the tower needs water.";
     if (p->flags & WOOD && !(p->flags & PRINTS))
         return "The hound is gone. A glittering trail still crosses the road at the far end of the village bridge.";
     if (p->flags & PRINTS)

@@ -117,15 +117,21 @@ const char *familyStory(Game *g) {
         g->save = 1;
         g->sound = BELL;
         gainExperience(p, 25);
-        return "Gran's notes, your tune! We hung boats on a string above my bed. I made "
-               "you a set. At your cottage loom press X to make them sing.";
+        return (p->flags & DEED)
+                   ? "We hung boats on a string above my bed. I made you a set. At your cottage "
+                     "loom press X to make them sing."
+                   : "We hung boats on a string above my bed. I made you a set! I'll keep them "
+                     "safe till you have a roof of your own.";
     }
     if (p->lark & EIGHTH_LIGHT)
         return "I told Gran about the eighth window. She put on an old pair of glasses. "
                "'There! Do I look like her?'";
     if (heard(p) & JORY_BIT)
-        return "Jory sent me a note for Gran. 'The river you wanted to see is here.' Then a blue "
-               "thread fell out. It ran the whole length of the room.";
+        return p->works & OSIER_FLOW
+                   ? "Jory sent Gran a note on blue twine. 'Trout at our old landing. Bring your biggest hat.' "
+                     "She took two. One for each of them."
+                   : "Jory sent Gran a note. Blue twine, blue flower. 'Your seeds came up at Gannet.' "
+                     "She tucked it behind her ear. The note, too.";
     return p->works & OSIER_FLOW ? "I took Nell's school book to the landing at Osier. For the "
                                    "first time I knew which way to face."
                                  : "Nell grew blue flowers in a little tin. I gave the last of her "

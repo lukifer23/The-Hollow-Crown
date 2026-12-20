@@ -100,3 +100,11 @@ Run `./build.sh trace` then `python3 tools/tour.py --route score --out build/sco
 Each run in `content/hearthvale.json` uses `[first x, first z, step x, step z, spans]`. A run of three spans has four posts. Put a path through a field by splitting a run. Leave more than 1.67 metres between ends. Red bands mark the gateposts. Keep each run under 24 m or exactly 24 m. Leave at least 0.8 m beyond the full painted road and respect buildings and the rim. The compiler checks the lane every quarter metre or less.
 
 Run `python3 tests/rails.py` for layout rejection. The headless tests sample every span, a post and midspan in both directions. Review `hedges` for an uninterrupted approach, reload, return jump and landing. Keep the clover meadow free of posts so format 27 ewe positions remain legal.
+
+## Story so far
+
+Read the [writer's continuity notes](NARRATIVE.md) before changing facts. A plate in src/game/recap.c has a visibility condition, numbered illustration, associated story ID, short heading, memory and open question. The condition must imply an existing journal row. There is no fixed timeline of discoveries. Link to the next task via questStep, with a check for completed stories. The reader's map pin and active quest survive until they explicitly choose another one.
+
+Keep large headings to 354 pixels, memories to six lines of 354 pixels and questions to two lines of 529 pixels at the native UI size. Stick to printable ASCII on the panel. Author the matching relief print in tools/chapters.py, which draws a 3×3 sheet of nine 168×192 RGB panels. Inspect build/chapters.png and render the actual book with `python3 tools/tour.py --route odyssey --out build/book dawnCard songCard roadCard waterCard classCard goldCard flightCard cityCard foxCard storyTypes`. Verify the order in tests/graphics.py. The story list groups pages by purpose in src/render/contents.c.
+
+The route harness asks for every visible page at each checkpoint. The twoRivers fixture in tests/homestead.c covers conversations in both channels before and after Jory and the window. The return route reads the old format 16 record in two processes. Include a case where the player has yet to meet the person a new line would name.

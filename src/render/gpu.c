@@ -5,7 +5,7 @@
 #include "width.h"
 #define DECL(n) __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char valleyPaper[], cloudCover[], sky[], cirrus[], gloam[], cards[], sheet[],
+extern unsigned char valleyPaper[], cloudCover[], sky[], cirrus[], gloam[], cards[], chapters[], sheet[],
     pigments[], windowView[];
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
@@ -16,7 +16,7 @@ int nv;
 static float lensShift;
 static Weather weather;
 static bool nearLight;
-static GLuint cloudTex, atlasTex, letterTex, windowTex, facesP, facesTex, worldP, soilP, meadowP,
+static GLuint cloudTex, atlasTex, letterTex, storyTex, windowTex, facesP, facesTex, worldP, soilP, meadowP,
     leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width;
 void batch(int start, int count) {
@@ -199,6 +199,8 @@ bool renderer(const Game *start) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    texture(&storyTex, 504, 576, GL_RGB, chapters);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
     texture(&cloudTex, 512, 64, GL_ALPHA, cloudCover);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -241,6 +243,11 @@ static void flush(GLuint tex, int font) {
     DrawArrays(GL_TRIANGLES, 0, count);
     count = 0;
     stats.calls++;
+}
+void drawChapter(int x, int y, int i) {
+    flush(atlas, 1);
+    sprite(x, y, 168, 192, (i%3)/3.f, (i/3)/3.f, 1.f/3, 1.f/3, 0xffffff, 255);
+    flush(storyTex, 0);
 }
 void drawPaper(int offset) {
     flush(atlas, 1);
@@ -594,6 +601,7 @@ void shutdownGL(void) {
     DeleteTextures(1, &view);
     DeleteTextures(1, &atlasTex);
     DeleteTextures(1, &letterTex);
+    DeleteTextures(1, &storyTex);
     DeleteTextures(1, &cloudTex);
     DeleteTextures(1, &skytex);
     DeleteTextures(1, &airtex);

@@ -31,9 +31,37 @@ static const char *outcome(const Save *p, int id) {
         return "Wick lent you Leafwing";
     case Q_PETALS:
         return wingInk(p) == 1 ? "Fox wrote back   /   Pink wings"
-                              : "Fox wrote back   /   Green wings";
+                               : "Fox wrote back   /   Green wings";
     default:
         return chapter(p, id)->task.goal;
+    }
+}
+
+static const char *storyKind(int id) {
+    switch (id) {
+    case Q_BELL:
+    case Q_SCORE:
+    case Q_LEDGER:
+    case Q_SKY:
+    case Q_ROOTS:
+        return "Main story";
+    case Q_WORKS:
+    case Q_VANISHED:
+    case Q_WINDOW:
+        return "Investigation";
+    case Q_RIVER:
+    case Q_RIME:
+    case Q_RIDE:
+    case Q_ROAD:
+        return "Regional story";
+    case Q_WILD:
+    case Q_SIGNALS:
+    case Q_QUILT:
+        return "Collection";
+    case Q_FEN:
+        return "Training";
+    default:
+        return "Personal story";
     }
 }
 
@@ -96,8 +124,35 @@ void contentsPanel(const Game *g) {
     label(87, 363, 0, done ? GOLD : TEAL, "%s",
           done ? outcome(&g->p, pick) : questStep(g, pick)->goal);
     label(-551, 363, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
-    label(-320, 400, 0, MUTED, "Left / Right   Filter        Up / Down   Choose");
+    label(50, 398, 0, GOLD, "%s", storyKind(pick));
+    label(233, 398, 0, MUTED, "Left / Right   Filter      Up / Down   Pick");
     label(-320, 430, 0, CREAM, "%s",
           done ? "A   Read        Y   Hint        B   Back"
                : "A   Read       Y   Hint       X   Follow       B   Back");
+}
+
+void recapPanel(const Game *g) {
+    const Save *p = &g->p;
+    StoryCard card = storyCard(p, g->row);
+    int n = recapCount(p);
+    rect(0, 0, 640, 480, INK, 157);
+    panel(17, 13, 606, 454);
+    icon(42, 30, 32, I_BOOK, GOLD);
+    label(85, 33, 0, GOLD, "Story so far");
+    label(-519, 33, 0, MUTED, n > 1 ? "<    %d of %d    >" : "%d of %d", g->row + 1, n);
+    rect(42, 72, 555, 1, GOLD, 90);
+    rect(44, 92, 174, 198, GOLD, 192);
+    rect(45, 93, 172, 196, INK, 255);
+    drawChapter(47, 95, card.plate);
+    label(242, 91, 1, CREAM, "%s", card.title);
+    paragraph(card.memory, 243, 135, 354, CREAM);
+    rect(41, 306, 557, 61, 0x25374d, 255);
+    rect(41, 306, 3, 61, TEAL, 255);
+    paragraph(card.question, 58, 312, 529, TEAL);
+    bool done = completed(p, card.quest);
+    icon(47, 378, 27, done ? I_CHECK : I_COMPASS, done ? TEAL : GOLD);
+    label(86, 380, 0, GOLD, "%s", done ? questTitle(card.quest) : questStep(g, card.quest)->goal);
+    label(-320, 424, 0, CREAM,
+          n > 1 ? "Left / Right   Turn     A   Journal     B   Back"
+                : "A   Journal          B   Back");
 }

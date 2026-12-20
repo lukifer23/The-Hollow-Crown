@@ -288,3 +288,9 @@ Rowan and the rider share compression on touchdown. The jumping sunhart pitches 
 The two signed grids meet at Z −232. The 8 × 8 southern grid adds 64 pages without padding either flank. Page ownership is fixed at build time. Outside the village, a sheet uses its own paint and local shader scale. The 36 close slots stay shared across the seam. Both coarse plans see all close neighbors before visibility filtering. No landscape replacement or mip generation occurs at the join.
 
 ID 24 starts a second discovery mask. Tag 244 records IDs 24–29 independently of the original 24-bit record. A format 27 or earlier FIELD position must still fit its own release's geographic bounds. No progress bit or inferred visit is set on migration. Map scroll and pin are transient. The tide uses the saved game clock. Proximity to the mouths and the air rhythm determine the phrase heard in the hollow, using the existing effects pool.
+
+## Story so far
+
+[Recap](../src/game/recap.c) projects the current save into an ordered set of witnessed subjects. Reading costs no save writes. The first page always exists. Each visible plate must lead to an available story ID. A page can change subjects between a personal errand and a regional investigation as the player finds new evidence. The question can reflect another subject, but only if its triggering fact exists. The current task comes from the same function that drives the journal, including guidance out of interiors.
+
+Reading pauses the world. The page number and return row belong to the menu. Opening the journal never calls trackQuest. B from the book of memories goes back to Pause. The nine plates share one 504×576 RGB texture, 870,912 bytes before driver padding, clamped on both axes. It is submitted once on this menu only. This interface art is separate from the streamed terrain texture budget. On disk 0.53 still uses format 28.

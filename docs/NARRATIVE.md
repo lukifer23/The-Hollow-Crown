@@ -1,0 +1,110 @@
+# Avarra under the first sun
+
+**Writer spoilers, including future revelations.** For the game as it stands, use the [traveler's guide](TRAVELERS_GUIDE.md). This is the continuity reference for writing new scenes. The six acts describe a destination for the campaign. The preview supports stories in the first three, in many orders.
+
+A traveler goes looking for the sound inside a bell. By the time they find the people who silenced a kingdom, they have a home of their own to lose.
+
+## Behind the curtain
+
+These are decisions for authors. Reveal them to the player through evidence, one at a time.
+
+**Before the empire.** The first people to call themselves the Crown were neighbors. A river keeper, a dragon post rider, a glass worker, a lamplighter and a smith met every spring to decide how much dawn each district could borrow for winter. Each kept one of five fires. At the feast everyone brought a chair. A sixth chair stayed empty for whoever would live with the consequences next year. In the oldest pictures it looks just like a throne.
+
+**What a fire does.** Avarra has one sun. The five fires let people move the hours of its light. The bell network carries the request. Glass holds daylight, water transports heat, and the roots preserve the voices that agreed to the loan. A properly returned hour leaves the world exactly as warm as it was. Little local clocks, lights and mills are domestic uses of the same craft. A dragon can hear a debt long after the last person to incur it is gone.
+
+**The thing under the mountain.** A living creature older than the oldest tree sleeps along the faults under Avarra. People in the Underdeep know it by its breathing. Its movement raises passes and lowers riverbeds, as a sleeper turns a blanket over. Forcing light from the rock hurts it. Hiding the sun bought the singers time to settle it. Waking it by force could bury a town. The creature has no grievance against a child who brings it a song.
+
+**King's Rest.** The last emperor wanted to keep every valley warm through a succession of hard winters. He took the sixth chair, made the five fires a tax and bound the five offices into a gold band. Its open center once meant that anyone could speak. Set on the imperial throne it lets one voice answer for every household. The throne can still issue orders in the emperor's voice. His life ended long ago. His last instruction, to bring dawn to the capital at any cost, has no end date.
+
+**Day 1 of the long night.** With the mountain stirring and the emperor counting fires, the keepers and the dragon post withheld the coming dawn. They used the five fires to divert the light into a great reserve under the hills. By noon the mountain lay still. The survivors taught a generation of bellwings the song that keeps its breathing even. Cinder is the first name given to every singer. A chart records several young dragons, as well as several heights of the same one. The line in the Lantern Archive and the voice at the First Hearth both tell the truth. One describes the effect on the mountain. The other gives the keepers' reason for acting.
+
+**Three hundred winters.** Most families learned to live by lamps, roof gardens, warm rivers and the heat of the old machines. Wood and glass could remember a tune. A village could pass for years without seeing a dragon. People told time, slept and celebrated a new year even while the sky stayed dark. An imperial order set the public clocks to midnight. The counters under Bellwater kept a private tally. The debt of five hours in the Counting House is a local debt, small enough to repay with two bells. It establishes the rules of a much larger problem.
+
+**Osier, within living memory.** Several generations into the dark, the palace found a way to call for the gold band through the great river bell. People still tending the palace obeyed an order in the emperor's voice. They diverted the water, hauled the bell south on oak runners and removed the village name from the stone at Landing V. They were to leave no witnesses. Miss Lark took her class off the last barge before the water failed. The seven went on by cart in their socks. Willowwood became their second school. The boat and the seven names on the **back** of the ancient band were cut into it later, by a counter keeping a copy of the roll out of the palace books. The bell went into a city that was already flooding. Water muffled the sound above ground. It carried the note much farther below it.
+
+**A household bell.** Rime once carried a small clapper to Orrin's grandfather. When an empty church answered the song from beneath the hill, the family feared that Brindlewick might be next. Years ago Orrin buried that clapper. He kept climbing the steps to tell the bell the news. His bell, the bell on Rime's ear, the sky post bells, the pair behind the falls and the vast palace bell are separate instruments. The village rope really was tied in a bow.
+
+**Why this morning.** The keepers gave the reserve a three-hundred-year term. They refused to make a choice for every child who would come after them. With no circle left to renew the agreement, its first stored hour came due. In the cradle under Hearthvale an egg heard the returning light and sang before it hatched. The empty village bell answered. The pulse travelled down the roots to the submerged palace bell. The throne heard a new voice and began asking for its crown. The player arrived in time to hear it. They caused none of it.
+
+**The danger now.** Daylight itself is welcome. The old order can still drain the five regions into King's Rest. Every time the throne tries, something under the mountain rolls in its sleep. Returning light without settling the debt has a cost. Sending everyone back into darkness would pass that cost on to someone else.
+
+## What people can know
+
+| Account | Source and boundary |
+|---|---|
+| Common belief | Grandparents call the dark a winter that lasted three centuries. The first sunrise is remembered differently in every household. A traveler can hear those memories in either order. |
+| Folklore | A sunhart can outrun a shadow. A dragon swallows the sun every winter. The oldest tree's shadow points straight up. Veil really saw that last one. Let people have different explanations. |
+| State record | The road survey omits Osier. The register orders silence. Reading both discloses a deliberate omission. A child can still find the school first. |
+| Private memory | Jory counted the teacher. He and Nessa planted their wedding ring. Nell kept the wishes. Eda borrowed the wheel and the blue twine. These accounts are closer to the events than the register is. |
+| Evidence in hand | A written wish, a chime, a beetle-sized drawing on gold and the flowering tree can outlast their makers. A new reading of a familiar object can add a fact. Never delete the old fact. |
+| Unknown to the traveler | Who cut the names, who tied the bow, what carried the bell below the water, why the sun rose now, what the throne is asking for and what the mountain needs. The green ring on a sledge is a clue. Pip's theory about brass is an inference. |
+| Still open to the writers | Who tied the bow and why. Whether Fox's answers pass through time or come from the memory of the letter. Which families believe they still own the five offices. Keep scenes compatible with more than one answer. |
+
+## The campaign
+
+| Act | Question for the player | Dramatic action |
+|---|---|---|
+| I · The first sunrise | How could an empty bell ring? | Follow a trail of glass to a warm egg. Decide where the singer will live. Earn a key. Hear a second voice under the valley. |
+| II · The roads that remember | Who was the palace trying to silence? | Follow the missing road, the diverted water, the class and the enormous runners. Choose where water is needed today. Put a teacher back in the picture. |
+| III · The second light | Why are witnesses so far apart telling parts of the same story? | Find the three letters, the circle of five and the miniature. Snow and leaf can sing together. A player may learn all of this before meeting Orrin. |
+| IV · The kingdom beneath | Who is still speaking in the emperor's voice? | Follow the bell to the Drowned March. Recover the river keeper's testimony. Learn what the mountain hears from the smiths of Emberfall and the families of the Underdeep. |
+| V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
+| VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
+
+### A resolution to earn
+
+The traveler can bring people to the last meeting by different routes. A post runner can carry a voice, a child can bring a drawing and an old enemy can be the one who knows how to cool the rock. Keep an accessible path to the meeting without a completed collection. A refusal to hand over the band should be an action the player can take.
+
+Two viable settlements for the final decision are to share the reserve between communities, renewing it together each year, or open the old channels and return the borrowed hours permanently. In the first, the warmth lasts through winter and keeping the roads open becomes a common obligation. In the second, the mountains are quiet and the villages must build new ways to heat their homes. Let the player see what each would cost before choosing. In both, leave a world where there are seasons, a cottage and people worth visiting. The morning after the meeting, the bell rings because someone has finally untied the rope.
+
+## People to come back to
+
+The first column locates a character in the existing game. The voices, private motivations and future tensions in the other columns guide new writing. A name here need not mean an actor in the street. Most relatives appear in someone else's account. Keep the [authored walks](../content/brindlewick.json) separate from stories about a person's past.
+
+| Person | Voice, relationships and stakes | What they can offer or withhold |
+|---|---|---|
+| Orrin, bellkeeper | An old man with a practical answer to everything except a lonely bell. He climbs in his socks, knocks with his foot, brings Marn pears. He wants to be told he was right to bury the clapper. | Knows the rope, the bow and what his grandfather said about Rime. Let a second source challenge the family story. He cannot name the palace's motive. |
+| Talla, smith | Talks in blows, folds and temperatures. Walks between forge, barrow and kettle. Pip can make her laugh in the middle of a difficult job. Fears a tool that can never be put down. | Recognizes a metal by the dirt it leaves. Can test Pip's idea. Would like to teach someone to repair the cuff. |
+| Pip, apprentice | Has already tried taking something to pieces by the time the question is asked. Makes a sky out of a bucket and a chime out of a ladle. Would like to be trusted with something fragile. | Can put marks to music and memories to cloth. Give a wrong theory a good reason. Let Marn discover what happened to the ladle. |
+| Marn, Copper Kettle | Knows guests by their knocks. Has three questions for anyone who misses breakfast. Wants to sit down with the town instead of serving it for one morning. | Knows the visitors and the village. Will lend a chair and give a bed, even to a stranger. Would remember which chair came back mended. |
+| Vico, road merchant | Smells a pass before he sees it. Uses a price or a ridiculous travel story to hide worry. Wants his little market to stay independent of palace tolls. | Keeps room for a ferry in his book. He can talk about the new carts once he has the pass. Tippet takes his goods to the Toll House. |
+| Len, shepherd | Counts quietly, even in company. Sees improbable things before breakfast and is tired of finding a witness. Has an understanding with Marn about early starts. | Knows which sheep live where. The wool is proof. The ordinary lambs, Reed's collar and the rose clover have separate causes. |
+| Una, scholar | Asks a precise question, then catches herself looking in a book for the color of the sky. Misses the sound of her gran humming as she baked. | Can read the records together, one at a time. She will have trouble reconciling the palace's dates with a living witness. |
+| Fen, guard | Gives directions in breaths. Patrols with a piece of thread under a glove. Knows the voice of his sister and has once sung to a bird by mistake. | Trained with Clack. Can teach a stride. The party in Veil's bark note survived. A missing signal might keep him awake longer than a fight. |
+| Ivi, healer | Says where the light ought to fall before discussing an illness. Knows what can be done in one afternoon. Wants Tor to have a wider view than his pear tree. | Family lamps mark births. Let the child change an adult's interpretation of a picture. Avoid promising a cure. |
+| Veil, wayfarer | Tells the truth in a knot, an odd comparison or an unfinished joke. Brought a winter patrol home. Gran Nell's school boat sounded like a tall tale until the roll turned up. | Understands signals and knot names. A note from Jory can reach Gran by blue twine. Resist turning this traveler into a walking history book. |
+| Ama, orchard keeper | Notices the step before a jump. Jokes about a fence made of sunshine. Wants Rowan to choose the post again. | Can explain the runner's fear of a shadow and the wedding post. Will not set a stopwatch on a frightened animal. |
+| Orla, millwright | Describes a puzzle by pointing to wet boots, worn teeth on a gear or a pair of glasses. Wants to know which way the water used to run. | Knows the Bellwater mechanism. Needs evidence from Hearthvale before drawing conclusions about the other mill. |
+| Nim, last counter | Exact about numbers, evasive about names. Counted drips with a brother. A sister traced a light into Blackroot. Wants one honest entry in the ledger. | Recognizes the band, snow and leaf in any order. Knows who could have added an inscription. Fears what a complete account will cost the family. |
+| Yara, rope maker | Counts knots in a blizzard, waves to a reflection on a still day. Misses the bell three hills away. Wants the post to carry voices again. | Knows the lake and harness. Knows a sack survived. The content of the letters belongs to their writers. |
+| Rime, dragon courier | Will complain about breakfast in the same breath as an event from a human lifetime ago. Proud of a fast crossing, gentle with a nervous passenger. | Knows a past bellkeeper personally. Remembers where the mail went. The people who sent it should speak in their own words. |
+| Wick, Blackroot lamplighter | Measures a village in doors. Can read a street like a letter but needs a ladder to see his work. Misjudged what daylight would do and wants his neighbors home. | Sees which windows are lit. First meeting can be after the fourth. His model shows a submerged city. It cannot tell him what a child's teacher did. |
+| Eda, windowwright | Thinks in spokes, reflections and scraps. Protects Jory's independence by making it easier to find the door. Wants to build a window no one has to look through alone. | Knows the story of one school and one wedding. Has her own work at the blue wagon. A grandchild's version of an event can differ from the witness's. |
+| Jory, ferryman | Counts everyone, including the person doing the counting. Thinks in lengths of oar and sounds on wood. Still walks to school. Wants Nell to see her river again. | A child on the roll, Eda's grandfather, Nessa's husband. Can value the flowers at Gannet even if the landing stays dry. |
+| Captain Clack, High Watch | A brass owl whose formal drill conceals delight when a pupil surprises her. Fen still calls her Captain. | Teaches without deciding who belongs in the guard. A rematch is a social occasion. |
+
+### Messages and family
+
+* The [seven](../content/osier-class.json) are Nell, Rue, Ollo, Etta, Neru, Cal and Jory in roll order. Keep the original wishes. Miss Lark is the eighth voice. Nell is Veil's gran. **Nessa** is Eda's gran and the partner Jory made a ring of seeds with. The two grandmothers are different people.
+* In the sky letters Tess leaves cloth for her brother, Linn warns the egg keepers, and Moss tells Gran how to hide a spark. The replies are preserved at the post bells. No claim that their writers are alive today is needed.
+* Fox is a child's signature. The carved ears and the animal on the envelope are a device for the post. Keep the child offstage. Retain the color of the picture sent even if the Leafwing is dyed again.
+* Tor makes art in his own right. The hillside lamp is a view through a window for someone who cannot travel there yet. Nurture that exchange.
+* Reed leads to the lamp. Cinder may sing in the belfry or travel, rest and take a new name. Rowan learns to step over a shadow. Mallow waits for a wedding and Purl pulls at a cord. Let a companion notice something before the player without solving it for them.
+
+## Stories on the shelf
+
+The labels below describe the purpose of each story. They do not require playing in order. An investigation may hold a key piece of the main mystery.
+
+| Journal category | Playable stories | Continuity test |
+|---|---|---|
+| Main story | The Bell That Rang at Dawn · A Song for the Mountain | Try the tower before Talla, leave with two notes, then hatch before Orrin. Read either record first. Make the missing step clear. |
+| Main story | Five Hours of Dawn · Letters from the Night · A Light at Every Door | Weigh glass or iron first. Collect gold, snow and leaf in all six orders. Wick can introduce himself after all four lights. |
+| Investigation | The Road That Vanished · The Forgotten Waterworks · The Eighth Window | School, mill and lamps each work as a beginning. The register supplies a missing name. Restoring the towpath and choosing where the river flows are independent. |
+| Regional story | The Last Patrol · A Shadow for Rowan · When the River Climbs · Three Little Suns | Early enemies, fruit, water and ice marks count. The patrol came home. Fen still needs Veil's thread. Rime wakes before the family gong. |
+| Personal story | The Lamp and the Hare · A Letter to Yesterday · Seven Sails for Nell · The Twelfth Ring · A Hill of Pink Sheep | Test both drawings, both channels, with and without a cottage or mount. A later household decision must keep a gift already received. |
+| Collection | Four Pages for Ivi · The Sunstring Trail · A Quilt of Voices | Include the location of the next unknown species or signal. Reversing a patch changes what is displayed. Both stories still belong to the same resident. |
+| Training | The Feather Guard | Captain Clack can offer a rematch. The first victory stands. |
+
+Repeatable glides, courses, performances, fishing, creature care and ordinary visits have their own reasons to return. A sight on the valley chart, a piece of weather and a market arrival can all be worth investigating without a quest. The night and dawn stories are memories. Never require a wall clock, a new character or seeing an event on the original morning to hear one.
+
+For a new scene, write the shortest version first. Ask what the speaker personally saw, what they heard from whom, and which saved action establishes that. Check the first encounter, an immediate repeat, a meeting after a conflicting decision, a distant return and a reload. See [authoring](CONTENT.md#story-so-far).
