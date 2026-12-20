@@ -86,7 +86,8 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "glide"))
         return s.area == BLACKROOT && s.secondFire && s.windows == EVERY_DOOR &&
                s.lanterns == EVERY_DOOR && s.gold == 34 && s.xp == 105 && s.petals == SUN_FLOWER &&
-               s.skyInk == 2 && p->skyInk == 2 && !g->y && !g->gait.gliding;
+               s.skyInk == 2 && p->skyInk == 2 && completed(&s,Q_PETALS) && s.tracked==Q_BELL &&
+               goal(g)->site==MOSS_ARCH && !g->y && !g->gait.gliding;
     if (!strcmp(name, "kestrel"))
         return s.area == FIELD && s.secondFire &&
                (s.flags & (ARMED | FORGED | WOOD)) == (ARMED | FORGED | WOOD) &&

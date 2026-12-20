@@ -22,12 +22,17 @@ static void quests(Game *g) {
         rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
         icon(x + 10, 102, 28, done ? I_CHECK : symbols[i], done ? TEAL : GOLD);
         label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", names[i]);
-        if (p->tracked == i)
+        if (p->tracked == i && !done)
             icon(x + 231, 104, 22, I_PIN, TEAL);
     }
     label(52, 151, 1, GOLD, "%s", questTitle(g->row));
     label(452, 158, 0, MUTED, "Up / Down   %d/%d", g->row + 1, QUEST_COUNT);
-    label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
+    bool done = completed(p, g->row);
+    if (done) {
+        icon(52, 188, 28, I_CHECK, TEAL);
+        label(87, 193, 0, TEAL, "Quest complete");
+    } else
+        label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
     if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
@@ -73,7 +78,10 @@ static void quests(Game *g) {
         icon(54, 339, 25, I_BOOK, MUTED);
         label(89, 340, 0, MUTED, "Y / Space    Read a hint");
     }
-    label(-320, 417, 0, CREAM, "A   Map        X   Track quest        B   Close");
+    label(-320, 417, 0, CREAM, !done ? "A   Map        X   Track quest        B   Close"
+                                   : nextQuest(p, g->row) >= 0
+                                       ? "A   Map        X   Next open quest        B   Close"
+                                       : "A   Map        X   Explore        B   Close");
 }
 
 static void pack(Game *g) {
@@ -256,7 +264,7 @@ static void valleyMap(Game *g) {
         label(383, 96, 0, GOLD, "%s", l->name);
         paragraph(l->description, 383, 149, 215, CREAM);
     } else {
-        label(383, 96, 0, GOLD, "Quest route");
+        label(383, 96, 0, GOLD, completed(p,p->tracked)?"Finished":"Quest route");
         paragraph(questStep(g, p->tracked)->goal, 383, 149, 215, CREAM);
         Point pt;
         if (outside(p->area) && waypoint(g, &pt))
@@ -269,7 +277,8 @@ static void valleyMap(Game *g) {
     label(383, 368, 0, CREAM, "Browse places");
     label(-320, 420, 0, CREAM, "%s",
           selected >= 0 ? "A   Mark this place        B   Journal"
-                        : "A   Follow quest        B   Journal");
+                        : completed(p, p->tracked) ? "A   Explore        B   Journal"
+                                                    : "A   Follow quest        B   Journal");
 }
 
 static void disc(int x, int y, int r, Color c) {

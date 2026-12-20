@@ -33,7 +33,7 @@ static const Chapter correspondence[] = {
      "roots carry more than water.",
      "The letterbox has two red ears. Look for it near the western hilltop."},
     {0,
-     {0, FOX_PERCH, "Fox has your drawing"},
+     {0, -1, "Fox wrote back"},
      "A little note came back. Fox saw your picture of the sky and drew a new pattern for your "
      "wings.",
      "Try another drawing in the fox's letterbox. The light on your Leafwing will change to "
@@ -119,6 +119,6 @@ void writeLetter(Game *g, Cmd c) {
                                   "the sun all the way back to me.'"
                                 : "A note in fresh ink! 'Green like the underside of a leaf. Now I "
                                   "know what to paint.'",
-                 first ? "    A new stitch for Leafwing. +25 XP" : "    A new color for Leafwing.");
+                 first ? "    Quest complete! Leafwing stitch +25 XP" : "    A new color for Leafwing.");
     }
 }

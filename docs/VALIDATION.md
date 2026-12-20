@@ -401,3 +401,9 @@ The Long Road generated 138 detailed pages with 102 evictions. Page preparation 
 * In a separate 12-lap test, [retaining and growing storage per slot](../benchmarks/desktop/0.31-grow-480.csv.gz) took up to 8,460 KiB terrain and 150,180 KiB peak RSS against [replacing evicted buffers](../benchmarks/desktop/0.31-replace-480.csv.gz) at 6,005 and 146,864 KiB. Kept the smaller implementation.
 
 A graphics allocation probe reported 1,822–1,846 bytes unreleased in seven allocations on shutdown, in DBus and unidentified modules. The headless sanitizer runs were clean. The modest rise with ordinary submission remains under observation. These measurements do not demonstrate a long-session ceiling or Mali memory behavior.
+
+## 0.31 • Completed quests
+
+The letter already gave the intended one-time reward. A completed journal row could leave a destination at Fox's letterbox or an arch leading back after the player left. Completed chapters now drop outdoor route guidance. The journal shows completion and X finds the next unfinished story, with a second X to follow it.
+
+The glide route sent both pictures, changed colors and reloaded with 105 XP. It checked that the old target vanished, selected the next open quest, checked the moss arch and continued again. The saved greenwood pattern and replacement quest persisted. Separate tests checked the old completed state across every outdoor area, alternate collection order and the check mark at 320×240. Native and ASan/UBSan simulation, storage faults, virtual pad, graphics, 46 full-submission comparisons, ARM QEMU and package checks passed.

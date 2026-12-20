@@ -606,6 +606,7 @@ const char *questStory(const Game *g, int quest);
 const char *hintFor(const Game *g, int quest);
 const Task *questStep(const Game *g, int quest);
 bool completed(const Save *p, int quest);
+int nextQuest(const Save *p, int current);
 const Chapter *chapter(const Save *p, int quest);
 const Task *localTask(const Game *g, int quest);
 const char *villageRequest(Game *g, int site);

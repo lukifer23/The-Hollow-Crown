@@ -20,6 +20,12 @@ The package is build/First-Light.tar.gz. Emulation additionally needs qemu-arm-s
 
 The first ARM launch failed with an unresolved __aeabi_ul2d. The host-built SDL exposed compiler helpers absent on the handheld. tools/abi.sh derives a link-only interface from the SDK and hides every non-SDL export, forcing compiler support into the executable. This file never goes in the package. Check build/arm-inspection.txt for hard float ARM, /lib/ld-linux-armhf.so.3, libSDL2-2.0.so.0, libm.so.6, libc.so.6 and highest required GLIBC (2.34 here). GLES2 symbols come from SDL_GL_GetProcAddress.
 
+## Smaller test transfers
+
+Given two local release archives, `python3 tools/update.py previous.tar.gz next.tar.gz build/stage.tgz` prepares a smaller transfer. It checks both manifests, reconstructs the new release locally from the known old executable, compares every byte and tests rejection of a different base or existing output. It includes no profiles or menu. Use the full package when the installed binary differs from the base.
+
+Use the same preflight and verification as for a full release. Confirm `tail -c +N`, `head -c N` and shell noclobber support. Verify the transferred staging archive's SHA-256 against local output before extracting into a fresh, empty directory. From there run `sh assemble.sh /home/player/hollow-crown-preview/crown` to produce a separate verified application folder. The existing installation is read only. Launch the staged executable by absolute path with an isolated verification trace. Archive the previous application and make a checked copy of the save directory before promoting an upgrade. Keep rollback matched to the old save version. Leave the menu unchanged.
+
 ## Standalone installation
 
 1. Identify the specific unit and USB interfaces with lsusb, udevadm and fuser. Avoid any active serial console or MTP transfer. Use a single authorized connection. Do not change roles or system settings.

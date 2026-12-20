@@ -290,6 +290,10 @@ Wick lends you a **Leafwing** when you bring him news of all four windows. Look 
 * Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
 * Missed one? Let go of **Y** to land or tap **B** to drop faster. A lily can lift you as many times as you like. If you run out of height above an obstacle, you land on the last safe patch.
 * At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Your first reply is worth 25 XP. Send a new picture any time to change your wings.
+* Already got Fox's picture or read “Fox has your drawing”? You finished the story. You can leave the forest. The letterbox stays open for a color change. You keep all three petals.
+* On a completed journal entry, **X** shows the next open quest. Read it, then **X** again to follow it, or **B** to explore on your own. To get back to Brindlewick from Blackroot, go west through the moss arch and continue west across Bellwater.
+
+![Completed page and next open quest](shots/foxComplete.png)
 
 ![Fox's two pictures](shots/fox.png)
 

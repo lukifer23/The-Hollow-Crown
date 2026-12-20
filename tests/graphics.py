@@ -257,7 +257,7 @@ def amber(name):
 assert amber("crumb")>amber("dark")+1100
 print("PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at 320")
 
-glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard"),
+glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard","foxComplete","nextJourney"),
               width=320, route="build/glide.txt",index="build/glide-points.txt",verify=True)
 sunlit=lambda r,g,b:r>205 and g>168 and b<148
 for name,bounds,fn,minimum in (
@@ -274,6 +274,8 @@ for name,bounds,fn,minimum in (
         ("postcard",(337,128,593,312),lambda r,g,b:g>108 and g>1.5*r,5300)):
     n=pixels_in(glide[name],bounds,fn)
     assert n>minimum,(name,n,minimum)
+assert pixels_in(glide["foxComplete"],(52,184,249,218), lambda r,g,b:g>180 and b>138 and g>r*1.25) > 320
+assert glide["foxComplete"].tobytes() != glide["nextJourney"].tobytes()
 print("PASS petal, mantle past canopy, grips, lily, two postcards, envelope and dyed wings at 320")
 
 def check_landscapes(frames):

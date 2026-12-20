@@ -141,6 +141,21 @@ void glideWalk(void) {
     assert(g.page == PLAY && g.p.secondFire && valid(&g.p) && !g.y && !g.gait.gliding);
     assert(g.p.petals == 7 && g.p.skyInk == 2 && g.p.xp == 105);
     mark("settled");
+    Point to;
+    assert(completed(&g.p, Q_PETALS) && g.p.tracked == Q_PETALS);
+    assert(goal(&g)->site == -1 && !waypoint(&g, &to));
+    press(SELECT);
+    assert(g.page == BOOK && g.row == Q_PETALS);
+    mark("foxComplete");
+    press(X);
+    assert(g.page == BOOK && g.row == Q_BELL && !completed(&g.p, g.row));
+    mark("nextJourney");
+    press(X);
+    assert(g.page == PLAY && g.p.tracked == Q_BELL && waypoint(&g, &to));
+    assert(goal(&g)->site == MOSS_ARCH);
+    resumeTrip();
+    assert(g.p.tracked == Q_BELL && g.p.skyInk == 2 && g.p.xp == 105);
+    mark("wayHome");
 }
 
 // Compare the same initial leap on flat grass. Only the held button
@@ -216,5 +231,19 @@ void glideChecks(void) {
         assert((t.p.petals & f->bit) && t.p.exploration == before + 2);
     }
     assert(t.p.petals == SUN_FLOWER && valid(&t.p));
+    // An older bank can already have the reward with this chapter selected.
+    // A trip through another arch must never lead back to a completed task.
+    t.p.skyInk = 1;
+    t.p.tracked = Q_PETALS;
+    t.y = 0;
+    for (int area = 0; area < AREAS; area++) {
+        if (!outside(area))
+            continue;
+        t.p.area = area;
+        Point point;
+        assert(completed(&t.p, Q_PETALS));
+        assert(goal(&t)->site == -1 && !waypoint(&t, &point));
+        assert(nextQuest(&t.p, Q_PETALS) == Q_BELL);
+    }
     puts("PASS hold, Updraft, riding, guard, drop, clear landing and out-of-order letters");
 }

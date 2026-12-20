@@ -33,6 +33,11 @@ const Task *questStep(const Game *g, int quest) {
     static const Task doors[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
+    // A finished chapter can still describe a repeat visit. Its old
+    // destination is no longer a job, even when viewed from another region.
+    static const Task finished = {0, -1, "Quest complete"};
+    if (outside(p->area) && completed(p, quest))
+        return &finished;
     const Task *local = localTask(g, quest);
     if (local)
         return local;
@@ -62,6 +67,14 @@ void trackQuest(Game *g, int id) {
     g->p.tracked = id;
     g->pin = 0;
 }
+int nextQuest(const Save *p, int current) {
+    for (int i = 1; i <= QUEST_COUNT; i++) {
+        int id = (current + i) % QUEST_COUNT;
+        if (!completed(p, id))
+            return id;
+    }
+    return -1;
+}
 const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
@@ -77,8 +90,10 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
-    if (quest == Q_QUILT && p->woven)
-        return chapter(p, quest)->hint;
+    if (completed(p, quest) && outside(p->area)) {
+        const Chapter *last = chapter(p, quest);
+        return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
+    }
     if (p->area == KITE_SEA)
         return quest == Q_SKY ? skyChapter(p)->hint
                               : "Hold Down for one second to take Rime back to the White Spine.";
@@ -474,6 +489,18 @@ void journalInput(Game *g, Cmd c) {
     if (g->bookTab == QUESTS) {
         if (h & Y)
             g->hint = !g->hint;
+        if ((h & X) && completed(&g->p, g->row)) {
+            int next = nextQuest(&g->p, g->row);
+            if (next >= 0) {
+                g->row = next;
+                g->hint = false;
+                g->sound = RUSTLE;
+            } else {
+                g->page = PLAY;
+                note(g, "All quests complete. The road is yours!");
+            }
+            return;
+        }
         if (h & (X | A))
             trackQuest(g, g->row);
         if (h & A) {

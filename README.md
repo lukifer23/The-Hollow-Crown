@@ -46,6 +46,8 @@ Did the sun look like a flower? A child in the long night would like to know. Bo
 
 ![Leafwing over the west path](docs/shots/leafwing.png)
 
+The journal marks the story **Quest complete** after the first picture. An old save with a reply immediately loses the letterbox arrow. Press **Select → X** on a finished story to highlight another open quest. **X** again tracks it. [See the completed page](docs/shots/foxComplete.png).
+
 [Flight and Fox's letter](docs/shots/leafwing.mp4) · [Find the three lilies](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday)
 
 ## A Light at Every Door
