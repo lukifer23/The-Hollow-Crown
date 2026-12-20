@@ -45,9 +45,9 @@ build/survey: $(call native,src/game/world.c src/game/sites.c src/game/country.c
 	$(CC) $(OPT) $^ -lm -o $@
 build/survey.txt: build/survey
 	$< >$@
-build/valley.bin: tools/paint.py build/survey.txt
+build/valley.bin: tools/paint.py tools/mipmaps.py build/survey.txt
 	python3 tools/paint.py
-$(COUNTRY_MAPS): build/%.bin: tools/countryside.py build/survey
+$(COUNTRY_MAPS): build/%.bin: tools/countryside.py tools/mipmaps.py build/survey
 	python3 tools/countryside.py $*
 build/people.h: tools/tailor.py tools/storyhands.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
 	python3 tools/tailor.py

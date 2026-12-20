@@ -1,4 +1,4 @@
-# First Light 0.28
+# The Long Road · following First Light 0.28
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,7 +6,7 @@ The development Tekko has 0.28 at /home/player/hollow-crown-preview and a revers
 
 ## Current build
 
-Main is First Light 0.28. Format 16 loads saves from previews 1–15. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
+The Long Road begins with a bounded scenery cache on top of First Light 0.28. Format 16 loads saves from previews 1–15. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
 
 The [traveler's guide](TRAVELERS_GUIDE.md) covers the fifteen quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
@@ -31,5 +31,5 @@ Next work in priority order
 
 1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
 2. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
-3. Refine traveler and resident details, then follow Wick's miniature to the Drowned March. Investigate the 69.56 ms median landscape rebuild and occasional two-refresh gameplay frames on this device. Maintain the v1 through v15 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
+3. Expand continuous Hearthvale first, including a real ridge, a river, living residents and the vanished road. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v15 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 4. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

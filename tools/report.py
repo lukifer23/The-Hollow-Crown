@@ -12,6 +12,10 @@ for path in sys.argv[1:]:
         print("landscape uploads",len(transfers),"CPU median/p95/p99/worst",
               round(statistics.median(transfers),3),
               *(transfers[math.ceil(len(transfers)*p)-1] for p in (.95,.99,1)))
+    if 'map_slots' in data[0]:
+        print("maps built/hits/evicted", *(sum(int(r[k]) for r in data)
+              for k in ('map_built','map_hit','map_evicted')), "peak slots/geometry KiB/map textures KiB",
+              *(max(int(r[k]) for r in data) for k in ('map_slots', 'geometry_kib','terrain_tex_kib')))
     for phase in ('first','transition','menu','play'):
         rows=[r for r in data if r['phase']==phase]
         if not rows: continue

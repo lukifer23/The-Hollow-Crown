@@ -11,7 +11,8 @@ typedef struct {
 typedef struct {
     float frame, sim, render, present;
     int rss, tris, calls, cells, actors, streamKiB, geometryKiB;
-    float streamMs, lastStreamMs;
+    float streamMs, lastStreamMs, prepareMs, uploadMs;
+    int uploadBytes, residentKiB, texturesKiB, residentMaps, cacheHits, prepared, evicted;
 } Stats;
 extern Stats stats;
 extern V eye;

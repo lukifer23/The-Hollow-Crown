@@ -1,9 +1,8 @@
 """Paint Hearthvale at eight texels per metre using the simulation's survey."""
-from array import array
+from mipmaps import bake
 import math
 from pathlib import Path
 from random import Random
-import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 rng=Random(412407)
@@ -151,9 +150,4 @@ occlusion=occlusion.filter(ImageFilter.GaussianBlur(2.65))
 im=Image.composite(Image.new("RGB",im.size,"#193a50"),im,occlusion)
 im.save(out/"valley.png",compress_level=2)
 # RGB565 stores twice as many texels per byte as RGBA8 on the target.
-raw=iter(im.tobytes())
-packed=array("H",((r>>3)<<11|(g>>2)<<5|(b>>3) for r,g,b in zip(raw,raw,raw)))
-if sys.byteorder!="little":
-    packed.byteswap()
-assert len(packed)==size*size and packed.itemsize==2
-(out/"valley.bin").write_bytes(packed.tobytes())
+bake(out/"valley.bin", im)

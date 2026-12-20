@@ -1,0 +1,50 @@
+#pragma once
+#include "render.h"
+#define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
+#include <SDL_opengles2.h>
+#include <stddef.h>
+#include <stdlib.h>
+#define API(F)                                                                                     \
+    F(CreateShader)                                                                                \
+    F(ShaderSource)                                                                                \
+    F(CompileShader)                                                                               \
+    F(GetShaderiv)                                                                                 \
+    F(GetShaderInfoLog)                                                                            \
+    F(CreateProgram)                                                                               \
+    F(AttachShader)                                                                                \
+    F(BindAttribLocation)                                                                          \
+    F(LinkProgram)                                                                                 \
+    F(GetProgramiv)                                                                                \
+    F(DeleteShader)                                                                                \
+    F(UseProgram)                                                                                  \
+    F(GetUniformLocation)                                                                          \
+    F(Uniform4f)                                                                                   \
+    F(GetString)                                                                                   \
+    F(GetIntegerv)                                                                                 \
+    F(GetShaderPrecisionFormat)                                                                    \
+    F(GetError)                                                                                    \
+    F(GenBuffers)                                                                                  \
+    F(BindBuffer)                                                                                  \
+    F(BufferData)                                                                                  \
+    F(PixelStorei) F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri)                 \
+        F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers)          \
+            F(BindRenderbuffer) F(RenderbufferStorage) F(FramebufferRenderbuffer)                  \
+                F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable) F(Disable)  \
+                    F(EnableVertexAttribArray) F(DisableVertexAttribArray) F(VertexAttribPointer)  \
+                        F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram) F(DeleteBuffers) \
+                            F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
+
+#define DECLARE_GL(name) extern __typeof__(&gl##name) name;
+API(DECLARE_GL)
+#undef DECLARE_GL
+
+// All graphics calls belong to the SDL thread.
+void cameraUniforms(GLuint id, int area);
+void batch(int start, int count);
+bool firstScenery(void);
+bool prepareScenery(int area);
+void staticGeometry(const Game *g, int area, GLuint soil, GLuint world);
+void freeScenery(void);
+static inline double elapsedMs(Uint64 start) {
+    return 1000.0 * (SDL_GetPerformanceCounter() - start) / SDL_GetPerformanceFrequency();
+}

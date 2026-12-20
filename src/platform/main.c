@@ -1,9 +1,24 @@
 #include "platform.h"
 #include "render.h"
 #include <unistd.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+// Registered only after this process creates a private replay directory.
+// Never scan or remove unrelated files. A failed pending write stays available.
+static char scratch[100];
+static void closeScratch(void) {
+    char f[128];
+    for (int slot = 0; slot <= 3; ++slot)
+        for (int bank = 0; bank < 2; ++bank) {
+            snprintf(f, sizeof f, "%s/dawn-%d-%d.save", scratch, slot, bank);
+            if (unlink(f) && errno != ENOENT)
+                perror("Replay bank cleanup");
+        }
+    if (rmdir(scratch))
+        perror("Replay directory cleanup");
+}
 static double now(void) {
     return SDL_GetPerformanceCounter() * 1000. / SDL_GetPerformanceFrequency();
 }
@@ -88,8 +103,16 @@ int main(int argc, char **argv) {
         return 2;
     if (card && bench)
         strcpy(tmp, "/home/player/.local/crown-test-XXXXXX");
-    if (bench || shots)
+    if (bench || shots) {
         dir = mkdtemp(tmp);
+        if (!dir)
+            return 2;
+        strcpy(scratch, dir);
+        if (atexit(closeScratch)) {
+            closeScratch();
+            return 2;
+        }
+    }
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER)) {
         fprintf(stderr, "%s\n", SDL_GetError());
         return 2;
@@ -147,7 +170,8 @@ int main(int argc, char **argv) {
     }
     if (out)
         fprintf(out, "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
-                     "area,stream_kib,stream_ms,sync_ms\n");
+                     "area,stream_kib,stream_ms,sync_ms,map_slots,map_hit,map_built,map_evicted,"
+                     "map_cpu_ms,upload_ms,upload_bytes,geometry_kib,terrain_tex_kib\n");
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
     int tick = 0, result = 0;
@@ -273,14 +297,17 @@ int main(int argc, char **argv) {
         if (!i)
             fprintf(stderr, "First frame %.2f ms\n", end - start);
         if (out)
-            fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f\n", i,
+            fprintf(out, "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f,"
+                         "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d\n", i,
                     !i                                  ? "first"
                     : old != g.page || area != g.p.area ? "transition"
                     : g.page == PLAY || (g.page == ROOT_RUN && g.leaf.state == CARVING) ? "play"
                                                         : "menu",
                     stats.frame, stats.sim, stats.render, stats.present, stats.rss, stats.tris,
                     stats.calls, stats.actors, stats.cells, resolution[g.opt.res], saveMs, g.p.area,
-                    stats.streamKiB, stats.streamMs, t2 - submitted);
+                    stats.streamKiB, stats.streamMs, t2 - submitted, stats.residentMaps,
+                    stats.cacheHits, stats.prepared, stats.evicted, stats.prepareMs,
+                    stats.uploadMs, stats.uploadBytes, stats.residentKiB, stats.texturesKiB);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }
@@ -310,13 +337,5 @@ int main(int argc, char **argv) {
     SDL_GL_DeleteContext(ctx);
     SDL_DestroyWindow(w);
     SDL_Quit();
-    if (bench || shots) {
-        char f[128];
-        for (int j = 0; j < 2; j++) {
-            snprintf(f, sizeof f, "%s/dawn-0-%d.save", tmp, j);
-            unlink(f);
-        }
-        rmdir(tmp);
-    }
     return result;
 }

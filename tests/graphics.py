@@ -276,9 +276,23 @@ for name,bounds,fn,minimum in (
     assert n>minimum,(name,n,minimum)
 print("PASS petal, mantle past canopy, grips, lily, two postcards, envelope and dyed wings at 320")
 
+def check_landscapes(frames):
+    loads=hits=0
+    for row in frames:
+        assert 1 <= int(row["map_slots"]) <= 3
+        assert 0 < int(row["terrain_tex_kib"]) <= 4096
+        loads += int(row["map_built"])
+        hits += int(row["map_hit"])
+        if int(row["map_hit"]):
+            assert not int(row["map_built"]) and not int(row["map_evicted"])
+        if int(row["map_built"]):
+            assert int(row["upload_bytes"]) > 0
+    assert loads == 2 and hits >= 6, (loads,hits)
+    print("PASS village and both remote landscapes retained across title and return")
+
 cut=capture(("morning","noon","highWing","lowWing","firstBlade","firstWind",
              "firstCut","rise","talon","cleave","wake"),width=320,verify=True,
-            route="build/kestrel.txt",index="build/kestrel-points.txt")
+            route="build/kestrel.txt",index="build/kestrel-points.txt",metrics=check_landscapes)
 def blueSteel(r,g,b):
     return g>128 and b>160 and b-r>89
 def goldEdge(r,g,b):

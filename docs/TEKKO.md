@@ -21,7 +21,7 @@ The first ARM launch failed with an unresolved __aeabi_ul2d. The host-built SDL 
 1. Identify the specific unit and USB interfaces with lsusb, udevadm and fuser. Avoid any active serial console or MTP transfer. Use a single authorized connection. Do not change roles or system settings.
 2. In the device shell check the board, df -h /home/player /tmp, /proc/meminfo and appctl status. Require the launcher populated with no application. Check /home/player/.local is writable by player. Do not proceed over any existing preview directory. Keep all saves separate.
 3. Transfer the archive to a fresh temporary location, compare SHA-256, check tar -tzf paths, then extract under /home/player. The clock on this unit produced future timestamp warnings. Use checksums for identity. No changes to device time are needed.
-4. Run the commands below separately. Wait for the launcher to return before play. Verification creates an isolated random directory on the player partition, cleans up slot zero on exit in 0.28 but may leave settings banks and leaves logs and CSV in /tmp. Check the logged end state and CSV length. A supervisor launch acknowledgement alone does not indicate success.
+4. Run the commands below separately. Wait for the launcher to return before play. Verification creates an isolated random directory on the player partition, cleans up replay save and settings banks on exit (0.28 only cleaned up slot zero) and leaves logs and CSV in /tmp. Check the logged end state and CSV length. A supervisor launch acknowledgement alone does not indicate success.
 
 ```sh
 sh /home/player/hollow-crown-preview/launch.sh verify

@@ -1,5 +1,6 @@
 """Capture gameplay at simulation events, independent of the speed of the route."""
 import argparse
+import csv
 import os
 import subprocess
 import tempfile
@@ -18,7 +19,7 @@ def markers(path):
 
 
 def capture(names=(), width=480, binary="build/crown", route="build/adventure.txt",
-            index="build/points.txt", verify=False):
+            index="build/points.txt", verify=False, metrics=None):
     frames = markers(index)
     names = names or list(frames)
     count = max(frames[name] for name in names)+1
@@ -33,6 +34,9 @@ def capture(names=(), width=480, binary="build/crown", route="build/adventure.tx
             cmd.extend(["--snap", str(frames[name]), f"{d}/{name}.bmp"])
         env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
         subprocess.run(cmd, check=True, env=env)
+        if metrics is not None:
+            with open(f"{d}/run.csv") as stream:
+                metrics(csv.DictReader(stream))
         return {name: Image.open(f"{d}/{name}.bmp").convert("RGB") for name in names}
 
 

@@ -1,5 +1,5 @@
 """Paint regional roads, snow and vegetation. One little-endian RGB565 tile per landscape."""
-from array import array
+from mipmaps import bake
 import math
 from pathlib import Path
 from random import Random
@@ -163,9 +163,4 @@ if forest:
 im=Image.composite(Image.new('RGB',im.size,'#1e3950'),im,sun.filter(ImageFilter.GaussianBlur(1.6)))
 path=Path('build')/name
 im.save(path.with_suffix('.png'))
-rgb=iter(im.tobytes())
-raw=array('H', ((r>>3)<<11 | (g>>2)<<5 | (b>>3) for r,g,b in zip(rgb,rgb,rgb)))
-if sys.byteorder!='little':
-    raw.byteswap()
-assert len(raw)*raw.itemsize==size*size*2
-path.with_suffix('.bin').write_bytes(raw.tobytes())
+bake(path.with_suffix('.bin'), im)

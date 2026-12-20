@@ -1,4 +1,12 @@
-# Building Avarra
+# The Long Road
+
+The next campaign expands the land surrounding Brindlewick. Preserve the original center, arches, indoor transitions and character progress. Start with a continuous walking circuit through farms and the Greywater crossings to a high lookout, then return by the woods. Put the waterworks beneath the mill and give the lost road a consequence that changes the way people use the valley.
+
+* Measure preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge and the return of a format 16 character.
+* Give residents routes and weather, wildlife habitats and relationships a place in the geography.
+* Carry discoveries back into the cottage, market and crafting. Keep Wick's model of the Drowned March as a clue for later.
+
+## Building Avarra
 
 Progress is recorded in [HANDOFF](HANDOFF.md) and [validation](VALIDATION.md). This is a direction for development, not a list of shipped features.
 
