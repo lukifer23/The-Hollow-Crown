@@ -1097,3 +1097,23 @@ The Hedges horizon and village warmups took 196.78 and 192.19 ms. Pasture took 1
 | [longroad](../benchmarks/desktop/0.51-longroad-480.csv.gz) play | 8,628 | 0.208 | 0.308 | 0.379 | 2.337 | 107.39 | 148,928 | 0.096 |
 | longroad menu | 801 | 0.200 | 0.290 | 0.527 | 2.030 |  | | |
 | longroad transition | 22 | 0.269 | 0.355 | 0.466 | 0.466 |  | | |
+
+## Physical 0.51
+
+20 December. Original GA36-MB A23, supervisor, 480×360 internal with native UI. The staged [f19d483](https://github.com/lukifer23/The-Hollow-Crown/commit/f19d4835cf876fe81ccc019dc79fa2f124c1cb8c) package passed the unarmed Cradle Hall route through a reload in the cottage. Its executable SHA-256 is `28962450c71aa7737408f53b5780fade347b1ef5d823e9c158486e19b9624fa7`. Copied and compared the 0.50 save directory, retained the old app as well and verified the live manifest and existing launcher. Pasture and Long Road ran from the installed path. All three used disposable on-card profiles and replay commands. Times below are milliseconds. This measures replay and storage behavior. Physical button feel still needs player feedback.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [beforebell](../benchmarks/tekko/0.51-beforebell-480.csv.gz) play | 3,044 | 18.194 | 36.250 | 37.021 | 52.051 | 2778.43 | 36,384 | 25.766 |
+| beforebell menu | 112 | 18.177 | 36.187 | 36.371 | 36.965 |  | | |
+| beforebell transition | 64 | 18.201 | 36.272 | 47.279 | 47.279 |  | | |
+| [pasture](../benchmarks/tekko/0.51-pasture-480.csv.gz) play | 4,845 | 18.188 | 36.203 | 36.967 | 52.986 | 2803.02 | 36,432 | 42.026 |
+| pasture menu | 5 | 18.251 | 18.478 | 18.478 | 18.478 |  | | |
+| pasture transition | 25 | 35.910 | 38.505 | 52.284 | 52.284 |  | | |
+| [longroad](../benchmarks/tekko/0.51-longroad-480.csv.gz) play | 8,628 | 18.152 | 36.115 | 36.277 | 48.096 | 2827.37 | 36,440 | 17.962 |
+| longroad menu | 801 | 18.153 | 36.225 | 36.383 | 38.016 |  | | |
+| longroad transition | 22 | 18.216 | 36.175 | 36.420 | 36.420 |  | | |
+
+The Pasture rows line up across the two physical runs by frame, phase, area and actor triangle count. In frames 3,663–4,201 inclusive (539 play frames) the view over the barn went from 43,446 triangles / 37 calls to 36,512 / 54. Mean frame interval came to 27.225 ms and 27.224 ms respectively. Both had 270 frames above 27 ms. Mean CPU-side draw time increased from 7.417 to 7.598 ms. Fewer triangles produced no measurable benefit to cadence in that view.
+
+Over all 4,845 play frames, 1,268 intervals exceeded 27 ms in [0.50](#physical-050) and 972 in 0.51. The mean fell from 22.886 to 21.782 ms. The worst rose from 42.824 to 52.986 ms at frame 2,448, including a 35.776 ms swap and no page upload or save. Keep the broader culling change for now. This is one pair of runs. Repeat on the same route when changing the renderer.

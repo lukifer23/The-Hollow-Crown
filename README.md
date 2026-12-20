@@ -16,7 +16,7 @@ You can reach the watchtower before you meet a single villager. Try the east doo
 
 ## Play the development preview
 
-**On the two configured Tekkos (0.50 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-050) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.51 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-051) · [Second unit](docs/VALIDATION.md#physical-030)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
