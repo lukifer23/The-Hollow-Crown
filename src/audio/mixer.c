@@ -193,6 +193,16 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_MALLET, note + 7, .103f);
         break;
     }
+    case DIVE_CALL:
+        fx(m, S_SWING, 69 + v, .154f);
+        fx(m, S_STRING, 74, .138f);
+        fx(m, S_SPIRIT, 81, .117f);
+        break;
+    case DIVE_TOUCH:
+        fx(m, S_TURF, 41, .193f);
+        fx(m, S_DULCIMER, 57, .156f);
+        fx(m, S_SWING, 49 + v, .15f);
+        break;
     case WHIRL:
         fx(m, S_SWING, 44 + v, .251f);
         fx(m, S_STRING, 67 + v, .105f);

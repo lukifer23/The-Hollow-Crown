@@ -262,6 +262,9 @@ void scene(Game *g) {
         contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
         traveler(g, (V){p.x, gy + g->y, p.z}, facing);
     }
+    if (!portrait && g->attack && g->fight.action.form == KESTREL)
+        divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,
+                  g->fight.action.dive.crest);
     stats.actors = showPlayer ? 1 + mounted : 0;
     for (int i = 0; i < SITES; i++) {
         Site b = sites[i];

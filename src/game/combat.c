@@ -197,6 +197,8 @@ static void projectileStep(Game *g, Missile *b, float length) {
             b->left = 0;
             return;
         }
+        if (g->y > 1.36f + b->rise)
+            return;
         if (dist(x - p->x, z - p->z) < .571f && clear(p->area, x, z, p->x, p->z)) {
             int owner = b->owner;
             bool mirror = g->shield && g->fight.parry && !g->invul && !g->dodge &&
@@ -231,6 +233,8 @@ static void projectileStep(Game *g, Missile *b, float length) {
         if ((b->passed & (1u << j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
+        if (b->rise > (encounters[j].kind == WARDEN || j == ROOK ? 1.69f : .754f))
+            continue;
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
             continue;

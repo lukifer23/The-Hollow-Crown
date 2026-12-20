@@ -38,6 +38,22 @@ static const Key overhead[] = {
     {22,{{.312,.73,.493},{-.44,.834,-.13},-.23,.266,.136,.051,.268,-1.206,0}},
     {29,IDLE}
 };
+// Draw over the shoulder, extend the leading leg, cut from high right
+// to low left as the foot sets, then carry the edge clear of the boots.
+static const Key kestrel[] = {
+    {0,IDLE},
+    {4,{{.62,1.161,.198},{-.411,1.227,.442},.251,-.032,.067,1.56,-.181,-.67,0}},
+    {8,{{.596,1.51,-.142},{-.187,1.537,.529},.766,-.128,.081,1.733,-.741,-.949,.61}},
+    {11,{{.556,1.613,-.124},{-.221,1.512,.542},.752,-.147,.061,1.717,-1.061,-.93,1}},
+    {14,{{.734,1.397,.198},{-.583,1.182,.267},.512,.141,.113,1.566,-.58,-.64,1}},
+    {16,{{.605,1.15,.43},{-.648,.966,-.253},.19,.268,.176,1.18,-.059,-.672,1}},
+    {18,{{.279,.928,.689},{-.541,1.012,-.451},-.423,.433,.243,.236,.082,-.442,1}},
+    {21,{{-.188,.888,.511},{-.291,1.126,-.519},-.955,.369,.226,-1.13,.061,-.33,.79}},
+    {24,{{-.265,1.028,.398},{-.212,1.184,-.483},-1.045,.3,.189,-1.816,-.289,-.41,.12}},
+    {29,{{-.118,1.17,.496},{-.337,1.075,-.292},-.68,.165,.121,-1.046,-.879,-.746,0}},
+    {34,{{.302,1.103,.489},{-.411,.819,.045},-.29,.065,.061,.019,-.786,-1.032,0}},
+    {40,IDLE}
+};
 static const Key reply[] = {
     {0,{{.565,.913,.167},{-.116,1.118,.479},.245,.034,.046, .858,.024,-.98,0}},
     {3,{{.622,1.094,-.06},{-.034,1.111,.516},.554,-.07,.109,.252,-.09,-.568,0}},
@@ -191,7 +207,7 @@ GuardPose sampleStrike(int form, float t) {
         {reply, COUNT(reply)},       {archery, COUNT(archery)},     {spark, COUNT(spark)},
         {slip, COUNT(slip)},         {mend, COUNT(mend)},           {swing, COUNT(swing)},
         {tolling, COUNT(tolling)},   {sunstring, COUNT(sunstring)}, {sunwheel, COUNT(sunwheel)},
-        {weave, COUNT(weave)}};
+        {weave, COUNT(weave)},       {kestrel, COUNT(kestrel)}};
     _Static_assert(COUNT(choices) == FORMS, "one key set for each move");
     const Key *keys = choices[form].keys;
     int n = choices[form].count, i = 0;
@@ -255,6 +271,7 @@ void carryWeapon(Pose *p, const Game *g) {
         p->stars = &a->stars;
     p->released = a->released;
     p->clearNote = a->clearNote;
+    p->dive = a->dive;
     p->age = forms[p->form].duration - g->attack;
     p->tension = p->form == SUNSTRING && g->attack
                      ? a->tension / (float)STRING_POWER * clamp((TAUT + 4 - p->age) / 3.f, 0, 1)
@@ -286,6 +303,15 @@ void carryWeapon(Pose *p, const Game *g) {
         p->recover = ease((float)h->recovery / FOLLOW_THROUGH);
         p->carryForm = h->form;
         p->carryAge = h->age;
+    }
+    // A glide borrows both hands. Fold the grip into its clasp as the
+    // wings open, then draw straight from that pose into the dive.
+    bool foldIntoDive = g->attack && a->form == KESTREL && p->age < 6;
+    if (g->y > 0 && g->gait.spread > 0 && !p->guard && (!g->attack || foldIntoDive)) {
+        p->wing = ease(g->gait.spread);
+        p->fold = fmaxf(p->fold, ease(g->gait.spread * 2.056f));
+        p->ready = p->link = p->recover = 0;
+        p->attacking = g->attack != 0;
     }
 }
 
@@ -345,6 +371,17 @@ static GuardPose attackPose(Pose *p) {
         p->lift += .065f * spin;
         p->drape.x -= .851f * spin;
         p->drape.z += 1.362f * spin;
+    }
+    if (p->form == KESTREL) {
+        float gather = ease(t / 7) * ease((17 - t) / 7);
+        float slash = ease((t - 12) / 6) * ease((32 - t) / 10);
+        p->lean *= 1 - .92f * ease(t / 5);
+        p->roll += .263f * gather - .237f * slash;
+        p->tilt -= .137f * gather - .095f * slash;
+        p->drape.z += 1.141f * gather + .457f * slash;
+        p->drape.x += .757f * gather - .837f * slash;
+        p->nod += .109f * gather - .314f * slash;
+        p->land *= .39f;
     }
     if (p->form == SLIPCUT) {
         p->spring = sinf(PI * clamp((t - 2) / 7, 0, 1));
@@ -501,6 +538,13 @@ void wield(Pose *p) {
                            -.096f,
                            -.38f,
                            0};
+        if (p->wing > 0) {
+            float w = ease(1.96f * p->wing);
+            clasp.right = (V){.502f + .346f * w, 1.061f + .212f * w, .263f - .182f * w};
+            clasp.left = clasp.right;
+            clasp.left.x *= -1;
+            clasp.turn = 0;
+        }
         if (p->guard)
             clasp.left = a.left;
         a = blend(a, clasp, p->fold);

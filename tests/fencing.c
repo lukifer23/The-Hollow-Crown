@@ -326,7 +326,86 @@ static void stillCheck(void) {
     puts("PASS stilled guardian has no attack, collision or second payout");
 }
 
+static void kestrelChecks(void) {
+    Cmd dive = {.held = X, .hit = X};
+    const Technique *k = forms + KESTREL;
+    for (int i = 0; i < 72; i++) {
+        Game u = settled(SWORD);
+        u.p.x = 0;
+        u.p.z = 4.5f;
+        u.p.yaw = u.face = i * PI / 36 - PI;
+        float a = u.face;
+        Enemy *target = u.enemy + BRASS_KEEPER;
+        *target =
+            (Enemy){.hp = 120, .x = 3.38f * sinf(a), .z = 4.5f + 3.38f * cosf(a), .wait = 400};
+        u.y = .67f + 5.43f * i / 71.f;
+        u.vy = i % 2 ? -4.f : 0;
+        step(&u, dive);
+        int bonus = !(i % 2);
+        assert(u.attack == k->duration && u.fight.action.form == KESTREL &&
+               u.fight.action.dive.crest == bonus && u.energy == 100 - DIVE_COST);
+        int power = damage(&u, SWORD) + k->bonus + bonus * CREST_BONUS;
+        for (int j = 1; j <= k->duration; j++) {
+            step(
+                &u,
+                (Cmd){.hit = j == 7 ? Y : 0, .held = Y, .turn = 1, .x = j < DIVE_RECOVER ? -1 : 0});
+            assert((j < DIVE_LAND) == (u.y > 0));
+            if (j < DIVE_LAND)
+                assert(target->hp == 120 && !u.fight.action.struck);
+            float gap = 3.38f - species[WARDEN].radius - 1.34f;
+            if (j <= DIVE_RECOVER)
+                assert(fabsf(dist(u.p.x, u.p.z - 4.5f) - fminf(gap, diveReach(j))) < .002f &&
+                       fabsf(remainderf(u.face - a, 2 * PI)) < .001f);
+        }
+        assert(target->hp == 120 - power && u.fight.action.struck == (1u << BRASS_KEEPER));
+    }
+    Game u = settled(SWORD);
+    u.p.x = u.enemy[BRASS_KEEPER].x = 6;
+    u.p.z = 3.9f;
+    u.enemy[BRASS_KEEPER].z = 6.11f;
+    u.y = 1.02f;
+    step(&u, dive);
+    advance(&u, 44);
+    assert(!u.fight.action.struck && u.enemy[BRASS_KEEPER].hp == 145 && valid(&u.p));
+    u = settled(SWORD);
+    u.energy = 11;
+    u.y = 1;
+    step(&u, dive);
+    assert(u.fight.action.form == SWEEP_OUT && u.energy > 10);
+    for (int high = 0; high <= 1; high++) {
+        u = settled(SWORD);
+        u.y = high ? 3.34f : 0;
+        fire(&u, BRASS_KEEPER, 0, u.p.x, u.p.z + .53f, PI, 6, 14);
+        step(&u, (Cmd){0});
+        assert((u.p.hp == 100) == high);
+        u = settled(SWORD);
+        u.p.area = FIELD;
+        u.p.x = 4;
+        u.p.z = 44.61f;
+        u.enemy[ROAD_HOUND] = (Enemy){.hp = 60, .x = 4, .z = 46, .aim = PI, .wind = 1};
+        u.y = high ? 2 : 0;
+        step(&u, (Cmd){0});
+        assert(u.enemy[ROAD_HOUND].attacks == 1 && (u.p.hp == 100) == high);
+    }
+    u = settled(SWORD);
+    u.p.area = FIELD;
+    u.p.x = 0;
+    u.p.z = 15;
+    Enemy *wolf = u.enemy + ROAD_HOUND;
+    *wolf = (Enemy){.x = 1.73f, .z = 15, .hp = 60, .stun = 24, .stagger = 10, .shove = {.688f, 0}};
+    for (int t = 0; t < 10; t++)
+        advanceEnemy(&u, ROAD_HOUND);
+    assert(fabsf(wolf->x - 2.418f) < .001f && !wolf->stagger);
+    *wolf =
+        (Enemy){.x = -15, .z = 46.97f, .hp = 60, .stun = 24, .stagger = 10, .shove = {0, .688f}};
+    for (int t = 0; t < 10; t++)
+        advanceEnemy(&u, ROAD_HOUND);
+    assert(wolf->z < 47.2f && !wolf->stagger);
+    puts("PASS Kestrel from 72 heights and bearings, apex bonus, cover, bites and low projectiles");
+}
+
 void fencingChecks(void) {
+    kestrelChecks();
     stillCheck();
     maulChecks();
     exchanges();

@@ -20,6 +20,10 @@ void demonstration(const Game *g) {
         eye = (V){0, 3.756f, -4.816f};
         pitch = .559f;
     }
+    if (g->lesson.form == KESTREL) {
+        eye = (V){0, 2.31f, -5.831f};
+        pitch = .178f;
+    }
     trainingGround(true);
     trainingMotion(g);
     Game actor = *g;
@@ -63,7 +67,19 @@ void demonstration(const Game *g) {
         actor.fight.action.tension = (int)clamp(age - NOCKED, 0, STRING_POWER);
     actor.fight.action.clearNote = f == GREAT_TOLL && age >= NOTE_OPEN;
     actor.attack = parry ? 0 : (int)fmaxf(0, forms[f].duration - age);
-    traveler(&actor, (V){0, .025, 0}, actor.p.yaw);
+    V feet = {0, .025f, 0};
+    if (f == KESTREL) {
+        Dive d = {1, .47f, true};
+        actor.fight.action.dive = d;
+        actor.y = diveHeight(d, age);
+        actor.vy = age >= DIVE_LAND ? 0 : (actor.y - diveHeight(d, age - 1)) / DT;
+        actor.gait.landing = age < DIVE_LAND ? 0 : (int)fmaxf(0, 12 + DIVE_LAND - age);
+        float z = diveReach(age) - 1.11f;
+        feet = (V){z * sinf(actor.p.yaw), actor.y + .025f, z * cosf(actor.p.yaw)};
+    }
+    traveler(&actor, feet, actor.p.yaw);
+    if (f == KESTREL)
+        divePlume(TRAINING, feet, actor.p.yaw, age, true);
     if (f == SWING_BELL)
         halfSwing(TRAINING, (V){0, .025f, 0}, actor.p.yaw, age);
     if (f == GREAT_TOLL)
@@ -110,6 +126,7 @@ void lessonPanel(const Game *g) {
         "Hold L1 + R2. Let go of R2 to fire. B dodges away.",
         "Blades 2. Hold L1 and tap X with Sunsteel to turn.",
         "Magic 2. Staff in hand, hold L1 and tap X to link foes.",
+        "Sunsteel. Jump and tap X at the top for extra power.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;

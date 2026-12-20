@@ -37,6 +37,7 @@ void trainingGround(bool small);
 void modelAct(const Game *g);
 void trainingMotion(const Game *g);
 void demonstration(const Game *g);
+void divePlume(int area,V root,float bearing,int age,bool crest);
 void halfSwing(int area, V root, float yaw, int age);
 void bellWave(int area, Point center, int age, bool perfect);
 void broadhead(V tail, V tip, float scale, Color plume);

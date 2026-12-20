@@ -93,13 +93,38 @@ static void release(Game *g, int n, bool line, float distance) {
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
         float dot = x * sinf(e->aim) + z * cosf(e->aim);
-        if (line && distance < s->reach && (distance < 1.03f || dot > distance * .26f))
+        float height = kind == WARDEN ? 2.21f : kind == COBBLE ? .94f : 1.33f;
+        if (g->y <= height && line && distance < s->reach &&
+            (distance < 1.03f || dot > distance * .26f))
             hurt(g, n, false);
         impact(g, e->x + 1.04f * sinf(e->aim), e->z + 1.04f * cosf(e->aim), .19, 0xff886a, 1);
     }
 }
 
+// Preserve facing and avoid running pathfinding during the recoil.
+// Ten decreasing steps sum to the authored shove, or stop at first contact.
+static void recoil(Game *g, int n) {
+    Enemy *e = g->enemy + n;
+    int left = e->stagger - 1;
+    float portion = (2 * e->stagger - 1) * .01f;
+    float r = species[encounters[n].kind].radius;
+    Point next = {e->x + portion * e->shove.x, e->z + portion * e->shove.z};
+    e->stagger = 0;
+    if (!walkableLine(g->p.area, (Point){e->x, e->z}, next, r) ||
+        occupied(g->p.area, next.x, next.z, r) || dist(g->p.x - next.x, g->p.z - next.z) < r + .32f)
+        return;
+    for (int j = 0; j < ENCOUNTERS; j++)
+        if (j != n && hostile(g, j) &&
+            dist(next.x - g->enemy[j].x, next.z - g->enemy[j].z) <
+                r + species[encounters[j].kind].radius)
+            return;
+    e->x = next.x;
+    e->z = next.z;
+    e->stagger = left;
+}
 void advanceEnemy(Game *g, int n) {
+    if (g->enemy[n].stagger)
+        recoil(g, n);
     if (n >= BOLT) {
         paradeEnemy(g, n);
         return;

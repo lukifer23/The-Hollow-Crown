@@ -51,7 +51,7 @@ static Contact pool[72];
 static int count;
 
 void contact(int area, float x, float z, float w, float d, int density) {
-    if (count < COUNT(pool) && dist(eye.x - x, eye.z - z) < 27)
+    if (density > 0 && count < COUNT(pool) && dist(eye.x - x, eye.z - z) < 27)
         pool[count++] = (Contact){x, z, w, d, area, density};
 }
 static V point(const Contact *s, float x, float z) {

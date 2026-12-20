@@ -25,6 +25,8 @@ STEPS={
     "turn": tuple(range(2,70,2)),
     "toll": tuple(range(2,62,2)),
     "swing": tuple(range(2,40,2)),
+    "swoop": tuple(range(12,72)),
+    "dive": tuple(range(2,64,2)),
     "wheel": tuple(range(2,48,2)),
     "weave": tuple(range(2,58,2)),
     "kindle": tuple(range(2,32,2)),
@@ -35,6 +37,9 @@ STEPS={
 def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build/crown", first=False, effort=1.0):
     # The entrance to the High Watch has space and light from all sides.
     route,gate=("foundry","ready") if weapon==3 else ("spar","high")
+    if name=="swoop":
+        route,gate="kestrel","firstBlade"
+        first=not first  # this route arrives at the bridge in first person
     if name=="wheel":
         gate="lesson"
     if name=="weave":
@@ -78,12 +83,14 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
                     x,z=0,effort
                 if name=="brake" and n>=19:
                     x=z=0
-                if name in ("guard","chain","toll","swing","switch","quick","cancel","sight","wheel","kindle","weave"):
+                if name in ("guard","chain","toll","swing","switch","quick","cancel","sight","wheel","kindle","weave","dive"):
                     x=z=0
                 key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
                      "sight":L|SHOT if n<=56 else 0,
                      "strafe":L|SHOT if n<=56 else 0,
                      "shuffle":L,"reverse":L,"brake": SPRINT, "turn":SPRINT,
+                     "swoop":Y if n<=36 else X if n==37 else 0,
+                     "dive":Y if n==1 else X if n==21 else 0,
                      "wheel":L|X if n==1 else 0,
                      "weave":L|X if n==1 else 0, "kindle":R if n==1 else 0,
                      "chain":X,"toll":X if n<=24 else 0,"swing":X if n<=3 else 0,
@@ -94,6 +101,11 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
                 press = n==(94 if name=="wall" else 1)
                 if name=="switch" or name=="quick":
                     press = n in ((2,14,26) if name=="switch" else (2,76))
+                if name=="swoop":
+                    press = n in (1,37)
+                    x,z=0,effort
+                if name=="dive" and n==21:
+                    press=True
                 if name=="cancel" and n==13:
                     press = True
                 commands.append(f"{x} {z} {key} {key if press else 0}")

@@ -63,6 +63,7 @@ typedef struct {
     const GroundStep *steps;
     const Joint *saddle;
     bool released, clearNote;
+    Dive dive;
     bool surfing;
     bool fisher, mirror, guard, seated, skating, airborne, display, talking, evading;
 } Pose;

@@ -217,7 +217,8 @@ static V lightEdge(const Joint *root, GuardPose a, float distance) {
 }
 static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sharp) {
     const Technique *move = forms + p->form;
-    if (p->age < move->contact || p->age > move->through + 5)
+    int gleam = move->contact - (p->form == KESTREL ? 3 : 0);
+    if (p->age < gleam || p->age > move->through + 5)
         return;
     if (p->form == RIPOSTE) {
         V at = transform(root, p->arms.right);
@@ -228,9 +229,11 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
         limb(addV(at, scaleV(root->y, .042f)), end, .038f * glow, .002f, 4, 0xfffeed);
         return;
     }
-    float end = fminf(p->age, move->through + .65f), start = fmaxf(move->contact - 1, p->age - 6.f);
+    float end = fminf(p->age, move->through + .65f), start = fmaxf(gleam - 1, p->age - 6.f);
     float strength = clamp((move->through + 6 - p->age) * .191f, 0, 1);
     Color bright = sharp || p->form == SUNFALL || p->form == SLIPCUT ? 0x70fff5 : 0xffc14a;
+    if (p->form == KESTREL)
+        bright = p->dive.crest ? 0x61e6ff : 0xff9154;
     V inner = {0}, rim = {0}, outer = {0}, streak = {0};
     for (int j = 0; j <= 9; j++) {
         float u = j / 9.f, age = start + (end - start) * u;
@@ -240,6 +243,10 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
             Pose view = *p;
             view.age = (int)(age + .5f);
             a = closeGrip(&view, a);
+        } else if (p->form == KESTREL) {
+            // The last part of the wind-up was above the current grip.
+            // Let the thread fall into the stroke as the foot lands.
+            a.right.y += diveHeight(p->dive, age) - diveHeight(p->dive, p->age);
         } else if (wheel) {
             // Resample each point in the turn's original frame. Reusing
             // the current waist would collapse a full circle to a dot.
@@ -371,7 +378,10 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             h->y = scaleV(h->y, sqrtf(size));
     }
     if (p->weapon == SWORD && p->fold < 1) {
-        drawModel(&r, sharp ? &noonEdge : &morningEdge);
+        if (p->display || p->firstPerson)
+            drawModel(&r, sharp ? &noonEdge : &morningEdge);
+        else
+            drawModel(&r, sharp ? &noonEdgeField : &morningEdgeField);
         if (p->attacking)
             trail(body->pose + WAIST, h, p, sharp);
     } else if (p->weapon == MAUL && p->fold < 1) {

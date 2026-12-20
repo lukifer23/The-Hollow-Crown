@@ -50,6 +50,7 @@ void forestWalk(void);
 void forestChecks(void);
 void glideWalk(void);
 void glideChecks(void);
+void kestrelWalk(void);
 void rideWalk(void);
 void roadsWalk(void);
 void recitalWalk(void);

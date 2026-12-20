@@ -117,7 +117,9 @@ enum {
     TRUE_NOTE,
     THREAD_ONE,
     THREAD_TWO,
-    THREAD_THREE
+    THREAD_THREE,
+    DIVE_CALL,
+    DIVE_TOUCH
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -477,6 +479,8 @@ typedef struct {
 } WalkCycle;
 WalkCycle walkCycle(float speed, float effort, float side, float forward);
 void travel(Game *g, Cmd c);
+bool canDive(const Game *g);
+bool atCrest(const Game *g);
 void windLift(Game *g, Cmd c);
 bool groundWing(Game *g, float x, float z);
 bool flightClear(int area,float x,float z,float elevation);

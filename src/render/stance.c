@@ -148,12 +148,21 @@ static Foot placement(const Pose *p, int sign) {
         z = lead * .24f - .109f * k + sign * p->soar * .204f;
         height = (sign > 0 ? .285f : .162f) * k + (sign < 0 ? .13f : -.06f) * p->soar;
         heel = (.28f + (sign < 0 ? .54f : .11f)) * k;
-        if(p->wing>0) {
-            float drift = sinf(p->elapsed * 5.93f)*.059f;
-            z+=p->wing*(-.331f+.088f*sign+drift*sign-z);
-            x+=p->wing*(sign*.121f-x);
-            heel+=p->wing*(.762f-sign*.14f+drift-heel);
-            height+=p->wing*(.239f+drift*sign-height);
+        if (p->attacking && p->form == KESTREL) {
+            float w = clamp(p->age * .2f, 0, 1);
+            float tuck = clamp((DIVE_LAND - p->age) * .161f, 0, 1);
+            float rear = sign < 0;
+            x += w * (sign * (.17f + .088f * !rear) - x);
+            z += w * ((rear ? -.396f * tuck : .357f - .154f * tuck) - z);
+            heel += w * (tuck * (rear ? .961f : .428f) - heel);
+            height += w * (tuck * (rear ? .24f : .393f) - height);
+        }
+        if (p->wing > 0) {
+            float drift = sinf(p->elapsed * 5.93f) * .059f;
+            z += p->wing * (-.331f + .088f * sign + drift * sign - z);
+            x += p->wing * (sign * .121f - x);
+            heel += p->wing * (.762f - sign * .14f + drift - heel);
+            height += p->wing * (.239f + drift * sign - height);
         }
     } else if (p->surfing) {
         x = sign * .159f;

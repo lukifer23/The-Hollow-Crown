@@ -68,10 +68,12 @@ void moveTraveler(Game *g, float dx, float dz) {
     }
     if (p->area == WINDMERE && !p->riding)
         separate(p->x, p->z, &dx, &dz, sites[ROWAN].x, sites[ROWAN].z, 1.11f);
+    // During the dive leave enough room for a cut beyond the toes.
+    float room = g->attack && g->fight.action.form == KESTREL ? 1.34f : .32f;
     for (int i = 0; i < ENCOUNTERS; i++) {
         Enemy *e = g->enemy + i;
         if (e->hp > 0 && encounters[i].area == p->area)
-            separate(p->x, p->z, &dx, &dz, e->x, e->z, species[encounters[i].kind].radius + .32f);
+            separate(p->x, p->z, &dx, &dz, e->x, e->z, species[encounters[i].kind].radius + room);
     }
     slide(p->area, &p->x, &p->z, dx, dz, radius);
 }
@@ -239,6 +241,23 @@ float evadeDistance(float age) {
 }
 
 static void jump(Game *g, Cmd c) {
+    if (g->attack && g->fight.action.form == KESTREL) {
+        int t = forms[KESTREL].duration - g->attack + 1; // contact resolves after travel
+        if (t <= DIVE_LAND) {
+            float y = diveHeight(g->fight.action.dive, t);
+            g->vy = t == DIVE_LAND ? 0 : (y - g->y) / DT;
+            g->y = y;
+            g->gait.spread = fmaxf(0, g->gait.spread - .177f);
+            g->gait.bank *= .746f;
+            if (t == DIVE_LAND) {
+                g->gait.landing = 12;
+                g->gait.folded = g->gait.secondJump = false;
+            }
+            return;
+        }
+        if (t < DIVE_RECOVER)
+            c.hit &= ~Y;
+    }
     if (g->gait.landing)
         --g->gait.landing;
     if (g->gait.updraft)
@@ -309,7 +328,8 @@ void travel(Game *g, Cmd c) {
         int age = move->duration - g->attack;
         bool lift =
             g->attackId == MAUL && age < (g->fight.action.form == GREAT_TOLL ? NOTE_CLOSE : 11);
-        int release = g->fight.action.form == SUNWHEEL    ? WHEEL_LAND
+        int release = g->fight.action.form == KESTREL     ? DIVE_RECOVER
+                      : g->fight.action.form == SUNWHEEL  ? WHEEL_LAND
                       : g->fight.action.form == STARWEAVE ? WEAVE_LAND
                                                           : move->through;
         if (age >= release || lift) {
@@ -387,6 +407,18 @@ void travel(Game *g, Cmd c) {
         x = sinf(g->face);
         z = cosf(g->face);
         v = 7.76f;
+    }
+    if (g->attack && g->fight.action.form == KESTREL) {
+        int t = forms[KESTREL].duration - g->attack + 1;
+        if (t <= DIVE_LAND) {
+            // Use the same wall sliding, actor separation and bounds as walking.
+            float step = diveReach(t) - diveReach(t - 1);
+            moveTraveler(g, sinf(g->face) * step, cosf(g->face) * step);
+            m->speed = m->push = g->stride = 0;
+            g->moving = 0;
+            return;
+        }
+        v *= clamp((t - DIVE_RECOVER) / 7.f, 0, 1);
     }
     // Don't keep drifting after the player lets go near a door or ledge.
     float speed = v * magnitude;

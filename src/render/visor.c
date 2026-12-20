@@ -75,6 +75,20 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
         a.bend = a.bend * .47f - .095f - .732f * (1 - set);
         a.yaw = .68f * a.yaw + .16f * (1 - set);
         a.roll += .39f * (1 - set);
+        if (p->attacking && p->form == KESTREL) {
+            // Keep the crossguard and the lower blade in frame. The
+            // world-space wind-up otherwise points out past the lens.
+            float lift = clamp(p->age / 6.f, 0, 1) * clamp((19 - p->age) / 6.f, 0, 1);
+            a.right.x += lift * (.263f - a.right.x);
+            a.right.y += lift * (-.119f - a.right.y);
+            a.right.z += lift * (.921f - a.right.z);
+            a.bend += lift * (-1.079f - a.bend);
+            a.yaw += lift * (.548f - a.yaw);
+            float cut = clamp((p->age - 11) * .2f, 0, 1) * clamp((29 - p->age) * .17f, 0, 1);
+            a.right.y += cut * (.132f - .014f * fmaxf(0, p->age - 18));
+            a.right.x += cut * (a.yaw * .21f - .129f);
+            a.bend -= .07f * cut;
+        }
         if (p->attacking && p->form == SUNWHEEL) {
             // Carry the leading edge across the lens. Keep the horizon
             // level while the character completes the spin.
@@ -172,7 +186,7 @@ static Pose visorPose(const Game *g) {
               .phase = g->walk,
               .stride = g->stride,
               .breath = sinf(g->poseTime * .039f),
-              .vertical = g->vy,
+              .vertical = clamp(g->vy, -8, 10.3f),
               .land = sinf(PI * g->gait.landing / 12)};
     carryWeapon(&p, g);
     if (!p.guard && !p.weapon)
@@ -199,40 +213,44 @@ V visorGlass(const Game *g) {
     rotateJoint(&j, &j, (V){0}, pitch, 0, 0);
     return transform(&j, pt);
 }
-static void wingGrip(const Game *g,Rig *sleeves){
-    const Locomotion *m=&g->gait;
-    float u=m->spread;
-    float k=u*u*(3-2*u);
-    for(int i=0;i<2;i++){
-        float sign=i?1:-1;
-        float wave=.029f*sinf(g->poseTime*.122f+i*.73f);
-        float rise=-m->bank*.125f*sign;
-        V at={sign*(.421f+.169f*(1-k)), -.343f-.33f*(1-k)+rise+wave,.884f};
+static void wingGrip(const Game *g, Rig *sleeves) {
+    const Locomotion *m = &g->gait;
+    float u = m->spread;
+    float k = u * u * (3 - 2 * u);
+    for (int i = 0; i < 2; i++) {
+        float sign = i ? 1 : -1;
+        float wave = .029f * sinf(g->poseTime * .122f + i * .73f);
+        float rise = -m->bank * .125f * sign;
+        V at = {sign * (.421f + .169f * (1 - k)), -.343f - .33f * (1 - k) + rise + wave, .884f};
         Joint stick;
-        rootJoint(&stick,at,-.139f*sign,1);
-        rotateJoint(&stick,&stick,(V){0},-.088f,0,-.308f*sign-.162f*m->bank);
-        V tip=transform(&stick,(V){0,.183f,0});
-        limb(transform(&stick,(V){0,-.134f,0}),tip,.033f,.031f,6,0xe5b24d);
-        V peak=transform(&stick,(V){0,.272f,0});
-        V band=transform(&stick,(V){0,.13f,0});
-        limb(band,tip,.029f,.074f,6,0xdc843a);
-        limb(tip,peak,.072f,.015f,6,0xf3ce44);
-        limb(tip,addV(tip,(V){sign*.49f,.187f,-.043f}),.024f,.052f,5,0xffd24c);
-        V bright=addV(tip,(V){0,.02f,-.059f});
-        limb(bright,addV(bright,(V){0,0,-.022f}),.038f,.028f,6,
-            g->p.lanterns==EVERY_DOOR?0xffec9a:0x89ffe5);
-        V outside=addV(tip,(V){sign*.47f,.127f,-.044f});
-        V back=addV(tip,(V){sign*.231f,-.207f,.216f});
-        tri(tip,outside,back,g->p.skyInk==1?0xcd4977:g->p.skyInk==2?0x48b453:0x199385);
-        tri(tip,back,addV(tip,(V){sign*.411f,-.266f,.166f}),g->p.skyInk==1?0xffafab:0x9ed944);
-        hand(sleeves,&stick,i,false,-1);
+        rootJoint(&stick, at, -.139f * sign, 1);
+        rotateJoint(&stick, &stick, (V){0}, -.088f, 0, -.308f * sign - .162f * m->bank);
+        V tip = transform(&stick, (V){0, .183f, 0});
+        limb(transform(&stick, (V){0, -.134f, 0}), tip, .033f, .031f, 6, 0xe5b24d);
+        V peak = transform(&stick, (V){0, .272f, 0});
+        V band = transform(&stick, (V){0, .13f, 0});
+        limb(band, tip, .029f, .074f, 6, 0xdc843a);
+        limb(tip, peak, .072f, .015f, 6, 0xf3ce44);
+        limb(tip, addV(tip, (V){sign * .49f, .187f, -.043f}), .024f, .052f, 5, 0xffd24c);
+        V bright = addV(tip, (V){0, .02f, -.059f});
+        limb(bright, addV(bright, (V){0, 0, -.022f}), .038f, .028f, 6,
+             g->p.lanterns == EVERY_DOOR ? 0xffec9a : 0x89ffe5);
+        V outside = addV(tip, (V){sign * .47f, .127f, -.044f});
+        V back = addV(tip, (V){sign * .231f, -.207f, .216f});
+        tri(tip, outside, back,
+            g->p.skyInk == 1   ? 0xcd4977
+            : g->p.skyInk == 2 ? 0x48b453
+                               : 0x199385);
+        tri(tip, back, addV(tip, (V){sign * .411f, -.266f, .166f}),
+            g->p.skyInk == 1 ? 0xffafab : 0x9ed944);
+        hand(sleeves, &stick, i, false, -1);
     }
 }
 void firstArms(const Game *g) {
     if (g->p.riding || (g->wild.progress && g->wild.subject >= 0))
         return;
     Pose p = visorPose(g);
-    bool sailing=g->gait.gliding && !p.guard && !p.attacking;
+    bool sailing = p.wing > 0 && (!p.weapon || p.fold >= .764f);
     if (!p.guard && !p.weapon && !sailing)
         return;
     Rig body;
@@ -242,7 +260,8 @@ void firstArms(const Game *g) {
         V origin = addV(pt, (V){i ? -.285f : .285f, -.677f, -.094f});
         rootJoint(body.pose + PALM_L + i, origin, 0, 1);
     }
-    if(!sailing)dressHands(&body, &p, improved(&g->p, p.weapon));
+    if (!sailing)
+        dressHands(&body, &p, improved(&g->p, p.weapon));
 
     Rig sleeves;
     const Pattern *s = design(g->p.outfit);
@@ -259,8 +278,8 @@ void firstArms(const Game *g) {
                              s ? s->fire : 0x87fff3,
                              0xb55430};
     paintRig(&sleeves, palette, COUNT(palette));
-    if(sailing){
-        wingGrip(g,&sleeves);
+    if (sailing) {
+        wingGrip(g, &sleeves);
         return;
     }
     Color sun = gemTint(g->p.sunMark), moon = gemTint(g->p.moonMark);

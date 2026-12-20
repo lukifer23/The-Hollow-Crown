@@ -137,10 +137,10 @@ void poseArms(Joint *j, const Pose *p, float step) {
             high = s * .53f * t;
             low = -.31f;
             out = s * (.662f - .483f * t + p->soar * .74f);
-            high += p->wing*(-.411f-high);
-            low+=p->wing*(-.348f-low);
-            out+=p->wing*(s*(1.658f+p->breath*.043f)-out);
-            twist+=s*p->wing*.251f;
+            high += p->wing * (-.411f - high);
+            low += p->wing * (-.348f - low);
+            out += p->wing * (s * (1.658f + p->breath * .043f) - out);
+            twist += s * p->wing * .251f;
         } else if (p->role == SHEPHERD && k) {
             high = 0;
             low = 0;

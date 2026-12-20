@@ -1,22 +1,35 @@
-# First Light 0.27
+# First Light 0.28
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The 0.1 interactive preview is installed at /home/player/hollow-crown-preview on the development unit. The earlier preview is in hollow-crown-preview.previous. No shared menu changes. Recheck device identity and supervisor state before doing anything, especially if a player could be using it. Never automate input into a real profile. The test runner uses a temporary journal and the packaging script embeds its generated command trace alongside the executable.
 
-Main has a tabbed journal, optional hints, fifteen trackable quests, skill training, local discovery maps, migration from versions 1 to 15 and a controller test page. Both camera modes show weapons on the same attack clock. The visor route selects first person in Settings and plays through the Sunmark checks. Character art uses a posed rig, and the road surface comes from the world survey. The village includes a fishery, a kitchen, a trading post, a forge and a cottage with a working loom, pantry and bed. The Hush Below has four rooms, two interlocking seals, independent shortcuts, maps and hidden records. Friends have a care page and nicknames. A hatching sequence leads to travel or bell healing. Two roads lead to Windmere and Bellwater. Ama in Windmere introduces Rowan, a rideable sunhart and a replayable mail run. Ivi's field guide rewards four sketches. Orla at Bellwater and Nim in the Counting House open the way to the empty crown. Both puzzles and the ferry route are playable without combat. Windmere's north pass leads to Yara, the ice puzzle on Mirror Lake and Rime. The sanctuary now opens the Kite Sea. Follow the kite replay for flight, all three replies, the first fire, feather reward, both ways down and midair reloads. Character creation has seven haircuts, six faces, a close-up and continuous rotation. All fourteen residents have individual details, expressions and gestures. Use the village replay to check the forge, market, inn, spyglass and greetings. The seven hairstyles have separate meshes for play and close-ups. Talla forges the Bell maul from two sky glass and one honeycomb. Its light swing and Great Toll share two grips, a timing window and a lesson. The foundry replay covers purchase, equipment, both cameras, combat and reload. Sunsteel chains three attacks and counters after a perfect guard. The trail replay checks Sunstring from both views, all three singing road vanes, reload and the Kingfisher finish. Rank two gives a full draw one extra body hit. Sparks launch from the staff. Five quest outfits use distinct field and fitting meshes. Their stats and unlocks are in the guide. The High Watch in northeast Brindlewick has a repeatable rooftop lesson with Captain Clack. The spar route checks a timed rematch, Blades rank two, Sunwheel, slow replay and guarded sidesteps. Use tools/footwork.py wheel or reverse to inspect the feet. The Tin Parade at the east drum unlocks after four feathers. Its three acts earn a shield that reflects live shots on a perfect guard. Use ROUTE=parade for a recorded playthrough. Six rank-one Sunmarks fit two interchangeable slots. The inscribe route earns all six, exercises them, cooks and reloads. Pack previews, move guide and input timings are covered in TRAVELERS_GUIDE and ARCHITECTURE.
+## Current build
 
-The weave route trains Magic to rank two, fights the kites in both views and reloads at 70 XP. Use tools/footwork.py weave --first and tools/moves.py cast weave to check casting. The release and head clearance checks are in tests/poses.c. Save format is 15 after Blackroot.
+Main is First Light 0.28. Format 16 loads saves from previews 1–15. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
 
-The quilt route exercises the new conversation choices, Patchwork coat, tea and continued journal. L1 + A near an actor opens stories directly. Use tools/lines.py for the fourteen hand gestures and expressions, and tools/tour.py --route quilt --out build/quilt for the alternate sunrise performances. The final test profile here has no weapons and no main story flags.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the fifteen quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
-Walk east through Bellwater to find Blackroot. The four boughs above the forest, Wick's remembered city and a persistent street map need no prior progress. Use the forest replay and tools/branches.py to see the different courses. Turn the model with Left and Right after speaking to Wick. The Drowned March itself is still ahead.
+| Where to resume | Route or tool |
+|---|---|
+| Brindlewick, track, road hound, guardian, hatchling choice and cottage | adventure |
+| Village economy, cooking, pets and garden | market, village, lamp |
+| Hush Below seals, archive and four notes | hunt, score |
+| Four field sketches, Windmere courier, Rowan and both arches | wild, ride, roads |
+| Bellwater, Counting House, White Spine and the first fire | river, snow, kite |
+| High Watch, timed rematch, training poses and Sunwheel | spar, tools/moves.py |
+| Sunmarks, first person and three Tin Parade challenges | inscribe, visor, parade |
+| Bell maul, road vanes, Sunstring and Starweave | foundry, trail, weave |
+| Fourteen residents, two stories each, Patchwork coat | quilt, tools/lines.py, tools/looks.py |
+| Blackroot, four boughs, the second fire and Wick's miniature | forest, tools/branches.py |
+| Wind lilies, safe continuation in flight and Fox's two replies | glide |
+| Upgraded Sunsteel, aerial cut, guard budget and recoil | kestrel, tools/footwork.py swoop, tests/poses.c |
 
-The glide route follows the forest route into Fox's postal quest. Check the canopy in free, the first-person grips in nearFree and the seals in reply and reply2. Continue mid-glide over Wick should return to a clear patch. Saves now call safeProfile for both pause and platform shutdown.
+For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=kestrel WIDTHS=480 ./build.sh benchmark` with an appropriate host CPU list. Separate play, menus and transitions. Benchmark logs and private profiles stay in build/. Save representative measurements in benchmarks/desktop.
 
 Next work in priority order
 
 1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Keep the launcher separate until that passes.
 2. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
-3. Improve the transition from flight to attack and follow Wick's miniature to the Drowned March. Check landscape upload latency on the device. Maintain the v1 through v15 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
+3. Refine traveler and resident details, then follow Wick's miniature to the Drowned March. Check landscape upload latency on the device. Maintain the v1 through v15 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 4. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

@@ -60,7 +60,8 @@ typedef struct {
     int hp, wind, wait, flash, pulse;
     float yaw, walk, speed, aim, travel;
     int state, memory, replan, stun, wave, hitWave, attacks;
-    Point last, path;
+    Point last, path, shove;
+    int stagger;
     int toy, move, drive, windLength;
     // The victory and rewards are immediate. Only the image remains.
     int fading;
@@ -94,6 +95,7 @@ enum {
     SUNSTRING,
     SUNWHEEL,
     STARWEAVE,
+    KESTREL,
     FORMS
 };
 enum {
@@ -112,6 +114,13 @@ typedef struct {
     RayEnd end[LINKS];
     int count, power;
 } StarPath;
+enum { DIVE_LAND = 16, DIVE_RECOVER = 26, DIVE_COST = 18, CREST_BONUS = 9 };
+typedef struct {
+    float start, lift;
+    bool crest;
+} Dive;
+float diveHeight(Dive d, float tick);
+float diveReach(float tick);
 enum { WHEEL_COST = 32, WHEEL_LAND = 35 };
 #define WHEEL_EDGE 1.02f
 enum { NOCKED = 16, TAUT = 37, STRING_POWER = TAUT - NOCKED, STRING_EXTRA = 8 };
@@ -129,6 +138,7 @@ typedef struct {
     bool poised, released, clearNote;
     Point bell;
     StarPath stars;
+    Dive dive;
     int queued, buffer, counter, slip;
     unsigned struck;
 } Sequence;

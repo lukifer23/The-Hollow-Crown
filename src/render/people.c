@@ -265,7 +265,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     } else if (g->page == ROOT_RUN) {
         const LeafRun *r = &g->leaf;
         float t = r->tick * DT, k = r->lean, hop = r->lift;
-        float slope = branchAt(r->door,r->tick/(float)rideLength(g->opt.mode)).slope;
+        float slope = branchAt(r->door, r->tick / (float)rideLength(g->opt.mode)).slope;
         float settle = sinf(PI * r->landing / 14);
         p = (Pose){.role = -1,
                    .surfing = true,
@@ -293,22 +293,19 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     } else if (g->y > 0) {
         p.airborne = true;
         p.stride = 0;
-        p.vertical = g->vy;
-        p.lean = .079f - .039f * g->vy;
+        p.vertical = clamp(g->vy, -8, 10.3f);
+        p.lean = .079f - .039f * p.vertical;
         p.soar = sinf(PI * g->gait.updraft / 27.f);
         p.roll -= p.soar * .24f;
         p.turn += p.soar * .39f;
         p.nod -= p.soar * .16f;
-        if(g->gait.spread>0 && !p.guard && !p.attacking && !drawing(g)){
-            float u = g->gait.spread;
-            p.wing=u*u*(3-2*u);
-            p.weapon=0;
-            p.roll -= g->gait.bank*.457f*p.wing;
-            p.lean+=p.wing*(.403f+.03f*sinf(4.65f*p.elapsed));
-            p.nod-=p.wing*.151f;
-            p.turnSpeed*=.33f;
-            p.drape.z+=p.wing*.92f;
-            p.drape.x+=g->gait.bank*.479f;
+        if (p.wing > 0) {
+            p.roll -= g->gait.bank * .457f * p.wing;
+            p.lean += p.wing * (.403f + .03f * sinf(4.65f * p.elapsed));
+            p.nod -= p.wing * .151f;
+            p.turnSpeed *= .33f;
+            p.drape.z += p.wing * .92f;
+            p.drape.x += g->gait.bank * .479f;
         }
     }
     if (!p.seated && !p.skating && !p.airborne && !p.surfing && !fittingRoom(g) && g->page != MOVES)
@@ -377,9 +374,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             limb(palm, rein, .016f, .022f, 4, 0x58303b);
         }
     }
-    if(p.wing>.001f)
-        leafMantle(&r,&p,&g->p);
-    if (p.weapon || p.guard)
+    if (p.wing > .001f)
+        leafMantle(&r, &p, &g->p);
+    if ((p.weapon && !(p.wing > 0 && p.fold >= 1)) || p.guard)
         dressHands(&r, &p, improved(&g->p, p.weapon));
 }
 

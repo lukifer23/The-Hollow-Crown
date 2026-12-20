@@ -153,6 +153,21 @@ static void hudPlay(Game *g) {
         rect(22 + 4 * NOTE_OPEN, 138, 4 * (NOTE_CLOSE - NOTE_OPEN + 1), 8, note ? TEAL : 0x389bff,
              255);
         rect(22 + 4 * (int)fminf(age, 34), 135, 5, 14, GOLD, 255);
+    } else if (g->attack && g->fight.action.form == KESTREL) {
+        bool crest = g->fight.action.dive.crest;
+        rect(14, 105, 156, 32, INK, 221);
+        label(21, 108, 0, crest ? TEAL : GOLD, "%s", crest ? "Kestrel   +9" : "Kestrel");
+    } else if (g->opt.guide && canDive(g) && !g->notice) {
+        bool ready = g->energy >= DIVE_COST, crest = ready && atCrest(g);
+        rect(14, 105, 163, 32, crest ? 0x12615c : INK, 225);
+        label(23, 108, 0,
+              crest   ? TEAL
+              : ready ? GOLD
+                      : CREAM,
+              "%s",
+              crest   ? "X   Kestrel +"
+              : ready ? "X   Kestrel"
+                      : "18 stamina");
     } else if (!p.riding && !g->shield && g->fight.action.slip) {
         rect(14, 105, 126, 32, INK, 225);
         label(23, 108, 0, TEAL, "X   Slipcut");

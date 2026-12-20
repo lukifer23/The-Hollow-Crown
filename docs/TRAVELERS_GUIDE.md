@@ -79,6 +79,19 @@ The camera moves to the side as an enemy gets close. Your traveler still aims wh
 
 Story difficulty gives you extra time to guard. Change the difficulty or aim assistance from Start, Settings. If Ivi brings you home, your pack comes too.
 
+### Kestrel
+
+Equip **Sunsteel**. Aim toward a foe, then tap **Y** and press **X** in the air. You can practice on the road as soon as you get the sword. Try it in **Pack → X → Kestrel** and slow it down with Y.
+
+* The dive costs 18 stamina. It carries you almost two meters on open ground, then cuts across the space in front of you. A wall stops the step. The blade does its usual damage plus 10.
+* Watch for **X   Kestrel +** at the top of the jump. A cut started there earns another 9 damage. Blue feathers mark the landing. Smaller foes stumble back. Guard or roll once the sweep finishes.
+* If Wick has lent you his Leafwing, hold **Y** to glide and tap **X** while you have room below you. The handles fold into the sword grip. A high glide gives you the stronger cut, too.
+* With less than 18 stamina you can still make a normal sword cut. Let go of sprint on the way into a fight to give the green bar time to refill.
+
+![Upgraded Sunsteel in hand](shots/noon.png)
+
+[Watch Kestrel at full speed](shots/kestrel.mp4)
+
 ### Looking down the bowstring
 
 Open **Start → Settings → View**. Choose **First person** and press B twice. Look for two blue-green lines around the opponent your weapon will turn toward. Gold lines mean you need one more step for that weapon. If a shield symbol appears near the edge, an enemy outside your view is winding up. Guard or move clear.

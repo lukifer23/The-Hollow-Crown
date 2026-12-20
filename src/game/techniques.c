@@ -15,6 +15,7 @@ const Technique forms[FORMS] = {
     [GREAT_TOLL] = {"Great Toll", 60, 34, 45, 21},
     [SUNWHEEL] = {"Sunwheel", 44, 11, 27, 10},
     [STARWEAVE] = {"Starweave", 56, WEAVE_CAST, WEAVE_LAST, 12},
+    [KESTREL] = {"Kestrel", 40, DIVE_LAND, DIVE_LAND + 5, 10},
     [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 18},
 };
 int formWeapon(int f) {
@@ -69,7 +70,7 @@ static void faceTarget(Game *g, int id, bool first) {
     float delta = remainderf(target - g->face, 2 * PI);
     // Turn during anticipation. Once the blade is moving, don't snap to
     // another target even when the initial target has fallen.
-    float limit = first ? .84f : .54f;
+    float limit = g->fight.action.form == KESTREL ? .235f : first ? .84f : .54f;
     g->face = remainderf(g->face + clamp(delta, -limit, limit), 2 * PI);
 }
 
@@ -114,7 +115,8 @@ static void sweep(Game *g, int age) {
     const Technique *move = forms + a->form;
     float forward = cosf(g->face), side = sinf(g->face);
     float t = (float)(age - move->contact) / (move->through - move->contact);
-    float angle = a->form == SUNWHEEL     ? WHEEL_EDGE + wheelSpin(age)
+    float angle = a->form == KESTREL      ? 1.18f - 2.31f * t
+                  : a->form == SUNWHEEL   ? WHEEL_EDGE + wheelSpin(age)
                   : a->form == SWING_BELL ? swingAngle(age)
                                           : (1 - 2 * t) * (a->form == SWEEP_OUT    ? 1.07f
                                                            : a->form == SWEEP_BACK ? -1.07f
@@ -131,15 +133,22 @@ static void sweep(Game *g, int age) {
             continue;
         Enemy *e = &g->enemy[i];
         float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz);
-        if (d > radius)
+        if (d > radius || g->y > (encounters[i].kind == WARDEN || i == ROOK ? 2.02f : 1.2f))
             continue;
         float bearing = atan2f(dx * forward - dz * side, dx * side + dz * forward);
         if (!inArc(angle, extent, d, bearing) || !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
         a->struck |= 1u << i;
-        strike(g, i, id, damage(g, id) + move->bonus);
-        if (e->hp > 0 && (a->form == SUNFALL || a->form == RIPOSTE) &&
+        bool crest = a->form == KESTREL && a->dive.crest;
+        strike(g, i, id, damage(g, id) + move->bonus + (crest ? CREST_BONUS : 0));
+        if (e->hp > 0 && (a->form == SUNFALL || a->form == RIPOSTE || crest) &&
             encounters[i].kind != WARDEN && i != ROOK) {
+            if (i != CAPTAIN) {
+                // A solid hit carries a little momentum after the edge passes.
+                float j = (crest ? .688f : .348f) / fmaxf(.01f, d);
+                e->shove = (Point){dx * j, dz * j};
+                e->stagger = 10;
+            }
             e->stun = (int)fmaxf(e->stun, 24);
             e->state = RECOVER;
             e->wind = 0;
@@ -161,6 +170,18 @@ static void playMove(Game *g) {
     const Technique *move = forms + a->form;
     const Weapon *w = weapon(g->attackId);
     int age = move->duration - --g->attack;
+    if (a->form == KESTREL) {
+        // Let aim help settle during the gather. Commit before the descent.
+        if (age <= 4 && g->opt.assist && assistedTarget(g, SWORD) >= 0)
+            faceTarget(g, SWORD, false);
+        if (age == DIVE_LAND - 4)
+            g->sound = WHIRL;
+        if (age == DIVE_LAND)
+            g->sound = DIVE_TOUCH;
+        if (age >= move->contact && age <= move->through && !g->y)
+            sweep(g, age);
+        return;
+    }
     if (a->form == MEND) {
         if (age == move->contact) {
             int gain = (int)fminf(100 - g->p.hp, HEAL_AMOUNT);
@@ -220,6 +241,13 @@ static void begin(Game *g, int id, int form) {
     g->attackId = id;
     g->attack = forms[form].duration;
     g->cool = weaponDelay(&g->p, id);
+    if (form == KESTREL) {
+        a->dive = (Dive){g->y, clamp(.21f * g->vy + .45f, -.2f, 1.42f), atCrest(g)};
+        g->cool = 43;
+        g->gait.queueJump = g->gait.updraft = 0;
+        g->gait.gliding = false;
+        g->gait.folded = true;
+    }
     if (form == STARWEAVE) {
         a->stars = (StarPath){.power = damage(g, STAFF) + forms[form].bonus};
         g->cool = 67;
@@ -237,7 +265,11 @@ static void begin(Game *g, int id, int form) {
         a->window = 0;
     g->sound = id == SWORD ? SWEEP : RUSTLE;
     g->shield = g->fight.parry = 0;
-    if (form == SUNWHEEL)
+    if (form == KESTREL) {
+        if (g->opt.assist && assistedTarget(g, id) >= 0)
+            faceTarget(g, id, true);
+        g->sound = a->dive.crest ? DIVE_CALL : RUSTLE;
+    } else if (form == SUNWHEEL)
         g->sound = RUSTLE;
     else if (form != MEND)
         faceTarget(g, id, true);
@@ -335,6 +367,15 @@ void attackStep(Game *g, Cmd c) {
         }
         return;
     }
+    if (!reply && (c.hit & X) && !(c.held & L) && canDive(g)) {
+        if (g->energy >= DIVE_COST) {
+            g->energy -= DIVE_COST;
+            begin(g, SWORD, KESTREL);
+            return;
+        }
+        if (g->opt.guide)
+            note(g, "Kestrel needs 18 stamina");
+    }
     if (c.hit & actions) {
         a->queued = reply ? SWORD : binding(p, c.hit);
         a->buffer = 12;
@@ -401,7 +442,8 @@ void moveGuide(Game *g, Cmd c) {
     if (g->lesson.time >= (move->duration + 33) * 3)
         g->lesson.time = 0;
     if (g->lesson.time / 3 == move->contact && old != move->contact)
-        g->sound = form == SUNWHEEL                          ? WHIRL
+        g->sound = form == KESTREL                           ? DIVE_TOUCH
+                   : form == SUNWHEEL                        ? WHIRL
                    : form == GREAT_TOLL                      ? TRUE_NOTE
                    : form == SWING_BELL                      ? WEIGHT
                    : form == MEND                            ? CHIME

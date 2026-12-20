@@ -13,44 +13,87 @@ def wing(m, bone, mark, edge, points, tip, width, axis=1):
                    light=13 if i%2 else 8)
 
 
-def sword(awakened):
-    m = Mesh("noonEdge" if awakened else "morningEdge")
+def sword(awakened, field=False):
+    m = Mesh(("noonEdge" if awakened else "morningEdge")+("Field" if field else ""))
     # Leather lacing and the little sun at the heel.
-    barrel(m,"GRIP",["GILT","AMBER","SUN_INK","HIDE","AMBER","GILT"],6,
+    barrel(m,"GRIP",["GILT","AMBER","SUN_INK","HIDE","AMBER","GILT"],5,
            (-.246,.018,.018,0),(-.204,.068,.068,0),(-.163,.039,.039,0),
            (-.128,.035,.035,0),(.096,.035,.035,0),(.12,.074,.055,0),(.188,.086,.046,0))
-    for z in (-.116,-.072,.062):
-        m.stem("GRIP","WRAP",(0,0,z),(0,0,z+.016),.038,.038,6)
-    # Blade flares into a leaf, a dark line under the catching edge.
-    sections=[(.16,.08,.036),(.276,.093,.033),(.408,.067,.031),
-              (.95,.082,.027),(1.073,.068,.022),(1.293,0,0)]
-    rings=[]
-    for z,x,y in sections:
-        rings.append([(0,y,z),(.786*x,.41*y,z),(x,0,z),(.786*x,-.41*y,z),
-                      (0,-y,z),(-.786*x,-.41*y,z),(-x,0,z),(-.786*x,.41*y,z)])
-    metals = ("FACE","WHITE","SHINE","BLUED","FACE","WHITE","SHINE","BLUED")
+    # Exposed heel wrap. The rest is inside the closed fingers.
+    barrel(m,"GRIP","WRAP",5,(-.126,.037,.037,0),(-.101,.037,.037,0),caps="")
+    # A dark fuller running down both faces, ending in the point of
+    # a brass sunrise. Cut the facets into the cross section itself.
+    sections=[(.16,.079,.038),(.327,.101,.036),(.474,.073,.03),
+              (.964,.086,.026),(1.074,.068,.021),(1.293,0,0)]
+    metals=("ENAMEL" if awakened else "BLUED","SHINE","FACE","WHITE",
+            "SHINE","BLUED","WHITE","ENAMEL")
+    half=((0,.654),(.171,.823),(.254,.981),(.757,.462),(1,0),
+          (.757,-.462),(.254,-.981),(.171,-.823))
+    if field:
+        # At an arm's length on screen the groove and its highlights
+        # share one pixel. Preserve both edge colours and the silhouette.
+        half=((0,.81),(.74,.46),(1,0),(.74,-.46))
+        metals=("ENAMEL" if awakened else "BLUED","WHITE","SHINE","FACE")
+    rings=[[(s*u*w,s*v*h,z) for s in (-1,1) for u,v in half] for z,w,h in sections]
     for a,b in zip(rings,rings[1:]):
-        for j,tint in enumerate(metals):
-            k=(j+1)%8
+        for j,tint in enumerate(metals*2):
+            k=(j+1)%len(a)
             m.poly("GRIP",tint,a[j],a[k],b[k],b[j],light=11)
+
+    def facet(s,ink,y,coords,bright=11):
+        m.poly("GRIP",ink,*[(u,s*y,z) for u,z in coords],light=bright)
+
     for s in (-1,1):
-        # One wing of the crossguard, swept away from the wrist.
+        # Swept brass quillons, blue inlay on the bevel and a pair of
+        # ivory swallow tips behind the sun. The noon blade spreads out.
+        width=.355 if awakened else .321
         wing(m,"GRIP","GILT","AMBER",
-             [(s*x,0,z) for x,z in ((.018,.101),(.21,.126),(.302,.251),(.179,.196),
-                                    (.113,.22),(.036,.29))],
-             (.135*s,0,.16),.058)
-        wing(m,"GRIP","GEMSTONE","GLINT",
-             [(0,s*.056,.08),(.092,s*.056,.173),(0,s*.049,.311),(-.092,s*.056,.173)],
-             (0,s*.069,.164),.025)
+             [(s*x,0,z) for x,z in ((.017,.076),(.198,.112),(width,.257),(.185,.203),
+                                    (.112,.249),(.034,.31))], (.145*s,0,.162),.069)
+        wing(m,"GRIP","WHITE" if awakened else "SHINE","GILT",
+             [(s*x,0,z) for x,z in ((.047,.143),(.135,.25),(.234,.326 if awakened else .242),
+                                    (.151,.171))],(.113*s,0,.204),.051)
+        for face in (() if field else (-1,1)):
+            wing(m,"GRIP","WATER" if awakened else "ENAMEL","BLUED",
+                 [(s*x,.052*face,z) for x,z in ((.094,.124),(.199,.148),(.257,.213),(.141,.172))],
+                 (s*.17,.055*face,.16),.018)
+        # The center stone has a gold seat and its own four-point glint.
+        facet(s,"SUN_INK",.079,[(0,.067),(.13,.168),(0,.355),(-.13,.168)])
+        facet(s,"GILT",.082,[(0,.077),(.121,.171),(0,.339),(-.121,.171)])
+        # Subdivide each facet around the four rays. The enamel and
+        # star share vertices, including in grazing views of the grip.
+        pole=(0,s*.117,.176)
+        corners=[(0,s*.085,.094),(.095,s*.085,.176),
+                 (0,s*.085,.302),(-.095,s*.085,.176)]
+        def between(a,b,u):
+            return tuple(x+(y-x)*u for x,y in zip(a,b))
+        for i,b in enumerate(corners):
+            a=corners[i-1]
+            if field:
+                m.poly("GRIP","GEMSTONE" if i%2 else "GLINT",a,b,pole,light=12)
+                continue
+            pa=between(pole,a,.62)
+            pb=between(pole,b,.62)
+            notch=between(pole,between(a,b,.5),.271)
+            m.poly("GRIP","GLINT",pole,pa,notch,pb,light=14)
+            colour="GEMSTONE" if i%2 else "ENAMEL"
+            m.poly("GRIP",colour,pa,a,notch,light=13)
+            m.poly("GRIP",colour,a,b,notch,light=11 if i<2 else 14)
+            m.poly("GRIP",colour,notch,b,pb,light=13)
+        # A longitudinal kite set in the fuller. Keep it bold enough to
+        # survive the 320-wide internal render.
+        h=.041
+        facet(s,"GILT",h,[(0,.306),(.043,.398),(0,.527),(-.043,.398)])
+        facet(s,"ENAMEL",h+.004,[(0,.334),(.027,.401),(0,.476),(-.027,.401)])
         if awakened:
             wing(m,"GRIP","GLINT","GILT",
-                 [(s*x,0,z) for x,z in ((.14,.173),(.215,.313),(.128,.265),(.065,.426),(.058,.202))],
-                 (.112*s,0,.241),.03)
+                 [(s*x,0,z) for x,z in ((.14,.185),(.209,.357),(.138,.291),(.073,.467),(.058,.202))],
+                 (.112*s,0,.241),.042)
             for k in range(3):
-                z=.391+.135*k
-                y=(.039-.002*k)*s
-                m.poly("GRIP","GLINT",(0,y,z-.065),(.039,y*.818,z),
-                       (0,y,z+.065),(-.039,y*.818,z),light=13)
+                z=.579+.129*k
+                h=.035-.002*k
+                facet(s,"GILT",h,[(-.04,z+.058),(0,z-.043),(.04,z+.058),(0,z+.019)],13)
+                facet(s,"WATER",h+.004,[(-.017,z+.041),(0,z-.008),(.017,z+.041),(0,z+.068)],14)
     return m
 
 
@@ -274,15 +317,17 @@ def backplate(low=False):
     for k in range(10):
         a=tau*k/10
         x,y=cos(a)*.302,sin(a)*.302
-        barrel(m,"BUCKLER","GILT",5,(.024,.01,.01,y,x),
-               (.041,.026,.026,y,x),caps="b")
+        # A low pyramidal stud has the same screen footprint as the
+        # previous capped barrel. Its open face sits inside the shield.
+        barrel(m,"BUCKLER","GILT",4,(.021,0,0,y,x),
+               (.045,.028,.028,y,x),caps="")
         def v(da,r):
             return (r*cos(a+da),r*sin(a+da),.045)
         m.poly("BUCKLER","ENAMEL",v(-.269,.23),v(0,.29),v(.269,.23),v(0,.162),light=10-k%4)
         m.poly("BUCKLER","IVORY",v(-.074,.244),v(0,.286),v(.074,.244),v(0,.189),light=12)
-    m.stem("BUCKLER","HIDE",(0,-.123,0),(0,.123,0),.036,.036,8,"bt")
+    m.stem("BUCKLER","HIDE",(0,-.123,0),(0,.123,0),.036,.036,5)
     for s in (-1,1):
-        m.stem("BUCKLER","WRAP",(0,.109*s,.004),(0,.122*s,.063),.033,.043,6,"b")
+        m.stem("BUCKLER","WRAP",(0,.109*s,.004),(0,.122*s,.063),.033,.043,4)
     return m
 
 
@@ -350,4 +395,4 @@ def maul():
 
 if __name__=="__main__":
     export("arsenal.h",[f(level) for f in (sword,bow,staff) for level in (False,True)]
-           +[river_knot(),halo(),inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul()])
+           +[sword(False,True),sword(True,True),river_knot(),halo(),inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul()])

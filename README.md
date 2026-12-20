@@ -8,11 +8,19 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.27** connects three parts of Hearthvale with the White Spine, the islands of the Kite Sea and the streets of Blackroot. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.28** connects three parts of Hearthvale with the White Spine, the islands of the Kite Sea and the streets of Blackroot. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
 [Read the traveler's guide to weapons, controls and upgrades](docs/TRAVELERS_GUIDE.md)
+
+## Kestrel
+
+Jump with Sunsteel, then tap **X** to come down in a sweep. Catch the top of your jump for an extra nine damage and a fan of blue feathers. You can dive straight out of a glide. Leave 18 stamina in the green bar.
+
+![Landing a Kestrel cut](docs/shots/kestrel.png)
+
+[See the forge, the bridge and the hound](docs/shots/kestrel.mp4) · [Kestrel timing](docs/TRAVELERS_GUIDE.md#kestrel)
 
 ## A Letter to Yesterday
 
@@ -233,7 +241,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.27 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.28 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -262,6 +270,8 @@ python3 tools/moves.py pack cut sun draw cast slip mend wheel weave guard
 python3 tools/tour.py --route weave --out build/weave
 python3 tools/tour.py --route forest --out build/forest
 python3 tools/tour.py --route glide --out build/glide
+python3 tools/tour.py --route kestrel --out build/kestrel
+python3 tools/footwork.py swoop --first --out build/swoop
 python3 tools/branches.py --width 320
 python3 tools/footwork.py weave --first --width 320
 python3 tools/footwork.py kindle --first

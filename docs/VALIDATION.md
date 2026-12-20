@@ -293,3 +293,16 @@ Peak save 0.105 ms. Median play RSS 140,808 KiB exceeds the 128 MiB target on th
 | Landscape uploads, 12 | 3.680 | 5.366 | 5.366 | 5.366 |
 
 Peak save 0.165 ms. Peak RSS 142,388 KiB. Blackroot play reached 55,967 submitted triangles and 23 calls. Hard-float ARM package passed ELF and manifest checks. No physical 0.27 execution. The last inspection found the development unit busy in 0.1.
+
+## 0.28 Kestrel
+
+[Sunsteel in motion](shots/kestrel.mp4). Native, ASan/UBSan, virtual pad, offscreen graphics, QEMU ARM headless and mixer checks passed. The fencing test varies height and bearing over 72 cases. The route deals 49 damage to a hound, reloads with 100 health, 120 XP and 27 coins. The pose sweeps initially found 2,158 first-person and 2,445 field triangles. After simplifying rivets and reducing blade facets in the field, 4,649 first-person poses peaked at 2,038 against 2,100 and 3,456 field samples plus 28 action poses peaked at 2,377 against 2,400. The standalone ARM archive passed its ELF, dependency and manifest checks.
+
+[Desktop CSV](../benchmarks/desktop/0.28-kestrel-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=kestrel WIDTHS=480 ./build.sh benchmark` on the RTX 2050, offscreen, unpaced, 480×360 to 640×480 with GPU wait. First frame in 119.08 ms. Peak save 0.100 ms. Peak RSS 142,100 KiB. Durations in ms.
+
+| Group | Median | p95 | p99 | Max |
+|---|---:|---:|---:|---:|
+| Play, 4,762 frames | 0.221 | 0.371 | 0.431 | 2.273 |
+| Menu, 457 frames | 0.203 | 0.309 | 0.376 | 0.488 |
+| Transitions, 54 frames | 0.322 | 4.982 | 7.263 | 7.263 |
+| Landscape uploads, 10 | 3.755 | 6.799 | 6.799 | 6.799 |

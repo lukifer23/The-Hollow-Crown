@@ -275,3 +275,24 @@ for name,bounds,fn,minimum in (
     n=pixels_in(glide[name],bounds,fn)
     assert n>minimum,(name,n,minimum)
 print("PASS petal, mantle past canopy, grips, lily, two postcards, envelope and dyed wings at 320")
+
+cut=capture(("morning","noon","highWing","lowWing","firstBlade","firstWind",
+             "firstCut","rise","talon","cleave","wake"),width=320,verify=True,
+            route="build/kestrel.txt",index="build/kestrel-points.txt")
+def blueSteel(r,g,b):
+    return g>128 and b>160 and b-r>89
+def goldEdge(r,g,b):
+    return r>179 and g>141 and b<109
+for name,bounds,fn,minimum in (
+        ("highWing",(166,101,324,231),goldEdge,285),
+        ("lowWing",(301,274,610,376),blueSteel,641),
+        ("firstBlade",(397,61,634,279),goldEdge,800),
+        ("firstWind",(392,62,563,197),blueSteel,750),
+        ("firstCut",(374,128,559,272),goldEdge,610),
+        ("talon",(231,126,371,301),blueSteel,742),
+        ("wake",(129,301,409,393),blueSteel,321)):
+    n=pixels_in(cut[name],bounds,fn)
+    assert n>minimum,(name,n)
+blade=lambda k:pixels_in(cut[k],(38,119,113,263),blueSteel)
+assert blade("noon")>blade("morning")+578
+print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plume at 320")
