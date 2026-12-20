@@ -6,7 +6,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.43 · Under the Boughs**
+**Preview 0.43.1 · Under the Boughs**
 
 Follow the blue cord under the cedars. As you walk, low branches fade where they would hide you. The guide tells you when Jory sets off and when he reaches the school. If you save on someone's path, they'll leave you room to step out when you return.
 
@@ -108,7 +108,7 @@ Once Wick lends you Leafwing, climb above the watchtower to the brass sun and ju
 
 The 0.31 renderer skips out-of-view river sections and scenery. The [validation results](docs/VALIDATION.md#031--terrain-visibility) include the 504 m valley's terrain checks and route measurements.
 
-**On the two configured Tekkos (0.42 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-042) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.43.1 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0431) · [Second unit](docs/VALIDATION.md#physical-030)
 
 ![Crown tile](docs/shots/crown-card.png)
 
@@ -352,7 +352,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.43 writes format 23 and loads earlier profiles through format 22. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.43.1 writes format 23 and loads earlier profiles through format 22. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

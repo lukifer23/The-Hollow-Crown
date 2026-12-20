@@ -1,6 +1,6 @@
 """Make a smaller, verified staging archive from two local ARM release archives.
 
-No device access. Only matching blocks in the previous executable are reused.
+No device access. Reuse matching executable blocks and, on request, identical replays.
 Run assemble.sh inside a fresh staging directory, never over an installation.
 """
 import argparse
@@ -64,11 +64,19 @@ def instructions(old, new):
         yield None, new[start:]
 
 
-def create(old, new):
-    result = {f"{APP}/{n}": data for n, data in new.items() if n != "crown"}
+def create(old, new, reuse=False):
+    shared = sorted(n for n, data in new.items() if reuse and n.endswith(".txt")
+                    and old.get(n) == data)
+    result = {f"{APP}/{n}": data for n, data in new.items() if n != "crown" and n not in shared}
     commands = ["#!/bin/sh", "set -eu", "test $# = 1", 'test -f "$1"',
                 'base=$(sha256sum "$1")', 'test "${base%% *}" = ' + digest(old["crown"]),
-                f"test ! -e {APP}/crown", "set -C", "{"]
+                f"test ! -e {APP}/crown", "set -C"]
+    if shared:
+        commands.append('folder=$(dirname "$1")')
+        for name in shared:
+            commands.extend([f'test -f "$folder/{name}" && test ! -L "$folder/{name}" || exit 1',
+                             f'cat "$folder/{name}" > {APP}/{name}'])
+    commands.append("{")
     for n, (offset, data) in enumerate(instructions(old["crown"], new["crown"])):
         if offset is None:
             part = f"part-{n:04d}"
@@ -89,13 +97,37 @@ def check(parts, old, new):
         for name, data in parts.items():
             (root/name).write_bytes(data)
         base = root/"base"
-        def assemble():
-            return subprocess.run(["sh", "assemble.sh", str(base)], cwd=d,
+        for name, data in old.items():
+            if name.endswith(".txt"):
+                (root/name).write_bytes(data)
+
+        def assemble(where=d):
+            return subprocess.run(["sh", "assemble.sh", str(base)], cwd=where,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         base.write_bytes(b"wrong release")
         if assemble().returncode == 0 or (root/APP/"crown").exists():
             raise ValueError("Accepted a different release")
         base.write_bytes(old["crown"])
+        shared = sorted(n for n in new if n.endswith(".txt") and f"{APP}/{n}" not in parts)
+        if shared:
+            # Reject a missing or changed re-used recording in a disposable
+            # subdirectory. The staging executable must never be runnable.
+            for contents in (None, b"damaged recording"):
+                with tempfile.TemporaryDirectory(dir=d) as trial:
+                    stage = Path(trial)
+                    (stage/APP).mkdir()
+                    for name, data in parts.items():
+                        (stage/name).write_bytes(data)
+                    copy = root/shared[0]
+                    if contents is None:
+                        copy.unlink()
+                    else:
+                        copy.write_bytes(contents)
+                    result = assemble(stage)
+                    target = stage/APP/"crown"
+                    if not result.returncode or (target.exists() and target.stat().st_mode & 0o111):
+                        raise ValueError("Accepted a missing or corrupted trace")
+                    copy.write_bytes(old[shared[0]])
         run = assemble()
         if run.returncode or any((root/APP/name).read_bytes() != data for name, data in new.items()):
             raise ValueError("Reconstruction failed")
@@ -107,9 +139,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("previous", "release", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--reuse-traces", action="store_true",
+                        help="Copy unchanged .txt files from beside the old executable")
     args = parser.parse_args()
     old, new = package(args.previous), package(args.release)
-    parts = create(old, new)
+    parts = create(old, new, args.reuse_traces)
     check(parts, old, new)
     with args.output.open("xb") as raw:
         with gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as out:
@@ -120,6 +154,9 @@ def main():
                     info.mode = 0o755 if path.endswith(".sh") else 0o644
                     archive.addfile(info, io.BytesIO(data))
     print("Verified reconstruction, base mismatch and overwrite protection")
+    if args.reuse_traces:
+        count = sum(n.endswith(".txt") and f"{APP}/{n}" not in parts for n in new)
+        print("Verified unchanged replays", count)
     print("Base", digest(old["crown"]))
     print("Next", digest(new["crown"]))
     print("Stage", digest(args.output.read_bytes()), args.output.stat().st_size, "bytes")

@@ -10,7 +10,7 @@ typedef struct {
 } CrownDraw;
 
 static struct {
-    float start, end, shoulder, offset;
+    float start, end, shoulder, offset, sideX, sideZ;
     int count;
     bool enabled;
     CrownDraw trees[16];
@@ -44,6 +44,8 @@ void beginCutaway(const Game *g) {
     cut.offset = close ? 0
                        : clamp(((x - eye.x) * cosf(yaw) - (z - eye.z) * sinf(yaw)) / fmaxf(.4f, d),
                                -.49f, .49f);
+    cut.sideX = cosf(yaw);
+    cut.sideZ = -sinf(yaw);
     cut.start = close ? .39f : clamp(d - .43f, .41f, 6.39f);
     cut.end = cut.start + (close ? .56f : 1.06f);
     cut.shoulder = surface(p->area, x, z) + h;
@@ -58,7 +60,16 @@ bool trimTree(GLuint buffer, int start, int end, Tree t, float depth, float side
     if (depth < -radius || depth - radius >= cut.end + 2.04f ||
         side > radius + .91f * cut.end + .84f)
         return false;
-    if (depth + radius < cut.start - 2.f)
+    // Discard is expensive for large crowns on a tile GPU. On both
+    // sides of the transition use a CPU decision for the entire span.
+    // Use a signed projection here: portraits and glides can be off-axis.
+    float x = (t.x - eye.x) * cut.sideX + (t.z - eye.z) * cut.sideZ;
+    float along = clamp(depth, 0, cut.end);
+    float margin = fmaxf(depth - cut.end - .61f * radius,
+                         fabsf(x - along * cut.offset) - .865f * radius - .43f);
+    if (margin >= .39f)
+        return false;
+    if (margin < -.39f || depth + radius < cut.start - 2.f)
         return true;
     if (cut.count == COUNT(cut.trees)) {
         ++stats.coverFallback;

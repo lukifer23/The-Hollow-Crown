@@ -809,3 +809,33 @@ Desktop HP RTX 2050, SDL offscreen with GPU synchronization, CPUs 0 and 2, unpac
 | postmark transition | 58 | 0.276 | 0.703 | 1.438 | 1.438 |  | | |
 
 Native Linux tests including ASan, UBSan, storage faults, audio, graphics and simulated input printed 433 PASS lines. ARM headless and sound tests under QEMU printed 160. Counts include repeated records. All 46 reference visibility frames matched. ARM package SHA-256 `59cf91c4513ce4b4954daa650dfcc6022e258d72c196dddaab066b8645971e02`. Format 23 unchanged.
+
+## Physical 0.43.1
+
+20 December · Original GA36-MB A23, 480×360. Preflight found 450,192 KiB available and 45.7 GiB free. Used the same 6,828-frame Visitors input in three supervised runs. The initial 0.43 preview passed its gameplay checks but missed more refreshes, so it stayed in staging. Replayed the installed 0.42 as a control. The revised 0.43.1 restricts the ordered mask to crowns on the edge of the sightline. Its executable SHA-256 is `d036e955e85e9df2e7b9e847e9e676d9e70c2c0520f1be8a20b306d64a038546`. Linux graphics and visibility tests also passed on the isolated 0.43.1 source.
+
+| Visitors play · 5,984 frames | Mean ms | Over 27 ms | Frames with tree mask, all phases | Most masked calls | Most masked triangles |
+|---|---:|---:|---:|---:|---:|
+| Installed 0.42 | 24.43 | 34.66% | n/a | n/a | n/a |
+| Staged 0.43 | 28.16 | 53.46% | 4,424 | 7 | 700 |
+| Staged 0.43.1 | 25.09 | 38.32% | 1,414 | 3 | 252 |
+
+The median and upper percentiles recovered. The mean still costs 0.66 ms above the control. No tree fallback occurred. The fixed run prepared 75 terrain pages, evicted 39 and held at most 36 at a time. Terrain peaked at 7,087 KiB, geometry at 55,315 triangles and calls at 62. Its longest transition included 66.519 ms of saving. Each row below separates ordinary play, menus and transitions. Times are milliseconds and peak memory and save values cover the whole run.
+
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [0.42 Visitors](../benchmarks/tekko/0.42-visitors-recheck-480.csv.gz) play | 5,984 | 18.249 | 36.335 | 37.123 | 55.650 | 2753.18 | 35,888 | 12.590 |
+| visitors-recheck menu | 747 | 18.329 | 36.385 | 37.180 | 45.914 |  | | |
+| visitors-recheck transition | 96 | 19.195 | 44.752 | 53.773 | 53.773 |  | | |
+| [0.43 Visitors](../benchmarks/tekko/0.43-visitors-480.csv.gz) play | 5,984 | 35.931 | 36.978 | 54.271 | 72.430 | 2948.48 | 37,436 | 11.994 |
+| visitors menu | 747 | 18.321 | 36.387 | 37.149 | 42.899 |  | | |
+| visitors transition | 96 | 23.598 | 50.593 | 53.374 | 53.374 |  | | |
+| [0.43.1 Visitors](../benchmarks/tekko/0.43.1-visitors-480.csv.gz) play | 5,984 | 18.270 | 36.348 | 37.142 | 40.585 | 2774.54 | 35,812 | 66.519 |
+| visitors menu | 747 | 18.304 | 36.366 | 37.217 | 72.140 |  | | |
+| visitors transition | 96 | 19.204 | 51.534 | 75.161 | 75.161 |  | | |
+| [0.43.1 Postmark](../benchmarks/tekko/0.43.1-postmark-480.csv.gz) play | 5,406 | 18.176 | 36.258 | 36.958 | 51.923 | 2754.59 | 36,116 | 34.783 |
+| postmark menu | 390 | 18.194 | 36.293 | 37.109 | 37.178 |  | | |
+| postmark transition | 58 | 18.648 | 53.533 | 54.606 | 54.606 |  | | |
+
+The standard staging file for 0.43 was 2,721,639 bytes. For 0.43.1 the new option reused all 30 recordings and transferred 574,808 bytes. Local reconstruction also failed safely with a wrong executable, a missing or corrupt recording and existing output. The 0.42 game and verified save copy remain in the two `.pre-0431` locations. Postmark on installed 0.43.1 tried both drawings and reloaded the second choice with 34 coins and 105 XP. All four runs used disposable profiles. Verified the live app manifest, launcher script and running menu, removed the test files, synced and closed USB. These measurements used scripted controls. Hand feel and speaker balance still need a person.
