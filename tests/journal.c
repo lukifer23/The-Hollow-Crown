@@ -129,6 +129,14 @@ void journalChecks(void) {
     assert(waypoint(&g, &point) && point.x == sites[TOWER].x);
     for (int j = 0; j < nlandmarks; j++) {
         Landmark l = landmarks[j];
+        if (l.site == LOW_CALL || l.site == HIGH_CALL) {
+            Save sky = {.area = FIELD, .hp = 100, .sail = HEARD_KID | FOUND_REEL | CUT_LOOSE};
+            assert(!l.flag && !visibleMark(&sky, j) && !discovered(&sky));
+            sky.sail = SKY_BITS;
+            assert(visibleMark(&sky, j) && discovered(&sky) == 2 &&
+                   mapLandmark(&sky, 1 + (l.site == HIGH_CALL)) == j);
+            continue;
+        }
         assert(l.flag && !(l.flag & (l.flag - 1)) && l.site >= 0 && l.site < SITES &&
                outside(sites[l.site].area));
         for (int k = 0; k < j; k++)

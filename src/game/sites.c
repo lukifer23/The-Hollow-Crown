@@ -236,6 +236,10 @@ const Site sites[SITES] = {
     [KIT] = {FIELD, 65, -608.6f, 0xb34532, "Kit  /  Salt runner",
              "Salt in my shoes. Salt in my ears. Mum gave me a cake for the walk and you can guess "
              "what that tasted like."},
+    [GILT_KID] = {FIELD, 316, -94, 0xffdc7b, "A cry in the grass", ""},
+    [ROPE_DRUM] = {FIELD, 286, -80, 0xffb23a, "The old kite drum", ""},
+    [LOW_CALL] = {FIELD, 300, -66, 0xfac457, "Feathers in the grass", ""},
+    [HIGH_CALL] = {FIELD, 390, -34, 0xfac457, "The high perch", ""},
     [CLOSET] = {HOME, 4.63f, .91f, 0xffce74, "Open wardrobe", ""},
     [STORY_CHAIR] = {HOME, -4.41f, -1.2075f, 0xffcb77, "Sit and read", ""},
     [BLUE_JUG] = {INN, 1.74f, -.37f, 0x52baae, "Breakfast with Marn", ""}};
@@ -267,6 +271,11 @@ int actorIndex(int site) {
 
 Site liveSite(const Game *g, int id) {
     Site s=sites[id];
+    if (g && id >= GILT_KID && id <= HIGH_CALL) {
+        unsigned bits = g->p.sail;
+        if ((id == HIGH_CALL && !(bits & WING_CALL)) || (id <= ROPE_DRUM && (bits & CUT_LOOSE)))
+            s.area = -1;
+    }
     if (g && id == STORY_CHAIR && g->p.area == HOME) {
         int spot = placedAt(&g->p, READING_CHAIR);
         if (spot) {

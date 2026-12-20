@@ -1580,3 +1580,34 @@ Unpaced SDL offscreen, 480×360, CPU list 0,2 and GPU completion included in dra
 Watch built 343 detailed cells and replaced 307. Peak 36 near and 24 scenery slots. Ground paint 4,138 KiB, terrain geometry up to 5,731 KiB. Largest near submission 250,512 bytes. Watch peaked at 45,520 triangles and 63 calls. Both Watch and Flags changed the shared paint once. Arrival back at the village bell leaves the coast resident. Bellcut triggered both directions, 22 strips and 1,398,100 bytes total. Largest strip 65,536 bytes, slowest 0.0306 ms. No frame prepared a strip alongside a cell or a scenery row. Validate driver stalls and temperature on the console separately.
 
 The 0.65 Cortex-A7 hard-float build uses EABI5, `/lib/ld-linux-armhf.so.3`, SDL2, libm and libc. QEMU ARM returned 299 PASS records, including the east pass, old saves and journey home. All 55 standalone payload checks passed. Reconstructing the update from 0.64 reused 50 identical replays and verified the new manifest, wrong-base refusal and overwrite protection. This run did not touch a console. Physical results for the new road are outstanding.
+
+## 0.66 · The Shadow Shepherd
+
+* `./build.sh test` returned 809 PASS lines across the gameplay, graphics, storage and sanitizer runs. The 0.65 fixture retained its four conversation histories, eight pass discoveries and eastern pin on the way to the kid and back through a bank reload. The two 872-byte Odyssey banks hold the pottery and rescue records together. Confirmed a 1,344-byte writer bound with all current pairs and domains present.
+* Ran 52 SDL replays covering 345,384 frames. The 4,309-frame `sail` starts from the molt, loses the loop, braces, frees the kid and crosses the saddle twice with no bell flags. The 68,210-frame Odyssey finds the drum first on Rowan, receives Len's gift, arranges it at home and reads the family story. Final count 26 adventures, six books, 1,439 XP and 146 coins.
+* Compared 198 frames across 13 routes against full geometry at matched detail. All agreed. Reviewed 640×480 captures of the warning, shadow, rescue, both roads from the air, atlas, inset, carved wings and return to Len. `ROUTE=sail ./build.sh capture` recorded a continuous 5,209-frame, 173.63-second replay with reading pauses and audio. See [the route in pictures](TRAVELERS_GUIDE.md#the-shadow-shepherd). The full recording stays local.
+
+Unpaced 480×360 offscreen on the development host, CPU list 0,2, GPU completion in draw. ARM emulation active in the background. Times in milliseconds, memory in KiB.
+
+| Route | Play frames | Median | p95 | p99 | Worst | Transition p95 / worst | Peak save | Peak RSS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Sail](../benchmarks/desktop/0.66-sail-480.csv.gz) | 3,158 | 0.245 | 0.338 | 0.482 | 2.164 | 0.570 / 2.172 | 0.102 | 162,672 |
+| [Watch](../benchmarks/desktop/0.66-watch-480.csv.gz) | 18,414 | 0.220 | 0.409 | 0.517 | 2.446 | 0.717 / 2.235 | 0.183 | 163,060 |
+
+The replay logger groups the new scripted flights under `menu`. Excluding transitions, the kid's rescue at frames 3045–3256 measured 0.169 / 0.215 / 0.243 / 0.277 ms median, p95, p99 and worst. The climb at 3532–3860 measured 0.194 / 0.260 / 0.332 / 0.664 ms. The return at 3895–4223 measured 0.208 / 0.260 / 0.313 / 2.190 ms. Both directions kept the 36-slot limit. Sail prepared 104 cells, evicted 68 and peaked at 40,999 triangles and 63 calls. Its slowest cell upload was 1.229 ms. Watch still prepared 343 cells and evicted 307 on the longer walk.
+
+QEMU ARM returned 310 PASS records. The Cortex-A7 hard-float build uses EABI5, `/lib/ld-linux-armhf.so.3`, SDL2, libm and libc. All 56 standalone payload checks passed. Reconstructing from 0.61 used 39 unchanged replays. A different base and existing output were rejected. Both package runs had identical payload manifests.
+
+## Physical 0.66
+
+The original goodluckOS GA36-MB A23 reported 506,092 KiB total and 453,504 KiB available before transfer. Confirmed the idle supervisor, 0.61 application manifest and menu hashes. Reassembled the standalone game in an isolated directory. Ran the 4,309-frame rescue there and verified 43 XP after reloading from temporary card storage. Copied and compared the production data, preserved the previous game and switched to the new verified application. The home menu and selector hashes stayed the same. See [installation and rollback](TEKKO.md#home-menu).
+
+Hardware replays at 480×360, native interface, times in ms and process high-water mark in KiB. These commands exercise game input and rendering on the device. Check physical stick feel separately.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [sail](../benchmarks/tekko/0.66-sail-480.csv.gz) play | 3,158 | 18.149 | 36.099 | 36.285 | 47.788 | 3224.09 | 43,156 | 14.120 |
+| sail menu | 1,104 | 18.150 | 36.045 | 36.249 | 37.288 |  | | |
+| sail transition | 46 | 18.358 | 36.334 | 50.552 | 50.552 |  | | |
+
+Sail averaged 51.44 frames/s across the whole trace. The 212-frame rescue averaged 51.72. The climb averaged 55.13, with 18.138 / 18.265 / 19.045 / 19.101 ms median, p95, p99 and worst. The descent averaged 49.83, with 18.165 / 36.123 / 36.295 / 37.059 ms. These are the same frame ranges as the desktop table above. The slowest transition, frame 3864, spent 43.891 ms in presentation. The slowest cell preparation took 2.300 ms and the slowest cell upload 2.182 ms. All four survey masks were present at warmup.

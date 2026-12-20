@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -82,9 +82,29 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Adventure
 
+### The Shadow Shepherd
+
+**Preview 0.66.** There’s a strip of gold as long as a sail on the old cart road. Look down. Follow the three-toed tracks into the birches. Something is crying there. Something much bigger is circling overhead.
+
+![A sailback and a tiny passenger climbing out of the birches](docs/shots/smallestPassenger.png)
+
+You can set out on your first morning, even before you meet Orrin. Listen for the whistle. If you come across an old copper drum, follow the line tied to it. Try the journey again as a courier with Rowan and see what changes when you can outrun a wingbeat.
+
+| The sound in the long grass | Hold on to that loop! |
+|---|---|
+| ![A young flint ibex with wire around its hind leg](docs/shots/snared.png) | ![A sailback diving along the kite line toward the traveler](docs/shots/wingsFalling.png) |
+
+The next time you see the west gate, it might look a bit different.
+
+![Crossing the ravine to the great west gate on a wild sailback](docs/shots/flightToWatch.png)
+
+And when you get home, find **Len**. Ask about goats. Then try whistling.
+
+[Where to start, how to hold on and how to find the perches](docs/TRAVELERS_GUIDE.md#the-shadow-shepherd) · [A story before bed](docs/TRAVELERS_GUIDE.md#a-story-before-bed)
+
 ### The Laurel Stair
 
-**Preview 0.65** opens two roads to the Citadel of the Last Watch. Start with empty pockets if you like. Follow the old road east from Brindlewick. At the stone with a laurel branch, look for tiny hoofprints on every leaf. If you catch sight of the animals that made them, stop a moment. Look up between the trees.
+Two roads lead to the Citadel of the Last Watch. Start with empty pockets if you like. Follow the old road east from Brindlewick. At the stone with a laurel branch, look for tiny hoofprints on every leaf. If you catch sight of the animals that made them, stop a moment. Look up between the trees.
 
 ![A flint ibex and the west gate as the road comes out above the pass](docs/shots/lastMist.png)
 
@@ -252,7 +272,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.61, 0.30 and 0.63)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-061) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
+**On the three configured Tekkos (0.66, 0.30 and 0.63)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-066) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -291,12 +311,13 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.65 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.66 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 25 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 26 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
+* [The Shadow Shepherd](docs/TRAVELERS_GUIDE.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.
 * [The Road That Vanished](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
 * [The Forgotten Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
 * [The Twelfth Ring](docs/TRAVELERS_GUIDE.md#the-twelfth-ring) follows a wedding post through the southern hills.
@@ -306,11 +327,13 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/walkPreview.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
-Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road. The Citadel interiors, the Vault and co-op are still on the [roadmap](docs/ROADMAP.md). See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road. [The Age of Shadows](docs/ROADMAP.md#from-the-watch-to-a-new-dawn) starts inside the fort. The Citadel interiors, the Vault and co-op are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+The [original Tekko running 0.66](docs/VALIDATION.md#physical-066) reached the first frame of the rescue in 3.22 seconds. At 480×360, walking and riding gameplay took 18.15 ms median and 36.10 ms p95. The flight up to the fort averaged 55.13 fps and the way down 49.83. Peak process memory was 42.1 MiB.
 
 The [third Tekko running 0.63](docs/VALIDATION.md#physical-063) averaged 46.58 fps through the first adventure and 43.67 fps through the chimes quest at 480×360. Both reached the first frame in under 3.3 seconds. The slowest gameplay frame took 69 ms, including 62 ms for a save. Peak process memory was 43.1 MiB.
 

@@ -118,6 +118,8 @@ void roomPanel(const Game *g) {
         } else if (!id)
             info = bay ? "An empty nook. Try a chair or a pet bed."
                        : "An empty shelf. Try a gift or a lamp.";
+        else if (id == SHEPHERD_TOY)
+            info = "Len left a tale in the reading chair.";
         else if (id == POT_LAMP)
             info = "A little copy of Old Bell's new house.";
         else if (id == READING_CHAIR)
@@ -177,12 +179,13 @@ void bedsidePanel(const Game *g) {
     }
     panel(18, 293, 604, 174);
     icon(38, 307, 27,
-         gift                    ? I_BELL
-         : t.piece == LOFT_CUPS  ? I_TEA
-         : t.piece == BRASS_WORK ? I_HAMMER
-         : t.piece == FOX_FRAME  ? I_BLOOM
-         : t.piece == TIDE_SHIP  ? I_LAMP
-                                 : I_HOME,
+         gift                      ? I_BELL
+         : t.piece == LOFT_CUPS    ? I_TEA
+         : t.piece == BRASS_WORK   ? I_HAMMER
+         : t.piece == FOX_FRAME    ? I_BLOOM
+         : t.piece == SHEPHERD_TOY ? I_UPDRAFT
+         : t.piece == TIDE_SHIP    ? I_LAMP
+                                   : I_HOME,
          GOLD);
     label(78, 302, 1, GOLD, "%s", t.title);
     label(491, 309, 0, MUTED, "Page   %d / %d", n, t.pages);

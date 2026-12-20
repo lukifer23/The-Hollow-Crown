@@ -63,6 +63,9 @@ RESTS = {"homestead": {
     "clay": 2, "wetGlaze": 2, "fired": 4, "newTenant": 3, "tooBig": 3,
     "goldenCoat": 3, "littleCup": 3, "potSupper": 3, "crumbs": 4,
     "lanternPot": 4, "watchman": 4
+}, "sail": {
+    "firstMolt": 3, "kid": 4, "goldDrum": 3, "herdSong": 5, "again": 4,
+    "highWhistle": 4, "twoPerches": 4, "perchMap": 3
 }, "watch": {
     "watchMap": 3, "splitRoad": 2, "citadelFlag": 3, "goatStone": 5,
     "gateGlass": 6, "noBolt": 5, "fiveCups": 6, "eastWall": 5, "eastPaper": 3,

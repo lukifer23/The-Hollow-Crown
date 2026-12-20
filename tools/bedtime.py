@@ -5,7 +5,8 @@ import sys
 from routines import check, unique
 
 # A story can follow a souvenir into storage. Neither depends on its socket.
-PAGES = {1: "READING_CHAIR", 2: "BRASS_WORK", 4: "FOX_FRAME", 8: "LOFT_CUPS", 16: "TIDE_SHIP"}
+PAGES = {1: "READING_CHAIR", 2: "BRASS_WORK", 4: "FOX_FRAME", 8: "LOFT_CUPS", 16: "TIDE_SHIP",
+         64: "SHEPHERD_TOY"}
 
 
 def compile_tales(book):

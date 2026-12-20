@@ -382,6 +382,21 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .lean = g->line.braking ? .183f : .072f,
                    .nod = .085f + .043f * p.breath,
                    .roll = .027f * sinf(p.elapsed * 2.65f)};
+    } else if (saddle && g->page == SKY_LIFT) {
+        SkyPose bird = skyPose(g);
+        float beat = 1 - bird.fold;
+        p = (Pose){.role = -1,
+                   .saddle = saddle,
+                   .seated = true,
+                   .speed = .76f * beat,
+                   .lift = .775f,
+                   .elapsed = p.elapsed,
+                   .breath = p.breath,
+                   .lean = .182f + beat * (.26f + .049f * sinf(bird.beat)) - .25f * bird.pitch,
+                   .look = clamp(.44f * g->wind.glance, -.64f, .64f),
+                   .turn = -.19f * bird.roll,
+                   .roll = -.316f * bird.roll,
+                   .tilt = -.29f * bird.roll};
     } else if (saddle && g->p.area == KITE_SEA) {
         const Flight *f = &g->flight;
         float rush = clamp(f->speed / 20, 0, 1);
@@ -529,8 +544,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;
             V palm = grip(&r, i);
-            V rein = p.riding && saddle ? transform(saddle, (V){.25f * j, 1.423f, .591f})
-                                        : transform(r.pose + WAIST, (V){.21f * j, .61f, .68f});
+            V rein = g->page == SKY_LIFT && saddle ? transform(saddle, (V){.29f * j, .76f, .99f})
+                     : p.riding && saddle ? transform(saddle, (V){.25f * j, 1.423f, .591f})
+                                          : transform(r.pose + WAIST, (V){.21f * j, .61f, .68f});
             limb(palm, rein, .016f, .022f, 4, 0x58303b);
         }
     }

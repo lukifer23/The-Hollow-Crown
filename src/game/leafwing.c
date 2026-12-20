@@ -40,7 +40,10 @@ Save safeProfile(const Game *g) {
     if (g->page == DRESSING)
         restoreAppearance(&p, g->previous);
     p.followFlag = flagIndex(g) + 1;
-    if (g->gait.over) {
+    if (g->page == SKY_LIFT && g->wind.voyage != SKY_RESCUE) {
+        p.x = g->wind.origin.x;
+        p.z = g->wind.origin.z;
+    } else if (g->gait.over) {
         p.x = g->gait.lastGround.x;
         p.z = g->gait.lastGround.z;
     }

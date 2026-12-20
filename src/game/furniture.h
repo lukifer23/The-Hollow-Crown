@@ -18,7 +18,8 @@ enum Furniture {
     WRITING_DESK = 13,
     SADDLERY = 14,
     POT_LAMP = 15,
-    FURNITURE_IDS = 16
+    SHEPHERD_TOY = 16,
+    FURNITURE_IDS = 17
 };
 enum {
     SILL_FIRST = 1,
@@ -31,7 +32,8 @@ enum {
     BAY_LAST = 14,
     PUT_AWAY = 255
 };
-enum { SIX_CHAIRS = 1, BEDTIME_BITS = 31 };
+// Bit 32 and disk tag 0x60010 remain reserved by the forward-reader tests.
+enum { SIX_CHAIRS = 1, FIRST_BOOK = 31, NINTH_TALE = 64, BEDTIME_BITS = FIRST_BOOK | NINTH_TALE };
 typedef struct {
     int story, leaf, turn;
 } Reader;

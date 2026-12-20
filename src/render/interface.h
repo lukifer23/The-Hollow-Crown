@@ -97,6 +97,8 @@ void sluicePanel(Game *g);
 void recitalPanel(Game *g);
 void drawShop(Game *g);
 void loomPanel(Game *g);
+void skyRoadLine(int (*x)(float), int (*y)(float));
+void herdPanel(const Game *g);
 void potteryPanel(const Game *g);
 void bedsidePanel(const Game *g);
 void roomPanel(const Game *g);

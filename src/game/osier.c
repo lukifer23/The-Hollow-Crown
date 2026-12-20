@@ -41,7 +41,7 @@ static int riverShelf(const Save *p) {
 }
 int journalCount(const Save *p) {
     return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p) +
-           (p->line != 0) + (p->lamps != 0) + potKnown(p);
+           (p->line != 0) + (p->lamps != 0) + potKnown(p) + sailKnown(p);
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
@@ -73,7 +73,12 @@ int journalId(const Save *p,int row) {
             return Q_TERN;
         ++n;
     }
-    return row == n && potKnown(p) ? Q_POTS : -1;
+    if (potKnown(p)) {
+        if (row == n)
+            return Q_POTS;
+        ++n;
+    }
+    return row == n && sailKnown(p) ? Q_WINGS : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
@@ -103,6 +108,9 @@ const char *loosePage(const Save *p) {
             if (!potKnown(p))
                 return "A wet scrap of paper. 'West of Saltwake my teapot walked away sideways. I "
                        "was still drinking out of it.'";
+            if (!sailKnown(p))
+                return "The corner of a map. 'East past the charcoal hollow. Three toes, big as my "
+                       "boot. I heard a kid bleating in the birches.'";
             return NULL;
         }
         if (schoolKnown(p))

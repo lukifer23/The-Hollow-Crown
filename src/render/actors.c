@@ -341,9 +341,15 @@ void scene(Game *g) {
         portrait = true;
         fishingScene(g);
     }
+    if (g->page == WIND_TALE || g->page == SKY_LIFT) {
+        portrait = true;
+        wingCamera(g);
+    }
     viewSin = sinf(yaw);
     viewCos = cosf(yaw);
     if (a==FIELD) {
+        if (p.x > 221 && p.x < 450 && p.z > -191 && p.z < 25)
+            shepherdHollow(g);
         copperLine(g);
         if (eye.z < -365)
             saltAir(g);
@@ -385,6 +391,8 @@ void scene(Game *g) {
                   g->fight.action.dive.crest);
     stats.actors += showPlayer ? 1 + mounted : 0;
     for (int i = 0; i < SITES; i++) {
+        if (i >= GILT_KID && i <= HIGH_CALL)
+            continue;
         Site b = liveSite(g,i);
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;

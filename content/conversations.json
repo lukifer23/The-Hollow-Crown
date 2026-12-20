@@ -378,6 +378,35 @@
           "ask": "Can I keep the wool dry?",
           "reply": "Turn it inside out in a shower. That's what I'd tell the sheep if I could get them inside out.",
           "again": "A little rain won't hurt. I've seen Bran come out of a puddle looking like a pot of jam."
+        },
+        {
+          "slot": 4,
+          "key": "LEN_SCALE",
+          "when": "SEEN_MOLT",
+          "after": [],
+          "ask": "Do dragons steal goats?",
+          "reply": "I used to think so. Then one brought me back my brindled ewe. Set her down like a teacup. I'd been out all night with a pitchfork.",
+          "again": "I put the pitchfork away. I don't think she saw it. I do hope she didn't."
+        },
+        {
+          "slot": 5,
+          "key": "LEN_CALL",
+          "when": "KNOWS_CALL",
+          "after": [],
+          "ask": "Listen. Do you know this whistle?",
+          "reply": "Mind where you whistle that! My gran carved a sailback with moving wings. Take it. There's a story underneath, for your reading chair.",
+          "again": "I broke the left wing when I was six. Gran let me mend it myself. Still goes a little faster than the right."
+        },
+        {
+          "slot": 6,
+          "key": "LEN_BOOTS",
+          "when": "READ_NINTH",
+          "after": [
+            "LEN_CALL"
+          ],
+          "ask": "Was it you with the wet boots?",
+          "reply": "My brother. I was the one in the trough. He never could walk past anything that needed a blanket.",
+          "again": "He kept those boots. A bit of the sky in the toes, he used to say. I reckon it was mostly mud."
         }
       ]
     },
@@ -432,6 +461,15 @@
           "ask": "What good's a door without a bolt?",
           "reply": "For letting people in? My sister used to leave our latch up till I came home. Even after she knew I had a key.",
           "again": "You can tell me how many guards stood on that wall. I'd like to know how many people slept behind it."
+        },
+        {
+          "slot": 6,
+          "key": "FEN_KITE",
+          "when": "KNOWS_CALL",
+          "after": [],
+          "ask": "Who set that wire in the pass?",
+          "reply": "That drum hauled a paper kite over the wall. A lookout could tie a warning to the tail. Whoever went home last forgot to wind it in.",
+          "again": "There's a line on the duty card. 'Look for feet before winding.' Little drawing of a goat."
         }
       ]
     },
@@ -568,6 +606,15 @@
           "ask": "Rime's back on the post route.",
           "reply": "Two bells on the harness for a headwind. One for a landing. I can tell who's coming with my back to the mountain.",
           "again": "There's a third note now. Something singing along with the harness. Did you leave a letter in the saddle?"
+        },
+        {
+          "slot": 3,
+          "key": "YARA_MOLT",
+          "when": "SEEN_MOLT",
+          "after": [],
+          "ask": "Can you sew a sailback skin?",
+          "reply": "Easier to sew a fried egg. My uncle made a cape from one. There he stood in the first rain with a nice dry line down each shoulder.",
+          "again": "A wing only stays strong while it grows. Hold the skin up to a lamp. See the tiny rivers where it grew?"
         }
       ]
     },
@@ -654,6 +701,15 @@
           "ask": "I heard a mountain sing back.",
           "reply": "You heard the space between two breaths. My mother waited a whole winter for the next one before we flew over that ridge.",
           "again": "Never land on a slope that moves while you watch it. Even if that's where you left your breakfast."
+        },
+        {
+          "slot": 3,
+          "key": "RIME_HERD",
+          "when": "KNOWS_CALL",
+          "after": [],
+          "ask": "Do you take goats flying too?",
+          "reply": "The shepherd makes ten short trips. I would take the mountain up with them still on it. Saves counting.",
+          "again": "Yes. All right. I did miss one once. A brown one standing on a brown rock."
         }
       ]
     },

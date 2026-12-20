@@ -8,7 +8,7 @@ int questIcon(int id) {
     static const int symbols[] = {I_BELL,   I_LAMP,    I_BOOK,   I_SHIELD, I_LEAF, I_PAW,    I_SUN,
                                   I_CROWN,  I_SPARK,   I_SHIELD, I_BOOK,   I_BOW,  I_PEOPLE, I_LEAF,
                                   I_BLOOM,  I_COMPASS, I_BOOK,   I_LAMP,   I_SUN,  I_BLOOM,  I_PAW,
-                                  I_PEOPLE, I_LAMP,    I_SPARK,  I_TEA};
+                                  I_PEOPLE, I_LAMP,    I_SPARK,  I_TEA,    I_PAW};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -19,7 +19,8 @@ const char *questRegion(int id) {
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
         "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox",
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
-        "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools"};
+        "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
+        "Laurel Stair"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -103,6 +104,13 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_WINGS) {
+        milestones((Entry[]){{"Kid", p->sail & HEARD_KID},
+                             {"Drum", p->sail & FOUND_REEL},
+                             {"Free", p->sail & CUT_LOOSE},
+                             {"Call", p->sail & WING_CALL}});
+        label(55, 366, 0, MUTED, "%s    /    Y   Read a hint",
+              done ? "Sailback passage" : "A wild dragon in the pass");
     } else if (g->row == Q_POTS) {
         milestones((Entry[]){{"Crab", sketched(p, KETTLE_CRAB)},
                              {"Mug", p->borrowers & POT_TAPPED},
@@ -321,15 +329,31 @@ static void townBook(const Game *g) {
     label(-320,421,0,CREAM,"Up / Down   Choose      A   Find      B   Map");
 }
 
+// The Found Places list can now lead outside the Brindlewick inset.
+// Always reproject the pins and the player's arrow along with the map.
+static int ledgeX(float x) {
+    return 201 + (int)roundf((x - 345) * 1.875f);
+}
+static int ledgeY(float z) {
+    return 240 - (int)roundf((z + 52) * 1.875f);
+}
 static void valleyMap(Game *g) {
     const Save *p = &g->p;
     panel(17, 16, 606, 448);
     int area = chartArea(p);
-    label(41, 33, 1, GOLD, "%s", area == FIELD ? "Brindlewick" : places[area].name);
     int total = discovered(p), selected = mapLandmark(p, g->row);
+    bool pass = selected >= 0 &&
+                (landmarks[selected].site == HIGH_CALL || landmarks[selected].site == LOW_CALL);
+    label(41, 33, 1, GOLD, "%s",
+          pass            ? "Laurel Stair"
+          : area == FIELD ? "Brindlewick"
+                          : places[area].name);
     label(370, 40, 0, TEAL, "%d / %d places found", total, chartSize(area));
     rect(36, 75, 330, 330, 0x283e45, 255);
-    if (area == FIELD) {
+    if (pass) {
+        atlasWindow(36, 75, 330, 257, 36, 176);
+        skyRoadLine(ledgeX, ledgeY);
+    } else if (area == FIELD) {
         // This inset and the four waypoint scales use one survey.
         float half = 165 / 2.55f;
         atlasWindow(36, 75, 330, -half, 25 + half, 2 * half);
@@ -338,7 +362,7 @@ static void valleyMap(Game *g) {
             int w = (int)sqrtf(59 * 59 - y * y);
             rect(mx(-w), my(y + 25) - 1, 2 * (mx(w) - mx(0)) + 1, 3, 0x41665b, 255);
         }
-    for (int j = 0; j < grove(area)->count; j += 3) {
+    for (int j = 0; !pass && j < grove(area)->count; j += 3) {
         Tree t = grove(area)->trees[j];
         if (t.kind == 4 || dist(t.x, t.z - 25) > 58)
             continue;
@@ -362,8 +386,9 @@ static void valleyMap(Game *g) {
     if (area == FIELD) {
         for (int k = 0; k < MAP_FLAGS; k++) {
             MapFlag m = p->flagsOnMap[k];
-            if (m.set && mx(m.x) >= 41 && mx(m.x) < 344 && my(m.z) >= 94 && my(m.z) < 399)
-                flagSymbol(k, mx(m.x), my(m.z), 8);
+            int x = pass ? ledgeX(m.x) : mx(m.x), y = pass ? ledgeY(m.z) : my(m.z);
+            if (m.set && x >= 41 && x < 344 && y >= 94 && y < 399)
+                flagSymbol(k, x, y, 8);
         }
         rect(41, 81, 23, 25, INK, 218);
     } else if (area == WINDMERE) {
@@ -422,13 +447,16 @@ static void valleyMap(Game *g) {
     for (int i = 0; i < nlandmarks; i++)
         if (visibleMark(p, i)) {
             const Site *site = sites+landmarks[i].site;
+            if (pass || !landmarks[i].flag)
+                continue;
             int x = mx(site->x), y = my(site->z);
             rect(x - 4, y - 4, 9, 9, INK, 255);
             rect(x - 2, y - 2, 5, 5, GOLD, 255);
         }
     label(47, 82, 0, CREAM, "N");
-    if (outside(p->area) && (p->area!=FIELD || dist(p->x,p->z-25)<61)) {
-        int x = mx(p->x), y = my(p->z);
+    if (outside(p->area) && (p->area != FIELD || (pass ? dist(p->x - 345, p->z + 52) < 78
+                                                       : dist(p->x, p->z - 25) < 61))) {
+        int x = pass ? ledgeX(p->x) : mx(p->x), y = pass ? ledgeY(p->z) : my(p->z);
         for (int i = 0; i <= 13; i++)
             rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
         rect(x - 5, y - 5, 11, 11, INK, 255);
@@ -437,7 +465,10 @@ static void valleyMap(Game *g) {
     if (selected >= 0) {
         const Landmark *l = landmarks + selected;
         const Site *s = sites+l->site;
-        icon(mx(s->x) - 14, my(s->z) - 26, 28, I_PIN, GOLD);
+        if (pass)
+            icon(ledgeX(s->x) - 14, ledgeY(s->z) - 34, 28, I_PIN, GOLD);
+        else
+            icon(mx(s->x) - 14, my(s->z) - 26, 28, I_PIN, GOLD);
         label(383, 96, 0, GOLD, "%s", l->name);
         paragraph(l->description, 383, 149, 215, CREAM);
     } else {

@@ -73,7 +73,8 @@ bool valid(const Save *p) {
         return false;
     if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
         return false;
-    if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p))
+    if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
+        !validWind(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -152,12 +153,14 @@ enum {
     TERN_RUN = 0x20003,
     TEA_PAIR = 0x20004,
     BORROWERS = 0x20005,
+    WIND_RECORD = 0x20007, // 0x20006 remains reserved by the future-data test
     REACH_RECORD = 0x30001,
     PASS_RECORD = 0x30003, // 0x30002 is reserved by the future-data fixture
     FLAG_BASE = 0x40001,
     FLAG_ACTIVE = 0x40010,
     NEW_SEAM = 0x50001,
     ROOM_BASE = 0x60000,
+    ROOM_GAP = 0x60010, // reserved by the forward-reader fixture
     BEDTIME_RECORD = 0x60040,
     SALT_SKETCH = 0x70001,
     TAILORING = 0x80001,
@@ -192,15 +195,15 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    // Five story, two regional, one active flag, extra seam, book,
+    // Six story, two regional, one active flag, extra seam, book,
     // sketch and tailoring. Furniture index zero means no object.
-    TAGGED = 5 + 2 + 1 + 1 + 1 + 1 + 1,
+    TAGGED = 6 + 2 + 1 + 1 + 1 + 1 + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
 #undef ONE
-_Static_assert(ROOM_BASE + FURNITURE_IDS <= BEDTIME_RECORD,
+_Static_assert(ROOM_BASE + FURNITURE_IDS < BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,
@@ -326,7 +329,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.room.read = value;
                 continue;
             }
-            if (tag > ROOM_BASE && tag < ROOM_BASE + FURNITURE_IDS) {
+            if (tag == ROOM_GAP)
+                return -2;
+            if (tag > ROOM_BASE && tag <= ROOM_BASE + FURNITURE_IDS) {
                 // A future piece, place, orientation or record flag must
                 // block older writers. Corrupt combinations fail validLayout.
                 int place = value & 255;
@@ -334,7 +339,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     return -2;
                 if (!place)
                     return -1;
-                r->p.room.item[tag - ROOM_BASE] = (uint16_t)value;
+                r->p.room.item[tag - ROOM_BASE - (tag > ROOM_GAP)] = (uint16_t)value;
                 continue;
             }
             if (tag == NEW_SEAM) {
@@ -372,6 +377,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     return -2;
                 hasCoast = true;
                 r->p.shore = value;
+                continue;
+            }
+            if (tag == WIND_RECORD) {
+                if (value & ~SKY_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.sail = value;
                 continue;
             }
             if (tag == BORROWERS) {
@@ -468,6 +481,10 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         if (version < 28 && p->area == FIELD && dist(x, z - HEART_Z) > HEARTH_RADIUS)
             return -1;
+        // Preserve the earlier unknown quest fixture. The first supported
+        // use of this ID has a permanent lead when the bank is written.
+        if (p->tracked == Q_WINGS && !sailKnown(p))
+            return -2;
         if (hasCoast != coastRecord(p) || hasPass != passRecord(p))
             return -1;
         if (!recoverPosition(p) || !valid(p))
@@ -602,6 +619,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, BORROWERS);
             put(&b, val->p.borrowers);
         }
+        if (val->p.sail) {
+            put(&b, WIND_RECORD);
+            put(&b, val->p.sail);
+        }
         if (coastRecord(&val->p)) {
             put(&b, REACH_RECORD);
             put(&b, val->p.shore);
@@ -629,7 +650,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         }
         for (int id = 1; id < FURNITURE_IDS; ++id)
             if (val->p.room.item[id]) {
-                put(&b, ROOM_BASE + id);
+                put(&b, ROOM_BASE + id + (ROOM_BASE + id >= ROOM_GAP));
                 put(&b, val->p.room.item[id]);
             }
         if (val->p.room.read) {

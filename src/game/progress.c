@@ -115,7 +115,12 @@ const Landmark landmarks[] = {
     {32, DYER, "Raincoat Row", "The weavers of the wood make cloth from falling rain."},
     {64, BINDERY, "The Bookbinder", "A house with a tall roof for very long stories."},
     {128, NIGHT_WELL, "Sky well", "Climb the eastern hill to drink a little rain."},
-    {256, FOX_PERCH, "Fox's letterbox", "Look for two red ears. The roots carry letters across the years."}};
+    {256, FOX_PERCH, "Fox's letterbox",
+     "Look for two red ears. The roots carry letters across the years."},
+    {0, LOW_CALL, "The low perch",
+     "Whistle by the gold quills. Ride the sailback to the Last Watch."},
+    {0, HIGH_CALL, "The high perch",
+     "On the shelf below the west gate. Whistle for a flight to the birches."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;
@@ -130,6 +135,10 @@ bool visibleMark(const Save *p, int id) {
     int area = chartArea(p);
     if (sites[landmarks[id].site].area != area)
         return false;
+    // A single whistle reveals both ends. The 16-bit village survey
+    // stays intact, with no parallel flags to get out of step on load.
+    if (!landmarks[id].flag)
+        return (p->sail & WING_CALL) != 0;
     switch (area) {
 #define KNOWN(place, image, size, flags)                                                           \
     case place:                                                                                    \
@@ -158,7 +167,7 @@ void chart(Game *g) {
     for (int i = 0; i < nlandmarks; i++) {
         const Landmark *l = landmarks + i;
         const Site *site = sites+l->site;
-        if (site->area != p->area || (*known & l->flag))
+        if (!l->flag || site->area != p->area || (*known & l->flag))
             continue;
         if (dist(site->x - p->x, site->z - p->z) > 3.1f || !visibleSite(NULL,p->x, p->z, l->site))
             continue;

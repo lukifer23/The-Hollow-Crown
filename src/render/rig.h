@@ -66,6 +66,7 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
 void wildModel(int kind, V origin, float yaw, float time, float phase, float pace, float size,
                Point grade, float forage);
 void fireTern(V foot, const FlightPath *f, float t);
+Joint sailback(SkyPose p, float t, bool far);
 void drake(V origin, float angle, float time, float size, float flight, float call);
 void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell);
 void hare(V origin, float angle, float time, float size, float phase, float hop);

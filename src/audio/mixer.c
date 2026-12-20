@@ -191,6 +191,11 @@ static void effect(Mixer *m, const Game *g) {
     case SPLASH:
         fx(m, S_SPLASH, 58 + v, .281f);
         break;
+    case SAILBACK_CALL:
+        fx(m, S_SPIRIT, 51 + v, .272f);
+        fx(m, S_IBEX, 43 + v, .134f);
+        fx(m, S_LOCKET, 58 + v, .081f);
+        break;
     case SHEPHERD_CALL:
         fx(m, S_BIRD, 46+v, .134f);
         fx(m, S_SPIRIT, 74, .127f);

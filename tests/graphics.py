@@ -346,7 +346,7 @@ print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plu
 
 # No whole-map work at an outdoor page edge. The starting band is always
 # resident, even during a cold miss. Every traversal must exercise reuse.
-def check_stream(frames, expected=11, changes=()):
+def check_stream(frames, expected=11, changes=(), min_walls=6):
     # A single RGB565 slot, including all ten mips. Only a complete image
     # may enter service. The routes below travel the whole width of a band.
     size = sum(2 * (512 >> level)**2 for level in range(10))
@@ -396,7 +396,7 @@ def check_stream(frames, expected=11, changes=()):
     assert tuple(finished) == changes and not remaining, (finished, remaining)
     assert surveys==expected,(surveys,expected)
     assert peak>=7 and visible>=25 and drops>=36
-    assert middle>=6 and hidden>=6 and ridges>=6 and indexed>4000, (middle,hidden,ridges,indexed)
+    assert middle>=6 and hidden>=min_walls and ridges>=6 and indexed>4000, (middle,hidden,ridges,indexed)
     print("PASS continuous route, one upload budget, bounded retention",loads,drops,peak,visible)
 
 valley=capture(("skyline","oats","greywater","overlook","valley","homeward"),
@@ -534,7 +534,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -866,3 +866,22 @@ assert pixels_in(ward["gateGlass"],(294,100,367,172),brass)>1350
 assert pixels_in(ward["eastWall"],(253,72,384,143),brass)>1850
 assert pixels_in(ward["cartWay"],(40,40,251,238),brass)>135
 print("PASS fort glass, five cups, missing light, crown, cart and both remote terrain paints at 320")
+
+# New unarmed traveler, east sheet only, at the preferred internal size.
+# The flight turns away outside the curtain, before the courtyard wall cuts.
+dragon=capture(("kid","duck","herdSong","citadel","honey","rideAlong","perchMap"),
+               route="build/sail.txt", index="build/sail-points.txt", width=480,verify=True,
+               metrics=lambda frames: check_stream(frames,11,(),min_walls=4))
+molt=lambda r,g,b:r>171 and 82<g<225 and b<99 and r>g+30
+# Incoming wings stay visible under the compass. The dragon and both
+# silhouettes must survive camera occlusion around the birches.
+assert pixels_in(dragon["duck"],(70,56,560,262),molt)>3200
+assert pixels_in(dragon["herdSong"],(70,56,560,262),molt)>12800
+for k in ("citadel","rideAlong","honey"):
+    assert pixels_in(dragon[k],(140,175,500,434),molt)>8150,k
+for u,v in ((117,266),(285,206)):
+    assert pixels_in(dragon["perchMap"],(u-14,v-13,u+14,v+14),honey)>18
+assert pixels_in(case["allTwentySix"],(36,315,493,353),amber)>260
+assert pixels_in(case["littleWing"],(220,86,403,296),honey)>280
+assert pixels_in(case["wetBoots"],(38,338,586,418),cream)>810
+print("PASS two perches, sailback rescue, view of the gate, Len's gift and 26 stories")

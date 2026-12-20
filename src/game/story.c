@@ -40,6 +40,8 @@ int nearest(Game *g) {
         if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
+        if (i >= GILT_KID && i <= HIGH_CALL && (g->dodge || g->attack || g->y > .18f))
+            continue;
         if (i == CLOSET) {
             if (d >= TALK_RANGE || g->dodge || g->attack || g->y > 0)
                 continue;
@@ -103,6 +105,10 @@ bool needsDawn(const Save *p) {
 }
 void interact(Game *g, int i) {
     Save *p = &g->p;
+    if (i >= GILT_KID && i <= HIGH_CALL) {
+        sailSite(g, i);
+        return;
+    }
     const char *line = sites[i].line;
     char echo[120];
     const Gate *gate = gateAt(i);

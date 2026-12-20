@@ -173,6 +173,8 @@ void label(int x, int y, int size, Color c, const char *fmt, ...)
 void logo(void);
 void tri(V a, V b, V c, Color col);
 void quad(V a, V b, V c, V d, Color col);
+void wingCamera(const Game *g);
+void shepherdHollow(const Game *g);
 void copperLine(const Game *g);
 void cableCamera(const Game *g);
 void lineHud(const Game *g);

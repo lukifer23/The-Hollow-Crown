@@ -292,6 +292,11 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20003, 6), # no Bess
               current[:92] + pack('<II', 0x20004, 2), # no tea guests
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
+              current[:92] + pack('<II', 0x20007, 0),  # empty record
+              current[:92] + pack('<II', 0x20007, 5),  # rescue without the drum
+              current[:92] + pack('<II', 0x20007, 11), # whistle before the rescue
+              current[:92] + pack('<II', 0x60011, 7),  # wooden wings without Len
+              current[:92] + pack('<II', 0x60040, 64), # unreadable sixth book
               current[:92] + pack('<II', 0x60001, 0), # use omission for the default
               current[:92] + pack('<II', 0x60006, 1), # no plan
               current[:92] + pack('<II', 0x6000f, 255), # lamp before the feast
@@ -380,6 +385,10 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x40005,0x7ff58001),
                       current[:92]+pack('<II',0x40010,6),
                       current[:92]+pack('<II',111,25),
+                      current[:92]+pack('<II',111,26),
+                      current[:92]+pack('<II',0x20007,16),
+                      current[:92]+pack('<II',0x60012,255),
+                      current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
                       current[:92]+pack('<II',65536+512,1), # unknown speaker
@@ -652,3 +661,14 @@ with TemporaryDirectory() as directory:
     assert signed(seed[:-4]) == seed and unpack_from("<5I",seed) == (0x4e574144,29,0,8,0)
     bank.write_bytes(seed)
     run(directory, "old_kiln")
+
+# 70d589a's disposable watch route returned to the bell before meeting Orrin.
+with TemporaryDirectory() as directory:
+    bank = Path(directory)/"dawn-0-0.save"
+    seed = bytes.fromhex(Path("tests/fixtures/watch-065.hex").read_text())
+    assert signed(seed[:-4]) == seed and unpack_from("<5I", seed) == (0x4e574144, 29, 0, 46, 0)
+    bank.write_bytes(seed)
+    run(directory, "old_pass")
+    for record in Path(directory).glob("*.save"):
+        data = record.read_bytes()
+        assert signed(data[:-4]) == data and unpack_from("<I", data, 4)[0] == FORMAT

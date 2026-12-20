@@ -366,7 +366,7 @@ bool prepareCountry(const Game *g) {
     float dz = lead * cosf(g->gait.heading) + 4 * cosf(g->p.yaw);
     int u = 0, v = 0;
     float best = 1e7f;
-    aloft = g->y > .6f && g->p.secondFire;
+    aloft = g->page == SKY_LIFT || (g->y > .6f && g->p.secondFire);
     for (int j = blockZ(z - REACH); j <= blockZ(z + REACH); j++)
         for (int i = blockX(x - REACH); i <= blockX(x + REACH); i++) {
             if (!reliefAt(i, j) || villageBlock(i, j))

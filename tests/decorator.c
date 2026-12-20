@@ -406,7 +406,7 @@ void decoratorReturn(void) {
     }
     press(B);
     resumeTrip();
-    assert(p->room.read == BEDTIME_BITS && g.page == PLAY && valid(p) && p->xp == 1399 &&
+    assert(p->room.read == FIRST_BOOK && g.page == PLAY && valid(p) && p->xp == 1399 &&
            p->gold == 146 && placedAt(p, POT_LAMP) == SILL_LAST);
     // Try a friend's sign, undo, then wear the kiln design earned
     // before returning here. The colors and the tale stay on this profile.
@@ -464,11 +464,11 @@ void decoratorReturn(void) {
     resumeTrip();
     assert(p->stitching.sign == SIGN_KETTLE && p->stitching.cut == CLASSIC &&
            p->stitching.trim == 1 && p->stitching.streak == THREAD_DYES - 1 && p->coat == oldCoat &&
-           p->outfit == equipment && p->room.read == BEDTIME_BITS && p->gold == 146 &&
-           p->xp == 1399);
+           p->outfit == equipment && p->room.read == FIRST_BOOK && p->gold == 146 && p->xp == 1399);
     puts("PASS unlocked and canceled Reed and the hatchling, returned wearing Old Bell");
-    puts("PASS all 25 stories, returned from Saltwake, 4 recipes, 5 tales and 12 placed keepsakes "
-         "on one profile");
+    puts(
+        "PASS first 25 stories, returned from Saltwake, 4 recipes, 5 tales and 12 placed keepsakes "
+        "on one profile");
 }
 
 // This recording predates the room book. Its existing gifts acquire
@@ -611,4 +611,47 @@ void roomChecks(void) {
     assert(t.party.pet[HARE].active && t.party.pet[BELLWING].active && !t.p.resting);
     puts("PASS room preview, pantry mix, fifty turns, later gift, duplicate slots, four chair "
          "positions and the bell choice");
+}
+
+void shepherdHome(void) {
+    assert(!hasLenToy(&g.p) && !knownDesign(&g.p, SHEPHERD_TOY));
+    askFriend(GUARD, "wire in", "paper kite", "fenWire");
+    askFriend(SHEPHERD, "steal goats", "pitchfork", "lensEwe");
+    askFriend(SHEPHERD, "whistle", "gran", "woodenWings");
+    assert(hasLenToy(&g.p) && knownDesign(&g.p, SHEPHERD_TOY) && g.p.room.read == FIRST_BOOK);
+    resumeTrip();
+    findCottage("fromPass");
+    loom();
+    spot(SILL_FIRST);
+    selectItem(SHEPHERD_TOY);
+    press(X);
+    pauseSteps(33);
+    mark("littleWing");
+    placeItem(SHEPHERD_TOY);
+    closeRoom();
+    resumeTrip();
+    assert(placedAt(&g.p, SHEPHERD_TOY) == SILL_FIRST &&
+           placedAt(&g.p, OCHRE_JUG) == SILL_LAST - 1 && displayTurn(&g.p, SHEPHERD_TOY));
+    go(0, -.665f);
+    go(-3.78f, -1.09f);
+    use(STORY_CHAIR);
+    assert(bedtimePage(&g).count == 6);
+    press(L);
+    StoryLeaf page = bedtimePage(&g);
+    assert(page.bit == NINTH_TALE && !page.read);
+    mark("ninthGoat");
+    for (int i = 1; i < page.pages; i++) {
+        pauseSteps(68);
+        press(A);
+    }
+    assert(g.p.room.read == BEDTIME_BITS && valid(&g.p));
+    mark("wetBoots");
+    press(B);
+    go(0, -1.13f);
+    go(0, -3);
+    use(LEAVE);
+    askFriend(SHEPHERD, "wet boots", "brother", "trough");
+    askFriend(SHEPHERD, "whistle", "left wing", "copperPatch");
+    findCottage("theLongWayBack");
+    puts("PASS wooden wings, Len's family tale, saved display and two return conversations");
 }

@@ -1,10 +1,12 @@
-# The Age of Adventure · 0.65
+# The Age of Shadows · 0.66
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
-The original Tekko has [0.61](VALIDATION.md#physical-061) and a second has the 0.30 build at 21f473b. The third has a fresh [0.63](VALIDATION.md#physical-063) install. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.60 game and verified data snapshot carry the suffix `.pre-061`. Preserve the older `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
+The original Tekko has [0.66](VALIDATION.md#physical-066) and a second has the 0.30 build at 21f473b. The third has a fresh [0.63](VALIDATION.md#physical-063) install. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.61 game and verified data snapshot carry the suffix `.pre-066`. Preserve the older `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.66 [The Shadow Shepherd](TRAVELERS_GUIDE.md#the-shadow-shepherd) follows the molt into the birches. Start with the molt, kid or drum. A rescue opens a two-way sailback flight and a map inset. Ask Len about the call, bring a wooden sailback home, read the sixth story and return to Len. The two approaches are in `sail` and `odyssey`. Check the geometry on both flights and the L1 reaction window on hardware.
 
 0.65 [The Laurel Stair](TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) connects two approaches to the Citadel courtyard. The high road, supply entrance, drover's path, shepherd's track and eight observations are reachable from the start. Ask Fen, Vico, Una and Bess about the evidence. Building interiors and the vault are still closed. The six new topics use existing contact IDs. Protect the east with [the pass record](ARCHITECTURE.md#terrain-at-the-last-watch) in format 29.
 
@@ -27,7 +29,7 @@ The original Tekko has [0.61](VALIDATION.md#physical-061) and a second has the 0
 * **Performance.** The barn is a repeatable high-cost view. Compare Pasture frames 3663–4201 and the outdoor sequences in Decorator. Recheck the horizon on the way out of each room. Element indices belong to interiors. Keep the full-view test, `mask f` at startup and precomputed ground paints. See [previous releases](FIELD_NOTES.md), [builds](BUILD.md) and [measurements](VALIDATION.md).
 * **Verification.** Add command routes to `tests/routes.txt` and check their reloaded profiles in `src/platform/replay.c`. Run `./build.sh test`, `./build.sh check-routes`, `./build.sh check-visibility`, `./build.sh emulate` and `./build.sh package`. QEMU executes the ARM simulation and mixer. Verify the actual GLES2 build on an idle, identified handheld with disposable saves.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the 25 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the 26 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
@@ -44,7 +46,8 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 25 quests, controls and un
 | Join a fire-tern at the salt steps, then have tea | tern |
 | Adopt Reed, make a moth, move a chair and visit Orrin | decorator |
 | Sketch a kettle crab, shape a pot, pass on the shells and visit Ivi | kettle |
-| Play all 25 stories and read five tales at the cottage | odyssey |
+| Rescue a kid without equipment, miss and catch a gust, fly twice and mark a perch | sail |
+| Play all 26 stories, race the wings on Rowan, read six tales at the cottage and ask Len about the boots | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
@@ -74,4 +77,4 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Adventure](ROADMAP.md) from the trail near the golden skin. Let a traveler who never spoke to Orrin follow a wild dragon, with a different approach for a rider. Carry [the story of the glass](NARRATIVE.md#the-laurel-stair) into the Citadel rooms and the Vault.
+Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn) through the inner doors. Carry [the story of the glass](NARRATIVE.md#the-laurel-stair) into the Citadel rooms and the Vault.

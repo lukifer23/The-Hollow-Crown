@@ -32,7 +32,10 @@ enum {
     FALLEN_DOOR,
     CART_RUT,
     SAW_CUPS,
-    WATCH_SUN
+    WATCH_SUN,
+    SEEN_MOLT,
+    KNOWS_CALL,
+    READ_NINTH
 };
 typedef struct {
     int key, evidence, required[2];
@@ -96,6 +99,12 @@ static bool available(const Save *p, const Topic *t) {
         return seenPlace(p, HALF_HULL);
     case MET_BORROWERS:
         return p->borrowers & HULL_LIT;
+    case SEEN_MOLT:
+        return seenPlace(p, FIRST_HIDE) || (p->sail & WING_CALL);
+    case KNOWS_CALL:
+        return p->sail & WING_CALL;
+    case READ_NINTH:
+        return p->room.read & NINTH_TALE;
     case SAW_AIM:
         return seenPlace(p, KINGSLIT);
     case FALLEN_DOOR:
@@ -150,6 +159,9 @@ static bool available(const Save *p, const Topic *t) {
 
 bool orrinEnding(const Save *p) {
     return told(p, TOPIC_ORRIN_CHAIR);
+}
+bool hasLenToy(const Save *p) {
+    return told(p, TOPIC_LEN_CALL);
 }
 bool knowsMoth(const Save *p) {
     return told(p, TOPIC_PIP_MOTH);

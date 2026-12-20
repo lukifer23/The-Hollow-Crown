@@ -80,7 +80,11 @@ enum {
     CONTENTS,
     RECAP,
     CABLE,
-    ARRANGE, READING, POTTERY
+    ARRANGE,
+    READING,
+    POTTERY,
+    WIND_TALE,
+    SKY_LIFT
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -110,6 +114,7 @@ enum {
     Q_CABLE = 22,
     Q_TERN = 23,
     Q_POTS = 24,
+    Q_WINGS = 25,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -153,7 +158,8 @@ enum {
     OWL_CALL,
     IBEX_CALL,
     KETTLE_CALL,
-    SHEPHERD_CALL
+    SHEPHERD_CALL,
+    SAILBACK_CALL
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -328,6 +334,10 @@ enum {
     LOFT_BEACON,
     STORY_CHAIR,
     CLOSET,
+    GILT_KID,
+    ROPE_DRUM,
+    LOW_CALL,
+    HIGH_CALL,
     SITES
 };
 typedef struct {
@@ -417,6 +427,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "cable.h"
 #include "tern.h"
 #include "pottery.h"
+#include "sailback.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -563,6 +574,7 @@ typedef struct {
     QuestList index;
     Procession hart;
     Flock flock;
+    HighWind wind;
     Cable line;
     unsigned finishedStories;
     int lastStory, storyTimer;
@@ -622,6 +634,16 @@ int sharedPlace(const Game *g);
 void readPlace(Game *g,int id);
 void openCable(Game *g);
 void tendTern(Game *g, bool reset);
+void sailSite(Game *g, int id);
+const char *sailAction(const Game *g, int site);
+void windInput(Game *g, Cmd c);
+void windWalk(Game *g, Cmd c);
+const Task *herdTask(const Game *g);
+const char *herdHint(const Game *g);
+SkyPose skyPose(const Game *g);
+void takeWing(Game *g, int voyage);
+void flyPass(Game *g, Cmd c);
+SkyPose wingPath(int voyage, float tick);
 const char *raiseLamp(Game *g, int site);
 const char *coastWelcome(Game *g, int site);
 void askForLight(Game *g);

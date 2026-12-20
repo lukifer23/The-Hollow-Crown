@@ -25,6 +25,7 @@ python3 tools/tour.py --route flags --out build/flags
 ROUTE=flags ./build.sh capture
 # Walk both sides of the Last Watch, share the clue at Saltwake, return home.
 ROUTE=watch ./build.sh capture
+ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour

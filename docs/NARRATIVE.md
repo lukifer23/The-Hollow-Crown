@@ -48,16 +48,24 @@ These are decisions for authors. Reveal them to the player through evidence, one
 |---|---|---|
 | I · The first sunrise | How could an empty bell ring? | Follow a trail of glass to a warm egg. Decide where the singer will live. Earn a key. Hear a second voice under the valley. |
 | II · The roads that remember | Who was the palace trying to silence? | Follow the missing road, the diverted water, the class and the enormous runners. Choose where water is needed today. Put a teacher back in the picture. |
-| III · The second light | Why are witnesses so far apart telling parts of the same story? | Find the three letters, the circle of five and the miniature. Snow and leaf can sing together. A player may learn all of this before meeting Orrin. |
+| III · The second light | Why are witnesses so far apart telling parts of the same story? | Find the three letters, the circle of five and the miniature. Snow and leaf can sing together. Enter the Last Watch and ask who could say no to the throne. A player may learn all of this before meeting Orrin. |
 | IV · The kingdom beneath | Who is still speaking in the emperor's voice? | Follow the bell to the Drowned March. Recover the river keeper's testimony. Learn what the mountain hears from the smiths of Emberfall and the families of the Underdeep. |
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
+
+### The voice at the far end · writer knowledge
+
+The emperor died. Repeating his order for centuries gave his voice and memories a body made of borrowed daylight. The Hollow King means to keep the capital warm. Each cold house he creates by drawing more light persuades him that he needs another hour. Let the traveler hear the kindness in his first sentence and the trap in the next one. The people living by imperial heat have good reasons to be afraid of an unlit palace.
+
+Start with a seal repeated where five different hands should be, a descending three-note call and a sun with an empty center. Leave space between the order at the Watch, the witnesses in the March, an answer in glass and the voice on the throne. Only the last of these needs to name its speaker. A recording proves what someone asked for. A reflection cannot tell the traveler whether the emperor is alive.
+
+In King's Rest, let the armor of **The Empty Throne** defend its duties. Let **The Stolen Sun** expose the sky. Redirect the beams the way the Watch did. Let **The Hollow King** borrow the traveler's own techniques. At **The Last Command**, use testimony, the singers and the sixth chair to question the instruction itself. Give each stage a safe pause and a solution through knowledge or magic. The mountain is an injured living being. It never sought the throne.
 
 ### A resolution to earn
 
 The traveler can bring people to the last meeting by different routes. A post runner can carry a voice, a child can bring a drawing and an old enemy can be the one who knows how to cool the rock. Keep an accessible path to the meeting without a completed collection. A refusal to hand over the band should be an action the player can take.
 
-Two viable settlements for the final decision are to share the reserve between communities, renewing it together each year, or open the old channels and return the borrowed hours permanently. In the first, the warmth lasts through winter and keeping the roads open becomes a common obligation. In the second, the mountains are quiet and the villages must build new ways to heat their homes. Let the player see what each would cost before choosing. In both, leave a world where there are seasons, a cottage and people worth visiting. The morning after the meeting, the bell rings because someone has finally untied the rope.
+**The Shared Dawn** renews the reserve between communities each year. **The Returned Hours** opens the old channels and returns the borrowed hours permanently. In the first, the warmth lasts through winter and keeping the roads open becomes a common obligation. In the second, the mountains are quiet and the villages must build new ways to heat their homes. Let the player see what each would cost before choosing. In both, leave a world where there are seasons, a cottage and people worth visiting. The morning after the meeting, the bell rings because someone has finally untied the rope.
 
 ## People to come back to
 
@@ -170,3 +178,11 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 **What people guess.** Fen wants to know who slept safely. His second question needs both the arrow and the fallen door. Vico remembers the brake on a family cart. Una proposes an experiment she regrets. Bess knows about the shadow cast by the fort glass. The player carries Una's guess to her, and only someone who inspected the cups can hear the cold-cup theory. Neither woman has seen the watch ledger. Their theories are not a literal account of breakfast.
 
 **Still hidden.** The lost watch, the hall and the vault beneath it should explain who had the right to withhold an hour and how the throne tried to override that refusal. Preserve the deeper questions about the sixth chair, the sleeping creature and what it would cost to clear the debt. Leave the ferry crossing for a later trip.
+
+## The Shadow Shepherd
+
+**In the pass.** Wild sailbacks carry young flint ibex across the gaps in the Laurel Stair. From below, a kid disappearing under a wing looks like a kill. People with pitchforks had good reasons to be afraid. Len changed their mind the day a dragon brought a lost ewe home. A scrap of shed skin is enough to ask.
+
+**The line.** The old watch sent warnings over the wall on the tails of kites. Someone left a wire out, and a kid caught its foot. The dragon's dives tighten the loop. Fen can explain the duty card when the traveler brings back the tune. Leave room for Fen to be wrong about who last used the reel. This is a local accident. The throne has plenty to answer for already.
+
+**The ninth goat.** The children in Len's family story were Len and a brother. Only Len can tell the traveler which one fell into the trough. The first five pages belong to the toy, even if it goes into storage. It is a family memory of trust, with the exaggerations that come from telling it at bedtime. One low note and two high are an invitation to ride. They are separate from the three notes in Cinder's shell. Rime remembers the trouble with counting goats and has no authority over these wild dragons.

@@ -54,3 +54,5 @@ Brass, the salt lamps and the tea conversation are original work for 0.58. The f
 * The Laurel Stair and the Citadel in 0.65 use original relief, road grades, architectural parts, clue models and dialogue. The 640×480 mountain captures come from the `watch` replay through the native renderer.
 * The regional routing bake, route inspector and map overlays in 0.64 were developed in C against Dawnforge's own collision data. Screenshots use the `flags` controller route.
 * The four-way bird inlay and brass key, glass cupboard, fingerprints, hawk mechanism, reed drawing, wedding map and pot diagram in 0.61.1 are original. Their source lives in `src/render/lark.c`, `src/render/wreath.c` and `tools/chapters.py`. The comparison stills use the game's own controller routes.
+
+* The Shadow Shepherd in 0.66 adds original writing, the sailback’s articulated membrane, forked horns and tail, the wooden toy, the rescue and riding paths, and an arrangement of the existing original voices. The kid uses the project’s flint ibex art. All new screenshots come from native replays. The 0.65 fixture comes from a disposable `watch` journey.

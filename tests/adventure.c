@@ -343,6 +343,7 @@ void journalChecks(void);
 void twoRivers(void);
 void reachChecks(void);
 static void unit(void) {
+    windChecks();
     walkingChecks();
     mapSurvey(false);
     regionalChecks();
@@ -580,6 +581,10 @@ int main(int argc, char **argv) {
         decoratorWalk();
     else if (!strcmp(argv[2], "tern"))
         ternWalk(false);
+    else if (!strcmp(argv[2], "old_pass"))
+        returnPass();
+    else if (!strcmp(argv[2], "sail"))
+        shepherdWalk(false);
     else if (!strcmp(argv[2], "watch"))
         watchWalk();
     else if (!strcmp(argv[2], "saltwake"))

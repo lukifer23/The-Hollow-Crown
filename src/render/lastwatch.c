@@ -432,8 +432,8 @@ static void castOff(float x, float y, float z, bool small) {
         memcpy(prev, here, sizeof here);
     }
     if (!small)
-        for (int step = 0; step < 10; step++) {
-            float u = x - 1.1f * step - 2.5f, v = z + .914f * step + (step % 2 ? -.22f : .39f);
+        for (int step = 0; step < 13; step++) {
+            float u = x - .92f * step - 2.5f, v = z + 1.2f * step + (step % 2 ? -.22f : .39f);
             float h = ground(u, v);
             for (int toe = -1; toe <= 1; toe++) {
                 float a = u - .28f + .143f * toe, b = v + .21f + .17f * toe;

@@ -28,6 +28,19 @@ static void edge(int x, int y, Color paint) {
             rect(x - i, y + (dy < 0 ? i : -i), 1 + i * 2, 1, paint, 255);
 }
 
+void skyRoadLine(int (*x)(float), int (*y)(float)) {
+    for (int k = 2; k < 20; k++) {
+        SkyPose p = wingPath(SKY_UP, (k / 21.f) * CROSS_TICKS);
+        int u = x(p.x), v = y(p.z);
+        rect(u - 2, v - 2, 5, 5, INK, 221);
+        rect(u - 1, v - 1, 3, 3, 0xffb54e, 255);
+    }
+    for (int id = LOW_CALL; id <= HIGH_CALL; ++id) {
+        int u = x(sites[id].x), v = y(sites[id].z);
+        rect(u - 8, v - 8, 17, 17, INK, 241);
+        icon(u - 8, v - 8, 16, I_UPDRAFT, GOLD);
+    }
+}
 void regionMap(Game *g) {
     const Save *p = &g->p;
     int selected = markedPlace(p, g->row);
@@ -73,6 +86,9 @@ void regionMap(Game *g) {
                 rect(paperX(q.x) - 1, paperY(q.z) - 1, 3, 3, 0xff92af, 255);
             }
     }
+    bool sky = east && (p->sail & WING_CALL);
+    if (sky)
+        skyRoadLine(paperX, paperY);
     if (selected < 0)
         mapTrail(g, paperX, paperY, false);
     for (int i = 0; i < NMARKS; ++i) {
@@ -164,7 +180,9 @@ void regionMap(Game *g) {
             paragraph("R2 then L for all Hearthvale.", 391, 240, 215, CREAM);
         } else {
             int last = paragraph(
-                p->garland >= VOWS_ALIGHT
+                sky ? "Gold wings mark both sailback perches. Press X, then Up once for the high "
+                      "perch or twice for the low one."
+                : p->garland >= VOWS_ALIGHT
                     ? (roadOpen(p) ? "Pink dots show the wedding post. Green dots show the "
                                      "towpath. Look for Mallow's flower."
                                    : "Pink dots show the wedding post. Mallow's flower visits each "

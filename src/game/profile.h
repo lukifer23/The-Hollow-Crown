@@ -168,6 +168,7 @@ typedef struct {
     PROGRESS(DECLARE_TAG)
     uint32_t conversations[CONTACTS];
     int breakfast, line, lamps, teaSet, borrowers;
+    unsigned sail;
     Layout room;
     Tailoring stitching;
     unsigned shore, passRead;

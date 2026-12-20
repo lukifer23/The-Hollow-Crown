@@ -355,6 +355,8 @@ static void hudPlay(Game *g) {
                          : g->tern.waiting ? "Listen for Brass"
                                            : "Stay close. Brass is coming.";
         }
+        if (g->target >= GILT_KID && g->target <= HIGH_CALL)
+            action = sailAction(g, g->target);
         if (g->target == PARADE_DRUM && g->parade.active)
             action = "End this act";
         if (g->target == HOURGLASS && g->bout.running)
@@ -479,6 +481,10 @@ void hud(Game *g) {
     case CARILLON:
         recitalPanel(g);
         break;
+    case WIND_TALE:
+    case SKY_LIFT:
+        herdPanel(g);
+        break;
     case POTTERY:
         potteryPanel(g);
         break;
@@ -548,7 +554,9 @@ void hud(Game *g) {
         label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);
         paragraph(g->inspected == BARGE && g->school.keel ? keelNote(&p)
                                                           : inscription(&p,g->inspected),44,342,554,CREAM);
-        if (g->inspected == HALF_HULL || g->inspected == SHELL_KILN) {
+        if (g->inspected == FIRST_HIDE && !completed(&p, Q_WINGS))
+            label(44, 425, 0, TEAL, "Y   Follow the shepherd");
+        else if (g->inspected == HALF_HULL || g->inspected == SHELL_KILN) {
             label(44, 425, 0, TEAL, "Y   %s", potHint(g));
             if (potKnown(&p) && !(p.borrowers & HULL_LIT))
                 label(272, 425, 0, CREAM, "X   Track pots");
@@ -745,6 +753,8 @@ void hud(Game *g) {
         row(g, 1, 79, 415, 482, "Watch over Brindlewick");
         break;
     }
+    if (g->page == PLAY && g->wind.carry)
+        herdPanel(g);
     if (g->notice &&
         ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;

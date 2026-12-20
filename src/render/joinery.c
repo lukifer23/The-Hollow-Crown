@@ -477,11 +477,45 @@ static void moth(float time) {
         taper(s * .138f, .542f, -.031f, .027f, .024f, .041f, 5, LIME);
     }
 }
+// A crank under the plinth drives two little wings. The copper patch
+// on the left is the repair Len remembers. Face the shelf at -Z.
+static void ninthGoat(float t) {
+    taper(0, 0, 0, .224f, .205f, .082f, 8, WALNUT);
+    taper(0, .079f, 0, .199f, .174f, .031f, 8, MAIZE);
+    limb((V){0, .09f, .029f}, (V){0, .299f, .04f}, .018f, .018f, 5, SHADE);
+    float bob = .283f + .017f * sinf(t * 3.79f);
+    limb((V){0, bob, .201f}, (V){0, bob, -.091f}, .041f, .086f, 6, COPPER);
+    limb((V){0, bob, -.08f}, (V){0, bob + .122f, -.136f}, .083f, .056f, 5, MAIZE);
+    limb((V){0, bob + .128f, -.137f}, (V){0, bob + .101f, -.246f}, .077f, .043f, 6, LIME);
+    for (int k = -1; k <= 1; k += 2) {
+        limb((V){k * .047f, bob + .159f, -.14f}, (V){k * .095f, bob + .26f, -.054f}, .024f, 0, 4,
+             PLUM);
+        limb((V){k * .044f, bob + .13f, -.187f}, (V){k * .061f, bob + .135f, -.192f}, .024f, .017f,
+             4, SEA);
+        float a = .51f + .476f * sinf(t * (k > 0 ? 3.65f : 3.79f));
+        V hinge = {k * .063f, bob + .016f, -.041f};
+        V wrist = {k * (.086f + .113f * cosf(a)), bob + .135f * sinf(a) + .103f, -.098f};
+        V tip = {k * (.087f + .236f * cosf(a)), bob + .249f * sinf(a) + .05f, -.046f};
+        V elbow = {k * .091f, bob - .061f, .113f};
+        tri(hinge, wrist, elbow, k > 0 ? MAIZE : LIME);
+        tri(wrist, tip, elbow, k > 0 ? BEECH : COPPER);
+        V spur = {tip.x * .789f, tip.y - .102f, .085f};
+        tri(tip, spur, elbow, PLUM);
+        limb(wrist, spur, .015f, .007f, 4, MAIZE);
+        limb((V){k * .053f, bob + .115f, -.211f}, (V){k * .041f, bob + .106f, -.226f}, .011f, .009f,
+             5, SHADE);
+        limb(hinge, wrist, .018f, .012f, 4, PLUM);
+        limb(wrist, tip, .014f, 0, 4, PLUM);
+        if (k < 0)
+            limb(wrist, elbow, .012f, .013f, 4, GLASS);
+    }
+}
+
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
-    if ((id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS || id == BRASS_WORK ||
-         id == SALT_LIGHT) &&
+    if ((id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
+         id == BRASS_WORK || id == SALT_LIGHT) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -512,6 +546,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case BRASS_WORK:
         brassGift((V){0}, .512f, p->breakfast);
+        break;
+    case SHEPHERD_TOY:
+        ninthGoat(t);
         break;
     case POT_LAMP:
         littlePot((V){0}, potGlaze(p), .546f, t);

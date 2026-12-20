@@ -184,11 +184,15 @@ void borrowersWalk(bool returning) {
         talkAboutCups();
         press(SELECT);
         press(SHOT);
-        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !loosePage(&g.p));
+        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == 25 && loosePage(&g.p) &&
+               strstr(loosePage(&g.p), "birches"));
         mark("allTwentyFive");
         press(B);
         press(X);
-        assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+        assert(g.page == BOOK && g.hint == 2);
+        mark("threeToes");
+        press(SELECT);
+        assert(g.page == PLAY);
     }
     printf("PASS kettle homes, %s first, glaze %d, three trades and no duplicate gift\n",
            returning ? "boat" : "sketch", potGlaze(&g.p));

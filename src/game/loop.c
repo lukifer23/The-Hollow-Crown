@@ -234,6 +234,14 @@ static void menu(Game *g, Cmd c) {
         }
         return;
     }
+    if (g->page == WAYSIDE && g->inspected == FIRST_HIDE && (h & Y) && !(h & B) &&
+        !completed(&g->p, Q_WINGS)) {
+        trackQuest(g, Q_WINGS);
+        g->page = PLAY;
+        g->save = 1;
+        note(g, questTitle(Q_WINGS));
+        return;
+    }
     if (g->page == WAYSIDE && (h & Y) && !(h & B) && lineStation(g->inspected)) {
         openCable(g);
         return;
@@ -487,6 +495,10 @@ void step(Game *g, Cmd c) {
         if (fabsf(g->current) > 7200)
             g->current = 0;
     }
+    if (g->page == SKY_LIFT || g->page == WIND_TALE) {
+        windInput(g, c);
+        return;
+    }
     if (g->page == PAPER_FLEET) {
         fleetInput(g,c);
         return;
@@ -648,6 +660,8 @@ void step(Game *g, Cmd c) {
     walkHart(g, false);
     tendFlock(g,false);
     tendTern(g, false);
+    if (p->area == FIELD || g->wind.carry)
+        windWalk(g, c);
     reachFlag(g);
     if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
         g->pin=0;

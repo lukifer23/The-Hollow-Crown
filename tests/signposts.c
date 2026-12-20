@@ -50,7 +50,8 @@ void reachByGuide(int site) {
     // Start before and during each shift. Alternate on foot and Rowan.
     // Use an independent simulation so each route must reach a live greeting.
     bool lamp = site >= SALT_ROOST && site <= LOFT_BEACON;
-    assert((actorIndex(site) >= 0 || lamp) && sites[site].area == FIELD);
+    bool wing = site >= GILT_KID && site <= HIGH_CALL;
+    assert((actorIndex(site) >= 0 || lamp || wing) && sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
             .sunhart=MET_AMA|FED_ROWAN|COURIER,.apples=7};
@@ -59,7 +60,19 @@ void reachByGuide(int site) {
         p.clock=minute*MINUTE_TICKS;
         p.riding=count%2;
         resume(&walk,p);
-        if (lamp) {
+        if (wing) {
+            walk.p.sail = site == LOW_CALL    ? SKY_BITS ^ WING_CALL
+                          : site == HIGH_CALL ? SKY_BITS
+                          : site == GILT_KID  ? FOUND_REEL
+                                              : HEARD_KID;
+            if (site == HIGH_CALL)
+                walk.pin = nlandmarks;
+            else {
+                trackQuest(&walk, Q_WINGS);
+                assert(goal(&walk)->site == site);
+            }
+            assert(valid(&walk.p));
+        } else if (lamp) {
             walk.p.lamps = LAMP_RUMOR + site - SALT_ROOST;
             trackQuest(&walk, Q_TERN);
             tendTern(&walk, true);
@@ -69,7 +82,9 @@ void reachByGuide(int site) {
         followNeedle(&walk,site,-1);
         assert(nearest(&walk)==site);
         step(&walk,(Cmd){.hit=A,.held=A});
-        if (lamp && site > SALT_ROOST) {
+        if (wing) {
+            assert(walk.page == WIND_TALE && walk.inspected == site && valid(&walk.p));
+        } else if (lamp && site > SALT_ROOST) {
             assert(walk.page == PLAY && walk.tern.call);
             int start = walk.p.lamps;
             for (int i = 0; i < 500 && walk.p.lamps == start; i++)
@@ -214,6 +229,8 @@ void walkingChecks(void) {
     for (int i = 0; i < nlandmarks; i++) {
         int id = landmarks[i].site;
         p.area = sites[id].area;
+        if (id == LOW_CALL || id == HIGH_CALL)
+            p.sail = SKY_BITS;
         Point arrivalPoint =
             p.area == FIELD ? (Point){0, -27} : arrival(gateAt(roadTo(p.area, FIELD)->site));
         p.x = arrivalPoint.x;

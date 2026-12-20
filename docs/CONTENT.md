@@ -158,3 +158,9 @@ Append new furniture with permanent numbers in `src/game/furniture.h`. Set `.noo
 Five dens in `content/habitats.json` supply the eighth guide page. Keep claws in front of the body as the legs move sideways. Walk from the old boat and approach each shore without a quest. The fixed occupants on the table are Button, Pin and Old Bell from left to right. Keep the exchange order in `src/game/pottery.c` and share the fitted pot dimensions and glazes between the wheel, the three occupants and the cottage shelf. Firing is the one irreversible color choice. Let the player inspect it beforehand.
 
 Discovery 39 belongs to the Borrowers' Kiln. Preserve the old hull ID. Add sightings and questions without assuming prior lamp or letter progress. Compare `kettle` (first trip, Honey) and `odyssey` (after tea, Plum). The kiln-first case and all 64 shapes are in `tests/pottery.c`. Check earlier flags with `tests/fixtures/kiln-059.hex`.
+
+## The sailback hollow
+
+Keep the skin on the cart road, a readable trail to the kid, and a clear line for a sunhart all the way to the kite drum. The last print and the copper rope should touch the same patch of road. The reel, kid and perches use `sites.c`. The molt stays in `hearthvale.json`. Edit `wingPath` once for the cinematic flight, ride and map. Check the mountain clearance in both directions. Use `sail` to review a missed grip, the clean sweep, the low climb through trees, both sides of the gate and the inset.
+
+Author related questions in `content/conversations.json` and chair stories in `content/bedtime.json`. Use permanent evidence. Len can give the toy before the cottage deed. Test both a saved display and a stored piece with a finished book. `odyssey` takes the other approach on Rowan, follows the return conversation through the toy, reads the last leaf and goes back to ask about it.

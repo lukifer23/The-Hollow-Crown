@@ -94,7 +94,7 @@ The furniture menu uses what you're carrying first, then looks in your pantry. C
 
 Find the reading chair beside the bed. Press **A** to sit. Use **Left / Right** to turn the pages, **L1 / R1** to switch stories and **B** to stand. The clock waits for you. If you put the chair away, place it in any nook to read again.
 
-Have you finished **The sixth chair**? Ask Orrin about the pie with **R1**, then read it again. There are four more stories to find. Try sharing breakfast, sending Fox a picture, painting cups and building the ship. You can put away a souvenir and keep its story.
+Have you finished **The sixth chair**? Ask Orrin about the pie with **R1**, then read it again. There are five more stories to find. Try sharing breakfast, sending Fox a picture, painting cups, building the ship and [asking Len about a whistle](#the-shadow-shepherd). You can put away a souvenir and keep its story.
 
 ## Two roads to the Last Watch
 
@@ -121,6 +121,47 @@ You can make this trip on your first morning. All four paths work on foot. On th
 **Who can I tell?** Use **Select → A → Y** in Hearthvale for People. Look for Fen, Vico or Una in Brindlewick. Ask Fen about the arrow before asking about the fallen door. Vico knows the cart road. If you found the cups you can ask Una about the marks and Bess about the bite, in either order. Ask Bess what she thinks of Una’s idea. Try the same question again. These visits won't use up any of your souvenirs or require a story assignment.
 
 ![Bess has a different idea about why the cups are there](shots/coldCup.png)
+
+## The Shadow Shepherd
+
+If you’d like to work it out yourself, take the cart road east from the charcoal hollow. A little way before the hairpins, listen for a cry and look for a glint of gold. You can help without a weapon, a mount or a glider. Nobody in town has to send you.
+
+| The track leaves the road | Follow the wire |
+|---|---|
+| ![Three broad toes just left of the glimmering skin](shots/sailTrail.png) | ![A copper drum with a taut line running away](shots/kiteDrum.png) |
+
+**Following the signs**
+
+* Read the gold skin with **A** and press **Y** to follow the story. Already read it on an earlier trip? Use **Select**, highlight **The Shadow Shepherd** and press **X**.
+* Follow the footprints northwest. Inspect the little ibex with **A**. Walk west along the copper line until you find the drum. If you found the drum first, follow the line southeast, inspect the kid and go back. Choose **Y** when the panel offers **Track** if you want the compass.
+* At the drum press **A**, then **A** again to take a loop. Move toward the kid. Hold **L1** when the wings fall. Keep holding until you see **You kept the loop!** A well-timed roll works too. If you lose the loop, get another from the drum. After two slips the sailback gives you room. On **Story** you get that help straight away.
+* Riding Rowan? Rest before drawing out the loop. Race along the line with **L2**. Press **A** beside the kid to slip the loop over its hoof. You can do it from the saddle.
+
+You can leave and try again. If you wander away or quit while holding the loop, it winds back onto the drum. Your clues stay in the journal. Once the kid is free, find the low perch northwest of the snare. Listen to the three notes.
+
+| A song you can whistle | A flight over the valley |
+|---|---|
+| ![Two friends by the gold feathers of the low perch](shots/whistle.png) | ![A rider looking down over the valley](shots/wingValley.png) |
+
+**Flying back**
+
+The first call earns **40 XP** and **25 exploration points**, up to the skill limit. Gold wing marks show the two perches on the Pass sheet. On the **Hearthvale** map, switch with **X** to the local map. Press **Up** once for the high perch or twice for the low one, then **A** to mark it. Follow the compass to the ring of quills. Press **A** there to call the sailback, **A** to fly, **B** to stay.
+
+The dragon knows the way. Look around with the right stick. Press **Up** to center the view or **B** to land early at the other end. You can call Rowan again when you land.
+
+| The two perches | A flight home |
+|---|---|
+| ![The pass inset and two wing marks connected by an arc](shots/skyPerches.png) | ![The sailback waiting by the west gate](shots/highWhistle.png) |
+
+**A question to take home**
+
+Try **R1** in conversation with Fen, Len, Yara or Rime. They know different parts of this story. Ask Len about the whistle. Once you own the cottage, press **R1** inside and **R1** again for shelves. Pick a space and use **Up / Down** to find **Len’s sailback**. **X** turns it. Review with **A** and press **A** again to place it. Leave any time with **B** before confirming.
+
+| From Len’s family | A sixth tale in the reading chair |
+|---|---|
+| ![A little wooden sailback with moving wings on the cottage shelf](shots/yewDragon.png) | ![Opening the story of the ninth goat](shots/ninthGoat.png) |
+
+Read **The ninth goat** all the way to the wet boots. Go back and ask Len about them.
 
 ## My flags
 
