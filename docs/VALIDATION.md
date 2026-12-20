@@ -360,3 +360,19 @@ Desktop RTX 2050, 480×360, CPU list 0,2, synchronized GPU, uncapped [CROSSING t
 | Menus, 506 | 0.206 | 0.341 | 0.418 | 1.007 |
 | Page CPU preparation | 0.0341 | 0.0457 | 0.0680 | 0.0680 |
 | Page upload submission | 0.0220 | 0.0988 | 0.3748 | 0.3748 |
+
+## Physical 0.30
+
+Second GA36-MB A23, ARMv7 Linux. New installation of 21f473b. The 6,731,721 byte archive had SHA-256 `7581a998f1f89d974c35ef582aa8d7bbdfad109351e91b37b471e1a6d2a5b48d`. Installed crown SHA-256 `1b603fda2e6100b790853c8571539d847d47ee7eab4fd89d4bc3e087cbfa0988`. The archive, 23 manifest entries and installed menu hashes matched. With 453,280 KiB available and 45.9 GiB free before install, appctl ran the opening 200 frames of adventure.txt using --card-test, --tekko and 480×360. Renderer reported KMSDRM, swap 1, Mali400, GLES 2.0 Mesa 26.1.8, texture limit 4096 and mediump 23. SDL opened ALSA and identified the GA36-MB Gamepad.
+
+[Startup and opening village CSV](../benchmarks/tekko/0.30-startup-480.csv.gz). First frame at 2,632.37 ms including 475.527 ms on the initial frame. Peak RSS 35,648 KiB. Peak save 12.227 ms. 15 new pages, peak upload 188,448 bytes, no evictions. The scripted walk entered the bell investigation (flags 3, 10 XP) and returned to the home screen. Both menu checks passed including all four original Doom entries. No persistent player folder was created during verification.
+
+| Measure (ms) | Median | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|
+| Play, 151 frames | 36.219 | 37.141 | 39.012 | 53.135 |
+| Transitions, 13 | 36.246 | 45.301 | 45.301 | 45.301 |
+| Menus, 35 | 18.237 | 37.209 | 48.295 | 48.295 |
+| Page preparation | 0.6848 | 1.1730 | 1.1730 | 1.1730 |
+| Page upload submission | 0.8000 | 1.5940 | 1.5940 | 1.5940 |
+
+This short launch check reached about 27.6 FPS during the village walk. It cannot establish sustained performance. Rerun the complete field and glide routes on idle hardware with the next renderer. Assess speaker and control feel by hand.

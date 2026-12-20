@@ -18,7 +18,7 @@ Once Wick lends you Leafwing, climb above the watchtower to the brass sun and ju
 
 [The Golden Fields](docs/shots/oats.png) · [Greywater](docs/shots/greywater.png) · [Valley map](docs/shots/valley.png) · [Build and validation](docs/VALIDATION.md#continuous-hearthvale)
 
-**On the development Tekko (First Light 0.28)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [Handheld measurements](docs/VALIDATION.md#physical-028)
+**On the two configured Tekkos (0.28 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-028) · [Second unit](docs/VALIDATION.md#physical-030)
 
 ![Crown tile](docs/shots/crown-card.png)
 
@@ -338,4 +338,4 @@ Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --
 
 Read [validation and raw results](docs/VALIDATION.md), [architecture and saves](docs/ARCHITECTURE.md), [Tekko prerequisites](docs/TEKKO.md), [handoff](docs/HANDOFF.md) and [roadmap](docs/ROADMAP.md).
 
-Each walking area is about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 504 m. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
