@@ -307,3 +307,11 @@ Format 29 reads formats 1–28. The first 96 bytes including the checksum accoun
 * A bank full of unrelated values is the wrong representation for thousands of changed objects. At that scale use bounded per-region sections, with their own lengths and unknown-section protection. The current masks for 32 journal completions and 24+32 geographic sights also need successors before filling. No region is serialized on eviction.
 
 The guide still searches static walking links. When a person pauses for conversation on the next leg, it tries two arcs of at most five points within talking range. Collision, slope and both occupants' radii govern the detour. The display hint never supplies player motion. The dialogue camera also tests the near side of the lamp at the foot of the bell.
+
+## Copper post
+
+Two authored stations span 150 m east and 13 m north. The rendering and movement code use the same 24 chords sagging 11 m below the straight line in the middle. Both docks sit 4% in from the masts. The 138.52 m horizontal journey takes 826 travel ticks plus two 85-tick vertical lifts at 60 Hz. Regular field rendering and streaming follow the traveler throughout. The open cradle adds transient detail to the same scene. The camera can turn while stopped. The three close views reuse the world geometry with the traveler hidden.
+
+Domain two, entry 2 (`0x20002`) records the page, three pipe voices, balanced brake, lit glass and delivered letter. No entry means no attempted mechanism. Every fact requires the relevant visited landmark. The signal requires all three voices. A full crossing requires both working stations. Unknown high bits, unknown entries and later quest IDs preserve the banks. There is no change to the format 29 envelope. The 28 XP and receipt are one checkpoint.
+
+The ride is a single scalar time coordinate in either direction. The clock advances while the brake is down and freezes in Pause. Save projects to the departure dock using the same safe-ground rule as gliding. A premature return or a Leafwing jump earns no letter. Continue calls an empty cradle from either side. The flight transfer keeps the traveler's real altitude and departure fallback. Unfinished brake positions and pane choices reset when the player leaves the mechanism. No location, movement or menu input is restored from an airborne pose.

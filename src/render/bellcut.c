@@ -40,25 +40,25 @@ static void spool(float x, float y, float z, bool small) {
 }
 
 static V linePoint(float t) {
-    const Waymark *a = waymarks + HIGH_WINCH, *b = waymarks + LAMP_HOUSE;
-    float y = ground(a->x, a->z) + 11, h = ground(b->x, b->z) + 8;
-    return (V){a->x + (b->x - a->x) * t, y + (h - y) * t - 44 * t * (1 - t),
-               a->z + (b->z - a->z) * t};
+    Point at = wirePoint(t);
+    return (V){at.x, wireHeight(t), at.z};
 }
 
 void bellWire(int i, int j, bool small) {
     if (j < -12 || j > -11 || i < -3 || i > 2)
         return;
     V a = linePoint(0);
-    for (int k = 1; k <= 24; k++) {
-        V b = linePoint(k / 24.f);
+    for (int k = 1; k <= WIRE_SPANS; k++) {
+        V b = linePoint(k / (float)WIRE_SPANS);
         if (blockX((a.x + b.x) * .5f) == i && blockZ((a.z + b.z) * .5f) == j) {
             limb(a, b, .15f, .15f, 4, 0x693843);
             if (k % 3 == 1) {
-                taper(b.x, b.y - .26f, b.z, .31, .31, .53, 5, COPPER);
+                // Leave the underside of the cable clear for the rollers.
+                limb(b, (V){b.x, b.y, b.z - 1.28f}, .123f, .086f, 4, COPPER);
+                taper(b.x, b.y - .26f, b.z - 1.28f, .31, .31, .53, 5, COPPER);
                 if (!small) {
-                    taper(b.x, b.y - .74f, b.z, .25, .12, .59, 5, VERDIGRIS);
-                    taper(b.x, b.y - .94f, b.z, .122, .122, .32, 4, SUNLIT);
+                    taper(b.x, b.y - .74f, b.z - 1.28f, .25, .12, .59, 5, VERDIGRIS);
+                    taper(b.x, b.y - .94f, b.z - 1.28f, .122, .122, .32, 4, SUNLIT);
                 }
             }
         }
@@ -198,11 +198,10 @@ static void runner(float x, float y, float z, bool small) {
 }
 
 static void mouthpipes(float x, float y, float z, bool small) {
-    static const float heights[] = {6, 8.71f, 10.88f, 7.05f, 8.07f, 5.22f, 3.82f};
     box3(x, y - 1.98f, z, 3.65f, 2.97f, 2.22f, IRON);
     box3(x, y + .62f, z, 3.64f, .37f, 2.33f, OAK);
-    for (int i = 0; i < 7; i++) {
-        float u = x - 3 + i, h = heights[i], v = z - 1.3f + .118f * (i - 3) * (i - 3);
+    for (int i = 0; i < REEDS; i++) {
+        float u = x - 3 + i, h = reedHeight[i], v = z - 1.3f + .118f * (i - 3) * (i - 3);
         int sides = small ? 5 : 8;
         taper(u, y + .728f, v, .569f, .45f, h, sides, i % 2 ? VERDIGRIS : 0x4e6376);
         taper(u, y + h + .61f, v, .45f, .697f, .65f, sides, COPPER);

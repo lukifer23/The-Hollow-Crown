@@ -6,11 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.54 · A Place at the Table**
+**Preview 0.55 · When the Wire Sang**
 
-Listen to the lowest note in Brindlewick. Then ask Marn what’s missing from the kitchen. A small act of mischief brings three people to the same table, and you get to choose the mark on a piece of brass.
+A copper wire hangs high above the Bellcut. Someone once trusted it with the post. To get it moving again, listen for three voices in a hollow full of pipes.
 
-![Breakfast by the hearth](docs/shots/apology.png)
+![Riding the post cradle above the old tracks toward the west windlass](docs/shots/copperAir.png)
+
+Walk south from Brindlewick, past the wedding tree. Look for the windlass, the three blue panes or the singers’ hollow. Press **A** and then **Y** to [try the machinery](docs/TRAVELERS_GUIDE.md#when-the-wire-sang). You can go on your very first morning.
 
 Press **R1** during a conversation to [ask around](docs/TRAVELERS_GUIDE.md#a-place-at-the-table). Eighteen people and creatures have stories to tell. Some answers open up a conversation with someone else.
 
@@ -63,11 +65,11 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.54 writes format 29 and loads earlier profiles through format 28. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.55 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 22 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 23 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Road That Vanished](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
 * [The Forgotten Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
@@ -84,9 +86,9 @@ Hearthvale spans 504 m east to west and 753 m north to south at its widest point
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
-./build.sh check-routes       # Run 43 controller traces and verify saves
+./build.sh check-routes       # Run 45 controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
-ROUTE=bellcut WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+ROUTE=line WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required
 ```
 

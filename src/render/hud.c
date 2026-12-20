@@ -222,12 +222,13 @@ static void hudPlay(Game *g) {
         float d;
         if (guideTurn(g, &pt, &d)) {
             int mark=nearbyPlace(g);
-            if ((g->target>=0 && g->target==q->site) ||
-                (q->site==HART_TARGET && !followsLane(&p) && p.garland!=WAKING_WOOD &&
-                 mark==garlandMark(&p)) ||
-                (q->site==CLASS_TARGET && mark==classLead(&p)) ||
-                (q->site==ROAD_TARGET && mark==roadLead(&p)) ||
-                (q->site==WORKS_TARGET && (mark==SPLIT_MILL||mark==FOUNTAIN_HEAD)))
+            if ((g->target >= 0 && g->target == q->site) ||
+                (q->site == HART_TARGET && !followsLane(&p) && p.garland != WAKING_WOOD &&
+                 mark == garlandMark(&p)) ||
+                (q->site == LINE_TARGET && mark == lineLead(&p)) ||
+                (q->site == CLASS_TARGET && mark == classLead(&p)) ||
+                (q->site == ROAD_TARGET && mark == roadLead(&p)) ||
+                (q->site == WORKS_TARGET && (mark == SPLIT_MILL || mark == FOUNTAIN_HEAD)))
                 label(-571, 18, 0, TEAL, "Here");
             else {
                 needle(remainderf(atan2f(pt.x-p.x,pt.z-p.z)-p.yaw,2*PI));
@@ -389,8 +390,13 @@ void hud(Game *g) {
     case AIRMAIL:
         mailPanel(g);
         break;
+    case CABLE:
+        lineHud(g);
+        break;
     case PLAY:
-        if (p.area == KITE_SEA)
+        if (g->line.active)
+            lineHud(g);
+        else if (p.area == KITE_SEA)
             skyHUD(g);
         else
             hudPlay(g);
@@ -473,14 +479,22 @@ void hud(Game *g) {
         label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);
         paragraph(g->inspected == BARGE && g->school.keel ? keelNote(&p)
                                                           : inscription(&p,g->inspected),44,342,554,CREAM);
-        if (g->inspected == BARGE) {
+        if (lineStation(g->inspected)) {
+            label(44, 425, 0, TEAL, "Y   %s",
+                  g->inspected == HUSH_CAVE    ? "Try the pipes"
+                  : wireReady(&p)              ? "Copper post"
+                  : g->inspected == LAMP_HOUSE ? "Signal glass"
+                                               : "Hand brake");
+            if (p.line && !(p.line & WIRE_LETTER))
+                label(268, 425, 0, CREAM, "X   Track wire");
+        } else if (g->inspected == BARGE) {
             label(44,425,0,TEAL,"%s",g->school.keel ? "Y   Read the stern" : "Y   Rub the brass");
             if (!(p.towpath & ROAD_PASS))
                 label(286,425,0,CREAM,"X   Track road");
-        } else if (windowSeat(&p,g->inspected)) {
+        } else if (windowSeat(&p, g->inspected)) {
             label(44,425,0,TEAL,"%s",wayAction(&p,g->inspected));
             label(257,425,0,CREAM,"%s",windowSeat(&p,g->inspected));
-        } else if (millEntrance(&p,g->inspected)) {
+        } else if (millEntrance(&p, g->inspected)) {
             label(44,425,0,TEAL,"%s",millEntrance(&p,g->inspected));
             if (cluePlace(g->inspected) && !(p.towpath & ROAD_PASS))
                 label(285,425,0,CREAM,"X   Track road");

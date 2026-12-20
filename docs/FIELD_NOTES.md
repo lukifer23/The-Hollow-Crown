@@ -6,6 +6,14 @@ Screenshots and notes from earlier previews. Read the traveler’s guide for the
 
 ## The Long Road
 
+**Preview 0.55 · When the Wire Sang**
+
+A brake in the high country, a child's song in the valley and a letter that never reached its reader. You can find all three without meeting anyone in town. The [guide](TRAVELERS_GUIDE.md#when-the-wire-sang) explains which lever does what.
+
+![Three painted panes on the wick house](shots/address.png)
+
+Run `./build.sh desktop`, `./build.sh trace`, then `ROUTE=line bash tools/record.sh`. The player stops to read, tries the wrong signal, reverses direction, saves in midair and returns for the crossing. The longer `odyssey` route finishes with a Leafwing jump.
+
 **Preview 0.54 · A Place at the Table**
 
 Pip and Marn each know half of a small mystery. Follow the sound of the lowest pipe to the Copper Kettle. Talla agrees to help. Over breakfast the player can choose to stamp an open door or a very odd duck.

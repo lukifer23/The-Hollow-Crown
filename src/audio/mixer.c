@@ -95,6 +95,23 @@ static void effect(Mixer *m, const Game *g) {
     int v = (int)(roll(m) >> 30) - 1;
     if (id >= TONE_LOW && id <= TONE_TOP) {
         const int notesByKey[] = {62, 66, 69, 74};
+        if (g->page == CABLE && g->inspected == HUSH_CAVE) {
+            // Sound all seven lengths. The three addresses are doubled
+            // one octave down and echoed by the station glass.
+            static const int pitch[REEDS] = {71, 64, 62, 66, 65, 69, 74};
+            int key = pitch[g->line.reed];
+            fx(m, S_REED, key, .324f);
+            if (reedGlass[g->line.reed] >= 0) {
+                fx(m, S_VIOL, key - 12, .114f);
+                cue(m, 1, S_MALLET, key, 4189, .062f);
+            }
+            return;
+        }
+        if (g->line.active) {
+            fx(m, S_WOOD, 48 + v, .088f);
+            cue(m, 1, S_HARP, id == TONE_LOW ? 50 : 57, 997, .144f);
+            return;
+        }
         fx(m, S_MALLET, notesByKey[id - TONE_LOW], .353f);
         fx(m, S_HARP, notesByKey[id - TONE_LOW] - 12, .054f);
         return;

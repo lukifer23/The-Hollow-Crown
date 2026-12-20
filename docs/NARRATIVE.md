@@ -100,6 +100,7 @@ The labels below describe the purpose of each story. They do not require playing
 | Main story | The Bell That Rang at Dawn · A Song for the Mountain | Try the tower before Talla, leave with two notes, then hatch before Orrin. Read either record first. Make the missing step clear. |
 | Main story | Five Hours of Dawn · Letters from the Night · A Light at Every Door | Weigh glass or iron first. Collect gold, snow and leaf in all six orders. Wick can introduce himself after all four lights. |
 | Investigation | The Road That Vanished · The Forgotten Waterworks · The Eighth Window | School, mill and lamps each work as a beginning. The register supplies a missing name. Restoring the towpath and choosing where the river flows are independent. |
+| Investigation | When the Wire Sang | Visit either station or the hollow first. Ride back before finishing. Vico can explain a fare after seeing the letter. Talla needs the sledge and Pip's theory too. |
 | Regional story | The Last Patrol · A Shadow for Rowan · When the River Climbs · Three Little Suns | Early enemies, fruit, water and ice marks count. The patrol came home. Fen still needs Veil's thread. Rime wakes before the family gong. |
 | Personal story | The Lamp and the Hare · A Letter to Yesterday · Seven Sails for Nell · The Twelfth Ring · A Hill of Pink Sheep · A Place at the Table | Test both drawings, both channels, with and without a cottage or mount. A later household decision must keep a gift already received. |
 | Collection | Four Pages for Ivi · The Sunstring Trail · A Quilt of Voices | Include the location of the next unknown species or signal. Reversing a patch changes what is displayed. Both stories still belong to the same resident. |
@@ -117,4 +118,12 @@ Marn found the handle and a piece of wet paper. The dent in the handle goes back
 
 An earlier question can change who is able to tell a story. Orrin has heard about a flight in the family. He can produce a cap, but the dragon alone remembers what his grandfather did with his hands. Veil and Eda can each make a different connection once the traveler learns whom Jory counted. After the Waterworks each living witness sees one river. Avoid writing a character who speaks as if they have watched both outcomes.
 
-**Open thread.** Pip thinks a bell fits the grooves in the salt. Talla knows copper alloy by the stain. A theory and evidence about a material are still two steps short of naming a cargo or its destination.
+## When the Wire Sang
+
+**History for the writers.** The palace marked the great river bell as an empty load. The clerk waived it through the toll without a public weight or list of witnesses. The lamp keeper's child had learned to play inside the bells awaiting shipment. She climbed out long enough to send her father a message, tucked it under a board to keep it dry and went back to hide. The letter stayed in the cradle after the brake seized.
+
+The child is Bess, now an adult. She got out at the salt gate. Her father taught her the address with three pipe notes when she could barely see over the rail. She can still sing them. He cut the last notch on the door for the daughter he hoped to see again. Those names, the reason she went back in and what became of her father are for the next journey. Do not merge her with Fox, Pip or one of Miss Lark's seven.
+
+**What the traveler knows.** A letter addressed to Dad, a rule about the weight of a passenger, a child's height marked all the way to the lintel and a load that rang. The letter records a destination the child hoped to reach. It gives no name, date or proof of arrival. Keep the child's voice matter-of-fact. The adults can do the worrying when someone reads it to them.
+
+**What the village knows.** Pip thinks a bell fits the stain. Talla knows how hollow metal carries sound. She fears someone rang it with a child inside. Vico knows that an empty wagon goes unrecorded and tells you how he smuggled his sister out. Leave room for two different uses of the same trick. No one in Brindlewick can identify the writer from this letter alone.

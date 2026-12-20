@@ -7,6 +7,7 @@ enum {
     MADE_PIPES,
     ANYTIME,
     SAW_SLEDGE,
+    CRADLE_POST,
     RIVER_GANNET,
     RIVER_OSIER,
     WORE_WOOL,
@@ -78,6 +79,8 @@ static bool available(const Save *p, const Topic *t) {
         return true;
     case MADE_PIPES:
         return p->tales & PIPES;
+    case CRADLE_POST:
+        return p->line & WIRE_LETTER;
     case SAW_SLEDGE:
         return seenPlace(p, BELL_RUNNER);
     case RIVER_GANNET:

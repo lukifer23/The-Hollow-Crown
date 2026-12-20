@@ -68,6 +68,16 @@ Soundscape listenTo(const Game *g) {
                 const Waymark *gate = waymarks + SALT_GATE, *mouth = waymarks + HUSH_CAVE;
                 float tide = nearSound(p, gate->x, gate->z, 36);
                 s.pipes = nearSound(p, mouth->x, mouth->z, 42);
+                if (g->page == CABLE) {
+                    s.pipes = 0;
+                    s.music *= .36f;
+                    s.room += .32f;
+                } else if (g->line.active) {
+                    s.music *= .73f;
+                    s.wind += clamp(g->y / 55, 0, .62f);
+                    s.crossing = g->line.braking || g->page != PLAY ? 0 : .31f;
+                    s.birds *= .37f;
+                }
                 if (tide > 0) {
                     float wave = .5f + .5f * sinf((p->clock % 480) * (2.f * PI / 480));
                     s.water += tide * (.21f + .68f * wave * wave);

@@ -40,7 +40,8 @@ static int riverShelf(const Save *p) {
     return roadKnown(p) ? Q_VANISHED + 1 : Q_VANISHED;
 }
 int journalCount(const Save *p) {
-    return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p);
+    return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p) +
+           (p->line != 0);
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
@@ -57,7 +58,12 @@ int journalId(const Save *p,int row) {
         if (row == n) return Q_SHEEP;
         ++n;
     }
-    return row == n && tableKnown(p) ? Q_TABLE : -1;
+    if (tableKnown(p)) {
+        if (row == n)
+            return Q_TABLE;
+        ++n;
+    }
+    return row == n && p->line ? Q_CABLE : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
@@ -78,6 +84,9 @@ const char *loosePage(const Save *p) {
             if (!tableKnown(p) && (p->tales & PIPES))
                 return "A scrap from the Kettle. 'Whose spoon is that ringing in the bell?' "
                        "Try R1 for Questions when you talk to Marn or Pip.";
+            if (!p->line)
+                return "A copper shaving. 'Follow the deep tracks south from the wedding tree. Try "
+                       "Y at the west windlass.'";
             return NULL;
         }
         if (schoolKnown(p))
@@ -177,6 +186,17 @@ const Chapter *towpathChapter(const Save *p) {
 }
 
 const char *inscription(const Save *p, int mark) {
+    if (mark == HIGH_WINCH && (p->line & WIRE_BRAKE))
+        return wireReady(p) ? "The spokes sing under your hand. There's a note in a child's "
+                              "writing. 'Always stand up when you cross. You see more.'"
+                            : "The brake holds. Across the valley three blue panes wait for the "
+                              "singers' tune.";
+    if (mark == LAMP_HOUSE && (p->line & WIRE_LIGHT))
+        return "The three lamps are lit again. The post cradle has a rail just the height of the "
+               "first mark on the door.";
+    if (mark == HUSH_CAVE && (p->line & GLASS_WORDS) == GLASS_WORDS)
+        return "Rain. A star. A house with a peaked roof. Even on the foggiest morning you could "
+               "have found your way by ear.";
     if (mark==BARLEY) return barnWords(p);
     if (southernMark(mark)) return garlandWords(p, mark);
     if (mark == SHAREHOUSE && (heard(p) & GLASS_PAIR))
@@ -300,6 +320,12 @@ int nextBearing(int mask, int selected, int delta) {
 
 void wayInput(Game *g) {
     Save *p = &g->p;
+    if (lineStation(g->inspected) && p->line && !(p->line & WIRE_LETTER)) {
+        trackQuest(g, Q_CABLE);
+        g->page = PLAY;
+        note(g, questTitle(Q_CABLE));
+        return;
+    }
     if (g->inspected==BARLEY && !(p->fold&WOOL_GIFT)) {
         trackQuest(g,Q_SHEEP);
         g->page=PLAY;

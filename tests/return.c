@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "conversations.h"
 
 // A complete record produced by First Light 0.28's unmodified Kestrel
 // controller trace in a disposable directory. The Python harness also
@@ -411,4 +412,21 @@ void beforeTalk(bool after) {
         assert(p->xp == 18 && p->cutRead == 63 && !p->placesRead);
     }
     checkDirections(&g);
+}
+
+void beforeWire(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit = A, .held = A});
+    const Save *p = &g.p;
+    assert(g.page == PLAY && valid(p) && !p->line && journalRow(p, Q_CABLE) == -1);
+    assert(tableSteps(p) == 15 && completed(p, Q_TABLE) && p->tracked == Q_TABLE);
+    if (p->breakfast == TABLE_DOOR) {
+        assert(p->xp == 1290 && p->gold == 191 && p->skyInk == 2 && p->secondFire);
+        assert(finishedStories(p) == (1u << Q_CABLE) - 1 && strstr(loosePage(p), "windlass"));
+    } else {
+        assert(p->breakfast == TABLE_DUCK && p->area == INN && p->xp == 83 && !p->gold);
+    }
+    if (!after)
+        assert(writeSave(0, p));
 }

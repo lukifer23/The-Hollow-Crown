@@ -189,6 +189,7 @@ void approach(int expected, float remaining, const char *frame) {
             (expected == -10 && g.target==nextApple(&g.p)) ||
             (expected == HART_TARGET && !followsLane(&g.p) &&
              nearbyPlace(&g)==garlandMark(&g.p)) ||
+            (expected == LINE_TARGET && nearbyPlace(&g)==lineLead(&g.p)) ||
             (expected == CLASS_TARGET && nearbyPlace(&g)==classLead(&g.p)) ||
             (expected == ROAD_TARGET && nearbyPlace(&g)==roadLead(&g.p)) ||
             (expected == SIGNAL_TARGET && onDisk(&g.p)) ||

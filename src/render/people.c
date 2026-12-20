@@ -258,7 +258,15 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
               .breath = sinf(g->poseTime * .039f),
               .lean = .212f * g->stride};
     carryWeapon(&p, g);
-    if (saddle) {
+    if (g->line.active && g->page != TITLE) {
+        p = (Pose){.role = -1,
+                   .handrail = true,
+                   .breath = p.breath,
+                   .look = p.look,
+                   .lean = g->line.braking ? .183f : .072f,
+                   .nod = .085f + .043f * p.breath,
+                   .roll = .027f * sinf(p.elapsed * 2.65f)};
+    } else if (saddle) {
         const Flight *f = &g->flight;
         float rush = clamp(f->speed / 20, 0, 1);
         p = (Pose){.role = -1,

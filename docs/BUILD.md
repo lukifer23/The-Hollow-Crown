@@ -2,7 +2,7 @@
 
 Run these commands in the project root. See the [preview](../README.md#play-the-development-preview) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
 
-All 41 named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
+All 43 named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
 
 ```sh
 ./build.sh headless      # build the simulation test runner
@@ -16,6 +16,7 @@ python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
 python3 tools/tour.py --route bellcut --out build/bellcut
 ROUTE=bellcut ./build.sh capture
+ROUTE=line ./build.sh capture
 python3 tools/tour.py --route hedges --out build/hedges
 python3 tools/tour.py --route wedding --out build/wedding
 ROUTE=pasture ./build.sh capture   # The return to Gannet, with time to read

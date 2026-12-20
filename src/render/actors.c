@@ -290,11 +290,12 @@ void scene(Game *g) {
     viewSin = sinf(yaw);
     viewCos = cosf(yaw);
     if (a==FIELD) {
+        copperLine(g);
         countryLife(g);
         paperBoats(g);
     }
     bool mounted = p.riding && g->page != TITLE;
-    bool showPlayer = !portrait && (g->page == SKATING ||
+    bool showPlayer = !portrait && (g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : (a==FIELD && dist(p.x,p.z-24)>58 ? 1.97f : 1.15f)));
     if (showPlayer) {
         if (mounted) {
@@ -303,7 +304,8 @@ void scene(Game *g) {
                     p.fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, 0,
                     footing(a, p.x, p.z, facing, 1), hartSpring(g));
         }
-        contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
+        if (!g->line.active)
+            contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
         traveler(g, (V){p.x, gy + g->y, p.z}, facing);
     }
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
@@ -472,7 +474,7 @@ void scene(Game *g) {
         devices(g);
     if (a == VAULT)
         cradle(g);
-    if (!portrait && g->page > TITLE)
+    if (!portrait && g->page > TITLE && !g->line.active)
         partyMembers(g);
     if (!a) {
         if ((p.tales & PIPES) && inView(-3, 1, 2.6f))

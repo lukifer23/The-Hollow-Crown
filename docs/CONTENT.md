@@ -116,3 +116,9 @@ Edit [content/conversations.json](../content/conversations.json). In a speaker r
 Use at least one open question per speaker. Give every topic a short prompt, a first reply, a return reply and a permanent evidence condition. `after` names up to two topics heard elsewhere or earlier. Consider what this listener can know before the traveler arrives. For example, a dragon can remember the wool of a flying cap. Orrin can only answer a question about that flight once the traveler heard it from the dragon.
 
 Run `./build.sh headless` to compile the C tables and `python3 tests/conversations.py` after a desktop build for the native font checks. Up to twelve prompts per speaker appear four at a time. Prompts get 468 px. Both replies must fit three lines of 560 px. The compiler checks missing or cyclic references and impossible combinations of river choices. A change to evidence needs a matching check in src/game/conversations.c. Re-run social and odyssey from empty directories and readerChecks on real format 28 data.
+
+## Copper post
+
+Keep the curve in src/game/cable.c. The field artist uses wirePoint and wireHeight in the two distance bands and the ride uses both functions every tick. Changing either dock requires clearance checks along the full route, including the roofs. Keep an unobstructed walking approach within inspection reach.
+
+The three painted pipes are indices 5, 3 and 2 in increasing height. Each needs a permanent bit, word, color, shape and matching pitch in the glass. Their world order reverses from the north. The `line` route covers the windows, brake and voices. The `odyssey` route uses the second brake solution and opens the Leafwing. To inspect the controls, render `counter balanced rainPipe pipeKey wickKey address hanging copperAir` in the first route. The evidence predicate CRADLE_POST requires the letter, so it cannot be satisfied just by passing under the wire.

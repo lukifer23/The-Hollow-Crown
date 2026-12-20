@@ -340,6 +340,7 @@ static void unit(void) {
     processionChecks();
     pastureChecks();
     socialChecks();
+    cableChecks();
     hedgeChecks();
     keepsakeChecks();
     double acc = 0;
@@ -532,6 +533,8 @@ int main(int argc, char **argv) {
         homesteadWalk();
     else if (!strcmp(argv[2], "detour"))
         detourWalk();
+    else if (!strcmp(argv[2], "line"))
+        cableWalk(false);
     else if (!strcmp(argv[2], "social"))
         socialWalk();
     else if (!strcmp(argv[2], "odyssey"))
@@ -574,6 +577,8 @@ int main(int argc, char **argv) {
         returnWalk(true);
     else if (!strcmp(argv[2], "before_garland") || !strcmp(argv[2], "after_garland"))
         beforeGarland(!strcmp(argv[2], "after_garland"));
+    else if (!strcmp(argv[2], "before_wire") || !strcmp(argv[2], "after_wire"))
+        beforeWire(!strcmp(argv[2], "after_wire"));
     else if (!strcmp(argv[2], "before_talk") || !strcmp(argv[2], "after_talk"))
         beforeTalk(!strcmp(argv[2], "after_talk"));
     else if (!strcmp(argv[2], "before_cut") || !strcmp(argv[2], "after_cut"))

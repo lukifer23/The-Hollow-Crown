@@ -173,14 +173,17 @@ bool verifyRun(const Game *g, const char *name) {
                (s.mill & MET_ORLA) && s.wick && !s.secondFire && !s.herbs;
     if (!strcmp(name, "naturalist"))
         return s.area==FIELD && s.hillside==7 && s.nightlight==2 && s.xp==36 && s.crafting==5 && !s.sketches && !s.softStep && s.tracked==Q_BELL;
+    if (!strcmp(name, "line"))
+        return s.area == FIELD && s.line == WIRE_ALL && s.line == p->line && s.xp == 37 &&
+               !s.flags && s.tracked == Q_CABLE && s.x < -68 && valid(p);
     if (!strcmp(name, "social"))
         return s.area == INN && completed(&s,Q_SCORE) && completed(&s,Q_TABLE) &&
                s.xp == 83 && !s.gold && s.breakfast == TABLE_DUCK && s.tracked == Q_TABLE &&
                p->breakfast == s.breakfast && !memcmp(s.conversations,p->conversations,sizeof s.conversations);
     if (!strcmp(name, "odyssey"))
-        return s.area==FIELD && s.xp==1290 && s.gold==191 && s.skyInk==2 &&
+        return s.area==FIELD && s.xp==1327 && s.line==WIRE_ALL && p->line==s.line && s.gold==191 && s.skyInk==2 &&
                s.breakfast==TABLE_DOOR && p->breakfast==s.breakfast &&
-               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_TABLE && s.garland==FAMILY_RING && (s.fold & WOOL_GIFT) &&
+               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_CABLE && s.garland==FAMILY_RING && (s.fold & WOOL_GIFT) &&
                finishedStories(&s)==((1u<<QUEST_COUNT)-1) && finishedStories(p)==finishedStories(&s) &&
                (s.ledger & KEYSTONE) && s.firstFire && s.secondFire && s.woven && s.softStep &&
                s.signals==KINGFISHER && (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);

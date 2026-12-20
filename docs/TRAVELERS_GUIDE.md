@@ -1,5 +1,23 @@
 # A traveler's guide to Avarra
 
+## When the Wire Sang
+
+Head [south](#the-bellcut) from Brindlewick. You can follow the high path on the west side or the woods to the east. Look for a copper wire crossing the valley. Press **A** to inspect either end or the pipes below the western shelf. Press **Y** to try them and open a journal page. **B** lets you leave at any time. If you're already tracking a different story, inspect the place again and press **X**.
+
+* **The windlass** has two weights. **Up / Down** chooses one. **Left / Right** slides it between the three pegs. A heavy weight pulls twice as hard. Press **A** when the bar is level. There are two ways to balance it.
+* **The singers’ hollow** has seven wooden mouths. Move with **Left / Right**. Blow with **A**. The painted pipes each sing a piece of a child's address. Their colors, words and heights tell you as much as the sounds do. Leave and come back whenever you like.
+* **The wick house** has three panes. **Left / Right** picks a pane and **Up / Down** turns the glass. Put the song in order from the shortest painted pipe to the tallest. **Y** shows your notes. Press **A** to send the signal.
+
+![Three notes saved at the pipes](shots/pipeKey.png)
+
+Balance the brake and light the signal in either order. **A** boards the post cradle at either end when you have both. Use the right stick to look around, **Up** to face the gate, hold **A** to stop, and press **B** to reverse. Ride all the way across to see what fell between the boards. If you save and quit in the air, you return to your departure station.
+
+Have the [Leafwing](#a-letter-to-yesterday)? **Hold Y** high over the valley to jump clear. Keep holding it to glide. Steer toward the sledge or follow the tracks south. You can take another ride if you left before finding the letter.
+
+![A Leafwing jump from the copper line above the gate road](shots/launchWire.png)
+
+Show Vico what you found. Pip has a theory about the sledge. Tell Talla about it and show her the letter too. Press **R1** during a greeting for Questions.
+
 ## A Place at the Table
 
 **R1** during a greeting opens Questions. On a keyboard use **R**. If someone's busy at the shop or forge, hold **L1** and press **A**, then press **R1**. On the keyboard use **F + E**, then **R**. Use **Up / Down** and **A**. A gold star means there's something new to ask. A check means you've talked about it before. Try it again to hear what they remember. **X** goes to Stories when the speaker has memories for the quilt. **B** leaves the conversation.

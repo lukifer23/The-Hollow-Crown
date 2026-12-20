@@ -142,6 +142,9 @@ void label(int x, int y, int size, Color c, const char *fmt, ...)
 void logo(void);
 void tri(V a, V b, V c, Color col);
 void quad(V a, V b, V c, V d, Color col);
+void copperLine(const Game *g);
+void cableCamera(const Game *g);
+void lineHud(const Game *g);
 void box3(float x, float y, float z, float w, float h, float d, Color c);
 void taper(float x, float y, float z, float r, float top, float h, int n, Color c);
 void limb(V a, V b, float r, float t, int n, Color c);

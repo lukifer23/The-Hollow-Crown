@@ -155,7 +155,7 @@ typedef struct {
     float x, z, yaw;
     PROGRESS(DECLARE_TAG)
     uint32_t conversations[CONTACTS];
-    int breakfast;
+    int breakfast, line;
 } Save;
 typedef struct {
     SETS(DECLARE_VALUE)

@@ -227,6 +227,10 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
+            if (id == Q_CABLE) {
+                t.p.cutRead = 1 << (HIGH_WINCH - BELL_CUT);
+                t.p.line = WIRE_BOOK;
+            }
             if (id == Q_TABLE)
                 tableFixture(&t.p, 1);
             if (id == Q_SHEEP)

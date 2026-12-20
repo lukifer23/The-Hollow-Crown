@@ -64,7 +64,7 @@ typedef struct {
     const Joint *saddle;
     bool released, clearNote;
     Dive dive;
-    bool surfing;
+    bool surfing, handrail;
     bool fisher, mirror, guard, seated, atTable, skating, airborne, display, talking, evading;
 } Pose;
 

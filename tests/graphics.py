@@ -510,7 +510,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
-                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo"),
+                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -668,3 +668,23 @@ for rect in ((88,66,195,179),(259,35,384,160),(444,72,564,185)):
 assert pixels_in(meal["theGift"],(225,436,413,472),amber)>228
 assert pixels_in(meal["anotherDay"],(225,436,413,472),amber)<60
 print("PASS Pip at the restored lantern, three guests, two brass stamps and the cottage bracket")
+
+# A low camera once hid the pipe mouths behind the instruction panel.
+# Require all three colored lips, all three working signal panes and
+# the rail with a traveler inside it in the real crossing.
+post = capture(("pipeKey", "address", "copperAir", "hollowBelow", "inside"),
+               width=480,route="build/line.txt",index="build/line-points.txt",verify=True)
+for x, y, color in ((213,165,azure),(320,182,amber),(373,165,lambda r,g,b:r>220 and 90<g<200 and b<165)):
+    assert pixels_in(post["pipeKey"],(x-21,y-21,x+21,y+21),color)>300, x
+for x,y in ((163,181),(266,172),(425,172),(477,181)):
+    assert pixels_in(post["pipeKey"],(x-9,y-9,x+9,y+9),lambda r,g,b:max(r,g,b)<100)>208, x
+for x,color in ((167,azure),(318,lambda r,g,b:r>120 and g>90 and b<95),(473,lambda r,g,b:r>140 and 70<g<155 and b<95)):
+    assert pixels_in(post["address"],(x-47,110,x+47,226),color)>3100
+for key in ("copperAir","hollowBelow"):
+    assert pixels_in(post[key],(217,218,418,344),amber)>220
+    assert pixels_in(post[key],(290,196,351,296),lambda r,g,b:g>55 and b>50 and r<g*.57)>390
+assert pixels_in(post["inside"],(46,291,490,337),amber)>610
+for x in (192,430):
+    assert pixels_in(case["launchWire"],(x-48,134,x+48,236),lambda r,g,b:g>99 and g>r*1.35 and b>65)>350
+assert pixels_in(case["allTwentyThree"],(54,298,460,354),amber)>450
+print("PASS three pipe voices, three signal panes, both cable views, letter and 23 finished stories")

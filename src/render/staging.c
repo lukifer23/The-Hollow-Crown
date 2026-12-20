@@ -17,6 +17,10 @@ static bool clearPortrait(const Game *g, Site actor, float x, float z) {
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
 bool portraitCamera(const Game *g) {
+    if (g->page == CABLE) {
+        cableCamera(g);
+        return true;
+    }
     if (g->page == TALK && g->stories.mode >= TABLE_INVITE) {
         bool seated = g->stories.mode == AT_TABLE;
         eye = seated ? (V){3.165f, 1.989f, -2.35f} : (V){.125f, 1.88f, -2.53f};

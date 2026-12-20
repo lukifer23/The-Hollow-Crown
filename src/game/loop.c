@@ -96,6 +96,12 @@ void finishSave(Game *g) {
             g->storyTimer = 195;
         }
         if (mode == 2) {
+            if (g->line.active) {
+                g->line = (Cable){0};
+                g->p = snapshot;
+                g->gait = (Locomotion){0};
+                g->y = 0;
+            }
             g->page = TITLE;
             g->row = g->slot;
             g->notice = 0;
@@ -186,6 +192,10 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == ALBUM || (g->page == TALK && g->stories.mode)) {
         storyInput(g, h);
+        return;
+    }
+    if (g->page == WAYSIDE && (h & Y) && !(h & B) && lineStation(g->inspected)) {
+        openCable(g);
         return;
     }
     if (g->page == WAYSIDE && (h & Y) && !(h & B) && g->inspected == BARGE) {
@@ -423,6 +433,10 @@ void step(Game *g, Cmd c) {
         roseInput(g, c);
         return;
     }
+    if (g->page == CABLE) {
+        lineInput(g, c);
+        return;
+    }
     if (g->page == LOCK_PILOT) {
         lockInput(g,c);
         return;
@@ -488,6 +502,10 @@ void step(Game *g, Cmd c) {
         return;
     }
     Save *p = &g->p;
+    if (g->line.active && !(c.hit & START)) {
+        rideLine(g, c);
+        return;
+    }
     if (c.hit & (START | SELECT)) {
         lowerBow(g);
         g->page = c.hit & START ? PAUSE : BOOK;

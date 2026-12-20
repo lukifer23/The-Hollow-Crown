@@ -172,11 +172,13 @@ void tableWalk(bool pipFirst) {
         press(B);
         press(SELECT);
         press(SHOT);
-        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT);
+        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CABLE);
         mark("allTwentyTwo");
         press(B);
         press(X);
-        assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+        assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "windlass"));
+        mark("copperShaving");
+        press(B);
         findCottage("breakfastBend");
         resumeTrip();
         viewSwitch();

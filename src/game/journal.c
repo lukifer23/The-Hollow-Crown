@@ -18,10 +18,11 @@ const char *questTitle(int i) {
         [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
         [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
         [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door",
-        [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished",
-        [Q_WORKS] = "The Forgotten Waterworks", [Q_FLEET] = "Seven Sails for Nell",
-        [Q_WINDOW] = "The Eighth Window", [Q_GARLAND] = "The Twelfth Ring",
-        [Q_SHEEP] = "A Hill of Pink Sheep", [Q_TABLE] = "A Place at the Table"};
+        [Q_PETALS] = "A Letter to Yesterday",    [Q_VANISHED] = "The Road That Vanished",
+        [Q_WORKS] = "The Forgotten Waterworks",  [Q_FLEET] = "Seven Sails for Nell",
+        [Q_WINDOW] = "The Eighth Window",        [Q_GARLAND] = "The Twelfth Ring",
+        [Q_SHEEP] = "A Hill of Pink Sheep",      [Q_TABLE] = "A Place at the Table",
+        [Q_CABLE] = "When the Wire Sang"};
     return titles[i];
 }
 
@@ -158,6 +159,8 @@ const char *hintFor(const Game *g, int quest) {
         return classHint(p,quest);
     if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))
         return worksHint(p,quest);
+    if (quest == Q_CABLE && p->area == FIELD)
+        return chapter(p, quest)->hint;
     if (quest == Q_TABLE && (p->area == FIELD || (p->area == INN && q->site == BLUE_JUG)))
         return chapter(p,quest)->hint;
     if(p->area==FIELD) {
@@ -437,6 +440,13 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
     if (id == HART_TARGET && p->area == FIELD) {
         *to = garlandGoal(p);
         if (crossing) guideCrossing(p,to);
+        return true;
+    }
+    if (id == LINE_TARGET && p->area == FIELD) {
+        const Waymark *m = waymarks + lineLead(p);
+        *to = (Point){m->x, m->z};
+        if (crossing)
+            guideCrossing(p, to);
         return true;
     }
     if (id == CLASS_TARGET && p->area == FIELD) {

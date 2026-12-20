@@ -116,6 +116,10 @@ void poseArms(Joint *j, const Pose *p, float step) {
                 continue;
             }
         }
+        if (p->handrail) {
+            reachHand(j, k, (V){s * .245f, 1.056f, .423f}, (V){s * .56f, -.92f, -.43f}, s * .19f);
+            continue;
+        }
         if (gesture(j, p, k))
             continue;
         if (p->surfing) {

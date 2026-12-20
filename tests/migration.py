@@ -260,6 +260,14 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<4I', 101, 2, 101, 9),
               current[:92] + pack('<II', 48879, 0),
               current[:92] + pack('<II', 0x20001, 1), # stamp without invitation
+              current[:92] + pack('<II', 0x20002, 0), # absent is implicit
+              current[:92] + pack('<II', 0x20002, 1), # no station visited
+              current[:92] + pack('<4I', 244, 2, 0x20002, 65), # letter without crossing
+              current[:92] + pack('<4I', 244, 4, 0x20002, 33), # signal without pipe voices
+              current[:92] + pack('<4I', 244, 2, 0x20002, 3), # rain without reeds
+              current[:92] + pack('<4I', 244, 32, 0x20002, 17), # brake without wheel
+              current[:92] + pack('<6I', 244, 2, 0x20002, 1, 0x20002, 17),
+              current[:92] + pack('<II', 65538, 17), # Vico needs the letter
               current[:92] + pack('<II', 65537, 2), # question with no introduction
               current[:92] + pack('<II', 65537, 3), # no chimes
               current[:92] + pack('<II', 65541, 3), # no handle or note
@@ -303,6 +311,9 @@ with TemporaryDirectory() as directory:
                       current[:16] + pack('<I', 70) + current[20:-4],
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',111,21),
                       current[:92]+pack('<II',0x20001,3),
+                      current[:92]+pack('<II',0x20002,128),
+                      current[:92]+pack('<II',0x20003,1),
+                      current[:92]+pack('<II',111,23),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
                       current[:92]+pack('<II',65536+512,1), # unknown speaker
@@ -497,3 +508,17 @@ for route in ("salt", "bellcut", "odyssey", "beforebell", "mill", "school"):
         assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
         bank.unlink()
         run(directory, "after_talk")
+
+# 0b82507, both ladle stamps. Same envelope, no copper post record.
+for route in ("odyssey", "social"):
+    with TemporaryDirectory() as directory:
+        seed = bytes.fromhex(Path(f"tests/fixtures/{route}-v29.hex").read_text())
+        assert signed(seed[:-4]) == seed and unpack_from("<I", seed, 4)[0] == 29
+        bank = Path(directory)/"dawn-0-0.save"
+        bank.write_bytes(seed)
+        run(directory, "before_wire")
+        new = (Path(directory)/"dawn-0-1.save").read_bytes()
+        assert bank.read_bytes() == seed and signed(new[:-4]) == new
+        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        bank.unlink()
+        run(directory, "after_wire")

@@ -78,7 +78,8 @@ enum {
     KEEPSAKES,
     ROSE_WINDOW,
     CONTENTS,
-    RECAP
+    RECAP,
+    CABLE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -105,6 +106,7 @@ enum {
     Q_GARLAND = 19,
     Q_SHEEP = 20,
     Q_TABLE = 21,
+    Q_CABLE = 22,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -382,6 +384,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "classroom.h"
 #include "procession.h"
 #include "fold.h"
+#include "cable.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -495,6 +498,7 @@ typedef struct {
     QuestList index;
     Procession hart;
     Flock flock;
+    Cable line;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -526,6 +530,9 @@ int readCount(const Save *p);
 int nearbyPlace(const Game *g);
 int sharedPlace(const Game *g);
 void readPlace(Game *g,int id);
+void openCable(Game *g);
+void lineInput(Game *g, Cmd c);
+void rideLine(Game *g, Cmd c);
 int markedPlace(const Save *p,int row);
 void guideCrossing(const Save *p, Point *to);
 enum { DAY_TICKS=51840, MINUTE_TICKS=36 };

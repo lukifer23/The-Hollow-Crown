@@ -22,7 +22,7 @@ bool storage(const char *path) {
     return true;
 }
 bool valid(const Save *p) {
-    if ((unsigned)p->area >= AREAS || !validConversations(p))
+    if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -93,7 +93,7 @@ bool valid(const Save *p) {
 // values and their order. Others assign a stable 16-bit ID to each owner.
 // Each entry still takes exactly eight bytes, so the length check works for
 // every generation. The extra byte detects an oversized file on read.
-enum { BANK_BYTES = 4096, CONTACT_DOMAIN = 1, BREAKFAST = 0x20001 };
+enum { BANK_BYTES = 4096, CONTACT_DOMAIN = 1, BREAKFAST = 0x20001, WIRE = 0x20002 };
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
     int i;
@@ -123,7 +123,7 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 2,
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 4,
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -222,6 +222,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag == WIRE) {
+                if (value & ~WIRE_ALL)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.line = value;
+                continue;
+            }
             if (tag == BREAKFAST) {
                 if (value > TABLE_DOOR)
                     return -2;
@@ -387,6 +395,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.breakfast) {
             put(&b, BREAKFAST);
             put(&b, val->p.breakfast);
+        }
+        if (val->p.line) {
+            put(&b, WIRE);
+            put(&b, val->p.line);
         }
     }
     put(&b, crc(&b));

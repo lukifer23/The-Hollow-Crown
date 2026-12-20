@@ -66,6 +66,15 @@
           "ask": "I let Osier have the river.",
           "reply": "Trout at the old landing? Wait till I tell my cart horse. I've been promising him a day with his feet in a river.",
           "again": "I've got hooks in a box marked 'buttons'. Seemed silly carting fishing tackle where there wasn't any water."
+        },
+        {
+          "slot": 4,
+          "key": "VICO_EMPTY",
+          "when": "CRADLE_POST",
+          "after": [],
+          "ask": "Why mark a heavy load EMPTY?",
+          "reply": "Empty wagons go home for free. No toll. No weighing. Nobody writes your name in a book. I used that trick to get my sister out.",
+          "again": "She made me swear I'd keep quiet. I have. Almost. Promise me you'll ask before you tell anyone that child's name."
         }
       ]
     },
@@ -197,7 +206,18 @@
           ],
           "ask": "Pip thinks a bell rode that sledge.",
           "reply": "Brass goes green. So does copper. What you want is a clean edge on the inside of that ring. Tells you it was hollow.",
-          "again": "A solid pot would have rubbed the whole bed clean. Put your thumbnail on a coin. That's the mark I'd expect."
+          "again": "If you filled that ring with solid metal, the middle would be worn too. The shape we want is open on one side."
+        },
+        {
+          "slot": 4,
+          "key": "TALLA_ECHO",
+          "when": "CRADLE_POST",
+          "after": [
+            "TALLA_VERDIGRIS"
+          ],
+          "ask": "A child hid in it. Read this.",
+          "reply": "Hush. Put your head under this bucket. Tap the rim with your nail. Feel that in your teeth? I hope they never struck it.",
+          "again": "I'd send someone for that child's dad first. Look for the mark of the wick house. Rain, a star, a little roof."
         }
       ]
     },

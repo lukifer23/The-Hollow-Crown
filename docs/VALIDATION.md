@@ -1234,3 +1234,23 @@ QEMU ARM suite, 224 PASS records. Verified ARMv7 hard-float package and the 1,95
 * Six disposable format 28 banks from c3db0b4 migrated with identical bytes from offset 16 through the final field. The reader unit checked 44, 25 and 24 available answers on three historical travelers with different witnesses and both water choices, plus 22 alternating writes each across slots one and two. Preserved slot zero. Fault injection now carries a pending conversation. Unknown domains, topics, owners, future stamps and a full bank of unknown pairs protected the good peer.
 * During review the needle pointed through Pip while Pip studied the bell. Added a two-sided check and a foot and saddle regression. Moved the camera clear of the restored lantern, tightened reach from the inn door, and raised the [cottage gift](shots/littleDoor.png) above existing plants. Reviewed [the apology](shots/apology.png), [the two marks](shots/twoMarks.png) and frames from a continuous 5,492-frame recording with game audio and extra dialogue reading time.
 * QEMU ARM produced 241 PASS lines. The verified ARMv7 hard-float archive has SHA256 `eea900026a3805695018410d5b7b1cdcfd8e19b5577ca08b9fcc68301d88ce67`. The 1,461,923-byte update reconstructed the package from 0.53.1, reused 42 unchanged replays and refused a mismatched base and an existing destination.
+
+## 0.55 · When the Wire Sang
+
+20 December. Linux x86_64, SDL2 offscreen, NVIDIA RTX 2050, `CPU_LIST=0,2 SYNC_GPU=1 WIDTHS=480`. This is unpaced desktop work with a GPU synchronization point. All times are milliseconds. QEMU was exercising a separate ARM process during these runs.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [line](../benchmarks/desktop/0.55-line-480.csv.gz) play | 5,925 | 0.185 | 0.256 | 0.369 | 2.252 | 134.56 | 155,156 | 0.097 |
+| line menu | 418 | 0.125 | 0.176 | 0.471 | 1.997 |  | | |
+| line transition | 42 | 0.202 | 0.528 | 0.570 | 0.570 |  | | |
+| [odyssey](../benchmarks/desktop/0.55-odyssey-480.csv.gz) play | 45,059 | 0.272 | 0.453 | 0.548 | 2.448 | 107.13 | 163,072 | 0.187 |
+| odyssey menu | 4,979 | 0.206 | 0.335 | 0.413 | 2.490 |  | | |
+| odyssey transition | 689 | 0.299 | 0.538 | 0.626 | 0.674 |  | | |
+
+
+* `line` recorded 138 detailed cell preparations and 102 evictions. Maxima were 36 resident, 11 pending, one built per frame, 0.1172 ms CPU preparation and 0.4709 ms upload. Peak submission was 42,163 triangles. The largest draw count was 55. The 6,386 frames include a reversal, an airborne restart, the full crossing, the letter, a return and a final westbound trip.
+* `./build.sh test` produced 633 PASS lines, including Linux ASan and UBSan, storage failures, UI, audio and content checks. All six station orders, all 27 pane settings, both brake solutions, both directions, 2,001 clearance samples and the conversations with Pip, Talla and Vico were checked. The two original format 29 fixtures from 0b82507 (door in Odyssey, duck in Social) round-tripped every payload byte. Invalid combinations fail validation. Newer fields protect both banks.
+* `./build.sh check-visibility` compared 98 existing views to full geometry. The 45 SDL2 replays used 261,756 frames and verified each final bank. Odyssey reached 23 completed stories, 1,327 XP and 191 coins after the Leafwing launch and landing. The west brake can be solved second. An attempted return to the departure station earns no letter.
+* Reviewed 640×480 captures, adjusted the pipe camera so all seven mouths clear the text, moved lamps off the path of the rollers, and checked all three painted and all four unlit mouths. Corrected the initial visual test which had sampled the next dark pipe instead of the lit one. The continuous four-minute recording contains the menu, actual commands, extra reading time on the paused pages and the game's mixer.
+* QEMU ARM produced 248 PASS lines. ARMv7 hard-float ELF inspection, 19 packed asset checks and all package checksums passed. The full archive SHA256 is `e86087c8b6b363eb21d2c2d488cdcec0583ceb1359dba04099cd886c45dabf09`. A 1,684,977-byte update from 0.53.1 reproduced the package, kept 42 unchanged replays and rejected a mismatched base. The original Tekko is with its player on 0.53.1. No 0.55 device performance or installation is claimed.

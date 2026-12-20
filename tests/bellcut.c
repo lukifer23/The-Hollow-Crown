@@ -10,6 +10,32 @@ static void rest(float x, float z, float pitch, const char *frame) {
     pauseSteps(61);
 }
 
+static void leaveVillage(void) {
+    hike(0, -36);
+    hike(8, -42);
+    hike(20, -65);
+    hike(22, -93);
+    hike(11, -114);
+    hike(-16, -133);
+    hike(-35, -148);
+}
+void walkToWire(void) {
+    leaveVillage();
+    hike(-54, -157);
+    hike(-45, -181);
+    hike(-18, -197);
+    hike(4, -203);
+    hike(-3, -222);
+    hike(-7, -245);
+    hike(-22, -241);
+    hike(-45, -265);
+    hike(-64, -281);
+    rest(-75,-339,-.236f,"workingMasts");
+    hike(-75, -305);
+    hike(-68, -325);
+    hike(-69, -340);
+}
+
 // A first day on foot. Leave via South Relay and come home through
 // the barley fields. No gear, the journal and every clue still unopened.
 void bellcutWalk(void) {
@@ -19,13 +45,7 @@ void bellcutWalk(void) {
     press(RIGHT);
     press(A);
     assert(!g.p.flags && !readCount(&g.p));
-    hike(0, -36);
-    hike(8, -42);
-    hike(20, -65);
-    hike(22, -93);
-    hike(11, -114);
-    hike(-16, -133);
-    hike(-35, -148);
+    leaveVillage();
     rest(-35, -155, -.233f, "southHawk");
     hike(-54, -157);
     hike(-45, -181);

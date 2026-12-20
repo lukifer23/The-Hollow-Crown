@@ -16,6 +16,9 @@ RESTS = {"homestead": {
     "byTheAnvil": 2, "newBowl": 6, "invitation": 6, "takeASeat": 3,
     "opening": 5, "apology": 6, "forgiven": 5, "twoMarks": 4,
     "theGift": 5, "yourTurn": 5, "tea": 5, "anotherDay": 4
+}, "line": {
+    "counter": 2, "twoStones": 3, "balanced": 2, "setBrake": 3, "cradlePage": 6,
+    "pipeKey": 3, "noReply": 2, "wickKey": 3, "address": 2, "answered": 4, "inside": 4
 }, "bellcut": {
     "weight": 3, "brake": 4, "pipeWords": 4, "teeth": 3, "bronze": 4, "pane": 4
 }, "pasture": {
