@@ -236,12 +236,25 @@ const Site sites[SITES] = {
     [KIT] = {FIELD, 65, -608.6f, 0xb34532, "Kit  /  Salt runner",
              "Salt in my shoes. Salt in my ears. Mum gave me a cake for the walk and you can guess "
              "what that tasted like."},
+    [CLOSET] = {HOME, 4.63f, .91f, 0xffce74, "Open wardrobe", ""},
     [STORY_CHAIR] = {HOME, -4.41f, -1.2075f, 0xffcb77, "Sit and read", ""},
     [BLUE_JUG] = {INN, 1.74f, -.37f, 0x52baae, "Breakfast with Marn", ""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY, BESS, KIT};
 _Static_assert(COUNT(townsfolk) == RESIDENTS, "Mismatch between actors and poses");
+// Metres per model unit. A taller stride covers more ground at the
+// same animation phase. Both the schedule and skeleton need the scale.
+float actorHeight(int id) {
+    static const float height[SITES] = {[KEEPER] = 1.01f,   [SMITH] = 1.035f,   [INNKEEPER] = .938f,
+                                        [TRADER] = .95f,    [SHEPHERD] = .949f, [PIP] = .853f,
+                                        [SAGE] = 1.06f,     [GUARD] = 1.116f,   [HEALER] = 1,
+                                        [STRANGER] = 1.09f, [AMA] = 1.014f,     [ORLA] = 1.06f,
+                                        [NIM] = .913f,      [YARA] = 1.034f,    [EDA] = .978f,
+                                        [JORY] = 1.029f,    [BESS] = 1.013f,    [KIT] = .933f};
+    return (unsigned)id < SITES && height[id] > 0 ? height[id] : 1;
+}
+
 int actorSite(int index) {
     return townsfolk[index];
 }

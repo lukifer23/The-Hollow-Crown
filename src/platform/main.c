@@ -342,8 +342,6 @@ int main(int argc, char **argv) {
         } else
             fprintf(stderr, "Verified %s progress and rewards after reload\n", verify);
     }
-    if (g.page == DRESSING)
-        dress(&g, false);
     Save exitProfile=safeProfile(&g);
     if (!bench && !shots && g.page != TITLE && g.page != CREATE && !writeSave(g.slot, &exitProfile))
         fprintf(stderr, "Exit save failed\n");

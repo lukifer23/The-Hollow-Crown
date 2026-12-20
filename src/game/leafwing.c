@@ -37,6 +37,8 @@ void windLift(Game *g, Cmd c) {
 
 Save safeProfile(const Game *g) {
     Save p = g->p;
+    if (g->page == DRESSING)
+        restoreAppearance(&p, g->previous);
     p.followFlag = flagIndex(g) + 1;
     if (g->gait.over) {
         p.x = g->gait.lastGround.x;

@@ -33,15 +33,13 @@ static bool gesture(Joint *j, const Pose *p, int k) {
                   (V){.71f * sign, -.74f, -.72f}, -.42f * sign);
         return true;
     }
-    if (p->role >= 0 && !p->talking && workHand(j, p, k))
+    if (p->role >= 0 && !p->offDuty && !p->talking && workHand(j, p, k))
         return true;
     if ((p->display && !k) || (p->role == SMITH && k) || (p->role == INNKEEPER && !k)) {
         reachHand(j, k, (V){sign * .247f, .875f, .183f}, (V){1.01f * sign, -.48f, -.73f},
                   -.24f * sign);
         return true;
     }
-    if (p->role == SHEPHERD && k)
-        return false;
     if (p->talking && p->cue == PROMISE) {
         reachHand(j, k, (V){sign * .174f, .943f, .23f}, (V){sign * .43f, -1, -.6f}, -.5f * sign);
         return true;
@@ -113,11 +111,22 @@ void poseArms(Joint *j, const Pose *p, float step) {
     }
     for (int k = 0; k < 2; k++) {
         int s = k ? 1 : -1;
+        if (p->role == SHEPHERD && k) {
+            // The crook stands planted while Len talks. Lift and tip the
+            // whole length in one frame while walking to the fold.
+            Joint *staff = j + CROOK;
+            V at = staff->pos;
+            reachHand(j, k, localVector(j + RIBS, addV(at, scaleV(j[RIBS].pos, -1))),
+                      (V){.87f, -.92f, -.51f}, .08f);
+            continue;
+        }
         float x = .285f * s;
         float swing = step * s;
-        float high = .07f + .069f * p->breath + (.63f * swing + .41f * p->stride);
-        float low = -.212f - .743f * p->stride - .18f * fabsf(swing);
-        float out = s * (.12f + .08f * p->stride + .019f * p->breath);
+        // Each elbow opens on the backstroke and folds on the drive.
+        // Spread both arms for balance as the knees absorb a landing.
+        float high = .07f + .069f * p->breath + .656f * swing + .425f * p->stride - .265f * p->land;
+        float low = -.212f - .698f * p->stride + .164f * swing - .137f * p->land;
+        float out = s * (.12f + .071f * p->stride + .019f * p->breath + .358f * p->land);
         float twist = -s * .09f;
         if (p->weapon || p->guard) {
             bool right = k != 0;
@@ -162,10 +171,7 @@ void poseArms(Joint *j, const Pose *p, float step) {
             low += p->wing * (-.348f - low);
             out += p->wing * (s * (1.658f + p->breath * .043f) - out);
             twist += s * p->wing * .251f;
-        } else if (p->role == SHEPHERD && k) {
-            high = 0;
-            low = 0;
-            twist = out = 0;
+
         } else if (p->role == PIP) {
             high = .156f;
             low = -.967f;

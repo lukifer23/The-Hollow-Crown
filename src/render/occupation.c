@@ -43,7 +43,7 @@ void occupation(const Game *g, Pose *p) {
     p->swing = .5f + .5f * sinf(p->elapsed * 1.783f);
     p->nod = .131f * p->welcome;
     if (n->moving || n->stride>0 || (id==SMITH && !onDuty(g,id))) {
-        p->role=-1;
+        p->offDuty = true;
         p->phase=n->walk;
         p->speed=n->speed;
         p->stride=n->stride;
@@ -218,6 +218,8 @@ static void hammer(const Rig *r, const Pose *p, bool fine) {
 }
 
 void toolsInHand(const Rig *r, const Pose *p, bool fine) {
+    if (p->offDuty)
+        return;
     int id = p->role;
     if (id == SMITH) {
         hammer(r, p, fine);

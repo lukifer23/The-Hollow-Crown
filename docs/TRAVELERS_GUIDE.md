@@ -18,6 +18,27 @@ You can start with a crab, the kiln or the boat. If you found the boat a while a
 
 **Two other visits.** Ask Bess about the mended mug, then Kit about the names. Ask Bess where the ferry goes. Try that question a second time. Back in Brindlewick, you can take the picture to [Tor's window](#tors-window) even if you haven't finished the pot.
 
+## The cottage wardrobe
+
+When you make a traveler, **Select** opens *Finishing touches*. Try a slim, regular or broad build. This changes the fit of your clothes. Your reach, speed and strength stay the same. **X** zooms in, **Y** turns you around and the shoulder buttons let you turn a little at a time.
+
+| Making a traveler | An old friend on your back |
+|---|---|
+| ![Trying a red streak on the Finishing touches page](shots/swallow2.png) | ![The Old Bell design after helping the kettle crabs](shots/kettleThread.png) |
+
+Later, step into [your cottage](#a-room-of-your-own) and look right. Find the redwood drawers, hanging coat and tall mirror just before the pantry. Press **A** when you see **Open wardrobe**. You can also press **Y** at the loom. Changing clothes costs nothing.
+
+| Beside the pantry | A coat for a storm |
+|---|---|
+| ![Mirror, comb and hanging cloak](shots/coatHook.png) | ![Trying on Stormweave](shots/closetOutfit.png) |
+
+* **Up / Down** chooses a row. **Left / Right** changes the color, haircut or outfit. The wardrobe only offers outfits you own. You can still try on locked outfits in the journal.
+* **Select** switches between those rows and the stitching, hair streak and sign on your travel cloak. The mirror turns you around for the sign. Special outfits have their own designs. Change back to the travel cloak to show your sign on the road.
+* **A** keeps both pages. **B** puts everything back the way it was. The mirror leaves your face, skin tone and build alone. Each traveler has a separate wardrobe.
+* Choose the sun, pine or swallow from the start. Look again after you befriend Reed, hatch Cinder or finish [A House with Legs](#a-house-with-legs). Once you know a pattern, it's yours to keep.
+
+On a keyboard use **E** to open, **Tab** to change pages and the arrow keys to choose. Press **Enter** to keep the look.
+
 ## A Room of Your Own
 
 After you help Cinder, return to Orrin. He leaves the key in the door of the blue-roofed cottage south of Talla's anvil. Step inside and walk over to the colored threads across from the door. Press **A** at the loom, then **R1** to arrange the room. On a keyboard use **E**, then **R**.
@@ -307,7 +328,11 @@ In Hearthvale, open **Select → A → Y**. The People page shows the time and w
 
 On the test Tekko, start at Barrelwing. Press **Down three times**, then **A** on the golden crown. To leave a trip, choose **Start → Save and return to title → Exit game**. Wait for the save message before switching off.
 
-Pick an empty slot. You can turn your traveler with the shoulders and see the detail in their face with X. Choose A when you're ready. If you ever want a new look, keep an eye out for a loom.
+Pick an empty slot. Use the shoulders to turn, **X** for a closer look and **Select** for more choices. Press **A** when you're ready. Later you can change your hair and clothes at the [cottage mirror](#the-cottage-wardrobe).
+
+**Changing the camera** · Press **Start**, go down three places to **Settings** and press **A**. Press **Up** once to wrap to **Camera view**. **A** switches between **First person** and **Third person**. Press **B** twice to play. On older builds look for **View** and **Shoulder**. The same setting applies to all three travelers.
+
+![Changing Camera view in Settings](shots/nearView.png)
 
 Orrin is the man in blue at the bell. Look to the right for Talla by the anvil, just past Vico's striped awning. Ask her for equipment. She gives you three weapons. Try each one. Visit her again to make a fourth.
 
@@ -506,7 +531,7 @@ Equip **Sunsteel**. Aim toward a foe, then tap **Y** and press **X** in the air.
 
 ### Looking down the bowstring
 
-Open **Start → Settings → View**. Choose **First person** and press B twice. Look for two blue-green lines around the opponent your weapon will turn toward. Gold lines mean you need one more step for that weapon. If a shield symbol appears near the edge, an enemy outside your view is winding up. Guard or move clear.
+Open **Start → Settings → Camera view**. Choose **First person** and press B twice. Look for two blue-green lines around the opponent your weapon will turn toward. Gold lines mean you need one more step for that weapon. If a shield symbol appears near the edge, an enemy outside your view is winding up. Guard or move clear.
 
 The camera follows the slope to help you see someone up or downhill. Turn on Steady camera to hold your own angle. Turn off aim assistance to choose the direction of every swing and shot yourself. Shots travel along the ground slope. Use the right stick to line up left and right.
 

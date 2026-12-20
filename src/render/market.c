@@ -199,5 +199,5 @@ void loomPanel(Game *g) {
     label(-320, 409, 0, GOLD, "%s",
           g->p.fleet & SHARED_LIGHT ? "R1   Room book      X   Play the seven sails"
                                     : "R1   Room book");
-    label(-320, 434, 0, TEAL, "A   Keep decor      Y   Clothes      B   Cancel");
+    label(-320, 434, 0, TEAL, "A   Keep decor      Y   Wardrobe      B   Cancel");
 }

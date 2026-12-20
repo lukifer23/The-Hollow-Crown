@@ -38,6 +38,26 @@ def lock(m, levels, normal=(0,0,1), joint=CROWN, bright=True):
             m.poly(joint,shade,low[k-1],low[k],high[k],high[k-1],light=light)
 
 
+def crown():
+    # One cap from the hairline to the crown. Lower the back ring into the
+    # nape instead of putting two overlapping solid caps under every style.
+    m = Mesh("crown")
+    rings = []
+    for h, w, d, z, tuck in (
+            (1.748, .225, .176, -.043, .259),
+            (1.786, .264, .242, -.013, .163),
+            (1.877, .232, .236, -.002, .063),
+            (1.951, .115, .142, -.006, .006)):
+        row = []
+        for i in range(10):
+            a = i * tau/10
+            t = (1-cos(a))*.5
+            row.append((w*sin(a), h-tuck*t*t, z+d*cos(a)))
+        rings.append(row)
+    m.loft(CROWN, ["BROW","HAIR","HAIR"], rings,"t")
+    return m
+
+
 def foundation(low=False):
     m=Mesh("farHair" if low else "haircut")
     n=6 if low else 10
@@ -66,6 +86,36 @@ def fringe(m, trim=False):
         lock(m,[(s*.188,1.8,.11,.086,.063),(s*.203,1.693,.124,.067,.048),
                 (s*.207,1.585,.116,.043,.032),(s*.182,1.512,.131,0,0)],
                 (s,.1,.6), bright=s<0)
+
+
+def forelock(m, cropped=False):
+    # A lock turning back on itself at the part. Two bright strokes lead
+    # into a dark tip, with a loose strand over the farther temple.
+    fine=not isinstance(m, FieldCut)
+    if cropped:
+        stroke(m,"BROW",(-.138,1.822,.243,.002),(-.031,1.889,.258,.012),
+               (.096,1.913,.249,.012),(.215,1.943,.198,0),light=14)
+        stroke(m,"HAIRLIGHT",(-.083,1.839,.266,0),(.04,1.884,.259,.016),
+               (.156,1.91,.222,.002),light=12)
+        if fine:
+            lock(m,[(-.084,1.879,.155,.055,.031),(-.111,1.792,.236,.037,.028),
+                    (-.064,1.759,.262,.026,.014),(-.033,1.687,.245,0,0)])
+            lock(m,[(.036,1.845,.182,.053,.028),(.132,1.904,.194,.052,.044),
+                    (.216,1.959,.196,.047,.048),(.284,1.972,.094,0,0)],(0,1,.5))
+        return
+    stroke(m,"BROW",(.097,1.899,.224,0),(.088,1.834,.282,.009),
+           (.022,1.768,.278,.008),(-.044,1.739,.249,0),light=13)
+    stroke(m,"HAIRLIGHT",(.05,1.883,.254,0),(.021,1.837,.294,.012),
+           (-.017,1.809,.281,0),light=13)
+    if fine:
+        lock(m,[(.129,1.915,.065,.059,.029),(.077,1.908,.204,.051,.037),
+                (.097,1.812,.268,.031,.028),(.029,1.713,.259,0,0)],bright=False)
+        lock(m,[(-.095,1.836,.142,.057,.031),(-.157,1.741,.184,.041,.023),
+                (-.16,1.632,.163,.026,.016),(-.129,1.57,.173,0,0)],(-.28,.14,1))
+        stroke(m,"BROW",(-.023,1.89,.24,0),(-.132,1.824,.246,.01),
+               (-.173,1.762,.207,.008),(-.192,1.713,.157,0),light=12)
+        stroke(m,"HAIRLIGHT",(.12,1.902,.208,.001),(.155,1.836,.251,.013),
+               (.185,1.804,.221,.001),light=12)
 
 
 def nape(m):
@@ -109,6 +159,7 @@ def sweep(m, under=False):
 def pony(build=Mesh):
     m=build("ribbonKnot")
     fringe(m)
+    forelock(m)
     nape(m)
     sweep(m,True)
     # Tied into a loose spray, with its own swinging joint.
@@ -139,6 +190,7 @@ def pony(build=Mesh):
 
 def crop(build=Mesh):
     m=build("windcut")
+    forelock(m,True)
     nape(m)
     sweep(m)
     for i in range(3):
@@ -167,6 +219,14 @@ def crop(build=Mesh):
 def wave(build=Mesh):
     m=build("longWave")
     fringe(m)
+    forelock(m)
+    # A wave over the shoulder, moving with the roots of the hair.
+    if not isinstance(m,FieldCut):
+        lock(m,[(.19,1.811,.062,.076,.081),(.231,1.682,.119,.074,.06),
+                (.209,1.548,.132,.044,.054),(.248,1.418,.183,.076,.052),
+                (.262,1.272,.2,.066,.054),(.217,1.144,.235,0,0)],(.7,.06,1),joint="MANE")
+        stroke(m,"HAIRLIGHT",(.215,1.545,.186,0),(.23,1.416,.241,.014),
+               (.271,1.32,.265,.009),(.218,1.217,.249,0),joint="MANE",light=12)
     steps=7 if isinstance(m,FieldCut) else 9
     for i in range(steps):
         a=(i/(steps-1)-.5)*2.776
@@ -193,6 +253,7 @@ def wave(build=Mesh):
 def plait(build=Mesh):
     m=build("doublePlait")
     fringe(m,True)
+    forelock(m)
     # Wrap the hair under the braid, so its clasp is seated in the knot.
     m.profile(CROWN,"HAIR",9,(1.495,.073,.069,0,-.159),(1.613,.169,.117,0,-.197),
               (1.724,.183,.124,0,-.196),(1.859,.118,.101,0,-.127))
@@ -260,6 +321,13 @@ def coils(build=Mesh):
     for i in range(7):
         a=i*tau/7+.247
         rosette(m,a,.194,1.842+.032*max(0,cos(a)),.143,i,field)
+    if not field:
+        for i in range(3):
+            a=(i-1)*.63+.24
+            rosette(m,a,.226,1.765+.053*abs(i-1),.078,i+2,False)
+        for s in (-1,1):
+            lock(m,[(.215*s,1.853,.089,.066,.041),(.217*s,1.739,.152,.06,.041),
+                    (.181*s,1.684,.193,.029,.024),(.208*s,1.579,.164,0,0)],(s,.1,1))
     for i in range(5):
         rosette(m,tau/2+(i-2)*.748,.191,1.648,.112,i+1,field)
     for i in range(3):
@@ -275,6 +343,13 @@ def coils(build=Mesh):
 
 def crest(build=Mesh):
     m=build("stormCrest")
+    for i in range(3):
+        x=(i-1)*.084
+        stroke(m,"BROW",(x+.043,2.012,.157,0),(x,1.934,.274,.013),
+               (x-.007,1.846,.251,.021),(x-.026,1.777,.236,0),light=12)
+        if not isinstance(m,FieldCut):
+            lock(m,[(x,1.787,.158,.041,.028),(x,1.871,.206,.061,.047),
+                    (x+.027,1.984,.173,.04,.032),(x+.041,2.06,.036,0,0)],bright=i==1)
     for s in (-1,1):
         for j in range(3):
             y=1.873-j*.073
@@ -343,4 +418,4 @@ def headcover(build=Mesh):
 
 def haircuts():
     styles=(pony,crop,headcover,wave,plait,coils,crest)
-    return [foundation(),foundation(True),*(f() for f in styles),*(f(FieldCut) for f in styles)]
+    return [crown(),foundation(),foundation(True),*(f() for f in styles),*(f(FieldCut) for f in styles)]

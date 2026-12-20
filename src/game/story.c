@@ -40,6 +40,17 @@ int nearest(Game *g) {
         if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
+        if (i == CLOSET) {
+            if (d >= TALK_RANGE || g->dodge || g->attack || g->y > 0)
+                continue;
+            // The pantry is close to the cupboard. Let a player looking at
+            // the mirror select it, even from the near side of the pantry.
+            float dot = (s.x - p.x) * sinf(p.yaw) + (s.z - p.z) * cosf(p.yaw);
+            if (dot > .94f * d && visibleSite(g, p.x, p.z, i))
+                return i;
+            if (d > 1.86f)
+                continue;
+        }
         if (i == STORY_CHAIR && (d > 1.71f || g->dodge || g->attack || g->y > 0))
             continue;
         if (i == BLUE_JUG && d > 1.32f)
@@ -334,6 +345,9 @@ void interact(Game *g, int i) {
                    "coins beneath the wick.";
         }
         break;
+    case CLOSET:
+        openCloset(g);
+        return;
     case STORY_CHAIR:
         sitDown(g);
         return;

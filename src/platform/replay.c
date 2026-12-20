@@ -215,7 +215,10 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "odyssey"))
         return s.area == HOME && s.xp == 1399 && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
                metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 146 &&
-               s.skyInk == 2 && s.room.read == BEDTIME_BITS && s.crafting == 39 && knowsMoth(&s) &&
+               s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
+               s.stitching.cut == CLASSIC && s.stitching.trim == 1 &&
+               s.stitching.streak == THREAD_DYES - 1 && s.skyInk == 2 &&
+               s.room.read == BEDTIME_BITS && s.crafting == 39 && knowsMoth(&s) &&
                placedAt(&s, TIDE_SHIP) == SILL_FIRST + 2 &&
                placedAt(&s, WRITING_DESK) == BAY_FIRST + 2 &&
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&

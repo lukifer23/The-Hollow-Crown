@@ -6,6 +6,7 @@ Only C data is shipped. The compiler handles target alignment and endianness.
 """
 from math import cos, sin, sqrt, tau
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 
 def sub(a, b):
@@ -97,7 +98,7 @@ class Mesh:
 
     def write(self,f):
         assert self.name.isidentifier() and self.faces
-        assert len(self.faces)<=4096 and len(self.verts)<=1024
+        assert len(self.faces)<=4096 and len(self.verts)<=1024, (self.name, len(self.faces), len(self.verts))
         def array(kind,suffix,rows):
             f.write(f"static const {kind} {self.name}_{suffix}[]={{\n")
             for row in rows:
@@ -113,10 +114,18 @@ def export(file, meshes):
     assert len(set(m.name for m in meshes))==len(meshes)
     out=Path("build")/file
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w") as f:
-        f.write("// Generated for Dawnforge. Edit the authoring scripts under tools/.\n")
-        for m in meshes:
-            m.write(f)
+    # A half-written header gets a fresh timestamp. Keep the last complete
+    # mesh usable and let Make retry on the next build after a failed export.
+    stream = NamedTemporaryFile(mode="w", dir=out.parent, delete=False)
+    tmp = Path(stream.name)
+    try:
+        with stream as f:
+            f.write("// Generated for Dawnforge. Edit the authoring scripts under tools/.\n")
+            for m in meshes:
+                m.write(f)
+        tmp.replace(out)
+    finally:
+        tmp.unlink(missing_ok=True)
     print(file,sum(len(m.verts) for m in meshes),"points",sum(len(m.faces) for m in meshes),"facets")
 
 

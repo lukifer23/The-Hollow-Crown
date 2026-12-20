@@ -33,12 +33,18 @@ static PrintVertex vertex(const Joint *head, Color skin, int side, int r, int k,
                           int mood, int mouth, bool bottom) {
     const Band *b = bands + r;
     Point p = b->rim[k];
-    static const float jaw[FEATURES] = {-.036f, .161f, .019f, .109f, -.092f, .085f};
-    static const float cheek[FEATURES] = {1.044f, .961f, 1.092f, .994f, 1.006f, 1.071f};
+    static const float jaw[] = {-.09f, .142f, -.027f, .184f, -.13f, .055f, .066f, -.114f};
+    static const float cheek[] = {1.02f, .938f, 1.09f, .993f, .986f, 1.048f, .97f, .947f};
     if (r > 0 && r < 4)
         p.x *= 1 + jaw[style] * (r == 3 ? .277f : 1.f);
     if (r == 3 || r == 4)
         p.x *= cheek[style];
+    // Hollow between the brow and cheekbone. Keep the lids turned
+    // slightly forward, and catch a narrow strip of light near the temple.
+    if (r == 4 && (k == 1 || k == 2))
+        p.z -= style >= 6 ? .015f : .008f;
+    if (r == 3 && k > 0 && k < 3)
+        p.z += .006f;
     float drop = 0;
     // Pull the jaw down as a wide vowel opens. No seam at the chin.
     if (mouth == 3 || mouth == 4 || mouth == 5) {
@@ -54,14 +60,13 @@ static PrintVertex vertex(const Joint *head, Color skin, int side, int r, int k,
         u = 128 * (mouth % 4) + 64 + side * uu[k] * 62;
         v = 420 + 30 * (mouth / 4) + 1 + 28 * clamp((1.55f - b->y) / .113f, 0, 1);
     } else {
-        int cell = style + FEATURES * mood;
-        u = (cell % 7) * 72 + 1 + 70 * uu[k];
-        v = (cell / 7) * 60 + 1 + 58 * clamp((1.761f - b->y) / .211f, 0, 1);
+        u = style * 64 + 1 + 62 * uu[k];
+        v = mood * 52 + 1 + 50 * clamp((1.761f - b->y) / .211f, 0, 1);
     }
     float sun = 1 - .093f * side * p.x / .219f;
     // Shadows cast by the hairline, warm reflected light on the cheeks.
-    float light = r == 6 ? .896f : r == 7 ? .796f : r == 4 && k == 0 ? 1.055f : 1;
-    float warm = (r == 3 && k > 0 && k < 4) ? .927f : 1;
+    float light = r == 6 ? .81f : r == 7 ? .736f : r == 4 && k == 0 ? 1.06f : 1;
+    float warm = r == 3 && k > 0 && k < 4 ? .899f : r == 2 && k > 1 ? .93f : 1;
     return (PrintVertex){transform(head, (V){p.x * side, b->y - drop, p.z}),
                          skin >> 16,
                          (uint8_t)(((skin >> 8) & 255) * warm),
@@ -134,6 +139,14 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
         if (who == STRANGER) {
             mood = 2;
             mouth = 8;
+        } else if (who == BESS) {
+            // The lights on the salt steps are a relief to the lamp maker.
+            bool home = g->p.lamps == LAMPS_KEPT;
+            mood = home ? 7 : 0;
+            mouth = home ? 11 : 0;
+        } else if (who == KIT) {
+            mood = g->p.teaSet ? 7 : 0;
+            mouth = g->p.lamps == LAMPS_KEPT ? 2 : 0;
         } else if (who == GUARD) {
             mood = g->p.badges == GRADUATED ? 0 : 2;
             mouth = g->p.badges == GRADUATED ? 11 : 7;
@@ -190,6 +203,10 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
         glance = 0;
     _Static_assert(FEATURES == 6, "face sheet layout");
     assert(style >= 0 && style < FEATURES);
+    if (who == KEEPER || who == JORY)
+        style = 6;
+    if (who == SAGE || who == EDA)
+        style = 7;
     assert(printCount + PORTRAIT_POINTS <= COUNT(prints));
     // Leave the outer eye and the cheek break in place. These
     // samples match the roadFace caps in the mesh generator.

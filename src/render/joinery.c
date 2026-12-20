@@ -61,7 +61,89 @@ static void cabinet(int side) {
     }
 }
 
+// The old east wall plane is still the edge of the room. No change
+// to floor space, furniture sockets, camera collision or saved positions.
+static void mirrorDoor(void) {
+    int start = nv;
+    box3(0, 0, .68f, 1.22f, 3.36f, .067f, SHADE);
+    box3(0, 0, .34f, 1.217f, .64f, .34f, WALNUT);
+    for (int j = -1; j <= 1; j += 2) {
+        float x = .522f * j;
+        box3(x, .081f, .068f, .509f, .48f, .061f, COPPER);
+        box3(x, .139f, .024f, .44f, .369f, .026f, PLUM);
+        box3(x, .254f, -.041f, .096f, .127f, .062f, MAIZE);
+        box3(j * 1.055f, .563f, .337f, .098f, 2.719f, .348f, WALNUT);
+        box3(j * 1.006f, .641f, .002f, .035f, 2.415f, .034f, BEECH);
+        for (int k = 0; k < 3; k++)
+            box3(j * 1.016f, .698f + k * 1.02f, -.018f, .041f, .083f, .035f, MAIZE);
+    }
+    box3(0, .582f, .309f, 1.104f, .097f, .369f, BEECH);
+    box3(0, 2.886f, .298f, 1.107f, .387f, .331f, LAKE);
+    box3(0, 3.254f, .32f, 1.169f, .108f, .395f, COPPER);
+    box3(0, 2.835f, .32f, 1.118f, .102f, .361f, MAIZE);
+    for (int j = -3; j <= 3; j++) {
+        float x = .259f * j;
+        tri((V){x - .12f, 3.21f, -.04f}, (V){x, 2.986f, -.043f}, (V){x + .12f, 3.21f, -.04f},
+            j % 2 ? BEECH : LIME);
+    }
+    // Bevelled sky glass with diagonal highlights and a little leaf-shaped latch.
+    const Color rim[] = {WALNUT, MAIZE, SEA, 0x70c4c5};
+    for (int n = 0; n < 4; ++n) {
+        float x = -.561f, z = .108f - .026f * n, w = .418f - n * .035f, h = 1.085f - .048f * n;
+        V center = {x, 1.753f, z};
+        for (int j = 0; j < 8; ++j) {
+            float a = (j + .5f) * PI / 4, b = a + PI / 4;
+            tri(center, (V){x + w * sinf(a), center.y + h * cosf(a), z},
+                (V){x + w * sinf(b), center.y + h * cosf(b), z}, rim[n]);
+        }
+    }
+    quad((V){-.81f, 1.769f, .02f}, (V){-.306f, 2.19f, .02f}, (V){-.306f, 2.404f, .02f},
+         (V){-.81f, 1.983f, .02f}, 0xb4efe4);
+    quad((V){-.812f, 1.608f, .02f}, (V){-.306f, 2.03f, .02f}, (V){-.306f, 2.097f, .02f},
+         (V){-.812f, 1.674f, .02f}, LIME);
+    taper(-.182f, 1.393f, .03f, .044f, .091f, .113f, 6, MAIZE);
+    taper(-.182f, 1.506f, .03f, .091f, .003f, .137f, 6, LIME);
+    // Dowel, clothes hanger and the teeth of a horn comb.
+    limb((V){-.31f, 2.712f, .329f}, (V){1.03f, 2.712f, .329f}, .039f, .039f, 6, MAIZE);
+    limb((V){.42f, 2.742f, .329f}, (V){.42f, 2.472f, .329f}, .024f, .023f, 5, BEECH);
+    for (int s = -1; s <= 1; s += 2)
+        limb((V){.42f, 2.524f, .329f}, (V){.42f + .475f * s, 2.298f, .329f}, .026f, .03f, 5,
+             COPPER);
+    box3(-.461f, .735f, .04f, .211f, .052f, .042f, LIME);
+    for (int k = 0; k < 7; k++)
+        box3(-.647f + .062f * k, .782f, .04f, .014f, .107f, .021f, LIME);
+    place(start, (V){5, 0, 1.2075f}, PI * .5f);
+}
+
+static void hangingCoat(const Save *p) {
+    int start = nv;
+    Color cloth = coats[p->coat], hem = threads[p->stitching.trim];
+    for (int s = -1; s <= 1; s += 2) {
+        V pin = {.42f + .134f * s, 2.485f, .36f};
+        V high = {.42f + .462f * s, 2.297f, .34f};
+        V end = {.42f + .498f * s, 1.023f, .323f};
+        V fold = {.42f + .263f * s, .932f, .104f};
+        V bottom = {.42f, .986f, .197f};
+        V neck = {.42f, 2.276f, .212f};
+        tri(pin, high, neck, hem);
+        quad(high, end, fold, pin, shade(cloth, s < 0 ? .64f : .87f));
+        quad(neck, pin, fold, bottom, shade(cloth, s < 0 ? .94f : 1.13f));
+        tri((V){.42f, 2.203f, .147f}, pin, (V){.42f, 2.493f, .347f}, hem);
+        V a = fold, b = bottom, c = end;
+        a.y += .091f;
+        b.y += .088f;
+        c.y += .112f;
+        a.z -= .017f;
+        b.z -= .017f;
+        c.z -= .017f;
+        quad(end, c, a, fold, hem);
+        quad(fold, a, b, bottom, hem);
+    }
+    place(start, (V){5, 0, 1.2075f}, PI * .5f);
+}
+
 void buildBays(void) {
+    mirrorDoor();
     box3(0, 1.26f, -5.245f, 1.052f, 1.481f, .24f, SHADE);
     cabinet(-1);
     cabinet(1);
@@ -472,6 +554,7 @@ static void smallPiece(const Save *p, int id, float t) {
 }
 
 void shelfPieces(const Game *g) {
+    hangingCoat(&g->p);
     for (int spot = SILL_FIRST; spot <= EAST_GLASS; spot++) {
         int id = previewPiece(g, spot);
         V at = shelfCenter(spot);

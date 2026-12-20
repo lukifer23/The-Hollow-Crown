@@ -1,7 +1,7 @@
 #include "game.h"
 
 const Outfit outfits[] = {
-    {WAYFARER, -1, "Wayfarer", "A sunburst cloak and your first pair of walking boots.",
+    {WAYFARER, -1, "Wayfarer", "Your embroidered cloak and your first pair of walking boots.",
      "Yours from the start"},
     {FEATHER_MAIL, Q_FEN, "Feather Guard", "Take 25% less damage. More time for a perfect guard.",
      "Earn all four feathers."},

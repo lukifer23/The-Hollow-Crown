@@ -185,6 +185,12 @@ static void greetings(void) {
                     storytelling(&g, &p);
                     Rig rig;
                     skeleton(&rig, &look, (V){0}, angle, p);
+                    if (id == SHEPHERD) {
+                        const Joint *staff = rig.pose + CROOK;
+                        V base = transform(staff, (V){0, -.953f, 0});
+                        assert(p.hand == 0 && fabsf(base.y) < .0001f);
+                        assert(gap(staff->pos, grip(&rig, 1)) < .0002f);
+                    }
                     V tip = transform(rig.pose + SIGNING, (V){-.066f, .19f, .013f});
                     if (t)
                         reach = fmaxf(reach, gap(tip, prev));
@@ -217,12 +223,13 @@ static void greetings(void) {
     fflush(stdout);
     assert(touched == 324 && tipError < .0002f && reach < .121f && most <= 2400 * 3);
 }
-static void maulPoses(void) {
+static void maulPoses(int cut) {
     const Look look = {.height = 1, .breadth = 1};
     for (int f = SWING_BELL; f <= GREAT_TOLL; ++f) {
         V before = {0};
         for (int i = 0; i <= forms[f].duration; i++) {
-            Pose p = {.role = -1, .weapon = MAUL, .attacking = true, .age = i, .form = f};
+            Pose p = {
+                .role = -1, .cut = cut, .weapon = MAUL, .attacking = true, .age = i, .form = f};
             wield(&p);
             Rig r;
             skeleton(&r, &look, (V){0}, 0, p);
@@ -255,7 +262,7 @@ static void maulPoses(void) {
     }
     puts("PASS both maul grips, head clearance, contact point and striking face");
 }
-static void staffPoses(void) {
+static void staffPoses(int cut) {
     const Look look = {.height = 1, .breadth = 1};
     const int arts[] = {KINDLE, STARWEAVE, MEND};
     for (int n = 0; n < COUNT(arts); ++n) {
@@ -265,6 +272,7 @@ static void staffPoses(void) {
         V last = {0}, palm = {0};
         for (int tick = 0; tick <= forms[f].duration; ++tick) {
             Pose p = {.role = -1,
+                      .cut = cut,
                       .weapon = STAFF,
                       .attacking = true,
                       .age = tick,
@@ -367,6 +375,40 @@ static void closeBounds(const Game *g) {
     visorCount++;
 }
 
+// Front-facing previews have separate fingers, plaits, cuffs and portrait.
+// Measure their combined peak separately from the much tighter field budget.
+static void mirrorBudget(void) {
+    int count = 0, most = 0;
+    for (int n = 0; n < noutfits; ++n)
+        for (int cut = 0; cut < HAIRCUTS; ++cut)
+            for (int face = 0; face < FEATURES; ++face)
+                for (int item = -1; item < COUNT(gear); ++item) {
+                    Game g = {.page = item < 0 ? CREATE : BOOK, .bookTab = PACK};
+                    g.p.style = cut;
+                    g.p.features = face;
+                    g.p.stitching.cut = (n + face + cut) % BODY_CUTS;
+                    g.p.stitching.sign = face % CLOAK_SIGNS;
+                    g.p.outfit = outfits[n].id;
+                    if (item >= 0) {
+                        g.p.weapon = gear[item].id;
+                        g.p.flags = FORGED;
+                        g.p.upgrades = 3;
+                        g.row = item;
+                    }
+                    nv = printCount = 0;
+                    traveler(&g, (V){0}, .3f);
+                    assert(nv > 2100 && printCount == PORTRAIT_POINTS);
+                    for (int k = 0; k < nv; ++k)
+                        assert(fabsf(verts[k].x) < 3 && fabsf(verts[k].y) < 4 &&
+                               fabsf(verts[k].z) < 3);
+                    if (nv + printCount > most)
+                        most = nv + printCount;
+                    ++count;
+                }
+    printf("Mirror %d poses, peak %d triangles\n", count, most / 3);
+    fflush(stdout);
+    assert(most <= 4600 * 3);
+}
 static void loadoutBudget(void) {
     int count = 0;
     for (int n = 0; n < noutfits; n++)
@@ -378,6 +420,8 @@ static void loadoutBudget(void) {
                     g.p.upgrades = level ? 3 : 0;
                     g.p.flags = level ? FORGED : 0;
                     g.p.style = style;
+                    g.p.stitching.cut = style % BODY_CUTS;
+                    g.p.stitching.sign = i % CLOAK_SIGNS;
                     g.p.outfit = outfits[n].id;
                     g.p.sunMark = SLIP_EDGE;
                     g.p.moonMark = BELL_WARD;
@@ -524,8 +568,10 @@ int main(void) {
     greetings();
     mealPoses();
     flightBounds();
-    maulPoses();
-    staffPoses();
+    for (int cut = 0; cut < BODY_CUTS; ++cut) {
+        maulPoses(cut);
+        staffPoses(cut);
+    }
     smithContact();
     Game crowd = {.page = PLAY};
     int samples = 0;
@@ -554,6 +600,7 @@ int main(void) {
         }
     }
     printf("PASS %d working and greeting poses for %d people\n", samples, RESIDENTS);
+    mirrorBudget();
     loadoutBudget();
     closePoses();
     articulated();

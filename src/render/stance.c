@@ -244,9 +244,63 @@ static void cloth(Joint *j, const Pose *p, float step) {
     }
 }
 
+// Bind every head attachment in the same frame. A broad shoulder or an
+// apron increases the body's breadth much more than the width of a face.
+// The gesture solver aims at the resulting frame for the spectacles.
+static void stature(Joint *head, const Look *look, int who) {
+    float size = .92f, height = .963f, chin = .015f;
+    if (who == PIP || who == NIM) {
+        size = 1.035f;
+        height = 1.012f;
+        chin = .002f;
+    } else if (who == KIT || who == SHEPHERD) {
+        size = .977f;
+        height = .986f;
+        chin = .012f;
+    } else if (who == GUARD || who == SMITH || who == ORLA) {
+        size = .89f;
+        height = .925f;
+    } else if (who == STRANGER || who == SAGE || who == HEALER) {
+        size = .907f;
+        height = .996f;
+        chin = .024f;
+    } else if (who == KEEPER || who == JORY || who == INNKEEPER) {
+        size = .953f;
+        height = .96f;
+        chin = 0;
+    }
+    head->pos = addV(head->pos, scaleV(head->y, 1.39f * (1 - height) + chin));
+    head->x = scaleV(head->x, size * (1 - .53f * (look->breadth - 1)));
+    head->y = scaleV(head->y, height);
+    head->z = scaleV(head->z, .37f + size * .63f);
+}
+
+// Widen the coat and upper arm *after* posing. Extending both arm
+// segments to share the extra distance at the elbow keeps all three
+// pivots connected without displacing the palm, weapon or casting point.
+static void fitCoat(Joint *j, int cut) {
+    float extra = cut == BROAD ? .17f : -.126f;
+    Joint *chest = j + RIBS;
+    V shift = scaleV(chest->x, .285f * extra);
+    chest->x = scaleV(chest->x, 1 + extra);
+    chest->z = scaleV(chest->z, 1 + .46f * extra);
+    for (int k = 0; k < 2; ++k) {
+        float s = k ? 1 : -1;
+        Joint *arm = j + ARM_L + k, *forearm = j + ELBOW_L + k;
+        V point = {.285f * s, .963f, 0};
+        V elbow = addV(transform(arm, point), scaleV(shift, .48f * s));
+        arm->y = addV(arm->y, scaleV(shift, .52f * s / (1.216f - .963f)));
+        arm->x = scaleV(arm->x, 1 + .67f * extra);
+        arm->z = scaleV(arm->z, 1 + .67f * extra);
+        arm->pos = minus(elbow, vector(arm, point));
+        forearm->y = addV(forearm->y, scaleV(shift, .48f * s / (.963f - .742f)));
+        forearm->pos = minus(elbow, vector(forearm, point));
+    }
+}
+
 void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     Joint *j = r->pose;
-    float step = cosf(p.phase - .372f * PI) * p.stride;
+    float step = armDrive(&p);
     float bounce = -.016f - .028f * p.stride * cosf(2 * p.phase) + p.push * .012f;
     float drop = p.lift + bounce - .13f * p.land;
     if (wheeling(&p)) {
@@ -258,7 +312,23 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     Foot left = placement(&p, -1), right = placement(&p, 1);
     if (!p.seated) {
         if (!p.evading && !p.airborne && !p.skating) {
-            float side = sinf(p.direction) * clamp(p.stride * 2.76f, 0, 1);
+            float strength = clamp(p.stride * 2.76f, 0, 1);
+            float side = sinf(p.direction) * strength;
+            // Bring the pelvis across while the other foot clears the ground.
+            // Shorten the transfer at speed. Take it out of each ankle target
+            // before solving the knees, including on a bank or a broad body.
+            if (strength && !p.surfing && !p.attacking && !p.guard) {
+                float run = clamp((p.speed - 1.6f) / 5.7f, 0, 1);
+                float transfer = strength * cosf(p.phase - PI * (.556f - .298f * run));
+                float shift = transfer * (.034f - .019f * run) * (1 - .55f * side * side);
+                float width = shift * a->height * a->breadth;
+                feet.x += cosf(angle) * width;
+                feet.z -= sinf(angle) * width;
+                left.at.x -= shift;
+                right.at.x -= shift;
+                p.roll += .042f * transfer;
+                p.tilt -= .017f * transfer;
+            }
             drop -= .066f * side * side;
             p.roll -= .111f * side;
             p.tilt += .077f * side;
@@ -287,13 +357,30 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     j[WAIST].x = scaleV(j[WAIST].x, a->breadth);
     rotateJoint(j + RIBS, j + WAIST, (V){0, .883f, 0},
                 p.lean + .019f * p.breath + .103f * p.push + .265f * p.land,
-                p.turn - .149f * step - .132f * p.turnSpeed,
+                p.turn + .157f * step - .132f * p.turnSpeed,
                 p.roll - .05f * step - .163f * p.turnSpeed);
     rotateJoint(j + NECK, j + RIBS, (V){0, 1.39f, 0}, -.49f * p.lean - .032f * p.breath + p.nod,
-                p.look - .63f * p.turn + .132f * step + .197f * p.turnSpeed,
+                p.look - .63f * p.turn - .139f * step + .197f * p.turnSpeed,
                 -p.roll * .46f + p.tilt);
-    cloth(j, &p, step);
+    stature(j + NECK, a, p.role);
     leg(j, &p, 0, left, drop);
     leg(j, &p, 1, right, drop);
+    if (p.role == SHEPHERD) {
+        float walking = clamp(p.stride * 3.7f, 0, 1);
+        float angle = -.096f - walking * (.464f + step * .395f);
+        float reach = .953f;
+        Joint *staff = j + CROOK;
+        rotateJoint(staff, j + WAIST, (V){0}, angle, 0, -.062f);
+        float x = .419f, z = .341f + .065f * step;
+        float base = p.grade.x * x + p.grade.z * z;
+        staff->pos =
+            transform(j + WAIST,
+                      (V){x, base - drop + reach * cosf(angle) * cosf(.062f) + .226f * walking, z});
+    }
+    if (p.offDuty && p.role != SHEPHERD)
+        p.role = -1; // Free arm swing without losing the resident's proportions.
     poseArms(j, &p, step);
+    if (p.cut)
+        fitCoat(j, p.cut);
+    cloth(j, &p, step);
 }

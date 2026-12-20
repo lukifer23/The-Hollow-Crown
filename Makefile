@@ -213,6 +213,7 @@ test: build/soundcheck build/soundcheck-san trace desktop build/failures build/p
 	python3 tests/paperlock.py
 	python3 tests/classroll.py
 	python3 tests/procession.py
+	python3 tests/sculpt.py
 	build/poses
 	build/soundcheck
 	build/soundcheck-san

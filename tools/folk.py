@@ -37,6 +37,30 @@ def lapels(m, color, clasp):
     badge(m,CHEST,0,1.132,.201,.054,clasp)
 
 
+def windblown(m, s, fall, full=False):
+    # Root inside the band, curl past it above one eyebrow, taper
+    # behind a temple. The short locks stay well clear of glasses.
+    bend=s*.016 if full else 0
+    lock(m,[(s*.17,1.78,.18,.075,.04),
+            (s*.2,1.711,.17,.045,.042),
+            (s*.174,1.64,.161,.031,.031),
+            (s*.198+bend,fall,.114,0,0)],(s*.58,0,.87))
+    if full:
+        lock(m,[(s*.213,1.685,.13,.072,.053),
+                (s*.26,1.612,.109,.068,.054),
+                (s*.251,1.541,.106,.05,.043),
+                (s*.325,fall-.04,.092,0,0)],(s*.7,.07,1))
+
+def fringe_tip(m, s, drop=.041):
+    lock(m,[(s*.139,1.785,.21,.086,.047),
+            (s*.087,1.732,.253,.061,.035),
+            (s*.002,1.717,.25,.035,.021),
+            (-s*.06,1.746-drop,.244,0,0)])
+    lock(m,[(-s*.081,1.758,.22,.052,.04),
+            (-s*.123,1.731,.226,.042,.026),
+            (-s*.156,1.672,.184,0,0)],(-s*.39,.04,1),bright=False)
+
+
 def orrin(m):
     # A fur-edged blue cap and a white beard combed into three points.
     for i in range(-2,3):
@@ -89,7 +113,9 @@ def talla(m):
 
 
 def marn(m):
+    fringe_tip(m,-1,.054)
     for s in (-1,1):
+        windblown(m,s,1.55,True)
         sideburn(m,s,True)
         for k in range(3):
             x=s*(.179+.04*k)
@@ -123,7 +149,10 @@ def vico(m):
 
 
 def len_flock(m):
-    fringe(m)
+    # A stray lock and an unruly curl left by the fleece collar.
+    fringe_tip(m,1,.086)
+    windblown(m,1,1.547,True)
+    windblown(m,-1,1.481,True)
     # A linen cloak with a collar of spring fleece.
     for i in range(12):
         a=tau*i/12
@@ -138,12 +167,28 @@ def len_flock(m):
 
 
 def pip(m):
-    fringe(m)
+    # Static from the lenses stands the hair up in a fan behind the ears.
+    fringe_tip(m,-1,.072)
+    for s in (-1,1):
+        windblown(m,s,1.515,True)
+        lock(m,[(s*.175,1.722,.046,.057,.046),
+                (s*.268,1.688,.04,.055,.05),
+                (s*.343,1.759,.032,0,0)],(s*.12,.2,1))
     for s in (-1,1):
         # Protective amber glasses pushed up over the forehead.
-        bobbin(m,NECK,s*.13,1.848,.313,.12,"MAIL_PLATE")
-        m.poly(NECK,"IVORY",(s*.144-.061,1.889,.333),
-               (s*.144+.013,1.908,.333),(s*.144-.047,1.846,.335),light=14)
+        # A leather band and a brass hinge carry each rim around the temple.
+        m.stem(NECK,"POUCH",(s*.254,1.838,.283),(s*.294,1.78,-.023),.041,.039,5)
+        m.stem(NECK,"BRASS",(s*.26,1.84,.243),(s*.267,1.839,.304),.046,.043,5,"t")
+        bobbin(m,NECK,s*.139,1.838,.313,.127,"MAIL_PLATE")
+        # The turned brass lip catches the sky under the curved lens.
+        def rim(k,r):
+            t=tau*(k+.5)/10
+            return (s*(.139+r*cos(t)),1.838+r*sin(t),.316)
+        for k in range(10):
+            m.poly(NECK,"BRASS",rim(k,.115),rim(k+1,.115),rim(k+1,.091),
+                   rim(k,.091),light=(11,13,12,8,7,11,14,15,13,10)[k])
+        m.poly(NECK,"IVORY",(s*.15-.061,1.879,.333),
+               (s*.15+.013,1.898,.333),(s*.15-.047,1.836,.335),light=14)
         m.stem("ARM_L" if s<0 else "ARM_R","TRIM",(s*.29,1.066,0),(s*.284,1.194,0),.118,.136,6)
     m.stem(NECK,"POUCH",(-.046,1.839,.309),(.046,1.839,.309),.021,.019,5)
     m.stem(CHEST,"POUCH",(-.122,.763,.195),(.031,.983,.198),.022,.031,5)
@@ -201,7 +246,13 @@ def fen(m):
 
 
 def ivi(m):
-    fringe(m)
+    fringe_tip(m,1,.045)
+    for s in (-1,1):
+        windblown(m,s,1.43)
+        lock(m,[(s*.236,1.692,.04,.1,.082),
+                (s*.299,1.527,.009,.096,.096),
+                (s*.27,1.34,.136,.089,.087),
+                (s*.33,1.196,.161,0,0)],(s*.51,.01,1))
     for i in range(9):
         a=(i-4)*.427
         flower(m,NECK,.286*sin(a),1.789+.018*(i%2),.303*cos(a),.082 if i==4 else .06,
@@ -316,7 +367,11 @@ def jory(m):
 
 def bess(m):
     for s in (-1,1):
-        sideburn(m,s,True)
+        windblown(m,s,1.485,True)
+        lock(m,[(s*.215,1.687,-.043,.082,.103),
+                (s*.236,1.604,.012,.076,.072),
+                (s*.253,1.518,.054,.055,.062),
+                (s*.187,1.487,.126,0,0)],(s*.72,.08,1))
         x=.124*s
         # Paired lenses, copper rims and the reflected furnace.
         m.stem(NECK,"BRASS",(x,1.85,.259),(x,1.85,.34),.122,.112,10,"t")
@@ -334,8 +389,9 @@ def bess(m):
 
 
 def kit(m):
+    fringe_tip(m,-1,.047)
     for s in (-1,1):
-        sideburn(m,s)
+        windblown(m,s,1.564,True)
     for i in range(5):
         x=(i-2)*.114
         y=1.88-.315*x*x

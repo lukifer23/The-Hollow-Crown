@@ -48,32 +48,78 @@ void movementChecks(void) {
         step(&jump, (Cmd){0});
     assert(!jump.y && jump.gait.landing && jump.sound == LAND);
 
+    // All five original creation controls still wrap in both directions.
     Game loom = fresh();
-    loom.page = WEAVING;
-    step(&loom, (Cmd){.hit = Y});
-    assert(loom.page == DRESSING);
-    step(&loom, (Cmd){.hit = X});
-    step(&loom, (Cmd){.hit = R, .held = R});
-    assert(loom.closeUp && loom.spin > 0);
+    loom.page = CREATE;
     for (int k = 0; k < 5; k++) {
         step(&loom, (Cmd){.hit = LEFT});
         step(&loom, (Cmd){.hit = DOWN});
     }
     assert(loom.p.style == HAIRCUTS - 1 && loom.p.features == FEATURES - 1 &&
            loom.p.hair == DYES_HAIR - 1 && loom.p.skin == SKIN_TONES - 1 &&
-           loom.p.coat == DYES_COAT - 1);
-    assert(valid(&loom.p));
-    step(&loom, (Cmd){.hit = B});
-    assert(loom.page == WEAVING && !loom.p.features && !loom.p.coat && !loom.p.hair &&
-           !loom.p.style && !loom.p.skin && !loom.spin && !loom.closeUp);
-    step(&loom, (Cmd){.hit = Y});
-    step(&loom, (Cmd){.hit = UP});
+           loom.p.coat == DYES_COAT - 1 && valid(&loom.p));
+    step(&loom, (Cmd){.hit = SELECT});
     step(&loom, (Cmd){.hit = LEFT});
     step(&loom, (Cmd){.hit = A});
-    assert(loom.p.features == FEATURES - 1 && loom.save);
+    assert(loom.page == PLAY && loom.p.stitching.cut == BROAD && loom.save);
     loom.slot = 2;
     finishSave(&loom);
+
+    loom.page = WEAVING;
+    step(&loom, (Cmd){.hit = Y});
+    assert(loom.page == DRESSING);
+    step(&loom, (Cmd){.hit = X});
+    step(&loom, (Cmd){.hit = R, .held = R});
+    assert(loom.closeUp && loom.spin > 0);
+    for (int tab = 0; tab < 2; tab++) {
+        int rows = lookRows(&loom);
+        assert(rows == 4 - tab);
+        for (int i = 0; i < rows; ++i) {
+            int part = lookRow(&loom, i);
+            assert(part != FACE_SHAPE && part != SKIN_TONE && part != FRAME_CUT);
+            step(&loom, (Cmd){.hit = RIGHT});
+            step(&loom, (Cmd){.hit = DOWN});
+        }
+        step(&loom, (Cmd){.hit = SELECT});
+    }
+    assert(!loom.p.style && !loom.p.coat && !loom.p.hair && loom.p.stitching.trim == 1 &&
+           loom.p.stitching.streak == 1 && loom.p.stitching.sign == SIGN_PINE &&
+           loom.p.features == FEATURES - 1 && loom.p.skin == SKIN_TONES - 1 &&
+           loom.p.stitching.cut == BROAD && loom.p.outfit == WAYFARER && valid(&loom.p));
+    step(&loom, (Cmd){.hit = B});
+    assert(loom.page == WEAVING && !loom.spin && !loom.closeUp && !loom.trims &&
+           loom.p.features == FEATURES - 1 && loom.p.skin == SKIN_TONES - 1 &&
+           loom.p.coat == DYES_COAT - 1 && loom.p.hair == DYES_HAIR - 1 &&
+           loom.p.style == HAIRCUTS - 1 && !loom.p.stitching.trim && !loom.p.stitching.streak &&
+           !loom.p.stitching.sign);
+    step(&loom, (Cmd){.hit = Y});
+    step(&loom, (Cmd){.hit = DOWN});
+    step(&loom, (Cmd){.hit = RIGHT});
+    step(&loom, (Cmd){.hit = A});
+    assert(loom.page == WEAVING && loom.p.features == FEATURES - 1 && !loom.p.style && loom.save);
+    finishSave(&loom);
     Save copy = {0};
-    assert(load(2, &copy) == SLOT_READY && copy.features == FEATURES - 1);
+    assert(load(2, &copy) == SLOT_READY && copy.features == FEATURES - 1 && !copy.style);
+    assert(!copy.stitching.sign && copy.stitching.cut == BROAD && !copy.stitching.streak);
+    Game created = {.page = CREATE, .p = {.z = -27, .hp = 100}};
+    step(&created, (Cmd){.hit = SELECT});
+    assert(created.trims && !created.row);
+    step(&created, (Cmd){.hit = RIGHT});
+    step(&created, (Cmd){.hit = UP});
+    step(&created, (Cmd){.hit = LEFT});
+    assert(created.p.stitching.sign == SIGN_SWALLOW && created.p.stitching.cut == SLIGHT &&
+           created.spin == PI && !created.closeUp);
+    step(&created, (Cmd){.hit = A});
+    assert(created.page == PLAY && !created.trims && created.save && valid(&created.p));
+    // Slot 1 contains the earlier deliberately damaged bank.
+    assert(!writeSave(1, &created.p));
+    assert(writeSave(0, &created.p));
+    assert(load(0, &copy) > 0 && copy.stitching.sign == SIGN_SWALLOW &&
+           copy.stitching.cut == SLIGHT);
+    assert(load(2, &copy) > 0 && !copy.stitching.sign && copy.features == FEATURES - 1);
+    copy.stitching.sign = SIGN_HARE;
+    assert(!valid(&copy) && !writeSave(2, &copy));
+    assert(load(2, &copy) > 0 && !copy.stitching.sign);
+    puts("PASS traveler creation, separate cloak signs and protected unearned patterns");
     puts("PASS acceleration, braking, dodge, buffered jump, restyling and persistence");
 }

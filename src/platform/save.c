@@ -48,7 +48,13 @@ static bool validFlags(const Save *p) {
     }
     return true;
 }
+static bool knownTailoring(Tailoring t) {
+    return (unsigned)t.cut < BODY_CUTS && (unsigned)t.trim < THREAD_DYES &&
+           (unsigned)t.streak < THREAD_DYES && (unsigned)t.sign < CLOAK_SIGNS;
+}
 bool valid(const Save *p) {
+    if (!knownTailoring(p->stitching) || !knowsSign(p, p->stitching.sign))
+        return false;
     if (!validFlags(p) || !validLayout(p) || !validPottery(p))
         return false;
     if (p->shore & ~REACH_SIGHTS)
@@ -139,6 +145,7 @@ enum {
     ROOM_BASE = 0x60000,
     BEDTIME_RECORD = 0x60040,
     SALT_SKETCH = 0x70001,
+    TAILORING = 0x80001,
     EXTRA_PATCHES = (1u << (PATCHES - 16)) - 1
 };
 typedef struct {
@@ -170,7 +177,7 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 18 + 2 * (MAP_FLAGS + FURNITURE_IDS),
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 20 + 2 * (MAP_FLAGS + FURNITURE_IDS),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -272,6 +279,17 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag == TAILORING) {
+                if (value >> 16)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.stitching =
+                    (Tailoring){value & 15, value >> 4 & 15, value >> 8 & 15, value >> 12 & 15};
+                if (!knownTailoring(r->p.stitching))
+                    return -2;
+                continue;
+            }
             if (tag == SALT_SKETCH) {
                 if (value & ~0x101u)
                     return -2;
@@ -594,6 +612,15 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.hillside & 8) {
             put(&b, SALT_SKETCH);
             put(&b, 1u | (val->p.nightlight == 8 ? 256u : 0u));
+        }
+        _Static_assert(BODY_CUTS <= 16 && THREAD_DYES <= 16 && CLOAK_SIGNS <= 16,
+                       "tailoring field width");
+        Tailoring t = val->p.stitching;
+        unsigned style = (unsigned)t.cut | (unsigned)t.trim << 4 | (unsigned)t.streak << 8 |
+                         (unsigned)t.sign << 12;
+        if (style) {
+            put(&b, TAILORING);
+            put(&b, style);
         }
     }
     put(&b, crc(&b));

@@ -338,7 +338,7 @@ void scene(Game *g) {
         float x = b.x, z = b.z, y = surface(a, x, z);
         if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING ||
             g->page == ARRANGE || g->page == READING || i == LOOM || i == STORY_CHAIR ||
-            (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
+            i == CLOSET || (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
             continue;
         if (g->page == SKATING)
             continue;

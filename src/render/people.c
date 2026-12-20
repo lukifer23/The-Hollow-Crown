@@ -39,6 +39,8 @@ enum Material {
 };
 #include "people.h"
 
+const Color threads[THREAD_DYES] = {0xffbb4b, 0xffefe0, 0x4be4d5, 0xf14557,
+                                    0x86b7ff, 0xb6db5a, 0xd595ff, 0xfe8351};
 const Color coats[DYES_COAT] = {0xc1364b, 0x11848b, 0x804dac, 0x2957ac, 0x318056, 0xd66628};
 static const Model *const details[] = {&detail0,  &detail1,  &detail2,  &detail3,  &detail4,
                                        &detail5,  &detail6,  &detail7,  &detail8,  &detail9,
@@ -50,16 +52,28 @@ static const Model *const costumes[] = {&dress0,  &dress1,  &dress2,  &dress3,  
                                         &dress12, &dress13, &dress14, &dress15, &dress16, &dress17};
 _Static_assert(COUNT(costumes) == RESIDENTS, "a costume for each resident");
 
-static const Look residents[] = {
-    {1.01f, 1.04f, 0xdcd4ba, 0xe9a675, 0xf4aa38},   {1.035f, 1.156f, 0x512f38, 0xb76b49, 0xfa9f41},
-    {.938f, 1.216f, 0x844629, 0xf4af7d, 0x843837},  {.95f, 1.04f, 0x332943, 0x985439, 0x90e2c3},
-    {.949f, 1.046f, 0x864d35, 0xe49863, 0xe7be61},  {.853f, 1.02f, 0xc85e28, 0xf7b980, 0xfece6d},
-    {1.06f, .96f, 0xa9a3ad, 0x994f36, 0xd19f57},    {1.116f, 1.061f, 0x593e32, 0xba6a46, 0xc64434},
-    {1, .94f, 0x583034, 0xf3b787, 0xffd374},        {1.09f, .96f, 0x35293a, 0xb77d62, 0x84e6e7},
-    {1.014f, 1.041f, 0x45303c, 0x9e553a, 0xcc3c3b}, {1.06f, 1.092f, 0xf5b150, 0xc67d48, 0x9ae3de},
-    {.913f, 1.019f, 0x98c9cf, 0x774639, 0xfee474},  {1.034f, 1.11f, 0x30293b, 0xb36c52, 0x66ecdf},
-    {.978f, 1.057f, 0x583034, 0x99523d, 0xffbf58},  {1.029f, 1.123f, 0xe4d6b2, 0x895439, 0x71cbd2},
-    {1.013f, 1.061f, 0x713c2c, 0x884837, 0xffb65a}, {.933f, 1.024f, 0x40283b, 0xe49056, 0x6cdfc6},
+static const struct {
+    float breadth;
+    Color hair, skin, scarf;
+} residents[] = {
+    {1.04f, 0xdcd4ba, 0xe9a675, 0xf4aa38},  // Keeper
+    {1.156f, 0x512f38, 0xb76b49, 0xfa9f41}, // Smith
+    {1.216f, 0x844629, 0xf4af7d, 0x843837}, // Innkeeper
+    {1.04f, 0x332943, 0x985439, 0x90e2c3},  // Trader
+    {1.046f, 0x864d35, 0xe49863, 0xe7be61}, // Shepherd
+    {1.02f, 0xc85e28, 0xf7b980, 0xfece6d},  // Pip
+    {.96f, 0xa9a3ad, 0x994f36, 0xd19f57},   // Sage
+    {1.061f, 0x593e32, 0xba6a46, 0xc64434}, // Guard
+    {.94f, 0x583034, 0xf3b787, 0xffd374},   // Healer
+    {.96f, 0x35293a, 0xb77d62, 0x84e6e7},   // Stranger
+    {1.041f, 0x45303c, 0x9e553a, 0xcc3c3b}, // Ama
+    {1.092f, 0xf5b150, 0xc67d48, 0x9ae3de}, // Orla
+    {1.019f, 0x98c9cf, 0x774639, 0xfee474}, // Nim
+    {1.11f, 0x30293b, 0xb36c52, 0x66ecdf},  // Yara
+    {1.057f, 0x583034, 0x99523d, 0xffbf58}, // Eda
+    {1.123f, 0xe4d6b2, 0x895439, 0x71cbd2}, // Jory
+    {1.061f, 0x713c2c, 0x884837, 0xffb65a}, // Bess
+    {1.024f, 0x40283b, 0xe49056, 0x6cdfc6}, // Kit
 };
 _Static_assert(COUNT(residents) == RESIDENTS, "a look for every resident");
 const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63,
@@ -155,19 +169,28 @@ static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool f
                                                                             : &openPalm);
         }
     }
+    if (clothes == &townNear)
+        drawModel(r, &wayfarer);
+    if (clothes == &townNear || clothes == &liveryBase) {
+        drawModel(r, p->weapon == BOW || p->weapon == MAUL ? &claspLeft : &restLeft);
+        drawModel(r, p->weapon && p->weapon != BOW ? &claspRight : &restRight);
+    }
     drawModel(r, far ? &farFace : fine ? &portrait : &roadFace);
     if (hair)
-        drawModel(r, far ? &farHair : &haircut);
+        drawModel(r, far ? &farHair : fine ? &haircut : &crown);
 }
 
-float actorHeight(int id) {
-    return residents[actorIndex(id)].height;
+Look residentLook(int id) {
+    int index = actorIndex(id);
+    return (Look){actorHeight(id), residents[index].breadth, residents[index].hair,
+                  residents[index].skin, residents[index].scarf};
 }
 void villager(const Game *g, int id, V feet, float angle, float distance) {
     if (distance > 33)
         return;
     int index = actorIndex(id);
-    const Look *a = residents + index;
+    const Look look = residentLook(id);
+    const Look *a = &look;
     Rig r;
     dyes(&r, a, sites[id].color, NULL);
     float t = g->poseTime * DT + id * 3.75f;
@@ -205,6 +228,27 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
         p.look = .05f * p.breath + focus * (.48f + .52f * turn);
         p.turn += focus * .22f;
         p.nod += careful ? .32f - .17f * turn : .03f + .025f * p.breath;
+    }
+    // Settle into the character's habitual posture between jobs.
+    // Fade it on the walk and while reaching for a tool.
+    float rest = clamp(1 - p.work - p.stride - p.welcome, 0, 1);
+    if (p.talking)
+        rest = .62f;
+    if (id == KEEPER || id == JORY) {
+        p.lean += .135f * rest;
+        p.nod -= .047f * rest;
+        p.roll += .038f * rest;
+    } else if (id == SMITH || id == GUARD || id == BESS) {
+        p.lean -= .055f * rest;
+        p.nod += .03f * rest;
+        p.turn -= .09f * rest;
+    } else if (id == SHEPHERD || id == EDA || id == TRADER) {
+        p.tilt -= .089f * rest;
+        p.roll += .073f * rest;
+        p.turn += .083f * rest;
+    } else if (id == PIP || id == KIT) {
+        p.lean += rest * (.064f + .041f * p.breath);
+        p.nod -= .086f * rest;
     }
     skeleton(&r, a, feet, angle, p);
     static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0, 2, 3, 1, 5, 3, 2, 5};
@@ -287,10 +331,17 @@ static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
 
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
+    Tailoring t = g->p.stitching;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
-                             complexions[g->p.skin], 0xffbb4b};
+                             complexions[g->p.skin], threads[t.trim]};
     const Pattern *outfit = design(outfitView(g) ? outfits[g->row].id : g->p.outfit);
+    if (g->trims && lookRow(g, g->row) == CLOAK_SIGN)
+        outfit = NULL; // Embroidery belongs to the travel cloak.
     dyes(&r, &playerLook, coats[g->p.coat], outfit);
+    if (t.streak)
+        pigment(&r, HAIRLIGHT, threads[t.streak]);
+    if (t.trim)
+        pigment(&r, TRIM, threads[t.trim]);
     pigment(&r, SUNSTONE, gemTint(g->p.sunMark));
     pigment(&r, MOONSTONE, gemTint(g->p.moonMark));
     Pose p = {.role = -1,
@@ -428,6 +479,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.lift -= .074f * recoil;
         p.nod -= .217f * recoil;
     }
+    p.cut = t.cut;
     skeleton(&r, &playerLook, feet, angle, p);
     if (channeling(&p)) {
         Joint *palm = r.pose + SIGNING;
@@ -451,6 +503,12 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     if (g->p.weapon)
         drawModel(&r, p.display ? &wristFine : &wristField);
     drawModel(&r, outfit ? (p.display ? outfit->detail : outfit->road) : &sunMantle);
+    if (!outfit) {
+        static const Model *const signs[] = {&dawnSign, &firSign,   &swiftSign,
+                                             &reedSign, &hatchSign, &kettleSign};
+        _Static_assert(COUNT(signs) == CLOAK_SIGNS, "cloak signs");
+        drawModel(&r, signs[t.sign]);
+    }
     if (outfit && outfit->id == PATCHWORK)
         patchwork(r.pose + CAPE, &g->p);
     static const Model *const cuts[] = {&ribbonKnot,  &windcut,    &hillHood,  &longWave,

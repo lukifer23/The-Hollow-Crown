@@ -51,6 +51,8 @@ static float rise(float t) {
 }
 void storytelling(const Game *g, Pose *p) {
     Manner m = delivery(g, p->role);
+    if (p->role == SHEPHERD)
+        m.hand = 0; // Keep the crook in the other hand.
     float t = g->speaking - m.start;
     float turn = rise((t + 4) / 18) * rise((49 - t) / 24);
     float emphasis = rise(t / 24) * rise((76 - t) / 26);

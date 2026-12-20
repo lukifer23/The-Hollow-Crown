@@ -47,11 +47,11 @@ static void title(Game *g) {
         label(-320, 138, 0, CREAM, "THE LONG ROAD");
     } else {
         bool home = g->page == DRESSING;
-        panel(265, 21, 354, 117);
-        label(-442, 36, 1, GOLD, "%s", home ? "The cottage loom" : "A road in the light");
-        label(-442, 76, 0, CREAM, "%s",
-              home ? "Change your look for free." : "The first dawn in 300 years.");
-        label(-442, 101, 0, TEAL, "%s",
+        panel(265, 14, 354, 101);
+        label(-442, 21, 1, GOLD, "%s", home ? "Your wardrobe" : "A road in the light");
+        label(-442, 56, 0, CREAM, "%s",
+              home ? "A comb, a coat and a mirror." : "The first dawn in 300 years.");
+        label(-442, 81, 0, TEAL, "%s",
               home ? "Come back any time." : "And a bell without a clapper.");
     }
     if (g->page == TITLE)
@@ -71,25 +71,58 @@ static void title(Game *g) {
         }
         row(g, 3, 156, 374, 328, "Exit game");
     } else {
-        panel(265, 153, 354, 263);
-        label(-442, 163, 1, GOLD, "Your traveler");
+        panel(265, 121, 354, 296);
+        label(-442, 133, 1, GOLD, "%s", g->trims ? "Finishing touches" : "Your traveler");
+        label(-442, 168, 0, CREAM, "Select   %s",
+              !g->trims             ? "Finishing touches"
+              : g->page == DRESSING ? "Hair and clothing"
+                                    : "Face and clothing");
         static const char *const styles[HAIRCUTS] = {"Knot",   "Windcut", "Hood", "Waves",
                                                      "Braids", "Curls",   "Crest"};
         static const char *const faces[FEATURES] = {"Lagoon", "Amber", "Tide",
                                                     "Silver", "Berry", "Moss"};
-        const char *keys[] = {"Cloak", "Style", "Hair", "Skin", "Face"};
-        const char *values[] = {"", styles[g->p.style], "", "", faces[g->p.features]};
-        Color picks[] = {coats[g->p.coat], 0, hairDyes[g->p.hair], complexions[g->p.skin], 0};
-        for (int i = 0; i < COUNT(keys); i++) {
-            int y = 201 + i * 34;
-            row(g, i, 277, y, 330, keys[i]);
-            label(407, y + 3, 0, TEAL, "<");
-            label(573, y + 3, 0, TEAL, ">");
-            if (picks[i]) {
+        static const char *const marks[CLOAK_SIGNS] = {"Sun",  "Pine",      "Swallow",
+                                                       "Reed", "Hatchling", "Old Bell"};
+        static const char *const cuts[BODY_CUTS] = {"Regular", "Slim", "Broad"};
+        Tailoring t = g->p.stitching;
+        int active = lookRow(g, g->row);
+        static const char *const keys[] = {"Cloak", "Style", "Hair",   "Skin",       "Face",
+                                           "Build", "Trim",  "Streak", "Cloak sign", "Outfit"};
+        const char *values[] = {"",
+                                styles[g->p.style],
+                                "",
+                                "",
+                                faces[g->p.features],
+                                cuts[t.cut],
+                                "",
+                                "Natural",
+                                marks[t.sign],
+                                outfits[outfitRow(g->p.outfit)].name};
+        Color picks[LOOK_CHOICES] = {[COAT_DYE] = coats[g->p.coat],
+                                     [HAIR_DYE] = hairDyes[g->p.hair],
+                                     [SKIN_TONE] = complexions[g->p.skin],
+                                     [TRIM_DYE] = threads[t.trim],
+                                     [STREAK_DYE] = t.streak ? threads[t.streak] : 0};
+        _Static_assert(COUNT(keys) == LOOK_CHOICES && COUNT(values) == LOOK_CHOICES, "mirror");
+        if (g->page == DRESSING || g->trims) {
+            const char *hint = active == CLOAK_SIGN      ? "Shown on the travel cloak"
+                               : active == FRAME_CUT     ? "Same reach and stride"
+                               : active == TRIM_DYE      ? "Scarf and stitching"
+                               : active == STREAK_DYE    ? "A little color in your hair"
+                               : active == CHANGE_OUTFIT ? "Outfits you have earned"
+                                                         : "B   Undo changes and leave";
+            label(-442, 342, 0, TEAL, "%s", hint);
+        }
+        for (int i = 0; i < lookRows(g); i++) {
+            int y = 201 + i * 34, part = lookRow(g, i);
+            row(g, i, 277, y, 330, keys[part]);
+            label(400, y + 3, 0, TEAL, "<");
+            label(584, y + 3, 0, TEAL, ">");
+            if (picks[part]) {
                 rect(450, y + 3, 90, 22, INK, 255);
-                rect(452, y + 5, 86, 18, picks[i], 255);
+                rect(452, y + 5, 86, 18, picks[part], 255);
             } else
-                label(-495, y + 3, 0, CREAM, "%s", values[i]);
+                label(-495, y + 3, 0, CREAM, "%s", values[part]);
         }
         label(-442, 377, 0, GOLD, "X  %s     Y  Turn     A  %s", g->closeUp ? "Full view" : "Zoom",
               g->page == DRESSING ? "Keep" : "Begin");
@@ -593,6 +626,7 @@ void hud(Game *g) {
                                "Settings", "Controller check", "Save and return to title"};
         for (int j = 0; j < 6; j++)
             row(g, j, 145, 148 + j * 39, 350, items[j]);
+        label(350, 268, 0, TEAL, "%s", g->opt.firstPerson ? "First person" : "Third person");
         if (g->saved)
             label(384, 230, 0, TEAL, "Saved");
         break;
@@ -604,7 +638,7 @@ void hud(Game *g) {
         const char *keys[] = {
             "Difficulty",      "Guidance",      "Aim assist", "Look speed", "Invert vertical",
             "Master volume",   "Music",         "Effects",    "3D width",   "Performance",
-            "Stick dead zone", "Steady camera", "View"};
+            "Stick dead zone", "Steady camera", "Camera view"};
         const char *modes[] = {"Story", "Adventure", "Legend"};
         int vals[] = {0,
                       s.guide,
@@ -625,7 +659,7 @@ void hud(Game *g) {
             snprintf(b, sizeof b, "%d%s", vals[i], i == 10 ? "%" : "");
             label(364, 58 + 29 * i, 0, TEAL, "%s",
                   !i        ? modes[s.mode]
-                  : i == 12 ? (s.firstPerson ? "First person" : "Shoulder")
+                  : i == 12 ? (s.firstPerson ? "First person" : "Third person")
                   : i == 1 || i == 2 || i == 4 || i == 9 || i == 11 ? vals[i] ? "On" : "Off"
                                                                     : b);
         }

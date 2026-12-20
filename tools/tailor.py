@@ -3,7 +3,7 @@ from sculpt import Mesh, export
 from math import pi, sin, cos
 from plaits import haircuts
 from folk import details
-from wardrobe import clothes, mantle, cuffs, hands_and_body
+from wardrobe import clothes, mantle, cloak_signs, cuffs, hands_and_body, close_hands, walking_coat
 from storyhands import greeting
 from livery import liveries
 
@@ -42,26 +42,26 @@ def noses():
     # Half breadth, height of tip, projection, height of bridge.
     # The bellkeeper and scholar have their own longer, weathered profiles.
     for i,(w,y,z,h) in enumerate((
-        (.023,1.555,.259,1.617), (.032,1.552,.262,1.639),
+        (.026,1.554,.257,1.612), (.032,1.552,.262,1.639),
         (.023,1.561,.255,1.611), (.026,1.547,.274,1.646),
         (.022,1.552,.266,1.628), (.03,1.551,.256,1.615),
         (.041,1.539,.289,1.648), (.027,1.543,.281,1.647))):
         m=Mesh("bridge"+str(i))
-        brow=(0,h,.222)
+        brow=(0,h,.219)
         root=(0,y-.019,.214)
         tip=(0,y,z)
-        high=(0,y+.013,z-.007)
+        high=(0,y+.009,z-.006)
         low=(0,y-.012,z-.011)
         for s in (-1,1):
-            wing=(s*w,y-.007,.232)
+            wing=(s*w,y-.006,.241)
             base=(s*w*1.26,y-.011,.213)
-            alar=(s*w*.51,y-.001,z-.009)
-            ridge=(s*w*.41,y+.021,z-.015)
+            alar=(s*w*.57,y-.002,z-.005)
+            ridge=(s*w*.34,y+.018,z-.019)
             m.poly("NECK","SKIN",brow,high,ridge,(s*w*.81,y+.012,.209),light=9-s)
             m.poly("NECK","SKIN",brow,ridge,base,light=8-s)
             m.poly("NECK","SKIN",base,ridge,alar,wing,light=10-s*2)
-            m.poly("NECK","SKIN",ridge,high,tip,alar,light=12-s)
-            m.poly("NECK","SKIN",tip,low,wing,alar,light=7)
+            m.poly("NECK","SKIN",ridge,high,tip,alar,light=10-s)
+            m.poly("NECK","BLUSH",tip,low,wing,alar,light=9)
             m.poly("NECK","BLUSH",wing,low,root,base,light=7)
         yield m
 
@@ -109,8 +109,16 @@ def outfits():
             m.profile("RIBS","POUCH",6,(.86,.334,.143,0,-.23),(1.452,.345,.16,0,-.234),caps="bt")
             m.stem("RIBS","COLLAR",(-.44,1.431,-.348),(.44,1.431,-.348),.124,.124,7,"bt")
         if i==4:
-            m.stem("ELBOW_R","LEATHER",(.31,-.01,.26),(.31,1.9,.079),.031,.043,5)
-            m.profile("ELBOW_R","TRIM",6,(1.853,.081,.081,.31,.081),(2.015,.012,.013,.31,.081))
+            # The handle's origin is the measured palm. Fit the ferrule to
+            # the turf and bend a willow hook around a small carved eye.
+            m.profile("CROOK",["BRASS","LEATHER","COLLAR","LEATHER"],6,
+                      (-.953,.025,.025),(-.88,.028,.028),(-.112,.031,.031),
+                      (.139,.035,.035),(.774,.029,.029),caps="b")
+            for k in range(7):
+                def bend(j):
+                    a = pi*j/6
+                    return (.104*(1-cos(a)),.774+.105*sin(a),0)
+                m.stem("CROOK","LEATHER" if k<6 else "TRIM",bend(k),bend(k+1),.034,.034,5,"t")
         if i in (6,11):
             for j in (-1,1):
                 for k in range(7):
@@ -242,5 +250,5 @@ def outfits():
 
 
 if __name__=="__main__":
-    export("people.h", [clothes(False),clothes(True),clothes(field=True),*hands_and_body(),greeting(True),greeting(False),face(False),face(True),face(False,True),
-                        *noses(),*haircuts(),mantle(),cuffs(True),cuffs(False),*outfits(),*details(),clothes(folk=True),*liveries()])
+    export("people.h", [clothes(False),walking_coat(),clothes(True),clothes(field=True),*hands_and_body(),*close_hands(),greeting(True),greeting(False),face(False),face(True),face(False,True),
+                        *noses(),*haircuts(),mantle(),*cloak_signs(),cuffs(True),cuffs(False),*outfits(),*details(),clothes(folk=True),*liveries()])

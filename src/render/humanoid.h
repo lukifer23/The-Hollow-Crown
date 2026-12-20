@@ -24,6 +24,7 @@ enum JointID {
     HEM_L,
     HEM_R,
     SIGNING,
+    CROOK,
     HUMAN_JOINTS
 };
 
@@ -33,6 +34,7 @@ typedef struct {
     float height, breadth;
     Color hair, skin, scarf;
 } Look;
+Look residentLook(int site);
 
 // Hand goals in pelvis space keep the grip and the opposing hand in
 // agreement as the chest turns through the arc of a strike.
@@ -58,16 +60,23 @@ typedef struct {
     int carryForm, carryAge;
     GuardPose arms;
     const StarPath *stars;
-    int weapon, role;
+    int weapon, role, cut;
     Point grade, drape;
     const GroundStep *steps;
     const Joint *saddle;
     bool released, clearNote;
     Dive dive;
-    bool surfing, handrail, reading;
+    bool surfing, handrail, reading, offDuty;
     int activity;
     bool fisher, mirror, guard, seated, atTable, skating, airborne, display, talking, evading;
 } Pose;
+
+// At a run the front foot reaches full extension during the flight
+// before contact. Let the opposite hand follow that same change of phase.
+static inline float armDrive(const Pose *p) {
+    float run = clamp((p->speed - 1.6f) / 5.7f, 0, 1);
+    return cosf(p->phase + .59f * run - .184f) * p->stride;
+}
 
 static inline V grip(const Rig *r, int hand) {
     return transform(r->pose + PALM_L + hand, (V){hand ? .285f : -.285f, .677f, .094f});

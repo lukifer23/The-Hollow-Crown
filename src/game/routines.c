@@ -105,6 +105,9 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
         }
     }
     float step = remote ? 0 : dist(pt.x - n->at.x, pt.z - n->at.z);
+    // Distance in the walker's bind space. The destination, clock and
+    // interaction radius always use physical metres.
+    step /= actorHeight(id);
     n->speed = step / DT;
     n->moving = step > .0001f;
     n->stride = remote ? 0 : n->stride + clamp(n->speed * .176f - n->stride, -.076f, .081f);

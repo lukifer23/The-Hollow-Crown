@@ -6,13 +6,13 @@ from sculpt import Mesh, barrel, export
 def hand():
     m = Mesh("knuckles")
     # Radius around the tool is left clear for a wrapped grip.
-    barrel(m, "FIST", ["CORD", "SKIN", "SKIN", "SHADE"], 8,
-           (-.125,.051,.05,-.008,.035),(-.079,.063,.066,.002,.037),
+    barrel(m, "FIST", ["SHADE", "SKIN", "SKIN", "SHADE"], 8,
+           (-.122,.043,.043,-.015,.044),(-.084,.059,.064,-.003,.043),
            (-.028,.059,.081,.003,.056),(.033,.054,.077,.004,.053),
-           (.058,.029,.051,.006,.043),caps="bt")
+           (.058,.029,.051,.006,.043),caps="t")
     for k in range(4):
         y=.058-k*.036
-        h=.0185 if k<3 else .016
+        h=.018 if k<3 else .015
         m.profile("FIST",["SHADE","SKIN","SKIN"],6,
                   (y-h,.039,.017,.009,.045),(y-.01,.055,.027,.011,.047),
                   (y+.008,.055,.027,.009,.048),(y+h,.043,.021,.005,.045),caps="bt")
@@ -21,7 +21,7 @@ def hand():
                (-.026,.011,h*.7,y-.004,-.049),(-.009,.019,h,y,-.052),
                (.034,.019,h,y,-.052),(.061,.016,h*.83,y+.002,-.029),caps="b")
     # Knuckle of the thumb over the second finger and a small thumbnail.
-    m.stem("FIST","SKIN",(.028,.005,-.064),(-.02,.05,-.056),.048,.03,7,"bt")
+    m.stem("FIST","SKIN",(.028,.005,-.064),(-.02,.05,-.056),.043,.029,6,"t")
     m.stem("FIST","SKIN",(-.02,.05,-.056),(-.067,.038,-.002),.031,.021,7,"t")
     m.poly("FIST","NAIL",(-.076,.048,-.022),(-.08,.051,-.011),(-.089,.039,-.012),
            (-.085,.029,-.022),light=11)
@@ -35,7 +35,7 @@ def tab():
     joints can open independently on release. +Z runs along the arrow.
     """
     m=Mesh("archer")
-    barrel(m,"FIST",["CORD","SKIN","SKIN","SHADE"],8,
+    barrel(m,"FIST",["SHADE","SKIN","SKIN","SHADE"],8,
            (-.117,.054,.055,-.01,.037),(-.078,.065,.066,-.012,.057),
            (-.031,.052,.075,-.006,.072),(.017,.045,.076,-.009,.066),
            (.046,.031,.064,-.007,.056),caps="bt")
@@ -94,22 +94,29 @@ def caster():
 
 def sleeve():
     m=Mesh("bracer")
-    # Wide base below the bottom edge, narrowing to the wrist.
-    barrel(m,"SLEEVE", ["TRIM","CLOTH","CORD","METAL","LINING","PIPING","CORD"],10,
-           (-.48,.154,.138,0),(-.415,.156,.139,0),(-.304,.121,.111,0),
-           (-.271,.123,.11,0),(-.22,.117,.105,0),(-.124,.089,.085,0),
-           (-.088,.093,.085,0),(.007,.064,.062,0),caps="bt")
-    # Fluted guard, trimmed in the colors of the outfit.
+    # Undershirt, turned cuff, tooled leather, piping and the tendons
+    # between glove and wrist. Leave the fitting beneath the fist open.
+    barrel(m,"SLEEVE",["CLOTH","LINING","CLOTH","TRIM","METAL","LINING",
+                       "PIPING","CORD","SHADE"],9,
+           (-.48,.151,.128,0),(-.391,.148,.125,0),(-.344,.125,.107,0),
+           (-.326,.126,.113,0),(-.3,.117,.112,0),(-.246,.116,.104,0),
+           (-.132,.092,.082,0),(-.111,.092,.082,0),(-.051,.059,.054,0),
+           (.012,.048,.052,0),caps="b")
+    # Sunrise set into the leather. Alternate the bright ridge of each
+    # petal to break the straight highlight as the forearm rotates.
     for k in range(5):
-        a=(k+1.5)*tau/10
-        def v(angle,r,z):
-            return (r*cos(a+angle),.93*r*sin(a+angle),z)
-        m.poly("SLEEVE","METAL",v(-.292,.12,-.222),v(0,.127,-.265),
-               v(.292,.12,-.222),v(0,.096,-.142),light=14-k)
-        m.poly("SLEEVE","TRIM",v(-.053,.116,-.198),v(0,.123,-.235),
-               v(.053,.116,-.198),v(0,.106,-.161),light=14)
-        m.poly("SLEEVE","EMBER",v(-.132,.119,-.203),v(0,.125,-.221),
-               v(.132,.119,-.203),v(0,.112,-.184),light=11)
+        a = tau*(k+.25)/9
+        def v(turn,r,z):
+            return (r*cos(a+turn),.92*r*sin(a+turn),z)
+        pole=v(0,.134,-.244)
+        corners=(v(-.322,.122,-.241),v(0,.123,-.307),
+                 v(.322,.122,-.241),v(0,.102,-.141))
+        for j,end in enumerate(corners):
+            m.poly("SLEEVE","PIPING" if j==2 else "METAL",corners[j-1],end,pole,light=13-j%2*5)
+        m.poly("SLEEVE","TRIM",v(-.071,.136,-.223),v(0,.139,-.252),
+               v(.071,.136,-.223),v(0,.118,-.178),light=15)
+        m.poly("SLEEVE","EMBER",v(-.091,.135,-.247),v(0,.14,-.268),
+               v(.091,.135,-.247),v(0,.139,-.231),light=12)
     return m
 
 

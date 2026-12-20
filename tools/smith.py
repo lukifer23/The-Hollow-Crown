@@ -46,16 +46,16 @@ def sword(awakened, field=False):
     for s in (-1,1):
         # Swept brass quillons, blue inlay on the bevel and a pair of
         # ivory swallow tips behind the sun. The noon blade spreads out.
-        width=.355 if awakened else .321
+        width=.314 if awakened else .276
         wing(m,"GRIP","GILT","AMBER",
-             [(s*x,0,z) for x,z in ((.017,.076),(.198,.112),(width,.257),(.185,.203),
+             [(s*x,0,z) for x,z in ((.017,.076),(.177,.118),(width,.286),(.181,.218),
                                     (.112,.249),(.034,.31))], (.145*s,0,.162),.069)
         wing(m,"GRIP","WHITE" if awakened else "SHINE","GILT",
              [(s*x,0,z) for x,z in ((.047,.143),(.135,.25),(.234,.326 if awakened else .242),
                                     (.151,.171))],(.113*s,0,.204),.051)
         for face in (() if field else (-1,1)):
             wing(m,"GRIP","WATER" if awakened else "ENAMEL","BLUED",
-                 [(s*x,.052*face,z) for x,z in ((.094,.124),(.199,.148),(.257,.213),(.141,.172))],
+                 [(s*x,.052*face,z) for x,z in ((.094,.124),(.183,.16),(.227,.216),(.141,.18))],
                  (s*.17,.055*face,.16),.018)
         # The center stone has a gold seat and its own four-point glint.
         facet(s,"SUN_INK",.079,[(0,.067),(.13,.168),(0,.355),(-.13,.168)])

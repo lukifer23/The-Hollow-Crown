@@ -153,6 +153,13 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(3, firstPerson, 1)
 
 // clang-format on
+// Stable IDs in the personal tailoring record. Zeroes reproduce the original outfit.
+enum { SIGN_SUN, SIGN_PINE, SIGN_SWALLOW, SIGN_HARE, SIGN_WING, SIGN_KETTLE, CLOAK_SIGNS };
+enum { CLASSIC, SLIGHT, BROAD, BODY_CUTS, THREAD_DYES = 8 };
+typedef struct {
+    int cut, trim, streak, sign;
+} Tailoring;
+
 #define DECLARE_VALUE(n, m) int n;
 #define DECLARE_TAG(id, n, m) int n;
 typedef struct {
@@ -162,6 +169,7 @@ typedef struct {
     uint32_t conversations[CONTACTS];
     int breakfast, line, lamps, teaSet, borrowers;
     Layout room;
+    Tailoring stitching;
     unsigned shore;
     MapFlag flagsOnMap[MAP_FLAGS];
     int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance

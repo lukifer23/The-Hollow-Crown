@@ -39,7 +39,11 @@ static void carpentry(bool home) {
     for (int j = -1; j <= 1; j += 2) {
         if (home) {
             // Four fitted bays meet the original footprint at the posts.
-            box3(j * 5.2f, 0, 2.5f, .2, 5.8f, 2.5f, 0xe7a267);
+            if (j > 0) {
+                box3(5.2f, 0, 3.7075f, .2f, 5.8f, 1.2925f, 0xe7a267);
+                box3(5.2f, 3.31f, 1.2075f, .2f, 2.49f, 1.2075f, 0xe7a267);
+            } else
+                box3(j * 5.2f, 0, 2.5f, .2, 5.8f, 2.5f, 0xe7a267);
             box3(j * 5.2f, 2.996f, -2.5f, .2, 2.804f, 2.5f, 0xe7a267);
         } else
             box3(j * 5.2f, 0, 0, .2, 5.8, 5, 0xe7a267);
@@ -54,13 +58,17 @@ static void carpentry(bool home) {
             float y = k == 2 ? 4.48f : k * 1.15f;
             Color c = k == 1 ? BEAM : POST;
             bool shortBeam = home && k != 2;
-            box3(j * 4.966f, y, shortBeam ? 2.5f : 0, .066, .18, shortBeam ? 2.5f : 5, c);
+            if (shortBeam && j > 0)
+                box3(4.966f, y, 3.7075f, .066f, .18f, 1.2925f, c);
+            else
+                box3(j * 4.966f, y, shortBeam ? 2.5f : 0, .066, .18, shortBeam ? 2.5f : 5, c);
             box3(0, y, j * 4.966f, 5, .18, .066, c);
         }
         for (int k = -5; k <= 5; k++) {
-            if (home && !k)
+            // Keep the wardrobe open between the first pair of posts.
+            if (home && j < 0 && !k)
                 box3(j * 4.959f, .16, .246f, .035, .99, .246f, BEAM);
-            else if (!home || k > 0)
+            else if (!home || k > (j > 0 ? 2 : 0))
                 box3(j * 4.959f, .16, k, .035, .99, .494, k % 2 ? PINE : BEAM);
             box3(k, .16, j * 4.959f, .494, .99, .035, k % 2 ? PINE : BEAM);
         }

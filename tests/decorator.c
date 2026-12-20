@@ -389,6 +389,65 @@ void decoratorReturn(void) {
     resumeTrip();
     assert(p->room.read == BEDTIME_BITS && g.page == PLAY && valid(p) && p->xp == 1399 &&
            p->gold == 146 && placedAt(p, POT_LAMP) == SILL_LAST);
+    // Try a friend's sign, undo, then wear the kiln design earned
+    // before returning here. The colors and the tale stay on this profile.
+    go(0, 2.455f);
+    use(LOOM);
+    const int oldCoat = p->coat, equipment = p->outfit;
+    press(Y);
+    press(SELECT);
+    press(UP);
+    press(LEFT);
+    press(LEFT);
+    assert(g.page == DRESSING && p->stitching.sign == SIGN_WING);
+    mark("wingThread");
+    press(LEFT);
+    assert(p->stitching.sign == SIGN_HARE);
+    mark("reedThread");
+    Save during = safeProfile(&g);
+    assert(!during.stitching.sign && during.coat == oldCoat && during.outfit == equipment);
+    press(B);
+    assert(g.page == WEAVING && !p->stitching.sign && !g.trims);
+    press(B);
+    go(0, -.91f);
+    go(2.413f, .084f);
+    viewSwitch();
+    look(3, 2, .06f);
+    assert(nearest(&g) == STORE);
+    look(5, 1.2075f, -.012f);
+    assert(nearest(&g) == CLOSET);
+    pauseSteps(18);
+    mark("coatHook");
+    viewSwitch();
+    go(3.69f, .054f);
+    look(5, .053f, -.022f);
+    pauseSteps(12);
+    mark("closet");
+    use(CLOSET);
+    assert(g.page == DRESSING && g.atCloset);
+    press(UP);
+    press(RIGHT);
+    assert(p->outfit != equipment && canWear(p, p->outfit) && safeProfile(&g).outfit == equipment);
+    mark("closetOutfit");
+    press(B);
+    assert(g.page == PLAY && p->outfit == equipment);
+    use(CLOSET);
+    press(SELECT);
+    press(RIGHT);
+    press(DOWN);
+    press(LEFT);
+    press(DOWN);
+    press(LEFT);
+    assert(p->stitching.sign == SIGN_KETTLE && p->stitching.cut == CLASSIC);
+    mark("kettleThread");
+    press(A);
+    assert(g.page == PLAY && !g.atCloset);
+    resumeTrip();
+    assert(p->stitching.sign == SIGN_KETTLE && p->stitching.cut == CLASSIC &&
+           p->stitching.trim == 1 && p->stitching.streak == THREAD_DYES - 1 && p->coat == oldCoat &&
+           p->outfit == equipment && p->room.read == BEDTIME_BITS && p->gold == 146 &&
+           p->xp == 1399);
+    puts("PASS unlocked and canceled Reed and the hatchling, returned wearing Old Bell");
     puts("PASS all 25 stories, returned from Saltwake, 4 recipes, 5 tales and 12 placed keepsakes "
          "on one profile");
 }

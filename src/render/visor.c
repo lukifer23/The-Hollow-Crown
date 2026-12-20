@@ -165,11 +165,13 @@ static void hand(Rig *r, const Joint *tool, bool right, bool sword, float releas
 
     // Connect wrist and elbow. Keep the broad end of the sleeve below
     // the screen through the overhead swing and the backhand.
-    V at = transform(f, (V){.032f, -.006f, -.071f});
+    V at = transform(f, (V){.04f, -.012f, -.084f});
     forearm(r, at, s);
 }
 static void forearm(Rig *r, V at, int s) {
-    V elbow = {.415f * s, -.593f, .397f};
+    // Follow the wrist across the body without letting the sleeve
+    // grow to fill the picture on the far side of a cut.
+    V elbow = {.369f * s + .164f * at.x, -.594f, .393f};
     V v = addV(at, scaleV(elbow, -1));
     float hz = dist(v.x, v.z);
     Joint *u = r->pose + SLEEVE;
@@ -266,7 +268,7 @@ void firstArms(const Game *g) {
     const Color palette[] = {skin,
                              shade(skin, .71f),
                              shade(skin, 1.19f),
-                             0x54303a,
+                             0x492937,
                              coats[g->p.coat],
                              0xe9a13b,
                              s ? s->metal : 0x803f29,

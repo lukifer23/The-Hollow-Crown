@@ -1418,3 +1418,43 @@ Verified every returned CSV by checksum, the installed game and the unchanged la
 | ride transition | 27 | 19.738 | 36.236 | 37.962 | 37.962 |  | | |
 
 The shore run spent 10,581 frames in play. Its worst gameplay interval was 37.268 ms. The 56.747 ms outlier was a transition. Riding reached 57,133 submitted triangles, 51 calls and 41,744 KiB RSS at their respective peaks. Use the original CSV frames for matched comparisons. A p95 near 36 ms reflects occasional two-refresh intervals, not a locked 55 FPS. These are command replays. Physical button feel still needs human play.
+
+## 0.61 · A coat of your own
+
+* `./build.sh test` produced 748 PASS lines, including 285 apiece from the native and sanitized gameplay suites. The disposable banks cover formats 1–29, unknown tags, interrupted writes and availability of a sign before and after meeting its companion. The original v1 fixture already hatched Cinder. It keeps a valid hatchling sign on rewrite. The same sign with the pre-hatch state is refused. Both final 25-story banks measured 856 bytes.
+* Played all 50 desktop controller traces through a fresh save and reload, 314,954 frames. 140 frames on eleven routes matched full geometry. Odyssey tried both entrances to the wardrobe and canceled a change of outfit. It kept Old Bell through a restart with 146 coins, 1,399 XP, five stories read and twelve pieces displayed. Simulated input including virtual pad checks.
+* Captured 331 matched frames across 28 groups with `tools/castbook.py`. Compared the village film with the archived 0.60 executable on the left, 1,752 paired frames in 58.4 seconds with audio. The first pass lost part of the bright rim on Pip's right lens. The finished design has a strap, hinges and turned brass rims. The pantry could take priority from the best first-person view of the mirror. The route now tests choosing either from the same spot.
+* The support test sampled 52,035 straight steps of simulation across eight walking residents. The largest planted shift in one tick was 0.00081 m. This excludes starts and turns. The 21,384 gestures peaked at 2,209 triangles per speaker. Measured peaks for the creator, field and first person were 4,429, 2,382 and 2,056. These numbers count only the sampled poses.
+
+| At the mirror | Len's crook |
+|---|---|
+| ![Braids, eyes, scarf and fastenings before and after](shots/braids-pair.png) | ![Len in the lane, 0.60 left and 0.61 right](shots/len-pair.png) |
+
+Desktop timing on Linux, RTX 2050, sync after draw, CPUs 0 and 2. QEMU was also running. Times in ms. Wall time on the console is recorded separately.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [village](../benchmarks/desktop/0.61-village-480.csv.gz) play | 1,426 | 0.304 | 0.421 | 0.482 | 2.192 | 458.50 | 161,564 | 0.112 |
+| village menu | 265 | 0.166 | 0.304 | 0.349 | 0.405 |  | | |
+| village transition | 60 | 0.322 | 0.431 | 0.834 | 0.834 |  | | |
+| [spar](../benchmarks/desktop/0.61-spar-480.csv.gz) play | 1,104 | 0.203 | 0.454 | 0.491 | 2.363 | 114.38 | 161,568 | 0.098 |
+| spar menu | 978 | 0.181 | 0.230 | 0.259 | 0.655 |  | | |
+| spar transition | 27 | 0.256 | 0.517 | 0.629 | 0.629 |  | | |
+| [ride](../benchmarks/desktop/0.61-ride-480.csv.gz) play | 2,374 | 0.282 | 0.451 | 0.509 | 2.326 | 111.60 | 161,392 | 0.094 |
+| ride menu | 47 | 0.196 | 0.466 | 0.488 | 0.488 |  | | |
+| ride transition | 27 | 0.313 | 0.643 | 0.959 | 0.959 |  | | |
+
+## Physical 0.61
+
+20 December · Original GA36-MB A23. Matched the launcher and live 0.60 build first. The assembled 0.61 executable has SHA-256 `7b491a5d00497fd1e98d2f927b546dd045231ec7370f4b645ec3c552629606c1`. Verified the village journey in staging, copied and compared the save snapshot, preserved the prior app and ran Spar from the installed folder. Both reloaded their disposable card profiles. Verified the new manifest and launcher after play, removed staging files, synced and closed serial. No player bank was exercised. The wardrobe and complete story run were tested on desktop.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [village](../benchmarks/tekko/0.61-village-480.csv.gz) play | 1,426 | 18.294 | 36.339 | 37.119 | 40.944 | 3009.29 | 41,732 | 40.226 |
+| village menu | 265 | 18.153 | 36.217 | 36.335 | 37.096 |  | | |
+| village transition | 60 | 18.313 | 36.421 | 49.126 | 49.126 |  | | |
+| [spar](../benchmarks/tekko/0.61-spar-480.csv.gz) play | 1,104 | 18.157 | 36.185 | 36.317 | 46.838 | 3018.33 | 41,344 | 13.101 |
+| spar menu | 978 | 18.138 | 18.343 | 20.325 | 36.293 |  | | |
+| spar transition | 27 | 18.235 | 37.079 | 45.507 | 45.507 |  | | |
+
+Average gameplay rates in the village and sparring ring were 39.66 and 49.67 fps, against 39.70 and 49.59 on 0.60. Peak gameplay submissions were 44,007 and 42,797 triangles, up 145 and 81 with the same peak of 60 and 51 calls. The timing difference is small enough to treat these as comparable single runs.

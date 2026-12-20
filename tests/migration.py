@@ -35,6 +35,18 @@ with TemporaryDirectory() as directory:
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
+    # The archived v1 traveler already hatched Cinder. The same cloak
+    # is refused below before the nest opens, without changing the bank.
+    wing = pack('<II', 0x80001, 0x4000)
+    with TemporaryDirectory() as dressed:
+        home = Path(dressed)
+        marked = signed(current[:92] + wing)
+        (home / v1.name).write_bytes(marked)
+        (home / 'dawn-3-0.save').write_bytes(signed(pack('<14I', *values)))
+        run(dressed, 'migrate')
+        assert (home / v1.name).read_bytes() == marked
+        assert wing in (home / v2.name).read_bytes()
+
     # v2 kept the ordered core and may have nonzero optional tags.
     v2.unlink()
     previous=signed(original[:4]+pack('<I',2)+original[8:92]+pack('<4I',120,2,127,1))
@@ -279,6 +291,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x60001, 0), # use omission for the default
               current[:92] + pack('<II', 0x60006, 1), # no plan
               current[:92] + pack('<II', 0x6000f, 255), # lamp before the feast
+              current[:92] + pack('<II', 0x80001, 0), # redundant tailoring record
+              current[:92] + pack('<II', 0x80001, 0x3000), # Reed has not joined
+              current[:28] + pack('<I', 0x3f) + current[32:92] + wing, # unopened nest
+              current[:92] + pack('<II', 0x80001, 0x5000), # no kettle lamp
               current[:92] + pack('<II', 0x20005, 1), # mug marks before finding the boat
               current[:92] + pack('<II', 111, 24), # tracking the hidden coast page
               current[:92] + pack('<II', 0x70001, 256), # paper window before sketch
@@ -344,6 +360,11 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20006,1),
                       current[:92]+pack('<II',0x70001,2),
                       current[:92]+pack('<II',0x70002,1),
+                      current[:92]+pack('<II',0x80001,3),
+                      current[:92]+pack('<II',0x80001,0x80),
+                      current[:92]+pack('<II',0x80001,0x800),
+                      current[:92]+pack('<II',0x80001,0x6000),
+                      current[:92]+pack('<II',0x80001,0x10000),
                       current[:92]+pack('<II',0x60001,15), # future socket
                       current[:92]+pack('<II',0x60008,769), # later orientation
                       current[:92]+pack('<II',0x60010,255), # stored unknown gift

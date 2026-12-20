@@ -1,12 +1,24 @@
 # The Hollow Crown
 
-**The Long Road** is the second development campaign for an original offline 3D adventure for Tekko One, developed on Linux with the C11 Dawnforge engine.
+**The Age of Adventure** continues **The Long Road**, the second development campaign for an original offline 3D adventure for Tekko One, developed on Linux with the C11 Dawnforge engine.
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.60 · A House with Legs**
+**Preview 0.61 · A coat of your own**
+
+Reed, Cinder and Old Bell can travel with you as stitching on your cloak. Find the mirror on the right as you enter the cottage. Hang up your old coat, try on a different cut of hair and take a favorite design back out into the world.
+
+| A place to change | A sign from Saltwake |
+|---|---|
+| ![Fitted wardrobe with comb and mirror](docs/shots/coatHook.png) | ![Old Bell embroidered on a red cloak](docs/shots/kettleThread.png) |
+
+New travelers can pick their build, trim, hair streak and cloak sign with **Select**. Old friends have new expressions, clothes and gestures. Watch Len carry a willow crook, look at the brass rims on Pip's goggles and try a running sword cut.
+
+![Pip in Brindlewick, 0.60 on the left and 0.61 on the right](docs/shots/pip-pair.png)
+
+**A House with Legs**
 
 That teapot just walked away.
 
@@ -94,7 +106,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the two configured Tekkos (0.60 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-060) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.61 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-061) · [Second unit](docs/VALIDATION.md#physical-030)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -125,13 +137,13 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Return to the bell from the cursor | Y, A | Space, E |
 | Arrange the cottage at the loom | A, R1 | E, R |
 
-Pressing Start and Select together can close the game on goodluckOS. Pause to choose Shoulder or First person, adjust assistance or check the controller.
+**Change the camera** with **Start → Settings → Up once → A**. This switches between Third person and First person. Press **B** twice to return. On goodluckOS, pressing Start and Select together can close the game.
 
-You can change your appearance for free at the cottage loom. Pick Y in the weaving menu, then A to keep the look or B to cancel.
+In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](docs/TRAVELERS_GUIDE.md#the-cottage-wardrobe)
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.60 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.61 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -150,7 +162,7 @@ Hearthvale spans 504 m east to west and about 1,010 m north to south at its wide
 
 ## Engineering
 
-On the [original Tekko at 480×360](docs/VALIDATION.md#physical-060) the 0.60 kettle crab adventure took 18.15 ms median and 36.12 ms p95 per gameplay frame. The village, sparring and riding runs also verified their progress after reload. Peak memory across these four runs was 40.8 MiB. These are controller replays with card saves. The menu and transition figures are recorded separately.
+On the [original Tekko at 480×360](docs/VALIDATION.md#physical-061) the 0.61 village run took 18.29 ms median and 36.34 ms p95 per gameplay frame. Sparring took 18.16 ms and 36.19 ms. Both controller replays verified progress after reloading from the card. Peak process memory was 40.8 MiB. The [0.60 results](docs/VALIDATION.md#physical-060) include the kettle crab trip and riding.
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks

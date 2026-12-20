@@ -295,17 +295,39 @@ enum {
     BINDERY,
     NIGHT_WELL,
     FOX_PERCH,
-    MILL_UP, LOCK_DOOR, STAIR_DOOR, ROYAL_SEAL, HEART_PUMP,
-    STAIR_BACK, VEIL_UP, DRIFTWOOD, EAST_WHEEL,
-    LOCK_BACK, HELM, PURL_DEN, POST_STAMP,
-    SEAL_BACK, SCHOOL_ROLL, CHANNEL_FORK, SPAN_UP,
+    MILL_UP,
+    LOCK_DOOR,
+    STAIR_DOOR,
+    ROYAL_SEAL,
+    HEART_PUMP,
+    STAIR_BACK,
+    VEIL_UP,
+    DRIFTWOOD,
+    EAST_WHEEL,
+    LOCK_BACK,
+    HELM,
+    PURL_DEN,
+    POST_STAMP,
+    SEAL_BACK,
+    SCHOOL_ROLL,
+    CHANNEL_FORK,
+    SPAN_UP,
     FOLDING_BENCH,
-    EDA, JORY,
-    CLASS_EXIT, LARK_SLATE, ROSE_GLASS, CLASS_PANTRY,
+    EDA,
+    JORY,
+    CLASS_EXIT,
+    LARK_SLATE,
+    ROSE_GLASS,
+    CLASS_PANTRY,
     BLUE_JUG,
-    BESS, KIT,
-    SALT_ROOST, REED_BEACON, KITE_BEACON, LOFT_BEACON,
+    BESS,
+    KIT,
+    SALT_ROOST,
+    REED_BEACON,
+    KITE_BEACON,
+    LOFT_BEACON,
     STORY_CHAIR,
+    CLOSET,
     SITES
 };
 typedef struct {
@@ -326,6 +348,7 @@ bool gateBlocked(int area, float x, float z, float r);
 enum { RESIDENTS = TRACK + 8 };
 int actorSite(int index);
 int actorIndex(int site);
+float actorHeight(int site);
 enum { MET_AMA = 1, FED_ROWAN = 2, COURIER = 4, GATES = 8 };
 extern const Point circuit[GATES];
 static inline bool runningCourse(int riding) {
@@ -419,7 +442,8 @@ typedef struct {
     int fabric, emblem, shelf;
 } Needlework;
 typedef struct {
-    int coat, hair, skin, style, features;
+    int coat, hair, skin, style, features, outfit;
+    Tailoring stitching;
 } Appearance;
 typedef struct {
     bool active;
@@ -505,7 +529,7 @@ typedef struct {
     bool take;
     Rod rod;
     Camera view;
-    bool tired, closeUp, campKitchen;
+    bool tired, closeUp, campKitchen, trims, atCloset;
     int markSlot;
     struct {
         int form, time;
@@ -691,6 +715,25 @@ Needlework decor(const Save *p);
 void openLoom(Game *g);
 void loomInput(Game *g, Cmd c);
 void dress(Game *g, bool accept);
+void restoreAppearance(Save *p, Appearance a);
+enum {
+    COAT_DYE,
+    HAIR_STYLE,
+    HAIR_DYE,
+    SKIN_TONE,
+    FACE_SHAPE,
+    FRAME_CUT,
+    TRIM_DYE,
+    STREAK_DYE,
+    CLOAK_SIGN,
+    CHANGE_OUTFIT,
+    LOOK_CHOICES
+};
+int lookRows(const Game *g);
+int lookRow(const Game *g, int row);
+void openCloset(Game *g);
+void tailor(Game *g, int change);
+bool knowsSign(const Save *p, int sign);
 bool adopted(const Save *p, int kind);
 bool following(const Save *p, int kind);
 bool watchesTown(const Save *p);

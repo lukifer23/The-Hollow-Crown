@@ -107,12 +107,7 @@ void loomInput(Game *g, Cmd c) {
     }
     // Only the preview changes until the player chooses to keep the work.
     if (h & Y) {
-        Save *p = &g->p;
-        g->previous = (Appearance){p->coat, p->hair, p->skin, p->style, p->features};
-        g->row = 0;
-        g->page = DRESSING;
-        g->closeUp = false;
-        g->spin = 0;
+        openCloset(g);
         return;
     }
     g->row = (g->row + 3 + !!(h & DOWN) - !!(h & UP)) % 3;
@@ -138,19 +133,96 @@ void loomInput(Game *g, Cmd c) {
     }
 }
 
+void openCloset(Game *g) {
+    Save *p = &g->p;
+    g->previous =
+        (Appearance){p->coat, p->hair, p->skin, p->style, p->features, p->outfit, p->stitching};
+    g->atCloset = g->page == PLAY;
+    g->trims = g->closeUp = false;
+    g->row = g->notice = 0;
+    g->spin = 0;
+    g->page = DRESSING;
+}
+
+void restoreAppearance(Save *p, Appearance a) {
+    p->outfit = a.outfit;
+    p->coat = a.coat;
+    p->hair = a.hair;
+    p->skin = a.skin;
+    p->style = a.style;
+    p->features = a.features;
+    p->stitching = a.stitching;
+}
+
 void dress(Game *g, bool accept) {
     if (accept) {
         g->save = 1;
         g->sound = CHIME;
-    } else {
-        g->p.coat = g->previous.coat;
-        g->p.hair = g->previous.hair;
-        g->p.skin = g->previous.skin;
-        g->p.style = g->previous.style;
-        g->p.features = g->previous.features;
-    }
-    g->page = WEAVING;
+    } else
+        restoreAppearance(&g->p, g->previous);
+    g->page = g->atCloset ? PLAY : WEAVING;
+    if (g->atCloset && accept)
+        note(g, "Ready for the road");
+    g->atCloset = g->trims = false;
     g->closeUp = false;
     g->spin = 0;
     g->row = 0;
+}
+
+bool knowsSign(const Save *p, int sign) {
+    switch (sign) {
+    case SIGN_SUN:
+    case SIGN_PINE:
+    case SIGN_SWALLOW:
+        return true;
+    case SIGN_HARE:
+        return p->flags & REED;
+    case SIGN_WING:
+        return p->flags & HATCH;
+    case SIGN_KETTLE:
+        return p->borrowers & HULL_LIT;
+    default:
+        return false;
+    }
+}
+
+// There is no face, complexion or build option on the cottage mirror.
+// Inputs and labels both look up this same set of editable fields.
+int lookRows(const Game *g) {
+    return (g->page == DRESSING ? 4 : 5) - g->trims;
+}
+int lookRow(const Game *g, int row) {
+    if (g->trims)
+        return (g->page == DRESSING ? TRIM_DYE : FRAME_CUT) + row;
+    if (g->page == DRESSING && row == 3)
+        return CHANGE_OUTFIT;
+    return COAT_DYE + row;
+}
+void tailor(Game *g, int change) {
+    Save *p = &g->p;
+    Tailoring *t = &p->stitching;
+    int i = lookRow(g, g->row);
+    if (i == CHANGE_OUTFIT) {
+        int o = outfitRow(p->outfit);
+        do {
+            o = (o + change + noutfits) % noutfits;
+        } while (!canWear(p, outfits[o].id));
+        p->outfit = outfits[o].id;
+        return;
+    }
+    if (i == CLOAK_SIGN) {
+        // There are always at least three starting patterns. A new
+        // friend unlocks a design without changing any existing selection.
+        do {
+            t->sign = (t->sign + change + CLOAK_SIGNS) % CLOAK_SIGNS;
+        } while (!knowsSign(p, t->sign));
+        return;
+    }
+    int *part[] = {&p->coat,     &p->style, &p->hair, &p->skin,
+                   &p->features, &t->cut,   &t->trim, &t->streak};
+    static const int counts[] = {DYES_COAT, HAIRCUTS,  DYES_HAIR,   SKIN_TONES,
+                                 FEATURES,  BODY_CUTS, THREAD_DYES, THREAD_DYES};
+    _Static_assert(COUNT(part) == COUNT(counts), "every choice wraps in both directions");
+    _Static_assert(COUNT(part) == CLOAK_SIGN, "appearance rows");
+    *part[i] = (*part[i] + change + counts[i]) % counts[i];
 }

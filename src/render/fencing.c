@@ -427,7 +427,7 @@ void wield(Pose *p) {
                   : p->weapon == BOW   ? (GuardPose)ASH
                   : p->weapon == STAFF ? (GuardPose)RILL
                                        : (GuardPose)IDLE;
-    float step = p->stride * cosf(p->phase - .372f * PI);
+    float step = armDrive(p);
     if (p->attacking) {
         a = attackPose(p);
         p->look *= .36f;
@@ -458,13 +458,35 @@ void wield(Pose *p) {
         a = blend(a, high, p->brace);
         p->plant = p->brace;
     } else {
-        a.right.y += .064f * step + .016f * p->breath;
-        a.left.y -= .051f * step + .016f * p->breath;
-        a.bend += .083f * step + .016f * p->breath;
+        // Carry tools clear of the advancing knee. A loaded arm has less
+        // travel than a free one. Keep the two-handed maul across the chest.
+        float weight = p->firstPerson ? .33f : 1;
+        float swing = step * weight;
+        float effort = p->stride * weight;
+        a.right.y += .016f * p->breath;
+        a.left.y -= .016f * p->breath;
+        a.bend += .016f * p->breath;
         if (p->weapon == SWORD) {
-            a.right.z += .173f * step;
-            a.bend -= .163f * p->stride;
-            a.yaw += .472f * p->stride;
+            a.right.z -= .222f * swing;
+            a.right.x += .041f * effort + .072f * p->land;
+            a.right.y += .086f * effort - .081f * swing + .087f * p->land;
+            a.bend += .104f * swing - .212f * effort - .184f * p->land;
+            a.yaw += .377f * effort + .215f * swing;
+            a.roll += .27f * swing;
+        } else if (p->weapon == BOW) {
+            a.left.x -= .126f * effort;
+            a.left.z += .181f * swing;
+            a.left.y += .036f * effort + .085f * swing;
+            a.roll += .227f * effort + .067f * swing;
+        } else if (p->weapon == STAFF) {
+            a.right.x += .089f * effort;
+            a.right.z -= .144f * swing;
+            a.right.y += .063f * effort - .073f * swing;
+            a.bend -= .263f * effort + .198f * swing;
+        } else {
+            a.right.y += .044f * swing;
+            a.turn += .086f * swing;
+            a.yaw += .13f * swing;
         }
         if (p->soar) {
             a.right.x += .301f * p->soar;

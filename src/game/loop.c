@@ -159,6 +159,14 @@ static void menu(Game *g, Cmd c) {
         rotation += (!!(h & R) - !!(h & L)) * .167f;
         if (h & Y)
             rotation += PI;
+        if (h & SELECT) {
+            g->row = 0;
+            g->trims = !g->trims;
+            g->spin = 0;
+            g->closeUp = false;
+            g->sound = UI;
+            return;
+        }
         if (h & X)
             g->closeUp = !g->closeUp;
         g->spin = remainderf(g->spin + rotation, 2 * PI);
@@ -321,7 +329,7 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     int n = g->page == TITLE                             ? 4
-            : (g->page == CREATE || g->page == DRESSING) ? 5
+            : (g->page == CREATE || g->page == DRESSING) ? lookRows(g)
             : g->page == PAUSE                           ? 6
             : g->page == OPTIONS                         ? 13
             : g->page == CHOICE                          ? 2
@@ -336,6 +344,7 @@ static void menu(Game *g, Cmd c) {
             return;
         }
         if (g->page == CREATE) {
+            g->trims = g->closeUp = false;
             g->page = TITLE;
             g->row = g->slot;
             refreshSlots(g);
@@ -363,10 +372,12 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     if (g->page == CREATE || g->page == DRESSING) {
-        int *parts[] = {&g->p.coat, &g->p.style, &g->p.hair, &g->p.skin, &g->p.features};
-        int counts[] = {DYES_COAT, HAIRCUTS, DYES_HAIR, SKIN_TONES, FEATURES};
-        int n = counts[g->row], *v = parts[g->row];
-        *v = (*v + lr + n) % n;
+        if (g->trims && d) {
+            g->spin = lookRow(g, g->row) == CLOAK_SIGN ? PI : 0;
+            g->closeUp = lookRow(g, g->row) == STREAK_DYE;
+        }
+        if (lr)
+            tailor(g, lr);
     }
     if (!(h & A)) {
         if ((h & START) && g->page == PAUSE)

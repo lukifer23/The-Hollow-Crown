@@ -76,8 +76,109 @@ static void turningEdge(void) {
     fflush(stdout);
     assert(error < .064f && drift < .009f);
 }
+// Use the daily clock and actual schedule distances. Include children
+// and adults, where a step measured in world metres used to run long or
+// short. Measure paired support ticks on straight sections only.
+static void residentsOnFoot(void) {
+    const int walkers[] = {SMITH, SHEPHERD, PIP, GUARD, EDA, JORY, BESS, KIT};
+    int tests = 0;
+    float drift = 0;
+    for (int i = 0; i < COUNT(walkers); i++) {
+        int id = walkers[i];
+        Game g = {.page = PLAY};
+        Neighbor *n = g.folk + actorIndex(id);
+        Look body = residentLook(id);
+        g.p.x = sites[id].x + 12;
+        g.p.z = sites[id].z;
+        V before[2] = {0};
+        int count = 0;
+        for (int t = 0; t < DAY_TICKS; t++) {
+            g.p.clock = g.poseTime = g.tick = t;
+            Neighbor last = *n;
+            routine(&g, id, n, !t, 0);
+            g.p.x = n->at.x + 12;
+            g.p.z = n->at.z;
+            if (!n->moving)
+                continue;
+            n->facing = n->heading;
+            Pose p = {.role = id};
+            occupation(&g, &p);
+            assert(p.offDuty && p.role == id);
+            Rig r;
+            skeleton(&r, &body, (V){n->at.x, 0, n->at.z}, n->heading, p);
+            if (id == SHEPHERD) {
+                V hand = grip(&r, 1), handle = r.pose[CROOK].pos;
+                assert(dist(hand.x - handle.x, hand.z - handle.z) + fabsf(hand.y - handle.y) <
+                       .001f);
+                assert(transform(r.pose + CROOK, (V){0, -.953f, 0}).y >= -.0001f);
+            }
+            WalkCycle c = walkCycle(p.speed, p.stride, 0, 1);
+            for (int k = 0; k < 2; k++) {
+                V foot = ankle(&r, k);
+                float f = fmodf(p.phase / (2 * PI) + (k ? 0 : .5f), 1);
+                if (last.moving && last.heading == n->heading && f > .055f && f < c.support &&
+                    fabsf(last.stride - n->stride) < .001f) {
+                    drift = fmaxf(drift, dist(foot.x - before[k].x, foot.z - before[k].z));
+                    ++count;
+                }
+                before[k] = foot;
+            }
+        }
+        assert(count > 85);
+        tests += count;
+    }
+    printf("Residents %d straight support steps %d worst slip %.6f m\n", COUNT(walkers), tests,
+           drift);
+    fflush(stdout);
+    assert(drift < .002f);
+}
+
+// During the drive, the free hand and the sword hand counterbalance the
+// opposite knee. Check both directions of the stroke and the low point of
+// the edge, not just a vertex count or a single well-chosen pose.
+static void counterbalance(void) {
+    const float pace[] = {1.6f, 4.4f, 7.3f};
+    for (int i = 0; i < COUNT(pace); ++i) {
+        float speed = pace[i], toe = 4, near = 4;
+        float swing[2] = {0}, knee = 0, arm[2] = {0};
+        float lift = 0;
+        for (int tick = 0; tick < 120; ++tick) {
+            Pose p = {.role = -1,
+                      .phase = 2 * PI * tick / 120,
+                      .weapon = SWORD,
+                      .speed = speed,
+                      .stride = clamp(speed * .176f, 0, 1.19f)};
+            p.lean = .212f * p.stride;
+            wield(&p);
+            Rig r;
+            skeleton(&r, &walker, (V){0}, 0, p);
+            V hand = grip(&r, 1);
+            V tip = addV(hand, scaleV(shaft(p.arms), 1.27f));
+            toe = fminf(toe, tip.y);
+            near = fminf(near, hand.x);
+            float span = ankle(&r, 1).z - ankle(&r, 0).z;
+            knee += span * span;
+            lift = fmaxf(lift, r.pose[WAIST].pos.x);
+            for (int k = 0; k < 2; k++) {
+                float delta = grip(&r, k).z;
+                swing[k] += (k ? -1 : 1) * span * delta;
+                arm[k] += delta * delta;
+            }
+        }
+        for (int k = 0; k < 2; k++)
+            swing[k] /= sqrtf(knee * arm[k]);
+        printf("Gait %.1f m/s arm opposition %.3f %.3f tip %.3f hand %.3f hip shift %.3f\n", speed,
+               swing[0], swing[1], toe, near, lift);
+        fflush(stdout);
+        assert(swing[0] > .61f && swing[1] > .18f && toe > .284f && near > .365f);
+        assert(lift > .012f && lift < .036f);
+    }
+}
+
 void footworkChecks(void) {
+    counterbalance();
     world();
+    residentsOnFoot();
     reversalCheck();
     turningEdge();
     const float speeds[] = {.33f, .81f, 1.22f, 1.628f, 2.288f, 2.816f, 4.4f, 7.3f};

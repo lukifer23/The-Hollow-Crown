@@ -53,6 +53,13 @@ python3 tools/tour.py --route roads --out build/roads
 python3 tools/tour.py --route ride --out build/ride
 python3 tools/tour.py --route wild --out build/wild
 python3 tools/tour.py --route river --out build/river
+python3 tools/looks.py --trims --out build/threads
+# For an art change, capture the first set before the edit and retain the same commands.
+python3 tools/castbook.py --out build/before
+# After rebuilding, compare every marked frame or name specific groups.
+python3 tools/castbook.py --out build/after --before build/before
+# Supply a saved earlier desktop binary for the left half. Each must verify the same trip.
+CROWN_BEFORE=build/archive/crown060 ROUTE=village ./build.sh capture
 python3 tools/looks.py --close
 python3 tools/looks.py --field --reverse --width 320
 python3 tools/outfits.py --style 3 --coat 1 --width 320
