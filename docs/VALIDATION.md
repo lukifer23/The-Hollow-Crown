@@ -430,3 +430,14 @@ The glide route sent both pictures, changed colors and reloaded with 105 XP. It 
 Story and Kestrel used byte-identical command files to [0.28](#physical-028). Kestrel's ten landscape changes now cost two builds and eight cache hits. The two initial remote transitions still took 111.370 and 137.950 ms. The slowest transition in both glide and Kestrel occurred on frame four when entering Hearthvale at creation, about 400 ms of draw time with no landscape replacement. The first story checkpoint stalled 184.305 ms of a 196.069 ms frame. Two writes in this run exceeded 100 ms. The other three runs peaked at 30.519 ms or less. Playback sometimes misses two refreshes.
 
 The 1,116.8 m Long Road circuit returned with seven discoveries and 21 XP. 138 pages built, 102 evicted, up to 36 slots in use and 11 candidates pending. The largest page was 188,448 bytes. Maximum regional geometry 6,005 KiB, ground textures 2,773 KiB, 52,012 submitted triangles and 60 draws. Page preparation measured 0.753/1.401/1.638/1.644 ms median/p95/p99/worst, page submission 0.550/1.034/1.491/1.675 ms. These CPU counters exclude deferred GPU work. The original Fox trip reached 105 XP and reloaded its picture, reply and changed tracked quest on the device.
+
+Two further installed runs on the same unit completed with 178 XP (crossing) and 88 XP (ridge). Each used a separate disposable profile and verified the final state after reload. Both peaked at 36 pages with at most 11 pending. Ridge built 95 and evicted 59. Crossing built 76 and evicted 40. Maximum measured CPU page submission was 1.600 and 1.939 ms respectively. Both include the slow first scene transition. All six transfers were hash checked before cleanup and sync. The launcher was idle at logout.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [crossing](../benchmarks/tekko/0.31-crossing-480.csv.gz) play | 9,453 | 18.204 | 36.292 | 37.064 | 51.001 | 2088.01 | 36,204 | 47.972 |
+| crossing menu | 506 | 18.194 | 36.323 | 37.077 | 50.468 |  | | |
+| crossing transition | 84 | 19.208 | 55.039 | 416.116 | 416.116 |  | | |
+| [ridge](../benchmarks/tekko/0.31-ridge-480.csv.gz) play | 7,561 | 18.178 | 36.259 | 36.982 | 47.239 | 2095.18 | 35,472 | 25.668 |
+| ridge menu | 332 | 18.242 | 36.321 | 36.979 | 37.109 |  | | |
+| ridge transition | 43 | 18.314 | 108.519 | 406.611 | 406.611 |  | | |
