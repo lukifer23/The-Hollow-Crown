@@ -24,7 +24,7 @@ extern const Color coats[DYES_COAT], hairDyes[DYES_HAIR], complexions[SKIN_TONES
 extern int resolution[4];
 extern Vertex verts[90000];
 extern int nv;
-bool renderer(void);
+bool renderer(const Game *start);
 bool frame(Game *g);
 void capture(const char *name);
 void shutdownGL(void);

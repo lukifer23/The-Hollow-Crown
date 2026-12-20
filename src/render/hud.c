@@ -226,6 +226,12 @@ static void hudPlay(Game *g) {
         icon(23, 335, 28, I_SHIELD, GOLD);
         label(60, 323, 0, TEAL, "New outfit   /   Select");
         label(60, 347, 0, GOLD, "%s", outfits[g->newOutfit].name);
+    } else if (g->storyTimer && !g->skillTimer && !crowded && p.area != VAULT) {
+        int x = duel ? 277 : 14;
+        rect(x, 315, 349, 61, INK, 229);
+        icon(x + 9, 330, 28, I_CHECK, TEAL);
+        label(x + 47, 320, 0, TEAL, "Quest complete");
+        label(x + 47, 346, 0, CREAM, "%s", questTitle(g->lastStory));
     } else if ((g->skillTimer || g->foundTimer) && !crowded) {
         bool up = g->skillTimer > 0;
         int x = duel && !g->bout.running ? 338 : 14;
@@ -414,6 +420,8 @@ void hud(Game *g) {
             label(43, 444, 0, TEAL, "X   Stories");
         if (g->dialog == WICK && p.secondFire)
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
+        else if (g->dialog == INNKEEPER && needsDawn(&p))
+            label(258, 444, 0, TEAL, "Y  Wait for dawn     B  Step away");
         else if (g->dialog == TRADER)
             label(394, 444, 0, TEAL, "A  Trade      B  Leave");
         else

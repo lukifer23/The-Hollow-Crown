@@ -42,9 +42,9 @@ static const Chapter correspondence[] = {
 const Chapter *petalChapter(const Save *p) {
     if (!p->secondFire)
         return correspondence;
-    for (int i = 0; i < PETALS; i++)
-        if (!(p->petals & windFlowers[i].bit))
-            return correspondence + i + 1;
+    const WindFlower *f = nextLily(p);
+    if (f)
+        return correspondence + 1 + (f - windFlowers);
     return correspondence + (p->skyInk ? 5 : 4);
 }
 const WindFlower *onLily(const Save *p) {
@@ -58,9 +58,20 @@ const WindFlower *onLily(const Save *p) {
     return NULL;
 }
 const WindFlower *nextLily(const Save *p) {
-    const WindFlower *near = onLily(p);
-    if (near && !(p->petals & near->bit))
-        return near;
+    // In any launch lane, keep the journal and the arrow on that
+    // flower until the glide ends. A player can start on any hill.
+    if (p->area == BLACKROOT) {
+        for (int i = 0; i < PETALS; i++) {
+            const WindFlower *f = windFlowers + i;
+            if (p->petals & f->bit)
+                continue;
+            float dx = f->petal.x - f->bud.x, dz = f->petal.z - f->bud.z;
+            float u = p->x - f->bud.x, v = p->z - f->bud.z;
+            float t = clamp((u * dx + v * dz) / (dx * dx + dz * dz), 0, 1);
+            if (dist(u - dx * t, v - dz * t) <= 3.85f)
+                return f;
+        }
+    }
     for (int i = 0; i < PETALS; i++)
         if (!(p->petals & windFlowers[i].bit))
             return windFlowers + i;

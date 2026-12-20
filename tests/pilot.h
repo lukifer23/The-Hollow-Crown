@@ -7,8 +7,11 @@
 
 // Real fixed-step commands only. These helpers do not edit the player.
 extern Game g;
+void consistencyChecks(void);
+void checkDirections(const Game *here);
 void cmd(Cmd input);
 void press(int button);
+void fight(int a);
 void mark(const char *name);
 void wearReward(int id,const char *front,const char *back);
 void markHeld(const char *name, Cmd c);
@@ -67,6 +70,7 @@ void resumeTrip(void);
 void crossingWalk(void);
 void livingDay(void);
 void itineraryChecks(void);
+void secondChance(void);
 void rideWalk(void);
 void learnPostRoad(void);
 void roadsWalk(void);

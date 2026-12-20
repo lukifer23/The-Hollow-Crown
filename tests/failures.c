@@ -58,12 +58,14 @@ int main(int argc, char **argv) {
     g.p.gold = 15;
     assert(writeSave(0, &g.p));
     g.p.gold = 20;
+    g.p.flags |= FAVOR | REED | BEACON;
     Save disk;
     for (int i = FULL; i <= DENIED; i++) {
         failure = i;
         g.save = 2;
         finishSave(&g);
         assert(g.page == PAUSE && g.notice && strstr(g.msg, "failed"));
+        assert(!g.storyTimer && !(g.finishedStories & (1u << Q_LAMP)));
         failure = OK;
         assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15);
     }

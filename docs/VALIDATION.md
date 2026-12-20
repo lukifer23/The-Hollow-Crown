@@ -463,3 +463,10 @@ Native gameplay, audio, SDL virtual pad, ASan/UBSan, fault injection, save migra
 | Play | 25,943 | 0.406 / 0.474 / 0.518 / 2.536 |
 | Menus | 300 | 0.168 / 0.386 / 0.475 / 2.121 |
 | Transitions | 45 | 0.384 / 0.535 / 2.365 / 2.365 |
+
+## 0.34 • Quest continuity
+
+* The new secondchance controller route spent all four blooms before meeting Len. After continuing it refused and then accepted a wait with Marn, earned Reed's help, relit the flood lantern, checked the named completion banner, tried the lamp again and reloaded with 36 coins, 110 XP and four teas. The title return dismissed the banner. The storage fault tests blocked completion feedback under ENOSPC, short writes, failed fsync and denied replacement.
+* The snow and kite journeys now choose the dragon post before visiting Yara. Verified the quest stays selected across the ice restart and leads to the sleeping dragon, gong and sanctuary. Glide checked first completion, both drawings, one reward and next-open tracking. Checked the journal and compass in 192 samples along the three lanes, all 256 flower progress combinations and 64 first conversations with Orrin.
+* Linux gameplay, ASan/UBSan, storage injection, virtual pad, offscreen graphics, all 46 visibility comparisons, migrations, QEMU ARM gameplay and audio, ARM packaging and differential reconstruction passed. Replay checks exercise all fifteen journal entries on saves and Select outside the mounted course. Finite waypoints and a local destination are necessary. Only traversed routes test playability.
+* The startup path submits both terrain materials into the small offscreen viewport before showing the title. It requests no near pages. Include this cost in time to first frame. Logs separate the horizon and village CPU submission times. They do not measure GPU execution in isolation.

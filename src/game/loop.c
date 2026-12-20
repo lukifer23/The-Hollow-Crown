@@ -32,6 +32,7 @@ void resume(Game *g, Save p) {
                 .slot = slot,
                 .opt = opt,
                 .p = p,
+                .finishedStories = finishedStories(&p),
                 .pitch = .22f,
                 .face = p.yaw,
                 .energy = 100,
@@ -84,6 +85,13 @@ void finishSave(Game *g) {
     g->save = 0;
     Save snapshot = safeProfile(g);
     if (writeSave(g->slot, &snapshot)) {
+        unsigned done = finishedStories(&snapshot);
+        unsigned earned = done & ~g->finishedStories;
+        g->finishedStories = done;
+        if (earned) {
+            g->lastStory = (earned & (1u << snapshot.tracked)) ? snapshot.tracked : __builtin_ctz(earned);
+            g->storyTimer = 195;
+        }
         if (mode == 2) {
             g->page = TITLE;
             g->row = g->slot;
@@ -138,6 +146,17 @@ static void menu(Game *g, Cmd c) {
     g->sound = UI;
     if (g->page == ALBUM || (g->page == TALK && g->stories.mode)) {
         storyInput(g, h);
+        return;
+    }
+    if (g->page == TALK && g->dialog == INNKEEPER && (h & Y) && needsDawn(&g->p)) {
+        passTime(&g->p, DAY_TICKS - g->p.clock);
+        updateNeighbors(g, true);
+        g->target = nearest(g);
+        g->sound = BELL;
+        g->save = 1;
+        g->page = PLAY;
+        note(g, "Dawn! The starblooms have opened");
+        updateCamera(g, true);
         return;
     }
     if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
@@ -390,7 +409,9 @@ void step(Game *g, Cmd c) {
         --g->outfitTimer;
     else if (g->skillTimer)
         g->skillTimer--;
-    if (g->foundTimer && !g->skillTimer && !g->outfitTimer)
+    else if (g->storyTimer)
+        --g->storyTimer;
+    else if (g->foundTimer && !g->skillTimer && !g->outfitTimer)
         g->foundTimer--;
     g->tick = (g->tick + 1) % 5184000;
     passTime(p, 1);

@@ -257,7 +257,7 @@ def amber(name):
 assert amber("crumb")>amber("dark")+1100
 print("PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at 320")
 
-glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard","foxComplete","nextJourney"),
+glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard","foxStitch","foxComplete","nextJourney"),
               width=320, route="build/glide.txt",index="build/glide-points.txt",verify=True)
 sunlit=lambda r,g,b:r>205 and g>168 and b<148
 for name,bounds,fn,minimum in (
@@ -275,6 +275,7 @@ for name,bounds,fn,minimum in (
     n=pixels_in(glide[name],bounds,fn)
     assert n>minimum,(name,n,minimum)
 assert pixels_in(glide["foxComplete"],(52,184,249,218), lambda r,g,b:g>180 and b>138 and g>r*1.25) > 320
+assert pixels_in(glide["foxStitch"],(18,319,212,349),lambda r,g,b:g>180 and b>138 and g>r*1.25)>185
 assert glide["foxComplete"].tobytes() != glide["nextJourney"].tobytes()
 print("PASS petal, mantle past canopy, grips, lily, two postcards, envelope and dyed wings at 320")
 
@@ -376,3 +377,12 @@ for name,box,predicate,minimum in (
     count=pixels_in(day[name],box,predicate)
     assert count>minimum,(name,box,count)
 print("PASS shower, float, bite, reel, sunset, lit traveler and windows, next morning")
+
+recovery=capture(("needDawn","freeRest","rekindled","backAgain"),
+                 route="build/secondchance.txt",index="build/secondchance-points.txt",verify=True)
+teal=lambda r,g,b:g>175 and b>135 and g>r*1.27
+assert pixels_in(recovery["freeRest"],(255,440,394,474),teal)>180
+def banner(im):
+    return pixels_in(im,(18,319,214,348),teal)
+assert banner(recovery["rekindled"])>185 and banner(recovery["backAgain"])<120
+print("PASS Marn offers dawn, lamp completion feedback and no repeated banner after continue")

@@ -143,7 +143,7 @@ void iceStep(Game *g, Cmd c) {
             gainExperience(p, 32);
             g->sound = BELL;
             leaveLake(g, false);
-            trackQuest(g, Q_RIME);
+            leadQuest(g, Q_RIME);
             note(g, "Three suns! Take them to Rime.");
         }
         if (s->pending)

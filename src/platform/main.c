@@ -153,7 +153,7 @@ int main(int argc, char **argv) {
     init(&g);
     if (res >= 0)
         g.opt.res = res;
-    if (!renderer()) {
+    if (!renderer(&g)) {
         fprintf(stderr, "Renderer failed\n");
         return 2;
     }

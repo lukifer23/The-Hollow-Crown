@@ -48,6 +48,18 @@ Listen for three uneven taps, then a rest. That's Talla checking the bar on the 
 
 ![Talla](shots/talla.png)
 
+### The Bell That Rang at Dawn
+
+Follow the road across the north bridge. Stop at the blue glass tracks at the far end, quiet the stone hound and enter the watchtower. Read the stones below and try both wings. At the nest, either choice counts. If you went there before you met Orrin, he can still recognize what you found. You need your weapons, the tracks, a safe road and the hatchling. Talk to Orrin and visit the blue-roofed cottage south of the forge to finish.
+
+### The Lamp and the Hare
+
+Give Len one blue flower, then look for Reed on the south bank, west of the fishing spot. Read the tag, find two more flowers and carry them to the lantern farther west. The bell will keep you warm. You can do this before climbing the watchtower.
+
+If you've spent the flowers on cooking or given one to a pet, track **The Lamp and the Hare**. The arrow will find an unpicked flower. If all four are gone and you still need some, speak to Marn outside the Copper Kettle. Press **Y** to sit by the kettle until dawn. There's no charge. **B** lets you leave without waiting. All four plants will bloom again in the morning.
+
+![Waiting for flowers with Marn](shots/freeRest.png)
+
 ### A game on the way to the bridge
 
 Find a little bird with turning wings, two cups of tea and a book tied with a blue ribbon. Check the hands of the people along the road. Try watching from four or five steps away. Walk closer and they'll turn to greet you.
@@ -306,7 +318,7 @@ When four windows shine, go back to Wick. Turn the little city with Left or Righ
 Wick lends you a **Leafwing** when you bring him news of all four windows. Look for a red letterbox with a white-tipped tail on the west hill of Blackroot. You can also start by finding a wind lily.
 
 * Walk onto the open petals. With aim assist on, tap **Up** to look downhill. With it off, turn to face the floating petal. Hold **Y** and push forward. Keep holding as the mantle opens.
-* Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
+* The petals work in any order. Dismount first if you're riding Rowan. The arrow stays with the lily you're using until you leave that lane or collect its petal. Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
 * Missed one? Let go of **Y** to land or tap **B** to drop faster. A lily can lift you as many times as you like. If you run out of height above an obstacle, you land on the last safe patch.
 * At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Your first reply is worth 25 XP. Send a new picture any time to change your wings.
 * Already got Fox's picture or read “Fox has your drawing”? You finished the story. You can leave the forest. The letterbox stays open for a color change. You keep all three petals.

@@ -3,6 +3,14 @@ static void ascent(void) {
     init(&g);
     press(A);
     press(A);
+    // Find the dragon post first. The tracked story must lead through
+    // the rope maker and ice, never back to a locked sanctuary.
+    press(SELECT);
+    for (int k = 0; k < QUEST_COUNT && g.row != Q_SKY; ++k)
+        press(UP);
+    assert(g.row == Q_SKY);
+    press(X);
+    assert(goal(&g)->site == WEST_ROAD);
     go(0, 12);
     go(-47, 12);
     use(WEST_ROAD);
@@ -21,7 +29,7 @@ static void ascent(void) {
     go(0, 68);
     go(0, 71);
     use(NORTH_ARCH);
-    assert(g.p.area == SPINE && valid(&g.p));
+    assert(g.p.area == SPINE && valid(&g.p) && g.p.tracked == Q_SKY && goal(&g)->site == YARA);
     for (int i = 0; i < 158; i++)
         cmd((Cmd){0});
     look(0, 60, .035f);
@@ -98,6 +106,7 @@ static void onIce(void) {
         }
     }
     assert(g.page == PLAY && g.p.suns == 7 && valid(&g.p));
+    assert(g.p.tracked == Q_SKY && goal(&g)->site == RIME);
     mark("gold");
     int xp = g.p.xp;
     use(SKATES);
@@ -117,6 +126,7 @@ void wakeCourier(void) {
     go(-1.7, -9);
     press(A);
     assert(g.page == TALK && g.dialog == YARA);
+    assert(g.p.tracked == Q_SKY && goal(&g)->site == SKATES);
     mark("yara");
     press(A);
     go(0, 3);
@@ -151,6 +161,7 @@ void wakeCourier(void) {
     press(A);
     assert(g.p.xp == 54 && (g.p.snow & WOKE_RIME));
     use(RIME);
+    assert(g.p.tracked == Q_SKY && goal(&g)->site == GONG);
     assert(g.p.xp == 54);
     go(18, 48);
     go(5, 52);
@@ -163,6 +174,7 @@ void wakeCourier(void) {
     go(-24, 43);
     go(-32, 29);
     use(GONG);
+    assert(g.p.tracked == Q_SKY && goal(&g)->site == AERIE);
     use(GONG);
     assert(g.p.xp == 64);
     wearReward(STORMWEAVE, "storm", "compass");

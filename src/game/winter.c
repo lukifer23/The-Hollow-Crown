@@ -44,7 +44,8 @@ const char *winterVisit(Game *g, int id) {
                "Your strength returns.";
     }
     if (id == YARA) {
-        trackQuest(g, Q_RIME);
+        if (!(p->snow & RANG_GONG))
+            leadQuest(g, Q_RIME);
         p->snow |= MET_YARA;
         g->save = 1;
         if (p->snow & WOKE_RIME)
@@ -59,7 +60,7 @@ const char *winterVisit(Game *g, int id) {
             return "For the lake. Borrow from Yara, rope maker, red house on the hill below.";
         if (p->suns == SUNS_ALL)
             return "A line in the ice traces the path you took. Yara's skates fit perfectly.";
-        trackQuest(g, Q_RIME);
+        leadQuest(g, Q_RIME);
         startSkating(g);
         return NULL;
     }
@@ -69,7 +70,7 @@ const char *winterVisit(Game *g, int id) {
                    "held on to my ears the whole way.";
         p->snow |= WOKE_RIME;
         g->wake = 114;
-        trackQuest(g, Q_RIME);
+        leadQuest(g, Q_RIME);
         g->save = 1;
         g->sound = BELL;
         gainExperience(p, 22);
@@ -81,7 +82,7 @@ const char *winterVisit(Game *g, int id) {
             inviteRide(g);
             return NULL;
         }
-        trackQuest(g, Q_RIME);
+        leadQuest(g, Q_RIME);
         return "Only a dragon can cross. Ring the storm gong on the west ridge when the post "
                "runner wakes.";
     }

@@ -98,7 +98,7 @@ const char *forestVisit(Game *g, int site) {
     Save *p = &g->p;
     if (site == WICK) {
         if (!p->secondFire)
-            trackQuest(g, Q_ROOTS);
+            leadQuest(g, Q_ROOTS);
         bool met = p->wick;
         p->wick = 1;
         g->save = 1;
@@ -125,7 +125,7 @@ const char *forestVisit(Game *g, int site) {
         g->page = ROOT_RUN;
         g->sound = RUSTLE;
         if (!p->secondFire)
-            trackQuest(g, Q_ROOTS);
+            leadQuest(g, Q_ROOTS);
         return NULL;
     }
     if (site >= BAKER && site <= BINDERY && !(p->windows & (1 << (site - BAKER))))

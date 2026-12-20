@@ -49,11 +49,18 @@ sh /home/player/hollow-crown-preview/launch.sh weave
 sh /home/player/hollow-crown-preview/launch.sh forest
 sh /home/player/hollow-crown-preview/launch.sh glide
 sh /home/player/hollow-crown-preview/launch.sh kestrel
+sh /home/player/hollow-crown-preview/launch.sh longroad
+sh /home/player/hollow-crown-preview/launch.sh ridge
+sh /home/player/hollow-crown-preview/launch.sh crossing
+sh /home/player/hollow-crown-preview/launch.sh livingday
+sh /home/player/hollow-crown-preview/launch.sh secondchance
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
 The kestrel run earns the Leafwing, returns to Talla for Sunsteel and the 15-coin upgrade, dives in first person at the bridge and lands an enhanced cut on the hound. It continues with 27 coins and 120 XP. For physical testing, tap Y then X near the apex, hold Y and add X, then check L1 and B after contact. Check the gold and blue inlay in both camera modes.
+
+The livingday run advances a whole day and includes two title returns, the four walking residents and a cast in a shower. The shorter secondchance run spends four blooms in the kitchen, returns to Marn, waits until dawn, relights the lamp and checks for a duplicate reward after loading.
 
 The glide run adds three wind lilies, a save and continue over Wick, the reply from Fox and both mantle colors. Expect 105 XP, 34 coins and the greenwood pattern at the end. Check holding Y while steering, dropping with B, the first-person handles, and the small postcard lettering on the panel.
 

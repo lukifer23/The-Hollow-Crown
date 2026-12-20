@@ -84,7 +84,34 @@ static void resize(int w) {
     }
     width = w;
 }
-bool renderer(void) {
+// The A23 defers substantial static-scene work to the first submission.
+// Exercise both terrain materials against the real depth attachment while
+// loading. No swap, simulation, near-page requests or user data changes.
+static void primeField(const Game *start) {
+    Stats before = stats;
+    eye = (V){0, 2, -27};
+    yaw = 0;
+    pitch = .16f;
+    day = 1;
+    Frustum f = landscapeLens(yaw, pitch, lensScale, eye);
+    BindFramebuffer(GL_FRAMEBUFFER, fbo);
+    Viewport(0, 0, 32, 24);
+    Enable(GL_DEPTH_TEST);
+    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    Uint64 mark = SDL_GetPerformanceCounter();
+    drawCountry(meadowP, worldP, &f);
+    double country = elapsedMs(mark);
+    mark = SDL_GetPerformanceCounter();
+    staticGeometry(start, FIELD, soilP, worldP, &f);
+    double village = elapsedMs(mark);
+    BindBuffer(GL_ARRAY_BUFFER, 0);
+    Disable(GL_DEPTH_TEST);
+    BindFramebuffer(GL_FRAMEBUFFER, 0);
+    fprintf(stderr, "Field warmup: horizon %.2f village %.2f ms\n", country, village);
+    stats = before;
+}
+
+bool renderer(const Game *start) {
 #define LINK(n)                                                                                    \
     if (!(n = (__typeof__(n))SDL_GL_GetProcAddress("gl" #n))) {                                    \
         fprintf(stderr, "Missing gl%s\n", #n);                                                     \
@@ -159,12 +186,13 @@ bool renderer(void) {
     texture(&woodtex, 1024, 256, GL_RGB, gloam);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
-    resize(320);
+    resize(resolution[start->opt.res]);
     if (!firstScenery())
         return false;
     EnableVertexAttribArray(0);
     EnableVertexAttribArray(1);
     BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    primeField(start);
     return GetError() == GL_NO_ERROR;
 }
 typedef struct {

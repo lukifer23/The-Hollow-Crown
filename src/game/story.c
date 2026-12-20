@@ -75,6 +75,11 @@ static void award(Game *g, int flag, int coins, int xp) {
     g->save = 1;
     g->sound = BELL;
 }
+bool needsDawn(const Save *p) {
+    if (p->picked != 15 || (p->flags & BEACON))
+        return false;
+    return (p->flags & FAVOR) ? (p->flags & REED) && p->herbs < 2 : !p->herbs;
+}
 void interact(Game *g, int i) {
     Save *p = &g->p;
     const char *line = sites[i].line;
@@ -86,9 +91,9 @@ void interact(Game *g, int i) {
         enter(g, area, pt.x, pt.z);
         g->face = p->yaw = atan2f(other->dx, other->dz);
         if (area == BLACKROOT && !p->secondFire)
-            trackQuest(g, Q_ROOTS);
+            leadQuest(g, Q_ROOTS);
         if (area == SPINE && !(p->snow & MET_YARA))
-            trackQuest(g, Q_RIME);
+            leadQuest(g, Q_RIME);
         note(g, area == FIELD ? "Brindlewick" : places[area].name);
         return;
     }
@@ -147,30 +152,52 @@ void interact(Game *g, int i) {
             return;
         }
         break;
-    case KEEPER:
-        if ((p->flags & (HEARD | ARMED | PRINTS | WOOD | HATCH)) ==
-            (HEARD | ARMED | PRINTS | WOOD | HATCH)) {
-            if (!(p->flags & PAID)) {
-                award(g, PAID, 35, 40);
-                line = "Hear that? A heartbeat, not a bell. Take 35 coins and the cottage south of "
-                       "the forge. Welcome home.";
-            } else
-                line = (p->flags & COMPANION)
-                           ? "That little dragon sings in its sleep. Our bell answers every note."
-                           : "Look up! Our little bell dragon keeps watch. No more cold nights.";
-        } else if (!(p->flags & HEARD))
+    case KEEPER: {
+        bool first = !(p->flags & HEARD);
+        if (first)
             award(g, HEARD, 0, 5);
+        if (p->flags & PAID)
+            line = (p->flags & COMPANION)
+                       ? "That little dragon sings in its sleep. Our bell answers every note."
+                       : "Look up! Our little bell dragon keeps watch. No more cold nights.";
+        else if ((p->flags & (ARMED | PRINTS | WOOD | HATCH)) == (ARMED | PRINTS | WOOD | HATCH)) {
+            // A traveler can visit the tower before ever meeting Orrin.
+            // A single conversation should close the whole investigation.
+            award(g, PAID, 35, 40);
+            line = "I buried the clapper myself. So it was Cinder singing through the empty bell! "
+                   "Take 35 coins and the cottage south of the forge. Welcome home.";
+        } else if (!(p->flags & ARMED)) {
+            if (p->flags & PRINTS)
+                line = "Glass tracks, you say? I buried the clapper myself. What woke the bell? "
+                       "Ask Talla for a blade before you head back north.";
+        } else if (!(p->flags & PRINTS))
+            line = "I buried the clapper. Something else woke our bell. Can you read the marks "
+                   "just across the north bridge?";
+        else if (!(p->flags & WOOD))
+            line = "The stone hound is still on the road above the north bridge. Help me make "
+                   "that path safe again.";
+        else if (p->flags & BOSS)
+            line = "You woke the brass keeper? My grandfather said it guarded a nest. "
+                   "Listen for a little voice beyond it.";
         else
-            line = "Pip heard a second note under the hill. Your journal will show the way.";
+            line = "Pip heard a second note under the hill. Try the door at the foot of the watchtower.";
         break;
+    }
     case SMITH:
         if (!(p->flags & ARMED)) {
             award(g, ARMED, 0, 5);
             p->weapon = SWORD;
+            if (p->flags & PRINTS)
+                line = "A sword, a bow and a spark staff. Left and Right change the grip. "
+                       "That glass you found came from the watchtower road.";
         } else {
             openShop(g, ANVIL);
             return;
         }
+        break;
+    case INNKEEPER:
+        if (needsDawn(p))
+            line = "The blue flowers open at first light. Come sit by the kettle. I can wake you at dawn. No charge.";
         break;
     case SHEPHERD:
         if (p->flags & FAVOR)

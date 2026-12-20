@@ -6,7 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.33** brings passing showers, drifting clouds and mist to Hearthvale. Try fishing during the first afternoon rain. Watch the lights come on as the sun goes down, then follow the fireflies across the river.
+**Preview 0.34** makes it easier to pick up a story again. A saved finish shows the quest title. If the fox already has your drawing, look for the check mark in the journal. Select a finished story, press **X** to look for an open one, then **X** to follow it.
+
+Spent every flower on tea? [Wait with Marn](docs/TRAVELERS_GUIDE.md#the-lamp-and-the-hare) and finish Len's request in the morning. Rime's post, Fox's drawing and the Counting House now keep your chosen quest through their earlier steps.
+
+![Fox's letterbox with the finished quest](docs/shots/foxStitch.png)
+
+**The weather** brings passing showers, drifting clouds and mist to Hearthvale. Try fishing during the first afternoon rain. Watch the lights come on as the sun goes down, then follow the fireflies across the river.
 
 ![Talla walking to supper at sunset](docs/shots/supperWalk.png)
 
@@ -272,7 +278,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.33 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.34 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

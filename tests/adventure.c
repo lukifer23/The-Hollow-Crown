@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
-static void fight(int a) {
+void fight(int a) {
     bool jumped = false;
     for (int i = 0; i < 650 && g.enemy[a].hp > 0; i++) {
         const Enemy *e = &g.enemy[a];
@@ -410,6 +410,7 @@ static void unit(void) {
     more();
     movementChecks();
     journalChecks();
+    consistencyChecks();
     outfitChecks();
     markChecks();
     reachChecks();
@@ -502,6 +503,8 @@ int main(int argc, char **argv) {
         crossingWalk();
     else if (!strcmp(argv[2], "livingday"))
         livingDay();
+    else if (!strcmp(argv[2], "secondchance"))
+        secondChance();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

@@ -1,4 +1,4 @@
-#include "game.h"
+#include "memories.h"
 static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
                                  {REED, BURROW, "Find Reed by the river"},
                                  {BEACON, LANTERN, "Relight the flood lantern"},
@@ -57,9 +57,11 @@ const Task *questStep(const Game *g, int quest) {
     const Task *t = quest ? steps[0] : arc;
     while (t->flag && (p->flags & t->flag))
         t++;
-    if (quest && ((t->flag == FAVOR && !p->herbs) || (t->flag == BEACON && p->herbs < 2)) &&
-        p->picked != 15)
-        return &bloom;
+    if (quest == Q_LAMP && ((t->flag == FAVOR && !p->herbs) ||
+                            (t->flag == BEACON && p->herbs < 2))) {
+        static const Task wait = {0, INNKEEPER, "Wait for dawn with Marn"};
+        return needsDawn(p) ? &wait : &bloom;
+    }
     return t;
 }
 
@@ -67,6 +69,16 @@ void trackQuest(Game *g, int id) {
     g->p.tracked = id;
     g->pin = 0;
 }
+// A chosen story keeps its place while another provides a prerequisite.
+// Deliberate selections in the journal still override any of these.
+void leadQuest(Game *g, int id) {
+    int active = g->p.tracked;
+    if ((active == Q_PETALS && id == Q_ROOTS) || (active == Q_SKY && id == Q_RIME) ||
+        (active == Q_LEDGER && id == Q_RIVER))
+        return;
+    trackQuest(g,id);
+}
+
 int nextQuest(const Save *p, int current) {
     for (int i = 1; i <= QUEST_COUNT; i++) {
         int id = (current + i) % QUEST_COUNT;
@@ -97,13 +109,18 @@ const char *hintFor(const Game *g, int quest) {
     }
     if(p->area==FIELD) {
         int id=questStep(g,quest)->site;
-        if(!onDuty(g,id)) return stationName(g,id);
+        if(!onDuty(g,id)) {
+            if (quest == Q_QUILT)
+                return canWeave(p) ? "Follow Pip's arrow or use the People page. Hold L1 and tap A, then pick the third line to sew the coat."
+                                   : "Follow the moving arrow or use the People page. Hold L1 and tap A to ask for a story.";
+            return stationName(g,id);
+        }
     }
     if (p->area == KITE_SEA)
         return quest == Q_SKY ? skyChapter(p)->hint
                               : "Hold Down for one second to take Rime back to the White Spine.";
     if (p->area == SPINE && quest == Q_SKY)
-        return skyChapter(p)->hint;
+        return p->snow & RANG_GONG ? skyChapter(p)->hint : winterChapter(p)->hint;
     if (p->area == TRAINING && quest != Q_FEN)
         return "Use the stairs under the twin red banners on the south rim.";
     if (quest == Q_FEN && p->area == FIELD && p->weapon)
@@ -193,8 +210,10 @@ const char *hintFor(const Game *g, int quest) {
     if (quest) {
         if (p->flags & BEACON)
             return "The lamp feeds warmth to the bell. You can recover in Brindlewick for free.";
-        if (p->picked == 15 && p->herbs < 2)
-            return "Blooms return at dawn. An owned cottage also lets you sleep until sunrise.";
+        if (needsDawn(p))
+            return "All four flowers have gone. Talk to Marn outside the inn. Press Y to wait until sunrise for free.";
+        if (q->site == -3)
+            return "The arrow leads to an unpicked blue flower. Look for the light in the grass and press A.";
         if (!(p->flags & FAVOR))
             return "Look for a blue flower near the inn. Len waits west of the north bridge.";
         if (!(p->flags & REED))
@@ -229,6 +248,10 @@ const char *hintFor(const Game *g, int quest) {
 const char *questStory(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
+    if (quest == Q_SKY && p->area == SPINE && !(p->snow & RANG_GONG))
+        return winterChapter(p)->story;
+    if (quest == Q_PETALS && p->area == BLACKROOT && !p->secondFire)
+        return forestChapter(p)->story;
     if (c)
         return c->story;
     if (quest) {
@@ -249,6 +272,8 @@ const char *questStory(const Game *g, int quest) {
                                       "bell in Brindlewick answers."
                                     : "Cinder chose the belfry. When a cold wind comes down from "
                                       "the mountains, the chimneys glow.";
+    if (p->flags & HATCH && !(p->flags & HEARD))
+        return "Cinder has hatched. Orrin may know why the village bell rang just as a little dragon was waking.";
     if (p->flags & HATCH)
         return "The pulse in the egg matched the sound from the hill. There is another note, far "
                "deeper than the first.";
@@ -264,6 +289,8 @@ const char *questStory(const Game *g, int quest) {
     if (p->area == VAULT)
         return "An old clock is carved under the dust. It starts in darkness. A last star hangs in "
                "the sky, waiting for morning.";
+    if (p->flags & WOOD && !(p->flags & PRINTS))
+        return "The hound is gone. A glittering trail still crosses the road at the far end of the village bridge.";
     if (p->flags & PRINTS)
         return "Warm hoofprints run beneath blue glass. A brass chain scraped the ground all the "
                "way to the old tower.";

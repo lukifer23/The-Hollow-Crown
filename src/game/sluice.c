@@ -145,7 +145,7 @@ const char *workMill(Game *g, int id) {
             return "Listen at the foot of the falls. The west bank is safe. I checked it this "
                    "morning.";
         bool first = !(p->mill & MET_ORLA);
-        trackQuest(g, Q_RIVER);
+        leadQuest(g, Q_RIVER);
         p->mill |= MET_ORLA;
         g->save = 1;
         if ((p->mill & 7) == 7)
@@ -184,7 +184,7 @@ const char *workMill(Game *g, int id) {
         g->sound = BELL;
         g->reveal = 0;
         g->page = REVEAL;
-        trackQuest(g, Q_RIVER);
+        leadQuest(g, Q_RIVER);
         return NULL;
     }
     if (!(p->mill & REVERSED))

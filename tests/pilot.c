@@ -28,6 +28,8 @@ void cmd(Cmd c) {
     if (trace)
         fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
     step(&g, c);
+    if (g.save || (c.hit & SELECT))
+        checkDirections(&g);
     finishSave(&g);
     assert(g.save == 0);
 }

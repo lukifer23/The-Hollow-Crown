@@ -81,7 +81,8 @@ static void liftOff(int i, const char *before, const char *after) {
 
 static void post(void) {
     go(-24, 38);
-    go(-28.2f, 43.1f);
+    go(-27.72f, 42.57f);
+    look(-29,44,.21f);
     quiet(14);
     assert(nearest(&g) == FOX_PERCH);
     press(A);
@@ -122,9 +123,13 @@ void glideWalk(void) {
     press(A);
     press(A);
     assert(g.page == TALK && g.p.skyInk == 1 && g.p.xp == 105);
+    assert(g.storyTimer && g.lastStory == Q_PETALS);
     mark("reply");
     quiet(100);
     press(A);
+    quiet(34);
+    assert(g.storyTimer && g.lastStory==Q_PETALS);
+    mark("foxStitch");
     liftOff(0, NULL, "rose");
     post();
     press(RIGHT);

@@ -146,11 +146,19 @@ bool completed(const Save *p, int quest) {
     return (p->flags & (quest == Q_LAMP ? BEACON : DEED)) != 0;
 }
 
+// Derived on resume and after a successful checkpoint. Never serialized.
+unsigned finishedStories(const Save *p) {
+    _Static_assert(QUEST_COUNT <= 32, "story bitset");
+    unsigned mask = 0;
+    for (int k = 0; k < QUEST_COUNT; ++k)
+        if (completed(p, k))
+            mask |= 1u << k;
+    return mask;
+}
+
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
-    if (quest == Q_QUILT && p->woven)
-        return &c->task;
     if (p->area == KITE_SEA) {
         static const Task descend = {0, -1, "Return to the White Spine"};
         return quest == Q_SKY ? &c->task : &descend;
@@ -165,10 +173,16 @@ const Task *localTask(const Game *g, int quest) {
         return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
     if (p->area == BLACKROOT && quest == Q_PETALS && !p->secondFire)
         return &forestChapter(p)->task;
+    if (quest == Q_PETALS && p->area == BLACKROOT && p->riding && c->task.site == PETAL_TARGET) {
+        static const Task dismount = {0, PETAL_TARGET, "B   Dismount to glide"};
+        return &dismount;
+    }
     if (quest == Q_ROOTS || quest == Q_PETALS)
         return p->area == BLACKROOT ? &c->task : roadTo(p->area, BLACKROOT);
     if (quest == Q_SIGNALS)
         return signalTask(p);
+    if (quest == Q_SKY && p->area == SPINE && !(p->snow & RANG_GONG))
+        return &winterChapter(p)->task;
     if (quest == Q_RIME || quest == Q_SKY)
         return p->area == SPINE ? &c->task : roadTo(p->area, SPINE);
     if (quest == Q_RIVER)
