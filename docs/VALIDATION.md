@@ -983,3 +983,20 @@ Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Millisec
 | [river](../benchmarks/desktop/0.48-river-480.csv.gz) play | 2,118 | 0.236 | 0.401 | 0.459 | 2.103 | 108.87 | 147,616 | 0.080 |
 | river menu | 430 | 0.195 | 0.283 | 0.412 | 0.994 |  | | |
 | river transition | 66 | 0.271 | 0.453 | 0.550 | 0.550 |  | | |
+
+## Physical 0.47
+
+20 December · original GA36-MB A23. The console had 451,228 KiB available at the idle launcher. Matched 0.46's routes, internal size and unit. Wedding verified in staging, then Postmark verified on the installed build. The supervisor launched both with isolated profiles. Package, live binary, menu, backup and downloaded measurements passed checksums. Wall times in milliseconds. No physical button or human comfort test.
+
+* Comparing only FIELD gameplay, the same 5,872 Wedding frames averaged 27,200 → 24,399 triangles and 39.7 → 33.0 draws. Mean frame interval went from 21.105 to 19.906 ms. Frames over 27 ms fell from 960 to 572. The run prepared 99 cells, evicted 63 and held at most 36. The longest cell preparation was 2.488 ms and the longest cell upload was 2.586 ms.
+* The 739 Postmark FIELD frames averaged 35,888 → 29,330 triangles and 48.1 → 42.4 draws. Mean interval went from 26.459 to 24.051 ms. Frames over 27 ms fell from 338 to 241. Neither run needed a tree or arch fallback.
+* Both routes still missed refreshes. A single pair of measurements cannot isolate driver and scheduling variability. The main reduction was in presentation time. Median CPU submission in FIELD increased slightly on both routes. The geometry estimate rose 559 KiB. Monitor the 40.207 ms peak save on Postmark.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [wedding](../benchmarks/tekko/0.47-wedding-480.csv.gz) play | 5,872 | 18.158 | 36.154 | 36.358 | 41.087 | 2781.72 | 36,432 | 17.585 |
+| wedding menu | 3 | 18.222 | 36.079 | 36.079 | 36.079 |  | | |
+| wedding transition | 24 | 30.166 | 44.899 | 50.667 | 50.667 |  | | |
+| [postmark](../benchmarks/tekko/0.47-postmark-480.csv.gz) play | 5,406 | 18.171 | 36.242 | 36.815 | 46.836 | 2778.60 | 36,364 | 40.207 |
+| postmark menu | 394 | 18.194 | 36.348 | 37.123 | 37.762 |  | | |
+| postmark transition | 74 | 18.264 | 36.446 | 50.304 | 50.304 |  | | |

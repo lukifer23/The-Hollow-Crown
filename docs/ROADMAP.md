@@ -2,7 +2,7 @@
 
 Hearthvale now has a continuous walking circuit through farms and the Greywater crossings to a high lookout, with a western return through the woods. Preserve the original center, arches, indoor transitions and character progress. The restored road now brings a market and a two-way cart. The Waterworks connect the split wheel, Greywater Veil and the Bridge of Reeds. One branch irrigates Gannet Farm. The other makes fishing possible at Osier.
 
-* Compare the indexed ground against the same 0.46 controllers on the A23. Maintain the near tree silhouettes. Measure the cost of translucent foliage and actor draws independently before another rendering pass.
+* [The A23 comparison](VALIDATION.md#physical-047) shows fewer late FIELD frames with the same controllers. Maintain the near tree silhouettes. Measure the cost of translucent foliage and actor draws independently before another rendering pass.
 * The wedding post returns to work after the player walks the road. Follow the bells through the southern hills on the handheld. Measure dense views, partial saves and rapid turns before expanding the number of travelers. Let the people along these routes remember one another.
 * Pay particular attention to quest reminders after optional steps. The two records, Veil's knotted thread and the bells on either landing have new directions. Preserve first delivery and recoloring across the next migration.
 * The quest list gives a short way back to a task. Recheck sparse pages, skipped empty lists and map pins whenever there is a new destination. Let the people who gave a task remember the steps already taken.
