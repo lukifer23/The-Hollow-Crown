@@ -22,9 +22,11 @@ enum AnimalBone {
     FOOT0,
     FOOT1,
     FOOT2,
-    FOOT3
+    FOOT3,
+    LIDS
 };
 enum Paint { HIDE, RIDGE, BELLY, CREST, SAFFRON, MEMBRANE, AMBER, ONYX, GLINT };
 
+void bellwingFold(Joint *tip,const Joint *arm,int side,float angle);
 void valleyAnimal(int kind, V origin, float angle, float t, float stride, float pace, float size,
                   Point grade, float flight, float forage);

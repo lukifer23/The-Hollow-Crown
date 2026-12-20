@@ -140,3 +140,11 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 **A letter arrives.** The three signs at the loft identify the old lamp route. You can meet Bess, walk the road with Brass, have tea and hear the two quilt stories without the letter. None of those tells you who wrote it. Taking it out during Questions lets Bess identify the jam on the envelope. Ask why she climbed back, then ask about her father. The picture in Story so far gains a different meaning at every answer. Talla can hear about the survivor through the traveler. She never names the writer from the shape of the bell.
 
 **At midday.** Before lighting the road Bess and Kit remember a way to tell if it would rain. After the lights they disagree about the last jump. If the traveler knows about the shoes, Bess can show them the picture that appeared at the bottom of her father's cup. The two mugs by the boat are a different family's memory. No one claims Brass is one of those chicks.
+
+## A book by the bed
+
+**What survived.** Children still hear about five neighbors who used next year's firewood. A small voice under the table wants a piece of pie. Brindlewick tells it to make children wait for hot filling to cool. The extra chair in the story is the shape of a promise from before the empire. Nobody in this conversation can date the story, and reading it gives the traveler no knowledge of King's Rest.
+
+**Two endings.** The printed story ends with cold pie. Orrin's grandfather kept a longer version in which a child returns the following spring. Orrin takes a copy for the traveler in his own hand. He will volunteer this only when asked about the pie after the first reading. Later, let someone at the last meeting bring a hot pie without explaining why.
+
+**Things people keep.** The mice at the inn, the child who painted wind, the storm cup and the captain under the stone are stories, free to disagree with a visitor's memory of the same place. They become available through the carving, a sent drawing, painted cups and a little ship. The frame at home holds a copy. Fox keeps the original. Pip's moth is a private experiment between friends. Pip hears how it turned out only if the traveler comes back to say so.

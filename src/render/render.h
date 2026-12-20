@@ -137,12 +137,20 @@ void spray(const Game *g);
 void soil(int area, int x, int z);
 bool inView(float x, float z, float radius);
 bool blocksView(const Game *g, V top, float halfWidth);
+// Scratch arrays have space for n elements each. Zero requests unindexed submission.
+int packRoom(const Vertex *input, int n, Vertex *out, uint16_t *order);
 void room(int area);
 void shelter(int area);
 void serveBreakfast(const Game *g);
 void brassGift(V position, float size, int stamp);
 void innLadle(int stamp);
 void furnishings(const Game *g);
+void buildBays(void);
+void readerCamera(const Game *g);
+void roomCamera(const Game *g);
+void nookFurniture(const Game *g);
+void shelfPieces(const Game *g);
+V shelfCenter(int spot);
 void hud(Game *g);
 void rect(int x, int y, int w, int h, Color c, int alpha);
 void label(int x, int y, int size, Color c, const char *fmt, ...)

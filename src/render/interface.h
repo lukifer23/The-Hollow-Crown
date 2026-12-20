@@ -87,4 +87,6 @@ void sluicePanel(Game *g);
 void recitalPanel(Game *g);
 void drawShop(Game *g);
 void loomPanel(Game *g);
+void bedsidePanel(const Game *g);
+void roomPanel(const Game *g);
 void pantryPanel(Game *g);

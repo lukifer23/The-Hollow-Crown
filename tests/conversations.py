@@ -72,3 +72,25 @@ for mutation in (
     raise AssertionError("impossible book accepted")
 
 print(f"PASS {len(data['people'])} speakers, {len(rows)} stable topics and {2*len(rows)} answers within three lines")
+
+# The chair panel uses exactly the same font, line count and text width.
+from bedtime import PAGES, compile_tales
+book = json.loads(Path('content/bedtime.json').read_text(), object_pairs_hook=unique)
+bound = Path('build/bedtime.inc').read_text()
+assert compile_tales(book) == bound
+pages = 0
+for t in book["tales"]:
+    assert width(t["title"]) * 1.4 < 395
+    for text in t["pages"] + ([t["postscript"]] if "postscript" in t else []):
+        assert height(text) <= 3 and max(width(word) for word in text.split()) <= 560, text
+        pages += 1
+for changes in ({"bit": 8}, {"source": "UNKNOWN"}, {"pages": ["One"]},
+                {"postscript": ""}, {"title": "Invisible\nname"}):
+    copy = deepcopy(book)
+    copy["tales"][0].update(changes)
+    try:
+        compile_tales(copy)
+    except ValueError:
+        continue
+    raise AssertionError("Invalid bedtime story accepted")
+print(f"PASS {len(PAGES)} stories and {pages} short pages at the cottage")

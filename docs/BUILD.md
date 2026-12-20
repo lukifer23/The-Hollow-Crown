@@ -12,6 +12,8 @@ All named [controller routes](../tests/routes.txt), the two-part adventure and t
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
 ./build.sh check-visibility  # compare to full terrain submission
 make check-map           # extended navigation sample at riding width
+python3 tools/tour.py --route decorator --out build/decorator
+ROUTE=decorator ./build.sh capture  # build/decorator.mp4, a new traveler earns the cottage
 python3 tools/tour.py --route tern --out build/tern
 ROUTE=tern ./build.sh capture  # build/tern.mp4, from the village to tea in Saltwake
 python3 tools/tour.py --route flags --out build/flags

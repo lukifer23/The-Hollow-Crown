@@ -1,4 +1,4 @@
-# The Long Road · 0.58
+# The Long Road · 0.59
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,7 +6,9 @@ The original Tekko has [0.57](VALIDATION.md#physical-057) and a second has the 0
 
 ## Current build
 
-0.58 adds [A Light to Follow](TRAVELERS_GUIDE.md#a-light-to-follow). Try `tern` on a new slot, `line` for the letter and `odyssey` for all 24 stories including the same journey after reading the post. Bess and Kit meet at the lantern loft at midday. Keep the two origin stories, independent cup choice and three permanent lights distinct. See [the salt steps](ARCHITECTURE.md#the-salt-steps). Next, revisit the Brindlewick cottage with both gifts and the ladle. Make their positions editable with the controller. Protect the older household gifts, storage, loom and exits.
+0.59 adds [A Room of Your Own](TRAVELERS_GUIDE.md#a-room-of-your-own). Try `decorator` from a fresh slot and `odyssey` for a return to the cottage with every journal story finished. The room book and the reading chair use [domain six](ARCHITECTURE.md#cottage-layout). The GL element buffer must be unbound on return from each room. Check the horizon after using the door. Next, develop the tidal wildlife and coastal shelters within walking distance of Saltwake.
+
+0.58 adds [A Light to Follow](TRAVELERS_GUIDE.md#a-light-to-follow). Try `tern` on a new slot, `line` for the letter and `odyssey` for all 24 stories including the same journey after reading the post. Bess and Kit meet at the lantern loft at midday. Keep the two origin stories, independent cup choice and three permanent lights distinct. See [the salt steps](ARCHITECTURE.md#the-salt-steps).
 
 0.57 adds [My flags](TRAVELERS_GUIDE.md#my-flags). Try `flags` for the first walk from town to Saltwake and back, `flagarch` in the simulation for a side trip, and `make check-map` for the large mounted search sample. Format 29 now has [personal map records](ARCHITECTURE.md#personal-waypoints). Keep the handheld free while its owner is playing.
 
@@ -32,9 +34,9 @@ The original Tekko has [0.57](VALIDATION.md#physical-057) and a second has the 0
 
 See [earlier releases](FIELD_NOTES.md) for the artwork, [build commands](BUILD.md) and [validation](VALIDATION.md) for the details. 0.49 above the barley barn is a repeatable high-cost view. Check Pasture frames 3663–4201 as well as Wedding and Postmark in town.
 
-The FIELD simulation now spans 504 × 753 m across two joined surveys. The [authoring guide](CONTENT.md) covers survey pages, roads, bridge heights and discovery IDs. Format 28 adds six observations in tag 244. Four format 27 profiles include the unarmed clock route, the pasture, the wedding and Odyssey. Format 27 reads 1–26. Four v26 saves check the dyed wing, three animal pictures, wedding and full 20-story trip. Tags 240–243 keep the flock and its loose positions. Four v25 fixtures include both kinds of Fox return, the wedding and all twenty stories. Tag 239 reverses the wing dye without changing tag 226. Three v24 fixtures include Fox, the school and all nineteen earlier stories. Tags 236–238 hold the wedding stage, escort distance or departure time, and living flower mask. Six v23 fixtures include the Blue Twine gift, Fox and both Waterworks outcomes. Tag 235 holds the two marks, the light and three ring settings. Area 18 is the school. Six v22 fixtures include all 18 stories and alternate mill states. Three v21 fixtures check the original field guide, the cottage and Fox. Tags 233 and 234 store hillside sketches and the selected paper lamp. Three v20 fixtures recover both river outcomes and Fox's green drawing. Tag 232 stores the seven sails and Veil's thank-you. The v19 fixture retains the pass and inventory in a fresh process. Areas 14–17 connect the two Hearthvale entrances and bridge shortcut. Tags 230 and 231 store shared water changes and the resumable paper boat. Six 0.34 saves check exact field preservation. The new road uses the existing discovery mask and five bits in tag 229. The 0.31 fixture preserves all seven circuit discoveries and returns to Pip in the south lane. The old 0.28 Kestrel save is exercised in two processes by the return route. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
+The FIELD simulation spans about 504 × 1,010 m across three joined surveys. The [authoring guide](CONTENT.md) covers survey pages, roads, bridge heights and discovery IDs. Format 28 adds six observations in tag 244. Four format 27 profiles include the unarmed clock route, the pasture, the wedding and Odyssey. Format 27 reads 1–26. Four v26 saves check the dyed wing, three animal pictures, wedding and full 20-story trip. Tags 240–243 keep the flock and its loose positions. Four v25 fixtures include both kinds of Fox return, the wedding and all twenty stories. Tag 239 reverses the wing dye without changing tag 226. Three v24 fixtures include Fox, the school and all nineteen earlier stories. Tags 236–238 hold the wedding stage, escort distance or departure time, and living flower mask. Six v23 fixtures include the Blue Twine gift, Fox and both Waterworks outcomes. Tag 235 holds the two marks, the light and three ring settings. Area 18 is the school. Six v22 fixtures include all 18 stories and alternate mill states. Three v21 fixtures check the original field guide, the cottage and Fox. Tags 233 and 234 store hillside sketches and the selected paper lamp. Three v20 fixtures recover both river outcomes and Fox's green drawing. Tag 232 stores the seven sails and Veil's thank-you. The v19 fixture retains the pass and inventory in a fresh process. Areas 14–17 connect the two Hearthvale entrances and bridge shortcut. Tags 230 and 231 store shared water changes and the resumable paper boat. Six 0.34 saves check exact field preservation. The new road uses the existing discovery mask and five bits in tag 229. The 0.31 fixture preserves all seven circuit discoveries and returns to Pip in the south lane. The old 0.28 Kestrel save is exercised in two processes by the return route. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the 23 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the 24 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
@@ -46,7 +48,10 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 23 quests, controls and un
 | Check a walking person and the view through the cedars | visitors |
 | Start at Marn, ask Pip, return at seven, choose a duck and come back for another meal | social |
 | Take the southern post, turn back, come home and try again | line |
-| Walk all 23 stories, stamp a door, cross the line and glide south | odyssey |
+| Take a flag to the coast, save and walk home | flags |
+| Join a fire-tern at the salt steps, then have tea | tern |
+| Adopt Reed, make a moth, move a chair and visit Orrin | decorator |
+| Play all 24 stories and read five tales at the cottage | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |

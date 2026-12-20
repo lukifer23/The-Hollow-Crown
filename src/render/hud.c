@@ -144,8 +144,15 @@ static void hudPlay(Game *g) {
                             : id            ? gearName(&p, id)
                                             : "Traveler";
     const char *plus = !p.riding && !g->gait.gliding && improved(&p, id) ? " +" : "";
-    label(15, 81, 0, INK, "%s%s", equipment, plus);
-    label(14, 80, 0, CREAM, "%s%s", equipment, plus);
+    if (p.area == HOME || p.area == INN) {
+        int minute = localMinute(&p);
+        rect(13, 76, 96, 29, INK, 207);
+        icon(17, 79, 21, minute < 360 || minute >= 1140 ? I_MOON : I_SUN, GOLD);
+        label(43, 78, 0, CREAM, "%02d:%02d", minute / 60, minute % 60);
+    } else {
+        label(15, 81, 0, INK, "%s%s", equipment, plus);
+        label(14, 80, 0, CREAM, "%s%s", equipment, plus);
+    }
     if (drawing(g)) {
         int n = g->fight.action.tension;
         rect(14, 103, 163, 54, INK, 226);
@@ -205,7 +212,7 @@ static void hudPlay(Game *g) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
-                            : "Cottage   /   Rest, store or decorate");
+                            : "Cottage   /   Read, rest or decorate");
     } else if ((g->opt.guide || flagIndex(g) >= 0) && !combatBanner(g) &&
                (g->pin || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
@@ -437,6 +444,12 @@ void hud(Game *g) {
         break;
     case CARILLON:
         recitalPanel(g);
+        break;
+    case READING:
+        bedsidePanel(g);
+        break;
+    case ARRANGE:
+        roomPanel(g);
         break;
     case WEAVING:
         loomPanel(g);

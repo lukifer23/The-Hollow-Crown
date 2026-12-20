@@ -1,0 +1,485 @@
+#include "room.h"
+#include "rig.h"
+#include "conversations.h"
+#include <stdlib.h>
+
+// Build in a common right-handed frame, facing the carpenter at -Z.
+// All corners of the big pieces stay inside their bays, behind the old
+// wall line. A pre-existing save standing against the wall stays valid.
+enum {
+    WALNUT = 0x622f30,
+    SHADE = 0x41253a,
+    COPPER = 0xd37037,
+    BEECH = 0xf4a555,
+    LIME = 0xffe8a0,
+    LAKE = 0x20676d,
+    EMBER = 0xd64234,
+    GLASS = 0x67f4d5,
+    SEA = 0x193a53,
+    IRIS_INK = 0x383466,
+    PLUM = 0x91304e,
+    MAIZE = 0xffc047,
+    LEAF = 0x338273
+};
+static void place(int start, V at, float yaw) {
+    float s = sinf(yaw), c = cosf(yaw);
+    for (int k = start; k < nv; k++) {
+        Vertex *v = verts + k;
+        float x = v->x, z = v->z;
+        v->x = at.x + x * c + z * s;
+        v->z = at.z - x * s + z * c;
+        v->y += at.y;
+    }
+}
+static float bayYaw(int slot) {
+    return slot < BAY_FIRST + 2 ? -PI * .5f : PI * .5f;
+}
+static V bayPos(int spot) {
+    Point p = roomBay(spot);
+    return (V){p.x, .068f, p.z};
+}
+
+static void cabinet(int side) {
+    // Slotted saffron cornice. Leave the original posts visible as dividers.
+    float x = side * 2.88f;
+    box3(x, 1.302f, -5.419f, 1.91f, .133f, .496f, COPPER);
+    box3(x, 1.349f, -4.932f, 1.91f, .066f, .046f, MAIZE);
+    box3(x, 2.548f, -5.419f, 1.91f, .184f, .496f, WALNUT);
+    box3(x, 2.573f, -4.938f, 1.91f, .027f, .046f, BEECH);
+    box3(x, 1.314f, -5.857f, 2.19f, 1.378f, .148f, SHADE);
+    for (int k = 0; k < 12; k++) {
+        float px = side * (1.144f + k * .309f);
+        box3(px, 1.435f, -5.703f, .149f, 1.143f, .026f, k % 2 ? SEA : 0x263053);
+        tri((V){px - .152f, 2.556f, -4.977f}, (V){px, 2.419f, -4.977f},
+            (V){px + .152f, 2.556f, -4.977f}, k % 2 ? MAIZE : COPPER);
+    }
+    const float frame[] = {1.051f, 2.415f, 3.599f, 4.827f};
+    for (int j = 0; j < COUNT(frame); j++) {
+        float a = side * frame[j];
+        box3(a, 1.332f, -5.38f, .088f, 1.36f, .429f, WALNUT);
+        box3(a, 1.435f, -5.32f, .098f, .082f, .372f, COPPER);
+    }
+}
+
+void buildBays(void) {
+    box3(0, 1.26f, -5.245f, 1.052f, 1.481f, .24f, SHADE);
+    cabinet(-1);
+    cabinet(1);
+    for (int slot = BAY_FIRST; slot <= BAY_LAST; slot++) {
+        int head = nv;
+        box3(0, -.15f, .05f, 1.22f, .15f, .78f, WALNUT);
+        box3(0, 0, .799f, 1.222f, 3.4f, .099f, SEA);
+        for (int i = -3; i <= 3; ++i)
+            box3(i * .335f, 0, .72f, .158f, 2.857f, .053f, i % 2 ? 0x296572 : 0x23616f);
+        box3(0, 2.925f, 0, 1.21f, .27f, .773f, WALNUT);
+        box3(0, 2.793f, -.642f, 1.18f, .19f, .132f, COPPER);
+        box3(0, 2.779f, -.79f, 1.15f, .06f, .044f, BEECH);
+        for (int k = -1; k <= 1; k += 2) {
+            box3(k * 1.156f, 0, 0, .07f, 3.185f, .742f, WALNUT);
+            box3(k * 1.079f, 0, -.594f, .042f, 2.926f, .079f, COPPER);
+            limb((V){k * 1.091f, 2.27f, -.629f}, (V){k * .603f, 2.833f, -.646f}, .121f, .107f, 5,
+                 WALNUT);
+            for (int i = 0; i < 2; i++)
+                box3(k * 1.069f, .14f + 2.11f * i, -.67f, .063f, .144f, .04f, MAIZE);
+        }
+        // The milk glass above the seat throws a warm pool onto the boards.
+        for (int i = -4; i <= 4; i++) {
+            float r = (5 - abs(i)) * .038f + .16f, x = i * .191f;
+            box3(x, 2.59f - r, .621f, .085f, r, .075f, i % 2 ? MAIZE : LIME);
+            tri((V){x - .085f, 2.59f - r, .546f}, (V){x + .085f, 2.59f - r, .546f},
+                (V){x, 2.484f - r, .546f}, BEECH);
+        }
+        box3(0, 2.589f, .554f, 1.1f, .095f, .137f, COPPER);
+        for (int k = -3; k <= 3; k++)
+            box3(k * .291f, -.03f, 0, .142f, .035f, .679f, k % 2 ? 0xa8593c : 0x93402e);
+        place(head, bayPos(slot), bayYaw(slot));
+    }
+}
+
+static void legs(float w, float h, float d) {
+    for (int x = -1; x <= 1; x += 2)
+        for (int z = -1; z <= 1; z += 2) {
+            float a = w * x, b = d * z;
+            taper(a, 0, b, .078, .058, h, 5, WALNUT);
+            taper(a, .024f, b, .088, .084, .082f, 6, MAIZE);
+        }
+}
+static void chest(void) {
+    legs(.796f, .241f, .395f);
+    box3(0, .137f, 0, .872f, .641f, .473f, 0xc46636);
+    box3(0, .184f, -.473f, .698f, .493f, .027f, WALNUT);
+    box3(0, .241f, -.503f, .617f, .359f, .026f, LAKE);
+    for (int j = -1; j <= 1; j += 2) {
+        box3(j * .749f, .148f, 0, .063f, .654f, .502f, SHADE);
+        for (int i = 0; i < 4; i++)
+            box3(j * .745f, .191f + i * .147f, -.503f, .024f, .05f, .032f, BEECH);
+        for (int i = 0; i < 3; i++) {
+            float x = j * (.263f + .134f * i);
+            limb((V){x, .282f, -.535f}, (V){x - j * .149f, .543f, -.533f}, .068f, .012f, 5, MAIZE);
+        }
+    }
+    for (int i = 0; i < 5; ++i) {
+        float r = .567f - .063f * i;
+        box3(0, .777f + .064f * i, 0, .895f, .065f, r, i % 2 ? 0xd3743a : 0xf0904b);
+        for (int j = -1; j <= 1; j += 2)
+            box3(j * .745f, .777f + .064f * i, 0, .068f, .086f, r + .024f, SHADE);
+    }
+    box3(0, .4f, -.533f, .105f, .41f, .057f, MAIZE);
+    box3(0, .454f, -.59f, .043f, .142f, .025f, SHADE);
+}
+static void chair(bool reading) {
+    legs(.553f, .531f, .435f);
+    box3(0, .435f, 0, .66f, .167f, .509f, WALNUT);
+    box3(0, .544f, -.044f, .574f, .218f, .493f, PLUM);
+    box3(0, .58f, -.048f, .588f, .035f, .497f, MAIZE);
+    box3(0, .556f, .425f, .631f, 1.107f, .115f, PLUM);
+    taper(0, 1.561f, .412f, .569f, .221f, .326f, 6, PLUM);
+    for (int i = -1; i <= 1; i += 2) {
+        taper(i * .661f, .43f, .427f, .081, .069, 1.343f, 7, WALNUT);
+        taper(i * .661f, 1.714f, .427f, .097f, .043f, .168f, 6, MAIZE);
+        taper(i * .6f, .503f, -.409f, .069f, .05f, .586f, 6, COPPER);
+        box3(i * .611f, .994f, 0, .117f, .091f, .591f, BEECH);
+        limb((V){0, 1.596f, .296f}, (V){i * .349f, 1.318f, .295f}, .076f, .081f, 5, MAIZE);
+        limb((V){i * .349f, 1.318f, .295f}, (V){0, 1.01f, .296f}, .081f, .043f, 5, MAIZE);
+    }
+    box3(0, .806f, .158f, .391f, .201f, .208f, LAKE);
+    box3(0, .883f, .15f, .393f, .062f, .224f, LIME);
+    if (reading)
+        return;
+    // A book set aside face down on the right arm.
+    box3(.633f, 1.081f, -.281f, .159f, .052f, .176f, LIME);
+    box3(.633f, 1.13f, -.281f, .166f, .027f, .193f, SEA);
+}
+static void petBed(bool dragon) {
+    Color c = dragon ? 0x257485 : 0xc0433c;
+    taper(0, .009f, 0, .493f, .621f, .21f, 10, WALNUT);
+    for (int j = 0; j < 3; j++)
+        taper(0, .05f + j * .067f, 0, .588f + j * .021f, .599f + j * .021f, .054f, 10,
+              j % 2 ? COPPER : BEECH);
+    taper(0, .211f, 0, .626f, .543f, .112f, 10, c);
+    taper(0, .316f, 0, .557f, .501f, .037f, 10, dragon ? GLASS : LIME);
+    for (int k = -3; k <= 3; k++) {
+        float a = k * .447f;
+        V pos = {.568f * sinf(a), .237f, .568f * cosf(a)};
+        V v = {pos.x * 1.12f, .572f + .23f * cosf(a), pos.z};
+        limb(pos, v, .194f, .159f, 6, c);
+        taper(v.x, v.y, v.z, .156f, .08f, .069f, 6, k % 2 ? BEECH : MAIZE);
+    }
+    if (dragon) {
+        for (int k = -1; k <= 1; k += 2) {
+            limb((V){k * .272f, .51f, .518f}, (V){k * .344f, 1.343f, .528f}, .113f, .078f, 6,
+                 COPPER);
+            taper(k * .344f, 1.247f, .528f, .111f, .106f, .088f, 6, MAIZE);
+        }
+        for (int k = -1; k <= 1; k += 2)
+            for (int j = 0; j < 3; j++) {
+                V a = {k * .344f, 1.326f, .528f};
+                limb(a, (V){k * (.696f + .119f * j), 1.959f - .23f * j, .476f}, .135f, .032f, 5,
+                     j == 1 ? MAIZE : GLASS);
+            }
+    } else {
+        for (int k = -1; k <= 1; k += 2) {
+            V v = {k * .845f, .034f, -.282f};
+            limb(v, (V){v.x - .1f * k, .109f, .016f}, .018f, .099f, 5, 0xff842c);
+            limb((V){v.x - .1f * k, .109f, .016f}, (V){v.x, .272f, .19f}, .066f, .021f, 5, LEAF);
+        }
+    }
+}
+static void desk(void) {
+    legs(.811f, .981f, .442f);
+    box3(0, .89f, 0, .918f, .112f, .544f, 0x9a4a32);
+    box3(0, .982f, 0, .93f, .054f, .555f, BEECH);
+    for (int i = 0; i < 2; i++) {
+        float y = 1.134f + .455f * i;
+        box3(0, y, .423f, .913f, .074f, .182f, WALNUT);
+        for (int k = -4; k <= 4; k++) {
+            float x = k * .179f;
+            float h = .211f + .048f * ((k + 5 * i + 8) % 4);
+            box3(x, y + .074f, .402f, .079f, h, .146f,
+                 ((Color[]){PLUM, LEAF, MAIZE, SEA, EMBER})[(i + k + 5) % 5]);
+            box3(x, y + .159f, .252f, .074f, .031f, .007f, LIME);
+        }
+    }
+    box3(0, 1.039f, -.219f, .303f, .015f, .239f, LIME);
+    for (int i = 0; i < 4; i++)
+        box3(-.051f, 1.054f, -.299f + .078f * i, .184f - .067f * (i == 3), .006f, .018f, COPPER);
+    taper(.565f, 1.036f, -.182f, .14f, .087f, .162f, 6, IRIS_INK);
+    limb((V){.567f, 1.144f, -.182f}, (V){.757f, 1.626f, -.166f}, .01f, .073f, 4, LIME);
+}
+static void saddle(void) {
+    legs(.54f, .806f, .328f);
+    box3(0, .791f, 0, .827f, .082f, .396f, BEECH);
+    box3(0, .873f, 0, .606f, .135f, .466f, PLUM);
+    box3(0, .871f, -.324f, .541f, .178f, .161f, MAIZE);
+    for (int k = -1; k <= 1; k += 2) {
+        limb((V){k * .392f, 1.068f, 0}, (V){k * .527f, 1.302f, 0}, .225f, .157f, 7, WALNUT);
+        taper(k * .541f, 1.288f, 0, .161f, .131f, .083f, 6, BEECH);
+        V a = {.183f * k, .492f, -.489f}, b = {.548f * k, .492f, -.489f};
+        limb(a, b, .037f, .037f, 4, MAIZE);
+        limb(a, (V){.369f * k, 1, -.491f}, .029f, .032f, 4, MAIZE);
+        limb(b, (V){.369f * k, 1, -.491f}, .029f, .032f, 4, MAIZE);
+    }
+    box3(0, 1.002f, 0, .513f, .14f, .421f, COPPER);
+}
+
+void nookFurniture(const Game *g) {
+    for (int spot = BAY_FIRST; spot <= BAY_LAST; spot++) {
+        V at = bayPos(spot);
+        if (!inView(at.x, at.z, 2.04f))
+            continue;
+        int id = previewPiece(g, spot);
+        int first = nv;
+        float face = bayYaw(spot);
+        switch (id) {
+        case SEED_CHEST:
+            chest();
+            break;
+        case READING_CHAIR:
+            chair(g->page == READING);
+            break;
+        case HARE_BASKET:
+        case WING_NEST:
+            petBed(id == WING_NEST);
+            break;
+        case WRITING_DESK:
+            desk();
+            break;
+        case SADDLERY:
+            saddle();
+            break;
+        default:
+            continue;
+        }
+        place(first, at, face);
+        if (id == READING_CHAIR && g->page == READING) {
+            at.x -= .243f * sinf(face);
+            traveler(g, at, face + PI);
+            stats.actors++;
+        }
+        if ((id != HARE_BASKET && id != WING_NEST) || g->p.area != HOME)
+            continue;
+        int kind = id == HARE_BASKET ? HARE : BELLWING;
+        if (!adopted(&g->p, kind) || visiting(g) || (kind == BELLWING && watchesTown(&g->p)))
+            continue;
+        float t = g->poseTime * DT;
+        at.x -= .041f * sinf(face);
+        at.y += .353f;
+        float size = kind == HARE ? .864f : .572f + .011f * g->p.drakeBond;
+        restingFriend(at, face + PI, t, size, kind);
+        stats.actors++;
+    }
+}
+
+V shelfCenter(int spot) {
+    if (spot >= WEST_GLASS)
+        return (V){spot == WEST_GLASS ? -3.57f : 3.57f, 1.897f, 4.377f};
+    if (spot >= LEFT_LEDGE)
+        return (V){spot == LEFT_LEDGE ? -1.486f : 1.486f, 1.709f, 4.474f};
+    const float bay[] = {1.728f, 3.015f, 4.205f};
+    return (V){spot <= 3 ? -bay[3 - spot] : bay[spot - 4], 1.435f, -5.324f};
+}
+
+void readerCamera(const Game *g) {
+    int spot = placedAt(&g->p, READING_CHAIR);
+    V p = bayPos(spot);
+    float aim = bayYaw(spot);
+    float skew = (spot == BAY_FIRST || spot == BAY_LAST ? -.291f : .291f);
+    eye = (V){p.x - 2.782f * sinf(aim), 1.871f, p.z - 2.522f * sinf(skew)};
+    yaw = aim - sinf(aim) * skew;
+    pitch = .321f;
+}
+
+void roomCamera(const Game *g) {
+    int spot = g->room.spot;
+    if (spot >= BAY_FIRST) {
+        V p = bayPos(spot);
+        yaw = bayYaw(spot);
+        eye = (V){p.x - 4.476f * sinf(yaw), 1.868f, p.z};
+        pitch = .333f;
+    } else {
+        V p = shelfCenter(spot);
+        bool south = spot <= SILL_LAST;
+        eye = (V){p.x, p.y + .66f, p.z + (south ? 1.589f : -1.589f)};
+        yaw = south ? PI : 0;
+        pitch = .38f;
+    }
+}
+static void shelfHook(V at) {
+    float x = at.x, y = at.y, z = at.z;
+    box3(x, y - .072f, z + .125f, .417f, .072f, .325f, 0xb85d38);
+    box3(x, y - .068f, z - .201f, .416f, .06f, .024f, MAIZE);
+    for (int s = -1; s <= 1; s += 2) {
+        float a = x + s * .293f;
+        limb((V){a, y - .237f, z + .34f}, (V){a, y - .074f, z - .063f}, .035f, .03f, 5, WALNUT);
+    }
+}
+
+static void teaCups(int design) {
+    for (int s = -1; s <= 1; s += 2) {
+        float x = .168f * s;
+        taper(x, 0, 0, .143f, .138f, .038f, 8, LAKE);
+        taper(x, .027f, 0, .107f, .151f, .243f, 9, 0x246682);
+        taper(x, .26f, 0, .151f, .146f, .027f, 9, BEECH);
+        taper(x, .282f, 0, .13f, .111f, .009f, 9, WALNUT);
+        for (int j = 0; j < 6; j++) {
+            float a = (j - 1) * .711f, b = a + .711f;
+            limb((V){x + s * (.124f + .083f * sinf(a)), .145f + .086f * cosf(a), 0},
+                 (V){x + s * (.124f + .083f * sinf(b)), .145f + .086f * cosf(b), 0}, .019f, .018f,
+                 5, MAIZE);
+        }
+        if (design == CUP_SUN) {
+            limb((V){x, .15f, -.094f}, (V){x, .15f, -.158f}, .063f, .069f, 8, MAIZE);
+            for (int k = 0; k < 6; ++k) {
+                float u = k * PI / 3;
+                limb((V){x + .072f * cosf(u), .15f + .072f * sinf(u), -.13f},
+                     (V){x + .101f * cosf(u), .15f + .101f * sinf(u), -.13f}, .017f, .004f, 4,
+                     LIME);
+            }
+        } else {
+            for (int k = 0; k < 2; ++k) {
+                float u = x + (k ? .053f : -.033f), y = k ? .096f : .181f;
+                float r = k ? .036f : .052f;
+                int n = k || s < 0 ? 5 : 6;
+                for (int j = 0; j < n; ++j) {
+                    float t = j * 2 * PI / n;
+                    tri((V){u + r * sinf(t - 1.03f) * .51f, y + r * cosf(t - 1.03f) * .51f, -.151f},
+                        (V){u + r * 1.23f * sinf(t), y + r * 1.23f * cosf(t), -.153f},
+                        (V){u + r * sinf(t + 1.03f) * .51f, y + r * cosf(t + 1.03f) * .51f, -.151f},
+                        LIME);
+                }
+                limb((V){u, y, -.12f}, (V){u, y, -.153f}, r * .46f, r * .46f, n, MAIZE);
+            }
+        }
+    }
+}
+static void paintedSky(const Save *p) {
+    box3(0, 0, 0, .334f, .046f, .128f, WALNUT);
+    box3(0, .039f, 0, .309f, .412f, .054f, BEECH);
+    box3(0, .072f, -.054f, .271f, .347f, .018f, IRIS_INK);
+    // Keep the color Fox received even if the player later dyes the Leafwing.
+    Color c = p->skyInk == 2 ? 0x73df7b : 0xfb6887;
+    limb((V){-.148f, .333f, -.071f}, (V){-.148f, .333f, -.079f}, .064f, .064f, 9, LIME);
+    for (int s = -1; s <= 1; s += 2) {
+        tri((V){0, .178f, -.094f}, (V){s * .253f, .32f, -.094f}, (V){s * .124f, .144f, -.094f}, c);
+        tri((V){0, .182f, -.095f}, (V){s * .194f, .289f, -.095f}, (V){s * .123f, .233f, -.095f},
+            LIME);
+        for (int i = 0; i < 3; i++) {
+            float x = s * (.06f + .082f * i);
+            tri((V){x, .12f + .05f * i, -.078f}, (V){x - .062f, .074f, -.078f},
+                (V){x + .062f, .074f, -.078f}, SEA);
+        }
+    }
+    box3(0, .132f, -.104f, .017f, .13f, .01f, BEECH);
+}
+static void moth(float time) {
+    taper(0, 0, 0, .236f, .209f, .066f, 8, LAKE);
+    taper(0, .059f, 0, .209f, .159f, .037f, 8, MAIZE);
+    taper(0, .094f, 0, .059f, .031f, .22f, 6, COPPER);
+    taper(0, .223f, 0, .038f, .062f, .224f, 7, SHADE);
+    taper(0, .428f, 0, .068f, .043f, .088f, 7, BEECH);
+    float a = .61f + .60f * sinf(time * 5.781f);
+    for (int s = -1; s <= 1; s += 2) {
+        float w = cosf(a) * s, d = sinf(a);
+        V joint = {s * .028f, .331f, -.024f};
+        V end = {.336f * w, .479f, .318f * d};
+        V tip = {.316f * w, .335f, .298f * d};
+        V tail = {.209f * w, .134f, .194f * d};
+        tri(joint, end, tip, GLASS);
+        tri(joint, tip, tail, 0x55a7ee);
+        limb(joint, end, .021f, .011f, 4, MAIZE);
+        limb(end, tip, .017f, .011f, 4, MAIZE);
+        limb(tip, tail, .011f, .019f, 4, MAIZE);
+        limb(joint, tip, .014f, .013f, 4, BEECH);
+        limb(tail, joint, .014f, .011f, 4, MAIZE);
+        limb((V){0, .463f, 0}, (V){s * .138f, .552f, -.031f}, .017f, .011f, 4, SHADE);
+        taper(s * .138f, .542f, -.031f, .027f, .024f, .041f, 5, LIME);
+    }
+}
+static void smallPiece(const Save *p, int id, float t) {
+    // These gifts record a decision. An unopened parcel keeps the
+    // choice private until breakfast, a letter or the visit to Saltwake.
+    if ((id == FOX_FRAME || id == LOFT_CUPS || id == BRASS_WORK || id == SALT_LIGHT) &&
+        !knownDesign(p, id)) {
+        box3(0, 0, 0, .244f, .267f, .163f, PLUM);
+        box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
+        box3(0, 0, 0, .041f, .329f, .189f, MAIZE);
+        box3(0, .096f, 0, .248f, .047f, .168f, BEECH);
+        for (int s = -1; s <= 1; s += 2) {
+            V a = {s * .121f, .43f, 0}, b = {s * .169f, .363f, 0}, c = {0, .325f, -.043f};
+            limb(a, b, .026, .031, 4, MAIZE);
+            limb(b, c, .032, .028, 4, BEECH);
+            limb(c, a, .024, .029, 4, MAIZE);
+            limb(c, (V){s * .195f, .305f, -.226f}, .034, .045, 4, MAIZE);
+        }
+        return;
+    }
+    switch (id) {
+    case OCHRE_JUG:
+        taper(0, 0, 0, .125f, .208f, .217f, 8, COPPER);
+        taper(0, .208f, 0, .208f, .086f, .145f, 8, 0xe68931);
+        taper(0, .346f, 0, .086f, .132f, .114f, 8, MAIZE);
+        for (int k = 0; k < 6; k++) {
+            float a = k * PI / 6, b = a + PI / 6;
+            limb((V){.139f + .136f * sinf(a), .254f + .138f * cosf(a), 0},
+                 (V){.139f + .136f * sinf(b), .254f + .138f * cosf(b), 0}, .036f, .027f, 5, BEECH);
+        }
+        for (int i = 0; i < 3; i++)
+            taper(0, .116f + i * .061f, 0, .177f + i * .019f, .182f + i * .015f, .031f, 8,
+                  i == 1 ? LIME : LAKE);
+        break;
+    case BRASS_WORK:
+        brassGift((V){0}, .512f, p->breakfast);
+        break;
+    case SALT_LIGHT:
+        loftGift((V){0}, t);
+        break;
+    case LOFT_CUPS:
+        teaCups(p->teaSet);
+        break;
+    case FOX_FRAME:
+        paintedSky(p);
+        break;
+    case MOTH_SPINNER:
+        moth(t);
+        break;
+    case BEE_CANDLE:
+        taper(0, 0, 0, .278f, .296f, .049f, 8, SHADE);
+        for (int i = -1; i <= 1; i++) {
+            float x = i * .162f, z = i * .063f, h = .34f - .099f * abs(i);
+            taper(x, .046f, z, .078f, .078f, h, 7, MAIZE);
+            taper(x, .041f + h, z, .078f, .072f, .017f, 7, 0xffe286);
+            limb((V){x, .047f + h, z}, (V){x + .022f * sinf(6.4f * t + i), h + .181f, z}, .061f, 0,
+                 6, 0xff8836);
+            taper(x, h + .044f, z - .032f, .033f, .015f, .09f, 4, LIME);
+        }
+        break;
+    case TIDE_SHIP:
+        box3(0, 0, 0, .283f, .052f, .114f, LAKE);
+        taper(0, .051f, 0, .186f, .306f, .113f, 6, COPPER);
+        box3(0, .162f, 0, .017f, .366f, .018f, MAIZE);
+        for (int i = -1; i <= 1; i += 2) {
+            tri((V){i * .033f, .189f, 0}, (V){i * .033f, .483f, -.008f}, (V){i * .284f, .193f, 0},
+                i > 0 ? GLASS : 0xff7f68);
+            tri((V){i * .059f, .251f, -.012f}, (V){i * .061f, .339f, -.016f},
+                (V){i * .167f, .251f, -.021f}, LIME);
+        }
+        break;
+    }
+}
+
+void shelfPieces(const Game *g) {
+    for (int spot = SILL_FIRST; spot <= EAST_GLASS; spot++) {
+        int id = previewPiece(g, spot);
+        V at = shelfCenter(spot);
+        if (!inView(at.x, at.z, 1.069f))
+            continue;
+        if (spot >= LEFT_LEDGE)
+            shelfHook(at);
+        if (!id)
+            continue;
+        int start = nv;
+        smallPiece(&g->p, id, g->poseTime * DT);
+        int turn = previewTurn(g, id);
+        place(start, at, (spot <= SILL_LAST ? PI : 0) + (turn == 1 ? .46f : turn == 2 ? -.46f : 0));
+    }
+}

@@ -48,6 +48,15 @@ RESTS = {"homestead": {
     "kitBoots": 4, "visitLoft": 4, "loftWait": 4, "littleCloud": 4,
     "saltSteps": 5, "theLeap": 5, "noHands": 5, "shelfPaint": 2,
     "extraPoint": 3, "teaTime": 3, "coastPrint": 5
+}, "decorator": {
+    "personal": 2, "firstLead": 4, "otherSide": 4, "newBowl": 5, "invitation": 4,
+    "opening": 4, "apology": 5, "forgiven": 4, "twoMarks": 2, "theGift": 4,
+    "yourTurn": 4, "tea": 4, "orrin": 4, "talla": 4, "tracks": 4, "reward": 4,
+    "firstChest": 2, "duckArrived": 3, "stillWrapped": 2, "mothLocked": 3,
+    "pipPlan": 6, "atRest": 3, "lowRoost": 4, "mothCheck": 2, "mothLeft": 2,
+    "willReplace": 2, "chairTale": 6, "turnPage": 6,
+    "nailStart": 5, "nailMiddle": 5, "nailHoliday": 6, "nextYear": 6, "pieEnd": 6,
+    "mothNews": 6, "grandad": 6, "longEnding": 6
 }, "naturalist": {
     "gannet": 4, "meridian": 4, "blueRail": 4, "gooseBook": 6, "ibexBook": 6,
     "owlBook": 6, "pearTree": 6, "crumbs": 5, "paperGoose": 5, "paperOwl": 5,

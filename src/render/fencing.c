@@ -265,6 +265,10 @@ static float poised(int remaining) {
 }
 
 void carryWeapon(Pose *p, const Game *g) {
+    // No combat in a house. Leave the wrist clasp visible, including on
+    // Continue, when the saved loadout has already primed the hand.
+    if (g->page == PLAY && (g->p.area == HOME || g->p.area == INN))
+        return;
     const Sequence *a = &g->fight.action;
     p->form = a->form;
     if (p->form == STARWEAVE && g->attack)

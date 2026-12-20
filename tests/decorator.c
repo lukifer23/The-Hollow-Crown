@@ -1,0 +1,508 @@
+#include "pilot.h"
+#include "room.h"
+#include "memories.h"
+#include "conversations.h"
+
+static void track(int id) {
+    press(SELECT);
+    for (int i = 0; i < QUEST_COUNT && g.row != id; i++)
+        press(DOWN);
+    assert(g.page == BOOK && g.row == id);
+    press(X);
+    assert(g.page == PLAY && g.p.tracked == id);
+}
+static void task(int id) {
+    seek(id, NULL);
+    use(id);
+}
+static void askFriend(int who, const char *topic, const char *answer, const char *image) {
+    visitReader(who, NULL);
+    press(L | A);
+    press(R);
+    assert(g.stories.mode == QUESTIONS);
+    int n = questionCount(&g);
+    for (int j = 0; j < n && !strstr(questionAt(&g, g.stories.topic).question, topic); j++)
+        press(DOWN);
+    assert(strstr(questionAt(&g, g.stories.topic).question, topic));
+    press(A);
+    assert(g.stories.mode == ANSWERING && strstr(g.msg, answer));
+    pauseSteps(35);
+    mark(image);
+    press(B);
+}
+static void spot(int id) {
+    assert(g.page == ARRANGE && !g.room.confirm);
+    if ((id >= BAY_FIRST) != (g.room.spot >= BAY_FIRST))
+        press(R);
+    for (int k = 0; k < BAY_LAST && id != g.room.spot; k++)
+        press(RIGHT);
+    assert(id == g.room.spot);
+}
+static void selectItem(int id) {
+    for (int k = 0; k < FURNITURE_IDS && g.room.choice != id; k++)
+        press(DOWN);
+    assert(g.room.choice == id && g.page == ARRANGE);
+}
+static void placeItem(int id) {
+    int at = g.room.spot;
+    assert(!g.room.confirm && g.room.choice == id);
+    press(A);
+    assert(g.room.confirm);
+    press(A);
+    assert(g.page == ARRANGE && !g.room.confirm && onDisplay(&g.p, at) == id && valid(&g.p));
+}
+static void loom(void) {
+    go(0, 2.455f);
+    use(LOOM);
+    assert(g.page == WEAVING);
+    press(R);
+    assert(g.page == ARRANGE && g.room.spot == BAY_FIRST);
+}
+static void closeRoom(void) {
+    press(B);
+    assert(g.page == WEAVING);
+    press(B);
+    assert(g.page == PLAY);
+}
+static void letSleep(int id) {
+    press(SELECT);
+    press(LEFT);
+    assert(g.page == BOOK && g.bookTab == FRIENDS);
+    for (int k = 0; k < 4 && g.row != id; k++)
+        press(DOWN);
+    assert(g.row == id && following(&g.p, id));
+    press(A);
+    press(B);
+    pauseSteps(9);
+    assert(!following(&g.p, id) && g.page == PLAY);
+}
+void decoratorWalk(void) {
+    // Breakfast before owning a cottage. The bellkeeper's key and all
+    // supplies must come from the game's usual interactions.
+    socialWalk();
+    assert(g.p.area == INN && !(g.p.flags & DEED));
+    go(0, -3);
+    use(RETURN);
+    track(Q_LAMP);
+    seek(-3, NULL);
+    use(g.target);
+    task(SHEPHERD);
+    task(BURROW);
+    track(Q_BELL);
+    task(KEEPER);
+    task(SMITH);
+    task(TRACK);
+    go(2, 40);
+    fight(ROAD_HOUND);
+    go(4, 47);
+    go(6.7f, 52);
+    go(15.43f, 52);
+    use(GLASS2);
+    mark("mineBlue");
+    go(6.7f, 52);
+    go(4, 47);
+    assert(g.p.steps == 1 && completed(&g.p, Q_SCORE));
+    bellNest();
+    task(KEEPER);
+    task(COTTAGE);
+    assert(g.p.flags & DEED);
+    loom();
+    mark("firstChest");
+    spot(LEFT_LEDGE);
+    assert(onDisplay(&g.p, LEFT_LEDGE) == BRASS_WORK);
+    mark("duckArrived");
+    selectItem(FOX_FRAME);
+    mark("stillWrapped");
+    selectItem(MOTH_SPINNER);
+    mark("mothLocked");
+    press(A);
+    assert(!g.room.confirm);
+    press(B);
+    closeRoom();
+    go(0, -3);
+    use(LEAVE);
+    askFriend(PIP, "cottage", "napkin", "pipPlan");
+    assert(knowsMoth(&g.p));
+    resumeTrip();
+    go(0, 14);
+    go(12.4f, 14.55f);
+    use(HIVE2);
+    mark("sealWax");
+    assert(g.p.honey && g.p.glass);
+    findCottage("homeNook");
+    letSleep(HARE);
+    letSleep(BELLWING);
+    loom();
+    int time = g.p.clock, craft = g.p.crafting;
+    spot(BAY_FIRST + 1);
+    mark("chairPreview");
+    spot(BAY_LAST);
+    selectItem(HARE_BASKET);
+    mark("atRest");
+    placeItem(HARE_BASKET);
+    spot(BAY_FIRST + 2);
+    selectItem(WING_NEST);
+    placeItem(WING_NEST);
+    mark("lowRoost");
+    spot(SILL_FIRST);
+    selectItem(MOTH_SPINNER);
+    press(X);
+    mark("mothCost");
+    int h = g.p.honey, glass = g.p.glass;
+    press(A);
+    assert(g.room.confirm);
+    mark("mothCheck");
+    press(B);
+    press(B);
+    assert(g.p.honey == h && g.p.glass == glass && !g.p.room.item[MOTH_SPINNER]);
+    selectItem(MOTH_SPINNER);
+    press(X);
+    placeItem(MOTH_SPINNER);
+    assert(g.p.honey == h - 1 && g.p.glass == glass - 1 && g.p.crafting == craft + 1);
+    mark("mothLeft");
+    pauseSteps(45);
+    mark("mothRight");
+    // Face every shelf with the same model, including both sides of the door.
+    for (int k = SILL_FIRST; k <= EAST_GLASS; k++) {
+        spot(k);
+        selectItem(MOTH_SPINNER);
+        char shot[32];
+        snprintf(shot, sizeof shot, "shelfView%d", k);
+        mark(shot);
+    }
+    spot(LEFT_LEDGE);
+    selectItem(MOTH_SPINNER);
+    mark("willReplace");
+    placeItem(MOTH_SPINNER);
+    assert(!onDisplay(&g.p, SILL_FIRST) && g.p.room.item[BRASS_WORK] == PUT_AWAY);
+    press(Y);
+    press(A);
+    assert(g.p.room.item[MOTH_SPINNER] == PUT_AWAY);
+    spot(RIGHT_LEDGE);
+    selectItem(BRASS_WORK);
+    placeItem(BRASS_WORK);
+    spot(WEST_GLASS);
+    selectItem(MOTH_SPINNER);
+    press(X);
+    press(X);
+    placeItem(MOTH_SPINNER);
+    assert(g.p.honey == h - 1 && g.p.glass == glass - 1 && g.p.crafting == craft + 1);
+    assert(g.p.clock == time && valid(&g.p));
+    closeRoom();
+    resumeTrip();
+    assert(g.p.area == HOME && placedAt(&g.p, HARE_BASKET) == BAY_LAST &&
+           placedAt(&g.p, WING_NEST) == BAY_FIRST + 2 &&
+           placedAt(&g.p, MOTH_SPINNER) == WEST_GLASS &&
+           placedAt(&g.p, BRASS_WORK) == RIGHT_LEDGE && g.p.resting == 3);
+    go(0, -1.875f);
+    pauseSteps(145);
+    look(5.1f, -2.41f, .075f);
+    mark("fullHouse");
+    viewSwitch();
+    look(5.1f, -2.41f, .141f);
+    mark("duetRest");
+    pauseSteps(117);
+    mark("duetSnooze");
+    look(.1f, -5, .009f);
+    mark("southCabinet");
+    viewSwitch();
+    go(-3.82f, -1.368f);
+    look(-5.75f, -1.2075f, .207f);
+    mark("supperSeat");
+    int watch = g.p.clock;
+    use(STORY_CHAIR);
+    assert(g.page == READING && !g.p.room.read && bedtimePage(&g).pages == 4);
+    mark("chairTale");
+    press(A);
+    pauseSteps(8);
+    mark("turnPage");
+    press(B);
+    assert(g.page == PLAY && !g.p.room.read && !orrinEnding(&g.p));
+    use(STORY_CHAIR);
+    press(R);
+    assert(bedtimePage(&g).piece == BRASS_WORK && !bedtimePage(&g).read);
+    mark("nailStart");
+    press(A);
+    mark("nailMiddle");
+    press(A);
+    pauseSteps(56);
+    mark("nailHoliday");
+    press(L);
+    assert(g.p.room.read == 2 && bedtimePage(&g).bit == SIX_CHAIRS);
+    press(A);
+    press(RIGHT);
+    mark("nextYear");
+    press(A);
+    pauseSteps(44);
+    mark("pieEnd");
+    assert(g.p.room.read == 3 && !orrinEnding(&g.p) && g.p.clock - watch <= 4);
+    press(B);
+    go(0, -3.15f);
+    use(LEAVE);
+    askFriend(PIP, "flaps", "back to front", "mothNews");
+    resumeTrip();
+    assert(g.page == PLAY && knowsMoth(&g.p) && g.p.crafting == craft + 1);
+    assert(g.p.room.read == 3);
+    askFriend(KEEPER, "cold pie", "short ending", "grandad");
+    assert(orrinEnding(&g.p));
+    resumeTrip();
+    findCottage("lateSupper");
+    loom();
+    spot(BAY_FIRST + 1);
+    press(Y);
+    press(A);
+    assert(!placedAt(&g.p, READING_CHAIR) && g.p.room.read == 3);
+    closeRoom();
+    go(-3.82f, -1.368f);
+    assert(nearest(&g) != STORY_CHAIR);
+    go(0, 0);
+    loom();
+    spot(BAY_FIRST);
+    selectItem(READING_CHAIR);
+    placeItem(READING_CHAIR);
+    closeRoom();
+    resumeTrip();
+    assert(g.p.room.item[SEED_CHEST] == PUT_AWAY && placedAt(&g.p, READING_CHAIR) == BAY_FIRST);
+    go(0, -2.56f);
+    go(-3.84f, -3.568f);
+    use(STORY_CHAIR);
+    assert(g.page == READING && bedtimePage(&g).pages == 5);
+    for (int k = 0; k < 4; k++)
+        press(A);
+    assert(strstr(bedtimePage(&g).text, "wood to spare"));
+    pauseSteps(67);
+    mark("longEnding");
+    press(A);
+    assert(g.page == PLAY && g.p.room.read == 3 && g.p.xp == 293);
+    puts("PASS the short ending, a story on a keepsake, the last page from Orrin and a moved "
+         "reading chair");
+    puts("PASS a gift before the deed, Pip's napkin, crafting, two beds, replacement, storage, "
+         "return and a second conversation");
+}
+
+void decoratorReturn(void) {
+    followHome();
+    const Save *p = &g.p;
+    assert(p->skyInk == 2 && !memcmp(&p->room, &(Layout){0}, sizeof p->room));
+    assert(placedAt(p, BRASS_WORK) == LEFT_LEDGE && placedAt(p, SALT_LIGHT) == RIGHT_LEDGE &&
+           placedAt(p, LOFT_CUPS) == EAST_GLASS);
+    assert(!p->honey && !p->storedHoney && !p->glass && !p->storedGlass && p->herbs == 2 &&
+           p->crafting == 27);
+    look(0, 4, -.173f);
+    pauseSteps(18);
+    mark("doorframe");
+    loom();
+    spot(LEFT_LEDGE);
+    mark("doorGift");
+    spot(RIGHT_LEDGE);
+    mark("littleLamp");
+    spot(EAST_GLASS);
+    mark("cupsHome");
+    spot(WEST_GLASS);
+    selectItem(FOX_FRAME);
+    placeItem(FOX_FRAME);
+    mark("letterHome");
+    spot(BAY_LAST);
+    selectItem(SADDLERY);
+    placeItem(SADDLERY);
+    mark("rowanHome");
+    spot(BAY_FIRST + 2);
+    selectItem(WRITING_DESK);
+    mark("deskCost");
+    press(A);
+    assert(!g.room.confirm);
+    press(B);
+    closeRoom();
+    go(0, -3);
+    use(LEAVE);
+    askFriend(PIP, "cottage", "napkin", "napkinHome");
+    visitReader(TRADER, NULL);
+    use(TRADER);
+    assert(g.page == SHOP);
+    if (g.shop == SELL)
+        press(LEFT);
+    press(DOWN);
+    press(A);
+    press(DOWN);
+    for (int k = 0; k < 4; k++)
+        press(A);
+    press(DOWN);
+    press(A);
+    press(A);
+    press(B);
+    assert(g.p.gold == 146 && p->herbs == 3 && p->honey == 4 && p->glass == 2);
+    findCottage("homeAgain");
+    loom();
+    spot(BAY_FIRST + 2);
+    selectItem(WRITING_DESK);
+    placeItem(WRITING_DESK);
+    mark("newDesk");
+    spot(SILL_FIRST + 1);
+    selectItem(BEE_CANDLE);
+    placeItem(BEE_CANDLE);
+    mark("waxLamps");
+    spot(SILL_FIRST + 2);
+    selectItem(TIDE_SHIP);
+    placeItem(TIDE_SHIP);
+    mark("shipModel");
+    spot(SILL_LAST - 2);
+    selectItem(MOTH_SPINNER);
+    placeItem(MOTH_SPINNER);
+    spot(SILL_LAST - 1);
+    selectItem(OCHRE_JUG);
+    placeItem(OCHRE_JUG);
+    closeRoom();
+    resumeTrip();
+    assert(g.page == PLAY && valid(p) && p->crafting == 31 && !p->glass && !p->honey && !p->herbs);
+    go(0, .621f);
+    viewSwitch();
+    look(.07f, -5, .01f);
+    pauseSteps(165);
+    mark("allCabinets");
+    look(5.71f, -2.19f, .107f);
+    mark("study");
+    look(.04f, 5, -.117f);
+    mark("alongTheLoom");
+    viewSwitch();
+    go(-3.79f, -1.13f);
+    use(STORY_CHAIR);
+    assert(bedtimePage(&g).count == 5);
+    for (int k = 0; k < 5; k++) {
+        StoryLeaf t = bedtimePage(&g);
+        assert(!t.read);
+        for (int j = 1; j < t.pages; j++)
+            press(A);
+        pauseSteps(36);
+        assert(bedtimePage(&g).read);
+        if (t.piece == LOFT_CUPS)
+            mark("invited");
+        if (t.piece == TIDE_SHIP)
+            mark("paperEnding");
+        press(R);
+    }
+    press(B);
+    resumeTrip();
+    assert(p->room.read == BEDTIME_BITS && g.page == PLAY && valid(p) && p->xp == 1355 &&
+           p->gold == 146);
+    puts("PASS all 24 stories, returned from Saltwake, 4 recipes, 5 tales and 11 placed keepsakes "
+         "on one profile");
+}
+
+// This recording predates the room book. Its existing gifts acquire
+// default places without a new tag. A migrated save stays byte-compatible
+// until the player actually rearranges something.
+void roomHistory(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit = A, .held = A}); // Re-save before the first tick advances the clock.
+    Save *p = &g.p;
+    assert(g.page == PLAY && p->area == HOME && p->flags == 0xd7ff && p->xp == 1355 &&
+           p->gold == 191 && p->teaSet == CUP_SUN && p->skyInk == 2 && p->breakfast == TABLE_DOOR &&
+           p->crafting == 27 && metWriter(p) && !knowsMoth(p) && !orrinEnding(p) &&
+           finishedStories(p) == (1u << (Q_TERN + 1)) - 1 && valid(p));
+    assert(!p->room.read);
+    for (int k = 0; k < FURNITURE_IDS; k++)
+        assert(!p->room.item[k]);
+    assert(placedAt(p, BRASS_WORK) == LEFT_LEDGE && placedAt(p, SALT_LIGHT) == RIGHT_LEDGE &&
+           placedAt(p, LOFT_CUPS) == EAST_GLASS && placedAt(p, SEED_CHEST) == BAY_FIRST);
+    if (!after) {
+        assert(writeSave(0, p));
+        return;
+    }
+    loom();
+    spot(LEFT_LEDGE);
+    selectItem(FOX_FRAME);
+    placeItem(FOX_FRAME);
+    closeRoom();
+    resumeTrip();
+    assert(p->room.item[BRASS_WORK] == PUT_AWAY && placedAt(p, FOX_FRAME) == LEFT_LEDGE &&
+           p->skyInk == 2 && p->teaSet == CUP_SUN && p->xp == 1355 && p->gold == 191);
+    puts("PASS 0.58 home, all 24 stories and gifts before and after first rearrangement");
+}
+
+void roomChecks(void) {
+    Save before = {.hp = 94,
+                   .area = HOME,
+                   .puzzle = 3,
+                   .flags = HATCH | BOSS | DEED | PAID | REED,
+                   .honey = 1,
+                   .storedHoney = 1,
+                   .crafting = 99};
+    assert(valid(&before) && !knownDesign(&before, MOTH_SPINNER) &&
+           !knownDesign(&before, TIDE_SHIP));
+    assert(!onDisplay(&before, LEFT_LEDGE) && onDisplay(&before, BAY_FIRST) == SEED_CHEST);
+    Game t = {.p = before, .page = WEAVING};
+    openRoom(&t);
+    roomInput(&t, R);
+    assert(t.page == ARRANGE && t.room.spot == SILL_FIRST);
+    t.room.choice = BEE_CANDLE;
+    roomInput(&t, A);
+    assert(t.room.confirm && !t.save);
+    roomInput(&t, B);
+    assert(!t.room.confirm && !t.save && !t.p.room.item[BEE_CANDLE] && t.p.honey == 1 &&
+           t.p.storedHoney == 1);
+    roomInput(&t, A);
+    roomInput(&t, A);
+    assert(t.save && t.p.crafting == 100 && !t.p.honey && !t.p.storedHoney && valid(&t.p));
+    for (int i = 0; i < 50; i++) {
+        t.save = 0;
+        roomInput(&t, X);
+        roomInput(&t, A);
+        roomInput(&t, A);
+        assert(t.save && t.p.crafting == 100 && !t.p.honey && !t.p.storedHoney && valid(&t.p));
+    }
+    t.save = 0;
+    roomInput(&t, A);
+    assert(!t.room.confirm && !t.save);
+    roomInput(&t, Y);
+    roomInput(&t, A);
+    assert(t.save && t.p.room.item[BEE_CANDLE] == PUT_AWAY && readyToMake(&t.p, BEE_CANDLE));
+    t.p.room.item[OCHRE_JUG] = LEFT_LEDGE;
+    tableFixture(&t.p, 4);
+    t.p.breakfast = TABLE_DUCK;
+    assert(valid(&t.p) && !placedAt(&t.p, BRASS_WORK) && knownDesign(&t.p, BRASS_WORK));
+    t.p.room.item[BRASS_WORK] = LEFT_LEDGE;
+    assert(!valid(&t.p));
+    t.p = before;
+    t.p.room.item[HARE_BASKET] = LEFT_LEDGE;
+    assert(!valid(&t.p));
+    t.p = before;
+    t.p.room.read = 2;
+    assert(!valid(&t.p));
+    t.p = before;
+    t.p.room.item[BEE_CANDLE] = PUT_AWAY + 256;
+    assert(!valid(&t.p));
+    t.p = before;
+    t.p.room.item[FOX_FRAME] = PUT_AWAY;
+    assert(!valid(&t.p));
+    for (int spot = BAY_FIRST; spot <= BAY_LAST; spot++) {
+        t = (Game){.page = PLAY, .p = before};
+        t.p.room.item[READING_CHAIR] = spot;
+        Site seat = liveSite(&t, STORY_CHAIR);
+        t.p.x = seat.x * .873f;
+        t.p.z = seat.z;
+        assert(valid(&t.p) && nearest(&t) == STORY_CHAIR);
+        interact(&t, STORY_CHAIR);
+        assert(t.page == READING && bedtimePage(&t).pages == 4 && bedtimePage(&t).count == 1);
+        for (int k = 0; k < 10; k++)
+            readingInput(&t, L);
+        assert(!t.reader.leaf && !t.reader.story);
+        readingInput(&t, B);
+        t.p.room.item[SEED_CHEST] = spot;
+        t.p.room.item[READING_CHAIR] = PUT_AWAY;
+        assert(valid(&t.p) && nearest(&t) != STORY_CHAIR);
+    }
+    t = (Game){.p = before, .page = PLAY};
+    t.p.room.item[WING_NEST] = BAY_LAST;
+    t.p.room.item[HARE_BASKET] = BAY_LAST - 1;
+    follow(&t);
+    assert(watchesTown(&t.p) && !t.party.pet[BELLWING].active && !t.party.pet[HARE].active);
+    t.p.flags |= COMPANION;
+    follow(&t);
+    assert(following(&t.p, BELLWING) && !t.party.pet[BELLWING].active);
+    enter(&t, FIELD, 0, -16);
+    follow(&t);
+    assert(t.party.pet[HARE].active && t.party.pet[BELLWING].active && !t.p.resting);
+    puts("PASS room preview, pantry mix, fifty turns, later gift, duplicate slots, four chair "
+         "positions and the bell choice");
+}

@@ -22,7 +22,10 @@ enum {
     GAVE_PICTURE,
     HEARD_CHORD,
     SECOND_FIRE,
-    RETURNED_TERN
+    RETURNED_TERN,
+    HOME_MEAL,
+    MADE_MOTH,
+    READ_SIX
 };
 typedef struct {
     int key, evidence, required[2];
@@ -110,6 +113,12 @@ static bool available(const Save *p, const Topic *t) {
         return p->skyInk;
     case HEARD_CHORD:
         return p->melody == VERSES;
+    case HOME_MEAL:
+        return (p->flags & DEED) && p->breakfast;
+    case READ_SIX:
+        return p->room.read & SIX_CHAIRS;
+    case MADE_MOTH:
+        return p->room.item[MOTH_SPINNER] != 0;
     case RETURNED_TERN:
         return p->lamps >= LOFT_LIT;
     case SECOND_FIRE:
@@ -118,6 +127,12 @@ static bool available(const Save *p, const Topic *t) {
     return false;
 }
 
+bool orrinEnding(const Save *p) {
+    return told(p, TOPIC_ORRIN_CHAIR);
+}
+bool knowsMoth(const Save *p) {
+    return told(p, TOPIC_PIP_MOTH);
+}
 bool knowsTheShoes(const Save *p) {
     return told(p, TOPIC_BESS_DAD);
 }

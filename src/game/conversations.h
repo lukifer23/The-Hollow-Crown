@@ -20,6 +20,8 @@ const char *speakerName(int site);
 void askAround(Game *g, int site);
 void converse(Game *g, unsigned hit);
 const char *rememberLadle(const Save *p, int site);
+bool orrinEnding(const Save *p);
+bool knowsMoth(const Save *p);
 bool coastalTea(const Game *g);
 bool canTakeTea(const Game *g);
 void waitForTea(Game *g);

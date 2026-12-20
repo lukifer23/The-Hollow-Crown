@@ -6,7 +6,23 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.58 · A Light to Follow**
+**Preview 0.59 · A Room of Your Own**
+
+Five neighbors bring five chairs to supper. Who's under the table asking for a slice of pie?
+
+Take a seat in [your cottage](docs/TRAVELERS_GUIDE.md#a-room-of-your-own). There's a book on the arm of the chair. Read the first story, then ask Orrin about the ending. You might come back with an extra page.
+
+| A folktale by the bed | Two tired adventurers |
+|---|---|
+| ![The traveler opens The sixth chair](docs/shots/chairTale.png) | ![Cinder and Reed side by side in the cottage](docs/shots/duetRest.png) |
+
+At the loom press **R1**. Move your chair, put up a picture from Blackroot or try building something with glass and honeycomb. You can preview every change, turn a keepsake toward the light and put things away for another day. If you've already earned the cottage, your key still fits.
+
+| Pip's drawing comes to life | A corner for writing letters |
+|---|---|
+| ![Checking the cost of the clockwork moth](docs/shots/mothCheck.png) | ![A writing desk and the saddle stand in the east nooks](docs/shots/study.png) |
+
+## A Light to Follow
 
 There’s a fire-tern with cold feet halfway down the hill to Saltwake. He can carry a spark, but he needs someone on the ground to ring the bell. Find him opposite the toll bowl. [Walk with Brass](docs/TRAVELERS_GUIDE.md#a-light-to-follow) on your very first morning or bring the letter you found on the copper post.
 
@@ -91,6 +107,7 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
 | Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |
 | Return to the bell from the cursor | Y, A | Space, E |
+| Arrange the cottage at the loom | A, R1 | E, R |
 
 Pressing Start and Select together can close the game on goodluckOS. Pause to choose Shoulder or First person, adjust assistance or check the controller.
 
@@ -98,7 +115,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.58 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.59 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

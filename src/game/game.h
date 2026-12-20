@@ -79,7 +79,8 @@ enum {
     ROSE_WINDOW,
     CONTENTS,
     RECAP,
-    CABLE
+    CABLE,
+    ARRANGE, READING
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -302,6 +303,7 @@ enum {
     BLUE_JUG,
     BESS, KIT,
     SALT_ROOST, REED_BEACON, KITE_BEACON, LOFT_BEACON,
+    STORY_CHAIR,
     SITES
 };
 typedef struct {
@@ -494,6 +496,8 @@ typedef struct {
     int naming, letter, nickname, respond;
     Appearance previous;
     Needlework loom;
+    RoomEdit room;
+    Reader reader;
     bool take;
     Rod rod;
     Camera view;

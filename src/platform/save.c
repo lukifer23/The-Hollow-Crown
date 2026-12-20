@@ -1,5 +1,6 @@
 #include "memories.h"
 #include "conversations.h"
+#include "room.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -48,7 +49,7 @@ static bool validFlags(const Save *p) {
     return true;
 }
 bool valid(const Save *p) {
-    if (!validFlags(p))
+    if (!validFlags(p) || !validLayout(p))
         return false;
     if (p->shore & ~REACH_SIGHTS)
         return false;
@@ -134,6 +135,8 @@ enum {
     FLAG_BASE = 0x40001,
     FLAG_ACTIVE = 0x40010,
     NEW_SEAM = 0x50001,
+    ROOM_BASE = 0x60000,
+    BEDTIME_RECORD = 0x60040,
     EXTRA_PATCHES = (1u << (PATCHES - 16)) - 1
 };
 typedef struct {
@@ -165,11 +168,13 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 12 + 2 * (MAP_FLAGS + 1),
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 14 + 2 * (MAP_FLAGS + FURNITURE_IDS),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
 #undef ONE
+_Static_assert(ROOM_BASE + FURNITURE_IDS <= BEDTIME_RECORD,
+               "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,
                "record size");
@@ -265,6 +270,25 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag == BEDTIME_RECORD) {
+                if (value & ~BEDTIME_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.room.read = value;
+                continue;
+            }
+            if (tag > ROOM_BASE && tag < ROOM_BASE + FURNITURE_IDS) {
+                // A future piece, place, orientation or record flag must
+                // block older writers. Corrupt combinations fail validLayout.
+                int place = value & 255;
+                if (value >> 8 > 2 || (place > BAY_LAST && place != PUT_AWAY))
+                    return -2;
+                if (!place)
+                    return -1;
+                r->p.room.item[tag - ROOM_BASE] = (uint16_t)value;
+                continue;
+            }
             if (tag == NEW_SEAM) {
                 if (value & ~(EXTRA_PATCHES * 0x010101u))
                     return -2;
@@ -529,6 +553,15 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (extra) {
             put(&b, NEW_SEAM);
             put(&b, extra);
+        }
+        for (int id = 1; id < FURNITURE_IDS; ++id)
+            if (val->p.room.item[id]) {
+                put(&b, ROOM_BASE + id);
+                put(&b, val->p.room.item[id]);
+            }
+        if (val->p.room.read) {
+            put(&b, BEDTIME_RECORD);
+            put(&b, val->p.room.read);
         }
     }
     put(&b, crc(&b));

@@ -17,7 +17,7 @@ def eyes(m, x, y, z, sx, sy, pupil="ONYX", rim="AMBER"):
                 return (j*x+u-(.029 if k==3 else 0),
                         y+h+(.035 if k==3 else 0),
                         z+.012*k+(.026 if k==3 else 0)-j*u*.53)
-            m.poly("SKULL",color,*(point(a*tau/9) for a in range(9)),light=12 if k==3 else 9)
+            m.poly("LIDS",color,*(point(a*tau/9) for a in range(9)),light=12 if k==3 else 9)
 
 
 def cinder():

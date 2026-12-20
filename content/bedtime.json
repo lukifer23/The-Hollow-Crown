@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "tales": [
+    {
+      "bit": 1,
+      "source": "READING_CHAIR",
+      "title": "The sixth chair",
+      "pages": [
+        "Five neighbors came to supper. Each brought a chair and a jar of light. On the table sat a pie with a very hot middle.",
+        "They all blew on it. They all cut a slice. Then a small voice under the table said, 'Where's mine?'",
+        "The smith looked under the cloth. 'Who are you?' 'I live here next year. You've used up all the wood for my fire.'",
+        "They put back the wood. They made room for a sixth chair. And from that day on, the pie was eaten cold."
+      ],
+      "postscript": "A scrap in Orrin's hand. Next spring, the child brought a hot pie. There was wood to spare. This time they let it cool."
+    },
+    {
+      "bit": 2,
+      "source": "BRASS_WORK",
+      "title": "The nail's day off",
+      "pages": [
+        "The nails of an inn had a meeting. It was decided that each should have one day off a year, to go wherever it liked.",
+        "The nail from the sign went to sea. The nail from the stairs slept in. The nail from the lid of the sugar box went missing.",
+        "'We saw it go,' said three little voices. 'We can describe it. Have you got a biscuit to draw on?'"
+      ]
+    },
+    {
+      "bit": 4,
+      "source": "FOX_FRAME",
+      "title": "Under the leaf",
+      "pages": [
+        "In the oldest wood a child painted a picture of the wind. A neighbor came to look. 'It's a tree,' he said.",
+        "'Then look at it from here.' He lay beside her on the moss. Every leaf in the picture was turned the wrong way up.",
+        "He could hear the wind. And far away, very faintly, he could hear his good blue hat landing in a pond."
+      ]
+    },
+    {
+      "bit": 8,
+      "source": "LOFT_CUPS",
+      "title": "Tea for a storm",
+      "pages": [
+        "By the salt pans they set a cup on the step when a storm is coming. A big, chipped cup with plenty of room for rain.",
+        "'What if it breaks?' a boy asked his gran. 'What if the wind throws it clear over the roof?'",
+        "'It did,' she said. 'I was six. A girl from the next hill brought it back. I'll be going to her birthday on Sunday.'"
+      ]
+    },
+    {
+      "bit": 16,
+      "source": "TIDE_SHIP",
+      "title": "Where boats go",
+      "pages": [
+        "A paper boat came apart on the river. Its name went one way and its sail went the other.",
+        "A swallow took the sail to line a nest. A fish swallowed the name. That summer a child came down to the river.",
+        "'Have you seen my boat?' she asked. Six little wings went up. And from under a stone a very shy voice said, 'Captain?'"
+      ]
+    }
+  ]
+}

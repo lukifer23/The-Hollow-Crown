@@ -66,6 +66,7 @@ void wildModel(int kind, V origin, float yaw, float time, float phase, float pac
 void fireTern(V foot, const FlightPath *f, float t);
 void drake(V origin, float angle, float time, float size, float flight, float call);
 void hare(V origin, float angle, float time, float size, float phase, float hop);
+void restingFriend(V cushion, float angle, float t, float size, int kind);
 void rook(const Enemy *e, V pos, float time);
 void coach(const Enemy *e, V pos, float time);
 void opponent(const Enemy *e, int kind, V pos, float t);

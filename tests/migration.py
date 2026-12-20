@@ -276,6 +276,11 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20003, 6), # no Bess
               current[:92] + pack('<II', 0x20004, 2), # no tea guests
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
+              current[:92] + pack('<II', 0x60001, 0), # use omission for the default
+              current[:92] + pack('<II', 0x60006, 1), # no plan
+              current[:28] + pack('<I',0x10ff) + current[32:92] +
+              pack('<II', 0x60040, 1), # the v1 traveler, without the deed
+              current[:92] + pack('<II', 0x10004, 33), # Orrin before the last page
               current[:92] + pack('<II', 0x10013, 5), # no cradle letter
               current[:92] + pack('<II', 0x10014, 17), # no return trip
               current[:92] + pack('<II', 65538, 17), # Vico needs the letter
@@ -326,6 +331,10 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20003,7),
                       current[:92]+pack('<II',0x20004,3),
                       current[:92]+pack('<II',0x20005,1),
+                      current[:92]+pack('<II',0x60001,15), # future socket
+                      current[:92]+pack('<II',0x60008,769), # later orientation
+                      current[:92]+pack('<II',0x6000f,255), # stored unknown gift
+                      current[:92]+pack('<II',0x60040,32), # a sixth story
                       current[:92]+pack('<II',0x50001,4),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
@@ -566,3 +575,33 @@ for route in ("flags", "odyssey"):
         assert bank.read_bytes()==seed and signed(new[:-4])==new and new[16:-4]==seed[16:-4]
         bank.unlink()
         run(directory,"after_tern")
+
+# fba63ee controller Odyssey, followed via the bell to the cottage before
+# arranging a single keepsake. Confirm the payload through two processes.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/room-058.hex").read_text())
+    assert signed(seed[:-4]) == seed and unpack_from("<5I",seed) == (0x4e574144,29,0,395,3)
+    bank = Path(directory)/"dawn-0-1.save"
+    bank.write_bytes(seed)
+    run(directory,"before_room")
+    peer = Path(directory)/"dawn-0-0.save"
+    record = peer.read_bytes()
+    assert bank.read_bytes() == seed and signed(record[:-4]) == record and record[16:-4] == seed[16:-4]
+    bank.unlink()
+    run(directory,"after_room")
+
+for fields in (
+        (0x60001,1,0x60002,1), # two on a sill
+        (0x60001,9,0x60001,10), # duplicate item
+        (0x60002,255+256), # stored, turned
+        (0x60009,8), # chest on a shelf
+        (0x6000a,256+11), # chair turned into the wall
+        (0x60040,16), # ship story without a ship
+        (0x60006,1), # moth before asking Pip
+        (0x60001,0)):
+    with TemporaryDirectory() as directory:
+        bank = Path(directory)/"dawn-0-0.save"
+        bad = signed(seed[:-4]+pack(f"<{len(fields)}I",*fields))
+        bank.write_bytes(bad)
+        run(directory,"reject")
+        assert bank.read_bytes()==bad and not (Path(directory)/"dawn-0-1.save").exists()

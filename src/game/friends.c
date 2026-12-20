@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "room.h"
 
 bool adopted(const Save *p, int kind) {
     return (p->flags & (kind == HARE ? REED : HATCH)) != 0;
@@ -225,6 +226,11 @@ void follow(Game *g) {
                          .x = -3,
                          .z = -1.11,
                          .yaw = PI + .5f * sinf(g->tick * .015f)};
+        } else if (adopted(p, k) && p->area == HOME &&
+                   placedAt(p, k == HARE ? HARE_BASKET : WING_NEST)) {
+            // The stationary pet belongs to the furniture. Its follower
+            // resumes on walkable ground outside unless asked to stay.
+            *b = (Buddy){0};
         } else if (resting && p->area == HOME) {
             *b = (Buddy){
                 .active = true, .x = k == HARE ? -2.66f : 2.88f, .z = -1.42f, .yaw = PI - .271f};
@@ -233,7 +239,8 @@ void follow(Game *g) {
                          .x = k == HARE ? sites[BURROW].x : -3,
                          .z = k == HARE ? sites[BURROW].z : -1.11,
                          .yaw = PI};
-        } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN || p->area == SCHOOLROOM)) {
+        } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN ||
+                                       p->area == SCHOOLROOM)) {
             walkWith(g, a, k, origin);
         } else
             b->active = false;

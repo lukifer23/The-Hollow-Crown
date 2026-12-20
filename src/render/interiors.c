@@ -1,4 +1,5 @@
 #include "render.h"
+#include "room.h"
 #include "memories.h"
 #include "conversations.h"
 
@@ -36,16 +37,31 @@ static void carpentry(bool home) {
     }
     box3(0, 5.7, 0, 5, .2, 5, 0x54313a);
     for (int j = -1; j <= 1; j += 2) {
-        box3(j * 5.2f, 0, 0, .2, 5.8, 5, 0xe7a267);
-        box3(0, 0, j * 5.2f, 5, 5.8, .2, 0xe7a267);
+        if (home) {
+            // Four fitted bays meet the original footprint at the posts.
+            box3(j * 5.2f, 0, 2.5f, .2, 5.8f, 2.5f, 0xe7a267);
+            box3(j * 5.2f, 2.996f, -2.5f, .2, 2.804f, 2.5f, 0xe7a267);
+        } else
+            box3(j * 5.2f, 0, 0, .2, 5.8, 5, 0xe7a267);
+        if (home && j < 0) {
+            // The door cabinets are recessed like the resting bays. Their
+            // faces are behind the old wall plane, above the wainscot.
+            box3(0, 0, -5.2f, 5, 1.33, .2, 0xe7a267);
+            box3(0, 2.67, -5.2f, 5, 3.13, .2, 0xe7a267);
+        } else
+            box3(0, 0, j * 5.2f, 5, 5.8, .2, 0xe7a267);
         for (int k = 0; k < 3; k++) {
             float y = k == 2 ? 4.48f : k * 1.15f;
             Color c = k == 1 ? BEAM : POST;
-            box3(j * 4.966f, y, 0, .066, .18, 5, c);
+            bool shortBeam = home && k != 2;
+            box3(j * 4.966f, y, shortBeam ? 2.5f : 0, .066, .18, shortBeam ? 2.5f : 5, c);
             box3(0, y, j * 4.966f, 5, .18, .066, c);
         }
         for (int k = -5; k <= 5; k++) {
-            box3(j * 4.959f, .16, k, .035, .99, .494, k % 2 ? PINE : BEAM);
+            if (home && !k)
+                box3(j * 4.959f, .16, .246f, .035, .99, .246f, BEAM);
+            else if (!home || k > 0)
+                box3(j * 4.959f, .16, k, .035, .99, .494, k % 2 ? PINE : BEAM);
             box3(k, .16, j * 4.959f, .494, .99, .035, k % 2 ? PINE : BEAM);
         }
         for (int k = -2; k <= 2; k++) {
@@ -166,6 +182,7 @@ static void flowers(float x, float z) {
 }
 
 static void cottage(void) {
+    buildBays();
     for (int j = -1; j <= 1; j += 2) {
         for (int k = -1; k <= 1; k += 2) {
             float x = -3 + j * .929f, z = 2 + k * 1.523f;
@@ -302,46 +319,17 @@ void furnishings(const Game *g) {
         flames(g->poseTime * DT);
         return;
     }
-    // All three sets of shelf objects reach below this bracket. The
-    // lantern boats overhead still swing clear of either brass shape.
-    if (g->p.breakfast) {
-        box3(-1.486f, 1.637f, 4.589f, .391f, .072f, .293f, PINE);
-        box3(-1.486f, 1.641f, 4.282f, .392f, .061f, .021f, BRASS);
-        brassGift((V){-1.486f, 1.709f, 4.475f}, .512f, g->p.breakfast);
-    }
-    if (g->p.teaSet) {
-        // A separate rack fixes the hooks to the wall even before the
-        // little lamp arrives. Keep both cups clear of the loom and flowers.
-        box3(1.399f, 1.617f, 4.791f, .39f, .073f, .191f, PINE);
-        for (int i = 0; i < 2; i++) {
-            float x = 1.194f + .361f * i;
-            float y = 1.358f, z = 4.58f;
-            taper(x, y, z, .103f, .126f, .202f, 8, 0x306d85);
-            taper(x, y + .195f, z, .127f, .133f, .028f, 8, 0xffd069);
-            limb((V){x, y + .212f, z}, (V){x, 1.654f, 4.64f}, .021f, .021f, 4, 0xe49936);
-            if (g->p.teaSet == CUP_SUN)
-                limb((V){x, y + .118f, z - .096f}, (V){x, y + .118f, z - .126f}, .069f, .068f, 8,
-                     0xffb532);
-            else
-                for (int side = -1; side <= 1; side += 2) {
-                    float u = x + .047f * side;
-                    taper(u, y + .069f, z - .111f, 0, .049f, .051f, 4, 0xffe69c);
-                    taper(u, y + .12f, z - .111f, .049f, 0, .051f, 4, 0xffffe5);
-                }
-        }
-    }
-    if (g->p.lamps == LAMPS_KEPT) {
-        box3(1.486f, 1.637f, 4.589f, .391f, .072f, .293f, PINE);
-        box3(1.486f, 1.641f, 4.282f, .392f, .061f, .021f, BRASS);
-        loftGift((V){1.486f, 1.709f, 4.475f}, g->poseTime * DT);
-    }
+    nookFurniture(g);
+    shelfPieces(g);
     cottageBoats(g);
     cottageWreath(&g->p);
     schoolLight(g, true);
     // On top of the tea cupboard. No new obstacles in the doorway or by the loom.
     if (g->page != KEEPSAKES && (g->p.ledger & KEYSTONE))
         goldenBand(&g->p, (V){3, 2.277f, 1.996f}, .392f, -.20f, false);
-    Needlework n = (g->page == WEAVING || g->page == PAPER_FLEET) ? g->loom : decor(&g->p);
+    Needlework n = (g->page == WEAVING || g->page == ARRANGE || g->page == PAPER_FLEET)
+                       ? g->loom
+                       : decor(&g->p);
     static const Color dyes[][2] = {
         {0x225a63, 0xffce85}, {0xb43845, 0xffb445}, {0x513e79, 0x9bf9ee}, {0x697932, 0xffbe9e}};
     Color cloth = dyes[n.fabric][0], edge = dyes[n.fabric][1];

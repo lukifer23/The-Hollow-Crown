@@ -1333,3 +1333,24 @@ Linux x86_64, RTX 2050, SDL offscreen at 480×360, GPU sync, CPUs 0 and 2. No fr
 * The walk to tea used at most 36 close pages and 24 distant rows. It built 130 pages and 11 rows, evicted 94 and 8 respectively and never submitted more than one new page or row in a frame. Peak submission was 42,163 triangles and 55 calls. The highest individual page upload took 0.375 ms. These are desktop figures.
 * Migrated two 0.57 records created with 6ef62a4, including a flag at (45, −592) and an Odyssey with 23 stories. Verified older bank protection in the archived 0.57 executable against a new lamp save. The handheld still runs [0.57](#physical-057).
 * ARMv7 hard-float QEMU gameplay, storage migration and audio returned 272 PASS records. The package build verified all 20 embedded assets (19,881,040 bytes). The highest GLIBC requirement is 2.34. Verified the manifest and a 2,155,714-byte reconstruction from 0.57 with 45 unchanged controller traces. Standalone SHA256 `f7342986fd3e22bb40259915fb4ade345ebf28d7596211c29e74424172ef1f9f`. Linux graphics and all 48 replays also passed after the last cup rack change.
+
+## 0.59 · A Room of Your Own
+
+Linux x86_64, RTX 2050, SDL offscreen, GPU sync, CPUs 0 and 2. No frame cap or display wait. Times in ms. The ARM simulation was running separately. Use `CPU_LIST=0,2 ROUTE=decorator SYNC_GPU=1 WIDTHS=480 ./build.sh benchmark` and repeat with `tern`.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [decorator](../benchmarks/desktop/0.59-decorator-480.csv.gz) play | 5,817 | 0.288 | 0.503 | 0.589 | 2.389 | 139.49 | 162,008 | 0.118 |
+| decorator menu | 1,343 | 0.205 | 0.351 | 0.460 | 0.522 |  | | |
+| decorator transition | 206 | 0.281 | 0.519 | 0.693 | 2.269 |  | | |
+| [tern](../benchmarks/desktop/0.59-tern-480.csv.gz) play | 4,946 | 0.208 | 0.322 | 0.493 | 2.361 | 118.20 | 161,716 | 0.106 |
+| tern menu | 418 | 0.203 | 0.293 | 0.515 | 1.026 |  | | |
+| tern transition | 57 | 0.257 | 0.561 | 0.600 | 0.600 |  | | |
+
+
+* The Linux test run printed 719 PASS records. Verified gameplay, ASan and UBSan, interrupted and failed writes, rejected layouts, combined bag and pantry payment, 50 repeated changes, a late gift, 14 individual pieces and the four possible reading seats. The seat tests include reach to the exit, bed, pantry and loom. The 0.58 home from fba63ee retained all 24 stories and gifts before and after the first move. The archived 0.58 simulation refused newer records and left the disposable banks unchanged.
+* Verified 49 SDL replays with 299,056 frames. `decorator` takes 7,367 frames from creation through both companions, the chair, Pip's drawing and Orrin's ending. `odyssey` takes 58,468 frames, including a walk home from Saltwake. After all 24 stories, 45 coins spent on materials, four recipes, five tales and 11 displayed pieces, the traveler had 146 coins and 1,355 XP. The first preview recording included 11,837 video frames with audio and reading pauses. Reviewed representative frames from the trip.
+* The first graphics check exceeded the 15,000 KiB scenery budget. Reusing whole vertices cut static room geometry from 4,664,112 to 3,554,886 bytes including indices. Compared every corner in 14 indoor meshes, including the Kite Sea, and the 65,535-entry limit. All 117 sampled offscreen views were pixel-identical to the original unindexed build. Verified 130 frames against full scenery. Checked 512 moving wing folds and 1,080 companion poses with closed seams and contact at the cushions.
+* On `decorator` the peak resident static geometry estimate was 13,943 KiB. The 781 cottage frames peaked at 39,570 triangles and 34 draws. The whole trip peaked at 48,198 triangles and 57 calls. The streaming system built 26 close pages and one distant row, at most one of either per frame. Peak single page upload time was 0.348 ms. Desktop process memory includes the graphics stack.
+
+* QEMU ARMv7 hard-float simulation and audio printed 280 PASS records. Verified 20 embedded assets (19,881,040 bytes) and a maximum GLIBC requirement of 2.34. A first packaging run conflicted with another trace generation. Rebuilt separately and compared the packaged executable and new command trace byte for byte with the build before creating the transfer. The final standalone SHA256 is `788ea15ea6835df536d048f22ab32c84dd584eda537aad25bab7a5cbaf37a16a`. Verified reconstruction from 0.57 with 45 reused command traces and a 2,304,076-byte update.

@@ -512,7 +512,8 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
-                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "walkHome"),
+                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "walkHome",
+                "allCabinets","study","letterHome","paperEnding"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -745,3 +746,30 @@ assert pixels_in(salt["teaTime"],(39,366,571,413),amber)>50
 assert pixels_in(salt["shelfPaint"],(44,379,309,429),amber)>181
 assert pixels_in(case["allTwentyFour"],(36,315,493,353),amber)>260
 print("PASS Brass on three lamps, clear sight of the glass, Bess at tea, cup selection, shared schedule and 24 stories")
+
+# A high bed once completely hid two west displays. Take the clockwork
+# moth to every socket and require both glass and wood above the controls.
+sills = tuple(f"shelfView{i}" for i in range(1,11))
+room = capture(sills+("atRest","lowRoost","chairTale","turnPage","longEnding","mothLeft",
+                      "mothRight","duetRest","duetSnooze","stillWrapped"),
+               width=480, route="build/decorator.txt", index="build/decorator-points.txt",verify=True)
+glassWing = lambda r,g,b:g>155 and b>115 and g>r*1.21
+goldWood = lambda r,g,b:r>175 and b<137 and 96<g<201
+for place in sills:
+    assert pixels_in(room[place],(213,66,435,297),glassWing)>725,place
+    assert pixels_in(room[place],(215,83,428,280),goldWood)>5900,place
+assert pixels_in(room["stillWrapped"],(213,66,435,297),glassWing)<75
+assert pixels_in(room["lowRoost"],(213,66,435,297),glassWing)>1940
+assert pixels_in(room["atRest"],(215,83,428,280),goldWood)>1700
+for a,b,limit in (("mothLeft","mothRight",550),("duetRest","duetSnooze",485),("chairTale","turnPage",174)):
+    diff=ImageChops.difference(room[a],room[b])
+    assert pixels_in(diff,(198,52,458,293),lambda r,g,b:max(r,g,b)>50)>limit,a
+for img in (room["chairTale"],room["longEnding"],case["paperEnding"]):
+    assert pixels_in(img,(215,83,428,280),goldWood)>3200
+    assert pixels_in(img,(40,343,596,418),lambda r,g,b:r>210 and g>195 and b>160)>1050
+# A close companion must not cover the contents of the cottage or obscure
+# the first-person view with a screenful of orange wing.
+for name in ("study","allCabinets"):
+    assert pixels_in(case[name],(0,79,617,412),lambda r,g,b:r>199 and 87<g<194 and b<85)<6300
+assert pixels_in(case["letterHome"],(213,66,435,297),glassWing)>610
+print("PASS ten glass moth views, sleeping companions, moving pages, two endings and a clear view home")

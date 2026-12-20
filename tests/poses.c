@@ -5,6 +5,8 @@
 #include "memories.h"
 #include "expression.h"
 #include "animal.h"
+#include "country.h"
+#include <string.h>
 #include <assert.h>
 #include <float.h>
 
@@ -479,10 +481,45 @@ static void mealPoses(void) {
     }
     printf("PASS 420 breakfast poses with three faces, peak %d triangles\n",peakVertices/3);
 }
+static void packingChecks(void) {
+    static Vertex packed[COUNT(verts)];
+    static uint16_t indices[COUNT(verts)];
+    int raw = 0, bytes = 0, rooms = 0;
+    for (int a = 1; a < AREAS; a++) {
+        if (outside(a))
+            continue;
+        nv = 0;
+        room(a);
+        int unique = packRoom(verts, nv, packed, indices);
+        assert(unique > 0 && unique <= nv);
+        for (int i = 0; i < nv; i++) {
+            assert(indices[i] < unique);
+            assert(!memcmp(verts + i, packed + indices[i], sizeof *verts));
+        }
+        int size = unique * sizeof *packed + nv * sizeof *indices;
+        int original = nv * sizeof *verts;
+        raw += original;
+        bytes += size < original ? size : original;
+        rooms++;
+    }
+    printf("PASS %d indexed interiors match corner by corner, %d -> %d bytes\n", rooms, raw, bytes);
+    assert(bytes < raw);
+    // Color is part of the vertex. More than 65,535 distinct entries
+    // must fall back cleanly even when the last bucket is occupied.
+    _Static_assert(COUNT(verts) > UINT16_MAX, "need 16-bit overflow fixture");
+    for (int i = 0; i <= UINT16_MAX; i++)
+        verts[i] = (Vertex){.x = (float)(i >> 1), .r = i & 1};
+    assert(packRoom(verts, UINT16_MAX, packed, indices) == UINT16_MAX);
+    for (int i = 0; i < UINT16_MAX; i++)
+        assert(indices[i] == i);
+    assert(!packRoom(verts, UINT16_MAX + 1, packed, indices));
+    nv = 0;
+}
 void footworkChecks(void);
 void meshChecks(void);
 int main(void) {
     meshChecks();
+    packingChecks();
     footworkChecks();
     greetings();
     mealPoses();
@@ -603,6 +640,45 @@ int main(void) {
         creatureBounds();
     }
     puts("PASS 240 companion poses");
+    for (int j = -1; j <= 1; j += 2) {
+        const V seam[] = {{869.f * j / 1024, 1503.f / 1024, 126.f / 1024},
+                          {734.f * j / 1024, 887.f / 1024, -591.f / 1024}};
+        for (int i = 0; i < 256; i++) {
+            Joint arm, tip;
+            rootJoint(&arm, (V){0, .23f, .44f}, i * .083f, .641f);
+            arm.y = scaleV(arm.y, .851f);
+            bellwingFold(&tip, &arm, j, -.5f + i * .01f);
+            for (int k = 0; k < 2; k++) {
+                V a = transform(&arm, seam[k]), b = transform(&tip, seam[k]);
+                assert(fabsf(a.x - b.x) + fabsf(a.y - b.y) + fabsf(a.z - b.z) < .00001f);
+            }
+        }
+    }
+    puts("PASS 512 wing folds with sealed spars");
+    for (int k = 0; k < PETS; k++) {
+        float low = 1, high = -1, side = 0, fore = 0, aft = 0;
+        for (int i = 0; i < 540; i++) {
+            nv = printCount = 0;
+            restingFriend((V){0}, PI, i * .0333f, k == HARE ? .864f : .627f, k);
+            creatureBounds();
+            float pad = 3;
+            for (int n = 0; n < nv; n++) {
+                Vertex v = verts[n];
+                side = fmaxf(fabsf(v.x), side);
+                fore = fmaxf(fore, -v.z);
+                aft = fmaxf(aft, v.z);
+                if (fabsf(v.x) < .51f && fabsf(v.z) < .49f)
+                    pad = fminf(pad, v.y);
+            }
+            low = fminf(low, pad);
+            high = fmaxf(high, pad);
+        }
+        printf("Resting pet %d lowest contact %.3f to %.3f m\n", k, low, high);
+        printf("Roost span %.3f m, front %.3f m, back %.3f m\n", side, fore, aft);
+        assert(side < 1.042f && fore < .78f && aft - .041f < .667f);
+        assert(high < .019f && low > -.067f);
+    }
+    puts("PASS 1080 sleeping poses, wings in the alcove and feet on the cushions");
     for (int k = 0; k < KINDS; k++) {
         for (int i = 0; i < 96; i++) {
             float t = i * .061f;

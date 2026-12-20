@@ -1,6 +1,7 @@
 #include "humanoid.h"
 #include "memories.h"
 #include "expression.h"
+#include "conversations.h"
 
 enum Material {
     WOOL,
@@ -247,6 +248,43 @@ static void patchwork(const Joint *cape, const Save *p) {
     }
 }
 
+static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
+    // Both halves meet at the binding. Hinge them about the long edge.
+    // Use the actual solved hand as the register, even during an inhale.
+    const Joint *k = r->pose + RIBS;
+    V middle = addV(grip(r, 0), scaleV(k->x, .217f));
+    V head = addV(scaleV(k->y, .978f), scaleV(k->z, .603f));
+    V down = scaleV(head, -.133f);
+    V bottom = addV(middle, addV(down, scaleV(k->z, .029f)));
+    V top = addV(bottom, scaleV(head, .298f));
+    V lift = addV(scaleV(k->z, -.941f), scaleV(k->y, .367f));
+    Color cover = orrinEnding(&g->p) ? 0xa2323e : 0x1e626e;
+    for (int j = -1; j <= 1; j += 2) {
+        V delta = addV(scaleV(k->x, j * .21f), scaleV(lift, .039f));
+        V edge = addV(bottom, delta);
+        V outer = addV(top, delta);
+        quad(bottom, edge, outer, top, cover);
+        V rim = scaleV(lift, .018f);
+        quad(edge, outer, addV(outer, rim), addV(edge, rim), 0xffca67);
+        quad(addV(bottom, rim), addV(edge, rim), addV(outer, rim), addV(top, rim), 0xffefc5);
+        for (int l = 0; l < 3; l++) {
+            V rule = addV(addV(bottom, scaleV(head, .021f + .123f * l)), scaleV(lift, -.004f));
+            limb(rule, addV(rule, scaleV(delta, .924f)), .009f, .007f, 4, 0xffda71);
+        }
+    }
+    limb(bottom, top, .024f, .028f, 6, 0xbd673c);
+    if (p->gesture > 0) {
+        float a = g->reader.turn * PI / 24.f;
+        V v = addV(scaleV(k->x, -.187f * cosf(a)), scaleV(lift, .223f * sinf(a) + .045f));
+        quad(bottom, top, addV(top, v), addV(bottom, v), 0xffe0a8);
+    }
+    if (orrinEnding(&g->p)) {
+        V tassel = addV(bottom, scaleV(k->y, -.142f));
+        limb(bottom, tassel, .011f, .009f, 5, 0xffb740);
+        taper(tassel.x, tassel.y, tassel.z, .032f, .009f, .047f, 5, 0xffbe53);
+    }
+}
+
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
@@ -270,7 +308,22 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
               .breath = sinf(g->poseTime * .039f),
               .lean = .212f * g->stride};
     carryWeapon(&p, g);
-    if (g->line.active && g->page != TITLE) {
+    if (g->page == READING) {
+        float turn = sinf(PI * g->reader.turn / 24.f);
+        p = (Pose){.role = -1,
+                   .seated = true,
+                   .atTable = true,
+                   .reading = true,
+                   .display = true,
+                   .lift = .103f,
+                   .gesture = turn,
+                   .breath = p.breath,
+                   .elapsed = p.elapsed,
+                   .lean = .16f,
+                   .nod = .224f - .108f * turn,
+                   .look = .106f * sinf(p.elapsed * 3.13f),
+                   .tilt = .044f * cosf(p.elapsed * 1.96f)};
+    } else if (g->line.active && g->page != TITLE) {
         p = (Pose){.role = -1,
                    .handrail = true,
                    .breath = p.breath,
@@ -408,7 +461,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
     drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
-    if (p.seated) {
+    if (p.reading)
+        inHandBook(&r, &p, g);
+    else if (p.seated) {
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;
             V palm = grip(&r, i);

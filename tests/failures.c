@@ -64,6 +64,12 @@ int main(int argc, char **argv) {
     converse(&g, A);
     converse(&g, B);
     assert(metBefore(&g.p, PIP));
+    g.p.flags |= BOSS | HATCH | PAID | DEED;
+    g.p.puzzle = 3;
+    g.p.room.item[BEE_CANDLE] = WEST_GLASS;
+    g.p.room.item[READING_CHAIR] = BAY_LAST;
+    g.p.room.read = SIX_CHAIRS;
+    assert(valid(&g.p));
     Save disk;
     for (int i = FULL; i <= DENIED; i++) {
         failure = i;
@@ -73,9 +79,12 @@ int main(int argc, char **argv) {
         assert(!g.storyTimer && !(g.finishedStories & (1u << Q_LAMP)));
         failure = OK;
         assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15 && !metBefore(&disk,PIP));
+        assert(!disk.room.read && !disk.room.item[BEE_CANDLE] && !disk.room.item[READING_CHAIR]);
     }
     assert(writeSave(0, &g.p));
     assert(load(0, &disk) == 1 && disk.gold == 20 && metBefore(&disk,PIP));
+    assert(disk.room.read == SIX_CHAIRS && disk.room.item[BEE_CANDLE] == WEST_GLASS &&
+           disk.room.item[READING_CHAIR] == BAY_LAST);
     // Newer schema in one bank prevents writing even over a good peer.
     flip("dawn-0-1.save", 5);
     assert(load(0, &disk) < 0 && !writeSave(0, &g.p));

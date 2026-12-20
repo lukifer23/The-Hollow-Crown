@@ -343,6 +343,7 @@ static void unit(void) {
     socialChecks();
     cableChecks();
     ternChecks();
+    roomChecks();
     hedgeChecks();
     keepsakeChecks();
     double acc = 0;
@@ -555,6 +556,10 @@ int main(int argc, char **argv) {
         flagsWalk();
     else if (!strcmp(argv[2], "before_tern") || !strcmp(argv[2],"after_tern"))
         ternHistory(!strcmp(argv[2],"after_tern"));
+    else if (!strcmp(argv[2], "before_room") || !strcmp(argv[2], "after_room"))
+        roomHistory(!strcmp(argv[2], "after_room"));
+    else if (!strcmp(argv[2], "decorator"))
+        decoratorWalk();
     else if (!strcmp(argv[2], "tern"))
         ternWalk(false);
     else if (!strcmp(argv[2], "saltwake"))

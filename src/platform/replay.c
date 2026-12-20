@@ -1,5 +1,6 @@
 #include "platform.h"
 #include "conversations.h"
+#include "room.h"
 #include <ctype.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -75,6 +76,17 @@ bool verifyRun(const Game *g, const char *name) {
                !s.flags && !s.xp && s.flagsOnMap[0].x == 45 &&
                dist(s.x - home.x, s.z - home.z) < 2.4f && valid(p);
     }
+    if (!strcmp(name, "decorator"))
+        return s.area == HOME && s.room.read == 3 && orrinEnding(&s) &&
+               placedAt(&s, READING_CHAIR) == BAY_FIRST && s.room.item[SEED_CHEST] == PUT_AWAY &&
+               s.xp == 293 && s.gold == 71 && s.breakfast == TABLE_DUCK && s.resting == 3 &&
+               !s.honey && !s.glass && knowsMoth(&s) && placedAt(&s, HARE_BASKET) == BAY_LAST &&
+               placedAt(&s, WING_NEST) == BAY_FIRST + 2 &&
+               placedAt(&s, MOTH_SPINNER) == WEST_GLASS &&
+               placedAt(&s, BRASS_WORK) == RIGHT_LEDGE &&
+               !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
+               p->room.read == s.room.read &&
+               !memcmp(s.conversations, p->conversations, sizeof s.conversations) && valid(p);
     if (!strcmp(name, "tern"))
         return s.area==FIELD && s.lamps==LAMPS_KEPT && s.xp==28 && s.teaSet==CUP_SUN && s.lamps==p->lamps &&
                !s.flags && !s.line && s.tracked==Q_TERN && (s.bySun>>16)==3 &&
@@ -196,12 +208,19 @@ bool verifyRun(const Game *g, const char *name) {
                s.xp == 83 && !s.gold && s.breakfast == TABLE_DUCK && s.tracked == Q_TABLE &&
                p->breakfast == s.breakfast && !memcmp(s.conversations,p->conversations,sizeof s.conversations);
     if (!strcmp(name, "odyssey"))
-        return s.area==FIELD && s.xp==1355 && s.teaSet==CUP_SUN && s.lamps==LAMPS_KEPT && metWriter(&s) && s.line==WIRE_ALL && p->line==s.line && s.gold==191 && s.skyInk==2 &&
-               s.breakfast==TABLE_DOOR && p->breakfast==s.breakfast &&
-               s.lark==p->lark && completed(&s,Q_WINDOW) && s.tracked==Q_TERN && s.garland==FAMILY_RING && (s.fold & WOOL_GIFT) &&
-               finishedStories(&s)==((1u<<QUEST_COUNT)-1) && finishedStories(p)==finishedStories(&s) &&
-               (s.ledger & KEYSTONE) && s.firstFire && s.secondFire && s.woven && s.softStep &&
-               s.signals==KINGFISHER && (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
+        return s.area == HOME && s.xp == 1355 && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
+               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 146 &&
+               s.skyInk == 2 && s.room.read == BEDTIME_BITS && s.crafting == 31 && knowsMoth(&s) &&
+               placedAt(&s, TIDE_SHIP) == SILL_FIRST + 2 &&
+               placedAt(&s, WRITING_DESK) == BAY_FIRST + 2 &&
+               !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
+               p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
+               p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
+               s.tracked == Q_TERN && s.garland == FAMILY_RING && (s.fold & WOOL_GIFT) &&
+               finishedStories(&s) == ((1u << QUEST_COUNT) - 1) &&
+               finishedStories(p) == finishedStories(&s) && (s.ledger & KEYSTONE) && s.firstFire &&
+               s.secondFire && s.woven && s.softStep && s.signals == KINGFISHER &&
+               (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
     if (!strcmp(name, "pasture"))
         return s.area==FIELD && s.xp==38 && !s.gold && !s.flags && completed(&s,Q_SHEEP) &&
                s.tracked==Q_SHEEP && inFold(&s)==ALL_EWES && (s.fold&WOOL_GIFT) &&

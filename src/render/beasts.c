@@ -1,7 +1,32 @@
 #include "animal.h"
 #include "bestiary.h"
 
-void drake(V origin, float angle, float t, float size, float flight, float call) {
+// Eye discs share the skull's bind space. Closing along local Y keeps
+// both lower edges attached through every nod and roll.
+static void eyelids(Joint *p, float y, float t, float sleepy) {
+    Joint lid = p[SKULL];
+    float blink = clamp(84 * (sinf(t * 1.39f) - .989f), 0, .94f);
+    float closed = fmaxf(blink, .941f * sleepy);
+    lid.pos = addV(lid.pos, scaleV(lid.y, closed * y));
+    lid.y = scaleV(lid.y, 1 - closed);
+    p[LIDS] = lid;
+}
+
+// Rotate the outer panel *around the spar*. A roll about the elbow
+// alone opens a slit in the membrane. Use the two quantized edge points
+// from bestiary.py, including the handedness of the left wing.
+void bellwingFold(Joint *tip, const Joint *arm, int side, float angle) {
+    V edge = {side * 869 / 1024.f, 1503 / 1024.f, 126 / 1024.f};
+    float x = -.14138102f * side, y = -.64511637f, z = -.75089032f;
+    float c = cosf(angle), s = side * sinf(angle), d = 1 - c;
+    tip->x = vector(arm, (V){c + d * x * x, d * x * y + s * z, d * x * z - s * y});
+    tip->y = vector(arm, (V){d * x * y - s * z, c + d * y * y, d * y * z + s * x});
+    tip->z = vector(arm, (V){d * x * z + s * y, d * y * z - s * x, c + d * z * z});
+    tip->pos = addV(transform(arm, edge), scaleV(vector(tip, edge), -1));
+}
+
+static void drawDrake(V origin, float angle, float t, float size, float flight, float call,
+                      bool nest) {
     static const Color colors[] = {[HIDE] = 0x22a8ad,  [RIDGE] = 0x20687f,   [BELLY] = 0xffd68d,
                                    [CREST] = 0xffe1a1, [SAFFRON] = 0xffac36, [MEMBRANE] = 0xf57531,
                                    [AMBER] = 0xffad30, [ONYX] = 0x15122b,    [GLINT] = 0xffffff};
@@ -9,23 +34,35 @@ void drake(V origin, float angle, float t, float size, float flight, float call)
     paintRig(&r, colors, COUNT(colors));
     Joint *p = r.pose;
     float stroke = sinf(t * 6.16f), breathe = sinf(t * 2.21f);
-    origin.y += size * (.034f * breathe - .105f * flight * stroke);
+    float nap = nest ? clamp(.91f + .974f * sinf(t * .773f + 1.38f), 0, 1) : 0;
+    // The bind-space feet start 0.197 above zero. Tuck in until belly
+    // and paws meet the quilt, leaving the lantern tail over the rim.
+    origin.y += size * (nest ? -.287f : .034f * breathe - .105f * flight * stroke);
     rootJoint(p + BODY, origin, angle, size);
-    rotateJoint(p + SKULL, p + BODY, (V){0, 1.124, .441}, -.124f * call + .081f * breathe,
-                .213f * sinf(t * 1.68f), .089f * sinf(t * 1.87f));
+    if (nest) {
+        p[BODY].y = scaleV(p[BODY].y, .862f + .024f * breathe);
+        call = clamp(7 * (sinf(t * .773f - .824f) - .859f), 0, 1);
+    }
+    rotateJoint(p + SKULL, p + BODY, (V){0, 1.124, .441},
+                .401f * nap - .124f * call + .081f * breathe, .213f * sinf(t * 1.68f) + .393f * nap,
+                .089f * sinf(t * 1.87f) + .108f * nap);
+    eyelids(p, 1.383f, t, nap);
     rotateJoint(p + JAW, p + SKULL, (V){0, 1.171, .623}, .289f * call, 0, 0);
     for (int i = 0; i < 2; i++) {
         float j = i ? 1 : -1;
         rotateJoint(p + FAN0 + i, p + SKULL, (V){.344f * j, 1.394, .487}, 0,
                     .19f * j * sinf(t * 3.87f + i), .217f * j * call);
-        float swing = flight * .495f * stroke + (1 - flight) * (.063f * breathe - .23f);
+        float swing = nest ? .277f + .021f * breathe
+                           : flight * .495f * stroke + (1 - flight) * (.063f * breathe - .23f);
         rotateJoint(p + SAIL0 + i, p + BODY, (V){.211f * j, .896, .149}, 0,
-                    j * (1 - flight) * .361f, j * swing);
-        rotateJoint(p + TIP0 + i, p + SAIL0 + i, (V){.849f * j, 1.468, .123}, .075f,
-                    .34f * j * (1 - flight),
-                    j * (flight * .298f * sinf(t * 6.16f - 1.18f) - (1 - flight) * .273f));
+                    j * (nest ? .564f : (1 - flight) * .361f), j * swing);
+        float fold = nest ? 1.9f + .057f * nap
+                          : .356f * (1 - flight) - flight * .412f * sinf(t * 6.16f - 1.18f);
+        bellwingFold(p + TIP0 + i, p + SAIL0 + i, i ? 1 : -1, fold);
         for (int k = 0; k < 2; k++) {
             float tuck = flight * (.622f + k * .252f + .148f * j * sinf(t * 3.42f));
+            if (nest)
+                tuck = k ? .81f : -.861f;
             rotateJoint(p + LEG0 + i + 2 * k, p + BODY,
                         (V){(.219f + .02f * k) * j, .641, .243f - .572f * k}, tuck, 0,
                         .082f * j * flight);
@@ -35,12 +72,17 @@ void drake(V origin, float angle, float t, float size, float flight, float call)
     for (int i = 0; i < 3; i++)
         rotateJoint(p + TENDRIL0 + i, p + (i ? TENDRIL0 + i - 1 : BODY), tail[i],
                     .124f * sinf(t * 3.11f - .61f * i) - .08f * flight,
-                    .286f * sinf(t * 2.94f - .711f * i), 0);
+                    nest ? 1.13f + .05f * sinf(t * 1.96f - i) : .286f * sinf(t * 2.94f - .711f * i),
+                    0);
     drawModel(&r, &bellwing);
 }
 
-static void drawHare(V origin, float angle, float t, float size, float phase, float hop,
-                     bool tame) {
+void drake(V origin, float angle, float t, float size, float flight, float call) {
+    drawDrake(origin, angle, t, size, flight, call, false);
+}
+
+static void drawHare(V origin, float angle, float t, float size, float phase, float hop, bool tame,
+                     bool nest) {
     const Color colors[] = {[HIDE] = 0xf7c485,  [RIDGE] = 0x159e9e,   [BELLY] = 0xffe9c7,
                             [CREST] = 0x9b4f2f, [SAFFRON] = 0xffb851, [MEMBRANE] = 0xeb7e70,
                             [AMBER] = 0xffbe36, [ONYX] = 0x231b2e,    [GLINT] = 0xffffff};
@@ -48,15 +90,20 @@ static void drawHare(V origin, float angle, float t, float size, float phase, fl
     paintRig(&r, colors, COUNT(colors));
     Joint *p = r.pose;
     float k = hop * fabsf(sinf(phase));
-    origin.y += size * (.234f * k + .007f * sinf(t * 3.76f));
+    float nap = nest ? clamp(.94f + 1.08f * sinf(t * .887f), 0, 1) : 0;
+    origin.y += size * (nest ? -.036f : .234f * k + .007f * sinf(t * 3.76f));
     rootJoint(p + BODY, origin, angle, size);
-    rotateJoint(p + SKULL, p + BODY, (V){0, .31f, .187f}, .135f * sinf(t * 3.261f) - k * .212f,
-                .097f * sinf(t * 4.17f), .084f * sinf(t * 2.4f));
+    if (nest)
+        p[BODY].y = scaleV(p[BODY].y, .948f + .027f * sinf(t * 3.4f));
+    rotateJoint(p + SKULL, p + BODY, (V){0, .31f, .187f},
+                .31f * nap + .135f * sinf(t * 3.261f) - k * .212f, .097f * sinf(t * 4.17f),
+                .084f * sinf(t * 2.4f) - .261f * nap);
+    eyelids(p, .406f, t, nap);
     for (int i = 0; i < 2; i++) {
         float j = i ? 1 : -1;
         rotateJoint(p + FAN0 + i, p + SKULL, (V){.096f * j, .45, .211f},
-                    -.383f * k - .142f * sinf(t * 4.77f + i), 0,
-                    -.095f * j * (sinf(t * 4.61f + i) + 1));
+                    -.383f * k - .142f * sinf(t * 4.77f + i) - 1.07f * nap, 0,
+                    -.095f * j * (sinf(t * 4.61f + i) + 1) - .476f * j * nap);
         rotateJoint(p + LEG0 + i, p + BODY, (V){.107f * j, .177, .092}, -.451f * k, 0, 0);
         rotateJoint(p + LEG2 + i, p + BODY, (V){.177f * j, .276, -.173}, .693f * k, 0, 0);
     }
@@ -66,7 +113,14 @@ static void drawHare(V origin, float angle, float t, float size, float phase, fl
 }
 
 void hare(V origin, float angle, float t, float size, float phase, float hop) {
-    drawHare(origin, angle, t, size, phase, hop, true);
+    drawHare(origin, angle, t, size, phase, hop, true, false);
+}
+
+void restingFriend(V cushion, float angle, float t, float size, int kind) {
+    if (kind == HARE)
+        drawHare(cushion, angle, t * .887f, size, 0, 0, true, true);
+    else
+        drawDrake(cushion, angle, t * .84f, size, 0, 0, true);
 }
 
 static void buckle(Rig *r, const Enemy *e, int kind) {
@@ -373,7 +427,7 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
         return;
     }
     if (kind == MEADOW_HARE) {
-        drawHare(origin, angle, t, size, phase, fminf(pace * 1.68f, 1), false);
+        drawHare(origin, angle, t, size, phase, fminf(pace * 1.68f, 1), false, false);
         return;
     }
     if (kind == WIND_FAWN) {

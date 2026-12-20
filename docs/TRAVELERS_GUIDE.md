@@ -1,5 +1,46 @@
 # A traveler's guide to Avarra
 
+## A Room of Your Own
+
+After you help Cinder, return to Orrin. He leaves the key in the door of the blue-roofed cottage south of Talla's anvil. Step inside and walk over to the colored threads across from the door. Press **A** at the loom, then **R1** to arrange the room. On a keyboard use **E**, then **R**.
+
+* **L1 or R1** switches between four big nooks and ten shelves. The row of little squares shows which spots are full.
+* **Left / Right** picks a spot. **Up / Down** lets you see what would fit there. A wrapped parcel gives a clue about a piece you've yet to earn. For small pieces, **X** turns them left, right or straight ahead.
+* **A** shows the changes. Check the cost and which piece will go into storage. **A** again saves. **B** goes back one step. Back out of the preview or pick another spot to leave things as they were.
+* **Y**, then **A**, puts the current piece away. To bring it back, choose a spot, find the piece with **Up / Down** and place it again. Choose a piece that's already on display to move it. There's only one of each. You never need to pay to move them.
+
+| A gift to discover | A copy for your window |
+|---|---|
+| ![A parcel gives a hint about Blackroot](shots/stillWrapped.png) | ![A green Leafwing under the moon](shots/letterHome.png) |
+
+### Bring something back
+
+* **A picture for Fox** appears after you send your picture. The copy at home keeps the color you sent, even if you dye your wings again.
+* The **brass carving** and the **bird lamp** start either side of the loom. **Two cups** go by the east window. If the place is taken, find your gift in storage instead. You can earn all three before you get the key.
+* Try the **hare basket** and **dragon roost** after making friends. At home they can curl up even if they're following you. The dragon stays by the bell while on watch. The friends menu still decides who travels with you. Look for a **saddle stand** after the courier ride.
+* The original bed, cupboard, loom and door stay put. You'll still find the paper boats and your wedding flowers where you left them.
+
+### Things to make
+
+The loom uses what you're carrying first, then looks in your pantry. Check the supplies on the preview before you agree. Making a new piece gives a little crafting practice.
+
+| Piece | Where to learn | Supplies |
+|---|---|---|
+| Honey candles | In the cottage | 2 honeycombs |
+| Clockwork moth | Ask Pip about your cottage with **R1** after [breakfast](#a-place-at-the-table) | 1 sky glass and 1 honeycomb |
+| Lantern ship | Launch [Nell's fleet](#seven-sails-for-nell) | 1 starbloom and 1 sky glass |
+| Writing desk | Sew a [coat with Pip](#a-quilt-of-voices) | 2 starblooms and 1 honeycomb |
+
+| Pip's plan | A little ship for the shelf |
+|---|---|
+| ![Pip sketches a moth on a napkin](shots/pipPlan.png) | ![A lantern and two colored sails](shots/shipModel.png) |
+
+### A story before bed
+
+Find the reading chair beside the bed. Press **A** to sit. Use **Left / Right** to turn the pages, **L1 / R1** to switch stories and **B** to stand. The clock waits for you. If you put the chair away, place it in any nook to read again.
+
+Have you finished **The sixth chair**? Ask Orrin about the pie with **R1**, then read it again. There are four more stories to find. Try sharing breakfast, sending Fox a picture, painting cups and building the ship. You can put away a souvenir and keep its story.
+
 ## My flags
 
 From the open country of Hearthvale, including Brindlewick, the Bellcut and Saltwake, press **Select → A → R2**. On a keyboard use **Tab → E → C**. The world pauses while you plan.
@@ -79,7 +120,7 @@ Pip has a theory about the green dust on a sledge. Ask Talla if the theory holds
 2. Ask Pip about the **lowest note** or ask Marn about a **ladle**. Find the other person. Use the People page if they've gone for a walk. Your journal remembers both halves.
 3. Ask Talla to help with the repair. Return to Marn and choose the new question about the bowl.
 4. Inside the Copper Kettle, find the blue jug at the table on your right. Press **A**. If it's outside breakfast time, you can wait here until seven. **B** leaves the invitation open.
-5. Listen to the three friends. Choose a mark with **Left / Right**. Press **A** to stamp it. That's the permanent choice. Find the matching gift above the flower shelf to the left of the cottage loom once you own a home. The ladle hangs at the inn.
+5. Listen to the three friends. Choose a mark with **Left / Right**. Press **A** to stamp it. That's the permanent choice. Look to the left of the cottage loom for the matching gift. If you already filled that spot, open [the room book](#a-room-of-your-own) to take it out of storage. The ladle hangs at the inn.
 
 ![Choosing a mark together](shots/twoMarks.png)
 

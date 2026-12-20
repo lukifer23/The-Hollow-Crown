@@ -6,6 +6,16 @@ Screenshots and notes from earlier previews. Read the traveler’s guide for the
 
 ## The Long Road
 
+**Preview 0.59 · A Room of Your Own**
+
+Take an evening off. Put a light by the loom. Turn the pages of a folktale while a young dragon nods off. Someone by the bell grew up with a different ending.
+
+| The second ending | After a long journey |
+|---|---|
+| ![Orrin recognizes a story from his grandfather](shots/grandad.png) | ![Paper boats over a little door and a bird lamp](shots/alongTheLoom.png) |
+
+Run `ROUTE=decorator ./build.sh capture` to see a new traveler find the two records, repair a ladle, meet both companions, earn a home, make a moth and take the story back to Orrin. The uncut 6 min 35 s desktop replay includes reading time and returns to the title. See [how to arrange the cottage](TRAVELERS_GUIDE.md#a-room-of-your-own).
+
 **Preview 0.58 · A Light to Follow**
 
 Two travelers bring different stories to the same table. `tern` goes straight to Saltwake, stopping at three chimes. `odyssey` has already helped the people at the Copper Kettle and ridden the mail cradle. Try the second one after reading the letter. Both leave with something to hang by the loom.

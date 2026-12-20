@@ -32,6 +32,24 @@
           "ask": "There's green dust on a giant sledge.",
           "reply": "Green as my ear after tuning brass? A bell would fit. Unless it was an enormous soup pot. Get Talla to look into that.",
           "again": "Ask Talla what else turns green. I like the bell idea, but I'd hate to be beaten by a soup pot."
+        },
+        {
+          "slot": 4,
+          "key": "PIP_MOTH",
+          "when": "HOME_MEAL",
+          "after": [],
+          "ask": "What else could we make for my cottage?",
+          "reply": "A moth that comes to the light! Here, glass for the wings. Wax to grease the wheel. I'll draw you a plan on this napkin.",
+          "again": "One sky glass and one honeycomb. Take my drawing to your loom. Look in the room book under Shelves."
+        },
+        {
+          "slot": 5,
+          "key": "PIP_FLIGHT",
+          "when": "MADE_MOTH",
+          "after": ["PIP_MOTH"],
+          "ask": "I made your moth. It flaps!",
+          "reply": "It does? Wait till I tell Talla! I put mine together back to front. It walks. All the way across the table.",
+          "again": "Marn calls it the hungry one. It has to have a crumb in front of it to go straight."
         }
       ]
     },
@@ -168,6 +186,15 @@
           "ask": "Wick showed me a city under water.",
           "reply": "I'd like a word with whoever wrote that order. There's a little bell for every door here. I know the names of all the people behind them.",
           "again": "Wick, you said? Tell him the third step squeaks. If he's ever up our way, he'll know when I'm coming."
+        },
+        {
+          "slot": 5,
+          "key": "ORRIN_CHAIR",
+          "when": "READ_SIX",
+          "after": [],
+          "ask": "Did they always eat cold pie?",
+          "reply": "You've got the short ending! Grandad wrote the other one down for me. Take it home. Tuck it in after the bit about the wood.",
+          "again": "He used to ask me what the sixth chair was for. I said, 'In case we need to reach a high shelf.' Sensible answer, I thought."
         }
       ]
     },

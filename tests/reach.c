@@ -9,7 +9,7 @@
 enum { WIDTH = 256, POINTS = WIDTH * WIDTH };
 static uint8_t seen[POINTS];
 static int queue[POINTS];
-static void flood(int area, int startZ) {
+static void floodLayout(int area, int startZ, int chair) {
     int centerZ = outside(area) ? 25 : 0;
     int head = 0, tail = 0;
     memset(seen, 0, sizeof seen);
@@ -18,6 +18,12 @@ static void flood(int area, int startZ) {
     queue[tail++] = start;
     Game g = {0};
     g.p.area = area;
+    if (area == HOME) {
+        g.p.flags = DEED | PAID | HATCH | BOSS;
+        g.p.puzzle = 3;
+        if (chair)
+            g.p.room.item[READING_CHAIR] = chair;
+    }
     if (area == INN) {
         g.p.x = sites[BLUE_JUG].x;
         g.p.z = sites[BLUE_JUG].z;
@@ -71,6 +77,13 @@ static void flood(int area, int startZ) {
             assert(reached[i]);
         }
     }
+}
+
+static void flood(int area, int startZ) {
+    floodLayout(area, startZ, 0);
+    if (area == HOME)
+        for (int at = BAY_FIRST; at <= BAY_LAST; at++)
+            floodLayout(area, startZ, at);
 }
 
 static void roadsCheck(void) {

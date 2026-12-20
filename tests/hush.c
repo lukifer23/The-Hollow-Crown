@@ -12,9 +12,13 @@ static void mapPage(const char *name) {
 }
 
 static void water(bool restart) {
+    // The score-first walk crossed the first plate on the way out of the
+    // records room. All other entries begin with the untouched floor.
+    int previous = g.p.steps;
+    assert(!previous || (previous == 1 && g.p.histories == 3 && completed(&g.p, Q_SCORE)));
     go(-8.84f, -.45f);
     use(WATER_WAY);
-    assert(g.p.area == RILL && !g.p.steps);
+    assert(g.p.area == RILL && g.p.steps == previous);
     mark("rill");
     look(0, 8, .704);
     go(0, -6);

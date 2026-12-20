@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "room.h"
 #include "conversations.h"
 const Weapon gear[] = {{SWORD, 19, 3, "Sunsteel", 0, 0},
                        {BOW, 14, 16, "Ash bow", .99f, 1.35f},
@@ -39,6 +40,8 @@ int nearest(Game *g) {
         if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
+        if (i == STORY_CHAIR && (d > 1.71f || g->dodge || g->attack || g->y > 0))
+            continue;
         if (i == BLUE_JUG && d > 1.32f)
             continue;
         if (d < best && visibleSite(g,p.x, p.z, i)) {
@@ -331,6 +334,9 @@ void interact(Game *g, int i) {
                    "coins beneath the wick.";
         }
         break;
+    case STORY_CHAIR:
+        sitDown(g);
+        return;
     case LOOM:
         openLoom(g);
         return;

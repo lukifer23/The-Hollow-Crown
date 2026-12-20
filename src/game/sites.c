@@ -1,4 +1,4 @@
-#include "game.h"
+#include "room.h"
 const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADIUS, false},
                              [VAULT] = {"Cradle Hall", 8, 14, true},
                              [INN] = {"Copper Kettle", 5, 5, false},
@@ -197,41 +197,47 @@ const Site sites[SITES] = {
     [FOX_PERCH] = {BLACKROOT, -29, 44, 0xffc063, "The fox's letterbox",
                    "To the child who will see the sun. Did it look the way I drew it? Inside the "
                    "envelope is a yellow flower."},
-[MILL_UP] = {PUMP_HALL, 0,-13,0xffdc83,"Up to the split wheel",""},
-[LOCK_DOOR] = {PUMP_HALL,-11,0,0xffab5a,"West to the Paper Lock",""},
-[STAIR_DOOR] = {PUMP_HALL,11,0,0x76edff,"East to the Rain Stair",""},
-[ROYAL_SEAL] = {PUMP_HALL,0,13,0xffe38e,"North to the Branch House",""},
-[HEART_PUMP] = {PUMP_HALL,0,-2.59f,0xffc452,"Founder's pump",""},
-[STAIR_BACK] = {RAIN_STAIR,0,-13,0xffdc83,"Down to the pump",""},
-[VEIL_UP] = {RAIN_STAIR,0,13,0x6affff,"Behind Greywater Veil",""},
-[DRIFTWOOD] = {RAIN_STAIR,5.4f,-4,0x83f5ef,"Inspect the drift net",""},
-[EAST_WHEEL] = {RAIN_STAIR,-5.4f,6,0xffb55c,"Turn the intake wheel",""},
-[LOCK_BACK] = {PAPER_LOCK,0,-13,0xffdc83,"Return to the pump",""},
-[HELM] = {PAPER_LOCK,0,-8.67f,0xffa35f,"Sail the paper boat",""},
-[PURL_DEN] = {PAPER_LOCK,7.6f,2,0x97ffe0,"A small paw print",""},
-[POST_STAMP] = {PAPER_LOCK,4,9.1f,0xffc360,"School post",""},
-[SEAL_BACK] = {FLOODGATE,0,-13,0xffdc83,"South to the pump",""},
-[SCHOOL_ROLL] = {FLOODGATE,-6,7,0xffe476,"Read the school register",""},
-[CHANNEL_FORK] = {FLOODGATE,0,1,0x68fdff,"The river compass",""},
-[SPAN_UP] = {FLOODGATE,11,0,0xffdc83,"Stair to the dry bridge",""},
-[FOLDING_BENCH] = {FIELD,5.8f,23.43f,0xffbc72,"The folding bench","Seven tiny cleats and seven lengths of thread. A boat once tied up here."},
-[EDA] = {FIELD,-118,87,0x368583,"Eda  /  Windowwright",
-         "A house can have seven windows and still be dark. Look up at the eaves. The old school had shutters on the inside, too."},
-[JORY] = {FIELD,-162,43,0x7a485c,"Jory  /  Ferryman",
-          "Take a seat on the landing. Listen. If you hear an oar knock three times, that's how we told the teacher we were coming."},
-[CLASS_EXIT] = {SCHOOLROOM,0,-6.71f,0xffdf92,"Out to Willowwood",""},
-[LARK_SLATE] = {SCHOOLROOM,-5.68f,2.8f,0x94e7d1,"Miss Lark's blackboard",""},
-[ROSE_GLASS] = {SCHOOLROOM,0,6.23f,0xffc668,"The eighth window",""},
-[CLASS_PANTRY] = {SCHOOLROOM,5.38f,2.8f,0xd09d73,"The parcel cupboard",""},
-[SALT_ROOST]={FIELD,-7.9f,-495.7f,0xffdb7e,"Salt tern  /  The high lamp",""},
-[REED_BEACON]={FIELD,-3.3f,-524.2f,0xffce64,"Light the reed lamp",""},
-[KITE_BEACON]={FIELD,31,-546.5f,0xffa251,"Light the kite lamp",""},
-[LOFT_BEACON]={FIELD,50.6f,-595,0xffdb7e,"Light the harbor lamp",""},
-[BESS] = {FIELD,49,-607,0x20667c,"Bess  /  Lamp maker",
-          "Mind your sleeve. First day we had a sun, I lit my own cuff with the lens. Haven't charged for that lesson yet."},
-[KIT] = {FIELD,65,-608.6f,0xb34532,"Kit  /  Salt runner",
-          "Salt in my shoes. Salt in my ears. Mum gave me a cake for the walk and you can guess what that tasted like."},
-[BLUE_JUG] = {INN,1.74f,-.37f,0x52baae,"Breakfast with Marn",""}};
+    [MILL_UP] = {PUMP_HALL, 0, -13, 0xffdc83, "Up to the split wheel", ""},
+    [LOCK_DOOR] = {PUMP_HALL, -11, 0, 0xffab5a, "West to the Paper Lock", ""},
+    [STAIR_DOOR] = {PUMP_HALL, 11, 0, 0x76edff, "East to the Rain Stair", ""},
+    [ROYAL_SEAL] = {PUMP_HALL, 0, 13, 0xffe38e, "North to the Branch House", ""},
+    [HEART_PUMP] = {PUMP_HALL, 0, -2.59f, 0xffc452, "Founder's pump", ""},
+    [STAIR_BACK] = {RAIN_STAIR, 0, -13, 0xffdc83, "Down to the pump", ""},
+    [VEIL_UP] = {RAIN_STAIR, 0, 13, 0x6affff, "Behind Greywater Veil", ""},
+    [DRIFTWOOD] = {RAIN_STAIR, 5.4f, -4, 0x83f5ef, "Inspect the drift net", ""},
+    [EAST_WHEEL] = {RAIN_STAIR, -5.4f, 6, 0xffb55c, "Turn the intake wheel", ""},
+    [LOCK_BACK] = {PAPER_LOCK, 0, -13, 0xffdc83, "Return to the pump", ""},
+    [HELM] = {PAPER_LOCK, 0, -8.67f, 0xffa35f, "Sail the paper boat", ""},
+    [PURL_DEN] = {PAPER_LOCK, 7.6f, 2, 0x97ffe0, "A small paw print", ""},
+    [POST_STAMP] = {PAPER_LOCK, 4, 9.1f, 0xffc360, "School post", ""},
+    [SEAL_BACK] = {FLOODGATE, 0, -13, 0xffdc83, "South to the pump", ""},
+    [SCHOOL_ROLL] = {FLOODGATE, -6, 7, 0xffe476, "Read the school register", ""},
+    [CHANNEL_FORK] = {FLOODGATE, 0, 1, 0x68fdff, "The river compass", ""},
+    [SPAN_UP] = {FLOODGATE, 11, 0, 0xffdc83, "Stair to the dry bridge", ""},
+    [FOLDING_BENCH] = {FIELD, 5.8f, 23.43f, 0xffbc72, "The folding bench",
+                       "Seven tiny cleats and seven lengths of thread. A boat once tied up here."},
+    [EDA] = {FIELD, -118, 87, 0x368583, "Eda  /  Windowwright",
+             "A house can have seven windows and still be dark. Look up at the eaves. The old "
+             "school had shutters on the inside, too."},
+    [JORY] = {FIELD, -162, 43, 0x7a485c, "Jory  /  Ferryman",
+              "Take a seat on the landing. Listen. If you hear an oar knock three times, that's "
+              "how we told the teacher we were coming."},
+    [CLASS_EXIT] = {SCHOOLROOM, 0, -6.71f, 0xffdf92, "Out to Willowwood", ""},
+    [LARK_SLATE] = {SCHOOLROOM, -5.68f, 2.8f, 0x94e7d1, "Miss Lark's blackboard", ""},
+    [ROSE_GLASS] = {SCHOOLROOM, 0, 6.23f, 0xffc668, "The eighth window", ""},
+    [CLASS_PANTRY] = {SCHOOLROOM, 5.38f, 2.8f, 0xd09d73, "The parcel cupboard", ""},
+    [SALT_ROOST] = {FIELD, -7.9f, -495.7f, 0xffdb7e, "Salt tern  /  The high lamp", ""},
+    [REED_BEACON] = {FIELD, -3.3f, -524.2f, 0xffce64, "Light the reed lamp", ""},
+    [KITE_BEACON] = {FIELD, 31, -546.5f, 0xffa251, "Light the kite lamp", ""},
+    [LOFT_BEACON] = {FIELD, 50.6f, -595, 0xffdb7e, "Light the harbor lamp", ""},
+    [BESS] = {FIELD, 49, -607, 0x20667c, "Bess  /  Lamp maker",
+              "Mind your sleeve. First day we had a sun, I lit my own cuff with the lens. Haven't "
+              "charged for that lesson yet."},
+    [KIT] = {FIELD, 65, -608.6f, 0xb34532, "Kit  /  Salt runner",
+             "Salt in my shoes. Salt in my ears. Mum gave me a cake for the walk and you can guess "
+             "what that tasted like."},
+    [STORY_CHAIR] = {HOME, -4.41f, -1.2075f, 0xffcb77, "Sit and read", ""},
+    [BLUE_JUG] = {INN, 1.74f, -.37f, 0x52baae, "Breakfast with Marn", ""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY, BESS, KIT};
@@ -248,6 +254,15 @@ int actorIndex(int site) {
 
 Site liveSite(const Game *g, int id) {
     Site s=sites[id];
+    if (g && id == STORY_CHAIR && g->p.area == HOME) {
+        int spot = placedAt(&g->p, READING_CHAIR);
+        if (spot) {
+            Point pt = roomBay(spot);
+            s.x = copysignf(4.41f, pt.x);
+            s.z = pt.z;
+        } else
+            s.area = -1;
+    }
     int k = (unsigned)id <= STRANGER ? id : id == EDA || id == JORY || id==BESS || id==KIT ? actorIndex(id) : -1;
     if (g && k >= 0 && g->folk[k].station) {
         s.x=g->folk[k].at.x;

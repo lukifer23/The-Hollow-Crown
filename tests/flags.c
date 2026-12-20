@@ -341,3 +341,14 @@ void mapSurvey(bool wide) {
     printf("PASS flag navigation sample, %d trips, %d search high water, %d most turns\n",
            pairs + special, peak, turns);
 }
+
+void followHome(void) {
+    flagDesk();
+    press(Y);
+    press(A);
+    useNeedle(HOME_BELL);
+    go(0, -16);
+    go(8.56f, -16);
+    use(COTTAGE);
+    assert(g.p.area == HOME);
+}

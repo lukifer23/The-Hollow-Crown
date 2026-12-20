@@ -1,4 +1,5 @@
 #pragma once
+#include "furniture.h"
 
 // The ordered core is shared with the first preview. Never reuse an ID.
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
@@ -160,6 +161,7 @@ typedef struct {
     PROGRESS(DECLARE_TAG)
     uint32_t conversations[CONTACTS];
     int breakfast, line, lamps, teaSet;
+    Layout room;
     unsigned shore;
     MapFlag flagsOnMap[MAP_FLAGS];
     int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance

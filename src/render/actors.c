@@ -268,6 +268,14 @@ void scene(Game *g) {
         yaw = -.139f;
         pitch = .056f + progress * .068f;
     }
+    if (g->page == READING) {
+        portrait = true;
+        readerCamera(g);
+    }
+    if (g->page == ARRANGE) {
+        portrait = true;
+        roomCamera(g);
+    }
     if (g->page == WEAVING) {
         portrait = true;
         if (g->row == 0) {
@@ -322,7 +330,8 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
-        if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING || i == LOOM ||
+        if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING ||
+            g->page == ARRANGE || g->page == READING || i == LOOM || i == STORY_CHAIR ||
             (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
             continue;
         if (g->page == SKATING)

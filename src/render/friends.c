@@ -1,5 +1,6 @@
 #include "interface.h"
 #include "rig.h"
+#include "room.h"
 
 bool visiting(const Game *g) {
     return g->page == KEEPSAKES || g->page == FIELD_GUIDE || g->page == NAMING ||
@@ -33,7 +34,10 @@ void partyMembers(Game *g) {
     for (int k = 0; k < PETS; k++) {
         const Buddy *b = g->party.pet + k;
         float d = dist(b->x - eye.x, b->z - eye.z);
-        if (!b->active || d < 1.173f || d > 32 || !inView(b->x, b->z, 1.32f))
+        // A full wing can pass through the eye even when the body is
+        // outside the lens. Include its span in the first-person cut.
+        float near = k == BELLWING && g->opt.firstPerson ? 2.43f : 1.173f;
+        if (!b->active || d < near || d > 32 || !inView(b->x, b->z, 1.32f))
             continue;
         float y = surface(g->p.area, b->x, b->z);
         if (k == HARE) {
@@ -111,6 +115,7 @@ void friendPanel(Game *g) {
     }
     for (int i = 0; i < 5; i++)
         icon(352 + 41 * i, 174, 33, I_HEART, i < hearts ? RUST : 0x475772);
+    bool sleeping = p->area == HOME && placedAt(p, k == HARE ? HARE_BASKET : WING_NEST);
     const char *skill = k == HARE ? "Helps you catch your breath."
                         : guard   ? "Restores health near the bell."
                                   : "Speeds up mana recovery.";
@@ -120,13 +125,15 @@ void friendPanel(Game *g) {
     else
         label(-451, 268, 0, TEAL, "%s",
               guard             ? "Keeping the village warm"
+              : sleeping        ? (following(p, k) ? "Coming along outside" : "Resting at home")
               : following(p, k) ? "Traveling together"
                                 : "Resting in Hearthvale");
     rect(304, 301, 297, 1, GOLD, 125);
     if (guard)
         label(309, 314, 0, MUTED, "Guards the bell");
     else
-        label(309, 314, 0, CREAM, "A   %s", following(p, k) ? "Rest in town" : "Come with me");
+        label(309, 314, 0, CREAM, "A   %s",
+              following(p, k) ? (sleeping ? "Stay home" : "Rest in town") : "Come with me");
     if (hearts >= 5)
         label(309, 346, 0, CREAM, "X   Play");
     else

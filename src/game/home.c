@@ -1,4 +1,4 @@
-#include "game.h"
+#include "room.h"
 
 // Tea retains the cupboard field from the first preview.
 #define PANTRY_ITEMS(F)                                                                            \
@@ -94,6 +94,10 @@ void loomInput(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (h & (B | START)) {
         g->page = PLAY;
+        return;
+    }
+    if (h & R) {
+        openRoom(g);
         return;
     }
     if ((h & X) && (g->p.fleet & SHARED_LIGHT)) {

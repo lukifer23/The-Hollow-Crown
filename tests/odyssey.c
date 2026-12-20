@@ -355,6 +355,7 @@ void odysseyWalk(void) {
     reached(Q_TERN);
     assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.gold == 191 && g.p.xp == 1355 &&
            g.p.teaSet == CUP_SUN);
+    decoratorReturn();
 }
 
 static int primedPipe(int side) {

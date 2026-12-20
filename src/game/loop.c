@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "room.h"
 #include "conversations.h"
 int deadPercent(int index) {
     static const int sizes[] = {18, 24, 30, 10, 14};
@@ -277,6 +278,14 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == NAMING) {
         handleFriends(g, c);
+        return;
+    }
+    if (g->page == READING) {
+        readingInput(g, h);
+        return;
+    }
+    if (g->page == ARRANGE) {
+        roomInput(g, h);
         return;
     }
     if (g->page == WEAVING) {
