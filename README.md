@@ -6,7 +6,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.30** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
+**Preview 0.31** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
 
 Once Wick lends you Leafwing, climb above the watchtower to the brass sun and jump toward the bell. The blue mantle can carry you over the roofs and across the river in one glide.
 
@@ -17,6 +17,8 @@ Once Wick lends you Leafwing, climb above the watchtower to the brass sun and ju
 ![An overlook above Brindlewick](docs/shots/overlook.png)
 
 [The Golden Fields](docs/shots/oats.png) · [Greywater](docs/shots/greywater.png) · [Valley map](docs/shots/valley.png) · [Build and validation](docs/VALIDATION.md#continuous-hearthvale)
+
+The 0.31 renderer skips out-of-view river sections and scenery. The [validation results](docs/VALIDATION.md#031--terrain-visibility) include the 504 m valley's terrain checks and route measurements.
 
 **On the two configured Tekkos (0.28 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-028) · [Second unit](docs/VALIDATION.md#physical-030)
 
@@ -257,7 +259,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.30 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.31 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -266,6 +268,8 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 ./build.sh test          # native, sanitizer, virtual pad and image checks
 ./build.sh debug         # build/debug with ASan + UBSan
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
+./build.sh check-visibility  # compare 46 frames to full terrain submission
+CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
 python3 tools/tour.py --route village --out build/village

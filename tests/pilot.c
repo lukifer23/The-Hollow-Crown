@@ -2,15 +2,20 @@
 #include <stdlib.h>
 Game g;
 static FILE *trace, *points;
-static int tick;
+static int tick, lap;
 static bool rewarded;
 
+void recordLap(int index) {
+    lap = index;
+}
 void markHeld(const char *name, Cmd c) {
     // Each rendered replay frame consumes two real simulation ticks.
     if (tick & 1)
         cmd(c);
     if (points) {
         assert(tick > 0);
+        if (lap)
+            fprintf(points, "lap%02d_", lap);
         fprintf(points, "%s %d %.3f %.3f %d %d\n", name, (tick - 1) / 2, g.p.x, g.p.z, g.p.area,
                 g.page);
     }

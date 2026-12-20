@@ -4,7 +4,7 @@ The Linux development unit identified as goodluckOS GA36MB over USB. The serial 
 
 ## Preview boundary
 
-The first handheld still has 0.28. The second has the [0.30 build](VALIDATION.md#physical-030). The Long Road package includes `longroad`, `ridge` and `crossing` verification traces. For comparison, stage the new package in a **different** disposable directory on an idle development unit and verify its manifest there. Run the executable in that folder through the supervisor with `--tekko --width 480 --bench /tmp/<unique>.csv --trace <absolute path>/longroad.txt --verify-longroad --frames <half the line count> --card-test`. The standard launch script targets the installed preview path. Do not run it against the wrong build. Keep production profiles and the menu untouched.
+The first handheld still has 0.28. The second has the [0.30 build](VALIDATION.md#physical-030). The Long Road package includes `longroad`, `ridge` and `crossing` verification traces. For a physical check use the complete longroad, ridge and crossing traces individually. `./build.sh endurance` is a Linux development tool. Its long temporary controller file stays on the development machine. For comparison, stage the new package in a **different** disposable directory on an idle development unit and verify its manifest there. Run the executable in that folder through the supervisor with `--tekko --width 480 --bench /tmp/<unique>.csv --trace <absolute path>/longroad.txt --verify-longroad --frames <half the line count> --card-test`. The standard launch script targets the installed preview path. Do not run it against the wrong build. Keep production profiles and the menu untouched.
 
 ## Build
 

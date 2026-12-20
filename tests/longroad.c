@@ -64,9 +64,7 @@ static void panorama(float x, float z, float pitch, const char *frame) {
     mark(frame);
     pauseSteps(49);
 }
-void longWalk(void) {
-    walked = 0;
-    changes = 0;
+static void beginWalk(void) {
     init(&g);
     pauseSteps(40);
     press(A);
@@ -75,6 +73,11 @@ void longWalk(void) {
     press(RIGHT);
     press(RIGHT);
     press(A);
+}
+
+static void valleyCircuit(void) {
+    walked = 0;
+    changes = 0;
     walk(0, -18);
     panorama(48, 177, -.114f, "skyline");
     walk(0, -27);
@@ -205,5 +208,54 @@ void longWalk(void) {
     assert(load(0, &p) == SLOT_READY && p.placesRead == g.p.placesRead && dist(p.x, p.z + 27) < 1);
     pauseSteps(54);
     mark("return");
+}
+
+void longWalk(void) {
+    beginWalk();
+    valleyCircuit();
     printf("PASS Long Road %.1f m, %d cell crossings, seven places recorded\n", walked, changes);
+}
+
+void enduranceWalk(void) {
+    float total = 0;
+    int crossed = 0, clock = 0, steps = 0;
+    beginWalk();
+    int laps = 12;
+    const char *value = getenv("LAPS");
+    if (value) {
+        char *end;
+        long count = strtol(value, &end, 10);
+        assert(*value && !*end && count >= 12 && count <= 72);
+        laps = (int)count;
+    }
+    for (int lap = 1; lap <= laps; lap++) {
+        recordLap(lap);
+        valleyCircuit();
+        total += walked;
+        crossed += changes;
+        walk(0, -6);
+        walk(-4, -4);
+        walk(-7, -1);
+        walk(-11, .45f);
+        use(DOOR);
+        assert(g.p.area == INN);
+        go(0, 1.6f);
+        look(0, 3.5f, .042f);
+        pauseSteps(30);
+        resumeTrip();
+        go(0, -3.6f);
+        use(RETURN);
+        assert(g.p.area == FIELD);
+        walk(-6, -2.3f);
+        walk(0, -6);
+        walk(0, -27);
+        resumeTrip();
+        assert(g.p.xp == 21 && g.p.hp == 100);
+        steps += (51840 + g.p.clock - clock) % 51840;
+        clock = g.p.clock;
+        mark("end");
+    }
+    assert(total > 13000 && crossed >= 500 && steps > 3 * 51840);
+    printf("PASS Endurance %.1f m, %d crossings, %d clock ticks, %d save and continue pairs\n",
+           total, crossed, steps, 2 * laps);
 }

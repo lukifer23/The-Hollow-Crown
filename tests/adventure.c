@@ -491,6 +491,8 @@ int main(int argc, char **argv) {
         glideWalk();
     else if (!strcmp(argv[2], "kestrel"))
         kestrelWalk();
+    else if (!strcmp(argv[2], "endurance"))
+        enduranceWalk();
     else if (!strcmp(argv[2], "longroad"))
         longWalk();
     else if (!strcmp(argv[2], "ridge"))

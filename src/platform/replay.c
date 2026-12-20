@@ -91,6 +91,10 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.secondFire &&
                (s.flags & (ARMED | FORGED | WOOD)) == (ARMED | FORGED | WOOD) &&
                s.weapon == SWORD && s.gold == 27 && s.xp == 120 && valid(p);
+    if (!strcmp(name, "endurance"))
+        return s.area == FIELD && s.placesRead == p->placesRead &&
+               __builtin_popcount((unsigned)s.placesRead)==7 && p->xp==21 && p->hp==100 &&
+               dist(s.x,s.z+27)<1.f && dist(p->x,p->z+27)<1.f && valid(p);
     if (!strcmp(name, "longroad"))
         return s.area==FIELD && s.placesRead==p->placesRead && (s.placesRead&(1<<SUN_RING)) && dist(s.x,s.z+27)<1.f && valid(p);
     if (!strcmp(name, "ridge"))

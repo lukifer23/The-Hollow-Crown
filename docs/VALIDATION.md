@@ -389,3 +389,15 @@ Desktop RTX 2050, CPU 0,2, 480×360 with GPU synchronization. Geometry columns c
 | [Crossing](../benchmarks/desktop/0.31-visibility-crossing-480.csv.gz) | 46,765 → 34,959 | 68,220 → 53,591 | 49 → 43 | 0.225 / 0.389 / 0.452 / 2.383 | 152,300 |
 
 The Long Road generated 138 detailed pages with 102 evictions. Page preparation median/p95 0.0421/0.0756 ms, submission 0.0222/0.0911 ms. 22 transition frames at 0.216/0.311/0.403/0.403 ms. Peak page upload 188,448 bytes. First frame 95.26 ms. Handheld benefit remains unmeasured.
+
+## 0.31 • Endurance
+
+`CPU_LIST=0,2 ./build.sh endurance` replays twelve complete circuits with inn visits and 24 save-and-continue pairs. That is 13,398.8 m and 507 cell crossings. The native and ASan/UBSan simulations passed. The twelve-lap headless runner also passed on ARM QEMU. The script records disposable commands and leaves a frame CSV and lap summary in a new build/endurance.* directory. Optional LAPS accepts 12–72, WIDTH sets internal width, VM_KIB caps the graphics process's address space. Linux RSS samples read only the test child's statm. Flushed rows approximate the time of each sample.
+
+`CPU_LIST=0,2 LAPS=48 ./build.sh endurance` ran 263.7 minutes of controller play on the simulation clock, 53,594.3 m, 2,019 crossings, 96 save-and-continue pairs and 474,604 rendered frames. 5,920 page builds, 5,884 evictions, 36 slots, 6,005 KiB terrain maximum throughout. Native, sanitized simulation and desktop replay all finished with seven discoveries and 21 XP. The offscreen runs used an RTX 2050 at 480×360.
+
+* [Normal submission](../benchmarks/desktop/0.31-endurance-480.csv.gz) went from 158,724 to 161,204 KiB peak RSS across the first and last circuit. Median and p95 CPU frame intervals went from 0.091/0.178 to 0.096/0.176 ms. This includes queueing and excludes a forced GPU wait.
+* [SYNC_GPU=1](../benchmarks/desktop/0.31-endurance-sync-480.csv.gz) went from 142,920 to 169,928 KiB. Median/p95 went from 0.184/0.308 to 0.184/0.293 ms. Allocation traces located a sequence of growing allocations in NVIDIA EGL at the benchmark-only glFinish call. At frame 93,085 the driver requested 2,212,064 bytes. This mode is useful for GPU timing but exaggerates memory growth here.
+* In a separate 12-lap test, [retaining and growing storage per slot](../benchmarks/desktop/0.31-grow-480.csv.gz) took up to 8,460 KiB terrain and 150,180 KiB peak RSS against [replacing evicted buffers](../benchmarks/desktop/0.31-replace-480.csv.gz) at 6,005 and 146,864 KiB. Kept the smaller implementation.
+
+A graphics allocation probe reported 1,822–1,846 bytes unreleased in seven allocations on shutdown, in DBus and unidentified modules. The headless sanitizer runs were clean. The modest rise with ordinary submission remains under observation. These measurements do not demonstrate a long-session ceiling or Mali memory behavior.
