@@ -484,3 +484,31 @@ On the original GA36-MB A23, 294d128 in isolated staging ran the full livingday 
 All intervals are ms. 22 detailed terrain pages, zero evictions, peak 57,890 triangles and 58 draws. Median/p95 CPU preparation 0.761/1.398 ms, submission 0.763/1.332 ms. The first FIELD transition spent 389.90 ms in static geometry submission, out of 417.637 ms total. The 84 frames from float to landing a trout stayed below 19.2 ms. From nightStreet to midnight, 6,034 intervals had a 36.126 ms median and 36.433 ms p95. These scripted routes measure frame intervals, not human control or listening tests.
 
 Reproduce the short desktop reel with `ROUTE=livingday ./build.sh capture`, then `python3 tools/reel.py livingday build/day.mp4 bridgePatrol,79,70 noon,44,93 riverRain,57,137 supperWalk,92,90 dusk,111,0 nightStreet,16,105 firstLight,85,89`. Each excerpt runs at its original speed and uses the recorded mix.
+
+## Physical 0.34
+
+Original GA36-MB A23, Panel 2, Mali-400. Native ARM build from edb8057, supervised KMSDRM/ALSA runs, two simulation ticks per rendered frame. The first two routes used the staged candidate, the next three the byte-identical installed copy. Each scripted route used disposable profiles and verified progression and rewards after reload. This covers Marn's emergency sunrise, Reed's lamp, Fox's reply after gliding, the bell and cottage, letters from Rime, and Bellwater. Physical buttons and human play still need separate checks.
+
+Elapsed times in ms. Median and nearest-rank percentiles by CSV phase exclude the single frame zero. First frame shows startup from the application log and includes field warmup. Cache state wasn't controlled. RSS and save maxima cover the entire file.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [secondchance](../benchmarks/tekko/0.34-secondchance-480.csv.gz) play | 2,029 | 18.377 | 36.363 | 37.184 | 124.800 | 2480.57 | 32,832 | 114.771 |
+| secondchance menu | 57 | 36.006 | 36.479 | 37.288 | 37.288 |  | | |
+| secondchance transition | 29 | 19.019 | 45.377 | 53.689 | 53.689 |  | | |
+| [glide](../benchmarks/tekko/0.34-glide-480.csv.gz) play | 5,398 | 18.191 | 36.265 | 37.054 | 49.975 | 2492.27 | 35,596 | 41.409 |
+| glide menu | 490 | 18.210 | 36.307 | 37.095 | 37.323 |  | | |
+| glide transition | 59 | 18.256 | 54.117 | 133.634 | 133.634 |  | | |
+| [story](../benchmarks/tekko/0.34-story-480.csv.gz) play | 2,384 | 18.170 | 36.281 | 37.036 | 49.298 | 2495.70 | 32,832 | 36.531 |
+| story menu | 205 | 18.176 | 36.191 | 36.274 | 46.423 |  | | |
+| story transition | 71 | 18.208 | 36.336 | 51.938 | 51.938 |  | | |
+| [kite](../benchmarks/tekko/0.34-kite-480.csv.gz) play | 4,360 | 18.152 | 36.182 | 36.407 | 41.349 | 2499.09 | 34,772 | 36.230 |
+| kite menu | 970 | 18.146 | 36.198 | 36.307 | 37.216 |  | | |
+| kite transition | 81 | 18.210 | 50.200 | 133.235 | 133.235 |  | | |
+| [river](../benchmarks/tekko/0.34-river-480.csv.gz) play | 2,118 | 18.172 | 36.226 | 36.943 | 40.803 | 1061.77 | 33,964 | 35.080 |
+| river menu | 430 | 18.143 | 36.167 | 36.360 | 53.112 |  | | |
+| river transition | 66 | 18.256 | 53.971 | 112.023 | 112.023 |  | | |
+
+The 0.33 livingday and 0.34 secondchance openings both submitted 51,707 triangles in 39 calls on frame 1. That frame fell from 417.637 to 28.198 ms. The work moved earlier. This run spent 197.70 ms on the horizon and 194.14 ms on village warmup before the title. Peak play time in secondchance coincided with a 114.771 ms save on frame 144. The worst glide transition was 133.634 ms on frame 950. The first uploads in regional gates still merit attention.
+
+The checked update transferred a 1,313,580-byte delta. Both the staging and installed manifests passed. Executable SHA-256 `e595577e3094762fffc3727b33946f0eb763da6a8a3835f867a5c8942513d66f`. The previous game and verified save snapshot use the paired suffix `.pre-034`. Launcher binary and selector checks passed unchanged after the runs. Captured CSV files were verified against their on-device hashes before temporary file cleanup and sync. The launcher resumed normally.
