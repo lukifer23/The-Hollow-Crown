@@ -1396,4 +1396,25 @@ Verified every returned CSV by checksum, the installed game and the unchanged la
 * The 50 SDL controller routes verified 314,790 frames. `kettle` takes 11,250 frames, from a new slot through the drawing, kiln, three exchanges and Ivi's picture. It ends with 56 XP before meeting Orrin. Reviewed frames from the 7 min 22 s `ROUTE=kettle ./build.sh capture` recording with reading pauses. The 62,944-frame Odyssey took the tracks first after tea, earned the Plum lamp, visited Kit and Bess, checked all 25 stories and read all five tales. It ended with 1,399 XP and 146 coins.
 * A fixed camera clearance hid the golden bird at Willowwood School. The corrected arm uses ground lift at the lens and checks intervening ridges. Kept the school roof assertion and added a steep-bank check beside the wreck. All 140 selected views in 11 routes matched full scenery. On the kettle route the peak was 43,653 triangles and 51 calls. Prepared 248 near pages and 19 rows, evicting 212 and 16 respectively. At most one preparation per frame.
 * The hard-float ARMv7 package matched 20 embedded assets (19,904,914 bytes) and required at most GLIBC 2.34. Verified reconstruction from 0.59, 46 unchanged traces, rejection of an incorrect base and protection against overwrites. Game SHA-256 `edcaef41acf2fbd28eabef381cfae1e0bec26bd22d0b3b086cefc3030c6647c5`.
-* The QEMU run printed 79 PASS records through the end of the playable ARM routes before that command was terminated during the long unit run. Repeated the remaining groups independently. The two Waterworks outcomes, flag detour and migrations printed 135 further PASS records. Keep emulation and the physical release checks separate.
+* The QEMU run printed 79 PASS records through the end of the playable ARM routes before that command was terminated during the long unit run. Repeated the remaining groups independently. The two Waterworks outcomes, flag detour and migrations printed 135 further PASS records. The unit run completed in 6 min 17 s and printed 72. That covers the same suite in parts, with 286 records in total.
+
+## Physical 0.60
+
+20 December. Original GA36-MB A23, c9d6cef. Identified the idle unit and checked storage, memory, supervisor and game hashes. Verified the delta against the full ARM package. Ran `kettle` from a separate stage. It earned 56 XP, left bell progress clear and verified the family, lamp and rewards after reload. Kept 0.59 and a verified copy of its data under `.pre-060`. Ran the other three routes from the installed game for a baseline before the character work. All four passed their reload checks. The menu hashes still matched when the launcher returned. Each run used its own disposable card profile, KMSDRM, two simulation ticks per frame and native 640×480 UI. Timings in ms. Startup includes warm caches.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [kettle](../benchmarks/tekko/0.60-kettle-480.csv.gz) play | 10,581 | 18.152 | 36.117 | 36.286 | 37.268 | 3080.69 | 41,368 | 15.769 |
+| kettle menu | 602 | 18.143 | 19.014 | 36.270 | 37.148 |  | | |
+| kettle transition | 66 | 18.197 | 36.158 | 56.747 | 56.747 |  | | |
+| [village](../benchmarks/tekko/0.60-village-480.csv.gz) play | 1,426 | 18.323 | 36.345 | 37.109 | 42.867 | 3011.69 | 41,500 | 41.291 |
+| village menu | 265 | 18.148 | 36.240 | 36.369 | 37.277 |  | | |
+| village transition | 60 | 19.280 | 36.312 | 49.241 | 49.241 |  | | |
+| [spar](../benchmarks/tekko/0.60-spar-480.csv.gz) play | 1,104 | 18.152 | 36.183 | 36.439 | 42.782 | 3223.03 | 41,604 | 18.535 |
+| spar menu | 978 | 18.135 | 18.264 | 19.257 | 37.128 |  | | |
+| spar transition | 27 | 18.240 | 39.356 | 47.131 | 47.131 |  | | |
+| [ride](../benchmarks/tekko/0.60-ride-480.csv.gz) play | 2,374 | 18.288 | 36.284 | 37.086 | 48.928 | 1599.90 | 41,744 | 17.151 |
+| ride menu | 47 | 18.174 | 36.212 | 36.342 | 36.342 |  | | |
+| ride transition | 27 | 19.738 | 36.236 | 37.962 | 37.962 |  | | |
+
+The shore run spent 10,581 frames in play. Its worst gameplay interval was 37.268 ms. The 56.747 ms outlier was a transition. Riding reached 57,133 submitted triangles, 51 calls and 41,744 KiB RSS at their respective peaks. Use the original CSV frames for matched comparisons. A p95 near 36 ms reflects occasional two-refresh intervals, not a locked 55 FPS. These are command replays. Physical button feel still needs human play.

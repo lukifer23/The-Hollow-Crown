@@ -94,7 +94,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the two configured Tekkos (0.59 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-059) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.60 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-060) · [Second unit](docs/VALIDATION.md#physical-030)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -150,7 +150,7 @@ Hearthvale spans 504 m east to west and about 1,010 m north to south at its wide
 
 ## Engineering
 
-On the [original Tekko at 480×360](docs/VALIDATION.md#physical-059) the 0.59 lamp road took 18.14 ms median and 18.45 ms p95 per gameplay frame. The cottage adventure took 18.21 ms median and 36.28 ms p95. The round trip using flags took 18.16 ms median and 36.15 ms p95. Peak memory across these runs was 41.0 MiB. These are controller replays with card saves. The menu and transition figures are recorded separately.
+On the [original Tekko at 480×360](docs/VALIDATION.md#physical-060) the 0.60 kettle crab adventure took 18.15 ms median and 36.12 ms p95 per gameplay frame. The village, sparring and riding runs also verified their progress after reload. Peak memory across these four runs was 40.8 MiB. These are controller replays with card saves. The menu and transition figures are recorded separately.
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
