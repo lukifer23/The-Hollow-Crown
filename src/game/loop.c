@@ -148,6 +148,10 @@ static void menu(Game *g, Cmd c) {
         storyInput(g, h);
         return;
     }
+    if (g->page == WAYSIDE && (h & Y) && !(h & B) && millEntrance(&g->p,g->inspected)) {
+        downMill(g);
+        return;
+    }
     if (g->page == WAYSIDE && (h & X) && !(h & B)) {
         wayInput(g);
         return;
@@ -350,6 +354,14 @@ void step(Game *g, Cmd c) {
         g->current += drive * DT;
         if (fabsf(g->current) > 7200)
             g->current = 0;
+    }
+    if (g->page == LOCK_PILOT) {
+        lockInput(g,c);
+        return;
+    }
+    if (g->page == WATER_CHOICE) {
+        channelInput(g,c);
+        return;
     }
     if (g->page == SURVEY_GLASS) {
         surveyInput(g, c);

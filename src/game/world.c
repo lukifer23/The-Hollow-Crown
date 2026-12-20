@@ -70,6 +70,8 @@ float ground(float x, float z) {
     return h0 * (1 - b) + heightAt(u, v + 2) * (b - a) + h1 * a;
 }
 float surface(int area, float x, float z) {
+    if (area == RAIN_STAIR)
+        return clamp((z + 8) * .25f, 0, 4);
     if (!outside(area))
         return 0;
     if (area == SPINE && fabsf(x) < 1.87f && z > 9.28f && z < 12.67f)
@@ -169,6 +171,13 @@ static const Fixture fixtures[] = {{BLACKROOT, NIGHT_WELL, 29, 39, .87f, 0, 1.4f
                                    {VAULT, SUN, 4, -3, .69f, 0, 1.1f},
                                    {VAULT, MOON, -4, -3, .69f, 0, 1.1f},
                                    {VAULT, STAR, 0, 0, .69f, 0, 1.1f},
+                                   {PUMP_HALL, HEART_PUMP,0,0,3.06f,0,8.5f},
+                                   {RAIN_STAIR,DRIFTWOOD,5.4f,-4,1.02f,.97f,1.17f},
+                                   {RAIN_STAIR,EAST_WHEEL,-5.4f,6,1.32f,.58f,3.03f},
+                                   {PAPER_LOCK,HELM,0,-8.67f, .83f,.44f,1.23f},
+                                   {PAPER_LOCK,POST_STAMP,4,9.1f,.83f,.44f,1.46f},
+                                   {FLOODGATE,SCHOOL_ROLL,-6,7,1.32f,.64f,1.49f},
+                                   {FLOODGATE,CHANNEL_FORK,0,1,1.84f,0,1.38f},
                                    {HUSH, WELL, 0, 0, 3.22f, 0, 1.25f},
                                    {RILL, VALVE, 0, 12.5f, 1.14f, .72f, 2.81f},
                                    {RILL, TALLY, -6, 11.7f, .781f, .44f, 3.15f},
@@ -192,6 +201,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if ((unsigned)area >= AREAS || fabsf(x) > places[area].width - r ||
             fabsf(z) > places[area].depth - r)
             return true;
+        if (area == PAPER_LOCK && height < .58f && box(x,z,0,0,6.18f,8.18f,r)) return true;
+        if (area == RAIN_STAIR && height < .66f && box(x,z,0,0,3.05f,8.14f,r)) return true;
         if (area == LEDGER && height < .25f && !islandFloor(x, z, r))
             return true;
         if (area == HUSH && fabsf(fabsf(x) - 6.48f) < .784f + r &&

@@ -120,6 +120,10 @@ static void resonator(const Save *p, float t) {
 void devices(Game *g) {
     float t = g->poseTime * DT;
     Save *p = &g->p;
+    if (inWorks(p->area)) {
+        runningWorks(g,t);
+        return;
+    }
     switch (p->area) {
     case LEDGER:
         clockwork(g);

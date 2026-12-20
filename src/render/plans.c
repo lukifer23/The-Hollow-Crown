@@ -108,6 +108,38 @@ void underMap(Game *g) {
     label(46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
+    case PUMP_HALL:
+        rect(mx(-11),my(1),234,22,SELECTED,255);
+        rect(mx(-1),my(13),22,276,SELECTED,255);
+        source(LOCK_DOOR,I_BOOK,p->works&POST_DELIVERED ? TEAL : GOLD);
+        source(STAIR_DOOR,I_RUSH,p->works&RAIN_RUNNING ? TEAL : GOLD);
+        source(ROYAL_SEAL,floodUnlocked(p)?I_CHECK:I_LOCK,GOLD);
+        icon(174,213,38,I_SUN,RUST);
+        line="West to the Paper Lock. East to the Rain Stair. Open both seals to go north.";
+        break;
+    case RAIN_STAIR:
+        rect(mx(-3),my(8),64,170,0x386f98,255);
+        source(VEIL_UP,I_COMPASS,TEAL);
+        source(DRIFTWOOD,p->works&DRIFT_LIFTED? I_CHECK : I_RUSH,CREAM);
+        source(EAST_WHEEL,I_SUN,GOLD);
+        line="Cross at either end of the stream. Greywater Veil is at the top. The pump is down the slope.";
+        break;
+    case PAPER_LOCK:
+        for(int i=0;i<POOLS;++i) {
+            Point at=basinCenter(i);
+            rect(mx(at.x)-20,my(at.z)-20,40,40,i==p->skiff%POOLS ? GOLD : 0x33658a,255);
+        }
+        source(HELM,I_COMPASS,GOLD);
+        source(PURL_DEN,I_PAW,CREAM);
+        source(POST_STAMP,I_BOOK,TEAL);
+        line="Steer from the south. The little dock at the top right takes letters to the school.";
+        break;
+    case FLOODGATE:
+        source(SCHOOL_ROLL,I_BOOK,CREAM);
+        source(CHANNEL_FORK,I_COMPASS,GOLD);
+        source(SPAN_UP,I_RUSH,TEAL);
+        line="The old desk holds the school register. The door to the east leads up to the bridge.";
+        break;
     case LEDGER:
         rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, INK, 255);
         rect(173, 232, 40, 156, SELECTED, 255);
@@ -185,7 +217,9 @@ void underMap(Game *g) {
     label(left, 290, 0, MUTED, "White   You");
     label(left, 322, 0, TEAL, "South door");
     label(left, 351, 0, CREAM, "%s",
-          p->area == LEDGER                     ? "Back to Bellwater"
+          p->area == PUMP_HALL ? "To the split wheel"
+          : inWorks(p->area) ? "To Pump Gallery"
+          : p->area == LEDGER                     ? "Back to Bellwater"
           : p->area == VAULT || p->area == HUSH ? "Up to Hearthvale"
                                                 : "Back to the well");
     label(-320, 418, 0, CREAM, "A   Return to play              B   Journal");

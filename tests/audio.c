@@ -70,6 +70,18 @@ static void soundChecks(void) {
     assert(a.voices[MUSIC_VOICES].left && a.voices[MUSIC_VOICES + 1].left);
     g.p.area = LEDGER;
     assert(listenTo(&g).theme == M_CLOCK);
+    Game mill = g;
+    mill.p=(Save){.area=PUMP_HALL,.z=-4};
+    float idle=listenTo(&mill).mill;
+    mill.p.works=UNDER_MILL|DRIFT_LIFTED|RAIN_RUNNING;
+    assert(listenTo(&mill).mill>idle*2);
+    mill.p.area=RAIN_STAIR;
+    assert(listenTo(&mill).water>.9f);
+    mill.p.area=PAPER_LOCK;
+    mill.page=LOCK_PILOT;
+    Soundscape pilot=listenTo(&mill);
+    mill.page=PLAY;
+    assert(pilot.theme==M_CLOCK && pilot.music<listenTo(&mill).music);
     g.p.area = VAULT;
     g.fight.conflict = 1;
     assert(listenTo(&g).theme == M_BOSS);

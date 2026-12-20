@@ -7,6 +7,24 @@ bool portraitCamera(const Game *g) {
         rimeView(g);
         return true;
     }
+    if (g->page == TALK && g->dialog == PURL_DEN) {
+        eye = (V){7.53f,1.25f,-.79f};
+        yaw = -.211f;
+        pitch = g->p.works & PURL_FREE ? .53f : .269f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == HEART_PUMP) {
+        eye = (V){-1.16f,2.24f,-10.91f};
+        yaw=.127f;
+        pitch=-.091f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == POST_STAMP) {
+        eye = (V){5.46f,1.346f,6.58f};
+        yaw=-.514f;
+        pitch=.25f;
+        return true;
+    }
     if (g->page == TALK && g->dialog == FOX_PERCH) {
         const Site *s = sites + FOX_PERCH;
         yaw = -.362f;

@@ -99,6 +99,29 @@ static void sails(float x, float y, float z, float angle, bool close) {
     }
     plaque(p.x, p.y, p.z - .44f, .61f, SUNLIT);
 }
+static void waterDoor(float x,float y,float z,int side) {
+    // Paired hatches carry the wave and brass studs of the locks below.
+    float u=x+.141f*side;
+    box3(x,y-.2f,z,.136f,2.76f,1.18f,0x202a44);
+    for(int j=-3;j<=3;j++)
+        box3(u,y+.214f,z+j*.296f,.044f,2.14f,.133f,j%2?0x275368:0x346879);
+    for(int j=-1;j<=1;j+=2) {
+        box3(u,y-.178f,z+1.167f*j,.096f,2.95f,.116f,0x773537);
+        box3(u,y+.21f,z+1.157f*j,.151f,.224f,.152f,0xffab44);
+        box3(u,y+1.77f,z+1.162f*j,.157f,.311f,.126f,0xffdf76);
+    }
+    box3(u,y+2.464f,z,.141f,.214f,1.373f,0x794334);
+    float b=u+.075f*side;
+    for(int k=0;k<12;k++) {
+        float a=k*PI/6,t=a+PI/6;
+        limb((V){b,y+1.43f+.684f*sinf(a),z+.684f*cosf(a)},
+             (V){b,y+1.43f+.684f*sinf(t),z+.684f*cosf(t)},.08f,.08f,4,SUNLIT);
+    }
+    for(int j=-1;j<=1;j++)
+        for(int k=-1;k<=1;k+=2)
+            limb((V){b,y+1.38f+j*.209f,z+.373f*k},(V){b,y+1.574f+j*.209f,z},.047f,.047f,5,MOONLIT);
+}
+
 static void eaves(const Waymark *m, float y, bool small) {
     float x = m->x, z = m->z, w = m->w, d = m->d;
     bool barn = m->kind == SITE_BARN, mill = m->kind == SITE_MILL,
@@ -140,6 +163,7 @@ static void eaves(const Waymark *m, float y, bool small) {
             box3(side, top + .22f, z, .21f, 1.37f, .4f, 0xffb541);
         }
         if (mill) {
+            waterDoor(side,y,z,s);
             box3(side, y + 3.43f, z, .18f, .34f, d, 0x6e3733);
             for (int k = -1; k <= 1; k++) {
                 float u=side + s*.12f, b=z+k*2.34f;
@@ -238,10 +262,12 @@ static void tailWheel(V p, float angle, bool close) {
 
 void windMachines(const Game *g) {
     float t = g->poseTime * DT;
+    if (g->p.works)
+        irrigation(g,t);
     if (inView(80, -58, 13))
         sails(80, ground(80, -58), -58, t * .457f, dist(80 - eye.x, -58 - eye.z) < 67);
     if (inView(146, 46, 10))
-        tailWheel((V){146, ground(146, 46) + 3.38f, 40.86f}, .18f,
+        tailWheel((V){146, ground(146, 46) + 3.38f, 40.86f}, g->p.works & MILL_FLOW ? .18f + .473f*t : .18f,
                   g->page == SURVEY_GLASS || dist(146 - eye.x, 46 - eye.z) < 67);
     if (inView(48, 177, 8)) {
         V m = {48, ground(48, 177) + 21.86f, 176.77f};

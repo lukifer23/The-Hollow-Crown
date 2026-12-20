@@ -12,7 +12,11 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [SPINE] = {"The White Spine", 59, 59, false},
                              [TRAINING] = {"The High Watch", 11, 11, false},
                              [KITE_SEA] = {"The Kite Sea", 97, 97, false},
-                             [BLACKROOT] = {"Blackroot", 59, 59, false}};
+                             [BLACKROOT] = {"Blackroot", 59, 59, false},
+[PUMP_HALL] = {"Pump Gallery", 12, 14, true},
+[RAIN_STAIR] = {"Rain Stair", 10, 14, true},
+[PAPER_LOCK] = {"Paper Lock", 11, 14, true},
+[FLOODGATE] = {"The Branch House", 12, 14, true}};
 const Site sites[SITES] = {
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
@@ -191,7 +195,24 @@ const Site sites[SITES] = {
                     "tightens around your wrist. You feel rested."},
     [FOX_PERCH] = {BLACKROOT, -29, 44, 0xffc063, "The fox's letterbox",
                    "To the child who will see the sun. Did it look the way I drew it? Inside the "
-                   "envelope is a yellow flower."}};
+                   "envelope is a yellow flower."},
+[MILL_UP] = {PUMP_HALL, 0,-13,0xffdc83,"Up to the split wheel",""},
+[LOCK_DOOR] = {PUMP_HALL,-11,0,0xffab5a,"West to the Paper Lock",""},
+[STAIR_DOOR] = {PUMP_HALL,11,0,0x76edff,"East to the Rain Stair",""},
+[ROYAL_SEAL] = {PUMP_HALL,0,13,0xffe38e,"North to the Branch House",""},
+[HEART_PUMP] = {PUMP_HALL,0,-2.59f,0xffc452,"Founder's pump",""},
+[STAIR_BACK] = {RAIN_STAIR,0,-13,0xffdc83,"Down to the pump",""},
+[VEIL_UP] = {RAIN_STAIR,0,13,0x6affff,"Behind Greywater Veil",""},
+[DRIFTWOOD] = {RAIN_STAIR,5.4f,-4,0x83f5ef,"Inspect the drift net",""},
+[EAST_WHEEL] = {RAIN_STAIR,-5.4f,6,0xffb55c,"Turn the intake wheel",""},
+[LOCK_BACK] = {PAPER_LOCK,0,-13,0xffdc83,"Return to the pump",""},
+[HELM] = {PAPER_LOCK,0,-8.67f,0xffa35f,"Sail the paper boat",""},
+[PURL_DEN] = {PAPER_LOCK,7.6f,2,0x97ffe0,"A small paw print",""},
+[POST_STAMP] = {PAPER_LOCK,4,9.1f,0xffc360,"School post",""},
+[SEAL_BACK] = {FLOODGATE,0,-13,0xffdc83,"South to the pump",""},
+[SCHOOL_ROLL] = {FLOODGATE,-6,7,0xffe476,"Read the school register",""},
+[CHANNEL_FORK] = {FLOODGATE,0,1,0x68fdff,"The river compass",""},
+[SPAN_UP] = {FLOODGATE,11,0,0xffdc83,"Stair to the dry bridge",""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA};

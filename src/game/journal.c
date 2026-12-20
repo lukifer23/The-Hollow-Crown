@@ -18,7 +18,8 @@ const char *questTitle(int i) {
         [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
         [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail",
         [Q_QUILT] = "A Quilt of Voices",         [Q_ROOTS] = "A Light at Every Door",
-        [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished"};
+        [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished",
+        [Q_WORKS] = "The Forgotten Waterworks"};
     return titles[i];
 }
 
@@ -108,6 +109,8 @@ const char *hintFor(const Game *g, int quest) {
         const Chapter *last = chapter(p, quest);
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
     }
+    if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))
+        return worksHint(p,quest);
     if(p->area==FIELD) {
         int id=questStep(g,quest)->site;
         if(!onDuty(g,id)) {
@@ -312,6 +315,11 @@ bool waypoint(const Game *g, Point *to) {
         return true;
     }
     int id = goal(g)->site;
+    if (id == WORKS_TARGET && p->area == FIELD) {
+        *to=(Point){152,46};
+        guideCrossing(p,to);
+        return true;
+    }
     if ((id == ROAD_TARGET || (id == -4 && g->pin<0)) && p->area==FIELD) {
         const Waymark *m=waymarks+(id==ROAD_TARGET ? roadLead(p) : -g->pin-1);
         *to=(Point){m->x,m->z};

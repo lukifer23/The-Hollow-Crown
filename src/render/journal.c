@@ -7,11 +7,11 @@ static void quests(Game *g) {
     Save *p = &g->p;
     static const int symbols[] = {I_BELL, I_LAMP, I_BOOK,   I_SHIELD, I_LEAF,
                                   I_PAW,  I_SUN,  I_CROWN,  I_SPARK,  I_SHIELD,
-                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS};
+                                  I_BOOK, I_BOW,  I_PEOPLE, I_LEAF,   I_BLOOM, I_COMPASS, I_BOOK};
     static const char *const names[] = {
         "Brindlewick",  "Flood lantern",   "Listening bell", "Old patrol",  "Windmere",
         "Wildlife",     "Bellwater",       "Counting House", "White Spine", "The High Watch",
-        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath"};
+        "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox", "Old towpath", "Waterworks"};
     _Static_assert(COUNT(names) == QUEST_COUNT && COUNT(symbols) == QUEST_COUNT,
                    "One icon and label per quest");
     int first = (g->row / 2) * 2, count = journalCount(p);
@@ -37,6 +37,16 @@ static void quests(Game *g) {
     if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_WORKS) {
+        static const int goals[] = {RAIN_RUNNING,POST_DELIVERED,ROLL_READ,MILL_FLOW};
+        static const char *names[] = {"Water","Post","Roll","Flow"};
+        for(int i=0; i<4; i++) {
+            int x=53+i*133;
+            bool yes=p->works&goals[i];
+            icon(x,323,27,yes ? I_CHECK : I_BOOK,yes ? GOLD : MUTED);
+            label(x+34,325,0,yes ? TEAL : MUTED,"%s",names[i]);
+        }
+        label(56,366,0,MUTED,"%s   /   Y   Read a hint",p->works&PURL_FREE ? "Purl is free" : "Tracks by the lock");
     } else if (g->row == Q_VANISHED) {
         static const char *const clues[] = {"Name","Glass","Water","Tower"};
         int facts = roadClues(p);

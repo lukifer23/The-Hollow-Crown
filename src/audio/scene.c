@@ -52,6 +52,10 @@ Soundscape listenTo(const Game *g) {
             s.water = .7f * clamp((10.5f + greyDepth(p->x, p->z)) / 10, 0, 1);
             s.water += .72f * nearSound(p, fall->x, fall->z, 41);
             s.mill = .57f * nearSound(p, farm->x, farm->z, 26);
+            if (p->works & MILL_FLOW) {
+                s.mill += .63f * nearSound(p,146,41,29);
+                s.water += .34f * nearSound(p,146,41,17);
+            }
             Courier courier;
             if (courierAt(p, &courier))
                 s.mill += .46f * nearSound(p, courier.position.x, courier.position.z, 14);
@@ -82,6 +86,13 @@ Soundscape listenTo(const Game *g) {
         s.room = .47f;
         s.drips = a == LEDGER ? .46f : .86f;
         s.wind = .32f;
+        if(inWorks(a)) {
+            bool wet=p->works&RAIN_RUNNING;
+            s.theme=a==PAPER_LOCK ? M_CLOCK : M_HUSH;
+            s.mill=a==PUMP_HALL ? nearSound(p,0,0,17)*(wet?.81f:.24f) : .11f;
+            s.water=a==RAIN_STAIR ? (wet?.98f:.31f) : a==PAPER_LOCK?.38f:wet?.45f:.1f;
+            if (g->page==LOCK_PILOT) s.music*=.56f;
+        }
         if (a == RILL)
             s.water = .54f;
         if (a == HUSH)

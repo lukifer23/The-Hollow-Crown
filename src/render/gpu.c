@@ -341,6 +341,10 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .706f * f, .827f * f, .973f * f, 89);
         return;
     }
+    if (inWorks(a)) {
+        Uniform4f(GetUniformLocation(id, "fog"), .073f, .168f, .243f, a==PAPER_LOCK ? 62 : 41);
+        return;
+    }
     if (a == LEDGER) {
         Uniform4f(GetUniformLocation(id, "fog"), .155f, .108f, .273f, 46);
         return;
@@ -360,6 +364,8 @@ bool frame(Game *g) {
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA
                     ? .792f
                     : 1;
+    if (g->page == LOCK_PILOT)
+        lensShift = (PILOT_MID - 320) / 320.f;
     if (g->page == SURVEY_GLASS)
         lensScale = 1.54f;
     if (g->page == ROOT_RUN)

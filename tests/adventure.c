@@ -327,6 +327,7 @@ void journalChecks(void);
 void reachChecks(void);
 static void unit(void) {
     regionalChecks();
+    millChecks();
     itineraryChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
@@ -344,7 +345,7 @@ static void unit(void) {
                 accessible = true;
         }
         if (!s.name || !accessible) {
-            fprintf(stderr, "Invalid site %d\n", i);
+            fprintf(stderr, "Invalid site %d (%s)\n", i, s.name?s.name:"missing");
             abort();
         }
     }
@@ -507,6 +508,10 @@ int main(int argc, char **argv) {
         secondChance();
     else if (!strcmp(argv[2], "unmarked"))
         unmarkedWalk();
+    else if (!strcmp(argv[2], "mill"))
+        millWalk();
+    else if (!strcmp(argv[2], "school"))
+        schoolWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -527,6 +532,10 @@ int main(int argc, char **argv) {
         returnWalk(false);
     else if (!strcmp(argv[2], "returned"))
         returnWalk(true);
+    else if (!strcmp(argv[2], "before_mill"))
+        fromTowpath(false);
+    else if (!strcmp(argv[2], "after_mill"))
+        fromTowpath(true);
     else if (!strcmp(argv[2], "before_lamps"))
         fromLastSun(false);
     else if (!strcmp(argv[2], "after_lamps"))

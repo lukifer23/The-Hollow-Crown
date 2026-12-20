@@ -19,7 +19,7 @@ If you save over the river or a rooftop, the game remembers the last safe ground
 
 ## The Road That Vanished
 
-Find the little pillar on the fork south of Brindlewick. Or ask Veil about the old road, beyond the north bridge. **A** examines a place. **X** on a clue follows the investigation. You can put it down and carry on with another story. Select opens your journal. Look for **Old towpath** on the last page.
+Find the little pillar on the fork south of Brindlewick. Or ask Veil about the old road, beyond the north bridge. **A** examines a place. **X** on a clue follows the investigation. You can put it down and carry on with another story. Select opens your journal. Look for **Old towpath** beside Letterbox.
 
 **Hints if you're stuck**
 
@@ -28,6 +28,20 @@ Find the little pillar on the fork south of Brindlewick. Or ask Veil about the o
 * Turn with either stick or **Left / Right**. Match the riddle to a real landmark. Press **A** when the brackets turn green. **X** picks another unlit lamp. **Y** shows a hint and the direction to turn. **B** steps away. Every lamp you light stays lit after a successful save.
 * Go west and talk to Vico under the striped canopy. Your first visit after relighting the road earns **25 XP** and a pass. **Y** with Vico rides east. **A** then **X** at the Toll House rides west. Both trips are free and take 25 minutes in the valley.
 * Meet Tippet, the brass bird that carries Vico's shop along the farm road. Stand near the basket and press **A** to trade. Try the east arch at 06:00, 09:00 or noon. Tippet stops there for a little while every three hours. Visit Wick after lighting Blackroot to see where the three lamps lead.
+
+## The Forgotten Waterworks
+
+Past the fields and the bridge over grass, the road climbs to a blue door with a brass ring. Press **A** by the split wheel and then **Y**. You can also enter behind Greywater Veil. If you reach another mill in Bellwater, go back through the arch to Hearthvale. You do not need a weapon, the survey glass or a cart pass.
+
+Each eye on the pump belongs to one wing. Try either wing first. **Select → A** shows the room. The gold door to the south always leads back. In the gallery that door takes you to daylight.
+
+* **Rain Stair**. Something is pulling on a chain. You can walk around the stream at either end. Look on the lower east bank before turning the brass wheel high on the west side.
+* **Paper Lock**. Press **A** at the helm. The little boat starts at the lower left. Send the letter to the book in the upper right. Wait for the boat to settle between presses. Tap the **D-pad** to sail between equal numbers with a gate. A dark wall has no gate. A gold circle is a lift. Press **A** there to change the level, cycling from 1 to 2 to 3 and back to 1. **Y** toggles a hint for the next move. **B** leaves your boat where it is. **X** puts it back at the start. If you missed the paw mark you can play again. The letter stays delivered.
+* **Branch House**. Both seals open the north arch. Read the register. Look for seven brass bookmarks and take the key to the compass. Check both choices with Up and Down. Press **A** to review, then **A** again to make a **permanent choice** for this traveler. **B** backs out. Try the east stair and remember where it brings you out. Press **A** then **Y** there to get back in.
+
+![The paper boat starting its journey](shots/launchBoat.png)
+
+**After the choice**. Both routes turn the split wheel. Visit the mill again to look for Purl. For the farm, use **A → Y** at the red windmill with space for two starblooms. A new pair grows each dawn. For the school, follow the west lane out of the southern fork, cross the wooden bridge, then bend west under the trees. Look for rooftops rising out of the water. Press **A → Y** by the ruined school to fish.
 
 ## Fishing in the rain
 

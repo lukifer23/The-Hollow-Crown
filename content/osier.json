@@ -14,7 +14,7 @@
   "bearings": [
     [1, "GOLDEN_MILL", "Sheaf", "Where grain goes round in the sky", "Find the red roof at Gannet Farm.", 12.5],
     [2, "DRY_SPAN", "Reed", "Where boats once passed over grass", "Find the mooring rings on the dry bridge.", 0.4],
-    [4, "SPLIT_MILL", "Wheel", "Where a wheel has forgotten the river", "Find the still waterwheel across Greywater.", 5.1]
+    [4, "SPLIT_MILL", "Wheel", "Where a wheel has forgotten the river", "Find the split waterwheel across Greywater.", 5.1]
   ],
   "lanes": ["dry_ford", "quarry", "cart_track"],
   "market": [

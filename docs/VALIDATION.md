@@ -546,3 +546,19 @@ The checked update transferred a 1,313,580-byte delta. Both the staging and inst
 Longroad built 138 cells and evicted 102 with a maximum of 36 resident and 11 queued. Peak cell preparation was 1.655 ms, peak upload 1.473 ms. Both routes stayed within Hearthvale throughout. The longroad median and p95 remain close to the same 9,379-frame circuit on 0.31 (18.171 and 36.206 ms). Both runs crossed single-refresh intervals frequently.
 
 A 1,391,158-byte differential produced executable SHA-256 `167e5f8fcfaa02c1845415f479c8f5d6c94adc6ee52b8f487eaf287d0c64cd43`. The previous game and checked data snapshot are paired under `.pre-035`. Launcher, selector, installed program and both captures passed checksum verification. Staging and disposable logs were removed, storage synced and the console left at the launcher.
+
+## 0.36 · The Forgotten Waterworks
+
+20 December · Linux x86_64. The full native, sanitizer, input, audio, recovery and graphics run produced 321 PASS records including repeated tests. All 46 terrain comparisons matched. QEMU user-mode ARM produced 113 PASS records. Zig ARMv7 hard-float ELF inspection found SDL2, libc and libm, highest GLIBC requirement 2.34. Verified standalone manifest and differential reconstruction. Physical results are recorded separately.
+
+* **mill** played 11,772 command ticks. Enter at the mill without any previous clue, try the sealed gate, miss a lift and a gate, ask for help, reload on the second lift, free Purl, post Nell's letter, go out and back via the falls, try the jammed wheel, clear the intake, read the register, cancel a decision, confirm Gannet, unlock the stair in both directions and harvest once. Repeated inspection and reload left two blooms and 94 XP.
+* **school** played 16,174 ticks. Start behind the falls. Run the intake first. Leave the otter behind, return to rescue her, send the letter three times without a repeat reward, choose Osier, exit via the pump, follow the road across Hearthvale and catch a trout by the school. One trout and 84 XP after restart. Both graphics replays used isolated saves. Inspected room maps, dialogue, pump eyes, helm, Purl and water changes at 640×480. Added a visible hatch and close cameras after the initial pass.
+* The C simulation independently reached the same 27 legal boat states as the content compiler. Following the hint from each reached the post. Tested invalid gates, lifts, jammed wheel, changing a pending decision, full pack, next dawn and reachability of 127 interaction sites. An unmodified 0.35 test traveler from 5dea3dc retained all payload bytes on upgrade to format 20, then used Vico's counter in a new process without claiming a second pass. Added malformed and future-field bank cases.
+* [Desktop mill CSV](../benchmarks/desktop/0.36-mill-480.csv.gz) · RTX 2050 offscreen, 480×360, affinity 0,2, GPU wait included in draw. First frame logged at 97.22 ms. Peak RSS 143,204 KiB. Peak save 0.097 ms. 86 builds, 50 evictions, peaks of 36 resident, 11 waiting, 52,312 triangles and 63 draws. The four rooms needed no regional replacements.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| Play | 4,797 | 0.180 | 0.234 | 0.283 | 2.059 |
+| Menus | 1,000 | 0.126 | 0.257 | 0.268 | 2.182 |
+| Transitions | 88 | 0.182 | 0.501 | 0.591 | 0.591 |
+| Frame zero | 1 | 0.539 | 0.539 | 0.539 | 0.539 |

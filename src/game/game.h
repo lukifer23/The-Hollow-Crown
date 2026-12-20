@@ -70,7 +70,9 @@ enum {
     ROOT_RUN,
     FOX_REPLY,
     WAYSIDE,
-    SURVEY_GLASS
+    SURVEY_GLASS,
+    LOCK_PILOT,
+    WATER_CHOICE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -91,6 +93,7 @@ enum {
     Q_ROOTS = 13,
     Q_PETALS = 14,
     Q_VANISHED = 15,
+    Q_WORKS = 16,
     QUEST_COUNT
 };
 enum {
@@ -140,6 +143,10 @@ enum {
     TRAINING = 11,
     KITE_SEA = 12,
     BLACKROOT = 13,
+    PUMP_HALL = 14,
+    RAIN_STAIR = 15,
+    PAPER_LOCK = 16,
+    FLOODGATE = 17,
     AREAS
 };
 typedef struct {
@@ -259,6 +266,10 @@ enum {
     BINDERY,
     NIGHT_WELL,
     FOX_PERCH,
+    MILL_UP, LOCK_DOOR, STAIR_DOOR, ROYAL_SEAL, HEART_PUMP,
+    STAIR_BACK, VEIL_UP, DRIFTWOOD, EAST_WHEEL,
+    LOCK_BACK, HELM, PURL_DEN, POST_STAMP,
+    SEAL_BACK, SCHOOL_ROLL, CHANNEL_FORK, SPAN_UP,
     SITES
 };
 typedef struct {
@@ -337,6 +348,7 @@ extern const Weapon gear[4];
 #include "flight.h"
 #include "roots.h"
 #include "osier.h"
+#include "works.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -435,6 +447,7 @@ typedef struct {
     int shop, skillUp, skillTimer, bookTab, hint, pin;
     int found, foundTimer, inspected;
     SurveyView survey;
+    Helmsman pilot;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -641,6 +654,10 @@ bool waypoint(const Game *g, Point *to);
 void trackQuest(Game *g, int id);
 void leadQuest(Game *g, int id);
 void wayInput(Game *g);
+void lockInput(Game *g, Cmd c);
+void channelInput(Game *g, Cmd c);
+void downMill(Game *g);
+const char *worksVisit(Game *g, int site);
 void marketCart(Game *g);
 void surveyInput(Game *g, Cmd c);
 const char *lostRoadDialogue(Game *g, int site);

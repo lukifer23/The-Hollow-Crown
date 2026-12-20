@@ -100,6 +100,10 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= MILL_UP && i <= SPAN_UP) {
+        line=worksVisit(g,i);
+        if (!line) return;
+    }
     if (i >= WICK && i <= FOX_PERCH) {
         line = forestVisit(g, i);
         if (!line)

@@ -395,3 +395,18 @@ assert pixels_in(case["sightWheel"],(369,174,427,314),lambda r,g,b:g>132 and b>1
 assert pixels_in(case["wren"],(405,179,604,386),lambda r,g,b:r>185 and r>1.11*g and r>1.6*b)>2500
 assert pixels_in(case["towpathDone"],(49,180,272,225),teal)>320
 print("PASS three real Toll House views, Tippet and the finished towpath")
+
+mill=capture(("pumpHall","launchBoat","postSent","rainStair","worksDone"),width=320,
+             route="build/mill.txt",index="build/mill-points.txt",verify=True)
+# The paper skiff travels from the south-west dock to the north-east post.
+paper=lambda r,g,b:r>225 and g>182 and b<220 and r>b*1.18
+assert pixels_in(mill["launchBoat"],(50,369,146,412),paper)>536
+assert pixels_in(mill["postSent"],(243,80,328,141),paper)>420
+assert pixels_in(mill["rainStair"],(309,145,640,355),lambda r,g,b:g>138 and b>150 and r<114)>5000
+school=capture(("purl","litPump","schoolDock","trout"),route="build/school.txt",
+               index="build/school-points.txt",verify=True)
+# The sky, collar and cream cheek pads must survive the close camera.
+assert pixels_in(school["purl"],(204,100,405,236),lambda r,g,b:r>224 and g>213 and b>130)>2500
+assert pixels_in(school["purl"],(231,208,381,283),lambda r,g,b:g>118 and b>100 and r<70)>570
+assert pixels_in(school["trout"],(153,94,461,241),lambda r,g,b:r>171 and g>95 and b<104)>220
+print("PASS low-resolution helm, flowing intake, both endings, Purl and the school catch")

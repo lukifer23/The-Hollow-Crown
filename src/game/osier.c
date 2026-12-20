@@ -30,7 +30,7 @@ bool roadKnown(const Save *p) {
 }
 
 int journalCount(const Save *p) {
-    return roadKnown(p) ? QUEST_COUNT : Q_VANISHED;
+    return p->works & UNDER_MILL ? QUEST_COUNT : roadKnown(p) ? Q_WORKS : Q_VANISHED;
 }
 
 bool roadOpen(const Save *p) {
@@ -97,8 +97,11 @@ const Chapter *towpathChapter(const Save *p) {
                                  "name for a ferry. Who closed the gates at the mill?",
                                  "Press Y with Vico for a free cart east. At the Toll House press "
                                  "A then X to ride home. Both trips take 25 minutes."};
+    static const Chapter restored = {0, {0,-1,"The carts run again"},
+        "Vico's carts follow the three lights to the Toll House. The river has a voice again. The first thing it said was the note of a bell.",
+        "Press Y with Vico for a free cart east. At the Toll House press A then X to ride home. Both trips take 25 minutes."};
     if (p->towpath & ROAD_PASS)
-        return &home;
+        return p->works & MILL_FLOW ? &restored : &home;
     if (roadOpen(p))
         return &route;
     switch (roadLead(p)) {
@@ -114,6 +117,14 @@ const Chapter *towpathChapter(const Save *p) {
 }
 
 const char *inscription(const Save *p, int mark) {
+    if ((p->works & MILL_FLOW) && mark == SPLIT_MILL)
+        return p->works & GANNET_FLOW ?
+            "The wheel turns. A brass pipe runs under the road toward Gannet Farm. Fresh starblooms open there each morning." :
+            "The wheel turns. A brass pipe hums beneath your feet. It carries fresh water all the way to the school at Osier.";
+    if ((p->works & GANNET_FLOW) && mark==GOLDEN_MILL)
+        return "The miller's note reads 'Take two at a time. Leave the rest for the bees.' A bed of starblooms glows under the sails.";
+    if ((p->works & OSIER_FLOW) && mark==OSIER)
+        return "Seven desks, no children. In the reeds where a school boat used to tie up, you can see seven trout in a row.";
     if (mark == LINTEL && roadOpen(p))
         return (p->towpath & ROAD_PASS)
                    ? "Vico pinned a new slate above the fares. Market cart to Brindlewick. One "
@@ -139,6 +150,8 @@ const char *wayAction(const Save *p, int mark) {
 const char *lostRoadDialogue(Game *g, int site) {
     Save *p = &g->p;
     if (site == STRANGER) {
+        if (p->works & ROLL_READ)
+            return "Seven schoolchildren? My gran Nell was one! She always said the river ran out before the lessons did. I thought it was a joke.";
         if (roadOpen(p))
             return "Saw a light from here last night. I kept my thumb over it, let go, put it "
                    "back. Like playing peekaboo with an old friend.";
@@ -149,6 +162,8 @@ const char *lostRoadDialogue(Game *g, int site) {
                    "Find the survey camp east of the windmill.";
         }
     }
+    if (site == PIP && (p->works & ROLL_READ))
+        return "The bell went down a dry canal? On runners! Like a sledge. Imagine trying to steer a bell. Imagine trying to stop.";
     if (site == PIP && roadOpen(p))
         return "I found Osier on the back of a music book. Three little lamps and a blue line that "
                "runs right through the palace bell.";

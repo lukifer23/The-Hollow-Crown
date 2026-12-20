@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.35 · The Road That Vanished**. Why are there mooring rings on a bridge over grass? Follow the lane south of Brindlewick, rub a leaf on a milestone or ask Veil about a village missing from the map. Read a clue to add a story to the journal. Keep exploring in any order.
+**Preview 0.36 · The Forgotten Waterworks**
+
+A little otter has caught her collar on the lock gate. Can a boat made of paper get her out? Enter from the split wheel or slip behind Greywater Veil. Follow a school letter through twelve pools, turn the old pump and choose where fresh water will go. The two entrances open on the first day.
+
+![Purl by the high dock in the Paper Lock](docs/shots/purl.png)
+
+[Playing the Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) · [Pilot the lock](docs/shots/launchBoat.png) · [Water on the stair](docs/shots/rainStair.png) · [The split wheel turning](docs/shots/workingWheel.png)
+
+**The Road That Vanished** Why are there mooring rings on a bridge over grass? Follow the lane south of Brindlewick, rub a leaf on a milestone or ask Veil about a village missing from the map. Read a clue to add a story to the journal. Keep exploring in any order.
 
 ![The bridge through the Toll House survey glass](docs/shots/sightReed.png)
 
@@ -286,7 +294,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.35 loads earlier profiles through format 18. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.36 writes format 20 and loads earlier profiles through format 19. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -342,6 +350,8 @@ python3 tools/moves.py sight
 ROUTE=trail WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=trail ./build.sh capture
 python3 tools/tour.py --route unmarked --out build/unmarked sightReed sightWheel wren
+python3 tools/tour.py --route mill --out build/mill
+python3 tools/tour.py --route school --out build/school
 python3 tools/reel.py trail build/shots.mp4 sunstring,54,108 windstring,54,118 eaststring,46,126
 ROUTE=kite WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/tour.py --route spar --out build/spar

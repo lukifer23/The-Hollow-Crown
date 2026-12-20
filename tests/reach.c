@@ -99,6 +99,8 @@ void reachChecks(void) {
     flood(HUSH, -10);
     flood(RILL, -10);
     flood(ARCHIVE, -10);
+    for (int a = PUMP_HALL; a <= FLOODGATE; ++a)
+        flood(a, -11);
     assert(solid(VAULT, 0, 11, .32f) && solid(VAULT, 4, -3, .32f) && solid(HOME, -3, 2, .32f));
     assert(visibleSite(NULL,0, 8.6f, NEST) && visibleSite(NULL,-1.4, 2, BED));
     assert(!clear(HOME, 1, 2, 4.1, 2));

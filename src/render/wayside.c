@@ -45,6 +45,30 @@ static void osier(float x, float y, float z, bool small) {
         box3(x, y - .74f, z + j, .99f, 1.77f, .22f, 0xb8896a);
     }
     box3(x, y + 2.49f, z, 1.74f, .76f, 1.21f, 0x704356);
+    if (!small) {
+        // Broken lintel of the school. Seven brass tabs on the class slate
+        // echo the bookmarks in the registry, even before visiting the mill.
+        for(int s=-1;s<=1;s+=2) {
+            box3(x,y+1.064f,z+s*1.07f,1.186f,.102f,.29f,0x6e4038);
+            box3(x,y+2.61f,z+s*1.22f,1.24f,.49f,.088f,0x205566);
+            for(int i=-3;i<=3;i++) {
+                float u=x+i*.304f;
+                box3(u,y+2.687f,z+s*1.33f,.062f,.258f,.061f,0xffc162);
+                box3(u,y+1.14f,z+s*1.099f,.131f,.091f,.131f,0xf6dc9d);
+            }
+            box3(x+s*1.381f,y+2.42f,z,.43f,.136f,1.51f,0xa46340);
+            for(int i=0;i<7;i++) {
+                float z0=z+s*(.26f+.139f*i);
+                box3(x+s*1.714f,y+1.15f+.124f*i,z0,.04f,.018f,.226f,0x79513c);
+            }
+        }
+        for(int j=-2;j<=2;j++) {
+            float u=x+.55f*j;
+            taper(u,y+3.206f,z+.85f,.31f,.22f,.28f,5,0x5f903a);
+            limb((V){u,y+3.44f,z+.84f},(V){u+.133f,y+3.39f,z+1.36f},.055f,.059f,4,0x365c45);
+            limb((V){u+.133f,y+3.39f,z+1.36f},(V){u+.082f,y+3.31f-.069f*(j*j),z+1.43f},.056f,.017f,5,0x52863a);
+        }
+    }
     // Sunk rooms just offshore, well inside the deep water.
     for (int k = 0; k < 3; k++) {
         float u = x - 10 + k * 8, v = z - 14 - 3 * (k % 2);

@@ -209,6 +209,12 @@ void scene(Game *g) {
     }
     bool portrait = portraitCamera(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
+    if (g->page == LOCK_PILOT) {
+        portrait = true;
+        yaw=0;
+        pitch=1.336f;
+        eye=(V){0,18.43f,-4.29f};
+    }
     if (g->page == SURVEY_GLASS) {
         portrait = true;
         surveyCamera(g);

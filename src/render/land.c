@@ -206,6 +206,8 @@ void room(int a) {
         trainingGround(false);
     else if (a == LEDGER)
         countingHouse();
+    else if (inWorks(a))
+        aqueduct(a);
     else if (places[a].underground)
         depths(a);
     else

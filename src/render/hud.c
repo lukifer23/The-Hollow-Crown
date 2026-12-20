@@ -395,6 +395,12 @@ void hud(Game *g) {
     case ALBUM:
         albumPanel(g);
         break;
+    case LOCK_PILOT:
+        pilotPanel(g);
+        break;
+    case WATER_CHOICE:
+        chooseRiver(g);
+        break;
     case SURVEY_GLASS:
         surveyPanel(g);
         break;
@@ -403,7 +409,12 @@ void hud(Game *g) {
         icon(41,300,27,I_COMPASS,GOLD);
         label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);
         paragraph(inscription(&p,g->inspected),44,342,554,CREAM);
-        label(44,425,0,TEAL,"%s",wayAction(&p,g->inspected));
+        if (millEntrance(&p,g->inspected)) {
+            label(44,425,0,TEAL,"%s",millEntrance(&p,g->inspected));
+            if (cluePlace(g->inspected) && !(p.towpath & ROAD_PASS))
+                label(285,425,0,CREAM,"X   Track road");
+        } else
+            label(44,425,0,TEAL,"%s",wayAction(&p,g->inspected));
         label(472,425,0,GOLD,"A   Close");
         break;
     case TALK:
@@ -559,7 +570,7 @@ void hud(Game *g) {
         if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict || drawing(g) ||
                                 (g->attack && g->fight.action.form == GREAT_TOLL)))
             y = g->target < 0 ? 426 : 355;
-        if (g->page == PLAY && p.area == KITE_SEA)
+        if (g->page == PLAY && (p.area == KITE_SEA || inWorks(p.area)))
             y = 345;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);

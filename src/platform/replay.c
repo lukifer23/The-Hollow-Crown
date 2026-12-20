@@ -111,6 +111,15 @@ bool verifyRun(const Game *g, const char *name) {
                s.towpath == (TOWPATH_LIT | ROAD_PASS) && s.towpath == p->towpath &&
                s.placesRead == p->placesRead && s.xp == 37 && s.gold == 1 && s.tea==1 && s.herbs==1 &&
                dist(s.x - 5, s.z + 8) < 2.6f;
+    if (!strcmp(name, "mill"))
+        return s.area == FIELD && completed(&s,Q_WORKS) && s.tracked == Q_WORKS &&
+               s.works == (UNDER_MILL|DRIFT_LIFTED|BOTH_SEALS|PURL_FREE|ROLL_READ|BRIDGE_STEPS|GANNET_FLOW|BED_PICKED) &&
+               s.works==p->works && s.skiff==p->skiff && s.skiff%POOLS==POST_POOL && s.herbs==2 && s.xp==94;
+    if (!strcmp(name, "school"))
+        return s.area==FIELD && completed(&s,Q_WORKS) && s.tracked==Q_WORKS &&
+               s.works==(UNDER_MILL|DRIFT_LIFTED|BOTH_SEALS|PURL_FREE|ROLL_READ|OSIER_FLOW) &&
+               s.works==p->works && s.skiff==p->skiff && s.skiff%POOLS==POST_POOL &&
+               s.fish==1 && s.catches==1 && s.xp==84 && (s.placesRead & (1<<OSIER));
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

@@ -98,7 +98,18 @@ void fishingScene(const Game *g) {
     int start = nv;
     castView(g);
     // The rod, line, ripples and trout share a local frame on the bank.
-    if (g->p.area == WINDMERE) {
+    if (g->p.area == FIELD && g->p.x < -120 && (g->p.works&OSIER_FLOW)) {
+        // Look south from Osier's north landing over the actual backwater.
+        yaw=PI;
+        float dx=waymarks[OSIER].x+sites[FISH].x;
+        float dz=59.5f;
+        eye.x=dx-eye.x;
+        eye.z=dz-eye.z;
+        for(int i=start;i<nv;i++) {
+            verts[i].x=dx-verts[i].x;
+            verts[i].z=dz-verts[i].z;
+        }
+    } else if (g->p.area == WINDMERE) {
         V shift = {sites[WISH_POOL].x - sites[FISH].x, .28f, -42.01f};
         eye.x += shift.x;
         eye.y += shift.y;
@@ -114,7 +125,7 @@ void fishingHud(Game *g) {
     const Rod *r = &g->rod;
     panel(19, 14, 602, 55);
     icon(31, 25, 32, I_FISH, TEAL);
-    label(77, 30, 0, GOLD, "%s", g->p.area == WINDMERE ? "Wishing pool" : "Minnow bend");
+    label(77, 30, 0, GOLD, "%s", g->p.area == WINDMERE ? "Wishing pool" : g->p.x < -120 ? "Osier School" : "Minnow bend");
     label(257, 30, 0, CREAM, "Trout   %d", g->p.catches);
     if (g->p.longest)
         label(417, 30, 0, CREAM, "Best   %d cm", g->p.longest);

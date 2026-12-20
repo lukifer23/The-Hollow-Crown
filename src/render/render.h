@@ -18,6 +18,7 @@ typedef struct {
     float cellCpuMs, cellUploadMs;
 } Stats;
 extern Stats stats;
+enum { PILOT_MID = 199 };
 extern V eye;
 extern float yaw, pitch, day, lensScale;
 extern const Color coats[DYES_COAT], hairDyes[DYES_HAIR], complexions[SKIN_TONES];

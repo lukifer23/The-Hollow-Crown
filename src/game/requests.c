@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_WORKS)
+        return worksChapter(p);
     if (quest == Q_VANISHED)
         return towpathChapter(p);
     if (quest == Q_PETALS)
@@ -161,6 +163,10 @@ unsigned finishedStories(const Save *p) {
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
+    if (inWorks(p->area) || (quest == Q_WORKS && p->area == FIELD))
+        return worksTask(p, quest);
+    if (quest == Q_WORKS && outside(p->area))
+        return roadTo(p->area, FIELD);
     if (p->area == KITE_SEA) {
         static const Task descend = {0, -1, "Return to the White Spine"};
         return quest == Q_SKY ? &c->task : &descend;

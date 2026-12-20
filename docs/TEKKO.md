@@ -56,11 +56,16 @@ sh /home/player/hollow-crown-preview/launch.sh livingday
 sh /home/player/hollow-crown-preview/launch.sh secondchance
 # 0.35 and later
 sh /home/player/hollow-crown-preview/launch.sh unmarked
+# 0.36 and later
+sh /home/player/hollow-crown-preview/launch.sh mill
+sh /home/player/hollow-crown-preview/launch.sh school
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
 The kestrel run earns the Leafwing, returns to Talla for Sunsteel and the 15-coin upgrade, dives in first person at the bridge and lands an enhanced cut on the hound. It continues with 27 coins and 120 XP. For physical testing, tap Y then X near the apex, hold Y and add X, then check L1 and B after contact. Check the gold and blue inlay in both camera modes.
+
+The mill run enters through the split wheel, rescues Purl on the high route, reloads mid-lock and harvests exactly two blooms. The school run starts under the falls, sends the boat low, repeats for Purl and fishes at Osier. Both routes use the game’s normal command and save paths in isolation. Check that the four directions and A respond at the helm, B leaves progress intact and the number labels remain clear.
 
 The unmarked route checks the new investigation, a wrong bearing, a restart with one lamp lit, both market cart trips and a sale and purchase with Tippet. Use only a 0.35 or newer package for this route.
 

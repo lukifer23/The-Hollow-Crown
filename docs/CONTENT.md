@@ -20,3 +20,11 @@ Edit `content/brindlewick.json` (schema 1). One record per resident gives a walk
 `content/osier.json` schema 1 names existing waymarks and lanes. Each clue provides a fact and a short reading. Keep one reachable journal lead in each category. Bearing IDs are permanent individual bits 1, 2 and 4. A bearing defines a target, a name, riddle, optional hint and sight height above the local surface in metres. Clear the view in `tools/region.py` and verify all three sightlines at 480×360 plus the native overlay.
 
 The three listed lanes get lamps when the road reopens. Tippet's schedule uses game minutes, road names and zero-based point numbers from hearthvale.json. Repeating a point creates a stop. The return mirrors the 90-minute journey. Check the schedule whenever road points change. `make headless` compiles the tables and `python3 tests/osier.py` exercises invalid content. Use `python3 tools/tour.py --route unmarked --out build/unmarked sightSheaf sightReed sightWheel wren` after the desktop and trace builds.
+
+## Paper Lock
+
+Edit `content/paper-lock.json`. The grid starts in the southwest corner, three cells across and four up. Each basin has a permanent ID, short name and starting level 0–2. A gate joins two edge neighbours in either direction. Local player input uses levels 1–3. A press at a lift cycles the drum in one direction. At the final dock a replay returns to the start.
+
+`tools/paperlock.py` searches from launch, then walks the directed edges in reverse from every reachable delivery. It emits a gate mask, turn weight and name for each basin, plus one hint byte per possible state. The runtime calculates legal moves independently and checks the table on load. Altering IDs, initial levels, lifts or edges affects saved states. Keep the old plan or migrate its reachable states before shipping such an edit.
+
+`make headless` compiles the plan. `python3 tests/paperlock.py` rejects malformed and unreachable plans. The C unit suite independently explores legal inputs, compares reachable states and follows the hint from each one. Both command routes use the real entry, release, replay and save systems.
