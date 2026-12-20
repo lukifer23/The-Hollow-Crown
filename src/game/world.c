@@ -51,10 +51,11 @@ float road(float z) {
                     : 8 * clamp((z - 31) / 36, 0, 1) + 3 * sinf((z - 31) * .17f);
 }
 static float heightAt(float x, float z) {
+    if (dist(x, z - 25) > 52)
+        return fieldSample((int)x, (int)z);
     float h = clamp((fabsf(x) - 15) * .08f, 0, 1) * (1.5f + sinf(x * .16f) + sinf(z * .24f)) +
               clamp((z - 33) * .09f, 0, 1) * (2 + .8f * sinf(x * .22f) + .6f * cosf(z * .3f));
-    return h * clamp((fabsf(z - 28) - 4) / 6, 0, 1) - 1.2f * clamp((4 - fabsf(z - 28)) / 2, 0, 1) +
-           clamp((dist(x, z - 25) - 53) * .49f, 0, 16);
+    return h * clamp((fabsf(z - 28) - 4) / 6, 0, 1) - 1.2f * clamp((4 - fabsf(z - 28)) / 2, 0, 1);
 }
 // Match the diagonal used by terrain(), including on sloped ground.
 float ground(float x, float z) {
@@ -79,9 +80,7 @@ float surface(int area, float x, float z) {
         return .218f;
     if (area != FIELD)
         return countryGround(area, x, z);
-    if (fabsf(z - 28) < 4 && fabsf(x) < 2.05f)
-        return .08f;
-    return ground(x, z);
+    return bridgeFloor(x, z);
 }
 
 static bool box(float x, float z, float a, float b, float w, float d, float r) {
@@ -119,7 +118,7 @@ void world(void) {
     int kept = 0;
     for (int i = 0; i < woods->count; ++i) {
         Tree t = woods->trees[i];
-        if (!onTrail(FIELD, t.x, t.z, 1.6f))
+        if (!onTrail(FIELD, t.x, t.z, 1.6f) && !onLane(t.x, t.z, 1.6f))
             woods->trees[kept++] = t;
     }
     woods->count = kept;
@@ -209,14 +208,16 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == VAULT && fabsf(fabsf(x) - 6) < .6f + r && fabsf(fabsf(z) - 5) < .6f + r)
             return true;
     } else {
-        if (dist(x, z - 25) > 59 - r ||
-            treesBlock(grove(area), x, z, r, height, except == CAMERA_RAY))
-            return true;
         if (area == FIELD) {
-            if (buildings(x, z, r) ||
-                (height < 1.1f && fabsf(z - 28) < 3.5f + r && fabsf(x) > 2.05f - r))
+            if (countryObstruction(x, z, r, height, except == CAMERA_RAY))
                 return true;
-        } else if (landscapeBlocks(area, x, z, r, height))
+            if (fabsf(x) > 66 || fabsf(z - 24) > 66)
+                return false;
+            if (buildings(x, z, r))
+                return true;
+        } else if (dist(x, z - 25) > 59 - r || landscapeBlocks(area, x, z, r, height))
+            return true;
+        if (treesBlock(grove(area), x, z, r, height, except == CAMERA_RAY))
             return true;
     }
     for (int i = 0; i < COUNT(fixtures); i++) {
@@ -276,7 +277,7 @@ bool recoverPosition(Save *p) {
     if (!isfinite(p->x) || !isfinite(p->z))
         return false;
     if (outside(p->area)) {
-        if (dist(p->x, p->z - 25) > 59)
+        if (p->area == FIELD ? !inCountry(p->x, p->z, 0) : dist(p->x, p->z - 25) > 59)
             return false;
     } else if ((unsigned)p->area >= AREAS || fabsf(p->x) > places[p->area].width ||
                fabsf(p->z) > places[p->area].depth) {

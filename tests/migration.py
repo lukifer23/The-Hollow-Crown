@@ -29,7 +29,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'migrate')
     assert v1.read_bytes() == original
     current = v2.read_bytes()
-    assert unpack_from('<4I', current) == (0x4e574144, 16, 0, 22)
+    assert unpack_from('<4I', current) == (0x4e574144, 17, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
 
@@ -229,3 +229,15 @@ with TemporaryDirectory() as directory:
         run(directory, 'reject')
         assert v1.read_bytes() == original
         assert v2.read_bytes() == signed(protected)
+
+# Gold record produced on main at 10f60d9 using tests/kestrel.c.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path('tests/fixtures/first-light-v16.hex').read_text())
+    assert signed(seed[:-4]) == seed and unpack_from('<I',seed,4)[0]==16
+    bank=Path(directory)/'dawn-0-1.save'
+    bank.write_bytes(seed)
+    run(directory,'return')
+    run(directory,'returned')
+    now=max(Path(directory).glob('dawn-0-*.save'),key=lambda p: unpack_from('<I',p.read_bytes(),12)[0]).read_bytes()
+    assert unpack_from('<I',now,4)[0]==17 and signed(now[:-4])==now
+    assert pack("<II",227,1) in now[92:-4]

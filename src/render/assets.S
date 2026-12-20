@@ -25,6 +25,13 @@ tile_winter: .incbin "build/winter.bin"
 .global tile_blackroot
 tile_blackroot: .incbin "build/blackroot.bin"
 .balign 4
+.global tile_fields
+tile_fields: .incbin "build/fields.bin"
+.global valleyPaper
+valleyPaper: .incbin "build/chart.bin"
+.global grain
+grain: .incbin "build/grain.bin"
+.balign 4
 .global recordings
 recordings: .incbin "build/bank.bin"
 .section .note.GNU-stack,"",%progbits

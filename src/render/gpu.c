@@ -5,7 +5,7 @@
 #include "width.h"
 #define DECL(n) __typeof__(&gl##n) n;
 API(DECL)
-extern unsigned char sky[], cirrus[], gloam[], cards[], sheet[], pigments[], windowView[];
+extern unsigned char valleyPaper[], sky[], cirrus[], gloam[], cards[], sheet[], pigments[], windowView[];
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
 V eye;
@@ -13,7 +13,7 @@ float yaw, pitch, day, lensScale = 1;
 Vertex verts[90000];
 int nv;
 static float lensShift;
-static GLuint letterTex, windowTex, facesP, facesTex, worldP, soilP, quadP, atlas, view, skytex, woodtex, airtex,
+static GLuint atlasTex, letterTex, windowTex, facesP, facesTex, worldP, soilP, meadowP, quadP, atlas, view, skytex, woodtex, airtex,
     depth, fbo;
 static int width;
 void batch(int start, int count) {
@@ -117,6 +117,16 @@ bool renderer(void) {
                     "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
     // Ink alpha describes how much pigment covers the base skin colour.
     // Surface patches share the regular depth test and write opaque pixels.
+    // The same world coordinates address the regional painting and a
+    // repeating eight-metre square of close brushwork. No texture arrays.
+    meadowP = program(vs,
+        "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
+        "uniform sampler2D tex;uniform sampler2D detail;"
+        "void main(){lowp vec3 c=texture2D(tex,uv*.25+vec2(.375)).rgb*tint.rgb;"
+        "lowp vec3 grit=texture2D(detail,uv*16.).rgb;"
+        "gl_FragColor=vec4(mix(c*(.39+grit*.83),haze.rgb,haze.a),1.);}");
+    UseProgram(meadowP);
+    Uniform1i(GetUniformLocation(meadowP, "detail"), 1);
     facesP = program(vs, "precision mediump float;varying lowp vec3 light,skin;"
                          "varying lowp vec4 haze;varying mediump vec2 printed;"
                          "uniform sampler2D tex;void main(){lowp vec4 t=texture2D(tex,printed);"
@@ -134,6 +144,7 @@ bool renderer(void) {
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    texture(&atlasTex, 352, 352, GL_RGB, valleyPaper);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
@@ -174,6 +185,11 @@ static void flush(GLuint tex, int font) {
     DrawArrays(GL_TRIANGLES, 0, count);
     count = 0;
     stats.calls++;
+}
+void drawPaper(void) {
+    flush(atlas,1);
+    sprite(28,61,352,352,0,0,1,1,0xffffff,255);
+    flush(atlasTex,0);
 }
 void rect(int x, int y, int w, int h, Color c, int a) {
     sprite(x, y, w, h, .003, .996, 0, 0, c, a);
@@ -245,13 +261,19 @@ void cameraUniforms(GLuint id, int a) {
     // The chase camera stays well clear of the saddle in flight. Move
     // the near plane from 28 cm to 1.4 m for the 207 m view on D16.
     bool skyView = a == KITE_SEA && lensShift == 0;
-    Uniform4f(GetUniformLocation(id, "lens"), lensShift, lensScale, skyView ? 1.0135f : 1.007f, skyView ? 2.8f : .56f);
+    bool valley=a==FIELD && lensShift==0;
+    Uniform4f(GetUniformLocation(id, "lens"), lensShift, lensScale,
+              skyView ? 1.0135f : valley ? 1.0018f : 1.007f, skyView ? 2.8f : valley ? .5605f : .56f);
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
     bool room = !outside(a) && a != TRAINING;
     if (a == KITE_SEA) {
         Uniform4f(GetUniformLocation(id,"fog"),.745f*f,.863f*f,.941f*f,178);
+        return;
+    }
+    if (valley) {
+        Uniform4f(GetUniformLocation(id,"fog"),.642f*f,.774f*f,.803f*f,288);
         return;
     }
     if (a == BLACKROOT) {
@@ -272,6 +294,9 @@ void cameraUniforms(GLuint id, int a) {
 bool frame(Game *g) {
     stats.streamMs = stats.prepareMs = stats.uploadMs = 0;
     stats.streamKiB = stats.cacheHits = stats.prepared = stats.evicted = stats.uploadBytes = 0;
+    stats.nearCells = stats.farCells = stats.cellLoads = stats.cellDrops = 0;
+    stats.waitingCells = stats.cellBytes = 0;
+    stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
@@ -311,6 +336,8 @@ bool frame(Game *g) {
     int a = g->p.area, w = resolution[g->opt.res];
     if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(a))
         return false;
+    if (a == FIELD && !fitting && g->page != MOVES && !prepareCountry(g))
+        return false;
     if (w != width)
         resize(w);
     nv = printCount = 0;
@@ -348,8 +375,11 @@ bool frame(Game *g) {
         }
     }
     Enable(GL_DEPTH_TEST);
-    if (!fitting && g->page != MOVES)
+    if (!fitting && g->page != MOVES) {
+        if (a == FIELD)
+            drawCountry(meadowP, worldP);
         staticGeometry(g, a, soilP, worldP);
+    }
     else
         cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
     BindBuffer(GL_ARRAY_BUFFER, 0);
@@ -422,11 +452,13 @@ void shutdownGL(void) {
     DeleteTextures(1, &facesTex);
     DeleteTextures(1, &windowTex);
     DeleteProgram(soilP);
+    DeleteProgram(meadowP);
     DeleteProgram(quadP);
     freeScenery();
     DeleteTextures(1, &woodtex);
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
+    DeleteTextures(1, &atlasTex);
     DeleteTextures(1, &letterTex);
     DeleteTextures(1, &skytex);
     DeleteTextures(1, &airtex);

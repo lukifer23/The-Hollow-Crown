@@ -33,6 +33,13 @@ int main(int argc, char **argv) {
         }
     if (area != FIELD)
         return ferror(stdout) ? 1 : 0;
+    for (int i = 0; i < nlanes; ++i) {
+        const Track *t=lanes+i;
+        printf("L %.3f", t->radius);
+        for (int j=0;j<t->count;j++)
+            printf(" %.3f %.3f", t->path[j].x, t->path[j].z);
+        puts("");
+    }
     for (int i = 0; i < nhouses; i++) {
         House h = houses[i];
         printf("H %.3f %.3f %.3f %.3f %.3f\n", h.x, h.z, h.w, h.d, h.h);

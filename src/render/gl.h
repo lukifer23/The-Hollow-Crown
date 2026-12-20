@@ -26,13 +26,16 @@
     F(GenBuffers)                                                                                  \
     F(BindBuffer)                                                                                  \
     F(BufferData)                                                                                  \
-    F(PixelStorei) F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri)                 \
-        F(GenFramebuffers) F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers)          \
-            F(BindRenderbuffer) F(RenderbufferStorage) F(FramebufferRenderbuffer)                  \
-                F(CheckFramebufferStatus) F(Viewport) F(ClearColor) F(Clear) F(Enable) F(Disable)  \
-                    F(EnableVertexAttribArray) F(DisableVertexAttribArray) F(VertexAttribPointer)  \
-                        F(DrawArrays) F(BlendFunc) F(ReadPixels) F(DeleteProgram) F(DeleteBuffers) \
-                            F(DeleteTextures) F(DeleteFramebuffers) F(DeleteRenderbuffers)
+    F(Uniform1i)                                                                                   \
+    F(ActiveTexture)                                                                               \
+    F(PixelStorei)                                                                                 \
+    F(GenTextures) F(BindTexture) F(TexImage2D) F(TexParameteri) F(GenFramebuffers)                \
+        F(BindFramebuffer) F(FramebufferTexture2D) F(GenRenderbuffers) F(BindRenderbuffer)         \
+            F(RenderbufferStorage) F(FramebufferRenderbuffer) F(CheckFramebufferStatus)            \
+                F(Viewport) F(ClearColor) F(Clear) F(Enable) F(Disable) F(EnableVertexAttribArray) \
+                    F(DisableVertexAttribArray) F(VertexAttribPointer) F(DrawArrays) F(BlendFunc)  \
+                        F(ReadPixels) F(DeleteProgram) F(DeleteBuffers) F(DeleteTextures)          \
+                            F(DeleteFramebuffers) F(DeleteRenderbuffers)
 
 #define DECLARE_GL(name) extern __typeof__(&gl##name) name;
 API(DECLARE_GL)
@@ -45,6 +48,12 @@ bool firstScenery(void);
 bool prepareScenery(int area);
 void staticGeometry(const Game *g, int area, GLuint soil, GLuint world);
 void freeScenery(void);
+int groundTexture(GLuint tex, const unsigned char *data, int width);
+bool initCountry(void);
+bool prepareCountry(const Game *g);
+void drawCountry(GLuint meadow, GLuint world);
+void freeCountry(void);
+bool nearVillage(int i, int j);
 static inline double elapsedMs(Uint64 start) {
     return 1000.0 * (SDL_GetPerformanceCounter() - start) / SDL_GetPerformanceFrequency();
 }

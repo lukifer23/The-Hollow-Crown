@@ -1,5 +1,5 @@
 #include "game.h"
-const Place places[AREAS] = {[FIELD] = {"Hearthvale", 59, 59, false},
+const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADIUS, false},
                              [VAULT] = {"Cradle Hall", 8, 14, true},
                              [INN] = {"Copper Kettle", 5, 5, false},
                              [HOME] = {"Hillside cottage", 5, 5, false},

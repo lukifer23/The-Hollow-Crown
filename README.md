@@ -1,18 +1,24 @@
 # The Hollow Crown
 
-**First Light** is an original offline 3D adventure for Tekko One, developed on Linux with the C11 Dawnforge engine.
+**The Long Road** is the second development campaign for an original offline 3D adventure for Tekko One, developed on Linux with the C11 Dawnforge engine.
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
-![Brindlewick title screen](docs/shots/000.png)
+![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**On the development Tekko** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [Handheld measurements](docs/VALIDATION.md#physical-028)
+**Preview 0.29** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
+
+![An overlook above Brindlewick](docs/shots/overlook.png)
+
+[The Golden Fields](docs/shots/oats.png) · [Greywater](docs/shots/greywater.png) · [Valley map](docs/shots/valley.png) · [Build and validation](docs/VALIDATION.md#continuous-hearthvale)
+
+**On the development Tekko (First Light 0.28)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [Handheld measurements](docs/VALIDATION.md#physical-028)
 
 ![Crown tile](docs/shots/crown-card.png)
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.28** connects three parts of Hearthvale with the White Spine, the islands of the Kite Sea and the streets of Blackroot. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+The adventure connects Hearthvale with the White Spine, the islands of the Kite Sea and the streets of Blackroot. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
@@ -245,7 +251,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.28 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.29 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -310,6 +316,7 @@ python3 tools/tour.py --route inscribe --out build/inscribe
 ROUTE=inscribe WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=spar WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=snow WIDTHS=480 ./build.sh benchmark
+ROUTE=longroad ./build.sh capture  # uninterrupted circuit with sound
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
 ./build.sh music         # 15 pieces in build/score.wav with FFmpeg

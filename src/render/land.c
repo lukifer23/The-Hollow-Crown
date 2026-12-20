@@ -81,7 +81,7 @@ static void towers(void) {
 void soil(int area, int X, int Z) {
     for (int x = X; x < X + 16; x += 2)
         for (int z = Z; z < Z + 16; z += 2) {
-            if (dist(x, z - 25) > 79)
+            if (area != FIELD && dist(x, z - 25) > 79)
                 continue;
             V a = land(area, x, z), b = land(area, x + 2, z), c = land(area, x + 2, z + 2),
               d = land(area, x, z + 2);
@@ -103,6 +103,7 @@ void terrain(int area, int X, int Z) {
                 if (r < 58 && fabsf(x - road(z)) > 2.1f && abs(z - 28) > 4) {
                     float u = x + randf() * 2, v = z + randf() * 2, y = ground(u, v) - .055;
                     if (fabsf(u - road(v)) < 2.19f || onTrail(FIELD, u, v, 0) ||
+                        (r > 44 && onLane(u,v,0)) ||
                         (fabsf(u) < 14 && v > -18 && v < 21 && (int)(randf() * 3)))
                         continue;
                     for (int j = 0; j < 3; j++) {
@@ -170,6 +171,7 @@ void buildLandmarks(int area) {
         return;
     }
     towers();
+    greywaterBanks();
     for (int j = 0; j < 16; j++) {
         float x = -4 + j * .55;
         taper(x, -.15, -1.6 + .28 * sinf(j), .28, .25, .21, 6, 0xb69270);

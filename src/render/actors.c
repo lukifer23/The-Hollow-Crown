@@ -250,9 +250,11 @@ void scene(Game *g) {
     }
     viewSin = sinf(yaw);
     viewCos = cosf(yaw);
+    if (a==FIELD)
+        countryLife(g);
     bool mounted = p.riding && g->page != TITLE;
     bool showPlayer = !portrait && (g->page == SKATING ||
-                                    dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : 1.15f));
+                                    dist(eye.x - p.x, eye.z - p.z) > (mounted ? 1.88f : (a==FIELD && dist(p.x,p.z-24)>58 ? 1.97f : 1.15f)));
     if (showPlayer) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);

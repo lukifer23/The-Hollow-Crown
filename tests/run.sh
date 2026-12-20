@@ -4,7 +4,7 @@ dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 "$@" "$dir" start
 "$@" "$dir" finish
-for route in village lamp market hunt score roads ride wild river snow spar inscribe parade foundry kite trail quilt weave forest glide kestrel; do
+for route in village lamp market hunt score roads ride wild river snow spar inscribe parade foundry kite trail quilt weave forest glide kestrel longroad; do
     mkdir "$dir/$route"
     "$@" "$dir/$route" "$route"
 done

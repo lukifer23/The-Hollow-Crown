@@ -1,4 +1,4 @@
-# The Long Road · following First Light 0.28
+# The Long Road · 0.29
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,12 +6,13 @@ The development Tekko has 0.28 at /home/player/hollow-crown-preview and a revers
 
 ## Current build
 
-The Long Road begins with a bounded scenery cache on top of First Light 0.28. Format 16 loads saves from previews 1–15. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
+The FIELD simulation now covers a 252 m radius. The [authoring guide](CONTENT.md) covers survey pages, roads, bridge heights and discovery IDs. Format 17 reads 1–16. The old 0.28 Kestrel save is exercised in two processes by the return route. Keep each player and version in its own directory during validation. Build and check with `./build.sh test`, `./build.sh emulate`, then `./build.sh package`. A cross build and QEMU run do not verify physical play.
 
 The [traveler's guide](TRAVELERS_GUIDE.md) covers the fifteen quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
+| Full eastern road, hill, western return and permanent map entries | longroad |
 | Brindlewick, track, road hound, guardian, hatchling choice and cottage | adventure |
 | Village economy, cooking, pets and garden | market, village, lamp |
 | Hush Below seals, archive and four notes | hunt, score |
@@ -25,11 +26,11 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the fifteen quests, controls a
 | Wind lilies, safe continuation in flight and Fox's two replies | glide |
 | Upgraded Sunsteel, aerial cut, guard budget and recoil | kestrel, tools/footwork.py swoop, tests/poses.c |
 
-For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=kestrel WIDTHS=480 ./build.sh benchmark` with an appropriate host CPU list. Separate play, menus and transitions. Benchmark logs and private profiles stay in build/. Save representative measurements in benchmarks/desktop.
+For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroad WIDTHS=480 ./build.sh benchmark` with an appropriate host CPU list. Separate play, menus and transitions. Benchmark logs and private profiles stay in build/. Save representative measurements in benchmarks/desktop.
 
 Next work in priority order
 
 1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
 2. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
-3. Expand continuous Hearthvale first, including a real ridge, a river, living residents and the vanished road. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v15 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
+3. Validate high Leafwing drops, fast reversals, Rowan and Kestrel over the new terrain. Use the foundations at the mill and bridge for the vanished road. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v16 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
 4. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

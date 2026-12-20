@@ -1,8 +1,8 @@
 # The Long Road
 
-The next campaign expands the land surrounding Brindlewick. Preserve the original center, arches, indoor transitions and character progress. Start with a continuous walking circuit through farms and the Greywater crossings to a high lookout, then return by the woods. Put the waterworks beneath the mill and give the lost road a consequence that changes the way people use the valley.
+Hearthvale now has a continuous walking circuit through farms and the Greywater crossings to a high lookout, with a western return through the woods. Preserve the original center, arches, indoor transitions and character progress. Put the waterworks beneath the mill and give the lost road a consequence that changes the way people use the valley.
 
-* Measure preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge and the return of a format 16 character.
+* Measure preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge, high landings and dives. Continue the format 16 regression across new releases.
 * Give residents routes and weather, wildlife habitats and relationships a place in the geography.
 * Carry discoveries back into the cottage, market and crafting. Keep Wick's model of the Drowned March as a clue for later.
 

@@ -3,11 +3,11 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
-ART := $(TYPE) build/cirrus.bin build/gloam.bin build/postcards.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin $(COUNTRY_MAPS)
+ART := $(TYPE) build/cirrus.bin build/gloam.bin build/postcards.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin build/fields.bin build/grain.bin build/chart.bin $(COUNTRY_MAPS)
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
@@ -41,12 +41,20 @@ build/portraits.bin: tools/portraits.py
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
-build/survey: $(call native,src/game/world.c src/game/sites.c src/game/country.c src/game/roads.c tools/survey.c)
+build/geography.inc: tools/region.py content/hearthvale.json
+	@mkdir -p build
+	python3 tools/region.py $@
+build/native/src/game/region.o build/san/src/game/region.o build/cross/src/game/region.o: build/geography.inc
+build/survey: $(call native,src/game/region.c src/game/world.c src/game/sites.c src/game/country.c src/game/roads.c tools/survey.c)
 	$(CC) $(OPT) $^ -lm -o $@
 build/survey.txt: build/survey
 	$< >$@
-build/valley.bin: tools/paint.py tools/mipmaps.py build/survey.txt
+build/village.png: tools/paint.py build/survey.txt
 	python3 tools/paint.py
+build/chart.bin: tools/atlas.py build/fields.bin
+	python3 tools/atlas.py
+build/valley.bin build/fields.bin build/grain.bin &: tools/fields.py tools/mipmaps.py tools/region.py content/hearthvale.json build/village.png
+	python3 tools/fields.py
 $(COUNTRY_MAPS): build/%.bin: tools/countryside.py tools/mipmaps.py build/survey
 	python3 tools/countryside.py $*
 build/people.h: tools/tailor.py tools/storyhands.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
@@ -159,5 +167,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/village.png build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: music desktop headless tekko debug test emulate package benchmark trace clean capture tour

@@ -2,6 +2,10 @@
 
 The Linux development unit identified as goodluckOS GA36MB over USB. The serial shell reported GA36-MB A23, armv7l, a 506092 KiB memory total, 455288 KiB available, 45.9 GiB free on the VFAT player partition and goodluckOS 0.0.1. appctl supported launch-application and reported a populated launcher. Do not select an install method from the OS number. The [optional home menu](#home-menu) was installed separately after the 0.28 standalone tests.
 
+## Preview boundary
+
+The installed 0.28 game and menu have not been changed for The Long Road. A 0.29 package contains a `longroad` verification trace. For comparison, stage the new package in a **different** disposable directory on an idle development unit and verify its manifest there. Run the executable in that folder through the supervisor with `--tekko --width 480 --bench /tmp/<unique>.csv --trace <absolute path>/longroad.txt --verify-longroad --frames <half the line count> --card-test`. The standard launch script targets the installed preview path. Do not run it against the wrong build. Keep production profiles and the menu untouched.
+
 ## Build
 
 Use Zig 0.14.1, readelf, GNU Make, SDL 2.32.10 headers, and the private matching ARM SDL2 library. In an ignored .env.local set ZIG to the binary, SDL_HEADERS to the folder containing SDL.h and TEKKO_SDK to the folder containing libSDL2.so or libSDL2-2.0.so. This host discovered Zig in Barellwing/artifacts/tekko-tools/python/ziglang and SDL under LumenWild/src/build/{SDL2-2.32.10/include,sdlarm}. These are optional build-time defaults. No SDK files are shipped. Run from project root.

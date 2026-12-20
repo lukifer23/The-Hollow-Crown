@@ -1,0 +1,255 @@
+"""Compile Hearthvale's relief and collision pages. Python standard library only."""
+import json
+import math
+from pathlib import Path
+import re
+import sys
+from functools import lru_cache
+
+SIZE = 32
+CZ = 24
+KINDS = ("marker", "windmill", "camp", "drybridge", "checkpoint", "mill", "orrery", "cabin",
+         "falls", "ruin", "wagon", "tower", "statue", "beech", "kiln", "arch", "shelter",
+         "root", "skiff", "bees", "barn")
+SOURCE = Path("content/hearthvale.json")
+
+
+def validate(doc):
+    def check(ok, item):
+        if not ok:
+            raise ValueError(f"bad regional content: {item}")
+
+    check(doc["schema"] == 1 and 0 < doc["seed"] < 2**32, "schema or seed")
+    radius = doc["radius"]
+    check(100 < radius <= 2044 and (radius + 4) % SIZE == 0, "radius")
+    def legal(x, z):
+        return math.hypot(x, z - CZ) < radius - 5
+
+    river = doc["river"]
+    check(river[0][0] < -radius and river[-1][0] > radius, "river length")
+    for a, b in zip(river, river[1:]):
+        check(a[0] < b[0] and abs(a[1]-b[1]) <= b[0]-a[0], "river gradient")
+    for i, x in enumerate(doc["bridges"]):
+        check(abs(x) < radius and all(abs(x-u)>12 for u in doc["bridges"][:i]), "bridge")
+
+    names = set()
+    linked, roads = set(), []
+    for key, w, pts in doc["roads"]:
+        check(key not in names and re.fullmatch(r"[a-z_]+", key), key)
+        names.add(key)
+        check(.5 <= w <= 3.5 and 2 <= len(pts) <= 48, key)
+        for x, z in pts:
+            check(legal(x,z), (key,x,z))
+        for a,b in zip(pts,pts[1:]):
+            check(1 <= math.dist(a,b) <= 55, (key,a,b))
+        roads.append({tuple(p) for p in pts})
+        linked.update(p for p in roads[-1] if abs(p[0]) < 52 and -34 < p[1] < 70)
+    for _ in roads:
+        for route in roads:
+            if route & linked:
+                linked.update(route)
+    check(all(route & linked for route in roads), "disconnected road")
+    ids = set()
+    for i, name, kind, x, z, w, d, title, line in doc["places"]:
+        check(0 <= i < 31 and i not in ids and name not in names, name)
+        ids.add(i)
+        names.add(name)
+        check(re.fullmatch(r"[A-Z_]+", name) and kind in KINDS, name)
+        check(legal(x,z) and 0 <= d < 7 and 0 <= w < 7, name)
+        check(0 < len(title) <= 28 and 0 < len(line) <= 174 and
+              all(" " <= c <= "~" for c in line+title), name)
+        for j, other, _, a, b, u, v, *_ in doc["places"]:
+            if i != j:
+                check(math.hypot(x-a,z-b) > max(w,d)+max(u,v)+1.8, (name,other))
+    check(ids == set(range(len(ids))), "gap in discovery catalog")
+
+
+def mix(a, b, t):
+    return a + (b-a)*max(0,min(t,1))
+
+
+def smooth(t):
+    s = max(0,min(t,1))
+    return s*s*(3-2*s)
+
+
+def river_z(x, knots):
+    for (a,b),(u,v) in zip(knots, knots[1:]):
+        if x <= u:
+            return mix(b,v,(x-a)/(u-a))
+    return knots[-1][1]
+
+
+def path_distance(x,z,start,end):
+    u,v = start
+    dx,dz = end[0]-u,end[1]-v
+    t = max(0,min(1, ((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)))
+    return math.hypot(x-u-dx*t,z-v-dz*t)
+
+
+def hash32(n):
+    n &= 0xffffffff
+    n = (n ^ (n >> 16)) * 0x7feb352d & 0xffffffff
+    n = (n ^ (n >> 15)) * 0x846ca68b & 0xffffffff
+    return n ^ (n >> 16)
+
+
+def district(x,z):
+    """Indices are paint palettes. Never stored as player progression."""
+    if math.hypot(x,z-24) < 58:
+        return 0
+    if abs(z-27)<17 and x>60 or x>180 and z>30:
+        return 3
+    if x<-131 and z<62:
+        return 6
+    if x<-57 and z>50:
+        return 7 if x<-159 and z>72 else 2
+    if z > 96:
+        return 4
+    if x>25 and z<-26 and z>-130:
+        return 1
+    return 5
+
+
+class Region:
+    def __init__(self, doc):
+        validate(doc)
+        self.doc = doc
+        self.radius = doc["radius"]
+        self.side = (self.radius + 4) // SIZE
+        self.places = sorted(doc["places"])
+        self.segments = {}
+        for key, w, pts in doc["roads"]:
+            for a,b in zip(pts,pts[1:]):
+                for j in range(int((min(a[1],b[1])-CZ-8)//SIZE),int((max(a[1],b[1])-CZ+8)//SIZE)+1):
+                    for i in range(int((min(a[0],b[0])-8)//SIZE),int((max(a[0],b[0])+8)//SIZE)+1):
+                        self.segments.setdefault((i,j),[]).append((w,a,b))
+
+    def verge(self,x,z):
+        paths = self.segments.get((x//SIZE,(z-CZ)//SIZE),())
+        return min((path_distance(x,z,a,b)-w for w,a,b in paths), default=100.)
+
+    def water(self,x,z):
+        return min(abs(z-river_z(x,self.doc["river"]))-4,
+                   math.hypot(x+166,(z-12)*1.29)-32)
+
+    def elevation(self,x,z):
+        s,c=math.sin,math.cos
+        # The Meridian is a spur of the northern ridge. The approach from
+        # the east has three switchbacks. Its south face looks over town.
+        waves = s(.063*x+.022*z) + .71*c(.103*z) + .55*s(.11*x-.071*z)
+        hill = 5.9 + 2.1*waves + 2*s(.031*x)*c(.02*z) + .35*c(.22*x+.141*z)
+        west = smooth((-x-51)/73)
+        hill += west * (5.4 + 3.22*s(z*.095) + 2.73*c(x*.052+z*.019))
+        hill += 17*smooth((-z-115)/79)*(1+.23*c(x*.062))
+        ridge = smooth((z-76)/99)*smooth((144-abs(x-44)+6*s(z*.09))/110)
+        hill += (51+4*c(.087*x-.066*z))*ridge
+        hill += 18*smooth((z-194)/54) + 7*smooth((z-82)/35)*smooth((x-69)/34)
+        hill += 4.5*smooth((x-130)/55)
+        # Old bed, running south from the foreign side of the mill.
+        cut = smooth((z+78)/18)*smooth((25-z)/17)*smooth((19-abs(x-128))/11)
+        hill = mix(hill, .65 + min(5.6,abs(x-128)*.72), cut)
+        y = self.water(x,z)
+        h = mix(-1.5, 0, (y+3.5)/3.5) + hill*smooth(y/18)
+        # Raised shelf behind the veil. The falls mask the lip.
+        lip = 4 + 44*smooth((abs(z-56)-6)/22)
+        h += 19*smooth(.5+(x-197)/lip)*smooth((70-abs(z-56))/45)
+        apron=max(abs(abs(x-128)-10),abs(z+18)-2)
+        h=mix(h,6.46,smooth((6-apron)/4))
+        # Preserve the low ledges around the village's original bridge.
+        r = math.hypot(x,z-25)
+        old = max(0,min((abs(x)-15)*.08,1))*(1.5+s(.16*x)+s(.24*z))
+        old += max(0,min(1,(z-33)*.09))*(2+.8*s(x*.22)+.6*c(z*.3))
+        old = old*max(0,min(1,(abs(z-28)-4)/6)) - 1.2*max(0,min(1,(4-abs(z-28))/2))
+        return mix(old,h,smooth((r-52)/24))
+
+    @lru_cache(maxsize=8192)
+    def level(self,x,z):
+        y = self.elevation(x,z)
+        # Buildings rest on level foundations that meet the surrounding slope.
+        for i,key,kind,u,v,w,d,title,line in self.places:
+            if kind not in ("windmill","barn","mill","tower","cabin","orrery","kiln","shelter","ruin","arch"):
+                continue
+            distance = max(abs(x-u)-w,abs(z-v)-(d or w))
+            if distance < 10:
+                blend = smooth((10-distance)/7)
+                if kind == "mill":
+                    blend *= smooth((z-37)/5)
+                y=mix(y,self.elevation(u,v),blend)
+        rim = smooth((math.hypot(x,z-CZ)-self.radius+12)/24)
+        y += rim*(19+3*math.sin(.17*x+.12*z))
+        return round(256*y)
+
+    def plant(self,u,v):
+        # Each 4 m square has one independent candidate. Roots stay inside
+        # their square. Sides touching the village use a 2 m verge.
+        h = hash32(self.doc["seed"] ^ (u*1000003) ^ (v*917513))
+        x,z=u+.875+(h%19)/8,v+.875+((h>>5)%19)/8
+        region=district(x,z)
+        cover = (.27,.087,.66,.2,.16,.24,.17,.55)[region]
+        cover *= 1+.37*math.sin(x*.26)*math.cos(z*.19)
+        if (h>>24) >= cover*256 or (abs(x)<66 and abs(z-CZ)<66):
+            return 0
+        if (129<z<173 and abs(x-.27*z)<12) or (169<x<206 and 49<z<74):
+            return 0
+        if ((abs(x-128)<9 and -76<z<26) or self.water(x,z)<.7 or
+            self.verge(x,z)<1.62 or (50<x<102 and -94<z<-52)):
+            return 0
+        for i,key,kind,a,b,w,d,*_ in self.places:
+            if abs(x-a)<w+4.5 and abs(z-b)<(d or w)+4.5:
+                return 0
+        types = ((0,1,2,3,4),(5,5,6,3,4),(1,6,7,7,4),(6,7,3,4,4),
+                 (0,1,4,4,4),(0,2,3,6,4),(2,5,8,4,4),(7,11,12,12,4))
+        kind=types[region][(h>>10)%5]
+        scale=round(64*(.69+((h>>16)%77)*.01)*(1.16 if region in (2,7) and kind!=4 else 1))
+        return round((x-u)*8) | (round((z-v)*8)<<5) | (kind<<10) | (scale<<14)
+
+    def page(self,i,j):
+        x,z=i*SIZE,j*SIZE+CZ
+        heights=[self.level(x+u,z+v) for v in range(0,SIZE+1,2) for u in range(0,SIZE+1,2)]
+        trees=[self.plant(x+u,z+v) for v in range(0,SIZE,4) for u in range(0,SIZE,4)]
+        # One bit per two-metre ground square. Keep tufts off the roads
+        # and out of deep water. This work never runs in a streaming frame.
+        meadow=[]
+        for v in range(1,SIZE,2):
+            mask=0
+            for u in range(1,SIZE,2):
+                if self.verge(x+u,z+v)>.42 and self.water(x+u,z+v)>-.35:
+                    mask |= 1 << (u//2)
+            meadow.append(mask)
+        return heights,trees,meadow
+
+    def catalog(self):
+        yield "// Generated from content/hearthvale.json"
+        yield f"_Static_assert(HEARTH_RADIUS == {self.radius} && FIELD_CELL == {SIZE} && HEART_Z == {CZ}, \"grid\");"
+        yield f"_Static_assert(NMARKS == {len(self.places)}, \"mark count\");"
+        for i,key,*_ in self.places:
+            yield f'_Static_assert({key} == {i}, "persistent id for {key}");'
+        yield "const Waymark waymarks[NMARKS] = {"
+        for i,key,kind,x,z,w,d,title,line in self.places:
+            yield f" [{key}] = {{ SITE_{kind.upper()}, {x}, {z}, {w}, {d}, {json.dumps(title)}, {json.dumps(line)} }},"
+        yield "};"
+        yield "const Point greywater[] = {"+",".join(f"{{{x},{z}}}" for x,z in self.doc["river"])+"};"
+        yield "const int crossings[] = {"+",".join(map(str,self.doc["bridges"]))+"};"
+        yield "const Track lanes[] = {"
+        for key,w,pts in self.doc["roads"]:
+            yield f' {{"{key}",{w},{len(pts)},(const Point[]){{'+",".join(f"{{{x},{z}}}" for x,z in pts)+"}},"
+        yield "};"
+        yield "static const Relief survey[] = {"
+        for j in range(-self.side,self.side):
+            for i in range(-self.side,self.side):
+                levels,trees,meadow=self.page(i,j)
+                if min(levels)<-32768 or max(levels)>32767:
+                    raise ValueError("terrain height outside fixed range")
+                yield "{{"+",".join(map(str,levels))+"},{"+",".join(map(str,trees))+"},{"+",".join(map(str,meadow))+"}},"
+        yield "};"
+
+
+def load():
+    return Region(json.loads(SOURCE.read_text()))
+
+
+if __name__ == "__main__":
+    world=load()
+    out=Path(sys.argv[1])
+    out.write_text("\n".join(world.catalog())+"\n")

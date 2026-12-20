@@ -330,3 +330,19 @@ The optional [menu](TEKKO.md#home-menu) passed both a staged and installed super
 [Same 5,274 Kestrel frames](../benchmarks/desktop/0.29-cache-480.csv.gz) on the offscreen RTX 2050 with the exact saved 0.28 commands, affinity 0,2 and GPU wait at 480×360. First frame 122.27 ms. Play median/p95/p99/max 0.223/0.372/0.416/2.207 ms. Transitions 0.310/0.879/5.086/5.086 ms. After startup, two full uploads and eight hits, versus ten uploads at 0.28. Three occupied outdoor slots. Static mesh payload including interiors 10,723 KiB, terrain texture payload 4,095 KiB, peak process RSS 142,428 KiB. Map CPU and upload intervals measure preparation and submission on the context thread. The GPU wait is a separate column. Base mip levels of all five maps match their previous bytes. These are Linux results. The handheld still runs 0.28.
 
 Native, ASan/UBSan, graphics, virtual pad, storage failure injection, QEMU ARM simulation and audio suites passed. ARM package passed the ELF and checksum checks.
+
+## Continuous Hearthvale
+
+0.29 [Linux Long Road](../benchmarks/desktop/0.29-longroad-480.csv.gz), NVIDIA RTX 2050 offscreen at 480×360, affinity 0,2, GPU synchronization enabled. 9,379 frames starting a new character. 1,116.8 m traveled through 45 cell boundaries. The seven inspections and the return to Brindlewick all replayed through ordinary commands, including a persisted readback. The route produced 138 page builds, 102 evictions and zero landscape changes. At most one page was uploaded per frame. Peaks were 13 visible new close pages plus the original village, 102 outer pages, 11 waiting, 36 resident slots, 188,448 bytes in one upload, 6,005 KiB of regional geometry, 2,773 KiB of regional ground textures, 67,979 triangles and 63 calls. Geometry and paint figures are buffer payloads and exclude the existing landscape slots and driver overhead.
+
+| Measure (ms) | Median | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|
+| Play, 8,555 frames | 0.185 | 0.232 | 0.350 | 2.291 |
+| Transitions, 22 | 0.217 | 0.361 | 0.431 | 0.431 |
+| Menus, 801 | 0.183 | 0.210 | 0.440 | 2.057 |
+| Page CPU preparation | 0.0363 | 0.0650 | 0.0682 | 0.0709 |
+| Page upload submission | 0.0227 | 0.0959 | 0.4306 | 0.4478 |
+
+Startup to first frame 99.85 ms. Peak process RSS 142,640 KiB. Peak save 0.166 ms. No cold cache guarantee. Check vertex throughput, depth precision, stalls and physical controls on Mali-400 before using this as a handheld build. The 0.28 hardware figures above cover different scenes.
+
+Native, ASan/UBSan, virtual pad, audio, graphics and injected storage failures passed. Tests compared 8,160 shared terrain samples, 3,657 tree and rock placements and 3,227.9 m of lane centerlines with 51 cm clearance. The maximum tested surface rise in 20 cm was 28.2 cm. RETURN starts with a real disposable 0.28 Kestrel save, then takes the traveler from the watchtower road across the old bridge to Stone V. Another process verifies the version 17 bank, upgraded blade, progress, appearance, new discovery and idempotent payout. ARM simulation and sound passed under QEMU and the package passed the ELF and manifest checks. No 0.29 physical session.

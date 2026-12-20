@@ -68,7 +68,8 @@ enum {
     AIRMAIL,
     ALBUM,
     ROOT_RUN,
-    FOX_REPLY
+    FOX_REPLY,
+    WAYSIDE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -291,6 +292,7 @@ typedef struct {
     int kind;
 } Tree;
 #include "country.h"
+#include "hearth.h"
 typedef struct {
     int flag, site;
     const char *goal;
@@ -423,7 +425,8 @@ typedef struct {
     int poseTime, tile, hatching, speaking, wake;
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin;
-    int found, foundTimer;
+    int found, foundTimer, inspected;
+    bool regionChart;
     int newOutfit, outfitTimer;
     Save p;
     Settings opt;
@@ -446,6 +449,10 @@ typedef struct {
 } Landmark;
 extern const Landmark landmarks[];
 extern const int nlandmarks;
+int nearbyPlace(const Game *g);
+void readPlace(Game *g,int id);
+int markedPlace(const Save *p,int row);
+void guideCrossing(const Save *p, Point *to);
 void updateNeighbors(Game *g, bool place);
 int hammerBeat(int tick);
 void train(Game *g, int skill, int amount);

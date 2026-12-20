@@ -1,0 +1,162 @@
+#include "game.h"
+
+#include "geography.inc"
+
+const int nlanes = COUNT(lanes), nCrossings = COUNT(crossings), nRiver = COUNT(greywater);
+_Static_assert(COUNT(survey) == 4 * COUNTRY_SIDE * COUNTRY_SIDE, "incomplete relief");
+_Static_assert(sizeof(Relief) <= 868, "collision page growth");
+
+const Relief *reliefAt(int i, int j) {
+    if (i < -COUNTRY_SIDE || j < -COUNTRY_SIDE || i >= COUNTRY_SIDE || j >= COUNTRY_SIDE)
+        return NULL;
+    return survey + (j + COUNTRY_SIDE) * (2 * COUNTRY_SIDE) + i + COUNTRY_SIDE;
+}
+
+float fieldSample(int x, int z) {
+    int span = 2 * COUNTRY_SIDE * FIELD_CELL;
+    // Integer grid only. Shift before division so that negative coordinates
+    // and shared outer corners use the same two-metre sample.
+    int i = (int)clamp(x + span / 2, 0, span), j = (int)clamp(z - HEART_Z + span / 2, 0, span);
+    int u = i == span ? i / FIELD_CELL - 1 : i / FIELD_CELL;
+    int v = j == span ? j / FIELD_CELL - 1 : j / FIELD_CELL;
+    const Relief *page = &survey[v * 2 * COUNTRY_SIDE + u];
+    int index = (j - v * FIELD_CELL) / 2 * 17 + (i - u * FIELD_CELL) / 2;
+    return page->level[index] / 256.f;
+}
+
+bool plantedTree(int i, int j, int slot, Tree *t) {
+    const Relief *p = reliefAt(i, j);
+    if (!p || (unsigned)slot >= 64)
+        return false;
+    uint32_t key = p->plants[slot];
+    if (!key)
+        return false;
+    *t = (Tree){i * FIELD_CELL + slot % 8 * 4 + (key & 31) * .125f,
+                HEART_Z + j * FIELD_CELL + slot / 8 * 4 + ((key >> 5) & 31) * .125f,
+                (key >> 14) / 64.f, (key >> 10) & 15};
+    return true;
+}
+
+bool onLane(float x, float z, float margin) {
+    for (int i = 0; i < nlanes; ++i) {
+        const Track *t = lanes + i;
+        for (int k = 1; k < t->count; ++k) {
+            Point a = t->path[k - 1], b = t->path[k];
+            float w = t->radius + margin;
+            if (x < fminf(a.x, b.x) - w || x > fmaxf(a.x, b.x) + w || z < fminf(a.z, b.z) - w ||
+                z > fmaxf(a.z, b.z) + w)
+                continue;
+            float dx = b.x - a.x, dz = b.z - a.z;
+            float q = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1);
+            if (dist(x - a.x - q * dx, z - a.z - q * dz) < w)
+                return true;
+        }
+    }
+    return false;
+}
+
+float greyZ(float x) {
+    if (fabsf(x) <= 64)
+        return 28;
+    for (int i = 1; i < nRiver; ++i) {
+        Point a = greywater[i - 1], b = greywater[i];
+        if (x <= b.x)
+            return a.z + (b.z - a.z) * clamp((x - a.x) / (b.x - a.x), 0, 1);
+    }
+    return greywater[nRiver - 1].z;
+}
+
+// Positive inside the old watercourse. A matching height field curves up
+// to the bank. The old bridge keeps its original collision dimensions.
+float greyDepth(float x, float z) {
+    float river = 3.5f - fabsf(z - greyZ(x));
+    return x < -120 ? fmaxf(river, 31.5f - dist(x + 166, (z - 12) * 1.29f)) : river;
+}
+
+int bridgeNear(float x) {
+    for (int i = 0; i < nCrossings; i++)
+        if (fabsf(x - crossings[i]) < 3.1f)
+            return i;
+    return -1;
+}
+bool dryBridge(float x, float z, float radius) {
+    return fabsf(z + 18) < 2.2f - radius && fabsf(x - 128) < 9.5f;
+}
+float bridgeFloor(float x, float z) {
+    // Width along a crossing stays constant. The high bridge sits above
+    // Greywater Veil, on a separate shelf of the same river.
+    if (fabsf(x) < 2.05f && fabsf(z - 28) < 4)
+        return .08f;
+    if (dryBridge(x, z, 0))
+        return fmaxf(ground(x, z), 6.53f);
+    if (fabsf(x) > 62) {
+        int k = bridgeNear(x);
+        if (k >= 0 && fabsf(x - crossings[k]) < 2.15f && fabsf(z - greyZ(x)) < 5.75f)
+            return fmaxf(ground(x, z), x > 198 ? 19.26f : .26f);
+    }
+    return ground(x, z);
+}
+
+static bool growing(float x, float z, float r, float height, bool camera) {
+    // A tree is owned by its root's 4 m square. Check neighbours even
+    // across a page boundary. No dependence on GPU residency or query order.
+    float reach = r + 1.61f;
+    int left = (int)floorf((x - reach) / 4), right = (int)floorf((x + reach) / 4);
+    int south = (int)floorf((z - HEART_Z - reach) / 4),
+        north = (int)floorf((z - HEART_Z + reach) / 4);
+    for (int v = south; v <= north; v++)
+        for (int u = left; u <= right; u++) {
+            int i = (int)floorf(u / 8.f), j = (int)floorf(v / 8.f);
+            Tree t;
+            if (!plantedTree(i, j, (v - j * 8) * 8 + u - i * 8, &t))
+                continue;
+            bool rock = t.kind == TREE_BOULDER;
+            if (camera && !rock)
+                continue;
+            if (height > (rock ? 1.3f : 7.4f) * t.size)
+                continue;
+            float d = (rock ? 1.02f : .3f) * t.size + r;
+            float dx = t.x - x, dz = t.z - z;
+            if (dx * dx + dz * dz < d * d)
+                return true;
+        }
+    return false;
+}
+
+bool countryObstruction(float x, float z, float r, float height, bool camera) {
+    if (!inCountry(x, z, r))
+        return true;
+    if (height < 1.1f && greyDepth(x, z) > -r) {
+        int k = bridgeNear(x);
+        if (k < 0 || fabsf(x - crossings[k]) > (crossings[k] ? 2.15f : 2.05f) - r)
+            return true;
+    }
+    if (fabsf(x) < 60 && fabsf(z - HEART_Z) < 60)
+        return false;
+    if (growing(x, z, r, height, camera))
+        return true;
+    for (int i = 0; i < NMARKS; i++) {
+        const Waymark *m = waymarks + i;
+        float dx = fabsf(m->x - x), dz = fabsf(m->z - z);
+        if (m->w <= 0 || dx > m->w + r)
+            continue;
+        if (m->d ? dz < m->d + r : dist(dx, dz) < m->w + r)
+            return true;
+    }
+    return false;
+}
+int districtAt(float x, float z) {
+    if (dist(x, z - 24) < 58)
+        return 0;
+    if ((fabsf(z - 27) < 17 && x > 60) || (x > 180 && z > 30))
+        return 3;
+    if (x < -131 && z < 62)
+        return 6;
+    if (x < -57 && z > 50)
+        return x < -159 && z > 72 ? 7 : 2;
+    if (z > 96)
+        return 4;
+    if (x > 25 && z < -26 && z > -130)
+        return 1;
+    return 5;
+}

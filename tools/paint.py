@@ -1,5 +1,4 @@
 """Paint Hearthvale at eight texels per metre using the simulation's survey."""
-from mipmaps import bake
 import math
 from pathlib import Path
 from random import Random
@@ -17,9 +16,10 @@ trees=[]
 houses=[]
 road=[]
 trails=[]
+lanes=[]
 for line in (out/"survey.txt").read_text().splitlines():
     what,*fields=line.split()
-    {"T":trees,"H":houses,"R":road,"P":trails}[what].append(tuple(map(float,fields)))
+    {"T":trees,"H":houses,"R":road,"P":trails,"L":lanes}[what].append(tuple(map(float,fields)))
 
 
 def xy(x,z):
@@ -108,6 +108,10 @@ for radius,*points in trails:
         x=rand(-51,51)
         r=rand(.05,.26)
         swatch(x,12+rand(-1.54,1.54),r,r*.63,pick(((146,114,74,92),(255,206,147,121))),5)
+for radius,*points in lanes:
+    path=list(zip(points[::2],points[1::2]))
+    strip(path,radius,(177,151,92,185))
+    strip(path,radius*.73,(218,177,118,223))
 swatch(-.45,0,4.5,5.2,"#c4a570",20)
 for w,c in [(2.1,(197,177,87,100)),(1.88,"#b79860"),(1.73,"#d8aa68"),(1.48,"#e5bb7a")]:
     strip(road,w,c)
@@ -148,6 +152,4 @@ for x,z,w,d,h in [*houses,(-3,1,1.26,1.67,6),(8,69,4,4,15)]:
     shadow.rectangle((xy(x-w,z-d),xy(x+w,z+d)),163)
 occlusion=occlusion.filter(ImageFilter.GaussianBlur(2.65))
 im=Image.composite(Image.new("RGB",im.size,"#193a50"),im,occlusion)
-im.save(out/"valley.png",compress_level=2)
-# RGB565 stores twice as many texels per byte as RGBA8 on the target.
-bake(out/"valley.bin", im)
+im.save(out/"village.png",compress_level=2)

@@ -326,6 +326,7 @@ static void more(void) {
 void journalChecks(void);
 void reachChecks(void);
 static void unit(void) {
+    regionalChecks();
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
     acc = 0;
@@ -490,6 +491,8 @@ int main(int argc, char **argv) {
         glideWalk();
     else if (!strcmp(argv[2], "kestrel"))
         kestrelWalk();
+    else if (!strcmp(argv[2], "longroad"))
+        longWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -506,6 +509,10 @@ int main(int argc, char **argv) {
         start();
     else if (!strcmp(argv[2], "finish"))
         finish();
+    else if (!strcmp(argv[2], "return"))
+        returnWalk(false);
+    else if (!strcmp(argv[2], "returned"))
+        returnWalk(true);
     else if (!strcmp(argv[2], "migrate"))
         migrate();
     else if (!strcmp(argv[2], "relocate")) {

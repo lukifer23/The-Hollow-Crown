@@ -16,6 +16,18 @@ for path in sys.argv[1:]:
         print("maps built/hits/evicted", *(sum(int(r[k]) for r in data)
               for k in ('map_built','map_hit','map_evicted')), "peak slots/geometry KiB/map textures KiB",
               *(max(int(r[k]) for r in data) for k in ('map_slots', 'geometry_kib','terrain_tex_kib')))
+    if 'cache_cells' in data[0]:
+        print("cells built/evicted",*(sum(int(r[k]) for r in data) for k in ('cell_built','cell_evicted')),
+              "peak near/far/resident/pending",*(max(int(r[k]) for r in data)
+                for k in ('near_cells','far_cells','cache_cells','cell_pending')))
+        loads=[r for r in data if int(r['cell_built'])]
+        if loads:
+            print("peak upload bytes/terrain KiB/paint KiB/triangles/calls",
+                  *(max(int(r[k]) for r in data) for k in ('cell_bytes','hills_kib','fields_tex_kib','tris','calls')))
+            for key in ('cell_cpu_ms','cell_upload_ms'):
+                costs=sorted(float(r[key]) for r in loads)
+                print(key, "median/p95/p99/worst",round(statistics.median(costs),4),
+                      *(costs[math.ceil(len(costs)*p)-1] for p in (.95,.99,1)))
     for phase in ('first','transition','menu','play'):
         rows=[r for r in data if r['phase']==phase]
         if not rows: continue

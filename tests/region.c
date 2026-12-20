@@ -1,0 +1,82 @@
+#include "pilot.h"
+#include <stdlib.h>
+
+static void joins(void) {
+    assert(blockX(-.001f) == -1 && blockX(-32) == -1 && blockX(-32.01f) == -2);
+    assert(blockZ(23.99f) == -1 && blockZ(-8) == -1 && blockZ(-8.01f) == -2);
+    assert(!reliefAt(COUNTRY_SIDE, 0) && !reliefAt(-COUNTRY_SIDE - 1, 2));
+    int edges = 0, trees = 0;
+    for (int j = -COUNTRY_SIDE; j < COUNTRY_SIDE; ++j)
+        for (int i = -COUNTRY_SIDE; i < COUNTRY_SIDE; ++i) {
+            const Relief *p = reliefAt(i, j), *east = reliefAt(i + 1, j),
+                         *north = reliefAt(i, j + 1);
+            assert(p);
+            for (int k = 0; k < 17; ++k) {
+                if (east) {
+                    assert(p->level[17 * k + 16] == east->level[17 * k]);
+                    float x = (i + 1) * FIELD_CELL, z = HEART_Z + j * FIELD_CELL + k * 2;
+                    assert(fabsf(ground(x - .001f, z) - ground(x + .001f, z)) < .025f);
+                    ++edges;
+                }
+                if (north) {
+                    assert(p->level[17 * 16 + k] == north->level[k]);
+                    float x = i * FIELD_CELL + k * 2, z = HEART_Z + (j + 1) * FIELD_CELL;
+                    assert(fabsf(ground(x, z - .001f) - ground(x, z + .001f)) < .025f);
+                    ++edges;
+                }
+            }
+            for (int k = 0; k < 64; ++k) {
+                Tree t;
+                if (!plantedTree(i, j, k, &t))
+                    continue;
+                ++trees;
+                assert(!villageBlock(i, j));
+                assert(blockX(t.x) == i && blockZ(t.z) == j);
+                assert((int)floorf(t.x / 4) - i * 8 == k % 8 &&
+                       (int)floorf((t.z - HEART_Z) / 4) - j * 8 == k / 8);
+                assert(!onLane(t.x, t.z, .9f));
+                assert(solid(FIELD, t.x, t.z, .1f));
+            }
+        }
+    printf("PASS %d matching terrain edge samples and %d collision roots\n", edges, trees);
+}
+
+static void roads(void) {
+    int blocked = 0;
+    float travel = 0, worst = 0;
+    for (int i = 0; i < nlanes; ++i) {
+        const Track *t = lanes + i;
+        for (int j = 1; j < t->count; ++j) {
+            Point a = t->path[j - 1], b = t->path[j];
+            float length = dist(a.x - b.x, a.z - b.z);
+            travel += length;
+            int n = (int)ceilf(length * 5);
+            float prev = surface(FIELD, a.x, a.z);
+            for (int k = 1; k <= n; ++k) {
+                float x = a.x + (b.x - a.x) * k / n, z = a.z + (b.z - a.z) * k / n;
+                float h = surface(FIELD, x, z);
+                if (solid(FIELD, x, z, .51f) || fabsf(h - prev) > .335f) {
+                    fprintf(stderr, "%s step %d at %.2f,%.2f Δ%.2f solid=%d\n", t->name, j, x, z,
+                            h - prev, solid(FIELD, x, z, .51f));
+                    ++blocked;
+                    break;
+                }
+                worst = fmaxf(worst, fabsf(h - prev));
+                prev = h;
+            }
+        }
+    }
+    assert(!blocked);
+    printf("PASS %.1f m of connecting lanes, %.3f m largest rise over 20 cm\n", travel, worst);
+}
+
+void regionalChecks(void) {
+    joins();
+    roads();
+    assert(ground(48, 172) > 50);
+    Save p = {.hp = 100, .x = -259, .z = 24};
+    assert(!recoverPosition(&p) && !valid(&p));
+    p.x = 48;
+    p.z = 171;
+    assert(valid(&p) && recoverPosition(&p));
+}

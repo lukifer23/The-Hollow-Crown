@@ -43,7 +43,7 @@ static void title(Game *g) {
             rect(320 + j * 122 - 55, 149, 110, 2, GOLD, 255);
             rect(320 + j * 70 - 3, 147, 6, 6, GOLD, 255);
         }
-        label(-320, 138, 0, CREAM, "FIRST LIGHT");
+        label(-320, 138, 0, CREAM, "THE LONG ROAD");
     } else {
         bool home = g->page == DRESSING;
         panel(265, 21, 354, 117);
@@ -271,6 +271,10 @@ static void hudPlay(Game *g) {
             label(406, 411, 0, TEAL, "L1 + A    Stories");
         } else
             label(-320, 411, 0, GOLD, "A   %s", action);
+    } else if (nearbyPlace(g)>=0) {
+        const Waymark *m=waymarks+nearbyPlace(g);
+        panel(100,401,440,44);
+        label(-320,411,0,GOLD,"A    %s",m->name);
     } else if (g->opt.guide && !g->y && onLily(&p)) {
         panel(79, 401, 482, 44);
         label(-320, 411, 0, GOLD, "%s",
@@ -380,6 +384,14 @@ void hud(Game *g) {
         break;
     case ALBUM:
         albumPanel(g);
+        break;
+    case WAYSIDE:
+        panel(23,288,594,173);
+        icon(41,300,27,I_COMPASS,GOLD);
+        label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);
+        paragraph(waymarks[g->inspected].line,44,342,554,CREAM);
+        label(44,425,0,TEAL,"Recorded on the valley map");
+        label(472,425,0,GOLD,"A   Close");
         break;
     case TALK:
         if (g->stories.mode) {
@@ -534,7 +546,7 @@ void hud(Game *g) {
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }
     if (g->opt.stats && (g->page == PLAY || (g->page == ROOT_RUN && g->leaf.state == CARVING))) {
-        rect(6, 106, 333, 148, INK, 222);
+        rect(6, 106, 346, g->p.area==FIELD ? 218 : 148, INK, 222);
         label(12, 111, 0, TEAL, "%.1f fps  %.2f ms   %d KiB", 1000 / fmaxf(.01, stats.frame),
               stats.frame, stats.rss);
         label(12, 134, 0, CREAM, "Sim %.2f    Draw %.2f", stats.sim, stats.render);
@@ -543,5 +555,10 @@ void hud(Game *g) {
         label(12, 203, 0, CREAM, "%d cells   %d px   %d KiB", stats.cells, resolution[g->opt.res],
               stats.geometryKiB);
         label(12, 226, 0, TEAL, "Last landscape    %.2f ms", stats.lastStreamMs);
+        if (g->p.area==FIELD) {
+            label(12,249,0,CREAM,"%d near    %d far    %d cached",stats.nearCells,stats.farCells,stats.cachedCells);
+            label(12,272,0,CREAM,"%d waiting    %d KiB terrain",stats.waitingCells,stats.terrainKiB);
+            label(12,295,0,TEAL,"Prep %.2f    Upload %.2f",stats.cellCpuMs,stats.cellUploadMs);
+        }
     }
 }

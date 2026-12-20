@@ -264,6 +264,12 @@ bool waypoint(const Game *g, Point *to) {
         return true;
     }
     int id = goal(g)->site;
+    if (id == -4 && g->pin<0 && p->area==FIELD) {
+        const Waymark *m=waymarks+(-g->pin-1);
+        *to=(Point){m->x,m->z};
+        guideCrossing(p,to);
+        return true;
+    }
     if (id == PETAL_TARGET) {
         const WindFlower *f = nextLily(p);
         if (!f)
@@ -325,7 +331,9 @@ bool waypoint(const Game *g, Point *to) {
     if (p->area == SPINE)
         byTheLake(p, to);
     if (p->area == FIELD) {
-        if (p->z < 23 && to->z > 31)
+        if (fabsf(p->x)>58 || fabsf(to->x)>58)
+            guideCrossing(p,to);
+        else if (p->z < 23 && to->z > 31)
             *to = (Point){0, 23};
         else if (p->z > 33 && to->z < 25)
             *to = (Point){0, 33};
@@ -397,6 +405,23 @@ void journalInput(Game *g, Cmd c) {
                 g->page = PLAY;
             return;
         }
+        if (g->p.area==FIELD && (h & X)) {
+            g->regionChart=!g->regionChart;
+            g->row=0;
+            return;
+        }
+        if (g->p.area==FIELD && g->regionChart) {
+            int n=1+__builtin_popcount((unsigned)g->p.placesRead);
+            g->row=(g->row+n+d)%n;
+            if(h & B) {
+                g->page=BOOK;
+                g->row=g->p.tracked;
+            } else if(h&A) {
+                g->pin=-1-markedPlace(&g->p,g->row);
+                g->page=PLAY;
+            }
+            return;
+        }
         int n = 1 + discovered(&g->p);
         g->row = (g->row + n + d) % n;
         if (h & B) {
@@ -453,6 +478,7 @@ void journalInput(Game *g, Cmd c) {
             trackQuest(g, g->row);
         if (h & A) {
             g->page = MAP;
+            g->regionChart=g->p.area==FIELD && dist(g->p.x,g->p.z-25)>58;
             g->row = g->p.area == KITE_SEA ? g->flight.goal : 0;
         } else if (h & X) {
             g->page = PLAY;

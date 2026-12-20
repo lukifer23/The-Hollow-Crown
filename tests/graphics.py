@@ -310,3 +310,34 @@ for name,bounds,fn,minimum in (
 blade=lambda k:pixels_in(cut[k],(38,119,113,263),blueSteel)
 assert blade("noon")>blade("morning")+578
 print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plume at 320")
+
+# No whole-map work at an outdoor page edge. The starting band is always
+# resident, even during a cold miss. Every traversal must exercise reuse.
+def check_stream(frames):
+    loads=drops=peak=visible=0
+    for row in frames:
+        assert not int(row['map_built']) and not int(row['upload_bytes'])
+        assert int(row['cell_built']) in (0,1)
+        assert 0 <= int(row['cell_bytes']) <= 8000*48
+        assert 0 <= int(row['cache_cells']) <= 36
+        assert 0 <= int(row['cell_pending']) < 36
+        assert int(row['hills_kib']) < 16384
+        assert int(row['fields_tex_kib'])<=2800
+        loads+=int(row['cell_built'])
+        drops+=int(row['cell_evicted'])
+        assert loads-drops==int(row['cache_cells'])
+        peak=max(peak, int(row['near_cells']))
+        visible=max(visible,int(row['far_cells']))
+    assert peak>=7 and visible>=25 and drops>=36
+    print("PASS continuous route, one upload budget, bounded retention",loads,drops,peak,visible)
+
+valley=capture(("skyline","oats","greywater","overlook","valley","homeward"),
+               route="build/longroad.txt", index="build/longroad-points.txt",
+               width=480, verify=True, metrics=check_stream)
+assert pixels_in(valley["greywater"], (205,55,437,302),
+                 lambda r,g,b:g>176 and b>182 and r<g*.77)>650
+assert pixels_in(valley["oats"], (64,121,597,321),
+                 lambda r,g,b:r>196 and g>131 and b<91)>1900
+assert pixels_in(valley["valley"], (33,65,373,408),
+                 lambda r,g,b:b>140 and g>99 and r<g*.69)>1300
+print("PASS Greywater Veil, crops, regional chart and seven records")

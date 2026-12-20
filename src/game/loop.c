@@ -284,6 +284,9 @@ static void menu(Game *g, Cmd c) {
     case CHOICE:
         hatch(g);
         break;
+    case WAYSIDE:
+        g->page = PLAY;
+        break;
     case TALK:
         if (g->dialog == WICK && g->p.secondFire) {
             g->leaf = (LeafRun){.state = MAP_OF_MARCH};
@@ -442,7 +445,9 @@ void step(Game *g, Cmd c) {
     if (c.hit & DOWN)
         consume(g, quickItem(p));
     travel(g, c);
-    if (g->pin && outside(p->area)) {
+    if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
+        g->pin=0;
+    if (g->pin > 0 && outside(p->area)) {
         const Site *s = sites + landmarks[g->pin - 1].site;
         if (dist(s->x - p->x, s->z - p->z) < 2.5f)
             g->pin = 0;
@@ -469,6 +474,9 @@ void step(Game *g, Cmd c) {
         lowerBow(g);
         if (!((c.held | c.hit) & L) || !askForStory(g, g->target))
             interact(g, g->target);
+    } else if ((c.hit & A) && !g->wild.progress && !descending) {
+        int place=nearbyPlace(g);
+        if(place>=0) readPlace(g,place);
     }
     if (p->area != previousArea)
         g->target = nearest(g);

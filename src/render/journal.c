@@ -242,7 +242,7 @@ static void valleyMap(Game *g) {
             rect(x - 2, y - 2, 5, 5, GOLD, 255);
         }
     label(47, 82, 0, CREAM, "N");
-    if (outside(p->area)) {
+    if (outside(p->area) && (p->area!=FIELD || dist(p->x,p->z-25)<61)) {
         int x = mx(p->x), y = my(p->z);
         for (int i = 0; i <= 13; i++)
             rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
@@ -262,6 +262,8 @@ static void valleyMap(Game *g) {
         if (outside(p->area) && waypoint(g, &pt))
             icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
     }
+    if (p->area == FIELD)
+        label(383, 267, 0, TEAL, "X   Whole valley");
     label(383, 297, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
     label(383, 342, 0, TEAL, "Up / Down");
     label(383, 368, 0, CREAM, "Browse places");
@@ -317,6 +319,8 @@ void drawJournal(Game *g) {
             watchMap(g);
         else if (places[g->p.area].underground)
             underMap(g);
+        else if (g->p.area==FIELD && g->regionChart)
+            regionMap(g);
         else
             valleyMap(g);
         return;

@@ -1,5 +1,16 @@
 # A traveler's guide to Avarra
 
+## Leaving Brindlewick in The Long Road
+
+On the new build, look north along the main street and tip the camera up. A golden ring stands on the ridge above the roofs. You can walk there on your first day.
+
+* For the long way up, put the bell behind you. At the fork south of town take the branch towards the windmill. Go through the barley, past the tent and over a bridge with no river.
+* Cross the **next** bridge to reach the mill. Follow the river uphill to find the falls. Come back to the mill and follow the winding track north. The high road doubles back twice before it reaches the ring.
+* For the way home, go west past the stone helmets. Look for a house in the trees. The road crosses Greywater again before it bends back to the fork.
+* Try **A** near anything unusual. Each new note earns exploration practice and goes on your map. Read it as often as you like. **Select → A** opens the map. **X** changes the scale. Browse places with **Up / Down**, then **A** marks a destination. On the valley map, white is you and gold squares are your notes. The distance on the chart is straight across the land.
+
+The marker from an existing quest can still point you home. You can switch guidance off in Settings. The original arches still take you to the other regions.
+
 ## Your first morning
 
 On the test Tekko, start at Barrelwing. Press **Down three times**, then **A** on the golden crown. To leave a trip, choose **Start → Save and return to title → Exit game**. Wait for the save message before switching off.

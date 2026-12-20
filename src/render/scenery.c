@@ -99,15 +99,15 @@ static bool makeScenery(int area) {
     return GetError() == GL_NO_ERROR;
 }
 
-static int groundMap(GLuint tex, int i) {
+int groundTexture(GLuint tex, const unsigned char *data, int width) {
     Uint64 start = SDL_GetPerformanceCounter();
     int bytes = 0;
     BindTexture(GL_TEXTURE_2D, tex);
     // The one-texel tail is only two bytes. Mip chains are tightly packed.
     PixelStorei(GL_UNPACK_ALIGNMENT, 2);
-    for (int w = maps[i].width, level = 0; w > 0; w /= 2, ++level) {
+    for (int w = width, level = 0; w > 0; w /= 2, ++level) {
         TexImage2D(GL_TEXTURE_2D, level, GL_RGB, w, w, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5,
-                   maps[i].data + bytes);
+                   data + bytes);
         bytes += w * w * 2;
     }
     PixelStorei(GL_UNPACK_ALIGNMENT, 4);
@@ -148,7 +148,7 @@ bool prepareScenery(int area) {
         GenTextures(1, &active->tile);
     }
     active->spanCount = 0;
-    active->textureBytes = groundMap(active->tile, map);
+    active->textureBytes = groundTexture(active->tile, maps[map].data, maps[map].width);
     if (!active->textureBytes || !makeScenery(area))
         return false;
     active->area = area;
@@ -174,7 +174,7 @@ bool firstScenery(void) {
     active = mapsInUse;
     oldest = 1;
     GenBuffers(1, &inside);
-    return makeScenery(-1) && prepareScenery(FIELD);
+    return makeScenery(-1) && prepareScenery(FIELD) && initCountry();
 }
 
 void freeScenery(void) {
@@ -184,6 +184,7 @@ void freeScenery(void) {
     }
     memset(mapsInUse, 0, sizeof mapsInUse);
     DeleteBuffers(1, &inside);
+    freeCountry();
 }
 
 // Join adjacent visible ranges and split only at a skipped tree. The
@@ -226,6 +227,8 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP) {
             Cell b = cells[i];
             float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
             visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
+            if (a == FIELD && !nearVillage(i % 8 / 2 - 2, i / 16 - 2))
+                visible[i] = false;
             stats.cells += visible[i];
         }
         cameraUniforms(soilP, a);

@@ -108,7 +108,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 16,
+    FORMAT = 17,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -215,6 +215,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->moonMark && markSkill(p->moonMark) < 0))
             return -2;
         float x = p->x, z = p->z;
+        if (version <= 16 && p->area == FIELD && dist(x, z - 25) > 59)
+            return -1;
         if (!recoverPosition(p) || !valid(p))
             return -1;
         r->moved = x != p->x || z != p->z;
