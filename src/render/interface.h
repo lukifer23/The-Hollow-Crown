@@ -66,6 +66,17 @@ int questIcon(int id);
 const char *questRegion(int id);
 void contentsPanel(const Game *g);
 void recapPanel(const Game *g);
+// The first four rows are memories. The last holds in-world drawings.
+enum {
+    SLEEPING_MAIL = 12,
+    TREE_PATTERN,
+    WHEEL_PATTERN,
+    PRINT_COUNT,
+    PRINT_COLS = 3,
+    PRINT_ROWS = PRINT_COUNT / PRINT_COLS,
+    PRINT_W = 168,
+    PRINT_H = 192
+};
 void drawChapter(int x, int y, int i);
 void drawJournal(Game *g);
 void surveyPanel(const Game *g);

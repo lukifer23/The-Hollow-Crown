@@ -19,7 +19,15 @@ static void roofLight(const Waymark *m, int sign, float time) {
              (V){foot.x, foot.y, z - sign * 1.395f}, 0x2c6d72);
     }
     int first = nv;
-    larkEmblem((V){x, y + 3.883f, z + sign * .231f}, .86f, true);
+    // The raised frame is bright enough to spot among the blue eaves.
+    box3(x, y + 3.21f, z + sign * .351f, 1.209f, .097f, .014f, 0xffce64);
+    for (int s = -1; s <= 1; s += 2) {
+        box3(x + .95f * s, y + 3.331f, z + sign * .218f, .044f, 1.13f, .019f, 0xf4b558);
+        limb((V){x + 1.075f * s, y + 4.425f, z + sign * .267f},
+             (V){x, y + 5.129f, z + sign * .267f}, .036f, .047f, 4, 0xffca67);
+    }
+    larkEmblem((V){x, y + 3.923f, z + sign * .231f}, .794f, sign < 0 ? HULL_NEAR : HULL_FAR, true,
+               true);
     warmFrom(first);
     // The bird carries the eighth light. Seven little lamps hang below.
     for (int i = -3; i <= 3; ++i) {
@@ -46,12 +54,12 @@ void schoolyard(const Game *g) {
         roofLight(house, eye.z > house->z ? 1 : -1, g->poseTime * DT);
     if (dist(eye.x - boat->x, eye.z - boat->z) < 38 && inView(boat->x, boat->z, 4)) {
         float x = boat->x, y = ground(x, boat->z), z = boat->z;
-        for (int side = -1; side <= 1; side += 2) {
-            int first = nv;
-            larkEmblem((V){x, y + .614f, z + side * 1.157f}, .279f, lit);
-            if (lit)
-                warmFrom(first);
-        }
+        int side = eye.z > z ? 1 : -1;
+        int first = nv;
+        larkEmblem((V){x, y + .642f, z + side * 1.122f}, .286f, side < 0 ? HULL_NEAR : HULL_FAR,
+                   true, lit);
+        if (lit)
+            warmFrom(first);
         if (lit) {
             int first = nv;
             taper(x - 1.61f, y + 2.11f, z, .144f, .09f, .31f, 6, 0xffd163);

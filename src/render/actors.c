@@ -225,12 +225,28 @@ void scene(Game *g) {
         yaw = -PI * .5f;
         pitch = .191f;
     }
+    if (g->page == TALK && g->dialog == CLASS_PANTRY && a == SCHOOLROOM) {
+        portrait = true;
+        eye = (V){3.25f, 1.36f, 2.8f};
+        yaw = PI * .5f;
+        pitch = .312f;
+    }
+    if (g->page == TALK && g->dialog == ROSE_GLASS && a == SCHOOLROOM) {
+        portrait = true;
+        eye = (V){-1.57f, 4.76f, 5.11f};
+        yaw = 0;
+        pitch = .279f;
+    }
+    if (g->page == WAYSIDE && g->inspected == RELAY) {
+        portrait = true;
+        hawkCamera();
+    }
     if (g->page == WAYSIDE && g->inspected == BARGE && g->school.keel) {
         const Waymark *barge = waymarks + BARGE;
         portrait = true;
-        eye = (V){barge->x, ground(barge->x,barge->z) + .791f, barge->z - 2.71f};
+        eye = (V){barge->x, ground(barge->x, barge->z) + .791f, barge->z - 2.411f};
         yaw = 0;
-        pitch = .326f;
+        pitch = .327f;
     }
     if (g->page == ROSE_WINDOW) {
         portrait = true;

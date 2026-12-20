@@ -61,10 +61,15 @@ static inline bool fittingRoom(const Game *g) {
 }
 void surveyCamera(const Game *g);
 void tippet(const Game *g);
+void hawkCamera(void);
 void schoolRoom(void);
 void schoolyard(const Game *g);
 void schoolScene(const Game *g);
-void larkEmblem(V center,float size,bool lit);
+// A single inlay seen from either side of the hull, both school walls and the glass.
+typedef enum { HULL_NEAR, HULL_FAR, WEST_SLATE, EAST_CUPBOARD } LarkSide;
+void larkEmblem(V center, float size, LarkSide side, bool key, bool lit);
+void schoolDrawing(const Save *p);
+void larkWindow(V center, bool key, bool lit, bool complete, bool close);
 void schoolLight(const Game *g, bool cottage);
 void glassStar(V a, V b, V up, int sides, float gleam, bool fine);
 void cartLine(int i, int j);

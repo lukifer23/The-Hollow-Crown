@@ -1444,6 +1444,8 @@ Desktop timing on Linux, RTX 2050, sync after draw, CPUs 0 and 2. QEMU was also 
 | ride menu | 47 | 0.196 | 0.466 | 0.488 | 0.488 |  | | |
 | ride transition | 27 | 0.313 | 0.643 | 0.959 | 0.959 |  | | |
 
+The complete 0.61 hard-float ARM simulation, migration and sound run under QEMU returned 289 PASS records.
+
 ## Physical 0.61
 
 20 December · Original GA36-MB A23. Matched the launcher and live 0.60 build first. The assembled 0.61 executable has SHA-256 `7b491a5d00497fd1e98d2f927b546dd045231ec7370f4b645ec3c552629606c1`. Verified the village journey in staging, copied and compared the save snapshot, preserved the prior app and ran Spar from the installed folder. Both reloaded their disposable card profiles. Verified the new manifest and launcher after play, removed staging files, synced and closed serial. No player bank was exercised. The wardrobe and complete story run were tested on desktop.
@@ -1458,3 +1460,10 @@ Desktop timing on Linux, RTX 2050, sync after draw, CPUs 0 and 2. QEMU was also 
 | spar transition | 27 | 18.235 | 37.079 | 45.507 | 45.507 |  | | |
 
 Average gameplay rates in the village and sparring ring were 39.66 and 49.67 fps, against 39.70 and 49.59 on 0.60. Peak gameplay submissions were 44,007 and 42,797 triangles, up 145 and 81 with the same peak of 60 and 51 calls. The timing difference is small enough to treat these as comparable single runs.
+
+## 0.61.1 · What did the bird carry?
+
+* `./build.sh test` printed 748 PASS records. Lark reads the slate first. Odyssey rubs the brass before entering the classroom and checks the recap even when the paper boats are already home. Wedding walks to the locked tower first. Kettle tries all 64 pot shapes. No new persistent fields.
+* Played all 50 desktop controller traces with disposable data and reload checks, 316,168 frames in total. Eleven scenes matched full geometry across 140 sampled frames. Checked recognizable shapes, colors and the clue text together at 640×480, including the 320×240 internal mode. The two teeth and the hole in the ring of the key survive at that size.
+* Recorded the 0.61 and 0.61.1 [school trip](shots/drawing-pair.png) side by side with `CROWN_BEFORE=build/archive/crown061 ROUTE=lark bash tools/record.sh` using a local copy of the previous binary. 7,469 paired video frames at 30 Hz, 4 min 9 s with audio. Both inputs ended with the school award and a usable cupboard. The local video stays out of source control.
+* ARMv7 hard-float package verified 20 assets (20,195,218 bytes), maximum GLIBC requirement 2.34. A test update reconstructed the package from 0.61 and reused 48 unchanged traces. Tested base mismatch and existing destination protection. No handheld run of this revision.

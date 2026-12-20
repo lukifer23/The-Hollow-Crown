@@ -107,13 +107,28 @@ static void bees(const Game *g, V base, float radius) {
 
 // The stone hawk faces the bend where the sunhart approaches. Its
 // upper feathers lift far enough to show the tube when she rings her bell.
+static Joint stoneHawk(void) {
+    const Waymark *tower = waymarks + RELAY;
+    float x = tower->x, z = tower->z;
+    Joint j;
+    rootJoint(&j, (V){x - 2.58f, surface(FIELD, x, z) + .18f, z + 2.34f}, -.834f, 1);
+    return j;
+}
+
+void hawkCamera(void) {
+    Joint j = stoneHawk();
+    eye = transform(&j, (V){1.15f, 2.24f, 6.638f});
+    V head = transform(&j, (V){0, 2.36f, .32f});
+    yaw = atan2f(head.x - eye.x, head.z - eye.z) + .205f;
+    pitch = .236f;
+}
+
 static void mapHawk(const Save *p) {
     const Waymark *tower = waymarks + RELAY;
     float x = tower->x, z = tower->z;
     if (dist(x - eye.x, z - eye.z) > 45 || !inView(x, z, 5))
         return;
-    Joint j;
-    rootJoint(&j, (V){x - 2.58f, surface(FIELD, x, z) + .18f, z + 2.34f}, -.834f, 1);
+    Joint j = stoneHawk();
 #define H(u, v, w) transform(&j, (V){u, v, w})
     const Color slate = 0x28455d, stone = 0x89c3cc, bronze = 0xffb841;
     limb(H(0, -.22f, 0), H(0, 1.43f, 0), .49f, .28f, 7, slate);
@@ -134,7 +149,21 @@ static void mapHawk(const Save *p) {
         }
     }
     limb(H(-.21f, 1.27f, .362f), H(1.064f, 1.54f, .2f), .112f, .112f, 8, 0xb34c49);
-    limb(H(.94f, 1.52f, .214f), H(1.096f, 1.556f, .189f), .14f, .14f, 8, bronze);
+    if (p->garland < HAWK_REST)
+        limb(H(.94f, 1.52f, .214f), H(1.096f, 1.556f, .189f), .14f, .14f, 8, bronze);
+    else {
+        // Rolled vellum inside the open tube. Mallow brings a single spool.
+        limb(H(1.02f, 1.532f, .212f), H(1.345f, 1.601f, .178f), .084f, .084f, 6, 0xffdf92);
+        limb(H(1.162f, 1.533f, .241f), H(1.253f, 1.312f, .375f), .017f, .016f, 4, 0x4cdeef);
+        if (p->garland == HAWK_REST) {
+            limb(H(.62f, 1.518f, .286f), H(.65f, 1.29f, .417f), .026f, .028f, 4, 0x94fbde);
+            limb(H(.662f, 1.327f, .42f), H(.696f, 1.012f, .476f), .125f, .125f, 8, 0x20bfe8);
+            for (int i = 0; i < 2; i++) {
+                float x = .662f + i * .035f, y = 1.29f - i * .32f, z = .421f + i * .054f;
+                limb(H(x, y, z), H(x, y + .08f, z), .155f, .155f, 8, bronze);
+            }
+        }
+    }
 #undef H
 }
 

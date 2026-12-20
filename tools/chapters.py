@@ -1,4 +1,4 @@
-"""The twelve miniature relief prints in the traveler's book. RGB, native size."""
+"""Twelve story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -461,12 +461,141 @@ def tern(a):
     a.disc(117,112,2,MILK)
 
 
+def reed_sleep(a):
+    """On the unopened map tube. The sunhart, a honey basket and the hollow reeds."""
+    a.stars()
+    a.disc(103,47,23,GILT)
+    a.disc(96,40,21,INDIGO)
+    a.ridge(94,SEA,MINT)
+    for x,y,s in [(23,109,48),(143,111,51),(124,103,30)]:
+        a.fir(x,y,s,PINE)
+    a.waves(109)
+    a.poly(PINE,(2,157),(18,123),(94,111),(150,119),(167,170),(167,192),(2,192))
+    for x,t,h in [(22,-7,55),(31,8,44),(133,-4,40),(141,11,86),(124,7,61),(27,4,78)]:
+        y=142-h
+        a.line(MINT,2,(x,148),(x+t,y))
+        a.line(HONEY,5,(x+t,y),(x+t,y-12))
+        a.disc(x+t,y-12,2.3,GILT)
+        a.line(MILK,1,(x+t-1,y),(x+t-1,y-11))
+        a.poly(SEA,(x,137),(x+t-5,y+17),(x-5,y+34))
+    # Folded near hoof, arched back, basket with two letters.
+    a.poly(HONEY,(78,119),(81,94),(94,84),(117,93),(128,112),(141,116),(127,133),(92,136))
+    a.poly(MILK,(119,120),(142,112),(138,123),(120,129))
+    a.poly(GILT,(37,127),(44,96),(67,87),(106,88),(124,101),(122,130),(112,139),(58,138))
+    a.poly(MILK,(41,126),(44,100),(69,88),(97,90),(80,120),(109,128),(83,136),(51,135))
+    a.poly(POP,(49,102),(80,91),(83,104),(51,114))
+    a.line(HONEY,3,(52,94),(47,85),(52,77),(63,74),(71,79),(74,89))
+    a.poly(MILK,(43,85),(61,79),(65,93),(46,96))
+    a.poly(RUST,(43,89),(75,83),(72,101),(50,105))
+    for y in (90,95):
+        a.line(GILT,1.6,(49,y+2),(72,y-2))
+    # The head bends across the chest. Three gold tines catch the moon.
+    a.poly(MILK,(103,124),(109,92),(87,68),(72,75),(72,96),(82,112),(85,127))
+    for x,y,s in ((72,78,-1),(91,79,1)):
+        a.line(HONEY,4,(x,y),(x+11*s,61),(x+6*s,50),(x+16*s,38))
+        a.line(GILT,2,(x+11*s,61),(x+22*s,54),(x+24*s,44))
+        a.line(GILT,2,(x+6*s,50),(x+4*s,34))
+        a.flare(x+16*s,38,MILK,3)
+        a.poly(MILK,(x,y),(x+21*s,65),(x+16*s,78),(x,85))
+        a.poly(POP,(x,y),(x+15*s,71),(x+10*s,78))
+    a.poly(MILK,(63,76),(84,68),(99,78),(97,95),(71,116),(56,108))
+    a.poly(GILT,(84,68),(99,78),(97,95),(71,116),(83,92))
+    a.line(INDIGO,2.3,(69,89),(73,92),(79,91))
+    a.poly(INK,(56,104),(67,107),(63,113),(57,110))
+    a.line(HONEY,2,(99,135),(116,124),(109,112))
+    a.line(GILT,6,(61,131),(41,132),(53,119))
+    for i in range(25):
+        x,y=a.rng.randint(14,153),a.rng.randint(142,171)
+        a.poly(a.rng.choice([MINT,SEA]),(x,y),(x-4,y-a.rng.randint(6,15)),(x-4,y))
+        if i%3==0:
+            a.flare(x+2,y-3,GILT,3)
+
+
+def last_ring(a):
+    """Eleven cuts in the beech. A twelfth ring of flowers, in blue thread."""
+    a.disc(84,64,46,GILT)
+    a.ridge(99,PINE,SEA)
+    a.poly(SEA,(0,131),(78,100),(151,105),(168,95),(168,192),(0,192))
+    for x,y,s in [(19,120,55),(31,108,32),(143,112,47)]:
+        a.fir(x,y,s,PINE)
+    # Blue thread from the little tower to the tree.
+    a.line(INK,5,(32,122),(39,134),(71,136),(101,119))
+    a.line(MINT,2,(32,122),(39,134),(71,136),(101,119))
+    a.poly(INK,(20,128),(26,103),(40,103),(44,126))
+    a.poly(HONEY,(27,122),(30,104),(37,104),(38,119))
+    a.poly(POP,(20,105),(32,93),(45,105))
+    a.line(GILT,2,(32,97),(32,83),(41,84),(32,88))
+    a.disc(32,117,12,None,MINT,1.7)
+    for x,y,r in [(53,55,22),(111,44,20),(130,67,19),(72,39,20),(99,37,23),
+                  (67,70,23),(91,62,25),(119,68,22),(86,48,22)]:
+        a.poly(a.rng.choice((POP,RUST,HONEY)),*ring(x,y,r,9))
+        for _ in range(7):
+            b=a.rng.random()*2*pi
+            u,v=polar(x,y,r*a.rng.random(),b)
+            a.poly(a.rng.choice((MILK,GILT)),(u-3,v),(u+4,v-2),(u,v+3))
+    a.poly(INDIGO,(55,133),(71,116),(82,77),(57,58),(79,69),(90,34),(97,74),
+           (126,54),(102,80),(105,116),(123,136),(94,126),(80,136),(83,125))
+    a.poly(WINE,(96,120),(90,85),(102,76),(105,115),(118,131))
+    for i in range(11):
+        k=2.3+.38*i
+        a.line(GILT,1.8,(91-k,75+i*4.5),(91+k,75+i*4.5))
+    a.poly(PINE,(43,151),(102,133),(143,146),(164,156),(167,191),(5,191),(6,168))
+    loop=[(85+58*cos(j*pi/32),145+19*sin(j*pi/32)) for j in range(65)]
+    a.line(MINT,2.6,*loop)
+    for j in range(12):
+        x,y=85+58*cos(j*pi/6),145+19*sin(j*pi/6)
+        for u,v in ring(x,y,3.6,5):
+            a.disc(u,v,2.8,MILK if j%2 else POP)
+        a.disc(x,y,2.5,HONEY if j%2 else GILT)
+
+
+def potters_cut(a):
+    """The kiln pattern shows where the knees go and which widths to turn."""
+    a.stars()
+    a.disc(82,85,62,None,SEA,1)
+    a.disc(82,85,66,None,SEA,.7)
+    # Section through the pot. A pale line ends where the foot stays open.
+    a.poly(GILT,(55,60),(38,77),(24,63),(11,63),(34,108),(57,103))
+    a.poly(SEA,(58,64),(39,83),(23,66),(17,66),(35,101),(64,96))
+    a.disc(129,87,26,None,GILT,9)
+    a.disc(129,87,24,None,RUST,4)
+    a.poly(GILT,(60,50),(108,50),(127,80),(127,110),(115,121),(115,135),
+           (53,135),(53,121),(41,110),(41,80))
+    a.poly(RUST,(64,55),(104,55),(121,82),(121,106),(110,119),(110,133),
+           (58,133),(58,119),(47,106),(47,82))
+    a.poly(INDIGO,(61,133),(61,116),(71,102),(97,102),(107,116),(107,133))
+    a.line(MINT,1.8,(53,121),(115,121))
+    a.line(MINT,1.8,(43,84),(125,84))
+    a.disc(84,34,6,POP,GILT,2)
+    a.poly(SEA,(56,48),(70,39),(98,39),(112,48))
+    a.line(GILT,3,(56,48),(70,39),(98,39),(112,48),(56,48))
+    # Lid, belly and foot, with two, four and three notches.
+    for y,n in ((55,2),(89,4),(123,3)):
+        a.line(INK,10,(84-5*n,y+4),(84+5*n,y+4))
+        for j in range(n):
+            x=84+(j-(n-1)/2)*10
+            a.line(MILK,3.7,(x-1,y+8),(x+1,y))
+    for s in (-1,1):
+        for j in range(3):
+            a.line(POP,4,(84+s*13,142),(84+s*(22+8*j),142+j*4),(84+s*(20+9*j),161))
+        a.line(HONEY,4,(84+s*13,148),(84+s*48,134))
+        x=84+s*53
+        a.poly(POP,(x-8,124),(x,130),(x+7,122),(x+6,138),(x-4,139))
+        a.line(GILT,3,(84+s*10,141),(84+s*15,133))
+        a.disc(84+s*15,134,5,MILK)
+        a.disc(84+s*15,134,2,INK)
+    a.poly(POP,(64,141),(72,137),(95,137),(104,141),(99,152),(84,156),(70,152))
+    a.line(WINE,2,(78,145),(84,148),(90,145))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
              (rime, INDIGO, POP), (grove, INDIGO, SEA), (fox, WINE, HONEY),
-             (meal, INDIGO, POP), (post, PINE, SEA), (tern, INDIGO, SEA)]
-    art = Image.new("RGB", (W*3, H*4))
+             (meal, INDIGO, POP), (post, PINE, SEA), (tern, INDIGO, SEA),
+             (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
+    assert len(pages)==15
+    art = Image.new("RGB", (W*3, H*5))
     for i, (carve, top, bottom) in enumerate(pages):
         page = Print(i, top, bottom)
         carve(page)

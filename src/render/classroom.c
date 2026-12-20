@@ -78,18 +78,7 @@ static void chalk(void) {
     box3(x, .676f, z, .205f, 2.418f, 1.868f, PLANK);
     box3(x + .162f, .804f, z, .089f, 2.141f, 1.758f, 0x174148);
     box3(x + .177f, .676f, z, .167f, .115f, 1.92f, CHESTNUT);
-    // The teacher's bird in blue chalk. Mirror it on the brass keel.
     x += .28f;
-    static const float contour[][2] = {
-        {-1.39f, .1f},   {-.59f, .035f},  {.12f, .41f},    {.32f, .3f},     {.97f, .71f},
-        {.64f, .12f},    {1.27f, -.07f},  {.681f, -.123f}, {.311f, -.341f}, {-.404f, -.335f},
-        {-1.29f, -.57f}, {-.71f, -.154f}, {-1.39f, .1f}};
-    for (int i = 1; i < COUNT(contour); ++i)
-        limb((V){x, 2.054f + contour[i - 1][1], z + contour[i - 1][0]},
-             (V){x, 2.054f + contour[i][1], z + contour[i][0]}, .038f, .037f, 3, SKY);
-    box3(x, 2.138f, z + .53f, .037f, .112f, .054f, BRASS);
-    for (int i = 0; i < 7; i++)
-        box3(x, 1.047f, z + .958f - .316f * i, .03f, .141f, .062f, 0xffdea1);
     box3(x, .794f, z - .45f, .049f, .064f, .167f, SKY);
 }
 
@@ -144,7 +133,10 @@ void schoolRoom(void) {
             float z = 2.8f + k * .754f;
             float y = .18f + j * .763f;
             box3(4.881f, y, z, .101f, .71f, .342f, (j + k) % 2 ? 0x237a81 : 0x1f565f);
-            box3(4.756f, y + .29f, z, .036f, .155f, .137f, BRASS);
+            if (j != 1 || k)
+                box3(4.756f, y + .29f, z, .036f, .155f, .137f, BRASS);
+            else
+                box3(4.771f, y + .036f, z, .031f, .63f, .307f, 0x183351);
         }
     box3(0, .02f, 6.415f, 2.29f, .398f, .525f, BOARD_WOOD);
     box3(0, .416f, 6.415f, 2.311f, .143f, .525f, PLANK);

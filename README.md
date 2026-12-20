@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.61 · A coat of your own**
+**Preview 0.61.1 · What did the bird carry?**
+
+Visit [Miss Lark's school](docs/TRAVELERS_GUIDE.md#the-eighth-window) or climb aboard the last barge first. The children left part of a picture on each bank. Trace the brass on the boat, then see what fits in the bird's beak.
+
+![The same blackboard in 0.61 on the left and 0.61.1 on the right](docs/shots/drawing-pair.png)
+
+The [stone hawk](docs/TRAVELERS_GUIDE.md#the-twelfth-ring) has a picture on its map tube, too. Follow the reeds to find the missing courier. Down at [the kiln](docs/TRAVELERS_GUIDE.md#a-house-with-legs), the potter drew a plan for a house with room for six legs.
+
+**0.61 · A coat of your own**
 
 Reed, Cinder and Old Bell can travel with you as stitching on your cloak. Find the mirror on the right as you enter the cottage. Hang up your old coat, try on a different cut of hair and take a favorite design back out into the world.
 
@@ -143,7 +151,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.61 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.61.1 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

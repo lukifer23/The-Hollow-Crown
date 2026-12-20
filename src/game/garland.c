@@ -144,8 +144,8 @@ const char *garlandWords(const Save *p, int mark) {
                      "her, the journal can show you where she stopped.";
     if (mark == RELAY)
         return p->garland < HAWK_REST
-                   ? "A stone hawk. Its map tube is locked. A little drawing on the lid shows a "
-                     "sunhart asleep in the humming reeds to the west."
+                   ? "A stone hawk. Its map tube is locked. The drawing on the lid shows a "
+                     "sunhart asleep in the humming reeds northwest of here."
                : p->garland == HAWK_REST
                    ? "Mallow taps the stone. The hawk spreads its wings. A wedding map, a blue "
                      "spool "

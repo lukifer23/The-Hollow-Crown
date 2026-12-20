@@ -536,6 +536,13 @@ void hud(Game *g) {
         surveyPanel(g);
         break;
     case WAYSIDE:
+        if (g->inspected == RELAY || g->inspected == SHELL_KILN) {
+            int print = g->inspected == SHELL_KILN ? WHEEL_PATTERN
+                        : p.garland < HAWK_REST    ? SLEEPING_MAIL
+                                                   : TREE_PATTERN;
+            panel(432, 41, 185, 208);
+            drawChapter(440, 49, print);
+        }
         panel(23,288,594,173);
         icon(41,300,27,I_COMPASS,GOLD);
         label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);

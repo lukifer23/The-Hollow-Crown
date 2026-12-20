@@ -21,6 +21,19 @@ static void joinRing(int k) {
     assert(litRings(&g.p) == k + 1);
 }
 
+static void recallLesson(const char *clue, const char *secret) {
+    for (int i = 0; i < recapCount(&g.p); ++i) {
+        StoryCard page = storyCard(&g.p, i);
+        if (page.quest != Q_WINDOW)
+            continue;
+        assert(strstr(page.memory, clue));
+        if (secret)
+            assert(!strstr(page.memory, secret) && !strstr(page.question, secret));
+        return;
+    }
+    assert(!"missing the lesson in Story so far");
+}
+
 void larkWalk(void) {
     init(&g);
     press(A);
@@ -69,11 +82,25 @@ void larkWalk(void) {
     look(-5.68f, 2.8f, .045f);
     press(A);
     assert(g.page == TALK && (g.p.lark & CHALK_MAP));
+    recallLesson("empty", "key");
     mark("copiedChalk");
     pauseSteps(75);
     press(A);
     resumeTrip();
     assert(g.p.area == SCHOOLROOM && g.p.lark == CHALK_MAP);
+    go(-3.53f, 3.59f);
+    go(0, 4.035f);
+    assert(nearest(&g) == ROSE_GLASS);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "empty beak"));
+    mark("emptyBeak");
+    press(A);
+    go(3.85f, 3.46f);
+    assert(nearest(&g) == CLASS_PANTRY);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "carved bird"));
+    mark("carvedKey");
+    press(B);
     seek(CLASS_EXIT, NULL);
     use(CLASS_EXIT);
     assert(g.p.area == FIELD && goal(&g)->site == CLASS_TARGET && classLead(&g.p) == BARGE);
@@ -99,6 +126,15 @@ void larkWalk(void) {
     assert(g.p.lark == BOTH_TRACES && g.p.tracked == Q_WINDOW);
     seek(CLASS_TARGET, NULL);
     inside();
+    go(0, 3.85f);
+    go(-3.85f, 3.46f);
+    assert(nearest(&g) == LARK_SLATE);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "little key"));
+    recallLesson("Three circles", "Eight!");
+    mark("chalkKey");
+    press(A);
+    go(0, 3.85f);
     seek(ROSE_GLASS, NULL);
     look(0, 6.21f, -.156f);
     pauseSteps(55);
@@ -135,8 +171,18 @@ void larkWalk(void) {
     assert(g.page == PLAY);
     look(0, 6.2f, -.185f);
     mark("sunRoom");
-    use(ROSE_GLASS);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "tiny door"));
+    mark("wingDoor");
+    press(A);
     assert(g.p.xp == xp + 30);
+    go(0, 3.85f);
+    go(-3.85f, 3.46f);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "thumbprints"));
+    recallLesson("Eight!", NULL);
+    mark("signedSlate");
+    press(A);
     go(0, 3.85f);
     go(3.85f, 3.46f);
     look(5.38f, 2.8f, .079f);
@@ -294,6 +340,7 @@ void graduation(void) {
     assert(g.page == WAYSIDE && g.inspected == BARGE && !schoolKnown(&g.p));
     press(Y);
     assert(g.school.keel && g.p.lark == KEEL_PRINT && g.p.tracked == Q_WINDOW);
+    recallLesson("key in its beak", "blackboard");
     mark("keelFirst");
     press(A);
     resumeTrip();
@@ -305,6 +352,7 @@ void graduation(void) {
     seek(LARK_SLATE, NULL);
     press(A);
     assert(g.page == TALK && strstr(g.msg, "little key") && g.p.lark == BOTH_TRACES);
+    recallLesson("Three circles", "Eight!");
     mark("lastDrawing");
     press(A);
     seek(ROSE_GLASS, NULL);

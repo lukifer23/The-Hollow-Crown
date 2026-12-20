@@ -6,7 +6,8 @@ static void wheelNotes(const Game *g) {
     panel(341, 29, 277, 263);
     icon(366, 48, 26, I_TEA, GOLD);
     label(408, 46, 1, CREAM, "Old Bell");
-    label(487, 90, 0, TEAL, "Fit");
+    bool explain = c->hints || c->step;
+    label(-499, 90, 0, TEAL, "%s", explain ? "Fit" : "Marks");
     label(543, 90, 0, GOLD, "Yours");
     for (int i = 0; i < 3; i++) {
         int y = 126 + 44 * i;
@@ -15,8 +16,15 @@ static void wheelNotes(const Game *g) {
             rect(356, y - 6, 4, 36, GOLD, 255);
         }
         label(373, y, 0, CREAM, "%s", rows[i]);
-        label(-499, y, 0, TEAL, "%d", clayForm[i]);
-        label(-565, y, 0, c->size[i] == clayForm[i] ? GOLD : CREAM,
+        if (explain)
+            label(-499, y, 0, TEAL, "%d", clayForm[i]);
+        else
+            for (int j = 0; j < clayForm[i]; ++j) {
+                int x = 496 + 5 * (2 * j - clayForm[i] + 1);
+                rect(x, y + 4, 6, 14, TEAL, 255);
+                rect(x + 1, y + 6, 2, 9, CREAM, 255);
+            }
+        label(-565, y, 0, explain && c->size[i] == clayForm[i] ? GOLD : CREAM,
               c->row == i && !c->step ? "< %d >" : "%d", c->size[i]);
     }
     label(-479, 254, 0, GOLD, "%s glaze", glazeName(c->glaze));
@@ -43,10 +51,11 @@ static void wheelNotes(const Game *g) {
               c->size[c->row] > clayForm[c->row] ? less[c->row] : more[c->row]);
     } else
         label(44, 329, 0, CREAM, "%s",
-              c->hints ? "Match the three numbers. Pick any glaze."
-                       : "Shape a house to fit the biggest crab.");
+              explain ? "Match the three numbers. Pick any glaze."
+                      : "Count the cuts on each part of the pot.");
     label(44, 363, 0, TEAL, "Up / Down    Part          Left / Right    Width");
-    label(44, 395, 0, TEAL, "L1 / R1    Glaze             Y    Hint");
+    label(44, 395, 0, TEAL, "L1 / R1    Glaze             Y    %s",
+          explain ? "Count marks" : "Show numbers");
     label(44, 429, 0, GOLD, "A    Fire the pot             B    Leave");
 }
 

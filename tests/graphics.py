@@ -511,13 +511,21 @@ print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit wind
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
-                "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
+                "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
                 "allCabinets","study","letterHome","paperEnding"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
-sheet = Image.frombytes("RGB",(504,768),Path("build/chapters.bin").read_bytes())
+printed = Path("build/chapters.bin").read_bytes()
+assert len(printed)==504*960*3
+sheet = Image.frombytes("RGB",(504,960),printed)
+
+def check_clue(im, col):
+    original = sheet.crop((col*168,768,col*168+168,960))
+    painted = im.crop((440,49,608,241))
+    assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
+    assert pixels_in(painted,(14,24,154,167),amber)>650
 for i, name in enumerate(chapters):
     x, y = i%3*168, i//3*192
     plate = sheet.crop((x,y,x+168,y+192))
@@ -602,12 +610,28 @@ print("PASS Eda and Jory, inspect from a conversation, People, working steps and
 # Check both colors before solving, the connected line and the lit bird
 # on return. The two views of the school are on the southern path.
 lark = capture(("schoolHouse", "schoolPlan", "copiedChalk", "keelPrint", "threeRings",
+                "chalkKey", "signedSlate", "emptyBeak", "carvedKey", "wingDoor",
                 "followLight", "connected", "eightNames", "blueParcel", "schoolAfter"),
                width=320, route="build/lark.txt", index="build/lark-points.txt", verify=True)
 assert pixels_in(lark["copiedChalk"], (104,34,506,210), bluegreen)>3200
 assert pixels_in(lark["schoolPlan"], (108,143,316,366), bluegreen)>1300
 for paint in (bluegreen, brass):
     assert pixels_in(lark["keelPrint"], (220,46,422,211), paint)>2000
+# Same board, with and without the rubbing. Look for the open bow of
+# the key and both wards, not just the gold border around the hull.
+key_area=(381,130,466,250)
+assert pixels_in(lark["copiedChalk"],key_area,brass)<180
+assert pixels_in(lark["emptyBeak"],key_area,brass)<10
+for picture in (lark["chalkKey"],case["lastDrawing"]):
+    assert pixels_in(picture,key_area,brass)>2600
+    assert pixels_in(picture,(424,146,434,155),brass)==0
+    assert pixels_in(picture,(394,210,413,222),brass)>135
+    assert pixels_in(picture,(399,234,411,243),brass)>80
+    assert pixels_in(picture,(399,224,411,230),brass)<10
+assert pixels_in(lark["carvedKey"],(361,114,411,178),brass)>640
+assert pixels_in(lark["wingDoor"],(242,54,309,130),bluegreen)>65
+fingerprints=[lark["signedSlate"].getpixel((x,265)) for x in range(185,456,44)]
+assert len(set(fingerprints))==7 and min(map(max,fingerprints))>210
 glass = (12,45,394,410)
 dim, ray, sun = [pixels_in(lark[name], glass, brass)
                  for name in ("threeRings", "connected", "eightNames")]
@@ -630,8 +654,10 @@ def check_sunhart(rows):
             watch.remove(frame)
     assert not watch
 
-wedding = capture(("mallow", "wingMap", "oldVows", "sixSprigs", "livingBeech", "ringBook", "sunhartMap"),
+wedding = capture(("mallow", "lockedTube", "wingMap", "mapTube", "oldVows", "sixSprigs", "livingBeech", "ringBook", "sunhartMap"),
                   width=320, route="build/wedding.txt", index="build/wedding-points.txt", verify=True, metrics=check_sunhart)
+check_clue(wedding["lockedTube"],0)
+check_clue(wedding["mapTube"],1)
 assert pixels_in(wedding["mallow"], (61,82,218,311), ivory)>1900
 assert pixels_in(wedding["wingMap"], (284,100,484,238), teal)>850
 assert pixels_in(wedding["oldVows"], (22,420,321,463), bluegreen)>590
@@ -778,8 +804,11 @@ print("PASS ten glass moth views, sleeping companions, moving pages, two endings
 # an animation that only moved on button presses. Use the real production
 # camera and both persisted choices from the two coast visits.
 kiln = capture(("borrowers","newTenant","newShell","goldenCoat","potSupper","shellEyes",
-                "cupboard","lighter"), width=480, route="build/kettle.txt",
+                "cupboard","lighter","wrongFoot","clay","emptyShelves"), width=480, route="build/kettle.txt",
                index="build/kettle-points.txt",verify=True, metrics=lambda f:check_stream(f,7))
+check_clue(kiln["emptyShelves"],2)
+assert pixels_in(ImageChops.difference(kiln["wrongFoot"],kiln["clay"]), (481,90,520,250),
+                 lambda r,g,b:max(r,g,b)>82)>600
 honey = lambda r,g,b:r>184 and b<121 and g>116
 for k in ("borrowers","newTenant","goldenCoat"):
     for x in (150,293,428):

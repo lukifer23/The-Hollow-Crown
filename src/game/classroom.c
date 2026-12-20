@@ -50,12 +50,13 @@ const Chapter *classChapter(const Save *p) {
                                  "light runs right through the middle.",
                                  "At the school door, press A then X to go in. Look for "
                                  "the round glass on the far wall."};
-    static const Chapter open = {EIGHTH_LIGHT,
-                                 {0, ROSE_GLASS, "Line up the glass"},
-                                 "Seven small lamps and a dark pane below the bird. Turn "
-                                 "the three rings to carry it to the bird.",
-                                 "Start at the gold hub. Join the bright ends of the line, one "
-                                 "ring at a time. Y suggests a turn. A lights the lamp."};
+    static const Chapter open = {
+        EIGHTH_LIGHT,
+        {0, ROSE_GLASS, "Line up the glass"},
+        "Seven small lamps. One dark pane. The light starts in the middle. Turn "
+        "the three rings to carry it to the bird.",
+        "Start at the gold hub. Join the bright ends of the line, one "
+        "ring at a time. Y suggests a turn. A lights the lamp."};
     static const Chapter after = {0,
                                   {0, -1, "A place at the school"},
                                   "Seven little voices called back 'Eight!' Now Miss Lark has a "
@@ -141,8 +142,8 @@ const char *classVisit(Game *g, int site) {
             g->sound = RUSTLE;
         }
         if (p->lark & EIGHTH_LIGHT)
-            return "New writing, under a row of sums. 'Miss Lark. We counted you every time.' "
-                   "Seven thumbprints, all in different colors.";
+            return "Seven thumbprints, all in different colors. A message in the dust. "
+                   "'Miss Lark. We counted you every time.'";
         if (p->lark & KEEL_PRINT)
             return "The mark from the keel fits Miss Lark's drawing. A bird with a little key. "
                    "Three circles around it, just like the window.";
@@ -166,7 +167,7 @@ const char *classVisit(Game *g, int site) {
         return NULL;
     case CLASS_PANTRY:
         if (!(p->lark & EIGHTH_LIGHT))
-            return "A parcel cupboard with no handle. A carved bird holds the key. 'When the "
+            return "One door has no handle. A carved bird holds the key. 'When the "
                    "window wakes, so will I.'";
         openPantry(g);
         return NULL;

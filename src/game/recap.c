@@ -175,6 +175,20 @@ static StoryCard pupils(const Save *p) {
                       "at Willowwood School belongs to Miss Lark.";
         page.question = p->fleet & SHARED_LIGHT ? "Did she hear the seven boats singing?"
                                                 : "Who else remembers their teacher?";
+    } else if (p->lark && (p->tracked == Q_WINDOW || !p->fleet || (p->fleet & SHARED_LIGHT))) {
+        if ((p->lark & BOTH_TRACES) == BOTH_TRACES) {
+            page.memory = "The key I rubbed off the last barge fits the bird on Miss Lark's "
+                          "blackboard. Three circles surround it, just like her window.";
+            page.question = "Can I get the light in the middle to reach the key?";
+        } else if (p->lark & KEEL_PRINT) {
+            page.memory = "The old barge carries a bird with a key in its beak. I made a copy. "
+                          "It's signed by Miss Lark at Willowwood School.";
+            page.question = "Is there another bird at the school?";
+        } else {
+            page.memory = "Miss Lark drew a bird on her blackboard. The beak is empty. She "
+                          "left her class a question about their last boat.";
+            page.question = "What does the bird carry on the barge?";
+        }
     } else if (p->fleet) {
         page.memory = afloat(p) ? "I put seven wishes out on the river. A light and a note for "
                                   "each child. From the far bank came one more note."
@@ -183,10 +197,6 @@ static StoryCard pupils(const Save *p) {
         page.question = afloat(p) ? "Who played the eighth note?" : "What would Nell wish for now?";
         if (!(p->fleet & SHARED_LIGHT))
             page.quest = Q_FLEET;
-    } else if (p->lark & KEEL_PRINT) {
-        page.memory = "On the last barge I copied the mark of a bird. A little parcel was hidden "
-                      "there, where a teacher counted her pupils.";
-        page.question = "What would happen if I took it to the school?";
     }
     return page;
 }

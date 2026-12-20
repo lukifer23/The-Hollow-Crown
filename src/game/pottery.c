@@ -114,6 +114,7 @@ void inspectPots(Game *g) {
     dismount(g);
     g->clay = (Pottery){.size = {2, 2, 3}, .glaze = 1};
     Pottery *c = &g->clay;
+    c->hints = mark == SHELL_KILN && g->opt.mode == 0;
     c->mode = mark == SHELL_KILN             ? THROW_POT
               : !(p->borrowers & POT_TAPPED) ? KNOCK_TWICE
               : tradedPots(p) < 3            ? SHARE_POTS

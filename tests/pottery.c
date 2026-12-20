@@ -75,9 +75,11 @@ static void turnWheel(bool plum) {
     int learned = g.p.crafting;
     press(A);
     assert(!potGlaze(&g.p) && g.clay.message == 1);
+    assert(!g.clay.hints);
     mark("wrongFoot");
     pauseSteps(34);
     press(Y);
+    assert(g.clay.hints);
     press(RIGHT);
     pauseSteps(21);
     press(DOWN);
@@ -211,9 +213,13 @@ void potteryChecks(void) {
         one.borrowers = POT_TRACK | POT_TAPPED;
         one.hillside = 8;
         resume(&t, one);
+        t.opt.mode = guess % 3;
         step(&t, (Cmd){.hit = A});
         step(&t, (Cmd){.hit = Y});
         assert(t.page == POTTERY && t.clay.mode == THROW_POT);
+        assert(t.clay.hints == (t.opt.mode == 0));
+        step(&t, (Cmd){.hit = Y});
+        assert(t.clay.hints == (t.opt.mode != 0) && !t.p.crafting);
         int clock = t.p.clock;
         for (int i = 0; i < 3; i++)
             t.clay.size[i] = 1 + ((guess >> (2 * i)) & 3);

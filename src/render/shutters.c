@@ -68,31 +68,6 @@ static void wheel(const Game *g, int ring, int lit) {
         trackGlass(inner, outer, r->bend, a, z - .16f, .023f, 0xfff8b5);
 }
 
-// A little bird with an upturned wing and a brass key. Repeated at the
-// teacher's pane, outside the school and on the students' last boat.
-void larkEmblem(V center, float size, bool lit) {
-    static const float contour[][2] = {
-        {-.99f, .158f},   {-.361f, .014f},  {.063f, .354f},   {.237f, .302f},  {-.13f, .932f},
-        {.495f, .496f},   {.704f, .155f},   {1.031f, -.031f}, {.665f, -.103f}, {.371f, -.299f},
-        {-.242f, -.245f}, {-.897f, -.387f}, {-.545f, -.096f}, {-.99f, .158f}};
-    V middle = center;
-    middle.y -= .037f * size;
-    V last = {0};
-    for (int i = 0; i < COUNT(contour); i++) {
-        V pt = {center.x + contour[i][0] * size, center.y + contour[i][1] * size, center.z};
-        if (i)
-            tri(middle, last, pt,
-                lit ? (i % 2 ? 0xffed88 : 0xf3a232) : (i % 2 ? 0xb7ece3 : 0x47bdb1));
-        last = pt;
-    }
-    center.z -= .016f;
-    coin((V){center.x + .49f * size, center.y + .128f * size, center.z}, .098f * size, INK);
-    limb((V){center.x + .744f * size, center.y - .059f * size, center.z},
-         (V){center.x + .744f * size, center.y - .671f * size, center.z}, .062f * size, .05f * size,
-         4, 0xfdb844);
-    coin((V){center.x + .837f * size, center.y - .581f * size, center.z}, .122f * size, 0xffdf77);
-}
-
 static void rose(const Game *g) {
     int lit = litRings(&g->p);
     bool complete = (g->p.lark & EIGHTH_LIGHT) != 0;
@@ -111,7 +86,8 @@ static void rose(const Game *g) {
             coin(pane(i, 2.293f, 6.719f), .119f, complete ? 0xfffca9 : 0xb3acc1);
         }
     }
-    larkEmblem(pane(7, 2.216f, 6.66f), .346f, lit == SHUTTERS);
+    larkWindow(pane(7, 2.216f, 6.631f), g->p.lark & KEEL_PRINT, lit == SHUTTERS, complete,
+               g->page == TALK && g->dialog == ROSE_GLASS);
     for (int i = 0; i < SHUTTERS; i++)
         wheel(g, i, lit);
     coin(pane(0, 0, 6.692f), .312f, 0x873550);
@@ -135,6 +111,7 @@ void schoolScene(const Game *g) {
     bool done = g->p.lark & EIGHTH_LIGHT;
     if (g->page == ROSE_WINDOW)
         return;
+    schoolDrawing(&g->p);
     float time = g->poseTime * DT;
     // Project the window's colors on the floorboards once it is whole.
     if (done) {
@@ -156,9 +133,6 @@ void schoolScene(const Game *g) {
         }
         taper(5.38f, 2.702f, 2.8f, .24f, .131f, .182f, 6, 0xffc262);
         taper(5.38f, 2.884f, 2.8f, .132f, .057f, .334f, 6, 0xffed75);
-        for (int i = 0; i < 7; i++)
-            box3(-5.446f, .98f, 3.763f - .316f * i, .023f, .174f, .074f,
-                 i % 2 ? 0xf79b51 : 0x7cc8ff);
     }
 }
 

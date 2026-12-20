@@ -132,8 +132,26 @@ void weddingWalk(void) {
     press(A);
     const Point lane[] = {{0, -36},   {-18, -45}, {-38, -51},  {-58, -43},       {-75, -28},
                           {-94, -24}, {-94, -64}, {-108, -83}, {-113.6f, -85.4f}};
-    for (int i = 0; i < COUNT(lane); ++i)
+    for (int i = 0; i < COUNT(lane); ++i) {
         stroll(lane[i].x, lane[i].z, 0);
+        if (i == 6) {
+            // Reach the tower with no prior instructions, then follow the
+            // sleeping sunhart on the tube back to the reeds.
+            const Point loop[] = {{-108, -83}, {-113, -117}, {-87, -139},
+                                  {-54, -157}, {-43, -150},  {-37.4f, -150.4f}};
+            for (int j = 0; j < COUNT(loop); ++j)
+                stroll(loop[j].x, loop[j].z, SPRINT);
+            look(-37.2f, -151.81f, -.115f);
+            assert(nearbyPlace(&g) == RELAY && !garlandKnown(&g.p));
+            press(A);
+            assert(g.page == WAYSIDE && g.p.garland == HONEY_REST);
+            mark("lockedTube");
+            press(X);
+            assert(garlandMark(&g.p) == BEELINE && g.p.tracked == Q_GARLAND);
+            for (int j = COUNT(loop) - 2; j > 0; --j)
+                stroll(loop[j].x, loop[j].z, SPRINT);
+        }
+    }
     look(-114.32f, -88.12f, .09f);
     mark("mallow");
     assert(nearbyPlace(&g) == BEELINE);

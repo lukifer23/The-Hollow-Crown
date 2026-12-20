@@ -299,7 +299,7 @@ ID 24 starts a second discovery mask. Tag 244 records IDs 24–29 independently 
 
 [Recap](../src/game/recap.c) projects the current save into an ordered set of witnessed subjects. Reading costs no save writes. The first page always exists. Each visible plate must lead to an available story ID. A page can change subjects between a personal errand and a regional investigation as the player finds new evidence. The question can reflect another subject, but only if its triggering fact exists. The current task comes from the same function that drives the journal, including guidance out of interiors.
 
-Reading pauses the world. The page number and return row belong to the menu. Opening the journal never calls trackQuest. B from the book of memories goes back to Pause. The twelve plates share one 504×768 RGB texture, 1,161,216 bytes before driver padding, clamped on both axes. It is submitted once on this menu only. This interface art is separate from the streamed terrain texture budget. On disk 0.53 still uses format 28.
+Reading pauses the world. The page number and return row belong to the menu. Opening the journal never calls trackQuest. B from the book of memories goes back to Pause. As of 0.61.1 the twelve story plates and three clue drawings share one 504×960 RGB texture, 1,451,520 bytes before driver padding, clamped on both axes. The relay and kiln reuse the story drawing path in the inspection panel. The lark in the school and on the boat is geometry in the scene. Its orientation, beak, wards, rings and colors follow the surface and the existing puzzle state. Neither illustration system needs a new save field or streamed terrain pages.
 
 ## Conversation records
 

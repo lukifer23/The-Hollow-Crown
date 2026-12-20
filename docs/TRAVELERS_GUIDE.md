@@ -8,9 +8,11 @@ You can start with a crab, the kiln or the boat. If you found the boat a while a
 
 * **See what's scuttling.** In the journal go right twice to Skills. Press **X** and turn left from the first page to the kettle crab. **A** gives directions. Stand a few steps away on foot, face it and hold **L1**. Try **X** on the finished drawing to hear the call.
 * **Meet the borrowers.** At the boat press **A**, then **Y**. Tap **A** twice on the mug. There's no rush. Look at Old Bell's knees.
-* **Make a house.** Walk southwest to the tall blue chimney. Press **A**, then **Y**. Use **Up / Down** to choose part of the pot, **Left / Right** to change the width and **L1 / R1** to choose Kingfisher, Honey or Plum. **Y** shows the potter's marks. **A** fires a pot that fits. The color is permanent. You can start over with **B** while the clay is still wet. Nobody charges for mistakes.
+* **Make a house.** Walk southwest to the tall blue chimney. Press **A**, then **Y**. Use **Up / Down** to choose part of the pot, **Left / Right** to change the width and **L1 / R1** to choose Kingfisher, Honey or Plum. Count the cuts on the drawing from the foot up, or press **Y** to switch between marks and numbers. Story starts with numbers. **A** fires a pot that fits. The color is permanent. You can start over with **B** while the clay is still wet. Nobody charges for mistakes.
 * **Pass it on.** At the boat use **A**, then **Y**. Choose a crab with **Left / Right**, offer the pot with **A** and take the empty one. Nobody will move into the wrong house. You can even leave in the middle and come back later.
 * **A light for supper.** Use the last cup to light the table. There's a second lamp in your glaze waiting in the room book at [the cottage](#a-room-of-your-own) whenever you get the key. Look for it under Shelves.
+
+![Old Bell under the kiln maker's drawing. Each band has its own number of cuts.](shots/emptyShelves.png)
 
 | Sketchbook | Old Bell tries it on | The supper light |
 |---|---|---|
@@ -423,9 +425,15 @@ The children of Osier left seven pairs of shoes behind. Their new school has roo
 
 * **Find the school.** Take the left branch at the fork south of Brindlewick. Follow the lane west, cross the wooden bridge and look for blue doors with white sails on the hill. Press **A** by the house, then **X**. If Eda or Jory answers first, press **Y** to read the door. **Y** on the door itself waits for dusk or dawn once you have their gift.
 * **Check the west wall.** Face the big round window from the doorway, then look left. Get close to the blackboard and press **A**. You can leave by the red door behind you. If you want directions, find **The Eighth Window** in the journal and press **X**.
-* **Try the other bank.** Cross the bridge south of the school. Follow the washed lane west to a stranded boat. Press **A** to read its name and **Y** to rub the brass. If you're talking to Jory, **Y** reads the boat first. The boat also gives you a name for The Road That Vanished. The two stories keep their own progress. You can find the boat first.
+* **Try the other bank.** Cross the bridge south of the school. Follow the washed lane west to a stranded boat. Press **A** to read its name and **Y** to rub the brass. If you're talking to Jory, **Y** reads the boat first. The boat also gives you a name for The Road That Vanished. The two stories keep their own progress. You can find the boat first. When you've seen both clues, look for three circles on the blackboard.
 * **Connect the glass.** Back inside the school, press **A** at the round window. Make a path from the gold center. Use **Up / Down** to pick a ring, **Left / Right** to turn it. Listen for three notes. **Y** suggests a turn. **B** puts the puzzle down and keeps your work. Once the whole path lights up, press **A**.
 * **Send a parcel.** The cupboard on the east wall shares all seven shelves with your cottage. Use **Left / Right** to switch direction, **A** for one item or **X** for a stack. If you haven't earned the cottage yet, you can still use this cupboard. Supplies in storage stay out of your pack until you take them back.
+
+Read the board and window again after the click. The seven marks have changed. Can you see the cupboard inside a wing?
+
+| The children's answer | A little door |
+|---|---|
+| ![Chalk and seven colored thumbprints](shots/signedSlate.png) | ![The cupboard in the glass](shots/wingDoor.png) |
 
 Try the steps again at night. Ask Jory what happened when the children counted back.
 
@@ -434,6 +442,12 @@ Try the steps again at night. Ask Jory what happened when the children counted b
 ## The Twelfth Ring
 
 Take the west fork south of Brindlewick. Before you reach the river, turn south. Listen for a bell among the bees. The white sunhart with flowers in her baskets is **Mallow**. Read the honey trail with **A** and call her with **X**. You can also find this story at the South Relay or the wedding tree.
+
+If you got to the stone hawk first, look on the lid. The reeds are northwest of the tower. Bring Mallow back with you to open the tube.
+
+| The closed tube | A map and thread |
+|---|---|
+| ![A white sunhart in the reeds](shots/lockedTube.png) | ![The hawk spreads its wings and the garland circles a tree](shots/mapTube.png) |
 
 * Follow her on foot or ride Rowan. She slows down and waits if you stop. If you lose sight of her, open the quest list, choose **The Twelfth Ring** and press **X**. This also helps if the arrow still points at your previous story.
 * At the South Relay, read the stone hawk with **A**. Take the spool with **X**. Mallow turns back to the fork before climbing the hill.
