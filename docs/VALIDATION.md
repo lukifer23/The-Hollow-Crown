@@ -1294,3 +1294,23 @@ Linux x86_64, RTX 2050, SDL2 offscreen with GPU synchronization, CPUs 0 and 2, n
 * The return trip hit 36 resident details and 24 scenery rows, with 212 detail builds, 176 evictions, 19 row uploads and 16 row evictions. At most one page or row uploaded per frame. Maxima were 11 details and 8 rows pending, 5,512 KiB of terrain geometry, 43,754 triangles and 56 draw calls.
 * A 0.56 west-pass fixture at 27 XP retained its original payload after migration. After a restart all four slots filled and the test rejected overlapping placements and exercised cancel and replace. The actual 9530fa5 reader protected both new flag banks and SHA256 checks confirmed that neither changed.
 * QEMU returned 258 PASS records. The hard-float ARM executable and 20 embedded assets passed inspection. The package checksum is `f37d2c3a5f4ac1265b082825263862c713150bac3f7faa8703a169539298f76d`. Reconstructed and verified the update from 0.53.1 with 41 shared controller traces.
+
+## Physical 0.57
+
+20 December, original GA36-MB A23. Checked the idle supervisor, space, card files, live launcher and staged manifest. Ran `flags` from staging, then kept the old 0.53.1 application and a verified snapshot of its data. Ran `saltwake` and `line` from installed 6ef62a4. Disposable card profiles, two ticks per frame, SDL/KMSDRM, internal 480×360 and native HUD. Times in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [flags](../benchmarks/tekko/0.57-flags-480.csv.gz) play | 6,390 | 18.154 | 36.161 | 36.327 | 41.908 | 3049.25 | 41,248 | 13.679 |
+| flags menu | 646 | 35.228 | 36.350 | 37.244 | 38.472 |  | | |
+| flags transition | 32 | 20.884 | 48.788 | 50.198 | 50.198 |  | | |
+| [saltwake](../benchmarks/tekko/0.57-saltwake-480.csv.gz) play | 8,698 | 18.139 | 18.912 | 21.996 | 37.058 | 3018.39 | 41,064 | 22.180 |
+| saltwake menu | 959 | 18.143 | 36.114 | 36.301 | 37.695 |  | | |
+| saltwake transition | 37 | 18.214 | 34.112 | 36.200 | 36.200 |  | | |
+| [line](../benchmarks/tekko/0.57-line-480.csv.gz) play | 5,925 | 18.142 | 19.086 | 36.350 | 38.457 | 3067.48 | 40,912 | 13.215 |
+| line menu | 418 | 18.151 | 36.212 | 36.391 | 37.600 |  | | |
+| line transition | 42 | 18.327 | 36.340 | 37.113 | 37.113 |  | | |
+
+All three routes verified progression after reload. The second and third surveys first appeared on frames 54 and 572 of Saltwake and Line. Field warmup touched all three sheets before first swap. Median play is close to one refresh. The waypoint walk still spends time at half refresh, especially on menus. The slowest transition took 50.20 ms. Peak RSS was 40.3 MiB. Saltwake built 191 close pages and evicted 155, keeping at most 36. Worst measured page preparation and upload there took 2.46 and 1.93 ms.
+
+Verified the live game and unchanged menu again after the three clean returns. Copied each trace back by checksum, removed the temporary transfer and trace files, synced the card, confirmed the launcher and closed the connection. This run does not establish manual control feel, battery life or behavior on other units.

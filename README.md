@@ -48,7 +48,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the two configured Tekkos (0.53.1 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0531) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.57 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-057) · [Second unit](docs/VALIDATION.md#physical-030)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -102,6 +102,8 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 Hearthvale spans 504 m east to west and about 1,010 m north to south at its widest points. There are 39 places to record and 5.21 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
+
+On the [original Tekko at 480×360](docs/VALIDATION.md#physical-057) the 0.57 coast walk took 18.14 ms median and 18.91 ms p95 per gameplay frame. The round trip using flags took 18.15 ms median and 36.16 ms p95. These are controller replays with card saves. The menu and transition figures are recorded separately.
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
