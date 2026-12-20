@@ -771,3 +771,19 @@ HP Linux, RTX 2050 offscreen, cores 0 and 2 with GPU wait at 480×360. Unpaced. 
 | [odyssey](../benchmarks/desktop/0.42-odyssey-480.csv.gz) play | 28,249 | 0.254 | 0.451 | 0.535 | 2.343 | 102.89 | 153,004 | 0.214 |
 | odyssey menu | 3,978 | 0.202 | 0.327 | 0.413 | 2.345 |  | | |
 | odyssey transition | 486 | 0.282 | 0.497 | 0.575 | 1.262 |  | | |
+
+## Physical 0.42
+
+20 December · Original GA36-MB A23, build 0629dd5. Preflight found 452,244 KiB available and 45.7 GiB free. A 2,812,887-byte update reconstructed the game at executable SHA-256 `0c165e899266673b1bdcddb17dbfde51601df601736e48452e8bb7879fc0667a`. Visitors completed on the staged build before installation. It prepared 75 terrain pages and evicted 39, with at most 36 resident and 6,869 KiB of terrain. Peak submitted geometry was 55,213 triangles and peak calls were 62. Quilt and Postmark passed on the installed build, including Fox's saved rewards. All three replays used supervised launches and disposable profiles. Kept the 0.41 game and verified save snapshot at the two `.pre-042` paths. Rechecked the game, home executable and launcher, cleaned temporary runs, synced and closed serial. Human controls, audio and play remain to be checked.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [visitors](../benchmarks/tekko/0.42-visitors-480.csv.gz) play | 5,984 | 18.255 | 36.323 | 37.075 | 40.078 | 2771.84 | 36,088 | 16.407 |
+| visitors menu | 747 | 18.332 | 36.389 | 37.108 | 42.539 |  | | |
+| visitors transition | 96 | 19.282 | 49.017 | 53.204 | 53.204 |  | | |
+| [quilt](../benchmarks/tekko/0.42-quilt-480.csv.gz) play | 763 | 36.133 | 36.472 | 37.208 | 37.400 | 2757.39 | 35,888 | 37.894 |
+| quilt menu | 1,844 | 18.296 | 36.377 | 37.175 | 47.111 |  | | |
+| quilt transition | 41 | 36.061 | 36.391 | 46.940 | 46.940 |  | | |
+| [postmark](../benchmarks/tekko/0.42-postmark-480.csv.gz) play | 5,406 | 18.175 | 36.234 | 36.545 | 43.029 | 2752.24 | 35,800 | 17.514 |
+| postmark menu | 390 | 18.190 | 36.317 | 37.120 | 53.951 |  | | |
+| postmark transition | 58 | 18.307 | 52.841 | 58.619 | 58.619 |  | | |
