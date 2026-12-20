@@ -7,12 +7,18 @@ typedef struct {
     Tree tree;
 } Crown;
 typedef struct {
+    Bounds bounds;
+    int start, end;
+} Plot;
+typedef struct {
     // Ground, middle trees, shared buildings and verge, close trees.
     // Either foliage tier draws in one contiguous batch.
     int land, detail, nearTrees;
     int crowns;
     Crown spans[64];
     Bounds bounds[2];
+    int soilCount, plots;
+    Plot plot[32];
 } FieldMesh;
 
 // The same CPU builder supplies validation and runtime. Geometry goes to
@@ -20,3 +26,5 @@ typedef struct {
 // Distant silhouettes append to a single static row.
 bool fieldMesh(FieldMesh *page, int i, int j);
 void silhouette(int i, int j);
+void verge(FieldMesh *p, int i, int j);
+void endPlot(FieldMesh *p, int start);

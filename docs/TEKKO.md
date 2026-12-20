@@ -85,11 +85,15 @@ sh /home/player/hollow-crown-preview/launch.sh wedding
 sh /home/player/hollow-crown-preview/launch.sh pasture
 # 0.50 and later
 sh /home/player/hollow-crown-preview/launch.sh hedges
+# 0.51 and later
+sh /home/player/hollow-crown-preview/launch.sh beforebell
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
 As of 0.48, `launch.sh` accepts any [named route](../tests/routes.txt) present in the verified manifest. It also accepts `verify` for the adventure and `visor` for the first-person variant. Start with score (two records and three phrases) and glide (one saved reply and both wing colors). Check that both return to the menu with the replay verified. 0.49 and 0.50 write format 27. Rollback to 0.48 or older needs the matching older data.
+
+Beforebell in 0.51 runs 3,221 frames. Check the unarmed warning, a save with two lit stones, the first conversation with Orrin after the hatch, the belfry choice and a reload in the cottage. Expect 61 coins and 180 XP. For a performance comparison use the exact same Pasture frames as [0.50](VALIDATION.md#physical-050).
 
 Hedges in 0.50 runs 3,136 frames. Earn the mail coat on Rowan, reload while crossing the rail, dismount and jump back. Finish with 58 XP, the farm recorded and Rowan still mounted. In a manual run, try a shallow approach and a quick stop at a post.
 

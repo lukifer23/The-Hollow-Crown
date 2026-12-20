@@ -128,10 +128,68 @@ static void walls(void) {
     assert(inFrustum(&f, &opposite));
 }
 
+// A rejected box cannot peek over either mesh. Walk each of its four
+// top rays at actual grid crossings, independently of the projection test.
+static bool blocked(V e, V p) {
+    for (int axis = 0; axis < 2; axis++) {
+        float a = axis ? e.x : e.z, b = axis ? p.x : p.z;
+        if (a == b)
+            continue;
+        for (int k = (int)ceilf(fminf(a, b) / 8) * 8; k < fmaxf(a, b); k += 8) {
+            float t = (k - a) / (b - a);
+            float u = axis ? e.z + t * (p.z - e.z) : e.x + t * (p.x - e.x);
+            int v = floorf(u / 8) * 8;
+            float l = ground(axis ? k : v, axis ? v : k);
+            float h = ground(axis ? k : v + 8, axis ? v + 8 : k);
+            float coarse = l + (h - l) * ((u - v) / 8);
+            float close = ground(axis ? k : u, axis ? u : k);
+            if (e.y + t * (p.y - e.y) < fminf(coarse, close))
+                return true;
+        }
+    }
+    return false;
+}
+
+static void ridges(void) {
+    buildRidges();
+    int hits = 0, clear = 0;
+    for (int i = -173; i < 181; i += 67)
+        for (int j = -175; j < 205; j += 69) {
+            if (!inCountry(i, j, 1))
+                continue;
+            V eye = {i, ground(i, j) + 2, j};
+            Frustum f = landscapeLens(0, 0, 1, eye);
+            frameRidges(&f);
+            frameRidges(&f);
+            for (int x = -204; x <= 205; x += 31)
+                for (int z = -197; z <= 236; z += 33) {
+                    float h = ground(x, z);
+                    Bounds b = {{x - 4, h - 1, z - 4}, {x + 4, h + 4, z + 4}};
+                    if (!behindRidge(&f, &b)) {
+                        clear++;
+                        continue;
+                    }
+                    hits++;
+                    for (int k = 0; k < 4; k++)
+                        assert(blocked(
+                            eye, (V){k & 1 ? b.lo.x : b.hi.x, b.hi.y, k & 2 ? b.lo.z : b.hi.z}));
+                    b.hi.y = 2500;
+                    assert(!behindRidge(&f, &b));
+                }
+            f.eye.y -= 1.5f;
+            frameRidges(&f);
+            for (int k = 0; k < 4; k++)
+                assert(!f.sector[k].count);
+        }
+    assert(hits > 500 && clear > 500);
+    printf("PASS ridges screen %d boxes behind both terrain meshes, %d visible\n", hits, clear);
+}
+
 void meshChecks(void) {
     world();
     cameras();
     walls();
+    ridges();
     static Vertex data[SHEET_VERTICES];
     horizonVertices(data);
     Seams above[HORIZON_SIDE] = {0}, left = {0};
@@ -174,6 +232,20 @@ void meshChecks(void) {
             FieldMesh mesh;
             assert(fieldMesh(&mesh, i, j));
             inspectSurface(x, z, mesh.land, true, 15);
+            int last = 0;
+            assert(mesh.soilCount == 4);
+            for (int n = 0; n < mesh.plots; n++) {
+                const Plot *r = mesh.plot + n;
+                assert(r->start >= last && r->start < r->end && r->end <= mesh.nearTrees);
+                assert(n < mesh.soilCount ? r->end <= mesh.land : r->start >= mesh.detail);
+                for (int k = r->start; k < r->end; k++) {
+                    Vertex v = verts[k];
+                    Bounds b = r->bounds;
+                    assert(v.x >= b.lo.x && v.x <= b.hi.x && v.y >= b.lo.y && v.y <= b.hi.y &&
+                           v.z >= b.lo.z && v.z <= b.hi.z);
+                }
+                last = r->end;
+            }
             assert(mesh.land <= mesh.detail && mesh.detail <= mesh.nearTrees &&
                    mesh.nearTrees <= nv);
             if (!villageBlock(i, j)) {

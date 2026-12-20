@@ -30,6 +30,10 @@ for path in sys.argv[1:]:
                   *(round(statistics.mean(int(r[c]) for r in valley)) for c in cols),
                   "peak middle cells/wall cuts/index bytes",
                   *(max(int(r[c]) for r in valley) for c in ('middle_cells','wall_cuts','index_bytes')))
+            if 'ridge_cuts' in valley[0]:
+                print("Ranges hidden behind hills, mean/peak",
+                      round(statistics.mean(int(r['ridge_cuts']) for r in valley),1),
+                      max(int(r['ridge_cuts']) for r in valley))
     if 'cover_calls' in data[0]:
         print("tree cutaway frames/peak calls/peak triangles/fallbacks",
               sum(int(r["cover_calls"]) > 0 for r in data),

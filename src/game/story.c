@@ -435,6 +435,8 @@ void interact(Game *g, int i) {
         int order[] = {MOON, STAR, SUN};
         if (p->puzzle == 3)
             line = "The seal stands open.";
+        else if (i == SUN && p->puzzle == 2 && !p->weapon)
+            line = "Something heavy turns in the dark. Better bring a blade. Take the south stairs and ask Talla. The two lights will keep.";
         else if (i == order[p->puzzle]) {
             p->puzzle++;
             g->sound = BELL;
@@ -446,8 +448,9 @@ void interact(Game *g, int i) {
                 g->notice = 51;
             return;
         } else {
-            p->puzzle = 0;
-            line = "The stones go dark. Night first, one last star, then dawn.";
+            line = p->puzzle == 2 ? "Two lights. One thing left to do. Wake the morning."
+                 : p->puzzle == 1 ? "The moon keeps shining. What tiny light comes just before the sun?"
+                                  : "The stones stay dark. Night first, one last star, then dawn.";
         }
         break;
     }
@@ -455,7 +458,9 @@ void interact(Game *g, int i) {
         if (p->flags & HATCH)
             line = "A curl of blue shell. Still warm.";
         else if (!(p->flags & BOSS))
-            line = "Brass chains bind the shell. Three stones bear the signs of the sky.";
+            line = p->puzzle == 3 ? "The brass keeper holds the end of the chain. Wait for a gap between its blows."
+                 : !p->weapon ? "A brass chain runs to a sleeping giant. A red thread catches on its hand. Talla at the forge will know what to do."
+                              : "Brass chains bind the shell. Three stones bear the signs of the sky.";
         else {
             g->page = CHOICE;
             g->dialog = NEST;

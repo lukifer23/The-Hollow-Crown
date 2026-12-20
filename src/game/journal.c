@@ -51,7 +51,7 @@ const Task *questStep(const Game *g, int quest) {
     if (p->area == INN || p->area == HOME)
         return &doors[p->area - INN];
     if (p->area == VAULT) {
-        if (quest || p->flags & HATCH || !p->weapon)
+        if (quest || p->flags & HATCH || (!p->weapon && !(p->flags & BOSS)))
             return &retreat;
         if (p->puzzle < 3)
             return &stones[p->puzzle];
@@ -60,6 +60,16 @@ const Task *questStep(const Game *g, int quest) {
     const Task *t = quest ? steps[0] : arc;
     while (t->flag && (p->flags & t->flag))
         t++;
+    if (t->flag == BOSS && cradleOpen(p) && p->puzzle < 3) {
+        static const Task hall = {BOSS, TOWER, "Wind the old clock"};
+        return &hall;
+    }
+    if (t->flag == BOSS && !cradleOpen(p)) {
+        static const Task locks[] = {{BOSS, TOWER, "Open the two locks"},
+                                     {BOSS, TOWER, "Open the light lock"},
+                                     {BOSS, TOWER, "Open the water lock"}};
+        return &locks[p->seals];
+    }
     if (quest == Q_LAMP && ((t->flag == FAVOR && !p->herbs) ||
                             (t->flag == BEACON && p->herbs < 2))) {
         static const Task wait = {0, INNKEEPER, "Wait for dawn with Marn"};
@@ -249,13 +259,14 @@ const char *hintFor(const Game *g, int quest) {
         return hushHint(g);
     }
     if (p->area == VAULT) {
-        if (!p->weapon)
-            return "Climb back up the south stairs. Talla has weapons at the forge.";
+        if (q->site == EXIT && !p->weapon && !(p->flags & BOSS))
+            return "The stones will remember. Use the south stairs. Ask Talla in Brindlewick for weapons, then come back.";
         if (q->site == EXIT)
             return "Leave by the gold light at the south end of the hall.";
         if (p->puzzle < 3)
-            return "Touch the west moon, the central star, then the east sun. A wrong note resets "
-                   "all three.";
+            return p->puzzle == 2 ? "The moon and star are lit. Touch the sun to the east. Be ready to guard."
+                   : p->puzzle == 1 ? "The moon is lit. Touch the star in the middle, then the sun to the east."
+                                    : "Touch the west moon, the central star, then the east sun. A lit stone remembers its note.";
         if (!(p->flags & BOSS))
             return "Attack while it rests. Jump when the orange ring reaches you or guard with L1.";
         return "Listen at the egg beyond the guardian. Both choices let you keep exploring.";
@@ -285,8 +296,14 @@ const char *hintFor(const Game *g, int quest) {
         return "Use the bridge north of Brindlewick. Inspect the blue hoofprints on the far side.";
     case WOOD:
         return "Follow the woodland road. Keep moving when the hound turns red. R1 casts a spark.";
-    case OPEN:
     case BOSS:
+        if (!cradleOpen(p))
+            return p->seals == RIVER_KEY ? "Under the watchtower, take the east door by the well. Use the mirrors to open the light lock."
+                 : p->seals == LIGHT_KEY ? "Under the watchtower, take the west door by the well. Wake the water wheel to open the blue lock."
+                                         : "Under the watchtower, try both doors beside the well. Each wing opens one lock on Cradle Hall.";
+        return p->puzzle == 3 ? "Under the watchtower, go north past the well. The brass keeper still guards the nest."
+                              : "Under the watchtower, go north past the well. Read the three stones in Cradle Hall.";
+    case OPEN:
     case HATCH:
         return "The tower door faces south. Look for a gold glint between the blue lights.";
     case PAID:
@@ -349,15 +366,33 @@ const char *questStory(const Game *g, int quest) {
     if (p->flags & HATCH)
         return "The pulse in the egg matched the sound from the hill. There is another note, far "
                "deeper than the first.";
+    if (p->area == RILL && (p->seals & RIVER_KEY))
+        return "The wheel is turning. I can hear the well singing all the way across the water.";
+    if (p->area == ARCHIVE && (p->seals & LIGHT_KEY))
+        return "The light in the amber lens has a pulse. Somewhere beyond the well, another light answers.";
     if (p->area == RILL)
         return "Moon, star, sun. Nine stones remember this tune. Each note sends a ripple through "
                "the water.";
     if (p->area == ARCHIVE)
         return "A beam of morning light spills from the wall. The mirrors can bend its path to the "
                "amber lens.";
+    if (p->area == HUSH && cradleOpen(p))
+        return p->flags & BOSS ? "The great clock is quiet. A smaller voice is calling from beyond it."
+             : !p->weapon ? "The northern door stands open. Beyond it, a brass giant sleeps. I need Talla's help."
+                          : "The way to Cradle Hall is open. Beyond the well I hear the tick of a great clock.";
+    if (p->area == HUSH && p->seals == RIVER_KEY)
+        return "The tide wheel has opened the water lock. A little glass sun is still dark.";
+    if (p->area == HUSH && p->seals == LIGHT_KEY)
+        return "The amber lock is open. On the other side of the door a blue wave waits for water.";
     if (p->area == HUSH)
         return "Two locks guard the northern door. Water comes from the west. Light comes from the "
                "east.";
+    if (p->area == VAULT && (p->flags & BOSS))
+        return "The keeper has let go of the chain. The sound coming from the nest is the same note as the bell.";
+    if (p->area == VAULT && p->puzzle == 3)
+        return "Three notes woke the keeper. The whole floor rings when it puts its foot down.";
+    if (p->area == VAULT && p->puzzle == 2)
+        return "The moon and the last star still shine. The keeper has one hand on the chain around the nest.";
     if (p->area == VAULT)
         return "An old clock is carved under the dust. It starts in darkness. A last star hangs in "
                "the sky, waiting for morning.";

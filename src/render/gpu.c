@@ -381,7 +381,7 @@ bool frame(Game *g) {
     stats.waitingCells = stats.cellBytes = 0;
     stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
-    stats.horizonBytes = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
+    stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA
@@ -491,6 +491,7 @@ bool frame(Game *g) {
         beginCutaway(g);
         if (a == FIELD) {
             frustum = landscapeLens(yaw, pitch, lensScale, eye);
+            frameRidges(&frustum);
             drawCountry(meadowP, worldP, &frustum);
         }
         staticGeometry(g, a, soilP, worldP, a == FIELD ? &frustum : NULL);

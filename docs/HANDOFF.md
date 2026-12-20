@@ -1,10 +1,12 @@
-# The Long Road · 0.50
+# The Long Road · 0.51
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.50](VALIDATION.md#physical-050) and a second has the 0.30 build at 21f473b. Both use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. Its previous game and a verified copy of the save directory are alongside their originals with the suffix `.pre-050`. Preserve the older `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. Both live menu hashes matched. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.51 adds [The Clock Remembers](TRAVELERS_GUIDE.md#the-old-clock-remembers). `beforebell` runs the east wing first, tries the last note without a weapon and visits Orrin for the first time after Cinder. Avoid undoing the older clock unlock by clearing a correct note. In the renderer, compare Pasture frames 3,663–4,201 with [0.50 on the Tekko](VALIDATION.md#physical-050). Check the extra draw calls alongside the lower submitted geometry. The next substantial change connects the road beyond the wedding tree.
 
 0.50 adds [Over the Rails](TRAVELERS_GUIDE.md#a-shadow-for-rowan). Use `hedges` for both kinds of jump and the save on the rail. The cart track and walking lanes are open. The clock in Windmere and the hints on a sunhart depend on whether the traveler has already earned the post coat. Check pins after repeating the ride.
 
@@ -20,6 +22,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 21 quests, controls and un
 
 | Where to resume | Route or tool |
 |---|---|
+| Watchtower first, before Talla or Orrin, then back to the nest | beforebell |
 | Gannet Farm, loose sheep, Len and the next morning’s climb | pasture |
 | Walk with Mallow from the reeds, stop midway, open the hawk and tell Jory | wedding |
 | Follow the ford to school, find the barge, finish the puzzle, send a parcel and walk home | lark |

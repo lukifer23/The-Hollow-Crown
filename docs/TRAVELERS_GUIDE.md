@@ -144,6 +144,14 @@ Listen for three uneven taps, then a rest. That's Talla checking the bar on the 
 
 Follow the road across the north bridge. Stop at the blue glass tracks at the far end, quiet the stone hound and enter the watchtower. Read the stones below and try both wings. At the nest, either choice counts. If you went there before you met Orrin, he can still recognize what you found. You need your weapons, the tracks, a safe road and the hatchling. Talk to Orrin and visit the blue-roofed cottage south of the forge to finish.
 
+#### The old clock remembers
+
+* The door north of the well has two locks. Head west for Singing Rill and east for the archive. Try either side first. The wheel and the lens each give you a quick ride back once they light up.
+* In Cradle Hall, read the sky from night to morning. Walk up to a stone and press **A**. Lit stones stay lit even if you try the wrong one or leave to visit Talla. **Select → Y** gives the next step.
+* If you came here without weapons, take the south stairs. Talla wears red. Find her on the People page. Ask her for the cuff, then go back through the open door north of the well. When the keeper winds up, watch for a ring of light and jump over it.
+
+![The sun stone remembers the first two lights](shots/clockWarn.png)
+
 ### The Lamp and the Hare
 
 Give Len one blue flower, then look for Reed on the south bank, west of the fishing spot. Read the tag, find two more flowers and carry them to the lantern farther west. The bell will keep you warm. You can do this before climbing the watchtower.

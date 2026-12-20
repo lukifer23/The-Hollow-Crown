@@ -347,7 +347,7 @@ print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plu
 # No whole-map work at an outdoor page edge. The starting band is always
 # resident, even during a cold miss. Every traversal must exercise reuse.
 def check_stream(frames):
-    loads=drops=peak=visible=middle=indexed=hidden=0
+    loads=drops=peak=visible=middle=indexed=hidden=ridges=0
     for row in frames:
         assert not int(row['map_built']) and not int(row['upload_bytes'])
         assert int(row['cell_built']) in (0,1)
@@ -357,6 +357,7 @@ def check_stream(frames):
         assert int(row['index_bytes'])%6==0
         middle=max(middle,int(row['middle_cells']))
         hidden=max(hidden,int(row['wall_cuts']))
+        ridges=max(ridges,int(row['ridge_cuts']))
         indexed=max(indexed,int(row['index_bytes']))
         assert 0 <= int(row['cache_cells']) <= 36
         assert 0 <= int(row['cell_pending']) < 36
@@ -368,7 +369,7 @@ def check_stream(frames):
         peak=max(peak, int(row['near_cells']))
         visible=max(visible,int(row['far_cells']))
     assert peak>=7 and visible>=25 and drops>=36
-    assert middle>=6 and hidden>=6 and indexed>4000, (middle,hidden,indexed)
+    assert middle>=6 and hidden>=6 and ridges>=6 and indexed>4000, (middle,hidden,ridges,indexed)
     print("PASS continuous route, one upload budget, bounded retention",loads,drops,peak,visible)
 
 valley=capture(("skyline","oats","greywater","overlook","valley","homeward"),

@@ -536,6 +536,8 @@ int main(int argc, char **argv) {
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
         visitorsWalk();
+    else if (!strcmp(argv[2], "beforebell"))
+        beforeBellWalk();
     else if (!strcmp(argv[2], "hedges"))
         hedgesWalk();
     else if (!strcmp(argv[2], "pasture"))

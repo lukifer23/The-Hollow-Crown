@@ -6,13 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.50 · Over the Rails**
+**Preview 0.51 · The Clock Remembers**
 
-South of Brindlewick, the road forks by the red sails. Follow it to Gannet Farm or take a running jump through the barley. Rowan can judge the leap from a gallop. If you're walking, look for pale gateposts tied with red bands.
+You can reach the watchtower before you meet a single villager. Try the east door first, follow the beam and listen at the well. When you reach the clock, each stone remembers your note. You can go home for help and come back to finish the song.
 
-![Rowan jumping a split rail near the mill](docs/shots/aboveRail.png)
+![The last note in Cradle Hall](docs/shots/clockWarn.png)
 
-[Earn the post coat](docs/TRAVELERS_GUIDE.md#a-shadow-for-rowan) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#050--over-the-rails)
+[The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#051--the-clock-remembers)
 
 ## Play the development preview
 
@@ -47,7 +47,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.50 writes format 27 and loads earlier profiles through format 26. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.51 writes format 27 and loads earlier profiles through format 26. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -68,7 +68,7 @@ Hearthvale spans 504 m. The other walking landscapes are about 118 m across. Rim
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
-./build.sh check-routes       # Run 41 controller traces and verify saves
+./build.sh check-routes       # Run 42 controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
 ROUTE=hedges WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required

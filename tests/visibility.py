@@ -19,5 +19,6 @@ compare("longroad", ())
 compare("crossing", "fastCross hartJump spur readyToDrop falling lowDive backFromDive".split())
 compare("ridge", "ledge lookDown overTower overBridge overRoofs southward landfall".split())
 compare("wedding", "mallow southBend wingMap treeArrive sixSprigs livingBeech tellJory".split())
-compare("pasture", "fieldFork barnLane firstEwe twoBells allAtGannet turnout breakfast".split())
+compare("pasture", ("fieldFork barnLane firstEwe twoBells allAtGannet turnout breakfast "
+                   "barleyBarn theClover hillView foldFlags roseWool brushedAtDawn turnoutReload").split())
 compare("hedges", "takeRail aboveRail roseRail reachRail clearRail woodGate bootsRail".split())

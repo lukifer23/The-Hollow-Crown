@@ -161,12 +161,23 @@ static void youngTree(Tree t) {
     }
 }
 
+// A plot is optional. Unlisted vertices always draw, including any
+// excess on a crowded page. No per-plot vertex buffers or uploads.
+void endPlot(FieldMesh *p, int start) {
+    if (start < nv && p->plots < COUNT(p->plot))
+        p->plot[p->plots++] = (Plot){measure(verts + start, nv - start), start, nv};
+}
+
 bool fieldMesh(FieldMesh *p, int i, int j) {
     int x = i * FIELD_CELL, z = HEART_Z + j * FIELD_CELL;
-    nv = 0;
+    nv = p->plots = 0;
     for (int u = x; u < x + FIELD_CELL; u += 16)
-        for (int v = z; v < z + FIELD_CELL; v += 16)
+        for (int v = z; v < z + FIELD_CELL; v += 16) {
+            int start = nv;
             soil(FIELD, u, v);
+            endPlot(p, start);
+        }
+    p->soilCount = p->plots;
     p->land = nv;
     Tree trees[64];
     int count = 0;
@@ -178,7 +189,10 @@ bool fieldMesh(FieldMesh *p, int i, int j) {
         middleTree(t, false);
     }
     p->detail = nv;
+    verge(p, i, j);
+    int decorations = nv;
     wayside(i, j, false);
+    endPlot(p, decorations);
     p->nearTrees = nv;
     p->crowns = 0;
     for (int k = 0; k < count; ++k) {

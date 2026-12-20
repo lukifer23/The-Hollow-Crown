@@ -177,13 +177,25 @@ static void hayloft(const Waymark *m, float y, bool small) {
     }
 }
 
+// Both meshes contain a solid box from the foundation to this height.
+// Visibility also uses it when a wall hides the valley beyond.
+float eaveHeight(int kind) {
+    switch (kind) {
+    case SITE_MILL: return 6.5f;
+    case SITE_BARN: return 4.46f;
+    case SITE_SHELTER: return 2.91f;
+    case SITE_CABIN: return 3.32f;
+    default: return 0;
+    }
+}
+
 static void eaves(const Waymark *m, float y, bool small) {
     float x = m->x, z = m->z, w = m->w, d = m->d;
     bool barn = m->kind == SITE_BARN, mill = m->kind == SITE_MILL,
          shelter = m->kind == SITE_SHELTER;
     Color wall = barn ? 0xb44832 : mill ? 0xc3a181 : shelter ? 0x874b3f : 0xd49152;
     Color roof = barn ? 0x734348 : mill ? 0x455775 : shelter ? 0x387880 : 0x245858;
-    float h = mill ? 6.5f : barn ? 4.46f : shelter ? 2.91f : 3.32f;
+    float h = eaveHeight(m->kind);
     float top = y + h, peak = top + (mill ? 3.57f : shelter ? 2.11f : 3.1f);
     box3(x, y - 1.85f, z, w, h + 1.85f, d, wall);
     for (int s = -1; s <= 1; s += 2) {

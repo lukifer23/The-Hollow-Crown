@@ -27,8 +27,7 @@ static void water(bool restart) {
     if (restart) {
         Save saved;
         assert(load(g.slot, &saved) == SLOT_READY && saved.area == RILL && saved.steps == 3);
-        init(&g);
-        press(A);
+        resumeTrip();
         assert(g.page == PLAY && g.p.steps == 3);
     }
     go(0, -3);
@@ -66,8 +65,7 @@ static void light(bool restart) {
     go(-4.37f, 6);
     use(MIRROR_B);
     if (restart) {
-        init(&g);
-        press(A);
+        resumeTrip();
         assert(g.page == PLAY && g.p.area == ARCHIVE && g.p.mirrors == 3);
     }
     go(4.4f, 6);
@@ -114,6 +112,14 @@ void throughTheWell(bool reverse) {
     else
         light(false);
     assert(cradleOpen(&g.p));
+    if (!g.p.weapon) {
+        assert(goal(&g)->site == HUSH_UP && strstr(hintFor(&g, Q_BELL), "Talla"));
+        assert(strstr(questStory(&g, Q_BELL), "open"));
+        press(SELECT);
+        press(Y);
+        mark("tallaFirst");
+        press(B);
+    }
     go(-dir * 4.51f, 5);
     look(0, 15, -.11f);
     mark("sing");
@@ -122,7 +128,35 @@ void throughTheWell(bool reverse) {
     assert(g.p.area == VAULT);
 }
 
+static void clockChecks(void) {
+    static const int notes[] = {MOON, STAR, SUN};
+    for (int armed = 0; armed < 2; armed++)
+        for (int stage = 0; stage < 3; stage++)
+            for (int key = 0; key < 3; key++) {
+                Save p = {.area = VAULT,
+                          .hp = 100,
+                          .z = -10,
+                          .flags = OPEN | (armed ? ARMED : 0),
+                          .puzzle = stage,
+                          .weapon = armed ? SWORD : 0};
+                Game trial = {0};
+                resume(&trial, p);
+                assert(goal(&trial)->site == (armed ? notes[stage] : EXIT));
+                interact(&trial, notes[key]);
+                bool lights = key == stage && (armed || stage != 2);
+                assert(trial.p.puzzle == stage + lights);
+                assert(hostile(&trial, BRASS_KEEPER) == (stage == 2 && lights));
+                if (stage)
+                    assert(cradleOpen(&trial.p)); // Older clocks without two seal tags
+                assert(valid(&trial.p));
+            }
+    Game early = {.p = {.area = VAULT, .hp = 100, .z = 9, .puzzle = 3, .flags = BOSS | OPEN}};
+    assert(goal(&early)->site == NEST && strstr(hintFor(&early, Q_BELL), "egg"));
+    puts("PASS 18 clock turns, repeated notes, unarmed arrival and older unlocked hall");
+}
+
 void hushChecks(void) {
+    clockChecks();
     // Verify every possible orientation, not just the successful route.
     int solutions = 0;
     for (int mask = 0; mask < 32; mask++) {
@@ -163,4 +197,97 @@ void hushChecks(void) {
     saved.steps = 0;
     assert(!valid(&saved));
     puts("PASS both locks, saved crossings, all mirror settings and unarmed retreat");
+}
+
+// Visit the tower before anyone tells us to. Open the archive first and
+// try the final note unarmed. Return through the gate with both lights on.
+void beforeBellWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    go(0, -6);
+    go(0, 20);
+    go(0, 33);
+    go(2, 40);
+    go(4, 47);
+    go(7, 56);
+    go(8, 63);
+    use(TOWER);
+    throughTheWell(true);
+    assert(!g.p.weapon && goal(&g)->site == EXIT);
+    go(-4, -4.3f);
+    use(MOON);
+    use(MOON);
+    assert(g.p.puzzle == 1);
+    go(4, -4.3f);
+    use(SUN);
+    assert(g.p.puzzle == 1);
+    go(0, -1.38f);
+    use(STAR);
+    go(4, -4.3f);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "Talla") && !hostile(&g, BRASS_KEEPER));
+    mark("clockWarn");
+    press(B);
+    resumeTrip();
+    assert(g.p.puzzle == 2 && !g.p.weapon);
+    go(0, -12);
+    use(EXIT);
+    go(7, 56);
+    go(4, 47);
+    go(2, 40);
+    go(0, 33);
+    use(TRACK);
+    go(0, 19);
+    go(0, 4);
+    go(6, 0);
+    use(SMITH);
+    assert(g.p.weapon && !(g.p.flags & HEARD));
+    go(0, 4);
+    go(0, 33);
+    go(2, 40);
+    fight(ROAD_HOUND);
+    go(4, 47);
+    go(7, 56);
+    go(8, 63);
+    use(TOWER);
+    go(4.55f, -5);
+    go(4.55f, 5);
+    go(0, 12.4f);
+    use(SEAL);
+    assert(g.p.area == VAULT && goal(&g)->site == SUN);
+    go(4, -4.3f);
+    mark("clockReturn");
+    use(SUN);
+    go(2.15f, -4.34f);
+    go(2, 1);
+    fight(BRASS_KEEPER);
+    go(0, 8.65f);
+    use(NEST);
+    press(A);
+    press(DOWN);
+    press(A);
+    assert(g.p.flags & HATCH && !(g.p.flags & COMPANION));
+    go(-2, 2);
+    go(-2, -3);
+    go(0, -12);
+    use(EXIT);
+    go(7, 56);
+    go(4, 47);
+    go(2, 40);
+    go(0, 33);
+    go(0, -2);
+    assert(!(g.p.flags & HEARD));
+    use(KEEPER);
+    assert(goal(&g)->site == COTTAGE && g.p.flags & PAID);
+    use(KEEPER);
+    go(4, -4);
+    go(4, -17);
+    go(10, -17);
+    use(COTTAGE);
+    resumeTrip();
+    assert(completed(&g.p, Q_BELL) && g.p.gold == 61 && g.p.xp == 180);
+    mark("firstNight");
+    puts(
+        "PASS two lights before weapons, leave and return, first words with Orrin after the hatch");
 }

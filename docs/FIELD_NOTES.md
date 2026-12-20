@@ -6,6 +6,14 @@ Screenshots and notes from earlier previews. Read the traveler’s guide for the
 
 ## The Long Road
 
+**Preview 0.50 · Over the Rails**
+
+South of Brindlewick, the road forks by the red sails. Follow it to Gannet Farm or take a running jump through the barley. Rowan can judge the leap from a gallop. If you're walking, look for pale gateposts tied with red bands.
+
+![Rowan jumping a split rail near the mill](shots/aboveRail.png)
+
+[Earn the post coat](TRAVELERS_GUIDE.md#a-shadow-for-rowan) · [Meet the pink sheep](TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](VALIDATION.md#050--over-the-rails)
+
 **Preview 0.49 · A Hill of Pink Sheep**
 
 Len once saw a hillside full of pink sheep. By the time anyone else got there the sheep were white. You can settle the argument on your first morning out of Brindlewick.

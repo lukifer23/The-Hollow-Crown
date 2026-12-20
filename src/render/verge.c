@@ -1,4 +1,4 @@
-#include "render.h"
+#include "fieldmesh.h"
 
 static unsigned advanceSeed(unsigned *seed) {
     *seed = *seed * 1664525u + 1013904223u;
@@ -31,13 +31,16 @@ static void sheaf(float x, float y, float z) {
     taper(x, y + 1.57f, z, .51f, 0, .38f, 7, 0xffe271);
 }
 
-static void farmland(int i, int j) {
+static void farmland(FieldMesh *p, int i, int j) {
     const Relief *page = reliefAt(i, j);
     for (int k = page->rails; railRefs[k]; ++k) {
+        int start = nv;
         SplitRail b = rails[railRefs[k] - 1];
         if (i == blockX(b.x + .5f * b.count * b.dx) && j == blockZ(b.z + .5f * b.count * b.dz))
             stile(b.x, b.z, b.dx, b.dz, b.count);
+        endPlot(p, start);
     }
+    int stacks = nv;
     // Stack the tied sheaves against the threshing shed and mill wall.
     if (i == 2 && j == -3) {
         sheaf(76, ground(76, -59), -59);
@@ -47,70 +50,84 @@ static void farmland(int i, int j) {
     if (i == 2 && j == -4)
         for (int n = 0; n < 4; n++)
             sheaf(63.51f, ground(63.51f, -80 + n * 1.2f), -80 + n * 1.2f);
+    endPlot(p, stacks);
 }
-static void tufts(int i, int j) {
+static void tufts(FieldMesh *p, int i, int j) {
     int X = FIELD_CELL * i, Z = HEART_Z + FIELD_CELL * j;
     unsigned seed = 872911u + (unsigned)i * 71581u + (unsigned)j * 765791u;
     const Relief *r = reliefAt(i, j);
-    for (int row = 0; row < 16; row++) {
-        for (int col = 0; col < 16; col++) {
-            if (!(r->verge[row] & (1 << col)))
-                continue;
-            unsigned n = advanceSeed(&seed);
-            float x = X + col * 2 + .18f + (n & 63) * .026f;
-            float z = Z + row * 2 + .18f + ((n >> 6) & 63) * .026f;
-            int district = districtAt(x, z);
-            bool crop = district == 1 && x > 34 && x < 93 && z > -91 && z < -47;
-            if (crop && x > 57 && x < 75 && z < -71.3f)
-                crop = false; // Keep the yard and brush path clear.
-            if (crop) {
-                if (dist(x - 80, z + 58) < 5.21f || (fabsf(x - 68) < 6.5f && fabsf(z + 78) < 4.66f))
-                    continue;
-                x = X + col * 2 + .66f;
-            } else if (n & 1)
-                continue;
-            float y = ground(x, z) - .1f;
-            float h = .2f + .311f * ((n >> 12) & 31) / 32.f;
-            bool river = greyDepth(x, z) > -2.18f;
-            bool wood = district == 2 || district == 7;
-            Color hue = crop            ? 0xe7a83c
-                        : river         ? 0x43856a
-                        : wood          ? 0x428255
-                        : district == 1 ? 0xb59336
-                                        : 0x62983e;
-            if (river || crop)
-                h = h * 1.71f + .26f;
-            int count = crop ? 6 : 3;
-            for (int k = 0; k < count; k++) {
-                float u = x + k * (crop ? .178f : .09f);
-                float lean = .13f * k - .13f;
-                V head = {u + lean, y + h * (1.1f - .12f * (k % 3)), z + .086f * k};
-                tri((V){u - .14f, y, z - .13f}, (V){u + .122f, y, z + .14f}, head,
-                    shade(hue, .85f + .21f * (k % 3)));
-                if (crop) {
-                    tri(head, (V){head.x + .11f, head.y - .08f, head.z + .05f},
-                        (V){head.x + .08f, head.y + .28f, head.z}, k % 2 ? 0xffdc71 : 0xffc135);
+    // Keep the original seed order when batching stalks by plot.
+    unsigned noise[16][16];
+    for (int row = 0; row < 16; row++)
+        for (int col = 0; col < 16; col++)
+            if (r->verge[row] & (1 << col))
+                noise[row][col] = advanceSeed(&seed);
+    int side = X < 93 && X + FIELD_CELL > 34 && Z < -47 && Z + FIELD_CELL > -91 ? 4 : 8;
+    for (int firstX = 0; firstX < 16; firstX += side)
+        for (int firstZ = 0; firstZ < 16; firstZ += side) {
+            int start = nv;
+            for (int row = firstZ; row < firstZ + side; row++)
+                for (int col = firstX; col < firstX + side; col++) {
+                    if (!(r->verge[row] & (1 << col)))
+                        continue;
+                    unsigned n = noise[row][col];
+                    float x = X + col * 2 + .18f + (n & 63) * .026f;
+                    float z = Z + row * 2 + .18f + ((n >> 6) & 63) * .026f;
+                    int district = districtAt(x, z);
+                    bool crop = district == 1 && x > 34 && x < 93 && z > -91 && z < -47;
+                    if (crop && x > 57 && x < 75 && z < -71.3f)
+                        crop = false; // Keep the yard and brush path clear.
+                    if (crop) {
+                        if (dist(x - 80, z + 58) < 5.21f ||
+                            (fabsf(x - 68) < 6.5f && fabsf(z + 78) < 4.66f))
+                            continue;
+                        x = X + col * 2 + .66f;
+                    } else if (n & 1)
+                        continue;
+                    float y = ground(x, z) - .1f;
+                    float h = .2f + .311f * ((n >> 12) & 31) / 32.f;
+                    bool river = greyDepth(x, z) > -2.18f;
+                    bool wood = district == 2 || district == 7;
+                    Color hue = crop            ? 0xe7a83c
+                                : river         ? 0x43856a
+                                : wood          ? 0x428255
+                                : district == 1 ? 0xb59336
+                                                : 0x62983e;
+                    if (river || crop)
+                        h = h * 1.71f + .26f;
+                    int count = crop ? 6 : 3;
+                    for (int k = 0; k < count; k++) {
+                        float u = x + k * (crop ? .178f : .09f);
+                        float lean = .13f * k - .13f;
+                        V head = {u + lean, y + h * (1.1f - .12f * (k % 3)), z + .086f * k};
+                        tri((V){u - .14f, y, z - .13f}, (V){u + .122f, y, z + .14f}, head,
+                            shade(hue, .85f + .21f * (k % 3)));
+                        if (crop) {
+                            tri(head, (V){head.x + .11f, head.y - .08f, head.z + .05f},
+                                (V){head.x + .08f, head.y + .28f, head.z},
+                                k % 2 ? 0xffdc71 : 0xffc135);
+                        }
+                    }
+                    if (!crop && (n >> 18) < 13) {
+                        Color petal = river             ? 0xe693b4
+                                      : wood            ? 0x82e7cb
+                                      : ((n >> 15) & 1) ? 0xffd73d
+                                                        : 0xffead5;
+                        for (int k = 0; k < 3; k++) {
+                            float u = x + .17f * k, v = z + (k == 1 ? .19f : -.08f),
+                                  a = y + h * (1.1f - .129f * k);
+                            tri((V){u - .146f, a, v}, (V){u + .149f, a, v - .04f},
+                                (V){u, a + .168f, v + .11f}, petal);
+                            tri((V){u - .06f, a + .11f, v - .093f},
+                                (V){u + .069f, a + .07f, v + .173f}, (V){u, a - .116f, v}, petal);
+                        }
+                    }
                 }
-            }
-            if (!crop && (n >> 18) < 13) {
-                Color petal = river             ? 0xe693b4
-                              : wood            ? 0x82e7cb
-                              : ((n >> 15) & 1) ? 0xffd73d
-                                                : 0xffead5;
-                for (int k = 0; k < 3; k++) {
-                    float u = x + .17f * k, v = z + (k == 1 ? .19f : -.08f),
-                          a = y + h * (1.1f - .129f * k);
-                    tri((V){u - .146f, a, v}, (V){u + .149f, a, v - .04f},
-                        (V){u, a + .168f, v + .11f}, petal);
-                    tri((V){u - .06f, a + .11f, v - .093f}, (V){u + .069f, a + .07f, v + .173f},
-                        (V){u, a - .116f, v}, petal);
-                }
-            }
+            endPlot(p, start);
         }
-    }
 }
 
-void verge(int i, int j) {
-    tufts(i, j);
-    farmland(i, j);
+void verge(FieldMesh *p, int i, int j) {
+    tufts(p, i, j);
+    farmland(p, i, j);
 }

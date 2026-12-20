@@ -672,8 +672,8 @@ void hud(Game *g) {
             label(12,249,0,CREAM,"%d near    %d far    %d cached",stats.nearCells,stats.farCells,stats.cachedCells);
             label(12,272,0,CREAM,"%d waiting    %d KiB terrain",stats.waitingCells,stats.terrainKiB);
             label(12,295,0,TEAL,"Prep %.2f    Upload %.2f",stats.cellCpuMs,stats.cellUploadMs);
-            label(12,318,0,TEAL,"%d mid   %d hidden   %d KiB idx",stats.middleCells,
-                  stats.wallCuts, stats.horizonBytes/1024);
+            label(12,318,0,TEAL,"%d mid   %d wall   %d hill   %dK idx",stats.middleCells,
+                  stats.wallCuts, stats.ridgeCuts, stats.horizonBytes/1024);
         }
     }
 }

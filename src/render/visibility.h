@@ -16,13 +16,27 @@ typedef struct {
     float depth, left, right, bottom, top;
     int axis;
 } ScreenWall;
+enum { RIDGE_LINES = 6 };
+typedef struct {
+    const float *surface;
+    float distance;
+} RidgeLine;
+typedef struct {
+    int count;
+    float start;
+    RidgeLine line[RIDGE_LINES];
+} RidgeSector;
 typedef struct {
     Halfspace side[6];
     V eye;
     int walls;
     ScreenWall wall[20];
+    RidgeSector sector[4];
 } Frustum;
 
+void buildRidges(void);
+void frameRidges(Frustum *f);
+bool behindRidge(const Frustum *f, const Bounds *b);
 Bounds measure(const Vertex *data, int count);
 Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origin);
 bool inFrustum(const Frustum *f, const Bounds *b);

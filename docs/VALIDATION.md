@@ -1077,3 +1077,23 @@ Desktop offscreen, RTX 2050, CPU list 0,2, GPU synchronization enabled. Millisec
 | pasture transition | 25 | 22.703 | 37.067 | 40.075 | 40.075 |  | | |
 
 The Hedges horizon and village warmups took 196.78 and 192.19 ms. Pasture took 195.70 and 191.38 ms. Pasture had 1,268 play frames over 27 ms. In frames 3,663–4,201 looking at the barn, 270 of 539 frames exceeded 27 ms. This view submitted 43,446 triangles in 37 calls with a mean frame time of 27.225 ms. Keep the trace and camera for the next comparison. A hands-on pass for jump timing and button feel remains open.
+
+## 0.51 · The Clock Remembers
+
+20 December · Linux x86_64 and QEMU ARM. `./build.sh test` produced 552 PASS records including ASan, UBSan, failure injection and GLES checks. 213 through ARM emulation. All 42 desktop replays read back the expected progress in separate processes across 235,512 frames. ARMv7 package and manifest passed inspection. The physical comparison is pending.
+
+* `beforebell` takes the archive before the river. No weapons, no meeting with Orrin. Check the [warning](shots/clockWarn.png), two saved notes, then get the cuff, stop the hound and return. Cinder goes to the belfry. The first conversation with Orrin pays the reward, a second keeps the amount unchanged. Reload inside the cottage with 61 coins and 180 XP. Also tested 18 combinations of clock note, order and equipment and an older victory without a weapon.
+* Screened 1,529 boxes. Checked rays to all top corners against both meshes. Checked all 256 pages, 16 neighbor masks, paired seams and each plot's bounds. 74 frames matched a full scenery submission and 23 farm and valley pictures also matched 0.50 on the same host. The same Pasture controller trace submitted a mean of 25,853 triangles in 39.9 calls during play, previously 31,596 in 33.9 calls. The barn view submitted 36,512 triangles in 54 calls. See [0.50](#physical-050) for the corresponding handheld baseline.
+* Linux offscreen 480×360 with GPU sync on the HP RTX 2050, CPUs 0 and 2. QEMU tests were running separately during these measurements. Pasture's first frame took 2.064 seconds. The two following launches took about 0.11 seconds. Startup includes SDL and driver initialization. All table timings in ms.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [pasture](../benchmarks/desktop/0.51-pasture-480.csv.gz) play | 4,845 | 0.274 | 0.442 | 0.575 | 2.296 | 2063.99 | 148,068 | 0.115 |
+| pasture menu | 5 | 0.286 | 0.621 | 0.621 | 0.621 |  | | |
+| pasture transition | 25 | 0.389 | 0.625 | 0.690 | 0.690 |  | | |
+| [beforebell](../benchmarks/desktop/0.51-beforebell-480.csv.gz) play | 3,044 | 0.264 | 0.518 | 0.655 | 2.554 | 110.49 | 147,364 | 0.094 |
+| beforebell menu | 112 | 0.222 | 0.511 | 0.546 | 0.564 |  | | |
+| beforebell transition | 64 | 0.229 | 0.469 | 0.619 | 0.619 |  | | |
+| [longroad](../benchmarks/desktop/0.51-longroad-480.csv.gz) play | 8,628 | 0.208 | 0.308 | 0.379 | 2.337 | 107.39 | 148,928 | 0.096 |
+| longroad menu | 801 | 0.200 | 0.290 | 0.527 | 2.030 |  | | |
+| longroad transition | 22 | 0.269 | 0.355 | 0.466 | 0.466 |  | | |

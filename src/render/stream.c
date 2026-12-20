@@ -63,6 +63,7 @@ bool initCountry(void) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     nearBytes = 0;
+    buildRidges();
     horizonVertices(verts);
     for (int row = 0; row < SIDE; row++)
         for (int col = 0; col < SIDE; col++)
@@ -194,14 +195,40 @@ static void linkBuffer(GLuint buffer) {
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
 }
 
-static void closeTrees(const Patch *p, float s, float c) {
+// One draw per run. Avoid splitting for tiny invisible islands,
+// especially when looking diagonally through several ranks of crops.
+static int plots(const FieldMesh *m, int start, int first, int end, const Frustum *f) {
+    int a = start, b = start;
+    for (int k = first; k < end; k++) {
+        const Plot *p = m->plot + k;
+        if (inFrustum(f, &p->bounds))
+            continue;
+        if (b < p->start) {
+            if (a == start || b - a >= 3 * 96) {
+                batch(start, a - start);
+                start = b;
+            }
+            a = p->start;
+        }
+        b = p->end;
+    }
+    if (a == start || b - a >= 3 * 96 || (end > first && b == m->plot[end - 1].end)) {
+        batch(start, a - start);
+        start = b;
+    }
+    return start;
+}
+
+static void closeTrees(const Patch *p, const Frustum *f, float s, float c) {
     float dx = centerX(p->i) - eye.x, dz = centerZ(p->j) - eye.z;
-    if (dx * dx + dz * dz > 51 * 51) {
+    bool middle = dx * dx + dz * dz > 51 * 51;
+    int start = plots(&p->mesh, middle ? p->mesh.land : p->mesh.detail, p->mesh.soilCount,
+                      p->mesh.plots, f);
+    if (middle) {
         ++stats.middleCells;
-        batch(p->mesh.land, p->mesh.nearTrees - p->mesh.land);
+        batch(start, p->mesh.nearTrees - start);
         return;
     }
-    int start = p->mesh.detail;
     for (int k = 0; k < p->mesh.crowns; k++) {
         const Crown *a = p->mesh.spans + k;
         Tree t = a->tree;
@@ -287,9 +314,11 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
                 continue;
             linkBuffer(p->buffer);
             if (layer)
-                closeTrees(p, s, c);
-            else
-                batch(0, p->mesh.land);
+                closeTrees(p, f, s, c);
+            else {
+                int start = plots(&p->mesh, 0, 0, p->mesh.soilCount, f);
+                batch(start, p->mesh.land - start);
+            }
         }
         stats.closeTris += stats.tris - startTris;
         startTris = stats.tris;

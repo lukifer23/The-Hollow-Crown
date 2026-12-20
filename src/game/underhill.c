@@ -196,6 +196,10 @@ const Task *hushGoal(const Game *g, int quest) {
     const Save *p = &g->p;
     if (quest || p->flags & HATCH)
         return &path[p->area == HUSH ? 0 : p->area == RILL ? 10 : 11];
+    if (p->area == HUSH && cradleOpen(p) && !p->weapon && !(p->flags & BOSS)) {
+        static const Task equip = {0, HUSH_UP, "Climb up for weapons"};
+        return &equip;
+    }
     if (p->area == HUSH)
         return &path[cradleOpen(p) ? 3 : p->seals & RIVER_KEY ? 2 : 1];
     if (p->area == RILL)
@@ -219,9 +223,17 @@ const char *hushHint(const Game *g) {
         return "Start at the lamp. Point the light north, east, south, west, then north. Check the "
                "map for the beam.";
     }
-    if (cradleOpen(p))
-        return "The north gate stands open. Talla at the forge can lend you weapons before you "
-               "head inside.";
+    if (cradleOpen(p)) {
+        if (p->flags & BOSS)
+            return "The keeper has fallen quiet. Through the north door, listen for a voice at the far end of the hall.";
+        if (!p->weapon)
+            return "The gate will stay open. Climb the south stairs and ask Talla in Brindlewick for weapons. Look for the red coat.";
+        return "The north gate stands open. Go past the well to Cradle Hall.";
+    }
+    if (p->seals & RIVER_KEY)
+        return "Water is flowing. Take the east door at the well and bring a beam of light to the lens.";
+    if (p->seals & LIGHT_KEY)
+        return "The light is shining. Take the west door at the well and walk the stones to wake the wheel.";
     return "The west door leads to a water wheel. The east one leads to mirrors. Light both locks "
            "in any order.";
 }

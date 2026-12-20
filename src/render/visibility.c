@@ -90,6 +90,16 @@ Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origi
             screenWall(&f, 1, x, h.w, z, h.d, y - .86f, y + h.h - .135f);
             screenWall(&f, 2, z, h.d, x, h.w, y - .86f, y + h.h - .135f);
         }
+    const int halls[] = {BARLEY, SPLIT_MILL, SHAREHOUSE, SUN_REST};
+    for (int k = 0; k < COUNT(halls); k++) {
+        const Waymark *m = waymarks + halls[k];
+        float x = m->x - origin.x, z = m->z - origin.z;
+        if (x * x + z * z > 34 * 34 || x * s + z * c < -6)
+            continue;
+        float y = ground(m->x, m->z) - origin.y, top = y + eaveHeight(m->kind) - .17f;
+        screenWall(&f, 1, x, m->w, z, m->d, y - 1.65f, top);
+        screenWall(&f, 2, z, m->d, x, m->w, y - 1.65f, top);
+    }
     return f;
 }
 
@@ -106,6 +116,10 @@ bool inFrustum(const Frustum *f, const Bounds *b) {
     }
     if (f->walls && screened(f, b)) {
         stats.wallCuts++;
+        return false;
+    }
+    if (behindRidge(f, b)) {
+        stats.ridgeCuts++;
         return false;
     }
     return true;

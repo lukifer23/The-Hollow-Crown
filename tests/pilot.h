@@ -42,6 +42,7 @@ void landFish(void);
 void marketWalk(void);
 void throughTheWell(bool reverse);
 void hushChecks(void);
+void beforeBellWalk(void);
 void friendsChecks(void);
 void movementChecks(void);
 void outfitChecks(void);
