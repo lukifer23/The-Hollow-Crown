@@ -116,11 +116,20 @@ static void hudPlay(Game *g) {
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
     const Handling *h = &g->fight.hand;
     int id = g->attack ? g->attackId : h->id && h->length == UNFOLDED ? h->id : p.weapon;
-    const char *equipment = p.riding ? "Rowan" : id ? weapon(id)->name : "Traveler";
+    const char *equipment = p.riding ? "Rowan" : id ? gearName(&p, id) : "Traveler";
     const char *plus = !p.riding && improved(&p, id) ? " +" : "";
     label(15, 81, 0, INK, "%s%s", equipment, plus);
     label(14, 80, 0, CREAM, "%s%s", equipment, plus);
-    if (id == MAUL && g->attack && g->fight.action.form == GREAT_TOLL) {
+    if (drawing(g)) {
+        int n = g->fight.action.tension;
+        rect(14, 103, 163, 54, INK, 226);
+        const char *action = n < STRING_POWER         ? "Draw  R2"
+                             : rank(&p, ARCHERY) >= 2 ? "Pierce!  Let go"
+                                                      : "Release  R2";
+        label(-95, 108, 0, n == STRING_POWER ? TEAL : CREAM, "%s", action);
+        rect(22, 139, 146, 8, 0x4f5c79, 255);
+        rect(22, 139, 146 * n / STRING_POWER, 8, n == STRING_POWER ? TEAL : GOLD, 255);
+    } else if (id == MAUL && g->attack && g->fight.action.form == GREAT_TOLL) {
         int age = forms[GREAT_TOLL].duration - g->attack;
         bool note = g->fight.action.clearNote, ring = age > NOTE_CLOSE;
         bool released = g->fight.action.released;
@@ -229,6 +238,16 @@ static void hudPlay(Game *g) {
         rect(144, 428, 352, 36, INK, 211);
         label(-320, 434, 0, CREAM, "%s",
               p.riding ? "L2   Gallop        B   Dismount" : "Hold Up to call Rowan");
+    } else if (g->fight.ring && g->fight.newBow && !g->notice) {
+        rect(84, 428, 472, 36, INK, 225);
+        label(-320, 434, 0, TEAL, "Kingfisher   /   Full draws can hit two foes!");
+    } else if (g->opt.guide && onDisk(&p) && !g->notice && !g->fight.ring && !g->attack) {
+        rect(54, 428, 532, 36, INK, 211);
+        const char *help = !p.weapon ? "Find Talla at the forge for a bow"
+                           : g->opt.assist && !signalAim(g)
+                               ? "Hold L1, tap Up to face the brass bird"
+                               : "Hold L1 + R2    /    Release R2 on blue";
+        label(-320, 434, 0, CREAM, "%s", help);
     } else if (p.area == FIELD && g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
         rect(96, 430, 448, 35, INK, 211);
         label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
@@ -418,12 +437,13 @@ void hud(Game *g) {
                                "X / Click    Attack        B / Q    Dodge",
                                "L1 / F    Block        R1 / R    Magic",
                                "R2 / Right click    Bow      Down    Quick item",
+                               "L1 + R2 / F + C    Draw        Let go of R2",
                                p.sunhart & COURIER ? "Hold Up    Ride       B / Q    Dismount"
                                                    : "Left / Right    Change weapon",
                                "Select / Tab    Journal      Start / Esc    Pause",
                                "B / Q    Back        Enter    Confirm"};
         for (int i = 0; i < COUNT(lines); i++)
-            label(83, 107 + 32 * i, 0, CREAM, "%s", lines[i]);
+            label(83, 101 + 29 * i, 0, CREAM, "%s", lines[i]);
         if (p.sunhart & COURIER)
             label(83, 395, 0, TEAL, "Left / Right    Change weapon");
         break;
@@ -445,7 +465,7 @@ void hud(Game *g) {
     if (g->notice &&
         ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
-        if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict ||
+        if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict || drawing(g) ||
                                 (g->attack && g->fight.action.form == GREAT_TOLL)))
             y = g->target < 0 ? 426 : 355;
         if (g->page == PLAY && p.area == KITE_SEA)

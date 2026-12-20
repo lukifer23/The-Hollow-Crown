@@ -104,6 +104,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_SIGNALS)
+        return signalChapter(p);
     if (quest == Q_SKY)
         return skyChapter(p);
     if (quest == Q_FEN)
@@ -151,6 +153,8 @@ const Task *localTask(const Game *g, int quest) {
         return watchTask(g, quest);
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
+    if (quest == Q_SIGNALS)
+        return signalTask(p);
     if (quest == Q_RIME || quest == Q_SKY)
         return p->area == SPINE ? &c->task : roadTo(p->area, SPINE);
     if (quest == Q_RIVER)
@@ -212,6 +216,12 @@ static const Favor neighbors[] = {
      "I took my first patrol past the chest this morning. The whole wood was singing."}};
 const char *villageRequest(Game *g, int site) {
     Save *p = &g->p;
+    if (site == GUARD && p->tracked == Q_SIGNALS && chapter(p, Q_ROAD)->condition != STRIDER)
+        return p->signals == KINGFISHER
+                   ? "Three voices, just like when I was little. My sister was the one who always "
+                     "said she was home. Even when she wasn't."
+                   : "In the fog, we sent arrows made of light. The birds rang back. Go west to a "
+                     "sun in the road. Draw your bow until it sings.";
     for (int n = 0; n < COUNT(neighbors); ++n) {
         const Favor *f = &neighbors[n];
         if (site != f->site)

@@ -3,16 +3,22 @@
 // Animation and gameplay share these clocks. Contact and through are the
 // inclusive hit window at 60 Hz. Projectiles release once at contact.
 const Technique forms[FORMS] = {
-    [SWEEP_OUT] = {"Crosscut", 22, 7, 11, 0},     [SWEEP_BACK] = {"Return cut", 19, 6, 10, 3},
-    [SUNFALL] = {"Sunfall", 29, 12, 16, 12},      [RIPOSTE] = {"Riposte", 23, 5, 9, 17},
-    [DRAW_BOW] = {"Draw", 27, 15, 15, 0},         [KINDLE] = {"Kindle", 30, 13, 13, 0},
-    [SLIPCUT] = {"Slipcut", 26, 8, 12, 8},        [MEND] = {"Hearthfire", 38, 17, 17, 0},
-    [SWING_BELL] = {"Half swing", 37, 14, 20, 0}, [GREAT_TOLL] = {"Great Toll", 60, 34, 45, 21},
+    [SWEEP_OUT] = {"Crosscut", 22, 7, 11, 0},
+    [SWEEP_BACK] = {"Return cut", 19, 6, 10, 3},
+    [SUNFALL] = {"Sunfall", 29, 12, 16, 12},
+    [RIPOSTE] = {"Riposte", 23, 5, 9, 17},
+    [DRAW_BOW] = {"Draw", 27, 15, 15, 0},
+    [KINDLE] = {"Kindle", 30, 13, 13, 0},
+    [SLIPCUT] = {"Slipcut", 26, 8, 12, 8},
+    [MEND] = {"Hearthfire", 38, 17, 17, 0},
+    [SWING_BELL] = {"Half swing", 37, 14, 20, 0},
+    [GREAT_TOLL] = {"Great Toll", 60, 34, 45, 21},
+    [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 18},
 };
 int formWeapon(int f) {
     return f == SWING_BELL || f == GREAT_TOLL ? MAUL
            : f == KINDLE || f == MEND         ? STAFF
-           : f == DRAW_BOW                    ? BOW
+           : f == DRAW_BOW || f == SUNSTRING  ? BOW
                                               : SWORD;
 }
 _Static_assert(ENCOUNTERS <= 32, "a bit for each enemy hit by one swing");
@@ -20,6 +26,8 @@ int assistedTarget(const Game *g, int id) {
     const Weapon *w = weapon(id);
     if (!w || !g->opt.assist)
         return -1;
+    if (id == BOW && drawing(g))
+        return bowTarget(g);
     const Save *p = &g->p;
     float best = 1e4f;
     int index = -1;
@@ -50,6 +58,11 @@ static void faceTarget(Game *g, int id, bool first) {
     if (n >= 0) {
         const Enemy *e = g->enemy + n;
         target = atan2f(e->x - g->p.x, e->z - g->p.z);
+    }
+    if (n < 0 && id == BOW && drawing(g)) {
+        const Signal *s = signalAim(g);
+        if (s)
+            target = atan2f(s->vane.x - g->p.x, s->vane.z - g->p.z);
     }
     float delta = remainderf(target - g->face, 2 * PI);
     // Turn during anticipation. Once the blade is moving, don't snap to
@@ -136,8 +149,11 @@ static void playMove(Game *g) {
         toll(g, age);
     else if (w->id == SWORD || w->id == MAUL)
         sweep(g, age);
-    else if (age == move->contact)
-        fire(g, -1, w->id, g->p.x, g->p.z, g->face, w->reach, damage(g, w->id));
+    else if (age == move->contact) {
+        int bonus = a->form == SUNSTRING ? a->tension * move->bonus / STRING_POWER : 0;
+        float range = a->form == SUNSTRING ? arrowReach(g) : w->reach;
+        fire(g, -1, w->id, g->p.x, g->p.z, g->face, range, damage(g, w->id) + bonus);
+    }
 }
 
 static int binding(const Save *p, unsigned buttons) {
@@ -152,6 +168,7 @@ static void begin(Game *g, int id, int form) {
     a->poised = form == SWEEP_OUT || form == SWEEP_BACK;
     a->form = form;
     a->struck = 0;
+    a->tension = 0;
     a->released = a->clearNote = false;
     a->queued = a->counter = a->buffer = a->slip = 0;
     g->attackId = id;
@@ -177,10 +194,18 @@ static void begin(Game *g, int id, int form) {
 void attackStep(Game *g, Cmd c) {
     Sequence *a = &g->fight.action;
     Save *p = &g->p;
+    if (!(c.held & SHOT) || (c.hit & SHOT))
+        g->fight.lowerTrigger = false;
+    if (g->fight.lowerTrigger)
+        c.held &= ~SHOT;
     if (g->cool)
         --g->cool;
     if (g->attack && g->attackId == MAUL)
         liftMaul(g, c);
+    if (drawing(g) && drawBow(g, c)) {
+        faceTarget(g, BOW, false);
+        return;
+    }
     if (g->attack)
         playMove(g);
     if (a->window)
@@ -207,6 +232,11 @@ void attackStep(Game *g, Cmd c) {
     }
     // A press at the end of the swing or a roll survives until the next
     // opening. Holding the button is enough to repeat a full sequence.
+    if ((c.held & L) && (c.hit & SHOT)) {
+        if (!g->attack && !g->cool && !g->dodge)
+            begin(g, BOW, SUNSTRING);
+        return;
+    }
     if ((c.held & L) && (c.hit & R) && bears(p, HEARTHFIRE)) {
         a->buffer = a->queued = 0;
         if (p->hp == 100)
@@ -288,11 +318,11 @@ void moveGuide(Game *g, Cmd c) {
     if (g->lesson.time >= (move->duration + 33) * 3)
         g->lesson.time = 0;
     if (g->lesson.time / 3 == move->contact && old != move->contact)
-        g->sound = form == GREAT_TOLL   ? TRUE_NOTE
-                   : form == SWING_BELL ? WEIGHT
-                   : form == MEND       ? CHIME
-                   : form == KINDLE     ? MAGIC
-                   : form == DRAW_BOW   ? LOOSE
-                   : form == FORMS      ? STEEL
-                                        : SWEEP;
+        g->sound = form == GREAT_TOLL                        ? TRUE_NOTE
+                   : form == SWING_BELL                      ? WEIGHT
+                   : form == MEND                            ? CHIME
+                   : form == KINDLE                          ? MAGIC
+                   : (form == DRAW_BOW || form == SUNSTRING) ? LOOSE
+                   : form == FORMS                           ? STEEL
+                                                             : SWEEP;
 }

@@ -26,7 +26,15 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                            dist(x - g->enemy[CAPTAIN].x, z - g->enemy[CAPTAIN].z) >= BOW_RING,
                        n < 0 && weaponId == BOW && bears(&g->p, AMBER_EYE),
                        false,
-                       {x, z}};
+                       {x, z},
+                       0,
+                       false,
+                       false};
+        if (weaponId == BOW && n < 0 && g->attack && g->fight.action.form == SUNSTRING &&
+            g->fight.action.tension == STRING_POWER) {
+            b->charged = true;
+            b->pierce = rank(&g->p, ARCHERY) >= 2;
+        }
         g->sound = weaponId == BOW ? LOOSE : MAGIC;
         return;
     }
@@ -209,8 +217,12 @@ static void projectileStep(Game *g, Missile *b, float length) {
         }
         return;
     }
+    if (b->charged && signalHit(g, b)) {
+        b->left = 0;
+        return;
+    }
     for (int j = 0; j < ENCOUNTERS; j++) {
-        if (!hostile(g, j))
+        if ((b->passed & (1u << j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
@@ -220,6 +232,10 @@ static void projectileStep(Game *g, Missile *b, float length) {
         strike(g, j, b->weapon, b->damage + (far ? FAR_BONUS : 0));
         if (b->reflected)
             g->fight.reflected = true;
+        if (b->charged) {
+            g->fight.lastForm = SUNSTRING;
+            impact(g, x, z, 1.32f, 0x68fffc, 2);
+        }
         if (far) {
             g->fight.farShot = true;
             impact(g, e->x, e->z, 1.52f, 0xffc64a, 2);
@@ -229,6 +245,10 @@ static void projectileStep(Game *g, Missile *b, float length) {
                 onLesson(g, AIM_MARK);
             else if (!(AIM_MARK & (g->bout.running ? g->bout.marks : p->badges)))
                 note(g, "Try an arrow outside the gold ring");
+        }
+        if (b->pierce && !b->passed) {
+            b->passed |= 1u << j;
+            continue;
         }
         b->left = 0;
         return;
@@ -259,6 +279,8 @@ bool combat(Game *g, Cmd c) {
     if (!outside(p->area) && p->area != VAULT && p->area != TRAINING)
         return true;
     Fight *f = &g->fight;
+    if (f->ring)
+        --f->ring;
     if (f->ward)
         --f->ward;
     if (f->healing)

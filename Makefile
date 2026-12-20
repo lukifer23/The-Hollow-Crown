@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/movement.c tests/journal.c tests/reach.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/sunmarks.c tests/counting.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin
@@ -59,6 +59,9 @@ build/native/src/render/coach.o build/san/src/render/coach.o build/cross/src/ren
 build/gloves.h: tools/grip.py tools/sculpt.py
 	python3 tools/grip.py
 build/native/src/render/visor.o build/san/src/render/visor.o build/cross/src/render/visor.o: build/gloves.h
+build/vane.h: tools/vane.py tools/sculpt.py
+	python3 tools/vane.py
+build/native/src/render/signals.o build/san/src/render/signals.o build/cross/src/render/signals.o: build/vane.h
 build/arsenal.h: tools/smith.py tools/sculpt.py
 	python3 tools/smith.py
 build/native/src/render/weapon.o build/san/src/render/weapon.o build/cross/src/render/weapon.o: build/arsenal.h
@@ -149,5 +152,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/gloves.h build/captain.h build/rook.h build/workshop.h build/survey build/survey.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: music desktop headless tekko debug test emulate package benchmark trace clean capture tour

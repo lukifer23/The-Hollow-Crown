@@ -71,6 +71,8 @@ typedef struct {
     float x, z, dx, dz, left, launch, rise;
     bool outsideRing, amber, reflected;
     Point origin;
+    unsigned passed;
+    bool charged, pierce;
 } Missile;
 typedef struct {
     int life, strength;
@@ -89,8 +91,10 @@ enum {
     MEND,
     SWING_BELL,
     GREAT_TOLL,
+    SUNSTRING,
     FORMS
 };
+enum { NOCKED = 16, TAUT = 37, STRING_POWER = TAUT - NOCKED, STRING_EXTRA = 8 };
 enum { RAISE_MAUL = 10, NOTE_OPEN = 18, NOTE_CLOSE = 28, TOLL_COST = 24, NOTE_BONUS = 14 };
 typedef struct {
     const char *name;
@@ -101,7 +105,7 @@ int formWeapon(int form);
 typedef struct {
     int form, next, window;
     // The previous follow-through survives into the next wind-up.
-    int fromWindow;
+    int fromWindow, tension;
     bool poised, released, clearNote;
     Point bell;
     int queued, buffer, counter, slip;
@@ -120,7 +124,8 @@ typedef struct {
     Missile shots[PROJECTILES];
     Impact sparks[IMPACTS];
     int spark, parry, focus, conflict, searches;
-    int brace, ward, healing;
+    int brace, ward, healing, ring;
+    bool lowerTrigger, newBow;
     bool farShot, reflected;
     int impactTime, amount, lastTarget, lastForm, hurtTime;
 } Fight;

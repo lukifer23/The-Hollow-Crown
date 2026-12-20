@@ -371,6 +371,8 @@ void scene(Game *g) {
         postRoad(g, t);
     if ((!portrait || sketch) && outside(a) && g->page != TITLE && g->page != CREATE)
         showWildlife(g);
+    if (!portrait && outside(a) && g->page >= PLAY)
+        showSignal(g);
     if (a == TRAINING)
         trainingMotion(g);
     foes(g);

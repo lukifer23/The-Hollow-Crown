@@ -86,6 +86,45 @@ def bow(proud):
     return m
 
 
+def inlay(detail=True):
+    """Bind both limbs in dark leather with gold eyes looking back at the archer."""
+    m=Mesh("inlay" if detail else "roadInlay")
+    for s in (-1,1):
+        # A tapering wrap. Its edges follow the bend out of the grip.
+        rows = (
+                  (s*.154,.048,.061,0,.004),(s*.164,.054,.065,0,.009),
+                  (s*.183,.054,.063,0,.016),(s*.271,.047,.069,0,.068),
+                  (s*.282,.048,.067,0,.069),(s*.296,.045,.058,0,.069))
+        if detail:
+            m.profile("GRIP",["HIDE","GILT","ENAMEL","GILT","HIDE"],6,*rows)
+        else:
+            m.profile("GRIP",["GILT","ENAMEL","GILT"],5,*rows[1:-1])
+        for side in (-1,1):
+            # Feather eye, raised from the enamel in a fine stepped bezel.
+            def face(x,y,z):
+                return (x*side,y*s,z)
+            for material,width,y0,y1,z,depth in (
+                    ("SHINE",.046,.184,.283,-.028,-.055),
+                    ("GEMSTONE",.03,.197,.261,-.049,-.064)):
+                m.poly("GRIP",material,face(0,y0,z-.008),face(width,.225,z),
+                       face(0,y1,z+.024),face(0,.227,depth),light=13 if side>0 else 9)
+            if not detail:
+                continue
+            # Two facets on the narrow grain between handle and string loop.
+            m.poly("GRIP","AMBER",face(0,.28,.013),face(.025,.326,.018),
+                   face(.012,.382,.014),face(0,.344,.009),light=13)
+            m.poly("GRIP","IVORY",face(.005,.286,.006),face(.016,.321,.009),
+                   face(.004,.348,.006),light=15)
+        if not detail:
+            continue
+        # Braid where the string hooks into the movable tip.
+        joint="TIP_UP" if s>0 else "TIP_DOWN"
+        m.profile(joint,["HIDE","SHINE","HIDE"],5,
+                  (s*.644,.027,.039,0,-.169),(s*.652,.033,.042,0,-.174),
+                  (s*.671,.033,.042,0,-.183),(s*.682,.025,.037,0,-.19))
+    return m
+
+
 def feather(m,bone,x,y,z,tint):
     for axis in (2,):
         for s in (-1,1):
@@ -95,6 +134,19 @@ def feather(m,bone,x,y,z,tint):
                 point[axis]+=d*s
                 points.append(point)
             m.poly(bone,tint,*points,light=12)
+
+
+def crest():
+    # A flight of three kingfisher feathers pinned to the back of the case.
+    m=Mesh("crest")
+    for side in (-1,0,1):
+        x=side*.119
+        z=-.127+abs(side)*.018
+        wing(m,"CASE","IVORY" if not side else "FLETCH","AMBER",
+             [(0,-.187,-.111),(x*.72-.036,-.011,z),
+              (x,.179-.097*abs(side),z),(x*.72+.036,-.011,z)],
+             (x*.6,-.028,z),.037,2)
+    return m
 
 
 def quiver():
@@ -242,4 +294,4 @@ def maul():
 
 if __name__=="__main__":
     export("arsenal.h",[f(level) for f in (sword,bow,staff) for level in (False,True)]
-           +[quiver(),shield(),backplate(),backplate(True),maul()])
+           +[inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul()])

@@ -26,13 +26,20 @@ void demonstration(const Game *g) {
     int id = formWeapon(f);
     actor.p.weapon = id;
     actor.p.riding = 0;
-    actor.p.yaw = PI - (maul ? .736f : f == MEND ? .397f : 1.02f) + g->spin;
+    actor.p.yaw = PI -
+                  (f == SUNSTRING ? 1.56f
+                   : maul         ? .736f
+                   : f == MEND    ? .397f
+                                  : 1.02f) +
+                  g->spin;
     actor.walk = actor.stride = actor.y = actor.vy = 0;
     actor.dodge = 0;
     actor.gait = (Locomotion){0};
     actor.shield = parry;
     actor.attackId = id;
     actor.fight = (Fight){.action.form = f, .brace = parry ? BRACE_TICKS : 0};
+    if (f == SUNSTRING)
+        actor.fight.action.tension = (int)clamp(age - NOCKED, 0, STRING_POWER);
     actor.fight.action.clearNote = f == GREAT_TOLL && age >= NOTE_OPEN;
     actor.attack = parry ? 0 : (int)fmaxf(0, forms[f].duration - age);
     traveler(&actor, (V){0, .025, 0}, actor.p.yaw);
@@ -59,6 +66,7 @@ void demonstration(const Game *g) {
                                   .dx = dx,
                                   .dz = dz,
                                   .weapon = id,
+                                  .charged = f == SUNSTRING,
                                   .owner = -1,
                                   .left = w->reach - range,
                                   .rise = (w->height - 1.23f) * clamp(1 - flight / 3, 0, 1)});
@@ -78,6 +86,7 @@ void lessonPanel(const Game *g) {
         "Wear Hearthfire. Hold L1 and tap R1 to heal.",
         "Forge a maul with Talla. Tap X for a wide swing.",
         "Hold X. Release on the blue mark for a stronger wave.",
+        "Hold L1 + R2. Let go of R2 to fire. B dodges away.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;
@@ -94,6 +103,9 @@ void lessonPanel(const Game *g) {
         int t = 3 * forms[f].duration;
         int now = g->lesson.time < t ? g->lesson.time : t;
         rect(33, 382, 574, 5, INK, 233);
+        if (f == SUNSTRING)
+            rect(33 + 574 * NOCKED / forms[f].duration, 382, 574 * STRING_POWER / forms[f].duration,
+                 5, GOLD, 255);
         if (f == GREAT_TOLL)
             rect(33 + 574 * NOTE_OPEN / forms[f].duration, 382,
                  574 * (NOTE_CLOSE - NOTE_OPEN + 1) / forms[f].duration, 5, 0x5dbbff, 255);
@@ -121,7 +133,7 @@ void armory(Game *g) {
         if (g->row == i)
             rect(277, y, 330, count > 3 ? 34 : 38, SELECTED, 255);
         icon(286, y + 5, 27, discipline(id), GOLD);
-        label(324, y + 7, 0, CREAM, "%s%s", gear[i].name, improved(p, id) ? " +" : "");
+        label(324, y + 7, 0, CREAM, "%s%s", gearName(p, id), improved(p, id) ? " +" : "");
         if (id == p->weapon) {
             icon(503, y + 7, 24, I_CHECK, TEAL);
             label(531, y + 7, 0, TEAL, "Ready");
@@ -136,12 +148,12 @@ void armory(Game *g) {
         label(285, 308, 0, difference >= 0 ? TEAL : RUST, "%+d damage per hit", difference);
     char mana[68];
     snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
-    const char *tips[] = {mirrorShield(p)
-                              ? "Mirror shield returns shots on a perfect guard."
-                              : "Hold X for three strikes. Guard just before a hit to counter.",
-                          forged ? "R2 shoots an arrow. Lighter limbs draw faster."
-                                 : "R2 shoots an arrow even with a different weapon ready.",
-                          mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};
+    const char *tips[] = {
+        mirrorShield(p) ? "Mirror shield returns shots on a perfect guard."
+                        : "Hold X for three strikes. Guard just before a hit to counter.",
+        rank(p, ARCHERY) >= 2 ? "Hold L1 + R2. A full draw can hit two in a line."
+                              : "R2 fires. Hold L1 + R2 for a stronger shot. Release R2.",
+        mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};
     _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
     paragraph(tips[g->row], 285, 346, 309, MUTED);
     rect(18, 428, 604, 38, INK, 242);

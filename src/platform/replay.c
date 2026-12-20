@@ -70,6 +70,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == SPINE && !s.altitude && s.firstFire && s.sent == ALL_SENT &&
                s.feathers == ALL_PLUMES && p->firstFire && p->feathers == s.feathers &&
                p->sent == s.sent && s.xp == 169 && s.snow == (MET_YARA | WOKE_RIME | RANG_GONG);
+    if (!strcmp(name, "trail"))
+        return s.area == FIELD && s.signals == KINGFISHER && s.archery >= 15;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

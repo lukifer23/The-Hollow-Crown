@@ -178,6 +178,7 @@ int main(int argc, char **argv) {
                     ev.type == SDL_CONTROLLERDEVICEREMOVED) {
                     resetInput();
                     if (g.page == PLAY || g.page == ANGLING) {
+                        lowerBow(&g);
                         g.page = PAUSE;
                         g.row = 0;
                     }

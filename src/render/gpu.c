@@ -429,6 +429,8 @@ bool frame(Game *g) {
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
     lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA ? .792f : 1;
+    if (g->page==PLAY && !g->opt.steady)
+        lensScale += g->view.aim*(g->opt.firstPerson ? .218f : .143f);
     Game preview;
     if (g->page == SKATING) {
         preview = *g;

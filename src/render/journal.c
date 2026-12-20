@@ -3,12 +3,14 @@
 
 static void quests(Game *g) {
     Save *p = &g->p;
-    static const int symbols[QUEST_COUNT] = {I_BELL, I_LAMP,  I_BOOK,  I_SHIELD, I_LEAF, I_PAW,
-                                             I_SUN,  I_CROWN, I_SPARK, I_SHIELD, I_BOOK};
-    static const char *const names[QUEST_COUNT] = {
-        "Brindlewick", "Flood lantern",  "Listening bell", "Old patrol",
-        "Windmere",    "Wildlife",       "Bellwater",      "Counting House",
-        "White Spine", "The High Watch", "The Kite Sea"};
+    static const int symbols[] = {I_BELL, I_LAMP,  I_BOOK,  I_SHIELD, I_LEAF, I_PAW,
+                                  I_SUN,  I_CROWN, I_SPARK, I_SHIELD, I_BOOK, I_BOW};
+    static const char *const names[] = {"Brindlewick",    "Flood lantern",  "Listening bell",
+                                        "Old patrol",     "Windmere",       "Wildlife",
+                                        "Bellwater",      "Counting House", "White Spine",
+                                        "The High Watch", "The Kite Sea",   "Sunstring Trail"};
+    _Static_assert(COUNT(names) == QUEST_COUNT && COUNT(symbols) == QUEST_COUNT,
+                   "One icon and label per quest");
     int first = (g->row / 2) * 2;
     for (int i = first; i < first + 2 && i < QUEST_COUNT; i++) {
         int x = 48 + (i - first) * 278;
@@ -27,6 +29,17 @@ static void quests(Game *g) {
     if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_SIGNALS) {
+        for (int i = 0; i < SIGNALS; i++) {
+            int x = 51 + 177 * i;
+            bool lit = p->signals & signals[i].bit;
+            icon(x, 320, 24, lit ? I_CHECK : I_BOW, lit ? TEAL : GOLD);
+            label(x + 31, 322, 0, lit ? TEAL : MUTED, "%s",
+                  i == 0   ? "West road"
+                  : i == 1 ? "Orchard"
+                           : "Falls");
+        }
+        label(56, 366, 0, MUTED, "Y / Space    Read a hint");
     } else if (g->row == Q_RIDE && p->bestLap) {
         icon(54, 339, 25, I_CROWN, GOLD);
         label(89, 340, 0, CREAM, "Best lap    %.2fs     Y / Space    Hint", p->bestLap / 60.f);

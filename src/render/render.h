@@ -37,6 +37,7 @@ void trainingMotion(const Game *g);
 void demonstration(const Game *g);
 void halfSwing(int area, V root, float yaw, int age);
 void bellWave(int area, Point center, int age, bool perfect);
+void broadhead(V tail, V tip, float scale, Color plume);
 void projectile(float ground, const Missile *b);
 static inline bool outfitView(const Game *g) {
     return g->page == BOOK && g->bookTab == OUTFITS;
@@ -92,6 +93,7 @@ Color shade(Color c, float k);
 
 void recordFrame(void);
 bool visiting(const Game *g);
+void showSignal(const Game *g);
 void showWildlife(const Game *g);
 void guidePortrait(Game *g);
 void sketchView(const Game *g);

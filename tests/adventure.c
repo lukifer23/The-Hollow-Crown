@@ -413,6 +413,7 @@ static void unit(void) {
     reachChecks();
     combatChecks();
     fencingChecks();
+    stringChecks();
     lessonChecks();
     flightChecks();
     recitalChecks();
@@ -475,6 +476,8 @@ int main(int argc, char **argv) {
         foundryWalk();
     else if (!strcmp(argv[2], "kite"))
         kiteWalk();
+    else if (!strcmp(argv[2], "trail"))
+        trailWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

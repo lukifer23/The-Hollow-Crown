@@ -203,3 +203,15 @@ Linux native, ASan/UBSan, SDL virtual pad, offscreen rendering and ARM headless 
 | Flight subset of play | 1,923 | 0.214 | 0.237 | 0.290 | 2.218 |
 | Transitions | 79 | 0.225 | 3.129 | 5.238 | 5.238 |
 | Menus | 965 | 0.217 | 0.242 | 0.303 | 2.207 |
+
+## 0.22 The Sunstring Trail
+
+Linux, ASan/UBSan, SDL virtual pad, 320-wide offscreen image checks, QEMU ARM headless and mixer, ELF verification and packaging passed. The bow tests cover 89 release timings, 267 cancels, a 20-second hold, piercing at rank two, a post, 48 clear disk edges, all six signal orders and both aim settings. The trail replay includes short and off-disk shots, a repeat hit, two reloads, both cameras, a held trigger after a dodge and the visit to Fen. Peak travel pose 2,345 triangles and first person 2,094. The [23-second reel](shots/sunstring.mp4) cuts together five excerpts from the 3,424-frame replay.
+
+[Desktop CSV](../benchmarks/desktop/0.22-trail-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=trail WIDTHS=480 ./build.sh benchmark`. NVIDIA offscreen with dummy audio, unpaced, GPU completion included. First frame 117.71 ms, peak RSS 139,644 KiB and writes up to 0.098 ms. This run does not measure Tekko performance.
+
+| Phase | Frames | Median ms | p95 ms | p99 ms | Worst ms |
+|---|---:|---:|---:|---:|---:|
+| Play | 3,291 | 0.246 | 0.413 | 0.443 | 2.799 |
+| Transitions | 27 | 0.298 | 4.568 | 5.083 | 5.083 |
+| Menus | 105 | 0.172 | 0.236 | 0.396 | 0.401 |

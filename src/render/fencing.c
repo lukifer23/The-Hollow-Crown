@@ -56,6 +56,19 @@ static const Key archery[] = {
     {20,{{.435,1.235,-.184},{-.151,1.285,.576},.764,-.064,.064,-.248,.145,.291,0}},
     {27,ASH}
 };
+// Keep the draw hand at the cheek and open the elbow along the string.
+// Extra tension comes from the held trigger, including early releases.
+static const Key sunstring[] = {
+    {0,ASH},
+    {4,{{.428,1.389,-.188},{-.308,1.158,.404},.354,-.033,.015,.171,.051,.318,0}},
+    {7,{{.117,1.358,.317},{-.135,1.326,.557},.582,-.056,.066,.039,.012,.186,.081}},
+    {11,{{.139,1.456,.283},{-.045,1.384,.645},.723,-.017,.093,-.073,.03,.126,.379}},
+    {16,{{.154,1.463,.198},{.056,1.399,.707},.928,.031,.078,-.041,.018,-.026,.792}},
+    {38,{{.154,1.463,.198},{.056,1.399,.707},.928,.031,.078,-.041,.018,-.026,.792}},
+    {41,{{.382,1.413,-.116},{.021,1.387,.718},1.06,-.058,.069,-.249,.133,.09,.017}},
+    {47,{{.409,1.234,-.167},{-.134,1.227,.548},.676,-.031,.038,-.276,.227,.163,0}},
+    {56,ASH}
+};
 static const Key spark[] = {
     {0,RILL},
     {5,{{.606,1.283,.219},{-.091,1.048,.433},.396,-.079,.046,.671,-.368,-.244,.45}},
@@ -136,11 +149,11 @@ GuardPose sampleStrike(int form, float t) {
     static const struct {
         const Key *keys;
         int count;
-    } choices[] = {{crosscut, COUNT(crosscut)}, {backhand, COUNT(backhand)},
-                   {overhead, COUNT(overhead)}, {reply, COUNT(reply)},
-                   {archery, COUNT(archery)},   {spark, COUNT(spark)},
-                   {slip, COUNT(slip)},         {mend, COUNT(mend)},
-                   {swing, COUNT(swing)},       {tolling, COUNT(tolling)}};
+    } choices[] = {
+        {crosscut, COUNT(crosscut)}, {backhand, COUNT(backhand)},  {overhead, COUNT(overhead)},
+        {reply, COUNT(reply)},       {archery, COUNT(archery)},    {spark, COUNT(spark)},
+        {slip, COUNT(slip)},         {mend, COUNT(mend)},          {swing, COUNT(swing)},
+        {tolling, COUNT(tolling)},   {sunstring, COUNT(sunstring)}};
     _Static_assert(COUNT(choices) == FORMS, "one key set for each move");
     const Key *keys = choices[form].keys;
     int n = choices[form].count, i = 0;
@@ -203,9 +216,13 @@ void carryWeapon(Pose *p, const Game *g) {
     p->released = a->released;
     p->clearNote = a->clearNote;
     p->age = forms[p->form].duration - g->attack;
+    p->tension = p->form == SUNSTRING && g->attack
+                     ? a->tension / (float)STRING_POWER * clamp((TAUT + 4 - p->age) / 3.f, 0, 1)
+                     : 0;
     p->weapon = g->attack ? g->attackId : g->p.weapon;
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
     p->guard = p->brace > 0;
+    p->fisher = g->p.signals==KINGFISHER;
     p->mirror = mirrorShield(&g->p);
     p->parrying = g->fight.parry > 0;
     if (p->guard && hostile(g, g->fight.focus)) {
@@ -262,6 +279,16 @@ static GuardPose attackPose(Pose *p) {
     float t = p->age;
     GuardPose a = sampleStrike(p->form, t);
     float set = fminf(8, move->contact - 1);
+    if (p->form == SUNSTRING) {
+        float pull = p->tension;
+        a.right.z -= .119f * pull;
+        a.left.z += .042f * pull;
+        a.turn += .14f * pull;
+        a.charge += .208f * pull;
+        p->nod += .098f * pull;
+        p->lean -= .051f * pull;
+        a.roll += .014f * p->breath * pull;
+    }
     if (p->form == SLIPCUT) {
         p->spring = sinf(PI * clamp((t - 2) / 7, 0, 1));
         p->roll -= .244f * p->spring;
@@ -383,11 +410,12 @@ void wield(Pose *p) {
     }
     // Cant the long limb out past the shoulder. A slight lean lets the
     // viewer see the drawn string running back to the cheek.
-    if (!p->firstPerson && p->weapon == BOW && p->attacking && p->form == DRAW_BOW) {
+    if (!p->firstPerson && p->weapon == BOW && p->attacking &&
+        (p->form == DRAW_BOW || p->form == SUNSTRING)) {
         float v = p->plant;
-        a.roll -= .815f * v;
-        a.left.x += .144f * v;
-        a.right.x += .141f * v;
+        a.roll -= (p->form == SUNSTRING ? .402f : .815f) * v;
+        a.left.x += (p->form == SUNSTRING ? .046f : .144f) * v;
+        a.right.x += (p->form == SUNSTRING ? .032f : .141f) * v;
         a.right.y += .062f * v;
         a.turn += .16f * v;
         p->roll += .138f * v;

@@ -28,6 +28,42 @@ def hand():
     return m
 
 
+def tab():
+    """The string is pinched between the index and middle fingers.
+
+    A thin russet tab covers the first two fingertips. Each pair of
+    joints can open independently on release. +Z runs along the arrow.
+    """
+    m=Mesh("archer")
+    barrel(m,"FIST",["CORD","SKIN","SKIN","SHADE"],8,
+           (-.117,.054,.055,-.01,.037),(-.078,.065,.066,-.012,.057),
+           (-.031,.052,.075,-.006,.072),(.017,.045,.076,-.009,.066),
+           (.046,.031,.064,-.007,.056),caps="bt")
+    # Thumb tucked behind the nock. The nail sits on the camera side.
+    m.stem("FIST","SKIN",(.08,-.012,-.062),(.038,.037,-.048),.035,.03,7,"b")
+    m.stem("FIST","SKIN",(.038,.037,-.048),(.008,.064,-.025),.031,.02,7,"t")
+    m.poly("FIST","NAIL",(.026,.043,-.071),(.007,.056,-.053),(.013,.069,-.048),
+           (.038,.059,-.063),light=14)
+    for i in range(4):
+        y=(.046,-.009,-.044,-.074)[i]
+        h=(.02,.02,.017,.014)[i]
+        a,b=f"FINGER + {i}",f"CURL + {i}"
+        x=(0,0,.013,.027)[i]
+        joint=(-.019+x,y,.037)
+        m.stem(a,"SKIN",(.057,y,.025),(.021+x,y,.047),h*1.35,h*1.08,6,"b")
+        m.stem(a,"SHADE",(.034+x,y,.043),joint,h*1.04,h*1.01,6)
+        m.stem(b,"WRIST" if i<2 else "SKIN",(-.009+x,y,.044),(-.033+x,y,.014),
+               h*1.06,h*1.155,7,"b")
+        m.stem(b,"TRIM" if i<2 else "SKIN",(-.032+x,y,.02),(-.036+x,y,.008),
+               h*1.225,h*1.125,7)
+        m.stem(b,"CORD" if i<2 else "SKIN",(-.036+x,y,.011),(-.026+x,y,-.023),
+               h*1.12,h*.81,7,"t")
+        if i>=2:
+            m.poly(b,"NAIL",(-.046+x,y+.005,-.016),(-.046+x,y-.005,-.014),
+                   (-.053+x,y-.005,-.002),(-.053+x,y+.006,-.003),light=11)
+    return m
+
+
 def sleeve():
     m=Mesh("bracer")
     # Wide base below the bottom edge, narrowing to the wrist.
@@ -50,4 +86,4 @@ def sleeve():
 
 
 if __name__=="__main__":
-    export("gloves.h",[hand(),sleeve()])
+    export("gloves.h",[hand(),tab(),sleeve()])

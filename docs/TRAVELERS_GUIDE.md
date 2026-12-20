@@ -29,7 +29,7 @@ Out on the road, tap Left or Right to fold the weapon back into its cuff and ope
 In the move guide, step through the moves with the arrows. L1 and R1 turn the view. A repeats the move, Y slows it down and B goes back. The gold mark shows where you are in the movement. Watch for the blue part of the line where the weapon connects.
 
 1. **Crosscut, Return cut, Sunfall.** Equip Sunsteel, face down the road and hold X. Look at the three marks below the weapon name as you swing. The third cut can stun a small creature. You can also tap X near the end of each swing to go straight into the next.
-2. **Draw and release.** Aim at a tree and press R2. Arrows stop at cover. It takes a moment to draw the string. Turn toward your target before you let the arrow go.
+2. **Quick shot.** Face a tree and tap R2. Watch the arrow leave the string and stop at the trunk. Hold R2 alone to keep shooting.
 3. **Kindle.** Press R1 with any weapon ready. A spark takes 20 mana. Blue on the meter is the mana you have left. Let it refill as you move.
 
 ![Practicing Sunfall](shots/sunfall.png)
@@ -73,6 +73,22 @@ Open **Start → Settings → View**. Choose **First person** and press B twice.
 The camera follows the slope to help you see someone up or downhill. Turn on Steady camera to hold your own angle. Turn off aim assistance to choose the direction of every swing and shot yourself. Shots travel along the ground slope. Use the right stick to line up left and right.
 
 ![A stone hound on the road to the tower](shots/sightline.png)
+
+## The Sunstring Trail
+
+Hold **L1**, then squeeze and hold **R2**. On a keyboard hold **F + C**. Your shield comes down. Keep the string back as long as you like and move the right stick or mouse to aim. Let go of **R2** or **C** to shoot. Dodge with **B** to put the arrow away. Your usual weapon comes back on its own.
+
+Watch the brackets close. A red mark warns of cover. A gold sight means you need more reach. At full draw the string turns blue and chimes. A full shot reaches 24 metres and does 18 extra damage. At Archery rank 2 it can strike a second foe behind the first one.
+
+Find **Sunstring Trail** in the journal. Press **X** to track it or **Y** to read a hint. Stand on any of the three sun mosaics. With aim assist on, hold L1 and tap Up to face the brass bird. Follow the white arrow on the ground if you prefer to aim yourself. Ring its red center with a full shot.
+
+* Walk west from Brindlewick toward the arch. Look back toward the village.
+* In Windmere follow the path north to the honey trees. Look back toward the mill.
+* In Bellwater walk up the west bank to the falls. Look across the river.
+
+You get 10 XP and five Archery points the first time you ring each bird. All three earn the blue **Kingfisher** finish for your bow and quiver. Talla can still upgrade the bow. Visit Fen with the quest tracked to hear who used to ring the birds.
+
+![Kingfisher beside the falls](shots/kingfisher.png)
 
 ## Fen's rooftop lesson
 

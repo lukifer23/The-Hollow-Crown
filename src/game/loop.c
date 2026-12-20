@@ -353,6 +353,7 @@ void step(Game *g, Cmd c) {
     }
     Save *p = &g->p;
     if (c.hit & (START | SELECT)) {
+        lowerBow(g);
         g->page = c.hit & START ? PAUSE : BOOK;
         g->bookTab = QUESTS;
         g->spin = 0;
@@ -394,10 +395,15 @@ void step(Game *g, Cmd c) {
         return;
     }
     if (c.hit & UP) {
-        p->yaw = g->face;
+        const Signal *s = onDisk(p);
+        bool aim = s && g->opt.assist && !p->riding && p->weapon &&
+                   (p->tracked == Q_SIGNALS || drawing(g) || (c.held & L));
+        p->yaw = aim ? atan2f(s->vane.x - p->x, s->vane.z - p->z) : g->face;
         g->pitch = .22f;
     }
     float s = .016f + .006f * g->opt.speed;
+    if (drawing(g))
+        s *= .54f;
     p->yaw = remainderf(p->yaw + c.turn * s, 2 * PI);
     g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1), -.25, .86);
     rideInput(g, &c);
@@ -428,8 +434,10 @@ void step(Game *g, Cmd c) {
     studyWildlife(g, c);
     g->target = nearest(g);
     int previousArea = p->area;
-    if ((c.hit & A) && g->target >= 0 && !g->wild.progress)
+    if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {
+        lowerBow(g);
         interact(g, g->target);
+    }
     if (p->area != previousArea)
         g->target = nearest(g);
     follow(g);

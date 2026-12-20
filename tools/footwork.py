@@ -17,6 +17,8 @@ STEPS={
     "switch": tuple(range(2,38,2)),
     "quick": tuple(range(2,52,2)) + tuple(range(74,100,2)),
     "cancel": tuple(range(6,32,2)),
+    "sight": tuple(range(2,48,4))+tuple(range(48,78,2)),
+    "strafe": tuple(range(2,82,4)),
     "toll": tuple(range(2,62,2)),
     "swing": tuple(range(2,40,2)),
     "chain": tuple(range(2,84,2))
@@ -55,9 +57,11 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
             frames=[]
             for n in range(1,max(points)+1):
                 x,z=sin(aim),cos(aim)
-                if name in ("guard","chain","toll","swing","switch","quick","cancel"):
+                if name in ("guard","chain","toll","swing","switch","quick","cancel","sight"):
                     x=z=0
                 key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
+                     "sight":L|SHOT if n<=56 else 0,
+                     "strafe":L|SHOT if n<=56 else 0,
                      "chain":X,"toll":X if n<=24 else 0,"swing":X if n<=3 else 0,
                      "wall":X if n>=94 else 0,
                      "switch":RIGHT if n in (2,14,26) else 0,

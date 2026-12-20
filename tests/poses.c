@@ -424,6 +424,13 @@ int main(void) {
                     g.fight.action.form = 0;
                 g.attack =
                     i < 72 ? forms[g.fight.action.form].duration - (i % (w == 3 ? 36 : 18)) : 0;
+                if (w == 1 && i >= 18 && i < 72) {
+                    int t = i - 18;
+                    g.fight.action.form = SUNSTRING;
+                    g.attack = forms[SUNSTRING].duration - t;
+                    g.fight.action.tension = (int)clamp(t - NOCKED, 0, STRING_POWER);
+                }
+                g.p.signals = i >= 18 ? KINGFISHER : 0;
                 g.p.upgrades = i % 2 ? 3 : 0;
                 g.p.flags = i % 2 ? FORGED : 0;
                 g.dodge = i >= 72 && i < 88 ? i % 16 : 0;

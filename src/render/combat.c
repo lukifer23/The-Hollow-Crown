@@ -83,15 +83,26 @@ void projectile(float base, const Missile *b) {
     float h = base + 1.23f + b->rise;
     V tip = {x, h, z};
     if (b->weapon == BOW) {
-        V end = {x - .914f * b->dx, h, z - .914f * b->dz};
-        if (b->amber) {
-            V glow = {x - b->dx * 1.68f, h, z - b->dz * 1.68f};
-            limb(glow, tip, .002f, .087f, 5, 0xffba37);
-            limb(glow, end, .01f, .052f, 4, 0xffffea);
+        float depth = dist(x - eye.x, z - eye.z);
+        float far = clamp((depth - .92f) / 4.93f, 0, 1);
+        float size = .53f + 1.28f * far;
+        // The wake grows behind the arrow as it clears the nock. A
+        // full length streak at launch would start behind the lens.
+        float length = clamp(depth - .667f, 0, .896f);
+        V dir = {b->dx, 0, b->dz};
+        V end = addV(tip, scaleV(dir, -length));
+        if (b->charged || b->amber) {
+            V streak =
+                addV(tip, scaleV(dir, -fminf(length + .032f + 1.27f * far, length + .3f * depth)));
+            limb(streak, tip, .005f * size, .043f * size, 5, b->charged ? 0x51f7ff : 0xffba37);
+            if (b->charged)
+                for (int s = -1; s <= 1; s += 2) {
+                    V barb = {end.x + b->dz * .095f * s * size, h + .05f * size,
+                              end.z - b->dx * .095f * s * size};
+                    tri(streak, barb, tip, b->pierce ? 0xffdb55 : 0xadffff);
+                }
         }
-        limb(end, tip, .034, .034, 4, 0xffde83);
-        limb(tip, (V){x + .259f * b->dx, h, z + .259f * b->dz}, .097, .011, 4, 0xfff5d5);
-        limb(end, (V){x - .664f * b->dx, h, z - .664f * b->dz}, .111, .035, 4, 0xf16f45);
+        broadhead(end, tip, size, 0xed5036);
     } else {
         Color glow = b->owner >= 0 ? 0xff795e : b->reflected ? 0xffdd48 : 0x75fffa;
         V tail = {x - .981f * b->dx, h, z - .981f * b->dz};
@@ -221,9 +232,78 @@ static void pip(int x, int y, Color color) {
     rect(x - 2, y - 2, 5, 5, color, 255);
 }
 
+// Look down the actual line of the charged shot, which is offset from
+// the lens in the shoulder view. A narrowing pair of brackets leaves the
+// body of a small target unobscured even at 320 wide.
+static void bowSight(const Game *g) {
+    const Save *p = &g->p;
+    int n = bowTarget(g);
+    float d = arrowReach(g), a = g->face;
+    float x = p->x + d * sinf(a), z = p->z + d * cosf(a), y = 1.23f;
+    bool blocked = false;
+    const Signal *vane = n < 0 ? signalAim(g) : NULL;
+    if (vane) {
+        x = vane->vane.x;
+        z = vane->vane.z;
+        y = 1.36f;
+    } else if (n >= 0) {
+        x = g->enemy[n].x;
+        z = g->enemy[n].z;
+        y = n == CAPTAIN ? 1.027f : targetHeight(encounters[n].kind);
+        if (n == CAPTAIN) {
+            x += .508f * sinf(g->enemy[n].yaw);
+            z += .508f * cosf(g->enemy[n].yaw);
+        }
+    } else if (!missileLine(p->area, p->x, p->z, x, z)) {
+        float lo = 0, hi = d;
+        for (int i = 0; i < 6; i++) {
+            float t = (lo + hi) * .5f;
+            if (missileLine(p->area, p->x, p->z, p->x + t * sinf(a), p->z + t * cosf(a)))
+                lo = t;
+            else
+                hi = t;
+        }
+        x = p->x + lo * sinf(a);
+        z = p->z + lo * cosf(a);
+        blocked = true;
+    }
+    float dx = x - eye.x, dz = z - eye.z, h = surface(p->area, x, z) + y - eye.y;
+    float depth = dx * sinf(yaw) + dz * cosf(yaw);
+    float forward = depth * cosf(pitch) - h * sinf(pitch);
+    float s = 435.2f * lensScale / fmaxf(.28f, forward);
+    int u = 320 + (int)(s * (dx * cosf(yaw) - dz * sinf(yaw)));
+    int v = 240 - (int)(s * (depth * sinf(pitch) + h * cosf(pitch)));
+    if (forward < .28f || u < 24 || u > 616 || v < 99 || v > 408) {
+        u = clamp(u, 24, 616);
+        v = clamp(v, 99, 408);
+        pip(u, v, RUST);
+        return;
+    }
+    float charge = g->fight.action.tension / (float)STRING_POWER;
+    bool reachable = dist(x - p->x, z - p->z) <= d + .01f;
+    Color color = blocked ? RUST : !reachable ? GOLD : charge >= 1 ? TEAL : CREAM;
+    int w = 12 + 10 * (1 - charge);
+    for (int i = -1; i <= 1; i += 2) {
+        int col = u + i * w;
+        rect(col - 2, v - 10, 5, 21, INK, 211);
+        rect(col - 1, v - 8, 3, 17, color, 255);
+        for (int j = -1; j <= 1; j += 2) {
+            int left = col + (i > 0 ? -6 : 0);
+            rect(left - 1, v + 8 * j - 2, 9, 5, INK, 206);
+            rect(left, v + 8 * j - 1, 7, 3, color, 255);
+        }
+    }
+    if (n < 0 && !vane)
+        pip(u, v, color);
+}
+
 void reticle(const Game *g, int weaponId) {
     if (g->wild.progress || g->p.riding)
         return;
+    if (drawing(g)) {
+        bowSight(g);
+        return;
+    }
     if (!g->opt.firstPerson) {
         if (!g->opt.assist && (weaponId == BOW || weaponId == STAFF))
             pip(320, 240, CREAM);
@@ -310,7 +390,7 @@ void danger(const Game *g) {
             rect(428, y, 194, 36, INK, 233);
             label(-525, y + 6, 0, GOLD, "Time   %.2f s", g->bout.ticks * DT);
         }
-        if (g->opt.guide && !g->notice && g->target < 0 && g->p.tracked == Q_FEN) {
+        if (g->opt.guide && !g->notice && g->target < 0 && g->p.tracked == Q_FEN && !drawing(g)) {
             int mark = nextExercise(g);
             const char *tip =
                 mark == CUT_MARK && g->p.weapon != SWORD ? "Tap Left or Right to ready Sunsteel"

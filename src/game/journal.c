@@ -16,7 +16,7 @@ const char *questTitle(int i) {
         [Q_RIDE] = "A Shadow for Rowan",         [Q_WILD] = "Four Pages for Ivi",
         [Q_RIVER] = "When the River Climbs",     [Q_LEDGER] = "Five Hours of Dawn",
         [Q_FEN] = "The Feather Guard",           [Q_RIME] = "Three Little Suns",
-        [Q_SKY] = "Letters from the Night"};
+        [Q_SKY] = "Letters from the Night",      [Q_SIGNALS] = "The Sunstring Trail"};
     return titles[i];
 }
 
@@ -91,6 +91,8 @@ const char *hintFor(const Game *g, int quest) {
         return quest == Q_LEDGER ? ledgerChapter(p)->hint
                                  : "Ride a ferry to the central square and take the south walkway "
                                    "up to Bellwater.";
+    if (quest == Q_SIGNALS && outside(p->area) && p->area != SPINE)
+        return signalChapter(p)->hint;
     if ((quest == Q_RIME || quest == Q_SKY) && outside(p->area)) {
         if (p->area == SPINE)
             return winterChapter(p)->hint;
@@ -243,6 +245,13 @@ bool waypoint(const Game *g, Point *to) {
         return true;
     }
     int id = goal(g)->site;
+    if (id == SIGNAL_TARGET) {
+        const Signal *s = signalAt(p->area);
+        if (!s)
+            return false;
+        *to = onDisk(p) ? s->vane : s->disk;
+        return true;
+    }
     if (id == WILD_TARGET) {
         *to = animalLead(g);
         return true;

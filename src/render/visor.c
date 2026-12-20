@@ -1,7 +1,7 @@
 #include "humanoid.h"
 
-enum { FIST, SLEEVE, RIM };
-enum { SKIN, SHADE, NAIL, CORD, CLOTH, TRIM, METAL, LINING, PIPING, EMBER };
+enum { FIST, SLEEVE, RIM, FINGER, CURL = FINGER + 4 };
+enum { SKIN, SHADE, NAIL, CORD, CLOTH, TRIM, METAL, LINING, PIPING, EMBER, WRIST };
 #include "gloves.h"
 
 // Project the actor's palm goals into the small space between the lens
@@ -21,13 +21,22 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
             (V){a.left.x + .111f + .138f * draw, a.left.y - .036f, a.left.z - .196f - .423f * draw};
         a.bend = .414f * (1 - set) + a.bend;
         a.roll -= .157f * draw;
+        if (p->form == SUNSTRING && p->attacking) {
+            float w = p->plant;
+            a.left.x -= .113f * w;
+            a.left.y -= .137f * w;
+            a.roll += .17f * w;
+            a.right.x += .119f * w;
+            a.right.y -= .009f * w;
+            a.right.z -= .029f * p->tension;
+        }
     } else if (p->weapon == MAUL) {
-        float lift=clamp((a.right.y-1.086f)*1.77f,0,1);
-        a.right=(V){.207f+.653f*(a.right.x-.25f)+dx+.276f*lift,
-                    -.288f+.352f*(a.right.y-1.064f)+dy-.087f*lift,
-                    1.145f+.273f*(a.right.z-.395f)};
-        a.bend=.454f*a.bend-.076f*(1-set)+.126f*lift;
-        a.yaw=.368f*a.yaw+.058f*(1-set)+.287f*lift;
+        float lift = clamp((a.right.y - 1.086f) * 1.77f, 0, 1);
+        a.right = (V){.207f + .653f * (a.right.x - .25f) + dx + .276f * lift,
+                      -.288f + .352f * (a.right.y - 1.064f) + dy - .087f * lift,
+                      1.145f + .273f * (a.right.z - .395f)};
+        a.bend = .454f * a.bend - .076f * (1 - set) + .126f * lift;
+        a.yaw = .368f * a.yaw + .058f * (1 - set) + .287f * lift;
         a.left = addV(a.right, scaleV(shaft(a), -MAUL_SPACING));
     } else if (p->weapon == STAFF) {
         a.right = (V){.356f + .625f * (a.right.x - .432f) + dx,
@@ -55,12 +64,29 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
     return a;
 }
 
-static void hand(Rig *r, const Joint *tool, bool right, bool sword) {
+static void loose(Rig *r, float release) {
+    static const V hinge[] = {
+        {0, .046f, 0}, {0, -.009f, 0}, {.013f, -.044f, 0}, {.027f, -.074f, 0}};
+    for (int i = 0; i < 4; i++) {
+        // The tab slips first, the two short fingers follow the recoil.
+        float t = clamp(release * 1.35f - i * .116f, 0, 1);
+        V base = {.057f, hinge[i].y, .025f};
+        rotateJoint(r->pose + FINGER + i, r->pose + FIST, base, (i - 1.3f) * t * .094f,
+                    (.863f - .079f * i) * t, 0);
+        V curl = addV(hinge[i], (V){-.019f, 0, .037f});
+        rotateJoint(r->pose + CURL + i, r->pose + FINGER + i, curl, 0, (1.124f - .134f * i) * t, 0);
+    }
+    drawModel(r, &archer);
+}
+static void hand(Rig *r, const Joint *tool, bool right, bool sword, float release) {
     int s = right ? 1 : -1;
     Joint *f = r->pose + FIST;
     rotateJoint(f, tool, (V){0}, sword ? PI * .5f : 0, 0, 0);
     f->x = scaleV(f->x, s);
-    drawModel(r, &knuckles);
+    if (release < 0)
+        drawModel(r, &knuckles);
+    else
+        loose(r, release);
 
     // Connect wrist and elbow. Keep the broad end of the sleeve below
     // the screen through the overhead swing and the backhand.
@@ -115,40 +141,49 @@ void firstArms(const Game *g) {
                              s ? s->metal : 0x803f29,
                              s ? s->lining : 0x512831,
                              s ? s->piping : 0xffd37c,
-                             s ? s->fire : 0x87fff3};
+                             s ? s->fire : 0x87fff3,
+                             0xb55430};
     paintRig(&sleeves, palette, COUNT(palette));
     Color sun = gemTint(g->p.sunMark), moon = gemTint(g->p.moonMark);
     if (p.guard) {
         pigment(&sleeves, EMBER, moon);
         Joint *disk = sleeves.pose + RIM;
         sunDisk(disk, &body, &p);
-        hand(&sleeves, disk, false, false);
+        hand(&sleeves, disk, false, false, -1);
     }
     if (p.weapon && !(p.weapon == BOW && p.guard)) {
         Joint tool;
         rotateJoint(&tool, body.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
         tool.pos = p.weapon == BOW ? p.arms.left : p.arms.right;
         pigment(&sleeves, EMBER, p.weapon == BOW ? moon : sun);
-        hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD || p.weapon == MAUL);
+        hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD || p.weapon == MAUL, -1);
         if (p.weapon == MAUL && !p.guard) {
             tool.pos = p.arms.left;
             pigment(&sleeves, EMBER, moon);
-            hand(&sleeves, &tool, false, true);
+            hand(&sleeves, &tool, false, true, -1);
         }
-        if (p.weapon == BOW && p.attacking && p.age >= 2 && p.age < 20) {
+        int contact = forms[p.form].contact;
+        if (p.weapon == BOW && p.attacking && p.age >= 2 && p.age < contact + 8) {
             V fingers = p.arms.right;
             float reach = clamp((7 - p.age) / 5.f, 0, 1);
-            if (p.age >= forms[DRAW_BOW].contact) {
-                GuardPose full = closeGrip(&p, sampleStrike(DRAW_BOW, forms[DRAW_BOW].contact - 1));
-                fingers = full.right;
-                reach = (p.age - forms[DRAW_BOW].contact + 1) / 5.f;
+            float open = reach;
+            if (p.age >= contact) {
+                // Hold the last draw position as the string jumps clear.
+                // Reconstruct the exact tension at release, including a tap.
+                Pose anchor = p;
+                anchor.age = contact - 1;
+                anchor.tension = g->fight.action.tension / (float)STRING_POWER;
+                wield(&anchor);
+                fingers = closeGrip(&anchor, anchor.arms).right;
+                reach = (p.age - contact) / 8.f;
+                open = clamp((p.age - contact + 1) * .302f, 0, 1);
             }
-            fingers.x += reach * .53f;
-            fingers.y -= reach * reach * .35f;
-            fingers.z -= reach * .19f;
-            rootJoint(&tool, fingers, -.458f, .92f);
+            fingers.x += reach * .368f + reach * reach * .209f;
+            fingers.y -= reach * reach * .361f;
+            fingers.z -= reach * .169f;
+            rootJoint(&tool, fingers, -.458f - .39f * open, .92f);
             pigment(&sleeves, EMBER, sun);
-            hand(&sleeves, &tool, true, false);
+            hand(&sleeves, &tool, true, false, open);
         }
     }
 }

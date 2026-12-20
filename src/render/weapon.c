@@ -66,12 +66,34 @@ static void linkLight(V hand, const Pose *p) {
     }
 }
 
-static void broadhead(V tail, V tip) {
-    V delta = addV(tip, scaleV(tail, -1));
-    V root = addV(tail, scaleV(delta, .84f));
-    limb(tail, root, .018f, .014f, 4, 0xffc56a);
-    limb(root, tip, .068f, 0, 4, 0xfff9dc);
-    limb(tail, addV(tail, scaleV(delta, .183f)), .049f, .02f, 4, 0xdd352f);
+// Shared between the nocked arrow and its flight. Keep the drawn broadhead
+// pointed along the actual shaft even when the bow is heavily canted.
+void broadhead(V tail, V tip, float scale, Color plume) {
+    V d = addV(tip, scaleV(tail, -1)), right = {d.z, 0, -d.x};
+    float flat = dist(d.x, d.z);
+    if (flat < .001f)
+        return;
+    right = scaleV(right, scale / flat);
+    V up = {-d.x * d.y / flat, flat, -d.z * d.y / flat};
+    up = scaleV(up, scale / dist(flat, d.y));
+    V root = addV(tail, scaleV(d, .827f)), band = addV(tail, scaleV(d, .776f));
+    limb(tail, root, .0135f * scale, .011f * scale, 5, 0xffcc72);
+    limb(band, root, .018f * scale, .023f * scale, 5, 0x643130);
+    V sharp = addV(root, scaleV(d, .024f));
+    for (int i = -1; i <= 1; i += 2) {
+        V point = addV(root, scaleV(right, .064f * i));
+        for (int j = -1; j <= 1; j += 2) {
+            V ridge = addV(sharp, scaleV(up, .022f * j));
+            tri(point, tip, ridge, i * j > 0 ? 0xffffea : 0x8ec4d7);
+            tri(root, point, ridge, 0x477093);
+        }
+        V end = addV(tail, scaleV(d, .194f));
+        V edge = addV(addV(tail, scaleV(d, .02f)), scaleV(up, .058f * i));
+        V quill = addV(addV(tail, scaleV(d, .146f)), scaleV(up, .026f * i));
+        quad(addV(tail, scaleV(d, .07f)), edge, quill, end, plume);
+        V stripe = addV(edge, scaleV(d, .037f));
+        tri(edge, stripe, addV(tail, scaleV(d, .124f)), 0xffe6ae);
+    }
 }
 static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     Joint *h = r->pose + GRIP;
@@ -80,9 +102,20 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
         h->pos = transform(body->pose + CAPE, (V){0, 1.053f, -.449f});
     } else
         h->pos = grip(body, 0);
+    if (p->fisher) {
+        pigment(r, ASH_GRAIN, 0x106fab);
+        pigment(r, AMBER, 0x27bde7);
+        pigment(r, GILT, 0xffe2a0);
+        pigment(r, ENAMEL, 0x164484);
+        pigment(r, HIDE, 0x153558);
+        pigment(r, GEMSTONE, forged ? 0xffbe29 : 0xe9fffb);
+        pigment(r, SHINE, 0xadfeff);
+        pigment(r, FLETCH, 0x19b9ff);
+        pigment(r, IVORY, 0x88ecff);
+    }
     float draw = p->arms.charge;
     V nock = transform(h, (V){0, .016, -.19});
-    bool pulling = p->attacking && p->age >= 7 && p->age < forms[DRAW_BOW].contact;
+    bool pulling = p->attacking && p->age >= 7 && p->age < forms[p->form].contact;
     if (pulling)
         nock = grip(body, 1);
     for (int k = 0; k < 2; k++) {
@@ -90,14 +123,40 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
         int s = k ? 1 : -1;
         rotateJoint(tip, h, (V){0, s * .391f, .063f}, -s * .26f * draw, 0, 0);
         V knot = transform(tip, (V){0, s * .682f, -.19f});
-        limb(knot, nock, .009f, .009f, 3, 0xfff3cd);
+        float cord = p->firstPerson && p->form == SUNSTRING ? .005f : .009f;
+        limb(knot, nock, cord, cord, 3, 0xfff3cd);
     }
     if (pulling) {
         V at = transform(h, (V){.061, .049, .004});
         V d = addV(at, scaleV(nock, -1));
-        broadhead(nock, addV(nock, scaleV(d, .886f / fmaxf(.16f, dist(d.x, dist(d.y, d.z))))));
+        V arrowTip = addV(nock, scaleV(d, .886f / fmaxf(.16f, dist(d.x, dist(d.y, d.z)))));
+        broadhead(nock, arrowTip, p->firstPerson ? .824f : 1.113f, p->fisher ? 0x2195f7 : 0xdf3b32);
+        if (p->tension > 0) {
+            float pull = p->tension;
+            bool ready = pull >= 1;
+            Color light = ready ? 0x49fcff : 0xffbd42;
+            limb(nock, arrowTip, .004f, (p->firstPerson ? .018f : .037f) * pull, 5, light);
+            // Two bright channels pull in from the tips, past the grip.
+            for (int i = 0; i < 2; i++) {
+                float sign = i ? 1 : -1;
+                V end = transform(r->pose + (i ? TIP_UP : TIP_DOWN), (V){0, sign * .682f, -.19f});
+                V near = addV(nock, scaleV(addV(end, scaleV(nock, -1)), 1 - pull));
+                limb(near, end, p->firstPerson ? .0094f : .017f, .01f, 4, light);
+                V pivot = transform(h, (V){0, sign * .383f, .062f});
+                limb(pivot, end, .031f * pull, .003f, 5, light);
+            }
+            if (ready)
+                for (int i = 0; i < 7; i++) {
+                    float ang = p->elapsed * 6 + i * 2 * PI / 7;
+                    V delta = vector(h, (V){.126f * sinf(ang), .087f * cosf(ang), 0});
+                    tri(arrowTip, addV(arrowTip, delta), addV(arrowTip, scaleV(d, -.137f)),
+                        i % 2 ? 0xf6ffff : 0x65ffff);
+                }
+        }
     }
     drawModel(r, forged ? &rowanBow : &ashBow);
+    if (!p->guard)
+        drawModel(r, p->firstPerson ? &inlay : &roadInlay);
     if (p->firstPerson)
         return;
     Joint *q = r->pose + CASE;
@@ -105,6 +164,8 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     q->pos = transform(body->pose + CAPE, (V){.216f, 1.118f, -.408f});
     shorten(q, 1 - p->fold);
     drawModel(r, &quiver);
+    if (p->fisher && !p->guard)
+        drawModel(r, &crest);
 }
 
 static void staff(Rig *r, const Pose *p, bool forged) {
@@ -280,6 +341,8 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
     else if (p->weapon == BOW && p->fold < 1 && !(p->firstPerson && p->guard))
         bow(&r, body, p, sharp);
     if (p->guard) {
+        if (p->fisher && p->weapon == BOW)
+            plate(&r, sharp);
         Joint *shield = r.pose + BUCKLER;
         sunDisk(shield, body, p);
         if (p->mirror) {

@@ -8,11 +8,19 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.21** connects three parts of Hearthvale with the White Spine and the islands of the Kite Sea. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.22** connects three parts of Hearthvale with the White Spine and the islands of the Kite Sea. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
 [Read the traveler's guide to weapons, controls and upgrades](docs/TRAVELERS_GUIDE.md)
+
+## The Sunstring Trail
+
+Fen remembers three brass birds that spoke in the fog. Take a bow from Talla, then find the gold suns on the west road, among the apple trees and beside the waterfall. Hold **L1 + R2** or **F + C**. When the string turns blue, let go of R2 or C. Each bird remembers a different voice.
+
+![Looking down a fully drawn bow in Windmere](docs/shots/sunstring.png)
+
+[Watch three shots and a visit to Fen](docs/shots/sunstring.mp4) · [Learn the bow controls](docs/TRAVELERS_GUIDE.md#the-sunstring-trail)
 
 ## Letters from the Night
 
@@ -183,7 +191,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.21 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.22 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -216,6 +224,12 @@ ROUTE=visor WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/footwork.py hop --angle 90 --direction 0 --weapon 1 --out build/leap
 python3 tools/tour.py --route snow --out build/snow
 python3 tools/tour.py --route kite --out build/kite
+python3 tools/tour.py --route trail --out build/trail
+python3 tools/footwork.py sight --first --weapon 1 --width 320
+python3 tools/moves.py sight
+ROUTE=trail WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+ROUTE=trail ./build.sh capture
+python3 tools/reel.py trail build/shots.mp4 sunstring,54,108 windstring,54,118 eaststring,46,126
 ROUTE=kite WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 python3 tools/tour.py --route spar --out build/spar
 python3 tools/tour.py --route foundry --out build/foundry

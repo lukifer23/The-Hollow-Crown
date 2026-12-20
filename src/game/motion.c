@@ -87,17 +87,19 @@ int frameOpponent(const Game *g) {
 // a gentle slope correction only while an opponent is ahead of the eye.
 static float sightline(const Game *g, bool snap) {
     const Save *p = &g->p;
-    int id = frameOpponent(g);
+    int id = drawing(g) ? bowTarget(g) : frameOpponent(g);
     if (g->opt.steady || !g->opt.assist)
         return 0;
-    float goal = 0;
-    if (id >= 0 && !p->riding) {
-        const Enemy *e = &g->enemy[id];
-        float dx = e->x - p->x, dz = e->z - p->z, d = fmaxf(.5f, dist(dx, dz));
+    float goal = drawing(g) ? -.116f * clamp(1 - fabsf(g->pitch - .22f) * 3, 0, 1) : 0;
+    const Signal *s = drawing(g) && id < 0 ? signalAim(g) : NULL;
+    if ((id >= 0 || s) && !p->riding) {
+        Point target = s ? s->vane : (Point){g->enemy[id].x, g->enemy[id].z};
+        float dx = target.x - p->x, dz = target.z - p->z, d = fmaxf(.5f, dist(dx, dz));
         float front = (dx * sinf(p->yaw) + dz * cosf(p->yaw)) / d;
-        float weight = clamp((front - .65f) * 3.74f, 0, 1) * clamp((13 - d) * .33f, 0, 1);
-        float delta = surface(p->area, p->x, p->z) + 1.59f - surface(p->area, e->x, e->z) -
-                      targetHeight(encounters[id].kind);
+        float weight =
+            clamp((front - .65f) * 3.74f, 0, 1) * clamp(((drawing(g) ? 27 : 13) - d) * .33f, 0, 1);
+        float delta = surface(p->area, p->x, p->z) + 1.59f - surface(p->area, target.x, target.z) -
+                      (s ? 1.36f : targetHeight(encounters[id].kind));
         // Taper the assistance as the player tilts deliberately away
         // from the default angle, particularly on steep trails.
         float manual = clamp(fabsf(g->pitch - .22f) / .41f, 0, 1);
@@ -113,16 +115,23 @@ void updateCamera(Game *g, bool snap) {
     float s = sinf(p->yaw), c = cosf(p->yaw);
     float baseY = surface(p->area, p->x, p->z) + (p->riding ? 2.05f : 1.45f);
     float focus = baseY + g->y * (g->opt.steady ? .07f : .64f);
+    float aim = drawing(g) ? 1 : 0;
+    if (!snap)
+        aim = view->aim + clamp(aim - view->aim, -.048f, .055f);
+    view->aim = aim;
     if (g->opt.firstPerson) {
         float bias = sightline(g, snap);
         *view = (Camera){.x = p->x,
                          .y = baseY + .14f + g->y,
                          .z = p->z,
                          .bias = bias,
+                         .aim = aim,
                          .pitch = clamp(g->pitch + bias, -.493f, .86f)};
         return;
     }
-    view->bias = 0;
+    view->bias = aim > 0 ? sightline(g, snap) : 0;
+    if (g->opt.steady)
+        aim = 0;
     // Raise the boom a little in close quarters. Small creatures and the
     // markings at their feet otherwise disappear behind the cloak.
     float lift = 0, orbit = 0, rise = 0;
@@ -153,8 +162,11 @@ void updateCamera(Game *g, bool snap) {
         float facing = clamp((x * s + z * c) / fmaxf(1, d), 0, 1);
         lift = fmaxf(lift, 1.56f * clamp((17 - d) * .097f, 0, 1) * facing);
     }
+    lift *= 1 - aim;
+    orbit = orbit * (1 - aim) + .382f * aim;
+    rise = rise * (1 - aim) + .126f * aim;
     view->lift = snap ? lift : view->lift + clamp(lift - view->lift, -.024f, .036f);
-    view->pitch = fminf(.86f, g->pitch + view->lift * .221f);
+    view->pitch = clamp(g->pitch + view->lift * .221f + view->bias * aim, -.49f, .86f);
     view->orbit = snap ? orbit : view->orbit + clamp((orbit - view->orbit) * .129f, -.014f, .022f);
     if (fabsf(view->orbit - orbit) < .0001f)
         view->orbit = orbit;
@@ -162,9 +174,9 @@ void updateCamera(Game *g, bool snap) {
     focus += view->rise;
     // Trace a short boom from the shoulder, letting low objects pass below
     // the lens. Pull in immediately and ease back after clearing the wall.
-    float wanted = p->riding ? 5.85f : 4.45f;
+    float wanted = p->riding ? 5.85f : 4.45f - aim * 1.57f;
     float slope = tanf(view->pitch);
-    float shoulder = .115f + .163f * view->lift;
+    float shoulder = .115f + .163f * view->lift + .248f * aim;
     float oblique = p->yaw - view->orbit;
     s = sinf(oblique);
     c = cosf(oblique);
@@ -262,6 +274,8 @@ void travel(Game *g, Cmd c) {
         g->dashX = magnitude > .1f ? x : -sinf(p->yaw);
         g->dashZ = magnitude > .1f ? z : -cosf(p->yaw);
     }
+    if (drawing(g) && m->queueDodge && g->energy >= rollCost && !g->y)
+        lowerBow(g);
     // Recover into a defensive action as soon as the active frames end.
     if (g->attack && ((c.held & L) || (m->queueDodge && g->energy >= rollCost && !g->y))) {
         const Technique *move = forms + g->fight.action.form;
@@ -318,7 +332,9 @@ void travel(Game *g, Cmd c) {
         g->face = remainderf(g->face + turn, 2 * PI);
     }
     m->turn += .257f * (turn / .32f - m->turn);
-    if (guard && !dodging)
+    if (drawing(g))
+        v *= .37f;
+    else if (guard && !dodging)
         v *= .52f;
     else if (g->attack && !dodging && !g->y)
         v *= g->attackId == MAUL ? .34f : g->attackId == SWORD ? .64f : .48f;

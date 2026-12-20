@@ -81,6 +81,7 @@ enum {
     Q_RIME = 8,
     Q_FEN = 9,
     Q_SKY = 10,
+    Q_SIGNALS = 11,
     QUEST_COUNT
 };
 enum {
@@ -320,7 +321,7 @@ typedef struct {
     float axes[6];
 } PadState;
 typedef struct {
-    float x, y, z, arm, lift, pitch, orbit, rise, bias;
+    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -459,6 +460,27 @@ void populate(Game *g);
 bool hostile(const Game *g, int n);
 // Display only. A fading opponent can never be selected by aim or attacks.
 int frameOpponent(const Game *g);
+bool drawing(const Game *g);
+void lowerBow(Game *g);
+float arrowReach(const Game *g);
+int bowTarget(const Game *g);
+bool drawBow(Game *g, Cmd c);
+enum { SIGNAL_TARGET = -14, KINGFISHER = 7, SIGNALS = 3, REPLY_TICKS = 291 };
+#define DISK_RADIUS 2.15f
+typedef struct {
+    int area, bit;
+    Point disk, vane;
+    const char *reply;
+} Signal;
+extern const Signal signals[SIGNALS];
+const Signal *signalAt(int area);
+const Signal *onDisk(const Save *p);
+const Signal *signalAim(const Game *g);
+bool signalHit(Game *g, const Missile *b);
+const Chapter *signalChapter(const Save *p);
+const Task *signalTask(const Save *p);
+bool validSignals(const Save *p);
+const char *gearName(const Save *p, int weaponId);
 int assistedTarget(const Game *g, int id);
 float targetHeight(int kind);
 void attackStep(Game *g, Cmd c);

@@ -53,14 +53,14 @@ typedef struct {
     float gather, previous, soar, spring;
     int form, age;
     bool attacking, firstPerson, parrying;
-    float fold, recover;
+    float fold, recover, tension;
     int carryForm, carryAge;
     GuardPose arms;
     int weapon, role;
     Point grade;
     const Joint *saddle;
     bool released, clearNote;
-    bool mirror, guard, seated, skating, airborne, display, talking, evading;
+    bool fisher, mirror, guard, seated, skating, airborne, display, talking, evading;
 } Pose;
 
 static inline V grip(const Rig *r, int hand) {

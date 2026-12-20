@@ -180,3 +180,21 @@ def plumage(frame):
     return sky_pixels(frame,(75,182,559,334),lambda r,g,b:b>116 and b>1.6*r and r>1.08*g)
 assert plumage("swift")>plumage("wings")+610, "reward colours absent"
 print("PASS island approaches, rider, fire and flight colours at 320")
+
+# A rushed change to the close bow can put a hand or the string over the
+# plate. Check both views and the persistent feather finish after reload.
+vanes=capture(("windstring","eaststring","bluebow"),width=320,route="build/trail.txt",
+              index="build/trail-points.txt",verify=True)
+def signal_colors(name,box):
+    line=iter(vanes[name].crop(box).tobytes())
+    red=blue=0
+    for r,g,b in zip(line,line,line):
+        red += r>175 and g<101 and b<99
+        blue += b>139 and g>143 and r<105
+    return red,blue
+
+assert signal_colors("windstring",(302,226,326,255))[0]>88, "first person vane hidden"
+assert signal_colors("eaststring",(438,240,467,272))[0]>75, "third person vane hidden"
+assert signal_colors("bluebow",(430,229,464,274))[1]>170, "relit vane missing"
+assert signal_colors("bluebow",(4,248,58,290))[1]>125, "kingfisher feathers missing"
+print("PASS 320-wide aim, field signals and Kingfisher after reload")
