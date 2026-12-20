@@ -219,6 +219,7 @@ static void relic(int kind, float x, float y, float z, bool small) {
 }
 
 void wayside(int i, int j, bool small) {
+    bellWire(i, j, small);
     if (!small)
         cartLine(i, j);
     for (int n = 0; n < NMARKS; ++n) {
@@ -227,6 +228,10 @@ void wayside(int i, int j, bool small) {
         if (blockX(x) != i || blockZ(z) != j)
             continue;
         float y = ground(x, z);
+        if (n >= BELL_CUT) {
+            bellcutSite(n, y, small);
+            continue;
+        }
         switch (m->kind) {
         case SITE_DRYBRIDGE:
         case SITE_FALLS:

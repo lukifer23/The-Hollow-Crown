@@ -136,7 +136,8 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(240, fold, 255)           \
     F(241, bran, 16777216)      \
     F(242, flax, 16777216)      \
-    F(243, midge, 16777216)
+    F(243, midge, 16777216)     \
+    F(244, cutRead, 63)
 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \

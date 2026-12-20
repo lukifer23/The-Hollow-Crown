@@ -68,7 +68,7 @@ void drawJournal(Game *g);
 void surveyPanel(const Game *g);
 bool mapTrail(Game *g,int (*mx)(float),int (*my)(float),bool local);
 void regionMap(Game *g);
-void drawPaper(void);
+void drawPaper(int offset);
 void marksPanel(const Game *g);
 void showAct(const Game *g);
 void paradeHUD(const Game *g);

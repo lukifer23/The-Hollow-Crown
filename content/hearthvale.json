@@ -30,7 +30,11 @@
     ["washed_lane",1.3,[[-150,54],[-171,45],[-199,35],[-222,18],[-222,-8],[-200,-28],[-177,-37],[-150,-33],[-132,-17],[-94,-24]]],
     ["grove_track",1.22,[[-75,-28],[-64,-11],[-68,6],[-52,12]]],
     ["charcoal",1.3,[[147,-40],[163,-62],[178,-87],[159,-106],[137,-122],[113,-113]]],
-    ["ridge_path",1.15,[[141,84],[155,110],[160,140],[140,159],[110,176],[91,150]]]
+    ["ridge_path",1.15,[[141,84],[155,110],[160,140],[140,159],[110,176],[91,150]]],
+    ["salt_run",2.1,[[4,-203],[-3,-222],[-7,-245],[1,-265],[11,-283],[0,-305],[-5,-324],[8,-346],[0,-360],[-6,-374],[-5,-385],[7,-407],[-2,-430],[1,-444]]],
+    ["winch_path",1.48,[[-7,-245],[-22,-241],[-45,-265],[-64,-281],[-75,-305],[-68,-325],[-69,-340],[-79,-355],[-92,-367],[-86,-382],[-63,-390],[-58,-402],[-66,-403]]],
+    ["pipe_road",1.13,[[-58,-402],[-47,-414],[-33,-430],[-12,-434],[-2,-430]]],
+    ["wick_lane",1.67,[[-5,-385],[18,-390],[35,-392],[57,-373],[76,-357],[72,-344],[68,-325],[66,-303],[56,-280],[39,-263],[42,-243],[28,-227],[32,-205],[29,-190]]]
   ],
   "places": [
     [0,"FIRST_STONE","marker",20,-50,0.48,0,"Stone V","Five miles to a place called Osier. Somebody scratched out the name with a key."],
@@ -56,6 +60,12 @@
     [20,"BEELINE","bees",-116,-88,1.34,0,"The honey trail","Hollow reeds carry a soft buzzing. Blunt arrows on their sides point back toward the hives."],
     [21,"CHALK","marker",76,121,0.48,0,"The chalk gate","From here, the switchbacks look like a ladder with a missing rung."],
     [22,"BARLEY","barn",68,-78,4.75,3.33,"The barley barn","Somebody has drawn a crown over the name of each calf."],
-    [23,"GULL_POST","camp",218,17,1.02,1.22,"A ferryman's supper","Two bowls of broth. Two pairs of boots. No boat."]
+    [23,"GULL_POST","camp",218,17,1.02,1.22,"A ferryman's supper","Two bowls of broth. Two pairs of boots. No boat."],
+    [24,"BELL_CUT","capstan",-12,-248,1.71,0,"The Bellcut","The hemp has turned to stone. Beneath it, two deep tracks wind downhill. Something very heavy came this way."],
+    [25,"HIGH_WINCH","winch",-75,-339,3.75,2.45,"The west windlass","An empty drum as high as a house. A copper line dips across the valley and climbs again to three blue panes of glass."],
+    [26,"LAMP_HOUSE","cabin",75,-326,3.7,3.1,"The wick house","Three blue signal panes face the windlass. A child's height is marked on the doorpost. The last mark is on the lintel."],
+    [27,"BELL_RUNNER","runner",2,-374,2.78,5.14,"The great sledge","In the middle of the oak bed is a circle of green dust. You know a dozen bells that would fit inside it."],
+    [28,"SALT_GATE","lock",1,-450,5.92,2.48,"The salt gate","Salt crusts the teeth of a giant key. Far beneath the sealed doors you hear the slow pull of a tide."],
+    [29,"HUSH_CAVE","pipes",-66,-409,3.62,2.3,"The singers' hollow","The pipes have little wooden mouths. Put an ear to one. The wind sounds like someone trying to remember a word."]
   ]
 }

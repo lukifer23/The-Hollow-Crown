@@ -172,8 +172,8 @@ bool renderer(const Game *start) {
     // repeating eight-metre square of close brushwork. No texture arrays.
     meadowP =
         program(vs, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
-                    "uniform sampler2D tex;uniform sampler2D detail;"
-                    "void main(){lowp vec3 c=texture2D(tex,uv*.25+vec2(.375)).rgb*tint.rgb;"
+                    "uniform sampler2D tex;uniform sampler2D detail;uniform vec4 survey;"
+                    "void main(){lowp vec3 c=texture2D(tex,uv*survey.x+survey.yz).rgb*tint.rgb;"
                     "lowp vec3 grit=texture2D(detail,uv*16.).rgb;"
                     "gl_FragColor=vec4(mix(c*(.39+grit*.83),haze.rgb,haze.a),1.);}");
     UseProgram(meadowP);
@@ -195,7 +195,8 @@ bool renderer(const Game *start) {
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    texture(&atlasTex, 352, 352, GL_RGB, valleyPaper);
+    texture(&atlasTex, 352, 528, GL_RGB, valleyPaper);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
@@ -241,9 +242,9 @@ static void flush(GLuint tex, int font) {
     count = 0;
     stats.calls++;
 }
-void drawPaper(void) {
+void drawPaper(int offset) {
     flush(atlas, 1);
-    sprite(28, 61, 352, 352, 0, 0, 1, 1, 0xffffff, 255);
+    sprite(28, 61, 352, 352, 0, offset/528.f, 1, 352.f/528.f, 0xffffff, 255);
     flush(atlasTex, 0);
 }
 void rect(int x, int y, int w, int h, Color c, int a) {

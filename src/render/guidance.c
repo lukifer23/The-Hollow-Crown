@@ -16,7 +16,8 @@ bool mapTrail(Game *g, int (*mx)(float), int (*my)(float), bool local) {
         float d = dist(dx, dy);
         while (next < d) {
             int u = roundf(x + dx * next / d), v = roundf(y + dy * next / d);
-            if (!local || (u >= 41 && u < 361 && v >= 80 && v < 400)) {
+            if (local ? (u >= 41 && u < 361 && v >= 80 && v < 400)
+                      : g->p.area != FIELD || (v >= 65 && v < 409)) {
                 rect(u - 3, v - 3, 6, 6, INK, 200);
                 rect(u - 2, v - 2, 4, 4, GOLD, 245);
             }
@@ -25,7 +26,8 @@ bool mapTrail(Game *g, int (*mx)(float), int (*my)(float), bool local) {
         next -= d;
         a = b;
     }
-    if (!local || (mx(a.x) >= 41 && mx(a.x) < 361 && my(a.z) >= 80 && my(a.z) < 400))
+    if (local ? (mx(a.x) >= 41 && mx(a.x) < 361 && my(a.z) >= 80 && my(a.z) < 400)
+              : g->p.area != FIELD || (my(a.z) >= 65 && my(a.z) < 409))
         rect(mx(a.x) - 4, my(a.z) - 4, 8, 8, GOLD, 255);
     return true;
 }

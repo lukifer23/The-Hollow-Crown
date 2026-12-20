@@ -1,6 +1,15 @@
 #include "game.h"
 
-_Static_assert(NMARKS == 24, "review placesRead save mask");
+_Static_assert(BELL_CUT == 24 && NMARKS - BELL_CUT == 6, "review discovery banks");
+
+bool seenPlace(const Save *p, int id) {
+    if ((unsigned)id >= NMARKS)
+        return false;
+    return id < BELL_CUT ? p->placesRead & (1 << id) : p->cutRead & (1 << (id - BELL_CUT));
+}
+int readCount(const Save *p) {
+    return __builtin_popcount((unsigned)p->placesRead) + __builtin_popcount((unsigned)p->cutRead);
+}
 
 int nearbyPlace(const Game *g) {
     const Save *p = &g->p;
@@ -35,7 +44,7 @@ int markedPlace(const Save *p, int row) {
     if (row <= 0)
         return -1;
     for (int i = 0; i < NMARKS; ++i)
-        if ((p->placesRead & (1 << i)) && !--row)
+        if (seenPlace(p, i) && !--row)
             return i;
     return -1;
 }
@@ -46,8 +55,11 @@ void readPlace(Game *g, int id) {
     g->school.keel = false;
     g->notice = 0;
     g->sound = UI;
-    if (!(g->p.placesRead & (1 << id))) {
-        g->p.placesRead |= 1 << id;
+    if (!seenPlace(&g->p, id)) {
+        if (id < BELL_CUT)
+            g->p.placesRead |= 1 << id;
+        else
+            g->p.cutRead |= 1 << (id - BELL_CUT);
         train(g, EXPLORING, 3);
         gainExperience(&g->p, 3);
         g->save = 1;

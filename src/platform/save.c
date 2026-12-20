@@ -114,7 +114,7 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 27,
+    FORMAT = 28,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     MAX_DATA = DATA PROGRESS(PAIR),
@@ -143,7 +143,8 @@ static bool futureField(uint32_t version, uint32_t tag, uint32_t value) {
                      {24, 235, Q_WINDOW},
                      {25, 236, Q_GARLAND},
                      {26, 239, Q_SHEEP},
-                     {27, 240, Q_SHEEP}};
+                     {27, 240, Q_SHEEP},
+                     {28, 244, QUEST_COUNT}};
     if (version < 23 && tag >= 215 && tag <= 217 && value > 16383)
         return true;
     for (int i = 0; i < COUNT(revisions); ++i)
@@ -244,6 +245,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -2;
         float x = p->x, z = p->z;
         if (version <= 16 && p->area == FIELD && dist(x, z - 25) > 59)
+            return -1;
+        if (version < 28 && p->area == FIELD && dist(x, z - HEART_Z) > HEARTH_RADIUS)
             return -1;
         if (!recoverPosition(p) || !valid(p))
             return -1;

@@ -17,7 +17,7 @@ static inline Point spot(Footmap m, int x, int z) {
 
 // Follow the collision surface, including deck approaches. Look in both
 // directions on steep slopes so going back is possible too.
-static inline bool footLine(int area, Point a, Point b, float radius) {
+static inline bool gradeLine(int area, Point a, Point b, float radius, bool descending) {
     float d = dist(b.x - a.x, b.z - a.z);
     int n = 1 + (int)(d * 5);
     // Scale the rise by sample length, so a long shortcut and a
@@ -33,10 +33,13 @@ static inline bool footLine(int area, Point a, Point b, float radius) {
             return false;
         if (raised) {
             float h = surface(area, x, z);
-            if (fabsf(h - y) > limit)
+            if (h - y > limit || (!descending && y - h > limit))
                 return false;
             y = h;
         }
     }
     return true;
+}
+static inline bool footLine(int area, Point a, Point b, float radius) {
+    return gradeLine(area, a, b, radius, false);
 }

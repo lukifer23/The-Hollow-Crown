@@ -4,6 +4,7 @@
 // A page has four 8 m squares along each side. Even with all edges
 // refined, at most 64 fan triangles and 48 edge splits are needed.
 enum {
+    SHEETS = 2,
     HORIZON_SIDE = COUNTRY_SIDE * 2,
     TILE_SIDE = FIELD_CELL / 8,
     TILES = TILE_SIDE * HORIZON_SIDE,
@@ -17,6 +18,14 @@ enum {
     NORTH = 4,
     WEST = 8
 };
+// The two surveys share a height field, but not a vertex buffer. Keep
+// the largest possible index stream and reuse it for each sheet.
+typedef struct {
+    int left, bottom, side;
+    int tiles, knots, centers, edgePoints, vertices;
+} Sheet;
+extern const Sheet landscape[SHEETS];
+
 typedef struct {
     Bounds bounds;
     uint16_t indices[MAX_INDICES];
@@ -26,6 +35,6 @@ typedef struct {
     uint8_t diagonal[TILE_SIDE * TILE_SIDE], adjacent;
 } GroundPlan;
 
-void horizonVertices(Vertex *data);
-void planGround(GroundPlan *p, const Vertex *data, int col, int row);
-void joinGround(GroundPlan *p, int col, int row, unsigned adjacent);
+void horizonVertices(const Sheet *sheet, Vertex *data);
+void planGround(const Sheet *sheet, GroundPlan *p, const Vertex *data, int col, int row);
+void joinGround(const Sheet *sheet, GroundPlan *p, int col, int row, unsigned adjacent);

@@ -29,6 +29,8 @@ tile_blackroot: .incbin "build/blackroot.bin"
 .balign 4
 .global tile_fields
 tile_fields: .incbin "build/fields.bin"
+.global tile_bellcut
+tile_bellcut: .incbin "build/bellcut.bin"
 .global valleyPaper
 valleyPaper: .incbin "build/chart.bin"
 .global grain

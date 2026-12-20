@@ -3,13 +3,21 @@
 Edit [hearthvale.json](../content/hearthvale.json). Coordinates are metres. X increases east, Z north. Brindlewick has its original origin. Greywater is a line from west to east with a 7 m collision strip, a pool around Osier and a 19 m shelf above the eastern falls. Bridge entries give crossing X. The dry arch east of Gannet Farm crosses the old cut.
 
 * Roads have a unique key, half-width and connected waypoints. Meet another route at an identical waypoint. The compiler checks connectivity back to the village. Lanes guide ground paint and foliage clearance. They do not constrain walking.
-* Places have a permanent number, matching C symbol in hearth.h, model kind, X, Z, half-width, half-depth, title and observation. Depth zero means circular. Width zero leaves a crossing open. Never renumber a published place. Bit n in tag 227 means the traveler investigated place n. Assigning the next bit requires adjusting the bounds and updating migration and reachability checks.
+* Places have a permanent number, matching C symbol in hearth.h, model kind, X, Z, half-width, half-depth, title and observation. Depth zero means circular. Width zero leaves a crossing open. Never renumber a published place. Tag 227 owns the first 24 places. Tag 244 owns the southern six, starting with bit zero for ID 24. Discovery and inspection are separate from quest progress. Keep these IDs stable as new catalogues are added.
 * The survey checks IDs, names, types, positions, bounding sizes, gradients, crossings and links. It emits immutable quantized pages and a C table in build/geography.inc. Each plant has one 4 m owner square. A separate row mask keeps ground detail off roads. Seeded detail stays identical across loads. Keep all generation at build time and compact mesh construction independent of arrival order.
 * A new model needs matching geometry at both distances in wayside.c or roadworks.c. Place animation in countryLife. Keep ordinary ground geometry independent of transient player state. The collision footprint comes from the same table as the visible building. Check both the uphill and downhill approaches.
 
 Check both tree silhouettes from the air and at street height. One close patch has room for 8,000 triangles **including** its middle-distance foliage. Keep distant samples on the shared sheet, with the same heights on both sides of a page. `make check-visibility` compares the same cameras with and without static visibility rejection. Compare tree detail changes separately with the ridge and wedding tours.
 
 Run `./build.sh test` for sign and edge tests, full lane clearance at 20 cm intervals, old profiles, command routes, graphics and cache budgets. To review a change, use `./build.sh desktop && ./build.sh trace` then `python3 tools/tour.py --route longroad --out build/longroad`. The gallery is made by playing the route with the offscreen SDL driver. Use the full-size images to check contact, prompts and legibility. The 352 px journal chart in build/chart.png is painted from the relief, roads, river and village. Neither the authoring files nor a Python installation are required on the handheld.
+
+## The Bellcut
+
+The two entries in [bellcut.py](../tools/bellcut.py) define sheet origins in signed 32 m cells and cell counts per side. Keep C `pageIndex`, the draw sheets, the survey bounds, the atlas and the signed Z offset in agreement. Do not allocate cells for the empty corners alongside the southern road. The height compiler evaluates the same point for adjoining pages. Preserve the two-metre seam at Z −232, even in coarse views.
+
+For `salt_run`, `winch_path`, `pipe_road` and `wick_lane`, put a height in LEVELS for each waypoint and meet the adjacent lane's grade at a fork. Keep each rise below 74 cm per metre. Towers use level foundations. Keep the cable's 24 sections under midpoint ownership in `src/render/bellcut.c`. Check the halo of the anchor cells from the heights and the gate. A near shelf for the camera is as important as clearance for the traveler.
+
+Run `python3 tests/survey.py` and review the `bellcut` route, especially `edgeLook`, `moonGate`, `runner`, `lintel` and `scrollSouth`. In the chart **L1 / R1** resets the selection to show the requested sheet. Browsing a place returns to automatic focus.
 
 ## Brindlewick itineraries
 

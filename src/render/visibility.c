@@ -90,7 +90,7 @@ Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origi
             screenWall(&f, 1, x, h.w, z, h.d, y - .86f, y + h.h - .135f);
             screenWall(&f, 2, z, h.d, x, h.w, y - .86f, y + h.h - .135f);
         }
-    const int halls[] = {BARLEY, SPLIT_MILL, SHAREHOUSE, SUN_REST};
+    const int halls[] = {BARLEY, SPLIT_MILL, SHAREHOUSE, SUN_REST, LAMP_HOUSE};
     for (int k = 0; k < COUNT(halls); k++) {
         const Waymark *m = waymarks + halls[k];
         float x = m->x - origin.x, z = m->z - origin.z;

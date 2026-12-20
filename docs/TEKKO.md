@@ -87,11 +87,15 @@ sh /home/player/hollow-crown-preview/launch.sh pasture
 sh /home/player/hollow-crown-preview/launch.sh hedges
 # 0.51 and later
 sh /home/player/hollow-crown-preview/launch.sh beforebell
+# 0.52 and later
+sh /home/player/hollow-crown-preview/launch.sh bellcut
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
 
-As of 0.48, `launch.sh` accepts any [named route](../tests/routes.txt) present in the verified manifest. It also accepts `verify` for the adventure and `visor` for the first-person variant. Start with score (two records and three phrases) and glide (one saved reply and both wing colors). Check that both return to the menu with the replay verified. 0.49 and 0.50 write format 27. Rollback to 0.48 or older needs the matching older data.
+As of 0.48, `launch.sh` accepts any [named route](../tests/routes.txt) present in the verified manifest. It also accepts `verify` for the adventure and `visor` for the first-person variant. Start with score (two records and three phrases) and glide (one saved reply and both wing colors). Check that both return to the menu with the replay verified. 0.49 through 0.51 write format 27. From 0.52, keep a matching data backup before switching away from the new format 28.
+
+Bellcut in 0.52 runs 9,386 frames. Check the wire and the seam just north of the spool, the view across from the high shelf, the pipe call and the rising tide behind the salt gate. A reload here must keep the four marks. The chart scrolls through both sheets before heading back. Expect 18 XP, six observations, no coins and no bell story progress.
 
 Beforebell in 0.51 runs 3,221 frames. Check the unarmed warning, a save with two lit stones, the first conversation with Orrin after the hatch, the belfry choice and a reload in the cottage. Expect 61 coins and 180 XP. [Comparison with 0.50](VALIDATION.md#physical-051) uses Pasture frames 3,663 through 4,201 inclusive.
 

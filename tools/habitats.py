@@ -4,10 +4,9 @@ from math import hypot, isfinite
 from pathlib import Path
 import sys
 from routines import unique
+from bellcut import boundary, pages, SIZE as STEP
 
 CAPACITY = 14
-SIDE = 16
-STEP = 32
 # 38m of simulation, 7.1m roam radius, a small guard band.
 RANGE = 48
 SPECIES = ("MEADOW_HARE", "FOLD_LAMB", "WIND_FAWN", "SKIMMER",
@@ -28,8 +27,8 @@ def compile_habitats(raw):
             raise ValueError(f"bad habitat {kind} in {area}")
         if not all(type(i) in (float,int) and isfinite(i) for i in (x,z,size)):
             raise ValueError(f"non-numeric habitat {key}")
-        radius,center = (252,24) if area=="FIELD" else (59,25)
-        if not .4 <= size <= 1.25 or hypot(x,z-center)>radius-1:
+        rim = boundary(x,z) if area=="FIELD" else hypot(x,z-25)-59
+        if not .4 <= size <= 1.25 or rim > -1:
             raise ValueError(f"off map or oversized den {key}")
         if any(area==a and hypot(x-u,z-v)<.8 for a,k,u,v,s in dens.values()):
             raise ValueError(f"overlapping den {key}")
@@ -69,17 +68,16 @@ def compile_habitats(raw):
             row.append(str(candidates[selected][0]))
         return "{"+",".join(row)+"}"
 
-    for j in range(-SIDE//2,SIDE//2):
-        for i in range(-SIDE//2,SIDE//2):
-            u,v=i*STEP+STEP/2,24+j*STEP+STEP/2
-            lookups.append(nearby(u,v))
-            spans.append(span([n for n,(_, (a,k,x,z,s)) in enumerate(ordered)
+    for i,j in pages():
+        u,v=i*STEP+STEP/2,24+j*STEP+STEP/2
+        lookups.append(nearby(u,v))
+        spans.append(span([n for n,(_, (a,k,x,z,s)) in enumerate(ordered)
                                if a=="FIELD" and hypot(max(0,abs(x-u)-STEP/2),
                                                        max(0,abs(z-v)-STEP/2))<=RANGE]))
     other = [f"    [{a}]="+span([n for n,(_,v) in enumerate(ordered) if v[0]==a])+","
              for a in AREAS if a!="FIELD"]
     lines = ["// Compiled by tools/habitats.py.",
-             f'_Static_assert(FLOCK_SIZE>={peak} && FIELD_CELL=={STEP} && HEART_Z==24 && COUNTRY_SIDE*2=={SIDE}, "rebake habitats");',
+             f'_Static_assert(FLOCK_SIZE>={peak} && FIELD_CELL=={STEP} && HEART_Z==24 && PAGE_COUNT=={len(spans)}, "rebake habitats");',
              "const Habitat habitat[] = {"]
     for key,(a,k,x,z,s) in ordered:
         lines.append(f"    {{{k},{a},{{{x:.5f}f,{z:.5f}f}},{s:.5f}f,{key}}},")

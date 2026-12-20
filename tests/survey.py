@@ -1,0 +1,46 @@
+"""Reject mixed sheets and impassable southern tracks before baking."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path("tools").resolve()))
+import bellcut
+from region import SOURCE, validate
+
+field = json.loads(SOURCE.read_text())
+validate(field)
+for key, index, value in (
+    ("salt_run", None, "quiet"),
+    ("wick_lane", 1, [-4,-385]),    # rise of five metres in one step
+    ("winch_path", 3, [-140,-280]), # over the lip
+    ("pipe_road", -1, None),         # out of sync with baked grades
+    ("LAMP_HOUSE", 4, -136),        # wrong sheet
+    ("BELL_RUNNER", 0, 34),         # overflow
+    ("BELL_CUT", 0, 24.0),          # not a stable integer
+    ("SALT_GATE", 0, 25),           # duplicate
+):
+    wrong = deepcopy(field)
+    if key.islower():
+        road = next(r for r in wrong["roads"] if r[0] == key)
+        if index is None:
+            road[0] = value
+        elif value is None:
+            road[2].pop(index)
+        else:
+            road[2][index] = value
+    else:
+        place = next(p for p in wrong["places"] if p[1] == key)
+        place[index] = value
+    try:
+        validate(wrong)
+    except ValueError:
+        continue
+    raise AssertionError(key)
+
+pages = list(bellcut.pages())
+assert len(pages) == len(set(pages)) == 320
+assert pages[255] == (7,7) and pages[256] == (-4,-16)
+assert pages[-1] == (3,-9) and (-5,-9) not in pages
+print("PASS both survey sheets, graded lanes and eight invalid edits")

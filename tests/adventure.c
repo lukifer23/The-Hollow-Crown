@@ -536,6 +536,8 @@ int main(int argc, char **argv) {
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
         visitorsWalk();
+    else if (!strcmp(argv[2], "bellcut"))
+        bellcutWalk();
     else if (!strcmp(argv[2], "beforebell"))
         beforeBellWalk();
     else if (!strcmp(argv[2], "hedges"))
@@ -568,6 +570,8 @@ int main(int argc, char **argv) {
         returnWalk(true);
     else if (!strcmp(argv[2], "before_garland") || !strcmp(argv[2], "after_garland"))
         beforeGarland(!strcmp(argv[2], "after_garland"));
+    else if (!strcmp(argv[2], "before_cut") || !strcmp(argv[2], "after_cut"))
+        beforeCut(!strcmp(argv[2], "after_cut"));
     else if (!strcmp(argv[2], "before_wool") || !strcmp(argv[2], "after_wool"))
         beforeWool(!strcmp(argv[2], "after_wool"));
     else if (!strcmp(argv[2], "before_dye") || !strcmp(argv[2], "after_dye"))

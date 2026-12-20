@@ -494,6 +494,7 @@ typedef struct {
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
+    int chartPan; // -1 north, +1 south, 0 follow the selected landmark
     int newOutfit, outfitTimer;
     Save p;
     Settings opt;
@@ -516,6 +517,8 @@ typedef struct {
 } Landmark;
 extern const Landmark landmarks[];
 extern const int nlandmarks;
+bool seenPlace(const Save *p, int id);
+int readCount(const Save *p);
 int nearbyPlace(const Game *g);
 int sharedPlace(const Game *g);
 void readPlace(Game *g,int id);

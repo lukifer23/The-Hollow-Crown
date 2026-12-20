@@ -3,7 +3,8 @@
 // The same inclined upper beam and upright posts as verge.c. Avoid
 // sampling terrain unless the footprint overlaps a run and the top matters.
 bool railBlocks(float x, float z, float r, float h) {
-    if (h > 2.1f || !(fabsf(x) <= HEARTH_RADIUS && fabsf(z - HEART_Z) <= HEARTH_RADIUS))
+    if (h > 2.1f ||
+        !(fabsf(x) <= HEARTH_RADIUS && z >= SOUTH_ORIGIN && z <= HEART_Z + HEARTH_RADIUS))
         return false;
     const Relief *page = reliefAt(blockX(x), blockZ(z));
     if (!page)

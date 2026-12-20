@@ -22,7 +22,7 @@ typedef struct {
     float distance;
 } RidgeLine;
 typedef struct {
-    int count;
+    int count, tiles;
     float start;
     RidgeLine line[RIDGE_LINES];
 } RidgeSector;

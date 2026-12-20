@@ -11,6 +11,18 @@ On the new build, look north along the main street and tip the camera up. A gold
 
 The marker from an existing quest can still point you home. You can switch guidance off in Settings. The original arches still take you to the other regions.
 
+### The Bellcut
+
+From Brindlewick, take the south road. Keep going past South Relay and the wedding tree. When you see a great spool of rope, look up. The copper line over your head runs from one side of the valley to the other.
+
+* **West** takes you up to the windlass. Beyond it a red shelf looks down on the old tracks. If you have the Leafwing, jump east from the shelf and open it over the valley. On foot you can follow the trail over the shoulder of the hill. Listen for a low note where it turns downhill.
+* **Straight ahead** takes you down the middle. Look at the bed of the abandoned sledge from above. What left that green circle? Follow the tracks until you can see a moon between two spires. The salt gate is sealed. You can record it and listen without opening it.
+* **East** climbs into Wickwood. Find the blue panes at the other end of the wire and the little scratches by the door. The woodland trail comes back over the ridge to the wedding road.
+
+Take the turns in either order. There are six places to record with **A**. You can do this before talking to Orrin. The valley map follows the place you're reading. Press **L1** for the north or **R1** for the south. A triangle at the edge means you or your destination are on the other sheet.
+
+![Looking across from the Copper Heights](shots/edgeLook.png)
+
 ### Reading the arches
 
 Look up at the gold rim above the road. **Press A** under the beam to travel. If you keep walking past an arch in Hearthvale, you stay in the valley.

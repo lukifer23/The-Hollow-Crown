@@ -4,23 +4,25 @@
 
 const int nRails = COUNT(rails);
 const int nlanes = COUNT(lanes), nCrossings = COUNT(crossings), nRiver = COUNT(greywater);
-_Static_assert(COUNT(survey) == 4 * COUNTRY_SIDE * COUNTRY_SIDE, "incomplete relief");
+_Static_assert(COUNT(survey) == PAGE_COUNT, "incomplete relief");
 _Static_assert(sizeof(Relief) <= 868, "collision page growth");
 
 const Relief *reliefAt(int i, int j) {
-    if (i < -COUNTRY_SIDE || j < -COUNTRY_SIDE || i >= COUNTRY_SIDE || j >= COUNTRY_SIDE)
-        return NULL;
-    return survey + (j + COUNTRY_SIDE) * (2 * COUNTRY_SIDE) + i + COUNTRY_SIDE;
+    int index = pageIndex(i, j);
+    return index < 0 ? NULL : survey + index;
 }
 
 float fieldSample(int x, int z) {
-    int span = 2 * COUNTRY_SIDE * FIELD_CELL;
+    bool south = z < SOUTH_EDGE;
+    int width = south ? SOUTH_SIDE : 2 * COUNTRY_SIDE;
+    int bottom = south ? SOUTH_ORIGIN : SOUTH_EDGE;
+    int span = width * FIELD_CELL;
     // Integer grid only. Shift before division so that negative coordinates
     // and shared outer corners use the same two-metre sample.
-    int i = (int)clamp(x + span / 2, 0, span), j = (int)clamp(z - HEART_Z + span / 2, 0, span);
+    int i = (int)clamp(x + span / 2, 0, span), j = (int)clamp(z - bottom, 0, span);
     int u = i == span ? i / FIELD_CELL - 1 : i / FIELD_CELL;
     int v = j == span ? j / FIELD_CELL - 1 : j / FIELD_CELL;
-    const Relief *page = &survey[v * 2 * COUNTRY_SIDE + u];
+    const Relief *page = &survey[(south ? NORTH_COUNT : 0) + v * width + u];
     int index = (j - v * FIELD_CELL) / 2 * 17 + (i - u * FIELD_CELL) / 2;
     return page->level[index] / 256.f;
 }
@@ -141,9 +143,9 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
     for (int i = 0; i < NMARKS; i++) {
         const Waymark *m = waymarks + i;
         float dx = fabsf(m->x - x), dz = fabsf(m->z - z);
-        static const float heights[] = {4,  20, 3,  0, 10, 12, 32, 9, 0, 6, 3,
-                                        22, 7,  19, 7, 8,  8,  16, 3, 4, 11};
-        _Static_assert(COUNT(heights) == SITE_BARN + 1, "flight clearance");
+        static const float heights[] = {4,  20, 3, 0, 10, 12, 32, 9,  0, 6,  3, 22, 7,
+                                        19, 7,  8, 8, 16, 3,  4,  11, 4, 14, 5, 36, 12};
+        _Static_assert(COUNT(heights) == SITE_PIPES + 1, "flight clearance");
         if (m->w <= 0 || dx > m->w + r || height > heights[m->kind])
             continue;
         if (m->d ? dz < m->d + r : dist(dx, dz) < m->w + r)
@@ -152,6 +154,8 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
     return false;
 }
 int districtAt(float x, float z) {
+    if (z < -225)
+        return x < -24 ? 8 : x > 25 ? 10 : 9;
     if (dist(x, z - 24) < 58)
         return 0;
     if ((fabsf(z - 27) < 17 && x > 60) || (x > 180 && z > 30))

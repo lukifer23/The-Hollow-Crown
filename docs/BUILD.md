@@ -2,7 +2,7 @@
 
 Run these commands in the project root. See the [preview](../README.md#play-the-development-preview) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
 
-All 39 named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
+All 41 named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
 
 ```sh
 ./build.sh headless      # build the simulation test runner
@@ -10,10 +10,12 @@ All 39 named [controller routes](../tests/routes.txt), the two-part adventure an
 ./build.sh check-routes  # render and verify every packaged command trace
 ./build.sh debug         # build/debug with ASan + UBSan
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
-./build.sh check-visibility  # compare 67 frames to full terrain submission
+./build.sh check-visibility  # compare 89 frames to full terrain submission
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views
 ./build.sh tour          # named scenes and contact sheet in build/tour
+python3 tools/tour.py --route bellcut --out build/bellcut
+ROUTE=bellcut ./build.sh capture
 python3 tools/tour.py --route hedges --out build/hedges
 python3 tools/tour.py --route wedding --out build/wedding
 ROUTE=pasture ./build.sh capture   # The return to Gannet, with time to read

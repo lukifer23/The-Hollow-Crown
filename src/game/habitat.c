@@ -23,11 +23,7 @@ static Animal freshAnimal(int index) {
 static int habitatCell(const Save *p) {
     if (p->area != FIELD)
         return -1;
-    int i = (int)floorf(p->x / FIELD_CELL) + COUNTRY_SIDE;
-    int j = (int)floorf((p->z - HEART_Z) / FIELD_CELL) + COUNTRY_SIDE;
-    if ((unsigned)i >= COUNTRY_SIDE * 2 || (unsigned)j >= COUNTRY_SIDE * 2)
-        return -1;
-    return i + j * 2 * COUNTRY_SIDE;
+    return pageIndex(blockX(p->x), blockZ(p->z));
 }
 
 int closestDen(const Save *p, int kind) {

@@ -62,6 +62,20 @@ Soundscape listenTo(const Game *g) {
                     s.music *= 1-.43f*nearSound(p,waymarks[LONELY_BEECH].x,
                                                 waymarks[LONELY_BEECH].z,22);
             }
+            if (p->z < SOUTH_EDGE) {
+                // A slow wash below the sealed doors. Use game time so
+                // putting the console down cannot advance the tide.
+                const Waymark *gate = waymarks + SALT_GATE, *mouth = waymarks + HUSH_CAVE;
+                float tide = nearSound(p, gate->x, gate->z, 36);
+                s.pipes = nearSound(p, mouth->x, mouth->z, 42);
+                if (tide > 0) {
+                    float wave = .5f + .5f * sinf((p->clock % 480) * (2.f * PI / 480));
+                    s.water += tide * (.21f + .68f * wave * wave);
+                    s.crossing = tide * (.13f + .4f * wave);
+                }
+                s.room += .28f * (tide + s.pipes);
+                s.music *= 1 - .41f * (tide + s.pipes);
+            }
             Courier courier;
             if (courierAt(p, &courier))
                 s.mill += .46f * nearSound(p, courier.position.x, courier.position.z, 14);

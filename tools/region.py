@@ -1,4 +1,5 @@
 """Compile Hearthvale's relief and collision pages. Python standard library only."""
+import bellcut
 import json
 import math
 from pathlib import Path
@@ -6,11 +7,11 @@ import re
 import sys
 from functools import lru_cache
 
-SIZE = 32
-CZ = 24
+SIZE = bellcut.SIZE
+CZ = bellcut.HEART_Z
 KINDS = ("marker", "windmill", "camp", "drybridge", "checkpoint", "mill", "orrery", "cabin",
          "falls", "ruin", "wagon", "tower", "statue", "beech", "kiln", "arch", "shelter",
-         "root", "skiff", "bees", "barn")
+         "root", "skiff", "bees", "barn", "capstan", "winch", "runner", "lock", "pipes")
 SOURCE = Path("content/hearthvale.json")
 
 
@@ -21,9 +22,9 @@ def validate(doc):
 
     check(doc["schema"] == 1 and 0 < doc["seed"] < 2**32, "schema or seed")
     radius = doc["radius"]
-    check(100 < radius <= 2044 and (radius + 4) % SIZE == 0, "radius")
+    check(radius == bellcut.HEARTH_RADIUS, "radius")
     def legal(x, z):
-        return math.hypot(x, z - CZ) < radius - 5
+        return bellcut.boundary(x,z) < -5
 
     river = doc["river"]
     check(river[0][0] < -radius and river[-1][0] > radius, "river length")
@@ -49,6 +50,8 @@ def validate(doc):
             if route & linked:
                 linked.update(route)
     check(all(route & linked for route in roads), "disconnected road")
+    check(bellcut.LEVELS.keys() <= names, "missing graded road")
+    bellcut.grades(doc["roads"])
     # A cart or rider must be able to use the full width of every road.
     # The 25 cm walk has an extra half-step of margin between samples.
     fences = doc["rails"]
@@ -71,11 +74,12 @@ def validate(doc):
                     check(not d and math.hypot(u-a,v-b) >= w+.67, ("fence in building",index,key))
     ids = set()
     for i, name, kind, x, z, w, d, title, line in doc["places"]:
-        check(0 <= i < 31 and i not in ids and name not in names, name)
+        check(type(i) is int and 0 <= i < 30 and i not in ids and name not in names, name)
         ids.add(i)
         names.add(name)
         check(re.fullmatch(r"[A-Z_]+", name) and kind in KINDS, name)
         check(legal(x,z) and 0 <= d < 7 and 0 <= w < 7, name)
+        check((z < bellcut.CUT) == (i >= 24), ("discovery sheet", name))
         check(0 < len(title) <= 28 and 0 < len(line) <= 174 and
               all(" " <= c <= "~" for c in line+title), name)
         for j, other, _, a, b, u, v, *_ in doc["places"]:
@@ -116,6 +120,8 @@ def hash32(n):
 
 def district(x,z):
     """Indices are paint palettes. Never stored as player progression."""
+    if z < -225:
+        return 8 if x < -24 else 10 if x > 25 else 9
     if math.hypot(x,z-24) < 58:
         return 0
     if abs(z-27)<17 and x>60 or x>180 and z>30:
@@ -136,7 +142,7 @@ class Region:
         validate(doc)
         self.doc = doc
         self.radius = doc["radius"]
-        self.side = (self.radius + 4) // SIZE
+        self.graded = bellcut.grades(doc['roads'])
         self.places = sorted(doc["places"])
         # Low clearings along the last part of each Toll House sightline.
         # Keep the same roots in the collision and the far/near scenery.
@@ -161,6 +167,8 @@ class Region:
                    math.hypot(x+166,(z-12)*1.29)-32)
 
     def elevation(self,x,z):
+        if z <= -251:
+            return bellcut.elevation(x,z,0,self.graded)
         s,c=math.sin,math.cos
         # The Meridian is a spur of the northern ridge. The approach from
         # the east has three switchbacks. Its south face looks over town.
@@ -188,14 +196,16 @@ class Region:
         old = max(0,min((abs(x)-15)*.08,1))*(1.5+s(.16*x)+s(.24*z))
         old += max(0,min(1,(z-33)*.09))*(2+.8*s(x*.22)+.6*c(z*.3))
         old = old*max(0,min(1,(abs(z-28)-4)/6)) - 1.2*max(0,min(1,(4-abs(z-28))/2))
-        return mix(old,h,smooth((r-52)/24))
+        h = mix(old,h,smooth((r-52)/24))
+        return bellcut.elevation(x,z,h,self.graded) if z < -206 else h
 
     @lru_cache(maxsize=8192)
     def level(self,x,z):
         y = self.elevation(x,z)
         # Buildings rest on level foundations that meet the surrounding slope.
         for i,key,kind,u,v,w,d,title,line in self.places:
-            if kind not in ("windmill","barn","mill","tower","cabin","orrery","kiln","shelter","ruin","arch"):
+            if kind not in ("windmill","barn","mill","tower","cabin","orrery","kiln","shelter","ruin","arch",
+                            "capstan","winch","runner","lock","pipes"):
                 continue
             distance = max(abs(x-u)-w,abs(z-v)-(d or w))
             if distance < 10:
@@ -203,7 +213,7 @@ class Region:
                 if kind == "mill":
                     blend *= smooth((z-37)/5)
                 y=mix(y,self.elevation(u,v),blend)
-        rim = smooth((math.hypot(x,z-CZ)-self.radius+12)/24)
+        rim = smooth((bellcut.boundary(x,z)+12)/24)
         y += rim*(19+3*math.sin(.17*x+.12*z))
         return round(256*y)
 
@@ -213,9 +223,14 @@ class Region:
         h = hash32(self.doc["seed"] ^ (u*1000003) ^ (v*917513))
         x,z=u+.875+(h%19)/8,v+.875+((h>>5)%19)/8
         region=district(x,z)
-        cover = (.27,.087,.66,.2,.16,.24,.17,.55)[region]
+        cover = (.27,.087,.66,.2,.16,.24,.17,.55,.21,.115,.47)[region]
         cover *= 1+.37*math.sin(x*.26)*math.cos(z*.19)
         if (h>>24) >= cover*256 or (abs(x)<66 and abs(z-CZ)<66):
+            return 0
+        if z < -223 and (abs(x-bellcut.bend(z)) < 10 or
+                         abs(z-(-339+(x+75)*13/150))<4 or
+                         (-66 < x < -20 and abs(z+355)<13) or
+                         (x < -20 and abs(z+362+.39*x)<12)):
             return 0
         if (129<z<173 and abs(x-.27*z)<12) or (169<x<206 and 49<z<74):
             return 0
@@ -228,7 +243,8 @@ class Region:
             if abs(x-a)<w+4.5 and abs(z-b)<(d or w)+4.5:
                 return 0
         types = ((0,1,2,3,4),(5,5,6,3,4),(1,6,7,7,4),(6,7,3,4,4),
-                 (0,1,4,4,4),(0,2,3,6,4),(2,5,8,4,4),(7,11,12,12,4))
+                 (0,1,4,4,4),(0,2,3,6,4),(2,5,8,4,4),(7,11,12,12,4),
+                 (0,4,4,3,4),(4,4,4,4,6),(7,0,7,6,4))
         kind=types[region][(h>>10)%5]
         scale=round(64*(.69+((h>>16)%77)*.01)*(1.16 if region in (2,7) and kind!=4 else 1))
         return round((x-u)*8) | (round((z-v)*8)<<5) | (kind<<10) | (scale<<14)
@@ -284,12 +300,11 @@ class Region:
             refs.extend(values + [0])
         yield "const uint16_t railRefs[] = {" + ",".join(map(str,refs)) + "};"
         yield "static const Relief survey[] = {"
-        for j in range(-self.side,self.side):
-            for i in range(-self.side,self.side):
-                levels,trees,meadow=self.page(i,j)
-                if min(levels)<-32768 or max(levels)>32767:
-                    raise ValueError("terrain height outside fixed range")
-                yield "{{"+",".join(map(str,levels))+"},"+str(offsets.get((i,j),0))+",{"+",".join(map(str,trees))+"},{"+",".join(map(str,meadow))+"}},"
+        for i,j in bellcut.pages():
+            levels,trees,meadow=self.page(i,j)
+            if min(levels)<-32768 or max(levels)>32767:
+                raise ValueError("terrain height outside fixed range")
+            yield "{{"+",".join(map(str,levels))+"},"+str(offsets.get((i,j),0))+",{"+",".join(map(str,trees))+"},{"+",".join(map(str,meadow))+"}},"
         yield "};"
 
 

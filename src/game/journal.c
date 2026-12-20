@@ -612,6 +612,7 @@ void journalInput(Game *g, Cmd c) {
         }
         if (g->p.area==FIELD && (h&Y)) {
             g->peopleChart=!g->peopleChart;
+            g->chartPan=0;
             g->row=g->peopleChart && g->pin>nlandmarks ? residentRow(&g->p,g->pin-nlandmarks-1) : 0;
             return;
         }
@@ -631,11 +632,18 @@ void journalInput(Game *g, Cmd c) {
         }
         if (g->p.area==FIELD && (h & X)) {
             g->regionChart=!g->regionChart;
+            g->chartPan=0;
             g->row=0;
             return;
         }
         if (g->p.area==FIELD && g->regionChart) {
-            int n=1+__builtin_popcount((unsigned)g->p.placesRead);
+            int n=1+readCount(&g->p);
+            if (d) g->chartPan=0;
+            else if (h & (L|R|LEFT|RIGHT)) {
+                g->chartPan=h&(L|LEFT) ? -1 : 1;
+                g->row=0;
+                return;
+            }
             g->row=(g->row+n+d)%n;
             if(h & B) {
                 g->page=BOOK;
@@ -728,6 +736,7 @@ void journalInput(Game *g, Cmd c) {
         if (h & A) {
             g->page = MAP;
             g->peopleChart=false;
+            g->chartPan=0;
             g->regionChart=g->p.area==FIELD && dist(g->p.x,g->p.z-25)>58;
             g->row = g->p.area == KITE_SEA ? g->flight.goal : 0;
         } else if (h & X) {

@@ -21,4 +21,6 @@ compare("ridge", "ledge lookDown overTower overBridge overRoofs southward landfa
 compare("wedding", "mallow southBend wingMap treeArrive sixSprigs livingBeech tellJory".split())
 compare("pasture", ("fieldFork barnLane firstEwe twoBells allAtGannet turnout breakfast "
                    "barleyBarn theClover hillView foldFlags roseWool brushedAtDawn turnoutReload").split())
+compare("bellcut", ("secondSheet saltSpool twinMasts winch edgeLook heights singing moonGate keyGold "
+                    "upstream silentBed lampWall threePanes wickwood northTurn").split())
 compare("hedges", "takeRail aboveRail roseRail reachRail clearRail woodGate bootsRail".split())

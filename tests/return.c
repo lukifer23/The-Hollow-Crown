@@ -344,3 +344,30 @@ void beforeWool(bool after) {
         assert(g.p.skyInk==1 && wingInk(&g.p)==1 && g.p.xp==105);
     }
 }
+
+// Original 0.51 route banks. The longer map adds no discoveries on load.
+void beforeCut(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit=A,.held=A});
+    assert(g.page == PLAY && valid(&g.p) && !g.p.cutRead);
+    if (!after) {
+        assert(writeSave(0,&g.p));
+        return;
+    }
+    const Save *p = &g.p;
+    assert(readCount(p) == __builtin_popcount((unsigned)p->placesRead));
+    assert(!seenPlace(p, BELL_CUT) && !seenPlace(p, -1) && !seenPlace(p, NMARKS));
+    assert(markedPlace(p, readCount(p)+1) < 0);
+    if (p->xp == 1272) {
+        assert(p->gold == 191 && completed(p,Q_SHEEP) && completed(p,Q_GARLAND));
+        assert((finishedStories(p) & 0x1fffff) == 0x1fffff && p->skyInk == 2);
+    } else if (p->xp == 180) {
+        assert(p->gold == 61 && p->puzzle == 3 && p->hp == 69);
+    } else if (p->xp == 38) {
+        assert((p->fold & WOOL_GIFT) && (p->fold & TURNOUT) && !p->gold);
+    } else {
+        assert(p->xp == 49 && p->garland == FAMILY_RING && seenPlace(p, LONELY_BEECH));
+    }
+    checkDirections(&g);
+}

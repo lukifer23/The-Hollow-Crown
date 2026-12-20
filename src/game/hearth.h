@@ -5,7 +5,12 @@ enum {
     FIELD_CELL = 32,
     HEART_Z = 24,
     HEARTH_RADIUS = 252,
-    COUNTRY_SIDE = (HEARTH_RADIUS + 4) / FIELD_CELL
+    COUNTRY_SIDE = (HEARTH_RADIUS + 4) / FIELD_CELL,
+    SOUTH_SIDE = 8,
+    SOUTH_EDGE = HEART_Z - COUNTRY_SIDE * FIELD_CELL,
+    SOUTH_ORIGIN = SOUTH_EDGE - SOUTH_SIDE * FIELD_CELL,
+    NORTH_COUNT = 4 * COUNTRY_SIDE * COUNTRY_SIDE,
+    PAGE_COUNT = NORTH_COUNT + SOUTH_SIDE * SOUTH_SIDE
 };
 enum {
     FIRST_STONE = 0,
@@ -32,6 +37,12 @@ enum {
     CHALK = 21,
     BARLEY = 22,
     GULL_POST = 23,
+    BELL_CUT = 24,
+    HIGH_WINCH = 25,
+    LAMP_HOUSE = 26,
+    BELL_RUNNER = 27,
+    SALT_GATE = 28,
+    HUSH_CAVE = 29,
     NMARKS
 };
 enum {
@@ -55,7 +66,12 @@ enum {
     SITE_ROOT,
     SITE_SKIFF,
     SITE_BEES,
-    SITE_BARN
+    SITE_BARN,
+    SITE_CAPSTAN,
+    SITE_WINCH,
+    SITE_RUNNER,
+    SITE_LOCK,
+    SITE_PIPES
 };
 typedef struct {
     int kind;
@@ -113,6 +129,21 @@ static inline int blockZ(float z) {
 static inline bool villageBlock(int i, int j) {
     return i >= -2 && i < 2 && j >= -2 && j < 2;
 }
+// Pages are in sheet order (tools/bellcut.py). World coordinates survive
+// eviction and save/load. No padding pages beside the narrower sheet.
+static inline int pageIndex(int i, int j) {
+    if (i >= -COUNTRY_SIDE && i < COUNTRY_SIDE && j >= -COUNTRY_SIDE && j < COUNTRY_SIDE)
+        return (j + COUNTRY_SIDE) * (2 * COUNTRY_SIDE) + i + COUNTRY_SIDE;
+    if (i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2 && j >= -COUNTRY_SIDE - SOUTH_SIDE &&
+        j < -COUNTRY_SIDE)
+        return NORTH_COUNT + (j + COUNTRY_SIDE + SOUTH_SIDE) * SOUTH_SIDE + i + SOUTH_SIDE / 2;
+    return -1;
+}
 static inline bool inCountry(float x, float z, float margin) {
-    return isfinite(x) && isfinite(z) && dist(x, z - HEART_Z) <= HEARTH_RADIUS - margin;
+    if (!isfinite(x) || !isfinite(z))
+        return false;
+    if (dist(x, z - HEART_Z) <= HEARTH_RADIUS - margin)
+        return true;
+    return z < -106 && (dist(x, z - clamp(z, -335, -178)) <= 72 - margin ||
+                        dist(x, (z + 352) * .944f) <= 118 - margin);
 }

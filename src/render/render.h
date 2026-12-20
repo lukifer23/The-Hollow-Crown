@@ -115,6 +115,8 @@ void terrain(int area, int x, int z, bool middle);
 void villageCell(int x, int z);
 void middleTree(Tree t, bool village);
 void wayside(int i,int j,bool small);
+void bellcutSite(int id,float y,bool small);
+void bellWire(int i,int j,bool small);
 float eaveHeight(int kind);
 void roadworks(const Waymark *m,float y,bool small);
 void windMachines(const Game *g);

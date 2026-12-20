@@ -195,6 +195,10 @@ static void eaves(const Waymark *m, float y, bool small) {
          shelter = m->kind == SITE_SHELTER;
     Color wall = barn ? 0xb44832 : mill ? 0xc3a181 : shelter ? 0x874b3f : 0xd49152;
     Color roof = barn ? 0x734348 : mill ? 0x455775 : shelter ? 0x387880 : 0x245858;
+    if (m == waymarks+LAMP_HOUSE) {
+        roof=0x296493;
+        wall=0xca8663;
+    }
     float h = eaveHeight(m->kind);
     float top = y + h, peak = top + (mill ? 3.57f : shelter ? 2.11f : 3.1f);
     box3(x, y - 1.85f, z, w, h + 1.85f, d, wall);

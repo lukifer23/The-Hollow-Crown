@@ -1,7 +1,8 @@
 """Regional pigment map, baked shade and a tile of brush strokes for close views."""
 from pathlib import Path
 from random import Random
-from math import hypot
+from math import hypot, sin
+import bellcut
 
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -11,16 +12,19 @@ from mipmaps import bake
 out = Path("build")
 world = load()
 r = Random(world.doc["seed"])
+south = Random(world.doc["seed"] ^ 0xb311)
 scale = 2
 width = 1024
 radius = world.radius + 4
 assert radius * 2 * scale == width
-colors = ("#7da456","#c0a94c","#417858","#6f994a","#749554","#83994c","#548b71","#286667")
-accents = ("#b4cc60","#ffcb5b","#548b49","#81b061","#81915c","#b08749","#63a76a","#32837a")
+colors = ("#7da456","#c0a94c","#417858","#6f994a","#749554","#83994c","#548b71","#286667",
+          "#ac6551","#c39472","#407a74")
+accents = ("#b4cc60","#ffcb5b","#548b49","#81b061","#81915c","#b08749","#63a76a","#32837a",
+           "#dd8e4c","#efc786","#307263")
 
 
 def uv(x,z):
-    return round((x+radius)*scale),round((z-CZ+radius)*scale)
+    return round((x+radius)*scale),width//2+round((z-CZ+radius)*scale)
 
 
 def oval(x,z,w,h):
@@ -34,9 +38,11 @@ def line(points,radius,color):
         pen.ellipse(oval(x,z,radius,radius),color)
 
 
-im=Image.new("RGB",(width,width))
+# One continuous painting through the cut, then two power-of-two crops.
+# Keep random brush strokes in their own stream per survey.
+im=Image.new("RGB",(width,width*3//2))
 pen=ImageDraw.Draw(im)
-for v in range(-radius+CZ,radius+CZ,4):
+for v in range(-2*radius+CZ,radius+CZ,4):
     for u in range(-radius,radius,4):
         k=district(u,v)
         pen.rectangle((uv(u,v),uv(u+4,v+4)),colors[k])
@@ -46,6 +52,11 @@ for i in range(7300):
     k=district(x,z)
     pen.ellipse(oval(x,z,r.uniform(2,11),r.uniform(2,12)),
                 r.choice((accents[k]+"74","#25555533","#f9c57826")))
+for i in range(2030):
+    x,z=south.uniform(-138,138),south.uniform(-488,-229)
+    k=district(x,z)
+    pen.ellipse(oval(x,z,south.uniform(2,9),south.uniform(1,10)),
+                south.choice((accents[k]+"74","#6b374843","#f3d76b30")))
 im=im.filter(ImageFilter.GaussianBlur(8.5))
 pen=ImageDraw.Draw(im,"RGBA")
 # Fields are strips, with a strip of fallow ground between plantings.
@@ -60,39 +71,68 @@ river=world.doc["river"]
 for w,c in [(8.5,"#49987878"),(6,"#c8b467ae"),(4.1,"#53877adc"),(3,"#477f86")]:
     line(river,w,c)
     pen.ellipse(oval(-166,12,28+w,(28+w)/1.29),c)
+# Ribbons of salt, exposed rock strata and drifts of sand beneath the
+# old runners. Long broken lines follow changes in elevation.
+for d in (-1,1):
+    for strand in range(14):
+        offset = 13+south.random()*39
+        points = [(bellcut.bend(z)+d*(offset+3*sin(z*.124+strand*.33)),z)
+                  for z in range(-448,-236,3)]
+        line(points,south.uniform(.38,1.4),south.choice(("#f0966032","#6e434933","#ffdf8e22")))
+cut=[(bellcut.bend(z),z) for z in range(-452,-235,2)]
+for w,c in ((10.7,"#79545561"),(8.7,"#fde3a731"),(7.4,"#eed4ac80"),(4.9,"#fad8b242")):
+    line(cut,w,c)
+for k in range(1770):
+    z=south.uniform(-452,-244)
+    x=bellcut.bend(z)+south.uniform(-10,10)
+    line([(x,z),(x+.56,z+south.uniform(.2,2.17))],.28,
+         south.choice(("#fff9e5ba","#a5868159","#dea15f5f")))
 for key,w,points in world.doc["roads"]:
+    random = south if key in bellcut.LEVELS else r
     for m,c in ((1.51,"#7866364b"),(1.16,"#aa874fff"),(.82,"#d9aa6fff"),(.50,"#e7bf87bd")):
         line(points,w*m,c)
     for (x,z),(a,b) in zip(points,points[1:]):
         for k in range(round(hypot(a-x,b-z)*1.35)):
-            u=r.random()
-            q=x+(a-x)*u+r.uniform(-w,w)
-            t=z+(b-z)*u+r.uniform(-w,w)
-            pen.ellipse(oval(q,t,r.uniform(.1,.48),r.uniform(.12,.4)),r.choice(("#ffdf8e61","#8155325f")))
+            u=random.random()
+            q=x+(a-x)*u+random.uniform(-w,w)
+            t=z+(b-z)*u+random.uniform(-w,w)
+            pen.ellipse(oval(q,t,random.uniform(.1,.48),random.uniform(.12,.4)),random.choice(("#ffdf8e61","#8155325f")))
+    if key == "salt_run":
+        for d in (-1,1):
+            chain=[(x+d*.96,z) for x,z in points[2:]]
+            line(chain,.29,"#84514a9b")
+            line([(x+.5,z) for x,z in chain],.27,"#fff4cca7")
+for i in range(12900):
+    x,z=south.uniform(-136,136),south.uniform(-488,-232)
+    pen.ellipse(oval(x,z,south.uniform(.16,.8),south.uniform(.1,.45)),
+                south.choice(("#fff7bc31","#71352327","#1b40532b")))
 for i in range(50000):
     x,z=r.uniform(-radius,radius),r.uniform(-radius+CZ,radius+CZ)
     pen.ellipse(oval(x,z,r.uniform(.16,.8),r.uniform(.1,.45)),r.choice(("#fff38a27","#2d603422","#30354a15")))
 shadow=Image.new("L",im.size)
 d=ImageDraw.Draw(shadow)
-for j in range(-world.side,world.side):
-    for i in range(-world.side,world.side):
-        for v in range(8):
-            for u in range(8):
-                x,z=SIZE*i+4*u,CZ+SIZE*j+4*v
-                n=world.plant(x,z)
-                if not n:
-                    continue
-                x+=(n&31)/8
-                z+=(n>>5&31)/8
-                h=(n>>14)/64
-                if n>>10&15 == 4:
-                    h*=.53
-                d.ellipse(oval(x+.76*h,z-.65*h,1.98*h,2.15*h),106)
-                d.ellipse(oval(x,z,.88*h,.83*h),181)
+for i,j in bellcut.pages():
+    for v in range(8):
+        for u in range(8):
+            x,z=SIZE*i+4*u,CZ+SIZE*j+4*v
+            n=world.plant(x,z)
+            if not n:
+                continue
+            x+=(n&31)/8
+            z+=(n>>5&31)/8
+            h=(n>>14)/64
+            if n>>10&15 == 4:
+                h*=.53
+            d.ellipse(oval(x+.76*h,z-.65*h,1.98*h,2.15*h),106)
+            d.ellipse(oval(x,z,.88*h,.83*h),181)
 for _,name,kind,x,z,w,h,*_ in world.places:
     if w:
         d.ellipse(oval(x+.54*w,z-.5*w,w*1.6,(h or w)*1.61),137)
 im=Image.composite(Image.new("RGB",im.size,"#182945"),im,shadow.filter(ImageFilter.GaussianBlur(2.06)))
+cut=im.crop((width//4,0,3*width//4,width//2))
+cut.save(out/"bellcut.png")
+bake(out/"bellcut.bin",cut)
+im=im.crop((0,width//2,width,3*width//2))
 # Blend both bakes against the same road and grass colours over the final
 # 10 metres. Edge texels of the detailed 128 m center sample the outer atlas.
 core=Image.open(out/"village.png").convert("RGB")

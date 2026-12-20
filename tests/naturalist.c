@@ -100,9 +100,12 @@ static int findAnimal(const Game *g, int den) {
 static void seamChecks(void) {
     Game walk = {.p = {.hp = 100, .area = FIELD}};
     placeWildlife(&walk);
-    int maximum = 0;
-    for (int j = -8; j < 8; j++)
-        for (int i = -8; i < 8; i++) {
+    int maximum = 0, pages = 0;
+    for (int j = -COUNTRY_SIDE-SOUTH_SIDE; j < COUNTRY_SIDE; j++)
+        for (int i = -COUNTRY_SIDE; i < COUNTRY_SIDE; i++) {
+            if (!reliefAt(i, j))
+                continue;
+            pages++;
             walk.p.x = FIELD_CELL * i;
             walk.p.z = HEART_Z + FIELD_CELL * j;
             surveyDens(&walk);
@@ -167,9 +170,10 @@ static void seamChecks(void) {
                        a->seed == 0x4182);
             }
     }
-    printf("PASS 256 habitat windows, 16128 route lookups, seam transfers, maximum %d of %d "
+    assert(pages == PAGE_COUNT);
+    printf("PASS %d habitat windows, %d route lookups, seam transfers, maximum %d of %d "
            "residents\n",
-           maximum, FLOCK_SIZE);
+           pages, pages*KINDS*9, maximum, FLOCK_SIZE);
 }
 
 static void roamChecks(void) {

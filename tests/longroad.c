@@ -45,9 +45,9 @@ void inspectMark(int id, const char *frame) {
         abort();
     }
     int xp = g.p.xp;
-    bool newPlace = !(g.p.placesRead & (1 << id));
+    bool newPlace = !seenPlace(&g.p, id);
     press(A);
-    assert(g.page == WAYSIDE && g.inspected == id && (g.p.placesRead & (1 << id)));
+    assert(g.page == WAYSIDE && g.inspected == id && seenPlace(&g.p, id));
     assert(g.p.xp == xp + 3 * newPlace);
     if (frame) {
         mark(frame);

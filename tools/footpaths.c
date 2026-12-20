@@ -27,7 +27,18 @@ static void build(int area, Footmap m) {
     for (int z = 0; z < height; z++)
         for (int x = 0; x < width; x++) {
             Point a = spot(m, x, z);
-            ok[z * width + x] = !solid(area, a.x, a.z, radius);
+            bool safe = !solid(area, a.x, a.z, radius);
+            // Leave room to round a bend. One-metre zigzags along a
+            // contour can pass the centre-line test on a near-vertical wall.
+            if (safe && area == FIELD && a.z < SOUTH_EDGE + FIELD_CELL) {
+                float y = surface(area, a.x, a.z);
+                for (int d = 0; d < 8 && safe; d++) {
+                    float r = (d & 1) ? .354f : .5f;
+                    float h = surface(area, a.x + stepX[d] * r, a.z + stepZ[d] * r);
+                    safe = fabsf(h - y) <= .735f;
+                }
+            }
+            ok[z * width + x] = safe;
         }
     for (int z = 0; z < height; z++)
         for (int x = 0; x < width; x++) {
@@ -45,6 +56,34 @@ static void build(int area, Footmap m) {
                 }
             }
         }
+    // The flat tops of crags can contain a few reversible steps but no
+    // return edge to the road network. They are fine to land on, never to
+    // aim for as a through route. Keep only the component of Brindlewick.
+    if (area == FIELD) {
+        int *queue = malloc(bytes * sizeof *queue);
+        int start = -m.x + (-27 - m.z) * width;
+        if (!queue || !edge[start])
+            exit(1);
+        ok[start] = 2;
+        queue[0] = start;
+        int n = 1;
+        for (int i = 0; i < n; ++i) {
+            int a = queue[i];
+            for (int d = 0; d < 8; ++d) {
+                if (!(edge[a] & (1 << d)))
+                    continue;
+                int b = a + stepX[d] + stepZ[d] * width;
+                if (ok[b] != 2) {
+                    ok[b] = 2;
+                    queue[n++] = b;
+                }
+            }
+        }
+        for (size_t k = 0; k < bytes; ++k)
+            if (ok[k] != 2)
+                edge[k] = 0;
+        free(queue);
+    }
     printf("static const uint16_t pages%d[]={\n", area);
     for (int j = 0; j < height; j += PATH_SIDE) {
         for (int i = 0; i < width; i += PATH_SIDE) {
@@ -70,6 +109,10 @@ int main(void) {
         int scale = outside(a) ? 1 : 2;
         int w = scale * (int)places[a].width, h = scale * (int)places[a].depth;
         int center = a == FIELD ? HEART_Z : outside(a) ? 25 : 0;
+        if (a == FIELD) {
+            center -= SOUTH_SIDE * FIELD_CELL / 2;
+            h += SOUTH_SIDE * FIELD_CELL / 2;
+        }
         maps[a] = (Footmap){-w,
                             center - h,
                             (2 * w + PATH_SIDE - 1) / PATH_SIDE,

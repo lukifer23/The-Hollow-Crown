@@ -3,22 +3,32 @@
 // Both terrain meshes follow these grid lines. Along any 8 m interval
 // each one is piecewise linear through a subset of the same five samples,
 // so even the coarsest diagonal cannot fall below this minimum.
-static float floorLine[2][TILES + 1][TILES];
-enum { GRID_HALF = COUNTRY_SIDE * FIELD_CELL };
+enum { CUT_TILES = SOUTH_SIDE * TILE_SIDE };
+static float floorLine[2][(TILES + 1) * TILES + (CUT_TILES + 1) * CUT_TILES];
+
+static float *line(int sheet, int axis, int k) {
+    int first = sheet ? (TILES + 1) * TILES : 0;
+    return floorLine[axis] + first + k * landscape[sheet].tiles;
+}
 
 void buildRidges(void) {
-    for (int axis = 0; axis < 2; axis++) {
-        for (int k = 0; k <= TILES; k++) {
-            int fixed = k * 8 - GRID_HALF;
-            for (int i = 0; i < TILES; i++) {
-                float low = 1e5f;
-                for (int j = 0; j <= 8; j += 2) {
-                    int t = i * 8 + j - GRID_HALF;
-                    float y = ground(axis ? fixed : t, HEART_Z + (axis ? t : fixed));
-                    if (y < low)
-                        low = y;
+    for (int sheet = 0; sheet < SHEETS; ++sheet) {
+        const Sheet *map = landscape + sheet;
+        for (int axis = 0; axis < 2; axis++) {
+            for (int k = 0; k <= map->tiles; k++) {
+                int fixed = k * 8;
+                float *section = line(sheet, axis, k);
+                for (int i = 0; i < map->tiles; i++) {
+                    float low = 1e5f;
+                    for (int j = 0; j <= 8; j += 2) {
+                        int t = i * 8 + j;
+                        float y = ground(map->left * FIELD_CELL + (axis ? fixed : t),
+                                         map->bottom * FIELD_CELL + HEART_Z + (axis ? t : fixed));
+                        if (y < low)
+                            low = y;
+                    }
+                    section[i] = low;
                 }
-                floorLine[axis][k][i] = low;
             }
         }
     }
@@ -32,19 +42,25 @@ void frameRidges(Frustum *f) {
         f->sector[k].count = 0;
     if (!inCountry(e.x, e.z, 1) || e.y < ground(e.x, e.z) + 1)
         return;
-    float bin[] = {(e.z - HEART_Z + GRID_HALF) * .125f, (e.x + GRID_HALF) * .125f};
+    // A proof is local to one sheet. Never extend a screening line over
+    // the open space beside the narrower one, even when viewing the join.
+    int sheet = e.z < SOUTH_EDGE;
+    const Sheet *map = landscape + sheet;
+    float bin[] = {(e.z - HEART_Z - map->bottom * FIELD_CELL) * .125f,
+                   (e.x - map->left * FIELD_CELL) * .125f};
     const uint8_t offsets[RIDGE_LINES] = {2, 3, 5, 8, 12, 18};
     for (int i = 0; i < 4; i++) {
         RidgeSector *s = f->sector + i;
         int axis = i / 2, sign = i & 1 ? -1 : 1;
         float origin = bin[axis];
         s->start = bin[!axis];
+        s->tiles = map->tiles;
         int base = sign > 0 ? floorf(origin) : ceilf(origin);
         for (int n = 0; n < RIDGE_LINES; n++) {
             int k = base + sign * offsets[n];
-            if (k < 0 || k > TILES)
+            if (k < 0 || k > map->tiles)
                 break;
-            s->line[s->count++] = (RidgeLine){floorLine[axis][k], (k - origin) * sign * 8};
+            s->line[s->count++] = (RidgeLine){line(sheet, axis, k), (k - origin) * sign * 8};
         }
     }
 }
@@ -71,7 +87,7 @@ bool behindRidge(const Frustum *f, const Bounds *b) {
         if (d + 2 + .0005f * d * d >= near)
             break;
         float l = s->start + left * d - .01f, h = s->start + right * d + .01f;
-        if (l < 0 || h >= TILES)
+        if (l < 0 || h >= s->tiles)
             continue;
         float y = f->eye.y + up * d + .35f;
         int k = l, end = h;

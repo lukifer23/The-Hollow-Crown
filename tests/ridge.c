@@ -10,7 +10,8 @@ void resumeTrip(void) {
     press(A);
     assert(g.page == PLAY && g.p.area == expected.area && valid(&g.p));
     assert(g.p.x == expected.x && g.p.z == expected.z && g.p.riding == expected.riding);
-    assert(g.p.placesRead == expected.placesRead && g.p.flags == expected.flags &&
+    assert(g.p.placesRead == expected.placesRead && g.p.cutRead == expected.cutRead &&
+           g.p.flags == expected.flags &&
            g.p.weapon == expected.weapon && g.p.secondFire == expected.secondFire);
     assert(!g.y && !g.gait.gliding && !g.gait.over && !g.gait.diving);
 }

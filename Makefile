@@ -3,11 +3,11 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
-ART := $(TYPE) build/cirrus.bin build/gloam.bin build/postcards.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin build/fields.bin build/grain.bin build/chart.bin $(COUNTRY_MAPS)
+ART := $(TYPE) build/cirrus.bin build/gloam.bin build/postcards.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin build/fields.bin build/bellcut.bin build/grain.bin build/chart.bin $(COUNTRY_MAPS)
 SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
 SDL_LIBS = $(shell pkg-config --libs sdl2)
 ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
@@ -45,7 +45,7 @@ build/procession.inc: tools/procession.py tools/routines.py content/procession.j
 	@mkdir -p build
 	python3 tools/procession.py $@
 build/native/src/game/procession.o build/cross/src/game/procession.o build/san/src/game/procession.o: build/procession.inc
-build/habitats.inc: tools/habitats.py tools/routines.py content/habitats.json
+build/habitats.inc: tools/habitats.py tools/bellcut.py tools/routines.py content/habitats.json
 	@mkdir -p build
 	python3 tools/habitats.py $@
 build/native/src/game/habitat.o build/cross/src/game/habitat.o build/san/src/game/habitat.o: build/habitats.inc
@@ -65,7 +65,7 @@ build/routines.inc: tools/routines.py content/brindlewick.json
 	@mkdir -p build
 	python3 tools/routines.py $@
 build/native/src/game/routines.o build/cross/src/game/routines.o build/san/src/game/routines.o: build/routines.inc
-build/geography.inc: tools/region.py content/hearthvale.json
+build/geography.inc: tools/region.py tools/bellcut.py content/hearthvale.json
 	@mkdir -p build
 	python3 tools/region.py $@
 build/native/src/game/region.o build/san/src/game/region.o build/cross/src/game/region.o: build/geography.inc
@@ -88,9 +88,9 @@ build/survey.txt $(patsubst build/%.bin,build/survey-%.txt,$(COUNTRY_MAPS)): bui
 	$(call update_if_changed,$< $(patsubst build/survey-%.txt,%,$(filter build/survey-%.txt,$@)))
 build/village.png: tools/paint.py build/survey.txt
 	python3 tools/paint.py
-build/chart.bin: tools/atlas.py build/fields.bin
+build/chart.bin: tools/atlas.py build/fields.bin build/bellcut.bin
 	python3 tools/atlas.py
-build/valley.bin build/fields.bin build/grain.bin &: tools/fields.py tools/mipmaps.py tools/region.py content/hearthvale.json build/village.png
+build/valley.bin build/fields.bin build/bellcut.bin build/grain.bin &: tools/fields.py tools/mipmaps.py tools/region.py tools/bellcut.py content/hearthvale.json build/village.png
 	python3 tools/fields.py
 $(COUNTRY_MAPS): build/%.bin: tools/countryside.py tools/mipmaps.py build/survey-%.txt
 	python3 tools/countryside.py $* build/survey-$*.txt
@@ -194,6 +194,7 @@ music: build/soundcheck
 test: build/soundcheck build/soundcheck-san trace desktop build/failures build/pad build/sanitize build/poses
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tests/rails.py
+	python3 tests/survey.py
 	python3 tests/routines.py
 	python3 tests/habitats.py
 	python3 tests/osier.py

@@ -6,13 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.51 · The Clock Remembers**
+**Preview 0.52 · The Bellcut**
 
-You can reach the watchtower before you meet a single villager. Try the east door first, follow the beam and listen at the well. When you reach the clock, each stone remembers your note. You can go home for help and come back to finish the song.
+Follow the road past the wedding tree. Beyond the last bend a copper wire stretches across the sky. You can walk the high road to the windlass, search the woods for the house at the other end, or follow two deep grooves in the salt all the way south. Listen at the gate.
 
-![The last note in Cradle Hall](docs/shots/clockWarn.png)
+![The moon over the sealed salt gate](docs/shots/moonGate.png)
 
-[The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#051--the-clock-remembers)
+[The Bellcut](docs/TRAVELERS_GUIDE.md#the-bellcut) · [The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#052--the-bellcut)
 
 ## Play the development preview
 
@@ -47,7 +47,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.51 writes format 27 and loads earlier profiles through format 26. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.52 writes format 28 and loads earlier profiles through format 27. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -62,15 +62,15 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/valley.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
-Hearthvale spans 504 m. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 504 m east to west and 753 m north to south at its widest points. There are 30 places to record and just over 4 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
-./build.sh check-routes       # Run 42 controller traces and verify saves
+./build.sh check-routes       # Run 43 controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
-ROUTE=hedges WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
+ROUTE=bellcut WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required
 ```
 

@@ -103,12 +103,13 @@ static int route(Search *s, Footmap m, int x, int z, int u, int v) {
 static float gap(Point a, Point b) {
     return dist(a.x - b.x, a.z - b.z);
 }
-static bool anchor(const Game *g, Point point, Point other, bool start, int *u, int *v) {
+static bool joinPath(const Game *g, Point point, Point other, bool start, int *u, int *v,
+                     bool downhill) {
     const Save *p = &g->p;
     Footmap m = maps[p->area];
     int x = roundf(point.x * m.scale) - m.x, z = roundf(point.z * m.scale) - m.z;
     float best = 1e5f;
-    int limit = (start ? 4 : p->area == FIELD ? 7 : 3) * m.scale;
+    int limit = (downhill ? 20 : start ? 4 : p->area == FIELD ? 7 : 3) * m.scale;
     for (int r = 0; r <= limit; r++) {
         for (int i = -r; i <= r; i++)
             for (int j = -r; j <= r; j++) {
@@ -118,7 +119,7 @@ static bool anchor(const Game *g, Point point, Point other, bool start, int *u, 
                 float score = gap(a, point) + .22f * (gap(a, other) - gap(point, other));
                 if (score >= best)
                     continue;
-                if (start && !footLine(p->area, point, a, p->riding ? .49f : .32f))
+                if (start && !gradeLine(p->area, point, a, p->riding ? .49f : .32f, downhill))
                     continue;
                 best = score;
                 *u = x + i;
@@ -128,6 +129,14 @@ static bool anchor(const Game *g, Point point, Point other, bool start, int *u, 
             break;
     }
     return best < 1e5f;
+}
+
+// A glider can come to rest on a steep spur outside the reversible
+// graph. Allow a final descent to reach the reversible graph.
+static bool anchor(const Game *g, Point p, Point other, bool start, int *u, int *v) {
+    if (joinPath(g, p, other, start, u, v, false))
+        return true;
+    return start && g->p.area == FIELD && joinPath(g, p, other, start, u, v, true);
 }
 
 // Keep the centres of traversable edges until a full, wider line of
@@ -171,6 +180,29 @@ static bool plan(Game *g, Point from, Point to) {
         from = spot(maps[FIELD], bx, bz);
         x = bx;
         z = bz;
+    }
+    // To climb onto the west headland from the cut, choose one of the
+    // two shoulders of the cliff. Searching straight into its 60 m face
+    // can exhaust the entire open set long before either pass is reached.
+    if (p->area == FIELD) {
+        Point a = spot(maps[FIELD], x, z), b = spot(maps[FIELD], u, v);
+        if (a.x > b.x) {
+            Point tmp = a;
+            a = b;
+            b = tmp;
+        }
+        if (a.x < -34 && b.x > -32 && a.z < -265 && a.z > -402 && b.z < -245 &&
+            surface(FIELD, a.x, a.z) > 24) {
+            Point north = {-45, -265}, south = {-58, -402};
+            Point pass =
+                gap(a, north) + gap(b, north) <= gap(a, south) + gap(b, south) ? north : south;
+            int bx = (int)pass.x - maps[FIELD].x, bz = (int)pass.z - maps[FIELD].z;
+            if (!linkLeg(t, from, x, z, bx, bz))
+                return false;
+            from = pass;
+            x = bx;
+            z = bz;
+        }
     }
     return linkLeg(t, from, x, z, u, v);
 }
@@ -245,6 +277,17 @@ static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
             if (skip < 8)
                 skip *= 2;
         }
+        // On a steep face a line between two certified headings can
+        // climb faster than either. Recheck the final shortcut against the
+        // actual triangles and shorten it toward the first proven edge.
+        if (t->area == FIELD) {
+            Point a = spot(m, prev.x, prev.z);
+            while (edge + 1 < n && !footLine(FIELD, a, target, .49f)) {
+                edge += (n - edge) / 2;
+                Node b = s.nodes[s.heap[edge]];
+                target = spot(m, b.x, b.z);
+            }
+        }
         if (t->count == COUNT(t->bends))
             return false;
         t->bends[t->count++] = target;
@@ -290,7 +333,7 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         else {
             Point aim = t->bends[t->next];
             rebuild = offTrack(t->start, aim, at) > 2.42f ||
-                      !footLine(p->area, at, aim, p->riding ? .49f : .32f);
+                      !gradeLine(p->area, at, aim, p->riding ? .49f : .32f, true);
         }
     }
     if (rebuild)
@@ -302,7 +345,10 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         return true;
     }
     while (t->next + 1 < t->count && gap(at, t->bends[t->next]) < 1.4f &&
-           footLine(p->area, at, t->bends[t->next + 1], p->riding ? .54f : .404f)) {
+           // A galloping rider can step a fraction beyond a sharp turn.
+           // Accept a downhill join instead of pointing back at their feet.
+           gradeLine(p->area, at, t->bends[t->next + 1], p->riding ? .54f : .404f,
+                     gap(at, t->bends[t->next]) < .55f)) {
         t->start = at;
         t->next++;
     }

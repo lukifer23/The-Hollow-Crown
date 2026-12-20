@@ -5,12 +5,18 @@ static void joins(void) {
     assert(blockX(-.001f) == -1 && blockX(-32) == -1 && blockX(-32.01f) == -2);
     assert(blockZ(23.99f) == -1 && blockZ(-8) == -1 && blockZ(-8.01f) == -2);
     assert(!reliefAt(COUNTRY_SIDE, 0) && !reliefAt(-COUNTRY_SIDE - 1, 2));
-    int edges = 0, trees = 0;
-    for (int j = -COUNTRY_SIDE; j < COUNTRY_SIDE; ++j)
+    int edges = 0, trees = 0, pages = 0;
+    assert(!reliefAt(-5, -9) && !reliefAt(0, -17) && !reliefAt(4, -16));
+    for (int j = -COUNTRY_SIDE - SOUTH_SIDE; j < COUNTRY_SIDE; ++j)
         for (int i = -COUNTRY_SIDE; i < COUNTRY_SIDE; ++i) {
             const Relief *p = reliefAt(i, j), *east = reliefAt(i + 1, j),
                          *north = reliefAt(i, j + 1);
+            if (j < -COUNTRY_SIDE && (i < -SOUTH_SIDE / 2 || i >= SOUTH_SIDE / 2)) {
+                assert(!p);
+                continue;
+            }
             assert(p);
+            ++pages;
             for (int k = 0; k < 17; ++k) {
                 if (east) {
                     assert(p->level[17 * k + 16] == east->level[17 * k]);
@@ -38,6 +44,7 @@ static void joins(void) {
                 assert(solid(FIELD, t.x, t.z, .1f));
             }
         }
+    assert(pages == PAGE_COUNT && inCountry(0, -477, 0) && !inCountry(0, -477.01f, 0));
     printf("PASS %d matching terrain edge samples and %d collision roots\n", edges, trees);
 }
 

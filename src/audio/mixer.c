@@ -308,6 +308,16 @@ static void surroundings(Mixer *m) {
         m->spark = 961 + roll(m) % 9351;
     }
     if (!m->drip) {
+        if (s->pipes > .02f) {
+            // The same breath returns from the shorter pipes higher up.
+            static const int call[] = {50, 57, 62, 0, 50, 57, 59, 0};
+            int key = call[m->breath++ % COUNT(call)];
+            if (key) {
+                fx(m, S_REED, key, s->pipes * .135f);
+                fx(m, S_VIOL, key - 12, s->pipes * .059f);
+            }
+        } else
+            m->breath = 0;
         fx(m, S_MALLET, 77 + (roll(m) >> 30) * 3, s->drips * .039f);
         m->drip = MIX_HZ * 2 + roll(m) % (MIX_HZ * 3);
     }

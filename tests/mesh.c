@@ -154,7 +154,7 @@ static void ridges(void) {
     buildRidges();
     int hits = 0, clear = 0;
     for (int i = -173; i < 181; i += 67)
-        for (int j = -175; j < 205; j += 69) {
+        for (int j = -451; j < 205; j += 69) {
             if (!inCountry(i, j, 1))
                 continue;
             V eye = {i, ground(i, j) + 2, j};
@@ -162,7 +162,7 @@ static void ridges(void) {
             frameRidges(&f);
             frameRidges(&f);
             for (int x = -204; x <= 205; x += 31)
-                for (int z = -197; z <= 236; z += 33) {
+                for (int z = -461; z <= 236; z += 33) {
                     float h = ground(x, z);
                     Bounds b = {{x - 4, h - 1, z - 4}, {x + 4, h + 4, z + 4}};
                     if (!behindRidge(&f, &b)) {
@@ -191,71 +191,81 @@ void meshChecks(void) {
     walls();
     ridges();
     static Vertex data[SHEET_VERTICES];
-    horizonVertices(data);
     Seams above[HORIZON_SIDE] = {0}, left = {0};
     int peak = 0, pages = 0, high = 0;
-    for (int j = -COUNTRY_SIDE; j < COUNTRY_SIDE; j++) {
-        int row = 0;
-        for (int i = -COUNTRY_SIDE; i < COUNTRY_SIDE; i++) {
-            int x = i * FIELD_CELL, z = HEART_Z + j * FIELD_CELL;
-            int col = i + COUNTRY_SIDE, r = j + COUNTRY_SIDE;
-            GroundPlan plan;
-            planGround(&plan, data, col, r);
-            Seams basic = {0};
-            for (int mask = 0; mask <= 15; mask++) {
-                joinGround(&plan, col, r, mask);
-                assert(plan.adjacent == mask && plan.count <= MAX_INDICES);
-                for (int k = 0; k < plan.count; k++) {
-                    assert(plan.indices[k] < SHEET_VERTICES);
-                    verts[k] = data[plan.indices[k]];
-                    assert(plan.bounds.lo.y <= verts[k].y && plan.bounds.hi.y >= verts[k].y);
+    Seams border[SOUTH_SIDE] = {0};
+    for (int n = 0; n < SHEETS; n++) {
+        const Sheet *sheet = landscape + n;
+        horizonVertices(sheet, data);
+        assert(sheet->vertices <= COUNT(data));
+        for (int j = sheet->bottom; j < sheet->bottom + sheet->side; j++) {
+            int row = 0;
+            for (int i = sheet->left; i < sheet->left + sheet->side; i++) {
+                int x = i * FIELD_CELL, z = HEART_Z + j * FIELD_CELL;
+                int col = i - sheet->left, r = j - sheet->bottom;
+                GroundPlan plan;
+                planGround(sheet, &plan, data, col, r);
+                Seams basic = {0};
+                for (int mask = 0; mask <= 15; mask++) {
+                    joinGround(sheet, &plan, col, r, mask);
+                    assert(plan.adjacent == mask && plan.count <= MAX_INDICES);
+                    for (int k = 0; k < plan.count; k++) {
+                        assert(plan.indices[k] < sheet->vertices);
+                        verts[k] = data[plan.indices[k]];
+                        assert(plan.bounds.lo.y <= verts[k].y && plan.bounds.hi.y >= verts[k].y);
+                    }
+                    Seams here = inspectSurface(x, z, plan.count, false, mask);
+                    if (!mask) {
+                        basic = here;
+                        if (r)
+                            assert(above[col].starts[3] == here.starts[2]);
+                        if (col)
+                            assert(left.starts[1] == here.starts[0]);
+                        if (!n && !r && i >= -SOUTH_SIDE / 2 && i < SOUTH_SIDE / 2)
+                            border[i + SOUTH_SIDE / 2] = here;
+                        if (n && r == sheet->side - 1)
+                            assert(border[col].starts[2] == here.starts[3]);
+                        above[col] = left = here;
+                    }
+                    for (int h = 0; h < 4; h++)
+                        if (!(mask & (int[]){WEST, EAST, SOUTH, NORTH}[h]))
+                            assert(here.starts[h] == basic.starts[h]);
                 }
-                Seams here = inspectSurface(x, z, plan.count, false, mask);
-                if (!mask) {
-                    basic = here;
-                    if (r)
-                        assert(above[col].starts[3] == here.starts[2]);
-                    if (col)
-                        assert(left.starts[1] == here.starts[0]);
-                    above[col] = left = here;
+                nv = 0;
+                silhouette(i, j);
+                row += nv;
+                assert(row <= COUNT(verts));
+                if (row > high)
+                    high = row;
+                FieldMesh mesh;
+                assert(fieldMesh(&mesh, i, j));
+                inspectSurface(x, z, mesh.land, true, 15);
+                int last = 0;
+                assert(mesh.soilCount == 4);
+                for (int n = 0; n < mesh.plots; n++) {
+                    const Plot *r = mesh.plot + n;
+                    assert(r->start >= last && r->start < r->end && r->end <= mesh.nearTrees);
+                    assert(n < mesh.soilCount ? r->end <= mesh.land : r->start >= mesh.detail);
+                    for (int k = r->start; k < r->end; k++) {
+                        Vertex v = verts[k];
+                        Bounds b = r->bounds;
+                        assert(v.x >= b.lo.x && v.x <= b.hi.x && v.y >= b.lo.y && v.y <= b.hi.y &&
+                               v.z >= b.lo.z && v.z <= b.hi.z);
+                    }
+                    last = r->end;
                 }
-                for (int h = 0; h < 4; h++)
-                    if (!(mask & (int[]){WEST, EAST, SOUTH, NORTH}[h]))
-                        assert(here.starts[h] == basic.starts[h]);
-            }
-            nv = 0;
-            silhouette(i, j);
-            row += nv;
-            assert(row <= COUNT(verts));
-            if (row > high)
-                high = row;
-            FieldMesh mesh;
-            assert(fieldMesh(&mesh, i, j));
-            inspectSurface(x, z, mesh.land, true, 15);
-            int last = 0;
-            assert(mesh.soilCount == 4);
-            for (int n = 0; n < mesh.plots; n++) {
-                const Plot *r = mesh.plot + n;
-                assert(r->start >= last && r->start < r->end && r->end <= mesh.nearTrees);
-                assert(n < mesh.soilCount ? r->end <= mesh.land : r->start >= mesh.detail);
-                for (int k = r->start; k < r->end; k++) {
-                    Vertex v = verts[k];
-                    Bounds b = r->bounds;
-                    assert(v.x >= b.lo.x && v.x <= b.hi.x && v.y >= b.lo.y && v.y <= b.hi.y &&
-                           v.z >= b.lo.z && v.z <= b.hi.z);
+                assert(mesh.land <= mesh.detail && mesh.detail <= mesh.nearTrees &&
+                       mesh.nearTrees <= nv);
+                if (!villageBlock(i, j)) {
+                    assert(nv <= MAX_PAGE && mesh.crowns <= COUNT(mesh.spans));
+                    if (nv > peak)
+                        peak = nv;
                 }
-                last = r->end;
+                pages++;
             }
-            assert(mesh.land <= mesh.detail && mesh.detail <= mesh.nearTrees &&
-                   mesh.nearTrees <= nv);
-            if (!villageBlock(i, j)) {
-                assert(nv <= MAX_PAGE && mesh.crowns <= COUNT(mesh.spans));
-                if (nv > peak)
-                    peak = nv;
-            }
-            pages++;
         }
     }
+    assert(pages == PAGE_COUNT);
     nv = 0;
     printf("PASS %d terrain pages, 16 neighbor masks, paired edges, coverage at both LODs, 192 "
            "lenses, peak near "

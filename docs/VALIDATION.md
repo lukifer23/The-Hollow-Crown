@@ -1117,3 +1117,25 @@ The Hedges horizon and village warmups took 196.78 and 192.19 ms. Pasture took 1
 The Pasture rows line up across the two physical runs by frame, phase, area and actor triangle count. In frames 3,663–4,201 inclusive (539 play frames) the view over the barn went from 43,446 triangles / 37 calls to 36,512 / 54. Mean frame interval came to 27.225 ms and 27.224 ms respectively. Both had 270 frames above 27 ms. Mean CPU-side draw time increased from 7.417 to 7.598 ms. Fewer triangles produced no measurable benefit to cadence in that view.
 
 Over all 4,845 play frames, 1,268 intervals exceeded 27 ms in [0.50](#physical-050) and 972 in 0.51. The mean fell from 22.886 to 21.782 ms. The worst rose from 42.824 to 52.986 ms at frame 2,448, including a 35.776 ms swap and no page upload or save. Keep the broader culling change for now. This is one pair of runs. Repeat on the same route when changing the renderer.
+
+## 0.52 · The Bellcut
+
+20 December. Linux x86_64, offscreen SDL2. `./build.sh test` produced 574 PASS records including ASan, UBSan, storage faults and image tests. The ARMv7 headless and mixer suites under QEMU produced 222 PASS records. All 43 rendered replays verified the saved outcome over 244,898 frames. `make check-visibility` compared 89 samples with full static submission, including 15 in Bellcut. The wedding map follows the player 69 pixels south at the tree. The same 111 × 117 pixel test now checks the translated trail at its original threshold. The ARM compiler caught a missing stdlib declaration in the chart. With it, the desktop loadable code and data are byte-identical after excluding the build ID.
+
+* The CPU walk checked 4,071 m of connecting roads at intervals up to 20 cm, with a largest sampled rise of 28.2 cm. All 10,200 common edge samples matched. Every directed pair of the 30 places had a plan, peaking at 7,574 nodes in a leg. Ten off-road returns include both a rider and a walker on five steep shelves. A separate five-metre sample around the cut found a route for 13,846 mounted start and destination pairs.
+* The `bellcut` replay starts without equipment or a quest conversation. Measured by summing horizontal movement during play, 18,772 ticks took the traveler 1,439.64 m through 62 cell boundaries, with 819.80 m south of the sheet join. The ground reached 69.90 m. The final bank has six observations, 18 XP and no bell flags. The [capture notes](FIELD_NOTES.md#the-bellcut-camera-study) include both the sledge and the map.
+* The streaming counters recorded 172 patch preparations, 136 evictions and a maximum of 36 retained. Peak upload 202,464 bytes. CPU preparation median / p95 / p99 / worst came to 0.0576 / 0.103 / 0.1073 / 0.1096 ms. Upload calls took 0.0248 / 0.0947 / 0.3695 / 0.4375 ms. No complete landscape replacement. The four format 27 fixtures from f19d483 migrated with their payloads byte-identical and no new observations.
+
+RTX 2050, CPU affinity 0 and 2, synchronized GPU, no display pacing. Frame and save times are in ms. QEMU was also running a headless suite. These figures describe the laptop.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [bellcut](../benchmarks/desktop/0.52-bellcut-480.csv.gz) play | 8,625 | 0.198 | 0.320 | 0.456 | 2.248 | 131.75 | 154,032 | 0.102 |
+| bellcut menu | 731 | 0.159 | 0.186 | 0.424 | 0.882 |  | | |
+| bellcut transition | 29 | 0.250 | 0.538 | 0.544 | 0.544 |  | | |
+| [longroad](../benchmarks/desktop/0.52-longroad-480.csv.gz) play | 8,628 | 0.205 | 0.296 | 0.373 | 2.172 | 116.22 | 154,536 | 0.096 |
+| longroad menu | 801 | 0.195 | 0.231 | 0.499 | 2.177 |  | | |
+| longroad transition | 22 | 0.256 | 0.323 | 0.472 | 0.472 |  | | |
+| [pasture](../benchmarks/desktop/0.52-pasture-480.csv.gz) play | 4,845 | 0.271 | 0.431 | 0.477 | 2.293 | 109.04 | 152,420 | 0.162 |
+| pasture menu | 5 | 0.290 | 0.462 | 0.462 | 0.462 |  | | |
+| pasture transition | 25 | 0.332 | 0.495 | 0.710 | 0.710 |  | | |

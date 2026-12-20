@@ -5,25 +5,32 @@ from random import Random
 from PIL import Image, ImageDraw, ImageFilter
 
 from region import CZ, load
+from bellcut import boundary
 
 region = load()
 rng = Random(123)
 size = 704
-paper = Image.new("RGB", (size, size), "#223d47")
+paper = Image.new("RGB", (size, size*3//2), "#223d47")
 out = Path("build")
-base = Image.open(out / "fields.png").transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+base = Image.new("RGB",(1024,1536))
+for name,corner in (("fields",(0,0)), ("bellcut",(256,1024))):
+    base.paste(Image.open(out / (name+".png")).transpose(Image.Transpose.FLIP_TOP_BOTTOM),corner)
 base = base.filter(ImageFilter.GaussianBlur(3.1)).resize(paper.size)
 grid = range(-256, 257, 2)
-heights = Image.new("F", (257, 257))
-heights.putdata([region.level(x, CZ-z) / 256 for z in grid for x in grid])
+heights = Image.new("F", (257, 385))
+heights.putdata([region.level(x, CZ-z) / 256 if z<=256 or abs(x)<=128 else 0
+                 for z in range(-256,513,2) for x in grid])
 heights = heights.resize(paper.size, Image.Resampling.BILINEAR)
 image = paper.load()
 paint = base.load()
 height = heights.load()
-for v in range(1, size-1):
+for v in range(1, paper.height-1):
     for u in range(1, size-1):
-        r = hypot(u-352, v-352)
-        if r > 347:
+        r = boundary((u-352)/1.375, CZ-(v-352)/1.375)
+        if r > 1.3:
+            continue
+        if r > -1.5:
+            image[u,v] = (244,212,136) if r > -.1 else (211,170,103)
             continue
         a = height[u, v]
         slope = max(-.34, min(.32, (height[u+1, v+1]-height[u-1, v-1])*.22))
@@ -63,8 +70,13 @@ for x,z in [(-11,9),(9,7),(-10,-9),(11,-9),(-19,-1),(18,13)]:
     ink.rectangle((u-5,v-5,u+5,v+5),"#593b47")
     ink.rectangle((u-4,v-4,u+4,v+2),"#d46745")
     ink.line((u-4,v-3,u+3,v-3),"#ffd482",2)
-for n, c in [(345,"#d3aa67"),(348,"#f4d488")]:
-    ink.ellipse((352-n,352-n,352+n,352+n),outline=c,width=2)
-paper=paper.resize((352,352), Image.Resampling.LANCZOS)
+for i in range(330):
+    x,z=rng.uniform(32,108),rng.uniform(-418,-255)
+    if boundary(x,z)>-7 or region.verge(x,z)<4:
+        continue
+    u,v=uv(x,z)
+    ink.polygon([(u,v-10),(u-5,v+5),(u+5,v+5)],"#053d52b8")
+    ink.polygon([(u,v-10),(u-4,v+3),(u,v+2)],"#88b997cb")
+paper=paper.resize((352,528), Image.Resampling.LANCZOS)
 paper.save(out/"chart.png")
 (out/"chart.bin").write_bytes(paper.tobytes())

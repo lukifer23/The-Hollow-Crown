@@ -41,7 +41,7 @@ static void followNeedle(Game *walk, int site, int mark) {
     fprintf(stderr,
             "Lost %s: area %d from %.2f %.2f (%d) now %.2f %.2f area %d page %d toward %.2f %.2f "
             "distance %.2f, path %d/%d, visits %d, valid %d, target %d\n",
-            mark >= 0 ? waymarks[mark].name : sites[site].name, area, x, z, pin, p->x, p->z,
+            mark >= 0 ? waymarks[mark].name : site >= 0 ? sites[site].name : "?", area, x, z, pin, p->x, p->z,
             p->area, walk->page, to.x, to.z, d, walk->guide.next, walk->guide.count,
             walk->guide.explored, walk->guide.found, nearest(walk));
     assert(0);
@@ -104,10 +104,16 @@ static void planChecks(Save p) {
             walk.p.z = start[i].z;
             walk.pin = -1 - j;
             assert(nearbyPlace(&walk) == i);
-            assert(guideTurn(&walk, &next, &length) && walk.guide.found);
+            bool found = guideTurn(&walk, &next, &length) && walk.guide.found;
+            if (!found)
+                fprintf(stderr, "No plan %d to %d, %d nodes\n", i, j, walk.guide.explored);
+            assert(found);
             Point a = start[i];
             for (int k = 0; k < walk.guide.count; k++) {
                 Point b = walk.guide.bends[k];
+                if (!footLine(FIELD, a, b, .49f))
+                    fprintf(stderr, "Failed %d to %d via %.2f,%.2f -> %.2f,%.2f edge %d/%d\n",
+                            i, j, a.x, a.z, b.x, b.z, k, walk.guide.count);
                 assert(footLine(FIELD, a, b, .49f));
                 a = b;
             }
@@ -143,7 +149,8 @@ void walkingChecks(void) {
               .z = -27,
               .flags = HEARD | ARMED | PRINTS | WOOD,
               .weapon = SWORD,
-              .placesRead = (1 << NMARKS) - 1};
+              .placesRead = (1 << BELL_CUT) - 1,
+              .cutRead = (1 << (NMARKS-BELL_CUT)) - 1};
     p.sunhart = MET_AMA | FED_ROWAN | COURIER;
     p.apples = 7;
     planChecks(p);
@@ -154,6 +161,21 @@ void walkingChecks(void) {
         followNeedle(&walk, -1, i);
         walk.pin = 1;
         followNeedle(&walk, KEEPER, -1);
+    }
+    // Start off the gallop graph on ledges above the runners. The first
+    // descent is one-way, the rest must use ordinary two-way trails.
+    const Point crags[] = {{-60,-418},{-31,-354},{-35,-303},{67,-378},{-96,-382}};
+    for (int i = 0; i < COUNT(crags); ++i) {
+        p.x = crags[i].x;
+        p.z = crags[i].z;
+        for (int mounted = 0; mounted < 2; ++mounted) {
+            p.riding = mounted;
+            assert(valid(&p));
+            resume(&walk, p);
+            assert(walk.p.x == p.x && walk.p.z == p.z);
+            walk.pin = -1 - BELL_CUT;
+            followNeedle(&walk, -1, BELL_CUT);
+        }
     }
     for (int i = 0; i < nlandmarks; i++) {
         int id = landmarks[i].site;

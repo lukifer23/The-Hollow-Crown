@@ -6,6 +6,12 @@ Screenshots and notes from earlier previews. Read the traveler’s guide for the
 
 ## The Long Road
 
+**Preview 0.51 · The Clock Remembers**
+
+You can reach the watchtower before you meet a single villager. Try the east door first, follow the beam and listen at the well. When you reach the clock, each stone remembers your note. You can go home for help and come back to finish the song.
+
+![The last note in Cradle Hall](shots/clockWarn.png)
+
 **Preview 0.50 · Over the Rails**
 
 South of Brindlewick, the road forks by the red sails. Follow it to Gannet Farm or take a running jump through the barley. Rowan can judge the leap from a gallop. If you're walking, look for pale gateposts tied with red bands.
@@ -396,3 +402,13 @@ Open the journal and press Left for Friends. Up and Down switch between Reed and
 If Cinder stays at the bell, the hatchling guards the town and restores health and mana nearby. Give treats near the bell. The choice at the nest is permanent for this traveler.
 
 ![Crossing the bridge with Cinder](shots/friends.png)
+
+## The Bellcut camera study
+
+You can reach this bed by following the parallel tracks downhill. Tip the camera down to see the impression in the planks. In Wickwood, open the chart and browse back through the journey. Only recorded places have a square.
+
+| The sledge | The southern survey |
+|---|---|
+| ![Green ring on the runners](shots/runner.png) | ![Reading the singers' hollow entry](shots/scrollSouth.png) |
+
+`ROUTE=bellcut ./build.sh capture` records a complete walking trip from the title screen with six reading pauses. The route uses the ordinary save and continue controls at the spool, the salt gate and on returning to town. The 0.52 film runs 5 minutes 35 seconds at 640×480. No camera cuts or developer travel commands.

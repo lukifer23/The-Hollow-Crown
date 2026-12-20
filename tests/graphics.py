@@ -353,7 +353,7 @@ def check_stream(frames):
         assert int(row['cell_built']) in (0,1)
         assert 0 <= int(row['cell_bytes']) <= 8000*48
         assert sum(int(row[k]) for k in ("near_tris","horizon_tris","static_tris","actor_tris"))==int(row["tris"])
-        assert 0<=int(row['index_bytes'])<=16*16*112*6
+        assert 0<=int(row['index_bytes'])<=(16*16+8*8)*112*6
         assert int(row['index_bytes'])%6==0
         middle=max(middle,int(row['middle_cells']))
         hidden=max(hidden,int(row['wall_cuts']))
@@ -362,7 +362,7 @@ def check_stream(frames):
         assert 0 <= int(row['cache_cells']) <= 36
         assert 0 <= int(row['cell_pending']) < 36
         assert int(row['hills_kib']) < 16384
-        assert int(row['fields_tex_kib'])<=2800
+        assert int(row['fields_tex_kib'])<=3480
         loads+=int(row['cell_built'])
         drops+=int(row['cell_evicted'])
         assert loads-drops==int(row['cache_cells'])
@@ -616,5 +616,18 @@ assert pixels_in(wedding["oldVows"], (22,420,321,463), bluegreen)>590
 assert pixels_in(wedding["sixSprigs"], (208,50,500,89), bluegreen)>805
 assert pixels_in(wedding["livingBeech"], (444,156,628,368), ivory)>9100
 assert pixels_in(wedding["ringBook"], (53,311,558,370), bluegreen)>700
-assert pixels_in(wedding["sunhartMap"], (115,304,226,421), rose)>265
+# At the tree the chart follows the player 69 px toward the south.
+assert pixels_in(wedding["sunhartMap"], (115,235,226,352), rose)>265
 print("PASS pale hart, hawk, twine, six buds, completed circle and pink map trail at 320")
+
+south = capture(("edgeLook", "moonGate", "threePanes", "runner", "scrollNorth", "scrollSouth"),
+                width=480, verify=True, metrics=check_stream,
+                route="build/bellcut.txt", index="build/bellcut-points.txt")
+azure = lambda r,g,b: g > 120 and b > 116 and r < g*.68
+assert pixels_in(south["threePanes"], (170,132,473,267), azure) > 16200
+assert pixels_in(south["runner"], (167,131,454,266), azure) > 1190
+assert pixels_in(south["moonGate"], (287,142,355,213),
+                 lambda r,g,b: b>198 and g>221 and r<175) > 300
+for name, low in (("scrollSouth",True),("scrollNorth",False)):
+    assert (pixels_in(south[name], (117,254,290,409), azure) > 245) == low
+print("PASS southern skyline, signal panes, sledge impression, both map sheets and streaming")
