@@ -1,14 +1,14 @@
 #include "horizon.h"
 
-// Both terrain meshes follow these grid lines. Along any 8 m interval
-// each one is piecewise linear through a subset of the same five samples,
-// so even the coarsest diagonal cannot fall below this minimum.
+// Both terrain meshes follow these grid lines. Each 8 m edge uses either
+// the straight chord or all five samples at 2 m spacing. Bound each half
+// independently, including the chord midpoint. Round down to 1/128 m.
 enum { CUT_TILES = SOUTH_SIDE * TILE_SIDE };
-static float floorLine[2][(TILES + 1) * TILES + (CUT_TILES + 1) * CUT_TILES];
+static int16_t floorLine[2][2 * ((TILES + 1) * TILES + (CUT_TILES + 1) * CUT_TILES)];
 
-static float *line(int sheet, int axis, int k) {
+static int16_t *line(int sheet, int axis, int k) {
     int first = sheet ? (TILES + 1) * TILES : 0;
-    return floorLine[axis] + first + k * landscape[sheet].tiles;
+    return floorLine[axis] + 2 * (first + k * landscape[sheet].tiles);
 }
 
 void buildRidges(void) {
@@ -17,17 +17,20 @@ void buildRidges(void) {
         for (int axis = 0; axis < 2; axis++) {
             for (int k = 0; k <= map->tiles; k++) {
                 int fixed = k * 8;
-                float *section = line(sheet, axis, k);
+                int16_t *section = line(sheet, axis, k);
                 for (int i = 0; i < map->tiles; i++) {
-                    float low = 1e5f;
+                    float height[5];
                     for (int j = 0; j <= 8; j += 2) {
                         int t = i * 8 + j;
-                        float y = ground(map->left * FIELD_CELL + (axis ? fixed : t),
-                                         map->bottom * FIELD_CELL + HEART_Z + (axis ? t : fixed));
-                        if (y < low)
-                            low = y;
+                        height[j / 2] =
+                            ground(map->left * FIELD_CELL + (axis ? fixed : t),
+                                   map->bottom * FIELD_CELL + HEART_Z + (axis ? t : fixed));
                     }
-                    section[i] = low;
+                    float mid = fminf(height[2], (height[0] + height[4]) * .5f);
+                    for (int n = 0; n < 2; n++) {
+                        float low = fminf(mid, fminf(height[4 * n], height[1 + 2 * n]));
+                        section[2 * i + n] = floorf(128 * clamp(low, -256, 255));
+                    }
                 }
             }
         }
@@ -48,13 +51,13 @@ void frameRidges(Frustum *f) {
     const Sheet *map = landscape + sheet;
     float bin[] = {(e.z - HEART_Z - map->bottom * FIELD_CELL) * .125f,
                    (e.x - map->left * FIELD_CELL) * .125f};
-    const uint8_t offsets[RIDGE_LINES] = {2, 3, 5, 8, 12, 18};
+    const uint8_t offsets[RIDGE_LINES] = {2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 21, 26};
     for (int i = 0; i < 4; i++) {
         RidgeSector *s = f->sector + i;
         int axis = i / 2, sign = i & 1 ? -1 : 1;
         float origin = bin[axis];
-        s->start = bin[!axis];
-        s->tiles = map->tiles;
+        s->start = 2 * bin[!axis];
+        s->tiles = 2 * map->tiles;
         int base = sign > 0 ? floorf(origin) : ceilf(origin);
         for (int n = 0; n < RIDGE_LINES; n++) {
             int k = base + sign * offsets[n];
@@ -79,7 +82,7 @@ bool behindRidge(const Frustum *f, const Bounds *b) {
     // when *every* interval across one line screens the highest ray.
     float u = east ? z : x, v = east ? Z : X, top = b->hi.y - f->eye.y;
     float inv = 1 / near, back = 1 / far;
-    float left = u * (u < 0 ? inv : back) * .125f, right = v * (v < 0 ? back : inv) * .125f;
+    float left = u * (u < 0 ? inv : back) * .25f, right = v * (v < 0 ? back : inv) * .25f;
     float up = top * (top > 0 ? inv : back);
     for (int i = 0; i < s->count; i++) {
         const RidgeLine *r = s->line + i;
@@ -89,7 +92,7 @@ bool behindRidge(const Frustum *f, const Bounds *b) {
         float l = s->start + left * d - .01f, h = s->start + right * d + .01f;
         if (l < 0 || h >= s->tiles)
             continue;
-        float y = f->eye.y + up * d + .35f;
+        float y = 128 * (f->eye.y + up * d + .35f);
         int k = l, end = h;
         while (k <= end && r->surface[k] > y)
             k++;

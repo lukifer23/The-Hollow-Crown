@@ -1177,3 +1177,19 @@ RTX 2050, offscreen SDL2, affinity 0 and 2, synchronized GPU, no display pacing,
 | odyssey transition | 568 | 0.295 | 0.536 | 0.624 | 2.259 |  | | |
 
 ARMv7 hard-float package verified. QEMU produced 224 PASS records including both channels after reload. The full archive SHA-256 is `0f2bb75e78769a0bb1c645977fecc72a12cd917c0495c4298f057cac7ca6ca11`. The update from 0.52 reconstructed the package with 42 unchanged traces and rejected a wrong base. Physical validation here ends at [0.52](#physical-052).
+
+## 0.53.1 · Across the divide
+
+20 December. Linux release and sanitizer suite with graphics, mesh, input, audio and storage faults, 579 PASS records. The independent ray test now checks nine points across each box top. 4,975 boxes screened, 9,193 kept. All 98 captures matched an unculled build, including 24 on the Bellcut route. All 43 rendered traces checked the result from disk after 244,917 frames.
+
+* On desktop the field log read `mask 3` during offscreen loading. The first southern horizon in the actual game still appears at frames 41, 54 and 159 on Pasture, Bellcut and Long Road respectively. Both player and gameplay page slots stay in place.
+* A/B submission counts below use the same traces and Linux GLES host, before and after the tighter ridge floors. Pairs match by play frame, area and actor triangles. Over the barley barn (Pasture 3,663–4,201) 36,512 triangles in 54 calls fell to 35,272 in 51. These are geometry counts. They cannot predict the A23 timings.
+* A trial carrying partially hidden rays across multiple ridges saved another 76–114 triangles on average. Kept the simpler single-line test with twice the horizontal resolution, the same 41,728 bytes of heights and thirteen lines per direction.
+
+| Route | Mean triangles before | After | Mean calls before | After |
+|---|---:|---:|---:|---:|
+| Pasture | 27,935 | 27,300 | 42.57 | 42.15 |
+| Bellcut | 18,928 | 18,449 | 36.89 | 36.66 |
+| Long Road | 21,165 | 20,643 | 39.35 | 39.10 |
+
+QEMU ARM suite, 224 PASS records. Verified ARMv7 hard-float package and the 1,951,967-byte staged update built against 0.52, including all 42 unchanged controller files. Full archive SHA-256 `cd9104049f4040d007d1934b63197675835945129d21c8abac205ad2c69979e6`.

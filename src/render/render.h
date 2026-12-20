@@ -17,7 +17,7 @@ typedef struct {
     int coverDraws, coverTris, coverFallback;
     int horizonBytes, wallCuts, ridgeCuts, middleCells, closeTris, horizonTris, townTris, movingTris;
     int nearCells, farCells, cachedCells, cellLoads, cellDrops, waitingCells, cellBytes;
-    int terrainKiB, paintKiB;
+    int terrainKiB, paintKiB, surveyMask;
     float cellCpuMs, cellUploadMs;
 } Stats;
 extern Stats stats;

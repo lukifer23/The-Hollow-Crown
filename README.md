@@ -6,7 +6,7 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.53 · Story so far**
+**Preview 0.53.1 · Story so far**
 
 Coming back after a break? Press **Start**, then **Y**, to open your illustrated book. See what you have learned, turn to a question you left open and press **A** for the journal. The book remembers the waterway you chose and the picture Fox kept.
 
@@ -18,7 +18,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ![The moon over the sealed salt gate](docs/shots/moonGate.png)
 
-[Story so far](docs/TRAVELERS_GUIDE.md#story-so-far) · [The Bellcut](docs/TRAVELERS_GUIDE.md#the-bellcut) · [The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#053--story-so-far)
+[Story so far](docs/TRAVELERS_GUIDE.md#story-so-far) · [The Bellcut](docs/TRAVELERS_GUIDE.md#the-bellcut) · [The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#0531--across-the-divide)
 
 ## Play the development preview
 
@@ -54,7 +54,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.53 writes format 28 and loads earlier profiles through format 27. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.53.1 writes format 28 and loads earlier profiles through format 27. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## First journeys
 

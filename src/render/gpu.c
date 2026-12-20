@@ -1,6 +1,7 @@
 #include "interface.h"
 #include "expression.h"
 #include "gl.h"
+#include "horizon.h"
 #include <stdlib.h>
 #include "width.h"
 #define DECL(n) __typeof__(&gl##n) n;
@@ -89,6 +90,7 @@ static void resize(int w) {
 // loading. No swap, simulation, near-page requests or user data changes.
 static bool primeField(const Game *start) {
     Stats before = stats;
+    stats.surveyMask = 0;
     eye = (V){0, 2, -27};
     yaw = 0;
     pitch = .16f;
@@ -105,16 +107,35 @@ static bool primeField(const Game *start) {
     staticGeometry(start, FIELD, soilP, worldP, &f);
     double village = elapsedMs(mark);
     mark = SDL_GetPerformanceCounter();
+    // Binding the paint alone doesn't force the Mali driver to do the work.
+    // Submit each outstanding survey using its real indexed ground, from
+    // just inside its south edge. No gameplay pages enter the cache.
+    for (int n = 0; n < SHEETS; n++) {
+        if (stats.surveyMask & (1 << n))
+            continue;
+        const Sheet *map = landscape + n;
+        float x = (map->left + map->side * .5f) * FIELD_CELL;
+        float z = map->bottom * FIELD_CELL + HEART_Z + 8;
+        eye = (V){x, ground(x, z) + 18, z};
+        f = landscapeLens(yaw, pitch, lensScale, eye);
+        Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        drawCountry(meadowP, worldP, &f);
+    }
+    double surveys = elapsedMs(mark);
+    eye = (V){0, 2, -27};
+    mark = SDL_GetPerformanceCounter();
     if (!primeSurfaces(soilP))
         return false;
     double district = elapsedMs(mark);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     Disable(GL_DEPTH_TEST);
     BindFramebuffer(GL_FRAMEBUFFER, 0);
-    fprintf(stderr, "Field warmup: horizon %.2f village %.2f ms\n", country, village);
+    fprintf(stderr, "Field warmup: horizon %.2f village %.2f surveys %.2f ms mask %x\n",
+            country, village, surveys, stats.surveyMask);
     fprintf(stderr, "Arch materials %.2f ms\n", district);
+    bool ready = stats.surveyMask == (1 << SHEETS) - 1;
     stats = before;
-    return true;
+    return ready;
 }
 
 bool renderer(const Game *start) {
@@ -386,7 +407,7 @@ bool frame(Game *g) {
     stats.streamMs = stats.prepareMs = stats.uploadMs = 0;
     stats.streamKiB = stats.cacheHits = stats.prepared = stats.evicted = stats.uploadBytes = 0;
     stats.nearCells = stats.farCells = stats.cellLoads = stats.cellDrops = 0;
-    stats.waitingCells = stats.cellBytes = 0;
+    stats.waitingCells = stats.cellBytes = stats.surveyMask = 0;
     stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;

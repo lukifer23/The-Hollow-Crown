@@ -34,6 +34,14 @@ for path in sys.argv[1:]:
                 print("Ranges hidden behind hills, mean/peak",
                       round(statistics.mean(int(r['ridge_cuts']) for r in valley),1),
                       max(int(r['ridge_cuts']) for r in valley))
+    if 'survey_mask' in data[0]:
+        seen=0
+        for r in data:
+            mask=int(r['survey_mask'])
+            if mask & ~seen:
+                print("First horizon submission mask",hex(mask & ~seen),
+                      "frame",r["frame"],r["phase"],"draw ms",r["draw"])
+                seen |= mask
     if 'cover_calls' in data[0]:
         print("tree cutaway frames/peak calls/peak triangles/fallbacks",
               sum(int(r["cover_calls"]) > 0 for r in data),

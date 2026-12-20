@@ -22,5 +22,6 @@ compare("wedding", "mallow southBend wingMap treeArrive sixSprigs livingBeech te
 compare("pasture", ("fieldFork barnLane firstEwe twoBells allAtGannet turnout breakfast "
                    "barleyBarn theClover hillView foldFlags roseWool brushedAtDawn turnoutReload").split())
 compare("bellcut", ("secondSheet saltSpool twinMasts winch edgeLook heights singing moonGate keyGold "
-                    "upstream silentBed lampWall threePanes wickwood northTurn").split())
+                    "upstream silentBed lampWall threePanes wickwood northTurn southHawk laneSouth "
+                    "tealTowers gateRoad runner amberTrail lintel homeSails homeBell").split())
 compare("hedges", "takeRail aboveRail roseRail reachRail clearRail woodGate bootsRail".split())

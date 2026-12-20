@@ -1,10 +1,12 @@
-# The Long Road · 0.53
+# The Long Road · 0.53.1
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.52](VALIDATION.md#physical-052) and a second has the 0.30 build at 21f473b. Both use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. Its previous game and a verified copy of the save directory are alongside their originals with the suffix `.pre-052`. Preserve the older `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. Both live menu hashes matched. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.53.1 prepares every ground painting during startup. Check the load log for `mask 3`. Compare frame 41 in Pasture, 54 in Bellcut and 159 in Long Road to the earlier physical traces. The ridge test now covers nine rays per box and the full-view comparison includes 24 southern views.
 
 0.53 adds [Story so far](TRAVELERS_GUIDE.md#story-so-far). Start then Y. Read [the writer's notes](NARRATIVE.md) before adding reveals. The full 21-story `odyssey` ends with a trip through all nine plates. `twoRivers` is a separate bank test for Veil's answers. The original Tekko is on 0.52 for player testing. Confirm availability before further maintenance.
 

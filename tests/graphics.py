@@ -347,7 +347,7 @@ print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plu
 # No whole-map work at an outdoor page edge. The starting band is always
 # resident, even during a cold miss. Every traversal must exercise reuse.
 def check_stream(frames):
-    loads=drops=peak=visible=middle=indexed=hidden=ridges=0
+    loads=drops=peak=visible=middle=indexed=hidden=ridges=surveys=0
     for row in frames:
         assert not int(row['map_built']) and not int(row['upload_bytes'])
         assert int(row['cell_built']) in (0,1)
@@ -355,6 +355,9 @@ def check_stream(frames):
         assert sum(int(row[k]) for k in ("near_tris","horizon_tris","static_tris","actor_tris"))==int(row["tris"])
         assert 0<=int(row['index_bytes'])<=(16*16+8*8)*112*6
         assert int(row['index_bytes'])%6==0
+        mask=int(row['survey_mask'])
+        assert 0<=mask<4 and bool(mask)==bool(int(row['index_bytes']))
+        surveys|=mask
         middle=max(middle,int(row['middle_cells']))
         hidden=max(hidden,int(row['wall_cuts']))
         ridges=max(ridges,int(row['ridge_cuts']))
@@ -368,6 +371,7 @@ def check_stream(frames):
         assert loads-drops==int(row['cache_cells'])
         peak=max(peak, int(row['near_cells']))
         visible=max(visible,int(row['far_cells']))
+    assert surveys==3, surveys
     assert peak>=7 and visible>=25 and drops>=36
     assert middle>=6 and hidden>=6 and ridges>=6 and indexed>4000, (middle,hidden,ridges,indexed)
     print("PASS continuous route, one upload budget, bounded retention",loads,drops,peak,visible)

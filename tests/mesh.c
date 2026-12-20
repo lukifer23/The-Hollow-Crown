@@ -128,8 +128,8 @@ static void walls(void) {
     assert(inFrustum(&f, &opposite));
 }
 
-// A rejected box cannot peek over either mesh. Walk each of its four
-// top rays at actual grid crossings, independently of the projection test.
+// A rejected box cannot peek over either mesh. Walk the corners and
+// middle of each top edge at grid crossings independently of the test.
 static bool blocked(V e, V p) {
     for (int axis = 0; axis < 2; axis++) {
         float a = axis ? e.x : e.z, b = axis ? p.x : p.z;
@@ -170,9 +170,9 @@ static void ridges(void) {
                         continue;
                     }
                     hits++;
-                    for (int k = 0; k < 4; k++)
-                        assert(blocked(
-                            eye, (V){k & 1 ? b.lo.x : b.hi.x, b.hi.y, k & 2 ? b.lo.z : b.hi.z}));
+                    for (int dx = -4; dx <= 4; dx += 4)
+                        for (int dz = -4; dz <= 4; dz += 4)
+                            assert(blocked(eye, (V){x + dx, b.hi.y, z + dz}));
                     b.hi.y = 2500;
                     assert(!behindRidge(&f, &b));
                 }

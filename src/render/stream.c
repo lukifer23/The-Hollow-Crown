@@ -383,6 +383,7 @@ static void drawHorizon(int sheet) {
     ++stats.calls;
     stats.tris += n / 3;
     stats.horizonBytes += n * sizeof(uint16_t);
+    stats.surveyMask |= 1 << sheet;
 }
 
 static void farTrees(int sheet) {

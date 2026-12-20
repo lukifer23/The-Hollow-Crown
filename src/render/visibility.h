@@ -16,9 +16,9 @@ typedef struct {
     float depth, left, right, bottom, top;
     int axis;
 } ScreenWall;
-enum { RIDGE_LINES = 6 };
+enum { RIDGE_LINES = 13 };
 typedef struct {
-    const float *surface;
+    const int16_t *surface;
     float distance;
 } RidgeLine;
 typedef struct {
