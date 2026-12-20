@@ -127,7 +127,25 @@ static void planChecks(Save p) {
     printf("PASS %d valley plans checked at gallop clearance, peak %d nodes per leg\n", count,
            worst);
 }
+// Pip and the bell form a narrow pinch point on the westward journey
+// from the forge to the Kettle. The needle should turn before reaching it.
+static void morningMarket(void) {
+    Game walk = {0};
+    Save p = {.hp=100, .clock=180*MINUTE_TICKS, .x=6.12f, .z=-.26f,
+              .sunhart=MET_AMA|FED_ROWAN|COURIER, .apples=7};
+    for(int mount=0;mount<2;mount++) {
+        p.riding=mount;
+        assert(valid(&p));
+        resume(&walk,p);
+        Site s=liveSite(&walk,PIP);
+        assert(fabsf(s.x+1.52f)<.01f && fabsf(s.z+1.26f)<.01f);
+        walk.pin=nlandmarks+1+INNKEEPER;
+        followNeedle(&walk,INNKEEPER,-1);
+        assert(nearest(&walk)==INNKEEPER);
+    }
+}
 void walkingChecks(void) {
+    morningMarket();
     paths = peak = 0;
     for (int i = -1; i <= 1; i++) {
         pump(PUMP_HALL, 8 * i, i ? 0 : -10, 0, STAIR_DOOR);

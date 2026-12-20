@@ -16,6 +16,12 @@ static bool gesture(Joint *j, const Pose *p, int k) {
     float v = p->gesture;
     if (p->talking && speakingHand(j, p, k))
         return true;
+    if (p->atTable) {
+        float fidget = .027f * sinf(p->elapsed * 3.f + sign);
+        reachHand(j, k, (V){sign * (.167f + fidget), .948f + fidget, .307f},
+                  (V){.71f * sign, -.74f, -.72f}, -.42f * sign);
+        return true;
+    }
     if (p->role >= 0 && !p->talking && workHand(j, p, k))
         return true;
     if ((p->display && !k) || (p->role == SMITH && k) || (p->role == INNKEEPER && !k)) {

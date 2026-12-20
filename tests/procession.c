@@ -278,22 +278,7 @@ void carryWreath(void) {
     assert(g.page == BOOK && (g.row == Q_SHEEP || g.hint == 2));
     mark("woolLead");
     press(B);
-    press(SELECT);
-    press(A);
-    if (g.regionChart)
-        press(X);
-    int n = 0;
-    do {
-        press(DOWN);
-        assert(++n <= nlandmarks && mapLandmark(&g.p, g.row) >= 0);
-    } while (landmarks[mapLandmark(&g.p, g.row)].site != COTTAGE);
-    press(A);
-    assert(g.pin && goal(&g)->site == -4);
-    approach(-4, 3.55f, "homeBend");
-    go(10, -16.64f);
-    assert(g.target == COTTAGE);
-    use(COTTAGE);
-    assert(g.p.area == HOME);
+    findCottage("homeBend");
     go(-.82f, -.73f);
     look(1.64f, -4.5f, .07f);
     mark("weddingDoor");

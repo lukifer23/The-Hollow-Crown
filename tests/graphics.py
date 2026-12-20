@@ -510,7 +510,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
-                "allTwentyOne", "threeOnFoot", "freshBlanket"),
+                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -650,3 +650,21 @@ assert pixels_in(south["moonGate"], (287,142,355,213),
 for name, low in (("scrollSouth",True),("scrollNorth",False)):
     assert (pixels_in(south[name], (117,254,290,409), azure) > 245) == low
 print("PASS southern skyline, signal panes, sledge impression, both map sheets and streaming")
+
+# Pip at the restored bell, the cottage above all three types of planters,
+# both stamp choices, and the three seated faces. A clear point at the
+# center of a portrait previously allowed a post across half of Pip's face.
+assert pixels_in(case["personal"], (354,90,440,196), amber)>450
+assert pixels_in(case["littleDoor"],(273,182,364,283),amber)>1450
+assert pixels_in(case["allTwentyTwo"],(54,298,460,354),amber)>450
+meal=capture(("personal","apology","twoMarks","theGift","anotherDay"),
+             width=480,route="build/social.txt",index="build/social-points.txt",verify=True)
+for x in (40,334):
+    a,b=(meal["twoMarks"],case["twoMarks"]) if x==40 else (case["twoMarks"],meal["twoMarks"])
+    assert pixels_in(a,(x+8,424,x+251,426),amber)>400
+    assert pixels_in(b,(x+8,424,x+251,426),amber)==0
+for rect in ((88,66,195,179),(259,35,384,160),(444,72,564,185)):
+    assert pixels_in(meal["apology"],rect,amber)>385,rect
+assert pixels_in(meal["theGift"],(225,436,413,472),amber)>228
+assert pixels_in(meal["anotherDay"],(225,436,413,472),amber)<60
+print("PASS Pip at the restored lantern, three guests, two brass stamps and the cottage bracket")

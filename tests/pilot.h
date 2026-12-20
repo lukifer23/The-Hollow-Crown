@@ -8,6 +8,12 @@
 // Real fixed-step commands only. These helpers do not edit the player.
 extern Game g;
 void consistencyChecks(void);
+void visitReader(int who, const char *view);
+void tableWalk(bool pipFirst);
+void socialWalk(void);
+void tableFixture(Save *p, int steps);
+void socialChecks(void);
+void readerChecks(const Save *seed);
 void keepsakeChecks(void);
 void walkingChecks(void);
 void reachByGuide(int site);
@@ -30,6 +36,7 @@ void beforeGarland(bool after);
 void beforeDye(bool after);
 void beforeWool(bool after);
 void beforeCut(bool after);
+void beforeTalk(bool after);
 void beforeSails(bool after);
 void fromTowpath(bool after);
 void osierChecks(void);
@@ -133,5 +140,6 @@ void lampWalk(void);
 bool startRecording(const char *filename);
 void stopRecording(void);
 void approach(int expected, float remaining, const char *frame);
+void findCottage(const char *view);
 void seek(int expected, const char *frame);
 void bellNest(void);

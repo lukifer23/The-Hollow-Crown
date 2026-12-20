@@ -174,9 +174,25 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
               .look = .112f * sinf(t),
               .turn = .055f * sinf(t * .43f)};
     p.roll = .032f * cosf(t * .79f);
-    occupation(g, &p);
+    bool table = g->page == TALK && g->stories.mode == AT_TABLE;
+    if (!table)
+        occupation(g, &p);
     if (g->page == TALK && g->dialog == id)
         storytelling(g, &p);
+    if (table) {
+        p.atTable = p.seated = true;
+        p.lift = .713f / a->height - .806f;
+        p.lean += .075f;
+        // Turn across the table, then glance down at the new handle.
+        bool careful = id == PIP && !g->p.breakfast && g->stories.course < 2;
+        float side = id == PIP ? -1 : 1;
+        float focus = id == SMITH ? (g->dialog == PIP ? .55f : g->dialog == INNKEEPER ? -.55f : 0)
+                      : side * (g->dialog == SMITH ? .782f : .285f);
+        float turn = clamp(g->speaking * .047f, 0, 1);
+        p.look = .05f * p.breath + focus * (.48f + .52f * turn);
+        p.turn += focus * .22f;
+        p.nod += careful ? .32f - .17f * turn : .03f + .025f * p.breath;
+    }
     skeleton(&r, a, feet, angle, p);
     static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0, 2, 3, 1, 5, 3};
     if (distance <= 10.f)
@@ -190,7 +206,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     drawModel(&r, costumes[index]);
     if (distance < 7.7f)
         drawModel(&r, details[index]);
-    if (distance < 15.5f && !p.talking)
+    if (!table && distance < 15.5f && !p.talking)
         toolsInHand(&r, &p, distance < 9.3f);
 }
 

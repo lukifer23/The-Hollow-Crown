@@ -101,10 +101,20 @@ The labels below describe the purpose of each story. They do not require playing
 | Main story | Five Hours of Dawn · Letters from the Night · A Light at Every Door | Weigh glass or iron first. Collect gold, snow and leaf in all six orders. Wick can introduce himself after all four lights. |
 | Investigation | The Road That Vanished · The Forgotten Waterworks · The Eighth Window | School, mill and lamps each work as a beginning. The register supplies a missing name. Restoring the towpath and choosing where the river flows are independent. |
 | Regional story | The Last Patrol · A Shadow for Rowan · When the River Climbs · Three Little Suns | Early enemies, fruit, water and ice marks count. The patrol came home. Fen still needs Veil's thread. Rime wakes before the family gong. |
-| Personal story | The Lamp and the Hare · A Letter to Yesterday · Seven Sails for Nell · The Twelfth Ring · A Hill of Pink Sheep | Test both drawings, both channels, with and without a cottage or mount. A later household decision must keep a gift already received. |
+| Personal story | The Lamp and the Hare · A Letter to Yesterday · Seven Sails for Nell · The Twelfth Ring · A Hill of Pink Sheep · A Place at the Table | Test both drawings, both channels, with and without a cottage or mount. A later household decision must keep a gift already received. |
 | Collection | Four Pages for Ivi · The Sunstring Trail · A Quilt of Voices | Include the location of the next unknown species or signal. Reversing a patch changes what is displayed. Both stories still belong to the same resident. |
 | Training | The Feather Guard | Captain Clack can offer a rematch. The first victory stands. |
 
 Repeatable glides, courses, performances, fishing, creature care and ordinary visits have their own reasons to return. A sight on the valley chart, a piece of weather and a market arrival can all be worth investigating without a quest. The night and dawn stories are memories. Never require a wall clock, a new character or seeing an event on the original morning to hear one.
 
 For a new scene, write the shortest version first. Ask what the speaker personally saw, what they heard from whom, and which saved action establishes that. Check the first encounter, an immediate repeat, a meeting after a conflicting decision, a distant return and a reload. See [authoring](CONTENT.md#story-so-far).
+
+## The low note
+
+Pip knows the sound of Marn tapping the kettle to call the village in. When Una deciphers the music, Pip fits a fourth pipe using the bowl of Marn’s ladle. The kitchen call joins the mountain song. The ordinary ring at mealtime is no explanation for the first dawn. Keep the village bell, the four added chimes and the old river bell distinct.
+
+Marn found the handle and a piece of wet paper. The dent in the handle goes back to a baby brother, so a whole new ladle would miss the point. Marn can ask the traveler about the bowl without knowing who took it. Talla keeps both the note and the music intact. Pip has to speak the rest of the sentence. The traveler gets to choose how the three will remember it. They make room for the person who usually spends the meal on her feet.
+
+An earlier question can change who is able to tell a story. Orrin has heard about a flight in the family. He can produce a cap, but the dragon alone remembers what his grandfather did with his hands. Veil and Eda can each make a different connection once the traveler learns whom Jory counted. After the Waterworks each living witness sees one river. Avoid writing a character who speaks as if they have watched both outcomes.
+
+**Open thread.** Pip thinks a bell fits the grooves in the salt. Talla knows copper alloy by the stain. A theory and evidence about a material are still two steps short of naming a cargo or its destination.

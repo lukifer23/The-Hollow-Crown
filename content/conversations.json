@@ -1,0 +1,608 @@
+{
+  "schema": 1,
+  "people": [
+    {
+      "id": 1,
+      "speaker": "PIP",
+      "name": "Pip",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "PIP_NOTE",
+          "when": "MADE_PIPES",
+          "after": [],
+          "ask": "What makes the lowest note?",
+          "reply": "You can hear a whole kitchen in it. That's Marn's soup ladle. I meant to ask. Then it was a pipe and I couldn't put it back.",
+          "again": "I ought to own up. Does Marn still have the handle? We can get Talla to help. The ladle can't stay in two places at once."
+        },
+        {
+          "slot": 2,
+          "key": "PIP_APRON",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Talla gave you that apron?",
+          "reply": "She did! My first try at a nail is still in the pocket. It had two heads and a tail. It's a very good duck.",
+          "again": "Every time I make a straight one I throw it in the box with all the others. I've still only got one duck."
+        },
+        {
+          "slot": 3,
+          "key": "PIP_WIRE",
+          "when": "SAW_SLEDGE",
+          "after": [],
+          "ask": "There's green dust on a giant sledge.",
+          "reply": "Green as my ear after tuning brass? A bell would fit. Unless it was an enormous soup pot. Get Talla to look into that.",
+          "again": "Ask Talla what else turns green. I like the bell idea, but I'd hate to be beaten by a soup pot."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "speaker": "TRADER",
+      "name": "Vico",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "VICO_PEAR",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What did you ever lose on the road?",
+          "reply": "A cart of pears and two good boots in the river. Next morning Orrin turns up with one boot, full of pears. Still sends me one a year.",
+          "again": "The boot? Took it in trade for a map. Sold it to a fellow with two left feet."
+        },
+        {
+          "slot": 2,
+          "key": "VICO_BARLEY",
+          "when": "RIVER_GANNET",
+          "after": [],
+          "ask": "I sent the water to Gannet.",
+          "reply": "So that's why the bees left my honey cart. Blue flowers under the sails? I ought to be cross. I think I'll buy another jar.",
+          "again": "If there's a bed of blue flowers at Gannet, leave some for the bees. Never do business with a hungry bee."
+        },
+        {
+          "slot": 3,
+          "key": "VICO_BOAT",
+          "when": "RIVER_OSIER",
+          "after": [],
+          "ask": "I let Osier have the river.",
+          "reply": "Trout at the old landing? Wait till I tell my cart horse. I've been promising him a day with his feet in a river.",
+          "again": "I've got hooks in a box marked 'buttons'. Seemed silly carting fishing tackle where there wasn't any water."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "speaker": "INNKEEPER",
+      "name": "Marn",
+      "topics": [
+        {
+          "slot": 4,
+          "key": "MARN_PLACE",
+          "ask": "We made a new bowl for your ladle.",
+          "when": "ANYTIME",
+          "after": [
+            "TALLA_BOWL"
+          ],
+          "reply": "Fits like a glove! I'll be inside the Kettle at breakfast. Pull up a stool by the blue jug, will you? I'd like a word with Pip.",
+          "again": "Pick any morning. Go inside the Copper Kettle and take a seat by the blue jug. I'll round up the others."
+        },
+        {
+          "slot": 1,
+          "key": "MARN_HANDLE",
+          "when": "MADE_PIPES",
+          "after": [],
+          "ask": "Are you missing a ladle?",
+          "reply": "The handle's here. I found it on the step with a note that says 'I'm'. No signature. No ladle. Now who can't finish a sentence?",
+          "again": "The handle has a dent where my brother cut his first tooth. A new bowl to go with it would do. Talla knows my kitchen."
+        },
+        {
+          "slot": 2,
+          "key": "MARN_CHAIR",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Who gets the chair by the fire?",
+          "reply": "Whoever comes in last. You can stand a little cold if you know there's somebody else on the road. It's the last one I worry about.",
+          "again": "Len used to wait at the door for closing time. He'd sit down, turn pink and go straight home to bed."
+        },
+        {
+          "slot": 3,
+          "key": "MARN_WOOL",
+          "when": "WORE_WOOL",
+          "after": [],
+          "ask": "Len sent me up the hill.",
+          "reply": "That wool! We knitted a sock for the handle of the kettle. People look twice when I take a pink foot off the fire.",
+          "again": "Pull it over the spout, they said. We had to peel it off the ceiling."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "speaker": "KEEPER",
+      "name": "Orrin",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "ORRIN_STEP",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Does the bell mind the stairs?",
+          "reply": "Third step squeaks. I tell her it's me. The day I mended it I climbed the whole way up in silence. Took the nail out that evening.",
+          "again": "I've asked Talla to put the squeak back if ever the third step gives way."
+        },
+        {
+          "slot": 2,
+          "key": "ORRIN_FLIGHT",
+          "when": "ANYTIME",
+          "after": [
+            "RIME_EARS"
+          ],
+          "ask": "Rime remembers your grandfather.",
+          "reply": "Knew it! He said he'd ridden a dragon. Mother said he'd fallen off a cart. I kept his flying cap under my pillow for years.",
+          "again": "The cap has a strip of blue wool sewn across each ear. He said it got cold up there. I always wondered how he knew."
+        },
+        {
+          "slot": 3,
+          "key": "ORRIN_ROLL",
+          "when": "READ_REGISTER",
+          "after": [],
+          "ask": "The palace wanted 'no witnesses'.",
+          "reply": "My grandfather went deaf in one ear. He'd turn the good one to you even in a gale. Whose silence did they want?",
+          "again": "I can live with the sound of a bell I don't understand. I can't live with the idea of someone else deciding who gets heard."
+        },
+        {
+          "slot": 4,
+          "key": "ORRIN_CITY",
+          "when": "ANYTIME",
+          "after": [
+            "WICK_DOORS",
+            "ORRIN_ROLL"
+          ],
+          "ask": "Wick showed me a city under water.",
+          "reply": "I'd like a word with whoever wrote that order. There's a little bell for every door here. I know the names of all the people behind them.",
+          "again": "Wick, you said? Tell him the third step squeaks. If he's ever up our way, he'll know when I'm coming."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "speaker": "SMITH",
+      "name": "Talla",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "TALLA_BOWL",
+          "when": "ANYTIME",
+          "after": [
+            "MARN_HANDLE",
+            "PIP_NOTE"
+          ],
+          "ask": "Will you help us mend Marn's ladle?",
+          "reply": "Keep the old handle, fit it cold. Here's a new bowl. Take it to Marn. I'll tell Pip it's time to finish that sentence.",
+          "again": "Get that bowl back to Marn. I'll bring Pip. There's some explaining to do."
+        },
+        {
+          "slot": 2,
+          "key": "TALLA_TRICK",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "How do you know when to stop?",
+          "reply": "Every hammer blow moves the iron twice. Once where you strike it. Once where you didn't mean to. Watch the other end.",
+          "again": "Pip could hit a nail on the head at six. Took three years to notice what the other end was doing."
+        },
+        {
+          "slot": 3,
+          "key": "TALLA_VERDIGRIS",
+          "when": "ANYTIME",
+          "after": [
+            "PIP_WIRE"
+          ],
+          "ask": "Pip thinks a bell rode that sledge.",
+          "reply": "Brass goes green. So does copper. What you want is a clean edge on the inside of that ring. Tells you it was hollow.",
+          "again": "A solid pot would have rubbed the whole bed clean. Put your thumbnail on a coin. That's the mark I'd expect."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "speaker": "HEALER",
+      "name": "Ivi",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "IVI_SEED",
+          "when": "IVI_SUNRISE",
+          "after": [],
+          "ask": "Why did you plant that pear seed?",
+          "reply": "I want one low branch, right there. By the time it bears fruit I hope Tor is tall enough to get the good ones before the birds do.",
+          "again": "I want the branches low. Somebody should tell a pear tree it's all right to take its time growing up."
+        },
+        {
+          "slot": 2,
+          "key": "IVI_PICTURE",
+          "when": "AT_WINDOW",
+          "after": [],
+          "ask": "Did Tor like the light?",
+          "reply": "He was very still. Then he said the picture was missing something. His nose. He'd put it right up against the glass.",
+          "again": "Tor keeps a little cloth by his bed. Every morning he polishes the place where his nose was."
+        },
+        {
+          "slot": 3,
+          "key": "IVI_FLOWERS",
+          "when": "RIVER_GANNET",
+          "after": [],
+          "ask": "The new water reached Gannet.",
+          "reply": "Nell's flowers! You can pick two at once, before the bees get out of bed. Steep them together. Saves a walk to my door.",
+          "again": "You know who likes those flowers? Len's sheep. Pick the ones above the line of little blue noses."
+        },
+        {
+          "slot": 4,
+          "key": "IVI_DOOR",
+          "ask": "What's the little lamp for?",
+          "when": "ANYTIME",
+          "after": [],
+          "reply": "When I go out on a call, the children can see I'm with them even if the bed on the other side of the room is empty.",
+          "again": "First thing in the morning, Tor goes round counting the lamps. Then he counts the children. He lets me know if I've missed one."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "speaker": "SAGE",
+      "name": "Una",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "UNA_PAGES",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What are you reading?",
+          "reply": "A list of mistakes. Mine. I used to keep them at the back of my notebook. Now I start there. It saves time.",
+          "again": "I have a whole page on the color of the sun. It was a very good page until I saw one."
+        },
+        {
+          "slot": 2,
+          "key": "UNA_TREES",
+          "when": "ANYTIME",
+          "after": [
+            "WICK_DOORS"
+          ],
+          "ask": "What does Wick's little city mean?",
+          "reply": "If he can read the doors, there may be names on them. My map has only the word 'marsh'. That hardly seems enough.",
+          "again": "A street you can walk down is a better argument than a map. Especially if the two disagree."
+        },
+        {
+          "slot": 3,
+          "key": "UNA_WATER",
+          "when": "READ_REGISTER",
+          "after": [],
+          "ask": "The register says to keep silent.",
+          "reply": "Somebody went back and put that order in. See the space between those last two lines? The letters barely fit.",
+          "again": "What kind of person kept those names when the palace wanted no witnesses? I'd like to meet that teacher."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "speaker": "SHEPHERD",
+      "name": "Len",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "LEN_NAMES",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Do they all have names?",
+          "reply": "Names. Middle names, some of them. I can call any one of them out of a crowd and watch every other sheep come running.",
+          "again": "You have to whisper. If the others hear you, they think you've got an apple."
+        },
+        {
+          "slot": 2,
+          "key": "LEN_REED",
+          "when": "FOUND_REED",
+          "after": [],
+          "ask": "Does Reed ever go back to the burrow?",
+          "reply": "Every few days. I put a sprig of mint on the step. If it's gone by dawn, I know she's been home.",
+          "again": "You can always tell when Reed's had mint. She sneezes twice."
+        },
+        {
+          "slot": 3,
+          "key": "LEN_PINK",
+          "when": "WORE_WOOL",
+          "after": [],
+          "ask": "Can I keep the wool dry?",
+          "reply": "Turn it inside out in a shower. That's what I'd tell the sheep if I could get them inside out.",
+          "again": "A little rain won't hurt. I've seen Bran come out of a puddle looking like a pot of jam."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "speaker": "GUARD",
+      "name": "Fen",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "FEN_KNOT",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What do you keep under your glove?",
+          "reply": "A piece of thread. Take a turn round your thumb for each person out on patrol. Undo one when you see them come back.",
+          "again": "Some nights I get to take my gloves off early. Those are good nights."
+        },
+        {
+          "slot": 2,
+          "key": "FEN_BIRD",
+          "when": "FEN_SUNRISE",
+          "after": [],
+          "ask": "Do you still whistle to the bird?",
+          "reply": "At dusk. Twice. If I miss a night it comes right down to the gate and shouts at me.",
+          "again": "You should hear the thing in the rain. We've got very different ideas about whose turn it is to stand watch."
+        },
+        {
+          "slot": 3,
+          "key": "FEN_VEIL",
+          "when": "PRESENTED_KNOT",
+          "after": [],
+          "ask": "Veil called it a family knot.",
+          "reply": "My sister's. See how the loops lean left? She would tie them with her teeth, hands full of patrol lamps.",
+          "again": "A knot like that says two things. I'm still here. Come home."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "speaker": "STRANGER",
+      "name": "Veil",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "VEIL_JOKE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Does anyone call you by another name?",
+          "reply": "Gran calls me 'In or out?' I used to stand with one foot in the doorway, in case she changed her mind about the road.",
+          "again": "Some mornings she has a second question. 'With a coat?'"
+        },
+        {
+          "slot": 2,
+          "key": "VEIL_TALLY",
+          "when": "ANYTIME",
+          "after": [
+            "JORY_EIGHT"
+          ],
+          "ask": "I spoke to Jory about the eighth.",
+          "reply": "He counted his teacher? Gran does that. Even now, when she pours tea, she counts the person with the pot. I'd better tell her.",
+          "again": "Gran says the teacher made a rule. Whoever did the counting got the first piece of cake. Jory was very quick."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "speaker": "AMA",
+      "name": "Ama",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "AMA_ROWAN",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Who taught Rowan to jump?",
+          "reply": "The ducks. They used to march across the lane behind the mill. Never a break in the line. One day he simply tucked up his feet.",
+          "again": "Now he can do it without the ducks. A relief to us all."
+        },
+        {
+          "slot": 2,
+          "key": "AMA_VOICE",
+          "when": "READ_WEDDING",
+          "after": [],
+          "ask": "I found the post at the wedding tree.",
+          "reply": "When you pass that tree, leave a moment for the echo. A good runner knows the names on the route. A great one knows who misses them.",
+          "again": "I can hear the old post from my orchard on clear days. Don't tell Rowan. He'll want to race the sound."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "speaker": "ORLA",
+      "name": "Orla",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "ORLA_TEETH",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Do you count all those teeth?",
+          "reply": "Just the gaps. A broken tooth is easy. A gap one hair too narrow will stop a wheel for half a winter.",
+          "again": "Once I took a whole mill apart looking for a noise. Found a frog in my lunch pail."
+        },
+        {
+          "slot": 2,
+          "key": "ORLA_FARM",
+          "when": "RIVER_GANNET",
+          "after": [],
+          "ask": "I sent the flow to Gannet.",
+          "reply": "Ha! Count the turns of that split wheel next time. The farm pipe runs uphill. It takes a patient little pump to do that.",
+          "again": "Pipes hum when the water's pushing hard. Feel the brass when the wheel goes round. It'll set your bones humming too."
+        },
+        {
+          "slot": 3,
+          "key": "ORLA_SCHOOL",
+          "when": "RIVER_OSIER",
+          "after": [],
+          "ask": "The old school has water again.",
+          "reply": "Try looking down at the landing. Trout line up facing the flow. Seven little needles on a water compass.",
+          "again": "I wonder if the schoolchildren knew that trick with the fish. I hope they got to spend whole days in the river."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "speaker": "NIM",
+      "name": "Nim",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "NIM_HOURS",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What counts as a holiday?",
+          "reply": "Every hundredth drip. On the day my brother left, I counted to ninety-nine. I've been meaning to finish.",
+          "again": "I can tell you exactly how long it takes to say goodbye. One drip. You'd think it would be longer."
+        },
+        {
+          "slot": 2,
+          "key": "NIM_LEDGER",
+          "when": "READ_REGISTER",
+          "after": [],
+          "ask": "The register says 'No witnesses.'",
+          "reply": "That's a very odd thing to write. Somebody had to see the order to copy it. Somebody had to count the seven.",
+          "again": "There should be a name at the bottom. Turn the page sideways. Sometimes you can see the stroke of a pen long after the ink goes."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "speaker": "YARA",
+      "name": "Yara",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "YARA_KNOT",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "How do you tie a knot in a storm?",
+          "reply": "In your pocket. Do it a thousand times there and your fingers can remember it when you can't even see the end of the rope.",
+          "again": "You need a pocket big enough for both hands. I sewed two of mine together."
+        },
+        {
+          "slot": 2,
+          "key": "YARA_WINGS",
+          "when": "RETURNED_FIRE",
+          "after": [],
+          "ask": "Rime's back on the post route.",
+          "reply": "Two bells on the harness for a headwind. One for a landing. I can tell who's coming with my back to the mountain.",
+          "again": "There's a third note now. Something singing along with the harness. Did you leave a letter in the saddle?"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "speaker": "EDA",
+      "name": "Eda",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "EDA_GLASS",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Is it hard to make clear glass?",
+          "reply": "Clear is awful. One tiny bubble and there goes clear. I keep the bits with bubbles. Look through one and you can see the room upside down.",
+          "again": "I put a bubble low down in the wagon window for Grandad. He says it's the only way he can get his feet over his head."
+        },
+        {
+          "slot": 2,
+          "key": "EDA_TEACHER",
+          "when": "ANYTIME",
+          "after": [
+            "JORY_EIGHT"
+          ],
+          "ask": "Jory always counted the teacher.",
+          "reply": "Did he tell you why? She used to say an empty chair could spoil a whole school. I want to put a light in her window.",
+          "again": "His teacher carried seven names all the way out of Osier. He carried hers. I think that's a fair exchange."
+        },
+        {
+          "slot": 3,
+          "key": "EDA_FOX",
+          "when": "GAVE_PICTURE",
+          "after": [],
+          "ask": "A child called Fox kept my picture.",
+          "reply": "You gave away the only copy? Good. If I put every pane I love in my own window, I'd be sitting here in the dark.",
+          "again": "Leave a little space at the bottom when you draw a sky. That's where a child can imagine standing."
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "speaker": "JORY",
+      "name": "Jory",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "JORY_OAR",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why carry an oar up a hill?",
+          "reply": "Makes a good walking stick. Better still, when two of us are tired, we take an end each and neither of us has to say so.",
+          "again": "Eda keeps trying to mend the end that's worn down. It took me fifty years to get it to fit my hand."
+        },
+        {
+          "slot": 2,
+          "key": "JORY_EIGHT",
+          "when": "READ_REGISTER",
+          "after": [],
+          "ask": "The roll only names seven.",
+          "reply": "Seven children, yes. Now count the woman who carried the smallest boy from the water to the cart. That's eight. I was the boy.",
+          "again": "She gave me her coat. For the whole ride I could hear her keys tapping against my knee."
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "speaker": "RIME",
+      "name": "Rime",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "RIME_EARS",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Who was your first passenger?",
+          "reply": "Orrin's grandfather. I carried the clapper. He carried a lunch for two. I ate the lunch and he flew home hanging on to my ears.",
+          "again": "You could ask Orrin about the cap. Blue wool tickles. All those miles! I had to shake the snow out of my nose with both ears tied up."
+        },
+        {
+          "slot": 2,
+          "key": "RIME_SONG",
+          "when": "HEARD_CHORD",
+          "after": [],
+          "ask": "I heard a mountain sing back.",
+          "reply": "You heard the space between two breaths. My mother waited a whole winter for the next one before we flew over that ridge.",
+          "again": "Never land on a slope that moves while you watch it. Even if that's where you left your breakfast."
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "speaker": "WICK",
+      "name": "Wick",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "WICK_CAKE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Who tests the mooncakes?",
+          "reply": "I do. The baker wants every door in Blackroot to have a good one. You can't tell by looking. I'm very thorough.",
+          "again": "Some days I have to go round twice. You'd be surprised how much trouble a second tray of cakes can be."
+        },
+        {
+          "slot": 2,
+          "key": "WICK_DOORS",
+          "when": "SECOND_FIRE",
+          "after": [],
+          "ask": "Can you read the little city?",
+          "reply": "A red step means somebody there will take in a stranger. I counted eleven. Imagine swimming down to one and knocking.",
+          "again": "Could you tell someone about those steps? I have to keep the lamps here. I'd like another pair of eyes on the water."
+        },
+        {
+          "slot": 3,
+          "key": "WICK_RIME",
+          "when": "RETURNED_FIRE",
+          "after": [],
+          "ask": "Rime is flying again.",
+          "reply": "Then I'd better light the high windows first. I left them till last once. Found a dragon in the pantry, apologising to a bag of flour.",
+          "again": "High windows first. I wrote it on my ladder. If you ever meet a dragon with flour on its nose, keep it to yourself."
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 // GNU ld --wrap redirects only this test executable's file operations.
 #include "game.h"
+#include "conversations.h"
 #include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -59,6 +60,10 @@ int main(int argc, char **argv) {
     assert(writeSave(0, &g.p));
     g.p.gold = 20;
     g.p.flags |= FAVOR | REED | BEACON;
+    askAround(&g, PIP);
+    converse(&g, A);
+    converse(&g, B);
+    assert(metBefore(&g.p, PIP));
     Save disk;
     for (int i = FULL; i <= DENIED; i++) {
         failure = i;
@@ -67,10 +72,10 @@ int main(int argc, char **argv) {
         assert(g.page == PAUSE && g.notice && strstr(g.msg, "failed"));
         assert(!g.storyTimer && !(g.finishedStories & (1u << Q_LAMP)));
         failure = OK;
-        assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15);
+        assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15 && !metBefore(&disk,PIP));
     }
     assert(writeSave(0, &g.p));
-    assert(load(0, &disk) == 1 && disk.gold == 20);
+    assert(load(0, &disk) == 1 && disk.gold == 20 && metBefore(&disk,PIP));
     // Newer schema in one bank prevents writing even over a good peer.
     flip("dawn-0-1.save", 5);
     assert(load(0, &disk) < 0 && !writeSave(0, &g.p));
@@ -87,7 +92,7 @@ int main(int argc, char **argv) {
     }
     assert(load(0, &disk) == 1 && disk.gold == 15);
     for (int slot = 1; slot <= 2; slot++)
-        assert(load(slot, &disk) == 1 && disk.gold == slot);
+        assert(load(slot, &disk) == 1 && disk.gold == slot && metBefore(&disk,PIP));
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");
 }

@@ -193,6 +193,12 @@ static void leg(Joint *j, const Pose *p, int k, Foot f, float drop) {
     float x = s * .12f;
     Joint *upper = j + THIGH_L + k, *lower = j + SHIN_L + k, *boot = j + BOOT_L + k;
     V hip = {x, .806f, 0}, knee = {x, .437f, 0}, ankle = {x, .111f, 0};
+    if (p->atTable) {
+        rotateJoint(upper, j + WAIST, hip, -1.363f, 0, .135f * s);
+        rotateJoint(lower, upper, knee, 1.46f, 0, -.082f * s);
+        rotateJoint(boot, lower, ankle, -.097f, .11f * s, 0);
+        return;
+    }
     if (p->seated) {
         rotateJoint(upper, j + WAIST, hip, -.947f, 0, .787f * s);
         rotateJoint(lower, upper, knee, 1.261f, 0, -.335f * s);

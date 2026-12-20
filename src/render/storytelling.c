@@ -29,6 +29,11 @@ static Manner delivery(const Game *g, int role) {
         [AMA] = {FINGER_POINT, 1, 43, .109f},   [ORLA] = {OPEN_HAND, 0, 55, -.122f},
         [NIM] = {FINGER_POINT, 1, 62, .083f},   [YARA] = {OPEN_HAND, 0, 94, -.08f},
         [EDA] = {PALM_UP, 1, 56, -.12f},        [JORY] = {PROMISE, 0, 69, .09f}};
+    if (g->stories.mode == AT_TABLE) {
+        if (role == PIP && !g->p.breakfast && g->stories.course == 1)
+            return (Manner){PROMISE, 1, 12, -.066f};
+        return dawn[role];
+    }
     if (g->stories.mode == FINISHED_QUILT)
         return (Manner){PROMISE, 1, 21, .091f};
     if (g->stories.mode == QUOTE && g->stories.question)

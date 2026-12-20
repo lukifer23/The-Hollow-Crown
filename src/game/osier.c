@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "conversations.h"
 
 typedef struct {
     int kind;
@@ -39,7 +40,7 @@ static int riverShelf(const Save *p) {
     return roadKnown(p) ? Q_VANISHED + 1 : Q_VANISHED;
 }
 int journalCount(const Save *p) {
-    return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p);
+    return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p);
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
@@ -52,7 +53,11 @@ int journalId(const Save *p,int row) {
         if (row == n) return Q_GARLAND;
         ++n;
     }
-    return row == n && flockKnown(p) ? Q_SHEEP : -1;
+    if (flockKnown(p)) {
+        if (row == n) return Q_SHEEP;
+        ++n;
+    }
+    return row == n && tableKnown(p) ? Q_TABLE : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
@@ -67,8 +72,14 @@ int journalRow(const Save *p,int id) {
 const char *loosePage(const Save *p) {
     switch (riverShelf(p)) {
     case Q_FLEET + 1:
-        if (schoolKnown(p) && garlandKnown(p))
-            return flockKnown(p) ? NULL : "A strand of pink wool. 'I saw them behind the barley barn, just south of Gannet Farm. Ask Len.'";
+        if (schoolKnown(p) && garlandKnown(p)) {
+            if (!flockKnown(p))
+                return "A strand of pink wool. 'I saw them behind the barley barn, just south of Gannet Farm. Ask Len.'";
+            if (!tableKnown(p) && (p->tales & PIPES))
+                return "A scrap from the Kettle. 'Whose spoon is that ringing in the bell?' "
+                       "Try R1 for Questions when you talk to Marn or Pip.";
+            return NULL;
+        }
         if (schoolKnown(p))
             return "Two lines from Ama. 'At the honey reeds, southwest of town, my gentlest sunhart waits for a wedding.'";
         return

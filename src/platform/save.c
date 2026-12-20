@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "conversations.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -21,7 +22,7 @@ bool storage(const char *path) {
     return true;
 }
 bool valid(const Save *p) {
-    if ((unsigned)p->area >= AREAS)
+    if ((unsigned)p->area >= AREAS || !validConversations(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -88,8 +89,13 @@ bool valid(const Save *p) {
            (!(p->flags & PAID) || (p->flags & HATCH)) &&
            (!(p->flags & DEED) || (p->flags & PAID)) && (p->area != HOME || (p->flags & DEED));
 }
+// The high half of a tag selects a domain. Domain zero keeps the original
+// values and their order. Others assign a stable 16-bit ID to each owner.
+// Each entry still takes exactly eight bytes, so the length check works for
+// every generation. The extra byte detects an oversized file on read.
+enum { BANK_BYTES = 4096, CONTACT_DOMAIN = 1, BREAKFAST = 0x20001 };
 typedef struct {
-    unsigned char data[1024];
+    unsigned char data[BANK_BYTES + 1];
     int i;
 } Buf;
 static void put(Buf *b, uint32_t u) {
@@ -114,15 +120,17 @@ static uint32_t crc(Buf *b) {
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
-    FORMAT = 28,
+    FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR),
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 2,
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
 #undef ONE
-_Static_assert(MAX_DATA < 240 && MAX_PREF < 240 && sizeof(float) == 4, "record size");
+_Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
+                   sizeof(float) == 4,
+               "record size");
 typedef struct {
     Save p;
     Settings s;
@@ -144,7 +152,8 @@ static bool futureField(uint32_t version, uint32_t tag, uint32_t value) {
                      {25, 236, Q_GARLAND},
                      {26, 239, Q_SHEEP},
                      {27, 240, Q_SHEEP},
-                     {28, 244, QUEST_COUNT}};
+                     {28, 244, Q_TABLE},
+                     {29, 245, Q_TABLE}};
     if (version < 23 && tag >= 215 && tag <= 217 && value > 16383)
         return true;
     for (int i = 0; i < COUNT(revisions); ++i)
@@ -162,7 +171,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
     if (!version || version > FORMAT)
         return -2;
     int base = 4 * (5 + (slot == 3 ? PREF : DATA));
-    if (n < base || n == (int)sizeof b->data || (n - base) % 8 || (version == 1 && n != base) ||
+    if (n > BANK_BYTES)
+        return -2;
+    if (n < base || (n - base) % 8 || (version == 1 && n != base) ||
         get(b) != (unsigned)slot)
         return -1;
     r->rev = get(b);
@@ -208,6 +219,27 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag <= prev)
             return -1;
         prev = tag;
+        if (tag >> 16) {
+            if (slot == 3 || version < 29)
+                return -2;
+            if (tag == BREAKFAST) {
+                if (value > TABLE_DOOR)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.breakfast = value;
+                continue;
+            }
+            if ((tag >> 16) != CONTACT_DOMAIN)
+                return -2;
+            unsigned id = tag & 65535;
+            if (!id || id > CONTACTS || (value & ~contactMask(id)))
+                return -2;
+            if (!value)
+                return -1;
+            r->p.conversations[id - 1] = value;
+            continue;
+        }
         if (slot != 3 && futureField(version, tag, value))
             return -2;
         if (slot == 3) {
@@ -345,6 +377,17 @@ static int accessSlot(int slot, Record *val, bool putIt) {
     }
         PROGRESS(WRITE)
 #undef WRITE
+        for (unsigned id = 1; id <= CONTACTS; id++) {
+            uint32_t memories = val->p.conversations[id - 1];
+            if (memories) {
+                put(&b, (CONTACT_DOMAIN << 16) | id);
+                put(&b, memories);
+            }
+        }
+        if (val->p.breakfast) {
+            put(&b, BREAKFAST);
+            put(&b, val->p.breakfast);
+        }
     }
     put(&b, crc(&b));
     // Refuse to replace a bank if schema edits produced an unreadable record.

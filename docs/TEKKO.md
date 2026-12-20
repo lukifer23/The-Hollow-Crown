@@ -95,6 +95,8 @@ sh /home/player/hollow-crown-preview/launch.sh play
 
 As of 0.48, `launch.sh` accepts any [named route](../tests/routes.txt) present in the verified manifest. It also accepts `verify` for the adventure and `visor` for the first-person variant. Start with score (two records and three phrases) and glide (one saved reply and both wing colors). Check that both return to the menu with the replay verified. 0.49 through 0.51 write format 27. From 0.52, keep a matching data backup before switching away from the new format 28.
 
+For 0.54, keep a verified copy of all format 28 banks before touching a real profile. First run `sh /home/player/hollow-crown-preview/launch.sh social` from the isolated preview with the launcher and other games idle. Check the three faces, the two brass shapes and R1 for Questions. Test pressing B before and after stamping, then close and continue from the same disposable slot. Odyssey takes Pip's side of the story first and returns to a furnished cottage. Verify the bracket below the paper boats.
+
 For 0.53.1 use the same three routes as 0.52 at 480. Check `Field warmup` for `mask 3`, then use `python3 tools/report.py <copy-of-trace.csv>` on the host to identify the first southern ground submission. Compare the `draw` column there, separately from `save_ms` and swap.
 
 In 0.53 test Start, then Y on a new traveler and an older profile. Check the gold edge around the bell, the heading, the question and the active task. With more than one page, check both shoulders. B must restore your place in Pause. A must open a related journal entry without moving a pin. The final frames of `odyssey` exercise all nine plates. Format 28 is unchanged.

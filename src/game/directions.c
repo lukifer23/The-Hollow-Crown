@@ -302,6 +302,66 @@ static float offTrack(Point a, Point b, Point p) {
     float t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz + .0001f), 0, 1);
     return gap(p, (Point){a.x + t * dx, a.z + t * dz});
 }
+// The road graph knows stone and wood. A resident can stop in the
+// corridor for a conversation, especially by the foot of the bell.
+// Check only the next few strides, and offer the shortest clear side of
+// that person. This changes the needle, never the traveller's velocity.
+static void passResident(const Game *g, Point at, Point *aim, float *remaining) {
+    const Save *p = &g->p;
+    if (!outside(p->area) || g->target == g->guide.site)
+        return;
+    float r = p->riding ? .49f : .32f, space = r + .33f;
+    Point center = {0};
+    float near = TALK_RANGE;
+    for (int i = 0; i < RESIDENTS; ++i) {
+        int id = actorSite(i);
+        if (id == g->guide.site)
+            continue;
+        Site s = liveSite(g,id);
+        if (s.area != p->area || fabsf(s.x-at.x) >= near || fabsf(s.z-at.z) >= near)
+            continue;
+        Point pos = {s.x,s.z};
+        float d = gap(pos, at);
+        if (d >= near || offTrack(at,*aim,pos) > space+.06f ||
+            (pos.x-at.x)*(aim->x-at.x)+(pos.z-at.z)*(aim->z-at.z) <= 0)
+            continue;
+        center = pos;
+        near = d;
+    }
+    if (near >= TALK_RANGE)
+        return;
+    float length = gap(at,*aim);
+    float part = fminf(1, (near+1.5f)/fmaxf(.01f,length));
+    Point beyond = {at.x + part*(aim->x-at.x),at.z + part*(aim->z-at.z)};
+    float best = 1e6f, angle = atan2f(at.x-center.x, at.z-center.z);
+    Point turn = *aim;
+    for(int side=-1;side<=1;side+=2) {
+        Point prev=at, first=at;
+        float cost=0;
+        for(int i=1;i<=5;i++) {
+            float a=angle+side*i*(PI/6);
+            Point q = {center.x+(space+.208f)*sinf(a),center.z+(space+.208f)*cosf(a)};
+            if (offTrack(prev,q,center) < fminf(near,space)-.001f ||
+                occupied(g,p->area,q.x,q.z,r) || !footLine(p->area,prev,q,r))
+                break;
+            cost+=gap(prev,q);
+            prev=q;
+            if (i==1 || (offTrack(at,q,center)>space+.04f && footLine(p->area,at,q,r)))
+                first=q;
+            float via=cost+gap(q,beyond);
+            if(via<best && offTrack(q,beyond,center)>=space && footLine(p->area,q,beyond,r)){
+                turn=first;
+                best=via;
+                break;
+            }
+        }
+    }
+    if (best<1e6f) {
+        *remaining += best-gap(at,beyond);
+        *aim = turn;
+    }
+}
+
 bool guideTurn(Game *g, Point *next, float *remaining) {
     GuidePath *t = &g->guide;
     const Save *p = &g->p;
@@ -360,5 +420,6 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         *next = to;
         *remaining = gap(at, to);
     }
+    passResident(g,at,next,remaining);
     return true;
 }

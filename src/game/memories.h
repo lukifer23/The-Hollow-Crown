@@ -2,7 +2,7 @@
 #include "game.h"
 
 enum { EDA_BIT = 1 << 14, JORY_BIT = 1 << 15, GLASS_PAIR = EDA_BIT | JORY_BIT };
-enum { ASK = 1, QUOTE, FINISHED_QUILT };
+enum { ASK = 1, QUOTE, FINISHED_QUILT, QUESTIONS, ANSWERING, TABLE_INVITE, AT_TABLE };
 enum { PATCHES = 16, ROW_LENGTH = 8, TO_WEAVE = 5, PIP_BIT = 1 };
 typedef struct {
     int bit, site;

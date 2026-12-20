@@ -1,6 +1,7 @@
 #include "dungeon.h"
 #include "interface.h"
 #include "memories.h"
+#include "conversations.h"
 void panel(int x, int y, int w, int h) {
     rect(x + 3, y + 4, w, h, 0x0a1023, 110);
     rect(x, y, w, h, INK, 230);
@@ -488,6 +489,10 @@ void hud(Game *g) {
         label(472,425,0,GOLD,"A   Close");
         break;
     case TALK:
+        if (g->stories.mode >= QUESTIONS) {
+            questionsPanel(g);
+            break;
+        }
         if (g->stories.mode) {
             talesPanel(g);
             break;
@@ -502,6 +507,8 @@ void hud(Game *g) {
         rect(612, 293, 4, 44, GOLD, 240);
         icon(41, 302, 28, I_SUN, GOLD);
         label(80, 298, 1, GOLD, "%s", sites[g->dialog].name);
+        if (canDiscuss(&p, g->dialog))
+            label(450, 303, 0, TEAL, "R1   Questions");
         paragraph(g->msg, 40, 344, 560, CREAM);
         if (g->dialog == FOX_PERCH && p.skyInk) {
             icon(396, 302, 27, I_CHECK, TEAL);

@@ -456,12 +456,36 @@ static void smithContact(void) {
     assert(apex > 2.29f && hits == 3);
     printf("PASS three strikes over 288 ticks, hot stock contact and rebound\n");
 }
+static void mealPoses(void) {
+    Game table = {.page=TALK, .p={.area=INN}, .stories={.mode=AT_TABLE}};
+    int peakVertices=0;
+    const int lines[]={INNKEEPER,PIP,INNKEEPER,SMITH,SMITH,PIP,INNKEEPER};
+    for(int i=0;i<COUNT(lines);i++){
+        table.dialog=lines[i];
+        table.stories.course=i;
+        for (int t=0;t<180;t+=3) {
+            table.poseTime=180*i+t;
+            table.speaking=t;
+            table.stories.stamp=1+(t%2);
+            nv=printCount=0;
+            serveBreakfast(&table);
+            assert(printCount==PORTRAIT_POINTS+2*FIELD_FACE_POINTS);
+            if(nv>peakVertices)peakVertices=nv;
+            for(int j=0;j<nv;j++) {
+                Vertex v=verts[j];
+                assert(v.x>1 && v.x<5.1f && v.z>-1.7f && v.z<2.3f && v.y>-.08f && v.y<2.7f);
+            }
+        }
+    }
+    printf("PASS 420 breakfast poses with three faces, peak %d triangles\n",peakVertices/3);
+}
 void footworkChecks(void);
 void meshChecks(void);
 int main(void) {
     meshChecks();
     footworkChecks();
     greetings();
+    mealPoses();
     flightBounds();
     maulPoses();
     staffPoses();

@@ -6,6 +6,14 @@ Screenshots and notes from earlier previews. Read the traveler’s guide for the
 
 ## The Long Road
 
+**Preview 0.54 · A Place at the Table**
+
+Pip and Marn each know half of a small mystery. Follow the sound of the lowest pipe to the Copper Kettle. Talla agrees to help. Over breakfast the player can choose to stamp an open door or a very odd duck.
+
+![An open door on the shelf above the tulips, with the paper boats overhead](shots/littleDoor.png)
+
+The [guide](TRAVELERS_GUIDE.md#a-place-at-the-table) includes both ways to start. To record the three-minute route with the original mixer, run `./build.sh desktop` and `./build.sh trace` followed by `ROUTE=social bash tools/record.sh`. The automated player spends extra time on the dialogue pages. The ordinary command replay includes the same journey, reloads and decision.
+
 **Preview 0.51 · The Clock Remembers**
 
 You can reach the watchtower before you meet a single villager. Try the east door first, follow the beam and listen at the well. When you reach the clock, each stone remembers your note. You can go home for help and come back to finish the song.

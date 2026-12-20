@@ -2,6 +2,9 @@
 
 // The ordered core is shared with the first preview. Never reuse an ID.
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
+// A contact has a permanent one-based ID in content/conversations.json.
+// The table never uses the order of a scene, quilt or schedule.
+enum { CONTACTS = 18 };
 enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 };
 // clang-format off
 #define FIELDS(F)      \
@@ -151,6 +154,8 @@ typedef struct {
     FIELDS(DECLARE_VALUE)
     float x, z, yaw;
     PROGRESS(DECLARE_TAG)
+    uint32_t conversations[CONTACTS];
+    int breakfast;
 } Save;
 typedef struct {
     SETS(DECLARE_VALUE)

@@ -1,0 +1,29 @@
+#pragma once
+#include "game.h"
+
+uint32_t contactMask(unsigned id);
+bool validConversations(const Save *p);
+
+// IDs live in the book. The UI holds only a transient row while the game is paused.
+enum { TABLE_DUCK = 1, TABLE_DOOR = 2 };
+typedef struct {
+    const char *question;
+    bool heard;
+} Question;
+
+bool canDiscuss(const Save *p, int site);
+bool metBefore(const Save *p, int site);
+void introduce(Game *g, int site);
+int questionCount(const Game *g);
+Question questionAt(const Game *g, int row);
+const char *speakerName(int site);
+void askAround(Game *g, int site);
+void converse(Game *g, unsigned hit);
+const char *rememberLadle(const Save *p, int site);
+bool tableKnown(const Save *p);
+bool invitedInside(const Save *p);
+int tableSteps(const Save *p);
+const Chapter *tableChapter(const Save *p);
+void pullUpChair(Game *g);
+void tableInput(Game *g, unsigned hit);
+bool tableChoice(const Game *g);

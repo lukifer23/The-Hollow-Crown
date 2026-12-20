@@ -1,4 +1,6 @@
 #include "render.h"
+#include "memories.h"
+#include "conversations.h"
 
 // The Kettle and the cottage were built from the same dismantled mill.
 // Shared joinery, but the Kettle has a pantry and an open stone chimney.
@@ -145,11 +147,15 @@ static void table(float x, float z) {
             taper(u, 0, v, .159, .127, .533, 5, POST);
             taper(u, .51, v, .349, .34, .11, 8, PINE);
         }
+    }
+    box3(x, 1.016, z, .71, .014, .283, 0x984045);
+}
+static void flowers(float x, float z) {
+    for (int j = -1; j <= 1; j += 2) {
         taper(x, 1.02, z + j * .679, .26, .286, .031, 9, 0xefe2af);
         taper(x, 1.051, z + j * .679, .194, .092, .148, 7, 0xcf7127);
         taper(x + .379, 1.02, z + j * .612, .099, .127, .24, 7, 0x359ba4);
     }
-    box3(x, 1.016, z, .71, .014, .283, 0x984045);
     jug(x, 1.032, z, .212, 0x26818a);
     for (int j = -2; j <= 2; j++) {
         float w = x + j * .147f;
@@ -252,6 +258,7 @@ void shelter(int area) {
     else {
         hearth();
         table(-3.165f, -.37f);
+        flowers(-3.165f, -.37f);
         table(3.165f, -.37f);
         carpet(false, 0x892c40, 0xe7a44f);
         for (int j = -1; j <= 1; j += 2) {
@@ -285,8 +292,22 @@ static void flames(float t) {
 
 void furnishings(const Game *g) {
     if (g->p.area == INN) {
+        if (g->page == TALK && g->stories.mode == AT_TABLE)
+            serveBreakfast(g);
+        else {
+            flowers(3.165f, -.37f);
+            if (g->p.breakfast)
+                innLadle(g->p.breakfast);
+        }
         flames(g->poseTime * DT);
         return;
+    }
+    // All three sets of shelf objects reach below this bracket. The
+    // lantern boats overhead still swing clear of either brass shape.
+    if (g->p.breakfast) {
+        box3(-1.486f, 1.637f, 4.589f, .391f, .072f, .293f, PINE);
+        box3(-1.486f, 1.641f, 4.282f, .392f, .061f, .021f, BRASS);
+        brassGift((V){-1.486f, 1.709f, 4.475f}, .512f, g->p.breakfast);
     }
     cottageBoats(g);
     cottageWreath(&g->p);

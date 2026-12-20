@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "conversations.h"
 int deadPercent(int index) {
     static const int sizes[] = {18, 24, 30, 10, 14};
     return sizes[(unsigned)index < COUNT(sizes) ? index : 0];
@@ -168,6 +169,19 @@ static void menu(Game *g, Cmd c) {
     if ((h & X) && !(h & B) && (g->page == PAUSE ||
         (g->page == TALK && g->dialog == FOX_PERCH && g->p.skyInk))) {
         openContents(g);
+        return;
+    }
+    if (g->page==TALK && g->stories.mode>=TABLE_INVITE) {
+        tableInput(g,h);
+        return;
+    }
+    if (g->page==TALK && (g->stories.mode==QUESTIONS || g->stories.mode==ANSWERING)) {
+        converse(g,h);
+        return;
+    }
+    if (g->page==TALK && (h & R) && !(h & B) &&
+        (!g->stories.mode || g->stories.mode==ASK) && canDiscuss(&g->p,g->dialog)) {
+        askAround(g,g->dialog);
         return;
     }
     if (g->page == ALBUM || (g->page == TALK && g->stories.mode)) {
@@ -576,8 +590,10 @@ void step(Game *g, Cmd c) {
         // A visit is still intentional during the greeting. Let leadQuest
         // see it before clearing it, or a first meeting can steal the book.
         int visit = nlandmarks + 1 + g->target;
-        if (!((c.held | c.hit) & L) || !askForStory(g, g->target))
-            interact(g, g->target);
+        int site = g->target;
+        if (!((c.held | c.hit) & L) || !askForStory(g, site))
+            interact(g, site);
+        introduce(g,site);
         if (g->pin == visit)
             g->pin = 0;
     } else if ((c.hit & A) && !g->wild.progress && !descending) {

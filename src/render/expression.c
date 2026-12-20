@@ -150,6 +150,15 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
             mouth = 2;
         } else if (who == HEALER || who == SHEPHERD || who == YARA)
             mood = 7;
+        if (g->page == TALK && g->stories.mode == AT_TABLE && !g->p.breakfast) {
+            if (g->stories.course < 2 && (who == PIP || who == INNKEEPER)) {
+                mood = 1;
+                mouth = who == PIP ? 1 : 8;
+            } else if (g->stories.course >= 3) {
+                mood = 7;
+                mouth = 11;
+            }
+        }
         if (talking) {
             int t = g->speaking;
             int aside = glanceAt(g, who);
@@ -166,7 +175,7 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
             if ((who == PIP || who == INNKEEPER || who == TRADER) && t >= 86 && t < 157)
                 mood = 7;
             mouth = syllable(g, mouth);
-        } else if (actorIndex(who) >= 0) {
+        } else if (actorIndex(who) >= 0 && g->stories.mode != AT_TABLE) {
             const Neighbor *folk = &g->folk[actorIndex(who)];
             if (fabsf(folk->glance) > .17f && mood == 0)
                 glance = folk->glance > 0 ? 1 : -1;

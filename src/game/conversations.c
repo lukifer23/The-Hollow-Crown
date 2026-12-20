@@ -1,0 +1,271 @@
+#include "conversations.h"
+#include "memories.h"
+
+// Evidence is permanent. No topic can depend on the hour, current clothes,
+// position or an item that could disappear after the conversation.
+enum {
+    MADE_PIPES,
+    ANYTIME,
+    SAW_SLEDGE,
+    RIVER_GANNET,
+    RIVER_OSIER,
+    WORE_WOOL,
+    READ_REGISTER,
+    IVI_SUNRISE,
+    AT_WINDOW,
+    FOUND_REED,
+    FEN_SUNRISE,
+    PRESENTED_KNOT,
+    READ_WEDDING,
+    RETURNED_FIRE,
+    GAVE_PICTURE,
+    HEARD_CHORD,
+    SECOND_FIRE
+};
+typedef struct {
+    int key, evidence, required[2];
+    const char *ask, *reply, *again;
+} Topic;
+typedef struct {
+    int site;
+    const char *name;
+    int first, count;
+    uint32_t mask;
+} Speaker;
+#include "conversations.inc"
+
+_Static_assert(COUNT(speakers) == CONTACTS, "Stable speaker identity");
+
+static const Speaker *person(int site) {
+    for (int i = 0; i < CONTACTS; ++i)
+        if (speakers[i].site == site)
+            return speakers + i;
+    return NULL;
+}
+const char *speakerName(int site) {
+    const Speaker *s = person(site);
+    return s ? s->name : "";
+}
+uint32_t contactMask(unsigned id) {
+    return id && id <= CONTACTS ? speakers[id - 1].mask : 0;
+}
+static bool told(const Save *p, int key) {
+    return key && (p->conversations[key / 32 - 1] & (1u << (key % 32)));
+}
+bool canDiscuss(const Save *p, int site) {
+    return person(site) && (site != RIME || (p->snow & WOKE_RIME)) && (site != WICK || p->wick);
+}
+bool metBefore(const Save *p, int site) {
+    const Speaker *s = person(site);
+    return s && (p->conversations[s - speakers] & 1);
+}
+void introduce(Game *g, int site) {
+    if (!canDiscuss(&g->p, site))
+        return;
+    uint32_t *record = &g->p.conversations[person(site) - speakers];
+    if (!*record) {
+        *record = 1;
+        g->save = 1;
+    }
+}
+
+static bool available(const Save *p, const Topic *t) {
+    for (int i = 0; i < 2; ++i)
+        if (t->required[i] && !told(p, t->required[i]))
+            return false;
+    switch (t->evidence) {
+    case ANYTIME:
+        return true;
+    case MADE_PIPES:
+        return p->tales & PIPES;
+    case SAW_SLEDGE:
+        return seenPlace(p, BELL_RUNNER);
+    case RIVER_GANNET:
+        return p->works & GANNET_FLOW;
+    case RIVER_OSIER:
+        return p->works & OSIER_FLOW;
+    case WORE_WOOL:
+        return p->fold & WOOL_GIFT;
+    case READ_REGISTER:
+        return p->works & ROLL_READ;
+    case IVI_SUNRISE:
+        return p->dawnTales & 32;
+    case AT_WINDOW:
+        return p->nightlight;
+    case FOUND_REED:
+        return p->flags & REED;
+    case FEN_SUNRISE:
+        return p->dawnTales & 256;
+    case PRESENTED_KNOT:
+        return p->tales & STRIDER;
+    case READ_WEDDING:
+        return p->garland >= VOWS_ALIGHT;
+    case RETURNED_FIRE:
+        return p->firstFire;
+    case GAVE_PICTURE:
+        return p->skyInk;
+    case HEARD_CHORD:
+        return p->melody == VERSES;
+    case SECOND_FIRE:
+        return p->secondFire;
+    }
+    return false;
+}
+
+bool tableKnown(const Save *p) {
+    return told(p, TOPIC_MARN_HANDLE) || told(p, TOPIC_PIP_NOTE);
+}
+bool invitedInside(const Save *p) {
+    return told(p, TOPIC_MARN_PLACE);
+}
+int tableSteps(const Save *p) {
+    return told(p, TOPIC_PIP_NOTE) | (told(p, TOPIC_MARN_HANDLE) << 1) |
+           (told(p, TOPIC_TALLA_BOWL) << 2) | (invitedInside(p) << 3);
+}
+
+bool validConversations(const Save *p) {
+    if ((unsigned)p->breakfast > TABLE_DOOR || (p->breakfast && !invitedInside(p)) ||
+        (p->tracked == Q_TABLE && !tableKnown(p)))
+        return false;
+    for (int i = 0; i < CONTACTS; i++) {
+        uint32_t bits = p->conversations[i];
+        if (!bits)
+            continue;
+        const Speaker *s = speakers + i;
+        if (!(bits & 1) || (bits & ~s->mask) || !canDiscuss(p, s->site))
+            return false;
+        for (int n = s->first; n < s->first + s->count; ++n)
+            if (told(p, topics[n].key) && !available(p, topics + n))
+                return false;
+    }
+    return true;
+}
+
+// Questions keep the same positions until the list is reopened. Advancing
+// the highlighted question never reveals a fact to the listener.
+static const Topic *question(const Game *g, int row, int *count) {
+    const Speaker *s = person(g->dialog);
+    int n = 0;
+    const Topic *choice = NULL;
+    if (s)
+        for (int i = s->first; i < s->first + s->count; ++i) {
+            const Topic *t = topics + i;
+            if (available(&g->p, t) && n++ == row)
+                choice = t;
+        }
+    if (count)
+        *count = n;
+    return choice;
+}
+int questionCount(const Game *g) {
+    int count;
+    question(g, -1, &count);
+    return count;
+}
+Question questionAt(const Game *g, int row) {
+    const Topic *t = question(g, row, NULL);
+    return t ? (Question){t->ask, told(&g->p, t->key)} : (Question){0};
+}
+
+void askAround(Game *g, int site) {
+    if (!canDiscuss(&g->p, site))
+        return;
+    introduce(g, site);
+    g->page = TALK;
+    g->dialog = site;
+    g->stories.mode = QUESTIONS;
+    g->stories.topic = 0;
+    int n = questionCount(g);
+    for (int i = 0; i < n; i++)
+        if (!questionAt(g, i).heard) {
+            g->stories.topic = i;
+            break;
+        }
+    g->speaking = 600;
+    g->notice = 0;
+    g->sound = RUSTLE;
+}
+
+void converse(Game *g, unsigned h) {
+    if (h & B) {
+        storyInput(g, B);
+        return;
+    }
+    if ((h & X) && askForStory(g, g->dialog))
+        return;
+    if (g->stories.mode == ANSWERING) {
+        if (h & A) {
+            g->stories.mode = QUESTIONS;
+            g->speaking = 600;
+        }
+        return;
+    }
+    int n = questionCount(g);
+    if (!n)
+        return;
+    int row = g->stories.topic;
+    if (h & (UP | DOWN)) {
+        g->stories.topic = (row + n + ((h & UP) ? -1 : 1)) % n;
+        return;
+    }
+    const Topic *t = question(g, row, NULL);
+    if (!t || !(h & A))
+        return;
+    Save *p = &g->p;
+    bool first = !told(p, t->key);
+    const char *line = first ? t->reply : t->again;
+    if (first) {
+        bool prior = tableKnown(p);
+        p->conversations[t->key / 32 - 1] |= 1u << (t->key % 32);
+        if (!prior && tableKnown(p))
+            leadQuest(g, Q_TABLE);
+        g->save = 1;
+        g->sound = CHIME;
+    } else if (t->key == TOPIC_PIP_NOTE || t->key == TOPIC_MARN_HANDLE ||
+               t->key == TOPIC_TALLA_BOWL || t->key == TOPIC_MARN_PLACE) {
+        const char *news = rememberLadle(p, g->dialog);
+        if (news)
+            line = news;
+    }
+    g->stories.mode = ANSWERING;
+    g->speaking = 0;
+    snprintf(g->msg, sizeof g->msg, "%s", line);
+}
+
+// Do not ask for an object again after it has been returned, or assume
+// that Marn knows what Pip did before the two actually sit down.
+const char *rememberLadle(const Save *p, int site) {
+    bool duck = p->breakfast == TABLE_DUCK;
+    if (site == PIP && told(p, TOPIC_PIP_NOTE)) {
+        if (p->breakfast)
+            return duck ? "Marn says that's the first duck to come out of the soup smiling."
+                        : "There's a door on Marn's ladle. If you hold it up to the fire, it looks like somebody's home.";
+        if (invitedInside(p))
+            return "You're coming to breakfast, aren't you? I've had a whole speech ready since "
+                   "yesterday. Three words. I've got two of them.";
+        if (told(p, TOPIC_MARN_HANDLE))
+            return told(p, TOPIC_TALLA_BOWL)
+                       ? "You've got the bowl. I'll bring the note. Meet you at the Kettle."
+                       : "So Marn kept the handle. Could we ask Talla to make a new bowl? I want "
+                         "to tell Marn myself.";
+    }
+    if (site == INNKEEPER && told(p, TOPIC_MARN_HANDLE)) {
+        if (p->breakfast)
+            return duck ? "There's a little brass duck on my ladle. He goes for a swim every "
+                          "morning."
+                        : "An open door, right in the palm of my hand. I feel it whenever I stir "
+                          "the pot.";
+        if (invitedInside(p))
+            return "Pick any morning. Go inside the Copper Kettle and take a seat by the blue jug. "
+                   "I'll round up the others.";
+        if (told(p, TOPIC_TALLA_BOWL))
+            return "What's that you've got there? I know Talla's hammer marks. Go on, show me.";
+    }
+    if (site == SMITH && invitedInside(p) && !p->breakfast)
+        return "I'll find Pip. You get to the Kettle and save us two stools by the blue jug.";
+    if (site == SMITH && p->breakfast)
+        return duck ? "The duck was Pip's first try at a nail. Now every child in the village "
+                      "wants a nail like it."
+                    : "I made the door with my smallest punch. Made a second one for the forge.";
+    return NULL;
+}

@@ -108,3 +108,11 @@ Read the [writer's continuity notes](NARRATIVE.md) before changing facts. A plat
 Keep large headings to 354 pixels, memories to six lines of 354 pixels and questions to two lines of 529 pixels at the native UI size. Stick to printable ASCII on the panel. Author the matching relief print in tools/chapters.py, which draws a 3×3 sheet of nine 168×192 RGB panels. Inspect build/chapters.png and render the actual book with `python3 tools/tour.py --route odyssey --out build/book dawnCard songCard roadCard waterCard classCard goldCard flightCard cityCard foxCard storyTypes`. Verify the order in tests/graphics.py. The story list groups pages by purpose in src/render/contents.c.
 
 The route harness asks for every visible page at each checkpoint. The twoRivers fixture in tests/homestead.c covers conversations in both channels before and after Jory and the window. The return route reads the old format 16 record in two processes. Include a case where the player has yet to meet the person a new line would name.
+
+## Conversation book
+
+Edit [content/conversations.json](../content/conversations.json). In a speaker record keep the same permanent ID, site and topic slots. Move topics to change presentation order. Never recycle an ID or slot, and keep an earlier question available under its original conditions. Save format 29 uses slot zero to record the meeting.
+
+Use at least one open question per speaker. Give every topic a short prompt, a first reply, a return reply and a permanent evidence condition. `after` names up to two topics heard elsewhere or earlier. Consider what this listener can know before the traveler arrives. For example, a dragon can remember the wool of a flying cap. Orrin can only answer a question about that flight once the traveler heard it from the dragon.
+
+Run `./build.sh headless` to compile the C tables and `python3 tests/conversations.py` after a desktop build for the native font checks. Up to twelve prompts per speaker appear four at a time. Prompts get 468 px. Both replies must fit three lines of 560 px. The compiler checks missing or cyclic references and impossible combinations of river choices. A change to evidence needs a matching check in src/game/conversations.c. Re-run social and odyssey from empty directories and readerChecks on real format 28 data.

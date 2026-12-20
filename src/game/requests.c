@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "conversations.h"
 
 // A chapter names the next fact that will let the story move on. Facts
 // come from the world, so a discovery made before a conversation counts.
@@ -121,6 +122,7 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_TABLE) return tableChapter(p);
     if (quest == Q_SHEEP) return flockPage(p);
     if (quest == Q_GARLAND) return garlandPage(p);
     if (quest == Q_WINDOW) return classChapter(p);
@@ -202,9 +204,13 @@ const Task *localTask(const Game *g, int quest) {
         return ledgerGoal(p, quest);
     if (p->area == TRAINING || (quest == Q_FEN && outside(p->area)))
         return watchTask(g, quest);
+    if (quest == Q_TABLE && p->area == INN && invitedInside(p) && !p->breakfast) {
+        static const Task jug = {0, BLUE_JUG, "Sit by the blue jug"};
+        return &jug;
+    }
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
-    if (quest == Q_QUILT || quest == Q_VANISHED || quest == Q_FLEET ||
+    if (quest == Q_TABLE || quest == Q_QUILT || quest == Q_VANISHED || quest == Q_FLEET ||
         quest == Q_GARLAND || quest == Q_SHEEP)
         return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
     if (p->area == BLACKROOT && quest == Q_PETALS && !p->secondFire)
@@ -308,7 +314,8 @@ const char *villageRequest(Game *g, int site) {
                                          : "Every knot is a name. Show the thread to Fen. "
                                            "He'll know the one at the end.";
             const char *road = lostRoadDialogue(g, site);
-            return road ? road : f->after;
+            const char *bowl = rememberLadle(p,site);
+            return road ? road : bowl ? bowl : f->after;
         }
         int quest = site == SAGE || site == PIP ? Q_SCORE : Q_ROAD;
         if (chapter(p, quest)->condition == f->condition) {

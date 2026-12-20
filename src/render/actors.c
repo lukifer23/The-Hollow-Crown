@@ -320,7 +320,7 @@ void scene(Game *g) {
             continue;
         if (g->page == SKATING)
             continue;
-        if (i == PARADE_DRUM)
+        if (i == PARADE_DRUM || i == BLUE_JUG)
             continue;
         if ((i >= WICK && i <= FOLDING_BENCH) || i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
             i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {

@@ -21,7 +21,7 @@ const char *questTitle(int i) {
         [Q_PETALS] = "A Letter to Yesterday", [Q_VANISHED] = "The Road That Vanished",
         [Q_WORKS] = "The Forgotten Waterworks", [Q_FLEET] = "Seven Sails for Nell",
         [Q_WINDOW] = "The Eighth Window", [Q_GARLAND] = "The Twelfth Ring",
-        [Q_SHEEP] = "A Hill of Pink Sheep"};
+        [Q_SHEEP] = "A Hill of Pink Sheep", [Q_TABLE] = "A Place at the Table"};
     return titles[i];
 }
 
@@ -158,6 +158,8 @@ const char *hintFor(const Game *g, int quest) {
         return classHint(p,quest);
     if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))
         return worksHint(p,quest);
+    if (quest == Q_TABLE && (p->area == FIELD || (p->area == INN && q->site == BLUE_JUG)))
+        return chapter(p,quest)->hint;
     if(p->area==FIELD) {
         int id = q->site;
         if(!onDuty(g,id)) {

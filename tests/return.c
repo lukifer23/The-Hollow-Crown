@@ -376,3 +376,39 @@ void beforeCut(bool after) {
     }
     checkDirections(&g);
 }
+
+// Archived 0.53 banks include the first visit to the salt gate, before
+// the two eastern readings, and both permanent water decisions.
+void beforeTalk(bool after) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    cmd((Cmd){.hit = A, .held = A});
+    assert(g.page == PLAY && valid(&g.p));
+    const Save *p = &g.p;
+    for (int i = 0; i < CONTACTS; ++i)
+        assert(!p->conversations[i]);
+    if (!after) {
+        assert(writeSave(0, p));
+        return;
+    }
+    if (p->xp == 1272) {
+        assert(p->gold == 191 && p->works == 255 && p->tracked == Q_SHEEP && p->skyInk == 2);
+        assert(p->nightTales == 21 && p->dawnTales == 10);
+        assert(finishedStories(p) == 0x1fffff);
+        readerChecks(p);
+    } else if (p->xp == 180) {
+        assert(p->area == HOME && p->hp == 69 && p->puzzle == 3 && p->gold == 61);
+    } else if (p->xp == 94) {
+        assert(p->tracked == Q_WORKS && p->works == 767 && p->placesRead == 298);
+        readerChecks(p);
+    } else if (p->xp == 84) {
+        assert(p->tracked == Q_WORKS && p->works == 319 && p->catches == 1);
+        readerChecks(p);
+    } else if (p->z < SOUTH_EDGE) {
+        assert(p->z < -445 && p->cutRead == 51 && !seenPlace(p, BELL_RUNNER));
+        assert(valid(p) && !solid(FIELD, p->x, p->z, .3f));
+    } else {
+        assert(p->xp == 18 && p->cutRead == 63 && !p->placesRead);
+    }
+    checkDirections(&g);
+}

@@ -1214,3 +1214,23 @@ QEMU ARM suite, 224 PASS records. Verified ARMv7 hard-float package and the 1,95
 * The same 539 frames at the barn still missed a refresh 269 times. Mean interval 27.191 to 27.190 ms despite 1,240 fewer submitted triangles and three fewer calls. Across Pasture the count over 27 ms fell from 1,187 to 1,130, with mean interval 22.590 to 22.377 ms. Across Long Road it fell from 770 to 733 and mean interval 19.759 to 19.682 ms. A single pair of runs gives limited evidence on steady-state speed.
 * Pasture frame 2 took 58.973 ms, including 57.076 ms in draw without a save. The slow draw breakdown put 26.95 ms in the final interface portion. This is a separate first-play cost, also visible to a lesser extent on 0.52. Keep testing the first play and menu frames independently. Long Road had one 40.959 ms save.
 * Bellcut went from 512 to 476 play frames over 27 ms, with mean interval 19.217 to 19.139 ms. The near cache loaded 172 patches, dropped 136 and topped out at 36. Play frames across the three pairs match on index, actors, actor triangles and area. Each test verified final state after reload. Retrieved and hashed the CSVs, verified the live manifest and unchanged menu, removed test files, synced and returned the handheld to the launcher. No manual controller result is inferred.
+
+## 0.54 · A Place at the Table
+
+20 December on the development laptop. No installation or test run of this build on a handheld. Measurements below use SDL offscreen, NVIDIA RTX 2050, 480×360 internal, 640×480 UI, CPUs 0 and 2 and GPU sync. Linux tests ran on the same host. Milliseconds. The desktop driver and its allocations don't represent the A23.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [social](../benchmarks/desktop/0.54-social-480.csv.gz) play | 1,807 | 0.307 | 0.479 | 0.563 | 2.180 | 113.32 | 152,136 | 0.116 |
+| social menu | 783 | 0.208 | 0.255 | 0.429 | 2.283 |  | | |
+| social transition | 81 | 0.314 | 0.506 | 0.715 | 0.715 |  | | |
+| [odyssey](../benchmarks/desktop/0.54-odyssey-480.csv.gz) play | 38,934 | 0.278 | 0.464 | 0.553 | 2.457 | 108.78 | 162,568 | 0.206 |
+| odyssey menu | 4,572 | 0.210 | 0.341 | 0.422 | 2.270 |  | | |
+| odyssey transition | 642 | 0.301 | 0.532 | 0.604 | 0.759 |  | | |
+
+
+* `./build.sh test` produced 617 PASS lines across native, sanitizer, mixer, graphics, input, content, history and storage checks. These include repeated suites. 44 full application replays verified 248,791 frames. 98 views matched the uncropped terrain pass. The animated breakfast measured 5,166 peak geometric triangles over 420 seated poses, with three separately printed faces.
+* `social` begins with an empty slot, reads the two tower records, learns Una's song, asks Marn first, tries both cancellations, stamps a duck and shares another meal. Ends with 83 XP, zero coins, an unarmed traveler and both stories finished. `odyssey` approaches through Pip after the original 21 stories, stamps the door and visits home. 44,149 frames, 22 complete entries, 1,290 XP, 191 coins, Fox's green wings, both fires, Gannet and the engraved band. Both routes re-read the choice from storage at confirmation.
+* Six disposable format 28 banks from c3db0b4 migrated with identical bytes from offset 16 through the final field. The reader unit checked 44, 25 and 24 available answers on three historical travelers with different witnesses and both water choices, plus 22 alternating writes each across slots one and two. Preserved slot zero. Fault injection now carries a pending conversation. Unknown domains, topics, owners, future stamps and a full bank of unknown pairs protected the good peer.
+* During review the needle pointed through Pip while Pip studied the bell. Added a two-sided check and a foot and saddle regression. Moved the camera clear of the restored lantern, tightened reach from the inn door, and raised the [cottage gift](shots/littleDoor.png) above existing plants. Reviewed [the apology](shots/apology.png), [the two marks](shots/twoMarks.png) and frames from a continuous 5,492-frame recording with game audio and extra dialogue reading time.
+* QEMU ARM produced 241 PASS lines. The verified ARMv7 hard-float archive has SHA256 `eea900026a3805695018410d5b7b1cdcfd8e19b5577ca08b9fcc68301d88ce67`. The 1,461,923-byte update reconstructed the package from 0.53.1, reused 42 unchanged replays and refused a mismatched base and an existing destination.

@@ -12,7 +12,7 @@ static void openFor(int who) {
         press(RIGHT);
     assert(g.stories.reader == memoryIndex(who));
 }
-static void visit(int who, const char *view) {
+void visitReader(int who, const char *view) {
     int tracked = g.p.tracked;
     openFor(who);
     if (view)
@@ -117,17 +117,17 @@ void visitorsWalk(void) {
     press(Y);
     assert(g.page == BOOK && g.bookTab == QUESTS && g.row == Q_LEDGER && g.hint && !g.pin);
     press(B);
-    visit(PIP, NULL);
+    visitReader(PIP, NULL);
     interview(PIP, NULL, NULL, NULL);
-    visit(TRADER, NULL);
+    visitReader(TRADER, NULL);
     interview(TRADER, NULL, NULL, NULL);
-    visit(ORLA, "millPatch");
+    visitReader(ORLA, "millPatch");
     interview(ORLA, NULL, NULL, NULL);
     resumeTrip();
-    visit(EDA, "farPatch");
+    visitReader(EDA, "farPatch");
     interview(EDA, "eda", "blueTwine", "clearGlass");
     resumeTrip();
-    visit(JORY, "oarsman");
+    visitReader(JORY, "oarsman");
     interview(JORY, "jory", "allAboard", "silverRiver");
     assert(schoolGlass(&g.p) && !g.stories.glassGift);
     resumeTrip();
@@ -199,7 +199,7 @@ void visitorsWalk(void) {
     mark("thanks");
     press(A);
     viewSwitch();
-    visit(PIP, NULL);
+    visitReader(PIP, NULL);
     press(A | L);
     assert(g.stories.mode == ASK && g.stories.question == 2);
     press(A);

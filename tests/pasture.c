@@ -40,11 +40,15 @@ static void meetLen(bool rider) {
     }
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TABLE &&
+           g.index.totals[LIST_OPEN] == 0 && journalRow(&g.p, Q_TABLE) == -1);
     mark("allTwentyOne");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "Marn or Pip"));
+    mark("ladleRumour");
+    press(B);
+    assert(g.page == PLAY);
     for (int n = 0; n < 35; n++)
         cmd((Cmd){.hit = n ? 0 : UP, .held = UP});
     assert(g.p.riding);

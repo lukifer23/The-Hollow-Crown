@@ -88,6 +88,7 @@ void talesPanel(const Game *g) {
     label(79, 295, 1, GOLD, "%s", m->name);
     if (mode == ASK) {
         bool ready = m->site == PIP && canWeave(p);
+        label(191, 306, 0, TEAL, "R1  Questions");
         label(370, 306, 0, TEAL, "%d / %d voices", storyCount(heard(p)), PATCHES);
         label(532, 306, 0, MUTED, "B  Leave");
         for (int k = 0; k < 2 + ready; ++k) {

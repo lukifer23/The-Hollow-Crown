@@ -1,8 +1,29 @@
 #include "render.h"
+#include "memories.h"
+
+// Keep the width of a face in the clear too. The restored lantern by
+// the bell is scenery, so the walkable point test alone cannot see it.
+static bool clearPortrait(const Game *g, Site actor, float x, float z) {
+    for (int i=0; i<8; ++i) {
+        float f=i/8.f, u=x+f*(actor.x-x), v=z+f*(actor.z-z);
+        if (actor.area==FIELD && (g->p.flags & BEACON) && dist(u+1.4f,v)<.67f)
+            return false;
+        if (cameraBlocked(actor.area,u,v,1.52f))
+            return false;
+    }
+    return true;
+}
 
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
 bool portraitCamera(const Game *g) {
+    if (g->page == TALK && g->stories.mode >= TABLE_INVITE) {
+        bool seated = g->stories.mode == AT_TABLE;
+        eye = seated ? (V){3.165f, 1.989f, -2.35f} : (V){.125f, 1.88f, -2.53f};
+        yaw = seated ? 0 : .963f;
+        pitch = seated ? .449f : .324f;
+        return true;
+    }
     if ((g->page == TALK && g->dialog == RIME) || (g->page == AIRMAIL && g->p.area == SPINE)) {
         rimeView(g);
         return true;
@@ -48,17 +69,23 @@ bool portraitCamera(const Game *g) {
     float scale = actorHeight(g->dialog);
     float start = atan2f(b->x - g->p.x, b->z - g->p.z);
     static const float turn[] = {-.27f, .27f, 0, -.75f, .75f, -1.24f, 1.24f};
+    bool fallback = false;
     for (int i = 0; i < COUNT(turn); i++) {
         float a = start + turn[i];
         float x = b->x - sinf(a) * 2.193f * scale, z = b->z - cosf(a) * 2.193f * scale;
         if (cameraBlocked(b->area, x, z, 1.52f) || !visibleSite(g,x,z,g->dialog))
             continue;
+        bool wide = clearPortrait(g, actor, x, z);
+        if (!wide && fallback)
+            continue;
         yaw = a;
         pitch = .195f;
         eye = (V){x, surface(b->area, b->x, b->z) + 1.61f * scale, z};
-        return true;
+        if (wide)
+            return true;
+        fallback = true;
     }
-    return false;
+    return fallback;
 }
 
 typedef struct {

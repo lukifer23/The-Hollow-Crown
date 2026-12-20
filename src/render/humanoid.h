@@ -65,7 +65,7 @@ typedef struct {
     bool released, clearNote;
     Dive dive;
     bool surfing;
-    bool fisher, mirror, guard, seated, skating, airborne, display, talking, evading;
+    bool fisher, mirror, guard, seated, atTable, skating, airborne, display, talking, evading;
 } Pose;
 
 static inline V grip(const Rig *r, int hand) {

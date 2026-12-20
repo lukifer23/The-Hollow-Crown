@@ -1,5 +1,23 @@
 # A traveler's guide to Avarra
 
+## A Place at the Table
+
+**R1** during a greeting opens Questions. On a keyboard use **R**. If someone's busy at the shop or forge, hold **L1** and press **A**, then press **R1**. On the keyboard use **F + E**, then **R**. Use **Up / Down** and **A**. A gold star means there's something new to ask. A check means you've talked about it before. Try it again to hear what they remember. **X** goes to Stories when the speaker has memories for the quilt. **B** leaves the conversation.
+
+Pip has a theory about the green dust on a sledge. Ask Talla if the theory holds up. Or ask a very old dragon about her first passenger, then talk to Orrin.
+
+### A seat by the blue jug
+
+1. In **A Song for the Mountain**, read the two records, take them to Una and help Pip hang the pipes. You can start the new story before playing the tune.
+2. Ask Pip about the **lowest note** or ask Marn about a **ladle**. Find the other person. Use the People page if they've gone for a walk. Your journal remembers both halves.
+3. Ask Talla to help with the repair. Return to Marn and choose the new question about the bowl.
+4. Inside the Copper Kettle, find the blue jug at the table on your right. Press **A**. If it's outside breakfast time, you can wait here until seven. **B** leaves the invitation open.
+5. Listen to the three friends. Choose a mark with **Left / Right**. Press **A** to stamp it. That's the permanent choice. Find the matching gift above the flower shelf to the left of the cottage loom once you own a home. The ladle hangs at the inn.
+
+![Choosing a mark together](shots/twoMarks.png)
+
+Come back on a wet morning. You can eat together again. Finishing breakfast restores health, stamina and magic. Only the first repair earns experience.
+
 ## Story so far
 
 Open **Start**, then press **Y**. On the keyboard use **Escape**, then **Space**. Start with the memory of your first morning. The book fills in as you travel. A question in blue is something to wonder about, even if the gold line underneath already has a check mark.

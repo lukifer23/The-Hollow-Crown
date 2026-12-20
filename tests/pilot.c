@@ -215,6 +215,34 @@ void approach(int expected, float remaining, const char *frame) {
             assert(g.page == PLAY && g.p.hp > 0);
         }
     }
-    fprintf(stderr, "Lost the trail to %d at %.2f %.2f\n", expected, g.p.x, g.p.z);
+    Point next;
+    if (guideTurn(&g,&next,&remaining)) {
+        fprintf(stderr,"Guide stalled to %d at %.4f %.4f via %.4f %.4f of %.4f %.4f (%d / %d) riding=%d target=%d\n",
+                expected,g.p.x,g.p.z,next.x,next.z,g.guide.goal.x,g.guide.goal.z,g.guide.next,g.guide.count,g.p.riding,g.target);
+        for(int n=0;n<RESIDENTS;n++){
+            Site s=liveSite(&g,actorSite(n));
+            if(s.area==g.p.area && dist(s.x-g.p.x,s.z-g.p.z)<3)
+                fprintf(stderr,"%s at %.3f %.3f\n",s.name,s.x,s.z);
+        }
+    }
     assert(0);
+}
+
+void findCottage(const char *view) {
+    press(SELECT);
+    press(A);
+    if (g.regionChart)
+        press(X);
+    int n = 0;
+    do {
+        press(DOWN);
+        assert(++n <= nlandmarks && mapLandmark(&g.p, g.row) >= 0);
+    } while (landmarks[mapLandmark(&g.p, g.row)].site != COTTAGE);
+    press(A);
+    assert(g.pin && goal(&g)->site == -4);
+    approach(-4, 3.55f, view);
+    go(10, -16.64f);
+    assert(g.target == COTTAGE);
+    use(COTTAGE);
+    assert(g.p.area == HOME);
 }

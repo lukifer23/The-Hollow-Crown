@@ -104,6 +104,7 @@ enum {
     Q_WINDOW = 18,
     Q_GARLAND = 19,
     Q_SHEEP = 20,
+    Q_TABLE = 21,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -295,6 +296,7 @@ enum {
     FOLDING_BENCH,
     EDA, JORY,
     CLASS_EXIT, LARK_SLATE, ROSE_GLASS, CLASS_PANTRY,
+    BLUE_JUG,
     SITES
 };
 typedef struct {
@@ -467,7 +469,8 @@ typedef struct {
     Party party;
     struct {
         int mode, question, reader;
-        bool glassGift;
+        int topic, course, stamp;
+        bool glassGift, returningGuest;
     } stories;
     int naming, letter, nickname, respond;
     Appearance previous;

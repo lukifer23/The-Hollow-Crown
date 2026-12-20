@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "conversations.h"
 const Weapon gear[] = {{SWORD, 19, 3, "Sunsteel", 0, 0},
                        {BOW, 14, 16, "Ash bow", .99f, 1.35f},
                        {STAFF, 24, 12, "Spark staff", 1.642f, 1.34f},
@@ -29,7 +30,7 @@ int nearest(Game *g) {
     }
     for (int i = 0; i < SITES; i++) {
         Site s = liveSite(g,i);
-        if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) ||
+        if (s.area != p.area || (i == BLUE_JUG && !invitedInside(&p)) || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) ||
             (i >= APPLE_RED && i <= APPLE_GREEN && (p.apples & (1 << (i - APPLE_RED)))) ||
             (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
@@ -38,6 +39,8 @@ int nearest(Game *g) {
         if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
+        if (i == BLUE_JUG && d > 1.32f)
+            continue;
         if (d < best && visibleSite(g,p.x, p.z, i)) {
             id = i;
             best = d;
@@ -236,14 +239,30 @@ void interact(Game *g, int i) {
             return;
         }
         break;
+    case BLUE_JUG:
+        pullUpChair(g);
+        return;
     case INNKEEPER:
         if (waitForWax(p))
             line = "I know those folds. You want beeswax and sky glass? I can wake you at dawn. The kettle and the bed are free.";
         else if (needsDawn(p))
             line = "The blue flowers open at first light. Come sit by the kettle. I can wake you at dawn. No charge.";
+        else if (rememberLadle(p, i))
+            line = rememberLadle(p, i);
         else if (p->fold & WOOL_GIFT)
             line = "Len put a pink thread in my buttonhole. At seven the ewes go up the hill to "
                    "find some more. Want to see them? I can wake you at six.";
+        else if (metBefore(p,i)) {
+            int hour = localMinute(p)/60;
+            line = hour < 6 || hour >= 19
+                       ? "You're back. I left a lamp in the window. Want to stay till morning? "
+                         "We can make tea at the fire if you have two starblooms."
+                   : p->tales & PIPES
+                       ? "Did you hear the bell this morning? One note sounded so familiar I "
+                         "nearly called out, 'Soup's on!'"
+                       : "Two starblooms for tea. Pour a little into the cup first to warm it. "
+                         "I saved your seat by the fire.";
+        }
         break;
     case SHEPHERD: {
         const char *wool = pinkWool(g);

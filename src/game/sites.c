@@ -222,7 +222,8 @@ const Site sites[SITES] = {
 [CLASS_EXIT] = {SCHOOLROOM,0,-6.71f,0xffdf92,"Out to Willowwood",""},
 [LARK_SLATE] = {SCHOOLROOM,-5.68f,2.8f,0x94e7d1,"Miss Lark's blackboard",""},
 [ROSE_GLASS] = {SCHOOLROOM,0,6.23f,0xffc668,"The eighth window",""},
-[CLASS_PANTRY] = {SCHOOLROOM,5.38f,2.8f,0xd09d73,"The parcel cupboard",""}};
+[CLASS_PANTRY] = {SCHOOLROOM,5.38f,2.8f,0xd09d73,"The parcel cupboard",""},
+[BLUE_JUG] = {INN,1.74f,-.37f,0x52baae,"Breakfast with Marn",""}};
 
 static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
                                 GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY};

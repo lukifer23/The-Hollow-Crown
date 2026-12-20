@@ -18,6 +18,13 @@ static void flood(int area, int startZ) {
     queue[tail++] = start;
     Game g = {0};
     g.p.area = area;
+    if (area == INN) {
+        g.p.x = sites[BLUE_JUG].x;
+        g.p.z = sites[BLUE_JUG].z;
+        assert(nearest(&g) != BLUE_JUG);
+        tableFixture(&g.p, 4);
+        assert(nearest(&g) == BLUE_JUG);
+    }
     bool reached[SITES] = {0};
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {

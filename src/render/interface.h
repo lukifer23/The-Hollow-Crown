@@ -54,6 +54,7 @@ int paragraph(const char *s, int x, int y, int width, Color c);
 void rosePanel(const Game *g);
 void sailPanel(const Game *g);
 void albumPanel(const Game *g);
+void questionsPanel(const Game *g);
 void talesPanel(const Game *g);
 void quiltPreview(const Game *g);
 void skyMap(const Game *g);

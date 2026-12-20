@@ -6,7 +6,15 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.53.1 · Story so far**
+**Preview 0.54 · A Place at the Table**
+
+Listen to the lowest note in Brindlewick. Then ask Marn what’s missing from the kitchen. A small act of mischief brings three people to the same table, and you get to choose the mark on a piece of brass.
+
+![Breakfast by the hearth](docs/shots/apology.png)
+
+Press **R1** during a conversation to [ask around](docs/TRAVELERS_GUIDE.md#a-place-at-the-table). Eighteen people and creatures have stories to tell. Some answers open up a conversation with someone else.
+
+**Story so far**
 
 Coming back after a break? Press **Start**, then **Y**, to open your illustrated book. See what you have learned, turn to a question you left open and press **A** for the journal. The book remembers the waterway you chose and the picture Fox kept.
 
@@ -37,6 +45,7 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 |---|---|---|
 | Move and look | Left and right sticks | WASD and mouse or J/L and I/K |
 | Talk or confirm | A | E or Enter |
+| Ask a question while talking | R1 | R |
 | Dodge or go back | B | Q or Backspace |
 | Jump or glide | Y | Space |
 | Sprint | L2 | Left Shift |
@@ -54,11 +63,11 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.53.1 writes format 28 and loads earlier profiles through format 27. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.54 writes format 29 and loads earlier profiles through format 28. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 21 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 22 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Road That Vanished](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
 * [The Forgotten Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
