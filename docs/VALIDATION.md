@@ -664,3 +664,27 @@ The 1,999,039-byte update reconstructed executable SHA-256 `e88a757c56ed7aaa481c
 | [detour](../benchmarks/desktop/0.39-detour-480.csv.gz) play | 4,695 | 0.244 | 0.436 | 0.497 | 2.281 | 98.97 | 150,836 | 0.084 |
 | detour menu | 77 | 0.227 | 0.307 | 0.417 | 0.417 |  | | |
 | detour transition | 42 | 0.315 | 0.493 | 1.079 | 1.079 |  | | |
+
+## Physical 0.39
+
+20 December · Original GA36-MB A23, Mali400 ES 2.0 Mesa 26.1.8, KMSDRM and ALSA. The idle console reported 451,900 KiB available and 45.8 G free. Ran **postmark** in staging and **detour** from the verified installation with separate disposable profiles. Both passed the in-game checks after reload. The old game and a verified snapshot of the existing save directory remain under the paired `.pre-039` names. Verified the transferred data, installed manifest, live launcher and CSVs. Left the supervisor at the home screen. No manual controller play or real character was involved.
+
+The 0.39 build eeea0c6 kept the same postmark trace and crossing indices used in 0.37. On the original GA36-MB A23 it reached its first frame in 2,744.80 ms, including 186.47 ms priming the extra arch materials. The earlier 0.37 run reached it in about 2,524 ms. Keeping all five original mip chains resident and reserving two remote geometry buffers raised reported play RSS from a peak of 35,700 to 35,828 KiB. Process RSS does not capture every driver allocation.
+
+| First outward crossing | Frame | 0.37 ms | 0.39 ms | 0.37 arch bytes | 0.39 arch bytes |
+|---|---:|---:|---:|---:|---:|
+| Bellwater | 433 | 114.485 | 21.526 | 2,671,562 | 0 |
+| Blackroot | 1,072 | 136.815 | 18.910 | 3,948,506 | 0 |
+
+Returned through Bellwater in 18.264 ms and Brindlewick in 18.134 ms. The two builds finished on approach at frames 302 and 956. Across 58 uploads, worst combined scenery preparation and upload was 9.604 ms. Longest individual CPU section 3.376 ms and upload call 7.678 ms. The biggest remaining postmark transition (52.574 ms) was at frame 3,874. The whole-route play p95 remains near two refreshes.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [postmark](../benchmarks/tekko/0.39-postmark-480.csv.gz) play | 5,406 | 18.172 | 36.251 | 36.976 | 37.435 | 2744.80 | 35,828 | 33.339 |
+| postmark menu | 390 | 18.202 | 36.316 | 37.093 | 37.172 |  | | |
+| postmark transition | 58 | 18.889 | 50.653 | 52.574 | 52.574 |  | | |
+| [detour](../benchmarks/tekko/0.39-detour-480.csv.gz) play | 4,695 | 18.220 | 36.297 | 37.066 | 52.471 | 2757.61 | 35,976 | 30.002 |
+| detour menu | 77 | 18.243 | 36.258 | 36.852 | 36.852 |  | | |
+| detour transition | 42 | 19.216 | 44.806 | 53.260 | 53.260 |  | | |
+
+All eight detour crossings measured between 18.229 and 22.450 ms with zero arch upload. Four complete builds, two evictions, two partial jobs discarded, no synchronous fallback. The frame after returning from Windmere took 52.471 ms, including 42.884 ms in swap with no scenery or cell upload. This is a residual presentation spike. These measurements cover the command runs at 480×360. Check cold remote loads and longer play separately.
