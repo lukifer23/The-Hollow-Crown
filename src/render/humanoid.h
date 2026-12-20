@@ -57,6 +57,7 @@ typedef struct {
     float fold, recover, tension;
     int carryForm, carryAge;
     GuardPose arms;
+    const StarPath *stars;
     int weapon, role;
     Point grade, drape;
     const GroundStep *steps;
@@ -93,5 +94,6 @@ void toolsInHand(const Rig *r, const Pose *p, bool detailed);
 void poseArms(Joint *j, const Pose *p, float step);
 void carryWeapon(Pose *p, const Game *g);
 void wield(Pose *pose);
+V glassPoint(const Joint *hand, const Pose *p);
 GuardPose sampleStrike(int form, float t);
 void dressHands(const Rig *r, const Pose *pose, bool improved);

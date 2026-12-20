@@ -103,8 +103,9 @@ def arm(m, s, side, low, field, hands):
         m.profile(lower,["LEATHER","BRASS","LEATHER"],5,
                   (.704,.071,.072,x,.07),(.751,.074,.078,x,.058),(.772,.078,.083,x,.051),
                   (.998,.086,.088,x),caps="t")
-        if hands:
-            m=hands[int(s>0)]
+        if not hands:
+            return
+        m=hands[int(s>0)]
         m.profile(palm,"SKIN",5,(.609,.055,.074,x,.11),(.676,.078,.086,x,.098),
                   (.748,.071,.064,x,.062),caps="b")
         # A closed grip with a thumb over two curled knuckles.

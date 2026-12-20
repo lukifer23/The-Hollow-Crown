@@ -212,8 +212,8 @@ void sparWalk(void) {
     press(SELECT);
     press(RIGHT);
     press(X);
-    press(LEFT);
-    press(LEFT);
+    for (int i = 0; i < FORMS + 1 && g.lesson.form != SUNWHEEL; i++)
+        press(LEFT);
     assert(g.page == MOVES && g.lesson.form == SUNWHEEL);
     if (!g.lesson.slow)
         press(Y);

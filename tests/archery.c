@@ -68,7 +68,88 @@ static void signalChecks(void) {
         }
     puts("PASS all six road signal orders, 48 clear sightlines, assisted and manual aim");
 }
+static Game magicLane(void) {
+    Game q = rangeLane(15);
+    q.p.magic = 15;
+    return q;
+}
+static void threadChecks(void) {
+    Cmd cast = {.held = L | X, .hit = X};
+    Game q = magicLane();
+    int ids[LINKS];
+    q.shield = 1;
+    assert(previewWeave(&q, ids) == 3 && ids[0] == BOLT && ids[1] == PEAL && ids[2] == CHIME_KITE);
+    q.p.magic = 14;
+    assert(previewWeave(&q, ids) == 0);
+    step(&q, cast);
+    assert(!q.attack && q.mana == 100 && q.notice);
+    q.p.magic = 15;
+    q.mana = 33;
+    step(&q, cast);
+    assert(!q.attack && q.mana < 34);
+    q = magicLane();
+    q.fight.action.counter = 10;
+    step(&q, cast);
+    assert(q.attack && q.attackId == SWORD && q.fight.action.form == RIPOSTE && q.mana == 100);
+    for (int rankUp = 0; rankUp < 2; rankUp++)
+        for (int aim = 0; aim < 2; aim++)
+            for (int motion = 0; motion < 3; motion++) {
+                q = magicLane();
+                if (rankUp) {
+                    q.p.magic = 34;
+                    q.p.upgrades = 2;
+                }
+                q.opt.assist = aim;
+                int power = damage(&q, STAFF) + forms[STARWEAVE].bonus;
+                step(&q, cast);
+                assert(q.attack && q.fight.action.form == STARWEAVE &&
+                       q.mana == 100 - spellCost(&q.p) - WEAVE_EXTRA);
+                for (int t = 1; t <= 66; t++) {
+                    step(&q, (Cmd){.held = motion == 1 ? L : 0,
+                                   .z = motion == 2 ? 1 : 0,
+                                   .hit = t == WEAVE_CAST ? Y : 0});
+                    assert(!q.y && !q.fight.shots[0].left);
+                    for (int i = 0; i < LINKS; i++) {
+                        int when = WEAVE_CAST + i * LINK_BEATS;
+                        int amount = (power * (100 - 15 * i) + 50) / 100;
+                        assert(q.enemy[BOLT + i].hp == 100 - (t >= when ? amount : 0));
+                        if (t == when)
+                            assert(q.fight.lastTarget == BOLT + i &&
+                                   q.fight.lastForm == STARWEAVE && q.sound == THREAD_ONE + i);
+                    }
+                }
+                assert(q.fight.action.stars.count == 3 && q.p.magic == (rankUp ? 40 : 21));
+            }
+    q = magicLane();
+    q.opt.assist = 0;
+    q.p.yaw = q.face = .42f;
+    step(&q, cast);
+    run(&q, 43);
+    assert(!q.fight.action.struck && q.fight.action.stars.count == 1 && q.p.magic == 15);
+    q = magicLane();
+    q.p.x = -4.4f;
+    q.p.z = .54f;
+    q.p.yaw = q.face = PI;
+    q.enemy[BOLT].x = q.enemy[PEAL].x = -4.4f;
+    q.enemy[PEAL].z = -8.12f;
+    q.enemy[CHIME_KITE].hp = 0;
+    step(&q, cast);
+    run(&q, 38);
+    assert(q.fight.action.stars.count == 1 && q.enemy[BOLT].hp < 100 && q.enemy[PEAL].hp == 100);
+    q = magicLane();
+    q.enemy[BOLT].hp = 1;
+    step(&q, cast);
+    run(&q, WEAVE_CAST);
+    assert(q.enemy[BOLT].hp <= 0 && q.fight.action.stars.count == 1);
+    q.enemy[PEAL].x = 7.87f;
+    run(&q, 2 * LINK_BEATS);
+    assert(q.enemy[PEAL].hp == 100 && q.enemy[CHIME_KITE].hp < 100);
+    assert(q.fight.action.stars.count == 2 && q.fight.action.stars.end[0].z == -3);
+    puts("PASS Starweave timings, rank gate, power snapshot, guard, counter, missed link, moving "
+         "foe and cover");
+}
 void stringChecks(void) {
+    threadChecks();
     signalChecks();
     for (int ticks = 1; ticks <= 89; ++ticks) {
         Game r = rangeLane(0);

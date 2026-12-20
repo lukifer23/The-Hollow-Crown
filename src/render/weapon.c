@@ -172,17 +172,38 @@ static void staff(Rig *r, const Pose *p, bool forged) {
     Joint *h = r->pose + GRIP, *crystal = r->pose + STONE;
     float t = p->elapsed, energy = p->arms.charge;
     rotateJoint(crystal, h, (V){0}, 0, t * 2.8f + energy * 2.1f, 0);
-    crystal->pos = transform(h, (V){0, .987f + .028f * sinf(3.6f * t) + .083f * energy, 0});
+    crystal->pos = glassPoint(h, p);
+    if (p->attacking && p->form == STARWEAVE) {
+        pigment(r, GEMSTONE, 0xd56afa);
+        pigment(r, WATER, 0xffb3ec);
+        pigment(r, GLINT, 0xfff6b2);
+        if (!p->firstPerson)
+            lightThreads(crystal->pos, p->stars, p->age);
+    }
     if (p->form == MEND && p->attacking)
         for (int i = 0; i < 16; i++)
             r->palette[GEMSTONE][i] = shade(0x6cffa3, .63f + i / 22.f);
+    if (forged) {
+        pigment(r, ASH_GRAIN, 0x215269);
+        pigment(r, WRAP, 0x344578);
+        pigment(r, HIDE, 0x1e284f);
+        pigment(r, ENAMEL, 0x20b3b7);
+    }
     drawModel(r, forged ? &floodStaff : &rillStaff);
+    if (!p->guard && !p->fold) {
+        if (forged)
+            drawModel(r, &tidalRing);
+        if (p->firstPerson || p->display)
+            drawModel(r, &riverKnot);
+    }
     for (int i = 0; i < 3; i++) {
         float a = t * 4 + energy * 3 + i * 2 * PI / 3, radius = .163f + energy * .22f;
         V v = transform(crystal, (V){cosf(a) * radius, .044f * sinf(a * 2), sinf(a) * radius});
         float size = (.022f + energy * .061f) * (1 - p->fold);
         taper(v.x, v.y - size, v.z, .001f, size, size, 4,
-              p->attacking && p->form == MEND ? 0x76ff90 : 0x43fff2);
+              p->attacking && p->form == MEND        ? 0x76ff90
+              : p->attacking && p->form == STARWEAVE ? 0xfe6fb8
+                                                     : 0x43fff2);
         taper(v.x, v.y, v.z, size, 0, size, 4, 0xfffeed);
     }
 }

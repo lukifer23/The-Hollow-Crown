@@ -78,7 +78,7 @@ static void warning(int area, const Enemy *e, int kind) {
         }
     }
 }
-void projectile(float base, const Missile *b) {
+void projectile(const Game *g, float base, const Missile *b) {
     float x = b->x, z = b->z;
     float h = base + 1.23f + b->rise;
     V tip = {x, h, z};
@@ -105,14 +105,37 @@ void projectile(float base, const Missile *b) {
         broadhead(end, tip, size, 0xed5036);
     } else {
         Color glow = b->owner >= 0 ? 0xff795e : b->reflected ? 0xffdd48 : 0x75fffa;
+        float scale = 1.f;
         V tail = {x - .981f * b->dx, h, z - .981f * b->dz};
-        limb(tail, tip, .012, .171, 6, glow);
-        taper(x, h - .241, z, .004, .211, .231, 7, glow);
-        taper(x, h - .01, z, .211, .003, .231, 7, 0xffffff);
+        if (b->weapon == STAFF && b->owner < 0 && !b->reflected) {
+            float d = dist(x - eye.x, z - eye.z);
+            scale = clamp(.18f * d, .36f, 1.f);
+            float travel = weapon(STAFF)->reach - b->left - weapon(STAFF)->release;
+            float length = clamp(travel, .001f, .981f);
+            tail = (V){x - b->dx * length, h, z - b->dz * length};
+            if (g && g->page == PLAY && g->opt.firstPerson && g->attack &&
+                g->fight.action.form == KINDLE && travel < 1.75f) {
+                // Join the close lens to the simulated flight for the
+                // first five ticks. Keep hit tests on the swept path.
+                V source = visorGlass(g);
+                float w = clamp(travel / 1.75f, 0, 1);
+                float u = w * w;
+                tip = addV(scaleV(source, 1 - w), scaleV(tip, w));
+                tail = addV(scaleV(source, 1 - u), scaleV(tail, u));
+                x = tip.x;
+                h = tip.y;
+                z = tip.z;
+            }
+        }
+        if (dist(tail.x - x, tail.z - z) > .01f)
+            limb(tail, tip, .012f * scale, .171f * scale, 6, glow);
+        taper(x, h - .241f * scale, z, .004f, .211f * scale, .231f * scale, 7, glow);
+        taper(x, h - .01f * scale, z, .211f * scale, .003f, .231f * scale, 7, 0xffffff);
         for (int j = 0; j < 6; j++) {
             float a = b->left * 2 + j * PI / 3;
-            taper(x - .27f * b->dx + .313f * b->dz * sinf(a), h + .311 * cosf(a),
-                  z - .27f * b->dz - .313f * b->dx * sinf(a), .05, 0, .104, 4, glow);
+            taper(x + scale * (-.27f * b->dx + .313f * b->dz * sinf(a)),
+                  h + scale * .311f * cosf(a), z - scale * (.27f * b->dz + .313f * b->dx * sinf(a)),
+                  .05f * scale, 0, .104f * scale, 4, glow);
         }
     }
 }
@@ -221,7 +244,7 @@ void foes(Game *g) {
     for (int i = 0; i < PROJECTILES; i++)
         if (g->fight.shots[i].left > 0) {
             const Missile *b = g->fight.shots + i;
-            projectile(surface(a, b->x, b->z), b);
+            projectile(g, surface(a, b->x, b->z), b);
         }
     for (int i = 0; i < IMPACTS; i++)
         if (g->fight.sparks[i].life > 0)
@@ -297,6 +320,34 @@ static void bowSight(const Game *g) {
         pip(u, v, color);
 }
 
+static void linkSight(const Game *g) {
+    if (g->page != PLAY || !g->opt.guide || g->notice || g->target >= 0)
+        return;
+    int ids[LINKS];
+    int count = previewWeave(g, ids);
+    if (count < 2)
+        return;
+    rect(146, 418, 348, 39, INK, 229);
+    label(-320, 426, 0, GOLD, "L1 + X   Starweave    /    %d in reach", count);
+    float s = sinf(yaw), c = cosf(yaw);
+    for (int i = 0; i < count; ++i) {
+        const Enemy *e = &g->enemy[ids[i]];
+        float dx = e->x - eye.x, dz = e->z - eye.z;
+        float d = dx * s + dz * c,
+              h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[ids[i]].kind) - eye.y;
+        float depth = d * cosf(pitch) - h * sinf(pitch);
+        if (depth < 1)
+            continue;
+        float k = 435.2f * lensScale / depth;
+        int x = 320 + (int)((dx * c - dz * s) * k),
+            y = 235 - (int)((h * cosf(pitch) + d * sinf(pitch)) * k);
+        y -= (int)clamp(1.02f * k, 19, 65);
+        if (x < 24 || x > 616 || y < 115 || y > 384)
+            continue;
+        rect(x - 11, y - 12, 22, 23, INK, 216);
+        label(-x, y - 12, 0, i ? TEAL : GOLD, "%d", i + 1);
+    }
+}
 void reticle(const Game *g, int weaponId) {
     if (g->wild.progress || g->p.riding)
         return;
@@ -304,6 +355,8 @@ void reticle(const Game *g, int weaponId) {
         bowSight(g);
         return;
     }
+    if (weaponId == STAFF)
+        linkSight(g);
     if (!g->opt.firstPerson) {
         if (!g->opt.assist && (weaponId == BOW || weaponId == STAFF))
             pip(320, 240, CREAM);

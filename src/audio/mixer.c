@@ -183,6 +183,16 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_TURF, 45 + v, lift * .046f);
         break;
     }
+    case THREAD_ONE:
+    case THREAD_TWO:
+    case THREAD_THREE: {
+        static const int chord[] = {57, 64, 72};
+        int note = chord[id - THREAD_ONE];
+        fx(m, S_SPIRIT, note, .191f);
+        fx(m, S_HARP, note + 12, .206f);
+        fx(m, S_MALLET, note + 7, .103f);
+        break;
+    }
     case WHIRL:
         fx(m, S_SWING, 44 + v, .251f);
         fx(m, S_STRING, 67 + v, .105f);

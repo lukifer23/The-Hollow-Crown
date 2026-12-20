@@ -130,7 +130,7 @@ The sword starts to your right, crosses in front of you and keeps going around y
 
 ![Captain Clack's turning lesson](shots/turntable.png)
 
-Try **Pack → Sunsteel → X** and move left twice to see the whole turn. Press Y to slow it down. [Watch the rematch and the new move](shots/sunwheel.mp4).
+Try **Pack → Sunsteel → X** and move left three times to see the whole turn. Press Y to slow it down. [Watch the rematch and the new move](shots/sunwheel.mp4).
 
 ## The Tin Parade
 
@@ -149,6 +149,16 @@ Hits cost a ribbon each. You have five on Story, three on Adventure or two on Le
 Beat all three acts to keep a **mirror shield**. Tap L1 just before a shot reaches you to return it for 26 damage. It works against glasswings on the road too. Keep every ribbon for a sun rosette. Each first win gives coins and XP. You can practice for skill ranks and faster times as often as you like.
 
 Press A by the drum to retire, or take the stairs back to the village. If you save and quit during a round, you'll return to a quiet roof with your earned prizes.
+
+### Starweave
+
+**Reach Magic rank 2** by hitting creatures or wind-up toys with sparks. Try the Captain's red target for your first feather, then step over to the parade drum and aim for Copper Bolt. Choose **Spark staff** from your Pack, or use Left and Right on the road until you see its name. The staff needs to be in your hand for this one.
+
+* Hold **L1** and look at Peal and Chime. When you have enough mana, numbers appear above the kites you could reach. Wait until you see **1 and 2**, then tap **X**. On a keyboard hold **F** and tap **X**. If you just caught a perfect guard, X answers with a sword counter first.
+* Start within twelve metres. The first note hits the creature ahead. The next note can jump eight metres from there. It can play up to three notes, each on a different foe. A kite that slips behind a post or flies out of reach can break the chain.
+* The white line across the blue bar shows the cost. It takes 38 mana, or 33 with an improved staff. Glassbinder saves another four. R1 still fires a single spark.
+
+[Watch it in action](shots/starweave.mp4). For a slower look at your hands and the way the three notes travel, open Pack, press **X**, then move left twice and press **Y**. Tap **A** to start over.
 
 ## Sunmarks
 

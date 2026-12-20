@@ -26,6 +26,8 @@ STEPS={
     "toll": tuple(range(2,62,2)),
     "swing": tuple(range(2,40,2)),
     "wheel": tuple(range(2,48,2)),
+    "weave": tuple(range(2,58,2)),
+    "kindle": tuple(range(2,32,2)),
     "chain": tuple(range(2,84,2))
 }
 
@@ -35,6 +37,11 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
     route,gate=("foundry","ready") if weapon==3 else ("spar","high")
     if name=="wheel":
         gate="lesson"
+    if name=="weave":
+        route,gate="weave","closeView" if first else "waitForIt"
+        weapon,first=0,False  # Both branches enter with the staff already drawn.
+    if name=="kindle":
+        weapon=2
     at_gate=markers(f"build/{route}-points.txt")[gate]
     start=Path(f"build/{route}.txt").read_text().splitlines()[:2*(at_gate+1)]
     if first:
@@ -49,7 +56,8 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
         turn-=u
     if name=="wall":
         start.extend(["0 0 0 0 0 1"]*10)
-    start.extend(["0 0 0 0"]*60)
+    if name!="weave":
+        start.extend(["0 0 0 0"]*60)
     if len(start)%2:
         start.append("0 0 0 0")
     aim=radians(direction-angle)
@@ -70,13 +78,14 @@ def motion(name="hop", direction=90, angle=0, weapon=0, width=480, binary="build
                     x,z=0,effort
                 if name=="brake" and n>=19:
                     x=z=0
-                if name in ("guard","chain","toll","swing","switch","quick","cancel","sight","wheel"):
+                if name in ("guard","chain","toll","swing","switch","quick","cancel","sight","wheel","kindle","weave"):
                     x=z=0
                 key={"hop":B,"jump":Y,"run":SPRINT,"walk":0,"guard":L if n<=9 else 0,
                      "sight":L|SHOT if n<=56 else 0,
                      "strafe":L|SHOT if n<=56 else 0,
                      "shuffle":L,"reverse":L,"brake": SPRINT, "turn":SPRINT,
                      "wheel":L|X if n==1 else 0,
+                     "weave":L|X if n==1 else 0, "kindle":R if n==1 else 0,
                      "chain":X,"toll":X if n<=24 else 0,"swing":X if n<=3 else 0,
                      "wall":X if n>=94 else 0,
                      "switch":RIGHT if n in (2,14,26) else 0,

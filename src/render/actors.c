@@ -396,6 +396,18 @@ void scene(Game *g) {
     if (a == TRAINING)
         trainingMotion(g);
     foes(g);
+    if (g->page == PLAY && g->attack && g->fight.action.form == STARWEAVE) {
+        if (g->opt.firstPerson)
+            lightThreads(visorGlass(g), &g->fight.action.stars,
+                         forms[STARWEAVE].duration - g->attack);
+        else if (!showPlayer && !portrait) {
+            // A wall may push the camera inside the traveler's shoulders.
+            // The dashes of light beyond the hidden hand must stay visible.
+            V at = {g->p.x + 1.64f * sinf(facing), gy + g->y + 1.68f,
+                    g->p.z + 1.64f * cosf(facing)};
+            lightThreads(at, &g->fight.action.stars, forms[STARWEAVE].duration - g->attack);
+        }
+    }
     if (!portrait && g->page >= PLAY)
         showMarks(g);
     if (a == HOME || a == INN)

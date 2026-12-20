@@ -14,13 +14,14 @@ const Technique forms[FORMS] = {
     [SWING_BELL] = {"Half swing", 37, 14, 20, 0},
     [GREAT_TOLL] = {"Great Toll", 60, 34, 45, 21},
     [SUNWHEEL] = {"Sunwheel", 44, 11, 27, 10},
+    [STARWEAVE] = {"Starweave", 56, WEAVE_CAST, WEAVE_LAST, 12},
     [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 18},
 };
 int formWeapon(int f) {
-    return f == SWING_BELL || f == GREAT_TOLL ? MAUL
-           : f == KINDLE || f == MEND         ? STAFF
-           : f == DRAW_BOW || f == SUNSTRING  ? BOW
-                                              : SWORD;
+    return f == SWING_BELL || f == GREAT_TOLL           ? MAUL
+           : f == KINDLE || f == MEND || f == STARWEAVE ? STAFF
+           : f == DRAW_BOW || f == SUNSTRING            ? BOW
+                                                        : SWORD;
 }
 _Static_assert(ENCOUNTERS <= 32, "a bit for each enemy hit by one swing");
 int assistedTarget(const Game *g, int id) {
@@ -188,7 +189,9 @@ static void playMove(Game *g) {
         advanceCut(g, age);
     if (age < move->contact || age > move->through)
         return;
-    if (a->form == GREAT_TOLL)
+    if (a->form == STARWEAVE)
+        weaveSpell(g, age);
+    else if (a->form == GREAT_TOLL)
         toll(g, age);
     else if (w->id == SWORD || w->id == MAUL)
         sweep(g, age);
@@ -217,6 +220,10 @@ static void begin(Game *g, int id, int form) {
     g->attackId = id;
     g->attack = forms[form].duration;
     g->cool = weaponDelay(&g->p, id);
+    if (form == STARWEAVE) {
+        a->stars = (StarPath){.power = damage(g, STAFF) + forms[form].bonus};
+        g->cool = 67;
+    }
     if (form == MEND || form == SUNWHEEL)
         g->cool = 51;
     if (form == SWEEP_BACK)
@@ -297,6 +304,23 @@ void attackStep(Game *g, Cmd c) {
         return;
     }
     bool reply = a->counter && ((c.held | c.hit) & X);
+    if (!reply && !g->attack && !g->dodge && (c.held & L) && (c.hit & X) && p->weapon == STAFF) {
+        a->queued = a->buffer = 0;
+        int price = spellCost(p) + WEAVE_EXTRA;
+        if (rank(p, SORCERY) < 2)
+            note(g, "Reach Magic rank 2 for Starweave");
+        else if (g->mana < price) {
+            char msg[48];
+            snprintf(msg, sizeof msg, "Starweave needs %d mana", price);
+            note(g, msg);
+        } else if (g->y || g->cool)
+            note(g, "Wait for your feet to settle");
+        else {
+            g->mana -= price;
+            begin(g, STAFF, STARWEAVE);
+        }
+        return;
+    }
     if (!reply && !g->attack && !g->dodge && (c.held & L) && (c.hit & X) && p->weapon == SWORD) {
         a->queued = a->buffer = 0;
         if (rank(p, BLADES) < 2)
@@ -381,6 +405,7 @@ void moveGuide(Game *g, Cmd c) {
                    : form == GREAT_TOLL                      ? TRUE_NOTE
                    : form == SWING_BELL                      ? WEIGHT
                    : form == MEND                            ? CHIME
+                   : form == STARWEAVE                       ? THREAD_ONE
                    : form == KINDLE                          ? MAGIC
                    : (form == DRAW_BOW || form == SUNSTRING) ? LOOSE
                    : form == FORMS                           ? STEEL

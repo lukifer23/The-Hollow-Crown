@@ -480,6 +480,8 @@ int main(int argc, char **argv) {
         trailWalk();
     else if (!strcmp(argv[2], "quilt"))
         quiltWalk();
+    else if (!strcmp(argv[2], "weave"))
+        weaveWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

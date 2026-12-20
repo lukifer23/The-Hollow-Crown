@@ -252,6 +252,58 @@ static void maulPoses(void) {
     }
     puts("PASS both maul grips, head clearance, contact point and striking face");
 }
+static void staffPoses(void) {
+    const Look look = {.height = 1, .breadth = 1};
+    const int arts[] = {KINDLE, STARWEAVE, MEND};
+    for (int n = 0; n < COUNT(arts); ++n) {
+        int f = arts[n];
+        float fastest = 0, wrist = 0, near = 100, low = 100, missed = 0;
+        int t = 0;
+        V last = {0}, palm = {0};
+        for (int tick = 0; tick <= forms[f].duration; ++tick) {
+            Pose p = {.role = -1,
+                      .weapon = STAFF,
+                      .attacking = true,
+                      .age = tick,
+                      .elapsed = tick * DT,
+                      .form = f};
+            wield(&p);
+            Rig r;
+            skeleton(&r, &look, (V){0}, 0, p);
+            Joint tool;
+            rotateJoint(&tool, r.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
+            tool.pos = grip(&r, 1);
+            V tip = glassPoint(&tool, &p);
+            V head = transform(r.pose + NECK, (V){0, 1.653f, 0});
+            float along =
+                clamp((head.x - tool.pos.x) * tool.y.x + (head.y - tool.pos.y) * tool.y.y +
+                          (head.z - tool.pos.z) * tool.y.z,
+                      -.762f, 1.10f);
+            near = fminf(near, gap(head, transform(&tool, (V){0, along, 0})));
+            low = fminf(low, transform(&tool, (V){0, -.762f, 0}).y);
+            if (tick && gap(tip, last) > fastest) {
+                fastest = gap(tip, last);
+                t = tick;
+            }
+            if (tick)
+                wrist = fmaxf(wrist, gap(palm, tool.pos));
+            if (tick == forms[f].contact && f == KINDLE) {
+                missed = gap(tip, (V){0, weapon(STAFF)->height, weapon(STAFF)->release});
+                assert(missed < .012f);
+            }
+            if (f == STARWEAVE && tick >= WEAVE_CAST && tick <= WEAVE_LAST &&
+                (tick - WEAVE_CAST) % LINK_BEATS == 0)
+                assert(tip.z > 1.36f && fabsf(tip.x) < .232f && p.arms.charge > .9f);
+            palm = tool.pos;
+            last = tip;
+        }
+        printf("staff form %d top step %.3f @%d hand %.3f clearance %.3f heel %.3f error %.3f\n", f,
+               fastest, t, wrist, near, low, missed);
+        fflush(stdout);
+        assert(near > .335f && fastest < .69f && wrist < .25f && low > .015f);
+    }
+    puts("PASS three staff motions, crystal release and clearance");
+}
 static void stanceContinuity(void) {
     const Look look = {.height = 1, .breadth = 1};
     for (int wait = 0; wait < CHAIN_TICKS; wait++) {
@@ -409,6 +461,7 @@ int main(void) {
     greetings();
     flightBounds();
     maulPoses();
+    staffPoses();
     smithContact();
     Game crowd = {.page = PLAY};
     int samples = 0;

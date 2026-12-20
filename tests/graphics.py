@@ -70,16 +70,16 @@ print("PASS seven traveler portraits, both painted eyes visible")
 
 from moves import moves
 from PIL import ImageChops
-poses=moves(("pack","sun","draw","cast","slip","mend"))
+poses=moves(("pack","sun","draw","cast","slip","mend","weave"))
 # Each view must present a visibly different loadout on the traveler's half.
 def difference(a,b,crop):
     view=ImageChops.difference(poses[a],poses[b]).crop(crop)
     return sum(max(px)>50 for px in zip(*[iter(view.tobytes())]*3))
 for a,b in (("steel","ash"),("ash","glass"),("steel","glass")):
     assert difference(a,b,(22,92,248,383))>2000,(a,b)
-for a,b in (("sun10","sun14"),("draw7","draw17"),("cast9","cast16"),("slip6","slip13"),("mend12","mend24")):
+for a,b in (("sun10","sun14"),("draw7","draw17"),("cast9","cast16"),("slip6","slip13"),("mend12","mend24"),("weave10","weave25")):
     assert difference(a,b,(227,128,438,363))>3000,(a,b)
-print("PASS distinct gear, sword swing, bow draw, Slipcut and both staff moves")
+print("PASS distinct gear, sword swing, bow draw, Slipcut and three staff moves")
 marks=capture(("amber","ward","stove","rising","leap","restored"),width=320,
               route="build/inscribe.txt",index="build/inscribe-points.txt",verify=True)
 for i,name in enumerate(("amber","ward","stove")):
@@ -226,3 +226,18 @@ for name,box in (("diamonds",(74,204,194,296)),("passOrrin",(215,243,323,337))):
     n=pixels_in(book[name],box,lambda r,g,b:g>88 and g>r*1.6 and b>r*1.5)
     assert n>560,(name,n)
 print("PASS re-stitching, field coat visible past bellkeeper and continued quilt")
+
+threaded = capture(("waitForIt","link","visorCharge","visorLink","visorReturn"),width=320,
+                   route="build/weave.txt",index="build/weave-points.txt",verify=True)
+def ribbon(name):
+    return pixels_in(threaded[name],(157,148,477,285),
+                     lambda r,g,b: b>214 and 125<=r<190 and abs(g-r)<12)
+assert ribbon("link")>95 and ribbon("visorLink")>500
+assert ribbon("visorLink")>ribbon("visorReturn")+340
+assert pixels_in(threaded["visorCharge"],(137,246,297,374),
+                 lambda r,g,b: 101<r<180 and r>g*1.7 and g>b)>1460
+assert pixels_in(threaded["visorCharge"],(407,50,620,237),
+                 lambda r,g,b: b>130 and r>1.3*g and g<118)>1110
+assert pixels_in(threaded["waitForIt"],(322,408,502,450),
+                 lambda r,g,b: r>200 and g>147 and b<145)>212
+print("PASS Starweave guard hint, open hand, crystal, braid and fade at 320x240")

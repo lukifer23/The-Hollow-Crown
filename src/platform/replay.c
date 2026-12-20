@@ -76,6 +76,10 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.outfit == PATCHWORK && s.woven && s.crafting == 5 &&
                s.nightTales == p->nightTales && s.dawnTales == p->dawnTales &&
                p->bySun == s.bySun && s.flags == 0 && s.xp == 25 && s.tea == 1;
+    if (!strcmp(name, "weave"))
+        return s.area == TRAINING && s.weapon == STAFF && s.magic >= 15 && p->magic == s.magic &&
+               s.gold == 33 && s.xp == 70 && s.boltTime && s.kiteTime && !s.rookTime &&
+               !g->parade.active;
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

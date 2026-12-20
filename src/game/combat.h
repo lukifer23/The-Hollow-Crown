@@ -93,8 +93,25 @@ enum {
     GREAT_TOLL,
     SUNSTRING,
     SUNWHEEL,
+    STARWEAVE,
     FORMS
 };
+enum {
+    LINKS = 3,
+    LINK_BEATS = 7,
+    WEAVE_CAST = 18,
+    WEAVE_LAST = WEAVE_CAST + LINK_BEATS * (LINKS - 1),
+    WEAVE_LAND = 41,
+    WEAVE_EXTRA = 18
+};
+typedef struct {
+    float x, y, z;
+} RayEnd;
+typedef struct {
+    // Store each flash at its contact position, even after a knockout.
+    RayEnd end[LINKS];
+    int count, power;
+} StarPath;
 enum { WHEEL_COST = 32, WHEEL_LAND = 35 };
 #define WHEEL_EDGE 1.02f
 enum { NOCKED = 16, TAUT = 37, STRING_POWER = TAUT - NOCKED, STRING_EXTRA = 8 };
@@ -111,6 +128,7 @@ typedef struct {
     int fromWindow, tension;
     bool poised, released, clearNote;
     Point bell;
+    StarPath stars;
     int queued, buffer, counter, slip;
     unsigned struck;
 } Sequence;

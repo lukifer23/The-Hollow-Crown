@@ -129,6 +129,9 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
     paintRig(r, colors, s ? DYES : GILT);
 }
 
+static bool channeling(const Pose *p) {
+    return p->attacking && p->weapon == STAFF && p->arms.charge > .108f && !p->fold && !p->guard;
+}
 static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool fine, int shape,
                  const Pose *p) {
     static const Model *const noses[] = {&bridge0, &bridge1, &bridge2, &bridge3,
@@ -137,9 +140,11 @@ static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool f
     if (!far)
         drawModel(r, noses[shape]);
     drawModel(r, far ? &townDistant : clothes);
-    if (clothes == &residentsNear && !far) {
+    if ((clothes == &residentsNear || clothes == &townField) && !far) {
         for (int i = 0; i < 2; i++) {
-            if (!p->talking || p->hand != i)
+            if (!i && channeling(p))
+                drawModel(r, &openPalm);
+            else if (!p->talking || p->hand != i)
                 drawModel(r, i ? &fistRight : &fistLeft);
             else
                 drawModel(r, p->cue == FINGER_POINT || p->cue == SPECTACLES ? &pointFinger
@@ -302,6 +307,13 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.nod -= .217f * recoil;
     }
     skeleton(&r, &playerLook, feet, angle, p);
+    if (channeling(&p)) {
+        Joint *palm = r.pose + SIGNING;
+        rotateJoint(palm, r.pose + WAIST, (V){0}, .311f + .67f * (1 - p.arms.charge), .639f,
+                    .289f + .528f * p.arms.charge);
+        palm->x = scaleV(palm->x, -1);
+        palm->pos = addV(grip(&r, 0), scaleV(palm->y, -.046f));
+    }
     if (g->page == PLAY && !p.seated && !p.airborne) {
         for (int k = 0; k < 2; k++) {
             V sole = transform(r.pose + BOOT_L + k, (V){k ? .12f : -.12f, .018f, .054f});

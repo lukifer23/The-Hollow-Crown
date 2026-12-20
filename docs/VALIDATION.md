@@ -247,3 +247,19 @@ The first field garment took the busiest traveler sample to 2,497 triangles. Sim
 | Menus | 1,843 | 0.188 | 0.362 | 0.375 | 2.045 |
 
 ARM hard-float package SHA-256 `9586ea1ac1ccd89af37c298eddd8c31ade09a95c14276dbb88440cfe1486bdb3`. The executable requires at most GLIBC 2.34. No 0.24 physical run. The connected handheld's installed executable still matched 0.1 and the application was active at 01:21 UTC on 20 December.
+
+## 0.25 Starweave and staff motion
+
+Passed the native, ASan/UBSan, virtual controller, offscreen rendering, QEMU ARM headless and mixer suites. The 1,302-frame weave route starts a character, earns four feathers, checks the rank gate, earns Magic rank two fighting Copper Bolt, opens the move guide and wins twice against Peal and Chime with a camera switch. Reloads at 70 XP and 33 coins. Tests cover three distinct targets, changing positions, the exact hit ticks, a rank change in flight, manual aim, missed shots, low mana, a perfect guard and a wall between targets. [16.1 seconds of desktop gameplay with audio](shots/starweave.mp4).
+
+On the standing rig the largest one-tick crystal movement during Kindle fell from 1.399 to 0.663 m. At tick 13 the crystal center moved from 0.265 to 0.007 m from the projectile's starting point. The minimum head-to-shaft distance across three staff moves was 0.391 m. The hand, tip, guard hint, braid and fade have 320×240 image checks. The 4,608 first-person poses peak at 2,094 triangles. The traveler check peaks at 2,377.
+
+[Desktop CSV](../benchmarks/desktop/0.25-weave-480.csv.gz) from `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=weave WIDTHS=480 ./build.sh benchmark` on the Linux RTX 2050 with GPU wait, unpaced presentation, 480×360 scene, 640×480 text and dummy audio. First frame 91.18 ms, peak RSS 133,976 KiB, longest save 0.096 ms. Frame times in ms.
+
+| Phase | Frames | Median | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| Play | 1,027 | 0.183 | 0.389 | 0.429 | 2.085 |
+| Transitions | 40 | 0.188 | 0.378 | 0.466 | 0.466 |
+| Menus | 234 | 0.176 | 0.220 | 0.443 | 0.837 |
+
+Standalone ARM hard-float package SHA-256 `5b9e32ebb6af1f5505ec95ed6dae12943e675cb4d5b1f28842a688997b359fd2`. Highest GLIBC symbol version 2.34. No physical run of this package during these tests.

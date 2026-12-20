@@ -27,6 +27,8 @@ void shutdownGL(void);
 void scene(Game *g);
 Color gemTint(int mark);
 void firstArms(const Game *g);
+V visorGlass(const Game *g);
+void lightThreads(V source, const StarPath *stars, int age);
 static inline bool packView(const Game *g) {
     return g->page == BOOK && g->bookTab == PACK && g->p.weapon;
 }
@@ -38,7 +40,7 @@ void demonstration(const Game *g);
 void halfSwing(int area, V root, float yaw, int age);
 void bellWave(int area, Point center, int age, bool perfect);
 void broadhead(V tail, V tip, float scale, Color plume);
-void projectile(float ground, const Missile *b);
+void projectile(const Game *g, float ground, const Missile *b);
 static inline bool outfitView(const Game *g) {
     return g->page == BOOK && g->bookTab == OUTFITS;
 }

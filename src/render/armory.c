@@ -42,6 +42,23 @@ void demonstration(const Game *g) {
     actor.shield = parry;
     actor.attackId = id;
     actor.fight = (Fight){.action.form = f, .brace = parry ? BRACE_TICKS : 0};
+    if (f == STARWEAVE) {
+        StarPath *path = &actor.fight.action.stars;
+        // Three teaching targets are placed around the wrist's bearing.
+        static const V pins[LINKS] = {
+            {0, 1.111f, 2.156f}, {.59f, 1.849f, 1.884f}, {.665f, 2.273f, .709f}};
+        for (int i = 0; i < LINKS; i++) {
+            float s = sinf(actor.p.yaw), c = cosf(actor.p.yaw);
+            V t = pins[i];
+            RayEnd pt = {t.z * s + t.x * c, t.y, t.z * c - t.x * s};
+            bool lit = age >= WEAVE_CAST + i * LINK_BEATS;
+            path->end[i] = pt;
+            if (lit)
+                ++path->count;
+            taper(pt.x, pt.y - .116f, pt.z, 0, .09f, .116f, 4, lit ? 0xffc14a : 0x826b92);
+            taper(pt.x, pt.y, pt.z, .09f, 0, .116f, 4, lit ? 0xfffacc : 0xcab3d1);
+        }
+    }
     if (f == SUNSTRING)
         actor.fight.action.tension = (int)clamp(age - NOCKED, 0, STRING_POWER);
     actor.fight.action.clearNote = f == GREAT_TOLL && age >= NOTE_OPEN;
@@ -58,13 +75,13 @@ void demonstration(const Game *g) {
         actor.fight.healing = (int)fmaxf(0, 38 + forms[f].contact - age);
         showMarks(&actor);
     }
-    if ((id == BOW || id == STAFF) && f != MEND && age >= forms[f].contact) {
+    if ((id == BOW || id == STAFF) && f != MEND && f != STARWEAVE && age >= forms[f].contact) {
         const Weapon *w = weapon(id);
         float flight = (age - forms[f].contact) * (id == BOW ? 32.f : 21.f) * DT;
         float range = w->release + flight;
         float dx = sinf(actor.p.yaw), dz = cosf(actor.p.yaw);
         if (range <= w->reach && dz * range > eye.z + 1)
-            projectile(.025f,
+            projectile(NULL, .025f,
                        &(Missile){.x = dx * range,
                                   .z = dz * range,
                                   .dx = dx,
@@ -92,6 +109,7 @@ void lessonPanel(const Game *g) {
         "Hold X. Release on the blue mark for a stronger wave.",
         "Hold L1 + R2. Let go of R2 to fire. B dodges away.",
         "Blades 2. Hold L1 and tap X with Sunsteel to turn.",
+        "Magic 2. Staff in hand, hold L1 and tap X to link foes.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;
@@ -153,6 +171,9 @@ void armory(Game *g) {
         label(285, 308, 0, difference >= 0 ? TEAL : RUST, "%+d damage per hit", difference);
     char mana[68];
     snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
+    if (rank(p, SORCERY) >= 2)
+        snprintf(mana, sizeof mana, "R1 spark %d mana. L1 + X links up to 3 foes for %d.",
+                 spellCost(p), spellCost(p) + WEAVE_EXTRA);
     const char *tips[] = {
         rank(p, BLADES) >= 2 ? "L1 + X spins for 32 stamina. Cut through sparks."
         : mirrorShield(p)    ? "Mirror shield returns shots on a perfect guard."

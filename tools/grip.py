@@ -64,6 +64,34 @@ def tab():
     return m
 
 
+def caster():
+    """Bare left hand above the cuff. Four separate knuckles, two joints
+    per finger. The back of the hand faces the viewer at full extension."""
+    m=Mesh("casterPalm")
+    m.profile("FIST",["CORD","SHADE","SKIN","SKIN"],8,
+              (-.044,.067,.052),(-.021,.074,.056),(.008,.068,.046),
+              (.057,.083,.044),(.103,.081,.038),caps="bt")
+    m.stem("FIST","SKIN",(.043,.035,.003),(.085,.066,.022),.036,.026,6)
+    m.stem("FIST","SKIN",(.085,.066,.022),(.125,.092,.041),.026,.017,6,"t")
+    m.poly("FIST","NAIL",(.098,.09,.012),(.114,.104,.025),(.129,.087,.035),
+           (.114,.076,.022),light=10)
+    for i,(x,l,r) in enumerate(((.055,.104,.021),(.017,.119,.02),(-.022,.108,.019),(-.057,.085,.016))):
+        a,b=f"FINGER + {i}",f"CURL + {i}"
+        half=.092+l*.54
+        tip=.092+l
+        m.profile(a,["SKIN","SKIN"],6,(.082,r*1.08,r*1.27,x),(.113,r,r,x),
+                  (half+.006,r*.904,r*.921,x,.002))
+        m.profile(b,["SKIN","SKIN"],6,(half-.004,r*.958,r,x,.003),
+                  (tip-.014,r*.902,r*.853,x,.006),(tip,r*.627,r*.57,x,.011),caps="t")
+        m.poly(b,"NAIL",(x-.009,tip-.022,-.012),(x+.009,tip-.022,-.012),
+               (x+.008,tip-.006,-.003),(x-.008,tip-.006,-.003),light=10)
+        if i==2:
+            m.profile(a,"TRIM",6,(.104,r*1.12,r*1.11,x),(.117,r*1.12,r*1.13,x))
+            m.poly(a,"EMBER",(x-.012,.11,-.025),(x,.096,-.026),(x+.012,.11,-.025),
+                   (x,.123,-.025),light=14)
+    return m
+
+
 def sleeve():
     m=Mesh("bracer")
     # Wide base below the bottom edge, narrowing to the wrist.
@@ -86,4 +114,4 @@ def sleeve():
 
 
 if __name__=="__main__":
-    export("gloves.h",[hand(),tab(),sleeve()])
+    export("gloves.h",[hand(),tab(),caster(),sleeve()])

@@ -117,6 +117,10 @@ static void hudPlay(Game *g) {
     if (!p.riding && p.weapon == SWORD && rank(&p, BLADES) >= 2)
         rect(42 + WHEEL_COST * 1.31, 36, 2, 14, g->energy >= WHEEL_COST ? CREAM : RUST, 255);
     rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
+    if (!p.riding && p.weapon == STAFF && rank(&p, SORCERY) >= 2) {
+        int cost = spellCost(&p) + WEAVE_EXTRA;
+        rect(42 + cost * 1.31f, 54, 2, 14, g->mana >= cost ? CREAM : RUST, 255);
+    }
     const Handling *h = &g->fight.hand;
     int id = g->attack ? g->attackId : h->id && h->length == UNFOLDED ? h->id : p.weapon;
     const char *equipment = p.riding ? "Rowan" : id ? gearName(&p, id) : "Traveler";
@@ -207,7 +211,8 @@ static void hudPlay(Game *g) {
         bool up = g->skillTimer > 0;
         int x = duel && !g->bout.running ? 338 : 14;
         bool wheel = up && g->skillUp == BLADES && rank(&p, BLADES) == 2;
-        bool learned = up && (rank(&p, g->skillUp) == 1 || wheel);
+        bool weave = up && g->skillUp == SORCERY && rank(&p, SORCERY) == 2;
+        bool learned = up && (rank(&p, g->skillUp) == 1 || wheel || weave);
         int y = learned ? 315 : 341;
         rect(x, y, 288, 377 - y, INK, 218);
         icon(x + 7, y + 5, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
@@ -216,7 +221,9 @@ static void hudPlay(Game *g) {
                   rank(&p, g->skillUp));
             if (learned) {
                 icon(x + 7, y + 31, 26, I_RUSH + g->skillUp, TEAL);
-                if (wheel)
+                if (weave)
+                    label(x + 40, y + 32, 0, TEAL, "Starweave   L1 + X");
+                else if (wheel)
                     label(x + 40, y + 32, 0, TEAL, "Sunwheel   L1 + X");
                 else
                     label(x + 40, y + 32, 0, TEAL, "%s   /   Skills", marks[g->skillUp].name);

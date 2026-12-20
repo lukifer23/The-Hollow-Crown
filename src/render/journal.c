@@ -105,6 +105,8 @@ static void skills(Game *g) {
     if (g->row == BLADES)
         practice = rank(p, BLADES) >= 2 ? "Sunwheel   /   Sunsteel + L1 and X"
                                         : "Rank 2   /   Land cuts or finish a rematch.";
+    else if (g->row == SORCERY && rank(p, SORCERY) >= 2)
+        practice = "Starweave   /   Staff + L1 and X links nearby foes.";
     else if (g->row == ARCHERY && rank(p, ARCHERY) >= 2)
         practice = "Pierce   /   A full Sunstring hits twice in a line.";
     label(54, 371, 0, CREAM, "%s", practice);

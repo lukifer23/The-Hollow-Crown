@@ -224,7 +224,8 @@ static void jump(Game *g, Cmd c) {
         --g->gait.landing;
     if (g->gait.updraft)
         g->gait.updraft--;
-    if (g->attack && (g->fight.action.form == GREAT_TOLL || g->fight.action.form == SUNWHEEL)) {
+    if (g->attack && (g->fight.action.form == GREAT_TOLL || g->fight.action.form == STARWEAVE ||
+                      g->fight.action.form == SUNWHEEL)) {
         c.hit &= ~Y;
         g->gait.queueJump = 0;
     }
@@ -284,7 +285,9 @@ void travel(Game *g, Cmd c) {
         int age = move->duration - g->attack;
         bool lift =
             g->attackId == MAUL && age < (g->fight.action.form == GREAT_TOLL ? NOTE_CLOSE : 11);
-        int release = g->fight.action.form == SUNWHEEL ? WHEEL_LAND : move->through;
+        int release = g->fight.action.form == SUNWHEEL    ? WHEEL_LAND
+                      : g->fight.action.form == STARWEAVE ? WEAVE_LAND
+                                                          : move->through;
         if (age >= release || lift) {
             if (lift)
                 g->cool = 8;
@@ -349,6 +352,10 @@ void travel(Game *g, Cmd c) {
     if (g->attack && g->fight.action.form == SUNWHEEL) {
         int t = forms[SUNWHEEL].duration - g->attack;
         v *= clamp(fmaxf((6 - t) / 6.f, (t - 31) / 7.f), 0, 1);
+    }
+    if (g->attack && g->fight.action.form == STARWEAVE) {
+        int t = forms[STARWEAVE].duration - g->attack;
+        v *= clamp(fmaxf((13 - t) / 7.f, (t - WEAVE_LAST - 1) / 8.f), 0, 1);
     }
     jump(g, c);
     // Don't keep drifting after the player lets go near a door or ledge.

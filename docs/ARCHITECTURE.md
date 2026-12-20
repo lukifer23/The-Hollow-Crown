@@ -117,3 +117,9 @@ A speaker keeps the ordinary TALK camera while asking, answering and turning in 
 Profile version 14 adds optional tags 215 through 218 for long night, first morning, chosen sunrise patches and the completed coat. Each bit belongs to a permanent speaker ID in memories.c. A side must correspond to a known story. The coat requires Pip, four more distinct speakers and the five awarded Crafting points. Earlier profiles start with an empty book. Timing and page selection stay out of the save.
 
 The portrait renderer shares one 512-square sheet for six faces with eight eye poses and twelve mouth poses. A text clock chooses a mouth shape every three ticks. Hand, posture and eyes share cues. The hand solver derives contact points from the moving head. The UI stays on screen until a player presses a button. The small field coat omits fine tassels and uses 28 extra triangles to carry fourteen two-tone patches on its cape joint.
+
+## Staff casting
+
+Starweave spends mana at attack start. The sequence snapshots damage and records up to three world points. At ticks 18, 25 and 32 it searches from the previous point for a fresh hostile in range with a clear line. The first ray follows the traveler's aim. The next two can turn. The same search builds a temporary preview while guarding. A fallen enemy can pass the light along, a moved enemy can escape, and a miss cannot start a chain. Each link loses 15 percentage points of the initial damage. A guard or dodge can interrupt the recovery after tick 41.
+
+The real staff and the guide share the arm curves in fencing.c. The open hand has four hinged fingers in first person. The glass at the tip bobs at rest and settles at release. The hand pass has its own lens, so visorGlass projects its socket back to the world for the ribbons and first five ticks of the ordinary spark's flight. The simulation always sweeps the entire shot from the body. Enemy missiles keep their full size at close range.

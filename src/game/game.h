@@ -110,7 +110,10 @@ enum {
     WEIGHT,
     BELL_DROP,
     WHIRL,
-    TRUE_NOTE
+    TRUE_NOTE,
+    THREAD_ONE,
+    THREAD_TWO,
+    THREAD_THREE
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -504,6 +507,8 @@ float targetHeight(int kind);
 void attackStep(Game *g, Cmd c);
 void equipStep(Game *g, Cmd c);
 void moveGuide(Game *g, Cmd c);
+void weaveSpell(Game *g, int age);
+int previewWeave(const Game *g, int targets[LINKS]);
 void strike(Game *g, int enemy, int id, int amount);
 bool combat(Game *g, Cmd c);
 const Chapter *watchChapter(const Save *p);

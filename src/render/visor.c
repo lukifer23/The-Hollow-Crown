@@ -44,6 +44,31 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
         a.bend = .661f + .49f * a.bend;
         a.yaw = .46f * a.yaw + .087f * (1 - set);
         a.roll -= .082f * (1 - set);
+        a.left = (V){-.427f + .55f * (a.left.x + .36f), -.522f + .441f * (a.left.y - .72f) + dy,
+                     .86f + .348f * (a.left.z - .104f)};
+        // Keep the crown in frame as the elbow pulls back. Let the
+        // crystal swing across the shoulder on the way out again.
+        if (p->attacking && (p->form == STARWEAVE || p->form == KINDLE)) {
+            float t = p->age, peak = p->form == STARWEAVE ? 11 : 7;
+            float lift = clamp((t - 1) / (peak - 1), 0, 1) * clamp((peak + 5 - t) / 5, 0, 1);
+            a.bend += .418f * lift;
+            a.roll += .173f * lift;
+            a.right.x -= .094f * lift;
+            if (p->form == KINDLE) {
+                float release = clamp((t - 9) / 4, 0, 1) * clamp((23 - t) / 6, 0, 1);
+                a.right.x += .143f * release;
+                a.yaw += .053f * release;
+            }
+        }
+        if (p->attacking && p->form == STARWEAVE) {
+            float w = clamp((p->age - 9) / 8.f, 0, 1) * clamp((46 - p->age) / 10.f, 0, 1);
+            a.bend += w * (1.386f - a.bend);
+            a.yaw += w * (.227f - a.yaw);
+            a.right.x += w * .141f;
+            a.right.y += w * .045f;
+            a.left.x += w * .187f;
+            a.left.z += w * .225f;
+        }
     } else {
         a.right = (V){.302f + .717f * (a.right.x - .414f) + dx,
                       -.27f + .34f * (a.right.y - .822f) + dy, .76f + .337f * (a.right.z - .24f)};
@@ -91,6 +116,29 @@ static void loose(Rig *r, float release) {
     }
     drawModel(r, &archer);
 }
+static void forearm(Rig *r, V at, int s);
+static void castHand(Rig *r, const Pose *p) {
+    V hand = p->arms.left;
+    float open = clamp(p->arms.charge * 1.276f, .16f, 1);
+    hand.y -= .44f * (1 - p->plant);
+    hand.x += .026f * open;
+    Joint *wrist = r->pose + FIST;
+    rootJoint(wrist, hand, .365f, 1);
+    rotateJoint(wrist, wrist, (V){0}, .413f + .31f * (1 - open), 0, -.232f - .15f * p->arms.charge);
+    static const float fingers[][2] = {
+        {.055f, .104f}, {.017f, .119f}, {-.022f, .108f}, {-.057f, .085f}};
+    for (int i = 0; i < 4; ++i) {
+        float x = fingers[i][0], length = fingers[i][1];
+        float flex = 1 - clamp(open * 1.21f - i * .113f, 0, 1);
+        Joint *base = r->pose + FINGER + i;
+        rotateJoint(base, wrist, (V){x, .092f, 0}, .925f * flex - .04f, 0,
+                    (i - 1.33f) * .211f * open);
+        rotateJoint(r->pose + CURL + i, base, (V){x, .092f + length * .54f, .003f},
+                    1.138f * flex + .164f, 0, 0);
+    }
+    drawModel(r, &casterPalm);
+    forearm(r, hand, -1);
+}
 static void hand(Rig *r, const Joint *tool, bool right, bool sword, float release) {
     int s = right ? 1 : -1;
     Joint *f = r->pose + FIST;
@@ -104,6 +152,9 @@ static void hand(Rig *r, const Joint *tool, bool right, bool sword, float releas
     // Connect wrist and elbow. Keep the broad end of the sleeve below
     // the screen through the overhead swing and the backhand.
     V at = transform(f, (V){.032f, -.006f, -.071f});
+    forearm(r, at, s);
+}
+static void forearm(Rig *r, V at, int s) {
     V elbow = {.415f * s, -.593f, .397f};
     V v = addV(at, scaleV(elbow, -1));
     float hz = dist(v.x, v.z);
@@ -114,9 +165,7 @@ static void hand(Rig *r, const Joint *tool, bool right, bool sword, float releas
     drawModel(r, &bracer);
 }
 
-void firstArms(const Game *g) {
-    if (g->p.riding || (g->wild.progress && g->wild.subject >= 0))
-        return;
+static Pose visorPose(const Game *g) {
     Pose p = {.role = -1,
               .firstPerson = true,
               .elapsed = g->poseTime * DT,
@@ -127,12 +176,35 @@ void firstArms(const Game *g) {
               .land = sinf(PI * g->gait.landing / 12)};
     carryWeapon(&p, g);
     if (!p.guard && !p.weapon)
-        return;
+        return p;
     if (g->dodge)
         evadePose(&p, EVADE_TICKS - g->dodge, atan2f(g->dashX, g->dashZ) - g->p.yaw);
     wield(&p);
     p.arms = closeGrip(&p, p.arms);
+    return p;
+}
 
+V visorGlass(const Game *g) {
+    // The hand pass uses a wider near plane and a separate zoom.
+    // Project the crystal to the same screen position in the world pass
+    // to retain normal depth testing against every intervening surface.
+    Pose p = visorPose(g);
+    Joint j;
+    rootJoint(&j, p.arms.right, p.arms.yaw, 1);
+    rotateJoint(&j, &j, (V){0}, p.arms.bend, 0, p.arms.roll);
+    V pt = glassPoint(&j, &p);
+    pt.x /= lensScale;
+    pt.y /= lensScale;
+    rootJoint(&j, eye, yaw, 1);
+    rotateJoint(&j, &j, (V){0}, pitch, 0, 0);
+    return transform(&j, pt);
+}
+void firstArms(const Game *g) {
+    if (g->p.riding || (g->wild.progress && g->wild.subject >= 0))
+        return;
+    Pose p = visorPose(g);
+    if (!p.guard && !p.weapon)
+        return;
     Rig body;
     rootJoint(body.pose + WAIST, (V){0}, 0, 1);
     for (int i = 0; i < 2; i++) {
@@ -170,6 +242,15 @@ void firstArms(const Game *g) {
         tool.pos = p.weapon == BOW ? p.arms.left : p.arms.right;
         pigment(&sleeves, EMBER, p.weapon == BOW ? moon : sun);
         hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD || p.weapon == MAUL, -1);
+        if (p.weapon == STAFF && p.attacking && !p.guard && !p.fold) {
+            // Spread the free fingers along the bright thread. Never
+            // bring the drawing arm across the center of the sight.
+            pigment(&sleeves, EMBER,
+                    p.form == STARWEAVE ? 0xd689ff
+                    : p.form == MEND    ? 0x85ffb5
+                                        : moon);
+            castHand(&sleeves, &p);
+        }
         if (p.weapon == MAUL && !p.guard) {
             tool.pos = p.arms.left;
             pigment(&sleeves, EMBER, moon);

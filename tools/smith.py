@@ -183,6 +183,62 @@ def staff(wake):
     return m
 
 
+def river_knot():
+    """Two streams meet at a golden eye. Only show the fine work close up."""
+    m=Mesh("riverKnot")
+    def at(angle,h,offset):
+        u=(h-.15)/.345
+        return (.023*u+(.038+.01*u+offset)*sin(angle),h,(.038-.001*u+offset)*cos(angle))
+    for d, color in ((1,"GILT"),(-1,"ENAMEL")):
+        for j in range(12):
+            h=.169+.018*j
+            a=tau*(j/12)*d
+            b=tau*((j+1)/12)*d
+            v=.003 if d>0 else .006
+            m.poly("GRIP",color,at(a,h,v),at(a,h+.011,v),
+                   at(b,h+.029,v),at(b,h+.018,v),light=13-(j%4))
+    # Gadrooned ferrules and alternating rays beneath the glass prongs.
+    for h,x,w in ((.155,.001,.044),(.405,.017,.051),(.493,.023,.052)):
+        m.profile("GRIP",["SUN_INK","GILT"],8,(h-.013,w,w,x),
+                  (h,w+.005,w+.004,x),(h+.008,w,w,x))
+    for j in range(6):
+        a=tau*j/6
+        m.poly("GRIP","GEMSTONE" if j%2 else "SHINE",at(a,.418,.012),at(a-.44,.446,.009),
+               at(a,.484,.012),at(a+.44,.446,.009),light=13)
+    for j in range(7):
+        a=tau*j/7
+        def blade(da,h,r):
+            return (.014+r*sin(a+da),h,r*.84*cos(a+da))
+        m.poly("GRIP","GILT",blade(0,.51,.053),blade(-.37,.612,.072),
+               blade(0,.671,.104),blade(.37,.612,.072),light=12)
+        m.poly("GRIP","ENAMEL",blade(0,.557,.062),blade(-.233,.611,.079),
+               blade(0,.643,.091),blade(.233,.611,.079),light=11)
+    # A blue thread at the counterweight helps sell the arc in side view.
+    m.profile("GRIP",["HIDE","GILT","ENAMEL","GILT"],7,
+              (-.597,.043,.043),(-.568,.044,.044),(-.556,.043,.043),
+              (-.511,.041,.041),(-.499,.041,.041))
+    return m
+
+
+def halo():
+    """The upgraded staff carries an inclined sundial around the crystal."""
+    m=Mesh("tidalRing")
+    def point(a,r,side):
+        t=cos(a)*r
+        return (sin(a)*r,.571*t+side,.819*t)
+    for i in range(12):
+        a=tau*i/12
+        b=tau*(i+1)/12
+        for side in (-1,1):
+            m.poly("STONE","GILT" if side==1 else "AMBER",
+                   point(a,.133,0),point(a,.166,side*.017),
+                   point(b,.166,side*.017),point(b,.133,0),light=12 if i%3 else 14)
+            if i%3==0:
+                m.poly("STONE","GLINT",point(a-.168,.161,0),point(a,.231,0),
+                       point(a+.168,.161,0),point(a,.153,.02*side),light=15)
+    return m
+
+
 def shield():
     m=Mesh("sunGuard")
     barrel(m,"BUCKLER",["HIDE","GILT","ENAMEL"],10,
@@ -294,4 +350,4 @@ def maul():
 
 if __name__=="__main__":
     export("arsenal.h",[f(level) for f in (sword,bow,staff) for level in (False,True)]
-           +[inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul()])
+           +[river_knot(),halo(),inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul()])

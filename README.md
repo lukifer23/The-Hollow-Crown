@@ -8,11 +8,19 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 [Meet Captain Clack](docs/shots/spar.mp4) · [White Spine replay with sound](docs/shots/snow.mp4) · [Bellwater replay](docs/shots/river.mp4) · [Original 0.1 desktop replay](docs/shots/journey.mp4) · [Tekko 0.1 framebuffer](docs/shots/tekko-bridge.png) · [Standalone installation](docs/TEKKO.md)
 
-**Preview 0.24** connects three parts of Hearthvale with the White Spine and the islands of the Kite Sea. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
+**Preview 0.25** connects three parts of Hearthvale with the White Spine and the islands of the Kite Sea. Investigate the glass tracks, cross the river, open a buried clock, fight a guardian and decide where a hatchling belongs. Or leave your sword behind, find a rabbit and light the flood lantern. Meet ten villagers in Brindlewick and four more people beyond the arches. Try four weapons, three difficulty levels, fishing, gathering, three recipes, a market and a cottage with storage, a loom and a garden.
 
 ![The road to Orrin](docs/shots/laneway.png)
 
 [Read the traveler's guide to weapons, controls and upgrades](docs/TRAVELERS_GUIDE.md)
+
+## Starweave
+
+Let the kites cross. A thread of light can leap from one to the next, each jump playing a note of a chord. At Magic rank two, equip your staff and **hold L1, then tap X**. Watch the numbers above the kites to time the throw.
+
+![Casting from the High Watch in first person](docs/shots/starweave.png)
+
+[Watch the two kites in both views](docs/shots/starweave.mp4) · [Learn the spell](docs/TRAVELERS_GUIDE.md#starweave)
 
 ## A Quilt of Voices
 
@@ -207,7 +215,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.24 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.25 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -232,7 +240,11 @@ python3 tools/tour.py --route river --out build/river
 python3 tools/looks.py --close
 python3 tools/looks.py --field --reverse --width 320
 python3 tools/outfits.py --style 3 --coat 1 --width 320
-python3 tools/moves.py pack cut sun draw cast slip mend wheel guard
+python3 tools/moves.py pack cut sun draw cast slip mend wheel weave guard
+python3 tools/tour.py --route weave --out build/weave
+python3 tools/footwork.py weave --first --width 320
+python3 tools/footwork.py kindle --first
+ROUTE=weave ./build.sh capture
 python3 tools/footwork.py wheel --width 320 --first
 python3 tools/footwork.py reverse --direction 90 --out build/footwork-reverse
 python3 tools/footwork.py chain --width 320

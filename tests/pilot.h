@@ -45,6 +45,7 @@ void kiteWalk(void);
 void flightChecks(void);
 void trailWalk(void);
 void quiltWalk(void);
+void weaveWalk(void);
 void rideWalk(void);
 void roadsWalk(void);
 void recitalWalk(void);
