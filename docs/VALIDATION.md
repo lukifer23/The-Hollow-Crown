@@ -407,3 +407,26 @@ A graphics allocation probe reported 1,822–1,846 bytes unreleased in seven all
 The letter already gave the intended one-time reward. A completed journal row could leave a destination at Fox's letterbox or an arch leading back after the player left. Completed chapters now drop outdoor route guidance. The journal shows completion and X finds the next unfinished story, with a second X to follow it.
 
 The glide route sent both pictures, changed colors and reloaded with 105 XP. It checked that the old target vanished, selected the next open quest, checked the moss arch and continued again. The saved greenwood pattern and replacement quest persisted. Separate tests checked the old completed state across every outdoor area, alternate collection order and the check mark at 320×240. Native and ASan/UBSan simulation, storage faults, virtual pad, graphics, 46 full-submission comparisons, ARM QEMU and package checks passed.
+
+## Physical 0.31
+
+20 December UTC, original GA36-MB A23. KMSDRM swap 1, Mali400 GLES 2.0 Mesa 26.1.8, ALSA. [Build c34c98d](https://github.com/lukifer23/The-Hollow-Crown/commit/c34c98d) with executable SHA-256 `ae1cd37f253fb2da64967578670f6053e4c3cb76fc4eb079a37214e0af91d0fb`. The staged package passed the story and Fox delivery checks with disposable on-card saves. After comparing every saved file with its backup, promoted the game, verified the installed manifest and the unchanged selector and running menu. The installed copy completed Long Road and Kestrel. The CSV transfers were checked by SHA-256. All intervals in ms. Replay sends two 60 Hz commands per presented frame, independent of actual elapsed time. Cache state uncontrolled. Manual controls, panel and speaker quality still need a player.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [story](../benchmarks/tekko/0.31-story-480.csv.gz) play | 2,384 | 18.164 | 36.283 | 37.077 | 196.069 | 2501.02 | 34,984 | 184.305 |
+| story menu | 205 | 18.168 | 36.187 | 36.317 | 48.933 |  | | |
+| story transition | 71 | 18.175 | 36.371 | 150.422 | 150.422 |  | | |
+| [glide](../benchmarks/tekko/0.31-glide-480.csv.gz) play | 5,312 | 18.193 | 36.276 | 37.059 | 47.434 | 2076.80 | 35,496 | 13.598 |
+| glide menu | 491 | 18.218 | 36.320 | 37.001 | 37.238 |  | | |
+| glide transition | 59 | 18.223 | 113.654 | 410.873 | 410.873 |  | | |
+| [longroad](../benchmarks/tekko/0.31-longroad-480.csv.gz) play | 8,555 | 18.171 | 36.206 | 36.508 | 51.789 | 2469.65 | 33,904 | 30.519 |
+| longroad menu | 801 | 18.168 | 36.280 | 37.092 | 38.119 |  | | |
+| longroad transition | 22 | 18.229 | 36.246 | 36.257 | 36.257 |  | | |
+| [kestrel](../benchmarks/tekko/0.31-kestrel-480.csv.gz) play | 4,762 | 18.191 | 36.297 | 37.090 | 52.094 | 2108.48 | 35,484 | 14.344 |
+| kestrel menu | 457 | 18.209 | 36.325 | 37.122 | 48.612 |  | | |
+| kestrel transition | 54 | 18.291 | 111.370 | 410.475 | 410.475 |  | | |
+
+Story and Kestrel used byte-identical command files to [0.28](#physical-028). Kestrel's ten landscape changes now cost two builds and eight cache hits. The two initial remote transitions still took 111.370 and 137.950 ms. The slowest transition in both glide and Kestrel occurred on frame four when entering Hearthvale at creation, about 400 ms of draw time with no landscape replacement. The first story checkpoint stalled 184.305 ms of a 196.069 ms frame. Two writes in this run exceeded 100 ms. The other three runs peaked at 30.519 ms or less. Playback sometimes misses two refreshes.
+
+The 1,116.8 m Long Road circuit returned with seven discoveries and 21 XP. 138 pages built, 102 evicted, up to 36 slots in use and 11 candidates pending. The largest page was 188,448 bytes. Maximum regional geometry 6,005 KiB, ground textures 2,773 KiB, 52,012 submitted triangles and 60 draws. Page preparation measured 0.753/1.401/1.638/1.644 ms median/p95/p99/worst, page submission 0.550/1.034/1.491/1.675 ms. These CPU counters exclude deferred GPU work. The original Fox trip reached 105 XP and reloaded its picture, reply and changed tracked quest on the device.
