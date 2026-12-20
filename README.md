@@ -333,7 +333,7 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
 
-The [original Tekko running 0.66](docs/VALIDATION.md#physical-066) reached the first frame of the rescue in 3.22 seconds. At 480×360, walking and riding gameplay took 18.15 ms median and 36.10 ms p95. The flight up to the fort averaged 55.13 fps and the way down 49.83. Peak process memory was 42.1 MiB.
+The [original Tekko running 0.66](docs/VALIDATION.md#physical-066) reached the first frame of the rescue in 3.22 seconds. At 480×360, walking and riding gameplay took 18.15 ms median and 36.10 ms p95. The flight up to the fort averaged 55.13 fps and the way down 49.83. The installed build then averaged 49.87 fps on the 20,066-frame walk across the courtyard, back out through the low gate and on to Saltwake. Peak process memory was 42.1 MiB.
 
 The [third Tekko running 0.63](docs/VALIDATION.md#physical-063) averaged 46.58 fps through the first adventure and 43.67 fps through the chimes quest at 480×360. Both reached the first frame in under 3.3 seconds. The slowest gameplay frame took 69 ms, including 62 ms for a save. Peak process memory was 43.1 MiB.
 

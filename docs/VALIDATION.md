@@ -1609,5 +1609,12 @@ Hardware replays at 480×360, native interface, times in ms and process high-wat
 | [sail](../benchmarks/tekko/0.66-sail-480.csv.gz) play | 3,158 | 18.149 | 36.099 | 36.285 | 47.788 | 3224.09 | 43,156 | 14.120 |
 | sail menu | 1,104 | 18.150 | 36.045 | 36.249 | 37.288 |  | | |
 | sail transition | 46 | 18.358 | 36.334 | 50.552 | 50.552 |  | | |
+| [watch](../benchmarks/tekko/0.66-watch-480.csv.gz) play | 18,414 | 18.155 | 36.151 | 36.313 | 47.279 | 3040.52 | 42,948 | 17.255 |
+| watch menu | 1,560 | 18.165 | 36.266 | 36.947 | 44.759 |  | | |
+| watch transition | 91 | 18.350 | 36.223 | 49.123 | 49.123 |  | | |
 
 Sail averaged 51.44 frames/s across the whole trace. The 212-frame rescue averaged 51.72. The climb averaged 55.13, with 18.138 / 18.265 / 19.045 / 19.101 ms median, p95, p99 and worst. The descent averaged 49.83, with 18.165 / 36.123 / 36.295 / 37.059 ms. These are the same frame ranges as the desktop table above. The slowest transition, frame 3864, spent 43.891 ms in presentation. The slowest cell preparation took 2.300 ms and the slowest cell upload 2.182 ms. All four survey masks were present at warmup.
+
+Watch ran on the installed game for 20,066 frames at 49.87 fps overall. The final checks found all eight pass records, 24 XP and no bell story flags after reload. A second checksum covered the application, the selector and the running menu after return. Both temporary logs matched the retrieved files. The device was left at the launcher after cleanup and sync.
+
+The ten frames ending at each of the gate approach, great hall exterior, breakfast table, arrow slit and low arch had median intervals between 18.12 and 18.15 ms. The entire journey peaked at 45,520 submitted triangles, 63 draws, 36 detailed cells and 12 waiting. Slowest preparation 2.256 ms, slowest cell upload 2.054 ms. Eleven paint strips totalled 699,050 bytes, slowest 0.371 ms. This run covers the outside of the buildings. Profile the interiors separately as they open.

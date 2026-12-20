@@ -6,7 +6,7 @@ The original Tekko has [0.66](VALIDATION.md#physical-066) and a second has the 0
 
 ## Current build
 
-0.66 [The Shadow Shepherd](TRAVELERS_GUIDE.md#the-shadow-shepherd) follows the molt into the birches. Start with the molt, kid or drum. A rescue opens a two-way sailback flight and a map inset. Ask Len about the call, bring a wooden sailback home, read the sixth story and return to Len. The two approaches are in `sail` and `odyssey`. Check the geometry on both flights and the L1 reaction window on hardware.
+0.66 [The Shadow Shepherd](TRAVELERS_GUIDE.md#the-shadow-shepherd) follows the molt into the birches. Start with the molt, kid or drum. A rescue opens a two-way sailback flight and a map inset. Ask Len about the call, bring a wooden sailback home, read the sixth story and return to Len. The two approaches are in `sail` and `odyssey`. Both flights and the 20,066-frame courtyard journey verified on the original A23. Check the L1 reaction window by hand.
 
 0.65 [The Laurel Stair](TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) connects two approaches to the Citadel courtyard. The high road, supply entrance, drover's path, shepherd's track and eight observations are reachable from the start. Ask Fen, Vico, Una and Bess about the evidence. Building interiors and the vault are still closed. The six new topics use existing contact IDs. Protect the east with [the pass record](ARCHITECTURE.md#terrain-at-the-last-watch) in format 29.
 
