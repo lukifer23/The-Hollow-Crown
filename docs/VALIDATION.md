@@ -884,3 +884,20 @@ Desktop with GPU sync and CPUs 0 and 2. Times in ms. First frame separate. The L
 | [odyssey](../benchmarks/desktop/0.45-odyssey-480.csv.gz) play | 30,924 | 0.252 | 0.443 | 0.520 | 2.442 | 100.12 | 154,844 | 0.172 |
 | odyssey menu | 4,070 | 0.202 | 0.324 | 0.398 | 2.221 |  | | |
 | odyssey transition | 521 | 0.276 | 0.480 | 0.584 | 1.014 |  | | |
+
+## Physical 0.45
+
+20 December · original GA36-MB A23, armv7l, 450,628 KiB available at preflight. 1faa6eb ran through the supervisor with disposable data. The idle launcher and preview matched the expected checksums before staging. Reconstructed the package from the installed files and 1,394,051 transferred bytes. Ran Postmark from staging. Preserved the previous game and a verified snapshot of its saves under their respective `.pre-045` names. Verified the live game, launch script and home executable again after Odyssey. Launcher active, staging removed, sync finished, serial port released.
+
+* Postmark took 127.34 s of sampled frames. The first reply, repeat visit, pin, list and trip to the bell left the green wings, 105 XP and 34 coins on Continue. 4,390 of 5,406 play samples were below 27 ms. None exceeded 45 ms.
+* The installed Odyssey ran 35,516 frames, 806.41 s of samples. Verified all nineteen stories, both fires, the crown, Fox’s green wings, the Gannet branch, seven lamps and the lit window after reload. Final 191 coins and 1,185 XP. Terrain built 162 cells and evicted 126. Peak 36 resident, 10 near and 11 pending. No fallback on 645 arch pieces or 3,022 tree cutaway frames. 22,845 play samples (73.9%) were below 27 ms and 30 exceeded 45 ms. The longest play frame was 66.2 ms. Sustained one-refresh play still needs work.
+* Times below are milliseconds. First frame includes startup and is separate from play. This is an input replay on physical hardware. Manual controls, speaker balance, suspend and longer battery play still need a person at the panel.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [postmark](../benchmarks/tekko/0.45-postmark-480.csv.gz) play | 5,406 | 18.175 | 36.259 | 36.993 | 41.722 | 2802.40 | 36,372 | 20.359 |
+| postmark menu | 394 | 18.197 | 36.290 | 37.128 | 37.174 |  | | |
+| postmark transition | 74 | 18.405 | 54.156 | 58.624 | 58.624 |  | | |
+| [odyssey](../benchmarks/tekko/0.45-odyssey-480.csv.gz) play | 30,924 | 18.197 | 36.301 | 37.076 | 66.200 | 2799.43 | 36,000 | 59.658 |
+| odyssey menu | 4,070 | 18.164 | 36.257 | 36.945 | 52.132 |  | | |
+| odyssey transition | 521 | 18.296 | 51.537 | 54.315 | 55.204 |  | | |

@@ -12,7 +12,7 @@ If Fox kept your picture, the letter arrived. Press **X** by the reply to see yo
 
 ![Nearby stories on the way home from the letterbox](docs/shots/nearTasks.png)
 
-[Finding a quest](docs/TRAVELERS_GUIDE.md#finding-a-quest) · [Reading Fox’s reply](docs/shots/deliveredBox.png) · [What the replays check](docs/VALIDATION.md#045--finding-your-way)
+[Finding a quest](docs/TRAVELERS_GUIDE.md#finding-a-quest) · [Reading Fox’s reply](docs/shots/deliveredBox.png) · [What the replays check](docs/VALIDATION.md#045--finding-your-way) · [Original Tekko results](docs/VALIDATION.md#physical-045)
 
 **The Eighth Window · 0.44**
 
@@ -126,7 +126,7 @@ Once Wick lends you Leafwing, climb above the watchtower to the brass sun and ju
 
 The 0.31 renderer skips out-of-view river sections and scenery. The [validation results](docs/VALIDATION.md#031--terrain-visibility) include the 504 m valley's terrain checks and route measurements.
 
-**On the two configured Tekkos (0.43.1 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0431) · [Second unit](docs/VALIDATION.md#physical-030)
+**On the two configured Tekkos (0.45 and 0.30)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0431) · [Second unit](docs/VALIDATION.md#physical-030)
 
 ![Crown tile](docs/shots/crown-card.png)
 
