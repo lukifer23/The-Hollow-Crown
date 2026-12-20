@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hoofbeat.h"
 
 // Distance travelled in one complete left-right cycle. At full speed
 // lengthen the stride instead of playing a walk at twice its tempo.
@@ -97,6 +98,7 @@ static void mantle(Game *g) {
 }
 void settleSteps(Game *g) {
     mantle(g);
+    settleMount(g);
     Locomotion *m = &g->gait;
     if (g->p.riding || g->dodge || g->y || g->page != PLAY) {
         m->steps = false;

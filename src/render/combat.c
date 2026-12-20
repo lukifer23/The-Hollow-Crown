@@ -238,7 +238,8 @@ void foes(Game *g) {
         }
         if (shadeAlpha)
             contact(a, x, z, guard ? 1.432f : .827f, 1, shadeAlpha);
-        opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT);
+        Point grade = def->kind == HOUND ? footing(a, x, z, e->yaw, 1) : (Point){0};
+        opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)

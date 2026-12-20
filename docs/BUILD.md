@@ -58,6 +58,9 @@ python3 tools/looks.py --trims --out build/threads
 python3 tools/castbook.py --out build/before
 # After rebuilding, compare every marked frame or name specific groups.
 python3 tools/castbook.py --out build/after --before build/before
+# corral follows a post road restart with a walk, trot, gallop, jump and reversal.
+# quarry puts the traveler at Glass Ford before drawing the staff.
+python3 tools/castbook.py --out build/hooves ride corral wedding wild pasture quarry parade
 # Supply a saved earlier desktop binary for the left half. Each must verify the same trip.
 CROWN_BEFORE=build/archive/crown060 ROUTE=village ./build.sh capture
 python3 tools/looks.py --close

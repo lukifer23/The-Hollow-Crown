@@ -8,12 +8,12 @@ def hart():
            (-.85,.17,.21,1.051),(-.547,.385,.381,1.077),
            (-.134,.341,.343,1.052),(.266,.368,.342,1.034),
            (.524,.38,.428,1.06),(.749,.197,.271,1.116))
-    m.profile("BODY",["BELLY","HIDE","HIDE","HIDE"],8,
+    m.profile("NECK_RUFF",["BELLY","HIDE","HIDE","HIDE"],8,
               (.88,.241,.229,0,.488),(1.199,.328,.349,0,.512),
               (1.401,.243,.26,0,.646),(1.739,.168,.204,0,.811),
               (1.896,.154,.159,0,.844),caps="t")
     # Throat ruff, blue ribbon and the gilded post token.
-    m.profile("BODY","BELLY",6,(.863,.025,.014,0,.761),(1.19,.199,.119,0,.79),
+    m.profile("NECK_RUFF","BELLY",6,(.863,.025,.014,0,.761),(1.19,.199,.119,0,.79),
               (1.474,.157,.128,0,.784),(1.727,.122,.103,0,.905),
               (1.84,.104,.091,0,.924), caps="t")
     barrel(m,"SKULL",["HIDE","HIDE","HIDE","BELLY"],8,
@@ -23,36 +23,56 @@ def hart():
     m.poly("SKULL","BELLY",(0,1.845,1.295),(.095,2.008,1.155),(0,2.192,.942),(-.095,2.008,1.155),light=14)
     for i,j in enumerate((-1,1)):
         # Faceted ears with a second inner petal.
-        m.stem("SKULL","HIDE",(.167*j,1.985,.856),(.36*j,2.095,.753),.078,.108,5)
-        m.stem("SKULL","HIDE",(.36*j,2.095,.753),(.539*j,2.218,.675),.108,0,5)
-        m.poly("SKULL","BELLY",(.207*j,1.987,.944),(.301*j,2.146,.866),(.513*j,2.215,.701),(.376*j,2.029,.854),light=11)
+        ear=f"EAR{i}"
+        m.stem(ear,"HIDE",(.167*j,1.985,.856),(.36*j,2.095,.753),.078,.108,5)
+        m.stem(ear,"HIDE",(.36*j,2.095,.753),(.539*j,2.218,.675),.108,0,5)
+        m.poly(ear,"BELLY",(.207*j,1.987,.944),(.301*j,2.146,.866),(.513*j,2.215,.701),(.376*j,2.029,.854),light=11)
         for k,(color,r) in enumerate((("ONYX",.081),("AMBER",.062),("ONYX",.048),("GLINT",.019))):
             x=(.182+.016*k)*j
             y=1.945+(.027 if k==3 else 0)
             z=1.126+.019*k
-            m.stem("SKULL",color,(x,y,z),(x+.014*j,y,z+.014),r,r,7,"t")
-        # Double forks with tapering tips and one brass bell per antler.
-        a=(.14*j,2.042,.868)
-        b=(.231*j,2.369,.828)
-        c=(.441*j,2.467,.736)
-        d=(.594*j,2.731,.697)
-        for start,end,r,s in [(a,b,.062,.052),(b,c,.059,.044),(c,d,.047,0),
-                              (b,(.232*j,2.59,1.022),.044,0),
-                              (c,(.371*j,2.768,.916),.04,0),
-                              (c,(.736*j,2.559,.812),.037,0)]:
-            m.stem("SKULL","CREST",start,end,r,s,5)
+            m.stem("LIDS",color,(x,y,z),(x+.014*j,y,z+.014),r,r,7,"t")
+        # White brows, star-shaped cheek and a dark line of lashes.
+        m.poly("SKULL","BELLY",(.244*j,2.023,1.064),(.231*j,2.097,.979),
+               (.145*j,2.066,1.168),light=15)
+        m.poly("SKULL","BELLY",(.23*j,1.944,1.027),(.249*j,1.844,.958),
+               (.233*j,1.816,1.039),(.213*j,1.858,1.102),light=13)
+        for a in range(3):
+            x=(.164-.019*a)*j
+            y=1.609+.058*a
+            z=.761+.103*a
+            m.poly("NECK_RUFF","BELLY",(x,y,z),(.223*j,y-.121,z+.043),
+                   (.106*j,y-.087,z+.174),light=9+a)
+        # A dark cheek stripe leads into the ear. Three auburn
+        # locks grow from the nape, swept back over the collar.
+        m.poly("SKULL","MEMBRANE",(.245*j,2.023,1.064),(.249*j,1.991,.951),
+               (.233*j,1.997,.851),(.248*j,2.014,.949),light=12)
+        for n in range(3):
+            h=1.845-.133*n
+            z=.657-.109*n
+            m.poly("NECK_RUFF","MEMBRANE",(.112*j,h+.099,z+.117),
+                   (.151*j,h-.108,z+.008),(.041*j,h-.212,z-.167),
+                   (0,h+.088,z-.064),light=10+n)
+            m.poly("NECK_RUFF","HIDE",(.107*j,h+.036,z+.067),
+                   (.154*j,h-.087,z-.006),(.033*j,h-.18,z-.15),light=12)
         for k in range(2):
             bone = f"LEG{i+k*2}"
             foot = f"FOOT{i+k*2}"
             x=(.227+.021*k)*j
             z=.491-1.05*k
-            knee=z-.056+.184*k
-            m.profile(bone,["HIDE","HIDE","HIDE"],6,
-                      (.431,.087,.089,x,knee),(.684,.128,.161,x,z+.066*k),
-                      (.944,.17,.242,x,z),(1.29,.068,.125,x,z),caps="t")
-            m.profile(foot,["ONYX","BELLY","HIDE"],6,
-                      (.001,.104,.141,x,z+.039),(.124,.093,.105,x,z+.019),
-                      (.227,.063,.063,x,z),(.512,.093,.092,x,knee),caps="bt")
+            hoof = f"HOOF{i+k*2}"
+            m.profile(bone,["HIDE","HIDE","HIDE"],7,
+                      (.489,.081,.081,x,z),(.727,.117,.146,x,z+.021*k),
+                      (.972,.166,.214,x,z+.032*k),(1.29,.113,.136,x,z),caps="t")
+            m.profile(foot,["BELLY","HIDE","HIDE"],6,
+                      (.111,.078,.084,x,z),(.286,.065,.074,x,z),
+                      (.457,.052,.055,x,z),(.636,.083,.086,x,z),caps="t")
+            # A short white sock and two halves of a cloven hoof.
+            m.profile(hoof,["ONYX","BELLY"],7,
+                      (.002,.098,.129,x,z+.033),(.111,.102,.102,x,z+.015),
+                      (.218,.066,.071,x,z),caps="bt")
+            m.poly(hoof,"MEMBRANE",(x-.016,.002,z+.165),(x,.084,z+.136),
+                   (x+.016,.002,z+.165),light=15)
         # Bright flecks across the haunch.
         for k in range(3):
             x=(.391-k*.018)*j
@@ -66,11 +86,11 @@ def hart():
 
 def saddle():
     m = Mesh("postBags")
-    m.profile("BODY",["SAFFRON","RIDGE","SAFFRON"],8,
+    m.profile("NECK_RUFF",["SAFFRON","RIDGE","SAFFRON"],8,
               (1.349,.289,.328,0,.61),(1.385,.285,.327,0,.621),
               (1.469,.255,.299,0,.665),(1.495,.251,.296,0,.674))
-    m.stem("BODY","AMBER",(0,1.293,.888),(0,1.293,.994),.104,.108,8,"bt")
-    m.stem("BODY","RIDGE",(0,1.293,.989),(0,1.293,1.001),.066,.066,4,"t")
+    m.stem("NECK_RUFF","AMBER",(0,1.293,.888),(0,1.293,.994),.104,.108,8,"bt")
+    m.stem("NECK_RUFF","RIDGE",(0,1.293,.989),(0,1.293,1.001),.066,.066,4,"t")
     for i,j in enumerate((-1,1)):
         c=(.441*j,2.467,.736)
         m.stem("SKULL","RIDGE",c,(.447*j,2.375,.732),.019,.019,4)
@@ -92,9 +112,9 @@ def saddle():
 def wedding():
     """Mallow's plaited panniers, ribbons and sprays of bee flowers."""
     m=Mesh("bridalBells")
-    m.profile("BODY",["RIDGE","SAFFRON","RIDGE"],9,(1.32,.297,.347,0,.59),
+    m.profile("NECK_RUFF",["RIDGE","SAFFRON","RIDGE"],9,(1.32,.297,.347,0,.59),
               (1.36,.29,.337,0,.613),(1.45,.267,.31,0,.66),(1.49,.252,.308,0,.671))
-    m.stem("BODY","CREST",(0,1.365,.94),(0,1.264,1.019),.062,.115,7,"t")
+    m.stem("NECK_RUFF","CREST",(0,1.365,.94),(0,1.264,1.019),.062,.115,7,"t")
     barrel(m,"BODY",["RIDGE","SAFFRON","RIDGE"],8,
            (-.596,.421,.41,1.103),(-.512,.442,.429,1.103),
            (.026,.429,.421,1.101),(.106,.392,.389,1.09))
@@ -150,4 +170,61 @@ def throw():
             m.stem("BODY",["CREST","SAFFRON","CREST"][k],
                    end,(x,y-.182,z-.044),.036,.062,6,"bt")
         m.stem("BODY","SAFFRON",outside,hem[2],.018,.019,4)
+    return m
+
+def antlers(yearling):
+    """The short left tine has shed. Show the dark bore in its honey rim."""
+    m=Mesh("reedAntlers" if yearling else "courtAntlers")
+    for j in (-1,1):
+        a=(.14*j,2.042,.868)
+        b=(.231*j,2.369,.828)
+        c=(.441*j,2.467,.736)
+        d=(.594*j,2.731,.697)
+        if not yearling:
+            for start,end,r,s in [(a,b,.062,.052),(b,c,.059,.044),(c,d,.047,0),
+                                  (b,(.232*j,2.59,1.022),.044,0),
+                                  (c,(.371*j,2.768,.916),.04,0),
+                                  (c,(.736*j,2.559,.812),.037,0)]:
+                m.stem("SKULL","CREST",start,end,r,s,5)
+            continue
+        fork=(.209*j,2.304,.834)
+        m.stem("SKULL","CREST",a,fork,.078,.059,6)
+        m.stem("SKULL","CREST",fork,(.331*j,2.494,.689),.063,.006,6)
+        if j<0:
+            lip=(.224*j,2.363,.948)
+            m.stem("SKULL","SAFFRON",fork,lip,.06,.091,8,"t")
+            m.stem("SKULL","ONYX",lip,(.225*j,2.369,.96),.05,.052,8,"t")
+        else:
+            m.stem("SKULL","SAFFRON",fork,(.199*j,2.564,1.057),.059,0,5)
+        # A row of cream dapples up the flanks and a loose forelock.
+        for k in range(6):
+            z=-.48+.116*k
+            y=1.133+.064*(k%2)
+            x=(.39-.011*k)*j
+            m.poly("BODY","BELLY",(x,y+.049,z),(x,y+.013,z+.069),
+                   (x,y-.052,z-.009),(x,y,z-.049),light=14)
+        m.poly("SKULL","MEMBRANE",(0,2.176,.867),(.089*j,2.16,.907),
+               (.124*j,2.104,1.086),(.035*j,2.05,1.168),light=10)
+    return m
+
+
+def highland():
+    """Distant shape. Keep the moving joints, contrasting tail and antlers."""
+    m=Mesh("hartFar")
+    barrel(m,"BODY","HIDE",6,(-.89,.21,.238,1.08),(-.503,.391,.382,1.072),
+           (.42,.4,.423,1.102),(.75,.241,.253,1.17))
+    m.stem("NECK_RUFF","HIDE",(0,1.085,.486),(0,1.898,.858),.329,.171,6)
+    m.stem("NECK_RUFF","BELLY",(0,.91,.748),(0,1.701,.89),.156,.131,4)
+    barrel(m,"SKULL",["HIDE","BELLY"],6,
+           (.7,.154,.21,1.86),(.925,.267,.269,1.899),(1.369,.117,.127,1.773))
+    for i,s in enumerate((-1,1)):
+        m.stem("SKULL","HIDE",(.139*s,1.991,.88),(.547*s,2.22,.683),.134,.014,4)
+        m.stem("SKULL","ONYX",(.179*s,1.979,1.107),(.227*s,1.963,1.141),.087,.081,5,"t")
+        for k in range(2):
+            x=(.227+.021*k)*s
+            z=.491-1.05*k
+            m.stem(f"LEG{i+k*2}","HIDE",(x,1.226,z),(x,.523,z),.182,.094,4)
+            m.stem(f"FOOT{i+k*2}","BELLY",(x,.632,z),(x,.125,z),.094,.073,4)
+            m.stem(f"HOOF{i+k*2}","ONYX",(x,.203,z),(x,0,z+.045),.067,.112,4,"t")
+    m.stem("TENDRIL0","BELLY",(0,1.204,-.765),(0,.796,-1.215),.164,.041,5,"t")
     return m

@@ -25,7 +25,7 @@ enum { PARADE_BROWSE, PARADE_WON, PARADE_LOST, PARADE_RETIRED };
 enum { CLOCK_RUSH = 1, CLOCK_VOLLEY, CLOCK_WAVE };
 #define FAN_ANGLE .342f
 #define RUSH_STEP .316f
-enum { RUSH_LENGTH = 34 };
+enum { RUSH_LENGTH = 34, HOUND_LANDING = 14 };
 typedef struct {
     int first, last, xp, coins;
     const char *title, *blurb, *advice;
@@ -58,7 +58,8 @@ extern const Species species[SPECIES];
 typedef struct {
     float x, z;
     int hp, wind, wait, flash, pulse;
-    float yaw, walk, speed, aim, travel;
+    float yaw, walk, speed, aim;
+    int pounce; // A successful guard can stop recovery, never the landing.
     int state, memory, replan, stun, wave, hitWave, attacks;
     Point last, path, shove;
     int stagger;

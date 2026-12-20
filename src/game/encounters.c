@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hoofbeat.h"
 
 const Encounter encounters[] = {
     [CAPTAIN] = {"Captain Clack", BRASS_OWL, TRAINING, 0, 1.5f, 1, 0, 0, 0, 0},
@@ -71,7 +72,11 @@ void enemyStep(Game *g, int n, Point goal, float pace, float stop) {
     slide(g->p.area, &e->x, &e->z, step * x / d, step * z / d, s->radius);
     float delta = dist(start.x - e->x, start.z - e->z);
     e->speed = delta / DT;
-    e->walk = fmodf(e->walk + delta * 3.4f, 2 * PI);
+    if (encounters[n].kind == HOUND)
+        e->walk = nextStride(e->walk, delta, legScale(HOUND_STEP),
+                             animalEffort(HOUND_STEP, fminf(1, e->speed / s->speed)));
+    else
+        e->walk = fmodf(e->walk + delta * 3.4f, 2 * PI);
     float turn = remainderf(atan2f(x, z) - e->yaw, 2 * PI);
     e->yaw = remainderf(e->yaw + clamp(turn, -.18f, .18f), 2 * PI);
 }
@@ -82,6 +87,8 @@ static void release(Game *g, int n, bool line, float distance) {
     const Species *s = &species[kind];
     e->state = RECOVER;
     ++e->attacks;
+    if (kind == HOUND)
+        e->pounce = HOUND_LANDING;
     e->wait = e->pulse ? 83 : s->rest;
     g->sound = ROAR;
     if (e->pulse) {
@@ -140,6 +147,8 @@ void advanceEnemy(Game *g, int n) {
     bool keeper = spawn->kind == WARDEN;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     e->speed = 0;
+    if (e->pounce)
+        --e->pounce;
     if (e->flash)
         --e->flash;
     if (d > 31 && e->state == PATROL) {
@@ -213,6 +222,7 @@ void advanceEnemy(Game *g, int n) {
         e->wind = e->pulse ? 72 : s->windup;
         if (g->opt.mode == 0)
             e->wind += 12;
+        e->windLength = e->wind;
         g->sound = ROAR;
         return;
     }

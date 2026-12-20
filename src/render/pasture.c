@@ -75,7 +75,7 @@ void gannetFlock(const Game *g) {
         if (inFold(&g->p) & (1 << i))
             pink = clamp((-z - 89) * .055f, 0, 1);
         hillSheep((V){x, y, z}, e->yaw, t + i * 2.47f, e->phase, e->pace, h->size,
-                  footing(FIELD, x, z, e->yaw, h->size), i, pink);
+                  footing(FIELD, x, z, e->yaw, h->size), i, pink, 1);
         if (d < 26)
             contact(FIELD, x, z, .5f, .62f, 136);
         ++stats.actors;

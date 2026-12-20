@@ -730,7 +730,7 @@ int main(void) {
         for (int i = 0; i < 96; i++) {
             float t = i * .061f;
             nv = printCount = 0;
-            wildModel(k, (V){0}, t, t, t, i / 95.f, 1, (Point){0});
+            wildModel(k, (V){0}, t, t, t, i / 95.f, 1, (Point){0}, .5f + .5f * cosf(1.37f * t));
             assert(nv > 390 && nv < 5800);
             for (int j = 0; j < nv; j++)
                 assert(fabsf(verts[j].x) < 2.3f && fabsf(verts[j].z) < 2.3f &&
@@ -803,7 +803,7 @@ int main(void) {
                          .flash = i % 32 < 9 ? i % 32 : 0,
                          .wait = i >= 156 ? s->rest + 156 - i : 0};
             nv = printCount = 0;
-            opponent(&foe, kind, (V){0}, t);
+            opponent(&foe, kind, (V){0}, t, (Point){0});
             assert(nv > 300 && nv % 3 == 0 && nv < 8400);
             if (nv > most)
                 most = nv;
@@ -824,7 +824,7 @@ int main(void) {
             foe.fading = STILL_TICKS - j;
             foe.flash = j < 9 ? 9 - j : 0;
             nv = printCount = 0;
-            opponent(&foe, kind, (V){0}, .167f);
+            opponent(&foe, kind, (V){0}, .167f, (Point){0});
             assert(nv % 3 == 0 && nv < 6400);
             if (j < 20)
                 assert(nv > 90);

@@ -68,7 +68,8 @@ typedef struct {
     Dive dive;
     bool surfing, handrail, reading, offDuty;
     int activity;
-    bool fisher, mirror, guard, seated, atTable, skating, airborne, display, talking, evading;
+    bool fisher, mirror, guard, seated, riding, atTable, skating, airborne, display, talking,
+        evading;
 } Pose;
 
 // At a run the front foot reaches full extension during the flight

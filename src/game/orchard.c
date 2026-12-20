@@ -27,6 +27,7 @@ void dismount(Game *g) {
     g->whistle = g->lapTicks = 0;
     g->timed = false;
     g->stride = 0;
+    g->gait.tracks.held = 0;
 }
 static void saddle(Game *g, bool trial) {
     Save *p = &g->p;
@@ -39,6 +40,7 @@ static void saddle(Game *g, bool trial) {
     g->timed = trial;
     g->lapTicks = 0;
     g->stride = 0;
+    g->gait.tracks.held = 0;
     g->shield = 0;
     if (trial) {
         // The active course supplies its own goal. A replay must not

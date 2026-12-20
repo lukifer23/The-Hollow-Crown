@@ -84,7 +84,10 @@ void showWildlife(const Game *g) {
         else
             wildModel(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face,
                       t + h->key * 2.43f, a->phase, a->pace, h->size,
-                      h->kind == WIND_FAWN ? footing(area, x, z, a->face, h->size) : (Point){0});
+                      (h->kind == WIND_FAWN || h->kind == FOLD_LAMB)
+                          ? footing(area, x, z, a->face, h->size)
+                          : (Point){0},
+                      a->forage);
         stats.actors++;
     }
 }
@@ -104,7 +107,8 @@ void guidePortrait(Game *g) {
     static const float sizes[KINDS] = {1.559f, 1.224f, .59f, .833f, 1.145f, 1.35f, .742f, .966f};
     V at = {kind == KETTLE_CRAB ? -.373f : -.456f, kind == SKIMMER ? .981f : 0, 0};
     contact(HOME, at.x, at.z, .741f, .561f, 149);
-    wildModel(kind, at, PI - .675f + .283f * sinf(t * 1.11f), t, t, .0f, sizes[kind], (Point){0});
+    wildModel(kind, at, PI - .675f + .283f * sinf(t * 1.11f), t, t, .0f, sizes[kind], (Point){0},
+              0);
     stats.actors++;
 }
 static const char *pattern(const Save *p, int k) {

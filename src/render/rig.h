@@ -48,25 +48,27 @@ void paintRig(Rig *r, const Color *palette, int n);
 void drawModel(const Rig *r, const Model *m);
 void drawEmbers(const Rig *r, const Model *m, int remaining, float height);
 void traveler(const Game *g, V feet, float angle);
+void postRider(const Game *g, const Joint *saddle);
 void skyRider(const Game *g, const Joint *saddle);
 void windDragon(const Game *g);
 void villager(const Game *g, int id, V feet, float angle, float distance);
 Point footing(int area, float x, float z, float yaw, float size);
 typedef struct {
-    float tuck, arc, land;
+    float tuck, arc, land, turn, side, forward;
+    const HoofTracks *tracks;
 } HartSpring;
 HartSpring hartSpring(const Game *g);
-float hartLift(float t, float phase, float speed, HartSpring spring);
 enum { WILD_HART, LETTER_POST, WEDDING_POST, HILL_BLANKET };
-void hillSheep(V at,float angle,float t,float phase,float pace,float size,Point grade,int id,float pink);
-void sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
-             float graze, Point grade, HartSpring spring);
+void hillSheep(V at, float angle, float t, float phase, float pace, float size, Point grade, int id,
+               float pink, float forage);
+Joint sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
+              float graze, Point grade, HartSpring spring);
 void wildModel(int kind, V origin, float yaw, float time, float phase, float pace, float size,
-               Point grade);
+               Point grade, float forage);
 void fireTern(V foot, const FlightPath *f, float t);
 void drake(V origin, float angle, float time, float size, float flight, float call);
 void hare(V origin, float angle, float time, float size, float phase, float hop);
 void restingFriend(V cushion, float angle, float t, float size, int kind);
 void rook(const Enemy *e, V pos, float time);
 void coach(const Enemy *e, V pos, float time);
-void opponent(const Enemy *e, int kind, V pos, float t);
+void opponent(const Enemy *e, int kind, V pos, float t, Point grade);

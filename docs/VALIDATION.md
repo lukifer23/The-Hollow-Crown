@@ -1466,4 +1466,21 @@ Average gameplay rates in the village and sparring ring were 39.66 and 49.67 fps
 * `./build.sh test` printed 748 PASS records. Lark reads the slate first. Odyssey rubs the brass before entering the classroom and checks the recap even when the paper boats are already home. Wedding walks to the locked tower first. Kettle tries all 64 pot shapes. No new persistent fields.
 * Played all 50 desktop controller traces with disposable data and reload checks, 316,168 frames in total. Eleven scenes matched full geometry across 140 sampled frames. Checked recognizable shapes, colors and the clue text together at 640×480, including the 320×240 internal mode. The two teeth and the hole in the ring of the key survive at that size.
 * Recorded the 0.61 and 0.61.1 [school trip](shots/drawing-pair.png) side by side with `CROWN_BEFORE=build/archive/crown061 ROUTE=lark bash tools/record.sh` using a local copy of the previous binary. 7,469 paired video frames at 30 Hz, 4 min 9 s with audio. Both inputs ended with the school award and a usable cupboard. The local video stays out of source control.
-* ARMv7 hard-float package verified 20 assets (20,195,218 bytes), maximum GLIBC requirement 2.34. A test update reconstructed the package from 0.61 and reused 48 unchanged traces. Tested base mismatch and existing destination protection. No handheld run of this revision.
+* ARMv7 hard-float package verified 20 assets (20,195,218 bytes), maximum GLIBC requirement 2.34. A test update reconstructed the package from 0.61 and reused 48 unchanged traces. Tested base mismatch and existing destination protection. The complete QEMU run (gameplay, migration and audio) printed 289 PASS records. No handheld run of this revision.
+
+## 0.62 · Four feet off the ground
+
+* `./build.sh test` printed 753 PASS records including gameplay, migration, ASan/UBSan, storage faults and poses. The stone hound lands once in nine cases across three difficulties. A guard or dodge avoids damage. An unguarded traveler finishes with 94, 87 or 81 HP. A parry extends recovery without a second leap.
+* 35,400 supported poses across seven speeds, twelve headings and two sizes. Maximum support drift 0.000010 m, grade error 0.000003 m, joint gap 0.000008 m. Eight mounted FIELD runs measured 2,108 supports including 727 consecutive moving contacts, 214 replants, 290 airborne and 226 settled ticks. The largest error from a held position was 0.000004 m. A released hoof can still dip 0.0255 m into the slope.
+* All 50 disposable graphical replays passed with 316,168 frames and reload checks. Eleven scenes matched full geometry over 140 sampled frames. Reviewed the [gallop](shots/gallop14-pair.png), [fawn](shots/fawnbook-pair.png) and [pounce](shots/ford106-pair.png) against 0.61.1. The local 1 min 22 s side-by-side recording uses 2,449 frames at 30 Hz with audio, `CROWN_BEFORE=build/archive/crown0611 ROUTE=ride bash tools/record.sh`.
+* The ARMv7 hard-float build matches all 20 packed assets (20,195,218 bytes), highest GLIBC requirement 2.34. Reconstructed the new package locally from the 0.61 base, with 48 reused traces. Wrong base and destination collision checks passed. No physical 0.62 results yet.
+
+Desktop, 480×360, RTX 2050, GPU sync enabled, CPUs 0 and 2. Times in ms. The ARM simulation was also running during this sample. Use these traces to check submissions and find expensive views ahead of handheld runs.
+
+| Route | Play frames | Median | p95 | p99 | Worst | Transition median / p95 / p99 / worst | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| [ride](../benchmarks/desktop/0.62-ride-480.csv.gz) | 2,374 | 0.284 | 0.472 | 0.583 | 2.374 | 0.336 / 0.767 / 1.084 / 1.084 | 162,032 | 0.111 |
+| [parade](../benchmarks/desktop/0.62-parade-480.csv.gz) | 1,865 | 0.200 | 0.438 | 0.491 | 2.337 | 0.207 / 0.511 / 0.636 / 0.636 | 161,940 | 0.110 |
+| [pasture](../benchmarks/desktop/0.62-pasture-480.csv.gz) | 4,845 | 0.283 | 0.448 | 0.508 | 2.192 | 0.391 / 0.588 / 0.811 / 0.811 | 161,976 | 0.108 |
+
+Against the same 0.61.1 inputs, average actor geometry increased by 41, 24 and 22 triangles per gameplay frame respectively. Peak whole-scene submissions went from 57,151 to 57,151, 42,797 to 42,797 and 43,758 to 43,806 triangles. Peak calls stayed at 51, 50 and 62.

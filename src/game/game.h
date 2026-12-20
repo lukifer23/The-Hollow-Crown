@@ -459,7 +459,13 @@ typedef struct {
     float x, z, lift, heel, toe;
 } GroundStep;
 typedef struct {
+    Point spot[4];
+    float height[4];
+    unsigned held;
+} HoofTracks;
+typedef struct {
     GroundStep shoe[2];
+    HoofTracks tracks;
     Point swish, flutter;
     bool steps;
     float speed, turn, heading, push;

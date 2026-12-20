@@ -6,7 +6,19 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.61.1 · What did the bird carry?**
+**Preview 0.62 · Four feet off the ground**
+
+Feed [Rowan](docs/TRAVELERS_GUIDE.md#a-shadow-for-rowan) three different apples. Take the post road at a walk, ease into a trot, then hold **L2** to gallop. Look sideways at the gold flags to catch the instant all four hooves leave the ground.
+
+![Rowan at the seventh gate, 0.61.1 on the left and 0.62 on the right](docs/shots/gallop14-pair.png)
+
+The young sunhart in [Ivi's book](docs/TRAVELERS_GUIDE.md#ivis-field-guide) has lost a fork of its antlers. See the hollow tip? You can spot the same fawn in the wild. Out by the ford, watch the stone hound's ears. When they flatten and its shoulders drop, get ready to dodge.
+
+| A whistle in the making | The leap at the ford |
+|---|---|
+| ![Reed fawn with spotted flanks and a broken fork](docs/shots/fawnbook.png) | ![A stone hound bunches its legs](docs/shots/ford094.png) |
+
+**0.61.1 · What did the bird carry?**
 
 Visit [Miss Lark's school](docs/TRAVELERS_GUIDE.md#the-eighth-window) or climb aboard the last barge first. The children left part of a picture on each bank. Trace the brass on the boat, then see what fits in the bird's beak.
 
@@ -151,7 +163,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.61.1 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.62 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

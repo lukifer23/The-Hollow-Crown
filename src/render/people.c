@@ -382,7 +382,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .lean = g->line.braking ? .183f : .072f,
                    .nod = .085f + .043f * p.breath,
                    .roll = .027f * sinf(p.elapsed * 2.65f)};
-    } else if (saddle) {
+    } else if (saddle && g->p.area == KITE_SEA) {
         const Flight *f = &g->flight;
         float rush = clamp(f->speed / 20, 0, 1);
         p = (Pose){.role = -1,
@@ -403,11 +403,15 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         HartSpring s = hartSpring(g);
         p = (Pose){.role = -1,
                    .seated = true,
+                   .saddle = saddle,
+                   .riding = true,
+                   .elapsed = p.elapsed,
+                   .speed = speed,
                    .breath = p.breath,
                    .lean = .085f + .241f * speed + .21f * s.tuck - .16f * s.arc + .24f * s.land,
                    .look = p.look,
                    .turnSpeed = p.turnSpeed * .5f,
-                   .lift = .874f + hartLift(g->tick * DT, g->walk, speed, s) + .056f * s.tuck};
+                   .lift = .874f + .056f * s.tuck + .028f * speed * (1 - cosf(2 * g->walk))};
     } else if (g->page == ROOT_RUN) {
         const LeafRun *r = &g->leaf;
         float t = r->tick * DT, k = r->lean, hop = r->lift;
@@ -525,7 +529,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;
             V palm = grip(&r, i);
-            V rein = transform(r.pose + WAIST, (V){.21f * j, .61f, .68f});
+            V rein = p.riding && saddle ? transform(saddle, (V){.25f * j, 1.423f, .591f})
+                                        : transform(r.pose + WAIST, (V){.21f * j, .61f, .68f});
             limb(palm, rein, .016f, .022f, 4, 0x58303b);
         }
     }
@@ -537,6 +542,10 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 
 void traveler(const Game *g, V feet, float angle) {
     modelTraveler(g, feet, angle, NULL);
+}
+
+void postRider(const Game *g, const Joint *saddle) {
+    modelTraveler(g, (V){0}, g->face, saddle);
 }
 
 void skyRider(const Game *g, const Joint *saddle) {

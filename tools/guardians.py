@@ -23,35 +23,48 @@ def hound():
     for i,j in enumerate((-1,1)):
         # Inlaid glowing eyes set along a sloping chamfer.
         def eye(x,y):
-            return (x*j,y,1.158-(x-.12)*.892)
+            return (x*j,y,1.198-(x-.12)*.656)
         m.poly("SKULL","ONYX",eye(.078,1.29),eye(.274,1.284),eye(.318,1.456),eye(.14,1.398))
-        m.poly("SKULL","GLINT",eye(.096,1.349),eye(.306,1.43),eye(.245,1.309),light=15)
+        m.poly("SKULL","GLINT",*( (x,y,z+.009) for x,y,z in (eye(.086,1.36),eye(.299,1.437),eye(.221,1.296))),light=15)
         m.stem("SKULL","AMBER",(j*.116,1.37,1.181),(j*.321,1.451,1.006),.028,.043,4)
-        m.stem("SKULL","RIDGE",(j*.228,1.478,.549),(j*.342,1.889,.363),.152,.023,5)
-        m.poly("SKULL","AMBER",(j*.133,1.595,.593),(j*.311,1.794,.429),(j*.338,1.535,.543))
+        m.stem(f"EAR{i}","RIDGE",(j*.228,1.478,.549),(j*.342,1.889,.363),.152,.023,5)
+        m.poly(f"EAR{i}","AMBER",(j*.133,1.595,.593),(j*.311,1.794,.429),(j*.338,1.535,.543))
         for k in range(3):
             m.stem("BODY","HIDE",(j*.271,1.084,.57-k*.21),
                    (j*(.599-.056*k),.858-k*.012,.216-k*.214),.208,.016,5)
         for k in range(2):
             x=j*(.286+.024*k)
             z=.446-k*.969
-            y=.887-.095*k
+            y=.902-.058*k
             leg=f"LEG{i+2*k}"
             foot=f"FOOT{i+2*k}"
-            m.stem(leg,"RIDGE",(x,y,z),(x*1.121,.44,z-.069+k*.212),.235,.142,6,caps="b")
-            m.stem(leg,"CREST",(x*1.021,.539,z-.068+k*.202),
-                   (x*1.109,.434,z-.069+k*.212),.173,.157,6)
-            m.stem(foot,"HIDE",(x*1.12,.472,z-.067+k*.212),(x*1.183,.158,z-.089*k),.139,.093,6)
-            barrel(m,foot,"RIDGE",5,(z-.182,.103,.098,.117,x*1.18),
-                   (z+.034,.163,.121,.119,x*1.18),(z+.252,.11,.061,.067,x*1.18))
+            paw=f"HOOF{i+2*k}"
+            joint=.456-.02*k
+            m.stem(leg,"RIDGE",(x,y+.085,z),(x,joint-.036,z),.208,.131,6,caps="bt")
+            m.stem(leg,"CREST",(x,joint+.08,z),(x,joint-.035,z),.157,.142,6)
+            m.stem(foot,"HIDE",(x,joint+.052,z),(x,.122,z),.134,.089,6,caps="bt")
+            barrel(m,paw,"RIDGE",6,(z-.147,.103,.088,.111,x),
+                   (z+.024,.155,.113,.116,x),(z+.207,.117,.072,.079,x))
             for n in (-1,1):
-                m.stem(foot,"AMBER",(x*1.18+n*.069,.075,z+.151),
-                       (x*1.18+n*.084,.021,z+.323),.064,0,4)
+                m.stem(paw,"AMBER",(x+n*.062,.092,z+.117),
+                       (x+n*.079,.018,z+.314),.057,0,4)
+        # Gold under the edge of a movable slate cheek. The eye has a
+        # separate pupil so it still reads from behind the player's shoulder.
+        m.poly("SKULL","RIDGE",(.195*j,1.535,.761),(.351*j,1.357,.772),
+               (.502*j,1.188,.387),(.338*j,1.47,.503),light=12)
+        m.poly("SKULL","AMBER",(.286*j,1.291,.921),(.437*j,1.179,.585),
+               (.317*j,1.235,.799),light=12)
+        m.stem("JAW","CREST",(.106*j,1.055,1.234),(.14*j,1.166,1.303),.044,0,5)
+        m.poly("SKULL","ONYX",*((x,y,z+.025) for x,y,z in
+               (eye(.212,1.389),eye(.173,1.328),eye(.206,1.332))),light=9)
+    m.stem("BODY","RIDGE",(0,1.035,.746),(0,1.035,.929),.176,.153,7,caps="t")
+    m.poly("BODY","GLINT",(0,1.17,.944),(.102,1.035,.944),(0,.891,.944),
+           (-.102,1.035,.944),light=15)
     for i in range(5):
         z=.37-i*.217
         y=1.18-.05*i
-        m.stem("BODY","HIDE",(0,y,z),(0,y+.384-i*.033,z-.386),.181-i*.01,.034,5)
-        m.stem("BODY","GLINT",(0,y+.313-i*.033,z-.294),(0,y+.431-i*.033,z-.396),.089,0,5,caps="b")
+        m.stem("NECK_RUFF","HIDE",(0,y,z),(0,y+.384-i*.033,z-.386),.181-i*.01,.034,5)
+        m.stem("NECK_RUFF","GLINT",(0,y+.313-i*.033,z-.294),(0,y+.431-i*.033,z-.396),.089,0,5,caps="b")
     m.stem("TENDRIL0","HIDE",(0,.852,-.581),(0,1.174,-1.091),.184,.129,6,caps="bt")
     m.stem("TENDRIL1","RIDGE",(0,1.146,-1.076),(0,1.297,-1.683),.222,.06,6,caps="bt")
     m.stem("TENDRIL1","GLINT",(0,1.288,-1.523),(0,1.304,-1.762),.119,0,5)

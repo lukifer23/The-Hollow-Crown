@@ -164,22 +164,41 @@ static void buckle(Rig *r, const Enemy *e, int kind) {
     paintRig(r, colors, COUNT(colors));
 }
 
-static void dogPose(Rig *r, const Enemy *e, float t, float stride, float raise, float hit) {
+static void dogPose(Rig *r, const Enemy *e, const Joint *base, Point grade, float t, float stride,
+                    float raise, float hit) {
     Joint *p = r->pose;
-    rotateJoint(p + SKULL, p + BODY, (V){0, 1.196, .539},
-                -.43f * raise + .436f * hit + .049f * sinf(t * 3.93f), .086f * sinf(t * 3), 0);
-    rotateJoint(p + JAW, p + SKULL, (V){0, 1.108, .892}, .433f * raise + .063f, 0, 0);
-    for (int i = 0; i < 4; i++) {
-        float j = i % 2 ? 1 : -1, k = i / 2;
-        float w = e->walk + (i == 0 || i == 3 ? 0 : PI);
-        float bend = .714f * stride * sinf(w);
-        float step = stride * fmaxf(0, cosf(w));
-        float x = j * (.286f + .024f * k), z = .446f - k * .969f;
-        rotateJoint(p + LEG0 + i, p + BODY, (V){x, .887f - .095f * k, z}, bend, 0, 0);
-        rotateJoint(p + FOOT0 + i, p + LEG0 + i, (V){x * 1.12f, .466f, z - .066f + .212f * k},
-                    -.41f * bend + step * .433f, 0, 0);
-        p[FOOT0 + i].pos.y += step * .095f;
+    // Watch the collar drop between the front feet and the ear plates
+    // fold. Snap back up on release. The simulation owns range and damage.
+    float rush = animalEffort(HOUND_STEP, stride);
+    float charge = e->wind ? clamp(1 - e->wind / 11.f, 0, 1) : 0;
+    bool spring = e->toy == BOLT;
+    float leap = 0;
+    if (!spring && !e->fading)
+        leap = e->wind ? gaitMix(1 - e->wind / 6.f) : gaitMix((float)e->pounce / HOUND_LANDING);
+    // Bolt commits to a single long bound along the painted lane.
+    float sail = spring && e->drive ? sinf(PI * e->drive / RUSH_LENGTH) : 0;
+    float crouch = .117f * raise + .039f * hit;
+    float slope = .077f * stride * sinf(e->walk) + .154f * raise;
+    float strike = .583f * leap - .079f * raise;
+    Joint road = *base;
+    road.pos = addV(road.pos, scaleV(base->z, strike));
+    road.pos.y += .129f * leap + .329f * sail + grade.z * strike;
+    p[BODY].pos = addV(p[BODY].pos, addV(road.pos, scaleV(base->pos, -1)));
+    p[BODY].pos.y += .012f * sinf(4.32f * t) - crouch - .069f * stride * sinf(e->walk);
+    rotateJoint(p + BODY, p + BODY, (V){0, .742f, 0}, slope - atanf(grade.z), 0, atanf(grade.x));
+    rotateJoint(p + SKULL, p + BODY, (V){0, 1.196f, .539f},
+                -.224f * raise + .137f * hit + .107f * leap + .049f * sinf(t * 3.93f),
+                .086f * sinf(t * 3), 0);
+    rotateJoint(p + JAW, p + SKULL, (V){0, 1.108f, .892f},
+                .337f * raise + .245f * charge + .261f * leap + .065f, 0, 0);
+    rotateJoint(p + NECK_RUFF, p + BODY, (V){0, 1.079f, .12f}, .183f * raise, 0, 0);
+    for (int i = 0; i < 2; i++) {
+        int side = i ? 1 : -1;
+        rotateJoint(p + EAR0 + i, p + SKULL, (V){side * .228f, 1.478f, .549f},
+                    -.244f * stride - .552f * raise, 0, side * .059f * sinf(4.56f * t + side));
     }
+    animalFeet(p, &road, HOUND_STEP, e->walk, rush, grade,
+               (HartSpring){.tuck = .284f * leap + .454f * sail, .arc = -.223f * leap});
     rotateJoint(p + TENDRIL0, p + BODY, (V){0, .852, -.581}, -.426f * raise, .284f * sinf(t * 4),
                 0);
     rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146, -1.076}, -.373f * stride,
@@ -230,7 +249,7 @@ static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise
     drawEmbers(r, &brassHands, e->fading, 3.56f);
 }
 
-void opponent(const Enemy *e, int kind, V pos, float t) {
+void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
     if (kind == CROWN_ROOK) {
         rook(e, pos, t);
         return;
@@ -257,7 +276,8 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
         raise = .53f * still * still;
         pos.y += (kind == WARDEN ? .087f : .252f) * sinf(PI * still);
     }
-    pos.y += .043f * stride * fabsf(sinf(e->walk));
+    if (kind != HOUND)
+        pos.y += .043f * stride * fabsf(sinf(e->walk));
     if (kind == LANTERN_MOTH)
         pos.y += .146f * sinf(t * 3);
     if (kind == COBBLE)
@@ -268,7 +288,7 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
     rotateJoint(p + BODY, &base, (V){0, kind == WARDEN ? 1.435f : .731f, 0}, impact, 0,
                 e->stun ? .149f * sinf(t * 9) : .035f * sinf(t * 4));
     if (kind == HOUND)
-        dogPose(&r, e, t, stride, raise, hit);
+        dogPose(&r, e, &base, grade, t, stride, raise, hit);
     else if (kind == WARDEN)
         clockPose(&r, e, t, stride, raise, hit, pos.y);
     else if (kind == COBBLE) {
@@ -306,83 +326,35 @@ void opponent(const Enemy *e, int kind, V pos, float t) {
             }
     }
 }
-// The hind and front knees fold in opposite directions. The planted
-// diagonal pair travels backwards while the free pair tucks and reaches.
-HartSpring hartSpring(const Game *g) {
-    float tuck = clamp(g->y * 1.85f, 0, 1);
-    float arc = tuck * clamp(g->vy / 6, -1, 1);
-    return (HartSpring){tuck, arc, sinf(PI * g->gait.landing / 12)};
-}
-
-float hartLift(float t, float phase, float speed, HartSpring spring) {
-    float rise = .012f * sinf(t * 2.14f) + speed * (.098f * cosf(2 * phase) - .048f);
-    return rise * (1 - spring.tuck) - .104f * spring.land;
-}
-
-void sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
-             float graze, Point grade, HartSpring spring) {
+Joint sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
+              float graze, Point grade, HartSpring spring) {
     static const Color fur[] = {0xcf7137, 0x158b95, 0xffebbd, 0xffc348, 0xffbb39,
                                 0x66343b, 0xf2a03e, 0x291f35, 0xffffe9};
     Rig r;
     static const Color snow[] = {0xe1edf7,0x086476,0xfff1d5,0xffb441,0xe64762,
                                  0xb55a2c,0x19c2cb,0x262349,0xffffff};
     paintRig(&r, post==WEDDING_POST ? snow : fur, COUNT(fur));
-    Joint *p = r.pose;
-    float lift = hartLift(t, phase, speed, spring);
-    grade.x *= 1 - spring.tuck;
-    grade.z = grade.z * (1 - spring.tuck) + .248f * spring.arc;
-    origin.y += size * lift;
-    Joint groundPose;
-    rootJoint(&groundPose, origin, angle, size);
-    // Pitch the spine about the hips. The legs plant vertically from
-    // the rotated sockets so the lower limbs still fold under gravity.
-    rotateJoint(p + BODY, &groundPose, (V){0, 1.05f, 0}, -atanf(grade.z), 0, atanf(grade.x));
-    rotateJoint(p + SKULL, p + BODY, (V){0, 1.732, .81},
-                .076f * sinf(t * 1.76f) + .176f * speed * sinf(phase * 2) + graze * .427f,
-                .139f * sinf(t * 2.573f) * (1 - speed), .049f * sinf(t * 1.5f));
-    for (int i = 0; i < 2; i++) {
-        float j = i ? 1 : -1;
-        rotateJoint(p + FAN0 + i, p + SKULL, (V){j * .447f, 2.381f, .732f},
-                    .389f * sinf(phase * 2 - .56f) * speed, 0, j * .18f * sinf(t * 3.16f));
+    hartPose(r.pose, origin, angle, t, phase, speed, size, graze, grade, spring);
+    bool fawn = post == WILD_HART;
+    bool far = dist(eye.x - origin.x, eye.z - origin.z) > 26 * size;
+    if (fawn) {
+        pigment(&r, HIDE, 0xba5c38);
+        pigment(&r, MEMBRANE, 0x603039);
+        // The fawn keeps a larger head. Carry its ears, rack and lids
+        // along with the skull instead of scaling the face alone.
+        V pivot = transform(r.pose + SKULL, (V){0, 1.757f, .868f});
+        const int bones[] = {SKULL, EAR0, EAR1};
+        for (int i = 0; i < COUNT(bones); ++i) {
+            Joint *bone = r.pose + bones[i];
+            bone->pos = addV(pivot, scaleV(addV(bone->pos, scaleV(pivot, -1)), 1.075f));
+            bone->x = scaleV(bone->x, 1.075f);
+            bone->y = scaleV(bone->y, 1.075f);
+            bone->z = scaleV(bone->z, 1.075f);
+        }
     }
-    for (int i = 0; i < 4; i++) {
-        int back = i / 2;
-        float j = i % 2 ? 1 : -1, x = (.227f + .021f * back) * j, z = .491f - 1.05f * back;
-        float ph = phase + (i == 0 || i == 3 ? 0 : PI) + back * .24f;
-        float ahead = .578f * speed * sinf(ph);
-        float step = .256f * speed * fmaxf(0, cosf(ph));
-        // The front legs gather first and reach for the ground ahead of
-        // the hind hooves. Do not freeze a gallop frame in the air.
-        float fold = clamp(spring.tuck + (back ? -.44f : .51f) * spring.arc, 0, 1);
-        float reach = (back ? -.348f : .341f) * (1 - fold);
-        ahead += spring.tuck * (reach - .24f * spring.arc + j * .052f - ahead);
-        step += spring.tuck * (.066f + .429f * fold - step);
-        float knee = back ? .128f : -.056f;
-        float a = dist(.57f, knee), b = dist(.48f, knee);
-        float hipY = (transform(p + BODY, (V){x, 1.05f, z}).y - origin.y) / size;
-        float rise = grade.x * x + grade.z * (z + ahead);
-        float length = clamp(dist(hipY + lift - rise - step, ahead), .32f, a + b - .001f);
-        float footAngle = atan2f(ahead, hipY + lift - rise - step);
-        float sign = back ? 1 : -1;
-        float hip =
-            atan2f(knee, .57f) - footAngle -
-            sign * acosf(clamp((a * a + length * length - b * b) / (2 * a * length), -1, 1));
-        float ankle =
-            atan2f(-knee, .48f) - footAngle +
-            sign * acosf(clamp((b * b + length * length - a * a) / (2 * b * length), -1, 1));
-        Joint socket = groundPose;
-        socket.pos.y += size * (hipY - 1.05f);
-        rotateJoint(p + LEG0 + i, &socket, (V){x, 1.05f, z}, hip, 0, 0);
-        rotateJoint(p + FOOT0 + i, p + LEG0 + i, (V){x, .48f, z + knee}, ankle - hip, 0, 0);
-        Joint *hoof = p + FOOT0 + i;
-        float base = transform(hoof, (V){x, 0, z + .039f}).y - fabsf(hoof->z.y) * .141f;
-        float toe = cosf(ankle) * (.039f - knee) - sinf(ankle) * .48f;
-        float footZ = z + knee * cosf(hip) + .57f * sinf(-hip) + toe;
-        hoof->pos.y += fmaxf(0, origin.y + size * (grade.x * x + grade.z * footZ - lift) - base);
-    }
-    rotateJoint(p + TENDRIL0, p + BODY, (V){0, 1.188, -.762},
-                .123f * sinf(t * 5.1f) + .471f * speed, .29f * sinf(t * 2.77f), 0);
-    drawModel(&r, &sunhartModel);
+    eyelids(r.pose, 1.945f, t, 0);
+    drawModel(&r, far ? &hartFar : &sunhartModel);
+    drawModel(&r, fawn ? &reedAntlers : &courtAntlers);
     if (post == HILL_BLANKET) {
         pigment(&r,RIDGE,0xdb4977);
         pigment(&r,SAFFRON,0xffcd66);
@@ -390,10 +362,11 @@ void sunhart(V origin, float angle, float t, float phase, float speed, float siz
     }
     if (post)
         drawModel(&r, post==WEDDING_POST ? &bridalBells : &postBags);
+    return r.pose[BODY];
 }
 
 void hillSheep(V origin, float angle, float t, float phase, float pace, float size, Point grade,
-               int id, float pink) {
+               int id, float pink, float forage) {
     Color wool[] = {0xffefc7, 0x238789, 0xe4c495, 0xffcb47, 0xda8278,
                     0x55404c, 0xffce69, 0x19162a, 0xffffff};
     if(id>=0) {
@@ -405,23 +378,31 @@ void hillSheep(V origin, float angle, float t, float phase, float pace, float si
     paintRig(&r,wool,COUNT(wool));
     Joint *p=r.pose;
     float look=.146f*sinf(t*3.1f)+.611f*fmaxf(0,sinf(t*1.64f))*(1-pace);
-    origin.y+=size*(.012f+.058f*pace*fabsf(sinf(phase)));
     Joint bed;
     rootJoint(&bed,origin,angle,size);
-    rotateJoint(p+BODY,&bed,(V){0,.46f,0},-atanf(grade.z),0,atanf(grade.x));
-    rotateJoint(p+SKULL,p+BODY,(V){0,.653,.285},look,.24f*sinf(t*2.39f),
-                .053f*sinf(t*3.7f));
-    for(int i=0;i<4;i++) {
-        float k = i%2 ? 1:-1;
-        rotateJoint(p+LEG0+i,p+BODY,(V){.154f*k,.322f,.229f-.473f*(i/2)},
-                    (i==0||i==3?1:-1)*.92f*sqrtf(pace)*sinf(phase),0,0);
+    float bounce = .009f * sinf(3.28f * t) - pace * (.013f + .032f * cosf(2 * phase));
+    rotateJoint(p + BODY, &bed, (V){0, .455f, 0}, -atanf(grade.z), 0, atanf(grade.x));
+    p[BODY].pos.y += size * bounce;
+    float nibble = (1 - pace) * forage * (id >= 0 ? gaitMix((sinf(t * 1.64f) + .14f) * 1.3f) : 1);
+    rotateJoint(p + NECK_RUFF, p + BODY, (V){0, .536f, .246f}, 1.323f * nibble, 0, 0);
+    rotateJoint(p + SKULL, p + NECK_RUFF, (V){0, .653, .285}, look * .52f, .24f * sinf(t * 2.39f),
+                .053f * sinf(t * 3.7f));
+    for (int i = 0; i < 2; i++) {
+        int side = i ? 1 : -1;
+        float flick = fmaxf(0, sinf(t * 4.15f + side * 1.46f) - .893f);
+        rotateJoint(p + EAR0 + i, p + SKULL, (V){side * .183f, .835f, .515f}, 0, 0,
+                    side * (.263f * pace * cosf(phase * 2) + flick * 2.62f));
     }
+    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .55f, -.439f}, .336f * pace, .441f * sinf(t * 6.38f),
+                0);
+    eyelids(p, .752f, t, 0);
+    animalFeet(p, &bed, EWE_STEP, phase, animalEffort(EWE_STEP, pace), grade, (HartSpring){0});
     drawModel(&r,&cloudLamb);
     if(id>=0) drawModel(&r,&hillHorns);
 }
 
 void wildModel(int kind, V origin, float angle, float t, float phase, float pace, float size,
-               Point grade) {
+               Point grade, float forage) {
     if (kind >= BARLEY_GOOSE) {
         valleyAnimal(kind,origin,angle,t,phase,pace,size,grade,0,0);
         return;
@@ -431,12 +412,12 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
         return;
     }
     if (kind == WIND_FAWN) {
-        sunhart(origin, angle, t, phase, pace, size, false, .72f + .69f * sinf(t * 1.86f),
-                grade, (HartSpring){0});
+        sunhart(origin, angle, t, phase, beastSpeed(kind, pace, size), size, WILD_HART,
+                (1 - pace) * forage * (.937f + .061f * sinf(t * 3.66f)), grade, (HartSpring){0});
         return;
     }
     if (kind == FOLD_LAMB) {
-        hillSheep(origin,angle,t,phase,pace,size,grade,-1,0);
+        hillSheep(origin, angle, t, phase, pace, size, grade, -1, 0, forage);
     } else {
         static const Color wing[] = {0x2ebbd4, 0x245aa8, 0xfffcd1, 0x7bf7f1, 0xf69323,
                                      0x245886, 0xed9145, 0x14243d, 0xffffff};

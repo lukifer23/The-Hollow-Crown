@@ -292,6 +292,12 @@ Both choices in the Branch House open a new journal page. Veil, the traveler bey
 
 ![The seven paper boats hanging over the loom](shots/classOfSeven.png)
 
+## Ivi's field guide
+
+Try the hill beside the mill in Windmere. The fawns have speckled coats and shorter antlers than Rowan. Take your time drawing one. When it looks up, see if you can tell which antler lost a fork. In the finished book, what do the post runners make from the tips?
+
+![A reed fawn and the broken tine](shots/fawnbook.png)
+
 ## Tor's window
 
 Riding Rowan? **B** to dismount before you sketch. Stand still and face the animal. **Hold L1** until you finish drawing.
@@ -463,7 +469,10 @@ A sunhart with golden antlers saw his shadow for the first time and ran all the 
 
 * Take the west arch from Brindlewick. In the orchard, find Ama in a straw hat. You can gather the fruit before you meet. Bring a red, gold and green apple to Rowan in the meadow west of the trees. Open **Select** and press **Y** on this story if you're missing one.
 * Feed him with **A**. Press **A** again to start. Ride through the eight pairs of gold flags. You can take a missed gate from either direction. A break in the middle stops the clock. Finish the ride to earn the coat anyway. **B** lets you get down and try again.
+* Ease the stick forward for a walk. Push it farther for a trot. Hold **L2** for a gallop. See if you can spot the instant all four hooves leave the ground.
 * After your first finish, hold **Up** outdoors on clear ground to call him. To beat your time, go back to the meadow on foot. Starting another lap keeps your previous quest or map pin for the ride home.
+
+![Rowan galloping across the mail route](shots/gallop14.png)
 
 ![Rowan clears the upper rail in the Golden Fields](shots/aboveRail.png)
 
@@ -517,6 +526,10 @@ Practice in **Pack → X → Great Toll**. Y slows down the lesson. [Watch both 
 ## What to do when something sees you
 
 Watch the copper marks on the ground. The gold line under your opponent's health fills as the blow approaches.
+
+At Glass Ford the stone hound folds its ears back, lowers its chest and points its muzzle down the red arc. Watch for the bright spines on its back. There’s time to step sideways before it springs.
+
+![The hound winds up before the leap](shots/ford094.png)
 
 * Move the left stick sideways and tap B to dodge. Without a direction you'll hop back. Save about a quarter of the green bar for this. You can press B as your sword finishes its cut. Watch where you'll land so you have room to move.
 * Hold L1 to block. The rim sparkles during the few moments when a perfect guard can catch the blow. Listen for a bell. Tap X for a counter, even if you're holding a bow.

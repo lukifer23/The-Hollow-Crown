@@ -44,20 +44,27 @@ static void hollowOwl(Rig *r, float t, float flight, float sleeping) {
     drawModel(r, &locketOwl);
 }
 
-static void cragGoat(Rig *r, float t, float phase, float pace, float graze) {
+static void cragGoat(Rig *r, const Joint *base, Point grade, float size, float t, float phase,
+                     float pace, float graze) {
     static const Color dusk[] = {0x99553b, 0x483140, 0xffedba, 0xe8ad5e, 0xeb8c3d,
                                  0x734039, 0xffda85, 0x221a35, 0xffffff};
     paintRig(r, dusk, COUNT(dusk));
     Joint *p = r->pose;
     float bob = .037f * sinf(t * 2.36f) + .053f * pace * sinf(phase * 2);
-    rotateJoint(p + SKULL, p + BODY, (V){0, 1.255f, .436f}, bob + .112f * pace + .569f * graze,
+    float lower = 1.71f * graze * (1 - pace);
+    rotateJoint(p + BODY, base, (V){0, .762f, 0}, -atanf(grade.z), 0, atanf(grade.x));
+    p[BODY].pos.y += size * (.008f * sinf(t * 2.187f) - pace * (.025f + .046f * cosf(phase * 2)));
+    rotateJoint(p + NECK_RUFF, p + BODY, (V){0, .884f, .308f}, lower, 0, 0);
+    rotateJoint(p + SKULL, p + NECK_RUFF, (V){0, 1.255f, .436f}, bob + .112f * pace - .29f * lower,
                 .372f * sinf(t * 1.64f) * (1 - pace), .054f * sinf(t * 3.12f));
-    for (int i = 0; i < 4; ++i) {
-        float x = (i & 1) ? .163f : -.163f;
-        float d = i < 2 ? .342f : -.412f;
-        float stride = sinf(phase + (i >= 2 ? .216f : 0)) * (i == 0 || i == 3 ? 1 : -1);
-        rotateJoint(p + LEG0 + i, p + BODY, (V){x, .735f, d}, stride * .763f * pace, 0, 0);
+    for (int i = 0; i < 2; i++) {
+        int s = i ? 1 : -1;
+        rotateJoint(p + EAR0 + i, p + SKULL, (V){s * .133f, 1.389f, .471f}, .414f * pace,
+                    .191f * s * sinf(t * 2.44f), .171f * s * sinf(t * 5.18f + s));
     }
+    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .96f, -.55f}, .131f * sinf(5.32f * t),
+                .233f * sinf(3.72f * t), 0);
+    animalFeet(p, base, IBEX_STEP, phase, animalEffort(IBEX_STEP, pace), grade, (HartSpring){0});
     drawModel(r, &flintIbex);
 }
 
@@ -133,8 +140,6 @@ void valleyAnimal(int kind, V origin, float angle, float t, float phase, float p
     Joint base;
     if (kind == BARLEY_GOOSE)
         origin.y += size * pace * .035f * fabsf(sinf(phase));
-    else if (kind == FLINT_IBEX)
-        origin.y += size * pace * .082f * fabsf(cosf(phase));
     rootJoint(&base, origin, angle, size);
     rotateJoint(r.pose + BODY, &base, (V){0}, -atanf(grade.z), 0, atanf(grade.x));
     if (kind == BARLEY_GOOSE)
@@ -144,7 +149,7 @@ void valleyAnimal(int kind, V origin, float angle, float t, float phase, float p
     else if (kind == KETTLE_CRAB)
         potteryHermit(&r, t, phase, pace, flight, forage, 0, 1, (V){0});
     else
-        cragGoat(&r, t, phase, pace, forage);
+        cragGoat(&r, &base, grade, size, t, phase, pace, forage);
 }
 
 void suppingCrab(V at, float size, float angle, float t, Color shell, float fit, V leap, float call,

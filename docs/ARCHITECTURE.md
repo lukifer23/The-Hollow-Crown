@@ -289,6 +289,14 @@ A galloping sunhart covers 5.16 m in the 416 ms lookahead. Test the course of th
 
 Rowan and the rider share compression on touchdown. The jumping sunhart pitches about the hips, folds the front legs before the rear and reaches on descent. The blanket and post bags ride on the same joint. No additional saved state.
 
+### Hoof placement and combat poses
+
+`src/game/hoofbeat.c` and its header define the walk, diagonal support at a trot and four staggered impacts followed by suspension in a gallop. Move the phase by distance traveled after collision. Every leg uses the same stride and contact fraction for simulation and drawing. Each species has its own scale and each rig has separate front and rear lengths.
+
+Rowan keeps four temporary world contacts in `Locomotion`. Sample the surface on touchdown. Carry the same point around a bend, replant after an abrupt change of direction and release on takeoff. A dismount, a transition or a load clears the tracks. The saddle follows the chest with a separate pose for the mounted traveler. Mallow, grazing fawns, sheep, ibex and hounds use the local grade without allocating tracks. The shoulder slides under the coat to extend reach downhill. An excessive drop leaves a foot in the air. Each animal still collides as one body.
+
+The stone hound counts fourteen ticks from the damage window to landing. A perfect guard suspends attack recovery while the landing continues. Copper Bolt uses the remaining distance down the painted lane to time a single bound. Neither changes the reach used by combat.
+
 ## The Bellcut and format 28
 
 The first pair of signed grids meet at Z −232. The 8 × 8 southern grid adds 64 pages without padding either flank. Page ownership is fixed at build time. Outside the village, a sheet uses its own paint and local shader scale. The 36 close slots stay shared across the seam. Both coarse plans see all close neighbors before visibility filtering. No landscape replacement or mip generation occurs at the join.

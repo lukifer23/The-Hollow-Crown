@@ -199,6 +199,14 @@ static void leg(Joint *j, const Pose *p, int k, Foot f, float drop) {
         rotateJoint(boot, lower, ankle, -.097f, .11f * s, 0);
         return;
     }
+    if (p->riding) {
+        // Let the knees bracket the blanket and keep each boot outside
+        // the flanks, even on a narrow coat and even at full reach.
+        rotateJoint(upper, j + WAIST, hip, -.829f, 0, .94f * s);
+        rotateJoint(lower, upper, knee, .937f, 0, -.543f * s);
+        rotateJoint(boot, lower, ankle, -.086f, .12f * s, -.059f * s);
+        return;
+    }
     if (p->seated) {
         rotateJoint(upper, j + WAIST, hip, -.947f, 0, .787f * s);
         rotateJoint(lower, upper, knee, 1.261f, 0, -.335f * s);
@@ -225,7 +233,9 @@ static void cloth(Joint *j, const Pose *p, float step) {
         wind += .238f * sinf(PI * p->evadeAge / EVADE_TICKS);
     float trail = wind + .108f * fabsf(step) + .316f * p->airborne + p->land * .21f;
     if (p->seated)
-        trail += p->saddle ? .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9) : .62f;
+        trail += p->riding
+                     ? .501f + p->speed * .55f - .369f * p->lean + .066f * sinf(p->elapsed * 13)
+                     : .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9);
     rotateJoint(j + CAPE, j + RIBS, (V){0, 1.31f, -.16f}, trail,
                 -.109f * p->turnSpeed + .326f * lag - .089f * drag, .047f * step + .18f * drag);
     float sway =
@@ -237,10 +247,11 @@ static void cloth(Joint *j, const Pose *p, float step) {
         int s = k ? 1 : -1;
         rotateJoint(j + BRAID_L + k, j + NECK, (V){.237f * s, 1.647f, 0}, step * .13f * s,
                     -sway * .46f, .067f * s * p->stride + .229f * drag - .159f * lag);
-        rotateJoint(j + HEM_L + k, j + CAPE, (V){0, .748f, -.361f},
-                    wind * .41f + step * .226f * s + .124f * billow * sinf(11 * p->elapsed + s),
-                    -.092f * s * p->stride + .186f * lag,
-                    .067f * s * wind + .116f * step + .156f * drag);
+        rotateJoint(
+            j + HEM_L + k, j + CAPE, (V){0, .748f, -.361f},
+            wind * .41f + step * .226f * s + .124f * billow * sinf(11 * p->elapsed + s) +
+                (p->riding ? .157f * p->speed * sinf(13 * p->elapsed - .86f + s * .63f) : 0),
+            -.092f * s * p->stride + .186f * lag, .067f * s * wind + .116f * step + .156f * drag);
     }
 }
 
@@ -349,7 +360,7 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
         drop = p.lift;
     if (p.saddle) {
         j[WAIST] = *p.saddle;
-        j[WAIST].pos = transform(p.saddle, (V){0, drop, -.226f});
+        j[WAIST].pos = transform(p.saddle, (V){0, drop, p.riding ? -.072f : -.226f});
     } else {
         feet.y += drop * a->height;
         rootJoint(j + WAIST, feet, angle, a->height);

@@ -335,13 +335,21 @@ void scene(Game *g) {
     if (showPlayer) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
-            sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1,
-                    p.fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, 0,
-                    footing(a, p.x, p.z, facing, 1), hartSpring(g));
+            Joint saddle =
+                sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1,
+                        p.fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, 0,
+                        footing(a, p.x, p.z, facing, 1), hartSpring(g));
+            postRider(g, &saddle);
+            for (int i = 0; i < 4; i++)
+                if (g->gait.tracks.held & (1u << i)) {
+                    Point at = g->gait.tracks.spot[i];
+                    contact(a, at.x, at.z, .136f, .157f, 138);
+                }
         }
         if (!g->line.active)
             contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
-        traveler(g, (V){p.x, gy + g->y, p.z}, facing);
+        if (!mounted)
+            traveler(g, (V){p.x, gy + g->y, p.z}, facing);
     }
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,

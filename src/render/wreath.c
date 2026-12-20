@@ -184,8 +184,8 @@ void procession(const Game *g) {
     if (d < 65 && d > 1.39f && inView(x, z, 3) && (d > 8 || !hiddenHart(g, w))) {
         float t = g->poseTime * DT, y = surface(FIELD, x, z);
         float rest = (1 - w->pace) * (.4f + .38f * cosf(t * 1.77f));
-        sunhart((V){x, y, z}, w->yaw, t, w->step, w->pace, .93f, WEDDING_POST, rest,
-                footing(FIELD, x, z, w->yaw, .93f), (HartSpring){0});
+        sunhart((V){x, y, z}, w->yaw, t, w->step, w->pace * MALLOW_EFFORT, MALLOW_SCALE,
+                WEDDING_POST, rest, footing(FIELD, x, z, w->yaw, MALLOW_SCALE), (HartSpring){0});
         if (d < 33)
             contact(FIELD, x, z, .78f, .96f, 151);
         if (d < 19 && w->pace < .55f)

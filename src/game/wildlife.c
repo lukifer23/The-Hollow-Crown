@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hoofbeat.h"
 
 const AnimalKind kinds[] = {
     [MEADOW_HARE] = {"Meadow hare", "The lane into Brindlewick and the grass by Ivi's pear tree.",
@@ -174,7 +175,8 @@ static void wander(Game *g, int n, bool alarm, float d) {
         if (bird && !g->sound)
             g->sound = BIRD;
     }
-    if (h->kind == BARLEY_GOOSE || h->kind == FLINT_IBEX) {
+    if (h->kind == BARLEY_GOOSE || h->kind == FLINT_IBEX || h->kind == FOLD_LAMB ||
+        h->kind == WIND_FAWN) {
         float eat = (!answering && a->pause > 29 && a->pause < 142 && !a->flee) ? 1 : 0;
         a->forage += clamp(eat - a->forage, -.078f, .035f);
     }
@@ -222,11 +224,18 @@ static void wander(Game *g, int n, bool alarm, float d) {
                 a->pace += .18f;
                 return;
             }
-            a->phase = fmodf(a->phase + fraction * length * (h->kind == WIND_FAWN ? 2.91f : 5.38f),
-                             2 * PI);
+
             a->face = remainderf(
                 a->face + clamp(remainderf(atan2f(dx, dz) - a->face, 2 * PI), -.19f, .19f), 2 * PI);
             a->pace += .18f * speed / kind->speed;
+            if (h->kind == WIND_FAWN || h->kind == FOLD_LAMB || h->kind == FLINT_IBEX) {
+                StepKind feet = h->kind == WIND_FAWN   ? HART_STEP
+                                : h->kind == FOLD_LAMB ? EWE_STEP
+                                                       : IBEX_STEP;
+                a->phase = nextStride(a->phase, fraction * length, h->size * legScale(feet),
+                                      beastSpeed(h->kind, a->pace, h->size));
+            } else
+                a->phase = fmodf(a->phase + fraction * length * 5.38f, 2 * PI);
             return;
         }
     }

@@ -79,7 +79,40 @@ static void testListening(void) {
     step(&sample, (Cmd){.held = L});
     assert(sample.enemy[ROAD_HOUND].state == NOTICE);
 }
+// Use the same approach twice. A perfect guard pauses the recovery
+// clock for a full second. The hound must land once, even when stunned.
+static void intercept(void) {
+    Save start = {.area = FIELD, .x = 4, .z = 39, .hp = 100, .flags = ARMED, .weapon = SWORD};
+    assert(valid(&start));
+    for (int mode = 0; mode < 3; mode++) {
+        for (int block = 0; block < 3; block++) {
+            Game sample = {0};
+            sample.opt.mode = mode;
+            resume(&sample, start);
+            Enemy *e = sample.enemy + ROAD_HOUND;
+            for (int n = 0; n < 180 && !e->wind; n++)
+                step(&sample, (Cmd){0});
+            assert(e->wind > 18 && e->wind == e->windLength && !e->pounce);
+            for (int n = 0; n < 85 && e->wind > 4; n++)
+                step(&sample, (Cmd){0});
+            assert(!sample.invul && e->wind == 4);
+            unsigned key = block == 1 ? L : block == 2 ? B : 0;
+            for (int n = 0; n < 4; n++)
+                step(&sample, (Cmd){.hit = n ? 0 : key, .held = key});
+            assert(!e->wind && e->attacks == 1 && e->pounce == HOUND_LANDING);
+            assert((sample.p.hp == 100) == (block > 0) && (e->stun > 0) == (block == 1));
+            for (int n = 0; n < 66; n++) {
+                step(&sample, (Cmd){0});
+                assert(e->pounce == (n < HOUND_LANDING ? HOUND_LANDING - n - 1 : 0));
+            }
+            assert(e->attacks == 1);
+        }
+    }
+    puts("PASS stone hound landing through guard, dodge and stagger on three difficulties");
+}
+
 void wildWalk(void) {
+    intercept();
     testListening();
     checkDens();
     init(&g);

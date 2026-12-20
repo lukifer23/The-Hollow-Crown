@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hoofbeat.h"
 
 // Gannet keeps the grown sheep over the hill. Len's three cloud lambs by
 // the bridge belong to the village. These two flocks never exchange IDs.
@@ -316,13 +317,15 @@ void tendFlock(Game *g, bool place) {
         float target = e->yaw;
         if (step > .00001f) {
             target = atan2f(e->at.x - before.x, e->at.z - before.z);
-            e->phase = fmodf(e->phase + step * 4.72f, 2 * PI);
         } else if (distance(before, player) < 3 && (p->fold & (1 << i)))
             target = atan2f(player.x - before.x, player.z - before.z);
         e->yaw += clamp(remainderf(target - e->yaw, 2 * PI), -.127f, .127f);
         e->yaw = remainderf(e->yaw, 2 * PI);
         e->pace += clamp(step / (5 * DT) - e->pace, -.11f, .11f);
         e->pace = clamp(e->pace, 0, 1);
+        if (step > .00001f)
+            e->phase = nextStride(e->phase, step, gannetEwes[i].size * legScale(EWE_STEP),
+                                  animalEffort(EWE_STEP, e->pace));
         if (f->ringing == 43 - 8 * i && (p->fold & (1 << i)) && distance(e->at, player) < 14)
             g->sound = THREAD_ONE + i;
     }

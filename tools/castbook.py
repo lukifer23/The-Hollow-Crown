@@ -1,9 +1,11 @@
 """Review characters on the same controller commands, at handheld resolution."""
 import argparse
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PIL import Image
-from tour import capture, gallery
+from tour import capture, gallery, markers
+from views import SPRINT, Y
 from looks import looks
 from footwork import motion
 
@@ -13,6 +15,9 @@ ROUTES={
     "spar":"close braids steel ash plunge nock guard closeShot stretch parried swing sunfall staff armored counter shuffle",
     "visor":"chart arrow closeShot stretch parried swing sunfall staff ward resound",
     "visitors":"millVoice glazier oarsman eda jory joryAtWork",
+    "parade":"bill lane spring reply rematch spring2 reply2 kites silk rook fan burst ring",
+    "wild":"hide flock nosing harebook lambbook fawnbook kitebook",
+    "wedding":"mallow southBend wingMap mapTube livingBeech",
     "ride":"ama meadow saddle meadowrace millrace rider license hartbridge",
     "kite":"dozing sleeper stirring rime sanctuary liftOff wings profile hoop airborne hatchlings banking sails",
     "naturalist":"goldenBirds barley flint locket",
@@ -36,9 +41,49 @@ MOTION={
     "weave":dict(name="weave")
 }
 CASES={"detail":dict(close=True),"choice":{},"rear":dict(reverse=True),"profile":dict(close=True,turn=6)}
-NAMES=tuple(CASES)+tuple(ROUTES)+tuple(MOTION)
+NAMES=tuple(CASES)+tuple(ROUTES)+tuple(MOTION)+('corral','quarry')
+
+def corral(binary, width):
+    """Use the actual checkpoint restart on the post road. Camera looks north."""
+    point = markers("build/ride-points.txt")["rider"]
+    commands = Path("build/ride.txt").read_text().splitlines()[:2*(point+1)]
+    shots=[]
+    for label, frames, stick, key in (
+            ("stand",16,0,0), ("walk",66,.23,0), ("trot",42,1,0),
+            ("gallop",34,1,SPRINT), ("leap",62,1,SPRINT|Y),
+            ("steady",22,0,0), ("pivot",28,-1,0)):
+        for n in range(frames):
+            commands.append(f"{stick} 0 {key} {key if n==0 else 0}")
+            if n%2:
+                shots.append(f"{label}{n+1:02} {len(commands)//2-1} 0 0 0 0")
+    with TemporaryDirectory() as tmp:
+        route, index = Path(tmp)/"mount.txt", Path(tmp)/"stages.txt"
+        route.write_text("\n".join(commands)+"\n")
+        index.write_text("\n".join(shots)+"\n")
+        return capture(route=route, index=index, binary=binary, width=width)
+
+
+def quarry(binary, width):
+    """Stop just before choosing the staff. Watch the stone hound pounce."""
+    point = markers("build/points.txt")["hound"]
+    commands = Path("build/adventure.txt").read_text().splitlines()[:2*(point-6)]
+    shots=[]
+    for n in range(118):
+        commands.append("0 0 0 0")
+        if n%4 == 1:
+            shots.append(f"ford{n+1:03} {len(commands)//2-1} 0 0 0 0")
+    with TemporaryDirectory() as tmp:
+        route, index = Path(tmp)/"ford.txt", Path(tmp)/"stages.txt"
+        route.write_text("\n".join(commands)+"\n")
+        index.write_text("\n".join(shots)+"\n")
+        return capture(route=route,index=index,binary=binary,width=width)
+
 
 def views(group,binary,width):
+    if group=="quarry":
+        return quarry(binary,width)
+    if group=="corral":
+        return corral(binary, width)
     opts=dict(binary=binary,width=width)
     if group in CASES:
         return looks(**opts,**CASES[group])

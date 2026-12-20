@@ -2,6 +2,8 @@
 #undef NDEBUG
 #endif
 #include "humanoid.h"
+#include "animal.h"
+#include "hoofbeat.h"
 #include <assert.h>
 
 static const Look walker = {.height = 1, .breadth = 1};
@@ -175,7 +177,142 @@ static void counterbalance(void) {
     }
 }
 
+static float spatialError(V a, V b) {
+    return dist(dist(a.x - b.x, a.z - b.z), a.y - b.y);
+}
+
+static void fourBeats(void) {
+    static const float metres[] = {.37f, 1.67f, 2.512f, 4.17f, 7.8f, 10.42f, GALLOP_SPEED};
+    float slip = 0, gap = 0, hovering = 0, shortest = 1, longest = 0;
+    int samples = 0, flight = 0;
+    for (int speed = 0; speed < COUNT(metres); speed++)
+        for (int hill = 0; hill < 12; hill++) {
+            float scale = hill % 2 ? .68f : 1;
+            float yaw = hill * PI / 6;
+            Point grade = {.23f * sinf(yaw), .37f * cosf(yaw)};
+            float effort = metres[speed] / GALLOP_SPEED;
+            Hoofbeat gait = hoofbeat(effort);
+            float d = 0, phase = 0;
+            V plant[4] = {0};
+            bool contact[4] = {0};
+            for (int tick = 0; tick < 310; tick++) {
+                Joint j[MAX_JOINTS];
+                V at = {sinf(yaw) * d, d * grade.z, cosf(yaw) * d};
+                hartPose(j, at, yaw, tick * DT, phase, effort, scale, 0, grade, (HartSpring){0});
+                int grounded = 0;
+                for (int i = 0; i < 4; i++) {
+                    float x = (i < 2 ? .227f : .248f) * (i % 2 ? 1 : -1);
+                    float z = i < 2 ? .491f : -.559f;
+                    V toe = transform(j + HOOF0 + i, (V){x, 0, z});
+                    V knee = {x, .57f, z}, ankle = {x, .184f, z};
+                    V upper = transform(j + LEG0 + i, knee),
+                      lower = transform(j + FOOT0 + i, ankle);
+                    gap = fmaxf(gap, spatialError(upper, transform(j + FOOT0 + i, knee)));
+                    gap = fmaxf(gap, spatialError(lower, transform(j + HOOF0 + i, ankle)));
+                    float hock = spatialError(lower, upper) / scale;
+                    shortest = fminf(shortest, hock);
+                    longest = fmaxf(longest, hock);
+                    bool firm = hoofprint(gait, phase, i).grounded;
+                    if (firm) {
+                        float y = grade.z * (toe.x * sinf(yaw) + toe.z * cosf(yaw)) +
+                                  grade.x * (toe.x * cosf(yaw) - toe.z * sinf(yaw));
+                        hovering = fmaxf(hovering, fabsf(y - toe.y));
+                        if (contact[i]) {
+                            slip = fmaxf(slip, spatialError(plant[i], toe));
+                            samples++;
+                        } else
+                            plant[i] = toe;
+                        grounded++;
+                    }
+                    contact[i] = firm;
+                }
+                if (speed == 1)
+                    assert(grounded >= 2);
+                if (!grounded && speed == COUNT(metres) - 1)
+                    flight++;
+                d += metres[speed] * DT * scale;
+                phase = nextStride(phase, metres[speed] * DT * scale, scale, effort);
+            }
+        }
+    printf("Rowan %d contacts, drift %.6f m, grade error %.6f m, joint gap %.6f m, shins "
+           "%.3f..%.3f, flight %d\n",
+           samples, slip, hovering, gap, shortest, longest, flight);
+    fflush(stdout);
+    assert(samples > 23000 && slip < .0001f && gap < .00005f && hovering < .00008f);
+    assert(shortest > .38f && longest < .49f && flight > 500);
+    puts("PASS walk, paired trot and airborne gallop over twelve grades and headings");
+}
+
+// Follow a bend, turn across ourselves, take off and settle. Heights
+// come from the field that supports the player and the shadow pass.
+static void onTheRoad(void) {
+    int samples = 0, held = 0, changes = 0, air = 0, land = 0;
+    float low = 9, high = -9, path = 0, pin = 0;
+    Save start = {.hp = 100,
+                  .z = -27,
+                  .area = FIELD,
+                  .riding = 1,
+                  .apples = 7,
+                  .sunhart = MET_AMA | FED_ROWAN | COURIER};
+    assert(valid(&start));
+    for (int lap = 0; lap < 8; lap++) {
+        Game g = {.opt.mode = 1};
+        resume(&g, start);
+        for (int i = 0; i < 188; i++) {
+            float dir = i * (lap % 2 ? .021f : -.021f) + lap * .78f + (i > 66 ? PI : 0);
+            float m = i < 29 ? .27f : i < 158 ? 1 : 0;
+            bool jump = i == 95;
+            unsigned keys = (i >= 41 && i < 138 ? SPRINT : 0) | (jump ? Y : 0);
+            HoofTracks before = g.gait.tracks;
+            step(&g,
+                 (Cmd){.z = m * cosf(dir), .x = m * sinf(dir), .held = keys, .hit = jump ? Y : 0});
+            assert(g.page == PLAY && g.p.riding);
+            V origin = {g.p.x, surface(FIELD, g.p.x, g.p.z) + g.y, g.p.z};
+            Joint p[MAX_JOINTS];
+            Point grade = footing(FIELD, origin.x, origin.z, g.face, 1);
+            hartPose(p, origin, g.face, i * DT, g.walk, g.stride, 1, 0, grade, hartSpring(&g));
+            HoofTracks next = g.gait.tracks;
+            if (g.y > 0) {
+                air++;
+                assert(!next.held);
+            }
+            if (i > 157 && !g.y && next.held == 15)
+                land++;
+            for (int k = 0; k < 4; k++) {
+                Point foot = hartFoot(k);
+                V sole = transform(p + HOOF0 + k, (V){foot.x, 0, foot.z});
+                float h = surface(FIELD, sole.x, sole.z);
+                low = fminf(low, sole.y - h);
+                if (!(next.held & (1u << k)))
+                    continue;
+                high = fmaxf(high, sole.y - h);
+                float err = spatialError(sole, (V){next.spot[k].x, next.height[k], next.spot[k].z});
+                pin = fmaxf(pin, err);
+                samples++;
+                if (!(before.held & (1u << k)))
+                    continue;
+                float diff =
+                    dist(next.spot[k].x - before.spot[k].x, next.spot[k].z - before.spot[k].z);
+                if (diff == 0 && g.moving) {
+                    held++;
+                    path += g.gait.speed * DT;
+                } else if (diff != 0)
+                    changes++;
+            }
+        }
+    }
+    printf("Post road %d supports, %d planted hoof-ticks over %.2f summed m, %d resets, %d air, %d "
+           "settled, clearance %.4f..%.4f, anchor error %.6f\n",
+           samples, held, path, changes, air, land, low, high, pin);
+    fflush(stdout);
+    assert(samples > 1000 && held > 630 && air > 96 && land > 120 && changes > 0);
+    assert(low > -.075f && high < .01f && pin < .001f);
+    puts("PASS mounted bends, reversals, jumping and settling on actual FIELD ground");
+}
+
 void footworkChecks(void) {
+    fourBeats();
+    onTheRoad();
     counterbalance();
     world();
     residentsOnFoot();

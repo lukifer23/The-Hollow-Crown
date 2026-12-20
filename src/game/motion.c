@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hoofbeat.h"
 
 static bool closeTo(float x, float z, float a, float b, float radius) {
     float u = x - a, v = z - b;
@@ -527,20 +528,21 @@ void travel(Game *g, Cmd c) {
         return;
     }
     m->push += .26f * (clamp((m->speed - prior) * .55f, -1, 1) - m->push);
-    float target = clamp(m->speed * .176f, 0, 1.19f);
+    float target =
+        p->riding ? clamp(m->speed / GALLOP_SPEED, 0, 1) : clamp(m->speed * .176f, 0, 1.19f);
     if (guard || g->attack)
         g->stride += clamp(target - g->stride, -.066f, .101f);
     else
         g->stride += clamp(target - g->stride, -.162f, .178f);
     float w = g->walk;
     if (!g->y && len > 0) {
-        float pace = 1.46f;
-        if (!p->riding) {
+        if (p->riding) {
+            g->walk = nextStride(w, len, 1, g->stride);
+        } else {
             float direction = m->heading - g->face;
             WalkCycle cycle = walkCycle(m->speed, g->stride, sinf(direction), cosf(direction));
-            pace = 2 * PI / fmaxf(.04f, cycle.distance);
+            g->walk = fmodf(w + len * (2 * PI / fmaxf(.04f, cycle.distance)), 2 * PI);
         }
-        g->walk = fmodf(w + len * pace, 2 * PI);
     }
     if (!g->sound && !g->y && !dodging && g->moving && ((int)(g->walk / PI) != (int)(w / PI)))
         g->sound = FOOT;

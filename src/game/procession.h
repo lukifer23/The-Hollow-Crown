@@ -1,5 +1,8 @@
 #pragma once
 
+#define MALLOW_SCALE .93f
+#define MALLOW_EFFORT (5.1f / (MALLOW_SCALE * GALLOP_SPEED))
+
 // Tag 236 follows the lasting changes, tag 237 is progress along a road
 // (or the departure time of the regular post), tag 238 is living flowers.
 enum {

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hoofbeat.h"
 
 typedef struct {
     Point at;
@@ -150,5 +151,5 @@ void walkHart(Game *g, bool entering) {
     w->yaw = remainderf(w->yaw + clamp(turn, -.098f, .098f), 2 * PI);
     w->at = next.at;
     w->pace += .23f * (clamp(delta * 60.f / 5.1f, 0, 1) - w->pace);
-    w->step = fmodf(w->step + delta * 2.64f, 2 * PI);
+    w->step = nextStride(w->step, delta, MALLOW_SCALE, w->pace * MALLOW_EFFORT);
 }
