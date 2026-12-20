@@ -8,6 +8,7 @@
 // Real fixed-step commands only. These helpers do not edit the player.
 extern Game g;
 void consistencyChecks(void);
+void walkingChecks(void);
 void checkDirections(const Game *here);
 void cmd(Cmd input);
 void press(int button);
@@ -80,6 +81,8 @@ void schoolWalk(void);
 void walkToWheel(void);
 void walkToVeil(void);
 void millChecks(void);
+void postmarkWalk(void);
+void rideBranch(int door, bool idleRun, bool repeat);
 void rideWalk(void);
 void learnPostRoad(void);
 void roadsWalk(void);

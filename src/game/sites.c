@@ -42,7 +42,7 @@ const Site sites[SITES] = {
                "See the two banners on the red house? Climb the stairs to practice with "
                "the Captain. Her gloves are full of feathers."},
     [HEALER] = {FIELD, -6, 10, 0x358574, "Ivi  /  Healer",
-                "There. As good as new. I kept a lamp lit for three hundred winters. Today I "
+                "There. As good as new. My family kept a lamp lit through three hundred winters. I "
                 "planted a pear tree."},
     [STRANGER] = {FIELD, -9, 42, 0x463456, "Veil  /  Wayfarer",
                   "A crown is a circle. A lock is a circle too. Which do you think they left under "

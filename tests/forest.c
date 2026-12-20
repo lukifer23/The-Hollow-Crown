@@ -31,7 +31,7 @@ static Cmd guideLeaf(const LeafRun *r, int length, bool *airborne, bool digital)
     }
     return c;
 }
-static void ride(int door, bool idleRun, bool repeat) {
+void rideBranch(int door, bool idleRun, bool repeat) {
     assert(g.page == ROOT_RUN && g.leaf.door == door && g.leaf.state == (repeat ? CARVING : LOFT));
     if (!repeat)
         press(A);
@@ -156,12 +156,12 @@ void forestWalk(void) {
     press(B);
     assert(g.page == PLAY && !g.p.windows && !g.p.gold);
     use(OLD_TREE);
-    ride(0, true, false);
+    rideBranch(0, true, false);
     press(A);
     for (int h = 0; h < 4; h++) {
         assert(g.leaf.door == h);
         idle(22);
-        ride(h, false, false);
+        rideBranch(h, false, false);
         assert(g.p.xp == 10 * (h + 1) && g.p.gold == 4 * (h + 1));
         if (h == 0)
             mark("crumb");
@@ -178,7 +178,7 @@ void forestWalk(void) {
             press(A);
     }
     press(X);
-    ride(3, false, true);
+    rideBranch(3, false, true);
     assert(g.p.xp == 40 && g.p.gold == 16 && !g.p.secondFire);
     press(B);
     idle(18);

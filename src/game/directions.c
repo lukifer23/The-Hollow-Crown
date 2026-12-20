@@ -1,0 +1,318 @@
+#include <stdlib.h>
+#include "footpaths.h"
+#include "footpaths.inc"
+
+// Sparse weighted A*. The budget is per search, independent of the size
+// of the world. Only the trail of turns survives a request.
+enum { VISITS = 12288, HASH = 32768 };
+typedef struct {
+    uint16_t x, z, via, slot;
+    int cost, rank;
+} Node;
+typedef struct {
+    Node nodes[VISITS + 1];
+    uint16_t table[HASH], heap[VISITS + 1];
+    int used, count;
+} Search;
+static unsigned mask(Footmap m, int x, int z) {
+    if ((unsigned)x >= (unsigned)m.cols * PATH_SIDE || (unsigned)z >= (unsigned)m.rows * PATH_SIDE)
+        return 0;
+    int tile = m.pages[(z / PATH_SIDE) * m.cols + x / PATH_SIDE];
+    return links[tile][(z % PATH_SIDE) * PATH_SIDE + x % PATH_SIDE];
+}
+
+static int nodeFor(Search *s, int x, int z) {
+    unsigned h = ((unsigned)x * 33461u ^ (unsigned)z * 2269u) & (HASH - 1);
+    while (s->table[h]) {
+        int i = s->table[h];
+        Node n = s->nodes[i];
+        if (n.x == x && n.z == z)
+            return i;
+        h = (h + 1) & (HASH - 1);
+    }
+    if (s->used == VISITS)
+        return 0;
+    int i = ++s->used;
+    s->table[h] = i;
+    s->nodes[i] = (Node){.x = x, .z = z, .cost = INT32_MAX};
+    return i;
+}
+
+static void put(Search *s, int slot, int index) {
+    s->heap[slot] = index;
+    s->nodes[index].slot = slot;
+}
+static void offer(Search *s, int i, int parent, int cost, int u, int v) {
+    Node *n = &s->nodes[i];
+    if (n->cost <= cost || (n->cost < INT32_MAX && !n->slot))
+        return;
+    int dx = abs(u - n->x), dz = abs(v - n->z);
+    n->cost = cost;
+    n->via = parent;
+    n->rank = cost + 12 * (dx > dz ? dx : dz) + 5 * (dx > dz ? dz : dx);
+    int k = n->slot ? n->slot : ++s->count;
+    while (k > 1 && n->rank < s->nodes[s->heap[k / 2]].rank) {
+        put(s, k, s->heap[k / 2]);
+        k /= 2;
+    }
+    put(s, k, i);
+}
+
+static int take(Search *s) {
+    int root = s->heap[1], last = s->heap[s->count--];
+    s->nodes[root].slot = 0;
+    if (s->count) {
+        int k = 1;
+        while (2 * k <= s->count) {
+            int child = 2 * k;
+            if (child < s->count &&
+                s->nodes[s->heap[child + 1]].rank < s->nodes[s->heap[child]].rank)
+                child++;
+            if (s->nodes[last].rank <= s->nodes[s->heap[child]].rank)
+                break;
+            put(s, k, s->heap[child]);
+            k = child;
+        }
+        put(s, k, last);
+    }
+    return root;
+}
+
+static int route(Search *s, Footmap m, int x, int z, int u, int v) {
+    s->count = s->used = 0;
+    memset(s->table, 0, sizeof s->table);
+    offer(s, nodeFor(s, x, z), 0, 0, u, v);
+    while (s->count) {
+        int i = take(s);
+        Node n = s->nodes[i];
+        if (n.x == u && n.z == v)
+            return i;
+        unsigned exits = mask(m, n.x, n.z);
+        for (int d = 0; d < 8; d++) {
+            if (!(exits & (1u << d)))
+                continue;
+            int child = nodeFor(s, n.x + stepX[d], n.z + stepZ[d]);
+            if (!child)
+                return 0;
+            offer(s, child, i, n.cost + (d % 2 ? 14 : 10), u, v);
+        }
+    }
+    return 0;
+}
+
+static float gap(Point a, Point b) {
+    return dist(a.x - b.x, a.z - b.z);
+}
+static bool anchor(const Game *g, Point point, Point other, bool start, int *u, int *v) {
+    const Save *p = &g->p;
+    Footmap m = maps[p->area];
+    int x = roundf(point.x * m.scale) - m.x, z = roundf(point.z * m.scale) - m.z;
+    float best = 1e5f;
+    int limit = (start ? 4 : p->area == FIELD ? 7 : 3) * m.scale;
+    for (int r = 0; r <= limit; r++) {
+        for (int i = -r; i <= r; i++)
+            for (int j = -r; j <= r; j++) {
+                if ((abs(i) != r && abs(j) != r) || !mask(m, x + i, z + j))
+                    continue;
+                Point a = spot(m, x + i, z + j);
+                float score = gap(a, point) + .22f * (gap(a, other) - gap(point, other));
+                if (score >= best)
+                    continue;
+                if (start && !footLine(p->area, point, a, p->riding ? .49f : .32f))
+                    continue;
+                best = score;
+                *u = x + i;
+                *v = z + j;
+            }
+        if (best < (r + .5f) / m.scale * .78f)
+            break;
+    }
+    return best < 1e5f;
+}
+
+// Keep the centres of traversable edges until a full, wider line of
+// sight is available. This lets the needle turn early around corners.
+static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v);
+static bool plan(Game *g, Point from, Point to) {
+    const Save *p = &g->p;
+    GuidePath *t = &g->guide;
+    t->start = from;
+    t->checked = from;
+    t->goal = to;
+    t->area = p->area;
+    t->riding = p->riding != 0;
+    t->site = goal(g)->site;
+    t->pin = g->pin;
+    t->planned = g->tick;
+    t->explored = t->next = t->count = 0;
+    if (gap(from, to) < 24 && footLine(p->area, from, to, .59f)) {
+        t->bends[t->count++] = to;
+        return true;
+    }
+    int x = 0, z = 0, u = 0, v = 0;
+    if (!anchor(g, from, to, true, &x, &z) || !anchor(g, to, from, false, &u, &v))
+        return false;
+    // Greywater divides the region all the way to the boundary. The two
+    // approaches can be solved independently with the same bounded workspace.
+    if (p->area == FIELD && (from.z - greyZ(from.x)) * (to.z - greyZ(to.x)) < 0) {
+        float best = 1e6f;
+        int bx = 0, bz = 0;
+        for (int i = 0; i < nCrossings; i++) {
+            Point a = {crossings[i], roundf(greyZ(crossings[i]))};
+            float cost = gap(from, a) + gap(to, a);
+            if (cost < best) {
+                best = cost;
+                bx = (int)a.x - maps[FIELD].x;
+                bz = (int)a.z - maps[FIELD].z;
+            }
+        }
+        if (!linkLeg(t, from, x, z, bx, bz))
+            return false;
+        from = spot(maps[FIELD], bx, bz);
+        x = bx;
+        z = bz;
+    }
+    return linkLeg(t, from, x, z, u, v);
+}
+// A shortcut crosses a sequence of unit squares. Use the wider baked
+// edges on their perimeter. For a cardinal or diagonal line follow
+// exactly the certified edges. The immediate step also uses live collision.
+static bool corridor(Footmap m, Node a, Node b) {
+    int x = a.x, z = a.z;
+    int dx = abs(b.x - x), dz = abs(b.z - z);
+    int sx = b.x > x ? 1 : -1, sz = b.z > z ? 1 : -1;
+    int n = dx >= dz ? dx : dz;
+    if (!dx || !dz || dx == dz) {
+        int d = 0;
+        while (d < 8 && (stepX[d] != (dx ? sx : 0) || stepZ[d] != (dz ? sz : 0)))
+            d++;
+        if (d == 8)
+            return !n;
+        for (int i = 0; i < n; i++) {
+            if (!(mask(m, x, z) & (1 << d)))
+                return false;
+            x += stepX[d];
+            z += stepZ[d];
+        }
+        return true;
+    }
+    int width = dx < dz ? dx : dz;
+    for (int i = 0; i < n; ++i) {
+        int lo = i * width / n, hi = ((i + 1) * width - 1) / n;
+        for (int j = lo; j <= hi; j++) {
+            int u = x + sx * (dx > dz ? i : j) - (sx < 0),
+                v = z + sz * (dx > dz ? j : i) - (sz < 0);
+            // E, NE and N from the SW corner. W, SW and S from
+            // the NE corner. NW from the SE corner closes the X.
+            if ((mask(m, u, v) & 7) != 7 || (mask(m, u + 1, v + 1) & 112) != 112 ||
+                !(mask(m, u + 1, v) & 8))
+                return false;
+        }
+    }
+    return true;
+}
+
+static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
+    Footmap m = maps[t->area];
+    Search s;
+    int last = route(&s, m, x, z, u, v);
+    if (s.used > t->explored)
+        t->explored = s.used;
+    if (!last)
+        return false;
+    // The open set is no longer needed. Reuse its storage in reverse.
+    int n = 0;
+    for (int l = last; l; l = s.nodes[l].via)
+        s.heap[n++] = l;
+    Node prev = s.nodes[s.heap[n - 1]];
+    if (gap(spot(m, prev.x, prev.z), from) > .05f && t->count < COUNT(t->bends))
+        t->bends[t->count++] = spot(m, prev.x, prev.z);
+    while (n > 0) {
+        int edge = n - 1, skip = 1;
+        Point target = spot(m, s.nodes[s.heap[edge]].x, s.nodes[s.heap[edge]].z);
+        while (edge > 0) {
+            int k = edge > skip ? edge - skip : 0;
+            Node b = s.nodes[s.heap[k]];
+            Point ahead = spot(m, b.x, b.z);
+            if (!corridor(m, prev, b)) {
+                if (skip == 1)
+                    break;
+                skip = 1;
+                continue;
+            }
+            target = ahead;
+            edge = k;
+            if (skip < 8)
+                skip *= 2;
+        }
+        if (t->count == COUNT(t->bends))
+            return false;
+        t->bends[t->count++] = target;
+        prev = s.nodes[s.heap[edge]];
+        n = edge;
+    }
+    return true;
+}
+
+static float offTrack(Point a, Point b, Point p) {
+    float dx = b.x - a.x, dz = b.z - a.z;
+    float t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz + .0001f), 0, 1);
+    return gap(p, (Point){a.x + t * dx, a.z + t * dz});
+}
+bool guideTurn(Game *g, Point *next, float *remaining) {
+    GuidePath *t = &g->guide;
+    const Save *p = &g->p;
+    Point to, at = {p->x, p->z};
+    if (!destination(g, &to)) {
+        t->found = false;
+        t->count = t->planned = 0;
+        return false;
+    }
+    int site = goal(g)->site;
+    bool air = g->gait.gliding || g->gait.over || p->area == KITE_SEA;
+    bool special = air || runningCourse(p->riding) || p->area == LEDGER || site == COACH_TARGET ||
+                   (site == PETAL_TARGET && (onLily(p) || g->y > 0)) ||
+                   (site == SIGNAL_TARGET && onDisk(p));
+    if (special) {
+        t->found = false;
+        t->count = t->planned = 0;
+        *next = to;
+        *remaining = gap(at, to);
+        return true;
+    }
+    bool rebuild = t->area != p->area || t->pin != g->pin || t->site != site ||
+                   (!t->count && !t->planned) || t->riding != (p->riding != 0) ||
+                   gap(t->goal, to) > (gap(at, to) > 20 ? 3 : .84f);
+    if (!rebuild && gap(t->checked, at) > .37f) {
+        t->checked = at;
+        if (!t->found)
+            rebuild = gap(t->start, at) > 1;
+        else {
+            Point aim = t->bends[t->next];
+            rebuild = offTrack(t->start, aim, at) > 2.42f ||
+                      !footLine(p->area, at, aim, p->riding ? .49f : .32f);
+        }
+    }
+    if (rebuild)
+        t->found = plan(g, at, to);
+    if (!t->found) {
+        if (!waypoint(g, next))
+            return false;
+        *remaining = gap(at, *next);
+        return true;
+    }
+    while (t->next + 1 < t->count && gap(at, t->bends[t->next]) < 1.4f &&
+           footLine(p->area, at, t->bends[t->next + 1], p->riding ? .54f : .404f)) {
+        t->start = at;
+        t->next++;
+    }
+    *next = t->bends[t->next];
+    *remaining = gap(at, *next);
+    for (int i = t->next + 1; i < t->count; i++)
+        *remaining += gap(t->bends[i - 1], t->bends[i]);
+    if (t->next + 1 == t->count && *remaining < .78f) {
+        *next = to;
+        *remaining = gap(at, to);
+    }
+    return true;
+}

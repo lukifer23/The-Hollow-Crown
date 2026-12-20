@@ -59,9 +59,13 @@ sh /home/player/hollow-crown-preview/launch.sh unmarked
 # 0.36 and later
 sh /home/player/hollow-crown-preview/launch.sh mill
 sh /home/player/hollow-crown-preview/launch.sh school
+# 0.37 and later
+sh /home/player/hollow-crown-preview/launch.sh postmark
 sh /home/player/hollow-crown-preview/launch.sh visor
 sh /home/player/hollow-crown-preview/launch.sh play
 ```
+
+The postmark run follows the guide from spawn through two arches, all four windows, three petals and Fox's reply. It returns to the bell and verifies the saved drawing, both stories' rewards and the current quest. During a manual test, enter the lily from the side, tap Up, wait for the short turn and hold forward and Y. Confirm the gold needle is legible on the panel.
 
 The kestrel run earns the Leafwing, returns to Talla for Sunsteel and the 15-coin upgrade, dives in first person at the bridge and lands an enhanced cut on the hound. It continues with 27 coins and 120 XP. For physical testing, tap Y then X near the apex, hold Y and add X, then check L1 and B after contact. Check the gold and blue inlay in both camera modes.
 

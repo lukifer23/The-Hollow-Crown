@@ -7,7 +7,7 @@ static int paperY(float z) {
     return 237 - (int)roundf((z - HEART_Z) * .6875f);
 }
 
-void regionMap(const Game *g) {
+void regionMap(Game *g) {
     const Save *p = &g->p;
     int selected = markedPlace(p, g->row);
     panel(15, 11, 610, 456);
@@ -31,6 +31,7 @@ void regionMap(const Game *g) {
             }
         }
     }
+    if(selected<0) mapTrail(g,paperX,paperY,false);
     for (int i = 0; i < NMARKS; ++i) {
         if (!(p->placesRead & (1 << i)))
             continue;
@@ -47,7 +48,7 @@ void regionMap(const Game *g) {
         const Waymark *m = waymarks + selected;
         icon(paperX(m->x) - 14, paperY(m->z) - 26, 28, I_PIN, GOLD);
         paragraph(m->name, 391, 73, 218, GOLD);
-        const char *line = m->line;
+        const char *line = inscription(p,selected);
         if (selected == LINTEL && roadOpen(p))
             line = p->towpath & ROAD_PASS
                 ? "Ride the market cart to Brindlewick. Tippet trades on the farm road."
@@ -58,12 +59,16 @@ void regionMap(const Game *g) {
         static const char *const names[] = {
             "Brindlewick", "The Golden Fields", "Willowwood",     "Greywater Valley",
             "The Ridge",   "Old King's Road",   "Sunken Orchard", "Blackroot Approach"};
-        paragraph(names[districtAt(p->x, p->z)], 391, 73, 218, GOLD);
+        Point to;
+        if(g->opt.guide && destination(g,&to)){
+            icon(paperX(to.x)-14,paperY(to.z)-26,28,I_PIN,TEAL);
+            paragraph(questStep(g,p->tracked)->goal,391,73,218,GOLD);
+        } else paragraph(names[districtAt(p->x, p->z)], 391, 73, 218, GOLD);
         paragraph(
             roadOpen(p)
                 ? "The green dots trace the lamplit towpath. It runs past the Toll House to the "
                   "farm and the mill."
-                : "White marks your path. Stop at places that catch your eye and press A to put "
+                : "White marks your spot. Stop at places that catch your eye and press A to put "
                   "them on your map.",
             391, 132, 218, CREAM);
         label(391, 305, 0, TEAL, "%.0f m from the bell", dist(p->x + 3, p->z - 1));

@@ -326,6 +326,7 @@ static void more(void) {
 void journalChecks(void);
 void reachChecks(void);
 static void unit(void) {
+    walkingChecks();
     regionalChecks();
     millChecks();
     itineraryChecks();
@@ -512,6 +513,8 @@ int main(int argc, char **argv) {
         millWalk();
     else if (!strcmp(argv[2], "school"))
         schoolWalk();
+    else if (!strcmp(argv[2], "postmark"))
+        postmarkWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))
@@ -555,7 +558,9 @@ int main(int argc, char **argv) {
         press(A);
         assert(g.page == TITLE && !writeSave(0, &g.p));
         return 0;
-    } else if (!strcmp(argv[2], "unit"))
+    } else if (!strcmp(argv[2], "signposts"))
+        walkingChecks();
+    else if (!strcmp(argv[2], "unit"))
         unit();
     else
         return 2;

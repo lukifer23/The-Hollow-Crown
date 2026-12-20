@@ -579,3 +579,21 @@ A 1,391,158-byte differential produced executable SHA-256 `167e5f8fcfaa02c184541
 School crossed the valley after the dungeon, building 128 cells and evicting 92. Peak 36 resident and 11 queued, 1.725 ms peak preparation and 1.291 ms peak upload. Both routes reached 52,312 triangles and 63 draws and used the existing field texture throughout. The school start included 196.00 ms for the horizon and 192.83 ms for the village.
 
 A 1,727,221-byte differential yielded executable SHA-256 `557197419af1f7d6d422d13cf4d1d423d0e7270bb9878cf60c01ba797fc8f5cd`. Previous game and checked save snapshot paired under `.pre-036`. The live selector, launcher, program, manifest and both captures passed verification. Removed staging and disposable logs, synced storage, confirmed the idle launcher and closed the serial session.
+
+## 0.37 · Finding the way
+
+20 December · native Linux and ASan/UBSan, storage faults, pad, audio and graphics passed (330 PASS records across the initial combined run including repeats). The separate expanded graphics run passed all 30 records, including a guided trip to Blackroot and a check that the new stair hint leaves the rank visible. All 46 visibility frames matched. Format 20 remains unchanged. The pre-expansion profiles, all migration checks and future-version protection still pass.
+
+* 552 directed plans between all pairs of valley discoveries. Sampled each segment against live scenery at 49 cm clearance, including both directions at the dry bridge and falls. The early single search exhausted 12,288 nodes twice on the way to Osier. The final two-leg planner peaked at 1,598 nodes in this set.
+* 132 steering tests. Real fixed steps following the needle reached the four underground rooms' targets, all 24 valley points and back with alternate runs on Rowan, every local map pin and the ten People targets. Maximum search 2,040 nodes. This checks specific approaches, not arbitrary start positions.
+* **postmark** used 11,710 ticks from a new traveler at Brindlewick. The command pilot chose the last quest, followed the needle to Wick and the tree, carried all four lights, returned, launched at the edge of each lily, reloaded after each glide, delivered the green picture and resumed after a title return. X twice picked the bell quest. The needle took the player west through both arches to Orrin. Checked 105 XP, 34 coins, 3 petals, 4 stars, green stitch and a finished journal. Also covered arriving at Fox with all 16 window patterns and six school-first sequences with Veil.
+* [Desktop postmark CSV](../benchmarks/desktop/0.37-postmark-480.csv.gz) · Linux RTX 2050 offscreen, 480×360, affinity 0,2, explicit GPU wait included. First frame logged at 124.52 ms. Peak 151,644 KiB, peak save 0.168 ms. Two landscape uploads at 4.523 ms median, 5.258 ms maximum. Cached 19 terrain pages with 11 waiting at peak. Maximum 54,748 triangles and 56 draws. Times in ms.
+
+| Phase | Frames | Median | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| Play | 5,406 | 0.225 | 0.285 | 0.386 | 2.216 |
+| Menus | 390 | 0.235 | 0.326 | 0.372 | 0.454 |
+| Transitions | 58 | 0.271 | 0.555 | 5.830 | 5.830 |
+| Frame zero | 1 | 0.509 | 0.509 | 0.509 | 0.509 |
+
+QEMU user-mode ARM completed 117 PASS records. ELF32 ARM hard-float EABI5, SDL2, libm and libc. Highest required symbol version GLIBC 2.34. The standalone package passed its manifest and local delta reconstruction checks. No results from physical play are inferred from emulation.

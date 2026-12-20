@@ -28,3 +28,9 @@ Edit `content/paper-lock.json`. The grid starts in the southwest corner, three c
 `tools/paperlock.py` searches from launch, then walks the directed edges in reverse from every reachable delivery. It emits a gate mask, turn weight and name for each basin, plus one hint byte per possible state. The runtime calculates legal moves independently and checks the table on load. Altering IDs, initial levels, lifts or edges affects saved states. Keep the old plan or migrate its reachable states before shipping such an edit.
 
 `make headless` compiles the plan. `python3 tests/paperlock.py` rejects malformed and unreachable plans. The C unit suite independently explores legal inputs, compares reachable states and follows the hint from each one. Both command routes use the real entry, release, replay and save systems.
+
+## Walking routes
+
+`make headless` builds the host tool `tools/footpaths.c` from the same terrain, trees, gates and collisions as the game. Its output in `build/footpaths.inc` is generated. Edit the source geography or fixtures to fix a closed approach. Leave enough space at a door for both a walkable point and a clear line to select it. Check visual clearance, too.
+
+A named discovery should work from every other discovery. The unit suite checks the generated routes between pairs, then follows the actual HUD turn points to interaction range in the valley and underground. Add new entrances and destinations to `tests/signposts.c`. The command replay `postmark` also checks real objective changes, conversation, play, map and reloading.

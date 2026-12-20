@@ -6,7 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.36 · The Forgotten Waterworks**
+**Preview 0.37 · Finding the way**
+
+A gold needle helps you find the way around houses, pumps and water. Turn until it points up and shines blue-green, then walk forward. **Select → A** shows a trail of gold dots. Turn Guidance off in Settings to explore on your own.
+
+[Following the needle](docs/TRAVELERS_GUIDE.md#following-the-needle) · [The Paper Lock on foot](docs/shots/paperRoute.png) · [Looking for Fox](docs/shots/findFox.png)
+
+**The Forgotten Waterworks**
 
 A little otter has caught her collar on the lock gate. Can a boat made of paper get her out? Enter from the split wheel or slip behind Greywater Veil. Follow a school letter through twelve pools, turn the old pump and choose where fresh water will go. The two entrances open on the first day.
 
@@ -294,7 +300,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.36 writes format 20 and loads earlier profiles through format 19. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.37 writes format 20 and loads earlier profiles through format 19. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

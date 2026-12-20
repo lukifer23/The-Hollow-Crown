@@ -120,6 +120,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.works==(UNDER_MILL|DRIFT_LIFTED|BOTH_SEALS|PURL_FREE|ROLL_READ|OSIER_FLOW) &&
                s.works==p->works && s.skiff==p->skiff && s.skiff%POOLS==POST_POOL &&
                s.fish==1 && s.catches==1 && s.xp==84 && (s.placesRead & (1<<OSIER));
+    if (!strcmp(name, "postmark"))
+        return s.area==FIELD && s.secondFire && s.skyInk==2 && s.petals==SUN_FLOWER && s.windows==EVERY_DOOR &&
+               s.lanterns==EVERY_DOOR && s.gold==34 && s.xp==105 && s.tracked==Q_BELL && p->skyInk==s.skyInk && completed(&s,Q_PETALS);
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

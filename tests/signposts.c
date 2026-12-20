@@ -1,0 +1,157 @@
+#include "pilot.h"
+#include "footpaths.h"
+
+// Steer only toward the HUD needle, sampling it twice per four ticks of
+// travel. No manually chosen via points or calls to the enemy navigator.
+static int paths, peak;
+static void followNeedle(Game *walk, int site, int mark) {
+    Save *p = &walk->p;
+    float x = p->x, z = p->z;
+    assert(!solid(p->area, p->x, p->z, p->riding ? .49f : .32f));
+    int area = p->area, pin = walk->pin;
+    Point to = {0}, last = {x, z};
+    float d = 0;
+    int still = 0;
+    paths++;
+    for (int tick = 0; tick < 12000; tick += 2) {
+        if ((mark >= 0 && nearbyPlace(walk) == mark) ||
+            (site >= 0 &&
+             (pin > 0 && pin <= nlandmarks ? dist(p->x - sites[site].x, p->z - sites[site].z) < 2.5f
+                                           : nearest(walk) == site)))
+            return;
+        if (!guideTurn(walk, &to, &d) || !walk->guide.found || p->area != area ||
+            walk->page != PLAY || !isfinite(d) || still >= 45)
+            break;
+        if (walk->guide.explored > peak)
+            peak = walk->guide.explored;
+        float dx = to.x - p->x, dz = to.z - p->z, r = dist(dx, dz);
+        if (r < .001f)
+            break;
+        float c = cosf(p->yaw), s = sinf(p->yaw);
+        Cmd go = {.x = (dx * c - dz * s) / r, .z = (dx * s + dz * c) / r, .held = SPRINT};
+        step(walk, go);
+        step(walk, go);
+        assert(!solid(p->area, p->x, p->z, .32f));
+        if (dist(p->x - last.x, p->z - last.z) > .28f) {
+            last = (Point){p->x, p->z};
+            still = 0;
+        } else
+            still++;
+    }
+    fprintf(stderr,
+            "Lost %s: area %d from %.2f %.2f (%d) now %.2f %.2f area %d page %d toward %.2f %.2f "
+            "distance %.2f, path %d/%d, visits %d, valid %d, target %d\n",
+            mark >= 0 ? waymarks[mark].name : sites[site].name, area, x, z, pin, p->x, p->z,
+            p->area, walk->page, to.x, to.z, d, walk->guide.next, walk->guide.count,
+            walk->guide.explored, walk->guide.found, nearest(walk));
+    assert(0);
+}
+static void pump(int area, float x, float z, int facts, int site) {
+    Save p = {.area = area,
+              .x = x,
+              .z = z,
+              .hp = 100,
+              .placesRead = 1 << SPLIT_MILL,
+              .works = UNDER_MILL | facts,
+              .tracked = Q_WORKS};
+    Game walk = {0};
+    resume(&walk, p);
+    assert(valid(&p));
+    assert(goal(&walk)->site == site);
+    followNeedle(&walk, site, -1);
+}
+// Check the full stitched path at Rowan's clearance, independent
+// of early corner turns. Include both directions around the orchard lake.
+static void planChecks(Save p) {
+    Game walk = {0};
+    p.riding = 1;
+    resume(&walk, p);
+    Point start[NMARKS], next;
+    float length;
+    for (int i = 0; i < NMARKS; i++) {
+        walk.pin = -1 - i;
+        assert(guideTurn(&walk, &next, &length) && walk.guide.found);
+        start[i] = walk.guide.bends[walk.guide.count - 1];
+    }
+    int count = 0, worst = 0;
+    for (int i = 0; i < NMARKS; i++)
+        for (int j = 0; j < NMARKS; j++) {
+            if (i == j)
+                continue;
+            walk.p.x = start[i].x;
+            walk.p.z = start[i].z;
+            walk.pin = -1 - j;
+            assert(nearbyPlace(&walk) == i);
+            assert(guideTurn(&walk, &next, &length) && walk.guide.found);
+            Point a = start[i];
+            for (int k = 0; k < walk.guide.count; k++) {
+                Point b = walk.guide.bends[k];
+                assert(footLine(FIELD, a, b, .49f));
+                a = b;
+            }
+            walk.p.x = a.x;
+            walk.p.z = a.z;
+            assert(nearbyPlace(&walk) == j);
+            if (walk.guide.explored > worst)
+                worst = walk.guide.explored;
+            count++;
+        }
+    printf("PASS %d valley plans checked at gallop clearance, peak %d nodes per leg\n", count,
+           worst);
+}
+void walkingChecks(void) {
+    paths = peak = 0;
+    for (int i = -1; i <= 1; i++) {
+        pump(PUMP_HALL, 8 * i, i ? 0 : -10, 0, STAIR_DOOR);
+        pump(PUMP_HALL, 8 * i, i ? 0 : -10, DRIFT_LIFTED | RAIN_RUNNING, LOCK_DOOR);
+        pump(PUMP_HALL, 8 * i, i ? 0 : -10, DRIFT_LIFTED | BOTH_SEALS, ROYAL_SEAL);
+        pump(PAPER_LOCK, i * 7, 11, 0, HELM);
+        pump(PAPER_LOCK, i * 7, 11, POST_DELIVERED, LOCK_BACK);
+        pump(FLOODGATE, i * 9, -10, DRIFT_LIFTED | BOTH_SEALS, SCHOOL_ROLL);
+        pump(FLOODGATE, i * 9, -10, DRIFT_LIFTED | BOTH_SEALS | ROLL_READ, CHANNEL_FORK);
+    }
+    for (int i = -1; i <= 1; i += 2) {
+        pump(RAIN_STAIR, 0, 10 * i, 0, DRIFTWOOD);
+        pump(RAIN_STAIR, 5.2f, 6 * i, DRIFT_LIFTED, EAST_WHEEL);
+        pump(RAIN_STAIR, -5.2f, 9 * i, DRIFT_LIFTED | RAIN_RUNNING, STAIR_BACK);
+    }
+    Game walk = {0};
+    Save p = {.hp = 100,
+              .x = 0,
+              .z = -27,
+              .flags = HEARD | ARMED | PRINTS | WOOD,
+              .weapon = SWORD,
+              .placesRead = (1 << NMARKS) - 1};
+    p.sunhart = MET_AMA | FED_ROWAN | COURIER;
+    p.apples = 7;
+    planChecks(p);
+    for (int i = 0; i < NMARKS; i++) {
+        p.riding = i % 2;
+        resume(&walk, p);
+        walk.pin = -1 - i;
+        followNeedle(&walk, -1, i);
+        walk.pin = 1;
+        followNeedle(&walk, KEEPER, -1);
+    }
+    for (int i = 0; i < nlandmarks; i++) {
+        int id = landmarks[i].site;
+        p.area = sites[id].area;
+        Point arrivalPoint =
+            p.area == FIELD ? (Point){0, -27} : arrival(gateAt(roadTo(p.area, FIELD)->site));
+        p.x = arrivalPoint.x;
+        p.z = arrivalPoint.z;
+        p.riding = 0;
+        resume(&walk, p);
+        walk.pin = i + 1;
+        followNeedle(&walk, id, -1);
+    }
+    p.area = FIELD;
+    for (int i = 0; i <= STRANGER; i++) {
+        p.x = 0;
+        p.z = i % 2 ? -24 : 33;
+        resume(&walk, p);
+        walk.pin = nlandmarks + 1 + i;
+        followNeedle(&walk, i, -1);
+    }
+    printf("PASS HUD: %d paths to selectable destinations, peak %d nodes\n", paths, peak);
+}

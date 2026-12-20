@@ -301,13 +301,13 @@ const char *questStory(const Game *g, int quest) {
     if (p->flags & HEARD)
         return "Orrin buried the clapper himself. What rang the bell? Someone saw blue lights on "
                "the far side of the river.";
+    if (p->sunrises)
+        return "For three hundred years nobody saw the sun. On the morning it rose, Brindlewick's bell rang all by itself.";
     return "For three hundred years nobody saw the sun. This morning it rose. The village bell "
            "rang all by itself.";
 }
 
-// Return the next reachable direction. A distant target across the river
-// first leads to the approach of the crossing, not straight into deep water.
-bool waypoint(const Game *g, Point *to) {
+static bool locate(const Game *g, Point *to, bool crossing) {
     const Save *p = &g->p;
     if (p->area == KITE_SEA) {
         SkyPoint at = perches[g->flight.goal].sky;
@@ -317,13 +317,13 @@ bool waypoint(const Game *g, Point *to) {
     int id = goal(g)->site;
     if (id == WORKS_TARGET && p->area == FIELD) {
         *to=(Point){152,46};
-        guideCrossing(p,to);
+        if(crossing) guideCrossing(p,to);
         return true;
     }
     if ((id == ROAD_TARGET || (id == -4 && g->pin<0)) && p->area==FIELD) {
         const Waymark *m=waymarks+(id==ROAD_TARGET ? roadLead(p) : -g->pin-1);
         *to=(Point){m->x,m->z};
-        guideCrossing(p,to);
+        if(crossing) guideCrossing(p,to);
         return true;
     }
     if (id == PETAL_TARGET) {
@@ -385,6 +385,7 @@ bool waypoint(const Game *g, Point *to) {
         Site site=goal(g)->site==-4 ? sites[id] : liveSite(g,id);
         *to = (Point){site.x,site.z};
     }
+    if (!crossing) return true;
     if (p->area == SPINE)
         byTheLake(p, to);
     if (p->area == FIELD) {
@@ -418,6 +419,11 @@ bool waypoint(const Game *g, Point *to) {
     }
     return true;
 }
+
+// Keep the simple crossing hints for special traversal and as a fallback
+// if there is no walking route from the player's current position.
+bool waypoint(const Game *g,Point *to) { return locate(g,to,true); }
+bool destination(const Game *g,Point *to) { return locate(g,to,false); }
 
 int discovered(const Save *p) {
     int count = 0;

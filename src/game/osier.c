@@ -16,7 +16,9 @@ bool cluePlace(int mark) {
 }
 
 int roadClues(const Save *p) {
-    int facts = p->towpath & VEIL_TOLD ? INSCRIPTION : 0;
+    // The school register names Osier in full, even if the player
+    // arrived via the falls before seeing the first milestone.
+    int facts = ((p->towpath & VEIL_TOLD) || (p->works & ROLL_READ)) ? INSCRIPTION : 0;
     for (unsigned bits = p->placesRead; bits; bits &= bits - 1) {
         int mark = __builtin_ctz(bits);
         if (cluePlace(mark))
@@ -125,6 +127,8 @@ const char *inscription(const Save *p, int mark) {
         return "The miller's note reads 'Take two at a time. Leave the rest for the bees.' A bed of starblooms glows under the sails.";
     if ((p->works & OSIER_FLOW) && mark==OSIER)
         return "Seven desks, no children. In the reeds where a school boat used to tie up, you can see seven trout in a row.";
+    if ((p->works & BRIDGE_STEPS) && mark==DRY_SPAN)
+        return "A stair leads from the old moorings to the Branch House. The same bell is stamped on every step.";
     if (mark == LINTEL && roadOpen(p))
         return (p->towpath & ROAD_PASS)
                    ? "Vico pinned a new slate above the fares. Market cart to Brindlewick. One "
@@ -150,8 +154,13 @@ const char *wayAction(const Save *p, int mark) {
 const char *lostRoadDialogue(Game *g, int site) {
     Save *p = &g->p;
     if (site == STRANGER) {
-        if (p->works & ROLL_READ)
-            return "Seven schoolchildren? My gran Nell was one! She always said the river ran out before the lessons did. I thought it was a joke.";
+        if (p->works & ROLL_READ) {
+            if (!(p->towpath & VEIL_TOLD)) {
+                p->towpath |= VEIL_TOLD;
+                g->save=1;
+            }
+            return "Osier School? My gran Nell was one of those seven! She always said the river ran out before the lessons did. I thought it was a joke.";
+        }
         if (roadOpen(p))
             return "Saw a light from here last night. I kept my thumb over it, let go, put it "
                    "back. Like playing peekaboo with an old friend.";

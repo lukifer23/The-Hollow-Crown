@@ -285,6 +285,7 @@ static void valleyMap(Game *g) {
             rect(mx(i * 3) - 3, my(62) - i % 3, 7, 8, 0x738697, 255);
         rect(mx(-4), my(62), 21, 10, 0x91f8ef, 255);
     }
+    if(selected<0 && outside(p->area)) mapTrail(g,mx,my,true);
     for (int i = 0; i < nlandmarks; i++)
         if (visibleMark(p, i)) {
             const Site *site = sites+landmarks[i].site;
@@ -310,8 +311,11 @@ static void valleyMap(Game *g) {
         label(383, 96, 0, GOLD, completed(p,p->tracked)?"Finished":"Quest route");
         paragraph(questStep(g, p->tracked)->goal, 383, 149, 215, CREAM);
         Point pt;
-        if (outside(p->area) && waypoint(g, &pt))
-            icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
+        if (outside(p->area) && destination(g,&pt)) {
+            if (p->area!=FIELD || dist(pt.x,pt.z-25)<61)
+                icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
+            else label(383,216,0,GOLD,"X   See goal");
+        }
     }
     if (p->area == FIELD) {
         label(383, 260, 0, TEAL, "X   Whole valley");

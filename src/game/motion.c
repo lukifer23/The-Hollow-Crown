@@ -80,7 +80,7 @@ void moveTraveler(Game *g, float dx, float dz) {
         // A crossing may stand metres above its bed. Don't lift the player
         // onto a deck through its side or let them scale the waterfall.
         float y=surface(FIELD,p->x,p->z);
-        float limit=y+g->y+fmaxf(.294f,1.52f*dist(dx,dz));
+        float limit=y+g->y+stepRise(dist(dx,dz));
         if(surface(FIELD,p->x+dx,p->z+dz)>limit) {
             if(surface(FIELD,p->x+dx,p->z)>limit)
                 dx=0;
@@ -381,7 +381,7 @@ void travel(Game *g, Cmd c) {
     } else if (!guard && !g->attack && !m->gliding && (c.held & SPRINT) && magnitude > .2f &&
                g->energy > 1 && !g->tired) {
         bool post = p->outfit == POST_RIDER && !p->riding;
-        v = p->riding ? 12.4f : post ? 7.3f * 1.12f : 7.3f;
+        v = p->riding ? GALLOP_SPEED : post ? 7.3f * 1.12f : 7.3f;
         float cost = .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
         g->energy -= p->riding ? .181f : post ? cost * .75f : cost;
         if (g->energy <= 1)
@@ -391,8 +391,15 @@ void travel(Game *g, Cmd c) {
     g->mana = fminf(100, g->mana + (p->outfit == GLASSBINDER ? .24f : .16f) +
                              (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
     float turn = 0;
-    if (!g->attack && !dodging && (magnitude > .054f || guard)) {
-        float target = guard ? p->yaw : atan2f(x, z);
+    // Up on a wind lily lines up the traveller as well as the camera.
+    // A fresh stick direction always takes priority over the short pivot.
+    if (magnitude > .054f || fabsf(c.turn) > .05f || g->attack || dodging || guard || g->y)
+        m->lineUp = 0;
+    bool aligning = m->lineUp > 0;
+    if (aligning)
+        --m->lineUp;
+    if (!g->attack && !dodging && (magnitude > .054f || guard || aligning)) {
+        float target = guard || aligning ? p->yaw : atan2f(x, z);
         float delta = remainderf(target - g->face, 2 * PI);
         float rate = m->gliding && (c.held & Y) && !guard ? .086f : .32f;
         turn = clamp(delta, -rate, rate);

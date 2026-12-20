@@ -115,7 +115,7 @@ const Landmark landmarks[] = {
     {32, DYER, "Raincoat Row", "The weavers of the wood make cloth from falling rain."},
     {64, BINDERY, "The Bookbinder", "A house with a tall roof for very long stories."},
     {128, NIGHT_WELL, "Sky well", "Climb the eastern hill to drink a little rain."},
-    {256, FOX_PERCH, "Fox's letterbox", "The west hill post, open every year at midsummer."}};
+    {256, FOX_PERCH, "Fox's letterbox", "Look for two red ears. The roots carry letters across the years."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;

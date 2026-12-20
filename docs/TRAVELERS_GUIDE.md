@@ -11,6 +11,14 @@ On the new build, look north along the main street and tip the camera up. A gold
 
 The marker from an existing quest can still point you home. You can switch guidance off in Settings. The original arches still take you to the other regions.
 
+### Following the needle
+
+Pick a quest with **Select** and **Up / Down**. **A** opens its map. Press **A** again to play. With Guidance on, the needle points along a walking route. Up means straight ahead, down means behind you. Turn the camera with the right stick until the needle turns blue-green. The distance includes the turns. **Here** means you can reach the person or object. Check the action at the bottom before pressing **A**.
+
+![A walking route around the Paper Lock](shots/paperRoute.png)
+
+Gold dots show the way round a bend or across a bridge. **X** on the Hearthvale map switches between the village and the whole valley. In the air the needle points straight at your goal. On Rowan's course follow the numbered gates. You can always leave the trail. If the way is very narrow or a creature is blocking it, step to one side and the guide can find another approach.
+
 ### A bird's-eye view
 
 Once you've helped Wick in Blackroot, ride or walk up the winding road. Dismount with **B** near the ring. Walk south a few steps past the fork until the village roofs appear below you. Face the roofs, move forward and hold **Y** through your jump. Nudge the left stick to steer. Keep it tilted to travel. Letting go of the stick lets you drift down in place.
@@ -23,7 +31,7 @@ Find the little pillar on the fork south of Brindlewick. Or ask Veil about the o
 
 **Hints if you're stuck**
 
-* One name, one glass and one sign of water will do, in any order. For the name, try the milestone, the flooded house, the last barge or Veil. For the glass, look at the tent east of the windmill or the blue wagon in Willowwood. For water, try the bridge over grass, the old mill or the falls.
+* One name, one glass and one sign of water will do, in any order. For the name, try the milestone, the flooded house, the last barge, Veil or the school register. For the glass, look at the tent east of the windmill or the blue wagon in Willowwood. For water, try the bridge over grass, the old mill or the falls.
 * Walk east through the arch on the Brindlewick road. Keep walking past it to stay in the valley. The little tower with the red flag is the Toll House. Stand by the slate and press **A**, then **X** to fit the glass.
 * Turn with either stick or **Left / Right**. Match the riddle to a real landmark. Press **A** when the brackets turn green. **X** picks another unlit lamp. **Y** shows a hint and the direction to turn. **B** steps away. Every lamp you light stays lit after a successful save.
 * Go west and talk to Vico under the striped canopy. Your first visit after relighting the road earns **25 XP** and a pass. **Y** with Vico rides east. **A** then **X** at the Toll House rides west. Both trips are free and take 25 minutes in the valley.
@@ -341,14 +349,18 @@ When four windows shine, go back to Wick. Turn the little city with Left or Righ
 
 ## A Letter to Yesterday
 
-Wick lends you a **Leafwing** when you bring him news of all four windows. Look for a red letterbox with a white-tipped tail on the west hill of Blackroot. You can also start by finding a wind lily.
+Wick lends you a **Leafwing** when you bring him news of all four windows. Look for a red letterbox with a white-tipped tail on the west hill of Blackroot. You can also find the letterbox before you meet Wick. Its four windows are a clue. Keep **A Letter to Yesterday** selected to follow both parts of the story.
 
-* Walk onto the open petals. With aim assist on, tap **Up** to look downhill. With it off, turn to face the floating petal. Hold **Y** and push forward. Keep holding as the mantle opens.
+* Walk onto the open petals. With aim assist on, tap **Up** to turn your traveler and camera toward the petal. With it off, turn to face the floating petal. Hold **Y** and push forward. Keep holding as the mantle opens.
 * The petals work in any order. Dismount first if you're riding Rowan. The arrow stays with the lily you're using until you leave that lane or collect its petal. Steer through a petal. Try the gold lily near the letterbox, the pink one below the Oldest Tree and the blue one south of the upside-down well. Any order works. Open the journal and track **A Letter to Yesterday** to find the next one.
 * Missed one? Let go of **Y** to land or tap **B** to drop faster. A lily can lift you as many times as you like. If you run out of height above an obstacle, you land on the last safe patch.
 * At the letterbox, **Left** and **Right** choose a drawing. **A** sends it. Your first reply is worth 25 XP. Send a new picture any time to change your wings.
 * Already got Fox's picture or read “Fox has your drawing”? You finished the story. You can leave the forest. The letterbox stays open for a color change. You keep all three petals.
 * On a completed journal entry, **X** shows the next open quest. Read it, then **X** again to follow it, or **B** to explore on your own. To get back to Brindlewick from Blackroot, go west through the moss arch and continue west across Bellwater.
+
+![Looking downhill after tapping Up on a wind lily](shots/lineUp.png)
+
+![Following the trail to the west hill](shots/findFox.png)
 
 ![Completed page and next open quest](shots/foxComplete.png)
 

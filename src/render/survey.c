@@ -59,7 +59,9 @@ void surveyPanel(const Game *g) {
         icon(x, 10, 25, lit ? I_CHECK : I_LAMP, lit ? TEAL : i == s->lamp ? GOLD : MUTED);
         label(x + 37, 10, 0, lit ? TEAL : i == s->lamp ? GOLD : MUTED, "%s", bearings[i].name);
     }
-    label(-320, 48, 0, CREAM, "%s", s->help ? b->hint : b->riddle);
+    const char *riddle = b->place==SPLIT_MILL && (g->p.works&MILL_FLOW)
+        ? "Where the old wheel remembers the river" : b->riddle;
+    label(-320, 48, 0, CREAM, "%s", s->help ? b->hint : riddle);
     const char *instructions = s->result < 0 ? "Try another view"
                                : s->result > 0
                                    ? roadOpen(&g->p) ? "The whole road shines!" : "A lamp wakes!"

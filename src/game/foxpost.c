@@ -126,10 +126,10 @@ void writeLetter(Game *g, Cmd c) {
         g->dialog = FOX_PERCH;
         g->speaking = 0;
         snprintf(g->msg, sizeof g->msg, "%s%s",
-                 p->skyInk == 1 ? "A note in fresh ink! 'Pink like my sister's cheeks. You sent "
+                 p->skyInk == 1 ? "'Pink like my sister's cheeks. You sent "
                                   "the sun all the way back to me.'"
-                                : "A note in fresh ink! 'Green like the underside of a leaf. Now I "
+                                : "'Green like the underside of a leaf. Now I "
                                   "know what to paint.'",
-                 first ? "    Quest complete! Leafwing stitch +25 XP" : "    A new color for Leafwing.");
+                 first ? "    Fox's stitch   +25 XP" : "    A new color for Leafwing.");
     }
 }

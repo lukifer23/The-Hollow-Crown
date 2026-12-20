@@ -1,4 +1,4 @@
-# The Long Road · 0.36
+# The Long Road · 0.37
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -12,6 +12,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the seventeen quests, controls
 
 | Where to resume | Route or tool |
 |---|---|
+| Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
 | Enter either way, pilot the lock, reload, irrigate or fish | mill, school |
 | Any-order evidence, three Toll House sights, both cart trips and Tippet's market | unmarked |
 | All blooms used up, dawn with Marn, Len's lamp across two restarts | secondchance |
@@ -37,7 +38,7 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 Next work in priority order
 
-1. The Road That Vanished returns an old towpath to service. The two Waterworks endings run through gathering and fishing. Improve directions around obstacles, check story choices out of order and tie discoveries to companionship and home life. Preserve the per-checkpoint journal checks, the secondchance route and explicit tracking through prerequisites. Review both fresh and late dialogue on each new story.
+1. The Road That Vanished returns an old towpath to service. The two Waterworks endings run through gathering and fishing. The walking guide uses offline collision, and the school roll counts as evidence even on the first visit. Bring the effects of restoring water into companionship, craft and home life. Include a complete homestead command route. Preserve the per-checkpoint journal checks, the secondchance route and explicit tracking through prerequisites. Review both fresh and late dialogue on each new story.
 2. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
 3. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
 4. The 0.34 warmup moved the first field upload earlier. Profile regional gate stalls and compare the updated routes on an idle handheld. Use `./build.sh check-visibility` for the high glide and walking views. Keep GPU sync disabled for endurance measurements and use it separately for desktop GPU stalls. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v19 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.

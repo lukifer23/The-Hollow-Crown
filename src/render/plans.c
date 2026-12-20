@@ -206,6 +206,7 @@ void underMap(Game *g) {
         break;
     }
     rect(179, 227 + d, 28, 10, TEAL, 255);
+    mapTrail(g,mx,my,false);
     int x = mx(p->x), y = my(p->z);
     for (int i = 0; i < 16; i++)
         rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);

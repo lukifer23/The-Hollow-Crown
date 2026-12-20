@@ -135,7 +135,12 @@ const char *forestVisit(Game *g, int site) {
     if (site >= BAKER && site <= BINDERY && !(p->windows & (1 << (site - BAKER))))
         return "A cold brass latch. In the glass you see the Oldest Tree on the hill. A leaf is "
                "waiting for a rider.";
-    if (site == FOX_PERCH && p->secondFire) {
+    if (site == FOX_PERCH) {
+        if (!p->secondFire) {
+            trackQuest(g,Q_PETALS);
+            g->save = 1;
+            return "A letter waits behind the glass. 'To the child who sees the sun.' Four little windows on the latch. Wick might know how to open it.";
+        }
         if (p->petals == SUN_FLOWER) {
             g->page = FOX_REPLY;
             g->row = p->skyInk ? p->skyInk - 1 : 0;

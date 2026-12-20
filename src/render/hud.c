@@ -98,6 +98,21 @@ static void title(Game *g) {
           g->page == TITLE ? "A  /  Enter     Choose       Up or Down     Browse"
                            : "Arrows   Choose      L1 / R1   Rotate      B   Back");
 }
+// The needle is relative to the view, just like left stick movement.
+// A downward point distinguishes a turn-around from a small correction.
+static void needle(float angle) {
+    float dx=sinf(angle),dy=-cosf(angle);
+    Color c=fabsf(angle)<.18f ? TEAL : GOLD;
+    for(int i=-9;i<=11;++i) {
+        float x=535+dx*i,y=29+dy*i;
+        rect((int)x-1,(int)y-1,3,3,c,255);
+        if(i>=2){
+            int f=11-i;
+            rect(x-dy*f*.81f-1,y+dx*f*.81f-1,3,3,c,255);
+            rect(x+dy*f*.81f-1,y-dx*f*.81f-1,3,3,c,255);
+        }
+    }
+}
 static void hudPlay(Game *g) {
     if (g->wild.progress) {
         sketchMeter(g);
@@ -196,17 +211,17 @@ static void hudPlay(Game *g) {
         rect(199, 12, 428, 36, INK, 211);
         label(210, 18, 0, CREAM, "%s", q->goal);
         Point pt;
-        if (waypoint(g, &pt)) {
-            float d = dist(pt.x - p.x, pt.z - p.z),
-                  ang = remainderf(atan2f(pt.x - p.x, pt.z - p.z) - p.yaw, 2 * PI);
-            if (g->target >= 0 && g->target == q->site)
+        float d;
+        if (guideTurn(g, &pt, &d)) {
+            int mark=nearbyPlace(g);
+            if ((g->target>=0 && g->target==q->site) ||
+                (q->site==ROAD_TARGET && mark==roadLead(&p)) ||
+                (q->site==WORKS_TARGET && (mark==SPLIT_MILL||mark==FOUNTAIN_HEAD)))
                 label(-571, 18, 0, TEAL, "Here");
-            else
-                label(-571, 18, 0, GOLD, "%s %.0fm",
-                      ang < -.22  ? "<<"
-                      : ang > .22 ? ">>"
-                                  : "^",
-                      fmaxf(1, d));
+            else {
+                needle(remainderf(atan2f(pt.x-p.x,pt.z-p.z)-p.yaw,2*PI));
+                label(-585,18,0,GOLD,"%.0fm",fmaxf(1,d));
+            }
         }
     }
     if (runningCourse(p.riding)) {
@@ -288,8 +303,8 @@ static void hudPlay(Game *g) {
     } else if (g->opt.guide && !g->y && onLily(&p)) {
         panel(79, 401, 482, 44);
         label(-320, 411, 0, GOLD, "%s",
-              g->opt.assist ? "Up    Face downhill     Hold Y    Take off"
-                            : "Face downhill and hold Y to take off");
+              g->opt.assist ? "Up   Line up      Hold forward and Y"
+                            : "Face downhill    Hold forward and Y");
     } else if (p.riding || g->whistle) {
         rect(144, 428, 352, 36, INK, 211);
         label(-320, 434, 0, CREAM, "%s",
@@ -570,8 +585,10 @@ void hud(Game *g) {
         if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict || drawing(g) ||
                                 (g->attack && g->fight.action.form == GREAT_TOLL)))
             y = g->target < 0 ? 426 : 355;
-        if (g->page == PLAY && (p.area == KITE_SEA || inWorks(p.area)))
+        if (g->page == PLAY && p.area == KITE_SEA)
             y = 345;
+        if (g->page == PLAY && y >= 280 && y < 377 && (g->skillTimer || g->storyTimer || g->outfitTimer || g->foundTimer))
+            y = 270;
         rect(62, y, 516, 38, INK, 238);
         label(-320, y + 7, 0, GOLD, "%s", g->msg);
     }

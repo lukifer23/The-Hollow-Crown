@@ -394,7 +394,7 @@ typedef struct {
     Point swish, flutter;
     bool steps;
     float speed, turn, heading, push;
-    int landing, queueJump, queueDodge, updraft;
+    int landing, queueJump, queueDodge, updraft, lineUp;
     bool secondJump, gliding, folded;
     float spread, bank;
     bool over, diving;
@@ -411,6 +411,13 @@ typedef struct {
     bool away, moving;
 } Neighbor;
 typedef struct {
+    // A transient display hint, never used to move the player or recorded in saves.
+    Point bends[128], start, goal, checked;
+    int count, next, area, site, pin, planned, explored;
+    bool riding, found;
+} GuidePath;
+typedef struct {
+    GuidePath guide;
     Locomotion gait;
     Neighbor folk[RESIDENTS];
     int boat, crossing;
@@ -513,6 +520,8 @@ void world(void);
 void updateCamera(Game *g, bool snap);
 bool occupied(const Game *g, int area, float x, float z, float radius);
 void slide(int area, float *x, float *z, float dx, float dz, float radius);
+#define GALLOP_SPEED 12.4f
+static inline float stepRise(float meters) { return fmaxf(.294f,1.52f*meters); }
 void moveTraveler(Game *g, float dx, float dz);
 enum { EVADE_TICKS = 16 };
 float evadeDistance(float age);
@@ -651,6 +660,8 @@ const char *villageRequest(Game *g, int site);
 void startRecital(Game *g);
 void playChimes(Game *g, Cmd input);
 bool waypoint(const Game *g, Point *to);
+bool destination(const Game *g, Point *to);
+bool guideTurn(Game *g,Point *next,float *remaining);
 void trackQuest(Game *g, int id);
 void leadQuest(Game *g, int id);
 void wayInput(Game *g);

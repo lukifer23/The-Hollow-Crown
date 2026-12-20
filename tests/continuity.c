@@ -142,7 +142,40 @@ static void petals(void) {
         }
 }
 
+// The register itself identifies the town, even if the mill came first.
+// Veil can still recognise the writer without consuming the patrol turn-in.
+static void beforeTheMilestone(void) {
+    int base=UNDER_MILL|DRIFT_LIFTED|BOTH_SEALS|ROLL_READ;
+    for(int i=0;i<3;i++)for(int side=0;side<2;side++){
+        Game t={.p={.hp=100,.x=-8,.z=41,.tracked=Q_VANISHED,.works=base|(i==0?0:i==1?OSIER_FLOW:GANNET_FLOW),
+            .placesRead=1<<(side?SPLIT_MILL:FOUNTAIN_HEAD)}};
+        assert(valid(&t.p));
+        assert(roadClues(&t.p)==(INSCRIPTION|MOORING));
+        assert(roadLead(&t.p)==OLD_SURVEY);
+        interact(&t,STRANGER);
+        assert(strstr(t.msg,"Nell")&&strstr(t.msg,"Osier")&&t.save);
+        assert(t.p.towpath==VEIL_TOLD && t.p.xp==0 && valid(&t.p));
+        t.p.flags|=FOUND;
+        interact(&t,STRANGER);
+        assert((t.p.tales&LETTER)&&t.p.xp==10);
+        interact(&t,STRANGER);
+        assert(strstr(t.msg,"Nell")&&t.p.xp==10&&t.p.tracked==Q_VANISHED);
+        readPlace(&t,OLD_SURVEY);
+        assert(roadLead(&t.p)==LINTEL);
+        if(i) assert(strstr(inscription(&t.p,SPLIT_MILL),"turns"));
+    }
+    for(int n=0;n<=EVERY_DOOR;n++){
+        Game t={.p={.hp=100,.area=BLACKROOT,.windows=n,.x=-28,.z=44}};
+        interact(&t,FOX_PERCH);
+        assert(t.page==TALK && t.p.tracked==Q_PETALS && !completed(&t.p,Q_PETALS) && strstr(t.msg,"Wick"));
+        assert(goal(&t)->site==(n==0||n==EVERY_DOOR?WICK:OLD_TREE));
+        interact(&t,WICK);
+        assert(t.p.tracked==Q_PETALS && goal(&t)->site==(n==EVERY_DOOR?PETAL_TARGET:OLD_TREE));
+    }
+    puts("PASS school first at both entrances, Veil and patrol rewards, Fox with 16 window patterns");
+}
 void consistencyChecks(void) {
+    beforeTheMilestone();
     orrin();
     blossom();
     petals();

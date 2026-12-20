@@ -464,8 +464,10 @@ void step(Game *g, Cmd c) {
                    (p->tracked == Q_SIGNALS || drawing(g) || (c.held & L));
         p->yaw = aim ? atan2f(s->vane.x - p->x, s->vane.z - p->z) : g->face;
         const WindFlower *lily = onLily(p);
-        if (lily && g->opt.assist && !g->y)
+        if (lily && g->opt.assist && !g->y) {
             p->yaw = atan2f(lily->petal.x - p->x, lily->petal.z - p->z);
+            g->gait.lineUp = 11;
+        }
         g->pitch = .22f;
     }
     float s = .016f + .006f * g->opt.speed;
