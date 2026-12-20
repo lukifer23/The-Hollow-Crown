@@ -238,11 +238,14 @@ void ternWalk(bool returning) {
         assert(metWriter(&g.p));
         press(SELECT);
         press(SHOT);
-        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !loosePage(&g.p));
+        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_POTS &&
+               strstr(loosePage(&g.p), "teapot"));
         mark("allTwentyFour");
         press(B);
         press(X);
-        assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+        assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "teapot"));
+        mark("sideways");
+        press(B);
     }
     resumeTrip();
     assert(g.p.lamps == LAMPS_KEPT && g.p.xp == xp + 25 && metBefore(&g.p, BESS) &&
@@ -275,6 +278,26 @@ void ternWalk(bool returning) {
            returning);
 }
 
+void talkAboutCups(void) {
+    // The history of the cracked cup and its link to the fort is
+    // local news. The traveler has to carry it between the two.
+    const int who[] = {BESS, KIT, BESS, BESS};
+    const char *const prompt[] = {"Whose mugs", "Did Tarn", "Where does Tarn", "Where does Tarn"};
+    const char *const scene[] = {"weddingGold", "snails", "farGlass", "fiveSuns"};
+    for (int i = 0; i < 4; i++) {
+        visitReader(who[i], NULL);
+        greet(who[i], NULL);
+        topic(prompt[i], scene[i]);
+        assert(g.stories.mode == QUESTIONS);
+        assert(questionAt(&g, g.stories.topic).heard);
+        press(B);
+        if (g.page == TALK)
+            press(B);
+        assert(g.page == PLAY);
+        resumeTrip();
+    }
+    assert(valid(&g.p));
+}
 void ternHistory(bool after) {
     init(&g);
     assert(g.slotState[0] == SLOT_READY);

@@ -85,12 +85,13 @@
     [29,"HUSH_CAVE","pipes",-66,-409,3.62,2.3,"The singers' hollow","The pipes have little wooden mouths. Put an ear to one. The wind sounds like someone trying to remember a word."],
     [30,"PASS_BOWL","bowl",-14,-495,2.35,0,"The toll bowl","White salt fills the pan. Empty wagons once passed without a name. There is a child's thumbprint in the wax on the rim."],
     [31,"GULL_BACK","aerie",-68,-568,2.14,1.65,"Gull's Back","A wooden chair leans into the wind. One pale feather is tucked into a knot in the seat. Below, a path cuts the lake in two."],
-    [32,"HALF_HULL","hull",-49,-622,3.2,5.31,"A boat in the salt","Two tea mugs sit on the keel. The smaller one has a crack mended in gold. The bigger one still smells of smoke."],
+    [32,"HALF_HULL","hull",-49,-622,3.2,5.31,"A boat in the salt","Two tea mugs sit on a bench. The smaller one has a crack mended in gold. The bigger one still smells of smoke."],
     [33,"SALT_STITCH","stitch",-4,-578,1.18,0,"The Stitch","The stones are threaded with copper. Under your boots, a note climbs the thread. At both ends of the causeway a bell nods."],
     [34,"TIDE_COURT","court",46,-584,3.4,3.4,"Saltwake","Tide marks climb the pillars. On the lowest a new line has been cut in a hurry. 'The morning all our shadows pointed west.'"],
     [35,"SUN_HOUSE","pan",69,-603,4.1,3.22,"The drying house","Shallow pans of brine sit under warm pipes. Someone has dragged one out into the sun. A little white crust has formed already."],
     [36,"LAMP_LOFT","loft",43,-605,3.87,3.89,"The lantern loft","A rack of lamps, each with a different address. On the last one, a drop, a star and a roof. The brass is warm."],
     [37,"WIND_CUP","kite",79,-575,2.59,0,"The wind cup","A kite shaped like a fish. Its tail is a little rope ladder. The bottom rung is worn smooth by a very small boot."],
-    [38,"DAYMARK","prism",2,-713,4.6,0,"The Daymark","An empty frame where the old lamp hung. The tide keepers have set a piece of ordinary window glass in its place. The sun does the rest."]
+    [38,"DAYMARK","prism",2,-713,4.6,0,"The Daymark","An empty frame where the old lamp hung. The tide keepers have set a piece of ordinary window glass in its place. The sun does the rest."],
+    [39,"SHELL_KILN","kiln",-78,-662,2.12,2.25,"The Borrowers' Kiln","A line of warm pots, every one missing its bottom. A note in wet clay reads, 'Save your good cups. We have guests coming.'"]
   ]
 }

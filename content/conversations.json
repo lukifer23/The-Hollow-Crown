@@ -695,6 +695,26 @@
           "ask": "Did Dad ever get his letter?",
           "reply": "No. He got me. He'd brought my coat, some bread and both my school shoes. Walked all that way with the laces round his neck.",
           "again": "We lived above this loft till he died. He still cut my height on the old door every birthday. That last one? I was on his shoulders."
+        },
+        {
+          "slot": 5,
+          "key": "BESS_MUGS",
+          "when": "MENDED_MUG",
+          "after": [],
+          "ask": "Whose mugs are in the boat?",
+          "reply": "Della's and her boy's. Tarn dropped his the day he took over the ferry. She used her wedding ring to mend it. See that gold?",
+          "again": "They drink there on his days off. Della makes the wide pots with no bottoms. Two taps on the mug and the pots come running."
+        },
+        {
+          "slot": 6,
+          "key": "BESS_PASS",
+          "when": "ANYTIME",
+          "after": [
+            "KIT_SAUCER"
+          ],
+          "ask": "Where does Tarn take the ferry?",
+          "reply": "Across the deep salt. These days he brings back bits of a fort. One window was as thick as my arm. Clear as ice.",
+          "again": "I held a flame behind that glass. The wall lit up on the other side of the room. Five little suns. One had a bite out of it."
         }
       ]
     },
@@ -740,6 +760,17 @@
           "ask": "Are you still losing salt?",
           "reply": "If I bring home a full sack, Mum will weigh it twice. Then she'll make me go back and deliver it.",
           "again": "Bess only wants a pinch of salt for all that glass. Brass wants a whole fish."
+        },
+        {
+          "slot": 5,
+          "key": "KIT_SAUCER",
+          "when": "MET_BORROWERS",
+          "after": [
+            "BESS_MUGS"
+          ],
+          "ask": "Did Tarn name those crabs?",
+          "reply": "Only Button and Pin. Old Bell came when we called. Old Bell also came when we sneezed.",
+          "again": "That lamp you hung looks grand from the steps. My turn to bring supper. Three snails and a very small turnip."
         }
       ]
     }

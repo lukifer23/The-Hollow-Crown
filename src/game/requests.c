@@ -122,6 +122,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_POTS)
+        return potsChapter(p);
     if (quest == Q_TERN) return lampChapter(p);
     if (quest == Q_CABLE) return lineChapter(p);
     if (quest == Q_TABLE) return tableChapter(p);
@@ -212,8 +214,9 @@ const Task *localTask(const Game *g, int quest) {
     }
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
-    if (quest == Q_TERN || quest == Q_CABLE || quest == Q_TABLE || quest == Q_QUILT || quest == Q_VANISHED || quest == Q_FLEET ||
-        quest == Q_GARLAND || quest == Q_SHEEP)
+    if (quest == Q_POTS || quest == Q_TERN || quest == Q_CABLE || quest == Q_TABLE ||
+        quest == Q_QUILT || quest == Q_VANISHED || quest == Q_FLEET || quest == Q_GARLAND ||
+        quest == Q_SHEEP)
         return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
     if (p->area == BLACKROOT && quest == Q_PETALS && !p->secondFire)
         return &forestChapter(p)->task;

@@ -398,7 +398,8 @@ static void moth(float time) {
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
-    if ((id == FOX_FRAME || id == LOFT_CUPS || id == BRASS_WORK || id == SALT_LIGHT) &&
+    if ((id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS || id == BRASS_WORK ||
+         id == SALT_LIGHT) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -429,6 +430,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case BRASS_WORK:
         brassGift((V){0}, .512f, p->breakfast);
+        break;
+    case POT_LAMP:
+        littlePot((V){0}, potGlaze(p), .546f, t);
         break;
     case SALT_LIGHT:
         loftGift((V){0}, t);

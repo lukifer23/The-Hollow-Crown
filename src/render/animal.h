@@ -28,5 +28,7 @@ enum AnimalBone {
 enum Paint { HIDE, RIDGE, BELLY, CREST, SAFFRON, MEMBRANE, AMBER, ONYX, GLINT };
 
 void bellwingFold(Joint *tip,const Joint *arm,int side,float angle);
+void suppingCrab(V at, float size, float angle, float t, Color shell, float fit, V leap, float call,
+                 float tuck);
 void valleyAnimal(int kind, V origin, float angle, float t, float stride, float pace, float size,
                   Point grade, float flight, float forage);

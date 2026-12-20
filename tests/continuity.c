@@ -227,6 +227,8 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
+            if (id == Q_POTS)
+                t.p.shore = 1u << (SHELL_KILN - PASS_BOWL);
             if (id == Q_TERN)
                 t.p.lamps = LAMP_RUMOR;
             if (id == Q_CABLE) {

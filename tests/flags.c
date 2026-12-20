@@ -352,3 +352,38 @@ void followHome(void) {
     use(COTTAGE);
     assert(g.p.area == HOME);
 }
+
+void kilnHistory(void) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_MOVED);
+    press(A);
+    assert(g.page == PLAY && g.p.area == FIELD && valid(&g.p));
+    MapFlag original = g.p.flagsOnMap[0];
+    assert(original.set && original.x == -78 && original.z == -662);
+    assert(solid(FIELD, original.x, original.z, .31f));
+    float moved = dist(g.p.x - original.x, g.p.z - original.z);
+    assert(moved > 0 && moved <= 4 && nearbyPlace(&g) == SHELL_KILN);
+    Point landing = flagPoint(&g.p, 0);
+    assert(!solid(FIELD, landing.x, landing.z, .49f) &&
+           dist(landing.x - original.x, landing.z - original.z) <= 4);
+    resumeTrip();
+    flagDesk();
+    press(SHOT);
+    assert(g.desk.mode == LIST_FLAGS && g.desk.slot == 0 && g.desk.trial.found);
+    press(A);
+    for (int n = 0; n < 200 && flagIndex(&g) == 0; n++) {
+        Point q;
+        float remaining;
+        assert(guideTurn(&g, &q, &remaining) && g.guide.found);
+        float x = q.x - g.p.x, z = q.z - g.p.z;
+        float sn = sinf(g.p.yaw), cs = cosf(g.p.yaw);
+        float d = fmaxf(1, dist(x, z));
+        cmd((Cmd){.x = (x * cs - z * sn) / d, .z = (z * cs + x * sn) / d});
+    }
+    assert(!g.pin && !g.p.xp && nearbyPlace(&g) == SHELL_KILN);
+    resumeTrip();
+    assert(g.p.flagsOnMap[0].x == original.x && g.p.flagsOnMap[0].z == original.z && valid(&g.p));
+    printf("PASS 0.59 rest beneath the kiln moved %.2f m, original flag retained with an "
+           "accessible approach\n",
+           moved);
+}

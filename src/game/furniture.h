@@ -17,7 +17,8 @@ enum Furniture {
     WING_NEST = 12,
     WRITING_DESK = 13,
     SADDLERY = 14,
-    FURNITURE_IDS = 15
+    POT_LAMP = 15,
+    FURNITURE_IDS = 16
 };
 enum {
     SILL_FIRST = 1,

@@ -41,7 +41,7 @@ static int riverShelf(const Save *p) {
 }
 int journalCount(const Save *p) {
     return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p) +
-           (p->line != 0) + (p->lamps != 0);
+           (p->line != 0) + (p->lamps != 0) + potKnown(p);
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
@@ -68,7 +68,12 @@ int journalId(const Save *p,int row) {
             return Q_CABLE;
         ++n;
     }
-    return row == n && p->lamps ? Q_TERN : -1;
+    if (p->lamps) {
+        if (row == n)
+            return Q_TERN;
+        ++n;
+    }
+    return row == n && potKnown(p) ? Q_POTS : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
@@ -95,6 +100,9 @@ const char *loosePage(const Save *p) {
             if (!p->lamps)
                 return "A gold feather. 'On the steps south of the salt gate, a bird still waits "
                        "by the toll bowl. Give his bell a ring.'";
+            if (!potKnown(p))
+                return "A wet scrap of paper. 'West of Saltwake my teapot walked away sideways. I "
+                       "was still drinking out of it.'";
             return NULL;
         }
         if (schoolKnown(p))

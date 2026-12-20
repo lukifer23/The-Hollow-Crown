@@ -6,6 +6,14 @@ Screenshots and notes from earlier previews. Read the traveler’s guide for the
 
 ## The Long Road
 
+**Preview 0.60 · A House with Legs**
+
+A little strip of gold along the crack in a mug leads from Della's table to the ferry across the deep salt. Bring the story back to Bess. Listen to her twice.
+
+| A window as thick as your arm | Back from the beach with all 25 stories |
+|---|---|
+| ![Bess remembers the sunlight in a piece of glass](shots/fiveSuns.png) | ![The journal after an uninterrupted journey through every adventure](shots/allTwentyFive.png) |
+
 **Preview 0.59 · A Room of Your Own**
 
 Take an evening off. Put a light by the loom. Turn the pages of a folktale while a young dragon nods off. Someone by the bell grew up with a different ending.

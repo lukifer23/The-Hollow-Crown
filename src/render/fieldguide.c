@@ -26,8 +26,13 @@ static void lampDial(int k, V center, float size, float t) {
         verts[i].a = 0;
     V animal = {face.x, center.y - .535f * size, face.z - .18f * size};
     first = nv;
-    float scale = (k == LOCKET_OWL ? 1.09f : k == BARLEY_GOOSE ? .82f : .58f) * size;
-    float turn = k == LOCKET_OWL ? PI + .29f * sinf(t) : PI * .48f + .18f * sinf(t);
+    float scale = (k == KETTLE_CRAB    ? .872f
+                   : k == LOCKET_OWL   ? 1.09f
+                   : k == BARLEY_GOOSE ? .82f
+                                       : .58f) *
+                  size;
+    float turn =
+        k == LOCKET_OWL || k == KETTLE_CRAB ? PI + .29f * sinf(t) : PI * .48f + .18f * sinf(t);
     valleyAnimal(k, animal, turn, t, t, 0, scale, (Point){0}, 0, 0);
     for (int i = first; i < nv; i++) {
         Vertex *v = verts + i;
@@ -96,8 +101,8 @@ void guidePortrait(Game *g) {
     }
     if (!sketched(&g->p, kind))
         return;
-    static const float sizes[KINDS] = {1.559f, 1.224f, .59f, .833f, 1.145f, 1.35f, .742f};
-    V at = {-.456f, kind == SKIMMER ? .981f : 0, 0};
+    static const float sizes[KINDS] = {1.559f, 1.224f, .59f, .833f, 1.145f, 1.35f, .742f, .966f};
+    V at = {kind == KETTLE_CRAB ? -.373f : -.456f, kind == SKIMMER ? .981f : 0, 0};
     contact(HOME, at.x, at.z, .741f, .561f, 149);
     wildModel(kind, at, PI - .675f + .283f * sinf(t * 1.11f), t, t, .0f, sizes[kind], (Point){0});
     stats.actors++;
@@ -109,6 +114,9 @@ static const char *pattern(const Save *p, int k) {
     case BARLEY_GOOSE:
         return "Fold a wing over each side. When the lamp turns, the goose will dive for crumbs on "
                "Tor's plate.";
+    case KETTLE_CRAB:
+        return "Use a curl of gold paper for the handle. Fold out the six legs so Tor can count "
+               "them in the lamplight.";
     case LOCKET_OWL:
         return "Cut two round eyes in the paper. The owl can watch over Tor when the room goes "
                "dark.";
@@ -152,12 +160,13 @@ void guidePanel(Game *g) {
                                                            : "Return";
     label(306, 412, 0, CREAM, "A   %s     B   Back", action);
     for (int n = window ? IVI_PAGES : 0; n < KINDS; n++) {
-        int x = 37 + (window ? n - IVI_PAGES : n) * 33;
-        rect(x, 416, 31, 37, INK, 222);
+        int gap = window ? 33 : 230 / (KINDS - 1);
+        int x = 37 + (window ? n - IVI_PAGES : n) * gap;
+        rect(x, 416, gap - 2, 37, INK, 222);
         if (n == i)
-            rect(x, 416, 31, 3, GOLD, 255);
+            rect(x, 416, gap - 2, 3, GOLD, 255);
         bool ink = sketched(&g->p, n);
-        icon(x + 3, 422, 25, ink ? I_CHECK : I_PAW, ink ? TEAL : MUTED);
+        icon(x + (gap - 26) / 2, 422, 25, ink ? I_CHECK : I_PAW, ink ? TEAL : MUTED);
     }
 }
 void sketchView(const Game *g) {
@@ -166,8 +175,8 @@ void sketchView(const Game *g) {
     const Save *p = &g->p;
     float dx = a->at.x - p->x, dz = a->at.z - p->z;
     float d = dist(dx, dz);
-    float height[KINDS] = {.42f, .58f, .96f, .10f, .659f, .526f, .979f};
-    float width[KINDS] = {1.89f, 2.28f, 3.487f, 2.781f, 2.64f, 2.49f, 3.41f};
+    float height[KINDS] = {.42f, .58f, .96f, .10f, .659f, .526f, .979f, .44f};
+    float width[KINDS] = {1.89f, 2.28f, 3.487f, 2.781f, 2.64f, 2.49f, 3.41f, 2.42f};
     int k = homeOf(&g->wild, n)->kind;
     float r = fmaxf(.98f, fminf(d, width[k]));
     eye.x = a->at.x - dx * r / d;

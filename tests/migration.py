@@ -278,6 +278,16 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
               current[:92] + pack('<II', 0x60001, 0), # use omission for the default
               current[:92] + pack('<II', 0x60006, 1), # no plan
+              current[:92] + pack('<II', 0x6000f, 255), # lamp before the feast
+              current[:92] + pack('<II', 0x20005, 1), # mug marks before finding the boat
+              current[:92] + pack('<II', 111, 24), # tracking the hidden coast page
+              current[:92] + pack('<II', 0x70001, 256), # paper window before sketch
+              current[:92] + pack('<II', 233, 8), # not a legacy sketch code
+              current[:92] + pack('<II', 0x10013, 33), # Della before the mugs
+              current[:92] + pack('<II', 0x10014, 33), # Tarn without Bess
+              current[:92] + pack('<4I', 0x20005, 3, 0x30001, 4), # call without drawing
+              current[:92] + pack('<6I', 0x20005, 7, 0x30001, 4, 0x70001, 1), # before kiln
+              current[:92] + pack('<6I', 0x20005, 71, 0x30001, 516, 0x70001, 1), # still three to trade
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x60040, 1), # the v1 traveler, without the deed
               current[:92] + pack('<II', 0x10004, 33), # Orrin before the last page
@@ -330,17 +340,20 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20002,128),
                       current[:92]+pack('<II',0x20003,7),
                       current[:92]+pack('<II',0x20004,3),
-                      current[:92]+pack('<II',0x20005,1),
+                      current[:92]+pack('<II',0x20005,128),
+                      current[:92]+pack('<II',0x20006,1),
+                      current[:92]+pack('<II',0x70001,2),
+                      current[:92]+pack('<II',0x70002,1),
                       current[:92]+pack('<II',0x60001,15), # future socket
                       current[:92]+pack('<II',0x60008,769), # later orientation
-                      current[:92]+pack('<II',0x6000f,255), # stored unknown gift
+                      current[:92]+pack('<II',0x60010,255), # stored unknown gift
                       current[:92]+pack('<II',0x60040,32), # a sixth story
                       current[:92]+pack('<II',0x50001,4),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
                       current[:92]+pack('<II',0x40005,0x7ff58001),
                       current[:92]+pack('<II',0x40010,6),
-                      current[:92]+pack('<II',111,24),
+                      current[:92]+pack('<II',111,25),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
                       current[:92]+pack('<II',65536+512,1), # unknown speaker
@@ -605,3 +618,11 @@ for fields in (
         bank.write_bytes(bad)
         run(directory,"reject")
         assert bank.read_bytes()==bad and not (Path(directory)/"dawn-0-1.save").exists()
+
+# A real 0.59 walk, a red flag on clear land and a save at the future kiln.
+with TemporaryDirectory() as directory:
+    bank = Path(directory)/"dawn-0-0.save"
+    seed = bytes.fromhex(Path("tests/fixtures/kiln-059.hex").read_text())
+    assert signed(seed[:-4]) == seed and unpack_from("<5I",seed) == (0x4e574144,29,0,8,0)
+    bank.write_bytes(seed)
+    run(directory, "old_kiln")

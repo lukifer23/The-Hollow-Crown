@@ -49,7 +49,7 @@ static bool validFlags(const Save *p) {
     return true;
 }
 bool valid(const Save *p) {
-    if (!validFlags(p) || !validLayout(p))
+    if (!validFlags(p) || !validLayout(p) || !validPottery(p))
         return false;
     if (p->shore & ~REACH_SIGHTS)
         return false;
@@ -131,12 +131,14 @@ enum {
     WIRE = 0x20002,
     TERN_RUN = 0x20003,
     TEA_PAIR = 0x20004,
+    BORROWERS = 0x20005,
     REACH_RECORD = 0x30001,
     FLAG_BASE = 0x40001,
     FLAG_ACTIVE = 0x40010,
     NEW_SEAM = 0x50001,
     ROOM_BASE = 0x60000,
     BEDTIME_RECORD = 0x60040,
+    SALT_SKETCH = 0x70001,
     EXTRA_PATCHES = (1u << (PATCHES - 16)) - 1
 };
 typedef struct {
@@ -168,7 +170,7 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 14 + 2 * (MAP_FLAGS + FURNITURE_IDS),
+    MAX_DATA = DATA PROGRESS(PAIR) + 2 * CONTACTS + 18 + 2 * (MAP_FLAGS + FURNITURE_IDS),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -270,6 +272,16 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag == SALT_SKETCH) {
+                if (value & ~0x101u)
+                    return -2;
+                if (!(value & 1) || (r->p.nightlight && value & 256))
+                    return -1;
+                r->p.hillside |= 8;
+                if (value & 256)
+                    r->p.nightlight = 8;
+                continue;
+            }
             if (tag == BEDTIME_RECORD) {
                 if (value & ~BEDTIME_BITS)
                     return -2;
@@ -319,6 +331,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.shore = value;
                 continue;
             }
+            if (tag == BORROWERS) {
+                if (value & ~POT_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.borrowers = value;
+                continue;
+            }
             if (tag == TEA_PAIR) {
                 if (value > CUP_STARS)
                     return -2;
@@ -363,6 +383,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         }
         if (slot != 3 && futureField(version, tag, value))
             return -2;
+        if (slot != 3 && ((tag == 233 && value > 7) || (tag == 234 && value > 4)))
+            return -1;
         if (slot != 3 && tag >= 215 && tag <= 217 && value > 65535)
             return -1;
         if (slot == 3) {
@@ -500,6 +522,8 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         // Keep the first 16 voices byte-compatible. A separate record
         // past the flag domain lets older readers protect new voices.
         Save base = val->p;
+        base.hillside &= 7;
+        base.nightlight &= 7;
         base.nightTales &= 65535;
         base.dawnTales &= 65535;
         base.bySun &= 65535;
@@ -533,6 +557,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, TEA_PAIR);
             put(&b, val->p.teaSet);
         }
+        if (val->p.borrowers) {
+            put(&b, BORROWERS);
+            put(&b, val->p.borrowers);
+        }
         if (val->p.shore || onNewGround(&val->p)) {
             put(&b, REACH_RECORD);
             put(&b, val->p.shore);
@@ -562,6 +590,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.room.read) {
             put(&b, BEDTIME_RECORD);
             put(&b, val->p.room.read);
+        }
+        if (val->p.hillside & 8) {
+            put(&b, SALT_SKETCH);
+            put(&b, 1u | (val->p.nightlight == 8 ? 256u : 0u));
         }
     }
     put(&b, crc(&b));

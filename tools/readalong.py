@@ -57,6 +57,12 @@ RESTS = {"homestead": {
     "willReplace": 2, "chairTale": 6, "turnPage": 6,
     "nailStart": 5, "nailMiddle": 5, "nailHoliday": 6, "nextYear": 6, "pieEnd": 6,
     "mothNews": 6, "grandad": 6, "longEnding": 6
+}, "kettle": {
+    "byTheBells": 4, "cupboard": 5, "houseWithLegs": 5, "saltHint": 4,
+    "goldSeam": 3, "borrowers": 5, "emptyShelves": 4, "wrongFoot": 2,
+    "clay": 2, "wetGlaze": 2, "fired": 4, "newTenant": 3, "tooBig": 3,
+    "goldenCoat": 3, "littleCup": 3, "potSupper": 3, "crumbs": 4,
+    "lanternPot": 4, "watchman": 4
 }, "naturalist": {
     "gannet": 4, "meridian": 4, "blueRail": 4, "gooseBook": 6, "ibexBook": 6,
     "owlBook": 6, "pearTree": 6, "crumbs": 5, "paperGoose": 5, "paperOwl": 5,

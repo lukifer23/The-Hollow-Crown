@@ -239,6 +239,7 @@ void updateCamera(Game *g, bool snap) {
     c = cosf(oblique);
     float dx = -s + shoulder * c, dz = -c - shoulder * s;
     float target = 0, bottom = baseY - .98f;
+    float horizon = -INFINITY;
     for (int i = 1; i <= 27; i++) {
         float d = wanted * i / 27;
         float x = p->x + dx * d, z = p->z + dz * d;
@@ -247,9 +248,17 @@ void updateCamera(Game *g, bool snap) {
             (!outside(p->area) && p->area != TRAINING &&
              y > (places[p->area].underground ? 7.7f : 4.82f)))
             break;
-        // Keep the camera on the visible side of any tall change in grade.
         if (h > focus + slope * d + .15f)
             break;
+        // Test the actual lens (including the lift above sloping ground)
+        // against the steepest ray from the cloak to a nearer ridge. A
+        // rising hillside behind the camera can support the full boom.
+        if (p->area == FIELD) {
+            float cloak = focus - .94f;
+            if (y - cloak < horizon * d)
+                break;
+            horizon = fmaxf(horizon, (h + .45f - cloak) / d);
+        }
         target = d;
     }
     if (!snap && target > view->arm)

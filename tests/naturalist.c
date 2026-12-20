@@ -15,7 +15,10 @@ static void study(int k, const char *wild, const char *drawing, const char *book
                   const char *answer) {
     page(k);
     assert(!sketched(&g.p, k));
-    mark(k==BARLEY_GOOSE?"gannet":k==LOCKET_OWL?"blueRail":"meridian");
+    mark(k == BARLEY_GOOSE  ? "gannet"
+         : k == LOCKET_OWL  ? "blueRail"
+         : k == KETTLE_CRAB ? "byTheBells"
+                            : "meridian");
     press(A);
     assert(g.page == PLAY && fieldPin(&g) == k && g.p.tracked == Q_BELL);
     seek(WILD_TARGET, NULL);
@@ -44,13 +47,15 @@ static void study(int k, const char *wild, const char *drawing, const char *book
     assert(heard == 1 && g.p.tracked == Q_BELL);
 }
 static void hang(int k, const char *name) {
+    int tracked = g.p.tracked;
+    int expected = g.p.crafting + (g.p.nightlight ? 0 : 5);
     page(k);
     press(Y);
-    assert(goal(&g)->site == HEALER && g.p.tracked == Q_BELL);
+    assert(goal(&g)->site == HEALER && g.p.tracked == tracked);
     seek(HEALER, NULL);
     press(A);
     assert(g.page == TALK && g.dialog == HEALER);
-    mark(k==BARLEY_GOOSE?"pearTree":"crumbs");
+    mark(k == BARLEY_GOOSE ? "pearTree" : "crumbs");
     press(Y);
     assert(g.page == FIELD_GUIDE && g.wild.binding);
     int old = g.p.nightlight;
@@ -63,11 +68,28 @@ static void hang(int k, const char *name) {
     mark(name);
     press(A);
     assert(g.page == TALK && lampKind(&g.p) == k);
-    mark(k==BARLEY_GOOSE?"supper":"watchman");
+    mark(k == BARLEY_GOOSE ? "supper" : "watchman");
     press(A);
-    assert(g.page == PLAY && g.p.crafting == 5);
+    assert(g.page == PLAY && g.p.crafting == expected);
     resumeTrip();
-    assert(lampKind(&g.p) == k && g.p.crafting == 5);
+    assert(lampKind(&g.p) == k && g.p.crafting == expected);
+}
+void kettleWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    study(KETTLE_CRAB, "kettleBank", "shellEyes", "cupboard", "twoTaps");
+    assert(g.p.hillside == 8 && !g.p.nightlight && g.p.xp == 8);
+    resumeTrip();
+    borrowersWalk(false);
+    hang(KETTLE_CRAB, "lanternPot");
+    assert(g.p.hillside == 8 && g.p.nightlight == 8 && g.p.xp == 56 && g.p.crafting == 13 &&
+           valid(&g.p));
+    go(-5.82f, 6.58f);
+    pauseSteps(133);
+    look(-8, 13.12f, -.05f);
+    mark("teaspoon");
+    pauseSteps(78);
 }
 void natureWalk(void) {
     init(&g);
@@ -212,8 +234,8 @@ static void roamChecks(void) {
 }
 
 static void nightlights(void) {
-    for (int mask = 0; mask < 8; mask++)
-        for (int light = 0; light < 8; light++) {
+    for (int mask = 0; mask < 16; mask++)
+        for (int light = 0; light < 16; light++) {
             Game t = {.p = {.hp = 100, .x = 0, .z = -12, .hillside = mask, .nightlight = light}};
             bool allow = light == 0 || ((light & mask) && !(light & (light - 1)));
             assert(valid(&t.p) == allow);
@@ -256,7 +278,7 @@ static void nightlights(void) {
         interact(&t, HEALER);
         assert(t.p.xp == 47 && t.p.crafting == 5 && !strcmp(t.msg, lampStory(k)));
     }
-    puts("PASS all 64 hillside and window states, either reward order and repeat visits");
+    puts("PASS all 256 hillside and window states, either reward order and repeat visits");
 }
 
 static void oldFieldGuide(void) {

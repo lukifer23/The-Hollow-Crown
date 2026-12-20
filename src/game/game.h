@@ -80,7 +80,7 @@ enum {
     CONTENTS,
     RECAP,
     CABLE,
-    ARRANGE, READING
+    ARRANGE, READING, POTTERY
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -109,6 +109,7 @@ enum {
     Q_TABLE = 21,
     Q_CABLE = 22,
     Q_TERN = 23,
+    Q_POTS = 24,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -151,6 +152,7 @@ enum {
     GOOSE_CALL,
     OWL_CALL,
     IBEX_CALL,
+    KETTLE_CALL,
     SHEPHERD_CALL
 };
 // These IDs are part of the persistent world format.
@@ -391,6 +393,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "fold.h"
 #include "cable.h"
 #include "tern.h"
+#include "pottery.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -474,6 +477,7 @@ typedef struct {
     SchoolView school;
     Locomotion gait;
     FlightPath tern;
+    Pottery clay;
     Neighbor folk[RESIDENTS];
     int boat, crossing;
     Point passage;
@@ -536,6 +540,13 @@ typedef struct {
     int slotState[3], slotLevel[3], slotArea[3];
     char msg[160];
 } Game;
+
+void inspectPots(Game *g);
+void potInput(Game *g, unsigned buttons);
+const char *potHint(const Game *g);
+int nextBorrower(const Save *p);
+const char *potName(int i);
+const char *glazeName(int index);
 // Personal routes occupy a range beyond the discovery and wildlife pins.
 enum { PERSONAL = -2048, HOME_BELL = MAP_FLAGS };
 static inline int flagIndex(const Game *g) {

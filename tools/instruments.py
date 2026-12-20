@@ -179,6 +179,18 @@ def hillside():
         a=tau*(863*t+26*t*t+.057*sin(43*t))
         return (.73*sin(a)+.31*sin(a*1.994)+.15*sin(a*2.016)+.111*noise())*sin(pi*t/.694)**2
     bake("ibex",.694,horn,attack=.06)
+    # Two off-centre taps on pottery and a hollow note from the chamber.
+    def pots(t):
+        out=0
+        for delay,base,level in ((0,891,.82),(.133,1123,.74),(.303,403,.39)):
+            u=t-delay
+            if u<=0: continue
+            a=tau*base*u
+            strike=(sin(a)+.37*sin(1.466*a)+.21*sin(2.17*a))
+            out+=level*(.23*noise()*exp(-141*u)
+                        +strike*(1-exp(-402*u))*exp(-(18 if delay<.3 else 9)*u))
+        return out
+    bake("pots",.746,pots,attack=.004)
 
 
 def emit():

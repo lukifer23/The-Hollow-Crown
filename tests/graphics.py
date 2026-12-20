@@ -512,7 +512,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
-                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "walkHome",
+                "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
                 "allCabinets","study","letterHome","paperEnding"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
@@ -773,3 +773,24 @@ for name in ("study","allCabinets"):
     assert pixels_in(case[name],(0,79,617,412),lambda r,g,b:r>199 and 87<g<194 and b<85)<6300
 assert pixels_in(case["letterHome"],(213,66,435,297),glassWing)>610
 print("PASS ten glass moth views, sleeping companions, moving pages, two endings and a clear view home")
+
+# Watching the exchanges caught a hidden middle crab, an early spare and
+# an animation that only moved on button presses. Use the real production
+# camera and both persisted choices from the two coast visits.
+kiln = capture(("borrowers","newTenant","newShell","goldenCoat","potSupper","shellEyes",
+                "cupboard","lighter"), width=480, route="build/kettle.txt",
+               index="build/kettle-points.txt",verify=True, metrics=lambda f:check_stream(f,7))
+honey = lambda r,g,b:r>184 and b<121 and g>116
+for k in ("borrowers","newTenant","goldenCoat"):
+    for x in (150,293,428):
+        assert pixels_in(kiln[k],(x-32,148,x+37,258),lambda r,g,b:max(r,g,b)<72)>315,(k,x)
+spare=(482,161,601,274)
+assert pixels_in(kiln["borrowers"],spare,honey)<190
+assert pixels_in(kiln["newTenant"],spare,honey)>1200
+assert pixels_in(kiln["potSupper"],(349,17,491,123),honey)>2540
+assert pixels_in(ImageChops.difference(kiln["newShell"],kiln["goldenCoat"]),
+                 (369,72,586,271),lambda r,g,b:max(r,g,b)>53)>8200
+assert pixels_in(case["allTwentyFive"],(36,315,493,353),amber)>260
+assert pixels_in(case["nightBorrower"],(230,90,392,277),lambda r,g,b:b>105 and r>117 and g<88)>1500
+assert pixels_in(case["fiveSuns"],(44,330,593,426),cream)>1300
+print("PASS three crabs, no early spare, moving shell, mast lamp, fort glass, 25 stories and plum glaze at home")

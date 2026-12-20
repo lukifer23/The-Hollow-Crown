@@ -180,22 +180,26 @@ void approach(int expected, float remaining, const char *frame) {
         }
         int species=fieldPin(&g);
         if(species<0) species=unseenKind(&g.p);
+        if (expected == CRAB_TARGET)
+            species = KETTLE_CRAB;
         if(expected==-8 || expected==-9) {
             const Enemy *e=g.enemy+(expected==-8?CACHE_STONE:WOOD_MOTH);
             if(dist(g.p.x-e->x,g.p.z-e->z)<6.25f && clear(g.p.area,g.p.x,g.p.z,e->x,e->z)) return;
         }
         if ((expected >= 0 && g.target == expected) ||
-            (expected == -3 && g.target>=HERB1 && g.target<=HERB4 && !(g.p.picked&(1<<(g.target-HERB1)))) ||
-            (expected == -10 && g.target==nextApple(&g.p)) ||
+            (expected == -3 && g.target >= HERB1 && g.target <= HERB4 &&
+             !(g.p.picked & (1 << (g.target - HERB1)))) ||
+            (expected == -10 && g.target == nextApple(&g.p)) ||
             (expected == HART_TARGET && !followsLane(&g.p) &&
-             nearbyPlace(&g)==garlandMark(&g.p)) ||
-            (expected == LINE_TARGET && nearbyPlace(&g)==lineLead(&g.p)) ||
-            (expected == CLASS_TARGET && nearbyPlace(&g)==classLead(&g.p)) ||
-            (expected == ROAD_TARGET && nearbyPlace(&g)==roadLead(&g.p)) ||
+             nearbyPlace(&g) == garlandMark(&g.p)) ||
+            (expected == POT_TARGET && nearbyPlace(&g) == potteryLead(&g.p)) ||
+            (expected == LINE_TARGET && nearbyPlace(&g) == lineLead(&g.p)) ||
+            (expected == CLASS_TARGET && nearbyPlace(&g) == classLead(&g.p)) ||
+            (expected == ROAD_TARGET && nearbyPlace(&g) == roadLead(&g.p)) ||
             (expected == SIGNAL_TARGET && onDisk(&g.p)) ||
             (expected == PETAL_TARGET && onLily(&g.p) == nextLily(&g.p)) ||
-            (expected == WILD_TARGET && g.wild.subject>=0 &&
-             homeOf(&g.wild,g.wild.subject)->kind==species)) {
+            ((expected == WILD_TARGET || expected == CRAB_TARGET) && g.wild.subject >= 0 &&
+             homeOf(&g.wild, g.wild.subject)->kind == species)) {
             if (frame)
                 mark(frame);
             return;

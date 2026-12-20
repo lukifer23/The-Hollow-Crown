@@ -27,6 +27,12 @@ const AnimalKind kinds[] = {
                     "Those horns are hollow. Wind makes each pair sing in a different key. Listen "
                     "for the high note of a kid behind its mother.",
                     FIELD, 4, .385f, 5.32f, 5.6f},
+    [KETTLE_CRAB] = {"Kettle crab",
+                     "Look beside the bells on the Stitch, the narrow path across the salt pools. "
+                     "Walk softly and listen for a clinking lid.",
+                     "They trade pots as they grow. One empty pot can set a whole beach moving. "
+                     "Tap the lid twice and one might answer.",
+                     FIELD, 8, .42f, 3.53f, 4.03f},
     [SKIMMER] = {"River kite", "The western bank of Bellwater, close to the timber bridge.",
                  "A kite can stop in midair. When the waterwheel turns backwards, so does the "
                  "little fish snatcher. Nobody knows why.",
@@ -130,6 +136,12 @@ static void choose(Game *g, int n, bool flee) {
                     }
                 }
                 score -= (to.z - h->den.z) * weatherAt(&g->p).cloud;
+            } else if (h->kind == KETTLE_CRAB) {
+                // The damp rim has food. In rain the animals climb out
+                // as the brine washes in. Avoid steep bends at the bank.
+                float wet = weatherAt(&g->p).cloud;
+                float y = ground(to.x, to.z);
+                score -= .81f * fabsf(y - (BRINE_LEVEL + .9f + wet * 1.8f));
             } else if (h->kind == FLINT_IBEX) {
                 float rise = ground(to.x, to.z) - ground(a->at.x, a->at.z);
                 score += clamp(rise, -.48f, .48f) * (localMinute(&g->p) < 720 ? 1.42f : -.61f);
@@ -166,6 +178,14 @@ static void wander(Game *g, int n, bool alarm, float d) {
         float eat = (!answering && a->pause > 29 && a->pause < 142 && !a->flee) ? 1 : 0;
         a->forage += clamp(eat - a->forage, -.078f, .035f);
     }
+    if (h->kind == KETTLE_CRAB) {
+        float shy = !answering && (a->flee > 18 || d < 1.46f);
+        a->forage += clamp(shy - a->forage, -.049f, .12f);
+        if (answering && a->pause > 0) {
+            float look = atan2f(g->p.x - a->at.x, g->p.z - a->at.z);
+            a->face += clamp(remainderf(look - a->face, 2 * PI), -.14f, .14f);
+        }
+    }
     if (bird)
         a->lift += clamp((a->flee ? 2.95f : 1.26f) - a->lift, -.038f, .083f);
     a->pace *= .82f;
@@ -179,11 +199,29 @@ static void wander(Game *g, int n, bool alarm, float d) {
     if (length > .07f) {
         float speed = kind->speed * (a->flee ? 1 : bird ? .65f : .276f);
         float fraction = fminf(speed * DT / length, 1);
+        bool crab = h->kind == KETTLE_CRAB;
+        float side = 1;
+        if (crab) {
+            float turn = remainderf(atan2f(dx, dz) - PI * .5f - a->face, 2 * PI);
+            if (fabsf(turn) > PI * .5f) {
+                side = -1;
+                turn -= copysignf(PI, turn);
+            }
+            a->face = remainderf(a->face + clamp(turn, -.159f, .159f), 2 * PI);
+            if (fabsf(turn) > .38f)
+                return;
+        }
         Point next = {a->at.x + dx * fraction, a->at.z + dz * fraction};
         if (!solid(h->area, next.x, next.z, kind->radius) &&
             !occupied(g, h->area, next.x, next.z, kind->radius) &&
             freeOfFlock(&g->wild, next, n, kind->radius)) {
             a->at = next;
+            if (crab) {
+                a->phase =
+                    remainderf(a->phase + side * fraction * length * PI / (.31f * h->size), 2 * PI);
+                a->pace += .18f;
+                return;
+            }
             a->phase = fmodf(a->phase + fraction * length * (h->kind == WIND_FAWN ? 2.91f : 5.38f),
                              2 * PI);
             a->face = remainderf(
@@ -261,6 +299,10 @@ void studyWildlife(Game *g, Cmd c) {
             g->pin = 0;
             note(g, kinds[h->kind].name);
         }
+        if (h->kind == KETTLE_CRAB) {
+            float ring = (w->call == KETTLE_CRAB && w->chorus > 136 && w->chorus < 190 && d < 19);
+            a->flight += clamp(ring - a->flight, -.09f, .14f);
+        }
         if (drawing && w->subject == i) {
             a->forage = fmaxf(a->forage - .055f, 0);
             a->pace *= .78f;
@@ -290,9 +332,10 @@ void studyWildlife(Game *g, Cmd c) {
         w->range = heard;
         g->sound = GOOSE_CALL + voice - IVI_PAGES;
         if (response)
-            note(g, voice == BARLEY_GOOSE ? "The family calls back!"
-                    : voice == LOCKET_OWL ? "A voice from the tree!"
-                                          : "A whistle from the rocks!");
+            note(g, voice == BARLEY_GOOSE  ? "The family calls back!"
+                    : voice == KETTLE_CRAB ? "Two taps among the pots!"
+                    : voice == LOCKET_OWL  ? "A voice from the tree!"
+                                           : "A whistle from the rocks!");
     } else if (response && voice < 0)
         note(g, "Only the wind answers");
     if (w->subject != target || g->moving || g->y || !(c.held & L))
@@ -313,6 +356,8 @@ void studyWildlife(Game *g, Cmd c) {
             p->hillside |= k->stamp;
         if (fieldPin(g) == species)
             g->pin = 0;
+        if (species == KETTLE_CRAB)
+            suggestQuest(g, Q_POTS);
 
         gainExperience(p, 8);
         train(g, EXPLORING, 6);

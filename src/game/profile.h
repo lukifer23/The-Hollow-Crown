@@ -134,8 +134,8 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(230, works, 1023)        \
     F(231, skiff, 971)          \
     F(232, fleet, 65535)       \
-    F(233, hillside, 7)        \
-    F(234, nightlight, 4)      \
+    F(233, hillside, 15)        \
+    F(234, nightlight, 8)      \
     F(235, lark, 4095)         \
     F(236, garland, 7)         \
     F(237, hoof, 16383)        \
@@ -160,7 +160,7 @@ typedef struct {
     float x, z, yaw;
     PROGRESS(DECLARE_TAG)
     uint32_t conversations[CONTACTS];
-    int breakfast, line, lamps, teaSet;
+    int breakfast, line, lamps, teaSet, borrowers;
     Layout room;
     unsigned shore;
     MapFlag flagsOnMap[MAP_FLAGS];

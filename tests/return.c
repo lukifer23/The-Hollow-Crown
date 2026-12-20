@@ -194,6 +194,8 @@ void beforeGuide(bool after) {
     press(X);
     assert(g.page==FIELD_GUIDE);
     press(LEFT);
+    assert(g.row == KETTLE_CRAB && !sketched(&g.p, g.row));
+    press(LEFT);
     assert(g.row==FLINT_IBEX && !sketched(&g.p,g.row));
     press(B);
     press(B);

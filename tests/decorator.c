@@ -287,7 +287,7 @@ void decoratorReturn(void) {
     assert(placedAt(p, BRASS_WORK) == LEFT_LEDGE && placedAt(p, SALT_LIGHT) == RIGHT_LEDGE &&
            placedAt(p, LOFT_CUPS) == EAST_GLASS);
     assert(!p->honey && !p->storedHoney && !p->glass && !p->storedGlass && p->herbs == 2 &&
-           p->crafting == 27);
+           p->crafting == 35);
     look(0, 4, -.173f);
     pauseSteps(18);
     mark("doorframe");
@@ -337,6 +337,10 @@ void decoratorReturn(void) {
     selectItem(WRITING_DESK);
     placeItem(WRITING_DESK);
     mark("newDesk");
+    spot(SILL_LAST);
+    selectItem(POT_LAMP);
+    placeItem(POT_LAMP);
+    mark("nightBorrower");
     spot(SILL_FIRST + 1);
     selectItem(BEE_CANDLE);
     placeItem(BEE_CANDLE);
@@ -353,7 +357,8 @@ void decoratorReturn(void) {
     placeItem(OCHRE_JUG);
     closeRoom();
     resumeTrip();
-    assert(g.page == PLAY && valid(p) && p->crafting == 31 && !p->glass && !p->honey && !p->herbs);
+    assert(g.page == PLAY && valid(p) && p->crafting == 39 && placedAt(p, POT_LAMP) == SILL_LAST &&
+           !p->glass && !p->honey && !p->herbs);
     go(0, .621f);
     viewSwitch();
     look(.07f, -5, .01f);
@@ -382,9 +387,9 @@ void decoratorReturn(void) {
     }
     press(B);
     resumeTrip();
-    assert(p->room.read == BEDTIME_BITS && g.page == PLAY && valid(p) && p->xp == 1355 &&
-           p->gold == 146);
-    puts("PASS all 24 stories, returned from Saltwake, 4 recipes, 5 tales and 11 placed keepsakes "
+    assert(p->room.read == BEDTIME_BITS && g.page == PLAY && valid(p) && p->xp == 1399 &&
+           p->gold == 146 && placedAt(p, POT_LAMP) == SILL_LAST);
+    puts("PASS all 25 stories, returned from Saltwake, 4 recipes, 5 tales and 12 placed keepsakes "
          "on one profile");
 }
 

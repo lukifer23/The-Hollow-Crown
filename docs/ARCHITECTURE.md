@@ -354,3 +354,18 @@ The controller's room editor and the seated reader pause simulation. A piece has
 ## Reusing indoor vertices
 
 Build each static interior once and compare the complete 16-byte vertex through a bounded 4,096-slot lookup. A collision writes a fresh vertex. Preserve triangle order, winding, tint and alpha. Use the raw triangles if reuse would increase memory or a room needs over 65,535 distinct vertices. At most 600,000 input corners across the interiors. One array buffer and one GLES2 element buffer serve the rooms. Rebase vertex attributes per room and draw with 16-bit offsets. Explicitly unbind the element buffer before drawing the horizon from client memory. No index construction during entry or play. The scenery counters include both buffers.
+
+## A House with Legs
+
+A sketch, a visit to the kiln or an explicit look at the tracks at the old boat opens the personal story in slot 24. Older logbooks that already mention the wreck keep their place. The sketch is permanent. A single tap and wet clay are transient. Firing, each accepted exchange and the mast light request separate checkpoints. The spare is derived from the number of exchanges. There is no free-standing quest item to lose. Validate all preceding observations before accepting any paid state. A lamp earned before a deed becomes available when the loom does.
+
+* Format 29 domain 2 entry 5 (`0x20005`) carries the tracks, supper call, glaze, count of exchanges and mast light in bits 0, 1, 2–3, 4–5 and 6 respectively. Furniture 15 uses `0x6000f`.
+* Domain 7 entry 1 (`0x70001`) stores the kettle crab sketch in bit 0 and the matching window in bit 8. The older tags 233 and 234 keep their original range. An unknown critical tag must protect both banks even if an older game can still read one.
+* The tenth salt observation, ID 39, uses the next bit of `0x30001`. Existing coordinates can fall underneath the new kiln. Restore to a nearby landing. Keep an existing personal flag's exact position on paper and use the nearest safe approach for its compass and preview.
+* Reuse the 27 terrain samples on the camera arm. Track the maximum slope from the lower cloak to the nearest safe height above each ridge. Compare with the lens after ground lift. The salt bank can obscure the traveler halfway along the arm, while the slope behind the school supports the lens at its far end.
+
+### Format 29 capacity
+
+The 0.60 x86_64 build uses 656 bytes for a Save and 9,736 for a Game. The encoded base including header and check is 96 bytes. The writer's conservative upper bound adds 152 eight-byte pairs for a total of 1,312. Settings have a separate 84-byte bound. The largest of the two 25-story banks in this run was 848 bytes. The bank limit is 4,096 bytes, leaving room for 348 further pairs beyond the upper bound. The compile-time assertion in `save.c` includes even records that cannot coexist. These figures exclude filesystem allocation overhead.
+
+The journal derives a 32-bit mask (25 stories) at runtime. It never serializes that mask. Replace the whole-mask shifts in replays and use blocks of stable story IDs before adding story 32. The current 20 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.

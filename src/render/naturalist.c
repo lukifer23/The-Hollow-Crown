@@ -61,6 +61,72 @@ static void cragGoat(Rig *r, float t, float phase, float pace, float graze) {
     drawModel(r, &flintIbex);
 }
 
+// The two tripods alternate support. During the first half of the
+// cycle the tip moves backwards by exactly one travelled stride.
+// Turn the body sideways rather than reversing the animation at corners.
+static void potteryHermit(Rig *r, float t, float phase, float pace, float call, float tuck,
+                          Color shell, float fit, V leap) {
+    static const Color lagoon[] = {0xde4e38, 0x67253a, 0xffedc8, 0x208b90, 0xff9755,
+                                   0x203c62, 0xffc450, 0x1e1b38, 0xffffff};
+    paintRig(r, lagoon, COUNT(lagoon));
+    if (shell)
+        pigment(r, CREST, shell);
+    Joint *p = r->pose;
+    const Joint *base = p + BODY;
+    float bob = .024f * pace * fabsf(sinf(phase)), breath = .008f * sinf(t * 2.15f);
+    float shake = call * (.5f + .5f * sinf(t * 27.f));
+    rotateJoint(p + TENDRIL0, base, (V){0, .372f, -.16f}, .044f * sinf(t * 1.88f) + .35f * tuck, 0,
+                .077f * pace * sinf(phase));
+    p[TENDRIL0].pos = addV(p[TENDRIL0].pos, scaleV(base->y, bob + breath - .056f * tuck));
+    // Exchange the pot about its open foot. The shell lifts and settles,
+    // leaving the moving leg roots and eyelids in the ordinary field rig.
+    if (fit != 1 || leap.y > 0) {
+        Joint *j = p + TENDRIL0;
+        V anchor = {0, .348f, -.143f};
+        V foot = transform(j, anchor);
+        j->x = scaleV(j->x, fit);
+        j->z = scaleV(j->z, fit);
+        j->y = scaleV(j->y, fit);
+        j->pos = addV(addV(foot, scaleV(vector(j, anchor), -1)), leap);
+    }
+    rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){-.225f, .84f, -.154f}, 0, 0,
+                .29f * shake + .02f * pace);
+    rotateJoint(p + SKULL, base, (V){0, .284f, .29f}, .12f * tuck - .111f * call,
+                .204f * sinf(t * 1.483f) * (1 - tuck), .083f * sinf(t * 2.7f));
+    p[SKULL].pos =
+        addV(p[SKULL].pos, vector(base, (V){0, breath + bob - .071f * tuck, -.158f * tuck}));
+    p[LIDS] = p[SKULL];
+    float blink = clamp(1 - 13 * fabsf(remainderf(t, 3.96f)), 0, .96f);
+    p[LIDS].pos = addV(p[LIDS].pos, scaleV(p[LIDS].y, .613f * blink));
+    p[LIDS].y = scaleV(p[LIDS].y, 1 - blink);
+    for (int i = 0; i < 2; i++) {
+        float sign = i ? 1 : -1;
+        float wave = .5f + .5f * sinf(t * 3.31f + i * 2.14f);
+        rotateJoint(p + SAIL0 + i, base, (V){.214f * sign, .25f, .163f},
+                    -.344f * tuck - .21f * call - .123f * wave,
+                    sign * (.131f * wave - .592f * tuck), 0);
+        rotateJoint(p + TIP0 + i, p + SAIL0 + i, (V){.411f * sign, .388f, .493f},
+                    .198f - .26f * wave - .311f * shake, 0, 0);
+    }
+    static const int legs[][3] = {{LEG0, LEG3, FAN0}, {LEG1, LEG2, FAN1}};
+    for (int i = 0; i < 2; i++) {
+        float f = phase / PI + i;
+        f -= 2 * floorf(f * .5f);
+        float x = (fabsf(f - 1) - .5f) * .31f * pace;
+        float lift = f > 1 ? .108f * pace * sinf(PI * (f - 1)) : 0;
+        for (int k = 0; k < 3; k++) {
+            int j = legs[i][k];
+            // Shear from a fixed hip so the foot slides beneath the
+            // shell without opening a gap at the leg root.
+            p[j] = *base;
+            V slide = vector(base, (V){x, lift, 0});
+            p[j].pos = addV(p[j].pos, slide);
+            p[j].y = addV(p[j].y, scaleV(slide, -1 / .25f));
+        }
+    }
+    drawModel(r, &kettleCrab);
+}
+
 void valleyAnimal(int kind, V origin, float angle, float t, float phase, float pace, float size,
                   Point grade, float flight, float forage) {
     Rig r;
@@ -75,6 +141,15 @@ void valleyAnimal(int kind, V origin, float angle, float t, float phase, float p
         cornBird(&r, t, phase, pace, forage);
     else if (kind == LOCKET_OWL)
         hollowOwl(&r, t, flight, forage);
+    else if (kind == KETTLE_CRAB)
+        potteryHermit(&r, t, phase, pace, flight, forage, 0, 1, (V){0});
     else
         cragGoat(&r, t, phase, pace, forage);
+}
+
+void suppingCrab(V at, float size, float angle, float t, Color shell, float fit, V leap, float call,
+                 float tuck) {
+    Rig r;
+    rootJoint(r.pose + BODY, at, angle, size);
+    potteryHermit(&r, t, 0, 0, call, tuck, shell, fit, leap);
 }

@@ -197,8 +197,10 @@ static void effect(Mixer *m, const Game *g) {
         break;
     case GOOSE_CALL:
     case OWL_CALL:
-    case IBEX_CALL: {
-        const int calls[] = {S_GOOSE,S_LOCKET,S_IBEX};
+    case IBEX_CALL:
+    case KETTLE_CALL: {
+        const int calls[] = {S_GOOSE, S_LOCKET, S_IBEX, S_POTS};
+        _Static_assert(COUNT(calls) == KINDS - IVI_PAGES, "missing field call");
         float level=g->wild.range ? clamp(1-g->wild.range/29,.08f,.85f) : 1;
         fx(m,calls[id-GOOSE_CALL],(g->wild.range?57:60)+v,level*(id==IBEX_CALL?.123f:.167f));
         break;

@@ -293,8 +293,12 @@ static void help(const Game *g, Point at, Point here, bool dots) {
         } else {
             label(391, 67, 0, GOLD, "%s", area);
             label(391, 97, 0, TEAL, length, d->trial.found ? d->distance : r);
-            if (d->moving < 0)
-                label(391, 132, 0, MUTED, "Up / Down    Choose");
+            if (d->moving < 0) {
+                MapFlag at = g->p.flagsOnMap[k];
+                bool moved = list && saved && (d->proposed.x != at.x || d->proposed.z != at.z);
+                label(391, 132, 0, MUTED, "%s",
+                      moved ? "Nearest safe path" : "Up / Down    Choose");
+            }
         }
         choices(g);
         if (list) {

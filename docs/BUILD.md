@@ -4,7 +4,7 @@ Run these commands in the project root. See the [preview](../README.md#play-the-
 
 When two builds request recordings, `tools/trace.sh` serializes generation with `flock` on Linux. Each recording and its index are prepared under `build/` and individually renamed into place on that filesystem. On systems without `flock` run one producer at a time. Wait for it to finish before reading a recording with its index.
 
-All named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking.
+All named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking. Use `ROUTE=kettle ./build.sh capture` for a trip to the salt pools from a fresh slot. This makes `build/kettle.mp4` with the game's audio, plus reading time while the game is paused. `python3 tools/tour.py --route kettle --out build/kettle` exports the named moments at 640×480.
 
 ```sh
 ./build.sh headless      # build the simulation test runner

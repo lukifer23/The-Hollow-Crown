@@ -300,13 +300,57 @@ static void windFish(float x, float y, float z, bool small) {
         box3(x, y + 1.41f + k * .55f, z + .67f - .035f * k, .39f - .019f * k, .057f, .063f, BRASS);
 }
 
+static V strake(V a, V b, float t) {
+    return (V){a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t};
+}
+
 static void brokenHull(float x, float y, float z, bool small) {
+    // The ferry boat wore a reed goose at the prow. Both carved eyes
+    // still point out to the water, though most of the paint is gone.
+    V bow = {x, y + 4.49f, z - 5.22f};
+    V throat = {x, y + 4.87f, z - 5.027f};
+    V head = {x, y + 5.29f, z - 5.237f};
+    limb(bow, throat, .283f, .159f, 6, FOAM);
+    limb(throat, head, .16f, .171f, 6, LIME);
+    limb((V){x, y + 5.33f, z - 4.986f}, (V){x, y + 5.287f, z - 5.42f}, .169f, .237f, 8, LIME);
+    limb((V){x, y + 5.28f, z - 5.419f}, (V){x, y + 5.157f, z - 5.833f}, .162f, 0, 6, BRASS);
+    if (!small) {
+        limb((V){x - .225f, y + 5.344f, z - 5.299f}, (V){x + .225f, y + 5.344f, z - 5.299f}, .072f,
+             .072f, 7, PITCH);
+        V socket = {x + 1.77f, y + 5.758f, z - .938f};
+        limb(throat, socket, .039f, .033f, 4, TEAK);
+        for (int k = 1; k < 8; k++) {
+            V a = strake(throat, socket, k * .12f), b = strake(throat, socket, k * .12f + .08f);
+            V tip = strake(a, b, .47f);
+            tip.y -= k % 3 ? .53f : .309f;
+            tip.x += .107f;
+            tri(a, b, tip, k % 3 == 0 ? REEF : k % 3 == 1 ? SUNLIT : SURF);
+        }
+    }
     for (int s = -1; s <= 1; s += 2) {
         V a = {x, y + .76f, z - 5}, b = {x + 2.68f * s, y - .61f, z - .71f},
           c = {x + 2.41f * s, y + .34f, z + 4};
         V d = {x, y + 4.6f, z - 5.24f}, e = {x + 2.04f * s, y + 2.43f, z - .93f},
           f = {x + 1.99f * s, y + 2.73f, z + 4.34f};
-        quad(a, b, e, d, s < 0 ? TIDE : TEAK);
+        if (small)
+            quad(a, b, e, d, s < 0 ? TIDE : TEAK);
+        else {
+            const Color paint[] = {DEEP, TIDE, TEAK, BRONZE, TEAK, RUST, BRASS, TIDE, LIME};
+            for (int i = 0; i < COUNT(paint); i++) {
+                float lo = i / 9.f, hi = (i + 1) / 9.f;
+                V u = strake(a, d, hi), v = strake(b, e, hi);
+                quad(strake(a, d, lo), strake(b, e, lo), v, u, paint[i]);
+                if (i >= 2 && i < 7)
+                    limb(u, v, .045f, .031f, 4, i == 6 ? SUNLIT : PITCH);
+            }
+            for (int k = 0; k < 4; k++) {
+                V u = strake(strake(a, d, .152f), strake(b, e, .15f), .11f + .216f * k);
+                V v = strake(strake(a, d, .99f), strake(b, e, .99f), .114f + .217f * k);
+                u.x += s * .09f;
+                v.x += s * .085f;
+                limb(u, v, .117f, .075f, 4, BRONZE);
+            }
+        }
         quad(b, c, f, e, s < 0 ? DEEP : RUST);
         limb(d, e, .19f, .15f, 4, PITCH);
         limb(e, f, .15f, .17f, 4, TEAK);
@@ -317,12 +361,53 @@ static void brokenHull(float x, float y, float z, bool small) {
             limb((V){x + 1.93f * s, y + 2.43f + .09f * k, t},
                  (V){x + 2.89f * s, y - .4f + .21f * k, t}, .16f, .14f, 4, BRONZE);
         }
-        float r = s > 0 ? .21f : .16f;
-        taper(x + 1.83f, y + 2.6f, z + .4f * s, r, r + .023f, .37f, 8, s > 0 ? FOAM : LIME);
-        if (s < 0)
-            taper(x + 1.83f, y + 2.78f, z + .4f * s, .19f, .19f, .04f, 8, BRASS);
+        float r = s > 0 ? .204f : .16f, u = x + 1.809f, v = z + .4f * s;
+        Color glaze = s > 0 ? TIDE : 0xffd498;
+        taper(u, y + 2.601f, v, r * .829f, r, .071f, 8, PITCH);
+        taper(u, y + 2.667f, v, r, r + .026f, .305f, 8, glaze);
+        taper(u, y + 2.97f, v, r + .026f, r + .027f, .019f, 8, s > 0 ? FOAM : SUNLIT);
+        taper(u, y + 2.989f, v, r - .007f, r - .007f, .003f, 8, s > 0 ? 0x543236 : TEAK);
+        for (int j = 0; j < 6; ++j) {
+            float a = j * PI / 6, b = a + PI / 6;
+            limb((V){u, y + 2.817f + .112f * cosf(a), v + s * (r + .029f + .117f * sinf(a))},
+                 (V){u, y + 2.817f + .112f * cosf(b), v + s * (r + .029f + .117f * sinf(b))}, .023f,
+                 .025f, 5, s > 0 ? FOAM : BRASS);
+        }
+        if (s < 0) {
+            V last = {u + .152f, y + 2.653f, v - .051f};
+            for (int k = 1; k <= 5; k++) {
+                V m = {u + .155f + k * .0061f, y + 2.651f + k * .068f,
+                       v + (k % 2 ? .041f : 0) - .035f};
+                limb(last, m, .012f, .011f, 5, 0xbe651a);
+                last = m;
+            }
+        } else {
+            for (int j = 0; j < 2; j++)
+                taper(u, y + 2.74f + .083f * j, v, r + .014f + j * .008f, r + .016f + j * .008f,
+                      .021f, 8, FOAM);
+        }
     }
     box3(x, y + 2.36f, z + 1.35f, 2.19f, .24f, 3.04f, TEAK);
+    if (!small) {
+        // A faded cloth laid each year for the two ferry hands.
+        for (int k = 0; k < 11; k++)
+            box3(x + .77f, y + 2.601f, z - 1.088f + .218f * k, 1.263f, .009f, .108f,
+                 (k == 0 || k == 10) ? BRASS : (k % 3 == 0 ? DEEP : TIDE));
+        for (int k = 0; k < 6; k++) {
+            float u = x + .44f + .222f * k;
+            box3(u, y + 2.61f, z - .97f, .052f, .01f, .032f, FOAM);
+            box3(u, y + 2.61f, z + .97f, .052f, .01f, .032f, FOAM);
+        }
+    }
+    // The old side bench is just wide enough for three little guests.
+    if (!small) {
+        for (int i = 0; i < 4; i++)
+            box3(x + 2.166f + .283f * i, y + 2.48f, z + .84f, .139f, .16f, 2.11f,
+                 i % 2 ? BRONZE : TEAK);
+        for (int s = -1; s <= 1; s += 2)
+            limb((V){x + 2.26f, y + 1.52f, z + .84f + s * 1.79f},
+                 (V){x + 3.085f, y + 2.53f, z + .84f + s * 1.79f}, .126f, .109f, 5, PITCH);
+    }
     limb((V){x, y, z - 3}, (V){x + 1.79f, y + 5.8f, z - .89f}, .23f, .12f, 5, PITCH);
 }
 
@@ -381,6 +466,9 @@ void shoreSite(int n, float y, bool small) {
         break;
     case GULL_BACK:
         seat(x, y, z, small);
+        break;
+    case SHELL_KILN:
+        potHouse(x, y, z, small);
         break;
     case HALF_HULL:
         brokenHull(x, y, z, small);

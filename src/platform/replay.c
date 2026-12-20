@@ -198,6 +198,11 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && completed(&s, Q_LAMP) && following(&s, HARE) &&
                s.tracked == Q_BELL && s.gold == 28 && s.xp == 70 && (s.snow & MET_YARA) && (s.sunhart & MET_AMA) &&
                (s.mill & MET_ORLA) && s.wick && !s.secondFire && !s.herbs;
+    if (!strcmp(name, "kettle"))
+        return s.area == FIELD && s.hillside == 8 && s.nightlight == 8 && s.xp == 56 &&
+               s.crafting == 13 && !s.sketches && !s.softStep && s.tracked == Q_POTS &&
+               s.borrowers == p->borrowers && (s.borrowers & HULL_LIT) && potGlaze(&s) == 2 &&
+               valid(&s);
     if (!strcmp(name, "naturalist"))
         return s.area==FIELD && s.hillside==7 && s.nightlight==2 && s.xp==36 && s.crafting==5 && !s.sketches && !s.softStep && s.tracked==Q_BELL;
     if (!strcmp(name, "line"))
@@ -208,16 +213,17 @@ bool verifyRun(const Game *g, const char *name) {
                s.xp == 83 && !s.gold && s.breakfast == TABLE_DUCK && s.tracked == Q_TABLE &&
                p->breakfast == s.breakfast && !memcmp(s.conversations,p->conversations,sizeof s.conversations);
     if (!strcmp(name, "odyssey"))
-        return s.area == HOME && s.xp == 1355 && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
+        return s.area == HOME && s.xp == 1399 && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
                metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 146 &&
-               s.skyInk == 2 && s.room.read == BEDTIME_BITS && s.crafting == 31 && knowsMoth(&s) &&
+               s.skyInk == 2 && s.room.read == BEDTIME_BITS && s.crafting == 39 && knowsMoth(&s) &&
                placedAt(&s, TIDE_SHIP) == SILL_FIRST + 2 &&
                placedAt(&s, WRITING_DESK) == BAY_FIRST + 2 &&
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_TERN && s.garland == FAMILY_RING && (s.fold & WOOL_GIFT) &&
-               finishedStories(&s) == ((1u << QUEST_COUNT) - 1) &&
+               s.tracked == Q_POTS && s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
+               placedAt(&s, POT_LAMP) == SILL_LAST && s.garland == FAMILY_RING &&
+               (s.fold & WOOL_GIFT) && finishedStories(&s) == ((1u << QUEST_COUNT) - 1) &&
                finishedStories(p) == finishedStories(&s) && (s.ledger & KEYSTONE) && s.firstFire &&
                s.secondFire && s.woven && s.softStep && s.signals == KINGFISHER &&
                (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);

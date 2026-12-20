@@ -1,6 +1,16 @@
 #pragma once
 
-enum { MEADOW_HARE, FOLD_LAMB, WIND_FAWN, SKIMMER, BARLEY_GOOSE, LOCKET_OWL, FLINT_IBEX, KINDS };
+enum {
+    MEADOW_HARE,
+    FOLD_LAMB,
+    WIND_FAWN,
+    SKIMMER,
+    BARLEY_GOOSE,
+    LOCKET_OWL,
+    FLINT_IBEX,
+    KETTLE_CRAB,
+    KINDS
+};
 enum { IVI_PAGES = BARLEY_GOOSE };
 enum { FLOCK_SIZE = 14, SKETCH_TIME = 54, WILD_TARGET = -12 };
 typedef struct {

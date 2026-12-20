@@ -353,8 +353,11 @@ void odysseyWalk(void) {
     assert(finishedStories(&g.p) == (1u << Q_TERN) - 1 && g.p.gold == 191 && g.p.xp == 1327);
     ternWalk(true);
     reached(Q_TERN);
-    assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.gold == 191 && g.p.xp == 1355 &&
+    assert(finishedStories(&g.p) == (1u << Q_POTS) - 1 && g.p.gold == 191 && g.p.xp == 1355 &&
            g.p.teaSet == CUP_SUN);
+    borrowersWalk(true);
+    reached(Q_POTS);
+    assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.xp == 1399 && g.p.gold == 191);
     decoratorReturn();
 }
 

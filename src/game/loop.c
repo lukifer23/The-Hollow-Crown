@@ -135,6 +135,10 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == POTTERY) {
+        potInput(g, h);
+        return;
+    }
     if (g->page == PLAYBILL) {
         chooseAct(g, c);
         return;
@@ -208,6 +212,18 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == ALBUM || (g->page == TALK && g->stories.mode)) {
         storyInput(g, h);
+        return;
+    }
+    if (g->page == WAYSIDE && !(h & B) && (h & (X | Y)) &&
+        (g->inspected == HALF_HULL || g->inspected == SHELL_KILN)) {
+        if (h & Y) {
+            inspectPots(g);
+        } else if (potKnown(&g->p) && !(g->p.borrowers & HULL_LIT)) {
+            trackQuest(g, Q_POTS);
+            g->page = PLAY;
+            g->save = 1;
+            note(g, questTitle(Q_POTS));
+        }
         return;
     }
     if (g->page == WAYSIDE && (h & Y) && !(h & B) && lineStation(g->inspected)) {

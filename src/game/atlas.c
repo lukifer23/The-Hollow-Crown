@@ -22,7 +22,11 @@ Point flagPoint(const Save *p, int k) {
     if (k == HOME_BELL)
         return (Point){sites[CHIMES].x, -2};
     MapFlag m = p->flagsOnMap[k];
-    return (Point){m.x, m.z};
+    // A newer cottage or kiln can stand over a saved waypoint. Keep
+    // its original coordinates on paper. Aim for a reachable edge
+    // using the same mounted-width landing as the map preview.
+    Point want = {m.x, m.z}, approach;
+    return flagLanding(want, &approach) ? approach : want;
 }
 
 static int firstFree(const Save *p) {

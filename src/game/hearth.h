@@ -59,6 +59,7 @@ enum {
     LAMP_LOFT = 36,
     WIND_CUP = 37,
     DAYMARK = 38,
+    SHELL_KILN = 39,
     NMARKS
 };
 enum {

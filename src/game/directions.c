@@ -151,6 +151,10 @@ bool flagLanding(Point want, Point *landing) {
         return false;
     Footmap m = maps[FIELD];
     int cx = (int)roundf(want.x * m.scale) - m.x, cz = (int)roundf(want.z * m.scale) - m.z;
+    if (want.x == roundf(want.x) && want.z == roundf(want.z) && mask(m, cx, cz)) {
+        *landing = spot(m, cx, cz);
+        return true;
+    }
     float best = 4.01f, groundHere = ground(want.x, want.z);
     for (int i = -4; i <= 4; i++)
         for (int j = -4; j <= 4; j++) {

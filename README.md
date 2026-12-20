@@ -6,7 +6,23 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.59 · A Room of Your Own**
+**Preview 0.60 · A House with Legs**
+
+That teapot just walked away.
+
+There's a family living in the crockery west of Saltwake. Two of them fit. The third keeps getting its knees wet. You can head straight for the salt pools on your first morning and [follow those little tracks](docs/TRAVELERS_GUIDE.md#a-house-with-legs). Bring your sketchbook. Leave the sword at home.
+
+| A kettle crab in the shallows | Two taps on the old mug |
+|---|---|
+| ![A blue teapot with pincers in the salt reach](docs/shots/shellEyes.png) | ![Three borrowers climb up to the table in the wreck](docs/shots/borrowers.png) |
+
+At the kiln you can turn a pot on the wheel and pick a glaze. Make one roomy enough for Old Bell. Who gets the hand-me-down?
+
+| A new coat of Honey | A place to eat | A little Plum lamp at home |
+|---|---|---|
+| ![Checking the foot, belly and lid against a potter's sketch](docs/shots/wetGlaze.png) | ![The old cup lights the crabs' supper](docs/shots/potSupper.png) | ![A different traveler's lamp in the east case](docs/shots/nightBorrower.png) |
+
+**A Room of Your Own**
 
 Five neighbors bring five chairs to supper. Who's under the table asking for a slice of pie?
 
@@ -60,7 +76,7 @@ A copper wire hangs high above the Bellcut. Someone once trusted it with the pos
 
 Walk south from Brindlewick, past the wedding tree. Look for the windlass, the three blue panes or the singers’ hollow. Press **A** and then **Y** to [try the machinery](docs/TRAVELERS_GUIDE.md#when-the-wire-sang). You can go on your very first morning.
 
-Press **R1** during a conversation to [ask around](docs/TRAVELERS_GUIDE.md#a-place-at-the-table). Eighteen people and creatures have stories to tell. Some answers open up a conversation with someone else.
+Press **R1** during a conversation to [ask around](docs/TRAVELERS_GUIDE.md#a-place-at-the-table). Twenty people and creatures have stories to tell. Some answers open up a conversation with someone else.
 
 **Story so far**
 
@@ -115,11 +131,11 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.59 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.60 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 24 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 25 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Road That Vanished](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
 * [The Forgotten Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
@@ -130,7 +146,7 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/walkPreview.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
-Hearthvale spans 504 m east to west and about 1,010 m north to south at its widest points. There are 39 places to record and 5.21 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 504 m east to west and about 1,010 m north to south at its widest points. There are 40 places to record and 5.21 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. The world, models, music, camera and combat are early work. Co-op, additional regions and human playtesting are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
 
@@ -141,7 +157,7 @@ On the [original Tekko at 480×360](docs/VALIDATION.md#physical-059) the 0.59 la
 ./build.sh check-routes       # Render all controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
 make check-map                # Probe 65,536 routes with riding clearance
-ROUTE=tern ./build.sh capture  # Full walk with sound and pauses to read
+ROUTE=kettle ./build.sh capture  # Full walk with sound and pauses to read
 ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required
 ```

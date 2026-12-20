@@ -268,6 +268,10 @@ void scene(Game *g) {
         yaw = -.139f;
         pitch = .056f + progress * .068f;
     }
+    if (g->page == POTTERY) {
+        portrait = true;
+        potCamera(g);
+    }
     if (g->page == READING) {
         portrait = true;
         readerCamera(g);
@@ -302,6 +306,8 @@ void scene(Game *g) {
         copperLine(g);
         if (eye.z < -365)
             saltAir(g);
+        if (eye.z < -536)
+            firedClay(g);
         if (eye.z < -431)
             ternFlight(g);
         countryLife(g);

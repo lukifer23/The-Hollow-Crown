@@ -1,5 +1,6 @@
 Dawnforge code, characters, world, score and art are original to this project. No sibling source, assets, commercial data, SDK or firmware is distributed. Both local games informed platform decisions. The optional home menu adapter requires the owner’s separate build. Barrelwing has a root MIT license. No blanket license assumed for Lumenwild.
 
+* The kettle crab model, call, three pot glazes, kiln, broken boat, story, mug and furniture are original. The new gameplay images come from the project renderer. `tests/fixtures/kiln-059.hex` came from a disposable 0.59 character who followed a flag to the future kiln.
 * The rail layouts in content/hearthvale.json, post fittings, mounted jump animation and traversal tests are original project work. The Hedges image comes from an uninterrupted replay of the game.
 * Bran, Flax, Midge, the clover pastures, the three bells, the loft and the saddle blanket are original. tools/flock.py and tools/stag.py extend the game’s own lamb and sunhart rigs. The whistle layers the original synthesized bird and spirit samples. The four format 26 fixtures came from isolated routes built from 317dc7f.
 * The reply and wing thread panels use the game's original postcard drawings. The format 25 compatibility records in tests/fixtures were made by the disposable glide, postmark, wedding and odyssey controller routes on 306fd28.

@@ -22,7 +22,8 @@ const char *questTitle(int i) {
         [Q_WORKS] = "The Forgotten Waterworks",  [Q_FLEET] = "Seven Sails for Nell",
         [Q_WINDOW] = "The Eighth Window",        [Q_GARLAND] = "The Twelfth Ring",
         [Q_SHEEP] = "A Hill of Pink Sheep",      [Q_TABLE] = "A Place at the Table",
-        [Q_CABLE] = "When the Wire Sang",        [Q_TERN] = "A Light to Follow"};
+        [Q_CABLE] = "When the Wire Sang",        [Q_TERN] = "A Light to Follow",
+        [Q_POTS] = "A House with Legs"};
     return titles[i];
 }
 
@@ -161,7 +162,7 @@ const char *hintFor(const Game *g, int quest) {
         return classHint(p,quest);
     if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))
         return worksHint(p,quest);
-    if ((quest == Q_TERN || quest == Q_CABLE) && p->area == FIELD)
+    if ((quest == Q_TERN || quest == Q_CABLE || quest == Q_POTS) && p->area == FIELD)
         return chapter(p, quest)->hint;
     if (quest == Q_TABLE && (p->area == FIELD || (p->area == INN && q->site == BLUE_JUG)))
         return chapter(p,quest)->hint;
@@ -444,8 +445,14 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         if (crossing) guideCrossing(p,to);
         return true;
     }
-    if (id == LINE_TARGET && p->area == FIELD) {
-        const Waymark *m = waymarks + lineLead(p);
+    if (id == CRAB_TARGET && p->area == FIELD) {
+        *to = animalTrail(g, KETTLE_CRAB);
+        if (crossing)
+            guideCrossing(p, to);
+        return true;
+    }
+    if ((id == LINE_TARGET || id == POT_TARGET) && p->area == FIELD) {
+        const Waymark *m = waymarks + (id == LINE_TARGET ? lineLead(p) : potteryLead(p));
         *to = (Point){m->x, m->z};
         if (crossing)
             guideCrossing(p, to);

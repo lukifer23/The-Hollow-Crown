@@ -1,5 +1,23 @@
 # A traveler's guide to Avarra
 
+## A House with Legs
+
+Want to spend a day at the beach? You can do this before meeting Orrin. Follow the road south to [Saltwake](#saltwake). Walk west from the houses. Across the salt there's a boat with a goose on the prow and a table set for two.
+
+You can start with a crab, the kiln or the boat. If you found the boat a while ago, have another look at the mugs. Press **A**, then **Y**. At any point, try **Select** and **Y** for a hint.
+
+* **See what's scuttling.** In the journal go right twice to Skills. Press **X** and turn left from the first page to the kettle crab. **A** gives directions. Stand a few steps away on foot, face it and hold **L1**. Try **X** on the finished drawing to hear the call.
+* **Meet the borrowers.** At the boat press **A**, then **Y**. Tap **A** twice on the mug. There's no rush. Look at Old Bell's knees.
+* **Make a house.** Walk southwest to the tall blue chimney. Press **A**, then **Y**. Use **Up / Down** to choose part of the pot, **Left / Right** to change the width and **L1 / R1** to choose Kingfisher, Honey or Plum. **Y** shows the potter's marks. **A** fires a pot that fits. The color is permanent. You can start over with **B** while the clay is still wet. Nobody charges for mistakes.
+* **Pass it on.** At the boat use **A**, then **Y**. Choose a crab with **Left / Right**, offer the pot with **A** and take the empty one. Nobody will move into the wrong house. You can even leave in the middle and come back later.
+* **A light for supper.** Use the last cup to light the table. There's a second lamp in your glaze waiting in the room book at [the cottage](#a-room-of-your-own) whenever you get the key. Look for it under Shelves.
+
+| Sketchbook | Old Bell tries it on | The supper light |
+|---|---|---|
+| ![The last page in Ivi's guide](shots/cupboard.png) | ![Old Bell rocks the lid of a new pot](shots/goldenCoat.png) | ![A light above the old boat](shots/lighter.png) |
+
+**Two other visits.** Ask Bess about the mended mug, then Kit about the names. Ask Bess where the ferry goes. Try that question a second time. Back in Brindlewick, you can take the picture to [Tor's window](#tors-window) even if you haven't finished the pot.
+
 ## A Room of Your Own
 
 After you help Cinder, return to Orrin. He leaves the key in the door of the blue-roofed cottage south of Talla's anvil. Step inside and walk over to the colored threads across from the door. Press **A** at the loom, then **R1** to arrange the room. On a keyboard use **E**, then **R**.
@@ -257,9 +275,9 @@ Riding Rowan? **B** to dismount before you sketch. Stand still and face the anim
 
 The healer has a small patient who knows every leaf on the pear tree outside. Take a walk with a blank page and see what else you can bring back.
 
-* Press Select, go right twice to Skills and press X. Turn to pages five through seven. A follows the animal without changing your chosen story. Press A on the same page again to clear the trail.
+* Press Select, go right twice to Skills and press X. Turn to pages five through eight. A follows the animal without changing your chosen story. Press A on the same page again to clear the trail.
 * Leave Rowan, walk up quietly and face the animal from a few steps away. Stand still and hold L1 or F until the pencil line fills. There's no need to buy a book or start a quest. If a friend suddenly turns to look at the grass, look that way too.
-* On the finished page press X to imitate the call. Wait a moment. A bird or ibex nearby may answer. Look for the barley geese south of Gannet Farm. For the ibex try the Meridian or the high door. An empty blue-banded perch in Willowwood is worth a second look at night.
+* On the finished page press X to imitate the call. Wait a moment. A bird, ibex or kettle crab nearby may answer. Look for the barley geese south of Gannet Farm. For the ibex try the Meridian or the high door. An empty blue-banded perch in Willowwood is worth a second look at night.
 * From the same page in Hearthvale, Y points back to Ivi. Talk with A, press Y for **Tor's window**, choose with Left or Right and press A. B puts away the paper. Look up at the round window above Ivi. You can change the picture for free whenever you come back. You earn the crafting lesson once.
 * Ivi still teaches Quiet Step for the hare, lamb, fawn and river kite. Give her either gift first. X during conversation still asks for a quilt story.
 

@@ -1377,3 +1377,23 @@ The three replays verified progress and rewards after reload. All three reported
 The same 6,390-frame flag walk on [0.57](#physical-057) had a play p95 of 36.161 ms. The busiest views and the map still spend time at half refresh. The 0.59 trip peaked at 42,012 KiB. These tests use recorded controls. Manual button feel, battery life and other units need separate checks.
 
 Verified every returned CSV by checksum, the installed game and the unchanged launcher. Removed temporary transfers and measurements, synced the card, checked the launcher was back and closed the host session. For the recording fix, ran two competing trace generators with the archived 0.59 runner and compared all 49 packaged recordings byte for byte.
+
+## 0.60 A House with Legs
+
+20 December. Offscreen Linux on the RTX 2050, CPUs 0 and 2, GPU synchronization enabled, isolated temporary saves. Durations in milliseconds. The ARM simulation ran separately under QEMU on this host. These host figures do not predict handheld frame times.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [kettle](../benchmarks/desktop/0.60-kettle-480.csv.gz) play | 10,581 | 0.221 | 0.372 | 0.503 | 2.530 | 310.69 | 161,652 | 0.114 |
+| kettle menu | 602 | 0.210 | 0.234 | 0.282 | 0.518 |  | | |
+| kettle transition | 66 | 0.251 | 0.751 | 1.293 | 1.293 |  | | |
+| [odyssey](../benchmarks/desktop/0.60-odyssey-480.csv.gz) play | 55,386 | 0.281 | 0.468 | 0.560 | 2.669 | 114.60 | 166,784 | 0.206 |
+| odyssey menu | 6,669 | 0.210 | 0.341 | 0.432 | 2.297 |  | | |
+| odyssey transition | 888 | 0.309 | 0.563 | 0.643 | 1.125 |  | | |
+
+
+* The full test run printed 736 PASS records, including native and sanitized gameplay, failure injection, eight sketches, 67 topics, the 18 valid trade states and all 64 pot shapes. A 0.59 traveler saved beneath the new kiln moved 2.83 m to safety and could still follow the original flag. Tested the old 0.59 executable on copies of a 160-byte coastal profile and the 848-byte Odyssey profile. It refused to write either. All four bank checksums matched afterward.
+* The 50 SDL controller routes verified 314,790 frames. `kettle` takes 11,250 frames, from a new slot through the drawing, kiln, three exchanges and Ivi's picture. It ends with 56 XP before meeting Orrin. Reviewed frames from the 7 min 22 s `ROUTE=kettle ./build.sh capture` recording with reading pauses. The 62,944-frame Odyssey took the tracks first after tea, earned the Plum lamp, visited Kit and Bess, checked all 25 stories and read all five tales. It ended with 1,399 XP and 146 coins.
+* A fixed camera clearance hid the golden bird at Willowwood School. The corrected arm uses ground lift at the lens and checks intervening ridges. Kept the school roof assertion and added a steep-bank check beside the wreck. All 140 selected views in 11 routes matched full scenery. On the kettle route the peak was 43,653 triangles and 51 calls. Prepared 248 near pages and 19 rows, evicting 212 and 16 respectively. At most one preparation per frame.
+* The hard-float ARMv7 package matched 20 embedded assets (19,904,914 bytes) and required at most GLIBC 2.34. Verified reconstruction from 0.59, 46 unchanged traces, rejection of an incorrect base and protection against overwrites. Game SHA-256 `edcaef41acf2fbd28eabef381cfae1e0bec26bd22d0b3b086cefc3030c6647c5`.
+* The QEMU run printed 79 PASS records through the end of the playable ARM routes before that command was terminated during the long unit run. Repeated the remaining groups independently. The two Waterworks outcomes, flag detour and migrations printed 135 further PASS records. Keep emulation and the physical release checks separate.

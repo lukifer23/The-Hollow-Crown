@@ -344,6 +344,7 @@ static void unit(void) {
     cableChecks();
     ternChecks();
     roomChecks();
+    potteryChecks();
     hedgeChecks();
     keepsakeChecks();
     double acc = 0;
@@ -542,6 +543,8 @@ int main(int argc, char **argv) {
         socialWalk();
     else if (!strcmp(argv[2], "odyssey"))
         odysseyWalk();
+    else if (!strcmp(argv[2], "kettle"))
+        kettleWalk();
     else if (!strcmp(argv[2], "naturalist"))
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
@@ -552,6 +555,8 @@ int main(int argc, char **argv) {
         otherSide();
     else if (!strcmp(argv[2], "before_flags") || !strcmp(argv[2], "after_flags"))
         flagHistory(!strcmp(argv[2], "after_flags"));
+    else if (!strcmp(argv[2], "old_kiln"))
+        kilnHistory();
     else if (!strcmp(argv[2], "flags"))
         flagsWalk();
     else if (!strcmp(argv[2], "before_tern") || !strcmp(argv[2],"after_tern"))

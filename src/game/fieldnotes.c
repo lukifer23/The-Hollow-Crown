@@ -14,7 +14,8 @@ const Task *fieldVisit(const Game *g, int k) {
                                         [SKIMMER] = {0, WILD_TARGET, "Watch for river kites"},
                                         [BARLEY_GOOSE] = {0, WILD_TARGET, "Find the barley geese"},
                                         [LOCKET_OWL] = {0, WILD_TARGET, "Find a locket owl"},
-                                        [FLINT_IBEX] = {0, WILD_TARGET, "Find a flint ibex"}};
+                                        [FLINT_IBEX] = {0, WILD_TARGET, "Find a flint ibex"},
+                                        [KETTLE_CRAB] = {0, WILD_TARGET, "Find a kettle crab"}};
     return g->p.area == kinds[k].area ? looking + k : roadTo(g->p.area, kinds[k].area);
 }
 
@@ -56,6 +57,9 @@ const char *lampStory(int k) {
     case LOCKET_OWL:
         return "Tor says the owl keeps watch at his window. Now the dark gets to have a friend "
                "too.";
+    case KETTLE_CRAB:
+        return "Tor taps his teaspoon on the window twice. Now I have to tap back every time I "
+               "pass the door.";
     case FLINT_IBEX:
         return "Tor drew a mountain under the ibex. He's added a new peak each morning since.";
     default:
@@ -109,6 +113,8 @@ static void hangLight(Game *g) {
         g->msg, sizeof g->msg, "%s%s%s", memory,
         k == LOCKET_OWL
             ? "Look! Two gold eyes on the curtain. Tor wants to leave the light on all night."
+        : k == KETTLE_CRAB ? "Tor wanted to know how many legs it takes to walk off with my good "
+                             "teapot. Now he can count them."
         : k == FLINT_IBEX
             ? "There. Tor traced the horns with his finger. Now he's drawing mountains."
             : "We put the goose by the pear tree. Tor says it can have the crusts from his supper.",

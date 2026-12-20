@@ -79,6 +79,8 @@ void roomPanel(const Game *g) {
             }
         } else if (!id)
             info = "Use Up or Down to preview a piece.";
+        else if (id == POT_LAMP)
+            info = "A little copy of Old Bell's new house.";
         else if (id == READING_CHAIR)
             info = "Walk to the chair and press A to read.";
         else if (id == WING_NEST && watchesTown(p))

@@ -25,7 +25,9 @@ enum {
     RETURNED_TERN,
     HOME_MEAL,
     MADE_MOTH,
-    READ_SIX
+    READ_SIX,
+    MENDED_MUG,
+    MET_BORROWERS
 };
 typedef struct {
     int key, evidence, required[2];
@@ -85,6 +87,10 @@ static bool available(const Save *p, const Topic *t) {
         return p->tales & PIPES;
     case CRADLE_POST:
         return p->line & WIRE_LETTER;
+    case MENDED_MUG:
+        return seenPlace(p, HALF_HULL);
+    case MET_BORROWERS:
+        return p->borrowers & HULL_LIT;
     case SAW_SLEDGE:
         return seenPlace(p, BELL_RUNNER);
     case RIVER_GANNET:

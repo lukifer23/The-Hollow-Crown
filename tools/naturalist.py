@@ -1,4 +1,4 @@
-"""The three high-road animals. +Y is up, +Z faces forward. Dimensions in metres."""
+"""Hillside and salt-pool animals. +Y is up, +Z faces forward. Dimensions in metres."""
 from sculpt import Mesh, barrel, export
 
 
@@ -132,5 +132,71 @@ def ibex():
     return m
 
 
+def crab():
+    """A pottery hermit. The handle and spout identify it in silhouette."""
+    m = Mesh("kettleCrab")
+    barrel(m, "BODY", ["RIDGE","HIDE","HIDE","BELLY"], 10,
+           (-.338,.147,.108,.294),(-.224,.269,.173,.276),
+           (.058,.337,.204,.298),(.229,.292,.156,.285),(.314,.153,.076,.26))
+    # A crack at the foot makes room to slip inside. Little feet of
+    # unglazed clay and a band of cream slip around the blue belly.
+    m.profile("TENDRIL0", ["MEMBRANE","AMBER","CREST","BELLY","CREST","MEMBRANE","AMBER"],
+              12,(.303,.249,.249,0,-.098),(.342,.361,.351,0,-.118),
+              (.377,.377,.371,0,-.121),(.55,.409,.407,0,-.139),
+              (.598,.407,.403,0,-.14),(.771,.293,.317,0,-.16),
+              (.801,.222,.237,0,-.158),(.838,.241,.24,0,-.154),caps="bt")
+    m.profile("TENDRIL1", ["MEMBRANE","CREST","AMBER","SAFFRON"],10,
+              (.837,.264,.268,0,-.154),(.877,.268,.271,0,-.154),
+              (.953,.072,.069,0,-.156),(.996,.105,.103,0,-.156),
+              (1.046,.064,.064,0,-.156),caps="bt")
+    # Bright diamond tile on the far side. The head covers the other.
+    m.poly("TENDRIL0","AMBER",(0,.429,-.53),(-.112,.59,-.54),(0,.701,-.503),
+           (.112,.59,-.54),light=14)
+    m.poly("TENDRIL0","GLINT",(0,.498,-.543),(-.044,.585,-.549),(0,.635,-.533),
+           (.044,.585,-.549), light=14)
+    handle=[(-.283,.403),(-.491,.353),(-.589,.439),(-.622,.645),
+            (-.517,.797),(-.28,.697)]
+    for (x,y),(u,v) in zip(handle,handle[1:]):
+        m.stem("TENDRIL0","AMBER",(x,y,-.151),(u,v,-.154),.049,.047,5,"bt")
+    spout=[(.28,.47,.155),(.447,.496,.117),(.514,.641,.088),
+           (.591,.729,.083),(.667,.741,.094)]
+    for (x,y,r),(u,v,s) in zip(spout,spout[1:]):
+        m.stem("TENDRIL0","CREST",(x,y,-.16),(u,v,-.16),r,s,7,"bt")
+    m.stem("TENDRIL0","AMBER",(.633,.74,-.16),(.69,.75,-.16),.098,.109,7,"t")
+    m.stem("TENDRIL0","ONYX",(.69,.75,-.16),(.692,.75,-.16),.068,.071,7,"t")
+    # Two glassy eyes peer over the pincers.
+    barrel(m,"SKULL",["HIDE","SAFFRON","BELLY"],9,(.127,.187,.091,.377),
+           (.262,.26,.149,.374),(.384,.196,.102,.361),(.405,.108,.06,.351))
+    for i,s in enumerate((-1,1)):
+        m.stem("SKULL","SAFFRON",(.117*s,.409,.292),(.147*s,.637,.364),.058,.041,6)
+        x=.158*s
+        barrel(m,"SKULL",["HIDE","SAFFRON","BELLY"],9,(.29,.049,.061,.617,x),
+               (.351,.102,.113,.612,x),(.431,.098,.107,.612,x),(.463,.063,.078,.604,x))
+        barrel(m,"LIDS",["ONYX","ONYX"],9,(.419,.074,.083,.613,x),
+               (.458,.077,.087,.613,x),(.485,.053,.063,.611,x))
+        m.stem("LIDS","GLINT",(x-.024,.648,.477),(x-.024,.648,.491),.024,.024,6,"t")
+        m.stem("SKULL","RIDGE",(0,.311,.412),(.071*s,.334,.406),.011,.009,5)
+        # Big left claw, little right claw. The free fingers open in reply.
+        arm, tip = f"SAIL{i}", f"TIP{i}"
+        m.stem(arm,"RIDGE",(.214*s,.25,.163),(.381*s,.231,.337),.074,.065,6,"bt")
+        m.stem(arm,"HIDE",(.356*s,.221,.313),(.396*s,.342,.49),.084,.102,7)
+        size=.124-.023*i
+        barrel(m,arm,["SAFFRON","HIDE","HIDE"],8,
+               (.392,.074,.052,.324,.399*s),(.481,size,size,.362,.405*s),
+               (.579,.097,.071,.346,.401*s),(.693,.026,.018,.341,.363*s))
+        m.stem(tip,"SAFFRON",(.411*s,.388,.493),(.392*s,.48,.581),.071,.06,6,"bt")
+        m.stem(tip,"BELLY",(.392*s,.477,.568),(.369*s,.411,.71),.057,.012,6,"t")
+        # Six scuttling legs in two alternating tripods.
+        for pair,z in enumerate((.103,-.077,-.24)):
+            bone = (f"LEG{i+2*pair}" if pair<2 else f"FAN{i}")
+            y = .343 if pair == 1 else .288
+            d = z + .103*(1-pair)
+            x = (.45 if pair == 1 else .392)*s
+            m.stem(bone,"HIDE",(.173*s,.212,z),(x,y,d),.071,.043,5,"t")
+            m.stem(bone,"SAFFRON",(x-.013*s,y,d),(x+.108*s,.131,d),.053,.036,5,"b")
+            m.stem(bone,"RIDGE",(x+.108*s,.144,d),(x+.162*s,.002,d+.022),.041,.004,5,"b")
+    return m
+
+
 if __name__=="__main__":
-    export("naturalist.h", [goose(), owl(), ibex()])
+    export("naturalist.h", [goose(), owl(), ibex(), crab()])

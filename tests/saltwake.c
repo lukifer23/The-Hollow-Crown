@@ -137,3 +137,11 @@ void saltwalk(void) {
     printf("PASS Saltwake from a fresh arrival, empty shore reload, nine notes, three charts, both "
            "passes\n");
 }
+
+void acrossTheSalt(void) {
+    lane("salt_stitch", 8, 0);
+    lane("gulls_back", 12, 12);
+    view(-49, -622, .36f, "aCupOfSalt");
+    stroll(-54, -623, 0);
+    assert(nearbyPlace(&g) == HALF_HULL);
+}

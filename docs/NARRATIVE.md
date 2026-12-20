@@ -148,3 +148,13 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 **Two endings.** The printed story ends with cold pie. Orrin's grandfather kept a longer version in which a child returns the following spring. Orrin takes a copy for the traveler in his own hand. He will volunteer this only when asked about the pie after the first reading. Later, let someone at the last meeting bring a hot pie without explaining why.
 
 **Things people keep.** The mice at the inn, the child who painted wind, the storm cup and the captain under the stone are stories, free to disagree with a visitor's memory of the same place. They become available through the carving, a sent drawing, painted cups and a little ship. The frame at home holds a copy. Fox keeps the original. Pip's moth is a private experiment between friends. Pip hears how it turned out only if the traveler comes back to say so.
+
+## A House with Legs
+
+**At the west table.** Tarn was nervous on the morning he took over the deep salt ferry. He dropped his mug. Della mended it with her wedding gold. On his days off they still have supper in the old wreck. Tarn's working ferry is a different boat. In the afternoon Della leaves her bottomless pots where the kettle crabs can find them. Her kiln and their table are open to strangers.
+
+**Who knows what.** A visitor who has examined the mugs can hear about the family from Bess. Only after hearing their names and hanging the little cup can the visitor ask Kit about Tarn's crabs. Bess can then talk about the crossing. She answers the second question about the fort from her own workbench. Keep the cup from the lamp loft, the travelers' painted cups and Della's mugs separate. This whole visit can happen before the traveler hears Orrin's story.
+
+**A clue to the Last Watch.** Tarn sometimes brings home glass from a ruined fort. Bess put a flame behind one piece. She counted five little suns on her wall. One had a bite taken out of it. She doesn't know the reason. Keep Avarra's single sun clear in the writing. The glass once told the watch which of the five offices was holding back daylight.
+
+**For the next chapter.** The Citadel of the Last Watch guarded a mountain pass before the long night. Approach from the valley and see the backs of the defenses. The keepers built them to face an imperial demand for daylight from King's Rest. The missing part of one disk is deliberate. Let a player who never met Bess make the same observation on the mountain. Reserve the meaning of the empty chair, the creature under the mountain and the choice at the throne for later. The fort, its watch and the crossing on Tarn's ferry are future destinations.

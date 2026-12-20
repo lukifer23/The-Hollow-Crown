@@ -233,6 +233,7 @@ static void hudPlay(Game *g) {
             if ((g->target >= 0 && g->target == q->site) ||
                 (q->site == HART_TARGET && !followsLane(&p) && p.garland != WAKING_WOOD &&
                  mark == garlandMark(&p)) ||
+                (q->site == POT_TARGET && mark == potteryLead(&p)) ||
                 (q->site == LINE_TARGET && mark == lineLead(&p)) ||
                 (q->site == CLASS_TARGET && mark == classLead(&p)) ||
                 (q->site == ROAD_TARGET && mark == roadLead(&p)) ||
@@ -445,6 +446,9 @@ void hud(Game *g) {
     case CARILLON:
         recitalPanel(g);
         break;
+    case POTTERY:
+        potteryPanel(g);
+        break;
     case READING:
         bedsidePanel(g);
         break;
@@ -504,7 +508,11 @@ void hud(Game *g) {
         label(79,295,1,GOLD,"%s",waymarks[g->inspected].name);
         paragraph(g->inspected == BARGE && g->school.keel ? keelNote(&p)
                                                           : inscription(&p,g->inspected),44,342,554,CREAM);
-        if (lineStation(g->inspected)) {
+        if (g->inspected == HALF_HULL || g->inspected == SHELL_KILN) {
+            label(44, 425, 0, TEAL, "Y   %s", potHint(g));
+            if (potKnown(&p) && !(p.borrowers & HULL_LIT))
+                label(272, 425, 0, CREAM, "X   Track pots");
+        } else if (lineStation(g->inspected)) {
             label(44, 425, 0, TEAL, "Y   %s",
                   g->inspected == HUSH_CAVE    ? "Try the pipes"
                   : wireReady(&p)              ? "Copper post"
