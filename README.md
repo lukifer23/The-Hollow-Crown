@@ -6,7 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.32** brings daily routines to Brindlewick. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen and Pip are today. Press **A** to find someone, even on the move. [Finding a friend](docs/TRAVELERS_GUIDE.md#finding-a-friend) explains who goes where.
+**Preview 0.33** brings passing showers, drifting clouds and mist to Hearthvale. Try fishing during the first afternoon rain. Watch the lights come on as the sun goes down, then follow the fireflies across the river.
+
+![Talla walking to supper at sunset](docs/shots/supperWalk.png)
+
+[Rain in town](docs/shots/rainyLane.png) · [Fishing during the shower](docs/shots/float.png) · [Lamps after dark](docs/shots/nightStreet.png)
+
+Brindlewick now keeps its own hours. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen and Pip are today. Press **A** to find someone, even on the move. [Finding a friend](docs/TRAVELERS_GUIDE.md#finding-a-friend) explains who goes where.
 
 **The Long Road** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
 
@@ -266,7 +272,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.32 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.33 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 

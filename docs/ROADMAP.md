@@ -2,8 +2,9 @@
 
 Hearthvale now has a continuous walking circuit through farms and the Greywater crossings to a high lookout, with a western return through the woods. Preserve the original center, arches, indoor transitions and character progress. Put the waterworks beneath the mill and give the lost road a consequence that changes the way people use the valley.
 
+* Recheck quest blockers, turn-ins and story consistency as part of each expansion. Track what was learned, who knows it, what the map shows, which rewards have been paid and what survives a reload.
 * Measure preparation, uploads and eviction separately from drawing. Test rapid travel, a glide off the ridge, high landings and dives. Continue the format 16 regression across new releases.
-* Talla, Fen, Len and Pip have walking routes, and the People page tracks live services. Next connect weather, wildlife habitats and relationships to those places. Protect the distinction between a place on the map and a person on the move.
+* Talla, Fen, Len and Pip have walking routes, and the People page tracks live services. The first weather fronts affect light, sound and fishing. Next connect wildlife habitats and relationships to those places. Protect the distinction between a place on the map and a person on the move.
 * Carry discoveries back into the cottage, market and crafting. Keep Wick's model of the Drowned March as a clue for later.
 
 ## Building Avarra

@@ -23,7 +23,7 @@ enum {
 
 typedef struct {
     int theme;
-    float volume, music, effects, wind, water, room;
+    float volume, music, effects, wind, water, rain, room;
     float fire, mill, birds, owls, drips, crossing;
 } Soundscape;
 typedef struct {
@@ -34,7 +34,7 @@ typedef struct {
 typedef struct {
     Soundscape scene, level;
     uint32_t random, event, position, nature, timber, spark, drip;
-    float air, rush, gust;
+    float air, rush, gust, drops;
     Voice voices[VOICES];
     float tail[2], delay[2][ECHO];
     unsigned echo, steps, stolen[2], peakVoices, limited;

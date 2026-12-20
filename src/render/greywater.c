@@ -2,7 +2,7 @@
 
 // Water follows Greywater's two shelves. The central 128 metres retain the
 // village's original paint and first bridge. Only the veil itself falls.
-static float waterline(float x) {
+float waterline(float x) {
     return x > 198 ? 18.65f : -.35f;
 }
 

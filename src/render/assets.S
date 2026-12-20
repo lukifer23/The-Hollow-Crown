@@ -14,6 +14,8 @@ cards: .incbin "build/postcards.bin"
 gloam: .incbin "build/gloam.bin"
 .global sky
 sky: .incbin "build/sky.bin"
+.global cloudCover
+cloudCover: .incbin "build/cloud.bin"
 .global tile_valley
 tile_valley: .incbin "build/valley.bin"
 .global tile_windmere

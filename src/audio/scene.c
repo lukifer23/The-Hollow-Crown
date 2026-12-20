@@ -16,7 +16,8 @@ Soundscape listenTo(const Game *g) {
         s.wind = .38f;
         return s;
     }
-    bool night = p->clock >= 29900 && p->clock < 48800;
+    Weather weather = weatherAt(p);
+    bool night = p->area == FIELD ? weather.sun < .18f : p->clock >= 29900 && p->clock < 48800;
     if (a == KITE_SEA) {
         const Flight *f = &g->flight;
         s.theme = M_FLIGHT;
@@ -46,7 +47,12 @@ Soundscape listenTo(const Game *g) {
             if (g->page == ROOT_RUN && g->leaf.state != CARVING)
                 s.music *= .58f;
         } else if (a == FIELD) {
-            s.water = .7f * clamp((14 - fabsf(p->z - 28)) / 10, 0, 1);
+            const Waymark *fall = waymarks + FOUNTAIN_HEAD;
+            const Waymark *farm = waymarks + GOLDEN_MILL;
+            s.water = .7f * clamp((10.5f + greyDepth(p->x, p->z)) / 10, 0, 1);
+            s.water += .72f * nearSound(p, fall->x, fall->z, 41);
+            s.mill = .57f * nearSound(p, farm->x, farm->z, 26);
+            s.wind += .32f * clamp(surface(FIELD, p->x, p->z) / 45, 0, 1);
             s.fire = nearSound(p, 7, 1, 9);
         } else if (a == WINDMERE) {
             s.water = .51f * nearSound(p, sites[WISH_POOL].x, sites[WISH_POOL].z, 15);
@@ -58,6 +64,9 @@ Soundscape listenTo(const Game *g) {
                 s.mill = g->reveal < 82 ? 1 : 0;
             }
         }
+        s.rain = weather.rain;
+        s.birds *= 1 - weather.rain * .84f;
+        s.wind += weather.wind * .29f;
         s.wind += g->gait.spread * (.31f + .044f * g->gait.speed);
         if (runningCourse(p->riding))
             s.theme = M_POST;

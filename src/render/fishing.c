@@ -152,7 +152,8 @@ void fishingHud(Game *g) {
         panel(55, 353, 530, 97);
         label(-320, 362, 1, strike ? GOLD : CREAM, "%s",
               strike ? "A  /  E    Hook the fish!" : "Wait for the splash...");
-        label(-320, 408, 0, MUTED, "B   Put rod away");
+        label(-320,408,0,MUTED,"%s",!strike && weatherAt(&g->p).rain>.4f ?
+              "Trout bite sooner in rain      B   Put rod away" : "B   Put rod away");
         if (strike) {
             int duration = biteTime(g->opt.mode);
             rect(65, 399, 510 * (duration - r->time) / duration, 5, TEAL, 255);

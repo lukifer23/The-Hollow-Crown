@@ -12,14 +12,20 @@ static V pt(Wall w, float u, float y, float d) {
     return (V){w.x - w.nz * u + w.nx * d, w.y + y, w.z + w.nx * u + w.nz * d};
 }
 static void panelAt(Wall w, float x, float y, float a, float h, float d, Color c) {
+    int first=nv;
     quad(pt(w, x - a, y, d), pt(w, x + a, y, d), pt(w, x + a, y + h, d), pt(w, x - a, y + h, d), c);
+    // Zero alpha on an opaque batch identifies a luminous pane.
+    if(c==lamp || c==0xffeeb1)
+        for(int i=first;i<nv;i++) verts[i].a=0;
 }
 static void slant(Wall w, float a, float b, float y, float v, float r, float d, Color c) {
     quad(pt(w, a - r, y, d), pt(w, a + r, y, d), pt(w, b + r, v, d), pt(w, b - r, v, d), c);
 }
 static void lampAt(Wall w, float u, float y) {
     V p = pt(w, u, y, .29f);
+    int first=nv;
     taper(p.x, p.y, p.z, .102, .162, .366, 5, lamp);
+    for(int i=first;i<nv;i++) verts[i].a=0;
     taper(p.x, p.y - .061f, p.z, .052, .142, .084, 5, shadow);
     taper(p.x, p.y + .367f, p.z, .208, .044, .14, 5, heartwood);
     limb(pt(w, u, y + .5f, .29f), pt(w, u, y + .565f, 0), .038, .048, 4, shadow);

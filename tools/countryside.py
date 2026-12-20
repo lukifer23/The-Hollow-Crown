@@ -13,7 +13,8 @@ farm = name == 'windmere'
 winter = name == 'winter'
 river = name == 'falls'
 forest = name == 'blackroot'
-data = subprocess.check_output(['build/survey',name],text=True)
+data = (Path(sys.argv[2]).read_text() if len(sys.argv) > 2 else
+        subprocess.check_output(['build/survey', name], text=True))
 trees, trails, elders = [], [], []
 for line in data.splitlines():
     key,*values=line.split()

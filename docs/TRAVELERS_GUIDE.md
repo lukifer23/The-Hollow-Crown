@@ -17,6 +17,14 @@ Once you've helped Wick in Blackroot, ride or walk up the winding road. Dismount
 
 If you save over the river or a rooftop, the game remembers the last safe ground. Carry on flying after a manual save. When you load, your boots will be on land. With Sunsteel ready you can fold your wings and hold **X** on a high approach. Kestrel will wait for a low, clear landing. Let go to cancel the approach, then hold Y again to reopen the mantle.
 
+## Fishing in the rain
+
+Watch the ridge from Brindlewick. If the gold ring disappears in cloud, head to the fishing spot just west of the bridge. Stand on the south bank and press **A** to cast. The rain makes tiny rings. Wait for the big splash and the **Hook the fish!** message, then hold **A** and steer to keep the fish in the gold band. The trout bite sooner in a shower, and a small one can be bigger than usual. You can fish on clear days too.
+
+![A line in the rain](shots/float.png)
+
+Your first morning starts at 06:00. The first shower usually reaches town around lunchtime. The same storm crosses Bellwater first and falls as snow in the White Spine. Check the People page for the time. Reading the journal, talking and fishing pause the clock. Quitting for the evening leaves the valley exactly where you left it.
+
 ## Finding a friend
 
 In Hearthvale, open **Select → A → Y**. The People page shows the time and where everyone is. Pick a name with Up or Down and press **A**. Turn on Guidance in Settings if you want the arrow. Follow it as the person walks. You can speak to them anywhere. Your quest stays in the book and its directions come back after the visit. To cancel, track any quest with **X**.

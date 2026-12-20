@@ -154,6 +154,7 @@ void scene(Game *g) {
     day = !outside(a) && a != TRAINING
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
+    if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
     yaw = p.yaw - .936f * g->view.orbit;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};

@@ -128,8 +128,12 @@ static void effect(Mixer *m, const Game *g) {
         int alt = (int)(m->steps++ % 2);
         int key = 57 + alt + v;
         bool timber =
-            (p->area == INN || p->area == HOME || (p->area == FIELD && fabsf(p->z - 28) < 4) ||
+            (p->area == INN || p->area == HOME ||
+             (p->area == FIELD && ((bridgeNear(p->x) >= 0 && fabsf(p->z - greyZ(p->x)) < 4.8f) ||
+                                   dryBridge(p->x, p->z, 0))) ||
              (p->area == BELLWATER && fabsf(p->x) < 5 && fabsf(p->z - 12) < 2));
+        if (m->scene.rain > .36f && !timber)
+            fx(m, S_SPLASH, key + 13, m->scene.rain * .041f);
         if (p->riding) {
             fx(m, S_HOOF, key, .177f);
             fx(m, S_DRUM, 67 + alt, .074f);
@@ -253,8 +257,12 @@ static float ambience(Mixer *m) {
     m->gust += .00018f * (m->air - m->gust);
     m->rush += .419f * (n - m->rush);
     float air = (m->air + .65f * m->gust) * (.102f + 2.12f * m->gust);
-    return air * m->level.wind + (m->rush * .055f + m->air * .081f) * m->level.water +
-           m->level.crossing * m->air * .196f;
+    // A short, random patter over a filtered wash. Use the existing
+    // noise stream so the storm never acquires additional voices.
+    m->drops += .56f * (n - m->drops);
+    float shower = .058f * (m->drops - m->air) + (fabsf(n) > .997f ? .113f * m->drops : 0);
+    return shower * m->level.rain + air * m->level.wind +
+           (m->rush * .055f + m->air * .081f) * m->level.water + m->level.crossing * m->air * .196f;
 }
 
 static void surroundings(Mixer *m) {
@@ -325,6 +333,7 @@ static void blend(Mixer *m, int16_t *out, unsigned count) {
         a->music = approach(a->music, b->music, .0028f);
         a->effects = approach(a->effects, b->effects, .006f);
         a->water = approach(a->water, b->water, .00052f);
+        a->rain = approach(a->rain, b->rain, .00049f);
         a->wind = approach(a->wind, b->wind, .00052f);
         a->crossing = approach(a->crossing, b->crossing, .001f);
         a->room = approach(a->room, b->room, .00074f);

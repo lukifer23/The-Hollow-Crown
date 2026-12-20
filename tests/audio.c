@@ -29,6 +29,17 @@ static void soundChecks(void) {
     float dry = listenTo(&g).water;
     g.p.z = 28;
     assert(dry == 0 && listenTo(&g).water > .6f);
+    g.p.x = waymarks[FOUNTAIN_HEAD].x;
+    g.p.z = waymarks[FOUNTAIN_HEAD].z;
+    assert(listenTo(&g).water > .7f);
+    g.p.x = waymarks[GOLDEN_MILL].x;
+    g.p.z = waymarks[GOLDEN_MILL].z;
+    assert(listenTo(&g).mill > .5f);
+    g.p.clock = 7 * 60 * MINUTE_TICKS;
+    assert(listenTo(&g).rain > .8f && listenTo(&g).birds < .35f);
+    g.p.clock = 18 * 60 * MINUTE_TICKS;
+    assert(listenTo(&g).theme == M_NIGHT && !listenTo(&g).rain && listenTo(&g).owls > .5f);
+    g.p.clock = 0;
     g.p.area = BLACKROOT;
     g.p.x = -24;
     g.p.z = 15;

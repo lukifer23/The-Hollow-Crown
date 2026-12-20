@@ -135,12 +135,23 @@ void livingDay(void) {
     go(0, -22);
     look(0, -8, .024f);
     until(13, 10);
+    assert(weatherAt(&g.p).rain > .89f);
     mark("noon");
+    go(0, -8);
+    go(0, 20);
+    go(-6, 22.82f);
+    look(-6, 28, .037f);
+    assert(weatherAt(&g.p).rain > .72f);
+    mark("riverRain");
+    landFish();
+    assert(g.p.catches == 1 && g.p.fish == 1 && g.p.longest <= 58);
+    go(0, 20);
     go(0, -8);
     go(-5.88f, -2.66f);
     go(-11, .45f);
     use(DOOR);
     assert(g.p.area == INN);
+    assert(weatherAt(&g.p).rain == 0);
     until(14, 18);
     go(0, -3.6f);
     use(RETURN);
@@ -170,6 +181,7 @@ void livingDay(void) {
     look(0, 0, -.145f);
     until(20, 55);
     assert(onDuty(&g, SMITH));
+    assert(weatherAt(&g.p).sun == 0);
     mark("nightStreet");
     until(22, 45);
     press(START);
@@ -181,6 +193,7 @@ void livingDay(void) {
     until(2, 30);
     mark("midnight");
     until(5, 32);
+    assert(weatherAt(&g.p).mist > .58f);
     mark("firstLight");
     until(6, 2);
     assert(g.p.sunrises == 1 && !g.p.picked && onDuty(&g, PIP));
@@ -192,6 +205,7 @@ void livingDay(void) {
     assert(g.page == PLAY && g.p.sunrises == 1 && localMinute(&g.p) == 362);
     assert(g.p.flags == (HEARD | ARMED | FAVOR) && g.p.xp == 30 && g.p.gold == 10 &&
            (g.p.discoveries & 2));
+    assert(g.p.catches == 1 && g.p.fish == 1);
     mark("secondDay");
 }
 

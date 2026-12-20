@@ -449,3 +449,17 @@ The `livingday` trace is 52,218 controller commands from a new traveler. It rece
 The collision test sampled 15,304 movement ticks across 421.6 m of resident travel. Checked static obstacles, the bridge surface, resident separation, yielding, name and home mappings, clock wrap and resumption. Rejected twelve invalid authoring inputs. Save format 18 reads the original 0.31 circuit fixture and upgrades its alternate bank before a second process visits Pip. The earlier return test still visits the first stone from a 0.28 Kestrel profile.
 
 `./build.sh test`, `./build.sh emulate` and `./build.sh package` passed, including ASan/UBSan simulation and poses, virtual SDL pad, image checks, storage fault injection and QEMU ARM simulation and sound. Reviewed the People page, field visits and lighting over a full day at 640×480 on Linux. This version still has weak night colour. This ARM build has no handheld result yet.
+
+## 0.33 • Weather over Greywater
+
+The livingday route now casts during the first shower. It landed a 42 cm trout and continued after a second sunrise with one trout and 30 XP. A separate test checked six daily forecasts including a clear day, indoor cover, snow and 128 pairs of wet and dry casts starting from the same roll. Checked the spray, bite, steering band, dusk, night lights, face and morning sky on actual 640×480 frames. All 46 visibility reference frames matched. The seven existing ground paintings matched their checksums after the new incremental survey step.
+
+Native gameplay, audio, SDL virtual pad, ASan/UBSan, fault injection, save migrations through format 18, QEMU ARM simulation and mixer, ARM packaging and update reconstruction passed. The weather pass has no new save tags.
+
+[Livingday CSV](../benchmarks/desktop/0.33-livingday-480.csv.gz) on Linux, RTX 2050 offscreen, 480×360, affinity 0,2, explicit GPU wait. The standalone run reached first frame in 100.05 ms. The process reported 136,200 KiB at frame zero and peaked at 142,092 KiB. 22 detailed pages, zero evictions, up to 57,890 triangles and 58 draws. A separate run while the visual suite ran started at 195,872 KiB, peaked at 200,864 KiB and reached 1.508 ms play p95. The larger footprint was present at startup. Keep overlapping workloads separate from standalone tests.
+
+| Phase | Frames | Median / p95 / p99 / max ms |
+|---|---:|---|
+| Play | 25,943 | 0.406 / 0.474 / 0.518 / 2.536 |
+| Menus | 300 | 0.168 / 0.386 / 0.475 / 2.121 |
+| Transitions | 45 | 0.384 / 0.535 / 2.365 / 2.365 |

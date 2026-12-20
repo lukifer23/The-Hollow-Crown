@@ -459,6 +459,10 @@ void readPlace(Game *g,int id);
 int markedPlace(const Save *p,int row);
 void guideCrossing(const Save *p, Point *to);
 enum { DAY_TICKS=51840, MINUTE_TICKS=36 };
+typedef struct {
+    float sun, mist, cloud, rain, snow, wind;
+} Weather;
+Weather weatherAt(const Save *p);
 int localMinute(const Save *p);
 void passTime(Save *p, int ticks);
 void updateNeighbors(Game *g, bool place);

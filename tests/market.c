@@ -204,6 +204,32 @@ void marketWalk(void) {
 }
 
 void fishingChecks(void) {
+    // Same minute and cast count on different days use the same roll.
+    Game wet = {.p = {.area = FIELD, .clock = 435 * MINUTE_TICKS}}, dry = wet;
+    dry.p.sunrises = 3;
+    assert(weatherAt(&wet.p).rain == 1 && weatherAt(&dry.p).rain == 0);
+    for (int i = 0; i < 128; i++) {
+        wet.p.catches = dry.p.catches = i;
+        cast(&wet);
+        cast(&dry);
+        assert(wet.rod.delay < dry.rod.delay && wet.rod.delay >= 45);
+        assert(wet.rod.size >= dry.rod.size && wet.rod.size <= 58);
+    }
+    wet.p.area = SPINE;
+    assert(weatherAt(&wet.p).snow == 1 && !weatherAt(&wet.p).rain);
+    wet.p.area = FIELD;
+    for (int day = 0; day <= 5; day++) {
+        wet.p.sunrises = day;
+        for (int i = 0; i < DAY_TICKS; i += MINUTE_TICKS) {
+            wet.p.clock = i;
+            Weather a = weatherAt(&wet.p);
+            passTime(&wet.p, 1);
+            Weather b = weatherAt(&wet.p);
+            assert(a.rain >= 0 && a.rain <= a.cloud && a.cloud <= 1 && a.wind >= 0 && a.wind <= 1);
+            assert(a.sun >= 0 && a.sun <= 1 && fabsf(b.sun - a.sun) < .003f);
+        }
+    }
+    puts("PASS six forecasts, snow on the pass and 128 pairs of dry and rainy casts");
     for (int difficulty = 0; difficulty < 3; difficulty++) {
         Game f = {0};
         f.opt.mode = difficulty;

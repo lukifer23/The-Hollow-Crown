@@ -359,3 +359,20 @@ rider=capture(("hartJump","arrowEast","readyToDrop","lowDive","backFromDive"),
 assert pixels_in(rider["lowDive"],(231,114,418,367),blueSteel)>120
 assert rider["readyToDrop"].tobytes()!=rider["backFromDive"].tobytes()
 print("PASS mounted crossing, shot, folded dive and safe reload")
+
+day=capture(("float","bite","reel","supperWalk","nightStreet","tomorrow"),
+            route="build/livingday.txt",index="build/livingday-points.txt",verify=True)
+# The spray and the copper float stay clear of the storm, the banner
+# remains legible, and warm windows and faces stand out from a dark sky.
+for name,box,predicate,minimum in (
+        ("float",(302,209,336,241), lambda r,g,b:r>121 and r>g*1.6 and g>b, 95),
+        ("bite",(185,370,472,397), lambda r,g,b:r>204 and g>160 and b<170, 290),
+        ("reel",(248,373,467,398), lambda r,g,b:r>204 and g>160 and b<170, 660),
+        ("supperWalk",(230,187,306,254), lambda r,g,b:r>179 and r>1.26*g and g>b, 820),
+        ("nightStreet",(242,204,296,252), lambda r,g,b:r>84 and r>1.18*g and g>b, 420),
+        ("nightStreet",(73,198,155,316), lambda r,g,b:r>220 and g>180 and b<190, 210),
+        ("nightStreet",(183,61,490,133), lambda r,g,b:b<103 and b>r*1.4, 17100),
+        ("tomorrow",(183,61,490,133), lambda r,g,b:b>130 and g>124, 3300)):
+    count=pixels_in(day[name],box,predicate)
+    assert count>minimum,(name,box,count)
+print("PASS shower, float, bite, reel, sunset, lit traveler and windows, next morning")

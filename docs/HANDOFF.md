@@ -1,4 +1,4 @@
-# The Long Road · 0.32
+# The Long Road · 0.33
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -12,7 +12,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the fifteen quests, controls a
 
 | Where to resume | Route or tool |
 |---|---|
-| A full day of work, market visits, the People page and a new sunrise | livingday |
+| Resident routines, the People page, afternoon trout in rain, dusk and a new sunrise | livingday |
 | One simulated hour, repeated inn visits and restarts, cache and process memory | `./build.sh endurance` |
 | Wick's Leafwing across the valley, save over water | ridge |
 | Fast travel on Rowan, reversal, mounted leap, shot across cells and high Kestrel landing | crossing |
@@ -34,7 +34,8 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 Next work in priority order
 
-1. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
-2. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
-3. Profile the first outdoor scene delay and compare updated routes on an idle handheld. Use `./build.sh check-visibility` for the high glide and walking views. Keep GPU sync disabled for endurance measurements and use it separately for desktop GPU stalls. Use the foundations at the mill and bridge for the vanished road. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v16 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
-4. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.
+1. Check unfinished and finished quest guidance, hints, service availability and dialogue against out-of-order play and fresh reloads. Include the Fox case. Continue with the mill and crossings.
+2. Have a player try the right stick, A confirmation, triggers, camera near walls, first quest directions and save/continue on the actual panel. Check analog centering and label comfort. Review a longer thermal run. Confirm the live button by hand, including return to the home screen.
+3. The folding cuff, guard transitions and repeatable combat challenges are in. The new assisted camera and attack transitions need a physical controller pass. Extend the field guide beyond its four Hearthvale species. Trees near the camera can pop. Enemies use local grid searches around obstacles. Several activities are single interactions. The new score and effects need a listening pass on a small speaker. The river video includes the renderer and game mixer.
+4. Profile the first outdoor scene delay and compare updated routes on an idle handheld. Use `./build.sh check-visibility` for the high glide and walking views. Keep GPU sync disabled for endurance measurements and use it separately for desktop GPU stalls. Use the foundations at the mill and bridge for the vanished road. Extend local rhythms into real resident journeys. The Drowned March follows later. Compare cached builds against the 0.28 device results. Maintain the v1 through v18 migration tests when introducing new fields. Follow desktop fault injection with real suspend and recovery testing on expendable storage.
+5. Expand relationships and their effect on town life, then extract per-player state for authoritative co-op. No game transport is implemented yet. Do not assume a direct connection between two USB peripherals.

@@ -34,12 +34,19 @@ for y in range(256):
         d=math.hypot(x-568,y-128)
         sky.putpixel((x,y),mix(c,(255,255,201),max(math.exp(-d/32)*1.2,1 if d<12 else 0)))
 d=ImageDraw.Draw(sky)
+# Keep cloud silhouettes separate from the mountain profiles so the
+# wind can carry them across the sky without moving the ridgeline.
+cloud=Image.new('L',(512,64))
+mass=ImageDraw.Draw(cloud)
 for i in range(62):
     x=rng.randrange(1024);y=rng.randrange(60,150)
     for j in range(6):
         w=rng.randrange(8,36);h=rng.randrange(1,6)
         a=x+rng.randrange(-30,30)
-        d.ellipse((a-w,y-h,a+w,y+h),fill=mix((255,239,211),(146,202,217),(150-y)/96))
+        for u in (a-1024, a, a+1024):
+            mass.ellipse(((u-w)/2, (y-h-32)/2, (u+w)/2, (y+h-32)/2),
+                         fill=round(151+88*(y-60)/90))
+(out/'cloud.bin').write_bytes(cloud.tobytes())
 for i in range(3):
     for x in range(-65,1070,27):
         y=rng.randrange(106+i*23,163+i*17)

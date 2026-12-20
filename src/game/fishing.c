@@ -18,6 +18,10 @@ void cast(Game *g) {
     unsigned roll = ((unsigned)g->p.clock + 337u * g->p.catches) * 1103515245u + 12345u;
     g->rod =
         (Rod){.mode = CASTING, .delay = 74 + (int)(roll % 97), .size = 18 + (int)(roll >> 14) % 41};
+    // Rising insects bring the trout to the surface during a shower.
+    float rain = weatherAt(&g->p).rain;
+    g->rod.delay -= (int)(rain * g->rod.delay * .4f);
+    g->rod.size += (int)(rain * (58 - g->rod.size) * .28f);
     g->page = ANGLING;
     g->notice = g->attack = g->shield = g->dodge = 0;
     g->sound = SWEEP;
