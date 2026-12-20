@@ -29,7 +29,17 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                        {x, z},
                        0,
                        false,
-                       false};
+                       false,
+                       false,0};
+        if (n<0 && g->p.area==FIELD &&
+            (g->y>4.5f || dist(x,z-24)>58 ||
+             dist(x+b->dx*reach,z+b->dz*reach-24)>58)) {
+            float end=surface(FIELD,x+b->dx*reach,z+b->dz*reach);
+            float grade=(end - surface(FIELD,x,z)-g->y)/fmaxf(1,reach);
+            b->freeFlight=true;
+            b->gradient=g->fight.action.form==SUNSTRING ? -tanf(g->view.pitch)
+                                                         : clamp(grade,-.91f,.91f);
+        }
         if (weaponId == BOW && n < 0 && g->attack && g->fight.action.form == SUNSTRING &&
             g->fight.action.tension == STRING_POWER) {
             b->charged = true;
@@ -176,7 +186,16 @@ void hurt(Game *g, int n, bool wave) {
 static void projectileStep(Game *g, Missile *b, float length) {
     const Save *p = &g->p;
     float x = b->x + b->dx * length, z = b->z + b->dz * length;
-    if (!missileLine(p->area, b->x, b->z, x, z)) {
+    float worldY=0;
+    bool pass;
+    if(b->freeFlight) {
+        worldY=surface(p->area,b->x,b->z)+1.23f+b->rise;
+        float end=worldY+b->gradient*length;
+        pass=sweptShot(p->area,(Point){b->x,b->z},worldY,(Point){x,z},end);
+        if(pass) b->rise=end-1.23f-surface(p->area,x,z);
+    } else
+        pass=missileLine(p->area,b->x,b->z,x,z);
+    if (!pass) {
         impact(g, b->x, b->z, 1.19f + b->rise, 0xffae55, 1);
         b->left = 0;
         return;
@@ -279,7 +298,7 @@ static void projectiles(Game *g) {
         } else {
             float speed = b->owner >= 0 ? 7.54f : b->weapon == BOW ? 32.f : 21.f;
             float length = fminf(b->left, speed * DT);
-            b->rise *= 1 - length * .261f;
+            if(!b->freeFlight) b->rise *= 1 - length * .261f;
             projectileStep(g, b, length);
         }
     }
@@ -340,7 +359,8 @@ bool combat(Game *g, Cmd c) {
         advanceEnemy(g, i);
         float d = dist(e->x - p->x, e->z - p->z);
         float weight = d - (e->wind ? 20 : 0) - (e->flash ? 3 : 0);
-        if ((d < 13 || e->memory > 0) && weight < best) {
+        if ((d < 13 || (d < 30 && e->memory > 0)) && weight < best &&
+            (p->area!=FIELD || g->y < 5)) {
             best = weight;
             f->focus = i;
         }

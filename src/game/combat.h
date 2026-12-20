@@ -74,6 +74,8 @@ typedef struct {
     Point origin;
     unsigned passed;
     bool charged, pierce;
+    bool freeFlight;
+    float gradient;
 } Missile;
 typedef struct {
     int life, strength;

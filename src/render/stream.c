@@ -340,6 +340,7 @@ static void closeTrees(const Patch *p, float s, float c) {
 }
 void drawCountry(GLuint meadow, GLuint world) {
     float s = sinf(yaw), c = cosf(yaw);
+    float above = fmaxf(0, sinf(pitch)) * fmaxf(0, eye.y) * .82f / lensScale;
     for (int k = 0; k < SLOTS; k++)
         cache[k].visible = false;
     for (int row = 0; row < SIDE; row++)
@@ -347,7 +348,8 @@ void drawCountry(GLuint meadow, GLuint world) {
             int i = col - COUNTRY_SIDE, j = row - COUNTRY_SIDE;
             float dx = centerX(i) - eye.x, dz = centerZ(j) - eye.z, d = dx * s + dz * c;
             float dist2 = dx * dx + dz * dz;
-            bool view = d >= -31 && d < 309 && fabsf(dx * c - dz * s) <= d * .82f / lensScale + 47;
+            bool view =
+                d >= -31 && d < 309 && fabsf(dx * c - dz * s) <= d * .82f / lensScale + 47 + above;
             hills[row].visible[col] = false;
             if (!view)
                 continue;

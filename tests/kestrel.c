@@ -5,7 +5,7 @@ static void waitFor(int n) {
         cmd((Cmd){0});
 }
 
-static void toSmith(void) {
+void toSmith(void) {
     go(-22, 12);
     go(-34, 12);
     go(-46.8f, 12);

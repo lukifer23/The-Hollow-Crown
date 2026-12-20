@@ -2,7 +2,7 @@
 
 bool canDive(const Game *g) {
     return g->p.weapon == SWORD && !g->attack && !g->cool && !g->dodge && !g->shield &&
-           !g->p.riding && !g->gait.over && g->y >= .42f;
+           !g->p.riding && !g->gait.over && g->y >= .42f && g->y <= 6.25f;
 }
 
 bool atCrest(const Game *g) {

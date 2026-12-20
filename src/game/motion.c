@@ -49,7 +49,8 @@ void slide(int area, float *x, float *z, float dx, float dz, float radius) {
 void moveTraveler(Game *g, float dx, float dz) {
     Save *p = &g->p;
     float radius = p->riding ? .49f : .32f;
-    if (g->gait.gliding || g->gait.over) {
+    if (g->gait.gliding || g->gait.over ||
+        (p->area==FIELD && g->y>1.912f && !g->attack)) {
         float x = p->x + dx, z = p->z + dz;
         float high = g->y + surface(p->area, p->x, p->z) - surface(p->area, x, z);
         if (high > 1.912f && flightClear(p->area, x, z, high)) {
@@ -74,6 +75,21 @@ void moveTraveler(Game *g, float dx, float dz) {
         Enemy *e = g->enemy + i;
         if (e->hp > 0 && encounters[i].area == p->area)
             separate(p->x, p->z, &dx, &dz, e->x, e->z, species[encounters[i].kind].radius + room);
+    }
+    if(p->area==FIELD && (fabsf(p->x)>62 || p->z<-38 || p->z>86)) {
+        // A crossing may stand metres above its bed. Don't lift the player
+        // onto a deck through its side or let them scale the waterfall.
+        float y=surface(FIELD,p->x,p->z);
+        float limit=y+g->y+fmaxf(.294f,1.52f*dist(dx,dz));
+        if(surface(FIELD,p->x+dx,p->z+dz)>limit) {
+            if(surface(FIELD,p->x+dx,p->z)>limit)
+                dx=0;
+            if(surface(FIELD,p->x+dx,p->z+dz)>limit)
+                dz=0;
+        }
+        if(dryBridge(p->x,p->z,0) && !dryBridge(p->x+dx,p->z+dz,0) &&
+           surface(FIELD,p->x+dx,p->z+dz)+.46f<y && g->y<.64f)
+            dz=0;
     }
     slide(p->area, &p->x, &p->z, dx, dz, radius);
 }
@@ -429,7 +445,7 @@ void travel(Game *g, Cmd c) {
     moveTraveler(g, speed * x * DT, speed * z * DT);
     if (m->gliding)
         g->y += g->vy * DT;
-    if ((m->gliding || m->over) && groundWing(g, ox, oz))
+    if ((m->gliding || m->over || (p->area==FIELD && g->y>0)) && groundWing(g, ox, oz))
         return;
     float dx = p->x - ox, dz = p->z - oz, len = dist(dx, dz);
     g->moving = len > .001f;

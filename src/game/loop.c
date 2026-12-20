@@ -89,11 +89,13 @@ void finishSave(Game *g) {
             g->row = g->slot;
             g->notice = 0;
             refreshSlots(g);
-        } else if (mode == 3)
-            note(g, "Saved");
-        else
-            g->saved = 90;
+        } else {
+            if (mode == 3)
+                g->notice = 0;
+            g->saved = mode == 3 ? 145 : 90;
+        }
     } else {
+        g->saved = 0;
         note(g, "Save failed! Check storage.");
         g->page = PAUSE;
         g->row = 2;
@@ -462,7 +464,7 @@ void step(Game *g, Cmd c) {
     settleSteps(g);
     bool descending = g->attack && g->fight.action.form == KESTREL &&
                       forms[KESTREL].duration - g->attack < DIVE_RECOVER;
-    g->target = g->gait.gliding || g->gait.over || descending ? -1 : nearest(g);
+    g->target = g->gait.gliding || g->gait.over || g->y>2.1f || descending ? -1 : nearest(g);
     // A villager can be standing in front of an animal. The explicit
     // L1 + A conversation takes priority over a passive sketch on L1.
     Cmd study = c;

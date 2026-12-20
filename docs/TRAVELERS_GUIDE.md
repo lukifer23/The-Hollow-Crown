@@ -11,6 +11,12 @@ On the new build, look north along the main street and tip the camera up. A gold
 
 The marker from an existing quest can still point you home. You can switch guidance off in Settings. The original arches still take you to the other regions.
 
+### A bird's-eye view
+
+Once you've helped Wick in Blackroot, ride or walk up the winding road. Dismount with **B** near the ring. Walk south a few steps past the fork until the village roofs appear below you. Face the roofs, move forward and hold **Y** through your jump. Nudge the left stick to steer. Keep it tilted to travel. Letting go of the stick lets you drift down in place.
+
+If you save over the river or a rooftop, the game remembers the last safe ground. Carry on flying after a manual save. When you load, your boots will be on land. With Sunsteel ready you can fold your wings and hold **X** on a high approach. Kestrel will wait for a low, clear landing. Let go to cancel the approach, then hold Y again to reopen the mantle.
+
 ## Your first morning
 
 On the test Tekko, start at Barrelwing. Press **Down three times**, then **A** on the golden crown. To leave a trip, choose **Start → Save and return to title → Exit game**. Wait for the save message before switching off.

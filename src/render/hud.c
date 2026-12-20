@@ -425,6 +425,8 @@ void hud(Game *g) {
                                "Settings", "Controller check", "Save and return to title"};
         for (int j = 0; j < 6; j++)
             row(g, j, 145, 148 + j * 39, 350, items[j]);
+        if (g->saved)
+            label(384, 230, 0, TEAL, "Saved");
         break;
     }
     case OPTIONS: {

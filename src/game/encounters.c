@@ -142,10 +142,13 @@ void advanceEnemy(Game *g, int n) {
     e->speed = 0;
     if (e->flash)
         --e->flash;
-    if (d > 31 && e->state == PATROL)
+    if (d > 31 && e->state == PATROL) {
+        e->memory=0;
         return;
+    }
     float away = dist(p->x - spawn->x, p->z - spawn->z);
-    bool line = d <= s->alert + 4 && clear(p->area, e->x, e->z, p->x, p->z);
+    bool overhead = p->area==FIELD && g->y>=5;
+    bool line = !overhead && d <= s->alert + 4 && clear(p->area, e->x, e->z, p->x, p->z);
     if (e->wave) {
         float r = (27 - e->wave) * .25f;
         if (!e->hitWave && fabsf(d - r) <= .484f && line) {
@@ -184,7 +187,8 @@ void advanceEnemy(Game *g, int n) {
             return;
         }
     }
-    if (!e->memory || away > s->leash) {
+    if (!e->memory || away > s->leash || overhead) {
+        e->memory=0;
         float home = dist(e->x - spawn->x, e->z - spawn->z);
         if (home > 2.35f || e->state == WITHDRAW) {
             e->state = home < .52f ? PATROL : WITHDRAW;

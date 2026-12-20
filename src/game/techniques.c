@@ -367,6 +367,19 @@ void attackStep(Game *g, Cmd c) {
         }
         return;
     }
+    // At altitude the mantle folds first. Keep X held to enter the
+    // ordinary Kestrel timing only after reaching a safe approach height.
+    if(!(c.held&X) || (c.held&L) || !g->y || p->weapon!=SWORD)
+        g->gait.diving=false;
+    if(!reply && !g->attack && p->area==FIELD && p->weapon==SWORD &&
+       !(c.held&L) && (c.hit&X) && (g->y>6.25f || g->gait.over))
+        g->gait.diving=true;
+    if(g->gait.diving) {
+        if(!canDive(g))
+            return;
+        c.hit|=X;
+        g->gait.diving=false;
+    }
     if (!reply && (c.hit & X) && !(c.held & L) && canDive(g)) {
         if (g->energy >= DIVE_COST) {
             g->energy -= DIVE_COST;

@@ -31,7 +31,7 @@ static bool treesBlock(const Grove *woods, float x, float z, float r, float heig
                 Tree t = woods->trees[k];
                 // The renderer removes intervening tree spans for the shoulder
                 // camera. Keep boulders solid, and never let arrows pass trunks.
-                if (camera && t.kind != 4)
+                if ((camera && t.kind != 4) || (woods==grove(FIELD) && height>7.7f*t.size))
                     continue;
                 float w = r + (t.kind == 4 ? 1.02f : .26f) * t.size;
                 float dx = x - t.x, dz = z - t.z;
@@ -86,13 +86,13 @@ float surface(int area, float x, float z) {
 static bool box(float x, float z, float a, float b, float w, float d, float r) {
     return fabsf(x - a) < w + r && fabsf(z - b) < d + r;
 }
-static bool buildings(float x, float z, float r) {
+static bool buildings(float x, float z, float r, float height) {
     for (int i = 0; i < nhouses; i++) {
         House h = houses[i];
-        if (box(x, z, h.x, h.z, h.w, h.d, r))
+        if (height<h.h+4.68f && box(x, z, h.x, h.z, h.w, h.d, r))
             return true;
     }
-    return dist(x - 8, z - 69) < 4 + r || box(x, z, -3, 1, 1.45, 1.45, r);
+    return (height<24.8f && dist(x - 8, z - 69) < 4 + r) || (height<10.8f && box(x, z, -3, 1, 1.45, 1.45, r));
 }
 void world(void) {
     connectRoads();
@@ -102,7 +102,7 @@ void world(void) {
     for (int k = 0; k < 1800 && woods->count < CANOPY; k++) {
         float x = rnd() * 120 - 60, z = rnd() * 124 - 38;
         if (dist(x, z - 25) > 63 || fabsf(z - 28) < 4 || fabsf(x - road(z)) < 3.3f ||
-            buildings(x, z, 2) || (fabsf(x) < 15 && z > -19 && z < 20))
+            buildings(x, z, 2,0) || (fabsf(x) < 15 && z > -19 && z < 20))
             continue;
         bool ok = true;
         for (int i = 0; i <= CHIMES; i++)
@@ -184,7 +184,7 @@ bool islandFloor(float x, float z, float r) {
     return dist(x, z - 11.26f) <= 3.57f - r;
 }
 static bool blocked(int area, float x, float z, float r, float height, int except) {
-    if (outside(area) && gateBlocked(area, x, z, r))
+    if (outside(area) && (area!=FIELD || height<7.85f) && gateBlocked(area, x, z, r))
         return true;
     if (area == TRAINING && height < 1.2f && dist(x, z) > 10.33f - r)
         return true;
@@ -213,7 +213,7 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
                 return true;
             if (fabsf(x) > 66 || fabsf(z - 24) > 66)
                 return false;
-            if (buildings(x, z, r))
+            if (buildings(x, z, r,height))
                 return true;
         } else if (dist(x, z - 25) > 59 - r || landscapeBlocks(area, x, z, r, height))
             return true;
@@ -263,6 +263,19 @@ bool missileLine(int a, float x, float z, float u, float v) {
     for (int i = 1; i <= n; i++)
         if (blocked(a, x + (u - x) * i / n, z + (v - z) * i / n, .12f, 1.19f, -2))
             return false;
+    return true;
+}
+// height arguments use the same world datum as the ground mesh. A steep
+// bank must stop a bolt even when both sides of a cell boundary are clear.
+bool sweptShot(int area,Point a,float y, Point b,float endY) {
+    float dx=b.x-a.x,dz=b.z-a.z;
+    int n=1+(int)(dist(dx,dz)*8);
+    for(int i=1;i<=n;i++) {
+        float f=(float)i/n,x=a.x+dx*f,z=a.z+dz*f;
+        float above=y+f*(endY-y)-surface(area,x,z);
+        if(above<.085f || blocked(area,x,z,.12f,above,-2))
+            return false;
+    }
     return true;
 }
 bool visibleSite(float x, float z, int site) {

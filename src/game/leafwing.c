@@ -49,9 +49,11 @@ bool groundWing(Game *g, float x, float z) {
     Save *p = &g->p;
     // Subtract the change in ground height to keep an actual
     // descending world-space trajectory. Retain normal wall collision.
-    if (m->gliding) {
+    bool freeFall = p->area == FIELD && g->y > 0;
+    if (m->gliding || freeFall) {
         g->y += surface(p->area, x, z) - surface(p->area, p->x, p->z);
-        g->y = fminf(g->y, 6.24f);
+        if (p->area != FIELD)
+            g->y = fminf(g->y, 6.24f);
     }
     if (m->over) {
         bool clear = !solid(p->area, p->x, p->z, .32f) && !occupied(p->area, p->x, p->z, .32f);
@@ -71,7 +73,7 @@ bool groundWing(Game *g, float x, float z) {
             return true;
         }
     }
-    if (!m->gliding || g->y > 0)
+    if ((!m->gliding && !freeFall) || g->y > 0)
         return false;
     g->sound = LAND;
     g->y = g->vy = 0;

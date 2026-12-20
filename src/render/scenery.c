@@ -216,6 +216,7 @@ static void submitCells(int base, const bool *visible, const Span *skip, int ski
 
 void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP) {
     float s = sinf(yaw), c = cosf(yaw);
+    float down = a==FIELD ? fmaxf(0,sinf(pitch))*fmaxf(0,eye.y)*.82f/lensScale:0;
     const Cell *cells = active->cells;
     const Span *spans = active->spans;
     BindBuffer(GL_ARRAY_BUFFER, outside(a) ? active->vbo : inside);
@@ -226,7 +227,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP) {
         for (int i = 0; i < CHUNKS; i++) {
             Cell b = cells[i];
             float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-            visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
+            visible[i] = d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22 + down;
             if (a == FIELD && !nearVillage(i % 8 / 2 - 2, i / 16 - 2))
                 visible[i] = false;
             stats.cells += visible[i];

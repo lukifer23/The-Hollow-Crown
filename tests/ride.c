@@ -14,11 +14,18 @@ static void loadAgain(void) {
     assert(g.page == PLAY && before.riding == g.p.riding && before.bestLap == g.p.bestLap &&
            before.sunhart == g.p.sunhart && before.apples == g.p.apples);
 }
+static void finishRide(void);
 void rideWalk(void) {
     init(&g);
     press(A);
     press(RIGHT);
     press(A);
+    learnPostRoad();
+    go(46, 12);
+    finishRide();
+}
+void learnPostRoad(void) {
+    int before = g.p.xp;
     press(SELECT);
     for (int n = 0; n < QUEST_COUNT && g.row != Q_RIDE; n++)
         press(DOWN);
@@ -101,7 +108,7 @@ void rideWalk(void) {
             use(ROWAN);
         }
     }
-    assert(g.p.bestLap > 0 && g.p.bestLap < 1200 && g.p.xp == 55);
+    assert(g.p.bestLap > 0 && g.p.bestLap < 1200 && g.p.xp == before + 55);
     mark("newbest");
     loadAgain();
     go(8, 27);
@@ -120,7 +127,8 @@ void rideWalk(void) {
     go(-31, 12);
     mark("homeward");
     go(0, 12);
-    go(46, 12);
+}
+static void finishRide(void) {
     use(EAST_ROAD);
     assert(g.p.area == BELLWATER && g.p.riding == 1);
     go(-21, 10);

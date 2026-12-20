@@ -4,7 +4,7 @@ The Linux development unit identified as goodluckOS GA36MB over USB. The serial 
 
 ## Preview boundary
 
-The installed 0.28 game and menu have not been changed for The Long Road. A 0.29 package contains a `longroad` verification trace. For comparison, stage the new package in a **different** disposable directory on an idle development unit and verify its manifest there. Run the executable in that folder through the supervisor with `--tekko --width 480 --bench /tmp/<unique>.csv --trace <absolute path>/longroad.txt --verify-longroad --frames <half the line count> --card-test`. The standard launch script targets the installed preview path. Do not run it against the wrong build. Keep production profiles and the menu untouched.
+The installed 0.28 game and menu have not been changed for The Long Road. The Long Road package includes `longroad`, `ridge` and `crossing` verification traces. For comparison, stage the new package in a **different** disposable directory on an idle development unit and verify its manifest there. Run the executable in that folder through the supervisor with `--tekko --width 480 --bench /tmp/<unique>.csv --trace <absolute path>/longroad.txt --verify-longroad --frames <half the line count> --card-test`. The standard launch script targets the installed preview path. Do not run it against the wrong build. Keep production profiles and the menu untouched.
 
 ## Build
 

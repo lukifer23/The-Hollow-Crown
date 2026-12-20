@@ -382,7 +382,7 @@ typedef struct {
     int landing, queueJump, queueDodge, updraft;
     bool secondJump, gliding, folded;
     float spread, bank;
-    bool over;
+    bool over, diving;
     Point lastGround;
 } Locomotion;
 typedef struct {
@@ -470,6 +470,7 @@ bool visibleSite(float x, float z, int site);
 float road(float z);
 bool solid(int area, float x, float z, float r);
 bool clear(int area, float x, float z, float u, float v);
+bool sweptShot(int area,Point a,float y, Point b,float endY);
 bool missileLine(int area, float x, float z, float u, float v);
 void world(void);
 void updateCamera(Game *g, bool snap);

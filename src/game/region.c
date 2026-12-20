@@ -113,7 +113,7 @@ static bool growing(float x, float z, float r, float height, bool camera) {
             bool rock = t.kind == TREE_BOULDER;
             if (camera && !rock)
                 continue;
-            if (height > (rock ? 1.3f : 7.4f) * t.size)
+            if (height > (rock ? 1.3f : t.kind == TREE_CEDAR ? 10.3f : 7.4f) * t.size)
                 continue;
             float d = (rock ? 1.02f : .3f) * t.size + r;
             float dx = t.x - x, dz = t.z - z;
@@ -125,6 +125,8 @@ static bool growing(float x, float z, float r, float height, bool camera) {
 
 bool countryObstruction(float x, float z, float r, float height, bool camera) {
     if (!inCountry(x, z, r))
+        return true;
+    if (height < 1.1f && fabsf(x - 197) < 1.99f && fabsf(z - 56) < 11)
         return true;
     if (height < 1.1f && greyDepth(x, z) > -r) {
         int k = bridgeNear(x);
@@ -138,7 +140,10 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
     for (int i = 0; i < NMARKS; i++) {
         const Waymark *m = waymarks + i;
         float dx = fabsf(m->x - x), dz = fabsf(m->z - z);
-        if (m->w <= 0 || dx > m->w + r)
+        static const float heights[] = {4,  20, 3,  0, 10, 12, 32, 9, 0, 6, 3,
+                                        22, 7,  19, 7, 8,  8,  16, 3, 4, 11};
+        _Static_assert(COUNT(heights) == SITE_BARN + 1, "flight clearance");
+        if (m->w <= 0 || dx > m->w + r || height > heights[m->kind])
             continue;
         if (m->d ? dz < m->d + r : dist(dx, dz) < m->w + r)
             return true;

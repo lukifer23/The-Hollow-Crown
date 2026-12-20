@@ -346,3 +346,17 @@ Native, ASan/UBSan, graphics, virtual pad, storage failure injection, QEMU ARM s
 Startup to first frame 99.85 ms. Peak process RSS 142,640 KiB. Peak save 0.166 ms. No cold cache guarantee. Check vertex throughput, depth precision, stalls and physical controls on Mali-400 before using this as a handheld build. The 0.28 hardware figures above cover different scenes.
 
 Native, ASan/UBSan, virtual pad, audio, graphics and injected storage failures passed. Tests compared 8,160 shared terrain samples, 3,657 tree and rock placements and 3,227.9 m of lane centerlines with 51 cm clearance. The maximum tested surface rise in 20 cm was 28.2 cm. RETURN starts with a real disposable 0.28 Kestrel save, then takes the traveler from the watchtower road across the old bridge to Stone V. Another process verifies the version 17 bank, upgraded blade, progress, appearance, new discovery and idempotent payout. ARM simulation and sound passed under QEMU and the package passed the ELF and manifest checks. No 0.29 physical session.
+
+## 0.30 • Ridge and Crossing
+
+Both routes passed under the native headless runner, ASan/UBSan and ARM QEMU, including saves and restores. The virtual controller, graphics suite, migration from 0.28, audio, injected storage failures and package checks passed. A second desktop run and focused ARM rerun checked the single save confirmation. RIDGE covers 287.9 m on the wing, peaking at 40.2 m of clearance. CROSSING earns the hart and Kestrel, turns at speed, jumps a page edge and saves on both sides. A shot crosses the boundary. The dive from the high ridge returns to a dry save with 27 coins and 178 XP.
+
+Desktop RTX 2050, 480×360, CPU list 0,2, synchronized GPU, uncapped [CROSSING trace](../benchmarks/desktop/0.30-crossing-480.csv.gz). First frame 124.43 ms. Peak process RSS 152,208 KiB. Peak save 0.134 ms. Three remote builds, fifteen hits, one eviction. 76 terrain builds, 40 evictions, peak 36 resident pages, eleven candidates pending and 188,448 bytes uploaded per frame. Peak submitted geometry 68,220 triangles in up to 67 draws. These measurements belong to this desktop run only.
+
+| Measure (ms) | Median | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|
+| Play, 9,453 frames | 0.226 | 0.395 | 0.457 | 2.326 |
+| Transitions, 84 | 0.308 | 0.629 | 5.625 | 5.625 |
+| Menus, 506 | 0.206 | 0.341 | 0.418 | 1.007 |
+| Page CPU preparation | 0.0341 | 0.0457 | 0.0680 | 0.0680 |
+| Page upload submission | 0.0220 | 0.0988 | 0.3748 | 0.3748 |

@@ -341,3 +341,19 @@ assert pixels_in(valley["oats"], (64,121,597,321),
 assert pixels_in(valley["valley"], (33,65,373,408),
                  lambda r,g,b:b>140 and g>99 and r<g*.69)>1300
 print("PASS Greywater Veil, crops, regional chart and seven records")
+
+flight=capture(("lookDown","overBridge","overRoofs","southRoad"),route="build/ridge.txt",
+               index="build/ridge-points.txt",width=320,verify=True)
+for frame in ("lookDown","overBridge","overRoofs"):
+    for x in (100,352):
+        n=pixels_in(flight[frame], (x,121,x+185,344),
+                    lambda r,g,b: g>172 and r>157 and b<111)
+        assert n>600,(frame,x,n)
+    n=pixels_in(flight[frame], (228,24,403,100),lambda r,g,b: r>198 and g<108 and b<115)
+    assert n<800,(frame,"spurious warning",n)
+print("PASS high glide over Greywater and Brindlewick, no ground warnings at 320")
+rider=capture(("hartJump","arrowEast","readyToDrop","lowDive","backFromDive"),
+              route="build/crossing.txt",index="build/crossing-points.txt",width=480,verify=True)
+assert pixels_in(rider["lowDive"],(231,114,418,367),blueSteel)>120
+assert rider["readyToDrop"].tobytes()!=rider["backFromDive"].tobytes()
+print("PASS mounted crossing, shot, folded dive and safe reload")

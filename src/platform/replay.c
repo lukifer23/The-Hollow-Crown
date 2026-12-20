@@ -93,6 +93,10 @@ bool verifyRun(const Game *g, const char *name) {
                s.weapon == SWORD && s.gold == 27 && s.xp == 120 && valid(p);
     if (!strcmp(name, "longroad"))
         return s.area==FIELD && s.placesRead==p->placesRead && (s.placesRead&(1<<SUN_RING)) && dist(s.x,s.z+27)<1.f && valid(p);
+    if (!strcmp(name, "ridge"))
+        return s.area == FIELD && s.secondFire && (s.placesRead & (1<<SUN_RING)) && s.z < -45 && !g->y && valid(p);
+    if (!strcmp(name, "crossing"))
+        return s.area == FIELD && s.secondFire && (s.sunhart & COURIER) && improved(&s, SWORD) && !s.riding && s.placesRead==p->placesRead && valid(p);
     if (!strcmp(name, "roads"))
         return s.area == FIELD && (s.windSites & 30) == 30 && (s.fallsSites & 14) == 14 &&
                s.honey == 1 && s.fish == 1 && s.glass == 1 && s.catches == 1 &&

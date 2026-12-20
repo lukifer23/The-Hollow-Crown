@@ -74,6 +74,13 @@ void regionalChecks(void) {
     joins();
     roads();
     assert(ground(48, 172) > 50);
+    // Crossing a sheer lip of the eastern falls.
+    Point a = {192, 56}, b = {203, 56};
+    assert(!sweptShot(FIELD, a, 3, b, 5));
+    assert(sweptShot(FIELD, a, 25, b, 25));
+    // Above the original watchtower the same ray may now pass through sky.
+    assert(!sweptShot(FIELD, (Point){6, 69}, 12, (Point){10, 69}, 12));
+    assert(sweptShot(FIELD, (Point){6, 69}, 34, (Point){10, 69}, 34));
     Save p = {.hp = 100, .x = -259, .z = 24};
     assert(!recoverPosition(&p) && !valid(&p));
     p.x = 48;

@@ -142,7 +142,7 @@ bool visibleMark(const Save *p, int id) {
 }
 void chart(Game *g) {
     Save *p = &g->p;
-    if (!outside(p->area) || g->tick % 6)
+    if (!outside(p->area) || g->tick % 6 || g->y>2.1f)
         return;
     int *known = NULL;
     switch (p->area) {

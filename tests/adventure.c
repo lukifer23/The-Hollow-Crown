@@ -493,6 +493,10 @@ int main(int argc, char **argv) {
         kestrelWalk();
     else if (!strcmp(argv[2], "longroad"))
         longWalk();
+    else if (!strcmp(argv[2], "ridge"))
+        ridgeWalk();
+    else if (!strcmp(argv[2], "crossing"))
+        crossingWalk();
     else if (!strcmp(argv[2], "ride"))
         rideWalk();
     else if (!strcmp(argv[2], "roads"))

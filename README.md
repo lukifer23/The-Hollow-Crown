@@ -6,7 +6,13 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
-**Preview 0.29** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
+**Preview 0.30** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
+
+Once Wick lends you Leafwing, climb above the watchtower to the brass sun and jump toward the bell. The blue mantle can carry you over the roofs and across the river in one glide.
+
+![Gliding over the watchtower](docs/shots/overTower.png)
+
+[The crossing on Rowan](docs/shots/hartJump.png) · [A look at the roofs below](docs/shots/overRoofs.png)
 
 ![An overlook above Brindlewick](docs/shots/overlook.png)
 
@@ -251,7 +257,7 @@ If Cinder stays at the bell, the hatchling guards the town and restores health a
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.29 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.30 loads earlier profiles. Once saved in the new format, keep an older installation away from those files. Back up the whole save directory before downgrading.
 
 ## Engineering
 
@@ -316,6 +322,8 @@ python3 tools/tour.py --route inscribe --out build/inscribe
 ROUTE=inscribe WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=spar WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ROUTE=snow WIDTHS=480 ./build.sh benchmark
+ROUTE=ridge ./build.sh capture      # Wick's route and the glide
+ROUTE=crossing WIDTHS=480 ./build.sh benchmark  # Rowan, boundary saves, arrow and dive
 ROUTE=longroad ./build.sh capture  # uninterrupted circuit with sound
 ./build.sh capture       # build/First-Light.mp4, requires FFmpeg and libx264
 ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game

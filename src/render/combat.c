@@ -89,7 +89,7 @@ void projectile(const Game *g, float base, const Missile *b) {
         // The wake grows behind the arrow as it clears the nock. A
         // full length streak at launch would start behind the lens.
         float length = clamp(depth - .667f, 0, .896f);
-        V dir = {b->dx, 0, b->dz};
+        V dir = {b->dx, b->gradient, b->dz};
         V end = addV(tip, scaleV(dir, -length));
         if (b->charged || b->amber) {
             V streak =
