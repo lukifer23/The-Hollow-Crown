@@ -350,7 +350,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.67, 0.30 and 0.63)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-066) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
+**On the three configured Tekkos (0.67, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-066) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -392,7 +392,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.68 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.68 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -415,11 +415,13 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
 
+On the [third Tekko running 0.68](docs/VALIDATION.md#physical-068), the road-sign trip and Tor’s window both saved and reloaded on the card. Their median gameplay frame times at 480×360 were 18.25 and 18.30 ms, with p95 of 36.24 and 36.29 ms. Peak process memory was 43.1 MiB.
+
 On the [original Tekko running 0.67](docs/VALIDATION.md#physical-067), a fresh traveler walked to the court, used all four rooms and returned. Of 5,154 frames, 4,782 were gameplay. Those took 18.14 ms median, 19.02 ms p95 and 36.22 ms p99. The first frame took 3.09 seconds. Peak process memory was 42.6 MiB. The farm and forest still have more 36 ms frames. See the [lamp comparison](docs/TRAVELERS_GUIDE.md#tors-window) from the same unit.
 
 The [original Tekko running 0.66](docs/VALIDATION.md#physical-066) reached the first frame of the rescue in 3.22 seconds. At 480×360, walking and riding gameplay took 18.15 ms median and 36.10 ms p95. The flight up to the fort averaged 55.13 fps and the way down 49.83. The installed build then averaged 49.87 fps on the 20,066-frame walk across the courtyard, back out through the low gate and on to Saltwake. Peak process memory was 42.1 MiB.
 
-The [third Tekko running 0.63](docs/VALIDATION.md#physical-063) averaged 46.58 fps through the first adventure and 43.67 fps through the chimes quest at 480×360. Both reached the first frame in under 3.3 seconds. The slowest gameplay frame took 69 ms, including 62 ms for a save. Peak process memory was 43.1 MiB.
+The [earlier 0.63 run on the third Tekko](docs/VALIDATION.md#physical-063) averaged 46.58 fps through the first adventure and 43.67 fps through the chimes quest at 480×360. Both reached the first frame in under 3.3 seconds. The slowest gameplay frame took 69 ms, including 62 ms for a save. Peak process memory was 43.1 MiB.
 
 On the [original Tekko at 480×360](docs/VALIDATION.md#physical-061) the 0.61 village run took 18.29 ms median and 36.34 ms p95 per gameplay frame. Sparring took 18.16 ms and 36.19 ms. Both controller replays verified progress after reloading from the card. Peak process memory was 40.8 MiB. The [0.60 results](docs/VALIDATION.md#physical-060) include the kettle crab trip and riding.
 

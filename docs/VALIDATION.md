@@ -1706,3 +1706,22 @@ Desktop x86_64 · `CPU_LIST=0,2 SYNC_GPU=1 WIDTHS=480`. The 640×480 UI runs ove
 | barley transition | 56 | .428 | .876 | .968 | .968 | | |
 
 Highest play totals were 43,816 triangles and 57 calls for signs, 41,938 and 61 for barley. Inspected the on-screen arrows, blanket and map at native output and sampled the uninterrupted 8,386-frame recording including the trip home. Reproduce with `ROUTE=barley bash tools/record.sh`. The recording stays in build/.
+
+### Physical 0.68
+
+21 December · Third GA36-MB A23. The player volume had gone read-only after an unclean shutdown with over 45 GiB free. Preserved off-device copies of all three games' data. Rehearsed the repair on a copy, restored two missing allocations with the volume offline and verified a clean read-only FAT check. After mounting read-write, every original save directory and the launcher selector matched the backup. See [shutdown and recovery](TEKKO.md#if-the-battery-runs-out).
+
+The standalone ARM package passed manifest verification and the QEMU suite printed 338 PASS records. On hardware, verified the staged 0.68 files, ran the 1,598-frame road-sign journey and checked its progress after reloading from a temporary directory on the player card. Preserved and compared the 0.63 game and data under the paired `.pre-068` names. After promotion the installed program ran all 1,637 frames of Tor’s window and verified the 20 XP result on reload. Both runs used the supervisor and returned to the launcher. Rechecked the installed manifest, running menu, writable mount and original save bytes before disconnect. Both tests replayed controller commands. Human review of the art and controls is still useful.
+
+Frame intervals, time to first frame and peak save in ms. The initial frame is separate from each phase.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [signs](../benchmarks/tekko/0.68-signs-480.csv.gz) play | 1,522 | 18.249 | 36.237 | 36.996 | 42.932 | 3191.96 | 44,120 | 21.006 |
+| signs menu | 30 | 18.237 | 36.291 | 36.294 | 36.294 |  | | |
+| signs transition | 45 | 20.065 | 36.221 | 36.448 | 36.448 |  | | |
+| [lamps](../benchmarks/tekko/0.68-lamps-480.csv.gz) play | 1,600 | 18.296 | 36.294 | 37.091 | 41.899 | 3114.96 | 43,672 | 26.136 |
+| lamps menu | 11 | 18.321 | 36.317 | 36.317 | 36.317 |  | | |
+| lamps transition | 25 | 31.540 | 36.403 | 41.767 | 41.767 |  | | |
+
+The road trip reached 43,816 submitted triangles, 57 calls and 30 terrain cells. Its highest single-frame cell preparation and upload times were 2.32 and 1.77 ms. No physical cart timing yet.
