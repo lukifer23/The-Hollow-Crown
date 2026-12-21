@@ -25,6 +25,12 @@ python3 tools/tour.py --route flags --out build/flags
 ROUTE=flags ./build.sh capture
 # Walk both sides of the Last Watch, share the clue at Saltwake, return home.
 ROUTE=watch ./build.sh capture
+# Prove the prints, check actual alpha in the round lamps and follow a notice.
+SDL_VIDEODRIVER=offscreen build/crown --proof-book --hidden
+python3 tools/tour.py --route notices --out build/bell-board pinnedNotes easternLead leadMap goalZoom
+ROUTE=notices ./build.sh capture
+ROUTE=lamps ./build.sh capture
+python3 tools/tour.py --route lamps --out build/tor drawFirst owlPattern oneReady gooseKept
 # Walk to the great hall from the first lane and try all four rooms.
 ROUTE=refusal ./build.sh capture
 python3 tools/tour.py --route refusal --out build/watch-rooms emptyHall wax boots smithFalls twoGuests doorway

@@ -204,14 +204,14 @@ bool renderer(const Game *start) {
                          "uniform sampler2D tex;void main(){lowp vec4 t=texture2D(tex,printed);"
                          "lowp vec3 c=mix(skin,t.rgb,t.a)*light;"
                          "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
-    quadP =
-        program("attribute vec4 pos;attribute vec4 color;varying mediump vec2 uv;varying lowp vec4 "
-                "tint;void "
-                "main(){gl_Position=vec4(pos.x/320.-1.,1.-pos.y/240.,0.,1.);uv=pos.zw;tint=color;}",
-                "precision mediump float;varying mediump vec2 uv;varying lowp vec4 tint;uniform "
-                "sampler2D tex;uniform vec4 mode;"
-                "void main(){vec4 "
-                "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),t.a);}");
+    quadP = program(
+        "attribute vec4 pos;attribute vec4 color;varying mediump vec2 uv;varying lowp vec4 "
+        "tint;void "
+        "main(){gl_Position=vec4(pos.x/320.-1.,1.-pos.y/240.,0.,1.);uv=pos.zw;tint=color;}",
+        "precision mediump float;varying mediump vec2 uv;varying lowp vec4 tint;uniform "
+        "sampler2D tex;uniform vec4 mode;"
+        "void main(){vec4 "
+        "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),max(t.a,mode.y));}");
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
@@ -236,7 +236,8 @@ bool renderer(const Game *start) {
         return false;
     EnableVertexAttribArray(0);
     EnableVertexAttribArray(1);
-    BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    // UI, weather and contact overlays must preserve the opaque surface below.
+    BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     if (!primeField(start))
         return false;
     return GetError() == GL_NO_ERROR;
@@ -260,7 +261,9 @@ static void flush(GLuint tex, int font) {
     UseProgram(quadP);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     BindTexture(GL_TEXTURE_2D, tex);
-    Uniform4f(GetUniformLocation(quadP, "mode"), font, 0, 0, 0);
+    // The opaque scene uses zero vertex alpha as the emissive material flag.
+    // Never pass that private channel on to a compositing display plane.
+    Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, 0, 0);
     VertexAttribPointer(0, 4, GL_FLOAT, 0, sizeof(Sprite), ui);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Sprite), &ui[0].r);
     DrawArrays(GL_TRIANGLES, 0, count);
@@ -273,6 +276,12 @@ void drawChapter(int x, int y, int i) {
     float u = 1.f / PRINT_COLS, v = 1.f / PRINT_ROWS;
     sprite(x, y, PRINT_W, PRINT_H, (i % PRINT_COLS) * u, (i / PRINT_COLS) * v, u, v, 0xffffff, 255);
     flush(storyTex, 0);
+}
+enum { LETTER_W = 256, LETTER_H = 184 };
+static void showLetters(void) {
+    for (int i = 0; i < 2; i++)
+        sprite(47 + i * 290, 128, LETTER_W, LETTER_H, .5f * i, 0, .5f, 1, 0xffffff, 255);
+    flush(letterTex, 0);
 }
 // Clip the map, never the cursor. At either end of a long journey
 // permit a little room beyond the paper so the crosshair remains exact.
@@ -621,11 +630,8 @@ bool frame(Game *g) {
     Enable(GL_BLEND);
     hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES ? player : g);
     flush(atlas, 1);
-    if (g->page == FOX_REPLY) {
-        sprite(47, 128, 256, 184, 0, 0, .5f, 1, 0xffffff, 255);
-        sprite(337, 128, 256, 184, .5f, 0, .5f, 1, 0xffffff, 255);
-        flush(letterTex, 0);
-    }
+    if (g->page == FOX_REPLY)
+        showLetters();
     if (elapsedMs(start) > 45) {
         double unit = 1000. / SDL_GetPerformanceFrequency();
         fprintf(stderr,
@@ -637,6 +643,90 @@ bool frame(Game *g) {
     }
     return true;
 }
+// Optional on-console verification. Read the window back before swapping.
+// Compare against RGB source ink, allowing for a 5:6:5 presentation surface.
+// Only this diagnostic touches the readback buffer.
+static unsigned char pageInk[4 * LETTER_W * LETTER_H];
+_Static_assert(LETTER_W *LETTER_H >= PRINT_W * PRINT_H, "allocate a full proof sheet");
+static bool checkPage(int id, int side, int x, int y) {
+    bool letter = id == PRINT_COUNT;
+    int w = letter ? LETTER_W : PRINT_W, h = letter ? LETTER_H : PRINT_H;
+    int stride = letter ? 2 * LETTER_W : PRINT_W * PRINT_COLS;
+    ReadPixels(x, 480 - y - h, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pageInk);
+    const unsigned char *base =
+        letter
+            ? cards + 3 * side * LETTER_W
+            : chapters + 3 * ((id % PRINT_COLS) * PRINT_W + (id / PRINT_COLS) * PRINT_H * stride);
+    unsigned diff = 0, lit = 0, holes = 0;
+    for (int row = 0; row < h; ++row)
+        for (int col = 0; col < w; ++col) {
+            const unsigned char *actual = pageInk + 4 * ((h - row - 1) * w + col);
+            const unsigned char *expected = base + 3 * (row * stride + col);
+            for (int k = 0; k < 3; ++k)
+                diff += abs(actual[k] - expected[k]);
+            holes += actual[3] != 255;
+            lit += actual[0] + actual[1] + actual[2] > 310;
+        }
+    double mean = diff / (3. * w * h);
+    if (GetError() != GL_NO_ERROR || mean > 5.0 || lit < 300 || holes) {
+        fprintf(stderr, "Picture %d side %d: error %.2f, lit %u, alpha holes %u\n", id, side, mean,
+                lit, holes);
+        return false;
+    }
+    return true;
+}
+
+bool proofBook(Game *g) {
+    bool ok = true;
+    BindFramebuffer(GL_FRAMEBUFFER, 0);
+    Viewport(0, 0, 640, 480);
+    Disable(GL_DEPTH_TEST);
+    Enable(GL_BLEND);
+    for (int i = 0; i < PRINT_COUNT; i++) {
+        rect(0, 0, 640, 480, INK, 255);
+        drawChapter(47, 95, i);
+        ok &= checkPage(i, 0, 47, 95);
+    }
+    showLetters();
+    ok &= checkPage(PRINT_COUNT, 0, 47, 128);
+    ok &= checkPage(PRINT_COUNT, 1, 337, 128);
+    // Test the reverse switch and the smaller in-world frame as well.
+    panel(432, 41, 185, 208);
+    drawChapter(440, 49, SLEEPING_MAIL);
+    ok &= checkPage(SLEEPING_MAIL, 0, 440, 49);
+    if (ok)
+        fprintf(stderr, "PASS %d native prints, both Fox pictures and key after page swap\n",
+                PRINT_COUNT);
+
+    GLint nAlpha = 0;
+    GetIntegerv(GL_ALPHA_BITS, &nAlpha);
+    fprintf(stderr, "Output surface alpha %d bits\n", nAlpha);
+    g->p.area = FIELD;
+    g->page = FIELD_GUIDE;
+    g->wild.binding = true;
+    for (int k = IVI_PAGES; k < KINDS; ++k) {
+        g->row = k;
+        if (!frame(g))
+            return false;
+        ReadPixels(59, 480 - 305, 160, 160, GL_RGBA, GL_UNSIGNED_BYTE, pageInk);
+        int light = 0, cut = 0, transparent = 0;
+        for (int n = 0; n < 160 * 160; ++n) {
+            const unsigned char *v = pageInk + 4 * n;
+            transparent += v[3] < 250;
+            light += v[0] > 205 && v[1] > 190 && v[2] > 100;
+            cut += v[0] > 32 && v[0] < 119 && v[2] > 40 && v[0] * 10 > v[1] * 13;
+        }
+        fprintf(stderr, "Lamp %d: lit %d, cut paper %d, low alpha %d\n", k, light, cut,
+                transparent);
+        if (GetError() != GL_NO_ERROR || light < 3800 || cut < 1600 || transparent) {
+            ok = false;
+        }
+    }
+    if (ok)
+        fprintf(stderr, "PASS all four lamps on the output surface\n");
+    return ok;
+}
+
 void capture(const char *name) {
     SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 640, 480, 32, SDL_PIXELFORMAT_RGBA32);
     if (!s)

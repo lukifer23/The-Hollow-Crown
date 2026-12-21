@@ -5,8 +5,8 @@ source tools/replays.sh
 selectReplay
 d=$(mktemp -d build/movie.XXXXXX)
 trap 'rm -f "$d/readalong.txt" "$d/track.raw" "$d/picture.mp4" "$d/film.mp4" "$d/before.mp4"; rmdir "$d"' EXIT
-if [[ "$route" == homestead || "$route" == naturalist || "$route" == visitors || "$route" == lark || "$route" == wedding || "$route" == pasture || "$route" == bellcut || "$route" == social || "$route" == line || "$route" == saltwake || "$route" == tern || "$route" == kettle || "$route" == decorator || "$route" == watch || "$route" == sail || "$route" == notices || "$route" == refusal ]]; then
-    python3 tools/readalong.py "$input" "$d/readalong.txt"
+python3 tools/readalong.py "$input" "$d/readalong.txt"
+if [[ -s $d/readalong.txt ]]; then
     input=$d/readalong.txt
 fi
 frames=$(( $(wc -l <"$input")/2 ))

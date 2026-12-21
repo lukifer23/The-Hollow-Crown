@@ -529,13 +529,31 @@ assert pixels_in(nature["window"],(310,120,364,174),amber)>330
 assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
+# The 0.66 Tekko could show a black disc even when an RGB crop passed.
+# --proof-book separately checks final alpha on a composited surface.
+lamps=capture(("drawFirst","crabPattern","hornPattern","owlPattern","oneReady","firstHanging",
+               "gooseKept","torStory"),width=480,route="build/lamps.txt",
+              index="build/lamps-points.txt",verify=True)
+cuts=[]
+for name in ("drawFirst","crabPattern","hornPattern","owlPattern"):
+    crop=lamps[name].crop((59,145,219,305))
+    assert pixels_in(crop,(0,0,160,160),plum)>2200, name
+    assert pixels_in(crop,(0,0,160,160),cream)>4600, name
+    for prior in cuts:
+        assert ImageStat.Stat(ImageChops.difference(prior,crop)).mean[0]>21
+    cuts.append(crop)
+assert pixels_in(lamps["firstHanging"],(34,410,558,444),teal)>420
+assert pixels_in(lamps["gooseKept"],(378,29,610,85),teal)>300
+assert pixels_in(lamps["torStory"],(37,184,341,223),teal)>300
+print("PASS four distinct patterns before sketching, hanging lamp and Tor's journal receipt")
+
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
             "housePrint", "goldenPrint", "guestPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -793,7 +811,16 @@ for name in ("littleCloud","noHands","shelfPaint"):
     assert pixels_in(salt[name],(398,105,494,160),lambda r,g,b:g>150 and b>119 and g>r*1.3)>390,name
 assert pixels_in(salt["teaTime"],(39,366,571,413),amber)>50
 assert pixels_in(salt["shelfPaint"],(44,379,309,429),amber)>181
-assert pixels_in(case["allTwentyFour"],(36,315,493,353),amber)>260
+# The first crab sketch opens Tor's Window below the current story.
+# Check the actual selection, its title, completion tick and header.
+def done_row(name, row):
+    frame = case[name]
+    y = 119 + 37 * row
+    assert pixels_in(frame,(40,y,44,y+36),amber) > 130, name
+    assert pixels_in(frame,(87,y,389,y+36),amber) > 260, name
+    assert pixels_in(frame,(51,y,77,y+36),teal) > 57, name
+    assert pixels_in(frame,(405,22,590,59),teal) > 350, name
+done_row("allTwentyFour",5)
 print("PASS Brass on three lamps, clear sight of the glass, Bess at tea, cup selection, shared schedule and 24 stories")
 
 # A high bed once completely hid two west displays. Take the clockwork
@@ -842,7 +869,7 @@ assert pixels_in(kiln["newTenant"],spare,honey)>1200
 assert pixels_in(kiln["potSupper"],(349,17,491,123),honey)>2540
 assert pixels_in(ImageChops.difference(kiln["newShell"],kiln["goldenCoat"]),
                  (369,72,586,271),lambda r,g,b:max(r,g,b)>53)>8200
-assert pixels_in(case["allTwentyFive"],(36,315,493,353),amber)>260
+done_row("allTwentyFive",4)
 assert pixels_in(case["nightBorrower"],(230,90,392,277),lambda r,g,b:b>105 and r>117 and g<88)>1500
 assert pixels_in(case["fiveSuns"],(44,330,593,426),cream)>1300
 print("PASS three crabs, no early spare, moving shell, mast lamp, fort glass, 25 stories and plum glaze at home")
@@ -883,8 +910,14 @@ for k in ("citadel","rideAlong","honey"):
     assert pixels_in(dragon[k],(140,175,500,434),molt)>8150,k
 for u,v in ((117,266),(285,206)):
     assert pixels_in(dragon["perchMap"],(u-14,v-13,u+14,v+14),honey)>18
-assert pixels_in(case["allTwentySix"],(36,315,493,353),amber)>260
-assert pixels_in(case["allTwentySeven"],(36,315,493,353),amber)>260
+done_row("allTwentySix",4)
+done_row("allTwentySeven",4)
+done_row("allTwentyEight",5)
+assert pixels_in(case["torDone"],(37,182,322,223),teal)>300
+assert pixels_in(case["torGift"],(40,340,582,429),cream)>1800
+for picture in ("paperTree","torHouse"):
+    assert pixels_in(case[picture],(220,63,408,236),lambda r,g,b:g>104 and g>r*1.22 and b>70)>480
+print("PASS all 28 stories, Tor's answer, paper leaves in preview and on the west window")
 assert pixels_in(case["littleWing"],(220,86,403,296),honey)>280
 assert pixels_in(case["wetBoots"],(38,338,586,418),cream)>810
 print("PASS two perches, sailback rescue, view of the gate, Len's gift and 26 stories")

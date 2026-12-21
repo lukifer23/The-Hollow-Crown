@@ -91,6 +91,77 @@ void kettleWalk(void) {
     mark("teaspoon");
     pauseSteps(78);
 }
+void lampWalkIvi(void) {
+    init(&g);
+    press(A);
+    press(A);
+    go(0, 12);
+    go(-5.1f, 11.5f);
+    press(A);
+    assert(g.page == TALK && g.dialog == HEALER && !g.p.hillside);
+    mark("noPatterns");
+    press(Y);
+    assert(g.page == FIELD_GUIDE && g.wild.binding && g.row == BARLEY_GOOSE);
+    mark("drawFirst");
+    press(UP);
+    assert(g.row == KETTLE_CRAB);
+    mark("crabPattern");
+    press(LEFT);
+    assert(g.row == FLINT_IBEX);
+    mark("hornPattern");
+    press(B);
+    assert(g.page == TALK && !g.p.leads && !g.p.nightlight && !g.p.xp);
+    press(Y);
+    press(DOWN);
+    assert(g.row == LOCKET_OWL);
+    mark("owlPattern");
+    press(A);
+    assert(g.page == PLAY && fieldPin(&g) == LOCKET_OWL && g.p.tracked == Q_BELL);
+    assert(!g.p.hillside && !g.p.nightlight && g.p.leads == (1u << Q_TOR));
+    resumeTrip();
+    assert(g.p.tracked == Q_BELL && g.p.leads == (1u << Q_TOR) && !g.pin);
+    press(SELECT);
+    press(UP);
+    assert(g.row == Q_TOR && g.page == BOOK);
+    press(Y);
+    mark("findTorBird");
+    press(X);
+    assert(goal(&g)->site == GOOSE_TARGET);
+    seek(GOOSE_TARGET, "lampField");
+    Point at = animalTrail(&g, BARLEY_GOOSE);
+    look(at.x, at.z, .208f);
+    for (int i = 0; i < 76; i++)
+        cmd((Cmd){.hit = i ? 0 : L, .held = L});
+    cmd((Cmd){0});
+    assert(sketched(&g.p, BARLEY_GOOSE) && !activeLeads(&g.p) && goal(&g)->site == HEALER);
+    resumeTrip();
+    assert(!g.p.leads && g.p.tracked == Q_TOR && !completed(&g.p, Q_TOR));
+    seek(HEALER, NULL);
+    press(A);
+    press(Y);
+    assert(g.page == FIELD_GUIDE && g.row == BARLEY_GOOSE);
+    mark("oneReady");
+    press(RIGHT);
+    assert(g.row == LOCKET_OWL && !sketched(&g.p, LOCKET_OWL));
+    press(LEFT);
+    press(A);
+    assert(g.page == TALK && g.p.xp == 20 && lampKind(&g.p) == BARLEY_GOOSE);
+    mark("firstHanging");
+    press(Y);
+    mark("gooseKept");
+    press(A);
+    assert(g.page == TALK && !strcmp(g.msg, lampStory(BARLEY_GOOSE)));
+    press(A);
+    resumeTrip();
+    assert(g.p.crafting == 5 && g.p.xp == 20 && g.p.nightlight == 1 && g.p.hillside == 1);
+    press(SELECT);
+    assert(g.page == BOOK && g.row == Q_TOR && completed(&g.p, Q_TOR) && !completed(&g.p, Q_WILD));
+    mark("torStory");
+    press(B);
+    puts("PASS Tor's four previews before drawing, direction, first sketch, swap prompt, "
+         "completion and three reloads");
+}
+
 void natureWalk(void) {
     init(&g);
     press(A);
@@ -239,7 +310,23 @@ static void nightlights(void) {
             Game t = {.p = {.hp = 100, .x = 0, .z = -12, .hillside = mask, .nightlight = light}};
             bool allow = light == 0 || ((light & mask) && !(light & (light - 1)));
             assert(valid(&t.p) == allow);
-            if (!allow || !mask)
+            if (!allow)
+                continue;
+            for (int k = IVI_PAGES; k < KINDS; k++) {
+                if (sketched(&t.p, k))
+                    continue;
+                Game trial = t;
+                interact(&trial, HEALER);
+                step(&trial, (Cmd){.hit = Y, .held = Y});
+                for (int n = 0; n < 3 && trial.row != k; n++)
+                    step(&trial, (Cmd){.hit = DOWN, .held = DOWN});
+                assert(trial.row == k);
+                step(&trial, (Cmd){.hit = A, .held = A});
+                assert(trial.page == PLAY && fieldPin(&trial) == k && !trial.wild.binding &&
+                       trial.p.nightlight == light && trial.p.hillside == mask && !trial.p.xp &&
+                       !trial.p.crafting && valid(&trial.p));
+            }
+            if (!mask)
                 continue;
             for (int k = IVI_PAGES; k < KINDS; k++) {
                 if (!sketched(&t.p, k))

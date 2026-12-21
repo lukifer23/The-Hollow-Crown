@@ -118,6 +118,8 @@ void roomPanel(const Game *g) {
         } else if (!id)
             info = bay ? "An empty nook. Try a chair or a pet bed."
                        : "An empty shelf. Try a gift or a lamp.";
+        else if (id == TOR_TREE)
+            info = "\"So we can see the same thing.\"   - Tor";
         else if (id == SHEPHERD_TOY)
             info = "Len left a tale in the reading chair.";
         else if (id == POT_LAMP)

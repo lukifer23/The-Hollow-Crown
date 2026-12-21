@@ -178,6 +178,9 @@ bool orrinEnding(const Save *p) {
 bool hasLenToy(const Save *p) {
     return told(p, TOPIC_LEN_CALL);
 }
+bool hasTorTree(const Save *p) {
+    return told(p, TOPIC_IVI_PICTURE);
+}
 bool knowsMoth(const Save *p) {
     return told(p, TOPIC_PIP_MOTH);
 }

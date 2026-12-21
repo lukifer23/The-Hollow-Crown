@@ -6,6 +6,8 @@
 // moved and put away at no further cost. Gifts use existing ownership.
 static const Furnishing catalogue[FURNITURE_IDS] = {
     [NO_PIECE] = {.name = "Empty", .source = "Keep the space clear."},
+    [TOR_TREE] = {.name = "Tor's paper tree",
+                  .source = "Hang a lamp for Tor. Ask Ivi if he liked it."},
     [SHEPHERD_TOY] = {.name = "Len's sailback",
                       .source = "Ask Len about the whistle of a wild dragon."},
     [POT_LAMP] = {.name = "Borrowers' lamp",
@@ -81,6 +83,8 @@ bool knownDesign(const Save *p, int id) {
         return p->teaSet;
     case FOX_FRAME:
         return p->skyInk;
+    case TOR_TREE:
+        return hasTorTree(p);
     case SHEPHERD_TOY:
         return hasLenToy(p);
     case POT_LAMP:

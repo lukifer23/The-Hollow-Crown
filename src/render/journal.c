@@ -5,10 +5,11 @@
 
 static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
-    static const int symbols[] = {I_BELL,   I_LAMP,    I_BOOK,   I_SHIELD, I_LEAF, I_PAW,    I_SUN,
-                                  I_CROWN,  I_SPARK,   I_SHIELD, I_BOOK,   I_BOW,  I_PEOPLE, I_LEAF,
-                                  I_BLOOM,  I_COMPASS, I_BOOK,   I_LAMP,   I_SUN,  I_BLOOM,  I_PAW,
-                                  I_PEOPLE, I_LAMP,    I_SPARK,  I_TEA,    I_PAW,  I_CROWN};
+    static const int symbols[] = {I_BELL,   I_LAMP,  I_BOOK,  I_SHIELD,  I_LEAF, I_PAW,
+                                  I_SUN,    I_CROWN, I_SPARK, I_SHIELD,  I_BOOK, I_BOW,
+                                  I_PEOPLE, I_LEAF,  I_BLOOM, I_COMPASS, I_BOOK, I_LAMP,
+                                  I_SUN,    I_BLOOM, I_PAW,   I_PEOPLE,  I_LAMP, I_SPARK,
+                                  I_TEA,    I_PAW,   I_CROWN, I_LAMP};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -20,7 +21,7 @@ const char *questRegion(int id) {
         "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox",
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
-        "Laurel Stair", "Last Watch"};
+        "Laurel Stair", "Last Watch",      "Pear tree"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -110,6 +111,18 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_TOR) {
+        icon(53, 321, 28, done ? I_CHECK : I_PAW, done ? TEAL : GOLD);
+        if (done)
+            label(88, 325, 0, TEAL, "In the window    /    %s", kinds[lampKind(p)].name);
+        else
+            label(88, 325, 0, GOLD, "Drawing ready    /    Y at Ivi's to hang it");
+        if (done && hasTorTree(p))
+            label(55, 366, 0, MUTED, "Tor's tree    /    Cottage shelves");
+        else if (done)
+            label(55, 366, 0, GOLD, "R1 at Ivi's    /    Did Tor like the light?");
+        else
+            label(55, 366, 0, MUTED, "One lamp is enough     /     Y   Read a hint");
     } else if (g->row == Q_SHADOW) {
         milestones((Entry[]){{"Shade", p->watch & WATCH_GLASS},
                              {"Press", p->watch & FIVE_STAMPS},

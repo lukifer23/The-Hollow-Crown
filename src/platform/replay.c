@@ -222,6 +222,11 @@ bool verifyRun(const Game *g, const char *name) {
                s.crafting == 13 && !s.sketches && !s.softStep && s.tracked == Q_POTS &&
                s.borrowers == p->borrowers && (s.borrowers & HULL_LIT) && potGlaze(&s) == 2 &&
                valid(&s);
+    if (!strcmp(name, "lamps"))
+        return s.area == FIELD && s.hillside == 1 && lampKind(&s) == BARLEY_GOOSE &&
+               s.nightlight == p->nightlight && !s.leads && s.xp == 20 && s.crafting == 5 &&
+               !s.sketches && !s.softStep && s.tracked == Q_TOR && completed(&s, Q_TOR) &&
+               !completed(&s, Q_WILD);
     if (!strcmp(name, "naturalist"))
         return s.area==FIELD && s.hillside==7 && s.nightlight==2 && s.xp==36 && s.crafting==5 && !s.sketches && !s.softStep && s.tracked==Q_BELL;
     if (!strcmp(name, "line"))
@@ -232,21 +237,23 @@ bool verifyRun(const Game *g, const char *name) {
                s.xp == 83 && !s.gold && s.breakfast == TABLE_DUCK && s.tracked == Q_TABLE &&
                p->breakfast == s.breakfast && !memcmp(s.conversations,p->conversations,sizeof s.conversations);
     if (!strcmp(name, "odyssey"))
-        return s.area == HOME && s.xp == 1499 && s.watch == WATCH_RECORDS && p->watch == s.watch &&
+        return s.area == HOME && s.xp == 1511 && s.watch == WATCH_RECORDS && p->watch == s.watch &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
                metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 146 &&
                s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
                s.stitching.cut == CLASSIC && s.stitching.trim == 1 &&
                s.stitching.streak == THREAD_DYES - 1 && s.skyInk == 2 &&
-               s.room.read == BEDTIME_BITS && hasLenToy(&s) &&
-               placedAt(&s, SHEPHERD_TOY) == SILL_FIRST && s.crafting == 39 && knowsMoth(&s) &&
+               s.room.read == BEDTIME_BITS && hasLenToy(&s) && hasTorTree(&s) &&
+               placedAt(&s, TOR_TREE) == WEST_GLASS && displayTurn(&s, TOR_TREE) &&
+               placedAt(&s, SHEPHERD_TOY) == SILL_FIRST && s.crafting == 44 && knowsMoth(&s) &&
                placedAt(&s, TIDE_SHIP) == SILL_FIRST + 2 &&
                placedAt(&s, WRITING_DESK) == BAY_FIRST + 2 &&
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_SHADOW && s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
+               s.tracked == Q_TOR && lampKind(&s) == KETTLE_CRAB && s.nightlight == p->nightlight &&
+               s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
                placedAt(&s, POT_LAMP) == SILL_LAST && s.garland == FAMILY_RING &&
                (s.fold & WOOL_GIFT) && finishedStories(&s) == ((1u << QUEST_COUNT) - 1) &&
                finishedStories(p) == finishedStories(&s) && (s.ledger & KEYSTONE) && s.firstFire &&

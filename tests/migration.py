@@ -306,6 +306,7 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20007, 0),  # empty record
               current[:92] + pack('<II', 0x20007, 5),  # rescue without the drum
               current[:92] + pack('<II', 0x20007, 11), # whistle before the rescue
+              current[:92] + pack('<II', 0x60013, 7),  # paper tree without Tor
               current[:92] + pack('<II', 0x60011, 7),  # wooden wings without Len
               current[:92] + pack('<II', 0x60040, 64), # unreadable sixth book
               current[:92] + pack('<II', 0x60001, 0), # use omission for the default
@@ -400,10 +401,12 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',111,26),
                       current[:92]+pack('<II',0x20007,16),
                       current[:92]+pack('<II',111,27),
+                      current[:92]+pack('<II',111,28),
                       current[:92]+pack('<II',0x20008,256),
                       current[:16]+pack('<I',19)+current[20:92],
                       current[:16]+pack('<I',23)+current[20:92],
                       current[:92]+pack('<II',0x60012,255),
+                      current[:92]+pack('<II',0x60014,255),
                       current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero

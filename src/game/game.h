@@ -116,6 +116,7 @@ enum {
     Q_POTS = 24,
     Q_WINGS = 25,
     Q_SHADOW = 26,
+    Q_TOR = 27,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -912,6 +913,7 @@ void surveyDens(Game *g);
 void studyWildlife(Game *g, Cmd c);
 int fieldPin(const Game *g);
 const Task *fieldVisit(const Game *g, int kind);
+const Chapter *windowChapter(const Save *p);
 void bindWindow(Game *g);
 const char *lampStory(int kind);
 int lampKind(const Save *p);

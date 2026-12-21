@@ -511,11 +511,55 @@ static void ninthGoat(float t) {
     }
 }
 
+// Folded paper in a wooden slot. Three fruit hang from the same twigs as
+// the cut leaves, so the whole tree still turns as a single shelf object.
+static void torTree(float t) {
+    box3(0, 0, 0, .302f, .043f, .135f, WALNUT);
+    box3(0, .035f, 0, .269f, .034f, .119f, BEECH);
+    for (int s = -1; s <= 1; s += 2) {
+        tri((V){s * .159f, .07f, 0}, (V){0, .24f, .002f}, (V){0, .07f, -.069f},
+            s < 0 ? PLUM : COPPER);
+        tri((V){s * .159f, .07f, 0}, (V){0, .24f, .002f}, (V){0, .07f, .069f}, WALNUT);
+    }
+    limb((V){0, .116f, 0}, (V){.023f, .518f, .014f}, .049f, .017f, 5, PLUM);
+    for (int i = 0; i < 3; i++) {
+        float s = i - 1, x = .193f * s,
+              y = i == 1   ? .497f
+                  : i == 0 ? .36f
+                           : .302f,
+              z = i == 1 ? -.052f : -.009f;
+        V twig = {x, y, z};
+        limb((V){.014f, y - .105f, .003f}, twig, .026f, .011f, 5, COPPER);
+        for (int j = -1; j <= 1; ++j) {
+            float tilt = sinf(.72f * j);
+            float u = x + .148f * tilt, v = y + .15f * cosf(.72f * j), w = z + .037f * j;
+            V tip = {u, v, w}, crease = {.5f * (u + x), .5f * (v + y), z - .033f};
+            for (int k = -1; k <= 1; k += 2) {
+                V edge = {crease.x + k * .061f, crease.y - tilt * k * .061f, z + .018f};
+                Color c = k < 0 ? (i == 2 ? LAKE : LEAF) : j == 1 ? GLASS : 0x89ca74;
+                tri(twig, edge, crease, c);
+                tri(crease, edge, tip, c);
+            }
+        }
+        float sway = .25f * sinf(1.9f * t + 1.5f * i);
+        V knot = {x + .089f * sinf(sway), y - .089f * cosf(sway), z - .055f};
+        limb(twig, knot, .006f, .004f, 4, LIME);
+        for (int k = -1; k <= 1; k += 2) {
+            V l = {knot.x + k * .049f, knot.y - .065f, knot.z},
+              mid = {knot.x, knot.y - .071f, knot.z - .038f};
+            V foot = {knot.x, knot.y - .108f, knot.z};
+            Color c = k < 0 ? MAIZE : i == 2 ? EMBER : 0xff8026;
+            tri(knot, l, mid, c);
+            tri(l, mid, foot, c);
+            tri(foot, knot, l, COPPER);
+        }
+    }
+}
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
-    if ((id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
-         id == BRASS_WORK || id == SALT_LIGHT) &&
+    if ((id == TOR_TREE || id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME ||
+         id == LOFT_CUPS || id == BRASS_WORK || id == SALT_LIGHT) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -546,6 +590,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case BRASS_WORK:
         brassGift((V){0}, .512f, p->breakfast);
+        break;
+    case TOR_TREE:
+        torTree(t);
         break;
     case SHEPHERD_TOY:
         ninthGoat(t);

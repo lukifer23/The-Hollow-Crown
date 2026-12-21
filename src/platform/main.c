@@ -38,7 +38,7 @@ int main(int argc, char **argv) {
     const char *verify = NULL;
     bool card = false, record = false, bench = false, shots = false, hidden = false;
     int frames = 360, res = -1;
-    bool syncGpu = false;
+    bool syncGpu = false, proof = false;
     double pace = 0;
     char tmp[100] = "/tmp/crown-XXXXXX";
     const char *dir = NULL;
@@ -46,7 +46,7 @@ int main(int argc, char **argv) {
     struct Snapshot {
         int frame;
         const char *path;
-    } snapshots[384]; // One pass through all of Odyssey, including the story book.
+    } snapshots[512]; // One pass through all of Odyssey, including the story book.
     int nshots = 0, nextShot = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--bench") && i + 1 < argc) {
@@ -92,6 +92,8 @@ int main(int argc, char **argv) {
             shots = true;
         else if (!strcmp(argv[i], "--hidden"))
             hidden = true;
+        else if (!strcmp(argv[i], "--proof-book"))
+            proof = true;
         else if (!strcmp(argv[i], "--sync-gpu"))
             syncGpu = true;
         else if (!strcmp(argv[i], "--half"))
@@ -102,6 +104,11 @@ int main(int argc, char **argv) {
             fprintf(stderr, "Invalid option %s\n", argv[i]);
             return 2;
         }
+    }
+    if (proof) {
+        if (bench || trace || shots || dir || nshots || verify || card || pcm || syncGpu)
+            return 2;
+        shots = true; // An isolated directory, never real travelers or settings.
     }
     if ((syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
         (trace && !bench && !shots) || frames < 1)
@@ -138,6 +145,11 @@ int main(int argc, char **argv) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+#ifndef TEKKO
+    // Exercise the compositor path even on RGB-only desktop defaults.
+    if (proof)
+        SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
+#endif
     unsigned flags = SDL_WINDOW_OPENGL | (hidden ? SDL_WINDOW_HIDDEN : 0);
 #ifdef TEKKO
     flags |= SDL_WINDOW_FULLSCREEN;
@@ -164,6 +176,14 @@ int main(int argc, char **argv) {
     if (!renderer(&g)) {
         fprintf(stderr, "Renderer failed\n");
         return 2;
+    }
+    if (proof) {
+        bool ok = proofBook(&g);
+        shutdownGL();
+        SDL_GL_DeleteContext(ctx);
+        SDL_DestroyWindow(w);
+        SDL_Quit();
+        return ok ? 0 : 5;
     }
     if (!audioInit(pcm)) {
         perror("Cannot create audio recording");

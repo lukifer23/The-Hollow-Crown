@@ -204,6 +204,7 @@ music: build/soundcheck
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
 test: build/soundcheck build/soundcheck-san trace desktop build/failures build/pad build/sanitize build/poses
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
+	python3 tools/readalong.py --check
 	python3 tests/rails.py
 	python3 tests/survey.py
 	python3 tests/routines.py
@@ -219,6 +220,7 @@ test: build/soundcheck build/soundcheck-san trace desktop build/failures build/p
 	build/soundcheck-san
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
 	build/pad
+	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
 	python3 tests/graphics.py
 	bash tests/run.sh build/adventure
 	bash tests/run.sh build/sanitize

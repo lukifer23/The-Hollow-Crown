@@ -344,6 +344,8 @@ void beforeWool(bool after) {
                finishedStories(&g.p)==(1u<<Q_SHEEP)-1 && loosePage(&g.p));
     } else if (g.p.xp == 36) {
         assert(g.p.hillside == 7 && g.p.nightlight == 2);
+        assert(journalRow(&g.p, Q_TOR) >= 0 && completed(&g.p, Q_TOR) && !completed(&g.p, Q_WILD));
+        assert(lampKind(&g.p) == LOCKET_OWL && !(pendingStories(&g.p) & (1u << Q_TOR)));
     } else if (g.p.xp == 49) {
         assert(g.p.garland == FAMILY_RING);
     } else {

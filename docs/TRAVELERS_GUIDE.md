@@ -1,5 +1,20 @@
 # A traveler's guide to Avarra
 
+## The bell board
+
+Look for papers pinned at eye level on the **east face of the bell** in Brindlewick. Walk up to them and press **A**. For the musical chimes, walk round to the south side.
+
+| Stand here | On the road |
+|---|---|
+| ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
+
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 13 more leads.
+* **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
+* **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
+* **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
+* **Come back later.** A lead you follow stays in your book after saving. Its note becomes an ordinary journal entry when you find real evidence. This also takes that slip off the board. The bell board has no deadline.
+* **A different title?** If the wheel is still dry, Veil's paper boats lead you to the Waterworks first. Help Pip with the pipes before you can sort out Marn's missing ladle.
+
 ## A House with Legs
 
 Want to spend a day at the beach? You can do this before meeting Orrin. Follow the road south to [Saltwake](#saltwake). Walk west from the houses. Across the salt there's a boat with a goose on the prow and a table set for two.
@@ -436,17 +451,28 @@ Try the hill beside the mill in Windmere. The fawns have speckled coats and shor
 
 ## Tor's window
 
-Riding Rowan? **B** to dismount before you sketch. Stand still and face the animal. **Hold L1** until you finish drawing.
+Tor knows every leaf on the pear tree outside his bed. Give him a new view. **One drawing and one lamp** finish this request. Find his note with **Select → L2** or head straight to Ivi. If you already hung a lamp, the journal will give you the check when you load that traveler.
 
-The healer has a small patient who knows every leaf on the pear tree outside. Take a walk with a blank page and see what else you can bring back.
+| Before you draw | A finished window |
+|---|---|
+| ![The paper ibex and directions to a herd](shots/hornPattern.png) | ![Hanging and Draw first labels in the completed quest](shots/gooseKept.png) |
+
+* Talk to Ivi by the pear tree. Press **Y** even if you have no pictures yet. **Up / Down** or **Left / Right** show all four patterns. **Draw first** means you still need a sketch of that animal. **A** gives you a trail. If you want to keep that particular trail, follow it before quitting. The quest stays in your book.
+* **Which animals?** Barley goose, locket owl, flint ibex or kettle crab. Ivi's hare, lamb, fawn and river kite go in a different book, **Four Pages for Ivi**. That book earns Quiet step. Either story can come first.
 
 * Press Select, go right twice to Skills and press X. Turn to pages five through eight. A follows the animal without changing your chosen story. Press A on the same page again to clear the trail.
-* Leave Rowan, walk up quietly and face the animal from a few steps away. Stand still and hold L1 or F until the pencil line fills. There's no need to buy a book or start a quest. If a friend suddenly turns to look at the grass, look that way too.
+* Press **B** to dismount from Rowan, walk up quietly and face the animal from a few steps away. Stand still and hold L1 or F until the pencil line fills. There's no need to buy a book or start a quest. If a friend suddenly turns to look at the grass, look that way too.
 * On the finished page press X to imitate the call. Wait a moment. A bird, ibex or kettle crab nearby may answer. Look for the barley geese south of Gannet Farm. For the ibex try the Meridian or the high door. An empty blue-banded perch in Willowwood is worth a second look at night.
-* From the same page in Hearthvale, Y points back to Ivi. Talk with A, press Y for **Tor's window**, choose with Left or Right and press A. B puts away the paper. Look up at the round window above Ivi. You can change the picture for free whenever you come back. You earn the crafting lesson once.
-* Ivi still teaches Quiet Step for the hare, lamb, fawn and river kite. Give her either gift first. X during conversation still asks for a quilt story.
+* From the finished page in Hearthvale, press **Y** to find Ivi. Talk with **A**, press **Y** for **Tor's Window**, choose any **Ready** pattern and press **A**. Look up at the round window above Ivi's door. **Hanging** shows which lamp Tor has. Change it whenever you like. You keep all your pictures. The 12 XP and crafting lesson are awarded once.
+* Ask Ivi **R1 → Did Tor like the light?** When you have a cottage, open **Shelves** at the loom. Choose **Tor's paper tree**. It starts in storage until you decide where to put it. If you already asked Ivi on an older traveler, the tree is yours.
 
 ![Tor's lamp above Ivi's door](shots/window.png)
+
+**If the lamp looks black**, check the build. The pictures below come from the same step on the original Tekko. Your drawing survives the update. You can start with **Y** at Ivi's, even before you have any sketches.
+
+| 0.66 on the Tekko | 0.67 on the same Tekko |
+|---|---|
+| ![The old preview was black even with a completed goose drawing](shots/torBefore.png) | ![The lamp now shows a goose and three patterns that still need sketches](shots/torAfter.png) |
 
 ## Fishing in the rain
 

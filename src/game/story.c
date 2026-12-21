@@ -378,6 +378,9 @@ void interact(Game *g, int i) {
             line=lampStory(lampKind(p));
         else if (p->hillside && (p->softStep || p->sketches!=15))
             line="Tor can see one pear tree from his bed. Could we make a lamp from your drawing? Give him a little more of the world.";
+        else if (p->tracked == Q_TOR && (p->softStep || p->sketches != 15))
+            line = "Tor wants a paper lamp. We need one drawing. Goose, owl, ibex or crab. Shall "
+                   "we look at the patterns?";
         else if (p->softStep)
             line = "Your drawings are up by the beds. Little Tor has been teaching his feet to "
                    "walk like a fawn.";

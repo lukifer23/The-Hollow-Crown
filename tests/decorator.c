@@ -613,6 +613,32 @@ void roomChecks(void) {
          "positions and the bell choice");
 }
 
+void paperTreeHome(void) {
+    assert(completed(&g.p, Q_TOR) && !hasTorTree(&g.p));
+    askFriend(HEALER, "like the light", "offcuts", "torGift");
+    assert(hasTorTree(&g.p) && knownDesign(&g.p, TOR_TREE) && !placedAt(&g.p, TOR_TREE));
+    resumeTrip();
+    askFriend(HEALER, "like the light", "Pip", "torName");
+    findCottage("torPath");
+    loom();
+    spot(WEST_GLASS);
+    int old = onDisplay(&g.p, WEST_GLASS);
+    selectItem(TOR_TREE);
+    mark("paperTree");
+    press(A);
+    press(B);
+    assert(!placedAt(&g.p, TOR_TREE) && onDisplay(&g.p, WEST_GLASS) == old);
+    press(X);
+    placeItem(TOR_TREE);
+    pauseSteps(60);
+    mark("torHouse");
+    closeRoom();
+    resumeTrip();
+    assert(placedAt(&g.p, TOR_TREE) == WEST_GLASS && displayTurn(&g.p, TOR_TREE) &&
+           (!old || (knownDesign(&g.p, old) && !placedAt(&g.p, old))) && valid(&g.p));
+    puts("PASS Tor's lamp, Ivi's reply, named pear tree, canceled preview, window display and "
+         "reload");
+}
 void shepherdHome(void) {
     assert(!hasLenToy(&g.p) && !knownDesign(&g.p, SHEPHERD_TOY));
     askFriend(GUARD, "wire in", "paper kite", "fenWire");

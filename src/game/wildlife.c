@@ -373,7 +373,10 @@ void studyWildlife(Game *g, Cmd c) {
         gainExperience(p, 8);
         train(g, EXPLORING, 6);
         char line[80];
-        snprintf(line, sizeof line, "%s drawn!   Skills / X   Field guide", k->name);
+        if (species >= IVI_PAGES && !p->nightlight)
+            snprintf(line, sizeof line, "%s drawn!   Y at Ivi's for Tor", k->name);
+        else
+            snprintf(line, sizeof line, "%s drawn!   Skills / X   Field guide", k->name);
         note(g, line);
         g->save = 1;
         g->sound = CHIME;

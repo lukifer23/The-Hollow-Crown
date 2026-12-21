@@ -14,7 +14,7 @@ static const char *outcome(const Save *p, int id) {
     case Q_RIDE:
         return "Rowan answers your whistle";
     case Q_WILD:
-        return "Ivi taught you Soft step";
+        return "Ivi taught you Quiet step";
     case Q_RIVER:
         return "A stair behind the falls";
     case Q_LEDGER:

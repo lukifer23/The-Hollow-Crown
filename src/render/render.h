@@ -36,6 +36,7 @@ extern Vertex verts[90000];
 extern int nv;
 bool renderer(const Game *start);
 bool frame(Game *g);
+bool proofBook(Game *g);
 void capture(const char *name);
 void shutdownGL(void);
 void scene(Game *g);

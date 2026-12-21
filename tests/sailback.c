@@ -190,9 +190,14 @@ void shepherdWalk(bool returning) {
         mark("allTwentySix");
         press(B);
         press(X);
-        assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "Laurel Stair"));
+        assert(g.page == BOOK && g.row == Q_TOR && !g.hint &&
+               strstr(loosePage(&g.p), "Laurel Stair"));
+        press(SPRINT);
+        assert(g.page == CONTENTS && g.index.leads && g.index.count == 1 &&
+               g.index.ids[0] == Q_SHADOW);
         mark("oneLooseSeal");
-        press(B);
+        press(SELECT);
+        assert(g.page == PLAY && g.p.tracked == Q_WINGS);
     } else {
         watchFlight(30, "nestUp");
         watchFlight(122, "liftOff");

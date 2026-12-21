@@ -12,7 +12,7 @@ enum {
     KINDS
 };
 enum { IVI_PAGES = BARLEY_GOOSE };
-enum { FLOCK_SIZE = 14, SKETCH_TIME = 54, WILD_TARGET = -12 };
+enum { FLOCK_SIZE = 14, SKETCH_TIME = 54, WILD_TARGET = -12, GOOSE_TARGET = -24 };
 typedef struct {
     const char *name, *habitat, *notes;
     int area, stamp;

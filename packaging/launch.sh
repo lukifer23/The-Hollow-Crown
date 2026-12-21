@@ -15,8 +15,9 @@ echo "$state" | grep -q '^launcher cgroup: populated'
 if echo "$state" | grep -q '^application cgroup: populated'; then exit 3; fi
 case "${1:-play}" in
  play) args="--data /home/player/.local/hollow-crown-preview";;
+ proof) args="--proof-book --width 480";;
  *[!a-z0-9]*)
-    echo "Use play, verify or a packaged replay name" >&2; exit 2;;
+    echo "Use play, proof, verify or a packaged replay name" >&2; exit 2;;
  *)
     if [ "$1" = verify ] || [ "$1" = adventure ]; then input=adventure.txt; verify=--verify-story
     elif [ "$1" = visor ]; then input=visor.txt; verify=--verify-inscribe

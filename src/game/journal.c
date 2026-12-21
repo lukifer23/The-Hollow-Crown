@@ -24,7 +24,7 @@ const char *questTitle(int i) {
         [Q_SHEEP] = "A Hill of Pink Sheep",      [Q_TABLE] = "A Place at the Table",
         [Q_CABLE] = "When the Wire Sang",        [Q_TERN] = "A Light to Follow",
         [Q_POTS] = "A House with Legs",          [Q_WINGS] = "The Shadow Shepherd",
-        [Q_SHADOW] = "The Right to Refuse"};
+        [Q_SHADOW] = "The Right to Refuse",      [Q_TOR] = "Tor's Window"};
     return titles[i];
 }
 
@@ -120,6 +120,16 @@ const Task *goal(const Game *g) {
         return localTask(g, Q_RIDE);
     if (flagIndex(g) >= 0 && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
+    if (g->p.riding && !g->pin && g->p.area == FIELD &&
+        ((g->p.tracked == Q_TOR && !g->p.hillside) ||
+         (g->p.tracked == Q_POTS && chapter(&g->p, Q_POTS)->task.site == CRAB_TARGET))) {
+        bool goose = g->p.tracked == Q_TOR;
+        Point at = animalTrail(g, goose ? BARLEY_GOOSE : KETTLE_CRAB);
+        static const Task halt[] = {{0, CRAB_TARGET, "B   Dismount to sketch"},
+                                    {0, GOOSE_TARGET, "B   Dismount to sketch"}};
+        if (dist(at.x - g->p.x, at.z - g->p.z) < 10)
+            return halt + goose;
+    }
     int trail=fieldPin(g);
     if (g->p.riding && (trail >= 0 || (!g->pin && g->p.tracked == Q_WILD))) {
         int k = trail >= 0 ? trail : unseenKind(&g->p);
@@ -167,7 +177,8 @@ const char *hintFor(const Game *g, int quest) {
         return worksHint(p,quest);
     if (quest == Q_WINGS && p->area == FIELD)
         return herdHint(g);
-    if ((quest == Q_TERN || quest == Q_CABLE || quest == Q_POTS) && p->area == FIELD)
+    if ((quest == Q_TERN || quest == Q_CABLE || quest == Q_POTS || quest == Q_TOR) &&
+        p->area == FIELD)
         return chapter(p, quest)->hint;
     if (quest == Q_TABLE && (p->area == FIELD || (p->area == INN && q->site == BLUE_JUG)))
         return chapter(p,quest)->hint;
@@ -452,8 +463,8 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         if (crossing) guideCrossing(p,to);
         return true;
     }
-    if (id == CRAB_TARGET && p->area == FIELD) {
-        *to = animalTrail(g, KETTLE_CRAB);
+    if ((id == CRAB_TARGET || id == GOOSE_TARGET) && p->area == FIELD) {
+        *to = animalTrail(g, id == CRAB_TARGET ? KETTLE_CRAB : BARLEY_GOOSE);
         if (crossing)
             guideCrossing(p, to);
         return true;

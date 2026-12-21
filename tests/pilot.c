@@ -180,6 +180,8 @@ void approach(int expected, float remaining, const char *frame) {
         }
         int species=fieldPin(&g);
         if(species<0) species=unseenKind(&g.p);
+        if (expected == GOOSE_TARGET)
+            species = BARLEY_GOOSE;
         if (expected == CRAB_TARGET)
             species = KETTLE_CRAB;
         if(expected==-8 || expected==-9) {
@@ -198,8 +200,8 @@ void approach(int expected, float remaining, const char *frame) {
             (expected == ROAD_TARGET && nearbyPlace(&g) == roadLead(&g.p)) ||
             (expected == SIGNAL_TARGET && onDisk(&g.p)) ||
             (expected == PETAL_TARGET && onLily(&g.p) == nextLily(&g.p)) ||
-            ((expected == WILD_TARGET || expected == CRAB_TARGET) && g.wild.subject >= 0 &&
-             homeOf(&g.wild, g.wild.subject)->kind == species)) {
+            ((expected == WILD_TARGET || expected == CRAB_TARGET || expected == GOOSE_TARGET) &&
+             g.wild.subject >= 0 && homeOf(&g.wild, g.wild.subject)->kind == species)) {
             if (frame)
                 mark(frame);
             return;

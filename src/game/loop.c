@@ -277,7 +277,7 @@ static void menu(Game *g, Cmd c) {
         readPlace(g, sharedPlace(g));
         return;
     }
-    if (g->page == TALK && g->dialog == HEALER && (h & Y) && !(h & B) && g->p.hillside) {
+    if (g->page == TALK && g->dialog == HEALER && (h & Y) && !(h & B)) {
         bindWindow(g);
         return;
     }

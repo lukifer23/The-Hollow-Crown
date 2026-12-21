@@ -1637,3 +1637,26 @@ Desktop RTX 2050, SDL offscreen, 480×360, 640×480 interface, CPUs 0 and 2, GPU
 During play the four Watch interiors peaked at 14,679, 10,672, 8,664 and 5,522 triangles respectively and up to six draw calls each. The full approach reached 40,929 triangles and 63 calls. The first frame arrived at 121.10 ms in the Refusal desktop run. Physical 0.67 timings remain to be measured.
 
 At this checkpoint QEMU's ARM simulation and mixer produced 320 PASS records. The standalone ARMv7 build verified 57 files.
+
+### The Bell board and Tor’s Window
+
+* The assembled Linux 0.67 test run gave 856 PASS lines, including ASan, UBSan, the drawings on an alpha surface, migration, the old owl lamp and storage failure injection. Count includes repeated routes. The separate reading-marker check passed for 18 recordings. All 55 SDL command replays passed (371,623 frames). Compared 212 views on 14 routes against full geometry.
+* `notices` follows two leads. A first visit can put a reachable destination in the book without inventing a meeting, sighting, conversation or reward. The bell to the hall was 471 m by the fitted path. After reload, the new hall and the kid had replaced both unconfirmed pages with real evidence.
+* `lamps` starts with no drawings. Cancel, ask how to find an owl, return, draw a goose and hang it, then keep the lamp through a restart. `naturalist` changes the lamp. `odyssey` reaches 28 completed stories and goes back for Tor’s answer. The west window, its previous contents in storage, the answer and 1,511 XP survived reload. Each bank took 888 bytes. Reviewed the three-minute Bell board recording and the 98-second lamp recording by sampling the 640×480 frames. They use uninterrupted input with extra time to read.
+
+The following Linux runs used logical CPUs 0 and 2, 480×360 internals, offscreen SDL and GPU wait. Timings are in milliseconds. The maximum save column covers the disposable desktop profile.
+
+| Route | Play frames | Median | p95 | p99 | Worst | Transition median / worst | Max save | Peak KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Notices](../benchmarks/desktop/0.67-notices-480.csv.gz) | 3,882 | 0.210 | 0.438 | 0.483 | 2.231 | 0.388 / 0.978 | 0.088 | 163,936 |
+| [Lamps](../benchmarks/desktop/0.67-lamps-480.csv.gz) | 1,600 | 0.264 | 0.486 | 0.547 | 2.100 | 0.444 / 0.906 | 0.089 | 165,244 |
+
+### Physical 0.67
+
+On the original GA36-MB A23 with Panel 2, the same `naturalist` frame 1289 produced two different images at 480×360 with a 640×480 interface. A 0.66 capture stopped early to isolate the defect. The complete 0.67 staged route ran for all 5,177 frames with one snapshot and verified its new profile at 36 XP. The capture makes the worst frame unsuitable for a clean timing comparison.
+
+| 0.66 | 0.67 |
+|---|---|
+| ![Lamp with its light knocked out](shots/torBefore.png) | ![Goose pattern with the lamp lit](shots/torAfter.png) |
+
+These are device framebuffer readbacks on black, each verified by SHA-256 after transfer. In a 160×160 square at (59,145) the number of pixels with alpha below 250 fell from 24,311 to zero. At (131,229) the RGB values stayed at (255,255,172) and alpha changed from 0 to 255. The 0.67 frame was opaque throughout. The supervised `--proof-book` run reported an eight-bit alpha surface, passed 18 prints, both Fox pictures and the key after swapping pages. The four lamp cutouts had 5,580, 9,429, 6,676 and 6,600 sampled dark pixels and zero low-alpha pixels. These checks verify rendering on the target. Human readability and controls still need playtesting.

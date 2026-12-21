@@ -24,9 +24,9 @@ static void lampDial(int k, V center, float size, float t) {
     limb(back, face, .767f * size, .735f * size, 12, 0xffec92);
     for (int i = first; i < nv; i++)
         verts[i].a = 0;
-    V animal = {face.x, center.y - .535f * size, face.z - .18f * size};
+    V animal = {face.x, center.y - (k == KETTLE_CRAB ? .345f : .535f) * size, face.z - .18f * size};
     first = nv;
-    float scale = (k == KETTLE_CRAB    ? .872f
+    float scale = (k == KETTLE_CRAB    ? .77f
                    : k == LOCKET_OWL   ? 1.09f
                    : k == BARLEY_GOOSE ? .82f
                                        : .58f) *
@@ -129,43 +129,88 @@ static const char *pattern(const Save *p, int k) {
                "his own.";
     }
 }
+static void lampPanel(const Game *g) {
+    const Save *p = &g->p;
+    int k = g->row, lit = lampKind(p);
+    bool ready = sketched(p, k);
+    label(86, 37, 1, GOLD, "Tor's Window");
+    if (p->nightlight)
+        icon(386, 42, 27, I_CHECK, TEAL);
+    label(-506, 43, 0, TEAL, "%s", p->nightlight ? "Quest complete" : "Hang one lamp");
+    panel(283, 96, 333, 363);
+    for (int n = IVI_PAGES; n < KINDS; n++) {
+        int y = 111 + (n - IVI_PAGES) * 37;
+        bool have = sketched(p, n), selected = n == k;
+        if (selected) {
+            rect(296, y, 307, 34, SELECTED, 255);
+            rect(296, y, 4, 34, GOLD, 255);
+        }
+        icon(305, y + 4, 25,
+             lit == n ? I_LAMP
+             : have   ? I_CHECK
+                      : I_PAW,
+             lit == n ? GOLD
+             : have   ? TEAL
+                      : MUTED);
+        label(338, y + 5, 0, selected ? GOLD : CREAM, "%s", kinds[n].name);
+        label(492, y + 5, 0,
+              lit == n ? GOLD
+              : have   ? TEAL
+                       : MUTED,
+              "%s",
+              lit == n ? "Hanging"
+              : have   ? "Ready"
+                       : "Draw first");
+    }
+    rect(305, 264, 288, 2, GOLD, 119);
+    paragraph(ready ? pattern(p, k) : kinds[k].habitat, 305, 273, 289, CREAM);
+    rect(305, 378, 288, 2, GOLD, 119);
+    label(306, 385, 0, TEAL, "Up / Down     Choose");
+    label(306, 418, 0, CREAM, "A   %s    B   Back",
+          !ready     ? "Find animal"
+          : lit == k ? "Keep lamp"
+                     : "Hang lamp");
+    panel(25, 366, 242, 93);
+    label(-146, 378, 0, GOLD, "%s", kinds[k].name);
+    label(-146, 412, 0, TEAL, "%s",
+          !ready     ? "Hold L1 near it"
+          : k == lit ? "In Tor's window"
+                     : "Ready to hang");
+}
+
 void guidePanel(Game *g) {
     int i = g->row;
     const AnimalKind *a = &kinds[i];
     panel(24, 24, 592, 63);
     icon(43, 39, 34, I_PAW, TEAL);
-    bool window = g->wild.binding;
+    if (g->wild.binding) {
+        lampPanel(g);
+        return;
+    }
     bool found = sketched(&g->p, i);
-    label(86, 37, 1, GOLD, "%s", window ? "Tor's window" : "Ivi's field guide");
-    if (window)
-        label(443, 43, 0, TEAL, "Paper lamp");
-    else
-        label(448, 43, 0, CREAM, "Page   %d / %d", i + 1, KINDS);
+    label(86, 37, 1, GOLD, "Ivi's field guide");
+    label(448, 43, 0, CREAM, "Page   %d / %d", i + 1, KINDS);
     panel(283, 96, 333, 363);
     label(-449, 111, 1, GOLD, "%s", a->name);
-    label(306, 155, 0, TEAL, "%s",
-          window  ? (lampKind(&g->p) == i ? "Hanging in the window" : "Choose a drawing")
-          : found ? "Sketch complete"
-                  : "Where to look");
-    paragraph(window ? pattern(&g->p, i) : found ? a->notes : a->habitat, 306, 189, 287, CREAM);
+    label(306, 155, 0, TEAL, "%s", found ? "Sketch complete" : "Where to look");
+    paragraph(found ? a->notes : a->habitat, 306, 189, 287, CREAM);
     if (!found)
         paragraph(g->p.riding ? "B to dismount first. Face it and hold L1 or F to draw."
                               : "Face it. Stand still and hold L1 or F to draw.",
                   306, 292, 287, GOLD);
-    if (found && !window && i >= IVI_PAGES)
+    if (found && i >= IVI_PAGES)
         label(306, 338, 0, GOLD, "%s",
               g->p.area == FIELD ? "X   Call       Y   Find Ivi" : "X   Imitate the call");
     rect(306, 368, 289, 2, GOLD, 119);
-    label(306, 377, 0, TEAL, "Left / Right    %s", window ? "Choose" : "Turn page");
-    const char *action = window ? (lampKind(&g->p) == i ? "Keep lamp" : "Hang lamp")
-                         : i < IVI_PAGES && !g->p.softStep ? "Track quest"
-                         : fieldPin(g) == i                ? "End trail"
-                         : outside(g->p.area)              ? "Find animal"
-                                                           : "Return";
+    label(306, 377, 0, TEAL, "Left / Right    Turn page");
+    const char *action = i < IVI_PAGES && !g->p.softStep ? "Track quest"
+                         : fieldPin(g) == i              ? "End trail"
+                         : outside(g->p.area)            ? "Find animal"
+                                                         : "Return";
     label(306, 412, 0, CREAM, "A   %s     B   Back", action);
-    for (int n = window ? IVI_PAGES : 0; n < KINDS; n++) {
-        int gap = window ? 33 : 230 / (KINDS - 1);
-        int x = 37 + (window ? n - IVI_PAGES : n) * gap;
+    for (int n = 0; n < KINDS; n++) {
+        int gap = 230 / (KINDS - 1);
+        int x = 37 + n * gap;
         rect(x, 416, gap - 2, 37, INK, 222);
         if (n == i)
             rect(x, 416, gap - 2, 3, GOLD, 255);

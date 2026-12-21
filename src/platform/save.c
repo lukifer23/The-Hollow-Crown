@@ -114,6 +114,8 @@ bool valid(const Save *p) {
         return false;
     if (!validRiver(p) || !winterValid(p) || !skyValid(p) || !validSignals(p))
         return false;
+    if (p->tracked == Q_TOR && !p->hillside && !hasLead(p, Q_TOR))
+        return false;
     if (p->nightlight && (!(p->hillside & p->nightlight) || (p->nightlight & (p->nightlight - 1))))
         return false;
     if (p->softStep && p->sketches != 15)
@@ -164,7 +166,8 @@ enum {
     LEAD_RECORD = 0x40011,
     NEW_SEAM = 0x50001,
     ROOM_BASE = 0x60000,
-    ROOM_GAP = 0x60010, // reserved by the forward-reader fixture
+    // Two old unknown-item fixtures (0x60010 and 0x60012) stay protected.
+    FIRST_PAPER = 0x60013,
     BEDTIME_RECORD = 0x60040,
     SALT_SKETCH = 0x70001,
     TAILORING = 0x80001,
@@ -207,7 +210,15 @@ enum {
 };
 #undef PAIR
 #undef ONE
-_Static_assert(ROOM_BASE + FURNITURE_IDS < BEDTIME_RECORD,
+// Append-only item IDs. Never infer ownership from a shelf position.
+static unsigned roomTag(int id) {
+    if (id < SHEPHERD_TOY)
+        return ROOM_BASE + id;
+    if (id == SHEPHERD_TOY)
+        return 0x60011;
+    return FIRST_PAPER + (id - TOR_TREE);
+}
+_Static_assert(FIRST_PAPER + FURNITURE_IDS - TOR_TREE <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,
@@ -333,9 +344,12 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.room.read = value;
                 continue;
             }
-            if (tag == ROOM_GAP)
-                return -2;
-            if (tag > ROOM_BASE && tag <= ROOM_BASE + FURNITURE_IDS) {
+            if (tag > ROOM_BASE && tag < BEDTIME_RECORD) {
+                int id = 1;
+                while (id < FURNITURE_IDS && roomTag(id) != tag)
+                    ++id;
+                if (id == FURNITURE_IDS)
+                    return -2;
                 // A future piece, place, orientation or record flag must
                 // block older writers. Corrupt combinations fail validLayout.
                 int place = value & 255;
@@ -343,7 +357,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     return -2;
                 if (!place)
                     return -1;
-                r->p.room.item[tag - ROOM_BASE - (tag > ROOM_GAP)] = (uint16_t)value;
+                r->p.room.item[id] = (uint16_t)value;
                 continue;
             }
             if (tag == NEW_SEAM) {
@@ -503,6 +517,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         // Preserve the earlier unknown quest fixture. The first supported
         // use of this ID has a permanent lead when the bank is written.
+        if (p->tracked == Q_TOR && !p->hillside && !hasLead(p, Q_TOR))
+            return -2;
         if (((p->tracked == Q_SHADOW && !hasLead(p, Q_SHADOW)) || inCitadel(p->area)) && !p->watch)
             return -2;
         if (p->tracked == Q_WINGS && !hasLead(p, Q_WINGS) && !sailKnown(p))
@@ -682,7 +698,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         }
         for (int id = 1; id < FURNITURE_IDS; ++id)
             if (val->p.room.item[id]) {
-                put(&b, ROOM_BASE + id + (ROOM_BASE + id >= ROOM_GAP));
+                put(&b, roomTag(id));
                 put(&b, val->p.room.item[id]);
             }
         if (val->p.room.read) {

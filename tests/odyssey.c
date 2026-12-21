@@ -368,9 +368,40 @@ void odysseyWalk(void) {
            valid(&g.p));
     refusalWalk(true);
     reached(Q_SHADOW);
-    assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.xp == 1499 && g.p.gold == 146);
+    assert(finishedStories(&g.p) == (1u << Q_TOR) - 1 && g.p.xp == 1499 && g.p.gold == 146);
     assert(g.p.area == HOME && g.p.sail == SKY_BITS && g.p.room.read == BEDTIME_BITS &&
            g.p.watch == WATCH_RECORDS && valid(&g.p));
+
+    // The crab from Saltwake still fits Tor's window even after a trip to the Watch.
+    assert(sketched(&g.p, KETTLE_CRAB) && !g.p.nightlight && g.p.crafting == 39);
+    followStory(Q_TOR);
+    go(0, -3);
+    use(LEAVE);
+    seek(HEALER, NULL);
+    press(A);
+    press(Y);
+    assert(g.page == FIELD_GUIDE && g.wild.binding);
+    for (int i = 0; i < 3 && g.row != KETTLE_CRAB; i++)
+        press(RIGHT);
+    assert(g.row == KETTLE_CRAB);
+    mark("oldCrab");
+    press(A);
+    assert(g.page == TALK && g.p.xp == 1511 && g.p.crafting == 44);
+    press(A);
+    reached(Q_TOR);
+    press(SELECT);
+    assert(g.page == BOOK && g.row == Q_TOR);
+    mark("torDone");
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !g.index.missing);
+    mark("allTwentyEight");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    paperTreeHome();
+    resumeTrip();
+    assert(g.p.area == HOME && finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 &&
+           lampKind(&g.p) == KETTLE_CRAB && g.p.gold == 146 && valid(&g.p));
 }
 
 static int primedPipe(int side) {

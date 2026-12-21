@@ -75,6 +75,15 @@ RESTS = {"homestead": {
     "gateGlass": 6, "noBolt": 5, "fiveCups": 6, "eastWall": 5, "eastPaper": 3,
     "cartWay": 5, "goldShed": 5, "stoneRoads": 5, "farBank": 5, "latch": 6,
     "brake": 5, "unaPie": 5, "bessGrind": 5, "coldCup": 5, "shadowGlass": 5
+}, "notices": {
+    "firstNotes": 5, "boatFirst": 4, "easternLead": 5, "leadMap": 4, "goalZoom": 3,
+    "copiedNote": 4, "leadLocal": 2, "leadRegional": 3, "firstDirections": 3,
+    "trackedLead": 3, "easternCry": 5, "confirmedCry": 4, "confirmedHall": 5,
+    "afterCopy": 3
+}, "lamps": {
+    "noPatterns": 4, "drawFirst": 5, "crabPattern": 4, "hornPattern": 4,
+    "owlPattern": 4, "findTorBird": 4, "oneReady": 5, "firstHanging": 5,
+    "gooseKept": 4, "torStory": 4
 }, "naturalist": {
     "gannet": 4, "meridian": 4, "blueRail": 4, "gooseBook": 6, "ibexBook": 6,
     "owlBook": 6, "pearTree": 6, "crumbs": 5, "paperGoose": 5, "paperOwl": 5,
@@ -82,7 +91,7 @@ RESTS = {"homestead": {
 }}
 
 
-def readalong(path, out):
+def reading_times(path):
     rests = RESTS[path.stem]
     points = path.with_name(path.stem + "-points.txt")
     waits = {}
@@ -98,6 +107,11 @@ def readalong(path, out):
         seen.add(name)
     if seen != set(rests):
         raise ValueError(f"Missing {set(rests)-seen}")
+    return waits
+
+
+def readalong(path, out):
+    waits = reading_times(path)
     with path.open() as commands, out.open("x") as film:
         for tick, line in enumerate(commands, 1):
             film.write(line)
@@ -108,4 +122,9 @@ def readalong(path, out):
 
 
 if __name__ == "__main__":
-    readalong(Path(sys.argv[1]), Path(sys.argv[2]))
+    if sys.argv[1:] == ["--check"]:
+        for name in RESTS:
+            reading_times(Path("build") / (name + ".txt"))
+        print("PASS reading markers for", len(RESTS), "recordings")
+    elif Path(sys.argv[1]).stem in RESTS:
+        readalong(Path(sys.argv[1]), Path(sys.argv[2]))

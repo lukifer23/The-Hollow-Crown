@@ -64,6 +64,8 @@ static unsigned discoveredPages(const Save *p) {
         pages |= 1u << Q_WINGS;
     if (p->watch)
         pages |= 1u << Q_SHADOW;
+    if (p->hillside)
+        pages |= 1u << Q_TOR;
     return pages;
 }
 unsigned pendingStories(const Save *p) {
@@ -133,6 +135,9 @@ const char *loosePage(const Save *p) {
             if (!p->watch)
                 return "The edge of a seal. 'The Watch still keeps a place by the door.' Try the "
                        "hall at the top of the Laurel Stair.";
+            if (!p->hillside)
+                return "A feather. 'Could you draw me a goose?' Try the barley barn south of "
+                       "Gannet Farm.";
             return NULL;
         }
         if (schoolKnown(p))

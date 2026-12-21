@@ -308,8 +308,8 @@
           "when": "AT_WINDOW",
           "after": [],
           "ask": "Did Tor like the light?",
-          "reply": "He was very still. Then he said the picture was missing something. His nose. He'd put it right up against the glass.",
-          "again": "Tor keeps a little cloth by his bed. Every morning he polishes the place where his nose was."
+          "reply": "He put his nose right up to the glass. He's made you a pear tree out of the offcuts. 'So we can see the same thing.' Try your cottage shelf.",
+          "again": "Tor calls the tree Pip. Don't tell our Pip. He'll want to know which of them came first."
         },
         {
           "slot": 3,

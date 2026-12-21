@@ -36,9 +36,12 @@ static const Notice notices[] = {
     [Q_WINGS] = {"There's a cry in the birches by the east cart road. Small voice. Enormous "
                  "footprints.   - Len",
                  "Press A beside the goat. Mind the wire."},
-    [Q_SHADOW] = {
-        "The great gate on the eastern pass is open. I'd go myself, but who's on watch?   - Fen",
-        "Press A at a brass ring on a door inside the fort."}};
+    [Q_SHADOW] =
+        {"The great gate on the eastern pass is open. I'd go myself, but who's on watch?   - Fen",
+         "Press A at a brass ring on a door inside the fort."},
+    [Q_TOR] = {"Will you draw me something for my window? I've drawn that pear tree so often it "
+               "has a name.   - Tor",
+               "Hold L1 near a goose. Or ask Ivi for other ideas."}};
 _Static_assert(COUNT(notices) == QUEST_COUNT, "Write the notice for the new lead");
 const char *leadText(int id) {
     return (unsigned)id < QUEST_COUNT ? notices[id].paper : NULL;

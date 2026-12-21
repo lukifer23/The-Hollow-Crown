@@ -618,9 +618,15 @@ void hud(Game *g) {
             label(212, 444, 0, TEAL, "Y  Follow the Watch         A  OK");
         else if (g->dialog == WICK && p.secondFire)
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
-        else if (g->dialog == HEALER && p.hillside)
-            label(286,444,0,TEAL,"Y   Tor's window     A   OK");
-        else if (g->dialog == INNKEEPER)
+        else if (g->dialog == HEALER) {
+            if (p.nightlight) {
+                icon(43, 413, 25, I_CHECK, TEAL);
+                label(76, 414, 0, TEAL, "Tor's Window complete    /    %s",
+                      kinds[lampKind(&p)].name);
+            }
+            label(274, 444, 0, TEAL, "%s",
+                  p.nightlight ? "Y   Change lamp     A   OK" : "Y   Tor's window     A   OK");
+        } else if (g->dialog == INNKEEPER)
             label(258, 444, 0, TEAL, "Y  Wait for dawn     B  Step away");
         else if (g->dialog == TRADER && (p.towpath & ROAD_PASS))
             label(177, 444, 0, TEAL, "Y  East cart / 25 min     A  Trade     B  Leave");

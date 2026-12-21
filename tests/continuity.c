@@ -228,6 +228,8 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
+            if (id == Q_TOR)
+                t.p.hillside = kinds[BARLEY_GOOSE].stamp;
             if (id == Q_SHADOW)
                 t.p.watch = WATCH_GLASS;
             if (id == Q_WINGS)

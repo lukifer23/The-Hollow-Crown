@@ -561,6 +561,8 @@ int main(int argc, char **argv) {
         odysseyWalk();
     else if (!strcmp(argv[2], "kettle"))
         kettleWalk();
+    else if (!strcmp(argv[2], "lamps"))
+        lampWalkIvi();
     else if (!strcmp(argv[2], "naturalist"))
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))

@@ -100,7 +100,7 @@ The first column locates a character in the existing game. The voices, private m
 * The [seven](../content/osier-class.json) are Nell, Rue, Ollo, Etta, Neru, Cal and Jory in roll order. Keep the original wishes. Miss Lark is the eighth voice. Nell is Veil's gran. **Nessa** is Eda's gran and the partner Jory made a ring of seeds with. The two grandmothers are different people.
 * In the sky letters Tess leaves cloth for her brother, Linn warns the egg keepers, and Moss tells Gran how to hide a spark. The replies are preserved at the post bells. No claim that their writers are alive today is needed.
 * Fox is a child's signature. The carved ears and the animal on the envelope are a device for the post. Keep the child offstage. Retain the color of the picture sent even if the Leafwing is dyed again.
-* Tor makes art in his own right. The hillside lamp is a view through a window for someone who cannot travel there yet. Nurture that exchange.
+* Tor makes art in his own right. The hillside lamp is a view through a window for someone who cannot travel there yet. After the lamp, Ivi passes on the paper tree Tor made with the offcuts. He wants the traveler to see the same thing from home. He calls the tree Pip. Only a second question reveals that joke. The name on the bell notice refers to the real tree.
 * Reed leads to the lamp. Cinder may sing in the belfry or travel, rest and take a new name. Rowan learns to step over a shadow. Mallow waits for a wedding and Purl pulls at a cord. Let a companion notice something before the player without solving it for them.
 
 ## Stories on the shelf
@@ -116,6 +116,7 @@ The labels below describe the purpose of each story. They do not require playing
 | Regional story | The Last Patrol · A Shadow for Rowan · When the River Climbs · Three Little Suns | Early enemies, fruit, water and ice marks count. The patrol came home. Fen still needs Veil's thread. Rime wakes before the family gong. |
 | Personal story | The Lamp and the Hare · A Letter to Yesterday · Seven Sails for Nell · The Twelfth Ring · A Hill of Pink Sheep · A Place at the Table | Test both drawings, both channels, with and without a cottage or mount. A later household decision must keep a gift already received. |
 | Personal story | A Light to Follow | Try the lamp route before the copper post, tea before the first light, either friend before the bird and the letter before meeting either one. Keep both gifts if a cottage comes later. |
+| Personal story | Tor's Window | One lamp completes it. The hillside and salt pool patterns are independent of the four early drawings. The patient wrote the request. Ivi passes on the reply. |
 | Collection | Four Pages for Ivi · The Sunstring Trail · A Quilt of Voices | Include the location of the next unknown species or signal. Reversing a patch changes what is displayed. Both stories still belong to the same resident. |
 | Training | The Feather Guard | Captain Clack can offer a rematch. The first victory stands. |
 

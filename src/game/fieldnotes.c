@@ -49,6 +49,29 @@ Point animalTrail(const Game *g, int target) {
     return at;
 }
 
+const Chapter *windowChapter(const Save *p) {
+    static const Chapter window[] = {
+        {1,
+         {0, GOOSE_TARGET, "Sketch a barley goose"},
+         "Tor wants to see past the pear tree. A paper lamp can put an animal's shadow on the "
+         "curtain. A goose, owl, ibex or crab will do.",
+         "Try the barn south of Gannet Farm. Face a goose and hold L1 still. Or talk to Ivi and "
+         "press Y to choose another animal."},
+        {1,
+         {0, HEALER, "Show Ivi one drawing"},
+         "Tor can see one pear tree from his bed. Take your sketch to Ivi to make a paper lamp for "
+         "his window.",
+         "Talk to Ivi by the pear tree. Press Y, pick a ready drawing, then A. One lamp is enough. "
+         "Ivi's four-page book is a separate request."},
+        {0,
+         {0, -1, "Tor has a paper lamp"},
+         "Tor has a new view from his bed. Look up above Ivi's door by the pear tree to see which "
+         "animal is keeping him company.",
+         "Talk to Ivi and press Y to swap the lamp for free. Pages 5 to 8 fit the window. Press R1 "
+         "to ask her how Tor liked it."}};
+    return &window[p->nightlight ? 2 : p->hillside ? 1 : 0];
+}
+
 const char *lampStory(int k) {
     switch (k) {
     case BARLEY_GOOSE:
@@ -73,12 +96,12 @@ int lampKind(const Save *p) {
     return -1;
 }
 void bindWindow(Game *g) {
-    if (!g->p.hillside)
-        return;
     g->wild.binding = true;
     g->page = FIELD_GUIDE;
     g->row = lampKind(&g->p);
-    if (g->row < 0) {
+    if (!g->p.hillside)
+        g->row = BARLEY_GOOSE;
+    else if (g->row < 0) {
         g->row = IVI_PAGES;
         while (g->row < KINDS - 1 && !sketched(&g->p, g->row))
             ++g->row;
@@ -94,8 +117,9 @@ static void hangLight(Game *g) {
         return;
     bool same = k == lampKind(p);
     p->nightlight = kinds[k].stamp;
-    g->save = 1;
-    g->sound = CHIME;
+    if (!same)
+        g->save = 1;
+    g->sound = same ? RUSTLE : CHIME;
     g->wild.binding = false;
     g->page = TALK;
     g->speaking = 0;
@@ -118,7 +142,7 @@ static void hangLight(Game *g) {
         : k == FLINT_IBEX
             ? "There. Tor traced the horns with his finger. Now he's drawing mountains."
             : "We put the goose by the pear tree. Tor says it can have the crusts from his supper.",
-        first ? "   Window lamp   +12 XP" : "");
+        first ? "   +12 XP" : "");
 }
 
 void guideInput(Game *g, Cmd c) {
@@ -132,15 +156,25 @@ void guideInput(Game *g, Cmd c) {
         if (c.hit & B) {
             g->page = TALK;
             w->binding = false;
-        } else if (c.hit & A)
-            hangLight(g);
-        else if (move) {
-            for (int i = IVI_PAGES; i < KINDS; i++) {
-                k = IVI_PAGES + (k - IVI_PAGES + move + KINDS - IVI_PAGES) % (KINDS - IVI_PAGES);
-                if (sketched(&g->p, k))
-                    break;
+        } else if (c.hit & A) {
+            if (sketched(&g->p, k))
+                hangLight(g);
+            else {
+                // A request for directions is not proof of a sketch. The chosen
+                // animal is a temporary trail like the ones in Ivi's field guide.
+                if (!g->p.hillside && !hasLead(&g->p, Q_TOR)) {
+                    g->p.leads |= 1u << Q_TOR;
+                    g->save = 1;
+                }
+                pinDirection(g, -NMARKS - 1 - k);
+                w->binding = false;
+                g->page = PLAY;
+                g->sound = RUSTLE;
+                note(g, "Face the animal and hold L1 to draw");
             }
-            g->row = k;
+        } else if (move) {
+            g->row = IVI_PAGES + (k - IVI_PAGES + move + KINDS - IVI_PAGES) % (KINDS - IVI_PAGES);
+            g->sound = RUSTLE;
         }
     } else if (c.hit & B) {
         g->page = BOOK;

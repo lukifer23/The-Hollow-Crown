@@ -31,6 +31,7 @@ postmark
 homestead
 detour
 naturalist
+lamps
 odyssey
 visitors
 lark

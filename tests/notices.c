@@ -29,6 +29,8 @@ void noticesWalk(void) {
     assert(g.page == PLAY && !g.p.leads && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
     press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_TOR);
+    press(UP);
     assert(g.index.ids[g.index.cursor] == Q_SHADOW);
     mark("easternLead");
     press(A);
@@ -66,6 +68,11 @@ void noticesWalk(void) {
     press(SHOT);
     mark("trackedLead");
     press(SPRINT);
+    assert(g.index.ids[g.index.cursor] == Q_SHADOW);
+    press(DOWN);
+    assert(g.index.ids[g.index.cursor] == Q_TOR);
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_SHADOW);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_WINGS);
     mark("easternCry");

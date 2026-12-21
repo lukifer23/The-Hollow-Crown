@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -101,6 +101,30 @@ Try **R1** inside the Watch. See that shadow standing where you were a second ag
 | ![The smith appears beside the hammer in a ray of light](docs/shots/restShadow.png) | ![Fen describes a recruit's first lesson](docs/shots/littleDrill.png) |
 
 [How to get there](#the-laurel-stair) · [Help with the mechanisms](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) · [How the king got five answers](docs/NARRATIVE.md#the-right-to-refuse) (spoilers)
+
+### Scraps by the bell
+
+A message from a thirsty sailor reads, “My teapot walked into the salt pools. I was still drinking out of it.” There’s a different handwriting on each scrap. The board is on the **east side of Brindlewick’s bell**. Its chimes are still on the south side.
+
+| Look under the bell | Choose a lead |
+|---|---|
+| ![A traveler facing the papers pinned beside the bell](docs/shots/boardBell.png) | ![A note from Fen about the eastern pass](docs/shots/boardWatch.png) |
+
+Take a copy on the road with **Select → L2**. **X** follows a lead. **A** also opens the map. You can see the whole route, then use **L2** again to trace the turns. [Board and map controls](docs/TRAVELERS_GUIDE.md#the-bell-board)
+
+![A fitted walking route from the bell to the Last Watch, with distance and bearing](docs/shots/boardWalk.png)
+
+### A window for Tor
+
+At Ivi's, **Y** shows four paper patterns. Pick **Draw first** and press **A** to find an animal. Stand still nearby and hold **L1** to sketch. The [black lamp on older Tekko builds](docs/TRAVELERS_GUIDE.md#tors-window) is fixed in 0.67. The picture on the left comes from the handheld.
+
+Ivi's patient Tor has looked out at the same pear tree for a long time. See what happens when you bring him a drawing from farther away. **One lamp finishes the story.** Swapping lamps is free. Ask Ivi how he liked it, and you may find a little bit of the village waiting to go on your own windowsill.
+
+| Choose a drawing | Make room at home |
+|---|---|
+| ![The four patterns and a barley goose ready to hang](docs/shots/torAfter.png) | ![A little pear tree with hanging fruit made from folded paper](docs/shots/torHouse.png) |
+
+[Find the animals, hang the lamp and claim Tor’s gift](docs/TRAVELERS_GUIDE.md#tors-window)
 
 ## The Age of Adventure
 
@@ -338,7 +362,7 @@ Three independent slots save as you play. Save and exit from Pause returns to th
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of up to 27 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 28 journal stories. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
 * [The Shadow Shepherd](docs/TRAVELERS_GUIDE.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.

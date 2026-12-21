@@ -19,7 +19,8 @@ enum Furniture {
     SADDLERY = 14,
     POT_LAMP = 15,
     SHEPHERD_TOY = 16,
-    FURNITURE_IDS = 17
+    TOR_TREE = 17,
+    FURNITURE_IDS = 18
 };
 enum {
     SILL_FIRST = 1,

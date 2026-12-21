@@ -189,8 +189,12 @@ void borrowersWalk(bool returning) {
         mark("allTwentyFive");
         press(B);
         press(X);
-        assert(g.page == BOOK && g.hint == 2);
+        assert(g.page == BOOK && g.row == Q_TOR && !g.hint);
+        press(SPRINT);
+        assert(g.page == CONTENTS && g.index.leads && g.index.count == 2 &&
+               g.index.ids[0] == Q_WINGS);
         mark("threeToes");
+        press(B);
         press(SELECT);
         assert(g.page == PLAY);
     }

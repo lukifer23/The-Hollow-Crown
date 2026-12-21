@@ -256,11 +256,15 @@ void refusalWalk(bool returning) {
         followLane("oat_road", 7, 0);
         press(SELECT);
         press(SHOT);
-        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !loosePage(&g.p));
+        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TOR &&
+               g.index.totals[LIST_OPEN] == 1 && !loosePage(&g.p));
         mark("allTwentySeven");
         press(B);
         press(X);
-        assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+        assert(g.page == BOOK && g.row == Q_TOR && !completed(&g.p, Q_TOR));
+        mark("torUnfinished");
+        press(B);
+        assert(g.page == PLAY && g.p.tracked == Q_SHADOW);
         askFriend(GUARD, "carts themselves", "shield", "fenShield");
         askFriend(TRADER, "carry babies", "loops", "vicoBlanket");
         askFriend(INNKEEPER, "forty-three", "onion", "marnSoup");
@@ -289,6 +293,8 @@ void returnToHall(void) {
     press(SELECT);
     press(SPRINT);
     assert(g.page == CONTENTS && g.index.leads && !(g.index.missing & (1u << Q_WINGS)));
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_TOR);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_SHADOW);
     press(X);

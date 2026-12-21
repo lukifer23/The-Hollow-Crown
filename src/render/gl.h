@@ -54,7 +54,7 @@
     F(VertexAttribPointer)                                                                         \
     F(DrawArrays)                                                                                  \
     F(DrawElements)                                                                                \
-    F(BlendFunc)                                                                                   \
+    F(BlendFuncSeparate)                                                                           \
     F(ReadPixels)                                                                                  \
     F(DeleteProgram)                                                                               \
     F(DeleteBuffers)                                                                               \
