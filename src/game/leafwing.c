@@ -42,7 +42,12 @@ Save safeProfile(const Game *g) {
     p.followFlag = flagIndex(g) + 1;
     p.followPlace = placeIndex(g) + 1;
     p.viaSign = guidedTravel(g) ? g->viaSign : 0;
-    if (g->page == SKY_LIFT && g->wind.voyage != SKY_RESCUE) {
+    // Never resume in the path of a swing whose warning was not saved.
+    if (seekingDawn(&p)) {
+        p.x = 0;
+        p.z = -14.4f;
+        p.yaw = 0;
+    } else if (g->page == SKY_LIFT && g->wind.voyage != SKY_RESCUE) {
         p.x = g->wind.origin.x;
         p.z = g->wind.origin.z;
     } else if (g->gait.over) {

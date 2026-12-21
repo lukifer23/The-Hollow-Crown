@@ -66,7 +66,7 @@ void toll(Game *g, int age) {
             continue;
         a->struck |= 1u << i;
         strike(g, i, MAUL, amount);
-        if (i != CAPTAIN && i != ROOK && encounters[i].kind != WARDEN && e->hp > 0) {
+        if (i != CAPTAIN && i != ROOK && i != VESPER && encounters[i].kind != WARDEN && e->hp > 0) {
             e->stun = (int)fmaxf(e->stun, a->clearNote ? 42 : 25);
             e->state = RECOVER;
             e->wind = 0;

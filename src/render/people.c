@@ -85,6 +85,7 @@ static const Pattern patterns[] = {
     {POST_RIDER, &postTravel, &postFine, 0x774131, 0xfec361, 0x582335, 0xf4ae43, 0xa03934},
     {GLASSBINDER, &glassTravel, &glassFine, 0x454883, 0x66fffc, 0x292756, 0x267e99, 0x9890fe},
     {STORMWEAVE, &snowTravel, &snowFine, 0x304f78, 0x67ddff, 0x26304f, 0x8ae7fe, 0x5195bf},
+    {SUN_HERON, &heronTravel, &heronFine, 0x234366, 0xff5b31, 0x211f42, 0x188190, 0x72edd5},
     {PATCHWORK, &quiltTravel, &quiltFine, 0x2e6377, 0xffce59, 0x41274d, 0xd94342, 0xf79733}};
 const Pattern *design(int id) {
     for (int i = 0; i < COUNT(patterns); ++i)

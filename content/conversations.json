@@ -124,6 +124,15 @@
           "ask": "Who taught the brakes to sing?",
           "reply": "My sister. I was scared of the bend at the birches. She filed a bit off each brass shoe till I could tell how far we'd come by ear.",
           "again": "I tried it on my shop door. Three strokes with the file, one bent hinge. Now it sings every time the wind blows."
+        },
+        {
+          "slot": 8,
+          "key": "VICO_SAFE",
+          "when": "PAIRED_VOICES",
+          "after": [],
+          "ask": "The driver called from a barley field.",
+          "reply": "Grandma would say 'Barley!' whenever we got somewhere in one piece. Even at the seaside. I thought she'd named the horse.",
+          "again": "Wait till I tell my sister about the driver. She thought it was the name of the horse too."
         }
       ]
     },
@@ -244,6 +253,15 @@
           "ask": "Could a child stop an order from a king?",
           "reply": "When they say a guest can refuse, I take them at their word. Whisper into the lip of my bell. I'll stand on the other side. Hear me laugh?",
           "again": "A bell doesn't ask how tall you are. I wish I could say the same for our council."
+        },
+        {
+          "slot": 7,
+          "key": "ORRIN_COUGH",
+          "when": "PAIRED_VOICES",
+          "after": [],
+          "ask": "Even the king's cough came round again.",
+          "reply": "When I pull the rope twice, you can hear the second pull. When I play back the glass, you hear the first pull twice.",
+          "again": "I'd put a fresh question to that voice. Something nobody asked a king. What did you have for tea?"
         }
       ]
     },
@@ -294,6 +312,15 @@
           "ask": "A child hid in it. Read this.",
           "reply": "Hush. Put your head under this bucket. Tap the rim with your nail. Feel that in your teeth? I hope they never struck it.",
           "again": "I'd send someone for that child's dad first. Look for the mark of the wick house. Rain, a star, a little roof."
+        },
+        {
+          "slot": 5,
+          "key": "TALLA_GILT",
+          "when": "MANTLE_EARNED",
+          "after": [],
+          "ask": "Is Vesper's mantle really made of brass?",
+          "reply": "Brass over goose down! Look under the collar. They riveted every quill the wrong way round. Wait. Lift your arms.",
+          "again": "Clever. When you catch a blow the quills slide over each other. That's where the flash comes from."
         }
       ]
     },
@@ -391,6 +418,17 @@
           "ask": "All five wrote the same crooked Y.",
           "reply": "A quirk of the pen? Let me see you make one. Now do all five. See that wobble when you get tired? I suspect a stamp.",
           "again": "Five marks might mean five people. A perfect repeat, though? I'd like to see the stamp."
+        },
+        {
+          "slot": 6,
+          "key": "UNA_COUGH",
+          "when": "PAIRED_VOICES",
+          "after": [
+            "ORRIN_COUGH"
+          ],
+          "ask": "Orrin thinks it's a recording.",
+          "reply": "What if it can answer? Take two copies. Ask one a question and keep the other in a drawer. I'd like to see which one changes.",
+          "again": "One day somebody will have to ask it who counts as 'my people'."
         }
       ]
     },
@@ -538,6 +576,37 @@
           "ask": "Orrin says a child could be the guest.",
           "reply": "I put a new question to the recruits. Who gives the order to leave? They named every officer. One little girl said, 'The one in the cart.'",
           "again": "She's coming back tomorrow. This time I'm going to let her ask the questions."
+        },
+        {
+          "slot": 9,
+          "key": "FEN_BARLEY",
+          "when": "PAIRED_VOICES",
+          "after": [],
+          "ask": "All forty-three made it to the barley.",
+          "reply": "Forty-three. All these years I've been staring at that empty bed, thinking of one. Do you mind if I write the number on my shield?",
+          "again": "One recruit asked me what the score was. I told her. Forty-three to nobody."
+        },
+        {
+          "slot": 10,
+          "key": "FEN_SIGNAL",
+          "when": "HORN_SENT",
+          "after": [
+            "FEN_BARLEY"
+          ],
+          "ask": "Do you hear the gate horn?",
+          "reply": "Three notes in the mist. You could get walkers off the pass in any weather with that. I could kiss that rusty old bird.",
+          "again": "The recruits say it sounds like a goose. I say a goose knows her way home."
+        },
+        {
+          "slot": 11,
+          "key": "FEN_WINGS",
+          "when": "WING_SENT",
+          "after": [
+            "FEN_BARLEY"
+          ],
+          "ask": "Can you see the gold wings?",
+          "reply": "From the sentry box, yes. From here, no. I'll build a little step for the children. They'll want to see her too.",
+          "again": "Yesterday I caught him waving a towel at the gate. He says it's polite to wave back."
         }
       ]
     },
@@ -778,6 +847,15 @@
           "ask": "Do you take goats flying too?",
           "reply": "The shepherd makes ten short trips. I would take the mountain up with them still on it. Saves counting.",
           "again": "Yes. All right. I did miss one once. A brown one standing on a brown rock."
+        },
+        {
+          "slot": 4,
+          "key": "RIME_REPLACEMENT",
+          "when": "MOTHER_LETTER",
+          "after": [],
+          "ask": "Why did a dragon stay at the Watch?",
+          "reply": "When a rider sleeps in the saddle you can stop. When the passenger is a whole valley sleeping? That is a long ride.",
+          "again": "I don't know her name. The scale is from her cheek. We leave one where we mean to return."
         }
       ]
     },

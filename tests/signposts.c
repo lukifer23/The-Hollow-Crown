@@ -54,14 +54,23 @@ void followSign(Game *walk, int mark) {
                     : visitedPlace(&walk->p, mark));
 }
 
+static void liftFixture(Save *p) {
+    p->watch = WATCH_RECORDS;
+    p->skyworks =
+        SAW_ORRERY | SAW_CISTERN | SAW_RISE | SKY_FIVE | (2u << SKY_HAND) | (7u << SKY_BITE);
+    p->keeper = SAW_HERON | FREE_WINGS | LIFT_OPEN;
+}
+
 void reachByGuide(int site) {
     // Start before and during each shift. Alternate on foot and Rowan.
     // Use an independent simulation so each route must reach a live greeting.
     bool lamp = site >= SALT_ROOST && site <= LOFT_BEACON;
     bool wing = site >= GILT_KID && site <= HIGH_CALL;
     bool court = site >= HALL_DOOR && site <= MESS_DOOR;
+    bool lift = site == COURT_LIFT;
     bool stand = site >= CART_HIGH && site <= CART_LOW;
-    assert((actorIndex(site) >= 0 || lamp || wing || court || stand) && sites[site].area == FIELD);
+    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift) &&
+           sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
             .sunhart=MET_AMA|FED_ROWAN|COURIER,.apples=7};
@@ -73,8 +82,10 @@ void reachByGuide(int site) {
             p.watch = WATCH_GLASS;
         else if (court)
             p.watch = 0;
+        if (lift)
+            liftFixture(&p);
         resume(&walk,p);
-        if (court || stand) {
+        if (court || stand || lift) {
             if (stand)
                 walk.p.carriage = CART_OPEN;
             for (int i = 0; i < nlandmarks; ++i)
@@ -86,9 +97,12 @@ void reachByGuide(int site) {
                           : site == HIGH_CALL ? SKY_BITS
                           : site == GILT_KID  ? FOUND_REEL
                                               : HEARD_KID;
-            if (site == HIGH_CALL)
-                walk.pin = nlandmarks;
-            else {
+            if (site == HIGH_CALL) {
+                for (int i = 0; i < nlandmarks; ++i)
+                    if (landmarks[i].site == site)
+                        walk.pin = i + 1;
+                assert(walk.pin);
+            } else {
                 trackQuest(&walk, Q_WINGS);
                 assert(goal(&walk)->site == site);
             }
@@ -114,6 +128,9 @@ void reachByGuide(int site) {
             assert(!walk.pin && !walk.p.riding && valid(&walk.p));
             assert(walk.p.area == GREAT_HALL + (site - HALL_DOOR) &&
                    !solid(walk.p.area, walk.p.x, walk.p.z, .32f));
+        } else if (lift) {
+            assert(walk.page == PLAY && walk.p.area == HOURWELL && !walk.p.riding &&
+                   valid(&walk.p));
         } else if (stand) {
             assert(walk.page == CART_BOOK && walk.inspected == site && !walk.p.riding &&
                    valid(&walk.p));
@@ -264,6 +281,8 @@ void walkingChecks(void) {
     for (int i = 0; i < nlandmarks; i++) {
         int id = landmarks[i].site;
         p.area = sites[id].area;
+        if (id == COURT_LIFT)
+            liftFixture(&p);
         if (id == LOW_CALL || id == HIGH_CALL)
             p.sail = SKY_BITS;
         if (id >= HALL_DOOR && id <= MESS_DOOR)

@@ -63,6 +63,10 @@ void strike(Game *g, int n, int id, int amount) {
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
+    if (n == VESPER) {
+        cutBinding(g, id, amount);
+        return;
+    }
     if (n == CAPTAIN) {
         e->flash = 10;
         impact(g, e->x, e->z, 1.18f, 0xffdc64, 1);
@@ -117,6 +121,25 @@ void strike(Game *g, int n, int id, int amount) {
     g->sound = CHIME;
 }
 
+// The movement of the defense itself winds the little breast clock.
+// Only live threats can trigger the mantle. A wall screens the flash.
+static void featherGuard(Game *g) {
+    Save *p = &g->p;
+    p->hp = p->hp > 92 ? 100 : p->hp + 8;
+    g->fight.healing = 38;
+    for (int i = 0; i < ENCOUNTERS; i++) {
+        if (i == VESPER || !hostile(g, i))
+            continue;
+        Enemy *enemy = g->enemy + i;
+        if (dist(p->x - enemy->x, p->z - enemy->z) > 5.8f ||
+            !clear(p->area, p->x, p->z, enemy->x, enemy->z))
+            continue;
+        enemy->wind = enemy->wave = 0;
+        enemy->stun = 84;
+        enemy->state = RECOVER;
+        impact(g, enemy->x, enemy->z, targetHeight(encounters[i].kind), 0xffe380, 2);
+    }
+}
 void hurt(Game *g, int n, bool wave) {
     if ((g->invul && n != CAPTAIN) || g->p.hp <= 0)
         return;
@@ -146,7 +169,11 @@ void hurt(Game *g, int n, bool wave) {
             g->mana = fminf(100, g->mana + 20);
             g->fight.ward = 42;
         }
-        note(g, "Perfect guard!   X   Counter");
+        if (g->p.outfit == SUN_HERON && g->p.area != TRAINING) {
+            featherGuard(g);
+            note(g, "Heron light!   X   Counter");
+        } else
+            note(g, "Perfect guard!   X   Counter");
         if (n == CAPTAIN && !g->bout.running)
             onLesson(g, GUARD_MARK);
         return;
@@ -252,7 +279,7 @@ static void projectileStep(Game *g, Missile *b, float length) {
         if ((b->passed & (1u << j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
-        if (b->rise > (encounters[j].kind == WARDEN || j == ROOK ? 1.69f : .754f))
+        if (b->rise > (encounters[j].kind == WARDEN || j == ROOK || j == VESPER ? 1.69f : .754f))
             continue;
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
@@ -305,7 +332,7 @@ static void projectiles(Game *g) {
 }
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
-    if (!outside(p->area) && p->area != VAULT && p->area != TRAINING)
+    if (!outside(p->area) && p->area != VAULT && p->area != TRAINING && p->area != MERIDIAN)
         return true;
     Fight *f = &g->fight;
     if (f->ring)
@@ -372,6 +399,15 @@ bool combat(Game *g, Cmd c) {
     if (p->hp > 0)
         return true;
     p->hp = 100;
+    if (p->area == MERIDIAN) {
+        // Reaching the line costs neither gear nor a single open lock.
+        enter(g, MERIDIAN, 0, -14.4f);
+        g->mana = g->energy = 100;
+        g->pitch = -.074f;
+        updateCamera(g, true);
+        note(g, "Safe behind the line. Try a shadow.");
+        return false;
+    }
     p->area = FIELD;
     p->x = 0;
     p->z = -5;

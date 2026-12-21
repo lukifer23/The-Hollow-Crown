@@ -96,6 +96,14 @@ const Task *skyTask(const Game *g, int quest) {
                                 {0, TIDE_OUT, "Return to the Hanging Sky"},
                                 {0, RISE_OUT, "Return to the Hanging Sky"},
                                 {0, LOFT_LADDER, "Climb to Twelve Beds"}};
+    static const Task back = {0, DIAL_RETURN, "South to the sky wheel"};
+    static const Task lift = {0, WELL_LIFT, "Lift to the court"};
+    if (quest == Q_VESPER && !(p->keeper & COURT_SIGNAL))
+        return vesperTask(g);
+    if (p->area == MERIDIAN)
+        return &back;
+    if (p->area == HOURWELL)
+        return &lift;
     bool west = (w & BOTH_WEST) != BOTH_WEST, east = (w & BOTH_EAST) != BOTH_EAST;
     if (!inSkyworks(p->area)) {
         if (w & FIRED_POST)
@@ -137,7 +145,13 @@ const Task *skyTask(const Game *g, int quest) {
 
 const char *skyHint(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (quest == Q_VESPER && !(p->keeper & COURT_SIGNAL))
+        return vesperHint(g);
     switch (skyTask(g, quest)->site) {
+    case DIAL_RETURN:
+        return "Take the gold door behind the white line. It leads back up to the sky wheel.";
+    case WELL_LIFT:
+        return "The open cage below the well's east wall goes straight to the court.";
     case HALL_OUT:
     case MESS_OUT:
     case INK_OUT:

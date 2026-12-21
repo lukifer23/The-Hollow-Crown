@@ -221,7 +221,8 @@ void foes(Game *g) {
     for (int i = 0; i < ENCOUNTERS; i++) {
         const Encounter *def = &encounters[i];
         const Enemy *e = &g->enemy[i];
-        if (def->area != a || (e->hp <= 0 && !e->fading) || dist(g->p.x - e->x, g->p.z - e->z) > 32)
+        if (i == VESPER || def->area != a || (e->hp <= 0 && !e->fading) ||
+            dist(g->p.x - e->x, g->p.z - e->z) > 32)
             continue;
         bool guard = def->kind == WARDEN;
         if (e->wind || e->wave)
@@ -408,7 +409,7 @@ void reticle(const Game *g, int weaponId) {
 
 void danger(const Game *g) {
     int id = frameOpponent(g);
-    if (id < 0)
+    if (id < 0 || id == VESPER)
         return;
     const Encounter *def = encounters + id;
     const Enemy *e = g->enemy + id;

@@ -18,7 +18,7 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 14 more leads.
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 16 more leads.
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
@@ -203,11 +203,98 @@ Hear the order at the top of the steps in the **great hall**. You can do this fi
 |---|---|
 | ![Who can stand on the mat](shots/watchRules.png) | ![The sun turned and a stair came into view](shots/blueOrder.png) |
 
-The whole story is worth 60 XP. The stair marks the limit of this preview. Take the paper to Una, tell Bess about the die and ask Orrin who can refuse. The boots and the bowl give you something to discuss with Fen, Vico and Marn. Try Fen again after hearing what the children did. To ask a question, talk with **A**, then press **R1**.
+The whole story is worth 60 XP. Read the sun again and press **Y** for [the Vault](#the-vault-beneath-the-watch). Take the paper to Una, tell Bess about the die and ask Orrin who can refuse. The boots and the bowl give you something to discuss with Fen, Vico and Marn. Try Fen again after hearing what the children did. To ask a question, talk with **A**, then press **R1**.
 
 | A memory under the cart seat | A scribe's test |
 |---|---|
 | ![Vico remembers the loops](shots/vicoBoots.png) | ![Una tries a signature](shots/unapens.png) |
+
+</details>
+
+## The Vault Beneath the Watch
+
+**0.69 · Two new stories.** If you have already heard the little voice in the great hall, go back up the hall steps to the sun. **A** reads the message. **Y** takes you downstairs. You can play both stories before meeting Orrin or taking a weapon.
+
+Still trying to find the way in? Try **Select → L2**. Tarn has heard water and Fen has spotted a heron. Following either lead points you to the earliest step you need. Finish [The Right to Refuse](#the-right-to-refuse) first. Choose **A Sky to Share** in **Select → R2** and press **X** to follow it. The heron's own page opens once you have the fifth fire.
+
+**Take your time.** Open **Select → A** for a plan. North stays at the top. **Y** on a story page offers a hint. **B** backs out of a puzzle. Set shutters, stored light and open locks stay as you leave them. A live coal and a shadow belong to the current visit. **Start → Save and return to title** is safe partway through.
+
+### A Sky to Share
+
+![The gilded sun at the foot of the Hanging Sky](shots/hangingSky.png)
+
+There are five shapes over the sky wheel. Check the chart on the lower floor. Either the **west** or **east** door can get the post running again. Try them in any order. The south stair leads up to the great hall.
+
+| The post dragon on the chart | One of the two shutters |
+|---|---|
+| ![A dragon, the rising sun and the smith's hammer](shots/chartSky.png) | ![Two lines of light meet on the diamond](shots/diamondsInWater.png) |
+
+<details>
+<summary>Help with the cistern and the sealed bag</summary>
+
+In the **Cistern of Stars**, find a wheel at the south end of the room and one against the west wall. **A** opens a shutter, the pad moves the line and **A** sets it. The south wheel moves a line across the room and the west one moves a line up or down. **Y** brings up a hint.
+
+Cross the lines on the **diamond**, then walk into their light and stay for half a second. Repeat on the **wave**. You can leave a shadow in the light with **R1**. When the second shape lights up, try the hatch at the north end.
+
+Cross the beams right in the middle of the floor and stand there too. Try the cat clasp in the **Dead Letter Loft**. The letter is optional. Later you can ask Rime what she thinks. The ladder at the back opens a way up to **The Twelve Beds**. Once you've used it, read the little boots with **A**, then press **Y** to climb back down.
+
+</details>
+
+<details>
+<summary>Two ways up the Lamplighter's Run</summary>
+
+In the east room stand on the brass footprint to the left of the furnace and tap **R1**. Go to the coals on the right and press **A**. Cross to the **left** gap in the first gust. Between the gusts, walk to the **right** gap. Go up the stairs and press **A** at the lamp.
+
+If the spark goes out, there's an easier way. Go all the way up on foot. Turn the **windlass on the left**. It holds the bellows down and stops both gusts. Go back for a coal and carry it up again for free. Take the north chute to the post or head back to the Hanging Sky.
+
+| Where to cross | The stair plan |
+|---|---|
+| ![Air curling near the first gap](shots/windGates.png) | ![Map of the two gaps, lamp and post](shots/windPlan.png) |
+
+</details>
+
+<details>
+<summary>The fifth fire</summary>
+
+Go around the brass wing and up the north ramp. At the wheel use **Up / Down** to switch between the beak and the bite. Use **Left / Right** to turn each. Compare the beak with the sunrise on the chart. The smith chipped the other ring. **Y** helps and **A** tries the seal. Try as often as you like. On the message about the carts, **Y** takes you through. Read the wheel again with **A** if you left.
+
+![The beak faces east. The bite fits the hammer at the top left.](shots/wheelHand.png)
+
+</details>
+
+### The Hour They Kept
+
+![Vesper seen from the safety of the white line](shots/noonCage.png)
+
+**The Noon Cage** is below the sky wheel. Read the astronomer's notes on the left. The white line is a safe place to watch. Walk south to return to the wheel. After a defeat or a reload during the fight you'll be back behind the line. Each lock you got open stays open. Damage to an unfinished lock resets.
+
+<details>
+<summary>Vesper keeps hitting me. Can I get past without a sword?</summary>
+
+Yes. The signs above her name match the floor. Go **west to the moon**, **east to the star**, then **north to the sun**. Stand on the sign and hold **L1**. One straight ray will bounce back. Or tap **R1** on the sign, then step out of the way. Her next single ray will head for the shadow.
+
+Guard against **three rays**. Jump over the **low wave** with **Y** or hold **L1** to soften it. Neither opens a lock. Wait for the next single ray. Story difficulty gives you extra time. At any lock you can also dodge and attack when she opens her wings. Watch the bar for the opening. Switch methods whenever you like.
+
+| A ray goes back | The wave reaches the north mirror |
+|---|---|
+| ![A streak of turquoise returning to the clasp](shots/vesperRay.png) | ![Jumping over the ring of light](shots/waveJump.png) |
+
+Once she kneels you can go past her to the north door. Try reading the astronomer's notes again on the way back.
+
+</details>
+
+<details>
+<summary>Two bells, a choice and a lift home</summary>
+
+Read either bell. Stand in the ring, tap **R1** and go stand in the other ring. Stay still until the two bells finish the sentence together.
+
+At the north end, **A** reads each offer and **B** lets you walk away. **Y** keeps one signal for this traveler. The **gold wings** rise on the gate or the **horn** calls three notes across the pass. Both earn 75 XP and the **Heron Mantle**. Choose the one you'd like to see or hear every time you come back.
+
+Even before choosing, take the cage lift on the east side of the well to open a permanent shortcut. Look for it in the southeast corner of the courtyard. When you get home, tell Fen how many made it. Ask Orrin about the king, then tell Una what Orrin said. **R1** at Talla's forge lets you ask about the feathers.
+
+| The gate on the way back | Talla examines the stitching |
+|---|---|
+| ![A new gold signal above the pass](shots/wingsRaised.png) | ![Why the quills run backwards](shots/tallaQuills.png) |
 
 </details>
 
@@ -889,6 +976,9 @@ Choose one outfit at a time. Switching costs nothing and keeps your cloak color.
 | Glassbinder | Find the crown in the Counting House | A spark costs 16 mana, or 11 with Talla's upgrade. Your own mana recovery is 50% faster. |
 | Stormweave | Ring the storm gong in the White Spine | Dodge for 18 stamina and deal 4 extra damage per arrow. |
 | Patchwork | Sew five stories with Pip | Sun tea fills both stamina and mana, even if you already have full health. |
+| Heron Mantle | Choose a signal in [The Hour They Kept](#the-hour-they-kept) | A perfect guard outside practice restores 8 health and dazzles nearby foes. |
+
+![The mantle seen from behind in the outfit preview](shots/mantleBack.png)
 
 ![The sealed letter on the post runner's bag](shots/mailbag.png)
 ![The sky glass shoulders and clasp](shots/glassbinder.png)

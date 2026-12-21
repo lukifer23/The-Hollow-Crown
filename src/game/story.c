@@ -31,7 +31,10 @@ int nearest(Game *g) {
     }
     for (int i = 0; i < SITES; i++) {
         Site s = liveSite(g,i);
-        if (s.area != p.area || (i == BLUE_JUG && !invitedInside(&p)) || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) ||
+        if (s.area != p.area || (i == COURT_LIFT && !(p.keeper & LIFT_OPEN)) ||
+            (i >= MOON_SOCKET && i <= SUN_SOCKET) || (i == WELL_GATE && unbound(&p) < FREE_WINGS) ||
+            (i == BLUE_JUG && !invitedInside(&p)) || (g->parade.active && i == HOURGLASS) ||
+            (p.riding && i == ROWAN) ||
             (i >= APPLE_RED && i <= APPLE_GREEN && (p.apples & (1 << (i - APPLE_RED)))) ||
             (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
@@ -72,10 +75,13 @@ void enter(Game *g, int area, float x, float z) {
     g->p.area = area;
     g->shade = (Afterlight){0};
     g->vault = (SkyWork){0};
+    g->heron = (Sunbird){0};
     if (!guidedTravel(g))
         g->pin = 0;
     g->fight = (Fight){.focus = -1};
     resetCoach(g);
+    if (area == MERIDIAN)
+        resetVesper(g);
     g->tile = -1;
     g->notice = g->skillTimer = g->foundTimer = 0;
     g->p.x = x;
@@ -142,6 +148,11 @@ void interact(Game *g, int i) {
         openContents(g);
         showLeads(g);
         return;
+    }
+    if (i >= DIAL_RETURN && i <= COURT_LIFT) {
+        line = heronInteract(g, i);
+        if (!line)
+            return;
     }
     if (i >= SKY_STAIRS && i <= LOFT_CRADLE) {
         line = skyInteract(g, i);

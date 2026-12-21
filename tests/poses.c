@@ -6,6 +6,7 @@
 #include "expression.h"
 #include "animal.h"
 #include "frost.h"
+#include "dungeon.h"
 #include "country.h"
 #include <string.h>
 #include <assert.h>
@@ -905,20 +906,38 @@ int main(void) {
                          .flash = i % 32 < 9 ? i % 32 : 0,
                          .wait = i >= 156 ? s->rest + 156 - i : 0};
             nv = printCount = 0;
-            opponent(&foe, kind, (V){0}, t, (Point){0});
+            if (kind == STAR_HERON) {
+                // Vesper is built in room coordinates by the Noon Cage.
+                // Test the same builder at all three locks and after release.
+                Game bird = {.p = {.area = MERIDIAN, .keeper = SAW_HERON | (i % 4)},
+                             .poseTime = i * 9};
+                bird.enemy[VESPER] = foe;
+                bird.enemy[VESPER].windLength = 84;
+                bird.enemy[VESPER].move = i % 3;
+                bird.heron.loose = i % 65;
+                bird.heron.ray = i % 17;
+                vesperModel(&bird);
+            } else
+                opponent(&foe, kind, (V){0}, t, (Point){0});
             assert(nv > 300 && nv % 3 == 0 && nv < 8400);
             if (nv > most)
                 most = nv;
             for (int j = 0; j < nv; j++) {
                 Vertex v = verts[j];
-                assert(isfinite(v.y) && fabsf(v.x) < 3 && fabsf(v.z) < 3);
+                if (kind == STAR_HERON)
+                    assert(isfinite(v.y) && dist(v.x, v.z) < 9.61f);
+                else
+                    assert(isfinite(v.y) && fabsf(v.x) < 3 && fabsf(v.z) < 3);
                 low = fminf(low, v.y);
                 high = fmaxf(high, v.y);
             }
         }
         printf("Opponent %d height %.3f..%.3f peak %d triangles\n", kind, low, high, most / 3);
         fflush(stdout);
-        assert(low > -.08f && high < 4.7f);
+        if (kind == STAR_HERON)
+            assert(low > -.08f && high > 5 && high < 9.61f);
+        else
+            assert(low > -.08f && high < 4.7f);
     }
     for (int kind = HOUND; kind <= LANTERN_MOTH; kind++) {
         Enemy foe = {.yaw = 1.6f};

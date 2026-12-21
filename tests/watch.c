@@ -2,7 +2,7 @@
 #include "conversations.h"
 #include "memories.h"
 
-static void shareFind(int who, const char *detail, const char *frame) {
+void shareFind(int who, const char *detail, const char *frame) {
     visitReader(who, NULL);
     greetReader(who, NULL);
     askReader(detail, frame);

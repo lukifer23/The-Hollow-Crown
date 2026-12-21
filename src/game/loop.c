@@ -35,7 +35,9 @@ void resume(Game *g, Save p) {
                 .opt = opt,
                 .p = p,
                 .finishedStories = finishedStories(&p),
-                .pitch = .22f,
+                .pitch = p.area == MERIDIAN   ? -.058f
+                         : p.area == HOURWELL ? .061f
+                                              : .22f,
                 .face = p.yaw,
                 .energy = 100,
                 .mana = 100,
@@ -728,6 +730,8 @@ void step(Game *g, Cmd c) {
         vaultStep(g);
     if (p->area == RILL)
         walkRill(g);
+    if (p->area == HOURWELL && g->page == TALK)
+        return;
     if (!combat(g, p->riding ? (Cmd){0} : c))
         return;
     settleSteps(g);

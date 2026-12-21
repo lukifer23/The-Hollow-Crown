@@ -190,7 +190,7 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 |---|---|
 | ![Bess tries the mark on her own palm](shots/handGlass.png) | ![A recruit gets a second lesson](shots/recruitsListen.png) |
 
-**Still hidden.** Where did the carts go, and who took the last watch once the guards had gone? Let the instrument under the hall supply physical evidence. Keep the deeper questions about the sixth chair, the mountain and the cost of clearing the debt open. Leave the ferry crossing for a later trip.
+**At the top of the stair.** Where did the carts go, and who took the last watch once the guards had gone? A traveler leaving here can still ask both questions. [The wheel and the well](#the-hour-they-kept) preserve the answers.
 
 ## The Shadow Shepherd
 
@@ -203,3 +203,21 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 ## Wake Me at the Barley
 
 Vico remembers a much later journey down the same supply road. His sister filed the brake shoes so he could hear his way home. Gran woke him for the mill. Ask who tuned the cart only after he has recognized his blanket. The stitched V and the small loops under a seat tell separate stories. Fen can help the traveler ask about the evacuation, but the family tune and the drivers’ favor stand on their own. Neither proves where the Watch took the first carts.
+
+## The Hour They Kept
+
+**What is on the wheel.** The astronomer gave the offices a working sky on the mountain. It holds a single sun. Glass stores a measure of light and water carries its heat. A smith tends the bellows and a lamplighter carries a coal. The post is the fifth fire. The offices can answer separately. A child's refusal in the great hall stopped the withdrawal here. The mechanism underneath preserves the last answer.
+
+**Who stayed.** The twelve guards took the carts down to the barley. In the loft the rider's own letter says she walked. Her dragon wouldn't let her stay. The footprint on the instrument records who took her shift. Rime can comment on the scale only once someone has found the satchel. She cannot name the dragon or give an eyewitness account. The young sailback on the pass has her own family.
+
+**What the astronomer made.** Vesper was supposed to keep an hour of dark for those who needed sleep. Brass locks on her body force her to hand it over. Releasing her is possible without an attack. Her book has a different last line if the traveler goes back after she kneels. The heron above the west gate is her signal, not a second guardian.
+
+**Who got out.** The cold supper counted forty-two and one more. The last driver accounts for all forty-three. One bell carries the message. The other plays the king's request again with the very same cough. Orrin can propose a recording. Una can ask how to test it, but only after the traveler has taken Orrin's idea to her. Neither has heard the voice answer a fresh question. Keep the distinction alive until someone at court has tried.
+
+**What comes home.** The visitor chooses a signal for the next travelers. Only one spring remains. The horn carries in poor visibility. The wings give the road a gold crest. Fen can ask about the passengers before either choice and discuss the signal afterwards. Vico can now put a meaning to his grandmother's odd word for arriving safely. The family tune can still be found first. Talla needs a mantle to examine and can talk about its quills regardless of what else the visitor is wearing.
+
+| The rider left a scale | Una proposes an experiment |
+|---|---|
+| ![Inside the open satchel](shots/scaleInGold.png) | ![The question Una wants to try on a recording](shots/twoVoices.png) |
+
+**What remains uncertain.** The unanswered report gives the traveler a reason to look for other copies of the command. It does not tell them who or what commands the capital today. Keep the local debt, the reserve, the missing river bell and the deeper history of the sixth chair separate.

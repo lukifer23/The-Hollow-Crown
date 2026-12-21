@@ -172,6 +172,38 @@ int main(int argc, char **argv) {
            disk.chimes == CART_SONG && disk.tracked == Q_ORBITS);
     assert(load(1, &disk) > 0 && !disk.skyworks && !disk.chimes && disk.gold == 1);
     puts("PASS saved shutter and cart survive the retry without a partial award");
+    Save v = g.p;
+    v.area = MERIDIAN;
+    v.x = 0;
+    v.z = -14;
+    v.tracked = Q_VESPER;
+    v.skyworks |= SAW_RISE | SKY_FIVE | (2u << SKY_HAND) | (7u << SKY_BITE);
+    v.keeper = SAW_HERON | 2;
+    assert(valid(&v) && writeSave(2, &v));
+    v.area = HOURWELL;
+    v.z = -8;
+    v.keeper = SAW_HERON | FREE_WINGS | HEARD_BARLEY | HEARD_THRONE | HEARD_BOTH;
+    for (int stage = 0; stage < 2; stage++) {
+        unsigned before = stage ? v.keeper : (SAW_HERON | 2);
+        if (stage) {
+            v.keeper |= SOUND_HORN;
+            v.outfit = SUN_HERON;
+            v.xp += 75;
+        }
+        assert(valid(&v));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &v) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.keeper == before && disk.xp == g.p.xp &&
+                   disk.outfit == g.p.outfit);
+        }
+        assert(writeSave(2, &v) && load(2, &disk) > 0 && disk.keeper == v.keeper &&
+               disk.area == v.area && disk.outfit == v.outfit && disk.xp == v.xp);
+    }
+    assert(load(1, &disk) > 0 && !disk.keeper && !disk.skyworks && disk.gold == 1);
+    puts("PASS a broken lock, both voices, horn and mantle survive failures without crossing "
+         "travelers");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

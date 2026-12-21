@@ -106,6 +106,14 @@ RESTS = {"homestead": {
 }}
 
 
+# The long unarmed descent continues the same two journeys without a cut.
+RESTS["vesper"] = {
+    **RESTS["refusal"], **RESTS["orbits"],
+    "heronPage": 5, "mirrorPlan": 3, "heronNotes": 6, "lastFortyThree": 6,
+    "roadHorn": 5, "roadWing": 5, "fromVesper": 6, "goldMantle": 4, "wingStitch": 3
+}
+
+
 def reading_times(path):
     rests = RESTS[path.stem]
     points = path.with_name(path.stem + "-points.txt")

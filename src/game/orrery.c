@@ -65,7 +65,7 @@ static void markFire(Game *g, unsigned bit, int xp) {
     }
 }
 
-static void arrive(Game *g, int door, int dx, int dz) {
+void vaultArrival(Game *g, int door, int dx, int dz) {
     const Site *s = sites + door;
     unsigned bit = s->area == ORRERY       ? SAW_ORRERY
                    : s->area == TIDE_GLASS ? SAW_CISTERN
@@ -82,6 +82,11 @@ static void arrive(Game *g, int door, int dx, int dz) {
         g->p.yaw = -.154f;
     if (s->area == EMBER_RISE)
         g->pitch = door == RISE_OUT ? .047f : .315f;
+    if (inMeridian(s->area)) {
+        g->p.keeper |= SAW_HERON;
+        g->pitch = s->area == MERIDIAN ? -.074f : .095f;
+        leadQuest(g, Q_VESPER);
+    }
     if (bit) {
         g->p.skyworks |= bit;
         leadQuest(g, Q_ORBITS);
@@ -92,16 +97,26 @@ static void arrive(Game *g, int door, int dx, int dz) {
 bool skyPass(const Game *g) {
     if (g->page != TALK || g->stories.mode)
         return false;
+    if (g->p.area == ORRERY && g->dialog == SKY_DIAL)
+        return g->p.skyworks & FIRED_POST;
+    if (g->p.area == HOURWELL && (g->dialog == WING_SIGNAL || g->dialog == HORN_SIGNAL))
+        return (g->p.keeper & HEARD_BOTH) && !(g->p.keeper & COURT_SIGNAL);
     return (g->p.area == GREAT_HALL && g->dialog == SUN_DAIS && (g->p.watch & ORDER_STAYED)) ||
            (g->p.area == WATCH_MESS && g->dialog == TINY_BOOTS && (g->p.skyworks & POST_OPEN));
 }
 void takeStair(Game *g) {
     if (!skyPass(g))
         return;
-    if (g->dialog == SUN_DAIS)
-        arrive(g, SKY_STAIRS, 0, 1);
+    if (g->p.area == HOURWELL) {
+        visitWell(g);
+        return;
+    }
+    if (g->dialog == SKY_DIAL)
+        vaultArrival(g, DIAL_RETURN, 0, 1);
+    else if (g->dialog == SUN_DAIS)
+        vaultArrival(g, SKY_STAIRS, 0, 1);
     else
-        arrive(g, LOFT_LADDER, 0, -1);
+        vaultArrival(g, LOFT_LADDER, 0, -1);
     updateCamera(g, true);
     follow(g);
 }
@@ -199,25 +214,25 @@ const char *skyInteract(Game *g, int i) {
     unsigned w = g->p.skyworks;
     switch (i) {
     case SKY_STAIRS:
-        arrive(g, SUN_DAIS, -1, 0);
+        vaultArrival(g, SUN_DAIS, -1, 0);
         break;
     case SKY_WEST:
-        arrive(g, TIDE_OUT, -1, 0);
+        vaultArrival(g, TIDE_OUT, -1, 0);
         break;
     case SKY_EAST:
-        arrive(g, RISE_OUT, 1, 0);
+        vaultArrival(g, RISE_OUT, 1, 0);
         break;
     case TIDE_OUT:
-        arrive(g, SKY_WEST, 1, 0);
+        vaultArrival(g, SKY_WEST, 1, 0);
         break;
     case RISE_OUT:
-        arrive(g, SKY_EAST, -1, 0);
+        vaultArrival(g, SKY_EAST, -1, 0);
         break;
     case LOFT_LEFT:
-        arrive(g, TIDE_HATCH, 0, -1);
+        vaultArrival(g, TIDE_HATCH, 0, -1);
         break;
     case LOFT_RIGHT:
-        arrive(g, RISE_HATCH, 0, -1);
+        vaultArrival(g, RISE_HATCH, 0, -1);
         break;
     case TIDE_HATCH:
     case RISE_HATCH:
@@ -225,13 +240,13 @@ const char *skyInteract(Game *g, int i) {
             return "Two locks share a wire. A stamp on the flap. 'Post resumes when one house "
                    "answers with both fires.'";
         if (i == TIDE_HATCH)
-            arrive(g, LOFT_LEFT, 1, 0);
+            vaultArrival(g, LOFT_LEFT, 1, 0);
         else
-            arrive(g, LOFT_RIGHT, -1, 0);
+            vaultArrival(g, LOFT_RIGHT, -1, 0);
         break;
     case LOFT_LADDER:
         markFire(g, POST_OPEN, 0);
-        arrive(g, TINY_BOOTS, 0, -1);
+        vaultArrival(g, TINY_BOOTS, 0, -1);
         note(g, "Mail ladder open below the beds");
         break;
     case LOFT_CRADLE:
@@ -325,6 +340,10 @@ void vaultStep(Game *g) {
     Save *p = &g->p;
     SkyWork *v = &g->vault;
     unsigned w = p->skyworks;
+    if (inMeridian(p->area)) {
+        heronStep(g);
+        return;
+    }
     if (v->chime)
         --v->chime;
     if (p->area == TIDE_GLASS) {

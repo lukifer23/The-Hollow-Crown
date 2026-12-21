@@ -1,7 +1,7 @@
 #pragma once
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
-enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, SPECIES };
+enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -13,6 +13,7 @@ enum {
     PEAL,
     CHIME_KITE,
     ROOK,
+    VESPER,
     ENCOUNTERS
 };
 enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };

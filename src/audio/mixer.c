@@ -345,6 +345,19 @@ static float ambience(Mixer *m) {
 
 static void surroundings(Mixer *m) {
     const Soundscape *s = &m->scene;
+    // Three notes and then a long rest. Respect buffer boundaries, even
+    // when the listener leaves the pass halfway through the call.
+    if (s->horn < .12f) {
+        m->signalNote = 0;
+        m->gate = MIX_HZ / 4;
+    } else if (!m->gate) {
+        static const int notes[] = {50, 57, 62};
+        int key = notes[m->signalNote];
+        cue(m, 1, S_REED, key, 11620, s->horn * .181f);
+        cue(m, 1, S_VIOL, key - 12, 13560, s->horn * .093f);
+        m->signalNote = (m->signalNote + 1) % COUNT(notes);
+        m->gate = m->signalNote ? MIX_HZ * 3 / 5 : MIX_HZ * 21;
+    }
     if (!m->nature) {
         if(s->bridle>.05f)
             fx(m,S_MALLET,m->tack%2?71:74,s->bridle*.096f);
@@ -465,6 +478,7 @@ void mixFrames(Mixer *m, int16_t *out, unsigned frames) {
         unsigned count = minimum(minimum(BLOCK, frames), next - m->position);
         count = minimum(count, minimum(m->timber, m->nature));
         count = minimum(count, minimum(m->spark, m->drip));
+        count = minimum(count, m->gate);
         blend(m, out, count);
         frames -= count;
         m->position += count;
@@ -472,6 +486,7 @@ void mixFrames(Mixer *m, int16_t *out, unsigned frames) {
         m->nature -= count;
         m->spark -= count;
         m->drip -= count;
+        m->gate -= count;
         out += count;
     }
 }

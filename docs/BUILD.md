@@ -35,6 +35,13 @@ python3 tools/tour.py --route lamps --out build/tor drawFirst owlPattern oneRead
 ROUTE=refusal ./build.sh capture
 python3 tools/tour.py --route refusal --out build/watch-rooms emptyHall wax boots smithFalls twoGuests doorway
 ROUTE=refusal bash tools/record.sh
+# A fresh traveler solves both houses, reopens the post and tries Vesper without a weapon.
+python3 tools/tour.py --route orbits --out build/upper firstSky pocketChart windward herRider
+python3 tools/tour.py --route vesper --out build/lower vesper mirrorPlan sunFan returnedRay lowWave wingsInCourt
+ROUTE=vesper ./build.sh capture
+ROUTE=vesper WIDTHS=480 ./build.sh benchmark
+# The alternate order, armed solution, forge and homecoming end the 31-story route.
+python3 tools/tour.py --route odyssey --out build/return allThirtyOne mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views

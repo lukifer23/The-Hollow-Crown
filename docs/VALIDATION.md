@@ -1731,3 +1731,37 @@ The road trip reached 43,816 submitted triangles, 57 calls and 30 terrain cells.
 21 December · 889 PASS lines in `./build.sh test`, including sanitizer, real command routes, migration and injected storage errors. The no-culling comparison passed on the 16 visibility routes. Standalone ARM package and all 338 QEMU records passed. Desktop linker wrappers supplied read-only, full, short write, denied rename, write-time remount, file and directory sync failures. Verified that the previous bank loaded, failure stayed visible, and retry worked. Checked a 15% title warning, 5% play warning, read-only title and failed save in Pause at 640×480 using simulated SDL charge and storage reports. See the [captures](TRAVELERS_GUIDE.md#before-you-put-the-game-away). Physical power thresholds remain untested.
 
 Separately, the original handheld had an unclean shutdown flag with three unused clusters. A read-only pass found no truncated files. Backed up six banks including settings, checked each with the reader, preserved the unclaimed data privately and rehearsed recovery on a sparse copy. The offline device check after reclaiming the three clusters passed, the volume returned writable and the original games’ data, running home and 0.67 installation matched. The children's profiles stayed byte-identical.
+
+## 0.69 · The Hour They Kept
+
+21 December 2026. `./build.sh test` printed 925 PASS records across gameplay, assets, virtual controller, fault injection, graphics, migrations and sanitized runs. Counts include repeated scenarios. This includes a 31-story traveler who starts with Fox, goes home between trips and visits Fen, Vico, Orrin, Una and Talla after using the horn. The early traveler never takes a weapon. Losing, leaving, returning, a wrong dial, the optional letter and ladder, another exit, interrupted listening, an unconfirmed signal and the gold wing all have coverage.
+
+* All 1,024 low ten-bit keeper states checked. Guard alone frees each clasp on all three difficulties. Faults during lock, voices and reward writes kept a readable previous bank and a separate profile. The disposable 0.68.1 musician continued to the stair. Future bits remain protected.
+* The conversation book has 95 topics, 190 answers, 20 participants. The 20-print proof and lamp proof passed. The graphics suite checks the star chart, tide table, sky and rider prints, Vesper's body and attack lanes, seventh outfit and the 31st completion tick. All 59 packaged inputs passed rendered verification. Full-submission visibility matched 245 images on 18 routes.
+* The first mantle exceeded the travel budget. The final 4,032 traveler poses peak at 2,382 triangles. 5,337 first-person poses peak at 2,056. UBSan caught the pose test entering a four-palette builder with the guardian. Protected the field path and tested Vesper’s actual room model. Of 1,260 opponent poses, 180 exercise Vesper at up to 2,424 triangles.
+* The map sample passed 98,304 directed trips, at most 2,801 expanded nodes and 92 bends, plus 88 signed walks. Endurance passed 13.4 km, 507 crossings, 24 save/continue pairs and 118,786 frames. The full `vesper` recording verified 15,737 frames with audio at 640×480. It adds reading time on open pages. No cuts or position changes were inserted.
+* [Linux offscreen](../benchmarks/desktop/0.69-vesper-480.csv.gz), 480×360, unpaced. Play median / p95 / p99 / worst 0.124 / 0.185 / 0.346 / 2.158 ms. Process peak 171,520 KiB. Submission timing includes no forced GPU wait. The ARM package passed hard-float, loader, dependency and reconstruction checks. The hardware rows below use the standalone package.
+
+| The armed route | At the bottom of the Vault | Back in the list |
+|---|---|---|
+| ![Waiting for an opening](shots/heronGuard.png) | ![The two voices in the Well of Hours](shots/hourWell.png) | ![Both new pages complete in the journal](shots/journal31.png) |
+
+### Physical 0.69
+
+Original GA36-MB A23. Battery at 100%, 45.1 GiB free before staging. Verified current app and the off-device backup before transfer. Ran the fresh `vesper` traveler from staging, made a verified copy of the original data, kept 0.67 under `.pre-069` and ran `refusal` from the installed binary. Both ran under the supervisor with disposable card storage and checked their outcomes after reload. Rechecked the entire manifest, launcher, paired data and backup of all three games' saves. Removed verified transfer remnants, returned to the menu and released serial.
+
+Times in ms. The first frame is startup from the program log. Frame counts below exclude the separate first CSV row.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [vesper](../benchmarks/tekko/0.69-vesper-480.csv.gz) play | 9,019 | 18.141 | 18.943 | 36.171 | 48.420 | 3089.98 | 44,144 | 39.697 |
+| vesper menu | 610 | 18.137 | 18.942 | 36.221 | 37.398 |  | | |
+| vesper transition | 197 | 18.171 | 42.901 | 50.678 | 51.952 |  | | |
+| [refusal](../benchmarks/tekko/0.69-refusal-480.csv.gz) play | 4,782 | 18.143 | 19.031 | 36.237 | 48.301 | 3023.04 | 44,196 | 26.544 |
+| refusal menu | 311 | 18.145 | 18.992 | 36.227 | 37.915 |  | | |
+| refusal transition | 60 | 18.224 | 41.484 | 50.414 | 50.414 |  | | |
+
+
+The Vault run averaged 54.13 FPS during play. The Noon Cage accounted for 1,193 gameplay frames, 55.11 FPS, 18.258 ms p95, 19.072 p99, 28.762 worst, at most 13,777 triangles and six calls. The Well of Hours averaged 55.05 FPS in 489 gameplay frames. Six builds, 20 room cache hits, two evictions. Largest build 403,262 bytes, peak CPU preparation 7.959 ms, peak upload submission 2.411 ms.
+
+The [same approach on 0.67](../benchmarks/tekko/0.67-refusal-480.csv.gz) had 4,782 play frames at 18.143 / 19.023 / 36.221 / 48.204 ms, 53.47 FPS and 43,576 KiB. This run gave 53.37 FPS, the same median and 620 KiB more peak RSS. One comparison cannot establish a speed change. Some transitions still exceed 50 ms. These are physical controller-command replays. Human play, the horn ending and a real low-charge warning remain separate checks.

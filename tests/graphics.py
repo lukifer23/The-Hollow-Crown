@@ -589,13 +589,23 @@ def room_stair(frames):
     assert made == [23,24,26,25] and hits>=4,(made,hits)
     print("PASS one build per chamber through retreats, ladder and resumes",made,hits)
 
+def room_vesper(frames):
+    seen=[]
+    hits=drops=0
+    for area,built,hit,drop in room_budget(frames):
+        if built: seen.append(area)
+        hits+=hit
+        drops+=drop
+    assert seen==[23,24,26,25,27,28] and hits>=9 and drops==2,(seen,hits,drops)
+    print("PASS all six chambers, saved locks, lift and return",seen,hits,drops)
+
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
             "housePrint", "goldenPrint", "guestPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -618,6 +628,21 @@ for i, name in enumerate(chapters):
 assert pixels_in(case["pauseBook"],(379,395,490,425),teal)>180
 assert pixels_in(postmark["mailHome"],(251,443,383,470),teal)<8
 assert pixels_in(case["storyTypes"],(48,397,207,420),amber)>285
+vesper = capture(("vesper","aimedAtMe","sunFan","lowWave","returnedRay","lastFortyThree",
+                   "goldMantle","wingStitch","wingsInCourt"),
+                  width=320, route="build/vesper.txt", index="build/vesper-points.txt",
+                  verify=True,metrics=room_vesper)
+for name in ("vesper","sunFan","lowWave"):
+    assert pixels_in(vesper[name],(130,56,517,330),amber)>800, name
+assert pixels_in(vesper["returnedRay"],(0,237,218,424),teal)>900
+assert pixels_in(vesper["lastFortyThree"], (35,341,591,429),cream)>1100
+for name in ("goldMantle","wingStitch"):
+    # The cloth uses dark peacock enamel. Check the body separately from the fine brass trim.
+    assert pixels_in(vesper[name],(40,125,244,369),lambda r,g,b:b>88 and g>88 and r<52 and abs(g-b)<44)>2400, name
+    assert pixels_in(vesper[name],(73,158,214,308),amber)>680, name
+    assert pixels_in(vesper[name],(294,258,572,287),amber)>180
+    assert pixels_in(vesper[name],(283,329,618,396),cream)>980
+print("PASS Vesper at all three clasps, ray, bells, and both faces of the seventh outfit")
 sky = capture(("skyPrint","satchelPrint","pocketChart","chartLines","firstSky","mouthOfFire",
                "windward","crossedGlass","herRider","fiveFromAbove","lastGuard","astronomer"),
               width=320, route="build/orbits.txt", index="build/orbits-points.txt", verify=True,metrics=room_stair)
@@ -972,7 +997,11 @@ done_row("allTwentySix",4)
 done_row("allTwentySeven",3)
 done_row("allTwentyEight",4)
 done_row("allTwentyNine",4)
-done_row("allThirty",5)
+done_row("allThirty",4)
+done_row("allThirtyOne",5)
+for moment in ("fortyThree","mist","oldRecording","heronTailor"):
+    assert pixels_in(case[moment],(37,346,599,423),cream)>960,moment
+assert pixels_in(case["tallaAtForge"],(273,76,448,111),amber)>140
 assert pixels_in(case["torDone"],(37,182,322,223),teal)>300
 assert pixels_in(case["torGift"],(40,340,582,429),cream)>1800
 for picture in ("paperTree","torHouse"):

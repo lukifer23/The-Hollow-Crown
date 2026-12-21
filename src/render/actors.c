@@ -415,7 +415,9 @@ void scene(Game *g) {
             continue;
         // Devices and doors already have models. Keep the paper, seals and
         // floor markings visible without a floating diamond in a close view.
-        if ((i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= LOFT_CRADLE)) {
+        if (i == COURT_LIFT && !(p.keeper & LIFT_OPEN))
+            continue;
+        if ((i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 3.31f)
                 diamond(x, y + (i <= MESS_EAST ? 2.94f : 1.76f) + .061f * sinf(t * 3), z, b.color);
@@ -590,6 +592,8 @@ void scene(Game *g) {
     if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active)
         partyMembers(g);
     if (!a) {
+        if ((p.keeper & LIFT_OPEN) || (p.watch & WATCH_GLASS))
+            courtSignal(g);
         if ((p.tales & PIPES) && inView(-3, 1, 2.6f))
             pipes(g);
         if (p.flags & BEACON) {

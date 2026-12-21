@@ -36,9 +36,23 @@ static void hallShell(int a) {
     Place p = places[a];
     float w = p.width, d = p.depth;
     bool sky = a == ORRERY, fire = a == EMBER_RISE, post = a == POST_LOFT;
-    Color floor = sky ? 0x414971 : fire ? 0x79525a : post ? 0x544362 : 0x2a566b;
-    Color high = sky ? 0x342f57 : fire ? 0x573447 : post ? 0x362b4a : 0x243d59;
-    Color lamp = fire ? 0xff9f62 : post ? 0xf8ca8e : 0x89f6e3;
+    Color floor = a == MERIDIAN   ? 0x394168
+                  : a == HOURWELL ? 0x355a66
+                  : sky           ? 0x414971
+                  : fire          ? 0x79525a
+                  : post          ? 0x544362
+                                  : 0x2a566b;
+    Color high = a == MERIDIAN   ? 0x282447
+                 : a == HOURWELL ? 0x263f50
+                 : sky           ? 0x342f57
+                 : fire          ? 0x573447
+                 : post          ? 0x362b4a
+                                 : 0x243d59;
+    Color lamp = a == MERIDIAN   ? 0xff886e
+                 : a == HOURWELL ? 0xffcd77
+                 : fire          ? 0xff9f62
+                 : post          ? 0xf8ca8e
+                                 : 0x89f6e3;
     float top = vaultRoof(a);
     if (sky || fire) {
         float low = sky ? 3.5f : -5, highZ = sky ? 11.5f : 10;
@@ -129,7 +143,14 @@ void skyDesk(int id) {
         for (int m = -1; m <= 1; m += 2)
             taper(u, y - .046f, z + m * .476f, .062f, .044f, .106f, 6, SUNLIT);
     }
-    if (id == SKY_LOG) {
+    if (id == WING_TRACT) {
+        for (int i = 0; i < 3; i++) {
+            V q = {x + .43f * (i - 1), y + .015f, z};
+            dais(q.x, q.y, q.z, .206f, .021f, 16, 0x774552);
+            q.y += .016f;
+            rune(i, q, .156f, false, i == 1 ? PEARL : 0x293751);
+        }
+    } else if (id == SKY_LOG) {
         dais(x, y + .005f, z, .37f, .016f, 24, 0x824740);
         for (int k = 0; k < 8; k++) {
             float u = k * PI / 4;
@@ -178,7 +199,11 @@ void skyDesk(int id) {
 }
 void skyRoom(int a) {
     hallShell(a);
-    if (a == ORRERY) {
+    if (a == MERIDIAN)
+        meridianRoom();
+    else if (a == HOURWELL)
+        wellRoom();
+    else if (a == ORRERY) {
         skyDoor(SKY_STAIRS, false);
         skyDoor(SKY_WEST, true);
         skyDoor(SKY_EAST, true);

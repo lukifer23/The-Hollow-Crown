@@ -228,7 +228,10 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
-            if (id == Q_ORBITS)
+            if (id == Q_VESPER)
+                t.p.skyworks = SAW_ORRERY | SAW_CISTERN | SAW_RISE | SKY_FIVE | (2u << SKY_HAND) |
+                               (7u << SKY_BITE);
+            if (id == Q_ORBITS || id == Q_VESPER)
                 t.p.watch = WATCH_RECORDS;
             if (id == Q_CART)
                 t.p.carriage = CART_FOUND;

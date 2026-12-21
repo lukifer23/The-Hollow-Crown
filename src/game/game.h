@@ -122,6 +122,7 @@ enum {
     Q_TOR = 27,
     Q_CART = 28,
     Q_ORBITS = 29,
+    Q_VESPER = 30,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -202,6 +203,8 @@ enum {
     TIDE_GLASS = 24,
     EMBER_RISE = 25,
     POST_LOFT = 26,
+    MERIDIAN = 27,
+    HOURWELL = 28,
     AREAS
 };
 typedef struct {
@@ -404,6 +407,19 @@ enum {
     LOFT_RIGHT,
     LOFT_LADDER,
     LOFT_CRADLE,
+    DIAL_RETURN,
+    WING_TRACT,
+    MOON_SOCKET,
+    STAR_SOCKET,
+    SUN_SOCKET,
+    WELL_GATE,
+    WELL_RETURN,
+    RELIEF_BELL,
+    SUMMON_BELL,
+    WING_SIGNAL,
+    HORN_SIGNAL,
+    WELL_LIFT,
+    COURT_LIFT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -511,6 +527,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "sailback.h"
 #include "afterlight.h"
 #include "orrery.h"
+#include "vesper.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -674,6 +691,7 @@ typedef struct {
     HighWind wind;
     Afterlight shade;
     SkyWork vault;
+    Sunbird heron;
     Cable line;
     HillCart cart;
     unsigned finishedStories;
@@ -697,6 +715,16 @@ typedef struct {
     char msg[160];
 } Game;
 
+void vaultArrival(Game *g, int door, int dx, int dz);
+void visitWell(Game *g);
+const char *heronInteract(Game *g, int site);
+void resetVesper(Game *g);
+void advanceVesper(Game *g);
+void heronStep(Game *g);
+void cutBinding(Game *g, int id, int amount);
+void receiveOrder(Game *g);
+const Task *vesperTask(const Game *g);
+const char *vesperHint(const Game *g);
 bool skyPass(const Game *g);
 void takeStair(Game *g);
 const char *skyInteract(Game *g, int site);
@@ -865,6 +893,7 @@ unsigned availableLeads(const Save *p);
 const char *leadText(int story);
 const char *leadAction(const Save *p, int id);
 int leadFirst(const Save *p, int story);
+int copyLead(Game *g, int story);
 void showLeads(Game *g);
 void openContents(Game *g);
 void browseContents(Game *g, Cmd c);

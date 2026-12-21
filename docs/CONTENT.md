@@ -186,3 +186,12 @@ A fork has a permanent positive key, title, post position, exact junction coordi
 ## A song on a road
 
 `tools/coaster.py` walks ox_cart in reverse, follows the charcoal link and turns onto oat_road. It cuts a curve 3.5 m back from each corner and measures the result by chord length. Author a bend on the original line, keep the six keys in their established order and check the generated hand sequence against the view from the seat. Keep the birch stand clear of FIRST_HIDE. After a terrain or lane change run `barley`, `watch`, `sail`, `odyssey` and `make check-map`. Inspect redBrake, rightHand, inTheHem, gannetReturn and sixBrakes at 640×480.
+
+## Beneath the Watch
+
+The two new stories have persistent quest IDs 29 and 30. Their clues on the bell board point to the first unfinished prerequisite. Keep the journal's evidence, navigation targets and map plan in agreement when adding a room. The ridge landmark **The Meridian** is outdoors. The new room is **The Noon Cage** (internal area 27, `MERIDIAN`).
+
+* `orrery.c` owns the two rails, three intersections, windlass and final sky wheel. `skystory.c` owns route and hint choice. Check each change against the actual chart in `skyvault.c`, the room geometry in `vaulthouses.c` and each drawing in the story book. The rider's letter is optional.
+* `vesper.c` resolves a lock exactly once for a reflected ray or a successful break. Keep the visible lanes, mirror footprints and the safe line consistent between simulation, `meridian.c`, the map and HUD. The articulated form in `sunheron.c` has a dedicated pose budget. Small-animal palettes don't apply. Test both the armed and empty-handed routes.
+* `hourwell.c` pairs the voices and handles the spring. `lastorder.c` chooses journal instructions. In the conversation book keep Fen's two final answers mutually exclusive, Una's experiment behind Orrin's explanation, and Rime's memory behind the rider's letter. Check both the outfit preview and the cheaper traveling mesh in `tools/livery.py`.
+* `tools/readalong.py` adds hands-off time only to open text and book pages during recording. Leave real-time arrivals, threats, stuns and moving mechanisms intact. `orbits`, `vesper` and `odyssey` exercise the upper, full peaceful and armed journeys respectively.

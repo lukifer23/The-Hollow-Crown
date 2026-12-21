@@ -17,8 +17,82 @@ static void glyph(int x, int y, int n, Color c) {
         break;
     }
 }
+static void skyLocks(const Game *g) {
+    const Save *p = &g->p;
+    if (p->area == HOURWELL) {
+        if (g->opt.guide) {
+            bool together = p->keeper & HEARD_BOTH;
+            int x = 331;
+            rect(x, 54, 296, 36, INK, 224);
+            for (int j = 0; j < 2; j++) {
+                int id = RELIEF_BELL + j;
+                bool active = together || atMirror(id, p->x, p->z) ||
+                              (g->shade.set && atMirror(id, g->shade.foot.x, g->shade.foot.z));
+                icon(x + 8 + 30 * j, 60, 24, I_BELL, active ? TEAL : MUTED);
+            }
+            label(-510, 60, 0, CREAM, "%s",
+                  p->keeper & COURT_SIGNAL ? "Signal sent"
+                  : together               ? "Both voices"
+                  : g->heron.listen        ? "Listening"
+                  : g->shade.set           ? "Shadow cast"
+                                           : "R1   Afterlight");
+            if (g->heron.listen && !together)
+                rect(406, 83, 208 * g->heron.listen / 35, 4, TEAL, 255);
+        }
+        return;
+    }
+    const Enemy *e = g->enemy + VESPER;
+    if (!seekingDawn(p)) {
+        if (g->opt.guide && unbound(p) < FREE_WINGS) {
+            rect(325, 54, 302, 36, INK, 215);
+            label(-476, 60, 0, TEAL, "Safe behind the line");
+        }
+        return;
+    }
+    bool open = e->state == RECOVER;
+    int n = unbound(p);
+    const char *sign = e->wave                             ? "Jump!"
+                       : e->wind && e->move == TIDE_ATTACK ? "Low wave"
+                       : e->wind && e->move == FAN_ATTACK  ? "Three rays"
+                       : e->wind                           ? "One ray"
+                       : open                              ? "Lock open"
+                       : g->heron.loose                    ? "Lock off"
+                                                           : "Wings shut";
+    Color tone = open ? TEAL : e->wind ? (g->heron.aimed ? 0xff9677 : GOLD) : CREAM;
+    rect(199, 12, 428, 41, INK, 231);
+    label(208, 16, 0, CREAM, "Vesper");
+    for (int j = 0; j < 3; j++)
+        glyph(302 + j * 32, 28, j, j < n ? TEAL : j == n ? GOLD : 0x66758f);
+    rect(210, 43, 169, 5, 0x44516d, 255);
+    rect(210, 43, 169 * e->hp / LOCK_HP, 5, open ? TEAL : GOLD, 255);
+    label(-503, 15, 0, tone, "%s", sign);
+    if (e->wind)
+        rect(398, 43, 216 * (e->windLength - e->wind) / e->windLength, 5, tone, 255);
+    else if (open)
+        rect(398, 43, (int)fminf(216, e->wait * 2), 5, TEAL, 255);
+    if (g->target < 0 && !g->notice && g->opt.guide) {
+        int id = MOON_SOCKET + n;
+        bool shadow = g->shade.set && atMirror(id, g->shade.foot.x, g->shade.foot.z);
+        const char *cue = e->wave || (e->wind && e->move == TIDE_ATTACK)
+                              ? "Y   Jump the ring    /    L1   Guard"
+                          : e->wind && e->move == FAN_ATTACK ? "L1   Guard the fan"
+                          : shadow            ? "Shadow ready    /    Wait for one ray"
+                          : vesperCast(p)     ? "R1   Shadow    /    Hold L1 to reflect"
+                          : open && p->weapon ? "Strike the open lock!"
+                          : n == 0            ? "R1 at the west moon"
+                          : n == 1            ? "R1 at the east star"
+                                              : "R1 at the north sun";
+        rect(69, 426, 502, 38, INK, 232);
+        label(-320, 432, 0, tone, "%s", cue);
+    }
+}
+
 void lockPanel(Game *g) {
     const Save *p = &g->p;
+    if (inMeridian(p->area)) {
+        skyLocks(g);
+        return;
+    }
     if (!g->opt.guide || p->area == VAULT)
         return;
     if (inSkyworks(p->area)) {
@@ -84,11 +158,12 @@ void lockPanel(Game *g) {
         label(459, 60, 0, TEAL, "%s", traceLight(p->mirrors).lit ? "Lens lit" : "Map   Select, A");
     }
 }
+static float scale = 10.6f;
 static int mx(float x) {
-    return 193 + (int)roundf(10.6f * x);
+    return 193 + (int)roundf(scale * x);
 }
 static int my(float z) {
-    return 232 - (int)roundf(10.6f * z);
+    return 232 - (int)roundf(scale * z);
 }
 static void source(int id, int iconId, Color c) {
     if (inSkyworks(sites[id].area))
@@ -141,6 +216,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
+    scale = p->area == MERIDIAN ? 8.32f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -149,6 +225,34 @@ void underMap(Game *g) {
     label(inSkyworks(p->area) ? mx(-area.width) + 11 : 46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
+    case MERIDIAN:
+        rect(mx(-15), my(STILL_LINE), mx(15) - mx(-15), 3, CREAM, 255);
+        rect(mx(-1.6f), my(2.91f), 27, 27, 0x77474e, 255);
+        icon(182, my(1.3f) - 11, 22, I_SHIELD, g->p.keeper & COURT_SIGNAL ? TEAL : GOLD);
+        source(WING_TRACT, I_BOOK, CREAM);
+        for (int i = 0; i < 3; i++) {
+            Site m = sites[MOON_SOCKET + i];
+            glyph(mx(m.x), my(m.z), i, i < unbound(p) ? TEAL : i == unbound(p) ? GOLD : MUTED);
+        }
+        if (unbound(p) == FREE_WINGS)
+            rect(179, my(18) - 3, 28, 9, GOLD, 255);
+        else
+            icon(183, my(17), 20, I_LOCK, MUTED);
+        line = unbound(p) == FREE_WINGS
+                   ? "North past Vesper to the well. South to the sky wheel."
+                   : "Safe below white. R1 on the gold sign. One ray can open a lock.";
+        break;
+    case HOURWELL:
+        tideGlyph(173, 206, 40, I_RUSH, TEAL);
+        source(RELIEF_BELL, I_BELL, p->keeper & HEARD_BARLEY ? TEAL : CREAM);
+        source(SUMMON_BELL, I_BELL, p->keeper & HEARD_THRONE ? TEAL : CREAM);
+        source(WING_SIGNAL, I_UPDRAFT, p->keeper & RAISED_WING ? TEAL : GOLD);
+        source(HORN_SIGNAL, I_BELL, p->keeper & SOUND_HORN ? TEAL : GOLD);
+        rect(mx(12) - 3, my(-6) - 15, 9, 30, GOLD, 255);
+        line = p->keeper & HEARD_BOTH
+                   ? "Wing on the left, horn on the right. East lift to the court."
+                   : "Try both bells beside the well. East lift to the court.";
+        break;
     case ORRERY:
         for (int j = 0; j < 10; j++)
             rect(mx(-3), my(3.5f + j * .8f), 64, 5, 0x66506c, 255);
@@ -375,7 +479,9 @@ void underMap(Game *g) {
           : p->area == SHIELD_FORGE ? "North door"
                                     : "South door");
     label(left, 351, 0, CREAM, "%s",
-          p->area == POST_LOFT                  ? "To Twelve Beds"
+          p->area == HOURWELL                   ? "To the Noon Cage"
+          : p->area == MERIDIAN                 ? "To the sky wheel"
+          : p->area == POST_LOFT                ? "To Twelve Beds"
           : p->area == ORRERY                   ? "To the great hall"
           : inSkyworks(p->area)                 ? "To the Hanging Sky"
           : inCitadel(p->area)                  ? "To the court"

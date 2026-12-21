@@ -60,7 +60,8 @@ enum {
     POST_RIDER = 32,
     GLASSBINDER = 47,
     STORMWEAVE = 65,
-    PATCHWORK = 79
+    PATCHWORK = 79,
+    SUN_HERON = 95
 };
 typedef struct {
     int id, quest;

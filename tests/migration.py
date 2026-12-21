@@ -312,6 +312,11 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<4I',0x20008,255,0x2000a,3|(6<<19)), # bad tide detent
               current[:92] + pack('<4I',0x20008,255,0x2000a,1|16384), # order without the sky
               current[:92] + pack('<6I',0x20008,255,0x2000a,1,0x2000a,1),
+              current[:92] + pack('<II', 0x2000b, 0), # empty keeper record
+              current[:92] + pack('<II', 0x2000b, 4), # beyond the shut dial
+              current[:92] + pack('<6I',0x20008,255,0x2000a,16607|(2<<22)|(7<<25),0x2000b,7|64), # missing both voices
+              current[:92] + pack('<6I',0x20008,255,0x2000a,16607|(2<<22)|(7<<25),0x2000b,6|16), # still bound
+              current[:92] + pack('<6I',0x20008,255,0x2000a,16607|(2<<22)|(7<<25),0x2000b,1023), # two signals
               current[:92] + pack('<II', 0x20009, 0),  # missing cart
               current[:92] + pack('<II', 0x20009, 257), # chime before departure
               current[:92] + pack('<II', 0x20009, 2 | 8<<8), # lower road before farm
@@ -427,6 +432,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',111,27),
                       current[:92]+pack('<II',111,28),
                       current[:92]+pack('<II',111,29),
+                      current[:92]+pack('<II',111,30),
+                      current[:92]+pack('<II',0x2000b,1024),
                       current[:92]+pack('<II',0x2000a,1<<30), # future skywork
                       current[:92]+pack('<II',0x20009,5),
                       current[:92]+pack('<II',0x20009,4 | 64<<8),

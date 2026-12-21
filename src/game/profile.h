@@ -170,7 +170,7 @@ typedef struct {
     int breakfast, line, lamps, teaSet, borrowers;
     unsigned sail, watch, leads;
     unsigned carriage, chimes;
-    unsigned skyworks;
+    unsigned skyworks, keeper;
     Layout room;
     Tailoring stitching;
     unsigned shore, passRead;

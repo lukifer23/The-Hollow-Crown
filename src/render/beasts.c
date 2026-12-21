@@ -274,6 +274,9 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         coach(e, pos, t);
         return;
     }
+    // Room-scale guardians draw in their own pass and have no field rig.
+    if ((unsigned)kind > LANTERN_MOTH)
+        return;
     Rig r;
     buckle(&r, e, kind);
     Joint *p = r.pose;

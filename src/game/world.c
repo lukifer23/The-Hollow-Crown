@@ -145,7 +145,11 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{ORRERY, -1, 0, -.5f, 2.71f, 0, 3.2f},
+static const Fixture fixtures[] = {{MERIDIAN, WING_TRACT, -5.4f, -13.2f, 1.02f, .54f, 1.25f},
+                                   {HOURWELL, -1, 0, .5f, 2.2f, 2.2f, 1.1f},
+                                   {HOURWELL, WING_SIGNAL, -4, 10.3f, .8f, .67f, 1.38f},
+                                   {HOURWELL, HORN_SIGNAL, 4, 10.3f, .8f, .67f, 1.38f},
+                                   {ORRERY, -1, 0, -.5f, 2.71f, 0, 3.2f},
                                    {ORRERY, SKY_DIAL, 0, 12.6f, 1.f, .62f, 1.35f},
                                    {ORRERY, SKY_LOG, -5, -10, 1.04f, .56f, 1.38f},
                                    {TIDE_GLASS, TIDE_ROW, -8.4f, 1, .72f, 0, 1.4f},

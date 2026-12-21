@@ -304,8 +304,57 @@ def quilt(m, near):
     badge(m,"RIBS",.134,1.245,.304,.079,"FIRE")
 
 
+def heron(m, near):
+    # The clock face closes over the sternum. Overlapping plates on
+    # each cape shoulder open around a little night sky. Preserve coat dyes.
+    cloak(m,.303,.413,lambda u:.17*u*u,"GILT",split=.041)
+    for j in range(0,12,1 if near else 2):
+        a=j*pi/6
+        x=.192*sin(a)
+        y=.917+.192*cos(a)
+        z=-.423+(y-.917)*.261
+        diamond(m,"CAPE",(x,y,z),.014,.021,"GILT")
+    crest(m,"CAPE",(0,.918,-.431),.088,stone="GILT")
+    crest(m,"CAPE",(0,.916,-.489),.037,stone="FIRE")
+    for s,k in ((-1,"L"),(1,"R")):
+        count = 6 if near else 4
+        for j in range(count):
+            t=j/(count-1)
+            a=(s*(.032+.208*t),1.113+.115*t,-.317+.039*t)
+            b=(s*(.225+.233*t),.969+.253*t,-.419+.124*t)
+            plume(m,"CAPE",a,b,.061 if not near else .047 if j<4 else .04,"IVORY","BRASS" if j%2 else "PIPING")
+        count = 5 if near else 3
+        for j in range(count):
+            u=j/(count-1)
+            a=(s*(.055+.089*u),.788+.158*u,-.476+.042*u)
+            b=(s*(.032+.309*u),.423+.203*u*u,-.539+.096*u*u)
+            plume(m,"HEM_"+k,a,b,.047 if near else .062,"METAL" if j%2 else "PIPING","GILT")
+        m.profile("ARM_"+k,["PIPING","METAL","POLISH"],8 if near else 5,
+                  (.996,.114,.119,s*.284),(1.044,.139,.143,s*.285),
+                  (1.206,.161,.148,s*.286),(1.292,.073,.102,s*.287),caps="t")
+        m.profile("ELBOW_"+k,["BRASS","METAL","GILT"],7 if near else 5,
+                  (.704,.116,.118,s*.285,.067),(.744,.109,.112,s*.285,.067),
+                  (.849,.119,.121,s*.285,.046),(.884,.124,.124,s*.285,.039))
+        m.profile("SHIN_"+k,["LINING","POLISH","GILT"],7 if near else 4,
+                  (.16,.11,.12,s*.12),(.275,.121,.137,s*.12),
+                  (.368,.134,.141,s*.12),(.4,.141,.153,s*.12))
+        for j in range(3 if near else 2):
+            a=(.137*s,1.223-j*.037,.215)
+            b=((.369+j*.022)*s,1.387-j*.071,.134)
+            plume(m,"RIBS",a,b,.041,"IVORY","BRASS" if j==0 else "PIPING")
+        if near:
+            for j in range(3):
+                diamond(m,"ELBOW_"+k,(s*.284,.766+.039*j,.185),.022,.021,"IVORY")
+            sash(m,(s*.074,1.016,.248),(s*.214,1.18,.188),.022,"BRASS")
+    m.profile("RIBS",["PIPING","LINING","GILT","METAL","IVORY"],10 if near else 7,
+              (.97,.235,.19),(1.17,.29,.222),(1.222,.313,.24),
+              (1.253,.358,.274),(1.321,.31,.274),(1.369,.212,.196),caps="t")
+    badge(m,"RIBS",0,1.166,.27,.109,"FIRE")
+    crest(m,"RIBS",(0,1.165,.301),.047,front=True,stone="POLISH")
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt):
+    for designer in (guard,post,glass,snow,quilt,heron):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

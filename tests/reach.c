@@ -31,6 +31,8 @@ static void floodLayout(int area, int startZ, int chair) {
         tableFixture(&g.p, 4);
         assert(nearest(&g) == BLUE_JUG);
     }
+    if (area == MERIDIAN)
+        g.p.keeper = SAW_HERON | FREE_WINGS;
     bool reached[SITES] = {0};
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {
@@ -39,6 +41,10 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (area == MERIDIAN)
+            for (int m = MOON_SOCKET; m <= SUN_SOCKET; m++)
+                if (atMirror(m, x, z) && dist(sites[m].x - x, sites[m].z - z) < .5f)
+                    reached[m] = true;
         if (site >= 0 && dock(site) && !reached[site]) {
             Point to = landing(site);
             assert(!solid(area, to.x, to.z, .32f));
@@ -126,6 +132,8 @@ void reachChecks(void) {
     flood(HUSH, -10);
     flood(RILL, -10);
     flood(ARCHIVE, -10);
+    flood(MERIDIAN, -14);
+    flood(HOURWELL, -11);
     for (int a = ORRERY; a <= POST_LOFT; ++a)
         flood(a, a == ORRERY ? -12 : a == POST_LOFT ? -6 : -10);
     for (int a = GREAT_HALL; a <= WATCH_MESS; a++)

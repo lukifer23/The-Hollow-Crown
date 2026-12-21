@@ -214,9 +214,9 @@ void fittingPanel(const Game *g) {
     for (int i = 0; i < noutfits; i++) {
         const Outfit *o = &outfits[i];
         bool worn = p->outfit == o->id, owned = canWear(p, o->id);
-        int y = 103 + i * 30;
+        int y = 102 + i * 27;
         if (g->row == i)
-            rect(277, y, 330, 30, SELECTED, 255);
+            rect(277, y, 330, 27, SELECTED, 255);
         icon(285, y + 5, 24, owned ? I_SHIELD : I_PIN, worn ? TEAL : owned ? GOLD : MUTED);
         label(319, y + 5, 0, g->row == i ? GOLD : owned ? CREAM : MUTED, "%s", o->name);
         if (worn) {
@@ -225,7 +225,7 @@ void fittingPanel(const Game *g) {
         } else if (!owned)
             label(537, y + 5, 0, MUTED, "Quest");
     }
-    rect(281, 290, 320, 1, GOLD, 145);
+    rect(281, 293, 320, 1, GOLD, 145);
     label(284, 300, 0, earned ? TEAL : GOLD, "%s",
           earned && current->quest >= 0 ? "Earned in the field" : current->source);
     paragraph(current->benefit, 284, 333, 321, CREAM);

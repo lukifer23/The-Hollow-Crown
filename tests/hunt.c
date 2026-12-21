@@ -19,11 +19,15 @@ static Game chamber(float x) {
 }
 
 void combatChecks(void) {
+    keeperChecks();
     for (int i = 0; i < ENCOUNTERS; ++i) {
         const Encounter *d = &encounters[i];
         assert((unsigned)d->kind < SPECIES && d->name && d->hp > 0);
         assert(!solid(d->area, d->x, d->z, species[d->kind].radius));
-        if (d->area == TRAINING)
+        if (i == VESPER)
+            assert(d->area == MERIDIAN && d->kind == STAR_HERON && !d->flag && !d->bit && !d->xp &&
+                   !d->coins);
+        else if (d->area == TRAINING)
             assert(!d->bit && !d->flag && !d->xp && !d->coins);
         else
             assert(!!d->bit != !!d->flag);

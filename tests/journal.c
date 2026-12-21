@@ -145,6 +145,14 @@ void journalChecks(void) {
                    mapLandmark(&cart, cart.carriage) == j);
             continue;
         }
+        if (l.site == COURT_LIFT) {
+            Save court = {.area = FIELD, .hp = 100};
+            assert(!l.flag && !visibleMark(&court, j));
+            court.keeper = LIFT_OPEN;
+            assert(visibleMark(&court, j) && discovered(&court) == 1 &&
+                   mapLandmark(&court, 1) == j);
+            continue;
+        }
         if (l.site == LOW_CALL || l.site == HIGH_CALL) {
             Save sky = {.area = FIELD, .hp = 100, .sail = HEARD_KID | FOUND_REEL | CUT_LOOSE};
             assert(!l.flag && !visibleMark(&sky, j) && !discovered(&sky));
@@ -195,10 +203,11 @@ void outfitChecks(void) {
         tap(&t, Y);
         assert(t.closeUp && fabsf(fabsf(t.spin) - PI) < .01f && !t.p.outfit);
         tap(&t, A);
-        assert(t.page == PLAY && t.p.tracked == o->quest && !t.p.outfit);
+        assert(t.page == PLAY && t.p.tracked == (o->id == SUN_HERON ? Q_SHADOW : o->quest) &&
+               !t.p.outfit && valid(&t.p) && journalRow(&t.p, t.p.tracked) >= 0);
         ++count;
     }
-    assert(count == noutfits - 1 && count == 5);
+    assert(count == noutfits - 1 && count == 6);
     // Check actual damage and parry opportunity before and after.
     resume(&t, base);
     t.invul = 0;

@@ -130,7 +130,9 @@ const Landmark landmarks[] = {
     {0, LOW_CALL, "The low perch",
      "Whistle by the gold quills. Ride the sailback to the Last Watch."},
     {0, HIGH_CALL, "The high perch",
-     "On the shelf below the west gate. Whistle for a flight to the birches."}};
+     "On the shelf below the west gate. Whistle for a flight to the birches."},
+    {0, COURT_LIFT, "The well lift",
+     "Southeast of the court sun. Go straight down to the two bells."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;
@@ -149,6 +151,8 @@ bool visibleMark(const Save *p, int id) {
     // stays intact, with no parallel flags to get out of step on load.
     if (!landmarks[id].flag) {
         int who = landmarks[id].site;
+        if (who == COURT_LIFT)
+            return (p->keeper & LIFT_OPEN) != 0;
         if (who >= CART_HIGH && who <= CART_LOW)
             return p->carriage > (unsigned)(who - CART_HIGH);
         if (who >= HALL_DOOR && who <= MESS_DOOR)

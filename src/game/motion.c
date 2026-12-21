@@ -74,7 +74,7 @@ void moveTraveler(Game *g, float dx, float dz) {
     float room = g->attack && g->fight.action.form == KESTREL ? 1.34f : .32f;
     for (int i = 0; i < ENCOUNTERS; i++) {
         Enemy *e = g->enemy + i;
-        if (e->hp > 0 && encounters[i].area == p->area)
+        if ((e->hp > 0 || i == VESPER) && encounters[i].area == p->area)
             separate(p->x, p->z, &dx, &dz, e->x, e->z, species[encounters[i].kind].radius + room);
     }
     if(p->area==FIELD && (fabsf(p->x)>62 || p->z<-38 || p->z>86)) {
@@ -137,9 +137,9 @@ void moveTraveler(Game *g, float dx, float dz) {
 }
 
 float targetHeight(int kind) {
-    static const float center[] = {[HOUND] = 1.244f,    [WARDEN] = 2.057f,
-                                   [COBBLE] = .819f,    [LANTERN_MOTH] = 1.389f,
-                                   [BRASS_OWL] = 1.34f, [CROWN_ROOK] = 1.63f};
+    static const float center[] = {
+        [HOUND] = 1.244f,    [WARDEN] = 2.057f,    [COBBLE] = .819f,   [LANTERN_MOTH] = 1.389f,
+        [BRASS_OWL] = 1.34f, [CROWN_ROOK] = 1.63f, [STAR_HERON] = 2.4f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
@@ -227,8 +227,8 @@ void updateCamera(Game *g, bool snap) {
             float left = (s * (e->z - p->z) - c * (e->x - p->x)) / fmaxf(.01f, d);
             orbit = close * (.526f + clamp(.82f * left, 0, .327f));
         }
-        if (encounters[id].kind == WARDEN || id == ROOK) {
-            rise = close * .53f;
+        if (encounters[id].kind == WARDEN || id == ROOK || id == VESPER) {
+            rise = close * (id == VESPER ? .84f : .53f);
             lift *= .52f;
         }
     }
@@ -238,6 +238,14 @@ void updateCamera(Game *g, bool snap) {
         float d = dist(x, z);
         float facing = clamp((x * s + z * c) / fmaxf(1, d), 0, 1);
         lift = fmaxf(lift, 1.56f * clamp((17 - d) * .097f, 0, 1) * facing);
+    }
+    // Keep the eclipse and both wingtips above the near shoulder.
+    if (p->area == MERIDIAN && !g->opt.steady) {
+        const Enemy *e = g->enemy + VESPER;
+        float range = dist(e->x - p->x, e->z - p->z);
+        float facing = clamp(((e->x - p->x) * s + (e->z - p->z) * c) / fmaxf(1, range), 0, 1);
+        rise = fmaxf(rise, facing * (.72f + .89f * clamp(1 - range / 11, 0, 1)));
+        lift *= .23f;
     }
     lift *= 1 - aim;
     orbit = orbit * (1 - aim) + .382f * aim;
@@ -254,6 +262,8 @@ void updateCamera(Game *g, bool snap) {
     float wanted = p->riding ? 5.85f : 4.45f - aim * 1.57f;
     if (!g->opt.steady)
         wanted += wings * wings * (3 - 2 * wings) * 1.566f;
+    if (p->area == MERIDIAN && !g->opt.steady)
+        wanted += 1.17f * (1 - aim);
     float turnRoom = 0;
     if (!g->opt.steady && g->attack && g->fight.action.form == SUNWHEEL) {
         float t = forms[SUNWHEEL].duration - g->attack;
@@ -264,6 +274,8 @@ void updateCamera(Game *g, bool snap) {
     float slope = tanf(view->pitch);
     float shoulder = .115f + .163f * view->lift + .248f * aim;
     shoulder *= (1 - .657f * turnRoom) * (1 - wings * .87f);
+    if (p->area == MERIDIAN)
+        shoulder += .191f * (1 - aim);
     float oblique = p->yaw - view->orbit;
     s = sinf(oblique);
     c = cosf(oblique);

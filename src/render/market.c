@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "conversations.h"
 
 static int glyph(int id) {
     switch (id) {
@@ -89,6 +90,8 @@ static void station(const Game *g) {
         label(480, 81, 0, MUTED, "Coins");
     } else {
         label(54, 82, 0, TEAL, "%s", g->shop == KITCHEN ? "Choose a recipe" : "Choose a weapon");
+        if (g->shop == ANVIL && canDiscuss(p, SMITH))
+            label(282, 82, 0, GOLD, "R1   Ask Talla");
         label(460, 82, 0, MUTED, "%s", g->shop == KITCHEN ? "Held" : "Cost");
     }
     const Deal *sel = s->deals + g->row;

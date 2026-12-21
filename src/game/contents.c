@@ -89,6 +89,14 @@ void showLeads(Game *g) {
     g->sound = RUSTLE;
 }
 
+int copyLead(Game *g, int story) {
+    int id = leadFirst(&g->p, story);
+    if (journalRow(&g->p, id) < 0 && (availableLeads(&g->p) & (1u << id))) {
+        g->p.leads |= 1u << id;
+        g->save = 1;
+    }
+    return id;
+}
 static void turnNotices(Game *g, unsigned h) {
     QuestList *list = &g->index;
     if ((h & B) && list->from == PLAY) {
@@ -105,11 +113,7 @@ static void turnNotices(Game *g, unsigned h) {
         list->cursor = (list->cursor + n + delta) % n;
         g->sound = RUSTLE;
     } else if (list->count && (h & (A | X))) {
-        int id = leadFirst(&g->p, list->ids[list->cursor]);
-        if (journalRow(&g->p, id) < 0) {
-            g->p.leads |= 1u << id;
-            g->save = 1;
-        }
+        int id = copyLead(g, list->ids[list->cursor]);
         g->page = BOOK;
         g->bookTab = QUESTS;
         g->row = id;

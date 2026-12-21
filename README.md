@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -81,6 +81,34 @@ Travel east through Bellwater to the arch with green lamps. Talk to Wick or clim
 Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an open flower on the west hill. If Fox already has your picture, the letter got through. Press **A** on the checked picture to read the answer, or try the other picture to change wing color. Your cottage gets a copy of the original.
 
 ## The Age of Shadows
+
+### The Vault Beneath the Watch
+
+**0.69 · The Hour They Kept**. In the first room under the Citadel, great brass wings spread over a captive sun. On a nearby chart, a dragon carries the sunrise in her beak.
+
+![The traveler looks up into the Hanging Sky](docs/shots/hangingSky.png)
+
+If you’ve finished **The Right to Refuse**, go up the steps in the **great hall** and read the sun again. Press **Y**. You can do this on an existing traveler. Looking for the beginning? Open **Select → L2** and take a lead at the bell board.
+
+| Follow the water west | Carry a coal up the east stairs |
+|---|---|
+| ![Crossed shutters and the diamond in the cistern](docs/shots/twoShutters.png) | ![Two banks of wind divide the Lamplighter's Run](docs/shots/windGates.png) |
+
+In **A Sky to Share**, either house can reopen the post. There's a letter in the loft with a gold scale tucked into the clasp. Whoever left it behind expected to make the trip down on foot.
+
+| In the Dead Letter Loft | On the other side of the wheel |
+|---|---|
+| ![The mail chute, ladder and bags beside the traveler](docs/shots/loftMail.png) | ![The Astronomer’s Guardian standing watch across the white line](docs/shots/noonCage.png) |
+
+In **The Hour They Kept**, something has gone badly wrong with the astronomer’s most beautiful invention. Vesper watches for you to move. Can you get her to strike her own reflection? You can go all the way from Brindlewick to the well under the Watch without carrying a weapon.
+
+| Three rays | The rising tide |
+|---|---|
+| ![Vesper opens her wings over three lines of fire](docs/shots/vesperFan.png) | ![The traveler jumps at the north sun](docs/shots/waveJump.png) |
+
+The sound you send up the pass, or the sight you put on the gate, stays there. On the way home ask Fen about the missing guards. Take the new mantle to Talla and press **R1** at the forge to hear how it works.
+
+[The six rooms, hints and exits](docs/TRAVELERS_GUIDE.md#the-vault-beneath-the-watch) · [The witnesses and the unanswered question](docs/NARRATIVE.md#the-hour-they-kept) (spoilers)
 
 ### Wake Me at the Barley
 
@@ -352,7 +380,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.67, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-066) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
+**On the three configured Tekkos (0.69, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-069) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -394,13 +422,14 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.68.1 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.69 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. There are 29 journal stories. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 31 journal stories. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
+* [A Sky to Share and The Hour They Kept](#the-vault-beneath-the-watch) follow the refusal at the Citadel. Use the star chart, the shutters, the furnace and the two bells.
 * [The Shadow Shepherd](docs/TRAVELERS_GUIDE.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.
 * [The Road That Vanished](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
 * [The Forgotten Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
@@ -416,6 +445,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.69](docs/VALIDATION.md#physical-069), a fresh traveler reached the Vault, opened all three locks on Vesper and brought the mantle back to the court. At 480×360 the 9,019 gameplay frames took 18.14 ms median, 18.94 ms p95 and 36.17 ms p99. Peak process memory was 44,144 KiB. This was an automated run on the handheld with a separate save.
 
 On the [third Tekko running 0.68](docs/VALIDATION.md#physical-068), the road-sign trip and Tor’s window both saved and reloaded on the card. Their median gameplay frame times at 480×360 were 18.25 and 18.30 ms, with p95 of 36.24 and 36.29 ms. Peak process memory was 43.1 MiB.
 

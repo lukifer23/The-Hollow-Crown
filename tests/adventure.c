@@ -602,6 +602,8 @@ int main(int argc, char **argv) {
         forksWalk();
     else if (!strcmp(argv[2], "notices"))
         noticesWalk();
+    else if (!strcmp(argv[2], "vesper"))
+        vesperWalk();
     else if (!strcmp(argv[2], "orbits"))
         orbitsWalk();
     else if (!strcmp(argv[2], "refusal"))

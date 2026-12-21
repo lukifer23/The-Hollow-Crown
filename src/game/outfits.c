@@ -13,7 +13,10 @@ const Outfit outfits[] = {
      "Dodge for 18 stamina instead of 25. Arrows do 4 more damage.", "Ring the storm gong."},
     {PATCHWORK, Q_QUILT, "Patchwork",
      "Sun tea also fills your stamina and mana. Pick patch colors in Friends.",
-     "Stitch five stories with Pip."}};
+     "Stitch five stories with Pip."},
+    {SUN_HERON, Q_VESPER, "Heron Mantle",
+     "Perfect guards restore 8 health and dazzle nearby foes. Works outside practice.",
+     "Free the bird beneath the Watch."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)
@@ -43,9 +46,10 @@ void wardrobe(Game *g, Cmd c) {
         return;
     const Outfit *item = &outfits[g->row];
     if (!canWear(&g->p, item->id)) {
-        trackQuest(g, item->quest);
+        int id = copyLead(g, item->quest);
+        trackQuest(g, id);
         g->page = PLAY;
-        note(g, item->source);
+        note(g, id == item->quest ? item->source : questTitle(id));
     } else if (item->id != g->p.outfit) {
         g->p.outfit = item->id;
         g->save = 1;

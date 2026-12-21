@@ -425,7 +425,11 @@ void cameraUniforms(GLuint id, int a) {
         return;
     }
     if (inSkyworks(a)) {
-        if (a == EMBER_RISE)
+        if (a == MERIDIAN)
+            Uniform4f(GetUniformLocation(id, "fog"), .167f, .142f, .327f, 59);
+        else if (a == HOURWELL)
+            Uniform4f(GetUniformLocation(id, "fog"), .09f, .307f, .328f, 49);
+        else if (a == EMBER_RISE)
             Uniform4f(GetUniformLocation(id, "fog"), .371f, .163f, .183f, 49);
         else if (a == TIDE_GLASS)
             Uniform4f(GetUniformLocation(id, "fog"), .085f, .287f, .366f, 44);

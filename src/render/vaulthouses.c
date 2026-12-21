@@ -346,6 +346,12 @@ static void letter(const Game *g) {
 void skyEngine(const Game *g) {
     float time = g->poseTime * DT;
     switch (g->p.area) {
+    case MERIDIAN:
+        vesperRoom(g);
+        break;
+    case HOURWELL:
+        lastBells(g);
+        break;
     case ORRERY:
         watchSkyEngine(g);
         break;
@@ -363,6 +369,8 @@ void skyEngine(const Game *g) {
 bool instrumentView(const Game *g) {
     if (g->page == CLOCK_FACE)
         return true;
+    if (inMeridian(g->p.area))
+        return wellView(g);
     switch (g->dialog) {
     case SKY_LOG:
     case TIDE_TABLE: {

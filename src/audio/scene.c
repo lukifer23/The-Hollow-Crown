@@ -133,9 +133,16 @@ Soundscape listenTo(const Game *g) {
         s.room = .28f;
         if (g->page == ROSE_WINDOW) s.music *= .36f;
     } else if (inSkyworks(a)) {
-        s.theme = M_SKYWORKS;
+        s.theme = seekingDawn(p) ? M_ECLIPSE : M_SKYWORKS;
         s.room = a == POST_LOFT ? .18f : .62f;
-        if (a == ORRERY) {
+        if (a == MERIDIAN) {
+            s.wind = .62f;
+            s.mill = .6f * nearSound(p, 0, 1.3f, 19);
+        } else if (a == HOURWELL) {
+            s.drips = .78f;
+            s.pipes = .25f + g->heron.listen * .007f;
+            s.water = .65f * nearSound(p, 0, .5f, 16);
+        } else if (a == ORRERY) {
             s.mill = .52f * nearSound(p, 0, -.5f, 22);
             s.pipes = .37f * nearSound(p, 0, 12.6f, 16);
         } else if (a == TIDE_GLASS) {
@@ -186,7 +193,13 @@ Soundscape listenTo(const Game *g) {
         s.fire = .34f + .66f * nearSound(p, sites[HEARTH].x, sites[HEARTH].z, 6);
         s.room = .19f;
     }
-    if (g->fight.conflict)
+    if (p->keeper & SOUND_HORN) {
+        if (a == FIELD)
+            s.horn = nearSound(p, 408, -34, 83);
+        if (a == HOURWELL && g->heron.pulse)
+            s.horn = .81f;
+    }
+    if (g->fight.conflict && a != MERIDIAN)
         s.theme = a == VAULT ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;

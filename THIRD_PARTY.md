@@ -62,3 +62,5 @@ Brass, the salt lamps and the tea conversation are original work for 0.58. The f
 * The fork placements, arrows, cut lettering, lane selection and Places layouts in 0.68 are original to the project. The menu labels continue to use the existing type sheet.
 
 * Wake Me at the Barley, its tune, stitched windmill, driving rig, red cart, music box and pictures are original. The wheels follow authored Hearthvale roads. The old Odyssey bank in tests/fixtures/odyssey-067.hex comes from a disposable controller run of the 0.67 game.
+
+* The Hour They Kept (0.69) adds six original chambers, the glass chart and tide table, two printed story plates, the astronomical wheel, Vesper’s animation and combat, two musical themes, the three-note fog signal, the Heron Mantle, new writing and courtyard signals. The images come from ordinary inputs on `orbits`, `vesper` and `odyssey`. The migration record in tests/fixtures/cart-0681.hex is a disposable traveler from the previous release.

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "conversations.h"
 
 const Item goods[] = {
     {SUN_TEA, "Sun tea", "Restores health. Crafting skill makes each cup stronger.", 50, 0, 0},
@@ -218,6 +219,10 @@ void trading(Game *g, Cmd c) {
         g->row = g->campKitchen ? g->oldRow : 0;
         g->campKitchen = false;
         g->notice = 0;
+        return;
+    }
+    if (g->shop == ANVIL && (h & R) && canDiscuss(&g->p, SMITH)) {
+        askAround(g, SMITH);
         return;
     }
     if ((h & (LEFT | RIGHT | L | R)) && (g->shop == BUY || g->shop == SELL)) {

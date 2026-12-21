@@ -39,10 +39,15 @@ typedef struct {
     bool help;
 } SkyWork;
 static inline bool inSkyworks(int a) {
-    return a >= ORRERY && a <= POST_LOFT;
+    return a >= ORRERY && a <= HOURWELL;
 }
 static inline float vaultRoof(int area) {
-    return area == ORRERY ? 16.6f : area == EMBER_RISE ? 14.8f : area == POST_LOFT ? 8.4f : 11.9f;
+    return area == MERIDIAN     ? 19.2f
+           : area == HOURWELL   ? 13.5f
+           : area == ORRERY     ? 16.6f
+           : area == EMBER_RISE ? 14.8f
+           : area == POST_LOFT  ? 8.4f
+                                : 11.9f;
 }
 static inline int skyWheel(unsigned w, int shift) {
     return (int)(w >> shift) & 7;

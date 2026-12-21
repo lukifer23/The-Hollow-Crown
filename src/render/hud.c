@@ -251,7 +251,7 @@ static void hudPlay(Game *g) {
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "R1   Decorate       Loom   Rugs and colors");
-    } else if ((g->opt.guide || guidedTravel(g)) && !combatBanner(g) &&
+    } else if ((g->opt.guide || guidedTravel(g)) && !combatBanner(g) && !seekingDawn(&p) &&
                (g->pin || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
         const Task *q = goal(g);
@@ -635,8 +635,10 @@ void hud(Game *g) {
             label(43, 444, 0, TEAL, "X   Stories");
         if (skyPass(g))
             label(200, 444, 0, TEAL,
-                  g->dialog == SUN_DAIS ? "Y  Down the stair        A  OK"
-                                        : "Y  Mail ladder           A  OK");
+                  p.area == HOURWELL      ? "Y  Send forever       A  Leave"
+                  : g->dialog == SKY_DIAL ? "Y  To the Noon Cage      A  OK"
+                  : g->dialog == SUN_DAIS ? "Y  Down the stair        A  OK"
+                                          : "Y  Mail ladder           A  OK");
         else if (offerWatch(g))
             label(212, 444, 0, TEAL, "Y  Follow the Watch         A  OK");
         else if (g->dialog == WICK && p.secondFire)
@@ -810,8 +812,10 @@ void hud(Game *g) {
     if (g->notice && !(g->page == PAUSE && g->card) &&
         ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
-        if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict || drawing(g) ||
-                                (g->attack && g->fight.action.form == GREAT_TOLL)))
+        if (g->page == PLAY &&
+            (p.area == TRAINING || inMeridian(p.area) ||
+             (p.area == FIELD && (p.keeper & LIFT_OPEN) && p.x > 383) || g->fight.conflict ||
+             drawing(g) || (g->attack && g->fight.action.form == GREAT_TOLL)))
             y = g->target < 0 ? 426 : 355;
         if (g->page == PLAY && p.area == KITE_SEA)
             y = 345;

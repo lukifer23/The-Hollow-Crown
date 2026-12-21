@@ -6,6 +6,7 @@ const Encounter encounters[] = {
     [BOLT] = {"Copper Bolt", HOUND, TRAINING, 0, 4, 148, 0, 0, 0, 0},
     [PEAL] = {"Peal", LANTERN_MOTH, TRAINING, -3.4f, 2.55f, 87, 0, 0, 0, 0},
     [CHIME_KITE] = {"Chime", LANTERN_MOTH, TRAINING, 3.4f, 2.55f, 87, 0, 0, 0, 0},
+    [VESPER] = {"Vesper", STAR_HERON, MERIDIAN, 0, 1.3f, LOCK_HP, 0, 0, 0, 0},
     [ROOK] = {"Grand Rook", CROWN_ROOK, TRAINING, 0, 3.86f, 382, 0, 0, 0, 0},
     [ROAD_HOUND] = {"Stone hound", HOUND, FIELD, 4, 46, 60, 35, 8, WOOD, 0},
     [BRASS_KEEPER] = {"Brass keeper", WARDEN, VAULT, 0, 7, 145, 60, 18, BOSS, 0},
@@ -15,6 +16,7 @@ const Encounter encounters[] = {
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
     [BRASS_OWL] = {0, 9, 16, .661f, 3.42f, 64, 98, 0},
+    [STAR_HERON] = {0, 36, 36, 1.22f, 39, 91, 101, 21},
     [CROWN_ROOK] = {3.19, 24, 24, .737, 4.73, 53, 46, 0},
     [HOUND] = {3.78, 10.1, 16, .46, 2.61, 38, 51, 13},
     [WARDEN] = {2.41, 23, 26, .693, 3.58, 56, 54, 21},
@@ -25,14 +27,15 @@ const Species species[] = {
 void populate(Game *g) {
     for (int i = 0; i < ENCOUNTERS; i++) {
         const Encounter *e = encounters + i;
-        bool lost = i >= BOLT || (g->p.flags & e->flag) || (e->bit & g->p.cleared);
+        bool lost = (i >= BOLT && i <= ROOK) || (g->p.flags & e->flag) || (e->bit & g->p.cleared);
         g->enemy[i] =
             (Enemy){.x = e->x, .z = e->z, .hp = lost ? 0 : e->hp, .yaw = PI, .state = PATROL};
     }
+    resetVesper(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && encounters[n].area == g->p.area &&
-           (n != BRASS_KEEPER || g->p.puzzle == 3);
+           (n != BRASS_KEEPER || g->p.puzzle == 3) && (n != VESPER || seekingDawn(&g->p));
 }
 
 void enemyStep(Game *g, int n, Point goal, float pace, float stop) {
@@ -130,6 +133,10 @@ static void recoil(Game *g, int n) {
     e->stagger = left;
 }
 void advanceEnemy(Game *g, int n) {
+    if (n == VESPER) {
+        advanceVesper(g);
+        return;
+    }
     if (g->enemy[n].stagger)
         recoil(g, n);
     if (n >= BOLT) {
