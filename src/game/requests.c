@@ -194,12 +194,11 @@ bool completed(const Save *p, int quest) {
 }
 
 // Derived on resume and after a successful checkpoint. Never serialized.
-unsigned finishedStories(const Save *p) {
-    _Static_assert(QUEST_COUNT <= 32, "story bitset");
-    unsigned mask = 0;
+StoryPages finishedStories(const Save *p) {
+    StoryPages mask = {0};
     for (int k = 0; k < QUEST_COUNT; ++k)
         if (completed(p, k))
-            mask |= 1u << k;
+            addPage(&mask, k);
     return mask;
 }
 

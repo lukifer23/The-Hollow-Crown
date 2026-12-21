@@ -102,8 +102,8 @@ bool verifyRun(const Game *g, const char *name) {
                !visitedPlace(&s, WATCH_SEAL) && onSign(&s, SHAREHOUSE) && valid(p);
     if (!strcmp(name, "notices"))
         return s.area == GREAT_HALL && !s.flags && !s.weapon && !s.xp && s.sail == HEARD_KID &&
-               s.watch == WATCH_GLASS && s.tracked == Q_SHADOW && !s.leads && !activeLeads(p) &&
-               journalCount(&s) == Q_VANISHED + 2 && valid(p);
+               s.watch == WATCH_GLASS && s.tracked == Q_SHADOW && !anyPages(s.leads) &&
+               !anyPages(activeLeads(p)) && journalCount(&s) == Q_VANISHED + 2 && valid(p);
     if (!strcmp(name, "vesper"))
         return s.area == FIELD && !s.flags && !s.weapon && s.xp == 247 && s.outfit == SUN_HERON &&
                s.tracked == Q_VESPER && s.keeper == (KEEPER_BITS & ~SOUND_HORN) &&
@@ -241,9 +241,9 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "lamps"))
         return s.area == FIELD && s.hillside == 1 && lampKind(&s) == BARLEY_GOOSE &&
-               s.nightlight == p->nightlight && !s.leads && s.xp == 20 && s.crafting == 5 &&
-               !s.sketches && !s.softStep && s.tracked == Q_TOR && completed(&s, Q_TOR) &&
-               !completed(&s, Q_WILD);
+               s.nightlight == p->nightlight && !anyPages(s.leads) && s.xp == 20 &&
+               s.crafting == 5 && !s.sketches && !s.softStep && s.tracked == Q_TOR &&
+               completed(&s, Q_TOR) && !completed(&s, Q_WILD);
     if (!strcmp(name, "naturalist"))
         return s.area==FIELD && s.hillside==7 && s.nightlight==2 && s.xp==36 && s.crafting==5 && !s.sketches && !s.softStep && s.tracked==Q_BELL;
     if (!strcmp(name, "line"))
@@ -276,9 +276,9 @@ bool verifyRun(const Game *g, const char *name) {
                lampKind(&s) == KETTLE_CRAB && s.nightlight == p->nightlight &&
                s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
                placedAt(&s, POT_LAMP) == SILL_LAST && s.garland == FAMILY_RING &&
-               (s.fold & WOOL_GIFT) && finishedStories(&s) == ((1u << QUEST_COUNT) - 1) &&
-               finishedStories(p) == finishedStories(&s) && (s.ledger & KEYSTONE) && s.firstFire &&
-               s.secondFire && s.woven && s.softStep && s.signals == KINGFISHER &&
+               (s.fold & WOOL_GIFT) && samePages(finishedStories(&s), firstPages(QUEST_COUNT)) &&
+               samePages(finishedStories(p), finishedStories(&s)) && (s.ledger & KEYSTONE) &&
+               s.firstFire && s.secondFire && s.woven && s.softStep && s.signals == KINGFISHER &&
                (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
     if (!strcmp(name, "pasture"))
         return s.area==FIELD && s.xp==38 && !s.gold && !s.flags && completed(&s,Q_SHEEP) &&

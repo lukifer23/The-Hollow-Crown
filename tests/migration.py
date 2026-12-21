@@ -420,6 +420,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x30003,1<<31),
                       current[:92]+pack('<II',0x40005,0x7ff58001),
                       current[:92]+pack('<II',0x40011,1<<31),  # future lead, protect both banks
+                      current[:92]+pack('<II',0x40012,1<<31),  # likewise beyond first word
+                      current[:92]+pack('<II',0x4001f,1<<29),  # unshipped group
                       current[:92]+pack('<II',0x40010,6),
                       current[:92]+pack('<II',0x40021,1<<31),
                       current[:92]+pack('<II',0x40023,1<<31),
@@ -768,3 +770,18 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data and unpack_from("<I",data,4)[0] == FORMAT
         assert pack("<II",0x2000a,1) in data
         assert pack("<II",0x20009,4 | 63<<8) in data
+
+# c840570. A whole journey, ending in a decorated house with no copied leads.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-069.hex").read_text())
+    assert len(seed) == 936 and signed(seed[:-4]) == seed
+    assert unpack_from("<5I", seed) == (0x4e574144,29,0,626,3)
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory, "old_heron")
+    banks = sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    for record in banks:
+        data = record.read_bytes()
+        assert signed(data[:-4]) == data and unpack_from("<I",data,4)[0] == FORMAT
+        assert unpack_from("<I", data, 12)[0] > 626
+        assert data[92:-4] == seed[92:-4], "0.69 progress or sparse records changed"

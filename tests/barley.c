@@ -225,8 +225,9 @@ void beforeBrakes(void) {
     press(A);
     assert(g.p.area == HOME && g.p.xp == 1511 && g.p.gold == 146 && g.p.watch == WATCH_RECORDS &&
            placedAt(&g.p, TOR_TREE) == WEST_GLASS && displayTurn(&g.p, TOR_TREE));
-    assert(!g.p.carriage && !g.p.chimes && !g.p.leads && !g.p.visited[0] && !g.p.roads[1] &&
-           !knownDesign(&g.p, BARLEY_BOX) && finishedStories(&g.p) == (1u << Q_CART) - 1);
+    assert(!g.p.carriage && !g.p.chimes && !anyPages(g.p.leads) && !g.p.visited[0] &&
+           !g.p.roads[1] && !knownDesign(&g.p, BARLEY_BOX) &&
+           samePages(finishedStories(&g.p), firstPages(Q_CART)));
     press(SELECT);
     press(SPRINT);
     assert(g.index.leads && g.index.ids[g.index.cursor] == Q_CART);

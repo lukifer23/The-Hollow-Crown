@@ -125,12 +125,13 @@ enum {
     Q_VESPER = 30,
     QUEST_COUNT
 };
+#include "storypages.h"
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
     int from, focus, filter, cursor, count;
     int totals[LIST_FILTERS], ids[QUEST_COUNT], metres[QUEST_COUNT];
-    unsigned complete, missing;
+    StoryPages complete, missing, visible;
     bool leads;
     int prior;
 } QuestList;
@@ -694,7 +695,7 @@ typedef struct {
     Sunbird heron;
     Cable line;
     HillCart cart;
-    unsigned finishedStories;
+    StoryPages finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -886,10 +887,11 @@ StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);
 // The first shelf is visible from the opening. Later pages can be pursued
 // as leads, without giving a character knowledge of their evidence.
-unsigned pendingStories(const Save *p);
-unsigned activeLeads(const Save *p);
+StoryPages bookPages(const Save *p);
+StoryPages pendingStories(const Save *p);
+StoryPages activeLeads(const Save *p);
 bool hasLead(const Save *p, int id);
-unsigned availableLeads(const Save *p);
+StoryPages availableLeads(const Save *p);
 const char *leadText(int story);
 const char *leadAction(const Save *p, int id);
 int leadFirst(const Save *p, int story);
@@ -1077,7 +1079,7 @@ const char *hintFor(const Game *g, int quest);
 const Task *questStep(const Game *g, int quest);
 bool completed(const Save *p, int quest);
 int nextQuest(const Save *p, int current);
-unsigned finishedStories(const Save *p);
+StoryPages finishedStories(const Save *p);
 const Chapter *chapter(const Save *p, int quest);
 const Task *localTask(const Game *g, int quest);
 const char *villageRequest(Game *g, int site);

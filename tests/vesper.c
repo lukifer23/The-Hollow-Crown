@@ -316,3 +316,26 @@ void keeperChecks(void) {
     puts(
         "PASS all keeper words, all three difficulties, guard-only Vesper and Heron Mantle rescue");
 }
+
+// This release's Odyssey returned by the lift after choosing the horn.
+// Resume twice, through both banks, without starting new adventures.
+void backFromVesper(void) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    press(A);
+    Save before = g.p;
+    for (int pass = 0; pass < 3; pass++) {
+        assert(g.page == PLAY && g.p.area == HOME && valid(&g.p));
+        assert(g.p.keeper == (KEEPER_BITS & ~(RAISED_WING | READ_TRACT)));
+        assert(g.p.xp == 1718 && g.p.gold == 146 && g.p.outfit == before.outfit);
+        assert(g.p.room.read == before.room.read && g.p.skyworks == before.skyworks);
+        assert(!memcmp(g.p.conversations, before.conversations, sizeof before.conversations));
+        assert(samePages(finishedStories(&g.p), firstPages(Q_VESPER + 1)));
+        assert(journalCount(&g.p) == Q_VESPER + 1 && !anyPages(activeLeads(&g.p)));
+        for (int id = 0; id <= Q_VESPER; id++)
+            assert(journalRow(&g.p, id) == id && journalId(&g.p, id) == id);
+        if (pass < 2)
+            resumeTrip();
+    }
+    puts("PASS 0.69 Odyssey, 31 stories, horn, cottage and conversations across both banks");
+}

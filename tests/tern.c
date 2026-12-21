@@ -279,7 +279,7 @@ void ternHistory(bool after) {
            !metBefore(p, BESS) && !metWriter(p) && journalRow(p, Q_TERN) < 0);
     if (p->line) {
         assert(p->line == WIRE_ALL && p->xp == 1327 && p->gold == 191 && p->woven &&
-               p->breakfast == TABLE_DOOR && finishedStories(p) == (1u << Q_TERN) - 1);
+               p->breakfast == TABLE_DOOR && samePages(finishedStories(p), firstPages(Q_TERN)));
         assert(strstr(loosePage(p), "feather"));
         assert(strstr(storyCard(p, recapCount(p) - 1).question, "lamps"));
     } else {

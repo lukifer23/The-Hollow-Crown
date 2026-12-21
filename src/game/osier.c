@@ -41,78 +41,70 @@ static int riverShelf(const Save *p) {
 }
 // A lead copied into a traveler's book is independent of evidence. The
 // world, recap, contacts and rewards only consult the original facts.
-_Static_assert(QUEST_COUNT <= 32 && Q_VANISHED > 0, "Add a second journal word before extending");
-#define FIRST_SHELF ((1u << Q_VANISHED) - 1u)
-#define BOOK_MASK ((1u << (QUEST_COUNT - 1)) * 2u - 1u)
-static unsigned discoveredPages(const Save *p) {
-    unsigned pages = (1u << riverShelf(p)) - 1u;
+static StoryPages discoveredPages(const Save *p) {
+    StoryPages pages = firstPages(riverShelf(p));
     if (schoolKnown(p))
-        pages |= 1u << Q_WINDOW;
+        addPage(&pages, Q_WINDOW);
     if (garlandKnown(p))
-        pages |= 1u << Q_GARLAND;
+        addPage(&pages, Q_GARLAND);
     if (flockKnown(p))
-        pages |= 1u << Q_SHEEP;
+        addPage(&pages, Q_SHEEP);
     if (tableKnown(p))
-        pages |= 1u << Q_TABLE;
+        addPage(&pages, Q_TABLE);
     if (p->line)
-        pages |= 1u << Q_CABLE;
+        addPage(&pages, Q_CABLE);
     if (p->lamps)
-        pages |= 1u << Q_TERN;
+        addPage(&pages, Q_TERN);
     if (potKnown(p))
-        pages |= 1u << Q_POTS;
+        addPage(&pages, Q_POTS);
     if (sailKnown(p))
-        pages |= 1u << Q_WINGS;
+        addPage(&pages, Q_WINGS);
     if (p->watch)
-        pages |= 1u << Q_SHADOW;
+        addPage(&pages, Q_SHADOW);
     if (p->hillside)
-        pages |= 1u << Q_TOR;
+        addPage(&pages, Q_TOR);
     if (p->carriage)
-        pages |= 1u << Q_CART;
+        addPage(&pages, Q_CART);
     if (p->watch & ORDER_STAYED)
-        pages |= 1u << Q_ORBITS;
+        addPage(&pages, Q_ORBITS);
     if (p->skyworks & FIRED_POST)
-        pages |= 1u << Q_VESPER;
+        addPage(&pages, Q_VESPER);
     return pages;
 }
-unsigned pendingStories(const Save *p) {
-    return BOOK_MASK & ~discoveredPages(p);
+StoryPages pendingStories(const Save *p) {
+    return withoutPages(firstPages(QUEST_COUNT), discoveredPages(p));
 }
-unsigned activeLeads(const Save *p) {
-    return p->leads ? p->leads & pendingStories(p) : 0;
+StoryPages activeLeads(const Save *p) {
+    return anyPages(p->leads) ? withoutPages(p->leads, discoveredPages(p)) : (StoryPages){0};
 }
 bool hasLead(const Save *p, int id) {
-    return (unsigned)id < QUEST_COUNT && (p->leads & (1u << id));
+    return hasPage(p->leads, id);
 }
 // A locked lead directs the traveler to its prerequisite instead.
-unsigned availableLeads(const Save *p) {
-    unsigned blocked = FIRST_SHELF | (1u << Q_FLEET) | (1u << Q_ORBITS) | (1u << Q_VESPER);
+StoryPages availableLeads(const Save *p) {
+    StoryPages blocked = firstPages(Q_VANISHED);
+    addPage(&blocked, Q_FLEET);
+    addPage(&blocked, Q_ORBITS);
+    addPage(&blocked, Q_VESPER);
     if (!(p->tales & PIPES))
-        blocked |= 1u << Q_TABLE;
-    return BOOK_MASK & ~blocked;
+        addPage(&blocked, Q_TABLE);
+    return withoutPages(firstPages(QUEST_COUNT), blocked);
 }
-static unsigned bookPages(const Save *p) {
-    return discoveredPages(p) | (p->leads & BOOK_MASK);
+StoryPages bookPages(const Save *p) {
+    return joinPages(discoveredPages(p), p->leads);
 }
 int journalCount(const Save *p) {
-    return __builtin_popcount(bookPages(p));
+    return pageCount(bookPages(p));
 }
 int journalId(const Save *p,int row) {
-    if ((unsigned)row >= QUEST_COUNT)
-        return -1;
-    if (row < Q_VANISHED)
+    if ((unsigned)row < Q_VANISHED)
         return row;
-    unsigned pages = bookPages(p) & ~FIRST_SHELF;
-    for (int i = Q_VANISHED; pages && i < row; ++i)
-        pages &= pages - 1;
-    return pages ? __builtin_ctz(pages) : -1;
+    return pageAtRow(bookPages(p), row);
 }
 int journalRow(const Save *p,int id) {
-    if ((unsigned)id >= QUEST_COUNT)
-        return -1;
-    if (id < Q_VANISHED)
+    if ((unsigned)id < Q_VANISHED)
         return id;
-    unsigned pages = bookPages(p), bit = 1u << id;
-    return (pages & bit) ? __builtin_popcount(pages & (bit - 1)) : -1;
+    return pageRow(bookPages(p), id);
 }
 
 // Only shown when the reader asks and every visible story is finished.

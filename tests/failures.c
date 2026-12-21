@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
     g.p.room.item[READING_CHAIR] = BAY_LAST;
     g.p.room.read = SIX_CHAIRS;
     g.p.watch = WATCH_GLASS | PRESS_OPEN;
-    g.p.leads = (1u << Q_WINGS) | (1u << Q_CABLE);
+    g.p.leads = joinPages(onePage(Q_WINGS), onePage(Q_CABLE));
     g.p.flagsOnMap[0] = (MapFlag){425, -34, true};
     g.p.area = SCRIPTORIUM;
     g.p.x = g.p.z = 0;
@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
         g.save = 2;
         finishSave(&g);
         assert(g.page == PAUSE && g.notice && strstr(g.msg, "failed"));
-        assert(!g.storyTimer && !(g.finishedStories & (1u << Q_LAMP)));
+        assert(!g.storyTimer && !hasPage(g.finishedStories, Q_LAMP));
         assert(g.card == expected[i] && g.row == 2 && !g.saved &&
                strstr(g.msg, cardReason(g.card)));
         for (int wait = 0; wait < 190; wait++)
@@ -120,7 +120,8 @@ int main(int argc, char **argv) {
         assert(g.page == PAUSE && g.card == expected[i] && !g.saved);
         failure = OK;
         assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15 && !metBefore(&disk,PIP));
-        assert(!disk.watch && !disk.leads && !disk.flagsOnMap[0].set && disk.area == FIELD);
+        assert(!disk.watch && !anyPages(disk.leads) && !disk.flagsOnMap[0].set &&
+               disk.area == FIELD);
         assert(!disk.room.read && !disk.room.item[BEE_CANDLE] && !disk.room.item[READING_CHAIR]);
     }
     step(&g, (Cmd){.hit = A});
@@ -128,7 +129,7 @@ int main(int argc, char **argv) {
     finishSave(&g);
     assert(g.page == PAUSE && !g.card && g.saved);
     assert(load(0, &disk) == 1 && disk.gold == 20 && metBefore(&disk,PIP));
-    assert(disk.leads == g.p.leads && disk.flagsOnMap[0].set && !disk.sail && !disk.line);
+    assert(samePages(disk.leads, g.p.leads) && disk.flagsOnMap[0].set && !disk.sail && !disk.line);
     assert(disk.watch == (WATCH_GLASS | PRESS_OPEN) && disk.area == SCRIPTORIUM &&
            disk.tracked == Q_SHADOW);
     assert(disk.room.read == SIX_CHAIRS && disk.room.item[BEE_CANDLE] == WEST_GLASS &&

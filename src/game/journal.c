@@ -348,7 +348,7 @@ const char *hintFor(const Game *g, int quest) {
 
 const char *questStory(const Game *g, int quest) {
     const Save *p = &g->p;
-    if (activeLeads(p) & (1u << quest))
+    if (hasPage(activeLeads(p), quest))
         return leadText(quest);
     const Chapter *c = chapter(p, quest);
     if (quest == Q_SKY && p->area == SPINE && !(p->snow & RANG_GONG))

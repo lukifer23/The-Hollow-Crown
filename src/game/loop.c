@@ -100,11 +100,12 @@ void finishSave(Game *g) {
     Save snapshot = safeProfile(g);
     if (writeSave(g->slot, &snapshot)) {
         g->card = CARD_OK;
-        unsigned done = finishedStories(&snapshot);
-        unsigned earned = done & ~g->finishedStories;
+        StoryPages done = finishedStories(&snapshot);
+        StoryPages earned = withoutPages(done, g->finishedStories);
         g->finishedStories = done;
-        if (earned) {
-            g->lastStory = (earned & (1u << snapshot.tracked)) ? snapshot.tracked : __builtin_ctz(earned);
+        if (anyPages(earned)) {
+            g->lastStory =
+                hasPage(earned, snapshot.tracked) ? snapshot.tracked : pageAtRow(earned, 0);
             g->storyTimer = 195;
         }
         if (mode == 2) {

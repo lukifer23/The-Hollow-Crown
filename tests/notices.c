@@ -26,7 +26,7 @@ void noticesWalk(void) {
     press(DOWN);
     mark("boatFirst");
     press(B);
-    assert(g.page == PLAY && !g.p.leads && g.p.tracked == Q_BELL);
+    assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_VESPER && leadFirst(&g.p, Q_VESPER) == Q_SHADOW);
@@ -68,7 +68,7 @@ void noticesWalk(void) {
     mark("firstDirections");
     press(B);
     resumeTrip();
-    assert(g.p.leads == (1u << Q_SHADOW) && !g.p.watch && !g.p.passRead && !g.p.sail);
+    assert(samePages(g.p.leads, onePage(Q_SHADOW)) && !g.p.watch && !g.p.passRead && !g.p.sail);
     assert(recapCount(&g.p) == 1 && journalCount(&g.p) == Q_VANISHED + 1);
     press(SELECT);
     press(SHOT);
@@ -90,7 +90,8 @@ void noticesWalk(void) {
     assert(g.page == WIND_TALE && g.p.sail == HEARD_KID);
     press(B);
     resumeTrip();
-    assert(g.p.leads == (1u << Q_SHADOW) && g.p.tracked == Q_WINGS && goal(&g)->site == ROPE_DRUM);
+    assert(samePages(g.p.leads, onePage(Q_SHADOW)) && g.p.tracked == Q_WINGS &&
+           goal(&g)->site == ROPE_DRUM);
     press(SELECT);
     mark("confirmedCry");
     press(DOWN);
@@ -102,7 +103,7 @@ void noticesWalk(void) {
     assert(g.page == TALK && g.p.area == GREAT_HALL);
     press(A);
     resumeTrip();
-    assert(!g.p.leads && g.p.watch == WATCH_GLASS && g.p.sail == HEARD_KID);
+    assert(!anyPages(g.p.leads) && g.p.watch == WATCH_GLASS && g.p.sail == HEARD_KID);
     press(SELECT);
     mark("confirmedHall");
     press(SPRINT);
@@ -127,7 +128,7 @@ void referralChecks(void) {
         for (int i = Q_VANISHED; i < id; ++i)
             browseContents(&v, (Cmd){.hit = DOWN});
         assert(v.index.ids[v.index.cursor] == id && leadText(id) && leadAction(&v.p, id));
-        assert(v.pin == -1 && !v.p.leads && v.p.tracked == start.tracked &&
+        assert(v.pin == -1 && !anyPages(v.p.leads) && v.p.tracked == start.tracked &&
                v.p.clock == start.clock);
         assert(!v.p.placesRead && !v.p.passRead && !v.p.works && !v.p.flags && !v.p.sail);
         browseContents(&v, (Cmd){.hit = X});
@@ -137,26 +138,26 @@ void referralChecks(void) {
                                                       : id;
         assert(v.page == PLAY && v.p.tracked == next && !v.pin && valid(&v.p));
         assert(journalRow(&v.p, next) >= 0 && !completed(&v.p, next));
-        assert(recapCount(&v.p) == 1 && !finishedStories(&v.p) && !v.p.placesRead);
+        assert(recapCount(&v.p) == 1 && !anyPages(finishedStories(&v.p)) && !v.p.placesRead);
         Point pt;
         assert(destination(&v, &pt) && isfinite(pt.x) && isfinite(pt.z));
         if (next >= Q_VANISHED) {
-            assert(activeLeads(&v.p) == (1u << next));
+            assert(samePages(activeLeads(&v.p), onePage(next)));
             assert(!strcmp(questStory(&v, next), leadText(next)));
-            v.p.leads = 0;
+            v.p.leads = (StoryPages){0};
             assert(!valid(&v.p));
         }
     }
     Save bad = start;
-    bad.leads = 1;
+    bad.leads = onePage(Q_BELL);
     assert(!valid(&bad));
-    bad.leads = 1u << Q_FLEET;
+    bad.leads = onePage(Q_FLEET);
     assert(!valid(&bad));
-    bad.leads = 1u << Q_TABLE;
+    bad.leads = onePage(Q_TABLE);
     assert(!valid(&bad));
-    bad.leads = 1u << Q_ORBITS;
+    bad.leads = onePage(Q_ORBITS);
     assert(!valid(&bad));
-    bad.leads = 1u << Q_VESPER;
+    bad.leads = onePage(Q_VESPER);
     assert(!valid(&bad));
     bad.leads = availableLeads(&bad);
     assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 4);

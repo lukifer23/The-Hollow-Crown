@@ -66,7 +66,7 @@ static void quests(Game *g) {
         label(87, 193, 0, TEAL, "Quest complete");
     } else
         label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
-    if (pendingStories(p))
+    if (anyPages(pendingStories(p)))
         label(401, 193, 0, GOLD, "L2  Leads");
     label(506, 193, 0, MUTED, "R2  List");
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
@@ -78,7 +78,7 @@ static void quests(Game *g) {
     } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
-    } else if (activeLeads(p) & (1u << g->row)) {
+    } else if (hasPage(activeLeads(p), g->row)) {
         icon(53, 311, 28, I_BELL, GOLD);
         label(91, 315, 0, GOLD, "Bell board lead      /      Y   Hint");
         label(55, 361, 0, TEAL, "%s", leadAction(p, g->row));

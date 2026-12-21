@@ -163,7 +163,7 @@ void guideInput(Game *g, Cmd c) {
                 // A request for directions is not proof of a sketch. The chosen
                 // animal is a temporary trail like the ones in Ivi's field guide.
                 if (!g->p.hillside && !hasLead(&g->p, Q_TOR)) {
-                    g->p.leads |= 1u << Q_TOR;
+                    addPage(&g->p.leads, Q_TOR);
                     g->save = 1;
                 }
                 pinDirection(g, -NMARKS - 1 - k);

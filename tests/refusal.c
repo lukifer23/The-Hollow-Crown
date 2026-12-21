@@ -293,7 +293,7 @@ void returnToHall(void) {
     // opening the new board. Its existing whistle remains usable.
     press(SELECT);
     press(SPRINT);
-    assert(g.page == CONTENTS && g.index.leads && !(g.index.missing & (1u << Q_WINGS)));
+    assert(g.page == CONTENTS && g.index.leads && !hasPage(g.index.missing, Q_WINGS));
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_VESPER && leadFirst(&g.p, Q_VESPER) == Q_SHADOW);
     press(UP);
@@ -306,7 +306,7 @@ void returnToHall(void) {
     assert(g.index.ids[g.index.cursor] == Q_SHADOW);
     press(X);
     resumeTrip();
-    assert(g.page == PLAY && g.p.tracked == Q_SHADOW && g.p.leads == (1u << Q_SHADOW) &&
+    assert(g.page == PLAY && g.p.tracked == Q_SHADOW && samePages(g.p.leads, onePage(Q_SHADOW)) &&
            !g.p.watch && g.p.sail == SKY_BITS && g.p.xp == 43);
     use(LOW_CALL);
     press(A);
@@ -318,7 +318,8 @@ void returnToHall(void) {
     readSite(SUN_DAIS, "consent", "firstOrder");
     resumeTrip();
     assert(g.p.area == GREAT_HALL && g.p.tracked == Q_SHADOW && g.p.sail == SKY_BITS &&
-           !g.p.leads && g.p.watch == (WATCH_GLASS | SAW_DAIS) && g.p.xp == 43 && valid(&g.p));
+           !anyPages(g.p.leads) && g.p.watch == (WATCH_GLASS | SAW_DAIS) && g.p.xp == 43 &&
+           valid(&g.p));
     puts("PASS 0.66 whistle, flight into pass, first order, save and continue inside hall");
 }
 void refusalChecks(void) {

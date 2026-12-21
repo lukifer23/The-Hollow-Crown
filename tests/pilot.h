@@ -123,6 +123,7 @@ void orbitsWalk(void);
 void vesperWalk(void);
 void armedVesper(void);
 void beforeAstronomy(void);
+void backFromVesper(void);
 void alternateSky(void);
 void returnToHall(void);
 void refusalChecks(void);

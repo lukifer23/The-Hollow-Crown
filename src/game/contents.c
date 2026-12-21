@@ -25,7 +25,7 @@ const char *mapAction(const Game *g) {
 }
 
 static bool matches(const QuestList *list, int filter, int id) {
-    bool done = list->complete & (1u << id);
+    bool done = hasPage(list->complete, id);
     switch (filter) {
     case LIST_DONE:
         return done;
@@ -41,9 +41,8 @@ static bool matches(const QuestList *list, int filter, int id) {
 static void filterList(Game *g, int chosen) {
     QuestList *list = &g->index;
     list->count = list->cursor = 0;
-    for (int row = 0; row < list->totals[LIST_ALL]; ++row) {
-        int id = journalId(&g->p, row);
-        if (!matches(list, list->filter, id))
+    for (int id = 0; id < QUEST_COUNT; ++id) {
+        if (!hasPage(list->visible, id) || !matches(list, list->filter, id))
             continue;
         int i = list->count++;
         // Keep the order of the book except when comparing local distances.
@@ -63,8 +62,10 @@ void openContents(Game *g) {
     QuestList *list = &g->index;
     int id = g->page == TALK ? Q_PETALS : g->page == BOOK ? g->row : g->p.tracked;
     *list = (QuestList){.from = g->page, .focus = g->row, .complete = finishedStories(&g->p)};
-    for (int row = 0; row < journalCount(&g->p); ++row) {
-        int story = journalId(&g->p, row);
+    list->visible = bookPages(&g->p);
+    for (int story = 0; story < QUEST_COUNT; ++story) {
+        if (!hasPage(list->visible, story))
+            continue;
         list->metres[story] = questMetres(g, story);
         for (int k = 0; k < LIST_FILTERS; ++k)
             list->totals[k] += matches(list, k, story);
@@ -77,11 +78,12 @@ void openContents(Game *g) {
 
 void showLeads(Game *g) {
     QuestList *list = &g->index;
-    list->prior = list->ids[list->cursor];
+    list->prior = list->count ? list->ids[list->cursor] : g->p.tracked;
     list->leads = true;
     list->count = list->cursor = 0;
-    for (unsigned left = list->missing; left; left &= left - 1) {
-        int id = __builtin_ctz(left);
+    for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
+        if (!hasPage(list->missing, id))
+            continue;
         if (id == list->prior)
             list->cursor = list->count;
         list->ids[list->count++] = id;
@@ -91,8 +93,8 @@ void showLeads(Game *g) {
 
 int copyLead(Game *g, int story) {
     int id = leadFirst(&g->p, story);
-    if (journalRow(&g->p, id) < 0 && (availableLeads(&g->p) & (1u << id))) {
-        g->p.leads |= 1u << id;
+    if (journalRow(&g->p, id) < 0 && hasPage(availableLeads(&g->p), id)) {
+        addPage(&g->p.leads, id);
         g->save = 1;
     }
     return id;

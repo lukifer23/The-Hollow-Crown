@@ -219,7 +219,7 @@ void beforeWest(bool after) {
     if(g.p.woven) {
         assert(g.p.xp==1149 && g.p.gold==191 && g.p.skyInk==2);
         assert(g.p.firstFire && g.p.secondFire && g.p.ledger&KEYSTONE);
-        assert((finishedStories(&g.p)&((1u<<18)-1))==((1u<<18)-1));
+        assert(!anyPages(withoutPages(firstPages(18), finishedStories(&g.p))));
     }
     assert(g.p.area==FIELD);
     for(int i=0;i<2;i++){
@@ -326,7 +326,7 @@ void beforeDye(bool after) {
     Save saved;
     assert(load(g.slot, &saved) == SLOT_READY && saved.otherWing && saved.skyInk == 2);
     assert(saved.xp == xp && saved.tracked == tracked && saved.gold == g.p.gold);
-    assert(saved.wreath == g.p.wreath && finishedStories(&saved) == finishedStories(&g.p));
+    assert(saved.wreath == g.p.wreath && samePages(finishedStories(&saved), finishedStories(&g.p)));
 }
 
 // Actual 0.48 profiles, including a dyed wing and the twenty-story trip.
@@ -341,11 +341,11 @@ void beforeWool(bool after) {
     }
     if (g.p.xp == 1234) {
         assert(g.p.garland == FAMILY_RING && g.p.gold == 191 &&
-               finishedStories(&g.p)==(1u<<Q_SHEEP)-1 && loosePage(&g.p));
+               samePages(finishedStories(&g.p), firstPages(Q_SHEEP)) && loosePage(&g.p));
     } else if (g.p.xp == 36) {
         assert(g.p.hillside == 7 && g.p.nightlight == 2);
         assert(journalRow(&g.p, Q_TOR) >= 0 && completed(&g.p, Q_TOR) && !completed(&g.p, Q_WILD));
-        assert(lampKind(&g.p) == LOCKET_OWL && !(pendingStories(&g.p) & (1u << Q_TOR)));
+        assert(lampKind(&g.p) == LOCKET_OWL && !hasPage(pendingStories(&g.p), Q_TOR));
     } else if (g.p.xp == 49) {
         assert(g.p.garland == FAMILY_RING);
     } else {
@@ -371,7 +371,7 @@ void beforeCut(bool after) {
     assert(markedPlace(p, readCount(p)+1) < 0);
     if (p->xp == 1272) {
         assert(p->gold == 191 && completed(p,Q_SHEEP) && completed(p,Q_GARLAND));
-        assert((finishedStories(p) & 0x1fffff) == 0x1fffff && p->skyInk == 2);
+        assert(!anyPages(withoutPages(firstPages(21), finishedStories(p))) && p->skyInk == 2);
     } else if (p->xp == 180) {
         assert(p->gold == 61 && p->puzzle == 3 && p->hp == 69);
     } else if (p->xp == 38) {
@@ -399,7 +399,7 @@ void beforeTalk(bool after) {
     if (p->xp == 1272) {
         assert(p->gold == 191 && p->works == 255 && p->tracked == Q_SHEEP && p->skyInk == 2);
         assert(p->nightTales == 21 && p->dawnTales == 10);
-        assert(finishedStories(p) == 0x1fffff);
+        assert(samePages(finishedStories(p), firstPages(21)));
         readerChecks(p);
     } else if (p->xp == 180) {
         assert(p->area == HOME && p->hp == 69 && p->puzzle == 3 && p->gold == 61);
@@ -427,7 +427,8 @@ void beforeWire(bool after) {
     assert(tableSteps(p) == 15 && completed(p, Q_TABLE) && p->tracked == Q_TABLE);
     if (p->breakfast == TABLE_DOOR) {
         assert(p->xp == 1290 && p->gold == 191 && p->skyInk == 2 && p->secondFire);
-        assert(finishedStories(p) == (1u << Q_CABLE) - 1 && strstr(loosePage(p), "windlass"));
+        assert(samePages(finishedStories(p), firstPages(Q_CABLE)) &&
+               strstr(loosePage(p), "windlass"));
     } else {
         assert(p->breakfast == TABLE_DUCK && p->area == INN && p->xp == 83 && !p->gold);
     }

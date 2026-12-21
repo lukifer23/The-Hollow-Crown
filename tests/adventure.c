@@ -592,6 +592,8 @@ int main(int argc, char **argv) {
         returnPass();
     else if (!strcmp(argv[2], "old_sail"))
         returnToHall();
+    else if (!strcmp(argv[2], "old_heron"))
+        backFromVesper();
     else if (!strcmp(argv[2], "old_cart"))
         beforeAstronomy();
     else if (!strcmp(argv[2], "old_tree"))

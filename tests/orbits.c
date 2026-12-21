@@ -254,7 +254,7 @@ void orbitsWalk(void) {
 static void backFromHome(void) {
     assert(g.p.area == HOME && g.p.xp == 1543 && g.p.tracked == Q_CART &&
            g.p.carriage == CART_OPEN && g.p.chimes == CART_SONG && !g.p.skyworks &&
-           finishedStories(&g.p) == (1u << Q_ORBITS) - 1);
+           samePages(finishedStories(&g.p), firstPages(Q_ORBITS)));
     press(SELECT);
     press(X);
     assert(g.page == BOOK && g.row == Q_ORBITS && questStep(&g, Q_ORBITS)->site == LEAVE);

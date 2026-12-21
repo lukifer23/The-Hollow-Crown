@@ -110,16 +110,16 @@ void lampWalkIvi(void) {
     assert(g.row == FLINT_IBEX);
     mark("hornPattern");
     press(B);
-    assert(g.page == TALK && !g.p.leads && !g.p.nightlight && !g.p.xp);
+    assert(g.page == TALK && !anyPages(g.p.leads) && !g.p.nightlight && !g.p.xp);
     press(Y);
     press(DOWN);
     assert(g.row == LOCKET_OWL);
     mark("owlPattern");
     press(A);
     assert(g.page == PLAY && fieldPin(&g) == LOCKET_OWL && g.p.tracked == Q_BELL);
-    assert(!g.p.hillside && !g.p.nightlight && g.p.leads == (1u << Q_TOR));
+    assert(!g.p.hillside && !g.p.nightlight && samePages(g.p.leads, onePage(Q_TOR)));
     resumeTrip();
-    assert(g.p.tracked == Q_BELL && g.p.leads == (1u << Q_TOR) && !g.pin);
+    assert(g.p.tracked == Q_BELL && samePages(g.p.leads, onePage(Q_TOR)) && !g.pin);
     press(SELECT);
     press(UP);
     assert(g.row == Q_TOR && g.page == BOOK);
@@ -133,9 +133,10 @@ void lampWalkIvi(void) {
     for (int i = 0; i < 76; i++)
         cmd((Cmd){.hit = i ? 0 : L, .held = L});
     cmd((Cmd){0});
-    assert(sketched(&g.p, BARLEY_GOOSE) && !activeLeads(&g.p) && goal(&g)->site == HEALER);
+    assert(sketched(&g.p, BARLEY_GOOSE) && !anyPages(activeLeads(&g.p)) &&
+           goal(&g)->site == HEALER);
     resumeTrip();
-    assert(!g.p.leads && g.p.tracked == Q_TOR && !completed(&g.p, Q_TOR));
+    assert(!anyPages(g.p.leads) && g.p.tracked == Q_TOR && !completed(&g.p, Q_TOR));
     seek(HEALER, NULL);
     press(A);
     press(Y);

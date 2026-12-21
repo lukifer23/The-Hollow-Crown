@@ -129,7 +129,7 @@ void contentsPanel(const Game *g) {
     panel(17, 12, 606, 456);
     icon(41, 29, 36, I_BOOK, GOLD);
     label(89, 25, 1, GOLD, "Quest list");
-    int left = __builtin_popcount(q->missing);
+    int left = pageCount(q->missing);
     if (left)
         label(278, 32, 0, GOLD, "L2   Leads  %d", left);
     label(-516, 32, 0, TEAL, "%d / %d done", q->totals[LIST_DONE], QUEST_COUNT);
@@ -156,7 +156,7 @@ void contentsPanel(const Game *g) {
     int pick = q->ids[q->cursor];
     for (int row = 0; row < rows && first + row < q->count; ++row) {
         int k = first + row, id = q->ids[k], y = 119 + row * 37;
-        bool done = q->complete & (1u << id), hot = k == q->cursor;
+        bool done = hasPage(q->complete, id), hot = k == q->cursor;
         if (hot || row % 2 == 0)
             rect(40, y, 546, 36, hot ? 0x334e60 : 0x1a273e, 255);
         if (hot)
@@ -178,14 +178,14 @@ void contentsPanel(const Game *g) {
         rect(595, 119, 4, 220, 0x34435b, 255);
         rect(595, 119 + first * 220 / q->count, 4, rows * 220 / q->count, GOLD, 255);
     }
-    bool done = q->complete & (1u << pick);
+    bool done = hasPage(q->complete, pick);
     rect(41, 351, 553, 1, 0x7a715e, 255);
     icon(49, 362, 26, done ? questIcon(pick) : I_COMPASS, done ? GOLD : TEAL);
     label(87, 363, 0, done ? GOLD : TEAL, "%s",
           done ? outcome(&g->p, pick) : questStep(g, pick)->goal);
     label(-551, 363, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
     label(50, 398, 0, GOLD, "%s",
-          (activeLeads(&g->p) & (1u << pick)) ? "Bell board lead" : storyKind(pick));
+          hasPage(activeLeads(&g->p), pick) ? "Bell board lead" : storyKind(pick));
     label(233, 398, 0, MUTED, "Left / Right   Filter      Up / Down   Pick");
     label(-320, 430, 0, CREAM, "%s",
           done ? "A   Read        Y   Hint        B   Back"

@@ -482,7 +482,7 @@ void roomHistory(bool after) {
     assert(g.page == PLAY && p->area == HOME && p->flags == 0xd7ff && p->xp == 1355 &&
            p->gold == 191 && p->teaSet == CUP_SUN && p->skyInk == 2 && p->breakfast == TABLE_DOOR &&
            p->crafting == 27 && metWriter(p) && !knowsMoth(p) && !orrinEnding(p) &&
-           finishedStories(p) == (1u << (Q_TERN + 1)) - 1 && valid(p));
+           samePages(finishedStories(p), firstPages((Q_TERN + 1))) && valid(p));
     assert(!p->room.read);
     for (int k = 0; k < FURNITURE_IDS; k++)
         assert(!p->room.item[k]);

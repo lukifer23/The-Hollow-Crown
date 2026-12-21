@@ -128,7 +128,7 @@ static bool knownTailoring(Tailoring t) {
            (unsigned)t.streak < THREAD_DYES && (unsigned)t.sign < CLOAK_SIGNS;
 }
 bool valid(const Save *p) {
-    if (p->leads & ~availableLeads(p))
+    if (anyPages(withoutPages(p->leads, availableLeads(p))))
         return false;
     if (!knownTailoring(p->stitching) || !knowsSign(p, p->stitching.sign))
         return false;
@@ -272,7 +272,7 @@ enum {
     PREF = 0 SETS(ONE),
     // Ten stories, two regions, flag, seam, book, sketch, tailoring,
     // leads, visited and copied words, active place and sign route.
-    TAGGED = 10 + 2 + 6 + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
+    TAGGED = 10 + 2 + 5 + STORY_WORDS + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -287,6 +287,7 @@ static unsigned roomTag(int id) {
     // Keep 0x60014 as the next unsupported-item fixture from 0.67.
     return id == TOR_TREE ? FIRST_PAPER : 0x60015 + (id - BARLEY_BOX);
 }
+_Static_assert(LEAD_RECORD + STORY_WORDS <= VISITED_BASE, "Reserve additional lead tags");
 _Static_assert(0x60015 + FURNITURE_IDS - BARLEY_BOX <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
@@ -500,12 +501,13 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     r->p.visited[word] = value;
                 continue;
             }
-            if (tag == LEAD_RECORD) {
-                if ((value >> (QUEST_COUNT - 1)) > 1u)
+            if (tag >= LEAD_RECORD && tag < LEAD_RECORD + STORY_WORDS) {
+                unsigned group = tag - LEAD_RECORD;
+                if (value & ~firstPages(QUEST_COUNT).words[group])
                     return -2;
                 if (!value)
                     return -1;
-                r->p.leads = value;
+                r->p.leads.words[group] = value;
                 continue;
             }
             if (tag == KEEPER_RECORD) {
@@ -847,11 +849,12 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, val->p.followFlag);
         }
         // Once the evidence exists it owns the story. Retire the lead on disk.
-        unsigned leads = activeLeads(&val->p);
-        if (leads) {
-            put(&b, LEAD_RECORD);
-            put(&b, leads);
-        }
+        StoryPages leads = activeLeads(&val->p);
+        for (int i = 0; i < STORY_WORDS; i++)
+            if (leads.words[i]) {
+                put(&b, LEAD_RECORD + i);
+                put(&b, leads.words[i]);
+            }
         for (int k = 0; k < COUNT(val->p.visited); k++)
             if (val->p.visited[k]) {
                 put(&b, VISITED_BASE + k);

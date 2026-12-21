@@ -18,12 +18,12 @@ static void followStory(int id) {
 }
 static void reached(int id) {
     assert(g.page == PLAY && completed(&g.p, id));
-    unsigned before = finishedStories(&g.p);
-    assert((before & (1u << id)) && valid(&g.p));
+    StoryPages before = finishedStories(&g.p);
+    assert(hasPage(before, id) && valid(&g.p));
     resumeTrip();
-    assert(finishedStories(&g.p) == before && (g.p.skyInk == 2));
-    printf("%2d. %s   %s   XP %d   coins %d   sunrise %d\n", __builtin_popcount(before),
-           questTitle(id), places[g.p.area].name, g.p.xp, g.p.gold, g.p.sunrises);
+    assert(samePages(finishedStories(&g.p), before) && (g.p.skyInk == 2));
+    printf("%2d. %s   %s   XP %d   coins %d   sunrise %d\n", pageCount(before), questTitle(id),
+           places[g.p.area].name, g.p.xp, g.p.gold, g.p.sunrises);
 }
 
 static void act(int site) {
@@ -277,8 +277,9 @@ static void oldWay(void) {
     reached(Q_WORKS);
     launchFleet();
     reached(Q_FLEET);
-    unsigned all = (1u << (Q_FLEET + 1)) - 1;
-    assert(finishedStories(&g.p) == all && nextQuest(&g.p, Q_FLEET) < 0 && loosePage(&g.p));
+    StoryPages all = firstPages(Q_FLEET + 1);
+    assert(samePages(finishedStories(&g.p), all) && nextQuest(&g.p, Q_FLEET) < 0 &&
+           loosePage(&g.p));
     press(SELECT);
     press(X);
     assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "schoolhouse"));
@@ -337,38 +338,46 @@ void odysseyWalk(void) {
     oldWay();
     graduation();
     reached(Q_WINDOW);
-    assert(finishedStories(&g.p)==(1u<<Q_GARLAND)-1 && g.p.gold==191 && g.p.xp==1185);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_GARLAND)) && g.p.gold == 191 &&
+           g.p.xp == 1185);
     carryWreath();
     reached(Q_GARLAND);
-    assert(finishedStories(&g.p)==(1u<<Q_SHEEP)-1 && g.p.gold==191 && g.p.xp==1234);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_SHEEP)) && g.p.gold == 191 &&
+           g.p.xp == 1234);
     pastureWalk(true);
     reached(Q_SHEEP);
-    assert(finishedStories(&g.p)==(1u<<Q_TABLE)-1 && g.p.gold==191 && g.p.xp==1272);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_TABLE)) && g.p.gold == 191 &&
+           g.p.xp == 1272);
     everyPage();
     tableWalk(true);
     reached(Q_TABLE);
-    assert(finishedStories(&g.p) == (1u << Q_CABLE) - 1 && g.p.gold == 191 && g.p.xp == 1290);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_CABLE)) && g.p.gold == 191 &&
+           g.p.xp == 1290);
     cableWalk(true);
     reached(Q_CABLE);
-    assert(finishedStories(&g.p) == (1u << Q_TERN) - 1 && g.p.gold == 191 && g.p.xp == 1327);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_TERN)) && g.p.gold == 191 &&
+           g.p.xp == 1327);
     ternWalk(true);
     reached(Q_TERN);
-    assert(finishedStories(&g.p) == (1u << Q_POTS) - 1 && g.p.gold == 191 && g.p.xp == 1355 &&
-           g.p.teaSet == CUP_SUN);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_POTS)) && g.p.gold == 191 &&
+           g.p.xp == 1355 && g.p.teaSet == CUP_SUN);
     borrowersWalk(true);
     reached(Q_POTS);
-    assert(finishedStories(&g.p) == (1u << Q_WINGS) - 1 && g.p.xp == 1399 && g.p.gold == 191);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WINGS)) && g.p.xp == 1399 &&
+           g.p.gold == 191);
     decoratorReturn();
     shepherdWalk(true);
     reached(Q_WINGS);
-    assert(finishedStories(&g.p) == (1u << Q_SHADOW) - 1 && g.p.xp == 1439 && g.p.gold == 146);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_SHADOW)) && g.p.xp == 1439 &&
+           g.p.gold == 146);
     shepherdHome();
     resumeTrip();
     assert(g.p.area == HOME && g.p.sail == SKY_BITS && g.p.room.read == BEDTIME_BITS &&
            valid(&g.p));
     refusalWalk(true);
     reached(Q_SHADOW);
-    assert(finishedStories(&g.p) == (1u << Q_TOR) - 1 && g.p.xp == 1499 && g.p.gold == 146);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_TOR)) && g.p.xp == 1499 &&
+           g.p.gold == 146);
     assert(g.p.area == HOME && g.p.sail == SKY_BITS && g.p.room.read == BEDTIME_BITS &&
            g.p.watch == WATCH_RECORDS && valid(&g.p));
 
@@ -394,7 +403,7 @@ void odysseyWalk(void) {
     mark("torDone");
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CART &&
-           g.index.missing == ((1u << Q_CART) | (1u << Q_VESPER)));
+           samePages(g.index.missing, joinPages(onePage(Q_CART), onePage(Q_VESPER))));
     mark("allTwentyEight");
     press(SPRINT);
     assert(g.index.leads && g.index.count == 2 && g.index.ids[1] == Q_VESPER &&
@@ -403,7 +412,7 @@ void odysseyWalk(void) {
     assert(g.page == PLAY);
     paperTreeHome();
     resumeTrip();
-    assert(g.p.area == HOME && finishedStories(&g.p) == (1u << Q_CART) - 1 &&
+    assert(g.p.area == HOME && samePages(finishedStories(&g.p), firstPages(Q_CART)) &&
            lampKind(&g.p) == KETTLE_CRAB && g.p.gold == 146 && valid(&g.p));
     go(0, -3);
     use(LEAVE);
@@ -413,7 +422,7 @@ void odysseyWalk(void) {
     assert(g.page == BOOK && g.row == Q_CART);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_ORBITS &&
-           g.index.totals[LIST_OPEN] == 1 && g.index.missing == (1u << Q_VESPER));
+           g.index.totals[LIST_OPEN] == 1 && samePages(g.index.missing, onePage(Q_VESPER)));
     mark("allTwentyNine");
     press(B);
     press(X);
@@ -422,14 +431,14 @@ void odysseyWalk(void) {
     findCottage("cartPath");
     cartHome();
     resumeTrip();
-    assert(g.p.area == HOME && finishedStories(&g.p) == (1u << Q_ORBITS) - 1 &&
+    assert(g.p.area == HOME && samePages(finishedStories(&g.p), firstPages(Q_ORBITS)) &&
            lampKind(&g.p) == KETTLE_CRAB && g.p.gold == 146 && valid(&g.p));
     alternateSky();
     reached(Q_ORBITS);
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_VESPER && !g.index.missing &&
-           g.index.totals[LIST_OPEN] == 1);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_VESPER &&
+           !anyPages(g.index.missing) && g.index.totals[LIST_OPEN] == 1);
     mark("allThirty");
     press(B);
     press(X);
@@ -440,7 +449,8 @@ void odysseyWalk(void) {
     reached(Q_VESPER);
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !g.index.missing);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
     mark("allThirtyOne");
     press(B);
     press(X);
@@ -475,7 +485,7 @@ void odysseyWalk(void) {
     assert(g.page == PLAY);
     findCottage("backFromTheSky");
     resumeTrip();
-    assert(g.p.area == HOME && finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 &&
+    assert(g.p.area == HOME && samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
            (g.p.skyworks & SKY_FIVE) == SKY_FIVE && g.p.xp == 1718 && g.p.gold == 146 &&
            (g.p.keeper & SOUND_HORN) && valid(&g.p));
 }

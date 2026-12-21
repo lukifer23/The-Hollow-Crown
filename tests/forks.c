@@ -188,7 +188,7 @@ void postChecks(bool walkAll) {
                     assert(id == SIGN_BELL ? flagIndex(&walk) == HOME_BELL
                                            : placeIndex(&walk) == id);
                     Save copy = safeProfile(&walk);
-                    assert(valid(&copy) && !copy.xp && !copy.flags && !copy.leads);
+                    assert(valid(&copy) && !copy.xp && !copy.flags && !anyPages(copy.leads));
                     step(&walk, (Cmd){.hit = SPRINT});
                     assert(walk.desk.mode == TRACE_PATH);
                     Point to = tracePoint(&walk, walk.desk.lastStop);
