@@ -515,6 +515,9 @@ void hud(Game *g) {
     case PANTRY:
         pantryPanel(g);
         break;
+    case WAYBILL:
+        waybill(g);
+        break;
     case SHOP:
     case SUPPLIES:
         drawShop(g);

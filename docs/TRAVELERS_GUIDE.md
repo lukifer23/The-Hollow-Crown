@@ -18,16 +18,17 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 17 more leads in 0.70a.
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 17 more leads. In 0.70 the final slip appears when the [Amber Caravan](#the-amber-caravan) comes home.
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
 * **Come back later.** A lead you follow stays in your book after saving. Its note becomes an ordinary journal entry when you find real evidence. This also takes that slip off the board. The bell board has no deadline.
+* **A witness?** After examining Hobb's wheel, try Questions with Vico. Len has seen something too. The answers are optional.
 * **A different title?** If the wheel is still dry, Veil's paper boats lead you to the Waterworks first. Help Pip with the pipes before you can sort out Marn's missing ladle.
 
 ## The Amber Caravan
 
-**0.70a · Side adventure.** You can set out on your first morning. No weapons, money or special shoes needed. There’s no time limit.
+**Side adventure.** You can set out on your first morning. No weapons, money or special shoes needed. There’s no time limit.
 
 1. Press **Select → L2 → Up** on a new traveler, or look for **The Amber Caravan** among the other slips. **A** shows the path to Hobb's orange wagon. If the slip is gone, try **Select → R2** for the story itself.
 2. Talk to Hobb. Walk around to the broken wheel. Press **A** to look underneath. Then take the road southwest out of town.
@@ -67,6 +68,49 @@ Find Iris on the north bank. Take a look around before you go. There's a little 
 | ![The lamp beetle ready to follow](shots/amber/lampBeetle.jpg) | ![The compass turns back when Penny stops](shots/amber/pennyWaits.jpg) |
 
 If the compass points back, go to her and slow down. Look for **Penny can see your lamp again**. If you leave or load a save before she's safely across, find her back on the north bank. The bridge stays down. Once everyone is on the south side, use either exit. Walk back to the village and talk to Hobb to finish. Try asking father and daughter about their first sunrise with **X**. Compare what they say about the wheels.
+
+## A Bed for Six Feet
+
+After the family gets home, read the new slip on the [bell board](#the-bell-board) or ask Iris directly. This works even if you rescued them in 0.70a. There's no fee or time limit.
+
+| Penny has taken over the flax | Len keeps the short bits |
+|---|---|
+| ![Penny's bedding question on the board](shots/company/bedNotice.jpg) | ![Len gives wool to the traveler](shots/company/lenNest.jpg) |
+
+Press **R1** in conversation for Questions. Ask Iris about Penny’s bed. Follow the journal to Len, ask about short wool, then use Questions again to hand the wool to Iris. Go right up to Penny and press **A**. The lamp is yours even if you don’t have a cottage yet. At the [loom](#a-room-of-your-own), preview the **Beetle lantern** on a shelf or window before placing it. The old piece goes back into storage.
+
+![A beetle asleep in a basket and Iris’s note](shots/company/sweetDreams.jpg)
+
+## Six Feet Trading
+
+Look for **Trade with Iris** on the orange wagon after [The Amber Caravan](#the-amber-caravan). You can do this before, during or after Penny’s story. There's no charge to look around. Inside the desk, use **Left / Right** or **L1 / R1** to move between Ledger, Stock and Routes.
+
+1. **Ledger → X** opens an offer. Look at the balance after the purchase. You start on **Cancel**. Press **Right → A** to invest. **B** takes you back.
+2. **Stock → Up / Down → A** shows the price of one item. Confirm to buy. Bring some space in your pack.
+3. **Routes → Up / Down → A** shows your arrival time. Visit the place yourself once before riding. A lock means you still need to back this line. A tick means the order there is complete. You can ride again as often as you like.
+4. At the destination sign, press **A → Y**. Confirm the ride home, or press **X** to see a supply order. **X** again compares offers. Take your time. You can leave and bring the goods later. Each stop accepts **one** order, even if you arrive on foot. You keep the benefit for good.
+
+| Investment | Cost | Coins per active day | Visit first | Stock | Stop |
+|---|---:|---:|---|---|---|
+| Iron tyres | 12 | 2 | Muddy boots on the west road | Sun tea | Three woods |
+| Market awning | 24 | 4 | Gannet windmill | Honeycomb | Gannet turn |
+| Rope shop | 42 | 6 | Greywater mill | Sky glass | Greywater rise |
+| Two teams | 68 | 8 | Gate of the Last Watch | Trout supper | Drover's notch |
+| Six Feet Trading | 104 | 12 | Tide court in Saltwake | Honey cordial | Copper bend |
+
+The rate shown replaces the previous rate. **Pantry** makes one kind of stock a coin cheaper. **Crew** adds one coin per day to the rate, including after upgrades. Both offers also pay on delivery. Try fishing by the village and bringing two trout along on the very first ride.
+
+| Food for the pantry | Flowers for the crew |
+|---|---|
+| ![Two river trout for tea at a discount](shots/company/fishOrder.jpg) | ![Three starblooms for an extra shift](shots/company/ropesInstead.jpg) |
+
+**Away from town** open **Select → Pack → R2**. Check the ledger, prices and routes. Press **X** on Ledger to find Iris. The bar fills toward the next coin as you travel. A day's work takes 14 minutes and 24 seconds on the move. Short stops count. Waiting, sleeping and cart rides won’t run the business for you. Iris saves up to eight days of earnings. When full, it waits for you.
+
+**Back at the wagon**, press **A** in Ledger to collect. If your purse is full, the rest stays safe. Your progress toward the next coin stays too.
+
+| First offer | Read before investing |
+|---|---|
+| ![A proposal at the empty desk](shots/company/emptyBooks.jpg) | ![Iris's offer with Cancel selected and the balance after purchase](shots/company/ropeShop.jpg) |
 
 ## A House with Legs
 

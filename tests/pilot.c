@@ -3,6 +3,7 @@
 Game g;
 static FILE *trace, *points;
 static int tick, lap;
+static int receipts, expenses, peakCoins, sales, purchases, forged;
 static bool rewarded;
 
 void recordLap(int index) {
@@ -27,7 +28,25 @@ void cmd(Cmd c) {
     tick++;
     if (trace)
         fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
+    int before = g.p.gold, page = g.page, station = g.shop;
     step(&g, c);
+    // Gross flows matter for pricing. A reload at the title screen
+    // does not count as receiving all of the traveler's current coins.
+    if (trace && page >= PLAY) {
+        int difference = g.p.gold - before;
+        if (difference > 0)
+            receipts += difference;
+        if (difference < 0)
+            expenses -= difference;
+        if (page == SHOP && station == SELL)
+            sales += difference;
+        if (page == SHOP && station == BUY)
+            purchases -= difference;
+        if (page == SHOP && station == ANVIL)
+            forged -= difference;
+        if (g.p.gold > peakCoins)
+            peakCoins = g.p.gold;
+    }
     if (g.save || (c.hit & SELECT))
         checkDirections(&g);
     finishSave(&g);
@@ -105,6 +124,8 @@ void stopRecording(void) {
         if (tick & 1)
             cmd((Cmd){0});
         assert(!fclose(trace) && !fclose(points));
+        printf("Trade  in %d  out %d  peak %d  sold %d  bought %d  forge %d\n", receipts, expenses,
+               peakCoins, sales, purchases, forged);
     }
 }
 

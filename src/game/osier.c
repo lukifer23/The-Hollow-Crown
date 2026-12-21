@@ -71,10 +71,16 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_VESPER);
     if (p->amber)
         addPage(&pages, Q_AMBER);
+    if (basketKnown(p))
+        addPage(&pages, Q_BASKET);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
-    return withoutPages(firstPages(QUEST_COUNT), discoveredPages(p));
+    // Some people post only after their household is back together.
+    StoryPages posted = firstPages(QUEST_COUNT);
+    if (!(p->amber & AMBER_RETURN))
+        posted = withoutPages(posted, onePage(Q_BASKET));
+    return withoutPages(posted, discoveredPages(p));
 }
 StoryPages activeLeads(const Save *p) {
     return anyPages(p->leads) ? withoutPages(p->leads, discoveredPages(p)) : (StoryPages){0};
@@ -88,6 +94,8 @@ StoryPages availableLeads(const Save *p) {
     addPage(&blocked, Q_FLEET);
     addPage(&blocked, Q_ORBITS);
     addPage(&blocked, Q_VESPER);
+    if (!(p->amber & AMBER_RETURN))
+        addPage(&blocked, Q_BASKET);
     if (!(p->tales & PIPES))
         addPage(&blocked, Q_TABLE);
     return withoutPages(firstPages(QUEST_COUNT), blocked);
@@ -141,6 +149,9 @@ const char *loosePage(const Save *p) {
             if (p->nightlight && !p->carriage)
                 return "A little brass shoe. 'Six bends, six notes. My cart's up by the big gate "
                        "at Last Watch.   - Vico'";
+            if ((p->amber & AMBER_RETURN) && !basketKnown(p))
+                return "A strand of orange flax. 'She's asleep on my best coil again.' Ask Iris "
+                       "about bedding at the wagon.";
             if (!p->amber && (p->keeper & COURT_SIGNAL))
                 return "A bright twist of rope. 'I left the west road marked with beetles. If you "
                        "see my father, tell him I took the small lamp.   - Iris'";

@@ -707,3 +707,21 @@ void cartHome(void) {
     press(B);
     puts("PASS Vico's six brass teeth, shelf placement, reload, play the song at home");
 }
+
+void lampAtHome(void) {
+    assert(g.p.area == HOME && knownDesign(&g.p, PENNY_LAMP));
+    loom();
+    spot(EAST_GLASS);
+    int before = onDisplay(&g.p, EAST_GLASS);
+    selectItem(PENNY_LAMP);
+    pauseSteps(32);
+    mark("glowFromIris");
+    press(B);
+    assert(onDisplay(&g.p, EAST_GLASS) == before && !placedAt(&g.p, PENNY_LAMP));
+    selectItem(PENNY_LAMP);
+    placeItem(PENNY_LAMP);
+    closeRoom();
+    resumeTrip();
+    assert(placedAt(&g.p, PENNY_LAMP) == EAST_GLASS && (!before || !placedAt(&g.p, before)));
+    puts("PASS Beetle lantern preview cancelled, displayed and kept through reload");
+}

@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "conversations.h"
 
 // The ferry beetles wear overlapping pieces of a green shell, like the
 // shingles on the ticket office. Local +Z points to the end of the nose.
@@ -122,6 +123,27 @@ static void face(Beetle b, float t, float light, float blink) {
         }
     }
 }
+static void basket(Beetle b) {
+    float x = b.p.x, y = b.p.y, z = b.p.z;
+    // The basket is shallow enough to walk through like a mat. A low
+    // lip at the nose leaves the little feet and feelers in silhouette.
+    taper(x, y - .21f, z, .69f, .915f, .38f, 12, 0x965340);
+    if (b.far) {
+        taper(x, y + .13f, z, .932f, .79f, .113f, 12, 0xffe5af);
+        return;
+    }
+    for (int j = 0; j < 16; j++) {
+        float a = j * PI / 8, u = (j + 1) * PI / 8;
+        float ah = .204f - .105f * cosf(a), bh = .204f - .105f * cosf(u);
+        V first = footspace(b, .881f * sinf(a), ah, .939f * cosf(a));
+        V next = footspace(b, .881f * sinf(u), bh, .939f * cosf(u));
+        limb(first, next, .067f, .067f, 4, j % 2 ? 0xe4903d : 0xb86733);
+        limb(first, footspace(b, .771f * sinf(a), -.02f, .82f * cosf(a)), .036f, .04f, 4, 0xfab260);
+        float q = a + PI / 16;
+        taper(x + .714f * sinf(q), y + .07f, z + .714f * cosf(q), .192f, .121f,
+              .143f + .071f * (j % 2), 6, j % 2 ? 0xf9d196 : 0xffecbb);
+    }
+}
 void lampBeetle(const Game *g) {
     const Save *p = &g->p;
     Site spot = liveSite(g, PENNY);
@@ -149,6 +171,14 @@ void lampBeetle(const Game *g) {
     int lid = g->tick % 236;
     float blink = clamp(.25f * fabsf(lid - 5.f), .083f, 1.f);
     contact(p->area, at.x, at.z, .707f, .697f, 157);
+    if (p->area == FIELD && linedBasket(p)) {
+        basket(b);
+        b.p.y += .169f;
+        b.bob = .018f * cosf(t * 1.64f) - .038f;
+        b.nod = -.076f;
+        blink = .099f;
+        light = .91f + .238f * cosf(t * 1.64f);
+    }
     legs(b, pace, step);
     oval(b, (V){0, .49f, -.195f}, .432f, .384f, .579f, b.far ? 6 : 9, BELLY);
     oval(b, (V){0, .478f, -.564f}, .347f, .284f, .339f, b.far ? 6 : 9, shade(0xffc043, light));

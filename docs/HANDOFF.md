@@ -1,4 +1,4 @@
-# The Age of Shadows · 0.70a · The Amber Caravan
+# A Living Kingdom · 0.70 · Six Feet Trading
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,7 +6,9 @@ The original Tekko has [0.69](VALIDATION.md#physical-069) and a second has the 0
 
 ## Current build
 
-0.70a [The Amber Caravan](TRAVELERS_GUIDE.md#the-amber-caravan) is the development build on Linux. Two entrances lead to the same market. Bring Iris and Penny home to Hobb in either order of discovery. Use `amber`, `barge`, and the full `odyssey` journey. `old_heron` and `heron_rescue` in the headless executable extend the 0.69 fixture into this story. The partnership and trading desk are next. Leave the original handheld with the player.
+0.70 [Six Feet Trading](TRAVELERS_GUIDE.md#six-feet-trading) adds Iris and Hobb to Questions, a new personal story and the wagon desk. `merchant` brings two trout out to Three woods, supplies Gannet, collects and reopens the desk. `basket` takes the other door and helps Penny without spending. `odyssey` now places the lamp and reaches all five lines. The 0.70a fixture can go straight to the wagon. Keep the [credit and delivery records](ARCHITECTURE.md#six-feet-trading) with their traveler.
+
+0.70a [The Amber Caravan](TRAVELERS_GUIDE.md#the-amber-caravan) opens the Underfair. Two entrances lead to the same market. Bring Iris and Penny home to Hobb in either order of discovery. Use `amber`, `barge`, and the full `odyssey` journey. `old_heron` and `heron_rescue` in the headless executable extend the 0.69 fixture into this story. Leave the original handheld with the player.
 
 0.69 [The Vault Beneath the Watch](TRAVELERS_GUIDE.md#the-vault-beneath-the-watch) opens six chambers. Follow The Right to Refuse, A Sky to Share, then The Hour They Kept. Enter with A then Y at the sun in the great hall. `orbits` solves the two houses, loft and dial. `vesper` goes on to the three clasps, the paired bells, wing, lift and mantle. `odyssey` solves the alternate puzzle order, uses weapons, sounds the gate horn and visits the people at home. Never automate against a player's slot. The OG is released to its owner for play. Continue on the laptop.
 
@@ -43,7 +45,7 @@ Open the Bell board with Select → L2 or read it at the bell. Choose a lead to 
 * **Performance.** The barn is a repeatable high-cost view. Compare Pasture frames 3663–4201 and the outdoor sequences in Decorator. Recheck the horizon on the way out of each room. Element indices belong to interiors. Keep the full-view test, `mask f` at startup and precomputed ground paints. See [previous releases](FIELD_NOTES.md), [builds](BUILD.md) and [measurements](VALIDATION.md).
 * **Verification.** Add command routes to `tests/routes.txt` and check their reloaded profiles in `src/platform/replay.c`. Run `./build.sh test`, `./build.sh check-routes`, `./build.sh check-visibility`, `./build.sh emulate` and `./build.sh package`. QEMU executes the ARM simulation and mixer. Verify the actual GLES2 build on an idle, identified handheld with disposable saves.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the 32 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the 33 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
@@ -66,7 +68,9 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 32 quests, controls and un
 | All four patterns, directions, one drawing, hanging and reload | lamps |
 | Unarmed Watch, first stair, climb both houses, loft, seals, Vesper, bells, signal and lift | orbits, vesper |
 | Bring the carter's family home, both routes and weight solutions | amber, barge |
-| Play 32 stories, use both shortcuts, release Vesper with weapons, discuss the voices and return home | odyssey |
+| Rescue, sell, invest, deliver two orders, collect and ride | merchant |
+| Visit Len and give Penny a bed after a barge-first rescue | basket |
+| Play 33 stories, free Vesper with weapons, display a lantern and run a trading company | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
@@ -96,4 +100,6 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-Build Iris's business on the existing homecoming. Balance investment costs against real routes. Tie deliveries to ordinary play ticks, cap the uncollected purse, show costs before buying and protect both banks across failures. Give Iris a reason to ask about the brass rule even on a late visit. Extend questions beyond the 20 current contacts. Then teach the first playable spell school through an environmental problem. See [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn). Test both Vault signals, guard and Afterlight timing, the bell board, new market views, the two ways home and low-charge notice by hand on a future authorized session. The OG is disconnected for play.
+[A living kingdom](ROADMAP.md#a-living-kingdom) adds eight connected journeys to the six-act plan. The first merchant journey is in 0.70. Next expand Ivi's illustrated field guide, measure wildlife, and bring the returning explorer back to the Watch. Develop the farmer, miner, peaceful trader, angler and optional Nightwarden paths alongside major campaign chapters. Keep this work on the development host while the owner tests 0.69.
+
+Start from Ivi's actual sketches and the Tor lamp proof. Census existing routes before changing wildlife. Check named creatures against what the player could know, and the illustrated book on both internal resolutions. Then teach the first playable spell school through an environmental problem. See [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn). Test both Vault signals, guard and Afterlight timing, the bell board, new market views, the two ways home and low-charge notice by hand on a future authorized session. The OG is disconnected for play.

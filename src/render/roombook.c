@@ -104,7 +104,7 @@ void roomPanel(const Game *g) {
         if (unknown)
             info = pieceInfo(id)->source;
         else if (here && id != here) {
-            snprintf(line, sizeof line, "%s goes into storage.", pieceName(p, here));
+            snprintf(line, sizeof line, "Return %s to storage.", pieceName(p, here));
             info = line;
         } else if (from && from != e->spot) {
             snprintf(line, sizeof line, "Move from %s.", placeName(from));
@@ -150,7 +150,7 @@ void roomPanel(const Game *g) {
     rect(39, 385, 562, 1, GOLD, 127);
     if (e->confirm) {
         if (making && here && id != here)
-            label(-320, 394, 0, CREAM, "Uses supplies. %s goes into storage.", pieceName(p, here));
+            label(-320, 394, 0, CREAM, "Uses supplies. Store %s.", pieceName(p, here));
         else if (making)
             label(-320, 394, 0, CREAM, "Use supplies from your pack, then the pantry.");
         else if (!id)

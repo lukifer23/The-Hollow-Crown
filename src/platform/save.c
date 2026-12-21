@@ -165,7 +165,7 @@ bool valid(const Save *p) {
     }
     if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p) || !roadValid(p) ||
         !worksValid(p) || !fleetValid(p) || !schoolValid(p) || !garlandValid(p) || !flockValid(p) ||
-        !validCart(p) || !validAmber(p))
+        !validCart(p) || !validAmber(p) || !validFreight(p))
         return false;
     if (p->otherWing && !p->skyInk)
         return false;
@@ -241,6 +241,8 @@ enum {
     BEDTIME_RECORD = 0x60040,
     SALT_SKETCH = 0x70001,
     TAILORING = 0x80001,
+    PARTNERSHIP = 0x90001,
+    DISPATCH = 0x90002,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -273,8 +275,9 @@ enum {
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
-    // leads, visited and copied words, active place and sign route.
-    TAGGED = 11 + 2 + 6 + STORY_WORDS + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
+    // partnership, dispatch, leads, visited and copied words, active place and sign route.
+    TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
+        COUNT(((Save *)0)->roads) + 2,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -286,12 +289,16 @@ static unsigned roomTag(int id) {
         return ROOM_BASE + id;
     if (id == SHEPHERD_TOY)
         return 0x60011;
-    // Keep 0x60014 as the next unsupported-item fixture from 0.67.
-    return id == TOR_TREE ? FIRST_PAPER : 0x60015 + (id - BARLEY_BOX);
+    // 0x60010, 12, 14 and 16 are historical future-reader probes.
+    if (id == TOR_TREE)
+        return FIRST_PAPER;
+    if (id == BARLEY_BOX)
+        return 0x60015;
+    return 0x60017 + (id - PENNY_LAMP);
 }
 _Static_assert(PATCHES <= 26 && PATCHES % 2 == 0, "Add another matched pair of quilt records");
 _Static_assert(LEAD_RECORD + STORY_WORDS <= VISITED_BASE, "Reserve additional lead tags");
-_Static_assert(0x60015 + FURNITURE_IDS - BARLEY_BOX <= BEDTIME_RECORD,
+_Static_assert(0x60017 + FURNITURE_IDS - PENNY_LAMP <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,
@@ -388,6 +395,25 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag == DISPATCH) {
+                if (value & ~DISPATCH_MASK)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.dispatch = value;
+                continue;
+            }
+            if (tag == PARTNERSHIP) {
+                // Bits above 25 remain reserved. Unknown agreements are
+                // newer saves, even if the other bank is still readable.
+                if ((value & 7u) > RUNS || value >> 26)
+                    return -2;
+                if (!(value & 7u))
+                    return -1;
+                r->p.partnership = (int)(value & 7u);
+                r->p.till = (int)(value >> 3);
+                continue;
+            }
             if (tag == TAILORING) {
                 if (value >> 16)
                     return -2;
@@ -926,6 +952,14 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (style) {
             put(&b, TAILORING);
             put(&b, style);
+        }
+        if (val->p.partnership) {
+            put(&b, PARTNERSHIP);
+            put(&b, (unsigned)val->p.till << 3 | (unsigned)val->p.partnership);
+        }
+        if (val->p.dispatch) {
+            put(&b, DISPATCH);
+            put(&b, val->p.dispatch);
         }
     }
     put(&b, crc(&b));

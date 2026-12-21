@@ -201,7 +201,9 @@ void armory(Game *g) {
     _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
     paragraph(tips[g->row], 285, 346, 309, MUTED);
     rect(18, 428, 604, 38, INK, 242);
-    label(-320, 435, 0, CREAM, "A  Equip     X  Moves     Y  Supplies     B  Close");
+    label(-320, 435, 0, CREAM, "%s",
+          g->p.amber & AMBER_RETURN ? "A Equip   X Moves   Y Supplies   R2 Ledger   B Close"
+                                    : "A  Equip     X  Moves     Y  Supplies     B  Close");
 }
 
 void fittingPanel(const Game *g) {

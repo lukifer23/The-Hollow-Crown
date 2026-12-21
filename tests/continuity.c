@@ -234,6 +234,10 @@ static void foxSideTrip(void) {
                                (7u << SKY_BITE);
             if (id == Q_ORBITS || id == Q_VESPER)
                 t.p.watch = WATCH_RECORDS;
+            if (id == Q_BASKET) {
+                t.p.amber = amberHousehold();
+                addPage(&t.p.leads, Q_BASKET);
+            }
             if (id == Q_AMBER)
                 t.p.amber = SAW_CHALK;
             if (id == Q_CART)

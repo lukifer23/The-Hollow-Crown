@@ -120,6 +120,14 @@ RESTS["amber"] = {
     "ropeMaker": 6, "lampBeetle": 5, "partners": 5,
 }
 
+RESTS["merchant"] = {
+    **RESTS["amber"],
+    "emptyBooks": 4, "firstRun": 5, "fishOrder": 6, "ropesInstead": 5,
+    "awning": 4, "travelBook": 4, "windmillCrew": 4, "journeyman": 5,
+    "lastWatchTrade": 5, "onTheRoad": 4, "ourShare": 3, "ropeShop": 5,
+    "threeSuppliers": 4, "millRunner": 5,
+}
+
 
 def reading_times(path):
     rests = RESTS[path.stem]

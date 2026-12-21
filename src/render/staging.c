@@ -93,13 +93,15 @@ bool portraitCamera(const Game *g) {
     if (g->page == TALK && g->dialog == PENNY) {
         Site s = liveSite(g, PENNY);
         float a = (g->p.amber & IN_YARD) ? -1.93f : -.46f;
+        bool nest = g->p.dispatch & PENNY_REST;
+        float distance = nest ? 2.94f : 2.334f;
         for (int j = 0; j < 7; j++) {
             yaw = a + j * .89f;
-            float x = s.x - 2.334f * sinf(yaw), z = s.z - 2.334f * cosf(yaw);
+            float x = s.x - distance * sinf(yaw), z = s.z - distance * cosf(yaw);
             if (cameraBlocked(s.area, x, z, 1.23f) || !clearPortrait(g, s, x, z))
                 continue;
-            eye = (V){x, surface(s.area, s.x, s.z) + 1.077f, z};
-            pitch = .318f;
+            eye = (V){x, surface(s.area, s.x, s.z) + (nest ? 1.72f : 1.077f), z};
+            pitch = nest ? .55f : .318f;
             return true;
         }
     }

@@ -87,7 +87,8 @@ enum {
     SKY_LIFT,
     SIGNPOST,
     CART_BOOK,
-    CLOCK_FACE
+    CLOCK_FACE,
+    WAYBILL
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -124,6 +125,7 @@ enum {
     Q_ORBITS = 29,
     Q_VESPER = 30,
     Q_AMBER = 31,
+    Q_BASKET = 32,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -717,6 +719,10 @@ typedef struct {
     SkyWork vault;
     Sunbird heron;
     Caravan caravan;
+    struct {
+        int tab, review, working, bookmark;
+        bool agree, copy;
+    } deskBook;
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -740,6 +746,7 @@ typedef struct {
     char msg[160];
 } Game;
 
+const Chapter *basketChapter(const Save *p);
 const Chapter *amberChapter(const Save *p);
 const Task *fairGoal(const Game *g, int quest);
 const char *fairHint(const Game *g, int quest);
@@ -818,6 +825,7 @@ Point tracePoint(const Game *g, int stop);
 void reachFlag(Game *g);
 
 #include "items.h"
+#include "freight.h"
 typedef struct {
     unsigned flag;
     int site;

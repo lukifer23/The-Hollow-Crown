@@ -26,7 +26,8 @@ const char *questTitle(int i) {
         [Q_POTS] = "A House with Legs",          [Q_WINGS] = "The Shadow Shepherd",
         [Q_SHADOW] = "The Right to Refuse",      [Q_TOR] = "Tor's Window",
         [Q_VESPER] = "The Hour They Kept",       [Q_ORBITS] = "A Sky to Share",
-        [Q_CART] = "Wake Me at the Barley",      [Q_AMBER] = "The Amber Caravan"};
+        [Q_CART] = "Wake Me at the Barley",      [Q_AMBER] = "The Amber Caravan",
+        [Q_BASKET] = "A Bed for Six Feet"};
     return titles[i];
 }
 
@@ -185,7 +186,7 @@ const char *hintFor(const Game *g, int quest) {
     if (quest == Q_WINGS && p->area == FIELD)
         return herdHint(g);
     if ((quest == Q_TERN || quest == Q_CABLE || quest == Q_POTS || quest == Q_TOR ||
-         quest == Q_CART) &&
+         quest == Q_CART || quest == Q_BASKET) &&
         p->area == FIELD)
         return chapter(p, quest)->hint;
     if (quest == Q_TABLE && (p->area == FIELD || (p->area == INN && q->site == BLUE_JUG)))
@@ -644,6 +645,11 @@ void journalInput(Game *g, Cmd c) {
     if (h & SELECT) {
         g->desk.mode = ATLAS_CLOSED;
         g->page = PLAY;
+        return;
+    }
+    if (g->page == BOOK && g->bookTab == PACK && (h & SHOT) && !(h & B) &&
+        (g->p.amber & AMBER_RETURN)) {
+        readFreight(g);
         return;
     }
     if (g->page == BOOK && g->bookTab == QUESTS && (h & SPRINT) && !(h & B)) {

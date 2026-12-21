@@ -68,6 +68,8 @@ void signInput(Game *g, unsigned h) {
         g->page = PLAY;
         return;
     }
+    if ((h & Y) && offerPassage(g))
+        return;
     if (h & (UP | LEFT | DOWN | RIGHT)) {
         g->row = (g->row + post->count + ((h & (DOWN | RIGHT)) ? 1 : -1)) % post->count;
         return;

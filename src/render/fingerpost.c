@@ -163,7 +163,10 @@ void signBoard(const Game *g) {
           : seenPlace(p, selected)    ? "Recorded in your book"
           : visitedPlace(p, selected) ? "Visited   /   Look closer with A"
                                       : "Added to Places    /    No visit yet");
-    label(-320, 406, 0, GOLD, "Up / Down     A   Road + map     X   Footpath     B   Back");
+    label(-320, 406, 0, GOLD, "%s",
+          returnRun(p, g->inspected) >= 0
+              ? "A  Road + map     X  Walk    Y  Amber cart    B  Back"
+              : "Up / Down     A   Road + map     X   Footpath     B   Back");
 }
 
 void placeList(const Game *g) {

@@ -46,7 +46,20 @@ enum {
     HORN_SENT,
     WING_SENT,
     MOTHER_LETTER,
-    MANTLE_EARNED
+    MANTLE_EARNED,
+    SAW_WHEEL,
+    FAMILY_HOME,
+    AT_COUNTER,
+    ROPE_HOUSE,
+    AMBER_TRAIL,
+    SPOKE_FIRST,
+    SPOKE_LAST,
+    FIRST_TYRE,
+    SIX_FEET,
+    SAW_RULE,
+    BARGE_FIRST,
+    STAIR_FIRST,
+    WAGON_TEAMS
 };
 typedef struct {
     int key, evidence, required[2];
@@ -79,7 +92,8 @@ static bool told(const Save *p, int key) {
     return key && (p->conversations[key / 32 - 1] & (1u << (key % 32)));
 }
 bool canDiscuss(const Save *p, int site) {
-    return person(site) && (site != RIME || (p->snow & WOKE_RIME)) && (site != WICK || p->wick);
+    return person(site) && (site != RIME || (p->snow & WOKE_RIME)) && (site != WICK || p->wick) &&
+           (site != HOBB || (p->amber & MET_HOBB)) && (site != IRIS_WAIN || (p->amber & MET_IRIS));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -100,6 +114,32 @@ static bool available(const Save *p, const Topic *t) {
         if (t->required[i] && !told(p, t->required[i]))
             return false;
     switch (t->evidence) {
+    case SAW_WHEEL:
+        return p->amber & HUB_MARK;
+    case AT_COUNTER:
+        return p->amber & AMBER_RETURN;
+    case FAMILY_HOME:
+        return p->amber & IN_YARD;
+    case ROPE_HOUSE:
+        return p->partnership >= 3;
+    case AMBER_TRAIL:
+        return p->amber & (HUB_MARK | SAW_CHALK | BOOT_MARK);
+    case SPOKE_FIRST:
+        return (p->amber & AMBER_RETURN) && (p->dispatch & EARLY_HOBB);
+    case SPOKE_LAST:
+        return p->dispatch & LATE_HOBB;
+    case FIRST_TYRE:
+        return p->partnership >= 1;
+    case SIX_FEET:
+        return p->partnership == RUNS;
+    case SAW_RULE:
+        return p->amber & READ_RULE;
+    case BARGE_FIRST:
+        return p->dispatch & FIRST_BARGE;
+    case STAIR_FIRST:
+        return p->dispatch & FIRST_WEIGHHOUSE;
+    case WAGON_TEAMS:
+        return p->partnership >= 4;
     case ANYTIME:
         return true;
     case MADE_PIPES:
@@ -190,6 +230,19 @@ static bool available(const Save *p, const Topic *t) {
     return false;
 }
 
+bool basketKnown(const Save *p) {
+    return told(p, TOPIC_IRIS_BED);
+}
+bool linedBasket(const Save *p) {
+    return told(p, TOPIC_IRIS_WOOL);
+}
+bool spareWool(const Save *p) {
+    return told(p, TOPIC_LEN_NEST) && !linedBasket(p);
+}
+bool needsWool(const Save *p) {
+    return told(p, TOPIC_IRIS_BED) && !told(p, TOPIC_LEN_NEST);
+}
+
 bool orrinEnding(const Save *p) {
     return told(p, TOPIC_ORRIN_CHAIR);
 }
@@ -225,6 +278,10 @@ int tableSteps(const Save *p) {
 bool validConversations(const Save *p) {
     if ((unsigned)p->breakfast > TABLE_DOOR || (p->breakfast && !invitedInside(p)) ||
         (p->tracked == Q_TABLE && !hasLead(p, Q_TABLE) && !tableKnown(p)))
+        return false;
+    if ((p->dispatch & PENNY_REST) && !linedBasket(p))
+        return false;
+    if (p->tracked == Q_BASKET && !hasLead(p, Q_BASKET) && !told(p, TOPIC_IRIS_BED))
         return false;
     for (int i = 0; i < CONTACTS; i++) {
         uint32_t bits = p->conversations[i];
@@ -323,6 +380,8 @@ void converse(Game *g, unsigned h) {
     if (first) {
         bool prior = tableKnown(p);
         p->conversations[t->key / 32 - 1] |= 1u << (t->key % 32);
+        if (t->key == TOPIC_IRIS_BED)
+            leadQuest(g, Q_BASKET);
         if (!prior && tableKnown(p))
             leadQuest(g, Q_TABLE);
         g->save = 1;
@@ -335,6 +394,15 @@ void converse(Game *g, unsigned h) {
                        "keep the name out of the books a little longer."
                      : "I'm glad you found each other. No names. Somebody went to a lot of trouble "
                        "to hide that passenger.";
+    } else if ((t->key == TOPIC_IRIS_BED || t->key == TOPIC_LEN_NEST) && linedBasket(p)) {
+        line = t->key == TOPIC_IRIS_BED
+                   ? "In her basket. The first night I kept waking up to put my hand on the coil. "
+                     "Didn't feel right without a beetle."
+                   : "She fits? Good. If the wren asks, I put out the usual amount.";
+    } else if (t->key == TOPIC_IRIS_BED && spareWool(p)) {
+        line = "Is that wool I can smell? Wait till you see what I've woven for her.";
+    } else if (t->key == TOPIC_LEN_NEST && !first) {
+        line = "Take it to Iris by the orange wagon. If the wren asks, I put out the usual amount.";
     } else if ((t->key == TOPIC_KIT_RUN || t->key == TOPIC_BESS_WINGS) && p->lamps >= TERN_SENT) {
         line = p->lamps >= LOFT_LIT
                    ? (g->dialog == BESS ? "Brass can teach the little ones now. Last time I had a "

@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -82,9 +82,35 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Shadows
 
+### Six Feet Trading
+
+**0.70 · A living kingdom**. There’s a new business on the south road. The rope maker wants a wagon that can take people who can’t pay. Her father would prefer it to keep all four wheels. And someone very small has been eating into the profits.
+
+| The first twelve coins | When the stall grows a roof |
+|---|---|
+| ![Iris's wagon with its new iron tyres](docs/shots/company/ironTyres.jpg) | ![The rope shop and its spools by the counter](docs/shots/company/storefront.jpg) |
+
+Finish [The Amber Caravan](#the-amber-caravan) and visit the wagon. Back Iris's first run and follow the muddy boots west to Three woods. There are two ways to help. Two river trout can keep the pantry stocked and bring down the price of sun tea. Three starblooms can keep a second crew on the road. You’ll find a different pair of offers at each of five stops.
+
+| Take the road over the mountains | Take stock on the way home |
+|---|---|
+| ![Iris describes her plan to use the slope](docs/shots/company/uphillAndDown.jpg) | ![A traveling copy of the ledger with its next investment](docs/shots/company/travelBook.jpg) |
+
+Once you’ve visited a destination and backed that line, rides are free, including the way back from Saltwake. Visits count even if you made them before meeting the family. Read [the trading guide](docs/TRAVELERS_GUIDE.md#six-feet-trading) for the stops, costs and how to collect your share.
+
+| Five lines from Brindlewick | The name Penny chose |
+|---|---|
+| ![The route book with Copper bend selected](docs/shots/company/fiveLines.jpg) | ![A golden lamp beetle crowns the completed wagon at the village gates](docs/shots/company/theCompany.jpg) |
+
+**A Bed for Six Feet** is a separate personal story. If you’d rather keep your coins, ask Iris why she can’t finish a rope order. There’s a new slip on the bell board once everyone gets home.
+
+| An inconvenient place for a nap | What a rope maker can do with leftover flax |
+|---|---|
+| ![Iris explains whose bed is a coil of good flax](docs/shots/company/aCoilOfFlax.jpg) | ![A beetle lantern in a cottage window, with the loom menu open](docs/shots/company/glowFromIris.jpg) |
+
 ### The Amber Caravan
 
-**0.70a · Linux preview.** At the south end of Brindlewick a carter is sitting out a very expensive morning. Something flashing in the grass frightened his team. A wheel came off. Then his daughter went to investigate.
+**0.70a · The Underfair.** At the south end of Brindlewick a carter is sitting out a very expensive morning. Something flashing in the grass frightened his team. A wheel came off. Then his daughter went to investigate. Ask Len about the footprints or show Vico what you find at the wheel.
 
 | The slip on the bell board | An orange wagon and a worried father |
 |---|---|
@@ -448,11 +474,11 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.70a writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.70 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. There are 32 journal stories in the Linux preview. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 33 journal stories in the development build. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Amber Caravan](#the-amber-caravan) starts with a broken wagon on the south side of Brindlewick.
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.

@@ -463,6 +463,7 @@ static void unit(void) {
     marketChecks();
     fishingChecks();
     amberChecks();
+    companyChecks();
     hushChecks();
     friendsChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
@@ -611,6 +612,14 @@ int main(int argc, char **argv) {
         forksWalk();
     else if (!strcmp(argv[2], "notices"))
         noticesWalk();
+    else if (!strcmp(argv[2], "basket")) {
+        westFirst();
+        assert((g.p.dispatch & FIRST_BARGE) && (g.p.dispatch & LATE_HOBB));
+        basketWalk();
+    } else if (!strcmp(argv[2], "old_trader"))
+        oldTrader();
+    else if (!strcmp(argv[2], "merchant"))
+        merchantWalk();
     else if (!strcmp(argv[2], "barge"))
         westFirst();
     else if (!strcmp(argv[2], "amber"))

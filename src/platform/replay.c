@@ -253,6 +253,16 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == INN && completed(&s,Q_SCORE) && completed(&s,Q_TABLE) &&
                s.xp == 83 && !s.gold && s.breakfast == TABLE_DUCK && s.tracked == Q_TABLE &&
                p->breakfast == s.breakfast && !memcmp(s.conversations,p->conversations,sizeof s.conversations);
+    if (!strcmp(name, "basket"))
+        return s.area == FIELD && !s.partnership && !s.gold && s.xp == 48 &&
+               s.tracked == Q_BASKET && completed(&s, Q_BASKET) && completed(&s, Q_AMBER) &&
+               s.dispatch == p->dispatch && (p->dispatch & LATE_HOBB) &&
+               (p->dispatch & FIRST_BARGE) && valid(&s);
+    if (!strcmp(name, "merchant"))
+        return s.area == FIELD && s.partnership == 3 && delivered(&s, 0) == 1 &&
+               delivered(&s, 1) == 2 && s.gold >= 3 && s.dispatch == p->dispatch &&
+               s.till == p->till && s.partnership == p->partnership && completed(&s, Q_AMBER) &&
+               !s.weapon && valid(p);
     if (!strcmp(name, "barge"))
         return s.area == FIELD && s.xp == 48 && !s.flags && !s.weapon && completed(&s, Q_AMBER) &&
                s.tracked == Q_AMBER && s.amber == p->amber &&
@@ -264,26 +274,29 @@ bool verifyRun(const Game *g, const char *name) {
                (s.amber & HATCH_FREE) && panGoods(s.amber, 0) == 33 && panGoods(s.amber, 1) == 22 &&
                valid(&s);
     if (!strcmp(name, "odyssey"))
-        return s.area == HOME && s.xp == 1766 && s.amber == p->amber &&
+        return s.area == HOME && s.xp == 1769 && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
                s.watch == WATCH_RECORDS && p->watch == s.watch &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
-               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 146 &&
+               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 &&
+               s.partnership == RUNS && freightRate(&s, RUNS) == 17 && s.cordial == 1 &&
+               s.till == p->till && s.till >= DAY_TICKS && s.dispatch == p->dispatch &&
                s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
                s.stitching.cut == CLASSIC && s.stitching.trim == 1 &&
                s.stitching.streak == THREAD_DYES - 1 && s.skyInk == 2 &&
                s.room.read == BEDTIME_BITS && hasLenToy(&s) && hasTorTree(&s) &&
                placedAt(&s, TOR_TREE) == WEST_GLASS && displayTurn(&s, TOR_TREE) &&
-               placedAt(&s, SHEPHERD_TOY) == SILL_FIRST && s.crafting == 49 && knowsMoth(&s) &&
+               placedAt(&s, SHEPHERD_TOY) == SILL_FIRST && s.crafting == 69 && knowsMoth(&s) &&
                placedAt(&s, TIDE_SHIP) == SILL_FIRST + 2 &&
                placedAt(&s, WRITING_DESK) == BAY_FIRST + 2 &&
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_AMBER && s.skyworks == p->skyworks && (s.skyworks & STORED_WIND) &&
+               s.tracked == Q_BASKET && placedAt(&s, PENNY_LAMP) == EAST_GLASS &&
+               s.skyworks == p->skyworks && (s.skyworks & STORED_WIND) &&
                lampKind(&s) == KETTLE_CRAB && s.nightlight == p->nightlight &&
                s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
                placedAt(&s, POT_LAMP) == SILL_LAST && s.garland == FAMILY_RING &&

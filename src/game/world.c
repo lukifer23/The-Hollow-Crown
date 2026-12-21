@@ -122,11 +122,13 @@ void world(void) {
         if (ok)
             woods->trees[woods->count++] = (Tree){x, z, .65f + rnd() * .8f, (int)(rnd() * 5)};
     }
-    // Preserve the old seed stream. A road clears only its own corridor.
+    // Clear roads and the wagon's working yard after placement, so even a tree
+    // growing through the old cart keeps its place in the seed stream.
     int kept = 0;
     for (int i = 0; i < woods->count; ++i) {
         Tree t = woods->trees[i];
-        if (!onTrail(FIELD, t.x, t.z, 1.6f) && !onLane(t.x, t.z, 1.6f))
+        bool yard = box(t.x, t.z, -8.54f, -22.45f, 4.42f, 3.63f, 0);
+        if (!yard && !onTrail(FIELD, t.x, t.z, 1.6f) && !onLane(t.x, t.z, 1.6f))
             woods->trees[kept++] = t;
     }
     woods->count = kept;

@@ -164,10 +164,7 @@ const Stall stalls[] = {[BUY] = {"Vico's market", "Buy", buying, COUNT(buying)},
                         [ANVIL] = {"Talla's forge", "Upgrade", forge, COUNT(forge)}};
 
 // Work on a copy. A failed exchange has no effect on money, skills or stock.
-static const char *exchange(Save *next, int shop, int row) {
-    if ((unsigned)shop >= SHOP_COUNT || (unsigned)row >= (unsigned)stalls[shop].count)
-        return "Unknown offer";
-    const Deal *d = &stalls[shop].deals[row];
+static const char *exchangeOffer(Save *next, const Deal *d, bool sellingToShop) {
     if (d->make) {
         if (!next->weapon || !(next->flags & ARMED))
             return "Ask Talla for equipment";
@@ -196,9 +193,27 @@ static const char *exchange(Save *next, int shop, int row) {
         if (cost.count && !changeStock(next, cost.item, -cost.count))
             return "Missing ingredients";
     }
-    if (d->item && !changeStock(next, d->item, shop == SELL ? -1 : 1))
-        return shop == SELL ? "None in your pack" : "Pack full";
+    if (d->item && !changeStock(next, d->item, sellingToShop ? -1 : 1))
+        return sellingToShop ? "None in your pack" : "Pack full";
     return NULL;
+}
+
+static const char *exchange(Save *next, int shop, int row) {
+    if ((unsigned)shop >= SHOP_COUNT || (unsigned)row >= (unsigned)stalls[shop].count)
+        return "Unknown offer";
+    return exchangeOffer(next, stalls[shop].deals + row, shop == SELL);
+}
+
+const char *buyCargo(Save *p, int row) {
+    if ((unsigned)row >= RUNS || row >= p->partnership || !(p->amber & AMBER_RETURN))
+        return "That route isn't open";
+    Save next = *p;
+    Deal sale = runs[row].offer;
+    sale.coins = -unitCost(p, row);
+    const char *why = exchangeOffer(&next, &sale, false);
+    if (!why)
+        *p = next;
+    return why;
 }
 
 const char *tradeProblem(const Save *p, int shop, int row) {

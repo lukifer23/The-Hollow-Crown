@@ -6,10 +6,10 @@
 static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
     static const int symbols[] = {
-        I_BELL,  I_LAMP,   I_BOOK,  I_SHIELD, I_LEAF,    I_PAW,    I_SUN,    I_CROWN,
-        I_SPARK, I_SHIELD, I_BOOK,  I_BOW,    I_PEOPLE,  I_LEAF,   I_BLOOM,  I_COMPASS,
-        I_BOOK,  I_LAMP,   I_SUN,   I_BLOOM,  I_PAW,     I_PEOPLE, I_LAMP,   I_SPARK,
-        I_TEA,   I_PAW,    I_CROWN, I_LAMP,   I_COMPASS, I_SUN,    I_SHIELD, I_LAMP};
+        I_BELL,   I_LAMP,    I_BOOK, I_SHIELD, I_LEAF, I_PAW,   I_SUN,     I_CROWN, I_SPARK,
+        I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
+        I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
+        I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -22,7 +22,7 @@ const char *questRegion(int id) {
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
-        "Noon Cage",    "West Weighhouse"};
+        "Noon Cage",    "West Weighhouse", "South wagon"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -112,13 +112,21 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_BASKET) {
+        milestones((Entry[]){{"Iris", basketKnown(p)},
+                             {"Len", spareWool(p) || linedBasket(p)},
+                             {"Bed", linedBasket(p)},
+                             {"Penny", done}});
+        label(55, 366, 0, done ? TEAL : MUTED, "%s",
+              done ? "Beetle lantern   /   Cottage loom"
+                   : "R1   Questions in a talk    /    Y   Hint");
     } else if (g->row == Q_AMBER) {
         milestones((Entry[]){{"Fair", p->amber & SAW_FAIR},
                              {"Bridge", p->amber & FAIR_SPAN},
                              {"Penny", p->amber & LED_ACROSS},
                              {"Home", p->amber & AMBER_RETURN}});
         if (p->amber & AMBER_RETURN)
-            label(55, 366, 0, TEAL, "The wagon is home     /     Brindlewick");
+            label(55, 366, 0, TEAL, "A at the wagon     /     Pack   R2   Ledger");
         else if ((p->amber & (SAW_FAIR | FAIR_SPAN)) == SAW_FAIR)
             label(55, 366, 0, MUTED, "West  %d / 7      East  %d / 10     Y   Hint",
                   panTotal(panGoods(p->amber, 0)), panTotal(panGoods(p->amber, 1)));
@@ -315,7 +323,9 @@ static void pack(Game *g) {
     label(431, 343, 0, CREAM, "Trout   %d", p->fish);
     int quick = quickItem(p);
     label(53, 376, 0, MUTED, "Down   %s   x%d", item(quick)->name, stock(p, quick));
-    label(-320, 417, 0, CREAM, "Y   Supplies       B   Close");
+    label(-320, 417, 0, CREAM, "%s",
+          p->amber & AMBER_RETURN ? "Y   Supplies     R2   Ledger     B   Close"
+                                  : "Y   Supplies       B   Close");
 }
 
 static void skills(Game *g) {

@@ -133,6 +133,35 @@
           "ask": "The driver called from a barley field.",
           "reply": "Grandma would say 'Barley!' whenever we got somewhere in one piece. Even at the seaside. I thought she'd named the horse.",
           "again": "Wait till I tell my sister about the driver. She thought it was the name of the horse too."
+        },
+        {
+          "slot": 9,
+          "key": "VICO_AXLE",
+          "when": "SAW_WHEEL",
+          "after": [],
+          "ask": "Have you seen a pulley like this?",
+          "reply": "Once on a customs barge. Green to the hub. There's an old landing west of the Weighhouse if you're looking for its twin.",
+          "again": "Feel those little teeth? They catch if the rope runs too fast. Even a small hand can stop a great load."
+        },
+        {
+          "slot": 10,
+          "key": "VICO_FARE",
+          "when": "FAMILY_HOME",
+          "after": [
+            "IRIS_RULE"
+          ],
+          "ask": "What do you pay to ride with Iris?",
+          "reply": "Me? Nothing. My pears, three coins a basket. I told her one of them was a passenger. She asked to see its boots.",
+          "again": "I'm making a pair. Very small. I'll tell you how I get on."
+        },
+        {
+          "slot": 11,
+          "key": "VICO_COST",
+          "when": "ROPE_HOUSE",
+          "after": [],
+          "ask": "Is the new rope shop bad for trade?",
+          "reply": "I used to lose a jar of honey on every trip down from the mill. Iris made me a net. Now I just lose the jar I give her.",
+          "again": "She tried to pay me back. Had to shut the stall and hide. Never known anybody so determined to be square."
         }
       ]
     },
@@ -492,6 +521,26 @@
           "ask": "Was it you with the wet boots?",
           "reply": "My brother. I was the one in the trough. He never could walk past anything that needed a blanket.",
           "again": "He kept those boots. A bit of the sky in the toes, he used to say. I reckon it was mostly mud."
+        },
+        {
+          "slot": 7,
+          "key": "LEN_FEET",
+          "when": "AMBER_TRAIL",
+          "after": [],
+          "ask": "Did you see six little feet?",
+          "reply": "I counted eight. Six at a run, two in boots. Down by the muddy fork they stopped. Then all eight went west.",
+          "again": "There was grass caught in the tracks. Somebody sat down long enough to pick it out. I liked that."
+        },
+        {
+          "slot": 8,
+          "key": "LEN_NEST",
+          "when": "FAMILY_HOME",
+          "after": [
+            "IRIS_BED"
+          ],
+          "ask": "Have you got any short wool?",
+          "reply": "A little. Enough for a lamp beetle. Here. Let Iris know it's the wool I use for bottle lambs. Washes a treat.",
+          "again": "You can spin the long stuff. The short bits I put on a gate. Ever seen a wren leave with a whole moustache?"
         }
       ]
     },
@@ -1045,6 +1094,139 @@
           "ask": "Did Tarn name those crabs?",
           "reply": "Only Button and Pin. Old Bell came when we called. Old Bell also came when we sneezed.",
           "again": "That lamp you hung looks grand from the steps. My turn to bring supper. Three snails and a very small turnip."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "speaker": "HOBB",
+      "name": "Hobb",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "HOBB_WHEEL",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "How do you mend a broken wheel?",
+          "reply": "Make a circle of iron a little too small. Heat it till it fits. Cold water, big hiss. And mind you don't nail your sleeve to it.",
+          "again": "Two sleeves. On two quite separate occasions."
+        },
+        {
+          "slot": 2,
+          "key": "HOBB_COUNT",
+          "when": "FAMILY_HOME",
+          "after": [],
+          "ask": "Does everyone really get a seat?",
+          "reply": "As a boy I walked behind the wagons. One day a girl made me get in. Didn't ask what was in my purse. Sat me down on her lunch.",
+          "again": "That was Iris's mum. Years later she'd still say I owed her a pear."
+        },
+        {
+          "slot": 3,
+          "key": "HOBB_EARLY",
+          "when": "SPOKE_FIRST",
+          "after": [],
+          "ask": "What did you do while I was gone?",
+          "reply": "Tried to find that missing nail. Anything to stop me looking at the bend. Then I heard her boots. One of them still clicked.",
+          "again": "I fixed it. Sometimes I wish I'd let it click a little longer."
+        },
+        {
+          "slot": 4,
+          "key": "HOBB_LATE",
+          "when": "SPOKE_LAST",
+          "after": [],
+          "ask": "How did you know it was me?",
+          "reply": "Iris told me about the stranger who waited on the bank. I wanted to shake your hand. Then I saw how muddy mine was.",
+          "again": "Well, it was that or the muddy footprints all the way to my wagon."
+        },
+        {
+          "slot": 5,
+          "key": "HOBB_LEDGER",
+          "when": "FIRST_TYRE",
+          "after": [],
+          "ask": "Where does my share go?",
+          "reply": "In the blue tin. I'll keep eight days' worth. Count my runs while you're out and about. When you rest, I do too.",
+          "again": "Check your pack. R2 brings up the copy. You'll have to come back to the counter to get your coins."
+        },
+        {
+          "slot": 6,
+          "key": "HOBB_NAME",
+          "when": "SIX_FEET",
+          "after": [],
+          "ask": "Who picked the company name?",
+          "reply": "We put two boards on the ground and let Penny choose. Course, I didn't know then that one of them was apple wood.",
+          "again": "I've since tasted both. Fair choice, I'd say."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "speaker": "IRIS_WAIN",
+      "name": "Iris",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "IRIS_LINE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "How do you know a rope will hold?",
+          "reply": "I put my ear down to it. Every little strand should be creaking together. If one goes quiet, take the weight off.",
+          "again": "My first rope held till Dad took his feet off the floor. It was only an inch. He still brings it up."
+        },
+        {
+          "slot": 2,
+          "key": "IRIS_RULE",
+          "when": "SAW_RULE",
+          "after": [],
+          "ask": "Who scratched that line in the brass?",
+          "reply": "About the six legs? Me. Someone had gone to the trouble of making a sling her size and nobody had put her in the rules.",
+          "again": "I used a loose nail I'd saved from my heel. Don't tell Dad. He worries about my boots."
+        },
+        {
+          "slot": 3,
+          "key": "IRIS_BARGE",
+          "when": "BARGE_FIRST",
+          "after": [],
+          "ask": "Did you hear the barge door open?",
+          "reply": "The hatch! I'd been pulling that latch till my fingers ached. Then it lifted on its own. I nearly fell in twice.",
+          "again": "I like the way you found. You can hear the river through that wall if you lean in close."
+        },
+        {
+          "slot": 4,
+          "key": "IRIS_STAIR",
+          "when": "STAIR_FIRST",
+          "after": [],
+          "ask": "Could you hear me on the stair?",
+          "reply": "Every step. I'd been singing counting songs so Penny wouldn't hear me cry. When you got to the bottom I forgot how to count.",
+          "again": "Penny could still do six. She'd got that one down."
+        },
+        {
+          "slot": 5,
+          "key": "IRIS_BED",
+          "when": "AT_COUNTER",
+          "after": [],
+          "ask": "What does Penny sleep on?",
+          "reply": "Always my good coil of flax. If I line a basket with short wool, maybe I can have my rope back. Does Len keep the little bits?",
+          "again": "Short bits. Nothing long enough to catch a toe. She's got plenty of those."
+        },
+        {
+          "slot": 6,
+          "key": "IRIS_WOOL",
+          "when": "FAMILY_HOME",
+          "after": [
+            "LEN_NEST"
+          ],
+          "ask": "Len sent this for Penny.",
+          "reply": "Soft! You can help tuck it in. Wait, look. She's put a bit aside for me. She does that with her supper too.",
+          "again": "The basket's just right. We keep a little wool in the box for the next passenger."
+        },
+        {
+          "slot": 7,
+          "key": "IRIS_SHAFT",
+          "when": "WAGON_TEAMS",
+          "after": [],
+          "ask": "Why put two teams on one hill?",
+          "reply": "Tie the heavy cart coming down to the light one going up. A pulley at the top. The hill helps with its own deliveries.",
+          "again": "I tested it with a teapot and a cup. The stain went right through the map."
         }
       ]
     }

@@ -1,5 +1,6 @@
 #include "pilot.h"
 #include "memories.h"
+#include "room.h"
 
 // Start as the child who followed Fox before ever meeting the bellkeeper.
 // Play on using a single ordinary save. No inserted currency, quest flags,
@@ -497,17 +498,31 @@ void odysseyWalk(void) {
     reached(Q_AMBER);
     press(SELECT);
     press(SHOT);
+    assert(g.index.totals[LIST_DONE] == Q_AMBER + 1 &&
+           samePages(g.index.missing, onePage(Q_BASKET)));
+    mark("allThirtyTwo");
+    press(B);
+    press(B);
+    basketWalk();
+    reached(Q_BASKET);
+    press(SELECT);
+    press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
            !anyPages(g.index.missing));
-    mark("allThirtyTwo");
+    mark("allThirtyThree");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
     findCottage("backFromTheWest");
+    lampAtHome();
     resumeTrip();
     assert(g.p.area == HOME && samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
-           g.p.xp == 1766 && g.p.gold == 146 && g.p.crafting == 49 && g.p.tracked == Q_AMBER &&
+           g.p.xp == 1766 && g.p.gold == 146 && g.p.crafting == 49 && g.p.tracked == Q_BASKET &&
            (g.p.keeper & SOUND_HORN) && valid(&g.p));
+    companyWalk();
+    assert(g.p.xp == 1769 && g.p.gold == 44 && g.p.tracked == Q_BASKET &&
+           samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
+           placedAt(&g.p, PENNY_LAMP) == EAST_GLASS);
 }
 
 static int primedPipe(int side) {

@@ -20,7 +20,7 @@ void noticesWalk(void) {
     assert(nearest(&g) == NOTICEBOARD);
     mark("pinnedNotes");
     use(NOTICEBOARD);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == QUEST_COUNT - Q_VANISHED);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == Q_BASKET - Q_VANISHED);
     mark("firstNotes");
     press(DOWN);
     press(DOWN);
@@ -109,7 +109,7 @@ void noticesWalk(void) {
     press(SELECT);
     mark("confirmedHall");
     press(SPRINT);
-    assert(g.index.count == QUEST_COUNT - Q_VANISHED - 2);
+    assert(g.index.count == Q_BASKET - Q_VANISHED - 2);
     mark("afterCopy");
     press(SELECT);
     assert(g.page == PLAY && valid(&g.p) && !g.p.xp && !g.p.flags);
@@ -121,12 +121,12 @@ void referralChecks(void) {
     Game v = {0};
     resume(&v, (Save){.hp = 100, .z = -27, .tea = 2});
     const Save start = v.p;
-    for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
+    for (int id = Q_VANISHED; id < Q_BASKET; ++id) {
         resume(&v, start);
         v.pin = -1;
         openContents(&v);
         browseContents(&v, (Cmd){.hit = SPRINT});
-        assert(v.index.leads && v.index.count == QUEST_COUNT - Q_VANISHED);
+        assert(v.index.leads && v.index.count == Q_BASKET - Q_VANISHED);
         for (int i = Q_VANISHED; i < id; ++i)
             browseContents(&v, (Cmd){.hit = DOWN});
         assert(v.index.ids[v.index.cursor] == id && leadText(id) && leadAction(&v.p, id));
@@ -161,8 +161,10 @@ void referralChecks(void) {
     assert(!valid(&bad));
     bad.leads = onePage(Q_VESPER);
     assert(!valid(&bad));
+    bad.leads = onePage(Q_BASKET);
+    assert(!valid(&bad));
     bad.leads = availableLeads(&bad);
-    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 4);
+    assert(valid(&bad) && journalCount(&bad) == Q_BASKET - 4);
     puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
          "boundaries");
 }

@@ -45,8 +45,13 @@ python3 tools/tour.py --route amber --out build/underfair chalkBeetle heelPrint 
 python3 tools/tour.py --route barge --out build/other-door lockedHatch firstHome
 ROUTE=amber ./build.sh capture
 ROUTE=amber WIDTHS=480 ./build.sh benchmark
-# The 32-story route takes the armed Vault path, returns home and helps Iris.
-python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo mist twoCopies heronTailor
+# Business and bedding each include the rescue.
+python3 tools/tour.py --route merchant --out build/partners emptyBooks firstRun fishOrder ourStall ourShare storefront
+python3 tools/tour.py --route basket --out build/beetle bedNotice lenNest sweetDreams
+ROUTE=merchant ./build.sh capture
+ROUTE=merchant WIDTHS=480 ./build.sh benchmark
+# The 33-story route takes the armed Vault path, returns home and backs all five lines.
+python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views

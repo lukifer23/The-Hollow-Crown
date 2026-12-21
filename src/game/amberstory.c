@@ -1,4 +1,40 @@
 #include "game.h"
+#include "conversations.h"
+
+const Chapter *basketChapter(const Save *p) {
+    static const Chapter steps[] = {
+        {1,
+         {0, HOBB, "Visit the wagon"},
+         "A broken wheel outside Brindlewick.",
+         "Ask Hobb about his missing passenger."},
+        {1,
+         {0, IRIS_WAIN, "Ask Iris about bedding"},
+         "Iris can't finish an order. Someone is fast asleep on her best flax.",
+         "Talk to Iris at the orange wagon. Press R1 for Questions. Ask what Penny sleeps on."},
+        {1,
+         {0, SHEPHERD, "Ask Len for short wool"},
+         "Long threads catch in Penny's toes. The shepherd might have some short bits left over.",
+         "Len walks with the sheep. Follow the arrow. Talk, then press R1 and ask about short "
+         "wool."},
+        {1,
+         {0, IRIS_WAIN, "Take the wool to Iris"},
+         "Len gave me a handful of soft wool for the basket. Iris will know how to tuck it in.",
+         "At the south wagon, talk to Iris. Press R1 and choose Len sent this for Penny."},
+        {1,
+         {0, PENNY, "Visit Penny's new bed"},
+         "Iris and I lined the basket with wool. Will Penny sleep in it?",
+         "Try A by the beetle beside the wagon. Listen for the hum."},
+        {0,
+         {0, -1, "Penny is home"},
+         "Six feet tucked in at last. Iris made me a little lamp so I could take the glow home.",
+         "At the cottage loom choose a small shelf or window. Look for the beetle lantern."}};
+    return &steps[(p->dispatch & PENNY_REST)  ? 5
+                  : linedBasket(p)            ? 4
+                  : spareWool(p)              ? 3
+                  : needsWool(p)              ? 2
+                  : (p->amber & AMBER_RETURN) ? 1
+                                              : 0];
+}
 
 const Chapter *amberChapter(const Save *p) {
     static const Chapter steps[] = {

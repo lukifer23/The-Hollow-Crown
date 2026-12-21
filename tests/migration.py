@@ -309,6 +309,16 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x2000c, 16|128), # crossing before lower
               current[:92] + pack('<II', 0x2000c, 16|64|(33<<12)), # one pan empty
               current[:92] + pack('<II', 0x2000c, 16|1024), # no escort
+              current[:92] + pack('<II', 0x90001, 0), # noncanonical empty account
+              current[:92] + pack('<II', 0x90001, 1), # no agreement before rescue
+              current[:92] + pack('<II', 0x90002, 0),
+              current[:92] + pack('<II', 0x90002, 1<<10), # never met Hobb
+              current[:92] + pack('<II', 0x90002, 1<<14), # no wool
+              current[:92] + pack('<II', 0x10015, 1), # no Hobb conversation
+              current[:92] + pack('<II', 0x10016, 1), # no Iris conversation
+              current[:92] + pack('<II', 0x60017, 255), # stored lamp without gift
+              current[:92] + pack('<II', 0x40012, 2), # no notice until home
+              current[:92] + pack('<II', 111, 32), # no visit and no lead
               current[:92] + pack('<II', 0x2000c, 0),
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
               current[:92] + pack('<II', 0x2000a, 0), # no attestation
@@ -453,6 +463,12 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60012,255),
                       current[:92]+pack('<II',0x60014,255),
                       current[:92]+pack('<II',0x60016,255),
+                      current[:92]+pack('<II',0x60018,255),
+                      current[:92]+pack('<II',0x10017,1),
+                      current[:92]+pack('<II',0x10016,1<<31),
+                      current[:92]+pack('<II',0x90001,6),
+                      current[:92]+pack('<II',0x90001,1<<26),
+                      current[:92]+pack('<II',0x90002,1<<15),
                       current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
@@ -798,3 +814,25 @@ with TemporaryDirectory() as directory:
         data=record.read_bytes()
         assert signed(data[:-4])==data and pack("<I",0x2000c) in data
         assert unpack_from("<I",data,12)[0]>632
+
+# A real 3e6d183 save, generated from the 32-story controller route.
+# Keep the older bank protected if we encounter unknown business data.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-070a.hex").read_text())
+    assert len(seed)==944 and signed(seed[:-4])==seed
+    assert unpack_from("<5I",seed)==(0x4e574144,29,0,653,3)
+    assert unpack_from("<I",seed,len(seed)-4)[0]==0x3512889b
+    bank=Path(directory)/"dawn-0-1.save"
+    bank.write_bytes(seed)
+    run(directory,"old_trader")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>653
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0x90001]&7==5 and 51840<=fields[0x90001]>>3<=8*17*51840
+        assert fields[0x90002]==31<<5
+        assert fields[0x2000c]==0x952fdf
+        assert fields[0x10015]&1 and fields[0x10016]&1
+    print(f"PASS 0.70a Odyssey into all five runs, both banks, {len(seed)} to {len(data)} bytes")

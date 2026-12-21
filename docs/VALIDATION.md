@@ -1790,3 +1790,41 @@ Linux `./build.sh test` printed 930 PASS records. The sanitized page check compa
 | Transition | 53 | 0.226 | 0.560 | 0.657 | 0.657 |
 
 One first frame at 0.379 ms. Peak RSS 170,628 KiB. Peak save 0.112 ms. FIELD peaked at 46,035 triangles and 62 calls. Underfair peaked at 16,111 triangles and six calls across 1,640 play frames. Its 312,156-byte mesh took 0.2184 ms to build and 0.1660 ms to submit on this host. Repeat entry hit the cache.
+
+## 0.70 · Six Feet Trading
+
+The first complete merchant and personal journeys run without a starter purse, a required weapon or a quest-state shortcut. Screens are from the Linux GLES2 game. No 0.70 physical measurement yet.
+
+| Controller journey | Frames | Result |
+|---|---:|---|
+| `merchant` | 14,953 | Weighhouse, escort, two trout, iron tyres, first order, awning, Gannet, Greywater and the gate on foot, second order, share collected once and rope shop. 87 XP, three coins on reload. |
+| `basket` | 6,862 | Hatch first, Hobb last. Bell board, moving shepherd, handoff, beetle at rest and earned lantern without investing. 48 XP. |
+| `odyssey` | 109,749 | All 33 stories, lantern cancellation and placement, all five crew orders, new stock and 17/day after reload. 1,769 XP, 44 coins. |
+
+| First stall | The five-line ledger |
+|---|---|
+| ![Penny, Hobb and the awning in Brindlewick](shots/company/ourStall.jpg) | ![All five orders filled and a balance still to collect](shots/company/fullCompany.jpg) |
+
+| Collect once | The supplier's price | Hobb's account |
+|---|---|---|
+| ![A full coin and part of another](shots/company/onTheRoad.jpg) | ![Three items in stock with discounted tea](shots/company/threeSuppliers.jpg) | ![How Penny chose the name](shots/company/appleWood.jpg) |
+
+* `./build.sh test` produced 1,007 PASS records including native gameplay and migration, ASan/UBSan, GLES2 proof and screenshot tests, simulated pad, audio, animation and storage failures. 22 speakers have 113 questions and 226 answers. Reviewed the original 640×480 captures and sampled the local `merchant.mp4` recording (18,523 frames at 30 Hz with audio, including reading pauses).
+* `./build.sh check-routes` rendered 63 full journeys with reward/reload checks. `make check-map` passed 98,304 sampled journeys, 391.17 m mean, 2,801 peak search visits and 92 turns. The yard clearance brings the survey to 276,870 walkable points, 3,578 gateways and 35,270 certified links. The route tables are 438,790 bytes and 4,695 shared direction tiles use 328,162 bytes.
+* The 0.70a fixture starts at home with all 32 earlier stories. A resumed traveler can fund the company with no invented evidence of who came first. Reopened both banks (944 to 1,048 bytes). The 0.69 journey and earlier migrations remain under test. Failure injection covers investment, fractional revenue, collection, one-off delivery and discounted purchase including failed directory sync and retry.
+* The simulation exhausts 364 valid tier/order layouts, checks 120 timed return trips, unaffordable offers, maximum stock, full and nearly full purses, the eight-day cap, 180 working days, 100,002 skips and rollover. Cart rides move the sun. Standing still, a visit to the book and resting cannot renew the travel allowance. A returned order cannot be sold twice.
+
+### How much is twelve coins?
+
+These are scripted cash flows across fresh travelers, not estimates of player income per hour. Before the desk, the opening journey brought in eight coins at its first save. The full pre-trade Odyssey took in 191, spent 45 and retained 146. The rescue alone paid no gold. Vico pays four for a trout, two for a comb, six for glass and eight for supper. Talla's first sword work costs 15. Twelve puts repairs within reach of three catches. The new merchant journey earned 81, spent 78 and peaked at 45. The extended Odyssey earned 346 and spent 302. Of that, 250 backed the five lines. Orders are scarce commissions. Even the cheapest pantry prices exceed resale, with recipe inputs checked separately.
+
+[Merchant benchmark](../benchmarks/desktop/0.70-merchant-480.csv.gz) on Linux, RTX 2050, unpaced offscreen 480×360 with dummy sound. The peak was 171,552 KiB RSS, 47,588 triangles, 66 calls and a 0.207 ms save. 206 cells built, 170 evicted, 36 resident maximum. Peak terrain upload was 209,328 bytes. The peak build and submission times for terrain cells were 0.125 and 0.423 ms.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| First | 1 | 0.394 | 0.394 | 0.394 | 0.394 |
+| Play | 13,470 | 0.142 | 0.303 | 0.339 | 2.240 |
+| Menu | 1,308 | 0.114 | 0.270 | 0.328 | 0.478 |
+| Transition | 174 | 0.244 | 0.437 | 0.649 | 0.664 |
+
+Full geometry agreed at 245 comparison frames from 18 routes. Endurance finished 13,400.1 m, 507 crossings and 24 save/continue pairs in each simulation build, followed by 118,786 render frames over 66.0 simulated minutes. All 67 standalone package checksums passed. This archived 17,301,329-byte ARM package has SHA-256 `c9c01f8d7bfc047f3834e9bf5f12796922ea8ad4d7187224e05fb22505675854`.

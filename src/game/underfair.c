@@ -56,7 +56,7 @@ const char *amberPrompt(const Game *g, int id) {
     if (id == LONG_PAN)
         return carrying ? "Load east basket" : "East   /   Lift back";
     if (id == AMBER_WAGON && (w & AMBER_RETURN))
-        return "The Amber Caravan";
+        return g->p.till >= DAY_TICKS ? "Collect at the wagon" : "Trade with Iris";
     return sites[id].name;
 }
 

@@ -149,6 +149,10 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == WAYBILL) {
+        freightInput(g, h);
+        return;
+    }
     if (g->page == POTTERY) {
         potInput(g, h);
         return;
@@ -712,6 +716,8 @@ void step(Game *g, Cmd c) {
         consume(g, quickItem(p));
     updateNeighbors(g, false);
     travel(g, c);
+    if (p->partnership)
+        serveCustomers(g, g->moving);
     walkHart(g, false);
     tendFlock(g,false);
     tendTern(g, false);

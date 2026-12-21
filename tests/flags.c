@@ -147,6 +147,10 @@ void hikeTo(int x, int z) {
     else
         assert(g.desk.mode == SET_FLAG);
     press(A);
+    if (g.page == MAP && g.desk.mode == REPLACE_FLAG) {
+        assert(g.p.flagsOnMap[g.desk.slot].set);
+        press(A);
+    }
     assert(g.page == PLAY && flagIndex(&g) >= 0);
     seek(-4, NULL);
     go(x, z);

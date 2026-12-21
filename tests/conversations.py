@@ -50,6 +50,8 @@ for mutation in (
     lambda d: d["people"][0].update(id=2),
     lambda d: d["people"][0].update(speaker="GHOST"),
     lambda d: invalid_topic(d,0,when="NEVER"),
+    lambda d: invalid_topic(d,0,after=["IRIS_BARGE", "IRIS_STAIR"]),
+    lambda d: invalid_topic(d,0,after=["HOBB_EARLY", "HOBB_LATE"]),
     lambda d: invalid_topic(d,0,key="PIP_APRON"),
     lambda d: invalid_topic(d,0,slot=2),
     lambda d: invalid_topic(d,0,slot=32),

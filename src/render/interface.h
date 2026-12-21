@@ -52,6 +52,7 @@ void row(Game *g, int i, int x, int y, int w, const char *name);
 int textWidth(const char *text, int size);
 int paragraph(const char *s, int x, int y, int width, Color c);
 void signBoard(const Game *g);
+void waybill(const Game *g);
 void placeList(const Game *g);
 void discoveryDot(int x, int y, bool recorded);
 const char *bearing(Point a, Point b);

@@ -605,7 +605,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -1000,6 +1000,17 @@ done_row("allTwentyNine",4)
 done_row("allThirty",4)
 done_row("allThirtyOne",5)
 done_row("allThirtyTwo",5)
+done_row("allThirtyThree",5)
+# The very last order and its confirmation used to compete with the
+# hint line. Require the selected stop, prices, a real gift and its owner.
+assert pixels_in(case["glowFromIris"],(270,128,397,260),amber)>650
+assert pixels_in(case["sweetDreams"],(205,105,411,267),lambda r,g,b:r>110 and g>70 and b<120)>800
+assert pixels_in(case["buyCordial"],(70,391,301,425),amber)>140
+assert pixels_in(case["fiveLines"],(90,283,248,313),cream)>430
+assert pixels_in(case["fiveLines"],(315,285,430,310),teal)>300
+assert pixels_in(case["fullCompany"],(70,315,552,356),teal)>800
+assert pixels_in(case["theCompany"],(173,81,428,198),amber)>255
+print("PASS basket, beetle lantern, five stops, company sign, credit, Cancel and 33 complete stories")
 for moment in ("fortyThree","mist","oldRecording","heronTailor"):
     assert pixels_in(case[moment],(37,346,599,423),cream)>960,moment
 assert pixels_in(case["tallaAtForge"],(273,76,448,111),amber)>140

@@ -240,6 +240,80 @@ int main(int argc, char **argv) {
         assert(load(1, &disk) > 0 && !disk.amber && !disk.keeper && disk.gold == 1);
     }
     puts("PASS three travelers through interrupted loads, bridge, escort and one reward");
+    Game family = {0};
+    v.amber |= BOOT_MARK;
+    v.x = -9.02f;
+    v.z = -22.66f;
+    v.gold = 24;
+    v.fish = 2;
+    v.tea = 0;
+    assert(writeSave(2, &v));
+    resume(&family, v);
+    openFreight(&family);
+    for (int phase = 0; phase < 5; phase++) {
+        Save before = family.p;
+        switch (phase) {
+        case 0:
+            freightInput(&family, X);
+            freightInput(&family, RIGHT);
+            freightInput(&family, A);
+            assert(family.p.gold == 12 && family.p.partnership == 1);
+            break;
+        case 1:
+            for (int n = 0; n < DAY_TICKS + 155; n++)
+                serveCustomers(&family, true);
+            assert(family.p.till == 2 * DAY_TICKS + 310);
+            break;
+        case 2:
+            freightInput(&family, A);
+            assert(family.p.gold == 14 && family.p.till == 310);
+            break;
+        case 3:
+            freightInput(&family, LEFT);
+            freightInput(&family, A);
+            freightInput(&family, RIGHT);
+            freightInput(&family, A);
+            family.inspected = nearbySign(&family);
+            assert(family.page == PLAY && offerPassage(&family));
+            freightInput(&family, X);
+            freightInput(&family, RIGHT);
+            freightInput(&family, A);
+            assert(family.p.gold == 26 && family.p.fish == 0 && delivered(&family.p, 0) == 1);
+            break;
+        case 4:
+            freightInput(&family, RIGHT);
+            freightInput(&family, A);
+            assert(family.page == PLAY && nearest(&family) == AMBER_WAGON);
+            openFreight(&family);
+            freightInput(&family, RIGHT);
+            freightInput(&family, A);
+            freightInput(&family, RIGHT);
+            freightInput(&family, A);
+            assert(family.p.gold == 21 && family.p.tea == 1 && !family.p.fish);
+            break;
+        }
+        assert(valid(&family.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &family.p) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.gold == before.gold && disk.till == before.till &&
+                   disk.partnership == before.partnership && disk.dispatch == before.dispatch &&
+                   disk.tea == before.tea && disk.fish == before.fish && disk.x == before.x);
+        }
+        // Rename succeeded, but the directory sync didn't. A retry must
+        // publish the same result, never execute the purchase a second time.
+        failure = DIRECTORY_SYNC;
+        assert(!writeSave(2, &family.p) && lastWriteIssue() == CARD_IO);
+        failure = OK;
+        assert(writeSave(2, &family.p) && load(2, &disk) > 0 && disk.gold == family.p.gold &&
+               disk.tea == family.p.tea && disk.fish == family.p.fish && disk.partnership == 1 &&
+               disk.dispatch == family.p.dispatch && disk.till == family.p.till);
+        assert(load(1, &disk) > 0 && disk.gold == 1 && !disk.till && !disk.partnership &&
+               !disk.dispatch);
+    }
+    puts("PASS interrupted stake, credit, collection, shipment and discounted purchase with "
+         "directory retry");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

@@ -23,7 +23,9 @@ const char *stationName(const Game *g, int id) {
     if (id == HOBB)
         return "South wagon";
     if (id == IRIS_WAIN)
-        return (g->p.amber & IN_YARD) ? "Mending the wagon" : "Under the west road";
+        return g->p.partnership         ? "At the counter"
+               : (g->p.amber & IN_YARD) ? "Mending the wagon"
+                                        : "Under the west road";
     if (id == EDA || id == JORY || id == BESS || id == KIT)
         return g->folk[actorIndex(id)].station;
     if ((unsigned)id > STRANGER)
