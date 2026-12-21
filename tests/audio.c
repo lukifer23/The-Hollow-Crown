@@ -142,6 +142,18 @@ static void soundChecks(void) {
     hall.p.x = 6;
     hall.p.z = -7;
     assert(!listenTo(&hall).wind && listenTo(&hall).fire > .9f);
+    hall.p.area = UNDERFAIR;
+    hall.p.x = 0;
+    hall.p.z = -1;
+    Soundscape fair = listenTo(&hall);
+    assert(fair.theme == M_FAIR && fair.water > .62f && fair.pipes > .26f);
+    hall.caravan.lowering = 57;
+    assert(listenTo(&hall).mill > .83f);
+    hall.caravan.lowering = 0;
+    hall.p.z = 14;
+    assert(listenTo(&hall).water < .18f && !listenTo(&hall).pipes);
+    hall.p.x = 6;
+    hall.p.z = -7;
     hall.p.area = MERIDIAN;
     hall.fight.conflict = 90;
     assert(listenTo(&hall).theme == M_ECLIPSE);

@@ -122,6 +122,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_AMBER)
+        return amberChapter(p);
     if (quest == Q_VESPER)
         return heronChapter(p);
     if (quest == Q_ORBITS)
@@ -205,6 +207,8 @@ StoryPages finishedStories(const Save *p) {
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
+    if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
+        return fairGoal(g, quest);
     if (inSkyworks(p->area) ||
         ((quest == Q_ORBITS || quest == Q_VESPER) && (inCitadel(p->area) || outside(p->area))))
         return skyTask(g, quest);
@@ -234,7 +238,7 @@ const Task *localTask(const Game *g, int quest) {
         return p->area == FIELD ? herdTask(g) : roadTo(p->area, FIELD);
     if (quest == Q_POTS || quest == Q_TERN || quest == Q_CABLE || quest == Q_TABLE ||
         quest == Q_QUILT || quest == Q_VANISHED || quest == Q_FLEET || quest == Q_GARLAND ||
-        quest == Q_SHEEP || quest == Q_TOR || quest == Q_CART)
+        quest == Q_SHEEP || quest == Q_TOR || quest == Q_CART || quest == Q_AMBER)
         return p->area == FIELD ? &c->task : roadTo(p->area, FIELD);
     if (p->area == BLACKROOT && quest == Q_PETALS && !p->secondFire)
         return &forestChapter(p)->task;

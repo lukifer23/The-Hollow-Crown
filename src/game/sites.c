@@ -27,8 +27,29 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [EMBER_RISE] = {"The Lamplighter's Run", 13.6f, 16.45f, true},
                              [POST_LOFT] = {"Dead Letter Loft", 11, 13.5f, true},
                              [MERIDIAN] = {"The Noon Cage", 15, 18, true},
-                             [HOURWELL] = {"The Well of Hours", 12.5f, 14.75f, true}};
+                             [HOURWELL] = {"The Well of Hours", 12.5f, 14.75f, true},
+                             [UNDERFAIR] = {"The Underfair", 14, 17, true}};
 const Site sites[SITES] = {
+    [HOBB] = {FIELD, -5.84f, -19.85f, 0xc36732, "Hobb  /  Carter", ""},
+    [AMBER_WAGON] = {FIELD, -9.02f, -20.79f, 0xffbf60, "Look under the cart", ""},
+    [HOOF_CHALK] = {FIELD, -37.3f, -49.6f, 0xffbf60, "A chalk beetle", ""},
+    [FERRY_BOOTS] = {FIELD, -95.5f, -25.3f, 0xffbf60, "Boots in the mud", ""},
+    [TOLL_STAIR] = {FIELD, -162, -40, 0xffbf60, "West Weighhouse", ""},
+    [BARGE_STAIR] = {FIELD, -204.5f, -19.8f, 0xffbf60, "Barge hatch", ""},
+    [FAIR_OUT] = {UNDERFAIR, 0, -16.55f, 0xffb34d, "Up to the road", ""},
+    [BOAT_OUT] = {UNDERFAIR, -13.56f, -7.25f, 0xffb34d, "Up to the barge", ""},
+    [FAIRE_VOICE] = {UNDERFAIR, 0, -4.95f, 0xffcc62, "Call across the water", ""},
+    [FREIGHT_1] = {UNDERFAIR, -10, -11, 0xffcc62, "1   Spool", ""},
+    [FREIGHT_2] = {UNDERFAIR, -6, -11, 0xffcc62, "2   Tea", ""},
+    [FREIGHT_3] = {UNDERFAIR, -2, -11, 0xffcc62, "3   Apples", ""},
+    [FREIGHT_4] = {UNDERFAIR, 2, -11, 0xffcc62, "4   Honey", ""},
+    [FREIGHT_5] = {UNDERFAIR, 6, -11, 0xffcc62, "5   Cloth", ""},
+    [FREIGHT_6] = {UNDERFAIR, 10, -11, 0xffcc62, "6   Gear", ""},
+    [SHORT_PAN] = {UNDERFAIR, -5, -4.5f, 0xffbe4d, "West basket", ""},
+    [LONG_PAN] = {UNDERFAIR, 5, -4.5f, 0x88ece5, "East basket", ""},
+    [IRIS_WAIN] = {FIELD, -11.9f, -16.67f, 0x1c7985, "Iris  /  Rope maker", ""},
+    [PENNY] = {UNDERFAIR, -3.7f, 8, 0xffda72, "Penny  /  Lamp beetle", ""},
+    [TOLL_RULE] = {UNDERFAIR, 6.8f, 12.4f, 0xffdf87, "Read the brass rule", ""},
     [DIAL_RETURN] = {MERIDIAN, 0, -17.56f, 0xffd86a, "Return to the sky wheel", ""},
     [WING_TRACT] = {MERIDIAN, -5.4f, -13.2f, 0xddffff, "Read the astronomer's notes", ""},
     [MOON_SOCKET] = {MERIDIAN, -8.5f, -3, 0x8cffff, "West moon", ""},
@@ -313,18 +334,19 @@ const Site sites[SITES] = {
     [STORY_CHAIR] = {HOME, -4.41f, -1.2075f, 0xffcb77, "Sit and read", ""},
     [BLUE_JUG] = {INN, 1.74f, -.37f, 0x52baae, "Breakfast with Marn", ""}};
 
-static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP, SAGE,
-                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM, YARA, EDA, JORY, BESS, KIT};
+static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP,      SAGE,
+                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM,      YARA,
+                                EDA,    JORY,   BESS,      KIT,    HOBB,     IRIS_WAIN};
 _Static_assert(COUNT(townsfolk) == RESIDENTS, "Mismatch between actors and poses");
 // Metres per model unit. A taller stride covers more ground at the
 // same animation phase. Both the schedule and skeleton need the scale.
 float actorHeight(int id) {
-    static const float height[SITES] = {[KEEPER] = 1.01f,   [SMITH] = 1.035f,   [INNKEEPER] = .938f,
-                                        [TRADER] = .95f,    [SHEPHERD] = .949f, [PIP] = .853f,
-                                        [SAGE] = 1.06f,     [GUARD] = 1.116f,   [HEALER] = 1,
-                                        [STRANGER] = 1.09f, [AMA] = 1.014f,     [ORLA] = 1.06f,
-                                        [NIM] = .913f,      [YARA] = 1.034f,    [EDA] = .978f,
-                                        [JORY] = 1.029f,    [BESS] = 1.013f,    [KIT] = .933f};
+    static const float height[SITES] = {
+        [KEEPER] = 1.01f,   [SMITH] = 1.035f,   [INNKEEPER] = .938f, [TRADER] = .95f,
+        [SHEPHERD] = .949f, [PIP] = .853f,      [SAGE] = 1.06f,      [GUARD] = 1.116f,
+        [HEALER] = 1,       [STRANGER] = 1.09f, [AMA] = 1.014f,      [ORLA] = 1.06f,
+        [NIM] = .913f,      [YARA] = 1.034f,    [EDA] = .978f,       [JORY] = 1.029f,
+        [BESS] = 1.013f,    [KIT] = .933f,      [HOBB] = .985f,      [IRIS_WAIN] = 1.08f};
     return (unsigned)id < SITES && height[id] > 0 ? height[id] : 1;
 }
 
@@ -339,6 +361,8 @@ int actorIndex(int site) {
 }
 
 Site liveSite(const Game *g, int id) {
+    if (g && id >= HOBB && id <= TOLL_RULE)
+        return amberSite(g, id);
     Site s=sites[id];
     if (g && id >= GILT_KID && id <= HIGH_CALL) {
         unsigned bits = g->p.sail;

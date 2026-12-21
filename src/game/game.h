@@ -123,6 +123,7 @@ enum {
     Q_CART = 28,
     Q_ORBITS = 29,
     Q_VESPER = 30,
+    Q_AMBER = 31,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -206,6 +207,7 @@ enum {
     POST_LOFT = 26,
     MERIDIAN = 27,
     HOURWELL = 28,
+    UNDERFAIR = 29,
     AREAS
 };
 typedef struct {
@@ -421,6 +423,26 @@ enum {
     HORN_SIGNAL,
     WELL_LIFT,
     COURT_LIFT,
+    HOBB,
+    AMBER_WAGON,
+    HOOF_CHALK,
+    FERRY_BOOTS,
+    TOLL_STAIR,
+    BARGE_STAIR,
+    FAIR_OUT,
+    BOAT_OUT,
+    FAIRE_VOICE,
+    FREIGHT_1,
+    FREIGHT_2,
+    FREIGHT_3,
+    FREIGHT_4,
+    FREIGHT_5,
+    FREIGHT_6,
+    SHORT_PAN,
+    LONG_PAN,
+    IRIS_WAIN,
+    PENNY,
+    TOLL_RULE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -453,7 +475,7 @@ void connectRoads(void);
 const Gate *gateAt(int site);
 Point arrival(const Gate *gate);
 bool gateBlocked(int area, float x, float z, float r);
-enum { RESIDENTS = TRACK + 8 };
+enum { RESIDENTS = TRACK + 10 };
 int actorSite(int index);
 int actorIndex(int site);
 float actorHeight(int site);
@@ -529,6 +551,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "afterlight.h"
 #include "orrery.h"
 #include "vesper.h"
+#include "amber.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -693,6 +716,7 @@ typedef struct {
     Afterlight shade;
     SkyWork vault;
     Sunbird heron;
+    Caravan caravan;
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -715,6 +739,22 @@ typedef struct {
     int battery;
     char msg[160];
 } Game;
+
+const Chapter *amberChapter(const Save *p);
+const Task *fairGoal(const Game *g, int quest);
+const char *fairHint(const Game *g, int quest);
+void amberAct(Game *g, int site);
+void settleFair(Game *g);
+void fairStep(Game *g, Cmd *c);
+Site amberSite(const Game *g, int id);
+const char *amberPrompt(const Game *g, int id);
+bool validAmber(const Save *p);
+enum { CAMERA_RAY = -3 };
+bool fairSolid(float x, float z, float radius, float height, int except);
+bool amberYard(float x, float z, float r, float height, int except);
+void handleFreight(Game *g, int id);
+int panTotal(unsigned goods);
+bool correctLoad(unsigned w, int side);
 
 void vaultArrival(Game *g, int door, int dx, int dz);
 void visitWell(Game *g);
@@ -842,6 +882,7 @@ int localMinute(const Save *p);
 void passTime(Save *p, int ticks);
 void updateNeighbors(Game *g, bool place);
 Site liveSite(const Game *g, int site);
+void walkResident(Neighbor *n, int id, Point pt, bool remote);
 void routine(Game *g, int id, Neighbor *n, bool place, float direction);
 const char *stationName(const Game *g, int site);
 bool onDuty(const Game *g, int site);

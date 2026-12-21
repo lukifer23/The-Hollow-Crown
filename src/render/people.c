@@ -45,11 +45,12 @@ const Color coats[DYES_COAT] = {0xc1364b, 0x11848b, 0x804dac, 0x2957ac, 0x318056
 static const Model *const details[] = {&detail0,  &detail1,  &detail2,  &detail3,  &detail4,
                                        &detail5,  &detail6,  &detail7,  &detail8,  &detail9,
                                        &detail10, &detail11, &detail12, &detail13, &detail14,
-                                       &detail15, &detail16, &detail17};
+                                       &detail15, &detail16, &detail17, &detail18, &detail19};
 _Static_assert(COUNT(details) == RESIDENTS, "a portrait for each resident");
-static const Model *const costumes[] = {&dress0,  &dress1,  &dress2,  &dress3,  &dress4,  &dress5,
-                                        &dress6,  &dress7,  &dress8,  &dress9,  &dress10, &dress11,
-                                        &dress12, &dress13, &dress14, &dress15, &dress16, &dress17};
+static const Model *const costumes[] = {&dress0,  &dress1,  &dress2,  &dress3,  &dress4,
+                                        &dress5,  &dress6,  &dress7,  &dress8,  &dress9,
+                                        &dress10, &dress11, &dress12, &dress13, &dress14,
+                                        &dress15, &dress16, &dress17, &dress18, &dress19};
 _Static_assert(COUNT(costumes) == RESIDENTS, "a costume for each resident");
 
 static const struct {
@@ -74,6 +75,8 @@ static const struct {
     {1.123f, 0xe4d6b2, 0x895439, 0x71cbd2}, // Jory
     {1.061f, 0x713c2c, 0x884837, 0xffb65a}, // Bess
     {1.024f, 0x40283b, 0xe49056, 0x6cdfc6}, // Kit
+    {1.19f, 0x78422e, 0xb96d49, 0x68d4c1},  // Hobb
+    {.994f, 0xb54024, 0xe99461, 0xffac44},  // Iris
 };
 _Static_assert(COUNT(residents) == RESIDENTS, "a look for every resident");
 const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63,
@@ -252,7 +255,8 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
         p.nod -= .086f * rest;
     }
     skeleton(&r, a, feet, angle, p);
-    static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0, 2, 3, 1, 5, 3, 2, 5};
+    static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4,
+                                            0, 2, 3, 1, 5, 3, 2, 5, 0, 4};
     if (distance <= 10.f)
         expression(g, r.pose + NECK, a->skin, id, eyeStyle[index]);
     body(&r, &residentsNear, distance > 10.f,
@@ -507,6 +511,17 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             p.roll = -.014f;
         }
     }
+    if (g->p.area == UNDERFAIR && (g->p.amber & (MET_IRIS | LED_ACROSS)) == MET_IRIS &&
+        !p.display && !g->attack && !p.guard && !p.evading && !p.airborne) {
+        p.weapon = 0;
+        p.leading = true;
+    }
+    if (g->p.area == UNDERFAIR && g->caravan.carrying && !p.display) {
+        p.weapon = p.guard = 0;
+        p.laden = true;
+        p.lean = .052f - .084f * p.stride;
+        p.nod += .101f;
+    }
     if (p.weapon || p.guard)
         wield(&p);
     if (g->fight.hurtTime && g->page == PLAY && !p.evading && !p.seated) {
@@ -556,7 +571,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
     drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
-    if (p.reading)
+    if (p.leading)
+        beetleLamp(grip(&r, 1));
+    if (p.laden) {
+        V left = grip(&r, 0), right = grip(&r, 1);
+        V load = scaleV(addV(left, right), .5f);
+        load.y -= .162f;
+        freight(load, g->caravan.carrying, .497f, atan2f(left.z - right.z, right.x - left.x));
+    } else if (p.reading)
         inHandBook(&r, &p, g);
     else if (p.brakes) {
         // A brake handle runs to the grip in the final skinned pose.

@@ -20,7 +20,7 @@ static void indexTrees(Grove *woods) {
         *b = i + 1;
     }
 }
-enum { CAMERA_RAY = -3, BELOW_RAILS = -4 };
+enum { BELOW_RAILS = -4 };
 static bool treesBlock(const Grove *woods, float x, float z, float r, float height, bool camera) {
     float pad = 1.6f + r;
     int i0 = bucket(x - pad), i1 = bucket(x + pad), j0 = bucket(z - pad - 25),
@@ -251,6 +251,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if ((unsigned)area >= AREAS || fabsf(x) > places[area].width - r ||
             fabsf(z) > places[area].depth - r)
             return true;
+        if (area == UNDERFAIR && fairSolid(x, z, r, height, except))
+            return true;
         if (area == PAPER_LOCK && height < .58f && box(x,z,0,0,6.18f,8.18f,r)) return true;
         if (area == RAIN_STAIR && height < .66f && box(x,z,0,0,3.05f,8.14f,r)) return true;
         if (area == LEDGER && height < .25f && !islandFloor(x, z, r))
@@ -270,6 +272,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
     } else {
         if (area == FIELD) {
+            if (x < -4 && z < -14 && amberYard(x, z, r, height, except))
+                return true;
             if (except != BELOW_RAILS && railBlocks(x, z, r, height))
                 return true;
             if (height < 1.6f && z < -64 && z > -115 && x > 78)
@@ -321,6 +325,12 @@ bool cameraBlocked(int area, float x, float z, float height) {
                 height>h.h-.65f && height<h.h+4.61f)
                 return true;
         }
+    }
+    if (area == UNDERFAIR) {
+        if ((z < -16.24f && fabsf(x) < 1.78f) || (x < -13.28f && fabsf(z + 7.25f) < 1.75f))
+            return true;
+        if (height < 3.34f && fabsf(z + 4.5f) < 1.26f && fabsf(fabsf(x) - 5) < 1.53f)
+            return true;
     }
     if (area == TRAINING && height > 1.25f)
         return false;

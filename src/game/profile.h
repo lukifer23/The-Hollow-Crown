@@ -117,9 +117,9 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(212, firstFire, 1)         \
     F(213, feathers, 4095)      \
     F(214, signals, 7)         \
-    F(215, nightTales, 262143)  \
-    F(216, dawnTales, 262143)   \
-    F(217, bySun, 262143)       \
+    F(215, nightTales, 1048575)  \
+    F(216, dawnTales, 1048575)   \
+    F(217, bySun, 1048575)       \
     F(218, woven, 1)           \
     F(220, rootSites, 65535)   \
     F(221, wick, 1)            \
@@ -171,7 +171,7 @@ typedef struct {
     unsigned sail, watch;
     StoryPages leads;
     unsigned carriage, chimes;
-    unsigned skyworks, keeper;
+    unsigned skyworks, keeper, amber;
     Layout room;
     Tailoring stitching;
     unsigned shore, passRead;

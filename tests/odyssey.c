@@ -403,11 +403,13 @@ void odysseyWalk(void) {
     mark("torDone");
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CART &&
-           samePages(g.index.missing, joinPages(onePage(Q_CART), onePage(Q_VESPER))));
+           samePages(g.index.missing,
+                     joinPages(joinPages(onePage(Q_CART), onePage(Q_VESPER)), onePage(Q_AMBER))));
     mark("allTwentyEight");
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 2 && g.index.ids[1] == Q_VESPER &&
-           g.index.ids[0] == Q_CART && strstr(loosePage(&g.p), "Six bends"));
+    assert(g.index.leads && g.index.count == 3 && g.index.ids[2] == Q_AMBER &&
+           g.index.ids[1] == Q_VESPER && g.index.ids[0] == Q_CART &&
+           strstr(loosePage(&g.p), "Six bends"));
     press(SELECT);
     assert(g.page == PLAY);
     paperTreeHome();
@@ -422,7 +424,8 @@ void odysseyWalk(void) {
     assert(g.page == BOOK && g.row == Q_CART);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_ORBITS &&
-           g.index.totals[LIST_OPEN] == 1 && samePages(g.index.missing, onePage(Q_VESPER)));
+           g.index.totals[LIST_OPEN] == 1 &&
+           samePages(g.index.missing, joinPages(onePage(Q_VESPER), onePage(Q_AMBER))));
     mark("allTwentyNine");
     press(B);
     press(X);
@@ -438,7 +441,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_VESPER &&
-           !anyPages(g.index.missing) && g.index.totals[LIST_OPEN] == 1);
+           samePages(g.index.missing, onePage(Q_AMBER)) && g.index.totals[LIST_OPEN] == 1);
     mark("allThirty");
     press(B);
     press(X);
@@ -449,12 +452,14 @@ void odysseyWalk(void) {
     reached(Q_VESPER);
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_AMBER &&
+           samePages(g.index.missing, onePage(Q_AMBER)));
     mark("allThirtyOne");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "beetles"));
+    mark("newInTown");
+    press(B);
     act(WELL_LIFT);
     assert(g.p.area == FIELD && !g.pin);
     press(SELECT);
@@ -485,8 +490,23 @@ void odysseyWalk(void) {
     assert(g.page == PLAY);
     findCottage("backFromTheSky");
     resumeTrip();
-    assert(g.p.area == HOME && samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
+    assert(g.p.area == HOME && samePages(finishedStories(&g.p), firstPages(Q_AMBER)) &&
            (g.p.skyworks & SKY_FIVE) == SKY_FIVE && g.p.xp == 1718 && g.p.gold == 146 &&
+           (g.p.keeper & SOUND_HORN) && valid(&g.p));
+    amberWalk(true);
+    reached(Q_AMBER);
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
+    mark("allThirtyTwo");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    findCottage("backFromTheWest");
+    resumeTrip();
+    assert(g.p.area == HOME && samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
+           g.p.xp == 1766 && g.p.gold == 146 && g.p.crafting == 49 && g.p.tracked == Q_AMBER &&
            (g.p.keeper & SOUND_HORN) && valid(&g.p));
 }
 

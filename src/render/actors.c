@@ -396,6 +396,8 @@ void scene(Game *g) {
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,
                   g->fight.action.dive.crest);
     stats.actors += showPlayer ? 1 + mounted : 0;
+    if (a == UNDERFAIR || (a == FIELD && (p.amber & IN_YARD)))
+        lampBeetle(g);
     for (int i = 0; i < SITES; i++) {
         if (i >= GILT_KID && i <= HIGH_CALL)
             continue;
@@ -417,7 +419,8 @@ void scene(Game *g) {
         // floor markings visible without a floating diamond in a close view.
         if (i == COURT_LIFT && !(p.keeper & LIFT_OPEN))
             continue;
-        if ((i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
+        if ((i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
+            (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 3.31f)
                 diamond(x, y + (i <= MESS_EAST ? 2.94f : 1.76f) + .061f * sinf(t * 3), z, b.color);
@@ -580,7 +583,9 @@ void scene(Game *g) {
         schoolScene(g);
     if (a == HOME || a == INN)
         furnishings(g);
-    if (inSkyworks(a)) {
+    if (a == UNDERFAIR)
+        fairScene(g);
+    else if (inSkyworks(a)) {
         skyEngine(g);
         glassRoom(g);
     } else if (inCitadel(a))
@@ -592,6 +597,7 @@ void scene(Game *g) {
     if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active)
         partyMembers(g);
     if (!a) {
+        amberCart(g);
         if ((p.keeper & LIFT_OPEN) || (p.watch & WATCH_GLASS))
             courtSignal(g);
         if ((p.tales & PIPES) && inView(-3, 1, 2.6f))

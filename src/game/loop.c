@@ -64,6 +64,7 @@ void resume(Game *g, Save p) {
     walkHart(g, true);
     tendFlock(g,true);
     tendTern(g, true);
+    settleFair(g);
     updateNeighbors(g, true);
     g->target = nearest(g);
     follow(g);
@@ -656,6 +657,8 @@ void step(Game *g, Cmd c) {
         g->foundTimer--;
     g->tick = (g->tick + 1) % 5184000;
     passTime(p, 1);
+    if (p->area == UNDERFAIR)
+        fairStep(g, &c);
     if (g->tick % 1800 == 0)
         g->save = 1;
     if (!p->area && g->tick % 60 == 0) {

@@ -462,6 +462,7 @@ static void unit(void) {
     recitalChecks();
     marketChecks();
     fishingChecks();
+    amberChecks();
     hushChecks();
     friendsChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
@@ -592,7 +593,13 @@ int main(int argc, char **argv) {
         returnPass();
     else if (!strcmp(argv[2], "old_sail"))
         returnToHall();
-    else if (!strcmp(argv[2], "old_heron"))
+    else if (!strcmp(argv[2], "heron_rescue")) {
+        backFromVesper();
+        amberWalk(true);
+        assert(g.p.keeper & SOUND_HORN);
+        assert(samePages(finishedStories(&g.p), firstPages(Q_AMBER + 1)));
+        assert(g.p.gold == 146 && g.p.xp == 1766);
+    } else if (!strcmp(argv[2], "old_heron"))
         backFromVesper();
     else if (!strcmp(argv[2], "old_cart"))
         beforeAstronomy();
@@ -604,6 +611,10 @@ int main(int argc, char **argv) {
         forksWalk();
     else if (!strcmp(argv[2], "notices"))
         noticesWalk();
+    else if (!strcmp(argv[2], "barge"))
+        westFirst();
+    else if (!strcmp(argv[2], "amber"))
+        amberWalk(false);
     else if (!strcmp(argv[2], "vesper"))
         vesperWalk();
     else if (!strcmp(argv[2], "orbits"))

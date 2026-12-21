@@ -60,6 +60,49 @@ bool portraitCamera(const Game *g) {
         rimeView(g);
         return true;
     }
+    // Look at the evidence itself. A player may have approached the
+    // broken cart from the back, or stopped on top of a small print.
+    if (g->page == TALK && g->dialog == AMBER_WAGON) {
+        float x = g->p.amber & IN_YARD ? -10.f : -8.94f;
+        eye = (V){x + .61f, ground(x, -20.61f) + 1.5f, -23.13f};
+        yaw = -.244f;
+        pitch = .421f;
+        return true;
+    }
+    if (g->page == TALK && (g->dialog == HOOF_CHALK || g->dialog == FERRY_BOOTS)) {
+        Site s = sites[g->dialog];
+        bool print = g->dialog == FERRY_BOOTS;
+        float lift = print ? 3.371f : 2.419f;
+        eye = (V){s.x, ground(s.x, s.z) + lift, s.z - (print ? 1.16f : .82f)};
+        yaw = 0;
+        pitch = 1.367f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == TOLL_RULE) {
+        eye = (V){6.8f, 2.748f, 10.928f};
+        yaw = 0;
+        pitch = .975f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == FAIRE_VOICE) {
+        eye = (V){1.193f, 2.894f, 1.38f};
+        pitch = .401f;
+        yaw = -.391f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == PENNY) {
+        Site s = liveSite(g, PENNY);
+        float a = (g->p.amber & IN_YARD) ? -1.93f : -.46f;
+        for (int j = 0; j < 7; j++) {
+            yaw = a + j * .89f;
+            float x = s.x - 2.334f * sinf(yaw), z = s.z - 2.334f * cosf(yaw);
+            if (cameraBlocked(s.area, x, z, 1.23f) || !clearPortrait(g, s, x, z))
+                continue;
+            eye = (V){x, surface(s.area, s.x, s.z) + 1.077f, z};
+            pitch = .318f;
+            return true;
+        }
+    }
     if (g->page == TALK && g->dialog == PURL_DEN) {
         eye = (V){7.53f,1.25f,-.79f};
         yaw = -.211f;

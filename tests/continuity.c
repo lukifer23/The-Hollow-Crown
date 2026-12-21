@@ -50,7 +50,8 @@ void checkDirections(const Game *here) {
             assert(!strcmp(hint, gate->hint));
             assert(strstr(hint, "ress A"));
         }
-        if (task->site >= 0 && (task->site >= SITES || sites[task->site].area != p->area)) {
+        if (task->site >= 0 &&
+            (task->site >= SITES || liveSite(&view, task->site).area != p->area)) {
             fprintf(stderr, "%s in %s gives an off-map target: %s (%d)\n", questTitle(id),
                     places[p->area].name, task->goal, task->site);
             assert(0);
@@ -233,6 +234,8 @@ static void foxSideTrip(void) {
                                (7u << SKY_BITE);
             if (id == Q_ORBITS || id == Q_VESPER)
                 t.p.watch = WATCH_RECORDS;
+            if (id == Q_AMBER)
+                t.p.amber = SAW_CHALK;
             if (id == Q_CART)
                 t.p.carriage = CART_FOUND;
             if (id == Q_TOR)

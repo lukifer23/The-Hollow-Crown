@@ -1770,3 +1770,23 @@ The [same approach on 0.67](../benchmarks/tekko/0.67-refusal-480.csv.gz) had 4,7
 ### After 0.69 · A longer journal
 
 Linux `./build.sh test` printed 930 PASS records. The sanitized page check compares 348 synthetic IDs with a byte per ID across every prefix, sparse rows, empty words and invalid indices. The game at this checkpoint has 31 authored stories. Both ordinary and sanitized simulation loaded [the 0.69 Odyssey bank](../tests/fixtures/odyssey-069.hex), opened the cottage twice more and kept 1,718 XP, 146 coins, the gate horn and all 31 stories. The tagged portion of both new banks matched the original byte for byte. The reserved top bit and unsigned future groups still block replacement. The installed handheld remains on the release above.
+
+## 0.70a · The Amber Caravan
+
+21 December 2026, Linux x86_64. The [field guide to the crossing](TRAVELERS_GUIDE.md#the-amber-caravan) uses actual controller captures. This run used no handheld. `./build.sh test` printed 963 PASS records across native, ASan/UBSan, migrations, storage faults, controls and graphics. Two village layouts share the same independent outlying walks, so each is counted once. After the final change to Penny's all-clear message, reran both approaches and the returning traveler under sanitizers.
+
+* `amber` is a fresh traveler with no money or equipment. Copy a lead, resume, follow both prints, use the stair, try a wrong balance, leave, recall loads, resume with a part load, cross the moving bridge, lose Penny, retrieve her, leave with Iris and take the reward once. `barge` finds the locked door first, follows the prints in reverse, goes in by the west hatch and uses the other solution without speaking across the water. Both end at 48 XP and zero coins.
+* 4,096 pairs of basket masks include 423 legal arrangements and two solutions. Every legal incomplete arrangement allows recalls. The simulation checks the lip on a running jump, both banks of the canal, the loaded and empty yard, and 918 positions that can still reach the older school clue. Storage failures run with three isolated travelers at the loads, span, escort and payment.
+* The 98,445-frame `odyssey` reaches the 32nd completed entry with 1,766 XP and 146 coins. The [0.69 fixture](../tests/fixtures/odyssey-069.hex) retains all previous tagged bytes through both banks, then adds the adventure in eight more bytes. The preserved 0.69 executable refused a write against a newer copied lead beside the 936-byte bank and against both 944-byte rescue banks. The disposable files stayed byte-identical after each attempted downgrade.
+* `make check-map` passed 98,304 directed trips, 391.18 m mean, high water 2,801 search nodes and 92 turns. The 88 signed journeys still work with the needle off. Four surveys retain 3,578 gateways and 35,270 certified links.
+* The 19th cue runs 71.6 s at RMS −19.2 dB with 11 peak voices, zero steals and zero limiter events in the score test. Reviewed the 640×480 market at entry, on the scales and on the span. Fixed a counter hiding the traveler, and boot soles cutting through the slope. The 320-wide output check covers the studs, cloth, chalk, map, beetle, lamp and the wait warning.
+
+[Unpaced offscreen replay, RTX 2050, 480×360](../benchmarks/desktop/0.70a-amber-480.csv.gz) with dummy sound. No handheld frame rate is inferred.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst |
+|---|---:|---:|---:|---:|---:|
+| Play | 4,395 | 0.136 | 0.256 | 0.309 | 1.160 |
+| Menu | 210 | 0.113 | 0.207 | 0.248 | 0.378 |
+| Transition | 53 | 0.226 | 0.560 | 0.657 | 0.657 |
+
+One first frame at 0.379 ms. Peak RSS 170,628 KiB. Peak save 0.112 ms. FIELD peaked at 46,035 triangles and 62 calls. Underfair peaked at 16,111 triangles and six calls across 1,640 play frames. Its 312,156-byte mesh took 0.2184 ms to build and 0.1660 ms to submit on this host. Repeat entry hit the cache.

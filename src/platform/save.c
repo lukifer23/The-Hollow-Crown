@@ -165,7 +165,7 @@ bool valid(const Save *p) {
     }
     if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p) || !roadValid(p) ||
         !worksValid(p) || !fleetValid(p) || !schoolValid(p) || !garlandValid(p) || !flockValid(p) ||
-        !validCart(p))
+        !validCart(p) || !validAmber(p))
         return false;
     if (p->otherWing && !p->skyInk)
         return false;
@@ -223,6 +223,7 @@ enum {
     CART_RECORD = 0x20009,
     SKY_RECORD = 0x2000a,
     KEEPER_RECORD = 0x2000b,
+    AMBER_RECORD = 0x2000c,
     REACH_RECORD = 0x30001,
     PASS_RECORD = 0x30003, // 0x30002 is reserved by the future-data fixture
     FLAG_BASE = 0x40001,
@@ -233,13 +234,14 @@ enum {
     PLACE_ACTIVE = 0x40030,
     SIGN_ROUTE = 0x40031,
     NEW_SEAM = 0x50001,
+    WAGON_SEAM = 0x50002,
     ROOM_BASE = 0x60000,
     // Two old unknown-item fixtures (0x60010 and 0x60012) stay protected.
     FIRST_PAPER = 0x60013,
     BEDTIME_RECORD = 0x60040,
     SALT_SKETCH = 0x70001,
     TAILORING = 0x80001,
-    EXTRA_PATCHES = (1u << (PATCHES - 16)) - 1
+    EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
@@ -270,9 +272,9 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    // Ten stories, two regions, flag, seam, book, sketch, tailoring,
+    // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
     // leads, visited and copied words, active place and sign route.
-    TAGGED = 10 + 2 + 5 + STORY_WORDS + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
+    TAGGED = 11 + 2 + 6 + STORY_WORDS + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -287,6 +289,7 @@ static unsigned roomTag(int id) {
     // Keep 0x60014 as the next unsupported-item fixture from 0.67.
     return id == TOR_TREE ? FIRST_PAPER : 0x60015 + (id - BARLEY_BOX);
 }
+_Static_assert(PATCHES <= 26 && PATCHES % 2 == 0, "Add another matched pair of quilt records");
 _Static_assert(LEAD_RECORD + STORY_WORDS <= VISITED_BASE, "Reserve additional lead tags");
 _Static_assert(0x60015 + FURNITURE_IDS - BARLEY_BOX <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
@@ -430,14 +433,16 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.room.item[id] = (uint16_t)value;
                 continue;
             }
-            if (tag == NEW_SEAM) {
-                if (value & ~(EXTRA_PATCHES * 0x010101u))
+            if (tag == NEW_SEAM || tag == WAGON_SEAM) {
+                unsigned shift = tag == NEW_SEAM ? 16 : 18;
+                unsigned bits = tag == NEW_SEAM ? 3 : EXTRA_PATCHES;
+                if (value & ~(bits * 0x010101u))
                     return -2;
                 if (!value)
                     return -1;
-                r->p.nightTales |= (value & 255u) << 16;
-                r->p.dawnTales |= (value >> 8 & 255u) << 16;
-                r->p.bySun |= (value >> 16) << 16;
+                r->p.nightTales |= (value & 255u) << shift;
+                r->p.dawnTales |= (value >> 8 & 255u) << shift;
+                r->p.bySun |= (value >> 16) << shift;
                 continue;
             }
             if (tag >= FLAG_BASE && tag < FLAG_BASE + MAP_FLAGS) {
@@ -508,6 +513,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.leads.words[group] = value;
+                continue;
+            }
+            if (tag == AMBER_RECORD) {
+                if (value & ~AMBER_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.amber = value;
                 continue;
             }
             if (tag == KEEPER_RECORD) {
@@ -651,6 +664,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (inSkyworks(p->area) && !p->skyworks) ||
             (p->tracked == Q_VESPER && !(p->skyworks & FIRED_POST)) ||
             (inMeridian(p->area) && !p->keeper))
+            return -2;
+        if ((p->tracked == Q_AMBER && !p->amber && !hasLead(p, Q_AMBER)) ||
+            (p->area == UNDERFAIR && !(p->amber & SAW_FAIR)))
             return -2;
         if (p->tracked == Q_CART && !p->carriage && !hasLead(p, Q_CART))
             return -2;
@@ -829,6 +845,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, KEEPER_RECORD);
             put(&b, val->p.keeper);
         }
+        if (val->p.amber) {
+            put(&b, AMBER_RECORD);
+            put(&b, val->p.amber);
+        }
         if (coastRecord(&val->p)) {
             put(&b, REACH_RECORD);
             put(&b, val->p.shore);
@@ -873,11 +893,17 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, SIGN_ROUTE);
             put(&b, val->p.viaSign);
         }
-        unsigned extra =
-            (val->p.nightTales >> 16) | (val->p.dawnTales >> 16) << 8 | (val->p.bySun >> 16) << 16;
-        if (extra) {
-            put(&b, NEW_SEAM);
-            put(&b, extra);
+        // Preserve the exact two Saltwake bits per byte in the older seam.
+        for (unsigned tag = NEW_SEAM; tag <= WAGON_SEAM; tag++) {
+            unsigned shift = tag == NEW_SEAM ? 16 : 18;
+            unsigned bits = tag == NEW_SEAM ? 3 : EXTRA_PATCHES;
+            unsigned extra = ((unsigned)val->p.nightTales >> shift & bits) |
+                             ((unsigned)val->p.dawnTales >> shift & bits) << 8 |
+                             ((unsigned)val->p.bySun >> shift & bits) << 16;
+            if (extra) {
+                put(&b, tag);
+                put(&b, extra);
+            }
         }
         for (int id = 1; id < FURNITURE_IDS; ++id)
             if (val->p.room.item[id]) {

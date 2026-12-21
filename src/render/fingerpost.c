@@ -1,3 +1,4 @@
+#include "dungeon.h"
 #include "interface.h"
 
 // Five cuts across each row. Coalesce solid strokes into rectangles when
@@ -63,6 +64,25 @@ static void lettering(V at, Point axis, const char *s, int face) {
             }
         }
     }
+}
+// The same die cuts the makers' names on the road signs and the warning
+// on the old market rule. Lay the lettering flat across the brass.
+void markCargo(void) {
+    int start = nv;
+    lettering((V){-.87f, 0, 0}, (Point){1, 0}, "CARGO", 1);
+    for (int i = start; i < nv; i++) {
+        Vertex *v = verts + i;
+        v->x = 6.8f + v->x * .9f;
+        v->z = 12.46f + v->y * .78f;
+        v->y = 1.125f;
+        v->r = 79;
+        v->g = 45;
+        v->b = 39;
+    }
+    for (int j = -1; j <= 1; j += 2)
+        for (int i = 0; i < 3; i++)
+            dais(6.8f + j * (.87f + .071f * (i % 2)), 1.125f, 12.343f + .118f * i, .038f, .038f, 5,
+                 0x502d23);
 }
 static void board(V at, const Finger *f, bool small) {
     Color paint = signPaint(f->destination);

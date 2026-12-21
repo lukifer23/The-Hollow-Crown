@@ -3,10 +3,11 @@
 // Facing at the resident's original work station. A route can change
 // the direction and position for the current activity.
 static const float work[] = {
-    [KEEPER] = -1.018f, [SMITH] = 0,     [INNKEEPER] = 1.79f, [TRADER] = -1.41f, [SHEPHERD] = .61f,
-    [PIP] = 2.074f,     [SAGE] = -1.94f, [GUARD] = -.23f,     [HEALER] = 1.56f,  [STRANGER] = 1.14f,
-    [AMA] = 2.431f,     [ORLA] = 1.9f,   [NIM] = 2.84f,       [YARA] = 1.1f,     [EDA] = -1.246f,
-    [JORY] = -2.6f,     [BESS] = -1.24f, [KIT] = .43f};
+    [KEEPER] = -1.018f, [SMITH] = 0,        [INNKEEPER] = 1.79f, [TRADER] = -1.41f,
+    [SHEPHERD] = .61f,  [PIP] = 2.074f,     [SAGE] = -1.94f,     [GUARD] = -.23f,
+    [HEALER] = 1.56f,   [STRANGER] = 1.14f, [AMA] = 2.431f,      [ORLA] = 1.9f,
+    [NIM] = 2.84f,      [YARA] = 1.1f,      [EDA] = -1.246f,     [JORY] = -2.6f,
+    [BESS] = -1.24f,    [KIT] = .43f,       [HOBB] = 2.02f,      [IRIS_WAIN] = 2.52f};
 
 // Time since the last impact. The rhythm leaves a space for Talla
 // to inspect the bar every third tap.
@@ -15,12 +16,40 @@ int hammerBeat(int tick) {
     return t >= 141 ? t - 141 : t >= 66 ? t - 66 : t;
 }
 
+// Keep the right-hand boards clear for Iris. She follows the lamp but
+// stops before walking through a player who doubles back.
+static void crossFair(Game *g, Neighbor *n, bool place) {
+    n->station = "At the Underfair";
+    if (place || !(g->p.amber & COAXED))
+        return;
+    bool home = (g->p.amber & LED_ACROSS) != 0;
+    Point a = n->at;
+    Point to = {1.12f, clamp(g->caravan.at.z + 1.68f, -4.17f, 7.56f)};
+    if (home)
+        to = a.z > -3.83f ? (Point){1.12f, -4.18f} : (Point){2.56f, -7.43f};
+    float dx = to.x - a.x, dz = to.z - a.z;
+    float d = dist(dx, dz);
+    if (d > .012f) {
+        float advance = fminf(1.f, 2.87f * DT / d);
+        Point next = {a.x + dx * advance, a.z + dz * advance};
+        float gap = dist(next.x - g->p.x, next.z - g->p.z);
+        if (gap > .71f || gap > dist(a.x - g->p.x, a.z - g->p.z)) {
+            a = next;
+            n->heading = atan2f(dx, dz);
+        }
+    }
+    walkResident(n, IRIS_WAIN, a, false);
+}
+
 void updateNeighbors(Game *g, bool place) {
     const Save *p = &g->p;
     for (int i = 0; i < RESIDENTS; i++) {
         int id = actorSite(i);
-        const Site *s = sites + id;
         Neighbor *n = g->folk + i;
+        if (place)
+            n->station = NULL;
+        Site location = id == IRIS_WAIN ? amberSite(g, id) : sites[id];
+        const Site *s = &location;
         float home = work[id];
         if (place)
             *n = (Neighbor){.facing = home, .at = {s->x, s->z}, .heading = home};
@@ -28,6 +57,8 @@ void updateNeighbors(Game *g, bool place) {
             continue;
         if (s->area == FIELD)
             routine(g, id, n, place, home);
+        if (id == IRIS_WAIN && p->area == UNDERFAIR)
+            crossFair(g, n, place);
         home = n->heading;
         float x = p->x - n->at.x, z = p->z - n->at.z;
         if (fabsf(x) > 33 || fabsf(z) > 33)
@@ -47,7 +78,8 @@ void updateNeighbors(Game *g, bool place) {
         float goal = d < .001f ? n->facing : look > 0 ? atan2f(x, z) : home;
         float turn = body > .316f ? goal : home;
         float k = place ? 1 : clamp(n->attention + .49f, .49f, 1);
-        if ((n->moving || (id == SMITH && !n->away)) && !place && n->attention < .72f)
+        if ((n->moving || (id == SMITH && !n->away)) && !place &&
+            (n->attention < .72f || id == IRIS_WAIN))
             turn = home;
         n->attention = place ? body : n->attention + clamp(body - n->attention, -.027f, .035f);
         float change = remainderf(turn - n->facing, 2 * PI);

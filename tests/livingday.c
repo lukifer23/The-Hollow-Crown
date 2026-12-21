@@ -214,6 +214,9 @@ void livingDay(void) {
 void itineraryChecks(void) {
     Game sim = {0};
     resume(&sim, (Save){.hp = 100, .z = 1});
+    Site stranded = liveSite(&sim, IRIS_WAIN);
+    assert(stranded.area == UNDERFAIR && !solid(stranded.area, stranded.x, stranded.z, .38f));
+    resume(&sim, (Save){.hp = 100, .z = 1, .amber = amberHousehold()});
     for (int i = 0; i < RESIDENTS; ++i) {
         int id = actorSite(i);
         assert(i == actorIndex(id) && findResident(id)->site == id);

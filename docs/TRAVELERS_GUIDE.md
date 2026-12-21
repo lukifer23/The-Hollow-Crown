@@ -18,12 +18,55 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 16 more leads.
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 17 more leads in 0.70a.
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
 * **Come back later.** A lead you follow stays in your book after saving. Its note becomes an ordinary journal entry when you find real evidence. This also takes that slip off the board. The bell board has no deadline.
 * **A different title?** If the wheel is still dry, Veil's paper boats lead you to the Waterworks first. Help Pip with the pipes before you can sort out Marn's missing ladle.
+
+## The Amber Caravan
+
+**0.70a · Side adventure.** You can set out on your first morning. No weapons, money or special shoes needed. There’s no time limit.
+
+1. Press **Select → L2 → Up** on a new traveler, or look for **The Amber Caravan** among the other slips. **A** shows the path to Hobb's orange wagon. If the slip is gone, try **Select → R2** for the story itself.
+2. Talk to Hobb. Walk around to the broken wheel. Press **A** to look underneath. Then take the road southwest out of town.
+3. Follow the white beetle to the ford. Look down at the mud where the paths meet. Keep west on the south bank until you see a huge pair of scales. Press **A** at the steps.
+
+| The little wheel in the axle | A long feeler points west |
+|---|---|
+| ![Broken axle with chalk mark](shots/amber/brokenWheel.jpg) | ![The chalk beetle on a stone](shots/amber/chalkBeetle.jpg) |
+
+You can find these clues in any order. If you happen upon the tower first, walk straight in. The old hatch by the barge opens from inside. You can also open it from outside once you've inspected **both** the chalk beetle on the road and the boots in the mud.
+
+### Lower the two halves
+
+Call across the water using the brass tube between the baskets. On the map the stairs are at the bottom. North is straight across the water. Check the dots on the signs over each basket. The little squares beside the totals show how many hooks are free.
+
+| Both banks and the west door | One load left to place |
+|---|---|
+| ![Map with six numbered stalls](shots/amber/fairPlan.jpg) | ![Carrying folded cloth toward the east basket](shots/amber/lastBundle.jpg) |
+
+* **A** at a stall picks up a load. The dots on its counter give the weight. **B** puts it back.
+* **A** at a basket adds what you're carrying. With empty hands you can lift a load back out. To get a particular load, press **A** at its empty stall.
+* Fill **two** hooks in the west for a total of **seven**. Fill **three** in the east for **ten**. One stall will still have goods. You can save and leave. Everything in a basket stays there. Anything in your hands goes back on the counter.
+
+<details>
+<summary>Help with the weights</summary>
+
+Leave the honey where it is. Try the heaviest load with the lightest one on the west. That leaves 2, 3 and 5 for the east. A different pair also works. Once the locks lift, let the bridge settle before you cross.
+
+</details>
+
+### Walk beside a lamp beetle
+
+Find Iris on the north bank. Take a look around before you go. There's a little brass sign on the right behind the stalls. Talk to Iris and then **A** by Penny. Head south down the middle of the bridge. **Walk a few steps and wait for her**. She needs to see your light.
+
+| Penny | If you run ahead |
+|---|---|
+| ![The lamp beetle ready to follow](shots/amber/lampBeetle.jpg) | ![The compass turns back when Penny stops](shots/amber/pennyWaits.jpg) |
+
+If the compass points back, go to her and slow down. Look for **Penny can see your lamp again**. If you leave or load a save before she's safely across, find her back on the north bank. The bridge stays down. Once everyone is on the south side, use either exit. Walk back to the village and talk to Hobb to finish. Try asking father and daughter about their first sunrise with **X**. Compare what they say about the wheels.
 
 ## A House with Legs
 
@@ -807,7 +850,7 @@ Pip wears great big goggles and starts the day south of the bell. The apprentice
 * Tap **X** during a conversation to ask about the long night or the first morning. **L1 + A** goes straight to stories, even at the forge or a shop. At a keyboard use **F + E**. You can gather stories before you meet Pip.
 * Use **Up** and **Down** to pick a question and **A** to ask. The first answer gives you a patch. **A** lets you ask again. Both answers go into your book. A moon means the long night, a sun means the first morning.
 * Listen to Pip and four other people. Try the merchant, the innkeeper, the bellkeeper and the smith. Go back to Pip and choose **Sew a coat from our stories**. You get Patchwork, 25 XP and five points in Crafting. People still have stories after you finish.
-* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the eighteen squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
+* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the twenty squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
 
 ![Fen's two memories in the storybook](shots/quilt.png)
 

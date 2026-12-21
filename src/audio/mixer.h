@@ -21,6 +21,7 @@ enum {
     M_WATCH,
     M_SKYWORKS,
     M_ECLIPSE,
+    M_FAIR,
     THEMES
 };
 

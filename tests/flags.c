@@ -132,6 +132,25 @@ static void readWay(int stops, const char *start, const char *middle, const char
            g.pin == pin && g.desk.cursor.x == cursor.x && g.desk.cursor.z == cursor.z &&
            g.desk.proposed.x == aim.x && g.desk.proposed.z == aim.z);
 }
+// Choose a point by hand, use exactly the previewed route and stop
+// when the game clears the flag. Suitable for out-of-order discoveries.
+void hikeTo(int x, int z) {
+    flagDesk();
+    press(L);
+    cursor(x, z);
+    assert(g.desk.clear);
+    press(A);
+    assert(g.desk.trial.found);
+    if (g.desk.mode == LIST_FLAGS)
+        assert(g.p.flagsOnMap[g.desk.slot].set && g.p.flagsOnMap[g.desk.slot].x == x &&
+               g.p.flagsOnMap[g.desk.slot].z == z);
+    else
+        assert(g.desk.mode == SET_FLAG);
+    press(A);
+    assert(g.page == PLAY && flagIndex(&g) >= 0);
+    seek(-4, NULL);
+    go(x, z);
+}
 void eastFlag(void) {
     int tracked = g.p.tracked;
     flagDesk();

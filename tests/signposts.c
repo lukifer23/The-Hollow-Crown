@@ -68,8 +68,10 @@ void reachByGuide(int site) {
     bool wing = site >= GILT_KID && site <= HIGH_CALL;
     bool court = site >= HALL_DOOR && site <= MESS_DOOR;
     bool lift = site == COURT_LIFT;
+    bool trail = site >= HOOF_CHALK && site <= TOLL_STAIR;
+    bool barge = site == BARGE_STAIR;
     bool stand = site >= CART_HIGH && site <= CART_LOW;
-    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift) &&
+    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift || trail || barge) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -85,7 +87,15 @@ void reachByGuide(int site) {
         if (lift)
             liftFixture(&p);
         resume(&walk,p);
-        if (court || stand || lift) {
+        if (trail) {
+            walk.p.amber = site == HOOF_CHALK    ? HUB_MARK
+                           : site == FERRY_BOOTS ? SAW_CHALK
+                                                 : BOOT_MARK;
+            trackQuest(&walk, Q_AMBER);
+            assert(goal(&walk)->site == site && valid(&walk.p));
+        } else if (court || stand || lift || barge) {
+            if (barge)
+                walk.p.amber = SAW_FAIR | HATCH_FREE;
             if (stand)
                 walk.p.carriage = CART_OPEN;
             for (int i = 0; i < nlandmarks; ++i)
@@ -117,7 +127,11 @@ void reachByGuide(int site) {
         followNeedle(&walk,site,-1);
         assert(nearest(&walk)==site);
         step(&walk,(Cmd){.hit=A,.held=A});
-        if (court) {
+        if (barge || site == TOLL_STAIR) {
+            assert(walk.page == PLAY && walk.p.area == UNDERFAIR && !walk.p.riding &&
+                   valid(&walk.p));
+            assert(walk.p.amber & SAW_FAIR);
+        } else if (court) {
             if (p.watch) {
                 assert(walk.page == PLAY && walk.p.tracked == Q_BELL);
             } else {
@@ -283,6 +297,8 @@ void walkingChecks(void) {
         p.area = sites[id].area;
         if (id == COURT_LIFT)
             liftFixture(&p);
+        if (id == TOLL_STAIR || id == BARGE_STAIR)
+            p.amber = SAW_FAIR | HATCH_FREE;
         if (id == LOW_CALL || id == HIGH_CALL)
             p.sail = SKY_BITS;
         if (id >= HALL_DOOR && id <= MESS_DOOR)

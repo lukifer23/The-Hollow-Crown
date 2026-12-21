@@ -87,8 +87,45 @@ static void skyLocks(const Game *g) {
     }
 }
 
+static void fairPanel(const Game *g) {
+    unsigned w = g->p.amber;
+    int load = g->caravan.carrying;
+    if (w & FAIR_SPAN) {
+        if ((w & (COAXED | LED_ACROSS)) == COAXED && (g->opt.guide || g->caravan.waiting)) {
+            float range = dist(g->caravan.at.x - g->p.x, g->caravan.at.z - g->p.z);
+            rect(365, 54, 262, 34, INK, 224);
+            label(376, 58, 0, g->caravan.waiting ? GOLD : TEAL, "Penny  %s   %.1f m",
+                  g->caravan.waiting ? "waiting" : "nearby", (double)range);
+        }
+        return;
+    }
+    if (!g->opt.guide && !load && g->target != SHORT_PAN && g->target != LONG_PAN)
+        return;
+    for (int k = 0; k < 2; k++) {
+        unsigned on = panGoods(w, k);
+        int x = 215 + 207 * k;
+        rect(x, 54, 205, 34, INK, 222);
+        Color c = correctLoad(w, k) ? TEAL : CREAM;
+        label(x + 11, 58, 0, c, "%s   %d / %d", k ? "East" : "West", panTotal(on), panNeed(k));
+        for (int j = 0; j < panHooks(k); j++) {
+            int dot = x + 145 + j * 18;
+            rect(dot, 65, 12, 12, c, 255);
+            if (j >= __builtin_popcount(on))
+                rect(dot + 2, 67, 8, 8, INK, 255);
+        }
+    }
+    if (load) {
+        rect(297, 90, 330, 34, INK, 226);
+        label(308, 94, 0, GOLD, "%s", sites[FREIGHT_1 + load - 1].name);
+        label(463, 94, 0, CREAM, "B  Put back");
+    }
+}
 void lockPanel(Game *g) {
     const Save *p = &g->p;
+    if (p->area == UNDERFAIR) {
+        fairPanel(g);
+        return;
+    }
     if (inMeridian(p->area)) {
         skyLocks(g);
         return;
@@ -216,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -225,6 +262,35 @@ void underMap(Game *g) {
     label(inSkyworks(p->area) ? mx(-area.width) + 11 : 46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
+    case UNDERFAIR:
+        rect(mx(-13.66f), my(3.1f), 250, 57, 0x187787, 255);
+        rect(mx(-13.8f) - 6, my(-7.25f) - 13, 9, 26, TEAL, 255);
+        if (p->amber & FAIR_SPAN)
+            rect(mx(-1.91f), my(3.41f), 35, 62, 0xbd7446, 255);
+        else
+            source(FAIRE_VOICE, I_BELL, GOLD);
+        for (int j = 0; j < 6; j++) {
+            int x = mx(sites[FREIGHT_1 + j].x), y = my(-11);
+            rect(x - 13, y - 12, 26, 24, INK, 255);
+            label(-x, y - 13, 0, goodsHere(p->amber, j + 1) ? GOLD : MUTED, "%d", j + 1);
+        }
+        for (int j = 0; j < 2; j++) {
+            int x = mx(sites[SHORT_PAN + j].x);
+            label(-x, my(-4.5f) - 11, 0, correctLoad(p->amber, j) ? TEAL : GOLD, "%d", panNeed(j));
+        }
+        if (!(p->amber & IN_YARD)) {
+            Site iris = liveSite(g, IRIS_WAIN);
+            icon(mx(iris.x) - 12, my(iris.z) - 12, 24, I_PIN, TEAL);
+            icon(mx(g->caravan.at.x) - 12, my(g->caravan.at.z) - 12, 24, I_LAMP, GOLD);
+        }
+        if (p->amber & READ_RULE)
+            source(TOLL_RULE, I_BOOK, CREAM);
+        line = p->amber & FAIR_SPAN
+                   ? (p->amber & IN_YARD
+                          ? "The old market is open again. Look for a brass rule on the north bank."
+                          : "Pin for Iris. A lamp for Penny. Walk slowly over the bridge.")
+                   : "Six loads in a row. Two go west for seven. Three go east for ten.";
+        break;
     case MERIDIAN:
         rect(mx(-15), my(STILL_LINE), mx(15) - mx(-15), 3, CREAM, 255);
         rect(mx(-1.6f), my(2.91f), 27, 27, 0x77474e, 255);
@@ -472,14 +538,16 @@ void underMap(Game *g) {
     paragraph(line, left, 143, 588 - left, CREAM);
     label(left, 290, 0, MUTED, "White   You");
     label(left, 322, 0, TEAL, "%s",
-          p->area == POST_LOFT      ? "North ladder"
+          p->area == UNDERFAIR      ? "West to the barge"
+          : p->area == POST_LOFT    ? "North ladder"
           : p->area == TIDE_GLASS   ? "East door"
           : p->area == EMBER_RISE   ? "West door"
           : p->area == GREAT_HALL   ? "West door"
           : p->area == SHIELD_FORGE ? "North door"
                                     : "South door");
     label(left, 351, 0, CREAM, "%s",
-          p->area == HOURWELL                   ? "To the Noon Cage"
+          p->area == UNDERFAIR                  ? "South to the road"
+          : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"
           : p->area == ORRERY                   ? "To the great hall"

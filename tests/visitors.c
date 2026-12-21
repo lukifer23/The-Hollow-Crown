@@ -264,6 +264,15 @@ void visitorChecks(void) {
             Save p = {.hp = 100, .area = from, .mill = REVERSED | COUNTED, .tracked = Q_LAMP};
             if (from == LEDGER)
                 p.z = -6;
+            if (id == IRIS_WAIN) {
+                resume(&sim, p);
+                sim.stories.reader = memoryIndex(id);
+                openAlbum(&sim);
+                storyInput(&sim, Y);
+                assert(sim.page == CONTENTS && sim.index.leads &&
+                       sim.index.ids[sim.index.cursor] == Q_AMBER && !sim.p.amber);
+                p.amber = amberHousehold();
+            }
             resume(&sim, p);
             sim.stories.reader = memoryIndex(id);
             openAlbum(&sim);

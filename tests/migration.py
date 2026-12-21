@@ -304,6 +304,12 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20003, 0), # empty lamp record
               current[:92] + pack('<II', 0x20003, 6), # no Bess
               current[:92] + pack('<II', 0x20004, 2), # no tea guests
+              current[:92] + pack('<II', 0x50002, 0x20000), # no first account
+              current[:92] + pack('<II', 0x2000c, (1<<12)|(1<<18)|16), # same spool twice
+              current[:92] + pack('<II', 0x2000c, 16|128), # crossing before lower
+              current[:92] + pack('<II', 0x2000c, 16|64|(33<<12)), # one pan empty
+              current[:92] + pack('<II', 0x2000c, 16|1024), # no escort
+              current[:92] + pack('<II', 0x2000c, 0),
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
               current[:92] + pack('<II', 0x2000a, 0), # no attestation
               current[:92] + pack('<II', 0x2000a, 1), # no stair
@@ -415,6 +421,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60010,255), # stored unknown gift
                       current[:92]+pack('<II',0x60040,32), # a sixth story
                       current[:92]+pack('<II',0x50001,4),
+                      current[:92]+pack('<II',0x50002,4),
+                      current[:92]+pack('<II',0x2000c,1<<26),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
                       current[:92]+pack('<II',0x30003,1<<31),
@@ -785,3 +793,8 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4]) == data and unpack_from("<I",data,4)[0] == FORMAT
         assert unpack_from("<I", data, 12)[0] > 626
         assert data[92:-4] == seed[92:-4], "0.69 progress or sparse records changed"
+    run(directory,"heron_rescue")
+    for record in banks:
+        data=record.read_bytes()
+        assert signed(data[:-4])==data and pack("<I",0x2000c) in data
+        assert unpack_from("<I",data,12)[0]>632

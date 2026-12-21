@@ -405,8 +405,47 @@ def kit(m):
     m.poly(CHEST,"COLLAR",(.115,1.241,.213),(.311,1.081,.207),(.192,.954,.221),light=12)
 
 
+def hobb(m):
+    for s in (-1,1):
+        sideburn(m,s,True)
+        # The split beard leaves his mouth and lower lip free to speak.
+        lock(m,[(s*.161,1.544,.138,.069,.064),
+                (s*.184,1.431,.158,.071,.075),
+                (s*.128,1.318,.205,.064,.045),
+                (s*.044,1.246,.223,0,0)],(s*.45,0,.93))
+        m.stem(NECK,"HAIRLIGHT",(s*.036,1.533,.251),(s*.133,1.508,.234),.024,.031,5,"bt")
+        m.stem(NECK,"HAIR",(s*.133,1.508,.234),(s*.202,1.554,.202),.032,.004,6,"t")
+        for i in range(3):
+            bobbin(m,CHEST,s*.186,.814+i*.058,.246,.014)
+    badge(m,NECK,-.195,1.945,.234,.067,"GEM")
+    m.stem(NECK,"TRIM",(-.216,1.967,.214),(-.41,2.163,.117),.051,.021,5,"t")
+    for k in range(3):
+        m.stem(NECK,"TRIM",(-.271-k*.051,2.023+k*.052,.159),
+               (-.421-k*.054,2.037+k*.077,.135),.033,.007,4,"t")
+    badge(m,CHEST,0,1.105,.264,.053,"BRASS")
+
+
+def iris(m):
+    windblown(m,-1,1.53,True)
+    fringe_tip(m,1,.021)
+    for s in (-1,1):
+        bobbin(m,NECK,s*.226,1.485,.097,.036,"TRIM")
+        bobbin(m,NECK,s*.237,1.411,.101,.024,"GEM")
+    # Three wraps of line lashed with a blue-green cord.
+    def strand(i,k):
+        t=tau*i/12
+        return (-.174+(.092+.036*k)*cos(t),1.081+(.253+.033*k)*sin(t),.253-.087*sin(t))
+    for k in (0,1,2):
+        for i in range(12):
+            m.stem(CHEST,"BRASS" if k==1 else "TRIM",strand(i,k),strand(i+1,k),.018,.017,5)
+    for y in (.942,.974,1.006):
+        m.stem(CHEST,"GEM",(-.16,y,.302),(-.025,y,.302),.018,.019,5,"bt")
+    flower(m,NECK,-.235,1.81,.174,.079,"IVORY")
+    badge(m,CHEST,.147,1.045,.239,.048,"TRIM")
+
+
 def details():
-    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit)):
+    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit,hobb,iris)):
         m=Mesh("detail"+str(i))
         make(m)
         yield m

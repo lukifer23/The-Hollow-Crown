@@ -18,6 +18,14 @@ static void floodLayout(int area, int startZ, int chair) {
     queue[tail++] = start;
     Game g = {0};
     g.p.area = area;
+    if (area == FIELD && !chair)
+        g.p.amber = amberHousehold();
+    if (area == UNDERFAIR) {
+        g.p.amber =
+            chair ? amberHousehold() & ~(IN_YARD | AMBER_RETURN | LED_ACROSS | COAXED | MET_IRIS)
+                  : SAW_FAIR;
+        settleFair(&g);
+    }
     if (area == HOME) {
         g.p.flags = DEED | PAID | HATCH | BOSS;
         g.p.puzzle = 3;
@@ -71,12 +79,16 @@ static void floodLayout(int area, int startZ, int chair) {
         }
     }
     for (int i = 0; i < SITES; i++) {
-        if (sites[i].area == area && !reached[i]) {
+        int home = i >= HOBB && i <= TOLL_RULE ? liveSite(&g, i).area : sites[i].area;
+        if (home == area && !reached[i]) {
             // Preserve half-metre coverage in the central square. For
             // outlying sites walk there from the start with the live guide.
             if (area == FIELD && (fabsf(sites[i].x) >= WIDTH / 4 ||
                                    fabsf(sites[i].z - centerZ) >= WIDTH / 4)) {
-                reachByGuide(i);
+                // The second layout changes only the people beside the
+                // cart. The guide creates a fresh traveler of its own.
+                if (!chair)
+                    reachByGuide(i);
                 continue;
             }
             fprintf(stderr, "No route to %s in area %d\n", sites[i].name, area);
@@ -120,6 +132,9 @@ static void roadsCheck(void) {
 void reachChecks(void) {
     roadsCheck();
     flood(FIELD, -27);
+    floodLayout(FIELD, -27, -1);
+    floodLayout(UNDERFAIR, -14, 0);
+    floodLayout(UNDERFAIR, -14, 1);
     flood(WINDMERE, 12);
     flood(BELLWATER, 12);
     flood(LEDGER, -11);

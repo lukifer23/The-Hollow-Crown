@@ -264,6 +264,10 @@ class Region:
             y = self.elevation(x,z)
             if (abs(y-self.elevation(x+1,z))>1.43 or abs(y-self.elevation(x,z+1))>1.43):
                 return 0
+        # The old weighhouse and the barge hatch at the western bend.
+        if (abs(x+162.85)<6.36 and abs(z+42.17)<4.83 or
+                abs(x+204.5)<3.52 and abs(z+18.65)<3.39):
+            return 0
         if x>398 and x<483 and -76<z<9:
             return 0
         if z < bellcut.REACH and (self.elevation(x,z)<2.1 or

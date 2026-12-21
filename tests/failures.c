@@ -205,6 +205,41 @@ int main(int argc, char **argv) {
     assert(load(1, &disk) > 0 && !disk.keeper && !disk.skyworks && disk.gold == 1);
     puts("PASS a broken lock, both voices, horn and mantle survive failures without crossing "
          "travelers");
+    // Try every pre-replacement failure while lowering the bridge,
+    // going home and awarding the journey. Keep the original slot alive.
+    v.tracked = Q_AMBER;
+    v.area = UNDERFAIR;
+    v.z = -6.1f;
+    v.amber = SAW_FAIR | HEARD_IRIS | (33u << WEST_LOAD) | (6u << EAST_LOAD);
+    assert(writeSave(2, &v));
+    for (int stage = 0; stage < 4; stage++) {
+        unsigned before = v.amber;
+        int xp = v.xp;
+        if (stage == 0) {
+            v.amber |= FAIR_SPAN | (16u << EAST_LOAD);
+            v.crafting += 5;
+        } else if (stage == 1)
+            v.amber |= MET_IRIS | COAXED | LED_ACROSS;
+        else if (stage == 2) {
+            v.area = FIELD;
+            v.z = -27;
+            v.amber |= IN_YARD | HATCH_FREE;
+        } else {
+            v.amber |= MET_HOBB | AMBER_RETURN;
+            v.xp += 48;
+        }
+        assert(valid(&v));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &v) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.amber == before && disk.xp == xp);
+        }
+        assert(writeSave(2, &v) && load(2, &disk) > 0 && disk.amber == v.amber &&
+               disk.keeper == v.keeper && disk.xp == v.xp && disk.tracked == Q_AMBER);
+        assert(load(1, &disk) > 0 && !disk.amber && !disk.keeper && disk.gold == 1);
+    }
+    puts("PASS three travelers through interrupted loads, bridge, escort and one reward");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

@@ -76,6 +76,7 @@ void enter(Game *g, int area, float x, float z) {
     g->shade = (Afterlight){0};
     g->vault = (SkyWork){0};
     g->heron = (Sunbird){0};
+    settleFair(g);
     if (!guidedTravel(g))
         g->pin = 0;
     g->fight = (Fight){.focus = -1};
@@ -140,6 +141,10 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= HOBB && i <= TOLL_RULE) {
+        amberAct(g, i);
+        return;
+    }
     if (i >= CART_HIGH && i <= CART_LOW) {
         cartVisit(g, i);
         return;

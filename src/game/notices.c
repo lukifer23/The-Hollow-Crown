@@ -6,6 +6,9 @@ typedef struct {
     const char *paper, *action;
 } Notice;
 static const Notice notices[] = {
+    [Q_AMBER] = {"Lost my wheel. My daughter Iris went to see what spooked the team. "
+                 "Red hair, rope over one shoulder.   - Hobb",
+                 "At the south end of town look for an orange wagon."},
     [Q_VANISHED] = {"Who rubbed the name off the milestone? I tried charcoal. All I got was a "
                     "black thumb.   - Pip",
                     "South fork, left. Press A at the stone marked V."},

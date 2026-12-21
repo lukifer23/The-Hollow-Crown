@@ -221,3 +221,13 @@ Vico remembers a much later journey down the same supply road. His sister filed 
 | ![Inside the open satchel](shots/scaleInGold.png) | ![The question Una wants to try on a recording](shots/twoVoices.png) |
 
 **What remains uncertain.** The unanswered report gives the traveler a reason to look for other copies of the command. It does not tell them who or what commands the capital today. Keep the local debt, the reserve, the missing river bell and the deeper history of the sixth chair separate.
+
+## The Amber Caravan
+
+**A side adventure on the west road.** Hobb remembers two flashes and a wheel coming off. Iris knows what two short flashes mean. A lamp beetle is caught in the sling of an old cargo hoist. Penny ran for the road with the tackle still attached. The player can find the brass pulley, the chalk signal and two trails first. Only Iris can explain the flashes. A missing hobnail identifies her to her father.
+
+The old river crossing traded by weight. The brass measure exempts passengers. Someone with a nail has added an exception for a six-legged one. The little joke belongs to an earlier crossing. It doesn't prove who used it, which way the river ran or who sent away the school. Keep the hatch and the Osier evidence separate.
+
+Iris freed Penny herself. Going in the river cost her a lamp and Penny's trust near water. A traveler on the other bank can work the other two baskets and carry a dry lamp. If the player missed Hobb, he introduces himself at home. The promise of free passage belongs to the family. Iris recognizes the inscription if the traveler has found it, even on a return trip.
+
+**For the cast.** Hobb is bad at stopping and knows more about his child's shoes than he'd like to admit. He thinks she can hear a road. Iris has been looking out through a knot in the wood for years. Ask them both about the drain and the hat. Neither should correct the other's version. Iris is a working rope maker who wants to decide what the wagon carries and who gets a ride. Keep her in the business after the rescue.

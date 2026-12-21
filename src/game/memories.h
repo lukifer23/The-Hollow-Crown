@@ -3,20 +3,21 @@
 
 enum { EDA_BIT = 1 << 14, JORY_BIT = 1 << 15, GLASS_PAIR = EDA_BIT | JORY_BIT };
 enum { ASK = 1, QUOTE, FINISHED_QUILT, QUESTIONS, ANSWERING, SALT_TEA, TABLE_INVITE, AT_TABLE };
-enum { PATCHES = 18, ROW_LENGTH = 9, TO_WEAVE = 5, PIP_BIT = 1 };
+enum { PATCHES = 20, ROW_LENGTH = PATCHES / 2, TO_WEAVE = 5, PIP_BIT = 1 };
 typedef struct {
     int bit, site;
     const char *name;
     const char *story[2];
 } Memory;
 extern const Memory memories[PATCHES];
-// Two new patches extend the right-hand seam of both rows. The order
+// Add pairs down the right-hand seam. The order
 // in memories[] is a save identity, independent of the visual grid.
 static inline int quiltCell(int i) {
-    return i < 8 ? i : i < 16 ? i + 1 : i == 16 ? 8 : 17;
+    return i < 16 ? (i % 8) + (i / 8) * ROW_LENGTH : 8 + (i - 16) / 2 + (i % 2) * ROW_LENGTH;
 }
 static inline int patchAt(int cell) {
-    return cell < 8 ? cell : cell == 8 ? 16 : cell < 17 ? cell - 1 : 17;
+    int x = cell % ROW_LENGTH, y = cell / ROW_LENGTH;
+    return x < 8 ? y * 8 + x : 16 + (x - 8) * 2 + y;
 }
 int memoryIndex(int site);
 int storyCount(int bits);

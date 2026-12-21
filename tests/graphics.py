@@ -605,7 +605,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -999,6 +999,7 @@ done_row("allTwentyEight",4)
 done_row("allTwentyNine",4)
 done_row("allThirty",4)
 done_row("allThirtyOne",5)
+done_row("allThirtyTwo",5)
 for moment in ("fortyThree","mist","oldRecording","heronTailor"):
     assert pixels_in(case[moment],(37,346,599,423),cream)>960,moment
 assert pixels_in(case["tallaAtForge"],(273,76,448,111),amber)>140
@@ -1079,3 +1080,35 @@ for scene in ("vicoBox","sixBrakes"):
     assert pixels_in(case[scene],(216,113,394,264),corn)>3800
     assert pixels_in(case[scene],(216,113,394,264),lacquer)>5100
 print("PASS red cart, both handle cues, stitched mill, traced Ox road, 29 stories and music box after reload")
+
+def fair_rooms(frames):
+    seen=[]
+    hits=0
+    for area,built,hit,drop in room_budget(frames):
+        if built: seen.append(area)
+        hits+=hit
+        assert not drop
+    assert seen==[29] and hits>=1,(seen,hits)
+
+# The side entrance and the weighhouse share a room. Check the clues
+# themselves above the text box, including the boot and the tiny hobnail.
+market=capture(("brokenWheel","chalkBeetle","heelPrint","theScales","marketStairs","fairPlan",
+                "lastBundle","sixLegs","ropeMaker","lampBeetle","twoLamps","pennyWaits","partners"),
+               route="build/amber.txt",index="build/amber-points.txt",width=320,verify=True,metrics=fair_rooms)
+darkink=lambda r,g,b: r<98 and g<71 and b<78
+assert pixels_in(market["brokenWheel"], (208,61,449,263), amber)>1300
+assert pixels_in(market["chalkBeetle"], (129,57,463,233), cream)>1900
+assert pixels_in(market["heelPrint"], (103,84,535,216), darkink)>1300
+# Both the pegs and the gap belong to the boot. At a low camera pitch
+# the empty counter used to hide the traveler and the entire cloth bundle.
+hobnail=lambda r,g,b:r>185 and g>119 and b<118
+assert pixels_in(market["heelPrint"],(157,173,190,202),hobnail)>15
+assert pixels_in(market["heelPrint"],(246,150,279,179),hobnail)>25
+assert pixels_in(market["lastBundle"],(235,239,297,308),lambda r,g,b:r>202 and g>143 and b<120)>480
+assert pixels_in(market["marketStairs"],(41,172,614,388),amber)>1480
+assert pixels_in(market["fairPlan"],(65,184,323,270),lambda r,g,b:g>98 and b>118 and r<76)>9100
+assert pixels_in(market["sixLegs"], (159,94,485,225),darkink)>1350
+assert pixels_in(market["lampBeetle"],(157,113,425,287), amber)>2600
+assert pixels_in(market["twoLamps"],(163,166,290,337), amber)>290
+assert pixels_in(market["pennyWaits"],(382,58,618,91),amber)>233
+print("PASS gear, two road marks, canal chart, ruler, beetle, escort and one shared hall mesh")

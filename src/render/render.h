@@ -130,6 +130,8 @@ void terrain(int area, int x, int z, bool middle);
 void villageCell(int x, int z);
 void middleTree(Tree t, bool village);
 void wayside(int i,int j,bool small);
+void beetleLamp(V p);
+void freight(V p, int n, float scale, float angle);
 void fingerposts(int i, int j, bool small);
 void watchPage(int i, int j, bool small);
 void watchMark(int id, float y, bool small);

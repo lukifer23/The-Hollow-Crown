@@ -93,6 +93,12 @@ static void effect(Mixer *m, const Game *g) {
     const Save *p = &g->p;
     int id = g->sound;
     int v = (int)(roll(m) >> 30) - 1;
+    if (g->p.area == UNDERFAIR && id == TONE_MIDDLE && g->caravan.carrying) {
+        const int key[] = {0, 77, 74, 72, 69, 65, 62};
+        fx(m, S_WOOD, 53 + v, .103f);
+        fx(m, S_MALLET, key[g->caravan.carrying], .28f);
+        return;
+    }
     if (id >= TONE_LOW && id <= TONE_TOP) {
         const int notesByKey[] = {62, 66, 69, 74};
         if (g->page == CABLE && g->inspected == HUSH_CAVE) {

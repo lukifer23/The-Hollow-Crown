@@ -18,6 +18,16 @@ static bool gesture(Joint *j, const Pose *p, int k) {
         return true;
     if (p->talking && speakingHand(j, p, k))
         return true;
+    if (p->leading && k) {
+        reachHand(j, k, (V){.553f, 1.18f + .054f * sinf(p->phase) * p->stride, .313f},
+                  (V){.96f, -.73f, -.52f}, .33f);
+        return true;
+    }
+    if (p->laden) {
+        reachHand(j, k, (V){sign * .228f, 1.036f + .009f * p->breath, .439f},
+                  (V){sign * .76f, -.81f, -.61f}, -.82f * sign);
+        return true;
+    }
     if (p->reading) {
         // Keep the spine level. The right hand lifts to turn a leaf.
         float turn = k ? p->gesture : 0;

@@ -77,7 +77,7 @@ static void checkStorybook(void) {
         for (int k = 0; k < 2; k++)
             assert(strlen(m->story[k]) < sizeof g.msg);
     }
-    assert(all == 262143);
+    assert(all == (1 << PATCHES) - 1);
     for (int i = 0; i < PATCHES; i++)
         assert(patchAt(quiltCell(i)) == i);
     for (int i = 0; i < RESIDENTS; i++)
@@ -101,7 +101,7 @@ static void checkStorybook(void) {
             assert(k >= 0 && !(memories[k].bit & i));
         }
     }
-    puts("PASS 18 voices, 36 memories, 262144 selections, no duplicate rewards");
+    puts("PASS 20 voices, 40 memories, 1048576 selections, no duplicate rewards");
 }
 
 void quiltWalk(void) {

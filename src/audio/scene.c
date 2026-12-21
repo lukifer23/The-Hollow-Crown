@@ -132,6 +132,14 @@ Soundscape listenTo(const Game *g) {
         s.birds = .19f * nearSound(p, 0, 6, 11);
         s.room = .28f;
         if (g->page == ROSE_WINDOW) s.music *= .36f;
+    } else if (a == UNDERFAIR) {
+        s.theme = M_FAIR;
+        s.room = .48f;
+        s.drips = .24f;
+        s.water = .68f * clamp(1 - fabsf(p->z) / 17, 0, 1);
+        s.mill = g->caravan.lowering ? .88f : .21f * nearSound(p, 0, -4, 17);
+        if (!(p->amber & IN_YARD))
+            s.pipes = nearSound(p, g->caravan.at.x, g->caravan.at.z, 10) * .38f;
     } else if (inSkyworks(a)) {
         s.theme = seekingDawn(p) ? M_ECLIPSE : M_SKYWORKS;
         s.room = a == POST_LOFT ? .18f : .62f;

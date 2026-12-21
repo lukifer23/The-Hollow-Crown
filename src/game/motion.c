@@ -105,6 +105,9 @@ void moveTraveler(Game *g, float dx, float dz) {
         }
     }
     float u = p->x, v = p->z;
+    if (p->area == UNDERFAIR && (!(p->amber & FAIR_SPAN) || g->caravan.lowering) &&
+        p->z + dz > -3.6f && dz > 0)
+        dz = 0;
     slide(p->area, &p->x, &p->z, dx, dz, radius);
     if (p->area != FIELD || p->x != u || p->z != v || (!dx && !dz))
         return;

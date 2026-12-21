@@ -20,6 +20,10 @@ const char *stationName(const Game *g, int id) {
         [KEEPER] = "By the bell",   [INNKEEPER] = "The Copper Kettle",
         [SAGE] = "Clockmaker hill", [HEALER] = "Pear tree yard",
         [TRADER] = "Market cross",  [STRANGER] = "Veil's hollow"};
+    if (id == HOBB)
+        return "South wagon";
+    if (id == IRIS_WAIN)
+        return (g->p.amber & IN_YARD) ? "Mending the wagon" : "Under the west road";
     if (id == EDA || id == JORY || id == BESS || id == KIT)
         return g->folk[actorIndex(id)].station;
     if ((unsigned)id > STRANGER)
@@ -73,6 +77,21 @@ static int arrivalTime(Plan plan, const Save *p, int now) {
     return now;
 }
 
+void walkResident(Neighbor *n, int id, Point pt, bool remote) {
+    float step = remote ? 0 : dist(pt.x - n->at.x, pt.z - n->at.z);
+    // Distance in the walker's bind space. The destination, clock and
+    // interaction radius always use physical metres.
+    step /= actorHeight(id);
+    n->speed = step / DT;
+    n->moving = step > .0001f;
+    n->stride = remote ? 0 : n->stride + clamp(n->speed * .176f - n->stride, -.076f, .081f);
+    if (n->moving) {
+        WalkCycle cycle = walkCycle(n->speed, n->stride, 0, 1);
+        n->walk = fmodf(n->walk + step * 2 * PI / fmaxf(.04f, cycle.distance), 2 * PI);
+    }
+    n->at = pt;
+}
+
 void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
     Plan plan = plans[id];
     if (!plan.count)
@@ -104,18 +123,7 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
             }
         }
     }
-    float step = remote ? 0 : dist(pt.x - n->at.x, pt.z - n->at.z);
-    // Distance in the walker's bind space. The destination, clock and
-    // interaction radius always use physical metres.
-    step /= actorHeight(id);
-    n->speed = step / DT;
-    n->moving = step > .0001f;
-    n->stride = remote ? 0 : n->stride + clamp(n->speed * .176f - n->stride, -.076f, .081f);
-    if (n->moving) {
-        WalkCycle cycle = walkCycle(n->speed, n->stride, 0, 1);
-        n->walk = fmodf(n->walk + step * 2 * PI / fmaxf(.04f, cycle.distance), 2 * PI);
-    }
-    n->at = pt;
+    walkResident(n, id, pt, remote);
     n->moment = now;
     // An interrupted walker can stand still between two stations. Do not
     // advertise the destination as their location before they get there.
@@ -141,7 +149,8 @@ const Task *findResident(int id) {
     static const Task remote[] = {{0, AMA, "Find Ama"},   {0, ORLA, "Find Orla"},
                                   {0, NIM, "Find Nim"},   {0, YARA, "Find Yara"},
                                   {0, EDA, "Find Eda"},   {0, JORY, "Find Jory"},
-                                  {0, BESS, "Find Bess"}, {0, KIT, "Find Kit"}};
+                                  {0, BESS, "Find Bess"}, {0, KIT, "Find Kit"},
+                                  {0, HOBB, "Find Hobb"}, {0, IRIS_WAIN, "Find Iris"}};
     for (int i = 0; i < COUNT(remote); i++)
         if (remote[i].site == id)
             return remote + i;
@@ -159,13 +168,19 @@ static int villageCount(const Save *p) {
 // Map rows are not site IDs. Veil's hidden row can appear between
 // visits to the same field worker. The pin keeps the original site.
 int townSize(const Save *p) {
-    return villageCount(p) + 2 + metBefore(p, BESS) + metBefore(p, KIT);
+    return villageCount(p) + 2 + metBefore(p, BESS) + metBefore(p, KIT) + !!p->amber +
+           !!(p->amber & IN_YARD);
 }
 int residentAt(const Save *p, int row) {
     int n = villageCount(p);
     if (row < n + 2)
         return row < n ? row : row == n ? EDA : JORY;
-    return row == n + 2 && metBefore(p, BESS) ? BESS : KIT;
+    row -= n + 2;
+    if (metBefore(p, BESS) && row-- == 0)
+        return BESS;
+    if (metBefore(p, KIT) && row-- == 0)
+        return KIT;
+    return row == 0 ? HOBB : IRIS_WAIN;
 }
 int residentRow(const Save *p, int site) {
     for (int i = 0; i < townSize(p); ++i)

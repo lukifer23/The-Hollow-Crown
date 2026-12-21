@@ -40,8 +40,13 @@ python3 tools/tour.py --route orbits --out build/upper firstSky pocketChart wind
 python3 tools/tour.py --route vesper --out build/lower vesper mirrorPlan sunFan returnedRay lowWave wingsInCourt
 ROUTE=vesper ./build.sh capture
 ROUTE=vesper WIDTHS=480 ./build.sh benchmark
-# The alternate order, armed solution, forge and homecoming end the 31-story route.
-python3 tools/tour.py --route odyssey --out build/return allThirtyOne mist twoCopies heronTailor
+# Fresh traveler, two ways into the market and back home.
+python3 tools/tour.py --route amber --out build/underfair chalkBeetle heelPrint marketStairs lastBundle twoLamps
+python3 tools/tour.py --route barge --out build/other-door lockedHatch firstHome
+ROUTE=amber ./build.sh capture
+ROUTE=amber WIDTHS=480 ./build.sh benchmark
+# The 32-story route takes the armed Vault path, returns home and helps Iris.
+python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU
 python3 tools/views.py   # capture menus and arrival under build/views

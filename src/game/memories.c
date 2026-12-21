@@ -126,6 +126,20 @@ const Memory memories[PATCHES] = {
       "I used to tug three times and she'd send a biscuit down it.",
       "I thought the new road through the salt would be warm. By the time I had both "
       "boots off I'd found out what the long night kept in the stones."}},
+    {1 << 18,
+     HOBB,
+     "Hobb",
+     {"Iris could tell how far we were from home by the sound of the wheels. I kept driving over "
+      "one drain so she'd laugh.",
+      "Two shadows on the road. Mine went out in front. You'd think a fellow who lives in the dark "
+      "would know his own hat."}},
+    {1 << 19,
+     IRIS_WAIN,
+     "Iris",
+     {"Dad thinks I knew every road by ear. I used to peek through a knot in the wood. There's one "
+      "drain I know awfully well.",
+      "Light came through my knot. It put a tiny picture of the road on the canvas. Upside down! "
+      "Dad said his hat had run off."}},
 };
 
 int memoryIndex(int site) {
@@ -179,7 +193,7 @@ const Chapter *quiltChapter(const Save *p) {
                                  "coat. Wear it from the Outfits page."};
     static const Chapter done = {0,
                                  {0, -1, "Read the quilt in Friends"},
-                                 "Pip left room for eighteen patches. Sun tea in your Patchwork "
+                                 "Pip left room for twenty patches. Sun tea in your Patchwork "
                                  "coat will fill your stamina and mana too.",
                                  "Open Friends. Use Up or Down to reach the quilt. A reads a story "
                                  "and X picks which side shows."};
@@ -215,6 +229,8 @@ const char *albumAction(const Game *g) {
     if (!outside(g->p.area) && g->p.area != LEDGER)
         return NULL;
     int id=memories[g->stories.reader].site;
+    if (id == IRIS_WAIN && !(g->p.amber & IN_YARD))
+        return "Y   Caravan";
     if (id==NIM && !(g->p.mill & COUNTED))
         return "Y   River hint";
     return id==visitingSite(g) ? "Y   Clear" : "Y   Find";
@@ -226,6 +242,22 @@ static void leaf(Game *g, unsigned h) {
     }
     if ((h & Y) && albumAction(g)) {
         int id=memories[g->stories.reader].site;
+        if (id == IRIS_WAIN && !(g->p.amber & IN_YARD)) {
+            g->page = BOOK;
+            g->bookTab = QUESTS;
+            g->row = g->p.tracked;
+            g->hint = 0;
+            if (journalRow(&g->p, Q_AMBER) >= 0)
+                g->row = Q_AMBER;
+            else {
+                openContents(g);
+                showLeads(g);
+                for (int i = 0; i < g->index.count; i++)
+                    if (g->index.ids[i] == Q_AMBER)
+                        g->index.cursor = i;
+            }
+            return;
+        }
         if (id==NIM && !(g->p.mill & COUNTED)) {
             g->page=BOOK;
             g->bookTab=QUESTS;

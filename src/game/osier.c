@@ -69,6 +69,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_ORBITS);
     if (p->skyworks & FIRED_POST)
         addPage(&pages, Q_VESPER);
+    if (p->amber)
+        addPage(&pages, Q_AMBER);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -139,6 +141,9 @@ const char *loosePage(const Save *p) {
             if (p->nightlight && !p->carriage)
                 return "A little brass shoe. 'Six bends, six notes. My cart's up by the big gate "
                        "at Last Watch.   - Vico'";
+            if (!p->amber && (p->keeper & COURT_SIGNAL))
+                return "A bright twist of rope. 'I left the west road marked with beetles. If you "
+                       "see my father, tell him I took the small lamp.   - Iris'";
             return NULL;
         }
         if (schoolKnown(p))

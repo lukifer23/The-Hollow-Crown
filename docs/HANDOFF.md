@@ -1,4 +1,4 @@
-# The Age of Shadows · 0.69 · The Hour They Kept
+# The Age of Shadows · 0.70a · The Amber Caravan
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,13 +6,15 @@ The original Tekko has [0.69](VALIDATION.md#physical-069) and a second has the 0
 
 ## Current build
 
+0.70a [The Amber Caravan](TRAVELERS_GUIDE.md#the-amber-caravan) is the development build on Linux. Two entrances lead to the same market. Bring Iris and Penny home to Hobb in either order of discovery. Use `amber`, `barge`, and the full `odyssey` journey. `old_heron` and `heron_rescue` in the headless executable extend the 0.69 fixture into this story. The partnership and trading desk are next. Leave the original handheld with the player.
+
 0.69 [The Vault Beneath the Watch](TRAVELERS_GUIDE.md#the-vault-beneath-the-watch) opens six chambers. Follow The Right to Refuse, A Sky to Share, then The Hour They Kept. Enter with A then Y at the sun in the great hall. `orbits` solves the two houses, loft and dial. `vesper` goes on to the three clasps, the paired bells, wing, lift and mantle. `odyssey` solves the alternate puzzle order, uses weapons, sounds the gate horn and visits the people at home. Never automate against a player's slot. The OG is released to its owner for play. Continue on the laptop.
 
 0.68.1 adds [storage and battery warnings](TRAVELERS_GUIDE.md#before-you-put-the-game-away). Full Linux suite, visibility, QEMU and package passed. The third handheld has 0.68. Never run injected storage faults on a handheld.
 
 0.68 [Wake Me at the Barley](TRAVELERS_GUIDE.md#wake-me-at-the-barley) follows the actual supply road for 488 m in two legs. The shortcut needs Vico, the shelf gift also needs six clean bends. No fee or equipment gate. The ordinary controller route `barley` starts at the board. `odyssey` finishes all 29 and plays the box after a reload.
 
-0.68 [road signs and map](TRAVELERS_GUIDE.md#my-flags) connect 16 junctions. `signs` walks from Brindlewick to Gannet and back, then reopens Places after a restart. Copied signs, heard leads, passing a place and actually examining it have independent effects. The first navigation checkpoint passed on Linux. The original handheld still has 0.67.
+0.68 [road signs and map](TRAVELERS_GUIDE.md#my-flags) connect 16 junctions. `signs` walks from Brindlewick to Gannet and back, then reopens Places after a restart. Copied signs, heard leads, passing a place and actually examining it have independent effects. The first navigation checkpoint passed on Linux.
 
 0.67 [The Right to Refuse](TRAVELERS_GUIDE.md#the-right-to-refuse) opens the four buildings in the court, including two passages between them. Tap R1 inside for Afterlight. Read under the press, free a die, hear the order and give the guest a voice in any order the mechanisms allow. The bowl and the boots are optional. Seven questions travel back to the settlements. The raised stair now opens into the Hanging Sky. Record 0x20008 in [format 29](ARCHITECTURE.md#afterlight) protects the story. Use `refusal` for the first approach, `odyssey` for the other direction and `old_sail` in the simulation for migration. The original unit passed the staged interiors and lamp run, then the installed notices and lamps traces. Human checks should cover puzzle legibility, navigation and controller timing.
 
@@ -41,7 +43,7 @@ Open the Bell board with Select → L2 or read it at the bell. Choose a lead to 
 * **Performance.** The barn is a repeatable high-cost view. Compare Pasture frames 3663–4201 and the outdoor sequences in Decorator. Recheck the horizon on the way out of each room. Element indices belong to interiors. Keep the full-view test, `mask f` at startup and precomputed ground paints. See [previous releases](FIELD_NOTES.md), [builds](BUILD.md) and [measurements](VALIDATION.md).
 * **Verification.** Add command routes to `tests/routes.txt` and check their reloaded profiles in `src/platform/replay.c`. Run `./build.sh test`, `./build.sh check-routes`, `./build.sh check-visibility`, `./build.sh emulate` and `./build.sh package`. QEMU executes the ARM simulation and mixer. Verify the actual GLES2 build on an idle, identified handheld with disposable saves.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the 31 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the 32 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
@@ -63,7 +65,8 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 31 quests, controls and un
 | Read a note at the bell, route to the pass and confirm two leads | notices |
 | All four patterns, directions, one drawing, hanging and reload | lamps |
 | Unarmed Watch, first stair, climb both houses, loft, seals, Vesper, bells, signal and lift | orbits, vesper |
-| Play 31 stories, use both shortcuts, release Vesper with weapons, discuss the voices and return home | odyssey |
+| Bring the carter's family home, both routes and weight solutions | amber, barge |
+| Play 32 stories, use both shortcuts, release Vesper with weapons, discuss the voices and return home | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
@@ -84,7 +87,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 31 quests, controls and un
 | High Watch, timed rematch, training poses and Sunwheel | spar, tools/moves.py |
 | Sunmarks, first person and three Tin Parade challenges | inscribe, visor, parade |
 | Bell maul, road vanes, Sunstring and Starweave | foundry, trail, weave |
-| Sixteen residents, two stories each, Patchwork coat | quilt, visitors, tools/lines.py, tools/looks.py |
+| First sixteen residents, two stories each, Patchwork coat | quilt, visitors, tools/lines.py, tools/looks.py |
 | Blackroot, four boughs, the second fire and Wick's miniature | forest, tools/branches.py |
 | Wind lilies, safe continuation in flight and Fox's two replies | glide |
 | Upgraded Sunsteel, aerial cut, guard budget and recoil | kestrel, tools/footwork.py swoop, tests/poses.c |
@@ -93,4 +96,4 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-For 0.70, give the Amber Caravan a place on the map and a story of its own. The journal now uses `StoryPages`. Start the second block with ID 31 and lead `0x40012` bit 0. Use `old_heron` for the real 31-story journey. Check a copied lead alone and with earlier leads, retiring it on evidence, an independent discovery, another save and an older-reader refusal. Make a new traveler able to start from physical evidence before meeting the merchants. Follow [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn). Test both Vault signals, guard and Afterlight timing, finding the stair from an existing traveler, gate horn, maps, dialogue and low-charge notice by hand on a future authorized session. Leave the OG disconnected until then.
+Build Iris's business on the existing homecoming. Balance investment costs against real routes. Tie deliveries to ordinary play ticks, cap the uncollected purse, show costs before buying and protect both banks across failures. Give Iris a reason to ask about the brass rule even on a late visit. Extend questions beyond the 20 current contacts. Then teach the first playable spell school through an environmental problem. See [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn). Test both Vault signals, guard and Afterlight timing, the bell board, new market views, the two ways home and low-charge notice by hand on a future authorized session. The OG is disconnected for play.

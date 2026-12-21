@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -81,6 +81,32 @@ Travel east through Bellwater to the arch with green lamps. Talk to Wick or clim
 Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an open flower on the west hill. If Fox already has your picture, the letter got through. Press **A** on the checked picture to read the answer, or try the other picture to change wing color. Your cottage gets a copy of the original.
 
 ## The Age of Shadows
+
+### The Amber Caravan
+
+**0.70a · Linux preview.** At the south end of Brindlewick a carter is sitting out a very expensive morning. Something flashing in the grass frightened his team. A wheel came off. Then his daughter went to investigate.
+
+| The slip on the bell board | An orange wagon and a worried father |
+|---|---|
+| ![The Amber Caravan on the bell board](docs/shots/amber/amberLead.jpg) | ![Hobb remembers the two flashes](docs/shots/amber/hobb.jpg) |
+
+**Try it without the compass.** Look under the cart and follow the white beetle. See which way its long feeler points. There's a line of bootprints in the mud near the river. Something else was running alongside.
+
+| One missing nail | West along the river road |
+|---|---|
+| ![Bootprints with different heels and a second set of small tracks](docs/shots/amber/heelPrint.jpg) | ![Approaching the weighing tower from the hillside](docs/shots/amber/weighhouse.jpg) |
+
+Under the West Weighhouse, the market has a river down the middle. The people who built it left two baskets, six loads and a speaking tube. You can hear someone answering from the other bank.
+
+| A market under the road | A gear takes both hands |
+|---|---|
+| ![Looking from the steps over the Underfair](docs/shots/amber/marketStairs.jpg) | ![Carrying the heaviest load to the scales](docs/shots/amber/carryGear.jpg) |
+
+| Iris knows ropes | Penny knows when you're going too fast |
+|---|---|
+| ![Iris offers the dry lamp](docs/shots/amber/ropeMaker.jpg) | ![With two lamps on the newly lowered bridge](docs/shots/amber/twoLamps.jpg) |
+
+Start from the bell board, the wagon or the road itself. A new traveler can do it with empty pockets. [Directions, controls and optional hints](docs/TRAVELERS_GUIDE.md#the-amber-caravan) cover both entrances and getting everyone home. The shop comes next. The [original handheld](docs/VALIDATION.md#physical-069) still has the Vault build.
 
 ### The Vault Beneath the Watch
 
@@ -422,12 +448,13 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.69 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.70a writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. There are 31 journal stories. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 32 journal stories in the Linux preview. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
+* [The Amber Caravan](#the-amber-caravan) starts with a broken wagon on the south side of Brindlewick.
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
 * [A Sky to Share and The Hour They Kept](#the-vault-beneath-the-watch) follow the refusal at the Citadel. Use the star chart, the shutters, the furnace and the two bells.
 * [The Shadow Shepherd](docs/TRAVELERS_GUIDE.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.

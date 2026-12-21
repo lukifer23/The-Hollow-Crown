@@ -250,7 +250,10 @@ void firstArms(const Game *g) {
         return;
     Pose p = visorPose(g);
     bool sailing = p.wing > 0 && (!p.weapon || p.fold >= .764f);
-    if (!p.guard && !p.weapon && !sailing)
+    bool cargo = g->p.area == UNDERFAIR && g->caravan.carrying;
+    bool lantern = g->p.area == UNDERFAIR && (g->p.amber & (MET_IRIS | LED_ACROSS)) == MET_IRIS &&
+                   !p.guard && !g->attack && !p.evading && !p.airborne;
+    if (!p.guard && !p.weapon && !sailing && !cargo && !lantern)
         return;
     Rig body;
     rootJoint(body.pose + WAIST, (V){0}, 0, 1);
@@ -259,7 +262,7 @@ void firstArms(const Game *g) {
         V origin = addV(pt, (V){i ? -.285f : .285f, -.677f, -.094f});
         rootJoint(body.pose + PALM_L + i, origin, 0, 1);
     }
-    if (!sailing)
+    if (!sailing && !cargo && !lantern)
         dressHands(&body, &p, improved(&g->p, p.weapon));
 
     Rig sleeves;
@@ -277,6 +280,21 @@ void firstArms(const Game *g) {
                              s ? s->fire : 0x87fff3,
                              0xb55430};
     paintRig(&sleeves, palette, COUNT(palette));
+    if (cargo || lantern) {
+        float lift = p.stride * .023f * sinf(p.phase) + p.breath * .006f;
+        if (cargo)
+            freight((V){0, -.612f + lift, 1.034f}, g->caravan.carrying, .483f, .109f);
+        else
+            beetleLamp((V){.475f, -.117f + lift, .833f});
+        for (int i = lantern ? 1 : 0; i < 2; i++) {
+            Joint tool;
+            V palm = cargo ? (V){i ? .244f : -.244f, -.408f + lift, .97f}
+                           : (V){.475f, -.117f + lift, .833f};
+            rootJoint(&tool, palm, 0, 1);
+            hand(&sleeves, &tool, i, false, -1);
+        }
+        return;
+    }
     if (sailing) {
         wingGrip(g, &sleeves);
         return;

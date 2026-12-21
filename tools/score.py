@@ -16,6 +16,12 @@ chords = {
 
 # Each phrase has four bars. Rests leave room for the local soundscape.
 phrases = {
+    # A question from opposite banks. First the pipe, then Penny
+    # answers from the brass with her two quick flashes.
+    "hawker": ("Gm F Bb Am","g . bb D - a / a - f c - . / f . d f - g / a - e . . ."),
+    "towboat": ("Dm Gm F C","d f a D - - / bb . a g d . / a g f - . c / e - g . . ."),
+    "twolights": ("F C Dm Bb","a . a c - f / g . g e d c / d - a f - a / bb - f - . d"),
+    "penny": ("Gm Dm Bb F","g d g . . bb / D - a f - a / bb - a f . d / c - f . . ."),
     # Three descending notes belong to the order. The visitor cuts the
     # second statement short and sends the last two notes back up the stairs.
     "decree": ("Dm Bb C Am", "D - a - e - / . . . f - - / c g - a g e / e - - - . ."),
@@ -107,6 +113,7 @@ pieces = [
     ("BRANCHES", 243, "lute", "reed", "leaf spin _race homefire leaf race spin homefire"),
     ("WATCH", 118, "harp", "reed", "decree shadows _decree petition guest _shadows petition guest"),
     ("SKYWORKS", 132, "harp", "mallet", "winding sextant _glaze answering _winding glaze guest answering"),
+    ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
 ]
@@ -126,7 +133,7 @@ def arrange(theme, tempo, strings, lead, steps):
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
     quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS")
-    dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES")
+    dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
         chords_in_line, melody = phrases[code.strip("_")]
@@ -182,6 +189,12 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+3.065,"bass",fifth,2.24,.173)
                 for v in (1.94,3.02,5.02):
                     emit(t+v,"shaker",58 if v>4 else 65,.67,.046)
+            if theme == "FAIR":
+                emit(t+.018, "wood", 52, .63, .068)
+                emit(t+3.091, "wood", 60, .54, .046)
+                if measure in (1, 3):
+                    emit(t+4.057, "mallet", top+12, 1.92, .098)
+                    emit(t+5.168, "mallet", top+19, 1.68, .089)
             if theme == "SKYWORKS":
                 for j, key in enumerate((52, 57, 62, 69, 74)):
                     emit(t+j, "wood", key, .72, .05 if j%2 else .063)

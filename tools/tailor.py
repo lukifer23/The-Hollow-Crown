@@ -69,7 +69,7 @@ def noses():
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(18):
+    for i in range(20):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -246,6 +246,45 @@ def outfits():
                       (1.061,.241,.224),(1.198,.391,.239),(1.252,.374,.238),
                       (1.318,.322,.227),(1.367,.241,.222))
             m.stem("RIBS","IVORY",(-.231,1.288,.143),(.24,.758,.227),.037,.066,5)
+        if i==18:
+            # Hobb wears a low hat that flares at the back to keep the
+            # rain out of his collar. One corner has seen harder use.
+            m.profile("NECK",["HAIR","HAIRLIGHT"],10,
+                      (1.579,.248,.169,0,-.102),(1.733,.312,.325,0,-.062),(1.864,.24,.257))
+            m.profile("NECK",["LEATHER","POUCH","DEEP","WOOL","TRIM","WOOL"],12,
+                      (1.806,.321,.315),(1.832,.497,.465,0,-.071),
+                      (1.864,.523,.485,0,-.069),(1.879,.347,.33),
+                      (1.911,.315,.312),(1.973,.298,.309),
+                      (2.083,.276,.281,-.053,-.061),caps="t")
+            m.profile("RIBS",["TRIM","COLLAR","DEEP"],10,
+                      (1.064,.206,.183),(1.213,.343,.252),(1.309,.282,.241),
+                      (1.342,.198,.193))
+            for sign in (-1,1):
+                m.stem("RIBS","LEATHER",(sign*.18,1.264,.207),(sign*.167,.763,.229),.053,.043,5)
+                m.stem("RIBS","BRASS",(sign*.175,1.093,.241),(sign*.175,1.093,.266),.033,.031,6,"t")
+            m.profile("NECK",["HAIR","HAIRLIGHT","HAIR"],10,
+                      (1.238,.049,.046,0,.16),(1.334,.178,.127,0,.123),
+                      (1.405,.193,.184,0,.084),(1.487,.18,.123,0,.071),caps="b")
+        if i==19:
+            # A working braid swept out of the way, and the winding of
+            # yellow line that identifies Iris across the canal.
+            m.profile("NECK",["HAIRLIGHT","HAIR","HAIRLIGHT","HAIR"],11,
+                      (1.472,.226,.212,0,-.127),(1.682,.266,.273,0,-.052),
+                      (1.824,.314,.315,.023,-.057),(1.941,.219,.227,.078,-.085),
+                      (1.997,.047,.043,.142,-.122),caps="t")
+            m.profile("NECK",["WOOL","COLLAR","DEEP"],10,
+                      (1.742,.311,.301,0,-.046),(1.788,.327,.342,0,-.052),
+                      (1.81,.322,.336,0,-.052),(1.852,.298,.313,0,-.046))
+            for i in range(5):
+                x=.225+.049*sin(i*2.6)
+                m.stem("NECK","TRIM" if i==4 else "HAIR" if i%2 else "HAIRLIGHT",
+                       (x,1.919-.147*i,-.251),(x+.05,1.705-.149*i,-.267),.126-.008*i,.089-.008*i,7,"bt")
+            m.poly("RIBS","LEATHER",(-.178,.622,.202),(.205,.622,.202),(.18,1.137,.221),
+                    (-.125,1.253,.214),light=11)
+            for i in range(9):
+                def strand(t):
+                    return (-.175+.121*cos(t),1.079+.278*sin(t),.217-.074*sin(t))
+                m.stem("RIBS","TRIM",strand(i*2*pi/9),strand((i+1)*2*pi/9),.052,.052,5)
         yield m
 
 

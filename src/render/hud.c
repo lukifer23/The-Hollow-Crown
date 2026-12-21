@@ -349,6 +349,8 @@ static void hudPlay(Game *g) {
         panel(friend ? 68 : 124, 401, friend ? 504 : 392, 44);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                                                                          : sites[g->target].name;
+        if (g->target >= AMBER_WAGON && g->target <= TOLL_RULE)
+            action = amberPrompt(g, g->target);
         if (g->target >= SALT_ROOST && g->target <= LOFT_BEACON) {
             int lamp = g->target - SALT_ROOST;
             if (p.lamps >= TERN_SENT + lamp)

@@ -145,6 +145,16 @@ void journalChecks(void) {
                    mapLandmark(&cart, cart.carriage) == j);
             continue;
         }
+        if (l.site == TOLL_STAIR || l.site == BARGE_STAIR) {
+            Save market = {.hp = 100, .area = FIELD};
+            assert(!l.flag && !visibleMark(&market, j));
+            market.amber = SAW_FAIR;
+            assert(visibleMark(&market, j) == (l.site == TOLL_STAIR) && discovered(&market) == 1);
+            market.amber |= HATCH_FREE;
+            assert(visibleMark(&market, j) && discovered(&market) == 2 &&
+                   mapLandmark(&market, 1 + (l.site == BARGE_STAIR)) == j);
+            continue;
+        }
         if (l.site == COURT_LIFT) {
             Save court = {.area = FIELD, .hp = 100};
             assert(!l.flag && !visibleMark(&court, j));
