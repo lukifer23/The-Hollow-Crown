@@ -124,6 +124,15 @@ static void hammer(bool back) {
     pauseSteps(64);
     assert(g.p.watch & MOULD_FREE);
     use(TRIP_HAMMER);
+    if (!back) {
+        go(-1.151f, -1.82f);
+        view(-5.17f, -1.82f, .061f, "brassSpring");
+        go(-3.391f, -1.81f);
+        readSite(FORGE_STRAP, "24 stamina", "kiteStrap");
+        resumeTrip();
+        assert(hasBrace(&g.p) && nearest(&g) != FORGE_STRAP);
+        go(-1.151f, -1.82f);
+    }
     go(0, 3.88f);
     use(SHIELD_OUT);
     assert(g.p.area == FIELD);
@@ -172,6 +181,12 @@ void refusalWalk(bool returning) {
         go(450.55f, -34);
         readSite(HALL_DOOR, "R1", "imprint");
         assert(g.p.tracked == Q_SHADOW && g.p.watch == WATCH_GLASS);
+        int purse = g.p.gold;
+        go(-6.16f, 5.32f);
+        view(-7.88f, 5.62f, .5f, "fallenHem");
+        readSite(HALL_LINING, "9 coins", "lastWage");
+        assert(g.p.gold == purse + 9 && nearest(&g) != HALL_LINING);
+        go(-6.06f, -.72f);
         readOrder();
         pressHouse(false);
         go(-5.38f, 0);

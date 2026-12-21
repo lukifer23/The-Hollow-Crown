@@ -18,7 +18,7 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 17 more leads. In 0.70 the final slip appears when the [Amber Caravan](#the-amber-caravan) comes home.
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 18 more leads. Two others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky).
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
@@ -382,6 +382,24 @@ Even before choosing, take the cage lift on the east side of the well to open a 
 | The gate on the way back | Talla examines the stitching |
 |---|---|
 | ![A new gold signal above the pass](shots/wingsRaised.png) | ![Why the quills run backwards](shots/tallaQuills.png) |
+
+</details>
+
+## The last shift
+
+Look low when you go back to the Watch. A glint close to a floor, shield or pipe can mark something left for the next traveler. Walk over and press **A**. These are small finds you can make while exploring. You can find them on earlier saves too. Already sent a signal? The lift at the east end of the court will take you back down.
+
+<details>
+<summary>Hints for the six hiding places</summary>
+
+* **Hall of the Last Watch** — One of the red standards has come apart. Look along the west wall north of the door.
+* **Shield Forge** — After freeing the mould, check the shields on the west wall. The **Kite strap** fits automatically. Outside training, tap **L1** just before a blow lands. A perfect guard restores 24 stamina, even if you're wearing a special coat. Check **Skills → Defense**.
+* **Cistern of Stars** — Look at the clasp on the rider’s satchel. Follow the tag and check the north end of the row of basins on the east side.
+* **Lamplighter’s Run** — Leave the sparks alone for a moment. A sweep kept something in the bottom of the south wall.
+* **Well of Hours** — Either signal shifts the cord on the east wall. Look north of the palace bell.
+* **Underfair** — Once you've lowered the bridge, follow the edge of the water west along the north bank. One of the floats is still tied to its rope.
+
+You’ll take what fits, even if your pack or purse is full. If anything stays behind, the glint stays too. Neither changing rooms nor sleeping refills these hiding places.
 
 </details>
 

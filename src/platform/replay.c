@@ -106,8 +106,11 @@ bool verifyRun(const Game *g, const char *name) {
                !anyPages(activeLeads(p)) && journalCount(&s) == Q_VANISHED + 2 && valid(p);
     if (!strcmp(name, "nightprint"))
         return s.area == FIELD && !s.flags && !s.weapon && s.xp == 292 && s.outfit == SUN_HERON &&
-               s.tracked == Q_PRINTER && s.keeper == (KEEPER_BITS & ~SOUND_HORN) &&
-               s.printer == 127 && s.printer == p->printer && s.keeper == p->keeper && valid(p);
+               s.tracked == Q_PRINTER && s.keeper == (KEEPER_BITS & ~SOUND_HORN) && s.gold == 25 &&
+               s.glass == 3 && hasBrace(&s) && findEmpty(&s, HALL_LINING) && findEmpty(&s, SIEVE) &&
+               findEmpty(&s, CHIMNEY_SHELF) && findEmpty(&s, FERRY_PURSE) &&
+               !memcmp(s.recovered, p->recovered, sizeof s.recovered) && s.printer == 127 &&
+               s.printer == p->printer && s.keeper == p->keeper && valid(p);
     if (!strcmp(name, "vesper"))
         return s.area == FIELD && !s.flags && !s.weapon && s.xp == 247 && s.outfit == SUN_HERON &&
                s.tracked == Q_VESPER && s.keeper == (KEEPER_BITS & ~SOUND_HORN) &&
@@ -118,7 +121,8 @@ bool verifyRun(const Game *g, const char *name) {
                p->skyworks == s.skyworks && valid(p);
     if (!strcmp(name, "refusal"))
         return s.area == FIELD && !s.flags && !s.weapon && s.xp == 60 && s.watch == WATCH_RECORDS &&
-               p->watch == s.watch && s.tracked == Q_SHADOW;
+               p->watch == s.watch && s.tracked == Q_SHADOW && s.gold == 9 && hasBrace(&s) &&
+               findEmpty(&s, HALL_LINING) && !memcmp(s.recovered, p->recovered, sizeof s.recovered);
     if (!strcmp(name, "sail"))
         return s.area == FIELD && !s.flags && !s.weapon && s.xp == 43 && s.sail == SKY_BITS &&
                s.sail == p->sail && s.tracked == Q_WINGS && seenPlace(&s, FIRST_HIDE) &&
@@ -283,7 +287,8 @@ bool verifyRun(const Game *g, const char *name) {
                !s.weapon && valid(p);
     if (!strcmp(name, "barge"))
         return s.area == FIELD && s.xp == 48 && !s.flags && !s.weapon && completed(&s, Q_AMBER) &&
-               s.tracked == Q_AMBER && s.amber == p->amber &&
+               s.tracked == Q_AMBER && s.amber == p->amber && s.gold == 5 && s.cordial == 2 &&
+               findEmpty(&s, LOCK_BOX) && findEmpty(p, LOCK_BOX) &&
                !(s.amber & (HUB_MARK | READ_RULE | HEARD_IRIS)) && (s.amber & HATCH_FREE) &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 && valid(p);
     if (!strcmp(name, "amber"))

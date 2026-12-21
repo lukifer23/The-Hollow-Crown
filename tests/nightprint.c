@@ -143,6 +143,14 @@ static void visitHouses(bool east) {
         go(12.55f, -4);
         use(SKY_EAST);
         assert(goal(&g)->site == FIRE_SIGHT);
+        go(-6.12f, -11.34f);
+        look(-5.41f, -15.91f, .217f);
+        mark("sootDrawer");
+        go(-5.4f, -14.13f);
+        int glass = g.p.glass, coins = g.p.gold;
+        use(CHIMNEY_SHELF);
+        assert(g.p.glass == glass + 1 && g.p.gold == coins + 4 && findEmpty(&g.p, CHIMNEY_SHELF));
+        go(-9, -10.71f);
         go(-10, 6.89f);
         look(-10, 12.6f, -.24f);
         go(-10, 10.3f);
@@ -186,6 +194,17 @@ static void visitHouses(bool east) {
         expose(WATER_SIGHT, "lostFish", false);
         assert(picturesMade(&g.p) == 3);
     }
+    if (east) {
+        assert(findReady(&g.p, SIEVE));
+        go(-4.1f, 8.63f);
+        go(5.84f, 8.03f);
+        look(10.29f, 7.04f, .274f);
+        mark("glassSieve");
+        go(8.61f, 7.02f);
+        int glass = g.p.glass;
+        use(SIEVE);
+        assert(g.p.glass == glass + 2 && findEmpty(&g.p, SIEVE));
+    }
     go(8.5f, 1.9f);
     go(11.74f, -10);
     use(TIDE_OUT);
@@ -217,6 +236,27 @@ void nightWalk(bool returning) {
     visitPress(false);
     visitHouses(!returning);
     visitPress(true);
+    if (!returning) {
+        go(-2.39f, -6);
+        go(9.6f, -5.4f);
+        go(9.56f, 6.24f);
+        look(12.08f, 8.31f, .042f);
+        mark("fareCord");
+        go(10.01f, 7.99f);
+        int gold = g.p.gold;
+        assert(nearest(&g) == FERRY_PURSE);
+        press(A);
+        assert(g.page == TALK && strstr(g.msg, "wing"));
+        mark("wingFare");
+        press(A);
+        resumeTrip();
+        assert(g.p.gold == gold + 12 && g.p.recovered[FIND_PASSAGE] == 192 &&
+               g.p.recovered[FIND_FILTER] == 2 && g.p.recovered[FIND_SOOT] == 65 &&
+               hasBrace(&g.p) && g.p.recovered[FIND_HEM] == 144);
+        go(9.5f, -3.3f);
+        puts("PASS wing fare, glass sieve, soot drawer, loose shield and fallen standard across "
+             "both records");
+    }
     assert(g.p.area == HOURWELL && completed(&g.p, Q_PRINTER));
     go(10.6f, -6);
     use(WELL_LIFT);

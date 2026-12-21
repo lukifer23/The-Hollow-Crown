@@ -6,6 +6,18 @@
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
 enum { CONTACTS = 22, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3 };
+// IDs also index the packed save records. Append new values. Never base
+// recovery on map position, site ordinals, or the current inventory.
+enum {
+    FIND_KITE_BRACE = 0,
+    FIND_HEM = 1,
+    FIND_FILTER = 2,
+    FIND_SOOT = 3,
+    FIND_PASSAGE = 4,
+    FIND_BUOY = 5,
+    FIND_IDS,
+    FIND_WORDS = (FIND_IDS + 3) / 4
+};
 typedef struct {
     int16_t x, z;
     bool set;
@@ -176,6 +188,7 @@ typedef struct {
     uint16_t observations[FIELD_PAGES];
     uint16_t wings[WING_PAGES], listener;
     uint16_t printer;
+    uint8_t recovered[FIND_IDS]; // Stable cache ID. Low nibble goods, high nibble coins.
     uint16_t latestNote;   // permanent plate number + 1
     unsigned watched;      // Dangerous creatures seen at a safe distance.
     int partnership, till; // One collected coin per DAY_TICKS units of credit.

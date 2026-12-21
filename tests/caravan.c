@@ -218,7 +218,7 @@ void amberWalk(bool returning) {
 
 // No posted lead or meeting with Hobb. Discover the locked hatch,
 // read two signals on the road, then enter through the side door.
-void westFirst(void) {
+void westFirst(bool takeFloat) {
     init(&g);
     press(A);
     press(A);
@@ -249,6 +249,21 @@ void westFirst(void) {
     look(1, -5, .074f);
     mark("ferryman");
     loadBridge(true);
+    if (takeFloat) {
+        go(0, -5.82f);
+        go(0, 4.92f);
+        go(-7.18f, 4.74f);
+        look(-10.6f, 4.28f, .29f);
+        mark("knottedFloat");
+        go(-9, 4.52f);
+        int cash = g.p.gold, cordial = g.p.cordial;
+        speak(LOCK_BOX, "socks", "floatPay");
+        resumeTrip();
+        assert(nearest(&g) != LOCK_BOX && findEmpty(&g.p, LOCK_BOX) && g.p.gold == cash + 5 &&
+               g.p.cordial == cordial + 2);
+        go(0, 4.92f);
+        go(0, -5.82f);
+    }
     assert(!(g.p.amber & HEARD_IRIS));
     beetle(true);
     assert(!(g.p.amber & MET_HOBB));

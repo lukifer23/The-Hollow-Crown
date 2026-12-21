@@ -161,6 +161,40 @@ static void windfall(float x, float y, float z, Color color, float t) {
         0x468323);
     sparkle((V){x, y, z}, t, .52f, 0xffea93);
 }
+// At arm's length the traveler's shoulder can hide a low find. Hold
+// the lid, fastener or pouch in view until the player closes the note.
+static void inspectFind(int id) {
+    const Site *s = sites + id;
+    V at = {s->x, .39f, s->z};
+    switch (id) {
+    case FORGE_STRAP:
+        eye = (V){-2.21f, 2.12f, -2.34f};
+        at.y = 1.52f;
+        break;
+    case HALL_LINING:
+        eye = (V){-6.21f, 1.09f, 4.93f};
+        at.x = -7.884f;
+        break;
+    case SIEVE:
+        eye = (V){9.13f, 1.66f, 5.93f};
+        at.y = .271f;
+        break;
+    case CHIMNEY_SHELF:
+        eye = (V){-4.87f, 1.37f, -13.94f};
+        at.y = .532f;
+        break;
+    case FERRY_PURSE:
+        eye = (V){10.34f, 2.04f, 7.79f};
+        at.x = 12.08f;
+        at.y = 1.71f;
+        break;
+    default:
+        eye = (V){-9.72f, 1.56f, 5.76f};
+        break;
+    }
+    yaw = atan2f(at.x - eye.x, at.z - eye.z);
+    pitch = atan2f(eye.y - at.y, dist(eye.x - at.x, eye.z - at.z)) + .153f;
+}
 void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
@@ -230,6 +264,10 @@ void scene(Game *g) {
         portrait = nightCamera(g->dialog);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
+    if (g->page == TALK && isSalvage(g->dialog)) {
+        inspectFind(g->dialog);
+        portrait = true;
+    }
     bool sketch = g->page == PLAY &&
                   ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->stag.glass);
     if (g->page == PAPER_FLEET) {
@@ -408,6 +446,10 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
+        if (isSalvage(i)) {
+            showFind(g, i, (V){x, y, z});
+            continue;
+        }
         if (i >= CART_HIGH && i <= CART_LOW) {
             brakeCart(g, i);
             continue;

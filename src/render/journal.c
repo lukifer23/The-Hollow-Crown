@@ -367,7 +367,9 @@ static void skills(Game *g) {
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
     const char *practice = d->practice;
-    if (g->row == BLADES)
+    if (g->row == DEFENSE && hasBrace(p))
+        practice = "Kite strap   /   Perfect guard restores 24 stamina.";
+    else if (g->row == BLADES)
         practice = rank(p, BLADES) >= 2 ? "Sunwheel   /   Sunsteel + L1 and X"
                                         : "Rank 2   /   Land cuts or finish a rematch.";
     else if (g->row == SORCERY && rank(p, SORCERY) >= 2)

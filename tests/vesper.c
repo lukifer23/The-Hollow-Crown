@@ -315,6 +315,22 @@ void keeperChecks(void) {
            !t.fight.parry);
     hurt(&t, ROAD_HOUND, false);
     assert(t.p.hp == 71);
+    t.p.recovered[FIND_KITE_BRACE] = 1;
+    assert(valid(&t.p));
+    t.invul = 0;
+    t.energy = 27;
+    t.fight.parry = 5;
+    hurt(&t, ROAD_HOUND, false);
+    assert(t.energy == 51 && t.p.hp == 79 && t.fight.action.counter);
+    t.invul = 0;
+    t.energy = 94;
+    t.fight.parry = 5;
+    hurt(&t, ROAD_HOUND, false);
+    assert(t.energy == 100);
+    t.invul = 0;
+    hurt(&t, ROAD_HOUND, false);
+    assert(t.energy < 100);
+    puts("PASS Kite strap and heron mantle, perfect guard only, 24 stamina and cap");
     puts(
         "PASS all keeper words, all three difficulties, guard-only Vesper and Heron Mantle rescue");
 }

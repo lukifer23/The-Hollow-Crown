@@ -1072,9 +1072,13 @@ assert pixels_in(case["skyAtHome"],(220,100,456,208),skyInk)>75
 def room_printer(rows):
     seen=[a for a,b,h,d in room_budget(rows) if b]
     assert 30 in seen and seen[-1]==30 and {23,24,25,26,27,28}.issubset(seen),seen
-printing=capture(("littleBoots","suspendedSky","twoBoots","aLetterForMe","silverFish","brassRings"),
+printing=capture(("littleBoots","suspendedSky","twoBoots","aLetterForMe","silverFish","brassRings","shutSatchel","glassSieve"),
                  width=480,route="build/nightprint.txt",index="build/nightprint-points.txt",
                  verify=True,metrics=room_printer)
+# A glass bead belongs on the nose, with a dark whisker line on each side.
+assert pixels_in(printing["shutSatchel"],(292,149,332,196),lambda r,g,b:g>98 and b>100 and b>r*1.35)>70
+for x in (266,331):
+    assert pixels_in(printing["shutSatchel"],(x,163,x+32,193),lambda r,g,b:r<135 and g<85)>13
 assert pixels_in(printing["littleBoots"],(205,41,544,236),amber)>2800
 assert pixels_in(printing["suspendedSky"],(155,58,517,222),amber)>420
 for frame in ("twoBoots","aLetterForMe","silverFish"):

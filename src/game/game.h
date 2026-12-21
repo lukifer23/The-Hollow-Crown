@@ -463,6 +463,12 @@ enum {
     WATER_SIGHT,
     FIRE_SIGHT,
     POST_SIGHT,
+    FORGE_STRAP,
+    HALL_LINING,
+    SIEVE,
+    CHIMNEY_SHELF,
+    FERRY_PURSE,
+    LOCK_BOX,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -865,6 +871,7 @@ Point tracePoint(const Game *g, int stop);
 void reachFlag(Game *g);
 
 #include "items.h"
+#include "salvage.h"
 #include "freight.h"
 typedef struct {
     unsigned flag;

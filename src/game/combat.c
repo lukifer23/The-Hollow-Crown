@@ -165,6 +165,11 @@ void hurt(Game *g, int n, bool wave) {
         g->invul = 28;
         g->fight.parry = 0;
         g->fight.action.counter = 50;
+        bool strap = hasBrace(&g->p) && g->p.area != TRAINING;
+        if (strap) {
+            g->energy = fminf(g->energy + 24, 100);
+            impact(g, g->p.x, g->p.z, .74f, 0xffbe51, 1);
+        }
         if (bears(&g->p, BELL_WARD)) {
             g->mana = fminf(100, g->mana + 20);
             g->fight.ward = 42;
@@ -173,7 +178,7 @@ void hurt(Game *g, int n, bool wave) {
             featherGuard(g);
             note(g, "Heron light!   X   Counter");
         } else
-            note(g, "Perfect guard!   X   Counter");
+            note(g, strap ? "Kite strap   /   X   Counter" : "Perfect guard!   X   Counter");
         if (n == CAPTAIN && !g->bout.running)
             onLesson(g, GUARD_MARK);
         return;

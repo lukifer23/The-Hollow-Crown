@@ -336,6 +336,9 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x10015, 1), # no Hobb conversation
               current[:92] + pack('<II', 0x10016, 1), # no Iris conversation
               current[:92] + pack('<II', 0x60019, 255), # stored sky before printing
+              current[:92] + pack('<II', 0xb0100, 0), # no claims
+              current[:92] + pack('<II', 0xb0100, 1), # brace before releasing the mould
+              current[:92] + pack('<II', 0xb0101, 0x10), # no signal yet
               current[:92] + pack('<II', 0xb0001, 1),   # shutter before Vesper
               current[:92] + pack('<II', 0x40012, 8),  # no signal, no notice
               current[:92] + pack('<II', 0x60017, 255), # stored lamp without gift
@@ -486,6 +489,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60014,255),
                       current[:92]+pack('<II',0x60016,255),
                       current[:92]+pack('<II',0x60018,255),
+                      current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
+                      current[:92]+pack('<II',0xb0102,1), # next cache group
                       current[:92]+pack('<II',0xb0001,128),
                       current[:92]+pack('<II',0x6001a,255),
                       current[:92]+pack('<II',0x10017,1),

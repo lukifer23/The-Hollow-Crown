@@ -325,6 +325,24 @@ void postLoft(void) {
             (V){x + .168f * i, 1.1f, z - .355f}, SUNLIT);
     }
     plaque(x, 1.081f, z - .349f, .137f, SUNLIT);
+    for (int j = -1; j <= 1; j += 2) {
+        float eye = x + .065f * j;
+        box3(eye, 1.11f, z - .36f, .034f, .016f, .008f, BASALT);
+        for (int i = 0; i < 3; i++) {
+            V root = {x + .056f * j, 1.058f, z - .369f};
+            V tip = {x + j * .213f, 1.06f + (i - 1) * .049f, z - .368f};
+            limb(root, tip, .008f, .004f, 4, 0x674046);
+        }
+        box3(x + j * .49f, 1.013f, z - .371f, .081f, .145f, .018f, 0xf4ab4d);
+        box3(x + j * .49f, 1.033f, z - .396f, .054f, .105f, .013f, BRONZE);
+    }
+    // The bead on its nose is the little drop on the middle tile.
+    plaque(x, 1.067f, z - .388f, .041f, 0x247589);
+    plaque(x - .01f, 1.078f, z - .401f, .017f, MOONLIT);
+    box3(x + .289f, 1.16f, z - .357f, .10f, .127f, .009f, PEARL);
+    for (int i = 0; i < 3; i++)
+        box3(x + .282f, 1.176f + i * .035f, z - .373f, i == 0 ? .036f : .061f, .012f, .006f,
+             BRONZE);
     limb((V){x - .3f, 1.273f, z}, (V){x - .198f, 1.521f, z}, .042f, .044f, 5, 0x684239);
     limb((V){x + .3f, 1.273f, z}, (V){x + .198f, 1.521f, z}, .042f, .044f, 5, 0x684239);
     limb((V){x - .2f, 1.521f, z}, (V){x + .2f, 1.521f, z}, .044f, .044f, 5, 0x684239);
@@ -333,7 +351,7 @@ static void letter(const Game *g) {
     if (!(g->p.skyworks & CATS_EYE))
         return;
     for (int j = -1; j <= 1; j += 2)
-        box3(-4 + .069f * j, 1.093f, 4.634f, .023f, .063f, .009f, MOONLIT);
+        box3(-4 + .065f * j, 1.093f, 4.619f, .026f, .063f, .009f, MOONLIT);
     if (g->p.skyworks & READ_CRADLE) {
         box3(-3.933f, 1.302f, 4.814f, .298f, .342f, .018f, PEARL);
         for (int j = 0; j < 4; j++)

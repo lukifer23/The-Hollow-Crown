@@ -31,6 +31,12 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [UNDERFAIR] = {"The Underfair", 14, 17, true},
                              [NIGHT_ROOM] = {"The Night Printer", 11.5f, 13.5f, true}};
 const Site sites[SITES] = {
+    [FORGE_STRAP] = {SHIELD_FORGE, -5.17f, -1.82f, 0xffb74d, "Lift the loose shield", ""},
+    [HALL_LINING] = {GREAT_HALL, -7.68f, 5.62f, 0xffcc63, "Search the banner hem", ""},
+    [SIEVE] = {TIDE_GLASS, 10.29f, 7.04f, 0x7afffa, "Sift the basin", ""},
+    [CHIMNEY_SHELF] = {EMBER_RISE, -5.41f, -15.91f, 0xffb376, "Pull the soot drawer", ""},
+    [FERRY_PURSE] = {HOURWELL, 11.48f, 8.31f, 0xffca74, "Unroll the fare pouch", ""},
+    [LOCK_BOX] = {UNDERFAIR, -10.61f, 4.27f, 0x75f4cd, "Check the float", ""},
     [NIGHT_SHUTTER] = {HOURWELL, -12.07f, -6, 0xffcd79, "Look behind the shutter", ""},
     [NIGHT_EXIT] = {NIGHT_ROOM, 0, -13.1f, 0xffcc87, "Return to the well", ""},
     [LOST_PLANS] = {NIGHT_ROOM, -6, -4, 0x9cedff, "Read the ribbon book", ""},

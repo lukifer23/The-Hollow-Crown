@@ -137,7 +137,8 @@ bool valid(const Save *p) {
     if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
-        !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p))
+        !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
+        !validFinds(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -248,6 +249,7 @@ enum {
     SMALL_WINGS = 0xa0201,
     LISTENER_RECORD = 0xa0301,
     PRINTER_RECORD = 0xb0001,
+    RECOVERED_BASE = 0xb0100,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -421,6 +423,18 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.wings[tag - SMALL_WINGS] = (uint16_t)value;
+                continue;
+            }
+            if (tag >= RECOVERED_BASE && tag < RECOVERED_BASE + FIND_WORDS) {
+                int start = (tag - RECOVERED_BASE) * 4;
+                if (!value)
+                    return -1;
+                for (int n = 0; n < 4; n++, value >>= 8) {
+                    if (start + n < COUNT(r->p.recovered))
+                        r->p.recovered[start + n] = (uint8_t)value;
+                    else if (value)
+                        return -2;
+                }
                 continue;
             }
             if (tag == PRINTER_RECORD) {
@@ -1040,6 +1054,15 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.printer) {
             put(&b, PRINTER_RECORD);
             put(&b, val->p.printer);
+        }
+        for (int k = 0; k < FIND_WORDS; k++) {
+            uint32_t value = 0;
+            for (int j = 0; j < 4 && k * 4 + j < COUNT(val->p.recovered); j++)
+                value |= (uint32_t)val->p.recovered[k * 4 + j] << (8 * j);
+            if (value) {
+                put(&b, RECOVERED_BASE + k);
+                put(&b, value);
+            }
         }
     }
     put(&b, crc(&b));

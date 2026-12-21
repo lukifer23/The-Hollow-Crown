@@ -82,6 +82,39 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Shadows
 
+### The Last Shift
+
+**0.72 · [Return to the Watch](docs/TRAVELERS_GUIDE.md#the-last-shift)**
+
+A bit of blanket tucked in a boot. The cook's spoons still over the fire. A piece of red cloth on the floor where someone opened a seam. Walk back through the Citadel after the evacuation story and see what the watch left for the next person through the pass.
+
+| Hall of the Last Watch · 0.71 | The torn standards · 0.72 |
+|---|---|
+| ![The council before the new hangings](docs/shots/shift/before/emptyHall.jpg) | ![Paired red standards and the sun above the dais](docs/shots/shift/emptyHall.jpg) |
+| ![The former view of the mess](docs/shots/shift/before/watchSupper.jpg) | ![The cook's rail, bed curtains and warm hearth](docs/shots/shift/watchSupper.jpg) |
+
+Six small hiding places reward a closer look. Try the shield rack after the hammer falls. The **Kite strap** springs back when you catch a blow just in time. It restores 24 stamina on a perfect guard out on the road. A full purse or pack leaves the rest of a find safe for another visit.
+
+| The spring inside the strap | Something tied to the old lock |
+|---|---|
+| ![The spring on a loose shield](docs/shots/shift/kiteStrap.jpg) | ![The Underfair float at the water's edge](docs/shots/shift/floatPay.jpg) |
+
+<details>
+<summary>Inside the Vault and Underfair, with matched views of the earlier rooms</summary>
+
+Look for the return channels in the Cistern of Stars, copper bellows above the draughts, a spill of mail from a torn bag and organ pipes on the listening wall. A bead of glass on a little brass nose can lead you back to the right tile in the water.
+
+| 0.71 | 0.72 |
+|---|---|
+| ![Writing House books](docs/shots/shift/before/scribe.jpg) | ![Labels and stamped loose sheets](docs/shots/shift/scribe.jpg) |
+| ![The Hanging Sky](docs/shots/shift/before/firstSky.jpg) | ![Counterweights either side of the sky](docs/shots/shift/firstSky.jpg) |
+| ![A blank brass clasp](docs/shots/shift/before/shutSatchel.jpg) | ![Cat with a blue glass bead, whiskers and tag](docs/shots/shift/shutSatchel.jpg) |
+| ![Vesper in the Noon Cage](docs/shots/shift/before/vesper.jpg) | ![Feather grilles reflected in Vesper's wings](docs/shots/shift/vesper.jpg) |
+| ![Approach to the well](docs/shots/shift/before/wellOfHours.jpg) | ![Two separate paths of sound](docs/shots/shift/wellOfHours.jpg) |
+| ![Old Underfair stall](docs/shots/shift/before/guidingAgain.jpg) | ![Folded cloth and colored glass in the market](docs/shots/shift/guidingAgain.jpg) |
+
+</details>
+
 ### A Pocketful of Sky
 
 **0.72a · [The Night Printer](docs/TRAVELERS_GUIDE.md#a-pocketful-of-sky)**
@@ -495,7 +528,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.71, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-071a) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
+**On the three configured Tekkos (0.72, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-072) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -538,7 +571,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.72a writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.72 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -562,6 +595,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.72](docs/VALIDATION.md#physical-072), a traveler went from Brindlewick through the Watch, freed Vesper, made a pocket sky and returned home. Gameplay averaged **54.26 FPS** across that trip, including **55.08 in the six Vault chambers**. Peak process memory was 43.8 MiB. Five transition frames took at least 50 ms. [Full trace](benchmarks/tekko/0.72-nightprint-480.csv.gz)
 
 On the [original Tekko with 0.71](docs/VALIDATION.md#physical-071) the White Stag journey averaged 46.2 FPS in play, including 50.1 in Blackroot. On the same field guide route as 0.71a, the longest book illustration upload dropped from 19.22 to 4.63 ms. Some transitions still reach 51 ms.
 

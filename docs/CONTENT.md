@@ -226,3 +226,9 @@ Ivi uses slots 5–7 and Wick 4–5. Check the direct approach in `listener`, bo
 ### Rolled star pictures
 
 Each stand has one site, one stable bit and an authored name, clue, caption and registration in [printer.c](../src/game/printer.c). Keep the stand sites and three house IDs in matching order. Use [starprint.c](../src/render/starprint.c) for the silhouette and its three asymmetric registration points. Each pen lift separates strokes. The same stitches make the picture in the eyepiece and the image projected at home. Keep the drawing and the halos inside the dial at all four angles and every edge of the travel range. Check the misleading case of turning a slide upside down, the wrong-press hint and readable labels with both keyboard and pad. Exercise each signal, a traveler without a deed, an optional third exposure, cancellation and both banks.
+
+### Clothing, voices and water at the Watch
+
+[The Last Shift](../README.md#the-last-shift) shows the matched views. The static pieces in [lastshift.c](../src/render/lastshift.c) and [vaultlife.c](../src/render/vaultlife.c) belong in the packed rooms. Check a view from the opposite wall at 480×360 before accepting overlapping planes. The side jets, desks, listening rings and boss floor have to read over the new work. Keep both boots and the blanket scrap visible. The nose of the cat is glass even before the player finds the middle tile.
+
+Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk straight past. Keep each glint on the actual object. Use the full-size note view to check the object, the story text and the amount left behind. Never use the actor's visibility or camera to grant a reward. Check both parts of a [recovery byte](ARCHITECTURE.md#finds-left-for-travelers) against the full pack tests.

@@ -142,7 +142,7 @@ void companyChecks(void);
 void companyWalk(void);
 void oldTrader(void);
 void hikeTo(int x, int z);
-void westFirst(void);
+void westFirst(bool takeFloat);
 void amberChecks(void);
 unsigned amberHousehold(void);
 void alternateSky(void);

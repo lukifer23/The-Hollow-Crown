@@ -1933,3 +1933,48 @@ The full QEMU run emitted 397 PASS lines before the final antler fit. Reran the 
 Linux `./build.sh test` recorded 1,083 PASS lines including sanitizers, graphical checks, storage faults and both recovery banks. `nightprint` takes a fresh unarmed traveler through the Watch to the ribbon press. `odyssey` now connects 35 stories and projects a chosen slide at home (1,852 XP, 346 coins earned, 302 spent, 44 left). Its room cache built 22 rooms, reused a room 40 times and evicted 18 in four slots. The new static workshop used 9,386 triangles and 320,940 packed bytes. Reviewed the dial, hints, changed room and cottage projection in [640×480 captures](../README.md#a-pocketful-of-sky).
 
 `skyhome` continues a prior 0.70 traveler after the other signal. Both saved banks grew from 1,064 to 1,112 bytes. Checked a saved favorite, two exposures, the still available third picture and existing commercial and naturalist progress. ARM and physical testing of the workshop follow the wider Watch pass.
+
+## 0.72 · The Last Shift
+
+Linux `./build.sh test` produced 1,089 PASS lines, including ASan/UBSan, 243 reachable interaction sites, the cat's whiskers and bead at 480×360, both signals, journal progress, old travelers and injected write faults. The soot drawer test makes three withdrawals as space becomes available. It checks each step through full media, short writes, failed sync, denied rename, read-only storage and a read-only remount. It checks failed attempts against the prior bank and verifies the other profile. A perfect guard with the strap and Heron Mantle restored 24 stamina, capped at 100. An ordinary block still used stamina.
+
+The full run preceded the final close-up camera adjustment and the split between the penniless basket run and optional float. After that split, four targeted ARMv7 QEMU journeys passed, including `barge` with both cordials and five coins, `basket` without a coin, `refusal` with nine coins and the strap, and `nightprint` with 25 coins, three sky glass, both claim words and the pocket sky. All inputs came from the ordinary controller pilot.
+
+After the final adjustments the packaged command traces passed all 67 desktop routes. The visibility comparison matched full geometry in 245 frames across 18 routes. The map sample covered 98,304 directed trips with a 2,801-node high water mark and at most 92 turns. Native and sanitizer endurance runs each covered 13,400.1 m, 507 crossings, 218,465 clock ticks and 24 save and continue pairs. The 66-minute simulated graphics run sampled 118,786 frames. Reviewed the Night Printer in motion in a local recording (20,803 frames with audio, including pauses to read the pages). The 18,143,389-byte standalone archive has SHA-256 `99298468b0515da1649d779d838778832c97cd5d9c1928063779a199b7b2288f`.
+
+### Room cost
+
+[Matched gameplay](../README.md#the-last-shift) at 640×480. Static meshes only. Camera, people, air, water, active machinery and finds can add to a frame. All fit the same four 512 KiB cache slots. The older placement of a hero in front of a low cache and the hem crossing the boots prompted the final close-up pass.
+
+| Interior | 0.71 triangles | 0.72 triangles | Packed bytes in 0.72 |
+|---|---:|---:|---:|
+| Hall | 7,507 | 8,304 | 277,200 |
+| Writing House | 4,374 | 6,324 | 225,096 |
+| Forge | 2,319 | 3,991 | 137,146 |
+| Twelve Beds | 3,695 | 6,965 | 250,862 |
+| Hanging Sky | 8,770 | 12,302 | 421,284 |
+| Cistern | 8,586 | 11,506 | 389,180 |
+| Lamplighter | 7,583 | 11,493 | 395,022 |
+| Dead Letter Loft | 11,341 | 13,002 | 459,084 |
+| Noon Cage | 8,480 | 10,820 | 375,288 |
+| Well | 9,846 | 12,282 | 415,356 |
+| Underfair | 8,626 | 10,866 | 392,108 |
+| Night Printer | — | 9,386 | 321,004 |
+
+### Physical 0.72
+
+The [Night Printer trace](../benchmarks/tekko/0.72-nightprint-480.csv.gz) covers all 12,433 frames on the original GA36-MB A23 at 480×360 with 640×480 output and ALSA. A disposable traveler left Brindlewick unarmed, explored the Watch, freed Vesper, chose the wing, recovered five finds, printed the three plates and returned to the valley. The game reopened the temporary profile and verified progress, 25 coins and 292 XP. The new journey has a different mix of rooms and actions from the 0.69 and 0.71 routes. These rates describe this build and journey.
+
+| Phase or part of play | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| All play | 11,422 | 18.140 | 18.904 | 36.139 | 47.286 | 54.26 |
+| Hearthvale | 3,419 | 18.146 | 19.242 | 36.272 | 47.286 | 52.65 |
+| Citadel rooms | 1,694 | 18.138 | 18.332 | 22.852 | 45.302 | 54.65 |
+| Vault chambers | 5,906 | 18.139 | 18.271 | 19.094 | 34.406 | 55.08 |
+| Night Printer | 403 | 18.139 | 18.292 | 19.109 | 27.274 | 55.06 |
+| Menus | 734 | 18.142 | 18.964 | 36.161 | 37.428 | 54.14 |
+| Transitions | 276 | 18.208 | 45.304 | 50.409 | 51.451 | 43.00 |
+
+The separate first frame measured 54.571 ms, with 3.04 s to first presentation from startup. Peak RSS reached 44,848 KiB. Five transitions reached 50 ms. The largest save cost was 38.596 ms across 118 frames with saves. Room preparation reached 18.58 ms CPU and 3.10 ms upload. The added room detail stayed within six draw calls per gameplay frame inside the Watch rooms, Vault and workshop. The most expensive outdoor frames, transition latency and card writes still merit attention.
+
+The host kept a verified private copy of all six active profile files. Both display proofs passed (28 plates, eight silhouettes, eight studies, 20 prints, both fox drawings, key and four lamps). Verified all 71 packaged files before promotion, retained the previous executable and a matching save snapshot under `.pre-072`, and checked both manifests after installation. All six originals still matched both copies after the installed proof. Launcher, menu and unrelated game fingerprints matched. Removed temporary files, synced, checked for the idle launcher and disconnected. This was a supervised replay. Human impressions and a physical run of the Underfair float remain separate checks.

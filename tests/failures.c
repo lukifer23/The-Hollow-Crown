@@ -399,6 +399,55 @@ int main(int argc, char **argv) {
         assert(load(1, &disk) > 0 && !disk.printer && !disk.listener && disk.gold == 1);
     }
     puts("PASS shutter, press, slides, late picture and favorite through storage faults");
+    Game take = {0};
+    take.p = printed;
+    take.p.area = EMBER_RISE;
+    take.p.x = -5.41f;
+    take.p.z = -14.91f;
+    take.p.glass = 99;
+    take.p.gold = 9998;
+    assert(valid(&take.p) && nearest(&take) == CHIMNEY_SHELF && writeSave(2, &take.p));
+    for (int stage = 0; stage < 3; stage++) {
+        Save old = take.p;
+        take.save = 0;
+        interact(&take, CHIMNEY_SHELF);
+        assert(take.save && take.p.glass == 99 && take.p.gold == (stage == 2 ? 9993 : 9999));
+        assert(take.p.recovered[FIND_SOOT] == (stage == 0 ? 16 : stage == 1 ? 17 : 65));
+        assert(findEmpty(&take.p, CHIMNEY_SHELF) == (stage == 2));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &take.p) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.recovered[FIND_SOOT] == old.recovered[FIND_SOOT] &&
+                   disk.glass == old.glass && disk.gold == old.gold);
+        }
+        assert(writeSave(2, &take.p) && load(2, &disk) > 0 &&
+               disk.recovered[FIND_SOOT] == take.p.recovered[FIND_SOOT] &&
+               disk.glass == take.p.glass && disk.gold == take.p.gold);
+        take.p = disk;
+        take.save = 0;
+        interact(&take, CHIMNEY_SHELF);
+        assert(!take.save && take.p.glass == disk.glass && take.p.gold == disk.gold);
+        if (!stage)
+            take.p.glass--;
+        if (stage == 1)
+            take.p.gold -= 9;
+        assert(writeSave(2, &take.p));
+    }
+    assert(load(1, &disk) > 0 && !disk.recovered[FIND_SOOT] && disk.gold == 1);
+    take.p.recovered[FIND_SOOT] = 66;
+    assert(!valid(&take.p));
+    take.p.recovered[FIND_SOOT] = 80;
+    assert(!valid(&take.p));
+    take.p = printed;
+    take.p.area = HOURWELL;
+    take.p.gold = 5;
+    take.p.keeper = (take.p.keeper & ~COURT_SIGNAL) | SOUND_HORN;
+    interact(&take, FERRY_PURSE);
+    assert(strstr(take.msg, "horn") && take.p.gold == 17 && findEmpty(&take.p, FERRY_PURSE));
+    assert(writeSave(2, &take.p) && load(2, &disk) > 0 && disk.gold == 17 &&
+           findEmpty(&disk, FERRY_PURSE));
+    puts("PASS partial soot drawer, full pack, purse, second word, horn and isolated retries");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

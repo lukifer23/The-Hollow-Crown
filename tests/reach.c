@@ -46,6 +46,9 @@ static void floodLayout(int area, int startZ, int chair) {
             SAW_HERON | FREE_WINGS | HEARD_BARLEY | HEARD_THRONE | HEARD_BOTH | RAISED_WING;
         g.p.printer = SAW_NURSERY | BORROWED_GLASS;
     }
+    g.p.watch |= MOULD_FREE | WATCH_GLASS;
+    g.p.skyworks |= SAW_RISE | CATS_EYE;
+    g.p.amber |= FAIR_SPAN;
     bool reached[SITES] = {0};
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {

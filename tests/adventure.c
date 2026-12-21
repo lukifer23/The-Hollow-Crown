@@ -621,7 +621,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "notices"))
         noticesWalk();
     else if (!strcmp(argv[2], "basket")) {
-        westFirst();
+        westFirst(false);
         assert((g.p.dispatch & FIRST_BARGE) && (g.p.dispatch & LATE_HOBB));
         basketWalk();
     } else if (!strcmp(argv[2], "old_trader"))
@@ -633,7 +633,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "merchant"))
         merchantWalk();
     else if (!strcmp(argv[2], "barge"))
-        westFirst();
+        westFirst(true);
     else if (!strcmp(argv[2], "amber"))
         amberWalk(false);
     else if (!strcmp(argv[2], "nightprint"))

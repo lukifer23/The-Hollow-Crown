@@ -72,8 +72,11 @@ static void hallShell(int a) {
     // Vaulted dark ceiling, crossing ribs and a brass horizon.
     for (int j = -1; j <= 1; j += 2) {
         float x = w * j, z = d * j;
-        box3(x + j * .18f, -.12f, 0, .18f, top + .25f, d + .15f, high);
-        box3(0, -.12f, z + j * .18f, w, top + .25f, .18f, shade(high, 1.1f));
+        if (a == NIGHT_ROOM) {
+            box3(x + j * .18f, -.12f, 0, .18f, top + .25f, d + .15f, high);
+            box3(0, -.12f, z + j * .18f, w, top + .25f, .18f, shade(high, 1.1f));
+        } else
+            vaultWall(a, j, w, d, top, high);
         quad((V){x, top, -d}, (V){x, top, d}, (V){0, top + 3, d}, (V){0, top + 3, -d}, 0x161934);
         tri((V){-w, top, z}, (V){w, top, z}, (V){0, top + 3, z}, BASALT);
         for (int i = 0; i < 3; i++) {

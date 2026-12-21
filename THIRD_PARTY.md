@@ -72,3 +72,5 @@ Brass, the salt lamps and the tea conversation are original work for 0.58. The f
 * The white stag mesh, crown of leaves, moth roosts, legend plate, Mosscloak stitching, Blackroot voice, wooden taps and double oven squeak are original 0.71 work. They use the project's rig builder, drawn paths and synthesized sounds.
 
 The Night Printer, lantern, five constellation drawings, register puzzle, new room geometry and dialogue are original to The Hollow Crown. The pictures use code-defined line work. The images in `docs/shots/night` come from the game’s controller recordings.
+
+The Watch textiles, furnace tools, engraved windows, bellows, reed pipes, grates, Underfair stock, new finds and clasp details in 0.72 are original geometry and vertex colors. They use the game's existing shaders and sound cues.

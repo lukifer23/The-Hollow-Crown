@@ -104,7 +104,23 @@ void skyDoor(int id, bool inner) {
     way((Face){{x, surface(s->area, x, z), z}, side}, s->color, false, inner);
 }
 void skySlot(int side, float x, float y, float z, Color light) {
-    lancet((Face){{x, y, z}, side}, .86f, 3.78f, light);
+    // At the far end of a 36 m hall the D16 buffer merges the thin
+    // overlapping panes used in the smaller buildings. Give the Vault
+    // its own deeper reveals and recess the leading into the glass.
+    Face f = {{x, y, z}, side};
+    arch(f, 1.18f, .27f, 3.78f, 1.548f, .086f, 0x302843);
+    arch(f, 1.06f, .46f, 3.56f, 1.368f, .173f, 0xa77354);
+    arch(f, .98f, .51f, 3.52f, 1.299f, .257f, 0x28203f);
+    arch(f, .86f, .64f, 3.41f, 1.195f, .346f, light);
+    for (int k = -1; k <= 1; k += 2) {
+        Face pane = {on(f, k * .421f, .52f, .346f), side};
+        arch(pane, .321f, .12f, 2.457f, .679f, .084f, shade(light, .69f));
+        arch(pane, .249f, .12f, 2.306f, .559f, .167f, light == FROST ? 0xe4fff1 : PEARL);
+    }
+    band(f, 0, .63f, .511f, .041f, 3.47f, .094f, FLINT);
+    band(f, 0, 1.514f, .548f, .86f, .079f, .053f, ASH);
+    band(f, 0, .4f, .291f, 1.17f, .17f, .306f, 0xc98f69);
+    hoop(f, 0, 4.193f, .47f, .378f, .09f, 12, ASH);
 }
 static void keepWalls(int a) {
     Place room = places[a];

@@ -40,6 +40,8 @@ int nearest(Game *g) {
             (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
             continue;
+        if (isSalvage(i) && (!findReady(&p, i) || findEmpty(&p, i)))
+            continue;
         const Forage *f = sourceAt(i);
         if (f && (p.harvest & f->bit))
             continue;
@@ -120,6 +122,10 @@ void interact(Game *g, int i) {
     Save *p = &g->p;
     if (i >= GILT_KID && i <= HIGH_CALL) {
         sailSite(g, i);
+        return;
+    }
+    if (isSalvage(i)) {
+        openFind(g, i);
         return;
     }
     const char *line = sites[i].line;

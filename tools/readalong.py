@@ -118,7 +118,7 @@ RESTS["nightprint"] = {
     **RESTS["vesper"], "newShutter": 4, "nightPlan": 3, "littleBoots": 6, "borrowGlass": 6,
     "glassKettle": 4, "missedMarks": 4, "twoBoots": 3, "kettleCaption": 5, "looseWings": 4,
     "aLetterForMe": 3, "threeStamps": 5, "lostFish": 3, "brassRings": 3, "silverFish": 3,
-    "cartSupper": 5, "pocketLantern": 6
+    "cartSupper": 5, "pocketLantern": 6, "lastWage": 4, "kiteStrap": 6, "wingFare": 5
 }
 
 RESTS["amber"] = {
