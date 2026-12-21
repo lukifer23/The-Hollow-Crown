@@ -1725,3 +1725,9 @@ Frame intervals, time to first frame and peak save in ms. The initial frame is s
 | lamps transition | 25 | 31.540 | 36.403 | 41.767 | 41.767 |  | | |
 
 The road trip reached 43,816 submitted triangles, 57 calls and 30 terrain cells. Its highest single-frame cell preparation and upload times were 2.32 and 1.77 ms. No physical cart timing yet.
+
+### 0.68.1 · Storage and power
+
+21 December · 889 PASS lines in `./build.sh test`, including sanitizer, real command routes, migration and injected storage errors. The no-culling comparison passed on the 16 visibility routes. Standalone ARM package and all 338 QEMU records passed. Desktop linker wrappers supplied read-only, full, short write, denied rename, write-time remount, file and directory sync failures. Verified that the previous bank loaded, failure stayed visible, and retry worked. Checked a 15% title warning, 5% play warning, read-only title and failed save in Pause at 640×480 using simulated SDL charge and storage reports. See the [captures](TRAVELERS_GUIDE.md#before-you-put-the-game-away). Physical power thresholds remain untested.
+
+Separately, the original handheld had an unclean shutdown flag with three unused clusters. A read-only pass found no truncated files. Backed up six banks including settings, checked each with the reader, preserved the unclaimed data privately and rehearsed recovery on a sparse copy. The offline device check after reclaiming the three clusters passed, the volume returned writable and the original games’ data, running home and 0.67 installation matched. The children's profiles stayed byte-identical.

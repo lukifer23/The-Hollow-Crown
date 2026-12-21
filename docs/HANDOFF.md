@@ -1,10 +1,12 @@
-# The Age of Shadows · 0.68 · Wake Me at the Barley
+# The Age of Shadows · 0.68.1 · Wake Me at the Barley
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.67](VALIDATION.md#physical-067) and a second has the 0.30 build at 21f473b. The third has [0.68](VALIDATION.md#physical-068), with its 0.63 app and save backup under `.pre-068`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.66 game and verified data snapshot carry the suffix `.pre-067`. Preserve the older `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.68.1 adds [storage and battery warnings](TRAVELERS_GUIDE.md#before-you-put-the-game-away). Full Linux suite, visibility, QEMU and package passed. Original Tekko still on 0.67 for the next Vault build. The third handheld has 0.68. Never run injected storage faults on a handheld.
 
 0.68 [Wake Me at the Barley](TRAVELERS_GUIDE.md#wake-me-at-the-barley) follows the actual supply road for 488 m in two legs. The shortcut needs Vico, the shelf gift also needs six clean bends. No fee or equipment gate. The ordinary controller route `barley` starts at the board. `odyssey` finishes all 29 and plays the box after a reload.
 

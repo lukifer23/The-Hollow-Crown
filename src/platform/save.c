@@ -5,8 +5,69 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/file.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 static int dir = -1;
+static CardIssue issue;
+static CardIssue fileProblem(int e) {
+    switch (e) {
+    case EROFS:
+        return CARD_READ_ONLY;
+    case ENOSPC:
+    case EDQUOT:
+        return CARD_FULL;
+    case EACCES:
+    case EPERM:
+        return CARD_DENIED;
+    default:
+        return CARD_IO;
+    }
+}
+// This check is advisory. The filesystem may change between a clean
+// check and a rename. Test the result of every write as well.
+CardIssue cardCheck(void) {
+    struct statvfs v;
+    if (dir < 0)
+        return CARD_IO;
+    if (fstatvfs(dir, &v))
+        return fileProblem(errno);
+    if (v.f_flag & ST_RDONLY)
+        return CARD_READ_ONLY;
+    if (!v.f_bavail && v.f_blocks)
+        return CARD_FULL;
+    return CARD_OK;
+}
+CardIssue lastWriteIssue(void) {
+    return issue;
+}
+const char *cardReason(CardIssue cause) {
+    switch (cause) {
+    case CARD_READ_ONLY:
+        return "Storage is read-only";
+    case CARD_FULL:
+        return "Storage is full";
+    case CARD_DENIED:
+        return "Save folder is locked";
+    case CARD_PROTECTED:
+        return "Save file protected";
+    case CARD_STATE:
+        return "Check the traveler";
+    case CARD_IO:
+        return "Storage check failed";
+    default:
+        return "";
+    }
+}
+static int failed(CardIssue why) {
+    issue = why;
+    return -1;
+}
+static int diskFailure(int error) {
+    // A FAT error may force a read-only remount during the operation.
+    // Prefer that more useful fact to an undifferentiated I/O error.
+    CardIssue state = cardCheck();
+    return failed(state == CARD_OK ? fileProblem(error) : state);
+}
 bool storage(const char *path) {
     if (dir >= 0)
         close(dir);
@@ -585,12 +646,21 @@ static int decode(Record *r, int slot, Buf *b, int n) {
 static int readOne(Record *r, int slot, int bank) {
     snprintf(r->name, sizeof r->name, "dawn-%d-%d.save", slot, bank);
     int fd = openat(dir, r->name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
-    if (fd < 0)
-        return errno == ENOENT ? 0 : -2;
+    if (fd < 0) {
+        if (errno == ENOENT)
+            return 0;
+        issue = fileProblem(errno);
+        return -2;
+    }
     Buf b = {0};
     int n = 0;
     struct stat st;
-    if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+    if (fstat(fd, &st)) {
+        issue = fileProblem(errno);
+        close(fd);
+        return -2;
+    }
+    if (!S_ISREG(st.st_mode)) {
         close(fd);
         return -2;
     }
@@ -601,29 +671,33 @@ static int readOne(Record *r, int slot, int bank) {
         if (!k)
             break;
         if (k < 0) {
+            issue = fileProblem(errno);
             close(fd);
             return -2;
         }
         n += (int)k;
     }
-    if (close(fd))
+    if (close(fd)) {
+        issue = fileProblem(errno);
         return -2;
+    }
     return decode(r, slot, &b, n);
 }
 static int accessSlot(int slot, Record *val, bool putIt) {
+    issue = CARD_OK;
     if (dir < 0 || (unsigned)slot > 3)
-        return -1;
+        return failed(CARD_IO);
     Record a[2] = {0};
     for (int i = 0; i < 2; i++) {
         a[i].status = readOne(&a[i], slot, i);
         if (a[i].status == -2)
-            return -1;
+            return failed(issue ? issue : CARD_PROTECTED);
     }
     int best = a[1].status == 1 && (a[0].status != 1 || a[1].rev > a[0].rev);
     Record *good = a + best, *out = a + !best;
     bool exists = good->status == 1;
     if (!exists && (good->status || out->status))
-        return -1;
+        return failed(CARD_PROTECTED);
     if (!putIt) {
         *val = *good;
         return !exists           ? SLOT_EMPTY
@@ -632,7 +706,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                                  : SLOT_READY;
     }
     if (good->rev == UINT32_MAX)
-        return -1;
+        return failed(CARD_PROTECTED);
     Buf b = {0};
     put(&b, 0x4e574144);
     put(&b, FORMAT);
@@ -656,7 +730,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
 #undef WRITE
     } else {
         if (!valid(&val->p))
-            return -1;
+            return failed(CARD_STATE);
 #define WRITE(n, m) put(&b, val->p.n);
         FIELDS(WRITE)
 #undef WRITE
@@ -798,18 +872,21 @@ static int accessSlot(int slot, Record *val, bool putIt) {
     int length = b.i;
     b.i = 0;
     if (decode(&check, slot, &b, length) != 1 || check.moved)
-        return -1;
+        return failed(CARD_STATE);
     b.i = length;
     char tmp[64];
     snprintf(tmp, sizeof tmp, "%s.pending", out->name);
     if (unlinkat(dir, tmp, 0) && errno != ENOENT)
-        return -1;
+        return diskFailure(errno);
     int fd = openat(dir, tmp, O_WRONLY | O_CREAT | O_EXCL, 0600);
     if (fd < 0)
-        return -1;
-    bool ok = write(fd, b.data, b.i) == b.i && !fsync(fd);
-    if (close(fd) || !ok)
-        return -1;
+        return diskFailure(errno);
+    ssize_t written = write(fd, b.data, b.i);
+    int error = written < 0 ? errno : written != b.i ? EIO : fsync(fd) ? errno : 0;
+    if (close(fd) && !error)
+        error = errno;
+    if (error)
+        return diskFailure(error);
     if (out->status < 0) {
         char bad[64];
         int i;
@@ -819,11 +896,13 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             if (fstatat(dir, bad, &st, AT_SYMLINK_NOFOLLOW) && errno == ENOENT)
                 break;
         }
-        if (i == 100 || renameat(dir, out->name, dir, bad))
-            return -1;
+        if (i == 100)
+            return failed(CARD_PROTECTED);
+        if (renameat(dir, out->name, dir, bad))
+            return diskFailure(errno);
     }
     if (renameat(dir, tmp, dir, out->name) || fsync(dir))
-        return -1;
+        return diskFailure(errno);
     return 1;
 }
 int load(int slot, Save *p) {
@@ -837,7 +916,11 @@ int load(int slot, Save *p) {
 }
 bool writeSave(int slot, const Save *p) {
     Record r = {.p = *p};
-    return (unsigned)slot < 3 && accessSlot(slot, &r, true) > 0;
+    if ((unsigned)slot >= 3) {
+        issue = CARD_STATE;
+        return false;
+    }
+    return accessSlot(slot, &r, true) > 0;
 }
 bool options(Settings *s, bool putIt) {
     Record r = {.s = *s};

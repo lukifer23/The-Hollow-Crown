@@ -6,15 +6,32 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <fcntl.h>
 
-enum Failure { OK, FULL, SHORT, SYNC, DENIED } failure;
+enum Failure { OK, FULL, SHORT, SYNC, DENIED, READ_ONLY, REMOUNT, DIRECTORY_SYNC } failure;
+static int media;
+int __real_fstatvfs(int fd, struct statvfs *v);
+int __wrap_fstatvfs(int fd, struct statvfs *v) {
+    int rc = __real_fstatvfs(fd, v);
+    if (!rc) {
+        if (media == READ_ONLY || failure == REMOUNT)
+            v->f_flag |= ST_RDONLY;
+        if (media == FULL)
+            v->f_bavail = 0;
+    }
+    return rc;
+}
 
 ssize_t __real_write(int fd, const void *buf, size_t count);
 int __real_fsync(int fd);
 int __real_renameat(int olddir, const char *oldname, int newdir, const char *newname);
 
 ssize_t __wrap_write(int fd, const void *buf, size_t count) {
+    if (failure == READ_ONLY || failure == REMOUNT) {
+        errno = failure == REMOUNT ? EIO : EROFS;
+        return -1;
+    }
     if (failure == FULL) {
         errno = ENOSPC;
         return -1;
@@ -23,7 +40,8 @@ ssize_t __wrap_write(int fd, const void *buf, size_t count) {
 }
 
 int __wrap_fsync(int fd) {
-    if (failure == SYNC) {
+    struct stat st;
+    if (failure == SYNC || (failure == DIRECTORY_SYNC && !fstat(fd, &st) && S_ISDIR(st.st_mode))) {
         errno = EIO;
         return -1;
     }
@@ -53,6 +71,16 @@ int main(int argc, char **argv) {
     world();
     Game g;
     init(&g);
+    for (int i = 0; i < 2; i++) {
+        media = i ? READ_ONLY : FULL;
+        init(&g);
+        assert(g.page == TITLE && g.card == (i ? CARD_READ_ONLY : CARD_FULL));
+        step(&g, (Cmd){.hit = A});
+        assert(g.page == TITLE && !g.save && !g.quit);
+    }
+    media = OK;
+    step(&g, (Cmd){.hit = A});
+    assert(g.page == CREATE && !g.card);
     g.page = PLAY;
     g.p.gold = 10;
     assert(writeSave(0, &g.p));
@@ -77,18 +105,28 @@ int main(int argc, char **argv) {
     g.p.tracked = Q_SHADOW;
     assert(valid(&g.p));
     Save disk;
-    for (int i = FULL; i <= DENIED; i++) {
+    const CardIssue expected[] = {CARD_OK,     CARD_FULL,      CARD_IO,       CARD_IO,
+                                  CARD_DENIED, CARD_READ_ONLY, CARD_READ_ONLY};
+    for (int i = FULL; i <= REMOUNT; i++) {
         failure = i;
         g.save = 2;
         finishSave(&g);
         assert(g.page == PAUSE && g.notice && strstr(g.msg, "failed"));
         assert(!g.storyTimer && !(g.finishedStories & (1u << Q_LAMP)));
+        assert(g.card == expected[i] && g.row == 2 && !g.saved &&
+               strstr(g.msg, cardReason(g.card)));
+        for (int wait = 0; wait < 190; wait++)
+            step(&g, (Cmd){0});
+        assert(g.page == PAUSE && g.card == expected[i] && !g.saved);
         failure = OK;
         assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15 && !metBefore(&disk,PIP));
         assert(!disk.watch && !disk.leads && !disk.flagsOnMap[0].set && disk.area == FIELD);
         assert(!disk.room.read && !disk.room.item[BEE_CANDLE] && !disk.room.item[READING_CHAIR]);
     }
-    assert(writeSave(0, &g.p));
+    step(&g, (Cmd){.hit = A});
+    assert(g.save == 3);
+    finishSave(&g);
+    assert(g.page == PAUSE && !g.card && g.saved);
     assert(load(0, &disk) == 1 && disk.gold == 20 && metBefore(&disk,PIP));
     assert(disk.leads == g.p.leads && disk.flagsOnMap[0].set && !disk.sail && !disk.line);
     assert(disk.watch == (WATCH_GLASS | PRESS_OPEN) && disk.area == SCRIPTORIUM &&
@@ -97,7 +135,7 @@ int main(int argc, char **argv) {
            disk.room.item[READING_CHAIR] == BAY_LAST);
     // Newer schema in one bank prevents writing even over a good peer.
     flip("dawn-0-1.save", 5);
-    assert(load(0, &disk) < 0 && !writeSave(0, &g.p));
+    assert(load(0, &disk) < 0 && !writeSave(0, &g.p) && lastWriteIssue() == CARD_PROTECTED);
     flip("dawn-0-1.save", 5);
     // A damaged checksum leaves an older, valid revision.
     struct stat st;
@@ -115,6 +153,18 @@ int main(int argc, char **argv) {
     for (int slot = 1; slot <= 2; slot++)
         assert(load(slot, &disk) == 1 && disk.gold == slot && metBefore(&disk, PIP) &&
                disk.watch == (slot == 1 ? (WATCH_GLASS | PRESS_OPEN) : WATCH_RECORDS));
+    failure = DIRECTORY_SYNC;
+    g.save = 2;
+    finishSave(&g);
+    assert(g.page == PAUSE && !g.saved && g.card == CARD_IO);
+    failure = OK;
+    g.save = 2;
+    finishSave(&g);
+    assert(g.page == TITLE && g.card == CARD_OK && load(0, &disk) > 0 && disk.gold == g.p.gold);
+    disk.hp = 0;
+    assert(!writeSave(0, &disk) && lastWriteIssue() == CARD_STATE);
+    puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
+         "data, late retry");
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");
 }

@@ -68,6 +68,7 @@ void resume(Game *g, Save p) {
     updateCamera(g, true);
 }
 void refreshSlots(Game *g) {
+    g->card = cardCheck();
     for (int i = 0; i < 3; i++) {
         Save p = {0};
         g->slotState[i] = load(i, &p);
@@ -96,6 +97,7 @@ void finishSave(Game *g) {
     g->save = 0;
     Save snapshot = safeProfile(g);
     if (writeSave(g->slot, &snapshot)) {
+        g->card = CARD_OK;
         unsigned done = finishedStories(&snapshot);
         unsigned earned = done & ~g->finishedStories;
         g->finishedStories = done;
@@ -122,7 +124,11 @@ void finishSave(Game *g) {
         }
     } else {
         g->saved = 0;
-        note(g, "Save failed! Check storage.");
+        g->card = lastWriteIssue();
+        if (g->card == CARD_OK)
+            g->card = CARD_IO;
+        snprintf(g->msg, sizeof g->msg, "Save failed! %s", cardReason(g->card));
+        g->notice = 145;
         g->page = PAUSE;
         g->row = 2;
     }
@@ -419,6 +425,11 @@ static void menu(Game *g, Cmd c) {
             g->quit = 1;
             break;
         }
+        // A readable profile on a read-only card looks perfectly healthy.
+        // Recheck each time so no one can start an unsavable session.
+        g->card = cardCheck();
+        if (g->card != CARD_OK)
+            break;
         g->slot = g->row;
         Save s;
         int r = load(g->slot, &s);

@@ -57,6 +57,11 @@ static void title(Game *g) {
     if (g->page == TITLE)
         panel(146, 251, 348, 171);
     if (g->page == TITLE) {
+        if (g->card) {
+            panel(61, 165, 518, 82);
+            label(-320, 173, 0, GOLD, "%s", cardReason(g->card));
+            label(-320, 204, 0, CREAM, "A  Check again     Choose Exit game to leave");
+        }
         for (int i = 0; i < 3; i++) {
             int r = g->slotState[i];
             char b[80];
@@ -653,6 +658,13 @@ void hud(Game *g) {
             label(533, 444, 0, TEAL, "A  OK");
         break;
     case PAUSE: {
+        if (g->card) {
+            panel(27, 7, 586, 70);
+            label(-320, 13, 0, GOLD, "Save failed! %s", cardReason(g->card));
+            label(-320, 42, 0, CREAM, "%s",
+                  g->card == CARD_READ_ONLY ? "Plug in. Ask for help before you quit."
+                                            : "Keep power on. Try Save now.");
+        }
         panel(131, 78, 378, 360);
         label(-320, 395, 0, TEAL, "X   Quest list     Y   Story so far");
         label(-320, 96, 1, GOLD, "%s", places[p.area].name);
@@ -774,7 +786,21 @@ void hud(Game *g) {
     }
     if (g->page == PLAY && g->wind.carry)
         herdPanel(g);
-    if (g->notice &&
+    if (g->lowPower && !g->card && !g->notice && (g->page == PAUSE || g->page == TITLE)) {
+        int y = g->page == PAUSE ? 19 : 181;
+        panel(96, y, 448, 46);
+        label(-320, y + 11, 0, GOLD, "Battery %d%%    %s", g->battery,
+              g->page == TITLE ? "Plug in before you play" : "Plug in and save now");
+    }
+    if (g->card && g->page == PLAY && !g->notice) {
+        rect(196, 108, 248, 35, INK, 218);
+        label(-320, 113, 0, GOLD, "Unsaved     /     Start");
+    } else if (g->lowPower && g->page == PLAY && !g->notice && !g->wild.progress) {
+        rect(432, 102, 195, 33, INK, 227);
+        label(-529, 106, 0, GOLD, "%s   %d%%", g->battery <= 5 ? "Plug in now" : "Low battery",
+              g->battery);
+    }
+    if (g->notice && !(g->page == PAUSE && g->card) &&
         ((g->page == PLAY && !g->wild.progress) || g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
         if (g->page == PLAY && (p.area == TRAINING || g->fight.conflict || drawing(g) ||

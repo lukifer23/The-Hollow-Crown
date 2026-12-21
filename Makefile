@@ -195,7 +195,7 @@ build/adventure: $(native_test)
 build/sanitize: $(san_test)
 	$(CC) $(SAN) $^ -lm -o $@
 build/failures: $(call native,$(CORE) tests/failures.c)
-	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat -o $@
+	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
 build/pad: $(call native,$(CORE) src/platform/input.c tests/pad.c)
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
 build/poses: $(filter-out build/san/src/platform/main.o,$(san_game)) build/san/tests/poses.o build/san/tests/footwork.o build/san/tests/mesh.o

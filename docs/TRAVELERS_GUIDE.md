@@ -1,5 +1,15 @@
 # A traveler's guide to Avarra
 
+## Before you put the game away
+
+Press **Start → Save now**. Look for **Saved**. When you’re done, use **Save and return to title**, then **Exit game**. Choose the power icon at the launcher and confirm. A dark display can still be using the battery.
+
+| Plug in now | If saving fails |
+|---|---|
+| ![A low battery during a walk to the bell](shots/powerWarning.jpg) | ![A storage warning with Save now selected](shots/saveWarning.jpg) |
+
+Starting in 0.68.1 the handheld warns at 15% and again at 5% if it can read the charge. Keep playing while plugged in. If saving fails, **keep the power on**. Choose **Save now** to try again. If you see **Storage is read-only**, ask for help. [Repair notes for a grown-up](TEKKO.md#if-the-battery-runs-out).
+
 ## The bell board
 
 Look for papers pinned at eye level on the **east face of the bell** in Brindlewick. Walk up to them and press **A**. For the musical chimes, walk round to the south side.

@@ -211,6 +211,15 @@ int main(int argc, char **argv) {
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
     int tick = 0, result = 0;
+    // SDL2 reads the system battery on GA36. Keep power state outside
+    // the simulation and ignore unknown capacity and charging devices.
+#ifdef TEKKO
+    bool monitorPower = true;
+#else
+    bool monitorPower = pace > 0 && !bench;
+#endif
+    double powerDue = 0;
+    int battery = -1;
     for (int i = 0; !g.quit; i++) {
         double begin = now(), dt = (begin - prev) / 1000;
         prev = begin;
@@ -230,6 +239,7 @@ int main(int argc, char **argv) {
                     (ev.type == SDL_WINDOWEVENT &&
                      ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)) {
                     paused = false;
+                    powerDue = 0;
                     resetInput();
                     audioPause(false);
                 }
@@ -287,6 +297,13 @@ int main(int argc, char **argv) {
         }
         if (result)
             break;
+        if (monitorPower && begin >= powerDue) {
+            if (SDL_GetPowerInfo(NULL, &battery) != SDL_POWERSTATE_ON_BATTERY)
+                battery = -1;
+            powerDue = begin + 20000;
+        }
+        g.lowPower = battery >= 0 && battery <= 15;
+        g.battery = battery;
         double t1 = now();
         if (!frame(&g)) {
             fprintf(stderr, "Unable to load scenery for %s\n", places[g.p.area].name);

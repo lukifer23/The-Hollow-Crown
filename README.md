@@ -84,6 +84,8 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ### Wake Me at the Barley
 
+**Preview 0.68.1.** If the battery is low, the game tells you when to plug in. If the card is full or read-only, it warns you before you choose a traveler. [Saving and shutting down](docs/TRAVELERS_GUIDE.md#before-you-put-the-game-away) includes the messages to look for.
+
 **Preview 0.68.** Vico has lost a tune on the road. There’s a red cart under the walls of the Last Watch. Climb in, hold the left brake on the first bend and listen. It’s a long way down.
 
 | At the first bend | A child’s sewing |
@@ -392,7 +394,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.68 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.68.1 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

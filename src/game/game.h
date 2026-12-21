@@ -378,6 +378,21 @@ enum {
     CART_LOW,
     SITES
 };
+// A failed commit is never a successful exit. No status belongs in the
+// profile whose write may have failed.
+typedef enum {
+    CARD_OK,
+    CARD_READ_ONLY,
+    CARD_FULL,
+    CARD_DENIED,
+    CARD_IO,
+    CARD_PROTECTED,
+    CARD_STATE
+} CardIssue;
+CardIssue cardCheck(void);
+CardIssue lastWriteIssue(void);
+const char *cardReason(CardIssue cause);
+
 typedef struct {
     int area;
     float x, z;
@@ -646,6 +661,9 @@ typedef struct {
     int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId,
         sound, notice, saved, tick, moving, save, quit;
     int slotState[3], slotLevel[3], slotArea[3];
+    CardIssue card;
+    bool lowPower;
+    int battery;
     char msg[160];
 } Game;
 
