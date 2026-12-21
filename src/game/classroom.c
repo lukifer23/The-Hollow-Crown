@@ -10,7 +10,7 @@ bool schoolValid(const Save *p) {
     _Static_assert(GLASS_BITS == 12, "profile tag 235");
     if ((unsigned)p->lark >= (1u << GLASS_BITS))
         return false;
-    if (p->tracked == Q_WINDOW && !schoolKnown(p))
+    if (p->tracked == Q_WINDOW && !hasLead(p, Q_WINDOW) && !schoolKnown(p))
         return false;
     if ((p->area == SCHOOLROOM || (p->lark & CHALK_MAP)) && !(p->placesRead & (1 << SHAREHOUSE)))
         return false;

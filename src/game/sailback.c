@@ -5,7 +5,7 @@ bool sailKnown(const Save *p) {
 }
 bool validWind(const Save *p) {
     unsigned bits = p->sail;
-    if ((bits & ~SKY_BITS) || (p->tracked == Q_WINGS && !sailKnown(p)))
+    if ((bits & ~SKY_BITS) || (p->tracked == Q_WINGS && !hasLead(p, Q_WINGS) && !sailKnown(p)))
         return false;
     if (bits & WING_CALL)
         return bits == SKY_BITS;

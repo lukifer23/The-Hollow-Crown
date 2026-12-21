@@ -67,17 +67,73 @@ void openContents(Game *g) {
         for (int k = 0; k < LIST_FILTERS; ++k)
             list->totals[k] += matches(list, k, story);
     }
+    list->missing = pendingStories(&g->p);
     filterList(g, id);
     g->page = CONTENTS;
     g->sound = RUSTLE;
 }
 
+void showLeads(Game *g) {
+    QuestList *list = &g->index;
+    list->prior = list->ids[list->cursor];
+    list->leads = true;
+    list->count = list->cursor = 0;
+    for (unsigned left = list->missing; left; left &= left - 1) {
+        int id = __builtin_ctz(left);
+        if (id == list->prior)
+            list->cursor = list->count;
+        list->ids[list->count++] = id;
+    }
+    g->sound = RUSTLE;
+}
+
+static void turnNotices(Game *g, unsigned h) {
+    QuestList *list = &g->index;
+    if ((h & B) && list->from == PLAY) {
+        g->page = PLAY;
+    } else if (h & (B | SPRINT | SHOT)) {
+        list->leads = false;
+        filterList(g, list->prior);
+        g->sound = RUSTLE;
+    } else if (list->count && (h & (UP | DOWN | L | R | LEFT | RIGHT))) {
+        int delta = (h & UP) ? -1 : (h & DOWN) ? 1 : (h & (L | LEFT)) ? -4 : 4;
+        int n = list->count;
+        if (n <= 4 && (delta == 4 || delta == -4))
+            delta /= 4;
+        list->cursor = (list->cursor + n + delta) % n;
+        g->sound = RUSTLE;
+    } else if (list->count && (h & (A | X))) {
+        int id = leadFirst(&g->p, list->ids[list->cursor]);
+        if (journalRow(&g->p, id) < 0) {
+            g->p.leads |= 1u << id;
+            g->save = 1;
+        }
+        g->page = BOOK;
+        g->bookTab = QUESTS;
+        g->row = id;
+        g->hint = g->notice = 0;
+        // "Map + follow" replaces even a custom waypoint. A read never does.
+        journalInput(g, (Cmd){.hit = X | (h & A)});
+        if (h & A)
+            showJourney(g);
+        g->sound = RUSTLE;
+    }
+}
+
 void browseContents(Game *g, Cmd c) {
     QuestList *list = &g->index;
     unsigned h = c.hit;
+    if (list->leads && !(h & (START | SELECT))) {
+        turnNotices(g, h);
+        return;
+    }
     if (h & (B | SHOT | START | SELECT)) {
         g->page = h & SELECT ? PLAY : list->from;
         g->row = list->focus;
+        return;
+    }
+    if (h & SPRINT) {
+        showLeads(g);
         return;
     }
     int id = list->ids[list->cursor];

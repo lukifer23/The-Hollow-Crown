@@ -23,6 +23,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [SHIELD_FORGE] = {"The Shield Forge", 6, 5, true},
                              [WATCH_MESS] = {"The Twelve Beds", 6.7f, 4.5f, true}};
 const Site sites[SITES] = {
+    [NOTICEBOARD] = {FIELD, -1.36f, 1, 0xffdc72, "Bell board   /   Quest leads", ""},
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
                 "crossed the north bridge."},

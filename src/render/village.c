@@ -225,6 +225,21 @@ static void belfry(void) {
         box3(x, 5.63f, z + 1.22f * j, 1.69, .36, .14, heartwood);
         box3(x + 1.22f * j, 5.63f, z, .14, .36, 1.69, heartwood);
     }
+    // Leave the south face free for the pipe console. The noticeboard
+    // looks east over the square, entirely within the bell footprint.
+    box3(x + 1.26f, .77f, z, .058f, 1.38f, 1.045f, heartwood);
+    box3(x + 1.286f, 2.11f, z, .116f, .11f, 1.108f, copper);
+    box3(x + 1.286f, .76f, z, .106f, .092f, 1.08f, oak);
+    Wall board = {x + 1.318f, 0, z, 1, 0, 1};
+    for (int i = 0; i < 5; ++i) {
+        float u = i < 3 ? (i - 1) * .602f : (i - 3.5f) * .674f;
+        float v = (i < 3 ? 1.52f : .946f) - .045f * (i & 1);
+        panelAt(board, u, v, .253f, .483f, .014f, i % 2 ? 0xe8bc70 : 0xffebb7);
+        panelAt(board, u - .047f, v + .112f, .132f, .026f, .036f, 0x804538);
+        panelAt(board, u, v + .201f, .175f, .026f, .036f, 0x804538);
+        panelAt(board, u, v + .285f, .175f, .035f, .036f, 0x804538);
+        panelAt(board, u, v + .389f, .041f, .087f, .036f, i % 2 ? 0x356879 : 0xc44933);
+    }
     // Dark interior visible from below, with no clapper.
     taper(x, 2.93f, z, 1.1f, 1.068f, .112f, 14, 0xc9772b);
     taper(x, 3.042f, z, 1.098f, .83f, .25f, 14, 0xffce56);

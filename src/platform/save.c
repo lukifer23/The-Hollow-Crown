@@ -67,6 +67,8 @@ static bool knownTailoring(Tailoring t) {
            (unsigned)t.streak < THREAD_DYES && (unsigned)t.sign < CLOAK_SIGNS;
 }
 bool valid(const Save *p) {
+    if (p->leads & ~availableLeads(p))
+        return false;
     if (!knownTailoring(p->stitching) || !knowsSign(p, p->stitching.sign))
         return false;
     if (!validFlags(p) || !validLayout(p) || !validPottery(p))
@@ -159,6 +161,7 @@ enum {
     PASS_RECORD = 0x30003, // 0x30002 is reserved by the future-data fixture
     FLAG_BASE = 0x40001,
     FLAG_ACTIVE = 0x40010,
+    LEAD_RECORD = 0x40011,
     NEW_SEAM = 0x50001,
     ROOM_BASE = 0x60000,
     ROOM_GAP = 0x60010, // reserved by the forward-reader fixture
@@ -197,8 +200,8 @@ enum {
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     // Seven story, two regional, one active flag, extra seam, book,
-    // sketch and tailoring. Furniture index zero means no object.
-    TAGGED = 7 + 2 + 1 + 1 + 1 + 1 + 1,
+    // sketch, tailoring and journal leads. Furniture index zero means no object.
+    TAGGED = 7 + 2 + 1 + 1 + 1 + 1 + 1 + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -380,6 +383,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.shore = value;
                 continue;
             }
+            if (tag == LEAD_RECORD) {
+                if ((value >> (QUEST_COUNT - 1)) > 1u)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.leads = value;
+                continue;
+            }
             if (tag == SHADOW_RECORD) {
                 if (value & ~WATCH_RECORDS)
                     return -2;
@@ -492,9 +503,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         // Preserve the earlier unknown quest fixture. The first supported
         // use of this ID has a permanent lead when the bank is written.
-        if ((p->tracked == Q_SHADOW || inCitadel(p->area)) && !p->watch)
+        if (((p->tracked == Q_SHADOW && !hasLead(p, Q_SHADOW)) || inCitadel(p->area)) && !p->watch)
             return -2;
-        if (p->tracked == Q_WINGS && !sailKnown(p))
+        if (p->tracked == Q_WINGS && !hasLead(p, Q_WINGS) && !sailKnown(p))
             return -2;
         if (hasCoast != coastRecord(p) || hasPass != passRecord(p))
             return -1;
@@ -656,6 +667,12 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.followFlag) {
             put(&b, FLAG_ACTIVE);
             put(&b, val->p.followFlag);
+        }
+        // Once the evidence exists it owns the story. Retire the lead on disk.
+        unsigned leads = activeLeads(&val->p);
+        if (leads) {
+            put(&b, LEAD_RECORD);
+            put(&b, leads);
         }
         unsigned extra =
             (val->p.nightTales >> 16) | (val->p.dawnTales >> 16) << 8 | (val->p.bySun >> 16) << 16;

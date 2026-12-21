@@ -1,0 +1,145 @@
+#include "pilot.h"
+
+void noticesWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    assert(g.page == PLAY && journalCount(&g.p) == Q_VANISHED);
+    go(-3, -2.36f);
+    assert(nearest(&g) == CHIMES);
+    go(.54f, -3.6f);
+    go(2.32f, 1);
+    pauseSteps(155);
+    look(-3, 1, -.15f);
+    mark("byBell");
+    go(1.3f, .12f);
+    look(-3, 1, .12f);
+    mark("frontBell");
+    go(-.07f, 1);
+    pauseSteps(36);
+    assert(nearest(&g) == NOTICEBOARD);
+    mark("pinnedNotes");
+    use(NOTICEBOARD);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == QUEST_COUNT - Q_VANISHED);
+    mark("firstNotes");
+    press(DOWN);
+    press(DOWN);
+    mark("boatFirst");
+    press(B);
+    assert(g.page == PLAY && !g.p.leads && g.p.tracked == Q_BELL);
+    use(NOTICEBOARD);
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_SHADOW);
+    mark("easternLead");
+    press(A);
+    assert(g.page == MAP && g.p.tracked == Q_SHADOW && goal(&g)->site == HALL_DOOR);
+    assert(g.desk.mode == JOURNEY_MAP && canTrace(&g) && g.desk.distance > 430);
+    mark("leadMap");
+    press(SPRINT);
+    assert(g.desk.mode == TRACE_PATH);
+    press(DOWN);
+    mark("goalZoom");
+    press(B);
+    assert(g.desk.mode == JOURNEY_MAP && g.p.tracked == Q_SHADOW);
+    press(B);
+    assert(g.page == BOOK && g.row == Q_SHADOW);
+    mark("copiedNote");
+    press(A);
+    assert(g.page == MAP && !g.desk.mode);
+    mark("leadLocal");
+    press(SPRINT);
+    assert(g.desk.mode == JOURNEY_MAP && g.p.tracked == Q_SHADOW);
+    press(X);
+    assert(!g.desk.mode && g.regionChart);
+    mark("leadRegional");
+    press(SPRINT);
+    assert(g.desk.mode == JOURNEY_MAP);
+    press(B);
+    assert(g.page == BOOK && g.row == Q_SHADOW);
+    press(Y);
+    mark("firstDirections");
+    press(B);
+    resumeTrip();
+    assert(g.p.leads == (1u << Q_SHADOW) && !g.p.watch && !g.p.passRead && !g.p.sail);
+    assert(recapCount(&g.p) == 1 && journalCount(&g.p) == Q_VANISHED + 1);
+    press(SELECT);
+    press(SHOT);
+    mark("trackedLead");
+    press(SPRINT);
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_WINGS);
+    mark("easternCry");
+    press(X);
+    assert(g.p.tracked == Q_WINGS && !g.p.watch && !g.p.sail);
+    resumeTrip();
+    seek(GILT_KID, "followNote");
+    use(GILT_KID);
+    assert(g.page == WIND_TALE && g.p.sail == HEARD_KID);
+    press(B);
+    resumeTrip();
+    assert(g.p.leads == (1u << Q_SHADOW) && g.p.tracked == Q_WINGS && goal(&g)->site == ROPE_DRUM);
+    press(SELECT);
+    mark("confirmedCry");
+    press(DOWN);
+    assert(g.row == Q_SHADOW);
+    press(X);
+    seek(HALL_DOOR, "arriveHall");
+    assert(nearest(&g) == HALL_DOOR);
+    press(A);
+    assert(g.page == TALK && g.p.area == GREAT_HALL);
+    press(A);
+    resumeTrip();
+    assert(!g.p.leads && g.p.watch == WATCH_GLASS && g.p.sail == HEARD_KID);
+    press(SELECT);
+    mark("confirmedHall");
+    press(SPRINT);
+    assert(g.index.count == QUEST_COUNT - Q_VANISHED - 2);
+    mark("afterCopy");
+    press(SELECT);
+    assert(g.page == PLAY && valid(&g.p) && !g.p.xp && !g.p.flags);
+    puts("PASS bell board, two copied leads across saves, needle to the kid and the hall, two real "
+         "discoveries");
+}
+
+void referralChecks(void) {
+    Game v = {0};
+    resume(&v, (Save){.hp = 100, .z = -27, .tea = 2});
+    const Save start = v.p;
+    for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
+        resume(&v, start);
+        v.pin = -1;
+        openContents(&v);
+        browseContents(&v, (Cmd){.hit = SPRINT});
+        assert(v.index.leads && v.index.count == QUEST_COUNT - Q_VANISHED);
+        for (int i = Q_VANISHED; i < id; ++i)
+            browseContents(&v, (Cmd){.hit = DOWN});
+        assert(v.index.ids[v.index.cursor] == id && leadText(id) && leadAction(&v.p, id));
+        assert(v.pin == -1 && !v.p.leads && v.p.tracked == start.tracked &&
+               v.p.clock == start.clock);
+        assert(!v.p.placesRead && !v.p.passRead && !v.p.works && !v.p.flags && !v.p.sail);
+        browseContents(&v, (Cmd){.hit = X});
+        int next = id == Q_FLEET ? Q_WORKS : id == Q_TABLE ? Q_SCORE : id;
+        assert(v.page == PLAY && v.p.tracked == next && !v.pin && valid(&v.p));
+        assert(journalRow(&v.p, next) >= 0 && !completed(&v.p, next));
+        assert(recapCount(&v.p) == 1 && !finishedStories(&v.p) && !v.p.placesRead);
+        Point pt;
+        assert(destination(&v, &pt) && isfinite(pt.x) && isfinite(pt.z));
+        if (next >= Q_VANISHED) {
+            assert(activeLeads(&v.p) == (1u << next));
+            assert(!strcmp(questStory(&v, next), leadText(next)));
+            v.p.leads = 0;
+            assert(!valid(&v.p));
+        }
+    }
+    Save bad = start;
+    bad.leads = 1;
+    assert(!valid(&bad));
+    bad.leads = 1u << Q_FLEET;
+    assert(!valid(&bad));
+    bad.leads = 1u << Q_TABLE;
+    assert(!valid(&bad));
+    bad.leads = availableLeads(&bad);
+    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 2);
+    puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
+         "boundaries");
+}

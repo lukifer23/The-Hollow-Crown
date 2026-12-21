@@ -123,7 +123,9 @@ typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
     int from, focus, filter, cursor, count;
     int totals[LIST_FILTERS], ids[QUEST_COUNT], metres[QUEST_COUNT];
-    unsigned complete;
+    unsigned complete, missing;
+    bool leads;
+    int prior;
 } QuestList;
 enum {
     UI = 1,
@@ -366,6 +368,7 @@ enum {
     TRIP_HAMMER,
     LAST_BOWL,
     TINY_BOOTS,
+    NOTICEBOARD,
     SITES
 };
 typedef struct {
@@ -541,7 +544,8 @@ enum {
     ERASE_FLAG,
     BELL_ROUTE,
     REPLACE_FLAG,
-    TRACE_PATH
+    TRACE_PATH,
+    JOURNEY_MAP
 };
 typedef struct {
     Point cursor, proposed;
@@ -643,6 +647,7 @@ Point flagPoint(const Save *p, int k);
 bool flagLanding(Point want, Point *landing);
 void previewTrail(const Game *g, GuidePath *trail, Point to);
 void atlasOpen(Game *g);
+bool showJourney(Game *g);
 void atlasInput(Game *g, Cmd c);
 bool canTrace(const Game *g);
 Point tracePoint(const Game *g, int stop);
@@ -742,6 +747,16 @@ enum { STORY_PRINTS = 15 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);
+// The first shelf is visible from the opening. Later pages can be pursued
+// as leads, without giving a character knowledge of their evidence.
+unsigned pendingStories(const Save *p);
+unsigned activeLeads(const Save *p);
+bool hasLead(const Save *p, int id);
+unsigned availableLeads(const Save *p);
+const char *leadText(int story);
+const char *leadAction(const Save *p, int id);
+int leadFirst(const Save *p, int story);
+void showLeads(Game *g);
 void openContents(Game *g);
 void browseContents(Game *g, Cmd c);
 int questMetres(const Game *g, int id);

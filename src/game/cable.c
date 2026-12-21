@@ -15,7 +15,7 @@ bool wireReady(const Save *p) {
 bool validCable(const Save *p) {
     unsigned v = p->line;
     if (!v)
-        return p->tracked != Q_CABLE;
+        return (p->tracked != Q_CABLE || hasLead(p, Q_CABLE));
     if ((v & ~WIRE_ALL) || !(v & WIRE_BOOK))
         return false;
     if ((v & WIRE_BRAKE) && !seenPlace(p, HIGH_WINCH))

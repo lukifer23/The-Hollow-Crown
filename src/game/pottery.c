@@ -8,7 +8,7 @@ bool potKnown(const Save *p) {
 bool validPottery(const Save *p) {
     unsigned b = p->borrowers;
     if (!b)
-        return p->tracked != Q_POTS || potKnown(p);
+        return (p->tracked != Q_POTS || hasLead(p, Q_POTS)) || potKnown(p);
     if ((b & ~POT_BITS) || !(b & POT_TRACK) || !seenPlace(p, HALF_HULL))
         return false;
     if (b == POT_TRACK)

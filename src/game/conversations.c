@@ -203,7 +203,7 @@ int tableSteps(const Save *p) {
 
 bool validConversations(const Save *p) {
     if ((unsigned)p->breakfast > TABLE_DOOR || (p->breakfast && !invitedInside(p)) ||
-        (p->tracked == Q_TABLE && !tableKnown(p)))
+        (p->tracked == Q_TABLE && !hasLead(p, Q_TABLE) && !tableKnown(p)))
         return false;
     for (int i = 0; i < CONTACTS; i++) {
         uint32_t bits = p->conversations[i];

@@ -331,6 +331,8 @@ const char *hintFor(const Game *g, int quest) {
 
 const char *questStory(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (activeLeads(p) & (1u << quest))
+        return leadText(quest);
     const Chapter *c = chapter(p, quest);
     if (quest == Q_SKY && p->area == SPINE && !(p->snow & RANG_GONG))
         return winterChapter(p)->story;
@@ -625,6 +627,11 @@ void journalInput(Game *g, Cmd c) {
         g->page = PLAY;
         return;
     }
+    if (g->page == BOOK && g->bookTab == QUESTS && (h & SPRINT) && !(h & B)) {
+        openContents(g);
+        showLeads(g);
+        return;
+    }
     if (g->page == BOOK && g->bookTab == QUESTS && (h & SHOT) && !(h & B)) {
         openContents(g);
         return;
@@ -635,6 +642,8 @@ void journalInput(Game *g, Cmd c) {
             atlasInput(g, c);
             return;
         }
+        if (!g->row && (h & SPRINT) && !(h & B) && showJourney(g))
+            return;
         if (g->p.area == FIELD && !g->peopleChart && (h & SHOT) && !(h & B)) {
             atlasOpen(g);
             return;

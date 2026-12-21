@@ -111,6 +111,8 @@ void walkToPass(void);
 void saltwalk(void);
 void followLane(const char *name, int from, int to);
 void watchWalk(void);
+void noticesWalk(void);
+void referralChecks(void);
 void refusalWalk(bool returning);
 void returnToHall(void);
 void refusalChecks(void);

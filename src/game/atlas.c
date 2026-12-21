@@ -96,6 +96,24 @@ static void preview(Game *g, Point target) {
     measureRoute(g);
 }
 
+// Frame the current destination even when it is beyond the village inset.
+// This is a map read. No personal flag is created or consumed.
+bool showJourney(Game *g) {
+    Point target;
+    if (g->p.area != FIELD || g->peopleChart || !destination(g, &target))
+        return false;
+    atlasOpen(g);
+    MapDesk *d = &g->desk;
+    d->mode = JOURNEY_MAP;
+    d->zoom = dist(target.x - g->p.x, target.z - g->p.z) < 164 ? 2 : 1;
+    d->proposed = target;
+    if (g->opt.guide || flagIndex(g) >= 0) {
+        d->trial = g->guide;
+        measureRoute(g);
+    }
+    return true;
+}
+
 // Inspect a trip without ever moving the cursor, placing a flag, changing
 // the tracked story or walking the player. Only known places can be named.
 bool canTrace(const Game *g) {
@@ -104,7 +122,8 @@ bool canTrace(const Game *g) {
         return d->moving < 0 && (g->opt.guide || flagIndex(g) >= 0) && g->guide.found &&
                g->guide.pin == g->pin;
     bool marked = d->mode == LIST_FLAGS && g->p.flagsOnMap[d->slot].set;
-    return (d->mode == SET_FLAG || d->mode == BELL_ROUTE || marked) && d->trial.found;
+    return (d->mode == SET_FLAG || d->mode == JOURNEY_MAP || d->mode == BELL_ROUTE || marked) &&
+           d->trial.found;
 }
 
 static void beginTrace(Game *g) {
@@ -251,6 +270,23 @@ void atlasInput(Game *g, Cmd c) {
     }
     if ((h & SPRINT) && !(h & B) && canTrace(g)) {
         beginTrace(g);
+        return;
+    }
+    if (d->mode == JOURNEY_MAP) {
+        if (h & B) {
+            d->mode = ATLAS_CLOSED;
+            g->page = BOOK;
+            g->row = p->tracked;
+        } else if (h & A) {
+            d->mode = ATLAS_CLOSED;
+            g->page = PLAY;
+        } else if (h & SHOT) {
+            atlasOpen(g);
+        } else if (h & X) {
+            d->mode = ATLAS_CLOSED;
+            g->regionChart = true;
+            g->chartPan = g->row = 0;
+        }
         return;
     }
     if (h & B) {

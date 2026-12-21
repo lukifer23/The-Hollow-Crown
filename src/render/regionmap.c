@@ -177,7 +177,7 @@ void regionMap(Game *g) {
                   sheets[dest]);
             paragraph(valleyName(to.x, to.z), 391, 160, 216, CREAM);
             label(391, 207, 0, MUTED, "%.0f m direct", dist(to.x - p->x, to.z - p->z));
-            paragraph("R2 then L for all Hearthvale.", 391, 240, 215, CREAM);
+            label(391, 248, 0, GOLD, "L2   Show route");
         } else {
             int last = paragraph(
                 sky ? "Gold wings mark both sailback perches. Press X, then Up once for the high "
@@ -191,8 +191,12 @@ void regionMap(Game *g) {
                               : "White marks you. Follow the gold dots. Use R2 to plan a trip or "
                                 "find the bell.",
                 391, 132, 215, CREAM);
-            if (last <= 282)
-                label(391, 284, 0, TEAL, "%.0f m from the bell", dist(p->x + 3, p->z - 1));
+            if (last <= 282) {
+                if (routed)
+                    label(391, 284, 0, GOLD, "L2    Show route");
+                else
+                    label(391, 284, 0, TEAL, "%.0f m from the bell", dist(p->x + 3, p->z - 1));
+            }
         }
     }
     label(391, 311, 0, GOLD, "R2    Waypoints");

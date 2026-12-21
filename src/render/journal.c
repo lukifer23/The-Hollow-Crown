@@ -64,7 +64,9 @@ static void quests(Game *g) {
         label(87, 193, 0, TEAL, "Quest complete");
     } else
         label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
-    label(470, 193, 0, MUTED, "R2 / C   List");
+    if (pendingStories(p))
+        label(401, 193, 0, GOLD, "L2  Leads");
+    label(506, 193, 0, MUTED, "R2  List");
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
     const char *rumor=done && nextQuest(p,g->row)<0 ? loosePage(p) : NULL;
     if (g->hint==2 && rumor) {
@@ -74,6 +76,10 @@ static void quests(Game *g) {
     } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (activeLeads(p) & (1u << g->row)) {
+        icon(53, 311, 28, I_BELL, GOLD);
+        label(91, 315, 0, GOLD, "Bell board lead      /      Y   Hint");
+        label(55, 361, 0, TEAL, "%s", leadAction(p, g->row));
     } else if (g->row == Q_BELL) {
         int f = p->flags;
         milestones((Entry[]){{"Gear", f & ARMED}, {"Tracks", f & PRINTS},
@@ -514,12 +520,12 @@ static void valleyMap(Game *g) {
         if (outside(p->area) && destination(g,&pt)) {
             if (p->area!=FIELD || dist(pt.x,pt.z-25)<61)
                 icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
-            else if (bottom < 230)
-                label(383, 229, 0, GOLD, "X   See goal");
+            if (p->area == FIELD && bottom < 230)
+                label(383, 229, 0, GOLD, "L2   Show route");
         }
     }
     if (p->area == FIELD) {
-        label(383, 260, 0, TEAL, "X   Whole valley");
+        label(383, 260, 0, TEAL, "X   Regions");
         label(383, 288, 0, TEAL, "Y   People");
         label(383, 316, 0, GOLD, "R2   Waypoints");
     }

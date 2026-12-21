@@ -920,3 +920,13 @@ assert pixels_in(halls["imperial"],(191,44,444,210),amber)>4105
 assert pixels_in(halls["smithSays"],(220,175,416,278),teal)>1200
 assert sum(ImageStat.Stat(ImageChops.difference(halls["smithFalls"],halls["smithSays"]).crop((240,0,402,220))).mean)>48
 print("PASS five stamped answers, one hammer stroke, two returning shadows and a small refusal")
+
+notes=capture(("firstNotes","easternLead","copiedNote","confirmedHall","leadMap","goalZoom"),
+              width=320,route="build/notices.txt",index="build/notices-points.txt",verify=True)
+for paper in ("firstNotes","easternLead"):
+    assert pixels_in(notes[paper],(47,232,595,324),lambda r,g,b:r>205 and g>190 and b>120)>32000
+    assert pixels_in(notes[paper],(47,232,595,324),lambda r,g,b:r<96 and g<82 and b<110)>900
+assert pixels_in(notes["leadMap"],(61,180,347,280),teal)>140
+assert pixels_in(notes["goalZoom"],(180,150,338,283),teal)>75
+assert ImageChops.difference(notes["copiedNote"],notes["confirmedHall"]).crop((45,226,591,390)).getbbox()
+print("PASS first two notices, path from the bell, endpoint trace and the new evidence page")

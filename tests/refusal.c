@@ -284,6 +284,17 @@ void returnToHall(void) {
     press(A);
     assert(g.page == PLAY && g.p.area == FIELD && g.p.xp == 43 && g.p.sail == SKY_BITS &&
            !g.p.watch && g.p.tracked == Q_WINGS && !g.p.flags && valid(&g.p));
+    // An older file does not gain the doors or the refusal just by
+    // opening the new board. Its existing whistle remains usable.
+    press(SELECT);
+    press(SPRINT);
+    assert(g.page == CONTENTS && g.index.leads && !(g.index.missing & (1u << Q_WINGS)));
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_SHADOW);
+    press(X);
+    resumeTrip();
+    assert(g.page == PLAY && g.p.tracked == Q_SHADOW && g.p.leads == (1u << Q_SHADOW) &&
+           !g.p.watch && g.p.sail == SKY_BITS && g.p.xp == 43);
     use(LOW_CALL);
     press(A);
     press(B);
@@ -294,7 +305,7 @@ void returnToHall(void) {
     readSite(SUN_DAIS, "consent", "firstOrder");
     resumeTrip();
     assert(g.p.area == GREAT_HALL && g.p.tracked == Q_SHADOW && g.p.sail == SKY_BITS &&
-           g.p.watch == (WATCH_GLASS | SAW_DAIS) && g.p.xp == 43 && valid(&g.p));
+           !g.p.leads && g.p.watch == (WATCH_GLASS | SAW_DAIS) && g.p.xp == 43 && valid(&g.p));
     puts("PASS 0.66 whistle, flight into pass, first order, save and continue inside hall");
 }
 void refusalChecks(void) {

@@ -3,7 +3,7 @@
 bool validWatch(const Save *p) {
     unsigned w = p->watch;
     if (!w)
-        return !inCitadel(p->area) && p->tracked != Q_SHADOW;
+        return !inCitadel(p->area) && (p->tracked != Q_SHADOW || hasLead(p, Q_SHADOW));
     if (w & ~WATCH_RECORDS || !(w & WATCH_GLASS))
         return false;
     if ((w & FIVE_STAMPS) && !(w & PRESS_OPEN))

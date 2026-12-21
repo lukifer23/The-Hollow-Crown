@@ -8,7 +8,7 @@ bool validTern(const Save *p) {
         return false;
     if ((unsigned)p->lamps > LAMPS_KEPT)
         return false;
-    if (!p->lamps && p->tracked == Q_TERN)
+    if (!p->lamps && p->tracked == Q_TERN && !hasLead(p, Q_TERN))
         return false;
     return p->lamps != LAMPS_KEPT || metBefore(p, BESS);
 }

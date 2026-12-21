@@ -3,7 +3,8 @@
 bool worksValid(const Save *p) {
     int w = p->works;
     if (!(w & UNDER_MILL))
-        return !w && !p->skiff && !inWorks(p->area) && p->tracked != Q_WORKS;
+        return !w && !p->skiff && !inWorks(p->area) &&
+               (p->tracked != Q_WORKS || hasLead(p, Q_WORKS));
     if (!(p->placesRead & ((1 << SPLIT_MILL) | (1 << FOUNTAIN_HEAD))) || !legalLock(p->skiff))
         return false;
     if ((w & RAIN_RUNNING) && !(w & DRIFT_LIFTED))

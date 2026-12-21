@@ -11,7 +11,7 @@ bool garlandKnown(const Save *p) {
 bool garlandValid(const Save *p) {
     _Static_assert(SOUTH_FRACTION == 16384 && FULL_WREATH == 4095 && FAMILY_RING == 7,
                    "Keep the bounds of tags 236..238 in sync");
-    if (p->tracked == Q_GARLAND && !garlandKnown(p))
+    if (p->tracked == Q_GARLAND && !hasLead(p, Q_GARLAND) && !garlandKnown(p))
         return false;
     if (p->garland > HONEY_REST && !(p->placesRead & (1 << BEELINE)))
         return false;

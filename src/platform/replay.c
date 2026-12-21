@@ -91,6 +91,10 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area==FIELD && s.lamps==LAMPS_KEPT && s.xp==28 && s.teaSet==CUP_SUN && s.lamps==p->lamps &&
                !s.flags && !s.line && s.tracked==Q_TERN && (s.bySun>>16)==3 &&
                (s.nightTales>>16)==3 && (s.dawnTales>>16)==3 && metBefore(&s,KIT) && valid(p);
+    if (!strcmp(name, "notices"))
+        return s.area == GREAT_HALL && !s.flags && !s.weapon && !s.xp && s.sail == HEARD_KID &&
+               s.watch == WATCH_GLASS && s.tracked == Q_SHADOW && !s.leads && !activeLeads(p) &&
+               journalCount(&s) == Q_VANISHED + 2 && valid(p);
     if (!strcmp(name, "refusal"))
         return s.area == FIELD && !s.flags && !s.weapon && s.xp == 60 && s.watch == WATCH_RECORDS &&
                p->watch == s.watch && s.tracked == Q_SHADOW;

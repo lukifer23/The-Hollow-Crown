@@ -344,6 +344,7 @@ void twoRivers(void);
 void reachChecks(void);
 static void unit(void) {
     windChecks();
+    referralChecks();
     refusalChecks();
     walkingChecks();
     mapSurvey(false);
@@ -586,6 +587,8 @@ int main(int argc, char **argv) {
         returnPass();
     else if (!strcmp(argv[2], "old_sail"))
         returnToHall();
+    else if (!strcmp(argv[2], "notices"))
+        noticesWalk();
     else if (!strcmp(argv[2], "refusal"))
         refusalWalk(false);
     else if (!strcmp(argv[2], "sail"))

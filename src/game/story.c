@@ -131,6 +131,11 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i == NOTICEBOARD) {
+        openContents(g);
+        showLeads(g);
+        return;
+    }
     if (i >= HALL_DOOR && i <= TINY_BOOTS) {
         line = watchDoor(g, i);
         if (!line)

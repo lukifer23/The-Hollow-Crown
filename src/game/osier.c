@@ -39,58 +39,72 @@ static int riverShelf(const Save *p) {
     if (p->works & UNDER_MILL) return Q_WORKS + 1;
     return roadKnown(p) ? Q_VANISHED + 1 : Q_VANISHED;
 }
+// A lead copied into a traveler's book is independent of evidence. The
+// world, recap, contacts and rewards only consult the original facts.
+_Static_assert(QUEST_COUNT <= 32 && Q_VANISHED > 0, "Add a second journal word before extending");
+#define FIRST_SHELF ((1u << Q_VANISHED) - 1u)
+#define BOOK_MASK ((1u << (QUEST_COUNT - 1)) * 2u - 1u)
+static unsigned discoveredPages(const Save *p) {
+    unsigned pages = (1u << riverShelf(p)) - 1u;
+    if (schoolKnown(p))
+        pages |= 1u << Q_WINDOW;
+    if (garlandKnown(p))
+        pages |= 1u << Q_GARLAND;
+    if (flockKnown(p))
+        pages |= 1u << Q_SHEEP;
+    if (tableKnown(p))
+        pages |= 1u << Q_TABLE;
+    if (p->line)
+        pages |= 1u << Q_CABLE;
+    if (p->lamps)
+        pages |= 1u << Q_TERN;
+    if (potKnown(p))
+        pages |= 1u << Q_POTS;
+    if (sailKnown(p))
+        pages |= 1u << Q_WINGS;
+    if (p->watch)
+        pages |= 1u << Q_SHADOW;
+    return pages;
+}
+unsigned pendingStories(const Save *p) {
+    return BOOK_MASK & ~discoveredPages(p);
+}
+unsigned activeLeads(const Save *p) {
+    return p->leads ? p->leads & pendingStories(p) : 0;
+}
+bool hasLead(const Save *p, int id) {
+    return (unsigned)id < QUEST_COUNT && (p->leads & (1u << id));
+}
+// A locked lead directs the traveler to its prerequisite instead.
+unsigned availableLeads(const Save *p) {
+    unsigned blocked = FIRST_SHELF | (1u << Q_FLEET);
+    if (!(p->tales & PIPES))
+        blocked |= 1u << Q_TABLE;
+    return BOOK_MASK & ~blocked;
+}
+static unsigned bookPages(const Save *p) {
+    return discoveredPages(p) | (p->leads & BOOK_MASK);
+}
 int journalCount(const Save *p) {
-    return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p) +
-           (p->line != 0) + (p->lamps != 0) + potKnown(p) + sailKnown(p) + !!p->watch;
+    return __builtin_popcount(bookPages(p));
 }
 int journalId(const Save *p,int row) {
-    int n = riverShelf(p);
-    if (row >= 0 && row < n) return row;
-    if (schoolKnown(p)) {
-        if (row == n) return Q_WINDOW;
-        ++n;
-    }
-    if (garlandKnown(p)) {
-        if (row == n) return Q_GARLAND;
-        ++n;
-    }
-    if (flockKnown(p)) {
-        if (row == n) return Q_SHEEP;
-        ++n;
-    }
-    if (tableKnown(p)) {
-        if (row == n)
-            return Q_TABLE;
-        ++n;
-    }
-    if (p->line) {
-        if (row == n)
-            return Q_CABLE;
-        ++n;
-    }
-    if (p->lamps) {
-        if (row == n)
-            return Q_TERN;
-        ++n;
-    }
-    if (potKnown(p)) {
-        if (row == n)
-            return Q_POTS;
-        ++n;
-    }
-    if (sailKnown(p)) {
-        if (row == n)
-            return Q_WINGS;
-        ++n;
-    }
-    return row == n && p->watch ? Q_SHADOW : -1;
+    if ((unsigned)row >= QUEST_COUNT)
+        return -1;
+    if (row < Q_VANISHED)
+        return row;
+    unsigned pages = bookPages(p) & ~FIRST_SHELF;
+    for (int i = Q_VANISHED; pages && i < row; ++i)
+        pages &= pages - 1;
+    return pages ? __builtin_ctz(pages) : -1;
 }
 int journalRow(const Save *p,int id) {
-    int n = riverShelf(p);
-    if (id>=0 && id<n) return id;
-    for (int i=n; i<journalCount(p); ++i)
-        if (journalId(p,i)==id) return i;
-    return -1;
+    if ((unsigned)id >= QUEST_COUNT)
+        return -1;
+    if (id < Q_VANISHED)
+        return id;
+    unsigned pages = bookPages(p), bit = 1u << id;
+    return (pages & bit) ? __builtin_popcount(pages & (bit - 1)) : -1;
 }
 
 // Only shown when the reader asks and every visible story is finished.
@@ -147,7 +161,7 @@ bool roadValid(const Save *p) {
         return false;
     if ((p->towpath & ROAD_PASS) && !roadOpen(p))
         return false;
-    return p->tracked != Q_VANISHED || roadKnown(p);
+    return (p->tracked != Q_VANISHED || hasLead(p, Q_VANISHED)) || roadKnown(p);
 }
 
 int roadLead(const Save *p) {

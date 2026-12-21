@@ -1,0 +1,58 @@
+#include "game.h"
+
+// Scraps anyone could have copied by the bell. Keep the signer's words
+// separate from the directions scribbled underneath by the traveler.
+typedef struct {
+    const char *paper, *action;
+} Notice;
+static const Notice notices[] = {
+    [Q_VANISHED] = {"Who rubbed the name off the milestone? I tried charcoal. All I got was a "
+                    "black thumb.   - Pip",
+                    "South fork, left. Press A at the stone marked V."},
+    [Q_WORKS] = {"The wheel east of the Toll House is dry. So why are my boots wet?   - Vico",
+                 "At the split wheel press A, then Y to go below."},
+    [Q_FLEET] = {"If the mill ever runs again I'll teach you how to make a fleet out of one "
+                 "letter.   - Veil",
+                 "First give the river a way through the mill."},
+    [Q_WINDOW] =
+        {"Seven pupils. Eight windows. Did the teacher want a whole window to herself?   - Una",
+         "At the school northwest of town press A, then X."},
+    [Q_GARLAND] = {"Mallow won't leave the honey reeds. She keeps shaking her wedding bell at "
+                   "anyone who passes.   - Ama",
+                   "Southwest at the humming reeds, press A then X."},
+    [Q_SHEEP] = {"Three white sheep missing. Three pink ones found. Someone wake me up.   - Len",
+                 "Press A near a sheep behind Gannet's red barn."},
+    [Q_TABLE] = {"Has anyone seen my ladle? Pip, this is the very last time I'm asking.   - Marn",
+                 "Talk to Pip or Marn. Press R1 and ask about it."},
+    [Q_CABLE] = {"When the wire hums I hear singing down in Bellcut. If you can play it, I'll "
+                 "listen up here.   - A cart driver",
+                 "At the painted pipes below the wire press A, then Y."},
+    [Q_TERN] = {"Bird wanted for night work. Last seen at the toll bowl on the steps to Saltwake.  "
+                " - Bess",
+                "Press A by the nest on the salt steps."},
+    [Q_POTS] = {"My teapot walked into the salt pools. I was still drinking out of it.   - A "
+                "thirsty sailor",
+                "Hold L1 near a crab west of Saltwake to sketch it."},
+    [Q_WINGS] = {"There's a cry in the birches by the east cart road. Small voice. Enormous "
+                 "footprints.   - Len",
+                 "Press A beside the goat. Mind the wire."},
+    [Q_SHADOW] = {
+        "The great gate on the eastern pass is open. I'd go myself, but who's on watch?   - Fen",
+        "Press A at a brass ring on a door inside the fort."}};
+_Static_assert(COUNT(notices) == QUEST_COUNT, "Write the notice for the new lead");
+const char *leadText(int id) {
+    return (unsigned)id < QUEST_COUNT ? notices[id].paper : NULL;
+}
+const char *leadAction(const Save *p, int id) {
+    if (id == Q_TABLE && !(p->tales & PIPES))
+        return "First help Pip make the pipes for the bell.";
+    return (unsigned)id < QUEST_COUNT ? notices[id].action : NULL;
+}
+
+int leadFirst(const Save *p, int id) {
+    if (id == Q_FLEET && !(p->works & MILL_FLOW))
+        return Q_WORKS;
+    if (id == Q_TABLE && !(p->tales & PIPES))
+        return Q_SCORE;
+    return id;
+}

@@ -69,14 +69,68 @@ static const char *storyKind(int id) {
     }
 }
 
+static void noticesPanel(const Game *g) {
+    const QuestList *q = &g->index;
+    const Save *p = &g->p;
+    rect(0, 0, 640, 480, INK, 155);
+    panel(17, 12, 606, 456);
+    icon(41, 29, 36, I_BELL, GOLD);
+    label(86, 26, 1, GOLD, "Bell board");
+    label(288, 32, 0, TEAL, "Quest leads");
+    label(-536, 32, 0, MUTED, "%d / %d", q->count ? q->cursor + 1 : 0, q->count);
+    rect(41, 70, 556, 1, GOLD, 150);
+    if (!q->count) {
+        icon(293, 122, 54, I_CHECK, TEAL);
+        label(-320, 210, 1, GOLD, "All stories found");
+        label(-320, 274, 0, CREAM,
+              q->totals[LIST_OPEN] ? "Open the quest list to see which stories still need you."
+                                   : "Every story in this book is complete. Enjoy the road!");
+        label(-320, 423, 0, CREAM, "R2   Quest list          B   Back");
+        return;
+    }
+    int first = (q->cursor / 4) * 4;
+    for (int i = first; i < q->count && i < first + 4; ++i) {
+        int id = q->ids[i], y = 80 + (i - first) * 36;
+        bool hot = i == q->cursor;
+        rect(41, y, 554, 34, hot ? SELECTED : 0x1a273e, 255);
+        if (hot)
+            rect(41, y, 4, 34, GOLD, 255);
+        icon(51, y + 4, 26, questIcon(id), hot ? GOLD : MUTED);
+        label(87, y + 5, 0, hot ? GOLD : CREAM, "%s", questTitle(id));
+        if (hasLead(p, id))
+            icon(398, y + 5, 23, p->tracked == id ? I_PIN : I_BOOK, TEAL);
+        const char *place = questRegion(id);
+        label(582 - textWidth(place, 0), y + 5, 0, TEAL, "%s", place);
+    }
+    int chosen = q->ids[q->cursor], target = leadFirst(p, chosen);
+    rect(41, 232, 555, 92, 0xf8e0b0, 255);
+    rect(41, 232, 5, 92, 0xc97b47, 255);
+    paragraph(leadText(chosen), 55, 240, 524, 0x362738);
+    label(48, 331, 0, CREAM, "%s", leadAction(p, chosen));
+    if (target != chosen)
+        label(48, 360, 0, GOLD, "Follow first     %s", questTitle(target));
+    else
+        label(48, 360, 0, TEAL, "%s     /     %s", storyKind(chosen),
+              hasLead(p, chosen) ? "In your book" : "New lead");
+    label(-320, 392, 0, MUTED, "Up / Down   Pick        Left / Right   Page");
+    label(-320, 425, 0, CREAM, "A  Follow + map     X  Follow     R2  List     B  Back");
+}
+
 void contentsPanel(const Game *g) {
+    if (g->index.leads) {
+        noticesPanel(g);
+        return;
+    }
     const QuestList *q = &g->index;
     static const char *const names[] = {"All", "Open", "Here", "Done"};
     rect(0, 0, 640, 480, INK, 146);
     panel(17, 12, 606, 456);
     icon(41, 29, 36, I_BOOK, GOLD);
     label(89, 25, 1, GOLD, "Quest list");
-    label(-488, 32, 0, TEAL, "%d of %d complete", q->totals[LIST_DONE], q->totals[LIST_ALL]);
+    int left = __builtin_popcount(q->missing);
+    if (left)
+        label(278, 32, 0, GOLD, "L2   Leads  %d", left);
+    label(-516, 32, 0, TEAL, "%d / %d done", q->totals[LIST_DONE], QUEST_COUNT);
 
     for (int i = 0; i < LIST_FILTERS; ++i) {
         int x = 43 + i * 140;
@@ -128,7 +182,8 @@ void contentsPanel(const Game *g) {
     label(87, 363, 0, done ? GOLD : TEAL, "%s",
           done ? outcome(&g->p, pick) : questStep(g, pick)->goal);
     label(-551, 363, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
-    label(50, 398, 0, GOLD, "%s", storyKind(pick));
+    label(50, 398, 0, GOLD, "%s",
+          (activeLeads(&g->p) & (1u << pick)) ? "Bell board lead" : storyKind(pick));
     label(233, 398, 0, MUTED, "Left / Right   Filter      Up / Down   Pick");
     label(-320, 430, 0, CREAM, "%s",
           done ? "A   Read        Y   Hint        B   Back"

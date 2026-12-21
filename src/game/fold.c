@@ -56,7 +56,7 @@ bool flockKnown(const Save *p) {
 }
 
 bool flockValid(const Save *p) {
-    if (p->tracked == Q_SHEEP && !flockKnown(p))
+    if (p->tracked == Q_SHEEP && !hasLead(p, Q_SHEEP) && !flockKnown(p))
         return false;
     int home = inFold(p);
     if ((home & p->fold) || ((p->fold & WOOL_GIFT) && home != ALL_EWES) ||

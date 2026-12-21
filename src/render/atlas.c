@@ -104,6 +104,8 @@ static void nameAtEnd(Viewport v, Point focus, float x, float z, const char *nam
     int a = east(v, x), b = north(v, z), w = textWidth(name, 0) + 10;
     int u = clamp(a - w / 2, 30, 378 - w), y = b + side * 43;
     int cx = east(v, focus.x), cy = north(v, focus.z);
+    if (y < 75 || y > 399 || (y < 109 && u < 64))
+        return;
     if ((cx >= u - 12 && cx <= u + w + 12 && abs(cy - y) < 24) || !inside(a, b, 16))
         return;
     rect(a - 1, side < 0 ? y + 13 : b + 13, 3, 18, INK, 220);
@@ -153,7 +155,7 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
         }
     }
     if (g->desk.zoom <= 1) {
-        if (!g->desk.zoom) {
+        if (!g->desk.zoom || g->desk.mode == JOURNEY_MAP) {
             nameAtEnd(v, focus, -3, 1, "Brindlewick", GOLD, 1);
             nameAtEnd(v, focus, 407, -34, "Last Watch", CREAM, -1);
         } else {
@@ -205,13 +207,21 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
     }
     int cx = east(v, focus.x), cy = north(v, focus.z);
     const MapDesk *d = &g->desk;
+    if (d->mode == JOURNEY_MAP) {
+        if (dist(focus.x - p->x, focus.z - p->z) * v.scale > 11) {
+            icon(cx - 15, cy - 29, 30, I_PIN, INK);
+            icon(cx - 13, cy - 27, 26, I_PIN, TEAL);
+        } else
+            targetCorners(cx, cy, TEAL);
+        return;
+    }
     if (d->mode == TRACE_PATH) {
         Point finish = d->trial.bends[d->trial.count - 1];
         int u = east(v, finish.x), w = north(v, finish.z);
         if (inside(u, w - 12, 15)) {
             if (d->beforeTrace == BELL_ROUTE)
                 icon(u - 11, w - 11, 22, I_BELL, GOLD);
-            else if (d->beforeTrace == MOVE_CURSOR)
+            else if (d->beforeTrace == MOVE_CURSOR || d->beforeTrace == JOURNEY_MAP)
                 icon(u - 13, w - 24, 26, I_PIN, TEAL);
             else
                 flagSymbol(d->slot, u, w, 10);
@@ -240,9 +250,9 @@ static const char *bearing(Point a, Point b) {
 
 static void showTrace(const Game *g, Point at, float passed) {
     const MapDesk *d = &g->desk;
-    int k = d->beforeTrace == BELL_ROUTE    ? HOME_BELL
-            : d->beforeTrace == MOVE_CURSOR ? flagIndex(g)
-                                            : d->slot;
+    int k = d->beforeTrace == BELL_ROUTE                                       ? HOME_BELL
+            : (d->beforeTrace == MOVE_CURSOR || d->beforeTrace == JOURNEY_MAP) ? flagIndex(g)
+                                                                               : d->slot;
     if (k >= 0)
         label(391, 26, 0, TEAL, "To   %s", flagName(k));
     else
@@ -279,8 +289,9 @@ static void showTrace(const Game *g, Point at, float passed) {
     else if (d->stop < d->lastStop)
         paragraph("White dots behind you. Blue dots ahead.", 391, 198, 214, MUTED);
     else
-        paragraph(d->beforeTrace == MOVE_CURSOR ? "Your route is still active."
-                                                : "Go back to choose this route.",
+        paragraph((d->beforeTrace == MOVE_CURSOR || d->beforeTrace == JOURNEY_MAP)
+                      ? "Your route is still active."
+                      : "Go back to choose this route.",
                   391, 205, 214, CREAM);
     rect(391, 293, 217, 1, SELECTED, 255);
     label(391, 309, 0, GOLD, "Left / Right   Step");
@@ -436,7 +447,61 @@ static void help(const Game *g, Point at, Point here, bool dots) {
     label(-320, 427, 0, GOLD, "%s      L / R   Zoom      %s", action, back);
 }
 
+static Viewport routeFrame(const MapDesk *d, Point a) {
+    Point b = d->proposed;
+    float x0 = fminf(a.x, b.x), x1 = fmaxf(a.x, b.x);
+    float z0 = fminf(a.z, b.z), z1 = fmaxf(a.z, b.z);
+    if (d->trial.found)
+        for (int i = d->trial.next; i < d->trial.count; ++i) {
+            Point q = d->trial.bends[i];
+            x0 = fminf(q.x, x0);
+            x1 = fmaxf(q.x, x1);
+            z0 = fminf(q.z, z0);
+            z1 = fmaxf(q.z, z1);
+        }
+    float size = fmaxf(64, 1.32f * fmaxf(x1 - x0, z1 - z0));
+    return (Viewport){(x0 + x1 - size) * .5f, (z0 + z1 + size) * .5f, size, 352 / size};
+}
+
+static void currentJourney(const Game *g, Point here) {
+    const MapDesk *d = &g->desk;
+    Point end = d->proposed;
+    Viewport v = routeFrame(d, here);
+    panel(15, 11, 610, 456);
+    label(33, 19, 1, GOLD, "Your route");
+    label(207, 27, 0, MUTED, "%.0f m across", v.size);
+    bool trace = canTrace(g);
+    if (trace)
+        label(391, 27, 0, TEAL, "L2   Trace route");
+    atlasWindow(28, 61, 352, v.left, v.top, v.size);
+    if (trace)
+        lineOfTravel(v, here, &d->trial, 0);
+    landmarksOnPaper(g, v, end);
+    rect(34, 68, 24, 26, INK, 224);
+    label(39, 68, 0, CREAM, "N");
+    paragraph(mapGoal(g), 391, 68, 217, GOLD);
+    label(391, 130, 0, TEAL, "%s", valleyName(end.x, end.z));
+    float range = dist(end.x - here.x, end.z - here.z);
+    label(391, 161, 0, CREAM, trace ? "%.0f m by path" : "%.0f m direct",
+          trace ? d->distance : range);
+    label(391, 193, 0, MUTED, range < 3 ? "Close by" : "Bearing    %s", bearing(here, end));
+    rect(391, 230, 217, 1, SELECTED, 255);
+    rect(398, 253, 10, 10, CREAM, 255);
+    label(426, 245, 0, CREAM, "You");
+    icon(389, 276, 26, I_PIN, TEAL);
+    label(426, 276, 0, CREAM, "Your goal");
+    rect(398, 317, 10, 10, GOLD, 255);
+    label(426, 309, 0, CREAM, "Recorded");
+    label(391, 356, 0, TEAL, "X    Regions");
+    label(391, 385, 0, TEAL, "R2   Waypoints");
+    label(-320, 427, 0, GOLD, "A    Return to play           B    Journal");
+}
+
 void atlasView(Game *g) {
+    if (g->desk.mode == JOURNEY_MAP) {
+        currentJourney(g, (Point){g->p.x, g->p.z});
+        return;
+    }
     const MapDesk *d = &g->desk;
     Point here = {g->p.x, g->p.z};
     bool preview =

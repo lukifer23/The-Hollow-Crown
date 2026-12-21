@@ -279,6 +279,11 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x30001, 0), # empty regional record in town
               current[:92]+pack('<II',0x40001,0),             # past both survey edges
               current[:92]+pack('<II',0x40010,1),             # missing active flag
+              current[:92]+pack('<II',0x40011,0),      # empty board
+              current[:92]+pack('<II',0x40011,1),      # Bell is already on the first shelf
+              current[:92]+pack('<II',0x40011,1<<17),  # fleet requires water
+              current[:92]+pack('<II',0x40011,1<<21),  # table requires the pipes
+              current[:92]+pack('<4I',0x40011,1<<19,0x40011,1<<20),
               current[:92]+pack('<II',0x40010,0),             # empty follow record
               current[:92]+pack('<4I',0x40001,0x80008000,0x40003,0x80008000),
               current[:92] + pack('<II', 0x20002, 0), # absent is implicit
@@ -389,6 +394,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x30002,1),
                       current[:92]+pack('<II',0x30003,1<<31),
                       current[:92]+pack('<II',0x40005,0x7ff58001),
+                      current[:92]+pack('<II',0x40011,1<<31),  # future lead, protect both banks
                       current[:92]+pack('<II',0x40010,6),
                       current[:92]+pack('<II',111,25),
                       current[:92]+pack('<II',111,26),
