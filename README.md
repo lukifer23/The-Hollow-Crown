@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -81,6 +81,22 @@ Travel east through Bellwater to the arch with green lamps. Talk to Wick or clim
 Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an open flower on the west hill. If Fox already has your picture, the letter got through. Press **A** on the checked picture to read the answer, or try the other picture to change wing color. Your cottage gets a copy of the original.
 
 ## The Age of Shadows
+
+### At the fork
+
+**0.68 in development.** Try leaving the bell behind. Just south of Brindlewick, a wooden hand points toward Gannet Farm. Read the post with **A**. Keep to the road with **A** again or take a footpath with **X**. The compass takes over for the journey, then gives you back your quest.
+
+| Leaving the village | The fork above the barley |
+|---|---|
+| ![Gannet to the left, the bell to the right](docs/shots/underPost.png) | ![Two boards point toward the fortress and the mill](docs/shots/farmFork.png) |
+
+On the map, **Left** or **Right** opens **Places**. The road signs you've read, landmarks you've passed and notes you've made all lead back to real places. Try **Look closer** after your first trip to the farm. What did you pass on the way there?
+
+| The notebook after two junctions | A road to the west gate |
+|---|---|
+| ![Six stops near Gannet Farm, with their status and distance](docs/shots/twoRoads.png) | ![The marked road winds up the pass](docs/shots/fortPath.png) |
+
+[Follow a road and find your way back](docs/TRAVELERS_GUIDE.md#places-and-road-signs) · [Set your own flags](docs/TRAVELERS_GUIDE.md#my-flags)
 
 ### The Right to Refuse
 
@@ -345,6 +361,8 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | Story so far | Start, then Y | Escape, then Space |
+| Places in Hearthvale | Select, A, Left | Tab, E, Left |
+| Road sign, then road or footpath | A, then A or X | E, then E or left click |
 | Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
 | Trace a walk on the map | L2, Left / Right | Left Shift, Left / Right |
 | Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |

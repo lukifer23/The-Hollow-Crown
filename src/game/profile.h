@@ -172,6 +172,10 @@ typedef struct {
     Layout room;
     Tailoring stitching;
     unsigned shore, passRead;
+    uint32_t visited[2]; // Stood at a place, with no claim to have studied it.
+    uint32_t roads[2];   // Destinations copied from actual signposts.
+    int followPlace;     // waymark ID + 1 while traveling, 0 if inactive
+    int viaSign;         // Persistent fork key for the chosen approach, 0 for a footpath.
     MapFlag flagsOnMap[MAP_FLAGS];
     int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance
 } Save;

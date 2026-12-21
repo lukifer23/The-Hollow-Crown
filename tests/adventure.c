@@ -345,6 +345,7 @@ void reachChecks(void);
 static void unit(void) {
     windChecks();
     referralChecks();
+    postChecks(false);
     refusalChecks();
     walkingChecks();
     mapSurvey(false);
@@ -567,9 +568,10 @@ int main(int argc, char **argv) {
         natureWalk();
     else if (!strcmp(argv[2], "visitors"))
         visitorsWalk();
-    else if (!strcmp(argv[2], "mapsurvey"))
+    else if (!strcmp(argv[2], "mapsurvey")) {
+        postChecks(true);
         mapSurvey(true);
-    else if (!strcmp(argv[2], "flagarch"))
+    } else if (!strcmp(argv[2], "flagarch"))
         otherSide();
     else if (!strcmp(argv[2], "before_flags") || !strcmp(argv[2], "after_flags"))
         flagHistory(!strcmp(argv[2], "after_flags"));
@@ -589,6 +591,8 @@ int main(int argc, char **argv) {
         returnPass();
     else if (!strcmp(argv[2], "old_sail"))
         returnToHall();
+    else if (!strcmp(argv[2], "signs"))
+        forksWalk();
     else if (!strcmp(argv[2], "notices"))
         noticesWalk();
     else if (!strcmp(argv[2], "refusal"))

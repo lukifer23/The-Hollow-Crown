@@ -41,6 +41,18 @@ void skyRoadLine(int (*x)(float), int (*y)(float)) {
         icon(u - 8, v - 8, 16, I_UPDRAFT, GOLD);
     }
 }
+void discoveryDot(int x, int y, bool recorded) {
+    rect(x - 6, y - 6, 13, 13, INK, 243);
+    if (recorded)
+        rect(x - 3, y - 3, 7, 7, GOLD, 255);
+    else {
+        for (int i = -4; i <= 4; i++) {
+            int dx = 4 - abs(i);
+            rect(x - dx - 1, y + i, 2, 1, CREAM, 255);
+            rect(x + dx, y + i, 2, 1, CREAM, 255);
+        }
+    }
+}
 void regionMap(Game *g) {
     const Save *p = &g->p;
     int selected = markedPlace(p, g->row);
@@ -56,7 +68,10 @@ void regionMap(Game *g) {
                            : (int)clamp(roundf((-focus - 103) * .6875f), 0, PAPER_HEIGHT - 352);
     atlasWindow(28, 61, 352, east ? 0 : -256, 280 - scroll / .6875f, 512);
     label(34, 19, 1, GOLD, "Hearthvale");
-    label(391, 27, 0, TEAL, "%d / %d recorded", readCount(p), NMARKS);
+    discoveryDot(394, 39, false);
+    label(407, 27, 0, CREAM, "%d visited", visitCount(p));
+    discoveryDot(502, 39, true);
+    label(515, 27, 0, GOLD, "%d read", readCount(p));
     label(41, 72, 0, CREAM, "N");
     static const char *const sheets[] = {"Valley", "Bellcut", "Saltwake", "Pass"};
     label(200, 29, 0, CREAM, "L   %s   R", sheets[east ? PASS_SHEET : sheet]);
@@ -78,12 +93,12 @@ void regionMap(Game *g) {
     }
     if (p->garland >= VOWS_ALIGHT) {
         for (int leg = 0; leg < 2; leg++)
-            for (int at = 0; at < SOUTH_FRACTION; at += 1024) {
+            for (int at = 0; at < SOUTH_FRACTION; at += 1280) {
                 Point q = mailPoint(leg, at);
                 if (!onPaper(paperX(q.x), paperY(q.z)))
                     continue;
-                rect(paperX(q.x) - 2, paperY(q.z) - 2, 5, 5, INK, 186);
-                rect(paperX(q.x) - 1, paperY(q.z) - 1, 3, 3, 0xff92af, 255);
+                rect(paperX(q.x) - 3, paperY(q.z) - 3, 6, 6, INK, 225);
+                rect(paperX(q.x) - 2, paperY(q.z) - 2, 4, 4, 0xff92af, 255);
             }
     }
     bool sky = east && (p->sail & WING_CALL);
@@ -92,13 +107,12 @@ void regionMap(Game *g) {
     if (selected < 0)
         mapTrail(g, paperX, paperY, false);
     for (int i = 0; i < NMARKS; ++i) {
-        if (!seenPlace(p, i))
+        if (!visitedPlace(p, i))
             continue;
         int x = paperX(waymarks[i].x), y = paperY(waymarks[i].z);
         if (!onPaper(x, y))
             continue;
-        rect(x - 5, y - 5, 11, 11, INK, 255);
-        rect(x - 3, y - 3, 7, 7, GOLD, 255);
+        discoveryDot(x, y, seenPlace(p, i));
     }
     if (p->garland >= VOWS_ALIGHT) {
         int x = paperX(g->hart.at.x), y = paperY(g->hart.at.z);
@@ -142,8 +156,10 @@ void regionMap(Game *g) {
         const Waymark *m = waymarks + selected;
         icon(paperX(m->x) - 14, fmaxf(61, paperY(m->z) - 26), 28, I_PIN, GOLD);
         int last = paragraph(m->name, 391, 66, 218, GOLD);
-        const char *line = inscription(p, selected);
-        if (selected == LINTEL && roadOpen(p))
+        const char *line = seenPlace(p, selected)
+                               ? inscription(p, selected)
+                               : "Visited. Return and press A to record what you find.";
+        if (selected == LINTEL && seenPlace(p, selected) && roadOpen(p))
             line = p->towpath & ROAD_PASS
                        ? "Ride the market cart to Brindlewick. Tippet trades on the farm road."
                        : "The lamps led to an order from the palace. Why seal a river?";
@@ -152,7 +168,7 @@ void regionMap(Game *g) {
             label(391, 284, 0, TEAL, "%.0f m from here", dist(m->x - p->x, m->z - p->z));
     } else {
         Point to;
-        bool routed = (g->opt.guide || flagIndex(g) >= 0) && destination(g, &to);
+        bool routed = (g->opt.guide || guidedTravel(g)) && destination(g, &to);
         bool off = false;
         if (routed) {
             int u = paperX(to.x), v = paperY(to.z);
@@ -188,8 +204,8 @@ void regionMap(Game *g) {
                                    : "Pink dots show the wedding post. Mallow's flower visits each "
                                      "stop every six hours.")
                 : roadOpen(p) ? "Green dots trace the towpath past the Toll House, farm and mill."
-                              : "White marks you. Follow the gold dots. Use R2 to plan a trip or "
-                                "find the bell.",
+                              : "White arrow    You\nGold dots    Route\nR2 then Y for a path home "
+                                "to the bell.",
                 391, 132, 215, CREAM);
             if (last <= 282) {
                 if (routed)
@@ -199,10 +215,11 @@ void regionMap(Game *g) {
             }
         }
     }
-    label(391, 311, 0, GOLD, "R2    Waypoints");
-    label(391, 336, 0, CREAM, "X    Village map");
-    label(391, 364, 0, TEAL, "Y    People");
-    label(391, 391, 0, CREAM, "Up / Down    Browse");
+    label(391, 311, 0, TEAL, "X  Village    Y  People");
+    label(391, 337, 0, CREAM, "R2    Waypoints");
+    if (readCount(p) || visitCount(p))
+        label(391, 363, 0, CREAM, "Up / Down    %s", readCount(p) ? "Notes" : "Visits");
+    label(391, 389, 0, GOLD, "Left / Right   Places");
     label(-320, 426, 0, GOLD, "%s",
-          selected >= 0 ? "A   Mark this place          B   Journal" : mapAction(g));
+          selected >= 0 ? "A   Guide me there           B   Journal" : mapAction(g));
 }

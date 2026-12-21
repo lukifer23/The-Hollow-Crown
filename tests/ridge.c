@@ -10,6 +10,9 @@ void resumeTrip(void) {
     press(A);
     assert(g.page == PLAY && g.p.area == expected.area && valid(&g.p));
     assert(g.p.x == expected.x && g.p.z == expected.z && g.p.riding == expected.riding);
+    assert(safeProfile(&g).followPlace == expected.followPlace && g.viaSign == expected.viaSign);
+    assert(!memcmp(g.p.roads, expected.roads, sizeof(g.p.roads)));
+    assert(!memcmp(g.p.visited, expected.visited, sizeof(g.p.visited)));
     assert(g.p.placesRead == expected.placesRead && g.p.cutRead == expected.cutRead &&
            g.p.shore == expected.shore && g.p.passRead == expected.passRead &&
            g.p.watch == expected.watch && g.p.sail == expected.sail &&

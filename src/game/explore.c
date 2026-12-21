@@ -13,6 +13,38 @@ bool seenPlace(const Save *p, int id) {
         return p->shore & (1 << (id - PASS_BOWL));
     return id < BELL_CUT ? p->placesRead & (1 << id) : p->cutRead & (1 << (id - BELL_CUT));
 }
+_Static_assert(NMARKS > 32 && NMARKS <= 64, "extend the notebook");
+bool visitedPlace(const Save *p, int id) {
+    if ((unsigned)id >= NMARKS)
+        return false;
+    return (p->visited[id / 32] & (1u << (id % 32))) || seenPlace(p, id);
+}
+bool validVisits(const Save *p) {
+    if ((p->visited[1] >> (NMARKS - 33)) > 1u || (p->roads[1] >> (NMARKS - 33)) > 1u ||
+        (unsigned)p->followPlace > NMARKS)
+        return false;
+    // A read page already proves the visit. Reject two owners for one stamp.
+    for (int i = 0; i < NMARKS; i++) {
+        if ((p->visited[i / 32] & (1u << (i % 32))) && seenPlace(p, i))
+            return false;
+        if (onSign(p, i) && !destinations[i + 1].name)
+            return false;
+    }
+    if (p->viaSign && (!(p->followPlace || p->followFlag == HOME_BELL + 1) ||
+                       !itinerary(p->viaSign, p->followPlace - 1)))
+        return false;
+    if (!p->followPlace)
+        return true;
+    return !p->followFlag && (onSign(p, p->followPlace - 1) || visitedPlace(p, p->followPlace - 1));
+}
+
+int visitCount(const Save *p) {
+    int n = 0;
+    for (int i = 0; i < NMARKS; i++)
+        n += visitedPlace(p, i);
+    return n;
+}
+
 int readCount(const Save *p) {
     return __builtin_popcount((unsigned)p->placesRead) + __builtin_popcount((unsigned)p->cutRead) +
            __builtin_popcount((unsigned)p->shore) + __builtin_popcount(p->passRead);
@@ -48,15 +80,42 @@ int sharedPlace(const Game *g) {
     return nearbyPlace(g);
 }
 
+// This check uses the same reach, shape, side of the waterfall and grounded
+// test as pressing A. No XP, names from inscriptions or story evidence.
+void reachPlace(Game *g) {
+    int mark = nearbyPlace(g);
+    if (mark < 0)
+        return;
+    Save *p = &g->p;
+    if (!visitedPlace(p, mark)) {
+        p->visited[mark / 32] |= 1u << (mark % 32);
+        g->save = 1;
+    }
+    if (placeIndex(g) == mark) {
+        pinDirection(g, 0);
+        if (!g->notice)
+            note(g, seenPlace(p, mark) ? "You have arrived" : "Here! A to look closer");
+    }
+}
+
 int markedPlace(const Save *p, int row) {
     if (row <= 0)
         return -1;
     for (int i = 0; i < NMARKS; ++i)
         if (seenPlace(p, i) && !--row)
             return i;
+    // Use the empty notebook for incidental visits until the first reading.
+    // After that the quick browse is for inscriptions. Places shows both.
+    if (readCount(p))
+        return -1;
+    for (int i = 0; i < NMARKS; ++i)
+        if (!seenPlace(p, i) && visitedPlace(p, i) && !--row)
+            return i;
     return -1;
 }
 void readPlace(Game *g, int id) {
+    if ((unsigned)id >= NMARKS)
+        return;
     lowerBow(g);
     g->page = WAYSIDE;
     g->inspected = id;
@@ -64,6 +123,7 @@ void readPlace(Game *g, int id) {
     g->notice = 0;
     g->sound = UI;
     if (!seenPlace(&g->p, id)) {
+        g->p.visited[id / 32] &= ~(1u << (id % 32));
         if (id < BELL_CUT)
             g->p.placesRead |= 1 << id;
         else if (id >= LAUREL_POST)

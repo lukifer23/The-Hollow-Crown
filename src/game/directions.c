@@ -186,6 +186,7 @@ bool flagLanding(Point want, Point *landing) {
 }
 static bool plan(const Game *g, GuidePath *t, Point from, Point to) {
     const Save *p = &g->p;
+    t->byRoad = false;
     t->start = from;
     t->checked = from;
     t->goal = to;
@@ -513,6 +514,58 @@ static void passResident(const Game *g, Point at, Point *aim, float *remaining) 
     }
 }
 
+// Enter a marked road at the closest point on the selected itinerary.
+// Its centerline is tested at mounted width. Route the two short ends
+// normally, including an approach from behind the post. A longer detour
+// or a missing link falls through to the ordinary walking graph.
+static bool followLane(const Game *g, GuidePath *t, Point at, Point to) {
+    if (g->p.area != FIELD || !g->viaSign || !guidedTravel(g))
+        return false;
+    const Finger *arm = itinerary(g->viaSign, placeIndex(g));
+    if (!arm)
+        return false;
+    const Point *lane = arm->path;
+    float best = 7.5f;
+    Point join = {0};
+    int first = 0;
+    for (int i = 1; i < arm->count; i++) {
+        Point a = lane[i - 1], b = lane[i];
+        float dx = b.x - a.x, dz = b.z - a.z;
+        float part = clamp(((at.x - a.x) * dx + (at.z - a.z) * dz) / (dx * dx + dz * dz), 0, 1);
+        Point near = {a.x + dx * part, a.z + dz * part};
+        float d = gap(at, near);
+        if (d <= best) {
+            best = d;
+            first = i;
+            join = near;
+        }
+    }
+    if (!first || (first == arm->count - 1 && gap(at, to) < gap(lane[first], to)))
+        return false;
+    GuidePath finish;
+    if (!plan(g, &finish, lane[arm->count - 1], to) || !plan(g, t, at, join))
+        return false;
+    if (t->count + arm->count - first + finish.count > COUNT(t->bends))
+        return false;
+    // Avoid a redundant first step back to our feet after a reload.
+    if (gap(at, join) < .22f && footLine(FIELD, at, lane[first], .49f))
+        t->count = 0;
+    for (int k = first; k < arm->count; k++) {
+        if (t->count && gap(t->bends[t->count - 1], lane[k]) < .07f)
+            continue;
+        t->bends[t->count++] = lane[k];
+    }
+    for (int k = 0; k < finish.count; k++) {
+        if (t->count && gap(t->bends[t->count - 1], finish.bends[k]) < .07f)
+            continue;
+        t->bends[t->count++] = finish.bends[k];
+    }
+    t->byRoad = true;
+    t->goal = to;
+    t->explored += finish.explored;
+    return t->count > 0;
+}
+
 bool guideTurn(Game *g, Point *next, float *remaining) {
     GuidePath *t = &g->guide;
     const Save *p = &g->p;
@@ -548,7 +601,7 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         }
     }
     if (rebuild)
-        t->found = plan(g, t, at, to);
+        t->found = followLane(g, t, at, to) || plan(g, t, at, to);
     if (!t->found) {
         if (!waypoint(g, next))
             return false;

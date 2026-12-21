@@ -95,7 +95,7 @@ const char *countHours(Game *g, int id) {
             return "Water pounds against the landing. An old miller's mark points downstream.";
         if (!(p->mill & COUNTED))
             return sites[id].line;
-        int guest = visitingSite(g) == NIM || flagIndex(g) >= 0 ? g->pin : 0;
+        int guest = visitingSite(g) == NIM || guidedTravel(g) ? g->pin : 0;
         if (!guest && !(p->ledger & KEYSTONE))
             leadQuest(g, Q_LEDGER);
         enter(g, LEDGER, 0, -9.74f);
@@ -104,7 +104,7 @@ const char *countHours(Game *g, int id) {
         return NULL;
     }
     if (id == TIDE_STAIR) {
-        int guest = visitingSite(g) >= 0 || flagIndex(g) >= 0 ? g->pin : 0;
+        int guest = visitingSite(g) >= 0 || guidedTravel(g) ? g->pin : 0;
         if (!guest && (p->ledger & KEYSTONE) && p->tracked == Q_LEDGER && !completed(p, Q_BELL))
             trackQuest(g, Q_BELL);
         enter(g, BELLWATER, .02f, 58.28f);

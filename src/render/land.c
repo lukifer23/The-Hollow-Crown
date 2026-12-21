@@ -238,6 +238,10 @@ void buildLandmarks(int area) {
         countryBuildings(area);
         return;
     }
+    for (int i = -2; i < 2; i++)
+        for (int j = -2; j < 2; j++)
+            fingerposts(i, j, false);
+    endLandmark();
     watchtower();
     endLandmark();
     greywaterBanks();

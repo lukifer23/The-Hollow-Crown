@@ -219,6 +219,7 @@ static void relic(int kind, float x, float y, float z, bool small) {
 }
 
 void wayside(int i, int j, bool small) {
+    fingerposts(i, j, small);
     watchPage(i, j, small);
     tidePage(i, j, small);
     bellWire(i, j, small);

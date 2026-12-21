@@ -13,6 +13,15 @@ bool validWind(const Save *p) {
 }
 
 const Chapter *herdChapter(const Save *p) {
+    static const Chapter cry = {
+        1,
+        {0, GILT_KID, "Find the cry in the east"},
+        "Someone on the cart road heard a kid crying among the birches and saw a huge shadow. "
+        "Can I get close enough to see what frightened it?",
+        "Take the east cart road past Gannet Farm. South of the Laurel Stair, look for a patch of "
+        "gold. Follow the prints northwest to a little goat."};
+    if (!sailKnown(p))
+        return &cry;
     static const Chapter shed = {1,
                                  {0, GILT_KID, "Follow the tracks"},
                                  "A dragon has shed a skin bigger than a sail. The tracks lead "

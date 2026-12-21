@@ -963,3 +963,15 @@ assert pixels_in(notes["leadMap"],(61,180,347,280),teal)>140
 assert pixels_in(notes["goalZoom"],(180,150,338,283),teal)>75
 assert ImageChops.difference(notes["copiedNote"],notes["confirmedHall"]).crop((45,226,591,390)).getbbox()
 print("PASS first two notices, path from the bell, endpoint trace and the new evidence page")
+
+fork=capture(("underPost","directions","lookAgain","myNotes","farmFork","fortPath","twoRoads"),
+             width=480,route="build/signs.txt",index="build/signs-points.txt",verify=True)
+pale=lambda r,g,b:r>215 and g>174 and b>120
+writing=lambda r,g,b:r>200 and g>153 and b<161
+assert pixels_in(fork["farmFork"],(416,184,542,215),pale)>440
+assert pixels_in(fork["lookAgain"],(328,101,446,174),pale)>371
+assert pixels_in(fork["myNotes"],(327,101,435,132),writing)>161
+assert pixels_in(fork["directions"],(42,106,425,209),teal)>810
+assert pixels_in(fork["fortPath"],(66,128,362,306),teal)>540
+assert pixels_in(fork["twoRoads"],(38,326,529,392),teal)>156
+print("PASS painted mill sign, two walked landmarks, first note and the posted road to Last Watch")

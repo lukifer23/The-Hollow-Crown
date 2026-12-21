@@ -544,8 +544,9 @@ static void valleyMap(Game *g) {
     }
     if (p->area != FIELD)
         label(383, 316, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
-    label(383, 342, 0, TEAL, "Up / Down");
-    label(383, 368, 0, CREAM, "Browse places");
+    label(383, 342, 0, TEAL, "Up / Down   Browse");
+    if (p->area == FIELD)
+        label(383, 370, 0, GOLD, "Left / Right   Places");
     label(-320, 420, 0, CREAM, "%s",
           selected >= 0 ? "A   Mark this place        B   Journal"
                         : mapAction(g));

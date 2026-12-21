@@ -1,6 +1,26 @@
 #include "game.h"
 
 #include "geography.inc"
+#include "signs.inc"
+
+const int nsigns = COUNT(signs);
+
+int closestSign(float x, float z, float radius) {
+    int page = pageIndex(blockX(x), blockZ(z));
+    if (page < 0)
+        return -1;
+    int best = -1;
+    float d2 = radius * radius;
+    for (int i = forksOnPage[page]; i < forksOnPage[page + 1]; ++i) {
+        int id = localForks[i];
+        float u = x - signs[id].x, v = z - signs[id].z;
+        if (u * u + v * v < d2) {
+            best = id;
+            d2 = u * u + v * v;
+        }
+    }
+    return best;
+}
 
 const int nWorks = COUNT(watchWorks);
 const int nTideHouses = COUNT(tideHouses);
@@ -174,6 +194,8 @@ static bool watchObstruction(float x, float z, float r, float height) {
 
 bool countryObstruction(float x, float z, float r, float height, bool camera) {
     if (!inCountry(x, z, r))
+        return true;
+    if (height < 3.68f && closestSign(x, z, r + .16f) >= 0)
         return true;
     if (x > 397 && z > -74 && z < 6 && watchObstruction(x, z, r, height))
         return true;

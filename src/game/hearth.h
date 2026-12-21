@@ -165,6 +165,30 @@ extern const int nTideHouses;
 extern const Track lanes[];
 extern const int nlanes, nCrossings, nRiver;
 extern const Waymark waymarks[NMARKS];
+
+// Public signboards refer to actual roads and places. The bell is already
+// addressable through the Waypoints menu. Keys survive reordering the signs.
+enum { SIGN_BELL = -1, SIGN_ARMS = 3 };
+typedef struct {
+    int destination;
+    Point axis;
+    int count;
+    const Point *path;
+} Finger;
+typedef struct {
+    int key;
+    float x, z;
+    const char *name;
+    int count;
+    Finger hands[SIGN_ARMS];
+} Sign;
+typedef struct {
+    const char *name, *carving, *clue;
+} Destination;
+extern const Sign signs[];
+extern const int nsigns;
+extern const Destination destinations[NMARKS + 1];
+int closestSign(float x, float z, float radius);
 extern const int crossings[];
 extern const Point greywater[];
 

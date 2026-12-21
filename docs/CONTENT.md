@@ -176,3 +176,9 @@ Check first visit by any door. Check the unarmed approach in `refusal` and the f
 For a story beyond the first shelf, give its stable ID a short handwritten notice and a precise first action in `src/game/notices.c`. Explain a prerequisite before redirecting. Route to something actually available in a fresh game. Keep personal knowledge in the evidence test, separate from copied notes. Test without reading, browsing and backing out, following with and without the fitted map, visiting independently, reloading and completion. See `tests/notices.c`.
 
 The four cut-paper patterns come from the corresponding species. In the list keep Draw first, Ready and Hanging separate. Let A find the animal when a drawing is missing. Acquiring a second drawing must never clear a lamp. See `tests/naturalist.c` for the route using two patterns and `tests/odyssey.c` for the reply from Tor. The paper tree uses the same earned-piece test before and after the deed.
+
+## Signed roads
+
+Edit `content/signs.json` alongside `roads` and `places` in `content/hearthvale.json`. A destination uses the permanent waymark key, a public name, two to six carved capitals and a short direction. BRINDLEWICK uses the existing bell route. Preserve the public aliases since earlier travelers can remember them. Leave private discoveries unlisted.
+
+A fork has a permanent positive key, title, post position, exact junction coordinates and two or three arms. An arm names a destination, a lane through that junction and which way to walk along the lane (+1 or −1). Keep the key and arm destinations stable. The road graph uses shared points, including at switchbacks. Crossing paint alone doesn't join two lanes. `tools/signs.py` validates the design and generates the local collision index, letters and directions. Run `make check-map` for all posted journeys, including Rowan. Check both faces of each new arrow in play.

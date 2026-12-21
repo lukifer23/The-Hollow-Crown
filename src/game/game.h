@@ -84,7 +84,8 @@ enum {
     READING,
     POTTERY,
     WIND_TALE,
-    SKY_LIFT
+    SKY_LIFT,
+    SIGNPOST
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -535,7 +536,7 @@ typedef struct {
     // A transient display hint, never used to move the player or recorded in saves.
     Point bends[128], start, goal, checked;
     int count, next, area, site, pin, planned, explored;
-    bool riding, found;
+    bool riding, found, byRoad;
 } GuidePath;
 enum {
     ATLAS_CLOSED,
@@ -546,14 +547,21 @@ enum {
     BELL_ROUTE,
     REPLACE_FLAG,
     TRACE_PATH,
-    JOURNEY_MAP
+    JOURNEY_MAP,
+    PLACE_LIST
 };
+enum { ANY_STOP, ROADS_ONLY, MISSED_NOTES, IN_BOOK, PLACE_FILTERS, PLACE_ROWS = 6 };
+typedef struct {
+    int filter, count, row;
+    int id[NMARKS + 1];
+} PlaceList;
 typedef struct {
     Point cursor, proposed;
     int mode, zoom, slot, moving, steps, touching;
     int beforeTrace, oldZoom, stop, lastStop;
     bool clear, adjusted;
     GuidePath trial;
+    PlaceList stops;
     float distance;
 } MapDesk;
 
@@ -600,7 +608,7 @@ typedef struct {
     float spin;
     int poseTime, tile, hatching, speaking, wake;
     PadState pad;
-    int shop, skillUp, skillTimer, bookTab, hint, pin;
+    int shop, skillUp, skillTimer, bookTab, hint, pin, viaSign;
     int found, foundTimer, inspected;
     SurveyView survey;
     Helmsman pilot;
@@ -641,7 +649,26 @@ static inline int flagIndex(const Game *g) {
     int k = PERSONAL - g->pin;
     return (unsigned)k <= HOME_BELL ? k : -1;
 }
+// A public sign or a mark from our notebook can be followed across sessions.
+static inline int placeIndex(const Game *g) {
+    return g->pin < 0 && g->pin >= -NMARKS ? -1 - g->pin : -1;
+}
+static inline bool guidedTravel(const Game *g) {
+    return flagIndex(g) >= 0 || placeIndex(g) >= 0;
+}
 void pinDirection(Game *g, int pin);
+bool visitedPlace(const Save *p, int id);
+bool validVisits(const Save *p);
+int visitCount(const Save *p);
+void reachPlace(Game *g);
+int nearbySign(const Game *g);
+const Finger *itinerary(int key, int id);
+void signInput(Game *g, unsigned h);
+void copySign(Game *g, int sign);
+bool onSign(const Save *p, int id);
+Point signPoint(const Save *p, int id);
+void listStops(Game *g);
+void stopInput(Game *g, unsigned h);
 const char *flagName(int k);
 const char *valleyName(float x, float z);
 Point flagPoint(const Save *p, int k);

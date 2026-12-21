@@ -134,13 +134,12 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
         icon(bx - 11, by - 11, 22, I_BELL, GOLD);
     }
     for (int i = 0; i < NMARKS; ++i) {
-        if (!seenPlace(p, i))
+        if (!visitedPlace(p, i))
             continue;
         int x = east(v, waymarks[i].x), y = north(v, waymarks[i].z);
-        if (!inside(x, y, 5))
+        if (!inside(x, y, 7))
             continue;
-        rect(x - 4, y - 4, 9, 9, INK, 248);
-        rect(x - 2, y - 2, 5, 5, GOLD, 255);
+        discoveryDot(x, y, seenPlace(p, i));
     }
     if (g->desk.zoom >= 2) {
         for (int i = 0; i < nlandmarks; i++) {
@@ -167,7 +166,7 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
         if (!g->desk.zoom)
             mapName(v, 16, 159, true, "Ridge", CREAM);
     }
-    if (g->desk.mode == MOVE_CURSOR && (g->opt.guide || flagIndex(g) >= 0)) {
+    if (g->desk.mode == MOVE_CURSOR && (g->opt.guide || guidedTravel(g))) {
         Point to;
         if (destination(g, &to)) {
             int x = east(v, to.x), y = north(v, to.z);
@@ -242,7 +241,7 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
         ringAt(cx, cy, tint);
 }
 
-static const char *bearing(Point a, Point b) {
+const char *bearing(Point a, Point b) {
     static const char *const octants[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
     int oct = (int)roundf(atan2f(b.x - a.x, b.z - a.z) * 4 / PI);
     return octants[(oct + 8) % 8];
@@ -273,7 +272,7 @@ static void showTrace(const Game *g, Point at, float passed) {
     int sight = -1;
     float best = 28;
     for (int k = 0; k < NMARKS; k++) {
-        if (!seenPlace(&g->p, k))
+        if (!visitedPlace(&g->p, k))
             continue;
         float q = dist(waymarks[k].x - at.x, waymarks[k].z - at.z);
         if (q < best) {
@@ -353,7 +352,7 @@ static void help(const Game *g, Point at, Point here, bool dots) {
             const char *near = NULL;
             float best = 10;
             for (int i = 0; i < NMARKS; i++)
-                if (seenPlace(&g->p, i)) {
+                if (visitedPlace(&g->p, i)) {
                     float distance = dist(at.x - waymarks[i].x, at.z - waymarks[i].z);
                     if (distance < best) {
                         best = distance;
@@ -468,7 +467,7 @@ static void currentJourney(const Game *g, Point here) {
     Point end = d->proposed;
     Viewport v = routeFrame(d, here);
     panel(15, 11, 610, 456);
-    label(33, 19, 1, GOLD, "Your route");
+    label(33, 19, 1, GOLD, "%s", d->trial.byRoad ? "By road" : "Your route");
     label(207, 27, 0, MUTED, "%.0f m across", v.size);
     bool trace = canTrace(g);
     if (trace)
@@ -480,9 +479,14 @@ static void currentJourney(const Game *g, Point here) {
     rect(34, 68, 24, 26, INK, 224);
     label(39, 68, 0, CREAM, "N");
     paragraph(mapGoal(g), 391, 68, 217, GOLD);
-    label(391, 130, 0, TEAL, "%s", valleyName(end.x, end.z));
+    const char *district = valleyName(end.x, end.z);
+    label(391, 130, 0, TEAL, "%s",
+          strcmp(district, mapGoal(g))                           ? district
+          : surveyAt(blockX(end.x), blockZ(end.z)) == PASS_SHEET ? "The Laurel Stair"
+                                                                 : "Hearthvale");
     float range = dist(end.x - here.x, end.z - here.z);
-    label(391, 161, 0, CREAM, trace ? "%.0f m by path" : "%.0f m direct",
+    label(391, 161, 0, CREAM,
+          trace ? (d->trial.byRoad ? "%.0f m by road" : "%.0f m by path") : "%.0f m direct",
           trace ? d->distance : range);
     label(391, 193, 0, MUTED, range < 3 ? "Close by" : "Bearing    %s", bearing(here, end));
     rect(391, 230, 217, 1, SELECTED, 255);
@@ -490,14 +494,20 @@ static void currentJourney(const Game *g, Point here) {
     label(426, 245, 0, CREAM, "You");
     icon(389, 276, 26, I_PIN, TEAL);
     label(426, 276, 0, CREAM, "Your goal");
-    rect(398, 317, 10, 10, GOLD, 255);
-    label(426, 309, 0, CREAM, "Recorded");
+    discoveryDot(402, 321, true);
+    label(416, 309, 0, CREAM, "Read");
+    discoveryDot(486, 321, false);
+    label(500, 309, 0, CREAM, "Visited");
     label(391, 356, 0, TEAL, "X    Regions");
     label(391, 385, 0, TEAL, "R2   Waypoints");
     label(-320, 427, 0, GOLD, "A    Return to play           B    Journal");
 }
 
 void atlasView(Game *g) {
+    if (g->desk.mode == PLACE_LIST) {
+        placeList(g);
+        return;
+    }
     if (g->desk.mode == JOURNEY_MAP) {
         currentJourney(g, (Point){g->p.x, g->p.z});
         return;
@@ -538,7 +548,7 @@ void atlasView(Game *g) {
     bool dots = false;
     if (preview)
         dots = lineOfTravel(v, here, &d->trial, passed);
-    else if ((g->opt.guide || flagIndex(g) >= 0) && g->guide.found && g->guide.pin == g->pin)
+    else if ((g->opt.guide || guidedTravel(g)) && g->guide.found && g->guide.pin == g->pin)
         dots = lineOfTravel(v, here, &g->guide, 0);
     landmarksOnPaper(g, v, q);
     if (tracing)

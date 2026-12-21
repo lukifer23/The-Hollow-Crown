@@ -69,7 +69,7 @@ void enter(Game *g, int area, float x, float z) {
         dismount(g);
     g->p.area = area;
     g->shade = (Afterlight){0};
-    if (flagIndex(g) < 0)
+    if (!guidedTravel(g))
         g->pin = 0;
     g->fight = (Fight){.focus = -1};
     resetCoach(g);
@@ -117,7 +117,7 @@ void interact(Game *g, int i) {
         const Gate *other = gateAt(gate->other);
         Point pt = arrival(other);
         int area = sites[other->site].area;
-        int trail = fieldPin(g) >= 0 || visitingSite(g) >= 0 || flagIndex(g) >= 0 ? g->pin : 0;
+        int trail = fieldPin(g) >= 0 || visitingSite(g) >= 0 || guidedTravel(g) ? g->pin : 0;
         enter(g, area, pt.x, pt.z);
         g->pin=trail;
         g->face = p->yaw = atan2f(other->dx, other->dz);

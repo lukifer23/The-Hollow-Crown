@@ -246,7 +246,7 @@ static void hudPlay(Game *g) {
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "R1   Decorate       Loom   Rugs and colors");
-    } else if ((g->opt.guide || flagIndex(g) >= 0) && !combatBanner(g) &&
+    } else if ((g->opt.guide || guidedTravel(g)) && !combatBanner(g) &&
                (g->pin || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
         const Task *q = goal(g);
@@ -384,13 +384,16 @@ static void hudPlay(Game *g) {
             label(-320,411,0,GOLD,"A    Whistle for %s",name);
         else
             label(-320,411,0,TEAL,"Lead %s to the barn flags",name);
+    } else if (nearbySign(g) >= 0) {
+        panel(86, 401, 468, 44);
+        label(-320, 411, 0, GOLD, "A    Road signs   /   %s", signs[nearbySign(g)].name);
     } else if (g->opt.guide && !g->y && onLily(&p)) {
         panel(79, 401, 482, 44);
         label(-320, 411, 0, GOLD, "%s",
               g->opt.assist ? "Up   Line up      Hold forward and Y"
                             : "Face downhill    Hold forward and Y");
-    } else if (g->opt.guide && !g->y && p.area == FIELD &&
-               railBlocks(p.x, p.z, 1.39f, 0) && !g->notice) {
+    } else if (g->opt.guide && !g->y && p.area == FIELD && railBlocks(p.x, p.z, 1.39f, 0) &&
+               !g->notice) {
         panel(72,401,496,44);
         label(-320,411,0,TEAL,"%s",p.riding ? "Ride straight at the rail to jump"
                                               : "Y   Jump      L2   Run over the rail");
@@ -540,6 +543,9 @@ void hud(Game *g) {
         break;
     case SURVEY_GLASS:
         surveyPanel(g);
+        break;
+    case SIGNPOST:
+        signBoard(g);
         break;
     case WAYSIDE:
         if (g->inspected == RELAY || g->inspected == SHELL_KILN) {

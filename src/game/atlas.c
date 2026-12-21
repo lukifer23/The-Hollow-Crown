@@ -75,7 +75,7 @@ void atlasOpen(Game *g) {
     // Synchronize the walking line even if the player skipped the inset.
     Point next;
     float remaining;
-    if (g->opt.guide || flagIndex(g) >= 0)
+    if (g->opt.guide || guidedTravel(g))
         guideTurn(g, &next, &remaining);
 }
 static void measureRoute(Game *g) {
@@ -107,7 +107,7 @@ bool showJourney(Game *g) {
     d->mode = JOURNEY_MAP;
     d->zoom = dist(target.x - g->p.x, target.z - g->p.z) < 164 ? 2 : 1;
     d->proposed = target;
-    if (g->opt.guide || flagIndex(g) >= 0) {
+    if (g->opt.guide || guidedTravel(g)) {
         d->trial = g->guide;
         measureRoute(g);
     }
@@ -119,7 +119,7 @@ bool showJourney(Game *g) {
 bool canTrace(const Game *g) {
     const MapDesk *d = &g->desk;
     if (d->mode == MOVE_CURSOR)
-        return d->moving < 0 && (g->opt.guide || flagIndex(g) >= 0) && g->guide.found &&
+        return d->moving < 0 && (g->opt.guide || guidedTravel(g)) && g->guide.found &&
                g->guide.pin == g->pin;
     bool marked = d->mode == LIST_FLAGS && g->p.flagsOnMap[d->slot].set;
     return (d->mode == SET_FLAG || d->mode == JOURNEY_MAP || d->mode == BELL_ROUTE || marked) &&
@@ -175,9 +175,10 @@ static void browse(Game *g, int slot) {
 // Quest, animal and resident markers are transient. When one takes
 // the place of a persistent route, clear its saved needle as well.
 void pinDirection(Game *g, int pin) {
-    bool previous = flagIndex(g) >= 0;
+    bool previous = guidedTravel(g);
     g->pin = pin;
-    if ((previous || flagIndex(g) >= 0) && !g->save)
+    g->viaSign = 0;
+    if ((previous || guidedTravel(g)) && !g->save)
         g->save = 1;
 }
 static void choose(Game *g, int k, bool place) {
@@ -250,6 +251,10 @@ void atlasInput(Game *g, Cmd c) {
     unsigned h = c.hit;
     int k = d->slot;
     int delta = !!(h & (RIGHT | DOWN)) - !!(h & (LEFT | UP));
+    if (d->mode == PLACE_LIST) {
+        stopInput(g, h);
+        return;
+    }
     if (d->mode == TRACE_PATH) {
         if (h & (B | SPRINT)) {
             d->zoom = d->oldZoom;

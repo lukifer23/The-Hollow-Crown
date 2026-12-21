@@ -14,7 +14,8 @@ static void followNeedle(Game *walk, int site, int mark) {
     int still = 0;
     paths++;
     for (int tick = 0; tick < 12000; tick += 2) {
-        if ((mark >= 0 && nearbyPlace(walk) == mark) ||
+        if ((pin == PERSONAL - HOME_BELL && !walk->pin) ||
+            (mark >= 0 && nearbyPlace(walk) == mark) ||
             (site >= 0 &&
              (pin > 0 && pin <= nlandmarks ? dist(p->x - sites[site].x, p->z - sites[site].z) < 2.5f
                                            : nearest(walk) == site)))
@@ -46,6 +47,13 @@ static void followNeedle(Game *walk, int site, int mark) {
             walk->guide.explored, walk->guide.found, nearest(walk));
     assert(0);
 }
+void followSign(Game *walk, int mark) {
+    followNeedle(walk, -1, mark);
+    assert(!walk->pin && !walk->viaSign);
+    assert(mark < 0 ? dist(walk->p.x - sites[CHIMES].x, walk->p.z + 2) < 2.4f
+                    : visitedPlace(&walk->p, mark));
+}
+
 void reachByGuide(int site) {
     // Start before and during each shift. Alternate on foot and Rowan.
     // Use an independent simulation so each route must reach a live greeting.

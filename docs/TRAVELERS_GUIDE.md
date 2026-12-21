@@ -228,6 +228,30 @@ Try **R1** in conversation with Fen, Len, Yara or Rime. They know different part
 
 Read **The ninth goat** all the way to the wet boots. Go back and ask Len about them.
 
+## Places and road signs
+
+**0.68** · From Brindlewick take the south road. When you see the gold point of a wooden post, walk up and press **A**. You keep every name on it, even if you go back with **B**.
+
+* **Choose a road.** Use Up or Down. Each carving has a full name beside it. SEA leads to Saltwake. FORT leads to the Last Watch. The direction tells you how the road starts. The distance is straight to the landmark.
+* **See the turns.** Press **A** again. The game draws the road around the hills and measures the actual walk. **L2** lets you trace the bends. **B** closes the trace. **A** from the map sets off.
+* **Take a shortcut.** Press **X** at the sign if you'd like a walking path across country instead. You can wander off either route. The needle can find a path from where you are. Continue keeps your destination and the road you chose.
+* **Go home.** Look for a red BELL board or choose the bell from Places. For a quick trip to the bell from anywhere in Hearthvale, **Select → A → R2 → Y → A**. Your original quest comes back when you arrive. To end a detour early, press **A** on **Clear pin** on the map.
+
+| The south fork | Two things you might have missed |
+|---|---|
+| ![The first sign outside Brindlewick](shots/underPost.png) | ![A farm and a stone in Look closer](shots/lookAgain.png) |
+
+**Find somewhere again.** Open **Select → A** in Hearthvale. Press **Left** or **Right** on the village or region map. The nearest places come first. Up and Down choose a row. Left and Right skip a page. Use **L1 / R1** to switch lists.
+
+| List | What it tells you |
+|---|---|
+| Nearest | Every place in these lists, plus the Brindlewick bell. Distance is direct. |
+| Road signs | Directions you've picked up. You can have a name without having been there. |
+| Look closer | You got close on the ground. The hollow diamond means there's still something to look at. Return and press **A**. |
+| Read | You stopped and made a note. The gold square records your discovery. Check the journal for any unfinished stories. |
+
+In Places press **A** for directions and a map, **X** to head straight out or **B** to return. Choosing a place leaves your four personal flags alone. Your region map still turns with **L1 / R1**. Up and Down browse your notes, or your visits if you haven't made a note yet. Older travelers keep every recorded landmark. Start collecting signs and passing visits on your next walk.
+
 ## My flags
 
 From the open country of Hearthvale, including Brindlewick, the Bellcut, Saltwake and the Last Watch, press **Select → A → R2**. On a keyboard use **Tab → E → C**. The world pauses while you plan.

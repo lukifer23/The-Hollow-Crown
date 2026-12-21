@@ -118,7 +118,7 @@ const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
-    if (flagIndex(g) >= 0 && outside(g->p.area))
+    if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
     if (g->p.riding && !g->pin && g->p.area == FIELD &&
         ((g->p.tracked == Q_TOR && !g->p.hillside) ||
@@ -700,6 +700,10 @@ void journalInput(Game *g, Cmd c) {
             }
             return;
         }
+        if (g->p.area == FIELD && (h & (LEFT | RIGHT)) && !(h & B)) {
+            listStops(g);
+            return;
+        }
         if (g->p.area==FIELD && (h & X)) {
             g->regionChart=!g->regionChart;
             g->chartPan=0;
@@ -707,9 +711,9 @@ void journalInput(Game *g, Cmd c) {
             return;
         }
         if (g->p.area==FIELD && g->regionChart) {
-            int n=1+readCount(&g->p);
+            int n = 1 + (readCount(&g->p) ? readCount(&g->p) : visitCount(&g->p));
             if (d) g->chartPan=0;
-            else if (h & (L|R|LEFT|RIGHT)) {
+            else if (h & (L | R)) {
                 int mark=markedPlace(&g->p,g->row);
                 float z=mark<0 ? g->p.z:waymarks[mark].z;
                 float x = mark < 0 ? g->p.x : waymarks[mark].x;
@@ -717,7 +721,7 @@ void journalInput(Game *g, Cmd c) {
                                         : surveyAt(blockX(x), blockZ(z));
                 if (!g->chartPan && x > 238)
                     sheet = PASS_SHEET;
-                sheet = (sheet + (h & (L | LEFT) ? SURVEY_COUNT - 1 : 1)) % SURVEY_COUNT;
+                sheet = (sheet + (h & L ? SURVEY_COUNT - 1 : 1)) % SURVEY_COUNT;
                 g->chartPan=sheet?sheet:-1;
                 g->row=0;
                 return;

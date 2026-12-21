@@ -71,7 +71,7 @@ bool valid(const Save *p) {
         return false;
     if (!knownTailoring(p->stitching) || !knowsSign(p, p->stitching.sign))
         return false;
-    if (!validFlags(p) || !validLayout(p) || !validPottery(p))
+    if (!validVisits(p) || !validFlags(p) || !validLayout(p) || !validPottery(p))
         return false;
     if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
         return false;
@@ -164,6 +164,10 @@ enum {
     FLAG_BASE = 0x40001,
     FLAG_ACTIVE = 0x40010,
     LEAD_RECORD = 0x40011,
+    VISITED_BASE = 0x40020,
+    ROADS_BASE = 0x40022,
+    PLACE_ACTIVE = 0x40030,
+    SIGN_ROUTE = 0x40031,
     NEW_SEAM = 0x50001,
     ROOM_BASE = 0x60000,
     // Two old unknown-item fixtures (0x60010 and 0x60012) stay protected.
@@ -203,8 +207,8 @@ enum {
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
     // Seven story, two regional, one active flag, extra seam, book,
-    // sketch, tailoring and journal leads. Furniture index zero means no object.
-    TAGGED = 7 + 2 + 1 + 1 + 1 + 1 + 1 + 1,
+    // sketch, tailoring, journal leads, two visit words and one destination.
+    TAGGED = 7 + 2 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -395,6 +399,40 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     return -2;
                 hasCoast = true;
                 r->p.shore = value;
+                continue;
+            }
+            if (tag == SIGN_ROUTE) {
+                if (!value || (!r->p.followPlace && r->p.followFlag != HOME_BELL + 1))
+                    return -1;
+                if (value > 65535 || !itinerary(value, r->p.followPlace - 1))
+                    return -2;
+                r->p.viaSign = (int)value;
+                continue;
+            }
+            if (tag == PLACE_ACTIVE) {
+                if (value > NMARKS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.followPlace = value;
+                continue;
+            }
+            if (tag >= VISITED_BASE && tag < ROADS_BASE + COUNT(r->p.roads)) {
+                bool road = tag >= ROADS_BASE;
+                unsigned word = tag - (road ? ROADS_BASE : VISITED_BASE);
+                if (word == 1 && (value >> (NMARKS - 33)) > 1u)
+                    return -2;
+                if (!value)
+                    return -1;
+                if (road) {
+                    // A future sign can point at an existing private place.
+                    // Protect its bank even if we still know the location.
+                    for (int k = 0; k < 32; k++)
+                        if ((value & (1u << k)) && !destinations[32 * word + k + 1].name)
+                            return -2;
+                    r->p.roads[word] = value;
+                } else
+                    r->p.visited[word] = value;
                 continue;
             }
             if (tag == LEAD_RECORD) {
@@ -689,6 +727,24 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (leads) {
             put(&b, LEAD_RECORD);
             put(&b, leads);
+        }
+        for (int k = 0; k < COUNT(val->p.visited); k++)
+            if (val->p.visited[k]) {
+                put(&b, VISITED_BASE + k);
+                put(&b, val->p.visited[k]);
+            }
+        for (int k = 0; k < COUNT(val->p.roads); k++)
+            if (val->p.roads[k]) {
+                put(&b, ROADS_BASE + k);
+                put(&b, val->p.roads[k]);
+            }
+        if (val->p.followPlace) {
+            put(&b, PLACE_ACTIVE);
+            put(&b, val->p.followPlace);
+        }
+        if (val->p.viaSign) {
+            put(&b, SIGN_ROUTE);
+            put(&b, val->p.viaSign);
         }
         unsigned extra =
             (val->p.nightTales >> 16) | (val->p.dawnTales >> 16) << 8 | (val->p.bySun >> 16) << 16;

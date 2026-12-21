@@ -284,6 +284,14 @@ with TemporaryDirectory() as directory:
               current[:92]+pack('<II',0x40011,1<<17),  # fleet requires water
               current[:92]+pack('<II',0x40011,1<<21),  # table requires the pipes
               current[:92]+pack('<4I',0x40011,1<<19,0x40011,1<<20),
+              current[:92]+pack('<II',0x40020,0),   # empty visits
+              current[:92]+pack('<4I',0x40021,1,0x40021,2),
+              current[:92]+pack('<4I',227,1,0x40020,1),  # read and unread
+              current[:92]+pack('<II',0x40022,0),
+              current[:92]+pack('<II',0x40031,101), # missing destination
+              current[:92]+pack('<II',0x40030,0),
+              current[:92]+pack('<II',0x40030,2), # never visited or seen on a sign
+              current[:92]+pack('<6I',0x40010,5,0x40022,2,0x40030,2), # two needles
               current[:92]+pack('<II',0x40010,0),             # empty follow record
               current[:92]+pack('<4I',0x40001,0x80008000,0x40003,0x80008000),
               current[:92] + pack('<II', 0x20002, 0), # absent is implicit
@@ -397,6 +405,11 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x40005,0x7ff58001),
                       current[:92]+pack('<II',0x40011,1<<31),  # future lead, protect both banks
                       current[:92]+pack('<II',0x40010,6),
+                      current[:92]+pack('<II',0x40021,1<<31),
+                      current[:92]+pack('<II',0x40023,1<<31),
+                      current[:92]+pack('<II',0x40022,1), # later sign for Stone V
+                      current[:92]+pack('<II',0x40030,256),
+                      current[:92]+pack('<4I',0x40010,5,0x40031,12345), # future fork
                       current[:92]+pack('<II',111,25),
                       current[:92]+pack('<II',111,26),
                       current[:92]+pack('<II',0x20007,16),

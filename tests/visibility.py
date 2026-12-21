@@ -37,3 +37,4 @@ compare("refusal", "keepDoor imprint emptyHall imperial oneHand northArch fortyT
 compare("watch", ("westFoot laurelWay goatStone laurelHerd firstWatch highRuin yellowStone northSight gateGlass "
                   "lastMist theWayIn gateView noBolt solarHall theMess roadOut meal fiveCups eastWall "
                   "storehouse lowGate cartWay thinAir drop southernWatch goldShed antlers stoneRoads highBirches").split())
+compare("signs", "firstFork underPost pastFork farmWalk farmFork southHome".split())

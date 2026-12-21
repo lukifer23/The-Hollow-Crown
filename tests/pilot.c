@@ -172,6 +172,11 @@ void approach(int expected, float remaining, const char *frame) {
     // A full walk across Hearthvale can exceed 500 m, plus bridge turns.
     int budget = g.p.area == FIELD ? 9300 : expected == WILD_TARGET ? 7800 : 4400;
     for (int n = 0; n < budget; n += 2) {
+        if (expected == -4 && remaining == 0 && !g.pin) {
+            if (frame)
+                mark(frame);
+            return;
+        }
         if(goal(&g)->site!=expected) {
             fprintf(stderr,"Quest %s needs '%s' (%d) instead of %d in %s at %.2f %.2f\n",
                 questTitle(g.p.tracked),goal(&g)->goal,goal(&g)->site,expected,

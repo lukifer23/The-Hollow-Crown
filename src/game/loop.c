@@ -45,7 +45,10 @@ void resume(Game *g, Save p) {
                 .fight.focus = -1};
     if (p.followFlag > 0)
         g->pin = PERSONAL - (p.followFlag - 1);
-    g->p.followFlag = 0;
+    else if (p.followPlace > 0)
+        g->pin = -p.followPlace;
+    g->viaSign = p.viaSign;
+    g->p.viaSign = g->p.followPlace = g->p.followFlag = 0;
     populate(g);
     if (p.area == KITE_SEA)
         skyResume(g);
@@ -180,6 +183,10 @@ static void menu(Game *g, Cmd c) {
     if (!h)
         return;
     g->sound = UI;
+    if (g->page == SIGNPOST) {
+        signInput(g, h);
+        return;
+    }
     if (g->page == RECAP) {
         turnStory(g, h);
         return;
@@ -674,8 +681,8 @@ void step(Game *g, Cmd c) {
     if (p->area == FIELD || g->wind.carry)
         windWalk(g, c);
     reachFlag(g);
-    if (g->pin < 0 && nearbyPlace(g) == -1-g->pin)
-        g->pin=0;
+    if (p->area == FIELD)
+        reachPlace(g);
     if (g->pin > 0 && g->pin<=nlandmarks && outside(p->area)) {
         const Site *s=sites+landmarks[g->pin-1].site;
         if (dist(s->x - p->x, s->z - p->z) < 2.5f)
@@ -722,6 +729,17 @@ void step(Game *g, Cmd c) {
         } else if (callRange(g)) {
             lowerBow(g);
             whistleFlock(g);
+        } else {
+            int sign = nearbySign(g);
+            if (sign >= 0) {
+                lowerBow(g);
+                copySign(g, sign);
+                g->page = SIGNPOST;
+                g->inspected = sign;
+                g->row = 0;
+                g->notice = 0;
+                g->sound = UI;
+            }
         }
     }
     if (p->area != previousArea)

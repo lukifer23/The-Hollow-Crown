@@ -10,7 +10,9 @@ const char *mapGoal(const Game *g) {
         if (g->pin > 0 && g->pin <= nlandmarks)
             return landmarks[g->pin - 1].name;
         if (g->pin < 0 && g->pin >= -NMARKS)
-            return waymarks[-1 - g->pin].name;
+            return destinations[-g->pin].name && !seenPlace(&g->p, placeIndex(g))
+                       ? destinations[-g->pin].name
+                       : waymarks[placeIndex(g)].name;
     }
     return t->goal;
 }

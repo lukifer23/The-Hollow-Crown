@@ -40,6 +40,8 @@ Save safeProfile(const Game *g) {
     if (g->page == DRESSING)
         restoreAppearance(&p, g->previous);
     p.followFlag = flagIndex(g) + 1;
+    p.followPlace = placeIndex(g) + 1;
+    p.viaSign = guidedTravel(g) ? g->viaSign : 0;
     if (g->page == SKY_LIFT && g->wind.voyage != SKY_RESCUE) {
         p.x = g->wind.origin.x;
         p.z = g->wind.origin.z;
