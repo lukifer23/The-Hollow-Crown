@@ -305,6 +305,13 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20003, 6), # no Bess
               current[:92] + pack('<II', 0x20004, 2), # no tea guests
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
+              current[:92] + pack('<II', 0x2000a, 0), # no attestation
+              current[:92] + pack('<II', 0x2000a, 1), # no stair
+              current[:92] + pack('<4I',0x20008,255,0x2000a,5|128), # lamp before smith
+              current[:92] + pack('<4I',0x20008,255,0x2000a,1|512), # loft before either house
+              current[:92] + pack('<4I',0x20008,255,0x2000a,3|(6<<19)), # bad tide detent
+              current[:92] + pack('<4I',0x20008,255,0x2000a,1|16384), # order without the sky
+              current[:92] + pack('<6I',0x20008,255,0x2000a,1,0x2000a,1),
               current[:92] + pack('<II', 0x20009, 0),  # missing cart
               current[:92] + pack('<II', 0x20009, 257), # chime before departure
               current[:92] + pack('<II', 0x20009, 2 | 8<<8), # lower road before farm
@@ -420,6 +427,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',111,27),
                       current[:92]+pack('<II',111,28),
                       current[:92]+pack('<II',111,29),
+                      current[:92]+pack('<II',0x2000a,1<<30), # future skywork
                       current[:92]+pack('<II',0x20009,5),
                       current[:92]+pack('<II',0x20009,4 | 64<<8),
                       current[:92]+pack('<II',0x20008,256),
@@ -738,3 +746,18 @@ with TemporaryDirectory() as directory:
         data = record.read_bytes()
         assert signed(data[:-4])==data and unpack_from("<I",data,4)[0] == FORMAT
         assert pack("<II",0x20009,1) in data
+
+# 4fd433e, the complete pre-Vault journey. Both banks must now remember
+# the sun stair. The previous free ride and all paid work stay intact.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/cart-0681.hex").read_text())
+    assert signed(seed[:-4]) == seed and unpack_from("<5I",seed) == (0x4e574144,29,0,573,3)
+    (Path(directory)/"dawn-0-1.save").write_bytes(seed)
+    run(directory, "old_cart")
+    banks = sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    for record in banks:
+        data = record.read_bytes()
+        assert signed(data[:-4])==data and unpack_from("<I",data,4)[0] == FORMAT
+        assert pack("<II",0x2000a,1) in data
+        assert pack("<II",0x20009,4 | 63<<8) in data

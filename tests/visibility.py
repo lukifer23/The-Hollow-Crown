@@ -34,6 +34,8 @@ compare("sail", ("firstMolt littleVoice kid goldDrum dropWind duck holdFast loos
                  "rescue aboveKid touchDown thePerch herdSong again nestUp liftOff honey gilded citadel "
                  "perchView highShelf highWhistle goldenRampart clouds rideAlong skyRoad returnPerch").split())
 compare("refusal", "keepDoor imprint emptyHall imperial oneHand northArch fortyTwo boots chipped smithSays visitor answeringDoor doorway guestPrint".split())
+compare("orbits", ("firstSky pocketChart wingsClosed starCistern chartLines firstWell postRoom herRider "
+                    "topOfTheRun mouthOfFire firstBreeze secondBreeze fiveFromAbove lastGuard skyPrint").split())
 compare("watch", ("westFoot laurelWay goatStone laurelHerd firstWatch highRuin yellowStone northSight gateGlass "
                   "lastMist theWayIn gateView noBolt solarHall theMess roadOut meal fiveCups eastWall "
                   "storehouse lowGate cartWay thinAir drop southernWatch goldShed antlers stoneRoads highBirches").split())

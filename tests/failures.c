@@ -153,6 +153,25 @@ int main(int argc, char **argv) {
     for (int slot = 1; slot <= 2; slot++)
         assert(load(slot, &disk) == 1 && disk.gold == slot && metBefore(&disk, PIP) &&
                disk.watch == (slot == 1 ? (WATCH_GLASS | PRESS_OPEN) : WATCH_RECORDS));
+    // A musician goes down the stair. No torn writes or duplicate
+    // fields can displace the earlier records or touch another slot.
+    g.p.area = ORRERY;
+    g.p.z = -11;
+    g.p.tracked = Q_ORBITS;
+    g.p.carriage = CART_OPEN;
+    g.p.chimes = CART_SONG;
+    g.p.skyworks = SAW_ORRERY | SAW_CISTERN | FIRED_GLASS | (4u << SKY_COL) | (1u << SKY_ROW);
+    assert(valid(&g.p));
+    for (int i = FULL; i <= REMOUNT; i++) {
+        failure = i;
+        assert(!writeSave(2, &g.p) && lastWriteIssue() == expected[i]);
+        failure = OK;
+        assert(load(2, &disk) > 0 && !disk.skyworks && !disk.chimes && disk.gold == 2);
+    }
+    assert(writeSave(2, &g.p) && load(2, &disk) > 0 && disk.skyworks == g.p.skyworks &&
+           disk.chimes == CART_SONG && disk.tracked == Q_ORBITS);
+    assert(load(1, &disk) > 0 && !disk.skyworks && !disk.chimes && disk.gold == 1);
+    puts("PASS saved shutter and cart survive the retry without a partial award");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

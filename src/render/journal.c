@@ -5,11 +5,11 @@
 
 static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
-    static const int symbols[] = {I_BELL,   I_LAMP,  I_BOOK,  I_SHIELD,  I_LEAF,   I_PAW,
-                                  I_SUN,    I_CROWN, I_SPARK, I_SHIELD,  I_BOOK,   I_BOW,
-                                  I_PEOPLE, I_LEAF,  I_BLOOM, I_COMPASS, I_BOOK,   I_LAMP,
-                                  I_SUN,    I_BLOOM, I_PAW,   I_PEOPLE,  I_LAMP,   I_SPARK,
-                                  I_TEA,    I_PAW,   I_CROWN, I_LAMP,    I_COMPASS};
+    static const int symbols[] = {I_BELL,   I_LAMP,  I_BOOK,  I_SHIELD,  I_LEAF,    I_PAW,
+                                  I_SUN,    I_CROWN, I_SPARK, I_SHIELD,  I_BOOK,    I_BOW,
+                                  I_PEOPLE, I_LEAF,  I_BLOOM, I_COMPASS, I_BOOK,    I_LAMP,
+                                  I_SUN,    I_BLOOM, I_PAW,   I_PEOPLE,  I_LAMP,    I_SPARK,
+                                  I_TEA,    I_PAW,   I_CROWN, I_LAMP,    I_COMPASS, I_SUN};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -21,7 +21,7 @@ const char *questRegion(int id) {
         "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox",
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
-        "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road"};
+        "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -111,6 +111,16 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_ORBITS) {
+        unsigned w = p->skyworks;
+        milestones((Entry[]){{"Glass", w & FIRED_GLASS},
+                             {"River", w & FIRED_RIVER},
+                             {"Smith", w & FIRED_SMITH},
+                             {"Lamp", w & FIRED_LAMP}});
+        if (w & FIRED_POST)
+            label(55, 366, 0, TEAL, "Dragon post     /     All five fires");
+        else
+            label(55, 366, 0, MUTED, "One hour for five     /     Y   Read a hint");
     } else if (g->row == Q_CART) {
         milestones((Entry[]){{"Cart", p->carriage},
                              {"Birches", p->carriage >= CART_BIRCHES},

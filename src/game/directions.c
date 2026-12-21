@@ -566,6 +566,20 @@ static bool followLane(const Game *g, GuidePath *t, Point at, Point to) {
     return t->count > 0;
 }
 
+// The vents are safe to walk through, but the coal is not. Add a bend
+// on either side of each live blast while carrying it. Use the ordinary
+// plan for the approach in case the forge is between us and the gap.
+static bool leadCoal(const Game *g, GuidePath *t, Point at, Point to) {
+    static const Point path[] = {
+        {-5.6f, -2.9f}, {-5.6f, 1.26f}, {5.6f, 3.34f}, {5.6f, 7.71f}, {6, 10.27f}};
+    int first = at.z < -1.65f ? 0 : at.z < -.35f ? 1 : at.z < 4.85f ? 2 : at.z < 6.15f ? 3 : 4;
+    if (!plan(g, t, at, path[first]) || t->count + COUNT(path) - first - 1 > COUNT(t->bends))
+        return false;
+    for (int i = first + 1; i < COUNT(path); i++)
+        t->bends[t->count++] = path[i];
+    t->goal = to;
+    return true;
+}
 bool guideTurn(Game *g, Point *next, float *remaining) {
     GuidePath *t = &g->guide;
     const Save *p = &g->p;
@@ -600,15 +614,18 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
                       !gradeLine(p->area, at, aim, p->riding ? .49f : .32f, true);
         }
     }
+    bool windy =
+        p->area == EMBER_RISE && g->vault.coal && site == RISE_WICK && !(p->skyworks & STORED_WIND);
     if (rebuild)
-        t->found = followLane(g, t, at, to) || plan(g, t, at, to);
+        t->found =
+            (windy && leadCoal(g, t, at, to)) || followLane(g, t, at, to) || plan(g, t, at, to);
     if (!t->found) {
         if (!waypoint(g, next))
             return false;
         *remaining = gap(at, *next);
         return true;
     }
-    while (t->next + 1 < t->count && gap(at, t->bends[t->next]) < 1.4f &&
+    while (t->next + 1 < t->count && gap(at, t->bends[t->next]) < (windy ? .62f : 1.4f) &&
            // A galloping rider can step a fraction beyond a sharp turn.
            // Accept a downhill join instead of pointing back at their feet.
            gradeLine(p->area, at, t->bends[t->next + 1], p->riding ? .54f : .404f,

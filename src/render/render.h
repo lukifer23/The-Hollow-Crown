@@ -23,8 +23,11 @@ typedef struct {
     float rowCpuMs, rowUploadMs;
     int inkSheet, inkBytes, inkPending;
     int renderArea;
+    int roomSlots, roomBuilt, roomHit, roomDrop, roomBytes;
+    float roomCpuMs, roomUploadMs;
     float inkMs;
 } Stats;
+enum { ROOM_SLOTS = 4, ROOM_LIMIT = 512 * 1024 };
 extern Stats stats;
 enum { PILOT_MID = 199 };
 extern V eye;

@@ -1,4 +1,4 @@
-"""Fifteen story prints and three drawings to find on the road. RGB, native size."""
+"""Seventeen story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -714,19 +714,91 @@ def refusal(a):
     a.flare(99,108,MILK,6)
 
 
+def hanging_sky(a):
+    a.stars()
+    for side in (-1,1):
+        def at(u,v):
+            return (84+side*u,v)
+        a.line(HONEY, 1.35, at(45,1),at(45,57))
+        a.poly(INK,at(76,55),at(39,67),at(0,101),at(51,117),at(76,104))
+        for k in range(8):
+            a.poly(HONEY if k%2 else GILT, at(14+k*8,81-k*4),at(21+k*8,77-k*4),
+                   at(51+k*4,127-k*5),at(41+k*5,110-k*4))
+            a.line(MILK,1.2,at(18+k*8,80-k*4),at(49+k*4,121-k*5))
+        a.line(WINE,6,at(0,94),at(45,57),at(76,44))
+        a.line(GILT,2,at(0,93),at(45,55),at(76,42))
+        a.disc(*at(45,56),6,POP,GILT,2)
+    a.disc(84,92,47,INDIGO,MILK,2.5)
+    for i in range(40):
+        t=i*pi/20
+        a.line(GILT,1,polar(84,92,45,t),polar(84,92,40 if i%5 else 37,t))
+    a.halo(84,92,22)
+    for i,(x,y) in enumerate(ring(84,92,43,5)):
+        a.disc(x,y,7,SEA,MINT,2)
+        a.flare(x,y,MILK,6)
+    # A rising ellipse across the sun.
+    arc=[(84+61*cos(i*.126)-6*sin(i*.126),92-24*cos(i*.126)-13*sin(i*.126)) for i in range(25,51)]
+    a.line(INK,4,*arc)
+    a.line(MINT,1.7,*arc)
+    for i in range(5):
+        a.line(GILT,1,(52-i*7,149+i*6),(116+i*7,149+i*6))
+    a.disc(84,148,7,INK)
+    a.poly(INK,(78,152),(90,152),(104,178),(64,178))
+    a.line(MINT,2,(79,154),(89,154),(99,176),(84,168),(69,176),(79,154))
+    a.flare(84,161,GILT,4)
+
+
+def unopened(a):
+    a.stars()
+    # In one window, a courier going over the snow on foot. Below it
+    # an envelope guarded by a cat with one bright glass eye.
+    a.halo(112,59,21)
+    a.ridge(90,PINE,SEA)
+    a.poly(MILK,(0,69),(59,78),(94,91),(168,72),(168,137),(0,137))
+    a.line(SEA,3,(154,91),(98,99),(92,94))
+    a.disc(66,66,6,INK)
+    a.poly(INK,(61,71),(70,68),(89,80),(62,78))
+    a.line(INK,3,(71,72),(74,84),(79,84))
+    a.line(INK,3,(66,73),(63,81),(57,78))
+    a.line(RUST,3,(71,70),(81,65),(92,66))
+    a.line(INK,3,(61,72),(57,74),(56,82))
+    a.line(INK,1.7,(56,69),(54,86))
+    for i in range(7):
+        x=89+i*9
+        a.line(WINE,1.2,(x,86+i%2*3),(x+4,86+i%2*3))
+    a.poly(WINE,(10,97),(159,97),(164,188),(5,188))
+    a.poly(HONEY,(19,103),(149,103),(149,169),(19,169))
+    a.poly(MILK,(19,103),(149,103),(84,148))
+    for side in (-1,1):
+        x=84+side*47
+        a.line(INK,6,(x,93),(x,176))
+        a.line(GILT,2,(x,93),(x,176))
+        a.poly(GILT,(84,131),(84+side*23,114),(84+side*17,144))
+        a.line(WINE,2,(84+side*14,149),(84+side*48,168))
+    a.disc(84,141,20,GILT,HONEY,2)
+    a.disc(92,137,5,SEA)
+    a.flare(92,137,MILK,4)
+    a.line(WINE,2,(72,138),(76,136),(80,138))
+    a.poly(WINE,(80,142),(88,142),(84,146))
+    for x in (74,94):
+        a.line(WINE,1,(x,145),(x+(x-84)*1.7,141))
+        a.line(WINE,1,(x,146),(x+(x-84)*1.6,151))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
              (rime, INDIGO, POP), (grove, INDIGO, SEA), (fox, WINE, HONEY),
              (meal, INDIGO, POP), (post, PINE, SEA), (tern, INDIGO, SEA),
              (shell_house, INDIGO, SEA), (shepherd, WINE, POP), (refusal, INK, SEA),
+             (hanging_sky, INDIGO, PINE), (unopened, WINE, POP),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==18
-    art = Image.new("RGB", (W*6, H*3))
+    assert len(pages)==20
+    art = Image.new("RGB", (W*5, H*4))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<15 else i-3, top, bottom)
+        page = Print(i if i<12 else i+3 if i<17 else i-5, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%6*W, i//6*H))
+        art.paste(page.finish(), (i%5*W, i//5*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

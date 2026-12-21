@@ -554,6 +554,9 @@ void hud(Game *g) {
     case SURVEY_GLASS:
         surveyPanel(g);
         break;
+    case CLOCK_FACE:
+        skyPlate(g);
+        break;
     case SIGNPOST:
         signBoard(g);
         break;
@@ -630,7 +633,11 @@ void hud(Game *g) {
             label(43, 444, 0, TEAL, "X   Quest list");
         } else if (memoryIndex(g->dialog) >= 0)
             label(43, 444, 0, TEAL, "X   Stories");
-        if (offerWatch(g))
+        if (skyPass(g))
+            label(200, 444, 0, TEAL,
+                  g->dialog == SUN_DAIS ? "Y  Down the stair        A  OK"
+                                        : "Y  Mail ladder           A  OK");
+        else if (offerWatch(g))
             label(212, 444, 0, TEAL, "Y  Follow the Watch         A  OK");
         else if (g->dialog == WICK && p.secondFire)
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");

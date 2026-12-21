@@ -547,28 +547,70 @@ assert pixels_in(lamps["gooseKept"],(378,29,610,85),teal)>300
 assert pixels_in(lamps["torStory"],(37,184,341,223),teal)>300
 print("PASS four distinct patterns before sketching, hanging lamp and Tor's journal receipt")
 
+def room_budget(frames):
+    order=[]
+    for row in frames:
+        assert 0 < int(row['geometry_kib']) <= 15000
+        count = int(row['room_slots'])
+        size = int(row['room_bytes'])
+        area = int(row['render_area'])
+        built, hit, drop = (int(row[k]) for k in ('room_built','room_hit','room_evicted'))
+        assert built+hit <= 1 and drop<=built
+        assert size <= 512*1024 and bool(size) == bool(built)
+        assert size <= int(row['upload_bytes'])
+        if drop:
+            assert count == 4 and len(order)==4
+            order.pop(0)
+        if built:
+            assert area not in order and row['phase'] in ('transition','first')
+            order.append(area)
+        if hit:
+            assert area in order and not size
+            order.remove(area)
+            order.append(area)
+        assert count == len(order) <= 4
+        yield area, built, hit, drop
+
+def room_journey(frames):
+    builds=hits=drops=0
+    for area,built,hit,drop in room_budget(frames):
+        builds+=built
+        hits+=hit
+        drops+=drop
+    assert builds >= 10 and hits >= 4 and drops == builds-4, (builds,hits,drops)
+    print("PASS four-room cache, journey entries / hits / evictions",builds,hits,drops)
+
+def room_stair(frames):
+    made=[]
+    hits=0
+    for area,built,hit,drop in room_budget(frames):
+        if built: made.append(area)
+        hits+=hit
+    assert made == [23,24,26,25] and hits>=4,(made,hits)
+    print("PASS one build per chamber through retreats, ladder and resumes",made,hits)
+
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
             "housePrint", "goldenPrint", "guestPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
-               width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+               width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1008*576*3
-sheet = Image.frombytes("RGB",(1008,576),printed)
+assert len(printed)==840*768*3
+sheet = Image.frombytes("RGB",(840,768),printed)
 
 def check_clue(im, col):
-    x = (3+col)*168
-    original = sheet.crop((x,384,x+168,576))
+    x = (2+col)*168
+    original = sheet.crop((x,576,x+168,768))
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
 for i, name in enumerate(chapters):
-    x, y = i%6*168, i//6*192
+    x, y = i%5*168, i//5*192
     plate = sheet.crop((x,y,x+168,y+192))
     delta = ImageChops.difference(plate,case[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
@@ -576,7 +618,23 @@ for i, name in enumerate(chapters):
 assert pixels_in(case["pauseBook"],(379,395,490,425),teal)>180
 assert pixels_in(postmark["mailHome"],(251,443,383,470),teal)<8
 assert pixels_in(case["storyTypes"],(48,397,207,420),amber)>285
-print("PASS all fifteen story prints, questions and journal category at native UI resolution")
+sky = capture(("skyPrint","satchelPrint","pocketChart","chartLines","firstSky","mouthOfFire",
+               "windward","crossedGlass","herRider","fiveFromAbove","lastGuard","astronomer"),
+              width=320, route="build/orbits.txt", index="build/orbits-points.txt", verify=True,metrics=room_stair)
+for x, name in ((0,"skyPrint"),(168,"satchelPrint")):
+    delta = ImageChops.difference(sheet.crop((x,576,x+168,768)),sky[name].crop((47,95,215,287)))
+    assert max(ImageStat.Stat(delta).mean) < 2.1, name
+    assert pixels_in(sky[name],(53,309,591,362),teal) > 550, name
+print("PASS all seventeen story prints, questions and journal category at native UI resolution")
+# A north-up chart and the tide table stay clear of the text box.
+for name in ("pocketChart","chartLines"):
+    assert pixels_in(sky[name],(160,34,474,231),lambda r,g,b:r>210 and r>g+18 and b<170)>38000,name
+    assert pixels_in(sky[name],(221,50,414,230),lambda r,g,b:r<125 and g<97)>2000,name
+assert pixels_in(sky["herRider"], (240,12,400,146),lambda r,g,b:r>218 and g>198)>7200
+assert pixels_in(sky["lastGuard"],(76,24,585,286),amber)>5200
+for x,y in ((135,242),(252,175)):
+    assert pixels_in(sky["windward"],(x-10,y-14,x+10,y+14),amber)>16
+print("PASS vault charts, cat's letter, needle through both gaps and the open wings")
 ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
 leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
 assert pixels_in(case["greenLetter"], (92,170,210,266),
@@ -911,9 +969,10 @@ for k in ("citadel","rideAlong","honey"):
 for u,v in ((117,266),(285,206)):
     assert pixels_in(dragon["perchMap"],(u-14,v-13,u+14,v+14),honey)>18
 done_row("allTwentySix",4)
-done_row("allTwentySeven",4)
-done_row("allTwentyEight",5)
-done_row("allTwentyNine",5)
+done_row("allTwentySeven",3)
+done_row("allTwentyEight",4)
+done_row("allTwentyNine",4)
+done_row("allThirty",5)
 assert pixels_in(case["torDone"],(37,182,322,223),teal)>300
 assert pixels_in(case["torGift"],(40,340,582,429),cream)>1800
 for picture in ("paperTree","torHouse"):

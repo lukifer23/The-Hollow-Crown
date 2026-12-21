@@ -592,6 +592,8 @@ int main(int argc, char **argv) {
         returnPass();
     else if (!strcmp(argv[2], "old_sail"))
         returnToHall();
+    else if (!strcmp(argv[2], "old_cart"))
+        beforeAstronomy();
     else if (!strcmp(argv[2], "old_tree"))
         beforeBrakes();
     else if (!strcmp(argv[2], "barley"))
@@ -600,6 +602,8 @@ int main(int argc, char **argv) {
         forksWalk();
     else if (!strcmp(argv[2], "notices"))
         noticesWalk();
+    else if (!strcmp(argv[2], "orbits"))
+        orbitsWalk();
     else if (!strcmp(argv[2], "refusal"))
         refusalWalk(false);
     else if (!strcmp(argv[2], "sail"))

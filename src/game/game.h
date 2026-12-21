@@ -86,7 +86,8 @@ enum {
     WIND_TALE,
     SKY_LIFT,
     SIGNPOST,
-    CART_BOOK
+    CART_BOOK,
+    CLOCK_FACE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -120,6 +121,7 @@ enum {
     Q_SHADOW = 26,
     Q_TOR = 27,
     Q_CART = 28,
+    Q_ORBITS = 29,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -196,6 +198,10 @@ enum {
     SCRIPTORIUM = 20,
     SHIELD_FORGE = 21,
     WATCH_MESS = 22,
+    ORRERY = 23,
+    TIDE_GLASS = 24,
+    EMBER_RISE = 25,
+    POST_LOFT = 26,
     AREAS
 };
 typedef struct {
@@ -376,6 +382,28 @@ enum {
     CART_HIGH,
     CART_MID,
     CART_LOW,
+    SKY_STAIRS,
+    SKY_WEST,
+    SKY_EAST,
+    SKY_DIAL,
+    SKY_LOG,
+    TIDE_OUT,
+    TIDE_HATCH,
+    TIDE_ROW,
+    TIDE_COLUMN,
+    TIDE_TABLE,
+    GLASS_STEP,
+    WAVE_STEP,
+    RISE_OUT,
+    RISE_HATCH,
+    RISE_ANVIL,
+    RISE_SPARK,
+    RISE_WICK,
+    RISE_WIND,
+    LOFT_LEFT,
+    LOFT_RIGHT,
+    LOFT_LADDER,
+    LOFT_CRADLE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -482,6 +510,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "pottery.h"
 #include "sailback.h"
 #include "afterlight.h"
+#include "orrery.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -644,6 +673,7 @@ typedef struct {
     Flock flock;
     HighWind wind;
     Afterlight shade;
+    SkyWork vault;
     Cable line;
     HillCart cart;
     unsigned finishedStories;
@@ -667,6 +697,13 @@ typedef struct {
     char msg[160];
 } Game;
 
+bool skyPass(const Game *g);
+void takeStair(Game *g);
+const char *skyInteract(Game *g, int site);
+const Task *skyTask(const Game *g, int quest);
+const char *skyHint(const Game *g, int quest);
+void vaultStep(Game *g);
+void turnSky(Game *g, Cmd c);
 void inspectPots(Game *g);
 void potInput(Game *g, unsigned buttons);
 const char *potHint(const Game *g);
@@ -815,7 +852,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 15 };
+enum { STORY_PRINTS = 17 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

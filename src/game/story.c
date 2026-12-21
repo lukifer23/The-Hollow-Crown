@@ -71,6 +71,7 @@ void enter(Game *g, int area, float x, float z) {
         dismount(g);
     g->p.area = area;
     g->shade = (Afterlight){0};
+    g->vault = (SkyWork){0};
     if (!guidedTravel(g))
         g->pin = 0;
     g->fight = (Fight){.focus = -1};
@@ -141,6 +142,11 @@ void interact(Game *g, int i) {
         openContents(g);
         showLeads(g);
         return;
+    }
+    if (i >= SKY_STAIRS && i <= LOFT_CRADLE) {
+        line = skyInteract(g, i);
+        if (!line)
+            return;
     }
     if (i >= HALL_DOOR && i <= TINY_BOOTS) {
         line = watchDoor(g, i);

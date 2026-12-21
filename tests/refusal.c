@@ -231,7 +231,7 @@ void refusalWalk(bool returning) {
     assert(strstr(storyCard(&g.p, g.row).memory, "voice"));
     mark("guestPrint");
     if (returning) {
-        assert(recapCount(&g.p) == STORY_PRINTS);
+        assert(recapCount(&g.p) == 15 && !g.p.skyworks);
         press(LEFT);
         assert(storyCard(&g.p, g.row).quest == Q_WINGS);
         mark("goldenPrint");
@@ -257,7 +257,8 @@ void refusalWalk(bool returning) {
         press(SELECT);
         press(SHOT);
         assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TOR &&
-               g.index.totals[LIST_OPEN] == 1 && !loosePage(&g.p));
+               g.index.totals[LIST_OPEN] == 2 && journalRow(&g.p, Q_ORBITS) >= 0 &&
+               !loosePage(&g.p));
         mark("allTwentySeven");
         press(B);
         press(X);
@@ -293,6 +294,8 @@ void returnToHall(void) {
     press(SELECT);
     press(SPRINT);
     assert(g.page == CONTENTS && g.index.leads && !(g.index.missing & (1u << Q_WINGS)));
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_ORBITS && leadFirst(&g.p, Q_ORBITS) == Q_SHADOW);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_CART);
     press(UP);

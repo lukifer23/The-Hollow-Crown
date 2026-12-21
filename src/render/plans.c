@@ -21,7 +21,30 @@ void lockPanel(Game *g) {
     const Save *p = &g->p;
     if (!g->opt.guide || p->area == VAULT)
         return;
-    if (inCitadel(p->area)) {
+    if (inSkyworks(p->area)) {
+        unsigned w = p->skyworks;
+        static const int bits[] = {FIRED_GLASS, FIRED_RIVER, FIRED_SMITH, FIRED_LAMP, FIRED_POST};
+        static const int marks[] = {I_BEZEL, I_RUSH, I_HAMMER, I_LAMP, I_UPDRAFT};
+        rect(199, 54, 428, 38, INK, 221);
+        for (int i = 0; i < 5; i++) {
+            bool lit = w & bits[i];
+            if (lit)
+                rect(207 + 33 * i, 59, 29, 28, SELECTED, 255);
+            tideGlyph(209 + 33 * i, 60, 26, marks[i], lit ? GOLD : 0x8b9eb8);
+        }
+        const char *cue = g->vault.coal                                ? "Carry a coal"
+                          : g->vault.gust                              ? "Coal went out"
+                          : g->vault.touch                             ? "Holding light"
+                          : w & FIRED_POST                             ? "Five fires"
+                          : p->area == EMBER_RISE && (w & STORED_WIND) ? "No wind"
+                          : p->area == POST_LOFT                       ? "Post chute"
+                          : p->area == ORRERY                          ? "The Hanging Sky"
+                          : g->shade.set                               ? "Shadow cast"
+                                                                       : "R1   Afterlight";
+        label(-498, 61, 0, g->vault.gust ? RUST : CREAM, "%s", cue);
+        if (g->vault.touch)
+            rect(397, 85, 202 * g->vault.touch / WELL_TICKS, 4, GOLD, 255);
+    } else if (inCitadel(p->area)) {
         int held = shadowSeat(g);
         int touch = footSeal(p->area, p->x, p->z);
         const char *help = held ? "Shadow holding" : "R1   Afterlight";
@@ -68,7 +91,10 @@ static int my(float z) {
     return 232 - (int)roundf(10.6f * z);
 }
 static void source(int id, int iconId, Color c) {
-    icon(mx(sites[id].x) - 14, my(sites[id].z) - 14, 28, iconId, c);
+    if (inSkyworks(sites[id].area))
+        tideGlyph(mx(sites[id].x) - 14, my(sites[id].z) - 14, 28, iconId, c);
+    else
+        icon(mx(sites[id].x) - 14, my(sites[id].z) - 14, 28, iconId, c);
 }
 static void lightMap(const Save *p) {
     LightPath b = traceLight(p->mirrors);
@@ -116,13 +142,62 @@ void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
     panel(24, 17, 592, 446);
-    label(-320, 31, 1, GOLD, "%s", area.name);
+    label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
     rect(192 - w, 231 - d, 2 * w + 2, 2 * d + 2, 0x738394, 255);
     rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, 0x1e3046, 255);
-    label(46, 79, 0, MUTED, "N");
+    label(inSkyworks(p->area) ? mx(-area.width) + 11 : 46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
+    case ORRERY:
+        for (int j = 0; j < 10; j++)
+            rect(mx(-3), my(3.5f + j * .8f), 64, 5, 0x66506c, 255);
+        icon(162, my(-.5f) - 31, 62, I_SUN, GOLD);
+        source(SKY_LOG, I_BOOK, CREAM);
+        source(SKY_DIAL, (p->skyworks & SKY_FOUR) == SKY_FOUR ? I_CROWN : I_LOCK, GOLD);
+        source(SKY_WEST, I_RUSH, TEAL);
+        source(SKY_EAST, I_HAMMER, RUST);
+        line =
+            "Cistern to the west. Lamp to the east. Climb the north stairs to read the sky wheel.";
+        break;
+    case TIDE_GLASS:
+        for (int i = 0; i <= 5; i++) {
+            rect(mx(-6.25f + 2.5f * i), my(7.25f), 2, 134, SELECTED, 255);
+            rect(mx(-6.25f), my(-5.25f + 2.5f * i), 134, 2, SELECTED, 255);
+        }
+        rect(mx(-8.4f), my(starZ(skyWheel(p->skyworks, SKY_ROW))) - 2, 156, 5, TEAL, 255);
+        rect(mx(starX(skyWheel(p->skyworks, SKY_COL))) - 2, my(7.25f), 5, 154, GOLD, 255);
+        source(TIDE_COLUMN, I_SUN, GOLD);
+        source(TIDE_ROW, I_MOON, TEAL);
+        source(TIDE_TABLE, I_BOOK, CREAM);
+        source(GLASS_STEP, p->skyworks & FIRED_GLASS ? I_CHECK : I_BEZEL, GOLD);
+        source(WAVE_STEP, p->skyworks & FIRED_RIVER ? I_CHECK : I_RUSH, TEAL);
+        source(TIDE_HATCH, skyBridge(p->skyworks) ? I_UPDRAFT : I_LOCK, TEAL);
+        line = "South and west wheels. Two signs on the floor. A way up to the post room in the "
+               "north.";
+        break;
+    case EMBER_RISE:
+        if (!(p->skyworks & STORED_WIND)) {
+            rect(mx(-2.5f), my(-1) - 5, 169, 10, 0x84b3be, 255);
+            rect(mx(-13.4f), my(5.5f) - 5, 169, 10, 0x84b3be, 255);
+        }
+        source(RISE_ANVIL, I_HAMMER, TEAL);
+        source(RISE_SPARK, I_STOVE, GOLD);
+        source(RISE_WICK, I_LAMP, GOLD);
+        source(RISE_WIND, I_SUN, CREAM);
+        source(RISE_HATCH, skyBridge(p->skyworks) ? I_UPDRAFT : I_LOCK, TEAL);
+        line = "Bellows and forge below. Windlass and lamp above. Post chute at the top.";
+        break;
+    case POST_LOFT:
+        for (int i = 1; i <= 3; i++)
+            rect(mx(i == 1 ? -6.8f : 6.8f) - 40, my(i == 3 ? 7.5f : -.5f) - 12, 80, 24, 0x655068,
+                 255);
+        source(LOFT_LEFT, I_RUSH, TEAL);
+        source(LOFT_RIGHT, I_HAMMER, RUST);
+        source(LOFT_CRADLE, I_PACK, GOLD);
+        line = "Cistern west and lamp east. A ladder goes up through the north wall to the old "
+               "bunk room.";
+        break;
     case GREAT_HALL:
         rect(mx(1.6f), my(12.5f), 31, 265, 0x6d5361, 255);
         for (int j = -1; j <= 1; j += 2)
@@ -266,13 +341,18 @@ void underMap(Game *g) {
         line = "Three stones wind the clock. The nest lies beyond the keeper.";
         break;
     }
-    if (p->area == GREAT_HALL)
+    if (p->area == TIDE_GLASS || p->area == EMBER_RISE) {
+        int d = p->area == TIDE_GLASS ? TIDE_OUT : RISE_OUT;
+        rect(mx(sites[d].x) - 5, my(sites[d].z) - 14, 10, 28, TEAL, 255);
+    } else if (p->area == POST_LOFT)
+        rect(179, 227 - d, 28, 10, TEAL, 255);
+    else if (p->area == GREAT_HALL)
         rect(189 - w, 218, 10, 28, TEAL, 255);
     else if (p->area == SHIELD_FORGE)
         rect(179, 227 - d, 28, 10, TEAL, 255);
     else
         rect(179, 227 + d, 28, 10, TEAL, 255);
-    if (inCitadel(p->area) && g->shade.set) {
+    if ((inSkyworks(p->area) || inCitadel(p->area)) && g->shade.set) {
         int sx = mx(g->shade.foot.x), sy = my(g->shade.foot.z);
         rect(sx - 8, sy - 8, 16, 16, INK, 255);
         icon(sx - 9, sy - 9, 18, I_MOON, TEAL);
@@ -283,23 +363,29 @@ void underMap(Game *g) {
         rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
     rect(x - 6, y - 6, 13, 13, INK, 255);
     rect(x - 4, y - 4, 9, 9, 0xffffff, 255);
-    int left = p->area == LEDGER ? 369 : 342;
+    int left = p->area == LEDGER || inSkyworks(p->area) ? 369 : 342;
     paragraph(goal(g)->goal, left, 77, 588 - left, TEAL);
     paragraph(line, left, 143, 588 - left, CREAM);
     label(left, 290, 0, MUTED, "White   You");
     label(left, 322, 0, TEAL, "%s",
-          p->area == GREAT_HALL     ? "West door"
+          p->area == POST_LOFT      ? "North ladder"
+          : p->area == TIDE_GLASS   ? "East door"
+          : p->area == EMBER_RISE   ? "West door"
+          : p->area == GREAT_HALL   ? "West door"
           : p->area == SHIELD_FORGE ? "North door"
                                     : "South door");
     label(left, 351, 0, CREAM, "%s",
-          inCitadel(p->area)                    ? "To the court"
+          p->area == POST_LOFT                  ? "To Twelve Beds"
+          : p->area == ORRERY                   ? "To the great hall"
+          : inSkyworks(p->area)                 ? "To the Hanging Sky"
+          : inCitadel(p->area)                  ? "To the court"
           : p->area == SCHOOLROOM               ? "To Willowwood"
           : p->area == PUMP_HALL                ? "To the split wheel"
           : inWorks(p->area)                    ? "To Pump Gallery"
           : p->area == LEDGER                   ? "Back to Bellwater"
           : p->area == VAULT || p->area == HUSH ? "Up to Hearthvale"
                                                 : "Back to the well");
-    if (inCitadel(p->area) && g->shade.set) {
+    if ((inSkyworks(p->area) || inCitadel(p->area)) && g->shade.set) {
         icon(left, 384, 20, I_MOON, TEAL);
         label(left + 28, 381, 0, TEAL, "Your shadow");
     }

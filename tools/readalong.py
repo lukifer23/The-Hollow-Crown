@@ -70,6 +70,13 @@ RESTS = {"homestead": {
     "imprint": 6, "imperial": 5, "underPress": 5, "oneHand": 6,
     "fortyTwo": 5, "boots": 6, "whichDie": 5, "smithSays": 6,
     "right": 5, "refusal": 5, "chairPlan": 3, "doorway": 5, "guestPrint": 5
+}, "orbits": {
+    "beneathTheSun": 5, "orbitBook": 5, "orbitHint": 4, "skyPlan": 3,
+    "pocketChart": 6, "chartLines": 5, "firstColumn": 2,
+    "crossedGlass": 3, "lightHint": 4, "starPlan": 2, "shutSatchel": 5,
+    "herRider": 5, "hiddenLadder": 5, "windPlan": 2, "windward": 2,
+    "unturned": 5, "jammed": 2, "astronomer": 4,
+    "lastGuard": 6, "skyPrint": 6, "satchelPrint": 6
 }, "watch": {
     "watchMap": 3, "splitRoad": 2, "citadelFlag": 3, "goatStone": 5,
     "gateGlass": 6, "noBolt": 5, "fiveCups": 6, "eastWall": 5, "eastPaper": 3,

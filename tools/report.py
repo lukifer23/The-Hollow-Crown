@@ -48,6 +48,15 @@ for path in sys.argv[1:]:
               max(int(r["cover_calls"]) for r in data),
               max(int(r["cover_tris"]) for r in data),
               sum(int(r["cover_fallback"]) for r in data))
+    if 'room_built' in data[0]:
+        cold=[row for row in data if int(row['room_built'])]
+        if cold:
+            print("Interior builds/hits/evictions/peak slots", len(cold),
+                  sum(int(r['room_hit']) for r in data),sum(int(r['room_evicted']) for r in data),
+                  max(int(r['room_slots']) for r in data))
+            print("Peak room bytes / CPU ms / upload ms",
+                  max(int(r['room_bytes']) for r in cold),
+                  *(max(float(r[k]) for r in cold) for k in ('room_cpu_ms','room_upload_ms')))
     if 'ink_bytes' in data[0]:
         strips=[r for r in data if int(r['ink_bytes'])]
         if strips:

@@ -609,6 +609,7 @@ static void packingChecks(void) {
         }
         int size = unique * sizeof *packed + nv * sizeof *indices;
         int original = nv * sizeof *verts;
+        assert(a == KITE_SEA || size <= ROOM_LIMIT);
         raw += original;
         bytes += size < original ? size : original;
         rooms++;

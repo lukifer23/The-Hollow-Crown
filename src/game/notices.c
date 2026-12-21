@@ -39,6 +39,9 @@ static const Notice notices[] = {
     [Q_SHADOW] =
         {"The great gate on the eastern pass is open. I'd go myself, but who's on watch?   - Fen",
          "Press A at a brass ring on a door inside the fort."},
+    [Q_ORBITS] = {"There's a river in the mountain. Put your ear to the floor in the great hall. "
+                  "You'll hear the water change its mind.   - Tarn",
+                  "At the fort, find out who could stop the order."},
     [Q_CART] = {"Left a little cart outside the fort. Please don't oil the brakes! They sing, and "
                 "I've forgotten the tune.   - Vico",
                 "South of the fort gate press A at the red cart."},
@@ -56,6 +59,8 @@ const char *leadAction(const Save *p, int id) {
 }
 
 int leadFirst(const Save *p, int id) {
+    if (id == Q_ORBITS && !(p->watch & ORDER_STAYED))
+        return Q_SHADOW;
     if (id == Q_FLEET && !(p->works & MILL_FLOW))
         return Q_WORKS;
     if (id == Q_TABLE && !(p->tales & PIPES))

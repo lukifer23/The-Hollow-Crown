@@ -224,6 +224,8 @@ void scene(Game *g) {
         return;
     }
     bool portrait = portraitCamera(g);
+    if (inSkyworks(a) && (g->page == TALK || g->page == CLOCK_FACE))
+        portrait = instrumentView(g);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
@@ -413,7 +415,7 @@ void scene(Game *g) {
             continue;
         // Devices and doors already have models. Keep the paper, seals and
         // floor markings visible without a floating diamond in a close view.
-        if (i >= HALL_DOOR && i <= TINY_BOOTS) {
+        if ((i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= LOFT_CRADLE)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 3.31f)
                 diamond(x, y + (i <= MESS_EAST ? 2.94f : 1.76f) + .061f * sinf(t * 3), z, b.color);
@@ -576,7 +578,10 @@ void scene(Game *g) {
         schoolScene(g);
     if (a == HOME || a == INN)
         furnishings(g);
-    if (inCitadel(a))
+    if (inSkyworks(a)) {
+        skyEngine(g);
+        glassRoom(g);
+    } else if (inCitadel(a))
         glassRoom(g);
     else if (places[a].underground)
         devices(g);

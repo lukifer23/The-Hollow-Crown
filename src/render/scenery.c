@@ -36,12 +36,7 @@ typedef struct {
 } Landscape;
 static Landscape mapsInUse[3], *active, *writing;
 static GLuint surfaces[OUTDOORS];
-static int offset, oldest, indoorBytes;
-static GLuint inside, roomOrder;
-typedef struct {
-    int base, first, count;
-} Interior;
-static Interior interior[AREAS];
+static int offset, oldest;
 static Cell middle[CHUNKS], buildings[CHUNKS];
 
 // The village buffer stays resident. Group the tower, each crossing,
@@ -103,62 +98,7 @@ static void buildPart(int area, int i, int total) {
     writing->cells[i] = (Cell){total, nv, x + 8, z + 8, measure(verts, nv)};
 }
 
-// Keep one array buffer and one index buffer for all interiors. Each
-// room addresses vertices from its own base, so no 32-bit GL indices or
-// base-vertex extension are needed. Raw corners are independently bounded.
 enum { STATIC_VERTICES = 600000 };
-static bool makeRooms(void) {
-    Uint64 begin = SDL_GetPerformanceCounter();
-    Vertex *all = malloc(STATIC_VERTICES * sizeof *all);
-    uint16_t *order = malloc(STATIC_VERTICES * sizeof *order);
-    if (!all || !order) {
-        free(all);
-        free(order);
-        return false;
-    }
-    int n = 0, indices = 0, raw = 0;
-    for (int a = 1; a < AREAS; a++) {
-        if (outside(a))
-            continue;
-        nv = 0;
-        room(a);
-        if (nv > STATIC_VERTICES - raw) {
-            free(all);
-            free(order);
-            fprintf(stderr, "Interior budget exceeded\n");
-            return false;
-        }
-        raw += nv;
-        int unique = packRoom(verts, nv, all + n, order + indices);
-        interior[a] = (Interior){n, -1, nv};
-        if (unique && (size_t)unique * sizeof *all + nv * sizeof *order < nv * sizeof *all) {
-            interior[a].first = indices;
-            n += unique;
-            indices += nv;
-        } else {
-            memcpy(all + n, verts, nv * sizeof *all);
-            n += nv;
-        }
-    }
-    stats.prepareMs += elapsedMs(begin);
-    begin = SDL_GetPerformanceCounter();
-    BindBuffer(GL_ARRAY_BUFFER, inside);
-    BufferData(GL_ARRAY_BUFFER, n * sizeof *all, all, GL_STATIC_DRAW);
-    if (indices) {
-        BindBuffer(GL_ELEMENT_ARRAY_BUFFER, roomOrder);
-        BufferData(GL_ELEMENT_ARRAY_BUFFER, indices * sizeof *order, order, GL_STATIC_DRAW);
-        // The horizon still supplies CPU indices on later outdoor frames.
-        BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    }
-    stats.uploadMs += elapsedMs(begin);
-    indoorBytes = n * sizeof *all + indices * sizeof *order;
-    stats.uploadBytes += indoorBytes;
-    fprintf(stderr, "Interiors %d triangles, %d vertices + %d indices, %d KiB\n", raw / 3, n,
-            indices, indoorBytes / 1024);
-    free(all);
-    free(order);
-    return GetError() == GL_NO_ERROR;
-}
 
 // The CPU staging array lives only for this transfer, never on steady frames.
 static bool makeScenery(int area) {
@@ -367,8 +307,6 @@ bool firstScenery(void) {
     }
     active = mapsInUse;
     oldest = 1;
-    GenBuffers(1, &inside);
-    GenBuffers(1, &roomOrder);
     GenTextures(OUTDOORS, surfaces);
     int textures = 0;
     for (int i = 0; i < OUTDOORS; i++) {
@@ -377,12 +315,12 @@ bool firstScenery(void) {
             return false;
         textures += bytes;
     }
-    if (!makeRooms() || !makeScenery(FIELD) || !initCountry())
+    if (!makeScenery(FIELD) || !firstRooms(active->bytes + 2 * REMOTE_VERTICES * sizeof(Vertex)) ||
+        !initCountry())
         return false;
     active->area = FIELD;
     stats.geometryKiB = active->bytes / 1024;
     stats.residentMaps = 1;
-    stats.residentKiB = (indoorBytes + active->bytes + 2 * REMOTE_VERTICES * sizeof(Vertex)) / 1024;
     stats.texturesKiB = textures / 1024;
     return true;
 }
@@ -392,8 +330,7 @@ void freeScenery(void) {
     for (int i = 0; i < COUNT(mapsInUse); ++i)
         DeleteBuffers(1, &mapsInUse[i].vbo);
     memset(mapsInUse, 0, sizeof mapsInUse);
-    DeleteBuffers(1, &inside);
-    DeleteBuffers(1, &roomOrder);
+    freeRooms();
     freeCountry();
 }
 
@@ -427,39 +364,40 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     float s = sinf(yaw), c = cosf(yaw);
     const Cell *cells = active->cells;
     const Span *spans = active->spans;
-    BindBuffer(GL_ARRAY_BUFFER, outside(a) ? active->vbo : inside);
-    uintptr_t base = outside(a) ? 0 : interior[a].base * sizeof(Vertex);
-    VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), (void *)base);
-    VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)(base + 12));
-    bool visible[CHUNKS], groundVisible[CHUNKS], woods[CHUNKS], homes[CHUNKS];
-    if (outside(a)) {
-        for (int i = 0; i < CHUNKS; i++) {
-            Cell b = cells[i];
-            float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-            if (f) {
-                bool use = nearVillage(i % 8 / 2 - 2, i / 16 - 2);
-                bool near=x*x+z*z < 37*37;
-                visible[i] = use && near && inFrustum(f, &b.bounds);
-                woods[i] = use && !near && inFrustum(f, &middle[i].bounds);
-                homes[i] = use && inFrustum(f, &buildings[i].bounds);
-                stats.middleCells+=woods[i];
-                groundVisible[i] = use && inFrustum(f, &cells[GROUND + i].bounds);
-            } else {
-                visible[i] = groundVisible[i] =
-                    d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
-            }
-            stats.cells += visible[i] || groundVisible[i] || (f && (woods[i] || homes[i]));
-        }
-        cameraUniforms(soilP, a);
-        BindTexture(GL_TEXTURE_2D, surfaces[surveyIndex(a)]);
-        submitCells(cells+GROUND, groundVisible, NULL, 0);
+    if (!outside(a)) {
+        submitRoom(worldP, a);
+        return;
     }
+    BindBuffer(GL_ARRAY_BUFFER, active->vbo);
+    VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
+    VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
+    bool visible[CHUNKS], groundVisible[CHUNKS], woods[CHUNKS], homes[CHUNKS];
+    for (int i = 0; i < CHUNKS; i++) {
+        Cell b = cells[i];
+        float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
+        if (f) {
+            bool use = nearVillage(i % 8 / 2 - 2, i / 16 - 2);
+            bool near=x*x+z*z < 37*37;
+            visible[i] = use && near && inFrustum(f, &b.bounds);
+            woods[i] = use && !near && inFrustum(f, &middle[i].bounds);
+            homes[i] = use && inFrustum(f, &buildings[i].bounds);
+            stats.middleCells+=woods[i];
+            groundVisible[i] = use && inFrustum(f, &cells[GROUND + i].bounds);
+        } else {
+            visible[i] = groundVisible[i] =
+                d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
+        }
+        stats.cells += visible[i] || groundVisible[i] || (f && (woods[i] || homes[i]));
+    }
+    cameraUniforms(soilP, a);
+    BindTexture(GL_TEXTURE_2D, surfaces[surveyIndex(a)]);
+    submitCells(cells+GROUND, groundVisible, NULL, 0);
     cameraUniforms(worldP, a);
     // Spans are in cell order. Keep every overlap even during a dive
     // through a dense canopy, with scratch space bounded by the source.
     static Span skip[CANOPY];
     int skips = 0;
-    if (outside(a) && g->page > CREATE)
+    if (g->page > CREATE)
         for (int i = 0, cell = 0; i < active->spanCount; i++) {
             while (cell + 1 < CHUNKS && cells[cell + 1].start <= spans[i].start)
                 ++cell;
@@ -475,27 +413,13 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
                               fabsf(x * c - z * s)))
                 skip[skips++] = spans[i];
         }
-    if (outside(a)) {
-        if (f)
-            drawMonuments(f);
-        else
-            batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
-        submitCells(cells, visible, skip, skips);
-        if(f) {
-            submitCells(middle, woods, NULL, 0);
-            submitCells(buildings, homes, NULL, 0);
-        }
-    } else {
-        Interior b = interior[a];
-        if (b.first >= 0) {
-            BindBuffer(GL_ELEMENT_ARRAY_BUFFER, roomOrder);
-            DrawElements(GL_TRIANGLES, b.count, GL_UNSIGNED_SHORT,
-                         (void *)(b.first * sizeof(uint16_t)));
-            BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-            stats.calls++;
-            stats.tris += b.count / 3;
-        } else
-            batch(0, b.count);
-        stats.cells++;
+    if (f)
+        drawMonuments(f);
+    else
+        batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
+    submitCells(cells, visible, skip, skips);
+    if(f) {
+        submitCells(middle, woods, NULL, 0);
+        submitCells(buildings, homes, NULL, 0);
     }
 }

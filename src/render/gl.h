@@ -70,6 +70,10 @@ API(DECLARE_GL)
 void cameraUniforms(GLuint id, int area);
 void batch(int start, int count);
 bool firstScenery(void);
+bool firstRooms(int landscapes);
+bool prepareRoom(int area);
+void submitRoom(GLuint world, int area);
+void freeRooms(void);
 bool prepareScenery(const Game *g);
 bool primeSurfaces(GLuint soil);
 void beginCutaway(const Game *g);

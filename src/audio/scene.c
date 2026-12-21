@@ -132,6 +132,29 @@ Soundscape listenTo(const Game *g) {
         s.birds = .19f * nearSound(p, 0, 6, 11);
         s.room = .28f;
         if (g->page == ROSE_WINDOW) s.music *= .36f;
+    } else if (inSkyworks(a)) {
+        s.theme = M_SKYWORKS;
+        s.room = a == POST_LOFT ? .18f : .62f;
+        if (a == ORRERY) {
+            s.mill = .52f * nearSound(p, 0, -.5f, 22);
+            s.pipes = .37f * nearSound(p, 0, 12.6f, 16);
+        } else if (a == TIDE_GLASS) {
+            s.drips = .62f;
+            s.water = .36f + .48f * nearSound(p, 0, 1, 11);
+        } else if (a == EMBER_RISE) {
+            if (!(p->skyworks & STORED_WIND)) {
+                float gap = fminf(fabsf(p->z + 1), fabsf(p->z - 5.5f));
+                s.wind = .34f + .92f * clamp(1 - gap / 4, 0, 1);
+            }
+            if (p->skyworks & FIRED_SMITH)
+                s.fire = nearSound(p, 6, -7.5f, 13);
+            if (p->skyworks & FIRED_LAMP)
+                s.fire += nearSound(p, 6, 11.8f, 12);
+        } else {
+            s.wind = .51f * nearSound(p, 0, 12, 19);
+        }
+        if (g->page == CLOCK_FACE)
+            s.music *= .45f;
     } else if (inCitadel(a)) {
         s.theme = M_WATCH;
         s.room = .52f;

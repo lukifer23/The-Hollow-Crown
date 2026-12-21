@@ -70,6 +70,10 @@ float ground(float x, float z) {
     return h0 * (1 - b) + heightAt(u, v + 2) * (b - a) + h1 * a;
 }
 float surface(int area, float x, float z) {
+    if (area == ORRERY)
+        return clamp((z - 3.5f) * .5f, 0, 4);
+    if (area == EMBER_RISE)
+        return clamp((z + 5) * .4f, 0, 6);
     if (area == GREAT_HALL)
         return clamp((x - 1.6f) * .46f, 0, 1.38f);
     if (area == RAIN_STAIR)
@@ -141,7 +145,20 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{BLACKROOT, NIGHT_WELL, 29, 39, .87f, 0, 1.4f},
+static const Fixture fixtures[] = {{ORRERY, -1, 0, -.5f, 2.71f, 0, 3.2f},
+                                   {ORRERY, SKY_DIAL, 0, 12.6f, 1.f, .62f, 1.35f},
+                                   {ORRERY, SKY_LOG, -5, -10, 1.04f, .56f, 1.38f},
+                                   {TIDE_GLASS, TIDE_ROW, -8.4f, 1, .72f, 0, 1.4f},
+                                   {TIDE_GLASS, TIDE_COLUMN, 0, -7.25f, .72f, 0, 1.4f},
+                                   {TIDE_GLASS, TIDE_TABLE, 6, -9.8f, 1.04f, .56f, 1.38f},
+                                   {EMBER_RISE, RISE_SPARK, 6, -7.5f, .84f, 0, 1.45f},
+                                   {EMBER_RISE, RISE_WICK, 6, 11.8f, .94f, 0, 3.4f},
+                                   {EMBER_RISE, RISE_WIND, -6, 11.8f, .87f, 0, 1.4f},
+                                   {POST_LOFT, LOFT_CRADLE, -4, 5, 1.18f, .78f, 1.31f},
+                                   {POST_LOFT, -1, -6.8f, -.5f, 3.85f, 1.23f, 5.6f},
+                                   {POST_LOFT, -1, 6.8f, -.5f, 3.85f, 1.23f, 5.6f},
+                                   {POST_LOFT, -1, 6.8f, 7.5f, 3.85f, 1.23f, 5.6f},
+                                   {BLACKROOT, NIGHT_WELL, 29, 39, .87f, 0, 1.4f},
                                    {BLACKROOT, FOX_PERCH, -29, 44, .43f, 0, 1.8f},
                                    {BLACKROOT, WICK, -24, 15, .497f, 0, 1.63f},
                                    {TRAINING, HOURGLASS, -4.4f, -6.1f, .36f, 0, 1.73f},

@@ -25,7 +25,7 @@ const char *questTitle(int i) {
         [Q_CABLE] = "When the Wire Sang",        [Q_TERN] = "A Light to Follow",
         [Q_POTS] = "A House with Legs",          [Q_WINGS] = "The Shadow Shepherd",
         [Q_SHADOW] = "The Right to Refuse",      [Q_TOR] = "Tor's Window",
-        [Q_CART] = "Wake Me at the Barley"};
+        [Q_ORBITS] = "A Sky to Share",           [Q_CART] = "Wake Me at the Barley"};
     return titles[i];
 }
 
@@ -170,6 +170,8 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    if (inSkyworks(p->area) || (quest == Q_ORBITS && (inCitadel(p->area) || p->area == FIELD)))
+        return skyHint(g, quest);
     if (inCitadel(p->area) || (quest == Q_SHADOW && p->area == FIELD))
         return hallHint(g, quest);
     if (p->area == SCHOOLROOM || (p->area == FIELD && quest == Q_WINDOW))

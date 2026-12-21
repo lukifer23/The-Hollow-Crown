@@ -276,7 +276,9 @@ void updateCamera(Game *g, bool snap) {
         float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
         if (cameraBlocked(p->area, x, z, y - h) ||
             (!outside(p->area) && p->area != TRAINING &&
-             y > (places[p->area].underground ? 7.7f : 4.82f)))
+             y > (inSkyworks(p->area)           ? vaultRoof(p->area) - .67f
+                  : places[p->area].underground ? 7.7f
+                                                : 4.82f)))
             break;
         if (h > focus + slope * d + .15f)
             break;

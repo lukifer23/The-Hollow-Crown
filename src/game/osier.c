@@ -68,6 +68,8 @@ static unsigned discoveredPages(const Save *p) {
         pages |= 1u << Q_TOR;
     if (p->carriage)
         pages |= 1u << Q_CART;
+    if (p->watch & ORDER_STAYED)
+        pages |= 1u << Q_ORBITS;
     return pages;
 }
 unsigned pendingStories(const Save *p) {
@@ -81,7 +83,7 @@ bool hasLead(const Save *p, int id) {
 }
 // A locked lead directs the traveler to its prerequisite instead.
 unsigned availableLeads(const Save *p) {
-    unsigned blocked = FIRST_SHELF | (1u << Q_FLEET);
+    unsigned blocked = FIRST_SHELF | (1u << Q_FLEET) | (1u << Q_ORBITS);
     if (!(p->tales & PIPES))
         blocked |= 1u << Q_TABLE;
     return BOOK_MASK & ~blocked;

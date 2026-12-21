@@ -131,6 +131,17 @@ static void soundChecks(void) {
     hall.p.x = 0;
     hall.p.z = -3;
     assert(listenTo(&hall).fire > .6f && listenTo(&hall).theme == M_WATCH);
+    hall.p.area = ORRERY;
+    assert(listenTo(&hall).theme == M_SKYWORKS && listenTo(&hall).mill > .37f);
+    hall.p.area = TIDE_GLASS;
+    assert(listenTo(&hall).water > .45f);
+    hall.p.area = EMBER_RISE;
+    hall.p.z = -1;
+    assert(listenTo(&hall).wind > 1);
+    hall.p.skyworks = STORED_WIND | FIRED_SMITH;
+    hall.p.x = 6;
+    hall.p.z = -7;
+    assert(!listenTo(&hall).wind && listenTo(&hall).fire > .9f);
     g.p.z = 28;
     g.p.area = KITE_SEA;
     Soundscape hover = listenTo(&g);

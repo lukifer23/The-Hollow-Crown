@@ -197,7 +197,7 @@ static void preservedStep(const Game *g) {
             taper(x, ground + h * 2.03f, z, .028f, .005f, .063f, 4, MOONLIT);
         }
     }
-    if (!s->set || s->age > IMPRINT_TICKS - 45)
+    if (inSkyworks(area) || !s->set || s->age > IMPRINT_TICKS - 45)
         return;
     // The last person to use each device plays back in warm light.
     // The child came in by the public door. The smith crossed to the chipped die.

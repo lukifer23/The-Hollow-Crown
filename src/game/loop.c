@@ -189,6 +189,10 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == ARRANGE && !h)
         cartSong(g);
+    if (g->page == CLOCK_FACE) {
+        turnSky(g, c);
+        return;
+    }
     if (g->page == CART_BOOK) {
         cartInput(g, c);
         return;
@@ -284,6 +288,10 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == WAYSIDE && (h & X) && !(h & B)) {
         wayInput(g);
+        return;
+    }
+    if ((h & Y) && !(h & B) && skyPass(g)) {
+        takeStair(g);
         return;
     }
     if (g->page == TALK && (h & Y) && !(h & B) && offerWatch(g)) {
@@ -679,8 +687,9 @@ void step(Game *g, Cmd c) {
     if (drawing(g))
         s *= .54f;
     p->yaw = remainderf(p->yaw + c.turn * s, 2 * PI);
-    g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1), -.25, .86);
-    if (inCitadel(p->area))
+    g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1),
+                     inSkyworks(p->area) ? -.47f : -.25f, .86f);
+    if (inCitadel(p->area) || inSkyworks(p->area))
         castShade(g, &c);
     rideInput(g, &c);
     if ((c.hit & (LEFT | RIGHT)) && p->weapon) {
@@ -713,8 +722,10 @@ void step(Game *g, Cmd c) {
     chart(g);
     liftPetal(g);
     passGate(g);
-    if (inCitadel(p->area))
+    if (inCitadel(p->area) || inSkyworks(p->area))
         castShadow(g);
+    if (inSkyworks(p->area))
+        vaultStep(g);
     if (p->area == RILL)
         walkRill(g);
     if (!combat(g, p->riding ? (Cmd){0} : c))

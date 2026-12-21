@@ -122,6 +122,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_ORBITS)
+        return orbitChapter(p);
     if (quest == Q_CART)
         return cartChapter(p);
     if (quest == Q_TOR)
@@ -202,6 +204,8 @@ unsigned finishedStories(const Save *p) {
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
+    if (inSkyworks(p->area) || (quest == Q_ORBITS && (inCitadel(p->area) || outside(p->area))))
+        return skyTask(g, quest);
     if (inCitadel(p->area) || (quest == Q_SHADOW && outside(p->area)))
         return hallGoal(g, quest);
     if (p->area == SCHOOLROOM || (quest == Q_WINDOW && outside(p->area)))

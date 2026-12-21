@@ -93,6 +93,19 @@ static void lancet(Face f, float w, float h, Color light) {
     band(f, 0, .4f, .163f, w + .31f, .17f, .11f, 0xc98f69);
     hoop(f, 0, h + .48f * w, .24f, w * .44f, .09f, 12, ASH);
 }
+// The sun doors and leaded lights in the instrument rooms are by the
+// same masons as the four buildings in the courtyard above.
+void skyDoor(int id, bool inner) {
+    const Site *s = sites + id;
+    const Place p = places[s->area];
+    int side = fabsf(s->x) > p.width - 1 ? (s->x > 0 ? EAST : WEST) : (s->z > 0 ? NORTH : SOUTH);
+    float x = side % 2 ? copysignf(p.width, s->x) : s->x;
+    float z = side % 2 ? s->z : copysignf(p.depth, s->z);
+    way((Face){{x, surface(s->area, x, z), z}, side}, s->color, false, inner);
+}
+void skySlot(int side, float x, float y, float z, Color light) {
+    lancet((Face){{x, y, z}, side}, .86f, 3.78f, light);
+}
 static void keepWalls(int a) {
     Place room = places[a];
     float w = room.width, d = room.depth;

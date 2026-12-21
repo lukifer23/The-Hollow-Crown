@@ -19,6 +19,8 @@ enum Plate {
     SHELL_HOUSE,
     GOLDEN_CROOK,
     GUEST_SEAT,
+    SKY_PRINT,
+    SATCHEL_PRINT,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -53,6 +55,10 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << GOLDEN_CROOK;
     if (p->watch)
         pages |= 1u << GUEST_SEAT;
+    if (p->skyworks & SAW_ORRERY)
+        pages |= 1u << SKY_PRINT;
+    if (p->skyworks & READ_CRADLE)
+        pages |= 1u << SATCHEL_PRINT;
     return pages;
 }
 
@@ -397,10 +403,26 @@ static StoryCard lastWatch(const Save *p) {
     return card;
 }
 
+static StoryCard almanac(const Save *p) {
+    return (StoryCard){SKY_PRINT, Q_ORBITS, "The Hanging Sky", orbitChapter(p)->story,
+                       p->skyworks & FIRED_POST ? "Whose foot was big enough to leave that mark?"
+                       : (p->skyworks & SKY_FOUR) == SKY_FOUR
+                           ? "Which way does a dragon look at dawn?"
+                           : "If there's only one sun, what are the five fires for?"};
+}
+static StoryCard cradle(const Save *p) {
+    return (StoryCard){SATCHEL_PRINT, Q_ORBITS, "The undelivered letter",
+                       "A rider went down on foot. Her mount stayed up here on duty. The flap was "
+                       "still stuck down with a scale when I found it.",
+                       (p->skyworks & FIRED_POST)
+                           ? "I know who held the last watch. Did her rider get home?"
+                           : "What was she guarding all alone?"};
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
-        sunrise, chimes, towpath, millRecord, pupils,     band,     flight,   doors,
-        post,    meal,   letter,  coast,      shellHouse, shepherd, lastWatch};
+        sunrise, chimes, towpath, millRecord, pupils,   band,      flight,  doors, post,
+        meal,    letter, coast,   shellHouse, shepherd, lastWatch, almanac, cradle};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

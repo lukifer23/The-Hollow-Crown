@@ -19,6 +19,8 @@ enum {
     M_WICK,
     M_BRANCHES,
     M_WATCH,
+    M_SKYWORKS,
+    M_ECLIPSE,
     THEMES
 };
 

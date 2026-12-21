@@ -137,7 +137,7 @@ bool valid(const Save *p) {
     if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
-        !validWind(p) || !validWatch(p))
+        !validWind(p) || !validWatch(p) || !validSky(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -221,6 +221,7 @@ enum {
     WIND_RECORD = 0x20007, // 0x20006 remains reserved by the future-data test
     SHADOW_RECORD = 0x20008,
     CART_RECORD = 0x20009,
+    SKY_RECORD = 0x2000a,
     REACH_RECORD = 0x30001,
     PASS_RECORD = 0x30003, // 0x30002 is reserved by the future-data fixture
     FLAG_BASE = 0x40001,
@@ -268,9 +269,9 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    // Eight stories, two regions, flag, seam, book, sketch, tailoring,
+    // Nine stories, two regions, flag, seam, book, sketch, tailoring,
     // leads, visited and copied words, active place and sign route.
-    TAGGED = 8 + 2 + 6 + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
+    TAGGED = 9 + 2 + 6 + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -506,6 +507,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.leads = value;
                 continue;
             }
+            if (tag == SKY_RECORD) {
+                if (value & ~SKY_RECORDS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.skyworks = value;
+                continue;
+            }
             if (tag == CART_RECORD) {
                 if ((value & 255u) > CART_OPEN || (value >> 8) > CART_SONG)
                     return -2;
@@ -627,6 +636,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         // Preserve the earlier unknown quest fixture. The first supported
         // use of this ID has a permanent lead when the bank is written.
+        if ((p->tracked == Q_ORBITS && !(p->watch & ORDER_STAYED)) ||
+            (inSkyworks(p->area) && !p->skyworks))
+            return -2;
         if (p->tracked == Q_CART && !p->carriage && !hasLead(p, Q_CART))
             return -2;
         if (p->tracked == Q_TOR && !p->hillside && !hasLead(p, Q_TOR))
@@ -790,9 +802,15 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, SHADOW_RECORD);
             put(&b, val->p.watch);
         }
+        // The reader rejects duplicate or out-of-order tags. Keep all
+        // story records in numerical order even when quests cross over.
         if (val->p.carriage) {
             put(&b, CART_RECORD);
             put(&b, val->p.carriage | (val->p.chimes << 8));
+        }
+        if (val->p.skyworks) {
+            put(&b, SKY_RECORD);
+            put(&b, val->p.skyworks);
         }
         if (coastRecord(&val->p)) {
             put(&b, REACH_RECORD);

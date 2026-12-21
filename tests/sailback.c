@@ -193,8 +193,9 @@ void shepherdWalk(bool returning) {
         assert(g.page == BOOK && g.row == Q_TOR && !g.hint &&
                strstr(loosePage(&g.p), "Laurel Stair"));
         press(SPRINT);
-        assert(g.page == CONTENTS && g.index.leads && g.index.count == 2 &&
-               g.index.ids[1] == Q_CART && g.index.ids[0] == Q_SHADOW);
+        assert(g.page == CONTENTS && g.index.leads && g.index.count == 3 &&
+               g.index.ids[2] == Q_ORBITS && g.index.ids[1] == Q_CART &&
+               g.index.ids[0] == Q_SHADOW);
         mark("oneLooseSeal");
         press(SELECT);
         assert(g.page == PLAY && g.p.tracked == Q_WINGS);

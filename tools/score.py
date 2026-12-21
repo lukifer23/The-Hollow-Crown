@@ -22,6 +22,15 @@ phrases = {
     "petition": ("Dm Bb Gm Am", "D - a . . . / f - g a - - / . d g a - bb / a - - . . ."),
     "guest": ("Gm Bb C Dm", ". . d g - a / bb - a f - - / g - c e - a / D - - - . ."),
     "shadows": ("F Am Gm Dm", "a - c . f - / e - . c - e / g d - bb a g / f - e d - -"),
+    # Return the three notes of the throne in reverse, then let the
+    # dragon post climb the last fifth. A missing tick on each sixth beat.
+    "winding": ("Dm Am Bb F","e - a - D - / E - . . a g / f - d bb - a / f - - . . ."),
+    "sextant": ("C Gm F Am","e g c e - g / bb - a g d - / f a c f - a / e - . c - ."),
+    "glaze": ("Dm F Gm C","D - - a - f / c - a . . f / bb - d g a bb / c - - g - e"),
+    "answering": ("Bb C Am Dm","d - f - - bb / g - e c - g / a - - e - a / D - - - . ."),
+    "claws": ("Dm Bb Gm Am","D . a e . e / d f bb d f . / d . g bb . g / a - e . a ."),
+    "eclipse": ("Gm F C Dm","bb - . g a bb / a f . c - . / e g . e g c / D a . D . a"),
+    "counter": ("Dm C Gm Dm","e a D . e a / E . D c g . / d g a bb . d / f e d d - ."),
     # Song of the first bell. The same intervals are played by Pip.
     "bell": ("D G As D", "d - f# D - - / a - D b g - / a - - f# e - / d - - - . ."),
     "dawn": ("D Bm G As", "d - f# D - - / a - f# d - - / g - a b - D / E - - - . ."),
@@ -97,6 +106,8 @@ pieces = [
     ("WICK", 136, "harp", "mallet", "wood door _moth fox _wood moth door fox"),
     ("BRANCHES", 243, "lute", "reed", "leaf spin _race homefire leaf race spin homefire"),
     ("WATCH", 118, "harp", "reed", "decree shadows _decree petition guest _shadows petition guest"),
+    ("SKYWORKS", 132, "harp", "mallet", "winding sextant _glaze answering _winding glaze guest answering"),
+    ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
 ]
 
@@ -113,8 +124,8 @@ def arrange(theme, tempo, strings, lead, steps):
         assert .002<level<.4 and 29<=key<=88
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
-    rush = theme in ("CHASE","BOSS")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH")
+    rush = theme in ("CHASE","BOSS","ECLIPSE")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
@@ -171,6 +182,16 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+3.065,"bass",fifth,2.24,.173)
                 for v in (1.94,3.02,5.02):
                     emit(t+v,"shaker",58 if v>4 else 65,.67,.046)
+            if theme == "SKYWORKS":
+                for j, key in enumerate((52, 57, 62, 69, 74)):
+                    emit(t+j, "wood", key, .72, .05 if j%2 else .063)
+                if measure in (0, 2) and line != 6:
+                    emit(t+.012, "bell", top+12, 5.18, .086)
+                if code.startswith("_"):
+                    emit(t+2, "reed", color+12, 2.91, .086)
+            if theme == "ECLIPSE" and measure == 0:
+                for j,key in enumerate((62,57,52)):
+                    emit(t+2*j, "bell", key, 3.09, .097)
             if theme=="WATCH":
                 if measure == 0 and line in (0, 2):
                     for i, (key, level) in enumerate(((62,.092),(57,.082),(52,.068))):

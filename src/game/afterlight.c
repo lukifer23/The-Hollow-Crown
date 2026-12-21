@@ -66,7 +66,9 @@ void castShade(Game *g, Cmd *c) {
     s->age = 0;
     g->sound = GLASS_CALL;
     impact(g, p->x, p->z, .44f, 0x83fbfc, 1);
-    note(g, shadowSeat(g) ? "Your shadow holds the ring" : "Afterlight   /   Shadow cast");
+    note(g, p->area == EMBER_RISE && onAnvil(p->x, p->z) ? "Your shadow works the bellows"
+            : shadowSeat(g)                              ? "Your shadow holds the ring"
+                                                         : "Afterlight   /   Shadow cast");
 }
 // The smith's stroke finishes even if the note is still open. It is
 // presentation only. Releasing the die is atomic on the lever pull.

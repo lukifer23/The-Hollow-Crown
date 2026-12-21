@@ -29,6 +29,8 @@ void noticesWalk(void) {
     assert(g.page == PLAY && !g.p.leads && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
     press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_ORBITS && leadFirst(&g.p, Q_ORBITS) == Q_SHADOW);
+    press(UP);
     assert(g.index.ids[g.index.cursor] == Q_CART);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_TOR);
@@ -127,7 +129,10 @@ void referralChecks(void) {
                v.p.clock == start.clock);
         assert(!v.p.placesRead && !v.p.passRead && !v.p.works && !v.p.flags && !v.p.sail);
         browseContents(&v, (Cmd){.hit = X});
-        int next = id == Q_FLEET ? Q_WORKS : id == Q_TABLE ? Q_SCORE : id;
+        int next = id == Q_FLEET    ? Q_WORKS
+                   : id == Q_TABLE  ? Q_SCORE
+                   : id == Q_ORBITS ? Q_SHADOW
+                                    : id;
         assert(v.page == PLAY && v.p.tracked == next && !v.pin && valid(&v.p));
         assert(journalRow(&v.p, next) >= 0 && !completed(&v.p, next));
         assert(recapCount(&v.p) == 1 && !finishedStories(&v.p) && !v.p.placesRead);
@@ -147,8 +152,10 @@ void referralChecks(void) {
     assert(!valid(&bad));
     bad.leads = 1u << Q_TABLE;
     assert(!valid(&bad));
+    bad.leads = 1u << Q_ORBITS;
+    assert(!valid(&bad));
     bad.leads = availableLeads(&bad);
-    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 2);
+    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 3);
     puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
          "boundaries");
 }

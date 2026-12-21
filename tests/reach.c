@@ -126,6 +126,8 @@ void reachChecks(void) {
     flood(HUSH, -10);
     flood(RILL, -10);
     flood(ARCHIVE, -10);
+    for (int a = ORRERY; a <= POST_LOFT; ++a)
+        flood(a, a == ORRERY ? -12 : a == POST_LOFT ? -6 : -10);
     for (int a = GREAT_HALL; a <= WATCH_MESS; a++)
         flood(a, 0);
     for (int a = PUMP_HALL; a <= FLOODGATE; ++a)
