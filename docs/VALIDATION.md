@@ -1906,3 +1906,24 @@ On the [same ten desktop traces](../benchmarks/desktop/0.71-wings.txt) `tools/ce
 The final Linux test ran normal gameplay and ASan/UBSan, 1,057 PASS lines in all. The [480×360 desktop replay](../benchmarks/desktop/0.71-listener-480.csv.gz) had 4,296 play frames at 0.154 / 0.305 / 0.356 / 1.034 ms median / p95 / p99 / maximum. Peak 56,576 triangles, 58 calls, 13,730 actor triangles, 174,840 KiB process RSS and 0.194 ms per save. This is the development GPU with presentation unpaced. The Linux recording with audio runs 6,614 frames at 30 Hz with reading time added. Review the turn at the copper in motion around 1:20. The movement commands are from the production controller replay.
 
 All 66 Linux controller replays passed, 468,641 rendered frames. The two amended journeys ran for 4,574 and 113,938 frames. Visibility matched full geometry in 245 comparisons across 18 routes. The staged ARM executable’s SHA-256 starts with `0b79563d61f8`. The output-surface proof on the original A23 passed 28 plates, 8 silhouettes, 8 pencil studies, 20 prints, both Fox pictures with the key and all four lamp patterns.
+
+The 98,304-trip map run took at most 2,801 search nodes and 92 turns. The sample averaged 391.17 m. Native and sanitizer endurance runs each crossed 507 boundaries in 13.4 km with 24 save and continue pairs. Graphics endurance sampled 118,786 frames over 66 simulated minutes. The first and twelfth play p95 were 0.271 and 0.273 ms respectively. The renderer’s terrain working set ended at 6,780 KiB.
+
+### Physical 0.71
+
+On the original GA36-MB A23 the supervisor ran the staged build, with 480×360 internal graphics, a 640×480 interface, ALSA and disposable profile banks. The six existing profile files matched a private backup before testing. [Listener](../benchmarks/tekko/0.71-listener-480.csv.gz) verified a new player’s progress through the hollow, the reward and the trip back to the hares. Average play rates were 39.24 FPS in Hearthvale (1,347 frames), 50.38 in Bellwater (1,222) and 50.11 in Blackroot (1,727). Peak measured save cost was 27.061 ms over 30 frames with saves. Three of the 46 transition frames were longer than 50 ms.
+
+| Route / phase | Frames | Median ms | p95 | p99 | Worst | Average play FPS | Peak process KiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Listener play | 4,296 | 18.184 | 36.207 | 36.954 | 43.324 | 46.17 | 44,308 |
+| Listener menu | 231 | 18.158 | 36.260 | 36.401 | 36.991 | | |
+| Listener transition | 46 | 18.809 | 50.114 | 50.828 | 50.828 | | |
+| Leaves play | 2,622 | 18.322 | 36.317 | 37.073 | 39.772 | 39.52 | 44,532 |
+| Leaves menu | 40 | 36.032 | 36.353 | 36.442 | 36.442 | | |
+| Leaves transition | 33 | 36.147 | 46.624 | 49.058 | 49.058 | | |
+
+[Leaves](../benchmarks/tekko/0.71-leaves-480.csv.gz) used byte-identical input to [0.71a](#physical-071a). The book needed 11 plate uploads instead of 13. Measured decode and submission fell from 18.33 ms median and 19.22 ms maximum to 3.00 and 4.63 ms. Keep the alternate texture. Presentation still takes two refreshes on many menu frames. Outdoor play averaged 39.52 FPS compared with 39.84 previously. This pair of runs establishes a much lower page upload cost, with no measurable general speedup.
+
+Rechecked all 70 files, staged progress after reloading, idle launcher and both current manifests. Promoted the staged directory and retained a matched 0.71a rollback pair. Repeated the display proof on the installed game. The six active files still matched the host backup and the rollback copy. Other games' save fingerprints, launcher and overlay matched. Removed temporary staging and transfer files, synced, checked that only the launcher was populated and closed the connection. These were supervised controller replays on the physical unit. No child profile was opened by a replay. Human testing remains separate.
+
+The full QEMU run emitted 397 PASS lines before the final antler fit. Reran the changed `listener` and `odyssey` paths on ARM after the contact and timing changes.
