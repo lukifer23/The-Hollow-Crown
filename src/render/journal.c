@@ -360,8 +360,8 @@ static void skills(Game *g) {
         practice = "Pierce   /   A full Sunstring hits twice in a line.";
     label(54, 371, 0, CREAM, "%s", practice);
     label(-320, 417, 0, CREAM, "%s",
-          keepsakes(p) ? "A   Sunmarks     X   Guide     Y   Keepsakes     B   Close"
-                       : "A   Sunmarks       X   Field guide       B   Close");
+          keepsakes(p) ? "A  Sunmarks    X  Bestiary    Y  Keepsakes    B  Close"
+                       : "A   Sunmarks       X   Bestiary       B   Close");
 }
 
 static int mx(float x) {

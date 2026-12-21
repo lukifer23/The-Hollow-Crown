@@ -529,6 +529,28 @@ assert pixels_in(nature["window"],(310,120,364,174),amber)>330
 assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
+# A change of view should not require a second upload of the same plate.
+def book_metrics(stream):
+    changes=0
+    for row in stream:
+        sent=int(row["plate_bytes"])
+        assert sent in (0,248*216*3)
+        if sent:
+            changes+=1
+            assert int(row["calls"])==3 and int(row["tris"])==0
+            assert int(row["upload_bytes"])==0 and float(row["plate_ms"])>=0.
+    assert 7<=changes<=26,changes
+
+
+bound=capture(("trailsTab","branch","liveFawn","patrol","watchFeet"),width=320,
+              route="build/leaves.txt",index="build/leaves-points.txt",verify=True,metrics=book_metrics)
+ink=(31,91,279,307)
+assert bound["trailsTab"].crop(ink).tobytes()==bound["branch"].crop(ink).tobytes()
+assert bound["patrol"].crop(ink).tobytes()==bound["watchFeet"].crop(ink).tobytes()
+assert pixels_in(bound["patrol"],ink,lambda r,g,b:r<101 and b>r*1.2)>4800
+assert bound["liveFawn"].crop(ink).tobytes()!=bound["branch"].crop(ink).tobytes()
+print("PASS pocket study, live model, stable ink between notes and one image per page change")
+
 # The 0.66 Tekko could show a black disc even when an RGB crop passed.
 # --proof-book separately checks final alpha on a composited surface.
 lamps=capture(("drawFirst","crabPattern","hornPattern","owlPattern","oneReady","firstHanging",

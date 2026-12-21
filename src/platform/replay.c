@@ -144,6 +144,10 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "ride"))
         return s.area == BELLWATER && completed(&s, Q_RIDE) && s.outfit == POST_RIDER &&
                !s.riding && !p->riding && s.bestLap && s.bestLap == p->bestLap && s.xp == 55;
+    if (!strcmp(name, "leaves"))
+        return s.area == FIELD && completed(&s, Q_WILD) && !s.weapon && !(s.flags & WOOD) &&
+               research(&s, LEAF_HOUND) == FIELD_NOTE && s.latestNote == LEAF_HOUND + 1 &&
+               !memcmp(s.observations, p->observations, sizeof s.observations) && s.xp == 67;
     if (!strcmp(name, "wild"))
         return s.area == FIELD && completed(&s, Q_WILD) && s.softStep && s.sketches == 15 &&
                s.sketches == p->sketches && s.xp == 67;
@@ -274,7 +278,8 @@ bool verifyRun(const Game *g, const char *name) {
                (s.amber & HATCH_FREE) && panGoods(s.amber, 0) == 33 && panGoods(s.amber, 1) == 22 &&
                valid(&s);
     if (!strcmp(name, "odyssey"))
-        return s.area == HOME && s.xp == 1769 && s.amber == p->amber &&
+        return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
+               s.area == HOME && s.xp == 1769 && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&

@@ -176,9 +176,13 @@ void guideInput(Game *g, Cmd c) {
             g->row = IVI_PAGES + (k - IVI_PAGES + move + KINDS - IVI_PAGES) % (KINDS - IVI_PAGES);
             g->sound = RUSTLE;
         }
+    } else if (turnLeaf(g, c.hit)) {
+        return;
     } else if (c.hit & B) {
         g->page = BOOK;
         g->row = EXPLORING;
+    } else if (k >= KINDS) {
+        return;
     } else if ((c.hit & Y) && k >= IVI_PAGES && sketched(&g->p, k) && g->p.area == FIELD) {
         pinDirection(g, nlandmarks + 1 + HEALER);
         g->page = PLAY;
@@ -205,8 +209,5 @@ void guideInput(Game *g, Cmd c) {
             note(g, "Find the trail outdoors");
         }
         g->page = PLAY;
-    } else if (move) {
-        g->row = (k + KINDS + move) % KINDS;
-        g->sound = RUSTLE;
     }
 }

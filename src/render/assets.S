@@ -2,6 +2,10 @@
 .balign 4
 .global sheet
 sheet: .incbin "build/type.bin"
+.global fieldInk
+fieldInk: .incbin "build/fieldink.bin"
+.global fieldInkEnd
+fieldInkEnd:
 .global windowView
 windowView: .incbin "build/atelier.bin"
 .global pigments

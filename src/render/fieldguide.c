@@ -45,6 +45,18 @@ static void lampDial(int k, V center, float size, float t) {
     }
 }
 
+// Benchmark the actual submissions and the narrower set whose body
+// centres land on the screen. This does not presume a GPU depth test.
+static bool framed(float x, float y, float z) {
+    float u = x - eye.x, v = z - eye.z, h = y - eye.y;
+    float along = u * sinf(yaw) + v * cosf(yaw);
+    float side = u * cosf(yaw) - v * sinf(yaw);
+    float depth = along * cosf(pitch) - h * sinf(pitch);
+    float up = h * cosf(pitch) + along * sinf(pitch);
+    return depth > .1f && fabsf(side) * 1.36f * lensScale < depth &&
+           fabsf(up) * 1.8133f * lensScale < depth;
+}
+
 void showWildlife(const Game *g) {
     const int area = g->p.area;
     float t = g->tick * DT;
@@ -75,6 +87,9 @@ void showWildlife(const Game *g) {
         if (d > 23 || d < .81f || !inView(x, z, 1.56f))
             continue;
         float r = kinds[h->kind].radius;
+        int first = nv;
+        if (stats.census && framed(x, surface(area, x, z) + a->lift + r * h->size, z))
+            stats.wildFramed++;
         contact(area, x, z, r * 1.46f, r * 1.34f, a->lift > 0 ? 78 : 149);
         if (h->kind >= IVI_PAGES)
             valleyAnimal(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face,
@@ -88,6 +103,8 @@ void showWildlife(const Game *g) {
                           ? footing(area, x, z, a->face, h->size)
                           : (Point){0},
                       a->forage);
+        stats.wildTris += (nv - first) / 3;
+        stats.wildDrawn++;
         stats.actors++;
     }
 }
@@ -102,7 +119,7 @@ void guidePortrait(Game *g) {
         lampDial(kind, (V){-.346f, .966f, 0}, .841f, t);
         return;
     }
-    if (!sketched(&g->p, kind))
+    if (kind >= KINDS || g->folioView != LEAF_MODEL || !sketched(&g->p, kind))
         return;
     static const float sizes[KINDS] = {1.559f, 1.224f, .59f, .833f, 1.145f, 1.35f, .742f, .966f};
     V at = {kind == KETTLE_CRAB ? -.373f : -.456f, kind == SKIMMER ? .981f : 0, 0};
@@ -179,6 +196,10 @@ static void lampPanel(const Game *g) {
 }
 
 void guidePanel(Game *g) {
+    if (!g->wild.binding && g->folioView != LEAF_MODEL) {
+        fieldBookPanel(g);
+        return;
+    }
     int i = g->row;
     const AnimalKind *a = &kinds[i];
     panel(24, 24, 592, 63);
@@ -202,7 +223,7 @@ void guidePanel(Game *g) {
         label(306, 338, 0, GOLD, "%s",
               g->p.area == FIELD ? "X   Call       Y   Find Ivi" : "X   Imitate the call");
     rect(306, 368, 289, 2, GOLD, 119);
-    label(306, 377, 0, TEAL, "Left / Right    Turn page");
+    label(306, 377, 0, TEAL, "L2   Back to the book");
     const char *action = i < IVI_PAGES && !g->p.softStep ? "Track quest"
                          : fieldPin(g) == i              ? "End trail"
                          : outside(g->p.area)            ? "Find animal"

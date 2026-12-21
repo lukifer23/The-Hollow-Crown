@@ -161,6 +161,7 @@ void vesperWalk(void) {
     orbitsWalk();
     belowTheWheel();
     pauseSteps(52);
+    assert(research(&g.p, LEAF_VESPER) == PICTURE);
     mark("vesper");
     press(SELECT);
     assert(g.row == Q_VESPER && g.page == BOOK);
@@ -181,6 +182,7 @@ void vesperWalk(void) {
     assert(!hostile(&g, VESPER));
     look(0, 1.3f, -.08f);
     mark("kneeling");
+    assert(research(&g.p, LEAF_VESPER) == FIELD_NOTE);
     go(0, 15.83f);
     use(WELL_GATE);
     assert(g.p.area == HOURWELL);

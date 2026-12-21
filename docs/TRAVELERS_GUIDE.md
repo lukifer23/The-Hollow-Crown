@@ -667,9 +667,35 @@ Both choices in the Branch House open a new journal page. Veil, the traveler bey
 
 ## Ivi's field guide
 
+Open the **Grand Bestiary** with **Select → Right → Right → X**. That’s the **Skills** page. On a keyboard, start with **Tab**.
+
+| While reading | What happens |
+|---|---|
+| Left / Right | Turn a page in this section. |
+| L1 / R1 | Change section. Only sections you’ve found appear. |
+| Down | Show the contents. Move to an entry and press A. |
+| Up | Go to your last discovery. Until then it opens the contents. |
+| R2 | Read Ivi’s hint or your field note. Press again to turn back. |
+| L2 | Look at a finished wild sketch in motion. B goes back to the paper. |
+| B | Back up one step. From a page this returns to Skills. |
+
+On a keyboard, **F / R** change sections. **C** reads the other side. **Left Shift** shows the live animal.
+
+| Which pages do I have? | Who else is in here? |
+|---|---|
+| ![The trail index with marks for research](shots/ink/trailsTab.png) | ![The companions and other friends of one traveler](shots/ink/friendsTab.png) |
+
+**Start a page.** Look for the animal outdoors, approach on foot, face it, stop and hold **L1**. A passing glimpse gives you a pencil outline. Finish the sketch to add color. Watch from a little way off to learn something it does when it feels safe. Some animals show you more as they run or take flight. A check in the contents means you have the field note. Your old drawings still count if you started in an earlier version.
+
+**Take the trail.** On the first four pages, A tracks Ivi’s request until you earn Quiet Step. After that it sets a temporary direction for the animal. You can already use A for a hillside animal. Press A on that page again to end the trail. **X** copies the calls of the last four if you’ve drawn them. In Hearthvale, **Y** on those drawings points to Ivi for [Tor's window](#tors-window).
+
+**Some creatures come to you.** The bestiary also remembers encounters, catches, adventures and the names you chose for your companions. Watch an enemy give its warning from a safe distance and get out of the way. You can learn from it without a victory. The bird in the Vault has the same last page whichever way you freed her.
+
+![Locket owl, a night hunter with soft wing edges](shots/ink/owlBook.png)
+
 Try the hill beside the mill in Windmere. The fawns have speckled coats and shorter antlers than Rowan. Take your time drawing one. When it looks up, see if you can tell which antler lost a fork. In the finished book, what do the post runners make from the tips?
 
-![A reed fawn and the broken tine](shots/fawnbook.png)
+![A reed fawn and the broken tine](shots/ink/fawnbook.png)
 
 ## Tor's window
 

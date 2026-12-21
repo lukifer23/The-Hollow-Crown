@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -81,6 +81,26 @@ Travel east through Bellwater to the arch with green lamps. Talk to Wick or clim
 Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an open flower on the west hill. If Fox already has your picture, the letter got through. Press **A** on the checked picture to read the answer, or try the other picture to change wing color. Your cottage gets a copy of the original.
 
 ## The Age of Shadows
+
+### The Grand Bestiary
+
+**0.71a · Ivi’s field guide.** The sunhart in Windmere has a secret. Find a reed fawn above the mill, stand still and hold **L1**. Now watch where it puts its feet when it eats. Open **Select → Skills → X** and read the note in the margin with **R2**.
+
+| A sketch in the field | What Ivi noticed |
+|---|---|
+| ![A young sunhart loses one fork in winter](docs/shots/ink/fawnbook.png) | ![A patch of earth bare of leaves explains its quiet footsteps](docs/shots/ink/branch.png) |
+
+There are 24 original illustrations. The eight animal trails have hints right from the start. Other pages turn up as you meet creatures on the road, raise a companion, fish or venture into the places under the mountains. **L1 / R1** change sections. **Down** opens the index. **Up** goes straight to the latest discovery. You can still turn a hillside sketch into a lamp for Tor.
+
+| A familiar face | The White Spine |
+|---|---|
+| ![Penny, the little lamp beetle](docs/shots/ink/pennyInk.png) | ![Rime asleep in a hollow among the snowdrifts](docs/shots/ink/oldWings.png) |
+
+**Something to try without a sword.** Walk north across the bridge, then slow down and face the stone hound. Can you see it getting ready to leap? Dodge to one side with **B** and head back to the village. [Read what you learned](docs/TRAVELERS_GUIDE.md#ivis-field-guide) from that first warning.
+
+| A hound with a spine of stone | The tell before the leap |
+|---|---|
+| ![The illustrated stone hound of the north bank](docs/shots/ink/patrol.png) | ![How the hound plants its feet](docs/shots/ink/watchFeet.png) |
 
 ### Six Feet Trading
 
@@ -458,6 +478,7 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Quick item | Down | Down |
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
 | Journal and pause | Select and Start separately | Tab and Escape |
+| [Grand Bestiary](#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
 | Story so far | Start, then Y | Escape, then Space |
 | Places in Hearthvale | Select, A, Left | Tab, E, Left |
 | Road sign, then road or footpath | A, then A or X | E, then E or left click |
@@ -474,7 +495,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.70 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.71a writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 

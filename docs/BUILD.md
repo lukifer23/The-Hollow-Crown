@@ -25,6 +25,13 @@ python3 tools/tour.py --route flags --out build/flags
 ROUTE=flags ./build.sh capture
 # Walk both sides of the Last Watch, share the clue at Saltwake, return home.
 ROUTE=watch ./build.sh capture
+# Sketch the four wild subjects, visit Ivi, study a hound without fighting.
+ROUTE=leaves ./build.sh benchmark
+ROUTE=leaves ./build.sh capture
+python3 tests/folio.py
+# Compare the wildlife columns of any set of desktop or device traces.
+python3 tools/census.py build/run.XXXXXX/480.csv   # use the printed run directory
+
 # Prove the prints, check actual alpha in the round lamps and follow a notice.
 SDL_VIDEODRIVER=offscreen build/crown --proof-book --hidden
 python3 tools/tour.py --route notices --out build/bell-board pinnedNotes easternLead leadMap goalZoom

@@ -165,7 +165,7 @@ bool valid(const Save *p) {
     }
     if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p) || !roadValid(p) ||
         !worksValid(p) || !fleetValid(p) || !schoolValid(p) || !garlandValid(p) || !flockValid(p) ||
-        !validCart(p) || !validAmber(p) || !validFreight(p))
+        !validCart(p) || !validAmber(p) || !validFreight(p) || !validNotes(p))
         return false;
     if (p->otherWing && !p->skyInk)
         return false;
@@ -243,6 +243,8 @@ enum {
     TAILORING = 0x80001,
     PARTNERSHIP = 0x90001,
     DISPATCH = 0x90002,
+    HABITATS = 0xa0001,
+    BOOKMARK = 0xa0101,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -277,7 +279,7 @@ enum {
     // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
-        COUNT(((Save *)0)->roads) + 2,
+        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -296,6 +298,8 @@ static unsigned roomTag(int id) {
         return 0x60015;
     return 0x60017 + (id - PENNY_LAMP);
 }
+_Static_assert(FIELD_PAGES % 2 == 0 && HABITATS + FIELD_PAGES / 2 <= BOOKMARK,
+               "Allocate sighting pairs");
 _Static_assert(PATCHES <= 26 && PATCHES % 2 == 0, "Add another matched pair of quilt records");
 _Static_assert(LEAD_RECORD + STORY_WORDS <= VISITED_BASE, "Reserve additional lead tags");
 _Static_assert(0x60017 + FURNITURE_IDS - PENNY_LAMP <= BEDTIME_RECORD,
@@ -395,6 +399,26 @@ static int decode(Record *r, int slot, Buf *b, int n) {
         if (tag >> 16) {
             if (slot == 3 || version < 29)
                 return -2;
+            if (tag >= HABITATS && tag < HABITATS + FIELD_PAGES / 2) {
+                if ((value & 0x80008000u) || (value & LOCALE_BITS) >= LOCATIONS ||
+                    ((value >> 16) & LOCALE_BITS) >= LOCATIONS)
+                    return -2;
+                if (!value)
+                    return -1;
+                int k = 2 * (tag - HABITATS);
+                r->p.observations[k] = (uint16_t)value;
+                r->p.observations[k + 1] = (uint16_t)(value >> 16);
+                continue;
+            }
+            if (tag == BOOKMARK) {
+                if ((value & 0xffffu) > PLATE_COUNT || (value >> 16) > 255)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.latestNote = (uint16_t)value;
+                r->p.watched = value >> 16;
+                continue;
+            }
             if (tag == DISPATCH) {
                 if (value & ~DISPATCH_MASK)
                     return -2;
@@ -960,6 +984,17 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.dispatch) {
             put(&b, DISPATCH);
             put(&b, val->p.dispatch);
+        }
+        for (int k = 0; k < FIELD_PAGES; k += 2) {
+            uint32_t stamp = val->p.observations[k] | ((uint32_t)val->p.observations[k + 1] << 16);
+            if (stamp) {
+                put(&b, HABITATS + k / 2);
+                put(&b, stamp);
+            }
+        }
+        if (val->p.latestNote || val->p.watched) {
+            put(&b, BOOKMARK);
+            put(&b, val->p.latestNote | val->p.watched << 16);
         }
     }
     put(&b, crc(&b));

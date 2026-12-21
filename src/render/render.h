@@ -11,6 +11,10 @@ typedef struct {
 typedef struct {
     float frame, sim, render, present;
     int rss, tris, calls, cells, actors, streamKiB, geometryKiB;
+    int plateBytes;
+    float plateMs;
+    int wildDrawn, wildFramed, wildTris;
+    bool census;
     float streamMs, lastStreamMs, prepareMs, uploadMs;
     int uploadBytes, residentKiB, texturesKiB, residentMaps, cacheHits, prepared, evicted;
     int gateCells, gatePending, gateMiss, gateCancelled;

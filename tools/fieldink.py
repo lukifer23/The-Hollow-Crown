@@ -1,0 +1,1146 @@
+"""Original field-guide plates. Work in pen paths on 248 by 216 paper.
+A plate is its own small palette and a run stream. The game tints this
+same print for an early sighting and decodes just one leaf at a time.
+"""
+
+from math import cos, sin, pi, hypot
+from pathlib import Path
+from struct import pack
+from random import Random
+import re
+import sys
+from PIL import Image, ImageDraw
+
+from folio import load
+
+W, H, S = 248, 216, 4
+PAPER, WHITE, BUTTER, INK = "#f6e4bd", "#fff9e0", "#ffe49b", "#402f39"
+RED, CLAY, BRICK, WALNUT, ROSE = "#d85837", "#b9673e", "#943d30", "#6d3931", "#f69d77"
+DARK, SLATE, IRON, LILAC = "#20293b", "#39455c", "#68728a", "#9984a5"
+BLUE, TEAL, ICE, LAGOON = "#285785", "#207675", "#83d7ce", "#318da2"
+SUN, GOLD, BRASS, TAN = "#ffd15c", "#eda03b", "#99552e", "#d79960"
+REED, SAGE, STEM, WASH = "#476446", "#849358", "#867246", "#e8cd98"
+subjects = {}
+
+
+def artist(*keys):
+    def add(f):
+        for key in keys:
+            if key in subjects:
+                raise ValueError(key)
+            subjects[key] = f
+        return f
+
+    return add
+
+
+def xy(x, y):
+    return round(x * S), round(y * S)
+
+
+def line(color, w, *pts):
+    pen.line([xy(x, y) for x, y in pts], color, width=max(1, round(S * w)), joint="curve")
+
+
+def fill(color, pts, edge=INK, w=1.85):
+    if color:
+        pen.polygon([xy(x, y) for x, y in pts], color)
+    if edge:
+        line(edge, w, *pts, pts[0])
+
+
+def points(s):
+    if not isinstance(s, str):
+        return s
+    args = iter(re.findall(r"[CQ]|-?[\d.]+", s))
+    out = []
+    for token in args:
+        if token not in ("C", "Q"):
+            out.append((float(token), float(next(args))))
+            continue
+        n = 2 if token == "Q" else 3
+        knots = [out[-1]] + [(float(next(args)), float(next(args))) for _ in range(n)]
+        for j in range(1, 19):
+            t = j / 18
+            seq = knots
+            while len(seq) > 1:
+                seq = [
+                    (x * (1 - t) + u * t, y * (1 - t) + v * t)
+                    for (x, y), (u, v) in zip(seq, seq[1:])
+                ]
+            out.append(seq[0])
+    return out
+
+
+def coat(c, s, edge=INK, w=1.85):
+    fill(c, points(s), edge, w)
+
+
+def wash(c, s):
+    coat(c, s, None)
+
+
+def trace(c, w, s):
+    line(c, w, *points(s))
+
+
+def dot(x, y, r, color, rim=None, w=1.4, h=None):
+    h = r if h is None else h
+    pen.ellipse((*xy(x - r, y - h), *xy(x + r, y + h)), color, outline=rim, width=round(S * w))
+
+
+def ray(x, y, r, angle):
+    return x + r * cos(angle), y + r * sin(angle)
+
+
+def eye(x, y, r=5, iris=GOLD, facing=1):
+    dot(x, y, r * 1.25, INK)
+    dot(x, y, r, iris)
+    dot(x + facing * r * 0.12, y, r * 0.78, DARK)
+    dot(x + facing * r * 0.34, y - r * 0.39, r * 0.32, WHITE)
+    if r > 6:
+        dot(x - facing * r * 0.46, y + r * 0.28, r * 0.14, WHITE)
+
+
+def flower(x, y, r, c):
+    for i in range(5):
+        u, v = ray(x, y, r * 0.6, i * pi * 0.4)
+        dot(u, v, r * 0.44, c, WALNUT, 0.61)
+    dot(x, y, r * 0.37, SUN)
+
+
+def plume(a, b, width, c, edge=INK, inner=None):
+    x, y = a
+    u, v = b
+    d = hypot(u - x, v - y)
+    s, t = (y - v) * width / d, (u - x) * width / d
+    h, k = 0.48 * x + 0.52 * u, 0.48 * y + 0.52 * v
+    coat(c, f"{x} {y} Q{h + s} {k + t} {u} {v} Q{h - s} {k - t} {x} {y}", edge, 1.2)
+    if inner:
+        line(inner, 0.76, (x, y), (x * 0.31 + u * 0.69, y * 0.31 + v * 0.69))
+
+
+def foot(x, y, c, kind):
+    if kind == "step":
+        for i in (-1, 1):
+            plume((x + i * 1.3, y), (x + i * 4, y - 9), 5.6, c, None)
+        return
+    if kind == "bird":
+        for i in (-1, 0, 1):
+            line(c, 1.7, (x, y), (x + i * 6, y - (6 if i else 10)))
+        line(c, 1.5, (x, y), (x - 1.8, y + 3))
+        return
+    dot(x, y, 3.5, c, h=2.9)
+    for i in (-1, 0, 1):
+        dot(x + i * 3.9, y - (4.2 if i else 6.5), 1.63, c, h=2.1)
+
+
+def setting(k, kind):
+    # Different washes identify sky, water, forest, night and workshop.
+    global pen
+    img = Image.new("RGB", (W * S, H * S), PAPER)
+    pen = ImageDraw.Draw(img)
+    rng = Random(k * 119 + 28)
+    tone, far, mid = {
+        "water": ("#c9d8ba", "#a7c0a6", "#8ba98e"),
+        "stone": ("#dfc49b", "#ca9f77", "#b38d65"),
+        "ice": ("#cedfc9", "#9ebfb5", "#809f9c"),
+        "night": ("#405271", "#364764", "#2c3e51"),
+        "hill": ("#eec18b", "#dca370", "#b07e61"),
+        "grass": ("#f3d599", "#cdbe7e", "#a7a460"),
+    }[kind]
+    dot(121, 107, 88, tone)
+    for i in (88, 92):
+        dot(121, 107, i, None, STEM, 0.6)
+    if kind == "stone":
+        for i in range(36):
+            a = i * pi / 18
+            line(
+                STEM,
+                1.6 if i % 3 == 0 else 0.73,
+                ray(121, 107, 78 if i % 3 == 0 else 83, a),
+                ray(121, 107, 90, a),
+            )
+        for r in (23, 35, 60, 65):
+            dot(121, 107, r, None, mid, 1.4)
+        for i in range(6):
+            a = pi * i / 3
+            line(far, 2, ray(121, 107, 10, a), ray(121, 107, 78, a))
+    elif kind == "night":
+        dot(174, 68, 17, BUTTER)
+        dot(180, 60, 16, tone)
+        for i in range(48):
+            x, y = ray(121, 107, rng.uniform(30, 84), rng.random() * pi * 2)
+            dot(x, y, rng.choice((0.7, 1, 1.6)), PAPER)
+    else:
+        dot(86, 62, 22, WHITE)
+        for dy in (0, 9, 18):
+            x = rng.randrange(47, 135)
+            line(PAPER, 2, (x, 55 + dy), (x + rng.randrange(19, 70), 55 + dy))
+    if kind in ("hill", "ice", "grass", "night"):
+        for n in range(7):
+            x = rng.randrange(60, 190)
+            y = rng.randrange(53, 111) + (40 if kind in ("night", "grass") else 0)
+            wash(far, [(x - 30, 140), (x, y), (x + 37, 140)])
+            wash(mid, [(x, y), (x + 12, 140), (x + 37, 140)])
+            if kind == "ice":
+                wash(WHITE, [(x, y), (x - 7, y + (140 - y) / 4), (x + 1, y + 8), (x + 8, y + 17)])
+    if kind == "water":
+        for y in range(98, 189, 8):
+            w = (88**2 - (107 - y) ** 2) ** 0.5
+            line(far, 2, (121 - w, y), (121 + w, y))
+    if kind == "grass":
+        for x in (34, 48, 188, 206, 213):
+            y = rng.randrange(102, 148)
+            trace(STEM, 1.5, f"{x} 180 Q{x + 4} 150 {x - 6} {y}")
+            for i in range(4):
+                dx = -1 if i % 2 else 1
+                plume((x - 2, y + i * 7 + 21), (x - 4 + dx * 14, y + i * 7 + 4), 7, SAGE, REED)
+            flower(x - 6, y, 4, WHITE if k % 2 else ROSE)
+    for i in range(15):
+        x = rng.randint(20, 202)
+        y = rng.randint(178, 194)
+        line(mid if i % 2 else STEM, 0.8, (x, y), (x + rng.randint(4, 27), y - 1))
+    return img
+
+
+def finish(img, track=None):
+    if track:
+        for n in range(3):
+            foot(12 + (n % 2) * 11 + n * 3, 130 - n * 17, WALNUT, track)
+    return img.resize((W, H), Image.Resampling.LANCZOS)
+
+
+@artist("MEADOW_HARE", "LEAF_REED")
+def hare(n, key):
+    tame = key == "LEAF_REED"
+    p = setting(n, "grass")
+    fur = "#da8e52" if tame else "#bd8156"
+    back = BRICK if tame else "#85513e"
+    dot(60, 163, 16, WHITE, INK)
+    coat(back, "132 142 Q142 172 155 175 Q167 174 170 183 L120 184")
+    coat(
+        fur,
+        "63 169 C44 137 72 100 113 101 Q138 98 142 80 L174 102 Q174 126 151 152 L153 174 Q172 175 163 185 L132 186 L120 176 C106 189 74 189 63 169",
+    )
+    wash(
+        WHITE,
+        "144 109 Q166 109 169 95 Q174 125 151 151 L153 175 Q166 175 165 183 L133 185 Q134 165 116 158 Q140 154 144 109",
+    )
+    coat(fur, "137 88 Q93 35 111 17 C128 2 150 53 151 82")
+    wash(ROSE, "141 79 Q108 36 117 23 Q131 28 141 79")
+    coat(fur, "148 82 C148 35 176 7 184 19 C194 43 169 70 165 83")
+    wash(ROSE, "154 78 C162 38 180 19 178 31 Q172 65 154 78")
+    for x in (111, 174):
+        trace(WALNUT, 1.4, f"{x - 2} 33 l{x + 7} 28")
+    coat(
+        fur,
+        "127 96 C125 67 159 60 175 77 Q182 83 184 92 L195 102 Q195 120 169 121 Q137 128 127 107",
+    )
+    wash(BUTTER, "142 104 Q169 110 181 92 L194 103 Q192 122 164 120 Q145 118 142 104")
+    coat(WALNUT, "187 99 Q202 97 194 107 Q191 107 187 99")
+    trace(INK, 1.1, "191 106 Q186 113 180 109")
+    trace(WHITE, 2.1, "153 86 Q157 79 167 81")
+    eye(163, 91, 7)
+    for j in range(3):
+        line(WALNUT, 0.85, (179, 103 + j * 3), (209 - j * 3, 98 + j * 9))
+    trace(
+        INK, 2, "81 166 C64 126 114 109 124 141 Q127 156 110 169 L134 172 Q144 183 135 185 L99 185"
+    )
+    wash(back, "74 165 Q73 140 85 135 Q79 162 110 168 Q104 175 82 173")
+    for x in range(82, 118, 9):
+        trace(BUTTER, 1.6, f"{x} 122 l{x + 4} 116")
+    if tame:
+        coat(TEAL, "129 104 Q144 123 169 123 L166 135 Q132 133 124 114")
+        dot(155, 135, 6, SUN, WALNUT)
+        dot(156, 133, 2, WHITE)
+        for j in range(3):
+            flower(37 + j * 17, 184 - j % 2 * 10, 8, LAGOON)
+    return finish(p, "paw")
+
+
+def antler(x, y, side, rack):
+    s = side
+    for color, size in ((INK, 7), (GOLD, 4)):
+        trace(
+            color, size, [(x, y), (x + 9 * s, y - 16), (x + 21 * s, y - 20), (x + 26 * s, y - 33)]
+        )
+        if rack:
+            trace(
+                color, size - 1, [(x + 10 * s, y - 16), (x + 10 * s, y - 31), (x + 17 * s, y - 40)]
+            )
+            trace(
+                color, size - 2, [(x + 20 * s, y - 20), (x + 32 * s, y - 19), (x + 42 * s, y - 26)]
+            )
+        else:
+            trace(color, size - 1, [(x + 8 * s, y - 14), (x + 5 * s, y - 24)])
+    dot(x + 26 * s, y - 33, 3, BUTTER, INK, 1)
+    dot(x + 26 * s, y - 33, 1, WALNUT)
+
+
+@artist("WIND_FAWN", "FLINT_IBEX", "LEAF_ROWAN", "LEAF_MALLOW")
+def hart(n, key):
+    goat, young = key == "FLINT_IBEX", key == "WIND_FAWN"
+    mail, bride = key == "LEAF_ROWAN", key == "LEAF_MALLOW"
+    p = setting(n, "hill" if goat or mail else "grass")
+    hide = WHITE if bride else "#9c5534" if mail else CLAY if young else "#ad7054"
+    shade = "#c69c75" if bride else WALNUT
+    coat(shade, "76 124 L86 153 L76 177 L82 184 L67 184 L73 152 L59 130")
+    coat(shade, "127 119 L145 146 L167 168 L162 181 L155 173 L146 161 L132 154 L116 124")
+    coat(hide, "72 109 Q46 104 42 82 Q66 85 74 105")
+    coat(
+        hide,
+        "59 125 C46 89 89 93 112 97 Q145 103 151 72 L157 59 L183 66 C170 104 180 132 143 140 Q124 142 90 135 L70 147",
+    )
+    wash(BUTTER, "159 83 Q177 105 138 123 Q118 134 94 126 L79 114 L87 131 Q164 161 169 108 L174 85")
+    coat(
+        hide,
+        "94 123 Q95 140 66 149 L58 177 L63 184 L47 184 L54 162 L55 144 L61 132 Q52 122 60 111",
+        INK,
+        1.7,
+    )
+    wash(shade, "60 119 Q68 132 80 129 Q76 141 59 146")
+    coat(hide, "151 120 L143 150 L141 180 Q154 186 150 188 L132 188 L132 155 L120 124")
+    for x, y in ((49, 185), (132, 188), (68, 184)):
+        coat(DARK, f"{x} {y - 8} L{x + 7} {y - 8} L{x + 14} {y} L{x - 2} {y}")
+    if goat:
+        for x, v in ((172, 75), (157, 49)):
+            coat(DARK, f"{x} 64 Q{x - 4} 15 {v} 28 Q{x - 3} 3 {x + 12} 61")
+            for i in range(4):
+                line(TAN, 1.45, (x - 2 - i * 6, 53 - i * 7), (x + 7 - i * 5, 50 - i * 7))
+        coat(WHITE, "155 85 L180 81 L166 103 L163 95 L154 108 L155 90")
+    else:
+        antler(161, 61, -1, not young)
+        if young:
+            coat(GOLD, "174 62 L180 42 L186 44 L183 64")
+            dot(183, 43, 4, BUTTER, INK, 1)
+            dot(183, 43, 2, DARK)
+        else:
+            antler(174, 64, 1, True)
+    coat(hide, "163 65 Q143 42 119 52 Q130 75 159 73")
+    wash(ROSE, "151 66 Q143 57 126 55 Q139 66 151 66")
+    coat(hide, "172 62 Q183 46 209 48 Q196 66 181 72")
+    coat(hide, "150 75 Q148 54 168 55 Q184 56 188 74 L202 84 Q205 97 190 98 Q166 98 150 78")
+    wash(WHITE, "158 78 Q175 89 198 83 Q199 101 174 92")
+    trace(INK, 1.3, "198 91 Q191 94 187 91")
+    trace(shade, 2.5, "161 67 Q166 63 174 66")
+    eye(169, 74, 6)
+    dot(199, 85, 5, DARK, h=4)
+    if young:
+        for j in range(8):
+            dot(67 + j * 6, 106 + 6 * (j % 2), 2.5, WHITE)
+    if mail:
+        coat(TEAL, "78 96 L122 96 L115 132 L78 126")
+        coat(BRICK, "71 99 L117 98 L113 108 L73 107")
+        coat(BRASS, "80 107 L109 107 L111 128 L80 125")
+        trace(BUTTER, 2, "81 109 L96 117 L109 109")
+        dot(96, 117, 2, SUN)
+    if bride or mail:
+        trace(INK, 8, "144 88 Q153 99 171 104")
+        trace(RED, 5, "144 88 Q153 99 171 104")
+        dot(166, 108, 5, GOLD, INK)
+        if bride:
+            for i in range(10):
+                flower(65 + i * 10, 101 + sin(i) * 6, 6, (RED, WHITE, GOLD)[i % 3])
+            for j in range(4):
+                flower(151 + 9 * j, 59 + (j % 2) * 4, 5, RED)
+    return finish(p, "step")
+
+
+@artist("FOLD_LAMB")
+def lamb(n, key):
+    p = setting(n, "grass")
+    for x in (60, 81, 132, 155):
+        coat(BRASS if x % 3 else WALNUT, f"{x} 121 L{x + 13} 121 L{x + 8} 183 L{x - 3} 182")
+        wash(DARK, f"{x - 3} 177 L{x + 8} 176 L{x + 14} 184 L{x - 5} 185")
+    for c, dy in ((WALNUT, 0), (WHITE, -3)):
+        for x, y, r in (
+            (48, 97, 23),
+            (73, 82, 26),
+            (113, 79, 31),
+            (138, 90, 29),
+            (146, 122, 32),
+            (107, 130, 30),
+            (78, 125, 30),
+            (57, 122, 27),
+            (99, 103, 50),
+        ):
+            dot(x, y + dy, r, c)
+    for j in range(4):
+        for i in range(3):
+            x, y = 51 + j * 23 + 4 * (i % 2), 84 + i * 22 + 4 * sin(i + j)
+            trace(TAN, 1.3, f"{x} {y} C{x - 5} {y - 16} {x + 21} {y - 10} {x + 13} {y - 1}")
+    coat(CLAY, "148 81 Q126 53 106 84 Q125 92 148 90")
+    coat(CLAY, "182 83 Q198 56 221 76 Q216 92 186 90")
+    coat(TEAL, "124 109 Q156 140 179 110 L177 129 Q152 149 126 121")
+    dot(151, 141, 9, SUN, INK)
+    dot(151, 144, 3, WALNUT)
+    coat(WALNUT, "132 76 Q163 44 188 72 Q197 88 179 114 Q161 135 147 113 Q131 102 132 76")
+    dot(163, 109, 16, TAN, h=11)
+    wash(DARK, "156 105 L170 105 L163 112")
+    for x in (148, 179):
+        eye(x, 92, 5)
+    for x, y, r in ((137, 67, 15), (149, 56, 14), (169, 58, 17), (185, 69, 12), (161, 71, 13)):
+        dot(x, y, r, WHITE, BRASS, 1.1)
+    return finish(p, "step")
+
+
+@artist("LOCKET_OWL", "LEAF_CLACK")
+def owl(n, key):
+    clock = key == "LEAF_CLACK"
+    p = setting(n, "stone" if clock else "night")
+    hood = BRASS if clock else BLUE
+    plume((123, 122), (126, 201), 46, hood)
+    coat(WALNUT, "22 160 Q99 170 185 166 L224 157 L224 171 Q173 191 33 172")
+    if not clock:
+        coat(TEAL, "42 161 L53 162 L57 174 L44 173")
+    dot(124, 119, 49, hood, INK, 2, 60)
+    dot(124, 131, 35, BUTTER, INK, 1.4, 43)
+    if clock:
+        for r, c in [(28, GOLD), (24, DARK), (18, RED), (12, WHITE), (8, RED)]:
+            dot(124, 134, r, c, INK)
+        for x, h, s in ((66, 125, 1), (185, 104, -1)):
+            coat(GOLD, f"{x - 14} {h + 3} L{x + 14} {h + 3} L{x + 16} {h + 25} L{x - 16} {h + 25}")
+            dot(x, h, 21, BRICK, INK, 2)
+            dot(x + 3, h - 5, 15, RED)
+            dot(x + 12 * s, h + 5, 10, RED, INK)
+            trace(ROSE, 2, f"{x - 8} {h - 9} Q{x - 1} {h - 17} {x + 6} {h - 11}")
+    else:
+        for y in (117, 136, 154):
+            for x in (106, 125, 144):
+                wash(CLAY, [(x - 6, y), (x, y + 3), (x + 6, y), (x, y + 10)])
+        for d in (-1, 1):
+            u = 124 + d * 42
+            for i in range(4):
+                plume((u, 95), (u + d * (17 - i * 6), 158 + i * 3), 20, hood, DARK, ICE)
+    for x in (99, 143):
+        for i in (-1, 0, 1):
+            trace(INK, 6, f"{x + 6 * i} 176 Q{x + 6 * i - 2} 162 {x + 6 * i + 2} 163")
+            trace(GOLD, 3.6, f"{x + 6 * i} 175 Q{x + 6 * i - 2} 162 {x + 6 * i + 2} 163")
+    coat(hood, "62 65 Q71 23 122 24 Q178 23 186 68 Q189 109 124 118 Q60 108 62 65")
+    if clock:
+        coat(GOLD, "57 51 L82 32 L111 34 L124 10 L137 35 L161 32 L189 51 L128 76")
+        for x in (112, 126, 140):
+            dot(x, 40, 3, WHITE)
+    else:
+        for x in range(90, 163, 13):
+            plume((x, 39), (x + 1, 49 + 4 * cos(x)), 5, ICE, None)
+    coat(WHITE, "124 61 C82 16 36 95 124 115 C210 95 167 16 124 61", BRASS, 2)
+    for i in (-1, 1):
+        x = 124 + i * 28
+        dot(x, 76, 20, hood, INK)
+        eye(x, 76, 13, SUN, -i)
+        trace(DARK, 2.4, [(x + i * 20, 56), (x, 51), (x - i * 17, 63)])
+    coat(GOLD, "114 84 L124 76 L134 84 L124 101")
+    if clock:
+        coat(TEAL, "56 25 L190 25 L207 35 L118 44 L41 37")
+        trace(GOLD, 3, "53 34 L188 32")
+        dot(122, 33, 7, SUN, TEAL)
+    return finish(p, "bird")
+
+
+@artist("BARLEY_GOOSE")
+def goose(n, key):
+    p = setting(n, "grass")
+    for x in (100, 125):
+        coat(
+            RED,
+            f"{x} 131 L{x + 11} 134 L{x + 6} 168 L{x + 24} 177 L{x + 19} 178 L{x + 22} 182 L{x - 3} 180",
+        )
+    coat(
+        WHITE,
+        "147 67 C122 99 147 93 98 87 Q62 88 30 72 L43 92 L33 90 Q75 154 128 148 C199 142 151 83 192 62 Q190 32 147 67",
+    )
+    wash(TAN, "45 100 Q79 144 143 123 Q163 117 165 96 Q170 137 135 144 Q88 154 45 100")
+    for i in range(5):
+        plume(
+            (137 - i * 3, 111 + i * 2),
+            (29 + i * 6, 71 + i * 11),
+            24,
+            BRASS if i == 0 else CLAY,
+            INK,
+            BUTTER,
+        )
+    coat(GOLD, "79 99 Q130 78 140 114 Q114 109 99 116 L107 108 L83 110 L91 104")
+    for x in (116, 128):
+        dot(x, 100 + (x - 114) * 0.5, 2, BUTTER)
+    coat(CLAY, "145 74 C146 27 181 16 198 44 Q203 83 174 91 Q153 86 145 74")
+    wash(WHITE, "149 65 Q154 48 174 56 L195 54 Q198 67 175 76 Q157 74 149 65")
+    coat(GOLD, "191 47 Q198 55 222 55 Q235 64 194 70 L185 65")
+    trace(INK, 1.45, "190 60 Q214 66 224 58")
+    eye(174, 48, 6.3)
+    trace(BUTTER, 2.3, "164 39 Q176 30 184 39")
+    trace(TEAL, 6, "145 79 Q154 92 174 95")
+    for i in range(4):
+        x = 176 + i * 9
+        trace(STEM, 1.7, [(x, 187), (x - 10, 117), (x - 13, 111)])
+        for j in range(6):
+            y = 145 - j * 5 + sin(i) * 6
+            plume((x - 5, y), (x + 7 - 23 * (j % 2), y - 11), 6.5, GOLD, BRASS)
+    return finish(p, "bird")
+
+
+def feathers(a, b, x, y, span, c, edge):
+    for i in range(8):
+        dest = (x + span * i / 7, y + 4 * i + sin(i * 0.45) * 9)
+        plume((a + span * i * 0.025, b + i * 2), dest, 18, c if i % 3 else edge, INK, BUTTER)
+
+
+@artist("SKIMMER")
+def kite(n, key):
+    p = setting(n, "water")
+    back, front, tip = BLUE, LAGOON, TEAL
+    feathers(133, 99, 222, 15, -41, front, back)
+    coat(front, "123 86 Q151 25 206 41 Q181 57 160 101")
+    trace(BUTTER, 2, "144 74 Q168 47 196 45")
+    plume((93, 113), (20, 120), 15, back)
+    plume((103, 117), (26, 153), 21, tip)
+    coat(
+        front,
+        "62 114 Q87 109 106 96 C130 82 153 66 183 100 L187 118 Q158 126 148 135 Q124 145 98 125 L64 124",
+    )
+    wash(WHITE, "87 120 Q153 134 164 101 L183 115 Q139 147 117 132")
+    coat(back, "146 103 Q155 74 184 90 L191 100 Q167 98 155 115")
+    coat(GOLD, "183 100 L225 132 L183 114")
+    trace(INK, 1.1, "184 108 L213 125")
+    eye(175, 99, 5.3)
+    for x in (105, 116):
+        trace(WALNUT, 2, f"{x} 131 L{x - 9} 141 L{x - 20} 141 L{x - 21} 144")
+    feathers(120, 99, 12, 12, 50, front, back)
+    coat(back, "122 109 Q125 54 90 44 L65 40 L43 36 Q60 94 123 112")
+    for i in range(5):
+        plume((121, 101), (57 + i * 11, 45 + sin(i) * 4), 12, front, tip, WHITE)
+    for x, y, r in ((168, 162, 43), (123, 183, 36)):
+        dot(x, y, r, None, TEAL, 1.6, h=6)
+        dot(x, y, r - 14, None, WHITE, 1.5, h=2)
+    return finish(p, "bird")
+
+
+@artist("KETTLE_CRAB")
+def kettle(n, key):
+    p = setting(n, "water")
+    for d in (-1, 1):
+        for j in range(3):
+            x = 125 + d * (52 - j * 12)
+            coat(
+                RED,
+                [
+                    (125 + d * 19, 142),
+                    (x + d * 24, 123 + j * 15),
+                    (x + d * 39, 170 + j * 11),
+                    (x + d * 24, 157 + j * 14),
+                    (x + d * 20, 141 + j * 13),
+                    (125 + d * 20, 162),
+                ],
+            )
+    trace(DARK, 16, "86 68 C24 16 27 118 76 109")
+    trace(GOLD, 11, "86 68 C24 16 27 118 76 109")
+    coat(BLUE, "166 86 C213 105 188 37 229 54 L223 66 Q220 128 166 121")
+    coat(GOLD, "205 48 L233 51 L229 63 L205 60")
+    coat(LAGOON, "69 56 L180 56 C188 75 215 110 162 142 L84 142 Q33 116 69 56")
+    wash(BLUE, "54 95 C66 120 163 144 193 85 Q199 119 160 140 L87 140 Q53 127 54 95")
+    coat(BUTTER, "60 75 Q124 90 188 73 L192 90 Q117 112 57 92")
+    for i in range(7):
+        x = 70 + i * 18
+        y = 86 + 5 * sin(i * pi / 6)
+        wash(CLAY, [(x - 6, y), (x, y - 6), (x + 6, y), (x, y + 6)])
+    coat(GOLD, "55 56 Q123 9 193 56 Q129 76 55 56")
+    dot(124, 35, 12, BRASS, INK)
+    dot(123, 33, 6, SUN)
+    trace(BRICK, 2.6, "66 51 Q123 67 183 52")
+    coat(BRASS, "73 130 L170 130 L179 143 L167 145 L138 139 L111 144 L74 144")
+    dot(125, 154, 36, CLAY, INK, 1.8, 23)
+    for x in (107, 143):
+        trace(DARK, 8, f"{x} 154 L{x} 135")
+        eye(x, 132, 9, SUN)
+    trace(DARK, 1.7, "116 156 Q125 162 134 156")
+    coat(RED, "97 166 C74 120 46 160 65 182 L72 160 L80 181 L93 173")
+    coat(RED, "150 164 Q192 133 185 179 L172 168 L177 187 Q148 186 150 164")
+    return finish(p)
+
+
+@artist("LEAF_BRASS")
+def brass(n, key):
+    p = setting(n, "water")
+    coat(TEAL, "91 201 L96 154 L156 154 L160 201")
+    coat(BUTTER, "104 199 L107 153 L146 153 L148 199")
+    coat(GOLD, "79 148 L175 148 L178 164 L76 164")
+    for x in (108, 136):
+        trace(INK, 9, [(x, 129), (x, 147), (x + 9, 147)])
+        trace(RED, 5, [(x, 127), (x, 148), (x + 9, 148)])
+    for dy in (0, 16):
+        plume((89, 100), (21, 67 + dy), 17, BRICK)
+    coat(RED, "63 80 Q97 55 157 72 Q189 86 154 126 Q110 157 74 113")
+    wash(WHITE, "101 124 Q158 130 151 74 L167 80 Q182 132 124 135")
+    dot(154, 66, 42, RED, INK, 2, 39)
+    plume((152, 45), (95, 17), 15, RED)
+    plume((140, 52), (92, 36), 16, GOLD)
+    wash(GOLD, "111 63 Q144 49 190 65 L189 82 Q152 91 111 63")
+    wash(WHITE, "124 84 Q145 91 184 79 Q176 117 135 108")
+    coat(GOLD, "180 59 L222 75 L178 81")
+    trace(INK, 1.5, "181 72 L214 75")
+    eye(158, 63, 11, BUTTER)
+    trace(BUTTER, 2.8, "145 46 Q162 34 172 48")
+    for j in range(4):
+        plume((115, 101), (34 + 6 * j, 69 + 13 * j), 26, BRICK if j % 2 else RED, INK, GOLD)
+    coat(RED, "60 88 Q96 59 119 102 Q93 96 87 103 L94 95")
+    dot(223, 74, 6, SUN, BRICK)
+    for i in range(5):
+        line(BRASS, 1.5, ray(223, 74, 9, i - 2), ray(223, 74, 15, i - 2))
+    return finish(p, "bird")
+
+
+@artist("LEAF_PENNY")
+def penny(n, key):
+    p = setting(n, "night")
+    for i in range(3):
+        x = 91 + 35 * i
+        coat(BRASS, f"{x} 129 L{x + 17} 125 L{x + 16} 166 L{x + 33} 168 L{x + 33} 175 L{x + 9} 176")
+    dot(59, 99, 32, SUN, INK)
+    dot(50, 92, 19, WHITE)
+    coat(TEAL, "34 133 C36 53 112 27 157 92 L153 142 Q91 175 34 133")
+    coat(LAGOON, "40 118 Q86 86 149 97 L149 124 Q84 115 40 135")
+    trace(SUN, 6, "69 67 Q57 91 62 118")
+    trace(SUN, 6, "101 57 Q93 77 96 119")
+    for x in (76, 110):
+        dot(x, 98, 5, SUN)
+        dot(x + 2, 97, 2, WHITE)
+    for i in range(3):
+        x = 45 + 34 * i
+        coat(
+            CLAY,
+            [
+                (x, 148),
+                (x + 19, 131),
+                (x + 25, 140),
+                (x + 10, 153),
+                (x + 13, 176),
+                (x + 25, 178),
+                (x + 25, 185),
+                (x + 2, 185),
+            ],
+        )
+        dot(x + 5, 154, 6, GOLD, INK)
+    coat(TEAL, "114 123 Q104 75 162 66 Q220 62 223 110 L209 145 L160 155 Q124 148 114 123")
+    coat(GOLD, "126 114 C138 88 166 95 180 104 Q208 78 221 113 Q217 158 173 154 Q134 146 126 114")
+    for x, y in ((154, 84), (201, 80)):
+        s = 1 if x > 180 else -1
+        trace(INK, 5, [(x, y), (x + 14 * s, y - 28), (x + 23 * s, y - 42)])
+        dot(x + 23 * s, y - 42, 8, SUN, INK)
+        dot(x + 23 * s, y - 44, 4, WHITE)
+        eye(x + 4, y + 31, 14, BRASS)
+    trace(INK, 2.5, "171 136 Q184 145 193 135")
+    dot(137, 129, 5, ROSE, h=2.9)
+    dot(213, 126, 4, ROSE, h=2.8)
+    for j in range(2):
+        for i in range(3):
+            dot(14 + 10 * i + 4 * j, 84 + j * 11, 2.6, BRASS)
+    return finish(p)
+
+
+def fan(wrist, ends, light, dark, vein):
+    for i, (u, v) in enumerate(zip(ends, ends[1:])):
+        mid = ((u[0] + v[0] + wrist[0] * 0.4) / 2.4, (u[1] + v[1] + wrist[1] * 0.4) / 2.4)
+        fill(light if i % 2 else dark, [wrist, u, mid, v], vein, 1.3)
+        x, y = wrist
+        line(
+            BUTTER,
+            1.1,
+            (x * 0.75 + u[0] * 0.25, y * 0.75 + u[1] * 0.25),
+            (x * 0.26 + mid[0] * 0.74, y * 0.26 + mid[1] * 0.74),
+        )
+
+
+@artist("LEAF_CINDER")
+def bellwing(n, key):
+    p = setting(n, "night")
+    for s in (-1, 1):
+        wrist = (124 + s * 61, 85)
+        fan(
+            wrist,
+            [
+                (124 + s * x, y)
+                for x, y in [(32, 94), (23, 129), (57, 141), (96, 134), (115, 94), (87, 61)]
+            ],
+            GOLD,
+            RED,
+            BRICK,
+        )
+        trace(DARK, 7, [(124 + s * 29, 118), wrist, (124 + s * 87, 61), (124 + s * 115, 94)])
+        trace(TEAL, 4, [(124 + s * 29, 118), wrist, (124 + s * 87, 61), (124 + s * 115, 94)])
+        plume(wrist, (124 + s * 54, 62), 8, BUTTER)
+    trace(DARK, 13, "103 154 C20 201 69 122 34 148")
+    trace(TEAL, 9, "103 154 C20 201 69 122 34 148")
+    plume((37, 149), (17, 165), 16, SUN)
+    dot(124, 134, 38, TEAL, INK, 2, 47)
+    dot(124, 146, 24, BUTTER, BRASS, 1.4, 34)
+    for y in range(133, 174, 11):
+        trace(BRASS, 1.4, f"104 {y} Q125 {y + 8} 145 {y}")
+    for s in (-1, 1):
+        x = 124 + s * 24
+        dot(x, 173, 15, LAGOON, INK, 2, 13)
+        for i in (-1, 0, 1):
+            plume((x + 7 * i, 174), (x + 8 * i, 189), 6, BUTTER)
+        plume((x + 7 * s, 117), (x - 11 * s, 143), 18, LAGOON)
+        u = 124 + 21 * s
+        coat(
+            GOLD, [(u, 70), (u + 21 * s, 31), (u + 18 * s, 55), (u + 38 * s, 43), (u + 22 * s, 80)]
+        )
+        plume((u, 54), (u + 13 * s, 12), 10, ICE)
+    dot(124, 80, 48, LAGOON, INK, 2, 38)
+    coat(TEAL, "80 62 Q111 26 147 45 L141 51 L174 54 L152 64 Q135 58 124 72")
+    for x in (96, 152):
+        eye(x, 78, 12, SUN)
+        dot(x, 95, 5, ROSE, h=2)
+    dot(124, 99, 27, BUTTER, INK, 1.6, h=15)
+    for x in (114, 134):
+        dot(x, 95, 2.5, WALNUT)
+    trace(INK, 2, "111 105 Q125 114 137 104")
+    for x in (18, 221):
+        trace(SUN, 2, f"{x} 54 L{x} 31 L{x + 10} 28")
+        dot(x - 4, 53, 5, GOLD, h=4)
+    return finish(p)
+
+
+@artist("LEAF_RIME")
+def rime(n, key):
+    p = setting(n, "ice")
+    # Threading the first bank, with the folded post pennant visible.
+    fan(
+        (167, 55),
+        [(135, 90), (110, 57), (102, 15), (158, 37), (209, 38), (233, 56), (201, 61), (174, 88)],
+        ICE,
+        LAGOON,
+        BLUE,
+    )
+    trace(DARK, 13, "90 107 C27 144 61 188 106 184 C169 180 161 133 199 152")
+    trace(LAGOON, 10, "90 107 C27 144 61 188 106 184 C169 180 161 133 199 152")
+    for x, y in ((90, 109), (72, 121), (60, 132), (54, 150), (59, 166)):
+        plume((x, y), (x - 27, y - 8), 11, BLUE)
+    plume((191, 148), (225, 171), 22, BLUE, DARK, WHITE)
+    coat(ICE, "58 148 Q58 104 86 87 C107 71 148 94 170 72 L184 73 C165 124 90 104 66 154")
+    wash(WHITE, "68 133 Q113 93 142 99 Q168 82 176 82 Q174 104 140 106 Q92 112 68 140")
+    for i in range(5):
+        plume((118 + i * 9, 88), (109 + i * 9, 68), 10, BLUE)
+    coat(BRICK, "99 84 Q123 83 129 103 L116 116 Q105 97 87 91")
+    trace(GOLD, 2, "95 89 Q116 96 121 110")
+    dot(111, 94, 6, SUN, BRASS)
+    fan(
+        (73, 62),
+        [(114, 89), (65, 103), (15, 81), (17, 62), (37, 38), (90, 13), (91, 35), (115, 74)],
+        ICE,
+        WHITE,
+        BLUE,
+    )
+    trace(TEAL, 6, "32 43 L90 13 L88 33 L115 88")
+    plume((92, 96), (25, 106), 11, BLUE)
+    for x in (81, 102):
+        trace(INK, 7, f"{x} 108 L{x + 4} 125 L{x - 14} 134")
+        trace(LAGOON, 4, f"{x} 108 L{x + 4} 125 L{x - 14} 134")
+    for x, y in ((155, 69), (170, 61), (181, 77)):
+        plume((x + 13, y + 6), (x - 24, y - 34), 13, BLUE, TEAL, WHITE)
+    coat(ICE, "156 87 L150 64 Q183 47 194 62 L225 68 L232 74 L222 88 L190 90 L167 101")
+    wash(WHITE, "164 97 L191 84 L222 85 L218 88 L190 90")
+    trace(INK, 1.5, "185 80 Q204 87 226 78")
+    eye(185, 69, 5, BLUE)
+    dot(220, 72, 2, INK)
+    plume((167, 65), (131, 54), 12, WHITE)
+    return finish(p)
+
+
+@artist("LEAF_SAILBACK")
+def sail(n, key):
+    p = setting(n, "hill")
+    fan(
+        (138, 94),
+        [
+            (125, 110),
+            (130, 55),
+            (168, 28),
+            (205, 14),
+            (227, 17),
+            (209, 47),
+            (222, 80),
+            (207, 107),
+            (169, 118),
+        ],
+        GOLD,
+        RED,
+        BRICK,
+    )
+    trace(INK, 5, "131 111 Q119 43 226 14")
+    trace(CLAY, 2, "131 111 Q119 43 226 14")
+    trace(INK, 14, "154 110 Q193 115 209 151 Q228 182 235 143")
+    trace(BRICK, 10, "154 110 Q193 115 209 151 Q228 182 235 143")
+    plume((231, 156), (238, 115), 22, GOLD)
+    coat(BRICK, "54 121 Q76 106 91 94 Q132 77 165 96 L193 131 Q162 116 143 130 Q118 137 86 125")
+    wash(GOLD, "61 119 Q99 112 140 122 L172 116 Q147 138 95 126")
+    fan(
+        (95, 67),
+        [
+            (105, 100),
+            (73, 86),
+            (29, 84),
+            (10, 57),
+            (22, 29),
+            (38, 20),
+            (75, 26),
+            (105, 26),
+            (116, 91),
+        ],
+        GOLD,
+        SUN,
+        BRICK,
+    )
+    trace(WALNUT, 6, "114 94 Q110 22 38 20")
+    for x, y in ((125, 121), (151, 114)):
+        trace(INK, 10, [(x, y), (x + 11, y + 16), (x - 3, y + 29)])
+        trace(RED, 6, [(x, y), (x + 11, y + 16), (x - 3, y + 29)])
+        for u in (-1, 0, 1):
+            plume((x - 2 + 5 * u, y + 27), (x - 7 + 3 * u, y + 35), 3, BUTTER)
+    coat(CLAY, "36 101 Q62 79 89 111 L77 134 L31 141 L16 135 L16 121 L30 118")
+    coat(GOLD, "23 131 L62 121 L84 114 L71 133 L28 141 L18 136")
+    trace(WALNUT, 1.7, "19 128 Q44 132 61 123")
+    eye(47, 111, 6, BUTTER, -1)
+    dot(24, 123, 2, DARK)
+    for i in range(3):
+        plume((57 + i * 8, 105 + i * 7), (100 + i * 4, 76 + i * 9), 12, RED)
+    # A kid waiting on the edge. A held hoof is a better sign than teeth.
+    wash(WALNUT, "13 199 L23 184 L72 179 L99 203")
+    dot(58, 165, 17, TAN, INK, h=10)
+    dot(72, 153, 9, BUTTER, INK)
+    for i in (0, 1):
+        trace(DARK, 2, [(69 + i * 6, 150), (66 + i * 6, 144), (62 + i * 5, 143)])
+    eye(75, 151, 2)
+    for x in (44, 51, 63, 69):
+        line(WALNUT, 3, (x, 170), (x - 2, 181))
+    return finish(p)
+
+
+@artist("LEAF_HOUND")
+def hound(n, key):
+    p = setting(n, "hill")
+    coat(SLATE, "93 88 L52 79 L13 57 L18 82 L36 98 L68 102")
+    coat(DARK, "86 122 L99 167 L80 180 L61 180 L71 131")
+    coat(DARK, "115 111 L148 159 L194 160 L199 176 L139 173 L102 143")
+    coat(SLATE, "50 111 L64 75 L112 72 L159 54 L191 86 L179 127 L155 152 L121 139 L79 133")
+    for i in range(4):
+        x = 69 + i * 19
+        y = 84 - i * i * 2
+        coat(IRON, [(x, y + 15), (x - 18, y - 25), (x + 6, y - 12), (x + 15, y + 12)])
+        wash(GOLD, [(x - 15, y - 21), (x, y - 13), (x, y - 7)])
+    wash(DARK, "63 110 L97 115 L141 111 L123 130 L154 151 L116 139 L80 130")
+    coat(SLATE, "80 93 L100 131 L60 152 L41 176 L56 183 L15 184 L35 149 L62 127 L55 122")
+    wash(IRON, "77 97 L80 132 L43 155 L64 130 L61 117")
+    coat(SLATE, "128 114 L121 146 L152 184 L210 184 L203 169 L164 165 L155 123")
+    wash(IRON, "132 130 L137 145 L158 177 L200 173 L166 167 L156 153")
+    for x in (184, 194):
+        line(DARK, 2, (x, 175), (x + 4, 183))
+    coat(RED, "138 64 L151 52 L189 105 L179 124")
+    trace(SUN, 4, "145 58 L183 115")
+    coat(SLATE, "147 85 L136 39 L170 64 L193 40 L191 68 L204 79 L211 99 L231 106 L223 129 L180 119")
+    wash(IRON, "145 52 L171 79 L188 57 L187 73 L209 103 L177 86")
+    coat(DARK, "174 83 L194 88 L199 103 L170 91")
+    wash(SUN, "179 87 L193 90 L194 98 L182 94")
+    coat(DARK, "214 101 L233 103 L226 116 L215 111")
+    trace(GOLD, 1.65, "184 110 L219 121")
+    return finish(p, "paw")
+
+
+@artist("LEAF_COBBLE")
+def cobble(n, key):
+    p = setting(n, "grass")
+    for d in (-1, 1):
+        x = 125 + d * 33
+        coat(
+            SLATE,
+            [
+                (x - 8, 146),
+                (x + 9, 146),
+                (x + 7, 171),
+                (x + d * 25, 177),
+                (x + d * 22, 187),
+                (x - 8 * d, 187),
+            ],
+        )
+        x = 124 + d * 54
+        coat(SLATE, [(x, 70), (x + d * 32, 94), (x + d * 34, 140), (x, 116)])
+        dot(x + d * 28, 140, 22, IRON, INK, 1.9)
+        for i in range(3):
+            dot(x + d * 28 + 10 * (i - 1), 149 + (i % 2) * 3, 6, SLATE, INK)
+    coat(IRON, "53 98 L73 56 L140 49 L188 73 L195 121 L174 153 L125 166 L77 148")
+    dot(137, 108, 56, SLATE, INK)
+    for i in range(9):
+        a = i * 2 * pi / 9
+        fill(
+            IRON,
+            [
+                ray(137, 108, 37, a),
+                ray(137, 108, 56, a),
+                ray(137, 108, 56, a + 0.65),
+                ray(137, 108, 36, a + 0.65),
+            ],
+            INK,
+            1.25,
+        )
+    dot(137, 108, 36, DARK, INK)
+    for x in (124, 149):
+        dot(x, 109, 6, GOLD, h=11)
+        dot(x + 1, 106, 3, BUTTER)
+    for i in range(5):
+        x = 78 + 11 * i
+        dot(x, 57 - i % 2 * 9, 10, SAGE, REED)
+    for dx in (-25, 20):
+        plume((102, 54), (107 + dx, 17), 16, REED, INK, SAGE)
+    flower(86, 43, 7, WHITE)
+    return finish(p)
+
+
+@artist("LEAF_GLASSWING")
+def moth(n, key):
+    p = setting(n, "night")
+    for s in (-1, 1):
+
+        def pair(pts):
+            return [(124 + s * x, y) for x, y in pts]
+
+        coat(LILAC, pair([(0, 116), (57, 99), (99, 174), (49, 158)]))
+        coat(ICE, pair([(18, 118), (53, 109), (91, 164)]))
+        coat("#924c87", pair([(0, 93), (29, 59), (105, 36), (96, 94), (68, 123), (4, 116)]))
+        coat("#f18fb0", pair([(16, 90), (31, 62), (101, 42), (51, 91)]))
+        coat(ICE, pair([(51, 91), (101, 42), (93, 95), (73, 113)]))
+        coat(ROSE, pair([(16, 90), (51, 91), (89, 97), (37, 110)]))
+        line(WHITE, 2, *pair([(25, 82), (43, 63), (78, 55)]))
+        plume(*pair([(6, 83), (29, 28)]), 6, GOLD)
+        dot(124 + s * 29, 28, 3, SUN)
+    dot(124, 118, 15, "#70446f", INK, 2, 38)
+    for i in range(3):
+        trace(
+            ROSE, 2, [(111 + i * 2, 117 + i * 11), (124, 122 + i * 11), (137 - i * 2, 117 + i * 11)]
+        )
+    dot(124, 89, 21, "#714375", DARK)
+    for x in (112, 136):
+        eye(x, 91, 7, ICE)
+    dot(124, 172, 11, ICE, LAGOON)
+    dot(124, 172, 6, WHITE)
+    return finish(p)
+
+
+@artist("LEAF_TROUT")
+def trout(n, key):
+    p = setting(n, "water")
+    coat(TEAL, "87 85 Q92 52 139 50 L147 98")
+    coat(CLAY, "90 116 L118 161 L151 122")
+    for i in range(5):
+        line(BUTTER, 1.1, (93 + i * 7, 87), (111 + i * 7, 59))
+    coat(TEAL, "67 100 Q47 70 13 56 Q39 107 14 149 Q37 142 68 115")
+    for j in range(5):
+        line(LAGOON, 1.5, (53, 105), (28, 75 + 14 * j))
+    coat(ICE, "42 107 Q99 62 161 78 Q199 80 233 110 L212 115 L227 118 Q179 161 100 132")
+    wash(WHITE, "91 121 Q163 134 214 120 Q166 159 91 121")
+    wash(TEAL, "64 99 Q143 53 210 98 Q170 82 64 99")
+    trace(RED, 4.3, "53 105 Q111 98 165 109")
+    for i in range(7):
+        for j in range(3):
+            x = 84 + i * 12 + 3 * (j % 2)
+            y = 90 + 8 * j + sin(i) * 3
+            dot(x, y, 2.35, DARK if j == 0 else BRICK, WHITE, 0.6)
+    trace(TEAL, 2.2, "175 94 Q160 118 182 132")
+    plume((164, 114), (125, 142), 18, RED, BRICK, BUTTER)
+    eye(199, 102, 6.5)
+    for x, y, r in ((60, 59, 7), (76, 48, 4), (68, 36, 2), (181, 64, 6), (189, 53, 3)):
+        dot(x, y, r, None, TEAL, 1.2)
+        dot(x - 1, y - 2, 1.3, WHITE)
+    line(WALNUT, 2, (23, 181), (221, 181))
+    for j in range(23):
+        line(WALNUT, 1.6, (23 + j * 9, 181), (23 + j * 9, 170 if j % 5 == 0 else 175))
+    return finish(p)
+
+
+def cog(x, y, r, c, teeth=12):
+    outline = []
+    for i in range(teeth):
+        for j in range(4):
+            outline.append(ray(x, y, r if 0 < j < 3 else r * 0.87, (i + j / 4) * 2 * pi / teeth))
+    fill(c, outline, INK, 1.4)
+    dot(x, y, r * 0.68, BRASS, INK)
+    dot(x, y, r * 0.49, DARK, GOLD)
+
+
+@artist("LEAF_KEEPER")
+def keeper(n, key):
+    p = setting(n, "stone")
+    for s in (-1, 1):
+        x = 124 + s * 23
+        dot(x, 138, 15, WALNUT, INK)
+        coat(CLAY, f"{x - 15} 141 L{x + 14} 141 L{x + 21} 184 L{x - 21} 184")
+        trace(GOLD, 4, [(x - 18, 169), (x + 18, 169)])
+        x = 124 + s * 60
+        cog(x, 83, 22, GOLD, 8)
+        line(DARK, 18, (x, 90), (x + 24 * s, 126))
+        coat(CLAY, [(x + 9 * s, 110), (x + 38 * s, 93), (x + 56 * s, 132), (x + 16 * s, 147)])
+        line(SUN, 4, (x + 14 * s, 138), (x + 51 * s, 125))
+        for j in range(4):
+            dot(x + s * (20 + j * 9), 149 - j * 3, 7, BRICK, INK)
+    coat(GOLD, "67 68 L180 68 L153 141 L95 141")
+    coat(CLAY, "54 59 L195 59 L181 86 L68 86")
+    wash(BUTTER, "62 62 L188 62 L168 67 L82 67")
+    dot(124, 62, 26, DARK, INK, h=19)
+    coat(GOLD, "96 52 L116 29 L124 14 L132 29 L154 52")
+    wash(CLAY, "130 27 L153 51 L104 51 L133 44")
+    dot(124, 61, 17, BRICK, RED, h=5)
+    dot(124, 60, 9, BUTTER, h=4)
+    cog(124, 111, 32, GOLD)
+    dot(124, 111, 10, ICE, TEAL)
+    dot(121, 107, 4, WHITE)
+    return finish(p)
+
+
+@artist("LEAF_ROOK")
+def rook(n, key):
+    p = setting(n, "stone")
+    for s in (-1, 1):
+        for i in range(4):
+            x = 124 + s * (41 + i * 19)
+            y = 17 + i * 28
+            coat(GOLD, [(124, 146), (x - 21 * s, y + 49), (x, y), (x + 19 * s, y + 40)])
+            coat(TEAL, [(124, 146), (x - 13 * s, y + 42), (x, y + 9), (x + 14 * s, y + 40)])
+            dot(x, y + 33, 8, BLUE, INK)
+            dot(x, y + 33, 4, BUTTER)
+        x = 124 + s * 23
+        trace(BRASS, 9, f"{x} 133 L{x} 180")
+        dot(x, 151, 11, BLUE, INK)
+        for j in range(3):
+            line(BRASS, 6, (x, 179), (x + (j - 1) * 13, 190))
+        for i in range(3):
+            plume(
+                (124 + s * 24, 89),
+                (124 + s * (74 - i * 12), 135 + i * 11),
+                25,
+                RED if i % 2 else BLUE,
+            )
+    dot(124, 109, 47, BLUE, DARK)
+    coat(BLUE, "97 81 L98 47 L123 32 L149 49 L154 88")
+    coat(RED, "100 43 L96 23 L115 31 L124 11 L134 31 L150 23 L147 44")
+    dot(124, 32, 6, SUN)
+    for x in (109, 139):
+        eye(x, 55, 7, ICE)
+    coat(GOLD, "112 65 L124 51 L136 65 L124 76")
+    cog(124, 115, 41, GOLD, 16)
+    dot(124, 115, 28, ICE, DARK)
+    for i in range(12):
+        line(TEAL, 2.1, ray(124, 115, 26, i * pi / 6), ray(124, 115, 20, i * pi / 6))
+    trace(DARK, 3.3, "124 96 L124 115 L136 121")
+    dot(124, 115, 4, BRASS, WHITE)
+    return finish(p, "bird")
+
+
+@artist("LEAF_VESPER")
+def vesper(n, key):
+    p = setting(n, "night")
+    for r, w in ((79, 0.7), (69, 1.1)):
+        dot(124, 103, r, None, GOLD, w)
+    for i in range(24):
+        a = i * pi / 12
+        line(BUTTER, 1.2, ray(124, 103, 69, a), ray(124, 103, 78 if i % 3 == 0 else 73, a))
+    # An escapement hangs between the long legs.
+    for x in (106, 141):
+        trace(INK, 8, [(x, 119), (x - 3, 152), (x + 2, 188)])
+        trace(GOLD, 4, [(x, 119), (x - 3, 152), (x + 2, 188)])
+        dot(x - 3, 152, 6, TEAL, GOLD)
+        for j in range(3):
+            line(BRASS, 2, (x + 2, 188), (x + 14 - j * 13, 198))
+    line(GOLD, 2, (124, 115), (124, 166))
+    dot(124, 166, 11, GOLD, INK)
+    dot(124, 166, 6, RED, BRASS)
+    for s in (-1, 1):
+        for j in range(10):
+            x = 124 + s * (99 - j * 8)
+            y = 53 + j * 5
+            q = 124 + s * (116 - j * 11)
+            r = y + 42 + 20 * sin(j * 0.38)
+            coat(
+                TEAL if j % 2 else BLUE,
+                [(x, y), (q, r), (q - 8 * s, r - 8), (x - 13 * s, y + 7)],
+                INK,
+                1.25,
+            )
+            line(GOLD, 2.5, (x, y + 6), (q, r - 2))
+            dot(q, r, 2.1, BUTTER, BRASS, 0.5)
+        coat(
+            ICE,
+            [
+                (124 + s * 15, 119),
+                (124 + s * 49, 97),
+                (124 + s * 108, 42),
+                (124 + s * 102, 66),
+                (124 + s * 94, 76),
+                (124 + s * 77, 84),
+                (124 + s * 51, 110),
+                (124 + s * 37, 111),
+                (124 + s * 21, 128),
+            ],
+        )
+        trace(BRASS, 7, [(124 + s * 19, 116), (124 + s * 54, 91), (124 + s * 104, 50)])
+        trace(SUN, 3, [(124 + s * 19, 116), (124 + s * 54, 91), (124 + s * 104, 50)])
+        for i in range(3):
+            plume((124 + s * 86, 64 + i * 4), (124 + s * 116, 21 + i * 11), 9, GOLD, BRASS, WHITE)
+        dot(124 + s * 52, 93, 7, GOLD, WALNUT)
+        dot(124 + s * 52, 93, 3, WHITE)
+    trace(INK, 19, "124 103 C84 75 144 75 111 44")
+    trace(GOLD, 15, "124 103 C84 75 144 75 111 44")
+    trace(WHITE, 6, "120 105 C84 75 144 75 111 44")
+    for i in range(4):
+        plume((115, 46), (157 + i * 6, 26 + i * 9), 7, RED, WALNUT)
+    dot(107, 45, 16, TEAL, INK)
+    coat(GOLD, "99 43 L43 53 L103 50")
+    eye(105, 41, 6, SUN, -1)
+    plume((105, 29), (117, 7), 7, GOLD)
+    cog(124, 116, 32, GOLD)
+    dot(124, 116, 22, TEAL, DARK)
+    for i in range(8):
+        line(GOLD, 1.8, (124, 116), ray(124, 116, 21, i * pi * 0.25))
+    dot(124, 116, 11, RED, BRASS)
+    dot(124, 116, 6, SUN)
+    return finish(p)
+
+
+def encode(image):
+    # Each unflagged byte names a pigment. A flagged byte repeats the
+    # following pigment 1..128 times. This includes the bare paper.
+    pic = image.quantize(colors=128, dither=Image.Dither.NONE)
+    src = pic.tobytes()
+    out = bytearray(pic.getpalette()[:384])
+    out.extend(bytes(384 - len(out)))
+    start = 0
+    while start < len(src):
+        end = start + 1
+        stop = min(start + 128, len(src))
+        while end < stop and src[end] == src[start]:
+            end += 1
+        if end - start >= 3:
+            out += bytes([127 + end - start, src[start]])
+        else:
+            out += src[start:end]
+        start = end
+    return out
+
+
+def main():
+    book = load()
+    if {p["key"] for p in book} != subjects.keys():
+        raise ValueError("every page needs one matching pen study")
+    payload = bytearray()
+    starts = []
+    for p in book:
+        key = p["key"]
+        starts.append(len(payload))
+        payload += encode(subjects[key](p["id"], key))
+    starts.append(len(payload))
+    data = b"".join(pack("<I", offset + 4 * len(starts)) for offset in starts)
+    Path(sys.argv[1]).write_bytes(data + payload)
+    print(len(book), "field plates,", len(data + payload), "bytes, one", W * H * 3, "byte image")
+
+
+if __name__ == "__main__":
+    main()

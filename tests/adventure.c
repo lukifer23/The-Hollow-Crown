@@ -464,6 +464,7 @@ static void unit(void) {
     fishingChecks();
     amberChecks();
     companyChecks();
+    leafChecks();
     hushChecks();
     friendsChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
@@ -505,6 +506,8 @@ int main(int argc, char **argv) {
         return 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
+    else if (!strcmp(argv[2], "leaves"))
+        leavesWalk();
     else if (!strcmp(argv[2], "wild"))
         wildWalk();
     else if (!strcmp(argv[2], "river"))
@@ -618,6 +621,8 @@ int main(int argc, char **argv) {
         basketWalk();
     } else if (!strcmp(argv[2], "old_trader"))
         oldTrader();
+    else if (!strcmp(argv[2], "old_explorer"))
+        oldExplorer();
     else if (!strcmp(argv[2], "merchant"))
         merchantWalk();
     else if (!strcmp(argv[2], "barge"))

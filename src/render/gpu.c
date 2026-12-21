@@ -270,6 +270,82 @@ static void flush(GLuint tex, int font) {
     count = 0;
     stats.calls++;
 }
+// Immutable ink is linked into the executable. Keep one decoded native
+// leaf and one reusable GLES2 texture, independent of how many are bound.
+extern const unsigned char fieldInk[], fieldInkEnd[];
+static GLuint leafTex;
+static int currentLeaf = -1;
+static unsigned char printInk[LEAF_HEIGHT * LEAF_WIDTH * 3];
+
+static uint32_t leafOffset(int i) {
+    const unsigned char *b = fieldInk + 4 * i;
+    return b[0] | b[1] << 8 | b[2] << 16 | (uint32_t)b[3] << 24;
+}
+
+static bool unpackLeaf(int i, int stage) {
+    size_t size = (uintptr_t)fieldInkEnd - (uintptr_t)fieldInk;
+    if ((unsigned)i >= PLATE_COUNT || size < 4 * (PLATE_COUNT + 1))
+        return false;
+    uint32_t first = leafOffset(i), last = leafOffset(i + 1);
+    if (first > last || last > size || last - first < 384)
+        return false;
+    const unsigned char *ink = fieldInk + first, *src = ink + 384, *end = fieldInk + last;
+    unsigned char pigment[128][3];
+    for (int p = 0; p < 128; p++) {
+        int light = (2 * ink[p * 3] + 3 * ink[p * 3 + 1] + ink[p * 3 + 2]) / 6;
+        for (int k = 0; k < 3; k++) {
+            int paper = (int[]){246, 228, 189}[k];
+            int shadow = (int[]){93, 76, 72}[k];
+            int mix = light < 171 ? shadow : paper;
+            if (stage == GLIMPSE)
+                mix = light >= 227 ? paper : paper - (227 - light) * 3 / 5;
+            pigment[p][k] = stage >= PICTURE ? ink[p * 3 + k] : mix;
+        }
+    }
+    int n = 0;
+    while (src < end) {
+        unsigned v = *src++;
+        int run = 1;
+        if (v >= 128) {
+            run = (int)v - 127;
+            if (src == end || *src >= 128)
+                return false;
+            v = *src++;
+        }
+        if (n + run * 3 > (int)sizeof printInk)
+            return false;
+        for (int k = 0; k < run; k++, n += 3)
+            memcpy(printInk + n, pigment[v], 3);
+    }
+    return n == (int)sizeof printInk;
+}
+
+void fieldPlate(int id, int x, int y, int stage) {
+    int tone = stage < PICTURE ? stage : PICTURE;
+    int key = 3 * id + tone;
+    if (key != currentLeaf) {
+        Uint64 start = SDL_GetPerformanceCounter();
+        if (!unpackLeaf(id, tone)) {
+            fprintf(stderr, "Invalid field guide plate %d\n", id);
+            return;
+        }
+        if (!leafTex) {
+            texture(&leafTex, LEAF_WIDTH, LEAF_HEIGHT, GL_RGB, printInk);
+            TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        } else {
+            BindTexture(GL_TEXTURE_2D, leafTex);
+            TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, LEAF_WIDTH, LEAF_HEIGHT, GL_RGB, GL_UNSIGNED_BYTE,
+                          printInk);
+        }
+        currentLeaf = key;
+        stats.plateBytes = sizeof printInk;
+        stats.plateMs = elapsedMs(start);
+    }
+    flush(atlas, 1);
+    sprite(x, y, LEAF_WIDTH, LEAF_HEIGHT, 0, 0, 1, 1, 0xffffff, 255);
+    flush(leafTex, 0);
+}
+
 void drawChapter(int x, int y, int i) {
     flush(atlas, 1);
     _Static_assert(PRINT_COLS * PRINT_ROWS == PRINT_COUNT, "complete rows of prints");
@@ -475,6 +551,8 @@ bool frame(Game *g) {
     stats.inkMs = 0;
     stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
+    stats.plateMs = stats.plateBytes = 0;
+    stats.wildDrawn = stats.wildFramed = stats.wildTris = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
@@ -526,6 +604,18 @@ bool frame(Game *g) {
     stats.renderArea = a;
     stats.roomHit = stats.roomDrop = stats.roomBuilt = stats.roomBytes = 0;
     stats.roomCpuMs = stats.roomUploadMs = 0;
+    // A two-page spread covers the full display. Keep the current room
+    // resident instead of preparing and drawing a hidden cottage set.
+    if (g->page == FIELD_GUIDE && !g->wild.binding && g->folioView != LEAF_MODEL) {
+        stats.renderArea = player->p.area;
+        BindFramebuffer(GL_FRAMEBUFFER, 0);
+        Viewport(0, 0, 640, 480);
+        Disable(GL_DEPTH_TEST);
+        Enable(GL_BLEND);
+        hud(player);
+        flush(atlas, 1);
+        return true;
+    }
     if (!fitting && g->page != MOVES && g->page != KEEPSAKES && !prepareRoom(a))
         return false;
     if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(g))
@@ -669,7 +759,8 @@ bool frame(Game *g) {
 // Optional on-console verification. Read the window back before swapping.
 // Compare against RGB source ink, allowing for a 5:6:5 presentation surface.
 // Only this diagnostic touches the readback buffer.
-static unsigned char pageInk[4 * LETTER_W * LETTER_H];
+static unsigned char pageInk[4 * LEAF_WIDTH * LEAF_HEIGHT];
+_Static_assert(LEAF_WIDTH *LEAF_HEIGHT >= LETTER_W * LETTER_H, "fit the Fox pictures");
 _Static_assert(LETTER_W *LETTER_H >= PRINT_W * PRINT_H, "allocate a full proof sheet");
 static bool checkPage(int id, int side, int x, int y) {
     bool letter = id == PRINT_COUNT;
@@ -699,6 +790,42 @@ static bool checkPage(int id, int side, int x, int y) {
     return true;
 }
 
+// Verify the decode, the upload and the actual final surface independently
+// of the player. Exercise both the first allocation and every subimage.
+static bool proofLeaves(void) {
+    for (int k = 0; k < PLATE_COUNT; k++) {
+        for (int stage = k < KINDS ? NO_SIGN : PICTURE; stage <= PICTURE; stage++) {
+            rect(0, 0, 640, 480, INK, 255);
+            fieldPlate(k, 31, 91, stage);
+            if (currentLeaf != 3 * k + stage)
+                return false;
+            ReadPixels(31, 480 - 91 - LEAF_HEIGHT, LEAF_WIDTH, LEAF_HEIGHT, GL_RGBA,
+                       GL_UNSIGNED_BYTE, pageInk);
+            int difference = 0, outline = 0;
+            for (int j = 0; j < LEAF_HEIGHT; j++)
+                for (int i = 0; i < LEAF_WIDTH; i++) {
+                    const unsigned char *expected = printInk + 3 * (j * LEAF_WIDTH + i);
+                    const unsigned char *pixel =
+                        pageInk + 4 * ((LEAF_HEIGHT - 1 - j) * LEAF_WIDTH + i);
+                    if (pixel[3] != 255)
+                        return false;
+                    for (int n = 0; n < 3; n++)
+                        difference += abs(pixel[n] - expected[n]);
+                    outline += pixel[0] + pixel[1] + pixel[2] < 520;
+                }
+            if (GetError() != GL_NO_ERROR || outline < 650 ||
+                difference > 5 * 3 * LEAF_WIDTH * LEAF_HEIGHT) {
+                fprintf(stderr, "Field plate %d stage %d, %d dark pixels, RGB error %d\n", k, stage,
+                        outline, difference);
+                return false;
+            }
+        }
+    }
+    fprintf(stderr, "PASS %d field plates, %d silhouettes and %d pencil studies\n", PLATE_COUNT,
+            KINDS, KINDS);
+    return true;
+}
+
 bool proofBook(Game *g) {
     bool ok = true;
     BindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -710,6 +837,7 @@ bool proofBook(Game *g) {
         drawChapter(47, 95, i);
         ok &= checkPage(i, 0, 47, 95);
     }
+    ok &= proofLeaves();
     showLetters();
     ok &= checkPage(PRINT_COUNT, 0, 47, 128);
     ok &= checkPage(PRINT_COUNT, 1, 337, 128);
@@ -783,6 +911,10 @@ void shutdownGL(void) {
     DeleteTextures(1, &passTex);
     DeleteTextures(1, &letterTex);
     DeleteTextures(1, &storyTex);
+    if (leafTex)
+        DeleteTextures(1, &leafTex);
+    leafTex = 0;
+    currentLeaf = -1;
     DeleteTextures(1, &cloudTex);
     DeleteTextures(1, &skytex);
     DeleteTextures(1, &airtex);

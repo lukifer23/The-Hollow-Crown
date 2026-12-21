@@ -1830,3 +1830,19 @@ These are scripted cash flows across fresh travelers, not estimates of player in
 Full geometry agreed at 245 comparison frames from 18 routes. Endurance finished 13,400.1 m, 507 crossings and 24 save/continue pairs in each simulation build, followed by 118,786 render frames over 66.0 simulated minutes. All 67 standalone package checksums passed. This archived 17,301,329-byte ARM package has SHA-256 `c9c01f8d7bfc047f3834e9bf5f12796922ea8ad4d7187224e05fb22505675854`.
 
 The 0.70 ARM mixer and complete headless simulation under `./build.sh emulate` passed with 380 PASS records, including the 0.69 and 0.70a migrations. Physical 0.70 validation and human playtesting remain open.
+
+## 0.71a · The Grand Bestiary
+
+**The same sketch before and after.** The `wild` route opens the fawn on its way back through Bellwater. L2 still offers the live model. These are actual 640×480 Linux frames. The last picture comes from the longer `leaves` route.
+
+| 0.70 | Illustrated leaf | Live model |
+|---|---|---|
+| ![Previous live page](shots/ink/previous.jpg) | ![The fawn in ink](shots/ink/fawnbook.png) | ![L2 returns to a live fawn](shots/ink/liveFawn.png) |
+
+`./build.sh test` reported 1,035 PASS lines across authoring, poses, gameplay, Linux ASan/UBSan, storage faults, migration, sound and graphics. A later prompt edit aligns the sketch toast with **Bestiary** on Skills. `leaves` walks Ivi's original trail, switches through index and model, studies a stone hound's warning without a weapon and reopens its note after continuing. The 33-story Odyssey opens all 22 of the 24 pages available to that traveler. Both ways of freeing Vesper earn her last note. A 1,064 byte 0.70 Odyssey in the cottage reads the book, then reloads twice without acquiring a fictional first sighting. Added malformed and future observation records.
+
+The output-surface proof checks all 24 plates, eight silhouettes and eight pencil studies plus the 20 earlier prints, both letters and all four lamps. The 320 route checks that flipping to the note or index doesn't change the ink. The [480×360 internal trace](../benchmarks/desktop/0.71a-leaves-480.csv.gz) uses the native 640×480 interface. Offscreen Linux NVIDIA RTX 2050, 2,622 play frames, median 0.183 ms, p95 0.376, p99 0.539, worst 1.262. Peak process RSS 175,524 KiB. Thirteen plate changes sent 160,704 bytes each, median 0.0809 ms and maximum 0.166 ms for decode and API submission. Three draw calls, no 3D geometry and no map uploads on those frames. Timings reflect the development machine and include concurrent local build work.
+
+The [wildlife baseline](../benchmarks/desktop/0.70-wildlife.txt) uses 0.70 with counters enabled on ten full desktop replays. Across 93,348 outdoor gameplay frames at 480 the center of at least one of the eight wild subjects was in frame 19.14% of the time. This was 21.92% by day, 7.84% at night and 25.70% in rain. Body centers can be occluded. This measure excludes other animal families and distinguishes submitted subjects from ones the player might see. Reproduce with `tools/census.py` and the routes listed in the table.
+
+All 64 named and special rendered replays passed on the host, including the 109,788-frame Odyssey. The standalone armhf archive was 17,654,404 bytes with 68 manifest checks (SHA-256 `2d8929addf3b3b9ef562352208509a1c916f87d1541377b89a090b0cdbb7130f`). The host reconstructed it from the verified 0.69 base plus 6,151,576 bytes, reusing 52 identical command files. The negative reconstruction tests reject an incorrect base, changed or missing recording, or occupied destination.

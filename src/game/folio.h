@@ -1,0 +1,52 @@
+#pragma once
+
+// Plate numbers stay with their subjects. Groups and position on the page
+// may change. The first eight also refer to the original field guide.
+enum {
+    LEAF_REED = 8,
+    LEAF_CINDER,
+    LEAF_ROWAN,
+    LEAF_MALLOW,
+    LEAF_RIME,
+    LEAF_BRASS,
+    LEAF_PENNY,
+    LEAF_SAILBACK,
+    LEAF_HOUND,
+    LEAF_COBBLE,
+    LEAF_GLASSWING,
+    LEAF_KEEPER,
+    LEAF_CLACK,
+    LEAF_ROOK,
+    LEAF_VESPER,
+    LEAF_TROUT,
+    PLATE_COUNT
+};
+enum { TRAILS, FRIENDS_BOOK, MOUNTAIN_BOOK, DANGERS, MACHINES, STREAMS, DIVISIONS };
+enum { NO_SIGN, GLIMPSE, PICTURE, FIELD_NOTE };
+enum {
+    BRINDLEWICK_LANES = 1,
+    WEST_MILL_DISTRICT,
+    BELL_STREAM,
+    GOLDEN_DISTRICT,
+    WILLOWS_DISTRICT,
+    RIDGE_TRAIL,
+    DEEP_CUT,
+    TIDAL,
+    LAUREL_DISTRICT,
+    ROOT_WOOD,
+    LOCATIONS
+};
+enum { LOCALE_BITS = 4095, DUSK_NOTED = 4096, RAIN_NOTED = 8192, ACTION_NOTED = 16384 };
+enum { LEAF_PAGE, LEAF_DETAIL, LEAF_INDEX, LEAF_MODEL };
+typedef struct {
+    int group;
+    const char *name, *type, *home, *opening, *question, *answer;
+} Plate;
+extern const Plate folio[PLATE_COUNT];
+extern const char *const divisions[DIVISIONS];
+int research(const Save *p, int i);
+bool bookHas(const Save *p, int i);
+int leafNumbers(const Save *p, int group, int *list);
+const char *plateName(const Save *p, int i, char *buffer);
+const char *firstPlace(const Save *p, int k);
+bool validNotes(const Save *p);

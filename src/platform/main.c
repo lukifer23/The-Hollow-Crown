@@ -197,19 +197,21 @@ int main(int argc, char **argv) {
         return 2;
     }
     if (out)
-        fprintf(
-            out,
-            "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
-            "area,stream_kib,stream_ms,sync_ms,map_slots,map_hit,map_built,map_evicted,"
-            "map_cpu_ms,upload_ms,upload_bytes,geometry_kib,terrain_tex_kib,"
-            "near_cells,far_cells,cache_cells,cell_built,cell_evicted,cell_pending,cell_bytes,"
-            "hills_kib,fields_tex_kib,cell_cpu_ms,cell_upload_ms,"
-            "gate_pieces,gate_pending,gate_fallback,gate_cancel,cover_calls,cover_tris,cover_"
-            "fallback,"
-            "wall_cuts,middle_cells,near_tris,horizon_tris,static_tris,actor_tris,index_bytes,"
-            "ridge_cuts,survey_mask,cache_rows,row_built,row_evicted,row_pending,row_bytes,row_"
-            "cpu_ms,row_upload_ms,ink_sheet,ink_bytes,ink_pending,ink_ms,render_area,"
-            "room_slots,room_built,room_hit,room_evicted,room_bytes,room_cpu_ms,room_upload_ms\n");
+        fprintf(out,
+                "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
+                "area,stream_kib,stream_ms,sync_ms,map_slots,map_hit,map_built,map_evicted,"
+                "map_cpu_ms,upload_ms,upload_bytes,geometry_kib,terrain_tex_kib,"
+                "near_cells,far_cells,cache_cells,cell_built,cell_evicted,cell_pending,cell_bytes,"
+                "hills_kib,fields_tex_kib,cell_cpu_ms,cell_upload_ms,"
+                "gate_pieces,gate_pending,gate_fallback,gate_cancel,cover_calls,cover_tris,cover_"
+                "fallback,"
+                "wall_cuts,middle_cells,near_tris,horizon_tris,static_tris,actor_tris,index_bytes,"
+                "ridge_cuts,survey_mask,cache_rows,row_built,row_evicted,row_pending,row_bytes,row_"
+                "cpu_ms,row_upload_ms,ink_sheet,ink_bytes,ink_pending,ink_ms,render_area,"
+                "room_slots,room_built,room_hit,room_evicted,room_bytes,room_cpu_ms,room_upload_ms,"
+                "minute,rain,outdoors,wild_slots,wild_drawn,wild_framed,wild_tris,plate_bytes,"
+                "plate_ms\n");
+    stats.census = bench;
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
     int tick = 0, result = 0;
@@ -356,7 +358,7 @@ int main(int argc, char **argv) {
                 "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f,"
                 "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%"
                 "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%d,%d,%"
-                "d,%d,%d,%d,%.4f,%.4f\n",
+                "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f\n",
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
@@ -378,7 +380,9 @@ int main(int argc, char **argv) {
                 stats.waitingRows, stats.rowBytes, stats.rowCpuMs, stats.rowUploadMs,
                 stats.inkSheet, stats.inkBytes, stats.inkPending, stats.inkMs, stats.renderArea,
                 stats.roomSlots, stats.roomBuilt, stats.roomHit, stats.roomDrop, stats.roomBytes,
-                stats.roomCpuMs, stats.roomUploadMs);
+                stats.roomCpuMs, stats.roomUploadMs, localMinute(&g.p), weatherAt(&g.p).rain,
+                (int)outside(g.p.area), outside(g.p.area) ? g.wild.count : 0, stats.wildDrawn,
+                stats.wildFramed, stats.wildTris, stats.plateBytes, stats.plateMs);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }

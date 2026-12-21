@@ -46,6 +46,9 @@ static inline bool combatBanner(const Game *g) {
     return g->p.area != TRAINING && g->fight.conflict && frameOpponent(g) >= 0;
 }
 
+enum { LEAF_WIDTH = 248, LEAF_HEIGHT = 216 };
+void fieldPlate(int id, int x, int y, int stage);
+void fieldBookPanel(const Game *g);
 void icon(int x, int y, int size, int id, Color tint);
 void panel(int x, int y, int w, int h);
 void row(Game *g, int i, int x, int y, int w, const char *name);

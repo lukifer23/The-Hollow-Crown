@@ -520,6 +520,7 @@ void odysseyWalk(void) {
            g.p.xp == 1766 && g.p.gold == 146 && g.p.crafting == 49 && g.p.tracked == Q_BASKET &&
            (g.p.keeper & SOUND_HORN) && valid(&g.p));
     companyWalk();
+    companyBook();
     assert(g.p.xp == 1769 && g.p.gold == 44 && g.p.tracked == Q_BASKET &&
            samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
            placedAt(&g.p, PENNY_LAMP) == EAST_GLASS);

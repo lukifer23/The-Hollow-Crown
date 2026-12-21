@@ -51,6 +51,7 @@ void resume(Game *g, Save p) {
         g->pin = -p.followPlace;
     g->viaSign = p.viaSign;
     g->p.viaSign = g->p.followPlace = g->p.followFlag = 0;
+    indexBook(g, true);
     populate(g);
     if (p.area == KITE_SEA)
         skyResume(g);
@@ -98,6 +99,7 @@ void finishSave(Game *g) {
         return;
     int mode = g->save;
     g->save = 0;
+    indexBook(g, false);
     Save snapshot = safeProfile(g);
     if (writeSave(g->slot, &snapshot)) {
         g->card = CARD_OK;
@@ -754,6 +756,8 @@ void step(Game *g, Cmd c) {
     if ((c.hit & A) && actorIndex(g->target) >= 0)
         study.held &= ~L;
     studyWildlife(g, study);
+    if (!(g->tick & 7) && (p->area == FIELD || p->area == VAULT))
+        observePatrol(g);
     int previousArea = p->area;
     if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {
         lowerBow(g);

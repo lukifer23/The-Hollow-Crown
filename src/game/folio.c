@@ -1,0 +1,302 @@
+#include "game.h"
+#include "folio.inc"
+
+const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country",
+                                          "Patrol",      "Clockwork",      "Water"};
+_Static_assert((int)KINDS == (int)FIELD_PAGES && (int)LEAF_REED == (int)KINDS,
+               "Preserve old sketch and lamp records");
+_Static_assert(PLATE_COUNT <= UINT16_MAX, "Reserve new bookmark space");
+
+static const char *const locations[] = {
+    "",          "Brindlewick", "Windmere", "Bellwater",    "Golden Fields", "Willowwood",
+    "The Ridge", "Bellcut",     "Saltwake", "Laurel Stair", "Blackroot"};
+_Static_assert(COUNT(locations) == LOCATIONS, "Name every sighting place");
+
+// A sighting belongs to the region of the den. Never keep a slot or
+// internal den index in a save. Old sketches have no eyewitness place.
+static int district(const Habitat *h) {
+    switch (h->area) {
+    case WINDMERE:
+        return WEST_MILL_DISTRICT;
+    case BELLWATER:
+        return BELL_STREAM;
+    case BLACKROOT:
+        return ROOT_WOOD;
+    default:
+        break;
+    }
+    if (h->den.z < -465)
+        return TIDAL;
+    if (h->den.z < -243)
+        return DEEP_CUT;
+    if (h->den.x > 240)
+        return LAUREL_DISTRICT;
+    if (h->den.z > 140)
+        return RIDGE_TRAIL;
+    if (h->den.x < -75 && h->den.z > 40)
+        return WILLOWS_DISTRICT;
+    if (h->den.x > 43 && h->den.z < -20)
+        return GOLDEN_DISTRICT;
+    return BRINDLEWICK_LANES;
+}
+
+const char *firstPlace(const Save *p, int k) {
+    if ((unsigned)k >= KINDS)
+        return NULL;
+    int d = p->observations[k] & LOCALE_BITS;
+    return (d > 0 && d < LOCATIONS) ? locations[d] : NULL;
+}
+
+enum { WATCH_DOG = 1, WATCH_MILL = 2, WATCH_MOTH = 4, WATCH_KEEPER = 8 };
+static const struct {
+    int actor, bit, page;
+} patrol[] = {{ROAD_HOUND, WATCH_DOG, LEAF_HOUND},
+              {CACHE_STONE, WATCH_MILL, LEAF_COBBLE},
+              {WOOD_MOTH, WATCH_MOTH, LEAF_GLASSWING},
+              {BRASS_KEEPER, WATCH_KEEPER, LEAF_KEEPER}};
+
+static int known(bool met, bool studied) {
+    return studied ? FIELD_NOTE : met ? PICTURE : NO_SIGN;
+}
+int research(const Save *p, int i) {
+    if ((unsigned)i < KINDS) {
+        if (!sketched(p, i))
+            return p->observations[i] ? GLIMPSE : NO_SIGN;
+        return (p->observations[i] & ACTION_NOTED) ? FIELD_NOTE : PICTURE;
+    }
+    switch (i) {
+    case LEAF_REED:
+        return known(adopted(p, HARE), adopted(p, HARE) && p->rabbitBond >= 2);
+    case LEAF_CINDER:
+        return known(adopted(p, BELLWING), adopted(p, BELLWING) && p->drakeBond >= 2);
+    case LEAF_ROWAN:
+        return known(p->sunhart & FED_ROWAN, p->sunhart & COURIER);
+    case LEAF_MALLOW:
+        return known(p->garland != HONEY_REST, p->garland >= VOWS_ALIGHT);
+    case LEAF_RIME:
+        return known(p->snow & WOKE_RIME, p->sent);
+    case LEAF_BRASS:
+        return known(p->lamps >= TERN_SENT, p->lamps >= LAMPS_KEPT);
+    case LEAF_PENNY:
+        return known(p->amber & COAXED, p->dispatch & PENNY_REST);
+    case LEAF_SAILBACK:
+        return known(p->sail & CUT_LOOSE, p->sail & WING_CALL);
+    case LEAF_HOUND:
+        return known(p->watched & WATCH_DOG, (p->flags & WOOD) || (p->watched & (WATCH_DOG << 4)));
+    case LEAF_COBBLE:
+        return known(p->watched & WATCH_MILL, (p->cleared & 1) || (p->watched & (WATCH_MILL << 4)));
+    case LEAF_GLASSWING:
+        return known(p->watched & WATCH_MOTH, (p->cleared & 2) || (p->watched & (WATCH_MOTH << 4)));
+    case LEAF_KEEPER:
+        return known(p->watched & WATCH_KEEPER,
+                     (p->flags & BOSS) || (p->watched & (WATCH_KEEPER << 4)));
+    case LEAF_CLACK:
+        return known(p->badges, p->badges == GRADUATED);
+    case LEAF_ROOK:
+        return known(p->rosettes & 4, p->rosettes == 7);
+    case LEAF_VESPER:
+        return known(p->keeper & SAW_HERON, unbound(p) == FREE_WINGS);
+    case LEAF_TROUT:
+        return known(p->catches, p->longest >= 40);
+    default:
+        return NO_SIGN;
+    }
+}
+bool bookHas(const Save *p, int i) {
+    return (unsigned)i < KINDS || research(p, i) != NO_SIGN;
+}
+
+#define AT(place) (1u << (place))
+static const unsigned range[KINDS] = {
+    [MEADOW_HARE] =
+        AT(BRINDLEWICK_LANES) | AT(WEST_MILL_DISTRICT) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT),
+    [FOLD_LAMB] = AT(BRINDLEWICK_LANES),
+    [WIND_FAWN] = AT(WEST_MILL_DISTRICT),
+    [SKIMMER] = AT(BELL_STREAM),
+    [BARLEY_GOOSE] = AT(GOLDEN_DISTRICT),
+    [LOCKET_OWL] = AT(WILLOWS_DISTRICT) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT),
+    [FLINT_IBEX] = AT(RIDGE_TRAIL) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT),
+    [KETTLE_CRAB] = AT(TIDAL)};
+_Static_assert(LOCATIONS <= 32, "Extend the list of historical districts");
+#undef AT
+
+bool validNotes(const Save *p) {
+    if ((p->watched & ~255u) || ((p->watched >> 4) & ~p->watched) ||
+        ((p->watched & WATCH_KEEPER) && p->puzzle != 3))
+        return false;
+    for (int k = 0; k < KINDS; k++) {
+        unsigned v = p->observations[k];
+        if (!v)
+            continue;
+        int place = v & LOCALE_BITS;
+        if ((v & 0x8000u) || place >= LOCATIONS)
+            return false;
+        if (!place && (v != ACTION_NOTED || !sketched(p, k)))
+            return false;
+        // Historical locations stay valid even after a den moves.
+        if (place && !(range[k] & (1u << place)))
+            return false;
+    }
+    return !p->latestNote || research(p, (int)p->latestNote - 1) != NO_SIGN;
+}
+
+// The cache only notices events for the bookmark. Neither research nor page
+// ownership depends on it. Compare at a checkpoint or opening the book,
+// never scan the catalogue in the simulation loop. Old profiles don't
+// suddenly learn a room full of "new" subjects.
+void indexBook(Game *g, bool opening) {
+    for (int i = 0; i < PLATE_COUNT; i++) {
+        int stage = research(&g->p, i);
+        if (!opening && stage > g->leafStage[i])
+            g->p.latestNote = (uint16_t)(i + 1);
+        g->leafStage[i] = stage;
+    }
+}
+
+// A glimpse rides with the next normal checkpoint. Several birds in the
+// same flock, or a glimpse followed by a sketch, need only one card write.
+static void bookmark(Game *g, int i) {
+    g->p.latestNote = (uint16_t)(i + 1);
+    g->leafStage[i] = research(&g->p, i);
+}
+void sighting(Game *g, int n, bool sketch) {
+    Save *p = &g->p;
+    const Habitat *h = homeOf(&g->wild, n);
+    const Animal *a = g->wild.animal + n;
+    int k = h->kind;
+    uint16_t old = p->observations[k], v = old;
+    bool behaviour;
+    switch (k) {
+    case MEADOW_HARE:
+        behaviour = a->flee > 18 && a->pace > .38f;
+        break;
+    case SKIMMER:
+        behaviour = a->lift > 2.3f;
+        break;
+    case KETTLE_CRAB:
+        behaviour = a->flight > .63f;
+        break;
+    case LOCKET_OWL:
+        behaviour = a->flight > .75f;
+        break;
+    default:
+        behaviour = a->forage > .72f;
+        break;
+    }
+    bool first = !old && !sketched(p, k);
+    if (!sketch) {
+        if (!first && !behaviour)
+            return;
+        if (!clear(p->area, p->x, p->z, a->at.x, a->at.z))
+            return;
+    }
+    if (first) {
+        v = (uint16_t)district(h);
+        int m = localMinute(p);
+        if (m >= 1080 || m < 360)
+            v |= DUSK_NOTED;
+        if (weatherAt(p).rain > .25f)
+            v |= RAIN_NOTED;
+    }
+    if (behaviour)
+        v |= ACTION_NOTED;
+    if (v != old || sketch) {
+        p->observations[k] = v;
+        bookmark(g, k);
+        if (!sketch && sketched(p, k) && !g->notice && !g->wild.progress)
+            note(g, "New note!   Skills / X / Up");
+    }
+}
+
+void observePatrol(Game *g) {
+    Save *p = &g->p;
+    for (int i = 0; i < COUNT(patrol); i++) {
+        int n = patrol[i].actor;
+        if (!hostile(g, n))
+            continue;
+        const Enemy *e = g->enemy + n;
+        unsigned observation = patrol[i].bit;
+        if (e->state == WARNING)
+            observation |= observation << 4;
+        if (!(observation & ~p->watched))
+            continue;
+        float x = e->x - p->x, z = e->z - p->z, d = dist(x, z);
+        if (d > 14 || x * sinf(p->yaw) + z * cosf(p->yaw) < .80f * d ||
+            !clear(p->area, p->x, p->z, e->x, e->z))
+            continue;
+        p->watched |= observation;
+        bookmark(g, patrol[i].page);
+    }
+}
+
+const char *plateName(const Save *p, int i, char *buffer) {
+    if ((unsigned)i < KINDS)
+        return kinds[i].name;
+    if (i == LEAF_REED || i == LEAF_CINDER) {
+        int name = petName(p, i == LEAF_REED ? HARE : BELLWING);
+        if (name) {
+            nameText(name, buffer);
+            return buffer;
+        }
+    }
+    return folio[i].name;
+}
+
+// Build only the selected shelf and only while the book is open. A
+// missing page is no evidence that a particular boss or friend exists.
+int leafNumbers(const Save *p, int group, int *list) {
+    int n = 0;
+    for (int i = 0; i < PLATE_COUNT; i++)
+        if (folio[i].group == group && bookHas(p, i))
+            list[n++] = i;
+    return n;
+}
+
+bool turnLeaf(Game *g, unsigned hit) {
+    int k = g->row, mode = g->folioView;
+    if (!hit)
+        return true;
+    if (hit & B) {
+        if (mode == LEAF_PAGE)
+            return false;
+        g->folioView = LEAF_PAGE;
+    } else if (hit & (R | L)) {
+        int group = folio[k].group, list[PLATE_COUNT];
+        do {
+            group = (group + ((hit & R) ? 1 : DIVISIONS - 1)) % DIVISIONS;
+        } while (!leafNumbers(&g->p, group, list));
+        g->row = list[0];
+        if (mode != LEAF_INDEX)
+            g->folioView = LEAF_PAGE;
+    } else if (mode == LEAF_INDEX && (hit & A)) {
+        g->folioView = LEAF_PAGE;
+    } else if ((hit & (RIGHT | LEFT)) || (mode == LEAF_INDEX && (hit & (UP | DOWN)))) {
+        int list[PLATE_COUNT];
+        int n = leafNumbers(&g->p, folio[k].group, list);
+        int pos = 0;
+        while (pos < n && list[pos] != k)
+            pos++;
+        if (n)
+            g->row = list[(pos + ((hit & (LEFT | UP)) ? n - 1 : 1)) % n];
+        if (mode == LEAF_MODEL && !sketched(&g->p, g->row))
+            g->folioView = LEAF_PAGE;
+    } else if (hit & DOWN) {
+        g->folioView = LEAF_INDEX;
+    } else if (hit & UP) {
+        if (!g->p.latestNote) {
+            g->folioView = LEAF_INDEX;
+        } else {
+            g->row = g->p.latestNote - 1;
+            g->folioView = LEAF_PAGE;
+        }
+    } else if (hit & SHOT) {
+        g->folioView = (mode == LEAF_DETAIL) ? LEAF_PAGE : LEAF_DETAIL;
+    } else if ((hit & SPRINT) && k < KINDS && sketched(&g->p, k)) {
+        g->folioView = (mode == LEAF_MODEL) ? LEAF_PAGE : LEAF_MODEL;
+    } else if (k >= KINDS && (hit & A)) {
+        g->folioView = (mode == LEAF_DETAIL) ? LEAF_PAGE : LEAF_DETAIL;
+    } else
+        return mode == LEAF_INDEX;
+    g->sound = RUSTLE;
+    return true;
+}

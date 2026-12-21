@@ -309,6 +309,13 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x2000c, 16|128), # crossing before lower
               current[:92] + pack('<II', 0x2000c, 16|64|(33<<12)), # one pan empty
               current[:92] + pack('<II', 0x2000c, 16|1024), # no escort
+              current[:92] + pack('<II', 0xa0001, 0), # empty sighting
+              current[:92] + pack('<II', 0xa0001, 1 << 12), # night without a place
+              current[:92] + pack('<II', 0xa0001, 1 << 14), # no old sketch
+              current[:92] + pack('<II', 0xa0001, 2 << 16), # lamb in Windmere
+              current[:92] + pack('<II', 0xa0101, 23), # guardian before sight
+              current[:92] + pack('<II', 0xa0101, 16 << 16), # windup without hound
+              current[:92] + pack('<II', 0xa0101, 0),
               current[:92] + pack('<II', 0x90001, 0), # noncanonical empty account
               current[:92] + pack('<II', 0x90001, 1), # no agreement before rescue
               current[:92] + pack('<II', 0x90002, 0),
@@ -466,6 +473,11 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60018,255),
                       current[:92]+pack('<II',0x10017,1),
                       current[:92]+pack('<II',0x10016,1<<31),
+                      current[:92]+pack('<II',0xa0001,4095), # future den
+                      current[:92]+pack('<II',0xa0001,1<<31),
+                      current[:92]+pack('<II',0xa0005,1),
+                      current[:92]+pack('<II',0xa0101,65535), # future plate
+                      current[:92]+pack('<II',0xa0101,1<<24),
                       current[:92]+pack('<II',0x90001,6),
                       current[:92]+pack('<II',0x90001,1<<26),
                       current[:92]+pack('<II',0x90002,1<<15),
@@ -836,3 +848,20 @@ with TemporaryDirectory() as directory:
         assert fields[0x2000c]==0x952fdf
         assert fields[0x10015]&1 and fields[0x10016]&1
     print(f"PASS 0.70a Odyssey into all five runs, both banks, {len(seed)} to {len(data)} bytes")
+
+# The completed disposable route from b9c30dd. Reading a newly illustrated
+# entry confers no knowledge or loot, and invents no first sighting.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-070.hex").read_text())
+    assert len(seed) == 1064 and signed(seed[:-4]) == seed
+    assert unpack_from("<5I", seed) == (0x4e574144,29,0,808,3)
+    assert unpack_from("<I", seed, len(seed)-4)[0] == 0xd6a9e76f
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory, "old_explorer")
+    banks = sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    for bank in banks:
+        data=bank.read_bytes()
+        assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>808
+        assert data[92:-4]==seed[92:-4]
+    print("PASS prior company, dialogue, furniture, locations and sketches in both banks")

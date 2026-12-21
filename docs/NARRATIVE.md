@@ -239,3 +239,9 @@ Hobb used to follow the wagons on foot until a girl sat him down on her lunch. T
 Hobb remembers a traveler he met in the mud. If they arrived through the Underfair before meeting him, he heard about the stranger on the bank from Iris. The people who played the first rescue build can still ask about the family. Their saves did not record who went first, so leave both memories unspoken.
 
 The traveler can back the routes but Iris designs them. She would rather tie two teams together than buy a stronger horse. Penny picks the sign. Hobb privately suspects a preference for apple wood. The wool in the basket comes from Len's work with lambs. Keep the unexpected gift a thank-you for helping Penny even if the player has never spent a coin. Hobb and Iris stay part of the west road's story without any knowledge of the emperor's plan.
+
+## The Grand Bestiary
+
+The book belongs to the traveler. Ivi supplies signs to look for and lends an explanation when a fawn chooses where to eat. That gives the book a voice without implying she was present at the rescue or under the Watch. The traveler can write about Penny before seeing the repaired wagon, but the basket note waits for a bed. Calling Cinder by a new name does not turn the shell into evidence of a different dragon.
+
+Pages for friends, adept machines and particular dragons require an encounter, a lasting result or other direct evidence. The night and rain lines concern the first recorded sighting. A colored sketch from an older book is still a colored sketch, even without a date. The hound's crouch is a warning anyone can learn to read. What Vesper's wings were made for is knowable through either solution. Her field note confers no knowledge of who issued the order.

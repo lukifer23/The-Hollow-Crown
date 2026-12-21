@@ -855,6 +855,8 @@ void journalInput(Game *g, Cmd c) {
     } else if (g->bookTab == SKILLS && (h & X)) {
         g->wild.binding = false;
         g->page = FIELD_GUIDE;
+        indexBook(g, false);
+        g->folioView = LEAF_PAGE;
         g->row = 0;
     } else if (g->bookTab == PACK && (h & X) && g->p.weapon) {
         int id = gear[g->row].id;

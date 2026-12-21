@@ -536,6 +536,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "combat.h"
 #include "tales.h"
 #include "wildlife.h"
+#include "folio.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -680,6 +681,8 @@ typedef struct {
     int reveal;
     float paddle, current;
     Wildlife wild;
+    int folioView;
+    uint8_t leafStage[PLATE_COUNT];
     int whistle, lapTicks;
     bool timed;
     Recital recital;
@@ -745,6 +748,10 @@ typedef struct {
     int battery;
     char msg[160];
 } Game;
+void indexBook(Game *g, bool opening);
+void sighting(Game *g, int n, bool sketch);
+void observePatrol(Game *g);
+bool turnLeaf(Game *g, unsigned hit);
 
 const Chapter *basketChapter(const Save *p);
 const Chapter *amberChapter(const Save *p);

@@ -327,6 +327,10 @@ void studyWildlife(Game *g, Cmd c) {
             hunt(g, h, a, d, g->attack || g->dodge || (g->moving && !(c.held & L)));
         else
             wander(g, i, g->attack || g->dodge || (g->moving && !(c.held & L)), d);
+        if (d < 11 && d > .7f && (g->tick & 3) == (i & 3) &&
+            !(p->observations[h->kind] & ACTION_NOTED) && !g->fight.conflict &&
+            dx * sinf(p->yaw) + dz * cosf(p->yaw) > d * .818f)
+            sighting(g, i, false);
         if (d > 8.6f || d < .65f || (drawing ? w->subject != i : sketched(p, h->kind)) ||
             g->fight.conflict || p->riding || g->attack)
             continue;
@@ -361,6 +365,7 @@ void studyWildlife(Game *g, Cmd c) {
     if (++w->progress == SKETCH_TIME) {
         int species = homeOf(w, target)->kind;
         const AnimalKind *k = &kinds[species];
+        sighting(g, target, true);
         if (species < IVI_PAGES)
             p->sketches |= k->stamp;
         else
@@ -376,7 +381,7 @@ void studyWildlife(Game *g, Cmd c) {
         if (species >= IVI_PAGES && !p->nightlight)
             snprintf(line, sizeof line, "%s drawn!   Y at Ivi's for Tor", k->name);
         else
-            snprintf(line, sizeof line, "%s drawn!   Skills / X   Field guide", k->name);
+            snprintf(line, sizeof line, "%s drawn!   Skills / X   Bestiary", k->name);
         note(g, line);
         g->save = 1;
         g->sound = CHIME;

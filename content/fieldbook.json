@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "plates": [
+    {
+      "id": 0,
+      "key": "MEADOW_HARE",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Warren runner",
+      "home": "Two long heel prints",
+      "text": "",
+      "look": "Walk up till a hare springs away. Watch the back feet as it leaves.",
+      "note": "The long pair of prints point the way. The back feet swing past the front ones. You can read the trail even in the dark."
+    },
+    {
+      "id": 1,
+      "key": "FOLD_LAMB",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Hill grazer",
+      "home": "Little split hooves",
+      "text": "",
+      "look": "Wait by Len's pasture. Give a lamb room to put its head down.",
+      "note": "The bell tilts forward when the lamb takes a bite. Len wraps a thread round the clapper before he lets a lamb sleep."
+    },
+    {
+      "id": 2,
+      "key": "WIND_FAWN",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Young sunhart",
+      "home": "A fork lost in winter",
+      "text": "",
+      "look": "Stand back on the mill path. Watch the grass until the fawn lowers its head.",
+      "note": "Ivi found a patch of earth bare of dry leaves. The fawn is such a quiet walker because it chooses where it eats."
+    },
+    {
+      "id": 3,
+      "key": "SKIMMER",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Diving bird",
+      "home": "Blue water feathers",
+      "text": "",
+      "look": "Hurry toward the kite. Watch it rise to avoid your splash.",
+      "note": "Up goes the bird, down goes its shadow. The minnows scatter when they see the shadow. The kite gets a second chance."
+    },
+    {
+      "id": 4,
+      "key": "BARLEY_GOOSE",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Farm bird",
+      "home": "Webbed feet",
+      "text": "",
+      "look": "Give the family space by the barn. Watch for a bill coming down among the stalks.",
+      "note": "The first goose picks up a grain. The next picks up the grain it dropped. The small one goes straight to the sack."
+    },
+    {
+      "id": 5,
+      "key": "LOCKET_OWL",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Night hunter",
+      "home": "Soft edges on the wing",
+      "text": "",
+      "look": "Watch the blue rail after six in the evening. Keep the bird in view on its first turn.",
+      "note": "It draws a loop and lands on the very same board. A feather with a soft fringe makes scarcely a sound in flight."
+    },
+    {
+      "id": 6,
+      "key": "FLINT_IBEX",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Cliff grazer",
+      "home": "Hooves like pincers",
+      "text": "",
+      "look": "Keep back from the horns and watch an ibex crop the short grass.",
+      "note": "Each half of the hoof can grip a different edge. Try putting a pebble between two fingers. Now imagine standing on it."
+    },
+    {
+      "id": 7,
+      "key": "KETTLE_CRAB",
+      "group": "TRAILS",
+      "name": "",
+      "type": "Pot borrower",
+      "home": "Six little furrows",
+      "text": "",
+      "look": "Sketch one. In the book press X near the pots. Watch a lid move as the crab taps back.",
+      "note": "Two knocks inside an old pot sound very different from two knocks in a new one. You can hear how thick the clay is."
+    },
+    {
+      "id": 8,
+      "key": "LEAF_REED",
+      "group": "FRIENDS_BOOK",
+      "name": "Reed",
+      "type": "Meadow hare",
+      "home": "Brindlewick",
+      "text": "One ear can listen behind while the other points down the lane. A hare can remember a path after the lamps go out.",
+      "look": "Try a starbloom in Friends. Look for the little jump after two hearts.",
+      "note": "A hare that feels safe can fall asleep with both ears down. Even then one tip gives a little twitch at the sound of the door."
+    },
+    {
+      "id": 9,
+      "key": "LEAF_CINDER",
+      "group": "FRIENDS_BOOK",
+      "name": "Cinder",
+      "type": "Young bellwing",
+      "home": "Brindlewick bell",
+      "text": "A warm little dragon with wings like the inside of an orange. The first sound a bellwing learns is the note of its own shell.",
+      "look": "Offer river trout for two hearts. If your friend stands watch, bring supper to the bell.",
+      "note": "Each wing curls at a different speed. The last orange tip to tuck away is usually the first to come out at breakfast."
+    },
+    {
+      "id": 10,
+      "key": "LEAF_ROWAN",
+      "group": "FRIENDS_BOOK",
+      "name": "Rowan",
+      "type": "Courier sunhart",
+      "home": "Windmere",
+      "text": "A post runner with a sweet tooth. Three apples were enough for an introduction. Ama says a moving shadow used to stop him cold.",
+      "look": "Visit Ama and ride through all eight gates. Watch how the antlers dip into the turn.",
+      "note": "A sunhart crosses its tracks at the gallop. See the long print outside the bend? That is the hoof that sent you round it."
+    },
+    {
+      "id": 11,
+      "key": "LEAF_MALLOW",
+      "group": "FRIENDS_BOOK",
+      "name": "Mallow",
+      "type": "Wedding sunhart",
+      "home": "The hollow reeds",
+      "text": "A white doe carrying flowers in two baskets. Take a few steps back when her bell rings. Give her room to turn.",
+      "look": "Follow the post. Listen at the tree for the wedding that the book left out.",
+      "note": "Back at work, four rounds a day. A sunhart can learn a route in either direction. Mallow comes back by the same old vows."
+    },
+    {
+      "id": 12,
+      "key": "LEAF_RIME",
+      "group": "MOUNTAIN_BOOK",
+      "name": "Rime",
+      "type": "Wind dragon",
+      "home": "The White Spine",
+      "text": "A gust of warm breath has hollowed a bed in the ice. Snow between her scales catches the light like a second sky.",
+      "look": "Take a letter into the Kite Sea. Listen for the signal of a safe arrival.",
+      "note": "The long tail goes over first. The sails follow. A rider can see where Rime is going before the horizon begins to turn."
+    },
+    {
+      "id": 13,
+      "key": "LEAF_BRASS",
+      "group": "FRIENDS_BOOK",
+      "name": "Brass",
+      "type": "Fire-tern",
+      "home": "Saltwake",
+      "text": "Feet that can perch on hot glass. A spark carried in the bill. A terrible weakness for the high part of a duet.",
+      "look": "Ring the lower bells along the salt road. Listen for another voice. Check in with Bess.",
+      "note": "Brass knows every turn in the salt road. In the thickest fog he can find the next lamp by listening to the one behind."
+    },
+    {
+      "id": 14,
+      "key": "LEAF_PENNY",
+      "group": "FRIENDS_BOOK",
+      "name": "Penny",
+      "type": "Lamp beetle",
+      "home": "The Underfair",
+      "text": "Six sets of little claws. Two flashes to call for help. Near open water a slow walk with a steady light is worth a hundred whistles.",
+      "look": "Bring the family home. Ask Iris about Penny's bed and find out what the beetle likes to sleep on.",
+      "note": "Short wool lets all six feet curl up without catching. The light goes on beating long after the humming has stopped."
+    },
+    {
+      "id": 15,
+      "key": "LEAF_SAILBACK",
+      "group": "MOUNTAIN_BOOK",
+      "name": "Sailback",
+      "type": "Wild dragon",
+      "home": "The Laurel Stair",
+      "text": "A fan of red and gold. The shadow can swallow a whole hillside. Look carefully at what those great feet do in the birches.",
+      "look": "Watch the kid. Find out what a call at the perch means to the dragon.",
+      "note": "She carries young ibex over the breaks in the path. The little one can recognize its own herd by the song of the horns."
+    },
+    {
+      "id": 16,
+      "key": "LEAF_HOUND",
+      "group": "DANGERS",
+      "name": "Stone hound",
+      "type": "Road sentinel",
+      "home": "North of the bridge",
+      "text": "A whole ridge of rough stone moves with its spine. Watch the front legs. The short crouch just before a leap is the safest time to move.",
+      "look": "Watch the warning from the front. Step sideways or retreat toward the village.",
+      "note": "Once the ears go back the leap has a direction. Cross the line of its nose and the hound has to land before it can turn."
+    },
+    {
+      "id": 17,
+      "key": "LEAF_COBBLE",
+      "group": "DANGERS",
+      "name": "Millstone imp",
+      "type": "Bank guardian",
+      "home": "The north bank",
+      "text": "The shape of a piece of old road. A pair of little fists give it away. Keep open ground behind you if you approach.",
+      "look": "Watch it wind up. Get clear of the short swing.",
+      "note": "For such a small creature it needs an awfully long rest between swings. Wait for it to miss before you move in."
+    },
+    {
+      "id": 18,
+      "key": "LEAF_GLASSWING",
+      "group": "DANGERS",
+      "name": "Glasswing",
+      "type": "Lantern moth",
+      "home": "The north bank",
+      "text": "A light between two glass wings. At a distance it looks like a lamp. It can send the light flying a good deal farther than a sword can reach.",
+      "look": "Keep the wings in view when they open. Dodge to one side when the spark flies.",
+      "note": "The spark goes where you were standing. A tree between you can catch it. A mirror shield can send it all the way back."
+    },
+    {
+      "id": 19,
+      "key": "LEAF_KEEPER",
+      "group": "MACHINES",
+      "name": "Brass keeper",
+      "type": "Clockwork sentry",
+      "home": "Below the tower",
+      "text": "A walking bell with a little sun behind its breastplate. The plates on its shoulders give it room to lift both arms at once.",
+      "look": "Watch for a warning. Give the fists room and jump over a ring of gold.",
+      "note": "A fist can find you in one direction. The wave can find you in all of them. Time a jump by the near edge of the ring."
+    },
+    {
+      "id": 20,
+      "key": "LEAF_CLACK",
+      "group": "MACHINES",
+      "name": "Captain Clack",
+      "type": "Brass owl",
+      "home": "High Watch",
+      "text": "A guard captain with a beak, gloves and a great deal of patience. Ask her how much of an attack you can hear before you see it.",
+      "look": "Take the four feather lessons. Count the beats on her glove.",
+      "note": "The same pause before each lesson. It gives the pupil time to put away the last weapon. She never makes a joke about that pause."
+    },
+    {
+      "id": 21,
+      "key": "LEAF_ROOK",
+      "group": "MACHINES",
+      "name": "Grand Rook",
+      "type": "Parade machine",
+      "home": "High Watch",
+      "text": "A hinge for every step. A rush, a fan of bolts and a great ring of sound. Give the Rook room to show you which is coming.",
+      "look": "Visit all three acts of the parade.",
+      "note": "Three kinds of attack are easier to recognize when you remember who demonstrated each one. Look for the rhythm in the shoulders."
+    },
+    {
+      "id": 22,
+      "key": "LEAF_VESPER",
+      "group": "MACHINES",
+      "name": "Vesper",
+      "type": "Star heron",
+      "home": "The Noon Cage",
+      "text": "A ring of gold turns where a heart would beat. Three mirrors below her perch can catch the light she sends. Each answers a royal clasp.",
+      "look": "Watch a wing open. A shadow left in just the right place can return the light. Release the three clasps.",
+      "note": "With the clasps open, the fine feathers can fold over the sun. Someone built those beautiful wings to give us a little dark."
+    },
+    {
+      "id": 23,
+      "key": "LEAF_TROUT",
+      "group": "STREAMS",
+      "name": "River trout",
+      "type": "Freshwater fish",
+      "home": "Brindlewick river",
+      "text": "Look for the silver flash beside the float. The line pulls harder on some days. Rain can bring a much bigger fish to the surface.",
+      "look": "Land a fish of forty centimetres or more. Try casting in the rain.",
+      "note": "The largest trout have a second stripe of spots near the tail. A scale left on the hook bends the daylight into a tiny rainbow."
+    }
+  ]
+}

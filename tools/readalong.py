@@ -129,6 +129,13 @@ RESTS["merchant"] = {
 }
 
 
+RESTS["leaves"] = {
+    "blank": 4, "harebook": 5, "lambbook": 4, "fawnbook": 5, "kitebook": 5,
+    "quietstep": 4, "trailsTab": 4, "branch": 5, "liveFawn": 4,
+    "unseen": 3, "patrol": 5, "watchFeet": 5,
+}
+
+
 def reading_times(path):
     rests = RESTS[path.stem]
     points = path.with_name(path.stem + "-points.txt")
