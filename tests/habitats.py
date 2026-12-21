@@ -12,9 +12,15 @@ source=json.loads(Path("content/habitats.json").read_text(),object_pairs_hook=un
 baked=Path("build/habitats.inc").read_text()
 assert compile_habitats(source)==baked
 source["dens"].reverse()
+source["flowers"].reverse()
 assert compile_habitats(source)==baked
 for damage in (
-    lambda d:d.update(version=3),
+    lambda d:d.update(version=4),
+    lambda d:d["flowers"].append(d["flowers"][0]),
+    lambda d:d["flowers"][0].__setitem__(2,"MEADOW"),
+    lambda d:d["flowers"][1].__setitem__(3,-9999),
+    lambda d:d["flowers"][0].__setitem__(5,"WILLOWS_DISTRICT"),
+    lambda d:d["flowers"][0].__setitem__(0,0),
     lambda d:d["dens"][0].__setitem__(6,"OUTLAND"),
     lambda d:d["dens"][0].__setitem__(6,"BELL_STREAM"),
     lambda d:d["dens"].append(d["dens"][2]),
@@ -35,4 +41,4 @@ for damage in (
     except ValueError:
         continue
     raise AssertionError(invalid)
-print("PASS habitat page compilation, order independence and twelve rejected inputs")
+print("PASS habitat page compilation, order independence and seventeen rejected inputs")

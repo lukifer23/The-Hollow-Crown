@@ -14,6 +14,7 @@ typedef struct {
     int plateBytes;
     float plateMs;
     int wildDrawn, wildFramed, wildTris;
+    int insects, wingsInFrame, nectarTris;
     bool census;
     float streamMs, lastStreamMs, prepareMs, uploadMs;
     int uploadBytes, residentKiB, texturesKiB, residentMaps, cacheHits, prepared, evicted;
@@ -205,6 +206,8 @@ void recordFrame(void);
 bool visiting(const Game *g);
 void showSignal(const Game *g);
 void showWildlife(const Game *g);
+bool faunaFramed(float x, float y, float z);
+void showWings(const Game *g);
 void keepsakePortrait(const Game *g);
 void keepsakePanel(const Game *g);
 void goldenBand(const Save *p, V at, float size, float spin, bool detailed);

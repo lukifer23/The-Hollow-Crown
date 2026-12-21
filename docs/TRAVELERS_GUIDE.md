@@ -669,6 +669,8 @@ Both choices in the Branch House open a new journal page. Veil, the traveler bey
 
 Open the **Grand Bestiary** with **Select → Right → Right → X**. That’s the **Skills** page. On a keyboard, start with **Tab**.
 
+**Small wings.** Look for orange butterflies in the grass near the wagon. Face them on foot from a few steps away. Hold **L1** for a close look. Keep still for two seconds to earn Ivi’s note. Try the white reeds by Bellwater in daylight. After six in the evening a different visitor takes over. Look for it all day by the blue ferns in Blackroot. Watch how the light travels across the wings, or read the note with **R2**. These pages are separate from the four drawings for Tor.
+
 | While reading | What happens |
 |---|---|
 | Left / Right | Turn a page in this section. |

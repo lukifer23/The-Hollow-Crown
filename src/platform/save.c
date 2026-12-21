@@ -245,6 +245,7 @@ enum {
     DISPATCH = 0x90002,
     HABITATS = 0xa0001,
     BOOKMARK = 0xa0101,
+    SMALL_WINGS = 0xa0201,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -279,7 +280,7 @@ enum {
     // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
-        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 1,
+        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 1 + WING_PAGES,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -408,6 +409,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 int k = 2 * (tag - HABITATS);
                 r->p.observations[k] = (uint16_t)value;
                 r->p.observations[k + 1] = (uint16_t)(value >> 16);
+                continue;
+            }
+            if (tag >= SMALL_WINGS && tag < SMALL_WINGS + WING_PAGES) {
+                if (value > 0x7fff || (value & LOCALE_BITS) >= LOCATIONS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.wings[tag - SMALL_WINGS] = (uint16_t)value;
                 continue;
             }
             if (tag == BOOKMARK) {
@@ -996,6 +1005,11 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, BOOKMARK);
             put(&b, val->p.latestNote | val->p.watched << 16);
         }
+        for (int k = 0; k < WING_PAGES; k++)
+            if (val->p.wings[k]) {
+                put(&b, SMALL_WINGS + k);
+                put(&b, val->p.wings[k]);
+            }
     }
     put(&b, crc(&b));
     // Refuse to replace a bank if schema edits produced an unreadable record.

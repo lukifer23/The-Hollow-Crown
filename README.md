@@ -94,11 +94,18 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 |---|---|
 | ![A young sunhart loses one fork in winter](docs/shots/ink/fawnbook.png) | ![A patch of earth bare of leaves explains its quiet footsteps](docs/shots/ink/branch.png) |
 
-There are 24 original illustrations. The eight animal trails have hints right from the start. Other pages turn up as you meet creatures on the road, raise a companion, fish or venture into the places under the mountains. **L1 / R1** change sections. **Down** opens the index. **Up** goes straight to the latest discovery. You can still turn a hillside sketch into a lamp for Tor.
+There are 27 original illustrations. The eight animal trails have hints right from the start. Other pages turn up as you meet creatures on the road, raise a companion, fish or venture into the places under the mountains. **L1 / R1** change sections. **Down** opens the index. **Up** goes straight to the latest discovery. You can still turn a hillside sketch into a lamp for Tor.
 
 | A familiar face | The White Spine |
 |---|---|
 | ![Penny, the little lamp beetle](docs/shots/ink/pennyInk.png) | ![Rime asleep in a hollow among the snowdrifts](docs/shots/ink/oldWings.png) |
+
+**Small wings · 0.71 in development.** A flash of orange near the wagon, a red tail above the rapids, three lights in the dark. Stand still and face the flowers. **L1** brings them close enough to watch a butterfly fold its wings or a moth sing to its neighbors. If you're playing without sound, count the flashes and look for the same pattern in the book.
+
+| Brindlewick | Bellwater | Blackroot |
+|---|---|---|
+| ![Orchard fans in the grass](docs/shots/smallwings/fanFlight.jpg) | ![Darners on the silver reeds](docs/shots/smallwings/backward.jpg) | ![Three humming ferns and their guests](docs/shots/smallwings/lanterns.jpg) |
+| ![Two eyes on a cloak](docs/shots/smallwings/twoEyes.jpg) | ![Four glass oars](docs/shots/smallwings/fourOars.jpg) | ![Ivi's note on the Hush moth](docs/shots/smallwings/threeNotes.jpg) |
 
 **Something to try without a sword.** Walk north across the bridge, then slow down and face the stone hound. Can you see it getting ready to leap? Dodge to one side with **B** and head back to the village. [Read what you learned](docs/TRAVELERS_GUIDE.md#ivis-field-guide) from that first warning.
 

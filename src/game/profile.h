@@ -5,7 +5,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 22, MAP_FLAGS = 4, FIELD_PAGES = 8 };
+enum { CONTACTS = 22, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3 };
 typedef struct {
     int16_t x, z;
     bool set;
@@ -174,6 +174,7 @@ typedef struct {
     unsigned skyworks, keeper, amber;
     unsigned dispatch;
     uint16_t observations[FIELD_PAGES];
+    uint16_t wings[WING_PAGES];
     uint16_t latestNote;   // permanent plate number + 1
     unsigned watched;      // Dangerous creatures seen at a safe distance.
     int partnership, till; // One collected coin per DAY_TICKS units of credit.

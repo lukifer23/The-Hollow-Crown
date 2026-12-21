@@ -19,9 +19,12 @@ enum {
     LEAF_ROOK,
     LEAF_VESPER,
     LEAF_TROUT,
+    LEAF_FAN,
+    LEAF_DARNER,
+    LEAF_ECHO,
     PLATE_COUNT
 };
-enum { TRAILS, FRIENDS_BOOK, MOUNTAIN_BOOK, DANGERS, MACHINES, STREAMS, DIVISIONS };
+enum { TRAILS, FRIENDS_BOOK, MOUNTAIN_BOOK, DANGERS, MACHINES, STREAMS, LITTLE_WINGS, DIVISIONS };
 enum { NO_SIGN, GLIMPSE, PICTURE, FIELD_NOTE };
 enum {
     BRINDLEWICK_LANES = 1,
@@ -56,5 +59,6 @@ int research(const Save *p, int i);
 bool bookHas(const Save *p, int i);
 int leafNumbers(const Save *p, int group, int *list);
 const char *plateName(const Save *p, int i, char *buffer);
+unsigned firstStamp(const Save *p, int k);
 const char *firstPlace(const Save *p, int k);
 bool validNotes(const Save *p);

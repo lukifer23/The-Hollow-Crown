@@ -529,6 +529,28 @@ assert pixels_in(nature["window"],(310,120,364,174),amber)>330
 assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
+def flower_metrics(stream):
+    turns=0
+    for row in stream:
+        assert 0<=int(row['wing_framed'])<=int(row['insects'])<=42
+        assert 0<=int(row['nectar_tris'])<=14*180
+        if int(row["plate_bytes"]):
+            turns+=1
+    # Fan, darner, moth and the index. The note for an open page is free.
+    assert 4<=turns<=10
+
+insects=capture(("fanFlight","backward","lanterns","twoEyes","fourOars","rootWhisper","threeNotes"),
+                width=480,route="build/nectar.txt",index="build/nectar-points.txt",
+                verify=True,metrics=flower_metrics)
+close_wings=(153,138,494,355)
+assert pixels_in(insects["fanFlight"], close_wings,lambda r,g,b:r>223 and g>90 and b<101)>1200
+assert pixels_in(insects["backward"], close_wings,lambda r,g,b:b>218 and g>205 and b>r*1.23)>600
+assert pixels_in(insects["lanterns"], close_wings,lambda r,g,b:r>211 and g>219 and b<192)>500
+wings=(31,91,279,307)
+assert len({insects[name].crop(wings).tobytes() for name in ("twoEyes","fourOars","rootWhisper")})==3
+assert insects["rootWhisper"].crop(wings).tobytes()==insects["threeNotes"].crop(wings).tobytes()
+print("PASS orchard eyespots, river needles, moth lights and all three research plates")
+
 # A change of view should not require a second upload of the same plate.
 def book_metrics(stream):
     changes=0

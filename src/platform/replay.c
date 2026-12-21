@@ -144,6 +144,11 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "ride"))
         return s.area == BELLWATER && completed(&s, Q_RIDE) && s.outfit == POST_RIDER &&
                !s.riding && !p->riding && s.bestLap && s.bestLap == p->bestLap && s.xp == 55;
+    if (!strcmp(name, "nectar"))
+        return s.area == BLACKROOT && !s.weapon && research(&s, LEAF_FAN) == FIELD_NOTE &&
+               research(&s, LEAF_DARNER) == FIELD_NOTE && research(&s, LEAF_ECHO) == FIELD_NOTE &&
+               (s.wings[HUSH_MOTH] & LOCALE_BITS) == ROOT_EDGE && s.latestNote == LEAF_ECHO + 1 &&
+               !memcmp(s.wings, p->wings, sizeof s.wings);
     if (!strcmp(name, "leaves"))
         return s.area == FIELD && completed(&s, Q_WILD) && !s.weapon && !(s.flags & WOOD) &&
                research(&s, LEAF_HOUND) == FIELD_NOTE && s.latestNote == LEAF_HOUND + 1 &&

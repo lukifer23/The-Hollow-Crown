@@ -508,6 +508,8 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strcmp(argv[2], "leaves"))
         leavesWalk();
+    else if (!strcmp(argv[2], "nectar"))
+        nectarWalk();
     else if (!strcmp(argv[2], "wild"))
         wildWalk();
     else if (!strcmp(argv[2], "river"))

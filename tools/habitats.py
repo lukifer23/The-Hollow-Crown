@@ -59,8 +59,53 @@ def may_lead(n, ids, ordered, u, v):
     return True
 
 
+def flower_index(rows):
+    """A group lives at one flower stand. Index by the same pages as dens."""
+    flowers = {}
+    kinds = {"MEADOW": "FAN_FLOWER", "REEDS": "SILVER_REED", "ECHO": "HUMMING_FERN"}
+    for key, area, host, x, z, district in rows:
+        if type(key) is not int or not 0 < key < 65536 or key in flowers:
+            raise ValueError(f"bad flower stand ID {key}")
+        if host not in kinds or district not in DISTRICTS.get(area, ()):
+            raise ValueError(f"unknown nectar source or district at {key}")
+        if (area == "BLACKROOT") != (host == "ECHO"):
+            raise ValueError("the humming fern belongs in Blackroot")
+        if host == "REEDS" and district not in {"BELL_STREAM", "WEST_MILL_DISTRICT", "GREYWATER"}:
+            raise ValueError("silver reeds belong on the river or pool bank")
+        if not all(type(i) in (float, int) and isfinite(i) for i in (x, z)):
+            raise ValueError(f"bad flowers at {key}")
+        if (boundary(x,z) if area == "FIELD" else hypot(x,z-25)-59) > -1:
+            raise ValueError(f"flowers off map at {key}")
+        if any(a == area and hypot(x-u, z-v)<4 for a,_,u,v,_ in flowers.values()):
+            raise ValueError(f"overlapping nectar sources near {key}")
+        flowers[key]=(area,host,x,z,district)
+    ordered = sorted(flowers.items())
+    if {h for _,(_,h,*_) in ordered} != set(kinds):
+        raise ValueError("missing insect habitat")
+    ids=[]
+    def group(area, u=0, v=0):
+        start=len(ids)
+        for i,(_, (a,host,x,z,district)) in enumerate(ordered):
+            if a == area and (area != "FIELD" or
+                    hypot(max(0,abs(x-u)-STEP/2), max(0,abs(z-v)-STEP/2))<=24):
+                ids.append(i)
+        if len(ids)-start > 14 or len(ids)>65535:
+            raise ValueError(f"too many flower stands on page {area} {u} {v}")
+        return f"{{{start},{len(ids)-start}}}"
+    field=[group("FIELD",i*STEP+STEP/2,24+j*STEP+STEP/2) for i,j in pages()]
+    remote=[f"    [{a}]={group(a)}," for a in AREAS if a!="FIELD"]
+    result=["const Bloom nectarBeds[] = {"]
+    for key,(a,h,x,z,d) in ordered:
+        result.append(f"    {{{key},{a},{kinds[h]},{d},{{{x:.5f}f,{z:.5f}f}}}},")
+    result += ["};", "const int flowerCount = COUNT(nectarBeds);",
+               "static const unsigned short sprays[] = {"+",".join(map(str,ids))+"};",
+               "static const Census borders[] = {"]
+    result += ["    "+",".join(field[n:n+8])+"," for n in range(0,len(field),8)]
+    result += ["};", "static const Census gardens[AREAS] = {", *remote, "};", ""]
+    return result
+
 def compile_habitats(raw):
-    if set(raw) != {"version", "dens"} or raw["version"] != 2:
+    if set(raw) != {"version", "dens", "flowers"} or raw["version"] != 3:
         raise ValueError("unknown habitat format")
     dens = {}
     districts = {}
@@ -142,7 +187,7 @@ def compile_habitats(raw):
               f"static const {width} leads[][KINDS] = {{"]
     lines += ["    "+",".join(lookups[n:n+4])+"," for n in range(0,len(lookups),4)]
     lines += ["};",""]
-    return "\n".join(lines)
+    return "\n".join(lines + flower_index(raw["flowers"]))
 
 
 if __name__ == "__main__":

@@ -129,6 +129,11 @@ RESTS["merchant"] = {
 }
 
 
+RESTS["nectar"] = {
+    "twoEyes": 4, "fourOars": 4, "rootWhisper": 4, "threeNotes": 5, "gardenIndex": 3,
+}
+
+
 RESTS["leaves"] = {
     "blank": 4, "harebook": 5, "lambbook": 4, "fawnbook": 5, "kitebook": 5,
     "quietstep": 4, "trailsTab": 4, "branch": 5, "liveFawn": 4,

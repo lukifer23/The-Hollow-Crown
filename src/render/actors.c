@@ -228,7 +228,7 @@ void scene(Game *g) {
         portrait = instrumentView(g);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
-    bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
+    bool sketch = g->page == PLAY && ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass);
     if (g->page == PAPER_FLEET) {
         portrait = true;
         boatCamera(g);

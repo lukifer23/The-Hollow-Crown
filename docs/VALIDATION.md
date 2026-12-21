@@ -1881,3 +1881,9 @@ A fresh `naturalist` journey now finds a smaller locket owl while coming down fr
 | ![Small owl on a rail in the woods](shots/habitats/locket1.jpg) | ![Owl fills the sketch corners](shots/habitats/locket2.jpg) |
 
 The host suite passed with 1,035 PASS records including both sanitizer and ordinary play, migration, fault injection, 32,256 guidance comparisons over 448 pages, a day at every hillside den and the graphics proof including two successive cache hits. These measurements precede the new insect colonies.
+
+### Small wings
+
+`nectar` approaches the wagon, silver reeds and ferns on foot from a fresh profile. The controller route reads three illustrated notes, changes landscapes twice, reloads twice and finishes at zero coins and experience. Reviewed the uncut 1,877 frame Linux recording and the three close views and book pages at 640×480. The full Linux test command emitted 1,044 PASS lines including sanitizer runs, day and night approaches to all hundred homes, interruption, visitor exchange and migration checks.
+
+On the [same ten desktop traces](../benchmarks/desktop/0.71-wings.txt) `tools/census.py --wings` counts insect centers inside the camera frame separately from large animals. At least one projected into 35.76% of 93,348 outdoor play frames. Peak seven framed, eight submitted. Plants and visitors together cost 30.1 triangles on average, 231 at peak. Projection does not test occlusion. Physical checks for this change are pending.

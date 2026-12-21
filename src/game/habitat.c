@@ -81,3 +81,11 @@ void placeWildlife(Game *g) {
     g->wild = (Wildlife){.area = g->p.area, .subject = -1, .cell = -2};
     surveyDens(g);
 }
+
+FlowerBed localFlowers(const Save *p) {
+    if (!outside(p->area))
+        return (FlowerBed){0};
+    int cell = habitatCell(p);
+    Census c = cell < 0 ? gardens[p->area] : borders[cell];
+    return (FlowerBed){sprays + c.first, c.count};
+}

@@ -98,7 +98,7 @@ void fieldBookPanel(const Game *g) {
     const char *place = firstPlace(p, k);
     if (place) {
         label(TEXT_X, 280, 0, SEA, "First seen    %s", place);
-        unsigned v = p->observations[k];
+        unsigned v = firstStamp(p, k);
         label(TEXT_X, 305, 0, PRESS, "%s  /  %s", v & DUSK_NOTED ? "Night" : "Day",
               v & RAIN_NOTED ? "Rain" : "Dry");
     } else if (k == LEAF_TROUT) {

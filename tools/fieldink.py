@@ -1105,6 +1105,154 @@ def vesper(n, key):
     return finish(p)
 
 
+# These studies use the same proportions and markings as the live insects.
+# Each half is inked from the thorax out to the wing edge.
+def halves(origin, angle):
+    ca, sa = cos(angle), sin(angle)
+    for sign in (-1, 1):
+
+        def mirrored(path, side=sign):
+            return [
+                (origin[0] + side * x * ca - y * sa, origin[1] + side * x * sa + y * ca)
+                for x, y in points(path)
+            ]
+
+        yield mirrored
+
+
+@artist("LEAF_FAN")
+def fanwing(n, key):
+    p = setting(n, "grass")
+    for x, y, s in ((46, 162, 9), (206, 115, 7), (173, 179, 11), (31, 186, 5)):
+        trace(REED, 2.4, [(x + 7, min(y + 33, 207)), (x, y)])
+        flower(x, y, s, ROSE)
+    for m in halves((121, 106), 0.195):
+        # A golden train with two false eyes and red-capped tails.
+        coat(BRICK, m("2 1 48 -10 Q 92 29 59 54  56 51 56 66 Q 51 78 46 65 47 54 Q 22 71 11 38 "))
+        coat(GOLD, m("4 3 48 -7 Q 82 32 54 48 Q 48 45 44 42 Q 24 55 14 34 "))
+        for x, y in ((19, 15), (33, 37), (54, 23), (60, 35)):
+            line(BRASS, 1.45, *m([(5, 8), (x, y)]))
+        for x, y, r, c in (
+            (41, 25, 18, BRICK),
+            (41, 25, 16, BUTTER),
+            (41, 25, 13, DARK),
+            (40, 24, 8, TEAL),
+            (42, 26, 5, DARK),
+            (36, 20, 3.5, WHITE),
+        ):
+            dot(*m([(x, y)])[0], r, c)
+        coat(DARK, m("2 3 Q 9 -46 71 -70 C 109 -83 100 -31 80 -4 Q 60 20 2 7"))
+        coat(RED, m("7 2 Q 26 -42 73 -60 Q 83 -26 68 -4 Q 41 11 7 5"))
+        wash(SUN, m("9 1 Q 22 -26 64 -46 37 -14 60 -16 34 1"))
+        for end in ((24, -29), (58, -40), (71, -19), (69, -5), (46, 5)):
+            line(INK, 1.35, *m([(5, 3), end]))
+        for x, y, r in (
+            (84, -55, 5),
+            (87, -40, 4),
+            (82, -26, 3.5),
+            (76, -16, 3),
+            (69, -9, 2),
+            (68, -51, 2),
+            (58, -38, 3),
+        ):
+            dot(*m([(x, y)])[0], r, BUTTER)
+        trace(INK, 1.7, m("1 -8 Q 6 -30 20 -51"))
+        dot(*m([(20, -51)])[0], 2.7, INK)
+    plume((120, 110), (114, 145), 5, DARK)
+    dot(121, 104, 7.4, BRICK, DARK, 2.4, 15)
+    dot(123, 92, 7, DARK)
+    dot(120, 89, 2.5, WHITE)
+    trace(BUTTER, 1.7, "122 97 120 111")
+    return finish(p)
+
+
+@artist("LEAF_DARNER")
+def darner(n, key):
+    p = setting(n, "water")
+    for x, y in ((39, 138), (195, 159), (128, 171)):
+        dot(x, y, 27, None, WHITE, 0.9, 4)
+        dot(x, y, 18, None, LAGOON, 1.1, 2.7)
+    # River needles perch upright, with two slender wing pairs and a long
+    # jointed body like a turquoise brooch.
+    trace(REED, 3.1, "20 201 Q69 150 131 98")
+    plume((56, 166), (36, 108), 8, SAGE, REED)
+    for x in (109, 121, 129):
+        trace(INK, 2, [(127, 100), (x - 18, 105), (x - 6, 121)])
+    for m in halves((128, 94), -0.41):
+        for tilt in (0, 1):
+
+            def w(x, y):
+                return m([(x, y + tilt * (14 + x * 0.425))])[0]
+
+            coat(
+                "#acede3",
+                [
+                    w(x, y)
+                    for x, y in points("0 1 C 38 -25 82 -34 98 -29 Q 110 -18 79 -10 Q 35 1 0 1")
+                ],
+                DARK,
+                1.85,
+            )
+            line(TEAL, 1.15, w(6, 0), w(61, -16), w(98, -25))
+            line(WHITE, 1.6, w(21, -7), w(42, -15), w(73, -22))
+            for x in range(22, 85, 8):
+                y = -x * 0.265
+                line(LAGOON, 0.95, w(x - 4, y - 4), w(x + 2, y), w(x, y + 4))
+            line(RED, 4, w(81, -29), w(91, -29))
+    trace(DARK, 10, "126 100 Q 146 139 181 178")
+    trace(TEAL, 6, "126 100 Q 146 139 181 178")
+    for i in range(8):
+        u = (i + 1) * 0.11
+        x = 126 + 40 * u + 15 * u * u
+        line(ICE, 2.8, (x - 3, 102 + 78 * u), (x + 3, 98 + 78 * u))
+    dot(180, 178, 6, RED, INK)
+    coat(LAGOON, "117 68 132 76 Q 145 93 132 108 121 104 Q 101 94 117 68", DARK, 3)
+    trace(ICE, 4, "118 79 121 92 129 101")
+    for x, y in ((104, 74), (122, 65)):
+        dot(x, y, 13, DARK)
+        dot(x, y, 10, TEAL)
+        dot(x + 1, y + 2, 7.5, BLUE)
+        dot(x - 3, y - 3, 5, ICE)
+        dot(x - 5, y - 5, 2, WHITE)
+    return finish(p)
+
+
+@artist("LEAF_ECHO")
+def hushmoth(n, key):
+    p = setting(n, "night")
+    for m in halves((121, 107), -0.112):
+        coat(
+            TEAL, m("2 3 Q 57 -21 70 23 Q 74 51 42 47 C 28 49 56 99 26 90 Q 34 72 18 53 Q 0 34 2 3")
+        )
+        coat(ICE, m("4 3 Q 56 -13 64 24 Q 63 45 36 39 Q 27 45 32 58 Q 8 37 4 3"), DARK, 1)
+        for u, v in ((60, 34), (50, 40), (38, 39), (26, 45)):
+            line(TEAL, 1.3, *m([(5, 10), (u, v)]))
+        dot(*m([(42, 24)])[0], 12, TEAL)
+        dot(*m([(42, 24)])[0], 8, BUTTER)
+        dot(*m([(46, 22)])[0], 6, BLUE)
+        coat(BLUE, m("1 -3 C 16 -47 42 -70 105 -58 Q 78 -28 89 -9  73 12 Q 25 13 1 2"))
+        coat(ICE, m("4 -3 Q 25 -64 94 -55 Q 70 -31 81 -11 68 5 Q 33 14 4 3"))
+        wash(WHITE, m("14 -8 Q 35 -53 86 -52 Q 47 -42 34 -17  24 -7"))
+        trace(TEAL, 2.2, m("20 1 54 -14 72 -35 66 -13 49 6"))
+        for j in range(3):
+            dot(*m([(48 + j * 10, -3 - j * 4)])[0], 2.8, BUTTER, DARK, 1.3)
+        # A branching mark like the white track under these trees.
+        trace(DARK, 3, m("14 0 38 -19 58 -40"))
+        trace(DARK, 2, m("30 -28 31 -13 45 -12"))
+        trace(BUTTER, 2, m("15 -2 33 -17 55 -39"))
+        trace(WHITE, 1.75, m("2 -6 Q 15 -41 37 -45"))
+        for j in range(7):
+            x, y = 6 + j * 3.9, -18 - j * 3.8
+            line(BUTTER, 1.5, *m([(x, y), (x - 1, y - 10 + j * 0.5)]))
+    dot(121, 117, 6, GOLD, DARK, 2, 24)
+    dot(121, 103, 11, BUTTER, INK, 2, 15)
+    for x in (115, 129):
+        dot(x, 92, 6, DARK)
+        dot(x, 91, 3, SUN)
+    trace(WHITE, 2, "120 94 122 113")
+    return finish(p)
+
+
 def encode(image):
     # Each unflagged byte names a pigment. A flagged byte repeats the
     # following pigment 1..128 times. This includes the bare paper.

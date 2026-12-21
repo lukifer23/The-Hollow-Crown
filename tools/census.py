@@ -1,24 +1,30 @@
 """Count submitted wildlife in outdoor play frames of benchmark traces."""
 
+import argparse
 import csv
-import sys
 from pathlib import Path
 
 
 class Census:
-    def __init__(self):
+    def __init__(self, wings):
+        self.wings = wings
         self.frames = self.occupied = self.drawn = self.center = self.tris = 0
         self.slots = self.herd = self.budget = 0
 
     def add(self, row):
-        n, visible, tris = (int(row[k]) for k in ("wild_drawn", "wild_framed", "wild_tris"))
-        assert 0 <= visible <= n <= int(row["wild_slots"]) and tris >= 0
+        if self.wings:
+            n, visible, tris = (int(row[k]) for k in ("insects", "wing_framed", "nectar_tris"))
+            slots = n
+        else:
+            n, visible, tris = (int(row[k]) for k in ("wild_drawn", "wild_framed", "wild_tris"))
+            slots = int(row["wild_slots"])
+        assert 0 <= visible <= n <= slots and tris >= 0
         self.frames += 1
         self.occupied += visible > 0
         self.drawn += n
         self.center += visible
         self.tris += tris
-        self.slots = max(self.slots, int(row["wild_slots"]))
+        self.slots = max(self.slots, slots)
         self.herd = max(self.herd, visible)
         self.budget = max(self.budget, tris)
 
@@ -32,12 +38,13 @@ class Census:
             )
 
 
-def main(files):
-    weather = {name: Census() for name in ("Day", "Night", "Rain")}
-    total = Census()
-    print("Route           Frames Slots  Drawn  Frame   Any%  Peak    Tris    Max")
+def main(files, wings=False):
+    weather = {name: Census(wings) for name in ("Day", "Night", "Rain")}
+    total = Census(wings)
+    peak = "Draw+" if wings else "Slots"
+    print(f"Route           Frames {peak}  Drawn  Frame   Any%  Peak    Tris    Max")
     for path in files:
-        run = Census()
+        run = Census(wings)
         with path.open() as stream:
             for row in csv.DictReader(stream):
                 if row["phase"] != "play" or row["outdoors"] != "1":
@@ -56,4 +63,8 @@ def main(files):
 
 
 if __name__ == "__main__":
-    main(list(map(Path, sys.argv[1:])))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wings", action="store_true", help="count insects and their host plants")
+    parser.add_argument("files", type=Path, nargs="+")
+    args = parser.parse_args()
+    main(args.files, args.wings)

@@ -264,6 +264,39 @@
       "text": "Look for the silver flash beside the float. The line pulls harder on some days. Rain can bring a much bigger fish to the surface.",
       "look": "Land a fish of forty centimetres or more. Try casting in the rain.",
       "note": "The largest trout have a second stripe of spots near the tail. A scale left on the hook bends the daylight into a tiny rainbow."
+    },
+    {
+      "id": 24,
+      "key": "LEAF_FAN",
+      "group": "LITTLE_WINGS",
+      "name": "Orchard fan",
+      "type": "Sun-loving butterfly",
+      "home": "Two eyes on a cloak",
+      "text": "Grows up in the pear trees around Brindlewick. The wings meet like two hands in prayer when rain falls.",
+      "look": "Look for pink flowers by the kitchen garden in the morning. Stand facing the flowers till a visitor lands.",
+      "note": "A little bird startled my fan. It opened its wings and two enormous eyes looked back! Even I jumped.  - Ivi"
+    },
+    {
+      "id": 25,
+      "key": "LEAF_DARNER",
+      "group": "LITTLE_WINGS",
+      "name": "Bell darner",
+      "type": "River hunter",
+      "home": "Four glass oars",
+      "text": "Swoops after gnats above the silver reeds of Greywater, Bellwater and the wishing pool. The red tip catches the sun.",
+      "look": "On a bright bank, stand still facing a patch of silver reeds. Can it fly backwards?",
+      "note": "It stops in midair, then backs away. My boat needs four oarsmen to do that. The darner can do it alone.  - Ivi"
+    },
+    {
+      "id": 26,
+      "key": "LEAF_ECHO",
+      "group": "LITTLE_WINGS",
+      "name": "Hush moth",
+      "type": "Keeper of echoes",
+      "home": "A fork in each wing",
+      "text": "Hears the hum inside wood. Look for lemon lights after dark. They fly all day under the canopy of Blackroot.",
+      "look": "By a blue fern in Blackroot or a flower after dark, face the wings and stand still. See where the light starts.",
+      "note": "One low note, then two high. The light runs from wing to wing. The shape in the middle looks just like a hoofprint.  - Ivi"
     }
   ]
 }

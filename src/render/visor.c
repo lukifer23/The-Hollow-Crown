@@ -246,7 +246,7 @@ static void wingGrip(const Game *g, Rig *sleeves) {
     }
 }
 void firstArms(const Game *g) {
-    if (g->p.riding || (g->wild.progress && g->wild.subject >= 0))
+    if (g->p.riding || g->wild.glass || (g->wild.progress && g->wild.subject >= 0))
         return;
     Pose p = visorPose(g);
     bool sailing = p.wing > 0 && (!p.weapon || p.fold >= .764f);

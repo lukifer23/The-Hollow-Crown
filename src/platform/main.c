@@ -210,7 +210,7 @@ int main(int argc, char **argv) {
                 "cpu_ms,row_upload_ms,ink_sheet,ink_bytes,ink_pending,ink_ms,render_area,"
                 "room_slots,room_built,room_hit,room_evicted,room_bytes,room_cpu_ms,room_upload_ms,"
                 "minute,rain,outdoors,wild_slots,wild_drawn,wild_framed,wild_tris,plate_bytes,"
-                "plate_ms\n");
+                "plate_ms,insects,wing_framed,nectar_tris\n");
     stats.census = bench;
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
@@ -358,7 +358,7 @@ int main(int argc, char **argv) {
                 "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f,"
                 "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%"
                 "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%d,%d,%"
-                "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f\n",
+                "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d\n",
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
@@ -382,7 +382,8 @@ int main(int argc, char **argv) {
                 stats.roomSlots, stats.roomBuilt, stats.roomHit, stats.roomDrop, stats.roomBytes,
                 stats.roomCpuMs, stats.roomUploadMs, localMinute(&g.p), weatherAt(&g.p).rain,
                 (int)outside(g.p.area), outside(g.p.area) ? g.wild.count : 0, stats.wildDrawn,
-                stats.wildFramed, stats.wildTris, stats.plateBytes, stats.plateMs);
+                stats.wildFramed, stats.wildTris, stats.plateBytes, stats.plateMs, stats.insects,
+                stats.wingsInFrame, stats.nectarTris);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }

@@ -176,7 +176,9 @@ enum {
     SAILBACK_CALL,
     KING_CALL,
     GUEST_CALL,
-    GLASS_CALL
+    GLASS_CALL,
+    WOOD_LOW,
+    WOOD_HIGH
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -751,6 +753,8 @@ typedef struct {
 void indexBook(Game *g, bool opening);
 void sighting(Game *g, int n, bool sketch);
 void observePatrol(Game *g);
+void studyWings(Game *g, Cmd c);
+bool validWings(const Save *p);
 bool turnLeaf(Game *g, unsigned hit);
 
 const Chapter *basketChapter(const Save *p);

@@ -316,6 +316,11 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0xa0101, 23), # guardian before sight
               current[:92] + pack('<II', 0xa0101, 16 << 16), # windup without hound
               current[:92] + pack('<II', 0xa0101, 0),
+              current[:92] + pack('<II', 0xa0201, 0), # empty wing
+              current[:92] + pack('<II', 0xa0201, 4097), # daytime fan at night
+              current[:92] + pack('<II', 0xa0202, 1), # darner away from water
+              current[:92] + pack('<II', 0xa0203, 1), # moth in town by day
+              current[:92] + pack('<II', 0xa0203, 1<<14), # missing place
               current[:92] + pack('<II', 0x90001, 0), # noncanonical empty account
               current[:92] + pack('<II', 0x90001, 1), # no agreement before rescue
               current[:92] + pack('<II', 0x90002, 0),
@@ -478,6 +483,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xa0005,1),
                       current[:92]+pack('<II',0xa0101,65535), # future plate
                       current[:92]+pack('<II',0xa0101,1<<24),
+                      current[:92]+pack('<II',0xa0201,0x8001),
+                      current[:92]+pack('<II',0xa0202,4095),
+                      current[:92]+pack('<II',0xa0204,1),
                       current[:92]+pack('<II',0x90001,6),
                       current[:92]+pack('<II',0x90001,1<<26),
                       current[:92]+pack('<II',0x90002,1<<15),

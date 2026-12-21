@@ -256,6 +256,13 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_HARP, 69, .179f);
         fx(m, S_BELL, 74, .194f);
         break;
+    case WOOD_LOW:
+    case WOOD_HIGH: {
+        int pitch = id == WOOD_LOW ? 47 : 56;
+        fx(m, S_MALLET, pitch, .126f);
+        fx(m, S_SPIRIT, pitch + 12, .094f);
+        break;
+    }
     case GLASS_CALL:
         fx(m, S_SPIRIT, 74, .181f);
         fx(m, S_DULCIMER, 81, .129f);

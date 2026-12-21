@@ -33,6 +33,12 @@ void beginCutaway(const Game *g) {
         x = actor.x;
         z = actor.z;
         h = 1.12f;
+    } else if (g->page == PLAY && g->wild.glass) {
+        const Bloom *b = nectarBeds + g->wild.glass - 1;
+        x = b->at.x;
+        z = b->at.z;
+        h = 1;
+        close = false;
     } else if (g->page == PLAY && g->wild.progress && g->wild.subject >= 0) {
         const Animal *animal = g->wild.animal + g->wild.subject;
         x = animal->at.x;

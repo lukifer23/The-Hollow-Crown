@@ -6,7 +6,7 @@ The original Tekko has [0.71a](VALIDATION.md#physical-071a) with the 0.69 rollba
 
 ## Current build
 
-0.71 development has [151 dens](VALIDATION.md#following-ivis-trails), local guide targets for secondary populations and size-aware sketch framing. The three new insect studies and the White Stag expedition follow. Keep the eye of the old camera regression on the new smaller owl.
+0.71 development has [151 dens](VALIDATION.md#following-ivis-trails), local guide targets for secondary populations and size-aware sketch framing. The [nectar journey](VALIDATION.md#small-wings) adds three insect studies across 100 patches. The White Stag expedition follows. Keep the eye of the old camera regression on the new smaller owl.
 
 0.71a [The Grand Bestiary](TRAVELERS_GUIDE.md#ivis-field-guide) draws 24 plates and reads older sketches, bonds and story evidence. `leaves` studies the stone hound without a fight. `odyssey` finishes 33 stories and turns every page it earned. Keep the bit assignments and the four-lamp test. [The book](ARCHITECTURE.md#ivis-grand-bestiary) uses one RGB sheet. On the A23 consecutive turns reached 19.22 ms for decode and texture submission. Two alternating slots now pass the desktop proof. Measure the same `leaves` trace on the next handheld build. See the [art pipeline](CONTENT.md#the-bestiary) and the [wildlife count](../benchmarks/desktop/0.70-wildlife.txt).
 

@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-GROUPS = ("TRAILS", "FRIENDS_BOOK", "MOUNTAIN_BOOK", "DANGERS", "MACHINES", "STREAMS")
+GROUPS = ("TRAILS", "FRIENDS_BOOK", "MOUNTAIN_BOOK", "DANGERS", "MACHINES", "STREAMS", "LITTLE_WINGS")
 KEYS = ("key", "group", "name", "type", "home", "text", "look", "note")
 
 

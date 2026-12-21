@@ -47,7 +47,7 @@ static void lampDial(int k, V center, float size, float t) {
 
 // Benchmark the actual submissions and the narrower set whose body
 // centres land on the screen. This does not presume a GPU depth test.
-static bool framed(float x, float y, float z) {
+bool faunaFramed(float x, float y, float z) {
     float u = x - eye.x, v = z - eye.z, h = y - eye.y;
     float along = u * sinf(yaw) + v * cosf(yaw);
     float side = u * cosf(yaw) - v * sinf(yaw);
@@ -88,7 +88,7 @@ void showWildlife(const Game *g) {
             continue;
         float r = kinds[h->kind].radius;
         int first = nv;
-        if (stats.census && framed(x, surface(area, x, z) + a->lift + r * h->size, z))
+        if (stats.census && faunaFramed(x, surface(area, x, z) + a->lift + r * h->size, z))
             stats.wildFramed++;
         contact(area, x, z, r * 1.46f, r * 1.34f, a->lift > 0 ? 78 : 149);
         if (h->kind >= IVI_PAGES)
@@ -107,6 +107,8 @@ void showWildlife(const Game *g) {
         stats.wildDrawn++;
         stats.actors++;
     }
+    if (!g->wild.progress)
+        showWings(g);
 }
 void guidePortrait(Game *g) {
     int kind = g->row;
@@ -240,6 +242,22 @@ void guidePanel(Game *g) {
     }
 }
 void sketchView(const Game *g) {
+    if (g->wild.glass) {
+        const Bloom *b = nectarBeds + g->wild.glass - 1;
+        float dx = b->at.x - g->p.x, dz = b->at.z - g->p.z;
+        float d = dist(dx, dz), r = fminf(d, 2.03f);
+        float y = surface(g->p.area, b->at.x, b->at.z);
+        float focus = y + (b->host == SILVER_REED    ? 1.23f
+                           : b->host == HUMMING_FERN ? 1.095f
+                                                     : .82f);
+        eye.x = b->at.x - dx * r / d;
+        eye.z = b->at.z - dz * r / d;
+        eye.y = fmaxf(focus + .61f, surface(g->p.area, eye.x, eye.z) + .63f);
+        yaw = atan2f(dx, dz);
+        pitch = atan2f(eye.y - focus, r);
+        lensScale = .71f * r;
+        return;
+    }
     int n = g->wild.subject;
     const Animal *a = g->wild.animal + n;
     const Save *p = &g->p;
@@ -266,6 +284,24 @@ void sketchView(const Game *g) {
     pitch = atan2f(eye.y - focus, r);
 }
 void sketchMeter(const Game *g) {
+    if (g->wild.glass) {
+        const Bloom *b = nectarBeds + g->wild.glass - 1;
+        int k = insectAt(b, localMinute(&g->p));
+        int hold = g->wild.still;
+        rect(132, 408, 376, 54, INK, 214);
+        label(-320, 414, 0, CREAM, "%s    /    %s", folio[LEAF_FAN + k].name,
+              hold >= FLOWER_STUDY ? "Field note" : "Watch");
+        if (k == HUSH_MOTH) {
+            for (int i = 0; i < 3; i++) {
+                int x = 263 + i * 56, y = i ? 441 : 448;
+                rect(x - 20, y, 40, 6, hold >= 59 + i * 23 ? GOLD : 0x6a7386, 255);
+            }
+        } else {
+            rect(189, 446, 262, 5, 0x536075, 255);
+            rect(189, 446, 262 * hold / FLOWER_STUDY, 5, GOLD, 255);
+        }
+        return;
+    }
     int n = g->wild.subject;
     if (n < 0 || !outside(g->p.area))
         return;

@@ -756,6 +756,7 @@ void step(Game *g, Cmd c) {
     if ((c.hit & A) && actorIndex(g->target) >= 0)
         study.held &= ~L;
     studyWildlife(g, study);
+    studyWings(g, study);
     if (!(g->tick & 7) && (p->area == FIELD || p->area == VAULT))
         observePatrol(g);
     int previousArea = p->area;

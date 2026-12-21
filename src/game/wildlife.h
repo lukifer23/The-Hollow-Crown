@@ -36,6 +36,7 @@ typedef struct {
     int area, subject, progress, cell, count;
     int chorus, call, answer;
     float range;
+    int spray, still, glass; // glass is the current flower index plus one.
     bool binding;
 } Wildlife;
 extern const AnimalKind kinds[KINDS];
@@ -48,3 +49,20 @@ static inline const Habitat *homeOf(const Wildlife *w, int n) {
 static inline bool sketched(const Save *p, int k) {
     return (k < IVI_PAGES ? p->sketches : p->hillside) & kinds[k].stamp;
 }
+
+// The host plant owns the colony. No per-insect simulation slots or save IDs.
+enum { FAN_FLOWER, SILVER_REED, HUMMING_FERN };
+enum { FAN, DARNER, HUSH_MOTH, SMALL_KINDS };
+typedef struct {
+    uint16_t key, area, host, district;
+    Point at;
+} Bloom;
+typedef struct {
+    const uint16_t *ids;
+    int count;
+} FlowerBed;
+extern const Bloom nectarBeds[];
+extern const int flowerCount;
+FlowerBed localFlowers(const Save *p);
+int insectAt(const Bloom *b, int minute);
+enum { FLOWER_STUDY = 120 };

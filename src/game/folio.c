@@ -1,8 +1,8 @@
 #include "game.h"
 #include "folio.inc"
 
-const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country",
-                                          "Patrol",      "Clockwork",      "Water"};
+const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country", "Patrol",
+                                          "Clockwork",   "Water",          "Small wings"};
 _Static_assert((int)KINDS == (int)FIELD_PAGES && (int)LEAF_REED == (int)KINDS,
                "Preserve old sketch and lamp records");
 _Static_assert(PLATE_COUNT <= UINT16_MAX, "Reserve new bookmark space");
@@ -30,10 +30,15 @@ _Static_assert(COUNT(locations) == LOCATIONS, "Name every sighting place");
 
 // A sighting belongs to the region of the den. Never keep a slot or
 // internal den index in a save. Old sketches have no eyewitness place.
+unsigned firstStamp(const Save *p, int k) {
+    if ((unsigned)k < KINDS)
+        return p->observations[k];
+    if (k >= LEAF_FAN && k <= LEAF_ECHO)
+        return p->wings[k - LEAF_FAN];
+    return 0;
+}
 const char *firstPlace(const Save *p, int k) {
-    if ((unsigned)k >= KINDS)
-        return NULL;
-    int d = p->observations[k] & LOCALE_BITS;
+    int d = firstStamp(p, k) & LOCALE_BITS;
     return (d > 0 && d < LOCATIONS) ? locations[d] : NULL;
 }
 
@@ -53,6 +58,10 @@ int research(const Save *p, int i) {
         if (!sketched(p, i))
             return p->observations[i] ? GLIMPSE : NO_SIGN;
         return (p->observations[i] & ACTION_NOTED) ? FIELD_NOTE : PICTURE;
+    }
+    if (i >= LEAF_FAN && i <= LEAF_ECHO) {
+        unsigned v = firstStamp(p, i);
+        return known(v != 0, v & ACTION_NOTED);
     }
     switch (i) {
     case LEAF_REED:
@@ -130,6 +139,8 @@ bool validNotes(const Save *p) {
         if (place && !(range[k] & (1u << place)))
             return false;
     }
+    if (!validWings(p))
+        return false;
     return !p->latestNote || research(p, (int)p->latestNote - 1) != NO_SIGN;
 }
 
