@@ -20,7 +20,7 @@ void noticesWalk(void) {
     assert(nearest(&g) == NOTICEBOARD);
     mark("pinnedNotes");
     use(NOTICEBOARD);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == Q_BASKET - Q_VANISHED);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == QUEST_COUNT - Q_VANISHED - 1);
     mark("firstNotes");
     press(DOWN);
     press(DOWN);
@@ -28,6 +28,8 @@ void noticesWalk(void) {
     press(B);
     assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_LISTENER && leadFirst(&g.p, Q_LISTENER) == Q_LISTENER);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_AMBER && leadFirst(&g.p, Q_AMBER) == Q_AMBER);
     press(UP);
@@ -109,7 +111,7 @@ void noticesWalk(void) {
     press(SELECT);
     mark("confirmedHall");
     press(SPRINT);
-    assert(g.index.count == Q_BASKET - Q_VANISHED - 2);
+    assert(g.index.count == QUEST_COUNT - Q_VANISHED - 1 - 2);
     mark("afterCopy");
     press(SELECT);
     assert(g.page == PLAY && valid(&g.p) && !g.p.xp && !g.p.flags);
@@ -121,14 +123,17 @@ void referralChecks(void) {
     Game v = {0};
     resume(&v, (Save){.hp = 100, .z = -27, .tea = 2});
     const Save start = v.p;
-    for (int id = Q_VANISHED; id < Q_BASKET; ++id) {
+    for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
+        if (id == Q_BASKET)
+            continue;
         resume(&v, start);
         v.pin = -1;
         openContents(&v);
         browseContents(&v, (Cmd){.hit = SPRINT});
-        assert(v.index.leads && v.index.count == Q_BASKET - Q_VANISHED);
+        assert(v.index.leads && v.index.count == QUEST_COUNT - Q_VANISHED - 1);
         for (int i = Q_VANISHED; i < id; ++i)
-            browseContents(&v, (Cmd){.hit = DOWN});
+            if (i != Q_BASKET)
+                browseContents(&v, (Cmd){.hit = DOWN});
         assert(v.index.ids[v.index.cursor] == id && leadText(id) && leadAction(&v.p, id));
         assert(v.pin == -1 && !anyPages(v.p.leads) && v.p.tracked == start.tracked &&
                v.p.clock == start.clock);
@@ -164,7 +169,7 @@ void referralChecks(void) {
     bad.leads = onePage(Q_BASKET);
     assert(!valid(&bad));
     bad.leads = availableLeads(&bad);
-    assert(valid(&bad) && journalCount(&bad) == Q_BASKET - 4);
+    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 5);
     puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
          "boundaries");
 }

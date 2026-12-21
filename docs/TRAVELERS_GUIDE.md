@@ -665,6 +665,30 @@ Both choices in the Branch House open a new journal page. Veil, the traveler bey
 
 ![The seven paper boats hanging over the loom](shots/classOfSeven.png)
 
+## An Ear to the Ground
+
+**Why is there a hole the size of my hand in the mud?** Look for Ivi’s scrap on the bell board. You can also sketch a reed fawn or study a small wing, then talk to Ivi and press **R1** to ask about tracks. If you’re already in Blackroot, follow the big split prints north of Wick. You can find the first clue, the middle or the end of this trail on your own.
+
+| A question for Ivi | Two very different drums |
+|---|---|
+| ![Ivi remembers the mud by the lamps](shots/listener/mudCups.jpg) | ![Roots to either side of the path](shots/listener/twoDrums.jpg) |
+
+**Listen with your eyes.** Stand still near the ferns and face the moths. Hold **L1** for all three lights. Use **Select → Right twice → X → Up** to visit the newest page and **R2** to read it. The broad root has the deeper voice. Go close to a root and tap **A**. There's no need to be quick. Your traveler remembers the notes even after a save.
+
+**Give him room.** When the stag comes, face him on foot from a few steps away and hold **L1**. If he lifts his ears, step back and wait. Finish the picture, release **L1** and go along with him. He waits if you stop. If you go away, choose **An Ear to the Ground** in Stories and follow the arrow back to the last bend.
+
+| Hold still until the bar fills | Read the band when he stops here |
+|---|---|
+| ![Moths resting among the tines](shots/listener/listenerInk.jpg) | ![Bright copper in the dark wood](shots/listener/ringingBark.jpg) |
+
+**Look for two grooves.** At the hollow, use **A**. It’s safe to listen again. If you found it before the stag, bring him along. The roots, band and hollow appear on the [map](#my-flags) as you use them. A new section called **Legends** opens with the sketch. Wick has something to say about the sound if you already know each other.
+
+**Return to Ivi.** Tell her what you heard. If she’s looking at your first four sketches, give her a moment and speak again. Try **R1** to see what Tor made of it. In **Outfits** choose the **Mosscloak**. On foot it quiets your approach even when you run. Look down behind the hares and fawns to see where they’ve been. Attacks, dodging and galloping still startle them.
+
+| Find the hollow again | The green cloak |
+|---|---|
+| ![The Blackroot chart after following the stag](shots/listener/groveChart.jpg) | ![Leaves at the throat of the Mosscloak](shots/listener/leafFront.jpg) |
+
 ## Ivi's field guide
 
 Open the **Grand Bestiary** with **Select → Right → Right → X**. That’s the **Skills** page. On a keyboard, start with **Tab**.

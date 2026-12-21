@@ -316,6 +316,13 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0xa0101, 23), # guardian before sight
               current[:92] + pack('<II', 0xa0101, 16 << 16), # windup without hound
               current[:92] + pack('<II', 0xa0101, 0),
+              current[:92] + pack('<II', 0xa0301, 0), # empty call
+              current[:92] + pack('<II', 0xa0301, 1), # note without tap
+              current[:92] + pack('<II', 0xa0301, 8), # sketch without animal
+              current[:92] + pack('<II', 0xa0301, 64 | 32), # voice before arrival
+              current[:92] + pack('<II', 0xa0301, 128), # gift before voice
+              current[:92] + pack('<II', 0xa0301, 15 | 5<<8), # crossed copper stop unaided
+              current[:92] + pack('<II', 0xa0301, 31 | 15<<8), # no such bend
               current[:92] + pack('<II', 0xa0201, 0), # empty wing
               current[:92] + pack('<II', 0xa0201, 4097), # daytime fan at night
               current[:92] + pack('<II', 0xa0202, 1), # darner away from water
@@ -486,6 +493,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xa0201,0x8001),
                       current[:92]+pack('<II',0xa0202,4095),
                       current[:92]+pack('<II',0xa0204,1),
+                      current[:92]+pack('<II',0xa0301,4096), # reserved listener bit
+                      current[:92]+pack('<II',0xa0302,1), # different legend
                       current[:92]+pack('<II',0x90001,6),
                       current[:92]+pack('<II',0x90001,1<<26),
                       current[:92]+pack('<II',0x90002,1<<15),

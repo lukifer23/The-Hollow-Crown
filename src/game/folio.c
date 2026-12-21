@@ -1,8 +1,9 @@
 #include "game.h"
 #include "folio.inc"
 
-const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country", "Patrol",
-                                          "Clockwork",   "Water",          "Small wings"};
+const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country",
+                                          "Patrol",      "Clockwork",      "Water",
+                                          "Small wings", "Legends"};
 _Static_assert((int)KINDS == (int)FIELD_PAGES && (int)LEAF_REED == (int)KINDS,
                "Preserve old sketch and lamp records");
 _Static_assert(PLATE_COUNT <= UINT16_MAX, "Reserve new bookmark space");
@@ -64,6 +65,8 @@ int research(const Save *p, int i) {
         return known(v != 0, v & ACTION_NOTED);
     }
     switch (i) {
+    case LEAF_LISTENER:
+        return known(p->listener & WHITE_SKETCH, p->listener & WINTER_WORD);
     case LEAF_REED:
         return known(adopted(p, HARE), adopted(p, HARE) && p->rabbitBond >= 2);
     case LEAF_CINDER:
@@ -139,7 +142,7 @@ bool validNotes(const Save *p) {
         if (place && !(range[k] & (1u << place)))
             return false;
     }
-    if (!validWings(p))
+    if (!validWings(p) || !validListener(p))
         return false;
     return !p->latestNote || research(p, (int)p->latestNote - 1) != NO_SIGN;
 }

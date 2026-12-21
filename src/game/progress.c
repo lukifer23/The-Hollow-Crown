@@ -136,7 +136,11 @@ const Landmark landmarks[] = {
     {0, TOLL_STAIR, "West Weighhouse",
      "Go down the steps below the scales. The bridge crosses the market canal."},
     {0, BARGE_STAIR, "Barge hatch",
-     "By the old barge. The hatch opens straight into the Underfair."}};
+     "By the old barge. The hatch opens straight into the Underfair."},
+    {0, BASS_ROOT, "Singing roots", "Broad and low, small and high. The moths know their song."},
+    {0, COPPER_BAND, "Copper band", "A split pipe carries a request for light and the answer."},
+    {0, BREAD_ROOT, "Listening hollow",
+     "Two deep grooves in the wood. Follow the split prints back to the singing roots."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;
@@ -155,6 +159,10 @@ bool visibleMark(const Save *p, int id) {
     // stays intact, with no parallel flags to get out of step on load.
     if (!landmarks[id].flag) {
         int who = landmarks[id].site;
+        if (who >= BASS_ROOT && who <= BREAD_ROOT)
+            return p->listener & (who == BASS_ROOT     ? DRUM_TAPPED
+                                  : who == COPPER_BAND ? BAND_READ
+                                                       : ROOT_FOUND);
         if (who == TOLL_STAIR)
             return (p->amber & SAW_FAIR) != 0;
         if (who == BARGE_STAIR)

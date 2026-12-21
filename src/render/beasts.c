@@ -352,7 +352,9 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
     Rig r;
     static const Color snow[] = {0xe1edf7,0x086476,0xfff1d5,0xffb441,0xe64762,
                                  0xb55a2c,0x19c2cb,0x262349,0xffffff};
-    paintRig(&r, post==WEDDING_POST ? snow : fur, COUNT(fur));
+    static const Color chalk[] = {0xd5e8ef, 0x105951, 0xffefd5, 0xf3ab37, 0x85efa7,
+                                  0x387584, 0xffb546, 0x20223b, 0xffffed};
+    paintRig(&r, post == LISTENING_STAG ? chalk : post == WEDDING_POST ? snow : fur, COUNT(fur));
     hartPose(r.pose, origin, angle, t, phase, speed, size, graze, grade, spring);
     bool fawn = post == WILD_HART;
     bool far = dist(eye.x - origin.x, eye.z - origin.z) > 26 * size;
@@ -373,13 +375,15 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
     }
     eyelids(r.pose, 1.945f, t, 0);
     drawModel(&r, far ? &hartFar : &sunhartModel);
-    drawModel(&r, fawn ? &reedAntlers : &courtAntlers);
+    drawModel(&r, post == LISTENING_STAG ? &listeningBough : fawn ? &reedAntlers : &courtAntlers);
+    if (post == LISTENING_STAG && dist(eye.x - origin.x, eye.z - origin.z) < 15)
+        roostOnTines(r.pose + SKULL, t, speed);
     if (post == HILL_BLANKET) {
         pigment(&r,RIDGE,0xdb4977);
         pigment(&r,SAFFRON,0xffcd66);
         drawModel(&r,&roseWool);
     }
-    if (post)
+    if (post && post != LISTENING_STAG)
         drawModel(&r, post==WEDDING_POST ? &bridalBells : &postBags);
     return r.pose[BODY];
 }

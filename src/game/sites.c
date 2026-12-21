@@ -30,6 +30,10 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [HOURWELL] = {"The Well of Hours", 12.5f, 14.75f, true},
                              [UNDERFAIR] = {"The Underfair", 14, 17, true}};
 const Site sites[SITES] = {
+    [BASS_ROOT] = {BLACKROOT, -24, 23.5f, 0xffce78, "Tap the low root", ""},
+    [TREBLE_ROOT] = {BLACKROOT, -19.8f, 23, 0xb6fff9, "Tap the high root", ""},
+    [COPPER_BAND] = {BLACKROOT, -15, 41, 0xffab67, "Read the copper band", ""},
+    [BREAD_ROOT] = {BLACKROOT, -20, 70, 0xffe297, "Listen to the hollow", ""},
     [HOBB] = {FIELD, -5.84f, -19.85f, 0xc36732, "Hobb  /  Carter", ""},
     [AMBER_WAGON] = {FIELD, -9.02f, -20.79f, 0xffbf60, "Look under the cart", ""},
     [HOOF_CHALK] = {FIELD, -37.3f, -49.6f, 0xffbf60, "A chalk beetle", ""},

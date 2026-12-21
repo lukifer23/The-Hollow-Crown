@@ -10,7 +10,8 @@ HartSpring hartSpring(const Game *g) {
                         g->gait.turn,
                         sinf(direction),
                         cosf(direction),
-                        &g->gait.tracks};
+                        &g->gait.tracks,
+                        NULL};
 }
 
 typedef struct {
@@ -161,6 +162,7 @@ void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed
     float lift = breath + travel * (load + gait.gallop * (stretch - load)) - .112f * s.land;
     float nod = -.107f * gait.gallop * travel * cosf(phase + .36f);
     float rock = -.029f * travel * tilt - .16f * s.turn;
+    float reach = s.rest ? s.rest->weight : 0;
     grade.x *= 1 - s.tuck;
     grade.z *= 1 - s.tuck;
     // The farther hoof needs extra reach to stay on a downhill
@@ -170,17 +172,33 @@ void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed
     rootJoint(&root, origin, angle, size);
     chest = root;
     chest.pos.y += lift * size;
-    rotateJoint(j + BODY, &chest, (V){0, 1.08f, 0}, nod - atanf(grade.z) - .238f * s.arc, 0,
-                rock + atanf(grade.x));
+    float bend = nod - atanf(grade.z) - .238f * s.arc;
+    rotateJoint(j + BODY, &chest, (V){0, 1.08f, 0}, bend, 0, (rock + atanf(grade.x)) * (1 - reach));
     // Nibble by lowering the whole neck, keeping the ruff and ears attached.
     float browse = clamp(graze, 0, 1) * (1 - gait.drive);
     float rhythm = sinf(t * 1.76f);
-    rotateJoint(j + NECK_RUFF, j + BODY, (V){0, 1.187f, .526f},
-                browse * 1.994f + rhythm * .043f - nod * .37f, .093f * s.turn, 0);
-    rotateJoint(j + SKULL, j + NECK_RUFF, (V){0, 1.732f, .81f},
-                .067f * rhythm + .122f * speed * sinf(phase * 2) - .311f * browse - .37f * nod,
-                .153f * sinf(t * 2.573f) * (1 - speed) + .337f * s.turn,
-                .052f * sinf(t * 1.5f) - .45f * rock);
+    V shoulder = {0, 1.187f, .526f}, poll = {0, 1.732f, .81f};
+    float neck = browse * 1.994f + rhythm * .043f - nod * .37f;
+    float head = .067f * rhythm + .122f * speed * sinf(phase * 2) - .311f * browse - .37f * nod;
+    if (reach > 0) {
+        // Two links in the animal's vertical plane, ending between the
+        // two short inner tines. Solve from the breathing shoulder each
+        // frame so that the antlers stay seated while the chest moves.
+        V delta = scaleV(addV(s.rest->at, scaleV(transform(j + BODY, shoulder), -1)), 1 / size);
+        float z = delta.x * sinf(angle) + delta.z * cosf(angle);
+        float y = delta.y;
+        float a = sqrtf(.545f * .545f + .284f * .284f);
+        float b = sqrtf(1.304f * 1.304f + .183f * .183f);
+        float arc = acosf(clamp((y * y + z * z - a * a - b * b) / (2 * a * b), -1, 1));
+        float slope = atan2f(z, y) - atan2f(b * sinf(arc), a + b * cosf(arc));
+        float stem = slope - atan2f(.284f, .545f);
+        neck += reach * (stem - bend - neck);
+        head += reach * (slope + arc - atan2f(.183f, 1.304f) - stem - head);
+    }
+    rotateJoint(j + NECK_RUFF, j + BODY, shoulder, neck, .093f * s.turn * (1 - reach), 0);
+    rotateJoint(j + SKULL, j + NECK_RUFF, poll, head,
+                (.153f * sinf(t * 2.573f) * (1 - speed) + .337f * s.turn) * (1 - reach),
+                (.052f * sinf(t * 1.5f) - .45f * rock) * (1 - reach));
     for (int i = 0; i < 2; i++) {
         int side = i ? 1 : -1;
         float flick = fmaxf(0, sinf(t * 3.189f + 3.1f * i) - .82f);

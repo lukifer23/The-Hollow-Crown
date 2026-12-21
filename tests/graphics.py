@@ -551,6 +551,19 @@ assert len({insects[name].crop(wings).tobytes() for name in ("twoEyes","fourOars
 assert insects["rootWhisper"].crop(wings).tobytes()==insects["threeNotes"].crop(wings).tobytes()
 print("PASS orchard eyespots, river needles, moth lights and all three research plates")
 
+# Catch a trunk hiding the stag at the tight bend, as well as lost antlers
+# or an empty page after switching between illustration and notes.
+stag=capture(("antlerLight","underBough","whitePage","antlerNote","leafBack","groveChart"),
+             width=480,route="build/listener.txt",index="build/listener-points.txt",verify=True)
+for key,coat,tines in (("antlerLight",3500,2500),("underBough",525,450)):
+    view=(30,103,610,380)
+    assert pixels_in(stag[key],view,lambda r,g,b:r>177 and g>206 and b>215)>coat,key
+    assert pixels_in(stag[key],view,lambda r,g,b:r>189 and r>g*1.13 and g>b*1.7)>tines,key
+assert pixels_in(stag["leafBack"],(32,93,262,306),lambda r,g,b:g>r*1.4 and g>b*1.07 and g>70)>3800
+assert stag["whitePage"].crop(wings).tobytes()==stag["antlerNote"].crop(wings).tobytes()
+assert pixels_in(stag["leafBack"],(294,258,572,287),amber)>480
+print("PASS white coat and copper tines on both approaches, stag plate, Mosscloak lining")
+
 # A change of view should not require a second upload of the same plate.
 def book_metrics(stream):
     changes=0
@@ -649,7 +662,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -684,7 +697,9 @@ for name in ("goldMantle","wingStitch"):
     # The cloth uses dark peacock enamel. Check the body separately from the fine brass trim.
     assert pixels_in(vesper[name],(40,125,244,369),lambda r,g,b:b>88 and g>88 and r<52 and abs(g-b)<44)>2400, name
     assert pixels_in(vesper[name],(73,158,214,308),amber)>680, name
-    assert pixels_in(vesper[name],(294,258,572,287),amber)>180
+    # The seventh outfit scrolls up one row when the eighth comes into view.
+    assert pixels_in(vesper[name],(294,231,572,260),amber)>480,name
+    assert pixels_in(vesper[name],(294,258,572,287),amber)<180,name
     assert pixels_in(vesper[name],(283,329,618,396),cream)>980
 print("PASS Vesper at all three clasps, ray, bells, and both faces of the seventh outfit")
 sky = capture(("skyPrint","satchelPrint","pocketChart","chartLines","firstSky","mouthOfFire",
@@ -1045,6 +1060,7 @@ done_row("allThirty",4)
 done_row("allThirtyOne",5)
 done_row("allThirtyTwo",5)
 done_row("allThirtyThree",5)
+done_row("allThirtyFour",5)
 # The very last order and its confirmation used to compete with the
 # hint line. Require the selected stop, prices, a real gift and its owner.
 assert pixels_in(case["glowFromIris"],(270,128,397,260),amber)>650

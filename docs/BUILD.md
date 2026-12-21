@@ -57,6 +57,9 @@ python3 tools/tour.py --route merchant --out build/partners emptyBooks firstRun 
 python3 tools/tour.py --route basket --out build/beetle bedNotice lenNest sweetDreams
 ROUTE=merchant ./build.sh capture
 ROUTE=merchant WIDTHS=480 ./build.sh benchmark
+python3 tools/tour.py --route listener --out build/hollow antlerLight underBough oneWinter groveChart whitePage leafBack mudTrail
+ROUTE=listener WIDTHS=480 ./build.sh benchmark
+ROUTE=listener bash tools/record.sh
 # The 33-story route takes the armed Vault path, returns home and backs all five lines.
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights

@@ -84,6 +84,16 @@ void showWildlife(const Game *g) {
                 taper(u + .567f * j, y + 1.458f, v, .105f, .092f, .362f, 6, 0x22bbc1);
             }
         }
+        if (g->p.outfit == MOSSCLOAK && d < 15 && !g->wild.progress && !g->wild.glass) {
+            Point end = a->at;
+            for (int i = 0; i < a->trackCount; ++i) {
+                Point at = a->prints[i];
+                if (inView(at.x, at.z, .35f) && (i || dist(x - at.x, z - at.z) > .2f))
+                    hoofMark(area, at, atan2f(end.x - at.x, end.z - at.z), .151f * h->size,
+                             shade(0xfff28d, 1 - .143f * i), h->kind == MEADOW_HARE ? 3 : 2);
+                end = at;
+            }
+        }
         if (d > 23 || d < .81f || !inView(x, z, 1.56f))
             continue;
         float r = kinds[h->kind].radius;
@@ -242,6 +252,19 @@ void guidePanel(Game *g) {
     }
 }
 void sketchView(const Game *g) {
+    if (g->stag.glass) {
+        Point a = g->stag.at;
+        float x = a.x - g->p.x, z = a.z - g->p.z, d = dist(x, z);
+        // The tips of the boughs rise a metre above Rowan's saddle rack.
+        float focus = surface(BLACKROOT, a.x, a.z) + 1.87f, r = fminf(5.49f, d);
+        eye.x = a.x - x * r / d;
+        eye.z = a.z - z * r / d;
+        eye.y = fmaxf(focus + .11f, surface(BLACKROOT, eye.x, eye.z) + .85f);
+        yaw = atan2f(x, z);
+        pitch = atan2f(eye.y - focus, r);
+        lensScale = r / 5.52f;
+        return;
+    }
     if (g->wild.glass) {
         const Bloom *b = nectarBeds + g->wild.glass - 1;
         float dx = b->at.x - g->p.x, dz = b->at.z - g->p.z;
@@ -284,6 +307,17 @@ void sketchView(const Game *g) {
     pitch = atan2f(eye.y - focus, r);
 }
 void sketchMeter(const Game *g) {
+    if (g->stag.glass) {
+        bool ink = g->p.listener & WHITE_SKETCH;
+        rect(110, 408, 420, 54, INK, 214);
+        label(-320, 414, 0, CREAM, "%s",
+              !ink                           ? "White stag   /   Drawing"
+              : stagBend(&g->p) == LAST_STOP ? "White stag   /   Listening"
+                                             : "White stag   /   Release L1 to follow");
+        rect(189, 446, 262, 5, 0x536075, 255);
+        rect(189, 446, ink ? 262 : 262 * g->stag.still / STAG_WATCH, 5, TEAL, 255);
+        return;
+    }
     if (g->wild.glass) {
         const Bloom *b = nectarBeds + g->wild.glass - 1;
         int k = insectAt(b, localMinute(&g->p));
@@ -302,6 +336,23 @@ void sketchMeter(const Game *g) {
         }
         return;
     }
+    if (g->stag.active && g->opt.guide && !(g->p.listener & WHITE_SKETCH) && !g->wild.progress &&
+        !g->notice && !g->attack && !g->fight.conflict) {
+        float dx = g->stag.at.x - g->p.x, dz = g->stag.at.z - g->p.z;
+        float d = dist(dx, dz);
+        bool close = d < 2.45f;
+        if (close || (d < 12 && dx * sinf(g->p.yaw) + dz * cosf(g->p.yaw) > .817f * d &&
+                      clear(BLACKROOT, g->p.x, g->p.z, g->stag.at.x, g->stag.at.z))) {
+            rect(127, 282, 386, 36, INK, 211);
+            label(-320, 288, 0, CREAM, "%s",
+                  close           ? "Take two steps back"
+                  : g->p.riding   ? "Dismount to sketch"
+                  : g->stag.alert ? "Wait for his ears to drop"
+                                  : "Stand still and hold L1 / F");
+            return;
+        }
+    }
+
     int n = g->wild.subject;
     if (n < 0 || !outside(g->p.area))
         return;

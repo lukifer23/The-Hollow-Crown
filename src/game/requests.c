@@ -122,6 +122,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_LISTENER)
+        return listenerChapter(p);
     if (quest == Q_BASKET)
         return basketChapter(p);
     if (quest == Q_AMBER)
@@ -236,6 +238,10 @@ const Task *localTask(const Game *g, int quest) {
     }
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
+    if (quest == Q_LISTENER) {
+        int home = p->listener & WINTER_WORD ? FIELD : BLACKROOT;
+        return p->area == home ? &c->task : roadTo(p->area, home);
+    }
     if (quest == Q_WINGS)
         return p->area == FIELD ? herdTask(g) : roadTo(p->area, FIELD);
     if (quest == Q_POTS || quest == Q_TERN || quest == Q_CABLE || quest == Q_TABLE ||

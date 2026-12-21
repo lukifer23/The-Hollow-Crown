@@ -59,7 +59,12 @@ enum {
     SAW_RULE,
     BARGE_FIRST,
     STAIR_FIRST,
-    WAGON_TEAMS
+    WAGON_TEAMS,
+    WATCHED_WINGS,
+    STAG_SEEN,
+    BAKERS_WORD,
+    CHILDREN_HEARD,
+    TWO_PAUSES
 };
 typedef struct {
     int key, evidence, required[2];
@@ -138,6 +143,17 @@ static bool available(const Save *p, const Topic *t) {
         return p->dispatch & FIRST_BARGE;
     case STAIR_FIRST:
         return p->dispatch & FIRST_WEIGHHOUSE;
+    case WATCHED_WINGS:
+        return sketched(p, WIND_FAWN) || p->wings[FAN] || p->wings[DARNER] || p->wings[HUSH_MOTH] ||
+               hasLead(p, Q_LISTENER) || p->listener;
+    case STAG_SEEN:
+        return p->listener & WHITE_SKETCH;
+    case BAKERS_WORD:
+        return p->listener & WINTER_WORD;
+    case CHILDREN_HEARD:
+        return p->listener & MOSS_GIFT;
+    case TWO_PAUSES:
+        return (p->listener & WINTER_WORD) && (p->keeper & HEARD_BOTH);
     case WAGON_TEAMS:
         return p->partnership >= 4;
     case ANYTIME:
@@ -264,6 +280,9 @@ bool rescuedBirds(const Save *p) {
 bool metWriter(const Save *p) {
     return told(p, TOPIC_BESS_POST);
 }
+bool listenerKnown(const Save *p) {
+    return p->listener || told(p, TOPIC_IVI_DRUMS);
+}
 bool tableKnown(const Save *p) {
     return told(p, TOPIC_MARN_HANDLE) || told(p, TOPIC_PIP_NOTE);
 }
@@ -380,6 +399,8 @@ void converse(Game *g, unsigned h) {
     if (first) {
         bool prior = tableKnown(p);
         p->conversations[t->key / 32 - 1] |= 1u << (t->key % 32);
+        if (t->key == TOPIC_IVI_DRUMS)
+            leadQuest(g, Q_LISTENER);
         if (t->key == TOPIC_IRIS_BED)
             leadQuest(g, Q_BASKET);
         if (!prior && tableKnown(p))
@@ -389,7 +410,12 @@ void converse(Game *g, unsigned h) {
         if (t->key == TOPIC_KIT_RUN || t->key == TOPIC_BESS_WINGS)
             askForLight(g);
     }
-    if (t->key == TOPIC_TALLA_ECHO && metWriter(p)) {
+    if (t->key == TOPIC_IVI_DRUMS && (p->listener & WHITE_SKETCH)) {
+        line = p->listener & MOSS_GIFT ? "Now the children are tapping it on their plates. Tor's "
+                                         "got his spoon ready before the soup is out."
+                                       : "Your sketch! Those little leaves caught in the tines. "
+                                         "Could you hear them when the stag turned his head?";
+    } else if (t->key == TOPIC_TALLA_ECHO && metWriter(p)) {
         line = first ? "Alive? Good. A hammer on that rim would go right through your teeth. Let's "
                        "keep the name out of the books a little longer."
                      : "I'm glad you found each other. No names. Somebody went to a lot of trouble "

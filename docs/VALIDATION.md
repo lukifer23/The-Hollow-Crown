@@ -1887,3 +1887,22 @@ The host suite passed with 1,035 PASS records including both sanitizer and ordin
 `nectar` approaches the wagon, silver reeds and ferns on foot from a fresh profile. The controller route reads three illustrated notes, changes landscapes twice, reloads twice and finishes at zero coins and experience. Reviewed the uncut 1,877 frame Linux recording and the three close views and book pages at 640×480. The full Linux test command emitted 1,044 PASS lines including sanitizer runs, day and night approaches to all hundred homes, interruption, visitor exchange and migration checks.
 
 On the [same ten desktop traces](../benchmarks/desktop/0.71-wings.txt) `tools/census.py --wings` counts insect centers inside the camera frame separately from large animals. At least one projected into 35.76% of 93,348 outdoor play frames. Peak seven framed, eight submitted. Plants and visitors together cost 30.1 triangles on average, 231 at peak. Projection does not test occlusion. Physical checks for this change are pending.
+
+### An Ear to the Ground
+
+* From a new title screen `listener` visits Ivi, follows the moths through Blackroot, tries an incorrect note and interrupts the sketch. It reloads between taps, on the hillside and at the hollow. The traveler leaves in a Mosscloak and finds hare tracks, with 38 XP, no coins, no weapon and no main-story flag. The 9,148 input ticks include reading and camera stops. This measures a route, not human playtime.
+* `odyssey` makes a second trip past Wick on foot and asks Ivi about the two voices in the Well. Story 34 ends with 1,807 XP and 44 coins. Earlier milestones, both banks, appearance, letters, the company and its remaining credit stay under test. Both routes passed on ARM under QEMU.
+* 62 of the 4,096 possible low-bit snapshots are reachable. Test each independently, including no record and clues in either order. Reject the rest. Protect unknown high bits. Fault injection interrupts the call, sketch, band, walk, word and gift on temporary storage. Check the adjacent profile on each retry.
+* An elder tree filled the camera on the inside turn. Refitting the skirt, moving the lens and checking both coat and antler colors in the output caught the loss of the subject. The contact pass fits the neck and skull to separate brass ferrules. The two tips stayed within 0.00002 m in the 600-frame rig sweep at each stop. Also check that he raises his head before turning uphill.
+
+| Earlier bend | Same trail after the camera work |
+|---|---|
+| ![The trunk obscures the trail](shots/listener/firstBend.jpg) | ![Traveler and stag both in view](shots/listener/underBough.jpg) |
+
+| Moths landing in his antlers | Lifting away from the copper | The last two grooves |
+|---|---|---|
+| ![In close view](shots/listener/antlerLight.jpg) | ![The tips clear the pipe](shots/listener/leaveCopper.jpg) | ![Antlers against the wood](shots/listener/lastStand.jpg) |
+
+The final Linux test ran normal gameplay and ASan/UBSan, 1,057 PASS lines in all. The [480×360 desktop replay](../benchmarks/desktop/0.71-listener-480.csv.gz) had 4,296 play frames at 0.154 / 0.305 / 0.356 / 1.034 ms median / p95 / p99 / maximum. Peak 56,576 triangles, 58 calls, 13,730 actor triangles, 174,840 KiB process RSS and 0.194 ms per save. This is the development GPU with presentation unpaced. The Linux recording with audio runs 6,614 frames at 30 Hz with reading time added. Review the turn at the copper in motion around 1:20. The movement commands are from the production controller replay.
+
+All 66 Linux controller replays passed, 468,641 rendered frames. The two amended journeys ran for 4,574 and 113,938 frames. Visibility matched full geometry in 245 comparisons across 18 routes. The staged ARM executable’s SHA-256 starts with `0b79563d61f8`. The output-surface proof on the original A23 passed 28 plates, 8 silhouettes, 8 pencil studies, 20 prints, both Fox pictures with the key and all four lamp patterns.

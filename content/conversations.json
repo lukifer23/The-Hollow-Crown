@@ -393,6 +393,33 @@
           "after": [],
           "reply": "When I go out on a call, the children can see I'm with them even if the bed on the other side of the room is empty.",
           "again": "First thing in the morning, Tor goes round counting the lamps. Then he counts the children. He lets me know if I've missed one."
+        },
+        {
+          "slot": 5,
+          "key": "IVI_DRUMS",
+          "when": "WATCHED_WINGS",
+          "after": [],
+          "ask": "What left the biggest track you saw?",
+          "reply": "Two deep cups in the mud north of Wick's lamps. A moth tapped low, high, high. I tried it on a stump. Wrong stump, I think.",
+          "again": "Look for two roots worn smooth by hooves. The broad one sings low. Try the little one twice after that."
+        },
+        {
+          "slot": 6,
+          "key": "IVI_SPRING",
+          "when": "CHILDREN_HEARD",
+          "after": [],
+          "ask": "Did Tor remember the words?",
+          "reply": "All but one. Spring. He's seen frost and flowers in the same hour. I told him it's when your boots stop fitting.",
+          "again": "He tried on both boots after breakfast, just in case."
+        },
+        {
+          "slot": 7,
+          "key": "IVI_WITNESS",
+          "when": "TWO_PAUSES",
+          "after": [],
+          "ask": "I heard two voices under the Watch.",
+          "reply": "An order and a reply? When I take a pulse I listen for the gap. A heart that never pauses can't fill up again.",
+          "again": "It's the same with asking. Leave a little room for the other person."
         }
       ]
     },
@@ -939,6 +966,24 @@
           "ask": "Rime is flying again.",
           "reply": "Then I'd better light the high windows first. I left them till last once. Found a dragon in the pantry, apologising to a bag of flour.",
           "again": "High windows first. I wrote it on my ladder. If you ever meet a dragon with flour on its nose, keep it to yourself."
+        },
+        {
+          "slot": 4,
+          "key": "WICK_TINES",
+          "when": "STAG_SEEN",
+          "after": [],
+          "ask": "Ever met a stag that listens?",
+          "reply": "When I light the ovens he puts his antlers on the wall. My first year I gave him a bun. He listened to that too.",
+          "again": "He likes copper. Look where the trees have grown right over the old pipe."
+        },
+        {
+          "slot": 5,
+          "key": "WICK_BAKER",
+          "when": "BAKERS_WORD",
+          "after": [],
+          "ask": "Who wanted to be asked in spring?",
+          "reply": "I know that oven door! It squeaks twice. We've baked there for as long as anyone can remember. Lots of hands on one door.",
+          "again": "Names don't stick as well as voices. I could tell you what that person had for breakfast before I could tell you a name."
         }
       ]
     },

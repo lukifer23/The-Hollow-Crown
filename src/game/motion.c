@@ -242,6 +242,13 @@ void updateCamera(Game *g, bool snap) {
         float facing = clamp((x * s + z * c) / fmaxf(1, d), 0, 1);
         lift = fmaxf(lift, 1.56f * clamp((17 - d) * .097f, 0, 1) * facing);
     }
+    // Sight over the shoulder while following the antlers, with no
+    // turn assist. A player facing away keeps the ordinary view.
+    if (!g->opt.steady && p->area == BLACKROOT && g->stag.active) {
+        float x = g->stag.at.x - p->x, z = g->stag.at.z - p->z;
+        float range = dist(x, z), ahead = clamp((x * s + z * c) / fmaxf(.1f, range), 0, 1);
+        rise = fmaxf(rise, .68f * ahead * clamp((14 - range) * .14f, 0, 1));
+    }
     // Keep the eclipse and both wingtips above the near shoulder.
     if (p->area == MERIDIAN && !g->opt.steady) {
         const Enemy *e = g->enemy + VESPER;

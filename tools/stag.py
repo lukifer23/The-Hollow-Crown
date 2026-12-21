@@ -243,3 +243,89 @@ def highland():
             m.stem(f"HOOF{i+k*2}","ONYX",(x,.203,z),(x,0,z+.045),.067,.112,4,"t")
     m.stem("TENDRIL0","BELLY",(0,1.204,-.765),(0,.796,-1.215),.164,.041,5,"t")
     return m
+
+
+def listening():
+    # The copper fork carries growing leaves and a pair of pale catkins.
+    # Bind every twig to the skull, including the two inset eye stripes.
+    m = Mesh("listeningBough")
+    for j in (-1, 1):
+        a = (0.143 * j, 2.057, 0.883)
+        b = (0.251 * j, 2.406, 0.83)
+        c = (0.592 * j, 2.563, 0.711)
+        d = (0.737 * j, 2.81, 0.575)
+        e = (0.729 * j, 2.979, 0.531)
+        f = (0.31 * j, 2.818, 0.937)
+        g = (0.495 * j, 3.101, 0.853)
+        k = (0.92 * j, 2.621, 0.632)
+        for start, end, r, s in [
+            (a, b, 0.081, 0.066),
+            (b, c, 0.072, 0.054),
+            (c, d, 0.057, 0.039),
+            (d, e, 0.042, 0.012),
+            (b, f, 0.054, 0.036),
+            (f, g, 0.038, 0.011),
+            (c, k, 0.047, 0.027),
+            (k, (1.114 * j, 2.89, 0.502), 0.032, 0.003),
+            (f, (0.176 * j, 3.036, 0.993), 0.033, 0.002),
+            (b, (0.487 * j, 2.695, 1.027), 0.045, 0.003),
+            (k, (0.915 * j, 2.816, 0.536), 0.03, 0.002),
+        ]:
+            m.stem("SKULL", "CREST", start, end, r, s, 5)
+        for x, y, z in (g, e, k, d):
+            sign = 1 if y > 2.75 else -1
+            for i in range(2):
+                p = (x, y, z)
+                q = (x + j * (0.142 + 0.041 * i), y + (0.071 + 0.137 * i) * sign, z + 0.023)
+                v = (x + 0.085 * j, y + 0.119 * i * sign, z + 0.068)
+                w = (x + 0.041 * j, y + (0.089 + 0.053 * i) * sign, z - 0.067)
+                m.poly("SKULL", "SAFFRON" if i else "RIDGE", p, v, q, w, light=15)
+        for i in range(3):
+            m.stem(
+                "SKULL",
+                "GLINT" if i == 2 else "AMBER",
+                (0.722 * j, 2.594 - 0.066 * i, 0.69),
+                (0.735 * j, 2.528 - 0.066 * i, 0.702),
+                0.037,
+                0.021,
+                5,
+            )
+        m.poly(
+            "SKULL",
+            "RIDGE",
+            (0.07 * j, 1.968, 1.236),
+            (0.206 * j, 1.862, 1.17),
+            (0.241 * j, 1.961, 1.067),
+            (0.126 * j, 2.026, 1.157),
+            light=10,
+        )
+        m.poly(
+            "SKULL",
+            "GLINT",
+            (0.119 * j, 1.951, 1.22),
+            (0.128 * j, 1.948, 1.22),
+            (0.126 * j, 1.934, 1.227),
+            light=13,
+        )
+        m.poly(
+            "SKULL",
+            "CREST",
+            (0, 2.17, 0.991),
+            (0.078 * j, 2.099, 1.137),
+            (0, 2.022, 1.193),
+            light=13,
+        )
+        for n in range(5):
+            z = 0.511 + n * 0.08
+            y = 1.354 - 0.024 * n
+            x = 0.29 - 0.024 * n
+            m.poly(
+                "NECK_RUFF",
+                "BELLY" if n % 2 else "GLINT",
+                (j * x, y + 0.094, z),
+                (j * (x + 0.061), y + 0.049, z + 0.041),
+                (j * (x + 0.076), y - 0.208, z - 0.059),
+                (j * (x - 0.04), y - 0.015, z - 0.067),
+                light=10 + n,
+            )
+    return m

@@ -208,6 +208,8 @@ void showSignal(const Game *g);
 void showWildlife(const Game *g);
 bool faunaFramed(float x, float y, float z);
 void showWings(const Game *g);
+void listeningWood(const Game *g);
+void hoofMark(int area, Point at, float angle, float width, Color ink, int toes);
 void keepsakePortrait(const Game *g);
 void keepsakePanel(const Game *g);
 void goldenBand(const Save *p, V at, float size, float spin, bool detailed);

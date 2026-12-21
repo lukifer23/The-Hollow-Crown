@@ -126,6 +126,7 @@ enum {
     Q_VESPER = 30,
     Q_AMBER = 31,
     Q_BASKET = 32,
+    Q_LISTENER = 33,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -178,7 +179,8 @@ enum {
     GUEST_CALL,
     GLASS_CALL,
     WOOD_LOW,
-    WOOD_HIGH
+    WOOD_HIGH,
+    OVEN_DOOR
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -447,6 +449,10 @@ enum {
     IRIS_WAIN,
     PENNY,
     TOLL_RULE,
+    BASS_ROOT,
+    TREBLE_ROOT,
+    COPPER_BAND,
+    BREAD_ROOT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -539,6 +545,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "tales.h"
 #include "wildlife.h"
 #include "folio.h"
+#include "listener.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -683,6 +690,7 @@ typedef struct {
     int reveal;
     float paddle, current;
     Wildlife wild;
+    Listener stag;
     int folioView;
     uint8_t leafStage[PLATE_COUNT];
     int whistle, lapTicks;
@@ -754,6 +762,10 @@ void indexBook(Game *g, bool opening);
 void sighting(Game *g, int n, bool sketch);
 void observePatrol(Game *g);
 void studyWings(Game *g, Cmd c);
+void placeListener(Game *g);
+void listenForStag(Game *g, Cmd c);
+const char *listenRoot(Game *g, int site);
+const char *tellIvi(Game *g);
 bool validWings(const Save *p);
 bool turnLeaf(Game *g, unsigned hit);
 

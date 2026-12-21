@@ -314,6 +314,50 @@ int main(int argc, char **argv) {
     }
     puts("PASS interrupted stake, credit, collection, shipment and discounted purchase with "
          "directory retry");
+    // Faults at each kind of persistence boundary, including the gift.
+    Save trail = {.hp = 100, .x = -24, .z = 23, .area = BLACKROOT};
+    Save neighbor;
+    assert(load(1, &neighbor) > 0 && !neighbor.listener && neighbor.latestNote == g.p.latestNote);
+    assert(writeSave(2, &trail));
+    unsigned follow = DRUM_TAPPED | CALL_PREFIX | WHITE_SKETCH;
+    unsigned summit = follow | BAND_READ | (LAST_STOP << WALK_SHIFT);
+    unsigned milestones[] = {DRUM_TAPPED | 1,
+                             DRUM_TAPPED | 2,
+                             DRUM_TAPPED | 3,
+                             follow,
+                             follow | (BAND_STOP << WALK_SHIFT),
+                             summit,
+                             summit | ROOT_FOUND | WINTER_WORD,
+                             summit | ROOT_FOUND | WINTER_WORD | MOSS_GIFT};
+    for (int k = 0; k < COUNT(milestones); k++) {
+        Save before = trail;
+        trail.listener = milestones[k];
+        trail.tracked = Q_LISTENER;
+        if (trail.listener & WHITE_SKETCH)
+            trail.latestNote = LEAF_LISTENER + 1;
+        if (trail.listener & MOSS_GIFT) {
+            trail.outfit = MOSSCLOAK;
+            trail.xp = 38;
+        }
+        assert(valid(&trail));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &trail) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.listener == before.listener && disk.xp == before.xp &&
+                   disk.latestNote == before.latestNote && disk.outfit == before.outfit);
+        }
+        failure = DIRECTORY_SYNC;
+        assert(!writeSave(2, &trail) && lastWriteIssue() == CARD_IO);
+        failure = OK;
+        assert(writeSave(2, &trail) && load(2, &disk) > 0 && disk.listener == trail.listener &&
+               disk.xp == trail.xp && disk.latestNote == trail.latestNote &&
+               disk.outfit == trail.outfit);
+        assert(load(1, &disk) > 0 && !disk.listener && disk.latestNote == neighbor.latestNote &&
+               disk.gold == 1 && disk.outfit == neighbor.outfit && disk.xp == neighbor.xp);
+    }
+    puts("PASS low, high, call, drawing, band, voice and Mosscloak through failed writes and "
+         "retries");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

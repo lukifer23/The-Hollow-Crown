@@ -465,6 +465,7 @@ static void unit(void) {
     amberChecks();
     companyChecks();
     leafChecks();
+    listenerChecks();
     hushChecks();
     friendsChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
@@ -508,6 +509,8 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strcmp(argv[2], "leaves"))
         leavesWalk();
+    else if (!strcmp(argv[2], "listener"))
+        listenerWalk(false);
     else if (!strcmp(argv[2], "nectar"))
         nectarWalk();
     else if (!strcmp(argv[2], "wild"))

@@ -165,7 +165,8 @@ void amberWalk(bool returning) {
     press(SELECT);
     press(SPRINT);
     assert(g.page == CONTENTS && g.index.leads);
-    press(UP);
+    for (int n = 0; n < g.index.count && g.index.ids[g.index.cursor] != Q_AMBER; n++)
+        press(UP);
     assert(g.index.ids[g.index.cursor] == Q_AMBER);
     if (!returning)
         mark("amberLead");

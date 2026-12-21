@@ -27,7 +27,7 @@ const char *questTitle(int i) {
         [Q_SHADOW] = "The Right to Refuse",      [Q_TOR] = "Tor's Window",
         [Q_VESPER] = "The Hour They Kept",       [Q_ORBITS] = "A Sky to Share",
         [Q_CART] = "Wake Me at the Barley",      [Q_AMBER] = "The Amber Caravan",
-        [Q_BASKET] = "A Bed for Six Feet"};
+        [Q_BASKET] = "A Bed for Six Feet",       [Q_LISTENER] = "An Ear to the Ground"};
     return titles[i];
 }
 
@@ -183,6 +183,8 @@ const char *hintFor(const Game *g, int quest) {
         return classHint(p,quest);
     if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))
         return worksHint(p,quest);
+    if (quest == Q_LISTENER && p->area == (p->listener & WINTER_WORD ? FIELD : BLACKROOT))
+        return listenerChapter(p)->hint;
     if (quest == Q_WINGS && p->area == FIELD)
         return herdHint(g);
     if ((quest == Q_TERN || quest == Q_CABLE || quest == Q_POTS || quest == Q_TOR ||
@@ -510,6 +512,12 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         const Waymark *m=waymarks+(id==ROAD_TARGET ? roadLead(p) : -g->pin-1);
         *to=(Point){m->x,m->z};
         if(crossing) guideCrossing(p,to);
+        return true;
+    }
+    if (id == STAG_TARGET) {
+        if (p->area != BLACKROOT || !stagCalled(p))
+            return false;
+        *to = g->stag.active ? g->stag.at : whiteTrail[stagBend(p)];
         return true;
     }
     if (id == PETAL_TARGET) {

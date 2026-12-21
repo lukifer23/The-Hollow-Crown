@@ -16,7 +16,10 @@ const Outfit outfits[] = {
      "Stitch five stories with Pip."},
     {SUN_HERON, Q_VESPER, "Heron Mantle",
      "Perfect guards restore 8 health and dazzle nearby foes. Works outside practice.",
-     "Free the bird beneath the Watch."}};
+     "Free the bird beneath the Watch."},
+    {MOSSCLOAK, Q_LISTENER, "Mosscloak",
+     "Wild animals hardly hear your feet. Watch for the little tracks they leave behind.",
+     "Follow the split prints in Blackroot."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)

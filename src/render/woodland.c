@@ -98,13 +98,16 @@ static void elder(const GreatTree *e, int index) {
     }
     for (int j = 0; j < 8; j++) {
         float a = (j + .5f) * PI / 4;
-        V foot = about(base, r * 1.42f, a, -.61f);
-        V knee = about(base, r * .951f, a + .14f, 1.372f);
+        // Shallow root skirts follow the slope. Draw the knee within
+        // the old collar so people rounding the tree stay in view.
+        V foot = about(base, r + 1.29f, a, 0);
+        foot.y = countryGround(BLACKROOT, foot.x, foot.z) - .37f;
+        V knee = about(base, r - .389f, a + .14f, 1.213f);
         V shoulder = about(base, r * .81f, a + .21f, 5.18f);
         if (e->door < 0 || (fabsf(cosf(a)) < .879f)) {
-            limb(foot, knee, .91f, .774f, 5, BARK);
-            limb(knee, shoulder, .774f, .384f, 5, BURL);
-            limb(about(knee, .719f, a, 0), about(shoulder, .41f, a, .08f), .072f, .015f, 3,
+            limb(foot, knee, .5f, .569f, 5, BARK);
+            limb(knee, shoulder, .569f, .384f, 5, BURL);
+            limb(about(knee, .548f, a, 0), about(shoulder, .41f, a, .08f), .072f, .015f, 3,
                  0x9b6652);
         }
         float h = old ? 23 : 12;

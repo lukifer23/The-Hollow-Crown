@@ -353,8 +353,80 @@ def heron(m, near):
     crest(m,"RIBS",(0,1.165,.301),.047,front=True,stone="POLISH")
 
 
+def moss(m, near):
+    # Split, rounded hems. The wrist wraps echo the bands around the pipe.
+    cloak(m, 0.36, 0.41, lambda u: 0.19 * u**3, "LINING", split=0.023)
+    crest(m, "RIBS", (0, 1.224, 0.237), 0.075, True, "FIRE")
+    for s, k in ((-1, "L"), (1, "R")):
+        m.profile(
+            "ARM_" + k,
+            ["FABRIC", "PIPING", "FABRIC"],
+            8 if near else 5,
+            (1.05, 0.14, 0.129, s * 0.284),
+            (1.22, 0.156, 0.142, s * 0.286),
+            (1.302, 0.087, 0.083, s * 0.263),
+            caps="t",
+        )
+        m.profile(
+            "ELBOW_" + k,
+            ["LINING", "BRASS", "PIPING"],
+            7 if near else 5,
+            (0.7, 0.122, 0.12, s * 0.285, 0.066),
+            (0.758, 0.12, 0.124, s * 0.285, 0.063),
+            (0.843, 0.126, 0.128, s * 0.285, 0.049),
+        )
+        for j in range(5 if near else 3):
+            t = j / (4 if near else 2)
+            plume(
+                m,
+                "ARM_" + k,
+                (s * (0.199 + 0.155 * t), 1.275, 0.138),
+                (s * (0.282 + 0.169 * t), 1.008 + 0.119 * t, 0.093),
+                0.068,
+                "PIPING" if j % 2 else "METAL",
+                "LINING",
+            )
+        for j in range(6 if near else 4):
+            u = j / (5 if near else 3)
+            plume(
+                m,
+                "CAPE",
+                (s * (0.034 + 0.175 * u), 1.219 + 0.095 * u, -0.304),
+                (s * (0.075 + 0.352 * u), 1.007 + 0.158 * u, -0.389 + 0.117 * u),
+                0.056 if near else 0.071,
+                "PIPING" if j % 2 else "METAL",
+                "LINING",
+            )
+        for j in range(4 if near else 3):
+            u = j / (3 if near else 2)
+            plume(
+                m,
+                "HEM_" + k,
+                (s * (0.052 + 0.143 * u), 0.741 + 0.054 * u, -0.436 + 0.062 * u),
+                (s * (0.054 + 0.317 * u), 0.353 + 0.142 * u * u, -0.52 + 0.047 * u * u),
+                0.069,
+                "METAL" if j % 2 else "PIPING",
+                "LINING",
+            )
+        # The listening tree embroidered on the back.
+        a = (0, 0.788, -0.426)
+        b = (0.089 * s, 0.936, -0.401)
+        c = (0.188 * s, 0.955, -0.387)
+        d = (0.249 * s, 1.075, -0.361)
+        for u, v in (
+            (a, b),
+            (b, c),
+            (c, d),
+            (b, (s * 0.087, 1.14, -0.369)),
+            (c, (s * 0.179, 1.043, -0.39)),
+        ):
+            m.stem("CAPE", "GILT", u, v, 0.012, 0.009, 4)
+        diamond(m, "CAPE", (0.081 * s, 0.838, -0.451), 0.023, 0.037, "IVORY")
+    crest(m, "CAPE", (0, 1.01, -0.431), 0.049, stone="FIRE")
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron):
+    for designer in (guard,post,glass,snow,quilt,heron,moss):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

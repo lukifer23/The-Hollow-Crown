@@ -84,7 +84,19 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ### The Grand Bestiary
 
-**Wild trails in development.** Try the walk down from the Ridge through Willowwood. The locket owl on the blue rail is small enough to shelter behind its own tail. The sketch camera now fits its subject, right down to the feet. The [first wildlife pass](docs/VALIDATION.md#following-ivis-trails) brings hares to Blackroot and families of ibex to the high pass.
+**0.71 · [An Ear to the Ground](docs/TRAVELERS_GUIDE.md#an-ear-to-the-ground).** A cloven hoof has left a print big enough to hold a child's breakfast. Who made it? Ask Ivi about tracks, read her scrap on the bell board, or follow a sound in Blackroot. Try tapping the roots. You can follow this story on your first morning.
+
+| A visitor through the trees | The corner of a page the book kept hidden |
+|---|---|
+| ![A white stag in the shade of Blackroot](docs/shots/listener/underBough.jpg) | ![A new illustration in Legends](docs/shots/listener/whitePage.jpg) |
+
+There's an old voice in these woods. Wick might recognize something in it. Bring the story home to Ivi and try the Mosscloak among the hares by the wagon.
+
+| An antler worked in gold thread | Following the quiet little prints |
+|---|---|
+| ![The back of the Mosscloak](docs/shots/listener/leafBack.jpg) | ![A hare leaves a trail near the trading wagon](docs/shots/listener/mudTrail.jpg) |
+
+**Wild trails.** Try the walk down from the Ridge through Willowwood. The locket owl on the blue rail is small enough to shelter behind its own tail. The sketch camera now fits its subject, right down to the feet. The [first wildlife pass](docs/VALIDATION.md#following-ivis-trails) brings hares to Blackroot and families of ibex to the high pass.
 
 ![Young locket owl on a blue rail](docs/shots/habitats/locket2.jpg)
 
@@ -94,13 +106,13 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 |---|---|
 | ![A young sunhart loses one fork in winter](docs/shots/ink/fawnbook.png) | ![A patch of earth bare of leaves explains its quiet footsteps](docs/shots/ink/branch.png) |
 
-There are 27 original illustrations. The eight animal trails have hints right from the start. Other pages turn up as you meet creatures on the road, raise a companion, fish or venture into the places under the mountains. **L1 / R1** change sections. **Down** opens the index. **Up** goes straight to the latest discovery. You can still turn a hillside sketch into a lamp for Tor.
+There are 28 original illustrations. The eight animal trails have hints right from the start. Other pages turn up as you meet creatures on the road, raise a companion, fish or venture into the places under the mountains. **L1 / R1** change sections. **Down** opens the index. **Up** goes straight to the latest discovery. You can still turn a hillside sketch into a lamp for Tor.
 
 | A familiar face | The White Spine |
 |---|---|
 | ![Penny, the little lamp beetle](docs/shots/ink/pennyInk.png) | ![Rime asleep in a hollow among the snowdrifts](docs/shots/ink/oldWings.png) |
 
-**Small wings · 0.71 in development.** A flash of orange near the wagon, a red tail above the rapids, three lights in the dark. Stand still and face the flowers. **L1** brings them close enough to watch a butterfly fold its wings or a moth sing to its neighbors. If you're playing without sound, count the flashes and look for the same pattern in the book.
+**Small wings.** A flash of orange near the wagon, a red tail above the rapids, three lights in the dark. Stand still and face the flowers. **L1** brings them close enough to watch a butterfly fold its wings or a moth sing to its neighbors. If you're playing without sound, count the flashes and look for the same pattern in the book.
 
 | Brindlewick | Bellwater | Blackroot |
 |---|---|---|

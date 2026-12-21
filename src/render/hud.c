@@ -153,7 +153,7 @@ static void needle(float angle) {
     }
 }
 static void hudPlay(Game *g) {
-    if (g->wild.progress || g->wild.glass) {
+    if (g->wild.progress || g->wild.glass || g->stag.glass) {
         sketchMeter(g);
         return;
     }
@@ -815,14 +815,14 @@ void hud(Game *g) {
               g->battery);
     }
     if (g->notice && !(g->page == PAUSE && g->card) &&
-        ((g->page == PLAY && !g->wild.progress && !g->wild.glass) || g->page == PAUSE ||
-         g->page == TITLE)) {
+        ((g->page == PLAY && !g->wild.progress && !g->wild.glass && !g->stag.glass) ||
+         g->page == PAUSE || g->page == TITLE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
         if (g->page == PLAY &&
-            (p.area == TRAINING || inMeridian(p.area) ||
+            (p.area == TRAINING || inMeridian(p.area) || (p.area == BLACKROOT && g->stag.active) ||
              (p.area == FIELD && (p.keeper & LIFT_OPEN) && p.x > 383) || g->fight.conflict ||
              drawing(g) || (g->attack && g->fight.action.form == GREAT_TOLL)))
-            y = g->target < 0 ? 426 : 355;
+            y = g->target < 0 ? 426 : g->saved ? 330 : 355;
         if (g->page == PLAY && p.area == KITE_SEA)
             y = 345;
         if (g->page == PLAY && y >= 280 && y < 377 && (g->skillTimer || g->storyTimer || g->outfitTimer || g->foundTimer))

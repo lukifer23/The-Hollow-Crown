@@ -217,6 +217,22 @@ static void wander(Game *g, int n, bool alarm, float d) {
         if (!solid(h->area, next.x, next.z, kind->radius) &&
             !occupied(g, h->area, next.x, next.z, kind->radius) &&
             freeOfFlock(&g->wild, next, n, kind->radius)) {
+            if (!bird && !crab && g->p.outfit == MOSSCLOAK) {
+                // Only the last few real steps. Old holes never follow
+                // the player onto another survey when a den is evicted.
+                Point q = a->prints[0];
+                float walked = (q.x - next.x) * (q.x - next.x) + (q.z - next.z) * (q.z - next.z);
+                if (!a->trackCount || walked > .31f) {
+                    if (walked > 2.25f)
+                        a->trackCount = 0;
+                    if (a->trackCount < COUNT(a->prints))
+                        ++a->trackCount;
+                    for (int k = a->trackCount - 1; k > 0; --k)
+                        a->prints[k] = a->prints[k - 1];
+                    a->prints[0] = a->at;
+                }
+            } else if (a->trackCount)
+                a->trackCount = 0;
             a->at = next;
             if (crab) {
                 a->phase =
@@ -291,6 +307,8 @@ void studyWildlife(Game *g, Cmd c) {
     bool response = w->answer && !--w->answer;
     float heard = 25.f;
     int voice = -1;
+    bool loud = g->attack || g->dodge ||
+                (g->moving && !(c.held & L) && (p->riding || p->outfit != MOSSCLOAK));
     for (int i = 0; i < w->count; i++) {
         const Habitat *h = homeOf(w, i);
         Animal *a = g->wild.animal + i;
@@ -324,9 +342,9 @@ void studyWildlife(Game *g, Cmd c) {
                 a->face += clamp(remainderf(angle - a->face, 2 * PI), -.115f, .115f);
             }
         } else if (h->kind == LOCKET_OWL)
-            hunt(g, h, a, d, g->attack || g->dodge || (g->moving && !(c.held & L)));
+            hunt(g, h, a, d, loud);
         else
-            wander(g, i, g->attack || g->dodge || (g->moving && !(c.held & L)), d);
+            wander(g, i, loud, d);
         if (d < 11 && d > .7f && (g->tick & 3) == (i & 3) &&
             !(p->observations[h->kind] & ACTION_NOTED) && !g->fight.conflict &&
             dx * sinf(p->yaw) + dz * cosf(p->yaw) > d * .818f)

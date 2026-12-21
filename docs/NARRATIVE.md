@@ -245,3 +245,11 @@ The traveler can back the routes but Iris designs them. She would rather tie two
 The book belongs to the traveler. Ivi supplies signs to look for and lends an explanation when a fawn chooses where to eat. That gives the book a voice without implying she was present at the rescue or under the Watch. The traveler can write about Penny before seeing the repaired wagon, but the basket note waits for a bed. Calling Cinder by a new name does not turn the shell into evidence of a different dragon.
 
 Pages for friends, adept machines and particular dragons require an encounter, a lasting result or other direct evidence. The night and rain lines concern the first recorded sighting. A colored sketch from an older book is still a colored sketch, even without a date. The hound's crouch is a warning anyone can learn to read. What Vesper's wings were made for is knowable through either solution. Her field note confers no knowledge of who issued the order.
+
+## An Ear to the Ground
+
+**What the wood kept.** A copper return pipe in Blackroot says the reply has to travel with the request. The stag rests his antlers in two grooves. An oven door squeaks. Someone agrees to lend the light of their household for one winter and asks to be consulted in spring. A child laughs as the speaker remembers the bread. The reply is what survived the transmission. Nobody can tell from this fragment if anyone returned.
+
+**What it can prove.** A household understood the loan to be temporary. This is a human measure of consent, separate from the five local hours and the three-century reserve. Leave the name, date, destination and the speaker's fate open. Do not let this incident answer for a kingdom. The copper shows how to send a reply. The stag knows how to listen. He does not speak for the household.
+
+**Who hears it.** Ivi knows the prints and the rhythm before the journey. Wick recognizes the oven door only when the traveler plays back the discovery in conversation. Several generations have used the same door. The name eludes him. Ivi tells Tor after the report. Spring is a place his boots have to grow into. If the traveler also heard both voices at the Well, Ivi uses a pulse to describe the need for a pause. That comparison requires both discoveries, in either order. No outside resident receives the recording automatically.

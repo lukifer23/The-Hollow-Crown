@@ -41,8 +41,8 @@ bool validWings(const Save *p) {
 
 static const Bloom *watch(const Game *g) {
     const Save *p = &g->p;
-    if (g->moving || g->y || g->fight.conflict || g->attack || p->riding || g->wild.progress ||
-        g->dodge || drawing(g) || g->page != PLAY || !outside(p->area))
+    if (g->stag.glass || g->moving || g->y || g->fight.conflict || g->attack || p->riding ||
+        g->wild.progress || g->dodge || drawing(g) || g->page != PLAY || !outside(p->area))
         return NULL;
     FlowerBed nearby = localFlowers(p);
     const Bloom *match = NULL;

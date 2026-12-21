@@ -1,4 +1,4 @@
-# A Living Kingdom · 0.71a · The Grand Bestiary
+# A Living Kingdom · 0.71 · An Ear to the Ground
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,7 +6,7 @@ The original Tekko has [0.71a](VALIDATION.md#physical-071a) with the 0.69 rollba
 
 ## Current build
 
-0.71 development has [151 dens](VALIDATION.md#following-ivis-trails), local guide targets for secondary populations and size-aware sketch framing. The [nectar journey](VALIDATION.md#small-wings) adds three insect studies across 100 patches. The White Stag expedition follows. Keep the eye of the old camera regression on the new smaller owl.
+0.71 has [151 dens](VALIDATION.md#following-ivis-trails), local guide targets for secondary populations and size-aware sketch framing. The [nectar journey](VALIDATION.md#small-wings) adds three insect studies across 100 patches. [The White Stag expedition](TRAVELERS_GUIDE.md#an-ear-to-the-ground) follows the moth song to a borrowed winter, a hidden 28th plate, three new map entries and the Mosscloak. Play `listener` from a fresh traveler. `odyssey` now returns to Wick and Ivi with evidence from both the Vault and the hollow. Keep the bend camera, 62 legal snapshots and earlier owl close-up under test.
 
 0.71a [The Grand Bestiary](TRAVELERS_GUIDE.md#ivis-field-guide) draws 24 plates and reads older sketches, bonds and story evidence. `leaves` studies the stone hound without a fight. `odyssey` finishes 33 stories and turns every page it earned. Keep the bit assignments and the four-lamp test. [The book](ARCHITECTURE.md#ivis-grand-bestiary) uses one RGB sheet. On the A23 consecutive turns reached 19.22 ms for decode and texture submission. Two alternating slots now pass the desktop proof. Measure the same `leaves` trace on the next handheld build. See the [art pipeline](CONTENT.md#the-bestiary) and the [wildlife count](../benchmarks/desktop/0.70-wildlife.txt).
 
@@ -74,7 +74,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 33 quests, controls and un
 | Bring the carter's family home, both routes and weight solutions | amber, barge |
 | Rescue, sell, invest, deliver two orders, collect and ride | merchant |
 | Visit Len and give Penny a bed after a barge-first rescue | basket |
-| Play 33 stories, free Vesper with weapons, display a lantern and run a trading company | odyssey |
+| Play 34 stories, free Vesper with weapons, display a lantern and run a trading company | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
@@ -104,6 +104,6 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-[A living kingdom](ROADMAP.md#a-living-kingdom) adds eight connected journeys to the six-act plan. The first merchant journey and illustrated guide are in. Next, follow tracks into a new habitat with Ivi and weave a legendary animal into Blackroot's preserved voices. Then take the returning traveler back to the Watch with the earlier signal intact. Develop the farmer, miner, peaceful trader, angler and optional Nightwarden paths alongside major campaign chapters.
+[A living kingdom](ROADMAP.md#a-living-kingdom) adds eight connected journeys to the six-act plan. The merchant and naturalist journeys are in. Next, take the returning traveler back to the Watch with either earlier signal intact, find the astronomer’s hidden work and bring something home. Develop the farmer, miner, peaceful trader, angler and optional Nightwarden paths alongside major campaign chapters.
 
 Compare the same camera paths and distinguish large subjects from ambient life. Teach the first playable spell school through an environmental problem. See [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn). Check both Vault signals, guard and Afterlight timing, the Bell board, market, both ways home, display ink and battery notice with the physical controls. The owner has reconnected the original unit for supervised staged tests and milestone updates. Recheck identity, activity, power, storage and matched backups each time.

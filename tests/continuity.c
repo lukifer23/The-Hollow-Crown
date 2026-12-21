@@ -238,6 +238,8 @@ static void foxSideTrip(void) {
                 t.p.amber = amberHousehold();
                 addPage(&t.p.leads, Q_BASKET);
             }
+            if (id == Q_LISTENER)
+                addPage(&t.p.leads, Q_LISTENER);
             if (id == Q_AMBER)
                 t.p.amber = SAW_CHALK;
             if (id == Q_CART)

@@ -30,6 +30,8 @@ typedef struct {
     unsigned seed;
     int pause, flee, rethink, den;
     float flight, forage;
+    Point prints[4];
+    uint8_t trackCount;
 } Animal;
 typedef struct {
     Animal animal[FLOCK_SIZE];

@@ -297,6 +297,17 @@
       "text": "Hears the hum inside wood. Look for lemon lights after dark. They fly all day under the canopy of Blackroot.",
       "look": "By a blue fern in Blackroot or a flower after dark, face the wings and stand still. See where the light starts.",
       "note": "One low note, then two high. The light runs from wing to wing. The shape in the middle looks just like a hoofprint.  - Ivi"
+    },
+    {
+      "id": 27,
+      "key": "LEAF_LISTENER",
+      "group": "LEGENDS",
+      "name": "White stag",
+      "type": "A listener in Blackroot",
+      "home": "Leaves among the tines",
+      "text": "A quiet forest giant. Two deep cups in the mud mark each step. Hush moths settle on the tips of his branching antlers.",
+      "look": "Stay close on the walk uphill. Look for a pipe grown into a root and a hollow with two grooves.",
+      "note": "The antlers fit like a key. The wood held an oven door, a winter promise and a child's laugh. I wonder if it remembers me listening too."
     }
   ]
 }

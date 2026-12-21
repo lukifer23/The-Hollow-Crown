@@ -256,6 +256,12 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_HARP, 69, .179f);
         fx(m, S_BELL, 74, .194f);
         break;
+    case OVEN_DOOR:
+        // A kitchen remembered through two resonances in the wood.
+        fx(m, S_WOOD, 48, .121f);
+        cue(m, 1, S_REED, 70, 2920, .105f);
+        cue(m, 1, S_VIOL, 49, 11903, .126f);
+        break;
     case WOOD_LOW:
     case WOOD_HIGH: {
         int pitch = id == WOOD_LOW ? 47 : 56;

@@ -288,8 +288,15 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
                 return false;
             if (buildings(x, z, r,height))
                 return true;
-        } else if (dist(x, z - 25) > 59 - r || landscapeBlocks(area, x, z, r, height))
-            return true;
+        } else {
+            // The great trees have fluted knees outside the solid heart.
+            // A glancing ray can clear the heart while the lower corner
+            // of the lens still sits inside a buttress. Keep this extra
+            // shoulder room out of movement, sight and projectile tests.
+            float rim = area == BLACKROOT && except == CAMERA_RAY && height < 4.5f ? .21f : 0;
+            if (dist(x, z - 25) > 59 - r || landscapeBlocks(area, x, z, r + rim, height))
+                return true;
+        }
         if (treesBlock(grove(area), x, z, r, height, except == CAMERA_RAY))
             return true;
     }

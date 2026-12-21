@@ -9,7 +9,7 @@ int questIcon(int id) {
         I_BELL,   I_LAMP,    I_BOOK, I_SHIELD, I_LEAF, I_PAW,   I_SUN,     I_CROWN, I_SPARK,
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
-        I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW};
+        I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -22,7 +22,7 @@ const char *questRegion(int id) {
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
-        "Noon Cage",    "West Weighhouse", "South wagon"};
+        "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -112,6 +112,13 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_LISTENER) {
+        milestones((Entry[]){{"Song", stagCalled(p)},
+                             {"Stag", p->listener & WHITE_SKETCH},
+                             {"Band", p->listener & BAND_READ},
+                             {"Voice", p->listener & WINTER_WORD}});
+        label(55, 366, 0, done ? TEAL : MUTED, "%s",
+              done ? "Mosscloak   /   Select, then Outfits" : "Watch the woods    /    Y   Hint");
     } else if (g->row == Q_BASKET) {
         milestones((Entry[]){{"Iris", basketKnown(p)},
                              {"Len", spareWool(p) || linedBasket(p)},
@@ -579,7 +586,7 @@ static void valleyMap(Game *g) {
     for (int i = 0; i < nlandmarks; i++)
         if (visibleMark(p, i)) {
             const Site *site = sites+landmarks[i].site;
-            if (ox || pass || ward || !landmarks[i].flag)
+            if (ox || pass || ward || (!landmarks[i].flag && p->area != BLACKROOT))
                 continue;
             int x = mx(site->x), y = my(site->z);
             rect(x - 4, y - 4, 9, 9, INK, 255);
@@ -617,6 +624,8 @@ static void valleyMap(Game *g) {
             icon(mx(s->x) - 14, my(s->z) - 26, 28, I_PIN, GOLD);
         label(383, 96, 0, GOLD, "%s", l->name);
         const char *detail = l->description;
+        if (l->site == BREAD_ROOT && (p->listener & WINTER_WORD))
+            detail = "The white stag rests here. Press A by the hollow to hear the voice again.";
         if (ox && p->carriage == CART_OPEN && l->site != CART_MID)
             detail = l->site == CART_LOW ? "At the red cart press X for a free ride to the fort."
                                          : "A to drive. X for a free ride to Gannet Farm.";

@@ -246,6 +246,7 @@ enum {
     HABITATS = 0xa0001,
     BOOKMARK = 0xa0101,
     SMALL_WINGS = 0xa0201,
+    LISTENER_RECORD = 0xa0301,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -280,7 +281,7 @@ enum {
     // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
-        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 1 + WING_PAGES,
+        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 2 + WING_PAGES,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -417,6 +418,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.wings[tag - SMALL_WINGS] = (uint16_t)value;
+                continue;
+            }
+            if (tag == LISTENER_RECORD) {
+                if (value & ~LISTENER_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.listener = (uint16_t)value;
                 continue;
             }
             if (tag == BOOKMARK) {
@@ -1010,6 +1019,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, SMALL_WINGS + k);
                 put(&b, val->p.wings[k]);
             }
+        if (val->p.listener) {
+            put(&b, LISTENER_RECORD);
+            put(&b, val->p.listener);
+        }
     }
     put(&b, crc(&b));
     // Refuse to replace a bank if schema edits produced an unreadable record.

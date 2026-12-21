@@ -1274,6 +1274,81 @@ def encode(image):
     return out
 
 
+@artist("LEAF_LISTENER")
+def listener(n, key):
+    p = setting(n, "night")
+    # A frontispiece. The moon and the branching tines cradle the two ears.
+    dot(124, 83, 50, BUTTER, BRASS, 1.1)
+    dot(124, 83, 44, SUN, WHITE, 0.85)
+    for s in (-1, 1):
+
+        def r(u, v):
+            return 124 + s * u, v
+
+        for col, width in ((INK, 10), (BRASS, 7), (GOLD, 5), (BUTTER, 1.7)):
+            line(col, width, r(15, 103), r(25, 76), r(52, 64), r(64, 42), r(62, 28))
+            line(col, 0.79 * width, r(28, 76), r(26, 46), r(37, 26), r(47, 23))
+            line(col, 0.79 * width, r(51, 64), r(79, 59), r(92, 45))
+            line(col, 0.67 * width, r(26, 56), r(13, 45), r(15, 30))
+            line(col, 0.64 * width, r(28, 70), r(41, 51), r(41, 40))
+            line(col, 0.62 * width, r(73, 61), r(74, 48))
+        for u, v in ((66, 31), (43, 28), (87, 53), (54, 63)):
+            plume(r(u, v), r(u + 13, v - 14), 10, TEAL, INK, ICE)
+            plume(r(u, v), r(u + 16, v - 3), 8, SAGE, INK, BUTTER)
+        for j in range(3):
+            x, y = r(68 + j * 2, 63 + j * 7)
+            dot(x, y, 2.3, GOLD, BRASS, 0.8)
+        # A tapering ruff and a fan of loose winter hair.
+        fill(
+            WHITE,
+            [
+                r(0, 113),
+                r(29, 109),
+                r(49, 136),
+                r(35, 132),
+                r(49, 159),
+                r(31, 152),
+                r(42, 178),
+                r(22, 167),
+                r(25, 192),
+                r(11, 181),
+                r(0, 205),
+            ],
+        )
+        for u, v in ((14, 171), (23, 158), (32, 143)):
+            plume(r(u - 9, v - 17), r(u + 2, v + 6), 9, "#aed0be", None)
+        fill(WHITE, [r(19, 101), r(40, 87), r(76, 83), r(60, 104), r(42, 111), r(23, 109)])
+        fill(WALNUT, [r(28, 103), r(45, 94), r(64, 89), r(45, 104)], None)
+        line(ROSE, 3, r(37, 102), r(55, 94))
+    coat(
+        "#d6e9de",
+        "124 84 Q154 85 155 107 153 120 138 138 136 151 124 160 112 151 110 138 95 120 93 107 Q94 85 124 84",
+    )
+    wash(WHITE, "124 81 141 89 133 119 137 146 122 156 111 145 115 119 107 91")
+    for s in (-1, 1):
+
+        def r(u, v):
+            return 124 + s * u, v
+
+        fill(TEAL, [r(10, 104), r(23, 100), r(35, 116), r(13, 131), r(15, 119)], None)
+        line(INK, 2.6, r(15, 111), r(27, 108), r(32, 104))
+        eye(*r(21, 112), 5.8, GOLD, -s)
+        line(BUTTER, 1.9, r(17, 99), r(24, 98))
+        for u, v in ((13, 122), (16, 126), (23, 121)):
+            dot(*r(u, v), 1.4, WHITE)
+    coat(GOLD, "124 87 131 96 124 108 117 96")
+    dot(124, 96, 3.5, TEAL)
+    dot(124, 144, 10, DARK, INK, h=6.2)
+    dot(120, 142, 2, WHITE)
+    trace(INK, 1.5, "118 152 Q 124 156 130 152")
+    for u, v in ((38, 133), (206, 151), (124, 21)):
+        for s in (-1, 1):
+            plume((u, v), (u + 13 * s, v - 9), 10, BUTTER, INK, GOLD)
+            plume((u, v), (u + 8 * s, v + 9), 9, ICE, INK, TEAL)
+        dot(u, v, 2.5, WHITE, INK)
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

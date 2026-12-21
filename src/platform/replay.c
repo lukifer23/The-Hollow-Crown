@@ -144,6 +144,11 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "ride"))
         return s.area == BELLWATER && completed(&s, Q_RIDE) && s.outfit == POST_RIDER &&
                !s.riding && !p->riding && s.bestLap && s.bestLap == p->bestLap && s.xp == 55;
+    if (!strcmp(name, "listener"))
+        return s.area == FIELD && completed(&s, Q_LISTENER) && !s.weapon && !s.flags && !s.gold &&
+               s.listener == p->listener && stagBend(&s) == LAST_STOP && s.xp == 38 &&
+               s.outfit == MOSSCLOAK && s.outfit == p->outfit &&
+               research(&s, LEAF_LISTENER) == FIELD_NOTE;
     if (!strcmp(name, "nectar"))
         return s.area == BLACKROOT && !s.weapon && research(&s, LEAF_FAN) == FIELD_NOTE &&
                research(&s, LEAF_DARNER) == FIELD_NOTE && research(&s, LEAF_ECHO) == FIELD_NOTE &&
@@ -284,7 +289,7 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "odyssey"))
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == HOME && s.xp == 1769 && s.amber == p->amber &&
+               s.area == HOME && s.xp == 1807 && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -305,10 +310,11 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_BASKET && placedAt(&s, PENNY_LAMP) == EAST_GLASS &&
-               s.skyworks == p->skyworks && (s.skyworks & STORED_WIND) &&
-               lampKind(&s) == KETTLE_CRAB && s.nightlight == p->nightlight &&
-               s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
+               s.tracked == Q_LISTENER && s.listener == p->listener && s.outfit == MOSSCLOAK &&
+               research(&s, LEAF_LISTENER) == FIELD_NOTE &&
+               placedAt(&s, PENNY_LAMP) == EAST_GLASS && s.skyworks == p->skyworks &&
+               (s.skyworks & STORED_WIND) && lampKind(&s) == KETTLE_CRAB &&
+               s.nightlight == p->nightlight && s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
                placedAt(&s, POT_LAMP) == SILL_LAST && s.garland == FAMILY_RING &&
                (s.fold & WOOL_GIFT) && samePages(finishedStories(&s), firstPages(QUEST_COUNT)) &&
                samePages(finishedStories(p), finishedStories(&s)) && (s.ledger & KEYSTONE) &&

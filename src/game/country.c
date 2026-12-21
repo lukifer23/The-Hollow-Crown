@@ -196,7 +196,9 @@ void seedUplands(int area) {
         if (area == BELLWATER && (fabsf(x) < 9 || dist(x - 9, z - 28) < 10))
             continue;
         bool free = true;
-        for (int j = WEST_ROAD; j < SITES; ++j)
+        // Preserve the site exclusions that laid out the original groves.
+        // Later roots and tracks were surveyed among the existing trunks.
+        for (int j = WEST_ROAD; j <= TOLL_RULE; ++j)
             if (sites[j].area == area && dist(x - sites[j].x, z - sites[j].z) < 3.46f)
                 free = false;
         for (int j = 0; j < w->count; ++j)

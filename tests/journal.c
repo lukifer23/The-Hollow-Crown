@@ -145,6 +145,16 @@ void journalChecks(void) {
                    mapLandmark(&cart, cart.carriage) == j);
             continue;
         }
+        if (l.site >= BASS_ROOT && l.site <= BREAD_ROOT) {
+            Save wood = {.hp = 100, .area = BLACKROOT, .x = -37, .z = 12};
+            assert(!l.flag && !visibleMark(&wood, j) && !discovered(&wood));
+            wood.listener = l.site == BASS_ROOT     ? DRUM_TAPPED
+                            : l.site == COPPER_BAND ? BAND_READ
+                                                    : ROOT_FOUND;
+            assert(valid(&wood) && visibleMark(&wood, j) && discovered(&wood) == 1 &&
+                   mapLandmark(&wood, 1) == j);
+            continue;
+        }
         if (l.site == TOLL_STAIR || l.site == BARGE_STAIR) {
             Save market = {.hp = 100, .area = FIELD};
             assert(!l.flag && !visibleMark(&market, j));
@@ -217,7 +227,7 @@ void outfitChecks(void) {
                !t.p.outfit && valid(&t.p) && journalRow(&t.p, t.p.tracked) >= 0);
         ++count;
     }
-    assert(count == noutfits - 1 && count == 6);
+    assert(count == noutfits - 1 && count == 7);
     // Check actual damage and parry opportunity before and after.
     resume(&t, base);
     t.invul = 0;

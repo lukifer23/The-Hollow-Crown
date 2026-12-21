@@ -630,6 +630,32 @@ static void packingChecks(void) {
 }
 void footworkChecks(void);
 void meshChecks(void);
+static void antlersAtRest(void) {
+    float miss = 0;
+    for (int stop = 0; stop < 2; stop++) {
+        Point p = whiteTrail[stop ? LAST_STOP : BAND_STOP];
+        V feet = {p.x, surface(BLACKROOT, p.x, p.z), p.z};
+        TineRest socket = {listeningFork(stop ? BREAD_ROOT : COPPER_BAND), 1};
+        float yaw = atan2f(socket.at.x - p.x, socket.at.z - p.z);
+        Point grade = footing(BLACKROOT, p.x, p.z, yaw, WHITE_SCALE);
+        for (int tick = 0; tick < 600; tick++) {
+            Joint pose[MAX_JOINTS];
+            hartPose(pose, feet, yaw, tick * DT, 3.25f, 0, WHITE_SCALE, 0, grade,
+                     (HartSpring){.rest = &socket});
+            for (int side = -1; side <= 1; side += 2) {
+                float x = .176f * side;
+                V tip = transform(pose + SKULL, (V){x, 3.036f, .993f});
+                V ring = addV(socket.at,
+                              (V){x * cosf(yaw) * WHITE_SCALE, 0, -x * sinf(yaw) * WHITE_SCALE});
+                float d = hypotf(tip.y - ring.y, dist(tip.x - ring.x, tip.z - ring.z));
+                assert(isfinite(d));
+                miss = fmaxf(miss, d);
+            }
+        }
+    }
+    printf("Stag socket worst displacement %.5f m\n", miss);
+    assert(miss < .004f);
+}
 int main(void) {
     meshChecks();
     packingChecks();
@@ -642,6 +668,7 @@ int main(void) {
     assert(nv > 600 && nv < 1800 && wall <= 4.0f);
     nv = 0;
     footworkChecks();
+    antlersAtRest();
     greetings();
     mealPoses();
     flightBounds();

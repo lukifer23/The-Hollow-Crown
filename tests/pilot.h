@@ -65,6 +65,8 @@ void stringChecks(void);
 void wildWalk(void);
 void leavesWalk(void);
 void nectarWalk(void);
+void listenerWalk(bool together);
+void listenerChecks(void);
 void leafChecks(void);
 void companyBook(void);
 void oldExplorer(void);

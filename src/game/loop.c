@@ -62,6 +62,7 @@ void resume(Game *g, Save p) {
         g->p.z = -5.63f;
     }
     placeWildlife(g);
+    placeListener(g);
     walkHart(g, true);
     tendFlock(g,true);
     tendTern(g, true);
@@ -754,6 +755,10 @@ void step(Game *g, Cmd c) {
     // L1 + A conversation takes priority over a passive sketch on L1.
     Cmd study = c;
     if ((c.hit & A) && actorIndex(g->target) >= 0)
+        study.held &= ~L;
+    if (p->area == BLACKROOT)
+        listenForStag(g, study);
+    if (g->stag.glass)
         study.held &= ~L;
     studyWildlife(g, study);
     studyWings(g, study);

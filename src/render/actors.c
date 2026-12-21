@@ -228,7 +228,8 @@ void scene(Game *g) {
         portrait = instrumentView(g);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
-    bool sketch = g->page == PLAY && ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass);
+    bool sketch = g->page == PLAY &&
+                  ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->stag.glass);
     if (g->page == PAPER_FLEET) {
         portrait = true;
         boatCamera(g);
@@ -419,7 +420,8 @@ void scene(Game *g) {
         // floor markings visible without a floating diamond in a close view.
         if (i == COURT_LIFT && !(p.keeper & LIFT_OPEN))
             continue;
-        if ((i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
+        if ((i >= BASS_ROOT && i <= BREAD_ROOT) ||
+            (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 3.31f)
@@ -552,8 +554,10 @@ void scene(Game *g) {
         if (g->page == SKATING)
             return;
     }
-    if (a == BLACKROOT)
+    if (a == BLACKROOT) {
         livingWood(g);
+        listeningWood(g);
+    }
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);
     if (a == WINDMERE && runningCourse(p.riding) && g->page != TITLE)

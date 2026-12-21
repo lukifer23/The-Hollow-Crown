@@ -129,6 +129,13 @@ RESTS["merchant"] = {
 }
 
 
+RESTS["listener"] = {
+    "mudCups":5, "listenLead":4, "rootRhythm":6, "ferrule":6, "oneWinter":7,
+    "ovenPage":5, "whitePage":5, "antlerNote":6, "groveChart":4, "breadCrust":6,
+    "leafFront":4, "leafBack":4, "springBoots":6,
+}
+
+
 RESTS["nectar"] = {
     "twoEyes": 4, "fourOars": 4, "rootWhisper": 4, "threeNotes": 5, "gardenIndex": 3,
 }

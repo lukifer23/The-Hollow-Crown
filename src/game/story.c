@@ -95,6 +95,7 @@ void enter(Game *g, int area, float x, float z) {
     g->dodge = g->attack = g->cool = g->shield = 0;
     g->invul = 70;
     placeWildlife(g);
+    placeListener(g);
     walkHart(g, true);
     tendFlock(g,true);
     updateNeighbors(g, true);
@@ -141,6 +142,11 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= BASS_ROOT && i <= BREAD_ROOT) {
+        line = listenRoot(g, i);
+        if (!line)
+            return;
+    }
     if (i >= HOBB && i <= TOLL_RULE) {
         amberAct(g, i);
         return;
@@ -402,7 +408,10 @@ void interact(Game *g, int i) {
         return;
     case HEALER:
         p->hp = 100;
-        if (p->nightlight && (p->softStep || p->sketches!=15))
+        if ((p->listener & WINTER_WORD) && !(p->listener & MOSS_GIFT) &&
+            (p->tracked == Q_LISTENER || p->softStep || p->sketches != 15))
+            line = tellIvi(g);
+        else if (p->nightlight && (p->softStep || p->sketches != 15))
             line=lampStory(lampKind(p));
         else if (p->hillside && (p->softStep || p->sketches!=15))
             line="Tor can see one pear tree from his bed. Could we make a lamp from your drawing? Give him a little more of the world.";

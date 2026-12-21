@@ -179,3 +179,26 @@ void showWings(const Game *g) {
     }
     stats.nectarTris += (nv - first) / 3;
 }
+
+// The stag carries three members of the colony. Local offsets keep a
+// landing attached to the moving rack through a turn or a listening bow.
+void roostOnTines(const Joint *head, float t, float speed) {
+    int first = nv;
+    for (int k = 0; k < 3; k++) {
+        float phase = t * 1.595f + k * 2.0944f;
+        float rise = fmaxf(clamp(3.2f * speed, 0, 1), clamp(1.85f * sinf(phase), 0, 1));
+        V perch = k == 0   ? (V){-.92f, 2.64f, .632f}
+                  : k == 1 ? (V){.729f, 2.98f, .531f}
+                           : (V){-.31f, 2.835f, .937f};
+        V offset = {.21f * rise * cosf(phase * 2),
+                    .036f + rise * (.24f + .15f * sinf(t * 5.4f + k)),
+                    .23f * rise * sinf(phase * 2)};
+        V at = transform(head, addV(perch, offset));
+        if (stats.census && faunaFramed(at.x, at.y, at.z))
+            stats.wingsInFrame++;
+        ++stats.insects;
+        insect(at, phase * .45f, .814f, HUSH_MOTH, .63f + .49f * sinf(t * 23.2f + k) * rise,
+               .57f + .34f * rise, true);
+    }
+    stats.nectarTris += (nv - first) / 3;
+}

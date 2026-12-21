@@ -73,6 +73,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_AMBER);
     if (basketKnown(p))
         addPage(&pages, Q_BASKET);
+    if (listenerKnown(p))
+        addPage(&pages, Q_LISTENER);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -155,6 +157,9 @@ const char *loosePage(const Save *p) {
             if (!p->amber && (p->keeper & COURT_SIGNAL))
                 return "A bright twist of rope. 'I left the west road marked with beetles. If you "
                        "see my father, tell him I took the small lamp.   - Iris'";
+            if ((p->dispatch & PENNY_REST) && !listenerKnown(p))
+                return "A split print in green ink. 'The roots north of Wick's lamps make a "
+                       "beautiful sound. Can you play them?   - Ivi'";
             return NULL;
         }
         if (schoolKnown(p))

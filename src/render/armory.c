@@ -211,12 +211,15 @@ void fittingPanel(const Game *g) {
     const Outfit *current = outfits + g->row;
     bool earned = canWear(p, current->id);
     panel(265, 21, 354, 63);
-    label(-442, 33, 1, GOLD, "<     Outfits     >");
+    label(-411, 33, 1, GOLD, "<     Outfits     >");
     panel(265, 94, 354, 323);
-    for (int i = 0; i < noutfits; i++) {
+    int first = (int)clamp(g->row - 4, 0, noutfits > 7 ? noutfits - 7 : 0);
+    if (noutfits > 7)
+        label(555, 42, 0, MUTED, "%d/%d", g->row + 1, noutfits);
+    for (int i = first; i < noutfits && i < first + 7; i++) {
         const Outfit *o = &outfits[i];
         bool worn = p->outfit == o->id, owned = canWear(p, o->id);
-        int y = 102 + i * 27;
+        int y = 102 + (i - first) * 27;
         if (g->row == i)
             rect(277, y, 330, 27, SELECTED, 255);
         icon(285, y + 5, 24, owned ? I_SHIELD : I_PIN, worn ? TEAL : owned ? GOLD : MUTED);
