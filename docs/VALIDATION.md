@@ -1828,3 +1828,5 @@ These are scripted cash flows across fresh travelers, not estimates of player in
 | Transition | 174 | 0.244 | 0.437 | 0.649 | 0.664 |
 
 Full geometry agreed at 245 comparison frames from 18 routes. Endurance finished 13,400.1 m, 507 crossings and 24 save/continue pairs in each simulation build, followed by 118,786 render frames over 66.0 simulated minutes. All 67 standalone package checksums passed. This archived 17,301,329-byte ARM package has SHA-256 `c9c01f8d7bfc047f3834e9bf5f12796922ea8ad4d7187224e05fb22505675854`.
+
+The 0.70 ARM mixer and complete headless simulation under `./build.sh emulate` passed with 380 PASS records, including the 0.69 and 0.70a migrations. Physical 0.70 validation and human playtesting remain open.

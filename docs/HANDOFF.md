@@ -6,7 +6,7 @@ The original Tekko has [0.69](VALIDATION.md#physical-069) and a second has the 0
 
 ## Current build
 
-0.70 [Six Feet Trading](TRAVELERS_GUIDE.md#six-feet-trading) adds Iris and Hobb to Questions, a new personal story and the wagon desk. `merchant` brings two trout out to Three woods, supplies Gannet, collects and reopens the desk. `basket` takes the other door and helps Penny without spending. `odyssey` now places the lamp and reaches all five lines. The 0.70a fixture can go straight to the wagon. Keep the [credit and delivery records](ARCHITECTURE.md#six-feet-trading) with their traveler.
+0.70 [Six Feet Trading](TRAVELERS_GUIDE.md#six-feet-trading) adds Iris and Hobb to Questions, a new personal story and the wagon desk. `merchant` brings two trout out to Three woods, supplies Gannet, collects and reopens the desk. `basket` takes the other door and helps Penny without spending. `odyssey` now places the lamp and reaches all five lines. The 0.70a fixture can go straight to the wagon. Linux, the standalone package and ARM simulation passed [0.70 validation](VALIDATION.md#070--six-feet-trading). Physical review is pending. Keep the [credit and delivery records](ARCHITECTURE.md#six-feet-trading) with their traveler.
 
 0.70a [The Amber Caravan](TRAVELERS_GUIDE.md#the-amber-caravan) opens the Underfair. Two entrances lead to the same market. Bring Iris and Penny home to Hobb in either order of discovery. Use `amber`, `barge`, and the full `odyssey` journey. `old_heron` and `heron_rescue` in the headless executable extend the 0.69 fixture into this story. Leave the original handheld with the player.
 
