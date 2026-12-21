@@ -452,7 +452,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.69, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-069) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
+**On the three configured Tekkos (0.71a, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-071a) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -519,6 +519,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.71a](docs/VALIDATION.md#physical-071a), the Amber Caravan trading journey averaged 46.6 FPS in play and the naturalist’s journey averaged 39.8 FPS. Both reached 36.3 ms or less at the 95th percentile at 480×360. The second run read the bestiary on the installed game with a disposable traveler. Rapid page changes and the longest saves still cost a frame.
 
 On the [original Tekko with 0.69](docs/VALIDATION.md#physical-069), a fresh traveler reached the Vault, opened all three locks on Vesper and brought the mantle back to the court. At 480×360 the 9,019 gameplay frames took 18.14 ms median, 18.94 ms p95 and 36.17 ms p99. Peak process memory was 44,144 KiB. This was an automated run on the handheld with a separate save.
 

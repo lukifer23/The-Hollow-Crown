@@ -1846,3 +1846,24 @@ The output-surface proof checks all 24 plates, eight silhouettes and eight penci
 The [wildlife baseline](../benchmarks/desktop/0.70-wildlife.txt) uses 0.70 with counters enabled on ten full desktop replays. Across 93,348 outdoor gameplay frames at 480 the center of at least one of the eight wild subjects was in frame 19.14% of the time. This was 21.92% by day, 7.84% at night and 25.70% in rain. Body centers can be occluded. This measure excludes other animal families and distinguishes submitted subjects from ones the player might see. Reproduce with `tools/census.py` and the routes listed in the table.
 
 All 64 named and special rendered replays passed on the host, including the 109,788-frame Odyssey. The standalone armhf archive was 17,654,404 bytes with 68 manifest checks (SHA-256 `2d8929addf3b3b9ef562352208509a1c916f87d1541377b89a090b0cdbb7130f`). The host reconstructed it from the verified 0.69 base plus 6,151,576 bytes, reusing 52 identical command files. The negative reconstruction tests reject an incorrect base, changed or missing recording, or occupied destination.
+
+The ARM mixer and simulation under QEMU passed with 390 PASS records, including both old company banks, the 22-page journey, the patrol encounter and both Vesper outcomes. Emulation used an isolated source copy before the two sketch notices were shortened. The handheld ran the packaged build.
+
+### Physical 0.71a
+
+The original A23 had 45.1 GiB free on a writable player partition. The 0.69 source manifest, the six game-save files against the host backup, the other games and the launcher all checked out. The new files were reconstructed in a separate staging directory. The proof on an 8-bit alpha output passed all 24 plates, eight silhouette and pencil pairs, 20 prints and both letters. Tor’s four windows had 5,580 / 9,429 / 6,676 / 6,600 cut pixels respectively and zero low-alpha pixels. Both the 0.69 executable and matching save copy are preserved with the suffix `.pre-071a`.
+
+The supervisor ran both traces with disposable profiles at 480×360 with the 640×480 interface and ALSA. [Merchant](../benchmarks/tekko/0.71a-merchant-480.csv.gz) ran from staging through the Gannet supply run, collection and reinvestment. Its reload verified 87 XP and 3 coins. [Leaves](../benchmarks/tekko/0.71a-leaves-480.csv.gz) ran from the installed copy and verified the book and encounter with 67 XP after reload.
+
+| Route / phase | Frames | Median ms | p95 | p99 | Worst | Average play FPS | Peak process KiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Merchant play | 13,470 | 18.177 | 36.222 | 36.943 | 50.153 | 46.61 | 44,372 |
+| Merchant menu | 1,308 | 18.172 | 36.279 | 37.053 | 50.138 | | |
+| Merchant transition | 174 | 23.442 | 47.101 | 51.360 | 51.514 | | |
+| Leaves play | 2,622 | 18.315 | 36.299 | 37.064 | 52.540 | 39.84 | 44,528 |
+| Leaves menu | 40 | 35.719 | 36.358 | 37.142 | 37.142 | | |
+| Leaves transition | 33 | 36.096 | 51.022 | 51.832 | 51.832 | | |
+
+Each CSV includes one additional first frame. The 121 merchant saves reached 35.030 ms. The longest of 18 leaves saves took 40.129 ms on the slowest gameplay frame. Fast page turns deserve a separate measurement. The book decoded and submitted 160,704 bytes on each of 13 changes, 18.326 ms median and 19.218 ms worst. Consecutive changes cost more than most first opens. Recheck those frames using alternating texture slots before increasing the book’s footprint. Use `python3 tools/report.py` on the decompressed CSV for phase breakdowns.
+
+The new and rollback manifests, the original save tree, its matching backup, the launcher and neighboring game checks all passed again after both runs. Staging and supervised test files were removed, storage synced and the idle launcher restored. These runs test real hardware through recorded controls. Human play and the updated wildlife population remain separate checks.
