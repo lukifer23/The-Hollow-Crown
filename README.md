@@ -318,7 +318,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.66, 0.30 and 0.63)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-066) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
+**On the three configured Tekkos (0.67, 0.30 and 0.63)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-066) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-063)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -380,6 +380,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko running 0.67](docs/VALIDATION.md#physical-067), a fresh traveler walked to the court, used all four rooms and returned. Of 5,154 frames, 4,782 were gameplay. Those took 18.14 ms median, 19.02 ms p95 and 36.22 ms p99. The first frame took 3.09 seconds. Peak process memory was 42.6 MiB. The farm and forest still have more 36 ms frames. See the [lamp comparison](docs/TRAVELERS_GUIDE.md#tors-window) from the same unit.
 
 The [original Tekko running 0.66](docs/VALIDATION.md#physical-066) reached the first frame of the rescue in 3.22 seconds. At 480×360, walking and riding gameplay took 18.15 ms median and 36.10 ms p95. The flight up to the fort averaged 55.13 fps and the way down 49.83. The installed build then averaged 49.87 fps on the 20,066-frame walk across the courtyard, back out through the low gate and on to Saltwake. Peak process memory was 42.1 MiB.
 

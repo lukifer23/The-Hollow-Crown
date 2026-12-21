@@ -1660,3 +1660,26 @@ On the original GA36-MB A23 with Panel 2, the same `naturalist` frame 1289 produ
 | ![Lamp with its light knocked out](shots/torBefore.png) | ![Goose pattern with the lamp lit](shots/torAfter.png) |
 
 These are device framebuffer readbacks on black, each verified by SHA-256 after transfer. In a 160×160 square at (59,145) the number of pixels with alpha below 250 fell from 24,311 to zero. At (131,229) the RGB values stayed at (255,255,172) and alpha changed from 0 to 255. The 0.67 frame was opaque throughout. The supervised `--proof-book` run reported an eight-bit alpha surface, passed 18 prints, both Fox pictures and the key after swapping pages. The four lamp cutouts had 5,580, 9,429, 6,676 and 6,600 sampled dark pixels and zero low-alpha pixels. These checks verify rendering on the target. Human readability and controls still need playtesting.
+
+All four command traces used temporary travelers, supervised launch and explicit verification after reload. Timings in ms, first frame measured from application startup. The table splits out menu and transition frames and omits the single first frame from the distributions. Peak memory and save time cover each full run.
+
+| Route at 480×360 | Frames | Median | p95 | p99 | Worst | First frame | Peak KiB | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [naturalist](../benchmarks/tekko/0.67-naturalist-480.csv.gz) play | 5,089 | 18.206 | 36.286 | 37.024 | 52.123 | 3110.30 | 44,884 | 13.125 |
+| naturalist menu | 44 | 18.140 | 37.035 | 37.129 | 37.129 |  | | |
+| naturalist transition | 43 | 18.235 | 42.534 | 79.730 | 79.730 |  | | |
+| [refusal](../benchmarks/tekko/0.67-refusal-480.csv.gz) play | 4,782 | 18.143 | 19.023 | 36.221 | 48.204 | 3090.02 | 43,576 | 33.103 |
+| refusal menu | 311 | 18.138 | 19.008 | 36.286 | 37.754 |  | | |
+| refusal transition | 60 | 18.191 | 37.453 | 46.373 | 46.373 |  | | |
+| [notices](../benchmarks/tekko/0.67-notices-480.csv.gz) play | 3,882 | 18.148 | 36.121 | 36.310 | 43.234 | 3119.75 | 43,368 | 15.732 |
+| notices menu | 20 | 19.025 | 36.285 | 36.285 | 36.285 |  | | |
+| notices transition | 33 | 23.604 | 46.732 | 51.320 | 51.320 |  | | |
+| [lamps](../benchmarks/tekko/0.67-lamps-480.csv.gz) play | 1,600 | 18.279 | 36.325 | 37.098 | 44.026 | 3076.61 | 43,360 | 13.975 |
+| lamps menu | 11 | 18.196 | 36.201 | 36.201 | 36.201 |  | | |
+| lamps transition | 25 | 28.308 | 37.191 | 49.955 | 49.955 |  | | |
+
+The staged `naturalist` run averaged 43.56 fps, `refusal` 53.34. In 3,324 outdoor play frames of Refusal, p95 was 19.116 ms. Gameplay in the great hall, scriptorium, forge and mess had p95 of 18.979, 18.262, 18.292 and 18.283 ms respectively with at most six calls each. The ARM driver used 219,036 static interior vertices, one more than the x86_64 build. Farm views still frequently miss a refresh.
+
+After verifying the original launcher, live 0.66 and staged 0.67 payload, kept both the 0.66 game and a byte-checked directory of its data under `.pre-067` names. On the installed game the board run averaged 51.02 fps and ended at 0 XP inside the hall. The lamp run averaged 40.34 fps and reloaded with 20 XP. At the end the production data still matched the snapshot in both directions, both launcher hashes matched, the live payload passed its manifest, the supervisor reported an idle launcher and temporary transfer files were removed.
+
+The final 0.67 ARM headless run under QEMU printed 326 PASS records including the old-sail migration. All 59 entries in the final package passed checksum verification. Its executable, assets and command traces match the staged handheld archive. Only the provenance text and its manifest entry changed after staging.
