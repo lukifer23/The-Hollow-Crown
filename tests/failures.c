@@ -448,6 +448,54 @@ int main(int argc, char **argv) {
     assert(writeSave(2, &take.p) && load(2, &disk) > 0 && disk.gold == 17 &&
            findEmpty(&disk, FERRY_PURSE));
     puts("PASS partial soot drawer, full pack, purse, second word, horn and isolated retries");
+    // Commit each physical line, signed ticket, return and reward independently.
+    // Leave the other travelers, including the copy of the Watch, untouched.
+    resume(&take, (Save){.hp = 100, .area = BELLBOUGH, .x = 0, .z = 60, .knock = ENTERED_BOUGH});
+    assert(writeSave(2, &take.p));
+    for (int stage = 0; stage < 6; stage++) {
+        Save old = take.p;
+        take.save = 0;
+        if (stage == 0) {
+            assert(boughVisit(&take, TANSY) && (take.p.knock & MET_TANSY));
+        } else if (stage == 3) {
+            assert(!boughVisit(&take, HIGH_RELAY));
+            for (int note = 0; note < 3; note++)
+                switchInput(&take, (Cmd){.hit = RIGHT});
+            switchInput(&take, (Cmd){.hit = A});
+            assert((take.p.knock & TRIAL_NOTES) == TRIAL_NOTES);
+        } else if (stage == 5) {
+            assert(boughVisit(&take, TANSY) && take.p.xp == 58);
+        } else {
+            int board = stage == 4 ? ON_CROWN : stage - 1;
+            assert(!boughVisit(&take, COPY_BELL + board));
+            for (int n = 0; n < 12; n++) {
+                take.board.cell = n;
+                int turns = valveTurns(&take.p, board, n);
+                while (turns-- > 0)
+                    switchInput(&take, (Cmd){.hit = A});
+            }
+            switchInput(&take, (Cmd){.hit = X});
+            if (board == ON_CROWN)
+                switchInput(&take, (Cmd){.hit = A});
+            assert(take.page == TALK);
+        }
+        assert(take.save && valid(&take.p) && old.knock != take.p.knock);
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &take.p) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.knock == old.knock && disk.xp == old.xp &&
+                   !memcmp(disk.valves, old.valves, sizeof disk.valves));
+        }
+        assert(writeSave(2, &take.p) && load(2, &disk) > 0 && disk.knock == take.p.knock &&
+               disk.xp == take.p.xp && !memcmp(disk.valves, take.p.valves, sizeof disk.valves));
+        resume(&take, disk);
+    }
+    assert(boughVisit(&take, TANSY) && take.p.xp == 58 && !take.save &&
+           completed(&take.p, Q_KNOCK));
+    assert(load(1, &disk) > 0 && !disk.knock);
+    puts("PASS Bellbough local lines, signed ticket, call and coil under six interrupted writes "
+         "each");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

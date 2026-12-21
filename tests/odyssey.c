@@ -404,12 +404,15 @@ void odysseyWalk(void) {
     mark("torDone");
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CART &&
-           samePages(g.index.missing, joinPages(joinPages(onePage(Q_CART), onePage(Q_VESPER)),
-                                                joinPages(onePage(Q_AMBER), onePage(Q_LISTENER)))));
+           samePages(g.index.missing,
+                     joinPages(joinPages(onePage(Q_CART), onePage(Q_VESPER)),
+                               joinPages(onePage(Q_AMBER),
+                                         joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))))));
     mark("allTwentyEight");
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 4 && g.index.ids[3] == Q_LISTENER &&
-           g.index.ids[2] == Q_AMBER && g.index.ids[1] == Q_VESPER && g.index.ids[0] == Q_CART &&
+    assert(g.index.leads && g.index.count == 5 && g.index.ids[4] == Q_KNOCK &&
+           g.index.ids[3] == Q_LISTENER && g.index.ids[2] == Q_AMBER &&
+           g.index.ids[1] == Q_VESPER && g.index.ids[0] == Q_CART &&
            strstr(loosePage(&g.p), "Six bends"));
     press(SELECT);
     assert(g.page == PLAY);
@@ -426,8 +429,10 @@ void odysseyWalk(void) {
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_ORBITS &&
            g.index.totals[LIST_OPEN] == 1 &&
-           samePages(g.index.missing, joinPages(onePage(Q_VESPER),
-                                                joinPages(onePage(Q_AMBER), onePage(Q_LISTENER)))));
+           samePages(g.index.missing,
+                     joinPages(onePage(Q_VESPER),
+                               joinPages(onePage(Q_AMBER),
+                                         joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))))));
     mark("allTwentyNine");
     press(B);
     press(X);
@@ -443,7 +448,8 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_VESPER &&
-           samePages(g.index.missing, joinPages(onePage(Q_AMBER), onePage(Q_LISTENER))) &&
+           samePages(g.index.missing, joinPages(onePage(Q_AMBER), joinPages(onePage(Q_LISTENER),
+                                                                            onePage(Q_KNOCK)))) &&
            g.index.totals[LIST_OPEN] == 1);
     mark("allThirty");
     press(B);
@@ -456,8 +462,10 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_AMBER &&
-           samePages(g.index.missing, joinPages(joinPages(onePage(Q_AMBER), onePage(Q_LISTENER)),
-                                                onePage(Q_PRINTER))));
+           samePages(g.index.missing,
+                     joinPages(joinPages(onePage(Q_AMBER),
+                                         joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))),
+                               onePage(Q_PRINTER))));
     mark("allThirtyOne");
     press(B);
     press(X);
@@ -502,8 +510,10 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.index.totals[LIST_DONE] == Q_AMBER + 1 &&
-           samePages(g.index.missing, joinPages(joinPages(onePage(Q_BASKET), onePage(Q_LISTENER)),
-                                                onePage(Q_PRINTER))));
+           samePages(g.index.missing,
+                     joinPages(joinPages(onePage(Q_BASKET),
+                                         joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))),
+                               onePage(Q_PRINTER))));
     mark("allThirtyTwo");
     press(B);
     press(B);
@@ -512,7 +522,8 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_LISTENER &&
-           samePages(g.index.missing, joinPages(onePage(Q_LISTENER), onePage(Q_PRINTER))));
+           samePages(g.index.missing, joinPages(joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK)),
+                                                onePage(Q_PRINTER))));
     mark("allThirtyThree");
     press(B);
     press(X);
@@ -531,8 +542,8 @@ void odysseyWalk(void) {
            placedAt(&g.p, PENNY_LAMP) == EAST_GLASS);
     press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 2 && g.index.ids[0] == Q_LISTENER &&
-           g.index.ids[1] == Q_PRINTER);
+    assert(g.index.leads && g.index.count == 3 && g.index.ids[2] == Q_KNOCK &&
+           g.index.ids[0] == Q_LISTENER && g.index.ids[1] == Q_PRINTER);
     press(X);
     assert(hasLead(&g.p, Q_LISTENER) && !g.p.listener && g.p.tracked == Q_LISTENER);
     go(0, -3);
@@ -542,7 +553,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_PRINTER &&
-           samePages(g.index.missing, onePage(Q_PRINTER)));
+           samePages(g.index.missing, joinPages(onePage(Q_PRINTER), onePage(Q_KNOCK))));
     mark("allThirtyFour");
     press(B);
     press(X);
@@ -554,8 +565,37 @@ void odysseyWalk(void) {
            g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME);
     skyFromHome(true);
     reached(Q_PRINTER);
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) && g.p.xp == 1852 &&
+    assert(samePages(finishedStories(&g.p), firstPages(Q_KNOCK)) && g.p.xp == 1852 &&
            g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME);
+    go(0, -3);
+    use(LEAVE);
+    knockWalk(true);
+    reached(Q_KNOCK);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
+    mark("allThirtySix");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    visitReader(KEEPER, "knockBack");
+    greetReader(KEEPER, NULL);
+    askReader("stamp said", "orrinMark");
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    visitReader(SAGE, NULL);
+    greetReader(SAGE, NULL);
+    askReader("old stamp", "unaMark");
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    findCottage("homeFromBellbough");
+    resumeTrip();
+    assert(g.p.xp == 1910 && g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME &&
+           g.p.knock & RETURN_WIRE && !(g.p.knock & SENT_SUPPER) && valid(&g.p));
 }
 
 static int primedPipe(int side) {

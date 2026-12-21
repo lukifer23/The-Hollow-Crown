@@ -3,6 +3,10 @@
 // Each threshold owns its orientation. The paired end defines the arrival,
 // including facing, so a road can bend while it is out of view.
 static const Gate gates[] = {
+    {LARCH_GATE, BOUGH_GATE, -1, 0,
+     "Turn north before the Bookbinder. Follow the copper pipe east. Press A for Bellbough."},
+    {BOUGH_GATE, LARCH_GATE, 1, 0,
+     "Walk west from the hollow tree. Press A at the leaf arch for Blackroot."},
     {WEST_ROAD, WIND_BACK, 1, 0,
      "Follow the west road out of Brindlewick. At the red apple arch, press A for Windmere."},
     {WIND_BACK, WEST_ROAD, -1, 0,

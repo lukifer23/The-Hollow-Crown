@@ -56,6 +56,14 @@ void occupation(const Game *g, Pose *p) {
         p->nod += .294f * p->work;
         p->look = (1 - p->work) * p->look + .115f * p->work * sinf(1.722f * p->elapsed);
     }
+    if (id == TANSY || id == JOSS) {
+        p->activity = n->activity;
+        bool listening = id == TANSY && p->activity != SERVE_TEA;
+        p->swing = ease(.44f + .69f * sinf(p->elapsed * (listening ? 1.79f : 1.39f)));
+        p->nod += p->work * (listening ? .265f - .28f * p->swing : .28f - .12f * p->swing);
+        p->tilt += p->work * (listening ? -.19f : .081f) * p->swing;
+        p->turn += p->work * .15f * sinf(p->elapsed * 1.27f);
+    }
     if (id == BESS || id == KIT) {
         p->activity = n->activity;
         float period = p->activity == SERVE_TEA ? .97f : id == BESS ? 1.9f : 2.38f;
@@ -129,6 +137,13 @@ bool workHand(Joint *j, const Pose *p, int k) {
         float raise = v * focus;
         to = k ? (V){.147f - raise * .086f, 1.046f + raise * .347f, .422f - .148f * raise}
                : (V){-.289f - .043f * v, .88f + .222f * (1 - v), .287f};
+    } else if (id == TANSY) {
+        // A wooden cup against her left ear, unwinding the speaking tube.
+        to = k ? (V){.196f, .922f + .117f * focus * v, .377f}
+               : (V){-.178f - .218f * v * focus, 1.005f + .541f * v * focus,
+                     .436f - .351f * v * focus};
+    } else if (id == JOSS) {
+        to = (V){.245f * s, .965f + .174f * v * focus + .043f * s * (v - .5f), .397f - .045f * v};
     } else if (id == BESS) {
         to = k ? (V){.245f - .104f * (1 - v) * focus, 1.007f + .18f * v * focus, .433f}
                : (V){-.17f, .925f + .288f * focus * v, .438f + .063f * v};
@@ -225,7 +240,36 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
         hammer(r, p, fine);
         return;
     }
-    if (id == BESS || id == KIT) {
+    if (id == TANSY && p->activity != SERVE_TEA) {
+        V a = grip(r, 0), b = grip(r, 1), c = between(a, b, .5f);
+        c.y -= .29f;
+        limb(a, c, .018f, .016f, 5, 0xdd7a38);
+        limb(c, b, .016f, .015f, 5, 0xf5a449);
+        V rim = between(a, r->pose[NECK].pos, .24f);
+        limb(a, rim, .06f, .114f, 7, 0x97502c);
+        limb(between(a, rim, .79f), rim, .117f, .122f, 7, 0xffc456);
+        taper(b.x, b.y - .107f, b.z, .073f, .072f, .219f, 7, 0x823f29);
+        taper(b.x, b.y - .073f, b.z, .088f, .088f, .156f, 7, 0x56cee8);
+        return;
+    }
+    if (id == JOSS) {
+        V a = grip(r, 0), b = grip(r, 1), c = between(a, b, .5f);
+        c.y -= .036f;
+        for (int side = 0; side < 2; side++) {
+            V tip = side ? a : b;
+            limb(c, tip, .089f, .027f, 6, 0xbc5d31);
+            c.y += .06f;
+            tip.y += .08f;
+            limb(c, tip, .086f, .024f, 5, 0xf8c15f);
+            c.y -= .06f;
+        }
+        V top = c;
+        top.y += .288f;
+        limb(c, top, .017f, .015f, 5, 0x78422b);
+        limb(between(c, top, .9f), between(b, c, .25f), .011f, .04f, 4, 0xf2683f);
+        return;
+    }
+    if (id == BESS || id == KIT || p->activity == SERVE_TEA) {
         V left = grip(r, 0), right = grip(r, 1);
         if (p->activity == SERVE_TEA) {
             V a = right;

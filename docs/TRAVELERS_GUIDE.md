@@ -18,7 +18,7 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 18 more leads. Two others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky).
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 19 more leads. Two others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky).
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
@@ -26,11 +26,56 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 * **A witness?** After examining Hobb's wheel, try Questions with Vico. Len has seen something too. The answers are optional.
 * **A different title?** If the wheel is still dry, Veil's paper boats lead you to the Waterworks first. Help Pip with the pipes before you can sort out Marn's missing ladle.
 
+## The Second Knock
+
+**Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.
+
+| Tansy’s note | The last east arch |
+|---|---|
+| ![The Second Knock on the Bell board](shots/bough/threeWords.png) | ![Copper pipe and double pennant](shots/bough/copperRoad.jpg) |
+
+1. Open **Select → L2**, look for **The Second Knock** and press **X**. If you already visited Bellbough, find its regular page in **Select → R2**. The note goes away once you've reached the place.
+2. Go east from Brindlewick to **Bellwater Falls**, east again to **Blackroot**, then turn north before the Bookbinder and follow the copper pipe toward the east arch. Press **A** at each crossing. Inside Bellbough the big tree has a door on every side.
+3. Look for **Tansy** in the hollow. She moves between [her listening post](shots/bough/mending.jpg), workbench, fire and the root. Try **R1** in conversation for questions, **X** for personal stories. If you've already made a call, give her a moment to put down her cutters, then speak again.
+
+| West bank | East bank |
+|---|---|
+| ![A blue drum bound in brass rings](shots/bough/glassBank.jpg) | ![The reed station among trees](shots/bough/reedBank.jpg) |
+
+**Mend the two lines.** Start at either station. Use the **D-pad** to choose a fitting, **A** to turn it clockwise and **X** to test. On the first two boards, follow the line from one round socket to the other. A check means that line is ready. **Y** marks a suggested piece with a star and gives the number of turns. On Story, the hint appears after two failed tests. **B** keeps your turns when you step away. Wait for the save notice before turning the game off.
+
+**Cross Chime Cut.** Use the long bridge north of the tree, or take a walk around either end of the ravine. The glass and reed lines must both work before the exchange can take a call. Press **Left** for low and **Right** for high, in any order. Each mark has a shape and a word. **X** starts the pattern over. Sign a refusal with **A**. Look for your marks again.
+
+<details>
+<summary>The high exchange, both answers and the reward</summary>
+
+| What the machine printed | The return line |
+|---|---|
+| ![The signature is right but the word has changed](shots/bough/falseReceipt.png) | ![Circles at the top and squares below](shots/bough/twoCircuits.png) |
+
+If you're still on the east bank, compare your turns with [the connected reed pipe](shots/bough/reedLine.png). Press **X** to hear the voice once the check appears.
+
+The stamp changes even today's refusal to YES. Keep the circles connected across the top **and** give the squares a way back across the lower part of the board. **X** tests both paths. Choose a question with **Up / Down**, then press **A**. Either answer counts. Listen for what Sedge says about the bell and what she wants her sister to remember.
+
+Return to Tansy. The **return wire** works as soon as she gives it to you. Dodge a real attack to recover **15 mana**, up to 100. It stays with you when you change your weapon. Jumping a wave and practicing with the captain are separate skills. Look for the blue ribbons over the four doors. Later, ask Orrin what he makes of the receipt.
+
+| Sedge on the line | Marked complete |
+|---|---|
+| ![A voice from under the boats](shots/bough/answered.jpg) | ![The journal confirms the reply reached Tansy](shots/bough/secondKnock.png) |
+
+</details>
+
+**A little longer in the wood.** Try the evening pot for health, stamina and mana. Joss has two stories for the quilt. Look for him by the boatyard south of the tree or at the west door. Read the rain book on the northeast bank, [ask Joss about the water](shots/bough/jossListens.jpg) and follow the western path to the old red ferry steps. The roots still close the route to the Drowned March. To return home take the west arch and go west through Blackroot and Bellwater.
+
+| Ten places to find | The old landing |
+|---|---|
+| ![Bellbough after a walk around both banks](shots/bough/roundTripMap.png) | ![The fare sign and red trail into the roots](shots/bough/elevenSteps.jpg) |
+
 ## The Amber Caravan
 
 **Side adventure.** You can set out on your first morning. No weapons, money or special shoes needed. There’s no time limit.
 
-1. Press **Select → L2 → Up** on a new traveler, or look for **The Amber Caravan** among the other slips. **A** shows the path to Hobb's orange wagon. If the slip is gone, try **Select → R2** for the story itself.
+1. Press **Select → L2** and use **Up / Down** to find **The Amber Caravan**. **A** shows the path to Hobb's orange wagon. If the slip is gone, try **Select → R2** for the story itself.
 2. Talk to Hobb. Walk around to the broken wheel. Press **A** to look underneath. Then take the road southwest out of town.
 3. Follow the white beetle to the ford. Look down at the mud where the paths meet. Keep west on the south bank until you see a huge pair of scales. Press **A** at the steps.
 
@@ -581,6 +626,12 @@ Open **Start**, then press **Y**. On the keyboard use **Escape**, then **Space**
 * **B** goes back to Pause. For the full quest list, press **X** there instead. The line below the current goal tells you what kind of story you're looking at. The main story, regional stories, investigations, personal stories, training and collections can overlap.
 * Keep the picture you sent Fox separate from the colors you wear now. If your book says the letter was answered, you're done. You can change your wings as often as you like.
 
+**Back after the Watch?** Tap **Left** on the first page to wrap to the last page you've uncovered. Look for five more pictures as you meet Vesper and Iris, sketch the White Stag, borrow the printer glass or reach Bellbough. Earlier travelers get each page from the things they've already done.
+
+| The Night Printer | The copper line |
+|---|---|
+| ![Stars on the cottage ceiling](shots/bough/pressCut.png) | ![The exchange and a question for the next journey](shots/bough/returnCut.png) |
+
 ## Leaving Brindlewick in The Long Road
 
 On the new build, look north along the main street and tip the camera up. A golden ring stands on the ridge above the roofs. You can walk there on your first day.
@@ -980,7 +1031,7 @@ Pip wears great big goggles and starts the day south of the bell. The apprentice
 * Tap **X** during a conversation to ask about the long night or the first morning. **L1 + A** goes straight to stories, even at the forge or a shop. At a keyboard use **F + E**. You can gather stories before you meet Pip.
 * Use **Up** and **Down** to pick a question and **A** to ask. The first answer gives you a patch. **A** lets you ask again. Both answers go into your book. A moon means the long night, a sun means the first morning.
 * Listen to Pip and four other people. Try the merchant, the innkeeper, the bellkeeper and the smith. Go back to Pip and choose **Sew a coat from our stories**. You get Patchwork, 25 XP and five points in Crafting. People still have stories after you finish.
-* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the twenty squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
+* Open **Friends** with **Select** then **Left**. Use **Up** or **Down** to find the quilt. Press **A** and move between the 22 squares with the D-pad. **A** turns a patch over. **X** stitches that side onto your coat. If you have yet to hear a story, the page tells you where to go. **B** closes the book.
 
 ![Fen's two memories in the storybook](shots/quilt.png)
 

@@ -31,11 +31,16 @@ typedef struct {
 typedef struct {
     Cell cells[GROUND + CHUNKS];
     Span spans[CANOPY];
-    int area, spanCount, bytes;
+    int area, spanCount, bytes, painted;
     GLuint vbo;
 } Landscape;
 static Landscape mapsInUse[3], *active, *writing;
-static GLuint surfaces[OUTDOORS];
+static GLuint surfaces[COUNT(mapsInUse)];
+enum { DISTRICT_WIDTH = 512, DISTRICT_BYTES = ((DISTRICT_WIDTH * DISTRICT_WIDTH * 4 - 1) / 3) * 2 };
+#define PAINT_SIZE(a, name, w, flags)                                                              \
+    _Static_assert(a == FIELD || w == DISTRICT_WIDTH, "remote paint size");
+LANDSCAPES(PAINT_SIZE)
+#undef PAINT_SIZE
 static int offset, oldest;
 static Cell middle[CHUNKS], buildings[CHUNKS];
 
@@ -163,9 +168,41 @@ int groundTexture(GLuint tex, const unsigned char *data, int width, bool grey) {
     return GetError() == GL_NO_ERROR ? bytes : 0;
 }
 
+// The two loaders use the same tightly packed RGB565 mip chains. Derive
+// level and row from the byte offset so cancelling a partially loaded
+// chain needs just one reset. The texture is never used until complete.
+int paintRows(GLuint tex, const unsigned char *data, int width, int offset, int budget) {
+    BindTexture(GL_TEXTURE_2D, tex);
+    PixelStorei(GL_UNPACK_ALIGNMENT, 2);
+    int sent = 0;
+    for (int level = 0, w = width; w > 0; level++, w >>= 1) {
+        int stride = 2 * w;
+        if (offset >= stride * w) {
+            offset -= stride * w;
+            data += stride * w;
+            continue;
+        }
+        int first = offset / stride;
+        int rows = (budget - sent) / stride;
+        if (rows > w - first)
+            rows = w - first;
+        if (rows <= 0)
+            break;
+        TexSubImage2D(GL_TEXTURE_2D, level, 0, first, w, rows, GL_RGB, GL_UNSIGNED_SHORT_5_6_5,
+                      data + offset);
+        sent += rows * stride;
+        if (first + rows < w)
+            break;
+        offset = 0;
+        data += stride * w;
+    }
+    PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    return GetError() == GL_NO_ERROR ? sent : -1;
+}
+
 // Brindlewick stays pinned. An approach owns at most one incomplete
 // buffer. Never let staticGeometry see a partial buffer, even after a
-// load from a save beside a gate. The largest current district is 3173 KiB.
+// load from a save beside a gate. Each district has a 3.5 MiB limit.
 enum {
     ARCH_PARTS = CHUNKS * 2 + 1,
     REMOTE_VERTICES = 224 * 1024,
@@ -174,7 +211,7 @@ enum {
 };
 static struct {
     Landscape *slot;
-    int area, part, used, waiting;
+    int area, part, used, waiting, paintedBytes;
     Vertex batch[COUNT(verts) + BURST];
 } progress;
 
@@ -208,9 +245,28 @@ static bool advance(int area) {
         s->area = -1;
         progress.slot = s;
         progress.area = area;
-        progress.part = progress.waiting = progress.used = 0;
+        progress.part = progress.waiting = progress.used = progress.paintedBytes = 0;
     }
     writing = progress.slot;
+    int target = surveyIndex(area);
+    // Use the same per-frame allowance for paint and vertices. A nearby
+    // arch may borrow a cold slot, never the one under the player's feet.
+    if (writing->painted != target) {
+        writing->painted = -1;
+        int sent = paintRows(surfaces[writing - mapsInUse], maps[target].data, DISTRICT_WIDTH,
+                             progress.paintedBytes, BURST * sizeof(Vertex));
+        if (sent <= 0)
+            return false;
+        progress.paintedBytes += sent;
+        if (progress.paintedBytes == DISTRICT_BYTES)
+            writing->painted = target;
+        stats.uploadBytes += sent;
+        stats.uploadMs += elapsedMs(begin);
+        stats.streamMs += elapsedMs(begin);
+        stats.lastStreamMs = stats.streamMs;
+        stats.streamKiB = stats.uploadBytes / 1024;
+        return true;
+    }
     for (int i = 0; i < PIECES && progress.part < ARCH_PARTS && progress.waiting < BURST; ++i) {
         int n = progress.part++;
         int part = n < CHUNKS ? n : n == CHUNKS ? MONUMENTS : GROUND + n - CHUNKS - 1;
@@ -241,6 +297,10 @@ static bool advance(int area) {
     if (progress.part == ARCH_PARTS && !progress.waiting) {
         writing->area = area;
         writing->bytes = progress.used * sizeof(Vertex);
+#ifndef TEKKO
+        fprintf(stderr, "district %d, %d triangles, %d KiB\n", area, progress.used / 3,
+                writing->bytes / 1024);
+#endif
         progress.slot = NULL;
         ++stats.prepared;
         ++stats.residentMaps;
@@ -270,6 +330,10 @@ bool prepareScenery(const Game *g) {
         choose(s);
     } else if (g->page == PLAY) {
         int to = nearbyDistrict(&g->p, 24.f);
+        // Fox's third petal is close to the junction. Wait for the traveler
+        // to take the eastern spur before evicting Bellwater on the way home.
+        if (area == BLACKROOT && to == BELLBOUGH && g->p.x < sites[LARCH_GATE].x - 20.f)
+            to = -1;
         if (to >= 0 && !resident(to) && !advance(to))
             return false;
     }
@@ -286,11 +350,10 @@ bool primeSurfaces(GLuint soil) {
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
     cameraUniforms(soil, FIELD);
-    for (int i = 0; i < OUTDOORS; i++)
-        if (i != INDEX_FIELD) {
-            BindTexture(GL_TEXTURE_2D, surfaces[i]);
-            DrawArrays(GL_TRIANGLES, field->cells[GROUND + 12].start, 6);
-        }
+    for (int i = 1; i < COUNT(surfaces); i++) {
+        BindTexture(GL_TEXTURE_2D, surfaces[i]);
+        DrawArrays(GL_TRIANGLES, field->cells[GROUND + 12].start, 6);
+    }
     return GetError() == GL_NO_ERROR;
 }
 
@@ -307,10 +370,16 @@ bool firstScenery(void) {
     }
     active = mapsInUse;
     oldest = 1;
-    GenTextures(OUTDOORS, surfaces);
+    GenTextures(COUNT(surfaces), surfaces);
     int textures = 0;
-    for (int i = 0; i < OUTDOORS; i++) {
-        int bytes = groundTexture(surfaces[i], maps[i].data, maps[i].width, false);
+    // The two direct neighbors get first use. More surveys cost no
+    // additional resident texture storage and keep full-size mipmaps.
+    const int initial[] = {INDEX_FIELD, INDEX_WINDMERE, INDEX_BELLWATER};
+    _Static_assert(COUNT(initial) == COUNT(surfaces), "One terrain chain per landscape slot");
+    for (int i = 0; i < COUNT(surfaces); i++) {
+        int key = initial[i];
+        mapsInUse[i].painted = key;
+        int bytes = groundTexture(surfaces[i], maps[key].data, maps[key].width, false);
         if (!bytes)
             return false;
         textures += bytes;
@@ -326,7 +395,7 @@ bool firstScenery(void) {
 }
 
 void freeScenery(void) {
-    DeleteTextures(OUTDOORS, surfaces);
+    DeleteTextures(COUNT(surfaces), surfaces);
     for (int i = 0; i < COUNT(mapsInUse); ++i)
         DeleteBuffers(1, &mapsInUse[i].vbo);
     memset(mapsInUse, 0, sizeof mapsInUse);
@@ -371,11 +440,17 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     BindBuffer(GL_ARRAY_BUFFER, active->vbo);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
+    bool field = a == FIELD;
     bool visible[CHUNKS], groundVisible[CHUNKS], woods[CHUNKS], homes[CHUNKS];
     for (int i = 0; i < CHUNKS; i++) {
         Cell b = cells[i];
         float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-        if (f) {
+        if (a == BELLBOUGH) {
+            // Whole crowns, the inside of the Common Tree and both banks of
+            // the bridge can stay in view well behind a 16 m cell's centre.
+            visible[i] = inFrustum(f, &b.bounds);
+            groundVisible[i] = inFrustum(f, &cells[GROUND + i].bounds);
+        } else if (field) {
             bool use = nearVillage(i % 8 / 2 - 2, i / 16 - 2);
             bool near=x*x+z*z < 37*37;
             visible[i] = use && near && inFrustum(f, &b.bounds);
@@ -387,10 +462,12 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             visible[i] = groundVisible[i] =
                 d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
         }
-        stats.cells += visible[i] || groundVisible[i] || (f && (woods[i] || homes[i]));
+        stats.cells += visible[i] || groundVisible[i] || (field && (woods[i] || homes[i]));
     }
     cameraUniforms(soilP, a);
-    BindTexture(GL_TEXTURE_2D, surfaces[surveyIndex(a)]);
+    if (active->painted != surveyIndex(a))
+        abort();
+    BindTexture(GL_TEXTURE_2D, surfaces[active - mapsInUse]);
     submitCells(cells+GROUND, groundVisible, NULL, 0);
     cameraUniforms(worldP, a);
     // Spans are in cell order. Keep every overlap even during a dive
@@ -413,12 +490,12 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
                               fabsf(x * c - z * s)))
                 skip[skips++] = spans[i];
         }
-    if (f)
+    if (field)
         drawMonuments(f);
     else
         batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
     submitCells(cells, visible, skip, skips);
-    if(f) {
+    if (field) {
         submitCells(middle, woods, NULL, 0);
         submitCells(buildings, homes, NULL, 0);
     }

@@ -22,6 +22,7 @@ enum {
     M_SKYWORKS,
     M_ECLIPSE,
     M_FAIR,
+    M_EXCHANGE,
     THEMES
 };
 

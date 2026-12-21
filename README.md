@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -81,6 +81,42 @@ Travel east through Bellwater to the arch with green lamps. Talk to Wick or clim
 Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an open flower on the west hill. If Fox already has your picture, the letter got through. Press **A** on the checked picture to read the answer, or try the other picture to change wing color. Your cottage gets a copy of the original.
 
 ## The Age of Shadows
+
+### The Second Knock
+
+**0.73 · [East through Blackroot](docs/TRAVELERS_GUIDE.md#the-second-knock)**
+
+Tansy mends the copper pipes that let families speak across the forest. Yesterday she asked her sister if she'd like a bowl of cold nails for supper. Her sister said yes.
+
+| A copper trail in Blackroot | Step inside the Common Tree |
+|---|---|
+| ![A pipe with blue fittings winds up to the eastern arch](docs/shots/bough/copperRoad.jpg) | ![Warm windows and an open door in a vast hollow tree](docs/shots/bough/commonTree.jpg) |
+| ![Four roads meet under the brass wheel in the middle of the tree](docs/shots/bough/fourDoors.jpg) | ![Tansy remembers a question with a very strange answer](docs/shots/bough/coldNails.jpg) |
+
+Follow **The Second Knock** from the bell board, or go straight through the three east arches from Brindlewick. New and returning travelers can take either bank first. Find the glass drum, free the reed pipe and try signing a message with three knocks of your own. Watch what comes back.
+
+| The glass drum | The view across Chime Cut |
+|---|---|
+| ![The first pipe puzzle with an optional star hint](docs/shots/bough/glassHint.png) | ![The bridge drops toward the middle of the gorge under the trees](docs/shots/bough/chimeCut.jpg) |
+| ![The three knocks have distinct shapes as well as pitches](docs/shots/bough/ourKnock.png) | ![Joss in his boatyard with a little model of a ferry](docs/shots/bough/keel.jpg) |
+
+This opens **Act IV**. The high exchange, both banks, Joss's boatyard, the old ferry landing and ten local map discoveries are playable. The steps toward the Drowned March end in roots. Ask around, look for a gardener's record of an impossible tide and stop for barley at the fire.
+
+[Returning with a save from the Watch?](docs/TRAVELERS_GUIDE.md#story-so-far) Press **Start → Y**, then **Left** to wrap to your last illustrated page. Five more woodcuts cover Vesper, Six Feet Trading, the White Stag, the Night Printer and Bellbough. They appear as you find their subjects.
+
+| A gold heron | Six little feet | A voice in a tree |
+|---|---|---|
+| ![The long watch](docs/shots/bough/heronCut.png) | ![A very small lamp](docs/shots/bough/pennyCut.png) | ![Borrowed winter](docs/shots/bough/stagCut.png) |
+
+<details>
+<summary>Cross the bridge both ways</summary>
+
+| Looking north to the exchange | Looking south to the Common Tree |
+|---|---|
+| ![The gold horn above the bridge](docs/shots/bough/openHorn.jpg) | ![Windows under the great canopy](docs/shots/bough/treeFromCut.jpg) |
+| ![The horn on the far bank](docs/shots/bough/highExchange.jpg) | ![Blue ribbons at the door after the call](docs/shots/bough/silkDoor.jpg) |
+
+</details>
 
 ### The Last Shift
 
@@ -510,7 +546,7 @@ A copper wire hangs high above the Bellcut. Someone once trusted it with the pos
 
 Walk south from Brindlewick, past the wedding tree. Look for the windlass, the three blue panes or the singers’ hollow. Press **A** and then **Y** to [try the machinery](docs/TRAVELERS_GUIDE.md#when-the-wire-sang). You can go on your very first morning.
 
-Press **R1** during a conversation to [ask around](docs/TRAVELERS_GUIDE.md#a-place-at-the-table). Twenty people and creatures have stories to tell. Some answers open up a conversation with someone else.
+Press **R1** during a conversation to [ask around](docs/TRAVELERS_GUIDE.md#a-place-at-the-table). You can ask 24 people and creatures about their lives and discoveries. Some answers open up a conversation with someone else.
 
 **Story so far**
 
@@ -528,7 +564,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.72, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-072) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
+**On the three configured Tekkos (0.73, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-073) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -571,12 +607,13 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.72 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.73 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. There are 35 journal stories in the development build. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 36 journal stories in the development build. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
+* [The Second Knock](#the-second-knock) opens at the bell board or on entering Bellbough. Follow the three east arches through Bellwater Falls and Blackroot.
 * [The Amber Caravan](#the-amber-caravan) starts with a broken wagon on the south side of Brindlewick.
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
 * [A Sky to Share and The Hour They Kept](#the-vault-beneath-the-watch) follow the refusal at the Citadel. Use the star chart, the shutters, the furnace and the two bells.
@@ -595,6 +632,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.73](docs/VALIDATION.md#physical-073), two fresh travelers reached Bellbough in different ways. The [bell board route](benchmarks/tekko/0.73-knock-480.csv.gz) averaged **44.94 FPS** in play. [Joss’s route](benchmarks/tekko/0.73-tideletter-480.csv.gz) averaged **48.20 FPS**. Both ran at 480×360 with a 640×480 interface, verified the reply and reward after reload and stayed below 44 MiB peak process memory. Each route had one gameplay frame over 50 ms.
 
 On the [original Tekko with 0.72](docs/VALIDATION.md#physical-072), a traveler went from Brindlewick through the Watch, freed Vesper, made a pocket sky and returned home. Gameplay averaged **54.26 FPS** across that trip, including **55.08 in the six Vault chambers**. Peak process memory was 43.8 MiB. Five transition frames took at least 50 ms. [Full trace](benchmarks/tekko/0.72-nightprint-480.csv.gz)
 

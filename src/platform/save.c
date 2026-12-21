@@ -134,11 +134,12 @@ bool valid(const Save *p) {
         return false;
     if (!validVisits(p) || !validFlags(p) || !validLayout(p) || !validPottery(p))
         return false;
-    if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
+    if ((p->boughSites & ~BOUGH_SIGHTS) || (p->shore & ~REACH_SIGHTS) ||
+        (p->passRead & ~PASS_SIGHTS))
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p))
+        !validFinds(p) || !validKnock(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -250,6 +251,9 @@ enum {
     LISTENER_RECORD = 0xa0301,
     PRINTER_RECORD = 0xb0001,
     RECOVERED_BASE = 0xb0100,
+    BOUGH_VISITS = 0xc0001,
+    BOUGH_HISTORY = 0xc0002,
+    VALVE_BASE = 0xc0100,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -257,6 +261,11 @@ typedef struct {
     int i;
 } Buf;
 static void put(Buf *b, uint32_t u) {
+    // A missed schema count must fail before touching either bank.
+    if (b->i > BANK_BYTES - 4) {
+        b->i = BANK_BYTES + 1;
+        return;
+    }
     for (int i = 0; i < 4; i++)
         b->data[b->i++] = u >> (i * 8);
 }
@@ -284,7 +293,8 @@ enum {
     // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
-        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES,
+        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
+        COUNT(((Save *)0)->valves),
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -423,6 +433,30 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.wings[tag - SMALL_WINGS] = (uint16_t)value;
+                continue;
+            }
+            if (tag == BOUGH_HISTORY) {
+                if (value & ~KNOCK_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.knock = value;
+                continue;
+            }
+            if (tag >= VALVE_BASE && tag < VALVE_BASE + COUNT(r->p.valves)) {
+                if (value & ~VALVE_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.valves[tag - VALVE_BASE] = value;
+                continue;
+            }
+            if (tag == BOUGH_VISITS) {
+                if (value & ~BOUGH_SIGHTS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.boughSites = (int)value;
                 continue;
             }
             if (tag >= RECOVERED_BASE && tag < RECOVERED_BASE + FIND_WORDS) {
@@ -758,6 +792,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->tracked == Q_VESPER && !(p->skyworks & FIRED_POST)) ||
             (inMeridian(p->area) && !p->keeper))
             return -2;
+        if ((p->tracked == Q_KNOCK && !p->knock && !hasLead(p, Q_KNOCK)) ||
+            (p->area == BELLBOUGH && !(p->knock & ENTERED_BOUGH)))
+            return -2;
         if ((p->tracked == Q_PRINTER && !p->printer && !hasLead(p, Q_PRINTER)) ||
             (p->area == NIGHT_ROOM && !(p->printer & SAW_NURSERY)))
             return -2;
@@ -1064,7 +1101,22 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, value);
             }
         }
+        if (val->p.boughSites) {
+            put(&b, BOUGH_VISITS);
+            put(&b, val->p.boughSites);
+        }
+        if (val->p.knock) {
+            put(&b, BOUGH_HISTORY);
+            put(&b, val->p.knock);
+        }
+        for (int k = 0; k < COUNT(val->p.valves); k++)
+            if (val->p.valves[k]) {
+                put(&b, VALVE_BASE + k);
+                put(&b, val->p.valves[k]);
+            }
     }
+    if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)
+        return failed(CARD_STATE);
     put(&b, crc(&b));
     // Refuse to replace a bank if schema edits produced an unreadable record.
     Record check = {0};

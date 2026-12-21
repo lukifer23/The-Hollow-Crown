@@ -297,9 +297,9 @@ def check_landscapes(frames, detour=False):
     loads=hits=pieces=0
     for row in frames:
         assert 1 <= int(row["map_slots"]) <= 3
-        # Five original mip chains (one 1024 and four 512s), two
-        # remote buffers plus the village and the interior buffer.
-        assert 0 < int(row["terrain_tex_kib"]) <= 5462
+        # One village mip chain at 1024, two full remote chains at 512.
+        # The two remote geometry buffers remain paired with their paint.
+        assert 0 < int(row["terrain_tex_kib"]) <= 4096
         assert 0 < int(row["geometry_kib"]) <= 15000
         assert not int(row["gate_fallback"])
         assert 0 <= int(row["upload_bytes"]) <= 128 * 1024
@@ -658,25 +658,25 @@ def room_vesper(frames):
 
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
-            "housePrint", "goldenPrint", "guestPrint")
+            "housePrint", "goldenPrint", "guestPrint", "heronCut","pennyCut","stagCut","pressCut","returnCut")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==840*768*3
-sheet = Image.frombytes("RGB",(840,768),printed)
+assert len(printed)==840*960*3
+sheet = Image.frombytes("RGB",(840,960),printed)
 
 def check_clue(im, col):
     x = (2+col)*168
-    original = sheet.crop((x,576,x+168,768))
+    original = sheet.crop((x,768,x+168,960))
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
-for i, name in enumerate(chapters):
+for name, i in zip(chapters, (*range(15), *range(17,22)), strict=True):
     x, y = i%5*168, i//5*192
     plate = sheet.crop((x,y,x+168,y+192))
     delta = ImageChops.difference(plate,case[name].crop((47,95,215,287)))
@@ -1062,6 +1062,7 @@ done_row("allThirtyTwo",5)
 done_row("allThirtyThree",5)
 done_row("allThirtyFour",5)
 done_row("allThirtyFive",5)
+done_row("allThirtySix",5)
 # Distinct line colors and glints in the cottage. Check the body of each
 # drawing, away from controls, arrows and the name of the picture.
 skyInk=lambda r,g,b:r>=153 and b>=190 and b>g*1.12
@@ -1084,7 +1085,7 @@ assert pixels_in(printing["suspendedSky"],(155,58,517,222),amber)>420
 for frame in ("twoBoots","aLetterForMe","silverFish"):
     assert pixels_in(printing[frame],(45,65,342,360),teal)>340,frame
 assert pixels_in(printing["brassRings"],(406,244,534,350),teal)>100
-print("PASS 35 stories, workshop, registration rings, three pictures and a saved dragon sky")
+print("PASS 36 stories, workshop, registration rings, three pictures and a saved dragon sky")
 # The very last order and its confirmation used to compete with the
 # hint line. Require the selected stop, prices, a real gift and its owner.
 assert pixels_in(case["glowFromIris"],(270,128,397,260),amber)>650
@@ -1207,3 +1208,30 @@ assert pixels_in(market["lampBeetle"],(157,113,425,287), amber)>2600
 assert pixels_in(market["twoLamps"],(163,166,290,337), amber)>290
 assert pixels_in(market["pennyWaits"],(382,58,618,91),amber)>233
 print("PASS gear, two road marks, canal chart, ruler, beetle, escort and one shared hall mesh")
+
+# Match a pair of separate colored paths as well as a mono print receipt.
+# A solved second path must actually light up, even at reduced resolution.
+def bough_transfer(frames):
+    rows = list(frames)
+    assert all(0 < int(row['terrain_tex_kib']) <= 4096 for row in rows)
+    assert max(int(row['upload_bytes']) for row in rows) <= 131072
+    assert sum(int(row['gate_pieces']) for row in rows) == 3 * 129
+    assert sum(int(row['map_built']) for row in rows) == 3
+    assert sum(int(row['map_evicted']) for row in rows) == 1
+    assert not any(int(row['gate_fallback']) or int(row['gate_cancel']) for row in rows)
+
+
+lines = capture(("glassHint","glassLine","ourKnock","falseReceipt","twoCircuits","unbroken",
+                 "firstCall","answered","copperWire","silkDoor","branchMap"),
+                width=320, route="build/knock.txt", index="build/knock-points.txt", verify=True, metrics=bough_transfer)
+for mark in (amber,teal):
+    connected = pixels_in(lines["unbroken"], (80,100,554,338), mark)
+    broken = pixels_in(lines["twoCircuits"], (80,100,554,338), mark)
+    assert connected > 5000 and connected > broken + 3000
+assert pixels_in(lines["glassLine"],(161,144,493,320),amber) > 4350
+assert pixels_in(lines["glassHint"],(161,144,493,320),amber) < 3750
+assert pixels_in(lines["falseReceipt"],(180,270,457,336),cream)>8000
+for caption in ("answered","copperWire"):
+    assert pixels_in(lines[caption],(49,345,590,427),cream)>2200, caption
+assert pixels_in(lines["silkDoor"],(0,75,640,217),teal)>3600
+print("PASS Bellbough outbound and return circuits, stamped answer, call, coil and ribbons")

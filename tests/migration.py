@@ -336,6 +336,15 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x10015, 1), # no Hobb conversation
               current[:92] + pack('<II', 0x10016, 1), # no Iris conversation
               current[:92] + pack('<II', 0x60019, 255), # stored sky before printing
+              current[:92] + pack('<II', 0x50002, 4), # Tansy's patch before Bellbough
+              current[:92] + pack('<II', 0x10017, 1), # no Tansy introduction
+              current[:92] + pack('<II', 0x10018, 1), # no Joss introduction
+              current[:92] + pack('<II', 0xc0001, 1), # visit before arrival
+              current[:92] + pack('<II', 0xc0002, 0), # absent opening
+              current[:92] + pack('<II', 0xc0002, 1+16), # stamp without local lines
+              current[:92] + pack('<II', 0xc0002, 1+64), # coil without call
+              current[:92] + pack('<IIII', 0xc0002,1,0xc0100,1<<10), # sealed cell
+              current[:92] + pack('<IIII', 0xc0002,1,0xc0102,1), # bypass before ticket
               current[:92] + pack('<II', 0xb0100, 0), # no claims
               current[:92] + pack('<II', 0xb0100, 1), # brace before releasing the mould
               current[:92] + pack('<II', 0xb0101, 0x10), # no signal yet
@@ -456,7 +465,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60010,255), # stored unknown gift
                       current[:92]+pack('<II',0x60040,32), # a sixth story
                       current[:92]+pack('<II',0x50001,4),
-                      current[:92]+pack('<II',0x50002,4),
+                      current[:92]+pack('<II',0x50002,16), # next seam after Joss
                       current[:92]+pack('<II',0x2000c,1<<26),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
@@ -489,11 +498,15 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60014,255),
                       current[:92]+pack('<II',0x60016,255),
                       current[:92]+pack('<II',0x60018,255),
+                      current[:92]+pack('<II',0xc0001,1<<10),
+                      current[:92]+pack('<II',0xc0002,1<<17),
+                      current[:92]+pack('<II',0xc0100,1<<24),
+                      current[:92]+pack('<II',0xc0103,1),
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
                       current[:92]+pack('<II',0xb0102,1), # next cache group
                       current[:92]+pack('<II',0xb0001,128),
                       current[:92]+pack('<II',0x6001a,255),
-                      current[:92]+pack('<II',0x10017,1),
+                      current[:92]+pack('<II',0x10019,1), # next speaker after Joss
                       current[:92]+pack('<II',0x10016,1<<31),
                       current[:92]+pack('<II',0xa0001,4095), # future den
                       current[:92]+pack('<II',0xa0001,1<<31),
@@ -519,7 +532,11 @@ with TemporaryDirectory() as directory:
                       current[:-4] + pack('<II', 48879, 37)):
         v1.write_bytes(original)
         v2.write_bytes(signed(protected))
-        run(directory, 'reject')
+        try:
+            run(directory, 'reject')
+        except subprocess.CalledProcessError:
+            print("Unexpected admission or status for",protected[-16:].hex(),file=sys.stderr)
+            raise
         assert v1.read_bytes() == original
         assert v2.read_bytes() == signed(protected)
 
@@ -907,3 +924,23 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>808
         assert data[92:-4]==seed[92:-4]
     print("PASS prior company, dialogue, furniture, locations and sketches in both banks")
+
+# The 5a13ac5 disposable 35-story journey, including funds, projector and
+# permanent Watch signal. The original profile predates both new contacts.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-072.hex").read_text())
+    assert len(seed)==1136 and signed(seed[:-4])==seed
+    assert unpack_from("<5I",seed)==(0x4e574144,29,0,885,3)
+    assert unpack_from("<I",seed,len(seed)-4)[0]==0xbbfb1a33
+    (Path(directory)/"dawn-0-1.save").write_bytes(seed)
+    run(directory,"old_bough")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>885
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0xc0002] & 127 == 127 and fields[0xc0002] >> 14 == 2
+        assert fields[0xb0001]==0x36f and fields[0x90002]==0x57e0
+        assert all(fields[0xc0100+board] for board in range(3))
+    print(f"PASS 0.72 to Bellbough, three valves, both banks, {len(seed)} to {len(data)} bytes")

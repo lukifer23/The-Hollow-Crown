@@ -29,8 +29,22 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [MERIDIAN] = {"The Noon Cage", 15, 18, true},
                              [HOURWELL] = {"The Well of Hours", 12.5f, 14.75f, true},
                              [UNDERFAIR] = {"The Underfair", 14, 17, true},
-                             [NIGHT_ROOM] = {"The Night Printer", 11.5f, 13.5f, true}};
+                             [NIGHT_ROOM] = {"The Night Printer", 11.5f, 13.5f, true},
+                             [BELLBOUGH] = {"Bellbough", 59, 59, false}};
 const Site sites[SITES] = {
+    [LARCH_GATE] = {BLACKROOT, 47, 29, 0xffbc74, "East to Bellbough", ""},
+    [BOUGH_GATE] = {BELLBOUGH, -47, 16, 0x85ecd9, "West to Blackroot", ""},
+    [TANSY] = {BELLBOUGH, 3, 19, 0xffb663, "Tansy  /  Line mender", ""},
+    [COPY_BELL] = {BELLBOUGH, -30, 31, 0xffbf76, "Turn the glass drum", ""},
+    [REED_BELL] = {BELLBOUGH, 32, 25, 0x79e8eb, "Free the reed pipe", ""},
+    [HIGH_RELAY] = {BELLBOUGH, 0, 68, 0xffc168, "Use the high exchange", ""},
+    [JOSS] = {BELLBOUGH, -18, -9, 0x25637b, "Joss  /  Ferryman", ""},
+    [EVENING_POT] = {BELLBOUGH, -4, 12, 0xff976c, "Try the evening pot", ""},
+    [FERRY_SIGN] = {BELLBOUGH, -22, 61, 0xa3efff, "Read the ferry sign", ""},
+    [MENDER_BENCH] = {BELLBOUGH, 5, 12, 0xffbb65, "Read the mending book", ""},
+    [FIRST_SPLICE] = {BELLBOUGH, 26, -6, 0xffdd91, "Trace the first splice", ""},
+    [SOUNDING_POST] = {BELLBOUGH, -3, 33, 0x80ecd5, "Sound the bridge", ""},
+    [RAIN_GAUGE] = {BELLBOUGH, 24, 60, 0x95e9fc, "Measure the rain", ""},
     [FORGE_STRAP] = {SHIELD_FORGE, -5.17f, -1.82f, 0xffb74d, "Lift the loose shield", ""},
     [HALL_LINING] = {GREAT_HALL, -7.68f, 5.62f, 0xffcc63, "Search the banner hem", ""},
     [SIEVE] = {TIDE_GLASS, 10.29f, 7.04f, 0x7afffa, "Sift the basin", ""},
@@ -352,9 +366,9 @@ const Site sites[SITES] = {
     [STORY_CHAIR] = {HOME, -4.41f, -1.2075f, 0xffcb77, "Sit and read", ""},
     [BLUE_JUG] = {INN, 1.74f, -.37f, 0x52baae, "Breakfast with Marn", ""}};
 
-static const int townsfolk[] = {KEEPER, SMITH,  INNKEEPER, TRADER, SHEPHERD, PIP,      SAGE,
-                                GUARD,  HEALER, STRANGER,  AMA,    ORLA,     NIM,      YARA,
-                                EDA,    JORY,   BESS,      KIT,    HOBB,     IRIS_WAIN};
+static const int townsfolk[] = {KEEPER, SMITH,    INNKEEPER, TRADER,    SHEPHERD, PIP,  SAGE, GUARD,
+                                HEALER, STRANGER, AMA,       ORLA,      NIM,      YARA, EDA,  JORY,
+                                BESS,   KIT,      HOBB,      IRIS_WAIN, TANSY,    JOSS};
 _Static_assert(COUNT(townsfolk) == RESIDENTS, "Mismatch between actors and poses");
 // Metres per model unit. A taller stride covers more ground at the
 // same animation phase. Both the schedule and skeleton need the scale.
@@ -364,7 +378,8 @@ float actorHeight(int id) {
         [SHEPHERD] = .949f, [PIP] = .853f,      [SAGE] = 1.06f,      [GUARD] = 1.116f,
         [HEALER] = 1,       [STRANGER] = 1.09f, [AMA] = 1.014f,      [ORLA] = 1.06f,
         [NIM] = .913f,      [YARA] = 1.034f,    [EDA] = .978f,       [JORY] = 1.029f,
-        [BESS] = 1.013f,    [KIT] = .933f,      [HOBB] = .985f,      [IRIS_WAIN] = 1.08f};
+        [BESS] = 1.013f,    [KIT] = .933f,      [HOBB] = .985f,      [IRIS_WAIN] = 1.08f,
+        [TANSY] = .974f,    [JOSS] = 1.063f};
     return (unsigned)id < SITES && height[id] > 0 ? height[id] : 1;
 }
 
@@ -396,7 +411,10 @@ Site liveSite(const Game *g, int id) {
         } else
             s.area = -1;
     }
-    int k = (unsigned)id <= STRANGER ? id : id == EDA || id == JORY || id==BESS || id==KIT ? actorIndex(id) : -1;
+    int k = (unsigned)id <= STRANGER ? id
+            : id == EDA || id == JORY || id == BESS || id == KIT || id == TANSY || id == JOSS
+                ? actorIndex(id)
+                : -1;
     if (g && k >= 0 && g->folk[k].station) {
         s.x=g->folk[k].at.x;
         s.z=g->folk[k].at.z;

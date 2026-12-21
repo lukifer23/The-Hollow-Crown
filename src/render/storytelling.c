@@ -17,22 +17,24 @@ static const Manner lines[] = {
     [NIM] = {PROMISE, 1, 49, -.058f},           [YARA] = {FINGER_POINT, 1, 44, -.117f},
     [EDA] = {OPEN_HAND, 0, 45, .08f},           [JORY] = {FINGER_POINT, 1, 55, -.15f},
     [BESS] = {PALM_UP, 0, 61, .107f},           [KIT] = {OPEN_HAND, 1, 19, -.17f},
-    [HOBB] = {PALM_UP, 1, 36, .135f},           [IRIS_WAIN] = {FINGER_POINT, 0, 21, -.114f}};
+    [HOBB] = {PALM_UP, 1, 36, .135f},           [IRIS_WAIN] = {FINGER_POINT, 0, 21, -.114f},
+    [TANSY] = {PALM_UP, 1, 19, .08f},           [JOSS] = {OPEN_HAND, 0, 49, -.095f}};
 
 // A second delivery for the sunrise. Fen finally drops the salute,
 // Pip offers a hand to the cat and Yara waves through the ice.
 static Manner delivery(const Game *g, int role) {
     static const Manner dawn[] = {
-        [KEEPER] = {PROMISE, 0, 63, .047f},     [SMITH] = {FINGER_POINT, 1, 71, -.092f},
-        [INNKEEPER] = {PALM_UP, 0, 28, .095f},  [TRADER] = {FINGER_POINT, 0, 45, -.086f},
-        [SHEPHERD] = {OPEN_HAND, 1, 50, .115f}, [PIP] = {PALM_UP, 0, 23, -.154f},
-        [SAGE] = {OPEN_HAND, 0, 75, .078f},     [GUARD] = {PALM_UP, 0, 57, -.127f},
-        [HEALER] = {PALM_UP, 1, 41, .095f},     [STRANGER] = {PROMISE, 1, 83, .086f},
-        [AMA] = {FINGER_POINT, 1, 43, .109f},   [ORLA] = {OPEN_HAND, 0, 55, -.122f},
-        [NIM] = {FINGER_POINT, 1, 62, .083f},   [YARA] = {OPEN_HAND, 0, 94, -.08f},
-        [EDA] = {PALM_UP, 1, 56, -.12f},        [JORY] = {PROMISE, 0, 69, .09f},
-        [BESS] = {PROMISE, 1, 29, -.068f},      [KIT] = {FINGER_POINT, 0, 17, -.136f},
-        [HOBB] = {OPEN_HAND, 0, 48, -.095f},    [IRIS_WAIN] = {PROMISE, 1, 32, .13f}};
+        [KEEPER] = {PROMISE, 0, 63, .047f},      [SMITH] = {FINGER_POINT, 1, 71, -.092f},
+        [INNKEEPER] = {PALM_UP, 0, 28, .095f},   [TRADER] = {FINGER_POINT, 0, 45, -.086f},
+        [SHEPHERD] = {OPEN_HAND, 1, 50, .115f},  [PIP] = {PALM_UP, 0, 23, -.154f},
+        [SAGE] = {OPEN_HAND, 0, 75, .078f},      [GUARD] = {PALM_UP, 0, 57, -.127f},
+        [HEALER] = {PALM_UP, 1, 41, .095f},      [STRANGER] = {PROMISE, 1, 83, .086f},
+        [AMA] = {FINGER_POINT, 1, 43, .109f},    [ORLA] = {OPEN_HAND, 0, 55, -.122f},
+        [NIM] = {FINGER_POINT, 1, 62, .083f},    [YARA] = {OPEN_HAND, 0, 94, -.08f},
+        [EDA] = {PALM_UP, 1, 56, -.12f},         [JORY] = {PROMISE, 0, 69, .09f},
+        [BESS] = {PROMISE, 1, 29, -.068f},       [KIT] = {FINGER_POINT, 0, 17, -.136f},
+        [HOBB] = {OPEN_HAND, 0, 48, -.095f},     [IRIS_WAIN] = {PROMISE, 1, 32, .13f},
+        [TANSY] = {FINGER_POINT, 0, 30, -.104f}, [JOSS] = {PROMISE, 0, 53, .112f}};
     if (g->stories.mode == AT_TABLE) {
         if (role == PIP && !g->p.breakfast && g->stories.course == 1)
             return (Manner){PROMISE, 1, 12, -.066f};

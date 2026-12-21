@@ -70,6 +70,23 @@ int nearest(Game *g) {
             best = d;
         }
     }
+    // The line mender uses the book and eats at the pot. When both
+    // prompts are in reach, look straight at one of them to choose it.
+    // A specific album visit has already won above.
+    if (p.area == BELLBOUGH && (id == TANSY || id == MENDER_BENCH || id == EVENING_POT)) {
+        const int nearby[] = {TANSY, MENDER_BENCH, EVENING_POT};
+        float focus = .934f;
+        for (int j = 0; j < COUNT(nearby); j++) {
+            int k = nearby[j];
+            Site s = liveSite(g, k);
+            float x = s.x - p.x, z = s.z - p.z, d = dist(x, z);
+            float dot = x * sinf(p.yaw) + z * cosf(p.yaw);
+            if (d < TALK_RANGE && dot > d * focus && visibleSite(g, p.x, p.z, k)) {
+                focus = dot / d;
+                id = k;
+            }
+        }
+    }
     return id;
 }
 void enter(Game *g, int area, float x, float z) {
@@ -139,6 +156,11 @@ void interact(Game *g, int i) {
         enter(g, area, pt.x, pt.z);
         g->pin=trail;
         g->face = p->yaw = atan2f(other->dx, other->dz);
+        if (area == BELLBOUGH && !(p->knock & ENTERED_BOUGH)) {
+            p->knock |= ENTERED_BOUGH;
+            leadQuest(g, Q_KNOCK);
+            g->save = 1;
+        }
         if (area == BLACKROOT && !p->secondFire)
             suggestQuest(g, Q_ROOTS);
         if (area == SPINE && !(p->snow & MET_YARA))
@@ -151,6 +173,11 @@ void interact(Game *g, int i) {
     g->sound = UI;
     if (i >= NIGHT_SHUTTER && i <= POST_SIGHT) {
         line = printerInteract(g, i);
+        if (!line)
+            return;
+    }
+    if (i >= TANSY && i <= RAIN_GAUGE) {
+        line = boughVisit(g, i);
         if (!line)
             return;
     }

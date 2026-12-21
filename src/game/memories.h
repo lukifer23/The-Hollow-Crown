@@ -1,9 +1,10 @@
 #pragma once
 #include "game.h"
 
+enum { TANSY_BIT = 1 << 20, JOSS_BIT = 1 << 21 };
 enum { EDA_BIT = 1 << 14, JORY_BIT = 1 << 15, GLASS_PAIR = EDA_BIT | JORY_BIT };
 enum { ASK = 1, QUOTE, FINISHED_QUILT, QUESTIONS, ANSWERING, SALT_TEA, TABLE_INVITE, AT_TABLE };
-enum { PATCHES = 20, ROW_LENGTH = PATCHES / 2, TO_WEAVE = 5, PIP_BIT = 1 };
+enum { PATCHES = 22, ROW_LENGTH = PATCHES / 2, TO_WEAVE = 5, PIP_BIT = 1 };
 typedef struct {
     int bit, site;
     const char *name;

@@ -69,7 +69,7 @@ def noses():
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(20):
+    for i in range(22):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -285,6 +285,40 @@ def outfits():
                 def strand(t):
                     return (-.175+.121*cos(t),1.079+.278*sin(t),.217-.074*sin(t))
                 m.stem("RIBS","TRIM",strand(i*2*pi/9),strand((i+1)*2*pi/9),.052,.052,5)
+        if i==20:
+            # Twin coils of hair keep the copper receivers off her skin.
+            m.profile("NECK",["HAIR","HAIRLIGHT","HAIR"],11,(1.47,.23,.191,0,-.113),
+                      (1.722,.289,.282,0,-.07),(1.903,.323,.317,0,-.032),
+                      (2.009,.127,.148,-.061,-.037),caps="t")
+            for s in (-1,1):
+                m.stem("NECK","HAIRLIGHT",(s*.195,1.805,-.152),(s*.343,1.956,-.195),
+                       .173,.135,8,"t")
+                m.stem("NECK","BRASS",(s*.215,1.602,.021),(s*.324,1.602,.021),
+                       .141,.118,9,"bt")
+                m.stem("NECK","TRIM",(s*.329,1.601,.02),(s*.37,1.601,.02),.089,.055,6,"t")
+            m.profile("RIBS",["DEEP","TRIM","COLLAR"],10,(1.147,.277,.234),
+                      (1.22,.301,.255),(1.287,.29,.216),(1.339,.195,.196))
+            m.stem("RIBS","LEATHER",(-.192,1.222,.186),(.183,.83,.196),.064,.055,6,"bt")
+            for k in range(3):
+                x=.038+k*.067
+                m.stem("RIBS","BRASS",(x,.727,.202),(x+.035,.991-.031*k,.221),.028,.028,5,"t")
+            m.poly("RIBS","POUCH",(-.02,.671,.219),(.253,.693,.193),
+                   (.233,.869,.217),(-.025,.881,.231),light=12)
+        if i==21:
+            # Soft ferry cap, worn at one side, and a cork jacket.
+            m.profile("NECK",["HAIR","HAIRLIGHT"],10,(1.444,.219,.138,0,-.106),
+                      (1.688,.287,.291,0,-.052),(1.797,.265,.236))
+            m.profile("NECK",["DEEP","TRIM","WOOL","DEEP"],12,
+                      (1.804,.311,.293),(1.855,.304,.311),(1.887,.334,.352),
+                      (1.981,.386,.347,-.058,-.048),(2.023,.207,.157,-.092,-.112),caps="t")
+            m.stem("NECK","LEATHER",(0,1.823,.21),(0,1.791,.416),.071,.037,6,"t")
+            m.poly("NECK","DEEP",(-.293,1.835,.16),(-.125,1.775,.427),
+                   (.121,1.775,.427),(.285,1.837,.161),light=10)
+            for s in (-1,1):
+                m.stem("RIBS","COLLAR",(s*.176,1.281,.131),(s*.18,.871,.165),.121,.093,7,"bt")
+                for y in (.975,1.177):
+                    m.stem("RIBS","LEATHER",(s*.271,y,.186),(s*.035,y-.021,.212),.038,.031,4)
+                m.stem("NECK","HAIR",(s*.014,1.489,.235),(s*.192,1.419,.175),.035,.054,6,"t")
         yield m
 
 

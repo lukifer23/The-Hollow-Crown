@@ -30,7 +30,7 @@ static V ring(V a, V u, V v, float s, float c, float r) {
     return (V){a.x + r * (s * u.x + c * v.x), a.y + r * (s * u.y + c * v.y),
                a.z + r * (s * u.z + c * v.z)};
 }
-void limb(V a, V b, float r, float t, int n, Color col) {
+static void beam(V a, V b, float r, float t, int n, Color col, bool cap) {
     float x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, h = dist(x, z), l = dist(h, y);
     if (l < .00001f)
         return;
@@ -44,11 +44,19 @@ void limb(V a, V b, float r, float t, int n, Color col) {
         tri(p, f, q, m);
         if (t) {
             tri(q, f, g, m);
-            tri(b, q, g, shade(col, 1.18));
+            if (cap)
+                tri(b, q, g, shade(col, 1.18));
         }
         p = f;
         q = g;
     }
+}
+void limb(V a, V b, float r, float t, int n, Color col) {
+    beam(a, b, r, t, n, col, true);
+}
+// No end face is visible on a continuous rim or between two joints.
+void linkBeam(V a, V b, float r, float t, int n, Color col) {
+    beam(a, b, r, t, n, col, false);
 }
 void taper(float x, float y, float z, float r, float top, float h, int n, Color c) {
     limb((V){x, y, z}, (V){x, y + h, z}, r, top, n, c);
@@ -212,6 +220,8 @@ void terrain(int area, int X, int Z, bool middle) {
     }
     if (area == BLACKROOT)
         forestCell(X, Z);
+    if (area == BELLBOUGH)
+        bellboughCell(X, Z);
 }
 
 void villageCell(int X, int Z) {
@@ -228,7 +238,7 @@ void buildLandmarks(int area) {
             if (area == FIELD)
                 endLandmark();
         }
-    if (area == BLACKROOT)
+    if (area == BLACKROOT || area == BELLBOUGH)
         return;
     if (area == SPINE) {
         snowLandmarks();

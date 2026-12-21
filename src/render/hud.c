@@ -506,6 +506,9 @@ void hud(Game *g) {
     case READING:
         bedsidePanel(g);
         break;
+    case SWITCHBOARD:
+        switchPanel(g);
+        break;
     case STAR_SCOPE:
         printPanel(g);
         break;
@@ -631,7 +634,14 @@ void hud(Game *g) {
         rect(24, 293, 4, 44, GOLD, 240);
         rect(612, 293, 4, 44, GOLD, 240);
         icon(41, 302, 28, I_SUN, GOLD);
-        label(80, 298, 1, GOLD, "%s", sites[g->dialog].name);
+        const char *speaker = sites[g->dialog].name;
+        if (g->dialog == HIGH_RELAY && (p.knock & HEARD_SEDGE))
+            speaker = "Sedge  /  Drowned March";
+        else if (g->dialog == COPY_BELL)
+            speaker = "The glass drum";
+        else if (g->dialog == REED_BELL)
+            speaker = "The reed pipe";
+        label(80, 298, 1, GOLD, "%s", speaker);
         if (canDiscuss(&p, g->dialog))
             label(450, 303, 0, TEAL, "R1   Questions");
         paragraph(g->msg, 40, 344, 560, CREAM);

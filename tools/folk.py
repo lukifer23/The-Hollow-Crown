@@ -444,8 +444,41 @@ def iris(m):
     badge(m,CHEST,.147,1.045,.239,.048,"TRIM")
 
 
+def tansy(m):
+    for s in (-1,1):
+        sideburn(m,s)
+        for h in (1.85,1.9):
+            m.stem(NECK,"BRASS",(s*.266,1.662,.025),(s*.215,h,.176),.015,.021,5,"t")
+        bobbin(m,NECK,s*.291,1.609,.164,.042,"GEM")
+    fringe_tip(m,-1,.031)
+    for i in range(4):
+        a=i*.085-.124
+        m.stem(NECK,"TRIM",(a,1.876,.264),(a+.084,1.895,.214),.018,.018,5)
+    flower(m,NECK,.184,1.894,.197,.082,"TRIM")
+    badge(m,CHEST,-.103,1.136,.233,.048,"GEM")
+    for i in range(4):
+        bobbin(m,CHEST,.027+i*.051,.836,.231,.012,"BRASS")
+
+
+def joss(m):
+    for s in (-1,1):
+        sideburn(m,s,True)
+        for k in (0,1):
+            m.stem(NECK,"HAIRLIGHT",(s*.035,1.497,.238),(s*(.147+.037*k),1.456-.026*k,.212),
+                   .024,.031,5,"t")
+        m.stem(CHEST,"IVORY",(s*.246,1.29,.159),(s*.127,1.224,.227),.052,.033,6,"t")
+    # The ladder and two crossbars of the old landing.
+    for x in (-.021,.021):
+        m.stem(NECK,"TRIM",(x,1.895,.358),(x,1.973,.321),.009,.009,5,"bt")
+    for y in (1.911,1.947):
+        z=.357-.52*(y-1.895)
+        m.stem(NECK,"BRASS",(-.041,y,z),(.041,y,z),.009,.009,5,"bt")
+    for y in (.957,1.159):
+        bobbin(m,CHEST,0,y,.265,.037,"BRASS")
+
+
 def details():
-    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit,hobb,iris)):
+    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit,hobb,iris,tansy,joss)):
         m=Mesh("detail"+str(i))
         make(m)
         yield m

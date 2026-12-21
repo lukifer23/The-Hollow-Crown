@@ -77,6 +77,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_PRINTER);
     if (listenerKnown(p))
         addPage(&pages, Q_LISTENER);
+    if (p->knock & ENTERED_BOUGH)
+        addPage(&pages, Q_KNOCK);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -169,6 +171,9 @@ const char *loosePage(const Save *p) {
             if ((p->keeper & COURT_SIGNAL) && !p->printer && !hasLead(p, Q_PRINTER))
                 return "A bit of punched ribbon. 'After the signal a shutter slid back in the "
                        "Well of Hours. Take a look opposite the lift.   - Fen'";
+            if ((p->keeper & COURT_SIGNAL) && !p->knock && !hasLead(p, Q_KNOCK))
+                return "A loop of copper. 'Someone is speaking through the pipes in Bellbough. "
+                       "Go east past Wick in Blackroot.'";
             return NULL;
         }
         if (schoolKnown(p))

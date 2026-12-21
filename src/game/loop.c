@@ -152,6 +152,10 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == SWITCHBOARD) {
+        switchInput(g, c);
+        return;
+    }
     if (g->page == STAR_SCOPE) {
         scopeInput(g, c);
         return;

@@ -56,7 +56,7 @@ static const unsigned char *const paint[SHEETS] = {tile_fields, tile_bellcut, ti
                                                    tile_watch};
 static struct {
     GLuint texture;
-    int ready, target, offset, level, row;
+    int ready, target, offset;
 } ink;
 static uint16_t elements[SIDE * SIDE * MAX_INDICES];
 static int farBytes, nearBytes;
@@ -319,34 +319,17 @@ static bool sharePaint(float x, float z, bool available) {
     float d = sheetDistance(other, x, z);
     if (d < 220 && d + 20 < sheetDistance(ink.target, x, z)) {
         ink.target = other;
-        ink.level = ink.row = 0;
         ink.offset = ink.ready == other ? INK_SIZE : 0;
     }
     if (available && ink.offset < INK_SIZE) {
         Uint64 begin = SDL_GetPerformanceCounter();
         // The shared slot is never sampled while partially replaced.
         ink.ready = -1;
-        BindTexture(GL_TEXTURE_2D, ink.texture);
-        PixelStorei(GL_UNPACK_ALIGNMENT, 2);
-        int left = INK_LIMIT;
-        while (left && ink.offset < INK_SIZE) {
-            int w = INK_WIDTH >> ink.level, rows = left / (2 * w);
-            if (rows > w - ink.row)
-                rows = w - ink.row;
-            TexSubImage2D(GL_TEXTURE_2D, ink.level, 0, ink.row, w, rows, GL_RGB,
-                          GL_UNSIGNED_SHORT_5_6_5, paint[ink.target] + ink.offset);
-            left -= 2 * w * rows;
-            ink.offset += 2 * w * rows;
-            ink.row += rows;
-            if (ink.row == w) {
-                ++ink.level;
-                ink.row = 0;
-            }
-        }
-        PixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        if (GetError() != GL_NO_ERROR)
+        int sent = paintRows(ink.texture, paint[ink.target], INK_WIDTH, ink.offset, INK_LIMIT);
+        if (sent <= 0)
             return false;
-        stats.inkBytes = INK_LIMIT - left;
+        stats.inkBytes = sent;
+        ink.offset += sent;
         stats.inkMs = elapsedMs(begin);
         if (ink.offset == INK_SIZE)
             ink.ready = ink.target;

@@ -1,4 +1,4 @@
-"""Seventeen story prints and three drawings to find on the road. RGB, native size."""
+"""Twenty-two story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -785,6 +785,176 @@ def unopened(a):
         a.line(WINE,1,(x,146),(x+(x-84)*1.6,151))
 
 
+def noon_cage(a):
+    # Vesper's fan around the meridian. Leave the locks out of this print:
+    # it also faces the account of her last shift after their release.
+    a.stars()
+    for r in (63,52,47):
+        a.disc(84,85,r,INDIGO,HONEY,1.7)
+    for i in range(36):
+        th=pi*i/18
+        a.line(GILT,1.5,polar(84,85,53,th),polar(84,85,61 if not i%3 else 56,th))
+    a.disc(84,85,43,INK)
+    for s in (-1,1):
+        def wing(x,y):
+            return (84+s*x,y)
+        for j in range(9):
+            u=19+5.59*j
+            v=123-j*3.66-j*j*.111
+            a.poly(INK,wing(u-11,v-8),wing(u,v-21),wing(u+6,v-12),wing(u+4,v+20))
+            a.poly(SEA if j%2 else "#56bfb7",wing(u-9,v-9),wing(u,v-19),wing(u+4,v-9),wing(u+3,v+17))
+            a.poly(GILT,wing(u,v+3),wing(u+4,v+4),wing(u+3,v+17))
+        a.line(HONEY,7,wing(12,112),wing(38,101),wing(65,73),wing(71,63))
+        a.line(MILK,2.5,wing(12,109),wing(38,98),wing(65,70))
+        for k in range(4):
+            a.poly(MINT,wing(34+k*8,99-k*8),wing(40+k*8,90-k*8),wing(44+k*8,95-k*8))
+        a.line(GILT,3,wing(10,122),wing(12,143),wing(9,157),wing(20,161))
+        a.line(HONEY,2,wing(9,157),wing(2,161))
+    a.line(HONEY,17,(83,110),(68,90),(68,76),(96,60))
+    a.line(GILT,11,(83,110),(68,90),(68,76),(96,60))
+    for u,v in ((72,91),(74,73)):
+        a.line(SEA,6,(u-6,v+4),(u+7,v-4))
+    for y in (37,43,50):
+        a.poly(POP,(91,57),(69,y),(87,62))
+    a.poly(GILT,(73,58),(95,48),(111,55),(94,67),(80,66))
+    a.poly(HONEY,(103,53),(141,57),(105,63))
+    a.line(INK,1,(105,59),(139,57))
+    a.disc(98,56,4,INK,MINT)
+    a.disc(99,55,1.8,MILK)
+    a.disc(84,118,22,HONEY,GILT,2)
+    a.disc(84,118,17,INK,SEA,3)
+    a.flare(84,118,GILT,12)
+    a.disc(84,118,5,POP,MILK)
+    a.line(HONEY,2,(24,163),(144,163))
+
+
+def small_lamp(a):
+    a.stars()
+    a.halo(89,76,34)
+    a.waves(122)
+    for x in (32,139):
+        a.line(INK,9,(x,42),(x,154))
+        a.line(HONEY,2,(x+2,48),(x+2,152))
+        for i in range(3):
+            a.line(GILT,2,(x-5,61+i*4),(x+5,61+i*4))
+    a.poly(WINE,(10,153),(47,134),(113,129),(158,138),(158,181),(10,181))
+    for i in range(3):
+        a.line(POP,1.4,(18,160+5*i),(148,141+i*5))
+    for s in (-1,1):
+        for k in range(3):
+            leg=((84+s*(19+k*6),130-6*k),(84+s*(23+10*k),137-7*k),
+                 (84+s*(26+10*k),150-6*k),(84+s*(37+10*k),149-6*k))
+            a.line(INK,8,*leg)
+            a.line(HONEY,4,*leg)
+    a.disc(83,107,36,INK,HONEY,3)
+    a.disc(83,106,32,SEA)
+    a.line(MINT,4,(57,90),(68,81),(92,76),(102,84))
+    for s in (-1,1):
+        a.line(GILT,4,(84+s*30,120),(84+s*12,75))
+        a.line(INK,4,(84+s*13,102),(84+s*25,68),(84+s*33,59))
+        a.disc(84+s*33,59,7,GILT,WINE)
+        a.disc(84+s*33,59,4,MILK)
+    a.disc(84,116,30,PINE,INK,3)
+    a.poly(HONEY,(56,117),(65,106),(84,107),(106,104),(112,119),(102,137),(84,144),(66,137))
+    for s in (-1,1):
+        a.disc(84+s*13,118,10,INK,GILT)
+        a.disc(80+s*13,114,4,MILK)
+        a.disc(88+s*13,121,1.9,MINT)
+    a.line(INK,1.5,(79,133),(84,135),(89,133))
+    a.flare(48,98,GILT,4)
+
+
+def white_tines(a):
+    a.stars()
+    a.disc(84,72,44,PINE,SEA,2)
+    for x in (15,32,53,129,150):
+        a.fir(x,136,a.rng.randint(69,114),PINE)
+    a.poly(INK,(7,122),(72,114),(160,131),(160,192),(7,192))
+    for s in (-1,1):
+        def branch(x,y):
+            return (84+s*x,y)
+        a.line(HONEY,5,branch(9,79),branch(26,68),branch(40,51),branch(39,24))
+        a.line(GILT,3,branch(9,79),branch(26,68),branch(40,51),branch(39,24))
+        a.line(GILT,3,branch(20,70),branch(16,42),branch(23,24))
+        a.line(MILK,2,branch(16,44),branch(11,33))
+        a.line(GILT,3,branch(28,65),branch(48,58),branch(58,40))
+        a.line(GILT,3,branch(39,45),branch(31,38),branch(31,22))
+        for x,y in ((17,54),(36,57),(48,58),(39,24)):
+            a.flare(*branch(x,y),MINT,3)
+        a.poly(MILK,branch(12,87),branch(32,73),branch(50,73),branch(31,90))
+        a.line(POP,2,branch(25,84),branch(42,76))
+        a.poly(MINT if s==-1 else MILK,branch(0,98),branch(9,94),branch(21,131),
+               branch(32,151),branch(14,145),branch(11,171),branch(0,156))
+        a.poly(MILK if s==-1 else "#f2ca83",branch(0,70),branch(18,74),branch(20,92),
+               branch(7,116),branch(0,118))
+        a.poly(PINE,branch(7,92),branch(17,87),branch(14,94))
+        a.disc(*branch(12,91),1.25,GILT)
+        for i in range(4):
+            x,y=branch(28+9*i,150-5*i)
+            a.line(MINT,1,(x,y),(x+s*4,y-16))
+            a.disc(x+s*4,y-17,3,SEA,MINT)
+    a.poly(INDIGO,(76,110),(92,110),(84,116))
+    a.flare(84,81,MILK,4)
+    a.line(HONEY,5,(9,156),(41,166),(58,161),(128,163),(162,153))
+    a.line(GILT,1.4,(9,155),(41,165),(58,160),(128,162),(162,152))
+
+def pocket_heavens(a):
+    a.stars()
+    a.disc(84,80,56,INDIGO,GILT,3)
+    a.disc(84,80,49,INK,MINT,1)
+    a.line(GILT,2,(50,72),(75,51),(94,63),(124,53),(115,73),(104,94),(66,97),(50,72))
+    # The flying fish from the cistern. Sail above the back and a fork in the tail.
+    a.poly(SEA,(43,86),(63,67),(82,70),(106,85),(123,70),(120,88),(129,102),(104,94),(75,105),(55,100))
+    a.poly(MINT,(72,79),(81,52),(98,45),(89,75))
+    a.poly(MILK,(57,97),(84,98),(99,90),(91,100),(70,105))
+    a.disc(58,83,4,INK,GILT)
+    for x,y in ((50,72),(75,51),(94,63),(124,53),(115,73),(104,94),(66,97)):
+        a.flare(x,y,MILK,4)
+    for s in (-1,1):
+        a.line(HONEY,8,(84+s*58,72),(84+s*48,105),(84+s*25,127),(84+s*49,158))
+        a.disc(84+s*57,77,8,RUST,GILT,2)
+    a.poly(WINE,(22,154),(146,154),(147,172),(21,172))
+    a.line(GILT,3,(19,157),(149,157))
+    a.poly(PINE,(59,123),(74,115),(116,115),(126,126),(117,134),(69,134))
+    a.line(HONEY,4,(57,128),(123,128))
+    a.poly(GILT,(67,134),(103,134),(107,152),(136,162),(77,162))
+    for i in range(4):
+        a.flare(77+i*8,140+i*4,INK,3)
+    a.flare(84,27,GILT,6)
+
+
+def two_receivers(a):
+    a.stars()
+    for x in (26,44,59,113,134,154):
+        a.fir(x,151,a.rng.randint(67,116),PINE)
+    # The Common Tree, with warm windows in the dark.
+    a.poly(WINE,(53,17),(110,15),(109,69),(126,112),(46,114),(60,72))
+    for x in range(56,114,13):
+        a.line(RUST,2,(85+(x-84)*.7,24),(x,108))
+    for y in (31,64):
+        a.line(HONEY,3,(40,y),(68,y+6),(103,y+6),(125,y))
+        for x in (57,75,93,111):
+            a.poly(MILK,(x-4,y-6),(x,y-12),(x+4,y-6),(x+4,y+2),(x-4,y+2))
+            a.line(RUST,1,(x,y-10),(x,y+2))
+    a.poly(INK,(69,105),(72,82),(84,75),(96,82),(99,105))
+    a.line(GILT,2,(68,101),(72,82),(84,75),(96,82),(100,101))
+    a.waves(105)
+    for s in (-1,1):
+        def at(x,y):
+            return (84+s*x,y)
+        a.line(WINE,10,at(18,169),at(68,143),at(66,102),at(17,87))
+        a.line(HONEY,3,at(18,169),at(68,143),at(66,102),at(17,87))
+        a.poly(RUST,at(55,101),at(26,99),at(9,82),at(9,141),at(26,124),at(55,122))
+        a.poly(GILT,at(56,101),at(26,99),at(9,82),at(10,103),at(27,108),at(56,106))
+        a.poly(INDIGO,at(14,88),at(7,80),at(6,143),at(14,136),at(19,118),at(18,103))
+        a.line(MILK,2,at(9,82),at(17,100),at(19,111),at(16,130),at(9,142))
+        for x in (27,45,54):
+            a.line(HONEY,5,at(x,98),at(x,126))
+            a.line(GILT,2,at(x,100),at(x,122))
+    for i in range(3):
+        a.disc(69+i*15,153,5,MINT if i==1 else GILT,INK)
+    a.flare(84,112,MILK,5)
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -792,11 +962,13 @@ def main():
              (meal, INDIGO, POP), (post, PINE, SEA), (tern, INDIGO, SEA),
              (shell_house, INDIGO, SEA), (shepherd, WINE, POP), (refusal, INK, SEA),
              (hanging_sky, INDIGO, PINE), (unopened, WINE, POP),
+             (noon_cage, INDIGO, RUST), (small_lamp, INK, SEA),
+             (white_tines, INDIGO, SEA), (pocket_heavens, WINE, PINE), (two_receivers, INDIGO, POP),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==20
-    art = Image.new("RGB", (W*5, H*4))
+    assert len(pages)==25
+    art = Image.new("RGB", (W*5, H*5))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<17 else i-5, top, bottom)
+        page = Print(i if i<12 else i+3 if i<22 else i-10, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%5*W, i//5*H))
     target = Path("build")

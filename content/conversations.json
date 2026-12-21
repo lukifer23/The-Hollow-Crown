@@ -291,6 +291,26 @@
           "ask": "Even the king's cough came round again.",
           "reply": "When I pull the rope twice, you can hear the second pull. When I play back the glass, you hear the first pull twice.",
           "again": "I'd put a fresh question to that voice. Something nobody asked a king. What did you have for tea?"
+        },
+        {
+          "slot": 8,
+          "key": "ORRIN_TALLY",
+          "when": "GOT_STAMP",
+          "after": [],
+          "ask": "The stamp said I agreed. I didn't.",
+          "reply": "I've a stamp for new bells. It says 'Orrin, tested and true.' I'll be gone a hundred years and it'll still say that.",
+          "again": "I'll file my name off it before I go. I mean it."
+        },
+        {
+          "slot": 9,
+          "key": "ORRIN_REED",
+          "when": "TURNED_DRUM",
+          "after": [
+            "ORRIN_COUGH"
+          ],
+          "ask": "The drum coughs like the Well.",
+          "reply": "Then somebody cut copies. I can fit a whole service on a glass strip. Harder to get it to listen to the congregation.",
+          "again": "I'd still like you to ask him something he couldn't have known we'd ask."
         }
       ]
     },
@@ -485,6 +505,17 @@
           "ask": "Orrin thinks it's a recording.",
           "reply": "What if it can answer? Take two copies. Ask one a question and keep the other in a drawer. I'd like to see which one changes.",
           "again": "One day somebody will have to ask it who counts as 'my people'."
+        },
+        {
+          "slot": 7,
+          "key": "UNA_INK",
+          "when": "GOT_STAMP",
+          "after": [
+            "ORRIN_TALLY"
+          ],
+          "ask": "Orrin thinks an old stamp can do it.",
+          "reply": "A stamp can answer yes. It can't pick your three knocks out of the air. Keep the receipt. It shows something there can still listen.",
+          "again": "You're right, a pipe can do that much. I'd give a great deal to hear it change its mind."
         }
       ]
     },
@@ -984,6 +1015,15 @@
           "ask": "Who wanted to be asked in spring?",
           "reply": "I know that oven door! It squeaks twice. We've baked there for as long as anyone can remember. Lots of hands on one door.",
           "again": "Names don't stick as well as voices. I could tell you what that person had for breakfast before I could tell you a name."
+        },
+        {
+          "slot": 6,
+          "key": "WICK_PIPE",
+          "when": "GOT_STAMP",
+          "after": [],
+          "ask": "It put my marks on someone else's yes.",
+          "reply": "If you mean no and the baker hears yes, sooner or later you're going to have to eat the sixteenth cake. I have given this some thought.",
+          "again": "Did anybody keep the no? I'd like to hear it out loud. We have a very good echo here."
         }
       ]
     },
@@ -1083,6 +1123,15 @@
           "ask": "I found the die with that bite missing.",
           "reply": "Good old smith. Run your thumb over this edge. Even with the room full of smoke you could tell whose glass was keeping back the light.",
           "again": "Tarn loves a good stamp. The next bit he brings home, I'll get him to press it in a lump of dough."
+        },
+        {
+          "slot": 10,
+          "key": "BESS_DEPTH",
+          "when": "REACHED_SEDGE",
+          "after": [],
+          "ask": "There's a bell under the March.",
+          "reply": "Big enough to shake a boat? If I wanted sound to travel a good long way I'd hang it in the water. Whales do it all the time.",
+          "again": "Look for the ropes. A bell can sink by accident. If it's hanging there someone put it there on purpose."
         }
       ]
     },
@@ -1272,6 +1321,122 @@
           "ask": "Why put two teams on one hill?",
           "reply": "Tie the heavy cart coming down to the light one going up. A pulley at the top. The hill helps with its own deliveries.",
           "again": "I tested it with a teapot and a cup. The stain went right through the map."
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "speaker": "TANSY",
+      "name": "Tansy",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "TANSY_CUPS",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Can you hear me with those on?",
+          "reply": "You, the kettle, a moth inside the west pipe. Comes every year to find a husband. Sounds like somebody shaking out a rug.",
+          "again": "When my sister wants a private word she takes a deep breath and yells down both pipes. Everyone else takes their cups off."
+        },
+        {
+          "slot": 2,
+          "key": "TANSY_PRINT",
+          "when": "SAW_SPLICE",
+          "after": [],
+          "ask": "Whose hands are in the sap?",
+          "reply": "Two line menders. Neither one could hear a thing by then. One put a palm on each end of the join and they felt for the hum.",
+          "again": "They were showing the apprentices where to put their hands. We've been teaching it backwards for years."
+        },
+        {
+          "slot": 3,
+          "key": "TANSY_GLASS",
+          "when": "TURNED_DRUM",
+          "after": [],
+          "ask": "Who put that voice on the drum?",
+          "reply": "Somebody with a diamond point. Feel the cut? A root takes a bit of every sound it hears. Somebody chose to keep just this one.",
+          "again": "It says to take an hour. That could be a rescue order. I want to see what stops the needle after an hour."
+        },
+        {
+          "slot": 4,
+          "key": "TANSY_NO",
+          "when": "GOT_STAMP",
+          "after": [],
+          "ask": "Why did it need my three knocks?",
+          "reply": "It copied your signature. If you'd turned up at the desk to complain, they'd have said 'But look, here are your own marks.'",
+          "again": "I used to think people gave in when they heard his voice. What if they shouted themselves hoarse?"
+        },
+        {
+          "slot": 5,
+          "key": "TANSY_BURNT",
+          "when": "SHARED_SUPPER",
+          "after": [],
+          "ask": "Why does she like the burnt bit?",
+          "reply": "We had one bowl. She'd eat the stuck bits right out of the pot. I went years thinking I was the lucky one.",
+          "again": "Next time I'll put it in my bowl and pass her the pot. She likes a handle."
+        },
+        {
+          "slot": 6,
+          "key": "TANSY_LID",
+          "when": "SHARED_CUP",
+          "after": [],
+          "ask": "How did you lose the handle?",
+          "reply": "I dropped mine trying to catch hers. Stupid thing to do. There were four hundred more in that shop.",
+          "again": "She glued it on upside down. I let it stay that way till it fell off again. It made her laugh."
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "speaker": "JOSS",
+      "name": "Joss",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "JOSS_KEEL",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Will that little boat float?",
+          "reply": "Give me a day to get the seats right. She'll carry two whole mice or a mouse and his shopping. Less if he wants to stand up.",
+          "again": "I launch them down the rain spout. Yesterday one came back with a walnut in it."
+        },
+        {
+          "slot": 2,
+          "key": "JOSS_TOLL",
+          "when": "FOUND_FERRY",
+          "after": [],
+          "ask": "Does the fare still cost a copper?",
+          "reply": "I ferried in the March. This side of the cut dried out before my gran was born. We'd take a tale from anyone short of a penny.",
+          "again": "You got off at the red steps. If you paid with a tale and the boat went round twice, you'd done well."
+        },
+        {
+          "slot": 3,
+          "key": "JOSS_FLOOD",
+          "when": "RAIN_DIARY",
+          "after": [],
+          "ask": "The water rose without any rain.",
+          "reply": "Take a look when it goes down. All the little boats nose uphill. If that happened at sea I'd say the tide was turning.",
+          "again": "Last time I put my ear to the ground I could hear something a long way below me, trying to get its breath."
+        },
+        {
+          "slot": 4,
+          "key": "JOSS_STEPS",
+          "when": "ANYTIME",
+          "after": [
+            "WICK_DOORS",
+            "JOSS_TOLL"
+          ],
+          "ask": "Wick saw eleven red steps.",
+          "reply": "Eleven? There were barely four above water when I left. Open door, dry bed, no questions. The rest are for the fish now.",
+          "again": "I'd like to see the little city. Could be I could find my old room."
+        },
+        {
+          "slot": 5,
+          "key": "JOSS_BELL",
+          "when": "REACHED_SEDGE",
+          "after": [],
+          "ask": "Sedge heard a bell under her boat.",
+          "reply": "People in the March tie cups to the hooks with bootlaces. They say it's for rough weather. Have you ever seen a wave in a street?",
+          "again": "I thought it was a joke till the night the whole row of cups jumped."
         }
       ]
     }

@@ -3,7 +3,18 @@ from pathlib import Path
 import sys
 
 # Additional seconds at test markers. No frame edits or changes to live play.
-RESTS = {"homestead": {
+RESTS = {"knock": {
+    "threeWords": 4, "coldNails": 5, "glassHint": 3, "glassLine": 2, "coldRoof": 4,
+    "reedHint": 3, "reedLine": 2, "smallWindow": 4, "ourKnock": 3, "falseReceipt": 5,
+    "twoCircuits": 3, "unbroken": 2, "firstCall": 3, "answered": 5, "copperWire": 5,
+    "secondKnock": 4, "branchMap": 3, "returnCut": 5
+}, "tideletter": {
+    "littleBoats": 5, "basketBoat": 4, "secondBoat": 4, "twoHands": 4,
+    "reedHint": 3, "smallWindow": 3, "noRain": 4, "drumMissing": 4, "oldFare": 4,
+    "glassHint": 2, "coldRoof": 4, "threeLow": 4, "twoCircuits": 3, "blueCup": 4,
+    "underfoot": 4, "cutters": 5, "pillow": 5, "leafCoin": 5, "upsideDown": 4,
+    "roundSquare": 3, "hotMeal": 3, "jossListens": 4, "roundTripMap": 3
+}, "homestead": {
     "hiddenSteps": 3, "twoCheeks": 3, "bothLocks": 3, "otterStory": 3,
     "nell": 5, "stuck": 3, "oar": 3, "needKey": 3, "rollCall": 5,
     "chooseSchool": 3, "chooseBeds": 3, "waterWarning": 3,

@@ -28,7 +28,7 @@ typedef struct {
     Point points[10];
 } Trail;
 extern const Trail trails[];
-extern const int ntrails;
+extern const int ntrails, copperSpur;
 // Area IDs stay permanent in journals. The compact survey slots can be reordered.
 // clang-format off
 #define LANDSCAPES(F) \
@@ -36,7 +36,8 @@ extern const int ntrails;
     F(WINDMERE, windmere, 512, windSites) \
     F(BELLWATER, falls, 512, fallsSites) \
     F(SPINE, winter, 512, snowSites) \
-    F(BLACKROOT, blackroot, 512, rootSites)
+    F(BLACKROOT, blackroot, 512, rootSites) \
+    F(BELLBOUGH, bellbough, 512, boughSites)
 #define LAND_INDEX(area, image, size, flags) INDEX_##area,
 enum { LANDSCAPES(LAND_INDEX) OUTDOORS };
 #undef LAND_INDEX

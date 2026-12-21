@@ -191,10 +191,10 @@ void borrowersWalk(bool returning) {
         press(X);
         assert(g.page == BOOK && g.row == Q_TOR && !g.hint);
         press(SPRINT);
-        assert(g.page == CONTENTS && g.index.leads && g.index.count == 7 &&
-               g.index.ids[6] == Q_LISTENER && g.index.ids[5] == Q_AMBER &&
-               g.index.ids[4] == Q_VESPER && g.index.ids[3] == Q_ORBITS &&
-               g.index.ids[2] == Q_CART && g.index.ids[0] == Q_WINGS);
+        assert(g.page == CONTENTS && g.index.leads && g.index.count == 8 &&
+               g.index.ids[7] == Q_KNOCK && g.index.ids[6] == Q_LISTENER &&
+               g.index.ids[5] == Q_AMBER && g.index.ids[4] == Q_VESPER &&
+               g.index.ids[3] == Q_ORBITS && g.index.ids[2] == Q_CART && g.index.ids[0] == Q_WINGS);
         mark("threeToes");
         press(B);
         press(SELECT);

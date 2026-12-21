@@ -145,6 +145,11 @@ void hurt(Game *g, int n, bool wave) {
         return;
     if (g->dodge || (wave && g->y >= .35f)) {
         g->sound = CHIME;
+        if (n != CAPTAIN && g->dodge && (g->p.knock & RETURN_WIRE) && g->mana < 100) {
+            g->mana = fminf(100, g->mana + 15);
+            impact(g, g->p.x, g->p.z, 1.12f, 0x84e4fb, 1);
+            g->sound = WOOD_HIGH;
+        }
         if (n != CAPTAIN)
             train(g, DEFENSE, 5);
         else if (!g->bout.running)

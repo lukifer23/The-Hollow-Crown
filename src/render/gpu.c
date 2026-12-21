@@ -503,6 +503,10 @@ void cameraUniforms(GLuint id, int a) {
                   288 - 166 * veil - 68 * cool);
         return;
     }
+    if (a == BELLBOUGH) {
+        Uniform4f(GetUniformLocation(id, "fog"), .208f * f, .385f * f, .494f * f, 73);
+        return;
+    }
     if (a == BLACKROOT) {
         Uniform4f(GetUniformLocation(id, "fog"), .242f * f, .476f * f, .584f * f, 79);
         return;
@@ -662,8 +666,8 @@ bool frame(Game *g) {
         float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
         sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
                a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
-        flush(a == BLACKROOT ? woodtex : skytex, 0);
-        if (a != BLACKROOT && top < .625f) {
+        flush((a == BLACKROOT || a == BELLBOUGH) ? woodtex : skytex, 0);
+        if (a != BLACKROOT && a != BELLBOUGH && top < .625f) {
             float px = 480 * lensScale / .806f;
             float drift = g->p.clock / (float)DAY_TICKS;
             Color tint = a == FIELD ? skyColour(weather) : shade(0xfff7df, .25f + .75f * day);
@@ -702,7 +706,9 @@ bool frame(Game *g) {
             frameRidges(&frustum);
             drawCountry(meadowP, worldP, &frustum);
         }
-        staticGeometry(g, a, soilP, worldP, a == FIELD ? &frustum : NULL);
+        if (a == BELLBOUGH)
+            frustum = openLens(yaw, pitch, lensScale, eye);
+        staticGeometry(g, a, soilP, worldP, a == FIELD || a == BELLBOUGH ? &frustum : NULL);
         finishCutaway(leavesP, worldP, a);
     } else
         cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);

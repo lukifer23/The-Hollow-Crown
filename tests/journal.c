@@ -191,7 +191,7 @@ void journalChecks(void) {
         p.x = sites[l.site].x;
         p.z = sites[l.site].z;
         if (solid(p.area, p.x, p.z, .32f))
-            p.z -= 1.2f;
+            p.z -= p.area == BELLBOUGH ? 1.84f : 1.2f;
         assert(!solid(p.area, p.x, p.z, .32f));
         resume(&g, p);
         chart(&g);

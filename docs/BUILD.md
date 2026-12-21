@@ -62,7 +62,13 @@ ROUTE=listener WIDTHS=480 ./build.sh benchmark
 ROUTE=listener bash tools/record.sh
 # Take the unarmed route to the Night Printer, then check the armed return.
 python3 tools/tour.py --route nightprint --out build/printer
-# The 35-story route includes all five lines, the stag and a working cottage projector.
+# Act IV from the board and from Joss's quilt square, in opposite orders.
+python3 tools/tour.py --route knock --out build/exchange copperRoad fourDoors glassHint falseReceipt twoCircuits silkDoor returnCut
+python3 tools/tour.py --route tideletter --out build/boatworks keel elevenSteps threeLow blueCup hotMeal roundTripMap
+ROUTE=knock WIDTHS=480 ./build.sh benchmark
+ROUTE=knock ./build.sh capture
+# The 36-story route includes the five lines, stag, projector and a call to the March.
+python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySix orrinMark
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU

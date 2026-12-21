@@ -17,6 +17,10 @@ typedef struct {
 } GreatTree;
 extern const GreatTree elders[];
 extern const int nelders;
+extern const GreatTree redwoods[];
+extern const int nredwoods;
+enum { TREE_COURT_Z = 16, CUT_SOUTH = 36, CUT_NORTH = 56, BOUGH_SIGHTS = 1023 };
+float ropeFloor(float z);
 const Chapter *forestChapter(const Save *p);
 int lightsNeeded(int mode);
 int rideLength(int mode);

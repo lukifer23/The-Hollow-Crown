@@ -282,7 +282,8 @@ void skyFromHome(bool all) {
     assert(journalRow(&g.p, Q_PRINTER) < 0);
     press(SELECT);
     press(SPRINT);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == (all ? 1 : 2));
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == (all ? 2 : 3) &&
+           g.index.ids[g.index.count - 1] == Q_KNOCK);
     if (!all)
         press(DOWN);
     assert(g.index.ids[g.index.cursor] == Q_PRINTER);
@@ -296,12 +297,13 @@ void skyFromHome(bool all) {
     if (all) {
         press(SELECT);
         press(SHOT);
-        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-               !anyPages(g.index.missing));
+        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_KNOCK &&
+               samePages(g.index.missing, onePage(Q_KNOCK)));
         mark("allThirtyFive");
         press(B);
         press(X);
-        assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+        assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "Bellbough"));
+        press(B);
     }
     findCottage("glassHome");
     displaySky();

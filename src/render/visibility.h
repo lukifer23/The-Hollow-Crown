@@ -38,5 +38,6 @@ void buildRidges(void);
 void frameRidges(Frustum *f);
 bool behindRidge(const Frustum *f, const Bounds *b);
 Bounds measure(const Vertex *data, int count);
+Frustum openLens(float yawRadians, float pitchRadians, float scale, V origin);
 Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origin);
 bool inFrustum(const Frustum *f, const Bounds *b);

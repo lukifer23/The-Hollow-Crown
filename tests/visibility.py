@@ -42,3 +42,6 @@ compare("watch", ("westFoot laurelWay goatStone laurelHerd firstWatch highRuin y
                   "storehouse lowGate cartWay thinAir drop southernWatch goldShed antlers stoneRoads highBirches").split())
 compare("signs", "firstFork underPost pastFork farmWalk farmFork southHome".split())
 compare("barley", "redFlag theCart stopPawl redBrake crook redSwitch inTheHem lastBrake sailsAhead brightBarley".split())
+compare("knock", ("mistWood commonTree fourDoors mending glassBank reedBank chimeCut openHorn "
+                  "treeFromCut highExchange silkDoor twoSignals").split())
+compare("tideletter", "keel menders eastRim rainBook floodSteps elevenSteps mendingBook lastBowl barley".split())

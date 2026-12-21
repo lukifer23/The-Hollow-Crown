@@ -464,7 +464,8 @@ void scene(Game *g) {
         // floor markings visible without a floating diamond in a close view.
         if (i == COURT_LIFT && !(p.keeper & LIFT_OPEN))
             continue;
-        if ((i >= BASS_ROOT && i <= BREAD_ROOT) ||
+        if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
+            (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -601,6 +602,8 @@ void scene(Game *g) {
     if (a == BLACKROOT) {
         livingWood(g);
         listeningWood(g);
+    } else if (a == BELLBOUGH) {
+        dialLights(g);
     }
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);

@@ -9,7 +9,7 @@ int questIcon(int id) {
         I_BELL,   I_LAMP,    I_BOOK, I_SHIELD, I_LEAF, I_PAW,   I_SUN,     I_CROWN, I_SPARK,
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
-        I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK};
+        I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -22,7 +22,8 @@ const char *questRegion(int id) {
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
-        "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault"};
+        "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
+        "Bellbough"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -367,7 +368,10 @@ static void skills(Game *g) {
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
     const char *practice = d->practice;
-    if (g->row == DEFENSE && hasBrace(p))
+    if (g->row == DEFENSE && (p->knock & RETURN_WIRE))
+        practice = hasBrace(p) ? "Perfect guard +24 stamina    Dodge a hit +15 mana"
+                               : "Return wire   /   Dodge a hit for 15 mana.";
+    else if (g->row == DEFENSE && hasBrace(p))
         practice = "Kite strap   /   Perfect guard restores 24 stamina.";
     else if (g->row == BLADES)
         practice = rank(p, BLADES) >= 2 ? "Sunwheel   /   Sunsteel + L1 and X"
@@ -584,7 +588,23 @@ static void valleyMap(Game *g) {
         rect(mx(0) - 5, my(63), 10, 5, CREAM, 255);
         rect(mx(-8) - 8, my(-3), 16, 13, 0xdb7055, 255);
         rect(mx(25) - 8, my(6), 16, 13, 0x8ebfd6, 255);
-    } else {
+    } else if (area == BELLBOUGH) {
+        // Show the walkable banks at both ends of Chime Cut, the bridge
+        // and all four open doorways in the trunk. Leave hidden sites out.
+        int x = mx(0), y = my(TREE_COURT_Z);
+        rect(mx(-28), my(CUT_NORTH), mx(28) - mx(-28), my(CUT_SOUTH) - my(CUT_NORTH), 0x233e55,
+             255);
+        rect(mx(-24), my(51), mx(24) - mx(-24), my(41) - my(51), 0x457c96, 255);
+        for (int i = 0; i < 2; i++)
+            rect(x + (i ? 4 : -6), my(56), 2, my(36) - my(56), INK, 230);
+        for (int i = 0; i < 13; i++)
+            rect(x - 4, my(56) + i * 4, 8, 3, 0xe7b872, 255);
+        disc(x, y, 30, 0x372c3b);
+        disc(x, y, 27, 0x965754);
+        disc(x, y, 23, 0x326b69);
+        rect(x - 4, y - 30, 8, 60, 0xf0cc8e, 255);
+        rect(x - 30, y - 4, 60, 8, 0xf0cc8e, 255);
+    } else if (area == BELLWATER) {
         rect(mx(-4), my(62), 22, 235, 0x4eafc4, 255);
         rect(mx(-6), my(14), 32, 10, 0xf1b55e, 255);
         rect(mx(5), my(32), 21, 23, 0xb36c41, 255);

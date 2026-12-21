@@ -9,7 +9,7 @@ from routines import check, unique
 # ID 1..16 mirrors the original quilt bit, even if the quilt is rearranged.
 SPEAKERS = ("PIP", "TRADER", "INNKEEPER", "KEEPER", "SMITH", "HEALER",
             "SAGE", "SHEPHERD", "GUARD", "STRANGER", "AMA", "ORLA", "NIM",
-            "YARA", "EDA", "JORY", "RIME", "WICK", "BESS", "KIT", "HOBB", "IRIS_WAIN")
+            "YARA", "EDA", "JORY", "RIME", "WICK", "BESS", "KIT", "HOBB", "IRIS_WAIN", "TANSY", "JOSS")
 EVIDENCE = {
     "MADE_PIPES", "ANYTIME", "SAW_SLEDGE", "CRADLE_POST", "RIVER_GANNET", "RIVER_OSIER",
     "WORE_WOOL", "READ_REGISTER", "IVI_SUNRISE", "AT_WINDOW", "FOUND_REED",
@@ -22,7 +22,8 @@ EVIDENCE = {
     "SAW_WHEEL", "AT_COUNTER", "FAMILY_HOME", "ROPE_HOUSE", "AMBER_TRAIL",
     "SPOKE_FIRST", "SPOKE_LAST", "FIRST_TYRE", "SIX_FEET",
     "SAW_RULE", "BARGE_FIRST", "STAIR_FIRST", "WAGON_TEAMS",
-    "WATCHED_WINGS", "STAG_SEEN", "BAKERS_WORD", "CHILDREN_HEARD", "TWO_PAUSES"
+    "WATCHED_WINGS", "STAG_SEEN", "BAKERS_WORD", "CHILDREN_HEARD", "TWO_PAUSES",
+    "TURNED_DRUM", "GOT_STAMP", "REACHED_SEDGE", "SHARED_SUPPER", "SHARED_CUP", "SAW_SPLICE", "RAIN_DIARY", "FOUND_FERRY"
 }
 
 
@@ -75,7 +76,8 @@ def compile_book(data):
             for other in graph[key]:
                 events |= visit(other, path | {key})
             check(not {"RIVER_GANNET", "RIVER_OSIER"} <= events, f"conflicting choices at {key}")
-            for a, b in (("BARGE_FIRST", "STAIR_FIRST"), ("SPOKE_FIRST", "SPOKE_LAST")):
+            for a, b in (("BARGE_FIRST", "STAIR_FIRST"), ("SPOKE_FIRST", "SPOKE_LAST"),
+                         ("SHARED_CUP", "SHARED_SUPPER")):
                 check(not {a, b} <= events, f"conflicting discoveries at {key}")
             known[key] = events
         return known[key]

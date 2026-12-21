@@ -140,6 +140,20 @@ const Memory memories[PATCHES] = {
       "drain I know awfully well.",
       "Light came through my knot. It put a tiny picture of the road on the canvas. Upside down! "
       "Dad said his hat had run off."}},
+    {TANSY_BIT,
+     TANSY,
+     "Tansy",
+     {"When I was six we ran a pipe between our pillows. Sedge would whisper 'Are you asleep?' "
+      "till I said yes. Then she could go to sleep.",
+      "There was a coin of light on my wall with a leaf dancing in it. I woke Sedge up to show "
+      "her. For once she didn't mind."}},
+    {JOSS_BIT,
+     JOSS,
+     "Joss",
+     {"Last boat was always the quiet one. We oiled the rowlocks and took turns coughing so a "
+      "little lad in a basket could get his sleep.",
+      "I saw my boat on the bottom of the cut. Nearly broke my heart. Then the one under my feet "
+      "gave a lurch and so did the other one."}},
 };
 
 int memoryIndex(int site) {
@@ -193,7 +207,7 @@ const Chapter *quiltChapter(const Save *p) {
                                  "coat. Wear it from the Outfits page."};
     static const Chapter done = {0,
                                  {0, -1, "Read the quilt in Friends"},
-                                 "Pip left room for twenty patches. Sun tea in your Patchwork "
+                                 "Pip can add more patches. Sun tea in your Patchwork "
                                  "coat will fill your stamina and mana too.",
                                  "Open Friends. Use Up or Down to reach the quilt. A reads a story "
                                  "and X picks which side shows."};

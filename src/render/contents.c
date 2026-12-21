@@ -47,6 +47,7 @@ static const char *storyKind(int id) {
     case Q_VESPER:
     case Q_ORBITS:
     case Q_SHADOW:
+    case Q_KNOCK:
         return "Main story";
     case Q_AMBER:
     case Q_PRINTER:

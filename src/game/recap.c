@@ -21,6 +21,11 @@ enum Plate {
     GUEST_SEAT,
     SKY_PRINT,
     SATCHEL_PRINT,
+    HERON_PRINT,
+    SIX_FEET_PRINT,
+    LISTENER_PRINT,
+    PRESS_PRINT,
+    COPPER_PRINT,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -59,6 +64,16 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << SKY_PRINT;
     if (p->skyworks & READ_CRADLE)
         pages |= 1u << SATCHEL_PRINT;
+    if (p->keeper & SAW_HERON)
+        pages |= 1u << HERON_PRINT;
+    if (p->amber & MET_IRIS)
+        pages |= 1u << SIX_FEET_PRINT;
+    if (p->listener & WHITE_SKETCH)
+        pages |= 1u << LISTENER_PRINT;
+    if (p->printer & BORROWED_GLASS)
+        pages |= 1u << PRESS_PRINT;
+    if (p->knock & ENTERED_BOUGH)
+        pages |= 1u << COPPER_PRINT;
     return pages;
 }
 
@@ -419,10 +434,110 @@ static StoryCard cradle(const Save *p) {
                            : "What was she guarding all alone?"};
 }
 
+static StoryCard heronMemory(const Save *p) {
+    unsigned k = p->keeper;
+    StoryCard card = {
+        HERON_PRINT, Q_VESPER, "The long watch",
+        "Three royal clasps held Vesper to her post. The astronomer made her to guard the hours.",
+        "What was she trying to tell me?"};
+    if (unbound(p) == FREE_WINGS) {
+        card.memory = "When the last clasp fell off I could read the words hidden under all three. "
+                      "'Let them sleep.' Vesper kept an hour of darkness.";
+        card.question = "Who was supposed to be asleep?";
+    }
+    if (k & HEARD_BOTH) {
+        card.memory = "All forty-three people on the carts were safe. The palace kept asking for "
+                      "the hour. Even the king's cough was the same each time.";
+        if (k & COURT_SIGNAL)
+            card.memory =
+                k & RAISED_WING
+                    ? "All forty-three reached the barley. The king's voice kept repeating, cough "
+                      "and all. I chose gold wings to guide people at night."
+                    : "The palace kept asking for the hour after all forty-three were safe. I "
+                      "chose the horn so travelers could hear the way through fog.";
+        card.question = (p->knock & FALSE_RECEIPT)
+                            ? "The stamp knew my three marks. Did the voice hear them too?"
+                            : "What if we sent the palace a message it had never heard?";
+    }
+    return card;
+}
+static StoryCard sixFeet(const Save *p) {
+    bool home = p->amber & IN_YARD;
+    return (StoryCard){SIX_FEET_PRINT, Q_AMBER, "A very small lamp",
+                       p->partnership ? "I went into business with a rope maker, a carter and a "
+                                        "lamp beetle. That's why it's called Six Feet Trading."
+                       : home ? "Iris and Penny made it out of the Underfair. There's room for "
+                                "both of them beside the wagon."
+                              : "I found Iris under the road. She went down there to help a little "
+                                "light that was caught in the freight works.",
+                       p->partnership ? "What could we carry for each other on the next trip?"
+                       : home         ? "What's Iris going to do with all that rope?"
+                                      : "How can I get them both home?"};
+}
+static StoryCard whiteStag(const Save *p) {
+    if (p->listener & WINTER_WORD)
+        return (StoryCard){LISTENER_PRINT, Q_LISTENER, "Borrowed winter",
+                           "The root kept a voice. A family would lend one winter of warmth if "
+                           "someone came back in spring to ask again.",
+                           p->knock & FALSE_RECEIPT ? "Did that family ever get to say no again?"
+                                                    : "Did anybody go back in spring?"};
+    return (StoryCard){
+        LISTENER_PRINT, Q_LISTENER, "A listening stag",
+        "The white stag stood still long enough for a sketch. Then he set off among the old trees.",
+        "What can he hear through the roots?"};
+}
+static StoryCard nurserySky(const Save *p) {
+    return (StoryCard){PRESS_PRINT, Q_PRINTER, "Paper stars",
+                       (p->printer & SKY_MODEL)
+                           ? "The press in the Watch can put a sky on a scrap of paper. Now I can "
+                             "have stars in my cottage even on a cloudy night."
+                           : "An old press under the Watch needs star pictures. I can fit the "
+                             "little glass into the hanging tubes.",
+                       picturesMade(p) == 3 ? "Which sky shall I light at home?"
+                                            : "What do the stars look like from the other rooms?"};
+}
+static StoryCard secondKnock(const Save *p) {
+    unsigned k = p->knock;
+    StoryCard card = {COPPER_PRINT, Q_KNOCK, "The copper line",
+                      "A village inside one enormous tree. A copper pipe runs out across the cut, "
+                      "all the way to the horn on the hill.",
+                      "I wonder who is on the other end."};
+    if (k & MET_TANSY) {
+        card.memory = "Tansy gets the same three words down the pipe whatever she asks her sister. "
+                      "'I say yes.'";
+        card.question = "What did her sister actually say?";
+    }
+    if (k & DRUM_LIVE)
+        card.memory = "The glass drum held a promise to keep every roof warm. A tired voice asked "
+                      "for an hour from every house.";
+    if (k & REED_LIVE) {
+        card.memory = "A voice said no. I heard it myself at the reed pipe. A clunk and somebody "
+                      "else saying 'I say yes.'";
+        card.question = "Could the same thing happen to my voice?";
+    }
+    if (k & FALSE_RECEIPT) {
+        card.memory = "I said no and signed with three knocks. The exchange stamped my own marks "
+                      "on a yes. It can do that to a brand new message.";
+        card.question = "Can I get past the stamp to the person at the other end?";
+    }
+    if (k & HEARD_SEDGE) {
+        card.memory =
+            k & SENT_SUPPER
+                ? "The exchange turned my no into a yes. I went round the stamp and heard Sedge "
+                  "ask for the burnt bit of supper. There's a bell under her boat."
+                : "The exchange stamped my no as a yes. I got past it. Sedge still has her blue "
+                  "cup. A great bell rings under the boats in the Drowned March.";
+        card.question = k & RETURN_WIRE ? "How do you ring a bell under water?"
+                                        : "How will Tansy take the news?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
-        sunrise, chimes, towpath, millRecord, pupils,   band,      flight,  doors, post,
-        meal,    letter, coast,   shellHouse, shepherd, lastWatch, almanac, cradle};
+        sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
+        post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
+        cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

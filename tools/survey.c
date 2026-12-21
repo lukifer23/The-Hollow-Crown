@@ -31,6 +31,11 @@ int main(int argc, char **argv) {
             const GreatTree *t = elders+i;
             printf("E %.3f %.3f %.3f\n", t->at.x, t->at.z, t->radius);
         }
+    if (area == BELLBOUGH)
+        for (int i = 0; i < nredwoods; i++) {
+            const GreatTree *t = redwoods + i;
+            printf("E %.3f %.3f %.3f\n", t->at.x, t->at.z, t->radius);
+        }
     if (area != FIELD)
         return ferror(stdout) ? 1 : 0;
     for (int i = 0; i < nlanes; ++i) {

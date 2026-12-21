@@ -82,6 +82,8 @@ void finishCutaway(GLuint leaves, GLuint world, int area);
 void staticGeometry(const Game *g, int area, GLuint soil, GLuint world, const Frustum *f);
 void freeScenery(void);
 int groundTexture(GLuint tex, const unsigned char *data, int width, bool grey);
+// Replace whole rows of an existing RGB565 chain. The caller owns readiness.
+int paintRows(GLuint tex, const unsigned char *data, int width, int offset, int budget);
 bool initCountry(void);
 bool prepareCountry(const Game *g);
 void drawCountry(GLuint meadow, GLuint world, const Frustum *f);

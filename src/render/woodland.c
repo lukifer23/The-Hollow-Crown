@@ -255,7 +255,36 @@ static void letterbox(void) {
     limb(q, r, .181f, .16f, 6, 0xff9134);
     limb(r, letterPoint(.903f, 1.891f, -.01f), .18f, .009f, 6, 0xffeed1);
 }
+// A low copper pipe runs along the edge of the path in the road directions.
+// Use the same bends as the survey and break it into short, ground-hugging
+// sections. Each section belongs to exactly one terrain cell.
+static void boughPipe(int x, int z) {
+    const Trail *way = trails + copperSpur;
+    for (int i = 1; i < way->n; i++) {
+        Point a = way->points[i - 1], b = way->points[i];
+        float dx = b.x - a.x, dz = b.z - a.z;
+        int n = (int)ceilf(dist(dx, dz));
+        for (int j = 0; j < n; j++) {
+            float u = (float)j / n, v = (float)(j + 1) / n;
+            float m = a.x + dx * u + .34f, h = a.z + dz * u - 1.22f;
+            float r = a.x + dx * v + .34f, t = a.z + dz * v - 1.22f;
+            if (m < x || h < z || m >= x + 16 || h >= z + 16)
+                continue;
+            V p = {m, countryGround(BLACKROOT, m, h) + .092f, h};
+            V q = {r, countryGround(BLACKROOT, r, t) + .092f, t};
+            linkBeam(p, q, .151f, .151f, 7, 0xee824a);
+            V along = addV(p, scaleV((V){q.x - p.x, q.y - p.y, q.z - p.z}, .21f));
+            if (!(j % 3)) {
+                limb(p, along, .194f, .194f, 7, SAP);
+                taper(m, p.y + .107f, h, .088f, .086f, .328f, 5, BURL);
+                taper(m, p.y + .435f, h, .193f, .047f, .261f, 6, VEIN);
+            }
+        }
+    }
+}
 void forestCell(int x, int z) {
+    if (x + 16 >= 25 && z <= 29 && z + 16 >= 17)
+        boughPipe(x, z);
     for (int n = 0; n < nelders; n++) {
         const GreatTree *e = elders + n;
         if (e->at.x < x || e->at.x >= x + 16 || e->at.z < z || e->at.z >= z + 16)

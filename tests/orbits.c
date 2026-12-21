@@ -235,10 +235,11 @@ void orbitsWalk(void) {
     press(START);
     press(Y);
     press(LEFT);
-    assert(g.page == RECAP && storyCard(&g.p, g.row).plate == STORY_PRINTS - 1);
+    assert(g.page == RECAP && storyCard(&g.p, g.row).plate == 16 &&
+           storyCard(&g.p, g.row).quest == Q_ORBITS);
     mark("satchelPrint");
     press(LEFT);
-    assert(storyCard(&g.p, g.row).plate == STORY_PRINTS - 2);
+    assert(storyCard(&g.p, g.row).plate == 15 && storyCard(&g.p, g.row).quest == Q_ORBITS);
     mark("skyPrint");
     press(A);
     assert(g.page == BOOK && g.row == Q_ORBITS);

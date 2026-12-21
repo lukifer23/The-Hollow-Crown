@@ -30,6 +30,8 @@ tile_windmere: .incbin "build/windmere.bin"
 tile_falls: .incbin "build/falls.bin"
 .global tile_winter
 tile_winter: .incbin "build/winter.bin"
+.global tile_bellbough
+tile_bellbough: .incbin "build/bellbough.bin"
 .global tile_blackroot
 tile_blackroot: .incbin "build/blackroot.bin"
 .balign 4

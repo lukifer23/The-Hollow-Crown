@@ -63,7 +63,7 @@ static bool screened(const Frustum *f, const Bounds *b) {
 // Match the unshifted FIELD vertex shader. For each clip plane, take
 // the corner farthest inside. If even that corner fails, the whole
 // range misses the screen. Include a small margin for edge rounding.
-Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origin) {
+Frustum openLens(float yawRadians, float pitchRadians, float scale, V origin) {
     float s = sinf(yawRadians), c = cosf(yawRadians);
     float down = sinf(pitchRadians), level = cosf(pitchRadians);
     float u = 1.36f * scale, v = 1.8133f * scale;
@@ -80,6 +80,13 @@ Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origi
         f.side[i].offset -= n.x * origin.x + n.y * origin.y + n.z * origin.z;
     }
     f.eye = origin;
+    return f;
+}
+
+Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origin) {
+    // Only the main survey can assume Brindlewick's houses screen a view.
+    Frustum f = openLens(yawRadians, pitchRadians, scale, origin);
+    float s = sinf(yawRadians), c = cosf(yawRadians);
     if (fabsf(origin.x) < 64 && fabsf(origin.z) < 64)
         for (int k = 0; k < nhouses; k++) {
             House h = houses[k];

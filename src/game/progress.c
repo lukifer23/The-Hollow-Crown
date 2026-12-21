@@ -140,7 +140,18 @@ const Landmark landmarks[] = {
     {0, BASS_ROOT, "Singing roots", "Broad and low, small and high. The moths know their song."},
     {0, COPPER_BAND, "Copper band", "A split pipe carries a request for light and the answer."},
     {0, BREAD_ROOT, "Listening hollow",
-     "Two deep grooves in the wood. Follow the split prints back to the singing roots."}};
+     "Two deep grooves in the wood. Follow the split prints back to the singing roots."},
+    {512, LARCH_GATE, "The copper arch", "Press A under the arch to visit Bellbough."},
+    {1, BOUGH_GATE, "Leaf arch", "West to Wick and the road to Bellwater."},
+    {2, TANSY, "The Common Tree", "Four doors open into a whole village in one trunk."},
+    {4, COPY_BELL, "Glass drum", "The old repair shop above the western end of the cut."},
+    {8, REED_BELL, "Reed pipe", "A split copper line climbs the slope east of the tree."},
+    {16, HIGH_RELAY, "High exchange", "A rack of old switches looks down on the rope bridge."},
+    {32, JOSS, "The dry dock", "A ferryman is building a very small boat on a very dry hill."},
+    {64, FERRY_SIGN, "Flood steps", "The old way to the March used to run down these steps."},
+    {128, FIRST_SPLICE, "Splice shrine", "Generations of line menders have left their mark here."},
+    {256, SOUNDING_POST, "Chime Cut", "The long bridge dips as it crosses the gorge."},
+    {512, RAIN_GAUGE, "Rain garden", "A gardener kept a record of every downpour."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;

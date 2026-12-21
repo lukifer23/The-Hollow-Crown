@@ -236,7 +236,8 @@ void approach(int expected, float remaining, const char *frame) {
         float d;
         assert(guideTurn(&g, &t, &d) && g.guide.found && isfinite(d));
         if (remaining > 0 && d <= remaining) {
-            mark(frame);
+            if (frame)
+                mark(frame);
             return;
         }
         for (int k = 0; k < 2; k++) {

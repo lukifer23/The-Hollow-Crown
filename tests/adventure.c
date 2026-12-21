@@ -466,6 +466,7 @@ static void unit(void) {
     companyChecks();
     leafChecks();
     listenerChecks();
+    knockChecks();
     hushChecks();
     friendsChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
@@ -509,6 +510,10 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strcmp(argv[2], "leaves"))
         leavesWalk();
+    else if (!strcmp(argv[2], "tideletter"))
+        tideletterWalk();
+    else if (!strcmp(argv[2], "knock"))
+        knockWalk(false);
     else if (!strcmp(argv[2], "listener"))
         listenerWalk(false);
     else if (!strcmp(argv[2], "nectar"))
@@ -628,6 +633,8 @@ int main(int argc, char **argv) {
         oldTrader();
     else if (!strcmp(argv[2], "skyhome"))
         skyFromHome(false);
+    else if (!strcmp(argv[2], "old_bough"))
+        oldBough();
     else if (!strcmp(argv[2], "old_explorer"))
         oldExplorer();
     else if (!strcmp(argv[2], "merchant"))

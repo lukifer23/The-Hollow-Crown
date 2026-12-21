@@ -89,7 +89,8 @@ enum {
     CART_BOOK,
     CLOCK_FACE,
     WAYBILL,
-    STAR_SCOPE
+    STAR_SCOPE,
+    SWITCHBOARD
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -129,6 +130,7 @@ enum {
     Q_BASKET = 32,
     Q_LISTENER = 33,
     Q_PRINTER = 34,
+    Q_KNOCK = 35,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -217,6 +219,7 @@ enum {
     HOURWELL = 28,
     UNDERFAIR = 29,
     NIGHT_ROOM = 30,
+    BELLBOUGH = 31,
     AREAS
 };
 typedef struct {
@@ -469,6 +472,19 @@ enum {
     CHIMNEY_SHELF,
     FERRY_PURSE,
     LOCK_BOX,
+    LARCH_GATE,
+    BOUGH_GATE,
+    TANSY,
+    COPY_BELL,
+    REED_BELL,
+    HIGH_RELAY,
+    JOSS,
+    EVENING_POT,
+    FERRY_SIGN,
+    MENDER_BENCH,
+    FIRST_SPLICE,
+    SOUNDING_POST,
+    RAIN_GAUGE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -501,7 +517,7 @@ void connectRoads(void);
 const Gate *gateAt(int site);
 Point arrival(const Gate *gate);
 bool gateBlocked(int area, float x, float z, float r);
-enum { RESIDENTS = TRACK + 10 };
+enum { RESIDENTS = TRACK + 12 };
 int actorSite(int index);
 int actorIndex(int site);
 float actorHeight(int site);
@@ -563,6 +579,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "folio.h"
 #include "listener.h"
 #include "printer.h"
+#include "exchange.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -709,6 +726,7 @@ typedef struct {
     Wildlife wild;
     Listener stag;
     Scope scope;
+    Switchboard board;
     int folioView;
     uint8_t leafStage[PLATE_COUNT];
     int whistle, lapTicks;
@@ -788,6 +806,9 @@ bool validWings(const Save *p);
 bool turnLeaf(Game *g, unsigned hit);
 
 const Chapter *basketChapter(const Save *p);
+const Chapter *knockChapter(const Save *p);
+const char *boughVisit(Game *g, int site);
+void switchInput(Game *g, Cmd c);
 const Chapter *printerChapter(const Save *p);
 const Task *printerTask(const Game *g);
 const char *printerHint(const Game *g);
@@ -977,7 +998,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 17 };
+enum { STORY_PRINTS = 22 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

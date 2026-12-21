@@ -1,6 +1,6 @@
 # Avarra under the first sun
 
-**Writer spoilers, including future revelations.** For the game as it stands, use the [traveler's guide](TRAVELERS_GUIDE.md). This is the continuity reference for writing new scenes. The six acts describe a destination for the campaign. The preview supports stories in the first three, in many orders.
+**Writer spoilers, including future revelations.** For the game as it stands, use the [traveler's guide](TRAVELERS_GUIDE.md). This is the continuity reference for writing new scenes. The six acts describe a destination for the campaign. The preview reaches the opening of Act IV. Bellbough can be the first place a traveler investigates.
 
 A traveler goes looking for the sound inside a bell. By the time they find the people who silenced a kingdom, they have a home of their own to lose.
 
@@ -53,6 +53,21 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
+### Where the traveler can go in 0.73
+
+The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
+
+| Act | Evidence the traveler can bring | What still needs an answer |
+|---|---|---|
+| I · Playable | Orrin buried the clapper. His family remembers Rime. The broken shell, height chart, first hearth and chimes connect Cinder to a line of singers. A singer who stayed behind can answer through the bell. | Who tied the rope? Why did the hour return on this particular morning? |
+| II · Playable investigations | The omission of Osier, the register and the school account for Miss Lark and her seven. The Waterworks choice changes one river. At Saltwake, a letter can put Bess inside the enormous load that passed as empty. | Who wanted the bell moved? Where did the runners end? Bess got out and cannot testify to the bell's final destination. |
+| III · Playable through the signal | Five hours at Bellwater teach the scale of one local debt. The letters, five offices, scarred die and child's refusal challenge the claim that one hand could answer for all. All 43 got clear. Vesper is free. The repeated cough survives either signal. The stag can lead to a separate promise for one winter. | Who still wants that hour? Did the baker's family get another hearing in spring? |
+| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. | Reach the Drowned March, identify the bell and hear the keeper. Emberfall and the Underdeep must explain the cost of the extraction and whose breath stirs the water. |
+| V · Planned | The Watch's guest and the bedtime story already suggest a place for someone without office. | Establish the original sixth chair on the Glass Coast. Let households in King's Rest speak before the player confronts the voice. |
+| VI · Planned | Choices about heat, a safe road, the river and free passage can supply witnesses. | Explain the three-century term, hold the public choice, show the cost of both settlements and bring the traveler back to the untied bell. |
+
+A returning 0.69 traveler may know the two voices in the Well. A 0.70 partner may know the weight rule and a 0.71 naturalist the spring promise. A 0.72 traveler may have a sky at home. Their illustrated pages come from saved evidence. Any of them can take Tansy's slip or go directly east. Keep the receipt available as evidence even for someone who never followed a single optional lead.
+
 ### The voice at the far end · writer knowledge
 
 The emperor died. Repeating his order for centuries gave his voice and memories a body made of borrowed daylight. The Hollow King means to keep the capital warm. Each cold house he creates by drawing more light persuades him that he needs another hour. Let the traveler hear the kindness in his first sentence and the trap in the next one. The people living by imperial heat have good reasons to be afraid of an unlit palace.
@@ -94,6 +109,9 @@ The first column locates a character in the existing game. The voices, private m
 | Bess, lamp maker | Describes everything in terms of what she can mend, see through or warm up. Wears the heavy glass guards her father taught her to lift before talking. Wants the steps to be safe for Kit. Never says how much she worried. | Grew up above the salt loft. The little lamps and the step game are hers to share freely. She'll recognize her own hand if you have the letter. Save the two chicks and the shoes for the next two questions. |
 | Kit, salt runner | Counts lost sacks, hard steps and holes in socks. Grew up trying to make the last jump between lamps. Wants to bring a load home in a fog without spilling anything. | Bess stood behind Kit in the dark. Kit remembers the leap differently. Knows the trade route, the kite and the sound of a bucket over your head. Learns what you paint on the cups in person. |
 | Captain Clack, High Watch | A brass owl whose formal drill conceals delight when a pupil surprises her. Fen still calls her Captain. | Teaches without deciding who belongs in the guard. A rematch is a social occasion. |
+| Tansy, line mender | Thinks through her hands. Hears a moth courting inside a pipe and still takes her sister's test call seriously. Listens at home, winds coils, eats by the pot and tunes the root. | Can distinguish a diamond cut from a root impression. She wants a word from Sedge that the stamp couldn't have supplied. A burnt crust or a broken handle is proof enough for her. |
+| Joss, ferryman | Measures boats by their capacity for mice and shopping. Sets a keel in the yard and sits by the west door. Would like to find his old room in the little city. | Worked in the March. His memories of red steps, cups jumping on hooks and a boat reflected in water are first-hand. He has no name for the sound under the earth. |
+| Sedge, boat mender | Speaks from a working boat, eager to get one domestic detail across while she has the line. Kept the blue cup. | Can locate a bell by the noise under the boats. Has no evidence about the palace end of the pipe. |
 
 ### Messages and family
 
@@ -115,8 +133,13 @@ The labels below describe the purpose of each story. They do not require playing
 | Investigation | When the Wire Sang | Visit either station or the hollow first. Ride back before finishing. Vico can explain a fare after seeing the letter. Talla needs the sledge and Pip's theory too. |
 | Regional story | The Last Patrol · A Shadow for Rowan · When the River Climbs · Three Little Suns | Early enemies, fruit, water and ice marks count. The patrol came home. Fen still needs Veil's thread. Rime wakes before the family gong. |
 | Personal story | The Lamp and the Hare · A Letter to Yesterday · Seven Sails for Nell · The Twelfth Ring · A Hill of Pink Sheep · A Place at the Table | Test both drawings, both channels, with and without a cottage or mount. A later household decision must keep a gift already received. |
-| Personal story | A Light to Follow | Try the lamp route before the copper post, tea before the first light, either friend before the bird and the letter before meeting either one. Keep both gifts if a cottage comes later. |
+| Regional story | A Light to Follow | Try the lamp route before the copper post, tea before the first light, either friend before the bird and the letter before meeting either one. Keep both gifts if a cottage comes later. |
 | Personal story | Tor's Window | One lamp completes it. The hillside and salt pool patterns are independent of the four early drawings. The patient wrote the request. Ivi passes on the reply. |
+| Main story | The Right to Refuse · A Sky to Share · The Hour They Kept | Read the die first. Walk both orders through the houses and return with either signal. Confirm the rider, the 43 and the cough remain distinct. |
+| Main story | The Second Knock | Visit through either the board or Joss, hear either bank first, leave between tests, bring either reply home and return to Orrin. |
+| Regional story | The Shadow Shepherd | Try the drum first. Leave the fort accessible without the ride. |
+| Personal story | A House with Legs · Wake Me at the Barley · A Bed for Six Feet · An Ear to the Ground | Keep the kiln, family tune, basket without investment and stag independent of the Watch. |
+| Side adventure | The Amber Caravan · A Pocketful of Sky | Enter the market before meeting Hobb. Take a picture after either signal, even before the deed. |
 | Collection | Four Pages for Ivi · The Sunstring Trail · A Quilt of Voices | Include the location of the next unknown species or signal. Reversing a patch changes what is displayed. Both stories still belong to the same resident. |
 | Training | The Feather Guard | Captain Clack can offer a rematch. The first victory stands. |
 
@@ -226,7 +249,7 @@ Vico remembers a much later journey down the same supply road. His sister filed 
 
 **A side adventure on the west road.** Hobb remembers two flashes and a wheel coming off. Iris knows what two short flashes mean. A lamp beetle is caught in the sling of an old cargo hoist. Penny ran for the road with the tackle still attached. The player can find the brass pulley, the chalk signal and two trails first. Only Iris can explain the flashes. A missing hobnail identifies her to her father.
 
-The old river crossing traded by weight. The brass measure exempts passengers. Someone with a nail has added an exception for a six-legged one. The little joke belongs to an earlier crossing. It doesn't prove who used it, which way the river ran or who sent away the school. Keep the hatch and the Osier evidence separate.
+The old river crossing traded by weight. The brass measure exempts passengers. Someone with a nail has added an exception for a six-legged one. The exception is recent. The traveler can ask Iris who added it. The rule alone says nothing about the direction of the river or who sent away the school. Keep the hatch and the Osier evidence separate.
 
 Iris freed Penny herself. Going in the river cost her a lamp and Penny's trust near water. A traveler on the other bank can work the other two baskets and carry a dry lamp. If the player missed Hobb, he introduces himself at home. The promise of free passage belongs to the family. Iris recognizes the inscription if the traveler has found it, even on a return trip.
 
@@ -259,3 +282,17 @@ Pages for friends, adept machines and particular dragons require an encounter, a
 A child asked if anyone had packed the stars. The astronomer could hardly lend her the Hanging Sky, so the press made a pocket version. The fish, kettle and post dragon belong to the imaginations of the people going down the road. Their forms carry no astronomical authority. The scrap recording forty-three prints agrees with the bells. Whether the driver got an extra copy is left open.
 
 The shutter gives way **after either signal**. Fen can report a loose shutter. He has no knowledge of the contents. A traveler can miss the ribbon book and still learn how the press works. The projected wing or horn snail reflects the player's signal today. Neither proves which warning the old watch used. This is an optional return visit. The pictures carry no key, vote or prerequisite for the next act.
+
+## The Second Knock
+
+**What went wrong.** As children Tansy and Sedge ran a pipe between their pillows. Sedge couldn't sleep until she had asked if Tansy was asleep and heard her answer yes. Four weeks without a real word from the March, and that same answer to every question, have made Tansy doubt her trade. She tries offering her sister a bowl of cold nails. That yes sends her to the bell board.
+
+**What the traveler proves.** The drum holds a gentle order to take an hour from every house. The reed preserves a refusal, a mechanical clunk and a different voice agreeing. Either can come first. At the high exchange the traveler signs a refusal with three knocks of their own. The fresh ticket bears those exact marks and the wrong answer. A machine can take a new signature and attach it to an old yes. The imperial voice has yet to give a fresh answer to a question.
+
+**Who got through.** Bypass the stamp and a living boat mender answers. Ask about supper and Sedge wants the burnt bit. Ask about the bell and she remembers the blue cup. Both branches put a great bell under the boats in the Drowned March. Hearing this before meeting Tansy gives her a different introduction. The next conversation brings the wire, the ribbons and one of two memories of growing up together. Keep that question choice across visits. The bowls and cups belong to the sisters.
+
+**Who can compare notes.** Orrin can discuss the stamp on the strength of the receipt. Una can question that explanation only after hearing it through the traveler. Comparing the two coughs requires both the drum and a conversation with Orrin about the Well. Wick can ask where the no went. Joss needs his fare story and Wick’s account before comparing the eleven red steps with the four that still showed when he left. The rain book gives him a reason to talk about a breath. Bess needs Sedge's report before suggesting a search for ropes. A hanging bell would be evidence of intent. The next journey must establish its identity.
+
+| A fresh signature | The bellkeeper's own stamp |
+|---|---|
+| ![The exchange prints the traveler's marks](shots/bough/falseReceipt.png) | ![Orrin describes testing bells](shots/bough/orrinMark.png) |

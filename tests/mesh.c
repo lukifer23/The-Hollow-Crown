@@ -109,7 +109,10 @@ static void walls(void) {
     V from = {-9, 2, -18};
     Frustum f = landscapeLens(0, 0, 1, from);
     assert(f.walls > 0);
+    Frustum other = openLens(0, 0, 1, from);
+    assert(!other.walls);
     Bounds behind = {{-10, 0, -3}, {-8, 3, 1}};
+    assert(inFrustum(&other, &behind));
     Frustum open = f;
     open.walls = 0;
     assert(inFrustum(&open, &behind) && !inFrustum(&f, &behind));

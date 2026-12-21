@@ -124,6 +124,8 @@ static int facts(const Save *p) {
 const Chapter *chapter(const Save *p, int quest) {
     if (quest == Q_PRINTER)
         return printerChapter(p);
+    if (quest == Q_KNOCK)
+        return knockChapter(p);
     if (quest == Q_LISTENER)
         return listenerChapter(p);
     if (quest == Q_BASKET)
@@ -247,6 +249,8 @@ const Task *localTask(const Game *g, int quest) {
     }
     if (!c || (!outside(p->area) && quest != Q_SCORE))
         return NULL;
+    if (quest == Q_KNOCK)
+        return p->area == BELLBOUGH ? &c->task : roadTo(p->area, BELLBOUGH);
     if (quest == Q_LISTENER) {
         int home = p->listener & WINTER_WORD ? FIELD : BLACKROOT;
         return p->area == home ? &c->task : roadTo(p->area, home);

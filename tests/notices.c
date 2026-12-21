@@ -29,6 +29,8 @@ void noticesWalk(void) {
     assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
     press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_KNOCK && leadFirst(&g.p, Q_KNOCK) == Q_KNOCK);
+    press(UP);
     assert(g.index.ids[g.index.cursor] == Q_LISTENER && leadFirst(&g.p, Q_LISTENER) == Q_LISTENER);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_AMBER && leadFirst(&g.p, Q_AMBER) == Q_AMBER);

@@ -12,7 +12,8 @@ name = sys.argv[1]
 farm = name == 'windmere'
 winter = name == 'winter'
 river = name == 'falls'
-forest = name == 'blackroot'
+bough = name == 'bellbough'
+forest = name == 'blackroot' or bough
 data = (Path(sys.argv[2]).read_text() if len(sys.argv) > 2 else
         subprocess.check_output(['build/survey', name], text=True))
 trees, trails, elders = [], [], []
@@ -40,6 +41,8 @@ if winter:
     palette=('#e9f4ff','#c0dff4','#cee0fa','#dbeff4','#b9d2ee','#e1edfe')
 if forest:
     palette=('#264660','#1f3850','#295666','#3e506a','#28635c','#195555')
+if bough:
+    palette=('#263b52','#293555','#26555b','#405267','#263d4e','#28716c')
 im=Image.new('RGB',(size,size),palette[1])
 pen=ImageDraw.Draw(im)
 for i in range(2270):

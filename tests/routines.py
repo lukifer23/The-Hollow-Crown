@@ -10,8 +10,14 @@ from routines import compile_routines, unique
 
 source = json.loads(Path("content/brindlewick.json").read_text(), object_pairs_hook=unique)
 assert compile_routines(source) == Path("build/routines.inc").read_text()
+def trips(data, site):
+    return next(r["departures"] for r in data["days"] if r["site"] == site)
+
+
 for invalid in (
-    lambda d: d["days"][-1]["departures"][3].__setitem__(0,"12:29"),
+    lambda d: trips(d,"KIT")[3].__setitem__(0,"12:29"),
+    lambda d: trips(d,"TANSY")[3].__setitem__(0,"11:52"),
+    lambda d: trips(d,"JOSS")[3].__setitem__(0,"10:25"),
     lambda d: d["days"].append(d["days"][0]),
     lambda d: d.update(schema=2),
     lambda d: d["days"][0].update(site="GHOST"),
@@ -31,7 +37,7 @@ for invalid in (
     except ValueError:
         pass
     else:
-        raise AssertionError(case)
+        raise AssertionError(f"Accepted invalid schedule at line {invalid.__code__.co_firstlineno}")
 
 try:
     json.loads('{"days": [], "days": []}', object_pairs_hook=unique)
@@ -39,4 +45,4 @@ except ValueError:
     pass
 else:
     raise AssertionError("Duplicate keys were accepted")
-print("PASS Brindlewick itinerary compilation and 13 rejected inputs")
+print("PASS Village, coast and Bellbough itineraries and 15 rejected inputs")

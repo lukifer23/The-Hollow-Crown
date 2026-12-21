@@ -26,7 +26,7 @@ const char *stationName(const Game *g, int id) {
         return g->p.partnership         ? "At the counter"
                : (g->p.amber & IN_YARD) ? "Mending the wagon"
                                         : "Under the west road";
-    if (id == EDA || id == JORY || id == BESS || id == KIT)
+    if (id == EDA || id == JORY || id == BESS || id == KIT || id == TANSY || id == JOSS)
         return g->folk[actorIndex(id)].station;
     if ((unsigned)id > STRANGER)
         return NULL;
@@ -148,11 +148,11 @@ const Task *findResident(int id) {
                                   {0, SAGE, "Find Una"},       {0, GUARD, "Find Fen"},
                                   {0, HEALER, "Find Ivi"},     {0, STRANGER, "Find Veil"}};
     _Static_assert(COUNT(visits) == STRANGER + 1, "Add a name for each villager");
-    static const Task remote[] = {{0, AMA, "Find Ama"},   {0, ORLA, "Find Orla"},
-                                  {0, NIM, "Find Nim"},   {0, YARA, "Find Yara"},
-                                  {0, EDA, "Find Eda"},   {0, JORY, "Find Jory"},
-                                  {0, BESS, "Find Bess"}, {0, KIT, "Find Kit"},
-                                  {0, HOBB, "Find Hobb"}, {0, IRIS_WAIN, "Find Iris"}};
+    static const Task remote[] = {
+        {0, AMA, "Find Ama"},        {0, ORLA, "Find Orla"},   {0, NIM, "Find Nim"},
+        {0, YARA, "Find Yara"},      {0, EDA, "Find Eda"},     {0, JORY, "Find Jory"},
+        {0, BESS, "Find Bess"},      {0, KIT, "Find Kit"},     {0, HOBB, "Find Hobb"},
+        {0, IRIS_WAIN, "Find Iris"}, {0, TANSY, "Find Tansy"}, {0, JOSS, "Find Joss"}};
     for (int i = 0; i < COUNT(remote); i++)
         if (remote[i].site == id)
             return remote + i;

@@ -2,9 +2,10 @@
 #include "memories.h"
 
 // Copper and blue cloth always carry different silhouettes, even without color.
-static const int emblems[] = {I_SPARK, I_COIN,   I_TEA,  I_BELL, I_HAMMER, I_BLOOM, I_BOOK,
-                              I_PAW,   I_SHIELD, I_MOON, I_LEAF, I_FISH,   I_CROWN, I_COMPASS,
-                              I_BEZEL, I_HOME,   I_LAMP, I_RUSH, I_PACK,   I_MEND};
+static const int emblems[] = {I_SPARK, I_COIN,    I_TEA,    I_BELL,   I_HAMMER, I_BLOOM,
+                              I_BOOK,  I_PAW,     I_SHIELD, I_MOON,   I_LEAF,   I_FISH,
+                              I_CROWN, I_COMPASS, I_BEZEL,  I_HOME,   I_LAMP,   I_RUSH,
+                              I_PACK,  I_MEND,    I_HEART,  I_UPDRAFT};
 _Static_assert(COUNT(emblems) == PATCHES, "an embroidery for each speaker");
 
 static void ninePatch(int x, int y, int w, Color color) {
@@ -18,19 +19,20 @@ static void ninePatch(int x, int y, int w, Color color) {
 static void cloth(const Save *p, int selected, int y) {
     for (int i = 0; i < PATCHES; ++i) {
         int cell = quiltCell(i);
-        int x = 31 + cell % ROW_LENGTH * 58;
+        int width = 580 / ROW_LENGTH - 2;
+        int x = 320 - ROW_LENGTH * (width + 2) / 2 + cell % ROW_LENGTH * (width + 2);
         int v = y + cell / ROW_LENGTH * 68;
         bool sewn = heard(p) & memories[i].bit;
         int side = patchSide(p, i);
         Color paper = !sewn ? 0x233047 : side ? 0x9d4734 : 0x305081;
         Color ink = !sewn ? 0x72849a : side ? 0xffde88 : 0xa3f9f0;
         bool active = i == selected;
-        rect(x, v, 56, 64, active ? GOLD : 0x513948, 255);
-        rect(x + 3, v + 3, 50, 58, paper, 255);
-        ninePatch(x + 4, v + 8, 48, ink);
-        icon(x + 10, v + 6, 36, emblems[i], ink);
+        rect(x, v, width, 64, active ? GOLD : 0x513948, 255);
+        rect(x + 3, v + 3, width - 6, 58, paper, 255);
+        ninePatch(x + 4, v + 32 - (width - 8) / 2, width - 8, ink);
+        icon(x + width / 2 - 18, v + 6, 36, emblems[i], ink);
         for (int k = 0; k < 2; k++)
-            icon(x + 9 + 21 * k, v + 41, 17, k ? I_SUN : I_MOON,
+            icon(x + width / 2 - 19 + 21 * k, v + 41, 17, k ? I_SUN : I_MOON,
                  heardStory(p, i, k) ? CREAM : 0x67788e);
     }
 }

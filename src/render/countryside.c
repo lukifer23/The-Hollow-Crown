@@ -68,20 +68,27 @@ static float drawRand(uint32_t *seed) {
 void fieldPlants(int a, int X, int Z) {
     bool farm = a == WINDMERE;
     unsigned seed = 17403u * X + Z * 3299u;
-    for (int i = 0; i < (a == SPINE ? 21 : a == BLACKROOT ? 72 : 102); i++) {
+    for (int i = 0; i < (a == SPINE ? 21 : (a == BLACKROOT || a == BELLBOUGH) ? 72 : 102); i++) {
         float x = X + drawRand(&seed) * 16, z = Z + drawRand(&seed) * 16;
         if (dist(x, z - 25) > 57 || landscapeBlocks(a, x, z, .15f, 0) || onTrail(a, x, z, 0))
             continue;
         float h = .182f + .433f * drawRand(&seed), y = countryGround(a, x, z) - .068f;
         bool lavender = farm && z < 9 && x < -2;
-        Color leaf = a == BLACKROOT ? 0x2faa9b : a == SPINE ? 0x6385b1 : farm ? 0xc4b349 : 0x458d6c;
+        Color leaf = (a == BLACKROOT || a == BELLBOUGH) ? 0x2faa9b
+                     : a == SPINE                       ? 0x6385b1
+                     : farm                             ? 0xc4b349
+                                                        : 0x458d6c;
         for (int j = -1; j <= 1; j++) {
             float u = x + .118f * j;
             tri((V){u - .12f, y, z}, (V){u + .09f, y, z - .042f},
                 (V){u + .203f * j, y + h, z + .13f}, shade(leaf, .93f + .247f * j));
         }
         if (lavender || drawRand(&seed) < .21f) {
-            Color c = a == BLACKROOT ? (i % 3 ? 0x85fff4 : 0xff8bda) : a == SPINE ? 0xff8665 : lavender ? 0xad84ce : farm ? 0xffed90 : 0x99fffa;
+            Color c = (a == BLACKROOT || a == BELLBOUGH) ? (i % 3 ? 0x85fff4 : 0xff8bda)
+                      : a == SPINE                       ? 0xff8665
+                      : lavender                         ? 0xad84ce
+                      : farm                             ? 0xffed90
+                                                         : 0x99fffa;
             taper(x, y + h * .55f, z + .061f, .103f, .076f, lavender ? .45f : .193f, 4, c);
         }
     }
@@ -122,6 +129,15 @@ static void roadSeal(float x, float y, float z, int side, int area, Color tile) 
         tri(INLAY(-.396f, -.324f), INLAY(.134f, .582f), INLAY(.614f, -.324f), 0xb6e9fd);
         x += .03f * side;
         tri(INLAY(-.192f, .024f), INLAY(.134f, .582f), INLAY(.426f, .031f), 0xffffff);
+    } else if (area == BELLBOUGH) {
+        // Two mouths of the copper line on the approach from Wick.
+        for (int s = -1; s <= 1; s += 2) {
+            float h = .25f * s;
+            quad(INLAY(-.48f, h - .061f), INLAY(.047f, h - .061f), INLAY(.047f, h + .061f),
+                 INLAY(-.48f, h + .061f), 0xffcd75);
+            quad(INLAY(0, h - .072f), INLAY(.47f, h - .19f), INLAY(.47f, h + .19f),
+                 INLAY(0, h + .072f), s > 0 ? 0x80ffea : 0xffaf61);
+        }
     } else if (area == BLACKROOT) {
         quad(INLAY(-.344f, -.33f), INLAY(-.449f, .255f), INLAY(.394f, .571f), INLAY(-.146f, .018f),
              0x82ffcf);
@@ -152,7 +168,8 @@ void roadArch(int site) {
     const Site *s = &sites[site];
     float x = s->x, z = s->z, y = countryGround(s->area, x, z);
     int area = sites[gateAt(site)->other].area;
-    Color tile = area == BLACKROOT   ? 0x167365
+    Color tile = area == BELLBOUGH   ? 0x784458
+                 : area == BLACKROOT ? 0x167365
                  : area == SPINE     ? 0x475392
                  : area == BELLWATER ? 0x1f6592
                  : area == WINDMERE  ? 0xb44141

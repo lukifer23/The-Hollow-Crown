@@ -279,9 +279,24 @@ void visitorChecks(void) {
             assert(sim.page == ALBUM && albumAction(&sim));
             storyInput(&sim, Y);
             assert(sim.page == PLAY && visitingSite(&sim) == id);
+            // The two ends of the road are now five crossings apart. Test
+            // Bellbough's extra threshold separately and keep the old bound.
+            if (from == BELLBOUGH && sites[id].area != BELLBOUGH) {
+                assert(goal(&sim)->site == BOUGH_GATE);
+                interact(&sim, BOUGH_GATE);
+                assert(sim.p.area == BLACKROOT && visitingSite(&sim) == id &&
+                       sim.p.tracked == Q_LAMP);
+            }
             int hops = 0;
             while (goal(&sim)->site != id) {
                 int at = goal(&sim)->site;
+                if (sites[id].area == BELLBOUGH && at == LARCH_GATE) {
+                    assert(sim.p.area == BLACKROOT);
+                    interact(&sim, at);
+                    assert(sim.p.area == BELLBOUGH && visitingSite(&sim) == id &&
+                           goal(&sim)->site == id && sim.p.tracked == Q_LAMP);
+                    break;
+                }
                 assert(++hops <= 4 && (gateAt(at) || at == TIDE_STAIR || at == TIDE_DOOR));
                 assert(sites[at].area == sim.p.area);
                 interact(&sim, at);

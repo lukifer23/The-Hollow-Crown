@@ -104,6 +104,18 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == GREAT_HALL && !s.flags && !s.weapon && !s.xp && s.sail == HEARD_KID &&
                s.watch == WATCH_GLASS && s.tracked == Q_SHADOW && !anyPages(s.leads) &&
                !anyPages(activeLeads(p)) && journalCount(&s) == Q_VANISHED + 2 && valid(p);
+    if (!strcmp(name, "tideletter"))
+        return s.area == BELLBOUGH && !s.flags && !s.weapon && !s.gold && s.xp == 58 &&
+               (s.knock & ~(SENT_SUPPER | TRIAL_NOTES)) == s.knock && s.knock == p->knock &&
+               s.knock == (KNOCK_BITS & ~(SENT_SUPPER | TRIAL_NOTES)) && s.boughSites == 1023 &&
+               metBefore(&s, JOSS) && metBefore(&s, TANSY) &&
+               !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
+               completed(&s, Q_KNOCK) && valid(p);
+    if (!strcmp(name, "knock"))
+        return s.area == BELLBOUGH && !s.flags && !s.weapon && !s.gold && s.xp == 58 &&
+               s.tracked == Q_KNOCK && completed(&s, Q_KNOCK) && (s.knock & SENT_SUPPER) &&
+               ((s.knock & TRIAL_NOTES) >> TUNE_SHIFT) == 2 && s.knock == p->knock &&
+               metBefore(&s, TANSY) && !memcmp(s.valves, p->valves, sizeof s.valves) && valid(p);
     if (!strcmp(name, "nightprint"))
         return s.area == FIELD && !s.flags && !s.weapon && s.xp == 292 && s.outfit == SUN_HERON &&
                s.tracked == Q_PRINTER && s.keeper == (KEEPER_BITS & ~SOUND_HORN) && s.gold == 25 &&
@@ -298,7 +310,7 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "odyssey"))
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == HOME && s.xp == 1852 && s.amber == p->amber &&
+               s.area == HOME && s.xp == 1910 && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -319,8 +331,10 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_PRINTER && s.listener == p->listener && s.outfit == MOSSCLOAK &&
-               s.printer == p->printer && favoriteSlide(&s) == 3 && picturesMade(&s) == 2 &&
+               s.tracked == Q_KNOCK && s.knock == p->knock && (s.knock & RETURN_WIRE) &&
+               !(s.knock & SENT_SUPPER) && !memcmp(s.valves, p->valves, sizeof s.valves) &&
+               s.listener == p->listener && s.outfit == MOSSCLOAK && s.printer == p->printer &&
+               favoriteSlide(&s) == 3 && picturesMade(&s) == 2 &&
                placedAt(&s, NIGHT_GLASS) == LEFT_LEDGE && displayTurn(&s, NIGHT_GLASS) &&
                research(&s, LEAF_LISTENER) == FIELD_NOTE &&
                placedAt(&s, PENNY_LAMP) == EAST_GLASS && s.skyworks == p->skyworks &&

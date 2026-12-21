@@ -51,6 +51,7 @@ void fieldPlate(int id, int x, int y, int stage);
 void fieldBookPanel(const Game *g);
 // UI coordinates, with z down the screen. Batched with the text atlas.
 void inkFace(Point a, Point b, Point c, Color ink, int alpha);
+void switchPanel(const Game *g);
 void printPanel(const Game *g);
 void icon(int x, int y, int size, int id, Color tint);
 void panel(int x, int y, int w, int h);

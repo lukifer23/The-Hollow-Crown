@@ -82,6 +82,8 @@ float surface(int area, float x, float z) {
         return clamp((z + 8) * .25f, 0, 4);
     if (!outside(area))
         return 0;
+    if (area == BELLBOUGH && z >= CUT_SOUTH && z <= CUT_NORTH && fabsf(x) <= 2.2f)
+        return ropeFloor(z);
     if (area == SPINE && fabsf(x) < 1.87f && z > 9.28f && z < 12.67f)
         return 5.02f;
     if (area == BELLWATER && fabsf(x) < 5.5f && fabsf(z - 12) < 2.12f)
@@ -149,7 +151,17 @@ typedef struct {
     int area, site;
     float x, z, w, d, h;
 } Fixture;
-static const Fixture fixtures[] = {{MERIDIAN, WING_TRACT, -5.4f, -13.2f, 1.02f, .54f, 1.25f},
+static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29f},
+                                   {BELLBOUGH, COPY_BELL, -30, 31, 1.21f, .89f, 2.2f},
+                                   {BELLBOUGH, REED_BELL, 32, 25, 1.18f, .91f, 2.3f},
+                                   {BELLBOUGH, HIGH_RELAY, 0, 68, 1.63f, .82f, 2.9f},
+                                   {BELLBOUGH, EVENING_POT, -4, 12, 1.08f, 0, 1.1f},
+                                   {BELLBOUGH, FERRY_SIGN, -22, 61, .46f, 0, 1.65f},
+                                   {BELLBOUGH, MENDER_BENCH, 5, 12, 1.37f, .72f, 1.38f},
+                                   {BELLBOUGH, FIRST_SPLICE, 26, -6, 1.28f, 0, 2.88f},
+                                   {BELLBOUGH, SOUNDING_POST, -3, 33, .48f, 0, 1.88f},
+                                   {BELLBOUGH, RAIN_GAUGE, 24, 60, 1.01f, 0, 1.65f},
+                                   {MERIDIAN, WING_TRACT, -5.4f, -13.2f, 1.02f, .54f, 1.25f},
                                    {HOURWELL, -1, 0, .5f, 2.2f, 2.2f, 1.1f},
                                    {NIGHT_ROOM, NIGHT_PRESS, 0, 6.5f, 1.32f, .88f, 2.44f},
                                    {NIGHT_ROOM, LOST_PLANS, -6, -4, 1.35f, .67f, 1.27f},
@@ -299,7 +311,10 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             // A glancing ray can clear the heart while the lower corner
             // of the lens still sits inside a buttress. Keep this extra
             // shoulder room out of movement, sight and projectile tests.
-            float rim = area == BLACKROOT && except == CAMERA_RAY && height < 4.5f ? .21f : 0;
+            float rim =
+                (area == BLACKROOT || area == BELLBOUGH) && except == CAMERA_RAY && height < 4.5f
+                    ? .21f
+                    : 0;
             if (dist(x, z - 25) > 59 - r || landscapeBlocks(area, x, z, r + rim, height))
                 return true;
         }

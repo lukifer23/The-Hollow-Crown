@@ -88,6 +88,11 @@ phrases = {
     "door": ("G D Em Bm", ". b a g - - / . a f# e d - / e - b - E D / b - - f# - ."),
     "moth": ("Em F#m G D", "g - . b - g / a - . C# - a / b - a b g e / f# - - . . ."),
     "fox": ("Bm G Em F#m", "b - g f# - . / d - . g - . / b - D b g - / f# - - . . ."),
+    # The two sisters used to have a speaking tube between their pillows.
+    # One phrase is a question. The second changes only the last two notes.
+    "receiver": ("Em G D C", "b - b . E - / . D b g - b / a - e f# - . / . g e d - ."),
+    "cup": ("Em G D C", ". b b . E - / . D b g - b / a - e f# - . / . g e D E -"),
+    "tangle": ("Am C D Em", "a - e c - . / e . g b g . / a - D a f# . / b - - - . ."),
     "leaf": ("Bm Em A D", "f# b D E - b / g e . b g e / a e f# g a C# / D - a f# d ."),
     "spin": ("G Em D A", "d g a b - g / b g e g - e / a f# d a D a / C# - a . e a"),
     "race": ("Bm F#m G A", "D b f# d f# b / C# a f# e f# a / b - a g b D / E - C# a - e"),
@@ -113,6 +118,7 @@ pieces = [
     ("BRANCHES", 243, "lute", "reed", "leaf spin _race homefire leaf race spin homefire"),
     ("WATCH", 118, "harp", "reed", "decree shadows _decree petition guest _shadows petition guest"),
     ("SKYWORKS", 132, "harp", "mallet", "winding sextant _glaze answering _winding glaze guest answering"),
+    ("EXCHANGE", 127, "harp", "reed", "receiver cup _door tangle decree _tangle receiver cup"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -132,7 +138,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
@@ -189,6 +195,12 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+3.065,"bass",fifth,2.24,.173)
                 for v in (1.94,3.02,5.02):
                     emit(t+v,"shaker",58 if v>4 else 65,.67,.046)
+            if theme == "EXCHANGE":
+                if measure in (0, 2) and code != "decree":
+                    for tap, note in enumerate((52, 59, 52 if measure == 0 else 64)):
+                        emit(t+.012+tap*.735, "wood", note, .53, .071-tap*.009)
+                if measure == 3 and line in (0, 1, 6, 7):
+                    emit(t+4.88, "mallet", top+12, 2.88, .082)
             if theme == "FAIR":
                 emit(t+.018, "wood", 52, .63, .068)
                 emit(t+3.091, "wood", 60, .54, .046)

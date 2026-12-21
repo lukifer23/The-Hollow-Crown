@@ -98,6 +98,7 @@ float waterline(float x);
 void buildLandmarks(int area);
 void endLandmark(void);
 void forestCell(int x, int z);
+void bellboughCell(int x, int z);
 void woodTree(Tree t, float height, bool middle);
 void livingWood(const Game *g);
 void wick(const Game *g);
@@ -201,6 +202,8 @@ void cartHUD(const Game *g);
 void box3(float x, float y, float z, float w, float h, float d, Color c);
 void taper(float x, float y, float z, float r, float top, float h, int n, Color c);
 void limb(V a, V b, float r, float t, int n, Color c);
+void linkBeam(V a, V b, float r, float t, int n, Color c);
+void dialLights(const Game *g);
 Color shade(Color c, float k);
 
 void recordFrame(void);

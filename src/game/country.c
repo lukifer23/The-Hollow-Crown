@@ -16,7 +16,34 @@ const GreatTree elders[] = {
     {{-25, 57}, 4.11f, -1},     {{29, 55}, 3.84f, -1},      {{0, -7}, 3.66f, -1},
     {{-48, 21}, 3.7f, -1},      {{48, 20}, 3.84f, -1}};
 const int nelders = COUNT(elders);
+// The four entrances in the Common Tree are open all the way through.
+const GreatTree redwoods[] = {{{-41, 5}, 4, -1},     {{-36, 23}, 3.84f, -1}, {{-18, 24}, 4, -1},
+                              {{-25, 4}, 3.64f, -1}, {{-4, -13}, 5.58f, -1}, {{-16, -21}, 3.5f, -1},
+                              {{13, -12}, 3.7f, -1}, {{22, 9}, 4.12f, -1},   {{40, 2}, 4.7f, -1},
+                              {{18, 28}, 4.3f, -1},  {{43, 33}, 6.1f, -1},   {{-42, 45}, 4.3f, -1},
+                              {{-12, 60}, 3.2f, -1}, {{13, 64}, 4.66f, -1},  {{1, 79}, 5.6f, -1},
+                              {{-32, 64}, 4.5f, -1}, {{42, 49}, 4.1f, -1},   {{-48, 34}, 3.7f, -1}};
+const int nredwoods = COUNT(redwoods);
 const Trail trails[] = {
+    {BELLBOUGH,
+     2.42f,
+     7,
+     {{-52, 16}, {-38, 16}, {-30, 13}, {-20, 16}, {0, 16}, {20, 16}, {32, 25}}},
+    {BELLBOUGH, 2.07f, 6, {{0, -2}, {0, 16}, {0, 32}, {0, 36}, {0, 56}, {0, 69}}},
+    {BELLBOUGH,
+     1.57f,
+     8,
+     {{-29, 13}, {-28, 18}, {-25, 23}, {-30, 31}, {-33, 41}, {-32, 52}, {-22, 61}, {-8, 69}}},
+    {BELLBOUGH,
+     1.5f,
+     8,
+     {{32, 25}, {29, 32}, {33, 40}, {34, 46}, {31, 54}, {24, 60}, {18, 68}, {5, 71}}},
+    {BELLBOUGH, 1.73f, 7, {{-30, 31}, {-23, 33}, {-10, 31}, {0, 33}, {12, 34}, {24, 33}, {29, 32}}},
+    {BELLBOUGH,
+     1.64f,
+     9,
+     {{-20, 16}, {-18, 8}, {-22, 0}, {-18, -9}, {-10, -4}, {0, -2}, {12, 1}, {26, -6}, {32, 25}}},
+    {BELLBOUGH, 1.5f, 5, {{-8, 69}, {-4, 66}, {0, 68}, {5, 71}, {6, 67}}},
     {BELLWATER, 1.98f, 4, {{26, 14}, {35, 17}, {41, 13}, {53, 12}}},
     {BLACKROOT,
      2.25f,
@@ -55,11 +82,19 @@ const Trail trails[] = {
     {BELLWATER, 1.4f, 6, {{16, 12}, {18, 24}, {16, 31}, {19, 41}, {15, 52}, {7, 59}}},
     {BELLWATER, 1.56f, 5, {{12, 12}, {12, -1}, {18, -5}, {20, -11}, {18, -21}}},
     {BELLWATER, 1.42f, 4, {{-21, 10}, {-19, 4}, {-20, -6}, {-27, -16}}},
+    // Laid after the trunks were surveyed. Preserve the original seed stream.
+    {BLACKROOT,
+     1.55f,
+     7,
+     {{25, 19}, {29, 20}, {36, 22.5f}, {41.5f, 22.5f}, {43.5f, 26.5f}, {45, 29}, {51, 29}}},
 };
 const int ntrails = COUNT(trails);
+const int copperSpur = COUNT(trails) - 1;
 
-bool onTrail(int area, float x, float z, float margin) {
-    for (int i = 0; i < ntrails; ++i) {
+// The copper spur is the first road painted on an already planted district.
+// Add fresh surveys above it. Preserve this boundary when appending retrofits.
+static bool nearTrail(int area, float x, float z, float margin, int count) {
+    for (int i = 0; i < count; ++i) {
         const Trail *path = trails + i;
         if (path->area != area)
             continue;
@@ -76,12 +111,34 @@ bool onTrail(int area, float x, float z, float margin) {
     return false;
 }
 
+bool onTrail(int area, float x, float z, float margin) {
+    return nearTrail(area, x, z, margin, ntrails);
+}
+
 static float pond(float x, float z) {
     return dist(x + 10, (z + 10) * 1.55f);
+}
+float ropeFloor(float z) {
+    const float u = (z - CUT_SOUTH) / (CUT_NORTH - CUT_SOUTH);
+    return 4.34f - 5.6f * u * (1 - u);
+}
+
+static float boughHeight(float x, float z, float low, float rim) {
+    // Each bank meets the end of the curved span on a level, even grid row.
+    float width = fabsf(x);
+    float floor = 1.28f + 3 * clamp((z - 28) / 8, 0, 1) + 2.45f * clamp((z - 56) / 10, 0, 1);
+    float brush = clamp((dist(x, z - TREE_COURT_Z) - 13) * .12f, 0, 1);
+    float wild = clamp((width - 4) * .117f, 0, 1);
+    float height = floor + rim + (low - 1.45f) * brush * wild;
+    height += 5.7f * clamp((-z - 8) * .06f, 0, 1) + 4.6f * clamp((width - 35) * .064f, 0, 1);
+    float hollow = clamp((10 - fabsf(z - 46)) * .23f, 0, 1) * clamp((28 - width) / 5, 0, 1);
+    return height - hollow * (12.1f + .46f * sinf(x));
 }
 static float elevation(int area, float x, float z) {
     float rim = clamp((dist(x, z - 25) - 51) * .55f, 0, 15);
     float low = 1.45f + .95f * cosf(x * .17f) * sinf(z * .128f) + .522f * cosf((x - z) * .24f);
+    if (area == BELLBOUGH)
+        return boughHeight(x, z, low, rim);
     if (area == BLACKROOT) {
         float crest = clamp((z - 19) * .026f, 0, 1);
         float garden = clamp((z - 6) * .099f, 0, 1);
@@ -133,9 +190,18 @@ float countryGround(int area, float x, float z) {
     return (h * (1 - b) + w->height[j + 1][i] * (b - a) + top * a) / 256;
 }
 bool landscapeBlocks(int area, float x, float z, float r, float height) {
-    if (area == BLACKROOT) {
-        for (int k = 0; k < nelders; ++k) {
-            const GreatTree *a = elders + k;
+    if (area == BLACKROOT || area == BELLBOUGH) {
+        bool deep = area == BELLBOUGH;
+        if (deep) {
+            float u = fabsf(x), v = fabsf(z - TREE_COURT_Z), ring = dist(u, v);
+            if (ring < 11.62f + r && ring > 9.31f - r &&
+                (height > 4.95f || (u > 2.38f - r && v > 2.38f - r)))
+                return true;
+            if (z > CUT_SOUTH - r && z < CUT_NORTH + r && u < 28 + r && u > 1.98f - r)
+                return true;
+        }
+        for (int k = 0; k < (deep ? nredwoods : nelders); ++k) {
+            const GreatTree *a = (deep ? redwoods : elders) + k;
             float dx = a->at.x - x, dz = a->at.z - z, w = a->radius + r;
             if (dx * dx + dz * dz < w * w)
                 return true;
@@ -178,14 +244,19 @@ void seedUplands(int area) {
             }
     }
     bool winter = area == SPINE;
-    bool forest = area == BLACKROOT;
-    unsigned seed = forest ? 224688 : farm ? 9231803 : winter ? 3267008 : 312947;
-    int limit = forest ? 218 : farm ? 230 : winter ? 253 : 320;
+    bool deep = area == BELLBOUGH;
+    bool forest = area == BLACKROOT || deep;
+    unsigned seed = deep ? 48355 : forest ? 224688 : farm ? 9231803 : winter ? 3267008 : 312947;
+    int limit = deep ? 170 : forest ? 218 : farm ? 230 : winter ? 253 : 320;
     for (int n = 0; n < 2300 && w->count < limit; n++) {
         float x = sample(&seed) * 122 - 61, z = sample(&seed) * 122 - 36;
         float size = .68f + sample(&seed) * .74f;
         float k = sample(&seed);
-        if (dist(x, z - 25) > 62 || landscapeBlocks(area, x, z, 1.5, 0) || onTrail(area, x, z, 2))
+        if (dist(x, z - 25) > 62 || landscapeBlocks(area, x, z, 1.5, 0) ||
+            nearTrail(area, x, z, 2, copperSpur))
+            continue;
+        if (deep && (dist(x, z - TREE_COURT_Z) < 14 || (fabsf(x) < 28 && fabsf(z - 46) < 13) ||
+                     (fabsf(x) < 8 && z > 61) || dist(x + 18, z + 9) < 6))
             continue;
         if (farm && ((x > 11 && x < 35 && z > 16 && z < 52) || dist(x + 5, z - 26) < 11 ||
                      dist(x + 16, z - 21) < 10 || dist(x - 1, z - 59) < 8))
@@ -198,7 +269,7 @@ void seedUplands(int area) {
         bool free = true;
         // Preserve the site exclusions that laid out the original groves.
         // Later roots and tracks were surveyed among the existing trunks.
-        for (int j = WEST_ROAD; j <= TOLL_RULE; ++j)
+        for (int j = deep ? BOUGH_GATE : WEST_ROAD; j <= (deep ? RAIN_GAUGE : TOLL_RULE); ++j)
             if (sites[j].area == area && dist(x - sites[j].x, z - sites[j].z) < 3.46f)
                 free = false;
         for (int j = 0; j < w->count; ++j)

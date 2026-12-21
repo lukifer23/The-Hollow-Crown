@@ -211,6 +211,65 @@ void livingDay(void) {
 
 // Sample every live footstep, including on the bridge and at day wrap.
 // The observer remains near the centre, above the path to avoid greeting.
+static void walkItineraries(Game *state) {
+    int area = state->p.area;
+    int walks = 0, steps = 0;
+    float length = 0;
+    for (int tick = 0; tick < DAY_TICKS; tick++) {
+        Point old[RESIDENTS];
+        for (int i = 0; i < RESIDENTS; i++)
+            old[i] = state->folk[i].at;
+        passTime(&state->p, 1);
+        state->y = 3;
+        updateNeighbors(state, false);
+        for (int i = 0; i < RESIDENTS; i++) {
+            int id = actorSite(i);
+            if (sites[id].area != area)
+                continue;
+            Neighbor *n = &state->folk[i];
+            Site live = liveSite(state, id);
+            assert(live.x == n->at.x && live.z == n->at.z);
+            if (!(tick % MINUTE_TICKS))
+                assert(!solid(area, n->at.x, n->at.z, .38f));
+            float d = dist(n->at.x - old[i].x, n->at.z - old[i].z);
+            if (!d)
+                continue;
+            assert(d <= 2.401f * DT && isfinite(n->walk));
+            if (solid(area, n->at.x, n->at.z, .38f)) {
+                fprintf(stderr, "Blocked itinerary %d at %.2f %.2f, tick %d\n", id, n->at.x,
+                        n->at.z, tick);
+                assert(0);
+            }
+            assert(fabsf(surface(area, n->at.x, n->at.z) - surface(area, old[i].x, old[i].z)) <
+                   .12f);
+            for (int j = 0; j < RESIDENTS; j++) {
+                if (i == j || sites[actorSite(j)].area != area)
+                    continue;
+                Point b = state->folk[j].at;
+                if (dist(n->at.x - b.x, n->at.z - b.z) < .69f) {
+                    fprintf(stderr, "Collision on itinerary at tick %d between %d and %d\n",
+                            state->p.clock, i, j);
+                    assert(0);
+                }
+            }
+            steps++;
+            length += d;
+            walks |= 1 << i;
+        }
+    }
+    if (area == BELLBOUGH) {
+        assert(walks == ((1 << actorIndex(TANSY)) | (1 << actorIndex(JOSS))));
+    } else
+        assert(walks == ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH) |
+                         (1 << actorIndex(EDA)) | (1 << actorIndex(JORY)) |
+                         (1 << actorIndex(BESS)) | (1 << actorIndex(KIT))));
+    assert(!state->p.clock && state->p.sunrises == 1);
+    if (area == FIELD)
+        for (int i = 0; i <= STRANGER; i++)
+            assert(onDuty(state, i));
+    printf("PASS %d resident steps across %.1f m and one sunrise\n", steps, length);
+}
+
 void itineraryChecks(void) {
     Game sim = {0};
     resume(&sim, (Save){.hp = 100, .z = 1});
@@ -225,52 +284,11 @@ void itineraryChecks(void) {
         if (a.area == FIELD)
             assert(stationName(&sim, id));
     }
-    int walks = 0, steps = 0;
-    float length = 0;
-    for (int tick = 0; tick < DAY_TICKS; tick++) {
-        Point old[RESIDENTS];
-        for (int i = 0; i < RESIDENTS; i++)
-            old[i] = sim.folk[i].at;
-        passTime(&sim.p, 1);
-        sim.y = 3;
-        updateNeighbors(&sim, false);
-        for (int i = 0; i < RESIDENTS; i++) {
-            int id = actorSite(i);
-            if (sites[id].area != FIELD) continue;
-            Neighbor *n = &sim.folk[i];
-            Site live = liveSite(&sim, id);
-            assert(live.x == n->at.x && live.z == n->at.z);
-            if (!(tick % MINUTE_TICKS))
-                assert(!solid(FIELD, n->at.x, n->at.z, .38f));
-            float d = dist(n->at.x - old[i].x, n->at.z - old[i].z);
-            if (!d)
-                continue;
-            assert(d <= 2.401f * DT && isfinite(n->walk));
-            assert(!solid(FIELD, n->at.x, n->at.z, .38f));
-            assert(fabsf(surface(FIELD, n->at.x, n->at.z) - surface(FIELD, old[i].x, old[i].z)) <
-                   .12f);
-            for (int j = 0; j < RESIDENTS; j++) {
-                if (i == j || sites[actorSite(j)].area != FIELD)
-                    continue;
-                Point b = sim.folk[j].at;
-                if (dist(n->at.x - b.x, n->at.z - b.z) < .69f) {
-                    fprintf(stderr, "Collision on itinerary at tick %d between %d and %d\n",
-                            sim.p.clock, i, j);
-                    assert(0);
-                }
-            }
-            steps++;
-            length += d;
-            walks |= 1 << i;
-        }
-    }
-    assert(walks ==
-           ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH) | (1 << actorIndex(EDA)) |
-            (1 << actorIndex(JORY)) | (1 << actorIndex(BESS)) | (1 << actorIndex(KIT))));
-    assert(!sim.p.clock && sim.p.sunrises == 1);
-    for (int i = 0; i <= STRANGER; i++)
-        assert(onDuty(&sim, i));
-    printf("PASS %d resident steps across %.1f m and one sunrise\n", steps, length);
+    Game forest = {0};
+    resume(&forest, (Save){.hp = 100, .z = 16, .area = BELLBOUGH, .knock = ENTERED_BOUGH});
+    assert(stationName(&forest, TANSY) && stationName(&forest, JOSS));
+    walkItineraries(&forest);
+    walkItineraries(&sim);
 
     // Stay directly in Fen's path for a full crossing, release and watch
     // the walk resume without an instantaneous jump to the river.

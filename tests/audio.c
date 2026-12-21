@@ -142,6 +142,17 @@ static void soundChecks(void) {
     hall.p.x = 6;
     hall.p.z = -7;
     assert(!listenTo(&hall).wind && listenTo(&hall).fire > .9f);
+    hall.p.area = BELLBOUGH;
+    hall.p.x = 0;
+    hall.p.z = 46;
+    assert(listenTo(&hall).theme == M_EXCHANGE && listenTo(&hall).water > .6f);
+    hall.p.z = TREE_COURT_Z;
+    assert(listenTo(&hall).room > .47f && !listenTo(&hall).pipes);
+    hall.p.knock |= HEARD_SEDGE;
+    assert(listenTo(&hall).pipes > .28f);
+    hall.page = SWITCHBOARD;
+    assert(!listenTo(&hall).pipes);
+    hall.page = PLAY;
     hall.p.area = UNDERFAIR;
     hall.p.x = 0;
     hall.p.z = -1;
