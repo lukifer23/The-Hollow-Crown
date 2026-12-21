@@ -40,6 +40,8 @@ int nearest(Game *g) {
         if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
+        if (i >= CART_HIGH && i <= CART_LOW && (g->dodge || g->attack || g->y > .18f))
+            continue;
         if (i >= GILT_KID && i <= HIGH_CALL && (g->dodge || g->attack || g->y > .18f))
             continue;
         if (i == CLOSET) {
@@ -131,6 +133,10 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= CART_HIGH && i <= CART_LOW) {
+        cartVisit(g, i);
+        return;
+    }
     if (i == NOTICEBOARD) {
         openContents(g);
         showLeads(g);
@@ -396,7 +402,9 @@ void interact(Game *g, int i) {
         g->sound = CHIME;
         break;
     case TRADER: {
-        const char *road = lostRoadDialogue(g, i);
+        // Keep the first Toll House pass and its reward ahead of general shop talk.
+        bool owed = p->carriage == CART_DELIVERED && (!roadOpen(p) || (p->towpath & ROAD_PASS));
+        const char *road = owed ? cartThanks(g) : lostRoadDialogue(g, i);
         if (road)
             line = road;
         else if (p->fish)

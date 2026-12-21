@@ -251,6 +251,10 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == FIELD) {
             if (except != BELOW_RAILS && railBlocks(x, z, r, height))
                 return true;
+            if (height < 1.6f && z < -64 && z > -115 && x > 78)
+                for (int i = CART_HIGH; i <= CART_LOW; ++i)
+                    if (i != except && box(x, z, sites[i].x, sites[i].z, .81f, 1.3f, r))
+                        return true;
             if (countryObstruction(x, z, r, height, except == CAMERA_RAY))
                 return true;
             if (fabsf(x) > 66 || fabsf(z - 24) > 66)

@@ -66,6 +66,8 @@ static unsigned discoveredPages(const Save *p) {
         pages |= 1u << Q_SHADOW;
     if (p->hillside)
         pages |= 1u << Q_TOR;
+    if (p->carriage)
+        pages |= 1u << Q_CART;
     return pages;
 }
 unsigned pendingStories(const Save *p) {
@@ -138,6 +140,9 @@ const char *loosePage(const Save *p) {
             if (!p->hillside)
                 return "A feather. 'Could you draw me a goose?' Try the barley barn south of "
                        "Gannet Farm.";
+            if (p->nightlight && !p->carriage)
+                return "A little brass shoe. 'Six bends, six notes. My cart's up by the big gate "
+                       "at Last Watch.   - Vico'";
             return NULL;
         }
         if (schoolKnown(p))

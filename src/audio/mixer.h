@@ -41,6 +41,7 @@ typedef struct {
     unsigned echo, steps, tack, breath, stolen[2], peakVoices, limited;
     int playing;
     bool hoof;
+    int axle;
 } Mixer;
 
 Soundscape listenTo(const Game *g);

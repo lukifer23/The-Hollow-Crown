@@ -123,6 +123,10 @@ const Landmark landmarks[] = {
     {0, SHIELD_DOOR, "Shield Forge", "Look for the color of hot iron south of the courtyard."},
     {0, MESS_DOOR, "The Twelve Beds",
      "Guards slept in the mess. It's the first door north of the big gate."},
+    {0, CART_HIGH, "Ox road", "The red cart south of the fort. Drive downhill here."},
+    {0, CART_MID, "The birches", "Take the lower ox road to Gannet. The brakes sing."},
+    {0, CART_LOW, "Gannet stand",
+     "The field below the mill. Bring the blanket to Vico in Brindlewick."},
     {0, LOW_CALL, "The low perch",
      "Whistle by the gold quills. Ride the sailback to the Last Watch."},
     {0, HIGH_CALL, "The high perch",
@@ -145,6 +149,8 @@ bool visibleMark(const Save *p, int id) {
     // stays intact, with no parallel flags to get out of step on load.
     if (!landmarks[id].flag) {
         int who = landmarks[id].site;
+        if (who >= CART_HIGH && who <= CART_LOW)
+            return p->carriage > (unsigned)(who - CART_HIGH);
         if (who >= HALL_DOOR && who <= MESS_DOOR)
             return (p->watch & WATCH_GLASS) != 0;
         return (p->sail & WING_CALL) != 0;

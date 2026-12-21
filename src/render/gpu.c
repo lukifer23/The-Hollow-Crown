@@ -461,7 +461,8 @@ bool frame(Game *g) {
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
-    lensScale = g->opt.firstPerson && g->page == PLAY && !g->wild.progress && g->p.area != KITE_SEA
+    lensScale = g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
+                        !g->wild.progress && g->p.area != KITE_SEA
                     ? .792f
                     : 1;
     if (g->page == LOCK_PILOT || g->page == ROSE_WINDOW)
@@ -607,7 +608,8 @@ bool frame(Game *g) {
         batch(opaque, nv - opaque);
         Disable(GL_BLEND);
     }
-    if (g->opt.firstPerson && g->page == PLAY && a != KITE_SEA) {
+    if (g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
+        a != KITE_SEA) {
         // One camera-local submission. The world color is retained even
         // when a wall is closer to the eye than the tip of a sword.
         nv = 0;

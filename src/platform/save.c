@@ -103,8 +103,8 @@ bool valid(const Save *p) {
             return false;
     }
     if (!canWear(p, p->outfit) || !validMarks(p) || !validQuilt(p) || !roadValid(p) ||
-        !worksValid(p) || !fleetValid(p) || !schoolValid(p) || !garlandValid(p) ||
-        !flockValid(p))
+        !worksValid(p) || !fleetValid(p) || !schoolValid(p) || !garlandValid(p) || !flockValid(p) ||
+        !validCart(p))
         return false;
     if (p->otherWing && !p->skyInk)
         return false;
@@ -159,6 +159,7 @@ enum {
     BORROWERS = 0x20005,
     WIND_RECORD = 0x20007, // 0x20006 remains reserved by the future-data test
     SHADOW_RECORD = 0x20008,
+    CART_RECORD = 0x20009,
     REACH_RECORD = 0x30001,
     PASS_RECORD = 0x30003, // 0x30002 is reserved by the future-data fixture
     FLAG_BASE = 0x40001,
@@ -206,9 +207,9 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    // Seven story, two regional, one active flag, extra seam, book,
-    // sketch, tailoring, journal leads, two visit words and one destination.
-    TAGGED = 7 + 2 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1,
+    // Eight stories, two regions, flag, seam, book, sketch, tailoring,
+    // leads, visited and copied words, active place and sign route.
+    TAGGED = 8 + 2 + 6 + COUNT(((Save *)0)->visited) + COUNT(((Save *)0)->roads) + 2,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -220,9 +221,10 @@ static unsigned roomTag(int id) {
         return ROOM_BASE + id;
     if (id == SHEPHERD_TOY)
         return 0x60011;
-    return FIRST_PAPER + (id - TOR_TREE);
+    // Keep 0x60014 as the next unsupported-item fixture from 0.67.
+    return id == TOR_TREE ? FIRST_PAPER : 0x60015 + (id - BARLEY_BOX);
 }
-_Static_assert(FIRST_PAPER + FURNITURE_IDS - TOR_TREE <= BEDTIME_RECORD,
+_Static_assert(0x60015 + FURNITURE_IDS - BARLEY_BOX <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,
@@ -443,6 +445,15 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.leads = value;
                 continue;
             }
+            if (tag == CART_RECORD) {
+                if ((value & 255u) > CART_OPEN || (value >> 8) > CART_SONG)
+                    return -2;
+                if (!(value & 255u))
+                    return -1;
+                r->p.carriage = value & 255u;
+                r->p.chimes = value >> 8;
+                continue;
+            }
             if (tag == SHADOW_RECORD) {
                 if (value & ~WATCH_RECORDS)
                     return -2;
@@ -555,6 +566,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         // Preserve the earlier unknown quest fixture. The first supported
         // use of this ID has a permanent lead when the bank is written.
+        if (p->tracked == Q_CART && !p->carriage && !hasLead(p, Q_CART))
+            return -2;
         if (p->tracked == Q_TOR && !p->hillside && !hasLead(p, Q_TOR))
             return -2;
         if (((p->tracked == Q_SHADOW && !hasLead(p, Q_SHADOW)) || inCitadel(p->area)) && !p->watch)
@@ -702,6 +715,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.watch) {
             put(&b, SHADOW_RECORD);
             put(&b, val->p.watch);
+        }
+        if (val->p.carriage) {
+            put(&b, CART_RECORD);
+            put(&b, val->p.carriage | (val->p.chimes << 8));
         }
         if (coastRecord(&val->p)) {
             put(&b, REACH_RECORD);

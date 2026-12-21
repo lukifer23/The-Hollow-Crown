@@ -60,3 +60,5 @@ Brass, the salt lamps and the tea conversation are original work for 0.58. The f
 * The Bell board, notes, Tor’s new dialogue, moving paper tree and interface in 0.67 are original. New board, lamp and cottage pictures are game output from `notices`, `lamps` and `odyssey` with disposable travelers. The paired 0.66 and 0.67 lamp frames are `naturalist` on the original Tekko with the captured alpha composited over black.
 
 * The fork placements, arrows, cut lettering, lane selection and Places layouts in 0.68 are original to the project. The menu labels continue to use the existing type sheet.
+
+* Wake Me at the Barley, its tune, stitched windmill, driving rig, red cart, music box and pictures are original. The wheels follow authored Hearthvale roads. The old Odyssey bank in tests/fixtures/odyssey-067.hex comes from a disposable controller run of the 0.67 game.

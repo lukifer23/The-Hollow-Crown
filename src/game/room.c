@@ -6,6 +6,8 @@
 // moved and put away at no further cost. Gifts use existing ownership.
 static const Furnishing catalogue[FURNITURE_IDS] = {
     [NO_PIECE] = {.name = "Empty", .source = "Keep the space clear."},
+    [BARLEY_BOX] = {.name = "Barley music box",
+                    .source = "Help Vico. Keep six notes across any rides."},
     [TOR_TREE] = {.name = "Tor's paper tree",
                   .source = "Hang a lamp for Tor. Ask Ivi if he liked it."},
     [SHEPHERD_TOY] = {.name = "Len's sailback",
@@ -83,6 +85,8 @@ bool knownDesign(const Save *p, int id) {
         return p->teaSet;
     case FOX_FRAME:
         return p->skyInk;
+    case BARLEY_BOX:
+        return p->carriage == CART_OPEN && p->chimes == CART_SONG;
     case TOR_TREE:
         return hasTorTree(p);
     case SHEPHERD_TOY:
@@ -204,10 +208,12 @@ void openRoom(Game *g) {
     g->room.fromFloor = g->page == PLAY;
     if (g->room.fromFloor)
         g->loom = decor(&g->p);
+    g->cart.songTime = 0;
     g->page = ARRANGE;
     focusSpot(g, BAY_FIRST);
 }
 void roomInput(Game *g, unsigned h) {
+    g->cart.songTime = 0;
     RoomEdit *e = &g->room;
     int id = e->choice, at = e->spot;
     bool bay = at >= BAY_FIRST;
@@ -270,9 +276,14 @@ void roomInput(Game *g, unsigned h) {
         return;
     }
     if (h & A) {
-        if (id == current && e->turn == displayTurn(&g->p, current))
-            note(g, "Use Up or Down to choose");
-        else if (!id || readyToMake(&g->p, id))
+        if (id == current && e->turn == displayTurn(&g->p, current)) {
+            if (id == BARLEY_BOX) {
+                g->cart.songTime = 180;
+                g->notice = 0;
+                g->sound = 0;
+            } else
+                note(g, "Use Up or Down to choose");
+        } else if (!id || readyToMake(&g->p, id))
             e->confirm = true;
         else
             g->sound = RUSTLE;

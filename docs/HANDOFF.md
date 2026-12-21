@@ -1,10 +1,12 @@
-# The Age of Shadows · 0.68 in development
+# The Age of Shadows · 0.68 · Wake Me at the Barley
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.67](VALIDATION.md#physical-067) and a second has the 0.30 build at 21f473b. The third has a fresh [0.63](VALIDATION.md#physical-063) install. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.66 game and verified data snapshot carry the suffix `.pre-067`. Preserve the older `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.68 [Wake Me at the Barley](TRAVELERS_GUIDE.md#wake-me-at-the-barley) follows the actual supply road for 488 m in two legs. The shortcut needs Vico, the shelf gift also needs six clean bends. No fee or equipment gate. The ordinary controller route `barley` starts at the board. `odyssey` finishes all 29 and plays the box after a reload.
 
 0.68 [road signs and map](TRAVELERS_GUIDE.md#my-flags) connect 16 junctions. `signs` walks from Brindlewick to Gannet and back, then reopens Places after a restart. Copied signs, heard leads, passing a place and actually examining it have independent effects. The first navigation checkpoint passed on Linux. The original handheld still has 0.67.
 
@@ -35,7 +37,7 @@ Open the Bell board with Select → L2 or read it at the bell. Choose a lead to 
 * **Performance.** The barn is a repeatable high-cost view. Compare Pasture frames 3663–4201 and the outdoor sequences in Decorator. Recheck the horizon on the way out of each room. Element indices belong to interiors. Keep the full-view test, `mask f` at startup and precomputed ground paints. See [previous releases](FIELD_NOTES.md), [builds](BUILD.md) and [measurements](VALIDATION.md).
 * **Verification.** Add command routes to `tests/routes.txt` and check their reloaded profiles in `src/platform/replay.c`. Run `./build.sh test`, `./build.sh check-routes`, `./build.sh check-visibility`, `./build.sh emulate` and `./build.sh package`. QEMU executes the ARM simulation and mixer. Verify the actual GLES2 build on an idle, identified handheld with disposable saves.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the 28 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the 29 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
@@ -56,7 +58,7 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 28 quests, controls and un
 | Walk east from a new file, learn Afterlight, try a wrong die, save and open the hall | refusal |
 | Read a note at the bell, route to the pass and confirm two leads | notices |
 | All four patterns, directions, one drawing, hanging and reload | lamps |
-| Play 28 stories, enter the forge first and put Tor's paper tree by the window | odyssey |
+| Play 29 stories, enter the forge first and put both the paper tree and the music box on display | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
@@ -86,4 +88,4 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-The [key and rings](shots/drawing-pair.png) passed the print check on the A23. Check mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Check how a player with a 0.66 save finds the new story. Use the switchbacks of the supply road to tell Vico's family story, then take the painted roads and the new cart to the handheld. Continue [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn) through the stair and into the Vault. Profile indoor geometry residency before expanding it.
+The [key and rings](shots/drawing-pair.png) passed the print check on the A23. Check mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Check how a player with a 0.66 save finds the new story. Check signs, free passage and the blanket at the birch stand on the handheld. Continue [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn) through the stair and into the Vault. Profile indoor geometry residency before expanding it.

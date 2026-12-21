@@ -104,7 +104,8 @@ void finishSave(Game *g) {
             g->storyTimer = 195;
         }
         if (mode == 2) {
-            if (g->line.active) {
+            if (g->line.active || g->cart.active) {
+                g->cart = (HillCart){0};
                 g->line = (Cable){0};
                 g->p = snapshot;
                 g->gait = (Locomotion){0};
@@ -178,6 +179,12 @@ static void menu(Game *g, Cmd c) {
         if (h & ~(UP | DOWN | LEFT | RIGHT) || (h && g->desk.mode != MOVE_CURSOR))
             g->sound = UI;
         journalInput(g, c);
+        return;
+    }
+    if (g->page == ARRANGE && !h)
+        cartSong(g);
+    if (g->page == CART_BOOK) {
+        cartInput(g, c);
         return;
     }
     if (!h)
@@ -592,6 +599,10 @@ void step(Game *g, Cmd c) {
         return;
     }
     Save *p = &g->p;
+    if (g->cart.active && !(c.hit & START)) {
+        cartStep(g, c);
+        return;
+    }
     if (g->line.active && !(c.hit & START)) {
         rideLine(g, c);
         return;

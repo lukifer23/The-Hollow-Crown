@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin
@@ -76,6 +76,10 @@ build/routines.inc: tools/routines.py tools/bellcut.py content/brindlewick.json
 	@mkdir -p build
 	python3 tools/routines.py $@
 build/native/src/game/routines.o build/cross/src/game/routines.o build/san/src/game/routines.o: build/routines.inc
+build/coaster.inc: tools/coaster.py content/hearthvale.json
+	@mkdir -p $(@D)
+	python3 tools/coaster.py $@
+build/native/src/game/coaster.o build/cross/src/game/coaster.o build/san/src/game/coaster.o: build/coaster.inc
 build/signs.inc: tools/signs.py tools/region.py tools/bellcut.py content/signs.json content/hearthvale.json
 	@mkdir -p build
 	python3 tools/signs.py $@
@@ -252,5 +256,5 @@ tour: desktop trace
 clean:
 	rm -f build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

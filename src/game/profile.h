@@ -169,6 +169,7 @@ typedef struct {
     uint32_t conversations[CONTACTS];
     int breakfast, line, lamps, teaSet, borrowers;
     unsigned sail, watch, leads;
+    unsigned carriage, chimes;
     Layout room;
     Tailoring stitching;
     unsigned shore, passRead;

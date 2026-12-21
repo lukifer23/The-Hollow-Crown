@@ -305,6 +305,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20003, 6), # no Bess
               current[:92] + pack('<II', 0x20004, 2), # no tea guests
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
+              current[:92] + pack('<II', 0x20009, 0),  # missing cart
+              current[:92] + pack('<II', 0x20009, 257), # chime before departure
+              current[:92] + pack('<II', 0x20009, 2 | 8<<8), # lower road before farm
+              current[:92] + pack('<4I', 0x20009, 2, 0x20009, 4),
               current[:92] + pack('<II', 0x20008, 0),   # empty hall record
               current[:92] + pack('<II', 0x20008, 129 | 8),  # no hammer or king
               current[:92] + pack('<II', 0x20008, 7),   # letter under closed press
@@ -415,11 +419,15 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20007,16),
                       current[:92]+pack('<II',111,27),
                       current[:92]+pack('<II',111,28),
+                      current[:92]+pack('<II',111,29),
+                      current[:92]+pack('<II',0x20009,5),
+                      current[:92]+pack('<II',0x20009,4 | 64<<8),
                       current[:92]+pack('<II',0x20008,256),
                       current[:16]+pack('<I',19)+current[20:92],
                       current[:16]+pack('<I',23)+current[20:92],
                       current[:92]+pack('<II',0x60012,255),
                       current[:92]+pack('<II',0x60014,255),
+                      current[:92]+pack('<II',0x60016,255),
                       current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
@@ -677,6 +685,7 @@ for fields in (
         (0x60009,8), # chest on a shelf
         (0x6000a,256+11), # chair turned into the wall
         (0x60040,16), # ship story without a ship
+        (0x60015,1), # music box without the song
         (0x60006,1), # moth before asking Pip
         (0x60001,0)):
     with TemporaryDirectory() as directory:
@@ -715,3 +724,17 @@ with TemporaryDirectory() as directory:
     for record in Path(directory).glob("*.save"):
         data = record.read_bytes()
         assert signed(data[:-4]) == data and unpack_from("<I", data, 4)[0] == FORMAT
+
+# e3c8a1e, disposable 28-story Odyssey traveler. The last write was in the cottage.
+with TemporaryDirectory() as directory:
+    bank = Path(directory)/"dawn-0-1.save"
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-067.hex").read_text())
+    assert signed(seed[:-4]) == seed and unpack_from("<5I",seed) == (0x4e574144,29,0,531,3)
+    bank.write_bytes(seed)
+    run(directory, "old_tree")
+    banks = sorted(Path(directory).glob("*.save"))
+    assert len(banks)==2
+    for record in banks:
+        data = record.read_bytes()
+        assert signed(data[:-4])==data and unpack_from("<I",data,4)[0] == FORMAT
+        assert pack("<II",0x20009,1) in data

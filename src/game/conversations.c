@@ -40,7 +40,8 @@ enum {
     MESS_BOWL,
     ONE_HAND,
     BROKEN_DIE,
-    REFUSED_HOUR
+    REFUSED_HOUR,
+    WHEEL_SONG
 };
 typedef struct {
     int key, evidence, required[2];
@@ -126,6 +127,8 @@ static bool available(const Save *p, const Topic *t) {
         return p->watch & FIVE_STAMPS;
     case BROKEN_DIE:
         return p->watch & MOULD_FREE;
+    case WHEEL_SONG:
+        return p->carriage == CART_OPEN;
     case REFUSED_HOUR:
         return p->watch & ORDER_STAYED;
     case WATCH_SUN:

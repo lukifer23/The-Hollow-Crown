@@ -17,6 +17,10 @@ static bool clearPortrait(const Game *g, Site actor, float x, float z) {
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
 bool portraitCamera(const Game *g) {
+    if (g->page == CART_BOOK) {
+        cartCamera(g);
+        return true;
+    }
     if (g->page == CABLE) {
         cableCamera(g);
         return true;

@@ -100,6 +100,13 @@ Soundscape listenTo(const Game *g) {
                 s.mill += .46f * nearSound(p, courier.position.x, courier.position.z, 14);
             s.wind += .32f * clamp(surface(FIELD, p->x, p->z) / 45, 0, 1);
             s.fire = nearSound(p, 7, 1, 9);
+            if (g->cart.active || g->page == CART_BOOK) {
+                s.music *= g->cart.songTime ? .21f : .62f;
+                if (g->cart.active && g->page == PLAY) {
+                    s.crossing = .033f * g->cart.speed;
+                    s.wind += .022f * g->cart.speed;
+                }
+            }
         } else if (a == WINDMERE) {
             s.water = .51f * nearSound(p, sites[WISH_POOL].x, sites[WISH_POOL].z, 15);
         } else if (a == BELLWATER) {

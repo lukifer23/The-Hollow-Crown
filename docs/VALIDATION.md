@@ -1689,3 +1689,20 @@ The final 0.67 ARM headless run under QEMU printed 326 PASS records including th
 21 December · Linux navigation checkpoint. `./build.sh test` produced 866 PASS lines across the separate layers, including the sanitizer and interrupted write cases. `check-routes` matched all 56 routes (373,240 frames) and `check-visibility` compared 218 frames in 15 routes to the full draw. In `signs` the traveler passed Stone V on the way to Gannet. The visit surfaced in Look closer without granting the clue, then became a note after examining it. Both posted walks survived reloading. The second walk ended with the previous story active.
 
 The navigation survey reached local gateways from 276,970 points. Its 3,578 gateways and 35,270 certified edges took 438,781 bytes plus 321,642 shared tile bytes. The 98,304 sampled trips averaged 391.16 m, with search high water 2,801 nodes and maximum 91 turns. A separate run followed the actual HUD vector to all 88 named sign destinations with story guidance off. The visibility review caught a map marker hiding the pink trail to Mallow. The corrected trail passed the original image check.
+
+### 0.68 · Wake Me at the Barley
+
+21 December · Final Linux routes. `./build.sh test` printed 888 PASS records across the layers including native, sanitizer, migration and fault injection. `tests/replays.sh` passed 57 graphical routes over 385,945 frames. `./build.sh check-visibility` matched 228 frames on 16 routes. A first run of `watch` caught the birch stand taking the shed skin's A prompt. Moved the stand across the boarding point, checked the two ranges for overlap, then reran the original walk.
+
+`make check-map` covered 88 sign journeys by HUD and 98,304 sampled connections. Mean trip 391.17 m, high search 2,801, most turns 92. The final graph reaches 276,943 points with 3,578 gateways, 35,270 links, 438,802 route bytes and 321,898 bytes in 4,609 shared tiles. The cart's axles were checked against collision every 10 cm. Story assistance, a missed brake, retreat, the birch checkpoint, all three stops on foot and mounted, both free journeys, two rewards owed by Vico and his extra question have coverage. The archived 0.67 Odyssey bank kept Tor's tree and all 28 earlier adventures. The new Odyssey finished 29 with 1,543 XP and played the shelf tune after reloading.
+
+Desktop x86_64 · `CPU_LIST=0,2 SYNC_GPU=1 WIDTHS=480`. The 640×480 UI runs over the 480×360 scene. Times in ms, RSS in KiB.
+
+| Route and phase | Frames | Median | p95 | p99 | Max | Peak RSS | Peak save |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [signs](../benchmarks/desktop/0.68-signs-480.csv.gz) play | 1,522 | .246 | .438 | .506 | 2.179 | 164,016 | .092 |
+| signs transition | 45 | .285 | .559 | .697 | .697 | | |
+| [barley](../benchmarks/desktop/0.68-barley-480.csv.gz) play | 6,597 | .225 | .319 | .405 | 2.204 | 163,684 | .115 |
+| barley transition | 56 | .428 | .876 | .968 | .968 | | |
+
+Highest play totals were 43,816 triangles and 57 calls for signs, 41,938 and 61 for barley. Inspected the on-screen arrows, blanket and map at native output and sampled the uninterrupted 8,386-frame recording including the trip home. Reproduce with `ROUTE=barley bash tools/record.sh`. The recording stays in build/.

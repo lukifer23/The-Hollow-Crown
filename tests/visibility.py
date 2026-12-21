@@ -38,3 +38,4 @@ compare("watch", ("westFoot laurelWay goatStone laurelHerd firstWatch highRuin y
                   "lastMist theWayIn gateView noBolt solarHall theMess roadOut meal fiveCups eastWall "
                   "storehouse lowGate cartWay thinAir drop southernWatch goldShed antlers stoneRoads highBirches").split())
 compare("signs", "firstFork underPost pastFork farmWalk farmFork southHome".split())
+compare("barley", "redFlag theCart stopPawl redBrake crook redSwitch inTheHem lastBrake sailsAhead brightBarley".split())

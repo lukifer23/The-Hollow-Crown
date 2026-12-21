@@ -367,9 +367,11 @@ void scene(Game *g) {
     // hair even out by the lake. Use the same clearance as the open valley.
     bool backcountry = outside(a) && (a != FIELD || dist(p.x, p.z - 24) > 58);
     float room = mounted ? 1.88f : backcountry ? 1.97f : 1.15f;
-    bool showPlayer = !portrait && (g->line.active || g->page == SKATING ||
+    bool showPlayer = !portrait && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
-    if (showPlayer) {
+    if (showPlayer && g->cart.active)
+        brakeCart(g, -1);
+    else if (showPlayer) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
             Joint saddle =
@@ -399,6 +401,10 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
+        if (i >= CART_HIGH && i <= CART_LOW) {
+            brakeCart(g, i);
+            continue;
+        }
         if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING ||
             g->page == ARRANGE || g->page == READING || i == LOOM || i == STORY_CHAIR ||
             i == CLOSET || (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
@@ -576,7 +582,7 @@ void scene(Game *g) {
         devices(g);
     if (a == VAULT)
         cradle(g);
-    if (!portrait && g->page > TITLE && !g->line.active)
+    if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active)
         partyMembers(g);
     if (!a) {
         if ((p.tales & PIPES) && inView(-3, 1, 2.6f))

@@ -91,6 +91,11 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area==FIELD && s.lamps==LAMPS_KEPT && s.xp==28 && s.teaSet==CUP_SUN && s.lamps==p->lamps &&
                !s.flags && !s.line && s.tracked==Q_TERN && (s.bySun>>16)==3 &&
                (s.nightTales>>16)==3 && (s.dawnTales>>16)==3 && metBefore(&s,KIT) && valid(p);
+    if (!strcmp(name, "barley"))
+        return s.area == FIELD && s.carriage == CART_OPEN && s.chimes == CART_SONG &&
+               s.tracked == Q_CART && s.xp == 32 && !s.flags && !s.weapon && !s.gold &&
+               p->chimes == s.chimes && p->carriage == s.carriage &&
+               !memcmp(s.conversations, p->conversations, sizeof s.conversations) && valid(p);
     if (!strcmp(name, "signs"))
         return s.area == FIELD && !s.flags && s.xp == 3 && seenPlace(&s, GOLDEN_MILL) &&
                s.tracked == Q_BELL && !s.followFlag && !s.followPlace && onSign(&s, WATCH_SEAL) &&
@@ -241,7 +246,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.xp == 83 && !s.gold && s.breakfast == TABLE_DUCK && s.tracked == Q_TABLE &&
                p->breakfast == s.breakfast && !memcmp(s.conversations,p->conversations,sizeof s.conversations);
     if (!strcmp(name, "odyssey"))
-        return s.area == HOME && s.xp == 1511 && s.watch == WATCH_RECORDS && p->watch == s.watch &&
+        return s.area == HOME && s.xp == 1543 && s.carriage == CART_OPEN && s.chimes == CART_SONG &&
+               placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 && s.watch == WATCH_RECORDS &&
+               p->watch == s.watch &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
                metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 146 &&
@@ -256,8 +263,8 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_TOR && lampKind(&s) == KETTLE_CRAB && s.nightlight == p->nightlight &&
-               s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
+               s.tracked == Q_CART && lampKind(&s) == KETTLE_CRAB &&
+               s.nightlight == p->nightlight && s.borrowers == p->borrowers && potGlaze(&s) == 3 &&
                placedAt(&s, POT_LAMP) == SILL_LAST && s.garland == FAMILY_RING &&
                (s.fold & WOOL_GIFT) && finishedStories(&s) == ((1u << QUEST_COUNT) - 1) &&
                finishedStories(p) == finishedStories(&s) && (s.ledger & KEYSTONE) && s.firstFire &&

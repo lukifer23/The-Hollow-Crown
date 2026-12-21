@@ -85,7 +85,8 @@ enum {
     POTTERY,
     WIND_TALE,
     SKY_LIFT,
-    SIGNPOST
+    SIGNPOST,
+    CART_BOOK
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -118,6 +119,7 @@ enum {
     Q_WINGS = 25,
     Q_SHADOW = 26,
     Q_TOR = 27,
+    Q_CART = 28,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -371,6 +373,9 @@ enum {
     LAST_BOWL,
     TINY_BOOTS,
     NOTICEBOARD,
+    CART_HIGH,
+    CART_MID,
+    CART_LOW,
     SITES
 };
 typedef struct {
@@ -565,6 +570,12 @@ typedef struct {
     float distance;
 } MapDesk;
 
+enum { CART_FOUND = 1, CART_BIRCHES, CART_DELIVERED, CART_OPEN, CART_SONG = 63 };
+typedef struct {
+    float distance, speed, angle, slope, roll, look, tilt, lever[2];
+    int turn, pressure, flash, ringing, songTime;
+    bool active, second, stalled, journey;
+} HillCart;
 typedef struct {
     GuidePath guide;
     MapDesk desk;
@@ -619,6 +630,7 @@ typedef struct {
     HighWind wind;
     Afterlight shade;
     Cable line;
+    HillCart cart;
     unsigned finishedStories;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -696,6 +708,20 @@ int nearbyPlace(const Game *g);
 int sharedPlace(const Game *g);
 void readPlace(Game *g,int id);
 void openCable(Game *g);
+void cartVisit(Game *g, int site);
+void cartInput(Game *g, Cmd c);
+void cartStep(Game *g, Cmd c);
+void cartSong(Game *g);
+int cartHandle(const Game *g);
+float cartToTurn(const Game *g);
+float cartRemaining(const Game *g);
+float cartWindow(const Game *g);
+int cartHold(const Game *g);
+Point cartRoad(float distance);
+float cartStop(int site);
+const char *cartThanks(Game *g);
+const Chapter *cartChapter(const Save *p);
+bool validCart(const Save *p);
 void tendTern(Game *g, bool reset);
 void sailSite(Game *g, int id);
 bool offerWatch(const Game *g);

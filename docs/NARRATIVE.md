@@ -199,3 +199,7 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 **The line.** The old watch sent warnings over the wall on the tails of kites. Someone left a wire out, and a kid caught its foot. The dragon's dives tighten the loop. Fen can explain the duty card when the traveler brings back the tune. Leave room for Fen to be wrong about who last used the reel. This is a local accident. The throne has plenty to answer for already.
 
 **The ninth goat.** The children in Len's family story were Len and a brother. Only Len can tell the traveler which one fell into the trough. The first five pages belong to the toy, even if it goes into storage. It is a family memory of trust, with the exaggerations that come from telling it at bedtime. One low note and two high are an invitation to ride. They are separate from the three notes in Cinder's shell. Rime remembers the trouble with counting goats and has no authority over these wild dragons.
+
+## Wake Me at the Barley
+
+Vico remembers a much later journey down the same supply road. His sister filed the brake shoes so he could hear his way home. Gran woke him for the mill. Ask who tuned the cart only after he has recognized his blanket. The stitched V and the small loops under a seat tell separate stories. Fen can help the traveler ask about the evacuation, but the family tune and the drivers’ favor stand on their own. Neither proves where the Watch took the first carts.

@@ -393,12 +393,31 @@ void odysseyWalk(void) {
     assert(g.page == BOOK && g.row == Q_TOR);
     mark("torDone");
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !g.index.missing);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CART &&
+           g.index.missing == (1u << Q_CART));
     mark("allTwentyEight");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "Six bends"));
+    press(B);
     paperTreeHome();
+    resumeTrip();
+    assert(g.p.area == HOME && finishedStories(&g.p) == (1u << Q_CART) - 1 &&
+           lampKind(&g.p) == KETTLE_CRAB && g.p.gold == 146 && valid(&g.p));
+    go(0, -3);
+    use(LEAVE);
+    barleyWalk(true);
+    reached(Q_CART);
+    press(SELECT);
+    assert(g.page == BOOK && g.row == Q_CART);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !g.index.missing);
+    mark("allTwentyNine");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    findCottage("cartPath");
+    cartHome();
     resumeTrip();
     assert(g.p.area == HOME && finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 &&
            lampKind(&g.p) == KETTLE_CRAB && g.p.gold == 146 && valid(&g.p));

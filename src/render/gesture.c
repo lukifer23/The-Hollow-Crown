@@ -136,6 +136,12 @@ void poseArms(Joint *j, const Pose *p, float step) {
                 continue;
             }
         }
+        if (p->brakes) {
+            float draw = p->brakes->lever[k];
+            reachHand(j, k, (V){s * .346f, 1.036f + .051f * draw, .37f - .23f * draw},
+                      (V){s * .87f, -.49f, -.7f}, s * .071f);
+            continue;
+        }
         if (p->handrail) {
             reachHand(j, k, (V){s * .245f, 1.056f, .423f}, (V){s * .56f, -.92f, -.43f}, s * .19f);
             continue;

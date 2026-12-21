@@ -75,6 +75,9 @@ RESTS = {"homestead": {
     "gateGlass": 6, "noBolt": 5, "fiveCups": 6, "eastWall": 5, "eastPaper": 3,
     "cartWay": 5, "goldShed": 5, "stoneRoads": 5, "farBank": 5, "latch": 6,
     "brake": 5, "unaPie": 5, "bessGrind": 5, "coldCup": 5, "shadowGlass": 5
+}, "barley": {
+    "brakeNote": 5, "theCart": 6, "inTheHem": 6, "middlePage": 4, "brightBarley": 6,
+    "wakeMe": 5, "brassShoe": 4, "shopDoor": 4, "cartDone": 4, "gannetReturn": 4, "freeFare": 4
 }, "signs": {
     "southFork": 4, "westSign": 3, "directions": 4, "emptyBook": 2, "milkRoad": 2,
     "farmChart": 4, "farmZoom": 2, "withoutNotes": 2, "lookAgain": 3, "passedStone": 3, "passedFarm": 3,

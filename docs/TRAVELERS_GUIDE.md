@@ -8,7 +8,7 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 13 more leads.
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 14 more leads.
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
@@ -136,6 +136,20 @@ You can make this trip on your first morning. All four paths work on foot. On th
 **Who can I tell?** Use **Select → A → Y** in Hearthvale for People. Look for Fen, Vico or Una in Brindlewick. Ask Fen about the arrow before asking about the fallen door. Vico knows the cart road. If you found the cups you can ask Una about the marks and Bess about the bite, in either order. Ask Bess what she thinks of Una’s idea. Try the same question again. These visits won't use up any of your souvenirs or require a story assignment.
 
 ![Bess has a different idea about why the cups are there](shots/coldCup.png)
+
+## Wake Me at the Barley
+
+Look for Vico’s note about a missing tune on the [Bell board](#the-bell-board). **X** sets the compass. You can start without the note at any red cart stand. Only the stand just south of the west gate at the Last Watch has a cart ready for your first trip.
+
+1. At the top press **A** to look under the seat. **A** again starts the descent. The cart steers itself. Move the right stick to look around.
+2. Watch the arrows. Hold **L1** for left or **R1** for right until the brake sets. Release it and listen for a note as you go round the bend. On Story you can use either brake or just hold **A**.
+3. If the cart stops, hold the indicated brake to start again. **B** takes you back to the stand where you started this leg. Saving on a moving cart also puts you there.
+4. At the birches, have a look at the blanket. Then drive on to Gannet Farm. From there follow the compass home. Talk to Vico again if he gives you the market pass first. Ask him with **R1** who tuned the brakes.
+5. At Gannet or the fort choose **X** to ride straight to the other end. It costs no coins and takes 45 minutes on the village clock. Find the stands again with **Up / Down** on the area map.
+
+![The Ox road between Gannet and the Last Watch](shots/gannetReturn.png)
+
+**Gran’s music box.** Each bend taken without stopping adds a little bell to your row. You keep the bells when you arrive at the next stand. Try either leg again for the ones you missed. With all six, **Y** plays the tune at a stand. Once Vico has seen the blanket too, go indoors at your cottage. Press **R1** to arrange, **R1** for Shelves, choose an empty spot with **Left / Right**, then choose the Barley music box with **Up / Down**. Press **A** to preview, **A** to place and **A** on the shelf to play.
 
 ## The Right to Refuse
 

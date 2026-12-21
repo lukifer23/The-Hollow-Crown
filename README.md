@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -82,9 +82,25 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Shadows
 
+### Wake Me at the Barley
+
+**Preview 0.68.** Vico has lost a tune on the road. There’s a red cart under the walls of the Last Watch. Climb in, hold the left brake on the first bend and listen. It’s a long way down.
+
+| At the first bend | A child’s sewing |
+|---|---|
+| ![Left brake approaching a rock face on the ox road](docs/shots/redBrake.png) | ![A windmill in the corner of a blanket](docs/shots/inTheHem.png) |
+
+Take the little cart all the way down to Gannet Farm. You can take a break at the birches and pick up the journey again later. Story difficulty lets you hold **A** to brake. Bring Vico the blanket and the drivers will take you back up the mountain whenever you like.
+
+| The mill in sight | Something for the cottage |
+|---|---|
+| ![A brake cart banks into the fields](docs/shots/newRoad.png) | ![The Barley music box plays on a shelf](docs/shots/sixBrakes.png) |
+
+[How to ride, unlock a shortcut and play the song at home](docs/TRAVELERS_GUIDE.md#wake-me-at-the-barley)
+
 ### At the fork
 
-**0.68 in development.** Try leaving the bell behind. Just south of Brindlewick, a wooden hand points toward Gannet Farm. Read the post with **A**. Keep to the road with **A** again or take a footpath with **X**. The compass takes over for the journey, then gives you back your quest.
+**0.68.** Try leaving the bell behind. Just south of Brindlewick, a wooden hand points toward Gannet Farm. Read the post with **A**. Keep to the road with **A** again or take a footpath with **X**. The compass takes over for the journey, then gives you back your quest.
 
 | Leaving the village | The fork above the barley |
 |---|---|
@@ -376,11 +392,11 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.67 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.68 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. There are 28 journal stories. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 29 journal stories. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
 * [The Shadow Shepherd](docs/TRAVELERS_GUIDE.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.

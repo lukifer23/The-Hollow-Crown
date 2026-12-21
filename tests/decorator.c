@@ -681,3 +681,29 @@ void shepherdHome(void) {
     findCottage("theLongWayBack");
     puts("PASS wooden wings, Len's family tale, saved display and two return conversations");
 }
+
+void cartHome(void) {
+    assert(g.p.area == HOME && knownDesign(&g.p, BARLEY_BOX));
+    press(R);
+    spot(SILL_FIRST + 1);
+    selectItem(BARLEY_BOX);
+    mark("vicoBox");
+    placeItem(BARLEY_BOX);
+    press(B);
+    resumeTrip();
+    assert(placedAt(&g.p, BARLEY_BOX) == SILL_FIRST + 1 && g.p.chimes == CART_SONG);
+    press(R);
+    spot(SILL_FIRST + 1);
+    cmd((Cmd){.hit = A, .held = A});
+    int notes = 0;
+    for (int t = 0; t < 180; t++) {
+        cmd((Cmd){0});
+        if (g.sound >= TONE_LOW && g.sound <= TONE_TOP)
+            notes++;
+        if (t == 77)
+            mark("sixBrakes");
+    }
+    assert(notes == 6 && !g.cart.songTime && g.page == ARRANGE);
+    press(B);
+    puts("PASS Vico's six brass teeth, shelf placement, reload, play the song at home");
+}

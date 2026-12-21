@@ -448,11 +448,16 @@ void hud(Game *g) {
     case AIRMAIL:
         mailPanel(g);
         break;
+    case CART_BOOK:
+        cartHUD(g);
+        break;
     case CABLE:
         lineHud(g);
         break;
     case PLAY:
-        if (g->line.active)
+        if (g->cart.active)
+            cartHUD(g);
+        else if (g->line.active)
             lineHud(g);
         else if (p.area == KITE_SEA)
             skyHUD(g);

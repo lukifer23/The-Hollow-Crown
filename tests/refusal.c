@@ -294,6 +294,8 @@ void returnToHall(void) {
     press(SPRINT);
     assert(g.page == CONTENTS && g.index.leads && !(g.index.missing & (1u << Q_WINGS)));
     press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_CART);
+    press(UP);
     assert(g.index.ids[g.index.cursor] == Q_TOR);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_SHADOW);

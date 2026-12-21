@@ -118,7 +118,14 @@ void roomPanel(const Game *g) {
         } else if (!id)
             info = bay ? "An empty nook. Try a chair or a pet bed."
                        : "An empty shelf. Try a gift or a lamp.";
-        else if (id == TOR_TREE)
+        else if (id == BARLEY_BOX) {
+            if (g->cart.songTime) {
+                snprintf(line, sizeof line, "Wake me at the barley     /     %d of 6",
+                         1 + (180 - g->cart.songTime) / 30);
+                info = line;
+            } else
+                info = "Six bends from the fort to the farm.";
+        } else if (id == TOR_TREE)
             info = "\"So we can see the same thing.\"   - Tor";
         else if (id == SHEPHERD_TOY)
             info = "Len left a tale in the reading chair.";
@@ -156,7 +163,10 @@ void roomPanel(const Game *g) {
     } else {
         label(-320, 395, 0, CREAM, "Left / Right   Spot      Up / Down   Piece%s",
               id && !bay ? "      X   Turn" : "");
-        label(-320, 427, 0, TEAL, "%s%sB   %s", !same && can ? "A   Review       " : "",
+        label(-320, 427, 0, TEAL, "%s%sB   %s",
+              !same && can               ? "A   Review       "
+              : same && id == BARLEY_BOX ? "A   Play tune       "
+                                         : "",
               here ? "Y   Store       " : "", same ? (e->fromFloor ? "Done" : "Loom") : "Cancel");
     }
 }

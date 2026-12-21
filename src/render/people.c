@@ -374,6 +374,23 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .nod = .224f - .108f * turn,
                    .look = .106f * sinf(p.elapsed * 3.13f),
                    .tilt = .044f * cosf(p.elapsed * 1.96f)};
+    } else if (g->cart.active && saddle) {
+        const HillCart *l = &g->cart;
+        float pull = l->lever[0] + l->lever[1];
+        p = (Pose){.role = -1,
+                   .brakes = l,
+                   .atTable = true,
+                   .seated = true,
+                   .saddle = saddle,
+                   .lift = .197f + .008f * sinf(l->distance * 3.41f),
+                   .lean = .184f - .134f * pull,
+                   .turn = (l->lever[0] - l->lever[1]) * .21f,
+                   .roll = l->roll * 1.25f,
+                   .nod = -.42f * l->slope,
+                   .breath = p.breath,
+                   .look = l->look * .54f,
+                   .elapsed = p.elapsed,
+                   .speed = l->speed / 18};
     } else if (g->line.active && g->page != TITLE) {
         p = (Pose){.role = -1,
                    .handrail = true,
@@ -540,7 +557,19 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
     if (p.reading)
         inHandBook(&r, &p, g);
-    else if (p.seated) {
+    else if (p.brakes) {
+        // A brake handle runs to the grip in the final skinned pose.
+        for (int i = 0; i < 2; i++) {
+            float side = i ? 1.f : -1.f;
+            V pivot = transform(saddle, (V){side * .419f, .571f, .291f});
+            V near = grip(&r, i);
+            limb(pivot, near, .039f, .033f, 6, 0x7c4936);
+            V end = addV(near, scaleV(saddle->x, side * .118f));
+            limb(addV(near, scaleV(saddle->x, -side * .074f)), end, .045f, .045f, 6, 0x482738);
+            limb(end, addV(end, scaleV(saddle->x, side * .047f)), .069f, .051f, 6,
+                 p.brakes->lever[i] > .5f ? 0xfffaac : 0xe99c37);
+        }
+    } else if (p.seated) {
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;
             V palm = grip(&r, i);

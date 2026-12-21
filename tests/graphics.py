@@ -553,7 +553,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -913,6 +913,7 @@ for u,v in ((117,266),(285,206)):
 done_row("allTwentySix",4)
 done_row("allTwentySeven",4)
 done_row("allTwentyEight",5)
+done_row("allTwentyNine",5)
 assert pixels_in(case["torDone"],(37,182,322,223),teal)>300
 assert pixels_in(case["torGift"],(40,340,582,429),cream)>1800
 for picture in ("paperTree","torHouse"):
@@ -975,3 +976,18 @@ assert pixels_in(fork["directions"],(42,106,425,209),teal)>810
 assert pixels_in(fork["fortPath"],(66,128,362,306),teal)>540
 assert pixels_in(fork["twoRoads"],(38,326,529,392),teal)>156
 print("PASS painted mill sign, two walked landmarks, first note and the posted road to Last Watch")
+
+brakes=capture(("theCart","redBrake","rightHand","inTheHem","gannetReturn"),
+               width=480,route="build/barley.txt",index="build/barley-points.txt",verify=True)
+lacquer=lambda r,g,b:r>120 and g<.64*r and b<.49*r
+corn=lambda r,g,b:r>180 and g>118 and b<138
+assert pixels_in(brakes["theCart"],(145,26,474,239),lacquer)>8200
+assert pixels_in(brakes["inTheHem"],(22,15,188,216),lambda r,g,b:g>75 and b>65 and g>r*1.4)>18000
+assert pixels_in(brakes["inTheHem"],(22,15,188,216),corn)>3100
+for scene,box in (("redBrake",(24,345,245,451)),("rightHand",(401,347,612,449))):
+    assert pixels_in(brakes[scene],box,corn)>1670,scene
+assert pixels_in(brakes["gannetReturn"],(60,240,350,306),corn)>1180
+for scene in ("vicoBox","sixBrakes"):
+    assert pixels_in(case[scene],(216,113,394,264),corn)>3800
+    assert pixels_in(case[scene],(216,113,394,264),lacquer)>5100
+print("PASS red cart, both handle cues, stitched mill, traced Ox road, 29 stories and music box after reload")

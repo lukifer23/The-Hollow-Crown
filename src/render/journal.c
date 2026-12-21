@@ -5,11 +5,11 @@
 
 static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
-    static const int symbols[] = {I_BELL,   I_LAMP,  I_BOOK,  I_SHIELD,  I_LEAF, I_PAW,
-                                  I_SUN,    I_CROWN, I_SPARK, I_SHIELD,  I_BOOK, I_BOW,
-                                  I_PEOPLE, I_LEAF,  I_BLOOM, I_COMPASS, I_BOOK, I_LAMP,
-                                  I_SUN,    I_BLOOM, I_PAW,   I_PEOPLE,  I_LAMP, I_SPARK,
-                                  I_TEA,    I_PAW,   I_CROWN, I_LAMP};
+    static const int symbols[] = {I_BELL,   I_LAMP,  I_BOOK,  I_SHIELD,  I_LEAF,   I_PAW,
+                                  I_SUN,    I_CROWN, I_SPARK, I_SHIELD,  I_BOOK,   I_BOW,
+                                  I_PEOPLE, I_LEAF,  I_BLOOM, I_COMPASS, I_BOOK,   I_LAMP,
+                                  I_SUN,    I_BLOOM, I_PAW,   I_PEOPLE,  I_LAMP,   I_SPARK,
+                                  I_TEA,    I_PAW,   I_CROWN, I_LAMP,    I_COMPASS};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -21,7 +21,7 @@ const char *questRegion(int id) {
         "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox",
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
-        "Laurel Stair", "Last Watch",      "Pear tree"};
+        "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -111,6 +111,13 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_CART) {
+        milestones((Entry[]){{"Cart", p->carriage},
+                             {"Birches", p->carriage >= CART_BIRCHES},
+                             {"Farm", p->carriage >= CART_DELIVERED},
+                             {"Vico", done}});
+        label(55, 366, 0, MUTED, "Clean notes    %d / 6    /    Y   Read a hint",
+              __builtin_popcount(p->chimes));
     } else if (g->row == Q_TOR) {
         icon(53, 321, 28, done ? I_CHECK : I_PAW, done ? TEAL : GOLD);
         if (done)
@@ -321,6 +328,37 @@ static int mx(float x) {
 static int my(float z) {
     return 240 - (int)roundf((z - 25) * 2.55f);
 }
+static int roadX(float x) {
+    return 36 + (int)roundf((x + 36) * 330 / 520);
+}
+static int roadY(float z) {
+    return 75 + (int)roundf((196 - z) * 330 / 520);
+}
+static void roadChart(const Save *p) {
+    atlasWindow(36, 75, 330, -36, 196, 520);
+    // Ink only the track we've ridden. Keep the whole route in sight,
+    // including both ends of the free passage.
+    float end = cartStop(p->carriage >= CART_DELIVERED ? CART_LOW
+                         : p->carriage >= CART_BIRCHES ? CART_MID
+                                                       : CART_HIGH);
+    for (int edge = 1; edge >= 0; edge--)
+        for (float d = 0; d < end; d += 1.5f) {
+            Point a = cartRoad(d);
+            int w = 1 + edge;
+            rect(roadX(a.x) - w, roadY(a.z) - w, 2 * w + 1, 2 * w + 1, edge ? INK : GOLD, 255);
+        }
+    for (int i = CART_HIGH; i <= CART_LOW; i++) {
+        if (p->carriage <= (unsigned)(i - CART_HIGH))
+            break;
+        int x = roadX(sites[i].x), y = roadY(sites[i].z);
+        disc(x, y, 9, INK);
+        icon(x - 8, y - 8, 16, I_BELL, TEAL);
+    }
+    rect(48, roadY(0) - 39, 135, 27, INK, 196);
+    label(56, roadY(0) - 37, 0, CREAM, "Brindlewick");
+    rect(228, roadY(-34) - 57, 126, 27, INK, 196);
+    label(235, roadY(-34) - 55, 0, CREAM, "Last Watch");
+}
 static void townBook(const Game *g) {
     const Save *p=&g->p;
     static const int symbols[] = {I_BELL,I_HAMMER,I_TEA,I_COIN,I_PAW,I_BOOK,I_MOON,I_SHIELD,I_BLOOM,I_COMPASS};
@@ -372,18 +410,23 @@ static void valleyMap(Game *g) {
     panel(17, 16, 606, 448);
     int area = chartArea(p);
     int total = discovered(p), selected = mapLandmark(p, g->row);
+    bool ox = selected >= 0 && landmarks[selected].site >= CART_HIGH &&
+              landmarks[selected].site <= CART_LOW;
     bool ward = selected >= 0 && landmarks[selected].site >= HALL_DOOR &&
                 landmarks[selected].site <= MESS_DOOR;
     bool pass = selected >= 0 &&
                 (landmarks[selected].site == HIGH_CALL || landmarks[selected].site == LOW_CALL);
     label(41, 33, 1, GOLD, "%s",
-          ward            ? "Last Watch"
+          ox              ? "Ox road"
+          : ward          ? "Last Watch"
           : pass          ? "Laurel Stair"
           : area == FIELD ? "Brindlewick"
                           : places[area].name);
     label(370, 40, 0, TEAL, "%d / %d places found", total, chartSize(area));
     rect(36, 75, 330, 330, 0x283e45, 255);
-    if (ward) {
+    if (ox)
+        roadChart(p);
+    else if (ward) {
         atlasWindow(36, 75, 330, 390, 16, 100);
         for (int i = HALL_DOOR; i <= MESS_DOOR; i++) {
             int x = wardX(sites[i].x), y = wardY(sites[i].z);
@@ -402,7 +445,7 @@ static void valleyMap(Game *g) {
             int w = (int)sqrtf(59 * 59 - y * y);
             rect(mx(-w), my(y + 25) - 1, 2 * (mx(w) - mx(0)) + 1, 3, 0x41665b, 255);
         }
-    for (int j = 0; !pass && !ward && j < grove(area)->count; j += 3) {
+    for (int j = 0; !ox && !pass && !ward && j < grove(area)->count; j += 3) {
         Tree t = grove(area)->trees[j];
         if (t.kind == 4 || dist(t.x, t.z - 25) > 58)
             continue;
@@ -426,10 +469,12 @@ static void valleyMap(Game *g) {
     if (area == FIELD) {
         for (int k = 0; k < MAP_FLAGS; k++) {
             MapFlag m = p->flagsOnMap[k];
-            int x = ward   ? wardX(m.x)
+            int x = ox     ? roadX(m.x)
+                    : ward ? wardX(m.x)
                     : pass ? ledgeX(m.x)
                            : mx(m.x),
-                y = ward   ? wardY(m.z)
+                y = ox     ? roadY(m.z)
+                    : ward ? wardY(m.z)
                     : pass ? ledgeY(m.z)
                            : my(m.z);
             if (m.set && x >= 41 && x < 344 && y >= 94 && y < 399)
@@ -492,7 +537,7 @@ static void valleyMap(Game *g) {
     for (int i = 0; i < nlandmarks; i++)
         if (visibleMark(p, i)) {
             const Site *site = sites+landmarks[i].site;
-            if (pass || ward || !landmarks[i].flag)
+            if (ox || pass || ward || !landmarks[i].flag)
                 continue;
             int x = mx(site->x), y = my(site->z);
             rect(x - 4, y - 4, 9, 9, INK, 255);
@@ -500,13 +545,16 @@ static void valleyMap(Game *g) {
         }
     label(47, 82, 0, CREAM, "N");
     if (outside(p->area) &&
-        (p->area != FIELD || (ward   ? (fabsf(p->x - 440) < 45 && fabsf(p->z + 34) < 45)
+        (p->area != FIELD || (ox     ? (p->x > -11 && p->x < 459 && p->z > -299 && p->z < 171)
+                              : ward ? (fabsf(p->x - 440) < 45 && fabsf(p->z + 34) < 45)
                               : pass ? dist(p->x - 345, p->z + 52) < 78
                                      : dist(p->x, p->z - 25) < 61))) {
-        int x = ward   ? wardX(p->x)
+        int x = ox     ? roadX(p->x)
+                : ward ? wardX(p->x)
                 : pass ? ledgeX(p->x)
                        : mx(p->x),
-            y = ward   ? wardY(p->z)
+            y = ox     ? roadY(p->z)
+                : ward ? wardY(p->z)
                 : pass ? ledgeY(p->z)
                        : my(p->z);
         for (int i = 0; i <= 13; i++)
@@ -517,14 +565,20 @@ static void valleyMap(Game *g) {
     if (selected >= 0) {
         const Landmark *l = landmarks + selected;
         const Site *s = sites+l->site;
-        if (ward)
+        if (ox)
+            icon(roadX(s->x) - 14, roadY(s->z) - 34, 28, I_PIN, GOLD);
+        else if (ward)
             icon(wardX(s->x) - 14, wardY(s->z) - 35, 28, I_PIN, GOLD);
         else if (pass)
             icon(ledgeX(s->x) - 14, ledgeY(s->z) - 34, 28, I_PIN, GOLD);
         else
             icon(mx(s->x) - 14, my(s->z) - 26, 28, I_PIN, GOLD);
         label(383, 96, 0, GOLD, "%s", l->name);
-        paragraph(l->description, 383, 149, 215, CREAM);
+        const char *detail = l->description;
+        if (ox && p->carriage == CART_OPEN && l->site != CART_MID)
+            detail = l->site == CART_LOW ? "At the red cart press X for a free ride to the fort."
+                                         : "A to drive. X for a free ride to Gannet Farm.";
+        paragraph(detail, 383, 149, 215, CREAM);
     } else {
         label(383, 96, 0, GOLD, g->pin ? "Pinned route"
                                           : completed(p,p->tracked) ? "Finished" : "Quest route");

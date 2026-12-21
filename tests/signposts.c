@@ -60,7 +60,8 @@ void reachByGuide(int site) {
     bool lamp = site >= SALT_ROOST && site <= LOFT_BEACON;
     bool wing = site >= GILT_KID && site <= HIGH_CALL;
     bool court = site >= HALL_DOOR && site <= MESS_DOOR;
-    assert((actorIndex(site) >= 0 || lamp || wing || court) && sites[site].area == FIELD);
+    bool stand = site >= CART_HIGH && site <= CART_LOW;
+    assert((actorIndex(site) >= 0 || lamp || wing || court || stand) && sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
             .sunhart=MET_AMA|FED_ROWAN|COURIER,.apples=7};
@@ -73,7 +74,9 @@ void reachByGuide(int site) {
         else if (court)
             p.watch = 0;
         resume(&walk,p);
-        if (court) {
+        if (court || stand) {
+            if (stand)
+                walk.p.carriage = CART_OPEN;
             for (int i = 0; i < nlandmarks; ++i)
                 if (landmarks[i].site == site)
                     walk.pin = i + 1;
@@ -111,6 +114,9 @@ void reachByGuide(int site) {
             assert(!walk.pin && !walk.p.riding && valid(&walk.p));
             assert(walk.p.area == GREAT_HALL + (site - HALL_DOOR) &&
                    !solid(walk.p.area, walk.p.x, walk.p.z, .32f));
+        } else if (stand) {
+            assert(walk.page == CART_BOOK && walk.inspected == site && !walk.p.riding &&
+                   valid(&walk.p));
         } else if (wing) {
             assert(walk.page == WIND_TALE && walk.inspected == site && valid(&walk.p));
         } else if (lamp && site > SALT_ROOST) {

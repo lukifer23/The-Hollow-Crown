@@ -555,11 +555,40 @@ static void torTree(float t) {
         }
     }
 }
+static void barleyBox(float t) {
+    // A half-open red case with a turning brass comb. The six teeth
+    // follow the intervals of the two brake shoes.
+    box3(0, 0, 0, .242f, .04f, .146f, MAIZE);
+    box3(0, .04f, 0, .227f, .157f, .137f, EMBER);
+    box3(0, .058f, -.142f, .038f, .089f, .012f, MAIZE);
+    box3(0, .197f, 0, .241f, .026f, .147f, MAIZE);
+    box3(0, .221f, 0, .216f, .009f, .12f, SHADE);
+    limb((V){-.222f, .236f, .131f}, (V){.222f, .236f, .131f}, .024f, .024f, 6, WALNUT);
+    quad((V){-.224f, .23f, .146f}, (V){.224f, .23f, .146f}, (V){.224f, .449f, .26f},
+         (V){-.224f, .449f, .26f}, PLUM);
+    for (int sign = -1; sign <= 1; sign += 2) {
+        limb((V){sign * .225f, .232f, .146f}, (V){sign * .225f, .453f, .26f}, .017f, .017f, 5,
+             BEECH);
+        limb((V){sign * .103f, .41f, .218f}, (V){0, .278f, .156f}, .015f, .01f, 5, LIME);
+    }
+    limb((V){-.231f, .45f, .26f}, (V){.231f, .45f, .26f}, .019f, .017f, 6, BEECH);
+    static const int keys[] = {0, 2, 1, 0, 3, 2};
+    for (int i = 0; i < 6; i++) {
+        float x = (i - 2.5f) * .065f, lift = .022f * fmaxf(0, sinf(t * 5 - i * 1.61f));
+        limb((V){x, .236f, -.109f}, (V){x, .252f + lift, .092f - .027f * keys[i]}, .018f, .019f, 4,
+             i % 2 ? LIME : MAIZE);
+    }
+    V axle = {.293f, .122f, 0}, end = {axle.x, .122f + .055f * cosf(t), .055f * sinf(t)};
+    limb((V){.227f, .12f, 0}, axle, .014f, .013f, 5, COPPER);
+    limb(axle, end, .014f, .013f, 5, MAIZE);
+    limb(end, addV(end, (V){.054f, 0, 0}), .021f, .021f, 5, LAKE);
+}
+
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
-    if ((id == TOR_TREE || id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME ||
-         id == LOFT_CUPS || id == BRASS_WORK || id == SALT_LIGHT) &&
+    if ((id == BARLEY_BOX || id == TOR_TREE || id == SHEPHERD_TOY || id == POT_LAMP ||
+         id == FOX_FRAME || id == LOFT_CUPS || id == BRASS_WORK || id == SALT_LIGHT) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -590,6 +619,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case BRASS_WORK:
         brassGift((V){0}, .512f, p->breakfast);
+        break;
+    case BARLEY_BOX:
+        barleyBox(t);
         break;
     case TOR_TREE:
         torTree(t);

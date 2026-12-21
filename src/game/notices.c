@@ -39,6 +39,9 @@ static const Notice notices[] = {
     [Q_SHADOW] =
         {"The great gate on the eastern pass is open. I'd go myself, but who's on watch?   - Fen",
          "Press A at a brass ring on a door inside the fort."},
+    [Q_CART] = {"Left a little cart outside the fort. Please don't oil the brakes! They sing, and "
+                "I've forgotten the tune.   - Vico",
+                "South of the fort gate press A at the red cart."},
     [Q_TOR] = {"Will you draw me something for my window? I've drawn that pear tree so often it "
                "has a name.   - Tor",
                "Hold L1 near a goose. Or ask Ivi for other ideas."}};

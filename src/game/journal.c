@@ -24,7 +24,8 @@ const char *questTitle(int i) {
         [Q_SHEEP] = "A Hill of Pink Sheep",      [Q_TABLE] = "A Place at the Table",
         [Q_CABLE] = "When the Wire Sang",        [Q_TERN] = "A Light to Follow",
         [Q_POTS] = "A House with Legs",          [Q_WINGS] = "The Shadow Shepherd",
-        [Q_SHADOW] = "The Right to Refuse",      [Q_TOR] = "Tor's Window"};
+        [Q_SHADOW] = "The Right to Refuse",      [Q_TOR] = "Tor's Window",
+        [Q_CART] = "Wake Me at the Barley"};
     return titles[i];
 }
 
@@ -177,7 +178,8 @@ const char *hintFor(const Game *g, int quest) {
         return worksHint(p,quest);
     if (quest == Q_WINGS && p->area == FIELD)
         return herdHint(g);
-    if ((quest == Q_TERN || quest == Q_CABLE || quest == Q_POTS || quest == Q_TOR) &&
+    if ((quest == Q_TERN || quest == Q_CABLE || quest == Q_POTS || quest == Q_TOR ||
+         quest == Q_CART) &&
         p->area == FIELD)
         return chapter(p, quest)->hint;
     if (quest == Q_TABLE && (p->area == FIELD || (p->area == INN && q->site == BLUE_JUG)))

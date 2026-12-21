@@ -63,6 +63,7 @@ typedef struct {
     int weapon, role, cut;
     Point grade, drape;
     const GroundStep *steps;
+    const HillCart *brakes;
     const Joint *saddle;
     bool released, clearNote;
     Dive dive;

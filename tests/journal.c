@@ -137,6 +137,14 @@ void journalChecks(void) {
                    mapLandmark(&court, 1 + l.site - HALL_DOOR) == j);
             continue;
         }
+        if (l.site >= CART_HIGH && l.site <= CART_LOW) {
+            Save cart = {.hp = 100, .carriage = l.site - CART_HIGH};
+            assert(!l.flag && !visibleMark(&cart, j));
+            cart.carriage++;
+            assert(visibleMark(&cart, j) && discovered(&cart) == (int)cart.carriage &&
+                   mapLandmark(&cart, cart.carriage) == j);
+            continue;
+        }
         if (l.site == LOW_CALL || l.site == HIGH_CALL) {
             Save sky = {.area = FIELD, .hp = 100, .sail = HEARD_KID | FOUND_REEL | CUT_LOOSE};
             assert(!l.flag && !visibleMark(&sky, j) && !discovered(&sky));

@@ -107,6 +107,13 @@ static void effect(Mixer *m, const Game *g) {
             }
             return;
         }
+        if (g->cart.active || g->page == CART_BOOK || g->page == ARRANGE) {
+            int n = notesByKey[id - TONE_LOW];
+            fx(m, S_MALLET, n, .297f);
+            fx(m, S_DULCIMER, n - 12, .163f);
+            cue(m, 1, S_BELL, n + 12, 5068, .061f);
+            return;
+        }
         if (g->line.active) {
             fx(m, S_WOOD, 48 + v, .088f);
             cue(m, 1, S_HARP, id == TONE_LOW ? 50 : 57, 997, .144f);
@@ -305,6 +312,16 @@ void mixGame(Mixer *m, const Game *g) {
             fx(m,S_BELL,foot?78:81,.049f*bridle);
     }
     m->hoof=foot;
+    if (g->page == PLAY && g->cart.active) {
+        int revolution = (int)(g->cart.distance / (2 * PI * .381f));
+        if (m->axle != revolution && g->cart.speed > .01f) {
+            float rollGain = clamp(g->cart.speed * .0071f, .022f, .097f);
+            fx(m, S_WOOD, 47 + ((roll(m) >> 30) & 3), rollGain);
+            if (!(revolution % 3))
+                fx(m, S_SHAKER, 51 + (revolution % 5), rollGain * .65f);
+        }
+        m->axle = revolution;
+    }
     if (g->sound)
         effect(m, g);
 }

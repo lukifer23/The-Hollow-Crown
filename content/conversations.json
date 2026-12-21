@@ -115,6 +115,15 @@
           "ask": "How did you carry babies in those carts?",
           "reply": "Here, under the seat. Two little loops. Gran said they kept small feet warm. She could sling a baby in a bit of blanket.",
           "again": "Every driver knew to lift the seat and check. Even on an empty cart. Especially on an empty cart."
+        },
+        {
+          "slot": 7,
+          "key": "VICO_SING",
+          "when": "WHEEL_SONG",
+          "after": [],
+          "ask": "Who taught the brakes to sing?",
+          "reply": "My sister. I was scared of the bend at the birches. She filed a bit off each brass shoe till I could tell how far we'd come by ear.",
+          "again": "I tried it on my shop door. Three strokes with the file, one bent hinge. Now it sings every time the wind blows."
         }
       ]
     },

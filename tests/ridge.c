@@ -18,6 +18,7 @@ void resumeTrip(void) {
            g.p.watch == expected.watch && g.p.sail == expected.sail &&
            g.p.flags == expected.flags && g.p.weapon == expected.weapon &&
            g.p.secondFire == expected.secondFire);
+    assert(g.p.carriage == expected.carriage && g.p.chimes == expected.chimes && !g.cart.active);
     assert(!g.y && !g.gait.gliding && !g.gait.over && !g.gait.diving);
 }
 

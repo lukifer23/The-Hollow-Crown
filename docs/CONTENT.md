@@ -182,3 +182,7 @@ The four cut-paper patterns come from the corresponding species. In the list kee
 Edit `content/signs.json` alongside `roads` and `places` in `content/hearthvale.json`. A destination uses the permanent waymark key, a public name, two to six carved capitals and a short direction. BRINDLEWICK uses the existing bell route. Preserve the public aliases since earlier travelers can remember them. Leave private discoveries unlisted.
 
 A fork has a permanent positive key, title, post position, exact junction coordinates and two or three arms. An arm names a destination, a lane through that junction and which way to walk along the lane (+1 or −1). Keep the key and arm destinations stable. The road graph uses shared points, including at switchbacks. Crossing paint alone doesn't join two lanes. `tools/signs.py` validates the design and generates the local collision index, letters and directions. Run `make check-map` for all posted journeys, including Rowan. Check both faces of each new arrow in play.
+
+## A song on a road
+
+`tools/coaster.py` walks ox_cart in reverse, follows the charcoal link and turns onto oat_road. It cuts a curve 3.5 m back from each corner and measures the result by chord length. Author a bend on the original line, keep the six keys in their established order and check the generated hand sequence against the view from the seat. Keep the birch stand clear of FIRST_HIDE. After a terrain or lane change run `barley`, `watch`, `sail`, `odyssey` and `make check-map`. Inspect redBrake, rightHand, inTheHem, gannetReturn and sixBrakes at 640×480.

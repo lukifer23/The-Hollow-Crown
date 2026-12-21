@@ -347,6 +347,7 @@ static void unit(void) {
     referralChecks();
     postChecks(false);
     refusalChecks();
+    barleyChecks();
     walkingChecks();
     mapSurvey(false);
     regionalChecks();
@@ -591,6 +592,10 @@ int main(int argc, char **argv) {
         returnPass();
     else if (!strcmp(argv[2], "old_sail"))
         returnToHall();
+    else if (!strcmp(argv[2], "old_tree"))
+        beforeBrakes();
+    else if (!strcmp(argv[2], "barley"))
+        barleyWalk(false);
     else if (!strcmp(argv[2], "signs"))
         forksWalk();
     else if (!strcmp(argv[2], "notices"))
