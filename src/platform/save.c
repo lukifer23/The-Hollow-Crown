@@ -74,7 +74,7 @@ bool valid(const Save *p) {
     if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
-        !validWind(p))
+        !validWind(p) || !validWatch(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -154,6 +154,7 @@ enum {
     TEA_PAIR = 0x20004,
     BORROWERS = 0x20005,
     WIND_RECORD = 0x20007, // 0x20006 remains reserved by the future-data test
+    SHADOW_RECORD = 0x20008,
     REACH_RECORD = 0x30001,
     PASS_RECORD = 0x30003, // 0x30002 is reserved by the future-data fixture
     FLAG_BASE = 0x40001,
@@ -195,9 +196,9 @@ enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    // Six story, two regional, one active flag, extra seam, book,
+    // Seven story, two regional, one active flag, extra seam, book,
     // sketch and tailoring. Furniture index zero means no object.
-    TAGGED = 6 + 2 + 1 + 1 + 1 + 1 + 1,
+    TAGGED = 7 + 2 + 1 + 1 + 1 + 1 + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -281,8 +282,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
 #undef READ
         if ((version < 3 && r->p.area > HOME) || (version <= 4 && r->p.area > ARCHIVE))
             return -1;
-        if (r->p.area >= AREAS || (version < 24 && r->p.area >= SCHOOLROOM) ||
-            (version < 20 && r->p.area >= PUMP_HALL))
+        if (r->p.area >= AREAS || (version < 29 && r->p.area >= GREAT_HALL) ||
+            (version < 24 && r->p.area >= SCHOOLROOM) || (version < 20 && r->p.area >= PUMP_HALL))
             return -2;
         float *v[] = {&r->p.x, &r->p.z, &r->p.yaw};
         for (int i = 0; i < 3; i++) {
@@ -377,6 +378,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     return -2;
                 hasCoast = true;
                 r->p.shore = value;
+                continue;
+            }
+            if (tag == SHADOW_RECORD) {
+                if (value & ~WATCH_RECORDS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.watch = value;
                 continue;
             }
             if (tag == WIND_RECORD) {
@@ -483,6 +492,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             return -1;
         // Preserve the earlier unknown quest fixture. The first supported
         // use of this ID has a permanent lead when the bank is written.
+        if ((p->tracked == Q_SHADOW || inCitadel(p->area)) && !p->watch)
+            return -2;
         if (p->tracked == Q_WINGS && !sailKnown(p))
             return -2;
         if (hasCoast != coastRecord(p) || hasPass != passRecord(p))
@@ -622,6 +633,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.sail) {
             put(&b, WIND_RECORD);
             put(&b, val->p.sail);
+        }
+        if (val->p.watch) {
+            put(&b, SHADOW_RECORD);
+            put(&b, val->p.watch);
         }
         if (coastRecord(&val->p)) {
             put(&b, REACH_RECORD);

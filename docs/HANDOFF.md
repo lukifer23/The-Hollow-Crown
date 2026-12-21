@@ -1,4 +1,4 @@
-# The Age of Shadows · 0.66
+# The Age of Shadows · 0.67
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -6,9 +6,11 @@ The original Tekko has [0.66](VALIDATION.md#physical-066) and a second has the 0
 
 ## Current build
 
+0.67 [The Right to Refuse](TRAVELERS_GUIDE.md#the-right-to-refuse) opens the four buildings in the court, including two passages between them. Tap R1 inside for Afterlight. Read under the press, free a die, hear the order and give the guest a voice in any order the mechanisms allow. The bowl and the boots are optional. Seven questions travel back to the settlements. The raised stair is the current end. Record 0x20008 in [format 29](ARCHITECTURE.md#afterlight) protects the story. Use `refusal` for the first approach, `odyssey` for the other direction and `old_sail` in the simulation for migration. The new interiors still need a physical run.
+
 0.66 [The Shadow Shepherd](TRAVELERS_GUIDE.md#the-shadow-shepherd) follows the molt into the birches. Start with the molt, kid or drum. A rescue opens a two-way sailback flight and a map inset. Ask Len about the call, bring a wooden sailback home, read the sixth story and return to Len. The two approaches are in `sail` and `odyssey`. Both flights and the 20,066-frame courtyard journey verified on the original A23. Check the L1 reaction window by hand.
 
-0.65 [The Laurel Stair](TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) connects two approaches to the Citadel courtyard. The high road, supply entrance, drover's path, shepherd's track and eight observations are reachable from the start. Ask Fen, Vico, Una and Bess about the evidence. Building interiors and the vault are still closed. The six new topics use existing contact IDs. Protect the east with [the pass record](ARCHITECTURE.md#terrain-at-the-last-watch) in format 29.
+0.65 [The Laurel Stair](TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) connects two approaches to the Citadel courtyard. The high road, supply entrance, drover's path, shepherd's track and eight observations are reachable from the start. Ask Fen, Vico, Una and Bess about the evidence. The six new topics use existing contact IDs. Protect the east with [the pass record](ARCHITECTURE.md#terrain-at-the-last-watch) in format 29.
 
 0.64 [Trace the road](TRAVELERS_GUIDE.md#my-flags) finds crossings from terrain and collision. The compass no longer needs explicit detours at Greywater or the windlass cliff. In Waypoints press L2 on a planned walk or a saved flag, then Left / Right to follow the dots and B to return without choosing. Save format stays 29. The land is unchanged in this update.
 
@@ -29,7 +31,7 @@ The original Tekko has [0.66](VALIDATION.md#physical-066) and a second has the 0
 * **Performance.** The barn is a repeatable high-cost view. Compare Pasture frames 3663–4201 and the outdoor sequences in Decorator. Recheck the horizon on the way out of each room. Element indices belong to interiors. Keep the full-view test, `mask f` at startup and precomputed ground paints. See [previous releases](FIELD_NOTES.md), [builds](BUILD.md) and [measurements](VALIDATION.md).
 * **Verification.** Add command routes to `tests/routes.txt` and check their reloaded profiles in `src/platform/replay.c`. Run `./build.sh test`, `./build.sh check-routes`, `./build.sh check-visibility`, `./build.sh emulate` and `./build.sh package`. QEMU executes the ARM simulation and mixer. Verify the actual GLES2 build on an idle, identified handheld with disposable saves.
 
-The [traveler's guide](TRAVELERS_GUIDE.md) covers the 26 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
+The [traveler's guide](TRAVELERS_GUIDE.md) covers the 27 quests, controls and unlocks. These replay names are also the inputs for `python3 tools/tour.py --route NAME --out build/NAME`.
 
 | Where to resume | Route or tool |
 |---|---|
@@ -47,7 +49,8 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 26 quests, controls and un
 | Adopt Reed, make a moth, move a chair and visit Orrin | decorator |
 | Sketch a kettle crab, shape a pot, pass on the shells and visit Ivi | kettle |
 | Rescue a kid without equipment, miss and catch a gust, fly twice and mark a perch | sail |
-| Play all 26 stories, race the wings on Rowan, read six tales at the cottage and ask Len about the boots | odyssey |
+| Walk east from a new file, learn Afterlight, try a wrong die, save and open the hall | refusal |
+| Play 27 stories, race the wings, read six tales, enter the forge first and return to Fen | odyssey |
 | Carry Len's request through all eight arch crossings and return to Reed | detour |
 | Walk from Gannet to Veil, launch the paper boats, earn a cottage and feed Reed | homestead |
 | Follow the needle from a new game through Fox's reply, restart and walk home | postmark |
@@ -77,4 +80,4 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next work
 
-Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Continue [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn) through the inner doors. Carry [the story of the glass](NARRATIVE.md#the-laurel-stair) into the Citadel rooms and the Vault.
+Check the [key and rings](shots/drawing-pair.png), mounted jumps, hounds, lambs and barn views on the next handheld run. Compare Rime's hover and banking, Cinder's landings and the illustrated records. Check how a player with a 0.66 save finds the new story. Make leads selectable without granting evidence, distinguish visited and unfamiliar places, simplify map controls and test the journey back to the village. Continue [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn) through the stair and into the Vault. Profile indoor geometry residency before expanding it.

@@ -44,6 +44,7 @@ static const char *storyKind(int id) {
     case Q_LEDGER:
     case Q_SKY:
     case Q_ROOTS:
+    case Q_SHADOW:
         return "Main story";
     case Q_WORKS:
     case Q_VANISHED:
@@ -54,6 +55,8 @@ static const char *storyKind(int id) {
     case Q_RIME:
     case Q_RIDE:
     case Q_ROAD:
+    case Q_TERN:
+    case Q_WINGS:
         return "Regional story";
     case Q_WILD:
     case Q_SIGNALS:

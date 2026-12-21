@@ -224,6 +224,8 @@ void scene(Game *g) {
         return;
     }
     bool portrait = portraitCamera(g);
+    if (inCitadel(a) && g->page == TALK)
+        portrait = glassView(g);
     bool sketch = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
     if (g->page == PAPER_FLEET) {
         portrait = true;
@@ -403,6 +405,14 @@ void scene(Game *g) {
             continue;
         if (g->page == SKATING)
             continue;
+        // Devices and doors already have models. Keep the paper, seals and
+        // floor markings visible without a floating diamond in a close view.
+        if (i >= HALL_DOOR && i <= TINY_BOOTS) {
+            if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+                dist(x - p.x, z - p.z) > 3.31f)
+                diamond(x, y + (i <= MESS_EAST ? 2.94f : 1.76f) + .061f * sinf(t * 3), z, b.color);
+            continue;
+        }
         if (i >= SALT_ROOST && i <= LOFT_BEACON) {
             saltLantern(g, i, (V){x, y, z});
             if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -560,7 +570,9 @@ void scene(Game *g) {
         schoolScene(g);
     if (a == HOME || a == INN)
         furnishings(g);
-    if (places[a].underground)
+    if (inCitadel(a))
+        glassRoom(g);
+    else if (places[a].underground)
         devices(g);
     if (a == VAULT)
         cradle(g);

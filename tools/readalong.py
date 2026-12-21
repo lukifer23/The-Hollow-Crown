@@ -66,6 +66,10 @@ RESTS = {"homestead": {
 }, "sail": {
     "firstMolt": 3, "kid": 4, "goldDrum": 3, "herdSong": 5, "again": 4,
     "highWhistle": 4, "twoPerches": 4, "perchMap": 3
+}, "refusal": {
+    "imprint": 6, "imperial": 5, "underPress": 5, "oneHand": 6,
+    "fortyTwo": 5, "boots": 6, "whichDie": 5, "smithSays": 6,
+    "right": 5, "refusal": 5, "chairPlan": 3, "doorway": 5, "guestPrint": 5
 }, "watch": {
     "watchMap": 3, "splitRoad": 2, "citadelFlag": 3, "goatStone": 5,
     "gateGlass": 6, "noBolt": 5, "fiveCups": 6, "eastWall": 5, "eastPaper": 3,

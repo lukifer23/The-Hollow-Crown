@@ -21,6 +21,7 @@ void keepersLog(void);
 void recordCamera(int site);
 void devices(Game *g);
 void aqueduct(int area);
+void watchStone(int area);
 void runningWorks(const Game *g, float t);
 void lockWaters(const Game *g,float t);
 void irrigation(const Game *g,float t);

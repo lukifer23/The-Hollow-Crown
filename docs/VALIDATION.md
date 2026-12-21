@@ -1618,3 +1618,22 @@ Sail averaged 51.44 frames/s across the whole trace. The 212-frame rescue averag
 Watch ran on the installed game for 20,066 frames at 49.87 fps overall. The final checks found all eight pass records, 24 XP and no bell story flags after reload. A second checksum covered the application, the selector and the running menu after return. Both temporary logs matched the retrieved files. The device was left at the launcher after cleanup and sync.
 
 The ten frames ending at each of the gate approach, great hall exterior, breakfast table, arrow slit and low arch had median intervals between 18.12 and 18.15 ms. The entire journey peaked at 45,520 submitted triangles, 63 draws, 36 detailed cells and 12 waiting. Slowest preparation 2.256 ms, slowest cell upload 2.054 ms. Eleven paint strips totalled 699,050 bytes, slowest 0.371 ms. This run covers the outside of the buildings. Profile the interiors separately as they open.
+
+## 0.67 · The Right to Refuse
+
+Before adding the Bell board, Linux release checks produced 834 PASS lines across content, graphics, storage, native simulation and sanitizer runs. This counts repeated test configurations. The 53 SDL traces verified 365,423 frames with temporary saves. Fourteen comparisons matched full scenery across 212 views, including 14 new interior views. The 83,095-frame Odyssey reached 27 finished stories with 1,499 XP, 146 coins and all six cottage books. The tests check 86 topics on 20 speakers, 172 answers and all 15 recap prints. The isolated storage suite included short writes, full storage, failed sync and rename, bad checksums and future records.
+
+* `refusal` went up on foot from a new profile (5,154 frames), crossed the four thresholds, heard the order first, lifted the press, tried a wrong die and came back to the sun. The final reload in the court kept 60 XP, both optional finds, a stayed order and no bell progress. The [watch guide](TRAVELERS_GUIDE.md#the-right-to-refuse) shows frames from this journey. The local capture has 7,164 frames at 30 fps with audio, including holds for reading (3 min 59 s). Reviewed the approach, royal order, bunkhouse, hammer and final ascent.
+* `odyssey` took the other route, began in the forge and returned home to ask questions. `old_sail` used a 0.66 bank with 43 XP, the rescue and both flights. It flew up to the court, entered the hall, heard the order and resumed inside with the whistle. Both 0.67 Odyssey banks measured 880 bytes.
+* Further checks covered the wax ring first, moving off the plate, low mana, holding the shoulder across a threshold, invalid records and alternate discovery order. The new Watch cue runs 97.6 s at −21.5 dB RMS and peaks at eight voices. The complete mixer test covers 16 cues and 5,966 notes.
+
+Desktop RTX 2050, SDL offscreen, 480×360, 640×480 interface, CPUs 0 and 2, GPU sync. Times in ms, RSS in KiB. Gameplay statistics exclude transitions and menus.
+
+| Native trace | Play frames | Median | p95 | p99 | Worst | Transition median / worst | Peak save | Peak RSS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Refusal](../benchmarks/desktop/0.67-refusal-480.csv.gz) | 4,782 | 0.210 | 0.335 | 0.486 | 2.204 | 0.221 / 0.635 | 0.102 | 163,176 |
+| [Sail](../benchmarks/desktop/0.67-sail-480.csv.gz) | 3,158 | 0.246 | 0.346 | 0.497 | 2.104 | 0.286 / 2.338 | 0.120 | 164,124 |
+
+During play the four Watch interiors peaked at 14,679, 10,672, 8,664 and 5,522 triangles respectively and up to six draw calls each. The full approach reached 40,929 triangles and 63 calls. The first frame arrived at 121.10 ms in the Refusal desktop run. Physical 0.67 timings remain to be measured.
+
+At this checkpoint QEMU's ARM simulation and mixer produced 320 PASS records. The standalone ARMv7 build verified 57 files.

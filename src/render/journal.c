@@ -8,7 +8,7 @@ int questIcon(int id) {
     static const int symbols[] = {I_BELL,   I_LAMP,    I_BOOK,   I_SHIELD, I_LEAF, I_PAW,    I_SUN,
                                   I_CROWN,  I_SPARK,   I_SHIELD, I_BOOK,   I_BOW,  I_PEOPLE, I_LEAF,
                                   I_BLOOM,  I_COMPASS, I_BOOK,   I_LAMP,   I_SUN,  I_BLOOM,  I_PAW,
-                                  I_PEOPLE, I_LAMP,    I_SPARK,  I_TEA,    I_PAW};
+                                  I_PEOPLE, I_LAMP,    I_SPARK,  I_TEA,    I_PAW,  I_CROWN};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -20,7 +20,7 @@ const char *questRegion(int id) {
         "The Kite Sea", "Sunstring Trail", "Pip's quilt",    "Blackroot",   "Letterbox",
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
-        "Laurel Stair"};
+        "Laurel Stair", "Last Watch"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -104,6 +104,11 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_SHADOW) {
+        milestones((Entry[]){{"Shade", p->watch & WATCH_GLASS},
+                             {"Press", p->watch & FIVE_STAMPS},
+                             {"Forge", p->watch & MOULD_FREE},
+                             {"Hall", p->watch & ORDER_STAYED}});
     } else if (g->row == Q_WINGS) {
         milestones((Entry[]){{"Kid", p->sail & HEARD_KID},
                              {"Drum", p->sail & FOUND_REEL},
@@ -337,20 +342,36 @@ static int ledgeX(float x) {
 static int ledgeY(float z) {
     return 240 - (int)roundf((z + 52) * 1.875f);
 }
+static int wardX(float x) {
+    return 201 + (int)roundf((x - 440) * 3.3f);
+}
+static int wardY(float z) {
+    return 240 - (int)roundf((z + 34) * 3.3f);
+}
 static void valleyMap(Game *g) {
     const Save *p = &g->p;
     panel(17, 16, 606, 448);
     int area = chartArea(p);
     int total = discovered(p), selected = mapLandmark(p, g->row);
+    bool ward = selected >= 0 && landmarks[selected].site >= HALL_DOOR &&
+                landmarks[selected].site <= MESS_DOOR;
     bool pass = selected >= 0 &&
                 (landmarks[selected].site == HIGH_CALL || landmarks[selected].site == LOW_CALL);
     label(41, 33, 1, GOLD, "%s",
-          pass            ? "Laurel Stair"
+          ward            ? "Last Watch"
+          : pass          ? "Laurel Stair"
           : area == FIELD ? "Brindlewick"
                           : places[area].name);
     label(370, 40, 0, TEAL, "%d / %d places found", total, chartSize(area));
     rect(36, 75, 330, 330, 0x283e45, 255);
-    if (pass) {
+    if (ward) {
+        atlasWindow(36, 75, 330, 390, 16, 100);
+        for (int i = HALL_DOOR; i <= MESS_DOOR; i++) {
+            int x = wardX(sites[i].x), y = wardY(sites[i].z);
+            disc(x, y, 11, INK);
+            icon(x - 10, y - 10, 20, (int[]){I_SUN, I_BOOK, I_HAMMER, I_TEA}[i - HALL_DOOR], CREAM);
+        }
+    } else if (pass) {
         atlasWindow(36, 75, 330, 257, 36, 176);
         skyRoadLine(ledgeX, ledgeY);
     } else if (area == FIELD) {
@@ -362,7 +383,7 @@ static void valleyMap(Game *g) {
             int w = (int)sqrtf(59 * 59 - y * y);
             rect(mx(-w), my(y + 25) - 1, 2 * (mx(w) - mx(0)) + 1, 3, 0x41665b, 255);
         }
-    for (int j = 0; !pass && j < grove(area)->count; j += 3) {
+    for (int j = 0; !pass && !ward && j < grove(area)->count; j += 3) {
         Tree t = grove(area)->trees[j];
         if (t.kind == 4 || dist(t.x, t.z - 25) > 58)
             continue;
@@ -386,7 +407,12 @@ static void valleyMap(Game *g) {
     if (area == FIELD) {
         for (int k = 0; k < MAP_FLAGS; k++) {
             MapFlag m = p->flagsOnMap[k];
-            int x = pass ? ledgeX(m.x) : mx(m.x), y = pass ? ledgeY(m.z) : my(m.z);
+            int x = ward   ? wardX(m.x)
+                    : pass ? ledgeX(m.x)
+                           : mx(m.x),
+                y = ward   ? wardY(m.z)
+                    : pass ? ledgeY(m.z)
+                           : my(m.z);
             if (m.set && x >= 41 && x < 344 && y >= 94 && y < 399)
                 flagSymbol(k, x, y, 8);
         }
@@ -447,16 +473,23 @@ static void valleyMap(Game *g) {
     for (int i = 0; i < nlandmarks; i++)
         if (visibleMark(p, i)) {
             const Site *site = sites+landmarks[i].site;
-            if (pass || !landmarks[i].flag)
+            if (pass || ward || !landmarks[i].flag)
                 continue;
             int x = mx(site->x), y = my(site->z);
             rect(x - 4, y - 4, 9, 9, INK, 255);
             rect(x - 2, y - 2, 5, 5, GOLD, 255);
         }
     label(47, 82, 0, CREAM, "N");
-    if (outside(p->area) && (p->area != FIELD || (pass ? dist(p->x - 345, p->z + 52) < 78
-                                                       : dist(p->x, p->z - 25) < 61))) {
-        int x = pass ? ledgeX(p->x) : mx(p->x), y = pass ? ledgeY(p->z) : my(p->z);
+    if (outside(p->area) &&
+        (p->area != FIELD || (ward   ? (fabsf(p->x - 440) < 45 && fabsf(p->z + 34) < 45)
+                              : pass ? dist(p->x - 345, p->z + 52) < 78
+                                     : dist(p->x, p->z - 25) < 61))) {
+        int x = ward   ? wardX(p->x)
+                : pass ? ledgeX(p->x)
+                       : mx(p->x),
+            y = ward   ? wardY(p->z)
+                : pass ? ledgeY(p->z)
+                       : my(p->z);
         for (int i = 0; i <= 13; i++)
             rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
         rect(x - 5, y - 5, 11, 11, INK, 255);
@@ -465,7 +498,9 @@ static void valleyMap(Game *g) {
     if (selected >= 0) {
         const Landmark *l = landmarks + selected;
         const Site *s = sites+l->site;
-        if (pass)
+        if (ward)
+            icon(wardX(s->x) - 14, wardY(s->z) - 35, 28, I_PIN, GOLD);
+        else if (pass)
             icon(ledgeX(s->x) - 14, ledgeY(s->z) - 34, 28, I_PIN, GOLD);
         else
             icon(mx(s->x) - 14, my(s->z) - 26, 28, I_PIN, GOLD);

@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Inside the Citadel](#the-right-to-refuse) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -80,11 +80,33 @@ Travel east through Bellwater to the arch with green lamps. Talk to Wick or clim
 
 Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an open flower on the west hill. If Fox already has your picture, the letter got through. Press **A** on the checked picture to read the answer, or try the other picture to change wing color. Your cottage gets a copy of the original.
 
+## The Age of Shadows
+
+### The Right to Refuse
+
+**Preview 0.67.** Someone has laid out supper in the Citadel. The soup is stone cold. There’s a spare bowl on the end, a pair of little boots under a bunk and a very loud voice at the far end of the hall.
+
+![Sunlight through the high windows of the Hall of the Last Watch](docs/shots/hallGlass.png)
+
+The king says all five houses agreed to give him an hour. What if one of the people in this room said no?
+
+| Follow the stair to the Writing House | Take the short passage to the bunks |
+|---|---|
+| ![A gold figure on the far ring while the traveler stands by the wax seal](docs/shots/waxHand.png) | ![The long table in the Twelve Beds and a bowl for a late arrival](docs/shots/atBreakfast.png) |
+
+Try **R1** inside the Watch. See that shadow standing where you were a second ago? Leave it there and walk away. You have just enough hands to work a very old machine. Try the other rooms in any order. You can do this even if you’ve never carried a weapon.
+
+| Under the forge hammer | A question to take home |
+|---|---|
+| ![The smith appears beside the hammer in a ray of light](docs/shots/restShadow.png) | ![Fen describes a recruit's first lesson](docs/shots/littleDrill.png) |
+
+[How to get there](#the-laurel-stair) · [Help with the mechanisms](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) · [How the king got five answers](docs/NARRATIVE.md#the-right-to-refuse) (spoilers)
+
 ## The Age of Adventure
 
 ### The Shadow Shepherd
 
-**Preview 0.66.** There’s a strip of gold as long as a sail on the old cart road. Look down. Follow the three-toed tracks into the birches. Something is crying there. Something much bigger is circling overhead.
+There’s a strip of gold as long as a sail on the old cart road. Look down. Follow the three-toed tracks into the birches. Something is crying there. Something much bigger is circling overhead.
 
 ![A sailback and a tiny passenger climbing out of the birches](docs/shots/smallestPassenger.png)
 
@@ -116,7 +138,7 @@ The long way up starts near the charcoal burners. Climb the track where the cart
 | **In the yard** | **The other way in** |
 | ![Copper roofs and sun windows on the great hall above the breakfast table](docs/shots/solarHall.png) | ![The supply gate and the ruts at the abandoned cart wheel](docs/shots/cartWay.png) |
 
-There’s a question hiding here. Which way do the defenses face? Ask Fen on your way back. If the marks on the table remind you of something from Saltwake, take a description to Una and Bess. Try **R1** in a conversation, then come back later to hear the other half. The courtyard, both gates and the walk around the walls are open. The doors into the buildings and the Vault are still shut.
+There’s a question hiding here. Which way do the defenses face? Ask Fen on your way back. If the marks on the table remind you of something from Saltwake, take a description to Una and Bess. Try **R1** in a conversation, then come back later to hear the other half. Walk up to a ring on any of the four great doors. Press **A** to go in.
 
 [Travel directions and optional hints](docs/TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) · [What the guards knew](docs/NARRATIVE.md#the-laurel-stair) (spoilers)
 
@@ -293,6 +315,7 @@ Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and fa
 | Sprint | L2 | Left Shift |
 | Attack and guard | X and L1 | Left click and F |
 | Cast and shoot | R1 and R2 | R and right click |
+| Leave a shadow inside the Watch | Tap R1 | Tap R |
 | Switch weapons | Left and Right | Left and Right |
 | Quick item | Down | Down |
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
@@ -311,12 +334,13 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.66 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Save and exit from Pause returns to the title. Preview 0.67 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of 26 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. Each character has a journal of up to 27 stories. A few only appear when you find the first clue. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
+* [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
 * [The Shadow Shepherd](docs/TRAVELERS_GUIDE.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.
 * [The Road That Vanished](docs/TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
 * [The Forgotten Waterworks](docs/TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
@@ -327,7 +351,7 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/walkPreview.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
-Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road. [The Age of Shadows](docs/ROADMAP.md#from-the-watch-to-a-new-dawn) starts inside the fort. The Citadel interiors, the Vault and co-op are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road. [The Age of Shadows](docs/ROADMAP.md#from-the-watch-to-a-new-dawn) starts inside the fort. The four Citadel interiors are open. The Vault and co-op are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
 

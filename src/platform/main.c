@@ -187,7 +187,7 @@ int main(int argc, char **argv) {
                 "fallback,"
                 "wall_cuts,middle_cells,near_tris,horizon_tris,static_tris,actor_tris,index_bytes,"
                 "ridge_cuts,survey_mask,cache_rows,row_built,row_evicted,row_pending,row_bytes,row_"
-                "cpu_ms,row_upload_ms,ink_sheet,ink_bytes,ink_pending,ink_ms\n");
+                "cpu_ms,row_upload_ms,ink_sheet,ink_bytes,ink_pending,ink_ms,render_area\n");
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
     int tick = 0, result = 0;
@@ -316,10 +316,11 @@ int main(int argc, char **argv) {
                 out,
                 "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f,"
                 "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%"
-                "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f\n",
+                "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%d\n",
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
+                : g.page == SKY_LIFT                                                ? "flight"
                 : g.page == PLAY || (g.page == ROOT_RUN && g.leaf.state == CARVING) ? "play"
                                                                                     : "menu",
                 stats.frame, stats.sim, stats.render, stats.present, stats.rss, stats.tris,
@@ -335,7 +336,7 @@ int main(int argc, char **argv) {
                 stats.horizonTris, stats.townTris, stats.movingTris, stats.horizonBytes,
                 stats.ridgeCuts, stats.surveyMask, stats.cachedRows, stats.rowLoads, stats.rowDrops,
                 stats.waitingRows, stats.rowBytes, stats.rowCpuMs, stats.rowUploadMs,
-                stats.inkSheet, stats.inkBytes, stats.inkPending, stats.inkMs);
+                stats.inkSheet, stats.inkBytes, stats.inkPending, stats.inkMs, stats.renderArea);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }

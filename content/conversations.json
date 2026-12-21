@@ -104,6 +104,17 @@
           "ask": "Who'd drive a cart that wide?",
           "reply": "Granny did, long after the watch left. Six beds going up. Coming down, the people who'd slept in them. She could load a cart, my gran.",
           "again": "Past Heron's Crook she'd hang her boots over the brake. You always knew our cart. Smelled of hot socks."
+        },
+        {
+          "slot": 6,
+          "key": "VICO_PASSENGER",
+          "when": "BED_NOTE",
+          "after": [
+            "FEN_BOOTS"
+          ],
+          "ask": "How did you carry babies in those carts?",
+          "reply": "Here, under the seat. Two little loops. Gran said they kept small feet warm. She could sling a baby in a bit of blanket.",
+          "again": "Every driver knew to lift the seat and check. Even on an empty cart. Especially on an empty cart."
         }
       ]
     },
@@ -149,6 +160,15 @@
           "ask": "Len sent me up the hill.",
           "reply": "That wool! We knitted a sock for the handle of the kettle. People look twice when I take a pink foot off the fire.",
           "again": "Pull it over the spout, they said. We had to peel it off the ceiling."
+        },
+        {
+          "slot": 5,
+          "key": "MARN_PORTION",
+          "when": "MESS_BOWL",
+          "after": [],
+          "ask": "How do you feed forty-three on one pot?",
+          "reply": "My mum's trick. Keep an onion frying. Soon as the smell gets out, in come the neighbors. Half of them will bring a loaf.",
+          "again": "What do you mean, what if they all come empty-handed? That's what the onion's for."
         }
       ]
     },
@@ -206,6 +226,15 @@
           "ask": "Did they always eat cold pie?",
           "reply": "You've got the short ending! Grandad wrote the other one down for me. Take it home. Tuck it in after the bit about the wood.",
           "again": "He used to ask me what the sixth chair was for. I said, 'In case we need to reach a high shelf.' Sensible answer, I thought."
+        },
+        {
+          "slot": 6,
+          "key": "ORRIN_SMALL",
+          "when": "REFUSED_HOUR",
+          "after": [],
+          "ask": "Could a child stop an order from a king?",
+          "reply": "When they say a guest can refuse, I take them at their word. Whisper into the lip of my bell. I'll stand on the other side. Hear me laugh?",
+          "again": "A bell doesn't ask how tall you are. I wish I could say the same for our council."
         }
       ]
     },
@@ -344,6 +373,15 @@
           "ask": "Why burn five suns into a table?",
           "reply": "Marn let me try cooking with my reading glass. It worked. Through the pie and into her best dish. Any windows near those cups?",
           "again": "I still owe Marn a pie dish. If anyone asks, you're studying windows."
+        },
+        {
+          "slot": 5,
+          "key": "UNA_WRIST",
+          "when": "ONE_HAND",
+          "after": [],
+          "ask": "All five wrote the same crooked Y.",
+          "reply": "A quirk of the pen? Let me see you make one. Now do all five. See that wobble when you get tired? I suspect a stamp.",
+          "again": "Five marks might mean five people. A perfect repeat, though? I'd like to see the stamp."
         }
       ]
     },
@@ -470,6 +508,27 @@
           "ask": "Who set that wire in the pass?",
           "reply": "That drum hauled a paper kite over the wall. A lookout could tie a warning to the tail. Whoever went home last forgot to wind it in.",
           "again": "There's a line on the duty card. 'Look for feet before winding.' Little drawing of a goat."
+        },
+        {
+          "slot": 7,
+          "key": "FEN_BOOTS",
+          "when": "BED_NOTE",
+          "after": [],
+          "ask": "The Watch pulled the carts themselves.",
+          "reply": "Leave your shield. Put your back into it. Get those children down the hill. They never taught me that drill when I got this coat.",
+          "again": "Drilled at the barn today. I put the new lot in a cart and pushed it uphill. Tell Len we owe him a wheel."
+        },
+        {
+          "slot": 8,
+          "key": "FEN_ANSWER",
+          "when": "REFUSED_HOUR",
+          "after": [
+            "ORRIN_SMALL",
+            "FEN_BOOTS"
+          ],
+          "ask": "Orrin says a child could be the guest.",
+          "reply": "I put a new question to the recruits. Who gives the order to leave? They named every officer. One little girl said, 'The one in the cart.'",
+          "again": "She's coming back tomorrow. This time I'm going to let her ask the questions."
         }
       ]
     },
@@ -832,6 +891,17 @@
           "ask": "Una thinks a lens burnt the table.",
           "reply": "Five cups? Oh, I'd pay to see that. Imagine taking your tea there and being the only one whose cup was cold.",
           "again": "I can find the shadow with my fingers, eyes shut. Feel the cold. Somebody wanted that one cup left alone."
+        },
+        {
+          "slot": 9,
+          "key": "BESS_DIE",
+          "when": "BROKEN_DIE",
+          "after": [
+            "BESS_GRIND"
+          ],
+          "ask": "I found the die with that bite missing.",
+          "reply": "Good old smith. Run your thumb over this edge. Even with the room full of smoke you could tell whose glass was keeping back the light.",
+          "again": "Tarn loves a good stamp. The next bit he brings home, I'll get him to press it in a lump of dough."
         }
       ]
     },

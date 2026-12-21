@@ -567,3 +567,60 @@ void postRider(const Game *g, const Joint *saddle) {
 void skyRider(const Game *g, const Joint *saddle) {
     modelTraveler(g, (V){0}, 0, saddle);
 }
+
+// Recorded figures share the rig but never run resident AI. Reflections keep
+// the traveler's silhouette. Amber belongs to memories held in the glass.
+void imprint(const Game *g, V at, float angle, int role, float phase, float step, float point) {
+    bool mine = role < 0;
+    const Look look = {mine          ? 1
+                       : role == PIP ? .79f
+                                     : 1.04f,
+                       role == SMITH ? 1.18f : 1, 0x28437b, 0xffffcb, 0x72e7f1};
+    const Pattern *coat = mine ? design(g->p.outfit) : NULL;
+    float t = DT * g->poseTime;
+    Pose p = {.role = role,
+              .breath = sinf(t * 2.76f),
+              .elapsed = t,
+              .tilt = .038f * sinf(t),
+              .stride = step,
+              .speed = step * 1.85f,
+              .phase = phase,
+              .look = .085f * sinf(t * 1.6f),
+              .hand = 1,
+              .talking = point > 0,
+              .gesture = point,
+              .cue = FINGER_POINT};
+    Rig rig;
+    dyes(&rig, &look, 0x347698, coat);
+    if (mine) {
+        pigment(&rig, SUNSTONE, gemTint(g->p.sunMark));
+        pigment(&rig, MOONSTONE, gemTint(g->p.moonMark));
+    }
+    skeleton(&rig, &look, at, angle, p);
+    int start = nv;
+    if (mine) {
+        body(&rig, coat ? &residentsNear : &townField, false, g->p.style != 2, false, g->p.features,
+             &p);
+        drawModel(&rig, coat ? coat->road : &sunMantle);
+        static const Model *const hair[] = {&ribbonKnot,  &windcut,    &hillHood,  &longWave,
+                                            &doublePlait, &cloudCurls, &stormCrest};
+        drawModel(&rig, hair[g->p.style]);
+    } else {
+        body(&rig, &residentsNear, false, true, false, 2, &p);
+        drawModel(&rig, costumes[actorIndex(role)]);
+    }
+    for (int i = start; i < nv; ++i) {
+        Vertex *v = verts + i;
+        int k = (v->r * 2 + v->g * 3 + v->b) / 6;
+        if (mine) {
+            v->r = 18 + k * 5 / 8;
+            v->g = 58 + k * 3 / 4;
+            v->b = 109 + k / 2;
+        } else {
+            v->r = 134 + k * 7 / 15;
+            v->g = 57 + k * 3 / 4;
+            v->b = 32 + k / 3;
+        }
+    }
+    stats.actors++;
+}

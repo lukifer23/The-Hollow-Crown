@@ -122,6 +122,56 @@ You can make this trip on your first morning. All four paths work on foot. On th
 
 ![Bess has a different idea about why the cups are there](shots/coldCup.png)
 
+## The Right to Refuse
+
+**0.67** · Climb to the [Last Watch](#two-roads-to-the-last-watch). Stand close to any of the four brass-ring doors in the court and press **A**. There are no requirements. The very first handprint puts this adventure in your book. Inspecting a clue in the court records the place separately.
+
+![The glass takes a handprint in the great hall](shots/scribePen.png)
+
+* **Y** on the first message offers to follow the Watch if you're already following something else. You can also press **Select → R2**, pick **The Right to Refuse** and press **X**. **Y** on the journal page gives a hint.
+* Tap **R1** (keyboard **R**) inside the Watch for **Afterlight**. One cast costs 12 mana. Hold still on a floor mark and tap once. A gold shadow stays there while you're free to move. If you miss, move and tap again. Your mana comes back. You can play without a staff.
+* Check **Select → A** for the nearest door, your job and your shadow. A crescent on the plan marks your shadow. You have as much time as you want. Leaving the room or loading a save clears the shadow. Finished work stays done.
+
+| A shadow on the left | Find it again on the plan |
+|---|---|
+| ![The empty place by the door is occupied](shots/visitorsPlace.png) | ![View across the hall with the stairs, exit and a small crescent](shots/insideWatch.png) |
+
+**Which way?** From the court the great hall is east, the Writing House north and the Shield Forge south. The scribes have a passage west to **The Twelve Beds**. Look past the table. Who would wear boots that small?
+
+| Under the old dial | A message in one boot |
+|---|---|
+| ![Climbing the hall steps to reach the sun](shots/clockSteps.png) | ![The child who will carry a sleeping brother](shots/guardBoots.png) |
+
+<details>
+<summary>Help with the press and the hammer</summary>
+
+Either order works. Leave a shadow in one ring on the blue carpet in the **Writing House**. Stand in the second. When both screws stop turning, go up to the press and read the page under it. That last **A** matters.
+
+In the **Shield Forge**, look closely at the three circles near the entrance. One sun has a bite out of the edge. Stand there, tap **R1** and walk to the hammer. Press **A**. It's safe to try the wrong one. See the smith step out of the glass?
+
+| A chip out of the edge | The smith's reply |
+|---|---|
+| ![The crescent on the floor of the Shield Forge](shots/splitDie.png) | ![The hammer drops and a note comes to light](shots/restShadow.png) |
+
+</details>
+
+<details>
+<summary>The last voice and what to take home</summary>
+
+Hear the order at the top of the steps in the **great hall**. You can do this first if you like. After reading the paper and working the hammer, return to the mat by the west door. Read the rule, leave your shadow there, walk back up the steps and ask the king to count the room again.
+
+| An old rule | A change in the hall |
+|---|---|
+| ![Who can stand on the mat](shots/watchRules.png) | ![The sun turned and a stair came into view](shots/blueOrder.png) |
+
+The whole story is worth 60 XP. The stair marks the limit of this preview. Take the paper to Una, tell Bess about the die and ask Orrin who can refuse. The boots and the bowl give you something to discuss with Fen, Vico and Marn. Try Fen again after hearing what the children did. To ask a question, talk with **A**, then press **R1**.
+
+| A memory under the cart seat | A scribe's test |
+|---|---|
+| ![Vico remembers the loops](shots/vicoBoots.png) | ![Una tries a signature](shots/unapens.png) |
+
+</details>
+
 ## The Shadow Shepherd
 
 If you’d like to work it out yourself, take the cart road east from the charcoal hollow. A little way before the hairpins, listen for a cry and look for a glint of gold. You can help without a weapon, a mount or a glider. Nobody in town has to send you.

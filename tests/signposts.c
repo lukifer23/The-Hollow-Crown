@@ -51,7 +51,8 @@ void reachByGuide(int site) {
     // Use an independent simulation so each route must reach a live greeting.
     bool lamp = site >= SALT_ROOST && site <= LOFT_BEACON;
     bool wing = site >= GILT_KID && site <= HIGH_CALL;
-    assert((actorIndex(site) >= 0 || lamp || wing) && sites[site].area == FIELD);
+    bool court = site >= HALL_DOOR && site <= MESS_DOOR;
+    assert((actorIndex(site) >= 0 || lamp || wing || court) && sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
             .sunhart=MET_AMA|FED_ROWAN|COURIER,.apples=7};
@@ -59,8 +60,17 @@ void reachByGuide(int site) {
     for(int minute=0;minute<24*60;minute+=60) {
         p.clock=minute*MINUTE_TICKS;
         p.riding=count%2;
+        if (court && count % 2)
+            p.watch = WATCH_GLASS;
+        else if (court)
+            p.watch = 0;
         resume(&walk,p);
-        if (wing) {
+        if (court) {
+            for (int i = 0; i < nlandmarks; ++i)
+                if (landmarks[i].site == site)
+                    walk.pin = i + 1;
+            assert(walk.pin);
+        } else if (wing) {
             walk.p.sail = site == LOW_CALL    ? SKY_BITS ^ WING_CALL
                           : site == HIGH_CALL ? SKY_BITS
                           : site == GILT_KID  ? FOUND_REEL
@@ -82,7 +92,18 @@ void reachByGuide(int site) {
         followNeedle(&walk,site,-1);
         assert(nearest(&walk)==site);
         step(&walk,(Cmd){.hit=A,.held=A});
-        if (wing) {
+        if (court) {
+            if (p.watch) {
+                assert(walk.page == PLAY && walk.p.tracked == Q_BELL);
+            } else {
+                assert(walk.page == TALK && walk.dialog == site && offerWatch(&walk));
+                step(&walk, (Cmd){.hit = Y});
+                assert(walk.page == PLAY && walk.p.tracked == Q_SHADOW);
+            }
+            assert(!walk.pin && !walk.p.riding && valid(&walk.p));
+            assert(walk.p.area == GREAT_HALL + (site - HALL_DOOR) &&
+                   !solid(walk.p.area, walk.p.x, walk.p.z, .32f));
+        } else if (wing) {
             assert(walk.page == WIND_TALE && walk.inspected == site && valid(&walk.p));
         } else if (lamp && site > SALT_ROOST) {
             assert(walk.page == PLAY && walk.tern.call);
@@ -231,6 +252,8 @@ void walkingChecks(void) {
         p.area = sites[id].area;
         if (id == LOW_CALL || id == HIGH_CALL)
             p.sail = SKY_BITS;
+        if (id >= HALL_DOOR && id <= MESS_DOOR)
+            p.watch = WATCH_GLASS;
         Point arrivalPoint =
             p.area == FIELD ? (Point){0, -27} : arrival(gateAt(roadTo(p.area, FIELD)->site));
         p.x = arrivalPoint.x;

@@ -21,7 +21,22 @@ void lockPanel(Game *g) {
     const Save *p = &g->p;
     if (!g->opt.guide || p->area == VAULT)
         return;
-    if (p->area == LEDGER) {
+    if (inCitadel(p->area)) {
+        int held = shadowSeat(g);
+        int touch = footSeal(p->area, p->x, p->z);
+        const char *help = held ? "Shadow holding" : "R1   Afterlight";
+        if (p->area == SCRIPTORIUM && (p->watch & PRESS_OPEN))
+            help = "Press open";
+        else if (p->area == SHIELD_FORGE && (p->watch & MOULD_FREE))
+            help = "Die loose";
+        else if (p->area == GREAT_HALL && (p->watch & ORDER_STAYED))
+            help = "Order stopped";
+        else if (touch && touch != held)
+            help = "R1   Leave shadow";
+        rect(380, 54, 247, 38, INK, 224);
+        icon(393, 60, 25, held ? I_CHECK : I_MOON, held ? TEAL : GOLD);
+        label(427, 61, 0, CREAM, "%s", help);
+    } else if (p->area == LEDGER) {
         rect(322, 54, 305, 38, INK, 228);
         label(340, 61, 0, GOLD, "Iron  %d", weight(p, 0));
         label(445, 61, 0, TEAL, "Glass  %d", weight(p, 1));
@@ -108,6 +123,42 @@ void underMap(Game *g) {
     label(46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
+    case GREAT_HALL:
+        rect(mx(1.6f), my(12.5f), 31, 265, 0x6d5361, 255);
+        for (int j = -1; j <= 1; j += 2)
+            rect(mx(-2), my(j * 5.88f) - 30, 36, 60, 0x906045, 255);
+        source(WEST_MAT, I_PEOPLE, CREAM);
+        source(SUN_DAIS, I_SUN, GOLD);
+        source(HALL_NORTH, I_BOOK, TEAL);
+        line = "Stairs north to the scribes. Guest mat by the west doors. Royal seal on the east "
+               "dais.";
+        break;
+    case SCRIPTORIUM:
+        source(INK_EAST, I_SUN, GOLD);
+        source(INK_WEST, I_TEA, CREAM);
+        source(WAX_PLATE, I_SPARK, TEAL);
+        source(PEN_PLATE, I_SPARK, TEAL);
+        source(STAMP_BLOCK, I_BOOK, GOLD);
+        line = "West to the beds. East to the hall. Two rings unroll the paper under the press.";
+        break;
+    case SHIELD_FORGE:
+        for (int i = STAR_DIE; i <= SUN_DIE; i++) {
+            Point at = sealCenter(i);
+            glyph(mx(at.x), my(at.z),
+                  i == STAR_DIE  ? RUNE_STAR
+                  : i == SUN_DIE ? RUNE_SUN
+                                 : RUNE_MOON,
+                  GOLD);
+        }
+        source(TRIP_HAMMER, I_HAMMER, CREAM);
+        line = "Set a shadow on a die. Pull the handle by the furnace to strike it.";
+        break;
+    case WATCH_MESS:
+        source(MESS_EAST, I_BOOK, TEAL);
+        source(TINY_BOOTS, I_HOME, CREAM);
+        source(LAST_BOWL, I_TEA, GOLD);
+        line = "Six double bunks. One pot of soup. The little door goes east to the Writing House.";
+        break;
     case SCHOOLROOM:
         for (int j=0;j<2;j++)
             for(int k=-1;k<=1;k+=2)
@@ -215,7 +266,17 @@ void underMap(Game *g) {
         line = "Three stones wind the clock. The nest lies beyond the keeper.";
         break;
     }
-    rect(179, 227 + d, 28, 10, TEAL, 255);
+    if (p->area == GREAT_HALL)
+        rect(189 - w, 218, 10, 28, TEAL, 255);
+    else if (p->area == SHIELD_FORGE)
+        rect(179, 227 - d, 28, 10, TEAL, 255);
+    else
+        rect(179, 227 + d, 28, 10, TEAL, 255);
+    if (inCitadel(p->area) && g->shade.set) {
+        int sx = mx(g->shade.foot.x), sy = my(g->shade.foot.z);
+        rect(sx - 8, sy - 8, 16, 16, INK, 255);
+        icon(sx - 9, sy - 9, 18, I_MOON, TEAL);
+    }
     mapTrail(g,mx,my,false);
     int x = mx(p->x), y = my(p->z);
     for (int i = 0; i < 16; i++)
@@ -226,13 +287,21 @@ void underMap(Game *g) {
     paragraph(goal(g)->goal, left, 77, 588 - left, TEAL);
     paragraph(line, left, 143, 588 - left, CREAM);
     label(left, 290, 0, MUTED, "White   You");
-    label(left, 322, 0, TEAL, "South door");
+    label(left, 322, 0, TEAL, "%s",
+          p->area == GREAT_HALL     ? "West door"
+          : p->area == SHIELD_FORGE ? "North door"
+                                    : "South door");
     label(left, 351, 0, CREAM, "%s",
-          p->area == SCHOOLROOM ? "To Willowwood"
-          : p->area == PUMP_HALL ? "To the split wheel"
-          : inWorks(p->area) ? "To Pump Gallery"
-          : p->area == LEDGER                     ? "Back to Bellwater"
+          inCitadel(p->area)                    ? "To the court"
+          : p->area == SCHOOLROOM               ? "To Willowwood"
+          : p->area == PUMP_HALL                ? "To the split wheel"
+          : inWorks(p->area)                    ? "To Pump Gallery"
+          : p->area == LEDGER                   ? "Back to Bellwater"
           : p->area == VAULT || p->area == HUSH ? "Up to Hearthvale"
                                                 : "Back to the well");
+    if (inCitadel(p->area) && g->shade.set) {
+        icon(left, 384, 20, I_MOON, TEAL);
+        label(left + 28, 381, 0, TEAL, "Your shadow");
+    }
     label(-320, 418, 0, CREAM, "A   Return to play              B   Journal");
 }

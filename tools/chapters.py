@@ -1,4 +1,4 @@
-"""Twelve story prints and three drawings to find on the road. RGB, native size."""
+"""Fifteen story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -588,18 +588,145 @@ def potters_cut(a):
     a.line(WINE,2,(78,145),(84,148),(90,145))
 
 
+def shell_house(a):
+    a.stars()
+    a.disc(124, 51, 20, MILK)
+    a.disc(114, 47, 17, INDIGO)
+    a.waves(112, PINE)
+    # The cabin of the wreck and the pottery lamp hanging on the mast.
+    a.poly(INK, (114, 100),(134, 103),(153, 88),(147, 108),(132, 117),(105, 117))
+    a.line(INK, 3, (127, 113), (119, 46), (136, 56))
+    a.line(GILT, 1, (119, 45),(133, 52),(133, 78))
+    a.poly(POP,(128,66),(137,66),(140,81),(126,81))
+    a.flare(133, 74, MILK, 7)
+    for x,y in ((36,46),(33,54),(26,50),(123,134),(137,142)):
+        a.disc(x,y,2,None,MINT)
+    # A sea-green teapot with gold seams. The new tenant has deemed it sound.
+    a.disc(113,100,22,None,GILT,7)
+    a.disc(113,100,20,None,SEA,4)
+    a.poly(GILT,(49,86),(25,68),(12,68),(25,103),(55,117))
+    a.poly(SEA,(46,90),(24,72),(18,72),(28,100),(50,109))
+    a.disc(79,101,44,GILT)
+    a.disc(79,101,40,SEA)
+    a.poly(PINE,(43,91),(55,121),(87,129),(113,122),(83,141),(49,128))
+    for j in (0, 9):
+        a.line(GILT,1.6,(43,100+j),(60,105+j),(91,105+j),(117,100+j))
+    a.line(MILK,3,(51,87),(57,78),(65,76))
+    a.poly(INDIGO,(39,59),(79,46),(115,59),(107,68),(51,68))
+    a.poly(MINT,(46,58),(79,48),(109,58))
+    a.line(GILT,4,(40,61),(113,61))
+    a.disc(79,44,6,POP,GILT,2)
+    for s in (-1,1):
+        for j in range(3):
+            x,y = 78+s*(33+12*j),135+j*7
+            a.line(INK,7,(78+s*17,148),(x,y),(x+s*7,164))
+            a.line(POP,3,(78+s*17,148),(x,y),(x+s*7,164))
+        x=78+s*20
+        a.line(RUST,7,(x,144),(x+s*9,122))
+        a.disc(x+s*9,122,9,GILT)
+        a.disc(x+s*9,122,6,INK)
+        a.disc(x+s*8-2,119,2.1,MILK)
+    a.poly(RUST,(41,146),(65,131),(94,131),(114,143),(97,158),(61,158))
+    a.poly(POP,(41,146),(65,131),(94,131),(114,143),(85,150),(62,149))
+    a.line(WINE,2,(71,142),(77,145),(85,142))
+    a.flare(30,120,MINT,5)
+
+
+def shepherd(a):
+    a.halo(87, 77, 41)
+    a.ridge(135, PINE, SEA)
+    a.ridge(164, INDIGO, WINE)
+    for x,y,h in ((17,160,54),(26,172,43),(144,175,62),(136,161,36)):
+        a.fir(x,y,h,INK)
+    # Long pennants curl around the kid. A narrow pocket of sky separates
+    # the throat from the folded far wing.
+    a.poly(WINE,(98,74),(128,41),(153,46),(135,52),(139,70),(115,96))
+    a.poly(POP,(100,77),(126,46),(143,46),(128,54),(113,82))
+    a.line(INK,12,(89,95),(59,107),(24,101),(29,125),(65,133))
+    a.line(RUST,8,(89,94),(59,106),(24,101),(29,125),(63,133))
+    a.line(GILT,2,(78,100),(51,109),(25,102),(31,122),(63,133))
+    a.poly(GILT,(47,128),(62,128),(75,135),(59,138))
+    a.poly(INDIGO,(56,103),(74,75),(100,71),(115,52),(121,67),(136,78),(125,91),
+           (111,87),(97,107),(71,113))
+    a.poly(POP,(56,102),(77,71),(108,68),(113,61),(119,72),(136,79),(122,86),
+           (109,82),(94,96),(74,109))
+    a.poly(GILT,(93,80),(104,53),(119,49),(114,66),(97,93))
+    a.poly(INK,(75,83),(46,43),(15,36),(28,60),(19,71),(32,76),(30,90),
+           (52,83),(72,98),(89,91))
+    a.poly(RUST,(83,86),(45,46),(21,40),(36,58),(25,70),(42,69),(35,85),
+           (54,79),(71,93))
+    a.line(GILT,3,(22,42),(45,46),(82,85))
+    for tip in ((26,69),(37,84),(30,56),(58,81)):
+        a.line(HONEY,2,(50,53),tip)
+    a.poly(GILT,(97,77),(117,63),(131,76),(137,77),(131,83),(117,80))
+    a.poly(MILK,(98,94),(116,83),(132,84),(124,89),(113,87))
+    a.disc(119,73,3,INK)
+    a.disc(119,72,1,MILK)
+    # One small ibex on the shelf.
+    a.poly(INK,(36,171),(65,155),(104,154),(127,165),(146,183),(28,183))
+    for x in (75,80,91,96):
+        a.line(MILK,3,(x,144),(x-3,157))
+    a.poly(MILK,(71,139),(69,132),(78,136),(92,136),(99,123),(106,129),
+           (100,135),(96,147),(74,147))
+    a.line(GILT,3,(101,126),(97,117),(87,116),(85,122))
+    a.poly(MILK,(96,123),(102,121),(111,128),(102,132))
+    a.disc(102,126,1.3,INK)
+    a.line(GILT,1,(63,156),(108,156))
+
+
+def refusal(a):
+    # Five reflections, one light. Match the missing piece on the right of
+    # the upper-right die in the hall, including its neighboring brass studs.
+    for x in (28,52,116,140):
+        a.poly(PINE,(x-9,129),(x-9,62),(x,38),(x+9,62),(x+9,129))
+        a.poly(MINT,(x-6,126),(x-6,62),(x,46),(x+6,62),(x+6,126))
+        a.line(SEA,2,(x,50),(x,121))
+    a.disc(84,65,48,INDIGO,GILT,4)
+    for i in range(24):
+        t=i*pi/12
+        a.poly(GILT,polar(84,65,46,t-.068),polar(84,65,54,t),polar(84,65,46,t+.068))
+    a.disc(84,65,39,INK,HONEY,2)
+    for i,(x,y) in enumerate(ring(84,65,24,5)):
+        a.disc(x,y,11,GILT)
+        a.disc(x,y,8,MILK)
+        if i==1:
+            a.disc(x-7,y-2,7,INK)
+    a.flare(84,65,GILT,7)
+    a.poly(INK,(0,125),(168,125),(168,192),(0,192))
+    a.poly(WINE,(69,125),(99,125),(155,183),(12,183))
+    for s in (-1,1):
+        for i in range(3):
+            x,y=84+s*(24+i*14),125+i*13
+            a.poly(INDIGO,(x,y),(x+s*23,y),(x+s*26,y-22),(x+s*18,y-17),(x,y-16))
+            a.line(HONEY,2,(x,y),(x+s*23,y),(x+s*26,y-22),(x+s*18,y-17),(x,y-16))
+            a.line(GILT,1,(x,y),(x,y+11))
+        a.line(HONEY,2,(84+s*13,127),(84+s*53,176))
+    # Child by the public door raising one hand, reflection between the benches.
+    a.disc(82,128,9,GILT)
+    a.poly(HONEY,(72,129),(78,117),(88,121),(91,129),(84,133),(75,133))
+    a.poly(MILK,(76,135),(89,135),(101,156),(63,156))
+    a.line(MILK,5,(88,140),(98,132),(99,117))
+    a.disc(99,115,4,MILK)
+    for x in (77,86):
+        a.line(GILT,4,(x,153),(x,162))
+    a.poly(PINE,(76,163),(88,163),(105,182),(52,182))
+    a.line(MINT,2,(72,165),(57,179),(40,169))
+    a.flare(99,108,MILK,6)
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
              (rime, INDIGO, POP), (grove, INDIGO, SEA), (fox, WINE, HONEY),
              (meal, INDIGO, POP), (post, PINE, SEA), (tern, INDIGO, SEA),
+             (shell_house, INDIGO, SEA), (shepherd, WINE, POP), (refusal, INK, SEA),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==15
-    art = Image.new("RGB", (W*3, H*5))
+    assert len(pages)==18
+    art = Image.new("RGB", (W*6, H*3))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i, top, bottom)
+        page = Print(i if i<12 else i+3 if i<15 else i-3, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%3*W, i//3*H))
+        art.paste(page.finish(), (i%6*W, i//6*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

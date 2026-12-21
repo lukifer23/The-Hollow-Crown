@@ -117,6 +117,12 @@ const Landmark landmarks[] = {
     {128, NIGHT_WELL, "Sky well", "Climb the eastern hill to drink a little rain."},
     {256, FOX_PERCH, "Fox's letterbox",
      "Look for two red ears. The roots carry letters across the years."},
+    {0, HALL_DOOR, "Great hall",
+     "The tallest door in the court faces west. Bring your own shadow."},
+    {0, INK_DOOR, "Writing House", "The scribes lived by the north wall, just west of the hall."},
+    {0, SHIELD_DOOR, "Shield Forge", "Look for the color of hot iron south of the courtyard."},
+    {0, MESS_DOOR, "The Twelve Beds",
+     "Guards slept in the mess. It's the first door north of the big gate."},
     {0, LOW_CALL, "The low perch",
      "Whistle by the gold quills. Ride the sailback to the Last Watch."},
     {0, HIGH_CALL, "The high perch",
@@ -137,8 +143,12 @@ bool visibleMark(const Save *p, int id) {
         return false;
     // A single whistle reveals both ends. The 16-bit village survey
     // stays intact, with no parallel flags to get out of step on load.
-    if (!landmarks[id].flag)
+    if (!landmarks[id].flag) {
+        int who = landmarks[id].site;
+        if (who >= HALL_DOOR && who <= MESS_DOOR)
+            return (p->watch & WATCH_GLASS) != 0;
         return (p->sail & WING_CALL) != 0;
+    }
     switch (area) {
 #define KNOWN(place, image, size, flags)                                                           \
     case place:                                                                                    \

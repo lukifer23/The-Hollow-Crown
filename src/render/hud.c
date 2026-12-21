@@ -614,7 +614,9 @@ void hud(Game *g) {
             label(43, 444, 0, TEAL, "X   Quest list");
         } else if (memoryIndex(g->dialog) >= 0)
             label(43, 444, 0, TEAL, "X   Stories");
-        if (g->dialog == WICK && p.secondFire)
+        if (offerWatch(g))
+            label(212, 444, 0, TEAL, "Y  Follow the Watch         A  OK");
+        else if (g->dialog == WICK && p.secondFire)
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
         else if (g->dialog == HEALER && p.hillside)
             label(286,444,0,TEAL,"Y   Tor's window     A   OK");

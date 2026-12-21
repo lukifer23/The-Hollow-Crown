@@ -22,6 +22,7 @@ typedef struct {
     int cachedRows, rowLoads, rowDrops, waitingRows, rowBytes;
     float rowCpuMs, rowUploadMs;
     int inkSheet, inkBytes, inkPending;
+    int renderArea;
     float inkMs;
 } Stats;
 extern Stats stats;
@@ -155,6 +156,9 @@ bool blocksView(const Game *g, V top, float halfWidth);
 // Scratch arrays have space for n elements each. Zero requests unindexed submission.
 int packRoom(const Vertex *input, int n, Vertex *out, uint16_t *order);
 void room(int area);
+void imprint(const Game *g, V at, float angle, int role, float phase, float step, float point);
+void glassRoom(const Game *g);
+bool glassView(const Game *g);
 void shelter(int area);
 void serveBreakfast(const Game *g);
 void brassGift(V position, float size, int stamp);

@@ -16,9 +16,12 @@ enum Plate {
     FIRST_MEAL,
     THE_LOAD,
     WAYLIGHT,
+    SHELL_HOUSE,
+    GOLDEN_CROOK,
+    GUEST_SEAT,
     PLATES
 };
-_Static_assert(PLATES == 12, "The printer lays out four rows of three plates");
+_Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
 
 static unsigned witnessed(const Save *p) {
     unsigned pages = 1u << SUNRISE;
@@ -44,6 +47,12 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << THE_LOAD;
     if (p->lamps)
         pages |= 1u << WAYLIGHT;
+    if (potKnown(p))
+        pages |= 1u << SHELL_HOUSE;
+    if (sailKnown(p))
+        pages |= 1u << GOLDEN_CROOK;
+    if (p->watch)
+        pages |= 1u << GUEST_SEAT;
     return pages;
 }
 
@@ -339,10 +348,59 @@ static StoryCard coast(const Save *p) {
     return page;
 }
 
+static StoryCard shellHouse(const Save *p) {
+    return (StoryCard){SHELL_HOUSE, Q_POTS, "China on the move", chapter(p, Q_POTS)->story,
+                       (p->borrowers & HULL_LIT) ? "Where could I put that lamp at home?"
+                       : (p->borrowers & POT_TAPPED)
+                           ? "How many homes could I make with just one pot?"
+                           : "Why leave a hole at the bottom of a teapot?"};
+}
+
+static StoryCard shepherd(const Save *p) {
+    return (StoryCard){GOLDEN_CROOK, Q_WINGS, "The dragon's herd", herdChapter(p)->story,
+                       (p->room.read & NINTH_TALE) ? "Would Len tell that story the same way?"
+                       : hasLenToy(p)              ? "What else can a wooden sailback do at home?"
+                       : (p->sail & WING_CALL)     ? "Has Len ever heard that call?"
+                       : (p->sail & CUT_LOOSE)
+                           ? "Could there be more than one little one?"
+                           : "What could make a dragon circle one patch of grass?"};
+}
+static StoryCard lastWatch(const Save *p) {
+    unsigned w = p->watch;
+    StoryCard card = {GUEST_SEAT, Q_SHADOW, "The place by the door",
+                      "Old glass at the Watch keeps a copy of my shadow. If I leave it on a ring I "
+                      "can be in two places at once.",
+                      "Who else has the glass kept safe?"};
+    if (w & SAW_DAIS) {
+        card.memory =
+            "The king needs light. His voice is still asking for an hour. He says all five agreed.";
+        card.question = "How long can a voice last in a piece of glass?";
+    }
+    if (w & MOULD_FREE) {
+        card.memory = "A smith cut a bite out of a seal so the king couldn't copy it. Even a cup "
+                      "could tell you which stamp was real.";
+        card.question = "Did the smith leave anything in the Writing House?";
+    }
+    if (w & FIVE_STAMPS) {
+        card.memory = "Along the bottom of an order, five identical signatures. The same little "
+                      "hook on every Y. The throne let one hand speak for all.";
+        card.question = w & MOULD_FREE ? "Would the king count a voice without a seal?"
+                                       : "Is there a mark the king couldn't copy?";
+    }
+    if (w & ORDER_STAYED) {
+        card.memory = "One small voice by the door stopped the king's order. The Watch kept a "
+                      "place for a guest. Under the sun a stair opened.";
+        card.question = w & TWELVE_BEDS
+                            ? "The Watch pulled the carts. Did the children get down safely?"
+                            : "Where did the Watch go? Was anybody left behind?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
-    static StoryCard (*const compose[])(const Save *) = {sunrise, chimes, towpath, millRecord,
-                                                         pupils,  band,   flight,  doors,
-                                                         post,    meal,   letter,  coast};
+    static StoryCard (*const compose[])(const Save *) = {
+        sunrise, chimes, towpath, millRecord, pupils,     band,     flight,   doors,
+        post,    meal,   letter,  coast,      shellHouse, shepherd, lastWatch};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

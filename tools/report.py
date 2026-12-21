@@ -66,7 +66,7 @@ for path in sys.argv[1:]:
                 costs=sorted(float(r[key]) for r in loads)
                 print(key, "median/p95/p99/worst",round(statistics.median(costs),4),
                       *(costs[math.ceil(len(costs)*p)-1] for p in (.95,.99,1)))
-    for phase in ('first','transition','menu','play'):
+    for phase in ('first','transition','menu','flight','play'):
         rows=[r for r in data if r['phase']==phase]
         if not rows: continue
         times=sorted(float(r['ms']) for r in rows)

@@ -81,15 +81,20 @@ static void perchMap(void) {
     approach(-4, 3.36f, "callAgain");
     go(301, -66);
 }
+void rideFromHome(void) {
+    assert(g.p.area == HOME);
+    go(0, -1);
+    go(0, -3);
+    use(LEAVE);
+    go(9, -16);
+    go(0, -16);
+    go(0, -27);
+    callRowan();
+}
+
 void shepherdWalk(bool returning) {
     if (returning) {
-        go(0, -1);
-        go(0, -3);
-        use(LEAVE);
-        go(9, -16);
-        go(0, -16);
-        go(0, -27);
-        callRowan();
+        rideFromHome();
     } else {
         init(&g);
         pauseSteps(42);
@@ -181,11 +186,13 @@ void shepherdWalk(bool returning) {
         assert(g.page == PLAY && !g.p.riding && g.p.x > 390);
         press(SELECT);
         press(SHOT);
-        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !loosePage(&g.p));
+        assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SHADOW && loosePage(&g.p));
         mark("allTwentySix");
         press(B);
         press(X);
-        assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+        assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "Laurel Stair"));
+        mark("oneLooseSeal");
+        press(B);
     } else {
         watchFlight(30, "nestUp");
         watchFlight(122, "liftOff");

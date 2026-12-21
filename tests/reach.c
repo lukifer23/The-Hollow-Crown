@@ -126,6 +126,8 @@ void reachChecks(void) {
     flood(HUSH, -10);
     flood(RILL, -10);
     flood(ARCHIVE, -10);
+    for (int a = GREAT_HALL; a <= WATCH_MESS; a++)
+        flood(a, 0);
     for (int a = PUMP_HALL; a <= FLOODGATE; ++a)
         flood(a, -11);
     assert(solid(VAULT, 0, 11, .32f) && solid(VAULT, 4, -3, .32f) && solid(HOME, -3, 2, .32f));

@@ -41,7 +41,7 @@ static int riverShelf(const Save *p) {
 }
 int journalCount(const Save *p) {
     return riverShelf(p) + schoolKnown(p) + garlandKnown(p) + flockKnown(p) + tableKnown(p) +
-           (p->line != 0) + (p->lamps != 0) + potKnown(p) + sailKnown(p);
+           (p->line != 0) + (p->lamps != 0) + potKnown(p) + sailKnown(p) + !!p->watch;
 }
 int journalId(const Save *p,int row) {
     int n = riverShelf(p);
@@ -78,7 +78,12 @@ int journalId(const Save *p,int row) {
             return Q_POTS;
         ++n;
     }
-    return row == n && sailKnown(p) ? Q_WINGS : -1;
+    if (sailKnown(p)) {
+        if (row == n)
+            return Q_WINGS;
+        ++n;
+    }
+    return row == n && p->watch ? Q_SHADOW : -1;
 }
 int journalRow(const Save *p,int id) {
     int n = riverShelf(p);
@@ -111,6 +116,9 @@ const char *loosePage(const Save *p) {
             if (!sailKnown(p))
                 return "The corner of a map. 'East past the charcoal hollow. Three toes, big as my "
                        "boot. I heard a kid bleating in the birches.'";
+            if (!p->watch)
+                return "The edge of a seal. 'The Watch still keeps a place by the door.' Try the "
+                       "hall at the top of the Laurel Stair.";
             return NULL;
         }
         if (schoolKnown(p))

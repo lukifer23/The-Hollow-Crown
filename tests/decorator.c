@@ -15,7 +15,7 @@ static void task(int id) {
     seek(id, NULL);
     use(id);
 }
-static void askFriend(int who, const char *topic, const char *answer, const char *image) {
+void askFriend(int who, const char *topic, const char *answer, const char *image) {
     visitReader(who, NULL);
     press(L | A);
     press(R);

@@ -119,6 +119,18 @@ static void soundChecks(void) {
     assert(listenTo(&g).theme == M_WICK);
     g.page = PLAY;
     g.p.x = 0;
+    Game hall = g;
+    hall.p.area = GREAT_HALL;
+    hall.p.x = 6;
+    hall.p.z = 0;
+    Soundscape seal = listenTo(&hall);
+    assert(seal.theme == M_WATCH && seal.mill > .15f);
+    hall.p.watch = WATCH_RECORDS;
+    assert(!listenTo(&hall).mill);
+    hall.p.area = SHIELD_FORGE;
+    hall.p.x = 0;
+    hall.p.z = -3;
+    assert(listenTo(&hall).fire > .6f && listenTo(&hall).theme == M_WATCH);
     g.p.z = 28;
     g.p.area = KITE_SEA;
     Soundscape hover = listenTo(&g);

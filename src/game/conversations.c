@@ -35,7 +35,12 @@ enum {
     WATCH_SUN,
     SEEN_MOLT,
     KNOWS_CALL,
-    READ_NINTH
+    READ_NINTH,
+    BED_NOTE,
+    MESS_BOWL,
+    ONE_HAND,
+    BROKEN_DIE,
+    REFUSED_HOUR
 };
 typedef struct {
     int key, evidence, required[2];
@@ -113,8 +118,18 @@ static bool available(const Save *p, const Topic *t) {
         return seenPlace(p, OX_TOKEN);
     case SAW_CUPS:
         return seenPlace(p, HOUR_TABLE);
+    case BED_NOTE:
+        return p->watch & TWELVE_BEDS;
+    case MESS_BOWL:
+        return p->watch & SPARE_PLATE;
+    case ONE_HAND:
+        return p->watch & FIVE_STAMPS;
+    case BROKEN_DIE:
+        return p->watch & MOULD_FREE;
+    case REFUSED_HOUR:
+        return p->watch & ORDER_STAYED;
     case WATCH_SUN:
-        return seenPlace(p, HOUR_TABLE) || seenPlace(p, FAR_LENS);
+        return seenPlace(p, HOUR_TABLE) || seenPlace(p, FAR_LENS) || (p->watch & MOULD_FREE);
     case SAW_SLEDGE:
         return seenPlace(p, BELL_RUNNER);
     case RIVER_GANNET:

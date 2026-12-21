@@ -125,6 +125,14 @@ Soundscape listenTo(const Game *g) {
         s.birds = .19f * nearSound(p, 0, 6, 11);
         s.room = .28f;
         if (g->page == ROSE_WINDOW) s.music *= .36f;
+    } else if (inCitadel(a)) {
+        s.theme = M_WATCH;
+        s.room = .52f;
+        s.fire = a == WATCH_MESS ? .52f : a == SHIELD_FORGE ? .82f * nearSound(p, 0, -4, 12) : 0;
+        s.wind = a == GREAT_HALL ? .48f : .12f;
+        s.mill = a == GREAT_HALL && !(p->watch & ORDER_STAYED) ? .32f * nearSound(p, 7.8f, 0, 12)
+                 : a == SCRIPTORIUM                            ? .16f
+                                                               : 0;
     } else if (places[a].underground) {
         s.theme = a == LEDGER ? M_CLOCK : M_HUSH;
         s.room = .47f;

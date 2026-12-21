@@ -69,6 +69,10 @@ int main(int argc, char **argv) {
     g.p.room.item[BEE_CANDLE] = WEST_GLASS;
     g.p.room.item[READING_CHAIR] = BAY_LAST;
     g.p.room.read = SIX_CHAIRS;
+    g.p.watch = WATCH_GLASS | PRESS_OPEN;
+    g.p.area = SCRIPTORIUM;
+    g.p.x = g.p.z = 0;
+    g.p.tracked = Q_SHADOW;
     assert(valid(&g.p));
     Save disk;
     for (int i = FULL; i <= DENIED; i++) {
@@ -79,10 +83,13 @@ int main(int argc, char **argv) {
         assert(!g.storyTimer && !(g.finishedStories & (1u << Q_LAMP)));
         failure = OK;
         assert(storage(".") && load(0, &disk) == 1 && disk.gold == 15 && !metBefore(&disk,PIP));
+        assert(!disk.watch && disk.area == FIELD);
         assert(!disk.room.read && !disk.room.item[BEE_CANDLE] && !disk.room.item[READING_CHAIR]);
     }
     assert(writeSave(0, &g.p));
     assert(load(0, &disk) == 1 && disk.gold == 20 && metBefore(&disk,PIP));
+    assert(disk.watch == (WATCH_GLASS | PRESS_OPEN) && disk.area == SCRIPTORIUM &&
+           disk.tracked == Q_SHADOW);
     assert(disk.room.read == SIX_CHAIRS && disk.room.item[BEE_CANDLE] == WEST_GLASS &&
            disk.room.item[READING_CHAIR] == BAY_LAST);
     // Newer schema in one bank prevents writing even over a good peer.
@@ -97,11 +104,14 @@ int main(int argc, char **argv) {
     assert(writeSave(0, &disk) && !access("dawn-0-1.save.bad0", F_OK));
     for (int slot = 1; slot <= 2; slot++) {
         g.p.gold = slot;
+        if (slot == 2)
+            g.p.watch = WATCH_RECORDS;
         assert(writeSave(slot, &g.p));
     }
     assert(load(0, &disk) == 1 && disk.gold == 15);
     for (int slot = 1; slot <= 2; slot++)
-        assert(load(slot, &disk) == 1 && disk.gold == slot && metBefore(&disk,PIP));
+        assert(load(slot, &disk) == 1 && disk.gold == slot && metBefore(&disk, PIP) &&
+               disk.watch == (slot == 1 ? (WATCH_GLASS | PRESS_OPEN) : WATCH_RECORDS));
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");
 }

@@ -23,7 +23,8 @@ const char *questTitle(int i) {
         [Q_WINDOW] = "The Eighth Window",        [Q_GARLAND] = "The Twelfth Ring",
         [Q_SHEEP] = "A Hill of Pink Sheep",      [Q_TABLE] = "A Place at the Table",
         [Q_CABLE] = "When the Wire Sang",        [Q_TERN] = "A Light to Follow",
-        [Q_POTS] = "A House with Legs",          [Q_WINGS] = "The Shadow Shepherd"};
+        [Q_POTS] = "A House with Legs",          [Q_WINGS] = "The Shadow Shepherd",
+        [Q_SHADOW] = "The Right to Refuse"};
     return titles[i];
 }
 
@@ -158,6 +159,8 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    if (inCitadel(p->area) || (quest == Q_SHADOW && p->area == FIELD))
+        return hallHint(g, quest);
     if (p->area == SCHOOLROOM || (p->area == FIELD && quest == Q_WINDOW))
         return classHint(p,quest);
     if (inWorks(p->area) || (p->area == FIELD && quest == Q_WORKS))

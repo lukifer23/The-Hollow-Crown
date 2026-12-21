@@ -10,7 +10,8 @@ void checkDirections(const Game *here) {
     int previous = -1;
     for (int i = 0; i < recapCount(p); ++i) {
         StoryCard card = storyCard(p, i);
-        assert(card.plate > previous && card.plate < 12 && journalRow(p, card.quest) >= 0);
+        assert(card.plate > previous && card.plate < STORY_PRINTS &&
+               journalRow(p, card.quest) >= 0);
         assert(*card.title && *card.memory && *card.question);
         assert(*questStep(&view, card.quest)->goal);
         previous = card.plate;
@@ -227,6 +228,8 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
+            if (id == Q_SHADOW)
+                t.p.watch = WATCH_GLASS;
             if (id == Q_WINGS)
                 t.p.sail = HEARD_KID;
             if (id == Q_POTS)

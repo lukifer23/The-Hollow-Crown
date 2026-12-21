@@ -66,13 +66,13 @@ int questIcon(int id);
 const char *questRegion(int id);
 void contentsPanel(const Game *g);
 void recapPanel(const Game *g);
-// The first four rows are memories. The last holds in-world drawings.
+// Journal prints precede the three loose drawings in tools/chapters.py.
 enum {
-    SLEEPING_MAIL = 12,
+    SLEEPING_MAIL = STORY_PRINTS,
     TREE_PATTERN,
     WHEEL_PATTERN,
     PRINT_COUNT,
-    PRINT_COLS = 3,
+    PRINT_COLS = 6,
     PRINT_ROWS = PRINT_COUNT / PRINT_COLS,
     PRINT_W = 168,
     PRINT_H = 192

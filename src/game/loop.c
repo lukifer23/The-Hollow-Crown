@@ -266,6 +266,13 @@ static void menu(Game *g, Cmd c) {
         wayInput(g);
         return;
     }
+    if (g->page == TALK && (h & Y) && !(h & B) && offerWatch(g)) {
+        trackQuest(g, Q_SHADOW);
+        g->page = PLAY;
+        g->save = 1;
+        note(g, questTitle(Q_SHADOW));
+        return;
+    }
     if (g->page == TALK && (h & Y) && !(h & B) && sharedPlace(g) >= 0) {
         readPlace(g, sharedPlace(g));
         return;
@@ -473,6 +480,8 @@ void step(Game *g, Cmd c) {
         --g->wake;
     if ((g->page == TALK || g->page == AIRMAIL) && g->speaking < 600)
         ++g->speaking;
+    if (g->page == TALK && g->dialog == TRIP_HAMMER)
+        hammerStroke(g);
     if (g->page == TALK && g->dialog == NEST) {
         int key;
         if (shellSongAge(g, &key) == 0)
@@ -642,6 +651,8 @@ void step(Game *g, Cmd c) {
         s *= .54f;
     p->yaw = remainderf(p->yaw + c.turn * s, 2 * PI);
     g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1), -.25, .86);
+    if (inCitadel(p->area))
+        castShade(g, &c);
     rideInput(g, &c);
     if ((c.hit & (LEFT | RIGHT)) && p->weapon) {
         int n = weaponCount(p);
@@ -673,6 +684,8 @@ void step(Game *g, Cmd c) {
     chart(g);
     liftPetal(g);
     passGate(g);
+    if (inCitadel(p->area))
+        castShadow(g);
     if (p->area == RILL)
         walkRill(g);
     if (!combat(g, p->riding ? (Cmd){0} : c))

@@ -16,6 +16,12 @@ chords = {
 
 # Each phrase has four bars. Rests leave room for the local soundscape.
 phrases = {
+    # Three descending notes belong to the order. The visitor cuts the
+    # second statement short and sends the last two notes back up the stairs.
+    "decree": ("Dm Bb C Am", "D - a - e - / . . . f - - / c g - a g e / e - - - . ."),
+    "petition": ("Dm Bb Gm Am", "D - a . . . / f - g a - - / . d g a - bb / a - - . . ."),
+    "guest": ("Gm Bb C Dm", ". . d g - a / bb - a f - - / g - c e - a / D - - - . ."),
+    "shadows": ("F Am Gm Dm", "a - c . f - / e - . c - e / g d - bb a g / f - e d - -"),
     # Song of the first bell. The same intervals are played by Pip.
     "bell": ("D G As D", "d - f# D - - / a - D b g - / a - - f# e - / d - - - . ."),
     "dawn": ("D Bm G As", "d - f# D - - / a - f# d - - / g - a b - D / E - - - . ."),
@@ -90,6 +96,7 @@ pieces = [
     ("FLIGHT", 181, "harp", "reed", "soar high thermal _posthorn _soar posthorn high thermal"),
     ("WICK", 136, "harp", "mallet", "wood door _moth fox _wood moth door fox"),
     ("BRANCHES", 243, "lute", "reed", "leaf spin _race homefire leaf race spin homefire"),
+    ("WATCH", 118, "harp", "reed", "decree shadows _decree petition guest _shadows petition guest"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
 ]
 
@@ -107,7 +114,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS")
-    quiet = theme in ("HUSH","NIGHT","WICK")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
@@ -164,6 +171,16 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+3.065,"bass",fifth,2.24,.173)
                 for v in (1.94,3.02,5.02):
                     emit(t+v,"shaker",58 if v>4 else 65,.67,.046)
+            if theme=="WATCH":
+                if measure == 0 and line in (0, 2):
+                    for i, (key, level) in enumerate(((62,.092),(57,.082),(52,.068))):
+                        emit(t + i*2, "bell", key, 3.6, level)
+                if code == "guest" and measure in (0, 3):
+                    emit(t + .09, "dulcimer", top + 12, 5.1, .12)
+                    emit(t + 3.03, "mallet", third + 12, 3.78, .09)
+                if code == "_shadows":
+                    emit(t, "wood", 47, .72, .071)
+                    emit(t + 2.94,"wood",56,.89,.052)
             if theme=="WICK" and not measure%2:
                 emit(t+3.06,"bell",top+12,4.79,.065)
                 emit(t+4.99,"reed",third+12,2.29,.061)

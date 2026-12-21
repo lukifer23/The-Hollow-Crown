@@ -68,6 +68,7 @@ void enter(Game *g, int area, float x, float z) {
     if (!outside(area) || runningCourse(g->p.riding))
         dismount(g);
     g->p.area = area;
+    g->shade = (Afterlight){0};
     if (flagIndex(g) < 0)
         g->pin = 0;
     g->fight = (Fight){.focus = -1};
@@ -130,6 +131,11 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= HALL_DOOR && i <= TINY_BOOTS) {
+        line = watchDoor(g, i);
+        if (!line)
+            return;
+    }
     if (i >= CLASS_EXIT && i <= CLASS_PANTRY) {
         line = classVisit(g,i);
         if (!line) return;

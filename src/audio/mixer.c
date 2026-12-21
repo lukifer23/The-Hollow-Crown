@@ -233,6 +233,21 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_MALLET, note + 7, .103f);
         break;
     }
+    case KING_CALL:
+        cue(m, 1, S_VIOL, 38, 19020, .216f);
+        fx(m, S_BELL, 57, .174f);
+        fx(m, S_MALLET, 64, .152f);
+        break;
+    case GUEST_CALL:
+        fx(m, S_SPIRIT, 65, .177f);
+        fx(m, S_HARP, 69, .179f);
+        fx(m, S_BELL, 74, .194f);
+        break;
+    case GLASS_CALL:
+        fx(m, S_SPIRIT, 74, .181f);
+        fx(m, S_DULCIMER, 81, .129f);
+        fx(m, S_SWING, 62, .088f);
+        break;
     case DIVE_CALL:
         fx(m, S_SWING, 69 + v, .154f);
         fx(m, S_STRING, 74, .138f);

@@ -530,25 +530,27 @@ assert pixels_in(nature["watchman"],(282,442,450,468),teal)>290
 print("PASS three hillside sketches, outdoor Y prompt, Tor's paper owl, lit window and Ivi's return")
 
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
-            "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint")
+            "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
+            "housePrint", "goldenPrint", "guestPrint")
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==504*960*3
-sheet = Image.frombytes("RGB",(504,960),printed)
+assert len(printed)==1008*576*3
+sheet = Image.frombytes("RGB",(1008,576),printed)
 
 def check_clue(im, col):
-    original = sheet.crop((col*168,768,col*168+168,960))
+    x = (3+col)*168
+    original = sheet.crop((x,384,x+168,576))
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
 for i, name in enumerate(chapters):
-    x, y = i%3*168, i//3*192
+    x, y = i%6*168, i//6*192
     plate = sheet.crop((x,y,x+168,y+192))
     delta = ImageChops.difference(plate,case[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
@@ -556,7 +558,7 @@ for i, name in enumerate(chapters):
 assert pixels_in(case["pauseBook"],(379,395,490,425),teal)>180
 assert pixels_in(postmark["mailHome"],(251,443,383,470),teal)<8
 assert pixels_in(case["storyTypes"],(48,397,207,420),amber)>285
-print("PASS all twelve story prints, questions and journal category at native UI resolution")
+print("PASS all fifteen story prints, questions and journal category at native UI resolution")
 ice = lambda r,g,b: b > 170 and b > r*1.4 and g > 146
 leaf = lambda r,g,b: g > 170 and g > 1.25*r and g > b*1.12
 assert pixels_in(case["greenLetter"], (92,170,210,266),
@@ -882,6 +884,39 @@ for k in ("citadel","rideAlong","honey"):
 for u,v in ((117,266),(285,206)):
     assert pixels_in(dragon["perchMap"],(u-14,v-13,u+14,v+14),honey)>18
 assert pixels_in(case["allTwentySix"],(36,315,493,353),amber)>260
+assert pixels_in(case["allTwentySeven"],(36,315,493,353),amber)>260
 assert pixels_in(case["littleWing"],(220,86,403,296),honey)>280
 assert pixels_in(case["wetBoots"],(38,338,586,418),cream)>810
 print("PASS two perches, sailback rescue, view of the gate, Len's gift and 26 stories")
+
+# The same journey at the lowest internal resolution. The press remains
+# readable across the title screen. Its five hooked marks, the hammer stroke
+# and the guest's answer are evidence in the world, outside the UI.
+def check_halls(frames):
+    seen = set()
+    triangles = actors = 0
+    for row in frames:
+        # The title borrows the village even when the last save was indoors.
+        area = int(row["render_area"])
+        if 19 <= area <= 22:
+            seen.add(area)
+            assert not int(row["cell_built"]) and not int(row["upload_bytes"])
+            triangles = max(triangles, int(row["tris"]))
+            actors = max(actors, int(row["actors"]))
+    assert seen == {19,20,21,22} and actors>=2 and 1000<triangles<33000, (seen,actors,triangles)
+    print("PASS 4 Watch interiors, peak actors and submitted triangles",actors,triangles)
+
+halls=capture(("oneHand","repeatStamp","whichDie","smithFalls","smithSays","twoGuests","imperial",
+               "doorway","guestPrint"),width=320, route="build/refusal.txt",
+               index="build/refusal-points.txt",verify=True,metrics=check_halls)
+letters=lambda r,g,b:r<68 and g<72 and b<110
+for mid in (111,216,319,424,529):
+    assert pixels_in(halls["oneHand"],(mid-33,106,mid+33,164),letters)>370,mid
+assert ImageChops.difference(halls["oneHand"],halls["repeatStamp"]).crop((45,99,601,170)).getbbox() is None
+assert pixels_in(halls["twoGuests"],(130,213,170,255),teal)>44
+assert pixels_in(halls["twoGuests"],(334,376,565,406),teal)>281
+assert pixels_in(halls["doorway"],(239,139,401,199),lambda r,g,b:75<r<142 and g<72 and b<98)>1143
+assert pixels_in(halls["imperial"],(191,44,444,210),amber)>4105
+assert pixels_in(halls["smithSays"],(220,175,416,278),teal)>1200
+assert sum(ImageStat.Stat(ImageChops.difference(halls["smithFalls"],halls["smithSays"]).crop((240,0,402,220))).mean)>48
+print("PASS five stamped answers, one hammer stroke, two returning shadows and a small refusal")

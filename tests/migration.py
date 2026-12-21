@@ -292,6 +292,12 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20003, 6), # no Bess
               current[:92] + pack('<II', 0x20004, 2), # no tea guests
               current[:92] + pack('<II', 0x50001, 0x10000), # dawn patch with no story
+              current[:92] + pack('<II', 0x20008, 0),   # empty hall record
+              current[:92] + pack('<II', 0x20008, 129 | 8),  # no hammer or king
+              current[:92] + pack('<II', 0x20008, 7),   # letter under closed press
+              current[:92] + pack('<II', 0x20008, 64),  # no glass
+              current[:92] + pack('<4I', 0x20008, 129, 0x20008, 1),
+              current[:92] + pack('<4I', 65545, 129, 0x20008, 1), # Fen never saw the note
               current[:92] + pack('<II', 0x20007, 0),  # empty record
               current[:92] + pack('<II', 0x20007, 5),  # rescue without the drum
               current[:92] + pack('<II', 0x20007, 11), # whistle before the rescue
@@ -387,6 +393,10 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',111,25),
                       current[:92]+pack('<II',111,26),
                       current[:92]+pack('<II',0x20007,16),
+                      current[:92]+pack('<II',111,27),
+                      current[:92]+pack('<II',0x20008,256),
+                      current[:16]+pack('<I',19)+current[20:92],
+                      current[:16]+pack('<I',23)+current[20:92],
                       current[:92]+pack('<II',0x60012,255),
                       current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
@@ -669,6 +679,17 @@ with TemporaryDirectory() as directory:
     assert signed(seed[:-4]) == seed and unpack_from("<5I", seed) == (0x4e574144, 29, 0, 46, 0)
     bank.write_bytes(seed)
     run(directory, "old_pass")
+    for record in Path(directory).glob("*.save"):
+        data = record.read_bytes()
+        assert signed(data[:-4]) == data and unpack_from("<I", data, 4)[0] == FORMAT
+
+# 4a3be1e left this unarmed traveler on the low perch after the sailback returned.
+with TemporaryDirectory() as directory:
+    bank = Path(directory)/"dawn-0-1.save"
+    seed = bytes.fromhex(Path("tests/fixtures/sail-066.hex").read_text())
+    assert signed(seed[:-4]) == seed and unpack_from("<5I",seed) == (0x4e574144,29,0,19,0)
+    bank.write_bytes(seed)
+    run(directory,"old_sail")
     for record in Path(directory).glob("*.save"):
         data = record.read_bytes()
         assert signed(data[:-4]) == data and unpack_from("<I", data, 4)[0] == FORMAT

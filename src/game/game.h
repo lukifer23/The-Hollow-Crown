@@ -115,6 +115,7 @@ enum {
     Q_TERN = 23,
     Q_POTS = 24,
     Q_WINGS = 25,
+    Q_SHADOW = 26,
     QUEST_COUNT
 };
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
@@ -159,7 +160,10 @@ enum {
     IBEX_CALL,
     KETTLE_CALL,
     SHEPHERD_CALL,
-    SAILBACK_CALL
+    SAILBACK_CALL,
+    KING_CALL,
+    GUEST_CALL,
+    GLASS_CALL
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -182,11 +186,15 @@ enum {
     PAPER_LOCK = 16,
     FLOODGATE = 17,
     SCHOOLROOM = 18,
+    GREAT_HALL = 19,
+    SCRIPTORIUM = 20,
+    SHIELD_FORGE = 21,
+    WATCH_MESS = 22,
     AREAS
 };
 typedef struct {
     const char *name;
-    int width, depth;
+    float width, depth;
     bool underground;
 } Place;
 extern const Place places[AREAS];
@@ -338,6 +346,26 @@ enum {
     ROPE_DRUM,
     LOW_CALL,
     HIGH_CALL,
+    HALL_DOOR,
+    INK_DOOR,
+    SHIELD_DOOR,
+    MESS_DOOR,
+    HALL_OUT,
+    INK_OUT,
+    SHIELD_OUT,
+    MESS_OUT,
+    HALL_NORTH,
+    INK_EAST,
+    INK_WEST,
+    MESS_EAST,
+    WEST_MAT,
+    SUN_DAIS,
+    WAX_PLATE,
+    PEN_PLATE,
+    STAMP_BLOCK,
+    TRIP_HAMMER,
+    LAST_BOWL,
+    TINY_BOOTS,
     SITES
 };
 typedef struct {
@@ -428,6 +456,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "tern.h"
 #include "pottery.h"
 #include "sailback.h"
+#include "afterlight.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -575,6 +604,7 @@ typedef struct {
     Procession hart;
     Flock flock;
     HighWind wind;
+    Afterlight shade;
     Cable line;
     unsigned finishedStories;
     int lastStory, storyTimer;
@@ -635,6 +665,15 @@ void readPlace(Game *g,int id);
 void openCable(Game *g);
 void tendTern(Game *g, bool reset);
 void sailSite(Game *g, int id);
+bool offerWatch(const Game *g);
+const char *watchDoor(Game *g, int id);
+void castShade(Game *g, Cmd *c);
+void hammerStroke(Game *g);
+void castShadow(Game *g);
+int shadowSeat(const Game *g);
+int footSeal(int area, float x, float z);
+const Task *hallGoal(const Game *g, int quest);
+const char *hallHint(const Game *g, int quest);
 const char *sailAction(const Game *g, int site);
 void windInput(Game *g, Cmd c);
 void windWalk(Game *g, Cmd c);
@@ -699,6 +738,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
+enum { STORY_PRINTS = 15 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

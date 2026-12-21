@@ -12,8 +12,9 @@ void resumeTrip(void) {
     assert(g.p.x == expected.x && g.p.z == expected.z && g.p.riding == expected.riding);
     assert(g.p.placesRead == expected.placesRead && g.p.cutRead == expected.cutRead &&
            g.p.shore == expected.shore && g.p.passRead == expected.passRead &&
-           g.p.sail == expected.sail && g.p.flags == expected.flags &&
-           g.p.weapon == expected.weapon && g.p.secondFire == expected.secondFire);
+           g.p.watch == expected.watch && g.p.sail == expected.sail &&
+           g.p.flags == expected.flags && g.p.weapon == expected.weapon &&
+           g.p.secondFire == expected.secondFire);
     assert(!g.y && !g.gait.gliding && !g.gait.over && !g.gait.diving);
 }
 

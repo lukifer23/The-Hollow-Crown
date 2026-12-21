@@ -265,7 +265,9 @@ void buildLandmarks(int area) {
         box3(randf() * 70 - 35, -.34, 25.5 + randf() * 5, .12 + randf() * .61, .01, .04, 0x92e3d0);
 }
 void room(int a) {
-    if (a == SCHOOLROOM)
+    if (inCitadel(a))
+        watchStone(a);
+    else if (a == SCHOOLROOM)
         schoolRoom();
     else if (a == KITE_SEA)
         buildKiteSea();

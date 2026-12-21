@@ -18,6 +18,7 @@ enum {
     M_FLIGHT,
     M_WICK,
     M_BRANCHES,
+    M_WATCH,
     THEMES
 };
 

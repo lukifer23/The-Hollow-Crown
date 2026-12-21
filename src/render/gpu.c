@@ -415,6 +415,15 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .706f * f, .827f * f, .973f * f, 89);
         return;
     }
+    if (inCitadel(a)) {
+        if (a == GREAT_HALL)
+            Uniform4f(GetUniformLocation(id, "fog"), .187f, .188f, .289f, 54);
+        else if (a == SCRIPTORIUM)
+            Uniform4f(GetUniformLocation(id, "fog"), .115f, .246f, .28f, 40);
+        else
+            Uniform4f(GetUniformLocation(id, "fog"), .29f, .146f, .168f, 40);
+        return;
+    }
     if (inWorks(a)) {
         Uniform4f(GetUniformLocation(id, "fog"), .073f, .168f, .243f, a==PAPER_LOCK ? 62 : 41);
         return;
@@ -487,6 +496,7 @@ bool frame(Game *g) {
         g = &preview;
     }
     int a = g->p.area, w = resolution[g->opt.res];
+    stats.renderArea = a;
     if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(g))
         return false;
     if (a == FIELD && !fitting && g->page != MOVES && !prepareCountry(g))

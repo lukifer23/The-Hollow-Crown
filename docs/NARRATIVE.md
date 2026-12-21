@@ -177,7 +177,19 @@ The child is Bess, now an adult. She got out at the salt gate. Her father taught
 
 **What people guess.** Fen wants to know who slept safely. His second question needs both the arrow and the fallen door. Vico remembers the brake on a family cart. Una proposes an experiment she regrets. Bess knows about the shadow cast by the fort glass. The player carries Una's guess to her, and only someone who inspected the cups can hear the cold-cup theory. Neither woman has seen the watch ledger. Their theories are not a literal account of breakfast.
 
-**Still hidden.** The lost watch, the hall and the vault beneath it should explain who had the right to withhold an hour and how the throne tried to override that refusal. Preserve the deeper questions about the sixth chair, the sleeping creature and what it would cost to clear the debt. Leave the ferry crossing for a later trip.
+## The Right to Refuse
+
+**The rule.** The Watch kept the guest mat at the height of a child's eye. A person without office, signature or seal could stop a withdrawal. The emperor ordered one hand to sign for all five. A smith spoiled a die on purpose. Even in poor light a keeper could tell that office's answer apart. A child used the guest rule. The command that sounded so certain kept playing after someone had answered it.
+
+**What the traveler sees.** Two hands can draw a sixth sheet from the press. The hooked Y repeats exactly. The smith's note and the bite in the die can come first. The king's voice can come first too. At the end, the little voice and the mark on the step survive in the glass. Afterlight can put someone on the mat so the instrument plays that part again. The traveler has exposed a refusal here. They have no authority yet to cancel a kingdom's orders.
+
+**What the men and women take home.** Una tries copying five signatures. Bess uses her thumb on an edge of glass. Marn has an explanation for the extra bowl. Orrin listens for small voices. A note in a child's boot says the watch took the carts. Tell Fen before asking Vico about his family. Once Fen knows both about the children and the order he changes a question in the recruits' lesson. A recruit then changes his mind about who should be asking it.
+
+| The glazier | The guard, on a return visit |
+|---|---|
+| ![Bess tries the mark on her own palm](shots/handGlass.png) | ![A recruit gets a second lesson](shots/recruitsListen.png) |
+
+**Still hidden.** Where did the carts go, and who took the last watch once the guards had gone? Let the instrument under the hall supply physical evidence. Keep the deeper questions about the sixth chair, the mountain and the cost of clearing the debt open. Leave the ferry crossing for a later trip.
 
 ## The Shadow Shepherd
 

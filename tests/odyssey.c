@@ -361,11 +361,16 @@ void odysseyWalk(void) {
     decoratorReturn();
     shepherdWalk(true);
     reached(Q_WINGS);
-    assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.xp == 1439 && g.p.gold == 146);
+    assert(finishedStories(&g.p) == (1u << Q_SHADOW) - 1 && g.p.xp == 1439 && g.p.gold == 146);
     shepherdHome();
     resumeTrip();
     assert(g.p.area == HOME && g.p.sail == SKY_BITS && g.p.room.read == BEDTIME_BITS &&
            valid(&g.p));
+    refusalWalk(true);
+    reached(Q_SHADOW);
+    assert(finishedStories(&g.p) == (1u << QUEST_COUNT) - 1 && g.p.xp == 1499 && g.p.gold == 146);
+    assert(g.p.area == HOME && g.p.sail == SKY_BITS && g.p.room.read == BEDTIME_BITS &&
+           g.p.watch == WATCH_RECORDS && valid(&g.p));
 }
 
 static int primedPipe(int side) {
