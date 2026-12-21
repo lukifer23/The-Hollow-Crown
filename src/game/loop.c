@@ -152,6 +152,10 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == STAR_SCOPE) {
+        scopeInput(g, c);
+        return;
+    }
     if (g->page == WAYBILL) {
         freightInput(g, h);
         return;
@@ -701,7 +705,7 @@ void step(Game *g, Cmd c) {
         s *= .54f;
     p->yaw = remainderf(p->yaw + c.turn * s, 2 * PI);
     g->pitch = clamp(g->pitch + c.tilt * s * (g->opt.invert ? -1 : 1),
-                     inSkyworks(p->area) ? -.47f : -.25f, .86f);
+                     (inSkyworks(p->area) || p->area == NIGHT_ROOM) ? -.47f : -.25f, .86f);
     if (inCitadel(p->area) || inSkyworks(p->area))
         castShade(g, &c);
     rideInput(g, &c);

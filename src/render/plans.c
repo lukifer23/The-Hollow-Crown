@@ -308,6 +308,14 @@ void underMap(Game *g) {
                    ? "North past Vesper to the well. South to the sky wheel."
                    : "Safe below white. R1 on the gold sign. One ray can open a lock.";
         break;
+    case NIGHT_ROOM:
+        for (int j = 0; j < 8; j++)
+            rect(mx(-10), my(4 - j * .5f), 212, 2, 0x654a52, 255);
+        source(LOST_PLANS, I_BOOK, p->printer & READ_PLANS ? TEAL : GOLD);
+        source(NIGHT_PRESS, I_SPARK, p->printer & SKY_MODEL ? TEAL : GOLD);
+        rect(mx(0) - 13, my(12) - 3, 26, 6, 0xa87359, 255);
+        line = "Ribbon book by the steps. Night press on the high floor.";
+        break;
     case HOURWELL:
         tideGlyph(173, 206, 40, I_RUSH, TEAL);
         source(RELIEF_BELL, I_BELL, p->keeper & HEARD_BARLEY ? TEAL : CREAM);
@@ -315,7 +323,11 @@ void underMap(Game *g) {
         source(WING_SIGNAL, I_UPDRAFT, p->keeper & RAISED_WING ? TEAL : GOLD);
         source(HORN_SIGNAL, I_BELL, p->keeper & SOUND_HORN ? TEAL : GOLD);
         rect(mx(12) - 3, my(-6) - 15, 9, 30, GOLD, 255);
-        line = p->keeper & HEARD_BOTH
+        if (p->keeper & COURT_SIGNAL)
+            source(NIGHT_SHUTTER, I_SPARK, GOLD);
+        line = (p->keeper & COURT_SIGNAL)
+                   ? "West shutter to the night press. East lift to the court."
+               : p->keeper & HEARD_BOTH
                    ? "Wing on the left, horn on the right. East lift to the court."
                    : "Try both bells beside the well. East lift to the court.";
         break;
@@ -511,6 +523,15 @@ void underMap(Game *g) {
         line = "Three stones wind the clock. The nest lies beyond the keeper.";
         break;
     }
+    if ((p->printer & BORROWED_GLASS) && p->area >= TIDE_GLASS && p->area <= POST_LOFT) {
+        int lens = p->area - TIDE_GLASS;
+        source(WATER_SIGHT + lens, hasSlide(p, lens + 1) ? I_CHECK : I_SPARK,
+               hasSlide(p, lens + 1) ? TEAL : GOLD);
+        if (p->tracked == Q_PRINTER)
+            line = hasSlide(p, lens + 1)
+                       ? "Picture printed here. Both side rooms have a post chute."
+                       : "Look for a spark on this plan. Use the brass tube there.";
+    }
     if (p->area == TIDE_GLASS || p->area == EMBER_RISE) {
         int d = p->area == TIDE_GLASS ? TIDE_OUT : RISE_OUT;
         rect(mx(sites[d].x) - 5, my(sites[d].z) - 14, 10, 28, TEAL, 255);
@@ -547,6 +568,7 @@ void underMap(Game *g) {
                                     : "South door");
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
+          : p->area == NIGHT_ROOM               ? "To the well"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

@@ -88,7 +88,8 @@ enum {
     SIGNPOST,
     CART_BOOK,
     CLOCK_FACE,
-    WAYBILL
+    WAYBILL,
+    STAR_SCOPE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -127,6 +128,7 @@ enum {
     Q_AMBER = 31,
     Q_BASKET = 32,
     Q_LISTENER = 33,
+    Q_PRINTER = 34,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -214,6 +216,7 @@ enum {
     MERIDIAN = 27,
     HOURWELL = 28,
     UNDERFAIR = 29,
+    NIGHT_ROOM = 30,
     AREAS
 };
 typedef struct {
@@ -453,6 +456,13 @@ enum {
     TREBLE_ROOT,
     COPPER_BAND,
     BREAD_ROOT,
+    NIGHT_SHUTTER,
+    NIGHT_EXIT,
+    LOST_PLANS,
+    NIGHT_PRESS,
+    WATER_SIGHT,
+    FIRE_SIGHT,
+    POST_SIGHT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -546,6 +556,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "wildlife.h"
 #include "folio.h"
 #include "listener.h"
+#include "printer.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -691,6 +702,7 @@ typedef struct {
     float paddle, current;
     Wildlife wild;
     Listener stag;
+    Scope scope;
     int folioView;
     uint8_t leafStage[PLATE_COUNT];
     int whistle, lapTicks;
@@ -770,6 +782,11 @@ bool validWings(const Save *p);
 bool turnLeaf(Game *g, unsigned hit);
 
 const Chapter *basketChapter(const Save *p);
+const Chapter *printerChapter(const Save *p);
+const Task *printerTask(const Game *g);
+const char *printerHint(const Game *g);
+const char *printerInteract(Game *g, int site);
+void scopeInput(Game *g, Cmd c);
 const Chapter *amberChapter(const Save *p);
 const Task *fairGoal(const Game *g, int quest);
 const char *fairHint(const Game *g, int quest);

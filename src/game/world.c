@@ -72,6 +72,8 @@ float ground(float x, float z) {
 float surface(int area, float x, float z) {
     if (area == ORRERY)
         return clamp((z - 3.5f) * .5f, 0, 4);
+    if (area == NIGHT_ROOM)
+        return clamp(z * .375f, 0, 1.5f);
     if (area == EMBER_RISE)
         return clamp((z + 5) * .4f, 0, 6);
     if (area == GREAT_HALL)
@@ -149,6 +151,10 @@ typedef struct {
 } Fixture;
 static const Fixture fixtures[] = {{MERIDIAN, WING_TRACT, -5.4f, -13.2f, 1.02f, .54f, 1.25f},
                                    {HOURWELL, -1, 0, .5f, 2.2f, 2.2f, 1.1f},
+                                   {NIGHT_ROOM, NIGHT_PRESS, 0, 6.5f, 1.32f, .88f, 2.44f},
+                                   {NIGHT_ROOM, LOST_PLANS, -6, -4, 1.35f, .67f, 1.27f},
+                                   {NIGHT_ROOM, -1, 0, 12.7f, 8.9f, .79f, 3.32f},
+                                   {NIGHT_ROOM, -1, 10.4f, -4, 1.12f, 2.7f, 2.02f},
                                    {HOURWELL, WING_SIGNAL, -4, 10.3f, .8f, .67f, 1.38f},
                                    {HOURWELL, HORN_SIGNAL, 4, 10.3f, .8f, .67f, 1.38f},
                                    {ORRERY, -1, 0, -.5f, 2.71f, 0, 3.2f},

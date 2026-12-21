@@ -335,6 +335,9 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x90002, 1<<14), # no wool
               current[:92] + pack('<II', 0x10015, 1), # no Hobb conversation
               current[:92] + pack('<II', 0x10016, 1), # no Iris conversation
+              current[:92] + pack('<II', 0x60019, 255), # stored sky before printing
+              current[:92] + pack('<II', 0xb0001, 1),   # shutter before Vesper
+              current[:92] + pack('<II', 0x40012, 8),  # no signal, no notice
               current[:92] + pack('<II', 0x60017, 255), # stored lamp without gift
               current[:92] + pack('<II', 0x40012, 2), # no notice until home
               current[:92] + pack('<II', 111, 32), # no visit and no lead
@@ -483,6 +486,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60014,255),
                       current[:92]+pack('<II',0x60016,255),
                       current[:92]+pack('<II',0x60018,255),
+                      current[:92]+pack('<II',0xb0001,128),
+                      current[:92]+pack('<II',0x6001a,255),
                       current[:92]+pack('<II',0x10017,1),
                       current[:92]+pack('<II',0x10016,1<<31),
                       current[:92]+pack('<II',0xa0001,4095), # future den
@@ -865,6 +870,21 @@ with TemporaryDirectory() as directory:
         assert fields[0x2000c]==0x952fdf
         assert fields[0x10015]&1 and fields[0x10016]&1
     print(f"PASS 0.70a Odyssey into all five runs, both banks, {len(seed)} to {len(data)} bytes")
+
+# Old horn and empty shutter. The new plates, signal and decorative
+# projector (including the favorite) must make it to both banks.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-070.hex").read_text())
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory, "skyhome")
+    banks = sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    for bank in banks:
+        data=bank.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0xb0001] == 0x36f and fields[0x60019] == 0x107
+    print(f"PASS Old traveler to the Night Printer, both banks, {len(seed)} to {len(data)} bytes")
 
 # The completed disposable route from b9c30dd. Reading a newly illustrated
 # entry confers no knowledge or loot, and invents no first sighting.

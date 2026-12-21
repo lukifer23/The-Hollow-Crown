@@ -28,8 +28,16 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [POST_LOFT] = {"Dead Letter Loft", 11, 13.5f, true},
                              [MERIDIAN] = {"The Noon Cage", 15, 18, true},
                              [HOURWELL] = {"The Well of Hours", 12.5f, 14.75f, true},
-                             [UNDERFAIR] = {"The Underfair", 14, 17, true}};
+                             [UNDERFAIR] = {"The Underfair", 14, 17, true},
+                             [NIGHT_ROOM] = {"The Night Printer", 11.5f, 13.5f, true}};
 const Site sites[SITES] = {
+    [NIGHT_SHUTTER] = {HOURWELL, -12.07f, -6, 0xffcd79, "Look behind the shutter", ""},
+    [NIGHT_EXIT] = {NIGHT_ROOM, 0, -13.1f, 0xffcc87, "Return to the well", ""},
+    [LOST_PLANS] = {NIGHT_ROOM, -6, -4, 0x9cedff, "Read the ribbon book", ""},
+    [NIGHT_PRESS] = {NIGHT_ROOM, 0, 6.5f, 0xffcc72, "Visit the night press", ""},
+    [WATER_SIGHT] = {TIDE_GLASS, -10, 10, 0x99faff, "Look above the water", ""},
+    [FIRE_SIGHT] = {EMBER_RISE, -10, 12.6f, 0xffac75, "Look through the smoke", ""},
+    [POST_SIGHT] = {POST_LOFT, 7, 4.8f, 0xe6b1ff, "Look between the shelves", ""},
     [BASS_ROOT] = {BLACKROOT, -24, 23.5f, 0xffce78, "Tap the low root", ""},
     [TREBLE_ROOT] = {BLACKROOT, -19.8f, 23, 0xb6fff9, "Tap the high root", ""},
     [COPPER_BAND] = {BLACKROOT, -15, 41, 0xffab67, "Read the copper band", ""},

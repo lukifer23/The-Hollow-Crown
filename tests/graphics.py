@@ -662,7 +662,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -1061,6 +1061,26 @@ done_row("allThirtyOne",5)
 done_row("allThirtyTwo",5)
 done_row("allThirtyThree",5)
 done_row("allThirtyFour",5)
+done_row("allThirtyFive",5)
+# Distinct line colors and glints in the cottage. Check the body of each
+# drawing, away from controls, arrows and the name of the picture.
+skyInk=lambda r,g,b:r>=153 and b>=190 and b>g*1.12
+for frame,tint in (("snailSky",amber),("nightMail",skyInk),("aSeaAbove",teal)):
+    assert pixels_in(case[frame], (148,80,504,358),tint)>1100,frame
+assert pixels_in(case["litSky"],(252,78,442,282),amber)>1130
+assert pixels_in(case["skyAtHome"],(220,100,456,208),skyInk)>75
+def room_printer(rows):
+    seen=[a for a,b,h,d in room_budget(rows) if b]
+    assert 30 in seen and seen[-1]==30 and {23,24,25,26,27,28}.issubset(seen),seen
+printing=capture(("littleBoots","suspendedSky","twoBoots","aLetterForMe","silverFish","brassRings"),
+                 width=480,route="build/nightprint.txt",index="build/nightprint-points.txt",
+                 verify=True,metrics=room_printer)
+assert pixels_in(printing["littleBoots"],(205,41,544,236),amber)>2800
+assert pixels_in(printing["suspendedSky"],(155,58,517,222),amber)>420
+for frame in ("twoBoots","aLetterForMe","silverFish"):
+    assert pixels_in(printing[frame],(45,65,342,360),teal)>340,frame
+assert pixels_in(printing["brassRings"],(406,244,534,350),teal)>100
+print("PASS 35 stories, workshop, registration rings, three pictures and a saved dragon sky")
 # The very last order and its confirmation used to compete with the
 # hint line. Require the selected stop, prices, a real gift and its owner.
 assert pixels_in(case["glowFromIris"],(270,128,397,260),amber)>650

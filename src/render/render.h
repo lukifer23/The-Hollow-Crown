@@ -183,6 +183,7 @@ void nookFurniture(const Game *g);
 void shelfPieces(const Game *g);
 V shelfCenter(int spot);
 void hud(Game *g);
+void starCeiling(const Game *g);
 void rect(int x, int y, int w, int h, Color c, int alpha);
 void label(int x, int y, int size, Color c, const char *fmt, ...)
     __attribute__((format(printf, 5, 6)));

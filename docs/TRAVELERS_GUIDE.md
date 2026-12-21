@@ -385,6 +385,20 @@ Even before choosing, take the cage lift on the east side of the well to open a 
 
 </details>
 
+## A Pocketful of Sky
+
+**After The Hour They Kept** return to the Well of Hours. Your choice of signal is safe. If you've taken the lift before, you can ride it down from the court. Turn west, away from the lift. A shutter with three round holes has opened in the opposite wall. You can go straight in or copy Fen's new note from the bell board. The note appears after the signal.
+
+* **Look around the workshop.** The ribbon book lies left of the steps. Try it twice. Ask the press on the high floor for a glass. The south door takes you back to the well.
+* **Find two pictures.** Go south through the Noon Cage to the Hanging Sky. Look for a suspended brass tube over a star in each side room. Try the northwest corner of the Cistern of Stars, the upper floor west of the windlass in the Lamplighter’s Run, or the space between the east bookshelves in Dead Letter Loft. Both houses have a post chute to the loft.
+* **Press A under a tube.** The D-pad moves the glass. **X** turns it clockwise. Match three bright stars to three brass rings, then **A** to take the picture. **Y** shows the turns and steps remaining. **B** leaves the tube. A finished picture stays in the glass. It costs nothing to try again.
+
+![Turning the delivery dragon in the glass](shots/night/looseWings.png)
+
+Return to the Hanging Sky. Use **A** then **Y** at the wheel, go north past Vesper and come back to the press. It will make a lantern once you have any two pictures. You can add the last picture later, then read the scrap inside the press. The lantern stays with you if you have yet to earn a cottage.
+
+**At home** open Decorate, choose **Shelves** with **R1** and set out **Pocket sky** at a small display spot. If another gift is there, the confirmation tells you which piece goes to storage. Press **A** on the placed lantern to look up. Use **Left / Right** to turn the slides, **A** to save a favorite, **B** to keep the old one. Storing or moving the lamp also keeps your pictures.
+
 ## The Shadow Shepherd
 
 If you’d like to work it out yourself, take the cart road east from the charcoal hollow. A little way before the hairpins, listen for a cry and look for a glint of gold. You can help without a weapon, a mount or a glider. Nobody in town has to send you.

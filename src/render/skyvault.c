@@ -36,25 +36,32 @@ static void hallShell(int a) {
     Place p = places[a];
     float w = p.width, d = p.depth;
     bool sky = a == ORRERY, fire = a == EMBER_RISE, post = a == POST_LOFT;
-    Color floor = a == MERIDIAN   ? 0x394168
+    Color floor = a == NIGHT_ROOM ? 0x424276
+                  : a == MERIDIAN ? 0x394168
                   : a == HOURWELL ? 0x355a66
                   : sky           ? 0x414971
                   : fire          ? 0x79525a
                   : post          ? 0x544362
                                   : 0x2a566b;
-    Color high = a == MERIDIAN   ? 0x282447
+    Color high = a == NIGHT_ROOM ? 0x28204d
+                 : a == MERIDIAN ? 0x282447
                  : a == HOURWELL ? 0x263f50
                  : sky           ? 0x342f57
                  : fire          ? 0x573447
                  : post          ? 0x362b4a
                                  : 0x243d59;
-    Color lamp = a == MERIDIAN   ? 0xff886e
+    Color lamp = a == NIGHT_ROOM ? 0xffaf73
+                 : a == MERIDIAN ? 0xff886e
                  : a == HOURWELL ? 0xffcd77
                  : fire          ? 0xff9f62
                  : post          ? 0xf8ca8e
                                  : 0x89f6e3;
     float top = vaultRoof(a);
-    if (sky || fire) {
+    if (a == NIGHT_ROOM) {
+        blocks(a, -d, 0, 8, floor);
+        blocks(a, 0, 4, 8, floor);
+        blocks(a, 4, d, 5, floor);
+    } else if (sky || fire) {
         float low = sky ? 3.5f : -5, highZ = sky ? 11.5f : 10;
         blocks(a, -d, low, sky ? 10 : 6, floor);
         blocks(a, low, highZ, sky ? 12 : 18, floor);
@@ -199,7 +206,10 @@ void skyDesk(int id) {
 }
 void skyRoom(int a) {
     hallShell(a);
-    if (a == MERIDIAN)
+    if (a == NIGHT_ROOM) {
+        skyDoor(NIGHT_EXIT, false);
+        nightPress();
+    } else if (a == MERIDIAN)
         meridianRoom();
     else if (a == HOURWELL)
         wellRoom();

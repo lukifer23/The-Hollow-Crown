@@ -31,10 +31,11 @@ int nearest(Game *g) {
     }
     for (int i = 0; i < SITES; i++) {
         Site s = liveSite(g,i);
-        if (s.area != p.area || (i == COURT_LIFT && !(p.keeper & LIFT_OPEN)) ||
-            (i >= MOON_SOCKET && i <= SUN_SOCKET) || (i == WELL_GATE && unbound(&p) < FREE_WINGS) ||
-            (i == BLUE_JUG && !invitedInside(&p)) || (g->parade.active && i == HOURGLASS) ||
-            (p.riding && i == ROWAN) ||
+        if (s.area != p.area || (i == NIGHT_SHUTTER && !(p.keeper & COURT_SIGNAL)) ||
+            (i >= WATER_SIGHT && i <= POST_SIGHT && !(p.printer & BORROWED_GLASS)) ||
+            (i == COURT_LIFT && !(p.keeper & LIFT_OPEN)) || (i >= MOON_SOCKET && i <= SUN_SOCKET) ||
+            (i == WELL_GATE && unbound(&p) < FREE_WINGS) || (i == BLUE_JUG && !invitedInside(&p)) ||
+            (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) ||
             (i >= APPLE_RED && i <= APPLE_GREEN && (p.apples & (1 << (i - APPLE_RED)))) ||
             (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
             (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
@@ -142,6 +143,11 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    if (i >= NIGHT_SHUTTER && i <= POST_SIGHT) {
+        line = printerInteract(g, i);
+        if (!line)
+            return;
+    }
     if (i >= BASS_ROOT && i <= BREAD_ROOT) {
         line = listenRoot(g, i);
         if (!line)

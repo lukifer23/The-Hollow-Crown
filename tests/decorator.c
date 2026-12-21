@@ -725,3 +725,44 @@ void lampAtHome(void) {
     assert(placedAt(&g.p, PENNY_LAMP) == EAST_GLASS && (!before || !placedAt(&g.p, before)));
     puts("PASS Beetle lantern preview cancelled, displayed and kept through reload");
 }
+
+void displaySky(void) {
+    assert(knownDesign(&g.p, NIGHT_GLASS) && hasSlide(&g.p, 3));
+    unsigned before = g.p.printer;
+    int cost = g.p.crafting;
+    int old = onDisplay(&g.p, LEFT_LEDGE);
+    loom();
+    spot(LEFT_LEDGE);
+    selectItem(NIGHT_GLASS);
+    press(X);
+    pauseSteps(28);
+    mark("turnSky");
+    placeItem(NIGHT_GLASS);
+    assert(displayTurn(&g.p, NIGHT_GLASS) && (!old || !placedAt(&g.p, old)));
+    mark("litSky");
+    press(A);
+    assert(g.page == STAR_SCOPE && !g.scope.image);
+    mark("snailSky");
+    press(RIGHT);
+    assert(g.scope.image == 1);
+    mark("aSeaAbove");
+    press(RIGHT);
+    assert(g.scope.image == 3);
+    mark("nightMail");
+    press(B);
+    assert(g.page == ARRANGE && g.p.printer == before);
+    press(A);
+    press(LEFT);
+    press(A);
+    assert(favoriteSlide(&g.p) == 3);
+    closeRoom();
+    resumeTrip();
+    assert(favoriteSlide(&g.p) == 3 && g.p.crafting == cost &&
+           placedAt(&g.p, NIGHT_GLASS) == LEFT_LEDGE);
+    assert(placedAt(&g.p, PENNY_LAMP) == EAST_GLASS);
+    go(0, -2.1f);
+    look(0, 4, -.24f);
+    pauseSteps(120);
+    mark("skyAtHome");
+    resumeTrip();
+}

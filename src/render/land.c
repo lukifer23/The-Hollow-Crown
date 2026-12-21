@@ -271,7 +271,7 @@ void buildLandmarks(int area) {
 void room(int a) {
     if (a == UNDERFAIR)
         underfairHall();
-    else if (inSkyworks(a))
+    else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))
         watchStone(a);

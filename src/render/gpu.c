@@ -388,6 +388,14 @@ void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
         flush(i ? passTex : atlasTex, 0);
     }
 }
+void inkFace(Point a, Point b, Point c, Color ink, int alpha) {
+    if (count + 3 > COUNT(ui))
+        return;
+    Point corners[3] = {a, b, c};
+    for (int i = 0; i < 3; i++)
+        ui[count++] =
+            (Sprite){corners[i].x, corners[i].z, .003f, .996f, ink >> 16, ink >> 8, ink, alpha};
+}
 void rect(int x, int y, int w, int h, Color c, int a) {
     sprite(x, y, w, h, .003, .996, 0, 0, c, a);
 }
@@ -507,7 +515,7 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .108f, .234f, .308f, 59);
         return;
     }
-    if (inSkyworks(a)) {
+    if (inSkyworks(a) || a == NIGHT_ROOM) {
         if (a == MERIDIAN)
             Uniform4f(GetUniformLocation(id, "fog"), .167f, .142f, .327f, 59);
         else if (a == HOURWELL)

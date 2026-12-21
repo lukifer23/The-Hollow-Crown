@@ -82,6 +82,26 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Shadows
 
+### A Pocketful of Sky
+
+**0.72a · [The Night Printer](docs/TRAVELERS_GUIDE.md#a-pocketful-of-sky)**
+
+A child on an evacuation cart wanted to know if anyone had remembered to pack the stars. After sending the signal at the end of the Vault, come back to the Well of Hours. The shutter opposite the lift has come loose. Fen has a note on the bell board for travelers who went straight home.
+
+| A room behind the shutter | Two little left boots |
+|---|---|
+| ![Star ribbons over the printing workshop](docs/shots/night/printingHouse.jpg) | ![The book beside the boots](docs/shots/night/littleBoots.jpg) |
+
+Borrow the glass and turn the stars until all three bright ones fit inside the brass rings. Look for a kettle in walking boots and a very unusual post rider. Take any two pictures back to the press. There’s no timer, and the third tube will still work after you finish.
+
+| A cook's suggestion for pulling a cart | One more delivery before bed |
+|---|---|
+| ![The walking kettle registered in the night glass](docs/shots/night/twoBoots.png) | ![A dragon in stars, carrying a letter between its feet](docs/shots/night/nightMail.png) |
+
+At the cottage loom, choose **Shelves**, set out **Pocket sky** and press **A** on it again. Left and Right turn the slides. Press **A** to keep one shining above the loom. Your decision in the well gives you a special picture.
+
+![Companions and the saved post dragon at home](docs/shots/night/skyAtHome.jpg)
+
 ### The Grand Bestiary
 
 **0.71 · [An Ear to the Ground](docs/TRAVELERS_GUIDE.md#an-ear-to-the-ground).** A cloven hoof has left a print big enough to hold a child's breakfast. Who made it? Ask Ivi about tracks, read her scrap on the bell board, or follow a sound in Blackroot. Try tapping the roots. You can follow this story on your first morning.
@@ -518,11 +538,11 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.71 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.72a writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. There are 33 journal stories in the development build. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 35 journal stories in the development build. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [The Amber Caravan](#the-amber-caravan) starts with a broken wagon on the south side of Brindlewick.
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.

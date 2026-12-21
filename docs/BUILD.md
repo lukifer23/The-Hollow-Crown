@@ -60,7 +60,9 @@ ROUTE=merchant WIDTHS=480 ./build.sh benchmark
 python3 tools/tour.py --route listener --out build/hollow antlerLight underBough oneWinter groveChart whitePage leafBack mudTrail
 ROUTE=listener WIDTHS=480 ./build.sh benchmark
 ROUTE=listener bash tools/record.sh
-# The 33-story route takes the armed Vault path, returns home and backs all five lines.
+# Take the unarmed route to the Night Printer, then check the armed return.
+python3 tools/tour.py --route nightprint --out build/printer
+# The 35-story route includes all five lines, the stag and a working cottage projector.
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU

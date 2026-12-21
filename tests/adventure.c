@@ -626,6 +626,8 @@ int main(int argc, char **argv) {
         basketWalk();
     } else if (!strcmp(argv[2], "old_trader"))
         oldTrader();
+    else if (!strcmp(argv[2], "skyhome"))
+        skyFromHome(false);
     else if (!strcmp(argv[2], "old_explorer"))
         oldExplorer();
     else if (!strcmp(argv[2], "merchant"))
@@ -634,6 +636,8 @@ int main(int argc, char **argv) {
         westFirst();
     else if (!strcmp(argv[2], "amber"))
         amberWalk(false);
+    else if (!strcmp(argv[2], "nightprint"))
+        nightWalk(false);
     else if (!strcmp(argv[2], "vesper"))
         vesperWalk();
     else if (!strcmp(argv[2], "orbits"))

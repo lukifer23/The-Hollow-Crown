@@ -70,3 +70,5 @@ Brass, the salt lamps and the tea conversation are original work for 0.58. The f
 * The Small wings plates, wing markings, host plants, close view and wood notes are original to this project. The plates use the same offline ink renderer as Ivi’s first book.
 * Ivi's 24 field illustrations, ink paths, animal annotations, paper border and content in 0.71a were created for this game. The existing offline Pillow dependency rasterizes the original paths. The hexadecimal 0.70 fixture comes from a disposable complete route with the archived Linux test executable. No player save was used.
 * The white stag mesh, crown of leaves, moth roosts, legend plate, Mosscloak stitching, Blackroot voice, wooden taps and double oven squeak are original 0.71 work. They use the project's rig builder, drawn paths and synthesized sounds.
+
+The Night Printer, lantern, five constellation drawings, register puzzle, new room geometry and dialogue are original to The Hollow Crown. The pictures use code-defined line work. The images in `docs/shots/night` come from the game’s controller recordings.

@@ -6,6 +6,9 @@ typedef struct {
     const char *paper, *action;
 } Notice;
 static const Notice notices[] = {
+    [Q_PRINTER] = {"That signal shook something loose in the old well. A shutter, I think. "
+                   "Anyone missing a window?   - Fen",
+                   "Look west of the well lift. Lift open? Start in the court."},
     [Q_LISTENER] = {"A split hoofprint as big as my hand. Beside it, two roots worn smooth. "
                     "Can anyone get a tune out of them?   - Ivi",
                     "In Blackroot go north from Wick. Look for moths."},
@@ -71,6 +74,8 @@ const char *leadAction(const Save *p, int id) {
 }
 
 int leadFirst(const Save *p, int id) {
+    if (id == Q_PRINTER && !(p->keeper & COURT_SIGNAL))
+        return leadFirst(p, Q_VESPER);
     if (id == Q_BASKET && !(p->amber & AMBER_RETURN))
         return Q_AMBER;
     if (id == Q_VESPER && !(p->skyworks & FIRED_POST))

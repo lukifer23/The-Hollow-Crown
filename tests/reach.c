@@ -41,6 +41,11 @@ static void floodLayout(int area, int startZ, int chair) {
     }
     if (area == MERIDIAN)
         g.p.keeper = SAW_HERON | FREE_WINGS;
+    if (inSkyworks(area) || area == NIGHT_ROOM) {
+        g.p.keeper |=
+            SAW_HERON | FREE_WINGS | HEARD_BARLEY | HEARD_THRONE | HEARD_BOTH | RAISED_WING;
+        g.p.printer = SAW_NURSERY | BORROWED_GLASS;
+    }
     bool reached[SITES] = {0};
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {
@@ -149,6 +154,7 @@ void reachChecks(void) {
     flood(ARCHIVE, -10);
     flood(MERIDIAN, -14);
     flood(HOURWELL, -11);
+    flood(NIGHT_ROOM, -10);
     for (int a = ORRERY; a <= POST_LOFT; ++a)
         flood(a, a == ORRERY ? -12 : a == POST_LOFT ? -6 : -10);
     for (int a = GREAT_HALL; a <= WATCH_MESS; a++)

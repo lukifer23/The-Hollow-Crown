@@ -1927,3 +1927,9 @@ On the original GA36-MB A23 the supervisor ran the staged build, with 480×360 i
 Rechecked all 70 files, staged progress after reloading, idle launcher and both current manifests. Promoted the staged directory and retained a matched 0.71a rollback pair. Repeated the display proof on the installed game. The six active files still matched the host backup and the rollback copy. Other games' save fingerprints, launcher and overlay matched. Removed temporary staging and transfer files, synced, checked that only the launcher was populated and closed the connection. These were supervised controller replays on the physical unit. No child profile was opened by a replay. Human testing remains separate.
 
 The full QEMU run emitted 397 PASS lines before the final antler fit. Reran the changed `listener` and `odyssey` paths on ARM after the contact and timing changes.
+
+### 0.72a · A Pocketful of Sky
+
+Linux `./build.sh test` recorded 1,083 PASS lines including sanitizers, graphical checks, storage faults and both recovery banks. `nightprint` takes a fresh unarmed traveler through the Watch to the ribbon press. `odyssey` now connects 35 stories and projects a chosen slide at home (1,852 XP, 346 coins earned, 302 spent, 44 left). Its room cache built 22 rooms, reused a room 40 times and evicted 18 in four slots. The new static workshop used 9,386 triangles and 320,940 packed bytes. Reviewed the dial, hints, changed room and cottage projection in [640×480 captures](../README.md#a-pocketful-of-sky).
+
+`skyhome` continues a prior 0.70 traveler after the other signal. Both saved banks grew from 1,064 to 1,112 bytes. Checked a saved favorite, two exposures, the still available third picture and existing commercial and naturalist progress. ARM and physical testing of the workshop follow the wider Watch pass.

@@ -253,3 +253,9 @@ Pages for friends, adept machines and particular dragons require an encounter, a
 **What it can prove.** A household understood the loan to be temporary. This is a human measure of consent, separate from the five local hours and the three-century reserve. Leave the name, date, destination and the speaker's fate open. Do not let this incident answer for a kingdom. The copper shows how to send a reply. The stag knows how to listen. He does not speak for the household.
 
 **Who hears it.** Ivi knows the prints and the rhythm before the journey. Wick recognizes the oven door only when the traveler plays back the discovery in conversation. Several generations have used the same door. The name eludes him. Ivi tells Tor after the report. Spring is a place his boots have to grow into. If the traveler also heard both voices at the Well, Ivi uses a pulse to describe the need for a pause. That comparison requires both discoveries, in either order. No outside resident receives the recording automatically.
+
+### The astronomer's printing room
+
+A child asked if anyone had packed the stars. The astronomer could hardly lend her the Hanging Sky, so the press made a pocket version. The fish, kettle and post dragon belong to the imaginations of the people going down the road. Their forms carry no astronomical authority. The scrap recording forty-three prints agrees with the bells. Whether the driver got an extra copy is left open.
+
+The shutter gives way **after either signal**. Fen can report a loose shutter. He has no knowledge of the contents. A traveler can miss the ribbon book and still learn how the press works. The projected wing or horn snail reflects the player's signal today. Neither proves which warning the old watch used. This is an optional return visit. The pictures carry no key, vote or prerequisite for the next act.

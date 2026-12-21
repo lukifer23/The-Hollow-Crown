@@ -456,7 +456,8 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_AMBER &&
-           samePages(g.index.missing, joinPages(onePage(Q_AMBER), onePage(Q_LISTENER))));
+           samePages(g.index.missing, joinPages(joinPages(onePage(Q_AMBER), onePage(Q_LISTENER)),
+                                                onePage(Q_PRINTER))));
     mark("allThirtyOne");
     press(B);
     press(X);
@@ -501,7 +502,8 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.index.totals[LIST_DONE] == Q_AMBER + 1 &&
-           samePages(g.index.missing, joinPages(onePage(Q_BASKET), onePage(Q_LISTENER))));
+           samePages(g.index.missing, joinPages(joinPages(onePage(Q_BASKET), onePage(Q_LISTENER)),
+                                                onePage(Q_PRINTER))));
     mark("allThirtyTwo");
     press(B);
     press(B);
@@ -510,7 +512,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_LISTENER &&
-           samePages(g.index.missing, onePage(Q_LISTENER)));
+           samePages(g.index.missing, joinPages(onePage(Q_LISTENER), onePage(Q_PRINTER))));
     mark("allThirtyThree");
     press(B);
     press(X);
@@ -529,7 +531,8 @@ void odysseyWalk(void) {
            placedAt(&g.p, PENNY_LAMP) == EAST_GLASS);
     press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 1 && g.index.ids[0] == Q_LISTENER);
+    assert(g.index.leads && g.index.count == 2 && g.index.ids[0] == Q_LISTENER &&
+           g.index.ids[1] == Q_PRINTER);
     press(X);
     assert(hasLead(&g.p, Q_LISTENER) && !g.p.listener && g.p.tracked == Q_LISTENER);
     go(0, -3);
@@ -538,15 +541,20 @@ void odysseyWalk(void) {
     reached(Q_LISTENER);
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_PRINTER &&
+           samePages(g.index.missing, onePage(Q_PRINTER)));
     mark("allThirtyFour");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "shutter"));
+    press(B);
     findCottage("homeFromBlackroot");
     resumeTrip();
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) && g.p.xp == 1807 &&
+    assert(samePages(finishedStories(&g.p), firstPages(Q_PRINTER)) && g.p.xp == 1807 &&
+           g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME);
+    skyFromHome(true);
+    reached(Q_PRINTER);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) && g.p.xp == 1852 &&
            g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME);
 }
 

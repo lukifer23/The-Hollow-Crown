@@ -229,11 +229,16 @@ static void foxSideTrip(void) {
                             .rootSites = 4,
                             .placesRead = (1 << SPLIT_MILL) | (1 << FIRST_STONE),
                             .works = UNDER_MILL}};
-            if (id == Q_VESPER)
+            if (id == Q_VESPER || id == Q_PRINTER)
                 t.p.skyworks = SAW_ORRERY | SAW_CISTERN | SAW_RISE | SKY_FIVE | (2u << SKY_HAND) |
                                (7u << SKY_BITE);
-            if (id == Q_ORBITS || id == Q_VESPER)
+            if (id == Q_ORBITS || id == Q_VESPER || id == Q_PRINTER)
                 t.p.watch = WATCH_RECORDS;
+            if (id == Q_PRINTER) {
+                t.p.keeper =
+                    SAW_HERON | FREE_WINGS | HEARD_BARLEY | HEARD_THRONE | HEARD_BOTH | SOUND_HORN;
+                addPage(&t.p.leads, Q_PRINTER);
+            }
             if (id == Q_BASKET) {
                 t.p.amber = amberHousehold();
                 addPage(&t.p.leads, Q_BASKET);

@@ -613,9 +613,9 @@ static void barleyBox(float t) {
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
-    if ((id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE || id == SHEPHERD_TOY ||
-         id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS || id == BRASS_WORK ||
-         id == SALT_LIGHT) &&
+    if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
+         id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
+         id == BRASS_WORK || id == SALT_LIGHT) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -647,6 +647,26 @@ static void smallPiece(const Save *p, int id, float t) {
     case BRASS_WORK:
         brassGift((V){0}, .512f, p->breakfast);
         break;
+    case NIGHT_GLASS: {
+        taper(0, 0, 0, .196f, .156f, .074f, 10, MAIZE);
+        taper(0, .074f, 0, .132f, .162f, .212f, 10, IRIS_INK);
+        taper(0, .279f, 0, .167f, .151f, .045f, 10, MAIZE);
+        for (int k = 0; k < 7; k++) {
+            float a = k * PI * 2 / 7 + t * .43f;
+            V p = {.155f * sinf(a), .168f + .028f * sinf(3 * a), .155f * cosf(a)};
+            limb(p, (V){p.x, p.y + .042f, p.z}, .041f, .009f, 4, LIME);
+        }
+        V foot = {-.135f, .328f, .07f}, head = {.128f, .475f, -.053f};
+        limb(foot, head, .047f, .078f, 8, COPPER);
+        limb(head, (V){.175f, .502f, -.075f}, .101f, .093f, 8, MAIZE);
+        limb((V){.175f, .502f, -.075f}, (V){.195f, .513f, -.084f}, .079f, .064f, 8, GLASS);
+        for (int k = 0; k < 5; k++) {
+            float a = k * PI * 2 / 5 + t;
+            taper(.207f + .032f * cosf(a), .556f + .043f * sinf(a), -.085f + .036f * sinf(a), .013f,
+                  0, .041f, 4, LIME);
+        }
+        break;
+    }
     case PENNY_LAMP:
         wickerLight(t);
         break;

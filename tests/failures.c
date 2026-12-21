@@ -358,6 +358,47 @@ int main(int argc, char **argv) {
     }
     puts("PASS low, high, call, drawing, band, voice and Mosscloak through failed writes and "
          "retries");
+    // Keep the listener and desk in the same snapshot. Both nonzero
+    // records must round trip in numeric tag order, even on a retry.
+    Save printed = trail;
+    printed.flags |= BOSS | HATCH | PAID | DEED;
+    printed.puzzle = 3;
+    printed.watch = WATCH_RECORDS;
+    printed.area = HOURWELL;
+    printed.skyworks = v.skyworks | SAW_LOFT;
+    printed.keeper =
+        SAW_HERON | FREE_WINGS | HEARD_BARLEY | HEARD_THRONE | HEARD_BOTH | RAISED_WING;
+    printed.x = 0;
+    printed.z = -8;
+    printed.tracked = Q_PRINTER;
+    addPage(&printed.leads, Q_PRINTER);
+    assert(writeSave(2, &printed));
+    unsigned changes[] = {SAW_NURSERY, READ_PLANS, BORROWED_GLASS,      COAL_PRINT,
+                          TIDE_PRINT,  SKY_MODEL,  2 << FAVORITE_SHIFT, RIDER_PRINT};
+    for (int k = 0; k < COUNT(changes); k++) {
+        Save previous = printed;
+        printed.area = NIGHT_ROOM;
+        printed.printer |= changes[k];
+        if (changes[k] == SKY_MODEL)
+            printed.xp += 45;
+        if (favoriteSlide(&printed))
+            printed.room.item[NIGHT_GLASS] = RIGHT_LEDGE;
+        assert(valid(&printed));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &printed) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.printer == previous.printer &&
+                   disk.xp == previous.xp &&
+                   disk.room.item[NIGHT_GLASS] == previous.room.item[NIGHT_GLASS] &&
+                   disk.listener == previous.listener && disk.area == previous.area);
+        }
+        assert(writeSave(2, &printed) && load(2, &disk) > 0 && disk.printer == printed.printer &&
+               disk.listener == trail.listener &&
+               disk.room.item[NIGHT_GLASS] == printed.room.item[NIGHT_GLASS]);
+        assert(load(1, &disk) > 0 && !disk.printer && !disk.listener && disk.gold == 1);
+    }
+    puts("PASS shutter, press, slides, late picture and favorite through storage faults");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

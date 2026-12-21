@@ -6,6 +6,8 @@
 // moved and put away at no further cost. Gifts use existing ownership.
 static const Furnishing catalogue[FURNITURE_IDS] = {
     [NO_PIECE] = {.name = "Empty", .source = "Keep the space clear."},
+    [NIGHT_GLASS] = {.name = "Pocket sky",
+                     .source = "Try the shutter opposite the lift in the Well of Hours."},
     [PENNY_LAMP] = {.name = "Beetle lantern", .source = "Find a soft bed for a little passenger."},
     [BARLEY_BOX] = {.name = "Barley music box",
                     .source = "Help Vico. Keep six notes across any rides."},
@@ -86,6 +88,8 @@ bool knownDesign(const Save *p, int id) {
         return p->teaSet;
     case FOX_FRAME:
         return p->skyInk;
+    case NIGHT_GLASS:
+        return p->printer & SKY_MODEL;
     case PENNY_LAMP:
         return p->dispatch & PENNY_REST;
     case BARLEY_BOX:
@@ -280,6 +284,13 @@ void roomInput(Game *g, unsigned h) {
     }
     if (h & A) {
         if (id == current && e->turn == displayTurn(&g->p, current)) {
+            if (id == NIGHT_GLASS) {
+                g->scope = (Scope){.image = favoriteSlide(&g->p)};
+                g->notice = 0;
+                g->page = STAR_SCOPE;
+                g->sound = GLASS_CALL;
+                return;
+            }
             if (id == BARLEY_BOX) {
                 g->cart.songTime = 180;
                 g->notice = 0;

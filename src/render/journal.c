@@ -9,7 +9,7 @@ int questIcon(int id) {
         I_BELL,   I_LAMP,    I_BOOK, I_SHIELD, I_LEAF, I_PAW,   I_SUN,     I_CROWN, I_SPARK,
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
-        I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF};
+        I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -22,7 +22,7 @@ const char *questRegion(int id) {
         "Old towpath",  "Waterworks",      "Seven sails",    "Willowwood",  "South Relay",
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
-        "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot"};
+        "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -112,6 +112,15 @@ static void quests(Game *g) {
                              {"Glass", weight(p, 1) == 3}, {"Dial", p->ledger & WEIGHED}});
         label(55, 366, 0, MUTED, "Iron   %d       Glass   %d      /    Y   Read a hint",
               weight(p, 0), weight(p, 1));
+    } else if (g->row == Q_PRINTER) {
+        milestones((Entry[]){{"Glass", p->printer & BORROWED_GLASS},
+                             {"Fish", p->printer & TIDE_PRINT},
+                             {"Pot", p->printer & COAL_PRINT},
+                             {"Post", p->printer & RIDER_PRINT}});
+        label(55, 366, 0, done ? TEAL : MUTED, "%s",
+              done ? ((p->flags & DEED) ? "Pocket sky   /   Cottage loom"
+                                        : "Pocket sky   /   Kept until you have a home")
+                   : "Take two pictures    /    Y   Hint");
     } else if (g->row == Q_LISTENER) {
         milestones((Entry[]){{"Song", stagCalled(p)},
                              {"Stag", p->listener & WHITE_SKETCH},

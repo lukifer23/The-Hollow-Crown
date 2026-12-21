@@ -506,6 +506,9 @@ void hud(Game *g) {
     case READING:
         bedsidePanel(g);
         break;
+    case STAR_SCOPE:
+        printPanel(g);
+        break;
     case ARRANGE:
         roomPanel(g);
         break;

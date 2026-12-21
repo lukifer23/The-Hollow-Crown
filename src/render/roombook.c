@@ -101,7 +101,9 @@ void roomPanel(const Game *g) {
     } else {
         const char *info = NULL;
         char line[96];
-        if (unknown)
+        if (unknown && id == NIGHT_GLASS && !(p->keeper & COURT_SIGNAL))
+            info = "Somewhere in the mountain, a little light is waiting.";
+        else if (unknown)
             info = pieceInfo(id)->source;
         else if (here && id != here) {
             snprintf(line, sizeof line, "Return %s to storage.", pieceName(p, here));
@@ -118,6 +120,9 @@ void roomPanel(const Game *g) {
         } else if (!id)
             info = bay ? "An empty nook. Try a chair or a pet bed."
                        : "An empty shelf. Try a gift or a lamp.";
+        else if (id == NIGHT_GLASS)
+            info = same ? "A   Look up and choose your favorite sky."
+                        : "A lantern from the old night press.";
         else if (id == BARLEY_BOX) {
             if (g->cart.songTime) {
                 snprintf(line, sizeof line, "Wake me at the barley     /     %d of 6",
@@ -164,9 +169,10 @@ void roomPanel(const Game *g) {
         label(-320, 395, 0, CREAM, "Left / Right   Spot      Up / Down   Piece%s",
               id && !bay ? "      X   Turn" : "");
         label(-320, 427, 0, TEAL, "%s%sB   %s",
-              !same && can               ? "A   Review       "
-              : same && id == BARLEY_BOX ? "A   Play tune       "
-                                         : "",
+              !same && can                ? "A   Review       "
+              : same && id == NIGHT_GLASS ? "A   Look up       "
+              : same && id == BARLEY_BOX  ? "A   Play tune       "
+                                          : "",
               here ? "Y   Store       " : "", same ? (e->fromFloor ? "Done" : "Loom") : "Cancel");
     }
 }

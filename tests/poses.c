@@ -610,6 +610,8 @@ static void packingChecks(void) {
         }
         int size = unique * sizeof *packed + nv * sizeof *indices;
         int original = nv * sizeof *verts;
+        if (a == NIGHT_ROOM || inSkyworks(a) || inCitadel(a) || a == UNDERFAIR)
+            printf("Packed %2d   %5d tris   %6d bytes   %s\n", a, nv / 3, size, places[a].name);
         assert(a == KITE_SEA || size <= ROOM_LIMIT);
         raw += original;
         bytes += size < original ? size : original;

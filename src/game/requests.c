@@ -122,6 +122,8 @@ static int facts(const Save *p) {
            (p->cleared & 1 ? IMP_QUIET : 0) | (p->cleared & 2 ? MOTH_QUIET : 0);
 }
 const Chapter *chapter(const Save *p, int quest) {
+    if (quest == Q_PRINTER)
+        return printerChapter(p);
     if (quest == Q_LISTENER)
         return listenerChapter(p);
     if (quest == Q_BASKET)
@@ -213,6 +215,13 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    if (p->area == NIGHT_ROOM && quest != Q_PRINTER) {
+        static const Task exit = {0, NIGHT_EXIT, "Return to the well"};
+        return &exit;
+    }
+    if (quest == Q_PRINTER &&
+        (p->area == NIGHT_ROOM || inSkyworks(p->area) || inCitadel(p->area) || outside(p->area)))
+        return printerTask(g);
     if (inSkyworks(p->area) ||
         ((quest == Q_ORBITS || quest == Q_VESPER) && (inCitadel(p->area) || outside(p->area))))
         return skyTask(g, quest);

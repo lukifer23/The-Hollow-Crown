@@ -73,6 +73,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_AMBER);
     if (basketKnown(p))
         addPage(&pages, Q_BASKET);
+    if (p->printer)
+        addPage(&pages, Q_PRINTER);
     if (listenerKnown(p))
         addPage(&pages, Q_LISTENER);
     return pages;
@@ -80,6 +82,8 @@ static StoryPages discoveredPages(const Save *p) {
 StoryPages pendingStories(const Save *p) {
     // Some people post only after their household is back together.
     StoryPages posted = firstPages(QUEST_COUNT);
+    if (!(p->keeper & COURT_SIGNAL))
+        posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
         posted = withoutPages(posted, onePage(Q_BASKET));
     return withoutPages(posted, discoveredPages(p));
@@ -96,6 +100,8 @@ StoryPages availableLeads(const Save *p) {
     addPage(&blocked, Q_FLEET);
     addPage(&blocked, Q_ORBITS);
     addPage(&blocked, Q_VESPER);
+    if (!(p->keeper & COURT_SIGNAL))
+        addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
         addPage(&blocked, Q_BASKET);
     if (!(p->tales & PIPES))
@@ -160,6 +166,9 @@ const char *loosePage(const Save *p) {
             if ((p->dispatch & PENNY_REST) && !listenerKnown(p))
                 return "A split print in green ink. 'The roots north of Wick's lamps make a "
                        "beautiful sound. Can you play them?   - Ivi'";
+            if ((p->keeper & COURT_SIGNAL) && !p->printer && !hasLead(p, Q_PRINTER))
+                return "A bit of punched ribbon. 'After the signal a shutter slid back in the "
+                       "Well of Hours. Take a look opposite the lift.   - Fen'";
             return NULL;
         }
         if (schoolKnown(p))

@@ -140,6 +140,11 @@ Soundscape listenTo(const Game *g) {
         s.mill = g->caravan.lowering ? .88f : .21f * nearSound(p, 0, -4, 17);
         if (!(p->amber & IN_YARD))
             s.pipes = nearSound(p, g->caravan.at.x, g->caravan.at.z, 10) * .38f;
+    } else if (a == NIGHT_ROOM) {
+        s.theme = M_SKYWORKS;
+        s.room = .26f;
+        s.pipes = .43f;
+        s.mill = .36f * nearSound(p, 0, 6.5f, 15);
     } else if (inSkyworks(a)) {
         s.theme = seekingDawn(p) ? M_ECLIPSE : M_SKYWORKS;
         s.room = a == POST_LOFT ? .18f : .62f;

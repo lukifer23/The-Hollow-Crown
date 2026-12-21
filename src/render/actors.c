@@ -226,6 +226,8 @@ void scene(Game *g) {
     bool portrait = portraitCamera(g);
     if (inSkyworks(a) && (g->page == TALK || g->page == CLOCK_FACE))
         portrait = instrumentView(g);
+    if (a == NIGHT_ROOM && g->page == TALK)
+        portrait = nightCamera(g->dialog);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
     bool sketch = g->page == PLAY &&
@@ -589,8 +591,12 @@ void scene(Game *g) {
         furnishings(g);
     if (a == UNDERFAIR)
         fairScene(g);
+    else if (a == NIGHT_ROOM)
+        nightScene(g);
     else if (inSkyworks(a)) {
         skyEngine(g);
+        if (p.keeper & COURT_SIGNAL)
+            nightScene(g);
         glassRoom(g);
     } else if (inCitadel(a))
         glassRoom(g);

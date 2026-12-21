@@ -22,7 +22,8 @@ enum Furniture {
     TOR_TREE = 17,
     BARLEY_BOX = 18,
     PENNY_LAMP = 19,
-    FURNITURE_IDS = 20
+    NIGHT_GLASS = 20,
+    FURNITURE_IDS = 21
 };
 enum {
     SILL_FIRST = 1,

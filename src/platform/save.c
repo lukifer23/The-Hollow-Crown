@@ -137,7 +137,7 @@ bool valid(const Save *p) {
     if ((p->shore & ~REACH_SIGHTS) || (p->passRead & ~PASS_SIGHTS))
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
-        !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p))
+        !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -247,6 +247,7 @@ enum {
     BOOKMARK = 0xa0101,
     SMALL_WINGS = 0xa0201,
     LISTENER_RECORD = 0xa0301,
+    PRINTER_RECORD = 0xb0001,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -281,7 +282,7 @@ enum {
     // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
-        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 2 + WING_PAGES,
+        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -293,18 +294,20 @@ static unsigned roomTag(int id) {
         return ROOM_BASE + id;
     if (id == SHEPHERD_TOY)
         return 0x60011;
-    // 0x60010, 12, 14 and 16 are historical future-reader probes.
+    // 0x60010, 12, 14, 16 and 18 are historical future-reader probes.
     if (id == TOR_TREE)
         return FIRST_PAPER;
     if (id == BARLEY_BOX)
         return 0x60015;
-    return 0x60017 + (id - PENNY_LAMP);
+    if (id == PENNY_LAMP)
+        return 0x60017;
+    return 0x60019 + (id - NIGHT_GLASS);
 }
 _Static_assert(FIELD_PAGES % 2 == 0 && HABITATS + FIELD_PAGES / 2 <= BOOKMARK,
                "Allocate sighting pairs");
 _Static_assert(PATCHES <= 26 && PATCHES % 2 == 0, "Add another matched pair of quilt records");
 _Static_assert(LEAD_RECORD + STORY_WORDS <= VISITED_BASE, "Reserve additional lead tags");
-_Static_assert(0x60017 + FURNITURE_IDS - PENNY_LAMP <= BEDTIME_RECORD,
+_Static_assert(0x60019 + FURNITURE_IDS - NIGHT_GLASS <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,
@@ -418,6 +421,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.wings[tag - SMALL_WINGS] = (uint16_t)value;
+                continue;
+            }
+            if (tag == PRINTER_RECORD) {
+                if (value & ~PRINTER_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.printer = (uint16_t)value;
                 continue;
             }
             if (tag == LISTENER_RECORD) {
@@ -733,6 +744,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->tracked == Q_VESPER && !(p->skyworks & FIRED_POST)) ||
             (inMeridian(p->area) && !p->keeper))
             return -2;
+        if ((p->tracked == Q_PRINTER && !p->printer && !hasLead(p, Q_PRINTER)) ||
+            (p->area == NIGHT_ROOM && !(p->printer & SAW_NURSERY)))
+            return -2;
         if ((p->tracked == Q_AMBER && !p->amber && !hasLead(p, Q_AMBER)) ||
             (p->area == UNDERFAIR && !(p->amber & SAW_FAIR)))
             return -2;
@@ -1022,6 +1036,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.listener) {
             put(&b, LISTENER_RECORD);
             put(&b, val->p.listener);
+        }
+        if (val->p.printer) {
+            put(&b, PRINTER_RECORD);
+            put(&b, val->p.printer);
         }
     }
     put(&b, crc(&b));
