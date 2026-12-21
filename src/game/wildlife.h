@@ -22,7 +22,7 @@ typedef struct {
     int kind, area;
     Point den;
     float size;
-    int key;
+    uint16_t key, district;
 } Habitat;
 typedef struct {
     Point at, aim;

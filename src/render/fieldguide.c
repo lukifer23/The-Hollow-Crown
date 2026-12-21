@@ -247,12 +247,21 @@ void sketchView(const Game *g) {
     float d = dist(dx, dz);
     float height[KINDS] = {.42f, .58f, .96f, .10f, .659f, .526f, .979f, .44f};
     float width[KINDS] = {1.89f, 2.28f, 3.487f, 2.781f, 2.64f, 2.49f, 3.41f, 2.42f};
-    int k = homeOf(&g->wild, n)->kind;
-    float r = fmaxf(.98f, fminf(d, width[k]));
+    const Habitat *h = homeOf(&g->wild, n);
+    int k = h->kind;
+    // Keep the eyes and feet inside the corners for kids and adults alike.
+    // When very close, step back only through clear space. A wider lens
+    // still fits the whole subject with a wall at the traveler's back.
+    float size = h->size, goal = width[k] * size;
+    float r = fmaxf(.98f, fminf(d, goal));
+    if (r < goal && clear(p->area, p->x, p->z, a->at.x - dx * goal / d, a->at.z - dz * goal / d))
+        r = goal;
+    lensScale = clamp(r / goal, .47f, 1);
     eye.x = a->at.x - dx * r / d;
     eye.z = a->at.z - dz * r / d;
-    float focus = surface(p->area, a->at.x, a->at.z) + height[k] + a->lift;
-    eye.y = fmaxf(focus + (k == BARLEY_GOOSE ? 1.06f : .4f), surface(p->area, eye.x, eye.z) + .76f);
+    float focus = surface(p->area, a->at.x, a->at.z) + height[k] * size + a->lift;
+    eye.y = fmaxf(focus + size * (k == BARLEY_GOOSE ? 1.06f : .4f),
+                  surface(p->area, eye.x, eye.z) + .76f);
     yaw = atan2f(dx, dz);
     pitch = atan2f(eye.y - focus, r);
 }

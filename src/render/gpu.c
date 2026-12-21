@@ -271,10 +271,11 @@ static void flush(GLuint tex, int font) {
     stats.calls++;
 }
 // Immutable ink is linked into the executable. Keep one decoded native
-// leaf and one reusable GLES2 texture, independent of how many are bound.
+// leaf. Two alternating GLES2 textures let the previous turn finish on
+// the GPU and make flipping straight back to a page a cache hit.
 extern const unsigned char fieldInk[], fieldInkEnd[];
-static GLuint leafTex;
-static int currentLeaf = -1;
+static GLuint leafTex[2];
+static int leafKey[2] = {-1, -1}, leafSlot;
 static unsigned char printInk[LEAF_HEIGHT * LEAF_WIDTH * 3];
 
 static uint32_t leafOffset(int i) {
@@ -323,27 +324,29 @@ static bool unpackLeaf(int i, int stage) {
 void fieldPlate(int id, int x, int y, int stage) {
     int tone = stage < PICTURE ? stage : PICTURE;
     int key = 3 * id + tone;
-    if (key != currentLeaf) {
+    int slot = key == leafKey[leafSlot] ? leafSlot : 1 - leafSlot;
+    if (key != leafKey[slot]) {
         Uint64 start = SDL_GetPerformanceCounter();
         if (!unpackLeaf(id, tone)) {
             fprintf(stderr, "Invalid field guide plate %d\n", id);
             return;
         }
-        if (!leafTex) {
-            texture(&leafTex, LEAF_WIDTH, LEAF_HEIGHT, GL_RGB, printInk);
+        if (!leafTex[slot]) {
+            texture(&leafTex[slot], LEAF_WIDTH, LEAF_HEIGHT, GL_RGB, printInk);
             TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         } else {
-            BindTexture(GL_TEXTURE_2D, leafTex);
+            BindTexture(GL_TEXTURE_2D, leafTex[slot]);
             TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, LEAF_WIDTH, LEAF_HEIGHT, GL_RGB, GL_UNSIGNED_BYTE,
                           printInk);
         }
-        currentLeaf = key;
+        leafKey[slot] = key;
         stats.plateBytes = sizeof printInk;
         stats.plateMs = elapsedMs(start);
     }
+    leafSlot = slot;
     flush(atlas, 1);
     sprite(x, y, LEAF_WIDTH, LEAF_HEIGHT, 0, 0, 1, 1, 0xffffff, 255);
-    flush(leafTex, 0);
+    flush(leafTex[slot], 0);
 }
 
 void drawChapter(int x, int y, int i) {
@@ -797,7 +800,7 @@ static bool proofLeaves(void) {
         for (int stage = k < KINDS ? NO_SIGN : PICTURE; stage <= PICTURE; stage++) {
             rect(0, 0, 640, 480, INK, 255);
             fieldPlate(k, 31, 91, stage);
-            if (currentLeaf != 3 * k + stage)
+            if (leafKey[leafSlot] != 3 * k + stage)
                 return false;
             ReadPixels(31, 480 - 91 - LEAF_HEIGHT, LEAF_WIDTH, LEAF_HEIGHT, GL_RGBA,
                        GL_UNSIGNED_BYTE, pageInk);
@@ -820,6 +823,14 @@ static bool proofLeaves(void) {
                 return false;
             }
         }
+    }
+    // Revisit both of the last two drawings. Neither should trigger
+    // a decode or upload, even if both pages turn in the same frame.
+    stats.plateBytes = 0;
+    for (int k = PLATE_COUNT - 2; k < PLATE_COUNT; k++) {
+        fieldPlate(k, 31, 91, PICTURE);
+        if (leafKey[leafSlot] != 3 * k + PICTURE || stats.plateBytes || GetError() != GL_NO_ERROR)
+            return false;
     }
     fprintf(stderr, "PASS %d field plates, %d silhouettes and %d pencil studies\n", PLATE_COUNT,
             KINDS, KINDS);
@@ -911,10 +922,10 @@ void shutdownGL(void) {
     DeleteTextures(1, &passTex);
     DeleteTextures(1, &letterTex);
     DeleteTextures(1, &storyTex);
-    if (leafTex)
-        DeleteTextures(1, &leafTex);
-    leafTex = 0;
-    currentLeaf = -1;
+    DeleteTextures(2, leafTex);
+    leafTex[0] = leafTex[1] = 0;
+    leafKey[0] = leafKey[1] = -1;
+    leafSlot = 0;
     DeleteTextures(1, &cloudTex);
     DeleteTextures(1, &skytex);
     DeleteTextures(1, &airtex);

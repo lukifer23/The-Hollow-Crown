@@ -137,7 +137,7 @@ const Task *goal(const Game *g) {
     if (g->p.riding && (trail >= 0 || (!g->pin && g->p.tracked == Q_WILD))) {
         int k = trail >= 0 ? trail : unseenKind(&g->p);
         if ((trail >= 0 || k < IVI_PAGES) && !sketched(&g->p, k) &&
-            kinds[k].area == g->p.area) {
+            closestDen(&g->p, k) >= 0) {
             Point at = animalLead(g);
             static const Task dismount = {0, WILD_TARGET, "B   Dismount to sketch"};
             if (dist(at.x - g->p.x, at.z - g->p.z) < 10)

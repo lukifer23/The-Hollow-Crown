@@ -16,7 +16,7 @@ const Task *fieldVisit(const Game *g, int k) {
                                         [LOCKET_OWL] = {0, WILD_TARGET, "Find a locket owl"},
                                         [FLINT_IBEX] = {0, WILD_TARGET, "Find a flint ibex"},
                                         [KETTLE_CRAB] = {0, WILD_TARGET, "Find a kettle crab"}};
-    return g->p.area == kinds[k].area ? looking + k : roadTo(g->p.area, kinds[k].area);
+    return closestDen(&g->p, k) >= 0 ? looking + k : roadTo(g->p.area, kinds[k].area);
 }
 
 Point animalLead(const Game *g) {

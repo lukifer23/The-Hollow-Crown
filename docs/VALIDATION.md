@@ -1867,3 +1867,17 @@ The supervisor ran both traces with disposable profiles at 480×360 with the 640
 Each CSV includes one additional first frame. The 121 merchant saves reached 35.030 ms. The longest of 18 leaves saves took 40.129 ms on the slowest gameplay frame. Fast page turns deserve a separate measurement. The book decoded and submitted 160,704 bytes on each of 13 changes, 18.326 ms median and 19.218 ms worst. Consecutive changes cost more than most first opens. Recheck those frames using alternating texture slots before increasing the book’s footprint. Use `python3 tools/report.py` on the decompressed CSV for phase breakdowns.
 
 The new and rollback manifests, the original save tree, its matching backup, the launcher and neighboring game checks all passed again after both runs. Staging and supervised test files were removed, storage synced and the idle launcher restored. These runs test real hardware through recorded controls. Human play and the updated wildlife population remain separate checks.
+
+## 0.71 · The living forest
+
+### Following Ivi's trails
+
+The first pass increased the number of authored dens from 43 to 151 while retaining 14 simulation slots. The ten controller traces used for the [0.70 count](../benchmarks/desktop/0.70-wildlife.txt) were kept intact and [replayed at 480](../benchmarks/desktop/0.71-habitats.txt) including the former naturalist approach. Over 93,348 outdoor play frames, the share with at least one wild animal center inside the camera rose from 19.14 to 26.75 percent. Forest went from 7.58 to 26.84, Long Road 8.16 to 26.76 and Pasture 14.80 to 40.40. The night sample changed less, from 7.84 to 9.18. Mean submitted animal triangles went from 540 to 663, the peak stayed at 4,379. Terrain or foliage can obscure a projected center. No insect groups or pets enter the calculation.
+
+A fresh `naturalist` journey now finds a smaller locket owl while coming down from the Ridge. The first capture failed the existing color test at 3,541 violet pixels in the subject box. The size-aware camera produced 5,606 on the same encounter. Both captures use 320×240 internal resolution with native UI.
+
+| Original sketch framing | Same owl after adjustment |
+| --- | --- |
+| ![Small owl on a rail in the woods](shots/habitats/locket1.jpg) | ![Owl fills the sketch corners](shots/habitats/locket2.jpg) |
+
+The host suite passed with 1,035 PASS records including both sanitizer and ordinary play, migration, fault injection, 32,256 guidance comparisons over 448 pages, a day at every hillside den and the graphics proof including two successive cache hits. These measurements precede the new insect colonies.

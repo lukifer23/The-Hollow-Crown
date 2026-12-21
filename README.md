@@ -84,6 +84,10 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ### The Grand Bestiary
 
+**Wild trails in development.** Try the walk down from the Ridge through Willowwood. The locket owl on the blue rail is small enough to shelter behind its own tail. The sketch camera now fits its subject, right down to the feet. The [first wildlife pass](docs/VALIDATION.md#following-ivis-trails) brings hares to Blackroot and families of ibex to the high pass.
+
+![Young locket owl on a blue rail](docs/shots/habitats/locket2.jpg)
+
 **0.71a · Ivi’s field guide.** The sunhart in Windmere has a secret. Find a reed fawn above the mill, stand still and hold **L1**. Now watch where it puts its feet when it eats. Open **Select → Skills → X** and read the note in the margin with **R2**.
 
 | A sketch in the field | What Ivi noticed |

@@ -132,6 +132,12 @@ void leafChecks(void) {
         const Habitat *h = habitat + i;
         int k = h->kind;
         t.p = (Save){.hp = 100, .area = h->area, .x = h->den.x, .z = h->den.z};
+        assert(closestDen(&t.p, k) == i);
+        assert(fieldVisit(&t, k)->site == WILD_TARGET);
+        if (k < IVI_PAGES) {
+            t.p.sketches = (1u << k) - 1u;
+            assert(questStep(&t, Q_WILD)->site == WILD_TARGET);
+        }
         t.wild.animal[0] = (Animal){.den = i, .at = h->den};
         sighting(&t, 0, false);
         assert(firstPlace(&t.p, k) && validNotes(&t.p) && research(&t.p, k) == GLIMPSE);

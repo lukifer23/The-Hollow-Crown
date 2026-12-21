@@ -7,39 +7,29 @@ _Static_assert((int)KINDS == (int)FIELD_PAGES && (int)LEAF_REED == (int)KINDS,
                "Preserve old sketch and lamp records");
 _Static_assert(PLATE_COUNT <= UINT16_MAX, "Reserve new bookmark space");
 
-static const char *const locations[] = {
-    "",          "Brindlewick", "Windmere", "Bellwater",    "Golden Fields", "Willowwood",
-    "The Ridge", "Bellcut",     "Saltwake", "Laurel Stair", "Blackroot"};
+static const char *const locations[] = {"",
+                                        "Brindlewick",
+                                        "Windmere",
+                                        "Bellwater",
+                                        "Golden Fields",
+                                        "Willowwood",
+                                        "The Ridge",
+                                        "Bellcut",
+                                        "Saltwake",
+                                        "Laurel Stair",
+                                        "Blackroot",
+                                        "Ox Road",
+                                        "Honey Meadow",
+                                        "Salt bluffs",
+                                        "Greywater",
+                                        "Gannet Farm",
+                                        "Root paths",
+                                        "South road",
+                                        "Willow path"};
 _Static_assert(COUNT(locations) == LOCATIONS, "Name every sighting place");
 
 // A sighting belongs to the region of the den. Never keep a slot or
 // internal den index in a save. Old sketches have no eyewitness place.
-static int district(const Habitat *h) {
-    switch (h->area) {
-    case WINDMERE:
-        return WEST_MILL_DISTRICT;
-    case BELLWATER:
-        return BELL_STREAM;
-    case BLACKROOT:
-        return ROOT_WOOD;
-    default:
-        break;
-    }
-    if (h->den.z < -465)
-        return TIDAL;
-    if (h->den.z < -243)
-        return DEEP_CUT;
-    if (h->den.x > 240)
-        return LAUREL_DISTRICT;
-    if (h->den.z > 140)
-        return RIDGE_TRAIL;
-    if (h->den.x < -75 && h->den.z > 40)
-        return WILLOWS_DISTRICT;
-    if (h->den.x > 43 && h->den.z < -20)
-        return GOLDEN_DISTRICT;
-    return BRINDLEWICK_LANES;
-}
-
 const char *firstPlace(const Save *p, int k) {
     if ((unsigned)k >= KINDS)
         return NULL;
@@ -108,13 +98,16 @@ bool bookHas(const Save *p, int i) {
 
 #define AT(place) (1u << (place))
 static const unsigned range[KINDS] = {
-    [MEADOW_HARE] =
-        AT(BRINDLEWICK_LANES) | AT(WEST_MILL_DISTRICT) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT),
-    [FOLD_LAMB] = AT(BRINDLEWICK_LANES),
+    [MEADOW_HARE] = AT(BRINDLEWICK_LANES) | AT(WEST_MILL_DISTRICT) | AT(DEEP_CUT) |
+                    AT(LAUREL_DISTRICT) | AT(OX_ROAD) | AT(GREEN_LEAS) | AT(SALT_BANK) |
+                    AT(GREYWATER) | AT(UPPER_FIELDS) | AT(ROOT_EDGE) | AT(STONE_WAY) |
+                    AT(GREAT_WOOD),
+    [FOLD_LAMB] = AT(BRINDLEWICK_LANES) | AT(GREEN_LEAS) | AT(STONE_WAY) | AT(UPPER_FIELDS),
     [WIND_FAWN] = AT(WEST_MILL_DISTRICT),
     [SKIMMER] = AT(BELL_STREAM),
-    [BARLEY_GOOSE] = AT(GOLDEN_DISTRICT),
-    [LOCKET_OWL] = AT(WILLOWS_DISTRICT) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT),
+    [BARLEY_GOOSE] = AT(GOLDEN_DISTRICT) | AT(GREYWATER),
+    [LOCKET_OWL] = AT(WILLOWS_DISTRICT) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT) | AT(OX_ROAD) |
+                   AT(STONE_WAY) | AT(SALT_BANK),
     [FLINT_IBEX] = AT(RIDGE_TRAIL) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT),
     [KETTLE_CRAB] = AT(TIDAL)};
 _Static_assert(LOCATIONS <= 32, "Extend the list of historical districts");
@@ -191,7 +184,7 @@ void sighting(Game *g, int n, bool sketch) {
             return;
     }
     if (first) {
-        v = (uint16_t)district(h);
+        v = h->district;
         int m = localMinute(p);
         if (m >= 1080 || m < 360)
             v |= DUSK_NOTED;

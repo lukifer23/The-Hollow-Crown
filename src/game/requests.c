@@ -261,6 +261,8 @@ const Task *localTask(const Game *g, int quest) {
         return p->area == BELLWATER ? &c->task : roadTo(p->area, BELLWATER);
     if (quest == Q_WILD) {
         int k = unseenKind(p);
+        if (k < IVI_PAGES && closestDen(p, k) >= 0)
+            return &c->task;
         int area = k == IVI_PAGES ? FIELD : kinds[k].area;
         return area == p->area ? &c->task : roadTo(p->area, area);
     }

@@ -685,6 +685,8 @@ On a keyboard, **F / R** change sections. **C** reads the other side. **Left Shi
 |---|---|
 | ![The trail index with marks for research](shots/ink/trailsTab.png) | ![The companions and other friends of one traveler](shots/ink/friendsTab.png) |
 
+**Look close to home.** Hares live under Blackroot and beside the mill in Windmere as well as around town. A trail can lead you to one in your current woods. Listen for a second high whistle among the ibex on the Laurel Stair. A little owl can keep a lookout on a blue rail as high as the Ridge. Your view adjusts as you draw.
+
 **Start a page.** Look for the animal outdoors, approach on foot, face it, stop and hold **L1**. A passing glimpse gives you a pencil outline. Finish the sketch to add color. Watch from a little way off to learn something it does when it feels safe. Some animals show you more as they run or take flight. A check in the contents means you have the field note. Your old drawings still count if you started in an earlier version.
 
 **Take the trail.** On the first four pages, A tracks Ivi’s request until you earn Quiet Step. After that it sets a temporary direction for the animal. You can already use A for a hillside animal. Press A on that page again to end the trail. **X** copies the calls of the last four if you’ve drawn them. In Hearthvale, **Y** on those drawings points to Ivi for [Tor's window](#tors-window).
