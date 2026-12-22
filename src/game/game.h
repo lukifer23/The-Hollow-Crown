@@ -91,7 +91,8 @@ enum {
     WAYBILL,
     STAR_SCOPE,
     SWITCHBOARD,
-    TRAVELS
+    TRAVELS,
+    LAMP_TABLE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -132,6 +133,7 @@ enum {
     Q_LISTENER = 33,
     Q_PRINTER = 34,
     Q_KNOCK = 35,
+    Q_LIGHT = 36,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -222,6 +224,7 @@ enum {
     UNDERFAIR = 29,
     NIGHT_ROOM = 30,
     BELLBOUGH = 31,
+    OWLHOLD = 32,
     AREAS
 };
 typedef struct {
@@ -487,6 +490,17 @@ enum {
     FIRST_SPLICE,
     SOUNDING_POST,
     RAIN_GAUGE,
+    HOLD_DOOR,
+    HOLD_OUT,
+    BROCK,
+    DOT,
+    ROAD_TABLE,
+    WATCH_LOG,
+    SLEDGE_GROOVE,
+    SOCK_PEGS,
+    HOLD_STOVE,
+    ROAD_LAMP,
+    BIG_WOLF,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -519,7 +533,7 @@ void connectRoads(void);
 const Gate *gateAt(int site);
 Point arrival(const Gate *gate);
 bool gateBlocked(int area, float x, float z, float r);
-enum { RESIDENTS = TRACK + 12 };
+enum { RESIDENTS = TRACK + 14 };
 int actorSite(int index);
 int actorIndex(int site);
 float actorHeight(int site);
@@ -582,6 +596,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "listener.h"
 #include "printer.h"
 #include "exchange.h"
+#include "hold.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -754,6 +769,8 @@ typedef struct {
     Listener stag;
     Scope scope;
     Switchboard board;
+    RoadTable road;
+    Dumpling dumpling;
     int folioView;
     uint8_t leafStage[PLATE_COUNT];
     int whistle, lapTicks;
@@ -843,6 +860,14 @@ const Chapter *basketChapter(const Save *p);
 const Chapter *knockChapter(const Save *p);
 const char *boughVisit(Game *g, int site);
 void switchInput(Game *g, Cmd c);
+const Chapter *holdChapter(const Save *p);
+const Task *holdTask(const Save *p, int quest);
+const char *holdHint(const Game *g, int quest);
+const char *holdVisit(Game *g, int site);
+void dumplingTick(Game *g);
+Point dumplingAt(const Game *g);
+const char *patDumpling(Game *g);
+void roadInput(Game *g, Cmd c);
 const Chapter *printerChapter(const Save *p);
 const Task *printerTask(const Game *g);
 const char *printerHint(const Game *g);
@@ -1050,7 +1075,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 22 };
+enum { STORY_PRINTS = 23 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

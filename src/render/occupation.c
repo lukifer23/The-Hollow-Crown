@@ -64,6 +64,14 @@ void occupation(const Game *g, Pose *p) {
         p->tilt += p->work * (listening ? -.19f : .081f) * p->swing;
         p->turn += p->work * .15f * sinf(p->elapsed * 1.27f);
     }
+    if (id == BROCK || id == DOT) {
+        // Brock clicks along quickly. Dot tips the can and then checks the wick.
+        float pace = id == BROCK ? 4.7f : 1.31f;
+        p->swing = ease(.5f + .56f * sinf(p->elapsed * pace));
+        p->nod += p->work * (id == BROCK ? .274f + .03f * p->swing : .33f - .21f * p->swing);
+        p->tilt += p->work * (id == DOT ? .11f * p->swing : 0);
+        p->look = (1 - p->work) * p->look + .09f * p->work * sinf(p->elapsed * .61f);
+    }
     if (id == BESS || id == KIT) {
         p->activity = n->activity;
         float period = p->activity == SERVE_TEA ? .97f : id == BESS ? 1.9f : 2.38f;
@@ -142,6 +150,11 @@ bool workHand(Joint *j, const Pose *p, int k) {
         to = k ? (V){.196f, .922f + .117f * focus * v, .377f}
                : (V){-.178f - .218f * v * focus, 1.005f + .541f * v * focus,
                      .436f - .351f * v * focus};
+    } else if (id == BROCK) {
+        to = (V){s * (.128f + .021f * v), .989f + s * .024f * (v - .5f) * focus, .431f};
+    } else if (id == DOT) {
+        to = k ? (V){.196f - .062f * v * focus, 1.09f + .149f * v * focus, .397f}
+               : (V){-.151f, .892f, .436f};
     } else if (id == JOSS) {
         to = (V){.245f * s, .965f + .174f * v * focus + .043f * s * (v - .5f), .397f - .045f * v};
     } else if (id == BESS) {
@@ -250,6 +263,40 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
         limb(between(a, rim, .79f), rim, .117f, .122f, 7, 0xffc456);
         taper(b.x, b.y - .107f, b.z, .073f, .072f, .219f, 7, 0x823f29);
         taper(b.x, b.y - .073f, b.z, .088f, .088f, .156f, 7, 0x56cee8);
+        return;
+    }
+    if (id == BROCK) {
+        // Two long needles and as much of the scarf as fits in the air.
+        V a = grip(r, 0), b = grip(r, 1), c = between(a, b, .5f);
+        for (int i = 0; i < 2; i++) {
+            V from = i ? a : b, tip = c;
+            tip.y += .153f;
+            tip.x += (from.x - c.x) * -.8f;
+            tip.z += (from.z - c.z) * -.8f;
+            limb(from, tip, .015f, .007f, 4, 0xf5dda4);
+            taper(from.x, from.y - .03f, from.z, .026f, .026f, .04f, 5, 0xcf6b45);
+        }
+        V left = between(a, b, .16f), right = between(a, b, .84f);
+        for (int i = 0; i < 5; i++) {
+            Color wool = i % 2 ? 0xe5b65f : 0x5b7fae;
+            V u = left, w = right;
+            u.y -= .118f, w.y -= .118f;
+            quad(left, right, w, u, wool);
+            left = u;
+            right = w;
+        }
+        return;
+    }
+    if (id == DOT) {
+        V can = grip(r, 1), lamp = grip(r, 0);
+        taper(can.x, can.y - .09f, can.z, .076f, .061f, .149f, 7, 0x5b7fae);
+        V nose = between(can, lamp, .56f);
+        nose.y += .032f;
+        limb(can, nose, .024f, .009f, 5, 0xb87b46);
+        limb(lamp, (V){lamp.x, lamp.y - .073f, lamp.z}, .013f, .013f, 4, 0x35304a);
+        taper(lamp.x, lamp.y - .33f, lamp.z, .083f, .076f, .046f, 7, 0xb87b46);
+        taper(lamp.x, lamp.y - .284f, lamp.z, .063f, .071f, .147f, 7, 0xffd66e);
+        taper(lamp.x, lamp.y - .137f, lamp.z, .087f, .026f, .069f, 7, 0xb87b46);
         return;
     }
     if (id == JOSS) {

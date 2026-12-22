@@ -519,6 +519,10 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .108f, .234f, .308f, 59);
         return;
     }
+    if (a == OWLHOLD) {
+        Uniform4f(GetUniformLocation(id, "fog"), .216f, .149f, .2f, 58);
+        return;
+    }
     if (inSkyworks(a) || a == NIGHT_ROOM) {
         if (a == MERIDIAN)
             Uniform4f(GetUniformLocation(id, "fog"), .167f, .142f, .327f, 59);

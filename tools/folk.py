@@ -477,8 +477,38 @@ def joss(m):
         bobbin(m,CHEST,0,y,.265,.037,"BRASS")
 
 
+def brock(m):
+    for s in (-1,1):
+        sideburn(m,s,True)
+        # Two knitted eyes and a beak on the front of the hood.
+        bobbin(m,NECK,s*.082,1.905,.326,.047,"IVORY")
+        for k in (0,1):
+            m.stem(NECK,"HAIRLIGHT",(s*(.05+.05*k),1.418-.05*k,.262),
+                   (s*(.062+.034*k),1.286-.035*k,.252),.026,.006,5,"t")
+    m.stem(NECK,"BRASS",(0,1.879,.33),(0,1.829,.352),.026,.004,5,"t")
+    # A ball of yellow wool in the shawl, with one needle to spare.
+    for y,r in ((.93,.052),(.966,.071),(1.004,.049)):
+        m.stem(CHEST,"TRIM",(-.166,y-.02,.268),(-.166,y+.02,.268),r,r,8,"bt")
+    m.stem(CHEST,"IVORY",(-.226,.89,.275),(-.082,1.1,.31),.011,.006,4,"t")
+    badge(m,CHEST,.135,1.182,.281,.052,"GEM")
+
+
+def dot(m):
+    fringe_tip(m,1,.017)
+    windblown(m,-1,1.612)
+    for s in (-1,1):
+        bobbin(m,NECK,s*.092,1.84,.322,.043,"IVORY")
+        for x,y in ((.097,1.548),(.121,1.57),(.139,1.543)):
+            m.stem(NECK,"BLUSH",(s*x,y,.219-.32*(x-.09)),(s*x,y,.228-.32*(x-.09)),.007,.006,5,"t")
+    m.stem(NECK,"BRASS",(0,1.814,.33),(0,1.772,.35),.023,.004,5,"t")
+    # Three toggles, the middle one replaced by a shell.
+    for i,c in enumerate(("TRIM","IVORY","TRIM")):
+        bobbin(m,CHEST,-.032,1.02-.13*i,.236,.031,c)
+    badge(m,CHEST,-.146,1.11,.232,.045,"GEM")
+
+
 def details():
-    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit,hobb,iris,tansy,joss)):
+    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit,hobb,iris,tansy,joss,brock,dot)):
         m=Mesh("detail"+str(i))
         make(m)
         yield m

@@ -5,7 +5,7 @@
 static const int emblems[] = {I_SPARK, I_COIN,    I_TEA,    I_BELL,   I_HAMMER, I_BLOOM,
                               I_BOOK,  I_PAW,     I_SHIELD, I_MOON,   I_LEAF,   I_FISH,
                               I_CROWN, I_COMPASS, I_BEZEL,  I_HOME,   I_LAMP,   I_RUSH,
-                              I_PACK,  I_MEND,    I_HEART,  I_UPDRAFT};
+                              I_PACK,  I_MEND,    I_HEART,  I_UPDRAFT, I_STOVE,  I_FAR};
 _Static_assert(COUNT(emblems) == PATCHES, "an embroidery for each speaker");
 
 static void ninePatch(int x, int y, int w, Color color) {

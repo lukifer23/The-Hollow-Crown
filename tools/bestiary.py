@@ -194,4 +194,4 @@ def collar():
 
 
 if __name__=="__main__":
-    export("bestiary.h",[cinder(),reed(),collar(),hound(),*keeper(),imp(),moth(),hart(),antlers(True),antlers(False),listening(),highland(),saddle(),wedding(),throw(),lamb(),curls(),kite(),tern()])
+    export("bestiary.h",[cinder(),reed(),collar(),hound(),hound(True),*keeper(),imp(),moth(),hart(),antlers(True),antlers(False),listening(),highland(),saddle(),wedding(),throw(),lamb(),curls(),kite(),tern()])

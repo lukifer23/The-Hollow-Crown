@@ -152,6 +152,18 @@ typedef struct {
     float x, z, w, d, h;
 } Fixture;
 static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29f},
+                                   {BELLBOUGH, HOLD_DOOR, 52.2f, 15.5f, 3.3f, 3.9f, 12},
+                                   {BELLBOUGH, -1, 33.5f, 17.9f, .24f, 0, 3.4f},
+                                   {BELLBOUGH, -1, 39.8f, 13.2f, .24f, 0, 3.4f},
+                                   {BELLBOUGH, -1, 46.2f, 12.9f, .24f, 0, 3.4f},
+                                   {BELLBOUGH, -1, 41.5f, 21.7f, 1.35f, 0, 1.6f},
+                                   {OWLHOLD, ROAD_TABLE, 0, -1.5f, 1.9f, 1.15f, 1.12f},
+                                   {OWLHOLD, HOLD_STOVE, -9.2f, -1.5f, .82f, 2.2f, 5.6f},
+                                   {OWLHOLD, WATCH_LOG, 5.6f, 4.5f, .62f, .46f, 1.4f},
+                                   {OWLHOLD, ROAD_LAMP, 0, 11, 1.12f, 0, 4.4f},
+                                   {OWLHOLD, -1, 9.42f, 1.2f, .56f, 3.1f, 3.6f},
+                                   {OWLHOLD, -1, 8.2f, -10.6f, 1.7f, 1.15f, 3.5f},
+                                   {OWLHOLD, -1, -8.2f, -10.6f, 1.7f, 1.15f, 3.5f},
                                    {BELLBOUGH, COPY_BELL, -30, 31, 1.21f, .89f, 2.2f},
                                    {BELLBOUGH, REED_BELL, 32, 25, 1.18f, .91f, 2.3f},
                                    {BELLBOUGH, HIGH_RELAY, 0, 68, 1.63f, .82f, 2.9f},

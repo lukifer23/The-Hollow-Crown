@@ -151,7 +151,8 @@ const Landmark landmarks[] = {
     {64, FERRY_SIGN, "Flood steps", "The old way to the March used to run down these steps."},
     {128, FIRST_SPLICE, "Splice shrine", "Generations of line menders have left their mark here."},
     {256, SOUNDING_POST, "Chime Cut", "The long bridge dips as it crosses the gorge."},
-    {512, RAIN_GAUGE, "Rain garden", "A gardener kept a record of every downpour."}};
+    {512, RAIN_GAUGE, "Rain garden", "A gardener kept a record of every downpour."},
+    {1024, HOLD_DOOR, "Owlhold", "An old road fort. Someone left one lamp in the window."}};
 const int nlandmarks = COUNT(landmarks);
 int chartArea(const Save *p) {
     return outside(p->area) ? p->area : FIELD;

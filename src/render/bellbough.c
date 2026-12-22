@@ -555,6 +555,9 @@ void bellboughCell(int x, int z) {
         commonTree();
         boughStalls(floorAt(0, TREE_COURT_Z));
     }
+    if (IN_CELL(sites[HOLD_DOOR].x, sites[HOLD_DOOR].z))
+        owlGate();
+    nightPosts(x, z);
     if (IN_CELL(-17, -12))
         dryDock(floorAt(-17, -12));
     for (int i = EVENING_POT; i <= RAIN_GAUGE; i++) {
@@ -634,6 +637,7 @@ static void pennant(V p, float t, Color cloth) {
 void dialLights(const Game *g) {
     const Save *p = &g->p;
     float t = g->tick * DT;
+    owlRoad(g);
     for (int i = 0; i < STATIONS; i++) {
         bool high = i == ON_CROWN;
         bool active = p->knock & (high ? HEARD_SEDGE : i == ON_GLASS ? DRUM_LIVE : REED_LIVE);

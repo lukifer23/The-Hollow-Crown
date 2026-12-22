@@ -271,6 +271,58 @@ static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise
     drawEmbers(r, &brassHands, e->fading, 3.56f);
 }
 
+// Dumpling and her pups. The hill's hound without its forge: soft coat, cream
+// chest, gold eyes that close. Paws stay planted through every change of pose.
+void denWolf(V at, const WolfPose *q, float t, float size, Point grade, int pup) {
+    static const Color coats[][10] = {
+        {0x8d88a8, 0x67628a, 0xe9dfdc, 0xaaa5be, 0xd9cfd8, 0xb77f82, 0xd6cbd6, 0x272338, 0xffd66e, 0x8d88a8},
+        {0xb08e72, 0x8b6a58, 0xf0e2cd, 0xc6a788, 0xe0cdb4, 0xb77f82, 0xe6d3b8, 0x272338, 0xffd66e, 0xb08e72},
+        {0x9a93b0, 0x736d92, 0xefe6e2, 0xb5afc6, 0xddd4dc, 0xb77f82, 0xded4dc, 0x272338, 0xffd66e, 0x9a93b0}};
+    Rig r;
+    Color coat[10];
+    memcpy(coat, coats[pup ? 1 + pup % 2 : 0], sizeof coat);
+    paintRig(&r, coat, COUNT(coat));
+    Joint *p = r.pose, base;
+    float still = 1 - clamp(q->pace * 4, 0, 1), low = gaitMix(q->lie), sit = gaitMix(q->sit);
+    float breath = sinf(t * (1.4f + 1.1f * q->awake));
+    rootJoint(&base, at, q->yaw, size);
+    rotateJoint(p + BODY, &base, (V){0, .74f, 0},
+                -.52f * sit + .06f * q->pace * sinf(q->stride) - atanf(grade.z), 0,
+                atanf(grade.x) + .02f * still * breath);
+    p[BODY].pos.y += size * (.011f * breath - .4f * low - .2f * sit -
+                             .05f * q->pace * sinf(q->stride));
+    float doze = low * (1 - q->awake);
+    rotateJoint(p + NECK_RUFF, p + BODY, (V){0, 1.079f, .12f}, .05f * breath, 0, 0);
+    rotateJoint(p + SKULL, p + BODY, (V){0, 1.196f, .539f},
+                .46f * sit + .5f * doze - .1f * q->joy + .03f * breath, q->look * (1 - .5f * doze),
+                .13f * q->joy * sinf(t * 2.3f) + .16f * doze);
+    // Chin on her paws when she sleeps.
+    p[SKULL].pos.y -= .3f * size * doze;
+    // A puppy is mostly head and ears.
+    if (pup) {
+        V pivot = transform(p + SKULL, (V){0, 1.196f, .539f});
+        p[SKULL].pos = addV(pivot, scaleV(addV(p[SKULL].pos, scaleV(pivot, -1)), 1.32f));
+        p[SKULL].x = scaleV(p[SKULL].x, 1.32f);
+        p[SKULL].y = scaleV(p[SKULL].y, 1.32f);
+        p[SKULL].z = scaleV(p[SKULL].z, 1.32f);
+    }
+    eyelids(p, 1.39f, t, 1 - q->awake);
+    rotateJoint(p + JAW, p + SKULL, (V){0, 1.108f, .892f}, .04f + .16f * q->joy * q->awake, 0, 0);
+    for (int i = 0; i < 2; i++) {
+        int side = i ? 1 : -1;
+        float flick = fmaxf(0, sinf(t * 1.9f + side * 1.3f) - .94f) * 9;
+        rotateJoint(p + EAR0 + i, p + SKULL, (V){side * .228f, 1.478f, .549f},
+                    -.2f * q->pace - .35f * doze - .3f * q->joy, 0, side * (.28f * doze + .3f * flick));
+    }
+    animalFeet(p, &base, HOUND_STEP, q->stride, animalEffort(HOUND_STEP, q->pace), grade,
+               (HartSpring){0});
+    float wag = q->awake * (.12f + .5f * q->joy), beat = t * (3 + 8 * q->joy);
+    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .852f, -.581f}, .5f * sit - .4f * low, wag * sinf(beat) + .7f * doze, 0);
+    rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146f, -1.076f}, -.25f * low,
+                wag * sinf(beat - .5f) + .9f * doze, 0);
+    drawModel(&r, &denMother);
+}
+
 void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
     if (kind == CROWN_ROOK) {
         rook(e, pos, t);

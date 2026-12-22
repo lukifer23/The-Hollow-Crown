@@ -198,6 +198,8 @@ void advanceEnemy(Game *g, int n) {
     if (e->memory > 0)
         --e->memory;
     float alert = (!keeper && p->softStep && g->shield && !g->y) ? s->alert * .45f : s->alert;
+    if (!keeper && wardenNight(p))
+        alert *= .72f;
     if (line && (d < alert || e->memory) && away < s->leash) {
         bool fresh = e->state == PATROL;
         e->memory = 168;

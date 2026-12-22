@@ -68,6 +68,10 @@ void moveTraveler(Game *g, float dx, float dz) {
         if (actor.area == p->area)
             separate(p->x, p->z, &dx, &dz, actor.x, actor.z, radius + .33f);
     }
+    if (p->area == BELLBOUGH) {
+        Point wolf = dumplingAt(g);
+        separate(p->x, p->z, &dx, &dz, wolf.x, wolf.z, 1.18f);
+    }
     if (p->area == WINDMERE && !p->riding)
         separate(p->x, p->z, &dx, &dz, sites[ROWAN].x, sites[ROWAN].z, 1.11f);
     // During the dive leave enough room for a cut beyond the toes.

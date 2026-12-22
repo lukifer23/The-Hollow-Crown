@@ -5,7 +5,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 24, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3 };
+enum { CONTACTS = 26, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3 };
 // IDs also index the packed save records. Append new values. Never base
 // recovery on map position, site ordinals, or the current inventory.
 enum {
@@ -129,9 +129,9 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(212, firstFire, 1)         \
     F(213, feathers, 4095)      \
     F(214, signals, 7)         \
-    F(215, nightTales, 4194303)  \
-    F(216, dawnTales, 4194303)   \
-    F(217, bySun, 4194303)       \
+    F(215, nightTales, 16777215)  \
+    F(216, dawnTales, 16777215)  \
+    F(217, bySun, 16777215)       \
     F(218, woven, 1)           \
     F(220, rootSites, 65535)   \
     F(221, wick, 1)            \
@@ -205,6 +205,7 @@ typedef struct {
     uint16_t printer;
     int boughSites;
     uint32_t knock, valves[3];
+    unsigned hold; // Owlhold. See hold.h.
     uint8_t recovered[FIND_IDS]; // Stable cache ID. Low nibble goods, high nibble coins.
     uint16_t latestNote;   // permanent plate number + 1
     unsigned watched;      // Dangerous creatures seen at a safe distance.

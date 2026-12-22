@@ -101,7 +101,7 @@ static void checkStorybook(void) {
             assert(k >= 0 && !(memories[k].bit & i));
         }
     }
-    puts("PASS 20 voices, 40 memories, 1048576 selections, no duplicate rewards");
+    puts("PASS 24 voices, 48 memories, 16777216 selections, no duplicate rewards");
 }
 
 void quiltWalk(void) {

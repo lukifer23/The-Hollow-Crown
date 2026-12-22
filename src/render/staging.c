@@ -169,13 +169,19 @@ typedef struct {
     float x, z, w, d;
     int area;
     unsigned char density;
+    Color tone;
 } Contact;
 static Contact pool[72];
 static int count;
 
 void contact(int area, float x, float z, float w, float d, int density) {
     if (density > 0 && count < COUNT(pool) && dist(eye.x - x, eye.z - z) < 27)
-        pool[count++] = (Contact){x, z, w, d, area, density};
+        pool[count++] = (Contact){x, z, w, d, area, density, 0x15132d};
+}
+// Lamplight on the ground, feathered like a shadow and drawn in the same pass.
+void lampPool(int area, float x, float z, float r, int density) {
+    if (count < COUNT(pool) && dist(eye.x - x, eye.z - z) < 40)
+        pool[count++] = (Contact){x, z, r, r, area, density, 0xffc766};
 }
 static V point(const Contact *s, float x, float z) {
     float h = surface(s->area, x, z);
@@ -191,7 +197,7 @@ int finishContacts(void) {
         for (int j = 1; j <= 10; j++) {
             float a = 2 * PI * j / 10;
             V edge = point(&s, s.x + s.w * sinf(a), s.z + s.d * cosf(a));
-            tri(origin, last, edge, 0x15132d);
+            tri(origin, last, edge, s.tone);
             verts[nv - 3].a = s.density;
             verts[nv - 2].a = verts[nv - 1].a = 6;
             last = edge;

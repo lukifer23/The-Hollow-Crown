@@ -496,6 +496,43 @@ int main(int argc, char **argv) {
     assert(load(1, &disk) > 0 && !disk.knock);
     puts("PASS Bellbough local lines, signed ticket, call and coil under six interrupted writes "
          "each");
+    // Owlhold. Each fact lands whole or not at all, and the owl is given once.
+    resume(&take, (Save){.hp = 100, .area = BELLBOUGH, .x = 44, .z = 15.5f, .knock = ENTERED_BOUGH});
+    assert(writeSave(2, &take.p));
+    for (int stage = 0; stage < 8; stage++) {
+        Save old = take.p;
+        take.save = 0;
+        if (stage == 0)
+            assert(!holdVisit(&take, HOLD_DOOR) && take.p.area == OWLHOLD);
+        else if (stage == 1)
+            assert(holdVisit(&take, BROCK));
+        else if (stage < 5) {
+            assert(!holdVisit(&take, ROAD_TABLE) && take.page == LAMP_TABLE);
+            take.road.lamps = roadAnswer(nightRoads + stage - 2);
+            roadInput(&take, (Cmd){.hit = X});
+            assert(roadsLit(&take.p) == stage - 1);
+        } else if (stage == 5)
+            assert(holdVisit(&take, WATCH_LOG));
+        else if (stage == 6) {
+            assert(!holdVisit(&take, ROAD_LAMP) && take.road.mode == CHOOSE_BLINK);
+            roadInput(&take, (Cmd){.hit = A});
+            assert(take.p.hold & SENT_GOODNIGHT);
+        } else
+            assert(holdVisit(&take, BROCK) && take.p.xp == 64);
+        assert(take.save && valid(&take.p) && old.hold != take.p.hold);
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &take.p) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.hold == old.hold && disk.xp == old.xp &&
+                   disk.area == old.area);
+        }
+        assert(writeSave(2, &take.p) && load(2, &disk) > 0 && disk.hold == take.p.hold &&
+               disk.xp == take.p.xp && disk.area == take.p.area);
+        resume(&take, disk);
+    }
+    assert(holdVisit(&take, BROCK) && take.p.xp == 64 && completed(&take.p, Q_LIGHT));
+    puts("PASS Owlhold door, three roads, log, great lamp and owl under eight interrupted writes each");
     // Work on the board. Whatever fails, the card holds the goods and no
     // pay, or the pay and no goods. The retry never pays a second time.
     Game work = {.slot = 2};

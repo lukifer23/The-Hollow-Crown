@@ -96,6 +96,10 @@ phrases = {
     "leaf": ("Bm Em A D", "f# b D E - b / g e . b g e / a e f# g a C# / D - a f# d ."),
     "spin": ("G Em D A", "d g a b - g / b g e g - e / a f# d a D a / C# - a . e a"),
     "race": ("Bm F#m G A", "D b f# d f# b / C# a f# e f# a / b - a g b D / E - C# a - e"),
+    # Brock knits in the first line. In the last, a far lamp answers.
+    "vigil": ("G Em C D", "d - - g - a / b - g e - - / c - e g - e / d - - - . ."),
+    "needles": ("Em Bm C G", "e - g b - a / f# - d b - - / c - e g - a / b - - g - -"),
+    "ninth": ("Am C G D", "a - c E - c / g - e c - - / b - D g - b / a - - - . ."),
     "homefire": ("G D Em Bm", "b a g d . g / a f# d D - a / g e g b g e / b - f# b - ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
@@ -119,6 +123,7 @@ pieces = [
     ("WATCH", 118, "harp", "reed", "decree shadows _decree petition guest _shadows petition guest"),
     ("SKYWORKS", 132, "harp", "mallet", "winding sextant _glaze answering _winding glaze guest answering"),
     ("EXCHANGE", 127, "harp", "reed", "receiver cup _door tangle decree _tangle receiver cup"),
+    ("HOLD", 118, "harp", "reed", "vigil needles _vigil ninth needles _ninth vigil needles"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -138,7 +143,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

@@ -69,7 +69,7 @@ def noses():
 def outfits():
     # Bellkeeper, smith, innkeeper, itinerant, shepherd, apprentice,
     # scholar, road watch, healer and the stranger from the capital.
-    for i in range(22):
+    for i in range(24):
         m=Mesh("dress"+str(i))
         if i in (0,4,6):
             m.profile("NECK","WOOL",9,(1.766,.39,.362),(1.824,.415,.398),
@@ -319,6 +319,44 @@ def outfits():
                 for y in (.975,1.177):
                     m.stem("RIBS","LEATHER",(s*.271,y,.186),(s*.035,y-.021,.212),.038,.031,4)
                 m.stem("NECK","HAIR",(s*.014,1.489,.235),(s*.192,1.419,.175),.035,.054,6,"t")
+        if i==22:
+            # Brock's knitted hood has two soft tufts. The shawl is a size too
+            # small because he gave the big one away.
+            m.profile("NECK",["HAIR","HAIRLIGHT"],10,(1.452,.227,.151,0,-.1),
+                      (1.69,.292,.296,0,-.05),(1.8,.27,.24))
+            m.profile("NECK",["TRIM","WOOL","TRIM","WOOL"],11,
+                      (1.776,.33,.324),(1.842,.338,.333),(1.93,.318,.312),
+                      (1.968,.309,.303),(2.094,.166,.163,0,-.03),caps="t")
+            m.profile("NECK",["HAIR","HAIRLIGHT","HAIR"],10,
+                      (1.196,.046,.047,0,.2),(1.312,.171,.124,0,.146),
+                      (1.42,.212,.166,0,.1),(1.5,.196,.115,0,.082),caps="b")
+            for s in (-1,1):
+                m.stem("NECK","WOOL",(s*.2,1.986,0),(s*.311,2.214,-.018),.092,.012,6,"t")
+                m.stem("NECK","HAIRLIGHT",(s*.016,1.5,.241),(s*.17,1.457,.2),.036,.047,6,"t")
+            m.profile("RIBS",["DEEP","COLLAR","TRIM","WOOL"],12,(1.052,.292,.248),
+                      (1.128,.387,.293),(1.24,.374,.281),(1.31,.297,.243),
+                      (1.366,.204,.196))
+            for k in range(7):
+                a=-.9+.3*k
+                m.stem("RIBS","COLLAR",(.383*sin(a),1.12,.29*cos(a)),
+                       (.4*sin(a),1.01,.302*cos(a)),.034,.02,4,"b")
+        if i==23:
+            # Dot's coat has a hood with ears. It will fit her in three years.
+            m.profile("NECK",["HAIR","HAIRLIGHT"],10,(1.5,.238,.162,0,-.096),
+                      (1.692,.298,.301,0,-.05),(1.79,.271,.24))
+            m.profile("NECK",["TRIM","WOOL","WOOL","DEEP"],11,
+                      (1.756,.336,.33,0,-.012),(1.82,.351,.348,0,-.02),
+                      (1.938,.33,.334,0,-.034),(2.054,.231,.237,0,-.052),
+                      (2.103,.096,.1,0,-.06),caps="t")
+            for s in (-1,1):
+                m.stem("NECK","WOOL",(s*.198,2.004,-.03),(s*.286,2.252,-.03),.107,.014,5,"t")
+                m.stem("NECK","TRIM",(s*.203,2.028,.034),(s*.27,2.192,.012),.054,.008,4,"t")
+                m.stem("NECK","HAIR",(s*.231,1.669,.06),(s*.338,1.5,.074),.067,.083,7,"bt")
+                m.stem("NECK","COLLAR",(s*.234,1.664,.062),(s*.257,1.627,.066),.072,.074,7,"bt")
+            m.profile("RIBS",["COLLAR","TRIM","COLLAR"],11,(1.146,.262,.235),
+                      (1.222,.33,.27),(1.302,.318,.258),(1.374,.212,.206))
+            m.stem("RIBS","COLLAR",(.12,1.2,.25),(.166,.846,.262),.068,.083,6,"bt")
+            m.stem("RIBS","TRIM",(.166,.85,.262),(.171,.796,.262),.085,.09,6,"bt")
         yield m
 
 

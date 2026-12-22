@@ -26,6 +26,7 @@ enum Plate {
     LISTENER_PRINT,
     PRESS_PRINT,
     COPPER_PRINT,
+    ROAD_PRINT,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -74,6 +75,8 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << PRESS_PRINT;
     if (p->knock & ENTERED_BOUGH)
         pages |= 1u << COPPER_PRINT;
+    if (p->hold)
+        pages |= 1u << ROAD_PRINT;
     return pages;
 }
 
@@ -533,11 +536,43 @@ static StoryCard secondKnock(const Save *p) {
     return card;
 }
 
+static StoryCard nightRoad(const Save *p) {
+    unsigned k = p->hold;
+    StoryCard card = {ROAD_PRINT, Q_LIGHT, "The night road",
+                      "Brock and Dot look after an old fort on the forest road. When the lamps "
+                      "went out the wolves came to sleep on the path.",
+                      "Where does the road go?"};
+    if (k & LONG_LIT)
+        card.memory = "I set the lamps so that people have light and the wolves have their dark. "
+                      "Everybody got to go home.";
+    if (k & READ_LOG) {
+        card.memory = "A tired voice told the old wardens to put out the lamps and see nothing. A "
+                      "bell as big as a house went by in the dark. They wrote it down.";
+        card.question = "Where do you take a bell that size?";
+    }
+    if (k & TURNED_PAGE) {
+        card.memory = "The bell went one way. Seven children in socks went the other. One warden "
+                      "lit one lamp for them and signed with an owl.";
+        card.question = "Does anyone remember that lamp?";
+    }
+    if (k & ROAD_OPEN) {
+        card.memory = k & SENT_GOODNIGHT
+                          ? "The road is lit down to the Drowned March. I blinked goodnight with "
+                            "the great lamp and a blue light said goodnight back."
+                          : "The road is lit down to the Drowned March. I blinked all clear with "
+                            "the great lamp and a blue light laughed back.";
+        card.question = p->knock & HEARD_SEDGE ? "Is that a lamp in a blue cup?"
+                                               : "Who lives out there on the water?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
-        cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock};
+        cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
+        nightRoad};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

@@ -571,15 +571,19 @@ void odysseyWalk(void) {
     use(LEAVE);
     knockWalk(true);
     reached(Q_KNOCK);
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_LIGHT)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_LIGHT &&
+           samePages(g.index.missing, onePage(Q_LIGHT)));
     mark("allThirtySix");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // One loose square of wool falls out of the finished journal.
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "owl on it"));
+    mark("woolSquare");
+    press(B);
+    assert(g.page == PLAY && g.p.tracked == Q_KNOCK);
     visitReader(KEEPER, "knockBack");
     greetReader(KEEPER, NULL);
     askReader("stamp said", "orrinMark");
@@ -596,6 +600,30 @@ void odysseyWalk(void) {
     resumeTrip();
     assert(g.p.xp == 1910 && g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME &&
            g.p.knock & RETURN_WIRE && !(g.p.knock & SENT_SUPPER) && valid(&g.p));
+    go(0, -3);
+    use(LEAVE);
+    owlholdWalk(true);
+    reached(Q_LIGHT);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
+    mark("allThirtySeven");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // Fen has views on orders that tell a watch to see nothing.
+    visitReader(GUARD, NULL);
+    greetReader(GUARD, NULL);
+    askReader("told to see nothing", "fenOrder");
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    findCottage("homeFromOwlhold");
+    resumeTrip();
+    assert(g.p.xp == 1974 && g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME &&
+           (g.p.hold & OWL_BADGE) && !(g.p.hold & SENT_GOODNIGHT) && valid(&g.p));
 }
 
 static int primedPipe(int side) {

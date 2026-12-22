@@ -8,7 +8,7 @@ static const float work[] = {
     [HEALER] = 1.56f,   [STRANGER] = 1.14f, [AMA] = 2.431f,      [ORLA] = 1.9f,
     [NIM] = 2.84f,      [YARA] = 1.1f,      [EDA] = -1.246f,     [JORY] = -2.6f,
     [BESS] = -1.24f,    [KIT] = .43f,       [HOBB] = 2.02f,      [IRIS_WAIN] = 2.52f,
-    [TANSY] = -2.27f,   [JOSS] = .68f};
+    [TANSY] = -2.27f,   [JOSS] = .68f,      [BROCK] = 1.9f,      [DOT] = -.9f};
 
 // Time since the last impact. The rhythm leaves a space for Talla
 // to inspect the bar every third tap.

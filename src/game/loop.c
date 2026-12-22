@@ -168,6 +168,10 @@ static void menu(Game *g, Cmd c) {
         switchInput(g, c);
         return;
     }
+    if (g->page == LAMP_TABLE) {
+        roadInput(g, c);
+        return;
+    }
     if (g->page == STAR_SCOPE) {
         scopeInput(g, c);
         return;
@@ -539,6 +543,8 @@ static void playTick(Game *g, Cmd c) {
         else if (watchesTown(&g->p) && g->speaking == 28)
             g->sound = BELL;
     }
+    if (g->page == PLAY || g->page == TALK)
+        dumplingTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

@@ -20,9 +20,9 @@ void visitReader(int who, const char *view) {
         mark(view);
     press(Y);
     assert(g.page == PLAY && visitingSite(&g) == who && g.p.tracked == tracked);
-    for (int hop = 0; hop < 4 && goal(&g)->site != who; hop++) {
+    for (int hop = 0; hop < 5 && goal(&g)->site != who; hop++) {
         int site = goal(&g)->site;
-        assert(gateAt(site));
+        assert(gateAt(site) || site == HOLD_DOOR || site == HOLD_OUT);
         seek(site, NULL);
         use(site);
         assert(visitingSite(&g) == who && g.p.tracked == tracked);
@@ -281,13 +281,15 @@ void visitorChecks(void) {
             assert(sim.page == PLAY && visitingSite(&sim) == id);
             // The two ends of the road are now five crossings apart. Test
             // Bellbough's extra threshold separately and keep the old bound.
-            if (from == BELLBOUGH && sites[id].area != BELLBOUGH) {
+            if (from == BELLBOUGH && sites[id].area != BELLBOUGH && sites[id].area != OWLHOLD) {
                 assert(goal(&sim)->site == BOUGH_GATE);
                 interact(&sim, BOUGH_GATE);
                 assert(sim.p.area == BLACKROOT && visitingSite(&sim) == id &&
                        sim.p.tracked == Q_LAMP);
             }
+            // Owlhold adds its own door and two more forest roads at either end.
             int hops = 0;
+            int limit = from == OWLHOLD || sites[id].area == OWLHOLD ? 7 : 4;
             while (goal(&sim)->site != id) {
                 int at = goal(&sim)->site;
                 if (sites[id].area == BELLBOUGH && at == LARCH_GATE) {
@@ -297,7 +299,8 @@ void visitorChecks(void) {
                            goal(&sim)->site == id && sim.p.tracked == Q_LAMP);
                     break;
                 }
-                assert(++hops <= 4 && (gateAt(at) || at == TIDE_STAIR || at == TIDE_DOOR));
+                assert(++hops <= limit && (gateAt(at) || at == TIDE_STAIR || at == TIDE_DOOR ||
+                                      at == HOLD_DOOR || at == HOLD_OUT));
                 assert(sites[at].area == sim.p.area);
                 interact(&sim, at);
                 assert(visitingSite(&sim) == id && sim.p.tracked == Q_LAMP);

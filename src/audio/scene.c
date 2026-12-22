@@ -47,6 +47,9 @@ Soundscape listenTo(const Game *g) {
             s.pipes = .36f * nearSound(p, 0, 68, 16) + .31f * nearSound(p, 32, 25, 11);
             if (p->knock & HEARD_SEDGE)
                 s.pipes += .291f * home;
+            // Close to the fort the forest gives way to the wardens' tune.
+            if (dist(p->x - 48.3f, p->z - 15.5f) < 11)
+                s.theme = M_HOLD;
             if (g->page == SWITCHBOARD) {
                 s.music *= .31f;
                 s.pipes = 0;
@@ -157,6 +160,14 @@ Soundscape listenTo(const Game *g) {
         s.mill = g->caravan.lowering ? .88f : .21f * nearSound(p, 0, -4, 17);
         if (!(p->amber & IN_YARD))
             s.pipes = nearSound(p, g->caravan.at.x, g->caravan.at.z, 10) * .38f;
+    } else if (a == OWLHOLD) {
+        s.theme = M_HOLD;
+        s.room = .31f;
+        s.fire = .71f * nearSound(p, -8.4f, -1.5f, 13);
+        s.wind = .14f + .2f * nearSound(p, 0, 12, 9);
+        s.owls = .24f * nearSound(p, 0, 12, 12);
+        if (g->page == LAMP_TABLE)
+            s.music *= .5f;
     } else if (a == NIGHT_ROOM) {
         s.theme = M_SKYWORKS;
         s.room = .26f;

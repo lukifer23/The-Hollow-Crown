@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -257,6 +257,7 @@ enum {
     JOBS_BASE = 0xd0001,
     NAME_BASE = 0xe0001,
     LEDGER_BASE = 0xe0101,
+    HOLD_HISTORY = 0xf0001,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -298,7 +299,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -445,6 +446,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.knock = value;
+                continue;
+            }
+            if (tag == HOLD_HISTORY) {
+                if (value & ~HOLD_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.hold = value;
                 continue;
             }
             if (tag >= VALVE_BASE && tag < VALVE_BASE + COUNT(r->p.valves)) {
@@ -823,7 +832,9 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (inMeridian(p->area) && !p->keeper))
             return -2;
         if ((p->tracked == Q_KNOCK && !p->knock && !hasLead(p, Q_KNOCK)) ||
-            (p->area == BELLBOUGH && !(p->knock & ENTERED_BOUGH)))
+            (p->area == BELLBOUGH && !(p->knock & ENTERED_BOUGH)) ||
+            (p->area == OWLHOLD && !(p->hold & ENTERED_HOLD)) ||
+            (p->tracked == Q_LIGHT && !p->hold && !hasLead(p, Q_LIGHT)))
             return -2;
         if ((p->tracked == Q_PRINTER && !p->printer && !hasLead(p, Q_PRINTER)) ||
             (p->area == NIGHT_ROOM && !(p->printer & SAW_NURSERY)))
@@ -1165,6 +1176,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, LEDGER_BASE + k);
                 put(&b, val->p.travels[k]);
             }
+        if (val->p.hold) {
+            put(&b, HOLD_HISTORY);
+            put(&b, val->p.hold);
+        }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)
         return failed(CARD_STATE);

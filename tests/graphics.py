@@ -662,22 +662,22 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==840*960*3
-sheet = Image.frombytes("RGB",(840,960),printed)
+assert len(printed)==2184*384*3
+sheet = Image.frombytes("RGB",(2184,384),printed)
 
 def check_clue(im, col):
-    x = (2+col)*168
-    original = sheet.crop((x,768,x+168,960))
+    x = (10+col)*168
+    original = sheet.crop((x,192,x+168,384))
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
 for name, i in zip(chapters, (*range(15), *range(17,22)), strict=True):
-    x, y = i%5*168, i//5*192
+    x, y = i%13*168, i//13*192
     plate = sheet.crop((x,y,x+168,y+192))
     delta = ImageChops.difference(plate,case[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
@@ -706,7 +706,7 @@ sky = capture(("skyPrint","satchelPrint","pocketChart","chartLines","firstSky","
                "windward","crossedGlass","herRider","fiveFromAbove","lastGuard","astronomer"),
               width=320, route="build/orbits.txt", index="build/orbits-points.txt", verify=True,metrics=room_stair)
 for x, name in ((0,"skyPrint"),(168,"satchelPrint")):
-    delta = ImageChops.difference(sheet.crop((x,576,x+168,768)),sky[name].crop((47,95,215,287)))
+    delta = ImageChops.difference(sheet.crop((336+x,192,504+x,384)),sky[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
     assert pixels_in(sky[name],(53,309,591,362),teal) > 550, name
 print("PASS all seventeen story prints, questions and journal category at native UI resolution")
@@ -1264,3 +1264,32 @@ grey = lambda r,g,b: 90<r<215 and abs(r-g)<22 and abs(g-b)<34
 assert pixels_in(wolf["ashWolf"],(160,60,460,280),grey)>5000
 assert pixels_in(wolf["offItGoes"],(180,60,420,240),grey)>2500
 print("PASS five work slips, pay and paper at 320, a visible goose and two ash wolves")
+
+# Outdoors nothing larger than one 128 KiB slice. The hall itself is one mesh,
+# built once at its door and kept, inside the 512 KiB a single room may use.
+def hold_budget(frames):
+    rows = list(frames)
+    built = [int(r['room_bytes']) for r in rows if int(r['room_built'])]
+    assert len(built)==1 and 0<built[0]<=512*1024, built
+    assert all(int(r['upload_bytes']) <= 131072 for r in rows if not int(r['room_built']))
+    assert not any(int(r['gate_fallback']) or int(r['gate_cancel']) for r in rows)
+
+# Owlhold. Lit posts, dark posts and the blue reply have to read at 320.
+hold = capture(("nearRoad","nearGold","longRoad","longGold","darkWindow","blueAnswer","blueBlink",
+                "lampCut","blueSock","wolfSits"), width=320, route="build/owlhold.txt",
+               index="build/owlhold-points.txt", verify=True, metrics=hold_budget)
+for dark, bright in (("nearRoad","nearGold"),("longRoad","longGold")):
+    a, b = (pixels_in(hold[k],(74,98,566,324),amber) for k in (dark,bright))
+    assert b > a + 5000, (dark,a,b)
+night = lambda r,g,b: b>62 and b>r+24 and b>g+16
+assert pixels_in(hold["darkWindow"],(180,60,560,250),night)>9000
+answer = lambda r,g,b: b>215 and 130<g<240 and r<190
+reply = pixels_in(hold["blueBlink"],(190,200,300,300),answer)
+assert reply>80 and reply>pixels_in(hold["blueAnswer"],(190,200,300,300),answer)
+plate = sheet.crop((22%13*168,192,22%13*168+168,384))
+delta = ImageChops.difference(plate,hold["lampCut"].crop((47,95,215,287)))
+assert max(ImageStat.Stat(delta).mean) < 2.1
+assert pixels_in(hold["blueSock"],(40,200,200,300),lambda r,g,b:b>120 and b>r+50)>300
+lilac = lambda r,g,b: b>r+8 and b>90 and abs(r-g)<26
+assert pixels_in(hold["wolfSits"],(130,220,560,470),lilac)>9000
+print("PASS three road maps, night window, blue reply, the last print, one sock and Dumpling")

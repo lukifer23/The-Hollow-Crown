@@ -79,11 +79,15 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_LISTENER);
     if (p->knock & ENTERED_BOUGH)
         addPage(&pages, Q_KNOCK);
+    if (p->hold)
+        addPage(&pages, Q_LIGHT);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
     // Some people post only after their household is back together.
     StoryPages posted = firstPages(QUEST_COUNT);
+    if (!(p->knock & RETURN_WIRE))
+        posted = withoutPages(posted, onePage(Q_LIGHT));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -102,6 +106,8 @@ StoryPages availableLeads(const Save *p) {
     addPage(&blocked, Q_FLEET);
     addPage(&blocked, Q_ORBITS);
     addPage(&blocked, Q_VESPER);
+    if (!(p->knock & RETURN_WIRE))
+        addPage(&blocked, Q_LIGHT);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -174,6 +180,9 @@ const char *loosePage(const Save *p) {
             if ((p->keeper & COURT_SIGNAL) && !p->knock && !hasLead(p, Q_KNOCK))
                 return "A loop of copper. 'Someone is speaking through the pipes in Bellbough. "
                        "Go east past Wick in Blackroot.'";
+            if ((p->knock & RETURN_WIRE) && !p->hold && !hasLead(p, Q_LIGHT))
+                return "A square of gray wool with an owl on it. 'Lamps wanted. Follow the path "
+                       "east from the Common Tree in Bellbough.   - Dot'";
             return NULL;
         }
         if (schoolKnown(p))

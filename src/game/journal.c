@@ -28,7 +28,8 @@ const char *questTitle(int i) {
         [Q_VESPER] = "The Hour They Kept",       [Q_ORBITS] = "A Sky to Share",
         [Q_CART] = "Wake Me at the Barley",      [Q_AMBER] = "The Amber Caravan",
         [Q_BASKET] = "A Bed for Six Feet",       [Q_LISTENER] = "An Ear to the Ground",
-        [Q_PRINTER] = "A Pocketful of Sky",      [Q_KNOCK] = "The Second Knock"};
+        [Q_PRINTER] = "A Pocketful of Sky",      [Q_KNOCK] = "The Second Knock",
+        [Q_LIGHT] = "Leave a Light On"};
     return titles[i];
 }
 
@@ -175,6 +176,8 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    if (p->area == OWLHOLD || (quest == Q_LIGHT && p->area == BELLBOUGH))
+        return holdHint(g, quest);
     if (quest == Q_KNOCK && p->area == BELLBOUGH)
         return knockChapter(p)->hint;
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))

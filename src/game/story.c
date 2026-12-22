@@ -181,6 +181,11 @@ void interact(Game *g, int i) {
         if (!line)
             return;
     }
+    if (i >= HOLD_DOOR && i <= BIG_WOLF) {
+        line = i == BIG_WOLF ? patDumpling(g) : holdVisit(g, i);
+        if (!line)
+            return;
+    }
     if (i >= BASS_ROOT && i <= BREAD_ROOT) {
         line = listenRoot(g, i);
         if (!line)

@@ -361,6 +361,9 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0xc0002, 1+64), # coil without call
               current[:92] + pack('<IIII', 0xc0002,1,0xc0100,1<<10), # sealed cell
               current[:92] + pack('<IIII', 0xc0002,1,0xc0102,1), # bypass before ticket
+              current[:92] + pack('<II', 0xf0001, 0), # no visit to Owlhold
+              current[:92] + pack('<II', 0xf0001, 1), # Owlhold before Bellbough
+              current[:92] + pack('<II', 0xf0001, 16), # second road before the first
               current[:92] + pack('<II', 0xd0001, 0), # empty job slot
               current[:92] + pack('<II', 0xd0001, 1<<8), # progress without a job
               current[:92] + pack('<II', 0xd0001, 1<<18), # needle without a job
@@ -491,7 +494,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60010,255), # stored unknown gift
                       current[:92]+pack('<II',0x60040,32), # a sixth story
                       current[:92]+pack('<II',0x50001,4),
-                      current[:92]+pack('<II',0x50002,16), # next seam after Joss
+                      current[:92]+pack('<II',0x50002,64), # next seam after Dot
                       current[:92]+pack('<II',0x2000c,1<<26),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
@@ -524,7 +527,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60014,255),
                       current[:92]+pack('<II',0x60016,255),
                       current[:92]+pack('<II',0x60018,255),
-                      current[:92]+pack('<II',0xc0001,1<<10),
+                      current[:92]+pack('<II',0xc0001,1<<11),
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
@@ -535,7 +538,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xb0102,1), # next cache group
                       current[:92]+pack('<II',0xb0001,128),
                       current[:92]+pack('<II',0x6001a,255),
-                      current[:92]+pack('<II',0x10019,1), # next speaker after Joss
+                      current[:92]+pack('<II',0x1001b,1), # next speaker after Dot
                       current[:92]+pack('<II',0x10016,1<<31),
                       current[:92]+pack('<II',0xa0001,4095), # future den
                       current[:92]+pack('<II',0xa0001,1<<31),
@@ -555,6 +558,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
                       current[:92]+pack('<II',65536+512,1), # unknown speaker
                       current[:92]+pack('<II',65537,1<<31), # newer topic
+                      current[:92]+pack('<II',0xf0001,1<<13), # a later page at Owlhold
+                      current[:92]+pack('<II',0xf0002,1),
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(500)),
                       current[:92]+bytes(4096),
@@ -1024,3 +1029,26 @@ with TemporaryDirectory() as directory:
         assert fields[0xe0101]==old[228]+2 and fields[0xe0102]==7813
         assert fields[0xe0107]-fields[0xe0108]==44
     print(f"PASS 0.74 to a named traveler, one opening guess, {len(seed)} to {len(data)} bytes")
+
+# The same finished journey finds the new notice, follows it to Owlhold and
+# lights the first road. Every earlier record is still there, byte for byte.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-074.hex").read_text())
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"hold_opens")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0xf0001]==1|2|8 and fields[0x10019]
+        assert not {k for k in old if k not in fields}
+        # Topics, quilt, jobs, homes, lines and prints from every earlier chapter.
+        moved={k for k in old if 0xffff < k and old[k]!=fields[k]}
+        assert moved <= {0x90001,0xc0001,0xd0005}, [hex(k) for k in moved]
+        # One more place found, and the followed job slip is only put away.
+        assert fields[0xc0001]==old[0xc0001]|1024
+        assert fields[0xd0005]|1<<18==old[0xd0005]|1<<18
+    print(f"PASS 0.74 to Owlhold's first road, {len(seed)} to {len(data)} bytes")

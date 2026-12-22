@@ -1,4 +1,4 @@
-"""Twenty-two story prints and three drawings to find on the road. RGB, native size."""
+"""Twenty-three story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -955,6 +955,47 @@ def two_receivers(a):
         a.disc(69+i*15,153,5,MINT if i==1 else GILT,INK)
     a.flare(84,112,MILK,5)
 
+def one_lamp(a):
+    a.stars()
+    # The fort looks over its shoulder. One eye is open.
+    a.poly(INK,(92,26),(107,2),(119,20),(143,20),(155,2),(168,24),(168,120),(92,120))
+    a.poly(WINE,(98,32),(109,12),(120,28),(143,28),(153,12),(163,32),(163,118),(98,118))
+    for x,lit in ((114,True),(147,False)):
+        a.disc(x,50,16,INK)
+        a.disc(x,50,13,GILT if lit else INDIGO,HONEY,2)
+        if lit:
+            a.disc(x,50,9,MILK)
+        a.disc(x,51,4,INK)
+        a.line(HONEY,3,(x-15,33 if x<130 else 39),(x+15,39 if x<130 else 33))
+    a.poly(POP,(126,58),(136,58),(131,71))
+    for y in (82,93,104):
+        for x in range(108,158,12):
+            a.line(HONEY,1.6,(x-5,y),(x,y+5),(x+5,y))
+    a.poly(HONEY,(0,192),(52,192),(98,119),(124,119),(96,150),(168,171),(168,192))
+    a.poly(PINE,(0,118),(74,116),(42,192),(0,192))
+    for x in (7,24,43,60):
+        a.fir(x,139+x*.16,a.rng.randint(72,104),SEA if x in (24,60) else PINE)
+    # A cart without a name, a driver and seven small heads.
+    a.poly(RUST,(45,143),(92,143),(86,160),(50,160))
+    a.line(INK,2,(45,143),(92,143))
+    for x in (56,82):
+        a.disc(x,163,8,INK,GILT,2)
+        a.line(GILT,1,(x-6,163),(x+6,163))
+        a.line(GILT,1,(x,157),(x,169))
+    for i in range(7):
+        x,y=51+i*6,140-(i%2)*4
+        a.disc(x,y,3.6,(MILK,HONEY,POP)[i%3])
+        a.line(INK,1.3,(x-3,y-2),(x,y-4),(x+3,y-2))
+    a.poly(INK,(94,143),(98,122),(106,122),(109,143))
+    a.disc(102,118,5,HONEY)
+    a.line(INK,2.4,(105,129),(121,133))
+    # Grooves run away in the other direction.
+    for k in (0,9):
+        a.line(INK,2.6,(104+k,186),(132+k,176),(168,169+k*.7))
+    a.line(GILT,1.2,(103,33),(74,128))
+    a.line(GILT,1.2,(103,64),(116,126))
+    a.flare(113,50,MILK,7)
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -964,13 +1005,14 @@ def main():
              (hanging_sky, INDIGO, PINE), (unopened, WINE, POP),
              (noon_cage, INDIGO, RUST), (small_lamp, INK, SEA),
              (white_tines, INDIGO, SEA), (pocket_heavens, WINE, PINE), (two_receivers, INDIGO, POP),
+             (one_lamp, INDIGO, SEA),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==25
-    art = Image.new("RGB", (W*5, H*5))
+    assert len(pages)==26
+    art = Image.new("RGB", (W*13, H*2))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<22 else i-10, top, bottom)
+        page = Print(i if i<12 else i+3 if i<23 else i-11, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%5*W, i//5*H))
+        art.paste(page.finish(), (i%13*W, i//13*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

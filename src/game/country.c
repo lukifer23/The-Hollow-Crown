@@ -87,9 +87,11 @@ const Trail trails[] = {
      1.55f,
      7,
      {{25, 19}, {29, 20}, {36, 22.5f}, {41.5f, 22.5f}, {43.5f, 26.5f}, {45, 29}, {51, 29}}},
+    // The path to Owlhold, laid between the ferns that already grew there.
+    {BELLBOUGH, 1.45f, 5, {{26, 20.5f}, {30.5f, 16.4f}, {36, 15.2f}, {42, 15.6f}, {48.6f, 15.5f}}},
 };
 const int ntrails = COUNT(trails);
-const int copperSpur = COUNT(trails) - 1;
+const int copperSpur = COUNT(trails) - 2;
 
 // The copper spur is the first road painted on an already planted district.
 // Add fresh surveys above it. Preserve this boundary when appending retrofits.

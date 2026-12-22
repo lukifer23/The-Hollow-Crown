@@ -263,6 +263,8 @@ void scene(Game *g) {
         portrait = instrumentView(g);
     if (a == NIGHT_ROOM && g->page == TALK)
         portrait = nightCamera(g->dialog);
+    if (a == OWLHOLD && g->page == TALK && actorIndex(g->dialog) < 0)
+        portrait = holdCamera(g->dialog);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
     if (g->page == TALK && isSalvage(g->dialog)) {
@@ -469,6 +471,7 @@ void scene(Game *g) {
             continue;
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
+            (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -641,6 +644,8 @@ void scene(Game *g) {
         fairScene(g);
     else if (a == NIGHT_ROOM)
         nightScene(g);
+    else if (a == OWLHOLD)
+        holdScene(g);
     else if (inSkyworks(a)) {
         skyEngine(g);
         if (p.keeper & COURT_SIGNAL)

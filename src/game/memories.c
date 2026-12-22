@@ -123,7 +123,7 @@ const Memory memories[PATCHES] = {
      KIT,
      "Kit",
      {"Mum tied a long cord round us both. One tug for stop. Two for go. "
-      "I used to tug three times and she'd send a biscuit down it.",
+      "I used to tug three times and she'd send a dumpling down it.",
       "I thought the new road through the salt would be warm. By the time I had both "
       "boots off I'd found out what the long night kept in the stones."}},
     {1 << 18,
@@ -154,6 +154,20 @@ const Memory memories[PATCHES] = {
       "little lad in a basket could get his sleep.",
       "I saw my boat on the bottom of the cut. Nearly broke my heart. Then the one under my feet "
       "gave a lurch and so did the other one."}},
+    {BROCK_BIT,
+     BROCK,
+     "Brock",
+     {"My first night on watch I lit every lamp in the fort. All forty. Dot came down in a "
+      "blanket and asked if it was morning.",
+      "I thought the sky was on fire. I got everyone up with buckets. We stood there in a row, "
+      "holding them. It was the prettiest thing I ever saw."}},
+    {DOT_BIT,
+     DOT,
+     "Dot",
+     {"I used to think the dark had an edge and if I kept walking I'd find the door. Brock said "
+      "maybe we could be the door.",
+      "Dumpling sat in the road and watched it come up. So I sat next to her. Not very next. But "
+      "next."}},
 };
 
 int memoryIndex(int site) {
@@ -240,7 +254,7 @@ void openAlbum(Game *g) {
     g->stories.question = patchSide(&g->p, g->stories.reader);
 }
 const char *albumAction(const Game *g) {
-    if (!outside(g->p.area) && g->p.area != LEDGER)
+    if (!outside(g->p.area) && g->p.area != LEDGER && g->p.area != OWLHOLD)
         return NULL;
     int id=memories[g->stories.reader].site;
     if (id == IRIS_WAIN && !(g->p.amber & IN_YARD))

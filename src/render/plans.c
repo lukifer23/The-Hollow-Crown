@@ -316,6 +316,17 @@ void underMap(Game *g) {
         rect(mx(0) - 13, my(12) - 3, 26, 6, 0xa87359, 255);
         line = "Ribbon book by the steps. Night press on the high floor.";
         break;
+    case OWLHOLD:
+        for (int k = -1; k <= 1; k += 2)
+            rect(mx(-10), my(7.6f + .8f * k) - 1, mx(10) - mx(-10), 3, MUTED, 255);
+        rect(mx(-1.9f), my(-.35f), mx(1.9f) - mx(-1.9f), my(-2.65f) - my(-.35f), 0xb98b58, 255);
+        source(HOLD_STOVE, I_TEA, CREAM);
+        source(WATCH_LOG, I_BOOK, p->hold & READ_LOG ? TEAL : GOLD);
+        source(SOCK_PEGS, I_PEOPLE, p->hold & COUNTED_PEGS ? TEAL : MUTED);
+        source(ROAD_TABLE, I_LAMP, p->hold & LONG_LIT ? TEAL : INK);
+        source(ROAD_LAMP, I_SUN, p->hold & ROAD_OPEN ? TEAL : GOLD);
+        line = "Road table in the middle. Log and great lamp to the north. Soup to the west.";
+        break;
     case HOURWELL:
         tideGlyph(173, 206, 40, I_RUSH, TEAL);
         source(RELIEF_BELL, I_BELL, p->keeper & HEARD_BARLEY ? TEAL : CREAM);
@@ -569,6 +580,7 @@ void underMap(Game *g) {
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == NIGHT_ROOM               ? "To the well"
+          : p->area == OWLHOLD                  ? "To the Common Tree"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

@@ -26,6 +26,10 @@ const char *stationName(const Game *g, int id) {
         return g->p.partnership         ? "At the counter"
                : (g->p.amber & IN_YARD) ? "Mending the wagon"
                                         : "Under the west road";
+    if (id == BROCK)
+        return "By the road table";
+    if (id == DOT)
+        return "Filling the lamps";
     if (id == EDA || id == JORY || id == BESS || id == KIT || id == TANSY || id == JOSS)
         return g->folk[actorIndex(id)].station;
     if ((unsigned)id > STRANGER)
@@ -152,7 +156,8 @@ const Task *findResident(int id) {
         {0, AMA, "Find Ama"},        {0, ORLA, "Find Orla"},   {0, NIM, "Find Nim"},
         {0, YARA, "Find Yara"},      {0, EDA, "Find Eda"},     {0, JORY, "Find Jory"},
         {0, BESS, "Find Bess"},      {0, KIT, "Find Kit"},     {0, HOBB, "Find Hobb"},
-        {0, IRIS_WAIN, "Find Iris"}, {0, TANSY, "Find Tansy"}, {0, JOSS, "Find Joss"}};
+        {0, IRIS_WAIN, "Find Iris"}, {0, TANSY, "Find Tansy"}, {0, JOSS, "Find Joss"},
+        {0, BROCK, "Find Brock"},    {0, DOT, "Find Dot"}};
     for (int i = 0; i < COUNT(remote); i++)
         if (remote[i].site == id)
             return remote + i;
@@ -209,5 +214,14 @@ const Task *visitGoal(const Save *p, int id) {
         static const Task door = {0, TIDE_DOOR, "Under the falls"};
         return p->area == BELLWATER ? &door : roadTo(p->area, BELLWATER);
     }
+    if (id == BROCK || id == DOT) {
+        // Everyone else in the forest lives outside the wardens' door.
+        static const Task door = {0, HOLD_DOOR, "East to Owlhold"};
+        if (p->area == BELLBOUGH)
+            return &door;
+        if (p->area != OWLHOLD)
+            return roadTo(p->area, BELLBOUGH);
+    } else if (p->area == OWLHOLD)
+        return holdTask(p, Q_BELL);
     return sites[id].area == p->area ? findResident(id) : roadTo(p->area, sites[id].area);
 }

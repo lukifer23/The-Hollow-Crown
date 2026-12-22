@@ -661,14 +661,15 @@ void boardOpens(void) {
     press(A);
     Save old = g.p;
     assert(old.xp == 1910 && old.gold == 44 && old.partnership == 5 &&
-           samePages(finishedStories(&old), firstPages(QUEST_COUNT)));
+           samePages(finishedStories(&old), firstPages(Q_LIGHT)));
     for (int s = 0; s < JOB_SLOTS; s++)
         assert(!old.jobs[s] && jobAt(offeredJob(&old, s)));
     press(SELECT);
     if (g.page != BOOK)
         press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && !g.index.count);
+    // The call from the March has put one new notice up.
+    assert(g.index.leads && g.index.count == 1 && g.index.ids[0] == Q_LIGHT);
     press(Y);
     for (int s = 0; s < JOB_SLOTS; s++) {
         slip(s);
@@ -680,7 +681,7 @@ void boardOpens(void) {
     press(SELECT);
     resumeTrip();
     assert(!memcmp(held, g.p.jobs, sizeof held) && workSlot(&g) == HUNT && g.p.gold == 44 &&
-           g.p.xp == old.xp && samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
+           g.p.xp == old.xp && samePages(finishedStories(&g.p), firstPages(Q_LIGHT)) &&
            !memcmp(g.p.conversations, old.conversations, sizeof old.conversations) &&
            !memcmp(g.p.valves, old.valves, sizeof old.valves) && g.p.till >= old.till);
     // A second checkpoint, so both banks hold the slips.
@@ -722,4 +723,60 @@ void signsName(void) {
            g.p.travels[LEDGER_SINCE] == old.travels[LEDGER_SINCE] &&
            g.p.travels[LEDGER_SECONDS] <= old.travels[LEDGER_SECONDS] + 2);
     puts("PASS a finished traveler signs the ledger and keeps every earlier record");
+}
+
+// The same traveler answers the newest notice on the board.
+void holdOpens(void) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    press(A);
+    Save old = g.p;
+    assert(!old.hold && hasPage(availableLeads(&old), Q_LIGHT) && journalRow(&old, Q_LIGHT) < 0);
+    press(SELECT);
+    if (g.page != BOOK)
+        press(SELECT);
+    press(SPRINT);
+    assert(g.index.leads && g.index.count == 1 && g.index.ids[0] == Q_LIGHT);
+    press(X);
+    if (g.page == BOOK)
+        press(B);
+    assert(g.p.tracked == Q_LIGHT);
+    if (!outside(g.p.area)) {
+        go(0, -3);
+        use(LEAVE);
+    }
+    for (int hop = 0; hop < 5 && g.p.area != BELLBOUGH; hop++) {
+        int site = goal(&g)->site;
+        assert(gateAt(site));
+        seek(site, NULL);
+        use(site);
+    }
+    seek(HOLD_DOOR, NULL);
+    press(A);
+    assert(g.p.area == OWLHOLD && g.p.hold == ENTERED_HOLD);
+    seek(BROCK, NULL);
+    greetReader(BROCK, NULL);
+    press(B);
+    seek(ROAD_TABLE, NULL);
+    press(A);
+    assert(g.page == LAMP_TABLE);
+    // A real press for every step. Only the answer comes from the star.
+    for (int n = 0; n < 40 && !roadReady(nightRoads, g.road.lamps); n++) {
+        bool lift;
+        int tip = roadTip(nightRoads, g.road.lamps, &lift);
+        while (g.road.post != tip) {
+            press(nightRoads[0].at[g.road.post][0] < nightRoads[0].at[tip][0] ? RIGHT : UP);
+            pauseSteps(6);
+        }
+        press(A);
+        pauseSteps(6);
+    }
+    press(X);
+    press(A);
+    resumeTrip();
+    resumeTrip();
+    assert(roadsLit(&g.p) == 1 && g.p.gold == old.gold && g.p.xp == old.xp &&
+           samePages(finishedStories(&g.p), finishedStories(&old)) &&
+           !memcmp(g.p.jobs, old.jobs, sizeof old.jobs));
+    puts("PASS a finished 0.74 traveler lights the near road and keeps every earlier record");
 }

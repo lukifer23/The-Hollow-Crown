@@ -4,8 +4,10 @@ from sculpt import Mesh
 from sculpt import barrel
 
 
-def hound():
-    m=Mesh("quarryHound")
+def hound(tame=False):
+    # The tame carving is Dumpling, a real wolf. Same bones, so every gait is
+    # shared, but round eyes with lids, a soft brow and fur instead of metal.
+    m=Mesh("denMother" if tame else "quarryHound")
     # Tapered rib cage. A buried ceramic collar shows through the slate plates.
     barrel(m,"BODY",["HIDE","RIDGE","HIDE","BELLY"],7,
            (-.741,.172,.188,.785),(-.511,.342,.354,.727),
@@ -24,9 +26,20 @@ def hound():
         # Inlaid glowing eyes set along a sloping chamfer.
         def eye(x,y):
             return (x*j,y,1.198-(x-.12)*.656)
-        m.poly("SKULL","ONYX",eye(.078,1.29),eye(.274,1.284),eye(.318,1.456),eye(.14,1.398))
-        m.poly("SKULL","GLINT",*( (x,y,z+.009) for x,y,z in (eye(.086,1.36),eye(.299,1.437),eye(.221,1.296))),light=15)
-        m.stem("SKULL","AMBER",(j*.116,1.37,1.181),(j*.321,1.451,1.006),.028,.043,4)
+        if tame:
+            def ring(r,lift,dx=0,dy=0):
+                return [(x,y,z+lift) for x,y,z in
+                        (eye(.205+dx+r*cos(a*tau/8),1.39+dy+r*1.12*sin(a*tau/8)) for a in range(8))]
+            m.poly("LIDS","ONYX",*ring(.108,.012),light=6)
+            m.poly("LIDS","GLINT",*ring(.084,.022),light=15)
+            m.poly("LIDS","ONYX",*ring(.05,.032,-.012),light=5)
+            m.poly("LIDS","BELLY",*ring(.02,.042,-.034,.034),light=15)
+            # A pale fleck of brow, raised at the inner end. It reads as kind.
+            m.stem("SKULL","AMBER",(j*.115,1.545,1.02),(j*.215,1.53,.985),.03,.022,4)
+        else:
+            m.poly("SKULL","ONYX",eye(.078,1.29),eye(.274,1.284),eye(.318,1.456),eye(.14,1.398))
+            m.poly("SKULL","GLINT",*( (x,y,z+.009) for x,y,z in (eye(.086,1.36),eye(.299,1.437),eye(.221,1.296))),light=15)
+            m.stem("SKULL","AMBER",(j*.116,1.37,1.181),(j*.321,1.451,1.006),.028,.043,4)
         m.stem(f"EAR{i}","RIDGE",(j*.228,1.478,.549),(j*.342,1.889,.363),.152,.023,5)
         m.poly(f"EAR{i}","AMBER",(j*.133,1.595,.593),(j*.311,1.794,.429),(j*.338,1.535,.543))
         for k in range(3):
@@ -54,20 +67,26 @@ def hound():
                (.502*j,1.188,.387),(.338*j,1.47,.503),light=12)
         m.poly("SKULL","AMBER",(.286*j,1.291,.921),(.437*j,1.179,.585),
                (.317*j,1.235,.799),light=12)
-        m.stem("JAW","CREST",(.106*j,1.055,1.234),(.14*j,1.166,1.303),.044,0,5)
-        m.poly("SKULL","ONYX",*((x,y,z+.025) for x,y,z in
-               (eye(.212,1.389),eye(.173,1.328),eye(.206,1.332))),light=9)
-    m.stem("BODY","RIDGE",(0,1.035,.746),(0,1.035,.929),.176,.153,7,caps="t")
-    m.poly("BODY","GLINT",(0,1.17,.944),(.102,1.035,.944),(0,.891,.944),
-           (-.102,1.035,.944),light=15)
+        if not tame:
+            m.stem("JAW","CREST",(.106*j,1.055,1.234),(.14*j,1.166,1.303),.044,0,5)
+            m.poly("SKULL","ONYX",*((x,y,z+.025) for x,y,z in
+                   (eye(.212,1.389),eye(.173,1.328),eye(.206,1.332))),light=9)
+    if tame:
+        for k in range(3):
+            m.stem("BODY","BELLY",((k-1)*.13,1.13,.72),((k-1)*.17,.83-.05*(k==1),.84),.15,.02,5)
+    else:
+        m.stem("BODY","RIDGE",(0,1.035,.746),(0,1.035,.929),.176,.153,7,caps="t")
+        m.poly("BODY","GLINT",(0,1.17,.944),(.102,1.035,.944),(0,.891,.944),
+               (-.102,1.035,.944),light=15)
     for i in range(5):
         z=.37-i*.217
         y=1.18-.05*i
         m.stem("NECK_RUFF","HIDE",(0,y,z),(0,y+.384-i*.033,z-.386),.181-i*.01,.034,5)
-        m.stem("NECK_RUFF","GLINT",(0,y+.313-i*.033,z-.294),(0,y+.431-i*.033,z-.396),.089,0,5,caps="b")
+        if not tame:
+            m.stem("NECK_RUFF","GLINT",(0,y+.313-i*.033,z-.294),(0,y+.431-i*.033,z-.396),.089,0,5,caps="b")
     m.stem("TENDRIL0","HIDE",(0,.852,-.581),(0,1.174,-1.091),.184,.129,6,caps="bt")
     m.stem("TENDRIL1","RIDGE",(0,1.146,-1.076),(0,1.297,-1.683),.222,.06,6,caps="bt")
-    m.stem("TENDRIL1","GLINT",(0,1.288,-1.523),(0,1.304,-1.762),.119,0,5)
+    m.stem("TENDRIL1","BELLY" if tame else "GLINT",(0,1.288,-1.523),(0,1.304,-1.762),.119,0,5)
     return m
 
 

@@ -72,7 +72,14 @@ enum {
     SHARED_CUP,
     SAW_SPLICE,
     RAIN_DIARY,
-    FOUND_FERRY
+    FOUND_FERRY,
+    READ_HOLD_LOG,
+    SOCK_CART,
+    SAW_GROOVE,
+    SAW_PEGS,
+    ROAD_LIT,
+    WORE_OWL,
+    BLUE_ANSWER
 };
 typedef struct {
     int key, evidence, required[2];
@@ -108,7 +115,8 @@ bool canDiscuss(const Save *p, int site) {
     return person(site) && (site != RIME || (p->snow & WOKE_RIME)) && (site != WICK || p->wick) &&
            (site != HOBB || (p->amber & MET_HOBB)) &&
            (site != IRIS_WAIN || (p->amber & MET_IRIS)) &&
-           (site != TANSY || (p->knock & MET_TANSY)) && (site != JOSS || (p->knock & MET_JOSS));
+           (site != TANSY || (p->knock & MET_TANSY)) && (site != JOSS || (p->knock & MET_JOSS)) &&
+           (site != BROCK || (p->hold & MET_BROCK)) && (site != DOT || (p->hold & MET_DOT));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -129,6 +137,20 @@ static bool available(const Save *p, const Topic *t) {
         if (t->required[i] && !told(p, t->required[i]))
             return false;
     switch (t->evidence) {
+    case READ_HOLD_LOG:
+        return p->hold & READ_LOG;
+    case SOCK_CART:
+        return p->hold & TURNED_PAGE;
+    case SAW_GROOVE:
+        return p->hold & SEEN_GROOVE;
+    case SAW_PEGS:
+        return p->hold & COUNTED_PEGS;
+    case ROAD_LIT:
+        return p->hold & ROAD_OPEN;
+    case WORE_OWL:
+        return p->hold & OWL_BADGE;
+    case BLUE_ANSWER:
+        return (p->hold & ROAD_OPEN) && (p->knock & RETURN_WIRE);
     case TURNED_DRUM:
         return p->knock & DRUM_LIVE;
     case GOT_STAMP:

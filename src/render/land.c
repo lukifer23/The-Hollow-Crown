@@ -282,6 +282,8 @@ void room(int a) {
     int first = nv;
     if (a == UNDERFAIR)
         underfairHall();
+    else if (a == OWLHOLD)
+        owlHall();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

@@ -467,6 +467,7 @@ static void unit(void) {
     leafChecks();
     listenerChecks();
     knockChecks();
+    owlholdChecks();
     jobChecks();
     hushChecks();
     friendsChecks();
@@ -513,6 +514,8 @@ int main(int argc, char **argv) {
         bountiesWalk();
     else if (!strcmp(argv[2], "wolfpack"))
         wolfWalk();
+    else if (!strcmp(argv[2], "hold_opens"))
+        holdOpens();
     else if (!strcmp(argv[2], "signs_name"))
         signsName();
     else if (!strcmp(argv[2], "board_opens"))
@@ -521,6 +524,8 @@ int main(int argc, char **argv) {
         leavesWalk();
     else if (!strcmp(argv[2], "tideletter"))
         tideletterWalk();
+    else if (!strcmp(argv[2], "owlhold"))
+        owlholdWalk(false);
     else if (!strcmp(argv[2], "knock"))
         knockWalk(false);
     else if (!strcmp(argv[2], "listener"))

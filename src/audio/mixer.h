@@ -23,6 +23,7 @@ enum {
     M_ECLIPSE,
     M_FAIR,
     M_EXCHANGE,
+    M_HOLD,
     THEMES
 };
 

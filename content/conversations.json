@@ -714,6 +714,15 @@
           "ask": "Can you see the gold wings?",
           "reply": "From the sentry box, yes. From here, no. I'll build a little step for the children. They'll want to see her too.",
           "again": "Yesterday I caught him waving a towel at the gate. He says it's polite to wave back."
+        },
+        {
+          "slot": 12,
+          "key": "FEN_ORDER",
+          "when": "READ_HOLD_LOG",
+          "after": [],
+          "ask": "The wardens were told to see nothing.",
+          "reply": "That's no order to give a watch. And somebody wrote it down anyway? Then there was one good soldier on that road. I'd like to shake their hand.",
+          "again": "I've put a line in our own book. 'Any order to look away gets written down first.' Barley signed it too."
         }
       ]
     },
@@ -920,6 +929,17 @@
           "ask": "The roll only names seven.",
           "reply": "Seven children, yes. Now count the woman who carried the smallest boy from the water to the cart. That's eight. I was the boy.",
           "again": "She gave me her coat. For the whole ride I could hear her keys tapping against my knee."
+        },
+        {
+          "slot": 3,
+          "key": "JORY_LAMP",
+          "when": "SOCK_CART",
+          "after": [
+            "JORY_EIGHT"
+          ],
+          "ask": "One warden lit a lamp for a cart.",
+          "reply": "Then that's who it was. One lamp, and the road as black as a boot. Miss Lark steered for it all night. We never knew who to thank.",
+          "again": "I lost a sock on that road. Blue. My mother had just darned the toe. Funny, the things you go on missing."
         }
       ]
     },
@@ -1382,6 +1402,15 @@
           "ask": "How did you lose the handle?",
           "reply": "I dropped mine trying to catch hers. Stupid thing to do. There were four hundred more in that shop.",
           "again": "She glued it on upside down. I let it stay that way till it fell off again. It made her laugh."
+        },
+        {
+          "slot": 7,
+          "key": "TANSY_BLUE",
+          "when": "BLUE_ANSWER",
+          "after": [],
+          "ask": "A blue light answered from the March.",
+          "reply": "That's her cup! She puts a candle in it and hangs it on the bow. When we were small it meant 'I'm still awake. Are you?'",
+          "again": "Tell the wardens to blink twice at bedtime. She'll say she wasn't waiting up. She will have been."
         }
       ]
     },
@@ -1437,6 +1466,101 @@
           "ask": "Sedge heard a bell under her boat.",
           "reply": "People in the March tie cups to the hooks with bootlaces. They say it's for rough weather. Have you ever seen a wave in a street?",
           "again": "I thought it was a joke till the night the whole row of cups jumped."
+        },
+        {
+          "slot": 6,
+          "key": "JOSS_RUNNERS",
+          "when": "SAW_GROOVE",
+          "after": [],
+          "ask": "Something big was dragged past Owlhold.",
+          "reply": "On the forest road? That comes out by the old slipway. My dad saw oxen there one night, no lamps, no bells on them. He said he'd dreamt it.",
+          "again": "If it was a bell on that sledge then they put it in the water on purpose. You don't bring oxen that far by mistake."
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "speaker": "BROCK",
+      "name": "Brock",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "BROCK_DARK",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Are you really afraid of the dark?",
+          "reply": "Every night. I light the first lamp and I'm a bit less afraid. By the last one I've forgotten all about it. That's why I took the job.",
+          "again": "Dot isn't afraid of anything except the skin on soup. We make a good pair."
+        },
+        {
+          "slot": 2,
+          "key": "BROCK_ORDER",
+          "when": "READ_HOLD_LOG",
+          "after": [],
+          "ask": "Who told them to put the lamps out?",
+          "reply": "Nobody signed it. They only wrote 'a tired voice'. I've been tired. I never asked anyone to look the other way.",
+          "again": "If I'm ever told to see nothing, I'll want to know what's going past. Then I'll light a lamp."
+        },
+        {
+          "slot": 3,
+          "key": "BROCK_GROOVE",
+          "when": "SAW_GROOVE",
+          "after": [],
+          "ask": "What made the grooves in the floor?",
+          "reply": "Oak runners with a great weight on top. Put your hand in. It's as smooth as a spoon. They must have been at it all night.",
+          "again": "They go out of the east doors and just keep going, down to the water. I've never followed them. Not after supper, anyway."
+        },
+        {
+          "slot": 4,
+          "key": "BROCK_ANSWER",
+          "when": "ROAD_LIT",
+          "after": [],
+          "ask": "Who do you think blinked back?",
+          "reply": "Somebody who's awake when everyone else is asleep. I know how that feels. I hope they've got soup.",
+          "again": "I've started a second owl. This one's blue. It'll need to be posted, I suppose. Or sailed."
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "speaker": "DOT",
+      "name": "Dot",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "DOT_WOLVES",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "How do you know all the wolves?",
+          "reply": "I sit on the step and count ears. There's Dumpling, Gravel, Mrs. Plum and Not Gravel. Not Gravel looks just like Gravel.",
+          "again": "You mustn't wave a lamp at them. You wouldn't like it if somebody lit up your bed."
+        },
+        {
+          "slot": 2,
+          "key": "DOT_SOCK",
+          "when": "SAW_PEGS",
+          "after": [],
+          "ask": "Whose sock is that?",
+          "reply": "It was here when we came. It falls off and I put it back. One day somebody might want it.",
+          "again": "It used to fit me. I only tried it once. Then I said sorry to it."
+        },
+        {
+          "slot": 3,
+          "key": "DOT_OWL",
+          "when": "WORE_OWL",
+          "after": [],
+          "ask": "Does the owl really work?",
+          "reply": "Owls hear you, but they don't tell. So your owl asks everybody else not to tell. That's how Brock explained it.",
+          "again": "I tried mine on a goose. Geese don't care."
+        },
+        {
+          "slot": 4,
+          "key": "DOT_BLUE",
+          "when": "BLUE_ANSWER",
+          "after": [],
+          "ask": "I know somebody with a blue cup.",
+          "reply": "A lady in a boat? With a lamp in her cup? Then what does she drink her tea out of?",
+          "again": "I'm doing two blinks tonight. That means 'Have you had your tea?'"
         }
       ]
     }

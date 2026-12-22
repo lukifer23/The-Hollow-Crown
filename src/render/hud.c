@@ -480,6 +480,9 @@ void hud(Game *g) {
     case SWITCHBOARD:
         switchPanel(g);
         break;
+    case LAMP_TABLE:
+        roadPanel(g);
+        break;
     case STAR_SCOPE:
         printPanel(g);
         break;
