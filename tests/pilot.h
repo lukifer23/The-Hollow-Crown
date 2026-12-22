@@ -23,6 +23,7 @@ void knockWalk(bool together);
 void tideletterWalk(void);
 void owlholdWalk(bool returning);
 void owlholdChecks(void);
+void marchChecks(void);
 void holdOpens(void);
 void knockChecks(void);
 void jobChecks(void);

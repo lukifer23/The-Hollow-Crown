@@ -307,3 +307,13 @@ Brock and Dot arrived long afterward. They are trying to do one useful thing wel
 * **What stays open.** Someone answers with a blue light, one long and two short. Nobody at Owlhold knows who. Keep that answer for the March.
 * **Who can compare notes.** Tansy, Joss and Jory each have something to say about the light. None of them assumes the traveler has been to the Watch or met the stag.
 * **Peaceful throughout.** Nothing in this chapter can be fought. A warden's work is to leave people in the light and wolves in the dark.
+
+## The Bell in the Water
+
+Planned for 0.76. The great bell under the boats is **Osier's river bell**, hauled south on oak runners and waved through the toll as an empty load.
+
+* **What the traveler can prove.** Which bell it is. The bell can carry its own evidence, and someone who has met Bess or seen the school's key should be able to recognize it. A traveler who has met neither still learns that a village's name was filed off.
+* **It was hung, not lost.** Ropes hold it under the water on purpose. It rings when the ground below draws a breath, just before the water climbs. The people of the March use it as a warning, tie their cups down and carry on with supper.
+* **What stays open.** Who wanted it moved, whose voice gave the order and what is breathing. Sedge knows the noise and the water. She has no evidence about the palace end of the pipe. The River Warden and the flooded cathedral wait for a later chapter.
+* **Keep distinct.** Brindlewick's bell without a clapper, the bell on Rime's ear, the sky post bells, the pair behind the falls and the palace bell are other instruments.
+* **Peaceful throughout.** The water is slow and shallow where people walk. Nobody drowns and nothing here can be fought.

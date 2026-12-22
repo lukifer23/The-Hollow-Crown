@@ -468,6 +468,7 @@ static void unit(void) {
     listenerChecks();
     knockChecks();
     owlholdChecks();
+    marchChecks();
     jobChecks();
     hushChecks();
     friendsChecks();

@@ -1,6 +1,6 @@
 # The Road to King's Rest · 0.75 · Leave a Light On
 
-**0.75 is complete and installed.** The original Tekko has been released for play. No transfer, background test or installation is pending. 0.76 has not been started. Plan it with the owner first. See [Next](#next).
+**0.75 is complete and installed.** The original Tekko has been released for play. No transfer, background test or installation is pending. 0.76 is under way. Only the rules of the tide puzzle exist so far and nothing in the installed game has changed. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -136,9 +136,7 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next
 
-0.75 delivered the title page, the erase, the ledger and Owlhold. The next task is to plan 0.76 with the owner. Agree on the scope before building.
-
-**The leading option is the road to the Drowned March.** Owlhold left the road lit down to the water and a blue light that answers. Walk there, find who keeps it and learn what the bell did. The March was always meant to bring boats, rare fishing and the stolen bell. Good companions are a peaceful first night patrol with Dot, puzzles about tides and answered signals, and Dumpling's pups growing up. See [the road to King's Rest](ROADMAP.md#the-road-to-kings-rest).
+0.75 delivered the title page, the erase, the ledger and Owlhold. The next task is 0.76, [The Bell in the Water](ROADMAP.md#the-road-to-kings-rest). Follow the order of work there and the [story rules](NARRATIVE.md#the-bell-in-the-water). `march.c` holds the tide boards and `tests/march.c` tries every position. No save record, area, site or page has been added yet, so 0.75 saves are unaffected.
 
 After that come Osier, the Nightwardens' chain, hunting and an optional combat dungeon. Carry trade forward to an inn with real ownership. The merchant, naturalist and returning traveler journeys in [A living kingdom](ROADMAP.md#a-living-kingdom) are in. Keep both signals, Watch, Vault, Underfair, Bellbough and Owlhold in regression. Keep the farmer, miner, peaceful trader and angler paths alongside the campaign.
 
