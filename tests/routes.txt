@@ -65,3 +65,5 @@ amber
 barge
 merchant
 basket
+bounties
+wolfpack

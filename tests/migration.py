@@ -345,6 +345,16 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0xc0002, 1+64), # coil without call
               current[:92] + pack('<IIII', 0xc0002,1,0xc0100,1<<10), # sealed cell
               current[:92] + pack('<IIII', 0xc0002,1,0xc0102,1), # bypass before ticket
+              current[:92] + pack('<II', 0xd0001, 0), # empty job slot
+              current[:92] + pack('<II', 0xd0001, 1<<8), # progress without a job
+              current[:92] + pack('<II', 0xd0001, 1<<18), # needle without a job
+              current[:92] + pack('<II', 0xd0001, 4), # a delivery in the gathering slot
+              current[:92] + pack('<II', 0xd0001, 240<<19), # turn beyond the cycle
+              current[:92] + pack('<II', 0xd0002, 4 | 3<<8), # one stop too many
+              current[:92] + pack('<II', 0xd0004, 10 | 1001<<8), # past the end of the lane
+              current[:92] + pack('<II', 0xd0005, 13 | 4<<8), # a third wolf
+              current[:92] + pack('<4I', 0xd0001, 1 | 1<<18, 0xd0002, 4 | 1<<18), # two needles
+              current[:92] + pack('<4I', 0xd0002, 4, 0xd0001, 1), # slots out of order
               current[:92] + pack('<II', 0xb0100, 0), # no claims
               current[:92] + pack('<II', 0xb0100, 1), # brace before releasing the mould
               current[:92] + pack('<II', 0xb0101, 0x10), # no signal yet
@@ -502,6 +512,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
+                      current[:92]+pack('<II',0xd0001,16), # next job after the last den
+                      current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
+                      current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
                       current[:92]+pack('<II',0xb0102,1), # next cache group
                       current[:92]+pack('<II',0xb0001,128),
@@ -944,3 +957,30 @@ with TemporaryDirectory() as directory:
         assert fields[0xb0001]==0x36f and fields[0x90002]==0x57e0
         assert all(fields[0xc0100+board] for board in range(3))
     print(f"PASS 0.72 to Bellbough, three valves, both banks, {len(seed)} to {len(data)} bytes")
+
+# The completed 0.73 journey, all 36 stories. Taking every kind of work
+# adds five records and changes nothing that came before them.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-073.hex").read_text())
+    assert len(seed)==1176 and signed(seed[:-4])==seed
+    assert unpack_from("<5I",seed)==(0x4e574144,29,0,920,3)
+    assert unpack_from("<I",seed,len(seed)-4)[0]==0x8e4e4b53
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"board_opens")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>920
+        assert len(data)==len(seed)+40
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert all(((fields[0xd0001+k] & 255) - 1)//3 == k for k in range(5))
+        assert [k for k in range(5) if fields[0xd0001+k] & 1<<18]==[4]
+        # The clock and the wagon's takings run on. Everything else is as it was.
+        changed={k for k in old if k > 0xffff and old[k]!=fields.get(k)}
+        assert changed <= {0x90001}, [hex(k) for k in changed]
+        assert {k for k in fields if k>0xc0102}=={0xd0001+k for k in range(5)}
+        assert {k: fields[k] for k in old if k>=0xa0001}=={k: old[k] for k in old if k>=0xa0001}
+        assert fields[0x90002]==old[0x90002]
+    print(f"PASS 0.73 to the work board, five slips, both banks, {len(seed)} to {len(data)} bytes")

@@ -12,6 +12,12 @@ const Encounter encounters[] = {
     [BRASS_KEEPER] = {"Brass keeper", WARDEN, VAULT, 0, 7, 145, 60, 18, BOSS, 0},
     [CACHE_STONE] = {"Millstone imp", COBBLE, FIELD, -15, 49, 49, 18, 7, 0, 1},
     [WOOD_MOTH] = {"Glasswing", LANTERN_MOTH, FIELD, 16, 51, 44, 21, 9, 0, 2},
+    [ASH_WOLVES] = {"Ash wolf", HOUND, FIELD, 48, -32, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 1] = {"Ash wolf", HOUND, FIELD, 52, -34, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 2] = {"Ash wolf", HOUND, FIELD, -56, -65, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 3] = {"Ash wolf", HOUND, FIELD, -52, -63, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 4] = {"Ash wolf", HOUND, FIELD, 52, -118, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 5] = {"Ash wolf", HOUND, FIELD, 56, -117, 46, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -25,13 +31,14 @@ const Species species[] = {
 };
 
 void populate(Game *g) {
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (int i = 0; i < ASH_WOLVES; i++) {
         const Encounter *e = encounters + i;
         bool lost = (i >= BOLT && i <= ROOK) || (g->p.flags & e->flag) || (e->bit & g->p.cleared);
         g->enemy[i] =
             (Enemy){.x = e->x, .z = e->z, .hp = lost ? 0 : e->hp, .yaw = PI, .state = PATROL};
     }
     resetVesper(g);
+    callPack(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && encounters[n].area == g->p.area &&
@@ -139,7 +146,7 @@ void advanceEnemy(Game *g, int n) {
     }
     if (g->enemy[n].stagger)
         recoil(g, n);
-    if (n >= BOLT) {
+    if (n >= BOLT && n <= ROOK) {
         paradeEnemy(g, n);
         return;
     }
@@ -223,7 +230,9 @@ void advanceEnemy(Game *g, int n) {
     }
     g->fight.conflict = 175;
     e->pulse = keeper && e->hp <= spawn->hp * .56f;
-    if (line && d < (e->pulse ? 6.03f : s->reach - .38f)) {
+    // Wolves take turns. The second one circles while the first winds up.
+    bool wait = n >= ASH_WOLVES && g->enemy[ASH_WOLVES + ((n - ASH_WOLVES) ^ 1)].wind;
+    if (line && !wait && d < (e->pulse ? 6.03f : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);
         e->wind = e->pulse ? 72 : s->windup;

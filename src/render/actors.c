@@ -36,6 +36,9 @@ static void diamond(float x, float y, float z, Color c) {
     taper(x, y, z, .01, .2, .31, 4, c);
     taper(x, y + .31, z, .2, 0, .31, 4, c);
 }
+void goalMarker(float x, float y, float z, Color c) {
+    diamond(x, y, z, c);
+}
 static void lantern(float x, float y, float z, bool lit) {
     taper(x, y, z, .21, .16, 1.55, 6, 0x603e41);
     taper(x, y + 1.55, z, .43, .44, .68, 6, lit ? 0xffda59 : 0x4d536c);

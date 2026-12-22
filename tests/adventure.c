@@ -467,6 +467,7 @@ static void unit(void) {
     leafChecks();
     listenerChecks();
     knockChecks();
+    jobChecks();
     hushChecks();
     friendsChecks();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
@@ -508,6 +509,12 @@ int main(int argc, char **argv) {
         return 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
+    else if (!strcmp(argv[2], "bounties"))
+        bountiesWalk();
+    else if (!strcmp(argv[2], "wolfpack"))
+        wolfWalk();
+    else if (!strcmp(argv[2], "board_opens"))
+        boardOpens();
     else if (!strcmp(argv[2], "leaves"))
         leavesWalk();
     else if (!strcmp(argv[2], "tideletter"))

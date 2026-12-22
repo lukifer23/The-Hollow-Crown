@@ -140,8 +140,9 @@ typedef struct {
     int from, focus, filter, cursor, count;
     int totals[LIST_FILTERS], ids[QUEST_COUNT], metres[QUEST_COUNT];
     StoryPages complete, missing, visible;
-    bool leads;
+    bool leads, work;
     int prior;
+    int slip, reply, letGo; // Work page only. The reply is the job just paid.
 } QuestList;
 enum {
     UI = 1,
@@ -598,6 +599,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "orrery.h"
 #include "vesper.h"
 #include "amber.h"
+#include "jobs.h"
 enum { MET_NIM = 1, WEIGHED = 2, KEYSTONE = 4, CROSSING_TICKS = 112 };
 int weight(const Save *p, int side);
 bool islandFloor(float x, float z, float r);
@@ -763,6 +765,7 @@ typedef struct {
     QuestList index;
     Procession hart;
     Flock flock;
+    Labor labor;
     HighWind wind;
     Afterlight shade;
     SkyWork vault;
@@ -863,9 +866,27 @@ static inline int flagIndex(const Game *g) {
 static inline int placeIndex(const Game *g) {
     return g->pin < 0 && g->pin >= -NMARKS ? -1 - g->pin : -1;
 }
-static inline bool guidedTravel(const Game *g) {
-    return flagIndex(g) >= 0 || placeIndex(g) >= 0;
+static inline int workSlot(const Game *g) {
+    int k = WORK_PIN - g->pin;
+    return (unsigned)k < JOB_SLOTS ? k : -1;
 }
+static inline bool guidedTravel(const Game *g) {
+    return flagIndex(g) >= 0 || placeIndex(g) >= 0 || workSlot(g) >= 0;
+}
+// The work page and its places in the world. The saved word is in jobs.h.
+bool atBellBoard(const Game *g);
+const char *jobProblem(const Game *g, int slot);
+bool acceptJob(Game *g, int slot);
+void followJob(Game *g, int slot);
+bool finishJob(Game *g, int slot);
+void dropJob(Game *g, int slot);
+void jobInput(Game *g, unsigned hit);
+void jobStatus(const Game *g, int slot, char *line, int size);
+const Task *jobTask(const Game *g, int slot);
+bool jobPoint(const Game *g, int slot, Point *to);
+void workStep(Game *g);
+void callPack(Game *g);
+void routWolf(Game *g, int n);
 void pinDirection(Game *g, int pin);
 bool visitedPlace(const Save *p, int id);
 bool validVisits(const Save *p);

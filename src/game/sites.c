@@ -120,7 +120,7 @@ const Site sites[SITES] = {
     [CART_HIGH] = {FIELD, 452, -70, 0xe89a45, "Brake cart   /   South gate", ""},
     [CART_MID] = {FIELD, 337.74f, -107.4f, 0xe89a45, "Brake cart   /   The birches", ""},
     [CART_LOW] = {FIELD, 83.5f, -72, 0xe89a45, "Brake cart   /   Gannet Farm", ""},
-    [NOTICEBOARD] = {FIELD, -1.36f, 1, 0xffdc72, "Bell board   /   Quest leads", ""},
+    [NOTICEBOARD] = {FIELD, -1.36f, 1, 0xffdc72, "Bell board   /   Leads + work", ""},
     [KEEPER] = {FIELD, .7, -2, 0x356885, "Orrin  /  Bellkeeper",
                 "That bell has no clapper. I buried it myself. Ask Talla for a blade. Something "
                 "crossed the north bridge."},

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hoofbeat.h"
 
 void impact(Game *g, float x, float z, float height, Color color, int strength) {
     Fight *f = &g->fight;
@@ -104,6 +105,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (n >= BOLT && n <= ROOK) {
         g->sound = CHIME;
+        return;
+    }
+    if (n >= ASH_WOLVES) {
+        routWolf(g, n);
         return;
     }
     Save *p = &g->p;
@@ -340,6 +345,16 @@ static void projectiles(Game *g) {
         }
     }
 }
+// A beaten wolf turns tail. The run lasts as long as the picture does.
+static void wolfRun(Game *g, Enemy *e) {
+    float x = e->x - g->p.x, z = e->z - g->p.z, d = fmaxf(.05f, dist(x, z));
+    Point from = {e->x, e->z};
+    slide(FIELD, &e->x, &e->z, 6.2f * DT * x / d, 6.2f * DT * z / d, species[HOUND].radius);
+    float delta = dist(e->x - from.x, e->z - from.z);
+    e->speed = delta / DT;
+    e->walk = nextStride(e->walk, delta, legScale(HOUND_STEP), 1);
+    e->yaw += clamp(remainderf(atan2f(x, z) - e->yaw, 2 * PI), -.24f, .24f);
+}
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
     if (!outside(p->area) && p->area != VAULT && p->area != TRAINING && p->area != MERIDIAN)
@@ -373,6 +388,8 @@ bool combat(Game *g, Cmd c) {
         Enemy *e = g->enemy + i;
         if (e->fading) {
             --e->fading;
+            if (i >= ASH_WOLVES)
+                wolfRun(g, e);
             if (e->flash)
                 --e->flash;
         }

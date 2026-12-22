@@ -41,6 +41,7 @@ Save safeProfile(const Game *g) {
         restoreAppearance(&p, g->previous);
     p.followFlag = flagIndex(g) + 1;
     p.followPlace = placeIndex(g) + 1;
+    p.followWork = workSlot(g) + 1;
     p.viaSign = guidedTravel(g) ? g->viaSign : 0;
     // Never resume in the path of a swing whose warning was not saved.
     if (seekingDawn(&p)) {

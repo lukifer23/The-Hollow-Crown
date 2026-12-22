@@ -122,6 +122,8 @@ const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
+    if (workSlot(g) >= 0 && outside(g->p.area))
+        return g->p.area == FIELD ? jobTask(g, workSlot(g)) : roadTo(g->p.area, FIELD);
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
     if (g->p.riding && !g->pin && g->p.area == FIELD &&
@@ -470,6 +472,12 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         return true;
     }
     int id = task->site;
+    if (id == JOB_TARGET) {
+        if (p->area != FIELD || !jobPoint(g, workSlot(g), to))
+            return false;
+        if (crossing) guideCrossing(p, to);
+        return true;
+    }
     if (id == FOLD_TARGET && p->area == FIELD) {
         *to = flockGoal(p);
         if (crossing) guideCrossing(p, to);

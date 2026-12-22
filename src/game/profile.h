@@ -203,6 +203,8 @@ typedef struct {
     int viaSign;         // Persistent fork key for the chosen approach, 0 for a footpath.
     MapFlag flagsOnMap[MAP_FLAGS];
     int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance
+    uint32_t jobs[5];  // Bell board slots. See jobs.c for the word.
+    int followWork;    // Slot + 1 while a job owns the needle. Only set in a checkpoint.
 } Save;
 typedef struct {
     SETS(DECLARE_VALUE)

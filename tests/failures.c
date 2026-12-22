@@ -496,6 +496,53 @@ int main(int argc, char **argv) {
     assert(load(1, &disk) > 0 && !disk.knock);
     puts("PASS Bellbough local lines, signed ticket, call and coil under six interrupted writes "
          "each");
+    // Work on the board. Whatever fails, the card holds the goods and no
+    // pay, or the pay and no goods. The retry never pays a second time.
+    Game work = {.slot = 2};
+    resume(&work, (Save){.hp = 100, .x = -.07f, .z = 1, .tea = 2, .gold = 5, .herbs = 4});
+    assert(writeSave(2, &work.p));
+    for (int stage = 0; stage < 4; stage++) {
+        assert(load(2, &disk) > 0);
+        Save before = disk;
+        resume(&work, disk);
+        if (!stage)
+            assert(acceptJob(&work, DELIVER));
+        else if (stage == 1) {
+            work.p.x = jobAt(MILL_HINGES)->stop[0].x;
+            work.p.z = jobAt(MILL_HINGES)->stop[0].z;
+            workStep(&work);
+            assert(jobProgress(&work.p, DELIVER) == 1);
+        } else if (stage == 2) {
+            work.p.x = -.07f;
+            work.p.z = 1;
+            assert(acceptJob(&work, GATHER));
+        } else
+            assert(finishJob(&work, GATHER) && work.p.gold == 13 && work.p.herbs == 1);
+        assert(work.save);
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            work.save = 1;
+            finishSave(&work);
+            assert(work.page == PAUSE && work.card == expected[i] && !work.saved);
+            failure = OK;
+            assert(load(2, &disk) > 0 && !memcmp(disk.jobs, before.jobs, sizeof disk.jobs) &&
+                   disk.gold == before.gold && disk.herbs == before.herbs &&
+                   disk.followWork == before.followWork);
+        }
+        // Paid in memory is paid. Pressing A again during the outage adds nothing.
+        if (stage == 3)
+            assert(!finishJob(&work, GATHER) && work.p.gold == 13);
+        work.save = 3;
+        finishSave(&work);
+        assert(!work.card && load(2, &disk) > 0 &&
+               !memcmp(disk.jobs, work.p.jobs, sizeof disk.jobs) && disk.gold == work.p.gold &&
+               disk.herbs == work.p.herbs);
+    }
+    assert(disk.gold == 13 && disk.herbs == 1 && !heldJob(&disk, GATHER) &&
+           offeredJob(&disk, GATHER) != COUGH_POT && jobProgress(&disk, DELIVER) == 1);
+    resume(&work, disk);
+    assert(!finishJob(&work, GATHER) && work.p.gold == 13);
+    puts("PASS work accepted, carried and paid once under six interrupted writes each");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

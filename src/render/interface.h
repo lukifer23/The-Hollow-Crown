@@ -77,6 +77,8 @@ void reticle(const Game *g, int weaponId);
 int questIcon(int id);
 const char *questRegion(int id);
 void contentsPanel(const Game *g);
+void workPanel(const Game *g);
+void lookMeter(const Game *g);
 void recapPanel(const Game *g);
 // Journal prints precede the three loose drawings in tools/chapters.py.
 enum {

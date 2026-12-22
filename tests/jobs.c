@@ -1,0 +1,689 @@
+#include "pilot.h"
+#include "memories.h"
+
+static const Save fresh = {.hp = 100, .z = -27, .tea = 2};
+
+static void toBoardPage(Game *v) {
+    if (v->page != CONTENTS) {
+        v->p.area = FIELD;
+        v->p.x = -.07f;
+        v->p.z = 1;
+        v->page = PLAY;
+        v->pin = v->pin; // Opening a board never clears a needle.
+        openContents(v);
+        showLeads(v);
+    }
+    if (!v->index.work)
+        browseContents(v, (Cmd){.hit = Y});
+    assert(v->page == CONTENTS && v->index.work);
+}
+static void pick(Game *v, int slot) {
+    toBoardPage(v);
+    while (v->index.slip != slot)
+        browseContents(v, (Cmd){.hit = DOWN});
+}
+// Everything outside the board that must not move when a job does.
+static void sameWorld(const Save *a, const Save *b) {
+    Save x = *a, y = *b;
+    memset(x.jobs, 0, sizeof x.jobs);
+    memset(y.jobs, 0, sizeof y.jobs);
+    x.gold = y.gold = 0;
+    x.herbs = y.herbs = x.honey = y.honey = x.fish = y.fish = 0;
+    x.x = y.x = x.z = y.z = x.yaw = y.yaw = 0;
+    x.followWork = y.followWork = 0;
+    x.clock = y.clock = 0;
+    assert(!memcmp(&x, &y, sizeof x));
+}
+// Put a held job at its last step. Earlier steps are walked in the routes.
+static void ready(Game *v, int slot) {
+    int id = heldJob(&v->p, slot);
+    const Job *j = jobAt(id);
+    if (j->kind == GATHER) {
+        int now = stock(&v->p, j->item);
+        if (now < j->count)
+            assert(changeStock(&v->p, j->item, j->count - now));
+    } else
+        v->p.jobs[slot] |= (uint32_t)jobGoal(id) << 8;
+    assert(jobReady(&v->p, slot) && valid(&v->p));
+}
+
+static void tables(void) {
+    for (int id = 1; id < JOB_END; id++) {
+        const Job *j = jobAt(id);
+        assert(j && j->kind == (id - 1) / JOB_POOL && j->title && j->client && j->ask &&
+               j->thanks && j->pay >= 6 && j->pay <= 14);
+        assert(j->step[0].goal && j->step[0].site == JOB_TARGET);
+        if (j->kind == GATHER) {
+            assert(item(j->item) && j->count > 0);
+            // Never worth buying at one stall to sell to the board.
+            for (int k = 0; k < stalls[BUY].count; k++)
+                if (stalls[BUY].deals[k].item == j->item)
+                    assert(j->pay < -stalls[BUY].deals[k].coins * j->count);
+            for (int k = 0; k < stalls[SELL].count; k++)
+                if (stalls[SELL].deals[k].item == j->item)
+                    assert(j->pay > stalls[SELL].deals[k].coins * j->count);
+        }
+        if (j->kind == DELIVER || j->kind == LOOKOUT) {
+            assert(j->count >= 2 && j->count <= JOB_STOPS);
+            for (int k = 0; k < j->count; k++) {
+                Point at = j->stop[k];
+                assert(j->step[k].goal && j->done[k] && !solid(FIELD, at.x, at.z, .5f));
+                // A stop never sits on a story's evidence.
+                for (int s = 0; s < SITES; s++)
+                    if (sites[s].area == FIELD && memoryIndex(s) < 0 && s != CART_LOW)
+                        assert(dist(sites[s].x - at.x, sites[s].z - at.z) > TALK_RANGE);
+            }
+        }
+        if (j->kind == ESCORT) {
+            assert(j->step[1].goal && j->step[2].goal && laneLength(id) > 30);
+            Point last = lanePoint(id, 0);
+            for (float t = 0; t <= LANE_END; t += .5f) {
+                Point at = lanePoint(id, t);
+                assert(!solid(FIELD, at.x, at.z, .45f) && dist(at.x - last.x, at.z - last.z) < .1f);
+                last = at;
+            }
+        }
+        if (j->kind == HUNT)
+            assert(j->step[1].goal);
+    }
+    assert(!jobAt(0) && !jobAt(JOB_END) && !jobAt(-1));
+}
+
+static void rotation(void) {
+    for (int turns = 0; turns < 7; turns++) {
+        Save p = fresh;
+        for (int s = 0; s < JOB_SLOTS; s++)
+            p.jobs[s] = (uint32_t)turns << 19;
+        unsigned seen = 0;
+        int before[JOB_SLOTS] = {0};
+        for (int day = 0; day < 40; day++) {
+            p.sunrises = day;
+            for (int s = 0; s < JOB_SLOTS; s++) {
+                int id = offeredJob(&p, s);
+                assert(jobAt(id)->kind == s && id != before[s]);
+                assert(shownJob(&p, s) == id && !heldJob(&p, s));
+                before[s] = id;
+                seen |= 1u << id;
+            }
+        }
+        assert(seen == (1u << JOB_END) - 2);
+        p.sunrises = 99999;
+        for (int s = 0; s < JOB_SLOTS; s++)
+            assert(jobAt(offeredJob(&p, s))->kind == s);
+        assert(valid(&p));
+    }
+}
+
+static void holding(void) {
+    // Every job of every slot, held across a week, reloaded and paid once.
+    for (int day = 0; day < 9; day++)
+        for (int slot = 0; slot < JOB_SLOTS; slot++) {
+            Game v = {0};
+            Save start = fresh;
+            start.sunrises = day;
+            if (slot == HUNT) {
+                start.flags = ARMED;
+                start.weapon = SWORD;
+            }
+            resume(&v, start);
+            pick(&v, slot);
+            int id = offeredJob(&v.p, slot);
+            assert(!v.save && !memcmp(v.p.jobs, start.jobs, sizeof v.p.jobs));
+            browseContents(&v, (Cmd){.hit = A});
+            assert(heldJob(&v.p, slot) == id && v.save && workSlot(&v) == slot && valid(&v.p));
+            assert(v.page == CONTENTS && goal(&v)->site == JOB_TARGET);
+            sameWorld(&start, &v.p);
+            for (int n = 0; n < 7; n++) {
+                passTime(&v.p, DAY_TICKS);
+                assert(shownJob(&v.p, slot) == id);
+            }
+            Save disk;
+            Save shot = safeProfile(&v);
+            assert(shot.followWork == slot + 1 && valid(&shot));
+            assert(writeSave(2, &shot) && load(2, &disk) == 1 &&
+                   !memcmp(disk.jobs, shot.jobs, sizeof disk.jobs) &&
+                   disk.followWork == slot + 1);
+            resume(&v, disk);
+            assert(workSlot(&v) == slot && !v.p.followWork && heldJob(&v.p, slot) == id);
+
+            // Not finished: no pay, and the needle leads on.
+            pick(&v, slot);
+            if (!jobReady(&v.p, slot)) {
+                assert(jobProblem(&v, slot) && !finishJob(&v, slot));
+                browseContents(&v, (Cmd){.hit = A});
+                assert(v.page == MAP && workSlot(&v) == slot && !v.p.gold);
+                v.page = PLAY;
+            }
+            ready(&v, slot);
+            Point to;
+            assert(jobPoint(&v, slot, &to) && to.x == sites[NOTICEBOARD].x);
+            // Finished, but standing somewhere else.
+            v.p.x = 0;
+            v.p.z = -27;
+            assert(!finishJob(&v, slot) && !v.p.gold);
+
+            pick(&v, slot);
+            Save before = v.p;
+            v.p.gold = before.gold = 9999 - jobAt(id)->pay + 1;
+            assert(strstr(jobProblem(&v, slot), "purse") && !finishJob(&v, slot));
+            browseContents(&v, (Cmd){.hit = A});
+            assert(!memcmp(&v.p, &before, sizeof before) && v.notice && !v.index.reply);
+            v.p.gold = 9999 - jobAt(id)->pay;
+            v.save = 0;
+            browseContents(&v, (Cmd){.hit = A});
+            assert(v.p.gold == 9999 && v.save && v.index.reply == id && valid(&v.p));
+            assert(!heldJob(&v.p, slot) && offeredJob(&v.p, slot) != id && workSlot(&v) < 0);
+            if (jobAt(id)->kind == GATHER)
+                assert(!stock(&v.p, jobAt(id)->item));
+            sameWorld(&before, &v.p);
+            // Pressing on takes a new slip. It can never pay the old one.
+            assert(!finishJob(&v, slot) && v.p.gold == 9999);
+        }
+}
+
+static void givingBack(void) {
+    for (int slot = 0; slot < JOB_SLOTS; slot++) {
+        Game v = {0};
+        Save start = fresh;
+        start.flags = ARMED;
+        start.weapon = SWORD;
+        resume(&v, start);
+        pick(&v, slot);
+        int id = offeredJob(&v.p, slot);
+        browseContents(&v, (Cmd){.hit = X});
+        assert(!v.index.letGo && !v.p.jobs[slot]);
+        browseContents(&v, (Cmd){.hit = A});
+        if (slot != GATHER)
+            v.p.jobs[slot] |= 1u << 8;
+        browseContents(&v, (Cmd){.hit = X});
+        assert(v.index.letGo && heldJob(&v.p, slot) == id);
+        browseContents(&v, (Cmd){.hit = DOWN});
+        browseContents(&v, (Cmd){.hit = UP});
+        assert(!v.index.letGo && heldJob(&v.p, slot) == id);
+        browseContents(&v, (Cmd){.hit = X});
+        v.save = 0;
+        browseContents(&v, (Cmd){.hit = X});
+        // The same slip goes back up. It costs nothing and rerolls nothing.
+        assert(!v.p.jobs[slot] && offeredJob(&v.p, slot) == id && v.save && !v.pin);
+        sameWorld(&start, &v.p);
+        browseContents(&v, (Cmd){.hit = A});
+        assert(heldJob(&v.p, slot) == id && !jobProgress(&v.p, slot));
+        // A needle that belongs to something else survives.
+        pinDirection(&v, -1);
+        dropJob(&v, slot);
+        assert(v.pin == -1);
+    }
+    // The five slots are independent, and only one owns the needle.
+    Game v = {0};
+    Save start = fresh;
+    start.flags = ARMED;
+    start.weapon = SWORD;
+    resume(&v, start);
+    for (int s = 0; s < JOB_SLOTS; s++) {
+        pick(&v, s);
+        browseContents(&v, (Cmd){.hit = A});
+    }
+    assert(workSlot(&v) == HUNT);
+    for (int s = 0; s < JOB_SLOTS; s++)
+        assert(heldJob(&v.p, s));
+    dropJob(&v, LOOKOUT);
+    assert(workSlot(&v) == HUNT && !heldJob(&v.p, LOOKOUT) && heldJob(&v.p, ESCORT));
+    browseContents(&v, (Cmd){.hit = Y});
+    assert(v.index.leads && !v.index.work);
+    browseContents(&v, (Cmd){.hit = Y});
+    browseContents(&v, (Cmd){.hit = B});
+    assert(v.page == PLAY);
+
+    // Without a weapon the hunt waits and says why.
+    resume(&v, fresh);
+    pick(&v, HUNT);
+    browseContents(&v, (Cmd){.hit = A});
+    assert(!v.p.jobs[HUNT] && !v.save && v.notice && strstr(v.msg, "Talla"));
+}
+
+static void badRecords(void) {
+    Save p = fresh;
+    assert(valid(&p));
+    const uint32_t bad[] = {JOB_END, 1u << 8, 1u << 18, 1u << 27, (uint32_t)JOB_TURNS << 19,
+                            MILL_HINGES, COUGH_POT | 1u << 8};
+    for (int i = 0; i < COUNT(bad); i++) {
+        p = fresh;
+        p.jobs[GATHER] = bad[i];
+        assert(!valid(&p));
+    }
+    p = fresh;
+    p.jobs[DELIVER] = MILL_HINGES | 3u << 8;
+    assert(!valid(&p));
+    p.jobs[DELIVER] = MILL_HINGES | 2u << 8;
+    assert(valid(&p));
+    p.followWork = GATHER + 1;
+    assert(!valid(&p));
+    p.followWork = DELIVER + 1;
+    assert(valid(&p));
+    p.followPlace = 1;
+    p.placesRead = 1;
+    assert(!valid(&p));
+    p.followPlace = 0;
+    p.followWork = JOB_SLOTS + 1;
+    assert(!valid(&p));
+    p = fresh;
+    p.jobs[ESCORT] = GOOSE_BISCUIT | (LANE_END + 1u) << 8;
+    assert(!valid(&p));
+    p.jobs[ESCORT] = 0;
+    p.jobs[HUNT] = OAT_WOLVES | 4u << 8;
+    assert(!valid(&p));
+}
+
+static void gooseKeepsPace(void) {
+    for (int id = GOOSE_BISCUIT; id <= GOOSE_PUDDLE; id++) {
+        Game v = {0};
+        Save p = fresh;
+        p.jobs[ESCORT] = id;
+        Point at = lanePoint(id, 0);
+        p.x = at.x + 1.6f;
+        p.z = at.z + 1.6f;
+        resume(&v, p);
+        int moving = 0, saves = 0;
+        for (int i = 0; i < 4000 && !jobReady(&v.p, ESCORT); i++) {
+            Point goose = v.labor.goosing ? v.labor.goose : at;
+            if (i > 200 && i < 500) {
+                // Wander off. She waits, and nothing is lost.
+                v.p.x = goose.x;
+                v.p.z = goose.z + 14;
+                int hold = jobProgress(&v.p, ESCORT);
+                workStep(&v);
+                assert(jobProgress(&v.p, ESCORT) == hold && jobTask(&v, ESCORT)->goal ==
+                       jobAt(id)->step[2].goal);
+                Point to;
+                assert(jobPoint(&v, ESCORT, &to) && dist(to.x - goose.x, to.z - goose.z) < .1f);
+                continue;
+            }
+            if (i == 900) {
+                int was = jobProgress(&v.p, ESCORT);
+                Save shot = safeProfile(&v);
+                shot.x = at.x + 1.6f; // A tested open spot, some way behind.
+                shot.z = at.z + 1.6f;
+                resume(&v, shot);
+                assert(!v.labor.goosing && jobProgress(&v.p, ESCORT) == was);
+                workStep(&v);
+                assert(dist(v.labor.goose.x - goose.x, v.labor.goose.z - goose.z) < .12f);
+                continue;
+            }
+            v.p.x = goose.x + 1.2f;
+            v.p.z = goose.z + 1.2f;
+            v.save = 0;
+            workStep(&v);
+            saves += v.save;
+            Point now = v.labor.goose;
+            float step = dist(now.x - goose.x, now.z - goose.z);
+            assert(step <= 7.01f * DT);
+            moving += step > 0;
+        }
+        assert(jobReady(&v.p, ESCORT) && moving > 500 && saves >= 3 && saves <= 5);
+        Point end = lanePoint(id, LANE_END);
+        assert(dist(v.labor.goose.x - end.x, v.labor.goose.z - end.z) < 1.6f);
+    }
+}
+
+static void wolves(void) {
+    for (int id = OAT_WOLVES; id <= FOLD_WOLVES; id++) {
+        int first = ASH_WOLVES + (id - OAT_WOLVES) * WOLVES;
+        Game v = {0};
+        Save p = fresh;
+        p.flags = ARMED;
+        p.weapon = SWORD;
+        resume(&v, p);
+        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+            assert(!hostile(&v, n));
+        // Two wolves a slip, and nobody else's den wakes up.
+        p.jobs[HUNT] = id;
+        resume(&v, p);
+        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+            assert(hostile(&v, n) == (n >= first && n < first + WOLVES));
+        Save before = v.p;
+        strike(&v, first + 1, SWORD, 500);
+        assert(!hostile(&v, first + 1) && hostile(&v, first) && v.save &&
+               jobProgress(&v.p, HUNT) == 2 && v.enemy[first + 1].fading);
+        strike(&v, first + 1, SWORD, 500);
+        assert(jobProgress(&v.p, HUNT) == 2);
+        Save shot = safeProfile(&v);
+        resume(&v, shot);
+        assert(hostile(&v, first) && !hostile(&v, first + 1));
+        strike(&v, first, SWORD, 500);
+        assert(jobReady(&v.p, HUNT) && v.p.cleared == before.cleared && v.p.flags == before.flags &&
+               v.p.gold == before.gold && v.p.xp == before.xp && v.p.watched == before.watched);
+        resume(&v, safeProfile(&v));
+        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+            assert(!hostile(&v, n));
+
+        // Accepted right in the den: they stay away until there is room.
+        p = fresh;
+        p.flags = ARMED;
+        p.weapon = SWORD;
+        while (offeredJob(&p, HUNT) != id)
+            ++p.sunrises;
+        resume(&v, p);
+        v.p.x = encounters[first].x;
+        v.p.z = encounters[first].z;
+        assert(acceptJob(&v, HUNT));
+        workStep(&v);
+        assert(!hostile(&v, first) && jobTask(&v, HUNT)->goal == jobAt(id)->step[1].goal);
+        v.p.x = 0;
+        v.p.z = -5;
+        workStep(&v);
+        assert(hostile(&v, first) && jobTask(&v, HUNT)->goal == jobAt(id)->step[0].goal);
+        dropJob(&v, HUNT);
+        assert(!hostile(&v, first) && !hostile(&v, first + 1));
+    }
+}
+
+void jobChecks(void) {
+    tables();
+    rotation();
+    holding();
+    givingBack();
+    badRecords();
+    gooseKeepsPace();
+    wolves();
+    // No finished story gives or takes a job, and no job is a story.
+    Game v = {0};
+    resume(&v, fresh);
+    StoryPages none = finishedStories(&v.p);
+    for (int round = 0; round < 9; round++)
+        for (int s = 0; s < HUNT; s++) {
+            pick(&v, s);
+            assert(acceptJob(&v, s));
+            ready(&v, s);
+            assert(finishJob(&v, s));
+        }
+    assert(samePages(finishedStories(&v.p), none) && !anyPages(v.p.leads) && !v.p.xp &&
+           journalCount(&v.p) == Q_VANISHED && valid(&v.p));
+    puts("PASS fifteen jobs, daily rotation, held slips, one payment, full purse, giving back, bad "
+         "records, three geese and three dens");
+}
+
+static void toBell(void) {
+    go(0, -3.6f);
+    go(2.32f, 1);
+    go(1.3f, .12f);
+    go(-.07f, 1);
+    pauseSteps(12);
+    use(NOTICEBOARD);
+    assert(g.page == CONTENTS && g.index.leads);
+    press(Y);
+    assert(g.index.work);
+}
+static void slip(int slot) {
+    assert(g.index.work);
+    while (g.index.slip != slot)
+        press(DOWN);
+}
+static void sameJobs(void) {
+    uint32_t held[JOB_SLOTS];
+    memcpy(held, g.p.jobs, sizeof held);
+    int pin = g.pin, gold = g.p.gold;
+    resumeTrip();
+    // A goose beside us may take a few steps around the menu, only forward.
+    int walked = jobProgress(&g.p, ESCORT) - (int)(held[ESCORT] >> 8 & 1023);
+    assert(walked >= 0 && walked <= 6);
+    held[ESCORT] += (uint32_t)walked << 8;
+    assert(!memcmp(held, g.p.jobs, sizeof held) && g.pin == pin && g.p.gold == gold);
+}
+// Pick the needle back up from the journal, far from the bell.
+static void showWay(int slot, const char *view) {
+    press(SELECT);
+    press(SPRINT);
+    assert(g.index.leads);
+    press(Y);
+    slip(slot);
+    if (view)
+        mark(view);
+    press(A);
+    assert(g.page == MAP && g.desk.mode == JOURNEY_MAP && workSlot(&g) == slot);
+    press(SELECT);
+    assert(g.page == PLAY && goal(&g)->site == JOB_TARGET);
+}
+// Follow the live needle until a stop is reached or the goods are complete.
+static void walkStop(int slot) {
+    int before = jobProgress(&g.p, slot);
+    for (int i = 0; i < 9000 && jobProgress(&g.p, slot) == before; i++) {
+        Point t;
+        float d;
+        assert(goal(&g)->site == JOB_TARGET && guideTurn(&g, &t, &d) && g.guide.found);
+        float a = atan2f(t.x - g.p.x, t.z - g.p.z);
+        float turn = clamp(remainderf(a - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
+        float dir = a - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
+        float pace = d > .4f ? 1 : 0;
+        cmd((Cmd){.turn = turn, .x = pace * sinf(dir), .z = pace * cosf(dir)});
+        assert(g.page == PLAY && g.p.hp == 100);
+    }
+    assert(jobProgress(&g.p, slot) == before + 1);
+}
+static void homeToBell(void) {
+    approach(JOB_TARGET, 9, NULL);
+    // The last steps go around the frame, as anybody would.
+    go(g.p.x < -3 ? -3 : 2.32f, g.p.z > 1 ? 4.4f : -3.6f);
+    go(2.32f, g.p.z > 1 ? 4.4f : -3.6f);
+    go(2.32f, 1);
+    go(-.07f, 1);
+    pauseSteps(12);
+    use(NOTICEBOARD);
+    press(Y);
+}
+static void paid(int slot, int coins, const char *view) {
+    int before = g.p.gold, id = heldJob(&g.p, slot);
+    slip(slot);
+    assert(jobReady(&g.p, slot));
+    press(A);
+    assert(g.p.gold == before + coins && g.index.reply == id && !heldJob(&g.p, slot));
+    if (view)
+        mark(view);
+}
+
+// Four peaceful jobs from one visit. No weapon, no story and no XP.
+void bountiesWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    toBell();
+    mark("workPage");
+    slip(HUNT);
+    press(A);
+    assert(!g.p.jobs[HUNT] && g.notice);
+    mark("needBlade");
+    slip(GATHER);
+    press(A);
+    assert(heldJob(&g.p, GATHER) == COUGH_POT);
+    slip(DELIVER);
+    press(A);
+    slip(LOOKOUT);
+    press(A);
+    slip(ESCORT);
+    mark("gooseSlip");
+    press(A);
+    press(X);
+    mark("giveBack");
+    press(X);
+    assert(!heldJob(&g.p, ESCORT));
+    press(A);
+    assert(heldJob(&g.p, ESCORT) == GOOSE_BISCUIT);
+    press(B);
+    sameJobs();
+
+    showWay(DELIVER, "pocketSlips");
+    approach(JOB_TARGET, 5, "parcel");
+    walkStop(DELIVER);
+    mark("packed");
+    sameJobs();
+
+    showWay(LOOKOUT, NULL);
+    for (int stop = 0; stop < 3; stop++) {
+        approach(JOB_TARGET, 1.6f, NULL);
+        pauseSteps(24);
+        if (!stop)
+            mark("goodLook");
+        walkStop(LOOKOUT);
+        if (!stop)
+            sameJobs();
+    }
+    showWay(GATHER, NULL);
+    for (int n = 1; n <= 3; n++) {
+        approach(JOB_TARGET, 1.8f, NULL);
+        assert(g.target >= HERB1 && g.target <= HERB4);
+        press(A);
+        assert(g.p.herbs == n && g.page == PLAY);
+    }
+    assert(jobReady(&g.p, GATHER));
+
+    showWay(DELIVER, NULL);
+    walkStop(DELIVER);
+    mark("millDoor");
+    assert(jobReady(&g.p, DELIVER));
+    sameJobs();
+
+    showWay(ESCORT, NULL);
+    approach(JOB_TARGET, 8, "foundBiscuit");
+    bool halfway = false;
+    // Trust only the needle. It has to bring both of them home.
+    for (int i = 0; i < 9000 && !jobReady(&g.p, ESCORT); i++) {
+        Point t;
+        float d;
+        assert(goal(&g)->site == JOB_TARGET && guideTurn(&g, &t, &d) && g.guide.found);
+        assert(dist(g.labor.goose.x - g.p.x, g.labor.goose.z - g.p.z) < 11);
+        float x = t.x - g.p.x, z = t.z - g.p.z;
+        if (jobProgress(&g.p, ESCORT) > 480 && !halfway) {
+            halfway = true;
+            mark("walkHome");
+            sameJobs();
+            continue;
+        }
+        float a = atan2f(x, z), turn = clamp(remainderf(a - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
+        float dir = a - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
+        float pace = d > .4f ? 1 : 0;
+        cmd((Cmd){.turn = turn, .x = pace * sinf(dir), .z = pace * cosf(dir)});
+    }
+    assert(halfway && jobReady(&g.p, ESCORT));
+    mark("gooseHome");
+    homeToBell();
+    mark("payDay");
+    paid(ESCORT, 10, "thankYou");
+    paid(GATHER, 8, NULL);
+    paid(DELIVER, 11, NULL);
+    paid(LOOKOUT, 8, NULL);
+    slip(GATHER);
+    mark("newSlips");
+    press(B);
+    resumeTrip();
+    assert(g.p.gold == 37 && !g.p.herbs && !g.p.xp && !g.p.flags && !g.p.weapon &&
+           !anyPages(g.p.leads) && g.p.tracked == Q_BELL && journalCount(&g.p) >= Q_VANISHED &&
+           !anyPages(finishedStories(&g.p)) && valid(&g.p));
+    for (int s = 0; s < HUNT; s++)
+        assert(!heldJob(&g.p, s) && g.p.jobs[s]);
+    puts("PASS four peaceful jobs, five reloads, goose home, 37 coins and no story touched");
+}
+
+static void scareWolf(int n, const char *view) {
+    Enemy *e = g.enemy + n;
+    for (int i = 0; i < 2400 && e->hp > 0; i++) {
+        float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z);
+        const Enemy *other = g.enemy + ASH_WOLVES + ((n - ASH_WOLVES) ^ 1);
+        const Enemy *near = other->wind ? other : e;
+        float a = atan2f(near->x - g.p.x, near->z - g.p.z);
+        float turn = clamp(remainderf(a - g.p.yaw, 2 * PI) * 3, -1, 1);
+        float dir = atan2f(x, z) - g.p.yaw;
+        Cmd c = {.turn = turn};
+        if (near->wind && near->wind < 9) {
+            c.held = L;
+            c.hit = near->wind == 8 ? L : 0;
+        } else {
+            c.held = d < 3.4f ? X : 0;
+            if (d > 2)
+                c.x = sinf(dir), c.z = cosf(dir);
+        }
+        if (view && near->wind == 20) {
+            markHeld(view, c);
+            view = NULL;
+        }
+        cmd(c);
+        assert(g.p.hp > 0 && g.page == PLAY);
+    }
+    assert(e->hp <= 0 && !hostile(&g, n));
+}
+
+void wolfWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    go(0, -3.6f);
+    go(6, 0);
+    use(SMITH);
+    assert(g.p.weapon == SWORD);
+    int flags = g.p.flags, xp = g.p.xp;
+    go(2.32f, 1);
+    go(-.07f, 1);
+    pauseSteps(12);
+    use(NOTICEBOARD);
+    press(Y);
+    slip(HUNT);
+    mark("wolfSlip");
+    press(A);
+    assert(heldJob(&g.p, HUNT) == OAT_WOLVES);
+    press(B);
+    sameJobs();
+    approach(JOB_TARGET, 13, "inTheOats");
+    int first = hostile(&g, ASH_WOLVES) ? ASH_WOLVES : ASH_WOLVES + 1;
+    scareWolf(first, "ashWolf");
+    assert(g.enemy[first].fading);
+    pauseSteps(8);
+    mark("offItGoes");
+    assert(__builtin_popcount(jobProgress(&g.p, HUNT)) == 1);
+    int left = first == ASH_WOLVES ? ASH_WOLVES + 1 : ASH_WOLVES;
+    scareWolf(left, NULL);
+    pauseSteps(70);
+    assert(jobReady(&g.p, HUNT));
+    mark("hillsClear");
+    sameJobs();
+    assert(!hostile(&g, first) && !hostile(&g, left));
+    homeToBell();
+    paid(HUNT, 13, "wolfThanks");
+    assert(offeredJob(&g.p, HUNT) == LANE_WOLVES);
+    press(B);
+    resumeTrip();
+    assert(g.p.gold == 13 && g.p.xp == xp && g.p.flags == flags && !g.p.cleared &&
+           !g.p.watched && !anyPages(g.p.leads) && valid(&g.p));
+    puts("PASS armed hunt, two wolves home, one reload, thirteen coins and no quest victory");
+}
+
+// A 0.73 traveler with 36 finished stories, 44 coins and no board records.
+void boardOpens(void) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    press(A);
+    Save old = g.p;
+    assert(old.xp == 1910 && old.gold == 44 && old.partnership == 5 &&
+           samePages(finishedStories(&old), firstPages(QUEST_COUNT)));
+    for (int s = 0; s < JOB_SLOTS; s++)
+        assert(!old.jobs[s] && jobAt(offeredJob(&old, s)));
+    press(SELECT);
+    if (g.page != BOOK)
+        press(SELECT);
+    press(SPRINT);
+    assert(g.index.leads && !g.index.count);
+    press(Y);
+    for (int s = 0; s < JOB_SLOTS; s++) {
+        slip(s);
+        press(A);
+        assert(heldJob(&g.p, s));
+    }
+    uint32_t held[JOB_SLOTS];
+    memcpy(held, g.p.jobs, sizeof held);
+    press(SELECT);
+    resumeTrip();
+    assert(!memcmp(held, g.p.jobs, sizeof held) && workSlot(&g) == HUNT && g.p.gold == 44 &&
+           g.p.xp == old.xp && samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)) &&
+           !memcmp(g.p.conversations, old.conversations, sizeof old.conversations) &&
+           !memcmp(g.p.valves, old.valves, sizeof old.valves) && g.p.till >= old.till);
+    // A second checkpoint, so both banks hold the slips.
+    resumeTrip();
+    puts("PASS 36 finished stories take five jobs and keep every earlier record");
+}

@@ -289,4 +289,5 @@ void countryLife(const Game *g) {
     schoolyard(g);
     procession(g);
     gannetFlock(g);
+    workScene(g);
 }

@@ -103,6 +103,10 @@ static void turnNotices(Game *g, unsigned h) {
     QuestList *list = &g->index;
     if ((h & B) && list->from == PLAY) {
         g->page = PLAY;
+    } else if (h & Y) {
+        list->work = true;
+        g->notice = 0;
+        g->sound = RUSTLE;
     } else if (h & (B | SPRINT | SHOT)) {
         list->leads = false;
         filterList(g, list->prior);
@@ -131,6 +135,15 @@ static void turnNotices(Game *g, unsigned h) {
 void browseContents(Game *g, Cmd c) {
     QuestList *list = &g->index;
     unsigned h = c.hit;
+    if (list->work && !(h & (START | SELECT))) {
+        // The way out is the same one the leads use.
+        if (h & (B | SPRINT | SHOT))
+            list->work = false;
+        else {
+            jobInput(g, h);
+            return;
+        }
+    }
     if (list->leads && !(h & (START | SELECT))) {
         turnNotices(g, h);
         return;

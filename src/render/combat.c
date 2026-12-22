@@ -231,7 +231,7 @@ void foes(Game *g) {
             continue;
         float x = e->x, z = e->z;
         int shadeAlpha = 180;
-        if (e->fading) {
+        if (e->fading && i < ASH_WOLVES) {
             float u = clamp((STILL_TICKS - e->fading) / 14.f, 0, 1);
             x += e->recoil.x * u * (2 - u);
             z += e->recoil.z * u * (2 - u);

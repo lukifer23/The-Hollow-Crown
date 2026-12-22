@@ -151,6 +151,11 @@ static void buckle(Rig *r, const Enemy *e, int kind) {
                           0x31234a, 0xe1ffe4}};
     Color colors[9];
     memcpy(colors, palettes[kind], sizeof colors);
+    if (e->toy >= ASH_WOLVES) {
+        const Color ash[] = {0xa9a7ae, 0x6d6673, 0xe9dccb, 0xd9cdbd, 0x8d8791,
+                             0x7b6f7c, 0xc6b7a8, 0x1c1a28, 0xffd97a};
+        memcpy(colors, ash, sizeof colors);
+    }
     if (e->toy == BOLT) {
         const Color bronze[] = {0xdb6425, 0xc53b30, 0xffdb7a, 0xffb831, 0x36abd1,
                                 0x963653, 0xf6e677, 0x211933, 0x8ffffc};
@@ -219,7 +224,8 @@ static void dogPose(Rig *r, const Enemy *e, const Joint *base, Point grade, floa
                 0);
     rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146, -1.076}, -.373f * stride,
                 .325f * sinf(t * 4 - .418f), 0);
-    drawEmbers(r, &quarryHound, e->fading, 2);
+    bool wolf = e->toy >= ASH_WOLVES;
+    drawEmbers(r, &quarryHound, wolf && e->fading > 36 ? 0 : e->fading, 2);
     if (e->toy == BOLT && !e->fading) {
         V base = transform(p + BODY, (V){0, 1.19f, -.206f});
         V tip = transform(p + BODY, (V){0, 1.78f, -.206f});
@@ -287,7 +293,8 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
     float raise = e->wind ? clamp(1.74f * (1 - w), 0, 1) * clamp(w * 6.72f, 0, 1) : 0;
     int rest = e->pulse ? 83 : species[kind].rest;
     float hit = e->state == RECOVER ? clamp(1 - (rest - e->wait) / 16.f, 0, 1) : 0;
-    float still = e->fading ? clamp((STILL_TICKS - e->fading) * .083f, 0, 1) : 0;
+    // A wolf keeps running. Only its last few steps turn to dust.
+    float still = e->fading && e->toy < ASH_WOLVES ? clamp((STILL_TICKS - e->fading) * .083f, 0, 1) : 0;
     stride *= 1 - still;
     if (still) {
         // Crouch into the first step back, then lift the face into the light.

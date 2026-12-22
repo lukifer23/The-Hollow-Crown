@@ -1235,3 +1235,32 @@ for caption in ("answered","copperWire"):
     assert pixels_in(lines[caption],(49,345,590,427),cream)>2200, caption
 assert pixels_in(lines["silkDoor"],(0,75,640,217),teal)>3600
 print("PASS Bellbough outbound and return circuits, stamped answer, call, coil and ribbons")
+
+# The Work page shares the board with leads. At the smallest render width
+# every row, its pay and the paper slip must still read.
+def light_board(frames):
+    rows = list(frames)
+    assert max(int(row['upload_bytes']) for row in rows) <= 131072
+    assert not any(int(row['gate_fallback']) or int(row['gate_cancel']) for row in rows)
+
+work = capture(("workPage","giveBack","goodLook","walkHome","payDay","thankYou","newSlips"),
+               width=320, route="build/bounties.txt", index="build/bounties-points.txt",
+               verify=True, metrics=light_board)
+ink = lambda r,g,b: r<96 and g<82 and b<110
+for page in ("workPage","payDay","thankYou","newSlips"):
+    for row in range(5):
+        y = 76+31*row
+        assert pixels_in(work[page],(536,y,592,y+29),amber)>90, (page,row)
+    assert pixels_in(work[page],(50,240,594,327),ink)>900, page
+for row in range(4):
+    assert pixels_in(work["payDay"],(51,78+31*row,76,103+31*row),teal)>60, row
+assert ImageChops.difference(work["workPage"],work["giveBack"]).crop((45,330,595,455)).getbbox()
+assert pixels_in(work["goodLook"],(189,380,451,389),amber)>300
+assert pixels_in(work["walkHome"],(170,330,300,440),cream)>400
+wolf = capture(("wolfSlip","ashWolf","offItGoes","wolfThanks"), width=320,
+               route="build/wolfpack.txt", index="build/wolfpack-points.txt", verify=True,
+               metrics=light_board)
+grey = lambda r,g,b: 90<r<215 and abs(r-g)<22 and abs(g-b)<34
+assert pixels_in(wolf["ashWolf"],(160,60,460,280),grey)>5000
+assert pixels_in(wolf["offItGoes"],(180,60,420,240),grey)>2500
+print("PASS five work slips, pay and paper at 320, a visible goose and two ash wolves")

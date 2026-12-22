@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p))
+        !validFinds(p) || !validKnock(p) || !validJobs(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -254,6 +254,8 @@ enum {
     BOUGH_VISITS = 0xc0001,
     BOUGH_HISTORY = 0xc0002,
     VALVE_BASE = 0xc0100,
+    JOBS_BASE = 0xd0001,
+    JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 typedef struct {
@@ -294,7 +296,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves),
+        COUNT(((Save *)0)->valves) + JOB_SLOTS,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -449,6 +451,20 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.valves[tag - VALVE_BASE] = value;
+                continue;
+            }
+            if (tag >= JOBS_BASE && tag < JOBS_BASE + JOB_SLOTS) {
+                // A job this build doesn't know belongs to a newer board.
+                if ((value >> 27) || (value & 255u) >= JOB_END)
+                    return -2;
+                if (!value || ((value & JOB_FOLLOWED) && r->p.followWork))
+                    return -1;
+                int slot = tag - JOBS_BASE;
+                r->p.jobs[slot] = value & ~JOB_FOLLOWED;
+                if (value & JOB_FOLLOWED)
+                    r->p.followWork = slot + 1;
+                if (!validJobs(&r->p))
+                    return -1;
                 continue;
             }
             if (tag == BOUGH_VISITS) {
@@ -1113,6 +1129,11 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             if (val->p.valves[k]) {
                 put(&b, VALVE_BASE + k);
                 put(&b, val->p.valves[k]);
+            }
+        for (int k = 0; k < JOB_SLOTS; k++)
+            if (val->p.jobs[k]) {
+                put(&b, JOBS_BASE + k);
+                put(&b, val->p.jobs[k] | (val->p.followWork == k + 1 ? JOB_FOLLOWED : 0));
             }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

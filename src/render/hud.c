@@ -343,6 +343,7 @@ static void hudPlay(Game *g) {
         lockPanel(g);
     danger(g);
     sketchMeter(g);
+    lookMeter(g);
     reticle(g, id);
     if (g->target >= 0) {
         bool friend = memoryIndex(g->target) >= 0;

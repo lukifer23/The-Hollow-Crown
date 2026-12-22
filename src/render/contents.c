@@ -83,7 +83,8 @@ static void noticesPanel(const Game *g) {
     icon(41, 29, 36, I_BELL, GOLD);
     label(86, 26, 1, GOLD, "Bell board");
     label(288, 32, 0, TEAL, "Quest leads");
-    label(-536, 32, 0, MUTED, "%d / %d", q->count ? q->cursor + 1 : 0, q->count);
+    label(424, 32, 0, GOLD, "Y   Work");
+    label(-554, 32, 0, MUTED, "%d / %d", q->count ? q->cursor + 1 : 0, q->count);
     rect(41, 70, 556, 1, GOLD, 150);
     if (!q->count) {
         icon(293, 122, 54, I_CHECK, TEAL);
@@ -91,7 +92,7 @@ static void noticesPanel(const Game *g) {
         label(-320, 274, 0, CREAM,
               q->totals[LIST_OPEN] ? "Open the quest list to see which stories still need you."
                                    : "Every story in this book is complete. Enjoy the road!");
-        label(-320, 423, 0, CREAM, "R2   Quest list          B   Back");
+        label(-320, 423, 0, CREAM, "Y   Work        R2   Quest list        B   Back");
         return;
     }
     int first = (q->cursor / 4) * 4;
@@ -123,6 +124,10 @@ static void noticesPanel(const Game *g) {
 }
 
 void contentsPanel(const Game *g) {
+    if (g->index.work) {
+        workPanel(g);
+        return;
+    }
     if (g->index.leads) {
         noticesPanel(g);
         return;

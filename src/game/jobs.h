@@ -1,0 +1,60 @@
+#pragma once
+// Small paid work on the bell board. A job owns its client, target and
+// progress. It never writes a quest, a lead, a conversation or evidence.
+enum { GATHER, DELIVER, LOOKOUT, ESCORT, HUNT, JOB_SLOTS };
+enum {
+    JOB_TARGET = -26,
+    WORK_PIN = -4096, // One needle for each slot, below the personal flags.
+    JOB_POOL = 3,
+    JOB_STOPS = 3,
+    JOB_TURNS = 240, // Divisible by any pool size up to six.
+    LANE_END = 1000,
+    LOOK_TICKS = 75,
+    WOLVES = 2
+};
+// IDs are permanent. Append new jobs, and never reuse a number.
+enum {
+    NO_JOB,
+    COUGH_POT,
+    SWEET_LOAF,
+    WATCH_SUPPER,
+    MILL_HINGES,
+    LENT_BOOK,
+    CAMP_FLEECE,
+    QUIET_CORNERS,
+    DRY_LANE,
+    SAIL_COUNT,
+    GOOSE_BISCUIT,
+    GOOSE_PROFESSOR,
+    GOOSE_PUDDLE,
+    OAT_WOLVES,
+    LANE_WOLVES,
+    FOLD_WOLVES,
+    JOB_END
+};
+typedef struct {
+    int kind, pay;
+    const char *title, *client, *ask, *thanks;
+    int item, count; // Goods, stops, or den.
+    Point stop[JOB_STOPS];
+    Task step[JOB_STOPS];
+    const char *done[JOB_STOPS];
+} Job;
+typedef struct {
+    Point goose;
+    float travel, yaw, phase, pace;
+    int goosing; // Job that owns the transient position, 0 after a reload.
+    int looking, checkpoint;
+    bool pack;
+} Labor;
+
+const Job *jobAt(int id);
+int offeredJob(const Save *p, int slot);
+int heldJob(const Save *p, int slot);
+int shownJob(const Save *p, int slot);
+int jobProgress(const Save *p, int slot);
+int jobGoal(int id);
+bool jobReady(const Save *p, int slot);
+bool validJobs(const Save *p);
+Point lanePoint(int id, float at);
+float laneLength(int id);

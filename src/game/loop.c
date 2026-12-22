@@ -49,8 +49,10 @@ void resume(Game *g, Save p) {
         g->pin = PERSONAL - (p.followFlag - 1);
     else if (p.followPlace > 0)
         g->pin = -p.followPlace;
+    else if (p.followWork > 0)
+        g->pin = WORK_PIN - (p.followWork - 1);
     g->viaSign = p.viaSign;
-    g->p.viaSign = g->p.followPlace = g->p.followFlag = 0;
+    g->p.viaSign = g->p.followPlace = g->p.followFlag = g->p.followWork = 0;
     indexBook(g, true);
     populate(g);
     if (p.area == KITE_SEA)
@@ -732,6 +734,7 @@ void step(Game *g, Cmd c) {
     walkHart(g, false);
     tendFlock(g,false);
     tendTern(g, false);
+    workStep(g);
     if (p->area == FIELD || g->wind.carry)
         windWalk(g, c);
     reachFlag(g);

@@ -100,6 +100,16 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && !s.flags && s.xp == 3 && seenPlace(&s, GOLDEN_MILL) &&
                s.tracked == Q_BELL && !s.followFlag && !s.followPlace && onSign(&s, WATCH_SEAL) &&
                !visitedPlace(&s, WATCH_SEAL) && onSign(&s, SHAREHOUSE) && valid(p);
+    if (!strcmp(name, "bounties"))
+        return s.area == FIELD && !s.flags && !s.weapon && !s.xp && s.gold == 37 && !s.herbs &&
+               s.tracked == Q_BELL && !anyPages(s.leads) && !heldJob(&s, GATHER) &&
+               !heldJob(&s, ESCORT) && offeredJob(&s, GATHER) == SWEET_LOAF &&
+               offeredJob(&s, ESCORT) == GOOSE_PROFESSOR && !memcmp(s.jobs, p->jobs, sizeof s.jobs) &&
+               valid(p);
+    if (!strcmp(name, "wolfpack"))
+        return s.area == FIELD && s.weapon == SWORD && s.gold == 13 && s.xp == 5 && !s.cleared &&
+               !(s.flags & WOOD) && offeredJob(&s, HUNT) == LANE_WOLVES &&
+               !memcmp(s.jobs, p->jobs, sizeof s.jobs) && valid(p);
     if (!strcmp(name, "notices"))
         return s.area == GREAT_HALL && !s.flags && !s.weapon && !s.xp && s.sail == HEARD_KID &&
                s.watch == WATCH_GLASS && s.tracked == Q_SHADOW && !anyPages(s.leads) &&
