@@ -7,7 +7,7 @@ grep -q 'Machine:.*ARM' build/arm-inspection.txt
 grep -q 'hard-float ABI' build/arm-inspection.txt
 grep -q 'interpreter: /lib/ld-linux-armhf.so.3' build/arm-inspection.txt
 ! grep 'UND.*__aeabi' build/arm-inspection.txt || exit 2
-deps=$(awk '/NEEDED/{print $NF}' build/arm-inspection.txt|sort|xargs)
+deps=$(awk '/NEEDED/{print $NF}' build/arm-inspection.txt|LC_ALL=C sort|xargs)
 test "$deps" = '[libSDL2-2.0.so.0] [libc.so.6] [libm.so.6]'
 version=$(grep -oE 'GLIBC_[0-9.]+' build/arm-inspection.txt|sort -Vu|tail -1)
 test "$(printf '%s\n' "$version" GLIBC_2.36|sort -V|tail -1)" = GLIBC_2.36
