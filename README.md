@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -93,7 +93,34 @@ Ivi is out of starblooms. A goose called the Professor has been staring at a mil
 | ![Five jobs with their clients and pay](docs/shots/work/workPage.png) | ![A goose keeps pace beside the traveler on the mill road](docs/shots/work/walkHome.jpg) |
 | ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
 
-Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 36 stories, so nothing is lost by leaving them on the board.
+Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 37 stories, so nothing is lost by leaving them on the board.
+
+### Leave a Light On
+
+**0.75 · [East of Bellbough](docs/TRAVELERS_GUIDE.md#leave-a-light-on)**
+
+The road lamps have gone out, so the wolves are sleeping on the path. In an old fort with a face like an owl, Brock wants people in the light and wolves in the dark. Dot is nine. She has named all the wolves.
+
+| One lamp in one window | The big one is Dumpling |
+|---|---|
+| ![A dark road under great trees leads to a fort with one glowing eye](docs/shots/owlhold/oneLamp.jpg) | ![A big lavender wolf with round yellow eyes looks up from the edge of the path](docs/shots/owlhold/dumpling.jpg) |
+| ![Two wardens in owl hats inside the long hall](docs/shots/owlhold/longHall.jpg) | ![Four pups and their mother at the den after dark](docs/shots/owlhold/fourPotatoes.jpg) |
+
+Hang the lamps on three paper roads. Light every post and leave each den dark. Then wake the great lamp at the north window, blink goodnight and see who answers. There is nothing to fight here.
+
+| Room for everyone on the long road | Somebody is awake down there |
+|---|---|
+| ![The last lamp puzzle with two dark dens](docs/shots/owlhold/longGold.png) | ![A small blue light far away beyond the great lamp](docs/shots/owlhold/blueBlink.jpg) |
+
+### A traveler of your own
+
+The game now opens on a sunrise above the valley, with your own traveler, their coat and their companions waiting on the hill. Each card shows the time you've spent together.
+
+| Your traveler on the overlook | Everywhere you've been |
+|---|---|
+| ![The title screen with a traveler, a rabbit, a horse and a young dragon](docs/shots/title/title.jpg) | ![A ledger of time, distance, coins and fish](docs/shots/title/travels.jpg) |
+
+Press **Y** for [Your travels](docs/TRAVELERS_GUIDE.md#your-travels). Press **Start** while making a traveler to give them a name. If you want a slot back, **X** sets a traveler aside after a long press, and X again can [bring them back](docs/TRAVELERS_GUIDE.md#erase-a-traveler). Saves from earlier versions work as they are.
 
 ### The Second Knock
 
@@ -577,7 +604,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.74, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-074) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
+**On the three configured Tekkos (0.75, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-075) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -586,7 +613,7 @@ Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with
 ./build/crown
 ```
 
-Select an empty slot and choose a cloak, hairstyle, hair color, skin tone and face. Turn with the shoulders, see the back with **Y**, zoom with **X** and press **Select** for a second page. Confirm with **A** or Enter. Look for Orrin’s gold diamond by the village bell.
+Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and face. Turn with the shoulders, see the back with **Y**, zoom with **X** and press **Select** for a second page. Confirm with **A** or Enter. Look for Orrin’s gold diamond by the village bell.
 
 | Action | Tekko | Keyboard and mouse |
 |---|---|---|
@@ -620,7 +647,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.74 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.75 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -646,6 +673,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.75](docs/VALIDATION.md#physical-075), the [road to Owlhold](benchmarks/tekko/0.75-owlhold-480.csv.gz) averaged **46.44 FPS** in play and **55.10** inside the fort. Peak process memory was 43.5 MiB. On the same older route, 0.74 and 0.75 both averaged 51 FPS.
 
 On the [original Tekko with 0.74](docs/VALIDATION.md#physical-074), a new traveler did four [peaceful jobs](benchmarks/tekko/0.74-bounties-480.csv.gz) around the village and the farm at **40.65 FPS** in play and stayed below 43 MiB peak process memory. On the same older route, 0.73 and 0.74 both averaged 51 FPS.
 

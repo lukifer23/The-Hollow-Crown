@@ -10,6 +10,34 @@ Press **Start → Save now**. Look for **Saved**. When you’re done, use **Save
 
 Starting in 0.68.1 the handheld warns at 15% and again at 5% if it can read the charge. Keep playing while plugged in. If saving fails, **keep the power on**. Choose **Save now** to try again. If you see **Storage is read-only**, ask for help. [Repair notes for a grown-up](TEKKO.md#if-the-battery-runs-out).
 
+## The title page
+
+Your travelers wait on the left. **Up / Down** picks one and shows them on the hill with whoever travels beside them. **A** continues. **Settings** and **Exit game** are underneath.
+
+| Three slots | A new traveler |
+|---|---|
+| ![A traveler on the overlook at sunrise](shots/title/title.jpg) | ![Choosing a cloak and a face](shots/title/newTraveler.jpg) |
+
+**Give them a name.** While making a traveler, press **Start** to open the name page. It holds up to 12 letters. If you skip it, the slot shows the place where you last saved. An older traveler can take a name too. Continue the journey, press **Start → R1** for their travels, then **Y** to write a name.
+
+### Your travels
+
+Press **Y** on a traveler, or **Start → R1** while you play. The page counts hours and minutes, days, distance on foot, riding and flying, foes stilled, coins earned and spent, jumps, fish, stories and places.
+
+![Your travels, with a small mark beside each best guess](shots/title/travels.jpg)
+
+Travelers from before 0.75 begin with a best guess worked out from their days, saves, purchases and guardians. Those lines have a **~** in front. Everything you do from now on is counted exactly. The page never counts how often you were knocked down.
+
+### Erase a traveler
+
+1. Press **X** on the traveler. The page shows who it is. **Keep this traveler** is already chosen and **B** always goes back.
+2. Choose **Hold A to erase** and keep holding until the bar is full. Letting go starts over.
+3. Changed your mind? Press **X** on the empty slot to bring them back. They stay there until you begin a new journey in that slot or choose to forget them.
+
+![Keep this traveler is always the first answer](shots/title/erase.jpg)
+
+The other slots and your settings aren't touched. A save made by a newer version of the game can't be erased here.
+
 ## The bell board
 
 Look for papers pinned at eye level on the **east face of the bell** in Brindlewick. Walk up to them and press **A**. For the musical chimes, walk round to the south side.
@@ -18,7 +46,7 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 19 more leads. Two others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky).
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 19 more leads. Three others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky). The wardens' slip goes up once [the pipes](#the-second-knock) are working.
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
@@ -52,6 +80,51 @@ There are always five slips, one of each kind. Slips you haven't taken change at
 **Walking a goose.** Stay close and it keeps pace, on foot or running. Wander off and it stops to wait. The compass leads you back. You can save halfway.
 
 **Ash wolves.** Watch for the red shape on the ground, then dodge or guard. They run for the hills when they've had enough. Nobody is hurt. The wolves are only there while you hold that job, so the other four kinds of work never lead to a fight.
+
+## Leave a Light On
+
+**Owlhold is east of Bellbough.** You can go as soon as you've found the Common Tree, before or after mending the pipes. No weapon is needed.
+
+| The road from the tree | The door with the owl on it |
+|---|---|
+| ![One lit window under the trees](shots/owlhold/oneLamp.jpg) | ![An owl made from two round windows](shots/owlhold/owlFace.jpg) |
+
+1. Take the east path from the Common Tree. Once Tansy has given you the return wire, you can also follow **Leave a Light On** from the bell board with **Select → L2**.
+2. A big wolf is asleep at the edge of the path. She isn't cross. Walk around her or press **A** to say hello.
+3. Press **A** at the door. **Brock** is by the big table and **Dot** is filling lamps. Try **R1** for questions and **X** for stories.
+
+| Boots off, please | Dot knows every wolf |
+|---|---|
+| ![Brock in a green owl hat](shots/owlhold/bootsOff.jpg) | ![Dot in an orange owl hat](shots/owlhold/ninePlus.jpg) |
+
+![The slip on the bell board](shots/owlhold/helpWanted.png)
+
+**Light the three roads.** Press **A** at the table. A lamp lights its own post and every post one step away along the path. Move with the **D-pad**, hang or take back a lamp with **A** and test with **X**. Light every post, but leave each den with a paw print dark. **Y** suggests a good place for a lamp. You can leave with **B** at any time, and roads you've finished stay lit.
+
+| The hall | The great lamp |
+|---|---|
+| ![The road table, shelves of lamps and two wardens](shots/owlhold/longHall.jpg) | ![The dark lamp at the north window](shots/owlhold/darkWindow.jpg) |
+
+<details>
+<summary>The last map, the great lamp and the reward</summary>
+
+![Four lamps on the long road](shots/owlhold/longGold.png)
+
+Read the old log on the stand to the right of the great lamp. The handle was tied to it with a ribbon. Press **A** at the lamp and choose how to blink goodnight. Any answer works. Watch the far end of the road.
+
+Tell Brock what you saw. The **knitted owl** makes your steps quieter from dusk to dawn, so creatures notice you later. It works whatever you wear. Tell Tansy, Joss or Jory about the light too.
+
+![The night road in the book of memories](shots/owlhold/lampCut.png)
+
+</details>
+
+**Visit Dumpling.** Once the near road is lit she sleeps at home with her four pups. After that she likes to trot out to a lit post, sit for a while and go back to bed. She stops for people on the road. Press **A** to scratch her ears.
+
+| Four potatoes | Under a lamp |
+|---|---|
+| ![The pups at the den](shots/owlhold/fourPotatoes.jpg) | ![Dumpling sits by a lit post](shots/owlhold/wolfSits.jpg) |
+
+The road beyond Owlhold goes down to the Drowned March. It isn't open yet. For the way home, follow the west path back to the Common Tree.
 
 ## The Second Knock
 

@@ -437,7 +437,9 @@ The 0.73 x86_64 build uses 836 bytes for a Save and 11,696 for a Game. The upper
 
 The 0.74 x86_64 build uses 860 bytes for a Save and 12,560 for a Game. Five work records raise the bound to 1,712 bytes and 202 pairs, with room for a further 298. A finished 0.73 traveler who takes every kind of work grows from 1,176 to 1,216 bytes.
 
-The current 24 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
+The 0.75 x86_64 build uses 916 bytes for a Save and 15,688 for a Game. The name, ledger, Owlhold and two new contacts raise the bound to 1,824 bytes and 216 pairs, with room for a further 284. A finished 0.74 traveler grows from 1,216 to 1,272 bytes with a name and an opening guess, and to 1,280 after the first road at Owlhold.
+
+The current 26 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
 
@@ -560,3 +562,28 @@ An unknown ID, slot or upper bit protects the bank as newer data. Impossible pro
 Accepting, giving back and payment each build a complete copy of the Save before replacing the live one. Goods leave and coins arrive in the same write. A full purse or a missing item changes nothing. Jobs never write XP, quest flags, cleared encounters or journal evidence.
 
 A goose's saved position is its distance along an authored lane, checkpointed on the way. Six ash wolf encounters follow the permanent ones. They exist only for the accepted hunt, stay away until the traveler has room, and leave through their own branch in `strike` before any reward code.
+
+## The title page and a slot
+
+[The shelf](../src/game/shelf.c) owns the title page. It reads all three slots without writing, and the traveler on the overlook is a copy. Closing the game from any page of the title never writes a journey.
+
+Erasing renames the two banks from `.save` to `.erased` in [save.c](../src/platform/save.c). The older bank moves first and the newest last, so a loss of power at any point leaves the slot opening at the same moment or empty with both banks set aside. Bringing a traveler back moves the newest bank first. An older erased pair is removed only when another traveler is erased in that slot, when a new journey begins there or when the player asks to forget them. If either bank belongs to a newer version, erase, restore and forget all refuse. [Tests](../tests/shelf.c) fail each of the six file operations alone and as the last before a power cut.
+
+## Names and the ledger
+
+| Key | Stored facts |
+|---|---|
+| `0xe0001` and `0xe0002` | Twelve letters in base 27, six to a word. A zero digit ends the name. |
+| `0xe0101` onward | The [ledger](../src/game/travels.c) in fixed order. First counted day, seconds, metres walked, ridden and flown, foes, coins earned and spent, jumps. |
+
+`keepLedger` compares one tick with the last. Purses are compared as a whole, so a new shop or reward is counted without its own hook. Rests and skipped hours don't add playing time. Fish, days, stories and places are read from existing records and need no new space.
+
+A save from before 0.75 receives one opening guess. Playing time is the lower of two clocks, the days that have passed and the number of times the slot was written. Distance follows from time. Purses, purchases and stilled guardians give the least the other lines can be. The first word records the day counting began and keeps the **~** on the page. The guess lives in memory until the next ordinary save. Defeats are never counted.
+
+## Owlhold
+
+Area 32 is one room with a door on the Bellbough survey. All of its history is [thirteen bits](../src/game/hold.h) in `0xf0001`. An earlier road must be lit before the next. The great lamp needs all three roads and the log. The owl needs the lamp and Brock. The compass, the questions, the lit posts outside and Dumpling's habits all come from these facts. An unknown bit protects the bank.
+
+[A lamp map](../src/game/hold.c) is a small graph. A lamp lights its own post and its neighbors. The solver tries every arrangement and the tests require exactly one answer for each map. Unfinished arrangements stay in memory. Finishing a road is what saves.
+
+[Dumpling](../src/game/wolf.c) isn't in the encounter list. She has no health, attack or saved state. Until the near road is lit she lies beside the path. Afterward she walks to a lit post, sits, and goes home. She stops for people and never pushes them. The knitted owl shortens the distance at which ordinary creatures notice a traveler from dusk to dawn. It doesn't affect guardians.

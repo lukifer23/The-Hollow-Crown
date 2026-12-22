@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.73
+### Where the traveler can go in 0.75
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -62,11 +62,11 @@ The first three acts have playable journeys. Their open questions travel forward
 | I · Playable | Orrin buried the clapper. His family remembers Rime. The broken shell, height chart, first hearth and chimes connect Cinder to a line of singers. A singer who stayed behind can answer through the bell. | Who tied the rope? Why did the hour return on this particular morning? |
 | II · Playable investigations | The omission of Osier, the register and the school account for Miss Lark and her seven. The Waterworks choice changes one river. At Saltwake, a letter can put Bess inside the enormous load that passed as empty. | Who wanted the bell moved? Where did the runners end? Bess got out and cannot testify to the bell's final destination. |
 | III · Playable through the signal | Five hours at Bellwater teach the scale of one local debt. The letters, five offices, scarred die and child's refusal challenge the claim that one hand could answer for all. All 43 got clear. Vesper is free. The repeated cough survives either signal. The stag can lead to a separate promise for one winter. | Who still wants that hour? Did the baker's family get another hearing in spring? |
-| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. | Reach the Drowned March, identify the bell and hear the keeper. Emberfall and the Underdeep must explain the cost of the extraction and whose breath stirs the water. |
+| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. [Owlhold](#leave-a-light-on) shows that wardens saw the bell go down the night road and were told to say nothing. Somebody at the water still answers a goodnight. | Reach the Drowned March, identify the bell and hear the keeper. Emberfall and the Underdeep must explain the cost of the extraction and whose breath stirs the water. |
 | V · Planned | The Watch's guest and the bedtime story already suggest a place for someone without office. | Establish the original sixth chair on the Glass Coast. Let households in King's Rest speak before the player confronts the voice. |
 | VI · Planned | Choices about heat, a safe road, the river and free passage can supply witnesses. | Explain the three-century term, hold the public choice, show the cost of both settlements and bring the traveler back to the untied bell. |
 
-A returning 0.69 traveler may know the two voices in the Well. A 0.70 partner may know the weight rule and a 0.71 naturalist the spring promise. A 0.72 traveler may have a sky at home. Their illustrated pages come from saved evidence. Any of them can take Tansy's slip or go directly east. Keep the receipt available as evidence even for someone who never followed a single optional lead.
+A returning 0.69 traveler may know the two voices in the Well. A 0.70 partner may know the weight rule and a 0.71 naturalist the spring promise. A 0.72 traveler may have a sky at home. Their illustrated pages come from saved evidence. Any of them can take Tansy's slip or go directly east, and from there on to Owlhold. Keep the receipt available as evidence even for someone who never followed a single optional lead.
 
 ### The voice at the far end · writer knowledge
 
@@ -296,3 +296,14 @@ The shutter gives way **after either signal**. Fen can report a loose shutter. H
 | A fresh signature | The bellkeeper's own stamp |
 |---|---|
 | ![The exchange prints the traveler's marks](shots/bough/falseReceipt.png) | ![Orrin describes testing bells](shots/bough/orrinMark.png) |
+
+## Leave a Light On
+
+The Nightwardens kept lamps along the road from Bellbough to the Drowned March. On the night the bell went by, an order told them to put out every lamp and see nothing. They obeyed the first half. Someone wrote the bell into the log and tied the handle of the great lamp to the page with a ribbon, so that whoever lit it again would have to read it first.
+
+Brock and Dot arrived long afterward. They are trying to do one useful thing well. The wolves were never the danger. They sleep where it's dark, and the road went dark.
+
+* **What the traveler can prove.** The bell traveled this road toward the water. The wardens were ordered not to see it. The log doesn't name who gave the order.
+* **What stays open.** Someone answers with a blue light, one long and two short. Nobody at Owlhold knows who. Keep that answer for the March.
+* **Who can compare notes.** Tansy, Joss and Jory each have something to say about the light. None of them assumes the traveler has been to the Watch or met the stag.
+* **Peaceful throughout.** Nothing in this chapter can be fought. A warden's work is to leave people in the light and wolves in the dark.

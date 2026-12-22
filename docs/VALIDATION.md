@@ -2043,3 +2043,44 @@ No play frame reached 50 ms on either new route. Accepting or settling a job wri
 The installed display check passed for 15 slips, 28 plates, 25 prints and four lamps. Six original profile files matched the private backup before and after installation. The 0.73 game and a verified snapshot are kept under `.pre-074`. All earlier recovery pairs were unchanged. Test files were removed, the card synced and the connection closed at the idle launcher with 44.8 GiB free.
 
 Human checks remain for finding the Work page unaided, reading the slips at arm's length, the pace of a goose and the wolves' warning with the physical buttons.
+
+## 0.75 · Leave a Light On
+
+[Owlhold](TRAVELERS_GUIDE.md#leave-a-light-on), a new [title page](TRAVELERS_GUIDE.md#the-title-page), names, a travel ledger and a way to erase a slot. `owlhold` starts with an empty slot and no weapon. It walks around the sleeping wolf, makes one wrong guess at the table, lights all three roads, reads the log, blinks goodnight, tells Brock, visits the pups and reloads with 64 XP. `odyssey` now continues through the fort and finishes [all 37 stories](shots/owlhold/allThirtySeven.png) with 1,974 XP and 44 coins.
+
+* All 242 desktop checks passed, including ASan and UBSan builds and every packaged route in a new rendered process. The 72 replays cover 521,181 frames.
+* Of the 71 command traces from 0.74, `odyssey` is longer. `tern`, `tideletter`, `visitors` and `watch` differ by a few extra presses in the quilt, which has two more patches. The other 66 are byte-identical.
+* [Erasing](../tests/shelf.c) fails each of its six file operations alone and as the last before a power cut. The traveler was in the slot or could be brought back every time. A short press, an early release, a carried button and a protected newer file change nothing.
+* [A finished 0.74 traveler](../tests/fixtures/odyssey-074.hex) took a name and the opening guess (1,216 to 1,272 bytes) and lit the first road (1,280 bytes). All earlier records kept their bytes in both banks. [Eight interrupted writes](../tests/failures.c) at each stage of the fort recovered the step before.
+* [Each lamp map](../tests/owlhold.c) has one answer, and the hint reaches it from any arrangement. Dumpling made 56 lamp visits without passing the light, pushing anyone or staying out.
+* A traveler from an older version may have saved where the fort, a lamp post or the den now stands. All 7,376 such places on a 10 cm grid wake beside the obstacle on ground that leads home.
+* Visibility matched full geometry in 273 frames over 21 routes. ARMv7 QEMU passed all 76 checks with 326 PASS lines.
+* Three paired runs with GPU sync on the RTX 2050 gave these medians in play. [`owlhold`](../benchmarks/desktop/0.75-owlhold-480.csv.gz) had a 0.241 ms median and a 0.382 ms p99. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.74 median ms | 0.75 median ms | 0.74 p99 | 0.75 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.276 | 0.274 | 0.586 | 0.577 |
+| Village | 0.336 | 0.337 | 0.557 | 0.576 |
+| Notices | 0.225 | 0.226 | 0.513 | 0.514 |
+
+* The package is 19,343,236 bytes, SHA-256 `37fab9788c85937082c5d9c066bfd3d6d22a00e08da2c63cc787889536b2ceb6`, with 76 manifest entries. The ARM executable is `913600db18087c319df7a01f18e89ba71df22d517efff53c280b9c21a4ca8d08`.
+
+### Physical 0.75
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 98% and charging, 453,140 KiB available and 44.8 GiB free before transfer. `owlhold` passed from staging and again from the installed package, on disposable profiles on the card. The table shows the [installed run](../benchmarks/tekko/0.75-owlhold-480.csv.gz).
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| All play | 3,961 | 18.18 | 36.23 | 36.96 | 49.38 | 46.44 |
+| Bellbough | 1,428 | 18.25 | 36.26 | 37.00 | 49.38 | 42.46 |
+| Inside Owlhold | 840 | 18.14 | 18.26 | 19.11 | 28.23 | 55.10 |
+| Menus | 637 | 18.16 | 36.22 | 36.49 | 45.58 | 49.46 |
+| Transitions | 86 | 18.23 | 38.84 | 49.50 | 49.50 | 42.92 |
+
+No frame after the first reached 50 ms on the installed run. The staged run had two, a 55.5 ms play frame that waited on the display and a 67.9 ms transition with a 63.6 ms save. The longest save on the installed run was 41.2 ms. The median save on the staged run was 11.5 ms, against 11.1 to 11.3 in the last two releases, so watch the card rather than the size of the save. Peak RSS was 44,532 KiB and startup to first presentation 3.02 s.
+
+`notices` ran twice on each version in the order 0.75, 0.74, 0.74, 0.75. Play averaged **51.03 and 51.08 FPS** on 0.74, **51.09 and 51.04** on 0.75.
+
+The display check passed from staging and after installation for 15 slips, 28 plates, 26 prints and four lamps. The installed game also opened copies of the owner's travelers from 0.74 and left the copies unchanged. All six original profile files matched the private backup before and after installation. The 0.74 game and a verified snapshot are kept under `.pre-075`. All earlier recovery pairs were unchanged. An older `crown-test` folder holding only two settings files was left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher with 44.7 GiB free.
+
+The title page has been checked on the handheld only by automated runs. Human checks remain for its readability, the lamp maps at arm's length, spelling a name with the D-pad, the hold to erase and meeting Dumpling with the physical controls.

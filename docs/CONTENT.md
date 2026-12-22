@@ -245,3 +245,14 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * The two residents use [Brindlewick's itinerary source](../content/brindlewick.json), their own lanes and [questions](../content/conversations.json). Tansy can share a prompt area with her workbench or the pot. Inspect the look direction and both sides of a quilt visit. Keep her last two questions exclusive to the reply the traveler actually brought back.
 * Author the socket masks, initial offsets, tests and replies in [exchange.c](../src/game/exchange.c). Existing orders and angles are persistent. The [panel](../src/render/switchboard.c) draws round and square sockets, matching labels, signed shapes and a hint. The score comes from [score.py](../tools/score.py). Lower the ambient pipes during the test so players can hear the reply notes.
 * Use the [capture commands](BUILD.md) for `knock` and `tideletter`. Compare the four doors before and after the answer, both banks, the double circuit and the low-low-low receipt. Check the previous memory pages on `odyssey` and the reordered journey from Joss before adding clues. Preserve all 256 interaction IDs when growing the site list. Check widths before putting a new ID into a byte-sized field.
+
+## Owlhold
+
+* Draw a new lamp map in `nightRoads` in [hold.c](../src/game/hold.c). Posts and dens are bits, so a map holds up to twelve posts. It needs exactly one arrangement that lights every post and leaves every den dark. `tests/owlhold.c` counts the answers. Check the map at 640×480 with every post lit.
+* Keep wolves out of the light. A post in `roadPosts` gets a lamp when its road is finished, and Dumpling needs a clear place to sit beside it. She must be able to reach it without crossing the den's stones or a traveler's only way through.
+* Brock is careful and dry. Dot is nine and exact. Neither has seen the other end of the road. The blue light stays unexplained until the traveler gets there.
+* `owlhold` is the controller route. It finishes the chapter from a first visit, meets Dumpling and reloads.
+
+## The title page
+
+Add a setting to the Settings page rather than the shelf. The safe answer always comes first and is selected when a question opens. An action that can lose a traveler has to be held. Any new line in the ledger goes at the end of `LEDGER_` in [profile.h](../src/game/profile.h). Decide what an older traveler should see there before adding it.
