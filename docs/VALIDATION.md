@@ -2054,7 +2054,7 @@ Human checks remain for finding the Work page unaided, reading the slips at arm'
 * [A finished 0.74 traveler](../tests/fixtures/odyssey-074.hex) took a name and the opening guess (1,216 to 1,272 bytes) and lit the first road (1,280 bytes). All earlier records kept their bytes in both banks. [Eight interrupted writes](../tests/failures.c) at each stage of the fort recovered the step before.
 * [Each lamp map](../tests/owlhold.c) has one answer, and the hint reaches it from any arrangement. Dumpling made 56 lamp visits without passing the light, pushing anyone or staying out.
 * A traveler from an older version may have saved where the fort, a lamp post or the den now stands. All 7,376 such places on a 10 cm grid wake beside the obstacle on ground that leads home.
-* Visibility matched full geometry in 273 frames over 21 routes. ARMv7 QEMU passed all 76 checks with 326 PASS lines.
+* Visibility matched full geometry in 273 frames over 21 routes. ARMv7 QEMU passed all 76 checks with 437 PASS lines.
 * Three paired runs with GPU sync on the RTX 2050 gave these medians in play. [`owlhold`](../benchmarks/desktop/0.75-owlhold-480.csv.gz) had a 0.241 ms median and a 0.382 ms p99. The hourly endurance run was not repeated for this release.
 
 | Same route on both builds | 0.74 median ms | 0.75 median ms | 0.74 p99 | 0.75 p99 |
