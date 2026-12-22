@@ -15,9 +15,37 @@ static void closeScratch(void) {
             snprintf(f, sizeof f, "%s/dawn-%d-%d.save", scratch, slot, bank);
             if (unlink(f) && errno != ENOENT)
                 perror("Replay bank cleanup");
+            snprintf(f, sizeof f, "%s/dawn-%d-%d.erased", scratch, slot, bank);
+            if (unlink(f) && errno != ENOENT)
+                perror("Replay bank cleanup");
         }
     if (rmdir(scratch))
         perror("Replay directory cleanup");
+}
+// Give a replay its own copies of some travelers. The originals are only read.
+static bool seedScratch(const char *from) {
+    char path[600];
+    unsigned char bytes[8192];
+    for (int i = 0; i < 6; ++i) {
+        snprintf(path, sizeof path, "%s/dawn-%d-%d.save", from, i / 2, i % 2);
+        FILE *in = fopen(path, "rb");
+        if (!in) {
+            if (errno == ENOENT)
+                continue;
+            return false;
+        }
+        size_t n = fread(bytes, 1, sizeof bytes, in);
+        bool good = !ferror(in) && n < sizeof bytes;
+        fclose(in);
+        snprintf(path, sizeof path, "%s/dawn-%d-%d.save", scratch, i / 2, i % 2);
+        FILE *out = good ? fopen(path, "wb") : NULL;
+        if (!out)
+            return false;
+        good = fwrite(bytes, 1, n, out) == n;
+        if (fclose(out) || !good)
+            return false;
+    }
+    return true;
 }
 static double now(void) {
     return SDL_GetPerformanceCounter() * 1000. / SDL_GetPerformanceFrequency();
@@ -48,6 +76,7 @@ int main(int argc, char **argv) {
         const char *path;
     } snapshots[512]; // One pass through all of Odyssey, including the story book.
     int nshots = 0, nextShot = 0;
+    const char *seed = NULL;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--bench") && i + 1 < argc) {
             bench = true;
@@ -56,6 +85,8 @@ int main(int argc, char **argv) {
             frames = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--data") && i + 1 < argc)
             dir = argv[++i];
+        else if (!strcmp(argv[i], "--seed") && i + 1 < argc)
+            seed = argv[++i];
         else if (!strcmp(argv[i], "--width") && i + 1 < argc) {
             int w = atoi(argv[++i]);
             for (int j = 0; j < 4; j++)
@@ -111,7 +142,7 @@ int main(int argc, char **argv) {
         shots = true; // An isolated directory, never real travelers or settings.
     }
     if ((syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
-        (trace && !bench && !shots) || frames < 1)
+        (trace && !bench && !shots) || (seed && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
     if (trace && !commands)
@@ -125,6 +156,10 @@ int main(int argc, char **argv) {
         strcpy(scratch, dir);
         if (atexit(closeScratch)) {
             closeScratch();
+            return 2;
+        }
+        if (seed && !seedScratch(seed)) {
+            fprintf(stderr, "Cannot copy the travelers in %s\n", seed);
             return 2;
         }
     }
@@ -402,7 +437,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "Verified %s progress and rewards after reload\n", verify);
     }
     Save exitProfile=safeProfile(&g);
-    if (!bench && !shots && g.page != TITLE && g.page != CREATE && !writeSave(g.slot, &exitProfile))
+    if (!bench && !shots && underway(&g) && !writeSave(g.slot, &exitProfile))
         fprintf(stderr, "Exit save failed\n");
     detach();
     if (!audioClose())

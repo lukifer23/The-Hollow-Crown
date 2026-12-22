@@ -1,0 +1,224 @@
+#include "interface.h"
+#include "animal.h"
+#include "rig.h"
+#include "humanoid.h"
+
+// The hill south-east of Brindlewick, ten minutes before the sun clears the
+// ridge. The highlighted traveler stands here dressed as they were saved.
+// Everything behind them is the live valley, lit by the ordinary renderer.
+static const Point hill = {39, -57};
+enum { CARD_X = 26, CARD_Y = 156, CARD_W = 316, CARD_H = 51, CARD_STEP = 54, FOOT_Y = 397 };
+
+static int shown(const Game *g) {
+    return g->shelf.mode || g->row >= TRAVELERS ? g->slot : g->row;
+}
+static bool someone(const Game *g, int slot) {
+    return (unsigned)slot < TRAVELERS && (g->slotState[slot] > 0 || g->shelf.lost[slot]);
+}
+void coverScene(Game *view) {
+    int slot = shown(view);
+    view->slot = slot;
+    view->p = someone(view, slot) ? view->shelf.traveler[slot] : (Save){.hp = 100};
+    Save *p = &view->p;
+    p->area = FIELD;
+    p->x = hill.x;
+    p->z = hill.z;
+    p->riding = 0;
+    p->clock = 0;
+    p->sunrises = 3;
+    p->yaw = view->face = 2.31f;
+}
+void coverCamera(const Game *g) {
+    float t = g->poseTime * DT;
+    // A slow breath, never enough to move a face behind the cards.
+    day = .66f;
+    yaw = -.1f + .012f * sinf(t * .21f);
+    pitch = .1f;
+    float back = 4.25f, side = -1.46f + .06f * sinf(t * .17f);
+    eye = (V){g->p.x - sinf(yaw) * back + cosf(yaw) * side, ground(g->p.x, g->p.z) + 2.04f,
+              g->p.z - cosf(yaw) * back - sinf(yaw) * side};
+}
+bool coverTraveler(const Game *g) {
+    return g->slotState[g->slot] > 0 || (g->shelf.mode == SHELF_LOST && g->shelf.lost[g->slot]);
+}
+void coverCompany(const Game *g) {
+    const Save *p = &g->p;
+    float t = g->poseTime * DT;
+    if (!coverTraveler(g)) {
+        // The first light of someone who has yet to arrive.
+        float y = ground(p->x, p->z);
+        contact(FIELD, p->x, p->z, .57f, .426f, 90);
+        sparkle((V){p->x, y + 1.05f, p->z}, t, 1.1f, 0xffe08a);
+        return;
+    }
+    if (following(p, HARE)) {
+        Buddy b = {.active = true, .x = p->x - .68f, .z = p->z + .12f, .yaw = 2.6f};
+        float y = ground(b.x, b.z);
+        contact(FIELD, b.x, b.z, .31f, .379f, 150);
+        trailHare(&b, FIELD, y, t);
+        ++stats.actors;
+    }
+    if (following(p, BELLWING)) {
+        Buddy b = {.active = true, .x = p->x + 1.02f, .z = p->z + .9f, .yaw = 3.4f};
+        float y = ground(b.x, b.z);
+        contact(FIELD, b.x, b.z, .61f, .492f, 90);
+        trailDrake(&b, FIELD, y, t, .516f + .027f * p->drakeBond, false);
+        ++stats.actors;
+    }
+    if (p->sunhart & COURIER) {
+        float x = p->x - .55f, z = p->z + 6.4f, y = ground(x, z), a = 2.2f;
+        contact(FIELD, x, z, .83f, .87f, 150);
+        sunhart((V){x, y, z}, a, t, 0, 0, 1, p->fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, 0,
+                footing(FIELD, x, z, a, 1), (HartSpring){0});
+        ++stats.actors;
+    }
+}
+
+static void card(int x, int y, int w, int h, bool hot) {
+    rect(x + 3, y + 3, w, h, 0x0a1023, 90);
+    rect(x, y, w, h, hot ? 0x27505c : INK, hot ? 238 : 196);
+    if (hot) {
+        rect(x, y, 5, h, GOLD, 255);
+        rect(x + 5, y, w - 5, 1, GOLD, 150);
+        rect(x + 5, y + h - 1, w - 5, 1, GOLD, 150);
+    }
+}
+static void choice(int x, int y, int w, bool hot, const char *text) {
+    card(x, y, w, 30, hot);
+    label(x + 17, y + 3, 0, hot ? GOLD : CREAM, "%s", text);
+}
+// A cloak in the traveler's colours. It tells three travelers apart before
+// anyone has read a word.
+static void swatch(int x, int y, const Save *p, bool faint) {
+    int alpha = faint ? 90 : 255;
+    const Pattern *worn = design(p->outfit);
+    Color cloth = worn ? worn->bright : coats[p->coat];
+    Color thread = worn ? worn->piping : threads[p->stitching.trim];
+    inkFace((Point){x + 9, y}, (Point){x + 23, y}, (Point){x + 31, y + 33}, cloth, alpha);
+    inkFace((Point){x + 9, y}, (Point){x + 31, y + 33}, (Point){x + 1, y + 33}, cloth, alpha);
+    rect(x + 8, y, 16, 5, thread, alpha);
+    rect(x + 1, y + 31, 31, 3, thread, alpha);
+}
+static void facts(const Game *g, int slot, char *out, int size) {
+    char time[32];
+    int n = g->shelf.stories[slot];
+    playedTime(g->shelf.traveler + slot, time, sizeof time);
+    snprintf(out, size, "Lv %d  %d %s  %s", g->slotLevel[slot], n, n == 1 ? "story" : "stories",
+             time);
+}
+// The traveler's own name, with where they are if there is room beside it.
+static void heading(const Game *g, int slot, int x, int y, bool backup, Color ink) {
+    char name[NAME_LETTERS + 1];
+    const char *where = backup ? "Recover backup" : places[g->slotArea[slot]].name;
+    travelerName(g->shelf.traveler + slot, name);
+    label(x, y, 0, ink, "%s", *name ? name : where);
+    int left = CARD_X + CARD_W - 12 - textWidth(where, 0);
+    if (*name && (backup || left > x + textWidth(name, 0) + 14))
+        label(left, y, 0, MUTED, "%s", where);
+}
+static void slotCard(const Game *g, int i) {
+    const Shelf *s = &g->shelf;
+    int y = CARD_Y + i * CARD_STEP, state = g->slotState[i];
+    bool hot = g->row == i;
+    card(CARD_X, y, CARD_W, CARD_H, hot);
+    if (state > 0) {
+        char line[80];
+        facts(g, i, line, sizeof line);
+        swatch(CARD_X + 14, y + 9, s->traveler + i, false);
+        heading(g, i, CARD_X + 57, y + 2, state == SLOT_RECOVERED, hot ? GOLD : CREAM);
+        label(CARD_X + 57, y + 25, 0, hot ? TEAL : MUTED, "%s", line);
+        return;
+    }
+    if (state < 0)
+        icon(CARD_X + 15, y + 10, 30, I_LOCK, RUST);
+    else if (s->lost[i])
+        swatch(CARD_X + 14, y + 9, s->traveler + i, true);
+    else
+        icon(CARD_X + 15, y + 10, 30, I_SUN, hot ? GOLD : MUTED);
+    label(CARD_X + 57, y + 2, 0, hot ? GOLD : CREAM, "%s",
+          state < 0 ? "Protected save" : "New journey");
+    label(CARD_X + 57, y + 25, 0, hot ? TEAL : MUTED, "%s",
+          state < 0    ? "From a newer game"
+          : s->lost[i] ? "X   Bring a traveler back"
+                       : "Nobody here yet");
+}
+static void question(const Game *g) {
+    const Shelf *s = &g->shelf;
+    bool erase = s->mode == SHELF_ERASE;
+    char line[80];
+    facts(g, g->slot, line, sizeof line);
+    panel(CARD_X, 156, CARD_W + 18, 228);
+    label(CARD_X + 18, 164, 1, GOLD, "%s", erase ? "Erase traveler?" : "Set aside");
+    swatch(CARD_X + 18, 206, s->traveler + g->slot, !erase);
+    heading(g, g->slot, CARD_X + 62, 201, false, CREAM);
+    label(CARD_X + 62, 224, 0, TEAL, "%s", line);
+    static const char *const words[2][3] = {
+        {"Keep this traveler", "Hold A to erase", ""},
+        {"Bring them back", "Not now", "Hold A to forget forever"}};
+    if (erase)
+        label(CARD_X + 18, 352, 0, MUTED, "X can bring them back later.");
+    int n = erase ? 2 : 3, w = CARD_W - 10;
+    for (int i = 0; i < n; i++) {
+        int y = (erase ? 262 : 258) + i * (erase ? 42 : 40);
+        bool last = i == n - 1;
+        choice(CARD_X + 14, y, w, g->row == i, words[!erase][i]);
+        if (last && s->hold) {
+            rect(CARD_X + 14, y + 26, w, 4, 0x536075, 255);
+            rect(CARD_X + 14, y + 26, w * s->hold / ERASE_TICKS, 4, RUST, 255);
+        }
+    }
+}
+static void emblem(void) {
+    // An open crown. The sky shows through where a head would be.
+    static const Point points[] = {{297, 151}, {301, 135}, {309, 144}, {320, 129},
+                                   {331, 144}, {339, 135}, {343, 151}};
+    for (int i = 1; i + 1 < COUNT(points); i += 2)
+        inkFace(points[i - 1], points[i], points[i + 1], GOLD, 255);
+    rect(297, 150, 46, 3, GOLD, 255);
+    for (int side = -1; side <= 1; side += 2)
+        rect(side < 0 ? 118 : 362, 143, 160, 2, GOLD, 210);
+}
+void coverPanel(const Game *g) {
+    const Shelf *s = &g->shelf;
+    for (int i = 0; i < 17; i++)
+        rect(0, i * 9, 640, 9, INK, 150 - i * 8);
+    for (int i = 0; i < 10; i++)
+        rect(i * 38, 153, 38, 327, INK, 90 - i * 9);
+    if (s->mode == SHELF_TRAVELS) {
+        travelsPanel(s->traveler + g->slot, 14, "B   Back");
+        return;
+    }
+    logo();
+    emblem();
+    if (s->mode)
+        question(g);
+    else {
+        for (int i = 0; i < TRAVELERS; i++)
+            slotCard(g, i);
+        choice(CARD_X, 322, CARD_W, g->row == TRAVELERS, "Settings");
+        choice(CARD_X, 356, CARD_W, g->row == TRAVELERS + 1, "Exit game");
+    }
+    if (g->card) {
+        panel(26, FOOT_Y, 588, 70);
+        label(-320, FOOT_Y + 8, 0, GOLD, "%s", cardReason(g->card));
+        label(-320, FOOT_Y + 37, 0, CREAM, "A  Check again     Choose Exit game to leave");
+        return;
+    }
+    if (g->notice || g->lowPower) {
+        rect(26, FOOT_Y, 588, 33, INK, 232);
+        if (g->notice)
+            label(-320, FOOT_Y + 5, 0, GOLD, "%s", g->msg);
+        else
+            label(-320, FOOT_Y + 5, 0, GOLD, "Battery %d%%    Plug in before you play", g->battery);
+    }
+    int state = g->row < TRAVELERS ? g->slotState[g->row] : 0;
+    bool lost = g->row < TRAVELERS && s->lost[g->row];
+    rect(0, 438, 640, 42, INK, 205);
+    label(-320, 446, 0, CREAM, "%s",
+          s->mode == SHELF_ERASE  ? "Up / Down   Choose          B   Keep and go back"
+          : s->mode               ? "Up / Down   Choose          B   Back"
+          : g->row >= TRAVELERS   ? "Up / Down   Browse          A   Choose"
+          : state > 0             ? "A   Continue          Y   Travels          X   Erase"
+          : lost                  ? "Up / Down   Browse       A   Begin       X   Bring back"
+                                  : "Up / Down   Browse          A   Begin");
+}

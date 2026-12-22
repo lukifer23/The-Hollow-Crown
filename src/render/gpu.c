@@ -601,16 +601,18 @@ bool frame(Game *g) {
         preview = *g;
         preview.p.area = HOME;
         g = &preview;
-    } else if (g->page <= CREATE) {
+    } else if (g->page <= CREATE || onCover(g)) {
         preview = *g;
-        if (g->page == TITLE)
-            preview.p = (Save){.z = -27, .hp = 100};
+        if (onCover(g)) {
+            preview.page = TITLE;
+            coverScene(&preview);
+        } else
+            preview.face = 0;
         preview.walk = preview.stride = 0;
         preview.moving = 0;
         preview.shield = 0;
         preview.fight = (Fight){.focus = -1};
         preview.attack = 0;
-        preview.face = 0;
         preview.y = 0;
         preview.dodge = 0;
         preview.enemy[0].hp = 0;
@@ -759,7 +761,7 @@ bool frame(Game *g) {
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);
     Enable(GL_BLEND);
-    hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES ? player : g);
+    hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES || onCover(player) ? player : g);
     flush(atlas, 1);
     if (g->page == FOX_REPLY)
         showLetters();

@@ -687,3 +687,39 @@ void boardOpens(void) {
     resumeTrip();
     puts("PASS 36 finished stories take five jobs and keep every earlier record");
 }
+
+// A finished 0.74 traveler takes a name on the road.
+void signsName(void) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY && ledgerGuessed(g.shelf.traveler));
+    press(A);
+    Save old = g.p;
+    press(START);
+    press(R);
+    assert(g.page == TRAVELS);
+    press(Y);
+    const char *name = "rowan";
+    for (; *name; name++) {
+        while (g.pen.letter % 9 != (*name - 'a') % 9)
+            press(RIGHT);
+        while (g.pen.letter / 9 != (*name - 'a') / 9)
+            press(DOWN);
+        press(A);
+    }
+    press(Y);
+    char text[NAME_LETTERS + 1];
+    travelerName(&g.p, text);
+    assert(!strcmp(text, "Rowan") && g.page == TRAVELS);
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
+    resumeTrip();
+    resumeTrip();
+    travelerName(&g.p, text);
+    assert(!strcmp(text, "Rowan") && g.p.gold == old.gold && g.p.xp == old.xp &&
+           samePages(finishedStories(&g.p), finishedStories(&old)) &&
+           !memcmp(g.p.jobs, old.jobs, sizeof old.jobs) &&
+           g.p.travels[LEDGER_SINCE] == old.travels[LEDGER_SINCE] &&
+           g.p.travels[LEDGER_SECONDS] <= old.travels[LEDGER_SECONDS] + 2);
+    puts("PASS a finished traveler signs the ledger and keeps every earlier record");
+}

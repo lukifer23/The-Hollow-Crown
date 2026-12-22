@@ -59,8 +59,10 @@ void cutBinding(Game *g, int id, int amount) {
     e->flash = 9;
     g->sound = STEEL;
     impact(g, e->x, e->z, 2.1f, id == STAFF ? 0x87ffff : 0xffea85, 2);
-    if (e->hp <= 0)
+    if (e->hp <= 0) {
+        tally(&g->p, LEDGER_FOES, 1);
         openLock(g, discipline(id));
+    }
 }
 
 static bool shadowOn(const Game *g, int site) {

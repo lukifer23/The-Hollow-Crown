@@ -150,7 +150,7 @@ build/windwyrm.h: tools/windwyrm.py tools/sculpt.py
 build/native/src/render/rime.o build/san/src/render/rime.o build/cross/src/render/rime.o: build/windwyrm.h
 build/naturalist.h: tools/naturalist.py tools/sculpt.py
 	python3 tools/naturalist.py
-build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o: build/naturalist.h
+build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o build/native/src/render/jobs.o build/san/src/render/jobs.o build/cross/src/render/jobs.o: build/naturalist.h
 build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py
 	python3 tools/bestiary.py
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/cross/src/render/beasts.o: build/bestiary.h
@@ -203,6 +203,8 @@ build/sanitize: $(san_test)
 	$(CC) $(SAN) $^ -lm -o $@
 build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
+build/shelf: $(call native,$(CORE) tests/shelf.c)
+	$(CC) $(OPT) $^ -lm -Wl,--wrap=renameat,--wrap=unlinkat,--wrap=fsync,--wrap=fstatvfs -o $@
 build/pages: tests/pages.c src/game/storypages.h
 	@mkdir -p build
 	$(CC) $(WARN) $(SAN) $< -o $@
@@ -219,7 +221,7 @@ build/arm-soundcheck: $(call armobj,$(MIX)) build/cross/art.o
 music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
-test: build/soundcheck build/soundcheck-san trace desktop build/failures build/pad build/pages build/sanitize build/poses
+test: build/soundcheck build/soundcheck-san trace desktop build/failures build/shelf build/pad build/pages build/sanitize build/poses
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tools/readalong.py --check
 	python3 tests/rails.py
@@ -237,6 +239,7 @@ test: build/soundcheck build/soundcheck-san trace desktop build/failures build/p
 	build/soundcheck
 	build/soundcheck-san
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
+	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/shelf", d.name], check=True)'
 	build/pad
 	build/pages
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
@@ -268,5 +271,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

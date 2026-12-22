@@ -12,7 +12,7 @@ Soundscape listenTo(const Game *g) {
                     .effects = .1f * g->opt.effects,
                     .room = .11f,
                     .theme = M_TITLE};
-    if ((unsigned)a >= AREAS || g->page <= CREATE) {
+    if ((unsigned)a >= AREAS || g->page <= CREATE || onCover(g)) {
         s.wind = .38f;
         return s;
     }
@@ -236,7 +236,7 @@ Soundscape listenTo(const Game *g) {
     if (g->page == CARILLON || g->page == PAPER_FLEET)
         s.music = 0;
     if (g->page == TALK || g->page == AIRMAIL || g->page == BOOK || g->page == MOVES ||
-        g->page == PAUSE || g->page == CONTENTS || g->page == RECAP)
+        g->page == PAUSE || g->page == TRAVELS || g->page == CONTENTS || g->page == RECAP)
         s.music *= .65f;
     return s;
 }

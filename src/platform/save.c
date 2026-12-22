@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validJobs(p))
+        !validFinds(p) || !validKnock(p) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -255,6 +255,8 @@ enum {
     BOUGH_HISTORY = 0xc0002,
     VALVE_BASE = 0xc0100,
     JOBS_BASE = 0xd0001,
+    NAME_BASE = 0xe0001,
+    LEDGER_BASE = 0xe0101,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -296,7 +298,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -451,6 +453,18 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.valves[tag - VALVE_BASE] = value;
+                continue;
+            }
+            if (tag == NAME_BASE || tag == NAME_BASE + 1 ||
+                (tag >= LEDGER_BASE && tag < LEDGER_BASE + LEDGER_LINES)) {
+                if (value > LEDGER_MAX)
+                    return -2;
+                if (!value)
+                    return -1;
+                if (tag >= LEDGER_BASE)
+                    r->p.travels[tag - LEDGER_BASE] = (int)value;
+                else
+                    r->p.name[tag - NAME_BASE] = (int)value;
                 continue;
             }
             if (tag >= JOBS_BASE && tag < JOBS_BASE + JOB_SLOTS) {
@@ -833,8 +847,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
     }
     return 1;
 }
-static int readOne(Record *r, int slot, int bank) {
-    snprintf(r->name, sizeof r->name, "dawn-%d-%d.save", slot, bank);
+static int readAs(Record *r, int slot, int bank, const char *kind) {
+    snprintf(r->name, sizeof r->name, "dawn-%d-%d.%s", slot, bank, kind);
     int fd = openat(dir, r->name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
     if (fd < 0) {
         if (errno == ENOENT)
@@ -873,6 +887,12 @@ static int readOne(Record *r, int slot, int bank) {
     }
     return decode(r, slot, &b, n);
 }
+static int readOne(Record *r, int slot, int bank) {
+    return readAs(r, slot, bank, "save");
+}
+static int newest(const Record a[2]) {
+    return a[1].status == 1 && (a[0].status != 1 || a[1].rev > a[0].rev);
+}
 static int accessSlot(int slot, Record *val, bool putIt) {
     issue = CARD_OK;
     if (dir < 0 || (unsigned)slot > 3)
@@ -883,7 +903,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (a[i].status == -2)
             return failed(issue ? issue : CARD_PROTECTED);
     }
-    int best = a[1].status == 1 && (a[0].status != 1 || a[1].rev > a[0].rev);
+    int best = newest(a);
     Record *good = a + best, *out = a + !best;
     bool exists = good->status == 1;
     if (!exists && (good->status || out->status))
@@ -1135,6 +1155,16 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, JOBS_BASE + k);
                 put(&b, val->p.jobs[k] | (val->p.followWork == k + 1 ? JOB_FOLLOWED : 0));
             }
+        for (int k = 0; k < 2; k++)
+            if (val->p.name[k]) {
+                put(&b, NAME_BASE + k);
+                put(&b, val->p.name[k]);
+            }
+        for (int k = 0; k < LEDGER_LINES; k++)
+            if (val->p.travels[k]) {
+                put(&b, LEDGER_BASE + k);
+                put(&b, val->p.travels[k]);
+            }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)
         return failed(CARD_STATE);
@@ -1186,6 +1216,11 @@ int load(int slot, Save *p) {
         *p = r.p;
     return n;
 }
+// Every write of a slot adds one. Autosaves make it a rough clock.
+unsigned timesSaved(int slot) {
+    Record r = {0};
+    return (unsigned)slot < 3 && accessSlot(slot, &r, false) > 0 ? r.rev : 0;
+}
 bool writeSave(int slot, const Save *p) {
     Record r = {.p = *p};
     if ((unsigned)slot >= 3) {
@@ -1193,6 +1228,86 @@ bool writeSave(int slot, const Save *p) {
         return false;
     }
     return accessSlot(slot, &r, true) > 0;
+}
+// An erased traveler is set aside under another name. Nothing on the title
+// page reads it as a live slot, and nothing deletes it until the player
+// begins again there or asks for it to be forgotten.
+// The -1 from a failed read would count as a yes here.
+static bool refused(CardIssue why) {
+    failed(why);
+    return false;
+}
+static bool lostCard(int error) {
+    diskFailure(error);
+    return false;
+}
+static bool renameBank(int slot, int bank, const char *from, const char *to) {
+    char a[32], b[32];
+    snprintf(a, sizeof a, "dawn-%d-%d.%s", slot, bank, from);
+    snprintf(b, sizeof b, "dawn-%d-%d.%s", slot, bank, to);
+    return !renameat(dir, a, dir, b) || errno == ENOENT || lostCard(errno);
+}
+static bool openSlot(int slot, Record a[2], const char *kind) {
+    issue = CARD_OK;
+    if (dir < 0 || (unsigned)slot >= 3)
+        return refused(CARD_IO);
+    for (int i = 0; i < 2; i++) {
+        a[i] = (Record){0};
+        a[i].status = readAs(a + i, slot, i, kind);
+        if (a[i].status == -2)
+            return refused(issue ? issue : CARD_PROTECTED);
+    }
+    return true;
+}
+bool forgetSlot(int slot) {
+    issue = CARD_OK;
+    if (dir < 0 || (unsigned)slot >= 3)
+        return refused(CARD_IO);
+    for (int i = 0; i < 2; i++) {
+        char name[32];
+        snprintf(name, sizeof name, "dawn-%d-%d.erased", slot, i);
+        if (unlinkat(dir, name, 0) && errno != ENOENT)
+            return lostCard(errno);
+    }
+    return !fsync(dir) || lostCard(errno);
+}
+bool eraseSlot(int slot) {
+    Record a[2];
+    // A bank from a newer game stays protected, here as everywhere else.
+    if (!openSlot(slot, a, "save"))
+        return false;
+    int best = newest(a);
+    if (a[best].status != 1)
+        return refused(CARD_PROTECTED);
+    // Clear the older set first, or two travelers could share a pair.
+    // The newest bank moves last. Stop anywhere before it and the slot
+    // still opens at the same moment.
+    return forgetSlot(slot) && renameBank(slot, !best, "save", "erased") &&
+           renameBank(slot, best, "save", "erased") && (!fsync(dir) || lostCard(errno));
+}
+bool lostTraveler(int slot, Save *p) {
+    Record a[2];
+    if (!openSlot(slot, a, "erased"))
+        return false;
+    int best = newest(a);
+    if (a[best].status != 1)
+        return false;
+    *p = a[best].p;
+    return true;
+}
+bool restoreSlot(int slot) {
+    Record a[2];
+    if (!openSlot(slot, a, "save"))
+        return false;
+    if (a[0].status || a[1].status)
+        return refused(CARD_STATE);
+    if (!openSlot(slot, a, "erased"))
+        return false;
+    int best = newest(a);
+    if (a[best].status != 1)
+        return refused(CARD_STATE);
+    return renameBank(slot, best, "erased", "save") && renameBank(slot, !best, "erased", "save") &&
+           (!fsync(dir) || lostCard(errno));
 }
 bool options(Settings *s, bool putIt) {
     Record r = {.s = *s};

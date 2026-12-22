@@ -18,6 +18,22 @@ def signed(payload):
     return payload + pack('<I', zlib.crc32(payload))
 
 
+# Since 0.75 a save may gain a name and the lines of its travel ledger.
+# Nothing else may move. Take those records away and compare every byte.
+def body(data):
+    kept = data[16:92]
+    last = 0
+    for at in range(92, len(data)-4, 8):
+        tag, value = unpack_from('<II', data, at)
+        assert tag > last, (hex(last), hex(tag))
+        last = tag
+        if tag < 0xe0001:
+            kept += data[at:at+8]
+        else:
+            assert value and tag in (0xe0001, 0xe0002) or value and 0xe0101 <= tag <= 0xe0109, hex(tag)
+    return kept
+
+
 def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
@@ -575,7 +591,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'dawn17')
     new = (Path(directory) / 'dawn-0-1.save').read_bytes()
     assert bank.read_bytes() == seed and signed(new[:-4]) == new
-    assert unpack_from('<I', new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4]
+    assert unpack_from('<I', new, 4)[0] == FORMAT and body(new) == seed[16:-4]
     run(directory, 'dawn18')
 
 # 0.34 at edb8057, six normal command routes in disposable directories.
@@ -590,7 +606,7 @@ for path in sorted(Path("tests/fixtures").glob("*-v18.hex")):
         run(directory, 'before_lamps')
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from('<I',new,4)[0] == FORMAT and new[16:-4] == seed[16:-4], path
+        assert unpack_from('<I',new,4)[0] == FORMAT and body(new) == seed[16:-4], path
         bank.unlink()
         run(directory, 'after_lamps')
 
@@ -602,7 +618,7 @@ with TemporaryDirectory() as directory:
     run(directory, 'before_mill')
     new = (Path(directory)/'dawn-0-1.save').read_bytes()
     assert bank.read_bytes() == seed and signed(new[:-4]) == new
-    assert unpack_from('<I',new,4)[0] == FORMAT and new[16:-4] == seed[16:-4]
+    assert unpack_from('<I',new,4)[0] == FORMAT and body(new) == seed[16:-4]
     bank.unlink()
     run(directory, 'after_mill')
 
@@ -616,7 +632,7 @@ for route in ("mill", "school", "postmark"):
         run(directory, 'before_sails')
         new = (Path(directory)/'dawn-0-1.save').read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from('<I', new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from('<I', new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, 'after_sails')
 
@@ -630,7 +646,7 @@ for route in ("wild", "homestead", "postmark"):
         run(directory, 'before_guide')
         new = (Path(directory)/'dawn-0-1.save').read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from('<I', new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from('<I', new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, 'after_guide')
 
@@ -644,7 +660,7 @@ for route in ("odyssey", "naturalist", "longroad", "postmark", "school", "unmark
         run(directory, "before_west")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_west")
 
@@ -659,7 +675,7 @@ for route in ("visitors", "odyssey", "postmark", "unmarked", "school", "homestea
         run(directory, "before_glass")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_glass")
 
@@ -673,7 +689,7 @@ for route in ("lark", "odyssey", "postmark"):
         run(directory, "before_garland")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_garland")
 
@@ -688,7 +704,7 @@ for route in ("postmark", "glide", "wedding", "odyssey"):
         run(directory, "before_dye")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_dye")
 
@@ -702,7 +718,7 @@ for route in ("naturalist", "glide", "wedding", "odyssey"):
         run(directory, "before_wool")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_wool")
 
@@ -716,7 +732,7 @@ for route in ("beforebell", "pasture", "wedding", "odyssey"):
         run(directory, "before_cut")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_cut")
 
@@ -730,7 +746,7 @@ for route in ("salt", "bellcut", "odyssey", "beforebell", "mill", "school"):
         run(directory, "before_talk")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_talk")
 
@@ -744,7 +760,7 @@ for route in ("odyssey", "social"):
         run(directory, "before_wire")
         new = (Path(directory)/"dawn-0-1.save").read_bytes()
         assert bank.read_bytes() == seed and signed(new[:-4]) == new
-        assert unpack_from("<I", new, 4)[0] == FORMAT and new[16:-4] == seed[16:-4], route
+        assert unpack_from("<I", new, 4)[0] == FORMAT and body(new) == seed[16:-4], route
         bank.unlink()
         run(directory, "after_wire")
 
@@ -756,7 +772,7 @@ with TemporaryDirectory() as directory:
     bank.write_bytes(seed)
     run(directory,"before_flags")
     new=(Path(directory)/"dawn-0-1.save").read_bytes()
-    assert bank.read_bytes()==seed and signed(new[:-4])==new and new[16:-4]==seed[16:-4]
+    assert bank.read_bytes()==seed and signed(new[:-4])==new and body(new) == seed[16:-4]
     bank.unlink()
     run(directory,"after_flags")
 
@@ -770,7 +786,7 @@ for route in ("flags", "odyssey"):
         bank.write_bytes(seed)
         run(directory,"before_tern")
         new=(Path(directory)/"dawn-0-1.save").read_bytes()
-        assert bank.read_bytes()==seed and signed(new[:-4])==new and new[16:-4]==seed[16:-4]
+        assert bank.read_bytes()==seed and signed(new[:-4])==new and body(new) == seed[16:-4]
         bank.unlink()
         run(directory,"after_tern")
 
@@ -784,7 +800,7 @@ with TemporaryDirectory() as directory:
     run(directory,"before_room")
     peer = Path(directory)/"dawn-0-0.save"
     record = peer.read_bytes()
-    assert bank.read_bytes() == seed and signed(record[:-4]) == record and record[16:-4] == seed[16:-4]
+    assert bank.read_bytes() == seed and signed(record[:-4]) == record and body(record) == seed[16:-4]
     bank.unlink()
     run(directory,"after_room")
 
@@ -877,7 +893,7 @@ with TemporaryDirectory() as directory:
         data = record.read_bytes()
         assert signed(data[:-4]) == data and unpack_from("<I",data,4)[0] == FORMAT
         assert unpack_from("<I", data, 12)[0] > 626
-        assert data[92:-4] == seed[92:-4], "0.69 progress or sparse records changed"
+        assert body(data)[76:] == seed[92:-4], "0.69 progress or sparse records changed"
     run(directory,"heron_rescue")
     for record in banks:
         data=record.read_bytes()
@@ -935,7 +951,7 @@ with TemporaryDirectory() as directory:
     for bank in banks:
         data=bank.read_bytes()
         assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>808
-        assert data[92:-4]==seed[92:-4]
+        assert body(data)[76:]==seed[92:-4]
     print("PASS prior company, dialogue, furniture, locations and sketches in both banks")
 
 # The 5a13ac5 disposable 35-story journey, including funds, projector and
@@ -973,14 +989,38 @@ with TemporaryDirectory() as directory:
     for file in banks:
         data=file.read_bytes()
         assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>920
-        assert len(data)==len(seed)+40
+        assert len(body(data))==len(seed)-20+40
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
         assert all(((fields[0xd0001+k] & 255) - 1)//3 == k for k in range(5))
         assert [k for k in range(5) if fields[0xd0001+k] & 1<<18]==[4]
         # The clock and the wagon's takings run on. Everything else is as it was.
         changed={k for k in old if k > 0xffff and old[k]!=fields.get(k)}
         assert changed <= {0x90001}, [hex(k) for k in changed]
-        assert {k for k in fields if k>0xc0102}=={0xd0001+k for k in range(5)}
+        assert {k for k in fields if 0xc0102<k<0xe0001}=={0xd0001+k for k in range(5)}
         assert {k: fields[k] for k in old if k>=0xa0001}=={k: old[k] for k in old if k>=0xa0001}
         assert fields[0x90002]==old[0x90002]
     print(f"PASS 0.73 to the work board, five slips, both banks, {len(seed)} to {len(data)} bytes")
+
+# The completed 0.74 journey. A name and one opening guess are all it gains.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-074.hex").read_text())
+    assert len(seed)==1216 and signed(seed[:-4])==seed
+    assert unpack_from("<5I",seed)==(0x4e574144,29,0,927,3)
+    assert unpack_from("<I",seed,len(seed)-4)[0]==0x7c7fcbb2
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"signs_name")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>927
+        assert len(body(data))==len(seed)-20
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert {k for k in old if k > 0xffff and old[k]!=fields.get(k)} <= {0x90001}
+        letters=[fields[0xe0001]//27**k%27 for k in range(5,-1,-1)]
+        assert letters==[18,15,23,1,14,0] and 0xe0002 not in fields
+        # Clock and day against 927 checkpoints, the lower of the two.
+        assert fields[0xe0101]==old[228]+2 and fields[0xe0102]==7813
+        assert fields[0xe0107]-fields[0xe0108]==44
+    print(f"PASS 0.74 to a named traveler, one opening guess, {len(seed)} to {len(data)} bytes")

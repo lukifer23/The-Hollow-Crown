@@ -46,7 +46,7 @@ static void lantern(float x, float y, float z, bool lit) {
     if (lit)
         taper(x, y + 1.62, z, .45, .44, .42, 6, 0xfffac0);
 }
-static void sparkle(V pos, float t, float r, Color col) {
+void sparkle(V pos, float t, float r, Color col) {
     for (int j = 0; j < 10; j++) {
         float a = j * 2.4f + t * .7f, k = fmodf(j * .48f + t, 1.6f);
         float x = pos.x + r * sinf(a), z = pos.z + r * cosf(a);
@@ -219,9 +219,7 @@ void scene(Game *g) {
         return;
     }
     if (g->page == TITLE) {
-        eye = (V){2.4, 5.6, -23};
-        yaw = -.085;
-        pitch = .17;
+        coverCamera(g);
     }
     float facing = g->face;
     if (g->page == PLAYBILL) {
@@ -413,7 +411,9 @@ void scene(Game *g) {
     // hair even out by the lake. Use the same clearance as the open valley.
     bool backcountry = outside(a) && (a != FIELD || dist(p.x, p.z - 24) > 58);
     float room = mounted ? 1.88f : backcountry ? 1.97f : 1.15f;
-    bool showPlayer = !portrait && (g->cart.active || g->line.active || g->page == SKATING ||
+    if (g->page == TITLE)
+        coverCompany(g);
+    bool showPlayer = !portrait && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
         brakeCart(g, -1);

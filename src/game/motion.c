@@ -390,6 +390,7 @@ static void jump(Game *g, Cmd c, bool vault) {
         g->gait.updraft = 27;
         g->gait.queueJump = 0;
         g->vy = 5.61f;
+        tally(&g->p, LEDGER_JUMPS, 1);
         g->sound = BIRD;
     } else if ((c.hit & Y) || vault)
         g->gait.queueJump = 6;
@@ -398,6 +399,7 @@ static void jump(Game *g, Cmd c, bool vault) {
             const WindFlower *spring = onLily(&g->p);
             bool rail = vault || (g->p.area == FIELD && railBlocks(g->p.x, g->p.z, 3.2f, 0));
             g->vy = spring ? 10.26f : rail ? 7.79f : 6;
+            tally(&g->p, LEDGER_JUMPS, 1);
             if (rail)
                 g->sound = RUSTLE;
             if (spring)

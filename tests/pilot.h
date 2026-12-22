@@ -26,6 +26,7 @@ void jobChecks(void);
 void bountiesWalk(void);
 void wolfWalk(void);
 void boardOpens(void);
+void signsName(void);
 void oldBough(void);
 void reachByGuide(int site);
 void checkDirections(const Game *here);

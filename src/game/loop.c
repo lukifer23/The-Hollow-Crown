@@ -74,15 +74,6 @@ void resume(Game *g, Save p) {
     follow(g);
     updateCamera(g, true);
 }
-void refreshSlots(Game *g) {
-    g->card = cardCheck();
-    for (int i = 0; i < 3; i++) {
-        Save p = {0};
-        g->slotState[i] = load(i, &p);
-        g->slotArea[i] = p.area;
-        g->slotLevel[i] = 1 + p.xp / 50;
-    }
-}
 void init(Game *g) {
     *g = (Game){.opt = {.mode = 1,
                         .guide = 1,
@@ -106,6 +97,8 @@ void finishSave(Game *g) {
     Save snapshot = safeProfile(g);
     if (writeSave(g->slot, &snapshot)) {
         g->card = CARD_OK;
+        if (g->shelf.fresh)
+            g->shelf.fresh = !forgetSlot(g->slot);
         StoryPages done = finishedStories(&snapshot);
         StoryPages earned = withoutPages(done, g->finishedStories);
         g->finishedStories = done;
@@ -154,6 +147,23 @@ static void hatch(Game *g) {
 }
 static void menu(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->page == TITLE) {
+        shelfInput(g, c);
+        return;
+    }
+    if (g->pen.open) {
+        penInput(g, h);
+        return;
+    }
+    if (g->page == TRAVELS) {
+        travelsInput(g, h);
+        return;
+    }
+    if (g->page == CREATE && (h & START)) {
+        openPen(g);
+        g->sound = UI;
+        return;
+    }
     if (g->page == SWITCHBOARD) {
         switchInput(g, c);
         return;
@@ -227,6 +237,13 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == RECAP) {
         turnStory(g, h);
+        return;
+    }
+    if (g->page == PAUSE && (h & R) && !(h & (B | START))) {
+        g->oldRow = g->row;
+        g->page = TRAVELS;
+        g->notice = 0;
+        g->sound = RUSTLE;
         return;
     }
     if (g->page == PAUSE && (h & Y) && !(h & (B | START))) {
@@ -392,8 +409,7 @@ static void menu(Game *g, Cmd c) {
         journalInput(g, c);
         return;
     }
-    int n = g->page == TITLE                             ? 4
-            : (g->page == CREATE || g->page == DRESSING) ? lookRows(g)
+    int n = (g->page == CREATE || g->page == DRESSING) ? lookRows(g)
             : g->page == PAUSE                           ? 6
             : g->page == OPTIONS                         ? 13
             : g->page == CHOICE                          ? 2
@@ -401,8 +417,6 @@ static void menu(Game *g, Cmd c) {
     int d = !!(h & DOWN) - !!(h & UP), lr = !!(h & RIGHT) - !!(h & LEFT);
     g->row = (g->row + d + n) % n;
     if (h & B) {
-        if (g->page == TITLE)
-            return;
         if (g->page == DRESSING) {
             dress(g, false);
             return;
@@ -417,6 +431,10 @@ static void menu(Game *g, Cmd c) {
         if (g->page == OPTIONS || g->page == HELP || g->page == PAD_CHECK) {
             if (g->page == OPTIONS && !options(&g->opt, true))
                 note(g, "Settings write failed");
+            if (g->page == OPTIONS && g->shelf.settings) {
+                leaveShelf(g);
+                return;
+            }
             g->page = PAUSE;
             g->row = g->oldRow;
             return;
@@ -449,36 +467,14 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     switch (g->page) {
-    case TITLE: {
-        if (g->row == 3) {
-            g->quit = 1;
-            break;
-        }
-        // A readable profile on a read-only card looks perfectly healthy.
-        // Recheck each time so no one can start an unsavable session.
-        g->card = cardCheck();
-        if (g->card != CARD_OK)
-            break;
-        g->slot = g->row;
-        Save s;
-        int r = load(g->slot, &s);
-        if (r > 0) {
-            resume(g, s);
-            note(g, r == SLOT_RECOVERED ? "Backup recovered"
-                    : r == SLOT_MOVED   ? "Moved to nearby safe ground"
-                                        : "Welcome back");
-        } else if (!r) {
-            resume(g, (Save){.z = -27, .hp = 100, .tea = 2});
-            g->page = CREATE;
-            g->row = 0;
-            g->notice = 0;
-        } else
-            note(g, "Protected file. Check saves.");
-        break;
-    }
     case CREATE:
+        g->p.travels[LEDGER_SINCE] = 1;
         resume(g, g->p);
         g->save = 1;
+        // Beginning again is the moment an erased traveler is let go, and
+        // only once the new one is safely on the card.
+        Save before;
+        g->shelf.fresh = lostTraveler(g->slot, &before);
         g->sound = BELL;
         note(g, "Brindlewick   /   The first sunrise in 300 years");
         break;
@@ -527,7 +523,7 @@ static void menu(Game *g, Cmd c) {
         break;
     }
 }
-void step(Game *g, Cmd c) {
+static void playTick(Game *g, Cmd c) {
     g->poseTime = (g->poseTime + 1) % 5184000;
     g->sound = 0;
     if ((g->page == TALK || g->page == PLAY) && g->wake)
@@ -814,4 +810,9 @@ void step(Game *g, Cmd c) {
         g->target = nearest(g);
     follow(g);
     updateCamera(g, p->area != previousArea);
+}
+void step(Game *g, Cmd c) {
+    Moment was = {g->page, g->p.area, g->p.gold, g->p.x, g->p.z};
+    playTick(g, c);
+    keepLedger(g, &was);
 }

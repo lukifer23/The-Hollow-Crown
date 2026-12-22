@@ -190,6 +190,11 @@ void rect(int x, int y, int w, int h, Color c, int alpha);
 void label(int x, int y, int size, Color c, const char *fmt, ...)
     __attribute__((format(printf, 5, 6)));
 void logo(void);
+void sparkle(V pos, float t, float r, Color col);
+void coverScene(Game *view);
+void coverCamera(const Game *g);
+bool coverTraveler(const Game *g);
+void coverCompany(const Game *g);
 void tri(V a, V b, V c, Color col);
 void quad(V a, V b, V c, V d, Color col);
 void wingCamera(const Game *g);

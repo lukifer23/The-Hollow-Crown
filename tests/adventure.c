@@ -513,6 +513,8 @@ int main(int argc, char **argv) {
         bountiesWalk();
     else if (!strcmp(argv[2], "wolfpack"))
         wolfWalk();
+    else if (!strcmp(argv[2], "signs_name"))
+        signsName();
     else if (!strcmp(argv[2], "board_opens"))
         boardOpens();
     else if (!strcmp(argv[2], "leaves"))

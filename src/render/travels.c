@@ -1,0 +1,92 @@
+#include "interface.h"
+
+static void metres(int m, char *out, int size) {
+    if (m < 1000)
+        snprintf(out, size, "%d m", m);
+    else if (m < 100000)
+        snprintf(out, size, "%.1f km", m / 1000.f);
+    else
+        snprintf(out, size, "%d km", m / 1000);
+}
+void playedTime(const Save *p, char *out, int size) {
+    int minutes = p->travels[LEDGER_SECONDS] / 60;
+    snprintf(out, size, "%s%dh %02dm", ledgerGuessed(p) ? "~" : "", minutes / 60, minutes % 60);
+}
+int storiesTold(const Save *p) {
+    StoryPages done = finishedStories(p);
+    int n = 0;
+    for (int q = 0; q < QUEST_COUNT; q++)
+        n += hasPage(done, q);
+    return n;
+}
+void travelsPanel(const Save *p, int x, const char *foot) {
+    enum { LINES = 12, STEP = 28, W = 330 };
+    const int *t = p->travels;
+    bool guess = ledgerGuessed(p);
+    char value[LINES][32], name[NAME_LETTERS + 1];
+    playedTime(p, value[0], sizeof value[0]);
+    snprintf(value[1], sizeof value[1], "%d", p->sunrises + 1);
+    metres(t[LEDGER_WALKED], value[2] + guess, sizeof value[2] - 1);
+    metres(t[LEDGER_RIDDEN], value[3], sizeof value[3]);
+    metres(t[LEDGER_FLOWN], value[4], sizeof value[4]);
+    snprintf(value[5] + guess, sizeof value[5] - 1, "%d", t[LEDGER_FOES]);
+    snprintf(value[6] + guess, sizeof value[6] - 1, "%d", t[LEDGER_EARNED]);
+    snprintf(value[7] + guess, sizeof value[7] - 1, "%d", t[LEDGER_SPENT]);
+    snprintf(value[8], sizeof value[8], "%d", t[LEDGER_JUMPS]);
+    snprintf(value[9], sizeof value[9], "%d", p->catches);
+    snprintf(value[10], sizeof value[10], "%d of %d", storiesTold(p), QUEST_COUNT);
+    snprintf(value[11], sizeof value[11], "%d", visitCount(p));
+    if (guess)
+        value[2][0] = value[5][0] = value[6][0] = value[7][0] = '~';
+    static const struct {
+        int icon;
+        const char *text;
+    } lines[LINES] = {{I_SUN, "Time played"},     {I_HOME, "Days"},
+                      {I_COMPASS, "On foot"},     {I_PAW, "Riding"},
+                      {I_UPDRAFT, "Gliding and flying"}, {I_SHIELD, "Foes stilled"},
+                      {I_COIN, "Coins earned"},   {I_TEA, "Coins spent"},
+                      {I_RUSH, "Jumps"},          {I_FISH, "Fish caught"},
+                      {I_BOOK, "Stories told"},   {I_PIN, "Places visited"}};
+    travelerName(p, name);
+    panel(x, 10, W, 460);
+    label(-x - W / 2, 17, 1, GOLD, "%s", *name ? name : "Your travels");
+    rect(x + 16, 52, W - 32, 1, GOLD, 110);
+    for (int i = 0; i < LINES; i++) {
+        int y = 58 + i * STEP;
+        if (i % 2 == 0)
+            rect(x + 10, y, W - 20, STEP - 1, 0x25374d, 150);
+        icon(x + 17, y + 2, 23, lines[i].icon, GOLD);
+        label(x + 48, y + 2, 0, CREAM, "%s", lines[i].text);
+        label(x + W - 18 - textWidth(value[i], 0), y + 2, 0, TEAL, "%s", value[i]);
+    }
+    if (guess)
+        label(-x - W / 2, 398, 0, MUTED, "~ best guess before day %d", t[LEDGER_SINCE] - 1);
+    rect(x + 16, 425, W - 32, 1, GOLD, 110);
+    label(-x - W / 2, 435, 0, CREAM, "%s", foot);
+}
+void penPanel(const Game *g) {
+    const Pen *pen = &g->pen;
+    int n = (int)strlen(pen->text);
+    rect(0, 0, 640, 480, INK, 150);
+    panel(47, 43, 546, 396);
+    label(-320, 60, 1, GOLD, "What's your name, traveler?");
+    for (int i = 0; i < NAME_LETTERS; i++) {
+        int x = 71 + 42 * i;
+        rect(x, 113, 37, 44, i == n ? SELECTED : 0x22314a, 255);
+        if (i < n)
+            label(-x - 18, 117, 1, CREAM, "%c", pen->text[i]);
+    }
+    label(-320, 169, 0, MUTED, "Up to twelve letters. You can change it later.");
+    for (int i = 0; i < 27; i++) {
+        int x = 91 + (i % 9) * 51, y = 213 + (i / 9) * 48;
+        bool hot = i == pen->letter;
+        rect(x, y, 47, 43, hot ? SELECTED : 0x22314a, 255);
+        if (hot)
+            rect(x, y, 47, 3, GOLD, 255);
+        if (i == 26)
+            icon(x + 9, y + 7, 29, I_CHECK, TEAL);
+        else
+            label(-x - 23, y + 8, 0, hot ? GOLD : CREAM, "%c", 'A' + i);
+    }
+    label(-320, 380, 0, CREAM, "A   Add     X   Erase     Y   Keep     B   Back");
+}

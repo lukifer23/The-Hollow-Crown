@@ -90,7 +90,8 @@ enum {
     CLOCK_FACE,
     WAYBILL,
     STAR_SCOPE,
-    SWITCHBOARD
+    SWITCHBOARD,
+    TRAVELS
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -629,6 +630,30 @@ typedef struct {
     Tailoring stitching;
 } Appearance;
 typedef struct {
+    bool open;
+    int letter;
+    char text[NAME_LETTERS + 1];
+} Pen;
+// What a tick began with, for the ledger to compare.
+typedef struct {
+    int page, area, gold;
+    float x, z;
+} Moment;
+// Replays that go straight to each goal cover 3.6 metres in a second of play.
+// Leave time for looking around.
+#define WALKED_GUESS 2.f
+// The title page. One saved traveler per slot, or the one set aside there.
+enum { SHELF_SLOTS, SHELF_ERASE, SHELF_LOST, SHELF_TRAVELS, TRAVELERS = 3, SHELF_ROWS = 5, ERASE_TICKS = 120 };
+typedef struct {
+    Save traveler[TRAVELERS];
+    int stories[TRAVELERS];
+    bool lost[TRAVELERS];
+    int mode, hold;
+    bool settings; // Options opened from here go back here.
+    bool fresh;    // A new journey has yet to replace the one set aside.
+    bool armed;    // The button was let go since this page opened.
+} Shelf;
+typedef struct {
     bool active;
     float x, z, yaw, phase, speed;
     float bank, settled;
@@ -792,6 +817,12 @@ typedef struct {
     int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId,
         sound, notice, saved, tick, moving, save, quit;
     int slotState[3], slotLevel[3], slotArea[3];
+    Shelf shelf;
+    Pen pen;
+    struct {
+        float part[LEDGER_LINES]; // Less than a metre, carried to the next tick.
+        int ticks;
+    } travels;
     CardIssue card;
     bool lowPower;
     int battery;
@@ -1259,6 +1290,26 @@ int weaponCount(const Save *p);
 int damage(Game *g, int id);
 int load(int slot, Save *p);
 bool writeSave(int slot, const Save *p);
+// Setting a traveler aside, and the three things that can happen next.
+bool eraseSlot(int slot);
+bool lostTraveler(int slot, Save *p);
+bool restoreSlot(int slot);
+bool forgetSlot(int slot);
+void shelfInput(Game *g, Cmd c);
+void leaveShelf(Game *g);
+bool onCover(const Game *g);
+bool underway(const Game *g);
+void tally(Save *p, int line, int n);
+void openLedger(Save *p, unsigned timesSaved);
+bool ledgerGuessed(const Save *p);
+void keepLedger(Game *g, const Moment *was);
+bool validName(const Save *p);
+void travelerName(const Save *p, char *text);
+void packName(const char *text, int name[2]);
+void openPen(Game *g);
+void penInput(Game *g, unsigned h);
+void travelsInput(Game *g, unsigned h);
+unsigned timesSaved(int slot);
 bool storage(const char *dir);
 bool options(Settings *s, bool put);
 bool valid(const Save *p);

@@ -91,6 +91,7 @@ void strike(Game *g, int n, int id, int amount) {
     g->sound = STEEL;
     if (e->hp > 0)
         return;
+    tally(&g->p, LEDGER_FOES, 1);
     e->wind = e->wave = e->drive = 0;
     e->fading = STILL_TICKS;
     float dx = e->x - g->p.x, dz = e->z - g->p.z;

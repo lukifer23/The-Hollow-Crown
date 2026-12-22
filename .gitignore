@@ -2,6 +2,7 @@ build/
 .env*
 *.local
 *.save*
+*.erased
 *.bmp
 *.csv
 *.mp4

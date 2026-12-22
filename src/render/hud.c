@@ -34,108 +34,78 @@ static void wrap(const char *s, int x, int y, int len) {
     }
 }
 static void title(Game *g) {
-    if (g->page == TITLE)
-        rect(0, 0, 640, 480, 0x142033, 60);
     if (g->page == TITLE) {
-        for (int i = 0; i < 18; i++)
-            rect(0, i * 9, 640, 9, INK, 170 - i * 9);
-        logo();
-        for (int j = -1; j <= 1; j += 2) {
-            rect(320 + j * 122 - 55, 149, 110, 2, GOLD, 255);
-            rect(320 + j * 70 - 3, 147, 6, 6, GOLD, 255);
-        }
-        label(-320, 138, 0, CREAM, "THE LONG ROAD");
-    } else {
-        bool home = g->page == DRESSING;
-        panel(265, 14, 354, 101);
-        label(-442, 21, 1, GOLD, "%s", home ? "Your wardrobe" : "A road in the light");
-        label(-442, 56, 0, CREAM, "%s",
-              home ? "A comb, a coat and a mirror." : "The first dawn in 300 years.");
-        label(-442, 81, 0, TEAL, "%s",
-              home ? "Come back any time." : "And a bell without a clapper.");
+        coverPanel(g);
+        return;
     }
-    if (g->page == TITLE)
-        panel(146, 251, 348, 171);
-    if (g->page == TITLE) {
-        if (g->card) {
-            panel(61, 165, 518, 82);
-            label(-320, 173, 0, GOLD, "%s", cardReason(g->card));
-            label(-320, 204, 0, CREAM, "A  Check again     Choose Exit game to leave");
-        }
-        for (int i = 0; i < 3; i++) {
-            int r = g->slotState[i];
-            char b[80];
-            snprintf(b, sizeof b, "%d    %s", i + 1,
-                     r == 0                ? "New journey"
-                     : r < 0               ? "Protected save"
-                     : r == SLOT_RECOVERED ? "Recover backup"
-                                           : places[g->slotArea[i]].name);
-            row(g, i, 156, 264 + i * 35, 328, b);
-            if (r > 0)
-                label(419, 268 + i * 35, 0, GOLD, "Lv %d", g->slotLevel[i]);
-        }
-        row(g, 3, 156, 374, 328, "Exit game");
-    } else {
-        panel(265, 121, 354, 296);
-        label(-442, 133, 1, GOLD, "%s", g->trims ? "Finishing touches" : "Your traveler");
-        label(-442, 168, 0, CREAM, "Select   %s",
-              !g->trims             ? "Finishing touches"
-              : g->page == DRESSING ? "Hair and clothing"
-                                    : "Face and clothing");
-        static const char *const styles[HAIRCUTS] = {"Knot",   "Windcut", "Hood", "Waves",
-                                                     "Braids", "Curls",   "Crest"};
-        static const char *const faces[FEATURES] = {"Lagoon", "Amber", "Tide",
-                                                    "Silver", "Berry", "Moss"};
-        static const char *const marks[CLOAK_SIGNS] = {"Sun",  "Pine",      "Swallow",
-                                                       "Reed", "Hatchling", "Old Bell"};
-        static const char *const cuts[BODY_CUTS] = {"Regular", "Slim", "Broad"};
-        Tailoring t = g->p.stitching;
-        int active = lookRow(g, g->row);
-        static const char *const keys[] = {"Cloak", "Style", "Hair",   "Skin",       "Face",
-                                           "Build", "Trim",  "Streak", "Cloak sign", "Outfit"};
-        const char *values[] = {"",
-                                styles[g->p.style],
-                                "",
-                                "",
-                                faces[g->p.features],
-                                cuts[t.cut],
-                                "",
-                                "Natural",
-                                marks[t.sign],
-                                outfits[outfitRow(g->p.outfit)].name};
-        Color picks[LOOK_CHOICES] = {[COAT_DYE] = coats[g->p.coat],
-                                     [HAIR_DYE] = hairDyes[g->p.hair],
-                                     [SKIN_TONE] = complexions[g->p.skin],
-                                     [TRIM_DYE] = threads[t.trim],
-                                     [STREAK_DYE] = t.streak ? threads[t.streak] : 0};
-        _Static_assert(COUNT(keys) == LOOK_CHOICES && COUNT(values) == LOOK_CHOICES, "mirror");
-        if (g->page == DRESSING || g->trims) {
-            const char *hint = active == CLOAK_SIGN      ? "Shown on the travel cloak"
-                               : active == FRAME_CUT     ? "Same reach and stride"
-                               : active == TRIM_DYE      ? "Scarf and stitching"
-                               : active == STREAK_DYE    ? "A little color in your hair"
-                               : active == CHANGE_OUTFIT ? "Outfits you have earned"
-                                                         : "B   Undo changes and leave";
-            label(-442, 342, 0, TEAL, "%s", hint);
-        }
-        for (int i = 0; i < lookRows(g); i++) {
-            int y = 201 + i * 34, part = lookRow(g, i);
-            row(g, i, 277, y, 330, keys[part]);
-            label(400, y + 3, 0, TEAL, "<");
-            label(584, y + 3, 0, TEAL, ">");
-            if (picks[part]) {
-                rect(450, y + 3, 90, 22, INK, 255);
-                rect(452, y + 5, 86, 18, picks[part], 255);
-            } else
-                label(-495, y + 3, 0, CREAM, "%s", values[part]);
-        }
-        label(-442, 377, 0, GOLD, "X  %s     Y  Turn     A  %s", g->closeUp ? "Full view" : "Zoom",
-              g->page == DRESSING ? "Keep" : "Begin");
+    char who[NAME_LETTERS + 1];
+    travelerName(&g->p, who);
+    bool home = g->page == DRESSING;
+    panel(265, 14, 354, 101);
+    label(-442, 21, 1, GOLD, "%s", home ? "Your wardrobe" : "A road in the light");
+    label(-442, 56, 0, CREAM, "%s",
+          home ? "A comb, a coat and a mirror." : "The first dawn in 300 years.");
+    label(-442, 81, 0, TEAL, "%s",
+          home ? "Come back any time." : "And a bell without a clapper.");
+    panel(265, 121, 354, 296);
+    label(-442, 133, 1, GOLD, "%s", g->trims ? "Finishing touches" : *who ? who : "Your traveler");
+    label(-442, 168, 0, CREAM, "Select   %s",
+          !g->trims             ? "Finishing touches"
+          : g->page == DRESSING ? "Hair and clothing"
+                                : "Face and clothing");
+    static const char *const styles[HAIRCUTS] = {"Knot",   "Windcut", "Hood", "Waves",
+                                                 "Braids", "Curls",   "Crest"};
+    static const char *const faces[FEATURES] = {"Lagoon", "Amber", "Tide",
+                                                "Silver", "Berry", "Moss"};
+    static const char *const marks[CLOAK_SIGNS] = {"Sun",  "Pine",      "Swallow",
+                                                   "Reed", "Hatchling", "Old Bell"};
+    static const char *const cuts[BODY_CUTS] = {"Regular", "Slim", "Broad"};
+    Tailoring t = g->p.stitching;
+    int active = lookRow(g, g->row);
+    static const char *const keys[] = {"Cloak", "Style", "Hair",   "Skin",       "Face",
+                                       "Build", "Trim",  "Streak", "Cloak sign", "Outfit"};
+    const char *values[] = {"",
+                            styles[g->p.style],
+                            "",
+                            "",
+                            faces[g->p.features],
+                            cuts[t.cut],
+                            "",
+                            "Natural",
+                            marks[t.sign],
+                            outfits[outfitRow(g->p.outfit)].name};
+    Color picks[LOOK_CHOICES] = {[COAT_DYE] = coats[g->p.coat],
+                                 [HAIR_DYE] = hairDyes[g->p.hair],
+                                 [SKIN_TONE] = complexions[g->p.skin],
+                                 [TRIM_DYE] = threads[t.trim],
+                                 [STREAK_DYE] = t.streak ? threads[t.streak] : 0};
+    _Static_assert(COUNT(keys) == LOOK_CHOICES && COUNT(values) == LOOK_CHOICES, "mirror");
+    if (g->page == DRESSING || g->trims) {
+        const char *hint = active == CLOAK_SIGN      ? "Shown on the travel cloak"
+                           : active == FRAME_CUT     ? "Same reach and stride"
+                           : active == TRIM_DYE      ? "Scarf and stitching"
+                           : active == STREAK_DYE    ? "A little color in your hair"
+                           : active == CHANGE_OUTFIT ? "Outfits you have earned"
+                                                     : "B   Undo changes and leave";
+        label(-442, 342, 0, TEAL, "%s", hint);
     }
+    for (int i = 0; i < lookRows(g); i++) {
+        int y = 201 + i * 34, part = lookRow(g, i);
+        row(g, i, 277, y, 330, keys[part]);
+        label(400, y + 3, 0, TEAL, "<");
+        label(584, y + 3, 0, TEAL, ">");
+        if (picks[part]) {
+            rect(450, y + 3, 90, 22, INK, 255);
+            rect(452, y + 5, 86, 18, picks[part], 255);
+        } else
+            label(-495, y + 3, 0, CREAM, "%s", values[part]);
+    }
+    label(-442, 377, 0, GOLD, "X  %s     Y  Turn     A  %s", g->closeUp ? "Full view" : "Zoom",
+          g->page == DRESSING ? "Keep" : "Begin");
     rect(39, 430, 562, 36, INK, 223);
     label(-320, 436, 0, CREAM, "%s",
-          g->page == TITLE ? "A  /  Enter     Choose       Up or Down     Browse"
-                           : "Arrows   Choose      L1 / R1   Rotate      B   Back");
+          g->page == CREATE ? "Start   Your name       L1 / R1   Rotate       B   Back"
+                            : "Arrows   Choose      L1 / R1   Rotate      B   Back");
 }
 // The needle is relative to the view, just like left stick movement.
 // A downward point distinguishes a turn-around from a small correction.
@@ -545,6 +515,9 @@ void hud(Game *g) {
     case ALBUM:
         albumPanel(g);
         break;
+    case TRAVELS:
+        travelsPanel(&p, 155, "Y   Your name       B   Back");
+        break;
     case RECAP:
         recapPanel(g);
         break;
@@ -694,8 +667,13 @@ void hud(Game *g) {
                                             : "Keep power on. Try Save now.");
         }
         panel(131, 78, 378, 360);
-        label(-320, 395, 0, TEAL, "X   Quest list     Y   Story so far");
-        label(-320, 96, 1, GOLD, "%s", places[p.area].name);
+        label(-320, 395, 0, TEAL, "X  Quests    Y  Story    R1  Travels");
+        label(-320, 88, 1, GOLD, "%s", places[p.area].name);
+        char who[NAME_LETTERS + 1], time[32];
+        travelerName(&p, who);
+        playedTime(&p, time, sizeof time);
+        label(-320, 122, 0, TEAL, "%s%sLv %d     %s", who, *who ? "     " : "", 1 + p.xp / 50,
+              time);
         const char *items[] = {"Resume",   "Field notes",      "Save now",
                                "Settings", "Controller check", "Save and return to title"};
         for (int j = 0; j < 6; j++)
@@ -707,8 +685,8 @@ void hud(Game *g) {
     }
     case OPTIONS: {
         Settings s = g->opt;
-        panel(88, 16, 464, 448);
-        label(-320, 25, 1, GOLD, "Settings");
+        panel(88, 6, 464, 468);
+        label(-320, 10, 1, GOLD, "Settings");
         const char *keys[] = {
             "Difficulty",      "Guidance",      "Aim assist", "Look speed", "Invert vertical",
             "Master volume",   "Music",         "Effects",    "3D width",   "Performance",
@@ -728,16 +706,17 @@ void hud(Game *g) {
                       s.steady,
                       s.firstPerson};
         for (int i = 0; i < COUNT(keys); i++) {
-            row(g, i, 104, 55 + 29 * i, 432, keys[i]);
+            row(g, i, 104, 50 + 29 * i, 432, keys[i]);
             char b[22];
             snprintf(b, sizeof b, "%d%s", vals[i], i == 10 ? "%" : "");
-            label(364, 58 + 29 * i, 0, TEAL, "%s",
+            label(364, 53 + 29 * i, 0, TEAL, "%s",
                   !i        ? modes[s.mode]
                   : i == 12 ? (s.firstPerson ? "First person" : "Third person")
                   : i == 1 || i == 2 || i == 4 || i == 9 || i == 11 ? vals[i] ? "On" : "Off"
                                                                     : b);
         }
-        label(-320, 430, 0, CREAM, "Left / Right   Change       B   Save and back");
+        rect(104, 432, 432, 1, GOLD, 120);
+        label(-320, 439, 0, CREAM, "Left / Right   Change       B   Save and back");
         break;
     }
     case PAD_CHECK: {
@@ -812,13 +791,15 @@ void hud(Game *g) {
         row(g, 1, 79, 415, 482, "Watch over Brindlewick");
         break;
     }
+    if (g->pen.open)
+        penPanel(g);
     if (g->page == PLAY && g->wind.carry)
         herdPanel(g);
-    if (g->lowPower && !g->card && !g->notice && (g->page == PAUSE || g->page == TITLE)) {
-        int y = g->page == PAUSE ? 19 : 181;
+    if (g->lowPower && !g->card && !g->notice && g->page == PAUSE) {
+        int y = 19;
         panel(96, y, 448, 46);
         label(-320, y + 11, 0, GOLD, "Battery %d%%    %s", g->battery,
-              g->page == TITLE ? "Plug in before you play" : "Plug in and save now");
+              "Plug in and save now");
     }
     if (g->card && g->page == PLAY && !g->notice) {
         rect(196, 108, 248, 35, INK, 218);
@@ -830,7 +811,7 @@ void hud(Game *g) {
     }
     if (g->notice && !(g->page == PAUSE && g->card) &&
         ((g->page == PLAY && !g->wild.progress && !g->wild.glass && !g->stag.glass) ||
-         g->page == PAUSE || g->page == TITLE)) {
+         g->page == PAUSE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
         if (g->page == PLAY &&
             (p.area == TRAINING || inMeridian(p.area) || (p.area == BLACKROOT && g->stag.active) ||

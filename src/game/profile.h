@@ -172,6 +172,21 @@ typedef struct {
     int cut, trim, streak, sign;
 } Tailoring;
 
+// Lines of the travel ledger, in record order. Append only.
+enum {
+    LEDGER_SINCE, // 1 for a whole journey, or the first counted day + 1
+    LEDGER_SECONDS,
+    LEDGER_WALKED, // metres
+    LEDGER_RIDDEN,
+    LEDGER_FLOWN,
+    LEDGER_FOES,
+    LEDGER_EARNED,
+    LEDGER_SPENT,
+    LEDGER_JUMPS,
+    LEDGER_LINES,
+    LEDGER_MAX = 999999999,
+    NAME_LETTERS = 12
+};
 #define DECLARE_VALUE(n, m) int n;
 #define DECLARE_TAG(id, n, m) int n;
 typedef struct {
@@ -205,6 +220,8 @@ typedef struct {
     int followFlag; // 1..4 personal, 5 toward the bell, 0 returns to normal guidance
     uint32_t jobs[5];  // Bell board slots. See jobs.c for the word.
     int followWork;    // Slot + 1 while a job owns the needle. Only set in a checkpoint.
+    int name[2];       // Twelve letters. See travels.c.
+    int travels[LEDGER_LINES];
 } Save;
 typedef struct {
     SETS(DECLARE_VALUE)

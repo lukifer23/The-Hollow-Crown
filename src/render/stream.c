@@ -312,12 +312,13 @@ static float sheetDistance(int n, float x, float z) {
     return dist(x - clamp(x, a, a + w), z - clamp(z, b, b + w));
 }
 
-static bool sharePaint(float x, float z, bool available) {
+static bool sharePaint(float x, float z, bool available, bool cover) {
     int other = ink.target == PASS_SHEET ? COAST_SHEET : PASS_SHEET;
     // Pick the nearest edge, with a two-stride dead band. When the
     // traveler goes home, keep the most recently used remote portrait.
+    // The title page looks at the valley but never travels.
     float d = sheetDistance(other, x, z);
-    if (d < 220 && d + 20 < sheetDistance(ink.target, x, z)) {
+    if (!cover && d < 220 && d + 20 < sheetDistance(ink.target, x, z)) {
         ink.target = other;
         ink.offset = ink.ready == other ? INK_SIZE : 0;
     }
@@ -375,7 +376,7 @@ bool prepareCountry(const Game *g) {
     if (!prepareRows(x, z, false, best))
         return false;
     // Use only a free upload frame. A nearby page or skyline always wins.
-    if (!sharePaint(x, z, !stats.waitingCells && !stats.rowLoads))
+    if (!sharePaint(x, z, !stats.waitingCells && !stats.rowLoads, g->page == TITLE))
         return false;
     if (!stats.waitingCells || stats.rowLoads)
         return true;
