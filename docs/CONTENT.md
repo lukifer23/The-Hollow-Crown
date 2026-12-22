@@ -179,6 +179,12 @@ For a story beyond the first shelf, give its stable ID a short handwritten notic
 
 The four cut-paper patterns come from the corresponding species. In the list keep Draw first, Ready and Hanging separate. Let A find the animal when a drawing is missing. Acquiring a second drawing must never clear a lamp. See `tests/naturalist.c` for the route using two patterns and `tests/odyssey.c` for the reply from Tor. The paper tree uses the same earned-piece test before and after the deed.
 
+## Work slips
+
+Jobs live in one table in `src/game/jobs.c`. IDs are permanent and stored in saves. There are three per kind, and the kind follows from the ID. Give each a client, a request, a reply, pay from 6 to 14 and a goal for every step. `--proof-book` checks that all text fits the slip and the compass line.
+
+Keep stops and goose lanes on open ground, clear of story evidence. Pay for gathered goods must fall between Vico's buying and selling prices, or the board becomes a coin machine. A hunt lists two encounters past `ASH_WOLVES`, with no XP, coins or story flag. `tests/jobs.c` checks all of this. `bounties` and `wolfpack` are the controller routes.
+
 ## Signed roads
 
 Edit `content/signs.json` alongside `roads` and `places` in `content/hearthvale.json`. A destination uses the permanent waymark key, a public name, two to six carved capitals and a short direction. BRINDLEWICK uses the existing bell route. Preserve the public aliases since earlier travelers can remember them. Leave private discoveries unlisted.

@@ -26,6 +26,33 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 * **A witness?** After examining Hobb's wheel, try Questions with Vico. Len has seen something too. The answers are optional.
 * **A different title?** If the wheel is still dry, Veil's paper boats lead you to the Waterworks first. Help Pip with the pipes before you can sort out Marn's missing ladle.
 
+## Work at the bell
+
+The bell board has a second page. Press **Y** on the quest leads to see the **Work** page, at the bell or from **Select → L2**. **Y** or **R2** goes back to the leads.
+
+| Pick a slip | Paid at the bell |
+|---|---|
+| ![Five jobs on the Work page](shots/work/workPage.png) | ![The farm says thank you](shots/work/thankYou.png) |
+
+There are always five slips, one of each kind. Slips you haven't taken change at sunrise.
+
+| Kind | What to do | Pay |
+|---|---|---|
+| Gather | Bring starblooms, honeycombs or river trout. Goods already in your bag count. | 8 to 12 |
+| Deliver | Pick up a parcel in the village and carry it to the ribbon on a stake. | 11 to 13 |
+| Look out | Stand still for a moment at three stops, in order. | 8 to 10 |
+| Escort | Find a wandering goose and walk beside it to the farm. | 10 or 11 |
+| Hunt | Scare off two ash wolves. You need a weapon from Talla. | 13 or 14 |
+
+* **Take a job.** **Up / Down** picks a slip. **A** accepts it and points the compass. You can hold all five at once. **A** on a held job shows the way again.
+* **Take your time.** A job you've accepted stays yours through sunrises, saves and restarts. There's no deadline.
+* **Collect your pay.** Go back to the bell, open the Work page and press **A** on a job with a check. A new slip goes up in its place. If your purse is full, the job waits until there's room.
+* **Changed your mind?** Press **X** twice to give a job back. It costs nothing. Progress on that job starts over if you take it again.
+
+**Walking a goose.** Stay close and it keeps pace, on foot or running. Wander off and it stops to wait. The compass leads you back. You can save halfway.
+
+**Ash wolves.** Watch for the red shape on the ground, then dodge or guard. They run for the hills when they've had enough. Nobody is hurt. The wolves are only there while you hold that job, so the other four kinds of work never lead to a fight.
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.

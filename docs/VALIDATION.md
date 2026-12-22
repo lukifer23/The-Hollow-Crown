@@ -2009,3 +2009,37 @@ Full traces contain 3,907 and 5,188 frames. The separate first frames took 37.08
 One play frame on each approach to Bellbough and five transition frames across the runs reached 50 ms. Both long play frames spent about 40 ms in swap and recorded zero save and upload time. Watch that view and card latency on later visits. These are supervised replays. Puzzle readability, sound cues and the ease of finding a route unaided still need human playtesting.
 
 Both display checks passed for 28 field plates, eight silhouettes, eight studies, 25 prints, both Fox drawings, the key and four lamps. Verified the private backup and retained a paired 0.72 installation and profile snapshot under `.pre-073`. Checked both complete manifests after promotion. All six original profile files matched the backup after play. The launcher, menu and other games retained their fingerprints. Removed transfer and test files, synced, confirmed the idle launcher and closed the connection with 44.9 GiB free.
+
+## 0.74 · Work at the Bell
+
+[Fifteen jobs](TRAVELERS_GUIDE.md#work-at-the-bell) on a second page of the bell board. `bounties` starts with an empty slot and no weapon. It takes four peaceful jobs, gives one back, reloads five times along the way, walks Biscuit home and collects 37 coins with zero XP. `wolfpack` collects a sword, scares off two ash wolves with a reload before the claim and earns 13 coins. Its 5 XP is ordinary weapon practice.
+
+* All 238 desktop checks passed. These are the steps of `./build.sh test` and `check-routes`, run as separate processes, including ASan and UBSan builds and every packaged route in a new rendered process. The 71 replays cover 509,702 frames.
+* All 69 command traces from 0.73 came out byte-identical, so existing journeys take the same steps.
+* [Job checks](../tests/jobs.c) cover rotation over 40 sunrises, every job held for a week and reloaded, full purses, second claims, giving back, bad records, three goose lanes walked end to end and three wolf dens. `--proof-book` measures the text of all 15.
+* [Fault injection](../tests/failures.c) covers accepting, carrying, a second job and payment, each with six kinds of failed write. The card holds the goods or the pay, never both or neither.
+* [A finished 0.73 traveler](../tests/fixtures/odyssey-073.hex) took all five kinds of work. Both banks grew from 1,176 to 1,216 bytes and kept 36 stories, 44 coins and all earlier records.
+* Visibility matched full geometry in 266 frames over 20 routes. ARMv7 QEMU passed all 75 checks with 426 PASS lines.
+* On the RTX 2050, three paired runs of `hunt` and `village` with GPU sync gave medians within 0.010 ms of 0.73. [`bounties`](../benchmarks/desktop/0.74-bounties-480.csv.gz) had a 0.289 ms median. The hourly endurance run was not repeated for this release.
+* The package is 19,107,170 bytes, SHA-256 `c2a15f8e06287ef1522252bf32982523629817b71ba7235e339975c08647281a`, with 75 manifest entries. The ARM executable is `af72c96be2cdd3e69566d233a793562382273a62806c1f4f6f8af28bd20f909e`. The dependency check in `tools/package.sh` now sorts the same way in every locale.
+
+### Physical 0.74
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 92% and charging, 454,940 KiB available and 44.9 GiB free before transfer. Both routes passed from staging and again from the installed package, using disposable profiles. The table shows the installed runs of [bounties](../benchmarks/tekko/0.74-bounties-480.csv.gz) and [wolfpack](../benchmarks/tekko/0.74-wolfpack-480.csv.gz).
+
+| Route and phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Bounties · play | 3,219 | 18.28 | 36.30 | 37.05 | 46.75 | 40.65 |
+| Bounties · menus | 51 | 36.18 | 51.15 | 54.45 | 54.45 | 32.66 |
+| Bounties · transitions | 43 | 34.61 | 40.44 | 47.53 | 47.53 | 33.50 |
+| Wolfpack · play | 990 | 18.30 | 36.33 | 37.17 | 37.29 | 39.81 |
+| Wolfpack · menus | 26 | 36.13 | 36.33 | 42.51 | 42.51 | 34.53 |
+| Wolfpack · transitions | 16 | 22.39 | 51.79 | 51.79 | 51.79 | 33.22 |
+
+These jobs stay around the village, the farm and the oats, which are among the heavier views. To separate that from the new code, `notices` ran alternately on 0.73 and 0.74, twice each. Play averaged **51.07 and 51.12 FPS** on 0.73, **51.04 and 51.08** on 0.74. Installed `hunt` averaged 44.41 and `knock` 44.91, against 44.94 for `knock` in 0.73.
+
+No play frame reached 50 ms on either new route. Accepting or settling a job writes the card for about 10 ms, which can miss a refresh. Four such menu frames took 51 to 54 ms. Peak RSS was 43,404 KiB and the longest save 27.0 ms.
+
+The installed display check passed for 15 slips, 28 plates, 25 prints and four lamps. Six original profile files matched the private backup before and after installation. The 0.73 game and a verified snapshot are kept under `.pre-074`. All earlier recovery pairs were unchanged. Test files were removed, the card synced and the connection closed at the idle launcher with 44.8 GiB free.
+
+Human checks remain for finding the Work page unaided, reading the slips at arm's length, the pace of a goose and the wolves' warning with the physical buttons.

@@ -435,6 +435,8 @@ After 0.69, `StoryPages` groups append-only story IDs in blocks of 31. Completio
 
 The 0.73 x86_64 build uses 836 bytes for a Save and 11,696 for a Game. The upper bound is 1,672 bytes including the 96-byte base and 197 pairs, with room for a further 303 pairs. The bound now counts the two recovered-goods words, all five Bellbough records and both new contacts. The byte writer stops at the bank limit. A second check against the schema bound precedes the checksum and the existing decode check. A [0.72 traveler](VALIDATION.md#073--the-second-knock) grew from 1,136 to 1,184 bytes on completing the new chapter.
 
+The 0.74 x86_64 build uses 860 bytes for a Save and 12,560 for a Game. Five work records raise the bound to 1,712 bytes and 202 pairs, with room for a further 298. A finished 0.73 traveler who takes every kind of work grows from 1,176 to 1,216 bytes.
+
 The current 24 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
@@ -539,3 +541,22 @@ Area 31 uses its own collision survey, a bridge with an authored walking height 
 | `0xc0100` to `0xc0102` | Glass, reeds, exchange. Up to twelve cells each use two bits per orientation. Blank positions must stay zero. Straight pipes have two positions. Each live board must still connect. |
 
 The exchange requires both lines for the receipt and a receipt for any bypass work. The coil requires the actual reply and a meeting with Tansy. That same bit completes the journal entry, enables mana recovery and prevents a second XP award. Unsent taps, cursor, repeat playback, the current hint and an unconfirmed question stay in memory. Contacts 23 and 24 and quilt bits 20 and 21 use the existing records. The visual seam grows to two rows of eleven independently of the older patch IDs. [Negative cases and reloads](../tests/knock.c) include a visit before the formal introduction and leaving midway.
+
+## Work slips
+
+[The Work page](../src/game/jobs.c) has five slots, one per kind of job. An untouched slot stores nothing. Its offer is a function of the slot, the sunrise count and the number of jobs already settled there, so reopening the page or reloading never rerolls it. The offer always changes at sunrise and after payment.
+
+Format 29 gains five optional records, `0xd0001` to `0xd0005`, in slot order.
+
+| Bits | Meaning |
+|---|---|
+| 0–7 | Job ID, 1 to 15. Zero while the slot is open. |
+| 8–17 | Progress. Stops reached, lane position out of 1,000 or a bit for each wolf. |
+| 18 | The compass follows this job. At most one record may set it. |
+| 19–26 | Jobs settled in this slot, modulo 240. |
+
+An unknown ID, slot or upper bit protects the bank as newer data. Impossible progress, a job in the wrong slot or two followed jobs fail validation. Gathering stores no progress. It reads the bag.
+
+Accepting, giving back and payment each build a complete copy of the Save before replacing the live one. Goods leave and coins arrive in the same write. A full purse or a missing item changes nothing. Jobs never write XP, quest flags, cleared encounters or journal evidence.
+
+A goose's saved position is its distance along an authored lane, checkpointed on the way. Six ash wolf encounters follow the permanent ones. They exist only for the accepted hunt, stay away until the traveler has room, and leave through their own branch in `strike` before any reward code.

@@ -82,6 +82,19 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Shadows
 
+### Work at the bell
+
+**0.74 · [Small jobs for spare hours](docs/TRAVELERS_GUIDE.md#work-at-the-bell)**
+
+Ivi is out of starblooms. A goose called the Professor has been staring at a milestone all morning. Open the bell board and press **Y** for the Work page.
+
+| Five slips, a new mix each sunrise | Walk Biscuit home |
+|---|---|
+| ![Five jobs with their clients and pay](docs/shots/work/workPage.png) | ![A goose keeps pace beside the traveler on the mill road](docs/shots/work/walkHome.jpg) |
+| ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
+
+Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 36 stories, so nothing is lost by leaving them on the board.
+
 ### The Second Knock
 
 **0.73 · [East through Blackroot](docs/TRAVELERS_GUIDE.md#the-second-knock)**
@@ -564,7 +577,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.73, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-073) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
+**On the three configured Tekkos (0.74, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-074) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -607,12 +620,13 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.73 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.74 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
 You can follow the village bell from Orrin’s doorstep or leave town right away. There are 36 journal stories in the development build. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
+* [Work at the bell](#work-at-the-bell) has small jobs for a few coins. Open the bell board and press **Y**.
 * [The Second Knock](#the-second-knock) opens at the bell board or on entering Bellbough. Follow the three east arches through Bellwater Falls and Blackroot.
 * [The Amber Caravan](#the-amber-caravan) starts with a broken wagon on the south side of Brindlewick.
 * [The Right to Refuse](docs/TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
@@ -632,6 +646,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.74](docs/VALIDATION.md#physical-074), a new traveler did four [peaceful jobs](benchmarks/tekko/0.74-bounties-480.csv.gz) around the village and the farm at **40.65 FPS** in play and stayed below 43 MiB peak process memory. On the same older route, 0.73 and 0.74 both averaged 51 FPS.
 
 On the [original Tekko with 0.73](docs/VALIDATION.md#physical-073), two fresh travelers reached Bellbough in different ways. The [bell board route](benchmarks/tekko/0.73-knock-480.csv.gz) averaged **44.94 FPS** in play. [Joss’s route](benchmarks/tekko/0.73-tideletter-480.csv.gz) averaged **48.20 FPS**. Both ran at 480×360 with a 640×480 interface, verified the reply and reward after reload and stayed below 44 MiB peak process memory. Each route had one gameplay frame over 50 ms.
 
