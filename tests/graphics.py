@@ -1,6 +1,10 @@
 """Verify the real scripted route using named moments across timing changes."""
+import csv
+import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from tour import capture, markers
 
@@ -1293,3 +1297,55 @@ assert pixels_in(hold["blueSock"],(40,200,200,300),lambda r,g,b:b>120 and b>r+50
 lilac = lambda r,g,b: b>r+8 and b>90 and abs(r-g)<26
 assert pixels_in(hold["wolfSits"],(130,220,560,470),lilac)>9000
 print("PASS three road maps, night window, blue reply, the last print, one sock and Dumpling")
+
+# The title page: a finished traveler on the overlook, two empty slots, the
+# ledger and the question before an erase. The seed is a copy in a folder of
+# its own, and nothing pressed here may change it.
+def title(folder, *presses):
+    rows = ["0 0 0 0 0 0\n"]*48
+    for bits in presses:
+        rows += [f"0 0 {bits} {bits} 0 0\n"] + ["0 0 0 0 0 0\n"]*47
+    with tempfile.TemporaryDirectory() as d:
+        trace = Path(d)/"title.txt"
+        trace.write_text("".join(rows))
+        count = len(rows)//2
+        cmd = ["build/crown", "--hidden", "--bench", f"{d}/run.csv", "--width", "480", "--trace",
+               str(trace), "--frames", str(count), "--snap", str(count-1), f"{d}/end.bmp"]
+        if folder:
+            cmd += ["--seed", folder]
+        subprocess.run(cmd, check=True, env=dict(os.environ, SDL_VIDEODRIVER="offscreen",
+                                                 SDL_AUDIODRIVER="dummy"))
+        rows = list(csv.DictReader(open(f"{d}/run.csv")))
+        assert max(int(r["tris"]) for r in rows) < 60000
+        return Image.open(f"{d}/end.bmp").convert("RGB")
+
+
+with tempfile.TemporaryDirectory() as folder:
+    save = Path(folder)/"dawn-0-0.save"
+    save.write_bytes(bytes.fromhex(Path("tests/fixtures/odyssey-074.hex").read_text()))
+    before = save.read_bytes()
+    A_KEY, DOWN_KEY, X_KEY, Y_KEY = 1, 512, 4, 8
+    empty, shelf = title(None), title(folder)
+    ledger, question = title(folder, Y_KEY), title(folder, X_KEY)
+    # A tap on the last answer must do nothing. It has to be held.
+    tapped = title(folder, X_KEY, DOWN_KEY, A_KEY)
+    assert sorted(p.name for p in Path(folder).iterdir()) == ["dawn-0-0.save"]
+    assert save.read_bytes() == before
+
+gold = lambda r, g, b: r > 225 and 180 < g < 235 and b < 165
+mint = lambda r, g, b: r < 150 and g > 200 and 170 < b < 235
+def tally(im, box, test):
+    data = im.crop(box).tobytes()
+    return sum(test(*data[i:i+3]) for i in range(0, len(data), 3))
+for page in (empty, shelf, question):
+    assert tally(page, (80, 60, 560, 118), lambda r, g, b: r > 235 and g > 215 and 150 < b < 200) > 5000
+# Hours at the end of the line belong to a person. An empty slot has none.
+assert tally(shelf, (242, 182, 330, 204), mint) > 120 > 5 > tally(empty, (242, 182, 330, 204), mint)
+# The traveler stands clear of the cards.
+assert ImageStat.Stat(ImageChops.difference(shelf, empty).crop((360, 180, 620, 410))).mean[1] > 12
+# Twelve lines, each with a figure on the right.
+assert all(tally(ledger, (230, 60+28*i, 330, 84+28*i), mint) > 45 for i in range(12))
+# Keeping the traveler is the answer already chosen.
+assert tally(question, (55, 265, 230, 290), gold) > 350 > 60 > tally(question, (55, 308, 230, 330), gold)
+assert tally(tapped, (55, 308, 230, 330), gold) > 350
+print("PASS title page, a traveler with their hours, twelve ledger lines and a safe first answer")

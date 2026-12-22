@@ -45,4 +45,4 @@ compare("barley", "redFlag theCart stopPawl redBrake crook redSwitch inTheHem la
 compare("knock", ("mistWood commonTree fourDoors mending glassBank reedBank chimeCut openHorn "
                   "treeFromCut highExchange silkDoor twoSignals").split())
 compare("tideletter", "keel menders eastRim rainBook floodSteps elevenSteps mendingBook lastBowl barley".split())
-compare("owlhold", "oneLamp biscuit owlFace longHall darkWindow fourPotatoes bothEyes".split())
+compare("owlhold", "oneLamp dumpling owlFace longHall darkWindow fourPotatoes bothEyes".split())

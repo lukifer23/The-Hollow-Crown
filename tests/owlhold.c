@@ -1,6 +1,7 @@
 #include "conversations.h"
 #include "memories.h"
 #include "pilot.h"
+#include <stdlib.h>
 #include <string.h>
 
 static void tap(Game *t, unsigned hit) {
@@ -471,7 +472,64 @@ static void wolfChecks(void) {
         assert(encounters[i].area != BELLBOUGH || dist(encounters[i].x - 40, encounters[i].z - 17) > 8);
     printf("PASS Dumpling, %d lamp visits, never past the light, never pushing, home every time\n", trips);
 }
+// A traveler from before 0.75 may have saved exactly where the fort, a lamp
+// post or the den now stands. Each of them has to wake beside it, on the side
+// that leads home, and never behind the walls.
+enum { GRID = 480 };
+static void oldGround(void) {
+    static unsigned char seen[GRID][GRID];
+    static int queue[GRID * GRID];
+    const float step = .25f, corner = -60, south = -35;
+    int head = 0, tail = 0, tried = 0;
+#define SPOT(i, j) corner + (i) * step, south + (j) * step
+    int start = (int)((44 - corner) / step) * GRID + (int)((15.5f - south) / step);
+    seen[start / GRID][start % GRID] = 1;
+    queue[tail++] = start;
+    while (head < tail) {
+        int i = queue[head] / GRID, j = queue[head] % GRID;
+        head++;
+        for (int k = 0; k < 4; k++) {
+            int u = i + (k == 0) - (k == 1), v = j + (k == 2) - (k == 3);
+            if (u < 0 || v < 0 || u >= GRID || v >= GRID || seen[u][v] ||
+                dist(corner + u * step, south + v * step - 25) > 59 ||
+                solid(BELLBOUGH, SPOT(u, v), .31f))
+                continue;
+            seen[u][v] = 1;
+            queue[tail++] = u * GRID + v;
+        }
+    }
+    const float fresh[][4] = {{52.2f, 15.5f, 3.7f, 4.3f}, {33.5f, 17.9f, .6f, .6f},
+                              {39.8f, 13.2f, .6f, .6f},   {46.2f, 12.9f, .6f, .6f},
+                              {41.5f, 21.7f, 1.7f, 1.7f}};
+    for (unsigned n = 0; n < sizeof fresh / sizeof *fresh; n++)
+        for (float x = -fresh[n][2]; x <= fresh[n][2]; x += .1f)
+            for (float z = -fresh[n][3]; z <= fresh[n][3]; z += .1f) {
+                Save p = {.hp = 100, .area = BELLBOUGH, .knock = ENTERED_BOUGH,
+                          .x = fresh[n][0] + x, .z = fresh[n][1] + z};
+                if (!solid(BELLBOUGH, p.x, p.z, .31f) || dist(p.x, p.z - 25) > 59)
+                    continue;
+                if (!recoverPosition(&p) || !valid(&p)) {
+                    printf("lost at %.2f %.2f\n", fresh[n][0] + x, fresh[n][1] + z);
+                    abort();
+                }
+                int i = (int)roundf((p.x - corner) / step), j = (int)roundf((p.z - south) / step);
+                bool home = false;
+                for (int a = -1; a < 2; a++)
+                    for (int b = -1; b < 2; b++)
+                        home |= seen[i + a][j + b];
+                if (!home) {
+                    printf("cut off at %.2f %.2f from %.2f %.2f\n", p.x, p.z, fresh[n][0] + x,
+                           fresh[n][1] + z);
+                    abort();
+                }
+                tried++;
+            }
+#undef SPOT
+    assert(tried > 2000 && tail > 20000);
+    printf("PASS %d old resting places under the new fort, posts and den lead home\n", tried);
+}
 void owlholdChecks(void) {
+    oldGround();
     wolfChecks();
     static Game t;
     for (int road = 0; road < ROADS; road++) {
