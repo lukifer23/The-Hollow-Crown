@@ -320,6 +320,16 @@ void fineryChecks(void) {
         assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p)); // Never twice
     }
     assert(!p.gold && fineryOwned(&p) == FINERY_COUNT && p.finery == FINERY_BITS);
+    // The reader wants its records in order. A bow and a needle used to be written
+    // the wrong way round, and then nothing could be saved until the needle was let go.
+    for (int bare = 0; bare < 2; bare++)
+        for (int area = 0; area <= AREAS; area++) {
+            Save q = bare ? (Save){.hp = 100, .z = -27, .finery = 1u << RED_BOW} : p, back;
+            q.followFlag = q.followPlace = q.followWork = 0;
+            q.followArea = area;
+            assert(valid(&q) && writeSave(0, &q) && load(0, &back) > 0 && back.followArea == area && back.finery == q.finery &&
+                   back.dressed == q.dressed && back.xp == q.xp);
+        }
     // It all comes back from the card, and bad records don't get in.
     resume(&g, p);
     assert(valid(&g.p) && writeSave(g.slot, &g.p) && load(g.slot, &before) == SLOT_READY);

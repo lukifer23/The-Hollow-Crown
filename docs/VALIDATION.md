@@ -2983,3 +2983,15 @@ The original handheld got the same package later that day. At the owner's reques
 This release hasn't run on a Tekko yet. No child has tried it either.
 
 The package is 27,656,630 bytes, SHA-256 `378a7ff3c883c19594e557d706712b1aa0a9e3b6a2a698d1b79e34299f58b395`, with 91 manifest entries. The ARM executable is `881c067061a6c48c86d4e3c8423f2af59d68511e72c51d29b20a8bfe48e35671`.
+
+### 0.95.1 · A bow and a needle
+
+0.94 and 0.95 couldn't save for a traveler who **owned a pretty thing and was following a place picked on the world map**. Two records were written in the wrong order, and the reader refuses a file like that. The last good save was never touched. Anything done before arriving, or before following something else, would have been lost if the game was closed.
+
+* The records are now in order. All the others were checked too, and that was the only pair.
+* A new check saves and reads back every place on the map, for a traveler with one bow and for one who owns everything.
+* All 162 routes and check groups passed again on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 87 packaged replays, migration, 96 picture checks and 36 visibility routes.
+
+Tekkos on 0.94 still have this. Until they're updated, choosing something else to follow, or arriving, lets the game save again.
+
+The package is 27,656,592 bytes, SHA-256 `7ffc36a34e12a129c90d4e2724b3cce75124b424610c7452a5999bdf854b9e8b`. The ARM executable is `4ab50f2e79f273e2be15710c30a592d9a7387c51293e8d3ef6e8c832dc7a78ab`.

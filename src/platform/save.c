@@ -1526,10 +1526,6 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, TRUNK_HISTORY);
             put(&b, val->p.trunk);
         }
-        if (val->p.followArea) {
-            put(&b, AREA_FOLLOWED);
-            put(&b, val->p.followArea);
-        }
         if (val->p.finery) {
             put(&b, FINERY_BOUGHT);
             put(&b, val->p.finery);
@@ -1537,6 +1533,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.dressed) {
             put(&b, FINERY_WORN);
             put(&b, val->p.dressed);
+        }
+        if (val->p.followArea) {
+            put(&b, AREA_FOLLOWED);
+            put(&b, val->p.followArea);
         }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

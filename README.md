@@ -19,7 +19,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 | Version | What changed |
 |---|---|
-| **0.95 · Finding Your Way** | Every map has names on it now, for the doors, the people and the things, and the needle will take you to any of them. Look closer at anywhere you've been from the world map. A gold star shows where your story goes on. |
+| **0.95 · Finding Your Way** | Every map has names on it now, for the doors, the people and the things, and the needle will take you to any of them. Look closer at anywhere you've been from the world map. A gold star shows where your story goes on. 0.95.1 fixes [a save fault](docs/VALIDATION.md#0951--a-bow-and-a-needle) in 0.94 and 0.95. |
 | **0.94 · A Proper Map** | One map of the whole world, and a needle that takes you anywhere on it. The notice board shows the next chapter first and twelve side adventures it never mentioned before. Vico sells sixteen pretty things for you, Rowan and your pets. [What was fixed](docs/VALIDATION.md#094--a-proper-map) |
 | **0.93 · Leaves and Little Things** | Every leafy tree in the valley has a new crown. Saltwake has shutters, nets and supper drying on a line. Eight small creatures have been dressed. One has a fried egg on its back. [Pictures and checks](docs/VALIDATION.md#093--leaves-and-little-things) |
 | **0.92 · Somebody Lives Here** | Homes on ledges in Emberfall and Hushwater, a real chalk cliff on the Glass Coast, dressed stone in the choir and crypt, leafier woods and a furnished inn. [Pictures and checks](docs/VALIDATION.md#092--somebody-lives-here) |
@@ -85,7 +85,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.95 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.95.1 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## Your first morning
 

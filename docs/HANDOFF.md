@@ -1,6 +1,6 @@
-# The Hollow Crown · 0.95 · Finding Your Way
+# The Hollow Crown · 0.95.1 · Finding Your Way
 
-**0.95 is built and tested on Linux and under emulation. It hasn't been on a Tekko yet.** The original and third Tekkos have 0.94, which is released for play. Install 0.95 when one is next connected. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**0.95.1 is built and tested on Linux and under emulation. It hasn't been on a Tekko yet.** The original and third Tekkos have 0.94, which is released for play. **0.94 has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so install 0.95.1 as soon as one is connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -11,7 +11,7 @@ The original Tekko has [0.94](VALIDATION.md#physical-094) with the 0.93 rollback
 0.95 joins the maps together. Every local map has names, the world map opens any place you've been, and a gold star marks where the story goes on. No record changed. See [validation](VALIDATION.md#095--finding-your-way).
 
 * **`spots.c` is the one list of named places.** A new site shows up on its map by itself. See [architecture](ARCHITECTURE.md#pretty-things-and-the-world-map).
-* The local archive is `build/archive/Long-Road-095.tar.gz`.
+* The local archive is `build/archive/Long-Road-0951.tar.gz`.
 
 ## Previous build · 0.94
 
