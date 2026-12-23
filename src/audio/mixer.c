@@ -196,11 +196,13 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_HOOT, 65 + v, amp);
         else if (kind == WISP)
             fx(m, S_HOOT, 77 + v, amp * .7f);
-        else if (kind == GLOAMCAP)
+        else if (kind == GLOAMCAP || kind == BIG_CAP)
             fx(m, S_CHUFF, 70 + v, amp * .8f);
-        else if (kind == HEDGEBACK || kind == STRAW || kind == OLD_HEDGE) {
-            fx(m, S_TURF, kind == OLD_HEDGE ? 41 : 52 + v, amp * .8f);
-            fx(m, S_CHUFF, kind == OLD_HEDGE ? 40 : kind == STRAW ? 61 : 50, amp * .8f);
+        else if (kind >= HEDGEBACK && kind <= BRIAR_KING) {
+            if (kind == RATTLER) // Spoons
+                fx(m, S_STEEL, 77 + v, amp * .5f);
+            fx(m, S_TURF, kind == OLD_HEDGE || kind == BRIAR_KING ? 41 : 52 + v, amp * .8f);
+            fx(m, S_CHUFF, kind == OLD_HEDGE || kind == BRIAR_KING ? 40 : kind == STRAW || kind == STILTS ? 61 : 50, amp * .8f);
         } else if (kind == SENTINEL || kind == DROWNED_CAPTAIN) {
             fx(m, S_STEEL, kind == SENTINEL ? 51 : 43, amp * .84f);
             fx(m, S_CHUFF, kind == SENTINEL ? 56 : 49, amp * .7f);

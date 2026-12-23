@@ -75,3 +75,4 @@ merchant
 basket
 bounties
 wolfpack
+thorncourt

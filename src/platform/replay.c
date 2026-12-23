@@ -153,6 +153,10 @@ bool verifyRun(const Game *g, const char *name) {
                research(&s, LEAF_HEDGEBACK) == FIELD_NOTE && research(&s, LEAF_GLOAMCAP) == FIELD_NOTE &&
                research(&s, LEAF_STRAW) == FIELD_NOTE && research(&s, LEAF_OLD_HEDGE) == FIELD_NOTE &&
                !s.crypt && valid(p);
+    if (!strcmp(name, "thorncourt")) // Everything past Old Hedge, in one long evening
+        return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
+               s.gold == 416 && s.wild == WILD_BITS && s.wild == p->wild && s.court == COURT_BITS &&
+               s.court == p->court && wardenRank(&s) == WARDEN_CAPTAIN && s.briar == BRIAR_BITS && valid(p);
     if (!strcmp(name, "wardens"))
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
                completed(&s, Q_LIGHT) && s.hold == HOLD_BITS && !s.cleared && !s.tracks &&

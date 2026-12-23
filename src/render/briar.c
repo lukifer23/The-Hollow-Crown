@@ -1,26 +1,10 @@
 #include "dungeon.h"
 #include "render.h"
+#include "thicket.h"
 #include <stdlib.h>
 
 // Briar Edge, and everything Frost does. The hedges come from the same table
 // that a traveler bumps into.
-enum {
-    LEAFDARK = 0x24443a,
-    LEAFGREEN = 0x34604a,
-    LEAFLIT = 0x5a8a4e,
-    THORN = 0xe6d3a8,
-    BARK = 0x4b3238,
-    TURFDARK = 0x2f4a3e,
-    PATHSOIL = 0x6b5848,
-    ROSE = 0xe86a7c,
-    LAMPGOLD = 0xffd06a,
-    ICEWHITE = 0xe4f9ff,
-    ICEBLUE = 0x9bdcf0
-};
-static void aglow(int first) {
-    for (int i = first; i < nv; i++)
-        verts[i].a = 0;
-}
 static void crystal(float x, float y, float z, float r, float h, Color c) {
     taper(x, y, z, r, .02f, h, 4, c);
 }
@@ -33,14 +17,6 @@ static float worn(float x, float z) {
     if (z < -12)
         a = fmaxf(a, clamp((3.6f - dist(x + 5, z + 17.6f)) * .6f, 0, 1));
     return a;
-}
-static Color blend(Color a, Color b, float u) {
-    Color c = 0;
-    for (int k = 0; k < 24; k += 8) {
-        float x = a >> k & 255, y = b >> k & 255;
-        c |= (Color)(x + (y - x) * u) << k;
-    }
-    return c;
 }
 // Every corner takes its own color, so a path has a soft edge.
 static Color turfAt(float x, float z) {
@@ -78,12 +54,12 @@ static void woodFloor(void) {
     }
 }
 // A hedge at the edge of the wood is only ever seen from inside.
-static void hedge(const CryptWall *w, int seed, int seen) {
-    const float h = 2.7f;
+void hedgerow(const CryptWall *w, int seed, int seen, float gap) {
+    const float h = 2.7f, wide = gap / .9f;
     box3(w->x, 0, w->z, w->wide - .1f, h - .3f, w->deep - .1f, LEAFDARK);
     float length = w->wide > w->deep ? w->wide : w->deep, across = w->wide > w->deep ? w->deep : w->wide;
     bool east = w->wide > w->deep;
-    int n = (int)(length / .9f) + 1;
+    int n = (int)(length / gap) + 1;
     for (int i = 0; i < n; i++) {
         float u = n > 1 ? -length + .45f + (2 * length - .9f) * i / (n - 1) : 0;
         float bump = .18f * sinf(i * 2.3f + seed);
@@ -96,8 +72,8 @@ static void hedge(const CryptWall *w, int seed, int seen) {
                 continue;
             float ox = east ? 0 : s * across, oz = east ? s * across : 0;
             if (across >= .9f)
-                taper(x + ox * .9f, h - .75f + bump, z + oz * .9f, .94f, .36f, .95f, 5, c);
-            taper(x + ox * .92f, .5f + bump, z + oz * .92f, .46f, .16f, 1.35f, 4, shade(c, .82f));
+                taper(x + ox * .9f, h - .75f + bump, z + oz * .9f, .94f * wide, .36f * wide, .95f, 5, c);
+            taper(x + ox * .92f, .5f + bump, z + oz * .92f, .46f * wide, .16f * wide, 1.35f, 4, shade(c, .82f));
             if ((i + seed) % 2 == 0) {
                 V root = {x + ox * .95f, 1.1f + .5f * ((i + seed) % 3) * .6f, z + oz * .95f};
                 limb(root, (V){root.x + (east ? .1f : s * .42f), root.y + .22f, root.z + (east ? s * .42f : .1f)},
@@ -106,7 +82,7 @@ static void hedge(const CryptWall *w, int seed, int seen) {
         }
     }
 }
-static void trunk(float x, float z, float r, float h, int i) {
+void woodTrunk(float x, float z, float r, float h, int i) {
     taper(x, 0, z, r * 1.7f, r, .7f, 6, shade(BARK, .85f));
     taper(x, .7f, z, r, r * .72f, h - .7f, 6, shade(BARK, .94f + .05f * (i % 3)));
     for (int k = 0; k < 2; k++) {
@@ -116,7 +92,7 @@ static void trunk(float x, float z, float r, float h, int i) {
     taper(x, h - .4f, z, 2.4f, 1.6f, 1.2f, 7, LEAFDARK);
     taper(x, h + .8f, z, 1.8f, .2f, 1.7f, 7, LEAFGREEN);
 }
-static void lampPost(float x, float z, float h) {
+void woodLamp(float x, float z, float h) {
     taper(x, 0, z, .24f, .15f, .2f, 8, 0x59606e);
     limb((V){x, .1f, z}, (V){x, h, z}, .07f, .06f, 6, 0x59606e);
     limb((V){x, h, z}, (V){x + .5f, h + .2f, z}, .05f, .04f, 5, 0x59606e);
@@ -128,17 +104,17 @@ static void lampPost(float x, float z, float h) {
 void briarWood(void) {
     woodFloor();
     for (int i = 0; i < briarHedgeCount; i++)
-        hedge(briarHedges + i, i, 0);
+        hedgerow(briarHedges + i, i, 0, .9f);
     // Outer briars, with the wood standing behind them.
     for (int k = -1; k <= 1; k += 2) {
         CryptWall side = {18.7f * k, 0, .8f, 24}, end = {0, 24.7f * k, 18, .8f};
-        hedge(&side, k + 3, -k);
+        hedgerow(&side, k + 3, -k, .9f);
         if (k > 0)
-            hedge(&end, 7, -1);
+            hedgerow(&end, 7, -1, .9f);
         else { // An arch at the south end is the way home.
             CryptWall a = {-10, -24.7f, 8, .8f}, b = {10, -24.7f, 8, .8f};
-            hedge(&a, 1, 1);
-            hedge(&b, 2, 1);
+            hedgerow(&a, 1, 1, .9f);
+            hedgerow(&b, 2, 1, .9f);
         }
     }
     for (int i = 0; i < 26; i++) {
@@ -146,10 +122,10 @@ void briarWood(void) {
         float x = 22.5f * r * sinf(a), z = 28.5f * r * cosf(a);
         if (fabsf(x) < 19.8f && fabsf(z) < 25.6f)
             x = x > 0 ? 21.4f : -21.4f;
-        trunk(x, z, .5f + .1f * (i % 3), 5 + 1.4f * (i % 4) * .7f, i);
+        woodTrunk(x, z, .5f + .1f * (i % 3), 5 + 1.4f * (i % 4) * .7f, i);
     }
     for (int i = 0; i < briarTrunkCount; i++)
-        trunk(briarTrunks[i].x, briarTrunks[i].z, .46f, 5.6f + .5f * (i % 3), i + 3);
+        woodTrunk(briarTrunks[i].x, briarTrunks[i].z, .46f, 5.6f + .5f * (i % 3), i + 3);
     for (int i = 0; i < briarStoneCount; i++) {
         float x = briarStones[i].x, z = briarStones[i].z;
         taper(x, 0, z, .92f, .78f, 1.7f, 7, 0x7d8796);
@@ -161,9 +137,9 @@ void briarWood(void) {
     int first = nv;
     box3(0, .045f, BRIAR_LINE - .8f, 2.06f, .015f, .05f, LAMPGOLD);
     aglow(first);
-    lampPost(-2.7f, -13.4f, 2.7f);
-    lampPost(2.2f, -13.4f, 2.7f);
-    lampPost(-6.9f, -19.4f, 3.1f);
+    woodLamp(-2.7f, -13.4f, 2.7f);
+    woodLamp(2.2f, -13.4f, 2.7f);
+    woodLamp(-6.9f, -19.4f, 3.1f);
     // Brock's corner. A bench, a book on a stand and a kettle on its own small fire.
     box3(-7, 0, -14.6f, 1, .42f, .32f, 0x7a4c3a);
     box3(-7, .42f, -14.6f, .92f, .09f, .28f, 0xd8553f);
@@ -210,37 +186,14 @@ void briarWood(void) {
         taper(15.8f + .22f * (i % 3), .9f + .1f * (i % 2), 3.4f + .4f * i, .3f, .08f, .4f, 5, i % 2 ? LEAFGREEN : LEAFLIT);
 }
 
-// A tiny frame of reference, forward along the yaw. Height can squash.
-typedef struct {
-    V o;
-    float s, c, k, h;
-} Stand;
-static V in(const Stand *q, float side, float up, float ahead) {
-    side *= q->k;
-    ahead *= q->k;
-    return (V){q->o.x + side * q->c + ahead * q->s, q->o.y + up * q->k * q->h,
-               q->o.z - side * q->s + ahead * q->c};
-}
-static void part(const Stand *q, V a, V b, float r, float s, int n, Color c) {
-    limb(in(q, a.x, a.y, a.z), in(q, b.x, b.y, b.z), r * q->k, s * q->k, n, c);
-}
-static void eyes(const Stand *q, float w, float y, float z, float r, Color c) {
-    int first = nv;
-    for (int k = -1; k <= 1; k += 2)
-        part(q, (V){w * k, y - r, z}, (V){w * k, y + r, z + .02f}, r, r * .8f, 5, c);
-    aglow(first);
-}
-static float windUp(const Enemy *e) {
-    return e->wind ? 1 - e->wind / (float)(e->windLength ? e->windLength : 48) : 0;
-}
-static void hedgeback(const Enemy *e, V pos, float t) {
+void hedgeback(const Enemy *e, V pos, float t, bool rattle) {
     float w = windUp(e), gone = e->fading ? 1 - e->fading / (float)STILL_TICKS : 0;
-    Stand q = {pos, sinf(e->yaw), cosf(e->yaw), 1 - .85f * gone, 1};
+    Stand q = {pos, sinf(e->yaw), cosf(e->yaw), (rattle ? 1.55f : 1) * (1 - .85f * gone), 1};
     bool stuck = e->stun && !e->fading;
     float run = clamp(e->speed / 3, 0, 1), step = .26f * run * sinf(e->walk * 1.4f);
     float dip = e->drive ? .16f : .2f * w, paw = e->wind ? .18f * fabsf(sinf(t * 11)) : 0;
     float wag = stuck ? .16f * sinf(t * 16) : .05f * sinf(t * 2.2f);
-    Color leaf = e->flash ? 0xf5f1dc : LEAFGREEN, lit = e->flash ? 0xffffff : LEAFLIT;
+    Color leaf = e->flash ? 0xf5f1dc : rattle ? 0x7a4f3a : LEAFGREEN, lit = e->flash ? 0xffffff : rattle ? 0xb5773f : LEAFLIT;
     for (int k = -1; k <= 1; k += 2)
         for (int f = -1; f <= 1; f += 2) {
             float swing = k * f * step, lift = f > 0 && k > 0 ? paw : 0;
@@ -258,6 +211,13 @@ static void hedgeback(const Enemy *e, V pos, float t) {
         V root = {r * sinf(a), .7f - dip + r * cosf(a), .72f};
         part(&q, root, (V){root.x * 1.9f, root.y + .1f * cosf(a), 1.18f + .1f * w}, .075f, .006f, 4, THORN);
     }
+    if (rattle) // The noise. Seven spoons and a ladle.
+        for (int i = 0; i < 7; i++) {
+            float a = i * .9f - 2.7f, z = -.5f + .15f * i, shake = .05f * sinf(t * 23 + i * 2) * (.3f + run + w);
+            V root = {.5f * sinf(a), 1 + .24f * cosf(a), z}, bowl = {.82f * sinf(a) + shake, 1.42f + .24f * cosf(a), z - .06f};
+            part(&q, root, bowl, .022f, .022f, 4, 0xaab6c0);
+            part(&q, bowl, (V){bowl.x * 1.08f, bowl.y + .13f, bowl.z}, .075f, .05f, 6, 0xdde6ea);
+        }
     part(&q, (V){wag * 2, .8f, -.95f}, (V){wag * 3, 1.05f, -1.15f}, .09f, .05f, 5, lit);
     part(&q, (V){wag * 3, 1.02f, -1.15f}, (V){wag * 3, 1.14f, -1.2f}, .13f, .04f, 6, ROSE);
     if (e->fading)
@@ -266,14 +226,21 @@ static void hedgeback(const Enemy *e, V pos, float t) {
     for (int k = -1; k <= 1; k += 2) // Extremely cross eyebrows.
         part(&q, (V){.06f * k, .9f - dip, .88f}, (V){.29f * k, 1.03f - dip, .8f}, .04f, .03f, 4, 0x1f2f2a);
 }
-static void gloamcap(const Enemy *e, V pos, float t) {
+void gloamcap(const Enemy *e, V pos, float t, bool lamp) {
     float w = windUp(e), gone = e->fading ? 1 - e->fading / (float)STILL_TICKS : 0;
     float tired = !e->wind && e->wait ? clamp(e->wait / 30.f, 0, 1) : 0, rise = e->wind ? clamp(w * 5, 0, 1) : 1;
-    Stand q = {pos, sinf(e->yaw), cosf(e->yaw), 1 + .5f * gone, (1 - gone) * (.2f + .8f * rise) * (1 - .22f * tired)};
+    Stand q = {pos, sinf(e->yaw), cosf(e->yaw), (lamp ? 1.75f : 1) * (1 + .5f * gone), (1 - gone) * (.2f + .8f * rise) * (1 - .22f * tired)};
     float puff = 1 + .24f * w + .03f * sinf(t * 3 + pos.x), sway = .05f * q.h * sinf(t * 1.6f + pos.z);
-    Color hat = e->flash ? 0xffffff : 0x7a5aa8, under = 0xcbb6e4;
-    part(&q, (V){0, 0, 0}, (V){sway, .62f, 0}, .26f, .2f, 8, THORN);
+    Color hat = e->flash ? 0xffffff : lamp ? 0x356e8c : 0x7a5aa8, under = lamp ? 0xffc85e : 0xcbb6e4;
+    int belly = nv;
+    part(&q, (V){0, 0, 0}, (V){sway, .62f, 0}, .26f, .2f, 8, lamp ? 0xffe0a0 : THORN);
     part(&q, (V){sway, .56f, 0}, (V){sway, .7f, 0}, .3f * puff, .58f * puff, 10, under);
+    if (lamp) { // You can see it in there. It's still lit.
+        aglow(belly);
+        for (int k = -1; k <= 1; k += 2)
+            part(&q, (V){.12f * k, .06f, .22f}, (V){.1f * k + sway, .22f, .235f}, .02f, .02f, 4, 0x59606e);
+        part(&q, (V){sway, 1.24f + .12f * w, 0}, (V){sway + .05f, 1.42f + .12f * w, 0}, .05f, .1f, 6, 0x59606e);
+    }
     part(&q, (V){sway, .7f, 0}, (V){sway, 1 + .1f * w, 0}, .62f * puff, .44f * puff, 10, hat);
     part(&q, (V){sway, 1 + .1f * w, 0}, (V){sway, 1.24f + .12f * w, 0}, .44f * puff, .07f, 10, shade(hat, 1.12f));
     int first = nv;
@@ -288,15 +255,24 @@ static void gloamcap(const Enemy *e, V pos, float t) {
     eyes(&q, .1f, .42f, .22f, .045f, e->wind ? 0xffa05c : 0x4b2f5c);
     part(&q, (V){-.07f, .27f - .02f * tired, .235f}, (V){.07f, .27f - .02f * tired, .235f}, .022f + .03f * tired, .022f + .03f * tired, 4, 0x4b2f5c);
 }
-static void strawWarden(const Enemy *e, V pos, float t) {
+void strawWarden(const Enemy *e, V pos, float t, bool tall) {
     float w = windUp(e), gone = e->fading ? 1 - e->fading / (float)STILL_TICKS : 0;
-    int rest = species[STRAW].rest;
+    int rest = species[tall ? STILTS : STRAW].rest;
     float down = e->state == RECOVER && !e->stun && e->wait > rest - 24 ? 1 : 0;
     float up = e->wind ? clamp(w * 1.7f, 0, 1) : 0, hop = fabsf(sinf(e->walk)) * .12f * clamp(e->speed, 0, 1);
     Stand q = {pos, sinf(e->yaw), cosf(e->yaw), 1 - .88f * gone, 1};
     q.o.y += hop * (1 - gone);
+    if (tall) { // On stilts, in his best hat.
+        q.k = 1.12f * (1 - .8f * gone);
+        for (int k = -1; k <= 1; k += 2) {
+            float swing = .42f * clamp(e->speed, 0, 1) * sinf(e->walk * .7f) * k;
+            part(&q, (V){.16f * k, 1.32f * (1 - gone), 0}, (V){.24f * k, 0, swing}, .055f, .045f, 5, 0xb9824c);
+            part(&q, (V){.1f * k, 1.02f * (1 - gone), .05f}, (V){.32f * k, 1.02f * (1 - gone), .05f}, .06f, .06f, 5, 0x7a4c3a);
+        }
+        q.o.y += 1.02f * (1 - gone);
+    }
     float sway = e->stun ? .16f * sinf(t * 9) : .05f * sinf(t * 1.7f + pos.x);
-    Color coat = e->flash ? 0xf5f1dc : 0x3f6b62, straw = 0xe2bd62;
+    Color coat = e->flash ? 0xf5f1dc : tall ? 0x7c3f57 : 0x3f6b62, straw = 0xe2bd62;
     for (int k = -1; k <= 1; k += 2) { // Broom handles, mostly.
         part(&q, (V){.13f * k, .74f, 0}, (V){.15f * k, .06f, .1f * sinf(e->walk + k)}, .05f, .05f, 5, 0x7a4c3a);
         for (int i = 0; i < 3; i++)
@@ -312,7 +288,7 @@ static void strawWarden(const Enemy *e, V pos, float t) {
     part(&q, (V){sway, 1.28f, 0}, (V){sway, 1.5f, .02f}, .16f, .25f, 8, 0xd8c39a);
     part(&q, (V){sway, 1.5f, .02f}, (V){sway, 1.74f, 0}, .25f, .14f, 8, 0xd8c39a);
     part(&q, (V){sway, 1.7f, 0}, (V){sway, 1.75f, 0}, .5f, .46f, 10, 0x5b3f3a);
-    part(&q, (V){sway, 1.75f, 0}, (V){sway + .08f, 2.12f, -.05f}, .26f, .1f, 8, 0x5b3f3a);
+    part(&q, (V){sway, 1.75f, 0}, tall ? (V){sway + .03f, 2.42f, -.03f} : (V){sway + .08f, 2.12f, -.05f}, .26f, tall ? .3f : .1f, 8, tall ? 0x2d2836 : 0x5b3f3a);
     part(&q, (V){sway, 1.76f, 0}, (V){sway, 1.83f, 0}, .27f, .26f, 8, 0xd8553f);
     if (!e->fading) {
         eyes(&q, .1f, 1.55f, .22f, .04f, e->wind ? 0xffa05c : 0xffe08a);
@@ -324,7 +300,7 @@ static void strawWarden(const Enemy *e, V pos, float t) {
     part(&q, (V){-.2f, 1.2f, 0}, (V){-.72f, 1.16f + sway, .12f}, .11f, .08f, 6, coat);
     part(&q, (V){-.72f, 1.16f + sway, .12f}, (V){-.9f, 1.12f + sway, .16f}, .07f, .02f, 4, straw);
     V hand = {.5f - .16f * down, 1.05f + .75f * up - .2f * down, .3f - .3f * up + .42f * down};
-    V tip = {hand.x - .1f * down, hand.y + .9f - 1.6f * down, hand.z + .35f - .8f * up + .82f * down};
+    V tip = {hand.x - .1f * down, hand.y + .9f - (tall ? 2.5f : 1.6f) * down, hand.z + .35f - .8f * up + (tall ? 1.3f : .82f) * down};
     part(&q, (V){.2f, 1.2f, 0}, hand, .11f, .08f, 6, coat);
     part(&q, (V){hand.x, hand.y - .4f, hand.z - .2f}, tip, .035f, .035f, 5, 0x8a5a36);
     for (int i = -2; i <= 2; i++)
@@ -386,13 +362,15 @@ void briarBody(const Enemy *e, int kind, V pos, float t) {
     if (e->fading == 1)
         return;
     if (kind == HEDGEBACK)
-        hedgeback(e, pos, t);
+        hedgeback(e, pos, t, false);
     else if (kind == GLOAMCAP)
-        gloamcap(e, pos, t);
+        gloamcap(e, pos, t, false);
     else if (kind == STRAW)
-        strawWarden(e, pos, t);
-    else
+        strawWarden(e, pos, t, false);
+    else if (kind == OLD_HEDGE)
         oldHedge(e, pos, t);
+    else
+        wildBody(e, kind, pos, t);
 }
 
 // Six points of ice that shrink as the cold wears off.
@@ -533,6 +511,7 @@ void briarScene(const Game *g) {
         taper(f.x + .05f * k, f.y + .14f, f.z + .1f, .03f, .025f, .05f, 5, 0xffe08a);
     if (!(p->briar & BEAT_OLD_HEDGE))
         return;
+    thornArch(sites[WILD_GATE].x, 0, sites[WILD_GATE].z + 1.5f, false);
     // He makes a very good hedge. He was only looking for somewhere to sit.
     taper(0, 0, 22.7f, 1.7f, 1.5f, 1.2f, 11, LEAFGREEN);
     taper(0, 1.2f, 22.7f, 1.5f, .5f, .8f, 11, LEAFLIT);

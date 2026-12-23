@@ -751,6 +751,40 @@ int main(int argc, char **argv) {
     }
     assert(work.p.frost == FROST_BITS && work.p.briar == BRIAR_BITS);
     puts("PASS Frost, two crossings and a hedge that sat down under six interrupted writes each");
+    // Nine signs, three quarries, a king and everything Brock paid for them.
+    static const unsigned wildLine[] = {READ_HUNTS, ENTERED_WILD, MET_THISTLE, WILD_SIGNS, WILD_SIGNS << 1, WILD_SIGNS << 2,
+                                        SAW_QUARRY, BEAT_QUARRY, PAID_QUARRY, SLED_HOARD, 7 * WILD_SIGNS << SIGNS,
+                                        SAW_QUARRY << LAMPWICK, BEAT_QUARRY << LAMPWICK, PAID_QUARRY << LAMPWICK,
+                                        7 * WILD_SIGNS << 2 * SIGNS, SAW_QUARRY << LONG_TOM, BEAT_QUARRY << LONG_TOM,
+                                        PAID_QUARRY << LONG_TOM};
+    static const unsigned courtLine[] = {ENTERED_COURT, READ_KEEP_ORDER, SAW_KING, BEAT_KING, SENT_WORD, PAID_KING};
+    for (int stage = 0; stage < COUNT(wildLine) + COUNT(courtLine); stage++) {
+        assert(load(2, &disk) > 0);
+        Save before = disk;
+        int court = stage - COUNT(wildLine);
+        if (court < 0)
+            work.p.wild |= wildLine[stage];
+        else
+            work.p.court |= courtLine[court];
+        if (court < 0 ? wildLine[stage] >= PAID_QUARRY && wildLine[stage] <= SLED_HOARD : courtLine[court] == PAID_KING)
+            work.p.gold += 30;
+        assert(valid(&work.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            work.save = 1;
+            finishSave(&work);
+            assert(work.page == PAUSE && work.card == expected[i] && !work.saved);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.wild == before.wild && disk.court == before.court &&
+                   disk.gold == before.gold);
+        }
+        work.save = 3;
+        finishSave(&work);
+        assert(!work.card && load(2, &disk) > 0 && disk.wild == work.p.wild && disk.court == work.p.court &&
+               disk.gold == work.p.gold);
+    }
+    assert(work.p.wild == WILD_BITS && work.p.court == COURT_BITS && wardenRank(&work.p) == WARDEN_CAPTAIN);
+    puts("PASS three hunts, a deputy and one word under six interrupted writes each");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

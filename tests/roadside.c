@@ -446,12 +446,13 @@ static void readyRoad(Game *v, int slot) {
     assert(jobReady(&v->p, slot) && valid(&v->p));
 }
 static void wardenJobs(void) {
-    static const unsigned roads[][4] = {{0, 0}, {ENTERED_MARCH | ROW_SET, 0},
+    static const unsigned roads[][5] = {{0, 0}, {ENTERED_MARCH | ROW_SET, 0},
                                         {ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD, 0},
                                         {ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD, JUNIOR * 2 - 1},
                                         {MARCH_BITS, JUNIOR * 2 - 1, MET_WARDEN * 2 - 1},
                                         {MARCH_BITS, JUNIOR * 2 - 1, MET_WARDEN * 2 - 1,
-                                         READ_RED_SIGN | ENTERED_BRIAR}};
+                                         READ_RED_SIGN | ENTERED_BRIAR},
+                                        {MARCH_BITS, JUNIOR * 2 - 1, MET_WARDEN * 2 - 1, BRIAR_BITS, ENTERED_WILD}};
     unsigned seen = 0;
     for (int road = 0; road < COUNT(roads); road++)
         for (int day = 0; day < 8; day++)
@@ -465,6 +466,7 @@ static void wardenJobs(void) {
                 p.tracks = roads[road][1];
                 p.choir = roads[road][2];
                 p.briar = roads[road][3];
+                p.wild = roads[road][4];
                 p.x = sites[WARDEN_BOARD].x;
                 p.z = sites[WARDEN_BOARD].z;
                 assert(valid(&p));

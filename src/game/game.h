@@ -248,6 +248,8 @@ enum {
     CHOIR = 34,
     CRYPT = 35,
     BRIAR = 36,
+    THORNWILD = 37,
+    THORN_COURT = 38,
     AREAS
 };
 typedef struct {
@@ -579,6 +581,19 @@ enum {
     HOLLOW_STUMP,
     LOST_CART,
     HEDGE_BED,
+    WILD_GATE, // Past where Old Hedge sat down
+    WILD_OUT,
+    HUNT_BOOK, // On its stand at Owlhold
+    CAMP_KETTLE,
+    OLD_SLED,
+    THISTLE, // Got here first, and has a plan with a net
+    WILD_SIGN, // Three for each quarry, in the order they are read
+    WILD_SIGN_END = WILD_SIGN + 8,
+    THORN_DOOR, // North end. It opens for a Thorn Warden.
+    COURT_OUT,
+    KEEP_ORDER,
+    COURT_LAMP,
+    THORN_THRONE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -683,6 +698,8 @@ int nearbyDistrict(const Save *p, float radius);
 #include "crypt.h"
 #include "frostwork.h"
 #include "briar.h"
+#include "thornwild.h"
+#include "thorncourt.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -995,6 +1012,41 @@ void strawStep(Game *g, int n);
 void hedgeMood(Game *g, int n, float d);
 void briarTick(Game *g);
 const char *briarVisit(Game *g, int site);
+void popUp(Game *g, int n);
+bool wildSolid(float x, float z, float r, float height);
+bool wildFoe(int n);
+bool courtSolid(float x, float z, float r, float height);
+bool courtFoe(int n);
+bool validCourt(const Save *p);
+bool courtOpen(const Save *p, int site);
+const Task *courtTask(const Save *p);
+int cordsLeft(const Game *g);
+void wakeCourt(Game *g);
+int courtBlow(Game *g, int n, int amount);
+void courtWon(Game *g, int n);
+void kingMood(Game *g, int n, float d);
+bool kingTied(const Game *g, int n);
+void courtTick(Game *g);
+const char *courtVisit(Game *g, int site);
+bool signedDanger(int area);
+int signsRead(const Save *p, int hunt);
+bool validWild(const Save *p);
+int huntsPaid(const Save *p);
+int wardenRank(const Save *p);
+const char *rankName(const Save *p);
+bool keepsake(const Save *p, int hunt);
+int frostCost(const Save *p);
+bool heavyHit(const Game *g, int weaponId);
+bool wildOpen(const Save *p, int site);
+const Task *huntTask(const Save *p);
+void wakeWild(Game *g);
+int wildBlow(Game *g, int n, int amount);
+void wildWon(Game *g, int n);
+void wildTick(Game *g);
+const char *wildVisit(Game *g, int site);
+void greetThistle(Game *g);
+// Where the gold line lies in a dangerous place, and whether an area has one.
+bool lineAt(int area, float *z);
 float ringReach(int kind);
 bool cryptFoe(int n);
 void bookmark(Game *g, int leaf);
@@ -1258,7 +1310,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 29 };
+enum { STORY_PRINTS = 30 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

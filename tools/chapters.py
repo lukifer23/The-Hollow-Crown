@@ -1,4 +1,4 @@
-"""Twenty-nine story prints and three drawings to find on the road. RGB, native size."""
+"""Thirty story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -1244,6 +1244,43 @@ def cross_hedge(a):
     a.poly(GILT,(118,170),(116,160),(121,165),(125,157),(129,165),(134,160),(132,170))
 
 
+def one_word(a):
+    # A king asleep under his own roses, and one small person who told him.
+    for i in range(9):
+        x=8+i*19
+        a.poly(INK,(x-9,0),(x+9,0),(x+5+4*(i%2),74+8*(i%3)),(x-3,60))
+    a.halo(84,64,24)
+    a.disc(84,64,25,GILT,MILK,1.2)
+    for k in (-1,1):
+        for i in range(8):
+            t=i*pi/14
+            x,y=84+k*56*cos(t),150-104*sin(t)
+            a.disc(x,y,13-i*.5,PINE,INK,1.6)
+            a.disc(x-3,y-4,5,SEA)
+        for i in range(8):
+            t=i*pi/14+.08
+            x,y=84+k*(56+(6 if i%2 else -5))*cos(t),150-106*sin(t)
+            for j in range(5):
+                u,v=polar(x,y,3.6,j*2*pi/5); a.disc(u,v,2.8,POP if i%2 else MILK)
+            a.disc(x,y,2,GILT)
+    # The crown has slipped over one eye.
+    a.poly(INK,(56,152),(66,104),(102,104),(112,152)); a.poly(WINE,(59,150),(68,107),(100,107),(109,150))
+    a.disc(84,92,16,INK); a.disc(84,92,13.6,HONEY)
+    for i in range(5):
+        a.poly(MILK,(74+i*5,98),(79+i*5,98),(76.5+i*5+(i-2),116-abs(i-2)*3))
+    for k in (-1,1):
+        a.line(INK,1.8,(84+k*9,90),(84+k*6,92),(84+k*3,90))
+    a.poly(INK,(66,84),(64,64),(74,75),(82,60),(89,74),(101,62),(103,82))
+    a.poly(GILT,(68,82),(66.5,69),(75,78),(82,64),(88,77),(99,66),(101,80))
+    a.poly(INK,(0,152),(168,150),(168,192),(0,192))
+    a.line(GILT,2.6,(0,158),(168,156))
+    # Three ends of old cord on the floor
+    for x in (16,44,152):
+        a.line(RUST,2.4,(x,176),(x+6,170),(x+12,177)); a.disc(x+12,177,2.2,RUST)
+    a.poly(INK,(120,180),(124,154),(138,154),(143,180)); a.poly(POP,(123,179),(126,156),(136,156),(140,179))
+    a.disc(131,148,8,INK); a.disc(131,149,6,HONEY); a.poly(WINE,(123,148),(123,139),(139,139),(139,148),(131,143))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1257,13 +1294,13 @@ def main():
              (low_lamp, INDIGO, POP),
              (river_keeper, INDIGO, SEA), (deep_sleeper, SEA, INK),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    pages[27:27] = [(hold_still, INDIGO, SEA), (cross_hedge, INDIGO, WINE)]
-    assert len(pages)==32
-    art = Image.new("RGB", (W*8, H*4))
+    pages[27:27] = [(hold_still, INDIGO, SEA), (cross_hedge, INDIGO, WINE), (one_word, INDIGO, WINE)]
+    assert len(pages)==33
+    art = Image.new("RGB", (W*11, H*3))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<29 else i-17, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<30 else i-18, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%8*W, i//8*H))
+        art.paste(page.finish(), (i%11*W, i//11*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

@@ -61,10 +61,16 @@ void strike(Game *g, int n, int id, int amount) {
     f->reflected = false;
     if (n == ROOK && !e->stun && !e->wait)
         amount = (amount + 1) / 2;
+    if (keepsake(&g->p, LONG_TOM) && heavyHit(g, id))
+        amount += amount / 5;
     amount = shatter(g, n, id, amount);
     if (cryptFoe(n))
         amount = cryptBlow(g, n, id, amount);
     if (briarFoe(n) && !(amount = briarBlow(g, n, amount)))
+        return;
+    if (wildFoe(n) && !(amount = wildBlow(g, n, amount)))
+        return;
+    if (courtFoe(n) && !(amount = courtBlow(g, n, amount)))
         return;
     f->amount = amount;
     f->lastTarget = n;
@@ -119,6 +125,14 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (briarFoe(n)) {
         briarWon(g, n);
+        return;
+    }
+    if (wildFoe(n)) {
+        wildWon(g, n);
+        return;
+    }
+    if (courtFoe(n)) {
+        courtWon(g, n);
         return;
     }
     if (n >= ASH_WOLVES) {
@@ -202,6 +216,10 @@ void hurt(Game *g, int n, bool wave) {
         g->invul = 28;
         g->fight.parry = 0;
         g->fight.action.counter = 50;
+        if ((g->p.court & SENT_WORD) && n != CAPTAIN && g->p.hp < 100) {
+            g->p.hp = g->p.hp > 100 - ROSE_HEALTH ? 100 : g->p.hp + ROSE_HEALTH;
+            impact(g, g->p.x, g->p.z, 1.3f, 0xff9fc0, 2);
+        }
         bool strap = hasBrace(&g->p) && g->p.area != TRAINING;
         if (strap) {
             g->energy = fminf(g->energy + 24, 100);
@@ -329,7 +347,7 @@ static void projectileStep(Game *g, Missile *b, float length) {
         if ((b->passed & foe(j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
-        if (b->rise > (encounters[j].kind == WARDEN || encounters[j].kind == DROWNED_CAPTAIN || encounters[j].kind == OLD_HEDGE || j == ROOK || j == VESPER ? 1.69f : .754f))
+        if (b->rise > (encounters[j].kind == WARDEN || encounters[j].kind == DROWNED_CAPTAIN || encounters[j].kind == OLD_HEDGE || encounters[j].kind == STILTS || encounters[j].kind == BRIAR_KING || j == ROOK || j == VESPER ? 1.69f : .754f))
             continue;
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
@@ -434,7 +452,7 @@ bool switchFoe(Game *g) {
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
     if (!outside(p->area) && p->area != VAULT && p->area != TRAINING && p->area != MERIDIAN &&
-        p->area != CRYPT && p->area != BRIAR)
+        !signedDanger(p->area))
         return true;
     Fight *f = &g->fight;
     if (f->ring)
@@ -521,9 +539,9 @@ bool combat(Game *g, Cmd c) {
         note(g, "Safe behind the line. Try a shadow.");
         return false;
     }
-    if (p->area == CRYPT || p->area == BRIAR) {
+    if (signedDanger(p->area)) {
         // Back by the lamp, with everything still in the bag.
-        enter(g, p->area, 0, -18.4f);
+        enter(g, p->area, 0, p->area == THORNWILD ? -23.4f : p->area == THORN_COURT ? -14 : -18.4f);
         populate(g);
         g->mana = g->energy = 100;
         updateCamera(g, true);

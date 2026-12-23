@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -95,6 +95,22 @@ Ivi is out of starblooms. A goose called the Professor has been staring at a mil
 | ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
 
 Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 40 stories, so nothing is lost by leaving them on the board.
+
+### The Nightwardens
+
+**0.80 · [Three pages in the hunt book](docs/TRAVELERS_GUIDE.md#the-nightwardens)**
+
+Something in the woods is full of spoons. Something else has swallowed a road lamp and got hiccups. Brock has a hunt book, and **none of the things in it is an animal**. Read the signs first, then go and look. Then come home. Home is the big one.
+
+| Thistle got here first | It's got hiccups |
+|---|---|
+| ![A child with straw-colored curls and a purple coat beside a yellow tent](docs/shots/nightwardens/thistle.jpg) | ![A huge blue mushroom with a lamp inside and a ring spreading from it](docs/shots/nightwardens/twoPuffs.jpg) |
+
+There are four ranks to earn, three keepsakes for the board at Owlhold and a rival with a plan and a net. At the far end of the wood is a door with a crown on it. All of it is optional, clearly signed and has a safe camp with a kettle.
+
+| Long Tom | Behind the door |
+|---|---|
+| ![A scarecrow on stilts swings a rake over an orange fan](docs/shots/nightwardens/longRake.jpg) | ![A tall king made of briars in a purple robe, with rings on the floor around him](docs/shots/nightwardens/kingRuns.jpg) |
 
 ### A Fair Fight
 
@@ -678,7 +694,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.79, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-079) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
+**On the three configured Tekkos (0.80, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-080) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -721,7 +737,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.79 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.80 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -747,6 +763,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.80](docs/VALIDATION.md#physical-080), a 70-second [run from the Briar King to the camp](benchmarks/tekko/0.80-thorncourt-480.csv.gz) averaged **55.13 FPS**. The slowest frame in play took 26 ms. Peak process memory was 43.5 MiB. On the same older route, 0.79 and 0.80 both averaged 51 FPS.
 
 On the [original Tekko with 0.79](docs/VALIDATION.md#physical-079), a 40-second [fight with everything in Briar Edge](benchmarks/tekko/0.79-briar-480.csv.gz) averaged **55.10 FPS**. The slowest frame took 29 ms. Peak process memory was 43.7 MiB. On the same older route, 0.78 and 0.79 both averaged 51 FPS.
 

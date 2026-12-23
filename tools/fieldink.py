@@ -1952,6 +1952,122 @@ def old_hedge(n, key):
     return finish(p)
 
 
+@artist("LEAF_RATTLEBRIAR")
+def rattlebriar(n, key):
+    p = setting(n, "stone")
+    for i in range(3):  # One, two, three
+        trace(TAN, 2, f"{30+i*4} {182-i*7} Q {60+i*4} {174-i*7} {84+i*4} {182-i*7}")
+    coat("#7a4f3a", "58 122 C 52 74 90 48 132 48 C 180 48 208 82 204 124 C 200 164 164 178 128 176 C 90 174 62 160 58 122")
+    for i in range(15):
+        a = i * 2 * pi / 15
+        x, y = ray(131, 113, 66 + (i % 3) * 5, a)
+        plume((131 + (x - 131) * 0.72, 113 + (y - 113) * 0.72), (x, y), 13, "#b5773f" if i % 2 else "#99603a", INK)
+    for a in (-2.6, -2.1, -1.65, -1.2, -0.75, -0.3):  # Half a kitchen
+        u, v = ray(131, 113, 58, a)
+        x, y = ray(131, 113, 86, a)
+        line(IRON, 3, (u, v), (x, y))
+        dot(x, y, 6.5, WHITE, INK, 1.2)
+        dot(x - 1, y - 1, 3, "#c9d3d9")
+    for i in range(7):
+        x, y = ray(76, 122, 38, pi * (0.62 + i * 0.12))
+        coat(BUTTER, f"80 {112+i*3} L {x} {y} L 82 {118+i*3}", INK, 1.2)
+    for x in (88, 110):
+        dot(x, 104, 6, SUN, INK)
+        dot(x - 1, 104, 2.4, DARK)
+    line(DARK, 4, (78, 92), (95, 99))
+    line(DARK, 4, (120, 91), (103, 98))
+    trace(DARK, 2.2, "90 126 Q 101 119 112 126")
+    return finish(p)
+
+
+@artist("LEAF_LAMPWICK")
+def lampwick(n, key):
+    p = setting(n, "night")
+    for r in (92, 108):
+        trace(BUTTER, 1.8, f"{128-r} 178 Q 128 {178-r*0.2} {128+r} 178")
+    coat(SUN, "102 180 Q 112 142 108 116 L 150 116 Q 148 142 158 180 Q 130 192 102 180")
+    wash(BUTTER, "114 176 Q 122 146 118 124 L 140 124 Q 138 146 146 176 Q 130 182 114 176")
+    line(IRON, 2, (118, 172), (121, 128))
+    line(IRON, 2, (142, 172), (139, 128))
+    coat("#ffd98a", "66 118 Q 130 142 194 118 Q 178 104 130 102 Q 82 104 66 118")
+    coat("#356e8c", "56 118 C 50 72 92 30 132 30 C 174 30 210 74 204 118 Q 130 98 56 118")
+    wash("#5790ac", "74 102 C 74 70 102 44 126 42 C 102 60 94 80 96 96")
+    for x, y, r in ((88, 84, 8), (122, 56, 9), (156, 84, 10), (184, 98, 6), (168, 56, 5)):
+        dot(x, y, r, "#cfe8ff", INK, 1)
+    line(IRON, 5, (132, 32), (134, 16))
+    coat(IRON, "122 16 L 146 16 L 140 8 L 128 8", INK, 1.2)
+    for x in (120, 142):
+        dot(x, 140, 4, DARK)
+    line(DARK, 2.4, (112, 129), (124, 127))
+    line(DARK, 2.4, (150, 129), (138, 127))
+    dot(131, 156, 5.5, DARK)  # Hic
+    for x, y, r in ((40, 96, 4), (32, 122, 3), (222, 90, 4), (218, 140, 5)):
+        dot(x, y, r, SUN, PAPER, 0.8)
+    return finish(p)
+
+
+@artist("LEAF_LONG_TOM")
+def long_tom(n, key):
+    p = setting(n, "grass")
+    for s in (-1, 1):
+        line(BRASS, 5, (123 + s * 9, 112), (123 + s * 20, 200))
+        line(WALNUT, 5, (123 + s * 4, 142), (123 + s * 22, 142))
+    coat("#7c3f57", "102 132 L 107 82 Q 123 74 139 82 L 144 132 Q 123 140 102 132")
+    line(SUN, 4, (104, 112), (142, 112))
+    for i in range(7):
+        line(GOLD, 2.6, (106 + i * 6, 130), (102 + i * 7, 146))
+    # One arm holds a nest, very carefully. The other has the rake.
+    coat("#7c3f57", "108 86 Q 86 92 70 84 L 68 93 Q 86 104 108 98")
+    coat(WALNUT, "48 82 Q 62 98 76 82 Q 74 90 62 92 Q 50 90 48 82")
+    for x in (56, 62, 68):
+        dot(x, 80, 4, "#bfe2ea", INK, 0.9)
+    coat("#7c3f57", "138 86 Q 160 82 172 66 L 180 74 Q 164 98 139 98")
+    line(BRASS, 4, (186, 130), (178, 22))
+    line(IRON, 4, (162, 26), (196, 20))
+    for i in range(5):
+        line(IRON, 2.6, (163 + i * 8, 26 - i * 1.2), (162 + i * 8, 12 - i))
+    coat("#e6cfa0", "104 78 C 96 54 108 44 123 44 C 140 44 150 54 142 78 Q 123 88 104 78")
+    for x, r, ink in ((115, 4.6, BLUE), (131, 5.2, RED)):
+        dot(x, 62, r, ink, INK, 1.1)
+    dot(123, 73, 3.2, DARK)  # Whistling
+    for x, y in ((92, 60), (84, 48)):
+        dot(x, y, 2.4, DARK)
+        line(DARK, 1.6, (x + 2, y), (x + 3, y - 10))
+    coat("#2d2836", "92 47 Q 123 36 154 47 Q 123 56 92 47")
+    coat("#2d2836", "105 45 L 102 10 Q 123 4 144 10 L 141 45 Q 123 50 105 45")
+    trace(RED, 5, "105 40 Q 123 46 141 40")
+    return finish(p)
+
+
+@artist("LEAF_BRIAR_KING")
+def briar_king(n, key):
+    p = setting(n, "stone")
+    for x, y in ((22, 60), (226, 60), (30, 168)):  # Three cords
+        trace(RED, 3.6, f"{x} {y} Q {(x+123)/2} {(y+118)/2+18} 123 112")
+        trace(SUN, 1.2, f"{x} {y} Q {(x+123)/2} {(y+118)/2+18} 123 112")
+    coat("#7c4a78", "72 196 Q 92 130 98 92 Q 123 80 148 92 Q 154 130 176 196 Q 123 208 72 196")
+    wash("#9a6496", "84 192 Q 100 136 106 96 L 118 92 Q 112 140 104 196")
+    for i in range(13):
+        x = 76 + i * 8
+        plume((x, 186), (x - 3, 200), 8, "#6f9c58" if i % 3 else ROSE, INK)
+    for s in (-1, 1):
+        coat("#86685c", f"{123+s*24} 96 Q {123+s*46} 112 {123+s*30} 142 L {123+s*22} 138 Q {123+s*30} 116 {123+s*18} 106")
+        for d in (-5, 0, 5):
+            line("#86685c", 3, (123 + s * 26, 140), (123 + s * 20 + d, 150))
+    coat("#a08468", "102 82 C 96 56 108 44 123 44 C 138 44 150 56 144 82 Q 136 96 123 96 Q 110 96 102 82")
+    for i in range(7):  # A beard of roots
+        x = 108 + i * 5
+        trace("#f4ead0", 3, f"{x} 86 Q {x+(i-3)} 104 {x+(i-3)*2} {120-abs(i-3)*5}")
+    for s in (-1, 1):
+        trace(DARK, 2, f"{123+s*6} 66 Q {123+s*11} 70 {123+s*16} 66")  # Nearly asleep
+        line("#f4ead0", 3, (123 + s * 5, 57), (123 + s * 17, 61))
+    coat("#8a6f58", "119 66 L 127 66 L 129 77 L 118 77", INK, 1)
+    coat(SUN, "98 50 L 92 18 L 106 36 L 114 10 L 123 34 L 133 10 L 140 36 L 154 18 L 148 50 Q 123 58 98 50")
+    for x, y in ((92, 18), (114, 10), (133, 10), (154, 18)):
+        dot(x, y, 3, ROSE, INK, 0.8)
+    return finish(p)
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

@@ -804,6 +804,15 @@
           "ask": "I spoke to Jory about the eighth.",
           "reply": "He counted his teacher? Gran does that. Even now, when she pours tea, she counts the person with the pot. I'd better tell her.",
           "again": "Gran says the teacher made a rule. Whoever did the counting got the first piece of cake. Jory was very quick."
+        },
+        {
+          "slot": 3,
+          "key": "VEIL_WORD",
+          "when": "WORD_SENT",
+          "after": [],
+          "ask": "I met a king who was only waiting.",
+          "reply": "He heard an order in the roots and took it for a promise. It's the same voice, up at King's Rest. It never says when to stop. Listen for that.",
+          "again": "You ended one with a single kind word. Remember that. The next one won't be listening so hard."
         }
       ]
     },
@@ -1763,6 +1772,24 @@
           "ask": "Old Hedge has sat down.",
           "reply": "Roses? On HIM? Then he wasn't wicked, he was tired. Somebody had cut a crown on that thorn, though. Hedges don't cut crowns.",
           "again": "I water him on Tuesdays now. He rustles. I think that's thank you."
+        },
+        {
+          "slot": 11,
+          "key": "BROCK_HUNTS",
+          "when": "READ_HUNT_BOOK",
+          "after": [],
+          "ask": "Who writes the hunt book?",
+          "reply": "I do. Three pages so far. None of them's an animal. Animals have enough to do. Read the signs, look, then come home. Home is the big one.",
+          "again": "The pegs on the board are for keepsakes. I hung my hat there once. It didn't count."
+        },
+        {
+          "slot": 12,
+          "key": "BROCK_WORD",
+          "when": "WORD_SENT",
+          "after": [],
+          "ask": "He was told to guard until he got word.",
+          "reply": "So were we, near enough. Put the lamps out and wait. Three hundred years! Somebody should have checked on him. Well. Somebody has.",
+          "again": "I've written it in the front of the log. 'If you give an order, go back and end it.'"
         }
       ]
     },
@@ -1869,6 +1896,15 @@
           "ask": "Who made the straw wardens?",
           "reply": "Farmers did, to scare crows. Then something told them to scare everybody. Brock put the hats on. He says it's hard to be frightened of a hat.",
           "again": "I called them Gerald, Gerald, Gerald and Tim. Never let the Geralds get behind you."
+        },
+        {
+          "slot": 12,
+          "key": "DOT_LAMP",
+          "when": "WICK_DONE",
+          "after": [],
+          "ask": "I found your road lamp.",
+          "reply": "In a MUSHROOM. I've scrubbed it twice and it still hiccups. I'm putting it on the corner. People will think it's a very happy corner.",
+          "again": "Thistle wants a tiny lamp for the little blue ones. I've made it already. Don't tell. I said, 'I'll see.'"
         }
       ]
     },
@@ -2169,6 +2205,78 @@
           "ask": "Undertow has stood down.",
           "reply": "Has he? He never would for me. I only ever asked nicely. I'll dust his helmet on Thursdays. He was very particular about Thursdays.",
           "again": "That's his clasp on your sleeve. It suits you. It never suited him."
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "speaker": "THISTLE",
+      "name": "Thistle",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "THISTLE_ALONE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Did you come here by yourself?",
+          "reply": "Me and a sandwich. I told Brock where I'd be and when I'd be back. That's rule one. The sandwich was rule two.",
+          "again": "I send a note every evening. It says 'Still fine'. Brock always writes back 'Good'."
+        },
+        {
+          "slot": 2,
+          "key": "THISTLE_SPOONS",
+          "when": "RATTLE_DONE",
+          "after": [],
+          "ask": "Why was it full of spoons?",
+          "reply": "It rolled through my breakfast. And everybody else's, by the look of it. I've had two back. One of them isn't mine.",
+          "again": "I eat with a stick now. It's a good stick."
+        },
+        {
+          "slot": 3,
+          "key": "THISTLE_LAMP",
+          "when": "WICK_DONE",
+          "after": [],
+          "ask": "Does Lampwick mind, do you think?",
+          "reply": "It only wanted a light to sleep by. I've asked Dot for a very small one. She said, 'I'll see.' That's a yes, from Dot.",
+          "again": "There's a circle of little blue caps there now. I say goodnight to them. They hiccup."
+        },
+        {
+          "slot": 4,
+          "key": "THISTLE_TOM",
+          "when": "TOM_DONE",
+          "after": [],
+          "ask": "Long Tom put a bird's nest back.",
+          "reply": "I saw! He was ever so careful. You can be careful and still need telling to stop. My dad says that about me.",
+          "again": "His hat is bigger than my tent. I measured."
+        },
+        {
+          "slot": 5,
+          "key": "THISTLE_NOTE",
+          "when": "READ_ROOT",
+          "after": [],
+          "ask": "Somebody left a note by the lamp.",
+          "reply": "That was me. I got to the door and my legs said no. So I listened to my legs. I went home and had soup. It was the right soup.",
+          "again": "Going home is allowed. I wrote it down so I'd believe it. It works on other people too."
+        },
+        {
+          "slot": 6,
+          "key": "THISTLE_WORD",
+          "when": "WORD_SENT",
+          "after": [
+            "THISTLE_NOTE"
+          ],
+          "ask": "He only needed somebody to tell him.",
+          "reply": "All that time! Nobody ever went back to say he could stop. I'd have gone back. I'd have gone back with a sandwich.",
+          "again": "I told my dad he can stop minding the old gate now. He's got a chair. He's very good at the chair."
+        },
+        {
+          "slot": 7,
+          "key": "THISTLE_RACE",
+          "when": "WORD_SENT",
+          "after": [],
+          "ask": "So who won?",
+          "reply": "You did. By miles. I was going to say it was a tie. Then I thought, no. You were really good. Same again next year?",
+          "again": "I'm practising being a good loser. I'm winning at it."
         }
       ]
     }

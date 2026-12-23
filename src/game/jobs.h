@@ -52,6 +52,10 @@ enum {
     HEDGE_FLOWERS,
     LAMP_OIL,
     COUNT_HATS,
+    // And three for the camp in the Thornwild, all behind the line.
+    HICCUP_HONEY,
+    CAMP_BLANKET,
+    FAR_LIGHTS,
     JOB_END
 };
 typedef struct {

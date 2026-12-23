@@ -33,6 +33,7 @@ enum Plate {
     SLEEPER_PLATE,
     FROST_PLATE,
     BRIAR_PLATE,
+    THORN_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -95,6 +96,8 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << FROST_PLATE;
     if (p->briar & ENTERED_BRIAR)
         pages |= 1u << BRIAR_PLATE;
+    if (p->wild & ENTERED_WILD)
+        pages |= 1u << THORN_PLATE;
     return pages;
 }
 
@@ -712,13 +715,30 @@ static StoryCard crossHedges(const Save *p) {
     }
     return card;
 }
+static StoryCard oneWord(const Save *p) {
+    StoryCard card = {THORN_PLATE, Q_LIGHT, "Three pages in the hunt book",
+                      "Past Old Hedge's roses the wood goes on. Three things in there want settling, and none of them "
+                      "is an animal. A small camp keeps the kettle on, just in case.",
+                      "Who else has their eye on that hunt book?"};
+    if (p->court & SENT_WORD) {
+        card.title = "One word";
+        card.memory = "A king made of briars was told to guard until word came. Nobody ever sent it. So you did. He "
+                      "laughed until he flowered, and now he's asleep.";
+        card.question = "Whose voice was it, down in the roots?";
+    } else if (huntsPaid(p) == QUARRIES) {
+        card.memory = "Spoons, a cold lamp and a very tall hat hang on the board at Owlhold. You're a Thorn Warden now. "
+                      "There's a door at the north end with a crown on it.";
+        card.question = "What has been waiting behind it?";
+    }
+    return card;
+}
 
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
-        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges};
+        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

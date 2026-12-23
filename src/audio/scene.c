@@ -195,6 +195,17 @@ Soundscape listenTo(const Game *g) {
         s.fire = .5f * nearSound(p, -9.4f, -17.8f, 8);
         s.owls = .3f * clamp((p->z + 16) / 24, 0, 1);
         s.water = .14f * nearSound(p, 11.6f, -18, 9);
+    } else if (a == THORNWILD) {
+        s.theme = M_THORNWILD;
+        s.wind = .2f + .14f * clamp((p->z + 19) / 30, 0, 1);
+        s.fire = .5f * nearSound(p, sites[CAMP_KETTLE].x - .8f, sites[CAMP_KETTLE].z - .6f, 8);
+        s.owls = .3f * clamp((p->z + 22) / 20, 0, 1);
+        s.water = .16f * nearSound(p, 20.4f, 1, 9);
+    } else if (a == THORN_COURT) {
+        s.theme = M_COURT;
+        s.room = .58f;
+        s.wind = .15f;
+        s.drips = .2f;
     } else if (a == CHOIR) {
         // The whole hall breathes. The water keeps the same time as the picture.
         float breath = .5f - .5f * cosf(g->poseTime * DT * 2 * PI / 9);
@@ -279,7 +290,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

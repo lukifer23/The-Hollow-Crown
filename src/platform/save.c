@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -269,6 +269,8 @@ enum {
     CRYPT_HISTORY = 0x130001,
     FROST_HISTORY = 0x140001,
     BRIAR_HISTORY = 0x150001,
+    WILD_HISTORY = 0x160001,
+    COURT_HISTORY = 0x170001,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -474,6 +476,22 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 *(cold ? &r->p.frost : &r->p.briar) = value;
+                continue;
+            }
+            if (tag == COURT_HISTORY) {
+                if (value & ~(unsigned)COURT_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.court = value;
+                continue;
+            }
+            if (tag == WILD_HISTORY) {
+                if (value & ~(unsigned)WILD_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.wild = value;
                 continue;
             }
             if (tag == CRYPT_HISTORY) {
@@ -933,6 +951,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->area == CHOIR && !(p->choir & ENTERED_CHOIR)) ||
             (p->area == CRYPT && !(p->crypt & ENTERED_CRYPT)) ||
             (p->area == BRIAR && !(p->briar & ENTERED_BRIAR)) ||
+            (p->area == THORNWILD && !(p->wild & ENTERED_WILD)) ||
+            (p->area == THORN_COURT && !(p->court & ENTERED_COURT)) ||
             (p->tracked == Q_WATERBELL && !(p->march & ENTERED_MARCH) &&
              !hasLead(p, Q_WATERBELL)) ||
             (p->tracked == Q_TRACKS && !p->tracks && !hasLead(p, Q_TRACKS)) ||
@@ -1333,6 +1353,14 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.briar) {
             put(&b, BRIAR_HISTORY);
             put(&b, val->p.briar);
+        }
+        if (val->p.wild) {
+            put(&b, WILD_HISTORY);
+            put(&b, val->p.wild);
+        }
+        if (val->p.court) {
+            put(&b, COURT_HISTORY);
+            put(&b, val->p.court);
         }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

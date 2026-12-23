@@ -60,6 +60,19 @@ bool portraitCamera(const Game *g) {
         rimeView(g);
         return true;
     }
+    if (g->page == TALK && g->dialog == THISTLE) { // Over your shoulder, whichever side you came from
+        const Site *s = sites + THISTLE;
+        float to = atan2f(s->x - g->p.x, s->z - g->p.z);
+        for (int k = 1; k >= -1; k -= 2) {
+            float a = to + .62f * k, x = s->x - 2.5f * sinf(a), z = s->z - 2.5f * cosf(a);
+            if (cameraBlocked(THORNWILD, x, z, 1.6f))
+                continue;
+            eye = (V){x, 1.62f, z};
+            yaw = a;
+            pitch = .2f;
+            return true;
+        }
+    }
     // Look at the evidence itself. A player may have approached the
     // broken cart from the back, or stopped on top of a small print.
     if (g->page == TALK && g->dialog == AMBER_WAGON) {

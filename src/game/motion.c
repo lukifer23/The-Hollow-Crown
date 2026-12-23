@@ -154,7 +154,9 @@ float targetHeight(int kind) {
         [HOUND] = 1.244f,    [WARDEN] = 2.057f,    [COBBLE] = .819f,   [LANTERN_MOTH] = 1.389f,
         [BRASS_OWL] = 1.34f, [CROWN_ROOK] = 1.63f, [STAR_HERON] = 2.4f,
         [SENTINEL] = 1.34f,  [WISP] = 1.36f,       [DROWNED_CAPTAIN] = 1.9f,
-        [HEDGEBACK] = .9f,   [GLOAMCAP] = .95f,    [STRAW] = 1.5f,      [OLD_HEDGE] = 1.8f};
+        [HEDGEBACK] = .9f,   [GLOAMCAP] = .95f,    [STRAW] = 1.5f,      [OLD_HEDGE] = 1.8f,
+        [RATTLER] = 1.2f,    [BIG_CAP] = 1.4f,     [STILTS] = 2.1f,
+        [BRIAR_KING] = 2.1f, [OLD_CORD] = 1.1f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
@@ -453,6 +455,8 @@ void travel(Game *g, Cmd c) {
         x = z = 0;
     magnitude = fminf(magnitude, 1);
     float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
+    if (keepsake(p, RATTLEBRIAR))
+        rollCost *= 2 / 3.f;
     // A press during a quick cut waits for the edge to pass, however early it
     // came. The long techniques only remember a late one.
     if (m->queueDodge && !(g->attack && forms[g->fight.action.form].duration <= 30))

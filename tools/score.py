@@ -118,6 +118,13 @@ phrases = {
     # and in the last bar it sits down.
     "bramble": ("Em C Am Bm", "e . g . b . / c - . g . . / a . c . e . / f# - . . . ."),
     "oldhedge": ("Am Em C D", "a - - g - e / g - - e - . / e - g - c - / a - - . . ."),
+    # Seven spoons in a bush, a light that hiccups twice, and a tune whistled
+    # flat by somebody very tall.
+    "spoons": ("Em G Am Bm", "e . b e . b / g . b D - . / a . e a . c / b - f# - . ."),
+    "farlight": ("C G Am Em", "g - . g - . / D - - b - . / c - . c - . / e - - - . ."),
+    "strawhat": ("G Em C D", "b - D b g - / e - g b - . / c - b a g - / a - f# d - ."),
+    # The order from the Watch, still going round. Nobody ever answered it here.
+    "lastorder": ("Dm Gm Bb Am", "D - a - e - / d - - . . . / . . f - e - / e - - - . ."),
     "homefire": ("G D Em Bm", "b a g d . g / a f# d D - a / g e g b g e / b - f# b - ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
@@ -146,6 +153,8 @@ pieces = [
     ("CHOIR", 104, "harp", "reed", "breathing windows _floor windows floor _breathing windows floor"),
     ("CRYPT", 92, "reed", "harp", "undertow _emptyhelm undertow emptyhelm _undertow emptyhelm"),
     ("BRIAR", 126, "lute", "reed", "bramble _oldhedge bramble shadows _oldhedge bramble _shadows oldhedge"),
+    ("THORNWILD", 114, "lute", "reed", "spoons _farlight spoons strawhat _farlight spoons _moth strawhat"),
+    ("COURT", 88, "harp", "viol", "lastorder _decree lastorder guest _lastorder decree _guest lastorder"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -165,7 +174,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

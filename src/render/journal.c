@@ -130,7 +130,7 @@ static void quests(Game *g) {
                              {"Lamp", p->hold & ROAD_OPEN},
                              {"Owl", p->hold & OWL_BADGE}});
         if (done)
-            label(55, 366, 0, TEAL, "Knitted owl   /   Quiet steps after dark");
+            label(55, 366, 0, TEAL, "%s   /   Quiet steps after dark", rankName(p));
         else
             label(55, 366, 0, MUTED, "%d of %d roads lit    /    Y   Read a hint", roadsLit(p), ROADS);
     } else if (g->row == Q_KEEPER) {
@@ -412,7 +412,15 @@ static void skills(Game *g) {
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
     const char *practice = d->practice;
-    if (g->row == DEFENSE && (p->briar & BRAMBLE_STEP))
+    if (g->row == DEFENSE && (p->court & SENT_WORD))
+        practice = "Rose crown   /   A perfect guard heals you a little.";
+    else if (g->row == DEFENSE && keepsake(p, RATTLEBRIAR))
+        practice = "Boot rattle   /   Dodging costs a third less stamina.";
+    else if (g->row == BLADES && keepsake(p, LONG_TOM))
+        practice = "Tom's trick   /   Heavy blows land a fifth harder.";
+    else if (g->row == SORCERY && keepsake(p, LAMPWICK))
+        practice = "Cold wick   /   Frost only costs 9 mana.";
+    else if (g->row == DEFENSE && (p->briar & BRAMBLE_STEP))
         practice = "Bramble step   /   A close dodge snags whoever swung.";
     else if (g->row == SORCERY && knowsFrost(p))
         practice = "Frost   /   L1 and A slows a foe. Then hit it hard.";
@@ -808,7 +816,7 @@ void drawJournal(Game *g) {
             skyMap(g);
         else if (g->p.area == TRAINING)
             watchMap(g);
-        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == BRIAR)
+        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || signedDanger(g->p.area))
             underMap(g);
         else if (g->p.area == FIELD && g->desk.mode)
             atlasView(g);

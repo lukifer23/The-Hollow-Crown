@@ -2,7 +2,7 @@
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
 enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN,
-       HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, SPECIES };
+       HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, RATTLER, BIG_CAP, STILTS, BRIAR_KING, OLD_CORD, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -24,7 +24,15 @@ enum {
     OLD_HEDGE_FOE = BRIAR_FOES + 9,
     HEDGE_CAPS, // Two more that he shakes out
     BRIAR_END = HEDGE_CAPS + 2,
-    ENCOUNTERS = BRIAR_END
+    WILD_FOES = BRIAR_END, // Two hedgebacks, a gloamcap and two straw wardens
+    QUARRY_FOES = WILD_FOES + 5, // Asleep until their three signs have been read
+    TOM_GANG = QUARRY_FOES + 3,
+    WILD_END = TOM_GANG + 2,
+    KING_FOE = WILD_END,
+    CORD_FOES, // Three, and none of them can hit back
+    COURT_GANG = CORD_FOES + 3,
+    COURT_END = COURT_GANG + 2,
+    ENCOUNTERS = COURT_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;

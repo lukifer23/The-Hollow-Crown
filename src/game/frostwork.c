@@ -36,7 +36,7 @@ bool canChill(const Game *g, int n) {
 bool askFrost(Game *g, Cmd c) {
     const Save *p = &g->p;
     if (!(c.held & L) || !knowsFrost(p) || !p->weapon || p->riding || g->parade.active ||
-        (!outside(p->area) && p->area != VAULT && p->area != CRYPT && p->area != BRIAR))
+        (!outside(p->area) && p->area != VAULT && !signedDanger(p->area)))
         return false;
     g->fight.askFrost = true;
     return true;
@@ -70,7 +70,7 @@ void frostSpell(Game *g) {
     if (!g->notice)
         note(g, "Slowed!   /   Now something heavy");
 }
-static bool heavy(const Game *g, int weaponId) {
+bool heavyHit(const Game *g, int weaponId) {
     int form = g->fight.action.form;
     return weaponId == MAUL || (weaponId == BOW && form == SUNSTRING) ||
            (weaponId == SWORD && (form == SUNFALL || form == RIPOSTE || form == SUNWHEEL || form == KESTREL));
@@ -78,7 +78,7 @@ static bool heavy(const Game *g, int weaponId) {
 // A slowed shield or a coat of thorns cracks under one heavy hit.
 int shatter(Game *g, int n, int weaponId, int amount) {
     Enemy *e = g->enemy + n;
-    if (!e->chill || behindLine(g, n) || !heavy(g, weaponId))
+    if (!e->chill || behindLine(g, n) || !heavyHit(g, weaponId))
         return amount;
     e->chill = 0;
     e->stun = SHATTER;

@@ -447,6 +447,8 @@ The 0.78 x86_64 build uses 1,012 bytes for a Save and 18,472 for a Game. Six rec
 
 The 0.79 x86_64 build uses 1,020 bytes for a Save and 20,592 for a Game. Two records raise the bound to 2,008 bytes and 239 pairs, with room for a further 261. A finished 0.78 traveler grows from 1,368 to 1,376 bytes with a lesson in Frost.
 
+The 0.80 x86_64 build uses 1,032 bytes for a Save and 22,880 for a Game. Two history records and a new contact raise the bound to 2,032 bytes and 242 pairs, with room for a further 258. A finished 0.79 traveler grows from 1,384 to 1,400 bytes with a first visit and a word with Thistle.
+
 The current 26 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
@@ -629,6 +631,27 @@ An animal is a place worked out from the clock and the traveler, never a stored 
 A print is one list of outlines in [printshape.h](../src/render/printshape.h). The page, the answer cards and the ground all draw from it, so the drawing always matches the track. Questions and hints live in memory. Only a finished page is saved.
 
 [The second board](../src/game/jobs.c) shares the five slots, their records and the needle with the first. Where the traveler stands decides which five are offered. An offer is only made if its road is open, and either board pays. Each stop carries its own area.
+
+## Hunts and the Thorn Court
+
+[thornwild.c](../src/game/thornwild.c) owns the wood, the hunt book, the ranks and the keepsakes. [thorncourt.c](../src/game/thorncourt.c) owns the king. Both floor plans live in [wildplan.c](../src/game/wildplan.c), read by walking, enemy guidance, the map and the picture. Areas 37 and 38 load one static room each, on entry.
+
+| Tag | Holds |
+|---|---|
+| `0x160001` | Twenty-two facts about [the Thornwild](TRAVELERS_GUIDE.md#the-thornwild). None but the hunt book may exist before Old Hedge has sat down. |
+| `0x170001` | Six facts about the court. None may exist before all three hunts are written up. |
+
+No story reads either record. Both are absent until earned, so an older save opens unchanged and stays the same size.
+
+**Signs come first.** Each quarry has three signs that can only be read in order. It isn't in the wood until the third. A sign can't be read while a foe is within nine meters, so A never opens a page in the middle of a fight.
+
+**Ranks are worked out, never stored.** `wardenRank` counts the owl, the hunts written up and the king. `keepsake` reads the same bits, and motion and combat ask it.
+
+**Three cords.** The king can be hurt while a cord stands but not beaten. Cutting one staggers him for 132 ticks. `BEAT_KING` ends the fight and `SENT_WORD` ends the errand, so a save between them opens beside a king who is listening.
+
+**Thistle** is drawn by `traveler` from a private copy of the game that nobody plays. The figure has its own hair, coat and face and shares every joint and animation with the player.
+
+`ENCOUNTERS` is 59 of 64. The next crowd needs a wider `Foes` or a second table. Speakers are 30. Print plates sit in a sheet of eleven by three, 1,848 by 576 pixels.
 
 ## Frost, Briar Edge and fair turns
 

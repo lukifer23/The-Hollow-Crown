@@ -332,7 +332,7 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         coach(e, pos, t);
         return;
     }
-    if (kind >= HEDGEBACK && kind <= OLD_HEDGE) {
+    if (kind >= HEDGEBACK && kind <= OLD_CORD) {
         briarBody(e, kind, pos, t);
         return;
     }

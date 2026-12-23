@@ -115,7 +115,13 @@ enum {
     SAW_CRACK,
     SAW_RED_SIGN,
     SAW_STRAW_GANG,
-    HEDGE_SAT
+    HEDGE_SAT,
+    READ_HUNT_BOOK,
+    RATTLE_DONE,
+    WICK_DONE,
+    TOM_DONE,
+    READ_ROOT,
+    WORD_SENT
 };
 typedef struct {
     int key, evidence, required[2];
@@ -155,7 +161,8 @@ bool canDiscuss(const Save *p, int site) {
            (site != BROCK || (p->hold & MET_BROCK)) && (site != DOT || (p->hold & MET_DOT)) &&
            (site != SEDGE || (p->march & MET_SEDGE)) &&
            (site != POLLARD || (p->march & MET_POLLARD)) &&
-           (site != RIVER_WARDEN || (p->choir & MET_WARDEN));
+           (site != RIVER_WARDEN || (p->choir & MET_WARDEN)) &&
+           (site != THISTLE || (p->wild & MET_THISTLE));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -249,6 +256,18 @@ static bool available(const Save *p, const Topic *t) {
         return p->briar & SAW_STRAW;
     case HEDGE_SAT:
         return p->briar & BEAT_OLD_HEDGE;
+    case READ_HUNT_BOOK:
+        return p->wild & READ_HUNTS;
+    case RATTLE_DONE:
+        return p->wild & (BEAT_QUARRY << RATTLEBRIAR);
+    case WICK_DONE:
+        return p->wild & (BEAT_QUARRY << LAMPWICK);
+    case TOM_DONE:
+        return p->wild & (BEAT_QUARRY << LONG_TOM);
+    case READ_ROOT:
+        return p->court & READ_KEEP_ORDER;
+    case WORD_SENT:
+        return p->court & SENT_WORD;
     case SAW_PANES:
         return p->roadLife[PANE_FISH];
     case READ_HOLD_LOG:

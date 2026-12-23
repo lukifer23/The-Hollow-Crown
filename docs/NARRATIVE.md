@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.79
+### Where the traveler can go in 0.80
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -342,6 +342,17 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **What stays open.** Who gave the order, and what is stuck in the sleeper's side. The Warden is the biggest person they know and can't reach it. That is a job for the smiths of Emberfall.
 * **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
+
+## The Nightwardens and the Briar King
+
+Playable since 0.80. Optional, like Briar Edge, and no chapter may ever require it.
+
+* **Settling, not slaying.** Rattlebriar comes apart into bramble and spoons. Lampwick shrinks into a ring of small blue caps that hiccup. Long Tom takes off his hat. The book says *settled*, and so does everyone else.
+* **The king was only waiting.** The emperor's order reached him through the roots. *Guard, until I send word.* Nobody ever sent any. He scratched one mark for each night, all the way round the room. The three cords are the order itself, still holding him up.
+* **One word.** The traveler doesn't defeat him. They tell him he can stop. He laughs until he flowers, and he sleeps under his own roses.
+* **It is the same voice.** The one that shut the choir, that told the wardens to put their lamps out, and that waits at King's Rest. Its habit is that it never says when to stop. Veil knows this and says so. The traveler has now ended one of its orders with kindness, and that should count for something in Act V.
+* **Thistle** is a child of about the player's age with a father who minded a gate long after anyone needed him to. They wrote the note at the lamp. They always tell Brock where they're going. Keep them a "they".
+* **Brock's new rule** is in the front of the log. If you give an order, go back and end it.
 
 ## Briar Edge and the first lesson
 

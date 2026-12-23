@@ -2256,3 +2256,42 @@ The fight averaged **55.10 FPS** and no frame reached 50 ms. `notices`, unchange
 The display check passed from staging and after installation for 33 slips, ten print questions, 44 plates, 32 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 179 fields in 0.78 and 0.79, from either bank. The 0.78 game and a verified snapshot are kept under `.pre-079`. All earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for switching foes in a crowd, reading **Heavy!** and the gold line, the difficulty of Old Hedge for a young player and the sound of Frost.
+
+## 0.80 · The Nightwardens
+
+[The Nightwardens](TRAVELERS_GUIDE.md#the-nightwardens) adds two areas, five new kinds of opponent, four ranks, a rival and a boss who ends in a conversation. `thorncourt` reads the hunt book, settles all three quarries, tells the king he can stop and comes home a Warden Captain with 529 XP and 416 coins.
+
+* All 78 routes and 40 groups of unit checks passed on the plain build, under ASan and UBSan, and on ARMv7 under QEMU. So did the full campaign, save migration and the two short extra routes. The sound check passed on all three. The picture suite printed 89 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 80 replays cover 744,724 frames.
+* Of the 79 command traces also in 0.79, 78 are byte-identical. Only `briar` was recorded again.
+* [A finished 0.79 traveler](../tests/fixtures/odyssey-079.hex), made by the released 0.79 code, walked on into the Thornwild and met Thistle. The save grew from 1,384 to 1,400 bytes with every page, job and coin intact. Unknown records protect the bank. [Interrupted writes](../tests/failures.c) through all three hunts and every step of the court recovered the step before.
+* Every combination of the 22 facts about the wood was tried. The impossible ones are refused, and in a regular sample of the rest no quest changed.
+* Pictures and tests found faults before release. Reading a sign could steal the A button in a fight. Long Tom's rake reached past the edge of what the camera keeps. The words on the wood's map ran over the plan. Two job slips were too wide. The arrow in the court pointed at the exit during the fight. All are fixed.
+* Visibility matched full geometry in all 29 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`thorncourt`](../benchmarks/desktop/0.80-thorncourt-480.csv.gz) had a 0.263 ms median, with 0.239 ms in the wood and 0.210 ms in the court. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.79 median ms | 0.80 median ms | 0.79 p99 | 0.80 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.280 | 0.281 | 0.591 | 0.594 |
+| Village | 0.341 | 0.342 | 0.566 | 0.576 |
+
+* The package is 22,717,882 bytes, SHA-256 `3ea8f4392cef7b23610f82e58e6bfa64c3baf0c15c6818c6a89aded06c539071`, with 84 manifest entries. The ARM executable is `20abeb27e1ca6893c71d57950dab28d0a232dcdb7acf030abc7464e21a90c65d`.
+
+### Physical 0.80
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and discharging, 450,668 KiB available and 44.5 GiB free before transfer. Everything ran on disposable profiles, first from a staging folder and again from the installed package.
+
+A 2,060-frame recording starts from a saved Thorn Warden at the lamp in the court. It cuts all three cords, beats the king, says the word, then goes out through the wood past the mere to the camp and talks to Thistle. It ended both times with the expected 2,587 XP and 251 coins. The table shows the [installed run](../benchmarks/tekko/0.80-thorncourt-480.csv.gz). The three hunts and the full `thorncourt` journey were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| The Thorn Court | 908 | 18.14 | 18.29 | 19.02 | 26.13 | 55.13 |
+| The Thornwild | 1,099 | 18.14 | 18.32 | 19.06 | 23.15 | 55.13 |
+| Menus | 44 | 18.13 | 18.25 | 19.14 | 19.14 | 55.18 |
+| Transitions | 8 | 19.00 | 46.83 | 46.83 | 46.83 | 40.10 |
+
+No frame reached 50 ms in play. `notices`, unchanged since 0.77, averaged 51.04 on the installed game, against 51.08 in 0.79. The longest save was 13.3 ms. Peak RSS was 44,636 KiB.
+
+The display check passed from staging and after installation for 36 slips, ten print questions, 48 plates, 33 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 181 fields in 0.79 and 0.80, from either bank. The 0.79 game and a verified snapshot are kept under `.pre-080`. All earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for reading signs in order, the double jump at Lampwick, the gap in the king's thorns, the difficulty of both for a young player and the new music by ear.

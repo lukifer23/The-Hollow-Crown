@@ -77,6 +77,7 @@ python3 tools/tour.py --route keeper --out build/choir-tour choirFirst smallCup 
 python3 tools/tour.py --route riverjobs --out build/river-tour riverWork spoonFollows riverThanks
 python3 tools/tour.py --route lowcrypt --out build/crypt-tour lowDoor safeLamp sentinelSwing wispSpark anchorSwing cryptMap
 python3 tools/tour.py --route briar --out build/briar-tour frozenTub sevenStones redSign lampPost rakeSwing slowPuff bigArms briarMap
+python3 tools/tour.py --route thorncourt --out build/thorn-tour thistle rattleRun twoPuffs longRake threeTicks kingRuns roseArch wildMap
 # The 40-story route includes the five lines, stag, projector, a call to the March, the night road and the bell.
 python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySeven allThirtyEight allThirtyNine allForty insideTheRim orrinMark
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor

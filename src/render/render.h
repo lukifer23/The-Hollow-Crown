@@ -50,6 +50,7 @@ bool proofTracks(void);
 void roadLife(const Game *g);
 void cryptBody(const Enemy *e, int kind, V pos, float t);
 void briarBody(const Enemy *e, int kind, V pos, float t);
+void wildBody(const Enemy *e, int kind, V pos, float t);
 void chillMark(const Enemy *e, float radius, V pos);
 void frostFan(int area, V feet, float bearing, int age);
 void osierLanding(const Game *g, float t);

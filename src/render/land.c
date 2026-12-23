@@ -298,6 +298,10 @@ void room(int a) {
         cryptHall();
     else if (a == BRIAR)
         briarWood();
+    else if (a == THORNWILD)
+        thornWood();
+    else if (a == THORN_COURT)
+        thornHall();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

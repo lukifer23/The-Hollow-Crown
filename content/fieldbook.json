@@ -484,6 +484,50 @@
       "text": "As big as a barn and older than the road. He sweeps, he runs, he stamps, always in that order. He is looking for somewhere to sit.",
       "look": "Go through the last gate at Briar Edge.",
       "note": "The standing stones are the trick. I stood in front of one and let him run. One thorn on him has a crown cut in it."
+    },
+    {
+      "id": 44,
+      "key": "LEAF_RATTLEBRIAR",
+      "group": "NIGHT_BOOK",
+      "name": "Rattlebriar",
+      "type": "Thorns with cutlery",
+      "home": "The Thornwild",
+      "text": "A knot of old bramble as big as a cart, with half a kitchen caught in it. You always hear it first. It sounds like a drawer falling downstairs.",
+      "look": "Read the first page of the hunt book, then go west.",
+      "note": "Three runs, then a rest. I count out loud. One, two, three, NOW. The big stones stop it dead."
+    },
+    {
+      "id": 45,
+      "key": "LEAF_LAMPWICK",
+      "group": "NIGHT_BOOK",
+      "name": "Lampwick",
+      "type": "Gloamcap with a lamp in",
+      "home": "The old mere",
+      "text": "The biggest gloamcap anybody has drawn. It swallowed a road lamp and has had hiccups ever since, so its puffs come in twos.",
+      "look": "Read the second page of the hunt book, then go east.",
+      "note": "Jump, land, jump. If you only jump once it gets you with the second one, and then it looks sorry."
+    },
+    {
+      "id": 46,
+      "key": "LEAF_LONG_TOM",
+      "group": "NIGHT_BOOK",
+      "name": "Long Tom",
+      "type": "Scarecrow on stilts",
+      "home": "The north field",
+      "text": "A straw warden who wanted to see further. He's polite to birds and nobody else. He whistles when he wants his friends.",
+      "look": "Read the third page of the hunt book, then go north.",
+      "note": "He can't rake what's under his feet, so get in close. Settle his two friends first and he goes quiet."
+    },
+    {
+      "id": 47,
+      "key": "LEAF_BRIAR_KING",
+      "group": "NIGHT_BOOK",
+      "name": "The Briar King",
+      "type": "Somebody still on duty",
+      "home": "The Thorn Court",
+      "text": "He was told to guard until word came, and none did. Three old cords hold him up. He isn't wicked. He's the most tired person I've ever drawn.",
+      "look": "There's a door with a crown on it, at the north end of the Thornwild.",
+      "note": "Each cord you cut, he wobbles. At the end you don't have to do anything but say it. I cried a bit. So did he."
     }
   ]
 }

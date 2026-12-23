@@ -202,11 +202,11 @@ void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
     float t = g->tick * DT, gy = surface(a, p.x, p.z);
-    day = !outside(a) && a != TRAINING && a != BRIAR
+    day = !outside(a) && a != TRAINING && a != BRIAR && a != THORNWILD
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
-    if (a == BRIAR) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
+    if (a == BRIAR || a == THORNWILD) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
         day = fmaxf(day, .5f);
     yaw = p.yaw - .936f * g->view.orbit;
     pitch = g->view.pitch;
@@ -485,7 +485,7 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
-            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= HEDGE_BED) || i == MARCH_DOOR || i == MARCH_OUT ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= THORN_THRONE) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -637,7 +637,7 @@ void scene(Game *g) {
         showWildlife(g);
     if (!portrait && outside(a) && g->page >= PLAY)
         showSignal(g);
-    if (g->page >= PLAY && (a == BELLBOUGH || a == MARCH || a == BLACKROOT || a == BRIAR || a == CRYPT || a == VAULT))
+    if (g->page >= PLAY && (a == BELLBOUGH || a == MARCH || a == BLACKROOT || signedDanger(a) || a == VAULT))
         frostScene(g);
     if (a == TRAINING)
         trainingMotion(g);
@@ -674,7 +674,13 @@ void scene(Game *g) {
         workScene(g);
     } else if (a == CRYPT)
         cryptScene(g);
-    else if (a == BRIAR) {
+    else if (a == THORNWILD) {
+        thornScene(g);
+        workScene(g);
+    } else if (a == THORN_COURT) {
+        courtScene(g);
+        workScene(g);
+    } else if (a == BRIAR) {
         briarScene(g);
         workScene(g);
     }

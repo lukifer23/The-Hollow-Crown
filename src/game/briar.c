@@ -45,7 +45,8 @@ bool heavyBlow(const Game *g, int n) {
 
 // Nothing comes over the gold line to you, so nothing of yours goes over to them.
 bool behindLine(const Game *g, int n) {
-    return briarFoe(n) && g->p.z < BRIAR_LINE;
+    float z;
+    return (briarFoe(n) || wildFoe(n) || courtFoe(n)) && lineAt(g->p.area, &z) && g->p.z < z;
 }
 // Thorns in front of a hedgeback, bark all the way round Old Hedge.
 int briarBlow(Game *g, int n, int amount) {
@@ -113,6 +114,11 @@ void briarWon(Game *g, int n) {
            kind == HEDGEBACK ? 5 : 3, kind == HEDGEBACK ? 2 : 1);
 }
 
+static float lineOf(const Game *g) {
+    float z = -99;
+    lineAt(g->p.area, &z);
+    return z;
+}
 // In a straight line, whatever is in the way. A sidestep is all it takes.
 void briarCharge(Game *g, int n) {
     Enemy *e = g->enemy + n;
@@ -121,7 +127,7 @@ void briarCharge(Game *g, int n) {
     e->speed = CHARGE_STEP / DT;
     e->walk = fmodf(e->walk + CHARGE_STEP * 3.4f, 2 * PI);
     e->yaw = e->aim;
-    if (solid(BRIAR, next.x, next.z, r * .9f) || next.z < BRIAR_LINE + 1.2f) {
+    if (solid(g->p.area, next.x, next.z, r * .9f) || next.z < lineOf(g) + 1.2f) {
         e->drive = 0;
         e->stun = STUCK;
         e->state = RECOVER;
@@ -141,8 +147,17 @@ void briarCharge(Game *g, int n) {
             return;
         }
     }
-    if (!--e->drive)
-        e->wait = species[encounters[n].kind].rest;
+    if (--e->drive)
+        return;
+    // Rattlebriar turns round and does it again, twice.
+    if (encounters[n].kind == RATTLER && ++e->toy < 3 && g->p.z > lineOf(g)) {
+        e->state = WARNING;
+        e->aim = e->yaw = atan2f(g->p.x - e->x, g->p.z - e->z);
+        e->wind = e->windLength = g->opt.mode ? 34 : 46;
+        g->sound = RUSTLE;
+        return;
+    }
+    e->wait = species[encounters[n].kind].rest;
 }
 // Down it goes. It can't, when the ground around it has been frozen.
 bool gloamDuck(Game *g, int n) {
@@ -155,19 +170,19 @@ bool gloamDuck(Game *g, int n) {
     g->sound = RUSTLE;
     return true;
 }
-static void popUp(Game *g, int n) {
+void popUp(Game *g, int n) {
     Enemy *e = g->enemy + n;
     const Save *p = &g->p;
-    const Species *s = species + GLOAMCAP;
+    const Species *s = species + encounters[n].kind;
     float start = p->yaw + 1.9f * e->attacks + n;
     for (int i = 0; i < 12; i++) {
         float a = start + i * 1.05f, d = 2.5f + .22f * (i % 4);
         Point to = {p->x + d * sinf(a), p->z + d * cosf(a)};
-        bool free = to.z > BRIAR_LINE + 1.4f && !solid(BRIAR, to.x, to.z, s->radius) &&
-                    clear(BRIAR, p->x, p->z, to.x, to.z) &&
+        bool free = to.z > lineOf(g) + 1.4f && !solid(g->p.area, to.x, to.z, s->radius) &&
+                    clear(g->p.area, p->x, p->z, to.x, to.z) &&
                     dist(to.x - encounters[n].x, to.z - encounters[n].z) < s->leash;
-        for (int k = BRIAR_FOES; free && k < BRIAR_END; k++)
-            free = k == n || g->enemy[k].hp <= 0 || dist(to.x - g->enemy[k].x, to.z - g->enemy[k].z) > 1.6f;
+        for (int k = BRIAR_FOES; free && k < COURT_END; k++)
+            free = k == n || !hostile(g, k) || dist(to.x - g->enemy[k].x, to.z - g->enemy[k].z) > 1.6f;
         if (!free)
             continue;
         e->x = to.x;
@@ -183,7 +198,7 @@ static void popUp(Game *g, int n) {
 // One straw warden is slow and polite. Two or more spread out all round.
 int strawFriends(const Game *g, int n) {
     int count = 0;
-    for (int k = BRIAR_FOES; k < BRIAR_END; k++)
+    for (int k = BRIAR_FOES; k < COURT_END; k++)
         count += k != n && encounters[k].kind == STRAW && hostile(g, k) && g->enemy[k].state != PATROL &&
                  dist(g->enemy[k].x - g->enemy[n].x, g->enemy[k].z - g->enemy[n].z) < 10;
     return count;
@@ -205,7 +220,7 @@ void strawStep(Game *g, int n) {
     if (fabsf(off) > .6f)
         ring += 1.3f, a = at + (off > 0 ? .7f : -.7f);
     Point to = {p->x + ring * sinf(a), p->z + ring * cosf(a)};
-    enemyStep(g, n, solid(BRIAR, to.x, to.z, s->radius) ? e->last : to, s->speed * 1.12f, .3f);
+    enemyStep(g, n, solid(g->p.area, to.x, to.z, s->radius) ? e->last : to, s->speed * 1.12f, .3f);
     e->yaw = atan2f(p->x - e->x, p->z - e->z);
 }
 // Sweep, run, then stamp. Always in that order, so it can be learned.
@@ -241,7 +256,7 @@ void briarTick(Game *g) {
         unsigned saw = sight(encounters[n].kind);
         float x = e->x - p->x, z = e->z - p->z, d = dist(x, z);
         if ((p->briar & saw) || !hostile(g, n) || d > 12 ||
-            x * sinf(p->yaw) + z * cosf(p->yaw) < .8f * d || !clear(BRIAR, p->x, p->z, e->x, e->z))
+            x * sinf(p->yaw) + z * cosf(p->yaw) < .8f * d || !clear(g->p.area, p->x, p->z, e->x, e->z))
             continue;
         p->briar |= saw;
         bookmark(g, page(encounters[n].kind));

@@ -30,10 +30,21 @@ bool cryptOpen(const Save *p, int site) {
     return true;
 }
 bool inDanger(const Save *p) {
-    return (p->area == CRYPT && p->z > CRYPT_LINE) || (p->area == BRIAR && p->z > BRIAR_LINE);
+    float z;
+    return lineAt(p->area, &z) && p->z > z;
+}
+bool lineAt(int area, float *z) {
+    if (area != CRYPT && area != BRIAR && area != THORNWILD && area != THORN_COURT)
+        return false;
+    *z = area == THORN_COURT ? COURT_LINE : area == CRYPT ? CRYPT_LINE : area == BRIAR ? BRIAR_LINE : WILD_LINE;
+    return true;
 }
 bool lairFoe(int n) {
-    return cryptFoe(n) || briarFoe(n);
+    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n);
+}
+bool signedDanger(int area) {
+    float z;
+    return lineAt(area, &z);
 }
 bool cryptFoe(int n) {
     return n >= CRYPT_FOES && n < CRYPT_END;

@@ -253,13 +253,13 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
     rect(192 - w, 231 - d, 2 * w + 2, 2 * d + 2, 0x738394, 255);
     rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, 0x1e3046, 255);
-    label(inSkyworks(p->area) ? mx(-area.width) + 11 : 46, 79, 0, MUTED, "N");
+    label(inSkyworks(p->area) || p->area == THORNWILD ? mx(-area.width) + 11 : 46, 79, 0, MUTED, "N");
     const char *line;
     switch (p->area) {
     case UNDERFAIR:
@@ -364,6 +364,51 @@ void underMap(Game *g) {
         line = p->briar & BEAT_OLD_HEDGE
                    ? "Old Hedge has sat down. The others still grumble about at night."
                    : "The lamp and everything south of the gold line is safe. Past it, take care.";
+        break;
+    case THORNWILD:
+        rect(mx(-25.6f), my(8.2f), mx(-9.8f) - mx(-25.6f), my(-6.4f) - my(8.2f), 0x5e4336, 255);
+        rect(mx(9.8f), my(12.6f), mx(25.6f) - mx(9.8f), my(-5.8f) - my(12.6f), 0x2b5866, 255);
+        rect(mx(-13.8f), my(27.4f), mx(15) - mx(-13.8f), my(13.6f) - my(27.4f), 0x7b6a3e, 255);
+        for (int i = 0; i < wildHedgeCount; i++) {
+            const CryptWall *w = wildHedges + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x34604a, 255);
+        }
+        for (int i = 0; i < wildStoneCount; i++)
+            rect(mx(wildStones[i].x) - 4, my(wildStones[i].z) - 4, 9, 9, 0x949eac, 255);
+        rect(mx(-2.4f), my(WILD_LINE - .9f) - 1, mx(2.4f) - mx(-2.4f), 3, GOLD, 255);
+        source(CAMP_KETTLE, I_TEA, CREAM);
+        source(THISTLE, I_TEA, GOLD);
+        source(OLD_SLED, I_PACK, p->wild & SLED_HOARD ? TEAL : GOLD);
+        for (int i = 0; i < QUARRIES; i++) {
+            int read = signsRead(p, i);
+            for (int k = 0; k < SIGNS; k++) // One sign at a time, as the trail is found.
+                if ((p->wild & READ_HUNTS) && k <= read)
+                    source(WILD_SIGN + SIGNS * i + k, I_BOOK, k < read ? TEAL : GOLD);
+        }
+        if (huntsPaid(p) == QUARRIES)
+            source(THORN_DOOR, I_SUN, p->court & SENT_WORD ? TEAL : GOLD);
+        line = huntsPaid(p) == QUARRIES ? "All three are settled. There's a door with a crown on it, at the north end."
+               : p->wild & READ_HUNTS
+                   ? "Rust in the west, water in the east, straw in the north. The camp is safe."
+                   : "The camp is safe. The hunt book at Owlhold says what to look for.";
+        break;
+    case THORN_COURT:
+        for (int i = 0; i < courtHedgeCount; i++) {
+            const CryptWall *w = courtHedges + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), i == courtHedgeCount - 1 ? 0x59404e : 0x34604a, 255);
+        }
+        for (int i = 0; i < courtStoneCount; i++)
+            rect(mx(courtStones[i].x) - 7, my(courtStones[i].z) - 7, 15, 15, 0x83768c, 255);
+        rect(mx(-3), my(COURT_LINE - .9f) - 1, mx(3) - mx(-3), 3, GOLD, 255);
+        for (int i = CORD_FOES; i < COURT_GANG && !(p->court & BEAT_KING); i++)
+            rect(mx(encounters[i].x) - 6, my(encounters[i].z) - 6, 13, 13, g->enemy[i].hp > 0 ? 0xd0465a : 0x59404e, 255);
+        source(KEEP_ORDER, I_BOOK, p->court & READ_KEEP_ORDER ? TEAL : GOLD);
+        source(COURT_LAMP, I_SUN, CREAM);
+        line = p->court & SENT_WORD   ? "He's asleep, and the roses are out."
+               : p->court & BEAT_KING ? "He's listening. Go and talk to him."
+                                      : "Three cords hold him up. The lamp and everything south of the line is safe.";
         break;
     case CHOIR:
         for (int i = 0; i < CHANNELS; i++) {
@@ -642,6 +687,8 @@ void underMap(Game *g) {
           : p->area == CHOIR                    ? "Up to the March"
           : p->area == CRYPT                    ? "Up to the choir"
           : p->area == BRIAR                    ? "Back to Blackroot"
+          : p->area == THORNWILD                ? "Back to Briar Edge"
+          : p->area == THORN_COURT              ? "Back to the wood"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

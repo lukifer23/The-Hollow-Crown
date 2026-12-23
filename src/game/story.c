@@ -44,11 +44,14 @@ int nearest(Game *g) {
             continue;
         if (i >= CRYPT_DOOR && i <= CLASP_STAND && !cryptOpen(&p, i))
             continue;
-        if (i >= FROST_TUB && !(frostOpen(&p, i) && briarOpen(&p, i)))
+        if (i >= FROST_TUB && !(frostOpen(&p, i) && briarOpen(&p, i) && wildOpen(&p, i) && courtOpen(&p, i)))
             continue;
         if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(&p, i))
             continue;
         if (i >= DOTS_LOG && i <= QUAY_LINE && !trackSiteOpen(&p, i))
+            continue;
+        // A picks a foe in a fight. The signs in the wood can wait until it's over.
+        if (i >= WILD_SIGN && i <= WILD_SIGN_END && foesNear(g, 9))
             continue;
         const Forage *f = sourceAt(i);
         if (f && (p.harvest & f->bit))
@@ -200,7 +203,10 @@ void interact(Game *g, int i) {
             return;
     }
     if (i >= FROST_TUB) {
-        line = i < BRIAR_GATE ? frostVisit(g, i) : briarVisit(g, i);
+        line = i < BRIAR_GATE  ? frostVisit(g, i)
+               : i < WILD_GATE ? briarVisit(g, i)
+                               : i < THORN_DOOR ? wildVisit(g, i)
+                               : courtVisit(g, i);
         if (!line)
             return;
     }

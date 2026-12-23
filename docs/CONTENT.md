@@ -296,6 +296,17 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Print plates and field plates are fixed numbers in the tests. Append and never renumber.
 * `briar` learns Frost, crosses both rows of stones and clears the wood. `frost_opens` starts from a finished 0.78 save. `feel` checks turns, targeting, early presses and broken guards.
 
+## Hunts and wardens
+
+* A quarry is something enchanted. Never an animal, never a person and never something that was only minding its business. If it could be a pet, it can't be a quarry.
+* Put three signs before every quarry. Each should teach one thing about the fight, so a child who read them already knows the answer.
+* A quarry does one odd thing on a count. Three runs and a rest. Two puffs. A whistle for friends.
+* A keepsake makes one thing a little easier. It never opens a road that a peaceful traveler would want.
+* A rival is good company. Thistle brags, loses well and goes home when their legs say no. They never mock the player.
+* The way out of a dangerous place gets as much care as the way in. Say that going home is allowed, and mean it.
+* A big fight may end in a conversation.
+* `thorncourt` covers both woods, all three hunts, the king and every rank. `wild_opens` starts from a finished 0.79 save.
+
 ## The title page
 
 Add a setting to the Settings page rather than the shelf. The safe answer always comes first and is selected when a question opens. An action that can lose a traveler has to be held. Any new line in the ledger goes at the end of `LEDGER_` in [profile.h](../src/game/profile.h). Decide what an older traveler should see there before adding it.

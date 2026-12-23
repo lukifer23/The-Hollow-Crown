@@ -217,6 +217,10 @@ const Task *visitGoal(const Save *p, int id) {
     }
     if (p->area == BRIAR)
         return roadTo(BRIAR, FIELD);
+    if (p->area == THORNWILD)
+        return roadTo(THORNWILD, FIELD);
+    if (p->area == THORN_COURT)
+        return roadTo(THORN_COURT, FIELD);
     // Out through the fort first, whoever it is and however they are found.
     if (p->area == MARCH && sites[id].area != MARCH)
         return roadTo(MARCH, FIELD);

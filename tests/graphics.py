@@ -673,14 +673,14 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1344*768*3
-sheet = Image.frombytes("RGB",(1344,768),printed)
+assert len(printed)==1848*576*3
+sheet = Image.frombytes("RGB",(1848,576),printed)
 def print_at(i):
-    x, y = i%8*168, i//8*192
+    x, y = i%11*168, i//11*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(29+col)
+    original = print_at(30+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -1510,6 +1510,33 @@ for name in ("rakeSwing","slowPuff","bigArms"):
     least(briar,name,(0,150,640,480),lambda r,g,b:r>140 and 60<g<190 and b<130 and r>g+25,900)
 least(briar,"briarMap",(30,40,300,440),lambda r,g,b:abs(r-52)<9 and abs(g-96)<9 and abs(b-74)<9,9000)
 print("PASS Frost, a red sign, a safe lamp, three warnings and a hedge in roses")
+
+def thorn_budget(frames):
+    rows = list(frames)
+    for area, enough in ((37,2000),(38,700)):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > enough, (area,len(inside))
+        assert all(int(r['tris']) < 40000 for r in inside)
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
+thorn = capture(("wildMap","thistle","rattleRun","twoPuffs","longRake","threeTicks","thornCourt","kingRuns","crownDown","roseArch"),
+                width=320, route="build/thorncourt.txt", index="build/thorncourt-points.txt", verify=True,
+                metrics=thorn_budget)
+least(thorn,"thistle",(200,40,380,290),lambda r,g,b:b>r+20 and b>g+50,2500)
+least(thorn,"thistle",(260,50,380,130),lambda r,g,b:r>170 and g>130 and b<140,800)
+least(thorn,"rattleRun",(80,90,240,300),lambda r,g,b:r>g+18 and r>b+25 and r<150,7000)
+least(thorn,"twoPuffs",(210,120,400,220),lambda r,g,b:b>r+40 and b>100,4500)
+for name in ("rattleRun","twoPuffs","longRake","kingRuns"):
+    least(thorn,name,(0,150,640,480),lambda r,g,b:r>140 and 60<g<190 and b<130 and r>g+25,1100)
+least(thorn,"thornCourt",(30,300,520,330),lambda r,g,b:r>150 and g>110 and b<100,120)
+least(thorn,"crownDown",(280,60,360,120),amber,150)
+least(thorn,"crownDown",(270,120,350,290),lambda r,g,b:r>g+25 and b>g+20,4000)
+least(thorn,"roseArch",(90,40,500,290),leaves,22000)
+least(thorn,"roseArch",(90,40,500,290),lambda r,g,b:r>150 and r>g+30 and r>b+20,3500)
+least(thorn,"threeTicks",(0,80,220,190),lambda r,g,b:b>140 and b>r+30,300)
+least(thorn,"threeTicks",(100,140,160,180),lambda r,g,b:r<60 and g<60 and b<70,550)
+# The plan stops before the words begin.
+assert pixels_in(thorn["wildMap"],(343,95,360,280),lambda r,g,b:abs(r-0x73)<9 and abs(g-0x83)<9 and abs(b-0x94)<9)==0
+print("PASS a rival, three hunts, four warnings, a tired king and his roses")
 
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,

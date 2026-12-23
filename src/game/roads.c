@@ -88,8 +88,22 @@ const Task *roadTo(int from, int to) {
     static const Task out = {0, MARCH_OUT, "Back to Owlhold"};
     static const Task gate = {0, BRIAR_GATE, "The red sign in Blackroot"};
     static const Task leave = {0, BRIAR_OUT, "Back to Blackroot"};
-    if (from == BRIAR && to != BRIAR)
-        return &leave;
+    static const Task further = {0, WILD_GATE, "Past Old Hedge's roses"};
+    static const Task home = {0, WILD_OUT, "Back to Briar Edge"};
+    static const Task crown = {0, THORN_DOOR, "The door with the crown"};
+    static const Task outside = {0, COURT_OUT, "Back to the Thornwild"};
+    if (from == THORN_COURT && to != THORN_COURT)
+        return &outside;
+    if (from == THORNWILD && to == THORN_COURT)
+        return &crown;
+    if (to == THORN_COURT && from != THORN_COURT)
+        to = THORNWILD;
+    if (from == THORNWILD && to != THORNWILD)
+        return &home;
+    if (from == BRIAR && to == THORNWILD)
+        return &further;
+    if (to == THORNWILD && from != THORNWILD)
+        to = BRIAR;
     if (from == MARCH && to != MARCH)
         return &out;
     if (to == BRIAR && from != BRIAR) {
@@ -102,6 +116,8 @@ const Task *roadTo(int from, int to) {
             return &fort;
         to = BELLBOUGH;
     }
+    if (from == BRIAR && to != BRIAR)
+        return &leave;
     static const Task explore = {0, -1, "Explore the valley"};
     const Gate *g = first[from][to];
     return g ? &directions[g->site] : &explore;

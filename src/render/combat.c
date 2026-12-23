@@ -19,7 +19,7 @@ static void dangerArc(int area, const Enemy *e, float radius, float span, Color 
         }
     }
 }
-static void warning(int area, const Enemy *e, int kind) {
+static void warning(int area, const Enemy *e, int kind, int mode) {
     if (e->wave)
         dangerArc(area, e, (26 - e->wave) * ringReach(kind) / 26 + .13f, PI, 0xffcc59, .118f);
     if (!e->wind)
@@ -45,6 +45,22 @@ static void warning(int area, const Enemy *e, int kind) {
                      addV(v, scaleV(side, .91f * s)), addV(u, scaleV(side, .91f * s)), c);
             if (i % 3 == 2) {
                 tri(addV(u, scaleV(side, .375f)), v, addV(u, scaleV(side, -.375f)), 0xffbd67);
+            }
+        }
+        return;
+    }
+    if (kind == BRIAR_KING && e->move == KING_TOSS) { // Stand in a gap.
+        for (int j = -1; j <= 1; j++) {
+            if (!mode && !j)
+                continue;
+            V start = at(area, e, e->aim, 0, .089f);
+            for (int i = 1; i <= 24; i++) {
+                V end = at(area, e, e->aim + (mode ? .3f : .25f) * j, 16.f * i / 24, .089f);
+                if (!missileLine(area, start.x, start.z, end.x, end.z))
+                    break;
+                if (i % 3)
+                    limb(start, end, .087f, .087f, 4, c);
+                start = end;
             }
         }
         return;
@@ -225,9 +241,9 @@ void foes(Game *g) {
         if (i == VESPER || def->area != a || e->under || (e->hp <= 0 && !e->fading) ||
             dist(g->p.x - e->x, g->p.z - e->z) > 32)
             continue;
-        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN || def->kind == OLD_HEDGE;
+        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN || def->kind == OLD_HEDGE || def->kind == STILTS || def->kind == BRIAR_KING;
         if (e->wind || e->wave)
-            warning(a, e, def->kind);
+            warning(a, e, def->kind, g->opt.mode);
         if (!inView(e->x, e->z, 2.44f))
             continue;
         float x = e->x, z = e->z;
@@ -449,9 +465,10 @@ void danger(const Game *g) {
         return;
     }
     const char *message = e->stun                                          ? "Stunned!"
-                          : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : "Jump the wave!"
+                          : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : "Jump the wave!"
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
+                          : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
                           : e->wind && e->move == CLOCK_VOLLEY             ? "Block or move!"
                           : e->wind
                               ? (def->kind == LANTERN_MOTH || def->kind == WISP ? "Move sideways!" : "Dodge or guard!")
@@ -499,7 +516,7 @@ void danger(const Game *g) {
             does = "A   Switch";
         if (does) {
             rect(211, top + 52, 218, 28, INK, 210);
-            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : g->mana < FROST_COST ? MUTED : 0xbdf3ff, "%s", does);
+            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
         }
     }
     if (f->impactTime && f->lastTarget == id) {

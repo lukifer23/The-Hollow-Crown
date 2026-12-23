@@ -346,6 +346,14 @@ static void more(void) {
 void journalChecks(void);
 void twoRivers(void);
 void reachChecks(void);
+void outlying0(void);
+void outlying1(void);
+void outlying2(void);
+void outlying3(void);
+void outlying4(void);
+void outlying5(void);
+void outlying6(void);
+void outlying7(void);
 // Each one starts from its own save, so they can also run side by side.
 static void (*const checks[])(void) = {
     journalChecks,
@@ -376,10 +384,25 @@ static void (*const checks[])(void) = {
     choirChecks,
     cryptChecks,
     briarChecks,
+    thornwildChecks,
     jobChecks,
     hushChecks,
-    friendsChecks};
+    friendsChecks,
+    outlying0,
+    outlying1,
+    outlying2,
+    outlying3,
+    outlying4,
+    outlying5,
+    outlying6,
+    outlying7,
+};
 enum { PARTS = 8 };
+static void runCheck(int n) {
+    assert(n >= 0 && n < (int)COUNT(checks));
+    checks[n]();
+    printf("PASS check %d of %d\n", n + 1, (int)COUNT(checks));
+}
 static void runPart(int part) {
     for (int i = part; i < COUNT(checks); i += PARTS)
         checks[i]();
@@ -532,6 +555,8 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strncmp(argv[2], "part", 4) && argv[2][4] >= '0' && argv[2][4] < '0' + PARTS)
         runPart(argv[2][4] - '0');
+    else if (!strncmp(argv[2], "check", 5))
+        runCheck(atoi(argv[2] + 5));
     else if (!strcmp(argv[2], "bounties"))
         bountiesWalk();
     else if (!strcmp(argv[2], "feel"))
@@ -548,6 +573,8 @@ int main(int argc, char **argv) {
         roadOpens();
     else if (!strcmp(argv[2], "frost_opens"))
         frostOpens();
+    else if (!strcmp(argv[2], "wild_opens"))
+        wildOpens();
     else if (!strcmp(argv[2], "choir_opens"))
         choirOpens();
     else if (!strcmp(argv[2], "keeper")) {
@@ -564,6 +591,19 @@ int main(int argc, char **argv) {
         marchWalk(true);
         frostWalk();
         briarWalk();
+    } else if (!strcmp(argv[2], "thornwild")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        frostWalk();
+        briarWalk();
+        thornwildWalk();
+    } else if (!strcmp(argv[2], "thorncourt")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        frostWalk();
+        briarWalk();
+        thornwildWalk();
+        thornCourtWalk();
     } else if (!strcmp(argv[2], "riverjobs")) {
         owlholdWalk(false);
         marchWalk(true);

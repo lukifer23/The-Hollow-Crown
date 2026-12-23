@@ -582,6 +582,8 @@ static void playTick(Game *g, Cmd c) {
     marchTick(g);
     cryptTick(g);
     briarTick(g);
+    wildTick(g);
+    courtTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

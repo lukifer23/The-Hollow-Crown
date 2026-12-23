@@ -5,7 +5,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 29, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3, ROAD_PAGES = 7 };
+enum { CONTACTS = 30, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3, ROAD_PAGES = 7 };
 // IDs also index the packed save records. Append new values. Never base
 // recovery on map position, site ordinals, or the current inventory.
 enum {
@@ -212,6 +212,8 @@ typedef struct {
     unsigned crypt; // The low crypt and everything beaten or found there. See crypt.h.
     unsigned frost; // The first school of magic. See frostwork.h.
     unsigned briar; // Briar Edge and everything beaten or found there. See briar.h.
+    unsigned wild; // The Thornwild and its hunts. See thornwild.h.
+    unsigned court; // The Briar King. See thorncourt.h.
     unsigned choir; // The Keeper Under the Water. See choir.h.
     uint16_t roadLife[ROAD_PAGES]; // First sightings along the wardens' road.
     int hushfins, eels, soup, storedHush, storedEels, storedSoup;

@@ -39,6 +39,10 @@ enum {
     LEAF_GLOAMCAP,
     LEAF_STRAW,
     LEAF_OLD_HEDGE,
+    LEAF_RATTLEBRIAR, // In the order of the hunts
+    LEAF_LAMPWICK,
+    LEAF_LONG_TOM,
+    LEAF_BRIAR_KING,
     PLATE_COUNT
 };
 enum {

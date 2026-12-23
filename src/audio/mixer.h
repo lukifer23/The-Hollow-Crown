@@ -28,6 +28,8 @@ enum {
     M_CHOIR,
     M_CRYPT,
     M_BRIAR,
+    M_THORNWILD,
+    M_COURT,
     THEMES
 };
 

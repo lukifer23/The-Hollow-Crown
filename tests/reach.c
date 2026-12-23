@@ -9,6 +9,8 @@
 enum { WIDTH = 256, POINTS = WIDTH * WIDTH };
 static uint8_t seen[POINTS];
 static int queue[POINTS];
+// Too far for a flood. Each eighth of these is walked by a check of its own.
+static int outlying[SITES], outlyingCount;
 static void floodLayout(int area, int startZ, int chair) {
     int centerZ = outside(area) ? 25 : 0;
     int head = 0, tail = 0;
@@ -54,6 +56,8 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.crypt = CRYPT_BITS;
     g.p.frost = FROST_BITS;
     g.p.briar = BRIAR_BITS;
+    g.p.wild = WILD_BITS;
+    g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
         g.p.march |= ENTERED_MARCH | ROW_SET;
@@ -104,7 +108,7 @@ static void floodLayout(int area, int startZ, int chair) {
                 // The second layout changes only the people beside the
                 // cart. The guide creates a fresh traveler of its own.
                 if (!chair)
-                    reachByGuide(i);
+                    outlying[outlyingCount++] = i;
                 continue;
             }
             fprintf(stderr, "No route to %s in area %d\n", sites[i].name, area);
@@ -148,6 +152,7 @@ static void roadsCheck(void) {
         }
 }
 void reachChecks(void) {
+    outlyingCount = 0;
     roadsCheck();
     flood(FIELD, -27);
     floodLayout(FIELD, -27, -1);
@@ -162,6 +167,10 @@ void reachChecks(void) {
     flood(MARCH, 16);
     flood(CHOIR, -14);
     flood(CRYPT, -18);
+    flood(OWLHOLD, -8);
+    flood(BRIAR, -18);
+    flood(THORNWILD, -23);
+    flood(THORN_COURT, -14);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);
@@ -242,3 +251,20 @@ void reachChecks(void) {
     assert(!occupied(&g,FIELD, g.p.x, g.p.z, .31f) && nearest(&g) == KEEPER && g.p.z < -2.6f);
     printf("PASS connected routes to %d interaction sites, collision and camera\n", SITES);
 }
+static void walkOutlying(int eighth) {
+    outlyingCount = 0;
+    floodLayout(FIELD, -27, 0);
+    assert(outlyingCount > 8);
+    int walked = 0;
+    for (int i = eighth; i < outlyingCount; i += 8, walked++)
+        reachByGuide(outlying[i]);
+    printf("PASS %d of %d outlying sites, by the needle\n", walked, outlyingCount);
+}
+void outlying0(void) { walkOutlying(0); }
+void outlying1(void) { walkOutlying(1); }
+void outlying2(void) { walkOutlying(2); }
+void outlying3(void) { walkOutlying(3); }
+void outlying4(void) { walkOutlying(4); }
+void outlying5(void) { walkOutlying(5); }
+void outlying6(void) { walkOutlying(6); }
+void outlying7(void) { walkOutlying(7); }

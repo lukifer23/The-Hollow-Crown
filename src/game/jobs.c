@@ -223,7 +223,29 @@ static const Job jobs[JOB_END] = {
                     {GO("Count hats from the bench"), GO("Count hats from the path"),
                      GO("Count hats from the pond")},
                     {"One hat. Maybe two.", "Three hats. One waved.", "Four, with the shy one."},
-                    {BRIAR, BRIAR, BRIAR}}};
+                    {BRIAR, BRIAR, BRIAR}},
+    [HICCUP_HONEY] = {GATHER, 9, "Honey for a hiccup", "Thistle",
+                      "Something in the mere hiccups all night. Honey's good for hiccups. Two combs, please. I'll "
+                      "leave them near it. Not VERY near it.",
+                      "It worked! For nearly a minute. That's a record.", COMB, 2,
+                      .step = {GO("Gather 2 honeycombs")}},
+    [CAMP_BLANKET] = {DELIVER, 14, "A blanket for a deputy", "Brock",
+                      "Thistle has gone camping with one sock and a net. There's a blanket by the stove. Don't say "
+                      "it's from me. Say it fell off a cart.",
+                      "'It fell off a cart.' Good. Did they believe you? No, I wouldn't either.", 0, 2,
+                      {{-7.4f, -1.6f}, {3.6f, -22}},
+                      {GO("Pick up the blanket by the stove"), GO("Take the blanket to Thistle")},
+                      {"Blanket packed   /   Thornwild", "It fell off a cart"},
+                      {OWLHOLD, THORNWILD}},
+    [FAR_LIGHTS] = {LOOKOUT, 12, "Lights past the line", "Dot",
+                    "I need to know which lights in the Thornwild are lamps and which are only fireflies. Count from "
+                    "the camp. The camp is as far as you go.",
+                    "Two lamps, one mushroom and the rest are bugs. Perfect. That's going in the log.", 0, 3,
+                    {{-10.6f, -21.4f}, {0, -21.8f}, {11.8f, -21.4f}},
+                    {GO("Look for lights from the tent"), GO("Look for lights from the gate"),
+                     GO("Look for lights from the east")},
+                    {"Those are fireflies.", "Two lamps. Both ours.", "One of them hiccuped."},
+                    {THORNWILD, THORNWILD, THORNWILD}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -244,7 +266,7 @@ _Static_assert(COUNT(gooseLanes) == GOOSE_PROFESSOR - GOOSE_BISCUIT + 2, "One la
 _Static_assert(COUNT(roadLanes) == ROAD_POOL && BUTTON_HOME == KEVIN_HOME + 1, "One lane each");
 _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_POOL &&
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
-                   HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && JOB_END == HEDGE_FLOWERS + ESCORT,
+                   HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT && JOB_END == HICCUP_HONEY + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -309,6 +331,10 @@ bool jobOpen(const Save *p, int id) {
     case LAMP_OIL:
     case COUNT_HATS:
         return p->briar & ENTERED_BRIAR;
+    case HICCUP_HONEY:
+    case CAMP_BLANKET:
+    case FAR_LIGHTS:
+        return p->wild & ENTERED_WILD;
     default:
         return true;
     }
@@ -316,7 +342,7 @@ bool jobOpen(const Save *p, int id) {
 bool eastward(const Save *p) {
     return (p->hold & OWL_BADGE) &&
            (p->area == BELLBOUGH || p->area == OWLHOLD || p->area == MARCH || p->area == CHOIR ||
-            p->area == CRYPT || p->area == BRIAR);
+            p->area == CRYPT || p->area == BRIAR || p->area == THORNWILD || p->area == THORN_COURT);
 }
 int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
@@ -327,6 +353,8 @@ static int offerAfter(const Save *p, int slot, int turns) {
     // One more for anyone who has already been to the lamp post on their own.
     if (slot < ESCORT && jobOpen(p, HEDGE_FLOWERS + slot) && (p->sunrises + turns) % 4 == 3)
         return HEDGE_FLOWERS + slot;
+    if (slot < ESCORT && jobOpen(p, HICCUP_HONEY + slot) && (p->sunrises + turns) % 4 == 1)
+        return HICCUP_HONEY + slot;
     // Three to choose from once the River Warden sends work up as well.
     if (jobOpen(p, SNAIL_SUPPER + slot)) {
         int k = (p->sunrises + turns) % (ROAD_POOL + 1), far = LONG_NIGHT_TEA + slot * ROAD_POOL + k;

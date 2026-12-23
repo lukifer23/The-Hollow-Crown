@@ -94,7 +94,7 @@ build/geography.inc: tools/region.py tools/bellcut.py content/hearthvale.json
 	@mkdir -p build
 	python3 tools/region.py $@
 build/native/src/game/region.o build/san/src/game/region.o build/cross/src/game/region.o: build/geography.inc build/signs.inc
-build/footpaths: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/westroad.c src/game/layout.c src/game/country.c src/game/cryptplan.c src/game/briarplan.c src/game/roads.c tools/footpaths.c tools/passes.c)
+build/footpaths: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/westroad.c src/game/layout.c src/game/country.c src/game/cryptplan.c src/game/briarplan.c src/game/wildplan.c src/game/roads.c tools/footpaths.c tools/passes.c)
 	$(CC) $(OPT) $^ -lm -o $@
 # Two local invocations can reach the same survey concurrently. Give
 # each generator a private temporary and publish only a complete result.
@@ -105,7 +105,7 @@ endef
 build/footpaths.inc: build/footpaths
 	$(call update_if_changed,$<)
 build/native/src/game/directions.o build/cross/src/game/directions.o build/san/src/game/directions.o: build/footpaths.inc
-build/survey: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/westroad.c src/game/layout.c src/game/country.c src/game/cryptplan.c src/game/briarplan.c src/game/roads.c tools/survey.c)
+build/survey: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/westroad.c src/game/layout.c src/game/country.c src/game/cryptplan.c src/game/briarplan.c src/game/wildplan.c src/game/roads.c tools/survey.c)
 	$(CC) $(OPT) $^ -lm -o $@
 # Changes to a shared header can relink the survey tool without moving
 # any terrain. Keep paint and texture timestamps when its output agrees.

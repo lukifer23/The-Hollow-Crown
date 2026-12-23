@@ -367,6 +367,69 @@ Once he sits down, he stays down, and roses grow on him. Press **A** there for t
 
 **Work at the lamp post.** After your first visit, [the wardens' board](#leave-a-light-on) sometimes has starblooms to gather for the hedges, a can of oil to carry to the lamp and hats to count for Dot. All three can be finished from the safe side.
 
+## The Nightwardens
+
+**For anyone wearing the knitted owl who has settled [Old Hedge](#briar-edge). Optional, all of it.** Brock keeps a **hunt book** at Owlhold, by the big doors. Three things in the woods want settling, and **none of them is an animal**. Animals are never hunted here.
+
+| Rank | How |
+|---|---|
+| **Lamp Warden** | You have the owl. That's you already. |
+| **Road Warden** | One hunt written up |
+| **Thorn Warden** | All three |
+| **Warden Captain** | One more, and nobody can tell you how |
+
+Your rank is written next to the owl in the journal, and your keepsakes hang on the board above the book.
+
+### The Thornwild
+
+The way in is where Old Hedge sat down. There's a camp just inside with a kettle, and **nothing crosses the gold line**. If you fall, you wake up at the camp with everything still in your bag.
+
+| Thistle, nearly a warden | The camp and the wood |
+|---|---|
+| ![A child with straw-colored curls and a purple coat beside a yellow tent](shots/nightwardens/thistle.jpg) | ![A map with a rust-colored corner, a blue mere and a straw field](shots/nightwardens/wildMap.png) |
+
+**Thistle** got here on Tuesday and has a plan with a net. Press **R1** to ask about it.
+
+**How to hunt.** Read the hunt book. Then find **three signs** for the thing you're after, in order. The arrow helps. Nothing is at home until you've read all three, so you always know what's coming.
+
+| Who | Where | What to do |
+|---|---|---|
+| **Rattlebriar** | West, in the rust | It runs **three times**, then rests. Put a big stone between you. |
+| **Lampwick** | East, in the old mere | It has hiccups. **Jump, land, jump again.** |
+| **Long Tom** | North, in the straw | Settle his two friends, then get in close where the rake can't reach. |
+
+| Two puffs, not one | Long Tom's rake |
+|---|---|
+| ![A huge blue mushroom with a lamp inside and a ring spreading from it](shots/nightwardens/twoPuffs.jpg) | ![A scarecrow on stilts swings a rake over an orange fan](shots/nightwardens/longRake.jpg) |
+
+Write each one up in the hunt book for coins and a keepsake that helps. The **boot rattle** makes dodging cheaper, the **cold wick** makes Frost cheaper and **Tom's trick** makes heavy blows heavier.
+
+![A trophy board with a tall hat, a wick and some spoons](shots/nightwardens/trophies.jpg)
+
+**Work at the camp.** After your first visit [the wardens' board](#leave-a-light-on) sometimes wants honey for a hiccup, a blanket for Thistle or a count of the lights. All three can be done without crossing the line.
+
+<details>
+<summary>The door with the crown on it</summary>
+
+It opens for a **Thorn Warden**, at the north end of the wood. Inside there's a lamp, a flask and a note that says going home is allowed. It is.
+
+![A tall king made of briars in a purple robe, with rings on the floor around him](shots/nightwardens/kingRuns.jpg)
+
+**The Briar King** is held up by three old cords. Hit one until it snaps and he **wobbles**. That's your moment. He can't be beaten while a cord is still up. **Jump** the wave. When thorns fly, stand in a **gap**. If you're tired, the lamp behind the gold line is always safe.
+
+When he puts his crown down, stop. Walk up to the throne and press **A**.
+
+<details>
+<summary>What happens then</summary>
+
+He was told to guard until somebody sent word. Nobody ever did, so you do. He laughs until he flowers. You get the **rose crown**. A perfect guard now heals you a little. Tell Brock.
+
+![An arch of roses with a sleepy Z drifting out of it](shots/nightwardens/roseArch.jpg)
+
+</details>
+
+</details>
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.
@@ -1152,7 +1215,7 @@ On a keyboard, **F / R** change sections. **C** reads the other side. **Left Shi
 * **Curtsey birds** on the quays of the March.
 * **Hushfins** in the water by the cup house. They hide while the bell rings. Give them a moment.
 
-**Under the March.** Look at a **wick snail** on its column and a **pane fish** in the channels of [the choir](#the-keeper-under-the-water) the same way. The **River Warden** gets a page when you meet. Three more pages belong to [the Low Crypt](#the-low-crypt). Each opens when you see its owner and finishes when you win. Four more belong to [Briar Edge](#briar-edge) and work the same way. You never need them for a story.
+**Under the March.** Look at a **wick snail** on its column and a **pane fish** in the channels of [the choir](#the-keeper-under-the-water) the same way. The **River Warden** gets a page when you meet. Three more pages belong to [the Low Crypt](#the-low-crypt). Each opens when you see its owner and finishes when you win. Four more belong to [Briar Edge](#briar-edge) and another four to [the Nightwardens](#the-nightwardens), and work the same way. You never need them for a story.
 
 **Take the trail.** On the first four pages, A tracks Ivi’s request until you earn Quiet Step. After that it sets a temporary direction for the animal. You can already use A for a hillside animal. Press A on that page again to end the trail. **X** copies the calls of the last four if you’ve drawn them. In Hearthvale, **Y** on those drawings points to Ivi for [Tor's window](#tors-window).
 

@@ -207,6 +207,14 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {BRIAR, HOLLOW_STUMP, -16.4f, 4.6f, .9f, 0, 1.2f},
                                    {BRIAR, LOST_CART, 16.2f, 4.4f, .9f, 1.3f, 1.6f},
                                    {BRIAR, HEDGE_BED, 0, 22.6f, 1.5f, .6f, 1.6f},
+                                   {BRIAR, WILD_GATE, 9.6f, 23.6f, 1.85f, .4f, 3.4f},
+                                   {OWLHOLD, HUNT_BOOK, -4.3f, -11.6f, .5f, .4f, 1.1f},
+                                   {THORNWILD, CAMP_KETTLE, -8.6f, -24.4f, .6f, 0, 1.1f},
+                                   {THORNWILD, THORN_DOOR, 0, 27.2f, 1.9f, .4f, 3.4f},
+                                   {THORN_COURT, KEEP_ORDER, -6, -16.9f, 1, .4f, 2},
+                                   {THORN_COURT, COURT_LAMP, 6, -16.6f, .35f, .35f, 1.9f},
+                                   {THORNWILD, THISTLE, 6.6f, -23.6f, .42f, 0, 1.6f},
+                                   {THORNWILD, OLD_SLED, 22.8f, 9.6f, .9f, .6f, .9f},
                                    {BELLBOUGH, FROST_TUB, -11.6f, -9.4f, .62f, 0, .8f},
                                    {BLACKROOT, BRIAR_GATE, -28.6f, 36.4f, .5f, 1.85f, 3.4f},
                                    {HOURWELL, -1, 0, .5f, 2.2f, 2.2f, 1.1f},
@@ -331,6 +339,10 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == CHOIR && height < .1f && fabsf(x) > 1.85f && choirGap(z, r) >= 0)
             return true;
         if (area == BRIAR && briarSolid(x, z, r, height))
+            return true;
+        if (area == THORN_COURT && courtSolid(x, z, r, height))
+            return true;
+        if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;
         if (area == CRYPT && height < 4.4f && cryptSolid(x, z, r))
             return true;

@@ -128,17 +128,17 @@ static Cmd duel(int n, bool frost) {
     float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z), face = atan2f(x, z);
     Point to = {e->x, e->z};
     bool chase = true, guard = false;
-    for (int k = BRIAR_FOES; k < BRIAR_END; k++) {
+    for (int k = BRIAR_FOES; k < COURT_END; k++) {
         const Enemy *f = g.enemy + k;
         if (!hostile(&g, k))
             continue;
         float fx = f->x - g.p.x, fz = f->z - g.p.z, fd = dist(fx, fz);
         int what = encounters[k].kind;
-        bool runs = f->drive || (f->wind && (what == HEDGEBACK || f->move == CLOCK_RUSH));
+        bool runs = f->drive || (f->wind && (what == HEDGEBACK || what == RATTLER || f->move == CLOCK_RUSH));
         if (runs && fd < 14) {
             float side = fx * cosf(f->aim) - fz * sinf(f->aim) > 0 ? -1 : 1;
             to = (Point){g.p.x + side * 3 * cosf(f->aim), g.p.z - side * 3 * sinf(f->aim)};
-            if (solid(BRIAR, to.x, to.z, .4f))
+            if (solid(g.p.area, to.x, to.z, .4f))
                 to = (Point){g.p.x - side * 3 * cosf(f->aim), g.p.z + side * 3 * sinf(f->aim)};
             chase = false;
             if (f->wind > 16) // Stand still until the very end.
@@ -146,7 +146,7 @@ static Cmd duel(int n, bool frost) {
             break;
         }
         if (f->pulse && f->wave && fabsf(ringAt(f, what) - fd) < 1.1f && ringAt(f, what) < fd + .2f)
-            c.hit |= A;
+            c.hit |= Y;
         else if (f->wind && !f->pulse && what == OLD_HEDGE && f->wind < 7 && fd < 5.2f) {
             c.x = sinf(atan2f(-fx, -fz) - g.p.yaw); // Too heavy for a shield. Roll away.
             c.z = cosf(atan2f(-fx, -fz) - g.p.yaw);
@@ -191,15 +191,15 @@ static Cmd duel(int n, bool frost) {
     if (gap < .3f || (chase && !wall && d < 1.6f))
         return c;
     Point from = {g.p.x, g.p.z}, next = to;
-    if (!walkableLine(BRIAR, from, to, .32f))
-        nextStep(BRIAR, from, to, .32f, &next);
+    if (!walkableLine(g.p.area, from, to, .32f))
+        nextStep(g.p.area, from, to, .32f, &next);
     float a = atan2f(next.x - from.x, next.z - from.z) - g.p.yaw;
     c.x = sinf(a);
     c.z = cosf(a);
     return c;
 }
 static void beat(int n, bool frost, const char *warning, const char *won) {
-    unsigned facts = g.p.briar;
+    unsigned facts = g.p.briar, wild = g.p.wild;
     int least = 100;
     for (int i = 0; i < 9000 && g.enemy[n].hp > 0; i++) {
         const Enemy *e = g.enemy + n;
@@ -215,15 +215,16 @@ static void beat(int n, bool frost, const char *warning, const char *won) {
             continue;
         }
         cmd(c);
-        if (g.p.z < BRIAR_LINE)
-            fprintf(stderr, "Beaten by the time foe %d had %d left\n", n - BRIAR_FOES, g.enemy[n].hp);
-        assert(g.page == PLAY && g.p.area == BRIAR && g.p.z > BRIAR_LINE);
+        if (!inDanger(&g.p) || g.page != PLAY)
+            fprintf(stderr, "Foe %d has %d left, at %.1f %.1f. Traveler %.1f %.1f page %d site %d least %d\n", n - BRIAR_FOES,
+                    g.enemy[n].hp, g.enemy[n].x, g.enemy[n].z, g.p.x, g.p.z, g.page, g.dialog, least);
+        assert(g.page == PLAY && inDanger(&g.p));
         if (g.p.hp < least)
             least = g.p.hp;
     }
     fprintf(stderr, "     foe %d, health never under %d, left with %d%s\n", n - BRIAR_FOES, least, g.p.hp,
             g.p.frost & FROST_CRACK ? ", cracked" : "");
-    assert(!warning && g.enemy[n].hp <= 0 && (g.p.briar & facts) == facts);
+    assert(!warning && g.enemy[n].hp <= 0 && (g.p.briar & facts) == facts && (g.p.wild & wild) == wild);
     pauseSteps(12);
     if (won)
         mark(won);
@@ -344,6 +345,486 @@ void briarWalk(void) {
     askReader("sat down", "brockRoses");
     shutTalk();
     puts("PASS a red sign, a safe lamp, a frog, four sorts of trouble and a hedge in roses");
+}
+
+static void hangUp(void) {
+    for (int i = 0; i < 6 && g.page == TALK; i++)
+        press(B);
+    assert(g.page == PLAY);
+}
+// Read three signs, wake whatever left them, settle it, and go back behind the line.
+static void settle(int hunt, const char *sight, const char *warning) {
+    int n = QUARRY_FOES + hunt;
+    assert(!hostile(&g, n));
+    for (int i = 0; i < SIGNS; i++) {
+        assert(goal(&g)->site != WILD_SIGN + hunt * SIGNS + i || signsRead(&g.p, hunt) == i);
+        for (int again = 0; again < 4; again++) { // Anybody in the way comes first.
+            journeyTo(WILD_SIGN + hunt * SIGNS + i);
+            for (int k = WILD_FOES; k < QUARRY_FOES; k++)
+                if (g.enemy[k].hp > 0 &&
+                    (g.enemy[k].memory || dist(g.enemy[k].x - g.p.x, g.enemy[k].z - g.p.z) < 9))
+                    beat(k, true, NULL, NULL);
+            if (!foesNear(&g, 9) && dist(g.p.x - sites[WILD_SIGN + hunt * SIGNS + i].x,
+                                         g.p.z - sites[WILD_SIGN + hunt * SIGNS + i].z) < 1)
+                break;
+        }
+        const Site *at = sites + WILD_SIGN + hunt * SIGNS + i;
+        look(at->x, at->z, .1f);
+        if (nearest(&g) != WILD_SIGN + hunt * SIGNS + i)
+            fprintf(stderr, "Sign %d.%d at %.1f %.1f finds %d, %d awake\n", hunt, i, g.p.x, g.p.z, nearest(&g),
+                    foesNear(&g, 9));
+        assert(nearest(&g) == WILD_SIGN + hunt * SIGNS + i);
+        press(A);
+        assert(g.page == TALK && signsRead(&g.p, hunt) == i + 1);
+        pauseSteps(30);
+        if (sight && i == 1)
+            mark(sight);
+        press(A);
+        assert(g.page == PLAY && valid(&g.p) && hostile(&g, n) == (i == SIGNS - 1));
+    }
+    beat(n, false, warning, NULL);
+    assert(g.p.wild & (BEAT_QUARRY << hunt));
+    if (g.page != PLAY)
+        press(B);
+}
+// They grumble back after a rest. Clear the way up the middle, or back down it.
+static void throughBriar(bool north) {
+    if (north) {
+        journeyTo(BRIAR_GATE);
+        use(BRIAR_GATE);
+        walkTo(0, -13.4f);
+        walkTo(0, -10.6f);
+    }
+    for (int n = BRIAR_FOES; n < OLD_HEDGE_FOE; n++)
+        if (encounters[n].kind == STRAW && hostile(&g, n))
+            beat(n, true, NULL, NULL);
+    toField();
+    if (north)
+        walkTo(0, 5), walkTo(0, 8.6f);
+    else
+        walkTo(0, -9.4f), walkTo(0, -14);
+}
+static void camp(void) {
+    walkTo(0, -16);
+    walkTo(0, -21);
+    journeyTo(CAMP_KETTLE);
+    readSite(CAMP_KETTLE, "PLEASE WASH UP", NULL);
+    walkTo(0, -21);
+    walkTo(0, -16);
+}
+void thornwildWalk(void) {
+    assert(!g.p.wild && wardenRank(&g.p) == LAMP_WARDEN);
+    journeyTo(HUNT_BOOK);
+    readSite(HUNT_BOOK, "READ THE SIGNS FIRST", "huntBook");
+    assert(g.p.wild == READ_HUNTS);
+    readSite(HUNT_BOOK, ".", NULL);
+    int gold = g.p.gold;
+    throughBriar(true);
+    journeyTo(WILD_GATE);
+    use(WILD_GATE);
+    assert(g.p.area == THORNWILD && (g.p.wild & ENTERED_WILD));
+    pauseSteps(20);
+    mark("wildCamp");
+    press(SELECT);
+    press(A);
+    mark("wildMap");
+    press(A);
+    shutTalk();
+    journeyTo(THISTLE);
+    greetReader(THISTLE, "thistle");
+    askReader("by yourself", "sandwich");
+    hangUp();
+    assert(g.p.wild & MET_THISTLE);
+    walkTo(3, -22);
+    walkTo(0, -21);
+    settle(RATTLEBRIAR, "spoonHedge", "rattleRun");
+    camp();
+    resumeTrip();
+    settle(LAMPWICK, "smallParade", "twoPuffs");
+    camp();
+    journeyTo(OLD_SLED);
+    readSite(OLD_SLED, "picnic", NULL);
+    assert(g.p.gold >= gold + 35);
+    camp();
+    settle(LONG_TOM, "setBack", "longRake");
+    camp();
+    resumeTrip();
+    journeyTo(WILD_OUT);
+    use(WILD_OUT);
+    assert(g.p.area == BRIAR && huntsPaid(&g.p) == 0);
+    walkTo(0, 8.6f);
+    walkTo(0, 5);
+    throughBriar(false);
+    journeyTo(HUNT_BOOK);
+    for (int i = 0; i < QUARRIES; i++) {
+        gold = g.p.gold;
+        readSite(HUNT_BOOK, i == 0 ? "tie it to your boot" : i == 1 ? "old wick" : "Tom's hat", NULL);
+        assert(huntsPaid(&g.p) == i + 1 && g.p.gold == gold + hunts[i].coins);
+        assert(wardenRank(&g.p) == (i < 2 ? ROAD_WARDEN : THORN_WARDEN));
+    }
+    readSite(HUNT_BOOK, "very small crown", "threeTicks");
+    resumeTrip();
+    assert(g.p.wild == WILD_BITS && valid(&g.p));
+    puts("PASS a hunt book, nine signs, three quarries, three keepsakes and a Thorn Warden");
+}
+
+void thornCourtWalk(void) {
+    journeyTo(HUNT_BOOK);
+    throughBriar(true);
+    journeyTo(WILD_GATE);
+    use(WILD_GATE);
+    assert(goal(&g)->site == THORN_DOOR && !g.p.court);
+    walkTo(0, -21);
+    for (int again = 0; again < 4 && nearest(&g) != THORN_DOOR; again++) {
+        journeyTo(THORN_DOOR);
+        for (int k = WILD_FOES; k < QUARRY_FOES; k++)
+            if (g.enemy[k].hp > 0 && g.enemy[k].memory)
+                beat(k, true, NULL, NULL);
+    }
+    use(THORN_DOOR);
+    assert(g.p.area == THORN_COURT && g.p.court == ENTERED_COURT);
+    journeyTo(KEEP_ORDER);
+    readSite(KEEP_ORDER, "UNTIL I SEND WORD", "keepOrder");
+    journeyTo(COURT_LAMP);
+    readSite(COURT_LAMP, "That's allowed", NULL);
+    walkTo(0, -13.6f);
+    look(0, 6, .1f);
+    mark("thornCourt");
+    walkTo(0, -8.4f);
+    assert(g.p.court & SAW_KING);
+    for (int i = 0; i < CORD_COUNT; i++) {
+        beat(CORD_FOES + i, false, NULL, i ? NULL : "firstCord");
+        assert(cordsLeft(&g) == 2 - i);
+        if (i == 1)
+            for (int k = COURT_GANG; k < COURT_END; k++)
+                beat(k, true, NULL, NULL);
+    }
+    beat(KING_FOE, false, "kingRuns", "crownDown");
+    assert((g.p.court & BEAT_KING) && goal(&g)->site == THORN_THRONE);
+    resumeTrip();
+    assert(!hostile(&g, KING_FOE) && !cordsLeft(&g));
+    journeyTo(THORN_THRONE);
+    readSite(THORN_THRONE, "Then you say it. 'Word.'", "sentWord");
+    readSite(THORN_THRONE, "snoring", "roseArch");
+    journeyTo(COURT_OUT);
+    use(COURT_OUT);
+    assert(g.p.area == THORNWILD);
+    for (int again = 0; again < 4 && nearest(&g) != WILD_OUT; again++) {
+        journeyTo(WILD_OUT);
+        for (int k = WILD_FOES; k < QUARRY_FOES; k++)
+            if (inDanger(&g.p) && g.enemy[k].hp > 0 && g.enemy[k].memory)
+                beat(k, true, NULL, NULL);
+    }
+    journeyTo(THISTLE);
+    greetReader(THISTLE, "netPlan");
+    askReader("note by the lamp", "rightSoup");
+    askReader("who won", "byMiles");
+    hangUp();
+    journeyTo(WILD_OUT);
+    use(WILD_OUT);
+    walkTo(0, 8.6f);
+    walkTo(0, 5);
+    throughBriar(false);
+    journeyTo(HUNT_BOOK);
+    readSite(HUNT_BOOK, "You just SAID it?", "captain");
+    assert(wardenRank(&g.p) == WARDEN_CAPTAIN && g.p.court == COURT_BITS);
+    resumeTrip();
+    puts("PASS an old order, three cords, a tired king, one word and a Warden Captain");
+}
+// A finished 0.79 traveler, straight out of that release, walks on from the hedge.
+void wildOpens(void) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY);
+    press(A);
+    Save old = g.p;
+    assert(!old.wild && !old.court && (old.briar & BEAT_OLD_HEDGE) && wardenRank(&old) == LAMP_WARDEN);
+    journeyTo(WILD_GATE);
+    use(WILD_GATE);
+    assert(g.p.area == THORNWILD);
+    pauseSteps(20);
+    journeyTo(THISTLE);
+    greetReader(THISTLE, NULL);
+    hangUp();
+    resumeTrip();
+    resumeTrip();
+    assert(g.p.wild == (ENTERED_WILD | MET_THISTLE) && !g.p.court && g.p.gold == old.gold && g.p.xp == old.xp &&
+           samePages(finishedStories(&g.p), finishedStories(&old)) && g.p.march == old.march &&
+           g.p.tracks == old.tracks && g.p.choir == old.choir && g.p.crypt == old.crypt &&
+           g.p.frost == old.frost && g.p.briar == old.briar && g.p.outfit == old.outfit &&
+           !memcmp(g.p.jobs, old.jobs, sizeof old.jobs));
+    puts("PASS a finished 0.79 traveler meets Thistle and keeps every earlier record");
+}
+static const Save byTheKettle = {.hp = 100, .area = THORNWILD, .z = -23, .knock = ENTERED_BOUGH | MET_JOSS,
+                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS,
+                                 .frost = FROST_KNOWN, .briar = BRIAR_BITS,
+                                 .wild = READ_HUNTS | ENTERED_WILD | 511 * WILD_SIGNS,
+                                 .flags = ARMED, .weapon = SWORD};
+static void wildRecords(void) {
+    int good = 0;
+    Save p = byTheKettle, disk;
+    p.area = OWLHOLD;
+    p.z = -6;
+    for (unsigned k = 0; k <= WILD_BITS; k++) {
+        p.wild = k;
+        bool ok = !(k & ~3u) || (k & ENTERED_WILD);
+        for (int i = 0; i < QUARRIES; i++) {
+            unsigned a = k >> (2 + 3 * i), saw = k >> (11 + i) & 1, beat = k >> (14 + i) & 1, paid = k >> (17 + i) & 1;
+            ok &= !(a & 2) || (a & 1);
+            ok &= !(a & 4) || (a & 2);
+            ok &= !(a & 7) || (k & READ_HUNTS);
+            ok &= !saw || (a & 4);
+            ok &= !beat || saw;
+            ok &= !paid || beat;
+        }
+        ok &= !(k & MET_THISTLE) || (k & ENTERED_WILD);
+        assert(validWild(&p) == ok);
+        if (!ok)
+            continue;
+        if (++good % 37)
+            continue;
+        assert(valid(&p) && writeSave(2, &p) && load(2, &disk) == 1 && disk.wild == k && disk.briar == BRIAR_BITS);
+        Save calm = p;
+        calm.wild = 0;
+        for (int q = 0; q < QUEST_COUNT; q++)
+            assert(completed(&calm, q) == completed(&p, q));
+        assert(wardenRank(&p) >= wardenRank(&calm));
+    }
+    p.wild = ENTERED_WILD;
+    p.briar = 0;
+    assert(!valid(&p)); // Nobody gets past Old Hedge without meeting him.
+    p.wild = READ_HUNTS;
+    assert(valid(&p));
+    p.hold = 0;
+    assert(!valid(&p) && !wardenRank(&p));
+    printf("PASS %d real histories of the Thornwild, and no quest asks for any\n", good);
+}
+static void quarries(void) {
+    static Game t;
+    // With something awake close by, A is for the fight and never for reading.
+    Save near = byTheKettle;
+    near.wild = READ_HUNTS | ENTERED_WILD;
+    near.x = sites[WILD_SIGN].x;
+    near.z = sites[WILD_SIGN].z + .8f;
+    resume(&t, near);
+    t.page = PLAY;
+    assert(nearest(&t) == WILD_SIGN);
+    t.enemy[WILD_FOES + 3].x = near.x + 2;
+    t.enemy[WILD_FOES + 3].z = near.z + 2;
+    t.enemy[WILD_FOES + 3].memory = 100;
+    assert(nearest(&t) != WILD_SIGN);
+    // Nothing is at home until all three of its own signs have been read.
+    for (int hunt = 0; hunt < QUARRIES; hunt++) {
+        Save p = byTheKettle;
+        p.wild = READ_HUNTS | ENTERED_WILD | (unsigned)(3 * WILD_SIGNS) << (3 * hunt);
+        resume(&t, p);
+        for (int k = 0; k < QUARRIES; k++)
+            assert(!hostile(&t, QUARRY_FOES + k));
+        t.page = PLAY;
+        wildVisit(&t, WILD_SIGN + 3 * hunt + 2);
+        for (int k = 0; k < QUARRIES; k++)
+            assert(hostile(&t, QUARRY_FOES + k) == (k == hunt));
+        wildVisit(&t, WILD_SIGN + 3 * hunt + 2); // Reading twice changes nothing.
+        assert(signsRead(&t.p, hunt) == 3 && valid(&t.p));
+    }
+    // Rattlebriar runs three times and then it has to think.
+    resume(&t, byTheKettle);
+    t.page = PLAY;
+    t.p.x = -18;
+    t.p.z = -4.6f;
+    t.p.hp = 100;
+    Enemy *e = t.enemy + QUARRY_FOES;
+    int runs = 0, was = 0;
+    e->memory = 160;
+    e->last = (Point){t.p.x, t.p.z};
+    for (int i = 0; i < 2600 && !(runs && e->wait > 20 && !e->stun && !e->drive); i++) {
+        t.tick++;
+        t.p.hp = 100;
+        t.invul = 9;
+        if (e->stun)
+            break;
+        advanceEnemy(&t, QUARRY_FOES);
+        runs += e->drive && !was;
+        was = e->drive;
+    }
+    assert(runs >= 1 && runs <= 3);
+    // Lampwick always hiccups twice. One jump is never enough.
+    resume(&t, byTheKettle);
+    t.page = PLAY;
+    e = t.enemy + QUARRY_FOES + LAMPWICK;
+    t.p.x = e->x - 3.4f;
+    t.p.z = e->z;
+    e->memory = 160;
+    e->last = (Point){t.p.x, t.p.z};
+    int puffs = 0;
+    was = 0;
+    for (int i = 0; i < 260 && !e->under; i++) {
+        t.tick++;
+        t.invul = 9;
+        advanceEnemy(&t, QUARRY_FOES + LAMPWICK);
+        puffs += e->wave > was;
+        was = e->wave;
+    }
+    assert(puffs == 2);
+    // Long Tom whistles once, and his friends go home when he does.
+    resume(&t, byTheKettle);
+    t.page = PLAY;
+    t.p.z = 14;
+    e = t.enemy + QUARRY_FOES + LONG_TOM;
+    wildTick(&t);
+    assert(!hostile(&t, TOM_GANG));
+    strike(&t, QUARRY_FOES + LONG_TOM, STAFF, 90);
+    wildTick(&t);
+    assert(hostile(&t, TOM_GANG) && hostile(&t, TOM_GANG + 1));
+    strike(&t, TOM_GANG, STAFF, 200);
+    wildTick(&t);
+    assert(!hostile(&t, TOM_GANG));
+    strike(&t, QUARRY_FOES + LONG_TOM, STAFF, 300);
+    assert(!hostile(&t, TOM_GANG + 1) && (t.p.wild & (BEAT_QUARRY << LONG_TOM)) && valid(&t.p));
+    resume(&t, t.p);
+    assert(!hostile(&t, QUARRY_FOES + LONG_TOM));
+    // The line works both ways here too, in every mode, and a fall costs nothing.
+    for (int mode = 0; mode < 3; mode++) {
+        resume(&t, byTheKettle);
+        t.page = PLAY;
+        t.opt.mode = mode;
+        t.p.z = WILD_LINE - 1;
+        for (int i = 0; i < 900; i++) {
+            t.tick++;
+            combat(&t, (Cmd){0});
+            for (int n = WILD_FOES; n < WILD_END; n++)
+                assert(!hostile(&t, n) || t.enemy[n].z > WILD_LINE);
+        }
+        assert(t.p.hp == 100);
+        int hp = t.enemy[QUARRY_FOES].hp;
+        strike(&t, QUARRY_FOES, MAUL, 50);
+        assert(t.enemy[QUARRY_FOES].hp == hp && !canChill(&t, QUARRY_FOES));
+    }
+    t.p.gold = 77;
+    t.p.z = 0;
+    t.p.hp = 0;
+    assert(!combat(&t, (Cmd){0}) && t.p.area == THORNWILD && t.p.z < WILD_LINE && t.p.hp == 100 && t.p.gold == 77);
+    // Keepsakes. Cheaper frost for the wick.
+    Save p = byTheKettle;
+    assert(frostCost(&p) == FROST_COST);
+    p.wild = WILD_BITS;
+    assert(frostCost(&p) == 9);
+    puts("PASS three quarries, three habits, a line that works both ways and a free second try");
+}
+static void court(void) {
+    static Game t;
+    Save p = byTheKettle, disk;
+    p.wild = WILD_BITS;
+    int good = 0;
+    for (unsigned k = 0; k <= COURT_BITS; k++) {
+        p.court = k;
+        bool ok = (!k || (k & ENTERED_COURT)) && (!(k & BEAT_KING) || (k & SAW_KING)) &&
+                  (!(k & SENT_WORD) || (k & BEAT_KING)) && (!(k & PAID_KING) || (k & SENT_WORD));
+        assert(validCourt(&p) == ok);
+        if (!ok)
+            continue;
+        good++;
+        assert(valid(&p) && writeSave(2, &p) && load(2, &disk) == 1 && disk.court == k && disk.wild == WILD_BITS);
+        assert(wardenRank(&p) == (k & PAID_KING ? WARDEN_CAPTAIN : THORN_WARDEN));
+    }
+    p.court = ENTERED_COURT;
+    p.wild &= ~(PAID_QUARRY << LONG_TOM);
+    assert(!valid(&p) && !courtOpen(&p, THORN_DOOR));
+    p.wild = WILD_BITS;
+    assert(courtOpen(&p, THORN_DOOR) && !courtOpen(&p, THORN_THRONE));
+
+    p.area = THORN_COURT;
+    p.z = -4;
+    resume(&t, p);
+    t.page = PLAY;
+    Enemy *king = t.enemy + KING_FOE;
+    assert(hostile(&t, KING_FOE) && cordsLeft(&t) == CORD_COUNT && !hostile(&t, COURT_GANG));
+    // While he's tied, blows hardly count, and none of them can be the last.
+    int hp = king->hp;
+    strike(&t, KING_FOE, MAUL, 50);
+    assert(king->hp == hp - 12); // Long Tom's trick makes it 60, and the cords leave a fifth.
+    for (int i = 0; i < 90; i++)
+        strike(&t, KING_FOE, MAUL, 200);
+    assert(king->hp == 1 && !(t.p.court & BEAT_KING));
+    king->hp = 300;
+    // A cord lets go of him, and nothing on the cord ever swings back.
+    for (int i = 0; i < CORD_COUNT; i++) {
+        Enemy *cord = t.enemy + CORD_FOES + i;
+        for (int k = 0; k < 300; k++) {
+            t.tick++;
+            advanceEnemy(&t, CORD_FOES + i);
+            assert(!cord->wind && !cord->wave && !cord->drive && cord->x == encounters[CORD_FOES + i].x);
+        }
+        king->stun = 0;
+        king->wind = 9;
+        strike(&t, CORD_FOES + i, SWORD, 99);
+        assert(cordsLeft(&t) == 2 - i && king->stun == TIRED && !king->wind);
+        assert(hostile(&t, COURT_GANG) == (i > 0));
+        hp = king->hp;
+        strike(&t, KING_FOE, SWORD, 20);
+        assert(king->hp <= hp - 20);
+    }
+    king->stun = 0;
+    strike(&t, KING_FOE, STAFF, 400);
+    assert((t.p.court & BEAT_KING) && !hostile(&t, COURT_GANG) && !hostile(&t, COURT_GANG + 1) && valid(&t.p));
+    resume(&t, t.p);
+    assert(!hostile(&t, KING_FOE) && !cordsLeft(&t));
+    // Tied, he stays near the middle. Behind the line nobody is reached, in any mode.
+    for (int mode = 0; mode < 3; mode++) {
+        resume(&t, p);
+        t.page = PLAY;
+        t.opt.mode = mode;
+        t.p.z = -8;
+        for (int i = 0; i < 1500; i++) {
+            t.tick++;
+            t.p.hp = 100;
+            combat(&t, (Cmd){0});
+            assert(dist(king->x, king->z - encounters[KING_FOE].z) < 6.5f);
+        }
+        resume(&t, p);
+        t.page = PLAY;
+        t.opt.mode = mode;
+        t.p.z = COURT_LINE - 2;
+        for (int i = 0; i < 900; i++) {
+            t.tick++;
+            combat(&t, (Cmd){0});
+        }
+        assert(t.p.hp == 100);
+        hp = king->hp;
+        strike(&t, KING_FOE, BOW, 60);
+        assert(king->hp == hp);
+    }
+    // Losing costs nothing, and the cords are tied again.
+    t.p.z = 0;
+    t.p.gold = 77;
+    t.enemy[CORD_FOES].hp = 0;
+    t.p.hp = 0;
+    assert(!combat(&t, (Cmd){0}) && t.p.area == THORN_COURT && t.p.z < COURT_LINE && t.p.hp == 100 &&
+           t.p.gold == 77 && cordsLeft(&t) == CORD_COUNT);
+    // The rose crown answers a perfect guard, and only a perfect one.
+    for (int crown = 0; crown < 2; crown++)
+        for (int perfect = 0; perfect < 2; perfect++) {
+            Save q = p;
+            q.court = crown ? COURT_BITS : ENTERED_COURT;
+            q.area = THORNWILD;
+            q.z = 0;
+            resume(&t, q);
+            t.page = PLAY;
+            t.p.hp = 50;
+            t.energy = 100;
+            t.shield = 1;
+            t.fight.parry = perfect;
+            t.invul = t.dodge = 0;
+            hurt(&t, WILD_FOES, false);
+            if (perfect ? t.p.hp != 50 + crown * ROSE_HEALTH : t.p.hp >= 50)
+                fprintf(stderr, "Crown %d perfect %d leaves %d\n", crown, perfect, t.p.hp);
+            assert(perfect ? t.p.hp == 50 + crown * ROSE_HEALTH : t.p.hp < 50);
+        }
+    printf("PASS %d real histories of the Thorn Court, three cords, a tired king and a rose crown\n", good);
+}
+void thornwildChecks(void) {
+    wildRecords();
+    quarries();
+    court();
 }
 
 static void records(void) {
