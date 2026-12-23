@@ -719,6 +719,29 @@ Tag `0x1f0001` holds thirty-one bits. They are the invitation, the round room, f
 
 `ENCOUNTERS` is 106.
 
+## Another dawn
+
+[again.c](../src/game/again.c) decides what a second journey keeps. [shelf.c](../src/game/shelf.c) asks the questions on the title page.
+
+`dawnAgain` takes a finished traveler and returns a new one. It starts from an empty `Save` and copies in only what is meant to come, so a field nobody thought about starts again. The first slot is read and never written. The new traveler goes to the ordinary creation page, and the ordinary first save puts them on the card. Before that, nothing has changed.
+
+| Key | Stored facts |
+|---|---|
+| `0x200001` | Seventeen bits. A second journey, which ending came last time, one of four keepsakes, how many journeys came before (up to 7), eight lights, the hill. |
+| `0x200002` | The trunk. Bits 1 to 15 are coats and 27 to 29 are cloak signs. Only allowed beside `0x200001`. |
+
+Any other bit protects the bank. The next free tags are `0x200003` and `0x210001`.
+
+**Which slot.** `emptySlot` prefers one with no erased traveler still waiting to come back, then the lowest number. With nowhere to go the page says so. The card is read again at the end of the hold, in case it changed.
+
+**Coats.** `canWear` accepts a coat from the trunk or from a finished quest. A quest still has to be done again for its story, but the coat is already there. `STORY_COAT` has no quest and comes from the hill.
+
+**The lights.** `againOpen` hides the nine sites from everybody on a first journey, so nothing can be targeted. `nearest`, the map and the drawing all ask it. The lantern stays while its words are on screen.
+
+**Drawing.** `drawModel` and `modelVertices` write vertices straight into the batch. The pictures are byte-identical and the desktop draw step fell from 0.344 to 0.311 ms. On the handheld it made no difference that could be measured.
+
+The 0.87 x86_64 build uses 1,140 bytes for a Save and 30,304 for a Game. A traveler on their first morning again takes 136 bytes on the card.
+
 ## The inn
 
 [lodge.c](../src/game/lodge.c) owns every rule about the inn. [cellarplan.c](../src/game/cellarplan.c) is the floor plan of the cellar, read by walking, enemy guidance, the map and the picture. [lodge.c in the renderer](../src/render/lodge.c) draws the house, the yard, both rooms, the pots and the ledger. Areas 39 and 40 load one static room each, on entry.

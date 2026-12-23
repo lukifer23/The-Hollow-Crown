@@ -675,6 +675,40 @@ def lamp(m, near):
               (.862, .242, .194), (.88, .25, .202), (.896, .246, .198))
 
 
+def tales(m, near):
+    # Somebody else's best coat, let down twice. Eight little lamps go up the
+    # back in two rows, and there's a page sticking out of the pocket.
+    cloak(m, .44, .34, lambda u: .028 * sin(u * pi * 4), "WOOL")
+    for i in range(8):
+        y, s = .62 + .15 * (i // 2), -1 if i % 2 else 1
+        z = -.432 + .0245 * (i // 2)
+        diamond(m, "CAPE", (s * (.15 - .012 * (i // 2)), y, z), .036, .05, "GILT", light=15)
+        diamond(m, "CAPE", (s * (.15 - .012 * (i // 2)), y + .058, z + .008), .026, .016, "LEATHER", light=9)
+    m.poly("CAPE", "LINING", (-.02, .5, -.448), (.02, .5, -.448), (.016, 1.2, -.33), (-.016, 1.2, -.33), light=12)
+    m.poly("RIBS", "FABRIC", (-.2, 1.29, .232), (.2, 1.29, .232), (.225, .9, .262), (-.225, .9, .262), light=12)
+    m.poly("WAIST", "FABRIC", (-.225, .9, .264), (.225, .9, .264), (.25, .54, .31), (-.25, .54, .31), light=11)
+    m.poly("WAIST", "LINING", (-.25, .59, .306), (.25, .59, .306), (.252, .54, .314), (-.252, .54, .314), light=13)
+    m.poly("WAIST", "GILT", (.1, .79, .285), (.18, .78, .282), (.19, .7, .294), (.11, .69, .297), light=15)
+    m.poly("WAIST", "WOOL", (.08, .74, .292), (.205, .74, .289), (.205, .63, .303), (.08, .63, .306), light=10)
+    for i in range(4):
+        diamond(m, "RIBS", (-.04, 1.2 - .08 * i, .254 + .009 * i), .018, .022, "GILT", light=14)
+    for s in (-1, 1):
+        k = "R" if s > 0 else "L"
+        m.poly("RIBS", "LINING", (s * .03, 1.36, .236), (s * .25, 1.34, .14), (s * .23, 1.02, .268), (s * .05, 1.08, .276), light=13)
+        m.profile("ARM_" + k, ["FABRIC", "FABRIC", "FABRIC"], 8 if near else 5,
+                  (1.05, .132, .13, s * .285), (1.1, .146, .142, s * .286),
+                  (1.222, .154, .148, s * .286), (1.302, .084, .097, s * .268), caps="t")
+        m.profile("ELBOW_" + k, ["LINING", "LINING", "FABRIC"], 7 if near else 4,
+                  (.7, .13, .13, s * .285, .067), (.76, .128, .128, s * .285, .061),
+                  (.82, .11, .111, s * .285, .054), (.93, .102, .104, s * .285, .021))
+        m.profile("SHIN_" + k, ["LEATHER", "LEATHER"], 7 if near else 4,
+                  (.2, .126, .136, s * .12), (.36, .132, .14, s * .12), (.4, .124, .13, s * .12))
+    m.profile("RIBS", ["WOOL", "LINING", "LINING"], 10 if near else 7,
+              (1.29, .28, .226), (1.34, .292, .24), (1.4, .24, .205), (1.44, .18, .165), caps="t")
+    m.profile("WAIST", ["GILT", "LEATHER"], 9 if near else 6,
+              (.862, .242, .194), (.88, .25, .202), (.896, .246, .198))
+
+
 def dawn(m, near):
     # A long traveling coat, dyed like the sky from the hem up. The badge on
     # the back is a round table with six little places.
@@ -711,7 +745,7 @@ def dawn(m, near):
 
 
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron,night,shore,lamp,dawn):
+    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron,night,shore,lamp,dawn,tales):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

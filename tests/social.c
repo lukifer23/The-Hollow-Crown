@@ -37,7 +37,7 @@ static void ask(int who, const char *wanted, const char *view, const char *reply
     press(R);
     assert(g.stories.mode == QUESTIONS);
     int count = questionCount(&g);
-    assert(count > 1 && count <= 4);
+    assert(count > 1 && count <= 4 + secondJourney());
     press(UP);
     press(DOWN);
     Question q = questionAt(&g, g.stories.topic);

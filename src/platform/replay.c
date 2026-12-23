@@ -44,7 +44,7 @@ bool readCommand(FILE *f, Cmd *out) {
 bool verifyRun(const Game *g, const char *name) {
     Save s = {0};
     const Save *p = &g->p;
-    if (g->page != PLAY || load(0, &s) != SLOT_READY || p->area != s.area || p->flags != s.flags ||
+    if (g->page != PLAY || load(g->slot, &s) != SLOT_READY || p->area != s.area || p->flags != s.flags ||
         s.gold != p->gold || s.xp != p->xp)
         return false;
     if (!strcmp(name, "story")) {
@@ -168,6 +168,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.deep == DEEP_BITS && completed(&s, Q_DEEP) && canWear(&s, NIGHTCOAT) && s.outfit == NIGHTCOAT &&
                stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_BIG_DIM) == FIELD_NOTE &&
                research(&s, LEAF_NEWT) == FIELD_NOTE && s.ember == p->ember && valid(p);
+    if (!strcmp(name, "anotherdawn")) // The end of one journey, and then the first morning of the next
+        return s.area == WINDMERE && !s.gold && !s.table && !s.city && s.again == p->again && s.trunk == p->trunk && canWear(&s, DAWN_COAT) &&
+               s.again == (SECOND_DAWN | LAST_SHARED | LITTLE_CHAIR << KEEPSAKE_SHIFT | 1 << JOURNEY_SHIFT | FOUND_LIGHT | FOUND_LIGHT << 1) && valid(p);
     if (!strcmp(name, "meeting")) // From nine sharp pencils to a rope with no bow in it
         return s.area == FIELD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.table == p->table &&
                s.table == (TABLE_BITS & ~RETURNED_HOURS) && completed(&s, Q_MEETING) && canWear(&s, DAWN_COAT) && s.outfit == DAWN_COAT &&

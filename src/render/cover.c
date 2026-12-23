@@ -178,6 +178,64 @@ static void emblem(void) {
     for (int side = -1; side <= 1; side += 2)
         rect(side < 0 ? 118 : 362, 143, 160, 2, GOLD, 210);
 }
+// What comes along, and what doesn't. Nothing here has happened yet.
+static void dawnPage(const Game *g) {
+    const Shelf *s = &g->shelf;
+    const Save *p = s->traveler + g->slot;
+    char name[NAME_LETTERS + 1], line[96];
+    travelerName(p, name);
+    const char *who = *name ? name : "Your traveler";
+    panel(14, 12, 400, 456);
+    label(-214, 20, 1, GOLD, "Another dawn");
+    rect(30, 56, 368, 1, GOLD, 110);
+    if (s->mode == SHELF_FULL) {
+        snprintf(line, sizeof line, "All three slots have somebody in them. %s would need an empty one.", who);
+        int y = paragraph(line, 34, 74, 360, CREAM);
+        y = paragraph("Nobody has to move. If you ever have a slot you don't want, you can erase it from the first page, and come back here.", 34, y + 14, 360, MUTED);
+        choice(34, y + 24, 360, true, "All right");
+        label(-214, 435, 0, CREAM, "A   Back          B   Back");
+        return;
+    }
+    if (s->mode == SHELF_SURE) {
+        snprintf(line, sizeof line, "%s stays in slot %d, with everything just as it is.", who, g->slot + 1);
+        int y = paragraph(line, 34, 74, 360, CREAM);
+        snprintf(line, sizeof line, "Another %s sets off from the first morning, in slot %d.", *name ? name : "traveler", s->into + 1);
+        y = paragraph(line, 34, y + 14, 360, CREAM);
+        if (s->lost[s->into])
+            y = paragraph("Somebody you erased is set aside there. They'll be let go for good.", 34, y + 14, 360, RUST);
+        else
+            y = paragraph("You can change how you look first.", 34, y + 14, 360, MUTED);
+        choice(34, 316, 360, !g->row, "Not yet");
+        choice(34, 358, 360, g->row, "Hold A to set off");
+        if (s->hold) {
+            rect(34, 384, 360, 4, 0x536075, 255);
+            rect(34, 384, 360 * s->hold / ERASE_TICKS, 4, GOLD, 255);
+        }
+        label(-214, 435, 0, CREAM, "Up / Down   Choose          B   Back");
+        return;
+    }
+    static const char *const fresh[] = {"Every story, from the first morning", "Friends. They haven't met you yet", "Your house, keys and coins", "Weapons, magic and treasure"};
+    int coats = coatsPacked(p), y = 66;
+    label(34, y, 0, TEAL, "Comes along");
+    snprintf(line, sizeof line, "%d %s, tricks and all", coats, coats == 1 ? "coat" : "coats");
+    const char *const along[] = {"Your name, face and colors", line, "One thing to keep"};
+    for (int i = 0; i < COUNT(along); i++) {
+        icon(36, y + 25 + 24 * i, 18, I_CHECK, TEAL);
+        label(62, y + 23 + 24 * i, 0, CREAM, "%s", along[i]);
+    }
+    y = 168;
+    label(34, y, 0, GOLD, "Starts again");
+    for (int i = 0; i < COUNT(fresh); i++) {
+        icon(36, y + 25 + 24 * i, 18, I_SUN, GOLD);
+        label(62, y + 23 + 24 * i, 0, CREAM, "%s", fresh[i]);
+    }
+    choice(34, 296, 360, !g->row, "");
+    label(-214, 299, 0, g->row ? CREAM : GOLD, "<   %s   >", souvenirName(s->souvenir));
+    label(-214, 328, 0, MUTED, "%s", souvenirWords(s->souvenir));
+    choice(34, 356, 360, g->row == 1, "Begin another dawn");
+    choice(34, 390, 360, g->row == 2, "Not now");
+    label(-214, 435, 0, CREAM, "Up / Down   Choose          B   Back");
+}
 void coverPanel(const Game *g) {
     const Shelf *s = &g->shelf;
     for (int i = 0; i < 17; i++)
@@ -185,7 +243,11 @@ void coverPanel(const Game *g) {
     for (int i = 0; i < 10; i++)
         rect(i * 38, 153, 38, 327, INK, 90 - i * 9);
     if (s->mode == SHELF_TRAVELS) {
-        travelsPanel(s->traveler + g->slot, 14, "B   Back");
+        travelsPanel(s->traveler + g->slot, 14, journeyDone(s->traveler + g->slot) ? "A   Another dawn       B   Back" : "B   Back");
+        return;
+    }
+    if (s->mode >= SHELF_DAWN) {
+        dawnPage(g);
         return;
     }
     logo();
@@ -218,7 +280,8 @@ void coverPanel(const Game *g) {
           s->mode == SHELF_ERASE  ? "Up / Down   Choose          B   Keep and go back"
           : s->mode               ? "Up / Down   Choose          B   Back"
           : g->row >= TRAVELERS   ? "Up / Down   Browse          A   Choose"
-          : state > 0             ? "A   Continue          Y   Travels          X   Erase"
+          : state > 0 && journeyDone(s->traveler + g->row) ? "A  Continue     Y  Travels, and another dawn     X  Erase"
+          : state > 0           ? "A   Continue          Y   Travels          X   Erase"
           : lost                  ? "Up / Down   Browse       A   Begin       X   Bring back"
                                   : "Up / Down   Browse          A   Begin");
 }

@@ -317,6 +317,141 @@ static void travels(void) {
     puts("PASS a name for an old friend and a new one, cancel, erase and twelve letters");
 }
 
+// Another dawn, from the title page. Whatever goes wrong on the way, the
+// traveler who finished is exactly who they were.
+static Save finisher(void) {
+    Save p = {.z = 20, .hp = 100, .gold = 321, .xp = 900, .flags = ARMED | BOSS | HATCH, .puzzle = 3, .weapon = SWORD,
+              .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS, .coast = COAST_BITS, .city = CITY_BITS,
+              .table = TABLE_BITS & ~SHARED_DAWN, .coat = 2, .hair = 1, .outfit = DAWN_COAT};
+    packName("Bram", p.name);
+    assert(valid(&p) && journeyDone(&p));
+    return p;
+}
+static void clearSlots(void) {
+    for (int i = 0; i < 12; i++) {
+        char file[32];
+        name(file, i);
+        assert(!unlink(file) || errno == ENOENT);
+    }
+}
+static void toSure(void) {
+    press(Y);
+    press(A);
+    assert(g.shelf.mode == SHELF_DAWN);
+    press(DOWN);
+    press(A);
+    assert(g.shelf.mode == SHELF_SURE && !g.row);
+    press(DOWN);
+}
+static void dawns(void) {
+    failAt = readOnly = 0;
+    clearSlots();
+    Save old = finisher(), other = {.z = -27, .hp = 100, .gold = 7}, now;
+    // Somebody who hasn't finished isn't asked.
+    assert(writeSave(0, &other));
+    init(&g);
+    press(Y);
+    assert(g.shelf.mode == SHELF_TRAVELS);
+    press(A);
+    assert(!g.shelf.mode && g.page == TITLE);
+    // Every slot taken. It says so, and does nothing.
+    assert(writeSave(1, &old) && writeSave(2, &other));
+    readCard(&before);
+    init(&g);
+    press(DOWN);
+    press(Y);
+    press(A);
+    assert(g.shelf.mode == SHELF_FULL && !roomForDawn(&g));
+    press(UP);
+    assert(g.shelf.mode == SHELF_FULL);
+    press(A);
+    assert(g.shelf.mode == SHELF_TRAVELS);
+    press(B);
+    assert(!g.shelf.mode && g.row == 1);
+    readCard(&after);
+    assert(!memcmp(&before, &after, sizeof before));
+    // An erased traveler can still come back, so their slot is the last choice.
+    assert(eraseSlot(0));
+    init(&g);
+    press(DOWN);
+    toSure();
+    assert(g.shelf.into == 0 && g.shelf.lost[0]);
+    press(B);
+    assert(g.shelf.mode == SHELF_DAWN);
+    press(B);
+    press(B);
+    assert(!g.shelf.mode && g.page == TITLE);
+    assert(eraseSlot(2) && forgetSlot(2));
+    init(&g);
+    press(DOWN);
+    toSure();
+    assert(g.shelf.into == 2);
+    // Let go early, wander off the row, and hold a button that was already down.
+    readCard(&before);
+    hold(A, ERASE_TICKS - 1);
+    step(&g, (Cmd){0});
+    hold(A, ERASE_TICKS / 2);
+    press(UP);
+    press(DOWN);
+    hold(A, ERASE_TICKS - 1);
+    step(&g, (Cmd){0});
+    assert(g.shelf.mode == SHELF_SURE);
+    press(UP);
+    press(A);
+    hold(DOWN, 1);
+    hold(A, ERASE_TICKS * 2); // This press opens the question. It can't answer it too.
+    assert(g.shelf.mode == SHELF_SURE && !g.shelf.hold);
+    // Changed their mind on the very last page.
+    press(DOWN);
+    hold(A, ERASE_TICKS);
+    assert(g.page == CREATE && g.slot == 2 && g.p.again && g.p.outfit == DAWN_COAT);
+    step(&g, (Cmd){0});
+    press(B);
+    assert(g.page == TITLE);
+    readCard(&after);
+    assert(!memcmp(&before, &after, sizeof before));
+    // The first save fails. Nobody is lost and nobody is half made.
+    init(&g);
+    press(DOWN);
+    toSure();
+    hold(A, ERASE_TICKS);
+    step(&g, (Cmd){0});
+    press(A);
+    calls = 0;
+    failAt = cut = 1;
+    flush();
+    assert(strstr(g.msg, "Save failed") && underway(&g) && !load(2, &now) && load(1, &now) > 0 && !memcmp(&now, &old, sizeof old));
+    failAt = cut = 0;
+    g.save = 1;
+    flush();
+    assert(load(2, &now) > 0 && now.again && !now.xp && !now.table && now.coat == 2);
+    readCard(&after);
+    for (int i = 0; i < 12; i++) // Only the empty slot has changed
+        assert(i / 4 == 2 || same(before.f + i, after.f + i));
+    assert(load(1, &now) > 0 && !memcmp(&now, &old, sizeof old) && lostTraveler(0, &now) && now.gold == 7);
+    // A plain new journey afterwards has nothing in its pockets.
+    assert(eraseSlot(2) && forgetSlot(2));
+    init(&g);
+    press(DOWN);
+    toSure();
+    hold(A, ERASE_TICKS);
+    step(&g, (Cmd){0});
+    press(B);
+    press(DOWN);
+    while (g.row != 2)
+        press(DOWN);
+    press(A);
+    assert(g.page == CREATE && !g.p.again && !g.p.trunk && !g.p.outfit && !g.p.name[0]);
+    // The finished traveler's file goes missing while the question is open.
+    init(&g);
+    press(DOWN);
+    toSure();
+    assert(eraseSlot(1));
+    hold(A, ERASE_TICKS);
+    assert(g.page == TITLE && !g.shelf.mode && !load(2, &now) && lostTraveler(1, &now) && !memcmp(&now, &old, sizeof old));
+    puts("PASS another dawn from a full shelf, a borrowed slot, slow thumbs, a failed save and a missing friend");
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2 && !chdir(argv[1]) && storage("."));
     world();
@@ -504,4 +639,5 @@ int main(int argc, char **argv) {
     assert(g.quit);
     puts("PASS title settings, a locked card, continuing and leaving");
     travels();
+    dawns();
 }

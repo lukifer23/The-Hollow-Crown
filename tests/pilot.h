@@ -68,6 +68,13 @@ void meetingWalk(bool share);
 void winterWalk(void);
 void tableOpens(void);
 void tableChecks(void);
+void dawnWalk(void);
+void dawnOpens(void);
+void dawnChecks(void);
+void bothJourneys(bool share);
+void beginJourney(void); // From the title page to the first morning
+bool secondJourney(void);
+void odysseyWalk(void);
 void cityWalk(void);
 void armoryWalk(void);
 void cityOpens(void);

@@ -351,6 +351,15 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Anything new and solid in the village must be clear of every resident's daily walk. The table on the green is over six meters from the nearest.
 * `meeting` plays the whole chapter, the bad winter and *The Shared Dawn*. `odyssey` ends with *The Returned Hours*. `table_opens` starts from a finished 0.85 save asleep on the quay.
 
+## Second journeys
+
+* **Say what comes along before anything happens.** The page lists both halves. If a new kind of reward is added, decide which half it is in and say so there.
+* A second journey is never better or cleverer than a first. It gives no head start in a fight, no money and no keys.
+* Nobody remembers. They nearly do. A line for a second journey is a joke or a kindness and never a hint about a puzzle, and it never says which ending was right.
+* The lights sit on ground everybody walks over in the ordinary story. None is past a red sign.
+* No arrow points at them. The travels page names the next place and the map marks the spot.
+* `anotherdawn` plays the title page and the first two lights. `bothjourneys` and `bothreturned` play the whole story twice, once after each ending. `dawn_opens` starts from a finished 0.86 save.
+
 ## Owning things
 
 * **Price from play.** Measure what each kind of road earns before choosing a number. A proud purchase should be about a dozen calm jobs away, and no fight may be needed for it. `check40` works the sum out from the jobs themselves and fails if it drifts.

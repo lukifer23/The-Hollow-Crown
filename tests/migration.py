@@ -536,7 +536,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
                       current[:92]+pack('<II',0xd0001,55), # next job after the meeting's three
-                      current[:92]+pack('<II',0x60021,255), # next piece after the coat hook
+                      current[:92]+pack('<II',0x60022,255), # next piece after the souvenir
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
@@ -570,7 +570,10 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x1e0002,1),
                       current[:92]+pack('<II',0x1f0001,1<<31), # one more at the table
                       current[:92]+pack('<II',0x1f0002,1),
-                      current[:92]+pack('<II',0x200001,1), # the next journey
+                      current[:92]+pack('<II',0x200001,1<<17), # further round than anybody's been
+                      current[:92]+pack('<II',0x200002,1<<16), # a coat nobody's sewn yet
+                      current[:92]+pack('<II',0x200003,1),
+                      current[:92]+pack('<II',0x210001,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),
                       current[:92]+pack('<II',0x110014,1),
@@ -1328,3 +1331,22 @@ with TemporaryDirectory() as directory:
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005,0x190001,0x1a0001,0x1b0001,0x1c0001,0x1d0001}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
     print(f"PASS 0.85 to a meeting about chairs, {len(seed)} to {len(data)} bytes")
+
+# A finished 0.86 journey. It stays exactly as it is, and another one begins next to it.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-086.hex").read_text())
+    assert signed(seed[:-4])==seed
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"dawn_opens")
+    assert [f.name for f in sorted(Path(directory).glob("dawn-0-*.save"))]==["dawn-0-0.save"]
+    assert (Path(directory)/"dawn-0-0.save").read_bytes()==seed
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    assert old[0x1f0001] and not {k for k in old if 0x1fffff < k}
+    banks=sorted(Path(directory).glob("dawn-1-*.save"))
+    assert banks
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0x200001]&1 and fields[0x200002] and not {k for k in fields if 0xfffff < k < 0x200000}
+    print(f"PASS 0.86 to another dawn, {len(seed)} bytes left alone and {len(data)} beside them")

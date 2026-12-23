@@ -70,8 +70,9 @@ void reachByGuide(int site) {
     bool lift = site == COURT_LIFT;
     bool trail = site >= HOOF_CHALK && site <= TOLL_STAIR;
     bool barge = site == BARGE_STAIR;
+    bool hill = site == HILL_SEAT; // No arrow goes there. Somebody has to put a flag on it.
     bool stand = site >= CART_HIGH && site <= CART_LOW;
-    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift || trail || barge) &&
+    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift || trail || barge || hill) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -87,7 +88,13 @@ void reachByGuide(int site) {
         if (lift)
             liftFixture(&p);
         resume(&walk,p);
-        if (trail) {
+        if (hill) {
+            walk.p.again = SECOND_DAWN | LAST_SHARED | 1 << JOURNEY_SHIFT | ALL_LIGHTS;
+            walk.p.flagsOnMap[0] = (MapFlag){.x = 39, .z = -57, .set = true};
+            walk.p.followFlag = 1;
+            walk.pin = PERSONAL;
+            assert(valid(&walk.p));
+        } else if (trail) {
             walk.p.amber = site == HOOF_CHALK    ? HUB_MARK
                            : site == FERRY_BOOTS ? SAW_CHALK
                                                  : BOOT_MARK;
@@ -156,6 +163,8 @@ void reachByGuide(int site) {
             for (int i = 0; i < 500 && walk.p.lamps == start; i++)
                 step(&walk, (Cmd){0});
             assert(walk.p.lamps == start + 1 && valid(&walk.p));
+        } else if (hill) { // The flag is the player's own. It stays where it was put.
+            assert(walk.page == TALK && walk.dialog == site && (walk.p.again & SAT_DOWN) && valid(&walk.p));
         } else
             assert(walk.page == TALK && walk.dialog == site && !walk.pin);
         count++;

@@ -760,6 +760,8 @@ enum {
     SLEDGE_CHEST,
     STOVE, // Four, and all of them cold
     SNOWDROP = STOVE + 4,
+    DAWN_LIGHT, // Eight, and only for somebody who has been before
+    HILL_SEAT = DAWN_LIGHT + 8,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -871,6 +873,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "deep.h"
 #include "coast.h"
 #include "city.h"
+#include "again.h"
 #include "table.h"
 #include "sluice.h"
 #include "winter.h"
@@ -934,7 +937,7 @@ typedef struct {
 // Leave time for looking around.
 #define WALKED_GUESS 2.f
 // The title page. One saved traveler per slot, or the one set aside there.
-enum { SHELF_SLOTS, SHELF_ERASE, SHELF_LOST, SHELF_TRAVELS, TRAVELERS = 3, SHELF_ROWS = 5, ERASE_TICKS = 120 };
+enum { SHELF_SLOTS, SHELF_ERASE, SHELF_LOST, SHELF_TRAVELS, SHELF_DAWN, SHELF_SURE, SHELF_FULL, TRAVELERS = 3, SHELF_ROWS = 5, ERASE_TICKS = 120 };
 typedef struct {
     Save traveler[TRAVELERS];
     int stories[TRAVELERS];
@@ -943,6 +946,7 @@ typedef struct {
     bool settings; // Options opened from here go back here.
     bool fresh;    // A new journey has yet to replace the one set aside.
     bool armed;    // The button was let go since this page opened.
+    int souvenir, into; // Another dawn: what comes along, and the empty slot it goes to.
 } Shelf;
 typedef struct {
     bool active;
@@ -1329,6 +1333,23 @@ int winterBlow(Game *g, int n, int amount);
 void winterWon(Game *g, int n);
 void winterMood(Game *g, int n, float d);
 void tableTick(Game *g);
+enum { DAWN_LOOK = 1500 }; // The sun is on the ridge
+const char *souvenirName(int id);
+const char *souvenirWords(int id);
+int souvenirOf(const Save *p);
+int journeysBefore(const Save *p);
+bool broughtCoat(const Save *p, int id);
+bool broughtSign(const Save *p, int sign);
+int coatsPacked(const Save *p);
+bool journeyDone(const Save *p); // Home from the last meeting
+Save dawnAgain(const Save *p, int souvenir);
+bool validAgain(const Save *p);
+int lightsFound(const Save *p);
+int nextLight(const Save *p); // -1 once they're all found, or on a first journey
+bool againOpen(const Save *p, int site);
+const char *againVisit(Game *g, int site);
+void lightLine(const Save *p, char *out, int size);
+bool roomForDawn(const Game *g);
 int signsRead(const Save *p, int hunt);
 bool validWild(const Save *p);
 int huntsPaid(const Save *p);
@@ -1611,9 +1632,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 49 };
+enum { STORY_PRINTS = 50 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

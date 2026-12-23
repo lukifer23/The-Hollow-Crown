@@ -62,6 +62,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.coast = COAST_BITS;
     g.p.city = CITY_BITS;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
+    g.p.again = SECOND_DAWN;
     g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)

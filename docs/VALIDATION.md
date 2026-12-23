@@ -2556,3 +2556,74 @@ One frame in play reached 50 ms, on the green, at 51.8 ms. The longest save was 
 The display check passed for 54 slips, ten print questions, 71 plates, 52 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 190 fields in 0.85 and 0.86, from either bank. The 0.85 game and a verified snapshot are kept under `.pre-086`. All 43 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for the seating, the three answers, whether both costs are understood before choosing, lighting a stove without being told and the four new tunes by ear.
+
+## 0.87 · Another Dawn
+
+[Another Dawn](TRAVELERS_GUIDE.md#another-dawn) adds an optional second journey from a finished traveler into an empty slot, with eight lights, a hill, a coat, a keepsake for the cottage, four short conversations and a page in Story so far. There is no new story, enemy or region.
+
+* All 85 routes, two whole double journeys and 47 groups of unit checks passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU. Save migration passed on Linux and under QEMU, with the sound check. The picture suite printed 96 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 87 replays cover 1,105,847 frames.
+* **All 84 routes that existed in 0.86 were recorded on both builds and are byte-identical**, and so is the opening `start` recording.
+* **The whole story was played twice in a row** with real button presses, once after *The Shared Dawn* and once after *The Returned Hours*. Each time the second journey chose the other ending, found all eight lights and sat on the hill. Each time the first slot was the same byte for byte at the end.
+* [A finished 0.86 traveler](../tests/fixtures/odyssey-086.hex), made by the released 0.86 code, set another one off. Their own 1,496 bytes were not touched. The new traveler takes 136.
+* 262,144 combinations of the new record were compared with an independent rule. A future bit, a trunk without a second journey and a coat that doesn't exist all protect the bank.
+* The title page was tried with an unfinished traveler, with every slot full, with only an erased traveler's slot free, with quick taps, a hold that stopped one tick short, a button already held down, a step back from every page, a first save that failed and a finished traveler who vanished while the question was open.
+* Each of the nine sites was reached on foot from the nearest road. The hill was reached from Brindlewick at 24 times of day.
+* Tests and pictures found faults before release. The lanterns were 18 centimeters across and hidden by grass and hair. The page about the road sat last in Story so far and pushed the newest story out of its usual place. Four lines were too wide for their panels. The list of what starts again did not mention weapons and magic. All are fixed.
+* Visibility matched full geometry in all 36 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`anotherdawn`](../benchmarks/desktop/0.87-anotherdawn-480.csv.gz) had a 0.24 ms median. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.86 median ms | 0.87 median ms | 0.86 p99 | 0.87 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.286 | 0.276 | 0.598 | 0.579 |
+| Village | 0.344 | 0.331 | 0.548 | 0.531 |
+
+* The package is 27492653 bytes, SHA-256 `e3389207a00f3e68b47057b09898520c3106f9d467ffcdf4f5bb85b13e5edda2`, with 91 manifest entries. The ARM executable is `ad52773dd1860edac552de378b5b06429215c09fb1bd98d61084622e592b9da3`.
+
+### The village green
+
+The middle of Brindlewick runs below the 40 FPS goal on the handheld. It has for several releases, and 0.86 blamed the processor. **That was wrong.** Trial builds on the original Tekko, standing still on the green at 480 wide, showed where the time goes. Each number is one short run, and none of these builds was installed.
+
+| What the processor does each frame | ms |
+|---|---:|
+| Build the moving things | 5 |
+| Sky | 0.5 |
+| Submit the ground and houses | 1.9 |
+| Submit the people | 2.9 |
+| Menus and labels | 1.3 |
+
+| Frame time, waiting for the graphics chip | ms |
+|---|---:|
+| Everything | 43.8 |
+| At 320 wide | 37.6 |
+| Without the distant land | 37.7 |
+| Without the people | 36.1 |
+| Without the ground, trees and houses | 32.8 |
+| Without any of those three | 18.8 |
+
+The processor is done in about 12 ms. The graphics chip is not, and no single thing is to blame. Fewer pixels help only a little, so most of the cost is geometry.
+
+* Writing vertices in place saved processor time and left the green at 34.5 FPS, where it was 34.3 to 34.5. It is kept because it is simpler and helps the desktop.
+* Sharing repeated vertices gave 34.9. It was not worth the code and was removed.
+* Skipping triangles that face away gave 36.9 against 33.8, but parts of the world are wound the other way and disappeared. It was removed. It would work if every shape were wound the same way.
+
+It stays above the floor of 30 for heavy scenes. Getting past 40 needs less detail in the distance, consistent winding or both. That is the first item of the [whole-game review](ROADMAP.md#late-campaign-review--play-the-whole-journey).
+
+### Physical 0.87
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100%, 440 MiB available and 43.8 GiB free. All runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recording was not repeated after installation.
+
+A 1,057-frame recording starts at the title page with a finished traveler. It opens their travels, looks at what comes along, says no both ways, says yes, taps two hundred times without setting off, holds **A**, makes the traveler, reads the first light, asks Pip a question and walks to the second light in Windmere. The other six lights, the hill and the rest of both journeys were played on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Brindlewick | 491 | 19.32 | 36.35 | 37.22 | 37.80 | 36.94 |
+| Windmere | 135 | 19.07 | 36.34 | 37.20 | 37.29 | 37.21 |
+| Title page and menus | 411 | 19.07 | 36.34 | 37.16 | 42.90 | 37.26 |
+| Transitions | 19 | 22.08 | 36.27 | 36.27 | 36.27 | 37.12 |
+
+Standing on the hill with all eight lanterns for 207 frames gave 36.70 FPS. No frame in play reached 50 ms. The longest save was 2.7 ms. Peak RSS was 47,056 KiB.
+
+The display check passed for 54 slips, ten print questions, 71 plates, 53 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 191 fields in 0.86 and 0.87, from either bank. The 0.86 game and a verified snapshot are kept under `.pre-087`. All 44 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for finding *Another dawn* on the travels page, trusting that the first traveler is safe, spotting the lights at arm's length and finding the hill.

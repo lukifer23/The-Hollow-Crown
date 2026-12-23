@@ -648,6 +648,8 @@ void scene(Game *g) {
         townRope(g);
         greenTable(g);
     }
+    if (g->page >= PLAY)
+        dawnLights(g);
     if (g->page >= PLAY && g->fight.glow)
         glowRound(g);
     if (g->page >= PLAY && (a == BELLBOUGH || a == MARCH || a == BLACKROOT || signedDanger(a) || a == VAULT))

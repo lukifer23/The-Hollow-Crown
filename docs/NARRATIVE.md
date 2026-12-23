@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.86
+### Where the traveler can go in 0.87
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -342,6 +342,17 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **What stays open.** Who gave the order, and what is stuck in the sleeper's side. The Warden is the biggest person they know and can't reach it. That is a job for the smiths of Emberfall.
 * **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
+
+## Another Dawn
+
+Playable since 0.87. The same story from the first morning, for somebody who has heard the end.
+
+* **It is a retelling, not time travel.** Nobody was sent back and nothing was undone. The first world carries on in its own slot. Do not explain it further than that.
+* **Nobody remembers, and a few people nearly do.** Pip knew you'd say that. Marn put two cups out. Rime's back missed somebody's knees. Quill has written it down twice and always leaves the last page blank.
+* **Who left the lights.** The traveler did. Story so far admits it once all eight are found: "It was me. I left them for me."
+* **What they are for.** Each one says something kind the traveler learned there the first time. Together they are the thing worth keeping from a story you already know.
+* **The last light** says what was chosen before, that it was a good answer, and that there are two good answers.
+* **The bell rope** is tied again, with the same very neat bow. Still nobody says who. **Leave this open.**
 
 ## The Last Meeting
 

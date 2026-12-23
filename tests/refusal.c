@@ -246,7 +246,7 @@ void refusalWalk(bool returning) {
     assert(strstr(storyCard(&g.p, g.row).memory, "voice"));
     mark("guestPrint");
     if (returning) {
-        assert(recapCount(&g.p) == 15 && !g.p.skyworks);
+        assert(recapCount(&g.p) == 15 + secondJourney() && !g.p.skyworks);
         press(LEFT);
         assert(storyCard(&g.p, g.row).quest == Q_WINGS);
         mark("goldenPrint");

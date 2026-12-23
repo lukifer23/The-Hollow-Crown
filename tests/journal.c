@@ -209,6 +209,16 @@ void outfitChecks(void) {
         assert(outfitRow(o->id) == i);
         if (o->id == WAYFARER)
             continue;
+        // No quest goes to this one. Asking about it says so, and moves nothing.
+        if (o->id == STORY_COAT) {
+            resume(&t, base);
+            t.page = BOOK;
+            t.bookTab = OUTFITS;
+            t.row = i;
+            tap(&t, A);
+            assert(t.page == PLAY && t.p.tracked == base.tracked && !t.p.outfit && strstr(t.msg, "another dawn"));
+            continue;
+        }
         Save locked = base;
         locked.outfit = o->id;
         assert(!valid(&locked));
@@ -229,7 +239,7 @@ void outfitChecks(void) {
                !t.p.outfit && valid(&t.p) && journalRow(&t.p, t.p.tracked) >= 0);
         ++count;
     }
-    assert(count == noutfits - 1 && count == 14);
+    assert(count == noutfits - 2 && count == 14);
     // Check actual damage and parry opportunity before and after.
     resume(&t, base);
     t.invul = 0;

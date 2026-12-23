@@ -30,7 +30,8 @@ enum Furniture {
     GREEN_PANE = 25,
     LIT_WINDOW = 26,
     COAT_HOOK = 27,
-    FURNITURE_IDS = 28
+    SOUVENIR = 28,
+    FURNITURE_IDS = 29
 };
 enum {
     SILL_FIRST = 1,

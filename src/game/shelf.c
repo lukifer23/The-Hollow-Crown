@@ -94,9 +94,97 @@ static void question(Game *g, Cmd c) {
     }
     close(g);
 }
+// Another dawn only ever goes where nobody is. Somewhere nobody has been
+// lately comes first, so an erased traveler can still be brought back.
+static int emptySlot(const Game *g) {
+    int best = -1;
+    for (int i = TRAVELERS - 1; i >= 0; i--)
+        if (!g->slotState[i] && (best < 0 || !g->shelf.lost[i] || g->shelf.lost[best]))
+            best = i;
+    return best;
+}
+bool roomForDawn(const Game *g) {
+    return emptySlot(g) >= 0;
+}
+static void anotherDawn(Game *g, Cmd c) {
+    Shelf *s = &g->shelf;
+    int rows = s->mode == SHELF_FULL ? 1 : s->mode == SHELF_SURE ? 2 : 3;
+    int d = !!(c.hit & DOWN) - !!(c.hit & UP);
+    g->row = (g->row + d + rows) % rows;
+    if (!(c.held & A))
+        s->armed = true;
+    if ((c.hit & B) || s->mode == SHELF_FULL) {
+        if (!(c.hit & (A | B)))
+            return;
+        // One step back at a time.
+        s->mode = s->mode == SHELF_SURE ? SHELF_DAWN : SHELF_TRAVELS;
+        g->row = 0;
+        s->hold = 0;
+        g->sound = UI;
+        return;
+    }
+    if (s->mode == SHELF_DAWN) {
+        int lr = !!(c.hit & RIGHT) - !!(c.hit & LEFT);
+        if (!g->row && (lr || (c.hit & A))) {
+            s->souvenir = (s->souvenir + (lr ? lr : 1) + SOUVENIRS) % SOUVENIRS;
+            g->sound = UI;
+        } else if (c.hit & A) {
+            s->mode = g->row == 1 ? SHELF_SURE : SHELF_TRAVELS;
+            g->row = 0;
+            s->hold = 0;
+            s->armed = false;
+            g->sound = UI;
+        }
+        return;
+    }
+    if (!g->row) {
+        if ((c.hit & A) && s->armed) {
+            s->mode = SHELF_DAWN;
+            g->sound = UI;
+        }
+        return;
+    }
+    if (d || !s->armed || !(c.held & A)) {
+        s->hold = 0;
+        return;
+    }
+    if (++s->hold < ERASE_TICKS)
+        return;
+    // Look at the card again. It may have changed since the page opened.
+    Save old, there;
+    g->card = cardCheck();
+    if (g->card || load(g->slot, &old) <= 0 || !journeyDone(&old) || load(s->into, &there)) {
+        close(g);
+        note(g, "Nothing was changed. Try again.");
+        return;
+    }
+    // Nothing is written here. The first save is the one that every new
+    // journey makes, once the traveler has said they're ready.
+    g->slot = s->into;
+    s->mode = SHELF_SLOTS;
+    s->hold = 0;
+    resume(g, dawnAgain(&old, s->souvenir));
+    g->page = CREATE;
+    g->row = 0;
+    g->notice = 0;
+    g->sound = CHIME;
+}
 void shelfInput(Game *g, Cmd c) {
     Shelf *s = &g->shelf;
+    if (s->mode >= SHELF_DAWN) {
+        anotherDawn(g, c);
+        return;
+    }
     if (s->mode == SHELF_TRAVELS) {
+        if ((c.hit & A) && journeyDone(&s->traveler[g->slot])) {
+            s->into = emptySlot(g);
+            s->mode = s->into < 0 ? SHELF_FULL : SHELF_DAWN;
+            s->souvenir = 0;
+            s->armed = false;
+            g->row = 0;
+            g->sound = RUSTLE;
+            return;
+        }
         if (c.hit & (A | B | Y)) {
             s->mode = SHELF_SLOTS;
             g->row = g->slot;

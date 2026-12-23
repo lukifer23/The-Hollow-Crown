@@ -59,7 +59,11 @@ void travelsPanel(const Save *p, int x, const char *foot) {
         label(x + 48, y + 2, 0, CREAM, "%s", lines[i].text);
         label(x + W - 18 - textWidth(value[i], 0), y + 2, 0, TEAL, "%s", value[i]);
     }
-    if (guess)
+    if (p->again) {
+        char line[64];
+        lightLine(p, line, sizeof line);
+        label(-x - W / 2, 398, 0, TEAL, "%s", line);
+    } else if (guess)
         label(-x - W / 2, 398, 0, MUTED, "~ best guess before day %d", t[LEDGER_SINCE] - 1);
     rect(x + 16, 425, W - 32, 1, GOLD, 110);
     label(-x - W / 2, 435, 0, CREAM, "%s", foot);

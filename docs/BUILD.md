@@ -84,6 +84,7 @@ python3 tools/tour.py --route underdeep --out build/deep-tour knittedLid hushwat
 python3 tools/tour.py --route glasscoast --out build/coast-tour glassCoast marram uncleBoom patientGull tideTurning lowTide tideCaves doorRaft kingsRest observatory turnedMirror sixChairs lookSign lookLine tallMirror calmMirror
 python3 tools/tour.py --route kingsrest --out build/city-tour kingsRestQuay posy warmPipe cityClock palaceHall readForty theVoice bigRing sunComesIn emptyThrone stripeOfSun armorySign armoryLine emptyArmor offDuty
 python3 tools/tour.py --route meeting --out build/meeting-tour rimeOnTheQuay sedgeInTown yaraInTown everybodyFits hollowKing itsWarm sunStore daylightInTheSquare untiedRope finaleDawn chairsOutside badWinter snowdrops
+python3 tools/tour.py --route anotherdawn --out build/again-tour finishedTravels whatComesAlong setOff sameFace littleLight rememberThis lightsSoFar windmereLight
 # The 45-story route includes the five lines, stag, projector, a call to the March, the night road and the bell.
 python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySeven allThirtyEight allThirtyNine allForty insideTheRim orrinMark
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor

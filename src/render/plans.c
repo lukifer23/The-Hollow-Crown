@@ -977,6 +977,9 @@ void underMap(Game *g) {
     int x = mx(p->x), y = my(p->z);
     for (int i = 0; i < 16; i++)
         rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
+    for (int i = 0; i < LIGHTS; i++)
+        if (sites[DAWN_LIGHT + i].area == p->area && againOpen(p, DAWN_LIGHT + i))
+            source(DAWN_LIGHT + i, I_SUN, GOLD);
     rect(x - 6, y - 6, 13, 13, INK, 255);
     rect(x - 4, y - 4, 9, 9, 0xffffff, 255);
     int left = p->area == LEDGER || inSkyworks(p->area) ? 369 : 342;

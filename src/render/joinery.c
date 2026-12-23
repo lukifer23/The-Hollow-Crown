@@ -722,6 +722,39 @@ static void coatHook(float t) {
     limb((V){s, .3f, -.11f}, (V){2 * s, .06f, -.1f}, .12f, .16f, 7, 0x5a5f9c);
     limb((V){2 * s, .07f, -.1f}, (V){2 * s, .04f, -.1f}, .165f, .165f, 7, 0xffd98a);
 }
+// One thing you brought along. It has been here before, even if you haven't.
+static void souvenir(int id, float t) {
+    box3(0, 0, 0, .23f, .05f, .14f, 0x8a5a3a);
+    box3(0, .05f, 0, .2f, .02f, .12f, 0xd2a05c);
+    if (id == WOODEN_SPOON) {
+        limb((V){-.12f, .1f, 0}, (V){.06f, .46f, 0}, .022f, .028f, 6, 0xc98a52);
+        limb((V){.06f, .45f, 0}, (V){.11f, .56f, 0}, .05f, .085f, 8, 0xc98a52);
+        limb((V){.11f, .56f, 0}, (V){.14f, .62f, 0}, .085f, .03f, 8, 0xd9a468);
+    } else if (id == PAPER_BOAT) {
+        float r = .01f * sinf(t * 1.3f);
+        for (int s = -1; s <= 1; s += 2) {
+            quad((V){-.13f, .1f + r, .015f * s}, (V){.13f, .1f - r, .015f * s}, (V){.24f, .27f - r, .1f * s}, (V){-.24f, .27f + r, .1f * s}, s > 0 ? 0xf2e6cc : 0xffffff);
+            tri((V){-.11f, .2f, .02f * s}, (V){.11f, .2f, .02f * s}, (V){0, .47f, 0}, s > 0 ? 0xe2d4b4 : 0xf8f0dc);
+        }
+        box3(-.02f, .3f, -.014f, .04f, .006f, .003f, 0x5f8fae);
+        box3(.02f, .26f, -.018f, .05f, .006f, .003f, 0x5f8fae);
+    } else if (id == GLASS_BUTTON) {
+        limb((V){0, .3f, .02f}, (V){.01f, .3f, -.05f}, .19f, .165f, 11, 0x74d8a2);
+        limb((V){.01f, .3f, -.05f}, (V){.01f, .3f, -.06f}, .12f, .12f, 9, 0xa6f0c4);
+        for (int s = -1; s <= 1; s += 2)
+            limb((V){.045f * s, .3f + .02f * s, -.055f}, (V){.045f * s, .3f + .02f * s, -.07f}, .024f, .024f, 5, 0x2c4a5a);
+        limb((V){0, .07f, .06f}, (V){0, .2f, .04f}, .03f, .02f, 5, 0xd9a03f);
+    } else {
+        for (int s = -1; s <= 1; s += 2) {
+            box3(.09f * s, .07f, -.08f, .014f, .16f, .014f, 0xc98a52);
+            box3(.09f * s, .07f, .08f, .014f, .42f, .014f, 0xc98a52);
+        }
+        box3(0, .22f, 0, .115f, .025f, .1f, 0xd9a468);
+        box3(0, .245f, 0, .09f, .02f, .08f, 0xa6e6cc);
+        for (int i = 0; i < 2; i++)
+            box3(0, .34f + .08f * i, .08f, .09f, .035f, .01f, 0xd9a468);
+    }
+}
 // Blown by two people laughing. There's a bubble in it the shape of a bean.
 static void greenPane(float t) {
     box3(0, 0, .02f, .24f, .05f, .12f, 0xa98d74);
@@ -743,7 +776,7 @@ static void smallPiece(const Save *p, int id, float t) {
     if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
          id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
          id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT ||
-         id == CHOIR_GLASS || id == GREEN_PANE || id == LIT_WINDOW || id == COAT_HOOK) &&
+         id == CHOIR_GLASS || id == GREEN_PANE || id == LIT_WINDOW || id == COAT_HOOK || id == SOUVENIR) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -803,6 +836,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case COAT_HOOK:
         coatHook(t);
+        break;
+    case SOUVENIR:
+        souvenir(souvenirOf(p), t);
         break;
     case LIT_WINDOW:
         litWindow(t);

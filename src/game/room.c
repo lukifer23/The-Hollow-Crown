@@ -25,6 +25,8 @@ static const Furnishing catalogue[FURNITURE_IDS] = {
                     .source = "Put letter forty-two in somebody's hand."},
     [COAT_HOOK] = {.name = "Hook for a visitor's coat",
                    .source = "Come home from the last meeting."},
+    [SOUVENIR] = {.name = "Something from last time",
+                  .source = "Bring one thing along on another dawn."},
     [BARLEY_BOX] = {.name = "Barley music box",
                     .source = "Help Vico. Keep six notes across any rides."},
     [TOR_TREE] = {.name = "Tor's paper tree",
@@ -81,6 +83,8 @@ const char *pieceName(const Save *p, int id) {
         return p->breakfast == TABLE_DOOR ? "An open door" : "Talla's duck";
     if (id == LOFT_CUPS && p->teaSet)
         return p->teaSet == CUP_SUN ? "Morning cups" : "Star cups";
+    if (id == SOUVENIR && p->again)
+        return souvenirName(souvenirOf(p));
     return pieceInfo(id)->name;
 }
 const char *placeName(int spot) {
@@ -118,6 +122,8 @@ bool knownDesign(const Save *p, int id) {
         return p->city & TOLD_QUILL;
     case COAT_HOOK:
         return p->table & RANG_HOME;
+    case SOUVENIR:
+        return p->again;
     case OTTER_PRINT:
         return p->tracks & JUNIOR;
     case PENNY_LAMP:

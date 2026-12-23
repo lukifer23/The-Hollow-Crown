@@ -232,13 +232,13 @@ void fittingPanel(const Game *g) {
             icon(514, y + 5, 22, I_CHECK, TEAL);
             label(541, y + 5, 0, TEAL, "Worn");
         } else if (!owned)
-            label(537, y + 5, 0, MUTED, "Quest");
+            label(537, y + 5, 0, MUTED, o->quest < 0 ? "Dawn" : "Quest");
     }
     rect(281, 293, 320, 1, GOLD, 145);
     label(284, 300, 0, earned ? TEAL : GOLD, "%s",
-          earned && current->quest >= 0 ? "Earned in the field" : current->source);
+          earned && current->id != WAYFARER ? "Earned in the field" : current->source);
     paragraph(current->benefit, 284, 333, 321, CREAM);
     rect(16, 428, 608, 38, INK, 241);
     label(-320, 435, 0, CREAM, "A  %s     X  %s     Y  Turn     B  Close",
-          earned ? "Wear" : "Track quest", g->closeUp ? "Full view" : "Zoom");
+          earned ? "Wear" : current->quest < 0 ? "How?" : "Track quest", g->closeUp ? "Full view" : "Zoom");
 }

@@ -544,6 +544,40 @@ void winterBody(const Enemy *e, int kind, V pos, float t) {
 }
 
 // The square, with company. Everybody waits by whatever they liked best.
+// Something you left for yourself. A small glass lamp with nobody holding it.
+static void littleLight(V at, float t, float size) {
+    at.y += .07f * sinf(t * 1.7f);
+    taper(at.x, at.y - .13f * size, at.z, .07f * size, .1f * size, .04f * size, 6, 0xd9a03f);
+    taper(at.x, at.y - .09f * size, at.z, .09f * size, .11f * size, .2f * size, 6, 0xffe28a);
+    taper(at.x, at.y + .11f * size, at.z, .12f * size, .02f * size, .09f * size, 6, 0xd9a03f);
+}
+void dawnLights(const Game *g) {
+    const Save *p = &g->p;
+    float t = g->poseTime * DT;
+    if (!p->again)
+        return;
+    for (int i = 0; i < LIGHTS; i++) {
+        const Site *s = sites + DAWN_LIGHT + i;
+        bool telling = g->page == TALK && g->dialog == DAWN_LIGHT + i; // It stays until you've heard it out
+        if (s->area != p->area || (!telling && !againOpen(p, DAWN_LIGHT + i)) || !inView(s->x, s->z, 1.2f))
+            continue;
+        V at = {s->x, surface(p->area, s->x, s->z) + 2.75f, s->z};
+        littleLight(at, t, 2.4f);
+        if (dist(p->x - s->x, p->z - s->z) < 18)
+            sparkle(at, t, .9f, 0xffe9a8);
+    }
+    const Site *hill = sites + HILL_SEAT;
+    if (p->area != FIELD || !againOpen(p, HILL_SEAT) || !inView(hill->x, hill->z, 4))
+        return;
+    float y = surface(FIELD, hill->x, hill->z + 1.3f);
+    contact(FIELD, hill->x, hill->z + 1.3f, 1, .4f, 130);
+    limb((V){hill->x - .95f, y + .2f, hill->z + 1.3f}, (V){hill->x + .95f, y + .2f, hill->z + 1.3f}, .22f, .22f, 7, 0x8a5a3a);
+    for (int i = 0; i < LIGHTS; i++) { // In a half ring behind the log, so nobody's in front
+        float a = (i - 3.5f) * .4f, x = hill->x + 3.4f * sinf(a), z = hill->z + 1.3f + 3.4f * cosf(a) - 1;
+        littleLight((V){x, surface(FIELD, x, z) + 2.1f + .7f * (i & 1), z}, t + i, 2.2f);
+    }
+}
+
 // On the green by the bell, afterwards. Five that somebody carried, and one
 // that nobody has to.
 void greenTable(const Game *g) {

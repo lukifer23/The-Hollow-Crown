@@ -52,6 +52,15 @@
           "ask": "I made your moth. It flaps!",
           "reply": "It does? Wait till I tell Talla! I put mine together back to front. It walks. All the way across the table.",
           "again": "Marn calls it the hungry one. It has to have a crumb in front of it to go straight."
+        },
+        {
+          "slot": 6,
+          "key": "PIP_BEFORE",
+          "when": "SECOND_TIME",
+          "after": [],
+          "ask": "Do you know me?",
+          "reply": "No! But I KNEW you'd say that. And I knew I'd say this. Do you get that, or is it only me?",
+          "again": "Think of a number. Seven? See? It WAS seven."
         }
       ]
     },
@@ -225,6 +234,15 @@
           "ask": "Do you keep an empty chair?",
           "reply": "By the window, always. In case. I thought that was just me being soft. You're telling me it's the oldest rule there is?",
           "again": "I've put a cushion on it."
+        },
+        {
+          "slot": 7,
+          "key": "MARN_BEFORE",
+          "when": "SECOND_TIME",
+          "after": [],
+          "ask": "Haven't we met before?",
+          "reply": "I don't think so. I'd remember that walk. Funny, though. I came down this morning and put two cups out.",
+          "again": "The other cup's yours. It seems to know you."
         }
       ]
     },
@@ -1111,6 +1129,15 @@
           "ask": "Why did a dragon stay at the Watch?",
           "reply": "When a rider sleeps in the saddle you can stop. When the passenger is a whole valley sleeping? That is a long ride.",
           "again": "I don't know her name. The scale is from her cheek. We leave one where we mean to return."
+        },
+        {
+          "slot": 5,
+          "key": "RIME_BEFORE",
+          "when": "SECOND_TIME",
+          "after": [],
+          "ask": "Have you flown with me before?",
+          "reply": "Certainly not. I would have complained. Although your knees go exactly where somebody's knees used to go.",
+          "again": "I'm not saying I missed you. I'm saying my back did."
         }
       ]
     },
@@ -3079,6 +3106,15 @@
           "ask": "How many chairs will you need?",
           "reply": "Five for the five, one for us, and I thought that was six. Then Posy said, 'And one for whoever's next.' So that's my sum wrong again.",
           "again": "I've borrowed a stool from the armory. It was very decent about it."
+        },
+        {
+          "slot": 6,
+          "key": "QUILL_BEFORE",
+          "when": "SECOND_TIME",
+          "after": [],
+          "ask": "Have you written this down already?",
+          "reply": "I think I have. Twice. The second one has better spelling, and you stop to say hello to more people.",
+          "again": "I've left the last page blank. I always do."
         }
       ]
     }

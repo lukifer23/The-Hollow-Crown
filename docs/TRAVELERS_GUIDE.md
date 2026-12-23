@@ -847,6 +847,75 @@ Look at the snowdrops afterwards. The last icicle makes your frost magic hold on
 
 </details>
 
+## Another Dawn
+
+**The game isn't over when the bell rings.** Your traveler can stay in their world for as long as they like. But if you'd love to hear the whole story again from the first morning, you can.
+
+1. Finish [The Last Meeting](#the-last-meeting) and ring the bell. Then choose **Save and return to title**.
+2. Pick your traveler and press **Y** for their travels, then **A** for **Another dawn**.
+3. Look at the list. It shows what comes along and what starts again. Pick **one thing to keep**.
+4. Choose **Begin another dawn**, then **Hold A to set off**. **Not yet** is already chosen, and **B** always goes back.
+
+| What comes along | Your traveler stays just where they are |
+|---|---|
+| ![A list of what comes along and what starts again](shots/again/whatComesAlong.jpg) | ![A question with Not yet already chosen](shots/again/setOff.jpg) |
+
+**Your first traveler isn't changed at all.** The new one gets an empty slot. If all three slots are full, the game says so and stops. It never erases anybody to make room. If one of your slots has an erased traveler you could still bring back, the game picks a different empty slot when it can.
+
+| Comes along | Starts again |
+|---|---|
+| Name, face, colors and stitching | Every story |
+| Every coat you've earned, with its trick | Everybody you know. They haven't met you yet! |
+| Cloak signs people gave you | House, inn, keys, coins and everything in your pack |
+| One thing to keep | Weapons, magic, treasure, puzzles and practice |
+
+The thing you keep is a **wooden spoon**, a **paper boat**, a **glass button** or a **very small chair**. Once you have a cottage you can put it on a shelf.
+
+### Little lights
+
+Somebody has left lanterns about, in places you've stood before. There are eight. Walk up and press **A**. Each one remembers something.
+
+| Just over your head | One down |
+|---|---|
+| ![A little lantern floating above the path into the village](shots/again/littleLight.jpg) | ![A traveler reading what the light remembers](shots/again/rememberThis.jpg) |
+
+**Start → R1** tells you how many you've found and where the next one is. When you're in the right place, a small sun marks it on the map. They wait for as long as you like, and you can find them in any order.
+
+<details>
+<summary>Where they all are</summary>
+
+1. On the path where you start, just before the village.
+2. By the Windmere road, near the windmill.
+3. At the edge of Blackroot.
+4. In the streets of the March.
+5. Near the way into Emberfall.
+6. Where you first come down into Hushwater.
+7. On the Glass Coast, where you come through the gap.
+8. On the quay at King's Rest. This one remembers what you chose last time.
+
+When all eight have gone out, they go to **the hill south-east of Brindlewick**. There's a log there. Go and sit down.
+
+![Eight lanterns over a hill at sunrise](shots/again/onTheHill.jpg)
+
+You get 100 XP and **the storyteller's coat**. It hasn't got a trick.
+
+| Plum | Eight little lamps |
+|---|---|
+| ![The storyteller's coat from the front, in the wardrobe](shots/again/storyCoatFront.jpg) | ![The back of the coat, with eight little lamps down it](shots/again/storyCoatBack.jpg) |
+
+</details>
+
+<details>
+<summary>People to try it on</summary>
+
+Nobody knows you. But ask **Pip**, **Marn**, **Rime** and **Quill** whether they've met you before, and see what they say.
+
+![Pip with goggles on, laughing](shots/again/knewYoudSayThat.jpg)
+
+</details>
+
+**Choose differently this time.** There were two good endings, and you've only seen one. You can set off again from the second journey as well. The coats keep adding up.
+
 ## Letter Forty-Two
 
 **King's Rest is the city you saw through the telescope.** It's evening there all day, because there's a lid over the sun. Everybody is warm and nobody is mean. **There is nothing to fight in this story.**

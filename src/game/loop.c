@@ -548,7 +548,7 @@ static void menu(Game *g, Cmd c) {
         Save before;
         g->shelf.fresh = lostTraveler(g->slot, &before);
         g->sound = BELL;
-        note(g, "Brindlewick   /   The first sunrise in 300 years");
+        note(g, g->p.again ? "Brindlewick   /   The first sunrise in 300 years, again" : "Brindlewick   /   The first sunrise in 300 years");
         break;
     case PAUSE:
         g->oldRow = g->row;

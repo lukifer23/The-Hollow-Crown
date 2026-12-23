@@ -102,6 +102,7 @@ void companyScene(const Game *g);
 void greenTable(const Game *g);
 void quayRime(const Game *g);
 void townRope(const Game *g);
+void dawnLights(const Game *g);
 void dawnPanel(const Game *g);
 void finalePanel(const Game *g);
 void thornArch(float x, float y, float z, bool crown);

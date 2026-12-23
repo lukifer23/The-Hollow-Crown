@@ -12,8 +12,7 @@ static void followMap(const char *name) {
 
 void postmarkWalk(void) {
     init(&g);
-    press(A);
-    press(A);
+    beginJourney();
     press(SELECT);
     press(UP);
     assert(g.row == Q_PETALS);

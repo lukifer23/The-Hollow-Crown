@@ -1651,6 +1651,20 @@ def returned_hours(a):
     for x,c in ((26,SEA),(142,POP)): a.poly(INK,(x-9,190),(x-6,160),(x+6,160),(x+9,190)); a.poly(c,(x-6,190),(x-3.6,163),(x+3.6,163),(x+6,190)); a.disc(x,153,7,INK); a.disc(x,153.6,5,HONEY); a.line(INK,4,(x+3,166),(x+(13 if x<84 else -13),150))
 
 
+def same_road(a):
+    # The same small person, going the same way. Eight lights, all different heights.
+    m=__import__('math')
+    a.disc(84,150,74,INK); a.disc(84,150,71,POP); a.disc(84,150,54,HONEY); a.disc(84,150,36,MILK)
+    a.poly(INK,(0,136),(40,124),(84,132),(128,122),(168,134),(168,192),(0,192)); a.poly(PINE,(0,140),(40,128),(84,136),(128,126),(168,138),(168,192),(0,192))
+    a.poly(INK,(74,133),(94,133),(124,192),(44,192)); a.poly(GILT,(77,135),(91,135),(117,192),(51,192))
+    for i,(x,y) in enumerate(((20,104),(40,70),(26,38),(62,22),(106,24),(140,40),(128,74),(148,106))):
+        a.halo(x,y,9); a.poly(INK,(x-6,y+8),(x-8,y-4),(x,y-12),(x+8,y-4),(x+6,y+8)); a.poly(HONEY,(x-3.6,y+5.6),(x-5.2,y-3),(x+5.2,y-3),(x+3.6,y+5.6)); a.disc(x,y+1,2.4,MILK)
+    a.poly(INK,(68,176),(75,142),(93,142),(100,176)); a.poly(WINE,(71.6,174),(77.6,145),(90.4,145),(96.4,174)); a.disc(84,134,10,INK); a.disc(84,135,7.4,RUST)
+    for i in range(4): a.disc(80+8*(i%2),154+10*(i//2),2,HONEY)
+    a.line(INK,5,(76,176),(75,185)); a.line(INK,5,(92,176),(94,184))
+    a.poly(INK,(93,150),(108,158),(105,162),(92,156)); a.line(MILK,1.8,(107,158),(112,140))
+
+
 def untied_rope(a):
     # Dong.
     m=__import__('math')
@@ -1684,12 +1698,12 @@ def main():
     pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
     pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
     pages[41:41] = [(one_lit_window, INDIGO, WINE), (the_same_cough, INK, WINE), (behind_the_curtain, INDIGO, WINE)]
-    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA)]
-    assert len(pages)==52
+    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE)]
+    assert len(pages)==53
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<49 else i-37, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

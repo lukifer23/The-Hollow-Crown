@@ -755,6 +755,19 @@ static void valleyMap(Game *g) {
         rect(x - 1, y - 5, 3, 7, CREAM, 255);
         rect(x - 1, y + 4, 3, 2, CREAM, 255);
     }
+    // A little light nobody has found yet, or the hill they've all gone to.
+    for (int i = 0; i <= LIGHTS && p->again && selected < 0 && !ox && !ward && !pass; i++) {
+        const Site *s = sites + DAWN_LIGHT + i;
+        if (s->area != p->area || !againOpen(p, DAWN_LIGHT + i))
+            continue;
+        float dx = s->x, dz = s->z - 25, d = dist(dx, dz);
+        if (p->area == FIELD && d > 57) { // Off the paper. Point the way from the edge.
+            dx *= 57 / d;
+            dz *= 57 / d;
+        }
+        rect(mx(dx) - 12, my(dz + 25) - 12, 24, 24, INK, 255);
+        icon(mx(dx) - 10, my(dz + 25) - 10, 20, I_SUN, GOLD);
+    }
     label(47, 82, 0, CREAM, "N");
     if (outside(p->area) &&
         (p->area != FIELD || (ox     ? (p->x > -11 && p->x < 459 && p->z > -299 && p->z < 171)

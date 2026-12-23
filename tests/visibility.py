@@ -68,3 +68,4 @@ compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor 
                       "emptyThrone stripeOfSun armoryLine tinGuard mothlight emptyArmor standingStill offDuty").split())
 compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWinter snowdrops rimeOnTheQuay sedgeInTown yaraInTown marramInTown nodInTown "
                     "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside").split())
+compare("anotherdawn", "littleLight rememberThis windmereLight".split())

@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = ROPE_PLATE + 1
+    PLATES = AGAIN_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -151,6 +151,8 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << RETURNED_PLATE;
     if (p->table & RANG_HOME)
         pages |= 1ull << ROPE_PLATE;
+    if (p->again)
+        pages |= 1ull << AGAIN_PLATE;
     return pages;
 }
 
@@ -1002,16 +1004,31 @@ static StoryCard untiedRope(const Save *p) {
                        "A long time ago somebody tied up our bell, with a very neat bow. Now somebody has untied it. I rang it as hard as I could.",
                        "Who was it? Nobody will say. I like that."};
 }
+static StoryCard sameRoad(const Save *p) {
+    StoryCard card = {AGAIN_PLATE, Q_BELL, "I know this road",
+                      "I've walked it before. I'm nearly sure. Everybody is just where I left them, and nobody knows my name yet.",
+                      "Who keeps leaving little lights about?"};
+    if (p->again & SAT_DOWN)
+        card.question = "It was me. I left them for me.";
+    else if ((p->again & ALL_LIGHTS) == ALL_LIGHTS)
+        card.question = "Eight lights on a hill. What are they waiting for?";
+    return card;
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
-    for (int i = 0; i < PLATES; ++i)
+    if (p->again && row) { // Second in the book, so the last page is still the latest news
+        if (row == 1)
+            return sameRoad(p);
+        row--;
+    }
+    for (int i = 0; i < AGAIN_PLATE; ++i)
         if ((pages & (1ull << i)) && row-- == 0)
             return compose[i](p);
     return sunrise(p);

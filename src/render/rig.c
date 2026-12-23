@@ -1,5 +1,7 @@
 #include "rig.h"
 #include <assert.h>
+#include <stddef.h>
+#include <stdlib.h>
 
 void rootJoint(Joint *j, V base, float yaw, float scale) {
     float s = sinf(yaw) * scale, c = cosf(yaw) * scale;
@@ -52,23 +54,35 @@ void paintRig(Rig *r, const Color *palette, int n) {
 static void modelVertices(const Rig *r, const Model *m, V *out) {
     assert(m->count <= 1024);
     for (int i = 0; i < m->count; i++) {
-        JointPoint p = m->points[i];
-        assert(p.joint < MAX_JOINTS);
-        out[i] = transform(&r->pose[p.joint], (V){p.x / 1024.f, p.y / 1024.f, p.z / 1024.f});
+        const JointPoint *p = m->points + i;
+        assert(p->joint < MAX_JOINTS);
+        out[i] = transform(&r->pose[p->joint], (V){p->x / 1024.f, p->y / 1024.f, p->z / 1024.f});
     }
 }
+// People are most of what moves in a busy view, so this writes its vertices
+// in place. The bytes are the ones that tri() would have written.
 void drawModel(const Rig *r, const Model *m) {
+    _Static_assert(sizeof(Vertex) == 16 && offsetof(Vertex, r) == 12, "three floats and four bytes");
     V out[1024];
     modelVertices(r, m, out);
-    for (int i = 0; i < m->triangles; i++) {
-        Facet t = m->faces[i];
-        assert(t.paint < MAX_PAINTS && t.light < 16 && t.a < m->count && t.b < m->count &&
-               t.c < m->count);
+    if (nv + 3 * m->triangles > COUNT(verts))
+        abort();
+    Vertex *to = verts + nv;
+    for (int i = 0; i < m->triangles; i++, to += 3) {
+        const Facet *t = m->faces + i;
+        assert(t->paint < MAX_PAINTS && t->light < 16 && t->a < m->count && t->b < m->count &&
+               t->c < m->count);
 #ifndef TEKKO
-        assert(r->paints & (UINT32_C(1) << t.paint));
+        assert(r->paints & (UINT32_C(1) << t->paint));
 #endif
-        tri(out[t.a], out[t.b], out[t.c], r->palette[t.paint][t.light]);
+        Color c = r->palette[t->paint][t->light];
+        const V *a = out + t->a, *b = out + t->b, *d = out + t->c;
+        unsigned char red = c >> 16, green = c >> 8, blue = c;
+        to[0] = (Vertex){a->x, a->y, a->z, red, green, blue, 255};
+        to[1] = (Vertex){b->x, b->y, b->z, red, green, blue, 255};
+        to[2] = (Vertex){d->x, d->y, d->z, red, green, blue, 255};
     }
+    nv += 3 * m->triangles;
 }
 
 // Sweep upward through the rest pose. Each facet keeps its neighbours

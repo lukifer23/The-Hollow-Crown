@@ -1,5 +1,7 @@
 #include "game.h"
 
+enum { SECOND_ONLY = -2 }; // No quest leads to it. A whole journey does.
+
 const Outfit outfits[] = {
     {WAYFARER, -1, "Wayfarer", "Your embroidered cloak and your first pair of walking boots.",
      "Yours from the start"},
@@ -40,7 +42,10 @@ const Outfit outfits[] = {
      "Put letter forty-two in somebody's hand."},
     {DAWN_COAT, Q_MEETING, "Dawn coat",
      "Every color the sky goes, from the hem up. Five neighbors sewed it. One sleeve is longer.",
-     "Come home from the last meeting."}};
+     "Come home from the last meeting."},
+    {STORY_COAT, SECOND_ONLY, "Storyteller's coat",
+     "Plum, with eight little lamps down the back. No tricks. People just start telling you things.",
+     "Find eight lights on another dawn."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)
@@ -50,7 +55,13 @@ int outfitRow(int id) {
 }
 bool canWear(const Save *p, int id) {
     int i = outfitRow(id);
-    return i >= 0 && (outfits[i].quest < 0 || completed(p, outfits[i].quest));
+    if (i < 0)
+        return false;
+    if (broughtCoat(p, id))
+        return true;
+    if (outfits[i].quest == SECOND_ONLY)
+        return p->again & SAT_DOWN;
+    return outfits[i].quest < 0 || completed(p, outfits[i].quest);
 }
 void earnedOutfit(Game *g, int id) {
     if (!canWear(&g->p, id))
@@ -69,7 +80,10 @@ void wardrobe(Game *g, Cmd c) {
     if (!(h & A))
         return;
     const Outfit *item = &outfits[g->row];
-    if (!canWear(&g->p, item->id)) {
+    if (!canWear(&g->p, item->id) && item->quest == SECOND_ONLY) {
+        g->page = PLAY;
+        note(g, item->source);
+    } else if (!canWear(&g->p, item->id)) {
         int id = copyLead(g, item->quest);
         trackQuest(g, id);
         g->page = PLAY;

@@ -1717,3 +1717,19 @@ for page in ("riverWork","riverThanks"):
         least(river,page,(536,y,592,y+29),amber,90)
 least(river,"spoonFollows",(310,275,400,350),lambda r,g,b:r>b+45 and 80<r<190 and g<130,350)
 print("PASS five river slips and an otter who can be seen")
+
+# Another dawn. The first traveler's page, the question, and a light in a place you've stood before.
+again = capture(("finishedTravels","whatComesAlong","setOff","sameFace","littleLight","rememberThis","lightsSoFar","windmereLight"),
+                width=320, route="build/anotherdawn.txt", index="build/anotherdawn-points.txt", verify=True)
+glow = lambda r,g,b:r>225 and 180<g<235 and 90<b<160
+least(again,"whatComesAlong",(400//4,300,360,320),lambda r,g,b:r>225 and 180<g<235 and b<165,350)
+least(again,"setOff",(50,320,140,342),lambda r,g,b:r>225 and 180<g<235 and b<165,200) # "Not yet" is the answer already chosen
+least(again,"rememberThis",(230,60,310,160),glow,600)
+least(again,"windmereLight",(230,60,310,160),glow,900)
+least(again,"littleLight",(200,60,440,190),glow,120)
+least(again,"lightsSoFar",(180,396,460,424),lambda r,g,b:r<150 and g>200 and 170<b<235,700)
+with tempfile.TemporaryDirectory() as folder:
+    (Path(folder)/"dawn-0-0.save").write_bytes(bytes.fromhex(Path("tests/fixtures/hill-087.hex").read_text()))
+    hill = title(folder, A_KEY, *[0]*11) # All eight of them, over the log
+assert pixels_in(hill,(60,80,520,190),lambda r,g,b:r>225 and 180<g<225 and 90<b<150)>900
+print("PASS what comes along, a safe first answer, two little lights and eight on a hill")

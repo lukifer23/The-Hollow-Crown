@@ -150,7 +150,8 @@ enum {
     MARKED_PIPE,
     LETTER_READ,
     CHAIR_EMPTY,
-    STAMP_DOWN
+    STAMP_DOWN,
+    SECOND_TIME
 };
 typedef struct {
     int key, evidence, required[2];
@@ -359,6 +360,8 @@ static bool available(const Save *p, const Topic *t) {
         return p->city & GAVE_LETTER;
     case CHAIR_EMPTY:
         return p->city & SAW_THRONE;
+    case SECOND_TIME:
+        return p->again;
     case STAMP_DOWN:
         return p->city & TOLD_QUILL;
     case SAW_PANES:

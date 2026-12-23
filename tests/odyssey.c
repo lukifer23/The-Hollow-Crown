@@ -300,7 +300,7 @@ static void everyPage(void) {
     static const char *const marks[] = {"dawnCard",   "songCard",  "roadCard",
                                         "waterCard",  "classCard", "goldCard",
                                         "flightCard", "cityCard",  "foxCard"};
-    assert(recapCount(&g.p) == COUNT(marks));
+    assert(recapCount(&g.p) == COUNT(marks) + secondJourney()); // "I know this road"
     int pin = g.pin, selected = g.p.tracked;
     press(START);
     mark("pauseBook");
@@ -308,6 +308,10 @@ static void everyPage(void) {
     int time = g.p.clock;
     press(Y);
     for (int i = 0; i < COUNT(marks); ++i) {
+        if (i == 1 && secondJourney()) {
+            assert(storyCard(&g.p, g.row).plate == AGAIN_PLATE);
+            press(RIGHT);
+        }
         StoryCard card = storyCard(&g.p, g.row);
         assert(g.page == RECAP && card.plate == i && completed(&g.p, card.quest));
         mark(marks[i]);
@@ -318,7 +322,7 @@ static void everyPage(void) {
     assert(g.page == PAUSE && g.row == 1);
     press(Y);
     press(L);
-    assert(g.row == COUNT(marks) - 1 && strstr(storyCard(&g.p, g.row).memory, "green"));
+    assert(g.row == COUNT(marks) - 1 + secondJourney() && strstr(storyCard(&g.p, g.row).memory, "green"));
     press(A);
     assert(g.page == BOOK && g.row == Q_PETALS && g.bookTab == QUESTS && g.p.clock == time);
     press(SHOT);

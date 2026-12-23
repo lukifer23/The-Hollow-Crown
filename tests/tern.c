@@ -232,7 +232,7 @@ void ternWalk(bool returning) {
     press(START);
     press(DOWN);
     press(Y);
-    assert(g.page == RECAP && recapCount(&g.p) == (returning ? 12 : 2));
+    assert(g.page == RECAP && recapCount(&g.p) == (returning ? 12 + secondJourney() : 2));
     press(LEFT);
     assert(storyCard(&g.p, g.row).quest == Q_TERN);
     mark("coastPrint");

@@ -178,11 +178,11 @@ bool knowsSign(const Save *p, int sign) {
     case SIGN_SWALLOW:
         return true;
     case SIGN_HARE:
-        return p->flags & REED;
+        return p->flags & REED || broughtSign(p, sign);
     case SIGN_WING:
-        return p->flags & HATCH;
+        return p->flags & HATCH || broughtSign(p, sign);
     case SIGN_KETTLE:
-        return p->borrowers & HULL_LIT;
+        return p->borrowers & HULL_LIT || broughtSign(p, sign);
     default:
         return false;
     }

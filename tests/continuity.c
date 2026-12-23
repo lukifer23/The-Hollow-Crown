@@ -10,6 +10,10 @@ void checkDirections(const Game *here) {
     int previous = -1;
     for (int i = 0; i < recapCount(p); ++i) {
         StoryCard card = storyCard(p, i);
+        if (i == 1 && p->again) { // Always second, whatever else has happened
+            assert(card.plate == AGAIN_PLATE);
+            continue;
+        }
         assert(card.plate > previous && card.plate < STORY_PRINTS &&
                journalRow(p, card.quest) >= 0);
         assert(*card.title && *card.memory && *card.question);

@@ -221,6 +221,8 @@ typedef struct {
     unsigned coast; // The Glass Coast, and whose chair it was. See coast.h.
     unsigned city;  // King's Rest, and letter forty-two. See city.h.
     unsigned table; // The last meeting, and what everybody chose. See table.h.
+    unsigned again; // Another dawn, and the little lights. See again.h.
+    unsigned trunk; // The coats and signs that came along.
     unsigned choir; // The Keeper Under the Water. See choir.h.
     uint16_t roadLife[ROAD_PAGES]; // First sightings along the wardens' road.
     int hushfins, eels, soup, storedHush, storedEels, storedSoup;
