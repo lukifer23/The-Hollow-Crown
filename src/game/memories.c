@@ -168,6 +168,20 @@ const Memory memories[PATCHES] = {
       "maybe we could be the door.",
       "Dumpling sat in the road and watched it come up. So I sat next to her. Not very next. But "
       "next."}},
+    {SEDGE_BIT,
+     SEDGE,
+     "Sedge",
+     {"I'd put the blue cup out on the bow and count the lights along the shore. When one went "
+      "out I'd say goodnight to it. By name, if I knew the house.",
+      "Everything I'd ever mended was floating in the same gold puddle. I sat on the bow with my "
+      "feet in it. I didn't fix a thing all morning."}},
+    {POLLARD_BIT,
+     POLLARD,
+     "Pollard",
+     {"I cooked by smell. You can tell an onion in the dark. You can tell a sad person too. They "
+      "got two dumplings.",
+      "I saw what color my stew was. Gray! Forty years of it. I threw in a carrot to celebrate and "
+      "everybody cheered."}},
 };
 
 int memoryIndex(int site) {

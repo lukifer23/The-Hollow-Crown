@@ -45,12 +45,14 @@ const Color coats[DYES_COAT] = {0xc1364b, 0x11848b, 0x804dac, 0x2957ac, 0x318056
 static const Model *const details[] = {
     &detail0,  &detail1,  &detail2,  &detail3,  &detail4,  &detail5,  &detail6,  &detail7,
     &detail8,  &detail9,  &detail10, &detail11, &detail12, &detail13, &detail14, &detail15,
-    &detail16, &detail17, &detail18, &detail19, &detail20, &detail21, &detail22, &detail23};
+    &detail16, &detail17, &detail18, &detail19, &detail20, &detail21, &detail22, &detail23,
+    &detail24, &detail25};
 _Static_assert(COUNT(details) == RESIDENTS, "a portrait for each resident");
 static const Model *const costumes[] = {&dress0,  &dress1,  &dress2,  &dress3,  &dress4,  &dress5,
                                         &dress6,  &dress7,  &dress8,  &dress9,  &dress10, &dress11,
                                         &dress12, &dress13, &dress14, &dress15, &dress16, &dress17,
-                                        &dress18, &dress19, &dress20, &dress21, &dress22, &dress23};
+                                        &dress18, &dress19, &dress20, &dress21, &dress22, &dress23,
+                                        &dress24, &dress25};
 _Static_assert(COUNT(costumes) == RESIDENTS, "a costume for each resident");
 
 static const struct {
@@ -81,6 +83,8 @@ static const struct {
     {1.086f, 0xd6c0ad, 0xc1815d, 0xe35837}, // Joss
     {1.204f, 0xa9a3a8, 0xd99a72, 0xe7b25a}, // Brock
     {.981f, 0x9c3f22, 0xf2b283, 0x59b9c9},  // Dot
+    {1.02f, 0x5a2a48, 0x9a503b, 0xffc861},  // Sedge
+    {1.22f, 0xd9d4cc, 0xb9774f, 0xe4694f},  // Pollard
 };
 _Static_assert(COUNT(residents) == RESIDENTS, "a look for every resident");
 const Color hairDyes[] = {0x68313a, 0x302638, 0xc86129, 0xf1bd63,
@@ -253,7 +257,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     float rest = clamp(1 - p.work - p.stride - p.welcome, 0, 1);
     if (p.talking)
         rest = .62f;
-    if (id == KEEPER || id == JORY || id == JOSS || id == BROCK) {
+    if (id == KEEPER || id == JORY || id == JOSS || id == BROCK || id == POLLARD) {
         p.lean += .135f * rest;
         p.nod -= .047f * rest;
         p.roll += .038f * rest;
@@ -261,7 +265,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
         p.lean -= .055f * rest;
         p.nod += .03f * rest;
         p.turn -= .09f * rest;
-    } else if (id == SHEPHERD || id == EDA || id == TRADER || id == TANSY) {
+    } else if (id == SHEPHERD || id == EDA || id == TRADER || id == TANSY || id == SEDGE) {
         p.tilt -= .089f * rest;
         p.roll += .073f * rest;
         p.turn += .083f * rest;
@@ -271,7 +275,7 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     }
     skeleton(&r, a, feet, angle, p);
     static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0,
-                                            2, 3, 1, 5, 3, 2, 5, 0, 4, 1, 3, 5, 2};
+                                            2, 3, 1, 5, 3, 2, 5, 0, 4, 1, 3, 5, 2, 3, 0};
     if (distance <= 10.f)
         expression(g, r.pose + NECK, a->skin, id, eyeStyle[index]);
     body(&r, &residentsNear, distance > 10.f,
@@ -617,6 +621,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             limb(palm, rein, .016f, .022f, 4, 0x58303b);
         }
     }
+    // Tansy's third cup hangs from the belt, and lights itself outdoors after dark.
+    if (g->p.march & CARRIED_WORD)
+        beltCup(transform(r.pose + WAIST, (V){.335f, .8f, -.06f}), cupLight(&g->p));
     if (p.wing > .001f)
         leafMantle(&r, &p, &g->p);
     if ((p.weapon && !(p.wing > 0 && p.fold >= 1)) || p.guard)

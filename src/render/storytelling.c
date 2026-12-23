@@ -19,7 +19,8 @@ static const Manner lines[] = {
     [BESS] = {PALM_UP, 0, 61, .107f},           [KIT] = {OPEN_HAND, 1, 19, -.17f},
     [HOBB] = {PALM_UP, 1, 36, .135f},           [IRIS_WAIN] = {FINGER_POINT, 0, 21, -.114f},
     [TANSY] = {PALM_UP, 1, 19, .08f},           [JOSS] = {OPEN_HAND, 0, 49, -.095f},
-    [BROCK] = {PROMISE, 1, 41, -.076f},         [DOT] = {FINGER_POINT, 0, 12, .148f}};
+    [BROCK] = {PROMISE, 1, 41, -.076f},         [DOT] = {FINGER_POINT, 0, 12, .148f},
+    [SEDGE] = {OPEN_HAND, 1, 27, -.1f},          [POLLARD] = {PALM_UP, 0, 36, .09f}};
 
 // A second delivery for the sunrise. Fen finally drops the salute,
 // Pip offers a hand to the cat and Yara waves through the ice.
@@ -36,7 +37,8 @@ static Manner delivery(const Game *g, int role) {
         [BESS] = {PROMISE, 1, 29, -.068f},       [KIT] = {FINGER_POINT, 0, 17, -.136f},
         [HOBB] = {OPEN_HAND, 0, 48, -.095f},     [IRIS_WAIN] = {PROMISE, 1, 32, .13f},
         [TANSY] = {FINGER_POINT, 0, 30, -.104f}, [JOSS] = {PROMISE, 0, 53, .112f},
-        [BROCK] = {OPEN_HAND, 0, 58, .098f},     [DOT] = {PALM_UP, 1, 16, -.139f}};
+        [BROCK] = {OPEN_HAND, 0, 58, .098f},     [DOT] = {PALM_UP, 1, 16, -.139f},
+        [SEDGE] = {FINGER_POINT, 0, 33, .12f},   [POLLARD] = {OPEN_HAND, 1, 44, -.11f}};
     if (g->stories.mode == AT_TABLE) {
         if (role == PIP && !g->p.breakfast && g->stories.course == 1)
             return (Manner){PROMISE, 1, 12, -.066f};

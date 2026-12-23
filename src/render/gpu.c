@@ -507,6 +507,10 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .208f * f, .385f * f, .494f * f, 73);
         return;
     }
+    if (a == MARCH) {
+        Uniform4f(GetUniformLocation(id, "fog"), .561f * f, .737f * f, .757f * f, 74);
+        return;
+    }
     if (a == BLACKROOT) {
         Uniform4f(GetUniformLocation(id, "fog"), .242f * f, .476f * f, .584f * f, 79);
         return;
@@ -642,6 +646,8 @@ bool frame(Game *g) {
         return false;
     if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(g))
         return false;
+    if (a == OWLHOLD && !fitting && !warmDoors(g))
+        return false;
     if (a == FIELD && !fitting && g->page != MOVES && !prepareCountry(g))
         return false;
     if (w != width)
@@ -712,9 +718,9 @@ bool frame(Game *g) {
             frameRidges(&frustum);
             drawCountry(meadowP, worldP, &frustum);
         }
-        if (a == BELLBOUGH)
+        if (a == BELLBOUGH || a == MARCH)
             frustum = openLens(yaw, pitch, lensScale, eye);
-        staticGeometry(g, a, soilP, worldP, a == FIELD || a == BELLBOUGH ? &frustum : NULL);
+        staticGeometry(g, a, soilP, worldP, a == FIELD || a == BELLBOUGH || a == MARCH ? &frustum : NULL);
         finishCutaway(leavesP, worldP, a);
     } else
         cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);

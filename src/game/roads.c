@@ -83,6 +83,16 @@ void connectRoads(void) {
     }
 }
 const Task *roadTo(int from, int to) {
+    // The March is reached through the wardens' hall, not under an arch.
+    static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
+    static const Task out = {0, MARCH_OUT, "Back to Owlhold"};
+    if (from == MARCH && to != MARCH)
+        return &out;
+    if (to == MARCH && from != MARCH) {
+        if (from == BELLBOUGH)
+            return &fort;
+        to = BELLBOUGH;
+    }
     static const Task explore = {0, -1, "Explore the valley"};
     const Gate *g = first[from][to];
     return g ? &directions[g->site] : &explore;

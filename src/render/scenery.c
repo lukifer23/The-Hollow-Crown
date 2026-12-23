@@ -341,6 +341,16 @@ bool prepareScenery(const Game *g) {
     return true;
 }
 
+// The doors at either end of Owlhold open on two different landscapes. Bring in
+// whichever is missing while the traveler is indoors, one slice a frame, so that
+// neither door ever has to stop and wait.
+bool warmDoors(const Game *g) {
+    int to = !resident(BELLBOUGH) ? BELLBOUGH : MARCH;
+    if (g->page != PLAY || !(g->p.hold & OWL_BADGE) || resident(to))
+        return true;
+    return advance(to);
+}
+
 // First use of a 512-square mip chain on the A23 took ~49 ms in 0.37.
 // Warm only the legacy arch materials using a tiny real draw at startup.
 // The continuous country shares one material across all its streamed cells.

@@ -160,6 +160,9 @@ const char *holdHint(const Game *g, int quest) {
 
 static const char *askBrock(Game *g) {
     Save *p = &g->p;
+    if ((p->march & NAMED_BELL) && (p->hold & OWL_BADGE))
+        return "Osier's bell. So that's what the old wardens saw go by. I've lit one more lamp, by "
+               "the east doors. It's for whoever comes looking for it.";
     if (p->hold & OWL_BADGE)
         return "I used to count to a hundred in the dark. Now I count lamps. I always fall asleep "
                "before I get to the last one.";
@@ -191,8 +194,20 @@ static const char *askDot(Game *g) {
     Save *p = &g->p;
     unsigned before = p->hold;
     p->hold |= MET_DOT;
+    if (g->nightWalk.active)
+        return askOnRound(g);
+    if (startRound(g))
+        return p->march & WALKED_ROUND
+                   ? "It's dark! Rounds! I've got the can and my best socks on. I'll meet you "
+                     "outside the door."
+                   : "It's dark enough! Do you want to come on my rounds? It's three lamps and "
+                     "then home. I go first. I'll wait outside the door.";
+    if ((p->march & WALKED_ROUND) && (p->march & NAMED_BELL))
+        return "Brock let me write OSIER in the log in capitals. It's the biggest word in the "
+               "whole book.";
     if (p->hold & OWL_BADGE)
-        return "You've got your owl! I got mine when I was six. I wore it on my nose.";
+        return "You've got your owl! Come and find me when it's dark. I do the rounds and you can "
+               "do them too. I got my owl when I was six.";
     if (p->hold & ROAD_OPEN)
         return "It blinked! Did you see? Blue! I said goodnight back. You have to, or it's rude.";
     if (p->hold & LONG_LIT)
@@ -216,7 +231,8 @@ const char *holdVisit(Game *g, int site) {
     if (site == HOLD_DOOR) {
         bool first = !p->hold;
         int guest = visitingSite(g), pin = g->pin;
-        bool keep = guest == BROCK || guest == DOT || guidedTravel(g);
+        bool keep = guidedTravel(g) || (guest >= 0 && (sites[guest].area == OWLHOLD ||
+                                                      sites[guest].area == MARCH));
         // The fort can be found before a word with Tansy. Bellbough itself
         // was entered through a gate, so its own first fact is already set.
         p->knock |= ENTERED_BOUGH;

@@ -216,14 +216,16 @@ void owlRoad(const Game *g) {
     stats.actors++;
     if (!n || dist(p->x - dumplingDen.x, p->z - dumplingDen.z) > 26)
         return;
+    // They need a bigger circle and more room to sit as they grow.
+    float size = pupSize(pupStage(p)), room = size / .4f;
     for (int i = 0; i < 4; i++) {
         // Two chase each other round the den, one sits up, one won't wake for anybody.
         static const Point bed[] = {{-1.25f, -.35f}, {1.3f, -.2f}, {-.95f, -1.25f}, {1.1f, -1.1f}};
-        float x = dumplingDen.x + bed[i].x, z = dumplingDen.z + bed[i].z;
+        float x = dumplingDen.x + bed[i].x * room, z = dumplingDen.z + bed[i].z * room;
         float d = dist(p->x - x, p->z - z), side = atan2f(p->x - x, p->z - z);
         WolfPose q = {.yaw = PI + .7f * (i - 1.5f), .awake = 1};
         if (i < 2) {
-            float a = t * 1.15f + i * 2.2f, r = .42f;
+            float a = t * 1.15f + i * 2.2f, r = .42f * room;
             bool play = d > 1.9f;
             q.yaw = play ? a + PI * .5f : side;
             q.pace = play ? .3f : 0;
@@ -240,8 +242,8 @@ void owlRoad(const Game *g) {
             q.joy = d < 4;
         } else
             q = (WolfPose){.yaw = 2.2f, .lie = 1};
-        contact(BELLBOUGH, x, z, .32f, .36f, 110);
-        denWolf(earth(x, z), &q, t + i * 1.7f, .4f, footing(BELLBOUGH, x, z, q.yaw, .4f), 1 + i);
+        contact(BELLBOUGH, x, z, .8f * size, .9f * size, 110);
+        denWolf(earth(x, z), &q, t + i * 1.7f, size, footing(BELLBOUGH, x, z, q.yaw, size), 1 + i);
         stats.actors++;
     }
 }

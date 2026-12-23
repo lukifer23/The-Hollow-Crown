@@ -188,6 +188,12 @@ static const char *atLine(const Save *p, int site) {
 }
 static const char *askTansy(Game *g) {
     Save *p = &g->p;
+    const char *word = sisterWord(g);
+    if (word)
+        return word;
+    if (p->march & CARRIED_WORD)
+        return "I sent a pot of soup down with the wardens. Burnt, the way she likes it. She sent "
+               "the pot back. Scraped clean, and full of nails for me.";
     if (p->knock & RETURN_WIRE)
         return p->knock & SENT_SUPPER
                    ? "She's always liked the burnt bit. I hope the cook on her boat knows."

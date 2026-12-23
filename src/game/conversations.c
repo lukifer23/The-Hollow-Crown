@@ -79,7 +79,17 @@ enum {
     SAW_PEGS,
     ROAD_LIT,
     WORE_OWL,
-    BLUE_ANSWER
+    BLUE_ANSWER,
+    ANSWERED_CUP,
+    KNEW_SEDGE,
+    SAW_BELL,
+    KNEW_OSIER,
+    CARRIED_HOME,
+    SAW_CUPS_JUMP,
+    SAW_YOKES,
+    SAW_STEPS,
+    WALKED_LAMPS,
+    PUPS_GREW
 };
 typedef struct {
     int key, evidence, required[2];
@@ -116,7 +126,9 @@ bool canDiscuss(const Save *p, int site) {
            (site != HOBB || (p->amber & MET_HOBB)) &&
            (site != IRIS_WAIN || (p->amber & MET_IRIS)) &&
            (site != TANSY || (p->knock & MET_TANSY)) && (site != JOSS || (p->knock & MET_JOSS)) &&
-           (site != BROCK || (p->hold & MET_BROCK)) && (site != DOT || (p->hold & MET_DOT));
+           (site != BROCK || (p->hold & MET_BROCK)) && (site != DOT || (p->hold & MET_DOT)) &&
+           (site != SEDGE || (p->march & MET_SEDGE)) &&
+           (site != POLLARD || (p->march & MET_POLLARD));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -137,6 +149,26 @@ static bool available(const Save *p, const Topic *t) {
         if (t->required[i] && !told(p, t->required[i]))
             return false;
     switch (t->evidence) {
+    case ANSWERED_CUP:
+        return p->march & ANSWERED_BLUE;
+    case KNEW_SEDGE:
+        return p->march & MET_SEDGE;
+    case SAW_BELL:
+        return p->march & FOUND_BELL;
+    case KNEW_OSIER:
+        return p->march & NAMED_BELL;
+    case CARRIED_HOME:
+        return p->march & CARRIED_WORD;
+    case SAW_CUPS_JUMP:
+        return p->march & SEEN_HOOKS;
+    case SAW_YOKES:
+        return p->march & SEEN_YOKES;
+    case SAW_STEPS:
+        return p->march & SEEN_STEPS;
+    case WALKED_LAMPS:
+        return p->march & WALKED_ROUND;
+    case PUPS_GREW:
+        return pupStage(p) >= 2;
     case READ_HOLD_LOG:
         return p->hold & READ_LOG;
     case SOCK_CART:

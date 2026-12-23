@@ -50,8 +50,14 @@ void slide(int area, float *x, float *z, float dx, float dz, float radius) {
 void moveTraveler(Game *g, float dx, float dz) {
     Save *p = &g->p;
     float radius = p->riding ? .49f : .32f;
-    if (g->gait.gliding || g->gait.over ||
-        (p->area==FIELD && g->y>1.912f && !g->attack)) {
+    // Moored boats are no bridge until their decks make a stair.
+    if (boatsStop(p, p->x + dx, p->z, 0))
+        dx = 0;
+    if (boatsStop(p, p->x + dx, p->z + dz, 0))
+        dz = 0;
+    // There is nowhere to come down between these streets, so nobody flies there.
+    if (p->area != MARCH && (g->gait.gliding || g->gait.over ||
+        (p->area==FIELD && g->y>1.912f && !g->attack))) {
         float x = p->x + dx, z = p->z + dz;
         float high = g->y + surface(p->area, p->x, p->z) - surface(p->area, x, z);
         if (high > 1.912f && flightClear(p->area, x, z, high)) {

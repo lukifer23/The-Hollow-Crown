@@ -493,6 +493,29 @@ def brock(m):
     badge(m,CHEST,.135,1.182,.281,.052,"GEM")
 
 
+def sedge(m):
+    fringe_tip(m,-1,.03)
+    windblown(m,1,1.6)
+    # A copper earpiece like her sister's, on a bootlace round her neck.
+    m.stem(CHEST,"BRASS",(.02,1.12,.262),(.02,1.12,.292),.055,.045,8,"bt")
+    for s in (-1,1):
+        m.stem(CHEST,"LEATHER",(.02,1.16,.26),(s*.15,1.31,.2),.012,.012,4)
+    for s in (-1,1):
+        m.stem(NECK,"BRASS",(s*.235,1.6,.02),(s*.262,1.565,.02),.02,.016,6,"bt")
+    badge(m,CHEST,-.16,1.2,.252,.045,"GEM")
+
+
+def pollard(m):
+    for s in (-1,1):
+        sideburn(m,s,False)
+        lock(m,[(s*.03,1.69,.236,.02,.024),(s*.126,1.716,.21,.032,.028),
+                (s*.164,1.702,.187,.02,.018),(s*.222,1.71,.161,0,0)])
+        m.stem(NECK,"BLUSH",(s*.13,1.57,.222),(s*.13,1.57,.232),.03,.026,7,"t")
+    # Three buttons, one of them lucky.
+    for i,c in enumerate(("TRIM","GEM","TRIM")):
+        bobbin(m,CHEST,0,1.27-.055*i,.25-.004*i,.02,c)
+
+
 def dot(m):
     fringe_tip(m,1,.017)
     windblown(m,-1,1.612)
@@ -508,7 +531,7 @@ def dot(m):
 
 
 def details():
-    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit,hobb,iris,tansy,joss,brock,dot)):
+    for i,make in enumerate((orrin,talla,marn,vico,len_flock,pip,una,fen,ivi,veil,ama,orla,nim,yara,eda,jory,bess,kit,hobb,iris,tansy,joss,brock,dot,sedge,pollard)):
         m=Mesh("detail"+str(i))
         make(m)
         yield m

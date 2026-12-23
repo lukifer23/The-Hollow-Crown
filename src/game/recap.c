@@ -27,6 +27,7 @@ enum Plate {
     PRESS_PRINT,
     COPPER_PRINT,
     ROAD_PRINT,
+    BELL_PRINT,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -77,6 +78,8 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << COPPER_PRINT;
     if (p->hold)
         pages |= 1u << ROAD_PRINT;
+    if (p->march & ENTERED_MARCH)
+        pages |= 1u << BELL_PRINT;
     return pages;
 }
 
@@ -567,12 +570,44 @@ static StoryCard nightRoad(const Save *p) {
     return card;
 }
 
+static StoryCard bellInWater(const Save *p) {
+    unsigned k = p->march;
+    StoryCard card = {BELL_PRINT, Q_WATERBELL, "The bell in the water",
+                      "The road ends in a town with water in its streets. The boats are roped "
+                      "together. Pull one up and another goes down.",
+                      "Who's blinking that blue light?"};
+    if (k & MET_SEDGE) {
+        card.memory = p->knock & RETURN_WIRE
+                          ? "I found Sedge. She mends boats and keeps a candle in the blue cup so "
+                            "that anyone awake can see it. She misses her sister."
+                          : "I found the person behind the blue light. Sedge mends boats. She has "
+                            "a sister in Bellbough she hasn't seen for a long time.";
+        card.question = "Why does her soup jump out of the cup?";
+    }
+    if (k & FOUND_BELL) {
+        card.memory = "There's a bell as big as a house under the March, hung on ropes. Somebody "
+                      "filed the name off the front.";
+        card.question = "Whose bell is it?";
+    }
+    if (k & READ_HEART) {
+        card.memory = "Whoever filed the name off never looked inside. It says Osier made it, to "
+                      "ring for everyone who sleeps by the river.";
+        card.question = "What happened to the people it rang for?";
+    }
+    if (k & CARRIED_WORD) {
+        card.memory = "Osier's bell was hidden in the March on purpose. Sedge painted the name a "
+                      "yard high. Tansy has her sister back, and I have a small blue cup.";
+        card.question = "What takes a breath before the water climbs?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
-        nightRoad};
+        nightRoad, bellInWater};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

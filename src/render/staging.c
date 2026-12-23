@@ -183,6 +183,10 @@ void lampPool(int area, float x, float z, float r, int density) {
     if (count < COUNT(pool) && dist(eye.x - x, eye.z - z) < 40)
         pool[count++] = (Contact){x, z, r, r, area, density, 0xffc766};
 }
+void glowPool(int area, float x, float z, float r, int density, Color tone) {
+    if (density > 0 && count < COUNT(pool) && dist(eye.x - x, eye.z - z) < 40)
+        pool[count++] = (Contact){x, z, r, r, area, density, tone};
+}
 static V point(const Contact *s, float x, float z) {
     float h = surface(s->area, x, z);
     if (!outside(s->area) && fabsf(x) < 1.7f)

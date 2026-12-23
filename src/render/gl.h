@@ -75,6 +75,7 @@ bool prepareRoom(int area);
 void submitRoom(GLuint world, int area);
 void freeRooms(void);
 bool prepareScenery(const Game *g);
+bool warmDoors(const Game *g);
 bool primeSurfaces(GLuint soil);
 void beginCutaway(const Game *g);
 bool trimTree(GLuint buffer, int start, int end, Tree tree, float depth, float side);

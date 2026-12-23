@@ -3,7 +3,15 @@ from pathlib import Path
 import sys
 
 # Additional seconds at test markers. No frame edits or changes to live play.
-RESTS = {"owlhold": {
+RESTS = {"march": {
+    "cupHandle": 5, "rowBoard": 5, "tooHigh": 4, "ropeStar": 3,
+    "rowLast": 2, "rowStair": 5, "pollard": 6, "blinkSlate": 7, "notThatOne": 3,
+    "slateStar": 3, "understood": 2, "comeAndHaveSome": 5, "nineteenCups": 5, "quietYokes": 5,
+    "marketBoard": 4, "fourDecks": 5, "sedge": 6, "oneLightOn": 6, "elevenRed": 6,
+    "streetBoard": 4, "fiveBoats": 5, "touchBell": 6,
+    "oakRunners": 6, "osierMadeMe": 6, "yardHigh": 6, "tuckedIn": 5, "thirdCup": 6, "bellCut": 5,
+    "dotsRounds": 5, "goodMoth": 6
+}, "owlhold": {
     "ninePlus": 5, "countEars": 5, "blueSock": 5, "bootsOff": 5, "nearRoad": 4,
     "nearGold": 2, "wolfYawns": 5, "growl": 3, "fordGold": 2, "longGold": 3,
     "allTheWay": 4, "barrelWide": 5, "noHandle": 3, "tiredVoice": 6, "inSocks": 6,

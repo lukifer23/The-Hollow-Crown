@@ -24,6 +24,7 @@ enum {
     M_FAIR,
     M_EXCHANGE,
     M_HOLD,
+    M_MARCH,
     THEMES
 };
 

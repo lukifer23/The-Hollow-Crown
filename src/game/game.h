@@ -92,7 +92,9 @@ enum {
     STAR_SCOPE,
     SWITCHBOARD,
     TRAVELS,
-    LAMP_TABLE
+    LAMP_TABLE,
+    TIDE_ROPES,
+    BLUE_SIGNAL
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -134,6 +136,7 @@ enum {
     Q_PRINTER = 34,
     Q_KNOCK = 35,
     Q_LIGHT = 36,
+    Q_WATERBELL = 37,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -188,7 +191,8 @@ enum {
     GLASS_CALL,
     WOOD_LOW,
     WOOD_HIGH,
-    OVEN_DOOR
+    OVEN_DOOR,
+    DEEP_BELL
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -225,6 +229,7 @@ enum {
     NIGHT_ROOM = 30,
     BELLBOUGH = 31,
     OWLHOLD = 32,
+    MARCH = 33,
     AREAS
 };
 typedef struct {
@@ -501,6 +506,20 @@ enum {
     HOLD_STOVE,
     ROAD_LAMP,
     BIG_WOLF,
+    MARCH_DOOR,
+    MARCH_OUT,
+    SEDGE,
+    POLLARD,
+    ROW_ROPES,
+    MARKET_ROPES,
+    STREET_ROPES,
+    SIGNAL_LAMP,
+    MARCH_BELL,
+    BELL_RUNNERS,
+    BELL_HEART,
+    CUP_HOOKS,
+    OLD_YOKES,
+    RED_STEPS,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -533,7 +552,7 @@ void connectRoads(void);
 const Gate *gateAt(int site);
 Point arrival(const Gate *gate);
 bool gateBlocked(int area, float x, float z, float r);
-enum { RESIDENTS = TRACK + 14 };
+enum { RESIDENTS = TRACK + 16 };
 int actorSite(int index);
 int actorIndex(int site);
 float actorHeight(int site);
@@ -548,6 +567,8 @@ typedef struct {
 } House;
 extern const House houses[];
 extern const int nhouses;
+extern const House marchHouses[]; // Above the water in the March.
+extern const int nMarchHouses;
 typedef struct {
     float x, z, size;
     int kind;
@@ -597,6 +618,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "printer.h"
 #include "exchange.h"
 #include "hold.h"
+#include "march.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -771,6 +793,9 @@ typedef struct {
     Switchboard board;
     RoadTable road;
     Dumpling dumpling;
+    TidePanel tide;
+    SignalPanel blue;
+    NightWalk nightWalk;
     int folioView;
     uint8_t leafStage[PLATE_COUNT];
     int whistle, lapTicks;
@@ -861,6 +886,23 @@ const Chapter *knockChapter(const Save *p);
 const char *boughVisit(Game *g, int site);
 void switchInput(Game *g, Cmd c);
 const Chapter *holdChapter(const Save *p);
+bool validMarch(const Save *p);
+bool boatsStop(const Save *p, float x, float z, float r);
+const char *marchVisit(Game *g, int site);
+const Chapter *marchChapter(const Save *p);
+const Task *marchTask(const Save *p, int quest);
+const char *marchHint(const Game *g, int quest);
+const char *sisterWord(Game *g);
+bool cupLight(const Save *p);
+void marchTick(Game *g);
+void tideInput(Game *g, Cmd c);
+void signalInput(Game *g, Cmd c);
+bool patrolNight(const Save *p);
+bool startRound(Game *g);
+void endRound(Game *g);
+bool roundDone(const Game *g);
+const char *askOnRound(Game *g);
+void roundTick(Game *g);
 const Task *holdTask(const Save *p, int quest);
 const char *holdHint(const Game *g, int quest);
 const char *holdVisit(Game *g, int site);
@@ -1075,7 +1117,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 23 };
+enum { STORY_PRINTS = 24 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

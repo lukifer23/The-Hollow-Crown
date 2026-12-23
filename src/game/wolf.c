@@ -74,6 +74,9 @@ void dumplingTick(Game *g) {
     }
     if (!b->here)
         settle(g);
+    // The day the pups are first seen is the day they start to grow.
+    if (roadsLit(&g->p) && !g->p.pupDay)
+        g->p.pupDay = g->p.sunrises + 1;
     float px = g->p.x - b->at.x, pz = g->p.z - b->at.z, d = dist(px, pz);
     if (b->wait > 0)
         --b->wait;
@@ -93,7 +96,8 @@ void dumplingTick(Game *g) {
                     .025f);
     switch (b->mode) {
     case AT_HOME:
-        if (!b->wait && !b->joy && d > 2.4f) {
+        // She stays home with her family while Dot does the rounds.
+        if (!b->wait && !b->joy && d > 2.4f && !g->nightWalk.active) {
             b->spot %= roadsLit(&g->p);
             b->homeward = false;
             b->leg = 0;
@@ -127,6 +131,13 @@ const char *patDumpling(Game *g) {
     if (b->mode == ON_THE_PATH)
         return "One gold eye opens. It looks at your boots, then at you. The wolf sighs, tucks in "
                "her tail and goes back to sleep.";
+    int stage = pupStage(&g->p);
+    if (b->mode == AT_HOME && stage == PUP_STAGES - 1)
+        return "Four half grown wolves sit up very straight and try to look fierce. One of them "
+               "hiccups. Dumpling leans on your knee.";
+    if (b->mode == AT_HOME && stage >= 2)
+        return "The pups have found their legs, and your bootlaces. Dumpling watches with one eye. "
+               "She looks like somebody who could use a nap.";
     if (b->mode == AT_HOME)
         return "Dumpling lifts her chin so you can reach the good spot. Four small noses poke out "
                "to see who it is.";

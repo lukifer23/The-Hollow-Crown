@@ -311,6 +311,15 @@
           "ask": "The drum coughs like the Well.",
           "reply": "Then somebody cut copies. I can fit a whole service on a glass strip. Harder to get it to listen to the congregation.",
           "again": "I'd still like you to ask him something he couldn't have known we'd ask."
+        },
+        {
+          "slot": 10,
+          "key": "ORRIN_BELL",
+          "when": "KNEW_OSIER",
+          "after": [],
+          "ask": "Somebody filed the name off a bell.",
+          "reply": "File off the name and it's only a lot of bronze. That's why we write inside the rim. Bell makers never trusted anyone with a file.",
+          "again": "I looked inside ours. 'Mind your fingers.' My grandfather had a sense of humor."
         }
       ]
     },
@@ -940,6 +949,17 @@
           "ask": "One warden lit a lamp for a cart.",
           "reply": "Then that's who it was. One lamp, and the road as black as a boot. Miss Lark steered for it all night. We never knew who to thank.",
           "again": "I lost a sock on that road. Blue. My mother had just darned the toe. Funny, the things you go on missing."
+        },
+        {
+          "slot": 4,
+          "key": "JORY_RIVER",
+          "when": "KNEW_OSIER",
+          "after": [
+            "JORY_EIGHT"
+          ],
+          "ask": "Osier's bell is in the Drowned March.",
+          "reply": "It rang for supper. It rang when a boat was late. We'd argue whose turn it was to pull. I'd give a lot to argue about that again.",
+          "again": "If you put your hand on it, tell it seven of us got out. I know it's a bell. Tell it anyway."
         }
       ]
     },
@@ -1152,6 +1172,15 @@
           "ask": "There's a bell under the March.",
           "reply": "Big enough to shake a boat? If I wanted sound to travel a good long way I'd hang it in the water. Whales do it all the time.",
           "again": "Look for the ropes. A bell can sink by accident. If it's hanging there someone put it there on purpose."
+        },
+        {
+          "slot": 11,
+          "key": "BESS_OSIER",
+          "when": "KNEW_OSIER",
+          "after": [],
+          "ask": "I found the bell you rode in.",
+          "reply": "Still got my jam on it? Ha! So that's where they took it. I was so small, and it was so dark in there. It hummed to me the whole way.",
+          "again": "The village by the willows. I knew the bell came from somewhere. Nobody ever told me it had a name."
         }
       ]
     },
@@ -1411,6 +1440,15 @@
           "ask": "A blue light answered from the March.",
           "reply": "That's her cup! She puts a candle in it and hangs it on the bow. When we were small it meant 'I'm still awake. Are you?'",
           "again": "Tell the wardens to blink twice at bedtime. She'll say she wasn't waiting up. She will have been."
+        },
+        {
+          "slot": 8,
+          "key": "TANSY_SISTER",
+          "when": "CARRIED_HOME",
+          "after": [],
+          "ask": "How is it, having her back?",
+          "reply": "Loud! She taps the pipe at bedtime and I tap back. Last night we did a whole song. The neighbours have asked if we could learn a second one.",
+          "again": "I hung my cup by the window. It's a silly place to keep a cup. She can't see it from there. I like it there."
         }
       ]
     },
@@ -1475,6 +1513,24 @@
           "ask": "Something big was dragged past Owlhold.",
           "reply": "On the forest road? That comes out by the old slipway. My dad saw oxen there one night, no lamps, no bells on them. He said he'd dreamt it.",
           "again": "If it was a bell on that sledge then they put it in the water on purpose. You don't bring oxen that far by mistake."
+        },
+        {
+          "slot": 7,
+          "key": "JOSS_CUP",
+          "when": "SAW_STEPS",
+          "after": [],
+          "ask": "I counted your red steps.",
+          "reply": "How many dry? Three? There were four when I tied up for the last time. Then I'd better hurry up with this keel.",
+          "again": "Third one from the top wobbles. I meant to fix it. Tell me nobody's fixed it."
+        },
+        {
+          "slot": 8,
+          "key": "JOSS_OXEN",
+          "when": "SAW_YOKES",
+          "after": [],
+          "ask": "There are eight ox yokes on the slipway.",
+          "reply": "Then my dad wasn't dreaming. He told that story every winter and we all laughed. I'm going to go and write him a very long letter.",
+          "again": "Rags in the bells. He said that too. 'Quiet as a cloud,' he said. Poor old Dad."
         }
       ]
     },
@@ -1518,6 +1574,15 @@
           "ask": "Who do you think blinked back?",
           "reply": "Somebody who's awake when everyone else is asleep. I know how that feels. I hope they've got soup.",
           "again": "I've started a second owl. This one's blue. It'll need to be posted, I suppose. Or sailed."
+        },
+        {
+          "slot": 5,
+          "key": "BROCK_BLUE",
+          "when": "KNEW_SEDGE",
+          "after": [],
+          "ask": "The blue light belongs to Sedge.",
+          "reply": "A boat mender. And she's been awake out there all this time? I've finished the blue owl. Will she mind that one eye is bigger?",
+          "again": "She sent back a coil of rope and a note. 'He looks surprised. So was I.' I've put it on the wall."
         }
       ]
     },
@@ -1561,6 +1626,119 @@
           "ask": "I know somebody with a blue cup.",
           "reply": "A lady in a boat? With a lamp in her cup? Then what does she drink her tea out of?",
           "again": "I'm doing two blinks tonight. That means 'Have you had your tea?'"
+        },
+        {
+          "slot": 5,
+          "key": "DOT_ROUNDS",
+          "when": "WALKED_LAMPS",
+          "after": [],
+          "ask": "Do you do the rounds every night?",
+          "reply": "Every night. If I miss one, Mrs. Plum sits by the lamp and waits. You can't let down a wolf called Mrs. Plum.",
+          "again": "Brock used to come with me. Now he watches from the window and counts us in. He doesn't think I know."
+        },
+        {
+          "slot": 6,
+          "key": "DOT_PUPS",
+          "when": "PUPS_GREW",
+          "after": [],
+          "ask": "The pups are getting big.",
+          "reply": "That's Potato, Other Potato, Spud and Kevin. I had to stop calling them potatoes when Kevin learned to open the biscuit tin.",
+          "again": "Dumpling pretends she's asleep so they'll go and bother somebody else. Grown-ups all do that."
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "speaker": "SEDGE",
+      "name": "Sedge",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "SEDGE_LIGHT",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why do you keep a light in a cup?",
+          "reply": "So there's one on. If you're out on the water at night and you can see one light, you're not lost. You're just late.",
+          "again": "A cup keeps the wind off. And blue is the last color you lose in fog. Tansy found that out. She's the clever one."
+        },
+        {
+          "slot": 2,
+          "key": "SEDGE_WATER",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Does the water ever frighten you?",
+          "reply": "It comes up slowly and it's always sorry about it. We moved the beds upstairs. Then we moved upstairs upstairs.",
+          "again": "You learn its habits. Bell, breath, water. Then you've time to lift the rug and finish your toast."
+        },
+        {
+          "slot": 3,
+          "key": "SEDGE_HANG",
+          "when": "SAW_BELL",
+          "after": [],
+          "ask": "Did somebody hang it there on purpose?",
+          "reply": "Look at the knots. That's not a bell that fell off something. That's a bell somebody tucked in. What for, I couldn't tell you.",
+          "again": "Whoever tied those ropes knew boats. I'd like a word with them. I'd bring soup, but I'd want an answer."
+        },
+        {
+          "slot": 4,
+          "key": "SEDGE_BREATH",
+          "when": "SAW_BELL",
+          "after": [],
+          "ask": "What makes it ring?",
+          "reply": "Nobody touches it. The ground goes 'hhhhh' and the bell goes 'mmmm.' I've had my ear on the hull. Something down there is breathing.",
+          "again": "It isn't cross. You can tell when a thing's cross. It breathes like someone asleep who can't get comfortable."
+        },
+        {
+          "slot": 5,
+          "key": "SEDGE_TANSY",
+          "when": "CARRIED_HOME",
+          "after": [],
+          "ask": "Tansy says you're loud.",
+          "reply": "Me? Who does she think starts it? Come here and hold this plank. I want to send her a boat in a bottle and I've only got a jar.",
+          "again": "She's coming at midsummer. I've started tidying. I found a hammer I lost nine years ago."
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "speaker": "POLLARD",
+      "name": "Pollard",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "POLLARD_SOUP",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What's in the soup?",
+          "reply": "Onions, eel, and whatever was nearest. Yesterday a button got in. The boy who found it says it's lucky now.",
+          "again": "The secret is you never clean the pot properly. Don't tell Sedge. No, tell her. It's the bit she likes."
+        },
+        {
+          "slot": 2,
+          "key": "POLLARD_CUPS",
+          "when": "SAW_CUPS_JUMP",
+          "after": [],
+          "ask": "Who tied all those cups on?",
+          "reply": "I did. Nineteen of us and nineteen cups. If one's missing at supper I go and find out why. It's a very good system.",
+          "again": "I put up a twentieth hook. You never know."
+        },
+        {
+          "slot": 3,
+          "key": "POLLARD_STAY",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why don't you move somewhere dry?",
+          "reply": "And leave my stove? My neighbours are here. A house is only the box they come in. Ours happen to be a bit damp.",
+          "again": "My sister moved to the hills. She writes that it's lovely, and is there any eel."
+        },
+        {
+          "slot": 4,
+          "key": "POLLARD_NIGHT",
+          "when": "SAW_BELL",
+          "after": [],
+          "ask": "Did you hear the bell arrive?",
+          "reply": "One night the ducks all left at once. In the morning there was a hum in the water. I thought it was my knees.",
+          "again": "It hums a bit flat before rain. I bring the washing in. It's never once been wrong."
         }
       ]
     }

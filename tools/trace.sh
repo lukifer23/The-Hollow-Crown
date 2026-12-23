@@ -14,9 +14,16 @@ build/adventure "$d" finish route
 mv "$d/route" build/adventure.txt
 mv "$d/points.txt" build/points.txt
 source tools/replays.sh
+# Every route has its own folder, so four can be recorded at a time. One that
+# fails stops the script before anything is moved into place.
+record() {
+    mkdir "$d/$1"
+    build/adventure "$d/$1" "$1" route
+}
+export -f record
+export d
+printf '%s\n' "${routes[@]}" | xargs -P "${JOBS:-4}" -I{} bash -euc 'record {}'
 for name in "${routes[@]}"; do
-    mkdir "$d/$name"
-    build/adventure "$d/$name" "$name" route
     mv "$d/$name/route" "build/$name.txt"
     mv "$d/$name/points.txt" "build/$name-points.txt"
 done

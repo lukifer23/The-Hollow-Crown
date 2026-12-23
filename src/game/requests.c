@@ -128,6 +128,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return knockChapter(p);
     if (quest == Q_LIGHT)
         return holdChapter(p);
+    if (quest == Q_WATERBELL)
+        return marchChapter(p);
     if (quest == Q_LISTENER)
         return listenerChapter(p);
     if (quest == Q_BASKET)
@@ -219,6 +221,8 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    if (p->area == MARCH || (quest == Q_WATERBELL && (p->area == OWLHOLD || outside(p->area))))
+        return marchTask(p, quest);
     if (p->area == OWLHOLD || (quest == Q_LIGHT && outside(p->area)))
         return holdTask(p, quest);
     if (p->area == NIGHT_ROOM && quest != Q_PRINTER) {

@@ -81,6 +81,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_KNOCK);
     if (p->hold)
         addPage(&pages, Q_LIGHT);
+    if (p->march & ENTERED_MARCH)
+        addPage(&pages, Q_WATERBELL);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -88,6 +90,8 @@ StoryPages pendingStories(const Save *p) {
     StoryPages posted = firstPages(QUEST_COUNT);
     if (!(p->knock & RETURN_WIRE))
         posted = withoutPages(posted, onePage(Q_LIGHT));
+    if (!(p->hold & OWL_BADGE))
+        posted = withoutPages(posted, onePage(Q_WATERBELL));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -108,6 +112,8 @@ StoryPages availableLeads(const Save *p) {
     addPage(&blocked, Q_VESPER);
     if (!(p->knock & RETURN_WIRE))
         addPage(&blocked, Q_LIGHT);
+    if (!(p->hold & OWL_BADGE))
+        addPage(&blocked, Q_WATERBELL);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -183,6 +189,9 @@ const char *loosePage(const Save *p) {
             if ((p->knock & RETURN_WIRE) && !p->hold && !hasLead(p, Q_LIGHT))
                 return "A square of gray wool with an owl on it. 'Lamps wanted. Follow the path "
                        "east from the Common Tree in Bellbough.   - Dot'";
+            if ((p->hold & OWL_BADGE) && !(p->march & ENTERED_MARCH) && !hasLead(p, Q_WATERBELL))
+                return "A bootlace with a cup handle on it. 'The east doors at Owlhold open for "
+                       "anyone with an owl. The blue light is still blinking.   - Brock'";
             return NULL;
         }
         if (schoolKnown(p))

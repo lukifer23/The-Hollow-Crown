@@ -100,6 +100,11 @@ phrases = {
     "vigil": ("G Em C D", "d - - g - a / b - g e - - / c - e g - e / d - - - . ."),
     "needles": ("Em Bm C G", "e - g b - a / f# - d b - - / c - e g - a / b - - g - -"),
     "ninth": ("Am C G D", "a - c E - c / g - e c - - / b - D g - b / a - - - . ."),
+    # Sedge rocks like a moored boat, two beats and a wait. The last phrase is
+    # Tansy's cup tune, a step higher, heard from across the water.
+    "mooring": ("D A Bm G", "f# - a d - . / e - c# a - . / d - f# b - a / g - - d - ."),
+    "tide": ("G D Em A", "b - - a g - / f# - a d - - / g - e b - g / a - - - . ."),
+    "farcup": ("Em A D G", ". c# c# . f# - / . E c# a - c# / b - f# a - . / . a f# e d -"),
     "homefire": ("G D Em Bm", "b a g d . g / a f# d D - a / g e g b g e / b - f# b - ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
@@ -124,6 +129,7 @@ pieces = [
     ("SKYWORKS", 132, "harp", "mallet", "winding sextant _glaze answering _winding glaze guest answering"),
     ("EXCHANGE", 127, "harp", "reed", "receiver cup _door tangle decree _tangle receiver cup"),
     ("HOLD", 118, "harp", "reed", "vigil needles _vigil ninth needles _ninth vigil needles"),
+    ("MARCH", 124, "lute", "reed", "mooring tide _mooring farcup tide _farcup mooring farcup"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -143,7 +149,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

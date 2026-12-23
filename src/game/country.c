@@ -25,6 +25,20 @@ const GreatTree redwoods[] = {{{-41, 5}, 4, -1},     {{-36, 23}, 3.84f, -1}, {{-
                               {{-32, 64}, 4.5f, -1}, {{42, 49}, 4.1f, -1},   {{-48, 34}, 3.7f, -1}};
 const int nredwoods = COUNT(redwoods);
 const Trail trails[] = {
+    {MARCH, 2.7f, 2, {{-54, 16}, {-30, 16}}},
+    {MARCH, 6, 2, {{-31, 15}, {-30, 17}}},
+    {MARCH, 1.9f, 2, {{-26, 16}, {-13, 16}}},
+    {MARCH, 7.5f, 2, {{-6, 16}, {-5.6f, 20}}},
+    {MARCH, 2.2f, 4, {{-6, 24}, {-9, 34}, {-16, 43}, {-16, 50}}},
+    {MARCH, 2.2f, 4, {{-6, 12}, {-2, 0}, {-8, -9}, {-8, -15}}},
+    {MARCH, 5, 2, {{-17, 51}, {-15, 53}}},
+    {MARCH, 5, 2, {{-9, -16}, {-7, -18}}},
+    {MARCH, 1.9f, 2, {{0, 20}, {19, 20}}},
+    {MARCH, 7, 2, {{24, 19}, {26, 21}}},
+    {MARCH, 2.2f, 4, {{26, 17}, {34, 10}, {36, 0}, {30, -8}}},
+    {MARCH, 4.6f, 2, {{30, -9}, {28, -11}}},
+    {MARCH, 1.9f, 2, {{25, 24}, {25, 48}}},
+    {MARCH, 8, 2, {{23, 53}, {27, 55}}},
     {BELLBOUGH,
      2.42f,
      7,
@@ -136,9 +150,73 @@ static float boughHeight(float x, float z, float low, float rim) {
     float hollow = clamp((10 - fabsf(z - 46)) * .23f, 0, 1) * clamp((28 - width) / 5, 0, 1);
     return height - hollow * (12.1f + .46f * sinf(x));
 }
+// The water between two parts of the March. A set of boats fills each one.
+const Gap marchGaps[TIDES] = {{-24, 16, -14, 16, 1.9f, .7f, 1.6f},
+                              {2, 20, 16, 20, 1.9f, 1.6f, 3.2f},
+                              {25, 28, 25, 44, 1.9f, 3.2f, 4.4f}};
+// Metres from the lower end, and from the middle line.
+static float along(const Gap *g, float x, float z, float *side, float *length) {
+    float u = g->x1 - g->x0, v = g->z1 - g->z0;
+    *length = dist(u, v);
+    *side = fabsf((x - g->x0) * v - (z - g->z0) * u) / *length;
+    return ((x - g->x0) * u + (z - g->z0) * v) / *length;
+}
+int gapAt(float x, float z, float r) {
+    for (int i = 0; i < TIDES; i++) {
+        float side, length, t = along(marchGaps + i, x, z, &side, &length);
+        if (side < marchGaps[i].half + r && t > -r && t < length + r)
+            return i;
+    }
+    return -1;
+}
+// The four parts of town stand at their own heights. A gap climbs between two.
+float marchFloor(float x, float z) {
+    int i = gapAt(x, z, 0);
+    if (i >= 0) {
+        const Gap *g = marchGaps + i;
+        float side, length, t = along(g, x, z, &side, &length);
+        return g->low + clamp(t / length, 0, 1) * (g->high - g->low);
+    }
+    if (x > 9.5f)
+        return z > 37 ? 4.4f : 3.2f;
+    return x < -19.5f && fabsf(z - 16) < 14 ? .7f : 1.6f;
+}
+// How far a point is inside the edge of a street. Negative over water.
+float marchStreet(float x, float z) {
+    float best = -99;
+    for (int i = 0; i < ntrails; i++) {
+        const Trail *t = trails + i;
+        if (t->area != MARCH)
+            continue;
+        for (int j = 1; j < t->n; j++) {
+            Point a = t->points[j - 1], b = t->points[j];
+            float u = b.x - a.x, v = b.z - a.z;
+            float k = clamp(((x - a.x) * u + (z - a.z) * v) / (u * u + v * v), 0, 1);
+            best = fmaxf(best, t->radius - dist(x - a.x - u * k, z - a.z - v * k));
+        }
+    }
+    return best;
+}
+// Upper floors above the water, clear of every street.
+const House marchHouses[] = {
+    {-47, 25, 3.2f, 2.8f, 5.2f, 0},  {-38.5f, 25.6f, 2.8f, 3, 6.4f, 0}, {-47.5f, 7, 3, 2.7f, 6, 0},
+    {-39, 6.4f, 3.3f, 2.8f, 4.9f, 0}, {-29, 28.6f, 3, 2.6f, 5.6f, 0},  {-29.5f, 3.4f, 2.7f, 3, 6.7f, 0},
+    {-19, 29, 3, 3.1f, 6.1f, 0},      {-18, 6, 2.6f, 2.8f, 5.3f, 0},    {1.2f, 32.5f, 3, 2.7f, 6.3f, 0},
+    {-19.5f, 37, 2.8f, 2.6f, 5.2f, 0}, {-6.4f, 44.4f, 3.1f, 2.7f, 5.9f, 0}, {-26.5f, 47, 3, 3, 6.6f, 0},
+    {-7, 57.5f, 2.7f, 3.1f, 5.4f, 0}, {-25, 58, 2.8f, 2.8f, 6, 0},      {6.5f, 5, 3, 2.8f, 6.2f, 0},
+    {-12, 1.5f, 2.8f, 2.7f, 5.4f, 0}, {1.5f, -11, 3, 2.9f, 5.8f, 0},    {-18.5f, -11, 2.9f, 3, 6.5f, 0},
+    {-15.5f, -25, 3, 2.4f, 5.2f, 0},  {1, -23.6f, 2.8f, 2.7f, 6.1f, 0}, {12.4f, 30.6f, 2.7f, 2.9f, 7, 0},
+    {38, 24.6f, 2.8f, 3, 7.4f, 0},    {13, 9.5f, 2.9f, 2.6f, 6.9f, 0},  {42.5f, 13, 2.9f, 2.8f, 7.1f, 0},
+    {43.5f, 1, 2.8f, 3.1f, 6.8f, 0},  {27, 1.6f, 2.6f, 2.8f, 7.3f, 0},  {19.5f, -8, 2.8f, 2.9f, 6.6f, 0},
+    {38.5f, -15, 3, 2.7f, 6.4f, 0},   {17, 38.5f, 2.6f, 3.1f, 7.6f, 0}, {33.2f, 37.5f, 2.7f, 3, 8, 0},
+    {11.5f, 55, 2.8f, 3, 7.7f, 0},    {39, 54, 2.9f, 3, 7.4f, 0},       {14.6f, 67, 2.8f, 2.6f, 7.1f, 0},
+    {36, 67.4f, 3, 2.7f, 7.8f, 0},    {48, 35, 3, 3.1f, 6.4f, 0},       {-45, 41, 3.1f, 3, 5.8f, 0}};
+const int nMarchHouses = COUNT(marchHouses);
 static float elevation(int area, float x, float z) {
     float rim = clamp((dist(x, z - 25) - 51) * .55f, 0, 15);
     float low = 1.45f + .95f * cosf(x * .17f) * sinf(z * .128f) + .522f * cosf((x - z) * .24f);
+    if (area == MARCH)
+        return -2.6f + .2f * low; // The bed. Quays and boats carry the streets.
     if (area == BELLBOUGH)
         return boughHeight(x, z, low, rim);
     if (area == BLACKROOT) {
@@ -192,6 +270,18 @@ float countryGround(int area, float x, float z) {
     return (h * (1 - b) + w->height[j + 1][i] * (b - a) + top * a) / 256;
 }
 bool landscapeBlocks(int area, float x, float z, float r, float height) {
+    if (area == MARCH)
+    {
+        // Low down the rest is water. A lens may look out over it.
+        if (height < 1.6f && marchStreet(x, z) < r)
+            return true;
+        for (int i = 0; i < nMarchHouses; i++) {
+            const House *h = marchHouses + i;
+            if (height < h->h + 2.6f && fabsf(x - h->x) < h->w + r && fabsf(z - h->z) < h->d + r)
+                return true;
+        }
+        return false;
+    }
     if (area == BLACKROOT || area == BELLBOUGH) {
         bool deep = area == BELLBOUGH;
         if (deep) {
@@ -236,6 +326,8 @@ void seedUplands(int area) {
         for (int j = 0; j < EDGE; ++j)
             w->height[j][i] = (int16_t)roundf(256 * elevation(area, i * 2 - 64, j * 2 - 40));
     w->count = 0;
+    if (area == MARCH)
+        return; // Roofs, posts and boats stand here instead of trees.
     bool farm = area == WINDMERE;
     if (farm) {
         for (int i = 0; i < 4; i++)

@@ -121,6 +121,12 @@ bool verifyRun(const Game *g, const char *name) {
                metBefore(&s, JOSS) && metBefore(&s, TANSY) &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                completed(&s, Q_KNOCK) && valid(p);
+    if (!strcmp(name, "march"))
+        return s.area == BELLBOUGH && !s.flags && !s.weapon && !s.gold && s.xp == 160 &&
+               s.tracked == Q_KNOCK && completed(&s, Q_WATERBELL) && s.march == p->march &&
+               s.march == MARCH_BITS && s.marchSites == MARCH_SIGHTS && s.hold == HOLD_BITS &&
+               s.pupDay == p->pupDay && s.pupDay && metBefore(&s, SEDGE) &&
+               metBefore(&s, POLLARD) && metBefore(&s, TANSY) && valid(p);
     if (!strcmp(name, "owlhold"))
         return s.area == BELLBOUGH && !s.flags && !s.weapon && !s.gold && s.xp == 64 &&
                s.tracked == Q_LIGHT && completed(&s, Q_LIGHT) && s.hold == p->hold &&
@@ -325,7 +331,7 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "odyssey"))
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == HOME && s.xp == 1974 && s.amber == p->amber &&
+               s.area == HOME && s.xp == 2046 + (s.march & WALKED_ROUND ? 24 : 0) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -346,7 +352,8 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_LIGHT && s.hold == p->hold && (s.hold & OWL_BADGE) &&
+               s.tracked == Q_WATERBELL && s.march == p->march && (s.march & CARRIED_WORD) &&
+               s.marchSites == p->marchSites && s.hold == p->hold && (s.hold & OWL_BADGE) &&
                !(s.hold & SENT_GOODNIGHT) && s.knock == p->knock && (s.knock & RETURN_WIRE) &&
                !(s.knock & SENT_SUPPER) && !memcmp(s.valves, p->valves, sizeof s.valves) &&
                s.listener == p->listener && s.outfit == MOSSCLOAK && s.printer == p->printer &&

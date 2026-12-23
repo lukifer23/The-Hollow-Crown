@@ -324,6 +324,7 @@ void underMap(Game *g) {
         source(WATCH_LOG, I_BOOK, p->hold & READ_LOG ? TEAL : GOLD);
         source(SOCK_PEGS, I_PEOPLE, p->hold & COUNTED_PEGS ? TEAL : MUTED);
         source(ROAD_TABLE, I_LAMP, p->hold & LONG_LIT ? TEAL : INK);
+        source(MARCH_DOOR, I_BELL, p->hold & OWL_BADGE ? GOLD : MUTED);
         source(ROAD_LAMP, I_SUN, p->hold & ROAD_OPEN ? TEAL : GOLD);
         line = "Road table in the middle. Log and great lamp to the north. Soup to the west.";
         break;

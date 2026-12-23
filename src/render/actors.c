@@ -265,6 +265,8 @@ void scene(Game *g) {
         portrait = nightCamera(g->dialog);
     if (a == OWLHOLD && g->page == TALK && actorIndex(g->dialog) < 0)
         portrait = holdCamera(g->dialog);
+    if (a == MARCH && g->page == TALK && actorIndex(g->dialog) < 0)
+        portrait = marchCamera(g->dialog);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
     if (g->page == TALK && isSalvage(g->dialog)) {
@@ -444,6 +446,9 @@ void scene(Game *g) {
     stats.actors += showPlayer ? 1 + mounted : 0;
     if (a == UNDERFAIR || (a == FIELD && (p.amber & IN_YARD)))
         lampBeetle(g);
+    // Tansy's little blue cup. A soft light underfoot, only outdoors after dark.
+    if (showPlayer && cupLight(&p) && g->page != TITLE)
+        glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
         if (i >= GILT_KID && i <= HIGH_CALL)
             continue;
@@ -472,6 +477,7 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -610,6 +616,8 @@ void scene(Game *g) {
         listeningWood(g);
     } else if (a == BELLBOUGH) {
         dialLights(g);
+    } else if (a == MARCH) {
+        marchScene(g);
     }
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);

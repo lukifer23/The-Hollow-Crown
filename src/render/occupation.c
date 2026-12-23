@@ -72,6 +72,14 @@ void occupation(const Game *g, Pose *p) {
         p->tilt += p->work * (id == DOT ? .11f * p->swing : 0);
         p->look = (1 - p->work) * p->look + .09f * p->work * sinf(p->elapsed * .61f);
     }
+    if (id == SEDGE || id == POLLARD) {
+        // Sedge planes with a long pull. Pollard stirs all the way round.
+        float pace = id == SEDGE ? 1.62f : 1.18f;
+        p->swing = ease(.5f + .58f * sinf(p->elapsed * pace));
+        p->lean += p->work * (id == SEDGE ? .16f * p->swing : .05f);
+        p->nod += p->work * (id == SEDGE ? .29f - .08f * p->swing : .31f);
+        p->turn += p->work * (id == SEDGE ? .1f : .16f) * sinf(p->elapsed * pace + .6f);
+    }
     if (id == BESS || id == KIT) {
         p->activity = n->activity;
         float period = p->activity == SERVE_TEA ? .97f : id == BESS ? 1.9f : 2.38f;
@@ -152,6 +160,12 @@ bool workHand(Joint *j, const Pose *p, int k) {
                      .436f - .351f * v * focus};
     } else if (id == BROCK) {
         to = (V){s * (.128f + .021f * v), .989f + s * .024f * (v - .5f) * focus, .431f};
+    } else if (id == SEDGE) {
+        to = (V){s * .12f + .03f, .93f + .03f * v, .3f + .19f * v * focus};
+    } else if (id == POLLARD) {
+        to = k ? (V){.13f + .1f * sinf(p->elapsed * 1.18f) * focus, 1.11f,
+                     .39f + .07f * cosf(p->elapsed * 1.18f) * focus}
+               : (V){-.24f, .9f, .22f};
     } else if (id == DOT) {
         to = k ? (V){.196f - .062f * v * focus, 1.09f + .149f * v * focus, .397f}
                : (V){-.151f, .892f, .436f};
@@ -285,6 +299,20 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
             left = u;
             right = w;
         }
+        return;
+    }
+    if (id == SEDGE) {
+        V a = grip(r, 0), b = grip(r, 1), c = between(a, b, .5f);
+        box3(c.x, c.y - .07f, c.z, .1f, .07f, .06f, 0x8a5a3c);
+        limb(a, b, .025f, .025f, 5, 0xffc861);
+        tri((V){c.x - .05f, c.y, c.z}, (V){c.x + .05f, c.y, c.z}, (V){c.x, c.y + .1f, c.z + .05f},
+            0xf3d9a5);
+        return;
+    }
+    if (id == POLLARD) {
+        V top = grip(r, 1), low = {top.x, top.y - .55f, top.z + .1f};
+        limb((V){top.x, top.y + .16f, top.z - .03f}, low, .018f, .022f, 5, 0xb98350);
+        taper(low.x, low.y - .06f, low.z, .05f, .09f, .08f, 7, 0x9ea6b3);
         return;
     }
     if (id == DOT) {

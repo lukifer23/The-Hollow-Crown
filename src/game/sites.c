@@ -31,7 +31,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [UNDERFAIR] = {"The Underfair", 14, 17, true},
                              [NIGHT_ROOM] = {"The Night Printer", 11.5f, 13.5f, true},
                              [BELLBOUGH] = {"Bellbough", 59, 59, false},
-                             [OWLHOLD] = {"Owlhold", 10, 13, true}};
+                             [OWLHOLD] = {"Owlhold", 10, 13, true},
+                             [MARCH] = {"The Drowned March", 59, 59, false}};
 const Site sites[SITES] = {
     [LARCH_GATE] = {BLACKROOT, 47, 29, 0xffbc74, "East to Bellbough", ""},
     [BOUGH_GATE] = {BELLBOUGH, -47, 16, 0x85ecd9, "West to Blackroot", ""},
@@ -56,6 +57,20 @@ const Site sites[SITES] = {
     [SOCK_PEGS] = {OWLHOLD, 9.3f, -3.55f, 0x7fb8ff, "Look at the little pegs", ""},
     [HOLD_STOVE] = {OWLHOLD, -8.3f, -1.5f, 0xff9a5c, "Have some soup", ""},
     [ROAD_LAMP] = {OWLHOLD, 0, 10.6f, 0xffd06a, "Look at the great lamp", ""},
+    [MARCH_DOOR] = {OWLHOLD, 9.4f, 7.6f, 0x7fb8ff, "Open the east doors", ""},
+    [SEDGE] = {MARCH, 23, 22.6f, 0x4aa8c9, "Sedge  /  Boat mender", ""},
+    [POLLARD] = {MARCH, -9.4f, 20.4f, 0xd98b3f, "Pollard  /  Cook", ""},
+    [ROW_ROPES] = {MARCH, -26.6f, 19.2f, 0xffc55e, "Haul the mooring ropes", ""},
+    [MARKET_ROPES] = {MARCH, -.7f, 23.2f, 0xffc55e, "Haul the market ropes", ""},
+    [STREET_ROPES] = {MARCH, 28.3f, 24.6f, 0xffc55e, "Haul the street ropes", ""},
+    [SIGNAL_LAMP] = {MARCH, -.6f, 14, 0x7fcbff, "Answer the blue light", ""},
+    [MARCH_BELL] = {MARCH, 25, 52.4f, 0x86e0c0, "Touch the bell", ""},
+    [BELL_RUNNERS] = {MARCH, 20.4f, 55.6f, 0xd9a05c, "Look underneath", ""},
+    [BELL_HEART] = {MARCH, 29.6f, 55.6f, 0xffe19a, "Look inside", ""},
+    [CUP_HOOKS] = {MARCH, -16, 53.4f, 0x7fcbff, "Look at the cups", ""},
+    [OLD_YOKES] = {MARCH, -8, -18.6f, 0xd9a05c, "Look at the yokes", ""},
+    [RED_STEPS] = {MARCH, 28.6f, -11.2f, 0xe0604a, "Count the red steps", ""},
+    [MARCH_OUT] = {MARCH, -50.5f, 16, 0xffc55e, "Back to Owlhold", ""},
     [BIG_WOLF] = {BELLBOUGH, 39.4f, 17.5f, 0xffd66e, "Say hello to the wolf", ""},
     [FORGE_STRAP] = {SHIELD_FORGE, -5.17f, -1.82f, 0xffb74d, "Lift the loose shield", ""},
     [HALL_LINING] = {GREAT_HALL, -7.68f, 5.62f, 0xffcc63, "Search the banner hem", ""},
@@ -381,7 +396,7 @@ const Site sites[SITES] = {
 static const int townsfolk[] = {KEEPER, SMITH,    INNKEEPER, TRADER,    SHEPHERD, PIP,  SAGE, GUARD,
                                 HEALER, STRANGER, AMA,       ORLA,      NIM,      YARA, EDA,  JORY,
                                 BESS,   KIT,      HOBB,      IRIS_WAIN, TANSY,    JOSS,
-                                BROCK,  DOT};
+                                BROCK,  DOT,      SEDGE,     POLLARD};
 _Static_assert(COUNT(townsfolk) == RESIDENTS, "Mismatch between actors and poses");
 // Metres per model unit. A taller stride covers more ground at the
 // same animation phase. Both the schedule and skeleton need the scale.
@@ -392,7 +407,8 @@ float actorHeight(int id) {
         [HEALER] = 1,       [STRANGER] = 1.09f, [AMA] = 1.014f,      [ORLA] = 1.06f,
         [NIM] = .913f,      [YARA] = 1.034f,    [EDA] = .978f,       [JORY] = 1.029f,
         [BESS] = 1.013f,    [KIT] = .933f,      [HOBB] = .985f,      [IRIS_WAIN] = 1.08f,
-        [TANSY] = .974f,    [JOSS] = 1.063f,    [BROCK] = 1.13f,     [DOT] = .802f};
+        [TANSY] = .974f,    [JOSS] = 1.063f,    [BROCK] = 1.13f,     [DOT] = .802f,
+        [SEDGE] = 1.006f,   [POLLARD] = 1.045f};
     return (unsigned)id < SITES && height[id] > 0 ? height[id] : 1;
 }
 
@@ -437,6 +453,11 @@ Site liveSite(const Game *g, int id) {
         Point at = dumplingAt(g);
         s.x = at.x;
         s.z = at.z;
+    }
+    if (g && id == DOT && g->nightWalk.active && g->p.area == BELLBOUGH) {
+        s.area = BELLBOUGH;
+        s.x = g->nightWalk.at.x;
+        s.z = g->nightWalk.at.z;
     }
     int k = (unsigned)id <= STRANGER ? id
             : id == EDA || id == JORY || id == BESS || id == KIT || id == TANSY || id == JOSS

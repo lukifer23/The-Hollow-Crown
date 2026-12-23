@@ -53,6 +53,7 @@ void fieldBookPanel(const Game *g);
 void inkFace(Point a, Point b, Point c, Color ink, int alpha);
 void switchPanel(const Game *g);
 void roadPanel(const Game *g);
+void marchPanel(const Game *g);
 void printPanel(const Game *g);
 void coverPanel(const Game *g);
 void playedTime(const Save *p, char *out, int size);
@@ -92,7 +93,7 @@ enum {
     TREE_PATTERN,
     WHEEL_PATTERN,
     PRINT_COUNT,
-    PRINT_COLS = 13,
+    PRINT_COLS = 9,
     PRINT_ROWS = PRINT_COUNT / PRINT_COLS,
     PRINT_W = 168,
     PRINT_H = 192

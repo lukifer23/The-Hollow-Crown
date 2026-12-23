@@ -483,6 +483,10 @@ void hud(Game *g) {
     case LAMP_TABLE:
         roadPanel(g);
         break;
+    case TIDE_ROPES:
+    case BLUE_SIGNAL:
+        marchPanel(g);
+        break;
     case STAR_SCOPE:
         printPanel(g);
         break;

@@ -54,6 +54,18 @@ Soundscape listenTo(const Game *g) {
                 s.music *= .31f;
                 s.pipes = 0;
             }
+        } else if (a == MARCH) {
+            float quay = nearSound(p, 25, 56, 30);
+            s.theme = M_MARCH;
+            s.wind = .31f;
+            s.water = .5f + .14f * marchTide(g->tick);
+            s.birds = night ? 0 : .27f;
+            s.owls = night ? .3f : 0;
+            s.fire = .4f * nearSound(p, -10.6f, 21.6f, 8);
+            s.pipes = .22f * quay;
+            s.room = .12f + .1f * quay;
+            if (g->page == TIDE_ROPES || g->page == BLUE_SIGNAL)
+                s.music *= .5f;
         } else if (a == BLACKROOT) {
             bool riding = g->page == ROOT_RUN && g->leaf.state != MAP_OF_MARCH;
             s.theme = riding ? M_BRANCHES : M_WICK;

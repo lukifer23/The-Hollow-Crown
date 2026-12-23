@@ -1,4 +1,4 @@
-"""Twenty-three story prints and three drawings to find on the road. RGB, native size."""
+"""Twenty-four story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -996,6 +996,43 @@ def one_lamp(a):
     a.line(GILT,1.2,(103,64),(116,126))
     a.flare(113,50,MILK,7)
 
+def drowned_bell(a):
+    a.stars()
+    a.disc(134,34,11,MILK)
+    a.disc(139,30,10,INDIGO)
+    # Rooftops with their feet in the water. One blue window.
+    for x,w,y,c in ((14,26,80,WINE),(40,22,70,RUST),(126,24,74,WINE),(152,24,64,RUST)):
+        a.poly(INK,(x-w/2-3,y),(x,y-21),(x+w/2+3,y))
+        a.poly(c,(x-w/2,y-1),(x,y-17),(x+w/2,y-1))
+        a.poly(PINE,(x-w/2,y),(x+w/2,y),(x+w/2,112),(x-w/2,112))
+        a.poly(GILT,(x-4,y+7),(x+4,y+7),(x+4,y+18),(x-4,y+18))
+    a.line(HONEY,1.2,(27,60),(60,64),(84,56),(112,64))
+    for i,c in enumerate((MILK,POP,MINT,MILK,HONEY)):
+        x=36+i*15
+        a.poly(c,(x,62),(x+9,62),(x+9,73),(x,73))
+    a.waves(104,SEA)
+    # A small boat with a cup of light at the bow.
+    a.poly(INK,(96,98),(142,98),(133,112),(105,112))
+    a.poly(RUST,(100,101),(138,101),(131,109),(107,109))
+    a.line(INK,2.4,(101,98),(101,80))
+    a.poly("#6fc4ff",(95,80),(107,80),(105,90),(97,90))
+    a.flare(101,74,"#d9f4ff",9)
+    a.poly(INK,(120,98),(122,82),(130,82),(133,98))
+    a.disc(126,78,5,HONEY)
+    a.poly(GILT,(117,76),(135,76),(131,70),(121,70))
+    # Below, the bell. Bigger than the boat, bigger than the houses.
+    for x in (58,110):
+        a.line(HONEY,2.6,(84,124),(x,104))
+    a.poly(INK,(74,122),(94,122),(104,132),(110,154),(120,172),(48,172),(58,154),(64,132))
+    a.poly("#3f8f7c",(76,125),(92,125),(100,134),(106,155),(114,168),(54,168),(62,155),(68,134))
+    a.poly(MINT,(76,126),(82,126),(76,142),(71,158),(63,167),(56,167),(64,154),(70,135))
+    a.line(GILT,2,(61,158),(84,161),(107,158))
+    a.line(INK,1.4,(74,144),(94,144))
+    a.line(INK,1.4,(73,148),(95,148))
+    for r in (46,56,66):
+        a.draw.arc(tuple(round(v*S) for v in (84-r,150-r*.5,84+r,150+r*.5)),20,160,ImageColor.getrgb(MINT),round(1.1*S))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1005,14 +1042,14 @@ def main():
              (hanging_sky, INDIGO, PINE), (unopened, WINE, POP),
              (noon_cage, INDIGO, RUST), (small_lamp, INK, SEA),
              (white_tines, INDIGO, SEA), (pocket_heavens, WINE, PINE), (two_receivers, INDIGO, POP),
-             (one_lamp, INDIGO, SEA),
+             (one_lamp, INDIGO, SEA), (drowned_bell, INDIGO, POP),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==26
-    art = Image.new("RGB", (W*13, H*2))
+    assert len(pages)==27
+    art = Image.new("RGB", (W*9, H*3))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<23 else i-11, top, bottom)
+        page = Print(i if i<12 else i+3 if i<24 else i-12, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%13*W, i//13*H))
+        art.paste(page.finish(), (i%9*W, i//9*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

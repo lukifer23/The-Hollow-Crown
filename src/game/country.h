@@ -37,7 +37,8 @@ extern const int ntrails, copperSpur;
     F(BELLWATER, falls, 512, fallsSites) \
     F(SPINE, winter, 512, snowSites) \
     F(BLACKROOT, blackroot, 512, rootSites) \
-    F(BELLBOUGH, bellbough, 512, boughSites)
+    F(BELLBOUGH, bellbough, 512, boughSites) \
+    F(MARCH, march, 512, marchSites)
 #define LAND_INDEX(area, image, size, flags) INDEX_##area,
 enum { LANDSCAPES(LAND_INDEX) OUTDOORS };
 #undef LAND_INDEX
@@ -56,5 +57,7 @@ static inline bool outside(int a) {
 Grove *grove(int area);
 float countryGround(int area, float x, float z);
 bool landscapeBlocks(int area, float x, float z, float r, float height);
+float marchFloor(float x, float z);
+float marchStreet(float x, float z);
 bool onTrail(int area, float x, float z, float margin);
 void seedUplands(int area);

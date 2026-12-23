@@ -8,7 +8,8 @@ static const float work[] = {
     [HEALER] = 1.56f,   [STRANGER] = 1.14f, [AMA] = 2.431f,      [ORLA] = 1.9f,
     [NIM] = 2.84f,      [YARA] = 1.1f,      [EDA] = -1.246f,     [JORY] = -2.6f,
     [BESS] = -1.24f,    [KIT] = .43f,       [HOBB] = 2.02f,      [IRIS_WAIN] = 2.52f,
-    [TANSY] = -2.27f,   [JOSS] = .68f,      [BROCK] = 1.9f,      [DOT] = -.9f};
+    [TANSY] = -2.27f,   [JOSS] = .68f,      [BROCK] = 1.9f,      [DOT] = -.9f,
+    [SEDGE] = -1.35f,   [POLLARD] = .55f};
 
 // Time since the last impact. The rhythm leaves a space for Talla
 // to inspect the bar every third tap.
@@ -54,7 +55,7 @@ void updateNeighbors(Game *g, bool place) {
         float home = work[id];
         if (place)
             *n = (Neighbor){.facing = home, .at = {s->x, s->z}, .heading = home};
-        if (p->area != s->area)
+        if (p->area != s->area || (id == DOT && g->nightWalk.active))
             continue;
         if (s->area == FIELD || s->area == BELLBOUGH)
             routine(g, id, n, place, home);

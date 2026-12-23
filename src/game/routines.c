@@ -30,6 +30,10 @@ const char *stationName(const Game *g, int id) {
         return "By the road table";
     if (id == DOT)
         return "Filling the lamps";
+    if (id == SEDGE)
+        return "Mending a hull";
+    if (id == POLLARD)
+        return "At the soup boat";
     if (id == EDA || id == JORY || id == BESS || id == KIT || id == TANSY || id == JOSS)
         return g->folk[actorIndex(id)].station;
     if ((unsigned)id > STRANGER)
@@ -157,7 +161,8 @@ const Task *findResident(int id) {
         {0, YARA, "Find Yara"},      {0, EDA, "Find Eda"},     {0, JORY, "Find Jory"},
         {0, BESS, "Find Bess"},      {0, KIT, "Find Kit"},     {0, HOBB, "Find Hobb"},
         {0, IRIS_WAIN, "Find Iris"}, {0, TANSY, "Find Tansy"}, {0, JOSS, "Find Joss"},
-        {0, BROCK, "Find Brock"},    {0, DOT, "Find Dot"}};
+        {0, BROCK, "Find Brock"},    {0, DOT, "Find Dot"},
+        {0, SEDGE, "Find Sedge"},    {0, POLLARD, "Find Pollard"}};
     for (int i = 0; i < COUNT(remote); i++)
         if (remote[i].site == id)
             return remote + i;
@@ -210,9 +215,23 @@ const Task *visitGoal(const Save *p, int id) {
         const Task *back = ledgerGoal(p, Q_QUILT);
         return id == NIM && back->site == TIDE_STAIR ? findResident(id) : back;
     }
+    // Out through the fort first, whoever it is and however they are found.
+    if (p->area == MARCH && sites[id].area != MARCH)
+        return roadTo(MARCH, FIELD);
+    if (p->area == OWLHOLD && sites[id].area != OWLHOLD && sites[id].area != MARCH)
+        return holdTask(p, Q_BELL);
     if (id == NIM) {
         static const Task door = {0, TIDE_DOOR, "Under the falls"};
         return p->area == BELLWATER ? &door : roadTo(p->area, BELLWATER);
+    }
+    if (id == SEDGE || id == POLLARD) {
+        static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
+        static const Task east = {0, MARCH_DOOR, "Through the east doors"};
+        if (p->area == MARCH)
+            return findResident(id);
+        return p->area == OWLHOLD     ? &east
+               : p->area == BELLBOUGH ? &fort
+                                      : roadTo(p->area, BELLBOUGH);
     }
     if (id == BROCK || id == DOT) {
         // Everyone else in the forest lives outside the wardens' door.
@@ -221,7 +240,6 @@ const Task *visitGoal(const Save *p, int id) {
             return &door;
         if (p->area != OWLHOLD)
             return roadTo(p->area, BELLBOUGH);
-    } else if (p->area == OWLHOLD)
-        return holdTask(p, Q_BELL);
+    }
     return sites[id].area == p->area ? findResident(id) : roadTo(p->area, sites[id].area);
 }

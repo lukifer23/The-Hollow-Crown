@@ -138,6 +138,10 @@ void watchtower(void) {
     watchGate(h);
 }
 void soil(int area, int X, int Z) {
+    if (area == MARCH) {
+        marchSoil(X, Z);
+        return;
+    }
     for (int x = X; x < X + 16; x += 2)
         for (int z = Z; z < Z + 16; z += 2) {
             if (area != FIELD && dist(x, z - 25) > 79)
@@ -151,6 +155,10 @@ void soil(int area, int X, int Z) {
 }
 void terrain(int area, int X, int Z, bool middle) {
     seed = 333u + X * 11231u + Z * 7727u;
+    if (area == MARCH) {
+        marchCell(X, Z);
+        return;
+    }
     if (area != FIELD)
         fieldPlants(area, X, Z);
     else
@@ -238,7 +246,7 @@ void buildLandmarks(int area) {
             if (area == FIELD)
                 endLandmark();
         }
-    if (area == BLACKROOT || area == BELLBOUGH)
+    if (area == BLACKROOT || area == BELLBOUGH || area == MARCH)
         return;
     if (area == SPINE) {
         snowLandmarks();

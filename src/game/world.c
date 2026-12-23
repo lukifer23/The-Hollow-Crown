@@ -82,6 +82,8 @@ float surface(int area, float x, float z) {
         return clamp((z + 8) * .25f, 0, 4);
     if (!outside(area))
         return 0;
+    if (area == MARCH) // Over open water the lens stays clear of the swell.
+        return marchStreet(x, z) > -.3f ? marchFloor(x, z) : .3f;
     if (area == BELLBOUGH && z >= CUT_SOUTH && z <= CUT_NORTH && fabsf(x) <= 2.2f)
         return ropeFloor(z);
     if (area == SPINE && fabsf(x) < 1.87f && z > 9.28f && z < 12.67f)
@@ -157,6 +159,10 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {BELLBOUGH, -1, 39.8f, 13.2f, .24f, 0, 3.4f},
                                    {BELLBOUGH, -1, 46.2f, 12.9f, .24f, 0, 3.4f},
                                    {BELLBOUGH, -1, 41.5f, 21.7f, 1.35f, 0, 1.6f},
+                                   {MARCH, MARCH_BELL, 25, 56.6f, 3.2f, 0, 5.4f},
+                                   {MARCH, SIGNAL_LAMP, .5f, 13.2f, .55f, 0, 2.6f},
+                                   {MARCH, POLLARD, -10.6f, 21.6f, .62f, 0, 1.1f},
+                                   {MARCH, SEDGE, 21.3f, 24, 1.1f, .6f, 1.2f},
                                    {OWLHOLD, ROAD_TABLE, 0, -1.5f, 1.9f, 1.15f, 1.12f},
                                    {OWLHOLD, HOLD_STOVE, -9.2f, -1.5f, .82f, 2.2f, 5.6f},
                                    {OWLHOLD, WATCH_LOG, 5.6f, 4.5f, .62f, .46f, 1.4f},

@@ -14,6 +14,7 @@ winter = name == 'winter'
 river = name == 'falls'
 bough = name == 'bellbough'
 forest = name == 'blackroot' or bough
+march = name == 'march'
 data = (Path(sys.argv[2]).read_text() if len(sys.argv) > 2 else
         subprocess.check_output(['build/survey', name], text=True))
 trees, trails, elders = [], [], []
@@ -43,6 +44,8 @@ if forest:
     palette=('#264660','#1f3850','#295666','#3e506a','#28635c','#195555')
 if bough:
     palette=('#263b52','#293555','#26555b','#405267','#263d4e','#28716c')
+if march:
+    palette=('#b9a88f','#a89a8b','#c4b094','#9c948d','#b3a089','#ab9f94')
 im=Image.new('RGB',(size,size),palette[1])
 pen=ImageDraw.Draw(im)
 for i in range(2270):
@@ -63,6 +66,8 @@ flakes=((248,245,255,129),(61,130,166,32),(133,181,217,76)) if winter else (
     (221,216,114,70),(31,95,70,52),(178,204,109,56))
 if forest:
     flakes=((55,178,146,41),(101,220,196,36),(132,89,191,55),(22,23,51,36))
+if march:
+    flakes=((92,122,104,40),(228,208,170,46),(108,98,112,38))
 for i in range(21600):
     x,z=rand(-64,64),rand(-40,88)
     pen.polygon(leaf(x,z,rand(.15,.86),rand(.085,.49)),
@@ -144,6 +149,28 @@ for radius,*points in trails:
                 for sign in (-1,1):
                     if not j%3:
                         pen.point(stone(0,sign*radius*.892),'#e3ab66')
+if march:
+    # Worn flagstones in offset courses, bright at the crown of each street,
+    # with damp green joints. The quays cut this picture to shape.
+    for j in range(int(128/1.1)):
+        z=-40+1.1*j
+        x=-64+(j%2)*.8
+        while x<64:
+            w=rand(1.1,2.1)
+            tone=rng.choice(('#cdb995','#bfae93','#d6c19b','#b5a694','#c8ad86'))
+            pen.polygon([uv(x+.09,z+.1),uv(x+w-.12,z+.08),uv(x+w-.08,z+1),uv(x+.11,z+1.02)],tone)
+            pen.line([uv(x+.12,z+1.0),uv(x+w-.12,z+1.0)],'#d9c5a0',1)
+            if rand(0,1)<.17:
+                pen.polygon(leaf(x+w*.5,z+.5,rand(.1,.34),rand(.08,.2)),'#7f9a80')
+            x+=w
+    for x,z,r,c in ((-6,17.5,2.6,'#4e8f98'),(25,20,2.2,'#4e8f98'),(-16,52,1.7,'#b8614c'),(-8,-17,1.7,'#b8614c')):
+        # A compass of coloured stone in each square.
+        for i in range(8):
+            a=i*math.pi/4
+            q=r*(1.15 if i%2==0 else .72)
+            pen.polygon([uv(x,z),uv(x+math.cos(a-.24)*q*.45,z+math.sin(a-.24)*q*.45),
+                         uv(x+math.cos(a)*q,z+math.sin(a)*q),
+                         uv(x+math.cos(a+.24)*q*.45,z+math.sin(a+.24)*q*.45)],c if i%2==0 else '#e7cf94')
 sun=Image.new('L',im.size)
 pen=ImageDraw.Draw(sun)
 for x,z,r,k in trees:

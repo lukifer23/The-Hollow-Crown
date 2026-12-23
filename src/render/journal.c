@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP};
+        I_LAMP,   I_BELL};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -24,7 +24,8 @@ const char *questRegion(int id) {
         "Gannet Farm",  "Copper Kettle",   "Bellcut",        "Saltwake",    "Salt pools",
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
-        "Bellbough",    "Owlhold"};
+        "Bellbough",    "Owlhold",
+        "Drowned March"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -132,6 +133,16 @@ static void quests(Game *g) {
             label(55, 366, 0, TEAL, "Knitted owl   /   Quiet steps after dark");
         else
             label(55, 366, 0, MUTED, "%d of %d roads lit    /    Y   Read a hint", roadsLit(p), ROADS);
+    } else if (g->row == Q_WATERBELL) {
+        milestones((Entry[]){{"Light", p->march & ANSWERED_BLUE},
+                             {"Sedge", p->march & MET_SEDGE},
+                             {"Bell", p->march & FOUND_BELL},
+                             {"Tansy", p->march & CARRIED_WORD}});
+        int stairs = !!(p->march & ROW_SET) + !!(p->march & MARKET_SET) + !!(p->march & STREET_SET);
+        if (done)
+            label(55, 366, 0, TEAL, "Little blue cup   /   A light after dark");
+        else
+            label(55, 366, 0, MUTED, "%d of %d stairs set    /    Y   Read a hint", stairs, TIDES);
     } else if (g->row == Q_LISTENER) {
         milestones((Entry[]){{"Song", stagCalled(p)},
                              {"Stag", p->listener & WHITE_SKETCH},
@@ -614,6 +625,24 @@ static void valleyMap(Game *g) {
         disc(x, y, 23, 0x326b69);
         rect(x - 4, y - 30, 8, 60, 0xf0cc8e, 255);
         rect(x - 30, y - 4, 60, 8, 0xf0cc8e, 255);
+    } else if (area == MARCH) {
+        // Streets, houses and boats. Stairs show solid once they can be walked.
+        rect(mx(-60), my(84), mx(60) - mx(-60), my(-34) - my(84), 0x3f8a97, 255);
+        for (float wx = -58; wx < 58; wx += 1.5f)
+            for (float wz = -30; wz < 82; wz += 1.5f) {
+                int gap = gapAt(wx, wz, 0);
+                if (marchStreet(wx, wz) > -.3f && (gap < 0 || (p->march & (ROW_SET << gap))))
+                    rect(mx(wx) - 1, my(wz) - 1, 4, 4, gap < 0 ? 0xe2cfa6 : 0xe59d5c, 255);
+                else if (gap >= 0 && ((int)(wx + wz) & 3) == 0)
+                    rect(mx(wx) - 1, my(wz) - 1, 3, 3, INK, 200);
+            }
+        for (int i = 0; i < nMarchHouses; i++) {
+            const House *h = marchHouses + i;
+            rect(mx(h->x - h->w), my(h->z + h->d), mx(h->x + h->w) - mx(h->x - h->w),
+                 my(h->z - h->d) - my(h->z + h->d), i % 2 ? 0xa3594a : 0x3d6480, 255);
+        }
+        if (p->march & FOUND_BELL)
+            icon(mx(25) - 10, my(56.6f) - 10, 20, I_BELL, 0x35685f);
     } else if (area == BELLWATER) {
         rect(mx(-4), my(62), 22, 235, 0x4eafc4, 255);
         rect(mx(-6), my(14), 32, 10, 0xf1b55e, 255);

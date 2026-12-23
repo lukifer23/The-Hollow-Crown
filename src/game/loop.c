@@ -172,6 +172,14 @@ static void menu(Game *g, Cmd c) {
         roadInput(g, c);
         return;
     }
+    if (g->page == TIDE_ROPES) {
+        tideInput(g, c);
+        return;
+    }
+    if (g->page == BLUE_SIGNAL) {
+        signalInput(g, c);
+        return;
+    }
     if (g->page == STAR_SCOPE) {
         scopeInput(g, c);
         return;
@@ -543,8 +551,11 @@ static void playTick(Game *g, Cmd c) {
         else if (watchesTown(&g->p) && g->speaking == 28)
             g->sound = BELL;
     }
-    if (g->page == PLAY || g->page == TALK)
+    if (g->page == PLAY || g->page == TALK) {
         dumplingTick(g);
+        roundTick(g);
+    }
+    marchTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)
