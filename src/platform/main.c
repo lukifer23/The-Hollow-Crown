@@ -197,6 +197,11 @@ int main(int argc, char **argv) {
         return 2;
     }
     void (*finish)(void) = syncGpu ? SDL_GL_GetProcAddress("glFinish") : NULL;
+    void (*flush)(void) = SDL_GL_GetProcAddress("glFlush");
+    if (!flush) {
+        fprintf(stderr, "Missing glFlush\n");
+        return 2;
+    }
     if (syncGpu && !finish) {
         fprintf(stderr, "GPU sync requested but glFinish is unavailable\n");
         return 2;
@@ -369,6 +374,10 @@ int main(int argc, char **argv) {
             finish();
             t2 = now();
         }
+        // KMSDRM waits for the last flip before it submits the end of this one.
+        // Send it first, so the GPU can work through that wait. This returns
+        // at once and never waits for the picture.
+        flush();
         SDL_GL_SwapWindow(w);
         double t3 = now();
         if (pace && t3 - last < pace - 1)

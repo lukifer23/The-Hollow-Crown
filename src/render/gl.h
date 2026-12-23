@@ -19,6 +19,7 @@
     F(DeleteShader)                                                                                \
     F(UseProgram)                                                                                  \
     F(GetUniformLocation)                                                                          \
+    F(Uniform1f)                                                                                   \
     F(Uniform4f)                                                                                   \
     F(GetString)                                                                                   \
     F(GetIntegerv)                                                                                 \
@@ -44,6 +45,7 @@
     F(RenderbufferStorage)                                                                         \
     F(FramebufferRenderbuffer)                                                                     \
     F(CheckFramebufferStatus)                                                                      \
+    F(DepthFunc)                                                                                   \
     F(Viewport)                                                                                    \
     F(ClearColor)                                                                                  \
     F(Clear)                                                                                       \
@@ -69,6 +71,8 @@ API(DECLARE_GL)
 // All graphics calls belong to the SDL thread.
 void cameraUniforms(GLuint id, int area);
 void batch(int start, int count);
+// As batch, for a range of the bound landscape. The village shares corners.
+void landBatch(GLuint buffer, int start, int count);
 bool firstScenery(void);
 bool firstRooms(int landscapes);
 bool prepareRoom(int area);

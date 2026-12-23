@@ -59,6 +59,10 @@ static struct {
     int ready, target, offset;
 } ink;
 static uint16_t elements[SIDE * SIDE * MAX_INDICES];
+// The GPU runs the vertex program over everything between the lowest and the
+// highest index of a draw. Number the coarse ground first, row by row, so the
+// country behind the lens is not part of that range. Fine seams come after.
+static uint16_t seat[SHEETS][SHEET_VERTICES];
 static int farBytes, nearBytes;
 static unsigned serial;
 static bool aloft;
@@ -89,6 +93,29 @@ static bool upload(GLuint *buffer, int count) {
     return GetError() == GL_NO_ERROR;
 }
 
+static void renumber(int sheet, GroundPlan *p) {
+    for (int k = 0; k < p->count; k++)
+        p->indices[k] = seat[sheet][p->indices[k]];
+}
+
+static int seatRows(int sheet, unsigned mask, int taken, bool *seated, Vertex *out) {
+    const Sheet *map = landscape + sheet;
+    for (int row = 0; row < map->side; row++)
+        for (int col = 0; col < map->side; col++) {
+            GroundPlan plan = hills[pageIndex(map->left, row + map->bottom) + col].ground;
+            joinGround(map, &plan, col, row, mask);
+            for (int k = 0; k < plan.count; k++) {
+                int v = plan.indices[k];
+                if (seated[v])
+                    continue;
+                seated[v] = true;
+                out[taken] = verts[v];
+                seat[sheet][v] = taken++;
+            }
+        }
+    return taken;
+}
+
 static bool prepareSheet(int sheet, Row *rows) {
     const Sheet *map = landscape + sheet;
     Panorama *view = vista + sheet;
@@ -108,7 +135,17 @@ static bool prepareSheet(int sheet, Row *rows) {
                 expand(&r->bounds, pages[col].ground.bounds);
         }
     }
-    return upload(&view->ground, map->vertices);
+    _Static_assert(2 * SHEET_VERTICES <= COUNT(verts), "sort one sheet beside itself");
+    static bool seated[SHEET_VERTICES];
+    memset(seated, 0, sizeof seated);
+    Vertex *out = verts + SHEET_VERTICES;
+    int kept = seatRows(sheet, 0, 0, seated, out);
+    kept = seatRows(sheet, 15, kept, seated, out);
+    memmove(verts, out, kept * sizeof *out);
+    for (int row = 0; row < map->side; row++)
+        for (int col = 0; col < map->side; col++)
+            renumber(sheet, &hills[pageIndex(map->left, row + map->bottom) + col].ground);
+    return upload(&view->ground, kept);
 }
 
 // A row belongs to one sheet. The same latitude can now contain several.
@@ -515,7 +552,7 @@ static bool closeAt(int i, int j) {
 
 // Each sheet owns a single 16-bit index stream assembled in the same
 // scratch space. At the join its neighbor can be on a different texture.
-static void drawHorizon(int sheet) {
+static void drawHorizon(int sheet, bool seams) {
     int n = 0;
     const Sheet *map = landscape + sheet;
     const Panorama *view = vista + sheet;
@@ -530,8 +567,13 @@ static void drawHorizon(int sheet) {
             int i = map->left + col;
             int mask = (closeAt(i, j - 1) ? SOUTH : 0) | (closeAt(i, j + 1) ? NORTH : 0) |
                        (closeAt(i - 1, j) ? WEST : 0) | (closeAt(i + 1, j) ? EAST : 0);
+            if (!mask == seams)
+                continue;
             GroundPlan *g = &p[col].ground;
-            joinGround(map, g, col, row, mask);
+            if (g->adjacent != mask) {
+                joinGround(map, g, col, row, mask);
+                renumber(sheet, g);
+            }
             memcpy(elements + n, g->indices, g->count * sizeof(uint16_t));
             n += g->count;
         }
@@ -575,11 +617,27 @@ static void farTrees(int sheet) {
 void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
     float s = sinf(yaw), c = cosf(yaw);
     selectPages(f);
+    cameraUniforms(world, FIELD);
+    int first = stats.tris;
+    for (int k = 0; k < SLOTS; k++) {
+        Patch *p = cache + k;
+        if (!p->visible[1])
+            continue;
+        linkBuffer(p->buffer);
+        closeTrees(p, f, s, c);
+    }
+    stats.closeTris += stats.tris - first;
+    first = stats.tris;
+    for (int n = 0; n < SHEETS; n++)
+        if (vista[n].visible)
+            farTrees(n);
+    stats.horizonTris += stats.tris - first;
     ActiveTexture(GL_TEXTURE1);
     BindTexture(GL_TEXTURE_2D, brush);
     ActiveTexture(GL_TEXTURE0);
     cameraUniforms(meadow, FIELD);
     GLint survey = GetUniformLocation(meadow, "survey");
+    DepthFunc(GL_LEQUAL);
     for (int n = 0; n < SHEETS; n++) {
         const Panorama *view = vista + n;
         const Sheet *map = landscape + n;
@@ -600,23 +658,11 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
         }
         stats.closeTris += stats.tris - first;
         first = stats.tris;
-        if (view->visible)
-            drawHorizon(n);
+        if (view->visible) {
+            drawHorizon(n, false);
+            drawHorizon(n, true);
+        }
         stats.horizonTris += stats.tris - first;
     }
-    cameraUniforms(world, FIELD);
-    int first = stats.tris;
-    for (int k = 0; k < SLOTS; k++) {
-        Patch *p = cache + k;
-        if (!p->visible[1])
-            continue;
-        linkBuffer(p->buffer);
-        closeTrees(p, f, s, c);
-    }
-    stats.closeTris += stats.tris - first;
-    first = stats.tris;
-    for (int n = 0; n < SHEETS; n++)
-        if (vista[n].visible)
-            farTrees(n);
-    stats.horizonTris += stats.tris - first;
+    DepthFunc(GL_LESS);
 }

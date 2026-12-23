@@ -118,7 +118,7 @@ void finishCutaway(GLuint leaves, GLuint world, int area) {
         }
         stats.coverDraws++;
         stats.coverTris += draw.count / 3;
-        batch(draw.first, draw.count);
+        landBatch(draw.buffer, draw.first, draw.count);
     }
     UseProgram(world);
 }

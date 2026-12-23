@@ -59,23 +59,6 @@ void endLandmark(void) {
     head = nv;
 }
 
-static void drawMonuments(const Frustum *f) {
-    int start = 0, count = 0;
-    for (int i = 0; i < monumentCount; i++) {
-        const Cell *m = monuments + i;
-        if (inFrustum(f, &m->bounds)) {
-            if (!count)
-                start = m->start;
-            count += m->count;
-        } else if (count) {
-            batch(start, count);
-            count = 0;
-        }
-    }
-    if (count)
-        batch(start, count);
-}
-
 void treerange(int i, int start) {
     if (writing->spanCount >= CANOPY)
         abort();
@@ -103,7 +86,94 @@ static void buildPart(int area, int i, int total) {
     writing->cells[i] = (Cell){total, nv, x + 8, z + 8, measure(verts, nv)};
 }
 
-enum { STATIC_VERTICES = 600000 };
+enum { STATIC_VERTICES = 600000, NEARBY = 8 };
+
+// A flat panel repeats two of its six corners, and this GPU works through
+// every one it is given. The village keeps each corner once. Ranges are still
+// counted in the original corners, so cells, trees and landmarks don't change.
+// Sixteen bit indices need a fresh base now and then.
+static struct {
+    uint16_t *corner;
+    struct {
+        int first, end, base;
+    } run[8];
+    int runs;
+} village;
+
+// Pack in place. Only look back a few corners, which keeps ranges compact.
+static int weld(Vertex *v, int count) {
+    free(village.corner);
+    memset(&village, 0, sizeof village);
+    if (!(village.corner = malloc(count * sizeof *village.corner)))
+        return -1;
+    int kept = 0, base = 0;
+    village.run[village.runs++].first = 0;
+    for (int i = 0; i < count; i++) {
+        if (i % 3 == 0 && kept - base > UINT16_MAX - 3) {
+            if (village.runs == COUNT(village.run))
+                return -1;
+            village.run[village.runs - 1].end = i;
+            base = kept;
+            village.run[village.runs].first = i;
+            village.run[village.runs++].base = base;
+        }
+        int j = kept - 1, last = kept - NEARBY < base ? base : kept - NEARBY;
+        while (j >= last && memcmp(v + j, v + i, sizeof *v))
+            j--;
+        if (j < last)
+            v[j = kept++] = v[i];
+        village.corner[i] = j - base;
+    }
+    village.run[village.runs - 1].end = count;
+    return kept;
+}
+
+static void corners(int base) {
+    VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), (void *)(base * sizeof(Vertex)));
+    VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex),
+                        (void *)(base * sizeof(Vertex) + 12));
+}
+
+void landBatch(GLuint buffer, int start, int count) {
+    if (buffer != mapsInUse[0].vbo) {
+        batch(start, count);
+        return;
+    }
+    for (int k = 0; k < village.runs && count > 0; k++) {
+        if (start >= village.run[k].end)
+            continue;
+        int n = village.run[k].end - start;
+        if (n > count)
+            n = count;
+        corners(village.run[k].base);
+        DrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, village.corner + start);
+        stats.calls++;
+        stats.tris += n / 3;
+        start += n;
+        count -= n;
+    }
+}
+
+static void piece(int start, int count) {
+    landBatch(active->vbo, start, count);
+}
+
+static void drawMonuments(const Frustum *f) {
+    int start = 0, count = 0;
+    for (int i = 0; i < monumentCount; i++) {
+        const Cell *m = monuments + i;
+        if (inFrustum(f, &m->bounds)) {
+            if (!count)
+                start = m->start;
+            count += m->count;
+        } else if (count) {
+            piece(start, count);
+            count = 0;
+        }
+    }
+    if (count)
+        piece(start, count);
+}
 
 // The CPU staging array lives only for this transfer, never on steady frames.
 static bool makeScenery(int area) {
@@ -134,7 +204,13 @@ static bool makeScenery(int area) {
         memcpy(all + total, verts, nv * sizeof(Vertex));
         total += nv;
     }
-    int bytes = total * sizeof(Vertex);
+    int kept = weld(all, total);
+    if (kept < 0) {
+        fprintf(stderr, "Village corners exceeded their index runs\n");
+        free(all);
+        return false;
+    }
+    int bytes = kept * sizeof(Vertex);
     stats.prepareMs += elapsedMs(begin);
     begin = SDL_GetPerformanceCounter();
     BufferData(GL_ARRAY_BUFFER, bytes, all, GL_STATIC_DRAW);
@@ -142,7 +218,8 @@ static bool makeScenery(int area) {
     free(all);
     stats.uploadBytes += bytes;
     active->bytes = bytes;
-    fprintf(stderr, "landscape %d, %d triangles, %d KiB\n", area, total / 3, bytes / 1024);
+    fprintf(stderr, "landscape %d, %d triangles, %d KiB, %d of %d corners\n", area, total / 3,
+            bytes / 1024, kept, total);
     return GetError() == GL_NO_ERROR;
 }
 
@@ -362,7 +439,7 @@ bool primeSurfaces(GLuint soil) {
     cameraUniforms(soil, FIELD);
     for (int i = 1; i < COUNT(surfaces); i++) {
         BindTexture(GL_TEXTURE_2D, surfaces[i]);
-        DrawArrays(GL_TRIANGLES, field->cells[GROUND + 12].start, 6);
+        landBatch(field->vbo, field->cells[GROUND + 12].start, 6);
     }
     return GetError() == GL_NO_ERROR;
 }
@@ -408,6 +485,8 @@ void freeScenery(void) {
     DeleteTextures(COUNT(surfaces), surfaces);
     for (int i = 0; i < COUNT(mapsInUse); ++i)
         DeleteBuffers(1, &mapsInUse[i].vbo);
+    free(village.corner);
+    memset(&village, 0, sizeof village);
     memset(mapsInUse, 0, sizeof mapsInUse);
     freeRooms();
     freeCountry();
@@ -430,12 +509,12 @@ static void submitCells(const Cell *cells, const bool *visible, const Span *skip
         } while (i < CHUNKS && visible[i]);
         while (j < skips && skip[j].start < end) {
             if (skip[j].start >= start) {
-                batch(start, skip[j].start - start);
+                piece(start, skip[j].start - start);
                 start = skip[j].end;
             }
             j++;
         }
-        batch(start, end - start);
+        piece(start, end - start);
     }
 }
 
@@ -474,11 +553,6 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
         }
         stats.cells += visible[i] || groundVisible[i] || (field && (woods[i] || homes[i]));
     }
-    cameraUniforms(soilP, a);
-    if (active->painted != surveyIndex(a))
-        abort();
-    BindTexture(GL_TEXTURE_2D, surfaces[active - mapsInUse]);
-    submitCells(cells+GROUND, groundVisible, NULL, 0);
     cameraUniforms(worldP, a);
     // Spans are in cell order. Keep every overlap even during a dive
     // through a dense canopy, with scratch space bounded by the source.
@@ -503,10 +577,19 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     if (field)
         drawMonuments(f);
     else
-        batch(cells[MONUMENTS].start, cells[MONUMENTS].count);
+        piece(cells[MONUMENTS].start, cells[MONUMENTS].count);
     submitCells(cells, visible, skip, skips);
     if (field) {
         submitCells(middle, woods, NULL, 0);
         submitCells(buildings, homes, NULL, 0);
     }
+    cameraUniforms(soilP, a);
+    if (active->painted != surveyIndex(a))
+        abort();
+    BindTexture(GL_TEXTURE_2D, surfaces[active - mapsInUse]);
+    // Ground goes last but still wins a tie, so a trunk or a bank meets it
+    // along the same line at every distance.
+    DepthFunc(GL_LEQUAL);
+    submitCells(cells+GROUND, groundVisible, NULL, 0);
+    DepthFunc(GL_LESS);
 }

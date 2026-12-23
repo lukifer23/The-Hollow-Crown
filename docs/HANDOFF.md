@@ -1,12 +1,21 @@
-# The Hollow Crown · 0.87 · Another Dawn
+# The Hollow Crown · 0.88 · The Clear Road
 
-**0.87 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. See [Next](#next) for the whole-game review.
+**0.88 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
-The original Tekko has [0.87](VALIDATION.md#physical-087) with the 0.86 rollback pair under `.pre-087`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
+The original Tekko has [0.88](VALIDATION.md#physical-088) with the 0.87 rollback pair under `.pre-088`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.88 draws the same pictures with less work. Nothing was added, removed or renumbered, and no rule or save changed. See [how a frame is ordered](ARCHITECTURE.md#what-a-frame-costs) and [validation](VALIDATION.md#088--the-clear-road).
+
+* **Every vertex pays for its whole program on this graphics chip.** Give a new surface its own small shader. Never add an output to all of them.
+* **Draw order is nearest first.** Moving things, then buildings and trees, then ground, then sky. Ground is drawn last but wins a tie. Keep both halves of that rule.
+* **Village ranges are counted in original corners** and drawn through `landBatch`. A plain `batch` on the village buffer would draw the wrong triangles.
+* The village is held at 36.8 FPS by the rhythm of the screen, not by any one thing in view. The [experiments](VALIDATION.md#where-the-village-settles) say what it would take to pass that.
+
+## Previous build · 0.87
 
 0.87 adds [Another Dawn](TRAVELERS_GUIDE.md#another-dawn), an optional second journey from a finished traveler into an empty slot. Nothing earlier was removed or renumbered. See the [records](ARCHITECTURE.md#another-dawn), the [authoring rules](CONTENT.md#second-journeys), the [story notes](NARRATIVE.md#another-dawn) and [validation](VALIDATION.md#087--another-dawn).
 
@@ -21,7 +30,7 @@ The original Tekko has [0.87](VALIDATION.md#physical-087) with the 0.86 rollback
 
 **The owner's direction, December 2026.** Effort is split 35% campaign and country, 30% combat, magic, enemies, hunting, bosses and guild, 20% economy, ownership and equipment, 15% environment, art and activities. The river chapter and combat feel with more enemies and magic are done. The Nightwardens, their hunts and the Briar King are done. An inn to own is done, with the economy measured. Emberfall, the Underdeep, the Glass Coast and King's Rest are done. The last meeting, both endings and an optional second journey are done. Next comes a review of the whole game. Danger stays optional and signed. Friendly animals and people can never be hunted. The owner has asked for each release to follow the last, on to the end of the campaign, without waiting to be asked. Keep handheld tests to a minute or two.
 
-## Previous build · 0.86
+## Earlier build · 0.86
 
 0.86 adds [the last meeting](TRAVELERS_GUIDE.md#the-last-meeting), story 45. The campaign now has an ending, in fact two. Five guests, a seating puzzle, a very small chair, a tired old order that gets up, a choice, a sky, the bell, and an optional signed bad winter. Nothing earlier was removed or renumbered. See the [records](ARCHITECTURE.md#the-last-meeting), the [authoring rules](CONTENT.md#endings-and-old-friends), the [story notes](NARRATIVE.md#the-last-meeting) and [validation](VALIDATION.md#086--the-last-meeting).
 
@@ -270,12 +279,13 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next
 
-0.87 delivered [Another Dawn](ROADMAP.md#after-the-pass--a-traveler-to-keep). The road from the first bell to both endings and round again can now be played. The next task is the [whole-game review](ROADMAP.md#late-campaign-review--play-the-whole-journey).
+The owner has asked for the whole existing game to be made as good as it can be before anything new is opened. The [refinement pass](ROADMAP.md#the-refinement-pass) holds the order of work and the [audit](AUDIT.md) holds the findings. Do not begin the Age of Dawn.
 
-1. **The village green.** Bring it from 33 to 37 FPS to above 40 on the handheld. The [measurements](VALIDATION.md#the-village-green) say the graphics chip is the limit. Start with less detail in the distance, then with consistent triangle winding so that hidden sides can be skipped.
-2. **Play every act fresh**, in unexpected orders, by day and night, following each lead from its first hint to its last reaction. Track each problem with a place, a starting save and steps.
-3. **Read every line and look at every page** at handheld size.
-4. Then plan the Age of Dawn with the owner.
+1. **Fix what the audit has found**, most serious first. Add a check for each defect that would have caught it.
+2. **Play every act as somebody new**, without the recorded routes. Then again peacefully, for the fighting, off the road, as a collector, as a trader, after a long break and as somebody who never does the expected thing.
+3. **Give the weakest places and people a turn.** Start with the Briar King's looks, sparse interiors and residents who have not noticed how the story ended.
+4. **Balance gear, difficulty and money** from measurements.
+5. **Read every page at handheld size**, then check the whole game again and write the playtest guide.
 
 Start older-save tests from `tests/fixtures/odyssey-086.hex`, and from `tests/fixtures/hill-087.hex` for a second journey with all eight lights.
 

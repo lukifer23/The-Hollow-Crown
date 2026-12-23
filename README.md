@@ -816,7 +816,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.87, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-087) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
+**On the three configured Tekkos (0.88, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-087) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -859,7 +859,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.87 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.88 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -886,7 +886,7 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
 
-On the [original Tekko with 0.87](docs/VALIDATION.md#physical-087), a 35-second [run from the title page to the second light](benchmarks/tekko/0.87-anotherdawn-480.csv.gz) averaged **37.00 FPS** in play. Indoor rooms and the newer regions hold 55. The middle of the village runs at 33 to 37, below the goal of 40, and [the reason is known](docs/VALIDATION.md#the-village-green). The slowest frame in play took 37.8 ms. Peak process memory was 46.0 MiB.
+On the [original Tekko with 0.88](docs/VALIDATION.md#physical-088), the opening of [Long Road](benchmarks/tekko/0.88-longroad-480.csv.gz) averaged **52.6 FPS**, up from 48.1 in 0.87, and [Briar Edge with its fights](benchmarks/tekko/0.88-briar-480.csv.gz) **49.2 FPS**, up from 44.1. The middle of Brindlewick is the slowest ordinary place at 36.8, up from 33.1. Indoor rooms hold 55. These are short recorded routes, not a long evening of play.
 
 On the [original Tekko with 0.85](docs/VALIDATION.md#physical-085), a 27-second [walk through King's Rest and into the armory](benchmarks/tekko/0.85-kingsrest-480.csv.gz) averaged **55.14 FPS** in play. The slowest frame in play took 20.0 ms. Peak process memory was 45.0 MiB.
 

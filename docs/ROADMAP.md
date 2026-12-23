@@ -11,6 +11,23 @@ The Long Road joined Brindlewick, the wedding tree, Bellcut and Saltwake. The cl
 5. **Adventures of your own.** [The Shadow Shepherd](TRAVELERS_GUIDE.md#the-shadow-shepherd) now runs from the birches to a shelf in the cottage. Check the two approaches and the call with young players. The [Night Printer](TRAVELERS_GUIDE.md#a-pocketful-of-sky) and six hidden finds give returning travelers something to discover. Let combat and observation both lead to equipment with a history. Keep the high road open to visitors without wings.
 6. **The way back.** Give Saltwake and Brindlewick their own responses to the mountain discoveries. Follow the river choices to Osier, carry the letters through Blackroot and preserve the Drowned March mystery. Reach King's Rest with people and places worth protecting. Leave Avarra open after the central choice.
 
+## The refinement pass
+
+**This comes first.** In December 2026, with the campaign finished, the owner asked for the entire existing game to be made exceptionally good before it grows again. The [Age of Dawn](#scale-to-investigate) waits for its own direction. The owner decides when the game is 1.0.
+
+Choose work by rough share: engine, speed and stability 25%, story, quests, pacing and exploration 20%, art, animation and atmosphere 20%, combat, magic and progression 15%, money, trades and property 10%, menus, sound, access and first steps 10%. Do not spend the whole pass on the first of those. The [audit](AUDIT.md) lists each finding with its state.
+
+* [x] **A · Baseline.** The released 0.87 game, its measurements and its save fixtures.
+* [ ] **B · Engine and speed.** The [frame rate](VALIDATION.md#088--the-clear-road) rose across the outdoor game in 0.88. Still to do: long sessions, memory growth and a route through every busy place.
+* [ ] **C · Whole journeys.** Play as a new, peaceful, fighting, exploring, collecting, trading, returning and unpredictable traveler. Fix leads, gaps and dead ends. Measure real playing time and say plainly what is an estimate.
+* [ ] **D · World and pictures.** Settlements, interiors, wilderness, residents, creatures and bosses, with matched pictures before and after. The Briar King needs a stronger look.
+* [ ] **E · Systems.** Fights at human reaction speed, gear that stacks, uses for Frost and Glow outside their own regions, earnings per minute, the inn, companions and the cottage.
+* [ ] **F · Menus, sound and access.** Every page at 640×480, every prompt on the real buttons, every sound cue with something to see.
+* [ ] **G · The whole game again.** Migrations, endurance, the handheld and a short guide for playing with children.
+* [ ] **H · What next.** What was fixed, what remains and which expansion would help the game most.
+
+Several recent stories end the same way: somebody was given a job long ago, nobody came back, and the traveler lets them rest. Vary the motives in a few of them. Keep the established facts, both endings and every reward already earned.
+
 ## The road to King's Rest
 
 **Rolling priorities.** Since December 2026 the split is campaign and new country 35%, combat, magic, enemies, hunting, bosses and guild 30%, economy, ownership and equipment 20%, and environment, art and activities 15%. Use this to choose work. Never let several milestones pass without real combat, magic, hunting or equipment. Danger is always optional and clearly signed. The peaceful campaign stays complete. Keep reliability, testing, accessibility and handheld performance in every delivery. Advance the story or geography at least every two or three substantial milestones. The [six acts](NARRATIVE.md) and longer journeys below still stand.

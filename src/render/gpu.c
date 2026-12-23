@@ -154,60 +154,70 @@ bool renderer(const Game *start) {
         fprintf(stderr, "The landscape needs 1024-pixel textures.\n");
         return false;
     }
-    const char *vs =
-        "attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog,lens,lightScale;varying "
-        "lowp vec4 "
-        "tint;"
-        "attribute vec2 pattern;varying mediump vec2 printed;varying lowp vec3 light,skin;"
-        "varying mediump vec2 uv;varying lowp vec4 haze;"
-        "uniform vec4 opening; varying mediump vec2 cover;"
-        "void main(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"
-        "cover=vec2((d-opening.x-.78*clamp(pos.y-opening.z,0.,2.6))*opening.y,"
-        "dot(p.xz,vec2(rot.y,-rot.x))-opening.w*d);"
-        "gl_Position=vec4(dot(p.xz,vec2(rot.y,-rot.x))*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*lens.z-"
-        "lens.w,z);"
-        "gl_Position.xy*=lens.y;gl_Position.x+=lens.x*z;uv=(pos.xz+vec2(64.,40.))/128.;"
-        "printed=pattern;skin=color.rgb;"
-        "light=lightScale.rgb*color.a*1.25;"
-        "haze=vec4(fog.rgb,smoothstep(fog.w*.25,fog.w,z));"
-        "tint=vec4(color.rgb*mix(vec3(1.),lightScale.rgb,step(.996,color.a)),color.a);}";
-    worldP = program(vs, "precision mediump float;varying lowp vec4 tint,haze;void main(){"
-                         "gl_FragColor=vec4(mix(tint.rgb,haze.rgb,haze.a),tint.a);}");
+    // Every vertex in view pays for its whole program on this GPU, whether or
+    // not a fragment reads the result. Each surface computes only its own
+    // outputs. They share one projection, so depths agree between passes.
+#define PLACE                                                                                      \
+    "attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog,lens,lightScale;"            \
+    "vec3 place(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"          \
+    "float x=dot(p.xz,vec2(rot.y,-rot.x));"                                                        \
+    "gl_Position=vec4(x*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*lens.z-lens.w,z);"                       \
+    "gl_Position.xy*=lens.y;gl_Position.x+=lens.x*z;"                                              \
+    "return vec3(x,d,smoothstep(fog.w*.25,fog.w,z));}"                                             \
+    "vec3 lit(){return color.rgb*mix(vec3(1.),lightScale.rgb,step(.996,color.a));}"
+    // Plain colour has nothing left to look up, so it takes its haze here.
+    worldP = program(PLACE "varying lowp vec4 tint;void main(){vec3 v=place();"
+                           "tint=vec4(mix(lit(),fog.rgb,v.z),color.a);}",
+                     "precision mediump float;varying lowp vec4 tint;"
+                     "void main(){gl_FragColor=tint;}");
     // Only a handful of partially obstructing crowns use screen-door
     // coverage. Solid fragments still write depth. No alpha sorting or
     // sampling from the scene, and the ordinary world shader stays opaque.
-    leavesP = program(vs,
-        "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 cover;"
+    leavesP = program(
+        PLACE "varying lowp vec4 tint;uniform vec4 opening;varying mediump vec2 cover;"
+              "void main(){vec3 v=place();tint=vec4(mix(lit(),fog.rgb,v.z),1.);"
+              "cover=vec2((v.y-opening.x-.78*clamp(pos.y-opening.z,0.,2.6))*opening.y,"
+              "v.x-opening.w*v.y);}",
+        "precision mediump float;varying lowp vec4 tint;varying mediump vec2 cover;"
         "float pair(vec2 p){vec2 b=mod(floor(p),2.);return abs(b.x-b.y)*2.+b.y;}"
         "void main(){vec2 f=gl_FragCoord.xy;"
         "float visible=cover.x+clamp((abs(cover.y)-.703)*1.68,0.,1.9);"
         "if(visible*16.<pair(f)*4.+pair(f*.5)+.5)discard;"
-        "gl_FragColor=vec4(mix(tint.rgb,haze.rgb,haze.a),1.);}");
-    soilP =
-        program(vs, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
+        "gl_FragColor=tint;}");
+    const char *earth =
+        PLACE "varying lowp vec4 tint,haze;varying mediump vec2 uv;void main(){vec3 v=place();"
+              "uv=(pos.xz+vec2(64.,40.))/128.;haze=vec4(fog.rgb,v.z);tint=vec4(lit(),color.a);}";
+    soilP = program(earth,
+                    "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
                     "uniform sampler2D tex;void main(){lowp vec3 c=texture2D(tex,uv).rgb*tint.rgb;"
                     "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
-    // Ink alpha describes how much pigment covers the base skin colour.
-    // Surface patches share the regular depth test and write opaque pixels.
     // The same world coordinates address the regional painting and a
     // repeating eight-metre square of close brushwork. No texture arrays.
     meadowP =
-        program(vs, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
-                    "uniform sampler2D tex;uniform sampler2D detail;uniform vec4 survey;"
-                    "void main(){lowp vec3 c=texture2D(tex,uv*survey.x+survey.yz).rgb*tint.rgb;"
-                    "lowp vec3 grit=texture2D(detail,uv*16.).rgb;"
-                    "gl_FragColor=vec4(mix(c*(.39+grit*.83),haze.rgb,haze.a),1.);}");
+        program(earth,
+                "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
+                "uniform sampler2D tex;uniform sampler2D detail;uniform vec4 survey;"
+                "void main(){lowp vec3 c=texture2D(tex,uv*survey.x+survey.yz).rgb*tint.rgb;"
+                "lowp vec3 grit=texture2D(detail,uv*16.).rgb;"
+                "gl_FragColor=vec4(mix(c*(.39+grit*.83),haze.rgb,haze.a),1.);}");
     UseProgram(meadowP);
     Uniform1i(GetUniformLocation(meadowP, "detail"), 1);
-    facesP = program(vs, "precision mediump float;varying lowp vec3 light,skin;"
-                         "varying lowp vec4 haze;varying mediump vec2 printed;"
-                         "uniform sampler2D tex;void main(){lowp vec4 t=texture2D(tex,printed);"
-                         "lowp vec3 c=mix(skin,t.rgb,t.a)*light;"
-                         "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
+    // Ink alpha describes how much pigment covers the base skin colour.
+    // Surface patches share the regular depth test and write opaque pixels.
+    facesP = program(
+        PLACE "attribute vec2 pattern;varying mediump vec2 printed;varying lowp vec3 light,skin;"
+              "varying lowp vec4 haze;void main(){vec3 v=place();printed=pattern;skin=color.rgb;"
+              "light=lightScale.rgb*color.a*1.25;haze=vec4(fog.rgb,v.z);}",
+        "precision mediump float;varying lowp vec3 light,skin;"
+        "varying lowp vec4 haze;varying mediump vec2 printed;"
+        "uniform sampler2D tex;void main(){lowp vec4 t=texture2D(tex,printed);"
+        "lowp vec3 c=mix(skin,t.rgb,t.a)*light;"
+        "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
+#undef PLACE
     quadP = program(
-        "attribute vec4 pos;attribute vec4 color;varying mediump vec2 uv;varying lowp vec4 "
-        "tint;void "
-        "main(){gl_Position=vec4(pos.x/320.-1.,1.-pos.y/240.,0.,1.);uv=pos.zw;tint=color;}",
+        "attribute vec4 pos;attribute vec4 color;uniform float back;varying mediump vec2 uv;"
+        "varying lowp vec4 tint;void "
+        "main(){gl_Position=vec4(pos.x/320.-1.,1.-pos.y/240.,back,1.);uv=pos.zw;tint=color;}",
         "precision mediump float;varying mediump vec2 uv;varying lowp vec4 tint;uniform "
         "sampler2D tex;uniform vec4 mode;"
         "void main(){vec4 "
@@ -248,6 +258,7 @@ typedef struct {
 } Sprite;
 static Sprite ui[12000];
 static int count;
+static bool behind;
 static void sprite(float x, float y, float w, float h, float u, float v, float du, float dv,
                    Color c, int a) {
     if (count + 6 > COUNT(ui))
@@ -264,6 +275,7 @@ static void flush(GLuint tex, int font) {
     // The opaque scene uses zero vertex alpha as the emissive material flag.
     // Never pass that private channel on to a compositing display plane.
     Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, 0, 0);
+    Uniform1f(GetUniformLocation(quadP, "back"), behind);
     VertexAttribPointer(0, 4, GL_FLOAT, 0, sizeof(Sprite), ui);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Sprite), &ui[0].r);
     DrawArrays(GL_TRIANGLES, 0, count);
@@ -662,6 +674,50 @@ void cameraUniforms(GLuint id, int a) {
     Uniform4f(GetUniformLocation(id, "fog"), room ? .12f : .73f * f, room ? .11f : .82f * f,
               room ? .2f : .85f * f, room ? 32 : 76);
 }
+// The far plane goes in last. Whatever already stands in front of it costs
+// nothing here, and most views of a valley have very little sky in them.
+static void backdrop(const Game *g, int a, bool fitting) {
+    behind = true;
+    DepthFunc(GL_LEQUAL);
+    if (fitting) {
+        sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
+        flush(windowTex, 0);
+    } else if (a == KITE_SEA && g->page != MOVES) {
+        sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
+               shade(0xffffff, .32f + day * .68f), 255);
+        flush(airtex, 0);
+    } else if (outside(a) || openAir(a) || g->page == MOVES) {
+        float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
+        sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
+               a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
+        flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR || a == THORNWILD) ? woodtex : skytex, 0);
+        if (a != BLACKROOT && a != BELLBOUGH && a != BRIAR && a != THORNWILD && top < .625f) {
+            float px = 480 * lensScale / .806f;
+            float drift = g->p.clock / (float)DAY_TICKS;
+            Color tint = a == FIELD ? skyColour(weather) : shade(0xfff7df, .25f + .75f * day);
+            int opacity = (int)((.37f + .52f * day + .11f * weather.cloud) * 225);
+            Enable(GL_BLEND);
+            sprite(0, px * (.125f - top), 640, px * .5f, .5f - halfSky + yaw / (2 * PI) + drift, 0,
+                   2 * halfSky, 1, tint, opacity);
+            flush(cloudTex, 1);
+            Disable(GL_BLEND);
+        }
+        if (day < .6f) {
+            Enable(GL_BLEND);
+            for (int j = 0; j < 430; j++) {
+                float u = fmodf(j * .61803399f + .5f - yaw / (2 * PI) + 1, 1) - .5f;
+                float v = (j * 53 % 137) * .003f - top;
+                if (fabsf(u) < halfSky && v > 0)
+                    rect(320 + 3047 * u * lensScale, 595 * v * lensScale, j % 2 + 1, j % 2 + 1,
+                         0xc6eafc, (.6f - day) * 370);
+            }
+            flush(atlas, 1);
+            Disable(GL_BLEND);
+        }
+    }
+    DepthFunc(GL_LESS);
+    behind = false;
+}
 bool frame(Game *g) {
     stats.coverDraws = stats.coverTris = stats.coverFallback = 0;
     stats.gateCells = stats.gatePending = stats.gateMiss = stats.gateCancelled = 0;
@@ -769,43 +825,28 @@ bool frame(Game *g) {
     Disable(GL_DEPTH_TEST);
     ClearColor(.09, .085, .16, 1);
     Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    if (fitting) {
-        sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
-        flush(windowTex, 0);
-    } else if (a == KITE_SEA && g->page != MOVES) {
-        sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
-               shade(0xffffff, .32f + day * .68f), 255);
-        flush(airtex, 0);
-    } else if (outside(a) || openAir(a) || g->page == MOVES) {
-        float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
-        sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
-               a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
-        flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR || a == THORNWILD) ? woodtex : skytex, 0);
-        if (a != BLACKROOT && a != BELLBOUGH && a != BRIAR && a != THORNWILD && top < .625f) {
-            float px = 480 * lensScale / .806f;
-            float drift = g->p.clock / (float)DAY_TICKS;
-            Color tint = a == FIELD ? skyColour(weather) : shade(0xfff7df, .25f + .75f * day);
-            int opacity = (int)((.37f + .52f * day + .11f * weather.cloud) * 225);
-            Enable(GL_BLEND);
-            sprite(0, px * (.125f - top), 640, px * .5f, .5f - halfSky + yaw / (2 * PI) + drift, 0,
-                   2 * halfSky, 1, tint, opacity);
-            flush(cloudTex, 1);
-            Disable(GL_BLEND);
-        }
-        if (day < .6f) {
-            Enable(GL_BLEND);
-            for (int j = 0; j < 430; j++) {
-                float u = fmodf(j * .61803399f + .5f - yaw / (2 * PI) + 1, 1) - .5f;
-                float v = (j * 53 % 137) * .003f - top;
-                if (fabsf(u) < halfSky && v > 0)
-                    rect(320 + 3047 * u * lensScale, 595 * v * lensScale, j % 2 + 1, j % 2 + 1,
-                         0xc6eafc, (.6f - day) * 370);
-            }
-            flush(atlas, 1);
-            Disable(GL_BLEND);
-        }
-    }
     Enable(GL_DEPTH_TEST);
+    // Nearest first. The traveler and the people around them hide walls, walls
+    // hide woods, and all of them hide the painted ground, which is the
+    // dearest surface to fill.
+    nearLight = a == FIELD && day < 1;
+    int before = stats.tris;
+    BindBuffer(GL_ARRAY_BUFFER, 0);
+    if (printCount) {
+        cameraUniforms(facesP, a);
+        BindTexture(GL_TEXTURE_2D, facesTex);
+        EnableVertexAttribArray(2);
+        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), prints);
+        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &prints[0].r);
+        VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &prints[0].u);
+        batch(0, printCount);
+        DisableVertexAttribArray(2);
+    }
+    cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
+    VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
+    VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
+    batch(0, opaque);
+    stats.movingTris = stats.tris - before;
     nearLight = false;
     Uint64 skyDone = SDL_GetPerformanceCounter();
     if (!fitting && g->page != MOVES && g->page != KEEPSAKES) {
@@ -818,34 +859,24 @@ bool frame(Game *g) {
             if (stats.waitingRows)
                 frustum.walls = 0;
             frameRidges(&frustum);
-            drawCountry(meadowP, worldP, &frustum);
         }
         if (a == BELLBOUGH || a == MARCH)
             frustum = openLens(yaw, pitch, lensScale, eye);
         staticGeometry(g, a, soilP, worldP, a == FIELD || a == BELLBOUGH || a == MARCH ? &frustum : NULL);
+        if (a == FIELD)
+            drawCountry(meadowP, worldP, &frustum);
         finishCutaway(leavesP, worldP, a);
-    } else
-        cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
-    nearLight = a == FIELD && day < 1;
-    stats.townTris = stats.tris - stats.closeTris - stats.horizonTris;
-    Uint64 hillsDone = SDL_GetPerformanceCounter();
-    BindBuffer(GL_ARRAY_BUFFER, 0);
-    if (printCount) {
-        cameraUniforms(facesP, a);
-        BindTexture(GL_TEXTURE_2D, facesTex);
-        EnableVertexAttribArray(2);
-        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), prints);
-        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &prints[0].r);
-        VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &prints[0].u);
-        batch(0, printCount);
-        DisableVertexAttribArray(2);
-        cameraUniforms(worldP, a);
     }
-    if (nearLight && !printCount)
-        cameraUniforms(worldP, a);
+    stats.townTris =
+        stats.tris - before - stats.movingTris - stats.closeTris - stats.horizonTris;
+    backdrop(g, a, fitting);
+    Uint64 hillsDone = SDL_GetPerformanceCounter();
+    before = stats.tris;
+    nearLight = a == FIELD && day < 1;
+    cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
+    BindBuffer(GL_ARRAY_BUFFER, 0);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
-    batch(0, opaque);
     if (nv > opaque) {
         Enable(GL_BLEND);
         batch(opaque, nv - opaque);
@@ -865,7 +896,7 @@ bool frame(Game *g) {
             batch(0, nv);
         }
     }
-    stats.movingTris = stats.tris - stats.townTris - stats.closeTris - stats.horizonTris;
+    stats.movingTris += stats.tris - before;
     Uint64 actorsDone = SDL_GetPerformanceCounter();
     BindFramebuffer(GL_FRAMEBUFFER, 0);
     Viewport(0, 0, 640, 480);

@@ -2627,3 +2627,61 @@ Standing on the hill with all eight lanterns for 207 frames gave 36.70 FPS. No f
 The display check passed for 54 slips, ten print questions, 71 plates, 53 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 191 fields in 0.86 and 0.87, from either bank. The 0.86 game and a verified snapshot are kept under `.pre-087`. All 44 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for finding *Another dawn* on the travels page, trusting that the first traveler is safe, spotting the lights at arm's length and finding the hill.
+
+## 0.88 · The Clear Road
+
+The same game, drawn with less work. No story, rule, picture or save changed. `src/render` and the hand-over in `main.c` are the only code that did.
+
+### What changed on the handheld
+
+Same recordings, same console, run one after the other on 23 December 2026. Each figure is the average over play in one short run, except the green in 0.87, which was run twice.
+
+| Place | 0.87 FPS | 0.88 FPS | 0.87 p95 ms | 0.88 p95 ms |
+|---|---:|---:|---:|---:|
+| Long Road, first 2,200 frames | 48.14 | 52.58 | 36.22 | 19.28 |
+| Briar Edge route with fights, first 2,200 frames | 44.13 | 49.24 | 36.26 | 36.29 |
+| Standing on the village green | 33.11 | 36.81 | | 36.38 |
+
+Peak memory on Long Road was 46.1 MiB before and 46.4 after. No play frame reached 50 ms.
+
+### How it was found
+
+Trial builds hid one part of the green at a time or shrank the picture, all on the original console and never installed.
+
+* Drawing the world into a 32-pixel window saved only 3.5 of 40 ms. The time goes on corners, not on pixels.
+* One vertex program computed ground texture, printed patterns and leaf cut-outs for every corner in the world. Splitting it by surface raised the green from 33.1 to 35.2 FPS.
+* Drawing nearest things first and the sky last took another 2.4 ms off a frame that waits for the chip.
+* Sharing the village's repeated corners cut them from 212,094 to 162,087 and its buffer from 3,313 to 2,532 KiB. Numbering the far ground by row leaves out the country behind the lens.
+* Sharing the corners of moving people saved 1.5 ms of graphics and cost 2 ms of processor. It was removed.
+* Only a quarter of the triangles in character models belong to shapes that can be proved closed, so hidden sides are still drawn on people and animals. A hole in a friend's back is worse than a slower frame.
+
+### Where the village settles
+
+The goal is 40 and the green stays at 36.8. That is two pictures for every three turns of a 55 Hz screen, and it holds whether the houses, the far trees or neither are hidden. With both hidden it jumps to 41.8, and to 44.2 with the early hand-over. That would mean taking about 14,000 of 45,000 triangles out of a view people like, so they stay. Any future saving of that size in the village will show at once.
+
+### Checks
+
+* All 134 routes and unit groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with save migration, sound, assets, conversations, poses and storage failures.
+* **All 85 recorded routes and the opening are byte-identical with 0.87.**
+* All 87 packaged recordings were replayed in new processes.
+* 442 moments from 36 routes were drawn by 0.87 and 0.88 and compared. The largest difference was 0.15% of the pixels, along the edge of a pond where two surfaces touch. The village, hills and far ground after corner sharing were identical pixel for pixel in the three views checked.
+* The picture suite passed, and visibility matched full geometry in all 36 routes.
+
+The package is 27496860 bytes, SHA-256 `8bc957ed89035b61ac8b2ed45c1427d27a8542830bf44361407734dd5a99f4a3`, with 91 manifest entries. The ARM executable is `6dba98ae62aa8375e3a6cf89bf05e5a4448b3361fef3fd9a73701e6a6d477216`.
+
+### Physical 0.88
+
+Original GA36-MB A23, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100%. All runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recordings were not repeated after installation.
+
+| Recording and place | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Long Road, Hearthvale | 1,830 | 18.14 | 19.28 | 36.33 | 37.24 | 52.58 |
+| Briar route, Hearthvale | 428 | 18.14 | 19.01 | 36.24 | 36.35 | 53.86 |
+| Briar route, Blackroot | 654 | 18.15 | 36.32 | 37.19 | 37.55 | 46.52 |
+| Briar route, Briar Edge | 473 | 18.16 | 36.32 | 36.41 | 37.43 | 45.43 |
+| Briar route, Bellwater | 611 | 18.14 | 19.11 | 36.30 | 37.14 | 52.80 |
+| Village green, standing | 207 | 20.67 | 36.38 | 37.21 | 37.34 | 36.81 |
+
+The longest save was 1.2 ms. Peak RSS was 48,648 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation, and are unchanged since 0.86. The 0.87 game and a verified snapshot are kept under `.pre-088`. All 45 earlier recovery pairs were left alone.
+
+The runs lasted under a minute each. They do not show how the console behaves after an evening of play. That, and whether the game feels smoother in the hand, still need people.
