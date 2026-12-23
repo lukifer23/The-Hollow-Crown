@@ -1,4 +1,4 @@
-"""Thirty story prints and three drawings to find on the road. RGB, native size."""
+"""Thirty-two story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -1281,6 +1281,69 @@ def one_word(a):
     a.disc(131,148,8,INK); a.disc(131,149,6,HONEY); a.poly(WINE,(123,148),(123,139),(139,139),(139,148),(131,143))
 
 
+def boots_on_the_step(a):
+    # Every window lit, a pony at the half door, and one pair of boots for each guest.
+    a.stars(); a.disc(132,30,13,MILK); a.disc(138,26,12,INDIGO)
+    for x,h in ((6,96),(20,74),(158,104),(146,78)):
+        a.fir(x,146,h,INK)
+    a.poly(INK,(20,150),(20,84),(8,84),(38,42),(130,42),(160,84),(148,84),(148,150))
+    a.poly(PINE,(14,82),(41,45),(127,45),(154,82))
+    for i in range(5):
+        a.line(SEA,1.2,(41-i*5.4,46+i*7.4),(127+i*5.4,46+i*7.4))
+    a.poly(HONEY,(24,150),(24,86),(144,86),(144,150))
+    for x in (24,53,84,115,144):
+        a.line(INK,3,(x,86),(x,150))
+    a.line(INK,3,(24,104),(144,104))
+    a.poly(INK,(112,44),(112,22),(128,22),(128,44)); a.poly(RUST,(114,43),(114,25),(126,25),(126,43))
+    for i in range(4):
+        a.disc(122+i*5,17-i*4.4,3.4+i,MILK)
+    for x in (31,62,92,122):
+        a.poly(INK,(x-2,88),(x+17,88),(x+17,102),(x-2,102)); a.poly(GILT,(x,90),(x+15,90),(x+15,101),(x,101)); a.line(INK,1.2,(x+7.5,90),(x+7.5,101))
+    for x in (30,120):
+        a.poly(INK,(x-2,110),(x+20,110),(x+20,130),(x-2,130)); a.poly(GILT,(x,112),(x+18,112),(x+18,128),(x,128)); a.line(INK,1.4,(x+9,112),(x+9,128)); a.line(INK,1.4,(x,120),(x+18,120))
+        for k in (0,1):
+            a.poly(RUST,(x-7+k*28,110),(x-2+k*28,110),(x-2+k*28,130),(x-7+k*28,130))
+    a.halo(84,113,7)
+    a.poly(INK,(70,151),(70,121),(84,113),(98,121),(98,151)); a.poly(RUST,(73,151),(73,123),(84,117),(95,123),(95,151)); a.disc(91,138,1.8,GILT)
+    # The pony won't be left out of it.
+    a.poly(INK,(57,151),(55,127),(60,119),(67,120),(70,133),(68,151)); a.poly(POP,(58,150),(57,129),(61,122),(65,123),(67,134),(65,150))
+    a.disc(61.5,131,1.4,INK); a.poly(MILK,(58,124),(61,118),(66,121),(63,128)); a.poly(INK,(58,121),(58,114),(62,120)); a.poly(INK,(65,121),(68,115),(68,123))
+    a.poly(INK,(0,151),(168,149),(168,192),(0,192)); a.line(GILT,2.6,(0,157),(168,155))
+    for i in range(6):
+        x=41+i*15; c=(MINT,POP,MILK,SEA,GILT,RUST)[i]
+        for k in (0,5.6):
+            a.poly(c,(x+k,162),(x+k+4,162),(x+k+4,170),(x+k+7,173),(x+k+7,176),(x+k,176))
+
+
+def big_copper(a):
+    # A pot forty suppers wide. Its lid is a long way from home.
+    for i in range(6):
+        a.poly(INK,(i*34-12,0),(i*34+20,0),(i*34+16,18+5*(i%2)),(i*34-8,18+5*(i%2)))
+    for k in (-1,1):
+        for j in range(2):
+            x=84+k*70; y=122-j*34
+            a.disc(x,y,19,INK); a.disc(x,y,16,HONEY); a.disc(x,y,11.5,INK); a.disc(x,y,9.6,RUST)
+    for i in range(4):
+        a.disc(60+i*17,40-6*(i%2),8+2*(i%2),MILK);
+    a.poly(INK,(36,62),(132,62),(142,94),(130,132),(110,146),(58,146),(38,132),(26,94))
+    a.poly(RUST,(40,66),(128,66),(138,94),(126,129),(108,142),(60,142),(42,129),(30,94))
+    a.poly(HONEY,(40,66),(76,66),(68,92),(70,128),(80,142),(60,142),(42,129),(30,94))
+    a.poly(INK,(32,56),(136,56),(136,70),(32,70)); a.poly(GILT,(35,59),(133,59),(133,67),(35,67))
+    for k in (-1,1):
+        a.disc(84+k*21,94,13,INK); a.disc(84+k*21,94,10.4,GILT); a.disc(84+k*18,97,4.6,INK)
+        a.line(INK,5,(84+k*7,86),(84+k*36,74))
+        a.line(INK,8,(84+k*54,90),(84+k*70,108)); a.line(SEA,4,(84+k*54,90),(84+k*70,108))
+        a.poly(INK,(84+k*30,142),(84+k*42,140),(84+k*46,156),(84+k*32,156))
+    a.line(INK,4,(68,121),(76,117),(84,121),(92,117),(100,121))
+    a.poly(INK,(0,154),(168,152),(168,192),(0,192)); a.line(GILT,3,(0,160),(168,158))
+    # The lid, on its way out, and someone who knows when to step aside.
+    for i in range(3):
+        a.line(MINT,1.6,(96-i*9,170+i*2),(118-i*4,163+i*2))
+    a.poly(INK,(114,170),(124,154),(146,151),(160,162),(154,172),(130,177)); a.poly(POP,(118,169),(126,157),(145,154),(156,162),(151,169),(130,174)); a.disc(137,152,4.6,INK); a.disc(137,152,3,GILT)
+    a.poly(INK,(24,186),(27,163),(40,163),(46,186)); a.poly(SEA,(27,185),(30,166),(38,166),(42,185)); a.disc(34,157,8,INK); a.disc(34,158,5.8,HONEY); a.poly(WINE,(26,157),(27,147),(40,147),(43,156))
+    a.line(MILK,2.4,(43,172),(56,163)); a.line(INK,1.2,(42,175),(48,170))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1295,12 +1358,13 @@ def main():
              (river_keeper, INDIGO, SEA), (deep_sleeper, SEA, INK),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
     pages[27:27] = [(hold_still, INDIGO, SEA), (cross_hedge, INDIGO, WINE), (one_word, INDIGO, WINE)]
-    assert len(pages)==33
-    art = Image.new("RGB", (W*11, H*3))
+    pages[30:30] = [(boots_on_the_step, INDIGO, POP), (big_copper, INK, WINE)]
+    assert len(pages)==35
+    art = Image.new("RGB", (W*7, H*5))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<30 else i-18, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<32 else i-20, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%11*W, i//11*H))
+        art.paste(page.finish(), (i%7*W, i//7*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

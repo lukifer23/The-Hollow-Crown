@@ -145,6 +145,7 @@ void countryBuildings(int area) {
         millHouse();
         riverBridge();
         gorge();
+        innHouse();
     }
 }
 void countryMotion(const Game *g) {
@@ -163,5 +164,6 @@ void countryMotion(const Game *g) {
         if (inView(4, 28, 6))
             paddles(g->paddle);
         watercourse(g);
+        innYard(g);
     }
 }

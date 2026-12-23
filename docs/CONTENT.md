@@ -296,6 +296,36 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Print plates and field plates are fixed numbers in the tests. Append and never renumber.
 * `briar` learns Frost, crosses both rows of stones and clears the wood. `frost_opens` starts from a finished 0.78 save. `feel` checks turns, targeting, early presses and broken guards.
 
+## Owning things
+
+* **Price from play.** Measure what each kind of road earns before choosing a number. A proud purchase should be about a dozen calm jobs away, and no fight may be needed for it. `check40` works the sum out from the jobs themselves and fails if it drifts.
+* A place you own never sends a bill, never decays and never punishes anyone for going to bed. If the sum comes out below nothing, it comes out at nothing.
+* Everything can be paid for two ways. One of them is always something a child could pick up on a walk.
+* Every repair must be visible from where it was bought, and every one gives something small back.
+* Give nothing away daily that can be sold daily.
+* The seller is a person with a reason. Hettie wants somebody who looked at the fireplace.
+* A guest is somebody the traveler has met. Two lines each, and they notice the room.
+* Anything dangerous in a home is behind a note, a second choice and a gold line. The place works without it.
+* `roadhouse` buys, mends, hires, fights and paints. `inn_opens` starts from a finished 0.80 save that was standing where the house is now.
+
+### What a traveler earns
+
+Whole recorded journeys at normal speed. Coins are what was in the purse at the end, after everything bought on the way.
+
+| Journey | Minutes | Coins | What it is |
+|---|---:|---:|---|
+| `bounties` | 1.8 | 37 | Jobs from the village board |
+| `wardens` | 6.8 | 45 | Lamps and the wardens' board |
+| `riverjobs` | 16.7 | 39 | The choir, then jobs on the river |
+| `hunt` | 0.8 | 52 | Hollow foes by the road |
+| `lowcrypt` | 16.4 | 97 | The choir and the Low Crypt |
+| `briar` | 12.2 | 159 | Frost and Briar Edge |
+| `thorncourt` | 17.7 | 416 | The same road, on through all three hunts and the king |
+
+`merchant` ends with 3 coins after 8.3 minutes, because it puts everything it earns back into the trade.
+
+Quiet work comes to 11 coins a job. The inn is eleven of those. Mending everything with coins is another 76, or a full pocket instead. A finished inn with a cook, a fiddler and a stocked larder makes 14 coins in a full day of play. That is about one good job, so it never replaces going out.
+
 ## Hunts and wardens
 
 * A quarry is something enchanted. Never an animal, never a person and never something that was only minding its business. If it could be a pet, it can't be a quarry.

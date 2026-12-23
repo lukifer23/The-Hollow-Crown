@@ -211,6 +211,21 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {OWLHOLD, HUNT_BOOK, -4.3f, -11.6f, .5f, .4f, 1.1f},
                                    {THORNWILD, CAMP_KETTLE, -8.6f, -24.4f, .6f, 0, 1.1f},
                                    {THORNWILD, THORN_DOOR, 0, 27.2f, 1.9f, .4f, 3.4f},
+                                   {BELLWATER, INN_DOOR, 17.5f, 3.5f, 4, 3, 7},
+                                   {BELLWATER, SALE_BOARD, 19.6f, 7.4f, .5f, .12f, 1.8f},
+                                   {BELLWATER, HETTIE, 14.4f, 7.7f, .45f, 0, 1.6f},
+                                   {BELLWATER, MEND_GARDEN_SITE, 8.8f, 4.6f, 1.2f, 1.9f, .5f},
+                                   {ROADHOUSE, INN_DESK, 4.6f, -5.9f, .95f, .42f, 1.1f},
+                                   {ROADHOUSE, MEND_HEARTH_SITE, -10.4f, 0, .7f, 1.8f, 4},
+                                   {ROADHOUSE, MEND_KITCHEN_SITE, 7.2f, 4.1f, 2.5f, .42f, 1.1f},
+                                   {ROADHOUSE, -1, 8, 8.4f, 1.9f, .6f, 1.4f},
+                                   {ROADHOUSE, MEND_ROOMS_SITE, -9.2f, 7, .85f, 1.6f, .9f},
+                                   {ROADHOUSE, MEND_ROOMS_SITE, -5.2f, 7, .85f, 1.6f, .9f},
+                                   {ROADHOUSE, MEND_STABLE_SITE, 10.8f, -2.4f, .2f, 1.2f, 1.3f},
+                                   {ROADHOUSE, -1, -4, -3.4f, .8f, 0, .9f},
+                                   {ROADHOUSE, -1, 2.7f, 0, .8f, 0, .9f},
+                                   {ROADHOUSE, -1, -2.3f, 2.2f, .8f, 0, .9f},
+                                   {INN_CELLAR, CELLAR_CASK, 7.9f, 10.2f, .8f, .8f, 1.6f},
                                    {THORN_COURT, KEEP_ORDER, -6, -16.9f, 1, .4f, 2},
                                    {THORN_COURT, COURT_LAMP, 6, -16.6f, .35f, .35f, 1.9f},
                                    {THORNWILD, THISTLE, 6.6f, -23.6f, .42f, 0, 1.6f},
@@ -341,6 +356,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == BRIAR && briarSolid(x, z, r, height))
             return true;
         if (area == THORN_COURT && courtSolid(x, z, r, height))
+            return true;
+        if (area == INN_CELLAR && cellarSolid(x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

@@ -430,6 +430,69 @@ He was told to guard until somebody sent word. Nobody ever did, so you do. He la
 
 </details>
 
+## An Inn of Your Own
+
+**Beside the road at Bellwater Falls, on the east bank. Optional, and there is no hurry.** The shutters are closed and there's a board outside. **Hettie Larch** kept this inn for forty years. She'd like to sell it to the right person.
+
+| For sale | Hettie |
+|---|---|
+| ![A shuttered timber inn with a sale board by the door](shots/inn/forSale.jpg) | ![An old woman with long white hair and a purple coat on the porch](shots/inn/hettie.jpg) |
+
+**Look round first.** It's free, and Hettie won't sell to anybody who hasn't. Then read the board again. The inn costs **120 coins**, once. There is nothing more to pay, ever. The page shows what you'd have left, and **Not now** is always picked first.
+
+> **Saving up?** You never need to fight for it. The jobs on [the notice board](#work-at-the-bell) pay about 11 coins each, so eleven of the quiet ones will do it.
+
+### Putting it right
+
+Five things need mending. Do them **in any order**. Pay with coins, or press **X** to use things from your pack. Whichever you choose, you'll see it change.
+
+| Mend | Coins | Or from your pack | Afterwards |
+|---|---:|---|---|
+| **The hearth** | 16 | 2 sky glass | Sit by it to feel better |
+| **The kitchen** | 18 | 3 river trout | A flask of sun tea each day |
+| **The guest beds** | 16 | 2 honeycomb | Sleep until morning |
+| **The stable** | 14 | 1 honey cordial | Biscuit, a pony who came with the place |
+| **The garden** | 12 | 3 starblooms | A starbloom most days |
+
+When **three** are done, the inn opens and guests start to come. People you've met on the road turn up for supper. They take turns, so look in again tomorrow.
+
+| Biscuit's door | A full house |
+|---|---|
+| ![A traveler by a stable door in a warm room](shots/inn/biscuit.jpg) | ![Guests at tables under blue curtains](shots/inn/fullHouse.jpg) |
+
+### The ledger
+
+Press **A** at the desk. **L1** and **R1** turn the page.
+
+* **Ledger.** What the beds and suppers bring in, what the wages cost and what's in the till. Empty the till here. Bram's larder is here too. One trout, honeycomb or starbloom makes a day of proper suppers.
+* **Work.** What's left to mend and who you could hire. **Bram** cooks, once there's a kitchen. **Fig** plays the fiddle, once there's a fire. They cost two coins a day each, and the inn pays them.
+* **Looks.** Choose a name for the sign, a color for the shutters and something to put over the fireplace. Change your mind as often as you like. More things for the fireplace come from your own adventures.
+
+![The ledger with beds, suppers, wages and the till](shots/inn/ledger.png)
+
+**The inn can't lose money.** If a day comes out badly it comes out at nothing. The till fills while you're out on the road and stops when it's full. It waits for you, and so does everybody else. Nobody minds if you're away for a week.
+
+Your inn has a blue house on the Bellwater map. Once people work there, the notice board sometimes has jobs from Bram, Fig or Hettie.
+
+### Something in the cellar
+
+There's a hatch by the back wall with a note on it. **You never need to go down.** The inn does very well without. If you do, nothing crosses the gold line, and falling only puts you back by the stairs.
+
+<details>
+<summary>What's down there</summary>
+
+The pots and pans have gone funny. **Potlings** hop and **Skillets** swing.
+
+| Mind the gold line | The Big Copper |
+|---|---|
+| ![A stone cellar with barrels and small cross pots](shots/inn/cellarLine.jpg) | ![A huge copper pot throws its lid along an orange lane](shots/inn/lidThrow.jpg) |
+
+**The Big Copper** throws its lid. When it says **Lid!**, step out of the orange lane, and remember that lids come back. While the lid is off, there's nothing to block with. That's your moment.
+
+It only wanted to be used. Now it's back in the kitchen, and there's a sock in the last cask.
+
+</details>
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.
@@ -1215,7 +1278,7 @@ On a keyboard, **F / R** change sections. **C** reads the other side. **Left Shi
 * **Curtsey birds** on the quays of the March.
 * **Hushfins** in the water by the cup house. They hide while the bell rings. Give them a moment.
 
-**Under the March.** Look at a **wick snail** on its column and a **pane fish** in the channels of [the choir](#the-keeper-under-the-water) the same way. The **River Warden** gets a page when you meet. Three more pages belong to [the Low Crypt](#the-low-crypt). Each opens when you see its owner and finishes when you win. Four more belong to [Briar Edge](#briar-edge) and another four to [the Nightwardens](#the-nightwardens), and work the same way. You never need them for a story.
+**Under the March.** Look at a **wick snail** on its column and a **pane fish** in the channels of [the choir](#the-keeper-under-the-water) the same way. The **River Warden** gets a page when you meet. Three more pages belong to [the Low Crypt](#the-low-crypt). Each opens when you see its owner and finishes when you win. Four more belong to [Briar Edge](#briar-edge), another four to [the Nightwardens](#the-nightwardens) and three to [the cellar of the inn](#something-in-the-cellar), and work the same way. You never need them for a story.
 
 **Take the trail.** On the first four pages, A tracks Ivi’s request until you earn Quiet Step. After that it sets a temporary direction for the animal. You can already use A for a hillside animal. Press A on that page again to end the trail. **X** copies the calls of the last four if you’ve drawn them. In Hearthvale, **Y** on those drawings points to Ivi for [Tor's window](#tors-window).
 

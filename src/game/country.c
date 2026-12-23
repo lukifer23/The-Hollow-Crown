@@ -389,6 +389,12 @@ void seedUplands(int area) {
                                           : TREE_BIRCH);
         w->trees[w->count++] = (Tree){x, z, size, kind};
     }
+    // Hettie's father felled whatever stood where the inn is now. Taking it out
+    // afterwards leaves every other tree exactly where it has always been.
+    if (area == BELLWATER)
+        for (int i = 0; i < w->count; i++)
+            if (fabsf(w->trees[i].x - 17.5f) < 5 && fabsf(w->trees[i].z - 3.5f) < 3.6f)
+                w->trees[i--] = w->trees[--w->count];
 }
 
 // Three straight channels under the March, with a raft in the middle of each.

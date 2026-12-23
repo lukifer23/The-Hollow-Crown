@@ -212,6 +212,10 @@ static void menu(Game *g, Cmd c) {
         freightInput(g, h);
         return;
     }
+    if (g->page == INN_BOOK) {
+        innInput(g, h);
+        return;
+    }
     if (g->page == POTTERY) {
         potInput(g, h);
         return;
@@ -584,6 +588,7 @@ static void playTick(Game *g, Cmd c) {
     briarTick(g);
     wildTick(g);
     courtTick(g);
+    cellarTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

@@ -143,7 +143,7 @@ static void sweep(Game *g, int age) {
         Enemy *e = &g->enemy[i];
         float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz);
         if (d > radius ||
-            g->y > (encounters[i].kind == WARDEN || encounters[i].kind == OLD_HEDGE || encounters[i].kind == STILTS || encounters[i].kind == BRIAR_KING || i == ROOK || i == VESPER ? 2.02f : 1.2f))
+            g->y > (encounters[i].kind == WARDEN || encounters[i].kind == OLD_HEDGE || encounters[i].kind == STILTS || encounters[i].kind == BRIAR_KING || encounters[i].kind == BIG_COPPER || i == ROOK || i == VESPER ? 2.02f : 1.2f))
             continue;
         float bearing = atan2f(dx * forward - dz * side, dx * side + dz * forward);
         if (!inArc(angle, extent, d, bearing) || !clear(p->area, p->x, p->z, e->x, e->z))
@@ -152,7 +152,7 @@ static void sweep(Game *g, int age) {
         bool crest = a->form == KESTREL && a->dive.crest;
         strike(g, i, id, damage(g, id) + move->bonus + (crest ? CREST_BONUS : 0));
         if (e->hp > 0 && (a->form == SUNFALL || a->form == RIPOSTE || crest) &&
-            encounters[i].kind != WARDEN && encounters[i].kind != OLD_HEDGE && encounters[i].kind != STILTS && encounters[i].kind != BRIAR_KING && i != ROOK &&
+            encounters[i].kind != WARDEN && encounters[i].kind != OLD_HEDGE && encounters[i].kind != STILTS && encounters[i].kind != BRIAR_KING && encounters[i].kind != BIG_COPPER && i != ROOK &&
             i != VESPER) {
             if (i != CAPTAIN) {
                 // A solid hit carries a little momentum after the edge passes.

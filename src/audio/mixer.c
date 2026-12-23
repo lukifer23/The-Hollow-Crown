@@ -198,7 +198,9 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_HOOT, 77 + v, amp * .7f);
         else if (kind == GLOAMCAP || kind == BIG_CAP)
             fx(m, S_CHUFF, 70 + v, amp * .8f);
-        else if (kind >= HEDGEBACK && kind <= BRIAR_KING) {
+        else if (kind >= POTLING && kind <= BIG_COPPER) {
+            fx(m, S_STEEL, kind == BIG_COPPER ? 46 : kind == SKILLET ? 58 + v : 70 + v, amp * .7f);
+        } else if (kind >= HEDGEBACK && kind <= BRIAR_KING) {
             if (kind == RATTLER) // Spoons
                 fx(m, S_STEEL, 77 + v, amp * .5f);
             fx(m, S_TURF, kind == OLD_HEDGE || kind == BRIAR_KING ? 41 : 52 + v, amp * .8f);

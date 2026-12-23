@@ -673,14 +673,14 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1848*576*3
-sheet = Image.frombytes("RGB",(1848,576),printed)
+assert len(printed)==1176*960*3
+sheet = Image.frombytes("RGB",(1176,960),printed)
 def print_at(i):
-    x, y = i%11*168, i//11*192
+    x, y = i%7*168, i//7*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(30+col)
+    original = print_at(32+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -1537,6 +1537,29 @@ least(thorn,"threeTicks",(100,140,160,180),lambda r,g,b:r<60 and g<60 and b<70,5
 # The plan stops before the words begin.
 assert pixels_in(thorn["wildMap"],(343,95,360,280),lambda r,g,b:abs(r-0x73)<9 and abs(g-0x83)<9 and abs(b-0x94)<9)==0
 print("PASS a rival, three hunts, four warnings, a tired king and his roses")
+
+# The inn before and after. Fire, paint, a full house, the line and the lid.
+def inn_budget(frames):
+    rows = list(frames)
+    for area, enough in ((39,1200),(40,400)):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > enough, (area,len(inside))
+        assert all(int(r['tris']) < 40000 for r in inside)
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
+inn = capture(("forSale","dustyRoom","areYouSure","ledger","firstGuest","fullHouse","cellarLine","lidThrow","copperLid","ourInn","innOnMap"),
+                width=320, route="build/roadhouse.txt", index="build/roadhouse-points.txt", verify=True,
+                metrics=inn_budget)
+shutter = lambda r,g,b:b>r+60 and b>g+25 and b>110
+least(inn,"ourInn",(160,60,460,320),shutter,2500)
+assert pixels_in(inn["forSale"],(240,60,560,300),shutter)<300
+least(inn,"dustyRoom",(0,140,210,240),lambda r,g,b:abs(r-g)<18 and abs(g-b)<22 and 90<r<190,3000)
+least(inn,"fullHouse",(20,150,250,240),shutter,3500)
+least(inn,"cellarLine",(0,290,640,330),lambda r,g,b:r>200 and g>150 and b<150,450)
+least(inn,"lidThrow",(230,120,400,300),lambda r,g,b:r>120 and r>g+45 and g>b+10,6000)
+least(inn,"lidThrow",(0,290,330,480),lambda r,g,b:r>150 and 60<g<130 and b<90,1500)
+least(inn,"areYouSure",(60,385,310,430),lambda r,g,b:abs(r-0x33)<12 and abs(g-0x64)<12 and abs(b-0x68)<12,4000)
+least(inn,"ledger",(48,248,592,282),lambda r,g,b:abs(r-0x33)<12 and abs(g-0x64)<12 and abs(b-0x68)<12,9000)
+print("PASS an inn for sale, an inn with a fire in it, and one flying lid")
 
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,

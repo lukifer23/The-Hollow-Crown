@@ -56,6 +56,8 @@ const Task *questStep(const Game *g, int quest) {
         return huntTask(p);
     if (p->area == THORN_COURT)
         return courtTask(p);
+    if (p->area == ROADHOUSE || p->area == INN_CELLAR)
+        return innTask(p);
     const Task *local = localTask(g, quest);
     if (local)
         return local;
@@ -131,7 +133,7 @@ const Task *goal(const Game *g) {
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
-                             signedDanger(g->p.area)))
+                             g->p.area == ROADHOUSE || signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
@@ -187,6 +189,15 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == BRIAR)
         return "The gate back to Blackroot is behind the lamp post, at the south end. Nothing in "
                "here ever crosses the gold line.";
+    if (p->area == INN_CELLAR)
+        return p->inn & BEAT_COPPER ? "It's only a cellar again. The stairs are at the south end."
+                                    : "Its lid keeps everything out, and it can't help throwing it. Hit it while the lid is "
+                                      "away. The stairs are safe, and going back up is allowed.";
+    if (p->area == ROADHOUSE)
+        return !(p->inn & OWN_INN)     ? "Have a good look round. The board outside has the price on it, and looking is free."
+               : !(p->inn & INN_OPENED) ? "Mend any three things and the inn opens. Coins will do, or something from your pack."
+                                        : "The ledger on the desk has the till, the larder, the work and the paint. It never "
+                                          "runs into debt, and it never minds if you're away.";
     if (p->area == THORN_COURT)
         return p->court & BEAT_KING ? "He's listening. Go up to the throne and talk to him."
                                     : "Three old cords hold him up. Cut one and he wobbles. The lamp by the way in is "

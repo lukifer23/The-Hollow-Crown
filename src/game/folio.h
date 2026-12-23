@@ -43,6 +43,9 @@ enum {
     LEAF_LAMPWICK,
     LEAF_LONG_TOM,
     LEAF_BRIAR_KING,
+    LEAF_POTLING,
+    LEAF_SKILLET,
+    LEAF_COPPER,
     PLATE_COUNT
 };
 enum {

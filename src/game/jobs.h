@@ -56,6 +56,10 @@ enum {
     HICCUP_HONEY,
     CAMP_BLANKET,
     FAR_LIGHTS,
+    // Back on the village board, once there are boots on the step of the inn.
+    PIES_TONIGHT,
+    FIDDLE_STRING,
+    NAME_PLATE,
     JOB_END
 };
 typedef struct {
@@ -77,6 +81,7 @@ typedef struct {
 
 const Job *jobAt(int id);
 bool roadJob(int id);
+bool innJob(int id);
 bool jobOpen(const Save *p, int id);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);

@@ -2295,3 +2295,44 @@ No frame reached 50 ms in play. `notices`, unchanged since 0.77, averaged 51.04 
 The display check passed from staging and after installation for 36 slips, ten print questions, 48 plates, 33 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 181 fields in 0.79 and 0.80, from either bank. The 0.79 game and a verified snapshot are kept under `.pre-080`. All earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for reading signs in order, the double jump at Lampwick, the gap in the king's thorns, the difficulty of both for a young player and the new music by ear.
+
+## 0.81 · An Inn of Your Own
+
+[The inn](TRAVELERS_GUIDE.md#an-inn-of-your-own) adds a house to buy, five repairs, a ledger, two people to hire, six visiting friends and an optional cellar. `roadhouse` buys it, mends all of it, hires both, settles the Big Copper and ends outside a finished inn with 481 XP and 190 coins.
+
+* All 79 routes and 41 groups of unit checks passed on the plain build, under ASan and UBSan, and on ARMv7 under QEMU. So did the full campaign and save migration. The sound check passed. The picture suite printed 90 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 81 replays cover 776,707 frames.
+* **All 80 command traces also in 0.80 are byte-identical.** Nothing that was there before plays any differently.
+* [A finished 0.80 traveler](../tests/fixtures/odyssey-080.hex), made by the released 0.80 code, had saved on the grass where the house now stands. They opened beside it on clear ground, looked round for nothing and kept every page, job and coin. The save grew from 1,400 to 1,416 bytes. More than 1,200 standing places on the plot were tried.
+* 10,088 histories of one inn were tried. Separate checks cover staying away, sleeping over and a full purse. None ran into debt or lost a coin. [Interrupted writes](../tests/failures.c) at the key, every repair, the hiring, the till and the copper recovered the step before, with coins and property always together. Unknown records and impossible inns protect the bank.
+* [Earnings were measured](CONTENT.md#what-a-traveler-earns) before the price was chosen. A check works out the price in calm jobs and fails if it passes twelve.
+* Tests and pictures found faults before release. Sleeping over and over could have grown tea and flowers to sell. A sword could reach a pot from behind the gold line. A patch of flowers grew through the sale board. A potling sank into the floor as it crouched. One job slip was too wide. All are fixed.
+* Visibility matched full geometry in all 30 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`roadhouse`](../benchmarks/desktop/0.81-roadhouse-480.csv.gz) had a 0.270 ms median, with 0.249 ms in the inn and 0.205 ms in the cellar. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.80 median ms | 0.81 median ms | 0.80 p99 | 0.81 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.286 | 0.282 | 0.597 | 0.602 |
+| Village | 0.343 | 0.341 | 0.571 | 0.575 |
+
+* The package is 23,139,672 bytes, SHA-256 `4107c9dba3aefd65f68fbaa5092f6da698bb6ea4898e6819eb9250df92022ed5`, with 85 manifest entries. The ARM executable is `73663b186398f1bcb42ceda52ca6fa71abd7dcb2546a6e145419b19ec7f0db0d`.
+
+### Physical 0.81
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and discharging, 451,444 KiB available and 44.4 GiB free before transfer. Everything ran on disposable profiles, first from a staging folder and again from the installed package.
+
+A 1,117-frame recording starts outside an inn with four things mended. It goes in to a full room, talks to a guest, clears the cellar and the Big Copper, opens the last cask, reads the ledger and digs the garden. It ended both times with the expected 543 XP and 252 coins. The table shows the [installed run](../benchmarks/tekko/0.81-roadhouse-480.csv.gz). Buying the inn and the other four repairs were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| The inn | 325 | 18.14 | 18.41 | 19.42 | 34.44 | 54.80 |
+| The cellar | 434 | 18.14 | 18.30 | 19.07 | 19.20 | 55.14 |
+| Bellwater, by the inn | 298 | 18.15 | 36.10 | 36.39 | 37.22 | 50.85 |
+| Menus | 42 | 18.14 | 18.28 | 20.68 | 20.68 | 54.97 |
+| Transitions | 17 | 18.13 | 36.20 | 36.20 | 36.20 | 49.47 |
+
+No frame reached 50 ms in play. `notices`, unchanged since 0.77, averaged 51.05 on the installed game, against 51.04 in 0.80. The longest save was 17.3 ms. Peak RSS was 45,128 KiB.
+
+The display check passed from staging and after installation for 39 slips, ten print questions, 51 plates, 35 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 183 fields in 0.80 and 0.81, from either bank. The 0.80 game and a verified snapshot are kept under `.pre-081`. All earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for finding the sale board, reading the ledger at arm's length, the lid's two lanes for a young player and Fig's tune by ear.

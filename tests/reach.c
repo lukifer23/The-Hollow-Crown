@@ -69,6 +69,19 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (area == BELLWATER || area == ROADHOUSE) {
+            // The sale board goes when the key does, and the garden arrives.
+            g.p.inn = INN_BITS & ~(TEA_TODAY | BLOOM_TODAY);
+            unsigned knock = g.p.knock, hold = g.p.hold;
+            g.p.knock |= MET_TANSY | MET_JOSS;
+            g.p.hold |= MET_DOT;
+            int mine = nearest(&g);
+            g.p.knock = knock;
+            g.p.hold = hold;
+            g.p.inn = area == ROADHOUSE ? SAW_INN : 0;
+            if (mine >= 0)
+                reached[mine] = true;
+        }
         if (area == MERIDIAN)
             for (int m = MOON_SOCKET; m <= SUN_SOCKET; m++)
                 if (atMirror(m, x, z) && dist(sites[m].x - x, sites[m].z - z) < .5f)
@@ -171,6 +184,8 @@ void reachChecks(void) {
     flood(BRIAR, -18);
     flood(THORNWILD, -23);
     flood(THORN_COURT, -14);
+    flood(ROADHOUSE, -7);
+    flood(INN_CELLAR, -11);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

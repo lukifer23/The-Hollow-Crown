@@ -81,6 +81,8 @@ phrases = {
     "soar": ("G D As Bm", "d - b - a g / f# - D - - a / e - D C# - a / b - - - . ."),
     "high": ("G Bm C D", "g - b D - - / F# - E D - b / c - g E - D / F# - - A - -"),
     "thermal": ("Em D C G", "E - - E D b / a - d f# - a / E - D c - g / b - - . . ."),
+    "slowboat": ("G C Am G", "g - b - d - / e - d - b - / a b - D - c / b - a - g ."),
+    "fastboat": ("G C D G", "g b d b g b / e g e d b d / a c a f# d f# / b g a f# g ."),
     "posthorn": ("D G Bm As", "d - f# D - - / b - D E D b / F# - - D - b / a - - . . ."),
     # The wick answers itself an octave up. Hear the same five
     # opening pitches skip through the faster downhill reel.
@@ -155,6 +157,7 @@ pieces = [
     ("BRIAR", 126, "lute", "reed", "bramble _oldhedge bramble shadows _oldhedge bramble _shadows oldhedge"),
     ("THORNWILD", 114, "lute", "reed", "spoons _farlight spoons strawhat _farlight spoons _moth strawhat"),
     ("COURT", 88, "harp", "viol", "lastorder _decree lastorder guest _lastorder decree _guest lastorder"),
+    ("INN", 152, "lute", "reed", "slowboat fastboat _slowboat homefire fastboat _guest slowboat fastboat"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -175,7 +178,7 @@ def arrange(theme, tempo, strings, lead, steps):
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
     quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT")
-    dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
+    dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
         chords_in_line, melody = phrases[code.strip("_")]

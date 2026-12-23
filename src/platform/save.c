@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -271,6 +271,9 @@ enum {
     BRIAR_HISTORY = 0x150001,
     WILD_HISTORY = 0x160001,
     COURT_HISTORY = 0x170001,
+    INN_DEED = 0x180001,
+    INN_TILL = 0x190001,
+    INN_LARDER = 0x1a0001,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -312,7 +315,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -476,6 +479,20 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 *(cold ? &r->p.frost : &r->p.briar) = value;
+                continue;
+            }
+            if (tag == INN_DEED) {
+                if (value & ~(unsigned)INN_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.inn = value;
+                continue;
+            }
+            if (tag == INN_TILL || tag == INN_LARDER) {
+                if (!value || value > 1u << 24)
+                    return -1;
+                *(tag == INN_TILL ? &r->p.innTill : &r->p.innLarder) = (int)value;
                 continue;
             }
             if (tag == COURT_HISTORY) {
@@ -953,6 +970,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->area == BRIAR && !(p->briar & ENTERED_BRIAR)) ||
             (p->area == THORNWILD && !(p->wild & ENTERED_WILD)) ||
             (p->area == THORN_COURT && !(p->court & ENTERED_COURT)) ||
+            (p->area == ROADHOUSE && !(p->inn & SAW_INN)) ||
+            (p->area == INN_CELLAR && !(p->inn & ENTERED_CELLAR)) ||
             (p->tracked == Q_WATERBELL && !(p->march & ENTERED_MARCH) &&
              !hasLead(p, Q_WATERBELL)) ||
             (p->tracked == Q_TRACKS && !p->tracks && !hasLead(p, Q_TRACKS)) ||
@@ -1361,6 +1380,18 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.court) {
             put(&b, COURT_HISTORY);
             put(&b, val->p.court);
+        }
+        if (val->p.inn) {
+            put(&b, INN_DEED);
+            put(&b, val->p.inn);
+        }
+        if (val->p.innTill) {
+            put(&b, INN_TILL);
+            put(&b, val->p.innTill);
+        }
+        if (val->p.innLarder) {
+            put(&b, INN_LARDER);
+            put(&b, val->p.innLarder);
         }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

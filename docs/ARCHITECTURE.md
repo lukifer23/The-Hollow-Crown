@@ -449,7 +449,9 @@ The 0.79 x86_64 build uses 1,020 bytes for a Save and 20,592 for a Game. Two rec
 
 The 0.80 x86_64 build uses 1,032 bytes for a Save and 22,880 for a Game. Two history records and a new contact raise the bound to 2,032 bytes and 242 pairs, with room for a further 258. A finished 0.79 traveler grows from 1,384 to 1,400 bytes with a first visit and a word with Thistle.
 
-The current 26 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
+The 0.81 x86_64 build uses 1,056 bytes for a Save and 23,696 for a Game. Three records and three contacts raise the bound to 2,080 bytes and 248 pairs, with room for a further 252. A finished 0.80 traveler grows from 1,400 to 1,416 bytes with a look round the inn.
+
+The current 33 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
 
@@ -631,6 +633,30 @@ An animal is a place worked out from the clock and the traveler, never a stored 
 A print is one list of outlines in [printshape.h](../src/render/printshape.h). The page, the answer cards and the ground all draw from it, so the drawing always matches the track. Questions and hints live in memory. Only a finished page is saved.
 
 [The second board](../src/game/jobs.c) shares the five slots, their records and the needle with the first. Where the traveler stands decides which five are offered. An offer is only made if its road is open, and either board pays. Each stop carries its own area.
+
+## The inn
+
+[lodge.c](../src/game/lodge.c) owns every rule about the inn. [cellarplan.c](../src/game/cellarplan.c) is the floor plan of the cellar, read by walking, enemy guidance, the map and the picture. [lodge.c in the renderer](../src/render/lodge.c) draws the house, the yard, both rooms, the pots and the ledger. Areas 39 and 40 load one static room each, on entry.
+
+| Tag | Holds |
+|---|---|
+| `0x180001` | Thirty-one bits. The sale, the key, five repairs, two people, today's gifts, the cellar, the name, the paint and the thing over the fireplace. |
+| `0x190001` | The till, in coins times ticks of a day. |
+| `0x1a0001` | The larder, in ticks. |
+
+All three are absent until earned. `validInn` refuses a mended inn nobody owns, a cook without a kitchen, guests before three repairs or a shelf item that hasn't been found. No story reads any of them.
+
+**Coins and property move together.** `agree` makes the change on a copy of the save, checks it and only then hands it over. A refused write leaves both as they were.
+
+**The sum can't go below nothing.** Income is guests times one, or times two with supper, less wages, and never less than zero. The till holds eight of the best possible days and then stops. It moves only while somebody is playing, on the same clock as [Six Feet Trading](#six-feet-trading), so sleeping doesn't fill it and staying away doesn't cost anything.
+
+**No shop hiding in the gifts.** Tea is given only to a traveler with none, and the garden keeps its bloom from anyone carrying three. Sleeping over and over can't be turned into coins.
+
+**A house on old ground.** The walls stand where there used to be grass. A traveler who saved there is moved to the nearest clear spot by the ordinary recovery and told so. Every old standing place on the plot is tested.
+
+Guests are drawn from the people a traveler has met. `innVisitor` works out who is in from the sunrise count, so nothing about them is saved.
+
+`ENCOUNTERS` is 64 of 64. **The next crowd needs a wider `Foes` or a second table first.** Speakers are 33. Print plates sit in a sheet of seven by five, 1,176 by 960 pixels.
 
 ## Hunts and the Thorn Court
 

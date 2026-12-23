@@ -121,7 +121,15 @@ enum {
     WICK_DONE,
     TOM_DONE,
     READ_ROOT,
-    WORD_SENT
+    WORD_SENT,
+    SAT_IN_CHAIRS,
+    HAS_KEY,
+    DOORS_OPEN,
+    ALL_MENDED,
+    BRAM_WORKS,
+    FIG_PLAYS,
+    READ_HATCH,
+    COPPER_HOME
 };
 typedef struct {
     int key, evidence, required[2];
@@ -162,7 +170,9 @@ bool canDiscuss(const Save *p, int site) {
            (site != SEDGE || (p->march & MET_SEDGE)) &&
            (site != POLLARD || (p->march & MET_POLLARD)) &&
            (site != RIVER_WARDEN || (p->choir & MET_WARDEN)) &&
-           (site != THISTLE || (p->wild & MET_THISTLE));
+           (site != THISTLE || (p->wild & MET_THISTLE)) &&
+           (site != HETTIE || (p->inn & MET_HETTIE)) && (site != BRAM || mended(p, MEND_KITCHEN)) &&
+           (site != FIG || mended(p, MEND_HEARTH));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -268,6 +278,22 @@ static bool available(const Save *p, const Topic *t) {
         return p->court & READ_KEEP_ORDER;
     case WORD_SENT:
         return p->court & SENT_WORD;
+    case SAT_IN_CHAIRS:
+        return p->inn & SAW_INN;
+    case HAS_KEY:
+        return p->inn & OWN_INN;
+    case DOORS_OPEN:
+        return p->inn & INN_OPENED;
+    case ALL_MENDED:
+        return mendedCount(p) == REPAIRS;
+    case BRAM_WORKS:
+        return p->inn & HIRED_BRAM;
+    case FIG_PLAYS:
+        return p->inn & HIRED_FIG;
+    case READ_HATCH:
+        return p->inn & READ_CELLAR;
+    case COPPER_HOME:
+        return p->inn & BEAT_COPPER;
     case SAW_PANES:
         return p->roadLife[PANE_FISH];
     case READ_HOLD_LOG:

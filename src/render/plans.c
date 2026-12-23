@@ -253,9 +253,9 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : 10.6f;
     panel(24, 17, 592, 446);
-    label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", area.name);
+    label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
     rect(192 - w, 231 - d, 2 * w + 2, 2 * d + 2, 0x738394, 255);
     rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, 0x1e3046, 255);
@@ -392,6 +392,33 @@ void underMap(Game *g) {
                : p->wild & READ_HUNTS
                    ? "Rust in the west, water in the east, straw in the north. The camp is safe."
                    : "The camp is safe. The hunt book at Owlhold says what to look for.";
+        break;
+    case ROADHOUSE:
+        for (int i = 0; i < REPAIRS; i++)
+            if (repairs[i].site != MEND_GARDEN_SITE)
+                source(repairs[i].site, i == MEND_HEARTH ? I_STOVE : i == MEND_KITCHEN ? I_TEA : i == MEND_ROOMS ? I_MOON : I_PAW,
+                       mended(p, i) ? TEAL : GOLD);
+        rect(mx(5.2f), my(4.5f), mx(9.7f) - mx(5.2f), my(3.7f) - my(4.5f), 0xb98b58, 255);
+        if (p->inn & OWN_INN)
+            source(INN_DESK, I_BOOK, p->innTill >= DAY_TICKS ? GOLD : CREAM);
+        if (mended(p, MEND_HEARTH))
+            source(FIG, I_BELL, p->inn & HIRED_FIG ? TEAL : GOLD);
+        if (p->inn & OWN_INN)
+            source(INN_HATCH, I_SHIELD, p->inn & BEAT_COPPER ? TEAL : RUST);
+        line = !(p->inn & OWN_INN)      ? "Have a look round. The price is on the board outside."
+               : !(p->inn & INN_OPENED) ? "Mend any three things and the inn opens. The garden is outside."
+                                        : "Ledger by the door. The hatch in the north is dangerous, and nobody has to use it.";
+        break;
+    case INN_CELLAR:
+        for (int i = 0; i < cellarWallCount; i++) {
+            const CryptWall *w = cellarWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x7d5238, 255);
+        }
+        rect(mx(-8.8f), my(CELLAR_LINE - .9f) - 1, mx(8.8f) - mx(-8.8f), 3, GOLD, 255);
+        source(CELLAR_CASK, I_PACK, p->inn & CELLAR_HOARD ? TEAL : GOLD);
+        line = p->inn & BEAT_COPPER ? "The copper's upstairs making soup. The pots still like a game."
+                                    : "Everything south of the gold line is safe. Hit the copper while its lid is away.";
         break;
     case THORN_COURT:
         for (int i = 0; i < courtHedgeCount; i++) {
@@ -689,6 +716,8 @@ void underMap(Game *g) {
           : p->area == BRIAR                    ? "Back to Blackroot"
           : p->area == THORNWILD                ? "Back to Briar Edge"
           : p->area == THORN_COURT              ? "Back to the wood"
+          : p->area == ROADHOUSE                ? "Out to Bellwater"
+          : p->area == INN_CELLAR               ? "Up to the inn"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

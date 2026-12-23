@@ -73,6 +73,21 @@ bool portraitCamera(const Game *g) {
             return true;
         }
     }
+    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG ||
+                            (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
+        const Site *s = sites + g->dialog;
+        V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : s->z};
+        float to = atan2f(at.x - g->p.x, at.z - g->p.z);
+        for (int k = 1; k >= -1; k -= 2) {
+            float a = to + .5f * k, x = at.x - 2.3f * sinf(a), z = at.z - 2.3f * cosf(a);
+            if (cameraBlocked(s->area, x, z, 1.6f))
+                continue;
+            eye = (V){x, at.y + 1.62f, z};
+            yaw = a;
+            pitch = .2f;
+            return true;
+        }
+    }
     // Look at the evidence itself. A player may have approached the
     // broken cart from the back, or stopped on top of a small print.
     if (g->page == TALK && g->dialog == AMBER_WAGON) {

@@ -15,6 +15,7 @@ void passTime(Save *p, int ticks) {
         p->clock -= DAY_TICKS;
         p->sunrises = (p->sunrises + 1) % 100000;
         p->picked = p->harvest = 0;
+        innMorning(p);
         p->works &= ~BED_PICKED;
         if (p->fold & WOOL_GIFT)
             p->fold |= TURNOUT;

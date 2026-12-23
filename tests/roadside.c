@@ -497,7 +497,7 @@ static void wardenJobs(void) {
                 int next = offeredJob(&v.p, slot);
                 assert(village == !roadJob(next));
             }
-    assert(seen == (1u << (JOB_END - LONG_NIGHT_TEA)) - 1);
+    assert(seen == (1u << (PIES_TONIGHT - LONG_NIGHT_TEA)) - 1);
     // Before the owl is on the scarf there is no second board at all.
     Save p = eastern;
     p.hold &= ~OWL_BADGE;

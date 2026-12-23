@@ -100,7 +100,8 @@ enum {
     WINDOW_ROPES,
     WATER_LIGHT,
     BELL_CHOICE,
-    OAR_BOUT
+    OAR_BOUT,
+    INN_BOOK
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -250,6 +251,8 @@ enum {
     BRIAR = 36,
     THORNWILD = 37,
     THORN_COURT = 38,
+    ROADHOUSE = 39,
+    INN_CELLAR = 40,
     AREAS
 };
 typedef struct {
@@ -594,6 +597,22 @@ enum {
     KEEP_ORDER,
     COURT_LAMP,
     THORN_THRONE,
+    SALE_BOARD, // Outside the shuttered inn at Bellwater
+    HETTIE,
+    INN_DOOR,
+    MEND_GARDEN_SITE,
+    INN_EXIT,
+    INN_DESK,
+    MEND_HEARTH_SITE,
+    MEND_KITCHEN_SITE,
+    MEND_ROOMS_SITE,
+    MEND_STABLE_SITE,
+    BRAM,
+    FIG,
+    FIRST_GUEST, // Three friends at a time. Who they are changes every morning.
+    INN_HATCH = FIRST_GUEST + 3,
+    CELLAR_STAIRS,
+    CELLAR_CASK,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -700,6 +719,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "briar.h"
 #include "thornwild.h"
 #include "thorncourt.h"
+#include "lodge.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -929,6 +949,7 @@ typedef struct {
         int tab, review, working, bookmark;
         bool agree, copy;
     } deskBook;
+    Lodge lodge;
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -1029,6 +1050,37 @@ bool kingTied(const Game *g, int n);
 void courtTick(Game *g);
 const char *courtVisit(Game *g, int site);
 bool signedDanger(int area);
+bool cellarSolid(float x, float z, float r, float height);
+bool mended(const Save *p, int repair);
+int mendedCount(const Save *p);
+int innName(const Save *p);
+int innPaint(const Save *p);
+int innShelf(const Save *p);
+const char *innTitle(const Save *p);
+bool shelfOpen(const Save *p, int thing);
+const char *shelfName(int thing);
+int innGuests(const Save *p);
+int innWages(const Save *p);
+int innRate(const Save *p);
+int innTillLimit(const Save *p);
+bool suppers(const Save *p);
+bool validInn(const Save *p);
+void welcomeGuests(Game *g);
+void innMorning(Save *p);
+bool innOpen(const Save *p, int site);
+int innVisitor(const Save *p, int chair);
+const Task *innTask(const Save *p);
+const char *innProblem(const Game *g, int action);
+int innRows(int tab);
+void innInput(Game *g, unsigned h);
+const char *innVisit(Game *g, int site);
+bool cellarFoe(int n);
+void wakeCellar(Game *g);
+int cellarBlow(Game *g, int n, int amount);
+void cellarWon(Game *g, int n);
+void copperMood(Game *g, int n, float d);
+void throwLid(Game *g, int n);
+void cellarTick(Game *g);
 int signsRead(const Save *p, int hunt);
 bool validWild(const Save *p);
 int huntsPaid(const Save *p);
@@ -1310,7 +1362,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 30 };
+enum { STORY_PRINTS = 32 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

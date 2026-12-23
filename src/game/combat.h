@@ -2,7 +2,8 @@
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
 enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN,
-       HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, RATTLER, BIG_CAP, STILTS, BRIAR_KING, OLD_CORD, SPECIES };
+       HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, RATTLER, BIG_CAP, STILTS, BRIAR_KING, OLD_CORD,
+       POTLING, SKILLET, BIG_COPPER, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -32,7 +33,10 @@ enum {
     CORD_FOES, // Three, and none of them can hit back
     COURT_GANG = CORD_FOES + 3,
     COURT_END = COURT_GANG + 2,
-    ENCOUNTERS = COURT_END
+    CELLAR_FOES = COURT_END, // Two pots and two pans under the inn
+    COPPER_FOE = CELLAR_FOES + 4,
+    CELLAR_END,
+    ENCOUNTERS = CELLAR_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;
@@ -75,6 +79,7 @@ typedef struct {
     int hp, xp, coins;
     int flag, bit;
 } Encounter;
+_Static_assert(ENCOUNTERS <= 64, "Widen Foes before adding anybody else");
 extern const Encounter encounters[ENCOUNTERS];
 typedef struct {
     float speed, alert, leash, radius, reach;

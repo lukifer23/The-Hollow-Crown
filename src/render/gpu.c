@@ -539,6 +539,14 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .19f * f, .27f * f, .33f * f, 52);
         return;
     }
+    if (a == ROADHOUSE) {
+        Uniform4f(GetUniformLocation(id, "fog"), .24f, .16f, .15f, 58);
+        return;
+    }
+    if (a == INN_CELLAR) {
+        Uniform4f(GetUniformLocation(id, "fog"), .13f, .09f, .13f, 52);
+        return;
+    }
     if (a == CRYPT) {
         Uniform4f(GetUniformLocation(id, "fog"), .05f, .09f, .14f, 38);
         return;

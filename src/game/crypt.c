@@ -34,13 +34,13 @@ bool inDanger(const Save *p) {
     return lineAt(p->area, &z) && p->z > z;
 }
 bool lineAt(int area, float *z) {
-    if (area != CRYPT && area != BRIAR && area != THORNWILD && area != THORN_COURT)
+    if (area != CRYPT && area != BRIAR && area != THORNWILD && area != THORN_COURT && area != INN_CELLAR)
         return false;
-    *z = area == THORN_COURT ? COURT_LINE : area == CRYPT ? CRYPT_LINE : area == BRIAR ? BRIAR_LINE : WILD_LINE;
+    *z = area == INN_CELLAR ? CELLAR_LINE : area == THORN_COURT ? COURT_LINE : area == CRYPT ? CRYPT_LINE : area == BRIAR ? BRIAR_LINE : WILD_LINE;
     return true;
 }
 bool lairFoe(int n) {
-    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n);
+    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n);
 }
 bool signedDanger(int area) {
     float z;

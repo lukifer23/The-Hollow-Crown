@@ -201,6 +201,15 @@ Soundscape listenTo(const Game *g) {
         s.fire = .5f * nearSound(p, sites[CAMP_KETTLE].x - .8f, sites[CAMP_KETTLE].z - .6f, 8);
         s.owls = .3f * clamp((p->z + 22) / 20, 0, 1);
         s.water = .16f * nearSound(p, 20.4f, 1, 9);
+    } else if (a == ROADHOUSE) {
+        // Quiet until there's a fire. Fig brings the tune.
+        s.theme = p->inn & HIRED_FIG ? M_INN : mended(p, MEND_HEARTH) ? M_HOLD : M_HUSH;
+        s.fire = mended(p, MEND_HEARTH) ? .3f + .5f * nearSound(p, -9.7f, 0, 9) : 0;
+        s.room = .22f;
+    } else if (a == INN_CELLAR) {
+        s.theme = M_CRYPT;
+        s.room = .5f;
+        s.drips = .3f;
     } else if (a == THORN_COURT) {
         s.theme = M_COURT;
         s.room = .58f;
@@ -290,7 +299,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || a == THORN_COURT || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

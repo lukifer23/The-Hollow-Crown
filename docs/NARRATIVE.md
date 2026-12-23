@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.80
+### Where the traveler can go in 0.81
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -342,6 +342,16 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **What stays open.** Who gave the order, and what is stuck in the sleeper's side. The Warden is the biggest person they know and can't reach it. That is a job for the smiths of Emberfall.
 * **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
+
+## The inn at Bellwater
+
+Playable since 0.81. Optional, and no chapter may ever require it.
+
+* **Hettie Larch** is not sad about selling. She has done the thing she wanted to do for forty years and would like somebody else to have a go. She turned down twice the money from a man who asked how many people would fit.
+* **She stays on the porch.** She never tells the traveler they're doing it wrong. She counts the boots on the step.
+* **Bram Oddy** cooks and likes to see faces. **Fig** plays a fiddle with a string for a string and is always a "they".
+* **The pots were lonely.** Nine years in the dark with nobody to cook for. The Big Copper isn't wicked, it wanted to be used. It goes back to the kitchen and sings when it boils. This is the same idea as the Low Crypt and the king, told for a very small stake.
+* **A table for witnesses.** Tansy, Joss, Dot, the River Warden, Thistle and Yara can all be in one room here. Act VI needs exactly that. When the sixth chair is settled, some of the people who settle it should already know each other from supper.
 
 ## The Nightwardens and the Briar King
 

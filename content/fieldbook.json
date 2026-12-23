@@ -528,6 +528,39 @@
       "text": "He was told to guard until word came, and none did. Three old cords hold him up. He isn't wicked. He's the most tired person I've ever drawn.",
       "look": "There's a door with a crown on it, at the north end of the Thornwild.",
       "note": "Each cord you cut, he wobbles. At the end you don't have to do anything but say it. I cried a bit. So did he."
+    },
+    {
+      "id": 48,
+      "key": "LEAF_POTLING",
+      "group": "NIGHT_BOOK",
+      "name": "Potling",
+      "type": "Cooking pot, cross",
+      "home": "Hettie's cellar",
+      "text": "A small iron pot that got tired of waiting to be washed. It hops. It bonks. Then it looks round to see if anybody is going to say sorry.",
+      "look": "Read the note on the cellar hatch, under the inn at Bellwater.",
+      "note": "It hops twice before it bonks. Give it a tap and it goes back on its hook, very pleased."
+    },
+    {
+      "id": 49,
+      "key": "LEAF_SKILLET",
+      "group": "NIGHT_BOOK",
+      "name": "Skillet",
+      "type": "Frying pan with opinions",
+      "home": "Hettie's cellar",
+      "text": "Longer in the arm than a potling, and slower. It leans right back before it swings, like somebody about to toss a pancake.",
+      "look": "Read the note on the cellar hatch, under the inn at Bellwater.",
+      "note": "I counted. Lean, wait, SWING. You can walk round the side while it's still leaning."
+    },
+    {
+      "id": 50,
+      "key": "LEAF_COPPER",
+      "group": "NIGHT_BOOK",
+      "name": "The Big Copper",
+      "type": "Forty suppers in one pot",
+      "home": "Hettie's cellar",
+      "text": "It cooked for the whole road once, and then nobody came. It isn't bad. It's bored. Nothing gets through the lid, and it does love to throw the lid.",
+      "look": "The far end of the cellar, past the gold line.",
+      "note": "The lid goes out AND comes back. Hit it in between. When you win, all it wants is soup in it."
     }
   ]
 }

@@ -61,6 +61,11 @@ const Encounter encounters[] = {
     [CORD_FOES + 2] = {"Old cord", OLD_CORD, THORN_COURT, 0, 12.6f, 34, 0, 0, 0, 0},
     [COURT_GANG] = {"Straw guard", STRAW, THORN_COURT, -10, 9, 40, 0, 0, 0, 0},
     [COURT_GANG + 1] = {"Straw guard", STRAW, THORN_COURT, 10, 9, 40, 0, 0, 0, 0},
+    [CELLAR_FOES] = {"Potling", POTLING, INN_CELLAR, -5, -4, 26, 0, 0, 0, 0},
+    [CELLAR_FOES + 1] = {"Skillet", SKILLET, INN_CELLAR, 4.6f, -3.4f, 32, 0, 0, 0, 0},
+    [CELLAR_FOES + 2] = {"Potling", POTLING, INN_CELLAR, 4.4f, 3.4f, 26, 0, 0, 0, 0},
+    [CELLAR_FOES + 3] = {"Skillet", SKILLET, INN_CELLAR, -4.6f, 4, 32, 0, 0, 0, 0},
+    [COPPER_FOE] = {"The Big Copper", BIG_COPPER, INN_CELLAR, 0, 8.4f, 170, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -82,6 +87,9 @@ const Species species[] = {
     [BIG_CAP] = {1, 10.5f, 14, .74f, 4.9f, 54, 84, 13},
     [STILTS] = {2.2f, 12, 16, .5f, 3.7f, 56, 66, 15},
     [BRIAR_KING] = {2, 17, 21, .95f, 3.8f, 54, 62, 16},
+    [POTLING] = {2.8f, 7.6f, 12, .4f, 2.3f, 44, 74, 8},
+    [SKILLET] = {2.2f, 7.6f, 12, .4f, 2.9f, 54, 78, 11},
+    [BIG_COPPER] = {1.7f, 10.5f, 16, .95f, 3.7f, 58, 70, 14},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0},
 };
 
@@ -98,6 +106,7 @@ void populate(Game *g) {
     wakeBriar(g);
     wakeWild(g);
     wakeCourt(g);
+    wakeCellar(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -175,6 +184,8 @@ static void release(Game *g, int n, bool line, float distance) {
         // Two sparks with a gap between them. One, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
             fire(g, n, 0, e->x, e->z, e->aim + .15f * k, s->reach + 2, s->damage);
+    } else if (kind == BIG_COPPER && e->move == LID_TOSS) {
+        throwLid(g, n);
     } else if (kind == BRIAR_KING && e->move == KING_TOSS) {
         // Three thorns with gaps you can stand in. Two, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
@@ -184,7 +195,7 @@ static void release(Game *g, int n, bool line, float distance) {
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
         float dot = x * sinf(e->aim) + z * cosf(e->aim);
-        float height = kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE || kind == STILTS || kind == BRIAR_KING ? 2.21f : kind == COBBLE ? .94f : 1.33f;
+        float height = kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE || kind == STILTS || kind == BRIAR_KING || kind == BIG_COPPER ? 2.21f : kind == COBBLE ? .94f : 1.33f;
         if (g->y <= height && line && distance < s->reach &&
             (distance < 1.03f || dot > distance * .26f))
             hurt(g, n, false);
@@ -224,7 +235,7 @@ static bool shoots(int n) {
 // together. Story mode shows a single warning. A captain waits for nobody.
 bool waitsTurn(const Game *g, int n) {
     int kind = encounters[n].kind, busy = 0;
-    if (kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE || kind == BRIAR_KING)
+    if (kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE || kind == BRIAR_KING || kind == BIG_COPPER)
         return false;
     for (int k = 0; k < ENCOUNTERS; k++) {
         const Enemy *e = g->enemy + k;
@@ -273,7 +284,8 @@ void advanceEnemy(Game *g, int n) {
     Save *p = &g->p;
     bool captain = spawn->kind == DROWNED_CAPTAIN, old = spawn->kind == OLD_HEDGE,
          king = spawn->kind == BRIAR_KING,
-         keeper = spawn->kind == WARDEN || captain || old || king;
+         copper = spawn->kind == BIG_COPPER,
+         keeper = spawn->kind == WARDEN || captain || old || king || copper;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -369,6 +381,8 @@ void advanceEnemy(Game *g, int n) {
         hedgeMood(g, n, d);
     else if (king)
         kingMood(g, n, d);
+    else if (copper)
+        copperMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1
@@ -380,6 +394,7 @@ void advanceEnemy(Game *g, int n) {
                           : e->pulse             ? 6.03f
                           : old && e->move       ? 9.5f
                           : king && e->move      ? 15
+                          : copper && e->move    ? 9.5f
                                                  : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);

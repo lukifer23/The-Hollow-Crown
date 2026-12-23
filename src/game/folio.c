@@ -95,6 +95,12 @@ int research(const Save *p, int i) {
     case LEAF_LAMPWICK:
     case LEAF_LONG_TOM:
         return known(p->wild & (SAW_QUARRY << (i - LEAF_RATTLEBRIAR)), p->wild & (BEAT_QUARRY << (i - LEAF_RATTLEBRIAR)));
+    case LEAF_POTLING:
+        return known(p->inn & SAW_POTLING, p->inn & BEAT_POTLING);
+    case LEAF_SKILLET:
+        return known(p->inn & SAW_SKILLET, p->inn & BEAT_SKILLET);
+    case LEAF_COPPER:
+        return known(p->inn & SAW_COPPER, p->inn & BEAT_COPPER);
     case LEAF_BRIAR_KING:
         return known(p->court & SAW_KING, p->court & SENT_WORD);
     case LEAF_REED:

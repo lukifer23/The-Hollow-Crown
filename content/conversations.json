@@ -2279,6 +2279,164 @@
           "again": "I'm practising being a good loser. I'm winning at it."
         }
       ]
+    },
+    {
+      "id": 31,
+      "speaker": "HETTIE",
+      "name": "Hettie",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "HETTIE_WHY",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why did the inn close?",
+          "reply": "The river stopped, so the road stopped, so the soup stopped. Now the river's back. My knees aren't. An inn wants somebody who can do stairs.",
+          "again": "I can still do one stair. That one. I'm sitting on it."
+        },
+        {
+          "slot": 2,
+          "key": "HETTIE_WHO",
+          "when": "SAT_IN_CHAIRS",
+          "after": [],
+          "ask": "Who are you hoping will buy it?",
+          "reply": "Somebody who sits down. You'd be amazed. They come in, they measure things, they never once sit down. What's a chair for, then?",
+          "again": "You sat in three of them. I was watching through the window. Four's the best, isn't it?"
+        },
+        {
+          "slot": 3,
+          "key": "HETTIE_KEY",
+          "when": "HAS_KEY",
+          "after": [],
+          "ask": "Don't you want to come back in?",
+          "reply": "Every day for forty years I got up first. Tomorrow I'm getting up last. I might not get up at all. I might have a bun.",
+          "again": "I had the bun. In bed. There are crumbs. It was wonderful."
+        },
+        {
+          "slot": 4,
+          "key": "HETTIE_BOOTS",
+          "when": "DOORS_OPEN",
+          "after": [],
+          "ask": "What's the trick to running an inn?",
+          "reply": "Count the boots. Boots by the door means they've stopped being visitors. Shoes on means you've forgotten to light the fire.",
+          "again": "If there's an odd number, look under the pony."
+        },
+        {
+          "slot": 5,
+          "key": "HETTIE_COPPER",
+          "when": "READ_HATCH",
+          "after": [],
+          "ask": "What's really in the cellar?",
+          "reply": "My grandmother's copper. We never fell out, that pot and me. I stopped cooking for forty, that's all. I think it took it personally.",
+          "again": "It used to hum. If it's gone quiet and cross, that's my doing. Mind its lid."
+        },
+        {
+          "slot": 6,
+          "key": "HETTIE_HOME",
+          "when": "COPPER_HOME",
+          "after": [
+            "HETTIE_COPPER"
+          ],
+          "ask": "The copper wants to say hello.",
+          "reply": "Does it? After nine years? I'll go in and sit by it a bit. Don't make a fuss. Is it warm? It always liked to be warm.",
+          "again": "We had a chat. I did the talking. It did the steam."
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "speaker": "BRAM",
+      "name": "Bram",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "BRAM_PIE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What's your best pie?",
+          "reply": "The next one. My mum said that. She made about nine thousand, and she said it every time. The one after this has plums in it.",
+          "again": "Not this one. This one's fine. The NEXT one."
+        },
+        {
+          "slot": 2,
+          "key": "BRAM_LARDER",
+          "when": "BRAM_WORKS",
+          "after": [],
+          "ask": "What do you need for the larder?",
+          "reply": "Trout, comb or starbloom. One's a night of suppers. No rush. When it's empty I do toast, and I'm very good at toast.",
+          "again": "If you're away a month, I make toast for a month. Nobody's ever sent back my toast."
+        },
+        {
+          "slot": 3,
+          "key": "BRAM_HUSHFIN",
+          "when": "DOORS_OPEN",
+          "after": [],
+          "ask": "Who's the fussiest guest you've had?",
+          "reply": "A lad who only ate round things. So I made him round things. Took me till Thursday to find out he just liked the noise the peas make.",
+          "again": "He's a drummer now. I'm taking some of the credit."
+        },
+        {
+          "slot": 4,
+          "key": "BRAM_COPPER",
+          "when": "COPPER_HOME",
+          "after": [],
+          "ask": "How is the big copper settling in?",
+          "reply": "It had a sulk when I used the small pan. So we do soup for forty now, every night. There's nine of us. It's a LOT of soup.",
+          "again": "It likes barley best. It goes 'plup'. I say 'plup' back. That's just manners."
+        },
+        {
+          "slot": 5,
+          "key": "BRAM_ALL",
+          "when": "ALL_MENDED",
+          "after": [],
+          "ask": "Is this what you hoped it would be?",
+          "reply": "I've cooked on a barge, in a tent and once in a hat. First time I've had a shelf. Look at it. I've put my spoon on it.",
+          "again": "It's still there. My spoon. On my shelf."
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "speaker": "FIG",
+      "name": "Fig",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "FIG_STRING",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Is that really a piece of string?",
+          "reply": "The real one broke, so I borrowed this off a parcel. It's lower than the others. I've written everything a bit lower ever since. It's better.",
+          "again": "I did find a proper one. I tried it for a day. It sounded like somebody else."
+        },
+        {
+          "slot": 2,
+          "key": "FIG_QUIET",
+          "when": "FIG_PLAYS",
+          "after": [],
+          "ask": "Don't you mind if people talk?",
+          "reply": "No! That's the good bit. I play until they start talking. Then I play under it, like a rug. Nobody claps for a rug. It's still a good job.",
+          "again": "Last night two people who weren't speaking started speaking. That was the slow one. I'm keeping that one."
+        },
+        {
+          "slot": 3,
+          "key": "FIG_ROAD",
+          "when": "DOORS_OPEN",
+          "after": [],
+          "ask": "Where did you play before here?",
+          "reply": "Bridges, mostly. You get a lovely echo and nobody can leave till they're across. I had my hat out. Once I got a button. It was a nice button.",
+          "again": "I sewed it on. This one, look. Best I was ever paid, until now."
+        },
+        {
+          "slot": 4,
+          "key": "FIG_KING",
+          "when": "WORD_SENT",
+          "after": [],
+          "ask": "Would you play for a king who's asleep?",
+          "reply": "Quietly, I would. Something with no ending, so he doesn't think he has to get up and clap. I'd just walk away playing it.",
+          "again": "I've got the tune. I play it last thing, with the window open that side."
+        }
+      ]
     }
   ]
 }

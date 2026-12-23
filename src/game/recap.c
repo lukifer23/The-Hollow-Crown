@@ -34,6 +34,8 @@ enum Plate {
     FROST_PLATE,
     BRIAR_PLATE,
     THORN_PLATE,
+    INN_PLATE,
+    COPPER_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -98,6 +100,10 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << BRIAR_PLATE;
     if (p->wild & ENTERED_WILD)
         pages |= 1u << THORN_PLATE;
+    if (p->inn & OWN_INN)
+        pages |= 1u << INN_PLATE;
+    if (p->inn & SAW_COPPER)
+        pages |= 1u << COPPER_PLATE;
     return pages;
 }
 
@@ -733,12 +739,42 @@ static StoryCard oneWord(const Save *p) {
     return card;
 }
 
+static StoryCard bootsOnTheStep(const Save *p) {
+    StoryCard card = {INN_PLATE, Q_RIVER, "An inn with my name on the key",
+                      "Hettie Larch kept the inn at Bellwater for forty years. She wanted somebody who sits in the "
+                      "chairs. She gave me the key, and one pony.",
+                      "What shall I mend first?"};
+    if (mendedCount(p) == REPAIRS) {
+        card.memory = "Fire, stove, beds, garden, pony. All five mended, and there are boots on the step every "
+                      "morning. Hettie counts them. She says it sounds like an inn again.";
+        card.question = "Who will come in by the road tonight?";
+    } else if (p->inn & INN_OPENED) {
+        card.memory = "The inn at Bellwater is open. People came in out of the dark and sat down as if they always "
+                      "had. The till fills up while I'm out walking. It never minds waiting.";
+        card.question = "What else could do with mending?";
+    }
+    return card;
+}
+static StoryCard bigCopper(const Save *p) {
+    StoryCard card = {COPPER_PLATE, Q_RIVER, "Something in the cellar",
+                      "The pots under the inn have gone funny. The biggest one throws its lid. The inn does very well "
+                      "without anybody going down there.",
+                      "What does a cross pot want?"};
+    if (p->inn & BEAT_COPPER) {
+        card.title = "It only wanted soup";
+        card.memory = "Forty suppers wide, and nobody had cooked in it for nine years. No wonder it was cross. Now "
+                      "it's back on the stove, and it sings when it boils.";
+        card.question = "Can a pot learn the low part?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
-        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord};
+        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

@@ -56,4 +56,5 @@ compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSw
 compare("briar", ("rainTub frozenTub sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
                   "thornCharge slowPuff oldHedge bigArms sitsDown inRoses").split())
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake thornCourt firstCord kingRuns roseArch").split())
+compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn").split())
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())

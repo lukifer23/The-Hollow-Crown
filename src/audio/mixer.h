@@ -30,6 +30,7 @@ enum {
     M_BRIAR,
     M_THORNWILD,
     M_COURT,
+    M_INN,
     THEMES
 };
 

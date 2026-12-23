@@ -157,6 +157,12 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
                s.gold == 416 && s.wild == WILD_BITS && s.wild == p->wild && s.court == COURT_BITS &&
                s.court == p->court && wardenRank(&s) == WARDEN_CAPTAIN && s.briar == BRIAR_BITS && valid(p);
+    if (!strcmp(name, "roadhouse")) // An inn, from the sale board to the copper lid
+        return s.area == BELLWATER && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.inn == p->inn &&
+               s.innTill == p->innTill && s.innLarder == p->innLarder && mendedCount(&s) == REPAIRS &&
+               (s.inn & (HIRED_BRAM | HIRED_FIG | BEAT_COPPER | CELLAR_HOARD)) ==
+                   (HIRED_BRAM | HIRED_FIG | BEAT_COPPER | CELLAR_HOARD) &&
+               innName(&s) == 2 && innShelf(&s) == 7 && research(&s, LEAF_COPPER) == FIELD_NOTE && !s.court && valid(p);
     if (!strcmp(name, "wardens"))
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
                completed(&s, Q_LIGHT) && s.hold == HOLD_BITS && !s.cleared && !s.tracks &&

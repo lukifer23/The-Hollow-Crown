@@ -128,7 +128,7 @@ static Cmd duel(int n, bool frost) {
     float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z), face = atan2f(x, z);
     Point to = {e->x, e->z};
     bool chase = true, guard = false;
-    for (int k = BRIAR_FOES; k < COURT_END; k++) {
+    for (int k = BRIAR_FOES; k < CELLAR_END; k++) {
         const Enemy *f = g.enemy + k;
         if (!hostile(&g, k))
             continue;
@@ -228,6 +228,19 @@ static void beat(int n, bool frost, const char *warning, const char *won) {
     pauseSteps(12);
     if (won)
         mark(won);
+}
+// The same careful feet, lent to anybody else who has somewhere to be.
+void trailTo(float x, float z) {
+    walkTo(x, z);
+}
+void travelTo(int site) {
+    journeyTo(site);
+}
+void signSays(int site, const char *word, const char *frame) {
+    readSite(site, word, frame);
+}
+void winAgainst(int foe, const char *warning, const char *won) {
+    beat(foe, false, warning, won);
 }
 // Every part of the wood opens onto the middle field.
 static void toField(void) {
@@ -351,6 +364,9 @@ static void hangUp(void) {
     for (int i = 0; i < 6 && g.page == TALK; i++)
         press(B);
     assert(g.page == PLAY);
+}
+void sayGoodbye(void) {
+    hangUp();
 }
 // Read three signs, wake whatever left them, settle it, and go back behind the line.
 static void settle(int hunt, const char *sight, const char *warning) {

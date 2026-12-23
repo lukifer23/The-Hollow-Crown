@@ -302,6 +302,10 @@ void room(int a) {
         thornWood();
     else if (a == THORN_COURT)
         thornHall();
+    else if (a == ROADHOUSE)
+        innRoom();
+    else if (a == INN_CELLAR)
+        innCellar();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

@@ -245,7 +245,29 @@ static const Job jobs[JOB_END] = {
                     {GO("Look for lights from the tent"), GO("Look for lights from the gate"),
                      GO("Look for lights from the east")},
                     {"Those are fireflies.", "Two lamps. Both ours.", "One of them hiccuped."},
-                    {THORNWILD, THORNWILD, THORNWILD}}};
+                    {THORNWILD, THORNWILD, THORNWILD}},
+    [PIES_TONIGHT] = {GATHER, 13, "Pie for a full house", "Bram",
+                      "The inn's full and I've promised pie. Two trout, please. If they ask what's in it, say it's a "
+                      "surprise. It's trout.",
+                      "Nine clean plates and one very clean plate. That one was Biscuit's. He leaned in.", TROUT, 2,
+                      .step = {GO("Catch 2 river trout")}},
+    [FIDDLE_STRING] = {DELIVER, 13, "A string that is a string", "Fig",
+                       "One of my four strings is string. Talla's drawn me a wire one. It's in a curl of paper by the "
+                       "forge. Please don't twang it on the way.",
+                       "You twanged it. It's all right. Everybody twangs it. Listen, though! Four!", 0, 2,
+                       {{5, 3.5f}, {1.6f, 5.2f}},
+                       {GO("Pick up the string by the forge"), GO("Take the string to the inn")},
+                       {"String packed   /   Bellwater inn", "Four strings, all of them strings"},
+                       {FIELD, ROADHOUSE}},
+    [NAME_PLATE] = {LOOKOUT, 11, "Can you see our lamp?", "Hettie",
+                    "A traveler should see the inn before their feet give up. Stand at the bridge, by the mill and "
+                    "out on the east road, and tell me if you can.",
+                    "All three? Forty years I wondered about that east one. Thank you, love.", 0, 3,
+                    {{2, 12}, {19, 26}, {31, 12}},
+                    {GO("Look for the inn from the bridge"), GO("Look for the inn by the mill"),
+                     GO("Look back from the east road")},
+                    {"There it is, with its lamp lit", "One window, and a pony", "Yes! Over the trees"},
+                    {BELLWATER, BELLWATER, BELLWATER}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -266,7 +288,8 @@ _Static_assert(COUNT(gooseLanes) == GOOSE_PROFESSOR - GOOSE_BISCUIT + 2, "One la
 _Static_assert(COUNT(roadLanes) == ROAD_POOL && BUTTON_HOME == KEVIN_HOME + 1, "One lane each");
 _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_POOL &&
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
-                   HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT && JOB_END == HICCUP_HONEY + ESCORT,
+                   HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
+                   PIES_TONIGHT == HICCUP_HONEY + ESCORT && JOB_END == PIES_TONIGHT + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -306,9 +329,14 @@ static int villageOffer(const Save *p, int slot, int turns) {
 // The second board. A slip only goes up when its road is open, so the shown
 // one is always work that can be started now.
 bool roadJob(int id) {
-    return id >= LONG_NIGHT_TEA && id < JOB_END;
+    return id >= LONG_NIGHT_TEA && id < PIES_TONIGHT;
+}
+bool innJob(int id) {
+    return id >= PIES_TONIGHT && id < JOB_END;
 }
 bool jobOpen(const Save *p, int id) {
+    if (innJob(id))
+        return p->inn & (id == PIES_TONIGHT ? HIRED_BRAM : id == FIDDLE_STRING ? HIRED_FIG : INN_OPENED);
     if (!roadJob(id))
         return id > NO_JOB && id < JOB_END;
     if (!(p->hold & OWL_BADGE))
@@ -348,6 +376,8 @@ int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
 }
 static int offerAfter(const Save *p, int slot, int turns) {
+    if (!eastward(p) && slot < ESCORT && jobOpen(p, PIES_TONIGHT + slot) && (p->sunrises + turns) % 4 == 2)
+        return PIES_TONIGHT + slot;
     if (!eastward(p))
         return villageOffer(p, slot, turns);
     // One more for anyone who has already been to the lamp post on their own.

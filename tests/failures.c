@@ -785,6 +785,43 @@ int main(int argc, char **argv) {
     }
     assert(work.p.wild == WILD_BITS && work.p.court == COURT_BITS && wardenRank(&work.p) == WARDEN_CAPTAIN);
     puts("PASS three hunts, a deputy and one word under six interrupted writes each");
+    // A key, five repairs, a full till and a copper. Coins and property always move together.
+    static const unsigned innLine[] = {READ_SALE | MET_HETTIE | SAW_INN, OWN_INN | INN_SHELF, MENDED << MEND_STABLE, MENDED << MEND_HEARTH,
+                                       MENDED << MEND_KITCHEN | INN_OPENED, HIRED_BRAM, HIRED_FIG, TEA_TODAY, INN_PAINT * 3u,
+                                       READ_CELLAR, ENTERED_CELLAR, SAW_COPPER | BEAT_COPPER, CELLAR_HOARD, MENDED << MEND_ROOMS,
+                                       MENDED << MEND_GARDEN, BLOOM_TODAY, 0, 0};
+    work.p.gold = 700;
+    work.save = 3;
+    finishSave(&work);
+    for (int stage = 0; stage < COUNT(innLine); stage++) {
+        assert(load(2, &disk) > 0);
+        Save before = disk;
+        work.p.inn |= innLine[stage];
+        work.p.gold -= stage == 1 ? INN_PRICE : stage > 1 ? 12 : 0;
+        if (stage == COUNT(innLine) - 2) {
+            work.p.innTill = 40 * DAY_TICKS + 17;
+            work.p.innLarder = 3 * DAY_TICKS;
+        } else if (stage == COUNT(innLine) - 1) {
+            work.p.innTill -= 40 * DAY_TICKS;
+            work.p.gold += 52;
+        }
+        assert(valid(&work.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            work.save = 1;
+            finishSave(&work);
+            assert(work.page == PAUSE && work.card == expected[i] && !work.saved);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.inn == before.inn && disk.innTill == before.innTill &&
+                   disk.innLarder == before.innLarder && disk.gold == before.gold);
+        }
+        work.save = 3;
+        finishSave(&work);
+        assert(!work.card && load(2, &disk) > 0 && disk.inn == work.p.inn && disk.innTill == work.p.innTill &&
+               disk.innLarder == work.p.innLarder && disk.gold == work.p.gold);
+    }
+    assert(mendedCount(&work.p) == REPAIRS && work.p.innTill == 17);
+    puts("PASS a key, five repairs, a till and a copper under six interrupted writes each");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

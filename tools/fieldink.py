@@ -2068,6 +2068,69 @@ def briar_king(n, key):
     return finish(p)
 
 
+@artist("LEAF_POTLING")
+def potling(n, key):
+    p = setting(n, "stone")
+    for i in range(3):  # Hop, hop, bonk
+        trace(TAN, 2, f"{34+i*18} 178 Q {42+i*18} {152-i*4} {50+i*18} 178")
+    trace(IRON, 5, "88 92 Q 130 34 172 92")
+    coat("#4b4f63", "80 96 Q 72 164 104 178 L 156 178 Q 188 164 180 96 Q 130 108 80 96")
+    wash("#6d7389", "90 104 Q 86 150 108 170 L 118 170 Q 100 146 102 106")
+    coat("#5b6076", "74 92 Q 130 78 186 92 Q 188 102 130 106 Q 72 102 74 92")
+    for x in (102, 156):
+        line(IRON, 7, (x, 176), (x - 4, 194))
+    for x in (114, 146):
+        dot(x, 130, 8, SUN, INK)
+        dot(x + 1, 131, 3.2, DARK)
+    line(DARK, 4, (103, 117), (122, 124))
+    line(DARK, 4, (157, 117), (138, 124))
+    trace(DARK, 3, "118 155 Q 130 147 142 155")
+    return finish(p)
+
+
+@artist("LEAF_SKILLET")
+def skillet(n, key):
+    p = setting(n, "stone")
+    trace(TAN, 2.4, "46 150 Q 40 70 118 40")
+    line(WALNUT, 11, (166, 150), (204, 196))
+    line(BRASS, 4, (196, 187), (204, 196))
+    coat("#3f4356", "60 104 C 58 62 92 38 126 40 C 166 42 190 74 184 114 C 178 154 146 172 114 168 C 80 164 62 138 60 104")
+    coat("#5d647b", "74 104 C 74 72 98 54 126 55 C 156 56 174 80 170 110 C 165 140 142 156 116 153 C 90 150 75 130 74 104")
+    wash("#7c849c", "84 98 C 88 74 106 64 124 64 C 104 72 94 86 92 108")
+    coat(WHITE, "104 130 Q 98 116 112 112 Q 122 104 134 112 Q 150 112 146 126 Q 140 142 120 138 Q 108 142 104 130")
+    dot(124, 124, 8, SUN, INK, 1)  # Somebody's breakfast
+    for x in (104, 142):
+        dot(x, 90, 7, SUN, INK)
+        dot(x + 1, 91, 3, DARK)
+    line(DARK, 4, (94, 78), (112, 84))
+    line(DARK, 4, (152, 78), (134, 84))
+    return finish(p)
+
+
+@artist("LEAF_COPPER")
+def big_copper(n, key):
+    p = setting(n, "stone")
+    for x in (92, 128, 164):  # Steam
+        trace(PAPER, 5, f"{x} 60 Q {x-14} 44 {x} 32 Q {x+12} 20 {x} 8")
+    trace(TAN, 2.4, "170 62 Q 214 40 232 84")
+    trace(TAN, 2.4, "232 104 Q 218 128 190 112")
+    coat("#b96a3c", "48 84 C 34 150 66 192 124 192 C 184 192 216 150 202 84 Q 124 104 48 84")
+    wash("#dc9360", "60 96 C 52 144 72 176 98 184 L 112 184 C 82 164 78 128 80 100")
+    coat("#d58550", "42 78 Q 124 56 208 78 Q 210 92 124 96 Q 40 92 42 78")
+    coat("#7a3f2b", "56 80 Q 124 66 194 80 Q 180 88 124 89 Q 68 88 56 80", INK, 1)
+    for s in (-1, 1):
+        trace(BRASS, 7, f"{125+s*80} 106 Q {125+s*104} 112 {125+s*84} 134")
+    for x in (98, 150):
+        dot(x, 122, 10, SUN, INK)
+        dot(x + 1, 123, 4, DARK)
+    line(DARK, 5, (84, 105), (108, 112))
+    line(DARK, 5, (164, 105), (140, 112))
+    trace(DARK, 4, "102 154 Q 124 142 146 154")
+    coat("#d58550", "204 86 Q 226 72 246 90 Q 228 102 204 86")  # Off goes the lid
+    dot(226, 76, 5, BRASS, INK, 1)
+    return finish(p)
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

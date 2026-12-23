@@ -512,6 +512,9 @@ void hud(Game *g) {
     case WAYBILL:
         waybill(g);
         break;
+    case INN_BOOK:
+        innPanel(g);
+        break;
     case SHOP:
     case SUPPLIES:
         drawShop(g);
@@ -625,7 +628,9 @@ void hud(Game *g) {
         rect(24, 293, 4, 44, GOLD, 240);
         rect(612, 293, 4, 44, GOLD, 240);
         icon(41, 302, 28, I_SUN, GOLD);
-        const char *speaker = sites[g->dialog].name;
+        const char *speaker = g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS && innVisitor(&g->p, g->dialog - FIRST_GUEST) >= 0
+                                  ? innFriends[innVisitor(&g->p, g->dialog - FIRST_GUEST)].name
+                                  : sites[g->dialog].name;
         if (g->dialog == HIGH_RELAY && (p.knock & HEARD_SEDGE))
             speaker = "Sedge  /  Drowned March";
         else if (g->dialog == COPY_BELL)

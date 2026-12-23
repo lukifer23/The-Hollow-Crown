@@ -688,6 +688,8 @@ static void valleyMap(Game *g) {
         for (int i = -8; i < 9; i++)
             rect(mx(i * 3) - 3, my(62) - i % 3, 7, 8, 0x738697, 255);
         rect(mx(-4), my(62), 21, 10, 0x91f8ef, 255);
+        rect(mx(13.5f), my(6.5f), mx(21.5f) - mx(13.5f), my(.5f) - my(6.5f), 0x4a5876, 255);
+        icon((mx(13.5f) + mx(21.5f)) / 2 - 8, (my(6.5f) + my(.5f)) / 2 - 8, 16, I_HOME, p->inn & OWN_INN ? GOLD : CREAM);
     }
     if(selected<0 && outside(p->area)) mapTrail(g,mx,my,true);
     for (int i = 0; i < nlandmarks; i++)
@@ -816,7 +818,7 @@ void drawJournal(Game *g) {
             skyMap(g);
         else if (g->p.area == TRAINING)
             watchMap(g);
-        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || signedDanger(g->p.area))
+        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || signedDanger(g->p.area))
             underMap(g);
         else if (g->p.area == FIELD && g->desk.mode)
             atlasView(g);

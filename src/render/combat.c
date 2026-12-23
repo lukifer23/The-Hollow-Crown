@@ -65,6 +65,20 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
+    if (kind == BIG_COPPER && e->move == LID_TOSS) { // As wide as the lid, there and back.
+        for (int s = -1; s <= 1; s += 2) {
+            V side = {.7f * s * cosf(e->aim), 0, -.7f * s * sinf(e->aim)}, start = addV(at(area, e, e->aim, 1, .089f), side);
+            for (int i = 1; i <= 18; i++) {
+                V end = addV(at(area, e, e->aim, 1 + 8.f * i / 18, .089f), side);
+                if (!missileLine(area, start.x, start.z, end.x, end.z))
+                    break;
+                if (i % 3)
+                    limb(start, end, .087f, .087f, 4, c);
+                start = end;
+            }
+        }
+        return;
+    }
     if (kind == LANTERN_MOTH || kind == WISP || (kind != DROWNED_CAPTAIN && e->move == CLOCK_VOLLEY)) {
         int fan = kind == CROWN_ROOK ? 1 : 0;
         for (int j = -fan; j <= fan; j++) {
@@ -241,7 +255,7 @@ void foes(Game *g) {
         if (i == VESPER || def->area != a || e->under || (e->hp <= 0 && !e->fading) ||
             dist(g->p.x - e->x, g->p.z - e->z) > 32)
             continue;
-        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN || def->kind == OLD_HEDGE || def->kind == STILTS || def->kind == BRIAR_KING;
+        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN || def->kind == OLD_HEDGE || def->kind == STILTS || def->kind == BRIAR_KING || def->kind == BIG_COPPER;
         if (e->wind || e->wave)
             warning(a, e, def->kind, g->opt.mode);
         if (!inView(e->x, e->z, 2.44f))
@@ -469,6 +483,8 @@ void danger(const Game *g) {
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
+                          : def->kind == BIG_COPPER && e->toy > 0          ? "Lid's off!   Now!"
+                          : e->wind && e->move == LID_TOSS                 ? "Lid!   Step aside!"
                           : e->wind && e->move == CLOCK_VOLLEY             ? "Block or move!"
                           : e->wind
                               ? (def->kind == LANTERN_MOTH || def->kind == WISP ? "Move sideways!" : "Dodge or guard!")

@@ -92,6 +92,19 @@ const Task *roadTo(int from, int to) {
     static const Task home = {0, WILD_OUT, "Back to Briar Edge"};
     static const Task crown = {0, THORN_DOOR, "The door with the crown"};
     static const Task outside = {0, COURT_OUT, "Back to the Thornwild"};
+    static const Task inn = {0, INN_DOOR, "The inn by the road"};
+    static const Task yard = {0, INN_EXIT, "Out to Bellwater"};
+    static const Task stairs = {0, CELLAR_STAIRS, "Up the cellar stairs"};
+    static const Task hatch = {0, INN_HATCH, "The cellar hatch"};
+    if (from == INN_CELLAR && to != INN_CELLAR)
+        return &stairs;
+    if (from == ROADHOUSE && to != ROADHOUSE)
+        return to == INN_CELLAR ? &hatch : &yard;
+    if (to == ROADHOUSE || to == INN_CELLAR) {
+        if (from == BELLWATER)
+            return &inn;
+        to = BELLWATER;
+    }
     if (from == THORN_COURT && to != THORN_COURT)
         return &outside;
     if (from == THORNWILD && to == THORN_COURT)
