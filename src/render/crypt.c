@@ -215,6 +215,39 @@ static void armor(const Enemy *e, bool captain, V pos, float t) {
              (V){x * 1.35f, .32f + .1f * (i % 3), bow - .5f - .06f * sinf(t * 1.1f + i) - .15f * stride}, .1f, .03f, 4,
              i % 2 ? KELP : 0x568a63);
     }
+    if (captain) {
+        for (int k = -1; k <= 1; k += 2) { // A scallop on each shoulder, and barnacles wherever they liked
+            V at = {.5f * k + sway, 1.66f, bow};
+            for (int i = 0; i < 6; i++) {
+                float a = PI * (i + .5f) / 6 - PI / 2;
+                part(&q, at, (V){at.x + (.1f + .28f * cosf(a)) * k, at.y + .1f - .05f * abs(2 * i - 5) * .4f, at.z + .32f * sinf(a)}, .05f, .1f, 5, i % 2 ? 0xf2d9c4 : 0xe0a990);
+            }
+            for (int i = 0; i < 3; i++)
+                part(&q, (V){(.3f + .07f * i) * k + sway, 1.42f - .1f * i, bow + .33f - .06f * i}, (V){(.33f + .08f * i) * k + sway, 1.45f - .1f * i, bow + .42f - .06f * i}, .055f, .025f, 5, BONEWHITE);
+        }
+        // A belt with a proper buckle, a coat with skirts, and the ship's wheel he kept.
+        part(&q, (V){0, .84f, .02f}, (V){0, .93f, .02f}, .35f, .36f, 9, 0x4b342e);
+        part(&q, (V){0, .885f, .34f}, (V){0, .885f, .41f}, .1f, .09f, 4, trim);
+        for (int i = 0; i < 8; i++) {
+            float a = i * PI / 4 + .39f, r = .36f;
+            if (cosf(a) < .75f)
+                part(&q, (V){r * sinf(a), .86f, r * cosf(a)}, (V){1.4f * r * sinf(a), .4f + .05f * (i % 2), 1.4f * r * cosf(a) - .1f * stride}, .14f, .1f, 4, i % 2 ? 0x2f4a66 : 0x375674);
+        }
+        V hub = {sway - .02f, 1.42f, bow - .42f};
+        for (int i = 0; i < 8; i++) {
+            float a = i * PI / 4, b = a + PI / 4;
+            part(&q, (V){hub.x + .36f * sinf(a), hub.y + .36f * cosf(a), hub.z}, (V){hub.x + .36f * sinf(b), hub.y + .36f * cosf(b), hub.z}, .045f, .045f, 5, 0x8a5a3c);
+            part(&q, hub, (V){hub.x + .54f * sinf(a), hub.y + .54f * cosf(a), hub.z}, .03f, .038f, 5, 0xa8744a);
+        }
+        part(&q, (V){hub.x, hub.y, hub.z + .05f}, (V){hub.x, hub.y, hub.z - .07f}, .1f, .07f, 7, trim);
+        // A beard, of course. Mostly weed, and one small crab.
+        for (int i = 0; i < 5; i++)
+            part(&q, (V){sway + .07f * (i - 2), 1.8f, bow + .28f}, (V){sway + .1f * (i - 2) + .02f * sinf(t * 1.6f + i), 1.44f + .05f * abs(i - 2), bow + .42f}, .06f, .015f, 4, i % 2 ? KELP : 0x6fae7a);
+        V crab = {.5f + sway, 1.86f, bow + .1f};
+        part(&q, (V){crab.x - .07f, crab.y, crab.z}, (V){crab.x + .07f, crab.y, crab.z}, .06f, .06f, 6, 0xe8704c);
+        for (int k = -1; k <= 1; k += 2)
+            part(&q, (V){crab.x + .08f * k, crab.y, crab.z + .03f}, (V){crab.x + .13f * k, crab.y + .1f, crab.z + .06f}, .02f, .035f, 4, 0xf28a5e);
+    }
     // Nobody is in the helmet. Only a small cold light, while it lasts.
     V head = {sway, 1.92f, bow + .05f};
     part(&q, (V){head.x, 1.68f, head.z}, head, .2f, .27f, 8, steel);

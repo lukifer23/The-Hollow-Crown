@@ -226,7 +226,87 @@ void hedgeback(const Enemy *e, V pos, float t, bool rattle) {
     for (int k = -1; k <= 1; k += 2) // Extremely cross eyebrows.
         part(&q, (V){.06f * k, .9f - dip, .88f}, (V){.29f * k, 1.03f - dip, .8f}, .04f, .03f, 4, 0x1f2f2a);
 }
+// The big one. It ate a lamp once, and has been very pleased with itself since.
+static void bigCap(const Enemy *e, V pos, float t) {
+    float w = windUp(e), gone = e->fading ? 1 - e->fading / (float)STILL_TICKS : 0;
+    float tired = !e->wind && e->wait ? clamp(e->wait / 30.f, 0, 1) : 0, rise = e->wind ? clamp(w * 5, 0, 1) : 1;
+    Stand q = {pos, sinf(e->yaw), cosf(e->yaw), 1.75f * (1 + .5f * gone), (1 - gone) * (.2f + .8f * rise) * (1 - .22f * tired)};
+    float puff = 1 + .24f * w + .03f * sinf(t * 3 + pos.x), sway = .05f * q.h * sinf(t * 1.6f + pos.z), lift = .1f * w;
+    bool flash = e->flash;
+    Color hat = flash ? 0xffffff : 0x356e8c, dark = shade(hat, .74f), flesh = flash ? 0xffffff : 0xffe0a0, glow = e->wind ? 0xffa95c : 0xffc85e;
+    for (int i = 0; i < 7; i++) { // Toes, or roots. It isn't sure either
+        float a = i * 2 * PI / 7 + .3f;
+        part(&q, (V){.16f * sinf(a), .12f, .16f * cosf(a)}, (V){.42f * sinf(a), .02f, .42f * cosf(a)}, .1f, .03f, 5, shade(0xc9a878, flash ? 1.3f : .9f + .1f * (i % 2)));
+    }
+    int first = nv;
+    part(&q, (V){0, 0, 0}, (V){sway * .4f, .3f, 0}, .3f, .27f, 10, flesh);
+    part(&q, (V){sway * .4f, .3f, 0}, (V){sway, .66f, 0}, .27f, .2f, 10, flesh);
+    part(&q, (V){sway, .62f, 0}, (V){sway, .74f + lift, 0}, .2f, .6f * puff, 14, glow);
+    aglow(first);
+    for (int i = 0; i < 14; i++) { // Gills, with the light coming through between them
+        float a = i * 2 * PI / 14, s = sinf(a), c = cosf(a);
+        V p = in(&q, sway + .2f * s, .6f, .2f * c), r = in(&q, sway + .6f * puff * s, .7f + lift, .6f * puff * c), m = in(&q, sway + .4f * puff * s, .58f + .5f * lift, .4f * puff * c);
+        tri(p, m, r, shade(0xc98a4a, i % 2 ? 1 : .84f));
+    }
+    for (int i = 0; i < 10; i++) { // A frill, like a collar for best
+        float a = i * 2 * PI / 10, b = a + 2 * PI / 10, d = i % 2 ? .37f : .43f;
+        V p = in(&q, sway * .8f + .22f * sinf(a), .52f, .22f * cosf(a)), r = in(&q, sway * .8f + .22f * sinf(b), .52f, .22f * cosf(b));
+        tri(p, r, in(&q, sway * .8f + d * sinf((a + b) / 2), .4f, d * cosf((a + b) / 2)), shade(0xfff0d0, i % 2 ? .92f : 1));
+    }
+    // The hat comes in three storeys, and droops at the hem.
+    for (int i = 0; i < 12; i++) {
+        float a = i * PI / 6, b = a + PI / 6, m = (a + b) / 2, R = .74f * puff, r = .62f * puff, y = .84f + lift;
+        V p = in(&q, sway + r * sinf(a), y, r * cosf(a)), z = in(&q, sway + r * sinf(b), y, r * cosf(b));
+        V u = in(&q, sway + R * sinf(a), y - .12f, R * cosf(a)), v = in(&q, sway + R * sinf(b), y - .12f, R * cosf(b)), tip = in(&q, sway + (R + .02f) * sinf(m), y - .25f, (R + .02f) * cosf(m));
+        quad(p, z, v, u, i % 2 ? hat : shade(hat, .9f));
+        tri(u, v, tip, dark);
+    }
+    part(&q, (V){sway, .82f + lift, 0}, (V){sway, 1.02f + lift, 0}, .63f * puff, .52f * puff, 12, hat);
+    part(&q, (V){sway, 1.02f + lift, 0}, (V){sway + .02f, 1.2f + lift, -.02f}, .56f * puff, .34f * puff, 12, shade(hat, 1.1f));
+    part(&q, (V){sway + .02f, 1.2f + lift, -.02f}, (V){sway + .1f, 1.44f + lift, -.08f}, .37f * puff, .06f, 10, shade(hat, 1.2f));
+    first = nv;
+    for (int i = 0; i < 11; i++) { // Spots. No two the same size
+        float a = i * 2.4f, h = i % 3, R = (h == 0 ? .61f : h == 1 ? .53f : .36f) * puff, y = (h == 0 ? .88f : h == 1 ? 1.06f : 1.22f) + lift, d = .05f + .02f * (i % 4);
+        part(&q, (V){sway + (R - .03f) * sinf(a), y, (R - .03f) * cosf(a)}, (V){sway + (R + .04f) * sinf(a), y + .04f, (R + .04f) * cosf(a)}, d * 1.3f, d, 6, e->wind ? 0xffd6a0 : 0xe8f4ff);
+    }
+    for (int i = 0; i < 6; i++) { // Little lights on threads, off the brim
+        float a = i * PI / 3 + .5f, R = .72f * puff, x = sway + R * sinf(a) + .03f * sinf(t * 2 + i), z = R * cosf(a), y = .52f + lift + .06f * (i % 2);
+        part(&q, (V){x, .74f + lift, z}, (V){x, y, z}, .008f, .008f, 3, 0xfff0d0);
+        part(&q, (V){x, y + .02f, z}, (V){x, y - .07f, z}, .02f, .045f, 5, glow);
+    }
+    aglow(first);
+    // Three small ones have moved in upstairs.
+    static const float lodger[3][3] = {{-.3f, 1.06f, .2f}, {-.38f, .98f, .02f}, {.26f, 1.08f, -.26f}};
+    for (int i = 0; i < 3; i++) {
+        float x = sway + lodger[i][0], y = lodger[i][1] + lift, z = lodger[i][2], k = i ? .7f : 1;
+        part(&q, (V){x, y, z}, (V){x, y + .16f * k, z}, .035f * k, .03f * k, 5, flesh);
+        part(&q, (V){x, y + .14f * k, z}, (V){x, y + .25f * k, z}, .1f * k, .01f, 7, flash ? 0xffffff : 0xd9705a);
+    }
+    // The end of the lamp it ate, still sticking out.
+    part(&q, (V){sway + .3f, 1.12f + lift, .1f}, (V){sway + .46f, 1.4f + lift, .12f}, .03f, .03f, 5, 0x59606e);
+    part(&q, (V){sway + .46f, 1.38f + lift, .12f}, (V){sway + .49f, 1.44f + lift, .12f}, .1f, .02f, 6, 0x59606e);
+    for (int k = -1; k <= 1; k += 2) { // Short arms, folded when there's nothing to do
+        V hand = {sway + (.36f + .12f * w) * k, .26f + .42f * w, .16f - .1f * w};
+        part(&q, (V){sway * .7f + .2f * k, .4f, .04f}, hand, .06f, .05f, 5, flesh);
+        part(&q, hand, (V){hand.x, hand.y - .03f, hand.z + .05f}, .06f, .05f, 5, flesh);
+    }
+    if (e->fading)
+        return;
+    eyes(&q, .1f, .4f, .245f, .05f, e->wind ? 0xffa05c : 0x4b2f5c);
+    for (int k = -1; k <= 1; k += 2) {
+        part(&q, (V){.03f * k + sway * .5f, .475f - .02f * (e->wind > 0), .25f}, (V){.17f * k + sway * .5f, .5f + .03f * (e->wind > 0), .2f}, .028f, .018f, 4, 0x7a4c3a);
+        part(&q, (V){.01f * k + sway * .4f, .3f, .28f}, (V){.17f * k + sway * .4f, .24f + .01f * sinf(t * 2), .25f}, .04f, .012f, 5, 0x6f9a5a); // Moss
+    }
+    part(&q, (V){-.05f, .2f - .02f * tired, .29f}, (V){.05f, .2f - .02f * tired, .29f}, .022f + .03f * tired, .022f + .03f * tired, 4, 0x4b2f5c);
+}
 void gloamcap(const Enemy *e, V pos, float t, bool lamp) {
+    if (lamp) {
+        int first = nv;
+        bigCap(e, pos, t);
+        for (int i = first; i < nv; i++) // As it settles it spreads out on the floor, not through it
+            verts[i].y = fmaxf(verts[i].y, pos.y - .02f);
+        return;
+    }
     float w = windUp(e), gone = e->fading ? 1 - e->fading / (float)STILL_TICKS : 0;
     float tired = !e->wind && e->wait ? clamp(e->wait / 30.f, 0, 1) : 0, rise = e->wind ? clamp(w * 5, 0, 1) : 1;
     Stand q = {pos, sinf(e->yaw), cosf(e->yaw), (lamp ? 1.75f : 1) * (1 + .5f * gone), (1 - gone) * (.2f + .8f * rise) * (1 - .22f * tired)};
@@ -296,9 +376,38 @@ void strawWarden(const Enemy *e, V pos, float t, bool tall) {
             part(&q, (V){sway - .11f + .07f * i, 1.41f + .02f * (i == 0 || i == 3), .235f},
                  (V){sway - .1f + .07f * i, 1.46f + .02f * (i == 0 || i == 3), .24f}, .012f, .012f, 4, 0x402f39);
     }
+    if (tall) { // His best coat, his best patches, and a friend.
+        for (int k = -1; k <= 1; k += 2) {
+            float flap = .05f * sinf(t * 2 + k) + .12f * clamp(e->speed, 0, 1);
+            V a = in(&q, .04f * k, .78f, -.3f), b = in(&q, .34f * k, .78f, -.2f), d = in(&q, .4f * k, -.02f, -.46f - flap), f = in(&q, .1f * k, -.12f, -.54f - flap);
+            quad(a, b, d, f, k > 0 ? coat : shade(coat, .84f));
+            quad(f, d, b, a, shade(coat, .7f));
+            part(&q, (V){sway + .12f * k, 1.24f, .16f}, (V){sway + .32f * k, 1.3f, .02f}, .1f, .07f, 5, shade(coat, 1.25f));
+        }
+        for (int i = 0; i < 3; i++) // Three brass buttons and two patches
+            part(&q, (V){sway * .7f, .8f + .15f * i, .36f - .035f * i}, (V){sway * .7f, .8f + .15f * i, .39f - .035f * i}, .035f, .03f, 6, 0xffd98a);
+        part(&q, (V){sway * .6f - .2f, .86f, .29f}, (V){sway * .6f - .21f, .86f, .315f}, .09f, .09f, 4, 0x4f8fa8);
+        part(&q, (V){sway * .8f + .19f, 1.08f, .23f}, (V){sway * .8f + .2f, 1.08f, .255f}, .075f, .075f, 4, 0xd9a441);
+        V crow = {sway + .3f, 1.92f, -.02f};
+        part(&q, (V){crow.x, crow.y - .12f, crow.z - .14f}, (V){crow.x, crow.y + .04f, crow.z + .04f}, .06f, .12f, 6, 0x3a3550);
+        part(&q, (V){crow.x, crow.y + .06f, crow.z + .06f}, (V){crow.x, crow.y + .18f, crow.z + .08f}, .09f, .07f, 6, 0x3a3550);
+        part(&q, (V){crow.x, crow.y + .12f, crow.z + .14f}, (V){crow.x, crow.y + .1f, crow.z + .27f}, .035f, .005f, 4, 0xffb45c);
+        part(&q, (V){crow.x, crow.y - .1f, crow.z - .12f}, (V){crow.x, crow.y - .16f, crow.z - .34f}, .05f, .03f, 4, 0x2d2836);
+        for (int i = 0; i < 5; i++)
+            part(&q, (V){sway + .1f * (i - 2), 1.68f, .1f}, (V){sway + .16f * (i - 2), 1.52f - .03f * (i % 2), .22f}, .03f, .008f, 4, straw);
+    }
     // One arm just sticks out. The other has a rake in it.
     part(&q, (V){-.2f, 1.2f, 0}, (V){-.72f, 1.16f + sway, .12f}, .11f, .08f, 6, coat);
     part(&q, (V){-.72f, 1.16f + sway, .12f}, (V){-.9f, 1.12f + sway, .16f}, .07f, .02f, 4, straw);
+    if (tall) { // A lantern, for looking down at people with
+        float x = -.86f, y = .86f + sway, swing = .06f * sinf(t * 2.2f);
+        part(&q, (V){x, 1.12f + sway, .16f}, (V){x + swing, y, .16f}, .012f, .012f, 3, 0x2d2836);
+        part(&q, (V){x + swing, y - .03f, .16f}, (V){x + swing, y + .05f, .16f}, .11f, .03f, 6, 0x2d2836);
+        int first = nv;
+        part(&q, (V){x + swing, y - .22f, .16f}, (V){x + swing, y - .03f, .16f}, .07f, .09f, 6, e->fading ? 0x6a6478 : 0xffc85e);
+        aglow(first);
+        part(&q, (V){x + swing, y - .26f, .16f}, (V){x + swing, y - .22f, .16f}, .09f, .09f, 6, 0x2d2836);
+    }
     V hand = {.5f - .16f * down, 1.05f + .75f * up - .2f * down, .3f - .3f * up + .42f * down};
     V tip = {hand.x - .1f * down, hand.y + .9f - (tall ? 2.5f : 1.6f) * down, hand.z + .35f - .8f * up + (tall ? 1.3f : .82f) * down};
     part(&q, (V){.2f, 1.2f, 0}, hand, .11f, .08f, 6, coat);
@@ -329,6 +438,31 @@ static void oldHedge(const Enemy *e, V pos, float t) {
         if (i % 3 == 0)
             part(&q, (V){1.1f * r * sinf(a + .5f), y, 1.1f * r * cosf(a + .5f)},
                  (V){1.5f * r * sinf(a + .5f), y + .12f, 1.5f * r * cosf(a + .5f)}, .08f, .006f, 4, THORN);
+    }
+    // Three hundred years of things thrown over it, or hung on it and forgotten.
+    for (int i = 0; i < 22; i++) {
+        float a = i * 2.4f + 1.1f, y = .8f + .095f * i, r = 1.34f - .028f * i, s = .75f + .3f * (i % 3);
+        if (cosf(a) > .8f && y > 1.6f)
+            continue; // Not over his face
+        V m = {r * sinf(a) + sway * .6f, y, r * cosf(a) + lean * .6f};
+        part(&q, m, (V){1.1f * r * sinf(a) + sway * .6f, y + .05f, 1.1f * r * cosf(a) + lean * .6f}, .1f * s, .13f * s, 6, e->flash ? 0xffffff : i % 4 == 0 ? ROSE : i % 4 == 1 ? 0xffe3ec : i % 4 == 2 ? 0xf4b0c4 : lit);
+        if (i % 4 != 3)
+            part(&q, (V){1.1f * r * sinf(a) + sway * .6f, y + .05f, 1.1f * r * cosf(a) + lean * .6f}, (V){1.13f * r * sinf(a) + sway * .6f, y + .06f, 1.13f * r * cosf(a) + lean * .6f}, .05f * s, .03f * s, 5, LAMPGOLD);
+    }
+    // A garden gate, still on one hinge
+    for (int i = 0; i < 5; i++)
+        part(&q, (V){-.44f + .22f * i, .9f + .04f * i, -1.26f}, (V){-.4f + .22f * i, 2 + .06f * (i % 2) + .04f * i, -1.2f + .12f * lean}, .06f, .055f, 4, 0xf0e2c0);
+    for (int i = 0; i < 2; i++)
+        part(&q, (V){-.52f, 1.14f + .5f * i, -1.3f}, (V){.54f, 1.32f + .5f * i, -1.3f}, .05f, .05f, 4, 0xd8c39a);
+    // One boot, a kite, and a pair of shears that somebody ought to have fetched
+    part(&q, (V){1.16f, 1.34f, -.5f}, (V){1.36f, 1.2f, -.62f}, .13f, .12f, 6, 0x9a5a40);
+    part(&q, (V){1.36f, 1.2f, -.62f}, (V){1.52f, 1.28f, -.52f}, .11f, .07f, 6, 0x9a5a40);
+    V kite[4] = {{-1.06f, 2.9f, -.44f}, {-.72f, 2.5f, -.72f}, {-1.04f, 2, -.84f}, {-1.36f, 2.46f, -.5f}};
+    tri(in(&q, kite[0].x, kite[0].y, kite[0].z), in(&q, kite[1].x, kite[1].y, kite[1].z), in(&q, kite[2].x, kite[2].y, kite[2].z), 0x4f8fc4);
+    tri(in(&q, kite[2].x, kite[2].y, kite[2].z), in(&q, kite[3].x, kite[3].y, kite[3].z), in(&q, kite[0].x, kite[0].y, kite[0].z), 0xffd06a);
+    for (int k = -1; k <= 1; k += 2) {
+        part(&q, (V){.7f, 2.4f, -.5f}, (V){.86f + .13f * k, 3.04f, -.7f}, .05f, .012f, 4, 0xc3cbd6);
+        part(&q, (V){.7f, 2.4f, -.5f}, (V){.64f - .1f * k, 2.16f, -.46f}, .035f, .045f, 5, 0xd2503c);
     }
     // Ivy for a moustache. A nest, and in the nest a bird who has seen it all before.
     for (int k = -1; k <= 1; k += 2)

@@ -68,6 +68,35 @@ static void bigDim(const Enemy *e, V pos, float t, bool lit) {
     part(&q, (V){sway, 2, .06f}, (V){sway * 1.4f, 2.56f, .02f}, .8f, .2f, 12, skin);
     for (int k = -1; k <= 1; k += 2) // Horns, or a hat. It's hard to tell.
         part(&q, (V){sway * 1.3f + .42f * k, 2.3f, 0}, (V){sway * 1.5f + .8f * k, 2.92f + .08f * sinf(t * 2 + k), -.12f}, .24f, .02f, 7, top);
+    // A piece of one particular night, and it brought its stars.
+    int far = nv;
+    for (int i = 0; i < 16 && gone < .7f; i++) {
+        float a = 1.1f + i * 2.4f, h = .7f + .1f * i, r = (h < 1 ? 1.14f - .12f * h : h < 2 ? 1.24f - .22f * h : 1.98f - .59f * h) + .03f, s = (.05f + .03f * dimNoise(i)) * (.8f + .2f * sinf(t * 2 + i * 1.9f));
+        if (cosf(a) > .55f || h > 2.4f)
+            continue;
+        V m = {r * sinf(a) + sway * h * .5f, h, r * cosf(a)};
+        part(&q, (V){m.x, m.y - s * 1.7f, m.z}, m, .004f, s * .55f, 4, 0xe8dcff);
+        part(&q, m, (V){m.x, m.y + s * 1.7f, m.z}, s * .55f, .004f, 4, 0xfff6d8);
+    }
+    if (gone < .7f) { // A thin moon on the back of it
+        for (int i = 0; i < 6; i++) {
+            float a = -.9f + .5f * i, b = a + .5f;
+            part(&q, (V){.3f - .34f * cosf(a), 1.5f + .34f * sinf(a), -.94f}, (V){.3f - .34f * cosf(b), 1.5f + .34f * sinf(b), -.94f}, .015f + .06f * sinf(PI * i / 6.f), .015f + .06f * sinf(PI * (i + 1) / 6.f), 5, 0xfff0c8);
+        }
+    }
+    aglow(far);
+    for (int i = 0; i < 9; i++) { // A hem of long rags, moving when nothing else is
+        float a = i * 2 * PI / 9 + .2f, d = .14f * sinf(t * 1.2f + i * 1.7f);
+        part(&q, (V){1.04f * sinf(a), .95f, 1.04f * cosf(a)}, (V){1.34f * sinf(a + d), .1f, 1.34f * cosf(a + d)}, .26f, .06f, 5, i % 2 ? skin : top);
+    }
+    for (int k = -1; k <= 1; k += 2) { // Two mended places. Someone was kind to it once
+        V m = {.62f * k, k > 0 ? 1.22f : 1.62f, k > 0 ? .8f : .7f};
+        part(&q, m, (V){m.x * 1.06f, m.y, m.z * 1.08f}, .17f, .15f, 4, k > 0 ? 0x4f7fb0 : 0xb0648a);
+        for (int i = 0; i < 4; i++) {
+            float a = i * PI / 2;
+            part(&q, (V){m.x * 1.08f + .13f * sinf(a), m.y + .13f * cosf(a), m.z * 1.09f}, (V){m.x * 1.08f + .21f * sinf(a), m.y + .21f * cosf(a), m.z * 1.07f}, .014f, .014f, 3, 0xf2e2c0);
+        }
+    }
     // Lamps it has swallowed, still alight in its middle.
     int first = nv;
     for (int i = 0; i < 6 && gone < .7f; i++) {

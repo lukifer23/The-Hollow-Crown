@@ -922,6 +922,8 @@ Nobody knows you. But ask **Pip**, **Marn**, **Rime** and **Quill** whether they
 
 **King's Rest is the city you saw through the telescope.** It's evening there all day, because there's a lid over the sun. Everybody is warm and nobody is mean. **There is nothing to fight in this story.**
 
+Look up while you're there. There are signs over the shops, flowers in the windows and lamps in the little towers. Inside the palace, look at the paintings. One of them is a duck.
+
 Finish [Whose Chair Is It?](#whose-chair-is-it) first. Then the big raft on the beach will take you. It wants the tide **in**, so blow the shell if it's out. The raft home is always waiting at the quay.
 
 | The big raft | Evening, all day long |

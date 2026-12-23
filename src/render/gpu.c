@@ -860,9 +860,10 @@ bool frame(Game *g) {
                 frustum.walls = 0;
             frameRidges(&frustum);
         }
-        if (a == BELLBOUGH || a == MARCH)
+        bool cull = a == FIELD || a == BELLBOUGH || a == MARCH || (!outside(a) && !lensShift);
+        if (cull && a != FIELD)
             frustum = openLens(yaw, pitch, lensScale, eye);
-        staticGeometry(g, a, soilP, worldP, a == FIELD || a == BELLBOUGH || a == MARCH ? &frustum : NULL);
+        staticGeometry(g, a, soilP, worldP, cull ? &frustum : NULL);
         if (a == FIELD)
             drawCountry(meadowP, worldP, &frustum);
         finishCutaway(leavesP, worldP, a);

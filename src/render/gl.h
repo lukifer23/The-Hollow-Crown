@@ -76,7 +76,7 @@ void landBatch(GLuint buffer, int start, int count);
 bool firstScenery(void);
 bool firstRooms(int landscapes);
 bool prepareRoom(int area);
-void submitRoom(GLuint world, int area);
+void submitRoom(GLuint world, int area, const Frustum *f);
 void freeRooms(void);
 bool prepareScenery(const Game *g);
 bool warmDoors(const Game *g);

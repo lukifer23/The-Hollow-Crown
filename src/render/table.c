@@ -1,4 +1,6 @@
+#include <stdlib.h>
 #include "dungeon.h"
+#include "masonry.h"
 #include "rig.h"
 #include "interface.h"
 #include "thicket.h"
@@ -87,6 +89,50 @@ void roundRoom(void) {
         quad((V){-w, -.1f, k * d}, (V){w, -.1f, k * d}, (V){w, high, k * d}, (V){-w, high, k * d}, shade(OLDSTONE, .6f));
         quad((V){k * w * 1.06f, -.1f, -d}, (V){k * w * 1.06f, -.1f, d}, (V){k * w * 1.06f, high, d}, (V){k * w * 1.06f, high, -d}, shade(OLDSTONE, .56f));
     }
+    for (int i = 0; i < SIDES; i++) { // A niche in every wall, with something left burning in it
+        if (i % 8 == 0)
+            continue;
+        float a = i * 2 * PI / SIDES, s = sinf(a), k = cosf(a), half = .62f, y = 2.75f;
+        V m = {w * 1.0f * s, 0, d * 1.0f * k}, u = {k, 0, -s};
+        Color cloth = badges[i % FIRES];
+        V p[7];
+        for (int j = 0; j < 7; j++) {
+            float b = PI * j / 6;
+            p[j] = (V){m.x - u.x * half * cosf(b), y + 1.25f + half * sinf(b), m.z - u.z * half * cosf(b)};
+        }
+        quad((V){p[0].x, y, p[0].z}, (V){p[6].x, y, p[6].z}, p[6], p[0], shade(OLDDARK, .9f));
+        for (int j = 0; j < 6; j++) {
+            tri((V){m.x, y + 1.25f, m.z}, p[j], p[j + 1], shade(OLDDARK, .9f));
+            limb(p[j], p[j + 1], .075f, .075f, 4, OLDGOLD);
+        }
+        for (int e = 0; e < 2; e++)
+            limb((V){p[6 * e].x, y, p[6 * e].z}, p[6 * e], .075f, .075f, 4, OLDGOLD);
+        limb((V){p[0].x * .98f - u.x * .12f, y, p[0].z * .98f - u.z * .12f}, (V){p[6].x * .98f + u.x * .12f, y, p[6].z * .98f + u.z * .12f}, .12f, .12f, 4, shade(OLDSTONE, 1.1f));
+        taper(m.x * .97f, y + .1f, m.z * .97f, .13f, .2f, .34f, 7, OLDGOLD);
+        int first = nv;
+        taper(m.x * .97f, y + .44f, m.z * .97f, .13f, .01f, .5f, 6, cloth);
+        taper(m.x * .97f, y + .44f, m.z * .97f, .07f, .01f, .3f, 5, MORNINGLIT);
+        aglow(first);
+        if (i % 2) // A long cloth below every other one
+            for (int j = 0; j < 2; j++) {
+                float x0 = (j - 1) * .42f, x1 = j * .42f;
+                quad((V){m.x * .985f + u.x * x0, 2.05f, m.z * .985f + u.z * x0}, (V){m.x * .985f + u.x * x1, 2.05f, m.z * .985f + u.z * x1},
+                     (V){m.x * .985f + u.x * x1, j ? .75f : .5f, m.z * .985f + u.z * x1}, (V){m.x * .985f + u.x * x0, j ? .5f : .75f, m.z * .985f + u.z * x0}, shade(cloth, j ? .52f : .46f));
+            }
+    }
+    for (int i = 0; i < 24; i++) { // The old sun, round the foot of the table
+        float a = i * PI / 12, b = a + PI / 24, r = i % 2 ? 4.3f : 5.1f;
+        V o = {tableHeart.x, .026f, tableHeart.z}, tip = {o.x + r * sinf(a), .026f, o.z + r * cosf(a)};
+        tri((V){o.x + 3.5f * sinf(a - (b - a)), .026f, o.z + 3.5f * cosf(a - (b - a))}, (V){o.x + 3.5f * sinf(b), .026f, o.z + 3.5f * cosf(b)}, tip, i % 2 ? 0xa8794a : 0xd0a052);
+    }
+    band((V){tableHeart.x, .0f, tableHeart.z}, 3.5f, .035f, 24, OLDGOLD, 0xb98a40);
+    int stars = nv;
+    for (int i = 0; i < 48; i++) {
+        float a = i * 2.4f, u = .15f + .75f * speck(i + 70), r = .05f + .06f * speck(i);
+        V m = {w * .97f * (1 - u) * sinf(a), high + 2.5f * u - .08f, 1 * u + d * .97f * (1 - u) * cosf(a)};
+        quad((V){m.x - r, m.y, m.z}, (V){m.x, m.y, m.z + r}, (V){m.x + r, m.y, m.z}, (V){m.x, m.y, m.z - r}, 0xe8c878);
+    }
+    aglow(stars);
     for (int i = 0; i < SIDES; i++) { // Ribs, like the inside of an umbrella
         float a = (i - .5f) * 2 * PI / SIDES, b = (i + .5f) * 2 * PI / SIDES;
         V p = {w * sinf(a), high, d * cosf(a)}, q = {w * sinf(b), high, d * cosf(b)}, top = {0, high + 2.6f, 1};
@@ -278,7 +324,40 @@ void sunStore(void) {
     float w = places[SUN_STORE].width, d = places[SUN_STORE].depth;
     box3(0, -.4f, 0, w, .37f, d, OLDDARK);
     flagstones(w, d, 1.8f, 0x7a7090, 321, 99, 99);
-    cavern(w, d, 7.4f, 0x5c5474, 0x3a3454, 331);
+    static const Lining brick = {0x7a5a64, 0x5a4458, 0x9a7a72, OLDGOLD};
+    float high = 5;
+    barrelVault(w, d, high - .1f, 3, 4, 0x5a4458, 0x9a7a72, false);
+    for (int k = 0; k < 4; k++) {
+        Face f = inside(k, w, d);
+        linedWall(&f, k < 2 ? d : w, high, k < 2 ? 4 : 3, k == SOUTH_WALL ? 2 : 0, &brick);
+        // Two fat pipes all the way round, and a dial wherever somebody could reach
+        for (int p = 0; p < 2; p++)
+            for (int s = 0; s < 2; s++)
+                limb(upon(&f, (s - 1) * w, 3.9f - .5f * p, .3f), upon(&f, s * w, 3.9f - .5f * p, .3f), .15f, .15f, 6, p ? 0xb76a3d : OLDGOLD);
+        for (int i = 0; i < 3; i++) {
+            float u = -w + 2 * w * (i + .5f) / 3;
+            if (k == SOUTH_WALL && i == 1) {
+                doorway(&f, 0, 1.2f, 2.5f, 0x9a7a72, TABLEWOOD, OLDGOLD);
+                continue;
+            }
+            limb(upon(&f, u, 3.4f, .3f), upon(&f, u, 2.9f, .24f), .07f, .07f, 5, OLDGOLD);
+            limb(upon(&f, u, 2.6f, .06f), upon(&f, u, 2.6f, .22f), .4f, .36f, 10, OLDGOLD);
+            limb(upon(&f, u, 2.6f, .22f), upon(&f, u, 2.6f, .24f), .3f, .3f, 10, 0xfff0d8);
+            limb(upon(&f, u, 2.6f, .27f), upon(&f, u + .24f * sinf(i * 2 + k), 2.6f + .24f * cosf(i * 2 + k), .27f), .025f, .01f, 4, 0xc4574a);
+            for (int s = -1; s <= 1; s += 2) { // Odds and ends of mornings, in jars
+                float at = u + 1.9f * s;
+                plate(&f, at, 2.2f, .34f, .75f, .08f, TABLEWOOD);
+                for (int j = 0; j < 4; j++) {
+                    V m = upon(&f, at - .54f + .36f * j, 0, .18f);
+                    float h = .2f + .14f * speck(j + 5 * i + k * 17);
+                    int first = nv;
+                    taper(m.x, 2.28f, m.z, .11f, .11f, h, 6, j % 3 ? MORNING : MORNINGLIT);
+                    aglow(first);
+                    taper(m.x, 2.28f + h, m.z, .12f, .09f, .07f, 6, 0xb76a3d);
+                }
+            }
+        }
+    }
     for (int i = 0; i < FIRES; i++) {
         float x = sunTanks[i].x, z = sunTanks[i].z;
         taper(x, 0, z, 1.9f, 1.8f, .5f, 14, OLDDARK);
@@ -362,9 +441,38 @@ void badWinterRoom(void) {
                 int a = i + (c == 1 || c == 2), b = j + (c > 1);
                 p[c] = (V){-w + 2 * w * a / 15, -.02f + .02f * speck(a * 31 + b), -d + 2 * d * b / 19};
             }
-            quad(p[0], p[1], p[2], p[3], shade(p[0].z < WINTER_LINE - 1 ? 0x9a93ac : SNOWSHADE, .9f + .12f * speck(i * 19 + j)));
+            quad(p[0], p[1], p[2], p[3], shade(p[0].z < WINTER_LINE - 1 ? 0x9a93ac : SNOWSHADE, .97f + .05f * speck(i * 19 + j)));
         }
-    cavern(w, d, 8, 0x8fa8cc, 0x5a6c96, 341);
+    // Under all that it was only ever a room.
+    static const Lining frozen = {0x9db6da, 0x7f9ac6, 0xc8dcf2, 0xe4f0fc};
+    static const Glazing ice = {0xc8dcf2, 0xf4fbff, 0x7fb0e0, 0x9db6da, true};
+    float high = 5.6f;
+    barrelVault(w, d, high - .1f, 3.2f, 6, 0x6c86b4, 0xb4cbe8, false);
+    for (int k = 0; k < 4; k++) {
+        Face f = inside(k, w, d);
+        bool side = k < 2;
+        int bays = side ? 6 : 5;
+        float half = side ? d : w;
+        linedWall(&f, half, high, bays, k == SOUTH_WALL ? 1 << 2 : 0, &frozen);
+        for (int i = 0; i < bays; i++) {
+            float u = -half + 2 * half * (i + .5f) / bays;
+            if (k == SOUTH_WALL && i == 2) {
+                doorway(&f, 0, 1.2f, 2.6f, 0xc8dcf2, 0x6f8fc0, 0xf4fbff);
+                continue;
+            }
+            if (i % 2 == 0)
+                window(&f, u, 2.6f, .8f, 1.4f, true, &ice);
+            else
+                painting(&f, u, 2.7f, .8f, 1.3f, i + 3 * k, 0xe4f0fc); // Snowed over, nearly
+            for (int j = 0; j < 7; j++) { // Icicles along the whole cornice
+                float at = u - 2.6f + .85f * j;
+                limb(upon(&f, at, high - .44f, .34f), upon(&f, at, high - .8f - .9f * speck(j * 5 + i * 11 + k * 29), .3f), .1f, .005f, 4, j % 2 ? 0xdff2ff : 0xbfdcf6);
+            }
+            // Snow blown up against the skirting
+            V a = upon(&f, u - half / bays, 0, 1.1f), b = upon(&f, u + half / bays, 0, 1.1f), p = upon(&f, u + half / bays, .5f + .3f * speck(i + 1 + 9 * k), .1f), q = upon(&f, u - half / bays, .5f + .3f * speck(i + 9 * k), .1f);
+            quad(a, b, p, q, i % 2 ? SNOWLIT : 0xe6f0fc);
+        }
+    }
     for (int i = 0; i < winterWallCount; i++) { // Drifts, frozen hard
         const CryptWall *r = winterWalls + i;
         bool post = r->wide == r->deep;
@@ -511,6 +619,32 @@ static void badWinter(const Enemy *e, V pos, float t) {
     }
     part(&q, (V){0, .5f, -.1f}, (V){0, 1.5f - sag, 0}, .8f, 1.04f, 11, dark);
     part(&q, (V){0, 1.5f - sag, 0}, (V){0, 2.3f - sag + breath, .1f}, 1.04f, .7f, 11, c);
+    // A coat of snow that has been slept in. Every row hangs over the one below.
+    static const float hem[4][3] = {{.62f, 1, .42f}, {1.1f, 1.12f, .44f}, {1.6f, 1.08f, .42f}, {2.06f, .9f, .38f}};
+    for (int r = 0; r < 4; r++) {
+        int n = 11 - r;
+        for (int i = 0; i < n; i++) {
+            float a = (i + .5f * (r & 1)) * 2 * PI / n, y = hem[r][0] - sag * (r > 1) + breath * (r > 1), R = hem[r][1], drop = hem[r][2] * (.8f + .4f * speck(i + 13 * r));
+            part(&q, (V){.93f * R * sinf(a), y + .2f, .93f * R * cosf(a)}, (V){(R + .07f) * sinf(a), y + .2f - drop, (R + .07f) * cosf(a)}, .3f, .1f, 6, (i + r) % 3 ? c : dark);
+        }
+    }
+    for (int k = -1; k <= 1; k += 2) { // Drifts on both shoulders, with icicles off the back
+        part(&q, (V){.74f * k, 2.02f - sag + breath, .04f}, (V){.92f * k, 2.36f - sag + breath, -.02f}, .5f, .2f, 8, c);
+        for (int i = 0; i < 4; i++)
+            part(&q, (V){(.34f + .2f * i) * k, 2.3f - sag - .12f * i, -.62f + .06f * i}, (V){(.46f + .3f * i) * k, 2.86f - sag - .24f * i, -.98f + .04f * i}, .13f, .01f, 5, i % 2 ? ICECOLD : 0xdff2ff);
+    }
+    // Everything that blew away that week, and never got found.
+    part(&q, (V){-.52f, 1.94f - sag, -.6f}, (V){-.9f, 3 - sag, -.92f}, .045f, .045f, 5, TABLEWOOD);
+    V sign[4] = {{-1.3f, 2.72f - sag, -.86f}, {-.42f, 2.98f - sag, -.86f}, {-.34f, 2.7f - sag, -.8f}, {-1.22f, 2.44f - sag, -.8f}};
+    quad(in(&q, sign[0].x, sign[0].y, sign[0].z), in(&q, sign[1].x, sign[1].y, sign[1].z), in(&q, sign[2].x, sign[2].y, sign[2].z), in(&q, sign[3].x, sign[3].y, sign[3].z), 0xd2503c);
+    for (int k = -1; k <= 1; k += 2)
+        part(&q, (V){.5f + .16f * k, 1.5f - sag, -.98f}, (V){.74f + .16f * k, 2.5f - sag, -1.06f}, .04f, .04f, 5, 0xc4574a);
+    for (int i = 0; i < 3; i++)
+        part(&q, (V){.4f + .07f * i, 1.66f + .3f * i - sag, -1.02f}, (V){.76f + .07f * i, 1.66f + .3f * i - sag, -1.05f}, .04f, .04f, 4, TABLEWOOD);
+    // Somebody's scarf. He's rather fond of it.
+    part(&q, (V){0, 2.16f - sag + breath, .16f}, (V){0, 2.3f - sag + breath, .24f}, .62f, .56f, 11, 0xd9705a);
+    for (int i = 0; i < 3; i++)
+        part(&q, (V){.26f + .02f * i, 2.14f - .26f * i - sag, .74f + .05f * i}, (V){.29f + .02f * i + .03f * sinf(t * 2 + i), 1.9f - .26f * i - sag, .79f + .05f * i}, .13f, .13f, 5, i % 2 ? 0xd9705a : 0xf2d06a);
     float hy = 2.42f - sag * 1.5f + breath, hz = .44f + sag * .6f;
     part(&q, (V){0, hy - .28f, hz - .1f}, (V){0, hy + .2f, hz}, .44f, .5f, 10, c);
     part(&q, (V){0, hy + .2f, hz}, (V){0, hy + .52f, hz - .06f}, .5f, .24f, 10, c);
@@ -519,6 +653,12 @@ static void badWinter(const Enemy *e, V pos, float t) {
         float a = (i - 2) * .52f;
         part(&q, (V){.32f * sinf(a), hy + .42f, hz + .24f * cosf(a) - .06f}, (V){.44f * sinf(a), hy + .86f + (i == 2 ? .2f : 0), hz + .3f * cosf(a) - .1f}, .09f, .01f, 5, e->flash ? 0xffffff : ICECOLD);
     }
+    for (int i = 0; i < 7; i++) { // A beard of icicles, combed
+        float a = (i - 3) * .3f;
+        part(&q, (V){.42f * sinf(a), hy - .12f, hz + .1f + .42f * cosf(a)}, (V){.4f * sinf(a), hy - .62f + .07f * abs(i - 3), hz + .16f + .5f * cosf(a)}, .09f, .008f, 5, i % 2 ? 0xdff2ff : ICECOLD);
+    }
+    for (int k = -1; k <= 1; k += 2) // Eyebrows. You could ski off them.
+        part(&q, (V){.05f * k, hy + .19f + (e->wind ? -.03f : .03f), hz + .5f}, (V){.42f * k, hy + .3f + (e->wind ? .06f : -.03f), hz + .34f}, .1f, .05f, 5, dark);
     if (gone < .6f)
         eyes(&q, .19f, hy + .1f, hz + .44f, rest ? .035f : .07f, e->wind ? 0xffffff : 0x4f8fd8);
     int first = nv;

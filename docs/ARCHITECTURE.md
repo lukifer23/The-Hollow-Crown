@@ -202,6 +202,23 @@ On the A23 the graphics chip spends far longer on corners than on pixels. It run
 
 The game asks the driver to begin work before it swaps. KMSDRM otherwise waits for the previous picture to appear before it hands over the end of this one. `glFlush` returns at once. Never replace it with `glFinish` in play.
 
+### Large rooms in parts
+
+A room on the four-slot cache with more than 8,000 triangles is sorted into a four by four grid as it is built. Each part has its own bounds, and `submitRoom` draws only the parts the lens can see, joining neighbors into one draw. Triangles in a part keep their order, so painted lines still lie on top. Corners of a part sit together in the buffer, because an indexed draw runs everything between its lowest and highest index.
+
+One room may use 704 KiB. The four together may use 2 MiB, which is the same total as before. `carve` lets the oldest rooms go until a new one fits, and every one it drops is counted in `room_evicted`. The picture suite adds up what is resident on each frame.
+
+### Stone, wood and glass
+
+[masonry.h](../src/render/masonry.h) is a kit for buildings. A `Face` is a point at the foot of a wall and the way the wall looks. Everything else is placed across it, up it and out from it, so the same call works on any side of any house.
+
+* Outside: slabs, corner stones, arches, windows, shutters, doors, flower boxes, climbing plants, lanterns, hanging signs, banners, balconies and gables.
+* Inside: `inside` gives the four walls of a room. `linedWall` adds panels and pillars, `barrelVault` a ceiling, and there are paintings and chandeliers.
+* Keep new relief within 16 cm of the old wall below head height. Collision comes from the plan, not the picture.
+* Glass that should glow at night goes between `nv` and `aglow`.
+
+[capital.c](../src/render/capital.c) draws the city. [city.c](../src/render/city.c) and [table.c](../src/render/table.c) draw the palace rooms.
+
 ### Distant ground and trees
 
 Each sheet has a GLES2 vertex buffer with a coarse lattice (65 × 65 or 33 × 33), one center per square and three intermediate points per 8 m interval along every page boundary. Each of the 448 pages has a bounded plan in `horizon.c`. A flat fan becomes two triangles when a diagonal preserves its center within 12 cm. When intermediate heights diverge by over 15 cm from the edge line, **both** sides retain the fine edge. A close neighbor always gets the complete 2 m seam, even off camera. Rebuild a plan only when its neighbor mask changes. A 172,032 byte scratch array concatenates visible 16-bit indices for up to two `glDrawElements` per visible sheet, one for plain pages and one for pages with a seam. Client index bytes are reported separately from persistent patch uploads.
@@ -516,7 +533,7 @@ Format 29 record `0x20009` keeps stage 1–4 in the low byte and six clean turns
 
 The great hall stair opens after the local refusal. Vault arrivals pair room IDs 23–28 with actual entry sites and offsets. Two side houses connect the central wheel to the post loft. Use the ladder once from below to open the passage by the boots. Use the well lift once to open a door in the courtyard. Outside navigation still reaches the same field coordinates. Quest ID 29 begins on the refusal, 30 on the fifth fire.
 
-* **GPU residency.** `chambers.c` keeps nine original or frequently visited spaces pinned (2,192 KiB here). Four reusable slots serve everything deeper, including the school and older complexes. Reuse an indexed buffer only where it saves bytes. A miss builds on the context thread at a transition. Each unpinned room has a 512 KiB ceiling. Count vertices and indices together. The GLES geometry envelope including the field is 14,735 KiB. Moving between rooms never closes over pointers into a previous slot. Solved mechanisms and actors draw separately. This is synchronous, measured in the seven `room_*` CSV columns.
+* **GPU residency.** `chambers.c` keeps nine original or frequently visited spaces pinned (2,192 KiB here). Four reusable slots serve everything deeper, including the school and older complexes. Reuse an indexed buffer only where it saves bytes. A miss builds on the context thread at a transition. Each unpinned room has a 704 KiB ceiling and the four slots share 2 MiB. Count vertices and indices together. The GLES geometry envelope including the field is 14,735 KiB. Moving between rooms never closes over pointers into a previous slot. Solved mechanisms and actors draw separately. This is synchronous, measured in the seven `room_*` CSV columns.
 * **Format 29.** `0x2000a` owns sky evidence, five fires, optional cat clasp, ladder and four three-bit detents at shifts 16, 19, 22 and 25. Reject detents beyond the two rails, either house's work without a visit, a letter before its clasp or a fifth fire without four answered fires and the correct dial. `0x2000b` holds a two-bit count of released locks and eight facts. Require the fifth fire before the heron, all locks before the well, both memories before the joint hearing and at most one signal afterwards. Evidence unlocks the mantle. The wheel, guardian and conversations share those facts. Unknown bits protect future data.
 * **Recovery.** A shadow, live coal, held buttons, beams, damage to a closed clasp and time spent at the two bells are transient. A live heron encounter saves a safe entry behind the line. Defeat restores health at that entry. A normal reload retains saved health. Resolved locks survive both. Walking away and trying the other route never costs a permanent item.
 * **Combat.** Only the open clasp accepts ordinary attacks. A single returning ray at the current sign releases one clasp. Keep the guide, ray width, shadow cast gate and guard check in agreement. Fan and tide vary by stage and difficulty. On the third release the wing settles. Companion hits cannot spend the last spring. `M_ECLIPSE` follows the active zone, with `M_SKYWORKS` behind the line. The gate horn has a separate three-note counter in the fixed mixer.

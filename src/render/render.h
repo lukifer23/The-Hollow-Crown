@@ -32,7 +32,8 @@ typedef struct {
     float roomCpuMs, roomUploadMs;
     float inkMs;
 } Stats;
-enum { ROOM_SLOTS = 4, ROOM_LIMIT = 512 * 1024 };
+// One very large place may crowd out the others. Together they never grow.
+enum { ROOM_SLOTS = 4, ROOM_LIMIT = 704 * 1024, ROOM_POOL = 2048 * 1024, ROOM_PARTS = 16 };
 extern Stats stats;
 enum { PILOT_MID = 199 };
 extern V eye;

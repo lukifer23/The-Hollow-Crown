@@ -104,10 +104,49 @@ static void colossus(V pos, float yaw, float t, const Enemy *e) {
         part(&q, (V){r * sinf(a), h, r * cosf(a)}, (V){r * sinf(a + .2f), h + .24f, r * cosf(a + .2f)}, .035f, .01f, 3, fire);
         aglow(first);
     }
+    for (int i = 0; i < 14; i++) { // Rivets, all the way round the waistcoat and once round the collar
+        float a = i * PI / 7, r = .985f;
+        if (cosf(a) < .82f)
+            part(&q, (V){sway * .4f + r * sinf(a), y + .51f, .11f * lean + r * cosf(a)}, (V){sway * .4f + 1.05f * r * sinf(a), y + .51f, .11f * lean + 1.05f * r * cosf(a)}, .045f, .03f, 5, shade(brass, 1.25f));
+    }
+    for (int s = -1; s <= 1; s += 2) {
+        // Shoulders cut from two old wheels, with a chimney behind each.
+        part(&q, (V){.72f * s, y + 1.2f, lean}, (V){1.02f * s, y + 1.26f, lean}, .46f, .4f, 10, brass);
+        part(&q, (V){1.02f * s, y + 1.26f, lean}, (V){1.1f * s, y + 1.27f, lean}, .28f, .16f, 8, iron);
+        V foot = {.46f * s, y + 1, lean - .62f}, top = {.6f * s, y + 2.02f + .1f * s, lean - .8f};
+        part(&q, foot, top, .17f, .15f, 8, iron);
+        part(&q, top, (V){top.x + .02f * s, top.y + .16f, top.z - .02f}, .22f, .24f, 8, brass);
+        part(&q, (V){(foot.x + top.x) / 2, y + 1.5f, lean - .71f}, (V){(foot.x + top.x) / 2 + .01f * s, y + 1.58f, lean - .72f}, .19f, .19f, 8, brass);
+        if (e && !e->fading && !e->chill)
+            for (int i = 0; i < 3; i++) { // Working hard, by the look of it
+                float u = fmodf(t * (e->wind ? 1.1f : .5f) + i / 3.f + .2f * s, 1);
+                part(&q, (V){top.x + .16f * u * s, top.y + .2f + .94f * u, top.z - .5f * u}, (V){top.x + .18f * u * s, top.y + .3f + 1.02f * u, top.z - .54f * u}, (.1f + .16f * u) * (1 - u * u), (.05f + .13f * u) * (1 - u * u), 6, blend(0x8a7f86, 0x5a5262, u));
+            }
+        // Bolts at the knee, and three square toes
+        V kn = {.52f * s, .6f - .24f * sit, .42f + .5f * sit + step * s};
+        if (!stamp || s < 0)
+            part(&q, kn, (V){kn.x, kn.y, kn.z + .07f}, .15f, .11f, 6, brass);
+        for (int i = -1; i <= 1 && sit < .5f; i++)
+            part(&q, (V){.54f * s + .18f * i, .09f + (stamp && s > 0 ? .7f * w : 0), .4f + step * s}, (V){.54f * s + .2f * i, .07f + (stamp && s > 0 ? .7f * w : 0), .6f + step * s}, .11f, .08f, 5, brass);
+    }
+    // A coal bin on its back, a dial on its chest, and a small neat hinge.
+    part(&q, (V){sway, y + .34f, lean - .72f}, (V){sway, y + .98f, lean - .98f}, .34f, .52f, 6, shade(iron, .8f));
+    for (int i = 0; i < 5; i++)
+        part(&q, (V){sway + .2f * sinf(i * 2.4f), y + .96f, lean - .98f + .2f * cosf(i * 2.4f)}, (V){sway + .22f * sinf(i * 2.4f), y + 1.14f, lean - .98f + .2f * cosf(i * 2.4f)}, .17f, .07f, 5, i % 2 ? SOOTY : 0x3a3440);
+    part(&q, (V){sway + .5f, y + 1.1f, lean + .52f}, (V){sway + .53f, y + 1.12f, lean + .64f}, .16f, .15f, 9, brass);
+    part(&q, (V){sway + .53f, y + 1.12f, lean + .63f}, (V){sway + .533f, y + 1.122f, lean + .65f}, .115f, .115f, 9, 0xfff0d8);
+    for (int i = 0; i < 2; i++)
+        part(&q, (V){sway * .5f - .5f, y + .58f + .3f * i, .84f + .4f * lean}, (V){sway * .5f - .36f, y + .58f + .3f * i, .95f + .4f * lean}, .05f, .05f, 5, brass);
     // A small head for so much machine. It has a lamp where a hat would go.
     V f = {sway * 1.4f, y + 1.62f - .1f * sit, lean + .22f};
     part(&q, (V){f.x, f.y - .24f, f.z}, (V){f.x, f.y + .14f, f.z}, .3f, .34f, 8, brass);
     part(&q, (V){f.x, f.y + .14f, f.z}, (V){f.x, f.y + .26f, f.z}, .36f, .2f, 8, iron);
+    // Goggles pushed up, a hinged jaw, and a moustache made of a broken cog.
+    part(&q, (V){f.x, f.y + .1f, f.z}, (V){f.x, f.y + .17f, f.z}, .38f, .38f, 8, shade(iron, .7f));
+    part(&q, (V){f.x - .24f, f.y - .26f, f.z + .12f}, (V){f.x + .24f, f.y - .26f, f.z + .12f}, .13f, .13f, 6, iron);
+    for (int s = -1; s <= 1; s += 2)
+        for (int i = 0; i < 3; i++)
+            part(&q, (V){f.x + (.03f + .1f * i) * s, f.y - .12f, f.z + .34f - .03f * i}, (V){f.x + (.06f + .11f * i) * s, f.y - .22f - .02f * i, f.z + .37f - .04f * i}, .055f, .03f, 4, 0xf2d58a);
     if (sit < .5f)
         eyes(&q, .14f, f.y, f.z + .32f, .075f, e->wind || e->drive ? 0xffa04a : HOTGOLD);
     else

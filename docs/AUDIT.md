@@ -23,12 +23,14 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P2 | Tapping guard caught nearly everything | A short pause after a miss, except in Story. 0.90 | Guard check |
 | P2 | A full Sunstring draw never beat quick shots | 30 extra damage, up from 18. 0.90 | Archery check |
 | P2 | The Briar King looked like a large ordinary creature | A new model that changes with each cord. 0.90 | Matched pictures |
+| P1 | King's Rest and its palace had bare walls, flat doors and no ceilings | Built again with a shared kit of windows, doors, signs and stonework. [0.91](VALIDATION.md#091--best-clothes) | Matched pictures and full-geometry comparison |
+| P2 | Most bosses were a simple shape with a face | Ten drawn again. 0.91 | Pose limits and matched pictures |
 
 ## Open
 
 | | Where | What a player sees | Plan |
 |---|---|---|---|
-| P1 | King's Rest, later towns and bosses | Plainer than the older country, with bare walls and simple shapes | The [picture pass](ROADMAP.md#the-refinement-pass), newest places first |
+| P1 | Emberfall, Hushwater, the Glass Coast, the March, Owlhold and the inn | Plainer than the older country, with bare walls and simple shapes | The [picture pass](ROADMAP.md#the-refinement-pass), newest places first |
 | P2 | Coins | A reading of the code finds about 1,440 to earn and 490 worth of things to buy | Things worth saving for, looks before power |
 | P2 | Inn and wagon | By calculation the inn takes over three hours of walking to pay back, and the last wagon route about six | Measure per hour of play, then adjust |
 | P3 | Garden | Sleeping ripens everything at once | Look at it with the farm |

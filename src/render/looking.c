@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "dungeon.h"
 #include "thicket.h"
 
@@ -184,6 +185,27 @@ void tallMirror(const Enemy *e, V pos, float yaw, float t) {
         tri(c, p, r, i > 9 && i < 14 ? shade(glass, 1.1f) : glass);
     }
     aglow(first);
+    // The back is only boards, a bent nail and somebody's price ticket. It hopes you won't look.
+    for (int i = 0; i < N; i++) {
+        float a = i * 2 * PI / N, b = a + 2 * PI / N;
+        V c = in(&q, rock, mid, -.17f + back * .5f), p = in(&q, wide * sinf(a) + rock * cosf(a), mid + tall * cosf(a), -.09f + back * (.5f + .5f * cosf(a))), r = in(&q, wide * sinf(b) + rock * cosf(b), mid + tall * cosf(b), -.09f + back * (.5f + .5f * cosf(b)));
+        tri(c, p, r, shade(0x8a5f40, .84f + .1f * (i % 3)));
+    }
+    for (int i = -1; i <= 1; i++)
+        part(&q, (V){-.7f + .08f * abs(i) + rock * (1 + .6f * i), mid + .7f * i, -.2f + back * (.5f + .35f * i)}, (V){.7f - .08f * abs(i) + rock * (1 + .6f * i), mid + .7f * i, -.2f + back * (.5f + .35f * i)}, .075f, .075f, 4, 0x6b4636);
+    part(&q, (V){.3f, mid + .36f, -.2f}, (V){.3f, mid + .36f, -.25f}, .17f, .17f, 4, 0xfff0d8);
+    part(&q, (V){.22f, mid + .36f, -.26f}, (V){.38f, mid + .36f, -.26f}, .02f, .02f, 3, 0xc4574a);
+    for (int i = 0; i < N; i += 2) { // Leaves and pearls, all round. It chose them itself
+        float a = (i + .5f) * 2 * PI / N, x = sinf(a), y = cosf(a), z = back * (.5f + .5f * y);
+        if (fabsf(y) > .93f)
+            continue;
+        V m = {(wide + .1f) * x + rock * y, mid + (tall + .1f) * y, z};
+        part(&q, m, (V){m.x + .22f * x - .12f * y, m.y + .22f * y + .12f * x, z + .03f}, .085f, .01f, 5, lit);
+        part(&q, m, (V){m.x + .22f * x + .12f * y, m.y + .22f * y - .12f * x, z + .03f}, .085f, .01f, 5, gilt);
+        part(&q, (V){m.x - .1f * x, m.y - .1f * y, z + .1f}, (V){m.x - .1f * x, m.y - .1f * y, z + .18f}, .06f, .035f, 6, 0xfdf4ea);
+    }
+    part(&q, (V){rock, mid + tall + .02f, back + .1f}, (V){rock, mid + tall + .02f, back + .24f}, .17f, .1f, 8, 0xd9507a); // One very large jewel
+    part(&q, (V){rock, mid - tall - .02f, .1f}, (V){rock, mid - tall - .02f, .2f}, .12f, .08f, 7, 0x4fa8c8);
     for (int i = 0; i < N; i++) {
         float a = i * 2 * PI / N, b = a + 2 * PI / N;
         part(&q, (V){wide * sinf(a) + rock * cosf(a), mid + tall * cosf(a), back * (.5f + .5f * cosf(a))}, (V){wide * sinf(b) + rock * cosf(b), mid + tall * cosf(b), back * (.5f + .5f * cosf(b))}, .14f, .14f, 6, i % 3 ? gilt : lit);
@@ -202,6 +224,8 @@ void tallMirror(const Enemy *e, V pos, float yaw, float t) {
     if (gone > .8f)
         return;
     // The face is on the inside. It copies whoever is nicest to it.
+    if ((eye.x - q.o.x) * q.s + (eye.z - q.o.z) * q.c < 0)
+        return; // Round the back there's nothing to see
     first = nv;
     Color ink = 0x2f4f78;
     float ey = mid + .3f, z = .12f + back * .6f;

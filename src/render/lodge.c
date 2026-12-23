@@ -708,9 +708,40 @@ void cellarBody(const Enemy *e, int kind, V pos, float t) {
             taper(hand.x + .3f * s, hand.y + .72f, hand.z + .3f * c, .12f, .24f, .2f, 8, REDCOPPER);
         }
     }
+#define AROUND(turn, out, up) ((V){at.x + (out) * k * sinf(e->yaw + (turn)), at.y + (up) * k, at.z + (out) * k * cosf(e->yaw + (turn))})
+    for (int i = 0; i < 16; i++) { // Two hoops. A rivet wherever they cross a seam
+        float a = i * PI / 8, b = a + PI / 8;
+        limb(AROUND(a, 1.075f * swell, 1.06f), AROUND(b, 1.075f * swell, 1.06f), .05f, .05f, 4, tint ? tint : shade(LAMP, i % 2 ? .72f : .66f));
+        if (cosf(a) < .8f && i % 2 == 0) {
+            limb(AROUND(a, 1.08f * swell, 1.06f), AROUND(a, 1.15f * swell, 1.06f), .06f, .04f, 6, LAMP);
+            limb(AROUND(a, .86f * swell, .52f), AROUND(a, 1.03f * swell, .98f), .022f, .022f, 3, shade(skin, .62f));
+            limb(AROUND(a, 1.04f * swell, 1.16f), AROUND(a, .89f, 1.68f), .022f, .022f, 3, shade(skin, .72f));
+        }
+    }
+    // Mended twice, and dented by the same person both times.
+    limb(AROUND(-1.25f, .98f * swell, 1.36f), AROUND(-1.25f, 1.05f * swell, 1.38f), .2f, .18f, 6, tint ? tint : 0xc98a5a);
+    for (int i = 0; i < 4; i++)
+        limb(AROUND(-1.25f + .13f * (i % 2 ? 1 : -1), 1.03f * swell, 1.37f + .1f * (i < 2 ? 1 : -1)), AROUND(-1.25f + .13f * (i % 2 ? 1 : -1), 1.07f * swell, 1.37f + .1f * (i < 2 ? 1 : -1)), .025f, .02f, 4, LAMP);
+    limb(AROUND(2.3f, .92f * swell, .82f), AROUND(2.3f, 1.02f * swell, .84f), .22f, .19f, 7, shade(skin, .7f));
+    // The fire it carries about underneath, and what has boiled over.
+    int heat = nv;
+    for (int i = 0; i < 6 && !e->chill; i++) {
+        float a = i * PI / 3 + .3f, h = .26f + .08f * sinf(t * 9 + i * 2);
+        limb(AROUND(a, .34f, .04f), AROUND(a, .3f, h), .1f, .01f, 5, i % 2 ? 0xff8a3a : LAMP);
+    }
+    aglow(heat);
+    for (int i = 0; i < 6; i++) {
+        float a = .55f + i * .92f, drop = .2f + .14f * ((i * 5) % 4);
+        limb(AROUND(a, .92f, 1.52f), AROUND(a, 1.0f * swell, 1.52f - drop), .09f, .06f, 5, i % 2 ? 0x9ec46a : 0x86b05a);
+    }
+#undef AROUND
     eyesOn(at, e->yaw, .98f * k * swell, 1.16f * k, .32f, .15f, !e->stun && !e->fading);
     float mouth = .74f * k, u = .9f * k * swell;
-    limb((V){at.x + u * s - .3f * c, mouth, at.z + u * c + .3f * s}, (V){at.x + u * s + .3f * c, mouth, at.z + u * c - .3f * s}, .05f, .05f, 5, SOOT);
+    limb((V){at.x + u * s - .34f * c, mouth, at.z + u * c + .34f * s}, (V){at.x + u * s + .34f * c, mouth, at.z + u * c - .34f * s}, .1f + .08f * wind, .1f + .08f * wind, 6, SOOT);
+    for (int i = -2; i <= 2; i++) { // Square teeth. One is a cork
+        float x = .12f * i, r = u + .08f + .05f * wind;
+        limb((V){at.x + r * s + x * c, mouth + .09f + .06f * wind, at.z + r * c - x * s}, (V){at.x + r * s + x * c, mouth - .01f + .06f * wind, at.z + r * c - x * s}, .05f, .045f, 4, i == 1 ? 0xb07a48 : 0xfff0d8);
+    }
     float rim = .28f + 1.56f * k;
     if (e->toy > 0 && e->hp > 0) { // Bare. You can see the soup it wishes it had.
         taper(at.x, rim - .02f, at.z, .84f * k, .84f * k, .02f, 14, SOOT);

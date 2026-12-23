@@ -611,28 +611,33 @@ assert pixels_in(lamps["gooseKept"],(378,29,610,85),teal)>300
 assert pixels_in(lamps["torStory"],(37,184,341,223),teal)>300
 print("PASS four distinct patterns before sketching, hanging lamp and Tor's journal receipt")
 
+# Four rooms at most and never more than 2 MiB of them together. One large room may
+# take 704 KiB of that, and then older rooms have to go, oldest first and no sooner
+# than they must.
 def room_budget(frames):
     order=[]
+    held={}
     for row in frames:
         assert 0 < int(row['geometry_kib']) <= 15000
         count = int(row['room_slots'])
         size = int(row['room_bytes'])
         area = int(row['render_area'])
         built, hit, drop = (int(row[k]) for k in ('room_built','room_hit','room_evicted'))
-        assert built+hit <= 1 and drop<=built
-        assert size <= 512*1024 and bool(size) == bool(built)
+        assert built+hit <= 1 and (built or not drop)
+        assert size <= 704*1024 and bool(size) == bool(built)
         assert size <= int(row['upload_bytes'])
-        if drop:
-            assert count == 4 and len(order)==4
-            order.pop(0)
+        for _ in range(drop):
+            assert len(order)==4 or sum(held.values())+size > 2048*1024
+            held.pop(order.pop(0))
         if built:
             assert area not in order and row['phase'] in ('transition','first')
             order.append(area)
+            held[area]=size
         if hit:
             assert area in order and not size
             order.remove(area)
             order.append(area)
-        assert count == len(order) <= 4
+        assert count == len(order) <= 4 and sum(held.values()) <= 2048*1024
         yield area, built, hit, drop
 
 def room_journey(frames):
@@ -641,7 +646,7 @@ def room_journey(frames):
         builds+=built
         hits+=hit
         drops+=drop
-    assert builds >= 10 and hits >= 4 and drops == builds-4, (builds,hits,drops)
+    assert builds >= 10 and hits >= 4 and builds-4 <= drops < builds, (builds,hits,drops)
     print("PASS four-room cache, journey entries / hits / evictions",builds,hits,drops)
 
 def room_stair(frames):

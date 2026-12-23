@@ -523,7 +523,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     const Cell *cells = active->cells;
     const Span *spans = active->spans;
     if (!outside(a)) {
-        submitRoom(worldP, a);
+        submitRoom(worldP, a, f);
         return;
     }
     BindBuffer(GL_ARRAY_BUFFER, active->vbo);

@@ -2776,3 +2776,44 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026
 | The Thorn Court, his cord and one trip back to the lamp | 384 | 18.14 | 18.26 | 19.02 | 19.05 | 55.13 |
 
 The averages are within half a percent of 0.89. The last row is new. It is a short recording made for this release, which walks to a cord, swings at it and is beaten. No play frame reached 50 ms. The longest save was 1.71 ms and peak RSS 48,580 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.89 game and a verified snapshot are kept under `.pre-090`. All 47 earlier recovery pairs were left alone.
+
+## 0.91 · Best Clothes
+
+The first release of the picture pass. King's Rest, six palace rooms and ten bosses are drawn again. No rule, route, conversation, person, reward or save record changed, and nothing was removed.
+
+![The palace armory before, with a bare wall, and after, with pillars, windows, a banner and panelling](shots/bones/hallBeforeAfter.jpg)
+![The city square before and after](shots/bones/squareBeforeAfter.jpg)
+![The room of the bad winter before and after](shots/bones/winterBeforeAfter.jpg)
+![Big Cap before, with a plain blue hat, and after, with spots, gills, lights and lodgers](shots/bones/capBeforeAfter.jpg)
+
+Each pair is the same frame of the same recording, with 0.90 on the left.
+
+* **King's Rest.** Stone corners, arched windows, shutters, doors, shop signs, flower boxes, climbing plants, balconies, banners and lit towers.
+* **The palace.** Panelled walls, pillars, windows, vaulted ceilings, chandeliers and paintings in the long hall, sun loft, armory, round room, sunlight store and the room of the bad winter.
+* **Bosses.** Big Cap, Stilts, Old Hedge, Big Copper, the Colossus, Undertow, Big Dim, the tall mirror, the Empty Armor and the Bad Winter. Moves, timing, health and warnings are the same.
+
+### Checks
+
+* All 134 routes and unit groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU. Migration, sound, assets, conversations, poses and storage failures passed too, along with all 87 packaged replays.
+* **The rules did not move.** All 85 recorded routes and the opening are byte-identical with 0.90.
+* All 96 picture checks passed. The game matched full geometry in all 36 routes, which now also covers rooms drawn in parts.
+* **Four faults of our own turned up on the way and were fixed.** Big Cap sank 27 cm through the floor as it faded. The Colossus's smoke rose past the height limit. A missing include stopped the handheld build. Rooms let go to stay inside the memory limit were not counted.
+* One picture check changed. It used to allow 512 KiB for a room and four rooms at once. It now allows 704 KiB for one room, adds up everything resident on each frame and stops at the same 2 MiB in total.
+* The King's Rest walk below draws at most 26,071 triangles on a frame, up from 15,256. At the median it is 14,579, up from 11,880.
+
+Nobody has yet looked at the new rooms on the small screen at arm's length. Check that signs, windows and faces read clearly there.
+
+The package is 27,598,061 bytes, SHA-256 `1b3295bd7d72cba3d41bfcd0fd229de593d85c0081506ebb7a5a625d8f33b8d8`, with 91 manifest entries. The ARM executable is `ba610e3c785a184e691a9a3896d93524a23ce3101c3ad3213deab957ee27a4a6`.
+### Physical 0.91
+
+Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle launcher, battery at 100%. The runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recordings were not repeated after installation.
+
+| Recording and place | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Long Road, Hearthvale | 1,830 | 18.14 | 19.22 | 36.32 | 37.21 | 52.58 |
+| Briar route, whole recording | 2,489 | 18.14 | 36.29 | 36.39 | 37.25 | 49.96 |
+| A walk round King's Rest, 0.90 | 637 | 18.14 | 18.31 | 19.04 | 19.15 | 55.13 |
+| The same walk, 0.91 | 637 | 18.14 | 18.31 | 19.01 | 36.79 | 55.04 |
+| A walk round the long hall, 0.91 | 637 | 18.14 | 18.26 | 18.99 | 19.07 | 55.13 |
+
+The city keeps its speed with the new buildings. No play frame reached 50 ms. The longest save was 1.21 ms and peak RSS 49,120 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.90 game and a verified snapshot are kept under `.pre-091`. All 48 earlier recovery pairs were left alone. The palace rooms other than the long hall and the bosses were not timed on the console.

@@ -1,37 +1,9 @@
+#include "city.h"
+#include "masonry.h"
 #include "dungeon.h"
 #include "thicket.h"
 
-// King's Rest, the long hall, the sun loft and the armory. It's always nearly
-// night here. Everything that's lit is lit by somebody.
-enum {
-    COBBLE_BLUE = 0x5a5f80,
-    WALLPLUM = 0x6a5a82,
-    WALLSLATE = 0x56648c,
-    WALLROSE = 0x86627c,
-    ROOFINK = 0x343258,
-    ROOFTEAL = 0x2f4f66,
-    SHUTTER = 0x3d3a5e,
-    CRACKLIGHT = 0xffc873,
-    PIPEGOLD = 0xd9a648,
-    PIPELIT = 0xffdc8a,
-    PALACE = 0x7d7ca4,
-    PALACEDARK = 0x4a4a74,
-    CURTAIN = 0x8c3350,
-    CURTAINDARK = 0x5f2340,
-    THRONEGOLD = 0xe2ad4a,
-    HONEYWOOD = 0xb98452,
-    LIDPLUM = 0x3a3358,
-    LIDDARK = 0x241f40,
-    TIN = 0xa9b6c8,
-    TINDARK = 0x62708c,
-    TINLIT = 0xe4eef6,
-    SUNSTRIPE = 0xffe9a8
-};
-static const Color fires[] = {0x5fa8ff, 0xf4fbff, 0x6fd39a, 0xffd25a, 0xff6f5e}; // River, wing, glass, lamp, hammer
-static float speck(int i) {
-    float v = sinf(i * 53.7f + 4.1f) * 27183.3f;
-    return v - floorf(v);
-}
+// What moves in King's Rest, and then the long hall, the sun loft and the armory.
 static void ringOf(V c, float r, float thick, int n, Color a, Color b) {
     for (int i = 0; i < n; i++) {
         float p = i * 2 * PI / n, q = (i + 1) * 2 * PI / n;
@@ -47,116 +19,6 @@ static void sunRays(V top, V foot, float narrow, float wide, float t) {
         limb((V){top.x + narrow * u, top.y, top.z + narrow * v}, (V){foot.x + wide * u, foot.y, foot.z + wide * v}, thin, thin * 1.7f, 3, i % 3 ? SUNSTRIPE : 0xfff8e0);
     }
     aglow(first);
-}
-// Tall, narrow, and shut up tight, with the light leaking out round the edges.
-static void townHouse(const CryptWall *w, int seed, bool open) {
-    static const Color paint[] = {WALLPLUM, WALLSLATE, WALLROSE};
-    Color c = paint[seed % 3], roof = seed % 2 ? ROOFTEAL : ROOFINK;
-    float high = 4 + 1.4f * speck(seed), side = w->x < 0 ? 1 : -1, face = w->x + side * w->wide;
-    box3(w->x, -.1f, w->z, w->wide, .6f, w->deep, PALACEDARK);
-    box3(w->x, .5f, w->z, w->wide - .08f, high - .5f, w->deep - .08f, c);
-    box3(w->x, high * .56f, w->z, w->wide + .06f, .16f, w->deep + .06f, shade(c, .7f));
-    int gables = 2;
-    for (int k = 0; k < gables; k++) {
-        float z = w->z + (2 * k - 1) * w->deep * .5f, half = w->deep * .5f + .16f, top = high + 2.1f + .5f * speck(seed + k), far = w->x - side * (w->wide + .2f), near = face + side * .3f;
-        for (int s = -1; s <= 1; s += 2)
-            quad((V){near, high - .1f, z + half * s}, (V){near, top, z}, (V){far, top, z}, (V){far, high - .1f, z + half * s}, shade(roof, s > 0 ? 1.12f : .92f));
-        tri((V){face, high - .02f, z - half}, (V){face, high - .02f, z + half}, (V){face, top - .08f, z}, shade(c, 1.1f));
-        tri((V){far + side * .1f, high, z - half}, (V){far + side * .1f, high, z + half}, (V){far + side * .1f, top, z}, shade(c, .8f));
-        taper(w->x - side * (.6f + k), top - 1.2f, z + .3f, .24f, .2f, 1.7f, 6, shade(c, .74f));
-    }
-    for (int row = 0; row < 2; row++)
-        for (int k = 0; k < 3; k++) {
-            float z = w->z + (k - 1) * w->deep * .62f, y = row ? high * .64f : 1;
-            bool lit = open && row && k == 1;
-            if (!row && k == 1) { // The door, and a step
-                box3(face + side * .03f, 0, z, .06f, 2, .5f, shade(roof, 1.3f));
-                box3(face + side * .3f, 0, z, .3f, .14f, .7f, PALACEDARK);
-                continue;
-            }
-            int first = nv;
-            box3(face + side * .015f, y - .05f, z, .03f, 1.02f, .43f, lit ? 0xffe9a8 : CRACKLIGHT);
-            aglow(first);
-            if (lit) {
-                box3(face + side * .05f, y - .05f, z, .04f, 1.02f, .03f, ROOFINK);
-                box3(face + side * .05f, y + .42f, z, .04f, .05f, .43f, ROOFINK);
-                for (int s = -1; s <= 1; s += 2)
-                    box3(face + side * .07f, y - .06f, z + .66f * s, .04f, 1.04f, .2f, SHUTTER);
-            } else
-                for (int s = -1; s <= 1; s += 2)
-                    box3(face + side * .06f, y, z + .2f * s, .04f, .92f, .18f, SHUTTER);
-        }
-}
-static void archPipe(float x, float z0, float z1, float y, float r, int piers) {
-    limb((V){x, y, z0}, (V){x, y, z1}, r, r, 9, PIPEGOLD);
-    int n = (int)(fabsf(z1 - z0) / 3);
-    for (int i = 0; i <= n; i++) {
-        float z = z0 + (z1 - z0) * i / n;
-        limb((V){x, y, z - .1f}, (V){x, y, z + .1f}, r + .07f, r + .07f, 9, PIPELIT);
-    }
-    for (int i = 0; i < piers; i++) {
-        float z = z0 + (z1 - z0) * (i + .5f) / piers;
-        taper(x, 0, z, .24f, .16f, y - r, 6, PALACEDARK);
-    }
-}
-static void palaceFront(void) {
-    for (int k = -1; k <= 1; k += 2) {
-        float x = 9.4f * k;
-        box3(x, -.1f, 21.6f, 7, 1, 2.2f, PALACEDARK);
-        box3(x, .9f, 21.6f, 6.86f, 6.4f, 2.06f, PALACE);
-        box3(x, 7.2f, 21.6f, 7.1f, .4f, 2.3f, PIPEGOLD);
-        for (int i = 0; i < 6; i++)
-            taper(x - 6 + 2.4f * i, .9f, 19.44f, .28f, .22f, 6.2f, 7, shade(PALACE, 1.16f));
-        for (int i = 0; i < 5; i++) { // Every window dark, right along
-            box3(x - 4.8f + 2.4f * i, 2.4f, 19.52f, .5f, 3, .06f, LIDDARK);
-            taper(x - 4.8f + 2.4f * i, 5.4f, 19.52f, .5f, .04f, .7f, 5, LIDDARK);
-        }
-        taper(x + 5.4f * k, 7.4f, 21.9f, 1.8f, 1.6f, 4, 9, PALACE);
-        taper(x + 5.4f * k, 11.4f, 21.9f, 2, .06f, 3.6f, 9, ROOFINK);
-        box3(2.7f * k, 0, 19, .5f, 8.6f, .5f, shade(PALACE, 1.1f));
-        taper(2.7f * k, 8.6f, 19, .7f, .05f, 1.6f, 4, PIPEGOLD);
-    }
-    for (int i = 0; i < 3; i++)
-        box3(0, -.02f, 20.6f + .5f * i, 2.3f, .05f + .012f * i, .3f, shade(PALACE, .8f + .12f * i));
-    box3(0, 0, 23.7f, 2.4f, 8.2f, .3f, PALACE);
-    box3(0, 0, 23.36f, 1.5f, 4.2f, .1f, PIPEGOLD);
-    for (int k = -1; k <= 1; k += 2) {
-        box3(.7f * k, .1f, 23.24f, .64f, 3.9f, .06f, CURTAIN);
-        for (int i = 0; i < 3; i++)
-            box3(.7f * k, .5f + 1.2f * i, 23.16f, .42f, .8f, .04f, CURTAINDARK);
-        taper(.16f * k, 1.8f, 23.1f, .07f, .07f, .16f, 6, PIPELIT);
-    }
-    // One seal over the door, where there used to be five.
-    for (int i = 0; i < 5; i++)
-        box3(-1.5f + .75f * i, 5, 23.36f, .26f, .52f, .05f, PALACEDARK);
-    limb((V){0, 5.3f, 23.32f}, (V){0, 5.3f, 23.2f}, .8f, .8f, 12, PIPEGOLD);
-    limb((V){0, 5.3f, 23.22f}, (V){0, 5.3f, 23.16f}, .46f, .46f, 12, LIDDARK);
-    taper(0, 8.2f, 22.6f, 2.6f, 2, 3.6f, 10, PALACE);
-    taper(0, 11.8f, 22.6f, 2.5f, .06f, 4.4f, 10, ROOFINK);
-}
-static void clockTower(void) {
-    float x = 0, z = -1.6f;
-    box3(x, -.1f, z, 1.3f, .7f, 1.3f, PALACEDARK);
-    box3(x, .6f, z, 1.06f, 5.2f, 1.06f, PALACE);
-    box3(x, 5.8f, z, 1.3f, .24f, 1.3f, PIPEGOLD);
-    taper(x, 6, z, 1.5f, .05f, 2.6f, 4, ROOFTEAL);
-    for (int s = -1; s <= 1; s += 2) { // Five to midnight, both sides
-        float f = z + 1.08f * s;
-        limb((V){x, 4.3f, f}, (V){x, 4.3f, f + .08f * s}, .92f, .92f, 14, PIPEGOLD);
-        int first = nv;
-        limb((V){x, 4.3f, f + .08f * s}, (V){x, 4.3f, f + .11f * s}, .78f, .78f, 14, 0xfff0c8);
-        aglow(first);
-        float a = 11 * PI / 6, way = -s;
-        for (int i = 0; i < 12; i++) {
-            float b = i * PI / 6;
-            limb((V){x + .62f * sinf(b), 4.3f + .62f * cosf(b), f + .12f * s}, (V){x + .72f * sinf(b), 4.3f + .72f * cosf(b), f + .12f * s}, .025f, .025f, 4, ROOFINK);
-        }
-        limb((V){x, 4.3f, f + .14f * s}, (V){x + way * -.56f * sinf(a) * -1, 4.3f + .56f * cosf(a), f + .14f * s}, .04f, .03f, 4, ROOFINK);
-        limb((V){x, 4.3f, f + .14f * s}, (V){x + way * -.05f, 4.72f, f + .14f * s}, .055f, .04f, 4, CURTAIN);
-    }
-    box3(x, 1.2f, z - 1.1f, .5f, .4f, .04f, 0xf2e6cc);
-    for (int i = 0; i < 2; i++)
-        box3(x, 1.32f + .14f * i, z - 1.15f, .36f - .1f * i, .03f, .02f, ROOFINK);
 }
 // The lid, over all of it. Once it's off there are only the two gold hoops, and the sky.
 static void roundLid(bool off) {
@@ -174,76 +36,6 @@ static void roundLid(bool off) {
     ringOf((V){0, 17.6f, 8}, 30, .3f, 24, 0xffc98a, 0xe89a62);
     ringOf((V){0, 18.5f, 8}, 21, .2f, 24, 0xc98a5a, 0xe89a62);
     aglow(first);
-}
-void kingsRest(void) {
-    float w = places[KINGS_REST].width, d = places[KINGS_REST].depth;
-    box3(0, -.4f, 0, w + 3, .37f, d + .6f, 0x3b3f60);
-    flagstones(w, d, 2.1f, COBBLE_BLUE, 191, 99, 99);
-    int first = nv;
-    quad((V){-90, -1.2f, -140}, (V){90, -1.2f, -140}, (V){90, -1.2f, -24.5f}, (V){-90, -1.2f, -24.5f}, 0x2c4468);
-    (void)first;
-    for (int i = 0; i < 30; i++) { // The sea, a long way down in the dark
-        float x = -40 + 80 * speck(i), z = -27 - 30 * speck(i + 31);
-        box3(x, -1.18f, z, .9f + speck(i + 7), .02f, .05f, 0x5f86a8);
-    }
-    for (int i = 0; i < 6; i++)
-        townHouse(cityWalls + i, i, i == 0);
-    // Behind them, the rest of the town, going up the hill.
-    for (int k = -1; k <= 1; k += 2)
-        for (int i = 0; i < 9; i++) {
-            float x = k * (23.4f + 3 * speck(i * 3 + k)), z = -21 + 5.2f * i, h = 6 + 3.4f * speck(i * 5 + k), r = 2.4f;
-            box3(x, -1, z, r, h, r - .1f, shade(i % 2 ? WALLSLATE : WALLPLUM, .74f));
-            taper(x, h - 1, z, r * 1.34f, .06f, 2.8f, 4, i % 2 ? ROOFINK : ROOFTEAL);
-            int f = nv;
-            box3(x - k * (r + .02f), h * .5f, z, .02f, .8f, .05f, CRACKLIGHT);
-            aglow(f);
-        }
-    clockTower();
-    palaceFront();
-    // The warm pipes. Down where you can lean on them, then up and over.
-    float px = -11.8f;
-    limb((V){px, .56f, -7.6f}, (V){px, .56f, -3.2f}, .5f, .5f, 10, PIPEGOLD);
-    for (int i = 0; i < 5; i++) {
-        float z = -7 + .8f * i;
-        limb((V){px, .56f, z - .07f}, (V){px, .56f, z + .07f}, .56f, .56f, 10, PIPELIT);
-        first = nv;
-        box3(px + .54f, .5f, z + .36f, .04f, .22f, .13f, fires[i]);
-        aglow(first);
-    }
-    limb((V){px, .56f, -3.2f}, (V){px - .3f, 3.5f, -2}, .5f, .4f, 9, PIPEGOLD);
-    limb((V){px, .56f, -7.6f}, (V){px + .4f, 3.5f, -13.8f}, .5f, .4f, 9, PIPEGOLD);
-    archPipe(px + .4f, -24.4f, -13.8f, 3.5f, .4f, 0);
-    archPipe(px - .3f, -2, 19.6f, 3.5f, .4f, 4);
-    archPipe(10.6f, 1.4f, 19.6f, 3.9f, .34f, 3);
-    limb((V){10.6f, 3.9f, 1.4f}, (V){11.6f, 3.2f, -6.6f}, .34f, .3f, 8, PIPEGOLD);
-    // The bakery has a striped blind and a tray of buns.
-    float bx = 11.2f;
-    for (int i = 0; i < 8; i++)
-        quad((V){bx, 2.7f, -12 + .7f * i}, (V){bx, 2.7f, -11.3f + .7f * i}, (V){bx - 1.1f, 2.1f, -11.3f + .7f * i}, (V){bx - 1.1f, 2.1f, -12 + .7f * i}, i % 2 ? 0xf2e6cc : 0xd9705a);
-    box3(bx - .4f, .8f, -9.2f, .4f, .08f, 1.7f, HONEYWOOD);
-    for (int k = -1; k <= 1; k += 2)
-        box3(bx - .4f, 0, -9.2f + 1.5f * k, .3f, .8f, .08f, HONEYWOOD);
-    for (int i = 0; i < 10; i++)
-        taper(bx - .56f + .32f * (i % 2), .88f, -10.6f + .32f * i, .15f, .05f, .14f, 7, i == 9 ? 0xf6d088 : 0xd99a52);
-    // The notice, the red sign and the end of the quay.
-    for (int k = -1; k <= 1; k += 2)
-        limb((V){5.4f + .8f * k, 0, 8.2f}, (V){5.4f + .8f * k, 2.3f, 8.2f}, .07f, .06f, 5, HONEYWOOD);
-    box3(5.4f, 1, 8.2f, .84f, 1.2f, .05f, 0xf2e6cc);
-    for (int i = 0; i < 3; i++)
-        box3(5.4f, 1.9f - .2f * i, 8.13f, .6f - .14f * i, .05f, .02f, ROOFINK);
-    taper(5.7f, 1.16f, 8.12f, .12f, .12f, .24f, 7, 0xe0603c);
-    limb((V){19.2f, 0, 16.4f}, (V){19.2f, 2, 16.4f}, .09f, .08f, 6, HONEYWOOD);
-    box3(19.1f, 1, 16.4f, .05f, .9f, .66f, 0xd2503c);
-    box3(19.03f, 1.3f, 16.4f, .02f, .3f, .08f, 0xfff0d8);
-    box3(19.03f, 1.12f, 16.4f, .02f, .1f, .08f, 0xfff0d8);
-    box3(20.6f, 0, 14.6f, .24f, 2.8f, 1.1f, PALACEDARK);
-    box3(20.34f, 0, 14.6f, .05f, 2.4f, .8f, LIDDARK);
-    for (int k = -1; k <= 1; k += 2)
-        for (int i = 0; i < 4; i++) {
-            taper(4.4f * k + 4.4f * k * i, 0, -23.6f, .2f, .16f, .9f, 7, HONEYWOOD);
-            if (i < 3)
-                limb((V){4.4f * k * (i + 1), .7f, -23.6f}, (V){4.4f * k * (i + 2), .7f, -23.6f}, .04f, .04f, 4, 0xc9a86a);
-        }
 }
 static void quayRaft(float x, float z, float t, bool big) {
     float y = -.34f + .07f * sinf(t * 1.1f), roll = .03f * sinf(t * .8f);
@@ -353,15 +145,46 @@ void longHall(void) {
     float w = places[LONG_HALL].width, d = places[LONG_HALL].depth, high = 7;
     box3(0, -.4f, 0, w, .37f, d, LIDDARK);
     flagstones(w, d, 1.9f, 0x77749c, 201, 99, 99);
+    // A border round the edge, and a star wherever four great slabs meet.
     for (int k = -1; k <= 1; k += 2) {
-        quad((V){k * w, -.1f, -d}, (V){k * w, -.1f, d}, (V){k * w, high, d}, (V){k * w, high, -d}, shade(PALACE, k > 0 ? .8f : .7f));
-        quad((V){-w, -.1f, k * d}, (V){w, -.1f, k * d}, (V){w, high, k * d}, (V){-w, high, k * d}, shade(PALACE, k > 0 ? .62f : .72f));
-        box3(k * (w - .1f), high - .5f, 0, .2f, .5f, d, PIPEGOLD);
-        box3(k * (w - .1f), 0, 0, .14f, .7f, d, PALACEDARK);
-        for (int i = 0; i < 6; i++)
-            box3(k * (w - .14f), 0, -15 + 6 * i, .16f, high, .34f, PALACEDARK);
+        box3(k * (w - 1.1f), .004f, 0, .12f, .026f, d - 1, 0xb4aed0);
+        box3(0, .004f, k * (d - 1.1f), w - 1, .026f, .12f, 0xb4aed0);
+        for (int i = 0; i < 6; i++) {
+            float x = k * (i % 2 ? 9 : 5.2f), z = -14 + 5 * i;
+            for (int s = 0; s < 8; s++) {
+                float a = s * PI / 4, b = a + PI / 8, r = s % 2 ? .72f : 1.15f;
+                for (int e = -1; e <= 1; e += 2)
+                    tri((V){x, .03f, z}, (V){x + r * sinf(a), .03f, z + r * cosf(a)}, (V){x + .48f * sinf(a + e * (b - a)), .03f, z + .48f * cosf(a + e * (b - a))}, e > 0 ? 0xb4aed0 : 0x4d4670);
+            }
+        }
     }
-    quad((V){-w, high, -d}, (V){-w, high, d}, (V){w, high, d}, (V){w, high, -d}, LIDDARK);
+    static const Lining palace = {0x9490b8, 0x5a4a72, 0xb4aed0, PIPEGOLD};
+    static const Glazing dusk = {0xc4bddc, 0xd8d2ea, 0x5f7fb8, PALACEDARK, true};
+    barrelVault(w, d, high - .1f, 3.4f, 6, 0x39406e, 0xa49fc2, true);
+    Face wall[4];
+    for (int k = 0; k < 4; k++)
+        wall[k] = inside(k, w, d);
+    linedWall(wall + EAST_WALL, d, high, 6, 0, &palace);
+    linedWall(wall + WEST_WALL, d, high, 6, 0, &palace);
+    linedWall(wall + NORTH_WALL, w, high, 4, 0, &palace);
+    linedWall(wall + SOUTH_WALL, w, high, 5, 1 << 2, &palace);
+    for (int k = 0; k < 2; k++)
+        for (int i = 0; i < 6; i++) {
+            float z = -15 + 6 * i, u = k ? z : -z;
+            window(wall + k, u, 2.9f, .8f, 1.7f, true, &dusk);
+            if (k ? z < -8 || z > 8 : z < -2 || z > 8) // Either side of the shelves and the cold door
+                for (int s = -1; s <= 1; s += 2)
+                    painting(wall + k, u + 1.85f * s, 2.3f, .42f, 1.1f, i * 4 + k * 2 + (s > 0), PIPEGOLD);
+        }
+    for (int s = -1; s <= 1; s += 2) {
+        banner(wall + SOUTH_WALL, 4.8f * s, 5.9f, .8f, 3.6f, CURTAIN, PIPEGOLD);
+        window(wall + NORTH_WALL, 9 * s, 3.4f, .8f, 1.3f, true, &dusk);
+    }
+    doorway(wall + SOUTH_WALL, 0, 1.3f, 3.1f, 0xc4bddc, CURTAIN, PIPEGOLD);
+    sunCrest(wall + SOUTH_WALL, 0, 7.9f, .06f, 1.1f, PIPEGOLD);
+    sunCrest(wall + NORTH_WALL, 0, 7.9f, .06f, 1.3f, PIPEGOLD);
+    for (int i = 0; i < 3; i++)
+        chandelier(0, 4.9f, -11 + 8 * i, 1.1f, 10, PIPEGOLD, 0xffe6a0);
     for (int i = 0; i < 5; i++) {
         const CryptWall *c = hallWalls + i;
         taper(c->x, 0, c->z, .74f, .6f, .5f, 9, PALACEDARK);
@@ -559,18 +382,55 @@ void sunLoft(void) {
     float w = places[SUN_LOFT].width, d = places[SUN_LOFT].depth, high = 4.6f;
     box3(0, -.4f, 0, w, .37f, d, LIDDARK);
     flagstones(w, d, 1.7f, 0x66628c, 211, 99, 99);
-    for (int k = -1; k <= 1; k += 2) {
-        quad((V){k * w, -.1f, -d}, (V){k * w, -.1f, d}, (V){k * w, high, d}, (V){k * w, high, -d}, shade(WALLPLUM, k > 0 ? .9f : .76f));
-        quad((V){-w, -.1f, k * d}, (V){w, -.1f, k * d}, (V){w, high, k * d}, (V){-w, high, k * d}, shade(WALLPLUM, k > 0 ? .84f : .7f));
-        for (int i = 0; i < 5; i++) {
-            float at = -8 + 4 * i;
-            box3(k * (w - .12f), 0, at, .14f, high, .18f, HONEYWOOD);
-            if (k > 0 || fabsf(at) > 1)
-                box3(at, 0, k * (d - .12f), .18f, high, .14f, HONEYWOOD);
-        }
-        box3(k * (w - .1f), high - .3f, 0, .2f, .3f, d, PIPEGOLD);
-        box3(0, high - .3f, k * (d - .1f), w, .3f, .2f, PIPEGOLD);
+    static const Lining attic = {0x7a5f88, 0x7a5140, 0xb07a50, PIPEGOLD};
+    static const Glazing dusk = {0xb07a50, 0xd09a68, 0x5f86a8, 0x4a3340, true};
+    Face wall[4];
+    for (int k = 0; k < 4; k++) {
+        wall[k] = inside(k, w, d);
+        linedWall(wall + k, k < 2 ? d : w, high, 5, k == SOUTH_WALL ? 1 << 2 : 0, &attic);
     }
+    // Up under the roof, with every timber showing.
+    float ridge = high + 4.6f;
+    for (int k = -1; k <= 1; k += 2) {
+        for (int i = 0; i < 5; i++) {
+            float z = -d + 4 * i;
+            quad((V){k * w, high - .1f, z}, (V){k * w, high - .1f, z + 4}, (V){0, ridge, z + 4}, (V){0, ridge, z}, shade(0x4d4468, (k > 0 ? 1 : .86f) + (i % 2 ? .05f : 0)));
+        }
+        tri((V){-w, high - .1f, k * d}, (V){w, high - .1f, k * d}, (V){0, ridge, k * d}, shade(0x7a5f88, k > 0 ? .9f : .76f));
+        for (int i = 0; i < 6; i++) {
+            float z = fmaxf(-d + .2f, fminf(d - .2f, -d + 4 * i));
+            limb((V){k * w, high - .3f, z}, (V){0, ridge - .2f, z}, .17f, .17f, 4, i % 2 ? HONEYWOOD : shade(HONEYWOOD, .86f));
+            limb((V){k * 4.6f, high + 2.1f, z}, (V){0, high + 2.1f, z}, .12f, .12f, 4, shade(HONEYWOOD, .8f));
+        }
+        limb((V){k * 5, high + 2.1f, -d}, (V){k * 5, high + 2.1f, d}, .11f, .11f, 4, shade(HONEYWOOD, .74f));
+        // The machinery that holds the lid, and has done for a very long time
+        limb((V){k * 9.6f, 1.95f, 8.6f}, (V){k * 9.6f, high + .2f, 8.6f}, .16f, .16f, 7, PIPEGOLD);
+        limb((V){k * 9.6f, high + .2f, 8.6f}, (V){k * 1.9f, high + 3.6f, 6.6f}, .16f, .16f, 7, PIPEGOLD);
+        taper(k * 9.6f, 1.8f, 8.6f, .3f, .24f, .3f, 8, 0xb76a3d);
+    }
+    for (int k = 0; k < 2; k++)
+        for (int i = 0; i < 5; i++) {
+            float z = -8 + 4 * i, u = k ? z : -z;
+            if (i % 2)
+                window(wall + k, u, 2.4f, .62f, .8f, false, &dusk);
+            else { // Charts of every sky there has been
+                plate(wall + k, u, 2.3f, .06f, 1, 1.5f, 0xe8d8b4);
+                facing(wall + k, u, 2.38f, .08f, .92f, 1.34f, i == 2 ? 0x2c4468 : 0x39406e);
+                int first = nv;
+                for (int j = 0; j < 9; j++) {
+                    float x = u - .8f + 1.6f * speck(j + 11 * i + 40 * k), y = 2.5f + 1.1f * speck(j * 3 + 7 * i + k), r = .03f + .03f * speck(j);
+                    V m = upon(wall + k, x, y, .1f), n = upon(wall + k, x + r, y, .1f);
+                    quad((V){2 * m.x - n.x, y, 2 * m.z - n.z}, (V){m.x, y - r, m.z}, n, (V){m.x, y + r, m.z}, 0xffe6a0);
+                }
+                aglow(first);
+            }
+        }
+    window(wall + NORTH_WALL, 0, 2.2f, 1.1f, 1, false, &dusk);
+    for (int s = -1; s <= 1; s += 2) {
+        painting(wall + NORTH_WALL, 4 * s, 2.3f, .6f, 1.3f, s > 0 ? 3 : 0, HONEYWOOD);
+        banner(wall + NORTH_WALL, 8 * s, 4, .6f, 1.9f, 0x39597a, PIPEGOLD);
+    }
+    painting(wall + SOUTH_WALL, -4.4f, 2.3f, .5f, 1.2f, 2, HONEYWOOD);
     for (int k = 0; k < 3; k++)
         ringOf((V){0, .05f, 0}, 4.5f - 1.2f * k, .06f, 28, PIPEGOLD, PIPELIT);
     ringOf((V){0, .05f, 0}, .9f, .06f, 16, PIPEGOLD, PIPELIT);
@@ -585,7 +445,7 @@ void sunLoft(void) {
     box3(5.4f, 1.4f, -9.82f, .96f, 1.76f, .03f, 0x5f86a8);
     box3(5.4f, 1.4f, -9.78f, .96f, .5f, .02f, 0x2c4468);
     for (int i = 0; i < 5; i++)
-        box3(5.2f + .1f * i, 1.94f, -9.74f, .05f, .08f, .02f, fires[i]);
+        box3(5.2f + .1f * i, 1.94f, -9.74f, .05f, .08f, .02f, cityFires[i]);
     aglow(first);
     skyDoor(LOFT_DOWN, false);
 }
@@ -641,6 +501,20 @@ void loftScene(const Game *g) {
         }
     } else
         lampPool(SUN_LOFT, 0, -6, 3.6f, 130);
+    // The lid itself, up in the roof. Shut, or not.
+    int lid = nv;
+    V hub = {0, 7.9f, 5.6f};
+    for (int i = 0; i < 12; i++) {
+        float a = i * PI / 6, b = a + PI / 6;
+        V p = {hub.x + 1.5f * sinf(a), hub.y - .5f * cosf(a), hub.z + 1.4f * cosf(a)}, q = {hub.x + 1.5f * sinf(b), hub.y - .5f * cosf(b), hub.z + 1.4f * cosf(b)};
+        tri(hub, p, q, open ? i % 2 ? 0xfffbe6 : 0xfff2c8 : shade(0x6f5a72, i % 2 ? 1 : .82f));
+    }
+    if (open)
+        aglow(lid);
+    for (int i = 0; i < 12; i++) {
+        float a = i * PI / 6, b = a + PI / 6;
+        limb((V){hub.x + 1.5f * sinf(a), hub.y - .5f * cosf(a), hub.z + 1.4f * cosf(a)}, (V){hub.x + 1.5f * sinf(b), hub.y - .5f * cosf(b), hub.z + 1.4f * cosf(b)}, .11f, .11f, 5, i % 2 ? PIPEGOLD : PIPELIT);
+    }
     lampPool(SUN_LOFT, 5.4f, -8.4f, 2.6f, 100);
 }
 
@@ -662,7 +536,36 @@ void armoryRoom(void) {
     float w = places[ARMORY].width, d = places[ARMORY].depth;
     box3(0, -.4f, 0, w, .37f, d, LIDDARK);
     flagstones(w, d, 1.9f, 0x676a88, 221, 99, 99);
-    cavern(w, d, 8, 0x50526e, 0x2f3050, 231);
+    static const Lining barracks = {0x6a6c8c, 0x4c4a68, 0x8c8cac, 0xb98a50};
+    static const Glazing slit = {0x9a9aba, 0xb0b0cc, 0x5f7fb8, PALACEDARK, true};
+    float high = 5.4f;
+    barrelVault(w, d, high - .1f, 3, 6, 0x4a4a6a, 0x7c7c9c, false);
+    for (int k = 0; k < 4; k++) {
+        Face f = inside(k, w, d);
+        bool side = k < 2;
+        linedWall(&f, side ? d : w, high, side ? 6 : 5, k == SOUTH_WALL ? 1 << 2 : 0, &barracks);
+        for (int i = 0; i < (side ? 6 : 5); i++) {
+            float u = side ? -d + 2 * d * (i + .5f) / 6 : -12 + 6 * i;
+            if (!side && i == 2) {
+                if (k == NORTH_WALL)
+                    banner(&f, 0, 5, 1.3f, 3.2f, CURTAIN, PIPEGOLD), sunCrest(&f, 0, 3.7f, .14f, .6f, PIPEGOLD);
+                else
+                    doorway(&f, 0, 1.2f, 2.7f, 0x9a9aba, 0x4f5f94, 0xb98a50);
+            } else if (i % 2)
+                window(&f, u, 2.6f, .4f, 1.3f, true, &slit);
+            else { // Two crossed spears behind a shield. It's the law, in armories.
+                for (int s = -1; s <= 1; s += 2) {
+                    V a = upon(&f, u - .9f * s, 2.2f, .16f), b = upon(&f, u + .9f * s, 4.2f, .16f), e = upon(&f, u + 1.06f * s, 4.38f, .16f);
+                    limb(a, b, .035f, .035f, 4, HONEYWOOD);
+                    limb(b, e, .09f, .01f, 4, TINLIT);
+                }
+                limb(upon(&f, u, 3.2f, .1f), upon(&f, u, 3.2f, .24f), .56f, .48f, 10, (i + k) % 4 ? 0x4f7fb0 : CURTAIN);
+                limb(upon(&f, u, 3.2f, .24f), upon(&f, u, 3.2f, .32f), .16f, .08f, 7, PIPELIT);
+            }
+        }
+    }
+    for (int i = 0; i < 3; i++)
+        chandelier(0, 4.6f, -10 + 10 * i, .9f, 8.2f, 0x8a6a4a, 0xffd98a);
     for (int i = 0; i < armoryWallCount; i++) {
         const CryptWall *r = armoryWalls + i;
         box3(r->x, 0, r->z, r->wide, .4f, r->deep, PALACEDARK);
@@ -670,6 +573,16 @@ void armoryRoom(void) {
         box3(r->x, 2.8f, r->z, r->wide + .06f, .18f, r->deep + .06f, PIPEGOLD);
         bool tall = r->deep > r->wide;
         int n = (int)((tall ? r->deep : r->wide) / .5f);
+        for (int k = 0; k < n / 2 + 1; k++) { // Helmets along the top, all looking the same way
+            float half = (tall ? r->deep : r->wide) - .4f, u = n > 1 ? -half + 2 * half * k / (n / 2) : 0;
+            V m = {r->x + (tall ? 0 : u), 2.98f, r->z + (tall ? u : 0)};
+            taper(m.x, m.y, m.z, .2f, .24f, .22f, 7, k % 3 ? TIN : 0xb98a50);
+            taper(m.x, m.y + .22f, m.z, .24f, .06f, .18f, 7, k % 3 ? TINLIT : PIPELIT);
+            box3(m.x, m.y + .1f, m.z - .2f, .14f, .05f, .05f, LIDDARK);
+        }
+        for (int e = -1; e <= 1; e += 2) // Posts at the corners
+            for (int s = -1; s <= 1; s += 2)
+                box3(r->x + e * (r->wide - .1f), .4f, r->z + s * (r->deep - .04f), .1f, 2.4f, .1f, 0x8a5a3c);
         for (int k = 0; k < n; k++) // Shields, all the way along, both sides
             for (int s = -1; s <= 1; s += 2) {
                 float u = -((tall ? r->deep : r->wide)) + (2 * k + 1) * (tall ? r->deep : r->wide) / n;
@@ -775,11 +688,35 @@ void emptyArmor(const Enemy *e, V pos, float yaw, float t, bool sitting) {
     part(&q, (V){0, hip + .82f + breath, 0}, (V){0, hip + .92f + breath, 0}, .47f, .22f, 10, gold);
     part(&q, (V){0, hip + .52f, .36f}, (V){0, hip + .52f, .46f}, .17f, .15f, 9, gold);
     part(&q, (V){0, hip + .52f, .45f}, (V){0, hip + .52f, .48f}, .08f, .08f, 8, LIDDARK); // A sun with nothing in the middle
+    // Straps, engraving, a skirt of plates, and the cloak it was issued with.
+    for (int i = 0; i < 7; i++) {
+        float a = (i - 3) * .5f + (i > 3 ? .06f : 0);
+        part(&q, (V){.29f * sinf(a), hip + .1f, .27f * cosf(a)}, (V){.42f * sinf(a), hip - .26f + .1f * sit, .38f * cosf(a) + .2f * sit}, .13f, .1f, 4, i % 2 ? tin : dark);
+    }
+    part(&q, (V){0, hip + .16f, 0}, (V){0, hip + .24f, 0}, .31f, .3f, 9, gold);
+    for (int k = -1; k <= 1; k += 2)
+        for (int i = 0; i < 3; i++)
+            part(&q, (V){(.12f + .02f * i) * k, hip + .32f + .14f * i, .33f + .035f * i}, (V){(.27f + .03f * i) * k, hip + .4f + .14f * i, .26f + .03f * i}, .02f, .014f, 4, gold);
+    for (int i = 0; i < 5; i++) {
+        float x0 = -.46f + .184f * i, x1 = x0 + .184f, drift = .06f * sinf(t * 1.3f + i) + .16f * clamp(e->speed / 2, 0, 1), low = sitting || gone > .5f ? .3f : .16f + .05f * (i % 2);
+        V a = in(&q, x0, hip + .86f, -.24f - .05f * (i % 2)), b = in(&q, x1, hip + .86f, -.24f - .05f * ((i + 1) % 2)), c = in(&q, x1 * 1.35f, low, -.5f - drift - .1f * ((i + 1) % 2)), d = in(&q, x0 * 1.35f, low, -.5f - drift - .1f * (i % 2));
+        Color cloth = e->flash ? 0xffffff : i % 2 ? CURTAIN : CURTAINDARK;
+        quad(a, b, c, d, cloth);
+        V m = {d.x + .001f, d.y, d.z}, n = c;
+        limb(m, n, .03f, .03f, 3, gold);
+    }
     float neck = hip + 1.02f + breath, nod = (rest && !sitting ? .1f : 0) + .14f * gone;
     part(&q, (V){0, neck - .1f, 0}, (V){0, neck, .02f}, .13f, .17f, 8, LIDDARK);
     part(&q, (V){0, neck, .02f + nod}, (V){0, neck + .38f, nod}, .24f, .25f, 10, tin);
     part(&q, (V){0, neck + .38f, nod}, (V){0, neck + .54f, nod}, .25f, .1f, 10, dark);
     part(&q, (V){-.2f, neck + .22f, .2f + nod}, (V){.2f, neck + .22f, .2f + nod}, .05f, .05f, 5, LIDDARK);
+    for (int k = -1; k <= 1; k += 2) { // Hinges, and a long red plume
+        part(&q, (V){.24f * k, neck + .24f, nod}, (V){.3f * k, neck + .24f, nod}, .07f, .05f, 7, gold);
+    }
+    for (int i = 0; i < 6; i++) {
+        float u = i / 5.f, flow = .05f * sinf(t * 1.8f - i * .7f);
+        part(&q, (V){flow * u, neck + .6f + .3f * sinf(u * 2.6f), nod - .5f * u}, (V){flow * (u + .2f), neck + .6f + .3f * sinf((u + .2f) * 2.6f), nod - .5f * (u + .2f)}, .1f - .02f * i * .5f, .09f - .02f * i * .5f, 6, e->flash ? 0xffffff : i % 2 ? 0xd2503c : 0xb03a44);
+    }
     for (int i = 0; i < 5; i++) { // Its best hat
         float a = (i - 2) * .52f;
         part(&q, (V){.24f * sinf(a), neck + .38f, nod + .24f * cosf(a)}, (V){.28f * sinf(a), neck + .62f, nod + .28f * cosf(a)}, .06f, .02f, 5, gold);
