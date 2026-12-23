@@ -69,8 +69,10 @@ ROUTE=knock WIDTHS=480 ./build.sh benchmark
 ROUTE=knock ./build.sh capture
 # Owlhold, the three lamp maps, the great lamp and Dumpling's rounds.
 python3 tools/tour.py --route owlhold --out build/owlhold-tour oneLamp dumpling longHall longGold blueBlink fourPotatoes wolfSits
-# The 37-story route includes the five lines, stag, projector, a call to the March and the night road.
-python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySeven orrinMark
+# The March, a rope board, the slate, Sedge, the bell, the cup after dark and Dot's round.
+python3 tools/tour.py --route march --out build/march-tour marchFirst rowLast blinkSlate sedge greatBell bellCut cupGlow lampOne
+# The 38-story route includes the five lines, stag, projector, a call to the March, the night road and the bell.
+python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySeven allThirtyEight insideTheRim orrinMark
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU

@@ -2084,3 +2084,46 @@ No frame after the first reached 50 ms on the installed run. The staged run had 
 The display check passed from staging and after installation for 15 slips, 28 plates, 26 prints and four lamps. The installed game also opened copies of the owner's travelers from 0.74 and left the copies unchanged. All six original profile files matched the private backup before and after installation. The 0.74 game and a verified snapshot are kept under `.pre-075`. All earlier recovery pairs were unchanged. An older `crown-test` folder holding only two settings files was left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher with 44.7 GiB free.
 
 The title page has been checked on the handheld only by automated runs. Human checks remain for its readability, the lamp maps at arm's length, spelling a name with the D-pad, the hold to erase and meeting Dumpling with the physical controls.
+
+## 0.76 · The Bell in the Water
+
+[The Drowned March](TRAVELERS_GUIDE.md#the-bell-in-the-water), three rope boards, a blinked signal, Sedge, Osier's bell, a round with Dot and pups that grow. `march` starts with an empty slot and no weapon. It finishes Owlhold, makes a wrong pull and two wrong answers, visits all seven sights, reads the bell, tells Tansy, walks one round and reloads with 160 XP. `odyssey` now finishes all 38 stories with 2,046 XP.
+
+* All 245 desktop checks passed on the final build, including ASan and UBSan builds and every packaged route in a new rendered process. The 73 replays cover 558,191 frames.
+* Of the 72 command traces from 0.75, `odyssey` is longer. `owlhold`, `tern`, `tideletter`, `visitors` and `watch` differ by one to seven frames, mostly from two more quilt patches. The other 66 are byte-identical.
+* [The rope boards](../tests/march.c) have 650 reachable positions and the hint leads home from every one. 324 real histories of the chapter each have exactly one next step and leave nobody over water. Wrong pulls and wrong answers cost nothing.
+* [A finished 0.75 traveler](../tests/fixtures/odyssey-075.hex) set the first stair and grew from 1,280 to 1,296 bytes. Older travelers from 0.72 onward passed their own upgrades. Unknown March records protect the bank. [Eleven interrupted writes](../tests/failures.c) at each stage recovered the step before.
+* Building the March from inside Owlhold removed a 2.5 MB upload at the door. No frame in the March uploads terrain or passes 45,000 triangles.
+* Someone followed from inside Owlhold used to give no direction. The compass now points to the way out first. This had been wrong since 0.75.
+* Pictures found two faults the tests could not. The star on the slate covered a word in Story, and the rags on the yokes looked like bells. Both are fixed.
+* Visibility matched full geometry in 285 frames over 22 routes. ARMv7 QEMU passed all 77 checks with 449 PASS lines.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. [`march`](../benchmarks/desktop/0.76-march-480.csv.gz) had a 0.265 ms median and a 0.411 ms p99. The emulation suite was still using one core. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.75 median ms | 0.76 median ms | 0.75 p99 | 0.76 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.279 | 0.281 | 0.592 | 0.614 |
+| Village | 0.338 | 0.344 | 0.563 | 0.612 |
+| Notices | 0.226 | 0.228 | 0.532 | 0.523 |
+
+* The package is 19,851,764 bytes, SHA-256 `8a6ba22521da2e9f5f477e7368ec10ea2f0d134e0dd60341089c7f8858b605d0`, with 77 manifest entries. The ARM executable is `9fa1d410a01195860d26b5de84aaf32ece461232ab392c7acd6f53f0ddad2f92`.
+
+### Physical 0.76
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 99% and charging, 452,644 KiB available and 44.7 GiB free before transfer. `march` passed from staging and again from the installed package, on disposable profiles on the card. After the staged run only the slate's star and the rags on the yokes changed. The table shows the [installed run](../benchmarks/tekko/0.76-march-480.csv.gz).
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| All play | 16,444 | 18.21 | 36.23 | 36.98 | 51.78 | 44.28 |
+| The Drowned March | 2,882 | 18.14 | 19.07 | 36.16 | 39.19 | 53.25 |
+| Inside Owlhold | 1,162 | 18.14 | 18.96 | 27.22 | 33.26 | 54.58 |
+| Bellbough | 10,707 | 18.28 | 36.26 | 37.04 | 51.78 | 41.25 |
+| Menus | 1,903 | 18.18 | 36.24 | 36.96 | 41.33 | 46.60 |
+| Transitions | 157 | 18.21 | 36.34 | 43.13 | 47.22 | 46.10 |
+
+Two play frames after the first reached 50 ms, both in Bellbough while waiting on the display. The staged run had two there and one transition. The longest save was 32.0 ms. Peak RSS was 45,360 KiB and startup to first presentation 3.00 s.
+
+`notices` ran twice on each version in the order 0.76, 0.75, 0.75, 0.76. Play averaged **51.04 and 51.10 FPS** on 0.75, **50.98 and 51.08** on 0.76.
+
+The display check passed from staging and after installation for 15 slips, 28 plates, 27 prints and four lamps. Copies of the owner's travelers opened correctly in 0.76 on Linux and were left unchanged. All six original profile files on the handheld matched the private backup before and after installation. The 0.75 game and a verified snapshot are kept under `.pre-076`. All earlier recovery pairs and the older `crown-test` folder were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for the arrows under the boats, dots and bars at arm's length, following Dot in the dark, the sound of the bell and finding the way around the March unaided.

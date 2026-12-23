@@ -253,6 +253,15 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Brock is careful and dry. Dot is nine and exact. Neither has seen the other end of the road. The blue light stays unexplained until the traveler gets there.
 * `owlhold` is the controller route. It finishes the chapter from a first visit, meets Dumpling and reloads.
 
+## The Drowned March
+
+* Draw a new rope board in `tides` in [march.c](../src/game/march.c). A row gives the lift on each boat when that rope is hauled in. `tests/march.c` walks every position, so a board has to be solvable from anywhere a player can get to, and the starred hint has to be a shortest way. Keep decks at four heights.
+* Add a message to `blinkWords`. No two questions and no two answers may share their marks. Three blinks at most fit the slate. Always show a dot or a bar. Never rely on color, sound or speed alone.
+* Quays are rounded rectangles in `marchHouses` and `marchStreet` in [country.c](../src/game/country.c). Collision, the camera and the picture all read them, so move a house there and nowhere else. The water stops a traveler at the edge and never hurts anyone.
+* Objects have to match their words. The yokes on the slipway wall carry knotted rags because the text says there are no bells on them.
+* Sedge talks fast and means it. Pollard only worries about soup. Neither knows who gave the order.
+* `march` is the controller route. It starts at the wolf, finishes both chapters, takes one round with Dot and reloads.
+
 ## The title page
 
 Add a setting to the Settings page rather than the shelf. The safe answer always comes first and is selected when a question opens. An action that can lose a traveler has to be held. Any new line in the ledger goes at the end of `LEDGER_` in [profile.h](../src/game/profile.h). Decide what an older traveler should see there before adding it.

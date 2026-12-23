@@ -124,7 +124,54 @@ Tell Brock what you saw. The **knitted owl** makes your steps quieter from dusk 
 |---|---|
 | ![The pups at the den](shots/owlhold/fourPotatoes.jpg) | ![Dumpling sits by a lit post](shots/owlhold/wolfSits.jpg) |
 
-The road beyond Owlhold goes down to the Drowned March. It isn't open yet. For the way home, follow the west path back to the Common Tree.
+The pups grow. Look in again after a few sunrises.
+
+For the way home, follow the west path back to the Common Tree. The road beyond Owlhold goes down to [the Drowned March](#the-bell-in-the-water).
+
+## The Bell in the Water
+
+**The Drowned March is beyond Owlhold's east doors.** Finish [Leave a Light On](#leave-a-light-on) first. Wardens open those doors only for someone with the knitted owl. No weapon is needed. There is nothing to fight and you can't fall in.
+
+| A town on the water | Pollard minds the soup |
+|---|---|
+| ![Timbered houses, lamps and boats along a flooded street](shots/march/marchFirst.jpg) | ![An old cook with a white mustache and a tall hat](shots/march/pollard.jpg) |
+
+1. Press **A** at the east doors in the hall. You can also follow **The Bell in the Water** from the bell board with **Select → L2**.
+2. The first boats lie too low to walk across. Press **A** at the ropes.
+3. Follow the compass from the market to the blue light, then up the last street.
+
+**Set the boats.** Each rope moves two or more boats. The arrows under them show which way they'll go. Choose a rope with **Left / Right**, haul it in with **Up** and let it out with **Down**. Bring every deck to its gold mark. A boat that's home shows a tick. **X** starts again and **Y** puts a star on a good rope to pull next. **B** leaves, and a finished stair stays finished.
+
+| Two boats to go | Up and over |
+|---|---|
+| ![Three boats, two ropes and gold marks on the posts](shots/march/rowLast.png) | ![Planked decks climb to the next quay](shots/march/boatStair.jpg) |
+
+**Answer the blue light.** Somebody is blinking at you. A dot is short and a bar is long. Find the same marks on the left of the slate, then send the ones beside them. **A** is short, **X** is long and **Down** wipes your answer. **Y** shows the message again. There's no hurry. On Story, a star points to the row after two wrong answers.
+
+![Her blinks above, five messages and their answers on the slate below](shots/march/blinkSlate.png)
+
+<details>
+<summary>Who is blinking, what is ringing and the reward</summary>
+
+| Sedge | The bell |
+|---|---|
+| ![Sedge waves from her boat yard in a yellow hat](shots/march/sedge.jpg) | ![A huge green bell hangs by ropes with its rim in the water](shots/march/greatBell.jpg) |
+
+Sedge is Tansy's sister. Ask her everything. Set the boats in her street, then touch the bell. Look **underneath** it and **inside** it before you go back down to her.
+
+Take the news to Tansy at the Common Tree. The **little blue cup** hangs from your belt and lights the ground at your feet after dark. Brock, Dot, Joss, Jory, Bess and Orrin each have something to say about the bell.
+
+| The third blue cup | A page for the book of memories |
+|---|---|
+| ![A small lit cup on the traveler's belt at night](shots/march/cupGlow.jpg) | ![The bell under the water in Story so far](shots/march/bellCut.png) |
+
+</details>
+
+**Look around.** Nineteen cups hang on a rail. Eight yokes hang on the slipway wall. Eleven red steps go down to a ferry you may have heard about. All seven places in town go on your map.
+
+**Dot's rounds.** Once you have the knitted owl, ask **Dot** at Owlhold after dark. She waits outside the door, walks to three lamps and home again. She stops when you do. You can wander off at any time and try another night.
+
+![Dot at the first lamp](shots/march/lampOne.jpg)
 
 ## The Second Knock
 

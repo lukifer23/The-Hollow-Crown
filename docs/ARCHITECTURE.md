@@ -439,6 +439,8 @@ The 0.74 x86_64 build uses 860 bytes for a Save and 12,560 for a Game. Five work
 
 The 0.75 x86_64 build uses 916 bytes for a Save and 15,688 for a Game. The name, ledger, Owlhold and two new contacts raise the bound to 1,824 bytes and 216 pairs, with room for a further 284. A finished 0.74 traveler grows from 1,216 to 1,272 bytes with a name and an opening guess, and to 1,280 after the first road at Owlhold.
 
+The 0.76 x86_64 build uses 936 bytes for a Save and 16,000 for a Game. Three March records and two contacts raise the bound to 1,864 bytes and 221 pairs, with room for a further 279.
+
 The current 26 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
@@ -587,3 +589,17 @@ Area 32 is one room with a door on the Bellbough survey. All of its history is [
 [A lamp map](../src/game/hold.c) is a small graph. A lamp lights its own post and its neighbors. The solver tries every arrangement and the tests require exactly one answer for each map. Unfinished arrangements stay in memory. Finishing a road is what saves.
 
 [Dumpling](../src/game/wolf.c) isn't in the encounter list. She has no health, attack or saved state. Until the near road is lit she lies beside the path. Afterward she walks to a lit post, sits, and goes home. She stops for people and never pushes them. The knitted owl shortens the distance at which ordinary creatures notice a traveler from dusk to dawn. It doesn't affect guardians.
+
+## The Drowned March
+
+Area 33 is an outdoor landscape behind a door in Owlhold. Record `0x100001` holds [sixteen facts](../src/game/march.h), `0x100002` the seven places on its map and `0x100003` the sunrise when the pups were first seen. Boats, blinks and a walk with Dot stay in memory until they are finished. An unknown bit protects the bank. A fact without the one before it is refused.
+
+The land behind a pair of arches loads as a traveler approaches them. This one has no arches. While a traveler with the knitted owl is inside Owlhold, `warmDoors` in [scenery.c](../src/render/scenery.c) builds whichever neighbor is missing, a slice of at most 128 KiB a frame. Both doors then open on finished country and nothing is uploaded while walking in the March. `tests/graphics.py` checks that on every frame of the route.
+
+[A rope board](../src/game/march.c) has at most five boats at four heights, so every position fits in ten bits and the hint is a breadth-first search over 1,024 states. The three stairs are the only way over three gaps in the quay, and a gap is solid until its stair is set.
+
+[The town](../src/render/drowned.c) is one static mesh of 37,460 triangles. The sea, the boats, the bell and the blue light are drawn live. The sea takes small squares near the camera and wide flat ones beyond. Fog closes in before the edge.
+
+[Dot's round](../src/game/patrol.c) moves the same resident who stands in the hall. She walks four legs, waits for a traveler who falls behind and steps around one who stands in the way. Only finishing is saved. The pups' size comes from the days since `0x100003` and tops out at ten. A traveler who lit the road in 0.75 starts counting on the first visit.
+
+Print plates now sit in a sheet of nine by three.
