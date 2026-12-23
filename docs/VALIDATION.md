@@ -2223,7 +2223,7 @@ These were automated runs. Human checks remain for reading the water doors, a ra
 
 Every fight changed a little and two things are new. [Frost](TRAVELERS_GUIDE.md#say-please-to-the-water) is the first taught school of magic and [Briar Edge](TRAVELERS_GUIDE.md#briar-edge) the second signed danger zone. `briar` learns the spell, crosses both rows of ice and clears the wood for 241 XP and 159 coins.
 
-* The game suite printed 506 PASS lines on the plain build, 506 under ASan and UBSan, and 506 on ARMv7 under QEMU. The parts now run side by side. The picture suite printed 88. Asset, conversation, sound, pose and storage-failure checks passed as well.
+* The game suite printed 506 PASS lines on the plain build and 506 under ASan and UBSan. On ARMv7 under QEMU every route, all eight groups of unit checks, save migration and the sound check passed. The parts now run side by side. The picture suite printed 88. Asset, conversation, sound, pose and storage-failure checks passed as well.
 * Every packaged route was replayed in a new process. The 79 replays cover 715,386 frames.
 * Of the 78 command traces also in 0.78, 69 are byte-identical. `crossing`, `keeper`, `kestrel`, `lowcrypt`, `odyssey`, `riverjobs`, `spar`, `wardens` and `wolfpack` were recorded again because their fights now take turns.
 * [A finished 0.78 traveler](../tests/fixtures/odyssey-078.hex) learned Frost and grew from 1,368 to 1,376 bytes, with every page, job and coin intact. Unknown records protect the bank. [Interrupted writes](../tests/failures.c) at the tub, on the ice and in the wood recovered the step before.
