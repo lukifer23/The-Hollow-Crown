@@ -194,8 +194,15 @@ static bool wayOpen(const Save *p, int i) {
         return false;
     }
 }
+// Nothing on the notice board can be somewhere that isn't on the map.
+static bool sideWaits(const Save *p, int i) {
+    for (int k = 0; k < SIDE_NOTICES; k++)
+        if (k != SIDE_BELLS && sideArea(p, k) == farStops[i].area && sideOpen(p, k))
+            return true;
+    return false;
+}
 int farState(const Save *p, int i) {
-    return beenTo(p, i) ? PLACE_BEEN : wayOpen(p, i) ? PLACE_NEW : PLACE_HIDDEN;
+    return beenTo(p, i) ? PLACE_BEEN : wayOpen(p, i) || sideWaits(p, i) ? PLACE_NEW : PLACE_HIDDEN;
 }
 // Rooms count as the place they're in.
 int farStopOf(int area) {
@@ -242,6 +249,7 @@ void openFarMap(Game *g) {
     g->far.from = g->page;
     g->far.row = g->row;
     g->far.look = 0;
+    g->far.ring = false;
     g->far.at = farStopOf(g->p.area);
     int to = areaPin(g);
     if (to >= 0)
@@ -285,20 +293,29 @@ void farMapInput(Game *g, unsigned h) {
         g->sound = RUSTLE;
         return;
     }
-    if ((h & X) && farState(&g->p, g->far.at) == PLACE_BEEN) {
+    if ((h & X) && !g->far.ring && farState(&g->p, g->far.at) == PLACE_BEEN) {
         lookCloser(g, farStops[g->far.at].area);
         return;
     }
     if (!(h & A))
         return;
     if (g->far.at == farStopOf(g->p.area)) {
-        note(g, "You're already here");
+        if (g->far.ring || g->p.area != farStops[g->far.at].area) {
+            note(g, "You're already here");
+            return;
+        }
+        followSpot(g, bellSite(g->far.at));
+        g->page = PLAY;
+        g->sound = CHIME;
+        note(g, "The needle points at the waybell");
         return;
     }
+    if (g->far.ring && rideBell(g, g->far.at))
+        return;
     followArea(g, farStops[g->far.at].area);
     g->page = PLAY;
     g->sound = CHIME;
-    note(g, "The needle knows the way");
+    note(g, g->far.ring ? "Walk there once. Then the bells will know it." : "The needle knows the way");
 }
 
 static const SideNotice sides[SIDE_NOTICES] = {
@@ -333,7 +350,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_NEWCOMERS] = {"Three new neighbors", "HELLO. There are three of us and we're new. One bakes, one's lost, and one has a very big horn. Come and say hello?   - J, H and P",
                         "Meet Juniper, Hollis and Perrin in Brindlewick."},
     [SIDE_CLUB] = {"Members wanted", "THE MUDDY KNEES CLUB. We grow things, knock on rocks and follow feet. No clean trousers. We have one member so far.   - B",
-                   "Find the wheelbarrow east of the south road."}};
+                   "Find the wheelbarrow east of the south road."},
+    [SIDE_BELLS] = {"Who's humming?", "There's a bell by the market and it HUMS. I rang it and I was in Windmere. I had to walk home. I'd only got one shoe on.   - Pip",
+                    "Ring the waybell near the notice board."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -363,6 +382,8 @@ bool sideDone(const Save *p, int k) {
         return p->table & BEAT_WINTER;
     case SIDE_LIGHTS:
         return p->again & SAT_DOWN;
+    case SIDE_BELLS:
+        return p->bells;
     case SIDE_CLUB:
         return fullMember(p);
     case SIDE_NEWCOMERS:
@@ -404,6 +425,8 @@ bool sideOpen(const Save *p, int k) {
         return p->table & DAWN_CAME;
     case SIDE_LIGHTS:
         return p->again;
+    case SIDE_BELLS:
+        return farFound(p) > 1;
     case SIDE_CLUB:
     case SIDE_NEWCOMERS:
         return completed(p, Q_BELL);
@@ -417,7 +440,7 @@ bool sideOpen(const Save *p, int k) {
 }
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
-                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD};
+                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))
@@ -432,6 +455,26 @@ int sideArea(const Save *p, int k) {
     if (k == SIDE_LIGHTS)
         return nextLight(p) < 0 ? FIELD : sites[DAWN_LIGHT + nextLight(p)].area;
     return areas[k];
+}
+// Where to stand, for the ones that begin at a thing or a person.
+int sideSite(const Save *p, int k) {
+    switch (k) {
+    case SIDE_INN:
+        return SALE_BOARD;
+    case SIDE_COTTAGE:
+        return COTTAGE; // The plans are just inside
+    case SIDE_NEWCOMERS:
+        for (int i = 0; i < NEWCOMERS; i++)
+            if (!metNew(p, i))
+                return JUNIPER + i;
+        return -1;
+    case SIDE_CLUB:
+        return BURDOCK;
+    case SIDE_BELLS:
+        return WAYBELL + MAP_VALE;
+    default:
+        return -1;
+    }
 }
 int sidesOpen(const Save *p) {
     int n = 0;

@@ -3030,6 +3030,63 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.991 · Quick Ways Round
+
+The owner asked for four things: stop the flashing round the porch, travel quickly between places already found, make the rooms worth looking at, and be certain that nothing to do can go missing from the lists and maps. Nothing was removed.
+
+![A waybell on its post in Brindlewick](shots/bells/waybell.jpg)
+![Ring for where?](shots/bells/ring.png)
+![Six rooms](shots/bells/rooms.jpg)
+![The Side page in the quest list](shots/bells/side.png)
+
+* **Twenty-seven waybells**, one for each place on the world map. Find a place once, then ring any bell to go there. The traveler has to be standing at a bell.
+* **A Side page** in the quest list with every side adventure, open and finished. Each open one has a place on the map and a needle to it.
+* **Six furnished rooms** in Brindlewick, with wallpaper, coats, plants, moving things and one more thing to do in each: mix a bag, taste the stew, visit the paper village, wave the feather, try on a hat and sit down for tea.
+* **No more flashing.** The porch and the wheelbarrow had surfaces lying in exactly the same place. So did other things nobody had reported.
+* **Less work for each corner drawn**, everywhere in the game.
+
+There's one new record. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* Looking for flashing across the whole game found it well beyond the porch. The depth buffer now has 24 bits as well.
+* Pools of lamplight hid each other where they crossed. You could see the edge of one on Tor's floor. They add up properly now.
+* The first bell in Brindlewick stood on three work stops, so **A** rang it when somebody wanted to deliver a parcel. It was moved.
+* The way in to the Low Crypt was blocked for somebody arriving by bell.
+* A side adventure could be on the notice board with nowhere to go on the map. The new check found it.
+
+### Checks
+
+* All 172 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 91 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **Every bell to every other bell**, 702 journeys, each ending on open ground with a way to walk on. A place that hasn't been found refuses.
+* **Nothing goes missing.** For every side adventure the check looks at the notice board, the Side page, the needle and the map, and fails with the name of whatever can't be found. It's part of the ordinary tests from now on.
+* **`flicker`** looks for surfaces sharing a plane in the village, the cottage, the club, the landmarks and every room. It's part of the ordinary tests too, and 0.999 runs it over everything again.
+* The six rooms were flooded from the door in three states, so nothing in them can trap anybody or block a thing to do.
+* The recorded routes have the same input as in 0.99, except `listener`, `sail` and `odyssey`, which pass one more row on a longer list.
+* All picture checks passed. All 40 visibility routes matched full geometry. Two picture limits moved. The six rooms may now draw 20,000 triangles instead of the 14,000 set while they were bare; the fullest draws 17,700. The goose's shadow is measured two pixels higher up the wall.
+
+No child has tried this release yet.
+
+The package is 27,830,534 bytes, SHA-256 `5461ccba5618e1d910cfafaff9ac15e2ce1601bddfa7d95f1e071378ab3cf081`. The ARM executable is `f91bb28a4e4b8452c3fd49c8e4c795e1deb67773ad79adfb40f16e350c8c5467`.
+
+### Physical 0.991
+
+On the original Tekko, from staging, with temporary profiles. 480×360 world, 640×480 interface. Times are in milliseconds, for frames in play.
+
+| Route | Frames | Median | p95 | p99 | Worst | FPS | Over 50 ms | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Around a finished cottage](../benchmarks/tekko/0.991-yard-480.csv.gz) | 1,075 | 18.18 | 36.33 | 37.06 | 37.31 | 44.80 | 0 | 47,536 KiB |
+| [Turning round east of the green](../benchmarks/tekko/0.991-spin-480.csv.gz) | 787 | 18.18 | 36.30 | 36.89 | 37.30 | 45.29 | 0 | 47,616 KiB |
+| [Ring in Brindlewick, arrive in Blackroot, look round](../benchmarks/tekko/0.991-ring-480.csv.gz) | 573 | 18.16 | 36.30 | 36.47 | 45.28 | 46.90 | 0 | 47,672 KiB |
+| [The sweet shop, turning round](../benchmarks/tekko/0.991-shop-480.csv.gz) | 564 | 18.14 | 18.34 | 18.99 | 19.12 | 55.13 | 0 | 47,576 KiB |
+| [The cat hotel, turning round](../benchmarks/tekko/0.991-hotel-480.csv.gz) | 564 | 18.14 | 18.29 | 19.00 | 19.19 | 55.13 | 0 | 47,752 KiB |
+
+The first route is the same input as in [0.99](#physical-099), where it ran at 42.77 FPS. The second is the busiest view in the village. [0.99 on the same day](../benchmarks/tekko/0.991-spin-before-480.csv.gz) managed 43.56 there. With the graphics chip timed on its own, the middle frame went from 22.4 to 21.1 ms. Brindlewick still can't hold 55. In the ring route, the 64 frames beside the bell averaged 36.4 FPS and Blackroot 48.7.
+
+The longest save took 1.14 ms and the display proof passed.
+
+0.991 was then installed. The unit was idle and its saves were backed up first. All 95 packaged files matched, every save was identical afterwards, and 0.99 is kept under `.pre-0991`.
+
 ## 0.99 · Muddy Knees
 
 The owner asked for gardening, hunting and prospecting to be real skills. Burdock has started a club that teaches all three, a minute's walk from where the game begins. Nothing was removed.

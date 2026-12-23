@@ -443,6 +443,8 @@ static void (*const checks[])(void) = {
     hillsideChecks,
     housemateChecks,
     tradesChecks,
+    waybellChecks,
+    asideChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {

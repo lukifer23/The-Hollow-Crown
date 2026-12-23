@@ -466,7 +466,7 @@ void scene(Game *g) {
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
-        if ((i >= GILT_KID && i <= HIGH_CALL) || i >= JUNIPER)
+        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || i >= WAYBELL)
             continue;
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
@@ -563,6 +563,8 @@ void scene(Game *g) {
             float d = dist(x - eye.x, z - eye.z);
             if (d > 33 || d < .43f || (d < 7 && showPlayer && inTheWay(g, i, y)))
                 continue;
+            if (!portrait && d > 5 && behindHouse(a, (V){x, y, z}, 1, 2.5f))
+                continue;
             float facing =
                 portrait && g->dialog == i ? yaw + PI + .18f : g->folk[actorIndex(i)].facing;
             if (g->page == TALK && g->stories.mode == SALT_TEA && (i == BESS || i == KIT))
@@ -658,6 +660,8 @@ void scene(Game *g) {
         newcomersScene(g);
     if (g->page >= PLAY && outside(a))
         clubScene(g);
+    if (g->page >= PLAY)
+        waybell(g);
     if (g->page >= PLAY)
         dawnLights(g);
     if (g->page >= PLAY && g->fight.glow)

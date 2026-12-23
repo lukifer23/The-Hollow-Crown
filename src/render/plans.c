@@ -633,12 +633,14 @@ void underMap(Game *g) {
         break;
     case SWEET_SHOP:
         rect(mx(-3), my(2.3f), mx(3) - mx(-3), my(1.5f) - my(2.3f), 0xd98aa0, 255);
+        source(HOMELY + 0, I_PACK, CREAM);
         source(DILLY, I_HEART, GOLD);
         source(TOFFEE_PULL, I_HAMMER, shopShare(p) >= 2 ? TEAL : CREAM);
         line = shopShare(p) ? "Your jar is by the till. It fills up while you're out." : "Ask Dilly what's in the jars. She'll sell you a share in the shop, too.";
         break;
     case TALLA_KITCHEN:
         rect(mx(-3.1f), my(4.7f), mx(3.1f) - mx(-3.1f), my(3.7f) - my(4.7f), 0xb98b58, 255);
+        source(HOMELY + 1, I_PACK, CREAM);
         source(PIPS_NOTE, I_BOOK, CREAM);
         for (int i = 0; i < LEVERS; i++)
             source(EGG_LEVER + i, I_HAMMER, p->homes & TOAST_DONE ? TEAL : GOLD);
@@ -646,6 +648,7 @@ void underMap(Game *g) {
         break;
     case TOR_ROOM:
         rect(mx(-.7f), my(4.8f), mx(1.5f) - mx(-.7f), my(1.9f) - my(4.8f), 0x8fb8c8, 255);
+        source(HOMELY + 2, I_PACK, CREAM);
         source(TOR_SITE, I_PEOPLE, GOLD);
         source(TOR_WINDOW, I_LEAF, CREAM);
         for (int i = 0; i < SHADES; i++)
@@ -653,6 +656,7 @@ void underMap(Game *g) {
         line = "Tor is in bed, and very busy. The paper animals are along the east wall.";
         break;
     case CAT_HOTEL:
+        source(HOMELY + 3, I_PACK, CREAM);
         source(TIBB, I_PEOPLE, GOLD);
         source(GUEST_BOOK, I_BOOK, CREAM);
         rect(mx(-6.6f), my(3.2f), mx(-5.4f) - mx(-6.6f), my(-2) - my(3.2f), 0xb98b58, 255);
@@ -662,6 +666,7 @@ void underMap(Game *g) {
         break;
     case LOST_PROPERTY:
         rect(mx(-3.4f), my(.6f), mx(3.4f) - mx(-3.4f), my(-.4f) - my(.6f), 0xb98b58, 255);
+        source(HOMELY + 4, I_PACK, CREAM);
         source(MABEL, I_PEOPLE, GOLD);
         source(LOST_SHELF, I_PACK, CREAM);
         for (int i = 0; i < LOST_THINGS; i++)
@@ -672,6 +677,7 @@ void underMap(Game *g) {
                                                               : "Pick something off the table. Who it belongs to is written on it, more or less.";
         break;
     case CLOCK_ROOM:
+        source(HOMELY + 5, I_PACK, CREAM);
         source(COBB, I_PEOPLE, GOLD);
         for (int i = 0; i < CLOCKS; i++)
             source(CLOCK_DIAL + i, I_BELL, p->homes & CLOCKS_DONE ? TEAL : GOLD);

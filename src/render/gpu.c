@@ -71,18 +71,32 @@ static void texture(GLuint *id, int w, int h, int fmt, const void *data) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, fmt == GL_RGB ? GL_REPEAT : GL_CLAMP_TO_EDGE);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
+enum { DEPTH24 = 0x81A6 };
+static int depthBits;
 static void resize(int w) {
     int h = w * 3 / 4;
     texture(&view, w, h, GL_RGBA, NULL);
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
     FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, view, 0);
     BindRenderbuffer(GL_RENDERBUFFER, depth);
-    RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, w, h);
-    FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depth);
-    if (CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE || GetError()) {
-        fprintf(stderr, "Unsupported RGBA + depth16 at %d\n", w);
-        exit(2);
+    // Sixteen bits can't tell a door from its frame 25 m away, and the two
+    // flicker as you walk. Take 24 wherever the driver offers them.
+    const char *offers = (const char *)GetString(GL_EXTENSIONS);
+    static bool coarse;
+    bool fine = !coarse && offers && strstr(offers, "GL_OES_depth24");
+    for (;; fine = false) {
+        RenderbufferStorage(GL_RENDERBUFFER, fine ? DEPTH24 : GL_DEPTH_COMPONENT16, w, h);
+        FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depth);
+        if (CheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE && !GetError())
+            break;
+        if (!fine) {
+            fprintf(stderr, "Unsupported RGBA + depth16 at %d\n", w);
+            exit(2);
+        }
+        coarse = true;
     }
+    if (depthBits != (fine ? 24 : 16))
+        fprintf(stderr, "Depth %d bits\n", depthBits = fine ? 24 : 16);
     width = w;
 }
 // The A23 defers substantial static-scene work to the first submission.
@@ -158,27 +172,27 @@ bool renderer(const Game *start) {
     // Every vertex in view pays for its whole program on this GPU, whether or
     // not a fragment reads the result. Each surface computes only its own
     // outputs. They share one projection, so depths agree between passes.
+    // This GPU is limited by corners, not by pixels, so whatever is the same for
+    // every corner of a frame is worked out once in aim() and hazeOver().
 #define PLACE                                                                                      \
-    "attribute vec3 pos;attribute vec4 color;uniform vec4 cam,rot,fog,lens,lightScale;"            \
-    "vec3 place(){vec3 p=pos-cam.xyz;float d=dot(p.xz,rot.xy);float z=d*rot.w-p.y*rot.z;"          \
-    "float x=dot(p.xz,vec2(rot.y,-rot.x));"                                                        \
-    "gl_Position=vec4(x*1.36,(p.y*rot.w+d*rot.z)*1.8133,z*lens.z-lens.w,z);"                       \
-    "gl_Position.xy*=lens.y;gl_Position.x+=lens.x*z;"                                              \
-    "return vec3(x,d,smoothstep(fog.w*.25,fog.w,z));}"                                             \
-    "vec3 lit(){return color.rgb*mix(vec3(1.),lightScale.rgb,step(.996,color.a));}"
+    "attribute vec3 pos;attribute vec4 color;uniform vec4 fog,lightScale,gain,mx,my,mz,mt;"        \
+    "float place(){gl_Position=mx*pos.x+my*pos.y+mz*pos.z+mt;"                                     \
+    "float t=clamp(gl_Position.w*fog.w-.333333,0.,1.);return t*t*(3.-2.*t);}"                      \
+    "vec3 lit(){return color.rgb+color.rgb*gain.rgb*step(.996,color.a);}"
     // Plain colour has nothing left to look up, so it takes its haze here.
-    worldP = program(PLACE "varying lowp vec4 tint;void main(){vec3 v=place();"
-                           "tint=vec4(mix(lit(),fog.rgb,v.z),color.a);}",
+    worldP = program(PLACE "varying lowp vec4 tint;void main(){float v=place();"
+                           "tint=vec4(mix(lit(),fog.rgb,v),color.a);}",
                      "precision mediump float;varying lowp vec4 tint;"
                      "void main(){gl_FragColor=tint;}");
     // Only a handful of partially obstructing crowns use screen-door
     // coverage. Solid fragments still write depth. No alpha sorting or
     // sampling from the scene, and the ordinary world shader stays opaque.
     leavesP = program(
-        PLACE "varying lowp vec4 tint;uniform vec4 opening;varying mediump vec2 cover;"
-              "void main(){vec3 v=place();tint=vec4(mix(lit(),fog.rgb,v.z),1.);"
-              "cover=vec2((v.y-opening.x-.78*clamp(pos.y-opening.z,0.,2.6))*opening.y,"
-              "v.x-opening.w*v.y);}",
+        PLACE "varying lowp vec4 tint;uniform vec4 opening,cam,rot;varying mediump vec2 cover;"
+              "void main(){float v=place();tint=vec4(mix(lit(),fog.rgb,v),1.);"
+              "vec2 p=pos.xz-cam.xz;float d=dot(p,rot.xy);"
+              "cover=vec2((d-opening.x-.78*clamp(pos.y-opening.z,0.,2.6))*opening.y,"
+              "dot(p,vec2(rot.y,-rot.x))-opening.w*d);}",
         "precision mediump float;varying lowp vec4 tint;varying mediump vec2 cover;"
         "float pair(vec2 p){vec2 b=mod(floor(p),2.);return abs(b.x-b.y)*2.+b.y;}"
         "void main(){vec2 f=gl_FragCoord.xy;"
@@ -186,8 +200,8 @@ bool renderer(const Game *start) {
         "if(visible*16.<pair(f)*4.+pair(f*.5)+.5)discard;"
         "gl_FragColor=tint;}");
     const char *earth =
-        PLACE "varying lowp vec4 tint,haze;varying mediump vec2 uv;void main(){vec3 v=place();"
-              "uv=(pos.xz+vec2(64.,40.))/128.;haze=vec4(fog.rgb,v.z);tint=vec4(lit(),color.a);}";
+        PLACE "varying lowp vec4 tint,haze;varying mediump vec2 uv;void main(){float v=place();"
+              "uv=(pos.xz+vec2(64.,40.))/128.;haze=vec4(fog.rgb,v);tint=vec4(lit(),color.a);}";
     soilP = program(earth,
                     "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
                     "uniform sampler2D tex;void main(){lowp vec3 c=texture2D(tex,uv).rgb*tint.rgb;"
@@ -207,8 +221,8 @@ bool renderer(const Game *start) {
     // Surface patches share the regular depth test and write opaque pixels.
     facesP = program(
         PLACE "attribute vec2 pattern;varying mediump vec2 printed;varying lowp vec3 light,skin;"
-              "varying lowp vec4 haze;void main(){vec3 v=place();printed=pattern;skin=color.rgb;"
-              "light=lightScale.rgb*color.a*1.25;haze=vec4(fog.rgb,v.z);}",
+              "varying lowp vec4 haze;void main(){float v=place();printed=pattern;skin=color.rgb;"
+              "light=lightScale.rgb*color.a*1.25;haze=vec4(fog.rgb,v);}",
         "precision mediump float;varying lowp vec3 light,skin;"
         "varying lowp vec4 haze;varying mediump vec2 printed;"
         "uniform sampler2D tex;void main(){lowp vec4 t=texture2D(tex,printed);"
@@ -475,6 +489,28 @@ void logo(void) {
         sprite(64 + i * 2, 39 + i * 3, 512, 100, 0, 312 / 512.f, 1, 100 / 512.f,
                i ? 0x142337 : 0xffe9af, 255);
 }
+// The whole camera in four columns: turn, tilt, lens and near plane.
+static void aim(GLuint id, V from, float s, float c, float sp, float cp, float shift, float scale, float far, float near) {
+    // Each row says how much of x, y and z goes into one clip coordinate.
+    const float depth[3] = {s * cp, -sp, c * cp}, side[3] = {c, 0, -s}, up[3] = {s * sp, cp, c * sp};
+    static const char *const names[] = {"mx", "my", "mz"};
+    float shiftX = 0, shiftY = 0, shiftW = 0;
+    const float at[3] = {from.x, from.y, from.z};
+    for (int k = 0; k < 3; k++) {
+        float x = 1.36f * scale * side[k] + shift * depth[k], y = 1.8133f * scale * up[k];
+        Uniform4f(GetUniformLocation(id, names[k]), x, y, depth[k] * far, depth[k]);
+        shiftX -= x * at[k];
+        shiftY -= y * at[k];
+        shiftW -= depth[k] * at[k];
+    }
+    Uniform4f(GetUniformLocation(id, "mt"), shiftX, shiftY, shiftW * far - near, shiftW);
+    Uniform4f(GetUniformLocation(id, "cam"), from.x, from.y, from.z, day);
+    Uniform4f(GetUniformLocation(id, "rot"), s, c, sp, cp);
+}
+// Haze begins a quarter of the way to where it's solid.
+static void hazeOver(GLuint id, float r, float g, float b, float solid) {
+    Uniform4f(GetUniformLocation(id, "fog"), r, g, b, 1.f / (.75f * solid));
+}
 void cameraUniforms(GLuint id, int a) {
     UseProgram(id);
 
@@ -483,15 +519,13 @@ void cameraUniforms(GLuint id, int a) {
     // the near plane from 28 cm to 1.4 m for the 207 m view on D16.
     bool skyView = a == KITE_SEA && lensShift == 0;
     bool valley = a == FIELD && lensShift == 0;
-    Uniform4f(GetUniformLocation(id, "lens"), lensShift, lensScale,
-              skyView  ? 1.0135f
-              : valley ? 1.0018f
-                       : 1.007f,
-              skyView  ? 2.8f
-              : valley ? .5605f
-                       : .56f);
-    Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
-    Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
+    aim(id, eye, s, c, sinf(pitch), cosf(pitch), lensShift, lensScale,
+        skyView  ? 1.0135f
+        : valley ? 1.0018f
+                 : 1.007f,
+        skyView  ? 2.8f
+        : valley ? .5605f
+                 : .56f);
     float f = .32f + .68f * day;
     bool room = !outside(a) && !openAir(a);
     float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
@@ -506,13 +540,14 @@ void cameraUniforms(GLuint id, int a) {
         b += .08f * cool;
     }
     Uniform4f(GetUniformLocation(id, "lightScale"), r, g, b, 1);
+    Uniform4f(GetUniformLocation(id, "gain"), r - 1, g - 1, b - 1, 0);
     if (a == KITE_SEA) {
-        Uniform4f(GetUniformLocation(id, "fog"), .745f * f, .863f * f, .941f * f, 178);
+        hazeOver(id, .745f * f, .863f * f, .941f * f, 178);
         return;
     }
     if (valley) {
         float veil = clamp(weather.mist + .93f * weather.rain, 0, 1);
-        Uniform4f(GetUniformLocation(id, "fog"),
+        hazeOver(id,
                   .133f + .509f * day + .184f * amber + .077f * veil - .112f * storm,
                   .194f + .58f * day - .134f * amber - .113f * storm,
                   .337f + .466f * day - .196f * amber - .048f * storm,
@@ -520,163 +555,163 @@ void cameraUniforms(GLuint id, int a) {
         return;
     }
     if (a == BELLBOUGH) {
-        Uniform4f(GetUniformLocation(id, "fog"), .208f * f, .385f * f, .494f * f, 73);
+        hazeOver(id, .208f * f, .385f * f, .494f * f, 73);
         return;
     }
     if (a == MARCH) {
-        Uniform4f(GetUniformLocation(id, "fog"), .561f * f, .737f * f, .757f * f, 74);
+        hazeOver(id, .561f * f, .737f * f, .757f * f, 74);
         return;
     }
     if (a == BLACKROOT) {
-        Uniform4f(GetUniformLocation(id, "fog"), .242f * f, .476f * f, .584f * f, 79);
+        hazeOver(id, .242f * f, .476f * f, .584f * f, 79);
         return;
     }
     if (a == SPINE) {
-        Uniform4f(GetUniformLocation(id, "fog"), .706f * f, .827f * f, .973f * f, 89);
+        hazeOver(id, .706f * f, .827f * f, .973f * f, 89);
         return;
     }
     if (a == UNDERFAIR) {
-        Uniform4f(GetUniformLocation(id, "fog"), .108f, .234f, .308f, 59);
+        hazeOver(id, .108f, .234f, .308f, 59);
         return;
     }
     if (a == OWLHOLD) {
-        Uniform4f(GetUniformLocation(id, "fog"), .216f, .149f, .2f, 58);
+        hazeOver(id, .216f, .149f, .2f, 58);
         return;
     }
     if (a == THORNWILD) {
-        Uniform4f(GetUniformLocation(id, "fog"), .21f * f, .24f * f, .36f * f, 58);
+        hazeOver(id, .21f * f, .24f * f, .36f * f, 58);
         return;
     }
     if (a == THORN_COURT) {
-        Uniform4f(GetUniformLocation(id, "fog"), .27f, .17f, .27f, 62);
+        hazeOver(id, .27f, .17f, .27f, 62);
         return;
     }
     if (a == BRIAR) {
-        Uniform4f(GetUniformLocation(id, "fog"), .19f * f, .27f * f, .33f * f, 52);
+        hazeOver(id, .19f * f, .27f * f, .33f * f, 52);
         return;
     }
     if (a == ROADHOUSE) {
-        Uniform4f(GetUniformLocation(id, "fog"), .24f, .16f, .15f, 58);
+        hazeOver(id, .24f, .16f, .15f, 58);
         return;
     }
     if (a == EMBERFALL) {
-        Uniform4f(GetUniformLocation(id, "fog"), .29f, .18f, .19f, 66);
+        hazeOver(id, .29f, .18f, .19f, 66);
         return;
     }
     if (a == LISTENING_MINE) {
-        Uniform4f(GetUniformLocation(id, "fog"), .15f, .13f, .22f, 58);
+        hazeOver(id, .15f, .13f, .22f, 58);
         return;
     }
     if (a == UNDERDEEP) {
-        Uniform4f(GetUniformLocation(id, "fog"), .13f, .16f, .3f, 62);
+        hazeOver(id, .13f, .16f, .3f, 62);
         return;
     }
     if (a == PILLOW) {
-        Uniform4f(GetUniformLocation(id, "fog"), .2f, .15f, .27f, 58);
+        hazeOver(id, .2f, .15f, .27f, 58);
         return;
     }
     if (a == UNLIT_ROOMS) {
-        Uniform4f(GetUniformLocation(id, "fog"), .07f, .06f, .14f, 44);
+        hazeOver(id, .07f, .06f, .14f, 44);
         return;
     }
     if (a == GLASS_COAST) {
-        Uniform4f(GetUniformLocation(id, "fog"), .72f * f, .87f * f, .92f * f, 118);
+        hazeOver(id, .72f * f, .87f * f, .92f * f, 118);
         return;
     }
     if (a == KINGS_REST) {
         if (day > .5f) // The lid is off
-            Uniform4f(GetUniformLocation(id, "fog"), .78f * f, .8f * f, .92f * f, 120);
+            hazeOver(id, .78f * f, .8f * f, .92f * f, 120);
         else
-            Uniform4f(GetUniformLocation(id, "fog"), .3f, .27f, .43f, 92);
+            hazeOver(id, .3f, .27f, .43f, 92);
         return;
     }
     if (a == LONG_HALL) {
-        Uniform4f(GetUniformLocation(id, "fog"), .17f, .15f, .27f, 56);
+        hazeOver(id, .17f, .15f, .27f, 56);
         return;
     }
     if (a == SUN_LOFT) {
-        Uniform4f(GetUniformLocation(id, "fog"), .22f, .18f, .3f, 60);
+        hazeOver(id, .22f, .18f, .3f, 60);
         return;
     }
     if (a == ROUND_ROOM) {
-        Uniform4f(GetUniformLocation(id, "fog"), .24f, .19f, .27f, 60);
+        hazeOver(id, .24f, .19f, .27f, 60);
         return;
     }
     if (a == SUN_STORE) {
-        Uniform4f(GetUniformLocation(id, "fog"), .3f, .22f, .22f, 60);
+        hazeOver(id, .3f, .22f, .22f, 60);
         return;
     }
     if (houseOf(a) >= 0 || ownRoom(a)) {
-        Uniform4f(GetUniformLocation(id, "fog"), .3f, .22f, .2f, 70);
+        hazeOver(id, .3f, .22f, .2f, 70);
         return;
     }
     if (a == BAD_WINTER) {
-        Uniform4f(GetUniformLocation(id, "fog"), .46f, .56f, .72f, 46);
+        hazeOver(id, .46f, .56f, .72f, 46);
         return;
     }
     if (a == ARMORY) {
-        Uniform4f(GetUniformLocation(id, "fog"), .16f, .15f, .25f, 52);
+        hazeOver(id, .16f, .15f, .25f, 52);
         return;
     }
     if (a == TIDE_CAVES) {
-        Uniform4f(GetUniformLocation(id, "fog"), .16f, .29f, .35f, 58);
+        hazeOver(id, .16f, .29f, .35f, 58);
         return;
     }
     if (a == OBSERVATORY) {
-        Uniform4f(GetUniformLocation(id, "fog"), .2f, .19f, .31f, 60);
+        hazeOver(id, .2f, .19f, .31f, 60);
         return;
     }
     if (a == LOOKING_ROOMS) {
-        Uniform4f(GetUniformLocation(id, "fog"), .13f, .17f, .25f, 50);
+        hazeOver(id, .13f, .17f, .25f, 50);
         return;
     }
     if (a == OLD_WORKINGS) {
-        Uniform4f(GetUniformLocation(id, "fog"), .2f, .12f, .16f, 56);
+        hazeOver(id, .2f, .12f, .16f, 56);
         return;
     }
     if (a == INN_CELLAR) {
-        Uniform4f(GetUniformLocation(id, "fog"), .13f, .09f, .13f, 52);
+        hazeOver(id, .13f, .09f, .13f, 52);
         return;
     }
     if (a == CRYPT) {
-        Uniform4f(GetUniformLocation(id, "fog"), .05f, .09f, .14f, 38);
+        hazeOver(id, .05f, .09f, .14f, 38);
         return;
     }
     if (a == CHOIR) {
-        Uniform4f(GetUniformLocation(id, "fog"), .11f, .2f, .27f, 62);
+        hazeOver(id, .11f, .2f, .27f, 62);
         return;
     }
     if (inSkyworks(a) || a == NIGHT_ROOM) {
         if (a == MERIDIAN)
-            Uniform4f(GetUniformLocation(id, "fog"), .167f, .142f, .327f, 59);
+            hazeOver(id, .167f, .142f, .327f, 59);
         else if (a == HOURWELL)
-            Uniform4f(GetUniformLocation(id, "fog"), .09f, .307f, .328f, 49);
+            hazeOver(id, .09f, .307f, .328f, 49);
         else if (a == EMBER_RISE)
-            Uniform4f(GetUniformLocation(id, "fog"), .371f, .163f, .183f, 49);
+            hazeOver(id, .371f, .163f, .183f, 49);
         else if (a == TIDE_GLASS)
-            Uniform4f(GetUniformLocation(id, "fog"), .085f, .287f, .366f, 44);
+            hazeOver(id, .085f, .287f, .366f, 44);
         else
-            Uniform4f(GetUniformLocation(id, "fog"), .144f, .149f, .334f, 50);
+            hazeOver(id, .144f, .149f, .334f, 50);
         return;
     }
     if (inCitadel(a)) {
         if (a == GREAT_HALL)
-            Uniform4f(GetUniformLocation(id, "fog"), .187f, .188f, .289f, 54);
+            hazeOver(id, .187f, .188f, .289f, 54);
         else if (a == SCRIPTORIUM)
-            Uniform4f(GetUniformLocation(id, "fog"), .115f, .246f, .28f, 40);
+            hazeOver(id, .115f, .246f, .28f, 40);
         else
-            Uniform4f(GetUniformLocation(id, "fog"), .29f, .146f, .168f, 40);
+            hazeOver(id, .29f, .146f, .168f, 40);
         return;
     }
     if (inWorks(a)) {
-        Uniform4f(GetUniformLocation(id, "fog"), .073f, .168f, .243f, a==PAPER_LOCK ? 62 : 41);
+        hazeOver(id, .073f, .168f, .243f, a==PAPER_LOCK ? 62 : 41);
         return;
     }
     if (a == LEDGER) {
-        Uniform4f(GetUniformLocation(id, "fog"), .155f, .108f, .273f, 46);
+        hazeOver(id, .155f, .108f, .273f, 46);
         return;
     }
-    Uniform4f(GetUniformLocation(id, "fog"), room ? .12f : .73f * f, room ? .11f : .82f * f,
+    hazeOver(id, room ? .12f : .73f * f, room ? .11f : .82f * f,
               room ? .2f : .85f * f, room ? 32 : 76);
 }
 // The far plane goes in last. Whatever already stands in front of it costs
@@ -886,8 +921,12 @@ bool frame(Game *g) {
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
     if (nv > opaque) {
+        // Light falls on light. If these hid one another, two lamps over the
+        // same boards would flash wherever their pools meet.
         Enable(GL_BLEND);
+        DepthMask(0);
         batch(opaque, nv - opaque);
+        DepthMask(1);
         Disable(GL_BLEND);
     }
     if (g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
@@ -898,9 +937,7 @@ bool frame(Game *g) {
         firstArms(g);
         if (nv) {
             Clear(GL_DEPTH_BUFFER_BIT);
-            Uniform4f(GetUniformLocation(worldP, "lens"), 0, 1, 1.007f, .56f);
-            Uniform4f(GetUniformLocation(worldP, "cam"), 0, 0, 0, day);
-            Uniform4f(GetUniformLocation(worldP, "rot"), 0, 1, 0, 1);
+            aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
             batch(0, nv);
         }
     }

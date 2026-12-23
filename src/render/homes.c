@@ -1,12 +1,11 @@
 #include "dungeon.h"
 #include "interface.h"
-#include "masonry.h"
+#include "joinery.h"
 #include "thicket.h"
 #include <stdio.h>
 
 // The insides of six houses in Brindlewick. One set of joinery, and then
 // everything that people have carried in since.
-enum { OAKDARK = 0x5f3a34, OAK = 0x8d5a3c, HONEYPINE = 0xc48a54, LINEN = 0xf6ecd2, BRASSY = 0xe8b04c, INKY = 0x2c2a44 };
 typedef struct {
     Color wall, panel, trim, boards;
 } Decor;
@@ -20,7 +19,7 @@ static const Decor decor6[HOUSEHOLDS] = {
 };
 static const Color fur[KITTENS] = {0xf4efe6, 0xe89a4a, 0x4a4660, 0xf3ddb0, 0x9aa0b0, 0x9a6a44};
 static const Color bib[KITTENS] = {0x2f2b3c, 0xfff0d8, 0x6a6684, 0xffffff, 0xffffff, 0x5f3a2a};
-enum { CEILING = 5 };
+enum { CEILING = CEILING_AT };
 
 static void shell(int house) {
     const Decor *c = decor6 + house;
@@ -33,7 +32,7 @@ static void shell(int house) {
             quad((V){x - half, 0, k ? cut + .03f : -d}, (V){x + half, 0, k ? cut + .03f : -d}, (V){x + half, 0, k ? d : cut}, (V){x - half, 0, k ? d : cut},
                  shade(c->boards, .84f + .055f * ((i * 3 + k * 2) % 5)));
     }
-    box3(0, CEILING, 0, w, .2f, d, shade(c->trim, .8f));
+    box3(0, CEILING - .01f, 0, w, .2f, d, shade(c->trim, .8f));
     for (int i = -2; i <= 2; i++) {
         box3(0, CEILING - .3f, i * d * .42f, w, .3f, .13f, OAKDARK);
         for (int k = -1; k <= 1; k += 2)
@@ -42,42 +41,37 @@ static void shell(int house) {
     for (int side = 0; side < 4; side++) {
         Face f = inside(side, w, d);
         float half = side < 2 ? d : w, lit = side == EAST_WALL ? 1 : side == WEST_WALL ? .92f : side == NORTH_WALL ? 1.03f : .86f;
-        box3(side < 2 ? f.x - .2f * f.nx : 0, -.3f, side < 2 ? 0 : f.z - .2f * f.nz, side < 2 ? .2f : w, CEILING + .3f, side < 2 ? d : .2f, shade(c->wall, lit));
+        box3(side < 2 ? f.x - .2f * f.nx : 0, -.3f, side < 2 ? 0 : f.z - .2f * f.nz, side < 2 ? .2f : w, CEILING + .34f, side < 2 ? d : .2f, shade(c->wall, lit));
         int bays = (int)(half / .42f);
         for (int i = 0; i < bays; i++)
             facing(&f, -half + (2 * i + 1) * half / bays, .2f, .05f, half / bays - .04f, .84f, shade(c->panel, lit * (i % 2 ? 1.04f : .95f)));
         plate(&f, 0, 0, .09f, half, .2f, shade(c->panel, lit * .7f));
         plate(&f, 0, 1.06f, .12f, half, .09f, shade(c->trim, lit));
         plate(&f, 0, CEILING - .2f, .1f, half, .2f, OAKDARK);
-        for (int i = 0; i < 9; i++) { // A sprig here and there. Somebody had a stamp.
-            float u = half * (.23f * i - .92f), y = 1.8f + .9f * (i % 3);
-            facing(&f, u, y, .015f, .03f, .16f, shade(c->panel, lit * 1.05f));
-            facing(&f, u, y + .13f, .02f, .075f, .075f, shade(c->trim, lit));
-        }
     }
     Face south = inside(SOUTH_WALL, w, d);
     doorway(&south, 0, .8f, 2.1f, shade(c->trim, .92f), OAK, BRASSY);
     taper(0, .004f, -d + 1.1f, .95f, .95f, .012f, 14, shade(c->panel, .8f)); // A mat
 }
-static void rug(float x, float z, float r, Color a, Color b) {
+void rug(float x, float z, float r, Color a, Color b) {
     for (int i = 0; i < 4; i++)
         taper(x, .005f + .004f * i, z, r * (1 - .24f * i), r * (1 - .24f * i), .004f, 18, i % 2 ? b : a);
 }
-static void legs(float x, float z, float w, float d, float h, Color c) {
+void legs(float x, float z, float w, float d, float h, Color c) {
     for (int k = 0; k < 4; k++)
         box3(x + (k & 1 ? w : -w), 0, z + (k & 2 ? d : -d), .05f, h, .05f, c);
 }
-static void ledge(const Face *f, float u, float y, float half, Color c) {
+void ledge(const Face *f, float u, float y, float half, Color c) {
     slab(f, u, y, 0, half, .05f, .3f, c);
     for (int k = -1; k <= 1; k += 2)
         slab(f, u + (half - .1f) * k, y - .2f, 0, .04f, .2f, .22f, shade(c, .8f));
 }
-static void jar(V m, float r, float h, Color c) {
+void jar(V m, float r, float h, Color c) {
     taper(m.x, m.y, m.z, r, r, h, 8, c);
     taper(m.x, m.y + h, m.z, r * .8f, r * .9f, .06f, 8, BRASSY);
 }
 // Half the size of the quay's cat, and twice as busy.
-static void kitten(V at, float turn, int who, float t, bool asleep) {
+void kitten(V at, float turn, int who, float t, bool asleep) {
     float breath = 1 + .04f * sinf(t * 2 + who);
     Stand q = {at, sinf(turn), cosf(turn), .78f, asleep ? breath : 1};
     Color c = fur[who], pale = bib[who];
@@ -438,9 +432,9 @@ static void catRoom(void) {
     for (int i = 0; i < KITTENS; i++) {
         float y = i < 5 ? .26f : 0;
         taper(beds[i].x, y, beds[i].z, .4f, .44f, .2f, 11, i % 2 ? HONEYPINE : 0xb98a5c);
-        taper(beds[i].x, y + .1f, beds[i].z, .36f, .34f, .1f, 11, cushion[i]);
+        taper(beds[i].x, y + .1f, beds[i].z, .36f, .34f, .13f, 11, cushion[i]);
     }
-    box3(6.45f, 0, 2.8f, .5f, 2.5f, 1, OAK); // The wardrobe
+    box3(6.45f, .01f, 2.8f, .5f, 2.49f, 1, OAK); // The wardrobe
     box3(6.4f, 2.5f, 2.8f, .58f, .1f, 1.08f, OAKDARK);
     for (int k = -1; k <= 1; k += 2) {
         box3(5.93f, .2f, 2.8f + .47f * k, .02f, 2.1f, .42f, HONEYPINE);
@@ -456,15 +450,14 @@ static void catRoom(void) {
         ledge(&north, -3 + 1.7f * s, 1.5f + .7f * s, .62f, OAK);
         ledge(&north, 2.2f + 1.5f * s, 3.2f - .6f * s, .5f, OAK);
     }
-    // Something to scratch. It was a table leg, and then they chose it.
+    // Something to scratch. It was a table leg, and then they chose it. See catMore.
     taper(3.6f, 0, 3.4f, .4f, .4f, .06f, 9, OAK);
     for (int i = 0; i < 9; i++)
         taper(3.6f, .06f + .16f * i, 3.4f, .13f, .13f, .15f, 8, i % 2 ? 0xd9c08a : 0xc9ac74);
-    taper(3.6f, 1.5f, 3.4f, .36f, .36f, .07f, 9, 0xc4574a);
     for (int i = 0; i < 3; i++) { // Room service
         float x = -2.6f + .7f * i;
         taper(x, 0, 3.9f, .22f, .26f, .09f, 9, i == 1 ? 0x5fa8b8 : LINEN);
-        taper(x, .06f, 3.9f, .2f, .2f, .03f, 9, i == 1 ? 0xd9ecf4 : 0xb87a4e);
+        taper(x, .06f, 3.9f, .2f, .2f, .04f, 9, i == 1 ? 0xd9ecf4 : 0xb87a4e);
     }
     for (int i = 0; i < 6; i++) { // A portrait of every guest
         facing(&west, -1.4f + .8f * i, 1.7f, .04f, .3f, .7f, OAK);
@@ -672,12 +665,14 @@ void homeRoom(int area) {
     int house = houseOf(area);
     shell(house);
     furnish[house]();
+    furnishRoom(house);
 }
 void homeScene(const Game *g) {
     static void (*const live[HOUSEHOLDS])(const Game *, float) = {sweetScene, kitchenScene, torScene, catScene, lostScene, clockScene};
     int house = houseOf(g->p.area);
     float t = g->poseTime * DT;
     live[house](g, t);
+    furnishScene(g, house, t);
     lamps(g->p.area, decor6[house].panel);
 }
 // Whoever followed you back to the cottage, on the rug.

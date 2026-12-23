@@ -17,6 +17,9 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P2 | Quill's letters, one dragon counted twice, the River Warden's pronoun, a flour sack from the wrong farm | Corrected. 0.89 | Story text checks |
 | P2 | Four guardians with the same reason | New motives. 0.89 | Read through in place |
 | P2 | Six puzzle hints too hard for a young reader | Plainer words. 0.89 | Fit and spelling. **No child has tried them yet** |
+| P1 | Flashing on the new porch, the wheelbarrow and in other places nobody had reported | Surfaces no longer share a plane, depth has 24 bits and pools of light don't hide each other. [0.991](VALIDATION.md#0991--quick-ways-round) | `build/flicker` over the whole game, kept as a permanent test |
+| P1 | Side adventures could be on the notice board and nowhere else | A Side page, a place on the map for each, and a check that covers them all. 0.991 | `tests/discover.c` |
+| P2 | Bare rooms behind the six new doors | Furnished, with something more to do in each. 0.991 | Every room flooded for dead ends |
 | P3 | A failed save closed the farewell for good | The page stays open and tries again. 0.89 | Storage failure route |
 | P3 | A Bellbough wolf ran by Hearthvale's walls | Uses its own area. 0.89 | Hunt route |
 | P1 | Big opponents fell in seconds, or could be held still until finished | Each blow does less on Adventure and Legend, and they find their feet. [0.90](VALIDATION.md#090--a-proper-fight) | Simulated fights at all three settings |

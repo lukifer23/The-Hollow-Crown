@@ -1,0 +1,203 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+#include "interface.h"
+#include "country.h"
+#include "dungeon.h"
+#include "interface.h"
+#include "trades.h"
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Two colors painted on exactly the same spot take turns being in front, and
+// the wall flashes as somebody walks by. This looks for them in every room,
+// every house in the village, the cottage, the club and the landmarks.
+//
+//   flicker [part parts]     one share of the work, so that several can run at once
+//   flicker show AREA        the worst of one place
+typedef struct {
+    V n, lo, hi, p[3];
+    float d, size;
+    int color[3];
+} Facet;
+typedef struct {
+    V at;
+    float size;
+    int a, b;
+} Clash;
+static Facet facets[60000];
+static int count;
+static float wide, deep; // How far anybody can be from the middle
+
+static V minus(V a, V b) {
+    return (V){a.x - b.x, a.y - b.y, a.z - b.z};
+}
+static V cross(V a, V b) {
+    return (V){a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
+static float dot(V a, V b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+static V along(V a, V d, float s) {
+    return (V){a.x + d.x * s, a.y + d.y * s, a.z + d.z * s};
+}
+static V blend(const Facet *f, float x, float y, float z) {
+    return along(along((V){f->p[0].x * x, f->p[0].y * x, f->p[0].z * x}, f->p[1], y), f->p[2], z);
+}
+static bool covers(const Facet *f, V q, float thick) {
+    if (fabsf(dot(f->n, q) - f->d) > thick)
+        return false;
+    for (int i = 0; i < 3; i++)
+        if (dot(cross(minus(f->p[(i + 1) % 3], f->p[i]), minus(q, f->p[i])), f->n) < 1e-5f)
+            return false;
+    return true;
+}
+static int westFirst(const void *a, const void *b) {
+    float x = ((const Facet *)a)->lo.x, y = ((const Facet *)b)->lo.x;
+    return (x > y) - (x < y);
+}
+static void gather(void) {
+    count = 0;
+    for (int i = 0; i + 2 < nv; i += 3) {
+        Facet f = {0};
+        for (int k = 0; k < 3; k++)
+            f.p[k] = (V){verts[i + k].x, verts[i + k].y, verts[i + k].z};
+        V n = cross(minus(f.p[1], f.p[0]), minus(f.p[2], f.p[0]));
+        float l = sqrtf(dot(n, n));
+        if (l < 2e-4f)
+            continue;
+        f.size = l / 2;
+        f.n = (V){n.x / l, n.y / l, n.z / l};
+        f.d = dot(f.n, f.p[0]);
+        f.lo = f.hi = f.p[0];
+        for (int k = 1; k < 3; k++) {
+            f.lo = (V){fminf(f.lo.x, f.p[k].x), fminf(f.lo.y, f.p[k].y), fminf(f.lo.z, f.p[k].z)};
+            f.hi = (V){fmaxf(f.hi.x, f.p[k].x), fmaxf(f.hi.y, f.p[k].y), fmaxf(f.hi.z, f.p[k].z)};
+        }
+        f.color[0] = verts[i].r, f.color[1] = verts[i].g, f.color[2] = verts[i].b;
+        assert(count < COUNT(facets));
+        facets[count++] = f;
+    }
+    qsort(facets, count, sizeof *facets, westFirst);
+}
+// Could anybody see this spot? Look out from it, and see how far that gets.
+static bool visible(V q, V n, float low) {
+    V u = cross(n, fabsf(n.y) < .9f ? (V){0, 1, 0} : (V){1, 0, 0});
+    u = along((V){0}, u, 1 / sqrtf(dot(u, u)));
+    V v = cross(n, u);
+    int open = 0;
+    for (int look = 0; look < 18; look++) {
+        float side = look % 2 ? 1 : -1, r = look > 1 ? .9f : 0, a = look / 2 * PI / 4;
+        V d = along(along((V){n.x * side, n.y * side, n.z * side}, u, r * cosf(a)), v, r * sinf(a));
+        d = along((V){0}, d, 1 / sqrtf(dot(d, d)));
+        V next = along(q, d, .06f);
+        if ((d.y < -.35f && q.y < low + 1.6f) || fabsf(next.x) > wide || fabsf(next.z) > deep || next.y < low - .05f)
+            continue;
+        bool shut = false;
+        for (int i = 0; i < count && !shut; i++) {
+            const Facet *f = facets + i;
+            float k = dot(f->n, d), s = fabsf(k) < 1e-5f ? 0 : (f->d - dot(f->n, q)) / k;
+            shut = s > .004f && s < 1.6f && covers(f, along(q, d, s), .01f);
+        }
+        open += !shut;
+    }
+    return open > 2;
+}
+static int bigger(const void *a, const void *b) {
+    float x = ((const Clash *)a)->size, y = ((const Clash *)b)->size;
+    return (x < y) - (x > y);
+}
+static float worst, total;
+static int failed;
+static void scan(const char *name, bool outdoors, int show) {
+    static Clash found[9000];
+    const float near = .0002f; // With 24 bits, enough at the far end of the longest hall
+    int n = 0;
+    float sum = 0;
+    gather();
+    for (int i = 0; i < count; i++)
+        for (int j = i + 1; j < count && facets[j].lo.x <= facets[i].hi.x + near; j++) {
+            const Facet *a = facets + i, *b = facets + j;
+            if (b->lo.y > a->hi.y + near || a->lo.y > b->hi.y + near || b->lo.z > a->hi.z + near || a->lo.z > b->hi.z + near ||
+                fabsf(dot(a->n, b->n)) < .9995f || abs(a->color[0] - b->color[0]) + abs(a->color[1] - b->color[1]) + abs(a->color[2] - b->color[2]) < 30)
+                continue;
+            const Facet *s = a->size < b->size ? a : b, *o = s == a ? b : a;
+            V in[21];
+            int hits = 0, seen = 0, tried = 0;
+            for (int u = 1; u < 8; u++)
+                for (int w = 1; w < 8 - u; w++) {
+                    V q = blend(s, u / 8.f, w / 8.f, 1 - (u + w) / 8.f);
+                    if (covers(o, q, near))
+                        in[hits++] = q;
+                }
+            if (!hits || s->size * hits / 21 < .004f)
+                continue;
+            for (int k = 0; k < hits; k += 1 + hits / 6, tried++)
+                seen += visible(in[k], s->n, outdoors ? ground(in[k].x, in[k].z) : 0);
+            if (seen && n < COUNT(found)) {
+                found[n] = (Clash){in[0], s->size * hits / 21 * seen / tried, a->color[0] << 16 | a->color[1] << 8 | a->color[2], b->color[0] << 16 | b->color[1] << 8 | b->color[2]};
+                sum += found[n++].size;
+            }
+        }
+    qsort(found, n, sizeof *found, bigger);
+    if (n && found[0].size > worst)
+        worst = found[0].size;
+    total += sum;
+    bool bad = (n && found[0].size > .2f) || sum > 4.5f;
+    if (bad || (show && n))
+        printf("%s: %d clashes, %.2f square metres\n", name, n, sum);
+    for (int k = 0; k < n && k < (show ? show : bad ? 6 : 0); k++)
+        printf("  %.3f at %.2f %.2f %.2f   %06x and %06x\n", found[k].size, found[k].at.x, found[k].at.y, found[k].at.z, found[k].a, found[k].b);
+    failed += bad;
+}
+int main(int argc, char **argv) {
+    static Game g;
+    bool one = argc == 3 && !strcmp(argv[1], "show");
+    int part = argc == 3 && !one ? atoi(argv[1]) : 0, parts = argc == 3 && !one ? atoi(argv[2]) : 1, turn = 0, places_ = 0, only = one ? atoi(argv[2]) : -1;
+    lensScale = 1;
+    g.p = (Save){.hp = 100, .cottage = 127, .club = 0x1e3c79, .patch = 0xb9ce949, .barrow = 0x110462};
+#define MINE(id) (one ? only == (id) : turn++ % parts == part)
+    for (int a = 1; a < AREAS; a++) {
+        if (outside(a) || a == KITE_SEA || !places[a].name || !MINE(a))
+            continue;
+        nv = 0;
+        room(a);
+        wide = places[a].width + .1f, deep = places[a].depth + .1f;
+        scan(places[a].name, false, one ? 20 : 0);
+        places_++;
+    }
+    wide = deep = 1e9f;
+    if (MINE(100)) {
+        nv = 0;
+        cottageOutside(&g.p);
+        scan("Your cottage", true, one ? 20 : 0);
+        nv = 0;
+        eye = (V){21, 2, -29};
+        clubScene(&g);
+        scan("Muddy Knees", true, one ? 20 : 0);
+        places_ += 2;
+    }
+    for (int z = -112; z < 112; z += 16)
+        if (MINE(101)) {
+            for (int x = -112; x < 112; x += 16) {
+                nv = 0;
+                villageCell(x, z);
+                char name[40];
+                snprintf(name, sizeof name, "Brindlewick %d %d", x, z);
+                scan(name, true, one ? 6 : 0);
+            }
+            places_++;
+        }
+    for (int a = 0; a < AREAS; a++) {
+        if (!outside(a) || !MINE(200 + a))
+            continue;
+        nv = 0;
+        buildLandmarks(a);
+        scan(places[a].name, true, one ? 20 : 0);
+        places_++;
+    }
+    fflush(stdout);
+    assert(!failed);
+    printf("PASS %d places, nothing flashes: %.3f square metres at the most, %.1f in all\n", places_, worst, total);
+}

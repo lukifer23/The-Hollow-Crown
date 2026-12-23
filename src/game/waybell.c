@@ -1,0 +1,91 @@
+#include "game.h"
+
+// Nobody remembers who hung them. They were all cast on the same afternoon out
+// of the same pot, so when one rings the others hum. Each has its own name.
+static const struct {
+    const char *name, *first;
+} bells[FAR_STOPS] = {
+    [MAP_VALE] = {"Old Marmalade", "It says OLD MARMALADE round the rim, and underneath, very small, RING ME."},
+    [MAP_WINDMERE] = {"Barley", "Barley has a wasp living in it. The wasp doesn't mind."},
+    [MAP_BELLWATER] = {"Drip", "Drip is always a bit damp, and always a bit late."},
+    [MAP_SPINE] = {"Mitten", "Somebody has knitted Mitten a hat."},
+    [MAP_BLACKROOT] = {"Acorn", "Acorn hums before you touch it. Trees gossip."},
+    [MAP_BELLBOUGH] = {"Little Sister", "Little Sister is the smallest bell in a town full of bells, and the loudest."},
+    [MAP_OWLHOLD] = {"Sergeant", "Sergeant goes DONG and then waits to see that you've stood up straight."},
+    [MAP_MARCH] = {"Wellington", "Wellington is full of water. It gargles."},
+    [MAP_CHOIR] = {"The Alto", "The Alto has been waiting three hundred years for somebody to give it the note."},
+    [MAP_CRYPT] = {"Hush-a-bye", "Hush-a-bye rings very, very softly. Everything down here is trying to sleep."},
+    [MAP_BRIAR] = {"Thimble", "The hedges have grown round Thimble, and politely left a gap for the rope."},
+    [MAP_WILD] = {"Bramblejam", "Bramblejam is sticky. Nobody will say why."},
+    [MAP_COURT] = {"Your Majesty", "Your Majesty would like to be asked nicely."},
+    [MAP_INN] = {"Second Breakfast", "Second Breakfast has rung for every meal ever served here, and some that weren't."},
+    [MAP_CELLAR] = {"Saucepan", "Saucepan isn't really a bell. It wanted to join in."},
+    [MAP_EMBER] = {"Toast", "Toast is warm right through. You could butter it."},
+    [MAP_MINE] = {"Echo", "Echo rings twice. The second one is the mountain."},
+    [MAP_WORKINGS] = {"Clocking-Off", "Clocking-Off has been ringing home time for years. Nobody told the machines."},
+    [MAP_HUSHWATER] = {"Tiptoe", "Tiptoe is wearing a sock."},
+    [MAP_PILLOW] = {"Yawn", "You ring it, and then you have to do one yourself."},
+    [MAP_UNLIT] = {"Nightlight", "Nightlight glows a bit. It's proud of that."},
+    [MAP_COAST] = {"Shelly", "Hold it to your ear and you can hear a bell."},
+    [MAP_LOOKING] = {"Llib", "Llib is a very ordinary bell. It's the writing that's backward."},
+    [MAP_CITY] = {"The Mayor", "The Mayor has a gold chain, and a small speech prepared."},
+    [MAP_PALACE] = {"Lady Clang", "Lady Clang was polished on Tuesday. She'd like you to notice."},
+    [MAP_ARMORY] = {"Helmet", "Helmet used to be a helmet."},
+    [MAP_WINTER] = {"Icicle", "Icicle goes TINK. It's doing its best."}};
+
+const char *bellWords(const Save *p, int stop) {
+    return farFound(p) < 2 ? "It hums. Find somewhere new, and then ring it. It'll know the way." : bells[stop].first;
+}
+const char *bellName(int stop) {
+    return (unsigned)stop < FAR_STOPS ? bells[stop].name : "";
+}
+int bellSite(int stop) {
+    return WAYBELL + stop;
+}
+int bellsRung(const Save *p) {
+    return __builtin_popcount(p->bells);
+}
+bool bellReady(const Save *p, int stop) {
+    return (unsigned)stop < FAR_STOPS && farState(p, stop) == PLACE_BEEN;
+}
+void ringWaybell(Game *g, int site) {
+    Save *p = &g->p;
+    int stop = site - WAYBELL;
+    if (!(p->bells >> stop & 1)) {
+        p->bells |= 1u << stop;
+        g->save = 1;
+    }
+    openFarMap(g);
+    g->far.at = stop;
+    g->far.ring = true;
+    g->sound = BELL;
+}
+// The same as walking in at the door, only quicker. Whatever lives there is
+// back where it lives, and in the places with a red sign you're by the lamp.
+bool rideBell(Game *g, int stop) {
+    const Save *p = &g->p;
+    if (!bellReady(p, stop) || stop == farStopOf(p->area))
+        return false;
+    const Site *s = sites + bellSite(stop);
+    int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
+    if (p->riding)
+        dismount(g);
+    // A step in front of it, looking at wherever this is.
+    float turn = outside(s->area) ? atan2f(-s->x, -s->z) : 0;
+    Point at = {s->x + 1.2f * sinf(turn), s->z + 1.2f * cosf(turn)};
+    if (solid(s->area, at.x, at.z, .45f) || occupied(g, s->area, at.x, at.z, .45f))
+        at = (Point){s->x, s->z};
+    enter(g, s->area, at.x, at.z);
+    populate(g);
+    g->pin = pin;
+    g->p.yaw = g->face = turn;
+    g->pitch = .06f;
+    g->page = PLAY;
+    g->far.ring = false;
+    updateCamera(g, true);
+    char line[80];
+    snprintf(line, sizeof line, "%s   /   %s", bells[stop].name, places[s->area].name);
+    note(g, line);
+    g->sound = BELL;
+    return true;
+}

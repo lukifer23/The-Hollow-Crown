@@ -6,7 +6,7 @@
 
 * **Start here.** [Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
 * **The story, in order.** [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [The mountain pass](#the-laurel-stair) · [The dragon in the pass](#the-shadow-shepherd) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [Bellbough](#the-second-knock) · [Owlhold](#leave-a-light-on) · [The Drowned March](#the-bell-in-the-water) · [The Drowned Choir](#the-keeper-under-the-water) · [Emberfall](#a-splinter-in-the-mountain) · [Hushwater](#somebody-singing-low) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [Another dawn](#another-dawn)
-* **Things to do.** [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
+* **Things to do.** [Waybells](docs/TRAVELERS_GUIDE.md#waybells) · [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
 * **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#the-refinement-pass)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
@@ -15,10 +15,11 @@ For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindl
 
 ## What's new
 
-The campaign is finished from the first morning to the last meeting. Now the whole game is being made better, one release at a time, before it grows again.
+The campaign is finished from the first morning to the last meeting. Now the whole game is being made better, one release at a time, on [the road to 1.0](docs/ROADMAP.md#the-road-to-10).
 
 | Version | What changed |
 |---|---|
+| **0.991 · Quick Ways Round** | Twenty-seven waybells, one in every place you can find. Ring one and it takes you to any other you've been to. Side adventures have their own page in the quest list, the six open houses are properly furnished, the flashing round the porch is gone and the whole game draws a little faster. [How to ring](docs/TRAVELERS_GUIDE.md#waybells) |
 | **0.99 · Muddy Knees** | A club for getting dirty. Grow gourds that giggle, find the hollow in a rock by knocking, and follow fresh footprints to see who made them. Three new skills, five plants with secrets, twelve odd treasures and one very large pair of boots. [How to join](docs/TRAVELERS_GUIDE.md#muddy-knees) |
 | **0.98 · Room for Two** | Three newcomers with silly troubles: a pie inventor, a lost mapmaker and somebody with a very big horn. Help one of them out and they might move in, married or best friends, after a party on the green. Then they look after the garden. Look for a rainbow after the rain. [How it works](docs/TRAVELERS_GUIDE.md#room-for-two) |
 | **0.97 · Room to Grow** | Your cottage can grow. Talla will build a porch with a swing, a loft with a telescope, a sunroom with four odd plants, lamps, flowers and a copper hare. Paint the walls and the roof any color she's got. [How it works](docs/TRAVELERS_GUIDE.md#room-to-grow) |
@@ -32,13 +33,22 @@ The campaign is finished from the first morning to the last meeting. Now the who
 | **0.89 · Honest Work** | Every work slip can be finished, the inn earns by itself and old friends have heard how the story ended. [What was fixed](docs/VALIDATION.md#089--honest-work) |
 | **0.88 · The Clear Road** | Smoother walking and riding across the whole outdoor game. [Measurements](docs/VALIDATION.md#088--the-clear-road) |
 
-![The cottage with a porch, a swing, flower boxes and four lamps](docs/shots/cottage/porch.jpg)
+| Ring a waybell and off you go | Pick anywhere you've been |
+|---|---|
+| ![A golden bell on a wooden post by the village tables](docs/shots/bells/waybell.jpg) | ![The world map with 27 bells on it](docs/shots/bells/ring.png) |
 
-![A pink sweet shop, a lilac lost property office, a blue clock house and a yellow cat hotel](docs/shots/doors/inside.jpg)
+![Six furnished rooms in Brindlewick: a sweet shop, a cat hotel, a kitchen, Tor's bedroom, a lost property office and a clock house](docs/shots/bells/rooms.jpg)
 
-![The whole world on one map, with roads, badges and a small red flag](docs/shots/map/world.png)
+| The club | A party on the green | Room to grow |
+|---|---|---|
+| ![Four beds with laughing gourds](docs/shots/trades/patch.jpg) | ![Everybody at a party on the green](docs/shots/newcomers/party.jpg) | ![The cottage with a porch, a swing, flower boxes and four lamps](docs/shots/cottage/porch.jpg) |
 
-![Hats for the traveler, roses and a star blanket for Rowan and a blue bow for a bellwing](docs/shots/map/prettyThings.jpg)
+| Pretty things | The whole world on one map |
+|---|---|
+| ![Hats for the traveler, roses and a star blanket for Rowan and a blue bow for a bellwing](docs/shots/map/prettyThings.jpg) | ![Roads, badges and a small red flag](docs/shots/map/world.png) |
+
+<details>
+<summary>Before and after the visual pass</summary>
 
 ![The same road through the valley before and after the new trees](docs/shots/bones/treesBeforeAfter.jpg)
 
@@ -46,11 +56,13 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 ![Emberfall before and after, with homes up the cavern wall](docs/shots/bones/emberfallBeforeAfter.jpg)
 
+</details>
+
 [What comes next](docs/ROADMAP.md#the-refinement-pass) · [Everything found and fixed](docs/AUDIT.md)
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.99, 0.97 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-099) · [Second](docs/VALIDATION.md#physical-097) · [Third](docs/VALIDATION.md#physical-094)
+**On the three configured Tekkos (0.991, 0.97 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0991) · [Second](docs/VALIDATION.md#physical-097) · [Third](docs/VALIDATION.md#physical-094)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -79,6 +91,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | [Grand Bestiary](#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
 | Story so far | Start, then Y | Escape, then Space |
 | Places in Hearthvale | Select, A, Left | Tab, E, Left |
+| Ring a waybell, pick a place, go | A, D-pad, A | E, arrows, E |
 | Road sign, then road or footpath | A, then A or X | E, then E or left click |
 | Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
 | Trace a walk on the map | L2, Left / Right | Left Shift, Left / Right |
@@ -93,7 +106,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.99 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.991 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## Your first morning
 
@@ -115,7 +128,7 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 |---|---|---|
 | ![Stones at Singing Rill](docs/shots/rill.png) | ![The keeper raises its arms and the floor rings turn gold](docs/shots/windup.png) | ![An unopened egg in the cradle](docs/shots/firstEgg.png) |
 
-**Give yourself a way back.** Press **Start → Y** for the story so far. Press **Start → X** to browse the quest list. Look under **Here** for nearby things to do. Press **X** on a story to follow it. Want to explore on your own? Turn off Guidance in Settings. You can still open the map and [mark a place to come back to](#the-way-home).
+**Give yourself a way back.** Press **Start → Y** for the story so far. Press **Start → X** to browse the quest list. Look under **Here** for nearby things to do and under **Side** for side adventures. Press **X** on a story to follow it. Want to explore on your own? Turn off Guidance in Settings. You can still open the map and [mark a place to come back to](#the-way-home).
 
 ## A sword, a bow and a spark
 
@@ -939,9 +952,10 @@ Automated runs on the original Tekko One, 480×360 world and 640×480 output. Th
 | Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](docs/VALIDATION.md#physical-092) |
 | The Drowned March | 53.4 | [0.92](docs/VALIDATION.md#physical-092) |
 | King's Rest and the long hall | 55.0 and 55.1 | [0.91](docs/VALIDATION.md#physical-091) |
-| Around the finished cottage in Brindlewick | 42.8 | [0.99](docs/VALIDATION.md#physical-099) |
+| Around the finished cottage in Brindlewick | 44.6 | [0.991](docs/VALIDATION.md#physical-0991) |
 | The Muddy Knees Club | 46.9 | [0.99](docs/VALIDATION.md#physical-099) |
-| The middle of Brindlewick, the slowest place in the game | 36.8 | [0.88](docs/VALIDATION.md#physical-088) |
+| Beside the bell in the middle of Brindlewick, the slowest place in the game | 36.4 | [0.991](docs/VALIDATION.md#physical-0991) |
+| Inside the sweet shop and the cat hotel | 55.1 | [0.991](docs/VALIDATION.md#physical-0991) |
 
 In those 0.91 to 0.93 runs no frame in play took 50 ms and memory stayed under 50 MiB.
 

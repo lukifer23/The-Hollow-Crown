@@ -533,6 +533,22 @@ Records are written in rising order and the reader insists on it. `check74` save
 
 **The jar fills with the inn and the wagon**, in `serveCustomers`, while the traveler is moving about.
 
+## Waybells
+
+[waybell.c](../src/game/waybell.c) holds the names and the ride, and [render/waybell.c](../src/render/waybell.c) draws the post.
+
+`0x20000c` stores one bit for each bell the traveler has rung. It only counts first rings. **Whether a bell can be ridden to comes from `farState`**, the same place that puts a badge on the world map, so an older save knows every place it has already found. A save with no rung bells has no tag and opens in 0.99. The next free tags are `0x20000d` and `0x210004`.
+
+**The map is the menu.** `ringWaybell` opens the world map with `far.ring` set, and `farmap.c` rides instead of following. `rideBell` uses `enter` like any door, so enemies go home and checkpoints work as they always have. The followed pin is kept.
+
+**`sideSite` gives every open side adventure a place.** The needle, the notice, the Side page and the map mark all use it.
+
+**`behindHouse` in [hidden.c](../src/render/hidden.c)** leaves out people who are wholly behind a building in Brindlewick.
+
+## The camera and haze
+
+`aim()` works out the turn, tilt, lens and near plane once a frame as four columns, `mx`, `my`, `mz` and `mt`. `place()` in each world program multiplies and adds them and returns the haze. Nothing that is the same for every corner belongs in the vertex program. Lamplight and shadows on the ground don't write depth, so pools can overlap.
+
 ## Muddy knees
 
 [trades.c](../src/game/trades.c) holds the club and [render/trades.c](../src/render/trades.c) draws the beds, rocks, prints and pages.
@@ -545,7 +561,7 @@ Records are written in rising order and the reader insists on it. `check74` save
 | `0x20000a` | `barrow`. Five bits for each plant, then the five trails walked today. |
 | `0x20000b` | `spoor`. Five bits for each present. |
 
-The next free tags are `0x20000c` and `0x210004`. See [trades.h](../src/game/trades.h) for the bits.
+See [trades.h](../src/game/trades.h) for the bits.
 
 **Ranks aren't saved.** They come from the marks, with the same steps as every other skill. `validClub` uses them to refuse a marrow in the garden of somebody who couldn't have bought the seeds.
 

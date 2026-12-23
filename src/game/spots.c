@@ -86,8 +86,10 @@ int spotList(const Game *g, short *ids) {
     for (int turn = SPOT_WAY; turn <= SPOT_THING; turn++)
         for (int i = 0; i < SITES && n < SPOTS_MAX; i++) {
             int kind = area == FIELD && turn < SPOT_THING ? SPOT_PERSON - turn : turn;
-            if (liveSite(g, i).area != area || !*sites[i].name || kindOf(i) != kind || !siteStands(g, i) ||
-                (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY) && !(i >= JUNIPER && kind == SPOT_PERSON)) || (outside(area) && kind == SPOT_THING))
+            // The bell is as good as a neighbor.
+            int is = area == FIELD && i >= WAYBELL ? SPOT_PERSON : kindOf(i);
+            if (liveSite(g, i).area != area || !*sites[i].name || is != kind || !siteStands(g, i) ||
+                (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY) && !(i >= JUNIPER && kind == SPOT_PERSON) && i < WAYBELL) || (outside(area) && kind == SPOT_THING && i < WAYBELL))
                 continue;
             bool listed = false;
             for (int k = 0; k < nlandmarks && outside(area); k++)

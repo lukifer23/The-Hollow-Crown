@@ -47,17 +47,22 @@ static void weathervane(float x, float y, float z) {
 static void porch(Color roof) {
     float y = ground(PORCH_X, -16.2f);
     const float back = -14.98f, front = PORCH_FRONT;
-    for (int i = 0; i < 9; i++) { // Boards, running away from the door
-        float x = PORCH_X - PORCH_WIDE + (i + .5f) * 2 * PORCH_WIDE / 9;
-        box3(x, y - .5f, .5f * (back + front), PORCH_WIDE / 9 - .02f, .54f, .5f * (back - front) + .1f, shade(PALEWOOD, .9f + .05f * (i * 3 % 5)));
+    // Boards, running away from the door. One block, with the boards as color
+    // on top. Real gaps between them come and go as you walk.
+    float mid = .5f * (back + front), half = .5f * (back - front) + .1f;
+    box3(PORCH_X, y - .5f, mid, PORCH_WIDE, .5f, half, shade(PALEWOOD, .8f));
+    for (int i = 0; i < 9; i++) {
+        float l = PORCH_X - PORCH_WIDE + i * 2 * PORCH_WIDE / 9, r = l + 2 * PORCH_WIDE / 9;
+        quad((V){l, y + .04f, mid - half}, (V){r, y + .04f, mid - half}, (V){r, y + .04f, mid + half}, (V){l, y + .04f, mid + half}, shade(PALEWOOD, 1.1f + .06f * (i * 3 % 5)));
+        quad((V){l, y - .02f, mid - half - .02f}, (V){r, y - .02f, mid - half - .02f}, (V){r, y + .04f, mid - half}, (V){l, y + .04f, mid - half}, shade(PALEWOOD, .9f + .05f * (i * 3 % 5)));
     }
-    box3(PORCH_X, y - .5f, front - .5f, 1.15f, .5f, .38f, 0x9a8c92); // A step
+    box3(PORCH_X, y - .5f, front - .5f, 1.15f, .525f, .38f, 0x9a8c92); // A step, a little proud of the grass
     for (int k = -1; k <= 1; k += 2) {
         float x = PORCH_X + k * PORCH_WIDE;
         box3(x, y, front, .11f, 2.72f, .11f, OAK);
         box3(x, y, front, .17f, .24f, .17f, WHITEWASH);
         limb((V){x, y + 2.05f, front}, (V){x - .62f * k, y + 2.66f, front}, .05f, .05f, 5, OAK);
-        box3(x, y, back - .1f, .08f, 3, .08f, OAK);
+        box3(x, y, back - .07f, .08f, 3, .08f, OAK);
         // Rails, with a gap to come in by
         float mid = PORCH_X + k * 2.25f;
         box3(mid, y + .82f, front, 1.02f, .07f, .06f, WHITEWASH);
@@ -76,20 +81,21 @@ static void porch(Color roof) {
         float a = back + (front - .4f - back) * i / 4, b = back + (front - .4f - back) * (i + 1) / 4;
         float u = 3.42f - .15f * i, v = 3.42f - .15f * (i + 1), w = PORCH_WIDE + .34f;
         for (int j = 0; j < 8; j++) {
-            float l = PORCH_X - w + 2 * w * j / 8, r = l + 2 * w / 8 - .015f;
-            quad((V){l, y + v - .02f, b}, (V){r, y + v - .02f, b}, (V){r, y + u, a}, (V){l, y + u, a}, shade(roof, .9f + .06f * ((i * 5 + j * 3) % 4)));
+            float l = PORCH_X - w + 2 * w * j / 8, r = l + 2 * w / 8;
+            quad((V){l, y + v, b}, (V){r, y + v, b}, (V){r, y + u, a}, (V){l, y + u, a}, shade(roof, .9f + .06f * ((i * 5 + j * 3) % 4)));
         }
-        quad((V){PORCH_X - w, y + v - .1f, b}, (V){PORCH_X + w, y + v - .1f, b}, (V){PORCH_X + w, y + v - .02f, b}, (V){PORCH_X - w, y + v - .02f, b}, shade(roof, .72f));
+        if (i == 3) // The edge you see from the path
+            quad((V){PORCH_X - w, y + v - .12f, b}, (V){PORCH_X + w, y + v - .12f, b}, (V){PORCH_X + w, y + v, b}, (V){PORCH_X - w, y + v, b}, shade(roof, .72f));
     }
     quad((V){PORCH_X - PORCH_WIDE - .3f, y + 3.28f, back}, (V){PORCH_X + PORCH_WIDE + .3f, y + 3.28f, back},
          (V){PORCH_X + PORCH_WIDE + .3f, y + 2.7f, front - .38f}, (V){PORCH_X - PORCH_WIDE - .3f, y + 2.7f, front - .38f}, shade(PALEWOOD, .74f));
     // The swing hangs from the roof. You sit on it and nothing happens.
     for (int k = -1; k <= 1; k += 2)
         for (int j = 0; j < 2; j++)
-            limb((V){SWING_X + .7f * k, y + .5f, SWING_Z + (j ? .22f : -.22f)}, (V){SWING_X + .7f * k, y + 3.08f, SWING_Z}, .014f, .014f, 4, WHITEWASH);
+            limb((V){SWING_X + .7f * k, y + .5f, SWING_Z + (j ? .22f : -.22f)}, (V){SWING_X + .7f * k, y + 3.08f, SWING_Z}, .032f, .032f, 4, WHITEWASH);
     box3(SWING_X, y + .44f, SWING_Z, .8f, .07f, .28f, OAK);
-    box3(SWING_X, y + .5f, SWING_Z + .26f, .8f, .55f, .035f, shade(OAK, 1.12f));
-    box3(SWING_X, y + .51f, SWING_Z - .02f, .72f, .1f, .23f, 0xe0705a);
+    box3(SWING_X, y + .47f, SWING_Z + .26f, .78f, .58f, .035f, shade(OAK, 1.12f));
+    box3(SWING_X, y + .49f, SWING_Z - .02f, .72f, .12f, .2f, 0xe0705a);
     for (int k = -1; k <= 1; k += 2)
         box3(SWING_X + .44f * k, y + .6f, SWING_Z + .17f, .2f, .3f, .07f, k > 0 ? 0xffd25a : 0x6fb0c0);
     // Boots by the door, and something in a pot
@@ -97,7 +103,7 @@ static void porch(Color roof) {
     for (int i = 0; i < 7; i++)
         limb((V){12.6f, y + .42f, -15.5f}, (V){12.6f + .34f * sinf(i * .9f), y + .82f + .06f * (i % 3), -15.5f + .34f * cosf(i * .9f)}, .05f, .02f, 4, i % 2 ? GREENERY : 0x7fb860);
     for (int k = 0; k < 2; k++) {
-        taper(11.72f + .26f * k, y + .04f, -15.35f, .09f, .1f, .36f, 6, 0x8f4a3c);
+        taper(11.72f + .26f * k, y + .03f, -15.35f, .09f, .1f, .36f, 6, 0x8f4a3c);
         box3(11.72f + .26f * k, y + .04f, -15.45f, .08f, .12f, .16f, 0x7a3c32);
     }
 }
@@ -119,8 +125,9 @@ static void glasshouse(Color wall) {
     float y = ground(SUNROOM_X, SUNROOM_Z), w = SUNROOM_WIDE, d = SUNROOM_DEEP;
     float x0 = SUNROOM_X - w, x1 = SUNROOM_X + w, z0 = SUNROOM_Z - d, z1 = SUNROOM_Z + d;
     Color frame = WHITEWASH, glass = 0xbfe9e4;
-    box3(SUNROOM_X, y - .8f, SUNROOM_Z, w, 1.5f, d, wall);
-    box3(SUNROOM_X, y - .8f, SUNROOM_Z, w + .05f, 1.02f, d + .05f, 0x70606a);
+    // It leans on the cottage, so its last few inches are inside the wall.
+    box3(SUNROOM_X - .04f, y - .78f, SUNROOM_Z, w + .04f, 1.5f, d, wall);
+    box3(SUNROOM_X - .06f, y - .8f, SUNROOM_Z, w + .11f, 1.02f, d + .05f, 0x70606a);
     box3(SUNROOM_X, y + .68f, SUNROOM_Z, w + .08f, .08f, d + .08f, frame);
     // High where it leans on the cottage, low where the garden starts
     lattice((V){x0, y + .76f, z0}, (V){x1, y + .76f, z0}, (V){x1, y + 2.3f, z0}, (V){x0, y + 3, z0}, 3, 2, frame, glass);
@@ -137,14 +144,14 @@ static void glasshouse(Color wall) {
     Face side = {SUNROOM_X, z0, 0, -1};
     V sill = upon(&side, 0, 0, 0);
     int from = nv;
-    plate(&side, 0, 0, .09f, .52f, 2.06f, frame);
-    facing(&side, 0, .06f, .11f, .42f, .74f, 0x4d9a8c);
+    plate(&side, 0, 0, .11f, .52f, 2.06f, frame);
+    facing(&side, 0, .06f, .145f, .42f, .74f, 0x4d9a8c);
     int first = nv;
-    facing(&side, 0, .92f, .11f, .42f, 1.02f, 0xd8f4ee);
+    facing(&side, 0, .92f, .145f, .42f, 1.02f, 0xd8f4ee);
     aglow(first);
-    facing(&side, 0, .92f, .12f, .02f, 1.02f, frame);
-    facing(&side, 0, 1.4f, .12f, .42f, .04f, frame);
-    V knob = upon(&side, .32f, .84f, .14f);
+    facing(&side, 0, .92f, .17f, .02f, 1.02f, frame);
+    facing(&side, 0, 1.4f, .17f, .42f, .04f, frame);
+    V knob = upon(&side, .32f, .84f, .17f);
     taper(knob.x, knob.y, knob.z, .04f, .04f, .07f, 6, COPPERY);
     for (int i = from; i < nv; i++)
         verts[i].y += y - sill.y;

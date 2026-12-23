@@ -36,6 +36,7 @@ extern const ShopPart shopParts[SHOP_PARTS];
 extern const char *const kittenNames[KITTENS];
 // Forgotten at the door. Only the finished puzzle is written down.
 typedef struct {
-    int hour[CLOCKS], lever, shade, eaten;
+    int hour[CLOCKS], lever, shade, eaten, again;
+    int feather; // Ticks of being waved about
     bool sure;
 } Household;

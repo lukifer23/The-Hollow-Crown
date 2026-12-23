@@ -171,6 +171,8 @@ void terrain(int area, int x, int z, bool middle);
 void villageCell(int x, int z);
 void middleTree(Tree t, bool village);
 void wayside(int i,int j,bool small);
+void waybell(const Game *g);
+bool behindHouse(int area, V feet, float half, float tall);
 void beetleLamp(V p);
 void freight(V p, int n, float scale, float angle);
 void fingerposts(int i, int j, bool small);

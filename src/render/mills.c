@@ -4,7 +4,7 @@ enum { SLATE_ROOF = 0x2d5361, WALNUT = 0x54323b, OAK_PLANK = 0xb86b38, LINEN = 0
 static void windmill(float h) {
     float x = -16, z = 21;
     taper(x, h - 2, z, 4.87, 4.01, 4.3, 12, 0x706372);
-    taper(x, h + 2.29, z, 4.05, 2.66, 9.35, 12, 0xf1ce97);
+    taper(x, h + 2.29, z, 4.05, 2.66, 9.32, 12, 0xf1ce97);
     for (int i = 0; i < 4; i++)
         taper(x, h + 1.92f + i * 3.13f, z, 4.25f - i * .439f, 4.24f - i * .439f, .33f, 12, WALNUT);
     for (int i = 0; i < 10; ++i) {

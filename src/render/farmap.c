@@ -74,7 +74,7 @@ void farMapPanel(const Game *g) {
     int here = farStopOf(p->area), to = areaPin(g) < 0 ? -1 : farStopOf(areaPin(g));
     rect(0, 0, 640, 480, INK, 190);
     panel(12, 6, 616, 466);
-    label(34, 14, 1, GOLD, "The world");
+    label(34, 14, 1, GOLD, "%s", g->far.ring ? "Ring for where?" : "The world");
     char count[40];
     snprintf(count, sizeof count, "%d places found", farFound(p));
     label(604 - textWidth(count, 0), 20, 0, TEAL, "%s", count);
@@ -97,6 +97,8 @@ void farMapPanel(const Game *g) {
             label(-s->x, s->y - 12, 0, 0xb0362f, "!");
         else
             icon(s->x - r + 2, s->y - r + 2, 2 * r - 4, badges[i], s->danger ? 0xffe3c0 : GOLD);
+        if (g->far.ring && state == PLACE_BEEN && i != here) // The bell there hums back
+            icon(s->x + r - 7, s->y - r - 9, 17, I_BELL, 0xb0362f);
     }
     int story = p->area, quest = completed(p, p->tracked) ? nextStory(p) : p->tracked;
     const Task *deed = quest >= 0 ? journeysEnd(g, quest, &story) : NULL;
@@ -124,9 +126,9 @@ void farMapPanel(const Game *g) {
     const FarStop *s = farStops + g->far.at;
     int state = farState(p, g->far.at);
     label(34, 341, 1, GOLD, "%s", g->far.at == MAP_INN && (p->inn & OWN_INN) ? innTitle(p) : g->far.at == MAP_INN ? "The old inn" : places[s->area].name);
-    const char *tag = g->far.at == star ? "Your story goes on here" : g->far.at == here ? "You are here" : state == PLACE_NEW ? "Somewhere new!" : s->danger ? "Only if you want to" : "";
+    const char *tag = g->far.at == star ? "Your story goes on here" : g->far.at == here ? (g->far.ring ? bellName(here) : "You are here") : state == PLACE_NEW ? "Somewhere new!" : g->far.ring ? bellName(g->far.at) : s->danger ? "Only if you want to" : "";
     label(604 - textWidth(tag, 0), 347, 0, g->far.at == star ? GOLD : state == PLACE_NEW ? RUST : TEAL, "%s", tag);
-    int next = paragraph(state == PLACE_NEW ? s->news : s->words, 34, 377, 570, CREAM);
+    int next = paragraph(g->far.ring && g->far.at == here ? bellWords(p, here) : state == PLACE_NEW ? s->news : s->words, 34, 377, 570, CREAM);
     bool said = star == g->far.at && next < 408;
     if (said) {
         icon(34, 402, 22, I_SPARK, GOLD);
@@ -139,7 +141,10 @@ void farMapPanel(const Game *g) {
         }
     if (g->notice)
         label(-320, 402, 0, GOLD, "%s", g->msg);
-    label(-320, 437, 0, CREAM, "%s", g->far.at == here          ? "D-pad   Move        X   Look closer        B   Back"
+    bool room = p->area != s->area; // Upstairs from the bell, or round the back
+    label(-320, 437, 0, CREAM, "%s", g->far.ring ? (g->far.at == here ? "D-pad   Choose somewhere        B   Let go of the rope" : state == PLACE_BEEN ? "D-pad   Move        A   Ring!        B   Let go of the rope" : "D-pad   Move        A   Walk there        B   Let go of the rope")
+                                       : g->far.at == here && room ? "D-pad   Move        X   Look closer        B   Back"
+                                       : g->far.at == here ? "D-pad   Move     A   Find the waybell     X   Look closer     B   Back"
                                        : state == PLACE_BEEN ? "D-pad   Move     A   Take me there     X   Look closer     B   Back"
                                                              : "D-pad   Move        A   Take me there        B   Back");
 }
@@ -148,8 +153,9 @@ void farMapPanel(const Game *g) {
 bool proofMap(void) {
     for (int i = 0; i < FAR_STOPS; i++) {
         const FarStop *s = farStops + i;
-        const char *said[] = {s->words, s->news};
-        for (int k = 0; k < 2; k++)
+        Save there = {.bells = 1, .city = ENTERED_CITY}; // Been about a bit
+        const char *said[] = {s->words, s->news, bellWords(&there, i)};
+        for (int k = 0; k < 3; k++)
             if (paragraph(said[k], 34, 377, 570, CREAM) > 377 + 2 * 25) {
                 fprintf(stderr, "%s has too much to say: %s\n", places[s->area].name, said[k]);
                 return false;

@@ -382,6 +382,8 @@ void graduation(void) {
     press(SHOT);
     assert(g.index.totals[LIST_DONE] == Q_GARLAND);
     press(RIGHT);
+    if (g.index.filter == LIST_ASIDE) // Now that there are adventures to one side
+        press(RIGHT);
     assert(g.index.filter == LIST_DONE);
     mark("completeList");
     press(X);

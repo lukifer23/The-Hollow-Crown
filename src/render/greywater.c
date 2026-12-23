@@ -68,7 +68,7 @@ static void vanishedBridge(void) {
 }
 
 static void pool(void) {
-    V center = {-166, -.35f, 12};
+    V center = {-166, -.345f, 12};
     for (int k = 0; k < 48; k++) {
         float a = 2 * PI * k / 48, b = 2 * PI * (k + 1) / 48;
         V u = {center.x + 33 * sinf(a), center.y, center.z + 25.7f * cosf(a)};
@@ -84,6 +84,9 @@ static void pool(void) {
             i % 4 ? 0x58b6b0 : 0xc2ebce);
     }
 }
+static bool inPool(float x, float z) {
+    return dist((x + 166) / 33, (fabsf(z - 12) + 4.2f) / 25.7f) < .98f;
+}
 void greywaterBanks(void) {
     pool();
     endLandmark();
@@ -93,6 +96,8 @@ void greywaterBanks(void) {
         if ((x >= -64 && x < 64) || (x >= 194 && x < 200))
             continue;
         float z = greyZ(x), v = greyZ(x + 2), y = waterline(x);
+        if (inPool(x, z) && inPool(x + 2, v)) // It's all one water in there
+            continue;
         quad((V){x, y, z - 4.12f}, (V){x + 2, y, v - 4.12f}, (V){x + 2, y, v + 4.12f},
              (V){x, y, z + 4.12f}, 0x399ba9);
         for (int k = -1; k <= 1; k += 2) {

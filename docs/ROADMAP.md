@@ -31,15 +31,15 @@ Choose work by rough share: engine, speed and stability 25%, story, quests, paci
 The owner approved this order on 23 December 2026. Each release is finished, tested and published before the next one starts. One that grows too big is split.
 
 * [x] **0.99 · Muddy Knees.** Three trades.
-* [ ] **0.991 · Doors in Saltwake and Bellbough.**
-* [ ] **0.992 · Doors in Hushwater, Emberfall and King's Rest.**
-* [ ] **0.993 · Wild things.** More kinds of animals, more of them, and new enemies where they belong.
-* [ ] **0.994 · Treasures.** Weapons, one-of-a-kind items and collections. Better uses for Frost, Glow and the bell maul.
-* [ ] **0.995 · Music and weather.**
-* [ ] **0.996 · Work and play.** Bounties, fishing and more for the club.
-* [ ] **0.997 · Money.** Fairer earnings, measured in coins per hour, and more to invest in.
+* [x] **0.991 · Quick ways round.** [Waybells](TRAVELERS_GUIDE.md#waybells) between found places, no more flashing, a lighter frame everywhere, six furnished rooms, and permanent checks that nothing to do can go missing from the lists and maps.
+* [ ] **0.992 · Doors in Saltwake and Bellbough.** Homes and shops with somebody in them, something to do and a funny story. No plain or empty rooms.
+* [ ] **0.993 · Doors in Hushwater, Emberfall and King's Rest.**
+* [ ] **0.994 · Wild things.** More kinds of animals, more of them, and new enemies where they belong. Danger is signed, and stays away from towns and main roads.
+* [ ] **0.995 · Treasures.** Weapons, one-of-a-kind items, collections and somewhere at home to show them. Better uses for Frost, Glow and the bell maul.
+* [ ] **0.996 · Music and weather.**
+* [ ] **0.997 · Work, play and money.** Bounties, fishing, more for the club, fairer earnings measured in coins per hour, and more to invest in.
 * [ ] **0.998 · The Age of Dawn, first chapter.** Rebuilding after the ending, and Rime's way to the Starless Isles. It never undoes an ending.
-* [ ] **0.999 · The candidate.** Nothing new. Everything played, checked and measured, then the owner's children play it and what they trip over is fixed.
+* [ ] **0.999 · The candidate.** Nothing new. Everything played, checked and measured, with the flashing detector over the whole game again, then the owner's children play it and what they trip over is fixed.
 * [ ] **1.0.** When the owner says so.
 
 Then **1.1** is fixes, reliability and continuity only, and **1.2** is something big, planned with the owner.

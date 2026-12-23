@@ -167,7 +167,7 @@ build/cross/art.o: src/render/assets.S $(ART) tools/embedded.py Makefile
 	  $(ARM) -DDAWNFORGE_ART_ID=art_$$key -c $< -o $@
 
 # Make compiler dependencies private to each target configuration.
-$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c tests/fullview.c) $(call debugobj,tests/poses.c tests/footwork.c tests/mesh.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
+$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c tests/fullview.c tests/flicker.c) $(call debugobj,tests/poses.c tests/footwork.c tests/mesh.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
 build/native/%.o: %.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(CFLAGS) $(EXTRA) -MMD -MP -c "$<" -o "$@"
@@ -212,6 +212,8 @@ build/pad: $(call native,$(CORE) src/platform/input.c tests/pad.c)
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
 build/poses: $(filter-out build/san/src/platform/main.o,$(san_game)) build/san/tests/poses.o build/san/tests/footwork.o build/san/tests/mesh.o
 	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
+build/flicker: $(filter-out build/native/src/platform/main.o,$(native_game)) build/native/tests/flicker.o
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
 build/soundcheck: $(call native,$(MIX)) build/native/art.o
 	$(CC) $(OPT) $^ -lm -o $@
 build/soundcheck-san: $(call debugobj,$(MIX)) build/native/art.o
@@ -221,7 +223,7 @@ build/arm-soundcheck: $(call armobj,$(MIX)) build/cross/art.o
 music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
-test: build/soundcheck build/soundcheck-san trace desktop build/failures build/shelf build/pad build/pages build/sanitize build/poses
+test: build/soundcheck build/soundcheck-san trace desktop build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tools/readalong.py --check
 	python3 tests/rails.py
@@ -236,6 +238,7 @@ test: build/soundcheck build/soundcheck-san trace desktop build/failures build/s
 	python3 tests/procession.py
 	python3 tests/sculpt.py
 	build/poses
+	build/flicker
 	build/soundcheck
 	build/soundcheck-san
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'

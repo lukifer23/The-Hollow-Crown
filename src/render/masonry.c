@@ -21,8 +21,9 @@ void facing(const Face *f, float u, float y, float d, float wide, float high, Co
 void plate(const Face *f, float u, float y, float d, float wide, float high, Color c) {
     facing(f, u, y, d, wide, high, c);
     quad(upon(f, u - wide, y + high, d), upon(f, u + wide, y + high, d), upon(f, u + wide, y + high, 0), upon(f, u - wide, y + high, 0), shade(c, 1.2f));
+    float end = wide - .003f; // In a corner, wide is the next wall
     for (int s = -1; s <= 1; s += 2)
-        quad(upon(f, u + s * wide, y, d), upon(f, u + s * wide, y + high, d), upon(f, u + s * wide, y + high, 0), upon(f, u + s * wide, y, 0), shade(c, s > 0 ? .86f : .72f));
+        quad(upon(f, u + s * end, y, d), upon(f, u + s * end, y + high, d), upon(f, u + s * end, y + high, 0), upon(f, u + s * end, y, 0), shade(c, s > 0 ? .86f : .72f));
 }
 // Half of a round arch in four steps, or a pointed one in three.
 static int crown(float *up, float *over, bool pointed) {
@@ -306,7 +307,7 @@ void barrelVault(float w, float d, float spring, float rise, int bays, Color roo
             aglowFrom(first);
         }
     for (int k = 0; k <= bays; k++) {
-        float z = fmaxf(-d + .2f, fminf(d - .2f, -d + 2 * d * k / bays));
+        float z = fmaxf(-d + .22f, fminf(d - .22f, -d + 2 * d * k / bays)); // Clear of the end wall
         for (int i = 0; i < STEPS; i++) {
             Color c = shade(rib, i & 1 ? 1.05f : .95f);
             quad((V){q[i].x, q[i].y, z - .2f}, (V){q[i + 1].x, q[i + 1].y, z - .2f}, (V){q[i + 1].x, q[i + 1].y, z + .2f}, (V){q[i].x, q[i].y, z + .2f}, shade(c, .8f));

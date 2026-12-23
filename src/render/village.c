@@ -185,7 +185,7 @@ void house(int index) {
     bool north = index == 1 || index == 2 || index == 4 || index == 7;
     float peak = index == 1 ? 3.52f : index == 2 ? 3.68f : index == 3 ? 1.95f : 2.61f;
     box3(x, y - 1.6f, z, w, h + 1.6f, d, ours ? cottagePaint[0] : plaster[index % COUNT(plaster)]);
-    box3(x, y - 1.15f, z, w + .052, 1.63f, d + .052, 0x70606a);
+    box3(x, y - 1.15f, z, w + .034f, 1.63f, d + .034f, 0x70606a);
     for (int j = -1; j <= 1; j += 2) {
         facade((Wall){x, y, z + d * j, 0, j, w}, index, h, peak, b.roof, j == -1, north);
         facade((Wall){x + w * j, y, z, j, 0, d}, index, h, peak, b.roof, false, !north);

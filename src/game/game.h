@@ -168,8 +168,8 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 16 }; // Notices after the stories, numbered from QUEST_COUNT
-enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
+enum { LIST_SIDES = 17 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
     int from, focus, filter, cursor, count;
@@ -828,6 +828,9 @@ enum {
     SEAM_ROCK = PLOT + 4, // Six
     SPOOR = SEAM_ROCK + 6, // Five. Each is wherever the feet have got to.
     SPOOR_LAST = SPOOR + 4,
+    HOMELY, // Six. One more thing to do in each house.
+    WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
+    WAYBELL_LAST = WAYBELL + 26,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1209,6 +1212,7 @@ typedef struct {
     struct {
         int at, from, row;
         int look; // One more than the area whose own map is open from here
+        bool ring; // Standing at a waybell, with the rope in one hand
     } far;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -1698,6 +1702,8 @@ int nextStory(const Save *p);
 void reachArea(Game *g);
 void openFarMap(Game *g);
 void farMapInput(Game *g, unsigned hit);
+#include "waybell.h"
+int sideSite(const Save *p, int k); // The exact spot, or -1
 const SideNotice *sideNotice(int k);
 bool sideOpen(const Save *p, int k);
 bool sideDone(const Save *p, int k);

@@ -73,6 +73,8 @@ void dawnOpens(void);
 void dawnChecks(void);
 void worldMapChecks(void);
 void boardChecks(void);
+void waybellChecks(void);
+void asideChecks(void);
 void spotChecks(void);
 void homesWalk(void);
 void homesChecks(void);

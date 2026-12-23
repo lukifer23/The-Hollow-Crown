@@ -10,7 +10,7 @@ static const Save everywhere = {.cottage = 127, .company = 7 | 63 * DID_FAVOR, .
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .sunrises = 1};
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .sunrises = 1};
 
 // Beside the door, wherever there's floor to stand on, and then through it.
 static bool throughDoor(int site) {
@@ -101,8 +101,8 @@ void worldMapChecks(void) {
     assert(g.page == PAUSE);
     press(L);
     assert(g.page == FAR_MAP && g.far.at == MAP_VALE);
-    press(A);
-    assert(g.page == FAR_MAP && !g.pin); // Already there
+    // Already there, so it offers the bell. Not today.
+    assert(g.page == FAR_MAP && !g.pin);
     // The d-pad can reach every place that's showing.
     bool found[FAR_STOPS] = {[MAP_VALE] = true};
     for (int again = 1; again;) {
@@ -237,6 +237,9 @@ void boardChecks(void) {
             case SIDE_CLUB:
                 p.club = p.patch = p.finds = p.barrow = p.spoor = 0;
                 break;
+            case SIDE_BELLS:
+                p.bells = 0;
+                break;
             case SIDE_KITTENS:
                 p.homes &= ~(CATS_HOME | 7u * HOUSE_CAT | (unsigned)FOUND_KITTEN << CAT_HOUSE | (unsigned)FOUND_KITTEN << TOR_HOUSE);
                 break;
@@ -276,6 +279,120 @@ void boardChecks(void) {
         cmd((Cmd){0});
     assert(strstr(g.msg, "something new on the notice board") && !g.freshNotice);
     printf("PASS next chapter first after %d chapters, %d side notices up and down, and one word about it\n", COUNT(chapters), up);
+}
+// Ring here, arrive there: every place to every other place, by the buttons.
+static void ringTo(int from, int to) {
+    const Site *s = sites + bellSite(from);
+    g.p.x = s->x, g.p.z = s->z;
+    cmd((Cmd){0});
+    assert(nearest(&g) == bellSite(from));
+    press(A);
+    assert(g.page == FAR_MAP && g.far.ring && g.far.at == from && (g.p.bells >> from & 1));
+    int turns = 0;
+    while (g.far.at != to) {
+        press(R);
+        assert(++turns < FAR_STOPS);
+    }
+    press(A);
+}
+void waybellChecks(void) {
+    assert(WAYBELL_LAST - WAYBELL + 1 == FAR_STOPS && SITES == WAYBELL_LAST + 1);
+    for (int i = 0; i < FAR_STOPS; i++) {
+        const Site *s = sites + bellSite(i);
+        assert(s->area == farStops[i].area && *bellName(i));
+        for (int j = 0; j < i; j++)
+            assert(strcmp(bellName(i), bellName(j)));
+        for (int k = 0; k < WAYBELL; k++) // Its own bit of floor. The prompt is never in doubt.
+            if (sites[k].area == s->area)
+                assert(dist(sites[k].x - s->x, sites[k].z - s->z) > 2.9f);
+    }
+    int trips = 0;
+    for (int from = 0; from < FAR_STOPS; from++) {
+        Save p = everywhere;
+        p.area = farStops[from].area;
+        p.x = sites[bellSite(from)].x, p.z = sites[bellSite(from)].z;
+        if (!valid(&p)) {
+            fprintf(stderr, "Nobody can stand by the bell in %s\n", places[p.area].name);
+            abort();
+        }
+        for (int to = 0; to < FAR_STOPS; to++) {
+            if (to == from)
+                continue;
+            resume(&g, p);
+            ringTo(from, to);
+            if (g.page != PLAY || g.p.area != farStops[to].area || !valid(&g.p) || inDanger(&g.p) || nearest(&g) != bellSite(to) ||
+                occupied(&g, g.p.area, g.p.x, g.p.z, .32f)) {
+                fprintf(stderr, "Rang in %s for %s: page %d, area %d at %.1f %.1f, valid %d, danger %d, site %d\n", places[p.area].name, places[farStops[to].area].name,
+                        g.page, g.p.area, g.p.x, g.p.z, valid(&g.p), inDanger(&g.p), nearest(&g));
+                abort();
+            }
+            // Four seconds of standing still. Nothing walks over and bites.
+            int hp = g.p.hp;
+            for (int k = 0; k < 240; k++)
+                cmd((Cmd){0});
+            assert(g.p.hp >= hp && g.p.area == farStops[to].area);
+            Save kept = safeProfile(&g), back;
+            assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.bells == g.p.bells && back.area == g.p.area);
+            trips++;
+        }
+    }
+    // Only to places you've been. A new one gets the needle, and a secret one isn't there at all.
+    Save p = {.hp = 100, .tea = 2, .flags = ARMED | HEARD, .weapon = SWORD, .x = sites[WAYBELL].x, .z = sites[WAYBELL].z};
+    assert(valid(&p) && farFound(&p) == 1);
+    resume(&g, p);
+    press(A);
+    assert(g.page == FAR_MAP && g.far.ring && strstr(bellWords(&g.p, 0), "somewhere new"));
+    press(R);
+    assert(farState(&g.p, g.far.at) == PLACE_NEW && !rideBell(&g, g.far.at));
+    int wanted = farStops[g.far.at].area;
+    press(A);
+    assert(g.page == PLAY && g.p.area == FIELD && areaPin(&g) == wanted);
+    for (int i = 0; i < FAR_STOPS; i++)
+        assert(!rideBell(&g, i));
+    // Letting go of the rope is only letting go of the rope.
+    press(A);
+    press(B);
+    assert(g.page == PLAY && g.p.area == FIELD);
+    // The map in your bag never jumps. It'll show you to the bell, though.
+    resume(&g, everywhere);
+    press(START), press(L);
+    assert(g.page == FAR_MAP && !g.far.ring && g.far.at == MAP_VALE);
+    press(A);
+    assert(g.page == PLAY && spotPin(&g) == WAYBELL && goal(&g)->site == WAYBELL);
+    press(START), press(L), press(R), press(A);
+    assert(g.page == PLAY && g.p.area == FIELD);
+    // Nobody can write themselves a bell that isn't there.
+    p.bells = WAYBELL_BITS;
+    assert(valid(&p));
+    p.bells = 1u << FAR_STOPS;
+    assert(!valid(&p));
+    printf("PASS %d journeys by bell, and every one lands somewhere quiet\n", trips);
+}
+// Finished or not, every side adventure is in the quest list, with a way there.
+void asideChecks(void) {
+    Save p = everywhere;
+    p.company = 0;
+    p.court = 0;
+    resume(&g, p);
+    press(SELECT);
+    if (g.page != BOOK)
+        press(SELECT);
+    g.bookTab = QUESTS;
+    press(SHOT);
+    assert(g.page == CONTENTS && !g.index.leads);
+    while (g.index.filter != LIST_ASIDE)
+        press(RIGHT);
+    int open = 0, done = 0;
+    for (int i = 0; i < g.index.count; i++) {
+        int k = g.index.ids[i] - QUEST_COUNT;
+        assert(sideNotice(k) && sideOpen(&g.p, k) != sideDone(&g.p, k) && (sideDone(&g.p, k) || !done));
+        open += sideOpen(&g.p, k), done += sideDone(&g.p, k);
+    }
+    assert(open == 2 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 3); // The little lights haven't begun
+    int area = sideArea(&g.p, g.index.ids[0] - QUEST_COUNT);
+    press(X);
+    assert(g.page == PLAY && areaPin(&g) == area);
+    printf("PASS %d side adventures to do and %d done, all in the quest list\n", open, done);
 }
 void lateWorkChecks(void) {
     static const int sets[] = {PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};

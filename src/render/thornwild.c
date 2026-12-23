@@ -143,7 +143,7 @@ void thornWood(void) {
     for (int k = -1; k <= 1; k += 2)
         quad((V){x + 1.5f * k, 0, z - 1.7f}, (V){x, 1.9f, z - 1.7f}, (V){x, 1.9f, z + 1.7f}, (V){x + 1.5f * k, 0, z + 1.7f}, k > 0 ? 0xc4603f : 0xa84e38);
     for (int k = -1; k <= 1; k += 2) {
-        quad((V){x, 1.9f, z - 1.7f}, (V){x + 1.5f * k, 0, z - 1.7f}, (V){x + 1.5f * k, 0, z + 1.7f}, (V){x, 1.9f, z + 1.7f}, 0x6b3a30);
+        quad((V){x, 1.86f, z - 1.68f}, (V){x + 1.46f * k, 0, z - 1.68f}, (V){x + 1.46f * k, 0, z + 1.68f}, (V){x, 1.86f, z + 1.68f}, 0x6b3a30);
         limb((V){x, 0, z + 1.7f * k}, (V){x, 2.05f, z + 1.7f * k}, .05f, .05f, 5, 0x7a4c3a);
         tri((V){x - 1.45f, 0, z + 1.6f * k}, (V){x + 1.45f, 0, z + 1.6f * k}, (V){x, 1.84f, z + 1.6f * k}, 0x3b2430);
         tri((V){x + 1.45f, 0, z + 1.6f * k}, (V){x - 1.45f, 0, z + 1.6f * k}, (V){x, 1.84f, z + 1.6f * k}, 0x3b2430);

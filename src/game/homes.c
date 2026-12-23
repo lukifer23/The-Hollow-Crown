@@ -425,6 +425,53 @@ void sweetInput(Game *g, unsigned h) {
     g->sound = CHIME;
 }
 
+// One more thing to do in each house. None of it is any use, except for being
+// fed, and being fed is quite a lot of use.
+static const char *homely(Game *g, int house) {
+    Save *p = &g->p;
+    Household *h = &g->household;
+    enum { TURNS = 4 };
+    static const char *const words[HOUSEHOLDS][TURNS] = {
+        {"Three pink, two green, and a blue one that was looking at you. Dilly weighs the bag, winks, and says samples are free. You feel terrific.",
+         "All yellow. Every one. Lemon, banana, custard, and one that's just called Tuesday. Your teeth are singing. You feel terrific.",
+         "You shut your eyes and dip a hand in. Mint! Mint! Toffee! Button! Dilly wondered where that button went. You feel terrific.",
+         "One of everything. The bag's as big as your head. You say it's to share. It gets as far as the door. You feel terrific."},
+        {"Carrots, barley, and something Pip put in when nobody was looking. It's a dumpling. It's the best bit. You feel ready for anything.",
+         "Talla says it needs salt. Pip says it needs jam. You have a second spoonful, to be fair to everyone. You feel ready for anything.",
+         "It's been on since Thursday and gets better every day. By next week it'll be able to run the shop. You feel ready for anything.",
+         "Hot! Hot! Hot! Good! Hot! Good! You feel ready for anything, as soon as you can feel your tongue."},
+        {"It's all here. The bell, the bridge, Talla's chimney. There's a paper you by the square, with one arm up. Tor says you're waving.",
+         "There's a new paper goose on the well. Tor makes one for every goose that gets out. He's nearly out of paper.",
+         "You blow, very gently. All the little trees lean over, and then stand up again. 'That's WIND,' says Tor. 'I've read about it.'",
+         "One tiny house has a tiny window with a tiny bed in it. You look up. Tor is looking back at you. He's grinning."},
+        {"", "", "", ""},
+        {"A straw one with cherries. You look like a pudding. Mabel says it suits you, and then has to go and stand behind a shelf.",
+         "An admiral's hat. It comes down to your chin. From inside, everything smells of sea and peppermint. 'Ahoy,' you say.",
+         "This one's a tea cosy. You wear it anyway. The mirror doesn't say anything. It's a very polite mirror.",
+         "The tallest hat in the shop. There's a smaller hat inside it. And inside that one there's a biscuit. Finders keepers."},
+        {"Three o'clock exactly. Tea for two, and a slice with the number six on it. The whole room ticks. You feel completely mended.",
+         "Cobb pours. It takes twelve seconds. It always takes twelve seconds. You have the slice with the seven. You feel completely mended.",
+         "'One lump or two?' says Cobb. 'Tick,' says the clock. 'Two,' says the other clock. You feel completely mended.",
+         "It's still three o'clock. So it's still time for tea! This is the best house in the village. You feel completely mended."}};
+    int turn = (h->again++ + (int)p->sunrises) % TURNS;
+    if (house == CAT_HOUSE) {
+        h->feather = 420;
+        g->sound = p->homes & CATS_HOME ? CHIME : RUSTLE;
+        note(g, p->homes & CATS_HOME ? turn % 2 ? "Pounce! Pounce! Missed. Pounce!" : "Everybody is awake now" : "Nobody. Somewhere in the village, six tails twitch");
+        return NULL;
+    }
+    if (house == CLOCK_HOUSE && !(p->homes & CLOCKS_DONE)) {
+        g->sound = UI;
+        return "Tea is at three. One clock says it was hours ago and another says it isn't yet. Cobb won't pour until they agree. The cake looks very good.";
+    }
+    if (house == SWEET_HOUSE || house == TALLA_HOUSE || house == CLOCK_HOUSE) {
+        p->hp = 100;
+        g->energy = g->mana = 100;
+        g->sound = CHIME;
+    } else
+        g->sound = RUSTLE;
+    return words[house][turn];
+}
 const char *homesVisit(Game *g, int site) {
     Save *p = &g->p;
     if (site >= HOUSE_DOOR && site < HOUSE_DOOR + HOUSEHOLDS) {
@@ -435,6 +482,8 @@ const char *homesVisit(Game *g, int site) {
         goOut(g, site - HOUSE_OUT);
         return NULL;
     }
+    if (site >= HOMELY && site < HOMELY + HOUSEHOLDS)
+        return homely(g, site - HOMELY);
     if (site >= KITTEN && site < KITTEN + KITTENS)
         return findKitten(g, site - KITTEN);
     if (site >= EGG_LEVER && site < EGG_LEVER + LEVERS)

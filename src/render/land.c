@@ -15,7 +15,19 @@ void quad(V a, V b, V c, V d, Color col) {
     tri(a, b, c, col);
     tri(c, d, a, col);
 }
+// Two boxes that share a face exactly take turns being in front, and the wall
+// flickers as you walk by. So no two kinds of box are quite the size they say.
+// The most is 3 mm, and it goes by shape and color, so nothing ever changes.
+static float shy(float w, float h, float d, Color c) {
+    unsigned n = (unsigned)lrintf(fabsf(w) * 1000) * 7919u + (unsigned)lrintf(fabsf(h) * 1000) * 104729u +
+                 (unsigned)lrintf(fabsf(d) * 1000) * 1299709u + (unsigned)c * 2654435761u;
+    n ^= n >> 15;
+    return (n * 2246822519u >> 16) % 13 * .00025f;
+}
 void box3(float x, float y, float z, float w, float h, float d, Color c) {
+    float s = shy(w, h, d, c);
+    if (w > .03f && d > .03f && h > .03f) // Paint and paper stay as thin as they are
+        w += s, d += s, y -= s, h += 2 * s;
     V a = {x - w, y, z - d}, b = {x + w, y, z - d}, e = {x + w, y, z + d}, f = {x - w, y, z + d};
     V A = {x - w, y + h, z - d}, B = {x + w, y + h, z - d}, E = {x + w, y + h, z + d},
       F = {x - w, y + h, z + d};

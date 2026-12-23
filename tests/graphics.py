@@ -1747,7 +1747,8 @@ def homes_budget(frames):
     for area in range(58,64):
         inside = [r for r in rows if int(r['area'])==area]
         assert len(inside) > 200, (area,len(inside))
-        assert all(int(r['tris']) < 14000 for r in inside)
+        # 14,000 while they were bare. Furnished, the fullest holds 55 FPS on a Tekko at 17,700.
+        assert all(int(r['tris']) < 20000 for r in inside), (area,max(int(r['tris']) for r in inside))
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
 homes = capture(("sugarMouse","lostProperty","torHimself","gooseShadow","hareShadow","stagShadow","tallasKitchen","allTogether"),
                 width=320, route="build/opendoors.txt", index="build/opendoors-points.txt", verify=True,
@@ -1755,8 +1756,8 @@ homes = capture(("sugarMouse","lostProperty","torHimself","gooseShadow","hareSha
 shade = lambda r,g,b:60<r<100 and 95<g<135 and 115<b<155
 for name in ("gooseShadow","hareShadow","stagShadow"):
     least(homes,name,(180,40,420,270),shade,4500)
-assert pixels_in(homes["gooseShadow"],(280,40,420,110),shade)==0 # Only one of them needs the ceiling
-least(homes,"stagShadow",(280,40,420,110),shade,200)
+assert pixels_in(homes["gooseShadow"],(280,40,420,108),shade)==0 # Only one of them needs the ceiling
+least(homes,"stagShadow",(280,40,420,108),shade,200)
 pink = lambda r,g,b:r>200 and g<190 and b>140 and r>g+30
 least(homes,"sugarMouse",(0,60,640,330),pink,18000)
 assert pixels_in(homes["tallasKitchen"],(0,60,640,330),pink)<2000

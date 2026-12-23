@@ -76,7 +76,7 @@ static void bed(const Game *g, int i, float t) {
     for (int k = 0; k < 4; k++)
         low = fminf(low, ground(s->x + (k & 1 ? 1 : -1), s->z + (k & 2 ? .7f : -.7f)));
     float tall = y + .3f - low + .1f;
-    box3(s->x, low - .1f, s->z, .92f, tall - .1f, .62f, what & WET ? WETSOIL : SOIL);
+    box3(s->x, low - .1f, s->z, .95f, tall - .1f, .64f, what & WET ? WETSOIL : SOIL);
     for (int k = -1; k <= 1; k += 2) {
         box3(s->x, low - .1f, s->z + .66f * k, 1, tall, .05f, PLANK);
         box3(s->x + .97f * k, low - .1f, s->z, .05f, tall, .66f, PLANK);
@@ -101,9 +101,14 @@ static void barrow(const Game *g) {
     for (int i = 0; i < 4; i++) {
         int k = (i + 1) % 4;
         quad(low[k], low[i], high[i], high[k], i % 2 ? 0x4f8f86 : 0x5fa79b);
-        quad(low[i], low[k], high[k], high[i], 0x3a6b66);
+        // The inside is a sheet of its own, a plank's width in.
+        V a = low[i], b = low[k], c = high[k], d = high[i];
+        a.x = x + .93f * (a.x - x), b.x = x + .93f * (b.x - x), c.x = x + .93f * (c.x - x), d.x = x + .93f * (d.x - x);
+        a.z = z + .9f * (a.z - z), b.z = z + .9f * (b.z - z), c.z = z + .9f * (c.z - z), d.z = z + .9f * (d.z - z);
+        quad(a, b, c, d, 0x3a6b66);
+        quad(d, c, high[k], high[i], 0x6fb8ab); // The rim
     }
-    quad((V){x - .66f, y + .76f, z - .43f}, (V){x + .66f, y + .76f, z - .43f}, (V){x + .66f, y + .76f, z + .43f}, (V){x - .66f, y + .76f, z + .43f}, SOIL);
+    quad((V){x - .64f, y + .76f, z - .41f}, (V){x + .64f, y + .76f, z - .41f}, (V){x + .64f, y + .76f, z + .41f}, (V){x - .64f, y + .76f, z + .41f}, SOIL);
     taper(x - .92f, y + .04f, z - .05f, .25f, .25f, .1f, 9, 0x3b3444);
     limb((V){x - .92f, y + .25f, z - .1f}, (V){x - .92f, y + .25f, z + .1f}, .25f, .25f, 9, 0x3b3444);
     for (int k = -1; k <= 1; k += 2) {
@@ -120,10 +125,10 @@ static void barrow(const Game *g) {
     stick(x + 2.1f, 0, z + .5f, .06f, .05f, 1.7f, 5, POST);
     float sx = x + 2.1f, sz = z + .42f, sy = ground(sx, sz);
     box3(sx, sy + 1.05f, sz, .62f, .52f, .04f, 0xf4ead2);
-    box3(sx, sy + 1.05f, sz + .03f, .67f, .57f, .03f, POST);
+    box3(sx, sy + 1.02f, sz + .05f, .67f, .58f, .04f, POST);
     for (int k = -1; k <= 1; k += 2) { // Two muddy knees
-        taper(sx + .22f * k, sy + 1.17f, sz - .05f, .13f, .13f, .02f, 9, 0x6b4632);
-        limb((V){sx + .22f * k, sy + 1.3f, sz - .045f}, (V){sx + .22f * k, sy + 1.3f, sz - .055f}, .14f, .14f, 9, 0x6b4632);
+        taper(sx + .22f * k, sy + 1.17f, sz - .075f, .13f, .13f, .02f, 9, 0x6b4632);
+        limb((V){sx + .22f * k, sy + 1.3f, sz - .03f}, (V){sx + .22f * k, sy + 1.3f, sz - .07f}, .14f, .14f, 9, 0x6b4632);
     }
     if (g->p.club & PRESIDENT) { // A flag for you
         stick(sx - .9f, 0, sz + .1f, .045f, .03f, 2.7f, 5, PLANK);

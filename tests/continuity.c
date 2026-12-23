@@ -33,6 +33,15 @@ void checkDirections(const Game *here) {
         assert(list->count > 0 && list->count == list->totals[list->filter]);
         for (int i = 0; i < list->count; ++i) {
             int id = list->ids[i];
+            if (list->filter == LIST_ASIDE) {
+                int k = id - QUEST_COUNT;
+                assert(sideNotice(k) && (sideOpen(p, k) || sideDone(p, k)));
+                if (sideOpen(p, k) && farState(p, farStopOf(sideArea(p, k))) == PLACE_HIDDEN)
+                    fprintf(stderr, "Nobody could find %s: %s is off the map\n", sideNotice(k)->title, places[sideArea(p, k)].name);
+                if (sideOpen(p, k)) // And the needle can always start for it
+                    assert(sideArea(p, k) >= 0 && farStopOf(sideArea(p, k)) >= 0 && farState(p, farStopOf(sideArea(p, k))) != PLACE_HIDDEN);
+                continue;
+            }
             if (list->filter == LIST_HERE) {
                 assert(!completed(p,id) && list->metres[id] >= 0);
                 if (i)

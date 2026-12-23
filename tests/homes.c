@@ -201,6 +201,18 @@ void homesChecks(void) {
             assert(valid(&g.p));
             said += line != NULL;
         }
+    // And the other thing to do in each house, every way it can go.
+    for (int house = 0; house < HOUSEHOLDS; house++)
+        for (int done = 0; done < 2; done++) {
+            resume(&g, within(house, done ? HOMES_BITS & ~(3u * CARRIED | 7u * HOUSE_CAT) : ALL));
+            g.p.hp = 40;
+            for (int i = 0; i < 5; i++) {
+                const char *line = homesVisit(&g, HOMELY + house);
+                assert(house == CAT_HOUSE ? !line && g.household.feather && g.notice : *line && strlen(line) <= 157);
+                assert(valid(&g.p));
+            }
+            assert(g.p.hp == (house == SWEET_HOUSE || house == TALLA_HOUSE || (house == CLOCK_HOUSE && done) ? 100 : 40));
+        }
     for (int i = 0; i < SWEETS; i++)
         assert(strlen(sweets[i].words) < 110 && strlen(sweets[i].eaten) < 110 && sweets[i].price > 0);
     // Things that can't have happened

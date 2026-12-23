@@ -109,6 +109,16 @@ static void floodLayout(int area, int startZ, int chair) {
             }
             g.p.table = done;
         }
+        if (area >= SWEET_SHOP && area <= CLOCK_ROOM) {
+            // Before anybody has been found, when all but one have, and with everyone asleep.
+            const unsigned during[] = {63, 63 | (ALL_KITTENS & ~((unsigned)FOUND_KITTEN << CAT_HOUSE)), 63 | ALL_KITTENS | MET_TIBB | CATS_HOME};
+            for (int k = 0; k < 3; k++) {
+                g.p.homes = during[k];
+                int mine = nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+        }
         if (area == MERIDIAN)
             for (int m = MOON_SOCKET; m <= SUN_SOCKET; m++)
                 if (atMirror(m, x, z) && dist(sites[m].x - x, sites[m].z - z) < .5f)
@@ -235,6 +245,11 @@ void reachChecks(void) {
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);
+    for (int house = 0; house < HOUSEHOLDS; house++)
+        flood(SWEET_SHOP + house, -2);
+    // The tide has a walk of its own, in coast.c. The bell there is just inside the gap.
+    const Site *shelly = sites + WAYBELL + MAP_COAST;
+    newOnes[WAYBELL + MAP_COAST] = clear(GLASS_COAST, 0, -22.4f, shelly->x, shelly->z) && !occupied(&g, GLASS_COAST, shelly->x, shelly->z, .32f);
     for (int i = JUNIPER; i < SITES; i++)
         assert(newOnes[i]);
     flood(INN, -2);

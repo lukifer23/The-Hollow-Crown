@@ -46,6 +46,7 @@
     F(FramebufferRenderbuffer)                                                                     \
     F(CheckFramebufferStatus)                                                                      \
     F(DepthFunc)                                                                                   \
+    F(DepthMask)                                                                                   \
     F(Viewport)                                                                                    \
     F(ClearColor)                                                                                  \
     F(Clear)                                                                                       \

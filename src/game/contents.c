@@ -33,6 +33,8 @@ static bool matches(const QuestList *list, int filter, int id) {
         return !done;
     case LIST_HERE:
         return !done && list->metres[id] >= 0;
+    case LIST_ASIDE: // Those aren't chapters. See filterList.
+        return false;
     default:
         return true;
     }
@@ -53,9 +55,26 @@ static void filterList(Game *g, int chosen) {
             }
         list->ids[i] = id;
     }
+    // Side adventures have a page to themselves. The ones still to do go first.
+    for (int done = 0; done < 2 && list->filter == LIST_ASIDE; done++)
+        for (int k = 0; k < SIDE_NOTICES; k++)
+            if (done ? sideDone(&g->p, k) : sideOpen(&g->p, k))
+                list->ids[list->count++] = QUEST_COUNT + k;
     for (int k = 0; k < list->count; ++k)
         if (list->ids[k] == chosen)
             list->cursor = k;
+}
+static void followSide(Game *g, int k, bool map) {
+    int spot = sideSite(&g->p, k);
+    if (spot >= 0)
+        followSpot(g, spot);
+    else
+        followArea(g, sideArea(&g->p, k));
+    g->page = PLAY;
+    note(g, "The needle knows the way");
+    if (map)
+        openFarMap(g);
+    g->sound = RUSTLE;
 }
 
 void openContents(Game *g) {
@@ -70,6 +89,8 @@ void openContents(Game *g) {
         for (int k = 0; k < LIST_FILTERS; ++k)
             list->totals[k] += matches(list, k, story);
     }
+    for (int k = 0; k < SIDE_NOTICES; ++k)
+        list->totals[LIST_ASIDE] += sideOpen(&g->p, k) || sideDone(&g->p, k);
     list->missing = pendingStories(&g->p);
     filterList(g, id);
     g->page = CONTENTS;
@@ -146,12 +167,7 @@ static void turnNotices(Game *g, unsigned h) {
         list->cursor = (list->cursor + n + delta) % n;
         g->sound = RUSTLE;
     } else if (list->count && (h & (A | X)) && list->ids[list->cursor] >= QUEST_COUNT) {
-        followArea(g, sideArea(&g->p, list->ids[list->cursor] - QUEST_COUNT));
-        g->page = PLAY;
-        note(g, "The needle knows the way");
-        if (h & A)
-            openFarMap(g);
-        g->sound = RUSTLE;
+        followSide(g, list->ids[list->cursor] - QUEST_COUNT, h & A);
     } else if (list->count && (h & (A | X))) {
         int id = copyLead(g, list->ids[list->cursor]);
         g->page = BOOK;
@@ -201,6 +217,9 @@ void browseContents(Game *g, Cmd c) {
         g->sound = RUSTLE;
     } else if (h & (UP | DOWN)) {
         list->cursor = (list->cursor + list->count + (h & UP ? -1 : 1)) % list->count;
+    } else if (id >= QUEST_COUNT) {
+        if (h & (A | X | Y) && !sideDone(&g->p, id - QUEST_COUNT))
+            followSide(g, id - QUEST_COUNT, h & A);
     } else if ((h & X) && !completed(&g->p, id)) {
         // Same explicit change of destination as X on the individual page.
         g->page = BOOK;

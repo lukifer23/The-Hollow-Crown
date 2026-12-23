@@ -341,6 +341,7 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200004, 0), # no houses at all
               current[:92] + pack('<II', 0x200006, 0), # nobody new
               current[:92] + pack('<II', 0x200007, 0), # no club
+              current[:92] + pack('<II', 0x20000c, 0), # no bells
               current[:92] + pack('<II', 0x200008, 1), # a bean, and nobody to grow it
               current[:92] + pack('<IIII', 0x200007, 1, 0x200008, 5), # marrows on the first day
               current[:92] + pack('<II', 0x200006, 8), # a favor for somebody you haven't met
@@ -593,7 +594,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
-                      current[:92]+pack('<II',0x20000c,1),
+                      current[:92]+pack('<II',0x20000d,1),
+                      current[:92]+pack('<II',0x20000c,1<<27), # a twenty-eighth bell
                       current[:92]+pack('<II',0x210004,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),

@@ -165,7 +165,7 @@ void contentsPanel(const Game *g) {
         return;
     }
     const QuestList *q = &g->index;
-    static const char *const names[] = {"All", "Open", "Here", "Done"};
+    static const char *const names[] = {"All", "Open", "Here", "Side", "Done"};
     rect(0, 0, 640, 480, INK, 146);
     panel(17, 12, 606, 456);
     icon(41, 29, 36, I_BOOK, GOLD);
@@ -176,12 +176,12 @@ void contentsPanel(const Game *g) {
     label(-516, 32, 0, TEAL, "%d / %d done", q->totals[LIST_DONE], QUEST_COUNT);
 
     for (int i = 0; i < LIST_FILTERS; ++i) {
-        int x = 43 + i * 140;
+        int x = 43 + i * 112;
         bool selected = q->filter == i;
-        rect(x, 73, 133, 34, selected ? SELECTED : 0x202e45, 255);
+        rect(x, 73, 106, 34, selected ? SELECTED : 0x202e45, 255);
         if (selected)
-            rect(x, 105, 133, 2, TEAL, 255);
-        label(-x - 66, 78, 0,
+            rect(x, 105, 106, 2, TEAL, 255);
+        label(-x - 53, 78, 0,
               selected       ? CREAM
               : q->totals[i] ? MUTED
                              : 0x8290a2,
@@ -197,13 +197,19 @@ void contentsPanel(const Game *g) {
     int pick = q->ids[q->cursor];
     for (int row = 0; row < rows && first + row < q->count; ++row) {
         int k = first + row, id = q->ids[k], y = 119 + row * 37;
-        bool done = hasPage(q->complete, id), hot = k == q->cursor;
+        const SideNotice *side = sideNotice(id - QUEST_COUNT);
+        bool done = side ? sideDone(&g->p, id - QUEST_COUNT) : hasPage(q->complete, id), hot = k == q->cursor;
         if (hot || row % 2 == 0)
             rect(40, y, 546, 36, hot ? 0x334e60 : 0x1a273e, 255);
         if (hot)
             rect(40, y, 4, 36, GOLD, 255);
-        icon(51, y + 5, 26, done ? I_CHECK : questIcon(id), done ? TEAL : GOLD);
-        label(87, y + 6, 0, hot ? GOLD : CREAM, "%s", questTitle(id));
+        icon(51, y + 5, 26, done ? I_CHECK : side ? I_COMPASS : questIcon(id), done ? TEAL : GOLD);
+        label(87, y + 6, 0, hot ? GOLD : CREAM, "%s", side ? side->title : questTitle(id));
+        if (side) {
+            const char *where = places[sideArea(&g->p, id - QUEST_COUNT)].name;
+            label(577 - textWidth(where, 0), y + 6, 0, MUTED, "%s", where);
+            continue;
+        }
         if (g->p.tracked == id && !done)
             icon(391, y + 7, 22, I_PIN, TEAL);
         char dist[30];
@@ -219,8 +225,19 @@ void contentsPanel(const Game *g) {
         rect(595, 119, 4, 220, 0x34435b, 255);
         rect(595, 119 + first * 220 / q->count, 4, rows * 220 / q->count, GOLD, 255);
     }
-    bool done = hasPage(q->complete, pick);
     rect(41, 351, 553, 1, 0x7a715e, 255);
+    const SideNotice *aside = sideNotice(pick - QUEST_COUNT);
+    if (aside) {
+        int k = pick - QUEST_COUNT;
+        bool over = sideDone(&g->p, k);
+        icon(49, 362, 26, over ? I_CHECK : I_COMPASS, over ? GOLD : TEAL);
+        label(87, 363, 0, over ? GOLD : TEAL, "%s", over ? "Done, and very well too" : aside->action);
+        label(50, 398, 0, GOLD, "%s", signedDanger(sideArea(&g->p, k)) ? "Only if you want to" : "Side adventure");
+        label(-551, 398, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
+        label(-320, 430, 0, CREAM, "%s", over ? "Left / Right   Filter        B   Back" : "A   Follow + map        X   Follow        B   Back");
+        return;
+    }
+    bool done = hasPage(q->complete, pick);
     icon(49, 362, 26, done ? questIcon(pick) : I_COMPASS, done ? GOLD : TEAL);
     label(87, 363, 0, done ? GOLD : TEAL, "%s",
           done ? outcome(&g->p, pick) : questStep(g, pick)->goal);

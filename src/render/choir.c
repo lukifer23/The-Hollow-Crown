@@ -204,7 +204,7 @@ static void lightRail(void) {
     wheel((V){12.4f, 1.1f, s->z - 1.7f}, .36f, .06f, 9, BRASS);
 }
 static void apse(void) {
-    dais(0, 0, 15.2f, 4.6f, .5f, 16, RIB);
+    dais(0, .012f, 15.2f, 4.6f, .5f, 16, RIB);
     // The pipe from the palace ends in a horn wide enough to sleep in.
     const Site *s = sites + PALACE_PIPE;
     limb((V){12.6f, 9, 15.8f}, (V){12.2f, 2.6f, 15.4f}, .32f, .34f, 9, BRASS);
@@ -215,7 +215,7 @@ static void apse(void) {
              .4f, .4f, 9, 0x8a5a36);
     (void)s;
     s = sites + BREATH_GRATE;
-    dais(s->x - .9f, 0, s->z + .9f, 1.35f, .16f, 12, DAMP);
+    dais(s->x - .9f, .012f, s->z + .9f, 1.35f, .16f, 12, DAMP);
     for (int i = -3; i <= 3; i++)
         box3(s->x - .9f + .3f * i, .17f, s->z + .9f, .05f, .07f, sqrtf(1.4f - .09f * i * i), 0x34384c);
 }

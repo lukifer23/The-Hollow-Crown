@@ -159,6 +159,10 @@ void interact(Game *g, int i) {
         note(g, area == FIELD ? "Brindlewick" : places[area].name);
         return;
     }
+    if (i >= WAYBELL && i <= WAYBELL_LAST) {
+        ringWaybell(g, i);
+        return;
+    }
     if (p->riding)
         dismount(g);
     g->sound = UI;
@@ -197,7 +201,8 @@ void interact(Game *g, int i) {
                                : i < COTTAGE_PLANS ? homesVisit(g, i)
                                : i < JUNIPER ? cottageVisit(g, i)
                                : i < BURDOCK ? companyVisit(g, i)
-                               : clubVisit(g, i);
+                               : i < HOMELY ? clubVisit(g, i)
+                                            : homesVisit(g, i);
         if (!line)
             return;
     }

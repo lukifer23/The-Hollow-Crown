@@ -70,6 +70,20 @@ Every place you've found is on one big sheet of paper. Open it with **Start → 
 
 ![King's Rest from a long way off, with a pin on Bettany the baker](shots/map/closer.png)
 
+### Waybells
+
+There's a bell on a post in the middle of Brindlewick, humming. There's another in every place on the world map, 27 in all. Nobody remembers who hung them.
+
+![The waybell in Brindlewick](shots/bells/waybell.jpg)
+![Ring for where?](shots/bells/ring.png)
+
+* **Find a place once and its bell knows you.** You don't have to ring it first.
+* **Stand by a bell and press A.** Pick a place on the map and press **A** again. You're there. **B** lets go of the rope.
+* **You have to be at a bell to use one.** The world map from the menu still sets the needle, and **bells are on every local map** so you can find the nearest.
+* A place with a **red sign** is still dangerous when you arrive by bell. You'll be standing by the way in, not in the middle of it.
+* A horse can't hold a rope. Rowan waits, and comes when you call.
+* Every bell has a name, and most have a problem. Say hello to Saucepan.
+
 ### Maps of one place
 
 Press **Select → A** for the map of where you are, or **X** on the world map for anywhere you've been. **L1** and **R1** turn to the next place when you came from the world map.
