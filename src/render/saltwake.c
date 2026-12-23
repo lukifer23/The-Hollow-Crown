@@ -1,4 +1,6 @@
+#include <stdlib.h>
 #include "dungeon.h"
+#include "masonry.h"
 
 // Saltwake. Limewash over tarred plinths, copper beaten like the fins of
 // a fish. The vent in every roof once carried the salt smoke out to sea.
@@ -15,6 +17,25 @@ enum {
     FOAM = 0xb7ecd8
 };
 
+// Copper beaten into overlapping scales, laid over one side of a swept roof.
+// Every other course is offset, and here and there one has gone green.
+static void finScales(float x, float y, float z, float w, float d, float h, Color c) {
+    enum { ROWS = 4 };
+    for (int r = 0; r < ROWS; r++) {
+        float lo = r / (float)ROWS, hi = lo + .74f / ROWS;
+        int n = 5 + r % 2;
+        for (int k = 0; k < n; k++) {
+            float u = -1 + 2.f * k / n, v = u + 2.f / n, m = (u + v) * .5f;
+#define ON(U, T) (V){x + w * (U) * (1 - .29f * (T)), y + (1 - (T)) * (.30f * fabsf(U) - .16f) + (T) * h + .035f, z + d * (1 - (T)) * 1.012f}
+            unsigned odd = (unsigned)(k * 7 + r * 13 + (int)(x * 3)) % 11;
+            Color one = odd == 3 ? SURF : shade(c, .86f + .05f * odd + .06f * r);
+            V a = ON(u, lo + .09f), b = ON(v, lo + .09f), e = ON(m, lo + .005f);
+            quad(a, b, ON(v, hi), ON(u, hi), one);
+            tri(a, e, b, shade(one, .82f));
+#undef ON
+        }
+    }
+}
 static void finRoof(float x, float y, float z, float w, float d, float h, int kind, bool small) {
     const Color tile[] = {TIDE, DEEP, RUST};
     Color c = tile[kind];
@@ -30,6 +51,7 @@ static void finRoof(float x, float y, float z, float w, float d, float h, int ki
             shade(c, s < 0 ? .65f : 1.33f));
         if (small)
             continue;
+        finScales(x, y, z, w, d * s, h, c);
         limb(a, b, .077f, .087f, 4, BRASS);
         limb(b, e, .087f, .077f, 4, BRASS);
         limb(a, p, .09f, .06f, 4, SURF);
@@ -95,6 +117,52 @@ static void tideHome(const TideHouse *t, bool small) {
     for (int k = 0; k < 5; k++)
         box3(x + front * (w + .43f), y + 2.44f, z + .38f * (k - 2), .64f, .14f, .19f,
              k % 2 ? LIME : REEF);
+    // Whoever lives here. Shutters, a lamp, pots and something drying outside.
+    int who = abs((int)(x * 3 + z));
+    const Color paint[] = {REEF, TIDE, BRASS, 0x7c5a8c};
+    Face f = {x + front * w, z, front, 0};
+    for (int s = -1; s <= 1; s += 2) {
+        shutterPair(&f, d * .58f * s * front, y + 1.04f, .435f, 1.08f, paint[who % 4]);
+        if (s < 0)
+            flowerBox(&f, d * .58f * s * front, y + .98f, .5f, who + s);
+    }
+    wallLantern(&f, .98f, y + 1.9f, SUNLIT);
+    for (int s = -1; s <= 1; s += 2) {
+        Face g = {x, z + s * d, 0, s};
+        plate(&g, 0, y + .75f, .05f, .09f, eave - 1.05f, TEAK);
+        for (int k = -1; k <= 1; k += 2)
+            quad(upon(&g, w * .92f * k, y + eave * .27f + 1.37f, .05f), upon(&g, w * .92f * k, y + eave * .27f + 1.6f, .05f), upon(&g, w * .45f * k, y + eave - .34f, .05f), upon(&g, w * .34f * k, y + eave - .34f, .05f), TEAK);
+        plate(&g, 0, y + eave * .27f + 1.24f, .05f, w * .95f, .13f, TEAK);
+        // Limewash comes off in patches, and the older coat shows.
+        for (int k = 0; k < 3; k++)
+            facing(&g, w * (-.78f + .66f * k), y + .86f + .27f * ((who + k) % 4), .012f, .32f + .11f * ((who + k) % 3), .15f, shade(c, .87f));
+    }
+    if (who % 2) { // A net over a rail
+        Face g = {x, z + d, 0, 1};
+        slab(&g, 0, y + eave * .82f, .3f, w * .72f, .07f, .07f, TEAK);
+        for (int k = -4; k < 5; k++) { // Two flat strands from every knot
+            for (int o = -1; o <= 1; o += 2) {
+                V top = upon(&g, w * .15f * k, y + eave * .82f, .36f), low = upon(&g, w * .15f * k + .26f * o, y + eave * .42f, .38f);
+                tri(top, low, (V){low.x + .05f, low.y + .02f, low.z}, o > 0 ? 0xc9b48a : 0xa89272);
+            }
+            if (k & 1) {
+                V p = upon(&g, w * .15f * k, y + eave * .42f, .42f);
+                limb((V){p.x, p.y - .1f, p.z}, (V){p.x, p.y + .08f, p.z}, .1f, 0, 4, k > 0 ? REEF : SUNLIT);
+            }
+        }
+    } else { // Supper, a row of it
+        Face g = {x, z + d, 0, 1};
+        facing(&g, 0, y + eave * .80f, .36f, w * .72f, .03f, 0xc9b48a);
+        for (int k = 0; k < 6; k++) {
+            float u = w * (-.6f + .24f * k), top = y + eave * .80f;
+            Color fish = k % 3 ? MOONLIT : SURF;
+            quad(upon(&g, u, top - .02f, .37f), upon(&g, u + .17f, top - .32f, .39f), upon(&g, u, top - .7f, .37f), upon(&g, u - .17f, top - .32f, .39f), fish);
+            tri(upon(&g, u, top - .62f, .38f), upon(&g, u + .16f, top - .88f, .38f), upon(&g, u - .16f, top - .88f, .38f), shade(fish, .8f));
+        }
+    }
+    float side = d * .84f * (who % 3 ? 1 : -1);
+    taper(x + front * (w + .52f), y - .1f, z + side, .34f, .31f, .82f, 6, TEAK);
+    linkBeam((V){x + front * (w + .52f), y + .27f, z + side}, (V){x + front * (w + .52f), y + .35f, z + side}, .37f, .37f, 6, BRASS);
 }
 
 // Water uses one horizontal plane with a fixed world-space tile grid.

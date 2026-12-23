@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "dungeon.h"
 #include "thicket.h"
 
@@ -25,6 +26,25 @@ static void dimling(const Enemy *e, V pos, float t, bool lit) {
     part(&q, (V){0, .46f, 0}, (V){0, .84f, -.03f}, .5f, .24f, 9, top);
     for (int k = -1; k <= 1; k += 2) // Something like ears
         part(&q, (V){.2f * k, .74f, 0}, (V){.32f * k, 1.02f + .05f * sinf(t * 3 + k), -.06f}, .11f, .01f, 5, skin);
+    if (gone < .7f) { // Paws, a tail with a curl in it, and a few stars that came along
+        for (int k = -1; k <= 1; k += 2)
+            part(&q, (V){.18f * k, .05f, .34f}, (V){.2f * k, .05f, .5f + .05f * sinf(e->walk + k)}, .1f, .06f, 5, top);
+        float wag = .14f * sinf(t * 3.3f + pos.x);
+        V a = {0, .24f, -.38f}, b = {wag * .6f, .34f, -.66f}, c = {wag, .6f, -.72f}, d = {wag * 1.2f, .7f, -.56f};
+        part(&q, a, b, .13f, .1f, 5, skin);
+        part(&q, b, c, .1f, .07f, 5, top);
+        part(&q, c, d, .07f, .02f, 5, top);
+        part(&q, (V){-.03f, .82f, 0}, (V){.05f, 1.0f, .1f}, .07f, .01f, 4, top); // One tuft
+        if (lit) {
+            part(&q, (V){-.07f, .41f, .475f}, (V){.07f, .41f - .03f * (e->wind != 0), .475f}, .02f + .02f * w, .02f + .02f * w, 5, DUSK);
+            int first = nv;
+            for (int i = 0; i < 6; i++) {
+                float h = .4f + .07f * i, r = .52f - .12f * (h > .5f ? (h - .5f) * 3 : 0), u = 1.5f + .7f * i, z = .035f + .01f * sinf(t * 2.3f + i);
+                part(&q, (V){r * sinf(u), h, r * cosf(u)}, (V){r * sinf(u), h + z, r * cosf(u)}, z * .7f, .004f, 4, i % 2 ? 0xfff0c8 : 0xcfc0ff);
+            }
+            aglow(first);
+        }
+    }
     if (gone < .6f)
         eyes(&q, .17f, .54f, .42f, e->wind ? .1f : .08f, e->wind ? 0xffd08a : EYEPALE);
 }
@@ -43,6 +63,20 @@ static void snuffer(const Enemy *e, V pos, float t, bool lit) {
     part(&q, b, (V){b.x, b.y + .16f, b.z - .02f}, .1f, .02f, 6, brass);
     for (int k = -1; k <= 1; k += 2)
         part(&q, (V){a.x + .4f * k, 1.02f, .3f * back}, (V){a.x + .62f * k, .92f + .3f * w, .22f}, .05f, .035f, 5, dark);
+    if (!e->fading) { // Old wax, a brass band, a mended dent and a ring to hang it by
+        for (int i = 0; i < 7; i++) {
+            float u = .5f + i * .9f, d = .12f + .07f * (i * 3 % 4);
+            part(&q, (V){a.x + .455f * sinf(u), a.y + .04f, a.z + .455f * cosf(u)}, (V){a.x + .47f * sinf(u), a.y - d, a.z + .47f * cosf(u)}, .045f, .03f, 4, lit ? WAXY : dark);
+        }
+        V m = {(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2};
+        part(&q, (V){m.x, m.y - .02f, m.z}, (V){m.x, m.y + .05f, m.z}, .3f, .28f, 10, brass);
+        for (int i = 0; i < 6; i++) {
+            float u = i * PI / 3, v = u + PI / 3;
+            part(&q, (V){b.x + .11f * sinf(u), b.y + .23f + .11f * cosf(u), b.z}, (V){b.x + .11f * sinf(v), b.y + .23f + .11f * cosf(v), b.z}, .022f, .022f, 4, brass);
+        }
+        part(&q, (V){a.x - .1f, 1.0f, a.z + .43f}, (V){a.x + .1f, 1.0f, a.z + .43f}, .03f + .05f * w, .03f + .05f * w, 6, 0x22203a);
+        part(&q, (V){-.2f, 1.1f, a.z - .3f}, (V){-.22f, 1.1f, a.z - .36f}, .1f, .09f, 5, lit ? 0xa9705a : dark);
+    }
     if (!e->fading)
         eyes(&q, .13f, 1.14f, .3f + .7f * back, .06f, e->wind ? 0xffd08a : EYEPALE);
     if (e->wind) { // Drawing in

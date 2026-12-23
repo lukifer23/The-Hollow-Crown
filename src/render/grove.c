@@ -60,8 +60,8 @@ void middleTree(Tree t, bool village) {
     Color c = village ? (t.kind == TREE_AMBER_TREE ? 0xd78336 : 0x67a13e) : leaf[t.kind];
     stem(x, y, z, .342f * h, h * 3.72f, birch ? 0xe4cead : 0x674039);
     float rim = h * (village ? 3.48f : 3.64f), radius = h * (birch ? 1.41f : 2.25f);
-    limb((V){x, y + rim, z}, (V){x, y + 1.76f * h, z}, radius, 0, 6, shade(c, .77f));
-    taper(x, y + rim, z, radius, h * (birch ? .29f : .602f), h * (birch ? 3.11f : 1.829f), 6, c);
+    // The same uneven crown as the near tree, so nothing changes shape on the way in.
+    foliage(x, y + (village ? 1.85f : 2.09f) * h, z, radius, rim + h * (birch ? 3.11f : 1.829f) - (village ? 1.85f : 2.09f) * h, village ? 7 : 6, c);
     float dx = village ? h : sinf(x + z) * h;
     taper(x + dx, y + (village ? 4.25f : 4.03f) * h, z + (village ? 0 : .67f) * h, .96f * h, 0,
           h * (village ? 1.47f : 1.76f), 4, shade(c, 1.21f));

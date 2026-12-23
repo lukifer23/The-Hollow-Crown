@@ -296,10 +296,31 @@ static void armor(const Enemy *e, bool captain, V pos, float t) {
         for (int i = 0; i < 5; i++) // A crest of coral, like a very stern crown.
             part(&q, (V){head.x, 2.14f, head.z + .16f - .1f * i},
                  (V){head.x + .05f * sinf(i * 2.f), 2.62f - .06f * abs(i - 2), head.z + .2f - .16f * i}, .07f, .02f, 5, CORAL);
-    else
+    else { // The old guard's plate: shoulders, a comb on the helmet, a slotted visor and a belt.
+        for (int k = -1; k <= 1; k += 2) {
+            V top = {.42f * k + sway, 1.74f, bow};
+            for (int i = 0; i < 3; i++)
+                part(&q, (V){top.x + .06f * i * k, top.y - .11f * i, top.z}, (V){top.x + (.12f + .06f * i) * k, top.y - .1f - .11f * i, top.z}, .19f - .01f * i, .2f - .02f * i, 6, i % 2 ? dark : steel);
+            part(&q, (V){top.x + .02f * k, top.y - .02f, top.z}, (V){top.x + .05f * k, top.y + .05f, top.z}, .08f, .03f, 5, trim);
+            part(&q, (V){.09f * k, .86f, .16f}, (V){.17f * k, .56f, .22f + step * k * .3f}, .15f, .12f, 4, k > 0 ? dark : steel);
+        }
+        part(&q, (V){0, .86f, 0}, (V){0, .94f, 0}, .345f, .355f, 9, 0x4b342e);
+        part(&q, (V){0, .9f, .33f}, (V){0, .9f, .39f}, .08f, .07f, 5, OLDBRASS);
+        for (int i = 0; i < 5; i++) {
+            float a = -.9f + .5f * i, b = a + .5f;
+            part(&q, (V){head.x, 1.98f + .27f * cosf(a), head.z - .02f + .27f * sinf(a)}, (V){head.x, 1.98f + .27f * cosf(b), head.z - .02f + .27f * sinf(b)}, .035f, .035f, 4, trim);
+        }
+        for (int i = -1; i <= 1; i++)
+            part(&q, (V){head.x + .1f * i, 1.74f, head.z + .235f - .03f * abs(i)}, (V){head.x + .1f * i, 1.84f, head.z + .27f - .03f * abs(i)}, .02f, .02f, 3, 0x141a26);
+        part(&q, (V){sway, 1.42f, bow + .37f}, (V){sway, 1.42f, bow + .43f}, .1f, .07f, 6, trim); // A drowned sun
+        for (int i = 0; i < 6; i++) {
+            float a = i * PI / 3;
+            part(&q, (V){sway + .1f * sinf(a), 1.42f + .1f * cosf(a), bow + .40f}, (V){sway + .18f * sinf(a), 1.42f + .18f * cosf(a), bow + .39f}, .025f, .008f, 3, trim);
+        }
         for (int i = 0; i < 4; i++) // Barnacles.
             part(&q, (V){.38f - .08f * i, 1.5f + .06f * (i % 2), .16f + .05f * i},
                  (V){.43f - .08f * i, 1.56f + .06f * (i % 2), .24f + .05f * i}, .06f, .03f, 5, BONEWHITE);
+    }
     // Right arm and its blade. Straight up for the warning, then all the way down.
     V shoulder = {.46f + sway, 1.56f, bow};
     float up = raise * (1 - hit), down = swing;
@@ -346,6 +367,18 @@ static void armor(const Enemy *e, bool captain, V pos, float t) {
     for (int i = 0; i < 3; i++)
         part(&q, (V){a.x, low + .18f + .42f * i, a.z + .03f}, (V){b.x, low + .18f + .42f * i, b.z + .03f}, .045f, .045f, 4,
              i == 1 ? OLDBRASS : VERDIGRIS);
+    // Hinges, a ring that still knocks, and weed that likes it there.
+    float dz = turn / .42f;
+    for (int i = 0; i < 6; i++) {
+        float a = i * PI / 3, b = a + PI / 3, y = low + .8f;
+        part(&q, (V){x + .1f * sinf(a), y + .1f * cosf(a), z + .1f * sinf(a) * dz + .07f}, (V){x + .1f * sinf(b), y + .1f * cosf(b), z + .1f * sinf(b) * dz + .07f}, .02f, .02f, 4, OLDBRASS);
+    }
+    for (int i = 0; i < 6; i++) {
+        float u = -.33f + .33f * (i % 3), y = low + .18f + .84f * (i / 3);
+        part(&q, (V){x + u, y, z + u * dz + .05f}, (V){x + u, y, z + u * dz + .11f}, .035f, .02f, 5, 0xc3cbd6);
+    }
+    for (int i = 0; i < 3; i++)
+        part(&q, (V){x + .12f + .11f * i, low + 1.16f - .06f * i, z + (.12f + .11f * i) * dz + .06f}, (V){x + .1f + .12f * i, low + .8f - .1f * i, z + (.1f + .12f * i) * dz + .1f}, .04f, .015f, 3, i % 2 ? KELP : 0x568a63);
 }
 static void wisp(const Enemy *e, V pos, float t) {
     float k = e->fading ? e->fading / (float)STILL_TICKS : 1, bob = .12f * sinf(t * 2.7f + pos.x);

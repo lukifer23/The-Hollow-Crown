@@ -149,11 +149,12 @@ static void youngTree(Tree t) {
         Color bark = birch ? 0xe4cead : 0x674039, leaf = colors[t.kind];
         float r = birch ? 1.41f : 2.21f;
         taper(x, y - .71f, z, h * .31f, h * .13f, 4.29f * h, 5, bark);
-        taper(x, y + 2.13f * h, z, .64f * r * h, r * h, 1.51f * h, 6, shade(leaf, .69f));
-        taper(x, y + 3.64f * h, z, r * h, .33f * r * h, (birch ? 3.11f : 1.77f) * h, 6, leaf);
         float dx = sinf(x + z) * h;
-        taper(x + dx, y + 4.03f * h, z + .67f * h, h * .95f, .31f * h, 1.76f * h, 4,
-              shade(leaf, 1.19f));
+        foliage(x, y + 2.09f * h, z, r * h, (birch ? 3.3f : 3.31f) * h, 6, leaf);
+        if (birch)
+            foliage(x + .2f * dx, y + 4.1f * h, z + .1f * h, .98f * h, 2.65f * h, 5, shade(leaf, 1.1f));
+        else
+            foliage(x + dx, y + 3.4f * h, z + .67f * h, 1.13f * h, 2.41f * h, 5, shade(leaf, 1.13f));
         if (t.kind == TREE_APPLE_TREE)
             for (int a = 0; a < 5; a++)
                 taper(x + cosf(a * 2.51f) * 1.85f * h, y + 2.74f * h,

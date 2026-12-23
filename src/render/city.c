@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "city.h"
 #include "masonry.h"
 #include "dungeon.h"
@@ -636,6 +637,22 @@ static void tinGuard(const Enemy *e, V pos, float t) {
     part(&q, (V){0, 1.5f, 0}, (V){0, 1.74f, -.1f}, .03f, .08f, 5, 0xd9705a);
     if (gone < .7f)
         eyes(&q, .08f, 1.3f, .2f, .035f, e->wind ? 0xffb45c : 0x9fe0ff);
+    // It says PEAS, more or less. The key at the back is for opening it.
+    part(&q, (V){0, .72f, .04f}, (V){0, .97f, .04f}, .325f, .335f, 9, 0xf4ead0);
+    for (int k = -1; k <= 1; k++)
+        part(&q, (V){.1f * k, .84f - .03f * (k == 0), .33f}, (V){.1f * k, .84f - .03f * (k == 0), .39f}, .055f, .035f, 6, k ? 0x6fae5a : 0x8cc46a);
+    for (int k = -1; k <= 1; k += 2) {
+        part(&q, (V){.24f * k, 1.0f, 0}, (V){.42f * k, .96f, 0}, .13f, .06f, 6, lit); // Bottle tops for shoulders
+        part(&q, (V){.02f * k, 1.2f, .23f}, (V){.14f * k, 1.17f, .2f}, .035f, .01f, 4, dark); // A riveted mustache
+        part(&q, (V){.21f * k, 1.38f, 0}, (V){.25f * k, 1.38f, 0}, .04f, .03f, 5, lit);
+    }
+    float wind = t * (e->wind ? 9 : 1.4f);
+    part(&q, (V){0, .84f, -.3f}, (V){0, .84f, -.46f}, .03f, .03f, 5, HONEYWOOD);
+    for (int k = -1; k <= 1; k += 2) {
+        V hub = {0, .84f, -.46f}, ear = {.15f * k * cosf(wind), .84f + .15f * k * sinf(wind), -.46f};
+        part(&q, hub, ear, .025f, .06f, 5, HONEYWOOD);
+    }
+    part(&q, (V){.02f, 1.5f, -.16f}, (V){.03f, 1.62f, -.3f}, .22f, .21f, 9, tin); // The lid, still attached
     // The tray, in front unless it's busy.
     V l = open ? (V){-.62f, .74f, -.1f} : (V){-.12f, .86f, .5f};
     part(&q, (V){-.32f, .94f, 0}, l, .07f, .06f, 5, dark);
@@ -663,6 +680,26 @@ static void mothlight(const Enemy *e, V pos, float t) {
         tri(root, low, back, edge);
         tri(root, back, low, edge);
         part(&q, (V){.06f * k, .2f, .3f}, (V){.2f * k, .42f, .46f}, .016f, .04f, 4, fur);
+        // A round spot on each wing, a pale hem, and a small pair behind.
+        V mid = in(&q, .5f * k, .24f + .22f * flap, .02f), up = in(&q, .56f * k, .29f + .25f * flap, .16f), side = in(&q, .66f * k, .27f + .28f * flap, -.02f), under = in(&q, .5f * k, .2f + .22f * flap, -.13f), near = in(&q, .37f * k, .22f + .16f * flap, .0f);
+        for (int s = -1; s <= 1; s += 2) {
+            float y = .014f * s;
+            V a = {up.x, up.y + y, up.z}, b = {side.x, side.y + y, side.z}, c = {under.x, under.y + y, under.z}, d = {near.x, near.y + y, near.z}, m = {mid.x, mid.y + y * 1.6f, mid.z};
+            quad(a, b, c, d, 0xffd98a);
+            tri((V){(a.x + m.x) / 2, m.y, (a.z + m.z) / 2}, (V){(b.x + m.x) / 2, m.y, (b.z + m.z) / 2}, (V){(c.x + m.x) / 2, m.y, (c.z + m.z) / 2}, 0x4a3a5c);
+        }
+        V hem = in(&q, .93f * k, .30f + .43f * flap, .16f);
+        tri(tip, hem, low, 0xffe9c8);
+        tri(low, hem, tip, 0xffe9c8);
+        V tail = in(&q, .42f * k, .0f + .14f * flap, -.66f);
+        tri(back, low, tail, wing);
+        tri(back, tail, low, wing);
+        for (int i = 0; i < 2; i++) // Feet, tucked up
+            part(&q, (V){.08f * k, -.03f, .1f - .16f * i}, (V){.13f * k, -.16f, .16f - .16f * i}, .025f, .015f, 3, 0x7a6a72);
+    }
+    for (int i = 0; i < 7; i++) { // A collar, for evenings
+        float a = i * 2 * PI / 7;
+        part(&q, (V){.12f * sinf(a), .07f + .12f * cosf(a), .1f}, (V){.25f * sinf(a), .09f + .23f * cosf(a), .0f}, .07f, .015f, 4, i % 2 ? fur : 0xfff6e4);
     }
     if (gone < .6f)
         eyes(&q, .08f, .14f, .34f, .05f, 0x2c2a44);

@@ -150,6 +150,21 @@ static void glimmer(const Enemy *e, V pos, float t) {
     }
     part(&q, (V){0, 1.44f, lean * .5f}, (V){0, 1.8f, lean * .6f}, .15f, .13f, 8, c);
     part(&q, (V){0, 1.8f, lean * .6f}, (V){.05f, 1.98f, lean * .6f - .08f}, .16f, .03f, 6, GLASSLIT);
+    // Edges. Splinters stand up at the shoulders and trail behind like a coat.
+    for (int k = -1; k <= 1; k += 2) {
+        for (int i = 0; i < 3; i++)
+            part(&q, (V){(.18f + .07f * i) * k, 1.4f, lean * .4f}, (V){(.24f + .12f * i) * k, 1.68f - .09f * i, lean * .4f - .06f}, .05f, .005f, 4, i % 2 ? c : GLASSLIT);
+        part(&q, (V){.13f * k, .42f, .12f * sinf(e->walk + (k > 0 ? PI : 0))}, (V){.13f * k, .52f, .06f + .12f * sinf(e->walk + (k > 0 ? PI : 0))}, .1f, .02f, 4, GLASSLIT);
+        part(&q, (V){.09f * k, 1.78f, lean * .6f - .02f}, (V){.17f * k, 2.04f, lean * .6f - .16f}, .05f, .005f, 4, c);
+    }
+    for (int i = -1; i <= 1; i++) {
+        V a = in(&q, .16f * i - .08f, 1.3f, lean * .4f - .06f), b = in(&q, .16f * i + .08f, 1.3f, lean * .4f - .06f), d = in(&q, .24f * i + sway, .36f + .08f * abs(i), -.26f - .06f * sinf(t * 2.1f + i));
+        tri(a, b, d, i ? dark : c);
+        tri(b, a, d, i ? c : dark);
+    }
+    part(&q, (V){0, 1.2f, lean * .4f + .04f}, (V){0, 1.2f, lean * .4f + .1f}, .09f, .01f, 4, 0xffffff);
+    for (int k = -1; k <= 1; k += 2)
+        part(&q, (V){0, 1.2f, lean * .4f + .04f}, (V){.2f * k, 1.36f, lean * .4f + .04f}, .012f, .012f, 3, dark);
     aglow(first);
     if (gone < .4f)
         eyes(&q, .065f, 1.64f, .14f + lean * .6f, .03f, 0x2f4f78);

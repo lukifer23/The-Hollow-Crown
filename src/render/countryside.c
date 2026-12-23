@@ -3,9 +3,36 @@
 
 // Most of the colour in Windmere is concentrated at the edge of the
 // silhouette. Branches, blossom and fruit use the same seeded survey.
+static float leafRand(int i) {
+    float v = sinf(i * 83.1f + 4.7f) * 19273.7f;
+    return v - floorf(v);
+}
+// Boughs reach out unevenly and hang at different heights, so no two sides of
+// a crown match. Each bough has a dark belly, a lit face and a brighter top.
+void foliage(float x, float y, float z, float r, float h, int n, Color c) {
+    V low[8], mid[8], high[8];
+    int seed = abs((int)(x * 7.3f) + (int)(z * 13.1f));
+    float turn = seed * .77f;
+    V tip = {x + .16f * r * sinf(turn), y + h, z + .16f * r * cosf(turn)};
+    for (int k = 0; k < n; k++) {
+        float a = turn + k * 2 * PI / n, b = a + .42f;
+        float out = r * (k % 2 ? .80f : 1.02f) * (.92f + .18f * leafRand(seed + k));
+        float up = h * ((k % 2 ? .47f : .33f) + .09f * leafRand(seed * 3 + k));
+        low[k] = (V){x + .42f * r * sinf(a), y + h * .1f * (k % 2), z + .42f * r * cosf(a)};
+        mid[k] = (V){x + out * sinf(a), y + up, z + out * cosf(a)};
+        high[k] = (V){x + .60f * r * sinf(b), y + h * (.74f + .1f * leafRand(seed * 5 + k)), z + .60f * r * cosf(b)};
+    }
+    for (int k = 0; k < n; k++) {
+        int m = (k + 1) % n;
+        float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * sinf(turn + k * 2 * PI / n);
+        quad(low[k], low[m], mid[m], mid[k], shade(c, .66f * light));
+        tri(mid[k], mid[m], high[k], shade(c, .98f * light));
+        tri(mid[m], high[m], high[k], shade(c, .87f * light));
+        tri(high[k], high[m], tip, shade(c, 1.19f * light));
+    }
+}
 static void crown(float x, float y, float z, float h, Color color) {
-    taper(x, y, z, .55f * h, 1.38f * h, 1.13f * h, 6, shade(color, .77f));
-    taper(x, y + 1.13f * h, z, 1.38f * h, .53f * h, 1.11f * h, 6, color);
+    foliage(x, y - .06f * h, z, 1.42f * h, 2.38f * h, 6, color);
 }
 void canopy(Tree b, float y) {
     float x = b.x, z = b.z, h = b.size;
@@ -35,8 +62,10 @@ void canopy(Tree b, float y) {
         for (int i = 0; i < 4; i++)
             taper(x, y + (.46f + .68f * i) * h, z, (.277f - .019f * i) * h, (.27f - .019f * i) * h,
                   .093f * h, 6, 0x614449);
-        taper(x, y + 2.418f * h, z, .73f * h, 1.43f * h, 1.679f * h, 6, 0x708838);
-        taper(x, y + 4.089f * h, z, 1.43f * h, .32f * h, 2.657f * h, 6, 0xc6b441);
+        // Tall and slim, in three loose skirts that lighten toward the top.
+        foliage(x, y + 2.27f * h, z, 1.42f * h, 2.36f * h, 6, 0x8c9a3c);
+        foliage(x + .16f * h, y + 3.71f * h, z - .1f * h, 1.17f * h, 2.12f * h, 5, 0xb5aa40);
+        foliage(x - .07f * h, y + 5.02f * h, z + .06f * h, .79f * h, 1.86f * h, 5, 0xd6c44c);
         return;
     }
     Color leaves = apple ? 0x82ac3b : 0xdd858c;

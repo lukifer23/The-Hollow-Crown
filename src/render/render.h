@@ -160,6 +160,8 @@ void clockwork(Game *g);
 void countryMotion(const Game *g);
 void fieldPlants(int a, int x, int z);
 void canopy(Tree b, float y);
+// A broad-leaved crown: r is its reach, h its height from the lowest leaf.
+void foliage(float x, float y, float z, float r, float h, int n, Color c);
 void house(int index);
 void watchtower(void);
 void villageDetails(int X, int Z);

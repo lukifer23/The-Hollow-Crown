@@ -220,9 +220,12 @@ void terrain(int area, int X, int Z, bool middle) {
                       shade(b.kind ? 0x206353 : 0x244e51, 1 + j * .14));
         } else {
             Color col = b.kind == 2 ? 0xd78336 : 0x67a13e;
-            taper(x, y + 1.9 * h, z, 1.1 * h, 2.25 * h, 1.58 * h, 7, shade(col, .77));
-            taper(x, y + 3.48 * h, z, 2.25 * h, .68 * h, 1.87 * h, 7, col);
-            taper(x + h, y + 4.25 * h, z, .96 * h, .32 * h, 1.47 * h, 5, shade(col, 1.21));
+            // Two boughs show under the leaves, and three crowns share the light.
+            limb((V){x, y + 1.3f * h, z}, (V){x + 1.05f * h, y + 2.75f * h, z + .3f * h}, .15f * h, .07f * h, 4, 0x683f36);
+            limb((V){x, y + 1.6f * h, z}, (V){x - .95f * h, y + 2.9f * h, z - .4f * h}, .14f * h, .07f * h, 4, 0x5b3732);
+            foliage(x, y + 1.85f * h, z, 2.26f * h, 3.52f * h, 7, col);
+            foliage(x + 1.02f * h, y + 3.5f * h, z + .1f * h, 1.18f * h, 2.2f * h, 5, shade(col, 1.13f));
+            foliage(x - .82f * h, y + 3.32f * h, z - .55f * h, 1.06f * h, 1.72f * h, 5, shade(col, .95f));
         }
         treerange(i, begin);
     }

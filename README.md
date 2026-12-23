@@ -2,11 +2,84 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [Hushwater](#somebody-singing-low) · [Emberfall](#a-splinter-in-the-mountain) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [Another dawn](#another-dawn) · [The last meeting](#the-last-meeting) · [An inn to own](#an-inn-of-your-own) · [Hunts](#the-nightwardens) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+**[What's new](#whats-new)**
+
+* **Start here.** [Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
+* **The story, in order.** [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [The mountain pass](#the-laurel-stair) · [The dragon in the pass](#the-shadow-shepherd) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [Bellbough](#the-second-knock) · [Owlhold](#leave-a-light-on) · [The Drowned March](#the-bell-in-the-water) · [The Drowned Choir](#the-keeper-under-the-water) · [Emberfall](#a-splinter-in-the-mountain) · [Hushwater](#somebody-singing-low) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [Another dawn](#another-dawn)
+* **Things to do.** [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
+* **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#the-refinement-pass)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
+
+## What's new
+
+The campaign is finished from the first morning to the last meeting. Now the whole game is being made better, one release at a time, before it grows again.
+
+| Version | What changed |
+|---|---|
+| **0.93 · Leaves and Little Things** | Every leafy tree in the valley has a new crown. Saltwake has shutters, nets and supper drying on a line. Eight small creatures have been dressed. One has a fried egg on its back. [Pictures and checks](docs/VALIDATION.md#093--leaves-and-little-things) |
+| **0.92 · Somebody Lives Here** | Homes on ledges in Emberfall and Hushwater, a real chalk cliff on the Glass Coast, dressed stone in the choir and crypt, leafier woods and a furnished inn. [Pictures and checks](docs/VALIDATION.md#092--somebody-lives-here) |
+| **0.91 · Best Clothes** | King's Rest and its palace built again, and ten bosses redrawn. [Pictures and checks](docs/VALIDATION.md#091--best-clothes) |
+| **0.90 · A Proper Fight** | Big opponents last long enough to be seen, and the Briar King has a shape of his own. Story difficulty is as gentle as before. [How it works](docs/VALIDATION.md#090--a-proper-fight) |
+| **0.89 · Honest Work** | Every work slip can be finished, the inn earns by itself and old friends have heard how the story ended. [What was fixed](docs/VALIDATION.md#089--honest-work) |
+| **0.88 · The Clear Road** | Smoother walking and riding across the whole outdoor game. [Measurements](docs/VALIDATION.md#088--the-clear-road) |
+
+![The same road through the valley before and after the new trees](docs/shots/bones/treesBeforeAfter.jpg)
+
+![The square in King's Rest before and after](docs/shots/bones/squareBeforeAfter.jpg)
+
+![Emberfall before and after, with homes up the cavern wall](docs/shots/bones/emberfallBeforeAfter.jpg)
+
+[What comes next](docs/ROADMAP.md#the-refinement-pass) · [Everything found and fixed](docs/AUDIT.md)
+
+## Play the development preview
+
+**On the three configured Tekkos (0.93, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-093) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
+
+Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
+
+```sh
+./build.sh desktop
+./build/crown
+```
+
+Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and face. Turn with the shoulders, see the back with **Y**, zoom with **X** and press **Select** for a second page. Confirm with **A** or Enter. Look for Orrin’s gold diamond by the village bell.
+
+| Action | Tekko | Keyboard and mouse |
+|---|---|---|
+| Move and look | Left and right sticks | WASD and mouse or J/L and I/K |
+| Talk or confirm | A | E or Enter |
+| Ask a question while talking | R1 | R |
+| Dodge or go back | B | Q or Backspace |
+| Jump or glide | Y | Space |
+| Sprint | L2 | Left Shift |
+| Attack and guard | X and L1 | Left click and F |
+| Cast and shoot | R1 and R2 | R and right click |
+| Leave a shadow inside the Watch | Tap R1 | Tap R |
+| Switch weapons | Left and Right | Left and Right |
+| Quick item | Down | Down |
+| Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
+| Journal and pause | Select and Start separately | Tab and Escape |
+| [Grand Bestiary](#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
+| Story so far | Start, then Y | Escape, then Space |
+| Places in Hearthvale | Select, A, Left | Tab, E, Left |
+| Road sign, then road or footpath | A, then A or X | E, then E or left click |
+| Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
+| Trace a walk on the map | L2, Left / Right | Left Shift, Left / Right |
+| Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |
+| Return to the bell from the cursor | Y, A | Space, E |
+| Arrange furniture and shelves anywhere in the cottage | R1 | R |
+| Change the rug, banner or windowsills at the loom | A | E |
+
+**Change the camera** with **Start → Settings → Up once → A**. This switches between Third person and First person. Press **B** twice to return. On goodluckOS, pressing Start and Select together can close the game.
+
+In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](docs/TRAVELERS_GUIDE.md#the-cottage-wardrobe)
+
+## Saving
+
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.93 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## Your first morning
 
@@ -83,18 +156,7 @@ Wick lends you a Leafwing. [Try the crossing](docs/shots/leafwing.mp4) from an o
 
 ## The Age of Shadows
 
-### Work at the bell
-
-**0.74 · [Small jobs for spare hours](docs/TRAVELERS_GUIDE.md#work-at-the-bell)**
-
-Ivi is out of starblooms. A goose called the Professor has been staring at a milestone all morning. Open the bell board and press **Y** for the Work page.
-
-| Five slips, a new mix each sunrise | Walk Biscuit home |
-|---|---|
-| ![Five jobs with their clients and pay](docs/shots/work/workPage.png) | ![A goose keeps pace beside the traveler on the mill road](docs/shots/work/walkHome.jpg) |
-| ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
-
-Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 45 stories, so nothing is lost by leaving them on the board.
+The newest chapters come first.
 
 ### Another Dawn
 
@@ -333,6 +395,19 @@ The game now opens on a sunrise above the valley, with your own traveler, their 
 | ![The title screen with a traveler, a rabbit, a horse and a young dragon](docs/shots/title/title.jpg) | ![A ledger of time, distance, coins and fish](docs/shots/title/travels.jpg) |
 
 Press **Y** for [Your travels](docs/TRAVELERS_GUIDE.md#your-travels). Press **Start** while making a traveler to give them a name. If you want a slot back, **X** sets a traveler aside after a long press, and X again can [bring them back](docs/TRAVELERS_GUIDE.md#erase-a-traveler). Saves from earlier versions work as they are.
+
+### Work at the bell
+
+**0.74 · [Small jobs for spare hours](docs/TRAVELERS_GUIDE.md#work-at-the-bell)**
+
+Ivi is out of starblooms. A goose called the Professor has been staring at a milestone all morning. Open the bell board and press **Y** for the Work page.
+
+| Five slips, a new mix each sunrise | Walk Biscuit home |
+|---|---|
+| ![Five jobs with their clients and pay](docs/shots/work/workPage.png) | ![A goose keeps pace beside the traveler on the mill road](docs/shots/work/walkHome.jpg) |
+| ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
+
+Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 45 stories, so nothing is lost by leaving them on the board.
 
 ### The Second Knock
 
@@ -814,56 +889,9 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 [Story so far](docs/TRAVELERS_GUIDE.md#story-so-far) · [The Bellcut](docs/TRAVELERS_GUIDE.md#the-bellcut) · [The old clock](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](docs/TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](docs/TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](docs/VALIDATION.md#0531--across-the-divide)
 
-## Play the development preview
-
-**On the three configured Tekkos (0.92, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-087) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
-
-Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
-
-```sh
-./build.sh desktop
-./build/crown
-```
-
-Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and face. Turn with the shoulders, see the back with **Y**, zoom with **X** and press **Select** for a second page. Confirm with **A** or Enter. Look for Orrin’s gold diamond by the village bell.
-
-| Action | Tekko | Keyboard and mouse |
-|---|---|---|
-| Move and look | Left and right sticks | WASD and mouse or J/L and I/K |
-| Talk or confirm | A | E or Enter |
-| Ask a question while talking | R1 | R |
-| Dodge or go back | B | Q or Backspace |
-| Jump or glide | Y | Space |
-| Sprint | L2 | Left Shift |
-| Attack and guard | X and L1 | Left click and F |
-| Cast and shoot | R1 and R2 | R and right click |
-| Leave a shadow inside the Watch | Tap R1 | Tap R |
-| Switch weapons | Left and Right | Left and Right |
-| Quick item | Down | Down |
-| Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
-| Journal and pause | Select and Start separately | Tab and Escape |
-| [Grand Bestiary](#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
-| Story so far | Start, then Y | Escape, then Space |
-| Places in Hearthvale | Select, A, Left | Tab, E, Left |
-| Road sign, then road or footpath | A, then A or X | E, then E or left click |
-| Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
-| Trace a walk on the map | L2, Left / Right | Left Shift, Left / Right |
-| Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |
-| Return to the bell from the cursor | Y, A | Space, E |
-| Arrange furniture and shelves anywhere in the cottage | R1 | R |
-| Change the rug, banner or windowsills at the loom | A | E |
-
-**Change the camera** with **Start → Settings → Up once → A**. This switches between Third person and First person. Press **B** twice to return. On goodluckOS, pressing Start and Select together can close the game.
-
-In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](docs/TRAVELERS_GUIDE.md#the-cottage-wardrobe)
-
-## Saving
-
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.92 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
-
 ## First journeys
 
-You can follow the village bell from Orrin’s doorstep or leave town right away. There are 36 journal stories in the development build. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
+You can follow the village bell from Orrin’s doorstep or leave town right away. There are 45 journal stories. The first 15 are in the book when you arrive. Copy leads for the others from the bell board, or discover them yourself. Some leads take you to a first step in another story. Press **Select** to see your story, **Y** for a hint or **R2** to see the list. A check means the quest is complete. Press **X** on a finished page to find another open quest.
 
 * [Work at the bell](#work-at-the-bell) has small jobs for a few coins. Open the bell board and press **Y**.
 * [The Second Knock](#the-second-knock) opens at the bell board or on entering Bellbough. Follow the three east arches through Bellwater Falls and Blackroot.
@@ -880,11 +908,29 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 
 [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Valley map](docs/shots/walkPreview.png) · [Field notes and recordings](docs/FIELD_NOTES.md) · [What’s next](docs/ROADMAP.md)
 
-Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road. [The Age of Shadows](docs/ROADMAP.md#from-the-watch-to-a-new-dawn) starts inside the fort. The four Citadel interiors are open. The Vault and co-op are still ahead. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road, and [The Age of Shadows](docs/ROADMAP.md#from-the-watch-to-a-new-dawn) runs from the fort to the last meeting and home again. There is no co-op. See [research](docs/RESEARCH.md) and [provenance](THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
 
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+### On the handheld
+
+Automated runs on the original Tekko One, 480×360 world and 640×480 output. The screen can show 55 frames a second.
+
+| Where | Average FPS | Measured with |
+|---|---:|---|
+| Long Road, the first walk through the valley | 52.5 | [0.93](docs/VALIDATION.md#physical-093) |
+| Saltwake | 54.3 | [0.93](docs/VALIDATION.md#physical-093) |
+| Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](docs/VALIDATION.md#physical-092) |
+| The Drowned March | 53.4 | [0.92](docs/VALIDATION.md#physical-092) |
+| King's Rest and the long hall | 55.0 and 55.1 | [0.91](docs/VALIDATION.md#physical-091) |
+| The middle of Brindlewick, the slowest place in the game | 36.8 | [0.88](docs/VALIDATION.md#physical-088) |
+
+In those 0.91 to 0.93 runs no frame in play took 50 ms and memory stayed under 50 MiB.
+
+<details>
+<summary>Measurements from earlier versions</summary>
 
 On the [original Tekko with 0.88](docs/VALIDATION.md#physical-088), the opening of [Long Road](benchmarks/tekko/0.88-longroad-480.csv.gz) averaged **52.6 FPS**, up from 48.1 in 0.87, and [Briar Edge with its fights](benchmarks/tekko/0.88-briar-480.csv.gz) **49.2 FPS**, up from 44.1. The middle of Brindlewick is the slowest ordinary place at 36.8, up from 33.1. Indoor rooms hold 55. These are short recorded routes, not a long evening of play.
 
@@ -931,6 +977,8 @@ The [original Tekko running 0.66](docs/VALIDATION.md#physical-066) reached the f
 The [earlier 0.63 run on the third Tekko](docs/VALIDATION.md#physical-063) averaged 46.58 fps through the first adventure and 43.67 fps through the chimes quest at 480×360. Both reached the first frame in under 3.3 seconds. The slowest gameplay frame took 69 ms, including 62 ms for a save. Peak process memory was 43.1 MiB.
 
 On the [original Tekko at 480×360](docs/VALIDATION.md#physical-061) the 0.61 village run took 18.29 ms median and 36.34 ms p95 per gameplay frame. Sparring took 18.16 ms and 36.19 ms. Both controller replays verified progress after reloading from the card. Peak process memory was 40.8 MiB. The [0.60 results](docs/VALIDATION.md#physical-060) include the kettle crab trip and riding.
+
+</details>
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks

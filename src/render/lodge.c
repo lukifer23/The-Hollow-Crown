@@ -734,6 +734,20 @@ void cellarBody(const Enemy *e, int kind, V pos, float t) {
         for (int i = -1; i <= 1; i += 2)
             limb((V){at.x + .4f * i * c, at.y + .56f * k, at.z - .4f * i * s}, (V){at.x + .54f * i * c, at.y + .44f * k, at.z - .54f * i * s}, .05f, .05f, 5, REDCOPPER);
         eyesOn(at, e->yaw, .37f * k, at.y + .46f * k, .14f, .075f, !e->stun && !e->fading);
+        // Still full. The soup is nobody's fault, and it slops when it hops.
+        Stand q = {at, s, c, k, k};
+        float slop = .03f * sinf(t * 7 + pos.x) + .1f * hop;
+        part(&q, (V){0, .69f, 0}, (V){0, .71f + slop, 0}, .35f, .33f, 10, tint ? tint : 0x9ec46a);
+        for (int i = 0; i < 4; i++) {
+            float a = 1.3f + i * 1.5f, up = fmodf(t * .8f + i * .27f, 1);
+            part(&q, (V){.2f * sinf(a), .7f + slop, .2f * cosf(a)}, (V){.2f * sinf(a), .74f + slop + .06f * up, .2f * cosf(a)}, .07f * (1 - up) + .02f, .02f, 5, i % 2 ? 0xffb35c : 0xc6e08a);
+            part(&q, (V){.41f * sinf(a), .7f, .41f * cosf(a)}, (V){.43f * sinf(a), .5f - .07f * (i % 3), .43f * cosf(a)}, .05f, .035f, 4, 0x86b05a); // A dribble
+        }
+        part(&q, (V){-.16f, .66f, -.12f}, (V){-.36f, 1.04f, -.24f}, .03f, .03f, 5, BOARD); // The spoon it won't give back
+        part(&q, (V){0, .4f, 0}, (V){0, .44f, 0}, .425f, .43f, 10, tint ? tint : 0x5a6178);
+        part(&q, (V){-.13f, .33f, .385f}, (V){.13f, .33f + .05f * (e->wind != 0), .385f}, .035f, .035f, 5, SOOT); // Mouth
+        part(&q, (V){.05f, .34f, .40f}, (V){.05f, .26f, .41f}, .035f, .03f, 4, 0xfff0d8); // Tooth
+        part(&q, (V){.3f, .3f, -.22f}, (V){.34f, .3f, -.25f}, .11f, .09f, 6, REDCOPPER); // Mended
         return;
     }
     if (kind == SKILLET) {
@@ -746,6 +760,20 @@ void cellarBody(const Enemy *e, int kind, V pos, float t) {
         limb((V){head.x - .06f * s, head.y + .2f, head.z - .06f * c}, (V){head.x + .05f * s, head.y + .2f, head.z + .05f * c}, .52f * k, .56f * k, 14, iron);
         limb((V){head.x + .04f * s, head.y + .2f, head.z + .04f * c}, (V){head.x + .06f * s, head.y + .2f, head.z + .06f * c}, .46f * k, .46f * k, 14, tint ? tint : 0x5d647b);
         eyesOn((V){head.x, 0, head.z}, e->yaw, .08f, head.y + .32f, .17f, .085f, !e->stun && !e->fading);
+        // There is an egg on the back. It has been there since breakfast.
+        Stand q = {{head.x, head.y + .2f, head.z}, s, c, k, k};
+        part(&q, (V){0, 0, -.06f}, (V){0, 0, -.09f}, .5f, .47f, 14, tint ? tint : 0x353849);
+        for (int i = 0; i < 5; i++) {
+            float a = i * 1.257f + .4f;
+            part(&q, (V){.03f + .15f * sinf(a), .02f + .15f * cosf(a), -.09f}, (V){.03f + .15f * sinf(a), .02f + .15f * cosf(a), -.115f - .004f * i}, .15f - .02f * (i % 2), .12f, 7, 0xfff4e0);
+        }
+        part(&q, (V){.03f, .04f, -.11f}, (V){.03f, .04f, -.18f}, .1f, .05f, 8, LAMP);
+        part(&q, (V){-.14f, -.17f, .065f}, (V){.14f, -.17f + .07f * (e->wind != 0), .065f}, .03f, .03f, 5, SOOT); // Mouth
+        for (int i = -1; i <= 1; i += 2) // Rivets, and a lip to pour from
+            part(&q, (V){.1f * i, -.4f, .05f}, (V){.1f * i, -.4f, .09f}, .035f, .025f, 5, tint ? tint : 0xa8b0c4);
+        part(&q, (V){.44f, .2f, 0}, (V){.62f, .28f, 0}, .09f, .04f, 4, iron);
+        part(&q, (V){-.12f, .02f, .062f}, (V){-.3f, .16f, .062f}, .012f, .02f, 3, 0x8d95ac); // Scratches
+        part(&q, (V){.18f, -.06f, .062f}, (V){.34f, .06f, .062f}, .012f, .02f, 3, 0x8d95ac);
         return;
     }
     // Forty suppers wide. It rocks from foot to foot, and the lid never sits straight.

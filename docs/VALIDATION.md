@@ -2867,3 +2867,43 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026
 | The Drowned March, 0.92 | 637 | 18.14 | 18.96 | 36.33 | 37.29 | 53.39 |
 
 No play frame reached 50 ms. The longest save was 1.99 ms and peak RSS 49,216 KiB across these runs and two longer recordings. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.91 game and a verified snapshot are kept under `.pre-092`. All 49 earlier recovery pairs were left alone. The choir, the crypt, the cellar, the inn and the Thornwild were not timed on the console.
+
+## 0.93 · Leaves and Little Things
+
+The third release of the picture pass covers the older country. No rule, route, conversation, person, reward or save record changed, and nothing was removed.
+
+![The same road through the valley before and after the new trees](shots/bones/treesBeforeAfter.jpg)
+![A Saltwake house before and after, with timbers, scales on the roof and shutters](shots/bones/saltwakeBeforeAfter.jpg)
+![Eight small creatures, before on the top row and after below](shots/bones/smallOnes.jpg)
+
+* **Leafy trees** have uneven boughs with dark bellies and bright tops. Birches grow in three loose skirts. The trees in the middle distance share the shape.
+* **Saltwake** has roofs of beaten copper scales, timbers, painted shutters, flower boxes, lamps, barrels, nets and a row of fish drying.
+* **Eight small creatures** were dressed: the drowned guard, the potling, the skillet, the dimling, the snuffer, the glimmer, the tin guard and the mothlight. How they move, hit and fall is the same.
+
+The older rooms, from the Hush Below to the Vault, were looked at in the same sheets and left as they were.
+
+### Checks
+
+* All 134 routes and unit groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU. Migration, sound, assets, conversations, poses and storage failures passed too, along with all 87 packaged replays.
+* **The rules did not move.** All 85 recorded routes and the opening are byte-identical with 0.92.
+* All 96 picture checks passed and all 36 routes matched full geometry.
+* **Saltwake went over its page limit at first**, with 8,131 triangles where 8,000 are allowed. The nets and fish are flat now, and the limit was not changed.
+* Over the opening walk the new leaves add half a percent more triangles.
+
+Nobody has yet looked at the new creatures on the small screen at arm's length.
+
+The package is 27,631,789 bytes, SHA-256 `65ed866aa5032154fdd26158610529225de1eedaf6695eb616c829b51f1676cb`, with 91 manifest entries. The ARM executable is `b84e61622020efbc6bdc9890be17631e8719db45c0aa136826b2e9529d034a71`.
+
+### Physical 0.93
+
+Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle launcher. The runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recordings were not repeated after installation. The Saltwake rows are the same 11-second walk with the camera turning.
+
+| Recording and place | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Long Road, 0.92 | 1,830 | 18.14 | 19.22 | 36.32 | 37.24 | 52.58 |
+| Long Road, 0.93 | 1,830 | 18.14 | 27.76 | 36.35 | 44.12 | 52.50 |
+| Saltwake, 0.92 | 637 | 18.13 | 19.00 | 24.62 | 29.34 | 54.77 |
+| Saltwake, 0.93 | 637 | 18.14 | 19.18 | 27.89 | 37.04 | 54.32 |
+| Briar route, five areas | 2,566 | 18.14 | 36.29 | 36.38 | 37.31 | 49.85 |
+
+The new leaves and houses cost under half a frame a second. No play frame reached 50 ms. The longest save was 1.21 ms and peak RSS 48,960 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.92 game and a verified snapshot are kept under `.pre-093`, and all 50 earlier recovery pairs were left alone. The eight redrawn creatures were not timed in a fight on the console.
