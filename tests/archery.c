@@ -182,14 +182,14 @@ void stringChecks(void) {
     assert(q.fight.shots[0].pierce && q.fight.shots[0].charged &&
            fabsf(q.fight.shots[0].left + weapon(BOW)->release - 24) < .001f);
     run(&q, 70);
-    assert(q.enemy[BOLT].hp == 64 && q.enemy[PEAL].hp == 64 && q.enemy[CHIME_KITE].hp == 100);
+    assert(q.enemy[BOLT].hp == 52 && q.enemy[PEAL].hp == 52 && q.enemy[CHIME_KITE].hp == 100);
     assert(q.p.archery == 19 && q.fight.lastTarget == PEAL && q.fight.lastForm == SUNSTRING);
     q = rangeLane(15);
     q.enemy[BOLT].x = 1.64f;
     assert(bowTarget(&q) == PEAL);
     hold(&q, 38);
     run(&q, 70);
-    assert(q.enemy[BOLT].hp == 100 && q.enemy[PEAL].hp == 64 && q.enemy[CHIME_KITE].hp == 64);
+    assert(q.enemy[BOLT].hp == 100 && q.enemy[PEAL].hp == 52 && q.enemy[CHIME_KITE].hp == 52);
     q = rangeLane(13);
     hold(&q, 53);
     run(&q, 70);
@@ -206,7 +206,7 @@ void stringChecks(void) {
     assert(!missileLine(TRAINING, -4.4f, .54f, -4.4f, -8));
     hold(&q, 43);
     run(&q, 65);
-    assert(q.enemy[BOLT].hp == 64 && q.enemy[PEAL].hp == 100 && q.p.archery == 17);
+    assert(q.enemy[BOLT].hp == 52 && q.enemy[PEAL].hp == 100 && q.p.archery == 17);
     q = rangeLane(0);
     q.opt.assist = 0;
     q.p.yaw = q.face = .41f;

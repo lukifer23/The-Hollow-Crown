@@ -50,6 +50,32 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
         return;
     }
 }
+bool bigFoe(int n) {
+    return n == UNDERTOW || n == OLD_HEDGE_FOE || (n >= QUARRY_FOES && n < QUARRY_FOES + QUARRIES) || n == KING_FOE ||
+           n == COPPER_FOE || n == COLOSSUS_FOE || n == BIG_DIM_FOE || n == LOOKING_FOE || n == EMPTY_FOE || n == WINTER_FOE;
+}
+// Heavy blows stop anybody once. Something this big then plants its feet, so
+// that one move can't keep it from ever having a turn. A caught blow still does.
+bool staggered(Game *g, int n, int ticks) {
+    Enemy *e = g->enemy + n;
+    if (e->steady)
+        return false;
+    if (bigFoe(n))
+        e->steady = ticks + STEADY;
+    e->stun = e->stun > ticks ? e->stun : ticks;
+    e->wind = 0;
+    e->state = RECOVER;
+    return true;
+}
+// In twentieths. The health bar and the halfway mark never move, so everything
+// a big foe does is still seen by somebody who has come a long way first.
+static int lands(const Game *g, int n, int amount) {
+    static const int share[] = {20, 12, 9};
+    if (!bigFoe(n) || amount < 2)
+        return amount;
+    amount = (amount * share[g->opt.mode] + 10) / 20;
+    return amount ? amount : 1;
+}
 void strike(Game *g, int n, int id, int amount) {
     Enemy *e = g->enemy + n;
     const Encounter *foe = encounters + n;
@@ -84,6 +110,7 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (winterFoe(n) && !(amount = winterBlow(g, n, amount)))
         return;
+    amount = lands(g, n, amount);
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -512,15 +539,19 @@ bool combat(Game *g, Cmd c) {
             --f->sparks[i].life;
     if (f->conflict)
         --f->conflict;
-    if (f->parry)
-        --f->parry;
+    if (f->lapse)
+        --f->lapse;
+    if (f->parry && !--f->parry && g->opt.mode)
+        f->lapse = LAPSE; // Nothing came. Tapping away at the shield isn't timing.
     if (f->broken)
         --f->broken;
     g->shield = (c.held & L) && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
-    if (g->shield && (c.hit & L))
+    if (g->shield && (c.hit & L) && !f->lapse)
         f->parry = (g->opt.mode == 0 ? 18 : 10) + (p->outfit == FEATHER_MAIL ? 5 : 0);
-    if (!g->shield)
+    if (!g->shield && f->parry) {
         f->parry = 0;
+        f->lapse = g->opt.mode ? LAPSE : 0;
+    }
     for (int i = 0; i < ENCOUNTERS; i++) {
         Enemy *e = g->enemy + i;
         if (e->fading) {

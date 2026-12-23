@@ -100,6 +100,15 @@ The Captain uses the regular command, targeting, collision, projectile, contact,
 
 The practice roof uses the bounded interior mesh buffer with outdoor sky and light. The move guide shares the inlay and rail code at a smaller scale. The clock is omitted when between the shoulder camera and the traveler. Captain Clack uses two indexed body meshes and eleven joints.
 
+## Big opponents
+
+`bigFoe` in combat.c names the twelve that have an entrance and a second half. Two rules apply to them.
+
+* `lands` scales a blow in twentieths: 20 on Story, 12 on Adventure and 9 on Legend, never below one. Health and its bar keep their old numbers, so halfway marks and saves are untouched.
+* `staggered` is the only way to stop a foe with a heavy blow. A big one then has `Enemy.steady` for the length of the stagger and 240 ticks more, during which it refuses another. A perfect guard goes round this on purpose.
+
+`Fight.lapse` is set for 20 ticks when a catch window closes on nothing, outside Story. The shield still blocks. None of the three is saved.
+
 ## The Tin Parade
 
 The three performance records are 60 Hz simulation ticks. The act table binds each performance to one or two encounter IDs. The same strike, parry, stamina, ranged line checks, defensive skills and camera run here as outside. A missed guard consumes one ribbon and grants the usual hit protection. XP and coin awards occur only while changing a zero time to a positive time. A later flawless win can still add a rosette. Skills gain experience during practice.

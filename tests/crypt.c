@@ -283,6 +283,7 @@ static void company(void) {
     resume(&t, byTheLamp);
     t.page = PLAY;
     t.p.z = 11;
+    t.opt.mode = 0; // Every blow at its plain strength
     strike(&t, UNDERTOW, SWORD, 120);
     cryptPhase(&t);
     assert(!hostile(&t, UNDERTOW_WISPS));
@@ -300,7 +301,63 @@ static void company(void) {
     assert(!hostile(&t, UNDERTOW) && hostile(&t, CRYPT_FOES)); // He keeps his word.
     puts("PASS a safe line in three modes, a free second try, and a captain in two halves");
 }
+// Big fights last long enough to be seen. The bar never changes, so the
+// second half still starts at the halfway mark, and nobody can be held still.
+static void bigFights(void) {
+    static Game t;
+    static const int plain[] = {20, 12, 9};
+    int big = 0;
+    for (int n = 0; n < ENCOUNTERS; n++)
+        big += bigFoe(n);
+    assert(big == 12 && !bigFoe(BRASS_KEEPER) && !bigFoe(CRYPT_FOES) && !bigFoe(CORD_FOES));
+    for (int mode = 0; mode < 3; mode++) {
+        resume(&t, byTheLamp);
+        t.page = PLAY;
+        t.opt.mode = mode;
+        t.p.z = 11;
+        Enemy *e = t.enemy + UNDERTOW;
+        int hp = e->hp;
+        strike(&t, UNDERTOW, SWORD, 20);
+        assert(e->hp == hp - plain[mode] && t.fight.amount == plain[mode]);
+        strike(&t, UNDERTOW, SWORD, 1);
+        assert(e->hp == hp - plain[mode] - 1);
+        hp = t.enemy[CRYPT_FOES].hp;
+        assert(staggered(&t, CRYPT_FOES, 25) && staggered(&t, CRYPT_FOES, 25)); // Little ones never learn
+        // Once, and then not again until it has had a turn.
+        e->wind = 30;
+        assert(staggered(&t, UNDERTOW, 25) && e->stun == 25 && !e->wind);
+        e->stun = 0;
+        e->wind = 30;
+        assert(!staggered(&t, UNDERTOW, 60) && !e->stun && e->wind == 30);
+        int wait = 0;
+        while (e->steady) {
+            t.p.hp = 100;
+            t.p.x = 9;
+            t.p.z = -12;
+            advanceEnemy(&t, UNDERTOW);
+            assert(++wait < 400);
+        }
+        assert(wait >= STEADY && staggered(&t, UNDERTOW, 60) && e->stun == 60);
+        // A tap that catches nothing can't be followed at once by another. Story forgives it.
+        resume(&t, byTheLamp);
+        t.page = PLAY;
+        t.opt.mode = mode;
+        combat(&t, (Cmd){.held = L, .hit = L});
+        assert(t.shield && t.fight.parry == (mode ? 10 : 18));
+        combat(&t, (Cmd){0});
+        assert(!t.fight.parry && t.fight.lapse == (mode ? LAPSE : 0));
+        combat(&t, (Cmd){.held = L, .hit = L});
+        assert(t.shield && !t.fight.parry == !!mode); // It still blocks
+        combat(&t, (Cmd){0});
+        for (int i = 0; i < LAPSE; i++)
+            combat(&t, (Cmd){0});
+        combat(&t, (Cmd){.held = L, .hit = L});
+        assert(t.fight.parry);
+    }
+    puts("PASS twelve big foes, three lengths of fight and a shield that wants timing");
+}
 void cryptChecks(void) {
+    bigFights();
     records();
     shields();
     company();

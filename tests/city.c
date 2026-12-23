@@ -404,6 +404,7 @@ static void tinManners(void) {
     strike(&t, ARMOR_FOES, SWORD, 20);
     assert(tin->hp == 54 - 45);
     // It does whatever you did last.
+    t.opt.mode = 0; // Every blow at its plain strength
     static const int with[] = {SWORD, BOW, STAFF, BOW, SWORD};
     for (int i = 0; i < COUNT(with); i++) {
         big->hp = 200;

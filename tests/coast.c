@@ -601,6 +601,7 @@ static void looking(void) {
     b->wait = 40;
     strike(&t, LOOK_FOES, SWORD, 20);
     assert(b->hp == 46 - 5 - 25);
+    t.opt.mode = 0; // Every blow at its plain strength
     int hp = tall->hp;
     strike(&t, LOOKING_FOE, SWORD, 20);
     assert(tall->hp == hp - 5);

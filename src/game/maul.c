@@ -66,11 +66,8 @@ void toll(Game *g, int age) {
             continue;
         a->struck |= foe(i);
         strike(g, i, MAUL, amount);
-        if (i != CAPTAIN && i != ROOK && i != VESPER && encounters[i].kind != WARDEN && e->hp > 0) {
-            e->stun = (int)fmaxf(e->stun, a->clearNote ? 42 : 25);
-            e->state = RECOVER;
-            e->wind = 0;
-        }
+        if (i != CAPTAIN && i != ROOK && i != VESPER && encounters[i].kind != WARDEN && e->hp > 0)
+            staggered(g, i, a->clearNote ? 42 : 25);
     }
     if (age == t->contact && g->sound != CHIME)
         g->sound = a->clearNote ? TRUE_NOTE : BELL_DROP;

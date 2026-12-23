@@ -148,14 +148,14 @@ bool verifyRun(const Game *g, const char *name) {
                valid(p);
     if (!strcmp(name, "briar"))
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
-               s.gold == 159 && s.briar == BRIAR_BITS && s.briar == p->briar &&
+               s.gold == 158 && s.briar == BRIAR_BITS && s.briar == p->briar &&
                s.frost == p->frost && (s.frost | FROST_CRACK) == FROST_BITS &&
                research(&s, LEAF_HEDGEBACK) == FIELD_NOTE && research(&s, LEAF_GLOAMCAP) == FIELD_NOTE &&
                research(&s, LEAF_STRAW) == FIELD_NOTE && research(&s, LEAF_OLD_HEDGE) == FIELD_NOTE &&
                !s.crypt && valid(p);
     if (!strcmp(name, "thorncourt")) // Everything past Old Hedge, in one long evening
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
-               s.gold == 416 && s.wild == WILD_BITS && s.wild == p->wild && s.court == COURT_BITS &&
+               s.gold == 415 && s.wild == WILD_BITS && s.wild == p->wild && s.court == COURT_BITS &&
                s.court == p->court && wardenRank(&s) == WARDEN_CAPTAIN && s.briar == BRIAR_BITS && valid(p);
     if (!strcmp(name, "roadhouse")) // An inn, from the sale board to the copper lid
         return s.area == BELLWATER && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.inn == p->inn &&

@@ -1532,7 +1532,9 @@ for name in ("rattleRun","twoPuffs","longRake","kingRuns"):
     least(thorn,name,(0,150,640,480),lambda r,g,b:r>140 and 60<g<190 and b<130 and r>g+25,1100)
 least(thorn,"thornCourt",(30,300,520,330),lambda r,g,b:r>150 and g>110 and b<100,120)
 least(thorn,"crownDown",(280,60,360,120),amber,150)
-least(thorn,"crownDown",(270,120,350,290),lambda r,g,b:r>g+25 and b>g+20,4000)
+# Bark from the shoulders to the roots, and a beard. He used to look like a broom.
+least(thorn,"crownDown",(230,80,420,300),lambda r,g,b:50<r<190 and r>g+8 and g>b+4,9000)
+least(thorn,"crownDown",(275,130,320,180),lambda r,g,b:r>140 and abs(r-g)<24 and b>r-60,500)
 least(thorn,"roseArch",(90,40,500,290),leaves,22000)
 least(thorn,"roseArch",(90,40,500,290),lambda r,g,b:r>150 and r>g+30 and r>b+20,3500)
 least(thorn,"threeTicks",(0,80,220,190),lambda r,g,b:b>140 and b>r+30,300)

@@ -393,6 +393,8 @@ void advanceEnemy(Game *g, int n) {
             impact(g, e->x, e->z, .1f, 0xffbc56, 2);
         }
     }
+    if (e->steady)
+        --e->steady;
     if (e->stun) {
         --e->stun;
         return;

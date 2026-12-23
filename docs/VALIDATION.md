@@ -2726,3 +2726,53 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026
 The averages are within half a percent of 0.88. No play frame reached 50 ms. The longest save was 1.24 ms and peak RSS 48,516 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.88 game and a verified snapshot are kept under `.pre-089`. All 46 earlier recovery pairs were left alone.
 
 The repaired slips and the inn were played by the automated checks, not by hand on the console.
+
+## 0.90 · A Proper Fight
+
+The twelve big opponents last longer and hit back in Adventure and Legend. Story is unchanged. No place, person, quest or reward was removed or renumbered. The save format is still 29 and no record changed.
+
+### What was wrong
+
+* **A traveler who came late never saw the second half of a big fight.** Good equipment, a strong spell and a sauce together finished it in a few seconds.
+* **One heavy blow could be repeated until the fight was over.** Each one staggered a big opponent again before it could move.
+* **Tapping the shield quickly caught nearly everything**, with no timing at all.
+* The Sunstring did less than two plain arrows. The Briar King looked like a broom, and the camera could end up inside him.
+
+### Checks
+
+* New tests in `tests/crypt.c` cover the share of each blow that lands in the three modes, one stagger followed by firm feet, and the short wait after a missed catch. They also check that Story keeps its old rules.
+* Simulated fights with the same opponents and equipment, 0.89 against 0.90. Damage is out of a full 100 health, so 100 is one trip back to the lamp. These come from a simple automatic player and only compare the two versions. They do not say how hard it feels.
+
+| Fight | Seconds | Damage taken |
+|---|---:|---:|
+| Briar King, early, Adventure | 22 → 29 | 36 → 51 |
+| Briar King, late, Adventure | 14 → 17 | 14 → 26 |
+| Colossus, Adventure | 20 → 31 | 47 → 73 |
+| Bad Winter, Adventure | 9 → 14 | 20 → 29 |
+| Briar King, Legend | 22 → 33 | 54 → 81 |
+| Big Copper, Legend | 9 → 18 | 54 → 104 |
+| Colossus, Legend | 20 → 38 | 72 → 127 |
+
+* All 134 routes and unit groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with save migration, sound, assets, conversations, poses and storage failures.
+* **Of the 85 recorded routes, 78 and the opening are byte-identical with 0.89.** The seven that differ are the ones with a big opponent in them: `briar`, `thorncourt`, `lowcrypt`, `roadhouse`, `emberfall`, `underdeep` and `glasscoast`.
+* **The first packaged replay run failed twice, in `briar` and `thorncourt`.** Each ended one coin and 3 XP lower than before. Every win was printed in both versions. All of them pay the same. In the longer fight the recorded player never pops the second of Old Hedge's two gloamcaps, and it fades unpaid when he sits down, as it always has. The two exact totals were changed to match, the game was rebuilt and all 87 replays then passed.
+* Picture suite passed with 96 checks. One was rewritten, because it counted pixels of the Briar King's old purple skirt. It now looks for his bark and his beard, and the old model fails both. Visibility matched full geometry in all 36 routes.
+
+Nobody has played the new fights by hand yet. Whether they feel fair is the main thing left to find out.
+
+The package is 27,550,454 bytes, SHA-256 `c5db633c7a35b3fa81f3cbb8a182ff81974a3c8b71196f040e8ae3886f69b9c3`, with 91 manifest entries. The ARM executable is `1d631dd8515ea1a35a3681f206d345b18f8c8661b253a61879f6aef00d19bd24`.
+
+### Physical 0.90
+
+Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle launcher. The runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recordings were not repeated after installation.
+
+| Recording and place | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Long Road, Hearthvale | 1,830 | 18.14 | 19.27 | 36.32 | 37.24 | 52.60 |
+| Briar route, Hearthvale | 428 | 18.14 | 18.98 | 36.25 | 36.30 | 53.75 |
+| Briar route, Blackroot | 654 | 18.15 | 36.32 | 37.18 | 37.36 | 46.70 |
+| Briar route, Briar Edge | 473 | 18.17 | 36.33 | 37.19 | 37.28 | 45.43 |
+| Briar route, area 8 | 611 | 18.14 | 19.15 | 36.34 | 37.15 | 52.80 |
+| The Thorn Court, his cord and one trip back to the lamp | 384 | 18.14 | 18.26 | 19.02 | 19.05 | 55.13 |
+
+The averages are within half a percent of 0.89. The last row is new. It is a short recording made for this release, which walks to a cord, swings at it and is beaten. No play frame reached 50 ms. The longest save was 1.71 ms and peak RSS 48,580 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.89 game and a verified snapshot are kept under `.pre-090`. All 47 earlier recovery pairs were left alone.

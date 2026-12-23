@@ -81,9 +81,8 @@ int shatter(Game *g, int n, int weaponId, int amount) {
     if (!e->chill || behindLine(g, n) || !heavyHit(g, weaponId))
         return amount;
     e->chill = 0;
-    e->stun = SHATTER;
-    e->wind = e->drive = 0;
-    e->state = RECOVER;
+    if (staggered(g, n, SHATTER))
+        e->drive = 0;
     impact(g, e->x, e->z, targetHeight(encounters[n].kind), 0xd6f6ff, 3);
     note(g, "Crack!   /   Its guard is down");
     g->sound = SHATTER_SOUND;

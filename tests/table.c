@@ -530,6 +530,7 @@ static void cold(void) {
     for (int n = WINTER_FOES; n < WINTER_END; n++)
         assert(!canChill(&t, n));
     Enemy *big = t.enemy + WINTER_FOE;
+    t.opt.mode = 0; // Every blow at its plain strength
     int hp = big->hp;
     strike(&t, WINTER_FOE, SWORD, 20);
     assert(big->hp == hp - 20);

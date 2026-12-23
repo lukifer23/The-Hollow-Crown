@@ -413,9 +413,9 @@ Write each one up in the hunt book for coins and a keepsake that helps. The **bo
 
 It opens for a **Thorn Warden**, at the north end of the wood. Inside there's a lamp, a flask and a note that says going home is allowed. It is.
 
-![A tall king made of briars in a purple robe, with rings on the floor around him](shots/nightwardens/kingRuns.jpg)
+![A tall king made of twisted tree trunks with antlers, a crooked gold crown and a beard of roots](shots/nightwardens/kingRuns.jpg)
 
-**The Briar King** is held up by three old cords. Hit one until it snaps and he **wobbles**. That's your moment. He can't be beaten while a cord is still up. **Jump** the wave. When thorns fly, stand in a **gap**. If you're tired, the lamp behind the gold line is always safe.
+**The Briar King** is held up by three old cords. Hit one until it snaps and he **wobbles**. That's your moment. He can't be beaten while a cord is still up. Look at his chest to see how many are left. Each one you cut lets a rose out, and his crown slips a bit more. **Jump** the wave. When thorns fly, stand in a **gap**. If you're tired, the lamp behind the gold line is always safe.
 
 When he puts his crown down, stop. Walk up to the throne and press **A**.
 
@@ -2068,6 +2068,13 @@ At Glass Ford the stone hound folds its ears back, lowers its chest and points i
 * A blow that empties the green bar **breaks your guard**. The shield drops for a moment. Press **B** and step away.
 * You can press **B** early during a quick cut. The roll waits for the cut to finish and always comes.
 * **Heavy!** means a shield won't help. Step back.
+* **One good tap beats ten quick ones.** If you raise the shield too early and nothing comes, it needs about a third of a second before it can catch a blow again. It still blocks in between. Story difficulty doesn't mind.
+
+### Big ones take a while
+
+Anything with a name and a big entrance is tougher than it was. On **Adventure** each blow does a bit over half as much to it, and on **Legend** a bit under half. **Story** is just as it always was.
+
+You can stop a big one in its tracks with **Great Toll** or by cracking its ice. Then it plants its feet and can't be stopped that way again for about four seconds. A perfect guard always works, so listen for the bell.
 
 ![The keeper about to swing](shots/brass.png)
 
@@ -2102,7 +2109,7 @@ The camera follows the slope to help you see someone up or downhill. Turn on Ste
 
 Hold **L1**, then squeeze and hold **R2**. On a keyboard hold **F + C**. Your shield comes down. Keep the string back as long as you like and move the right stick or mouse to aim. Let go of **R2** or **C** to shoot. Dodge with **B** to put the arrow away. Your usual weapon comes back on its own.
 
-Watch the brackets close. A red mark warns of cover. A gold sight means you need more reach. At full draw the string turns blue and chimes. A full shot reaches 24 metres and does 18 extra damage. At Archery rank 2 it can strike a second foe behind the first one.
+Watch the brackets close. A red mark warns of cover. A gold sight means you need more reach. At full draw the string turns blue and chimes. A full shot reaches 24 metres and does 30 extra damage. At Archery rank 2 it can strike a second foe behind the first one.
 
 Find **Sunstring Trail** in the journal. Press **X** to track it or **Y** to read a hint. Stand on any of the three sun mosaics. With aim assist on, hold L1 and tap Up to face the brass bird. Follow the white arrow on the ground if you prefer to aim yourself. Ring its red center with a full shot.
 

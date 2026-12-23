@@ -534,6 +534,7 @@ static void cellar(void) {
     // The lid: a quarter through it, everything while it's away.
     p.z = 2;
     stand(p);
+    t.opt.mode = 0; // Every blow at its plain strength
     Enemy *e = t.enemy + COPPER_FOE;
     int hp = e->hp;
     strike(&t, COPPER_FOE, SWORD, 20);

@@ -228,55 +228,129 @@ void thornWood(void) {
     box3(x + .1f, .68f, z, .42f, .05f, .36f, 0xf0e2c0);
 }
 
-static void king(const Enemy *e, V pos, float t) {
+// Two lengths of the same branch. Nobody sees the face where they meet.
+static void joint(const Stand *q, V a, V b, float r, float s, int n, Color c) {
+    linkBeam(in(q, a.x, a.y, a.z), in(q, b.x, b.y, b.z), r * q->k, s * q->k, n, c);
+}
+// An oak that got up. Three trunks wound round something warm, with a crown
+// that never fitted. The cords cross his chest, one ring for each that still
+// holds him, and every ring that goes lets a little more of him flower.
+static int kingRopes = 3;
+static void king(const Enemy *e, V pos, float t, int ropes, bool rest) {
     float w = windUp(e), gone = e->fading ? 1 - e->fading / (float)STILL_TICKS : 0;
     bool run = e->drive || (e->wind && e->move == CLOCK_RUSH), stamp = e->pulse && e->wind, toss = e->wind && e->move == KING_TOSS;
-    int rest = species[BRIAR_KING].rest;
-    float down = e->state == RECOVER && !e->stun && !e->pulse && e->wait > rest - 26 ? 1 : 0;
-    float up = e->wind && !run ? clamp(w * 1.6f, 0, 1) : 0, lean = run ? .4f * (e->drive ? 1 : w) : .1f * gone;
-    float sway = e->stun ? .2f * sinf(t * 7) : .05f * sinf(t * 1.2f), sag = e->stun ? .32f : 0;
-    Stand q = {pos, sinf(e->yaw), cosf(e->yaw), 1.06f, 1 - .4f * gone - .12f * (sag > 0)};
-    Color robe = e->flash ? 0xf5f1dc : 0x7c4a78, vine = e->flash ? 0xffffff : 0x6f9c58, bark = e->flash ? 0xf5f1dc : 0x86685c;
-    float step = .3f * clamp(e->speed / 2, 0, 1) * sinf(e->walk);
-    // A long cloak of old leaves, and roots under the hem where feet would be.
-    for (int i = 0; i < 7; i++) {
-        float a = i * 2 * PI / 7;
-        part(&q, (V){.6f * sinf(a), .3f, .6f * cosf(a)}, (V){1.15f * sinf(a), .04f, 1.15f * cosf(a) + step * (i % 2 ? 1 : -1)}, .17f, .04f, 5, bark);
+    bool cross = !rest && (e->wind || e->drive), weary = e->stun || rest || gone;
+    int pause = species[BRIAR_KING].rest, free = 3 - ropes;
+    float down = e->state == RECOVER && !e->stun && !e->pulse && e->wait > pause - 26 ? 1 : 0;
+    float up = e->wind && !run ? clamp(w * 1.6f, 0, 1) : 0;
+    float lean = (run ? .5f * (e->drive ? 1 : w) : .16f) + .2f * gone, sag = rest ? .3f : e->stun ? .34f : .3f * gone;
+    float sway = e->stun && !rest ? .2f * sinf(t * 7) : .06f * sinf(t * 1.2f), pace = clamp(e->speed / 2, 0, 1);
+    Stand q = {pos, sinf(e->yaw), cosf(e->yaw), 1.06f, 1 - .26f * gone - (rest ? .2f : 0)};
+    Color dark = e->flash ? 0xf5f1dc : 0x5d4348, bark = e->flash ? 0xf5f1dc : 0x80604f, pale = e->flash ? 0xffffff : 0xa98a68;
+    Color robe = e->flash ? 0xf5f1dc : 0x7c4a78, moss = e->flash ? 0xffffff : 0x6f9c58;
+    // Roots for feet. They feel their way along and are never quite still.
+    for (int i = 0; i < 8; i++) {
+        float a = i * PI / 4 + .2f, lift = .16f * pace * fmaxf(0, sinf(e->walk + i * 2.4f)), curl = a + .3f * sinf(t * .9f + i * 2.1f);
+        V knee = {.92f * sinf(a), .34f + .07f * sinf(t * 1.4f + i) + lift, .92f * cosf(a)};
+        joint(&q, (V){.3f * sinf(a), .62f, .3f * cosf(a)}, knee, .24f, .15f, 5, i % 2 ? bark : dark);
+        part(&q, knee, (V){1.52f * sinf(curl), .03f + lift, 1.52f * cosf(curl)}, .15f, .02f, 5, i % 2 ? bark : dark);
     }
-    part(&q, (V){0, .1f, 0}, (V){sway * .4f, 1.3f, lean * .4f}, .98f, .62f, 11, robe);
-    part(&q, (V){sway * .4f, 1.3f, lean * .4f}, (V){sway, 2.3f, lean}, .62f, .56f, 10, robe);
-    for (int i = 0; i < 16; i++) { // The hem moves on its own.
-        float a = i * 2 * PI / 16, r = .98f - .03f * (i % 3), y = .24f + .3f * (i % 4);
-        part(&q, (V){r * sinf(a) * (1 - .25f * y), y, r * cosf(a) * (1 - .25f * y)},
-             (V){1.14f * r * sinf(a) * (1 - .25f * y), y - .18f, 1.14f * r * cosf(a) * (1 - .25f * y)}, .17f, .04f, 4, i % 3 ? vine : 0xb05a86);
+    // Whatever keeps him going, seen between the trunks.
+    int first = nv;
+    part(&q, (V){0, .55f, 0}, (V){sway * .6f, 1.9f, lean * .5f}, .2f + .02f * sinf(t * 2.1f), .26f, 7,
+         e->flash ? 0xffffff : blend(0x9a3a3a, 0xffc45a, rest ? 1 : free / 3.f));
+    aglow(first);
+    for (int j = 0; j < 3; j++) {
+        V from = {0};
+        for (int i = 0; i <= 4; i++) {
+            float u = i / 4.f, a = j * 2 * PI / 3 + 2.3f * u + .4f, r = .5f - .5f * u * (1 - u);
+            V to = {r * sinf(a) + sway * u, .28f + 1.86f * u - sag * .4f * u, r * cosf(a) + lean * .6f * u};
+            if (i)
+                joint(&q, from, to, .29f - .015f * i, .275f - .015f * i, 6, j == 1 ? pale : j ? bark : dark);
+            from = to;
+        }
+    }
+    first = nv;
+    for (int k = 0; k < ropes; k++) { // Round and round, and knotted
+        float y = 1.02f + .34f * k, u = (y - .28f) / 1.86f, cx = sway * u, cz = lean * .6f * u;
+        for (int i = 0; i < 10; i++) {
+            float a = i * PI / 5, b = a + PI / 5, r = .72f;
+            joint(&q, (V){cx + r * sinf(a), y + .07f * sinf(a + k), cz + r * cosf(a)}, (V){cx + r * sinf(b), y + .07f * sinf(b + k), cz + r * cosf(b)},
+                 .055f, .055f, 4, i % 2 ? 0xd0465a : 0xffc64a);
+        }
+    }
+    aglow(first);
+    // What's left of a king's cloak. It only ever hung from the shoulders.
+    for (int i = 0; i < 6; i++) {
+        float a = PI + (i - 2.5f) * .42f, b = a + .42f, wave = .1f * sinf(t * 1.7f + i) + .25f * pace, hem = .3f + .26f * (i * 5 % 3);
+        V p[4] = {{.62f * sinf(a) + sway, 2.22f - sag * .4f, .5f * cosf(a) + lean * .6f}, {.62f * sinf(b) + sway, 2.22f - sag * .4f, .5f * cosf(b) + lean * .6f},
+                  {(1.16f + wave) * sinf(b - .04f), hem, (1.16f + wave) * cosf(b - .04f)}, {(1.16f + wave) * sinf(a + .04f), hem + .2f, (1.16f + wave) * cosf(a + .04f)}};
+        for (int k = 0; k < 4; k++)
+            p[k] = in(&q, p[k].x, p[k].y, p[k].z);
+        quad(p[0], p[1], p[2], p[3], i % 2 ? robe : shade(robe, .82f));
     }
     for (int k = -1; k <= 1; k += 2) {
         float high = stamp || toss ? up : k > 0 ? up : .1f, low = k > 0 ? down : 0;
-        V root = {.52f * k + sway, 2.12f - sag * .3f, lean}, elbow = {1.05f * k, 1.7f + .9f * high - .3f * low, lean + .25f + .3f * low};
-        V hand = {1.2f * k - .7f * low * k, 1 + 2 * high - .4f * low, lean + .55f - .3f * high + 1.2f * low};
-        taper(in(&q, root.x, 0, root.z).x, in(&q, 0, root.y - .06f, 0).y, in(&q, root.x, 0, root.z).z, .4f, .16f, .34f, 7, vine);
-        part(&q, root, elbow, .2f, .15f, 6, bark);
-        part(&q, elbow, hand, .15f, .17f, 6, bark);
-        for (int i = -1; i <= 1; i++)
-            part(&q, hand, (V){hand.x + .17f * i, hand.y - .26f + .5f * high, hand.z + .26f}, .07f, .006f, 4, THORN);
+        V root = {.58f * k + sway, 2.14f - sag * .4f, lean * .6f}, elbow = {1.18f * k, 1.72f + .95f * high - .3f * low, lean + .22f + .3f * low};
+        V hand = {1.24f * k - .7f * low * k, .92f + 2.1f * high - .4f * low, lean + .56f - .3f * high + 1.2f * low};
+        if (rest) {
+            elbow = (V){.98f * k, 1.42f, .5f};
+            hand = (V){.36f * k, 1.12f, .98f};
+        }
+        part(&q, (V){root.x - .1f * k, root.y - .2f, root.z}, (V){root.x + .1f * k, root.y + .24f, root.z}, .42f, .22f, 7, bark);
+        part(&q, (V){root.x + .1f * k, root.y + .16f, root.z}, (V){root.x + .12f * k, root.y + .32f, root.z}, .33f, .12f, 7, moss);
+        joint(&q, root, elbow, .22f, .15f, 6, dark);
+        part(&q, elbow, hand, .19f, .13f, 6, bark);
+        part(&q, elbow, (V){elbow.x + .3f * k, elbow.y + .2f, elbow.z - .2f}, .08f, .01f, 4, THORN);
+        for (int i = -1; i <= 2; i++)
+            part(&q, hand, (V){hand.x + .15f * i * k, hand.y - .3f + .56f * high + (rest ? .2f : 0), hand.z + .26f}, .06f, .008f, 4, THORN);
     }
-    // An old, tired, rather kind face made of wood.
-    V f = {sway * 1.3f, 2.62f - sag, lean + .12f};
-    part(&q, (V){sway, 2.2f - sag * .4f, lean}, (V){f.x, f.y - .24f, f.z}, .26f, .24f, 7, bark);
-    part(&q, (V){f.x, f.y - .3f, f.z}, (V){f.x, f.y + .06f, f.z}, .22f, .36f, 9, 0xa08468);
-    part(&q, (V){f.x, f.y + .06f, f.z}, (V){f.x, f.y + .36f, f.z}, .36f, .28f, 9, 0xa08468);
+    // A long wooden face, a good deal kinder than its eyebrows.
+    V f = {sway * 1.3f, 2.72f - sag * 1.1f, lean + .3f};
+    part(&q, (V){sway, 2.1f - sag * .4f, lean * .6f}, (V){f.x, f.y - .1f, f.z - .1f}, .34f, .3f, 7, dark);
+    part(&q, (V){f.x, f.y - .4f, f.z + .1f}, (V){f.x, f.y + .1f, f.z}, .2f, .4f, 8, pale);
+    part(&q, (V){f.x, f.y + .1f, f.z}, (V){f.x, f.y + .44f, f.z - .04f}, .4f, .3f, 8, pale);
+    part(&q, (V){f.x, f.y + .16f, f.z + .34f}, (V){f.x, f.y - .08f, f.z + .52f}, .06f, .1f, 5, bark);
+    for (int k = -1; k <= 1; k += 2) {
+        V eye = {f.x + .19f * k, f.y + .16f, f.z + .345f};
+        part(&q, (V){eye.x, eye.y - .13f, eye.z - .02f}, (V){eye.x, eye.y + .13f, eye.z}, .125f, .125f, 7, 0x2c1d2a);
+        float open = weary ? .035f : .095f;
+        first = nv;
+        part(&q, (V){eye.x, eye.y - open - (weary ? .04f : 0), eye.z + .07f}, (V){eye.x, eye.y + open - (weary ? .04f : 0), eye.z + .08f}, .082f, .07f, 6,
+             cross ? 0xff7a3c : 0xffe08a);
+        aglow(first);
+        // One branch each side does for an eyebrow and an antler. Crossness is all in the inner end.
+        V brow = {f.x + .05f * k, f.y + (cross ? .24f : .42f), f.z + .42f}, bend = {f.x + .42f * k, f.y + (cross ? .46f : .34f), f.z + .26f};
+        V fork = {f.x + .74f * k, f.y + .76f + .03f * sinf(t * 1.3f + k), f.z - .04f};
+        part(&q, brow, bend, .05f, .085f, 5, dark);
+        joint(&q, bend, fork, .085f, .055f, 5, dark);
+        part(&q, fork, (V){fork.x + .1f * k, fork.y + .46f, fork.z - .08f}, .05f, .008f, 4, bark);
+        part(&q, fork, (V){fork.x + .4f * k, fork.y + .2f, fork.z + .04f}, .05f, .008f, 4, bark);
+        // Buds for as long as he's tied. A rose here for each cord that's cut.
+        const V twig[3] = {{fork.x + .1f * k, fork.y + .46f, fork.z - .08f}, {fork.x + .4f * k, fork.y + .2f, fork.z + .04f}, {.66f * k + sway, 2.46f - sag * .4f, lean * .6f + .16f}};
+        for (int i = 0; i < 3; i++) {
+            bool out = rest || i < free;
+            float r = out ? .15f : .06f;
+            part(&q, (V){twig[i].x, twig[i].y - .05f, twig[i].z}, (V){twig[i].x, twig[i].y + .1f, twig[i].z + .02f}, r * .5f, r, 6, out ? ROSE : moss);
+            if (out)
+                part(&q, (V){twig[i].x, twig[i].y + .1f, twig[i].z + .02f}, (V){twig[i].x, twig[i].y + .17f, twig[i].z + .03f}, r * .55f, .02f, 5, 0xffd9c0);
+        }
+    }
+    float grin = rest ? .05f : cross ? -.07f : -.03f; // The corners
+    for (int k = -1; k <= 1; k += 2)
+        part(&q, (V){f.x, f.y - .19f, f.z + .37f}, (V){f.x + .15f * k, f.y - .19f + grin, f.z + .33f}, .035f, .02f, 4, 0x2c1d2a);
     for (int i = -2; i <= 2; i++) // A beard of roots
-        part(&q, (V){f.x + .11f * i, f.y - .12f, f.z + .28f}, (V){f.x + .13f * i + .03f * sinf(t * 2 + i), f.y - .62f + .06f * abs(i), f.z + .3f}, .08f, .015f, 4, PALE);
-    part(&q, (V){f.x, f.y + .1f, f.z + .3f}, (V){f.x, f.y - .04f, f.z + .46f}, .07f, .05f, 5, 0x8a6f58);
-    if (!e->fading)
-        eyes(&q, .15f, f.y + .15f, f.z + .3f, .055f, e->wind || e->drive ? 0xff8a4a : 0xffe08a);
-    for (int k = -1; k <= 1; k += 2) // Worried, more than cross
-        part(&q, (V){f.x + .07f * k, f.y + .32f, f.z + .32f}, (V){f.x + .27f * k, f.y + .24f, f.z + .28f}, .035f, .02f, 4, PALE);
-    int first = nv;
-    for (int i = 0; i < 9; i++) { // Too big for him. It always was.
-        float a = i * 2 * PI / 9;
-        part(&q, (V){f.x + .34f * sinf(a), f.y + .34f, f.z + .34f * cosf(a)},
-             (V){f.x + .44f * sinf(a), f.y + (i % 2 ? .62f : .84f), f.z + .44f * cosf(a)}, .085f, .008f, 4, i % 2 ? 0xd99a3c : 0xffc64a);
+        part(&q, (V){f.x + .1f * i, f.y - .28f + .02f * abs(i), f.z + .24f},
+             (V){f.x + .13f * i + .04f * sinf(t * 1.6f + i), f.y - .92f + .12f * abs(i), f.z + .3f - .05f * abs(i)}, .085f, .012f, 5, PALE);
+    // Too big for him. It always was. It slips a bit further with every cord.
+    float tip = rest ? 0 : .13f * free + (e->stun ? .1f : 0);
+    V c = rest ? (V){0, 1.24f, .86f} : (V){f.x + .5f * tip, f.y + .42f, f.z - .02f};
+    first = nv;
+    for (int i = 0; i < 10; i++) {
+        float a = i * PI / 5, b = a + PI / 5, r = .42f, tall = i == 7 ? .16f : i % 2 ? .38f : .66f; // One's broken
+        V p = {c.x + r * sinf(a), c.y - tip * r * sinf(a), c.z + r * cosf(a)}, n = {c.x + r * sinf(b), c.y - tip * r * sinf(b), c.z + r * cosf(b)};
+        joint(&q, p, n, .06f, .06f, 4, 0xd99a3c);
+        part(&q, p, (V){p.x + .14f * sinf(a) + tip * tall, p.y + tall, p.z + .14f * cosf(a)}, .08f, .006f, 4, i % 2 ? 0xe0a63e : 0xffd05a);
     }
     aglow(first);
 }
@@ -301,7 +375,7 @@ void wildBody(const Enemy *e, int kind, V pos, float t) {
     else if (kind == STILTS)
         strawWarden(e, pos, t, true);
     else if (kind == BRIAR_KING)
-        king(e, pos, t);
+        king(e, pos, t, kingRopes, false);
     else if (kind == OLD_CORD)
         cordPost(e, pos, t);
 }
@@ -463,13 +537,14 @@ void thornHall(void) {
 }
 // Sitting down, with the crown on his knees.
 static void resting(float t) {
-    Enemy still = {.yaw = PI, .stun = 1, .state = RECOVER};
-    king(&still, (V){0, 0, 15}, t * .16f);
+    Enemy still = {.yaw = PI, .state = RECOVER};
+    king(&still, (V){0, 0, 15.5f}, t * .5f, 0, true);
 }
 void courtScene(const Game *g) {
     const Save *p = &g->p;
     float t = g->poseTime * DT;
     const Enemy *k = g->enemy + KING_FOE;
+    kingRopes = k->hp > 0 ? cordsLeft(g) : 0;
     for (int n = CORD_FOES; n < COURT_GANG; n++) { // What's holding him up
         const Enemy *c = g->enemy + n;
         if (c->hp <= 0 || k->hp <= 0)

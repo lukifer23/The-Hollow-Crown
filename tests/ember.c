@@ -471,6 +471,7 @@ static void workings(void) {
     // Hot things hardly notice. Cold things crack.
     p.z = 2;
     stand(p);
+    t.opt.mode = 0; // Every blow at its plain strength
     Enemy *e = t.enemy + COLOSSUS_FOE;
     int hp = e->hp;
     strike(&t, COLOSSUS_FOE, SWORD, 20);

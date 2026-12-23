@@ -544,6 +544,7 @@ static void unlit(void) {
     p.z = 2;
     stand(p);
     Enemy *dim = t.enemy + DEEP_FOES, *big = t.enemy + BIG_DIM_FOE;
+    t.opt.mode = 0; // Every blow at its plain strength
     int hp = big->hp;
     strike(&t, BIG_DIM_FOE, SWORD, 20);
     assert(big->hp == hp - 4);

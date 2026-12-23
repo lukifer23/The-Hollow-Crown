@@ -19,16 +19,16 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P2 | Six puzzle hints too hard for a young reader | Plainer words. 0.89 | Fit and spelling. **No child has tried them yet** |
 | P3 | A failed save closed the farewell for good | The page stays open and tries again. 0.89 | Storage failure route |
 | P3 | A Bellbough wolf ran by Hearthvale's walls | Uses its own area. 0.89 | Hunt route |
+| P1 | Big opponents fell in seconds, or could be held still until finished | Each blow does less on Adventure and Legend, and they find their feet. [0.90](VALIDATION.md#090--a-proper-fight) | Simulated fights at all three settings |
+| P2 | Tapping guard caught nearly everything | A short pause after a miss, except in Story. 0.90 | Guard check |
+| P2 | A full Sunstring draw never beat quick shots | 30 extra damage, up from 18. 0.90 | Archery check |
+| P2 | The Briar King looked like a large ordinary creature | A new model that changes with each cord. 0.90 | Matched pictures |
 
 ## Open
 
 | | Where | What a player sees | Plan |
 |---|---|---|---|
-| P1 | Large enemies with late gear | Fall in a few seconds. A bell strike or a shattered shell can hold one still until it is finished | Next release. They take less from each blow and find their feet between stuns |
-| P2 | Guarding | Pressing guard again and again catches nearly every blow | Next release. A short pause after a miss, except in Story |
-| P2 | Sunstring bow | A full draw never beats quick shots with the same bow | Next release |
-| P2 | The Briar King | Looks like a large ordinary creature | Next release. A new model that changes with each cord |
-| P2 | Legend | Only changes how hard things hit | Shorter rests between attacks, tried in play first |
+| P1 | King's Rest, later towns and bosses | Plainer than the older country, with bare walls and simple shapes | The [picture pass](ROADMAP.md#the-refinement-pass), newest places first |
 | P2 | Coins | A reading of the code finds about 1,440 to earn and 490 worth of things to buy | Things worth saving for, looks before power |
 | P2 | Inn and wagon | By calculation the inn takes over three hours of walking to pay back, and the last wagon route about six | Measure per hour of play, then adjust |
 | P3 | Garden | Sleeping ripens everything at once | Look at it with the farm |

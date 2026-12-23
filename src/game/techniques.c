@@ -16,7 +16,7 @@ const Technique forms[FORMS] = {
     [SUNWHEEL] = {"Sunwheel", 44, 11, 27, 10},
     [STARWEAVE] = {"Starweave", 56, WEAVE_CAST, WEAVE_LAST, 12},
     [KESTREL] = {"Kestrel", 40, DIVE_LAND, DIVE_LAND + 5, 10},
-    [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 18},
+    [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 30},
     [GLOW_RING] = {"Glow", 34, GLOW_CONTACT, GLOW_CONTACT, 0},
     [FROST_FAN] = {"Frost", 34, FROST_CONTACT, FROST_CONTACT, 0},
 };

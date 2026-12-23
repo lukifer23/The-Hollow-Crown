@@ -135,6 +135,7 @@ typedef struct {
     int fading;
     int under; // Below the ground, where nothing can reach it.
     int chill; // Frost. Half speed until it wears off or something heavy lands.
+    int steady; // A big foe that has just been staggered keeps its feet for a while.
     Point recoil;
 } Enemy;
 typedef struct {
@@ -237,8 +238,10 @@ typedef struct {
     bool askFrost; // L1 and A, already checked against the lesson.
     bool askGlow;  // L1 and Y, the same.
     int glow;      // Ticks of light left. It goes where you go.
+    int lapse;  // Ticks before the shield can catch a blow again. It still blocks.
     int broken; // Ticks until the shield arm recovers from a broken guard.
 } Fight;
+enum { STEADY = 240, LAPSE = 20 };
 enum { FROST_COST = 14, FROST_CONTACT = 13, CHILL = 210, SHATTER = 60 };
 #define FROST_REACH 8.5f
 enum { GUARD_BROKEN = 42, SIGHT_FOE = 15, TURN_GAP = 16 };

@@ -1766,6 +1766,8 @@ void equipStep(Game *g, Cmd c);
 void moveGuide(Game *g, Cmd c);
 void weaveSpell(Game *g, int age);
 int previewWeave(const Game *g, int targets[LINKS]);
+bool bigFoe(int n); // One with a name and a second half
+bool staggered(Game *g, int n, int ticks); // False when it keeps its feet
 void strike(Game *g, int enemy, int id, int amount);
 bool combat(Game *g, Cmd c);
 const Chapter *watchChapter(const Save *p);
