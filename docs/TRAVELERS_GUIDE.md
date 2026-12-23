@@ -64,7 +64,20 @@ Every place you've found is on one big sheet of paper. Open it with **Start → 
 * **The red flag is you.** Move with the d-pad. **L1** and **R1** step through every place in turn.
 * **A badge** is somewhere you've been. **A small ! ** is somewhere new that you could walk to today, with a line about how to get there. Places further off stay off the map until you can reach them.
 * **A dark red badge** is a dangerous place behind a red sign. You never have to go in.
+* **The gold star** is where your story goes on. If you've finished the one you were following, it marks the next one on the notice board.
 * **A** takes you there. The needle leads you from door to door, however far it is, and stops when you arrive. It stays set if you save and come back tomorrow. To change your mind, follow a quest instead.
+* **X** looks closer, at the place's own map.
+
+![King's Rest from a long way off, with a pin on Bettany the baker](shots/map/closer.png)
+
+### Maps of one place
+
+Press **Select → A** for the map of where you are, or **X** on the world map for anywhere you've been. **L1** and **R1** turn to the next place when you came from the world map.
+
+* **Up / Down** goes through everything with a name: the ways out first, then the people, then the things. Each way out says where it leads.
+* **A** sends the needle there, even if it's in another region. It stops when you're close enough to press **A**.
+* In open country you'll see your own discoveries first, then the roads and the people. The map doesn't give away the ones you haven't found.
+* Save halfway and the needle remembers the place, but not which person you wanted.
 
 ## Work at the bell
 

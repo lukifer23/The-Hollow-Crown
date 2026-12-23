@@ -1,0 +1,212 @@
+#include "conversations.h"
+#include <string.h>
+
+// Everything on a local map that has a name: the ways out, the people, and then
+// the things. They're the same sites, with the same names, as the A prompt.
+
+// The rooms the route finder knows. The small ones under Hearthvale have one
+// way out each, and their own stories to point at it.
+bool routed(int area) {
+    return outside(area) || area >= OWLHOLD;
+}
+// What stands there today, whether or not anybody is near it.
+bool siteStands(const Game *g, int i) {
+    const Save *p = &g->p;
+    if ((i == NIGHT_SHUTTER && !(p->keeper & COURT_SIGNAL)) ||
+        (i >= WATER_SIGHT && i <= POST_SIGHT && !(p->printer & BORROWED_GLASS)) ||
+        (i == COURT_LIFT && !(p->keeper & LIFT_OPEN)) || (i >= MOON_SOCKET && i <= SUN_SOCKET) ||
+        (i == WELL_GATE && unbound(p) < FREE_WINGS) || (i == BLUE_JUG && !invitedInside(p)) ||
+        (i >= APPLE_RED && i <= APPLE_GREEN && (p->apples & (1 << (i - APPLE_RED)))) ||
+        (i == CHEST && (p->flags & FOUND)) || (i >= SUN && i <= STAR && p->puzzle == 3) ||
+        (i >= HERB1 && i <= HERB4 && (p->picked & (1 << (i - HERB1)))))
+        return false;
+    if (isSalvage(i) && (!findReady(p, i) || findEmpty(p, i)))
+        return false;
+    if (i >= CRYPT_DOOR && i <= CLASP_STAND && !cryptOpen(p, i))
+        return false;
+    if (i >= FROST_TUB && !(frostOpen(p, i) && briarOpen(p, i) && wildOpen(p, i) && courtOpen(p, i) && innOpen(p, i) && emberOpen(p, i) &&
+                            deepOpen(p, i) && coastOpen(p, i) && cityOpen(p, i) && tableOpen(p, i) && againOpen(p, i)))
+        return false;
+    if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(p, i))
+        return false;
+    if (i >= DOTS_LOG && i <= QUAY_LINE && !trackSiteOpen(p, i))
+        return false;
+    const Forage *f = sourceAt(i);
+    return !(f && (p->harvest & f->bit));
+}
+
+static int firstDoor(int from, int to) {
+    if (from == to)
+        return -1;
+    const Task *t = areaWay(from, to);
+    return t && (unsigned)t->site < SITES && sites[t->site].area == from ? t->site : -1;
+}
+// The next area through a door. Of everywhere that door is on the way to, it's
+// the one that nowhere else has to go back through.
+int wayTo(int site) {
+    static short led[SITES]; // Two more than the answer
+    if ((unsigned)site >= SITES)
+        return -1;
+    if (led[site])
+        return led[site] - 2;
+    int from = sites[site].area, found = -1;
+    const Gate *arch = gateAt(site);
+    if (arch)
+        found = sites[arch->other].area;
+    for (int a = 0; a < AREAS && found < 0 && routed(from); a++) {
+        if (!routed(a) || firstDoor(from, a) != site)
+            continue;
+        int home = firstDoor(a, from);
+        bool nearest = home >= 0;
+        for (int b = 0; b < AREAS && nearest; b++)
+            if (b != a && routed(b) && firstDoor(from, b) == site)
+                nearest = firstDoor(a, b) != home;
+        if (nearest)
+            found = a;
+    }
+    led[site] = found + 2;
+    return found;
+}
+
+static int kindOf(int site) {
+    return wayTo(site) >= 0 || strstr(sites[site].name, "Danger") ? SPOT_WAY : strstr(sites[site].name, "  /  ") ? SPOT_PERSON : SPOT_THING;
+}
+// A landscape keeps its own list of discoveries, and says nothing about the
+// ones nobody has made yet. Only its roads and its people are added to that.
+static int paperOf(const Save *p) { // The inn and the cottage are drawn on the village
+    return p->area == INN || p->area == HOME ? FIELD : p->area;
+}
+int spotList(const Game *g, short *ids) {
+    int area = paperOf(&g->p), n = 0;
+    if (area == KITE_SEA || area == TRAINING)
+        return 0;
+    for (int kind = SPOT_WAY; kind <= SPOT_THING; kind++)
+        for (int i = 0; i < SITES && n < SPOTS_MAX; i++) {
+            if (liveSite(g, i).area != area || !*sites[i].name || kindOf(i) != kind || !siteStands(g, i) ||
+                (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY)) || (outside(area) && kind == SPOT_THING))
+                continue;
+            bool listed = false;
+            for (int k = 0; k < nlandmarks && outside(area); k++)
+                listed |= landmarks[k].site == i && visibleMark(&g->p, k);
+            if (!listed)
+                ids[n++] = i;
+        }
+    return n;
+}
+static int marksHere(const Game *g) {
+    return outside(paperOf(&g->p)) ? discovered(&g->p) : 0;
+}
+int mapRows(const Game *g) {
+    short ids[SPOTS_MAX];
+    return 1 + marksHere(g) + spotList(g, ids);
+}
+// Rows after the landscape's own discoveries. Row 0 is always the traveler.
+int mapSpot(const Game *g, int row) {
+    short ids[SPOTS_MAX];
+    int k = row - 1 - marksHere(g);
+    return k >= 0 && k < spotList(g, ids) ? ids[k] : -1;
+}
+const char *spotKind(int site) {
+    if (strstr(sites[site].name, "Danger"))
+        return "Only if you want to";
+    int to = wayTo(site);
+    return to >= 0 ? places[to].name : "";
+}
+
+int spotArea(const Game *g) {
+    return liveSite(g, spotPin(g)).area;
+}
+void followSpot(Game *g, int site) {
+    pinDirection(g, SITE_PIN - site);
+}
+const Task *spotTask(const Game *g) {
+    static Task there;
+    int site = spotPin(g);
+    if (site < 0 || liveSite(g, site).area != g->p.area)
+        return NULL;
+    there = (Task){0, site, sites[site].name};
+    return &there;
+}
+void reachSpot(Game *g) {
+    int site = spotPin(g);
+    if (site < 0 || liveSite(g, site).area != g->p.area)
+        return;
+    if (g->target == site || !siteStands(g, site))
+        g->pin = 0;
+}
+
+// Where a story carries on, however many doors away that is. Each step asks
+// the story what to do next, as though the traveler had got that far.
+const Task *journeysEnd(const Game *g, int quest, int *area) {
+    if (completed(&g->p, quest))
+        return NULL;
+    Game *walker = (Game *)g;
+    int home = g->p.area, at = FIELD;
+    const Task *t = NULL;
+    for (int doors = 0; doors < AREAS; doors++) {
+        walker->p.area = at;
+        t = questStep(g, quest);
+        int next = t && (unsigned)t->site < SITES && sites[t->site].area == at ? wayTo(t->site) : -1;
+        if (next < 0)
+            break;
+        at = next;
+    }
+    walker->p.area = home;
+    *area = at;
+    return t;
+}
+
+void markSpot(Game *g, int site) {
+    followSpot(g, site);
+    g->sound = CHIME;
+    note(g, "The needle knows the way");
+}
+// A place's own map, read from the world map without going there.
+void lookCloser(Game *g, int area) {
+    g->far.look = area + 1;
+    g->page = MAP;
+    g->row = 0;
+    g->notice = 0;
+    g->desk.mode = ATLAS_CLOSED;
+    g->regionChart = g->peopleChart = false;
+    g->sound = RUSTLE;
+}
+static int spotThere(Game *g, int row) {
+    int id = mapLandmark(&g->p, row);
+    return id >= 0 ? landmarks[id].site : mapSpot(g, row);
+}
+void lookInput(Game *g, unsigned h) {
+    int home = g->p.area, there = g->far.look - 1;
+    if (h & (B | START | SELECT)) {
+        g->far.look = 0;
+        g->page = h & SELECT ? PLAY : FAR_MAP;
+        g->sound = RUSTLE;
+        return;
+    }
+    if (h & (L | R)) { // The next place anybody has been
+        do
+            g->far.at = (g->far.at + (h & L ? FAR_STOPS - 1 : 1)) % FAR_STOPS;
+        while (farState(&g->p, g->far.at) != PLACE_BEEN);
+        lookCloser(g, farStops[g->far.at].area);
+        return;
+    }
+    int d = !!(h & DOWN) - !!(h & UP);
+    g->p.area = there;
+    int rows = mapRows(g);
+    g->row = (g->row + rows + d) % rows;
+    int site = spotThere(g, g->row);
+    g->p.area = home;
+    if (!(h & A))
+        return;
+    g->far.look = 0;
+    g->page = PLAY;
+    if (site >= 0)
+        markSpot(g, site);
+    else if (farStopOf(home) == g->far.at)
+        note(g, "You're already here");
+    else {
+        followArea(g, there);
+        g->sound = CHIME;
+        note(g, "The needle knows the way");
+    }
+}

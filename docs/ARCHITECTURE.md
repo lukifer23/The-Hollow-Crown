@@ -532,6 +532,10 @@ The next free tags are `0x200004` and `0x210003`. `dawnAgain` carries the first 
 
 **`areaWay` is the only route finder for the map.** It uses `wardensWay` and `roadTo`, which return the next door. `check70` opens every one of those doors and walks all 702 pairs, so a region without a road back fails the test.
 
+**`spots.c` lists what's on a local map.** `spotList` returns the sites standing in an area, ways out first, with the names from `sites`. `siteStands` is the same test the **A** prompt uses, so a new site appears on its map without any extra work. `wayTo` works out where a door leads from the route finder. `SITE_PIN` points the needle at one site anywhere. It's never saved. A save keeps the area instead, so site numbers can still change.
+
+**`journeysEnd` finds where a story carries on.** It asks `questStep` for the next step, goes through that door in its head and asks again. The world map's star and the journal's green line use it. `check74` compares every story's answer with a walk through the real doors.
+
 **Side notices** are numbered from `QUEST_COUNT` in the same list as the stories. `sideOpen` and `sideDone` read existing facts. A new optional adventure needs a line in each.
 
 **Checks live in one table.** `checks` in `tests/adventure.c` is the whole list, `unit` runs all of it and `adventure DIR groups` prints how many there are. Release scripts must ask, not keep a copy.

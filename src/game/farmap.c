@@ -230,7 +230,7 @@ void followArea(Game *g, int area) {
 }
 void reachArea(Game *g) {
     int to = areaPin(g);
-    if (to < 0 || farStopOf(g->p.area) != farStopOf(to))
+    if (to < 0 || spotPin(g) >= 0 || farStopOf(g->p.area) != farStopOf(to))
         return;
     g->pin = 0;
     char line[80];
@@ -241,6 +241,7 @@ void reachArea(Game *g) {
 void openFarMap(Game *g) {
     g->far.from = g->page;
     g->far.row = g->row;
+    g->far.look = 0;
     g->far.at = farStopOf(g->p.area);
     int to = areaPin(g);
     if (to >= 0)
@@ -282,6 +283,10 @@ void farMapInput(Game *g, unsigned h) {
             g->far.at = (g->far.at + (h & L ? FAR_STOPS - 1 : 1)) % FAR_STOPS;
         while (farState(&g->p, g->far.at) == PLACE_HIDDEN);
         g->sound = RUSTLE;
+        return;
+    }
+    if ((h & X) && farState(&g->p, g->far.at) == PLACE_BEEN) {
+        lookCloser(g, farStops[g->far.at].area);
         return;
     }
     if (!(h & A))

@@ -973,19 +973,28 @@ void underMap(Game *g) {
         rect(sx - 8, sy - 8, 16, 16, INK, 255);
         icon(sx - 9, sy - 9, 18, I_MOON, TEAL);
     }
-    mapTrail(g,mx,my,false);
+    int spot = mapSpot(g, g->row);
+    if (spot < 0 && !g->far.look)
+        mapTrail(g,mx,my,false);
     int x = mx(p->x), y = my(p->z);
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i < 16 && !g->far.look; i++)
         rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
     for (int i = 0; i < LIGHTS; i++)
         if (sites[DAWN_LIGHT + i].area == p->area && againOpen(p, DAWN_LIGHT + i))
             source(DAWN_LIGHT + i, I_SUN, GOLD);
-    rect(x - 6, y - 6, 13, 13, INK, 255);
-    rect(x - 4, y - 4, 9, 9, 0xffffff, 255);
+    if (!g->far.look) {
+        rect(x - 6, y - 6, 13, 13, INK, 255);
+        rect(x - 4, y - 4, 9, 9, 0xffffff, 255);
+    }
     int left = p->area == LEDGER || inSkyworks(p->area) ? 369 : 342;
-    paragraph(goal(g)->goal, left, 77, 588 - left, TEAL);
+    left = fmaxf(left, mx(area.width) + 12);
+    if (spot >= 0) {
+        spotCard(g, spot, mx(sites[spot].x), my(sites[spot].z), left, 77);
+        return;
+    }
+    paragraph(g->far.look ? "Up and Down to look round." : goal(g)->goal, left, 77, 588 - left, TEAL);
     paragraph(line, left, 143, 588 - left, CREAM);
-    label(left, 290, 0, MUTED, "White   You");
+    label(left, 290, 0, MUTED, "%s", g->far.look ? "" : "White   You");
     label(left, 322, 0, TEAL, "%s",
           p->area == UNDERFAIR      ? "West to the barge"
           : p->area == POST_LOFT    ? "North ladder"
@@ -1038,5 +1047,8 @@ void underMap(Game *g) {
         icon(left, 384, 20, I_MOON, TEAL);
         label(left + 28, 381, 0, TEAL, "Your shadow");
     }
-    label(-320, 418, 0, CREAM, "A   Return to play       B   Journal       START   World");
+    if (g->far.look)
+        label(-320, 418, 0, CREAM, "L / R   Places       A   Take me there       B   World");
+    else
+        label(-320, 418, 0, CREAM, "A   Play     Up / Down   Look     B   Journal     START   World");
 }

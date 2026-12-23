@@ -74,7 +74,10 @@ void journalChecks(void) {
     tap(&g, A);
     assert(g.page == MAP && g.row == 0);
     tap(&g, UP);
-    assert(g.row == 1 && mapLandmark(&g.p, g.row) == 0);
+    assert(g.row == mapRows(&g) - 1 && mapSpot(&g, g.row) >= 0 && wayTo(mapSpot(&g, g.row)) >= 0); // The ways out are last
+    while (g.row > 1)
+        tap(&g, UP);
+    assert(mapLandmark(&g.p, g.row) == 0);
     tap(&g, A);
     assert(g.pin == 0); // marking an already reached destination clears it
     for (int i = 0; i < 90; i++)

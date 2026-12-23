@@ -71,8 +71,7 @@ static void perchMap(void) {
         mark("twoPerches");
         press(X);
     }
-    press(UP);
-    assert(landmarks[mapLandmark(&g.p, g.row)].site == HIGH_CALL);
+    browseTo(UP, HIGH_CALL);
     mark("perchMap");
     press(UP);
     assert(landmarks[mapLandmark(&g.p, g.row)].site == LOW_CALL);

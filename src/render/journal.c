@@ -68,7 +68,7 @@ static void quests(Game *g) {
         icon(52, 188, 28, I_CHECK, TEAL);
         label(87, 193, 0, TEAL, "Quest complete");
     } else
-        label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
+        nextDeed(g, g->row, 53, 193, 300);
     if (anyPages(pendingStories(p)))
         label(367, 193, 0, GOLD, "L2  Notices");
     label(506, 193, 0, MUTED, "R2  List");
@@ -578,7 +578,8 @@ static void valleyMap(Game *g) {
     const Save *p = &g->p;
     panel(17, 16, 606, 448);
     int area = chartArea(p);
-    int total = discovered(p), selected = mapLandmark(p, g->row);
+    int total = discovered(p), selected = mapLandmark(p, g->row), spot = mapSpot(g, g->row);
+    bool look = g->far.look;
     bool ox = selected >= 0 && landmarks[selected].site >= CART_HIGH &&
               landmarks[selected].site <= CART_LOW;
     bool ward = selected >= 0 && landmarks[selected].site >= HALL_DOOR &&
@@ -738,7 +739,7 @@ static void valleyMap(Game *g) {
         rect(mx(13.5f), my(6.5f), mx(21.5f) - mx(13.5f), my(.5f) - my(6.5f), 0x4a5876, 255);
         icon((mx(13.5f) + mx(21.5f)) / 2 - 8, (my(6.5f) + my(.5f)) / 2 - 8, 16, I_HOME, p->inn & OWN_INN ? GOLD : CREAM);
     }
-    if(selected<0 && outside(p->area)) mapTrail(g,mx,my,true);
+    if(selected<0 && spot<0 && !look && outside(p->area)) mapTrail(g,mx,my,true);
     for (int i = 0; i < nlandmarks; i++)
         if (visibleMark(p, i)) {
             const Site *site = sites+landmarks[i].site;
@@ -769,7 +770,7 @@ static void valleyMap(Game *g) {
         icon(mx(dx) - 10, my(dz + 25) - 10, 20, I_SUN, GOLD);
     }
     label(47, 82, 0, CREAM, "N");
-    if (outside(p->area) &&
+    if (!look && outside(p->area) &&
         (p->area != FIELD || (ox     ? (p->x > -11 && p->x < 459 && p->z > -299 && p->z < 171)
                               : ward ? (fabsf(p->x - 440) < 45 && fabsf(p->z + 34) < 45)
                               : pass ? dist(p->x - 345, p->z + 52) < 78
@@ -786,6 +787,11 @@ static void valleyMap(Game *g) {
             rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
         rect(x - 5, y - 5, 11, 11, INK, 255);
         rect(x - 3, y - 3, 7, 7, 0xffffff, 255);
+    }
+    if (spot >= 0) {
+        Site s = liveSite(g, spot);
+        spotCard(g, spot, mx(s.x), my(s.z), 383, 96);
+        return;
     }
     if (selected >= 0) {
         const Landmark *l = landmarks + selected;
@@ -806,6 +812,12 @@ static void valleyMap(Game *g) {
             detail = l->site == CART_LOW ? "At the red cart press X for a free ride to the fort."
                                          : "A to drive. X for a free ride to Gannet Farm.";
         paragraph(detail, 383, 149, 215, CREAM);
+    } else if (look) {
+        paragraph(places[p->area].name, 383, 96, 215, GOLD);
+        paragraph(farStops[farStopOf(p->area)].words, 383, 136, 215, CREAM);
+    } else if (!g->pin && completed(p, p->tracked) && nextStory(p) >= 0) {
+        label(383, 96, 0, GOLD, "On the notice board");
+        paragraph(questTitle(nextStory(p)), 383, 136, 215, CREAM);
     } else {
         label(383, 96, 0, GOLD, g->pin ? "Pinned route"
                                           : completed(p,p->tracked) ? "Finished" : "Quest route");
@@ -818,18 +830,19 @@ static void valleyMap(Game *g) {
                 label(383, 229, 0, GOLD, "L2   Show route");
         }
     }
-    if (p->area == FIELD) {
+    if (p->area == FIELD && !look) {
         label(383, 260, 0, TEAL, "X   Regions");
         label(383, 288, 0, TEAL, "Y   People");
         label(383, 316, 0, GOLD, "R2   Waypoints");
     }
-    if (p->area != FIELD)
+    if (p->area != FIELD && !look)
         label(383, 316, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
     label(383, 342, 0, TEAL, "Up / Down   Browse");
-    if (p->area == FIELD)
+    if (p->area == FIELD && !look)
         label(383, 370, 0, GOLD, "Left / Right   Places");
     label(-320, 420, 0, CREAM, "%s",
-          selected >= 0 ? "A  Mark this place      B  Journal      START  World"
+          look ? "L / R   Places       A   Take me there       B   World"
+          : selected >= 0 ? "A  Mark this place      B  Journal      START  World"
                         : mapAction(g));
 }
 
@@ -872,22 +885,25 @@ static void watchMap(const Game *g) {
     label(-320, 420, 0, CREAM, "A   Continue        B   Journal");
 }
 
+static void localMap(Game *g) {
+    if (g->p.area == KITE_SEA)
+        skyMap(g);
+    else if (g->p.area == TRAINING)
+        watchMap(g);
+    else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == KINGS_REST || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || signedDanger(g->p.area))
+        underMap(g);
+    else if (g->p.area == FIELD && g->desk.mode)
+        atlasView(g);
+    else if (g->p.area==FIELD && g->peopleChart)
+        townBook(g);
+    else if (g->p.area==FIELD && g->regionChart)
+        regionMap(g);
+    else
+        valleyMap(g);
+}
 void drawJournal(Game *g) {
     if (g->page == MAP) {
-        if (g->p.area == KITE_SEA)
-            skyMap(g);
-        else if (g->p.area == TRAINING)
-            watchMap(g);
-        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == KINGS_REST || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || signedDanger(g->p.area))
-            underMap(g);
-        else if (g->p.area == FIELD && g->desk.mode)
-            atlasView(g);
-        else if (g->p.area==FIELD && g->peopleChart)
-            townBook(g);
-        else if (g->p.area==FIELD && g->regionChart)
-            regionMap(g);
-        else
-            valleyMap(g);
+        lookingAt(g, localMap);
         return;
     }
     if (outfitView(g)) {

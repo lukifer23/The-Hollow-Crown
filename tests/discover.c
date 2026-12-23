@@ -363,3 +363,149 @@ void fineryChecks(void) {
     assert(g.page == BOOK && g.bookTab == OUTFITS && valid(&g.p));
     printf("PASS %d pretty things for %d coins, one asking, no paying twice and nothing on that isn't owned\n", FINERY_COUNT, cost);
 }
+
+// Named places on the local maps, and the star for the story.
+static void stepsAgree(Save p, int *stories) {
+    if (!valid(&p)) {
+        fprintf(stderr, "That traveler couldn't be: ember %x deep %x coast %x city %x table %x\n", p.ember, p.deep, p.coast, p.city, p.table);
+        abort();
+    }
+    for (int quest = 0; quest < QUEST_COUNT; quest++) {
+        int star = -1, at = FIELD;
+        resume(&g, p);
+        const Task *t = journeysEnd(&g, quest, &star);
+        assert(g.p.area == p.area && !t == completed(&p, quest));
+        if (!t)
+            continue;
+        // The same walk, through real doors.
+        for (int doors = 0; doors < 24; doors++) {
+            Save there = p;
+            there.area = at;
+            resume(&g, there);
+            const Task *step = questStep(&g, quest);
+            int next = step->site >= 0 && step->site < SITES && sites[step->site].area == at && wayTo(step->site) >= 0 ? leadsTo(step->site) : -1;
+            if (next < 0)
+                break;
+            at = next;
+        }
+        if (at != star) {
+            fprintf(stderr, "The star for story %d is in %s, but it goes on in %s\n", quest, places[star].name, places[at].name);
+            abort();
+        }
+        ++*stories;
+    }
+}
+void spotChecks(void) {
+    int spots = 0, ways = 0, stories = 0;
+    for (int area = 0; area < AREAS; area++) {
+        if (area == INN || area == HOME) // Drawn on the village
+            continue;
+        short ids[SPOTS_MAX];
+        Save p = everywhere;
+        resume(&g, p);
+        g.p.area = area;
+        int n = spotList(&g, ids);
+        if (n >= SPOTS_MAX || (area >= OWLHOLD && !n)) {
+            fprintf(stderr, "%s has %d places on its map\n", places[area].name, n);
+            abort();
+        }
+        for (int i = 0; i < n; i++, spots++) {
+            int site = ids[i], to = wayTo(site);
+            if (liveSite(&g, site).area != area || !siteStands(&g, site) || strlen(sites[site].name) < 3) {
+                fprintf(stderr, "%s is in %s, not %s\n", sites[site].name, places[sites[site].area].name, places[area].name);
+                abort();
+            }
+            for (int k = 0; k < i; k++)
+                assert(ids[k] != site);
+            if (to >= 0) { // It says where it goes, and that's where it goes
+                ways++;
+                if (leadsTo(site) != to) {
+                    fprintf(stderr, "%s in %s says %s\n", sites[site].name, places[area].name, places[to].name);
+                    abort();
+                }
+                resume(&g, p);
+                g.p.area = area;
+            }
+        }
+    }
+    // Every place but home has a way out on its own map.
+    for (int area = OWLHOLD; area < AREAS; area++) {
+        short ids[SPOTS_MAX];
+        resume(&g, everywhere);
+        g.p.area = area;
+        int n = spotList(&g, ids), out = 0;
+        for (int i = 0; i < n; i++)
+            out += wayTo(ids[i]) >= 0;
+        assert(out > 0);
+    }
+    // The world map, a closer look at King's Rest, the baker, and off we go.
+    Save p = everywhere;
+    resume(&g, p);
+    press(START), press(L);
+    g.far.at = MAP_CITY;
+    press(X);
+    assert(g.page == MAP && g.far.look == KINGS_REST + 1 && g.p.area == FIELD);
+    int row = 0;
+    for (int i = 0; i < SPOTS_MAX && row == 0; i++) {
+        press(DOWN);
+        g.p.area = KINGS_REST;
+        if (mapSpot(&g, g.row) == BETTANY)
+            row = g.row;
+        g.p.area = FIELD;
+    }
+    assert(row);
+    press(B);
+    assert(g.page == FAR_MAP && !g.far.look && !g.pin);
+    press(X);
+    while (g.row != row)
+        press(UP);
+    press(A);
+    assert(g.page == PLAY && !g.far.look && spotPin(&g) == BETTANY && areaPin(&g) == KINGS_REST && g.p.area == FIELD);
+    // A night's sleep keeps the place, if not the person.
+    Save kept = safeProfile(&g);
+    assert(kept.followArea == KINGS_REST + 1 && valid(&kept));
+    int doors = 0;
+    while (g.p.area != KINGS_REST && doors++ < 20) {
+        int site = goal(&g)->site, was = g.p.area;
+        assert(site >= 0 && sites[site].area == was);
+        throughDoor(site);
+    }
+    assert(g.p.area == KINGS_REST && spotPin(&g) == BETTANY && goal(&g)->site == BETTANY);
+    kept = safeProfile(&g);
+    assert(!kept.followArea && valid(&kept));
+    for (int k = 0; k < 32 && g.pin; k++) {
+        float x = sites[BETTANY].x + 1.3f * sinf(k * PI / 16), z = sites[BETTANY].z + 1.3f * cosf(k * PI / 16);
+        if (solid(KINGS_REST, x, z, .32f))
+            continue;
+        g.p.x = x, g.p.z = z;
+        cmd((Cmd){0});
+    }
+    assert(!g.pin); // Here she is
+    // The same list from the local map, with nobody's row out of reach.
+    g.page = MAP, g.row = 0;
+    int rows = mapRows(&g);
+    for (int i = 1; i <= rows; i++) {
+        press(DOWN);
+        assert(g.page == MAP && g.row == i % rows && (i == rows) == (mapSpot(&g, g.row) < 0));
+    }
+    // L and R turn to the next place without anybody moving.
+    openFarMap(&g);
+    g.far.at = MAP_VALE;
+    press(X);
+    for (int i = 0; i < FAR_STOPS * 2; i++) {
+        press(i < FAR_STOPS ? R : L);
+        assert(g.page == MAP && g.far.look == farStops[g.far.at].area + 1 && g.p.area == KINGS_REST);
+    }
+    press(SELECT);
+    assert(g.page == PLAY && !g.far.look);
+
+    // Each story's star, at the start of each of the later chapters.
+    stepsAgree((Save){.hp = 100, .z = -27, .tea = 2}, &stories);
+    p.again = 0;
+    p.table = 0, stepsAgree(p, &stories);
+    p.city = 0, stepsAgree(p, &stories);
+    p.coast = 0, stepsAgree(p, &stories);
+    p.deep = 0, stepsAgree(p, &stories);
+    p.ember = 0, stepsAgree(p, &stories);
+    printf("PASS %d named places, %d ways that go where they say and %d stars\n", spots, ways, stories);
+}

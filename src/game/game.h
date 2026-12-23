@@ -1137,6 +1137,7 @@ typedef struct {
     bool freshNotice;
     struct {
         int at, from, row;
+        int look; // One more than the area whose own map is open from here
     } far;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -1500,9 +1501,14 @@ static inline int workSlot(const Game *g) {
     int k = WORK_PIN - g->pin;
     return (unsigned)k < JOB_SLOTS ? k : -1;
 }
+int spotArea(const Game *g); // Some people move about
+static inline int spotPin(const Game *g) {
+    int k = SITE_PIN - g->pin;
+    return (unsigned)k < SITES ? k : -1;
+}
 static inline int areaPin(const Game *g) {
     int k = AREA_PIN - g->pin;
-    return (unsigned)k < AREAS ? k : -1;
+    return (unsigned)k < AREAS ? k : spotPin(g) >= 0 ? spotArea(g) : -1;
 }
 static inline bool guidedTravel(const Game *g) {
     return flagIndex(g) >= 0 || placeIndex(g) >= 0 || workSlot(g) >= 0 || areaPin(g) >= 0;
@@ -1519,6 +1525,21 @@ int farState(const Save *p, int stop);
 int farStopOf(int area);
 int farFound(const Save *p);
 void followArea(Game *g, int area);
+void followSpot(Game *g, int site);
+void markSpot(Game *g, int site);
+void lookCloser(Game *g, int area);
+void lookInput(Game *g, unsigned hit);
+void reachSpot(Game *g);
+const Task *spotTask(const Game *g);
+bool routed(int area);
+bool siteStands(const Game *g, int site);
+int wayTo(int site);
+int spotList(const Game *g, short *ids);
+int mapRows(const Game *g);
+int mapSpot(const Game *g, int row);
+const char *spotKind(int site);
+const Task *journeysEnd(const Game *g, int quest, int *area);
+int nextStory(const Save *p);
 void reachArea(Game *g);
 void openFarMap(Game *g);
 void farMapInput(Game *g, unsigned hit);

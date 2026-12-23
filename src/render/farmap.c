@@ -98,6 +98,21 @@ void farMapPanel(const Game *g) {
         else
             icon(s->x - r + 2, s->y - r + 2, 2 * r - 4, badges[i], s->danger ? 0xffe3c0 : GOLD);
     }
+    int story = p->area, quest = completed(p, p->tracked) ? nextStory(p) : p->tracked;
+    const Task *deed = quest >= 0 ? journeysEnd(g, quest, &story) : NULL;
+    int star = deed ? farStopOf(story) : -1;
+    if (star >= 0 && farState(p, star) != PLACE_HIDDEN) {
+        int sx = farStops[star].x - 21, sy = farStops[star].y - 21 + (int)(2.5f * sinf(g->poseTime * DT * 2.4f));
+        for (int k = 0; k < 2; k++) { // Eight points, red round gold
+            int r = k ? 9 : 12;
+            Color c = k ? 0xffcf4a : 0xb0362f;
+            inkFace((Point){sx - r, sy}, (Point){sx, sy - r - 3}, (Point){sx + r, sy}, c, 255);
+            inkFace((Point){sx - r, sy}, (Point){sx + r, sy}, (Point){sx, sy + r + 3}, c, 255);
+            rect(sx - r * 2 / 3, sy - r * 2 / 3, r * 4 / 3 + 1, r * 4 / 3 + 1, c, 255);
+        }
+        rect(sx - 2, sy - 6, 4, 7, 0xb0362f, 255);
+        rect(sx - 2, sy + 3, 4, 4, 0xb0362f, 255);
+    }
     if (to >= 0)
         icon(farStops[to].x - 13, farStops[to].y - 40, 26, I_PIN, 0xd23c4e);
     // A small flag for you, that waves about a bit.
@@ -109,17 +124,24 @@ void farMapPanel(const Game *g) {
     const FarStop *s = farStops + g->far.at;
     int state = farState(p, g->far.at);
     label(34, 341, 1, GOLD, "%s", g->far.at == MAP_INN && (p->inn & OWN_INN) ? innTitle(p) : g->far.at == MAP_INN ? "The old inn" : places[s->area].name);
-    const char *tag = g->far.at == here ? "You are here" : state == PLACE_NEW ? "Somewhere new!" : s->danger ? "Only if you want to" : "";
-    label(604 - textWidth(tag, 0), 347, 0, state == PLACE_NEW ? RUST : TEAL, "%s", tag);
+    const char *tag = g->far.at == star ? "Your story goes on here" : g->far.at == here ? "You are here" : state == PLACE_NEW ? "Somewhere new!" : s->danger ? "Only if you want to" : "";
+    label(604 - textWidth(tag, 0), 347, 0, g->far.at == star ? GOLD : state == PLACE_NEW ? RUST : TEAL, "%s", tag);
     int next = paragraph(state == PLACE_NEW ? s->news : s->words, 34, 377, 570, CREAM);
-    for (int k = 0; k < SIDE_NOTICES; k++) // One notice from there, if it leaves a line for it
+    bool said = star == g->far.at && next < 408;
+    if (said) {
+        icon(34, 402, 22, I_SPARK, GOLD);
+        label(62, 402, 0, GOLD, "%s", quest == p->tracked ? deed->goal : questTitle(quest));
+    }
+    for (int k = 0; k < SIDE_NOTICES && !said; k++) // One notice from there, if it leaves a line for it
         if (state == PLACE_BEEN && next < 408 && sideOpen(p, k) && farStopOf(sideArea(p, k)) == g->far.at) {
             label(34, 402, 0, GOLD, "On the board:   %s", sideNotice(k)->title);
             break;
         }
     if (g->notice)
         label(-320, 402, 0, GOLD, "%s", g->msg);
-    label(-320, 437, 0, CREAM, "%s", g->far.at == here ? "D-pad   Look around        B   Back" : "D-pad   Look around       A   Take me there       B   Back");
+    label(-320, 437, 0, CREAM, "%s", g->far.at == here          ? "D-pad   Move        X   Look closer        B   Back"
+                                       : state == PLACE_BEEN ? "D-pad   Move     A   Take me there     X   Look closer     B   Back"
+                                                             : "D-pad   Move        A   Take me there        B   Back");
 }
 
 // Two lines under the map for each place, three on the paper for each notice.

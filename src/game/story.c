@@ -31,30 +31,10 @@ int nearest(Game *g) {
     }
     for (int i = 0; i < SITES; i++) {
         Site s = liveSite(g,i);
-        if (s.area != p.area || (i == NIGHT_SHUTTER && !(p.keeper & COURT_SIGNAL)) ||
-            (i >= WATER_SIGHT && i <= POST_SIGHT && !(p.printer & BORROWED_GLASS)) ||
-            (i == COURT_LIFT && !(p.keeper & LIFT_OPEN)) || (i >= MOON_SOCKET && i <= SUN_SOCKET) ||
-            (i == WELL_GATE && unbound(&p) < FREE_WINGS) || (i == BLUE_JUG && !invitedInside(&p)) ||
-            (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) ||
-            (i >= APPLE_RED && i <= APPLE_GREEN && (p.apples & (1 << (i - APPLE_RED)))) ||
-            (i == CHEST && (p.flags & FOUND)) || (i >= SUN && i <= STAR && p.puzzle == 3) ||
-            (i >= HERB1 && i <= HERB4 && (p.picked & (1 << (i - HERB1)))))
-            continue;
-        if (isSalvage(i) && (!findReady(&p, i) || findEmpty(&p, i)))
-            continue;
-        if (i >= CRYPT_DOOR && i <= CLASP_STAND && !cryptOpen(&p, i))
-            continue;
-        if (i >= FROST_TUB && !(frostOpen(&p, i) && briarOpen(&p, i) && wildOpen(&p, i) && courtOpen(&p, i) && innOpen(&p, i) && emberOpen(&p, i) && deepOpen(&p, i) && coastOpen(&p, i) && cityOpen(&p, i) && tableOpen(&p, i) && againOpen(&p, i)))
-            continue;
-        if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(&p, i))
-            continue;
-        if (i >= DOTS_LOG && i <= QUAY_LINE && !trackSiteOpen(&p, i))
+        if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) || !siteStands(g, i))
             continue;
         // A picks a foe in a fight. The signs in the wood can wait until it's over.
         if (i >= WILD_SIGN && i <= WILD_SIGN_END && foesNear(g, 9))
-            continue;
-        const Forage *f = sourceAt(i);
-        if (f && (p.harvest & f->bit))
             continue;
         float d = dist(s.x - p.x, s.z - p.z);
         if (i >= CART_HIGH && i <= CART_LOW && (g->dodge || g->attack || g->y > .18f))

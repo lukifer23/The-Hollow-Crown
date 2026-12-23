@@ -438,6 +438,7 @@ static void (*const checks[])(void) = {
     boardChecks,
     lateWorkChecks,
     fineryChecks,
+    spotChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {

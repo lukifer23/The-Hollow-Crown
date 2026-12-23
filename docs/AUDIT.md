@@ -31,6 +31,8 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P1 | The board said **All stories found** while later chapters were still to come | It says more go up when a chapter ends. The next chapter is always first. 0.94 | Board check after five chapters |
 | P1 | Work from the later places came up as rarely as one day in 16 | Two slips in three. 0.94 | Sixty days of slips |
 | P1 | 23 groups of older checks were missing from the release scripts from 0.80 to 0.93 | One table and one count. All of them pass on 0.93 as well, after one out-of-date number was corrected. 0.94 | The program says how many there are |
+| P1 | The maps of 26 later rooms and towns showed small pictures with no names, and nothing on them could be picked | Every map lists its ways out, people and things, and the needle goes to any of them. 0.95 | 324 names and 61 ways checked against real doors |
+| P1 | No map showed where the story carries on | A gold star on the world map. 0.95 | 245 stars compared with the real walk |
 | P2 | About 1,440 coins to earn and 490 worth of things to buy | Sixteen pretty things, 1,125 coins in all. 0.94 | Purchase checks |
 
 ## Open

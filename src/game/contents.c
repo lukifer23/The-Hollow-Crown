@@ -76,6 +76,20 @@ void openContents(Game *g) {
     g->sound = RUSTLE;
 }
 
+// The chapter that would be at the top of the board
+int nextStory(const Save *p) {
+    StoryPages up = pendingStories(p);
+    for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
+        if (id != Q_TRACKS && hasPage(up, id))
+            return id;
+    if (hasPage(up, Q_TRACKS))
+        return Q_TRACKS;
+    for (int id = Q_VANISHED; id < Q_LIGHT; ++id)
+        if (hasPage(up, id))
+            return id;
+    return -1;
+}
+
 void showLeads(Game *g) {
     QuestList *list = &g->index;
     list->prior = list->count ? list->ids[list->cursor] : g->p.tracked;

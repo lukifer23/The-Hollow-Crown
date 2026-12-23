@@ -164,7 +164,7 @@ void listenerWalk(bool together) {
     press(SELECT);
     press(A);
     assert(g.page == MAP);
-    press(UP);
+    browseTo(UP, BREAD_ROOT);
     int index = mapLandmark(&g.p, g.row);
     assert(index >= 0 && landmarks[index].site == BREAD_ROOT);
     mark("groveChart");

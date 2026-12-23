@@ -849,6 +849,7 @@ static void playTick(Game *g, Cmd c) {
             g->pin = 0;
     }
     reachArea(g);
+    reachSpot(g);
     if (g->freshNotice && !g->notice && !g->storyTimer && !g->skillTimer && !g->outfitTimer && !g->fight.conflict &&
         g->page == PLAY) {
         g->freshNotice = false;

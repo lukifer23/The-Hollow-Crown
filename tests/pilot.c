@@ -280,3 +280,12 @@ void findCottage(const char *view) {
     use(COTTAGE);
     assert(g.p.area == HOME);
 }
+
+void browseTo(unsigned key, int site) {
+    int rows = mapRows(&g), id;
+    do {
+        press(key);
+        assert(--rows >= 0);
+        id = mapLandmark(&g.p, g.row);
+    } while (id < 0 || landmarks[id].site != site);
+}

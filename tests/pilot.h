@@ -73,6 +73,8 @@ void dawnOpens(void);
 void dawnChecks(void);
 void worldMapChecks(void);
 void boardChecks(void);
+void spotChecks(void);
+void browseTo(unsigned key, int site); // On the open map, one row at a time
 void lateWorkChecks(void);
 void fineryChecks(void);
 void bothJourneys(bool share);

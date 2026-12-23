@@ -2957,3 +2957,29 @@ Third GA36-MB, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle 
 No frame in play or on the new pages reached 50 ms. The longest save was 1.17 ms and peak RSS 47,976 KiB. The display check passed for 54 work slips, 27 places, 12 side notices, 16 pretty things, 71 plates, 53 prints and four lamps. All seven original profile files matched the private backup before and after both installations, and 0.93 opened copies of all three travelers. The 0.76 game and saves are kept under `.pre-093` and the 0.93 ones under `.pre-094`. The older `.pre-073` and `.pre-076` pairs were left alone.
 
 The original handheld got the same package later that day. At the owner's request the recordings weren't repeated there. The upload checksum and all 91 files matched, 0.94 opened copies of both travelers, and all six profile files were the same before and after. Its 0.93 game and saves are under `.pre-094`, and its older recovery pairs were left alone.
+
+## 0.95 · Finding Your Way
+
+0.94 drew the whole world on one page. This release joins it to every other map. Nothing was removed and no record changed.
+
+![The world, with a gold star where the story goes on](shots/map/world.png)
+![King's Rest from a long way off, with a pin on Bettany the baker](shots/map/closer.png)
+
+* **Names on every map.** The later towns and rooms only had small pictures. Now Up and Down go through the ways out, the people and the things, and each way out says where it leads.
+* **Take me there** works for any of them, across any number of regions.
+* **Look closer.** X on the world map opens the map of anywhere the traveler has been. L1 and R1 turn to the next one.
+* **A gold star** marks where the story goes on. The journal names the real next step and its place. The needle still shows the next door.
+* When a story is finished, the local map names the next one on the notice board. It used to say **Quest complete** and stop there.
+
+### Checks
+
+* All 162 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 87 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **The names are true.** The new check goes through 324 named places in 56 areas. It opens all 61 ways between regions for real and compares where each one leads with what the map says.
+* **So is the star.** It was compared with a walk through real doors for 245 stories and travelers, from a first morning to a finished campaign.
+* One trip was played from the world map in Brindlewick to Bettany's door in King's Rest. The needle stopped when the traveler reached her. A save on the way keeps the place.
+* Of the 87 recorded routes, 83 are byte-identical with 0.94. Three press Up a few more times on a village map, because the ways out now come after the discoveries. They end the same way. The last needs a save from another route and is checked together with it.
+* All 96 picture checks passed and all 36 routes matched full geometry.
+
+This release hasn't run on a Tekko yet. No child has tried it either.
+
+The package is 27,656,630 bytes, SHA-256 `378a7ff3c883c19594e557d706712b1aa0a9e3b6a2a698d1b79e34299f58b395`, with 91 manifest entries. The ARM executable is `881c067061a6c48c86d4e3c8423f2af59d68511e72c51d29b20a8bfe48e35671`.

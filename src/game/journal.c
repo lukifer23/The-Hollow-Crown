@@ -133,11 +133,6 @@ int nextQuest(const Save *p, int current) {
     }
     return -1;
 }
-// Everywhere the route finder knows. The small rooms under Hearthvale have one
-// way out each, and their own stories to point at it.
-static bool onTheRoad(int area) {
-    return outside(area) || area >= OWLHOLD;
-}
 static const Task *errand(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
@@ -148,7 +143,10 @@ static const Task *errand(const Game *g) {
                              g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
-    if (areaPin(g) >= 0 && onTheRoad(g->p.area) && g->p.area != areaPin(g))
+    const Task *spot = spotTask(g);
+    if (spot)
+        return spot;
+    if (areaPin(g) >= 0 && routed(g->p.area) && g->p.area != areaPin(g))
         return areaWay(g->p.area, areaPin(g));
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
@@ -731,6 +729,10 @@ int mapLandmark(const Save *p, int row) {
 }
 void journalInput(Game *g, Cmd c) {
     unsigned h = c.hit;
+    if (g->page == MAP && g->far.look) {
+        lookInput(g, h);
+        return;
+    }
     if (h & SELECT) {
         g->desk.mode = ATLAS_CLOSED;
         g->page = PLAY;
@@ -781,11 +783,16 @@ void journalInput(Game *g, Cmd c) {
             return;
         }
         if (places[g->p.area].underground || g->p.area == TRAINING || g->p.area == SCHOOLROOM) {
+            int rows = mapRows(g);
+            g->row = (g->row + rows + d) % rows;
             if (h & B) {
                 g->page = BOOK;
                 g->row = g->p.tracked;
-            } else if (h & A)
+            } else if (h & A) {
+                if (mapSpot(g, g->row) >= 0)
+                    markSpot(g, mapSpot(g, g->row));
                 g->page = PLAY;
+            }
             return;
         }
         if (g->p.area==FIELD && (h&Y)) {
@@ -844,11 +851,14 @@ void journalInput(Game *g, Cmd c) {
             }
             return;
         }
-        int n = 1 + discovered(&g->p);
+        int n = mapRows(g);
         g->row = (g->row + n + d) % n;
         if (h & B) {
             g->page = BOOK;
             g->row = g->p.tracked;
+        } else if ((h & A) && mapSpot(g, g->row) >= 0) {
+            markSpot(g, mapSpot(g, g->row));
+            g->page = PLAY;
         } else if (h & A) {
             pinDirection(g, mapLandmark(&g->p, g->row) + 1);
             g->page = PLAY;

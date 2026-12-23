@@ -1,12 +1,19 @@
-# The Hollow Crown · 0.94 · A Proper Map
+# The Hollow Crown · 0.95 · Finding Your Way
 
-**0.94 is complete and installed on the original and third Tekkos.** It has been released for play. No transfer, background test or installation is pending. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**0.95 is built and tested on Linux and under emulation. It hasn't been on a Tekko yet.** The original and third Tekkos have 0.94, which is released for play. Install 0.95 when one is next connected. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.94](VALIDATION.md#physical-094) with the 0.93 rollback pair under `.pre-094`. The [third](VALIDATION.md#physical-094) has 0.94, with 0.93 under `.pre-094` and 0.76 under `.pre-093`. The [second](VALIDATION.md#076-on-the-second-and-third-units) has 0.76, which came from 0.68. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-093`, `.pre-092`, `.pre-091`, `.pre-090`, `.pre-089`, `.pre-088`, `.pre-087`, `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.95 joins the maps together. Every local map has names, the world map opens any place you've been, and a gold star marks where the story goes on. No record changed. See [validation](VALIDATION.md#095--finding-your-way).
+
+* **`spots.c` is the one list of named places.** A new site shows up on its map by itself. See [architecture](ARCHITECTURE.md#pretty-things-and-the-world-map).
+* The local archive is `build/archive/Long-Road-095.tar.gz`.
+
+## Previous build · 0.94
 
 0.94 makes the later game easy to find. There's a map of the whole world, twelve side adventures on the notice board, more work from the later places and sixteen pretty things to buy. Nothing was removed. See [validation](VALIDATION.md#094--a-proper-map).
 
@@ -16,7 +23,7 @@ The original Tekko has [0.94](VALIDATION.md#physical-094) with the 0.93 rollback
 
 **The owner's direction, 23 December 2026.** Everything must be easy to find: quests, chapters, areas, pages and jobs. Bring the second Tekko up to the newest version when it's connected. What they've asked for next is on the [roadmap](ROADMAP.md#asked-for-next).
 
-## Previous build · 0.93
+## Earlier build · 0.93
 
 0.93 takes the picture pass to the older country. Leafy trees have new crowns at walking and middle distance, Saltwake's houses look lived in and eight small creatures are dressed. No rule, route, person or record changed. See [validation](VALIDATION.md#093--leaves-and-little-things).
 
