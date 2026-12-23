@@ -441,6 +441,8 @@ The 0.75 x86_64 build uses 916 bytes for a Save and 15,688 for a Game. The name,
 
 The 0.76 x86_64 build uses 936 bytes for a Save and 16,000 for a Game. Three March records and two contacts raise the bound to 1,864 bytes and 221 pairs, with room for a further 279.
 
+The 0.77 x86_64 build uses 992 bytes for a Save and 16,800 for a Game. Ten records for the lamp road raise the bound to 1,944 bytes and 231 pairs, with room for a further 269. A finished 0.76 traveler grows from 1,320 to 1,328 bytes with the first print.
+
 The current 26 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
@@ -554,7 +556,7 @@ Format 29 gains five optional records, `0xd0001` to `0xd0005`, in slot order.
 
 | Bits | Meaning |
 |---|---|
-| 0–7 | Job ID, 1 to 15. Zero while the slot is open. |
+| 0–7 | Job ID, 1 to 25. Zero while the slot is open. IDs 16 to 25 belong to the wardens' board. |
 | 8–17 | Progress. Stops reached, lane position out of 1,000 or a bit for each wolf. |
 | 18 | The compass follows this job. At most one record may set it. |
 | 19–26 | Jobs settled in this slot, modulo 240. |
@@ -563,7 +565,7 @@ An unknown ID, slot or upper bit protects the bank as newer data. Impossible pro
 
 Accepting, giving back and payment each build a complete copy of the Save before replacing the live one. Goods leave and coins arrive in the same write. A full purse or a missing item changes nothing. Jobs never write XP, quest flags, cleared encounters or journal evidence.
 
-A goose's saved position is its distance along an authored lane, checkpointed on the way. Six ash wolf encounters follow the permanent ones. They exist only for the accepted hunt, stay away until the traveler has room, and leave through their own branch in `strike` before any reward code.
+A goose's saved position is its distance along an authored lane, checkpointed on the way. Ten ash wolf encounters follow the permanent ones, two for each hunt. They exist only for the accepted hunt, stay away until the traveler has room, and leave through their own branch in `strike` before any reward code.
 
 ## The title page and a slot
 
@@ -603,3 +605,25 @@ The land behind a pair of arches loads as a traveler approaches them. This one h
 [Dot's round](../src/game/patrol.c) moves the same resident who stands in the hall. She walks four legs, waits for a traveler who falls behind and steps around one who stands in the way. Only finishing is saved. The pups' size comes from the days since `0x100003` and tops out at ten. A traveler who lit the road in 0.75 starts counting on the first visit.
 
 Print plates now sit in a sheet of nine by three.
+
+## The lamp road
+
+[The tracks](../src/game/roadside.c), five animals, two fishing spots and Pollard's pot share one file. Every record is optional and sits after the older ones.
+
+| Tag | Holds |
+|---|---|
+| `0x110001` | Ten facts about [the prints](TRAVELERS_GUIDE.md#nobody-trod-on-anybody). Each needs the one before it. |
+| `0xa0401..5` | One 16-bit first sighting for plates 29–33, laid out like the small wings. Bit 15 is refused. |
+| `0x110011`, `0x110012` | Count and best length of hushfins and stair eels. |
+| `0x110013` | Fish and soup, carried and stored. |
+| `0x6001a` | The otter print, furniture 21. |
+
+Dumpling's page has no record. It is derived from the lamps and the wardens' owl, so a finished 0.76 traveler opens it at once. Unknown bits or tags protect the bank, and an animal nobody could have met yet fails validation.
+
+An animal is a place worked out from the clock and the traveler, never a stored actor. `roadPerch` in the game and the model in [roadlife.c](../src/render/roadlife.c) read the same positions, so what the glass shows is what the book records. Hushfins hide while the bell sounds and cannot be studied until they return.
+
+A print is one list of outlines in [printshape.h](../src/render/printshape.h). The page, the answer cards and the ground all draw from it, so the drawing always matches the track. Questions and hints live in memory. Only a finished page is saved.
+
+[The second board](../src/game/jobs.c) shares the five slots, their records and the needle with the first. Where the traveler stands decides which five are offered. An offer is only made if its road is open, and either board pays. Each stop carries its own area.
+
+Print plates now sit in a sheet of seven by four.

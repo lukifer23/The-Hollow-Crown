@@ -2127,3 +2127,53 @@ Two play frames after the first reached 50 ms, both in Bellbough while waiting o
 The display check passed from staging and after installation for 15 slips, 28 plates, 27 prints and four lamps. Copies of the owner's travelers opened correctly in 0.76 on Linux and were left unchanged. All six original profile files on the handheld matched the private backup before and after installation. The 0.75 game and a verified snapshot are kept under `.pre-076`. All earlier recovery pairs and the older `crown-test` folder were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for the arrows under the boats, dots and bars at arm's length, following Dot in the dark, the sound of the bell and finding the way around the March unaided.
+
+## 0.77 · Who Lives Along the Road
+
+[The wardens' road](TRAVELERS_GUIDE.md#nobody-trod-on-anybody) gains six field guide pages, five sets of prints, an otter family, a second work board with ten jobs, two fish and Pollard's soup. `footprints` finishes the 39th story with 226 XP and wears the sash. `wardens` does four jobs from the new board for 45 coins and 69 XP. `odyssey` finishes all 39 stories with 2,136 XP.
+
+* All 251 desktop checks passed on the final build, including ASan and UBSan builds and every packaged route in a new rendered process. The 75 replays cover 588,965 frames.
+* Of the 73 command traces from 0.76, only `odyssey` changed. It is 6,453 frames longer. The other 72 are byte-identical.
+* [A finished 0.76 traveler](../tests/fixtures/odyssey-076.hex) read the first print and grew from 1,320 to 1,328 bytes, with every page, job and coin intact. Unknown records protect the bank. [Interrupted writes](../tests/failures.c) at each stage of the lamp road recovered the step before.
+* [Every job](../tests/jobs.c) from both boards was taken, finished and paid. Each kind still has an open offer for a traveler who has not set the boats yet.
+* Pictures and walks found faults before release. Four ash wolves stood inside trees. Hushfins could swim out of the lens, and hide from a traveler waiting for them. The glass of a lit road lamp was dull at night. All are fixed.
+* Visibility matched full geometry in 302 frames over 24 routes. ARMv7 QEMU passed all 80 checks with 466 PASS lines.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. [`footprints`](../benchmarks/desktop/0.77-footprints-480.csv.gz) had a 0.268 ms median and [`wardens`](../benchmarks/desktop/0.77-wardens-480.csv.gz) 0.253 ms. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.76 median ms | 0.77 median ms | 0.76 p99 | 0.77 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.279 | 0.279 | 0.615 | 0.599 |
+| Village | 0.339 | 0.337 | 0.576 | 0.576 |
+| Notices | 0.224 | 0.224 | 0.516 | 0.510 |
+
+* The package is 20,411,869 bytes, SHA-256 `0bf47697ada01e4d868a8b22d15ae313d78ed89e6dfe9d1ca800f32515f099e6`, with 79 manifest entries. The ARM executable is `c73e505562a06d6421ccc2b8edf3de478867fda234799e8fc6de0b3256c5e00d`.
+
+### Physical 0.77
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 99% and charging, 455,180 KiB available and 44.7 GiB free before transfer. `notices`, `footprints`, `wardens` and `march` passed from staging. `notices` and `footprints` passed again from the installed package. All used disposable profiles on the card. The table shows the [installed run](../benchmarks/tekko/0.77-footprints-480.csv.gz) of `footprints`.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| All play | 9,491 | 18.17 | 36.20 | 36.45 | 51.40 | 47.50 |
+| Bellbough | 2,274 | 18.25 | 36.29 | 37.10 | 51.40 | 41.78 |
+| Inside Owlhold | 1,731 | 18.14 | 18.83 | 26.14 | 36.05 | 54.70 |
+| The Drowned March | 3,793 | 18.16 | 36.03 | 36.27 | 39.36 | 49.04 |
+| Menus | 2,383 | 18.17 | 36.27 | 37.24 | 49.52 | 46.89 |
+| Transitions | 205 | 18.25 | 36.31 | 44.50 | 47.37 | 43.90 |
+
+[`wardens`](../benchmarks/tekko/0.77-wardens-480.csv.gz) averaged **45.61 FPS** in play. Play frames of 50 ms or more came to 2 in the installed `footprints`, 1 in `wardens` and 1 in `march`. The longest save was 64.1 ms, at a door in `notices`, where that frame took 74.1 ms. Peak RSS was 46,096 KiB.
+
+[`march`](../benchmarks/tekko/0.77-march-480.csv.gz) used the same commands as in 0.76, so the new animals could be compared fairly. The Drowned March averaged **53.21 FPS** against 53.25 and all play **44.20** against 44.28. `notices` averaged 51.04 from staging and 51.08 installed, against 50.98 and 51.08 on 0.76.
+
+The display check passed from staging and after installation for 25 slips, ten print questions, 34 plates, 28 prints and four lamps. A copy of the owner's traveler opened in 0.77 on Linux and was left unchanged. All six original profile files on the handheld matched the private backup before and after installation. The 0.76 game and a verified snapshot are kept under `.pre-077`. All earlier recovery pairs and the older `crown-test` folder were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for telling old prints from new ones, the loudness of the small animals, reading the notes at arm's length and finding the second board unaided.
+
+### 0.76 on the second and third units
+
+Both are GA36-MB units with the same screen and memory. Each was checked idle, backed up, tested from staging and tested again after installation of the [0.76 package](#physical-076). Every original profile file matched its private backup afterwards.
+
+| Unit | Came from | Notices FPS | Bounties FPS | March FPS | Peak RSS KiB | Recovery pairs kept |
+|---|---|---:|---:|---:|---:|---|
+| Second | 0.68 | 51.11 | 40.59 | verified | 44,004 | `.pre-068`, `.pre-076` |
+| Third | 0.73 | 51.11 | 40.59 | 44.31 | 45,704 | `.pre-073`, `.pre-076` |

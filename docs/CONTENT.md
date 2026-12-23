@@ -181,9 +181,9 @@ The four cut-paper patterns come from the corresponding species. In the list kee
 
 ## Work slips
 
-Jobs live in one table in `src/game/jobs.c`. IDs are permanent and stored in saves. There are three per kind, and the kind follows from the ID. Give each a client, a request, a reply, pay from 6 to 14 and a goal for every step. `--proof-book` checks that all text fits the slip and the compass line.
+Jobs live in one table in `src/game/jobs.c`. IDs are permanent and stored in saves. The village has three per kind and [the wardens' board](#the-lamp-road) two. Give each a client, a request, a reply, pay from 6 to 14 and a goal for every step. `--proof-book` checks that all text fits the slip and the compass line.
 
-Keep stops and goose lanes on open ground, clear of story evidence. Pay for gathered goods must fall between Vico's buying and selling prices, or the board becomes a coin machine. A hunt lists two encounters past `ASH_WOLVES`, with no XP, coins or story flag. `tests/jobs.c` checks all of this. `bounties` and `wolfpack` are the controller routes.
+Keep stops and goose lanes on open ground, clear of story evidence. Pay for gathered goods must fall between Vico's buying and selling prices, or the board becomes a coin machine. Give each stop its area. A hunt lists two encounters past `ASH_WOLVES`, with no XP, coins or story flag. `tests/jobs.c` checks all of this. `bounties` and `wolfpack` are the controller routes. `wardens` does four jobs from the second board.
 
 ## Signed roads
 
@@ -227,7 +227,7 @@ In `folio.c`, select evidence for both stages. Require only knowledge the player
 
 Keep the 15 `whiteTrail` points in [listener.c](../src/game/listener.c) in order. Stops 4 and 14 face the copper and the hollow. Their numbers persist across visits. Verify the swept path, tree skirts and traveling camera together. Keep the drum call legible with sound off. Check all three rising marks on the moth, the field note and the tapping prompts. A wrong first tap must lead back to a low note. Preserve the early copper and hollow branches.
 
-Ivi uses slots 5–7 and Wick 4–5. Check the direct approach in `listener`, both conversations in `odyssey`, and the saved bend before editing the route. Match the new antler tips and moth anchors in `tools/stag.py` and `src/render/nectar.c`. The picture and both sides of the page share one illustration. The 28-plate book with its eight silhouettes and pencil studies takes 580,563 packed bytes.
+Ivi uses slots 5–7 and Wick 4–5. Check the direct approach in `listener`, both conversations in `odyssey`, and the saved bend before editing the route. Match the new antler tips and moth anchors in `tools/stag.py` and `src/render/nectar.c`. The picture and both sides of the page share one illustration. The 34-plate book with its eight silhouettes and pencil studies takes 688,695 packed bytes.
 
 ### Rolled star pictures
 
@@ -261,6 +261,16 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Objects have to match their words. The yokes on the slipway wall carry knotted rags because the text says there are no bells on them.
 * Sedge talks fast and means it. Pollard only worries about soup. Neither knows who gave the order.
 * `march` is the controller route. It starts at the wolf, finishes both chapters, takes one round with Dot and reloads.
+
+## The lamp road
+
+* A page of prints is a row in `trackPages` in [roadside.c](../src/game/roadside.c), with two questions. The answer has to be visible in the picture. Give every wrong answer something true to look at next, never a scolding.
+* Add a foot to [printshape.h](../src/render/printshape.h) once. The ground, the page and the cards all use it. Two feet have to differ in outline, not only in color.
+* A new animal needs a place in `roadPerch`, a model at the same place, a sound, a page and a reason to stand still. If it can hide, it can't be studied while hidden.
+* Nobody on this road is ever hunted for a reward. The two ash wolf jobs scare wolves home and Dumpling's family is never on a slip.
+* A job on the wardens' board needs a rule in `jobOpen` if a traveler could be offered it before the road there is open. The first of each pair must always be possible.
+* The fish are caught in the March and cooked by Pollard. Keep Marn's recipes and the river records apart from them.
+* `footprints` is the controller route for the story, pages and fish. `road_opens` starts from a finished 0.76 save.
 
 ## The title page
 

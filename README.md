@@ -93,7 +93,24 @@ Ivi is out of starblooms. A goose called the Professor has been staring at a mil
 | ![Five jobs with their clients and pay](docs/shots/work/workPage.png) | ![A goose keeps pace beside the traveler on the mill road](docs/shots/work/walkHome.jpg) |
 | ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
 
-Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 38 stories, so nothing is lost by leaving them on the board.
+Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 39 stories, so nothing is lost by leaving them on the board.
+
+### Nobody Trod on Anybody
+
+**0.77 · [Who lives along the road](docs/TRAVELERS_GUIDE.md#nobody-trod-on-anybody)**
+
+Forty lamps. Thirty nine. Thirty eight. Somebody is borrowing Dot's road lamps, and they have very wet feet. Look at the ground, match the drawing and work out who it was, which way they went and how long ago.
+
+| Who stood under this lamp? | Follow the toes |
+|---|---|
+| ![Webbed prints under a road lamp in the forest](docs/shots/road/prints.jpg) | ![Prints on a page beside drawings of a wolf, a webbed foot and a boot](docs/shots/road/whoStood.png) |
+| ![An owl beside a stone owl, and only one of them blinks](docs/shots/road/owlLens.jpg) | ![A moth like buttered toast warms its wings on a lamp](docs/shots/road/mothLens.jpg) |
+
+Ivi's book has [six new pages](docs/TRAVELERS_GUIDE.md#ivis-field-guide) for Bellbough, Owlhold and the March, starting with Dumpling. [Two rods](docs/TRAVELERS_GUIDE.md#fish-in-the-march) wait by the water. The wardens have [a board of their own](docs/TRAVELERS_GUIDE.md#work-at-the-bell) with ten new jobs. One of the pups has gone exploring again.
+
+| Ten jobs for a Nightwarden | Walk Kevin home |
+|---|---|
+| ![The wardens' board with five slips](docs/shots/road/wardenWork.png) | ![A small wolf pup trots up the path to the fort](docs/shots/road/kevinWalks.jpg) |
 
 ### The Bell in the Water
 
@@ -254,7 +271,7 @@ There's an old voice in these woods. Wick might recognize something in it. Bring
 |---|---|
 | ![A young sunhart loses one fork in winter](docs/shots/ink/fawnbook.png) | ![A patch of earth bare of leaves explains its quiet footsteps](docs/shots/ink/branch.png) |
 
-There are 28 original illustrations. The eight animal trails have hints right from the start. Other pages turn up as you meet creatures on the road, raise a companion, fish or venture into the places under the mountains. **L1 / R1** change sections. **Down** opens the index. **Up** goes straight to the latest discovery. You can still turn a hillside sketch into a lamp for Tor.
+There are 34 original illustrations. The eight animal trails have hints right from the start. Other pages turn up as you meet creatures on the road, raise a companion, fish or venture into the places under the mountains. **L1 / R1** change sections. **Down** opens the index. **Up** goes straight to the latest discovery. You can still turn a hillside sketch into a lamp for Tor.
 
 | A familiar face | The White Spine |
 |---|---|
@@ -623,7 +640,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.76, 0.30 and 0.68)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-076) · [Second unit](docs/VALIDATION.md#physical-030) · [Third unit](docs/VALIDATION.md#physical-068)
+**On the three configured Tekkos (0.77, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-077) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -666,7 +683,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.76 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.77 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -692,6 +709,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.77](docs/VALIDATION.md#physical-077), the [lamp road story](benchmarks/tekko/0.77-footprints-480.csv.gz) averaged **47.50 FPS** in play and the [wardens' jobs](benchmarks/tekko/0.77-wardens-480.csv.gz) **45.61**. Peak process memory was 45.0 MiB. On the identical March route, 0.76 and 0.77 averaged 53.25 and 53.21 FPS in the Drowned March.
 
 On the [original Tekko with 0.76](docs/VALIDATION.md#physical-076), the [Drowned March](benchmarks/tekko/0.76-march-480.csv.gz) averaged **53.25 FPS** in play. The whole journey from Bellbough and back averaged **44.28**. Peak process memory was 44.3 MiB. On the same older route, 0.75 and 0.76 both averaged 51 FPS.
 

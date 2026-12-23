@@ -46,7 +46,7 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 19 more leads. Three others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky). The wardens' slip goes up once [the pipes](#the-second-knock) are working.
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 19 more leads. Others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky). The wardens' slip goes up once [the pipes](#the-second-knock) are working. Dot's goes up when you have the knitted owl.
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
@@ -76,6 +76,14 @@ There are always five slips, one of each kind. Slips you haven't taken change at
 * **Take your time.** A job you've accepted stays yours through sunrises, saves and restarts. There's no deadline.
 * **Collect your pay.** Go back to the bell, open the Work page and press **A** on a job with a check. A new slip goes up in its place. If your purse is full, the job waits until there's room.
 * **Changed your mind?** Press **X** twice to give a job back. It costs nothing. Progress on that job starts over if you take it again.
+
+**The wardens' board.** Once you have the knitted owl there's a second board inside Owlhold, by the stove. It has its own five slips for Bellbough, Owlhold and the March. Some only go up when you've set the boats or met the otters. Either board pays, wherever you took the job.
+
+| The wardens' board | Kevin has gone exploring |
+|---|---|
+| ![Five jobs from Brock and Dot](shots/road/wardenWork.png) | ![A small wolf pup trots home up the path beside the traveler](shots/road/kevinWalks.jpg) |
+
+Brew tea for Brock. Leave dry socks for Joss. Count the lamps, or watch the water for Pollard. Walk Kevin or Button home. The two hunts only frighten off ash wolves. Dumpling and her family are never on a slip.
 
 **Walking a goose.** Stay close and it keeps pace, on foot or running. Wander off and it stops to wait. The compass leads you back. You can save halfway.
 
@@ -172,6 +180,54 @@ Take the news to Tansy at the Common Tree. The **little blue cup** hangs from yo
 **Dot's rounds.** Once you have the knitted owl, ask **Dot** at Owlhold after dark. She waits outside the door, walks to three lamps and home again. She stops when you do. You can wander off at any time and try another night.
 
 ![Dot at the first lamp](shots/march/lampOne.jpg)
+
+## Nobody Trod on Anybody
+
+**Somebody is borrowing Dot's road lamps.** Earn the knitted owl in [Leave a Light On](#leave-a-light-on) first. Then follow Dot's slip from the bell board with **Select → L2**, or read the lamp log on the desk by the bunks at Owlhold. No weapon is needed and nobody is in trouble.
+
+| Look at the ground | Then at the drawings |
+|---|---|
+| ![Webbed prints under a road lamp in Bellbough](shots/road/prints.jpg) | ![Two old webbed prints and three drawings to choose from](shots/road/whoStood.png) |
+
+There are five sets of prints. Each one asks two questions.
+
+* **Who was it?** Count the toes and look for skin between them.
+* **Which way?** Toes point the way they went. North is always at the top.
+* **How old?** Wet prints shine. Prints from last night have sharp edges. Old ones are pale, with leaves in them.
+* **How many?** Look for small feet beside the big ones.
+
+**Left / Right** chooses and **A** answers. A wrong answer costs nothing and tells you what to look at. **Y** gives a hint. **B** closes the book, and you can come back to the same page.
+
+The first two sets are in Bellbough and the third is inside Owlhold. The last two are in [the March](#the-bell-in-the-water), so set the boats there first.
+
+<details>
+<summary>Who has the lamps and the reward</summary>
+
+![An otter and three cubs around a lamp by the old slipway](shots/road/otterLens.jpg)
+
+Three cubs can't sleep without a light. Let them keep the lamps, or hang one low down just for them. Both are kind. Dot is happy either way.
+
+![Two choices for a Nightwarden](shots/road/lowLamp.png)
+
+Tell Dot. She makes you a **Junior Nightwarden** and gives you the **Warden's sash**. It has no special power. It just looks very official. A print of the otters comes with it for a shelf at home.
+
+| The front | The back |
+|---|---|
+| ![A gold sash over a blue coat, with a small knitted owl](shots/road/sashFront.png) | ![A blue cloak with a lit lantern on it](shots/road/sashBack.png) |
+
+![The otters in Story so far](shots/road/ottersCut.png)
+
+</details>
+
+### Fish in the March
+
+Two rods lean by the water. Press **A** at the quay by the cup house or on the red steps. It works just like [the river](#fishing-in-the-rain).
+
+| Hushfin, at the quay | Stair eel, on the red steps |
+|---|---|
+| ![A small grey fish held up over the water](shots/road/firstHushfin.jpg) | ![A long striped eel over the water](shots/road/firstEel.jpg) |
+
+Each has its own count and best length. Take one of each to **Pollard** for a pot of **Bell soup**. It fills health and stamina and half your mana. Set the row of boats to reach the quay, and Sedge's street to reach the steps.
 
 ## The Second Knock
 
@@ -945,6 +1001,19 @@ On a keyboard, **F / R** change sections. **C** reads the other side. **Left Shi
 
 **Start a page.** Look for the animal outdoors, approach on foot, face it, stop and hold **L1**. A passing glimpse gives you a pencil outline. Finish the sketch to add color. Watch from a little way off to learn something it does when it feels safe. Some animals show you more as they run or take flight. A check in the contents means you have the field note. Your old drawings still count if you started in an earlier version.
 
+**Along the wardens' road.** Six pages live beyond Blackroot. Face each one, stand still, then hold **L1**.
+
+| Toast moth | Lantern owl | Curtsey bird | Hushfin |
+|---|---|---|---|
+| ![A moth like buttered toast on a lamp](shots/road/mothLens.jpg) | ![A small owl beside a stone one](shots/road/owlLens.jpg) | ![A long-legged grey bird on the quay](shots/road/birdLens.jpg) | ![A school of little fish turning together](shots/road/fishLens.jpg) |
+
+* **Dumpling and her pups** at their den on the lamp road.
+* **Toast moths** by any lit road lamp near Owlhold.
+* **The lantern owl** above the stove at Owlhold. Wait for a blink.
+* **Stair otters** under the old slipway, once [you've found them](#nobody-trod-on-anybody).
+* **Curtsey birds** on the quays of the March.
+* **Hushfins** in the water by the cup house. They hide while the bell rings. Give them a moment.
+
 **Take the trail.** On the first four pages, A tracks Ivi’s request until you earn Quiet Step. After that it sets a temporary direction for the animal. You can already use A for a hillside animal. Press A on that page again to end the trail. **X** copies the calls of the last four if you’ve drawn them. In Hearthvale, **Y** on those drawings points to Ivi for [Tor's window](#tors-window).
 
 **Some creatures come to you.** The bestiary also remembers encounters, catches, adventures and the names you chose for your companions. Watch an enemy give its warning from a safe distance and get out of the way. You can learn from it without a victory. The bird in the Vault has the same last page whichever way you freed her.
@@ -1348,6 +1417,8 @@ Choose one outfit at a time. Switching costs nothing and keeps your cloak color.
 | Stormweave | Ring the storm gong in the White Spine | Dodge for 18 stamina and deal 4 extra damage per arrow. |
 | Patchwork | Sew five stories with Pip | Sun tea fills both stamina and mana, even if you already have full health. |
 | Heron Mantle | Choose a signal in [The Hour They Kept](#the-hour-they-kept) | A perfect guard outside practice restores 8 health and dazzles nearby foes. |
+| Mosscloak | Follow [An Ear to the Ground](#an-ear-to-the-ground) | On foot, animals hear you less, even when you run. |
+| Warden's sash | Finish [Nobody Trod on Anybody](#nobody-trod-on-anybody) | No tricks. There's a pocket for a pencil. |
 
 ![The mantle seen from behind in the outfit preview](shots/mantleBack.png)
 

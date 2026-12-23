@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.76
+### Where the traveler can go in 0.77
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -319,3 +319,14 @@ Playable since 0.76. The great bell under the boats is **Osier's river bell**, h
 * **Peaceful throughout.** The water is slow and shallow where people walk. Nobody drowns and nothing here can be fought.
 * **Who can compare notes.** Tansy gets her sister back and gives away the third cup. Joss, Brock, Dot, Jory, Bess and Orrin each answer from what they know. Bess hears where the load ended. Orrin explains why a maker writes inside the rim.
 * **What the March taught us about tone.** Everyone here is a little damp and quite cheerful. Danger is something they mention between two sentences about soup.
+
+## Nobody Trod on Anybody
+
+Playable since 0.77. A small story about lamps, between two large ones about a bell.
+
+* **What the traveler can prove.** Somebody with webbed feet and four children took three lamps from the wardens' road and walked home with them. That is all.
+* **Nobody is a thief.** Dot worries about robbers for about a minute. The mother only wants a light the cubs can sleep by. Keeping the lamps and hanging a new one are both right, and Dot is pleased either way.
+* **What it says about the water.** The old holt flooded. That is why the family moved up beside the houses. It is the first sign that the water is moving animals as well as people. Nobody in the story explains it.
+* **What stays open.** Who else has had to move. Leave that for the river.
+* **Peaceful throughout.** No animal here is hunted, carried off or sold. A warden's work is to notice.
+* **Dot is the authority.** Brock can make a Nightwarden. Only Dot can make a Junior one.
