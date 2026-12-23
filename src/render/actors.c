@@ -466,7 +466,7 @@ void scene(Game *g) {
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
-        if (i >= GILT_KID && i <= HIGH_CALL)
+        if ((i >= GILT_KID && i <= HIGH_CALL) || i >= JUNIPER)
             continue;
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
@@ -558,6 +558,8 @@ void scene(Game *g) {
                     diamond(x, y + 1.17f + .104f * sinf(t * 3), z, 0xffde61);
             }
         } else if (actorIndex(i) >= 0) {
+            if (celebrating(g)) // They're all on the green
+                continue;
             float d = dist(x - eye.x, z - eye.z);
             if (d > 33 || d < .43f || (d < 7 && showPlayer && inTheWay(g, i, y)))
                 continue;
@@ -652,6 +654,8 @@ void scene(Game *g) {
         townRope(g);
         greenTable(g);
     }
+    if (g->page >= PLAY && (a == FIELD || a == HOME))
+        newcomersScene(g);
     if (g->page >= PLAY)
         dawnLights(g);
     if (g->page >= PLAY && g->fight.glow)

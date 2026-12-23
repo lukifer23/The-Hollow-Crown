@@ -169,10 +169,66 @@ static void dusk(const Game *g, float amount, V right) {
             softDot(light, .082f, .099f, 0xc6ffa4, (int)(250 * glow * intensity), right);
         }
 }
+enum { BANDS = 6, STEPS = 20, FLECK_REACH = 5 };
+// It keeps its distance, as rainbows do, over the hills to the north. It leans
+// west in the morning and east after noon. Both feet fade out above the trees.
+static void rainbow(const Game *g, float strength) {
+    static const Color paint[BANDS] = {0xff5b5b, 0xff9f43, 0xffe45c, 0x6fe07a, 0x55b4ff, 0xa57bf5};
+    const float lean = g->p.clock < 6 * 60 * MINUTE_TICKS ? -.42f : .42f, rim = 31, band = 1.1f;
+    V mid = {eye.x + 74 * sinf(lean), eye.y - 13, eye.z + 74 * cosf(lean)};
+    float u = cosf(lean), v = -sinf(lean);
+    for (int k = 0; k < STEPS; k++) {
+        float a = PI * k / STEPS, b = PI * (k + 1) / STEPS;
+        float ca = cosf(a), cb = cosf(b), sa = sinf(a), sb = sinf(b);
+        if (!inView(mid.x + rim * ca * u, mid.z + rim * ca * v, 6) && !inView(mid.x + rim * cb * u, mid.z + rim * cb * v, 6))
+            continue;
+        int fade[2] = {(int)(150 * strength * clamp(sa * 1.8f - .5f, 0, 1)), (int)(150 * strength * clamp(sb * 1.8f - .5f, 0, 1))};
+        if (!fade[0] && !fade[1])
+            continue;
+        for (int i = 0; i < BANDS; i++) {
+            float r = rim - i * band, q = r - band;
+            V p[4] = {{mid.x + r * ca * u, mid.y + r * sa, mid.z + r * ca * v}, {mid.x + r * cb * u, mid.y + r * sb, mid.z + r * cb * v},
+                      {mid.x + q * cb * u, mid.y + q * sb, mid.z + q * cb * v}, {mid.x + q * ca * u, mid.y + q * sa, mid.z + q * ca * v}};
+            // One triangle at a time, so each corner keeps its own fade.
+            static const int corner[6] = {0, 1, 2, 0, 2, 3};
+            int first = nv;
+            tri(p[0], p[1], p[2], paint[i]);
+            tri(p[0], p[2], p[3], paint[i]);
+            for (int n = 0; n < 6; n++)
+                verts[first + n].a = fade[corner[n] == 1 || corner[n] == 2];
+        }
+    }
+}
+// Petals in the orchard country, leaves under the amber trees, all going the
+// way the wind is going.
+static void flecks(const Game *g, float strength) {
+    static const Color paint[4] = {0xffc3d6, 0xe59a45, 0xfff1dc, 0xb7c957};
+    float t = g->poseTime * DT;
+    int cx = (int)floorf(eye.x / 3), cz = (int)floorf(eye.z / 3);
+    for (int j = cz - FLECK_REACH; j <= cz + FLECK_REACH; j++)
+        for (int i = cx - FLECK_REACH; i <= cx + FLECK_REACH; i++) {
+            unsigned key = pattern(i, j);
+            if ((key & 255) > strength * 420)
+                continue;
+            float age = t * .19f + (key >> 16) * .0000152587890625f;
+            age -= floorf(age);
+            float x = i * 3 + ((key >> 8) & 255) * .0117f - age * 4.2f, z = j * 3 + 1.5f + .5f * sinf(t * .9f + key % 7);
+            float d = dist(x - eye.x, z - eye.z);
+            if (d < 2 || d > 14 || !inView(x, z, .5f))
+                continue;
+            float y = surface(g->p.area, x, z) + .2f + 2.7f * (1 - age) + .24f * sinf(t * 2.3f + key % 11);
+            float turn = t * 3.1f + key % 5, c = .085f * cosf(turn), s = .085f * sinf(turn);
+            int first = nv, alpha = (int)(230 * clamp(age * 6, 0, 1) * clamp((1 - age) * 6, 0, 1) * clamp((14 - d) * .3f, 0, 1));
+            quad((V){x - c, y - s, z - .07f}, (V){x + s, y - .03f, z + c}, (V){x + c, y + s, z + .07f}, (V){x - s, y + .03f, z - c}, paint[key >> 5 & 3]);
+            for (int n = first; n < nv; n++)
+                verts[n].a = alpha;
+        }
+}
 void weatherEffects(const Game *g, Weather w) {
     // Reserve for every lattice point even if the frustum cull accepts
     // them all. A crowded scene can shed weather before it sheds actors.
-    int reserve = 121 * 12 + 48 * (nhouses + 4) + 36;
+    int reserve = 121 * 12 + 121 * 6 + 48 * (nhouses + 4) + 36;
+    reserve += w.bow > .02f ? BANDS * STEPS * 6 : 0;
     reserve += w.snow > 0 ? 441 * 12 : 441 * 3 + 63 * 8 * 6;
     if ((g->page != PLAY && g->page != ANGLING) || !outside(g->p.area) ||
         nv + reserve > COUNT(verts))
@@ -180,6 +236,11 @@ void weatherEffects(const Game *g, Weather w) {
     V right = {cosf(yaw), 0, -sinf(yaw)};
     if (g->p.area == FIELD && w.sun < .68f)
         dusk(g, clamp((.68f - w.sun) * 1.72f, 0, 1), right);
+    if (w.bow > .02f)
+        rainbow(g, w.bow);
+    // The gusts come with the clouds. Rain soaks them out of the air.
+    if (g->p.area != SPINE && w.wind > .3f && w.rain < .1f && w.sun > .4f)
+        flecks(g, clamp((w.wind - .3f) * 2.2f, 0, 1));
     if (w.rain > .03f)
         puddles(g, w.rain);
     if (w.rain > 0 || w.snow > 0)

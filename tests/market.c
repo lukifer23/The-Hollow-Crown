@@ -232,6 +232,26 @@ void fishingChecks(void) {
             assert(a.sun >= 0 && a.sun <= 1 && fabsf(b.sun - a.sun) < .003f);
         }
     }
+    // A rainbow wants a shower that has gone and a sun that hasn't. The day with
+    // no shower has none, and neither does the one where it rains into the dark.
+    for (int day = 0; day < 5; day++) {
+        wet.p.sunrises = day;
+        int minutes = 0, afterRain = 0;
+        for (int i = 0; i < DAY_TICKS; i += MINUTE_TICKS) {
+            wet.p.clock = i;
+            Weather w = weatherAt(&wet.p);
+            assert(w.bow >= 0 && w.bow <= 1 && (!w.bow || (w.sun > .45f && afterRain)));
+            afterRain |= w.rain > .8f;
+            minutes += w.bow > .5f;
+        }
+        assert(day < 3 ? minutes > 45 && minutes < 120 : !minutes);
+    }
+    wet.p.area = SPINE;
+    wet.p.sunrises = 0;
+    for (wet.p.clock = 0; wet.p.clock < DAY_TICKS; wet.p.clock += MINUTE_TICKS)
+        assert(!weatherAt(&wet.p).bow);
+    wet.p.area = FIELD;
+    puts("PASS three rainbows in five days, each after its own rain");
     puts("PASS six forecasts, snow on the pass and 128 pairs of dry and rainy casts");
     for (int difficulty = 0; difficulty < 3; difficulty++) {
         Game f = {0};

@@ -85,3 +85,4 @@ meeting
 anotherdawn
 opendoors
 roomtogrow
+newcomers

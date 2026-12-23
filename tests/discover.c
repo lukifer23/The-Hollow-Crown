@@ -6,7 +6,7 @@
 
 // Can everything be found? The world map, the notices that aren't chapters,
 // the work from the newest places, and the pretty things on Vico's stall.
-static const Save everywhere = {.cottage = 127, .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
+static const Save everywhere = {.cottage = 127, .company = 7 | 63 * DID_FAVOR, .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
@@ -230,6 +230,9 @@ void boardChecks(void) {
                 break;
             case SIDE_COTTAGE:
                 p.cottage &= ~(1u << WORK_PORCH);
+                break;
+            case SIDE_NEWCOMERS:
+                p.company = 0;
                 break;
             case SIDE_KITTENS:
                 p.homes &= ~(CATS_HOME | 7u * HOUSE_CAT | (unsigned)FOUND_KITTEN << CAT_HOUSE | (unsigned)FOUND_KITTEN << TOR_HOUSE);

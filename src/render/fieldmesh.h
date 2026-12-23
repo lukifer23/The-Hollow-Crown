@@ -26,5 +26,6 @@ typedef struct {
 // Distant silhouettes append to a single static row.
 bool fieldMesh(FieldMesh *page, int i, int j);
 void silhouette(int i, int j);
+void trunks(int i, int j);
 void verge(FieldMesh *p, int i, int j);
 void endPlot(FieldMesh *p, int start);

@@ -370,6 +370,25 @@ const Site sites[SITES] = {
     [SUN_POT + 2] = {SUNROOM, 1.2f, 2.6f, 0x8fce78, "Water the third pot", ""},
     [SUN_POT + 3] = {SUNROOM, 3.2f, .2f, 0x8fce78, "Water the last pot", ""},
     [SUN_NOTE] = {SUNROOM, 2.9f, -2.8f, 0xffdf9a, "Read Tansy's note", ""},
+    [JUNIPER] = {FIELD, 7, 12.3f, 0xffb870, "Juniper  /  Pie inventor", ""},
+    [HOLLIS] = {FIELD, 19.6f, 1.4f, 0xffb870, "Hollis  /  Lost mapmaker", ""},
+    [PERRIN] = {FIELD, -13.6f, 12.6f, 0xffb870, "Perrin  /  Horn player", ""},
+    [PIE_PLATE] = {FIELD, 8.4f, 12.1f, 0xffd98a, "The pie with the star", ""},
+    [PIE_PLATE + 1] = {FIELD, 9.7f, 12.1f, 0xffd98a, "The steaming pie", ""},
+    [PIE_PLATE + 2] = {FIELD, 11, 12.1f, 0xffd98a, "The tall pie", ""},
+    [PIN_GOOSE] = {FIELD, 11.6f, 10.9f, 0xf6ecff, "Excuse me, goose", ""},
+    [MAP_CORNER] = {FIELD, -30, 11, 0xf6ecff, "Something white, flapping", ""},
+    [MAP_CORNER + 1] = {FIELD, 31.5f, 12, 0xf6ecff, "Something white, flapping", ""},
+    [MAP_CORNER + 2] = {FIELD, 21.5f, -16.5f, 0xf6ecff, "Something white, flapping", ""},
+    [MAP_FLAG] = {FIELD, 2.8f, -12.2f, 0xf07a66, "Read the red flag", ""},
+    [MAP_FLAG + 1] = {FIELD, 18.5f, -10, 0x8fb4f0, "Read the blue flag", ""},
+    [MAP_FLAG + 2] = {FIELD, -15.6f, -13, 0xffd25a, "Read the yellow flag", ""},
+    [HORN_PEDAL] = {FIELD, -17.9f, 11.7f, 0xe2ae4c, "Low pedal", ""},
+    [HORN_PEDAL + 1] = {FIELD, -16.6f, 11.7f, 0xe2ae4c, "Middle pedal", ""},
+    [HORN_PEDAL + 2] = {FIELD, -15.3f, 11.7f, 0xe2ae4c, "High pedal", ""},
+    [GREEN_ARCH] = {FIELD, -22.5f, 11, 0xffc55e, "The arch on the green", ""},
+    [GARDEN_MATE] = {FIELD, 3, -14.6f, 0xffb870, "Your housemate", ""},
+    [INDOOR_MATE] = {HOME, -2.2f, -.7f, 0xffb870, "Your housemate", ""},
     [SNOWDROP] = {BAD_WINTER, 0, 13.6f, 0xd8f4e0, "Look at the snowdrop", ""},
     [WARDEN_BOARD] = {OWLHOLD, -8.8f, 2.8f, 0xffdc72, "Wardens' board   /   Work", ""},
     [TRACK_HALL] = {OWLHOLD, 6.4f, 9.2f, 0xa8d4e8, "Look at the wet prints", ""},
@@ -741,6 +760,15 @@ int roadsLit(const Save *p) {
 Point dumplingAt(const Game *g) {
     return g->dumpling.here ? g->dumpling.at : roadsLit(&g->p) ? dumplingDen : dumplingBed;
 }
+// Where the goose goes next, when you nearly have her. She doesn't run. She leaves.
+const Point gooseStops[GOOSE_HOPS] = {{11.6f, 10.9f}, {2.6f, 12.4f}, {-2.9f, 15.6f}, {-11.2f, 10.4f}, {-25.4f, 10.2f}};
+const char *const newNames[NEWCOMERS] = {"Juniper", "Hollis", "Perrin"};
+int partnerOf(const Save *p) {
+    return (p->company / PARTNER & 3) - 1;
+}
+Point gooseAt(const Game *g) {
+    return gooseStops[g->page == TALK && g->dialog == PIN_GOOSE ? GOOSE_HOPS - 1 : g->company.hop % GOOSE_HOPS];
+}
 Site liveSite(const Game *g, int id) {
     if (g && id >= HOBB && id <= TOLL_RULE)
         return amberSite(g, id);
@@ -758,6 +786,13 @@ Site liveSite(const Game *g, int id) {
             s.z = pt.z;
         } else
             s.area = -1;
+    }
+    if (g && (id == GARDEN_MATE || id == INDOOR_MATE) && partnerOf(&g->p) >= 0)
+        s.name = newNames[partnerOf(&g->p)];
+    if (g && id == PIN_GOOSE) {
+        Point at = gooseAt(g);
+        s.x = at.x;
+        s.z = at.z;
     }
     if (g && id == BIG_WOLF) {
         Point at = dumplingAt(g);

@@ -71,3 +71,4 @@ compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWi
 compare("anotherdawn", "littleLight rememberThis windmereLight".split())
 compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse sleepyPaw allSix whistleBack".split())
 compare("roomtogrow", "newPaint windowBoxes".split())
+compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())

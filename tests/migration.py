@@ -339,6 +339,9 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200005, 0), # no plans at all
               current[:92] + pack('<II', 0x200005, 128), # sky walls without any paint
               current[:92] + pack('<II', 0x200004, 0), # no houses at all
+              current[:92] + pack('<II', 0x200006, 0), # nobody new
+              current[:92] + pack('<II', 0x200006, 8), # a favor for somebody you haven't met
+              current[:92] + pack('<II', 0x200006, 7 | 63*8 | 1<<9), # moved in, but there's no loft
               current[:92] + pack('<II', 0x200004, 1<<6), # a kitten from a house you never saw
               current[:92] + pack('<II', 0x200004, 3<<20), # carrying something from nowhere
               current[:92] + pack('<4I', 0x200004, 33, 0x210003, 1), # sweet money without a sweet shop
@@ -587,7 +590,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
-                      current[:92]+pack('<II',0x200006,1),
+                      current[:92]+pack('<II',0x200007,1),
                       current[:92]+pack('<II',0x210004,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),
@@ -621,6 +624,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x100004,1),
                       current[:92]+pack('<II',0x200004,1<<28), # a seventh house
                       current[:92]+pack('<II',0x200005,1<<25), # a cellar
+                      current[:92]+pack('<II',0x200006,1<<17), # a fourth newcomer
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(500)),
                       current[:92]+bytes(4096),

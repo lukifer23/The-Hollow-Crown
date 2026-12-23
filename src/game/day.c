@@ -19,6 +19,7 @@ void passTime(Save *p, int ticks) {
         emberMorning(p);
         homesMorning(p);
         cottageMorning(p);
+        companyMorning(p);
         p->works &= ~BED_PICKED;
         if (p->fold & WOOL_GIFT)
             p->fold |= TURNOUT;
@@ -56,7 +57,9 @@ Weather weatherAt(const Save *p) {
     w.wind = .17f + .25f * ease((hour - 6) / 5) * ease((21 - hour) / 6) + .58f * w.cloud;
     if (p->area == SPINE)
         w.snow = wet;
-    else
+    else {
         w.rain = wet;
+        w.bow = front ? ease((t - .55f) / .4f) * ease((2.3f - t) / .6f) * ease((w.sun - .45f) / .3f) : 0;
+    }
     return w;
 }

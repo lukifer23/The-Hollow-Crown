@@ -107,6 +107,19 @@ void trailDrake(const Buddy *b, int area, float height, float t, float size, boo
     drawDrake(pos, b->yaw, t, size, 1 - settle, 0, false, b->bank, slope, true, worn);
 }
 
+// The same bones across a field, with a tenth of the corners.
+static void smallHare(const Joint *p) {
+    static const V stand[] = {{-.1f, .02f, .1f}, {.1f, .02f, .1f}, {-.184f, .02f, -.17f}, {.184f, .02f, -.17f}};
+    limb(transform(p + BODY, (V){0, .27f, -.33f}), transform(p + BODY, (V){0, .33f, .17f}), .185f, .125f, 6, 0xf0b878);
+    limb(transform(p + SKULL, (V){0, .42f, .16f}), transform(p + SKULL, (V){0, .37f, .43f}), .125f, .05f, 6, 0xf7c485);
+    limb(transform(p + TENDRIL0, (V){0, .29f, -.32f}), transform(p + TENDRIL0, (V){0, .36f, -.43f}), .085f, .03f, 5, 0xffe9c7);
+    for (int i = 0; i < 2; i++) {
+        float s = i ? 1 : -1;
+        limb(transform(p + FAN0 + i, (V){.08f * s, .44f, .2f}), transform(p + FAN0 + i, (V){.14f * s, .85f, .13f}), .05f, .02f, 3, 0xc57947);
+    }
+    for (int i = 0; i < 4; i++)
+        limb(transform(p + FOOT0 + i, stand[i]), transform(p + BODY, (V){stand[i].x * .8f, .24f, stand[i].z}), .045f, .06f, 3, i < 2 ? 0xffe9c7 : 0xc57947);
+}
 static void drawHare(V origin, float angle, float t, float size, float phase, bool tame,
                      HareMotion motion, int worn) {
     const Color colors[] = {[HIDE] = 0xf7c485,  [RIDGE] = 0x159e9e,   [BELLY] = 0xffe9c7,
@@ -117,6 +130,10 @@ static void drawHare(V origin, float angle, float t, float size, float phase, bo
     paintRig(&r, colors, COUNT(colors));
     Joint *p = r.pose;
     harePose(p, origin, angle, size, t, phase, motion);
+    if (!tame && !motion.nest && dist(eye.x - origin.x, eye.z - origin.z) > 9 * lensScale) {
+        smallHare(p);
+        return;
+    }
     eyelids(p, .406f, t, motion.nest ? clamp(.94f + 1.08f * sinf(t * .887f), 0, 1) : 0);
     drawModel(&r, &riverHare);
     if (tame)

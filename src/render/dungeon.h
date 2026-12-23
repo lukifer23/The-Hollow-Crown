@@ -54,6 +54,7 @@ void cottageOutside(const Save *p);
 void cottageFittings(const Save *p);
 void annexRoom(int area);
 void annexScene(const Game *g);
+void newcomersScene(const Game *g);
 void innRoom(void);
 void innScene(const Game *g);
 void innCellar(void);
@@ -63,6 +64,7 @@ typedef struct {
     int hair, skin, style, coat, features, outfit;
 } Guest;
 extern float guestHeight;
+extern int guestFar;
 enum { STILL_SMALL = 0x400, SITTING_DOWN = 0x200, DOZING_OFF = 0x100 }; // Along with an outfit, for somebody asleep on their feet
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed);
 void emberTown(void);

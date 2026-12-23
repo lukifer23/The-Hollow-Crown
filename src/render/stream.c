@@ -17,8 +17,8 @@ typedef struct {
 typedef struct {
     Bounds bounds;
     GroundPlan ground;
-    int start, end;
-    bool visible, land;
+    int start, end, trunk, trunkEnd;
+    bool visible, land, bare; // Bare: too far off to draw the trunks
 } Distant;
 typedef struct {
     GLuint buffer;
@@ -162,6 +162,13 @@ static bool populateRow(Row *r, int slot) {
         silhouette(col + map->left, j);
         p->end = nv;
         p->bounds = measure(verts + p->start, p->end - p->start);
+    }
+    for (int col = 0; col < map->side; col++) {
+        Distant *p = pages + col;
+        p->trunk = nv;
+        trunks(col + map->left, j);
+        p->trunkEnd = nv;
+        expand(&p->bounds, measure(verts + p->trunk, nv - p->trunk));
         expand(&r->bounds, p->bounds);
     }
     expand(&vista[sheet].bounds, r->bounds);
@@ -470,7 +477,7 @@ static int plots(const FieldMesh *m, int start, int first, int end, const Frustu
 
 static void closeTrees(const Patch *p, const Frustum *f, float s, float c) {
     float dx = centerX(p->i) - eye.x, dz = centerZ(p->j) - eye.z;
-    bool middle = dx * dx + dz * dz > 51 * 51;
+    bool middle = dx * dx + dz * dz > 40 * 40;
     int start = plots(&p->mesh, middle ? p->mesh.land : p->mesh.detail, p->mesh.soilCount,
                       p->mesh.plots, f);
     if (middle) {
@@ -539,6 +546,8 @@ static void selectPages(const Frustum *f) {
                 bool far = !fine[first + col];
                 p->land = far && inFrustum(f, &p->ground.bounds);
                 p->visible = r->buffer && far && inFrustum(f, &p->bounds);
+                float dx = centerX(map->left + col) - eye.x, dz = centerZ(map->bottom + row) - eye.z;
+                p->bare = dx * dx + dz * dz > 200 * 200 * lensScale * lensScale;
                 stats.farCells += p->land || p->visible;
             }
         }
@@ -610,6 +619,17 @@ static void farTrees(int sheet) {
                 i++;
             } while (i < map->side && p[i].visible);
             batch(start, p[i - 1].end - start);
+        }
+        for (int i = 0; i < map->side;) {
+            if (!p[i].visible || p[i].bare) {
+                i++;
+                continue;
+            }
+            int start = p[i].trunk;
+            do {
+                i++;
+            } while (i < map->side && p[i].visible && !p[i].bare);
+            batch(start, p[i - 1].trunkEnd - start);
         }
     }
 }

@@ -2284,6 +2284,44 @@ Six houses in Brindlewick have a picture sign over the door now. Walk up and pre
 
 </details>
 
+### Room for two
+
+Three people have just moved to Brindlewick and they don't know anybody. Say hello, and each one has three favors to ask.
+
+| ![Juniper beside a pie cart](shots/newcomers/juniper.jpg) | ![Hollis beside a desk with a map on it](shots/newcomers/hollis.jpg) | ![Perrin in a patchwork coat](shots/newcomers/perrin.jpg) |
+|---|---|---|
+| **Juniper** invents pies. She's by the striped cart, south of the bridge. | **Hollis** makes maps and gets lost. He's on the east side, past Talla's forge. | **Perrin** plays a very big horn. They're on the west side. |
+
+* **Juniper** has lost a sock in a pie, needs a honeycomb and would like her rolling pin back from a goose.
+* **Hollis** wants three corners of a map, the right flag out of three and a piece of sky glass.
+* **Perrin** needs a tune played on the pedals, one trout and an audience of three.
+
+You can help all three, in any order, from the very first morning. Each favor pays 6 coins. If you leave in the middle of one, it starts again next time you play.
+
+| ![Three pies on a cart](shots/newcomers/pies.jpg) | ![A goose holding a rolling pin](shots/newcomers/gooseCaught.jpg) |
+|---|---|
+| One of these has a sock in it | She only goes a little way at a time |
+
+**The big question.** Once you've done all three favors for somebody and your cottage has [a loft](#room-to-grow), talk to them again. You can ask them to marry you, or to be best friends and move in. Both get the same party, the same house and the same help. You can always say it's lovely weather and ask another day. Once somebody has said yes, that's settled.
+
+**The party** needs three things:
+
+1. A cake. Ask Dilly, under the lollipop sign. It's free.
+2. Tor in the front row. He's in Ivi's house, under the sun sign.
+3. Three starblooms for the arch on the green, in the north-west of the village.
+
+Then press **A** at the arch.
+
+| ![The arch, with flowers all round it](shots/newcomers/arch.jpg) | ![A party with a cake, a goose and petals](shots/newcomers/party.jpg) |
+|---|---|
+| Everybody comes | Nobody invited the goose |
+
+**Afterwards they live with you.** They're out by the kitchen garden from eight until six, and indoors the rest of the time. At every sunrise they pick anything ripe, put it in the pantry and plant the bed again. If the pantry's full they leave it for you. Talk to them once a day for something small: a trout supper from Juniper, a tea from Hollis or 3 coins from Perrin.
+
+![Juniper beside the kitchen garden](shots/newcomers/garden.jpg)
+
+**After the rain.** If a shower passes in the daytime, look north over the watchtower. There's a rainbow for about an hour.
+
 ### Room to grow
 
 Once you own [the cottage](#a-room-of-your-own), Talla leaves her plans on an easel just inside the door. Press **A** to read them. The drawing shows what each one will look like before you pay.

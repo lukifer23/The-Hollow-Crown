@@ -1,6 +1,6 @@
 #include "fieldmesh.h"
 
-static void outline(Tree t) {
+static void outline(Tree t, bool trunk) {
     static const Color leaves[] = {0x2b5d57, 0x266e58, 0xd98334, 0x719b39, 0x706d7f,
                                    0x78a23b, 0xb8a638, 0x276d6b, 0xd18487, 0xbfeefa,
                                    0x819fed, 0x30828b, 0x236472};
@@ -14,8 +14,9 @@ static void outline(Tree t) {
                                   : 5.55f;
     float half = rock ? 1.39f : pine ? 2.18f : k == TREE_BIRCH ? 1.65f : 2.55f;
     Color color = leaves[k];
-    taper(x, y + base * h, z, half * h, 0, (top - base) * h, 4, color);
-    if (!rock) {
+    if (!trunk)
+        taper(x, y + base * h, z, half * h, 0, (top - base) * h, 4, color);
+    else if (!rock) {
         float width = .32f * h;
         tri((V){x - width, y - .55f, z - width}, (V){x + width, y - .55f, z + width},
             (V){x, y + 3.01f * h, z}, 0x604340);
@@ -24,13 +25,28 @@ static void outline(Tree t) {
     }
 }
 
+// Kept apart from the crowns. From far enough away they're thinner than a
+// pixel and nobody has to draw them.
+void trunks(int i, int j) {
+    const Grove *v = grove(FIELD);
+    Tree t;
+    if (!villageBlock(i, j)) {
+        for (int k = 0; k < 64; k++)
+            if (plantedTree(i, j, k, &t))
+                outline(t, true);
+    } else
+        for (int k = 0; k < v->count; k++)
+            if (blockX(v->trees[k].x) == i && blockZ(v->trees[k].z) == j)
+                outline(v->trees[k], true);
+}
+
 void silhouette(int i, int j) {
     if (villageBlock(i, j)) {
         const Grove *v = grove(FIELD);
         for (int k = 0; k < v->count; k++) {
             Tree t = v->trees[k];
             if (blockX(t.x) == i && blockZ(t.z) == j)
-                outline(t);
+                outline(t, false);
         }
         for (int n = 0; n < nhouses; ++n) {
             House h = houses[n];
@@ -46,7 +62,7 @@ void silhouette(int i, int j) {
         for (int k = 0; k < 64; k++) {
             Tree t;
             if (plantedTree(i, j, k, &t))
-                outline(t);
+                outline(t, false);
         }
         wayside(i, j, true);
     }

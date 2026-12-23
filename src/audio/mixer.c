@@ -349,6 +349,15 @@ static void effect(Mixer *m, const Game *g) {
     case CURTSEY_PIPE:
         fx(m, S_WADER, 60, .16f);
         break;
+    case HORN_LOW:
+    case HORN_MIDDLE:
+    case HORN_NOTE: { // Far too much breath, down far too much pipe
+        const int note = id == HORN_LOW ? 41 : id == HORN_MIDDLE ? 48 : 53;
+        fx(m, S_REED, note, .24f);
+        fx(m, S_BASS, note, .2f);
+        fx(m, S_GOOSE, note + 7, .035f);
+        break;
+    }
     case HUSH_PLOP:
         fx(m, S_PLOP, 60, .2f);
         break;

@@ -125,7 +125,10 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     other.opt = g->opt;
     contact(g->p.area, at.x, at.z, .5f, .42f, 150);
     guestHeight = who.outfit & STILL_SMALL ? .74f : 1;
+    float away = dist(eye.x - at.x, eye.z - at.z);
+    guestFar = (away > 10) + (away > 21); // The same as everybody else in town
     traveler(&other, at, face);
+    guestFar = 0;
     guestHeight = 1;
     stats.actors++;
 }

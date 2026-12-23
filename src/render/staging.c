@@ -17,6 +17,8 @@ static bool clearPortrait(const Game *g, Site actor, float x, float z) {
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
 bool portraitCamera(const Game *g) {
+    if (partyCamera(g))
+        return true;
     if (g->page == CART_BOOK) {
         cartCamera(g);
         return true;
@@ -125,16 +127,16 @@ bool portraitCamera(const Game *g) {
         pitch = .04f;
         return true;
     }
-    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || (g->dialog >= SQUARE_GUEST && g->dialog < SQUARE_GUEST + FIRES) || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY || g->dialog == DILLY || g->dialog == TOR_SITE || g->dialog == TIBB || g->dialog == MABEL || g->dialog == COBB ||
+    if (g->page == TALK && ((g->dialog >= JUNIPER && g->dialog <= PERRIN) || g->dialog == PIN_GOOSE || g->dialog == GARDEN_MATE || g->dialog == INDOOR_MATE || g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || (g->dialog >= SQUARE_GUEST && g->dialog < SQUARE_GUEST + FIRES) || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY || g->dialog == DILLY || g->dialog == TOR_SITE || g->dialog == TIBB || g->dialog == MABEL || g->dialog == COBB ||
                             (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
-        const Site *s = sites + g->dialog;
+        const Site live = liveSite(g, g->dialog), *s = &live;
         V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : g->dialog == MARRAM ? -9.6f : g->dialog == BOOM ? -5.2f : g->dialog == POSY ? -12.2f : g->dialog == BETTANY ? -5.2f : g->dialog == DILLY ? 2.9f : g->dialog == TOR_SITE ? 3.9f : g->dialog == TIBB || g->dialog == MABEL ? 1.9f : g->dialog == COBB ? 1.7f : s->z};
         float to = atan2f(at.x - g->p.x, at.z - g->p.z);
         for (int k = 1; k >= -1; k -= 2) {
             float a = to + .5f * k, x = at.x - 2.3f * sinf(a), z = at.z - 2.3f * cosf(a);
             if (cameraBlocked(s->area, x, z, 1.6f))
                 continue;
-            eye = (V){x, at.y + (g->dialog == TOR_SITE ? 1.34f : 1.62f), z};
+            eye = (V){x, at.y + (g->dialog == TOR_SITE ? 1.34f : g->dialog == PIN_GOOSE ? 1.2f : 1.62f), z};
             yaw = a;
             pitch = .2f;
             return true;

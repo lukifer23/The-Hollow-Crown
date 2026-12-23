@@ -104,6 +104,7 @@ enum {
     INN_BOOK,
     SWEET_COUNTER,
     COTTAGE_BOOK,
+    BIG_QUESTION,
     FORGE_HEAT,
     CART_SCALES,
     SLOW_PULL,
@@ -166,7 +167,7 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 14 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 15 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -226,7 +227,10 @@ enum {
     OWL_WHIRR,
     OTTER_CHIRP,
     CURTSEY_PIPE,
-    HUSH_PLOP
+    HUSH_PLOP,
+    HORN_LOW, // Perrin's
+    HORN_MIDDLE,
+    HORN_NOTE
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -807,6 +811,17 @@ enum {
     SUN_OUT,
     SUN_POT, // Four of them
     SUN_NOTE = SUN_POT + 4,
+    JUNIPER, // Three newcomers. See housemate.h.
+    HOLLIS,
+    PERRIN,
+    PIE_PLATE, // Three
+    PIN_GOOSE = PIE_PLATE + 3,
+    MAP_CORNER, // Three
+    MAP_FLAG = MAP_CORNER + 3, // Three
+    HORN_PEDAL = MAP_FLAG + 3, // Three
+    GREEN_ARCH = HORN_PEDAL + 3,
+    GARDEN_MATE, // The same person, by day and by night
+    INDOOR_MATE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -921,6 +936,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "again.h"
 #include "homes.h"
 #include "hillside.h"
+#include "housemate.h"
 #include "finery.h"
 #include "farmap.h"
 #include "table.h"
@@ -1157,6 +1173,7 @@ typedef struct {
     Lodge lodge;
     Household household;
     Drawing drawing;
+    Company company;
     HeatPanel heat;
     CartPanel carts;
     PullPanel pull;
@@ -1454,6 +1471,25 @@ bool cottageBlocks(const Save *p, float x, float z, float r);
 const char *cottageVisit(Game *g, int site);
 int cottageRows(const Save *p);
 void cottageInput(Game *g, unsigned hit);
+#define ARCH_X -22.5f
+#define ARCH_Z 12.f
+extern const Point gooseStops[GOOSE_HOPS];
+extern const char *const newNames[NEWCOMERS];
+bool metNew(const Save *p, int who);
+int favorsDone(const Save *p, int who);
+int partnerOf(const Save *p);
+bool livesWithYou(const Save *p);
+bool validCompany(const Save *p);
+void companyMorning(Save *p);
+bool gardenHours(const Save *p);
+bool companyOpen(const Save *p, int site);
+Point gooseAt(const Game *g);
+bool companyBlocks(const Save *p, int area, float x, float z, float r);
+void questionInput(Game *g, unsigned hit);
+const char *partyHelp(Game *g, int site);
+const char *askAlong(Game *g, int site);
+bool partyNext(Game *g);
+const char *companyVisit(Game *g, int site);
 bool ownRoom(int area); // The loft and the sunroom
 void kittenLine(const Save *p, char *out, int size);
 void lightLine(const Save *p, char *out, int size);
@@ -1732,6 +1768,7 @@ void guideCrossing(const Save *p, Point *to);
 enum { DAY_TICKS=51840, MINUTE_TICKS=36 };
 typedef struct {
     float sun, mist, cloud, rain, snow, wind;
+    float bow; // A rainbow. It comes out on the far side of a shower and stays about an hour.
 } Weather;
 Weather weatherAt(const Save *p);
 int localMinute(const Save *p);

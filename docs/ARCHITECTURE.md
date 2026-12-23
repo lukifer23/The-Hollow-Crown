@@ -533,6 +533,22 @@ The next free tags are `0x200006` and `0x210004`. Records are written in rising 
 
 **The jar fills with the inn and the wagon**, in `serveCustomers`, while the traveler is moving about.
 
+## Room for two
+
+[housemate.c](../src/game/housemate.c) holds the three newcomers and [render/housemate.c](../src/render/housemate.c) draws them, their belongings and the party.
+
+| Key | Stored facts |
+|---|---|
+| `0x200006` | One word of 17 bits: who you've met, how many favors each has had, who said yes and to which question, the three things a party needs, whether they've moved in and whether they've given you something today. See [housemate.h](../src/game/housemate.h). |
+
+**A favor is written down when it's finished.** Corners, pedals, the goose and the audience live in `Company` and are forgotten when the game closes. That keeps half-done errands out of the save.
+
+**`validCompany` knows the order things happen in.** Nobody has a favor done before you've met, nobody says yes without three favors and a loft, and nobody moves in without a party.
+
+**The party is a conversation with a camera.** `partyNext` turns six pages, `partyCamera` picks where to stand and `celebrating` keeps the villagers from being in two places. The save changes on the last page, so closing the game halfway only means having the party again.
+
+**The morning's work is `companyMorning`,** called from the same place as the inn's and the shop's. `companyBlocks` makes the cart, the desk, the horn and the arch solid.
+
 ## Room to grow
 
 [hillside.c](../src/game/hillside.c) holds the work on the cottage and areas 64 and 65. [annex.c](../src/render/annex.c) draws it.

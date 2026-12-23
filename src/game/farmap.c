@@ -329,7 +329,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_KITTENS] = {"Six kittens", "LOST. Six kittens. Small. They like other people's houses. If something in your cupboard purrs, it's mine.   - Tibb",
                       "Look in the six houses in Brindlewick. Tibb's is out west."},
     [SIDE_COTTAGE] = {"Room to grow", "You know that cottage of yours? I've drawn some plans. They're by your door. No rush. I like drawing.   - Talla",
-                      "Read the plans inside your cottage."}};
+                      "Read the plans inside your cottage."},
+    [SIDE_NEWCOMERS] = {"Three new neighbors", "HELLO. There are three of us and we're new. One bakes, one's lost, and one has a very big horn. Come and say hello?   - J, H and P",
+                        "Meet Juniper, Hollis and Perrin in Brindlewick."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -359,6 +361,8 @@ bool sideDone(const Save *p, int k) {
         return p->table & BEAT_WINTER;
     case SIDE_LIGHTS:
         return p->again & SAT_DOWN;
+    case SIDE_NEWCOMERS:
+        return livesWithYou(p) || (favorsDone(p, 0) == FAVORS && favorsDone(p, 1) == FAVORS && favorsDone(p, 2) == FAVORS && partnerOf(p) < 0);
     case SIDE_COTTAGE:
         return worksDone(p) == COTTAGE_WORKS;
     case SIDE_KITTENS:
@@ -396,6 +400,8 @@ bool sideOpen(const Save *p, int k) {
         return p->table & DAWN_CAME;
     case SIDE_LIGHTS:
         return p->again;
+    case SIDE_NEWCOMERS:
+        return completed(p, Q_BELL);
     case SIDE_COTTAGE:
         return p->flags & DEED;
     case SIDE_KITTENS:
@@ -406,7 +412,7 @@ bool sideOpen(const Save *p, int k) {
 }
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
-                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD};
+                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD};
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))

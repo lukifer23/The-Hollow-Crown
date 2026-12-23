@@ -182,7 +182,7 @@ void interact(Game *g, int i) {
         if (!line)
             return;
     }
-    if (i >= FROST_TUB) {
+    if (i >= FROST_TUB && !(line = partyHelp(g, i))) {
         line = i < BRIAR_GATE  ? frostVisit(g, i)
                : i < WILD_GATE ? briarVisit(g, i)
                                : i < THORN_DOOR ? wildVisit(g, i)
@@ -195,7 +195,8 @@ void interact(Game *g, int i) {
                                : i < DAWN_LIGHT ? tableVisit(g, i)
                                : i < HOUSE_DOOR ? againVisit(g, i)
                                : i < COTTAGE_PLANS ? homesVisit(g, i)
-                               : cottageVisit(g, i);
+                               : i < JUNIPER ? cottageVisit(g, i)
+                               : companyVisit(g, i);
         if (!line)
             return;
     }
@@ -302,6 +303,8 @@ void interact(Game *g, int i) {
             return;
     }
     const char *thanks = handOver(g, i);
+    if (!thanks)
+        thanks = askAlong(g, i);
     if (thanks) {
         g->page = TALK;
         g->stories.mode = 0;

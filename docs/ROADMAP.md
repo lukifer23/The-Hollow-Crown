@@ -33,11 +33,11 @@ The owner asked for these on 23 December 2026. The order is a proposal. What's t
 * [x] **Finding your way.** [0.95](VALIDATION.md#095--finding-your-way) gave every local map its names, joined them to the world map and put a star on the story. How it feels to a child is still to be seen.
 * [ ] **Open doors. Brindlewick is done.** Homes and shops that couldn't be entered get an inside and a reason to visit: people to meet, things to buy, a business to put money into, a funny story or a small puzzle. [0.96](TRAVELERS_GUIDE.md#open-doors) opened six houses. Saltwake, Bellbough, Hushwater, Emberfall and King's Rest are still to do, one town at a time.
 * [x] **A bigger cottage.** Paid improvements that change how it looks. [0.97](TRAVELERS_GUIDE.md#room-to-grow) has a porch, a loft, a sunroom, paint, lamps, flowers and a weathervane.
-* [ ] **Somebody to share it with.** A small, funny storyline of favors and adventures that ends in a village wedding. They live at the cottage and help with the garden. Friendly and simple, and only between grown-ups. A best friend moving in instead is a suggestion, not yet agreed.
+* [x] **Somebody to share it with.** [0.98](TRAVELERS_GUIDE.md#room-for-two) has three newcomers, nine funny favors and a party on the green. The player picks "get married" or "best friends", and it works the same either way. Everybody in it is a grown-up. The owner has approved the best friend choice.
 * [ ] **Garden, hunting and prospecting.** Each one becomes a skill with things to learn, find and make.
 * [ ] **A livelier wild.** More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
 * [ ] **Things to find.** Weapons, unique items and collections worth hunting for.
-* [ ] **Music and weather.** More tunes, and weather that changes how a place looks and sounds.
+* [ ] **Music and weather.** More tunes, and weather that changes how a place looks and sounds. [0.98](VALIDATION.md#098--room-for-two) has rainbows and drifting petals.
 * [ ] **More to look at.** Buildings, bosses and interiors, alongside all of the above.
 
 Several recent stories end the same way: somebody was given a job long ago, nobody came back, and the traveler lets them rest. 0.89 gave four of them different reasons. The Undertow wants the Warden's job, the Colossus will not stop, the Big Copper is vain and the bad winter cannot be reasoned with. Keep the established facts, both endings and every reward already earned.

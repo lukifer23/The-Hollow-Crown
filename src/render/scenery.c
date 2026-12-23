@@ -581,7 +581,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             groundVisible[i] = inFrustum(f, &cells[GROUND + i].bounds);
         } else if (field) {
             bool use = nearVillage(i % 8 / 2 - 2, i / 16 - 2);
-            bool near=x*x+z*z < 37*37;
+            bool near = x * x + z * z < 30 * 30; // The village is busy enough. See middle.
             visible[i] = use && near && inFrustum(f, &b.bounds);
             woods[i] = use && !near && inFrustum(f, &middle[i].bounds);
             homes[i] = use && inFrustum(f, &buildings[i].bounds);

@@ -199,6 +199,8 @@ void countryLife(const Game *g);
 void greywaterBanks(void);
 void spray(const Game *g);
 void soil(int area, int x, int z);
+bool partyCamera(const Game *g);
+bool celebrating(const Game *g);
 bool inView(float x, float z, float radius);
 bool blocksView(const Game *g, V top, float halfWidth);
 // Scratch arrays have space for n elements each. Zero requests unindexed submission.

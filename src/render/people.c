@@ -435,6 +435,7 @@ static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
 }
 
 float guestHeight = 1; // For somebody who hasn't finished growing
+int guestFar; // One, plainer hands and face. Two, right across the square: same colors, simpler hair and coat.
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
     Tailoring t = g->p.stitching;
@@ -658,18 +659,20 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     }
     const Model *base =
         outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
-    body(&r, base, false, g->p.style != 2, p.display, g->p.features, &p);
-    expression(g, r.pose + NECK, playerLook.skin, -1, g->p.features);
+    body(&r, base, guestFar, g->p.style != 2 || guestFar > 1, p.display, g->p.features, &p);
+    if (!guestFar)
+        expression(g, r.pose + NECK, playerLook.skin, -1, g->p.features);
     if (g->p.weapon)
         drawModel(&r, p.display ? &wristFine : &wristField);
-    drawModel(&r, outfit ? (p.display ? outfit->detail : outfit->road) : &sunMantle);
-    if (!outfit) {
+    if (guestFar < 2)
+        drawModel(&r, outfit ? (p.display ? outfit->detail : outfit->road) : &sunMantle);
+    if (!outfit && !guestFar) {
         static const Model *const signs[] = {&dawnSign, &firSign,   &swiftSign,
                                              &reedSign, &hatchSign, &kettleSign};
         _Static_assert(COUNT(signs) == CLOAK_SIGNS, "cloak signs");
         drawModel(&r, signs[t.sign]);
     }
-    if (outfit && outfit->id == PATCHWORK)
+    if (outfit && outfit->id == PATCHWORK && guestFar < 2)
         patchwork(r.pose + CAPE, &g->p);
     static const Model *const cuts[] = {&ribbonKnot,  &windcut,    &hillHood,  &longWave,
                                         &doublePlait, &cloudCurls, &stormCrest};
@@ -678,7 +681,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &longWaveField,   &doublePlaitField, &cloudCurlsField,
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
-    drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
+    if (guestFar < 2)
+        drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
     if (!g->trims)
         drawHat(r.pose + NECK, showing(g, HAT_PLACE), g->p.style, p.elapsed);
     if (p.leading)

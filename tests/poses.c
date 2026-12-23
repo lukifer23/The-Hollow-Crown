@@ -894,6 +894,8 @@ int main(void) {
         assert(high < .019f && low > -.067f);
     }
     puts("PASS 1080 sleeping poses, wings in the alcove and feet on the cushions");
+    // Up close, whatever it is. The last test left the camera a field away.
+    eye = (V){0, 1, -4};
     for (int k = 0; k < KINDS; k++) {
         for (int i = 0; i < 96; i++) {
             float t = i * .061f;
@@ -906,6 +908,26 @@ int main(void) {
         }
     }
     printf("PASS %d field guide poses\n", KINDS * 96);
+    // From a field away a hare is the same animal in a tenth of the corners.
+    // It has to stand on the same ground and take up the same room.
+    for (int i = 0; i < 96; i++) {
+        float t = i * .061f, low[2], high[2];
+        int corners[2];
+        for (int far = 0; far < 2; far++) {
+            eye = (V){0, 1, far ? -30 : -4};
+            nv = printCount = 0;
+            wildModel(MEADOW_HARE, (V){0}, t, t, t, i / 95.f, 1, (Point){0}, .5f);
+            low[far] = 9, high[far] = -9, corners[far] = nv;
+            for (int j = 0; j < nv; j++) {
+                assert(fabsf(verts[j].x) < 1 && fabsf(verts[j].z) < 1);
+                low[far] = fminf(low[far], verts[j].y), high[far] = fmaxf(high[far], verts[j].y);
+            }
+        }
+        assert(corners[1] * 5 < corners[0] && corners[1] > 90);
+        assert(low[1] > -.071f && fabsf(low[1] - low[0]) < .09f && fabsf(high[1] - high[0]) < .16f);
+    }
+    eye = (V){0, 1, -30};
+    puts("PASS 96 hares across a field, the same size on the same ground");
     for (int k = IVI_PAGES; k < KINDS; k++) {
         for (int i = 0; i < 128; i++) {
             float t = .068f*i, f=(i%32)/31.f;

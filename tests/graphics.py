@@ -1784,3 +1784,24 @@ least(yard,"loft",(135,140,430,240),lambda r,g,b:abs(r-0x58)<14 and abs(g-0x36)<
 least(yard,"loft",(380,160,420,200),lambda r,g,b:r>200 and g>140 and b<110,250) # One brass cog
 least(yard,"sunroom",(0,90,640,220),lambda r,g,b:b>220 and g>200 and r<225,20000) # Nearly all sky
 print("PASS a blue cottage with a plum roof, a porch, ten hooks and a room made of windows")
+
+# Three newcomers, everything they own, and one party.
+fresh = capture(("juniper","threePies","gooseCaught","perrin","lullaby","hollis","redFlag"), width=320, route="build/newcomers.txt",
+                index="build/newcomers-points.txt", verify=True)
+def moved(name, *presses):
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder)/"dawn-0-0.save").write_bytes(bytes.fromhex(Path(f"tests/fixtures/{name}-098.hex").read_text()))
+        return title(folder, A_KEY, *[0]*4, *presses)
+top = (0,0,640,290)
+least(fresh,"juniper",top,lambda r,g,b:r>190 and 70<g<140 and b<80,4500) # Her hair
+least(fresh,"gooseCaught",(200,130,460,290),lambda r,g,b:r>215 and g>205 and b>185,2800) # Still there, with the pin
+least(fresh,"lullaby",(0,0,220,290),lambda r,g,b:r>215 and 165<g<235 and b<130,10000) # Far too much horn
+least(fresh,"redFlag",(250,120,400,220),lambda r,g,b:r>190 and g<100 and b<95,2200)
+days = {"party":moved("party"), "vows":moved("party",*[A_KEY]*3), "cake":moved("party",*[A_KEY]*6),
+        "housemate":moved("housemate"), "piecart":moved("piecart")}
+least(days,"vows",(0,100,130,250),lambda r,g,b:r>215 and 160<g<200 and 170<b<205,800) # Pink layers
+least(days,"vows",top,lambda r,g,b:r>240 and 200<g<245 and b<130,1200) # Starblooms
+least(days,"cake",(140,150,240,270),lambda r,g,b:r>215 and g>205 and b>185,700) # Who invited the goose?
+least(days,"housemate",(230,150,330,260),lambda r,g,b:r>190 and 70<g<140 and b<80,380) # Behind you, watering
+least(days,"piecart",(0,150,640,300),lambda r,g,b:r>190 and 130<g<190 and b<120,9000)
+print("PASS three newcomers, a goose with a rolling pin, a cake and somebody else in the garden")

@@ -521,6 +521,9 @@ void hud(Game *g) {
     case SWEET_COUNTER:
         sweetPanel(g);
         break;
+    case BIG_QUESTION:
+        questionPanel(g);
+        break;
     case COTTAGE_BOOK:
         plansPanel(g);
         break;
@@ -658,7 +661,7 @@ void hud(Game *g) {
         icon(41, 302, 28, I_SUN, GOLD);
         const char *speaker = g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS && innVisitor(&g->p, g->dialog - FIRST_GUEST) >= 0
                                   ? innFriends[innVisitor(&g->p, g->dialog - FIRST_GUEST)].name
-                                  : sites[g->dialog].name;
+                                  : liveSite(g, g->dialog).name;
         if (g->dialog == HIGH_RELAY && (p.knock & HEARD_SEDGE))
             speaker = "Sedge  /  Drowned March";
         else if (g->dialog == COPY_BELL)

@@ -226,6 +226,7 @@ typedef struct {
     int followArea; // A place on the world map, counted from one
     unsigned homes; // Six houses, six kittens and a sweet shop. See homes.h.
     int sweetTill;  // One coin per DAY_TICKS, like the others
+    unsigned company; // Three newcomers, and which of them moved in. See housemate.h.
     unsigned cottage; // What Talla has built, and the colors. See hillside.h.
     unsigned finery, dressed; // Pretty things, and which of them are on. See finery.h.
     unsigned choir; // The Keeper Under the Water. See choir.h.

@@ -458,6 +458,18 @@ Playable since 0.79. Neither is a story chapter, and no chapter may ever require
 * **Straw, thorns and spite.** Nothing past the line is a person or an animal. Straw wardens are hats on sticks somebody else is moving. Beating one is untying a knot.
 * **Brock and Dot.** Brock lights the lamp every evening and never crosses the line. Dot counts the hats from the safe side and gives them names, which makes them less scary.
 
+## Three newcomers
+
+Playable since 0.98. All three are grown-ups with jobs, and so is a traveler who's paid for a loft. The story is about having somebody to come home to.
+
+* **Juniper**, she, invents pies. Brave about flavors, honest about results.
+* **Hollis**, he, makes maps and is always lost. He lives just over there. He needed glasses.
+* **Perrin**, they, are shy and play the loudest thing in the valley. The frog is a colleague.
+* **"Married" and "best friends" are equal.** Same party, same help, and nobody remarks on which it was. There's no kissing, no pining and no jealousy. The other two come to the party and are delighted.
+* **The rings, or the keys,** are made from the nail that held up the old sign.
+* **Tor gets to be outside.** Ivi said yes, with two blankets. He's still poorly, and it's one afternoon.
+* **The goose wasn't invited.** Nobody ever finds out who told her.
+
 ## Talla and the cottage
 
 Playable since 0.97. Talla draws because she likes it. She builds while nobody's watching and she's never late.

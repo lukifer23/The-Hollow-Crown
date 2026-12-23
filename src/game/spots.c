@@ -25,7 +25,7 @@ bool siteStands(const Game *g, int i) {
     if (i >= CRYPT_DOOR && i <= CLASP_STAND && !cryptOpen(p, i))
         return false;
     if (i >= FROST_TUB && !(frostOpen(p, i) && briarOpen(p, i) && wildOpen(p, i) && courtOpen(p, i) && innOpen(p, i) && emberOpen(p, i) &&
-                            deepOpen(p, i) && coastOpen(p, i) && cityOpen(p, i) && tableOpen(p, i) && againOpen(p, i) && homesOpen(p, i) && cottageOpen(p, i)))
+                            deepOpen(p, i) && coastOpen(p, i) && cityOpen(p, i) && tableOpen(p, i) && againOpen(p, i) && homesOpen(p, i) && cottageOpen(p, i) && companyOpen(p, i)))
         return false;
     if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(p, i))
         return false;
@@ -82,10 +82,12 @@ int spotList(const Game *g, short *ids) {
     int area = paperOf(&g->p), n = 0;
     if (area == KITE_SEA || area == TRAINING)
         return 0;
-    for (int kind = SPOT_WAY; kind <= SPOT_THING; kind++)
+    // The village puts its newest neighbors first and keeps the ways out last.
+    for (int turn = SPOT_WAY; turn <= SPOT_THING; turn++)
         for (int i = 0; i < SITES && n < SPOTS_MAX; i++) {
+            int kind = area == FIELD && turn < SPOT_THING ? SPOT_PERSON - turn : turn;
             if (liveSite(g, i).area != area || !*sites[i].name || kindOf(i) != kind || !siteStands(g, i) ||
-                (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY)) || (outside(area) && kind == SPOT_THING))
+                (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY) && !(i >= JUNIPER && kind == SPOT_PERSON)) || (outside(area) && kind == SPOT_THING))
                 continue;
             bool listed = false;
             for (int k = 0; k < nlandmarks && outside(area); k++)

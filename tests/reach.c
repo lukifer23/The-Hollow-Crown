@@ -11,6 +11,7 @@ static uint8_t seen[POINTS];
 static int queue[POINTS];
 // Too far for a flood. Each eighth of these is walked by a check of its own.
 static int outlying[SITES], outlyingCount;
+static bool newOnes[SITES];
 static void floodLayout(int area, int startZ, int chair) {
     int centerZ = outside(area) ? 25 : 0;
     int head = 0, tail = 0;
@@ -64,11 +65,18 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.again = SECOND_DAWN;
     g.p.cottage = 127; // Porch, posts and all
+    // One favor at a time. The pies are eaten long before the goose turns up.
+    enum { ALL_FAVORS = 7 | 63 * DID_FAVOR, SETTLED = ALL_FAVORS | PARTNER | ALL_READY | MOVED_IN };
+    g.p.company = area == HOME || chair == -2 ? SETTLED : chair == -1 ? 7 | 2 * DID_FAVOR | DID_FAVOR << 2 : 7;
+    if (chair == -2)
+        g.p.clock = 4 * 60 * MINUTE_TICKS; // Ten o'clock, in the garden
     g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
         g.p.march |= ENTERED_MARCH | ROW_SET;
     bool reached[SITES] = {0};
+    for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
+        reached[i] = !companyOpen(&g.p, i);
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {
         int q = queue[head++];
@@ -129,6 +137,8 @@ static void floodLayout(int area, int startZ, int chair) {
             queue[tail++] = next;
         }
     }
+    for (int i = JUNIPER; i < SITES; i++)
+        newOnes[i] |= companyOpen(&g.p, i) && sites[i].area == area;
     for (int i = 0; i < SITES; i++) {
         int home = i >= HOBB && i <= TOLL_RULE ? liveSite(&g, i).area : sites[i].area;
         if (home == area && !reached[i]) {
@@ -142,7 +152,7 @@ static void floodLayout(int area, int startZ, int chair) {
                     outlying[outlyingCount++] = i;
                 continue;
             }
-            fprintf(stderr, "No route to %s in area %d\n", sites[i].name, area);
+            fprintf(stderr, "No route to %s in area %d, layout %d\n", sites[i].name, area, chair);
             assert(reached[i]);
         }
     }
@@ -187,6 +197,7 @@ void reachChecks(void) {
     roadsCheck();
     flood(FIELD, -27);
     floodLayout(FIELD, -27, -1);
+    floodLayout(FIELD, -27, -2);
     floodLayout(UNDERFAIR, -14, 0);
     floodLayout(UNDERFAIR, -14, 1);
     flood(WINDMERE, 12);
@@ -223,6 +234,8 @@ void reachChecks(void) {
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);
+    for (int i = JUNIPER; i < SITES; i++)
+        assert(newOnes[i]);
     flood(INN, -2);
     flood(HUSH, -10);
     flood(RILL, -10);

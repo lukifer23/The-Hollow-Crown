@@ -256,6 +256,10 @@ static void menu(Game *g, Cmd c) {
         sweetInput(g, c.hit);
         return;
     }
+    if (g->page == BIG_QUESTION) {
+        questionInput(g, c.hit);
+        return;
+    }
     if (g->page == COTTAGE_BOOK) {
         cottageInput(g, c.hit);
         return;
@@ -463,6 +467,8 @@ static void menu(Game *g, Cmd c) {
         updateCamera(g, true);
         return;
     }
+    if (g->page == TALK && (h & (A | B)) && partyNext(g))
+        return;
     if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
         return;
     if (g->page == SUNMARKS) {

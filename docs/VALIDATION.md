@@ -3030,6 +3030,58 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.98 · Room for Two
+
+The owner asked for somebody to marry who'd live at the cottage and help with the garden, by way of a small, funny side story. Three newcomers have moved to Brindlewick. Nothing was removed.
+
+![A party on the green](shots/newcomers/party.jpg)
+![A goose with a rolling pin](shots/newcomers/gooseCaught.jpg)
+![Juniper beside the kitchen garden](shots/newcomers/garden.jpg)
+
+* **Nine favors** for three people: pies, a goose, a torn map, three flags, a tune on three pedals and an audience.
+* **One question, asked either way.** "Get married" and "best friends" lead to the same party and the same help.
+* **A party in six pages** with Orrin, Marn, Talla, Fen, Len, the other two newcomers and Tor in a chair with very big wheels.
+* **A housemate** who picks and plants the garden at sunrise, talks, and has something small for you once a day.
+* The notice board has a card for them once the bell is mended, and all three are on the village map from the start.
+* **Weather you can look at.** A rainbow stands over the northern hills for about an hour after a daytime shower. On breezy days petals and leaves drift across the road. Both follow the clock, so nothing new is saved.
+* **A lighter Brindlewick.** People, hares and trees use plainer shapes at a distance, and trunks too far away to cover a pixel are skipped.
+
+![A rainbow over the watchtower after the rain](shots/newcomers/rainbow.jpg)
+
+There's one new record. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* The goose, the map corners and the flags disappeared as soon as you talked to them, because the favor was over. They stay until the page is closed.
+* You could walk through the pie cart, the desk and the horn. They're solid now, and nobody's daily walk goes through them.
+* The three newcomers had pushed the ways out off the bottom of the village map. People come first there now, and the ways out are last again.
+* A hare on the far side of the green cost more to draw than a person. It has a plain shape beyond nine steps.
+
+### Checks
+
+* All 168 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 90 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **`newcomers`** plays eight of the nine favors with the buttons, from the first morning with no coins.
+* The checks beside it do the ninth, then ask the question of all three people both ways, prepare the party, turn its pages and check the next morning: a ripe garden, an unripe one and a full pantry. Saves that couldn't have happened are refused.
+* The recorded routes have the same input as in 0.97, except that `sail` and `odyssey` press down a few more times on a longer list of places.
+* All picture checks passed, with a new one for the newcomers and the party. All 39 visibility routes matched full geometry.
+
+### What the village costs to draw
+
+Triangles in each outdoor frame, from the same two recorded inputs on Linux. The handheld starts missing its screen refresh somewhere above 38,000.
+
+| Where | 0.97 | 0.98 |
+|---|---:|---:|
+| Long Road, average | 23,329 | 22,649 |
+| Long Road, busiest frame | 45,680 | 45,365 |
+| Turning around on the south lane, average | 36,500 | 35,549 |
+| Turning around in the square, average | 39,700 | 40,015 |
+
+So the lane and the road are a little lighter and the square is about the same, with three more people and their things in it. Frame rates have to come from a Tekko.
+
+This release hasn't run on a Tekko yet, so there are no frame rates for the party on real hardware. No child has tried it either.
+
+The package is 27,771,462 bytes, SHA-256 `7bb1d0877a4e29617a813efa98e3343227cec6f4aa867078fa2b3df9f15203fd`. The ARM executable is `bcba46a57366130f8104c7e73bfe4b5f58f4b1f069228c4bb65b089dca67a69e`.
+
 ## 0.97 · Room to Grow
 
 The cottage was the same small house from the day Orrin handed over the key. Now Talla has plans for it. Nothing was removed, and a cottage nobody has built on looks exactly as it did.
@@ -3063,6 +3115,24 @@ There's one new record. Format 29 stays, and profiles from earlier versions load
 * The recorded routes have the same input as in 0.96, except that `odyssey` presses a button once more on a list with one more notice.
 * All picture checks passed, with a new one for the cottage. All 38 visibility routes matched full geometry.
 
-This release hasn't run on a Tekko yet, so there are no frame rates for a finished cottage on real hardware. No child has tried it either.
+No child had tried it when it was released.
 
 The package is 27,738,183 bytes, SHA-256 `f2699713ec7967f8e7f004ea7d6c6caa0e53e9dcb3c3cc3a47838ee73d4de925`. The ARM executable is `b707a6089d37c6a946f1d0d8040ad330cb9dd0145ecf6f777bf24eab66cb11b9`.
+
+### Physical 0.97
+
+On the original Tekko, from staging, with temporary profiles. 480×360 world, 640×480 interface. Times are in milliseconds, for frames in play.
+
+| Route | Frames | Median | p95 | p99 | Worst | FPS | Over 50 ms | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Around a finished cottage](../benchmarks/tekko/0.97-yard-480.csv.gz) | 1,075 | 18.18 | 36.33 | 37.12 | 37.39 | 43.45 | 0 | 47,756 KiB |
+| [`roomtogrow`](../benchmarks/tekko/0.97-roomtogrow-480.csv.gz) | 3,662 | 18.15 | 36.31 | 37.01 | 49.46 | 47.21 | 0 | 47,732 KiB |
+
+In `roomtogrow` the rooms ran at 55.1 FPS and Brindlewick outdoors at 42.2. The longest save took 1.55 ms. The display proof passed.
+
+0.97 was then installed on two units. Each was idle and its saves were backed up first. All 93 packaged files matched, and every save was identical afterwards.
+
+* **The original** came from 0.94, kept under `.pre-097`. That takes it past the [save fault](#0951--a-bow-and-a-needle).
+* **The second** came from 0.76, kept under `.pre-097` beside `.pre-068` and `.pre-076`. It has the same hardware, so it only had the installation checked and no routes run.
+
+The third still has 0.94 and needs this or a later version.
