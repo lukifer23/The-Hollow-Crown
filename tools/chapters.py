@@ -1,4 +1,4 @@
-"""Twenty-four story prints and three drawings to find on the road. RGB, native size."""
+"""Twenty-five story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -1033,6 +1033,57 @@ def drowned_bell(a):
         a.draw.arc(tuple(round(v*S) for v in (84-r,150-r*.5,84+r,150+r*.5)),20,160,ImageColor.getrgb(MINT),round(1.1*S))
 
 
+def low_lamp(a):
+    a.stars()
+    a.disc(82,43,12,MILK)
+    a.disc(87,39,11,"#48354a")
+    for x,h in ((9,88),(27,70),(48,98),(121,96),(146,76),(161,104)):
+        a.fir(x,118,h,PINE if x%2 else SEA)
+    # A long back asleep across the skyline. The road goes politely round it.
+    a.poly(INK,(12,122),(20,101),(35,92),(39,78),(48,90),(70,84),(96,87),(117,98),(131,122))
+    a.poly(PINE,(16,122),(24,104),(37,95),(41,85),(49,93),(71,88),(94,91),(113,101),(125,122))
+    a.line(GILT,1.4,(28,107),(33,110),(38,107))
+    for i in range(6):
+        a.line(MINT,1,(57+i*10,95+abs(i-2)),(53+i*10,102+abs(i-2)))
+    a.poly(WINE,(0,119),(168,119),(168,192),(0,192))
+    a.poly(HONEY,(92,119),(107,119),(126,140),(84,166),(96,192),(22,192),(40,160),(98,138))
+    a.poly(SEA,(0,152),(30,157),(18,192),(0,192))
+    for y in (163,171,179):
+        a.line(MINT,1,(2,y),(17-y%5,y+1))
+    # A lamp hung at the height of one small paw.
+    a.line(INK,6,(124,192),(124,112),(103,112))
+    a.line(HONEY,2.6,(124,192),(124,112),(103,112))
+    a.line(GILT,1.4,(103,112),(103,122))
+    for r,c in ((25,RUST),(18,HONEY),(12,GILT)):
+        a.disc(103,133,r,c)
+    a.poly(INK,(94,125),(103,117),(112,125),(110,144),(96,144))
+    a.poly(MILK,(97,127),(109,127),(108,141),(98,141))
+    a.flare(103,134,GILT,5)
+    # The mother and three cubs, sitting up.
+    def one(x,y,s,c):
+        a.line(INK,8*s,(x-4*s,y-3*s),(x-17*s,y+1*s),(x-25*s,y-4*s))
+        a.line(c,5*s,(x-4*s,y-3*s),(x-17*s,y+1*s),(x-25*s,y-4*s))
+        a.poly(INK,(x-12*s,y+2*s),(x-9*s,y-24*s),(x-4*s,y-39*s),(x+7*s,y-39*s),(x+11*s,y-20*s),(x+12*s,y+2*s))
+        a.poly(c,(x-9*s,y),(x-7*s,y-23*s),(x-3*s,y-36*s),(x+6*s,y-36*s),(x+8*s,y-19*s),(x+9*s,y))
+        a.poly(MILK,(x-1*s,y-1*s),(x+1*s,y-25*s),(x+7*s,y-25*s),(x+7*s,y-1*s))
+        for e in (-6,5):
+            a.disc(x+e*s,y-48*s,3*s,c,INK,1)
+        a.disc(x,y-42*s,9*s,INK)
+        a.disc(x,y-42*s,7.6*s,c)
+        a.disc(x+4*s,y-39*s,4.6*s,MILK)
+        a.disc(x+1*s,y-44*s,1.4*s,INK)
+        a.disc(x+7*s,y-41*s,1.7*s,INK)
+    one(54,172,1.05,RUST)
+    one(77,176,.55,HONEY)
+    one(30,180,.5,HONEY)
+    one(94,177,.55,RUST)
+    a.line(INK,2.4,(98,158),(103,148))
+    # Webbed prints wander in from the road.
+    for x,y in ((118,151),(112,158),(133,166),(128,174),(140,181)):
+        for d in (-3,0,3):
+            a.line(INK,1.3,(x,y),(x+d,y-4+abs(d)*.4))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1043,13 +1094,14 @@ def main():
              (noon_cage, INDIGO, RUST), (small_lamp, INK, SEA),
              (white_tines, INDIGO, SEA), (pocket_heavens, WINE, PINE), (two_receivers, INDIGO, POP),
              (one_lamp, INDIGO, SEA), (drowned_bell, INDIGO, POP),
+             (low_lamp, INDIGO, POP),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==27
-    art = Image.new("RGB", (W*9, H*3))
+    assert len(pages)==28
+    art = Image.new("RGB", (W*7, H*4))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<24 else i-12, top, bottom)
+        page = Print(i if i<12 else i+3 if i<24 else 27 if i==24 else i-13, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%9*W, i//9*H))
+        art.paste(page.finish(), (i%7*W, i//7*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

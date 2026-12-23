@@ -64,7 +64,7 @@ Soundscape listenTo(const Game *g) {
             s.fire = .4f * nearSound(p, -10.6f, 21.6f, 8);
             s.pipes = .22f * quay;
             s.room = .12f + .1f * quay;
-            if (g->page == TIDE_ROPES || g->page == BLUE_SIGNAL)
+            if (g->page == TIDE_ROPES || g->page == BLUE_SIGNAL || g->page == TRACK_BOOK)
                 s.music *= .5f;
         } else if (a == BLACKROOT) {
             bool riding = g->page == ROOT_RUN && g->leaf.state != MAP_OF_MARCH;

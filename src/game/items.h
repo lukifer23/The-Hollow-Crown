@@ -8,7 +8,10 @@ enum ItemID {
     COMB = 4,
     SKY_GLASS = 5,
     NECTAR = 6,
-    SUPPER = 7
+    SUPPER = 7,
+    HUSHFIN_FISH = 8,
+    STAIR_EEL = 9,
+    BELL_SOUP = 10
 };
 typedef struct {
     int id;
@@ -22,7 +25,7 @@ typedef struct {
     int item, coins, improve, make;
     Cost needs[2];
 } Deal;
-enum { BUY, SELL, KITCHEN, ANVIL, SHOP_COUNT };
+enum { BUY, SELL, KITCHEN, ANVIL, SOUP_BOAT, SHOP_COUNT };
 typedef struct {
     const char *title, *verb;
     const Deal *deals;
@@ -33,6 +36,13 @@ typedef struct {
 } Forage;
 extern const Item goods[];
 extern const int ngoods;
+// The harbour goods join the lists once somebody has landed a fish in the March.
+enum { VALLEY_GOODS = 7, LIST_ROWS = 7 };
+int bagRows(const Save *p);
+int stallRows(const Save *p, int shop);
+static inline int listTop(int row) {
+    return row < LIST_ROWS ? 0 : row - LIST_ROWS + 1;
+}
 extern const Stall stalls[SHOP_COUNT];
 extern const Forage forage[];
 extern const int nforage;
@@ -62,7 +72,8 @@ enum {
     STORMWEAVE = 65,
     PATCHWORK = 79,
     SUN_HERON = 95,
-    MOSSCLOAK = 107
+    MOSSCLOAK = 107,
+    WARDEN_SASH = 119
 };
 typedef struct {
     int id, quest;

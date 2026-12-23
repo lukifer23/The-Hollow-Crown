@@ -285,6 +285,13 @@ const char *marchHint(const Game *g, int quest) {
 }
 
 static const char *askPollard(Save *p) {
+    if ((p->march & (MARKET_SET | MET_POLLARD)) == (MARKET_SET | MET_POLLARD) &&
+        !(p->march & NAMED_BELL) && !p->marchCatch[0])
+        return "Bring me a hushfin and a stair eel and I'll do you a bowl of bell soup. Hushfins "
+               "are by the cup house. They won't bite while she's ringing. Would you?";
+    if ((p->tracks & JUNIOR) && !(p->soup || p->storedSoup))
+        return "So that's who has been at my fish heads! I'll put a bowl out by the slipway. A "
+               "hushfin and a stair eel makes bell soup, if you want one as well.";
     if (p->march & NAMED_BELL)
         return "Osier! I had a cousin went up there for the willow. Sent me a basket. I keep the "
                "onions in it. I never thought to ask what else they had.";
@@ -367,6 +374,12 @@ const char *marchVisit(Game *g, int site) {
     const char *line = NULL;
     switch (site) {
     case POLLARD:
+        // Both fish in hand means supper. Everything else can wait.
+        if ((p->march & MET_POLLARD) && p->hushfins && p->eels) {
+            openShop(g, SOUP_BOAT);
+            g->sound = UI;
+            return NULL;
+        }
         line = askPollard(p);
         break;
     case SEDGE:

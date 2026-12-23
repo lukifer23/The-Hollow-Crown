@@ -123,7 +123,7 @@ static void needle(float angle) {
     }
 }
 static void hudPlay(Game *g) {
-    if (g->wild.progress || g->wild.glass || g->stag.glass) {
+    if (g->wild.progress || g->wild.glass || g->wild.road || g->stag.glass) {
         sketchMeter(g);
         return;
     }
@@ -487,6 +487,9 @@ void hud(Game *g) {
     case BLUE_SIGNAL:
         marchPanel(g);
         break;
+    case TRACK_BOOK:
+        trackPanel(g);
+        break;
     case STAR_SCOPE:
         printPanel(g);
         break;
@@ -817,7 +820,7 @@ void hud(Game *g) {
               g->battery);
     }
     if (g->notice && !(g->page == PAUSE && g->card) &&
-        ((g->page == PLAY && !g->wild.progress && !g->wild.glass && !g->stag.glass) ||
+        ((g->page == PLAY && !g->wild.progress && !g->wild.glass && !g->wild.road && !g->stag.glass) ||
          g->page == PAUSE)) {
         int y = g->page == PLAY ? (p.area == VAULT && p.puzzle < 3 ? 302 : 110) : 144;
         if (g->page == PLAY &&

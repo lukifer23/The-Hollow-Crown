@@ -610,12 +610,36 @@ static void barleyBox(float t) {
     limb(end, addV(end, (V){.054f, 0, 0}), .021f, .021f, 5, LAKE);
 }
 
+// Ivi's drawing, framed. One big otter, three small ones and a borrowed lamp.
+static void fourOtters(float t) {
+    box3(0, 0, .03f, .285f, .035f, .07f, WALNUT);
+    box3(0, .03f, .02f, .3f, .47f, .026f, WALNUT);
+    box3(0, .055f, .005f, .268f, .42f, .026f, MAIZE);
+    box3(0, .077f, -.006f, .244f, .376f, .026f, 0x23305a);
+    box3(0, .077f, -.012f, .244f, .09f, .027f, 0x2f6a78);
+    for (int i = 0; i < 4; i++) {
+        float s = i ? .58f : 1, x = i ? -.13f + .105f * (i - 1) : .145f, y = .13f - (i ? .012f * (i % 2) : 0);
+        Color fur = i ? 0xa56b48 : 0x7d4b38;
+        taper(x, y, -.046f, .062f * s, .04f * s, .15f * s, 7, fur);
+        limb((V){x, y + .165f * s, -.05f}, (V){x - .02f * s, y + .176f * s, -.062f}, .049f * s, .04f * s, 7, fur);
+        limb((V){x, y + .045f * s, -.09f}, (V){x, y + .12f * s, -.078f}, .032f * s, .023f * s, 6, 0xf0d2a2);
+        for (int j = -1; j <= 1; j += 2) {
+            taper(x + .036f * s * j, y + .2f * s, -.045f, .016f * s, .009f * s, .022f * s, 5, fur);
+            limb((V){x + (.017f * j - .015f) * s, y + .185f * s, -.099f}, (V){x + (.017f * j - .015f) * s, y + .185f * s, -.106f}, .007f * s, .005f, 4, 0x261e35);
+        }
+        limb((V){x + .05f * s, y + .02f * s, -.05f}, (V){x + .1f * s, y + .05f * s, -.045f}, .022f * s, .008f * s, 5, fur);
+    }
+    taper(-.19f, .31f, -.045f, .024f, .02f, .055f, 6, shade(0xffd66e, .95f + .05f * sinf(t * 2)));
+    taper(-.19f, .365f, -.045f, .03f, .004f, .025f, 6, MAIZE);
+    limb((V){-.19f, .39f, -.045f}, (V){-.19f, .45f, -.045f}, .004f, .004f, 4, MAIZE);
+}
+
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
     if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
          id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
-         id == BRASS_WORK || id == SALT_LIGHT) &&
+         id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -667,6 +691,9 @@ static void smallPiece(const Save *p, int id, float t) {
         }
         break;
     }
+    case OTTER_PRINT:
+        fourOtters(t);
+        break;
     case PENNY_LAMP:
         wickerLight(t);
         break;

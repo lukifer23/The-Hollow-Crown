@@ -7,11 +7,12 @@ static const int slotIcon[JOB_SLOTS] = {I_LEAF, I_PACK, I_COMPASS, I_PAW, I_SHIE
 void workPanel(const Game *g) {
     const QuestList *q = &g->index;
     const Save *p = &g->p;
+    bool east = eastward(p);
     rect(0, 0, 640, 480, INK, 155);
     panel(17, 12, 606, 456);
     icon(41, 29, 36, I_BELL, GOLD);
-    label(86, 26, 1, GOLD, "Bell board");
-    label(288, 32, 0, TEAL, "Work");
+    label(86, 26, 1, GOLD, "%s", east ? "Wardens' board" : "Bell board");
+    label(east ? 335 : 288, 32, 0, TEAL, "Work");
     label(424, 32, 0, GOLD, "Y   Quest leads");
     rect(41, 70, 556, 1, GOLD, 150);
     for (int i = 0; i < JOB_SLOTS; i++) {
@@ -80,17 +81,18 @@ static void parcel(V at) {
 // Only the current stop exists. An idle board adds nothing to a frame.
 void workScene(const Game *g) {
     const Save *p = &g->p;
-    if (p->area != FIELD || g->page <= CREATE)
+    int area = p->area;
+    if (g->page <= CREATE)
         return;
     float t = g->poseTime * DT;
     for (int slot = DELIVER; slot <= LOOKOUT; slot++) {
         Point at;
-        if (!heldJob(p, slot) || jobReady(p, slot) || !jobPoint(g, slot, &at))
+        if (!heldJob(p, slot) || jobReady(p, slot) || workArea(g, slot) != area || !jobPoint(g, slot, &at))
             continue;
         float d = dist(eye.x - at.x, eye.z - at.z);
         if (d > 46 || d < .8f || !inView(at.x, at.z, 1.6f))
             continue;
-        V foot = {at.x, surface(FIELD, at.x, at.z), at.z};
+        V foot = {at.x, surface(area, at.x, at.z), at.z};
         if (slot == DELIVER && !jobProgress(p, slot))
             parcel(foot);
         else
@@ -99,14 +101,22 @@ void workScene(const Game *g) {
             goalMarker(foot.x, foot.y + 2.2f + .1f * sinf(t * 3), foot.z, 0xffce38);
     }
     const Labor *w = &g->labor;
-    if (heldJob(p, ESCORT) && w->goosing) {
+    int pal = heldJob(p, ESCORT);
+    if (pal && w->goosing && laneArea(pal) == area) {
         float x = w->goose.x, z = w->goose.z, d = dist(eye.x - x, eye.z - z);
         if (d > 42 || d < .81f || !inView(x, z, 1.56f))
             return;
-        float y = surface(FIELD, x, z);
-        contact(FIELD, x, z, .6f, .55f, 149);
-        valleyAnimal(BARLEY_GOOSE, (V){x, y, z}, w->yaw, t, w->phase, w->pace, 1,
-                     footing(FIELD, x, z, w->yaw, 1), 0, 0);
+        float y = surface(area, x, z);
+        contact(area, x, z, .6f, .55f, 149);
+        if (pal == KEVIN_HOME) {
+            float size = pupSize(pupStage(p));
+            WolfPose q = {.yaw = w->yaw, .awake = 1, .sit = w->pace < .05f, .stride = w->phase, .pace = w->pace, .joy = 1};
+            denWolf((V){x, y, z}, &q, t, size, footing(area, x, z, w->yaw, size), 4);
+        } else if (pal == BUTTON_HOME)
+            otterCub((V){x, y, z}, w->yaw, t, w->phase, w->pace);
+        else
+            valleyAnimal(BARLEY_GOOSE, (V){x, y, z}, w->yaw, t, w->phase, w->pace, 1,
+                     footing(area, x, z, w->yaw, 1), 0, 0);
         if (g->opt.guide && workSlot(g) == ESCORT && !jobReady(p, ESCORT))
             goalMarker(x, y + 2 + .1f * sinf(t * 3), z, 0xffce38);
         ++stats.actors;

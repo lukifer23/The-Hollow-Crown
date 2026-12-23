@@ -193,6 +193,49 @@ def hillside():
     bake("pots",.746,pots,attack=.004)
 
 
+
+def roadside():
+    # Two dry wing beats on warm glass.
+    def moth(t):
+        out=0
+        for delay,level in ((0,.7),(.071,1),(.139,.52)):
+            u=t-delay
+            if u>0:
+                out+=level*(.55*noise()*exp(-88*u)+sin(tau*1870*u)*exp(-51*u)+.4*sin(tau*3110*u)*exp(-79*u))
+        return out
+    bake("moth",.27,moth,attack=.002)
+    # A small owl that would rather nobody heard it. Low, soft and rolled.
+    def whirr(t):
+        a=tau*(392*t-58*t*t+.31*sin(21*t))
+        roll=.62+.38*sin(tau*17*t)
+        return (sin(a)+.17*sin(2*a)+.04*noise())*roll*sin(pi*t/.71)**1.2
+    bake("whirr",.71,whirr,attack=.05)
+    # Mother asks once and two cubs answer over each other.
+    def otters(t):
+        def squeak(u,f,d,rise):
+            if u<0 or u>=d:
+                return 0
+            a=tau*(f*u+rise*u*u+.19*sin(58*u))
+            return (sin(a)+.34*sin(2*a)+.13*sin(3*a)+.05*noise())*sin(pi*u/d)**1.1
+        return .8*squeak(t,770,.16,1240)+squeak(t-.21,1310,.1,1830)+.85*squeak(t-.27,1490,.12,1520)+.6*squeak(t-.41,1370,.08,2100)
+    bake("otters",.52,otters,attack=.006)
+    # Two reedy notes, the second one lower, like somebody bowing.
+    def pipe(t):
+        def note(u,f,d):
+            if u<0 or u>=d:
+                return 0
+            a=tau*(f*u+.23*sin(31*u))
+            return (sin(a)+.46*sin(2*a)+.21*sin(3*a)+.06*noise())*sin(pi*u/d)**.9
+        return note(t,1174,.17)+.86*note(t-.21,880,.26)
+    bake("wader",.5,pipe,attack=.008)
+    # A whole school turning at once, one plop after another.
+    drops=[(i*.043+rng.uniform(0,.02),rng.uniform(430,890),rng.uniform(.3,.8)) for i in range(7)]
+    def plop(t):
+        return sum(w*sin(tau*(f*(t-v)+1700*(t-v)**2))*exp(-31*(t-v))
+                   for v,f,w in drops if v<t<v+.17)+.05*noise()*exp(-7*t)
+    bake("plop",.49,plop,attack=.004)
+
+
 def emit():
     assert len(samples)*2 < 1280*1024
     folder = Path("build")
@@ -218,4 +261,5 @@ if __name__ == "__main__":
     percussion()
     creatures()
     hillside()
+    roadside()
     emit()

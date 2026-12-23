@@ -13,6 +13,7 @@ GROUPS = (
     "STREAMS",
     "LITTLE_WINGS",
     "LEGENDS",
+    "NIGHT_BOOK",
 )
 KEYS = ("key", "group", "name", "type", "home", "text", "look", "note")
 

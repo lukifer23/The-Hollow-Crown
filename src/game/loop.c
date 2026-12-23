@@ -176,6 +176,10 @@ static void menu(Game *g, Cmd c) {
         tideInput(g, c);
         return;
     }
+    if (g->page == TRACK_BOOK) {
+        trackInput(g, c);
+        return;
+    }
     if (g->page == BLUE_SIGNAL) {
         signalInput(g, c);
         return;
@@ -785,7 +789,8 @@ static void playTick(Game *g, Cmd c) {
     if (g->stag.glass)
         study.held &= ~L;
     studyWildlife(g, study);
-    studyWings(g, study);
+    if (!studyRoad(g, study))
+        studyWings(g, study);
     if (!(g->tick & 7) && (p->area == FIELD || p->area == VAULT))
         observePatrol(g);
     int previousArea = p->area;

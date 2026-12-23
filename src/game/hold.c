@@ -160,6 +160,9 @@ const char *holdHint(const Game *g, int quest) {
 
 static const char *askBrock(Game *g) {
     Save *p = &g->p;
+    if (p->tracks & JUNIOR)
+        return "Otters. I had my chair by those doors all week and I never heard a thing. I've "
+               "started a very small pair of mittens. Three pairs. No. Six.";
     if ((p->march & NAMED_BELL) && (p->hold & OWL_BADGE))
         return "Osier's bell. So that's what the old wardens saw go by. I've lit one more lamp, by "
                "the east doors. It's for whoever comes looking for it.";
@@ -196,12 +199,24 @@ static const char *askDot(Game *g) {
     p->hold |= MET_DOT;
     if (g->nightWalk.active)
         return askOnRound(g);
+    const char *news = juniorWord(g);
+    if (news)
+        return news;
     if (startRound(g))
         return p->march & WALKED_ROUND
                    ? "It's dark! Rounds! I've got the can and my best socks on. I'll meet you "
                      "outside the door."
                    : "It's dark enough! Do you want to come on my rounds? It's three lamps and "
                      "then home. I go first. I'll wait outside the door.";
+    if ((p->hold & OWL_BADGE) && !(p->tracks & READ_GAP) && (before & MET_DOT))
+        return "Nightwarden! Good. Somebody is taking my little lamps. I've written it all down. "
+               "It's in my log, on the desk by the bunks. Brock thinks it's wolves. It is not.";
+    if (p->tracks & JUNIOR)
+        return "Button is the smallest one. I haven't met her yet. I just know she's called "
+               "Button. We've lent out three lamps and nobody has trodden on anybody.";
+    if (p->tracks & READ_GAP)
+        return "Did you find feet? Look at the toes first. Then see if they're wet. Then count "
+               "them. Don't stand on them, or you'll only find you.";
     if ((p->march & WALKED_ROUND) && (p->march & NAMED_BELL))
         return "Brock let me write OSIER in the log in capitals. It's the biggest word in the "
                "whole book.";

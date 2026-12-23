@@ -199,8 +199,12 @@ void owlRoad(const Game *g) {
         V q = earth(roadPosts[i].x, roadPosts[i].z);
         float in = roadPosts[i].z > 15.5f ? -1 : 1;
         float f = 1 + .06f * sinf(t * 7 + i * 2.1f);
+        // The glass keeps its own light. Night can't dim it.
+        int first = nv;
         taper(q.x, q.y + 2.22f, q.z + .9f * in, .17f * f, .19f * f, .42f, 6, LAMPLIGHT);
         taper(q.x, q.y + 2.27f, q.z + .9f * in, .1f, 0, .36f * f, 5, CANDLE);
+        for (int v = first; v < nv; v++)
+            verts[v].a = 0;
         // A warm pool on the ground, following the slope of the path.
         lampPool(BELLBOUGH, q.x, q.z + .9f * in, 2.3f * f, 150);
     }
@@ -540,6 +544,40 @@ static void furniture(void) {
     limb((V){9.71f, .67f, -2.35f}, (V){9.58f, .6f, -2.49f}, .075f, .06f, 6, 0x4f8fd0);
     limb((V){9.6f, .6f, -2.47f}, (V){9.555f, .58f, -2.52f}, .066f, .05f, 6, 0xe5b65f);
     box3(9.71f, .92f, -2.35f, .08f, .06f, .08f, CANDLE);
+    // Dot's own desk, a box too low for anybody else, with the lamp log open on it.
+    box3(8.5f, 0, -8.95f, .72f, .62f, .4f, PLANK);
+    box3(8.5f, .62f, -8.95f, .8f, .06f, .47f, OAKEN);
+    for (int k = -1; k <= 1; k += 2) {
+        quad((V){8.5f, .7f, -9.22f}, (V){8.5f + .36f * k, .69f, -9.22f}, (V){8.5f + .36f * k, .69f, -8.7f},
+             (V){8.5f, .7f, -8.7f}, k > 0 ? 0xf3dfb4 : 0xe9d3a4);
+        for (int i = 0; i < 6; i++) // Forty small ticks. Three of them are missing.
+            for (int j = 0; j < 3; j++)
+                if (k < 0 || i < 4 || j)
+                    box3(8.5f + (.09f + .1f * j) * k, .7f, -9.15f + .075f * i, .022f, .012f, .01f, 0x72505a);
+    }
+    taper(9.15f, .68f, -8.8f, .06f, .05f, .13f, 6, 0xb95742);
+    limb((V){9.15f, .75f, -8.8f}, (V){9.23f, 1.02f, -8.86f}, .02f, .012f, 4, LAMPLIGHT);
+    // The wardens' board. Paper slips, brass pins and one wool owl.
+    for (int k = -1; k <= 1; k += 2)
+        box3(-9.72f, 0, 3.55f + 1.2f * k, .07f, 2.7f, .07f, OAKEN);
+    box3(-9.76f, 1, 3.55f, .05f, 1.6f, 1.2f, PLANK);
+    box3(-9.7f, 2.6f, 3.55f, .1f, .12f, 1.34f, OAKEN);
+    box3(-9.7f, .9f, 3.55f, .1f, .1f, 1.34f, OAKEN);
+    for (int i = 0; i < 6; i++) {
+        float z = 2.75f + .8f * (i % 3), y = 1.83f - .74f * (i / 3), a = .04f * (i % 2 ? 1 : -1);
+        Color note[] = {0xf6e4bd, 0xf0c48c, 0xd7e3c0};
+        if (i == 4) {
+            plate(-9.68f, y + .28f, z, .25f, 10, MOSS);
+            for (int k = -1; k <= 1; k += 2)
+                plate(-9.67f, y + .33f, z + .1f * k, .08f, 8, CANDLE);
+            continue;
+        }
+        quad((V){-9.69f, y, z - .27f}, (V){-9.69f, y + a, z + .27f}, (V){-9.69f, y + .56f + a, z + .27f},
+             (V){-9.69f, y + .56f, z - .27f}, note[i % 3]);
+        for (int j = 0; j < 3; j++)
+            box3(-9.68f, y + .38f - .12f * j, z - .03f * j, .006f, .025f, .19f - .03f * j, 0x72505a);
+        plate(-9.66f, y + .5f, z, .035f, 6, LAMPLIGHT);
+    }
     // Oil cans and rag for Dot's round.
     for (int i = 0; i < 3; i++) {
         float x = 5.1f + .34f * i, z = -5.55f - .1f * (i % 2);

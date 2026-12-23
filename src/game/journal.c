@@ -29,7 +29,8 @@ const char *questTitle(int i) {
         [Q_CART] = "Wake Me at the Barley",      [Q_AMBER] = "The Amber Caravan",
         [Q_BASKET] = "A Bed for Six Feet",       [Q_LISTENER] = "An Ear to the Ground",
         [Q_PRINTER] = "A Pocketful of Sky",      [Q_KNOCK] = "The Second Knock",
-        [Q_LIGHT] = "Leave a Light On",      [Q_WATERBELL] = "The Bell in the Water"};
+        [Q_LIGHT] = "Leave a Light On",      [Q_WATERBELL] = "The Bell in the Water",
+        [Q_TRACKS] = "Nobody Trod on Anybody"};
     return titles[i];
 }
 
@@ -123,8 +124,8 @@ const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
-    if (workSlot(g) >= 0 && outside(g->p.area))
-        return g->p.area == FIELD ? jobTask(g, workSlot(g)) : roadTo(g->p.area, FIELD);
+    if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD))
+        return workTask(g, workSlot(g));
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
     if (g->p.riding && !g->pin && g->p.area == FIELD &&
@@ -176,6 +177,8 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    if (quest == Q_TRACKS && trackTask(p, quest))
+        return trackHint(g, quest);
     if (p->area == MARCH ||
         (quest == Q_WATERBELL && (p->area == OWLHOLD || p->area == BELLBOUGH)))
         return marchHint(g, quest);
@@ -479,9 +482,9 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
     }
     int id = task->site;
     if (id == JOB_TARGET) {
-        if (p->area != FIELD || !jobPoint(g, workSlot(g), to))
+        if (p->area != workArea(g, workSlot(g)) || !jobPoint(g, workSlot(g), to))
             return false;
-        if (crossing) guideCrossing(p, to);
+        if (crossing && p->area == FIELD) guideCrossing(p, to);
         return true;
     }
     if (id == FOLD_TARGET && p->area == FIELD) {

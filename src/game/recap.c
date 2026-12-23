@@ -28,6 +28,7 @@ enum Plate {
     COPPER_PRINT,
     ROAD_PRINT,
     BELL_PRINT,
+    OTTER_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -80,6 +81,8 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << ROAD_PRINT;
     if (p->march & ENTERED_MARCH)
         pages |= 1u << BELL_PRINT;
+    if (p->tracks)
+        pages |= 1u << OTTER_PLATE;
     return pages;
 }
 
@@ -602,12 +605,44 @@ static StoryCard bellInWater(const Save *p) {
     return card;
 }
 
+static StoryCard nobodyTrod(const Save *p) {
+    unsigned k = p->tracks;
+    StoryCard card = {OTTER_PLATE, Q_TRACKS, "Nobody trod on anybody",
+                      "Dot counts the road lamps every morning. Some mornings there are fewer. She "
+                      "has written it all down, very neatly.",
+                      "Who borrows a lamp and never says so?"};
+    if (k & READ_POST) {
+        card.memory = "There are webbed prints under the last lamp. They go east, right past the "
+                      "wolves' den, and they don't step on a single tail.";
+        card.question = "What has webbed feet and wants a lamp?";
+    }
+    if (k & READ_BEND) {
+        card.memory = "One big set of feet and some very small ones, side by side. Through the fort, "
+                      "out of the east doors and along the water.";
+        card.question = "Where do they all sleep?";
+    }
+    if (k & FOUND_HOLT) {
+        card.memory = "An otter and three cubs live under the old slipway. The water came into "
+                      "their house. The cubs won't sleep without a light.";
+        card.question = "What would a Nightwarden do?";
+    }
+    if (k & BEEN_KIND)
+        card.memory = k & HUNG_LOW
+                          ? "Three otter cubs couldn't sleep without a light, so I hung one just "
+                            "for them, low down, where a small paw can reach it."
+                          : "Three otter cubs couldn't sleep without a light, so they can keep "
+                            "Dot's three small lamps. There are plenty of others.";
+    if (k & JUNIOR)
+        card.question = "The water is coming up. Who else had to move house?";
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
-        nightRoad, bellInWater};
+        nightRoad, bellInWater, nobodyTrod};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

@@ -14,8 +14,8 @@ enum {
     CHIME_KITE,
     ROOK,
     VESPER,
-    ASH_WOLVES, // Three dens of two. They only come out for an accepted hunt.
-    ENCOUNTERS = ASH_WOLVES + 6
+    ASH_WOLVES, // Five dens of two. They only come out for an accepted hunt.
+    ENCOUNTERS = ASH_WOLVES + 10
 };
 enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };
 typedef struct {

@@ -165,6 +165,8 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {MARCH, SEDGE, 21.3f, 24, 1.1f, .6f, 1.2f},
                                    {OWLHOLD, ROAD_TABLE, 0, -1.5f, 1.9f, 1.15f, 1.12f},
                                    {OWLHOLD, HOLD_STOVE, -9.2f, -1.5f, .82f, 2.2f, 5.6f},
+                                   {OWLHOLD, DOTS_LOG, 8.5f, -8.95f, .8f, .47f, .75f},
+                                   {OWLHOLD, WARDEN_BOARD, -9.75f, 3.55f, .12f, 1.34f, 2.8f},
                                    {OWLHOLD, WATCH_LOG, 5.6f, 4.5f, .62f, .46f, 1.4f},
                                    {OWLHOLD, ROAD_LAMP, 0, 11, 1.12f, 0, 4.4f},
                                    {OWLHOLD, -1, 9.42f, 1.2f, .56f, 3.1f, 3.6f},

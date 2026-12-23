@@ -98,7 +98,8 @@ static const Pattern patterns[] = {
     {STORMWEAVE, &snowTravel, &snowFine, 0x304f78, 0x67ddff, 0x26304f, 0x8ae7fe, 0x5195bf},
     {MOSSCLOAK, &mossTravel, &mossFine, 0x22534d, 0x71d89d, 0x153c3c, 0xd6af4c, 0x33816c},
     {SUN_HERON, &heronTravel, &heronFine, 0x234366, 0xff5b31, 0x211f42, 0x188190, 0x72edd5},
-    {PATCHWORK, &quiltTravel, &quiltFine, 0x2e6377, 0xffce59, 0x41274d, 0xd94342, 0xf79733}};
+    {PATCHWORK, &quiltTravel, &quiltFine, 0x2e6377, 0xffce59, 0x41274d, 0xd94342, 0xf79733},
+    {WARDEN_SASH, &wardenTravel, &wardenFine, 0x9a6b45, 0xffc64a, 0x1c2749, 0x5f8fc4, 0x8fb7dd}};
 const Pattern *design(int id) {
     for (int i = 0; i < COUNT(patterns); ++i)
         if (patterns[i].id == id)
@@ -161,6 +162,11 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
             colors[LINING] = 0x103338;
             colors[GILT] = 0xffca4f;
             colors[LEATHER] = 0x784234;
+        }
+        if (s->id == WARDEN_SASH) {
+            colors[FABRIC] = colors[WOOL] = 0x2b3f74;
+            colors[LINING] = 0x1c2749;
+            colors[GILT] = 0xe9b04c;
         }
         if (s->id == GLASSBINDER)
             colors[GILT] = 0xe4c381;

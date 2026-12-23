@@ -308,6 +308,72 @@
       "text": "A quiet forest giant. Two deep cups in the mud mark each step. Hush moths settle on the tips of his branching antlers.",
       "look": "Stay close on the walk uphill. Look for a pipe grown into a root and a hollow with two grooves.",
       "note": "The antlers fit like a key. The wood held an oven door, a winter promise and a child's laugh. I wonder if it remembers me listening too."
+    },
+    {
+      "id": 28,
+      "key": "LEAF_DUMPLING",
+      "group": "NIGHT_BOOK",
+      "name": "Dumpling & pups",
+      "type": "Night wolf",
+      "home": "The den on the lamp road",
+      "text": "A wolf as big as a cart. She sleeps wherever it's dark. She has four pups and one very sore tail.",
+      "look": "Light the lamps and leave her den dark. Then earn a warden's owl.",
+      "note": "Potato, Other Potato, Spud and Kevin. She counts them by nose at bedtime. If you sit still, she counts you as well."
+    },
+    {
+      "id": 29,
+      "key": "LEAF_TOAST",
+      "group": "NIGHT_BOOK",
+      "name": "Toast moth",
+      "type": "Lamp visitor",
+      "home": "A crust on each wing",
+      "text": "Pale in the middle and brown at the edges, like buttered toast. It warms its wings beside the road lamps.",
+      "look": "Stand still near a lit lamp post on the Owlhold road and look up at the glass.",
+      "note": "It never touches the flame. It turns round and does the other side. Dot says that's only good manners."
+    },
+    {
+      "id": 30,
+      "key": "LEAF_LANTERN",
+      "group": "NIGHT_BOOK",
+      "name": "Lantern owl",
+      "type": "Warden's owl",
+      "home": "Owlhold, above the stove",
+      "text": "There's a stone owl on the stove at Owlhold. There's a smaller one beside it. The smaller one is not stone.",
+      "look": "Stand by the stove in Owlhold and look up. Wait for a blink.",
+      "note": "It holds its breath when Brock looks round. He has dusted it twice. It seemed to enjoy that."
+    },
+    {
+      "id": 31,
+      "key": "LEAF_OTTER",
+      "group": "NIGHT_BOOK",
+      "name": "Stair otter",
+      "type": "Swimmer and climber",
+      "home": "Under the old slipway",
+      "text": "Webbed feet, a strong tail and a coat that sheds water. The March otters go up stairs as easily as they swim.",
+      "look": "Follow the prints from Dot's log. Then sit with the family for a moment.",
+      "note": "The mother sleeps with one paw on a cub. The cub sleeps with one paw on a lamp. Nobody is lost."
+    },
+    {
+      "id": 32,
+      "key": "LEAF_CURTSEY",
+      "group": "NIGHT_BOOK",
+      "name": "Curtsey bird",
+      "type": "Wading bird",
+      "home": "The quays of the March",
+      "text": "Long pink legs and a grey tail coat. It stands at the edge of the water and bobs politely at nothing.",
+      "look": "Watch one on a quay in the March. See what it does just before the bell rings.",
+      "note": "It isn't being polite. It feels the bell in its feet before anyone can hear it. Then up comes the water."
+    },
+    {
+      "id": 33,
+      "key": "LEAF_HUSHFIN",
+      "group": "NIGHT_BOOK",
+      "name": "Hushfin",
+      "type": "Harbour fish",
+      "home": "Below the cup house",
+      "text": "Small, grey and shy. A whole school turns at once, like one big fish made of little ones.",
+      "look": "Look down into the water by the cup house. If the bell just rang, give them a minute.",
+      "note": "One stroke of the bell and they're gone. They lie on the bottom with their eyes shut until it's quiet."
     }
   ]
 }

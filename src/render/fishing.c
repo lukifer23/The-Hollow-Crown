@@ -39,19 +39,56 @@ static void trout(float x, float y, float z, float t, float length) {
 #undef P
 }
 
-static void castView(const Game *g) {
+// Small and round shouldered, with its eyes politely shut.
+static void hushfin(V o, float s, float t) {
+    float wag = .12f * sinf(t * 5);
+#define P(u, v, w) (V){o.x + s *(u), o.y + s *(v), o.z + s *(w)}
+    limb(P(-.62f, 0, 0), P(-.05f, .02f, 0), .06f * s, .25f * s, 8, 0x8aa3b4);
+    limb(P(-.05f, .02f, 0), P(.36f, .01f, 0), .25f * s, .2f * s, 8, 0xb9ccd2);
+    limb(P(.36f, .01f, 0), P(.62f, -.02f, 0), .2f * s, .09f * s, 8, 0xdbe8e4);
+    tri(P(-.56f, 0, 0), P(-.95f, .27f, wag), P(-.84f, 0, wag), 0x7d93a8);
+    tri(P(-.56f, 0, 0), P(-.84f, 0, wag), P(-.95f, -.27f, wag), 0x6c8299);
+    tri(P(-.3f, .16f, 0), P(-.2f, .42f, 0), P(.12f, .23f, 0), 0x6c8299);
+    for (int j = -1; j <= 1; j += 2) {
+        tri(P(.2f, -.04f, .2f * j), P(-.12f, -.24f, .33f * j), P(-.04f, -.05f, .22f * j), 0xd5e4e6);
+        limb(P(.36f, .05f, .185f * j), P(.42f, .035f, .185f * j), .016f * s, .016f * s, 4, 0x283147);
+        limb(P(.42f, .035f, .185f * j), P(.48f, .05f, .17f * j), .016f * s, .016f * s, 4, 0x283147);
+    }
+#undef P
+}
+// Long enough to be on two stairs at once.
+static void stairEel(V o, float s, float t) {
+    V last = o;
+    for (int i = 0; i <= 14; i++) {
+        float u = i / 14.f, r = .13f * (1 - .75f * u * u);
+        V at = {o.x + s * (.95f - 1.9f * u), o.y + s * .13f * sinf(u * 7.5f - t * 3), o.z + s * .1f * cosf(u * 6 - t * 2)};
+        if (i)
+            limb(last, at, s * (.13f * (1 - .75f * (u - .0714f) * (u - .0714f))), s * r, 8, i % 3 == 1 ? 0xe0b154 : 0x5d6b3f);
+        else
+            for (int j = -1; j <= 1; j += 2)
+                limb((V){at.x - .04f * s, at.y + .05f * s, at.z + .1f * s * j}, (V){at.x - .02f * s, at.y + .055f * s, at.z + .15f * s * j}, .04f * s, .035f * s, 7, 0xf4e7b4);
+        last = at;
+    }
+}
+static void castView(const Game *g, float raise) {
     const Rod *r = &g->rod;
     float t = g->poseTime * DT;
     float center = sites[FISH].x;
     yaw = 0;
-    pitch = .611f;
-    eye = (V){center, 2.953f, 23.49f};
+    pitch = raise ? .61f + .1f * raise : .611f;
+    eye = (V){center, 2.953f + raise, 23.49f};
     float travel = r->mode == CASTING ? r->time / 32.f : 1;
     float x = center + r->cursor * 1.78f, z = 25 + 3.27f * travel;
     float y = -.115f + 2.4f * sinf(PI * travel) + .035f * sinf(t * 4);
     if (r->mode == LANDED) {
         ringWave(center, 28, .73f + .108f * sinf(t * 3), 0x9ee9ec);
-        trout(center + .051f, .38f + .091f * sinf(t * 2.6f), 28.14f, t, 1.27f + r->size * .009f);
+        float rise = .38f + .091f * sinf(t * 2.6f) + .42f * raise;
+        if (r->water == QUAY_WATER)
+            hushfin((V){center, rise, 28}, .82f + r->size * .012f, t);
+        else if (r->water == STEP_WATER)
+            stairEel((V){center, rise, 28}, 1 + r->size * .009f, t);
+        else
+            trout(center + .051f, rise, 28.14f, t, 1.27f + r->size * .009f);
         return;
     }
     if (r->mode == SLIPPED) {
@@ -83,8 +120,8 @@ static void castView(const Game *g) {
             }
         }
     }
-    V grip = {center + 1.188f, 1.06f, 24.1f}, mid = {center + 1.37f, 1.331f, 25.37f};
-    V tip = {center + .847f + .44f * r->cursor, 1.67f + .828f * (1 - travel) + .033f * sinf(t * 5),
+    V grip = {center + 1.188f, 1.06f + raise, 24.1f}, mid = {center + 1.37f, 1.331f + raise, 25.37f};
+    V tip = {center + .847f + .44f * r->cursor, 1.67f + .8f * raise + .828f * (1 - travel) + .033f * sinf(t * 5),
              26.82f};
     limb(grip, mid, .078, .043, 6, 0x794025);
     limb(mid, tip, .044, .018, 6, 0xebac52);
@@ -96,7 +133,26 @@ static void castView(const Game *g) {
 
 void fishingScene(const Game *g) {
     int start = nv;
-    castView(g);
+    bool march = g->p.area == MARCH, steps = march && g->rod.water == STEP_WATER;
+    castView(g, steps ? 2.2f : march ? .5f : 0);
+    if (march) {
+        // Turn the bank to face out from the quay. West off the cup house, east
+        // off the red steps. The water under the float is the town's own tide.
+        float s = steps ? 1 : -1, x0 = steps ? 34.6f : -21.3f, z0 = steps ? sites[STEP_LINE].z : sites[QUAY_LINE].z + 1.5f;
+        float rise = marchTide(g->tick) + .37f, c = sites[FISH].x;
+        yaw = s * PI * .5f;
+#define TURN(v) (v) = (V){x0 + s * ((v).z - 23.49f), (v).y + rise, z0 - s * ((v).x - c)}
+        TURN(eye);
+        for (int i = start; i < nv; i++) {
+            V v = {verts[i].x, verts[i].y, verts[i].z};
+            TURN(v);
+            verts[i].x = v.x;
+            verts[i].y = v.y;
+            verts[i].z = v.z;
+        }
+#undef TURN
+        return;
+    }
     // The rod, line, ripples and trout share a local frame on the bank.
     if (g->p.area == FIELD && g->p.x < -120 && (g->p.works&OSIER_FLOW)) {
         // Look south from Osier's north landing over the actual backwater.
@@ -123,12 +179,15 @@ void fishingScene(const Game *g) {
 }
 void fishingHud(Game *g) {
     const Rod *r = &g->rod;
+    const Water *bank = waters + r->water;
+    bool river = r->water == RIVER;
+    int best = catchBest(&g->p, r->water);
     panel(19, 14, 602, 55);
     icon(31, 25, 32, I_FISH, TEAL);
-    label(77, 30, 0, GOLD, "%s", g->p.area == WINDMERE ? "Wishing pool" : g->p.x < -120 ? "Osier School" : "Minnow bend");
-    label(257, 30, 0, CREAM, "Trout   %d", g->p.catches);
-    if (g->p.longest)
-        label(417, 30, 0, CREAM, "Best   %d cm", g->p.longest);
+    label(77, 30, 0, GOLD, "%s", !river ? bank->place : g->p.area == WINDMERE ? "Wishing pool" : g->p.x < -120 ? "Osier School" : "Minnow bend");
+    label(257, 30, 0, CREAM, "%s   %d", bank->plural, catchCount(&g->p, r->water));
+    if (best)
+        label(417, 30, 0, CREAM, "Best   %d cm", best);
     else
         label(417, 30, 0, CREAM, "Best   --");
 
@@ -149,21 +208,25 @@ void fishingHud(Game *g) {
         }
     } else if (r->mode == LANDED) {
         panel(46, 315, 548, 149);
-        label(-320, 332, 1, GOLD, "River trout     %d cm", r->size);
+        label(-320, 332, 1, GOLD, "%s     %d cm", river ? "River trout" : bank->name, r->size);
         label(-320, 375, 0, CREAM, "%s",
-              r->record ? "A new record! Vico buys trout at the market."
+              !river      ? catchCount(&g->p, QUAY_WATER) && catchCount(&g->p, STEP_WATER)
+                                ? "Pollard makes Bell Soup from one of each."
+                            : r->record ? "A new record! What would Pollard make of it?"
+                                        : "Ask Pollard what goes in the pot."
+              : r->record ? "A new record! Vico buys trout at the market."
                         : "Try cooking with honey at the inn.");
-        label(-320, 420, 0, TEAL, "Trout packed and saved       A   Return");
+        label(-320, 420, 0, TEAL, "Packed and saved       A   Return");
     } else if (r->mode == SLIPPED) {
         panel(55, 353, 530, 97);
-        label(-320, 366, 0, GOLD, "The trout slipped away.");
+        label(-320, 366, 0, GOLD, "%s", river ? "The trout slipped away." : bank->miss);
         label(-320, 403, 0, CREAM, "A    Try again          B    Leave");
     } else {
         bool strike = r->mode == BITE;
         panel(55, 353, 530, 97);
         label(-320, 362, 1, strike ? GOLD : CREAM, "%s",
-              strike ? "A  /  E    Hook the fish!" : "Wait for the splash...");
-        label(-320,408,0,MUTED,"%s",!strike && weatherAt(&g->p).rain>.4f ?
+              strike ? "A  /  E    Hook the fish!" : river ? "Wait for the splash..." : r->water == QUAY_WATER ? "Quiet now..." : "Something long down there...");
+        label(-320,408,0,MUTED,"%s",river && !strike && weatherAt(&g->p).rain>.4f ?
               "Trout bite sooner in rain      B   Put rod away" : "B   Put rod away");
         if (strike) {
             int duration = biteTime(g->opt.mode);

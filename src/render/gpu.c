@@ -872,6 +872,7 @@ bool proofBook(Game *g) {
     Enable(GL_BLEND);
     // Text first. Every print below starts from a cleared page.
     ok &= proofWork();
+    ok &= proofTracks();
     for (int i = 0; i < PRINT_COUNT; i++) {
         rect(0, 0, 640, 480, INK, 255);
         drawChapter(47, 95, i);

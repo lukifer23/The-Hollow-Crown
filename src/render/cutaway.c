@@ -44,6 +44,12 @@ void beginCutaway(const Game *g) {
         z = b->at.z;
         h = 1;
         close = false;
+    } else if (g->page == PLAY && g->wild.road) {
+        Roost h_ = roadPerch(g, g->wild.road - 1);
+        x = h_.at.x;
+        z = h_.at.z;
+        h = h_.height + .3f;
+        close = false;
     } else if (g->page == PLAY && g->wild.progress && g->wild.subject >= 0) {
         const Animal *animal = g->wild.animal + g->wild.subject;
         x = animal->at.x;

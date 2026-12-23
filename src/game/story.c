@@ -42,6 +42,8 @@ int nearest(Game *g) {
             continue;
         if (isSalvage(i) && (!findReady(&p, i) || findEmpty(&p, i)))
             continue;
+        if (i >= DOTS_LOG && i <= QUAY_LINE && !trackSiteOpen(&p, i))
+            continue;
         const Forage *f = sourceAt(i);
         if (f && (p.harvest & f->bit))
             continue;
@@ -185,6 +187,26 @@ void interact(Game *g, int i) {
         line = marchVisit(g, i);
         if (!line)
             return;
+    }
+    if (i >= DOTS_LOG && i <= HOLT) {
+        line = trackVisit(g, i);
+        if (!line)
+            return;
+    }
+    if (i == QUAY_LINE || i == STEP_LINE) {
+        castAt(g, i == QUAY_LINE ? QUAY_WATER : STEP_WATER);
+        return;
+    }
+    if (i == WARDEN_BOARD) {
+        if (!(p->hold & OWL_BADGE)) {
+            line = "A cork board with eleven pins and no paper. Someone has written 'Lamps first. "
+                   "Then work. - B.' in very tidy chalk.";
+        } else {
+            openContents(g);
+            showLeads(g);
+            g->index.work = true;
+            return;
+        }
     }
     if (i >= HOLD_DOOR && i <= BIG_WOLF) {
         line = i == BIG_WOLF ? patDumpling(g) : holdVisit(g, i);

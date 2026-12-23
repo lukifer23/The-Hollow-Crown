@@ -94,7 +94,8 @@ enum {
     TRAVELS,
     LAMP_TABLE,
     TIDE_ROPES,
-    BLUE_SIGNAL
+    BLUE_SIGNAL,
+    TRACK_BOOK
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -137,6 +138,7 @@ enum {
     Q_KNOCK = 35,
     Q_LIGHT = 36,
     Q_WATERBELL = 37,
+    Q_TRACKS = 38,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -192,7 +194,12 @@ enum {
     WOOD_LOW,
     WOOD_HIGH,
     OVEN_DOOR,
-    DEEP_BELL
+    DEEP_BELL,
+    MOTH_TICK,
+    OWL_WHIRR,
+    OTTER_CHIRP,
+    CURTSEY_PIPE,
+    HUSH_PLOP
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -520,6 +527,16 @@ enum {
     CUP_HOOKS,
     OLD_YOKES,
     RED_STEPS,
+    DOTS_LOG,
+    TRACK_POST,
+    TRACK_TURN,
+    TRACK_HALL,
+    TRACK_ROW,
+    TRACK_STAIR,
+    HOLT,
+    QUAY_LINE,
+    STEP_LINE,
+    WARDEN_BOARD,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -619,6 +636,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "exchange.h"
 #include "hold.h"
 #include "march.h"
+#include "roadside.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -657,6 +675,7 @@ enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
     int mode, time, delay, size, progress;
     float cursor, trout;
+    int water;
     bool aligned, record;
 } Rod;
 typedef struct {
@@ -795,6 +814,7 @@ typedef struct {
     Dumpling dumpling;
     TidePanel tide;
     SignalPanel blue;
+    TrackPanel track;
     NightWalk nightWalk;
     int folioView;
     uint8_t leafStage[PLATE_COUNT];
@@ -887,6 +907,15 @@ const char *boughVisit(Game *g, int site);
 void switchInput(Game *g, Cmd c);
 const Chapter *holdChapter(const Save *p);
 bool validMarch(const Save *p);
+Roost roadPerch(const Game *g, int kind);
+int watchingRoad(const Game *g); // The nearest one in view, or -1
+bool studyRoad(Game *g, Cmd c);
+const Chapter *trackChapter(const Save *p);
+const Task *trackTask(const Save *p, int quest);
+const char *trackHint(const Game *g, int quest);
+const char *trackVisit(Game *g, int site);
+const char *juniorWord(Game *g);
+void trackInput(Game *g, Cmd c);
 bool boatsStop(const Save *p, float x, float z, float r);
 const char *marchVisit(Game *g, int site);
 const Chapter *marchChapter(const Save *p);
@@ -973,6 +1002,11 @@ static inline bool guidedTravel(const Game *g) {
 }
 // The work page and its places in the world. The saved word is in jobs.h.
 bool atBellBoard(const Game *g);
+bool eastward(const Save *p);
+int boardSite(const Save *p);
+int workArea(const Game *g, int slot);
+const Task *workTask(const Game *g, int slot);
+const Task *wardensWay(int from, int to);
 const char *jobProblem(const Game *g, int slot);
 bool acceptJob(Game *g, int slot);
 void followJob(Game *g, int slot);
@@ -1117,7 +1151,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 24 };
+enum { STORY_PRINTS = 25 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);
@@ -1178,6 +1212,7 @@ void step(Game *g, Cmd c);
 int biteTime(int difficulty);
 float hookWidth(int difficulty);
 void cast(Game *g);
+void castAt(Game *g, int water);
 void angleLine(Game *g, Cmd c);
 int inPantry(const Save *p, int id);
 int transferStock(Save *p, int id, bool take, bool stack);

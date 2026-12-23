@@ -265,6 +265,10 @@ void sketchView(const Game *g) {
         lensScale = r / 5.52f;
         return;
     }
+    if (g->wild.road) {
+        roadLens(g);
+        return;
+    }
     if (g->wild.glass) {
         const Bloom *b = nectarBeds + g->wild.glass - 1;
         float dx = b->at.x - g->p.x, dz = b->at.z - g->p.z;
@@ -316,6 +320,14 @@ void sketchMeter(const Game *g) {
                                              : "White stag   /   Release L1 to follow");
         rect(189, 446, 262, 5, 0x536075, 255);
         rect(189, 446, ink ? 262 : 262 * g->stag.still / STAG_WATCH, 5, TEAL, 255);
+        return;
+    }
+    if (g->wild.road) {
+        int hold = g->wild.still, k = LEAF_TOAST + g->wild.road - 1;
+        rect(132, 408, 376, 54, INK, 214);
+        label(-320, 414, 0, CREAM, "%s    /    %s", folio[k].name, hold >= FLOWER_STUDY ? "Field note" : "Watch");
+        rect(189, 446, 262, 5, 0x536075, 255);
+        rect(189, 446, 262 * hold / FLOWER_STUDY, 5, TEAL, 255);
         return;
     }
     if (g->wild.glass) {

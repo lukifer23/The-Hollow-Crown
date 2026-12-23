@@ -449,6 +449,24 @@
           "ask": "I heard two voices under the Watch.",
           "reply": "An order and a reply? When I take a pulse I listen for the gap. A heart that never pauses can't fill up again.",
           "again": "It's the same with asking. Leave a little room for the other person."
+        },
+        {
+          "slot": 8,
+          "key": "IVI_ROAD",
+          "when": "ROAD_SKETCH",
+          "after": [],
+          "ask": "I drew an animal on the lamp road.",
+          "reply": "Show me! I've only ever had footprints from that side of the forest. Now I can see who was standing in them. Did you put the date on?",
+          "again": "I copied your drawing into my own book. I spelled your name right. I checked it twice."
+        },
+        {
+          "slot": 9,
+          "key": "IVI_OTTERS",
+          "when": "MET_OTTERS",
+          "after": [],
+          "ask": "What do otter cubs need?",
+          "reply": "Dry fur, fresh fish and somebody warm to lie on. You brought them the fourth thing. A light helps you sleep if your house has just changed.",
+          "again": "You gave them help and then you gave them room. That's most of what I do, and I went to school for it."
         }
       ]
     },
@@ -1449,6 +1467,24 @@
           "ask": "How is it, having her back?",
           "reply": "Loud! She taps the pipe at bedtime and I tap back. Last night we did a whole song. The neighbours have asked if we could learn a second one.",
           "again": "I hung my cup by the window. It's a silly place to keep a cup. She can't see it from there. I like it there."
+        },
+        {
+          "slot": 9,
+          "key": "TANSY_TOAST",
+          "when": "SAW_MOTH",
+          "after": [],
+          "ask": "There are moths on the road lamps.",
+          "reply": "Toast moths! So that's the ticking. I've been hearing it down the east pipe for a week and blaming the kettle.",
+          "again": "They warm one side, then they turn over. I do the same with my feet."
+        },
+        {
+          "slot": 10,
+          "key": "TANSY_OTTERS",
+          "when": "MET_OTTERS",
+          "after": [],
+          "ask": "Otters live under the slipway.",
+          "reply": "That's the splashing before breakfast! I thought my sister had finally learned to swim.",
+          "again": "I asked Sedge to say good morning to them from me. She says they said it back. She would."
         }
       ]
     },
@@ -1583,6 +1619,24 @@
           "ask": "The blue light belongs to Sedge.",
           "reply": "A boat mender. And she's been awake out there all this time? I've finished the blue owl. Will she mind that one eye is bigger?",
           "again": "She sent back a coil of rope and a note. 'He looks surprised. So was I.' I've put it on the wall."
+        },
+        {
+          "slot": 6,
+          "key": "BROCK_OWL",
+          "when": "OWL_BLINKED",
+          "after": [],
+          "ask": "Is that small owl made of stone?",
+          "reply": "Which one? The small one? I dust it every Friday. It leans into the cloth a bit. Good quality stone does that.",
+          "again": "All right. I know. But it goes to so much trouble to stand still, and I would hate to spoil it."
+        },
+        {
+          "slot": 7,
+          "key": "BROCK_MITTENS",
+          "when": "MET_OTTERS",
+          "after": [],
+          "ask": "The otters walked right past you.",
+          "reply": "Behind my chair! Three times! I was counting stitches out loud, too. The cubs can probably count to forty now.",
+          "again": "Webbed mittens are very hard. You have to knit the gaps."
         }
       ]
     },
@@ -1644,6 +1698,24 @@
           "ask": "The pups are getting big.",
           "reply": "That's Potato, Other Potato, Spud and Kevin. I had to stop calling them potatoes when Kevin learned to open the biscuit tin.",
           "again": "Dumpling pretends she's asleep so they'll go and bother somebody else. Grown-ups all do that."
+        },
+        {
+          "slot": 7,
+          "key": "DOT_SMALL",
+          "when": "SMALL_PRINTS",
+          "after": [],
+          "ask": "There were small feet by the big ones.",
+          "reply": "Then it's not a robber. Robbers don't bring their children. Well, not the little ones. It would be past their bedtime.",
+          "again": "I put my foot next to one. Mine was bigger! That has never happened before."
+        },
+        {
+          "slot": 8,
+          "key": "DOT_JUNIOR",
+          "when": "JUNIOR_WARDEN",
+          "after": [],
+          "ask": "What does a Junior Nightwarden do?",
+          "reply": "You count the lamps. You say good night to the wolves. If somebody has taken a lamp, you find out if they need it first. Then you can be cross.",
+          "again": "I asked Brock if there is a Senior Nightwarden. He said that's me at weekends."
         }
       ]
     },
@@ -1696,6 +1768,24 @@
           "ask": "Tansy says you're loud.",
           "reply": "Me? Who does she think starts it? Come here and hold this plank. I want to send her a boat in a bottle and I've only got a jar.",
           "again": "She's coming at midsummer. I've started tidying. I found a hammer I lost nine years ago."
+        },
+        {
+          "slot": 6,
+          "key": "SEDGE_BIRD",
+          "when": "BIRD_BOWED",
+          "after": [],
+          "ask": "Why does that grey bird bow?",
+          "reply": "She feels the bell in her toes before it sounds. When she curtseys I put the lid on the glue. She has never once been late.",
+          "again": "I curtsey back now. It would be rude not to. The neighbours have started doing it too."
+        },
+        {
+          "slot": 7,
+          "key": "SEDGE_OTTERS",
+          "when": "MET_OTTERS",
+          "after": [],
+          "ask": "A family moved in under the slipway.",
+          "reply": "I wondered who kept borrowing my rags! They can have them. I know what it is to have the water come in at the front door.",
+          "again": "I left them a plank, sanded on both sides. By morning it was a slide."
         }
       ]
     },
@@ -1739,6 +1829,24 @@
           "ask": "Did you hear the bell arrive?",
           "reply": "One night the ducks all left at once. In the morning there was a hum in the water. I thought it was my knees.",
           "again": "It hums a bit flat before rain. I bring the washing in. It's never once been wrong."
+        },
+        {
+          "slot": 5,
+          "key": "POLLARD_FISH",
+          "when": "BOTH_FISH",
+          "after": [],
+          "ask": "What can you make out of these two?",
+          "reply": "A hushfin and a stair eel? Together? That's Bell Soup! Nobody has brought me both in years. Put them down before they change their minds.",
+          "again": "Low heat, lid on, and take it off when the bell rings. The bell does the stirring."
+        },
+        {
+          "slot": 6,
+          "key": "POLLARD_OTTER",
+          "when": "MET_OTTERS",
+          "after": [],
+          "ask": "Did you know about the otters?",
+          "reply": "I knew someone was. I leave a bowl on the bottom step and it comes back clean. Better manners than some of my regulars.",
+          "again": "I've put up four more hooks, low ones. The cups are a bit small. So are they."
         }
       ]
     }

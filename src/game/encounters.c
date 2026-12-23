@@ -18,6 +18,10 @@ const Encounter encounters[] = {
     [ASH_WOLVES + 3] = {"Ash wolf", HOUND, FIELD, -52, -63, 46, 0, 0, 0, 0},
     [ASH_WOLVES + 4] = {"Ash wolf", HOUND, FIELD, 52, -118, 46, 0, 0, 0, 0},
     [ASH_WOLVES + 5] = {"Ash wolf", HOUND, FIELD, 56, -117, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 6] = {"Ash wolf", HOUND, BELLBOUGH, -34, 8, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 7] = {"Ash wolf", HOUND, BELLBOUGH, -37, 10.5f, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 8] = {"Ash wolf", HOUND, BELLBOUGH, 33, 44, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 9] = {"Ash wolf", HOUND, BELLBOUGH, 31, 47, 46, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength

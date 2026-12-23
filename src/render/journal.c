@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL};
+        I_LAMP,   I_BELL,    I_PAW};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March"};
+        "Drowned March", "Lamp road"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -133,6 +133,18 @@ static void quests(Game *g) {
             label(55, 366, 0, TEAL, "Knitted owl   /   Quiet steps after dark");
         else
             label(55, 366, 0, MUTED, "%d of %d roads lit    /    Y   Read a hint", roadsLit(p), ROADS);
+    } else if (g->row == Q_TRACKS) {
+        milestones((Entry[]){{"Log", p->tracks & READ_GAP},
+                             {"Prints", p->tracks & READ_STAIR},
+                             {"Family", p->tracks & FOUND_HOLT},
+                             {"Dot", p->tracks & JUNIOR}});
+        int prints = __builtin_popcount(p->tracks & (READ_POST | READ_BEND | READ_HALL | READ_ROW |
+                                                     READ_STAIR));
+        if (done)
+            label(55, 366, 0, TEAL, "Warden's sash   /   A print for the wall");
+        else
+            label(55, 366, 0, MUTED, "%d of %d prints read    /    Y   Read a hint", prints,
+                  PRINTS_READ);
     } else if (g->row == Q_WATERBELL) {
         milestones((Entry[]){{"Light", p->march & ANSWERED_BLUE},
                              {"Sedge", p->march & MET_SEDGE},

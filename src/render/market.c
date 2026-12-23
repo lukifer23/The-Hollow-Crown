@@ -8,10 +8,13 @@ static int glyph(int id) {
     case NECTAR:
         return I_SPARK;
     case SUPPER:
+    case BELL_SOUP:
         return I_HEART;
     case STARBLOOM:
         return I_BLOOM;
     case TROUT:
+    case HUSHFIN_FISH:
+    case STAIR_EEL:
         return I_FISH;
     case COMB:
         return I_LEAF;
@@ -28,7 +31,18 @@ static Color tint(int id) {
         return GOLD;
     if (id == TROUT || id == SKY_GLASS)
         return 0x8bdff6;
+    if (id == HUSHFIN_FISH)
+        return MUTED;
+    if (id == BELL_SOUP)
+        return GOLD;
     return TEAL;
+}
+// More rows than fit slide under small arrows. The chosen one stays in view.
+static void slider(int x, int top, int bottom, int first, int rows, int shown) {
+    if (first)
+        label(x, top, 0, GOLD, "^");
+    if (first + shown < rows)
+        label(x, bottom, 0, GOLD, "v");
 }
 static void description(const Game *g, int id) {
     if (id == SUN_TEA) {
@@ -40,9 +54,11 @@ static void bag(const Game *g) {
     const Save *p = &g->p;
     label(52, 34, 1, GOLD, "Supplies");
     label(319, 40, 0, TEAL, "Down   %s", item(quickItem(p))->name);
-    for (int i = 0; i < ngoods; i++) {
+    int first = listTop(g->row), rows = bagRows(p);
+    slider(577, 86, 272, first, rows, LIST_ROWS);
+    for (int i = first; i < rows && i < first + LIST_ROWS; i++) {
         int id = goods[i].id;
-        int y = 83 + i * 31;
+        int y = 83 + (i - first) * 31;
         if (i == g->row)
             rect(45, y, 550, 30, SELECTED, 255);
         icon(54, y + 2, 26, glyph(id), tint(id));
@@ -74,6 +90,7 @@ static void station(const Game *g) {
     const Save *p = &g->p;
     const Stall *s = stalls + g->shop;
     bool merchant = g->shop == BUY || g->shop == SELL;
+    bool cooking = g->shop == KITCHEN || g->shop == SOUP_BOAT;
     label(50, 35, 1, GOLD, "%s", g->campKitchen ? "Pocket Stove" : merchant && canTradeOutside(p) ? "Tippet's market" : s->title);
     icon(445, 39, 25, I_COIN, GOLD);
     label(478, 40, 0, CREAM, "%d", p->gold);
@@ -89,16 +106,19 @@ static void station(const Game *g) {
         label(375, 81, 0, MUTED, "Held");
         label(480, 81, 0, MUTED, "Coins");
     } else {
-        label(54, 82, 0, TEAL, "%s", g->shop == KITCHEN ? "Choose a recipe" : "Choose a weapon");
+        label(54, 82, 0, TEAL, "%s", cooking ? "Choose a recipe" : "Choose a weapon");
         if (g->shop == ANVIL && canDiscuss(p, SMITH))
             label(282, 82, 0, GOLD, "R1   Ask Talla");
-        label(460, 82, 0, MUTED, "%s", g->shop == KITCHEN ? "Held" : "Cost");
+        label(460, 82, 0, MUTED, "%s", cooking ? "Held" : "Cost");
     }
     const Deal *sel = s->deals + g->row;
-    for (int i = 0; i < s->count; i++) {
+    enum { DEALS = 6 };
+    int rows = stallRows(p, g->shop), first = g->row < DEALS ? 0 : g->row - DEALS + 1;
+    slider(577, 119, 284, first, rows, DEALS);
+    for (int i = first; i < rows && i < first + DEALS; i++) {
         const Deal *d = s->deals + i;
         bool compact = merchant || s->count > 3;
-        int y = 116 + i * (compact ? 33 : 44);
+        int y = 116 + (i - first) * (compact ? 33 : 44);
         if (g->row == i)
             rect(45, y, 550, compact ? 31 : 39, SELECTED, 255);
         int v = y + (compact ? 3 : 7);
@@ -168,8 +188,10 @@ void pantryPanel(Game *g) {
             rect(x, 82, 121, 32, SELECTED, 255);
         label(-x - 60, 85, 0, i == g->take ? GOLD : CREAM, "%s", i ? "To pack" : "To pantry");
     }
-    for (int i = 0; i < ngoods; i++) {
-        int y = 124 + 33 * i;
+    int first = listTop(g->row), rows = bagRows(&g->p);
+    slider(577, 128, 326, first, rows, LIST_ROWS);
+    for (int i = first; i < rows && i < first + LIST_ROWS; i++) {
+        int y = 124 + 33 * (i - first);
         int id = goods[i].id;
         if (i == g->row)
             rect(47, y, 548, 31, SELECTED, 255);

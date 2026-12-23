@@ -6,6 +6,7 @@ enum {
     JOB_TARGET = -26,
     WORK_PIN = -4096, // One needle for each slot, below the personal flags.
     JOB_POOL = 3,
+    ROAD_POOL = 2,
     JOB_STOPS = 3,
     JOB_TURNS = 240, // Divisible by any pool size up to six.
     LANE_END = 1000,
@@ -30,6 +31,17 @@ enum {
     OAT_WOLVES,
     LANE_WOLVES,
     FOLD_WOLVES,
+    // The wardens' board at Owlhold. Two of each kind, in the same order.
+    LONG_NIGHT_TEA,
+    SOUP_EELS,
+    JOSS_SOCKS,
+    HOT_SUPPER,
+    COUNT_LAMPS,
+    WATER_MARKS,
+    KEVIN_HOME,
+    BUTTON_HOME,
+    PATH_WOLVES,
+    FERN_WOLVES,
     JOB_END
 };
 typedef struct {
@@ -39,6 +51,7 @@ typedef struct {
     Point stop[JOB_STOPS];
     Task step[JOB_STOPS];
     const char *done[JOB_STOPS];
+    int where[JOB_STOPS]; // Regions of the stops. Zero is Hearthvale.
 } Job;
 typedef struct {
     Point goose;
@@ -49,12 +62,16 @@ typedef struct {
 } Labor;
 
 const Job *jobAt(int id);
+bool roadJob(int id);
+bool jobOpen(const Save *p, int id);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);
 int shownJob(const Save *p, int slot);
 int jobProgress(const Save *p, int slot);
 int jobGoal(int id);
 bool jobReady(const Save *p, int slot);
+bool validSlips(const Save *p);
 bool validJobs(const Save *p);
+int laneArea(int id);
 Point lanePoint(int id, float at);
 float laneLength(int id);

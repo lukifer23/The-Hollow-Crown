@@ -5,7 +5,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 28, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3 };
+enum { CONTACTS = 28, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3, ROAD_PAGES = 5 };
 // IDs also index the packed save records. Append new values. Never base
 // recovery on map position, site ordinals, or the current inventory.
 enum {
@@ -70,7 +70,7 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(121, glass, 99)            \
     F(122, cordial, 99)          \
     F(123, supper, 99)           \
-    F(124, quick, 7)             \
+    F(124, quick, 10)            \
     F(125, harvest, 127)         \
     F(126, upgrades, 3)          \
     F(127, catches, 9999)        \
@@ -208,6 +208,10 @@ typedef struct {
     unsigned hold; // Owlhold. See hold.h.
     unsigned march; // The Drowned March. See march.h.
     int marchSites;
+    unsigned tracks; // Nobody Trod on Anybody. See roadside.h.
+    uint16_t roadLife[ROAD_PAGES]; // First sightings along the wardens' road.
+    int hushfins, eels, soup, storedHush, storedEels, storedSoup;
+    int marchCatch[2], marchBest[2]; // Hushfins, then eels.
     int pupDay; // The sunrise after which the pups were first seen, counted from one.
     uint8_t recovered[FIND_IDS]; // Stable cache ID. Low nibble goods, high nibble coins.
     uint16_t latestNote;   // permanent plate number + 1

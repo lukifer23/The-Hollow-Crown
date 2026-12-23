@@ -95,19 +95,98 @@ static const Job jobs[JOB_END] = {
                      "The flock won't settle. I found ash wolf prints out past the south lane. "
                      "Make some noise at them. They're shy, once you know.",
                      "All asleep in a heap. So was I, nearly. Thank you.", 2, 0,
-                     .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding.")}}};
+                     .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding.")}},
+    [LONG_NIGHT_TEA] = {GATHER, 13, "Tea for the long watch", "Brock",
+                        "Two cups of sun tea would see me through to morning. I'd make it myself, "
+                        "but I'd have to put my knitting down.",
+                        "Still warm! I shall stay awake all night. Nearly all night.", SUN_TEA, 2,
+                        .step = {GO("Cook 2 sun teas at the inn")}},
+    [SOUP_EELS] = {GATHER, 14, "Two for the pot", "Pollard",
+                   "I need two stair eels for the soup. They live by the red steps and they're "
+                   "very good at not being soup.",
+                   "Beauties! Hold on to your bowl. This is the kind that jumps.", STAIR_EEL, 2,
+                   .step = {GO("Catch 2 stair eels")}},
+    [JOSS_SOCKS] = {DELIVER, 12, "Dry socks for Joss", "Dot",
+                    "Joss has wet feet all day. I've put socks by the little pegs. Leave them at "
+                    "the dry dock. Don't say who they're from. Say it was an owl.",
+                    "Did he laugh? He never laughs. I'm writing that down.", 0, 2,
+                    {{7.9f, -2.2f}, {-17, -6.4f}},
+                    {GO("Pick up the socks by the pegs"), GO("Take the socks to the dry dock")},
+                    {"Socks packed   /   The dry dock", "Socks left for Joss"},
+                    {OWLHOLD, BELLBOUGH}},
+    [HOT_SUPPER] = {DELIVER, 13, "Soup before it jumps", "Pollard",
+                    "Sedge forgets to eat when she's mending. There's a covered pot by my stall. "
+                    "Get it over the boats to her before the bell rings.",
+                    "Not a drop spilled? You'll make a cook. Or a boat.", 0, 2,
+                    {{-6.6f, 19.2f}, {24.6f, 20.6f}},
+                    {GO("Pick up the pot by the stall"), GO("Take the soup to Sedge")},
+                    {"Pot packed   /   Sedge's landing", "Supper is on Sedge's step"},
+                    {MARCH, MARCH}},
+    [COUNT_LAMPS] = {LOOKOUT, 9, "Count the lamps for me", "Brock",
+                     "I counted the road lamps twice and got two answers. Stand under each one and "
+                     "tell me it's really there.",
+                     "Three. Good. I got three once as well. We'll go with three.", 0, 3,
+                     {{44.7f, 14.8f}, {38.4f, 14.8f}, {34.8f, 16.6f}},
+                     {GO("Stand by the lamp near the fort"), GO("Stand by the middle lamp"),
+                      GO("Stand by the last lamp")},
+                     {"One lamp. Really there.", "Two lamps. The den is quiet.",
+                      "Three lamps. All there."},
+                     {BELLBOUGH, BELLBOUGH, BELLBOUGH}},
+    [WATER_MARKS] = {LOOKOUT, 10, "How high is the water?", "Pollard",
+                     "Watch the water for a moment in three places. If it's up to the weed, I "
+                     "move the onions. If it's over the weed, I move me.",
+                     "Under the weed all round. The onions can stay where they are.", 0, 3,
+                     {{-36.5f, 15.4f}, {-3.6f, 3.4f}, {-14.6f, 45}},
+                     {GO("Watch the water on the row"), GO("Watch the water by the market"),
+                      GO("Watch the water by the cups")},
+                     {"Under the weed", "Under the weed here too", "Under the weed all round"},
+                     {MARCH, MARCH, MARCH}},
+    [KEVIN_HOME] = {ESCORT, 11, "Kevin has gone exploring", "Dot",
+                    "It's Kevin again. He got as far as the big tree and forgot which way is back. "
+                    "He'll follow you. Walk him home to Dumpling.",
+                    "He told Potato all about it. Potato went to sleep.", 0, 1,
+                    .step = {GO("Find Kevin by the Common Tree"), GO("Walk Kevin home to his den"),
+                             GO("Go back for Kevin")},
+                    .where = {BELLBOUGH}},
+    [BUTTON_HOME] = {ESCORT, 12, "Button went to see the cups", "Dot",
+                     "The smallest otter is called Button. She goes to look at the cups and then "
+                     "she's too tired to come home. Walk her back to the slipway.",
+                     "Her mum counted them all twice. I would, too.", 0, 1,
+                     .step = {GO("Find Button by the cups"), GO("Walk Button to the slipway"),
+                              GO("Go back for Button")},
+                     .where = {MARCH}},
+    [PATH_WOLVES] = {HUNT, 13, "Not our wolves", "Brock",
+                     "Two ash wolves are sitting by the west path. They aren't ours. Ours have "
+                     "names. Give them a fright and they'll go home to the hills.",
+                     "Off they went. Dumpling watched them go and yawned.", 3, 0,
+                     .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding.")},
+                     .where = {BELLBOUGH}},
+    [FERN_WOLVES] = {HUNT, 14, "Noises in the ferns", "Tansy",
+                     "Something keeps growling at my washing line. Two ash wolves, up in the north "
+                     "ferns. Make a noise at them. A big one.",
+                     "Quiet as anything. My socks and I are very grateful.", 4, 0,
+                     .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding.")},
+                     .where = {BELLBOUGH}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
+static const Task toWardens = GO("Collect your pay at Owlhold");
 
 // The lanes follow the painted roads. The goose never leaves them.
 typedef struct {
     int count;
     Point at[6];
 } Lane;
+static const Lane roadLanes[] = {
+    {6, {{4, 16.6f}, {19, 16.4f}, {26, 20.5f}, {30.5f, 16.6f}, {37.6f, 15.8f}, {40.4f, 17.6f}}},
+    {6, {{-16, 49.6f}, {-15.4f, 43}, {-9, 34}, {-6, 23}, {-2.2f, 1}, {-8.6f, -14.6f}}}};
 static const Lane gooseLanes[] = {{4, {{98, -32}, {91, -54}, {80, -68}, {70, -67}}},
                              {4, {{23, -48}, {54, -57}, {80, -68}, {70, -67}}},
                              {5, {{-58, -43}, {-38, -51}, {-18, -45}, {0, -36}, {0, -27}}}};
 _Static_assert(COUNT(gooseLanes) == GOOSE_PROFESSOR - GOOSE_BISCUIT + 2, "One lane for each goose");
-_Static_assert(HUNT + 1 == JOB_SLOTS && JOB_END == 1 + JOB_SLOTS * JOB_POOL, "Fill each pool");
+_Static_assert(COUNT(roadLanes) == ROAD_POOL && BUTTON_HOME == KEVIN_HOME + 1, "One lane each");
+_Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_POOL &&
+                   JOB_END == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL,
+               "Fill each pool on both boards");
+_Static_assert(ENCOUNTERS == ASH_WOLVES + 5 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
 
 const Job *jobAt(int id) {
@@ -137,10 +216,46 @@ static void setProgress(Save *p, int slot, int progress) {
 
 // Nothing is stored for a slip nobody took. Every slot changes each morning,
 // but two of them drift so the same five jobs don't always hang together.
-static int offerAfter(const Save *p, int slot, int turns) {
+static int villageOffer(const Save *p, int slot, int turns) {
     static const unsigned char step[] = {1, 1, 2, 1, 2}, drift[] = {0, 1, 2, 0, 0};
     int day = p->sunrises;
     return 1 + slot * JOB_POOL + (day * step[slot] + day / 3 * drift[slot] + turns) % JOB_POOL;
+}
+// The second board. A slip only goes up when its road is open, so the shown
+// one is always work that can be started now.
+bool roadJob(int id) {
+    return id >= LONG_NIGHT_TEA && id < JOB_END;
+}
+bool jobOpen(const Save *p, int id) {
+    if (!roadJob(id))
+        return id > NO_JOB && id < JOB_END;
+    if (!(p->hold & OWL_BADGE))
+        return false;
+    switch (id) {
+    case SOUP_EELS:
+    case HOT_SUPPER:
+        return (p->march & (MARKET_SET | MET_POLLARD)) == (MARKET_SET | MET_POLLARD);
+    case WATER_MARKS:
+        return (p->march & (ROW_SET | MET_POLLARD)) == (ROW_SET | MET_POLLARD);
+    case BUTTON_HOME:
+        return p->tracks & JUNIOR;
+    default:
+        return true;
+    }
+}
+bool eastward(const Save *p) {
+    return (p->hold & OWL_BADGE) &&
+           (p->area == BELLBOUGH || p->area == OWLHOLD || p->area == MARCH);
+}
+int boardSite(const Save *p) {
+    return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
+}
+static int offerAfter(const Save *p, int slot, int turns) {
+    if (!eastward(p))
+        return villageOffer(p, slot, turns);
+    // The first of each pair never needs more than the owl.
+    int first = LONG_NIGHT_TEA + slot * ROAD_POOL, id = first + (p->sunrises + turns) % ROAD_POOL;
+    return jobOpen(p, id) ? id : first;
 }
 int offeredJob(const Save *p, int slot) {
     return offerAfter(p, slot, turnsAt(p, slot));
@@ -164,7 +279,8 @@ bool jobReady(const Save *p, int slot) {
                              : jobProgress(p, slot) == jobGoal(heldJob(p, slot));
 }
 
-bool validJobs(const Save *p) {
+// The kind is written in the table and never worked out from the number.
+bool validSlips(const Save *p) {
     for (int i = 0; i < JOB_SLOTS; i++) {
         int id = heldJob(p, i), progress = jobProgress(p, i);
         if ((p->jobs[i] & ~0x7fbffffu) || turnsAt(p, i) >= JOB_TURNS)
@@ -178,9 +294,24 @@ bool validJobs(const Save *p) {
            !p->followFlag && !p->followPlace;
 }
 
+bool validJobs(const Save *p) {
+    if (!validSlips(p))
+        return false;
+    for (int i = 0; i < JOB_SLOTS; i++)
+        if (heldJob(p, i) && !jobOpen(p, heldJob(p, i)))
+            return false;
+    return true;
+}
+
+// Either board pays for any job, so nobody walks back across the map.
 bool atBellBoard(const Game *g) {
-    const Site *s = sites + NOTICEBOARD;
-    return g->p.area == s->area && dist(g->p.x - s->x, g->p.z - s->z) < TALK_RANGE;
+    static const int boards[] = {NOTICEBOARD, WARDEN_BOARD};
+    for (int i = 0; i < COUNT(boards); i++) {
+        const Site *s = sites + boards[i];
+        if (g->p.area == s->area && dist(g->p.x - s->x, g->p.z - s->z) < TALK_RANGE)
+            return true;
+    }
+    return false;
 }
 
 static int firstWolf(int id) {
@@ -225,7 +356,7 @@ const char *jobProblem(const Game *g, int slot) {
     if (!jobReady(p, slot))
         return j->kind == GATHER ? "Bring the goods in your pack" : "This job isn't done yet";
     if (!atBellBoard(g))
-        return "Collect your pay at the bell board";
+        return "Collect your pay at either job board";
     return p->gold > 9999 - j->pay ? "Make room in your purse first" : NULL;
 }
 
@@ -276,25 +407,32 @@ bool finishJob(Game *g, int slot) {
     if (j->kind == GATHER && !changeStock(&next, j->item, -j->count))
         return false;
     next.gold += j->pay;
-    int turns = turnsAt(&next, slot);
+    int turns = turnsAt(&next, slot), tries = 0;
+    // Another slip goes up. When only one road is open the same one can return.
     do
         turns = (turns + 1) % JOB_TURNS;
-    while (offerAfter(&next, slot, turns) == id);
+    while (offerAfter(&next, slot, turns) == id && ++tries < JOB_POOL);
     next.jobs[slot] = packed(NO_JOB, 0, turns);
     g->p = next;
     clearSlot(g, slot);
     return true;
 }
 
+static const Lane *laneOf(int id) {
+    return id >= KEVIN_HOME ? roadLanes + id - KEVIN_HOME : gooseLanes + id - GOOSE_BISCUIT;
+}
+int laneArea(int id) {
+    return jobs[id].where[0];
+}
 float laneLength(int id) {
-    const Lane *l = gooseLanes + id - GOOSE_BISCUIT;
+    const Lane *l = laneOf(id);
     float d = 0;
     for (int i = 1; i < l->count; i++)
         d += dist(l->at[i].x - l->at[i - 1].x, l->at[i].z - l->at[i - 1].z);
     return d;
 }
 Point lanePoint(int id, float at) {
-    const Lane *l = gooseLanes + id - GOOSE_BISCUIT;
+    const Lane *l = laneOf(id);
     float left = clamp(at / LANE_END, 0, 1) * laneLength(id);
     for (int i = 1; i < l->count; i++) {
         Point a = l->at[i - 1], b = l->at[i];
@@ -313,6 +451,10 @@ static int nearestSource(const Save *p, int item) {
     float best = 1e6f;
     if (item == TROUT)
         return FISH;
+    if (item == STAIR_EEL)
+        return STEP_LINE;
+    if (item == SUN_TEA)
+        return DOOR; // Two starblooms a cup. Vico's would cost more than the pay.
     for (int i = 0; i < SITES; i++) {
         const Forage *f = sourceAt(i);
         bool herb = i >= HERB1 && i <= HERB4;
@@ -330,13 +472,13 @@ static int nearestSource(const Save *p, int item) {
 }
 static bool strayed(const Game *g, int id) {
     Point at = lanePoint(id, jobProgress(&g->p, ESCORT));
-    return dist(g->p.x - at.x, g->p.z - at.z) > 9;
+    return g->p.area != laneArea(id) || dist(g->p.x - at.x, g->p.z - at.z) > 9;
 }
 const Task *jobTask(const Game *g, int slot) {
     const Save *p = &g->p;
     int id = heldJob(p, slot);
     if (!id || jobReady(p, slot))
-        return &toBoard;
+        return eastward(p) ? &toWardens : &toBoard;
     const Job *j = jobs + id;
     int progress = jobProgress(p, slot), step = 0;
     if (j->kind == GATHER && nearestSource(p, j->item) < 0)
@@ -349,6 +491,24 @@ const Task *jobTask(const Game *g, int slot) {
         step = !g->labor.pack;
     return j->step + step;
 }
+// A job can start in one region and end in another. This is the region where
+// its next step happens, and the needle finds the doors in between.
+int workArea(const Game *g, int slot) {
+    const Save *p = &g->p;
+    int id = heldJob(p, slot);
+    if (!id)
+        return p->area;
+    if (jobReady(p, slot))
+        return sites[boardSite(p)].area;
+    const Job *j = jobs + id;
+    if (j->kind == GATHER)
+        return j->item == STAIR_EEL ? MARCH : FIELD;
+    return j->where[j->kind == DELIVER || j->kind == LOOKOUT ? jobProgress(p, slot) : 0];
+}
+const Task *workTask(const Game *g, int slot) {
+    const Task *way = wardensWay(g->p.area, workArea(g, slot));
+    return way ? way : jobTask(g, slot);
+}
 bool jobPoint(const Game *g, int slot, Point *to) {
     const Save *p = &g->p;
     int id = heldJob(p, slot);
@@ -357,7 +517,8 @@ bool jobPoint(const Game *g, int slot, Point *to) {
     const Job *j = jobs + id;
     int progress = jobProgress(p, slot);
     if (jobReady(p, slot)) {
-        *to = (Point){sites[NOTICEBOARD].x, sites[NOTICEBOARD].z};
+        const Site *board = sites + boardSite(p);
+        *to = (Point){board->x, board->z};
     } else if (j->kind == GATHER) {
         int source = nearestSource(p, j->item);
         Site s = liveSite(g, source < 0 ? TRADER : source);
@@ -378,7 +539,7 @@ static void walkGoose(Game *g) {
     Save *p = &g->p;
     Labor *w = &g->labor;
     int id = heldJob(p, ESCORT);
-    if (!id)
+    if (!id || laneArea(id) != p->area)
         return;
     if (w->goosing != id) {
         w->goosing = id;
@@ -417,7 +578,8 @@ static void walkGoose(Game *g) {
         w->phase = fmodf(w->phase + 5.4f * dist(at.x - w->goose.x, at.z - w->goose.z), 2 * PI);
         w->goose = at;
         if (now == LANE_END) {
-            note(g, "Home safe!   Collect your pay at the bell");
+            note(g, eastward(p) ? "Home safe!   Collect your pay at Owlhold"
+                             : "Home safe!   Collect your pay at the bell");
             g->sound = CHIME;
             g->save = 1;
         } else if (before / 250 != now / 250)
@@ -437,6 +599,8 @@ static void reachStop(Game *g, int slot) {
         return;
     const Job *j = jobs + id;
     int progress = jobProgress(p, slot);
+    if (j->where[progress] != p->area)
+        return;
     Point at = j->stop[progress];
     bool here = dist(p->x - at.x, p->z - at.z) < (slot == LOOKOUT ? 3 : 2.3f) && g->y < .4f &&
                 !g->gait.gliding && !g->gait.over;
@@ -454,7 +618,7 @@ static void reachStop(Game *g, int slot) {
 }
 
 void workStep(Game *g) {
-    if (g->p.area != FIELD)
+    if (g->p.area != FIELD && !eastward(&g->p))
         return;
     reachStop(g, DELIVER);
     reachStop(g, LOOKOUT);
@@ -463,7 +627,7 @@ void workStep(Game *g) {
     int id = heldJob(&g->p, HUNT);
     if (id && !g->labor.pack && !jobReady(&g->p, HUNT)) {
         const Encounter *den = encounters + firstWolf(id);
-        if (dist(g->p.x - den->x, g->p.z - den->z) > 26)
+        if (den->area != g->p.area || dist(g->p.x - den->x, g->p.z - den->z) > 26)
             callPack(g);
     }
 }
@@ -477,7 +641,8 @@ void jobStatus(const Game *g, int slot, char *line, int size) {
     }
     const Job *j = jobs + id;
     if (jobReady(p, slot))
-        snprintf(line, size, atBellBoard(g) ? "Ready to pay" : "Done   /   Pay is at the bell");
+        snprintf(line, size, atBellBoard(g) ? "Ready to pay" : eastward(p) ? "Done   /   Pay is at Owlhold"
+                                                              : "Done   /   Pay is at the bell");
     else if (j->kind == GATHER)
         snprintf(line, size, "%s   %d / %d", item(j->item)->name, stock(p, j->item), j->count);
     else if (j->kind == ESCORT)

@@ -425,8 +425,59 @@ def moss(m, near):
     crest(m, "CAPE", (0, 1.01, -0.431), 0.049, stone="FIRE")
 
 
+
+def warden(m, near):
+    # A night-blue half cape with one road lamp on the back, lit. The broad
+    # gold sash goes over everything else, so nobody can miss it.
+    cloak(m, .438, .352, lambda u: .058 * (1 - abs(1 - 2 * u)), "GILT")
+    for a, b, w, c in (((0, 1.196, -.338), (0, 1.118, -.352), .02, "GILT"),
+                       ((0, .79, -.424), (0, .748, -.436), .092, "GILT")):
+        m.poly("CAPE", c, (a[0]-w, a[1], a[2]), (a[0]+w, a[1], a[2]),
+               (b[0]+w, b[1], b[2]), (b[0]-w, b[1], b[2]), light=12)
+    m.poly("CAPE", "GILT", (-.116, 1.035, -.386), (0, 1.13, -.369), (.116, 1.035, -.386), light=13)
+    m.poly("CAPE", "FIRE", (-.088, 1.032, -.389), (.088, 1.032, -.389),
+           (.07, .79, -.43), (-.07, .79, -.43), light=15)
+    diamond(m, "CAPE", (0, .905, -.427), .038, .07, "IVORY", 15)
+    for s in (-1, 1):
+        m.stem("CAPE", "GILT", (s*.092, 1.034, -.392), (s*.074, .788, -.434), .011, .011, 4)
+        for j in range(3 if near else 2):  # Light, or an owl's wings. Dot says both.
+            plume(m, "CAPE", (s*.129, .965-.071*j, -.4+.004*j), (s*(.268-.022*j), 1.07-.108*j, -.352-.022*j),
+                  .029, "GILT", "PIPING")
+    # One sash, shoulder to hip, front and back.
+    lo, hi = (.176, .908, .232), (-.19, 1.305, .222)
+    sash(m, hi, lo, .062, "FIRE")
+    sash(m, (hi[0]-.071, hi[1], hi[2]+.004), (lo[0]-.071, lo[1], lo[2]+.004), .011, "SCARLET")
+    sash(m, (hi[0]+.071, hi[1], hi[2]+.004), (lo[0]+.071, lo[1], lo[2]+.004), .011, "SCARLET")
+    m.profile("WAIST", ["LEATHER", "GILT"], 9 if near else 6,
+              (.842, .236, .186), (.872, .247, .196), (.902, .243, .191))
+    for s in (-1, 1):  # The tails of the knot, at the hip.
+        plume(m, "WAIST", (.196, .885, .186), (.196+.052*s, .635, .192), .037, "FIRE", "SCARLET")
+    crest(m, "WAIST", (.196, .886, .205), .042, True, "GILT")
+    # A wool collar in two bands, and an owl that is mostly eyes.
+    m.profile("RIBS", ["IVORY", "PIPING", "IVORY"], 10 if near else 7,
+              (1.258, .284, .226), (1.296, .302, .243), (1.342, .276, .224), (1.386, .212, .184), caps="t")
+    diamond(m, "RIBS", (0, 1.203, .262), .076, .088, "METAL")
+    for s, k in ((-1, "L"), (1, "R")):
+        diamond(m, "RIBS", (s*.031, 1.216, .272), .029, .029, "IVORY", 15)
+        diamond(m, "RIBS", (s*.029, 1.216, .279), .012, .014, "INK")
+        m.profile("ARM_"+k, ["GILT", "FABRIC", "PIPING"], 8 if near else 5,
+                  (1.052, .131, .128, s*.285), (1.08, .144, .138, s*.286),
+                  (1.219, .15, .143, s*.286), (1.301, .082, .096, s*.268), caps="t")
+        m.profile("ELBOW_"+k, ["PIPING", "GILT", "FABRIC"], 7 if near else 4,
+                  (.71, .112, .113, s*.285, .066), (.772, .117, .118, s*.285, .06),
+                  (.798, .114, .115, s*.285, .056), (.93, .1, .102, s*.285, .021))
+        m.profile("SHIN_"+k, ["LEATHER", "GILT"], 7 if near else 4,
+                  (.17, .106, .117, s*.12), (.366, .129, .137, s*.12), (.408, .139, .144, s*.12))
+        if near:
+            for y in (1.117, 1.176):
+                diamond(m, "ARM_"+k, (s*.288, y, .153), .032, .025, "GILT")
+            for j in range(4):  # Four pup prints around each hem.
+                x = s*(.06+.078*j)
+                m.stem("HEM_"+k, "IVORY", (x, .54, -.462+.012*j), (x, .54, -.474+.012*j), .018, .018, 5, "bt")
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron,moss):
+    for designer in (guard,post,glass,snow,quilt,heron,moss,warden):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

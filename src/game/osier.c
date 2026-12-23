@@ -83,6 +83,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_LIGHT);
     if (p->march & ENTERED_MARCH)
         addPage(&pages, Q_WATERBELL);
+    if (p->tracks)
+        addPage(&pages, Q_TRACKS);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -91,7 +93,7 @@ StoryPages pendingStories(const Save *p) {
     if (!(p->knock & RETURN_WIRE))
         posted = withoutPages(posted, onePage(Q_LIGHT));
     if (!(p->hold & OWL_BADGE))
-        posted = withoutPages(posted, onePage(Q_WATERBELL));
+        posted = withoutPages(posted, joinPages(onePage(Q_WATERBELL), onePage(Q_TRACKS)));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -112,8 +114,10 @@ StoryPages availableLeads(const Save *p) {
     addPage(&blocked, Q_VESPER);
     if (!(p->knock & RETURN_WIRE))
         addPage(&blocked, Q_LIGHT);
-    if (!(p->hold & OWL_BADGE))
+    if (!(p->hold & OWL_BADGE)) {
         addPage(&blocked, Q_WATERBELL);
+        addPage(&blocked, Q_TRACKS);
+    }
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -192,6 +196,9 @@ const char *loosePage(const Save *p) {
             if ((p->hold & OWL_BADGE) && !(p->march & ENTERED_MARCH) && !hasLead(p, Q_WATERBELL))
                 return "A bootlace with a cup handle on it. 'The east doors at Owlhold open for "
                        "anyone with an owl. The blue light is still blinking.   - Brock'";
+            if ((p->hold & OWL_BADGE) && !p->tracks && !hasLead(p, Q_TRACKS))
+                return "A page torn from a very small notebook. 'Lamps are going missing. It is NOT "
+                       "wolves. See my log at Owlhold.   - Dot'";
             return NULL;
         }
         if (schoolKnown(p))

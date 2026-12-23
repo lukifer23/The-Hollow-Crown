@@ -274,7 +274,7 @@ void scene(Game *g) {
         portrait = true;
     }
     bool sketch = g->page == PLAY &&
-                  ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->stag.glass);
+                  ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->wild.road || g->stag.glass);
     if (g->page == PAPER_FLEET) {
         portrait = true;
         boatCamera(g);
@@ -477,7 +477,7 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
-            (i >= ROW_ROPES && i <= RED_STEPS) || i == MARCH_DOOR || i == MARCH_OUT ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= WARDEN_BOARD) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -616,8 +616,10 @@ void scene(Game *g) {
         listeningWood(g);
     } else if (a == BELLBOUGH) {
         dialLights(g);
+        workScene(g);
     } else if (a == MARCH) {
         marchScene(g);
+        workScene(g);
     }
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);
@@ -629,6 +631,8 @@ void scene(Game *g) {
         showSignal(g);
     if (a == TRAINING)
         trainingMotion(g);
+    if ((!portrait || sketch) && g->page >= PLAY)
+        roadLife(g);
     foes(g);
     if (g->page == PLAY && g->attack && g->fight.action.form == STARWEAVE) {
         if (g->opt.firstPerson)
@@ -652,8 +656,10 @@ void scene(Game *g) {
         fairScene(g);
     else if (a == NIGHT_ROOM)
         nightScene(g);
-    else if (a == OWLHOLD)
+    else if (a == OWLHOLD) {
         holdScene(g);
+        workScene(g);
+    }
     else if (inSkyworks(a)) {
         skyEngine(g);
         if (p.keeper & COURT_SIGNAL)

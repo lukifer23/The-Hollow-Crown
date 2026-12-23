@@ -83,5 +83,6 @@ void coach(const Enemy *e, V pos, float time);
 typedef struct {
     float yaw, lie, sit, look, awake, joy, stride, pace;
 } WolfPose;
+void otterCub(V at, float turn, float t, float phase, float pace);
 void denWolf(V at, const WolfPose *q, float t, float size, Point grade, int pup);
 void opponent(const Enemy *e, int kind, V pos, float t, Point grade);

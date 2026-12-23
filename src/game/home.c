@@ -5,7 +5,8 @@
     F(SUN_TEA, stored)                                                                             \
     F(STARBLOOM, storedHerbs)                                                                      \
     F(TROUT, storedFish)                                                                           \
-    F(COMB, storedHoney) F(SKY_GLASS, storedGlass) F(NECTAR, storedCordial) F(SUPPER, storedSupper)
+    F(COMB, storedHoney) F(SKY_GLASS, storedGlass) F(NECTAR, storedCordial) F(SUPPER, storedSupper) \
+    F(HUSHFIN_FISH, storedHush) F(STAIR_EEL, storedEels) F(BELL_SOUP, storedSoup)
 
 int inPantry(const Save *p, int id) {
     switch (id) {
@@ -56,7 +57,8 @@ void pantryInput(Game *g, Cmd c) {
         return;
     }
     if (h & (UP | DOWN | LEFT | RIGHT | L | R)) {
-        g->row = (g->row + ngoods + !!(h & DOWN) - !!(h & UP)) % ngoods;
+        int rows = bagRows(&g->p);
+        g->row = (g->row + rows + !!(h & DOWN) - !!(h & UP)) % rows;
         if (h & (LEFT | RIGHT | L | R))
             g->take = !g->take;
         g->notice = 0;

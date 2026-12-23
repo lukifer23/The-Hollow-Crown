@@ -13,8 +13,21 @@ const Item goods[] = {
     {COMB, "Honeycomb", "Look for wild hives near the orchards. Needed for cordial and supper.", 0,
      0, 0},
     {SKY_GLASS, "Sky glass",
-     "Blue glass from the hills. Take two and a honeycomb to Talla for a maul.", 0, 0, 0}};
+     "Blue glass from the hills. Take two and a honeycomb to Talla for a maul.", 0, 0, 0},
+    {BELL_SOUP, "Bell soup", "Hold on to the bowl. Fills health and stamina, and half your mana.",
+     100, 100, 50},
+    {HUSHFIN_FISH, "Hushfin", "A small grey fish that hides from the bell. Pollard puts one in "
+     "every pot.", 0, 0, 0},
+    {STAIR_EEL, "Stair eel", "Long, polite and slippery. Pollard cooks them. Vico says he'd "
+     "rather not hold it.", 0, 0, 0}};
 const int ngoods = COUNT(goods);
+int bagRows(const Save *p) {
+    return p->marchCatch[0] || p->marchCatch[1] ? ngoods : VALLEY_GOODS;
+}
+int stallRows(const Save *p, int shop) {
+    int n = stalls[shop].count;
+    return shop == SELL && bagRows(p) == VALLEY_GOODS ? n - 2 : n;
+}
 const Item *item(int id) {
     for (int i = 0; i < ngoods; i++)
         if (goods[i].id == id)
@@ -29,7 +42,8 @@ bool edible(int id) {
 #define INVENTORY(F)                                                                               \
     F(SUN_TEA, tea)                                                                                \
     F(STARBLOOM, herbs)                                                                            \
-    F(TROUT, fish) F(COMB, honey) F(SKY_GLASS, glass) F(NECTAR, cordial) F(SUPPER, supper)
+    F(TROUT, fish) F(COMB, honey) F(SKY_GLASS, glass) F(NECTAR, cordial) F(SUPPER, supper)         \
+    F(HUSHFIN_FISH, hushfins) F(STAIR_EEL, eels) F(BELL_SOUP, soup)
 int stock(const Save *p, int id) {
     switch (id) {
 #define GET(tag, n)                                                                                \
@@ -150,10 +164,13 @@ static const Deal buying[] = {{.item = SUN_TEA, .coins = -9},
                               {.item = SKY_GLASS, .coins = -11}};
 static const Deal selling[] = {{.item = TROUT, .coins = 4},  {.item = SUPPER, .coins = 8},
                                {.item = COMB, .coins = 2},   {.item = SKY_GLASS, .coins = 6},
-                               {.item = NECTAR, .coins = 5}, {.item = SUN_TEA, .coins = 4}};
+                               {.item = NECTAR, .coins = 5}, {.item = SUN_TEA, .coins = 4},
+                               {.item = HUSHFIN_FISH, .coins = 5}, {.item = STAIR_EEL, .coins = 6}};
 static const Deal cooking[] = {{.item = SUN_TEA, .needs = {{STARBLOOM, 2}}},
                                {.item = NECTAR, .needs = {{STARBLOOM, 1}, {COMB, 1}}},
                                {.item = SUPPER, .needs = {{TROUT, 1}, {COMB, 1}}}};
+static const Deal soups[] = {
+    {.item = BELL_SOUP, .needs = {{HUSHFIN_FISH, 1}, {STAIR_EEL, 1}}}};
 static const Deal forge[] = {{.coins = -15, .improve = SWORD},
                              {.coins = -12, .improve = BOW, .needs = {{SKY_GLASS, 1}}},
                              {.coins = -17, .improve = STAFF, .needs = {{SKY_GLASS, 1}}},
@@ -161,7 +178,8 @@ static const Deal forge[] = {{.coins = -15, .improve = SWORD},
 const Stall stalls[] = {[BUY] = {"Vico's market", "Buy", buying, COUNT(buying)},
                         [SELL] = {"Vico's market", "Sell", selling, COUNT(selling)},
                         [KITCHEN] = {"Copper Kettle", "Cook", cooking, COUNT(cooking)},
-                        [ANVIL] = {"Talla's forge", "Upgrade", forge, COUNT(forge)}};
+                        [ANVIL] = {"Talla's forge", "Upgrade", forge, COUNT(forge)},
+                        [SOUP_BOAT] = {"Pollard's pot", "Cook", soups, COUNT(soups)}};
 
 // Work on a copy. A failed exchange has no effect on money, skills or stock.
 static const char *exchangeOffer(Save *next, const Deal *d, bool sellingToShop) {
@@ -246,7 +264,8 @@ void trading(Game *g, Cmd c) {
     }
     const Stall *station = stalls + g->shop;
     int d = !!(h & DOWN) - !!(h & UP);
-    g->row = (g->row + station->count + d) % station->count;
+    int rows = stallRows(&g->p, g->shop);
+    g->row = (g->row + rows + d) % rows;
     if (d)
         g->notice = 0;
     if (!(h & A))
@@ -259,9 +278,9 @@ void trading(Game *g, Cmd c) {
     }
     g->p = next;
     const Deal *deal = station->deals + g->row;
-    if (g->shop == KITCHEN || g->shop == ANVIL)
+    if (g->shop == KITCHEN || g->shop == ANVIL || g->shop == SOUP_BOAT)
         train(g, CRAFT, 5);
-    const char *verb[] = {"Bought", "Sold", "Prepared", "Upgraded"};
+    const char *verb[] = {"Bought", "Sold", "Prepared", "Upgraded", "Prepared"};
     char message[92];
     if (deal->make)
         snprintf(message, sizeof message, "%s ready! Tap X or hold for a slam.",
@@ -295,7 +314,8 @@ void supplies(Game *g, Cmd c) {
         return;
     }
     int d = !!(h & DOWN) - !!(h & UP);
-    g->row = (g->row + ngoods + d) % ngoods;
+    int rows = bagRows(&g->p);
+    g->row = (g->row + rows + d) % rows;
     if (d)
         g->notice = 0;
     int id = goods[g->row].id;

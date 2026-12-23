@@ -1349,6 +1349,283 @@ def listener(n, key):
     return finish(p, "step")
 
 
+@artist("LEAF_DUMPLING")
+def dumpling(n, key):
+    p = setting(n, "night")
+    dot(176, 65, 19, "#405271")
+    # A very large mother curled round four pups. Everybody's tail is tucked in.
+    wash(DARK, "28 172 Q 60 190 124 190 Q 194 190 218 170 Q 178 158 124 160 Q 62 158 28 172")
+    coat(SLATE, "44 128 C 40 84 84 58 128 62 C 176 58 214 92 212 136 Q 212 170 176 178 L 92 180 Q 46 172 44 128")
+    for i in range(7):
+        x, y = 74 + i * 19, 74 - abs(i - 3) * -3 - (6 if 1 < i < 5 else 0)
+        plume((x + 6, y + 17), (x - 6, y - 7), 10, IRON, INK, LILAC)
+    for i in range(9):
+        x, y = 66 + i * 16, 100 + (i % 3) * 9
+        line(IRON, 1.8, (x, y), (x - 6, y + 9), (x - 4, y + 15))
+    # The tail comes round the front as a wall. One bandage, neatly tied.
+    coat(DARK, "206 118 C 226 142 218 180 176 188 Q 128 198 96 184 Q 134 186 164 172 Q 190 160 188 132")
+    coat(BUTTER, "164 171 L 179 164 L 187 180 L 172 189", INK, 1.4)
+    line(BRASS, 1.2, (168, 169), (176, 187))
+    plume((181, 166), (190, 154), 6, WHITE)
+    plume((181, 166), (196, 163), 6, WHITE)
+    # Her head rests on her paws.
+    coat(SLATE, "40 128 L 34 96 L 56 109 Q 70 104 84 109 L 104 94 L 102 130 Q 104 150 86 158 Q 70 168 54 158 Q 38 148 40 128")
+    wash(ROSE, "40 104 L 53 113 L 45 122")
+    wash(ROSE, "98 103 L 88 113 L 96 121")
+    wash(IRON, "52 122 Q 70 112 90 122 Q 92 144 82 152 Q 70 160 58 152 Q 48 142 52 122")
+    wash(BUTTER, "60 140 Q 70 134 81 140 Q 81 152 70 156 Q 60 152 60 140")
+    trace(DARK, 2.4, "50 131 Q 56 137 62 131")
+    eye(84, 130, 4.4, SUN, -1)
+    dot(70, 141, 5, DARK, h=3.6)
+    trace(DARK, 1.5, "70 145 70 149 Q 64 153 61 149")
+    trace(DARK, 1.5, "70 149 Q 76 153 79 149")
+    # Four pups. Kevin is awake.
+    for i, (x, y, c) in enumerate(((104, 158, IRON), (124, 152, TAN), (145, 154, LILAC), (126, 172, WASH))):
+        coat(c, f"{x-12} {y+6} C {x-13} {y-8} {x-5} {y-9} {x} {y-9} Q {x+13} {y-9} {x+13} {y+5} Q {x+6} {y+13} {x-6} {y+12} {x-12} {y+6}", INK, 1.5)
+        for s in (-1, 1):
+            fill(c, [(x + s * 10, y - 1), (x + s * 9, y - 13), (x + s * 2, y - 8)], INK, 1.3)
+            if i == 3:
+                dot(x + s * 5, y, 3, SUN, INK, 1)
+                dot(x + s * 5, y, 1.3, DARK)
+            else:
+                trace(INK, 1.3, f"{x+s*5-3} {y} Q {x+s*5} {y+3} {x+s*5+3} {y}")
+        dot(x, y + 5, 2, DARK, h=1.5)
+    for i, (x, y) in enumerate(((104, 53), (112, 44), (122, 37))):
+        r = 5 + i * 2
+        line(PAPER, 1.7, (x - r / 2, y - r / 2), (x + r / 2, y - r / 2), (x - r / 2, y + r / 2), (x + r / 2, y + r / 2))
+    return finish(p, "paw")
+
+
+@artist("LEAF_TOAST")
+def toastmoth(n, key):
+    p = setting(n, "night")
+    dot(176, 65, 19, "#405271")
+    # A road lamp warms the paper. The moth has turned round to do the other side.
+    for r, c in ((66, "#5b6070"), (50, "#8a7a68"), (34, "#c79d5e")):
+        dot(172, 118, r, c)
+    line(INK, 9, (172, 150), (172, 200))
+    line(WALNUT, 5.5, (172, 150), (172, 200))
+    coat(BRASS, "150 150 L 194 150 L 188 158 L 156 158")
+    coat(BUTTER, "154 150 L 150 104 L 194 104 L 190 150")
+    for c, r in ((GOLD, 13), (SUN, 9), (WHITE, 4.6)):
+        plume((172, 146), (172, 146 - r * 2.7), r * 1.3, c, None)
+    line(INK, 1.8, (164, 105), (162, 149))
+    line(INK, 1.8, (180, 105), (182, 149))
+    coat(BRICK, "144 105 L 172 84 L 200 105")
+    dot(172, 82, 5, BRASS, INK, 1.7)
+    for m in halves((94, 104), 0.26):
+        coat(BRASS, m("2 6 C 24 6 57 22 53 46 Q 49 64 34 58 Q 24 56 20 64 Q 8 52 2 22"))
+        coat(BUTTER, m("4 10 C 24 11 47 25 44 42 Q 40 54 31 49 Q 22 47 18 53 Q 9 42 4 22"), None)
+        coat(BRASS, m("2 2 C 14 -40 46 -62 78 -56 Q 86 -40 74 -20 Q 62 6 40 10 Q 18 12 2 8"))
+        coat(BUTTER, m("5 1 C 18 -32 46 -50 70 -47 Q 75 -36 65 -19 Q 55 -1 37 3 Q 18 6 5 4"), None)
+        wash(WHITE, m("12 -5 C 24 -28 44 -40 60 -39 Q 58 -22 46 -11 Q 30 -2 12 -5"))
+        for u, v in ((26, -10), (38, -20), (50, -29), (22, 24), (32, 36)):
+            dot(*m([(u, v)])[0], 2.6, GOLD)
+            dot(*m([(u + 3, v + 4)])[0], 1.2, BRASS)
+        for end in ((69, -46), (66, -22), (42, 2)):
+            line(TAN, 1.2, *m([(6, 2), end]))
+        trace(BRASS, 1.5, m("3 -14 Q 9 -34 23 -39"))
+        for j in range(5):
+            u, v = 7 + j * 3.2, -23 - j * 3.2
+            line(TAN, 1.2, *m([(u, v), (u + 1, v - 7)]))
+    dot(92, 112, 7, TAN, INK, 1.8, 21)
+    for y in (108, 116, 124):
+        line(BRASS, 1.7, (87, y), (97, y))
+    dot(96, 91, 8, WHITE, INK, 1.8)
+    for x in (92, 101):
+        dot(x, 89, 2.4, DARK)
+        dot(x - 0.6, 88.3, 0.9, WHITE)
+    return finish(p)
+
+
+@artist("LEAF_LANTERN")
+def lanternowl(n, key):
+    p = setting(n, "stone")
+    # The shelf above the warden's stove. One of these two is stone.
+    coat(BRASS, "26 160 L 218 160 L 212 174 L 32 174")
+    wash(CLAY, "36 174 L 208 174 L 204 194 L 40 194")
+    for x in (72, 116, 160):
+        line(BRICK, 1.5, (x, 175), (x, 193))
+    line(GOLD, 1.5, (30, 163), (214, 163))
+    # The large one. Straight lines, chisel marks and no opinion.
+    coat(IRON, "54 160 L 50 108 L 45 78 L 60 88 L 86 88 L 101 78 L 96 108 L 93 160")
+    wash("#8993a6", "56 157 L 53 109 L 50 88 L 62 95 L 72 95 L 66 157")
+    for x in (62, 84):
+        dot(x, 105, 11, SLATE, INK, 1.6)
+        dot(x, 105, 6, "#8993a6")
+    fill(SLATE, [(73, 108), (79, 116), (73, 123), (67, 116)])
+    for y in (130, 139, 148):
+        for x in (60, 70, 80):
+            line(SLATE, 1.5, (x, y), (x + 4, y + 5), (x + 8, y))
+    line(DARK, 1.4, (88, 91), (84, 97), (90, 100), (87, 112))
+    # The small one, being extremely stone.
+    for r, c in ((49, "#ead0a2"), (42, "#f0dcae")):
+        dot(152, 116, r, c)
+    coat(TAN, "126 158 C 114 128 122 92 128 74 L 141 86 Q 152 82 163 86 L 177 73 C 183 94 190 129 178 158 Q 152 169 126 158")
+    coat(BUTTER, "135 154 C 130 130 138 118 152 118 C 166 118 174 131 169 154 Q 152 162 135 154", BRASS, 1.2)
+    for y in (128, 137, 146):
+        for x in (142, 152, 162):
+            trace(GOLD, 1.9, f"{x-4} {y} Q {x} {y+5} {x+4} {y}")
+    plume((130, 100), (122, 153), 15, BRASS, INK, GOLD)
+    plume((174, 100), (183, 153), 15, BRASS, INK, GOLD)
+    for s in (-1, 1):
+        x = 152 + s * 12
+        dot(x, 101, 13.5, WHITE, BRASS, 1.6)
+        for i in range(9):
+            a = i * 2 * pi / 9
+            line(GOLD, 1.1, ray(x, 101, 9.4, a), ray(x, 101, 12.2, a))
+    # One wide eye. One caught halfway through a blink.
+    eye(140, 101, 6.8, SUN, 1)
+    dot(164, 101, 8.3, TAN, INK, 1.4)
+    trace(INK, 2.2, "157 102 Q 164 108 171 102")
+    fill(GOLD, [(152, 105), (157, 111), (152, 119), (147, 111)], INK, 1.4)
+    for x in (144, 160):
+        for d in (-4, 0, 4):
+            line(GOLD, 2.8, (x, 156), (x + d, 163))
+    # A feather duster, just leaving.
+    line(INK, 5, (232, 58), (206, 84))
+    line(CLAY, 3, (232, 58), (206, 84))
+    for a, b in (((207, 83), (188, 86)), ((207, 83), (192, 97)), ((207, 83), (203, 103))):
+        plume(a, b, 9, ROSE, INK, WHITE)
+    return finish(p, "bird")
+
+
+@artist("LEAF_OTTER")
+def otter(n, key):
+    p = setting(n, "water")
+    # Stone stairs going up out of the water, and a family halfway.
+    for i in range(4):
+        x, y = 112 + i * 26, 172 - i * 21
+        wash("#b7a17d", [(x, y), (212, y), (212, y + 21), (x, y + 21)])
+        line(WHITE, 2, (x, y), (212, y))
+        line(STEM, 1.3, (x, y), (x, y + 21))
+    trace(LAGOON, 2, "36 178 Q 62 171 92 178 Q 116 184 132 177")
+    trace(WHITE, 1.6, "42 185 Q 72 178 104 186")
+    # The mother climbs, with a rudder of a tail behind.
+    coat(WALNUT, "88 146 C 60 158 44 172 30 190 Q 57 186 74 176 Q 92 168 104 160")
+    coat(WALNUT, "82 150 C 88 118 118 104 144 96 Q 158 80 176 84 L 184 112 Q 176 130 158 138 Q 138 160 106 166 Q 86 166 82 150")
+    wash(BRASS, "98 144 C 108 122 134 112 154 104 Q 148 120 134 130 Q 116 144 98 144")
+    wash(WASH, "154 118 Q 168 112 180 112 Q 172 130 156 136 Q 138 152 120 158 Q 140 140 154 118")
+    for a, b in (((112, 158), (118, 174)), ((158, 132), (166, 151))):
+        line(INK, 11, a, b)
+        line(WALNUT, 7.5, a, b)
+        for d in (-6, 0, 6):
+            line(INK, 3.4, b, (b[0] + 6 + abs(d) * -0.3, b[1] + d * 0.5 + 2))
+    coat(WALNUT, "162 90 C 160 66 178 56 194 58 Q 214 58 218 74 Q 222 90 206 98 Q 184 108 162 90")
+    wash(BRASS, "170 76 Q 180 62 196 64 Q 206 66 208 72 Q 190 70 170 76")
+    coat(WASH, "192 82 Q 206 74 219 80 Q 224 90 212 96 Q 198 98 192 82", INK, 1.2)
+    dot(173, 68, 5, WALNUT, INK, 1.5)
+    dot(173, 68, 2.2, ROSE)
+    eye(196, 74, 4, BRASS, 1)
+    dot(217, 80, 4, DARK, h=3)
+    for y in (88, 92):
+        line(WHITE, 0.9, (207, y - 2), (229, y + (y - 90) * 1.5))
+    trace(INK, 1.3, "206 92 Q 212 94 217 88")
+    # Two cubs in the water and one with a small lamp.
+    for x, y, f in ((66, 158, 1), (45, 146, 1)):
+        dot(x, y, 11, CLAY, INK, 1.7, 9)
+        dot(x + 5, y + 3, 6, WASH, h=4)
+        dot(x - 8, y - 7, 3, CLAY, INK, 1.2)
+        dot(x + 2, y - 2, 1.9, DARK)
+        dot(x + 10, y + 1, 1.9, DARK)
+        trace(WHITE, 2, f"{x-16} {y+9} Q {x} {y+3} {x+17} {y+9}")
+    dot(140, 178, 11, CLAY, INK, 1.7, 13)
+    dot(142, 162, 10, CLAY, INK, 1.7, 9)
+    dot(134, 155, 3, CLAY, INK, 1.2)
+    dot(147, 165, 5, WASH, h=3.6)
+    dot(145, 160, 1.9, DARK)
+    dot(151, 163, 1.8, DARK)
+    dot(163, 177, 17, "#f0dcae")
+    line(INK, 2, (150, 174), (162, 166))
+    fill(SUN, [(157, 170), (170, 170), (168, 185), (159, 185)], INK, 1.7)
+    line(BRASS, 3, (156, 169), (171, 169))
+    line(BRASS, 3, (157, 186), (170, 186))
+    dot(163.5, 178, 3.2, WHITE)
+    return finish(p, "paw")
+
+
+@artist("LEAF_CURTSEY")
+def curtsey(n, key):
+    p = setting(n, "water")
+    coat("#b7a17d", "124 178 L 222 172 L 222 194 L 122 196")
+    for x in (146, 171, 197):
+        line(STEM, 1.3, (x, 177), (x + 2, 194))
+    line(WHITE, 2, (125, 179), (221, 173))
+    for r in (13, 22, 31):
+        dot(84, 184, r, None, WHITE, 1.1, r * 0.2)
+    # One leg is straight, the other bends backward, and down it goes.
+    for pts in (((112, 128), (98, 150), (86, 183)), ((124, 130), (147, 146), (134, 178))):
+        line(INK, 5.4, *pts)
+        line(ROSE, 3, *pts)
+        x, y = pts[-1]
+        for d in (-9, 0, 9):
+            line(INK, 3, (x, y), (x + d - 4, y + 3 + abs(d) * -0.1))
+        dot(*pts[1], 3.2, RED, INK, 1)
+    # Grey tail coat with two long points and a clean waistcoat.
+    coat(SLATE, "132 92 C 164 78 192 90 221 116 Q 196 112 183 116 Q 196 128 206 146 Q 174 136 152 134 Q 122 136 108 122")
+    coat(IRON, "98 116 C 98 86 124 76 148 86 Q 170 96 178 116 Q 158 136 128 138 Q 104 136 98 116")
+    coat(WHITE, "96 112 Q 98 92 110 86 Q 116 104 128 118 Q 138 130 146 135 Q 116 143 102 129 Q 95 122 96 112", INK, 1.3)
+    for a, b in (((132, 94), (178, 112)), ((132, 102), (171, 122)), ((131, 109), (160, 130))):
+        plume(a, b, 10, SLATE, INK, LILAC)
+    for x, y in ((106, 112), (111, 121), (118, 129)):
+        dot(x, y, 1.6, GOLD, BRASS, 0.7)
+    # A long neck bows politely.
+    trace(INK, 14, "108 100 Q 94 74 74 78 Q 62 82 60 96")
+    trace(WHITE, 10.5, "108 100 Q 94 74 74 78 Q 62 82 60 96")
+    trace(IRON, 4, "110 92 Q 95 70 75 73")
+    coat(WHITE, "51 95 Q 54 83 66 86 Q 76 92 72 104 Q 64 113 54 107 Q 49 102 51 95", INK, 1.6)
+    coat(SLATE, "57 88 Q 69 83 74 96 L 90 92 Q 82 101 72 101 Q 64 97 57 88", INK, 1.2)
+    eye(61, 99, 3.2, SUN, -1)
+    line(INK, 4.5, (57, 107), (42, 146))
+    line(GOLD, 2.3, (56, 108), (42, 145))
+    # It has already felt the bell.
+    for x, r in ((178, 8), (178, 14)):
+        trace(LAGOON, 1.8, [ray(x, 188, r, pi + i * pi / 9) for i in range(10)])
+    return finish(p, "bird")
+
+
+@artist("LEAF_HUSHFIN")
+def hushfin(n, key):
+    p = setting(n, "water")
+    dot(121, 107, 86, LAGOON)
+    dot(121, 107, 71, "#2b7a94")
+    dot(115, 121, 52, BLUE)
+    for x, y, r in ((78, 47, 19), (150, 38, 25), (184, 72, 13)):
+        dot(x, y, r, None, ICE, 1.2, r * 0.22)
+    # A rope from one of the boats, and the rim of something very large below.
+    trace(INK, 4, "188 32 Q 178 88 190 168")
+    trace(TAN, 2, "188 32 Q 178 88 190 168")
+    coat(TEAL, "62 188 C 74 160 160 158 180 187 Q 124 203 62 188", DARK, 2)
+    trace(ICE, 2, "74 183 C 92 168 144 167 166 181")
+    # A school shaped like one enormous fish. Every one looks the same way.
+    school = []
+    for i in range(9):
+        x = 48 + i * 15.5
+        tall = (0, 1, 2, 3, 3, 2, 1, 1, 2)[8 - i]
+        for j in range(-tall, tall + 1):
+            school.append((x + (j % 2) * 5, 104 + j * 13.2 - (i - 4) * 0.8))
+    for k, (x, y) in enumerate(school):
+        if (x - 121) ** 2 + (y - 107) ** 2 > 79**2:
+            continue
+        big = 1.0
+        c = ("#9fb2bf", "#b9c8cd", "#8da0b3")[k % 3]
+        fill(c, [(x + 6 * big, y), (x + 13, y - 5), (x + 11, y), (x + 13, y + 5)], DARK, 1)
+        dot(x, y, 8.4, c, DARK, 1.1, 4.4)
+        line(WHITE, 1.5, (x - 4, y - 2), (x + 4, y - 2.5))
+        dot(x - 4.6, y - 0.6, 1.6, WHITE)
+        dot(x - 4.9, y - 0.6, 0.9, DARK)
+    # One close up, eyes politely shut.
+    wash("#e8cd98", "150 172 Q 196 160 238 174 L 238 208 L 146 208")
+    trace(BRASS, 1.2, "150 172 Q 196 160 238 174")
+    coat("#b9c8cd", "158 190 Q 178 170 208 184 L 226 174 L 221 190 L 228 204 L 208 196 Q 178 208 158 190")
+    wash(WHITE, "166 187 Q 182 176 204 186 Q 184 184 166 187")
+    coat("#8da0b3", "182 180 Q 190 168 202 172 L 198 182", INK, 1.2)
+    plume((184, 192), (199, 200), 8, "#8da0b3")
+    trace(INK, 1.8, "166 189 Q 170 193 174 189")
+    trace(INK, 1.2, "160 192 Q 164 194 166 196")
+    return finish(p)
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

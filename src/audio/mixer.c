@@ -299,6 +299,21 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_SWING, 47 + v, .28f);
         fx(m, S_TURF, 42, .119f);
         break;
+    case MOTH_TICK:
+        fx(m, S_MOTH, 60, .16f);
+        break;
+    case OWL_WHIRR:
+        fx(m, S_WHIRR, 60, .22f);
+        break;
+    case OTTER_CHIRP:
+        fx(m, S_OTTERS, 60, .19f);
+        break;
+    case CURTSEY_PIPE:
+        fx(m, S_WADER, 60, .16f);
+        break;
+    case HUSH_PLOP:
+        fx(m, S_PLOP, 60, .2f);
+        break;
     case DEEP_BELL:
         // Osier's bell, from under the water. More felt than heard.
         fx(m, S_DRUM, 38, .27f);

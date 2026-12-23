@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -249,6 +249,7 @@ enum {
     BOOKMARK = 0xa0101,
     SMALL_WINGS = 0xa0201,
     LISTENER_RECORD = 0xa0301,
+    ROAD_LIFE = 0xa0401,
     PRINTER_RECORD = 0xb0001,
     RECOVERED_BASE = 0xb0100,
     BOUGH_VISITS = 0xc0001,
@@ -261,6 +262,9 @@ enum {
     MARCH_HISTORY = 0x100001,
     MARCH_VISITS = 0x100002,
     PUP_DAY = 0x100003,
+    TRACK_HISTORY = 0x110001,
+    MARCH_FISH = 0x110011, // Two catches: pack 7, best 7, landed 14.
+    MARCH_LARDER = 0x110013,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -302,7 +306,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -443,6 +447,46 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.wings[tag - SMALL_WINGS] = (uint16_t)value;
                 continue;
             }
+            if (tag >= ROAD_LIFE && tag < ROAD_LIFE + ROAD_PAGES) {
+                if (value > 0x7fff || (value & LOCALE_BITS) >= LOCATIONS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.roadLife[tag - ROAD_LIFE] = (uint16_t)value;
+                continue;
+            }
+            if (tag == TRACK_HISTORY) {
+                if (value & ~(unsigned)TRACK_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.tracks = value;
+                continue;
+            }
+            if (tag == MARCH_FISH || tag == MARCH_FISH + 1) {
+                if (value >> 28)
+                    return -2;
+                int kind = tag - MARCH_FISH, pack = value & 127;
+                if (!value || pack > 99)
+                    return -1;
+                *(kind ? &r->p.eels : &r->p.hushfins) = pack;
+                r->p.marchBest[kind] = value >> 7 & 127;
+                r->p.marchCatch[kind] = value >> 14;
+                continue;
+            }
+            if (tag == MARCH_LARDER) {
+                if (value >> 28)
+                    return -2;
+                int *shelf[] = {&r->p.soup, &r->p.storedSoup, &r->p.storedHush, &r->p.storedEels};
+                if (!value)
+                    return -1;
+                for (int k = 0; k < COUNT(shelf); k++) {
+                    *shelf[k] = value >> (7 * k) & 127;
+                    if (*shelf[k] > 99)
+                        return -1;
+                }
+                continue;
+            }
             if (tag == BOUGH_HISTORY) {
                 if (value & ~KNOCK_BITS)
                     return -2;
@@ -507,7 +551,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.jobs[slot] = value & ~JOB_FOLLOWED;
                 if (value & JOB_FOLLOWED)
                     r->p.followWork = slot + 1;
-                if (!validJobs(&r->p))
+                // Later records say whether the wardens' board was open.
+                if (!validSlips(&r->p))
                     return -1;
                 continue;
             }
@@ -858,6 +903,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->area == MARCH && !(p->march & ENTERED_MARCH)) ||
             (p->tracked == Q_WATERBELL && !(p->march & ENTERED_MARCH) &&
              !hasLead(p, Q_WATERBELL)) ||
+            (p->tracked == Q_TRACKS && !p->tracks && !hasLead(p, Q_TRACKS)) ||
             (p->tracked == Q_LIGHT && !p->hold && !hasLead(p, Q_LIGHT)))
             return -2;
         if ((p->tracked == Q_PRINTER && !p->printer && !hasLead(p, Q_PRINTER)) ||
@@ -1159,6 +1205,11 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, LISTENER_RECORD);
             put(&b, val->p.listener);
         }
+        for (int k = 0; k < ROAD_PAGES; k++)
+            if (val->p.roadLife[k]) {
+                put(&b, ROAD_LIFE + k);
+                put(&b, val->p.roadLife[k]);
+            }
         if (val->p.printer) {
             put(&b, PRINTER_RECORD);
             put(&b, val->p.printer);
@@ -1215,6 +1266,24 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.pupDay) {
             put(&b, PUP_DAY);
             put(&b, val->p.pupDay);
+        }
+        if (val->p.tracks) {
+            put(&b, TRACK_HISTORY);
+            put(&b, val->p.tracks);
+        }
+        for (int k = 0; k < 2; k++) {
+            unsigned word = (unsigned)(k ? val->p.eels : val->p.hushfins) |
+                            (unsigned)val->p.marchBest[k] << 7 | (unsigned)val->p.marchCatch[k] << 14;
+            if (word) {
+                put(&b, MARCH_FISH + k);
+                put(&b, word);
+            }
+        }
+        unsigned larder = (unsigned)val->p.soup | (unsigned)val->p.storedSoup << 7 |
+                          (unsigned)val->p.storedHush << 14 | (unsigned)val->p.storedEels << 21;
+        if (larder) {
+            put(&b, MARCH_LARDER);
+            put(&b, larder);
         }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

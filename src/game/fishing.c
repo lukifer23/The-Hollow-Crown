@@ -7,21 +7,26 @@ float hookWidth(int difficulty) {
     return difficulty == 0 ? .45f : difficulty == 1 ? .306f : .226f;
 }
 void cast(Game *g) {
-    if (g->p.fish == 99) {
-        note(g, "No room for trout");
+    castAt(g, RIVER);
+}
+void castAt(Game *g, int water) {
+    const Water *w = waters + water;
+    if (stock(&g->p, w->item) == 99) {
+        note(g, water == RIVER ? "No room for trout" : "No room in your pack");
         return;
     }
     if (g->p.catchWait) {
-        note(g, "Give the river a moment");
+        note(g, water == RIVER ? "Give the river a moment" : "Give the water a moment");
         return;
     }
-    unsigned roll = ((unsigned)g->p.clock + 337u * g->p.catches) * 1103515245u + 12345u;
+    unsigned roll = ((unsigned)g->p.clock + 337u * catchCount(&g->p, water)) * 1103515245u + 12345u;
     g->rod =
-        (Rod){.mode = CASTING, .delay = 74 + (int)(roll % 97), .size = 18 + (int)(roll >> 14) % 41};
+        (Rod){.mode = CASTING, .delay = 74 + (int)(roll % 97), .water = water,
+              .size = w->low + (int)(roll >> 14) % (w->high - w->low + 1)};
     // Rising insects bring the trout to the surface during a shower.
     float rain = weatherAt(&g->p).rain;
     g->rod.delay -= (int)(rain * g->rod.delay * .4f);
-    g->rod.size += (int)(rain * (58 - g->rod.size) * .28f);
+    g->rod.size += (int)(rain * (w->high - g->rod.size) * .28f);
     g->page = ANGLING;
     g->notice = g->attack = g->shield = g->dodge = 0;
     g->sound = SWEEP;
@@ -33,16 +38,18 @@ static void phase(Game *g, int mode, int sound) {
 }
 static void catchTrout(Game *g) {
     Rod *r = &g->rod;
-    if (!changeStock(&g->p, TROUT, 1)) {
+    if (!changeStock(&g->p, waters[r->water].item, 1)) {
         g->page = PLAY;
         note(g, "Pack full");
         return;
     }
-    if (g->p.catches < 9999)
-        g->p.catches++;
-    if (r->size > g->p.longest) {
+    int *count = r->water == RIVER ? &g->p.catches : g->p.marchCatch + r->water - 1;
+    int *best = r->water == RIVER ? &g->p.longest : g->p.marchBest + r->water - 1;
+    if (*count < 9999)
+        ++*count;
+    if (r->size > *best) {
         r->record = true;
-        g->p.longest = r->size;
+        *best = r->size;
         train(g, EXPLORING, 3);
     }
     g->p.catchWait = 240;
@@ -66,6 +73,9 @@ void angleLine(Game *g, Cmd c) {
             phase(g, WAITING, SPLASH);
         break;
     case WAITING:
+        // Hushfins lie still on the bottom until the bell has finished.
+        if (r->water == QUAY_WATER && marchBell(g->tick) > 0 && r->time >= r->delay)
+            r->delay = r->time + 12;
         if (r->time >= r->delay)
             phase(g, BITE, SPLASH);
         break;
@@ -104,7 +114,7 @@ void angleLine(Game *g, Cmd c) {
         break;
     case SLIPPED:
         if (c.hit & A)
-            cast(g);
+            castAt(g, r->water);
         break;
     }
 }

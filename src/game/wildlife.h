@@ -39,6 +39,7 @@ typedef struct {
     int chorus, call, answer;
     float range;
     int spray, still, glass; // glass is the current flower index plus one.
+    int road;                // A creature of the wardens' road under the glass, plus one.
     bool binding;
 } Wildlife;
 extern const AnimalKind kinds[KINDS];

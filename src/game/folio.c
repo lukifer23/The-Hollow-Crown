@@ -3,7 +3,7 @@
 
 const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country",
                                           "Patrol",      "Clockwork",      "Water",
-                                          "Small wings", "Legends"};
+                                          "Small wings", "Legends",      "The night road"};
 _Static_assert((int)KINDS == (int)FIELD_PAGES && (int)LEAF_REED == (int)KINDS,
                "Preserve old sketch and lamp records");
 _Static_assert(PLATE_COUNT <= UINT16_MAX, "Reserve new bookmark space");
@@ -26,7 +26,10 @@ static const char *const locations[] = {"",
                                         "Gannet Farm",
                                         "Root paths",
                                         "South road",
-                                        "Willow path"};
+                                        "Willow path",
+                                        "Bellbough",
+                                        "Owlhold",
+                                        "The March"};
 _Static_assert(COUNT(locations) == LOCATIONS, "Name every sighting place");
 
 // A sighting belongs to the region of the den. Never keep a slot or
@@ -36,6 +39,8 @@ unsigned firstStamp(const Save *p, int k) {
         return p->observations[k];
     if (k >= LEAF_FAN && k <= LEAF_ECHO)
         return p->wings[k - LEAF_FAN];
+    if (k >= LEAF_TOAST && k <= LEAF_HUSHFIN)
+        return p->roadLife[k - LEAF_TOAST];
     return 0;
 }
 const char *firstPlace(const Save *p, int k) {
@@ -60,13 +65,15 @@ int research(const Save *p, int i) {
             return p->observations[i] ? GLIMPSE : NO_SIGN;
         return (p->observations[i] & ACTION_NOTED) ? FIELD_NOTE : PICTURE;
     }
-    if (i >= LEAF_FAN && i <= LEAF_ECHO) {
+    if ((i >= LEAF_FAN && i <= LEAF_ECHO) || (i >= LEAF_TOAST && i <= LEAF_HUSHFIN)) {
         unsigned v = firstStamp(p, i);
         return known(v != 0, v & ACTION_NOTED);
     }
     switch (i) {
     case LEAF_LISTENER:
         return known(p->listener & WHITE_SKETCH, p->listener & WINTER_WORD);
+    case LEAF_DUMPLING: // Her road and her family were known before her page.
+        return known(roadsLit(p), p->hold & OWL_BADGE);
     case LEAF_REED:
         return known(adopted(p, HARE), adopted(p, HARE) && p->rabbitBond >= 2);
     case LEAF_CINDER:

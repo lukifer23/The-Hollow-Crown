@@ -89,7 +89,15 @@ enum {
     SAW_YOKES,
     SAW_STEPS,
     WALKED_LAMPS,
-    PUPS_GREW
+    PUPS_GREW,
+    ROAD_SKETCH,
+    SAW_MOTH,
+    OWL_BLINKED,
+    BIRD_BOWED,
+    BOTH_FISH,
+    SMALL_PRINTS,
+    MET_OTTERS,
+    JUNIOR_WARDEN
 };
 typedef struct {
     int key, evidence, required[2];
@@ -169,6 +177,25 @@ static bool available(const Save *p, const Topic *t) {
         return p->march & WALKED_ROUND;
     case PUPS_GREW:
         return pupStage(p) >= 2;
+    case ROAD_SKETCH:
+        for (int i = 0; i < ROAD_KINDS; i++)
+            if (p->roadLife[i])
+                return true;
+        return false;
+    case SAW_MOTH:
+        return p->roadLife[TOAST_MOTH];
+    case OWL_BLINKED:
+        return p->roadLife[LANTERN_OWL];
+    case BIRD_BOWED:
+        return p->roadLife[CURTSEY_BIRD];
+    case BOTH_FISH:
+        return p->marchCatch[0] && p->marchCatch[1];
+    case SMALL_PRINTS:
+        return p->tracks & READ_BEND;
+    case MET_OTTERS:
+        return p->tracks & BEEN_KIND;
+    case JUNIOR_WARDEN:
+        return p->tracks & JUNIOR;
     case READ_HOLD_LOG:
         return p->hold & READ_LOG;
     case SOCK_CART:
