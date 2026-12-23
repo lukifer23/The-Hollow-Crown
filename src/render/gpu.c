@@ -477,7 +477,7 @@ void cameraUniforms(GLuint id, int a) {
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
-    bool room = !outside(a) && a != TRAINING;
+    bool room = !outside(a) && a != TRAINING && a != BRIAR;
     float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
     float storm = (room || lensShift != 0) ? 0 : weather.cloud;
     float cool = 1 - day;
@@ -525,6 +525,10 @@ void cameraUniforms(GLuint id, int a) {
     }
     if (a == OWLHOLD) {
         Uniform4f(GetUniformLocation(id, "fog"), .216f, .149f, .2f, 58);
+        return;
+    }
+    if (a == BRIAR) {
+        Uniform4f(GetUniformLocation(id, "fog"), .19f * f, .27f * f, .33f * f, 52);
         return;
     }
     if (a == CRYPT) {
@@ -682,12 +686,12 @@ bool frame(Game *g) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
                shade(0xffffff, .32f + day * .68f), 255);
         flush(airtex, 0);
-    } else if (outside(a) || a == TRAINING || g->page == MOVES) {
+    } else if (outside(a) || a == TRAINING || a == BRIAR || g->page == MOVES) {
         float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
         sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
                a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
-        flush((a == BLACKROOT || a == BELLBOUGH) ? woodtex : skytex, 0);
-        if (a != BLACKROOT && a != BELLBOUGH && top < .625f) {
+        flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR) ? woodtex : skytex, 0);
+        if (a != BLACKROOT && a != BELLBOUGH && a != BRIAR && top < .625f) {
             float px = 480 * lensScale / .806f;
             float drift = g->p.clock / (float)DAY_TICKS;
             Color tint = a == FIELD ? skyColour(weather) : shade(0xfff7df, .25f + .75f * day);

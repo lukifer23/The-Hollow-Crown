@@ -440,6 +440,50 @@
       "text": "The biggest empty armor of all, with an anchor on a pole and a bell full of blue light. He takes his job very seriously.",
       "look": "Go through either door at the far end of the low crypt.",
       "note": "When he rings, jump the ring on the floor. Halfway through he calls two wisps. Put them out first."
+    },
+    {
+      "id": 40,
+      "key": "LEAF_HEDGEBACK",
+      "group": "NIGHT_BOOK",
+      "name": "Hedgeback",
+      "type": "Hedge with a temper",
+      "home": "Briar Edge",
+      "text": "A garden hedge that got up one morning and has been cross ever since. It lowers its thorns and runs in a perfectly straight line.",
+      "look": "At Briar Edge, stand in the east lane and watch one from far away.",
+      "note": "It can't turn once it starts. I step sideways and it gets stuck in the wall. The back of it is only leaves."
+    },
+    {
+      "id": 41,
+      "key": "LEAF_GLOAMCAP",
+      "group": "NIGHT_BOOK",
+      "name": "Gloamcap",
+      "type": "Sulky toadstool",
+      "home": "Briar Edge",
+      "text": "A fat purple toadstool. It ducks under the ground, pops up behind people and puffs. It thinks this is very funny.",
+      "look": "At Briar Edge, look in the glade to the west for a purple hat.",
+      "note": "Jump the puff, then hurry. It has to get its breath back. If the ground is frozen it can't duck at all."
+    },
+    {
+      "id": 42,
+      "key": "LEAF_STRAW",
+      "group": "NIGHT_BOOK",
+      "name": "Straw warden",
+      "type": "Scarecrow",
+      "home": "Briar Edge",
+      "text": "Somebody stuffed old warden coats with straw. One alone just bumbles about. Three together walk right round you.",
+      "look": "At Briar Edge, watch the field past the gold line. Count the hats.",
+      "note": "I keep my back to a hedge and take them one at a time. They always wait their turn. Good manners, for straw."
+    },
+    {
+      "id": 43,
+      "key": "LEAF_OLD_HEDGE",
+      "group": "NIGHT_BOOK",
+      "name": "Old Hedge",
+      "type": "Grandfather of hedges",
+      "home": "End of Briar Edge",
+      "text": "As big as a barn and older than the road. He sweeps, he runs, he stamps, always in that order. He is looking for somewhere to sit.",
+      "look": "Go through the last gate at Briar Edge.",
+      "note": "The standing stones are the trick. I stood in front of one and let him run. One thorn on him has a crown cut in it."
     }
   ]
 }

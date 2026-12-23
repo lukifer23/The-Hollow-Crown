@@ -188,6 +188,13 @@ Soundscape listenTo(const Game *g) {
         s.water = .12f;
         s.wind = .16f;
         s.fire = .5f * nearSound(p, 3.6f, -19.6f, 7);
+    } else if (a == BRIAR) {
+        // Crickets and a kettle by the lamp. Further in, only leaves.
+        s.theme = M_BRIAR;
+        s.wind = .24f + .16f * clamp((p->z + 12) / 20, 0, 1);
+        s.fire = .5f * nearSound(p, -9.4f, -17.8f, 8);
+        s.owls = .3f * clamp((p->z + 16) / 24, 0, 1);
+        s.water = .14f * nearSound(p, 11.6f, -18, 9);
     } else if (a == CHOIR) {
         // The whole hall breathes. The water keeps the same time as the picture.
         float breath = .5f - .5f * cosf(g->poseTime * DT * 2 * PI / 9);
@@ -272,7 +279,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || (a == CRYPT && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

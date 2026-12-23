@@ -673,14 +673,14 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1008*960*3
-sheet = Image.frombytes("RGB",(1008,960),printed)
+assert len(printed)==1344*768*3
+sheet = Image.frombytes("RGB",(1344,768),printed)
 def print_at(i):
-    x, y = i%6*168, i//6*192
+    x, y = i%8*168, i//8*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(27+col)
+    original = print_at(29+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -1487,6 +1487,29 @@ for name in ("sentinelSwing","wispSpark","anchorSwing"):
     least(crypt,name,(0,190,640,480),warning,1200)
 least(crypt,"cryptMap",(40,40,300,430),lambda r,g,b:abs(r-90)<9 and abs(g-104)<9 and abs(b-132)<9,14000)
 print("PASS the low crypt, its sign, its safe side and three warnings nobody can miss")
+
+def briar_budget(frames):
+    rows = list(frames)
+    inside = [r for r in rows if int(r['area'])==36]
+    assert len(inside) > 2500
+    assert all(int(r['tris']) < 40000 for r in inside)
+    assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
+briar = capture(("frozenTub","sevenStones","onTheIce","redSign","lampPost","frogStone","rakeSwing","slowPuff",
+                 "bigArms","inRoses","briarMap"),
+                width=320, route="build/briar.txt", index="build/briar-points.txt", verify=True,
+                metrics=briar_budget)
+ice = lambda r,g,b: b>150 and b>r+14 and g>120
+leaves = lambda r,g,b: g>r+14 and g>b
+least(briar,"redSign",(150,100,360,190),lambda r,g,b:r>100 and r>g+45 and r>b+45,1500)
+least(briar,"sevenStones",(0,300,260,480),ice,2500)
+least(briar,"onTheIce",(90,200,400,480),ice,9000)
+least(briar,"frogStone",(120,200,480,440),ice,1200)
+least(briar,"lampPost",(180,120,480,340),amber,60)
+least(briar,"inRoses",(120,180,500,430),leaves,9000)
+for name in ("rakeSwing","slowPuff","bigArms"):
+    least(briar,name,(0,150,640,480),lambda r,g,b:r>140 and 60<g<190 and b<130 and r>g+25,900)
+least(briar,"briarMap",(30,40,300,440),lambda r,g,b:abs(r-52)<9 and abs(g-96)<9 and abs(b-74)<9,9000)
+print("PASS Frost, a red sign, a safe lamp, three warnings and a hedge in roses")
 
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,

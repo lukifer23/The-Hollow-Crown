@@ -67,6 +67,7 @@ footprints
 keeper
 riverjobs
 lowcrypt
+briar
 wardens
 amber
 barge

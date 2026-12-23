@@ -21,14 +21,15 @@ static void dangerArc(int area, const Enemy *e, float radius, float span, Color 
 }
 static void warning(int area, const Enemy *e, int kind) {
     if (e->wave)
-        dangerArc(area, e, (26 - e->wave) * .25f + .13f, PI, 0xffcc59, .118f);
+        dangerArc(area, e, (26 - e->wave) * ringReach(kind) / 26 + .13f, PI, 0xffcc59, .118f);
     if (!e->wind)
         return;
     float near = species[kind].radius, r = species[kind].reach;
     Color c = e->wind < 13 ? 0xff4c27 : e->toy ? 0xff623f : 0xff9154;
     if (e->pulse) {
-        dangerArc(area, e, 6.5f, PI, c, .073f);
-        dangerArc(area, e, .68f + clamp(e->wind / 72.f, 0, 1) * 5.72f, PI, 0xffda99, .066f);
+        float ring = ringReach(kind);
+        dangerArc(area, e, ring, PI, c, .073f);
+        dangerArc(area, e, .68f + clamp(e->wind / 72.f, 0, 1) * (ring - .78f), PI, 0xffda99, .066f);
         return;
     }
     if (kind != DROWNED_CAPTAIN && e->move == CLOCK_RUSH) {
@@ -221,10 +222,10 @@ void foes(Game *g) {
     for (int i = 0; i < ENCOUNTERS; i++) {
         const Encounter *def = &encounters[i];
         const Enemy *e = &g->enemy[i];
-        if (i == VESPER || def->area != a || (e->hp <= 0 && !e->fading) ||
+        if (i == VESPER || def->area != a || e->under || (e->hp <= 0 && !e->fading) ||
             dist(g->p.x - e->x, g->p.z - e->z) > 32)
             continue;
-        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN;
+        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN || def->kind == OLD_HEDGE;
         if (e->wind || e->wave)
             warning(a, e, def->kind);
         if (!inView(e->x, e->z, 2.44f))
@@ -240,6 +241,8 @@ void foes(Game *g) {
         if (shadeAlpha)
             contact(a, x, z, guard ? 1.432f : .827f, 1, shadeAlpha);
         Point grade = def->kind == HOUND ? footing(a, x, z, e->yaw, 1) : (Point){0};
+        if (e->chill && !e->fading)
+            chillMark(e, species[def->kind].radius, (V){x, surface(a, x, z), z});
         opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
         stats.actors++;
     }
@@ -350,6 +353,30 @@ static void linkSight(const Game *g) {
         label(-x, y - 12, 0, i ? TEAL : GOLD, "%d", i + 1);
     }
 }
+// A gold arrow over the foe that swings, arrows and spells will favor.
+static void foeMarker(const Game *g) {
+    int id = g->fight.focus;
+    if (!hostile(g, id) || id == VESPER || g->parade.active ||
+        (!g->fight.chosen && foesNear(g, SIGHT_FOE) < 2))
+        return;
+    const Enemy *e = g->enemy + id;
+    float dx = e->x - eye.x, dz = e->z - eye.z;
+    float d = dx * sinf(yaw) + dz * cosf(yaw), across = dx * cosf(yaw) - dz * sinf(yaw);
+    float h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[id].kind) * 1.62f - eye.y;
+    float z = d * cosf(pitch) - h * sinf(pitch), up = h * cosf(pitch) + d * sinf(pitch);
+    if (z < .8f)
+        return;
+    float k = 435.2f * lensScale / z;
+    int x = 320 + (int)(k * across), y = 240 - (int)(k * up);
+    if (x < 20 || x > 620)
+        return;
+    y = (int)clamp(y, 118, 380);
+    Color tint = g->fight.chosen ? GOLD : CREAM;
+    for (int i = 0; i < 6; i++)
+        rect(x - 8 + i, y + 2 * i, 17 - 2 * i, 3, INK, 200);
+    for (int i = 0; i < 5; i++)
+        rect(x - 6 + i, y + 2 * i, 13 - 2 * i, 2, tint, 255);
+}
 void reticle(const Game *g, int weaponId) {
     if (g->wild.progress || g->p.riding)
         return;
@@ -360,6 +387,7 @@ void reticle(const Game *g, int weaponId) {
     if (weaponId == STAFF)
         linkSight(g);
     if (!g->opt.firstPerson) {
+        foeMarker(g);
         if (!g->opt.assist && (weaponId == BOW || weaponId == STAFF))
             pip(320, 240, CREAM);
         return;
@@ -421,7 +449,8 @@ void danger(const Game *g) {
         return;
     }
     const char *message = e->stun                                          ? "Stunned!"
-                          : e->pulse && (e->wave || e->wind)               ? "Jump the wave!"
+                          : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : "Jump the wave!"
+                          : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == CLOCK_VOLLEY             ? "Block or move!"
                           : e->wind
@@ -461,6 +490,17 @@ void danger(const Game *g) {
     } else {
         rect(222, top + 32, 196, 6, 0x523048, 255);
         rect(222, top + 32, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
+        // The same button does one thing with the shield up and one with it down.
+        bool cold = knowsFrost(&g->p) && g->p.weapon && !g->parade.active && canChill(g, id);
+        const char *does = NULL;
+        if (cold && (g->shield || (!e->chill && foesNear(g, SIGHT_FOE) < 2)))
+            does = g->shield ? "A   Frost" : "L1 + A   Frost";
+        else if (g->target < 0 && !g->parade.active && foesNear(g, SIGHT_FOE) > 1)
+            does = "A   Switch";
+        if (does) {
+            rect(211, top + 52, 218, 28, INK, 210);
+            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : g->mana < FROST_COST ? MUTED : 0xbdf3ff, "%s", does);
+        }
     }
     if (f->impactTime && f->lastTarget == id) {
         int rise = (33 - f->impactTime) / 6 - (g->parade.active ? 51 : 0);

@@ -226,7 +226,7 @@ void roadsideWalk(bool returning) {
     press(Y);
     press(LEFT);
     assert(g.page == RECAP && storyCard(&g.p, g.row).quest == Q_TRACKS &&
-           storyCard(&g.p, g.row).plate == STORY_PRINTS - 3);
+           storyCard(&g.p, g.row).plate == 24);
     mark("ottersCut");
     press(B);
     if (g.page != PLAY)
@@ -446,10 +446,12 @@ static void readyRoad(Game *v, int slot) {
     assert(jobReady(&v->p, slot) && valid(&v->p));
 }
 static void wardenJobs(void) {
-    static const unsigned roads[][3] = {{0, 0}, {ENTERED_MARCH | ROW_SET, 0},
+    static const unsigned roads[][4] = {{0, 0}, {ENTERED_MARCH | ROW_SET, 0},
                                         {ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD, 0},
                                         {ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD, JUNIOR * 2 - 1},
-                                        {MARCH_BITS, JUNIOR * 2 - 1, MET_WARDEN * 2 - 1}};
+                                        {MARCH_BITS, JUNIOR * 2 - 1, MET_WARDEN * 2 - 1},
+                                        {MARCH_BITS, JUNIOR * 2 - 1, MET_WARDEN * 2 - 1,
+                                         READ_RED_SIGN | ENTERED_BRIAR}};
     unsigned seen = 0;
     for (int road = 0; road < COUNT(roads); road++)
         for (int day = 0; day < 8; day++)
@@ -462,6 +464,7 @@ static void wardenJobs(void) {
                 p.march = roads[road][0];
                 p.tracks = roads[road][1];
                 p.choir = roads[road][2];
+                p.briar = roads[road][3];
                 p.x = sites[WARDEN_BOARD].x;
                 p.z = sites[WARDEN_BOARD].z;
                 assert(valid(&p));

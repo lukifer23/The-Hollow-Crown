@@ -6,6 +6,8 @@ void resumeTrip(void) {
     press(START);
     press(UP);
     press(A);
+    if (g.page != TITLE)
+        fprintf(stderr, "Not at the title: page %d row %d card %d save %d area %d\n", g.page, g.row, g.card, g.save, g.p.area);
     assert(g.page == TITLE);
     press(A);
     assert(g.page == PLAY && g.p.area == expected.area && valid(&g.p));

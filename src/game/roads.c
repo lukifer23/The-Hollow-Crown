@@ -86,8 +86,17 @@ const Task *roadTo(int from, int to) {
     // The March is reached through the wardens' hall, not under an arch.
     static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
     static const Task out = {0, MARCH_OUT, "Back to Owlhold"};
+    static const Task gate = {0, BRIAR_GATE, "The red sign in Blackroot"};
+    static const Task leave = {0, BRIAR_OUT, "Back to Blackroot"};
+    if (from == BRIAR && to != BRIAR)
+        return &leave;
     if (from == MARCH && to != MARCH)
         return &out;
+    if (to == BRIAR && from != BRIAR) {
+        if (from == BLACKROOT)
+            return &gate;
+        to = BLACKROOT;
+    }
     if (to == MARCH && from != MARCH) {
         if (from == BELLBOUGH)
             return &fort;

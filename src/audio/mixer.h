@@ -27,6 +27,7 @@ enum {
     M_MARCH,
     M_CHOIR,
     M_CRYPT,
+    M_BRIAR,
     THEMES
 };
 

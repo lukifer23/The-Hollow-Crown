@@ -311,6 +311,62 @@ Once he stands down, he stays down. The others get up again after a rest. It's t
 
 </details>
 
+## Say Please to the Water
+
+**Frost is the first real magic you can learn from somebody.** Ask Joss in [Bellbough](#the-second-knock) how they cross without a boat, once you've met. Then breathe on the rain tub beside them. You need [the Spark staff's](#your-first-morning) mana, but no staff. It works with any weapon in your hand.
+
+**Hold L1 and tap A.** It costs 14 mana. The words under a foe's health remind you.
+
+| Joss's rain tub | Seven stones on the March |
+|---|---|
+| ![A rain tub with a skin of ice and a paper boat stuck in it](shots/briar/frozenTub.jpg) | ![White ice stones leading across dark water](shots/briar/sevenStones.jpg) |
+
+**On a walk.** Look for pale rings on the water, all in a row. Stand by the first one and press **A** to ask. The stones never melt, so you can always get home again.
+
+**In a fight.** Frost slows everything in front of you and hurts nobody. Then hit a slowed foe with something heavy. The Bell maul, a full Sunstring shot, Kestrel, Sunwheel, Sunfall or a counter after a perfect guard will **crack** its shield, its thorns or its bark.
+
+<details>
+<summary>Where the rings are</summary>
+
+One row starts behind the boat houses at the west end of [the March](#the-bell-in-the-water), past the moored boats. It leads to a quiet court with a tin box. The other is on the pond beside the lamp post at [Briar Edge](#briar-edge), on the safe side of the line. Watch out for the frog.
+
+</details>
+
+## Briar Edge
+
+**This one is dangerous, and you never have to go in.** Look for a red sign on a hedge arch in the north west of Blackroot. Your map marks it in red once you're near. No story asks for it. Read the sign once, then press **A** again to go through.
+
+| The sign means it | The lamp post is always safe |
+|---|---|
+| ![A hedge arch in the woods with a red warning sign](shots/briar/redSign.jpg) | ![Two lamps beside a gold line, with straw figures in the distance](shots/briar/lampPost.jpg) |
+
+**Nothing ever crosses the gold line.** Drink Brock's tea, read his log and make a plan. Your arrows and spells don't cross it either. If you fall, you wake up by the lamp with everything still in your bag.
+
+| Who | What they do | What to do |
+|---|---|---|
+| **Straw warden** | Bumbles about on its own. In a gang, they come at you from all sides. | Dodge or guard the rake. Keep them all in front of you. |
+| **Gloamcap** | Ducks underground and pops up somewhere else | **Jump** when it puffs. The puff runs along the ground. |
+| **Hedgeback** | Charges in a straight line, all thorns in front | Stand still until it runs, then step aside. It gets stuck. Hit it from behind. |
+
+| A straw warden with its rake up | A gloamcap about to puff |
+|---|---|
+| ![A straw figure in a pointed hat lifts a rake over an orange ring](shots/briar/rakeSwing.jpg) | ![A purple mushroom with a face inside a pale ring](shots/briar/slowPuff.jpg) |
+
+There's a squirrel's stump, a peddler's lost cart and an island in the pond. The map shows what you haven't found.
+
+<details>
+<summary>The big one at the back, and what he leaves you</summary>
+
+![A huge walking hedge raises both arms over an orange ring](shots/briar/bigArms.jpg)
+
+**Old Hedge** always does the same three things in the same order. First he **sweeps**. It's too heavy for a shield, so step back or roll. Then he **runs**. Stand with one of the big stones behind you and step away at the last moment. Then he **stamps**. Jump the ring. His bark is thick until he hits a stone. When he's half worn out, he shakes two gloamcaps out of his leaves.
+
+Once he sits down, he stays down, and roses grow on him. Press **A** there for the **Bramble step**. From then on, dodging a blow close up snags whoever swung.
+
+</details>
+
+**Work at the lamp post.** After your first visit, [the wardens' board](#leave-a-light-on) sometimes has starblooms to gather for the hedges, a can of oil to carry to the lamp and hats to count for Dot. All three can be finished from the safe side.
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.
@@ -1096,7 +1152,7 @@ On a keyboard, **F / R** change sections. **C** reads the other side. **Left Shi
 * **Curtsey birds** on the quays of the March.
 * **Hushfins** in the water by the cup house. They hide while the bell rings. Give them a moment.
 
-**Under the March.** Look at a **wick snail** on its column and a **pane fish** in the channels of [the choir](#the-keeper-under-the-water) the same way. The **River Warden** gets a page when you meet. Three more pages belong to [the Low Crypt](#the-low-crypt). Each opens when you see its owner and finishes when you win. You never need them for a story.
+**Under the March.** Look at a **wick snail** on its column and a **pane fish** in the channels of [the choir](#the-keeper-under-the-water) the same way. The **River Warden** gets a page when you meet. Three more pages belong to [the Low Crypt](#the-low-crypt). Each opens when you see its owner and finishes when you win. Four more belong to [Briar Edge](#briar-edge) and work the same way. You never need them for a story.
 
 **Take the trail.** On the first four pages, A tracks Ivi’s request until you earn Quiet Step. After that it sets a temporary direction for the animal. You can already use A for a hillside animal. Press A on that page again to end the trail. **X** copies the calls of the last four if you’ve drawn them. In Hearthvale, **Y** on those drawings points to Ivi for [Tor's window](#tors-window).
 
@@ -1363,6 +1419,11 @@ At Glass Ford the stone hound folds its ears back, lowers its chest and points i
 * Move the left stick sideways and tap B to dodge. Without a direction you'll hop back. Save about a quarter of the green bar for this. You can press B as your sword finishes its cut. Watch where you'll land so you have room to move.
 * Hold L1 to block. The rim sparkles during the few moments when a perfect guard can catch the blow. Listen for a bell. Tap X for a counter, even if you're holding a bow.
 * If the floor itself lights up in a ring, jump as the wave approaches. You have time to land before the next one.
+* When two or more foes are awake, look for **A   Switch** under the health bar. Tap **A** to choose the next one round. It stays chosen until it's beaten or you walk away.
+* Foes take turns. In Story difficulty only one ever winds up at a time.
+* A blow that empties the green bar **breaks your guard**. The shield drops for a moment. Press **B** and step away.
+* You can press **B** early during a quick cut. The roll waits for the cut to finish and always comes.
+* **Heavy!** means a shield won't help. Step back.
 
 ![The keeper about to swing](shots/brass.png)
 

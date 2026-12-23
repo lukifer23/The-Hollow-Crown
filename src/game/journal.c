@@ -50,6 +50,8 @@ const Task *questStep(const Game *g, int quest) {
     static const Task finished = {0, -1, "Quest complete"};
     if (outside(p->area) && completed(p, quest))
         return &finished;
+    if (p->area == BRIAR) // No story lives in there. The way out is always the answer.
+        return roadTo(BRIAR, FIELD);
     const Task *local = localTask(g, quest);
     if (local)
         return local;
@@ -125,7 +127,7 @@ const Task *goal(const Game *g) {
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
-                             g->p.area == CRYPT))
+                             g->p.area == CRYPT || g->p.area == BRIAR))
         return workTask(g, workSlot(g));
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
@@ -178,6 +180,9 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    if (p->area == BRIAR)
+        return "The gate back to Blackroot is behind the lamp post, at the south end. Nothing in "
+               "here ever crosses the gold line.";
     if (choirTask(p, quest))
         return choirHint(g, quest);
     if (quest == Q_TRACKS && trackTask(p, quest))

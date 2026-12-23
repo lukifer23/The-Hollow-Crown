@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -40,6 +40,7 @@ Tap **Left** or **Right** to unfold a different weapon. Try these on the road or
 | [Dive with Kestrel](docs/shots/kestrel.mp4) | Jump with **Y** and tap **X** near the top with Sunsteel drawn. Later, glide from a high place and fold the wings into a diving cut. |
 | [Ring a brass bird](docs/shots/sunstring.mp4) | Hold **L1**, pull back **R2** until the string sings, then release **R2**. Look for the first sun mosaic west of town and aim back toward the village. |
 | [Play Starweave](docs/shots/starweave.mp4) | At Magic rank 2, equip the Spark staff. Hold **L1** until numbers appear over nearby targets. Tap **X** to send a spark skipping from one to the next. |
+| [Breathe out Frost](docs/TRAVELERS_GUIDE.md#say-please-to-the-water) | Learn it from Joss in Bellbough. Hold **L1** and tap **A** to slow whatever is in front of you, then crack its shield with something heavy. |
 | [Try the Tin Parade](docs/shots/parade.mp4) | Earn four feathers on the High Watch, then try the drum east of the stairs. A hit here costs a ribbon. Watch for the Grand Rook’s charge. |
 
 | Catch a strike | Make your own combination |
@@ -94,6 +95,24 @@ Ivi is out of starblooms. A goose called the Professor has been staring at a mil
 | ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
 
 Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 40 stories, so nothing is lost by leaving them on the board.
+
+### A Fair Fight
+
+**0.79 · [Say please to the water](docs/TRAVELERS_GUIDE.md#say-please-to-the-water)**
+
+How does Joss cross the river without a boat? They ask it to hold still. Learn **Frost** at a rain tub in Bellbough, then walk over seven white stones to a court nobody has visited in years.
+
+| Ask nicely | The stones never melt |
+|---|---|
+| ![A rain tub with a skin of ice and a paper boat stuck in it](docs/shots/briar/frozenTub.jpg) | ![A traveler on ice stones between two boat houses](docs/shots/briar/onTheIce.jpg) |
+
+**[Briar Edge](docs/TRAVELERS_GUIDE.md#briar-edge) is dangerous and entirely optional.** The hedges have woken up cross. Brock keeps a lamp and a kettle by the gate, and nothing crosses the gold line. Past it are straw wardens who are clever in a gang, mushrooms that won't stay put, a hedgeback that can't steer and one very large hedge in a very bad mood.
+
+| Clever in a gang | Old Hedge |
+|---|---|
+| ![A straw figure in a pointed hat lifts a rake over an orange ring](docs/shots/briar/rakeSwing.jpg) | ![A huge walking hedge raises both arms over an orange ring](docs/shots/briar/bigArms.jpg) |
+
+Every fight in Avarra is fairer too. Foes take turns, a tap of **A** picks which one you face, a dodge pressed early always comes, and a broken guard says so out loud.
 
 ### The Keeper Under the Water
 
@@ -659,7 +678,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.78, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-078) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
+**On the three configured Tekkos (0.79, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-079) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -702,7 +721,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.78 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.79 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -728,6 +747,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.79](docs/VALIDATION.md#physical-079), a 40-second [fight with everything in Briar Edge](benchmarks/tekko/0.79-briar-480.csv.gz) averaged **55.10 FPS**. The slowest frame took 29 ms. Peak process memory was 43.7 MiB. On the same older route, 0.78 and 0.79 both averaged 51 FPS.
 
 On the [original Tekko with 0.78](docs/VALIDATION.md#physical-078), a 40-second [run through the choir and the whole Low Crypt](benchmarks/tekko/0.78-crypt-480.csv.gz) averaged **55.13 FPS** in play, Undertow included. No frame took 25 ms. Peak process memory was 43.6 MiB. On the same older route, 0.77 and 0.78 both averaged 51 FPS.
 

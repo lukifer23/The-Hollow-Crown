@@ -52,6 +52,8 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.hold |= OWL_BADGE;
     g.p.tracks = TRACK_BITS;
     g.p.crypt = CRYPT_BITS;
+    g.p.frost = FROST_BITS;
+    g.p.briar = BRIAR_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
         g.p.march |= ENTERED_MARCH | ROW_SET;

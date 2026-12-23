@@ -48,13 +48,13 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
                      .86f + .348f * (a.left.z - .104f)};
         // Keep the crown in frame as the elbow pulls back. Let the
         // crystal swing across the shoulder on the way out again.
-        if (p->attacking && (p->form == STARWEAVE || p->form == KINDLE)) {
+        if (p->attacking && (p->form == STARWEAVE || p->form == KINDLE || p->form == FROST_FAN)) {
             float t = p->age, peak = p->form == STARWEAVE ? 11 : 7;
             float lift = clamp((t - 1) / (peak - 1), 0, 1) * clamp((peak + 5 - t) / 5, 0, 1);
             a.bend += .418f * lift;
             a.roll += .173f * lift;
             a.right.x -= .094f * lift;
-            if (p->form == KINDLE) {
+            if (p->form != STARWEAVE) {
                 float release = clamp((t - 9) / 4, 0, 1) * clamp((23 - t) / 6, 0, 1);
                 a.right.x += .143f * release;
                 a.yaw += .053f * release;
@@ -318,6 +318,7 @@ void firstArms(const Game *g) {
             pigment(&sleeves, EMBER,
                     p.form == STARWEAVE ? 0xd689ff
                     : p.form == MEND    ? 0x85ffb5
+                    : p.form == FROST_FAN   ? 0xbdf3ff
                                         : moon);
             castHand(&sleeves, &p);
         }

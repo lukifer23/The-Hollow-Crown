@@ -61,8 +61,11 @@ void strike(Game *g, int n, int id, int amount) {
     f->reflected = false;
     if (n == ROOK && !e->stun && !e->wait)
         amount = (amount + 1) / 2;
+    amount = shatter(g, n, id, amount);
     if (cryptFoe(n))
         amount = cryptBlow(g, n, id, amount);
+    if (briarFoe(n) && !(amount = briarBlow(g, n, amount)))
+        return;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -112,6 +115,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (cryptFoe(n)) {
         cryptWon(g, n);
+        return;
+    }
+    if (briarFoe(n)) {
+        briarWon(g, n);
         return;
     }
     if (n >= ASH_WOLVES) {
@@ -166,6 +173,15 @@ void hurt(Game *g, int n, bool wave) {
             impact(g, g->p.x, g->p.z, 1.12f, 0x84e4fb, 1);
             g->sound = WOOD_HIGH;
         }
+        Enemy *near = g->enemy + n;
+        if (g->dodge && (g->p.briar & BRAMBLE_STEP) && n != CAPTAIN && (n < BOLT || n > VESPER) &&
+            dist(near->x - g->p.x, near->z - g->p.z) < 4.2f) {
+            near->stun = near->stun > 46 ? near->stun : 46;
+            near->wind = near->drive = 0;
+            near->state = RECOVER;
+            impact(g, near->x, near->z, .4f, 0x9bbf5a, 3);
+            note(g, "Snagged!   /   Bramble step");
+        }
         if (n != CAPTAIN)
             train(g, DEFENSE, 5);
         else if (!g->bout.running)
@@ -206,13 +222,21 @@ void hurt(Game *g, int n, bool wave) {
     }
     if (g->shield) {
         loss /= 4;
-        g->energy = fmaxf(0, g->energy - guardCost(&g->p));
+        g->energy = fmaxf(0, g->energy - guardCost(&g->p) * (heavyBlow(g, n) ? 3 : 1));
         g->sound = STEEL;
         if (n != CAPTAIN)
             train(g, DEFENSE, 4);
         else if (!g->bout.running)
             onLesson(g, GUARD_MARK);
         impact(g, g->p.x, g->p.z, 1.03, 0xffbd6b, 1);
+        // An empty bar used to drop the shield without a word.
+        if (n != CAPTAIN && g->energy < guardCost(&g->p)) {
+            g->fight.broken = g->opt.mode ? GUARD_BROKEN : GUARD_BROKEN / 2;
+            g->shield = 0;
+            g->sound = WOOD_LOW;
+            impact(g, g->p.x, g->p.z, 1.2f, 0xff8a5c, 3);
+            note(g, "Guard broken!   B   Step away");
+        }
     } else {
         float dx = g->p.x - e->x, dz = g->p.z - e->z;
         float k = .105f / fmaxf(.001f, dist(dx, dz));
@@ -302,10 +326,10 @@ static void projectileStep(Game *g, Missile *b, float length) {
         return;
     }
     for (int j = 0; j < ENCOUNTERS; j++) {
-        if ((b->passed & (1u << j)) || !hostile(g, j))
+        if ((b->passed & foe(j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
-        if (b->rise > (encounters[j].kind == WARDEN || encounters[j].kind == DROWNED_CAPTAIN || j == ROOK || j == VESPER ? 1.69f : .754f))
+        if (b->rise > (encounters[j].kind == WARDEN || encounters[j].kind == DROWNED_CAPTAIN || encounters[j].kind == OLD_HEDGE || j == ROOK || j == VESPER ? 1.69f : .754f))
             continue;
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
@@ -329,7 +353,7 @@ static void projectileStep(Game *g, Missile *b, float length) {
                 note(g, "Try an arrow outside the gold ring");
         }
         if (b->pierce && !b->passed) {
-            b->passed |= 1u << j;
+            b->passed |= foe(j);
             continue;
         }
         b->left = 0;
@@ -366,10 +390,51 @@ static void wolfRun(Game *g, Enemy *e) {
     e->walk = nextStride(e->walk, delta, legScale(HOUND_STEP), 1);
     e->yaw += clamp(remainderf(atan2f(x, z) - e->yaw, 2 * PI), -.24f, .24f);
 }
+// Awake, in the open and close enough to matter.
+static bool facing(const Game *g, int n, float range) {
+    const Enemy *e = g->enemy + n;
+    return hostile(g, n) && n != VESPER && dist(e->x - g->p.x, e->z - g->p.z) < range &&
+           (e->memory > 0 || e->wind || e->wait || e->stun) &&
+           clear(g->p.area, g->p.x, g->p.z, e->x, e->z);
+}
+int foesNear(const Game *g, float range) {
+    int n = 0;
+    for (int i = 0; i < ENCOUNTERS; i++)
+        n += facing(g, i, range);
+    return n;
+}
+// Step to the next foe clockwise from the present one.
+bool switchFoe(Game *g) {
+    Fight *f = &g->fight;
+    if (g->parade.active || foesNear(g, SIGHT_FOE) < 2)
+        return false;
+    const Save *p = &g->p;
+    float from = p->yaw, best = 9;
+    if (hostile(g, f->focus))
+        from = atan2f(g->enemy[f->focus].x - p->x, g->enemy[f->focus].z - p->z);
+    int next = -1;
+    for (int i = 0; i < ENCOUNTERS; i++) {
+        if (i == f->focus || !facing(g, i, SIGHT_FOE))
+            continue;
+        float turn = remainderf(atan2f(g->enemy[i].x - p->x, g->enemy[i].z - p->z) - from, 2 * PI);
+        if (turn <= 0)
+            turn += 2 * PI;
+        if (turn < best) {
+            best = turn;
+            next = i;
+        }
+    }
+    if (next < 0)
+        return false;
+    f->focus = next;
+    f->chosen = next + 1;
+    g->sound = UI;
+    return true;
+}
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
     if (!outside(p->area) && p->area != VAULT && p->area != TRAINING && p->area != MERIDIAN &&
-        p->area != CRYPT)
+        p->area != CRYPT && p->area != BRIAR)
         return true;
     Fight *f = &g->fight;
     if (f->ring)
@@ -391,7 +456,9 @@ bool combat(Game *g, Cmd c) {
         --f->conflict;
     if (f->parry)
         --f->parry;
-    g->shield = (c.held & L) && g->energy >= guardCost(p) && !g->attack && !g->dodge;
+    if (f->broken)
+        --f->broken;
+    g->shield = (c.held & L) && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
     if (g->shield && (c.hit & L))
         f->parry = (g->opt.mode == 0 ? 18 : 10) + (p->outfit == FEATHER_MAIL ? 5 : 0);
     if (!g->shield)
@@ -431,6 +498,13 @@ bool combat(Game *g, Cmd c) {
             f->focus = i;
         }
     }
+    // A foe chosen with A stays chosen until it's beaten or out of sight.
+    int chosen = f->chosen - 1;
+    if (hostile(g, chosen) && (p->area != FIELD || g->y < 5) &&
+        dist(g->enemy[chosen].x - p->x, g->enemy[chosen].z - p->z) < SIGHT_FOE)
+        f->focus = chosen;
+    else
+        f->chosen = 0;
     if (g->parade.active) {
         paradeStep(g);
         return g->page == PLAY;
@@ -447,9 +521,9 @@ bool combat(Game *g, Cmd c) {
         note(g, "Safe behind the line. Try a shadow.");
         return false;
     }
-    if (p->area == CRYPT) {
+    if (p->area == CRYPT || p->area == BRIAR) {
         // Back by the lamp, with everything still in the bag.
-        enter(g, CRYPT, 0, -18.4f);
+        enter(g, p->area, 0, -18.4f);
         populate(g);
         g->mana = g->energy = 100;
         updateCamera(g, true);

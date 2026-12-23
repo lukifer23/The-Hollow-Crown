@@ -83,6 +83,14 @@ int research(const Save *p, int i) {
         return known(p->crypt & SAW_WISP, p->crypt & BEAT_WISP);
     case LEAF_UNDERTOW:
         return known(p->crypt & SAW_UNDERTOW, p->crypt & BEAT_UNDERTOW);
+    case LEAF_HEDGEBACK:
+        return known(p->briar & SAW_HEDGEBACK, p->briar & BEAT_HEDGEBACK);
+    case LEAF_GLOAMCAP:
+        return known(p->briar & SAW_GLOAMCAP, p->briar & BEAT_GLOAMCAP);
+    case LEAF_STRAW:
+        return known(p->briar & SAW_STRAW, p->briar & BEAT_STRAW);
+    case LEAF_OLD_HEDGE:
+        return known(p->briar & SAW_OLD_HEDGE, p->briar & BEAT_OLD_HEDGE);
     case LEAF_REED:
         return known(adopted(p, HARE), adopted(p, HARE) && p->rabbitBond >= 2);
     case LEAF_CINDER:

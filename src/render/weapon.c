@@ -202,6 +202,7 @@ static void staff(Rig *r, const Pose *p, bool forged) {
         float size = (.022f + energy * .061f) * (1 - p->fold);
         taper(v.x, v.y - size, v.z, .001f, size, size, 4,
               p->attacking && p->form == MEND        ? 0x76ff90
+              : p->attacking && p->form == FROST_FAN     ? 0xbdf3ff
               : p->attacking && p->form == STARWEAVE ? 0xfe6fb8
                                                      : 0x43fff2);
         taper(v.x, v.y, v.z, size, 0, size, 4, 0xfffeed);

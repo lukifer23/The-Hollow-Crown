@@ -118,6 +118,8 @@ bool boatsStop(const Save *p, float x, float z, float r) {
         // The raft covers the middle. Columns and open water stay on both sides.
         return channel >= 0 && (fabsf(x) > 1.85f || !(p->choir & (FIRST_LOCK << channel)));
     }
+    if (openWater(p, x, z, r))
+        return true;
     int gap = p->area == MARCH ? gapAt(x, z, r) : -1;
     return gap >= 0 && !(p->march & (ROW_SET << gap));
 }

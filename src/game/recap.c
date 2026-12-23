@@ -31,6 +31,8 @@ enum Plate {
     OTTER_PLATE,
     KEEPER_PLATE,
     SLEEPER_PLATE,
+    FROST_PLATE,
+    BRIAR_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -89,6 +91,10 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << KEEPER_PLATE;
     if (p->choir & HEARD_BREATHER)
         pages |= 1u << SLEEPER_PLATE;
+    if (p->frost & FROST_KNOWN)
+        pages |= 1u << FROST_PLATE;
+    if (p->briar & ENTERED_BRIAR)
+        pages |= 1u << BRIAR_PLATE;
     return pages;
 }
 
@@ -680,12 +686,39 @@ static StoryCard deepSleeper(const Save *p) {
     return card;
 }
 
+static StoryCard holdStill(const Save *p) {
+    unsigned k = p->frost;
+    StoryCard card = {FROST_PLATE, Q_KNOCK, "Say please to the water",
+                      "Joss put your hand on a tub of rain and told you to breathe out. The water "
+                      "held still. A paper boat stopped in the middle, looking pleased.",
+                      "What else might hold still, if you asked it nicely?"};
+    if (k & (MARCH_ICE | POND_ICE)) {
+        card.memory = "You ask the water to hold still, and white stones come up one behind the "
+                      "other. Ferrymen left things on the far side for whoever learned next.";
+        card.question = "Who will you leave something for?";
+    }
+    return card;
+}
+static StoryCard crossHedges(const Save *p) {
+    unsigned k = p->briar;
+    StoryCard card = {BRIAR_PLATE, Q_LIGHT, "The hedges that woke up cross",
+                      "Past the red sign in Blackroot a garden has got up and started walking. "
+                      "Brock lights a lamp there. Everything behind the gold line is safe.",
+                      "What would make a hedge so angry?"};
+    if (k & BEAT_OLD_HEDGE) {
+        card.memory = "Old Hedge sat down at last and came out in roses. He wasn't wicked, only "
+                      "worn out. One of his thorns had been cut into a little crown.";
+        card.question = "Who has been telling the hedges what to do?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
-        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper};
+        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

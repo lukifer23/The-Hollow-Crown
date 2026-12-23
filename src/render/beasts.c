@@ -332,6 +332,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         coach(e, pos, t);
         return;
     }
+    if (kind >= HEDGEBACK && kind <= OLD_HEDGE) {
+        briarBody(e, kind, pos, t);
+        return;
+    }
     if (kind == SENTINEL || kind == DROWNED_CAPTAIN || kind == WISP) {
         cryptBody(e, kind, pos, t);
         return;

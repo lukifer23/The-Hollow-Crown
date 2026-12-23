@@ -1,7 +1,8 @@
 #pragma once
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
-enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN, SPECIES };
+enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN,
+       HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -18,10 +19,20 @@ enum {
     CRYPT_FOES = ASH_WOLVES + 12, // Three sentinels and three wisps, awake whenever
     UNDERTOW = CRYPT_FOES + 6,    // somebody comes down. Their captain only once.
     UNDERTOW_WISPS,               // Two more, when he rings for them
-    ENCOUNTERS = UNDERTOW_WISPS + 2
+    CRYPT_END = UNDERTOW_WISPS + 2,
+    BRIAR_FOES = CRYPT_END, // Two hedgebacks, three gloamcaps and four straw wardens
+    OLD_HEDGE_FOE = BRIAR_FOES + 9,
+    HEDGE_CAPS, // Two more that he shakes out
+    BRIAR_END = HEDGE_CAPS + 2,
+    ENCOUNTERS = BRIAR_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;
+}
+// One bit for each foe already touched by a swing or an arrow.
+typedef unsigned long long Foes;
+static inline Foes foe(int n) {
+    return 1ull << n;
 }
 enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };
 typedef struct {
@@ -74,6 +85,8 @@ typedef struct {
     int toy, move, drive, windLength;
     // The victory and rewards are immediate. Only the image remains.
     int fading;
+    int under; // Below the ground, where nothing can reach it.
+    int chill; // Frost. Half speed until it wears off or something heavy lands.
     Point recoil;
 } Enemy;
 typedef struct {
@@ -81,7 +94,7 @@ typedef struct {
     float x, z, dx, dz, left, launch, rise;
     bool outsideRing, amber, reflected;
     Point origin;
-    unsigned passed;
+    Foes passed;
     bool charged, pierce;
     bool freeFlight;
     float gradient;
@@ -107,6 +120,7 @@ enum {
     SUNWHEEL,
     STARWEAVE,
     KESTREL,
+    FROST_FAN,
     FORMS
 };
 enum {
@@ -151,7 +165,7 @@ typedef struct {
     StarPath stars;
     Dive dive;
     int queued, buffer, counter, slip;
-    unsigned struck;
+    Foes struck;
 } Sequence;
 // A grip can fold into the traveler's bracer and open into another
 // tool. This transient animation clock never delays a combat command.
@@ -170,6 +184,12 @@ typedef struct {
     bool lowerTrigger, newBow;
     bool farShot, reflected;
     int impactTime, amount, lastTarget, lastForm, hurtTime;
+    int chosen; // The foe picked with A, plus one. Zero follows the nearest.
+    bool askFrost; // L1 and A, already checked against the lesson.
+    int broken; // Ticks until the shield arm recovers from a broken guard.
 } Fight;
+enum { FROST_COST = 14, FROST_CONTACT = 13, CHILL = 210, SHATTER = 60 };
+#define FROST_REACH 8.5f
+enum { GUARD_BROKEN = 42, SIGHT_FOE = 15, TURN_GAP = 16 };
 bool walkableLine(int area, Point from, Point to, float radius);
 bool nextStep(int area, Point from, Point to, float radius, Point *out);

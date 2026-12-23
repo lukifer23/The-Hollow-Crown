@@ -535,7 +535,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
-                      current[:92]+pack('<II',0xd0001,31), # next job after the river's five
+                      current[:92]+pack('<II',0xd0001,34), # next job after the lamp post's three
                       current[:92]+pack('<II',0x6001c,255), # next piece after the choir glass
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
@@ -548,6 +548,10 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x120002,1),
                       current[:92]+pack('<II',0x130001,1<<14), # a later room of the crypt
                       current[:92]+pack('<II',0x130002,1),
+                      current[:92]+pack('<II',0x140001,1<<6), # a later lesson in Frost
+                      current[:92]+pack('<II',0x140002,1),
+                      current[:92]+pack('<II',0x150001,1<<14), # somewhere further into the wood
+                      current[:92]+pack('<II',0x150002,1),
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),
                       current[:92]+pack('<II',0x110014,1),
@@ -1134,3 +1138,25 @@ with TemporaryDirectory() as directory:
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
     print(f"PASS 0.77 to the first water door, {len(seed)} to {len(data)} bytes")
+
+# A finished 0.78 journey has a lesson at the tub. Both new records are absent
+# until then, and only the one that was earned appears afterwards.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-078.hex").read_text())
+    assert len(seed)==1368 and signed(seed[:-4])==seed
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"frost_opens")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    assert not {k for k in old if 0x13ffff < k}
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0x140001]==1 and 0x150001 not in fields
+        assert not {k for k in old if k not in fields}
+        moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
+        assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
+        assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
+    print(f"PASS 0.78 to a lesson in Frost, {len(seed)} to {len(data)} bytes")

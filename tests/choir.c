@@ -313,10 +313,10 @@ void keeperWalk(bool home, bool returning) {
     press(Y);
     press(LEFT);
     assert(g.page == RECAP && storyCard(&g.p, g.row).quest == Q_KEEPER &&
-           storyCard(&g.p, g.row).plate == STORY_PRINTS - 1);
+           storyCard(&g.p, g.row).plate == 26);
     mark("sleeperCut");
     press(LEFT);
-    assert(storyCard(&g.p, g.row).plate == STORY_PRINTS - 2);
+    assert(storyCard(&g.p, g.row).plate == 25);
     mark("keeperCut");
     press(B);
     if (g.page != PLAY)

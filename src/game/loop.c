@@ -581,6 +581,7 @@ static void playTick(Game *g, Cmd c) {
     }
     marchTick(g);
     cryptTick(g);
+    briarTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)
@@ -815,7 +816,10 @@ static void playTick(Game *g, Cmd c) {
     if (!(g->tick & 7) && (p->area == FIELD || p->area == VAULT))
         observePatrol(g);
     int previousArea = p->area;
-    if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {
+    bool cast = (c.hit & A) && (g->target == FROST_TUB || foesNear(g, 6)) && askFrost(g, c);
+    if (cast)
+        g->target = -1;
+    else if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {
         lowerBow(g);
         // A visit is still intentional during the greeting. Let leadQuest
         // see it before clearing it, or a first meeting can steal the book.
@@ -826,7 +830,8 @@ static void playTick(Game *g, Cmd c) {
         introduce(g,site);
         if (g->pin == visit)
             g->pin = 0;
-    } else if ((c.hit & A) && !g->wild.progress && !descending) {
+    } else if ((c.hit & A) && !g->wild.progress && !descending &&
+               !(foesNear(g, SIGHT_FOE) && askFrost(g, c)) && !switchFoe(g)) {
         int place=nearbyPlace(g);
         if(place>=0) readPlace(g,place);
         else if (g->y<.3f && !g->gait.gliding && canTradeOutside(&g->p)) {
@@ -846,7 +851,8 @@ static void playTick(Game *g, Cmd c) {
                 g->row = 0;
                 g->notice = 0;
                 g->sound = UI;
-            }
+            } else
+                askFrost(g, c);
         }
     }
     if (p->area != previousArea)

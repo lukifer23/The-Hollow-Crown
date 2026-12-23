@@ -199,6 +199,16 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {CRYPT, EAST_CHEST, 14.5f, -7.6f, .36f, .55f, .7f},
                                    {CRYPT, TIDE_BOOK, -9.9f, 20.6f, .7f, .5f, .95f},
                                    {CRYPT, CLASP_STAND, 0, 20.5f, .34f, 0, 2.4f},
+                                   {MARCH, COURT_CHEST, -43.4f, .5f, .8f, .3f, .9f},
+                                   {BRIAR, POST_BOOK, -5.2f, -21, .5f, .4f, 1.1f},
+                                   {BRIAR, POST_KETTLE, -9.4f, -17.8f, .6f, 0, 1.1f},
+                                   {BRIAR, -1, -7, -14.6f, 1, .36f, .5f},
+                                   {BRIAR, ISLET_CHEST, 14.2f, -18, .32f, 0, .8f},
+                                   {BRIAR, HOLLOW_STUMP, -16.4f, 4.6f, .9f, 0, 1.2f},
+                                   {BRIAR, LOST_CART, 16.2f, 4.4f, .9f, 1.3f, 1.6f},
+                                   {BRIAR, HEDGE_BED, 0, 22.6f, 1.5f, .6f, 1.6f},
+                                   {BELLBOUGH, FROST_TUB, -11.6f, -9.4f, .62f, 0, .8f},
+                                   {BLACKROOT, BRIAR_GATE, -28.6f, 36.4f, .5f, 1.85f, 3.4f},
                                    {HOURWELL, -1, 0, .5f, 2.2f, 2.2f, 1.1f},
                                    {NIGHT_ROOM, NIGHT_PRESS, 0, 6.5f, 1.32f, .88f, 2.44f},
                                    {NIGHT_ROOM, LOST_PLANS, -6, -4, 1.35f, .67f, 1.27f},
@@ -319,6 +329,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         // Open water beside the rafts. Whether a raft has come is in the save.
         if (area == CHOIR && height < .1f && fabsf(x) > 1.85f && choirGap(z, r) >= 0)
+            return true;
+        if (area == BRIAR && briarSolid(x, z, r, height))
             return true;
         if (area == CRYPT && height < 4.4f && cryptSolid(x, z, r))
             return true;

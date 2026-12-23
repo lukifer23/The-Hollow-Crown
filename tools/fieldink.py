@@ -1823,6 +1823,135 @@ def undertow(n, key):
     return finish(p)
 
 
+@artist("LEAF_HEDGEBACK")
+def hedgeback(n, key):
+    p = setting(n, "grass")
+    for x in (78, 104, 146, 170):
+        line(WALNUT, 8, (x, 150), (x - 3, 186))
+        line(WALNUT, 3, (x - 3, 186), (x - 12, 188))
+    # Clipped into a neat barrel, once.
+    coat("#34604a", "62 128 C 54 82 92 60 132 62 C 180 62 204 92 200 126 C 198 158 160 168 126 166 C 92 166 68 158 62 128")
+    for i in range(11):
+        x, y = ray(134, 116, 58 + (i % 3) * 5, -pi * (0.04 + i * 0.088))
+        plume((134 + (x - 134) * 0.72, 116 + (y - 116) * 0.72), (x, y), 14, "#5a8a4e" if i % 2 else "#467652", INK)
+    wash("#5a8a4e", "92 84 Q 120 70 150 74 L 142 92 Q 116 90 98 100")
+    # All the thorns go in front.
+    for i in range(8):
+        x, y = ray(66, 126, 34, pi * (0.62 + i * 0.107))
+        coat(BUTTER, f"{70} {120 + i * 3 - 10} L {x} {y} L {72} {126 + i * 3 - 10}", INK, 1.2)
+    for s, (x, y) in enumerate(((78, 106), (98, 104))):
+        dot(x, y, 5.6, SUN)
+        dot(x - 1, y, 2.2, DARK)
+    line(DARK, 4, (68, 94), (84, 102))
+    line(DARK, 4, (108, 92), (92, 100))
+    trace(DARK, 2.2, "78 128 Q 90 120 104 128")
+    # The back of it is only leaves, and one flower.
+    trace(SAGE, 4, "200 118 Q 216 108 214 94")
+    for i in range(5):
+        x, y = ray(214, 90, 7, i * 2 * pi / 5)
+        dot(x, y, 5, ROSE, INK, 0.8)
+    dot(214, 90, 3.4, SUN)
+    return finish(p)
+
+
+@artist("LEAF_GLOAMCAP")
+def gloamcap(n, key):
+    p = setting(n, "night")
+    # Where it was a moment ago.
+    trace(LILAC, 2, "42 180 Q 58 170 74 180")
+    trace(LILAC, 2, "48 186 Q 58 180 68 186")
+    coat(BUTTER, "106 178 Q 114 146 110 124 L 148 124 Q 146 148 154 178 Q 130 188 106 178")
+    wash(PAPER, "112 176 Q 120 146 116 126 L 126 126 Q 128 152 124 178")
+    coat("#cbb6e4", "72 122 Q 130 146 188 122 Q 176 108 130 106 Q 84 108 72 122")
+    coat("#7a5aa8", "64 122 C 58 78 96 38 132 38 C 170 38 202 80 196 122 Q 130 104 64 122")
+    wash("#9a7cc8", "80 106 C 80 74 104 50 126 48 C 104 64 96 84 98 104")
+    for x, y, r in ((92, 88, 7), (122, 62, 8), (150, 88, 9), (176, 98, 6), (164, 62, 5), (116, 96, 5)):
+        dot(x, y, r, "#e8d4ff", INK, 1)
+    for x in (120, 142):
+        dot(x, 144, 3.6, DARK)
+    line(DARK, 3, (112, 134), (124, 139))
+    line(DARK, 3, (150, 134), (138, 139))
+    trace(DARK, 2.2, "122 160 Q 131 153 140 160")
+    for x, y, r in ((52, 96, 4), (38, 116, 3), (214, 92, 4), (208, 146, 5), (54, 142, 5), (222, 120, 3)):
+        dot(x, y, r, LILAC, PAPER, 0.8)
+    return finish(p)
+
+
+@artist("LEAF_STRAW")
+def straw_warden(n, key):
+    p = setting(n, "grass")
+    # Two friends on the way round the back.
+    for x, y in ((52, 128), (202, 124)):
+        coat("#7f9488", f"{x-13} {y+44} L {x-9} {y} L {x+9} {y} L {x+13} {y+44}", INK, 1.2)
+        dot(x, y - 9, 9, TAN, INK, 1.2)
+        coat(BRICK, f"{x-17} {y-14} L {x+17} {y-14} L {x+7} {y-20} L {x+3} {y-34} L {x-7} {y-20}", INK, 1.2)
+    for x in (112, 138):
+        line(WALNUT, 6, (x, 164), (x, 196))
+        for d in (-7, 0, 7):
+            line(GOLD, 2, (x, 186), (x + d, 200))
+    for i in range(9):
+        line(GOLD, 3, (100 + i * 6, 160), (92 + i * 8, 178))
+    coat("#3f6b62", "96 166 L 104 98 Q 125 88 146 98 L 154 166 Q 125 174 96 166")
+    wash("#5b8a7e", "102 160 L 108 102 L 118 97 L 114 164")
+    line(SUN, 5, (99, 136), (151, 136))
+    coat("#3f6b62", "106 100 Q 80 104 64 98 L 62 108 Q 84 120 106 116")
+    for d in (-6, 0, 6):
+        line(GOLD, 3, (64, 103), (50, 103 + d))
+    coat("#3f6b62", "144 100 Q 168 96 180 82 L 188 92 Q 172 112 146 116")
+    line(BRASS, 5, (190, 150), (184, 30))
+    line(IRON, 5, (166, 34), (202, 28))
+    for i in range(5):
+        x = 167 + i * 8.5
+        line(IRON, 3, (x, 34 - i), (x - 1, 18 - i))
+    # A flour sack, with a smile somebody took trouble over.
+    coat("#e6cfa0", "102 92 C 92 62 106 48 125 48 C 144 48 158 62 148 92 Q 125 104 102 92")
+    # Two buttons that don't match.
+    for x, r, ink in ((114, 5.4, RED), (137, 6.2, BLUE)):
+        dot(x, 71, r, ink, INK, 1.2)
+        for d in (-1.6, 1.6):
+            dot(x + d, 71, 0.8, PAPER)
+    trace(DARK, 2, "110 84 Q 125 96 141 84")
+    for x in (103, 147):
+        dot(x, 82, 4, PINK if "PINK" in globals() else ROSE)
+    coat(WALNUT, "82 54 Q 125 38 168 54 Q 125 66 82 54")
+    coat(WALNUT, "102 50 Q 104 20 132 14 Q 146 22 148 50 Q 125 56 102 50")
+    trace(RED, 6, "103 46 Q 125 54 147 46")
+    return finish(p)
+
+
+@artist("LEAF_OLD_HEDGE")
+def old_hedge(n, key):
+    p = setting(n, "stone")
+    for x, d in ((78, -14), (100, -6), (146, 6), (168, 14)):
+        coat(WALNUT, f"{x-8} 164 L {x+8} 164 L {x+d+5} 198 L {x+d-7} 198", INK, 1.2)
+    for s in (-1, 1):
+        coat(WALNUT, f"{123+s*62} 96 Q {123+s*96} 104 {123+s*98} 150 L {123+s*84} 152 Q {123+s*82} 118 {123+s*58} 116")
+        for d in (-9, 0, 9):
+            line(WALNUT, 4, (123 + s * 91, 150), (123 + s * 91 + d, 168))
+    # As big as a barn.
+    coat("#24443a", "56 168 C 40 112 66 46 123 40 C 180 46 206 112 190 168 Q 123 184 56 168")
+    coat("#34604a", "66 158 C 54 108 76 56 123 50 C 170 56 192 108 180 158 Q 123 172 66 158", None)
+    for i in range(16):
+        x, y = ray(123, 116, 66 + (i % 3) * 4, -pi * (-0.08 + i * 0.077))
+        plume((123 + (x - 123) * 0.78, 116 + (y - 116) * 0.78), (x, y), 13, "#5a8a4e" if i % 2 else "#467652", INK)
+    for x, y, u, v in ((66, 92, 48, 80), (182, 90, 200, 78), (74, 132, 54, 134), (174, 134, 196, 138)):
+        coat(BUTTER, f"{x} {y-4} L {u} {v} L {x} {y+4}", INK, 1)
+    # A nest, and in it a bird who has seen it all before.
+    coat(BRASS, "98 40 Q 123 56 148 40 Q 144 28 123 28 Q 102 28 98 40")
+    coat(BLUE, "112 32 Q 112 14 125 14 Q 138 16 136 32")
+    dot(121, 21, 1.8, WHITE)
+    coat(SUN, "112 21 L 103 24 L 113 26", INK, 1)
+    for s in (-1, 1):
+        dot(123 + s * 21, 92, 9, SUN, INK)
+        dot(123 + s * 20, 93, 3.6, DARK)
+        line("#1f2f2a", 7, (123 + s * 7, 82), (123 + s * 38, 74))
+        for i in range(3):
+            plume((123, 110), (123 + s * (24 + i * 9), 122 + i * 6), 7, "#a9c08a", INK)
+    # The one odd thorn.
+    coat(SUN, "150 146 L 148 130 L 154 138 L 158 127 L 162 138 L 168 130 L 166 146", INK, 1.3)
+    return finish(p)
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

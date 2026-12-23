@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -344,6 +344,26 @@ void underMap(Game *g) {
         line = p->crypt & BEAT_UNDERTOW
                    ? "Undertow has stood down. The others still walk their rounds."
                    : "The gold line is safe to stand behind. Everything past it will swing at you.";
+        break;
+    case BRIAR:
+        for (int i = 0; i < briarHedgeCount; i++) {
+            const CryptWall *w = briarHedges + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x34604a, 255);
+        }
+        for (int i = 0; i < briarStoneCount; i++)
+            rect(mx(briarStones[i].x) - 5, my(briarStones[i].z) - 5, 11, 11, 0x949eac, 255);
+        rect(mx(6.6f), my(-13.8f), mx(16.6f) - mx(6.6f), my(-22.2f) - my(-13.8f), 0x2c6f8a, 255);
+        rect(mx(11.4f), my(-16.4f), mx(15) - mx(11.4f), my(-19.6f) - my(-16.4f), 0x46684a, 255);
+        rect(mx(-1.8f), my(BRIAR_LINE - .8f) - 1, mx(1.8f) - mx(-1.8f), 3, GOLD, 255);
+        source(POST_KETTLE, I_TEA, CREAM);
+        source(POST_BOOK, I_BOOK, p->briar & READ_POST_BOOK ? TEAL : GOLD);
+        source(ISLET_CHEST, I_PACK, p->frost & ISLET_FIND ? TEAL : GOLD);
+        source(HOLLOW_STUMP, I_PACK, p->briar & STUMP_HOARD ? TEAL : GOLD);
+        source(LOST_CART, I_PACK, p->briar & CART_HOARD ? TEAL : GOLD);
+        line = p->briar & BEAT_OLD_HEDGE
+                   ? "Old Hedge has sat down. The others still grumble about at night."
+                   : "The lamp and everything south of the gold line is safe. Past it, take care.";
         break;
     case CHOIR:
         for (int i = 0; i < CHANNELS; i++) {
@@ -621,6 +641,7 @@ void underMap(Game *g) {
           : p->area == OWLHOLD                  ? "To the Common Tree"
           : p->area == CHOIR                    ? "Up to the March"
           : p->area == CRYPT                    ? "Up to the choir"
+          : p->area == BRIAR                    ? "Back to Blackroot"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

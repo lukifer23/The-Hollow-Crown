@@ -711,6 +711,46 @@ int main(int argc, char **argv) {
     }
     assert(completed(&work.p, Q_KEEPER) && work.p.crypt == CRYPT_BITS);
     puts("PASS a choir, a choice, a crypt and a ferry coat under six interrupted writes each");
+    // A lesson, two crossings, and every page of Briar Edge.
+    static const unsigned coldLine[] = {FROST_KNOWN, MARCH_ICE, COURT_FIND};
+    static const unsigned hedgeLine[] = {READ_RED_SIGN, ENTERED_BRIAR, READ_POST_BOOK, SAW_STRAW, BEAT_STRAW,
+                                         SAW_HEDGEBACK | BEAT_HEDGEBACK, SAW_GLOAMCAP, BEAT_GLOAMCAP,
+                                         STUMP_HOARD, CART_HOARD, SAW_OLD_HEDGE, BEAT_OLD_HEDGE, BRAMBLE_STEP};
+    static const unsigned lateLine[] = {POND_ICE, ISLET_FIND, FROST_CRACK};
+    work.p.knock |= MET_JOSS;
+    work.save = 3;
+    finishSave(&work);
+    for (int stage = 0; stage < COUNT(coldLine) + COUNT(hedgeLine) + COUNT(lateLine); stage++) {
+        assert(load(2, &disk) > 0);
+        Save before = disk;
+        int wood = stage - COUNT(coldLine), late = wood - COUNT(hedgeLine);
+        if (wood < 0)
+            work.p.frost |= coldLine[stage];
+        else if (late < 0) {
+            work.p.briar |= hedgeLine[wood];
+            if (hedgeLine[wood] == CART_HOARD) {
+                work.p.gold += 30;
+                work.p.cordial++;
+            }
+        } else
+            work.p.frost |= lateLine[late];
+        assert(valid(&work.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            work.save = 1;
+            finishSave(&work);
+            assert(work.page == PAUSE && work.card == expected[i] && !work.saved);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.frost == before.frost && disk.briar == before.briar &&
+                   disk.gold == before.gold && disk.cordial == before.cordial);
+        }
+        work.save = 3;
+        finishSave(&work);
+        assert(!work.card && load(2, &disk) > 0 && disk.frost == work.p.frost &&
+               disk.briar == work.p.briar && disk.gold == work.p.gold && disk.cordial == work.p.cordial);
+    }
+    assert(work.p.frost == FROST_BITS && work.p.briar == BRIAR_BITS);
+    puts("PASS Frost, two crossings and a hedge that sat down under six interrupted writes each");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

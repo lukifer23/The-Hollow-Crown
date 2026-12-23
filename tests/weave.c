@@ -74,7 +74,7 @@ static void paired(bool first) {
     if (g.fight.action.stars.count != 2) {
         Enemy *a = g.enemy + PEAL, *b = g.enemy + CHIME_KITE;
         RayEnd at = g.fight.action.stars.end[0];
-        fprintf(stderr, "x,z %.2f %.2f  %.2f %.2f  ray %.2f %.2f dist %.2f hit %x heading %.2f\n",
+        fprintf(stderr, "x,z %.2f %.2f  %.2f %.2f  ray %.2f %.2f dist %.2f hit %llx heading %.2f\n",
                 a->x, a->z, b->x, b->z, at.x, at.z, dist(a->x - b->x, a->z - b->z),
                 g.fight.action.struck, g.face);
     }

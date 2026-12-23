@@ -2218,3 +2218,41 @@ The crypt averaged **55.13 FPS** and the choir **55.11**. No play frame reached 
 The display check passed from staging and after installation for 30 slips, ten print questions, 40 plates, 30 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. The 0.77 game and a verified snapshot are kept under `.pre-078`. All earlier recovery pairs and the older `crown-test` folder were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for reading the water doors, a raised shield and the brass line, the difficulty of Undertow for a young player, and the two bells by ear.
+
+## 0.79 · A Fair Fight
+
+Every fight changed a little and two things are new. [Frost](TRAVELERS_GUIDE.md#say-please-to-the-water) is the first taught school of magic and [Briar Edge](TRAVELERS_GUIDE.md#briar-edge) the second signed danger zone. `briar` learns the spell, crosses both rows of ice and clears the wood for 241 XP and 159 coins.
+
+* The game suite printed 506 PASS lines on the plain build, 506 under ASan and UBSan, and 506 on ARMv7 under QEMU. The parts now run side by side. The picture suite printed 88. Asset, conversation, sound, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 79 replays cover 715,386 frames.
+* Of the 78 command traces also in 0.78, 69 are byte-identical. `crossing`, `keeper`, `kestrel`, `lowcrypt`, `odyssey`, `riverjobs`, `spar`, `wardens` and `wolfpack` were recorded again because their fights now take turns.
+* [A finished 0.78 traveler](../tests/fixtures/odyssey-078.hex) learned Frost and grew from 1,368 to 1,376 bytes, with every page, job and coin intact. Unknown records protect the bank. [Interrupted writes](../tests/failures.c) at the tub, on the ice and in the wood recovered the step before.
+* The story gives the same next step for every valid history of Briar Edge, including none. Nothing hostile crossed the gold line in three difficulties, and nothing thrown from the safe side reached past it.
+* Pictures and tests found faults before release. The spell reopened a sign instead of freezing the tub. The wood was too dark at night. Directions inside it pointed off the map. A foe could be hit, slowed or cracked from behind the safe line. The spell filled the small stage in the move guide. All are fixed.
+* Visibility matched full geometry in 335 frames over 28 routes.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`briar`](../benchmarks/desktop/0.79-briar-480.csv.gz) had a 0.262 ms median and 0.236 ms inside the wood. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.78 median ms | 0.79 median ms | 0.78 p99 | 0.79 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.276 | 0.279 | 0.636 | 0.604 |
+| Village | 0.338 | 0.338 | 0.575 | 0.570 |
+
+* The package is 22,299,095 bytes, SHA-256 `8100f308813908433945a10c9da018ef078b419992017eba07e6d7516551044c`, with 83 manifest entries. The ARM executable is `0ba13a45f0a101750b310d2756f9a5c666922168bb586066655b2cab6b043cc5`.
+
+### Physical 0.79
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and charging, 450,632 KiB available and 44.5 GiB free before transfer. Everything ran on disposable profiles, first from a staging folder and again from the installed package.
+
+A 2,192-frame recording starts from a saved traveler at the lamp post. It stands behind a shield among four straw wardens, a hedgeback and two gloamcaps, beats them, then fights Old Hedge and his helpers. This is the heaviest fight in the game so far. It ended both times with the expected 2,311 XP and 98 coins. The table shows the [installed run](../benchmarks/tekko/0.79-briar-480.csv.gz). The full `briar` journey was replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Fighting at Briar Edge | 2,143 | 18.14 | 18.29 | 19.09 | 29.39 | 55.10 |
+| Menus | 41 | 18.15 | 18.33 | 19.08 | 19.08 | 55.12 |
+| Transitions | 7 | 18.14 | 48.19 | 48.19 | 48.19 | 42.89 |
+
+The fight averaged **55.10 FPS** and no frame reached 50 ms. `notices`, unchanged since 0.77, averaged 51.09 from staging and 51.08 installed, against 51.07 in 0.78. The longest save was 15.2 ms. Peak RSS was 44,772 KiB.
+
+The display check passed from staging and after installation for 33 slips, ten print questions, 44 plates, 32 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 179 fields in 0.78 and 0.79, from either bank. The 0.78 game and a verified snapshot are kept under `.pre-079`. All earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for switching foes in a crowd, reading **Heavy!** and the gold line, the difficulty of Old Hedge for a young player and the sound of Frost.

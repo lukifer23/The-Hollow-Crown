@@ -53,4 +53,6 @@ compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt 
 compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())
 compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing smallProudBell").split())
 compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown").split())
+compare("briar", ("rainTub frozenTub sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
+                  "thornCharge slowPuff oldHedge bigArms sitsDown inRoses").split())
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())

@@ -85,13 +85,15 @@ void demonstration(const Game *g) {
     if (f == GREAT_TOLL)
         bellWave(TRAINING, (Point){1.566f * sinf(actor.p.yaw), 1.566f * cosf(actor.p.yaw)}, age,
                  true);
+    if (f == FROST_FAN)
+        frostFan(TRAINING, (V){0, .025f, 0}, actor.p.yaw, age);
     if (f == MEND && age >= forms[f].contact) {
         actor.p.x = actor.p.z = 0;
         actor.p.area = TRAINING;
         actor.fight.healing = (int)fmaxf(0, 38 + forms[f].contact - age);
         showMarks(&actor);
     }
-    if ((id == BOW || id == STAFF) && f != MEND && f != STARWEAVE && age >= forms[f].contact) {
+    if ((id == BOW || id == STAFF) && f != MEND && f != STARWEAVE && f != FROST_FAN && age >= forms[f].contact) {
         const Weapon *w = weapon(id);
         float flight = (age - forms[f].contact) * (id == BOW ? 32.f : 21.f) * DT;
         float range = w->release + flight;
@@ -127,6 +129,7 @@ void lessonPanel(const Game *g) {
         "Blades 2. Hold L1 and tap X with Sunsteel to turn.",
         "Magic 2. Staff in hand, hold L1 and tap X to link foes.",
         "Sunsteel. Jump and tap X at the top for extra power.",
+        "Joss's lesson. Hold L1 and tap A to slow a foe. Then hit hard.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;

@@ -183,6 +183,8 @@ enum {
     BELL_DROP,
     WHIRL,
     TRUE_NOTE,
+    FROST_SOUND,
+    SHATTER_SOUND,
     THREAD_ONE,
     THREAD_TWO,
     THREAD_THREE,
@@ -245,6 +247,7 @@ enum {
     MARCH = 33,
     CHOIR = 34,
     CRYPT = 35,
+    BRIAR = 36,
     AREAS
 };
 typedef struct {
@@ -564,6 +567,18 @@ enum {
     WEST_CHEST,
     EAST_CHEST,
     CLASP_STAND,
+    FROST_TUB, // Joss's rain tub, in Bellbough
+    ICE_STONES,
+    COURT_CHEST,
+    POND_STONES,
+    ISLET_CHEST,
+    BRIAR_GATE, // Nobody is ever sent here. A red sign says so.
+    BRIAR_OUT,
+    POST_BOOK,
+    POST_KETTLE,
+    HOLLOW_STUMP,
+    LOST_CART,
+    HEDGE_BED,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -666,6 +681,8 @@ int nearbyDistrict(const Save *p, float radius);
 #include "roadside.h"
 #include "choir.h"
 #include "crypt.h"
+#include "frostwork.h"
+#include "briar.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -698,7 +715,7 @@ typedef struct {
     float axes[6];
 } PadState;
 typedef struct {
-    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim;
+    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -961,6 +978,24 @@ bool validCrypt(const Save *p);
 bool cryptOpen(const Save *p, int site);
 const char *cryptVisit(Game *g, int site);
 bool inDanger(const Save *p);
+bool briarSolid(float x, float z, float r, float height);
+bool briarFoe(int n);
+bool behindLine(const Game *g, int n);
+bool lairFoe(int n);
+bool validBriar(const Save *p);
+bool briarOpen(const Save *p, int site);
+void wakeBriar(Game *g);
+bool heavyBlow(const Game *g, int n);
+int briarBlow(Game *g, int n, int amount);
+void briarWon(Game *g, int n);
+void briarCharge(Game *g, int n);
+bool gloamDuck(Game *g, int n);
+int strawFriends(const Game *g, int n);
+void strawStep(Game *g, int n);
+void hedgeMood(Game *g, int n, float d);
+void briarTick(Game *g);
+const char *briarVisit(Game *g, int site);
+float ringReach(int kind);
 bool cryptFoe(int n);
 void bookmark(Game *g, int leaf);
 void wakeCrypt(Game *g);
@@ -970,6 +1005,19 @@ void cryptWon(Game *g, int n);
 void cryptPhase(Game *g);
 void cryptTick(Game *g);
 int guardCost(const Save *p);
+int foesNear(const Game *g, float range);
+bool switchFoe(Game *g);
+bool askFrost(Game *g, Cmd c);
+void frostSpell(Game *g);
+bool knowsFrost(const Save *p);
+bool canChill(const Game *g, int n);
+int shatter(Game *g, int n, int weaponId, int amount);
+bool iceLane(int area, float x, float z, float r);
+bool openWater(const Save *p, float x, float z, float r);
+bool validFrost(const Save *p);
+bool frostOpen(const Save *p, int site);
+const char *frostVisit(Game *g, int site);
+bool waitsTurn(const Game *g, int n);
 void oarBout(Game *g, Cmd c);
 void bellChoice(Game *g, Cmd c);
 const Chapter *choirChapter(const Save *p);
@@ -1210,7 +1258,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 27 };
+enum { STORY_PRINTS = 29 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

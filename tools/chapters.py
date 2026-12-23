@@ -1,4 +1,4 @@
-"""Twenty-seven story prints and three drawings to find on the road. RGB, native size."""
+"""Twenty-nine story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -1178,6 +1178,72 @@ def deep_sleeper(a):
         a.disc(x,y,r,SEA,MINT,.9)
 
 
+def hold_still(a):
+    a.stars()
+    # One hand, flat, over a tub of rain.
+    for i in range(4):
+        a.line(MINT, 1.1, *[(84+(56-i*9)*cos(t*pi/12), 118+(15-i*2.4)*sin(t*pi/12)) for t in range(25)])
+    a.poly(INK, (20,116),(148,116),(137,184),(31,184))
+    a.poly(HONEY, (24,121),(144,121),(134,180),(34,180))
+    for x in (46,65,84,103,122):
+        a.line(INK, 1.4, (x,122),(84+(x-84)*.84,180))
+    a.line(INK, 6, (25,138),(143,138)); a.line(SEA, 3, (26,138),(142,138))
+    a.line(INK, 6, (31,164),(137,164)); a.line(SEA, 3, (32,164),(136,164))
+    a.draw.ellipse([v*S for v in (18,103,150,132)], INK)
+    a.draw.ellipse([v*S for v in (22,106,146,129)], MILK)
+    a.draw.ellipse([v*S for v in (28,108,140,127)], MINT)
+    # The water has gone hard, and grown a flower.
+    for i in range(6):
+        t=i*pi/3+pi/6; x,y=84+44*cos(t),117+8*sin(t)
+        a.line(MILK, 1.8, (84,117),(x,y))
+        for k in (-1,1):
+            a.line(MILK, 1.2, (84+28*cos(t),117+5*sin(t)),(84+36*cos(t+k*.35),117+7*sin(t+k*.35)))
+    # A paper boat, stuck fast and rather pleased.
+    a.poly(INK, (102,113),(138,113),(130,124),(109,124)); a.poly(MILK, (106,115),(134,115),(128,122),(111,122))
+    a.poly(INK, (118,113),(118,92),(133,113)); a.poly(POP, (120,111),(120,98),(129,111))
+    # The hand comes down from a yellow sleeve.
+    a.poly(INK, (0,24),(40,42),(64,68),(52,89),(24,72),(0,64))
+    a.poly(GILT, (0,29),(37,47),(58,69),(50,83),(26,67),(0,58))
+    a.poly(INK, (50,70),(64,64),(90,75),(105,86),(103,92),(84,92),(62,90),(50,85))
+    a.poly(HONEY, (53,73),(64,69),(87,79),(100,87),(84,88),(63,86),(53,82))
+    for x,y in ((74,79),(82,83)):
+        a.line(INK, 1.2, (x,y),(x+12,y+5))
+    for x,y,r in ((112,40,7),(134,62,5),(96,55,4),(143,28,4),(118,76,3)):
+        for i in range(6):
+            t=i*pi/3; a.line(MILK, 1.2, (x,y),(x+r*cos(t),y+r*sin(t)))
+
+
+def cross_hedge(a):
+    a.disc(126,38,20,GILT,MILK)
+    a.disc(134,33,18,INDIGO)
+    for x,h in ((8,120),(30,96),(150,104),(166,130)):
+        a.fir(x,150,h,INK)
+    # Old Hedge, as big as a barn, with a bird on his head.
+    a.poly(INK, *[(84+(55+4*(i%2))*cos(t), 92+(52+4*(i%2))*sin(t)) for i in range(40) for t in [i*2*pi/40]])
+    a.poly(PINE, *[(84+(51+4*(i%2))*cos(t), 92+(48+4*(i%2))*sin(t)) for i in range(40) for t in [i*2*pi/40]])
+    for i in range(46):
+        x=a.rng.uniform(42,126); y=a.rng.uniform(56,134)
+        if ((x-84)/46)**2+((y-92)/43)**2<1:
+            a.poly(SEA if i%3 else MINT, (x,y-4),(x+4,y),(x,y+5),(x-4,y))
+    for i in range(12):
+        t=i*2*pi/12+.2
+        a.poly(MILK, (84+53*cos(t-.06),92+50*sin(t-.06)),(84+68*cos(t),92+64*sin(t)),(84+53*cos(t+.06),92+50*sin(t+.06)))
+    a.poly(HONEY, (66,44),(102,44),(96,53),(72,53)); a.disc(84,36,8,SEA,INK,1.4); a.disc(87,34,1.5,MILK)
+    a.poly(GILT, (91,35),(98,37),(91,39))
+    for k in (-1,1):
+        a.disc(84+k*19,84,8.5,GILT,INK,1.6); a.disc(84+k*18,86,3.2,INK)
+        a.line(INK,4.4,(84+k*8,77),(84+k*32,68))
+        a.poly(MINT,(84,100),(84+k*20,106),(84+k*31,118),(84+k*15,114))
+    # One small lamp post, and somebody small standing by it.
+    a.poly(INK,(0,150),(168,146),(168,192),(0,192))
+    a.line(GILT,2.6,(0,160),(168,156))
+    a.line(INK,3,(34,184),(34,126)); a.line(HONEY,1.4,(34,184),(34,126))
+    a.halo(34,124,5)
+    a.poly(INK,(52,184),(56,158),(68,158),(74,184)); a.poly(POP,(55,182),(58,161),(66,161),(70,182))
+    a.disc(62,152,7.5,INK); a.disc(62,153,5,HONEY); a.poly(WINE,(54,151),(56,143),(68,143),(71,151))
+    a.poly(GILT,(118,170),(116,160),(121,165),(125,157),(129,165),(134,160),(132,170))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1191,12 +1257,13 @@ def main():
              (low_lamp, INDIGO, POP),
              (river_keeper, INDIGO, SEA), (deep_sleeper, SEA, INK),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==30
-    art = Image.new("RGB", (W*6, H*5))
+    pages[27:27] = [(hold_still, INDIGO, SEA), (cross_hedge, INDIGO, WINE)]
+    assert len(pages)==32
+    art = Image.new("RGB", (W*8, H*4))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i-15, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<29 else i-17, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%6*W, i//6*H))
+        art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

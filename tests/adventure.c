@@ -346,6 +346,45 @@ static void more(void) {
 void journalChecks(void);
 void twoRivers(void);
 void reachChecks(void);
+// Each one starts from its own save, so they can also run side by side.
+static void (*const checks[])(void) = {
+    journalChecks,
+    consistencyChecks,
+    natureChecks,
+    outfitChecks,
+    markChecks,
+    reachChecks,
+    combatChecks,
+    fencingChecks,
+    feelChecks,
+    stringChecks,
+    lessonChecks,
+    flightChecks,
+    forestChecks,
+    glideChecks,
+    recitalChecks,
+    marketChecks,
+    fishingChecks,
+    amberChecks,
+    companyChecks,
+    leafChecks,
+    listenerChecks,
+    knockChecks,
+    owlholdChecks,
+    marchChecks,
+    roadsideChecks,
+    choirChecks,
+    cryptChecks,
+    briarChecks,
+    jobChecks,
+    hushChecks,
+    friendsChecks};
+enum { PARTS = 8 };
+static void runPart(int part) {
+    for (int i = part; i < COUNT(checks); i += PARTS)
+        checks[i]();
+    printf("PASS part %d of %d\n", part + 1, PARTS);
+}
 static void unit(void) {
     windChecks();
     referralChecks();
@@ -449,36 +488,9 @@ static void unit(void) {
     use(CHEST);
     assert(g.p.flags & FOUND && nearest(&g) != CHEST);
     more();
-    movementChecks();
-    journalChecks();
-    consistencyChecks();
-    natureChecks();
-    outfitChecks();
-    markChecks();
-    reachChecks();
-    combatChecks();
-    fencingChecks();
-    stringChecks();
-    lessonChecks();
-    flightChecks();
-    forestChecks();
-    glideChecks();
-    recitalChecks();
-    marketChecks();
-    fishingChecks();
-    amberChecks();
-    companyChecks();
-    leafChecks();
-    listenerChecks();
-    knockChecks();
-    owlholdChecks();
-    marchChecks();
-    roadsideChecks();
-    choirChecks();
-    cryptChecks();
-    jobChecks();
-    hushChecks();
-    friendsChecks();
+    movementChecks(); // Uses the saves made just above.
+    for (int i = 0; i < COUNT(checks); i++)
+        checks[i]();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
     go(0, 1.7);
@@ -518,8 +530,12 @@ int main(int argc, char **argv) {
         return 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
+    else if (!strncmp(argv[2], "part", 4) && argv[2][4] >= '0' && argv[2][4] < '0' + PARTS)
+        runPart(argv[2][4] - '0');
     else if (!strcmp(argv[2], "bounties"))
         bountiesWalk();
+    else if (!strcmp(argv[2], "feel"))
+        feelChecks();
     else if (!strcmp(argv[2], "wolfpack"))
         wolfWalk();
     else if (!strcmp(argv[2], "wardens"))
@@ -530,6 +546,8 @@ int main(int argc, char **argv) {
         marchOpens();
     else if (!strcmp(argv[2], "road_opens"))
         roadOpens();
+    else if (!strcmp(argv[2], "frost_opens"))
+        frostOpens();
     else if (!strcmp(argv[2], "choir_opens"))
         choirOpens();
     else if (!strcmp(argv[2], "keeper")) {
@@ -541,6 +559,11 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, true);
         cryptWalk();
+    } else if (!strcmp(argv[2], "briar")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        frostWalk();
+        briarWalk();
     } else if (!strcmp(argv[2], "riverjobs")) {
         owlholdWalk(false);
         marchWalk(true);

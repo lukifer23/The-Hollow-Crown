@@ -412,7 +412,11 @@ static void skills(Game *g) {
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
     const char *practice = d->practice;
-    if (g->row == DEFENSE && (p->crypt & TIDE_CLASP))
+    if (g->row == DEFENSE && (p->briar & BRAMBLE_STEP))
+        practice = "Bramble step   /   A close dodge snags whoever swung.";
+    else if (g->row == SORCERY && knowsFrost(p))
+        practice = "Frost   /   L1 and A slows a foe. Then hit it hard.";
+    else if (g->row == DEFENSE && (p->crypt & TIDE_CLASP))
         practice = "Tide clasp   /   Guarding costs half the stamina.";
     else if (g->row == DEFENSE && (p->knock & RETURN_WIRE))
         practice = hasBrace(p) ? "Perfect guard +24 stamina    Dodge a hit +15 mana"
@@ -687,6 +691,13 @@ static void valleyMap(Game *g) {
             rect(x - 4, y - 4, 9, 9, INK, 255);
             rect(x - 2, y - 2, 5, 5, GOLD, 255);
         }
+    if (selected < 0 && p->area == BLACKROOT) { // Danger is marked before anybody walks into it.
+        int x = mx(sites[BRIAR_GATE].x), y = my(sites[BRIAR_GATE].z);
+        rect(x - 9, y - 9, 19, 19, INK, 255);
+        rect(x - 7, y - 7, 15, 15, 0xc4473a, 255);
+        rect(x - 1, y - 5, 3, 7, CREAM, 255);
+        rect(x - 1, y + 4, 3, 2, CREAM, 255);
+    }
     label(47, 82, 0, CREAM, "N");
     if (outside(p->area) &&
         (p->area != FIELD || (ox     ? (p->x > -11 && p->x < 459 && p->z > -299 && p->z < 171)
@@ -797,7 +808,7 @@ void drawJournal(Game *g) {
             skyMap(g);
         else if (g->p.area == TRAINING)
             watchMap(g);
-        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM)
+        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == BRIAR)
             underMap(g);
         else if (g->p.area == FIELD && g->desk.mode)
             atlasView(g);

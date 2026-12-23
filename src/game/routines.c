@@ -215,6 +215,8 @@ const Task *visitGoal(const Save *p, int id) {
         const Task *back = ledgerGoal(p, Q_QUILT);
         return id == NIM && back->site == TIDE_STAIR ? findResident(id) : back;
     }
+    if (p->area == BRIAR)
+        return roadTo(BRIAR, FIELD);
     // Out through the fort first, whoever it is and however they are found.
     if (p->area == MARCH && sites[id].area != MARCH)
         return roadTo(MARCH, FIELD);

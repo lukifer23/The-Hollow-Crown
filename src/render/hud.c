@@ -135,7 +135,7 @@ static void hudPlay(Game *g) {
     for (int j = 0; j < 3; j++)
         rect(42, 20 + 18 * j, 131, 10, 0x435168, 220);
     rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
-    rect(42, 38, g->energy * 1.31, 10, 0xb8e478, 255);
+    rect(42, 38, g->energy * 1.31, 10, g->fight.broken ? RUST : 0xb8e478, 255);
     if (!p.riding && p.weapon == MAUL)
         rect(42 + TOLL_COST * 1.31, 36, 2, 14, g->energy >= TOLL_COST ? CREAM : RUST, 255);
     if (!p.riding && p.weapon == SWORD && rank(&p, BLADES) >= 2)

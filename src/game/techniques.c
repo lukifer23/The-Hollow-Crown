@@ -17,14 +17,15 @@ const Technique forms[FORMS] = {
     [STARWEAVE] = {"Starweave", 56, WEAVE_CAST, WEAVE_LAST, 12},
     [KESTREL] = {"Kestrel", 40, DIVE_LAND, DIVE_LAND + 5, 10},
     [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 18},
+    [FROST_FAN] = {"Frost", 34, FROST_CONTACT, FROST_CONTACT, 0},
 };
 int formWeapon(int f) {
     return f == SWING_BELL || f == GREAT_TOLL           ? MAUL
-           : f == KINDLE || f == MEND || f == STARWEAVE ? STAFF
+           : f == KINDLE || f == MEND || f == STARWEAVE || f == FROST_FAN ? STAFF
            : f == DRAW_BOW || f == SUNSTRING            ? BOW
                                                         : SWORD;
 }
-_Static_assert(ENCOUNTERS <= 32, "a bit for each enemy hit by one swing");
+_Static_assert(ENCOUNTERS <= 64, "a bit for each enemy hit by one swing");
 int assistedTarget(const Game *g, int id) {
     const Weapon *w = weapon(id);
     if (!w || !g->opt.assist)
@@ -32,6 +33,14 @@ int assistedTarget(const Game *g, int id) {
     if (id == BOW && drawing(g))
         return bowTarget(g);
     const Save *p = &g->p;
+    int picked = g->fight.chosen - 1;
+    if (hostile(g, picked)) {
+        const Enemy *e = g->enemy + picked;
+        if (dist(e->x - p->x, e->z - p->z) <= w->reach + .6f &&
+            (id == SWORD || id == MAUL ? clear(p->area, p->x, p->z, e->x, e->z)
+                                       : missileLine(p->area, p->x, p->z, e->x, e->z)))
+            return picked;
+    }
     float best = 1e4f;
     int index = -1;
     for (int i = 0; i < ENCOUNTERS; i++) {
@@ -129,21 +138,22 @@ static void sweep(Game *g, int age) {
                    : a->form == RIPOSTE ? .67f
                                         : .72f;
     for (int i = 0; i < ENCOUNTERS; ++i) {
-        if (a->struck & (1u << i) || !hostile(g, i))
+        if ((a->struck & foe(i)) || !hostile(g, i))
             continue;
         Enemy *e = &g->enemy[i];
         float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz);
         if (d > radius ||
-            g->y > (encounters[i].kind == WARDEN || i == ROOK || i == VESPER ? 2.02f : 1.2f))
+            g->y > (encounters[i].kind == WARDEN || encounters[i].kind == OLD_HEDGE || i == ROOK || i == VESPER ? 2.02f : 1.2f))
             continue;
         float bearing = atan2f(dx * forward - dz * side, dx * side + dz * forward);
         if (!inArc(angle, extent, d, bearing) || !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
-        a->struck |= 1u << i;
+        a->struck |= foe(i);
         bool crest = a->form == KESTREL && a->dive.crest;
         strike(g, i, id, damage(g, id) + move->bonus + (crest ? CREST_BONUS : 0));
         if (e->hp > 0 && (a->form == SUNFALL || a->form == RIPOSTE || crest) &&
-            encounters[i].kind != WARDEN && i != ROOK && i != VESPER) {
+            encounters[i].kind != WARDEN && encounters[i].kind != OLD_HEDGE && i != ROOK &&
+            i != VESPER) {
             if (i != CAPTAIN) {
                 // A solid hit carries a little momentum after the edge passes.
                 float j = (crest ? .688f : .348f) / fmaxf(.01f, d);
@@ -211,7 +221,9 @@ static void playMove(Game *g) {
         advanceCut(g, age);
     if (age < move->contact || age > move->through)
         return;
-    if (a->form == STARWEAVE)
+    if (a->form == FROST_FAN)
+        frostSpell(g);
+    else if (a->form == STARWEAVE)
         weaveSpell(g, age);
     else if (a->form == GREAT_TOLL)
         toll(g, age);
@@ -320,6 +332,17 @@ void attackStep(Game *g, Cmd c) {
     if ((c.held & L) && (c.hit & SHOT)) {
         if (!g->attack && !g->cool && !g->dodge)
             begin(g, BOW, SUNSTRING);
+        return;
+    }
+    if (g->fight.askFrost) {
+        g->fight.askFrost = false;
+        a->buffer = a->queued = 0;
+        if (g->mana < FROST_COST)
+            note(g, "Frost needs 14 mana");
+        else if (!g->attack && !g->cool && !g->dodge && !g->y) {
+            g->mana -= FROST_COST;
+            begin(g, STAFF, FROST_FAN);
+        }
         return;
     }
     if ((c.held & L) && (c.hit & R) && bears(p, HEARTHFIRE)) {
@@ -461,6 +484,7 @@ void moveGuide(Game *g, Cmd c) {
                    : form == GREAT_TOLL                      ? TRUE_NOTE
                    : form == SWING_BELL                      ? WEIGHT
                    : form == MEND                            ? CHIME
+                   : form == FROST_FAN                           ? FROST_SOUND
                    : form == STARWEAVE                       ? THREAD_ONE
                    : form == KINDLE                          ? MAGIC
                    : (form == DRAW_BOW || form == SUNSTRING) ? LOOSE

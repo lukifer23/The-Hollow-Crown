@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.78
+### Where the traveler can go in 0.79
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -342,3 +342,13 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **What stays open.** Who gave the order, and what is stuck in the sleeper's side. The Warden is the biggest person they know and can't reach it. That is a job for the smiths of Emberfall.
 * **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
+
+## Briar Edge and the first lesson
+
+Playable since 0.79. Neither is a story chapter, and no chapter may ever require them.
+
+* **Magic is asked for.** Joss doesn't command the water. They say please and it holds still. Every tradition that follows should have a teacher, a manner and a peaceful use learned before it is ever used in a fight.
+* **The ferrymen left things.** Whoever taught a ferryman left a small gift across the water for the next one to learn. Two are in the game. More can turn up beside any quiet water.
+* **The hedges woke up cross.** Something further in has been telling them what to do. Old Hedge isn't wicked, only worn out. When he sits down he flowers. He leaves a thorn with a crown cut in it. That is the first true sign of the Briar King, and nobody at the lamp post knows what it means.
+* **Straw, thorns and spite.** Nothing past the line is a person or an animal. Straw wardens are hats on sticks somebody else is moving. Beating one is untying a knot.
+* **Brock and Dot.** Brock lights the lamp every evening and never crosses the line. Dot counts the hats from the safe side and gives them names, which makes them less scary.

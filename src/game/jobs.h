@@ -48,6 +48,10 @@ enum {
     GOOD_EVENINGS,
     SPOON_HOME,
     DOCK_WOLVES,
+    // Three for the lamp post by the briars. None of them crosses the gold line.
+    HEDGE_FLOWERS,
+    LAMP_OIL,
+    COUNT_HATS,
     JOB_END
 };
 typedef struct {

@@ -146,6 +146,13 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_KEEPER) && research(&s, LEAF_SENTINEL) == FIELD_NOTE &&
                research(&s, LEAF_WISP) == FIELD_NOTE && research(&s, LEAF_UNDERTOW) == FIELD_NOTE &&
                valid(p);
+    if (!strcmp(name, "briar"))
+        return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
+               s.gold == 159 && s.briar == BRIAR_BITS && s.briar == p->briar &&
+               s.frost == p->frost && (s.frost | FROST_CRACK) == FROST_BITS &&
+               research(&s, LEAF_HEDGEBACK) == FIELD_NOTE && research(&s, LEAF_GLOAMCAP) == FIELD_NOTE &&
+               research(&s, LEAF_STRAW) == FIELD_NOTE && research(&s, LEAF_OLD_HEDGE) == FIELD_NOTE &&
+               !s.crypt && valid(p);
     if (!strcmp(name, "wardens"))
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
                completed(&s, Q_LIGHT) && s.hold == HOLD_BITS && !s.cleared && !s.tracks &&

@@ -103,9 +103,11 @@ const Trail trails[] = {
      {{25, 19}, {29, 20}, {36, 22.5f}, {41.5f, 22.5f}, {43.5f, 26.5f}, {45, 29}, {51, 29}}},
     // The path to Owlhold, laid between the ferns that already grew there.
     {BELLBOUGH, 1.45f, 5, {{26, 20.5f}, {30.5f, 16.4f}, {36, 15.2f}, {42, 15.6f}, {48.6f, 15.5f}}},
+    // A little court behind the boat houses. No street has ever gone there.
+    {MARCH, 2.05f, 2, {{-44, 1.9f}, {-42.8f, 1.9f}}},
 };
 const int ntrails = COUNT(trails);
-const int copperSpur = COUNT(trails) - 2;
+const int copperSpur = COUNT(trails) - 3;
 
 // The copper spur is the first road painted on an already planted district.
 // Add fresh surveys above it. Preserve this boundary when appending retrofits.
@@ -179,7 +181,7 @@ float marchFloor(float x, float z) {
     }
     if (x > 9.5f)
         return z > 37 ? 4.4f : 3.2f;
-    return x < -19.5f && fabsf(z - 16) < 14 ? .7f : 1.6f;
+    return x < -19.5f && fabsf(z - 16) < 17 ? .7f : 1.6f;
 }
 // How far a point is inside the edge of a street. Negative over water.
 float marchStreet(float x, float z) {
@@ -273,7 +275,7 @@ bool landscapeBlocks(int area, float x, float z, float r, float height) {
     if (area == MARCH)
     {
         // Low down the rest is water. A lens may look out over it.
-        if (height < 1.6f && marchStreet(x, z) < r)
+        if (height < 1.6f && marchStreet(x, z) < r && !iceLane(MARCH, x, z, r))
             return true;
         for (int i = 0; i < nMarchHouses; i++) {
             const House *h = marchHouses + i;

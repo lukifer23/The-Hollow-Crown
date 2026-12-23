@@ -114,6 +114,10 @@ phrases = {
     # is in there too, upside down.
     "undertow": ("Dm Dm Bb Am", "d - - . . . / a - d - . . / f - e - d - / e - . . . ."),
     "emptyhelm": ("Gm Dm As Dm", "bb - a - g - / f - . . d - / e - g - bb - / a - - - . ."),
+    # Three steps and a look behind you. The hedge comes in underneath, slowly,
+    # and in the last bar it sits down.
+    "bramble": ("Em C Am Bm", "e . g . b . / c - . g . . / a . c . e . / f# - . . . ."),
+    "oldhedge": ("Am Em C D", "a - - g - e / g - - e - . / e - g - c - / a - - . . ."),
     "homefire": ("G D Em Bm", "b a g d . g / a f# d D - a / g e g b g e / b - f# b - ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
@@ -141,6 +145,7 @@ pieces = [
     ("MARCH", 124, "lute", "reed", "mooring tide _mooring farcup tide _farcup mooring farcup"),
     ("CHOIR", 104, "harp", "reed", "breathing windows _floor windows floor _breathing windows floor"),
     ("CRYPT", 92, "reed", "harp", "undertow _emptyhelm undertow emptyhelm _undertow emptyhelm"),
+    ("BRIAR", 126, "lute", "reed", "bramble _oldhedge bramble shadows _oldhedge bramble _shadows oldhedge"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -160,7 +165,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

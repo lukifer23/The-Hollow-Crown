@@ -445,6 +445,8 @@ The 0.77 x86_64 build uses 992 bytes for a Save and 16,800 for a Game. Ten recor
 
 The 0.78 x86_64 build uses 1,012 bytes for a Save and 18,472 for a Game. Six records raise the bound to 1,992 bytes and 237 pairs, with room for a further 263. A finished 0.77 traveler grows from 1,352 to 1,360 bytes with the first water door.
 
+The 0.79 x86_64 build uses 1,020 bytes for a Save and 20,592 for a Game. Two records raise the bound to 2,008 bytes and 239 pairs, with room for a further 261. A finished 0.78 traveler grows from 1,368 to 1,376 bytes with a lesson in Frost.
+
 The current 26 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
@@ -628,6 +630,31 @@ A print is one list of outlines in [printshape.h](../src/render/printshape.h). T
 
 [The second board](../src/game/jobs.c) shares the five slots, their records and the needle with the first. Where the traveler stands decides which five are offered. An offer is only made if its road is open, and either board pays. Each stop carries its own area.
 
+## Frost, Briar Edge and fair turns
+
+[frostwork.c](../src/game/frostwork.c) owns the lesson, the spell, the ice crossings and the crack. [briar.c](../src/game/briar.c) owns the wood, its four kinds of enemy and its rewards. Area 36 is one static room loaded on entry.
+
+| Tag | Holds |
+|---|---|
+| `0x140001` | Facts about [Frost](TRAVELERS_GUIDE.md#say-please-to-the-water). The lesson, two frozen crossings, two finds and the first crack. |
+| `0x150001` | Fourteen facts about [Briar Edge](TRAVELERS_GUIDE.md#briar-edge). None may exist before the red sign has been read. |
+
+No story reads either record. An unlearned Frost and an unread sign are absent, so an older save opens unchanged and stays the same size.
+
+**Turns.** `waitsTurn` lets one blade and one shot wind up at a time, never starting within 16 ticks of each other. Whoever has had fewer goes steps in first. Story difficulty shows a single warning. A captain waits for nobody. A sentinel holds still behind its shield while the rest step back and circle.
+
+**The chosen foe.** `fight.chosen` holds a foe picked with A until it is beaten, hidden or 15 meters away. It is never saved. With nobody chosen, aim follows the nearest foe as before.
+
+**Guards.** `fight.broken` counts the ticks until a shield arm recovers, 42 or half that in Story difficulty. The camera takes in up to 1.1 meters more when several foes are close, unless Steady camera is on.
+
+**Presses.** A dodge pressed during a cut of 30 ticks or less waits for the cut to finish. Longer techniques remember a late press for ten ticks.
+
+**Frost.** `chill` slows an enemy's movement and wind up. `shatter` ends it with a stun when a heavy hit lands. Neither affects the training captain, Vesper or the parade.
+
+**The gold line.** `BRIAR_LINE` works both ways. Nothing hostile sees or steps past it. `behindLine` stops damage, chill and cracks from the safe side, so there is no sniping.
+
+**Straw.** `strawFriends` counts awake neighbors within ten meters. One alone walks slowly straight ahead. Two or more spread around the traveler. A hedgeback runs in the line it chose, and a wall or a stone stops it for 110 ticks.
+
 ## The drowned choir and the low crypt
 
 [choir.c](../src/game/choir.c) owns the hall, its three panels, the practice bout and the choice. [crypt.c](../src/game/crypt.c) owns the optional rooms below. Areas 34 and 35 load one static room each, on entry.
@@ -647,8 +674,8 @@ The story never reads `0x130001`. A test compares every valid crypt history with
 
 **Shields.** `shieldUp` is worked out from the current state of the sentinel, never stored. It covers the front while the suit is on guard and falls for the swing and the rest after it. A blocked hit does a sixth of its damage. A perfect guard or the maul stuns the suit, which also drops the shield.
 
-`ENCOUNTERS` is 31 and `passed` holds 32 bits. The next enemy needs a second word first.
+`ENCOUNTERS` was 31 here. Since 0.79 it is 43 and `Foes` holds 64 bits.
 
 Board jobs follow the traveler into areas 34 and 35. `goal` asks `workTask` there just as it does outdoors.
 
-Print plates now sit in a sheet of six by five.
+Print plates sat in a sheet of six by five. Since 0.79 it is eight by four, 1,344 by 768 pixels.

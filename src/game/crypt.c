@@ -30,13 +30,16 @@ bool cryptOpen(const Save *p, int site) {
     return true;
 }
 bool inDanger(const Save *p) {
-    return p->area == CRYPT && p->z > CRYPT_LINE;
+    return (p->area == CRYPT && p->z > CRYPT_LINE) || (p->area == BRIAR && p->z > BRIAR_LINE);
+}
+bool lairFoe(int n) {
+    return cryptFoe(n) || briarFoe(n);
 }
 bool cryptFoe(int n) {
-    return n >= CRYPT_FOES && n < ENCOUNTERS;
+    return n >= CRYPT_FOES && n < CRYPT_END;
 }
 void wakeCrypt(Game *g) {
-    for (int n = CRYPT_FOES; n < ENCOUNTERS; n++) {
+    for (int n = CRYPT_FOES; n < CRYPT_END; n++) {
         const Encounter *e = encounters + n;
         bool gone = g->p.area != CRYPT || n >= UNDERTOW_WISPS || (n == UNDERTOW && (g->p.crypt & BEAT_UNDERTOW));
         g->enemy[n] = (Enemy){.x = e->x, .z = e->z, .hp = gone ? 0 : e->hp, .yaw = PI, .state = PATROL};
@@ -84,7 +87,7 @@ void cryptWon(Game *g, int n) {
     if (n == UNDERTOW) {
         p->crypt |= SAW_UNDERTOW | BEAT_UNDERTOW;
         bookmark(g, LEAF_UNDERTOW);
-        for (int k = UNDERTOW_WISPS; k < ENCOUNTERS; k++)
+        for (int k = UNDERTOW_WISPS; k < CRYPT_END; k++)
             if (g->enemy[k].hp > 0) {
                 g->enemy[k].hp = 0;
                 g->enemy[k].fading = STILL_TICKS;
@@ -107,7 +110,7 @@ void cryptPhase(Game *g) {
     e->wind = 0;
     e->state = RECOVER;
     e->wait = 70;
-    for (int k = UNDERTOW_WISPS; k < ENCOUNTERS; k++) {
+    for (int k = UNDERTOW_WISPS; k < CRYPT_END; k++) {
         const Encounter *d = encounters + k;
         g->enemy[k] = (Enemy){.x = d->x, .z = d->z, .hp = d->hp, .yaw = PI, .state = CHASE, .memory = 174,
                               .last = {g->p.x, g->p.z}, .wait = 60};
@@ -122,7 +125,7 @@ void cryptTick(Game *g) {
         return;
     cryptPhase(g);
     // Seen from a sensible distance is enough for Ivi's book.
-    for (int n = CRYPT_FOES; n < ENCOUNTERS; n++) {
+    for (int n = CRYPT_FOES; n < CRYPT_END; n++) {
         int kind = encounters[n].kind;
         unsigned saw = n == UNDERTOW ? SAW_UNDERTOW : kind == WISP ? SAW_WISP : SAW_SENTINEL;
         const Enemy *e = g->enemy + n;

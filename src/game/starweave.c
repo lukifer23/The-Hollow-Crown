@@ -2,14 +2,14 @@
 
 // Each jump is chosen on the beat, so moving behind cover before it
 // sounds breaks that link. A defeated foe can still pass on the light.
-static int findTarget(const Game *g, Point from, bool first, float angle, unsigned visited) {
+static int findTarget(const Game *g, Point from, bool first, float angle, Foes visited) {
     const Save *p = &g->p;
     float range = first ? weapon(STAFF)->reach : 8.f;
     float best = 1e5f;
     int choice = -1;
     float s = sinf(angle), c = cosf(angle);
     for (int i = 0; i < ENCOUNTERS; i++) {
-        if (!hostile(g, i) || (visited & (1u << i)))
+        if (!hostile(g, i) || (visited & (foe(i))))
             continue;
         const Enemy *e = &g->enemy[i];
         float dx = e->x - from.x, dz = e->z - from.z, d = dist(dx, dz);
@@ -44,13 +44,13 @@ int previewWeave(const Game *g, int targets[LINKS]) {
     if (n >= 0)
         angle = atan2f(g->enemy[n].x - p->x, g->enemy[n].z - p->z);
     Point from = {p->x, p->z};
-    unsigned used = 0;
+    Foes used = 0;
     for (int i = 0; i < LINKS; i++) {
         int k = findTarget(g, from, i == 0, angle, used);
         if (k < 0)
             return i;
         targets[i] = k;
-        used |= 1u << k;
+        used |= foe(k);
         from = (Point){g->enemy[k].x, g->enemy[k].z};
     }
     return LINKS;
@@ -96,7 +96,7 @@ void weaveSpell(Game *g, int age) {
     Enemy *e = &g->enemy[n];
     float height = targetHeight(encounters[n].kind);
     path->end[path->count++] = (RayEnd){e->x, surface(g->p.area, e->x, e->z) + height, e->z};
-    a->struck |= 1u << n;
+    a->struck |= foe(n);
     // Power is fixed at cast time. A mid-cast rank up helps the next one.
     int damage = (path->power * (100 - 15 * link) + 50) / 100;
     strike(g, n, STAFF, damage);

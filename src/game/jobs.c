@@ -201,7 +201,29 @@ static const Job jobs[JOB_END] = {
                      "Give them a fright and they'll run home to the hills.",
                      "Not one more bite. I've tied a bell to the rope, just in case.", 5, 0,
                      .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding.")},
-                     .where = {BELLBOUGH}}};
+                     .where = {BELLBOUGH}},
+    [HEDGE_FLOWERS] = {GATHER, 10, "Flowers for a cross hedge", "Brock",
+                    "I think the hedges at Briar Edge are only cross because nobody gives them "
+                    "anything. Four starblooms, please. I'll plant them by the lamp.",
+                    "All in a row. One hedge stopped growling and had a sniff.", STARBLOOM, 4,
+                    .step = {GO("Gather 4 starblooms")}},
+    [LAMP_OIL] = {DELIVER, 14, "Oil for the last lamp", "Brock",
+                  "The lamp at Briar Edge burns a can a week. It's by the stove. Leave it at the "
+                  "post. You don't have to go past the gold line. I never do.",
+                  "That's another week of light. Thank you. I sleep better.", 0, 2,
+                  {{-7.4f, -1.6f}, {-5.7f, -18.2f}},
+                  {GO("Pick up the oil by the stove"), GO("Take the oil to the lamp post")},
+                  {"Oil packed   /   Briar Edge", "The lamp is full"},
+                  {OWLHOLD, BRIAR}},
+    [COUNT_HATS] = {LOOKOUT, 12, "Count the pointed hats", "Dot",
+                    "Brock says the straw wardens are clever in a gang. I need to know how many "
+                    "hats there are. Count from the SAFE side. That's an order.",
+                    "I've drawn them all. I gave them names. It makes them less scary.", 0, 3,
+                    {{-6.8f, -16.4f}, {-.2f, -16}, {3.4f, -20.4f}},
+                    {GO("Count hats from the bench"), GO("Count hats from the path"),
+                     GO("Count hats from the pond")},
+                    {"One hat. Maybe two.", "Three hats. One waved.", "Four, with the shy one."},
+                    {BRIAR, BRIAR, BRIAR}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -222,7 +244,7 @@ _Static_assert(COUNT(gooseLanes) == GOOSE_PROFESSOR - GOOSE_BISCUIT + 2, "One la
 _Static_assert(COUNT(roadLanes) == ROAD_POOL && BUTTON_HOME == KEVIN_HOME + 1, "One lane each");
 _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_POOL &&
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
-                   JOB_END == SNAIL_SUPPER + JOB_SLOTS,
+                   HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && JOB_END == HEDGE_FLOWERS + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -283,6 +305,10 @@ bool jobOpen(const Save *p, int id) {
     case SPOON_HOME:
     case DOCK_WOLVES:
         return p->choir & MET_WARDEN;
+    case HEDGE_FLOWERS:
+    case LAMP_OIL:
+    case COUNT_HATS:
+        return p->briar & ENTERED_BRIAR;
     default:
         return true;
     }
@@ -290,7 +316,7 @@ bool jobOpen(const Save *p, int id) {
 bool eastward(const Save *p) {
     return (p->hold & OWL_BADGE) &&
            (p->area == BELLBOUGH || p->area == OWLHOLD || p->area == MARCH || p->area == CHOIR ||
-            p->area == CRYPT);
+            p->area == CRYPT || p->area == BRIAR);
 }
 int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
@@ -298,6 +324,9 @@ int boardSite(const Save *p) {
 static int offerAfter(const Save *p, int slot, int turns) {
     if (!eastward(p))
         return villageOffer(p, slot, turns);
+    // One more for anyone who has already been to the lamp post on their own.
+    if (slot < ESCORT && jobOpen(p, HEDGE_FLOWERS + slot) && (p->sunrises + turns) % 4 == 3)
+        return HEDGE_FLOWERS + slot;
     // Three to choose from once the River Warden sends work up as well.
     if (jobOpen(p, SNAIL_SUPPER + slot)) {
         int k = (p->sunrises + turns) % (ROAD_POOL + 1), far = LONG_NIGHT_TEA + slot * ROAD_POOL + k;

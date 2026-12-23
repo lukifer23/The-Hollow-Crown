@@ -196,7 +196,12 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_HOOT, 65 + v, amp);
         else if (kind == WISP)
             fx(m, S_HOOT, 77 + v, amp * .7f);
-        else if (kind == SENTINEL || kind == DROWNED_CAPTAIN) {
+        else if (kind == GLOAMCAP)
+            fx(m, S_CHUFF, 70 + v, amp * .8f);
+        else if (kind == HEDGEBACK || kind == STRAW || kind == OLD_HEDGE) {
+            fx(m, S_TURF, kind == OLD_HEDGE ? 41 : 52 + v, amp * .8f);
+            fx(m, S_CHUFF, kind == OLD_HEDGE ? 40 : kind == STRAW ? 61 : 50, amp * .8f);
+        } else if (kind == SENTINEL || kind == DROWNED_CAPTAIN) {
             fx(m, S_STEEL, kind == SENTINEL ? 51 : 43, amp * .84f);
             fx(m, S_CHUFF, kind == SENTINEL ? 56 : 49, amp * .7f);
         } else if (kind == WARDEN || kind == COBBLE) {
@@ -241,6 +246,18 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_TURF, 45 + v, lift * .046f);
         break;
     }
+    case FROST_SOUND:
+        // A breath, then five little cracks climbing out over the water.
+        fx(m, S_SWING, 74, .12f);
+        fx(m, S_MALLET, 81, .16f);
+        fx(m, S_HARP, 86, .15f);
+        fx(m, S_SPIRIT, 74, .12f);
+        break;
+    case SHATTER_SOUND:
+        fx(m, S_STEEL, 77, .3f);
+        fx(m, S_MALLET, 88, .2f);
+        fx(m, S_DRUM, 57, .24f);
+        break;
     case THREAD_ONE:
     case THREAD_TWO:
     case THREAD_THREE: {

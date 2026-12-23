@@ -35,6 +35,10 @@ enum {
     LEAF_SENTINEL,
     LEAF_WISP,
     LEAF_UNDERTOW,
+    LEAF_HEDGEBACK,
+    LEAF_GLOAMCAP,
+    LEAF_STRAW,
+    LEAF_OLD_HEDGE,
     PLATE_COUNT
 };
 enum {

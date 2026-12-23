@@ -153,7 +153,8 @@ float targetHeight(int kind) {
     static const float center[] = {
         [HOUND] = 1.244f,    [WARDEN] = 2.057f,    [COBBLE] = .819f,   [LANTERN_MOTH] = 1.389f,
         [BRASS_OWL] = 1.34f, [CROWN_ROOK] = 1.63f, [STAR_HERON] = 2.4f,
-        [SENTINEL] = 1.34f,  [WISP] = 1.36f,       [DROWNED_CAPTAIN] = 1.9f};
+        [SENTINEL] = 1.34f,  [WISP] = 1.36f,       [DROWNED_CAPTAIN] = 1.9f,
+        [HEDGEBACK] = .9f,   [GLOAMCAP] = .95f,    [STRAW] = 1.5f,      [OLD_HEDGE] = 1.8f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
@@ -292,6 +293,12 @@ void updateCamera(Game *g, bool snap) {
         turnRoom = turnRoom * turnRoom * (3 - 2 * turnRoom);
         wanted += turnRoom * .711f;
     }
+    // Two or more foes need a wider frame than one.
+    float crowd = 0;
+    if (!g->opt.steady && g->fight.conflict && p->area != MERIDIAN && p->area != TRAINING)
+        crowd = clamp((foesNear(g, 9) - 1) * .55f, 0, 1.1f) * (1 - aim);
+    view->crowd = snap ? crowd : view->crowd + clamp(crowd - view->crowd, -.012f, .022f);
+    wanted += view->crowd;
     float slope = tanf(view->pitch);
     float shoulder = .115f + .163f * view->lift + .248f * aim;
     shoulder *= (1 - .657f * turnRoom) * (1 - wings * .87f);
@@ -446,10 +453,12 @@ void travel(Game *g, Cmd c) {
         x = z = 0;
     magnitude = fminf(magnitude, 1);
     float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
-    if (m->queueDodge)
+    // A press during a quick cut waits for the edge to pass, however early it
+    // came. The long techniques only remember a late one.
+    if (m->queueDodge && !(g->attack && forms[g->fight.action.form].duration <= 30))
         --m->queueDodge;
     if ((c.hit & B) && !p->riding && !g->dodge) {
-        m->queueDodge = 7;
+        m->queueDodge = 10;
         g->dashX = magnitude > .1f ? x : -sinf(p->yaw);
         g->dashZ = magnitude > .1f ? z : -cosf(p->yaw);
     }

@@ -210,6 +210,8 @@ typedef struct {
     int marchSites;
     unsigned tracks; // Nobody Trod on Anybody. See roadside.h.
     unsigned crypt; // The low crypt and everything beaten or found there. See crypt.h.
+    unsigned frost; // The first school of magic. See frostwork.h.
+    unsigned briar; // Briar Edge and everything beaten or found there. See briar.h.
     unsigned choir; // The Keeper Under the Water. See choir.h.
     uint16_t roadLife[ROAD_PAGES]; // First sightings along the wardens' road.
     int hushfins, eels, soup, storedHush, storedEels, storedSoup;

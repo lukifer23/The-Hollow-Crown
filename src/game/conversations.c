@@ -109,7 +109,13 @@ enum {
     SAW_SNAIL,
     SAW_PANES,
     SAW_ARMOR,
-    BEAT_CAPTAIN
+    BEAT_CAPTAIN,
+    KNEW_FROST,
+    CROSSED_ICE,
+    SAW_CRACK,
+    SAW_RED_SIGN,
+    SAW_STRAW_GANG,
+    HEDGE_SAT
 };
 typedef struct {
     int key, evidence, required[2];
@@ -231,6 +237,18 @@ static bool available(const Save *p, const Topic *t) {
         return p->crypt & SAW_SENTINEL;
     case BEAT_CAPTAIN:
         return p->crypt & BEAT_UNDERTOW;
+    case KNEW_FROST:
+        return p->frost & FROST_KNOWN;
+    case CROSSED_ICE:
+        return p->frost & MARCH_ICE;
+    case SAW_CRACK:
+        return p->frost & FROST_CRACK;
+    case SAW_RED_SIGN:
+        return p->briar & READ_RED_SIGN;
+    case SAW_STRAW_GANG:
+        return p->briar & SAW_STRAW;
+    case HEDGE_SAT:
+        return p->briar & BEAT_OLD_HEDGE;
     case SAW_PANES:
         return p->roadLife[PANE_FISH];
     case READ_HOLD_LOG:

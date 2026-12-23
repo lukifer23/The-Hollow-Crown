@@ -1127,6 +1127,15 @@
           "ask": "It put my marks on someone else's yes.",
           "reply": "If you mean no and the baker hears yes, sooner or later you're going to have to eat the sixteenth cake. I have given this some thought.",
           "again": "Did anybody keep the no? I'd like to hear it out loud. We have a very good echo here."
+        },
+        {
+          "slot": 7,
+          "key": "WICK_BRIAR",
+          "when": "HEDGE_SAT",
+          "after": [],
+          "ask": "The hedge had a crown on a thorn.",
+          "reply": "I used to clip that hedge into a duck. Then the lamps went out and something began to call itself a king. It's further in. Don't hurry.",
+          "again": "A lamp first, then a look. That's the whole of lamplighting. It works on kings as well."
         }
       ]
     },
@@ -1639,6 +1648,24 @@
           "ask": "Did your gran know the River Warden?",
           "reply": "Danced with it! She stood on one boot, it stood quite still, and they both said it was the best dance of the night.",
           "again": "She always said mind the third step. I thought that was advice about life."
+        },
+        {
+          "slot": 11,
+          "key": "JOSS_WATER",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Can you cross water without a boat?",
+          "reply": "Ferrymen did, in winter. You ask it to hold still. Put a hand on my rain tub over there and I'll show you. Nobody ever fell in a tub. Much.",
+          "again": "The tub's by my workbench. Hold up your shield, breathe out, say please. The please is the important bit."
+        },
+        {
+          "slot": 12,
+          "key": "JOSS_COURT",
+          "when": "CROSSED_ICE",
+          "after": [],
+          "ask": "The ice stones haven't melted!",
+          "reply": "They don't, if you say please. My dad's are still there, somewhere. He asked a pond in the briars once and never went back for his hat.",
+          "again": "It was a good hat, too. If you ever find it, keep it. He's got three more just like it."
         }
       ]
     },
@@ -1718,6 +1745,24 @@
           "ask": "There's another Warden, underwater.",
           "reply": "A River Warden? On duty all this time, on its own? That's the longest watch I've ever heard of. I'm knitting it a scarf. A long one.",
           "again": "I'm eleven feet in. I'd like a measurement before I do the ends."
+        },
+        {
+          "slot": 9,
+          "key": "BROCK_SIGN",
+          "when": "SAW_RED_SIGN",
+          "after": [],
+          "ask": "Did you paint the red sign?",
+          "reply": "Two coats. You don't have to go in, ever. The hedges used to be a garden. They woke up cross, all in one night, and nobody's told me why.",
+          "again": "I light the lamp there at seven. Everything south of the gold line is safe. I measured it twice."
+        },
+        {
+          "slot": 10,
+          "key": "BROCK_HEDGE",
+          "when": "HEDGE_SAT",
+          "after": [],
+          "ask": "Old Hedge has sat down.",
+          "reply": "Roses? On HIM? Then he wasn't wicked, he was tired. Somebody had cut a crown on that thorn, though. Hedges don't cut crowns.",
+          "again": "I water him on Tuesdays now. He rustles. I think that's thank you."
         }
       ]
     },
@@ -1815,6 +1860,15 @@
           "ask": "There are snails that glow!",
           "reply": "And they never get lost because they leave the light on behind them? That's the best idea anybody has ever had. I'm telling the lamps.",
           "again": "I tried walking slowly with a candle all afternoon. I got as far as the stove."
+        },
+        {
+          "slot": 11,
+          "key": "DOT_STRAW",
+          "when": "SAW_STRAW_GANG",
+          "after": [],
+          "ask": "Who made the straw wardens?",
+          "reply": "Farmers did, to scare crows. Then something told them to scare everybody. Brock put the hats on. He says it's hard to be frightened of a hat.",
+          "again": "I called them Gerald, Gerald, Gerald and Tim. Never let the Geralds get behind you."
         }
       ]
     },
@@ -1912,6 +1966,15 @@
           "ask": "Are you glad the bell stayed?",
           "reply": "Glad for whoever's down there. I tap the glue with my hammer at night, two taps, to say all's well. Last night something tapped back.",
           "again": "Two taps. Every night now. I'm never late."
+        },
+        {
+          "slot": 11,
+          "key": "SEDGE_FROST",
+          "when": "KNEW_FROST",
+          "after": [],
+          "ask": "Joss showed me how to ask water.",
+          "reply": "Then you can see the little court behind the boat houses. We leave the bench out for ferrymen. It's been a long time since anyone sat on it.",
+          "again": "Go round by the west ropes and look for seven rings. They've been waiting patiently."
         }
       ]
     },
@@ -1982,6 +2045,15 @@
           "ask": "Someone below borrowed a cup.",
           "reply": "That's where it went! And washed it? Then it can have it any time. I'll put it on the hook marked 'Downstairs'.",
           "again": "I lowered a bowl on a string. It came up empty, with a pebble in it. I think that's a tip."
+        },
+        {
+          "slot": 8,
+          "key": "POLLARD_ICE",
+          "when": "KNEW_FROST",
+          "after": [],
+          "ask": "Can you use a bit of Frost?",
+          "reply": "Can I! Hold it over the fish. No, the FISH. That's my foot. Well, now I've got the freshest foot on the row.",
+          "again": "It's thawed. I miss it a bit."
         }
       ]
     },

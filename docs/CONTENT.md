@@ -284,6 +284,18 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * A job inside a new area needs `workScene` in its picture, or the companion is invisible.
 * `keeper` sends the bell home without a weapon. `riverjobs` lets it stay and does three jobs. `lowcrypt` clears the crypt with a sword. `choir_opens` starts from a finished 0.77 save.
 
+## Magic and Briar Edge
+
+* A school of magic needs a teacher, a peaceful use taught first and a safe place to try it. It must work with any weapon and add no button to memorize. Put its name beside the foe when it can be used.
+* Anything frozen to walk on stays frozen. Nobody may be stranded by a spell running out.
+* Each new enemy does one thing a player can learn by watching once. Give it one good answer that needs no particular weapon, and a second for the curious.
+* Never let two warnings begin together. New enemies go through `waitsTurn`.
+* A boss repeats the same order of attacks so a child can learn it. Say **Heavy!** when a shield won't help.
+* A safe line works both ways.
+* Three jobs belong to the lamp post. All can be done without crossing the line.
+* Print plates and field plates are fixed numbers in the tests. Append and never renumber.
+* `briar` learns Frost, crosses both rows of stones and clears the wood. `frost_opens` starts from a finished 0.78 save. `feel` checks turns, targeting, early presses and broken guards.
+
 ## The title page
 
 Add a setting to the Settings page rather than the shelf. The safe answer always comes first and is selected when a question opens. An action that can lose a traveler has to be held. Any new line in the ledger goes at the end of `LEDGER_` in [profile.h](../src/game/profile.h). Decide what an older traveler should see there before adding it.

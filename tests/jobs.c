@@ -52,7 +52,8 @@ static void tables(void) {
         const Job *j = jobAt(id);
         int kind = id < LONG_NIGHT_TEA ? (id - 1) / JOB_POOL
                    : id < SNAIL_SUPPER ? (id - LONG_NIGHT_TEA) / ROAD_POOL
-                                       : id - SNAIL_SUPPER;
+                   : id < HEDGE_FLOWERS ? id - SNAIL_SUPPER
+                                         : id - HEDGE_FLOWERS;
         assert(j && j->kind == kind && j->title && j->client && j->ask &&
                j->thanks && j->pay >= 6 && j->pay <= 14);
         assert(j->step[0].goal && j->step[0].site == JOB_TARGET);

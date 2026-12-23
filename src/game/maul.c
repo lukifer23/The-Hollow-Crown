@@ -57,14 +57,14 @@ void toll(Game *g, int age) {
     float radius = tollRadius(age, a->clearNote);
     int amount = damage(g, MAUL) + t->bonus + (a->clearNote ? NOTE_BONUS : 0);
     for (int i = 0; i < ENCOUNTERS; i++) {
-        if ((a->struck & (1u << i)) || !hostile(g, i))
+        if ((a->struck & foe(i)) || !hostile(g, i))
             continue;
         Enemy *e = g->enemy + i;
         float d = dist(e->x - hit.x, e->z - hit.z);
         if (fabsf(d - radius) > .52f || !clear(p->area, hit.x, hit.z, e->x, e->z) ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
-        a->struck |= 1u << i;
+        a->struck |= foe(i);
         strike(g, i, MAUL, amount);
         if (i != CAPTAIN && i != ROOK && i != VESPER && encounters[i].kind != WARDEN && e->hp > 0) {
             e->stun = (int)fmaxf(e->stun, a->clearNote ? 42 : 25);

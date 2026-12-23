@@ -33,6 +33,18 @@ const Encounter encounters[] = {
     [UNDERTOW] = {"Undertow", DROWNED_CAPTAIN, CRYPT, 0, 15.6f, 260, 0, 0, 0, 0},
     [UNDERTOW_WISPS] = {"Lantern wisp", WISP, CRYPT, -4.6f, 14, 26, 0, 0, 0, 0},
     [UNDERTOW_WISPS + 1] = {"Lantern wisp", WISP, CRYPT, 4.6f, 14, 26, 0, 0, 0, 0},
+    [BRIAR_FOES] = {"Hedgeback", HEDGEBACK, BRIAR, 12.8f, -7.4f, 54, 0, 0, 0, 0},
+    [BRIAR_FOES + 1] = {"Hedgeback", HEDGEBACK, BRIAR, 12.2f, 3.2f, 54, 0, 0, 0, 0},
+    [BRIAR_FOES + 2] = {"Gloamcap", GLOAMCAP, BRIAR, -11.6f, -7.8f, 34, 0, 0, 0, 0},
+    [BRIAR_FOES + 3] = {"Gloamcap", GLOAMCAP, BRIAR, -14.8f, -1.2f, 34, 0, 0, 0, 0},
+    [BRIAR_FOES + 4] = {"Gloamcap", GLOAMCAP, BRIAR, -11.2f, 4.2f, 34, 0, 0, 0, 0},
+    [BRIAR_FOES + 5] = {"Straw warden", STRAW, BRIAR, 0, -6.6f, 40, 0, 0, 0, 0},
+    [BRIAR_FOES + 6] = {"Straw warden", STRAW, BRIAR, -4, 1.6f, 40, 0, 0, 0, 0},
+    [BRIAR_FOES + 7] = {"Straw warden", STRAW, BRIAR, 4, 1.6f, 40, 0, 0, 0, 0},
+    [BRIAR_FOES + 8] = {"Straw warden", STRAW, BRIAR, 0, 3.6f, 40, 0, 0, 0, 0},
+    [OLD_HEDGE_FOE] = {"Old Hedge", OLD_HEDGE, BRIAR, 0, 16.4f, 240, 0, 0, 0, 0},
+    [HEDGE_CAPS] = {"Gloamcap", GLOAMCAP, BRIAR, -9.4f, 14.8f, 34, 0, 0, 0, 0},
+    [HEDGE_CAPS + 1] = {"Gloamcap", GLOAMCAP, BRIAR, 9.4f, 14.8f, 34, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -46,6 +58,10 @@ const Species species[] = {
     [SENTINEL] = {1.94, 8.6, 11, .52, 2.94, 58, 78, 15},
     [WISP] = {3.42, 9.6, 12, .34, 7.8, 50, 62, 9},
     [DROWNED_CAPTAIN] = {2.52, 13, 15, .68, 3.62, 54, 58, 18},
+    [HEDGEBACK] = {2.1f, 9.5f, 13, .56f, 7.6f, 46, 66, 14},
+    [GLOAMCAP] = {1, 8.6f, 12, .42f, 3.4f, 48, 78, 9},
+    [STRAW] = {2.4f, 7.6f, 13, .4f, 2.62f, 46, 70, 10},
+    [OLD_HEDGE] = {1.75f, 13, 16, 1.02f, 3.9f, 58, 64, 18},
 };
 
 void populate(Game *g) {
@@ -58,9 +74,10 @@ void populate(Game *g) {
     resetVesper(g);
     callPack(g);
     wakeCrypt(g);
+    wakeBriar(g);
 }
 bool hostile(const Game *g, int n) {
-    return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && encounters[n].area == g->p.area &&
+    return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
            (n != BRASS_KEEPER || g->p.puzzle == 3) && (n != VESPER || seekingDawn(&g->p));
 }
 
@@ -120,6 +137,13 @@ static void release(Game *g, int n, bool line, float distance) {
         e->pounce = HOUND_LANDING;
     e->wait = e->pulse ? 83 : s->rest;
     g->sound = ROAR;
+    if (kind == HEDGEBACK || (kind == OLD_HEDGE && e->move == CLOCK_RUSH && !e->pulse)) {
+        e->drive = CHARGE;
+        e->hitWave = 0;
+        e->wait = 0;
+        g->sound = WHIRL;
+        return;
+    }
     if (e->pulse) {
         e->wave = 26;
         e->hitWave = 0;
@@ -133,7 +157,7 @@ static void release(Game *g, int n, bool line, float distance) {
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
         float dot = x * sinf(e->aim) + z * cosf(e->aim);
-        float height = kind == WARDEN || kind == DROWNED_CAPTAIN ? 2.21f : kind == COBBLE ? .94f : 1.33f;
+        float height = kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE ? 2.21f : kind == COBBLE ? .94f : 1.33f;
         if (g->y <= height && line && distance < s->reach &&
             (distance < 1.03f || dot > distance * .26f))
             hurt(g, n, false);
@@ -162,6 +186,38 @@ static void recoil(Game *g, int n) {
     e->z = next.z;
     e->stagger = left;
 }
+float ringReach(int kind) {
+    return kind == GLOAMCAP ? 3.5f : 6.5f;
+}
+static bool shoots(int n) {
+    int kind = encounters[n].kind;
+    return kind == LANTERN_MOTH || kind == WISP;
+}
+// One blade at a time, and one shot beside it. Two warnings never begin
+// together. Story mode shows a single warning. A captain waits for nobody.
+bool waitsTurn(const Game *g, int n) {
+    int kind = encounters[n].kind, busy = 0;
+    if (kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE)
+        return false;
+    for (int k = 0; k < ENCOUNTERS; k++) {
+        const Enemy *e = g->enemy + k;
+        if (k == n || !hostile(g, k))
+            continue;
+        if (!e->wind) {
+            // Whoever has had fewer goes and is ready steps in first.
+            if (shoots(k) == shoots(n) && e->attacks < g->enemy[n].attacks && !e->wait &&
+                !e->stun && e->memory > 0 &&
+                dist(e->x - g->p.x, e->z - g->p.z) < species[encounters[k].kind].reach + 1.4f &&
+                clear(g->p.area, e->x, e->z, g->p.x, g->p.z))
+                return true;
+            continue;
+        }
+        if (!g->opt.mode || shoots(k) == shoots(n) || e->windLength - e->wind < TURN_GAP)
+            return true;
+        busy++;
+    }
+    return busy > 1;
+}
 void advanceEnemy(Game *g, int n) {
     if (n == VESPER) {
         advanceVesper(g);
@@ -181,8 +237,10 @@ void advanceEnemy(Game *g, int n) {
     const Encounter *spawn = encounters + n;
     const Species *s = species + spawn->kind;
     Save *p = &g->p;
-    bool captain = spawn->kind == DROWNED_CAPTAIN, keeper = spawn->kind == WARDEN || captain;
+    bool captain = spawn->kind == DROWNED_CAPTAIN, old = spawn->kind == OLD_HEDGE,
+         keeper = spawn->kind == WARDEN || captain || old;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
+    float pace = e->speed;
     e->speed = 0;
     if (e->pounce)
         --e->pounce;
@@ -194,10 +252,10 @@ void advanceEnemy(Game *g, int n) {
     }
     float away = dist(p->x - spawn->x, p->z - spawn->z);
     // Behind the brass line a visitor is out of sight and out of reach.
-    bool overhead = (p->area==FIELD && g->y>=5) || (cryptFoe(n) && !inDanger(p));
+    bool overhead = (p->area==FIELD && g->y>=5) || (lairFoe(n) && !inDanger(p));
     bool line = !overhead && d <= s->alert + 4 && clear(p->area, e->x, e->z, p->x, p->z);
     if (e->wave) {
-        float r = (27 - e->wave) * .25f;
+        float r = (27 - e->wave) * ringReach(spawn->kind) / 26;
         if (!e->hitWave && fabsf(d - r) <= .484f && line) {
             hurt(g, n, true);
             e->hitWave = 1;
@@ -208,6 +266,15 @@ void advanceEnemy(Game *g, int n) {
         --e->stun;
         return;
     }
+    // Frost lets every second tick go by. Warnings take twice as long too.
+    if (e->chill && --e->chill & 1) {
+        e->speed = pace;
+        return;
+    }
+    if (e->drive && briarFoe(n)) {
+        briarCharge(g, n);
+        return;
+    }
     if (e->wind) {
         if (e->wind > s->windup - 14 && !e->pulse)
             e->aim = e->yaw = atan2f(dx, dz);
@@ -216,7 +283,9 @@ void advanceEnemy(Game *g, int n) {
         return;
     }
     if (e->wait) {
-        --e->wait;
+        // A gloamcap goes under as soon as it has had its breath.
+        if (!--e->wait && spawn->kind == GLOAMCAP && e->memory > 0 && !overhead)
+            gloamDuck(g, n);
         return;
     }
     if (e->memory > 0)
@@ -255,17 +324,24 @@ void advanceEnemy(Game *g, int n) {
         return;
     }
     g->fight.conflict = 175;
-    e->pulse = captain ? e->move && e->attacks % 2 : keeper && e->hp <= spawn->hp * .56f;
-    // Wolves take turns. The second one circles while the first winds up.
-    bool wait = ashWolf(n) && g->enemy[ASH_WOLVES + ((n - ASH_WOLVES) ^ 1)].wind;
-    // A sentinel holds still behind its shield while another one swings.
-    if (spawn->kind == SENTINEL)
-        for (int k = CRYPT_FOES; k < CRYPT_FOES + 3; k++)
-            wait |= k != n && hostile(g, k) && g->enemy[k].wind;
-    if (line && !wait && d < (e->pulse ? 6.03f : s->reach - .38f)) {
+    if (old)
+        hedgeMood(g, n, d);
+    else
+        e->pulse = captain                  ? e->move && e->attacks % 2
+                   : spawn->kind == GLOAMCAP ? 1
+                                             : keeper && e->hp <= spawn->hp * .56f;
+    if (spawn->kind == HEDGEBACK)
+        e->move = CLOCK_RUSH;
+    bool wait = waitsTurn(g, n);
+    if (line && !wait && d < (spawn->kind == GLOAMCAP ? s->reach - .3f
+                          : e->pulse             ? 6.03f
+                          : old && e->move       ? 9.5f
+                                                 : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);
-        e->wind = e->pulse ? 72 : s->windup;
+        e->wind = e->pulse && spawn->kind != GLOAMCAP ? 72 : s->windup;
+        if (spawn->kind == STRAW)
+            e->wind += strawFriends(g, n) ? -6 : 14;
         if (g->opt.mode == 0)
             e->wind += 12;
         e->windLength = e->wind;
@@ -273,6 +349,16 @@ void advanceEnemy(Game *g, int n) {
         return;
     }
     e->state = CHASE;
+    if (spawn->kind == GLOAMCAP) {
+        // It never walks. It simply turns up somewhere else.
+        if (!wait && !gloamDuck(g, n))
+            e->wait = 20;
+        return;
+    }
+    if (spawn->kind == STRAW && line) {
+        strawStep(g, n);
+        return;
+    }
     if (spawn->kind == WISP && line) {
         // Never straight at anyone. It circles, and changes its mind.
         float side = (e->attacks + n) % 2 ? .72f : -.72f, a = atan2f(-dx, -dz) + side;
@@ -283,6 +369,16 @@ void advanceEnemy(Game *g, int n) {
             e->yaw = atan2f(dx, dz);
             return;
         }
+    }
+    // Everybody else keeps a polite step back and moves around the side.
+    // A sentinel holds still behind its shield instead.
+    if (wait && line && spawn->kind != SENTINEL && spawn->kind != HEDGEBACK && d < s->reach + 1.3f) {
+        float a = atan2f(-dx, -dz) + (n % 2 ? .46f : -.46f), ring = s->reach + .7f;
+        Point to = {p->x + ring * sinf(a), p->z + ring * cosf(a)};
+        if (!solid(p->area, to.x, to.z, s->radius))
+            enemyStep(g, n, to, s->speed * .62f, .3f);
+        e->yaw = atan2f(dx, dz);
+        return;
     }
     enemyStep(g, n, e->last, s->speed, .7f);
 }
