@@ -312,6 +312,12 @@ void scene(Game *g) {
         yaw = 0;
         pitch = .327f;
     }
+    if (g->page == OAR_BOUT) {
+        portrait = true;
+        eye = (V){1.5f, 2.75f, 6.1f};
+        yaw = -.13f;
+        pitch = -.02f;
+    }
     if (g->page == ROSE_WINDOW) {
         portrait = true;
         yaw = pitch = 0;
@@ -477,7 +483,7 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
-            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= WARDEN_BOARD) || i == MARCH_DOOR || i == MARCH_OUT ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= CLASP_STAND) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -659,7 +665,11 @@ void scene(Game *g) {
     else if (a == OWLHOLD) {
         holdScene(g);
         workScene(g);
-    }
+    } else if (a == CHOIR) {
+        choirScene(g);
+        workScene(g);
+    } else if (a == CRYPT)
+        cryptScene(g);
     else if (inSkyworks(a)) {
         skyEngine(g);
         if (p.keeper & COURT_SIGNAL)

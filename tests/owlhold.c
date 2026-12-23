@@ -312,7 +312,7 @@ void owlholdWalk(bool returning) {
         press(Y);
         press(LEFT);
         assert(g.page == RECAP && storyCard(&g.p, g.row).quest == Q_LIGHT &&
-               storyCard(&g.p, g.row).plate == STORY_PRINTS - 3);
+               storyCard(&g.p, g.row).plate == STORY_PRINTS - 5);
         mark("lampCut");
         press(SELECT);
         press(SELECT);

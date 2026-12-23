@@ -182,6 +182,23 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {BELLBOUGH, SOUNDING_POST, -3, 33, .48f, 0, 1.88f},
                                    {BELLBOUGH, RAIN_GAUGE, 24, 60, 1.01f, 0, 1.65f},
                                    {MERIDIAN, WING_TRACT, -5.4f, -13.2f, 1.02f, .54f, 1.25f},
+                                   {CHOIR, -1, -6.1f, -7.8f, .72f, 0, 8.5f},
+                                   {CHOIR, -1, -6.1f, 0, .72f, 0, 8.5f},
+                                   {CHOIR, -1, -6.1f, 7.8f, .72f, 0, 8.5f},
+                                   {CHOIR, -1, 6.1f, -7.8f, .72f, 0, 8.5f},
+                                   {CHOIR, -1, 6.1f, 0, .72f, 0, 8.5f},
+                                   {CHOIR, -1, 6.1f, 7.8f, .72f, 0, 8.5f},
+                                   {CHOIR, OAR_RACK, 6.1f, 9.6f, .84f, .32f, 2.1f},
+                                   {CRYPT, -1, -3.4f, -16, .9f, .4f, .5f},
+                                   {CRYPT, -1, -4.4f, -11.2f, .4f, .9f, .9f},
+                                   {CRYPT, -1, 4.3f, -6.2f, .4f, .9f, .9f},
+                                   {CRYPT, -1, -4.4f, -3.6f, .4f, .9f, .9f},
+                                   {CRYPT, -1, -7.1f, -10, .36f, 0, 2.2f},
+                                   {CRYPT, -1, 13.4f, 3.2f, .95f, 0, 1.2f},
+                                   {CRYPT, WEST_CHEST, -14.6f, 10.2f, .55f, .36f, .7f},
+                                   {CRYPT, EAST_CHEST, 14.5f, -7.6f, .36f, .55f, .7f},
+                                   {CRYPT, TIDE_BOOK, -9.9f, 20.6f, .7f, .5f, .95f},
+                                   {CRYPT, CLASP_STAND, 0, 20.5f, .34f, 0, 2.4f},
                                    {HOURWELL, -1, 0, .5f, 2.2f, 2.2f, 1.1f},
                                    {NIGHT_ROOM, NIGHT_PRESS, 0, 6.5f, 1.32f, .88f, 2.44f},
                                    {NIGHT_ROOM, LOST_PLANS, -6, -4, 1.35f, .67f, 1.27f},
@@ -299,6 +316,11 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area == HUSH && fabsf(fabsf(x) - 6.48f) < .784f + r &&
             fabsf(fabsf(z) - 7.682f) < .784f + r)
+            return true;
+        // Open water beside the rafts. Whether a raft has come is in the save.
+        if (area == CHOIR && height < .1f && fabsf(x) > 1.85f && choirGap(z, r) >= 0)
+            return true;
+        if (area == CRYPT && height < 4.4f && cryptSolid(x, z, r))
             return true;
         if (area == RILL && height < .5f && fabsf(x) > 4.5f - r && fabsf(z) < 7.5f + r)
             return true;

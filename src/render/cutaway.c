@@ -28,7 +28,8 @@ void beginCutaway(const Game *g) {
     // Dialogue and field sketches have their own lens. In those shots
     // the subject can be several metres away from the traveler's feet.
     if (g->page == TALK &&
-        (actorIndex(g->dialog) >= 0 || g->dialog == FOX_PERCH || g->dialog == WICK)) {
+        (actorIndex(g->dialog) >= 0 || g->dialog == FOX_PERCH || g->dialog == WICK ||
+         g->dialog == RIVER_WARDEN)) {
         Site actor = liveSite(g, g->dialog);
         x = actor.x;
         z = actor.z;

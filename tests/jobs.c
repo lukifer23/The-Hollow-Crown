@@ -50,7 +50,9 @@ static void ready(Game *v, int slot) {
 static void tables(void) {
     for (int id = 1; id < JOB_END; id++) {
         const Job *j = jobAt(id);
-        int kind = id < LONG_NIGHT_TEA ? (id - 1) / JOB_POOL : (id - LONG_NIGHT_TEA) / ROAD_POOL;
+        int kind = id < LONG_NIGHT_TEA ? (id - 1) / JOB_POOL
+                   : id < SNAIL_SUPPER ? (id - LONG_NIGHT_TEA) / ROAD_POOL
+                                       : id - SNAIL_SUPPER;
         assert(j && j->kind == kind && j->title && j->client && j->ask &&
                j->thanks && j->pay >= 6 && j->pay <= 14);
         assert(j->step[0].goal && j->step[0].site == JOB_TARGET);
@@ -336,12 +338,12 @@ static void wolves(void) {
         p.flags = ARMED;
         p.weapon = SWORD;
         resume(&v, p);
-        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+        for (int n = ASH_WOLVES; n < CRYPT_FOES; n++)
             assert(!hostile(&v, n));
         // Two wolves a slip, and nobody else's den wakes up.
         p.jobs[HUNT] = id;
         resume(&v, p);
-        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+        for (int n = ASH_WOLVES; n < CRYPT_FOES; n++)
             assert(hostile(&v, n) == (n >= first && n < first + WOLVES));
         Save before = v.p;
         strike(&v, first + 1, SWORD, 500);
@@ -356,7 +358,7 @@ static void wolves(void) {
         assert(jobReady(&v.p, HUNT) && v.p.cleared == before.cleared && v.p.flags == before.flags &&
                v.p.gold == before.gold && v.p.xp == before.xp && v.p.watched == before.watched);
         resume(&v, safeProfile(&v));
-        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+        for (int n = ASH_WOLVES; n < CRYPT_FOES; n++)
             assert(!hostile(&v, n));
 
         // Accepted right in the den: they stay away until there is room.
@@ -448,7 +450,7 @@ static void showWay(int slot, const char *view) {
         assert(g.page == MAP && g.desk.mode == JOURNEY_MAP);
         press(SELECT);
     }
-    assert(g.page == PLAY && goal(&g)->site == JOB_TARGET);
+    assert(g.page == PLAY && (goal(&g)->site == JOB_TARGET || g.p.area != workArea(&g, slot)));
 }
 // Follow the live needle until a stop is reached or the goods are complete.
 static void walkStop(int slot) {
@@ -456,6 +458,8 @@ static void walkStop(int slot) {
     for (int i = 0; i < 9000 && jobProgress(&g.p, slot) == before; i++) {
         Point t;
         float d;
+        if (goal(&g)->site != JOB_TARGET)
+            fprintf(stderr, "Slip %d (work %d pin %d progress %d) wants %d in area %d at %.2f %.2f\n", slot, workSlot(&g), g.pin, jobProgress(&g.p, slot), goal(&g)->site, g.p.area, g.p.x, g.p.z);
         assert(goal(&g)->site == JOB_TARGET && guideTurn(&g, &t, &d) && g.guide.found);
         float a = atan2f(t.x - g.p.x, t.z - g.p.z);
         float turn = clamp(remainderf(a - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
@@ -927,4 +931,93 @@ void wardensWalk(void) {
     assert(g.p.xp == armed && armed >= xp && g.p.flags == flags && !g.p.cleared && !g.p.watched &&
            samePages(finishedStories(&g.p), stories) && valid(&g.p));
     puts("PASS four jobs from the wardens' board, Kevin home, two wolves scared and no story touched");
+}
+
+// Turn slips down until the one from the river comes round.
+static void riverSlip(int id) {
+    int slot = jobAt(id)->kind;
+    slip(slot);
+    for (int i = 0; i < 4 && shownJob(&g.p, slot) != id; i++) {
+        press(A);
+        assert(heldJob(&g.p, slot));
+        press(X);
+        press(X);
+        assert(!heldJob(&g.p, slot));
+    }
+    if (shownJob(&g.p, slot) != id)
+        fprintf(stderr, "slot %d shows %d not %d, day %d turns %d clock %d\n", slot, shownJob(&g.p, slot), id, g.p.sunrises, (int)(g.p.jobs[slot] >> 19), (int)g.p.clock);
+    assert(shownJob(&g.p, slot) == id);
+    press(A);
+    assert(heldJob(&g.p, slot) == id);
+}
+void riverJobsWalk(void) {
+    int xp = g.p.xp, day = g.p.sunrises;
+    // Two nights at the inn, and the river's slips go up.
+    for (int night = 1; night <= 2; night++) {
+        visitReader(INNKEEPER, NULL);
+        greetReader(INNKEEPER, NULL);
+        press(Y);
+        assert(g.page == PLAY && g.p.sunrises == day + night);
+        pauseSteps(20);
+    }
+    visitReader(DOT, NULL);
+    backToOwl();
+    riverSlip(GOOD_EVENINGS);
+    mark("riverWork");
+    riverSlip(SPOON_HOME);
+    riverSlip(LOST_CUP);
+    outOfOwl();
+    showWay(LOOKOUT, NULL);
+    for (int hop = 0; hop < 5 && g.p.area != CHOIR; hop++) {
+        int site = goal(&g)->site;
+        seek(site, NULL);
+        use(site);
+    }
+    assert(g.p.area == CHOIR);
+    for (int stop = 0; stop < 3; stop++) {
+        walkStop(LOOKOUT);
+        if (stop == 1)
+            mark("goodEvening");
+    }
+    sameJobs();
+    showWay(DELIVER, NULL);
+    walkStop(DELIVER);
+    showWay(ESCORT, NULL);
+    approach(JOB_TARGET, 4, "foundSpoon");
+    bool seen = false;
+    for (int i = 0; i < 9000 && !jobReady(&g.p, ESCORT); i++) {
+        Point t;
+        float d;
+        assert(goal(&g)->site == JOB_TARGET && guideTurn(&g, &t, &d) && g.guide.found);
+        float a = atan2f(t.x - g.p.x, t.z - g.p.z);
+        float turn = clamp(remainderf(a - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
+        float dir = a - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
+        float pace = d > .4f ? 1 : 0;
+        cmd((Cmd){.turn = turn, .x = pace * sinf(dir), .z = pace * cosf(dir)});
+        if (!seen && jobProgress(&g.p, ESCORT) > 420) { // Look back. She's coming.
+            seen = true;
+            look(g.labor.goose.x, g.labor.goose.z, .16f);
+            mark("spoonFollows");
+        }
+    }
+    assert(seen && jobReady(&g.p, ESCORT));
+    mark("spoonHome");
+    showWay(DELIVER, NULL);
+    for (int hop = 0; hop < 3 && g.p.area != MARCH; hop++) {
+        int site = goal(&g)->site;
+        seek(site, NULL);
+        use(site);
+    }
+    walkStop(DELIVER);
+    sameJobs();
+    backToOwl();
+    int coins = g.p.gold;
+    paid(ESCORT, 13, "spoonThanks");
+    paid(LOOKOUT, 12, NULL);
+    paid(DELIVER, 14, "riverThanks");
+    assert(g.p.gold == coins + 39 && g.p.xp == xp);
+    outOfOwl();
+    resumeTrip();
+    assert(!g.p.flags && !g.p.weapon && completed(&g.p, Q_KEEPER) && valid(&g.p));
+    puts("PASS three jobs from the river, a cup and an otter cub both home");
 }

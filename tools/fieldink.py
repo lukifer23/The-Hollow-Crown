@@ -1626,6 +1626,203 @@ def hushfin(n, key):
     return finish(p)
 
 
+@artist("LEAF_SNAIL")
+def wicksnail(n, key):
+    p = setting(n, "night")
+    # A column with a line of light all the way up the middle of it.
+    coat("#8d8a92", "74 20 L 170 20 L 176 198 L 68 198")
+    wash("#a7a2a6", "82 20 L 108 20 L 106 198 L 76 198")
+    wash(IRON, "150 20 L 170 20 L 176 198 L 158 198")
+    for y in (62, 170):
+        line(SLATE, 1.6, (72, y), (173, y))
+    for w, c in ((13, "#c79d5e"), (8, GOLD), (3.6, WHITE)):
+        trace(c, w, "116 198 Q 106 176 118 160 Q 126 148 122 138")
+    for r, c in ((62, "#b19a7c"), (51, "#d3b57e"), (41, "#ecd294")):
+        dot(121, 106, r, c)
+    # Foot first, then the lantern it was born with.
+    coat(TAN, "96 148 Q 88 120 100 92 Q 106 66 124 54 Q 144 52 146 70 Q 142 92 140 112 Q 142 138 128 152 Q 110 160 96 148")
+    wash(WASH, "104 142 Q 98 118 108 94 Q 114 70 128 60 Q 136 60 134 72 Q 126 92 122 112 Q 122 134 116 146")
+    for a, b in (((128, 58), (114, 32)), ((139, 60), (150, 34))):
+        line(INK, 6, a, b)
+        line(TAN, 3.4, a, b)
+        dot(*b, 6, WHITE, INK, 1.6)
+        dot(b[0] + 1, b[1] - 1, 3.2, DARK)
+    trace(INK, 1.6, "126 74 Q 132 80 139 75")
+    dot(120, 114, 35, BRASS, INK, 2)
+    dot(120, 114, 30, SUN, BRICK, 1.2)
+    dot(120, 114, 23, BUTTER)
+    dot(120, 114, 14, WHITE)
+    spiral = [ray(120, 114, 30 - i * 0.44, i * 0.27) for i in range(62)]
+    line(BRASS, 3, *spiral)
+    for i in range(8):
+        a = i * pi / 4
+        line(GOLD, 1.9, ray(120, 114, 40, a), ray(120, 114, 47 + (i % 2) * 5, a))
+    # Two friends much further up, no bigger than stars.
+    for x, y in ((48, 62), (202, 92)):
+        for r, c in ((8, "#8a7a68"), (4.8, GOLD), (2.2, WHITE)):
+            dot(x, y, r, c)
+    return finish(p)
+
+
+@artist("LEAF_PANEFISH")
+def panefish(n, key):
+    p = setting(n, "water")
+    dot(121, 107, 86, TEAL)
+    dot(121, 107, 72, "#2b8a86")
+    # The window it left, with one gap.
+    coat("#b3a596", "150 26 L 150 62 L 194 80 L 194 48 Q 178 22 150 26", INK, 1.5)
+    for q, c in (((154, 31, 168, 47), "#83b9d0"), ((172, 36, 187, 54), ROSE), ((154, 50, 168, 63), DARK), ((172, 57, 187, 71), LILAC)):
+        x, y, u, v = q
+        fill(c, [(x, y), (u, y + 3), (u, v + 3), (x, v)], INK, 1.3)
+    for x, y, u in ((38, 60, 90), (52, 172, 118), (142, 180, 192)):
+        line(ICE, 1.6, (x, y), (u, y))
+    def pane(x, y, k, colors, turn=0):
+        m = lambda u, v: (x + k * (u * cos(turn) - v * sin(turn)), y + k * (u * sin(turn) + v * cos(turn)))
+        nose, top, back, low, mid = m(-62, 4), m(-6, -42), m(46, 0), m(-6, 42), m(-8, 0)
+        fill(colors[4], [back, m(80, -30), m(70, 0), m(80, 30)], DARK, 2.8 * k)
+        line(DARK, 2 * k, back, m(70, 0))
+        for c, pts in zip(colors, ((nose, top, mid), (top, back, mid), (nose, mid, low), (mid, back, low))):
+            fill(c, pts, DARK, 2.8 * k)
+        line(WHITE, 2 * k, m(-44, -7), m(-13, -31))
+        line(WHITE, 1.4 * k, m(3, -26), m(26, -8))
+        dot(*m(-34, -4), 6.4 * k, WHITE, DARK, 1.5 * k)
+        dot(*m(-35, -4), 3.2 * k, DARK)
+        line(DARK, 1.8 * k, m(-54, 9), m(-44, 12))
+    pane(170, 160, 0.42, (LILAC, SUN, ICE, ROSE, LILAC), -0.24)
+    pane(60, 158, 0.34, (SUN, ROSE, SAGE, ICE, SUN), 0.2)
+    pane(116, 106, 1.0, (ICE, SUN, ROSE, "#a9c98a", LILAC), 0.06)
+    for x, y, r in ((44, 90, 4), (38, 77, 2.8), (46, 68, 1.9)):
+        dot(x, y, r, None, WHITE, 1.2)
+    return finish(p)
+
+
+@artist("LEAF_WARDEN")
+def riverwarden(n, key):
+    p = setting(n, "stone")
+    # Shoulders that fill the page. The page had to be turned to fit them.
+    coat("#3b5a78", "28 196 Q 30 146 66 128 L 176 128 Q 212 146 214 196")
+    wash("#4d7187", "40 190 Q 44 152 72 136 L 92 136 Q 62 162 62 194")
+    for i, x in enumerate((48, 70, 172, 194)):
+        for y in (160, 178):
+            coat("#5f8a80" if (i + y) % 4 else SLATE, f"{x-10} {y-6} Q {x} {y-10} {x+10} {y-6} Q {x+8} {y+9} {x} {y+12} Q {x-8} {y+9} {x-10} {y-6}", INK, 1)
+    coat("#6f9285", "68 92 C 62 58 88 40 121 40 C 154 40 180 58 174 92 C 172 122 146 134 121 134 C 96 134 70 122 68 92")
+    wash("#a9bfa2", "76 96 Q 82 72 106 66 Q 88 88 92 118 Q 78 110 76 96")
+    # Whiskers like a catfish, and reeds for a beard.
+    for s in (-1, 1):
+        trace(INK, 5.4, f"{121+s*38} 100 Q {121+s*66} 92 {121+s*82} 112")
+        trace("#a9bfa2", 3, f"{121+s*38} 100 Q {121+s*66} 92 {121+s*82} 112")
+    for i in range(11):
+        x = 84 + i * 7.4
+        y = 170 + (i * 7) % 13 - abs(i - 5) * 3
+        plume((x, 108), (x + (i - 5) * 0.7, y), 11, SAGE if i % 2 else REED, INK, WASH)
+    coat("#6f9285", "84 104 Q 121 122 158 104 Q 152 116 121 118 Q 90 116 84 104", INK, 1.3)
+    trace(INK, 2.1, "98 101 Q 121 113 144 101")
+    for s in (-1, 1):
+        eye(121 + s * 25, 80, 10, SUN, s * -0.4)
+        plume((121 + s * 12, 62), (121 + s * 42, 63), 10, REED, INK, SAGE)
+    for x in (115, 127):
+        dot(x, 92, 1.8, INK)
+    # The smallest hat in the building.
+    coat(GOLD, "98 40 Q 121 32 146 40 Q 121 48 98 40")
+    coat(SUN, "108 38 L 111 18 Q 121 13 132 18 L 135 38 Q 121 43 108 38")
+    line(RED, 4, (110, 33), (134, 33))
+    # Finger and thumb round a very small cup.
+    coat("#6f9285", "158 196 Q 158 166 176 158 Q 190 152 192 162 Q 190 170 180 174 Q 194 176 190 186 Q 186 196 180 200")
+    coat("#6fc4ff", "188 148 L 208 148 L 205 164 L 191 164")
+    line(WHITE, 1.6, (191, 151), (193, 161))
+    trace(INK, 1.7, "207 152 Q 215 153 206 160")
+    for x in (194, 201):
+        trace(PAPER, 2, f"{x} 144 Q {x+4} 138 {x} 133 Q {x-4} 128 {x} 122")
+    return finish(p)
+
+
+@artist("LEAF_SENTINEL")
+def sentinel(n, key):
+    p = setting(n, "stone")
+    # Kelp cloak first, so the shield can stand in front of everything.
+    for i in range(6):
+        plume((92 + i * 11, 74), (80 + i * 15, 176 + (i * 13) % 17), 13, REED if i % 2 else SAGE, INK, STEM)
+    coat("#47606a", "96 116 L 150 116 L 146 160 L 150 194 L 130 194 L 124 160 L 118 194 L 98 194 L 102 160")
+    coat("#5d7d88", "88 78 Q 123 60 158 78 L 152 122 Q 123 134 94 122")
+    wash("#83a4ab", "96 82 Q 108 74 116 74 L 112 122 L 100 118")
+    coat("#5d7d88", "101 66 C 99 34 111 22 123 22 C 136 22 147 34 145 66 Q 123 78 101 66")
+    coat(DARK, "107 47 L 139 47 L 137 59 L 109 59", INK, 1.2)
+    for s in (-1, 1):
+        dot(123 + s * 8, 53, 3.6, "#76f0c8")
+        dot(123 + s * 8, 53, 1.4, WHITE)
+    for x, y, r in ((151, 84, 5), (158, 92, 4), (148, 95, 3.4)):
+        dot(x, y, r, PAPER)
+        dot(x, y, r * 0.4, IRON)
+    # Sword, held quite politely.
+    coat("#c3d0d2", "184 168 L 178 58 Q 184 42 190 58 L 194 168")
+    line(BRASS, 6, (174, 168), (204, 166))
+    line(WALNUT, 7, (189, 168), (190, 190))
+    coat("#47606a", "154 88 Q 184 108 196 168 Q 188 180 178 172 Q 168 128 146 112")
+    # A church door makes a very good shield.
+    coat(WALNUT, "44 194 L 44 104 Q 48 72 76 58 Q 104 72 108 104 L 108 194")
+    wash("#8a5140", "50 190 L 50 106 Q 54 84 68 72 L 66 190")
+    for y in (104, 142, 178):
+        line("#4f8f86", 7, (44, y), (108, y))
+        for x in (52, 76, 100):
+            dot(x, y, 2.4, SUN)
+    line(INK, 1.4, (76, 60), (76, 194))
+    return finish(p)
+
+
+@artist("LEAF_WISP")
+def wisp(n, key):
+    p = setting(n, "night")
+    trace("#8fe8ff", 2.4, "30 160 Q 62 190 82 150 Q 96 118 70 104 Q 46 96 52 72")
+    trace(WHITE, 1, "30 160 Q 62 190 82 150 Q 96 118 70 104 Q 46 96 52 72")
+    # The cage is bent. The flame has opinions.
+    coat("#4f8fd0", "126 158 C 86 142 90 104 108 90 Q 112 104 120 98 C 118 68 128 48 148 34 Q 144 62 158 80 C 178 104 170 146 126 158")
+    coat("#8fe8ff", "128 152 C 102 140 104 116 116 104 Q 122 114 128 106 Q 128 84 142 66 Q 142 88 152 98 C 162 118 156 142 128 152", "#4f8fd0", 1.2)
+    coat(WHITE, "130 146 C 116 138 118 124 126 116 Q 132 122 136 110 C 148 122 146 140 130 146", None)
+    for x in (118, 140):
+        dot(x, 128, 3, DARK)
+    trace(DARK, 1.8, "122 138 Q 130 132 138 139")
+    for a, b in (((84, 160), (96, 62)), ((176, 160), (170, 62)), ((130, 168), (138, 50))):
+        line(BRASS, 4.4, a, b)
+        line(GOLD, 1.6, a, b)
+    coat(BRASS, "78 158 L 182 158 Q 176 180 130 182 Q 84 180 78 158")
+    coat(GOLD, "88 64 Q 132 26 178 62 Q 134 76 88 64")
+    line(BRASS, 4, (134, 40), (136, 22))
+    for x, y in ((200, 92), (212, 128), (62, 40), (196, 44)):
+        coat("#8fe8ff", f"{x} {y-7} L {x+4} {y} L {x} {y+7} L {x-4} {y}", None)
+    return finish(p)
+
+
+@artist("LEAF_UNDERTOW")
+def undertow(n, key):
+    p = setting(n, "stone")
+    for i in range(7):
+        plume((82 + i * 13, 90), (60 + i * 20, 188 + (i * 11) % 13), 16, REED if i % 2 else SAGE, INK, STEM)
+    coat("#415a75", "76 98 Q 122 70 168 98 L 164 196 L 80 196")
+    wash("#5f8fc4", "84 104 Q 100 92 110 92 L 106 190 L 88 190")
+    line(GOLD, 6, (78, 150), (166, 150))
+    line(GOLD, 3, (122, 92), (122, 196))
+    # A crest of coral, like a very stern crown.
+    for x, y in ((90, 34), (106, 18), (123, 10), (140, 18), (156, 34)):
+        plume((123, 52), (x, y), 9, CLAY, INK, ROSE)
+    coat("#415a75", "94 90 C 88 52 104 38 123 38 C 142 38 158 52 152 90 Q 123 104 94 90")
+    coat(DARK, "101 64 L 145 64 L 142 80 L 104 80", INK, 1.2)
+    for s in (-1, 1):
+        dot(123 + s * 11, 72, 4.6, "#8fe8ff")
+        dot(123 + s * 11, 72, 1.8, WHITE)
+    # An anchor on the end of a pole.
+    line(WALNUT, 7, (202, 200), (202, 60))
+    coat("#c3cbd6", "198 74 L 198 34 L 206 34 L 206 74")
+    trace(INK, 11, "176 56 Q 180 80 202 80 Q 224 80 228 56")
+    trace("#c3cbd6", 7, "176 56 Q 180 80 202 80 Q 224 80 228 56")
+    coat("#415a75", "160 104 Q 192 112 208 134 Q 204 148 192 146 Q 172 136 152 134")
+    # And a bell full of light, in case anyone is late.
+    coat("#415a75", "86 104 Q 54 112 44 132 Q 48 144 60 142 Q 76 134 92 134")
+    coat("#6fae9c", "36 178 Q 40 144 50 138 Q 62 138 66 146 Q 74 160 76 178")
+    coat("#8fe8ff", "44 178 L 68 178 Q 64 196 56 198 Q 48 196 44 178", "#4f8fd0", 1.2)
+    dot(56, 185, 3, WHITE)
+    return finish(p)
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

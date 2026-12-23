@@ -194,7 +194,12 @@ static void effect(Mixer *m, const Game *g) {
         float amp = .19f + .152f * clamp(1 - range / 13, 0, 1);
         if (kind == LANTERN_MOTH)
             fx(m, S_HOOT, 65 + v, amp);
-        else if (kind == WARDEN || kind == COBBLE) {
+        else if (kind == WISP)
+            fx(m, S_HOOT, 77 + v, amp * .7f);
+        else if (kind == SENTINEL || kind == DROWNED_CAPTAIN) {
+            fx(m, S_STEEL, kind == SENTINEL ? 51 : 43, amp * .84f);
+            fx(m, S_CHUFF, kind == SENTINEL ? 56 : 49, amp * .7f);
+        } else if (kind == WARDEN || kind == COBBLE) {
             fx(m, S_STEEL, kind == WARDEN ? 47 : 58, amp * .81f);
             fx(m, S_CHUFF, kind == WARDEN ? 53 : 65, amp * .76f);
         } else

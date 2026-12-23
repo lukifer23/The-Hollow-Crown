@@ -1,0 +1,221 @@
+#include "game.h"
+
+// The side door hangs in the passage until its bolt has been drawn.
+bool sideDoor(const Save *p, float x, float z, float r) {
+    return p->area == CRYPT && !(p->crypt & DREW_BOLT) && fabsf(x + 11.6f) < .2f + r &&
+           fabsf(z + 18.25f) < 1.25f + r;
+}
+
+bool validCrypt(const Save *p) {
+    unsigned k = p->crypt;
+    if (k & ~(unsigned)CRYPT_BITS)
+        return false;
+    if (p->area == CRYPT && !(k & ENTERED_CRYPT))
+        return false;
+    if (k && !(p->choir & MET_WARDEN))
+        return false;
+    if ((k & ~READ_WARNING) && !(k & READ_WARNING))
+        return false;
+    if ((k & ~(READ_WARNING | ENTERED_CRYPT)) && !(k & ENTERED_CRYPT))
+        return false;
+    return (!(k & BEAT_SENTINEL) || (k & SAW_SENTINEL)) && (!(k & BEAT_WISP) || (k & SAW_WISP)) &&
+           (!(k & BEAT_UNDERTOW) || (k & SAW_UNDERTOW)) &&
+           (!(k & TIDE_CLASP) || (k & BEAT_UNDERTOW));
+}
+bool cryptOpen(const Save *p, int site) {
+    if (site == CRYPT_DOOR)
+        return p->choir & MET_WARDEN;
+    if (site == CLASP_STAND)
+        return p->crypt & BEAT_UNDERTOW;
+    return true;
+}
+bool inDanger(const Save *p) {
+    return p->area == CRYPT && p->z > CRYPT_LINE;
+}
+bool cryptFoe(int n) {
+    return n >= CRYPT_FOES && n < ENCOUNTERS;
+}
+void wakeCrypt(Game *g) {
+    for (int n = CRYPT_FOES; n < ENCOUNTERS; n++) {
+        const Encounter *e = encounters + n;
+        bool gone = g->p.area != CRYPT || n >= UNDERTOW_WISPS || (n == UNDERTOW && (g->p.crypt & BEAT_UNDERTOW));
+        g->enemy[n] = (Enemy){.x = e->x, .z = e->z, .hp = gone ? 0 : e->hp, .yaw = PI, .state = PATROL};
+    }
+}
+
+// A big shield covers the front. It comes down for the swing, for the rest
+// afterwards, and when a perfect guard rocks it.
+bool shieldUp(const Game *g, int n) {
+    const Enemy *e = g->enemy + n;
+    if (encounters[n].kind != SENTINEL || e->stun || e->wind || e->wait || e->state == PATROL)
+        return false;
+    float x = g->p.x - e->x, z = g->p.z - e->z;
+    return x * sinf(e->yaw) + z * cosf(e->yaw) > .42f * dist(x, z);
+}
+int cryptBlow(Game *g, int n, int weaponId, int amount) {
+    Enemy *e = g->enemy + n;
+    if (!shieldUp(g, n))
+        return amount;
+    if (weaponId == MAUL) {
+        // Something heavy enough simply knocks it aside.
+        e->stun = 52;
+        e->state = RECOVER;
+        note(g, "Shield knocked aside!");
+        return amount;
+    }
+    if (!g->notice)
+        note(g, "Its shield is up   /   Wait for the swing");
+    return amount > 7 ? amount / 6 : 1;
+}
+static void reward(Game *g, const char *name, int xp, int coins) {
+    Save *p = &g->p;
+    int before = p->xp, gold = p->gold;
+    gainExperience(p, xp);
+    p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
+    char line[72];
+    snprintf(line, sizeof line, "%s    +%d XP    +%d coin%s", name, p->xp - before, p->gold - gold,
+             p->gold - gold == 1 ? "" : "s");
+    note(g, line);
+}
+void cryptWon(Game *g, int n) {
+    Save *p = &g->p;
+    g->sound = CHIME;
+    g->save = 1;
+    if (n == UNDERTOW) {
+        p->crypt |= SAW_UNDERTOW | BEAT_UNDERTOW;
+        bookmark(g, LEAF_UNDERTOW);
+        for (int k = UNDERTOW_WISPS; k < ENCOUNTERS; k++)
+            if (g->enemy[k].hp > 0) {
+                g->enemy[k].hp = 0;
+                g->enemy[k].fading = STILL_TICKS;
+            }
+        reward(g, "Undertow stands down", 60, 40);
+        g->sound = DEEP_BELL;
+        return;
+    }
+    bool wisp = encounters[n].kind == WISP;
+    p->crypt |= wisp ? SAW_WISP | BEAT_WISP : SAW_SENTINEL | BEAT_SENTINEL;
+    bookmark(g, wisp ? LEAF_WISP : LEAF_SENTINEL);
+    reward(g, wisp ? "Wisp put out" : "Armor empty again", wisp ? 3 : 5, wisp ? 1 : 2);
+}
+// Half beaten, the captain calls for light.
+void cryptPhase(Game *g) {
+    Enemy *e = g->enemy + UNDERTOW;
+    if (e->move || e->hp <= 0 || e->hp > encounters[UNDERTOW].hp / 2)
+        return;
+    e->move = 1;
+    e->wind = 0;
+    e->state = RECOVER;
+    e->wait = 70;
+    for (int k = UNDERTOW_WISPS; k < ENCOUNTERS; k++) {
+        const Encounter *d = encounters + k;
+        g->enemy[k] = (Enemy){.x = d->x, .z = d->z, .hp = d->hp, .yaw = PI, .state = CHASE, .memory = 174,
+                              .last = {g->p.x, g->p.z}, .wait = 60};
+        impact(g, d->x, d->z, 1.3f, 0x8fe8ff, 3);
+    }
+    note(g, "Undertow rings for his lanterns!");
+    g->sound = DEEP_BELL;
+}
+void cryptTick(Game *g) {
+    Save *p = &g->p;
+    if (p->area != CRYPT || g->page != PLAY)
+        return;
+    cryptPhase(g);
+    // Seen from a sensible distance is enough for Ivi's book.
+    for (int n = CRYPT_FOES; n < ENCOUNTERS; n++) {
+        int kind = encounters[n].kind;
+        unsigned saw = n == UNDERTOW ? SAW_UNDERTOW : kind == WISP ? SAW_WISP : SAW_SENTINEL;
+        const Enemy *e = g->enemy + n;
+        float x = e->x - p->x, z = e->z - p->z, d = dist(x, z);
+        if ((p->crypt & saw) || !hostile(g, n) || d > 12 ||
+            x * sinf(p->yaw) + z * cosf(p->yaw) < .8f * d || !clear(CRYPT, p->x, p->z, e->x, e->z))
+            continue;
+        p->crypt |= saw;
+        bookmark(g, n == UNDERTOW ? LEAF_UNDERTOW : kind == WISP ? LEAF_WISP : LEAF_SENTINEL);
+        g->save = 1;
+    }
+}
+
+static const char *hoard(Game *g, unsigned fact, int coins, int item, int count, const char *line,
+                         const char *empty) {
+    Save *p = &g->p, next = *p;
+    if (p->crypt & fact)
+        return empty;
+    if (!changeStock(&next, item, count))
+        return "There's something good in here, but your bag is full. It'll keep.";
+    next.crypt |= fact;
+    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
+    *p = next;
+    g->save = 1;
+    g->sound = CHIME;
+    return line;
+}
+const char *cryptVisit(Game *g, int site) {
+    Save *p = &g->p;
+    switch (site) {
+    case CRYPT_DOOR:
+        if (!(p->crypt & READ_WARNING)) {
+            p->crypt |= READ_WARNING;
+            g->save = 1;
+            g->sound = TONE_LOW;
+            return "DANGER. Old armor walks below, and it will swing at you. You never need to go "
+                   "in. If you do, the lamp by the stairs is safe. Signed, a Warden.";
+        }
+        p->crypt |= ENTERED_CRYPT;
+        vaultArrival(g, CRYPT_OUT, 0, 1);
+        wakeCrypt(g);
+        g->pitch = .04f;
+        note(g, "The Low Crypt   /   Danger past the brass line");
+        return NULL;
+    case CRYPT_OUT:
+        vaultArrival(g, CRYPT_DOOR, 1, 0);
+        wakeCrypt(g);
+        note(g, places[p->area].name);
+        return NULL;
+    case OSIER_SHELF:
+        if (!(p->crypt & READ_SHELF)) {
+            p->crypt |= READ_SHELF;
+            g->save = 1;
+        }
+        g->sound = RUSTLE;
+        return "Seven pairs of shoes, a kite, a ladle. A card says 'Osier. Keep dry. They're "
+               "coming back for these.' Someone still dusts them, very carefully.";
+    case TIDE_BOOK:
+        if (!(p->crypt & READ_TIDES)) {
+            p->crypt |= READ_TIDES;
+            g->save = 1;
+        }
+        g->sound = RUSTLE;
+        return "'Bell at Osier, forty quiet winters. Bell gone to the palace, and the deep turned "
+               "over. We lost nine streets.' The last line is new. 'She's here now. It sleeps.'";
+    case SIDE_BOLT:
+        if (p->crypt & DREW_BOLT)
+            return "The bolt is drawn. The lamp by the stairs is just the other side.";
+        p->crypt |= DREW_BOLT;
+        g->save = 1;
+        g->sound = WOOD_LOW;
+        return "Clunk! The side door swings open. There's the lamp, and the stairs. That's a much "
+               "shorter way back.";
+    case WEST_CHEST:
+        return hoard(g, WEST_HOARD, 18, SKY_GLASS, 2,
+                     "18 coins and two pieces of sky glass, wrapped in a sock. The sock says "
+                     "'Not treasure' on it. It was very nearly believable.",
+                     "Only the sock is left. It still says 'Not treasure'.");
+    case EAST_CHEST:
+        return hoard(g, EAST_HOARD, 26, NECTAR, 1,
+                     "26 coins and a bottle of cordial, still sealed. The label says 'For whoever "
+                     "gets this far. Well done. Drink something.'",
+                     "The chest is empty now, apart from a very smug crab made of tin.");
+    case CLASP_STAND:
+        if (p->crypt & TIDE_CLASP)
+            return "Undertow's helmet, tidy on its stand. It looks lighter without him. The tide "
+                   "clasp on your sleeve gives a small warm click.";
+        p->crypt |= TIDE_CLASP;
+        g->save = 1;
+        g->sound = TRUE_NOTE;
+        return "A silver clasp in the shape of a wave. It snaps onto your sleeve. Tide clasp! "
+               "Holding your guard costs half as much stamina, everywhere.";
+    default:
+        return NULL;
+    }
+}

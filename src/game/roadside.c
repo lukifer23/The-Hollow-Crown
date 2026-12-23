@@ -6,11 +6,14 @@ const uint16_t roadDistricts[ROAD_KINDS] = {[TOAST_MOTH] = BOUGH_PATHS,
                                             [LANTERN_OWL] = WARDENS_HALL,
                                             [STAIR_OTTER] = MARCH_TOWN,
                                             [CURTSEY_BIRD] = MARCH_TOWN,
-                                            [HUSHFIN] = MARCH_TOWN};
+                                            [HUSHFIN] = MARCH_TOWN,
+                                            [WICK_SNAIL] = SUNK_CHOIR,
+                                            [PANE_FISH] = SUNK_CHOIR};
 _Static_assert((int)ROAD_KINDS == (int)ROAD_PAGES &&
-                   LEAF_HUSHFIN - LEAF_TOAST + 1 == (int)ROAD_KINDS,
+                   LEAF_PANEFISH - LEAF_TOAST + 1 == (int)ROAD_KINDS,
                "One stable page for each creature of the road");
-static const int homeland[ROAD_KINDS] = {BELLBOUGH, OWLHOLD, MARCH, MARCH, MARCH};
+static const int homeland[ROAD_KINDS] = {BELLBOUGH, OWLHOLD, MARCH, MARCH, MARCH,
+                                         CHOIR,     CHOIR};
 
 // Each animal has to be there to be seen. The facts only ever grow, so a
 // sighting that was honest once stays valid for good.
@@ -25,6 +28,9 @@ bool roadHome(const Save *p, int kind) {
     case CURTSEY_BIRD:
     case HUSHFIN:
         return p->march & ROW_SET;
+    case WICK_SNAIL:
+    case PANE_FISH:
+        return p->choir & ENTERED_CHOIR;
     default:
         return false;
     }
@@ -42,8 +48,19 @@ static Point closest(const Save *p, const Point *spots, int n) {
 Roost roadPerch(const Game *g, int kind) {
     static const Point wading[] = {{-12.3f, 19.2f}, {-20.3f, 53.2f}, {-11.4f, -12.6f}};
     static const Point school[] = {{-24.3f, 51.3f}, {-12.8f, 8.2f}};
+    // On the columns of the drowned hall, and in its three channels.
+    static const Point column[] = {{-6.1f, -8.42f}, {6.1f, .62f}, {-6.1f, 7.18f}};
+    static const Point channel[] = {{3.6f, -7.8f}, {-3.6f, 0}, {3.6f, 7.8f}};
     const Save *p = &g->p;
     switch (kind) {
+    case WICK_SNAIL:
+    {
+        // Each one keeps to its own side of the stone.
+        Point at = closest(p, column, COUNT(column));
+        return (Roost){at, 2.05f, at.z > 0 && at.z < 1 ? 0 : PI};
+    }
+    case PANE_FISH:
+        return (Roost){closest(p, channel, COUNT(channel)), -.4f, 0};
     case TOAST_MOTH: {
         Point at = closest(p, roadPosts, roadsLit(p) ? roadsLit(p) : 1);
         float in = at.z > 15.5f ? -.9f : .9f;
@@ -61,7 +78,7 @@ Roost roadPerch(const Game *g, int kind) {
 }
 
 int watchingRoad(const Game *g) {
-    static const float reach[ROAD_KINDS] = {7.5f, 9, 8, 9, 8.5f};
+    static const float reach[ROAD_KINDS] = {7.5f, 9, 8, 9, 8.5f, 6.5f, 6.5f};
     const Save *p = &g->p;
     if (g->moving || g->y || g->fight.conflict || g->attack || g->dodge || p->riding ||
         drawing(g) || g->page != PLAY)
@@ -78,6 +95,9 @@ int watchingRoad(const Game *g) {
         float x = h.at.x - p->x, z = h.at.z - p->z, d = dist(x, z);
         if (d > reach[k] || d > near || d < .4f || x * sinf(p->yaw) + z * cosf(p->yaw) < .84f * d)
             continue;
+        // Nobody can see a snail through a column.
+        if (k == WICK_SNAIL && z * cosf(h.yaw) > .1f * d)
+            continue;
         near = d;
         match = k;
     }
@@ -90,14 +110,15 @@ bool studyRoad(Game *g, Cmd c) {
     static const char *const hello[ROAD_KINDS] = {
         "Toast moth!   Hold L1 for a closer look", "That owl blinked!   Hold L1 for a closer look",
         "Stair otter!   Hold L1 for a closer look",
-        "Curtsey bird!   Hold L1 for a closer look", "Hushfins!   Hold L1 for a closer look"};
+        "Curtsey bird!   Hold L1 for a closer look", "Hushfins!   Hold L1 for a closer look",
+        "Wick snail!   Hold L1 for a closer look", "Pane fish!   Hold L1 for a closer look"};
     static const int voice[ROAD_KINDS] = {MOTH_TICK, OWL_WHIRR, OTTER_CHIRP, CURTSEY_PIPE,
-                                          HUSH_PLOP};
+                                          HUSH_PLOP, MOTH_TICK, HUSH_PLOP};
     Wildlife *w = &g->wild;
     Save *p = &g->p;
     w->road = 0;
     int area = p->area;
-    if (area != BELLBOUGH && area != OWLHOLD && area != MARCH)
+    if (area != BELLBOUGH && area != OWLHOLD && area != MARCH && area != CHOIR && area != CRYPT)
         return false;
     int k = watchingRoad(g);
     if (k < 0)
@@ -264,7 +285,7 @@ bool validTracks(const Save *p) {
     for (int i = 0; i < ROAD_KINDS; i++) {
         unsigned v = p->roadLife[i];
         if (v && ((v & 0x8000u) || (v & LOCALE_BITS) != roadDistricts[i] || !roadHome(p, i) ||
-                  (homeland[i] == OWLHOLD && (v & RAIN_NOTED))))
+                  (!outside(homeland[i]) && (v & RAIN_NOTED))))
             return false;
     }
     const int larder[] = {p->hushfins, p->eels, p->soup, p->storedHush, p->storedEels,
@@ -367,13 +388,20 @@ const Task *wardensWay(int from, int to) {
     static const Task east = {0, MARCH_DOOR, "Through the east doors"};
     static const Task south = {0, HOLD_OUT, "Back to Bellbough"};
     static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
+    static const Task down = {0, CHOIR_STEPS, "Down the red steps"};
+    static const Task up = {0, CHOIR_OUT, "Back up the red steps"};
+    static const Task stairs = {0, CRYPT_OUT, "Back up to the choir"};
     if (from == to)
         return NULL;
+    if (from == CRYPT)
+        return &stairs;
+    if (from == CHOIR)
+        return &up;
     if (from == MARCH)
-        return &west;
+        return to == CHOIR ? &down : &west;
     if (from == OWLHOLD)
-        return to == MARCH ? &east : &south;
-    if (to != MARCH && to != OWLHOLD)
+        return to == MARCH || to == CHOIR ? &east : &south;
+    if (to != MARCH && to != OWLHOLD && to != CHOIR)
         return roadTo(from, to);
     return from == BELLBOUGH ? &fort : roadTo(from, BELLBOUGH);
 }

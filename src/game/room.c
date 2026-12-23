@@ -11,6 +11,8 @@ static const Furnishing catalogue[FURNITURE_IDS] = {
     [PENNY_LAMP] = {.name = "Beetle lantern", .source = "Find a soft bed for a little passenger."},
     [OTTER_PRINT] = {.name = "Four otters",
                      .source = "Find out who has been taking Dot's road lamps."},
+    [CHOIR_GLASS] = {.name = "Small window",
+                     .source = "Help the River Warden decide about the bell."},
     [BARLEY_BOX] = {.name = "Barley music box",
                     .source = "Help Vico. Keep six notes across any rides."},
     [TOR_TREE] = {.name = "Tor's paper tree",
@@ -92,6 +94,8 @@ bool knownDesign(const Save *p, int id) {
         return p->skyInk;
     case NIGHT_GLASS:
         return p->printer & SKY_MODEL;
+    case CHOIR_GLASS:
+        return p->choir & TOLD_JOSS;
     case OTTER_PRINT:
         return p->tracks & JUNIOR;
     case PENNY_LAMP:

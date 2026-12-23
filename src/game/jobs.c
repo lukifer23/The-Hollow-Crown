@@ -166,6 +166,41 @@ static const Job jobs[JOB_END] = {
                      "ferns. Make a noise at them. A big one.",
                      "Quiet as anything. My socks and I are very grateful.", 4, 0,
                      .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding.")},
+                     .where = {BELLBOUGH}},
+    [SNAIL_SUPPER] = {GATHER, 9, "Supper for the snails", "River Warden",
+                      "The wick snails have earned a treat. They like honeycomb. Two would do. "
+                      "They eat very slowly, so there's no hurry at all.",
+                      "They've noticed it. By Thursday they'll be delighted.", COMB, 2,
+                      .step = {GO("Gather 2 honeycombs")}},
+    [LOST_CUP] = {DELIVER, 14, "A cup that isn't mine", "River Warden",
+                  "A blue cup came down with the tide. It's a lovely cup, but it isn't mine. It "
+                  "belongs in the cup house, up in the March. It's by my left boot.",
+                  "Is it back with its friends? Good. I did wash it.", 0, 2,
+                  {{-3.4f, 11.2f}, {-15.4f, 43}},
+                  {GO("Pick up the cup by the big boot"), GO("Take the cup to the cup house")},
+                  {"Cup packed   /   The cup house", "The cup is home"},
+                  {CHOIR, MARCH}},
+    [GOOD_EVENINGS] = {LOOKOUT, 12, "Say good evening for me", "River Warden",
+                       "I say good evening to the windows every night, but my knees are stiff. "
+                       "Would you stand by three of them for a moment? They notice.",
+                       "They looked brighter, didn't they? They like you.", 0, 3,
+                       {{10.6f, -12.6f}, {-10.6f, -12.6f}, {10.6f, -4.5f}},
+                       {GO("Say good evening to the bell"), GO("Say good evening to the fish"),
+                        GO("Say good evening to the boat")},
+                       {"Good evening, bell", "Good evening, fish", "Good evening, boat"},
+                       {CHOIR, CHOIR, CHOIR}},
+    [SPOON_HOME] = {ESCORT, 13, "Spoon missed the boat", "Joss",
+                    "An otter cub rode down with me to look at the glass fish. Now she won't "
+                    "cross the rafts alone. Walk her back to the red steps, would you?",
+                    "She sat on my foot all the way home. I didn't dare move it.", 0, 1,
+                    .step = {GO("Find Spoon near the big boots"), GO("Walk Spoon to the red steps"),
+                             GO("Go back for Spoon")},
+                    .where = {CHOIR}},
+    [DOCK_WOLVES] = {HUNT, 14, "Somebody ate my rope", "Joss",
+                     "Two ash wolves keep chewing my ropes, out past the dry dock. I need those. "
+                     "Give them a fright and they'll run home to the hills.",
+                     "Not one more bite. I've tied a bell to the rope, just in case.", 5, 0,
+                     .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding.")},
                      .where = {BELLBOUGH}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
@@ -178,15 +213,18 @@ typedef struct {
 static const Lane roadLanes[] = {
     {6, {{4, 16.6f}, {19, 16.4f}, {26, 20.5f}, {30.5f, 16.6f}, {37.6f, 15.8f}, {40.4f, 17.6f}}},
     {6, {{-16, 49.6f}, {-15.4f, 43}, {-9, 34}, {-6, 23}, {-2.2f, 1}, {-8.6f, -14.6f}}}};
+static const Lane choirLane = {
+    6, {{-7.6f, 11.4f}, {-1.2f, 10.2f}, {.3f, 7.8f}, {-.3f, 0}, {.3f, -7.8f}, {0, -14.2f}}};
 static const Lane gooseLanes[] = {{4, {{98, -32}, {91, -54}, {80, -68}, {70, -67}}},
                              {4, {{23, -48}, {54, -57}, {80, -68}, {70, -67}}},
                              {5, {{-58, -43}, {-38, -51}, {-18, -45}, {0, -36}, {0, -27}}}};
 _Static_assert(COUNT(gooseLanes) == GOOSE_PROFESSOR - GOOSE_BISCUIT + 2, "One lane for each goose");
 _Static_assert(COUNT(roadLanes) == ROAD_POOL && BUTTON_HOME == KEVIN_HOME + 1, "One lane each");
 _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_POOL &&
-                   JOB_END == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL,
+                   SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
+                   JOB_END == SNAIL_SUPPER + JOB_SLOTS,
                "Fill each pool on both boards");
-_Static_assert(ENCOUNTERS == ASH_WOLVES + 5 * WOLVES, "One den for each hunt");
+_Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
 
 const Job *jobAt(int id) {
@@ -239,13 +277,20 @@ bool jobOpen(const Save *p, int id) {
         return (p->march & (ROW_SET | MET_POLLARD)) == (ROW_SET | MET_POLLARD);
     case BUTTON_HOME:
         return p->tracks & JUNIOR;
+    case SNAIL_SUPPER:
+    case LOST_CUP:
+    case GOOD_EVENINGS:
+    case SPOON_HOME:
+    case DOCK_WOLVES:
+        return p->choir & MET_WARDEN;
     default:
         return true;
     }
 }
 bool eastward(const Save *p) {
     return (p->hold & OWL_BADGE) &&
-           (p->area == BELLBOUGH || p->area == OWLHOLD || p->area == MARCH);
+           (p->area == BELLBOUGH || p->area == OWLHOLD || p->area == MARCH || p->area == CHOIR ||
+            p->area == CRYPT);
 }
 int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
@@ -253,6 +298,13 @@ int boardSite(const Save *p) {
 static int offerAfter(const Save *p, int slot, int turns) {
     if (!eastward(p))
         return villageOffer(p, slot, turns);
+    // Three to choose from once the River Warden sends work up as well.
+    if (jobOpen(p, SNAIL_SUPPER + slot)) {
+        int k = (p->sunrises + turns) % (ROAD_POOL + 1), far = LONG_NIGHT_TEA + slot * ROAD_POOL + k;
+        if (k == ROAD_POOL)
+            return SNAIL_SUPPER + slot;
+        return jobOpen(p, far) ? far : LONG_NIGHT_TEA + slot * ROAD_POOL;
+    }
     // The first of each pair never needs more than the owl.
     int first = LONG_NIGHT_TEA + slot * ROAD_POOL, id = first + (p->sunrises + turns) % ROAD_POOL;
     return jobOpen(p, id) ? id : first;
@@ -319,7 +371,7 @@ static int firstWolf(int id) {
 }
 static void hidePack(Game *g) {
     g->labor.pack = false;
-    for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+    for (int n = ASH_WOLVES; n < CRYPT_FOES; n++)
         g->enemy[n] = (Enemy){.x = encounters[n].x, .z = encounters[n].z, .toy = n};
 }
 void callPack(Game *g) {
@@ -419,6 +471,8 @@ bool finishJob(Game *g, int slot) {
 }
 
 static const Lane *laneOf(int id) {
+    if (id == SPOON_HOME)
+        return &choirLane;
     return id >= KEVIN_HOME ? roadLanes + id - KEVIN_HOME : gooseLanes + id - GOOSE_BISCUIT;
 }
 int laneArea(int id) {

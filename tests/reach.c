@@ -51,6 +51,8 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.amber |= FAIR_SPAN;
     g.p.hold |= OWL_BADGE;
     g.p.tracks = TRACK_BITS;
+    g.p.crypt = CRYPT_BITS;
+    g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
         g.p.march |= ENTERED_MARCH | ROW_SET;
     bool reached[SITES] = {0};
@@ -156,6 +158,8 @@ void reachChecks(void) {
     flood(BLACKROOT, 12);
     flood(BELLBOUGH, 16);
     flood(MARCH, 16);
+    flood(CHOIR, -14);
+    flood(CRYPT, -18);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

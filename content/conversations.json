@@ -320,6 +320,24 @@
           "ask": "Somebody filed the name off a bell.",
           "reply": "File off the name and it's only a lot of bronze. That's why we write inside the rim. Bell makers never trusted anyone with a file.",
           "again": "I looked inside ours. 'Mind your fingers.' My grandfather had a sense of humor."
+        },
+        {
+          "slot": 11,
+          "key": "ORRIN_BELLSTAY",
+          "when": "LET_HER_STAY",
+          "after": [],
+          "ask": "Osier's bell sings underwater now.",
+          "reply": "Under the water? The low notes would carry for miles. I put my ear to our well at supper. There she was. I had to sit down.",
+          "again": "I ring ours a bit softer at bedtime. It seems polite, with somebody asleep."
+        },
+        {
+          "slot": 12,
+          "key": "ORRIN_BELLHOME",
+          "when": "SENT_HOME",
+          "after": [],
+          "ask": "Osier has its bell back.",
+          "reply": "At noon I rang ours, and waited. Then, very far off, somebody rang back. Do you know how long it's been since anybody rang back?",
+          "again": "We're one beat apart. Neither of us will hurry. It's the nicest argument I've ever had."
         }
       ]
     },
@@ -467,6 +485,15 @@
           "ask": "What do otter cubs need?",
           "reply": "Dry fur, fresh fish and somebody warm to lie on. You brought them the fourth thing. A light helps you sleep if your house has just changed.",
           "again": "You gave them help and then you gave them room. That's most of what I do, and I went to school for it."
+        },
+        {
+          "slot": 10,
+          "key": "IVI_PANEFISH",
+          "when": "SAW_PANES",
+          "after": [],
+          "ask": "I saw fish made of colored glass.",
+          "reply": "Four colors and a lead line? Hold still. Tell me again, slowly. I've no paint left that's blue enough, and I'm going to need all of it.",
+          "again": "I drew one on the window. The sun came through it at breakfast and swam across the wall."
         }
       ]
     },
@@ -978,6 +1005,24 @@
           "ask": "Osier's bell is in the Drowned March.",
           "reply": "It rang for supper. It rang when a boat was late. We'd argue whose turn it was to pull. I'd give a lot to argue about that again.",
           "again": "If you put your hand on it, tell it seven of us got out. I know it's a bell. Tell it anyway."
+        },
+        {
+          "slot": 5,
+          "key": "JORY_HOMEBELL",
+          "when": "SENT_HOME",
+          "after": [],
+          "ask": "Have you been to hear your bell?",
+          "reply": "I sat right under it, in my socks. It rang noon and I was seven again. Then my knees reminded me. Worth it.",
+          "again": "I take a cushion now. And a second cushion, in case anybody else wants to be seven."
+        },
+        {
+          "slot": 6,
+          "key": "JORY_STONE",
+          "when": "LET_HER_STAY",
+          "after": [],
+          "ask": "Have you seen the name on the stone?",
+          "reply": "I put my finger in every letter. The R's a bit crooked. That's how I know it's real. Nobody carves a crooked R on purpose.",
+          "again": "I tell people I'm from Osier now. Then I show them. It's down there, look, in stone."
         }
       ]
     },
@@ -1485,6 +1530,15 @@
           "ask": "Otters live under the slipway.",
           "reply": "That's the splashing before breakfast! I thought my sister had finally learned to swim.",
           "again": "I asked Sedge to say good morning to them from me. She says they said it back. She would."
+        },
+        {
+          "slot": 11,
+          "key": "TANSY_PIPE",
+          "when": "HEARD_PIPE",
+          "after": [],
+          "ask": "I heard the pipe say the order again.",
+          "reply": "The same words and the same cough? That's no man. That's a drum going round. I've mended a hundred. Somebody only has to let it stop.",
+          "again": "If it was my pipe I'd stuff a sock in it. It has? Oh, I like this giant."
         }
       ]
     },
@@ -1567,6 +1621,24 @@
           "ask": "There are eight ox yokes on the slipway.",
           "reply": "Then my dad wasn't dreaming. He told that story every winter and we all laughed. I'm going to go and write him a very long letter.",
           "again": "Rags in the bells. He said that too. 'Quiet as a cloud,' he said. Poor old Dad."
+        },
+        {
+          "slot": 9,
+          "key": "JOSS_FERRY",
+          "when": "RODE_FERRY",
+          "after": [],
+          "ask": "How did your boat get to the steps?",
+          "reply": "I greased the hill. You sit in it, you shout, and you're in the river. Took nine years to build and about nine seconds to launch.",
+          "again": "My hat's still on the hill. I'm letting it retire."
+        },
+        {
+          "slot": 10,
+          "key": "JOSS_GRAN",
+          "when": "MET_KEEPER",
+          "after": [],
+          "ask": "Did your gran know the River Warden?",
+          "reply": "Danced with it! She stood on one boot, it stood quite still, and they both said it was the best dance of the night.",
+          "again": "She always said mind the third step. I thought that was advice about life."
         }
       ]
     },
@@ -1637,6 +1709,15 @@
           "ask": "The otters walked right past you.",
           "reply": "Behind my chair! Three times! I was counting stitches out loud, too. The cubs can probably count to forty now.",
           "again": "Webbed mittens are very hard. You have to knit the gaps."
+        },
+        {
+          "slot": 8,
+          "key": "BROCK_WARDEN",
+          "when": "MET_KEEPER",
+          "after": [],
+          "ask": "There's another Warden, underwater.",
+          "reply": "A River Warden? On duty all this time, on its own? That's the longest watch I've ever heard of. I'm knitting it a scarf. A long one.",
+          "again": "I'm eleven feet in. I'd like a measurement before I do the ends."
         }
       ]
     },
@@ -1716,6 +1797,24 @@
           "ask": "What does a Junior Nightwarden do?",
           "reply": "You count the lamps. You say good night to the wolves. If somebody has taken a lamp, you find out if they need it first. Then you can be cross.",
           "again": "I asked Brock if there is a Senior Nightwarden. He said that's me at weekends."
+        },
+        {
+          "slot": 9,
+          "key": "DOT_GIANT",
+          "when": "MET_KEEPER",
+          "after": [],
+          "ask": "I met someone very big.",
+          "reply": "How big? Bigger than Dumpling? With a HAT? Wait, I need a new page. No. I need a new book. Start again. How many buttons?",
+          "again": "I've measured it out on the floor with string. Brock is tangled up in the left foot."
+        },
+        {
+          "slot": 10,
+          "key": "DOT_SNAIL",
+          "when": "SAW_SNAIL",
+          "after": [],
+          "ask": "There are snails that glow!",
+          "reply": "And they never get lost because they leave the light on behind them? That's the best idea anybody has ever had. I'm telling the lamps.",
+          "again": "I tried walking slowly with a candle all afternoon. I got as far as the stove."
         }
       ]
     },
@@ -1786,6 +1885,33 @@
           "ask": "A family moved in under the slipway.",
           "reply": "I wondered who kept borrowing my rags! They can have them. I know what it is to have the water come in at the front door.",
           "again": "I left them a plank, sanded on both sides. By morning it was a slide."
+        },
+        {
+          "slot": 8,
+          "key": "SEDGE_GIANT",
+          "when": "MET_KEEPER",
+          "after": [],
+          "ask": "Did you know who lives below you?",
+          "reply": "I knew somebody was sweeping. You hear it on still nights. Swish, swish. I thought it was a very tidy fish.",
+          "again": "I've sent down a broom. A proper one. The handle's a mast."
+        },
+        {
+          "slot": 9,
+          "key": "SEDGE_LITTLE",
+          "when": "SENT_HOME",
+          "after": [],
+          "ask": "How is your new bell?",
+          "reply": "She's no bigger than a bucket and twice as loud! She rang for the tide, and for lunch, and for a duck. I haven't the heart to tell her.",
+          "again": "Pollard says she's off key. Pollard's soup is off key."
+        },
+        {
+          "slot": 10,
+          "key": "SEDGE_STAYED",
+          "when": "LET_HER_STAY",
+          "after": [],
+          "ask": "Are you glad the bell stayed?",
+          "reply": "Glad for whoever's down there. I tap the glue with my hammer at night, two taps, to say all's well. Last night something tapped back.",
+          "again": "Two taps. Every night now. I'm never late."
         }
       ]
     },
@@ -1847,6 +1973,130 @@
           "ask": "Did you know about the otters?",
           "reply": "I knew someone was. I leave a bowl on the bottom step and it comes back clean. Better manners than some of my regulars.",
           "again": "I've put up four more hooks, low ones. The cups are a bit small. So are they."
+        },
+        {
+          "slot": 7,
+          "key": "POLLARD_CUPHOME",
+          "when": "MET_KEEPER",
+          "after": [],
+          "ask": "Someone below borrowed a cup.",
+          "reply": "That's where it went! And washed it? Then it can have it any time. I'll put it on the hook marked 'Downstairs'.",
+          "again": "I lowered a bowl on a string. It came up empty, with a pebble in it. I think that's a tip."
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "speaker": "RIVER_WARDEN",
+      "name": "River Warden",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "KEEPER_ALONE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Aren't you lonely down here?",
+          "reply": "Not very. The snails are good listeners. The fish are nosy. And now a small person comes in through my front door. It's getting quite busy.",
+          "again": "I put a second cup out this morning. Then I sat and looked at it. I was very pleased."
+        },
+        {
+          "slot": 2,
+          "key": "KEEPER_SWEEP",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Who sweeps the floor?",
+          "reply": "I do. Every tide brings a little sand and takes a little away. I'm not winning. But it's a nice thing to not win at.",
+          "again": "Mind the pile by the pillar. I'm rather proud of it."
+        },
+        {
+          "slot": 3,
+          "key": "KEEPER_CUP",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why is your cup so small?",
+          "reply": "It was a gift from the first person who ever visited. It was a big cup, to her. I didn't like to say anything.",
+          "again": "It takes about forty to make a drink. That's forty times I think of her."
+        },
+        {
+          "slot": 4,
+          "key": "KEEPER_CARRY",
+          "when": "MET_KEEPER",
+          "after": [],
+          "ask": "How did you move the bell?",
+          "reply": "I walked, with her on my back, along the river bed. It took nine nights. I hummed, so she wouldn't be frightened. I was a bit frightened too.",
+          "again": "My back still aches when it rains. It's always raining a little, down here."
+        },
+        {
+          "slot": 5,
+          "key": "KEEPER_HALL",
+          "when": "RANG_CHANGES",
+          "after": [],
+          "ask": "Who sang in this hall?",
+          "reply": "Everyone. Bakers, ferrymen, a goat once. They sang the river to sleep each winter. Then the dark came and they forgot the words. I kept the tune.",
+          "again": "I only know the low part. It goes 'mm'. It's the most important part. Somebody has to be the floor."
+        },
+        {
+          "slot": 6,
+          "key": "KEEPER_PIPE",
+          "when": "HEARD_PIPE",
+          "after": [],
+          "ask": "Who does the voice belong to?",
+          "reply": "A tired man, a very long time ago. I used to be cross with him. You can't stay cross with an echo. It never learns anything.",
+          "again": "Sometimes I say 'good night' to it. It has never said it back. I don't mind."
+        },
+        {
+          "slot": 7,
+          "key": "KEEPER_SLEEPER",
+          "when": "HEARD_SLEEPER",
+          "after": [],
+          "ask": "What is it, under the grating?",
+          "reply": "I've never seen all of it. Nobody has. It was here before the river. It's kind. It moves its foot when a boat goes over.",
+          "again": "It has something in its side. I can't reach. I'm the biggest person I know, and I can't reach."
+        },
+        {
+          "slot": 8,
+          "key": "KEEPER_HOME",
+          "when": "SENT_HOME",
+          "after": [],
+          "ask": "Do you miss the bell?",
+          "reply": "Yes. Missing is only liking, with nowhere to put it. I put mine in the sweeping. You should see the corners.",
+          "again": "At noon I stop and listen. You can hear her from here, if the wind is kind. She sounds like herself."
+        },
+        {
+          "slot": 9,
+          "key": "KEEPER_STAY",
+          "when": "LET_HER_STAY",
+          "after": [],
+          "ask": "How is she sleeping?",
+          "reply": "The bell? Or the deep one? Both beautifully. One hums and the other breathes. I've started nodding off myself. Me!",
+          "again": "I cut the last letter of Osier a bit crooked. I've decided it's waving."
+        },
+        {
+          "slot": 10,
+          "key": "KEEPER_DOOR",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What's behind the little door?",
+          "reply": "Old armor that forgot to stop. It swings at anyone. You don't ever need to go in. If you do, it can't come past the brass line. I checked.",
+          "again": "I made the sign myself. I pressed quite hard on 'danger'."
+        },
+        {
+          "slot": 11,
+          "key": "KEEPER_ARMOR",
+          "when": "SAW_ARMOR",
+          "after": [],
+          "ask": "Who is inside the armor?",
+          "reply": "Nobody, for three hundred years. It was told to guard, and nobody told it the job was over. Knock it down. It's a rest, really.",
+          "again": "It always gets up again. I think it likes having something to do."
+        },
+        {
+          "slot": 12,
+          "key": "KEEPER_CAPTAIN",
+          "when": "BEAT_CAPTAIN",
+          "after": [],
+          "ask": "Undertow has stood down.",
+          "reply": "Has he? He never would for me. I only ever asked nicely. I'll dust his helmet on Thursdays. He was very particular about Thursdays.",
+          "again": "That's his clasp on your sleeve. It suits you. It never suited him."
         }
       ]
     }

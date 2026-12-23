@@ -271,6 +271,9 @@ const char *boughVisit(Game *g, int site) {
         line = operate(g, site);
         break;
     case JOSS:
+        line = ferryWord(g);
+        if (line)
+            break;
         line = p->knock & HEARD_SEDGE ? "Sedge is still on the water? I'll make her a boat with a "
                                         "cupboard for cups. A very tight cupboard."
                : p->knock & MET_JOSS

@@ -2177,3 +2177,44 @@ Both are GA36-MB units with the same screen and memory. Each was checked idle, b
 |---|---|---:|---:|---:|---:|---|
 | Second | 0.68 | 51.11 | 40.59 | verified | 44,004 | `.pre-068`, `.pre-076` |
 | Third | 0.73 | 51.11 | 40.59 | 44.31 | 45,704 | `.pre-073`, `.pre-076` |
+
+## 0.78 · The Keeper Under the Water
+
+[Joss's ferry](TRAVELERS_GUIDE.md#the-keeper-under-the-water) goes down to the Drowned Choir and the River Warden, with three puzzles and a lasting choice. [The Low Crypt](TRAVELERS_GUIDE.md#the-low-crypt) is the first signed danger zone. `keeper` sends the bell home without a weapon for 226 XP. `riverjobs` lets it stay and does three jobs for 39 coins. `lowcrypt` clears the crypt with a sword for 326 XP and 97 coins. `odyssey` finishes all 40 stories with 2,226 XP.
+
+* The game suite printed 487 PASS lines on the plain build and 487 under ASan and UBSan. The picture suite printed 87. Asset, conversation, sound, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new rendered process. The 78 replays cover 690,799 frames.
+* Of the 75 command traces also in 0.77, only `odyssey` changed. The other 74 are byte-identical.
+* [A finished 0.77 traveler](../tests/fixtures/odyssey-077.hex) closed the first water door and grew from 1,352 to 1,360 bytes, with every page, job and coin intact. Unknown records protect the bank. [Interrupted writes](../tests/failures.c) in the choir and the crypt recovered the step before.
+* The story gives the same next step for every valid crypt history, including none. Nothing hostile crossed the brass line in the tests.
+* Pictures and walks found faults before release. The crypt stood empty when entered by its door. A job pointed upstairs from the choir and its otter was invisible. A snail could be studied through a column. The captain was taller than his ceiling. The ARM compiler caught a missing declaration. All are fixed.
+* Visibility matched full geometry in 320 frames over 27 routes. ARMv7 QEMU passed with 491 PASS lines.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. [`keeper`](../benchmarks/desktop/0.78-keeper-480.csv.gz) had a 0.250 ms median and [`lowcrypt`](../benchmarks/desktop/0.78-lowcrypt-480.csv.gz) 0.252 ms. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.77 median ms | 0.78 median ms | 0.77 p99 | 0.78 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.279 | 0.277 | 0.599 | 0.598 |
+| Village | 0.338 | 0.341 | 0.584 | 0.586 |
+| Notices | 0.226 | 0.227 | 0.515 | 0.516 |
+
+* The package is 21,890,397 bytes, SHA-256 `96bf09601ac4cfc3c880f75951b51b94bb47c5484f344a82805ee0cd6142f203`, with 82 manifest entries. The ARM executable is `6196f10931993bb5b0deea8a2a651eb6c4f591b053a89278d530d45945d678db`.
+
+### Physical 0.78
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 99% and charging, 449,844 KiB available and 44.6 GiB free before transfer. Everything ran on disposable profiles, first from a staging folder and again from the installed package.
+
+This release used short runs on the handheld. A 1,783-frame recording starts from a saved traveler beside the low door, walks the choir, meets all six crypt foes and Undertow, opens both chests and returns. It ended both times with the expected 326 XP and 97 coins. The table shows the [installed run](../benchmarks/tekko/0.78-crypt-480.csv.gz). The full `keeper`, `lowcrypt`, `riverjobs` and `march` journeys were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| All play | 1,489 | 18.14 | 18.26 | 19.09 | 24.52 | 55.13 |
+| The Drowned Choir | 357 | 18.14 | 18.27 | 19.14 | 19.68 | 55.11 |
+| Fighting in the Low Crypt | 1,132 | 18.14 | 18.26 | 19.09 | 24.52 | 55.13 |
+| Menus | 264 | 18.14 | 18.29 | 19.04 | 21.69 | 55.12 |
+| Transitions | 29 | 18.17 | 32.43 | 35.76 | 35.76 | 51.70 |
+
+The crypt averaged **55.13 FPS** and the choir **55.11**. No play frame reached 50 ms in either run. `notices`, unchanged since 0.77, averaged 51.06 from staging and 51.07 installed, against 51.04 and 51.08. The longest save was 26.6 ms. Peak RSS was 44,612 KiB.
+
+The display check passed from staging and after installation for 30 slips, ten print questions, 40 plates, 30 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. The 0.77 game and a verified snapshot are kept under `.pre-078`. All earlier recovery pairs and the older `crown-test` folder were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for reading the water doors, a raised shield and the brass line, the difficulty of Undertow for a young player, and the two bells by ear.

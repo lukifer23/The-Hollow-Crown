@@ -226,7 +226,7 @@ void roadsideWalk(bool returning) {
     press(Y);
     press(LEFT);
     assert(g.page == RECAP && storyCard(&g.p, g.row).quest == Q_TRACKS &&
-           storyCard(&g.p, g.row).plate == STORY_PRINTS - 1);
+           storyCard(&g.p, g.row).plate == STORY_PRINTS - 3);
     mark("ottersCut");
     press(B);
     if (g.page != PLAY)
@@ -234,7 +234,7 @@ void roadsideWalk(bool returning) {
     resumeTrip();
     assert(valid(&g.p) && g.p.outfit == WARDEN_SASH && g.p.xp == xp + 5 * 6 + 60);
     if (!returning)
-        for (int k = 0; k < ROAD_KINDS; k++)
+        for (int k = 0; k < 5; k++) // The other two live under the March.
             assert((research(&g.p, LEAF_TOAST + k) >= PICTURE));
     puts(returning ? "PASS five prints, four otters and a Junior Nightwarden after every other story"
                    : "PASS five prints, four otters, five new pages, two catches and a pot of soup");
@@ -322,10 +322,14 @@ static void animals(void) {
                           {OWLHOLD, HOLD_BITS, 0, 0},
                           {MARCH, HOLD_BITS, ENTERED_MARCH | ROW_SET, 127},
                           {MARCH, HOLD_BITS, ENTERED_MARCH | ROW_SET, 0},
-                          {MARCH, HOLD_BITS, ENTERED_MARCH | ROW_SET, 0}};
+                          {MARCH, HOLD_BITS, ENTERED_MARCH | ROW_SET, 0},
+                          {CHOIR, HOLD_BITS, MARCH_BITS, 0},
+                          {CHOIR, HOLD_BITS, MARCH_BITS, 0}};
     for (int k = 0; k < ROAD_KINDS; k++) {
         Save p = eastern;
         p.march = home[k].march;
+        if (home[k].area == CHOIR)
+            p.choir = THIRD_LOCK * 2 - 1;
         assert(!roadHome(&(Save){.hp = 100}, k));
         p.tracks = home[k].tracks;
         assert(roadHome(&p, k) && !(research(&p, LEAF_TOAST + k) >= PICTURE));
@@ -333,7 +337,7 @@ static void animals(void) {
             unsigned v = roadDistricts[k] | (bits & 1 ? DUSK_NOTED : 0) | (bits & 2 ? RAIN_NOTED : 0) |
                          (bits & 4 ? ACTION_NOTED : 0);
             p.roadLife[k] = (uint16_t)v;
-            bool ok = !((bits & 2) && home[k].area == OWLHOLD);
+            bool ok = !((bits & 2) && !outside(home[k].area));
             assert(valid(&p) == ok);
             if (!ok)
                 continue;
@@ -360,11 +364,20 @@ static void animals(void) {
         assert(watchingRoad(&t) == k);
         t.p.yaw = -PI * .5f;
         assert(watchingRoad(&t) != k);
+        if (k == WICK_SNAIL) { // Round the back of the column there's only column.
+            t.p.x = h.at.x;
+            t.p.z = h.at.z - 3 * cosf(h.yaw);
+            t.p.yaw = h.yaw;
+            assert(watchingRoad(&t) < 0);
+            t.p.z = h.at.z + 3 * cosf(h.yaw);
+            t.p.yaw = h.yaw + PI;
+            assert(watchingRoad(&t) == k);
+        }
         t.p.yaw = PI * .5f;
         t.moving = true;
         assert(watchingRoad(&t) < 0);
     }
-    puts("PASS five animals at home, five stamped pages, and none of them startled");
+    puts("PASS seven animals at home, seven stamped pages, and none of them startled");
 }
 static void larder(void) {
     static Game t;
@@ -433,9 +446,10 @@ static void readyRoad(Game *v, int slot) {
     assert(jobReady(&v->p, slot) && valid(&v->p));
 }
 static void wardenJobs(void) {
-    static const unsigned roads[][2] = {{0, 0}, {ENTERED_MARCH | ROW_SET, 0},
+    static const unsigned roads[][3] = {{0, 0}, {ENTERED_MARCH | ROW_SET, 0},
                                         {ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD, 0},
-                                        {ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD, JUNIOR * 2 - 1}};
+                                        {ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD, JUNIOR * 2 - 1},
+                                        {MARCH_BITS, JUNIOR * 2 - 1, MET_WARDEN * 2 - 1}};
     unsigned seen = 0;
     for (int road = 0; road < COUNT(roads); road++)
         for (int day = 0; day < 8; day++)
@@ -447,6 +461,7 @@ static void wardenJobs(void) {
                 p.sunrises = day;
                 p.march = roads[road][0];
                 p.tracks = roads[road][1];
+                p.choir = roads[road][2];
                 p.x = sites[WARDEN_BOARD].x;
                 p.z = sites[WARDEN_BOARD].z;
                 assert(valid(&p));
@@ -488,11 +503,12 @@ static void wardenJobs(void) {
     p.jobs[GATHER] = SOUP_EELS;
     assert(!valid(&p));
     // Friends going home stay on dry stone and keep up.
-    for (int id = KEVIN_HOME; id <= BUTTON_HOME; id++) {
+    for (int id = KEVIN_HOME; id <= SPOON_HOME; id = id == BUTTON_HOME ? SPOON_HOME : id + 1) {
         static Game v;
         p = eastern;
-        p.march = roads[3][0];
-        p.tracks = roads[3][1];
+        p.march = roads[4][0];
+        p.tracks = roads[4][1];
+        p.choir = roads[4][2];
         p.area = laneArea(id);
         p.jobs[ESCORT] = id;
         Point at = lanePoint(id, 0);
@@ -509,24 +525,27 @@ static void wardenJobs(void) {
         }
         assert(jobReady(&v.p, ESCORT));
     }
-    // Two new dens. Each wakes for its own slip, in its own place, and a
+    // Three dens. Each wakes for its own slip, in its own place, and a
     // fright counts as nothing but a fright.
-    for (int id = PATH_WOLVES; id <= FERN_WOLVES; id++) {
+    for (int id = PATH_WOLVES; id <= DOCK_WOLVES; id = id == FERN_WOLVES ? DOCK_WOLVES : id + 1) {
         static Game v;
-        int first = ASH_WOLVES + (JOB_POOL + id - PATH_WOLVES) * WOLVES;
+        int den = id == DOCK_WOLVES ? JOB_POOL + ROAD_POOL : JOB_POOL + id - PATH_WOLVES;
+        int first = ASH_WOLVES + den * WOLVES;
         p = eastern;
         p.flags = ARMED;
         p.weapon = SWORD;
         p.area = BELLBOUGH;
+        if (id == DOCK_WOLVES)
+            p.march = roads[4][0], p.tracks = roads[4][1], p.choir = roads[4][2];
         p.x = 0;
         p.z = 60;
         resume(&v, p);
-        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+        for (int n = ASH_WOLVES; n < CRYPT_FOES; n++)
             assert(!hostile(&v, n));
         p.jobs[HUNT] = id;
         assert(valid(&p));
         resume(&v, p);
-        for (int n = ASH_WOLVES; n < ENCOUNTERS; n++)
+        for (int n = ASH_WOLVES; n < CRYPT_FOES; n++)
             assert(hostile(&v, n) == (n >= first && n < first + WOLVES));
         for (int k = 0; k < WOLVES; k++) {
             strike(&v, first + k, SWORD, 500);
@@ -581,7 +600,9 @@ void roadOpens(void) {
     if (g.page != BOOK)
         press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 1 && g.index.ids[0] == Q_TRACKS);
+    // The river has a notice of its own by now. This one was there first.
+    assert(g.index.leads && g.index.count == 2 && g.index.ids[0] == Q_TRACKS &&
+           g.index.ids[1] == Q_KEEPER);
     press(X);
     if (g.page == BOOK)
         press(B);

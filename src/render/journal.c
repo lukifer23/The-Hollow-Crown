@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road"};
+        "Drowned March", "Lamp road", "Drowned choir"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -133,6 +133,17 @@ static void quests(Game *g) {
             label(55, 366, 0, TEAL, "Knitted owl   /   Quiet steps after dark");
         else
             label(55, 366, 0, MUTED, "%d of %d roads lit    /    Y   Read a hint", roadsLit(p), ROADS);
+    } else if (g->row == Q_KEEPER) {
+        milestones((Entry[]){{"Doors", p->choir & THIRD_LOCK},
+                             {"Windows", p->choir & RANG_WINDOWS},
+                             {"Pipe", p->choir & HEARD_ORDER},
+                             {"Bell", p->choir & BELL_CHOSEN}});
+        if (done)
+            label(55, 366, 0, TEAL, "%s", p->choir & BELL_HOME ? "Osier's bell is home by the river"
+                                                               : "Osier's name is back in stone");
+        else
+            label(55, 366, 0, MUTED, "%d of 3 rafts set    /    Y   Read a hint",
+                  __builtin_popcount(p->choir & (FIRST_LOCK | SECOND_LOCK | THIRD_LOCK)));
     } else if (g->row == Q_TRACKS) {
         milestones((Entry[]){{"Log", p->tracks & READ_GAP},
                              {"Prints", p->tracks & READ_STAIR},
@@ -401,7 +412,9 @@ static void skills(Game *g) {
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
     const char *practice = d->practice;
-    if (g->row == DEFENSE && (p->knock & RETURN_WIRE))
+    if (g->row == DEFENSE && (p->crypt & TIDE_CLASP))
+        practice = "Tide clasp   /   Guarding costs half the stamina.";
+    else if (g->row == DEFENSE && (p->knock & RETURN_WIRE))
         practice = hasBrace(p) ? "Perfect guard +24 stamina    Dodge a hit +15 mana"
                                : "Return wire   /   Dodge a hit for 15 mana.";
     else if (g->row == DEFENSE && hasBrace(p))

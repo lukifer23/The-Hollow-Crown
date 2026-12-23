@@ -132,6 +132,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return marchChapter(p);
     if (quest == Q_TRACKS)
         return trackChapter(p);
+    if (quest == Q_KEEPER)
+        return choirChapter(p);
     if (quest == Q_LISTENER)
         return listenerChapter(p);
     if (quest == Q_BASKET)
@@ -223,6 +225,9 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    const Task *below = choirTask(p, quest);
+    if (below)
+        return below;
     if (quest == Q_TRACKS && (p->area == OWLHOLD || outside(p->area))) {
         const Task *t = trackTask(p, quest);
         if (t)

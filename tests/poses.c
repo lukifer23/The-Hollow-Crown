@@ -968,7 +968,9 @@ int main(void) {
         else
             assert(low > -.08f && high < 4.7f);
     }
-    for (int kind = HOUND; kind <= LANTERN_MOTH; kind++) {
+    for (int kind = HOUND; kind < SPECIES; kind++) {
+        if (kind >= BRASS_OWL && kind <= STAR_HERON) // Their own rooms see them off.
+            continue;
         Enemy foe = {.yaw = 1.6f};
         for (int j = 0; j < STILL_TICKS; j++) {
             foe.fading = STILL_TICKS - j;
@@ -984,6 +986,6 @@ int main(void) {
                 assert(isfinite(verts[v].y) && verts[v].y > -.16f && verts[v].y < 6.2f);
         }
     }
-    puts("PASS 192 ember poses and complete fade");
+    printf("PASS %d ember poses and complete fade\n", (SPECIES - 3) * STILL_TICKS);
     printf("PASS %d opponent poses\n", SPECIES * 180);
 }

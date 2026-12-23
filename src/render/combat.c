@@ -31,7 +31,7 @@ static void warning(int area, const Enemy *e, int kind) {
         dangerArc(area, e, .68f + clamp(e->wind / 72.f, 0, 1) * 5.72f, PI, 0xffda99, .066f);
         return;
     }
-    if (e->move == CLOCK_RUSH) {
+    if (kind != DROWNED_CAPTAIN && e->move == CLOCK_RUSH) {
         V side = {cosf(e->aim) * (near + .659f), 0, -sinf(e->aim) * (near + .659f)};
         for (int i = 1; i <= 17; i++) {
             float z = (i - 1) * RUSH_STEP * 2;
@@ -48,7 +48,7 @@ static void warning(int area, const Enemy *e, int kind) {
         }
         return;
     }
-    if (kind == LANTERN_MOTH || e->move == CLOCK_VOLLEY) {
+    if (kind == LANTERN_MOTH || kind == WISP || (kind != DROWNED_CAPTAIN && e->move == CLOCK_VOLLEY)) {
         int fan = kind == CROWN_ROOK ? 1 : 0;
         for (int j = -fan; j <= fan; j++) {
             V start = at(area, e, e->aim, 0, .089f);
@@ -224,14 +224,14 @@ void foes(Game *g) {
         if (i == VESPER || def->area != a || (e->hp <= 0 && !e->fading) ||
             dist(g->p.x - e->x, g->p.z - e->z) > 32)
             continue;
-        bool guard = def->kind == WARDEN;
+        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN;
         if (e->wind || e->wave)
             warning(a, e, def->kind);
         if (!inView(e->x, e->z, 2.44f))
             continue;
         float x = e->x, z = e->z;
         int shadeAlpha = 180;
-        if (e->fading && i < ASH_WOLVES) {
+        if (e->fading && !ashWolf(i)) {
             float u = clamp((STILL_TICKS - e->fading) / 14.f, 0, 1);
             x += e->recoil.x * u * (2 - u);
             z += e->recoil.z * u * (2 - u);
@@ -425,7 +425,7 @@ void danger(const Game *g) {
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == CLOCK_VOLLEY             ? "Block or move!"
                           : e->wind
-                              ? (def->kind == LANTERN_MOTH ? "Move sideways!" : "Dodge or guard!")
+                              ? (def->kind == LANTERN_MOTH || def->kind == WISP ? "Move sideways!" : "Dodge or guard!")
                               : def->name;
     int top = combatBanner(g) || g->parade.active ? 12 : 57;
     rect(211, top, 218, 46, INK, 222);

@@ -1,4 +1,4 @@
-"""Twenty-five story prints and three drawings to find on the road. RGB, native size."""
+"""Twenty-seven story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -1084,6 +1084,100 @@ def low_lamp(a):
             a.line(INK,1.3,(x,y),(x+d,y-4+abs(d)*.4))
 
 
+def river_keeper(a):
+    # Three tall windows, one for each round of the bells.
+    for x,h,c in ((35,30,HONEY),(84,16,GILT),(133,30,HONEY)):
+        a.poly(INK,(x-15,104),(x-15,h+20),(x-9,h+7),(x,h),(x+9,h+7),(x+15,h+20),(x+15,104))
+        a.poly(c,(x-11,104),(x-11,h+21),(x-7,h+11),(x,h+6),(x+7,h+11),(x+11,h+21),(x+11,104))
+        a.line(INK,2,(x,h+6),(x,104))
+        for y in (h+30,h+48,h+66):
+            a.line(INK,2,(x-11,y),(x+11,y))
+    # The Warden sits down to meet you, and is still taller than the windows.
+    a.poly(INK,(29,158),(34,112),(50,91),(70,84),(98,84),(118,91),(134,112),(139,158))
+    a.poly(INDIGO,(33,158),(38,114),(52,95),(70,88),(98,88),(116,95),(130,114),(135,158))
+    a.poly(SEA,(61,90),(107,90),(99,112),(84,119),(69,112))
+    a.poly(INK,(53,78),(56,52),(68,39),(100,39),(112,52),(115,78),(104,95),(64,95))
+    a.poly(SEA,(57,77),(60,54),(70,43),(98,43),(108,54),(111,77),(101,91),(67,91))
+    a.poly(MINT,(57,77),(60,54),(70,43),(75,43),(66,56),(63,78),(71,91),(67,91))
+    for s in (-1,1):
+        a.disc(84+s*15,60,7,GILT,INK,1.4)
+        a.disc(84+s*13,61,3,INK)
+        a.line(MINT,1.6,(84+s*20,78),(84+s*39,74),(84+s*50,80))
+        a.line(INK,1.2,(84+s*22,48),(84+s*10,50))
+    a.line(INK,1.6,(70,77),(78,81),(90,81),(98,77))
+    for i in range(9):
+        a.line(MINT if i%2 else PINE,2.6,(68+i*4,84),(66+i*4.5,107+(i*7)%11))
+    # A candle hat, because it is dark down here.
+    a.poly(INK,(60,41),(108,41),(99,33),(69,33))
+    a.poly(RUST,(66,39),(102,39),(96,35),(72,35))
+    a.poly(MILK,(81,34),(87,34),(87,23),(81,23))
+    a.flare(84,17,GILT,6)
+    # Large careful hands and one very small cup.
+    a.line(INK,17,(43,111),(52,134),(76,134))
+    a.line(INDIGO,12,(43,111),(52,134),(74,134))
+    a.line(INK,17,(125,111),(116,136),(95,134))
+    a.line(INDIGO,12,(125,111),(116,136),(97,134))
+    a.disc(76,133,8,SEA,INK,1.5)
+    a.disc(97,133,8,SEA,INK,1.5)
+    a.poly(INK,(79,120),(94,120),(91,134),(82,134))
+    a.poly("#6fc4ff",(81,122),(92,122),(90,132),(83,132))
+    a.line(MILK,1.2,(84,117),(86,113),(84,109))
+    a.line(MILK,1.2,(89,117),(91,113),(89,109))
+    a.poly(INK,(0,155),(168,155),(168,192),(0,192))
+    a.poly(HONEY,(0,157),(168,157),(168,161),(0,161))
+    a.poly(PINE,(0,162),(168,162),(168,192),(0,192))
+    for x,y in ((26,167),(74,171),(112,166),(136,174),(44,178)):
+        a.line(MINT,1.1,(x-9,y),(x+10,y))
+    # The traveler, no taller than a boot.
+    a.poly(INK,(31,167),(35,147),(43,147),(49,167))
+    a.poly(POP,(34,165),(37,149),(42,149),(46,165))
+    a.disc(39,143,5.4,INK)
+    a.disc(39,143,4,HONEY)
+
+
+def deep_sleeper(a):
+    # The hall is a small warm room on top. Everything else is the sleeper.
+    a.poly(INK,(46,66),(46,34),(58,18),(84,8),(110,18),(122,34),(122,66))
+    a.poly(WINE,(50,64),(50,36),(61,22),(84,13),(107,22),(118,36),(118,64))
+    for x in (61,107):
+        a.poly(HONEY,(x-4,56),(x-4,38),(x,32),(x+4,38),(x+4,56))
+    a.line(HONEY,1.6,(84,14),(84,28))
+    a.poly(INK,(77,27),(91,27),(96,45),(102,52),(66,52),(72,45))
+    a.poly(MINT,(79,30),(89,30),(93,46),(97,50),(71,50),(75,46))
+    a.disc(84,53,3,GILT)
+    a.poly(GILT,(46,63),(122,63),(122,67),(46,67))
+    for r in (16,26,36,46):
+        a.draw.arc(tuple(round(v*S) for v in (84-r,67-r*.5,84+r,67+r*.62)),25,155,
+                   ImageColor.getrgb(GILT if r<30 else HONEY),round(1.2*S))
+    # One long body curled right round on itself, nose on tail.
+    a.draw.ellipse(tuple(round(v*S) for v in (6,88,162,198)),INK)
+    a.draw.ellipse(tuple(round(v*S) for v in (10,92,158,194)),ImageColor.getrgb(PINE))
+    a.draw.ellipse(tuple(round(v*S) for v in (44,121,124,176)),INK)
+    a.draw.ellipse(tuple(round(v*S) for v in (48,125,120,172)),ImageColor.getrgb(INDIGO))
+    for i in range(19):
+        t=pi*(1.04+i*.049)
+        x,y=84+73*cos(t),143+50*sin(t)
+        u,v=84+58*cos(t),143+38*sin(t)
+        a.line(SEA,2.4,(x,y),(u,v))
+        a.disc(84+75*cos(t),143+52*sin(t),2.3,MINT)
+    # The sleeping face, chin down on its own tail.
+    a.poly(INK,(22,146),(31,122),(53,113),(80,121),(95,139),(91,155),(66,165),(36,163))
+    a.poly(SEA,(27,146),(35,126),(53,118),(77,125),(90,140),(87,151),(65,160),(38,158))
+    a.poly(MINT,(35,126),(53,118),(77,125),(82,131),(55,124),(38,133))
+    a.line(INK,2.4,(46,139),(52,143),(60,143),(66,138))
+    for x in (49,55,62):
+        a.line(INK,1.3,(x,143),(x-1,147))
+    a.line(INK,1.6,(87,151),(74,153),(64,151))
+    a.disc(82,140,1.6,INK)
+    # The sore place, one thin bright splinter. It should look small and mendable.
+    a.line(INK,5,(128,101),(119,122))
+    a.line(POP,2.6,(128,101),(119,122))
+    a.flare(119,123,POP,6)
+    # Its breath goes up as bubbles.
+    for x,y,r in ((97,127,3),(103,116,2.2),(100,105,3.4),(108,95,2),(105,84,2.6)):
+        a.disc(x,y,r,SEA,MINT,.9)
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1095,13 +1189,14 @@ def main():
              (white_tines, INDIGO, SEA), (pocket_heavens, WINE, PINE), (two_receivers, INDIGO, POP),
              (one_lamp, INDIGO, SEA), (drowned_bell, INDIGO, POP),
              (low_lamp, INDIGO, POP),
+             (river_keeper, INDIGO, SEA), (deep_sleeper, SEA, INK),
              (reed_sleep, INDIGO, SEA), (last_ring, INDIGO, POP), (potters_cut, INK, PINE)]
-    assert len(pages)==28
-    art = Image.new("RGB", (W*7, H*4))
+    assert len(pages)==30
+    art = Image.new("RGB", (W*6, H*5))
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<24 else 27 if i==24 else i-13, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i-15, top, bottom)
         carve(page)
-        art.paste(page.finish(), (i%7*W, i//7*H))
+        art.paste(page.finish(), (i%6*W, i//6*H))
     target = Path("build")
     target.mkdir(exist_ok=True)
     art.save(target / "chapters.png")

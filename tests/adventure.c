@@ -474,6 +474,8 @@ static void unit(void) {
     owlholdChecks();
     marchChecks();
     roadsideChecks();
+    choirChecks();
+    cryptChecks();
     jobChecks();
     hushChecks();
     friendsChecks();
@@ -528,7 +530,23 @@ int main(int argc, char **argv) {
         marchOpens();
     else if (!strcmp(argv[2], "road_opens"))
         roadOpens();
-    else if (!strcmp(argv[2], "footprints")) {
+    else if (!strcmp(argv[2], "choir_opens"))
+        choirOpens();
+    else if (!strcmp(argv[2], "keeper")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(true, false);
+    } else if (!strcmp(argv[2], "lowcrypt")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(true, true);
+        cryptWalk();
+    } else if (!strcmp(argv[2], "riverjobs")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        riverJobsWalk();
+    } else if (!strcmp(argv[2], "footprints")) {
         owlholdWalk(false);
         marchWalk(true);
         roadsideWalk(false);

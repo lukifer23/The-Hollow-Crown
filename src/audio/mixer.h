@@ -25,6 +25,8 @@ enum {
     M_EXCHANGE,
     M_HOLD,
     M_MARCH,
+    M_CHOIR,
+    M_CRYPT,
     THEMES
 };
 

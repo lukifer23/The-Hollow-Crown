@@ -443,6 +443,8 @@ The 0.76 x86_64 build uses 936 bytes for a Save and 16,000 for a Game. Three Mar
 
 The 0.77 x86_64 build uses 992 bytes for a Save and 16,800 for a Game. Ten records for the lamp road raise the bound to 1,944 bytes and 231 pairs, with room for a further 269. A finished 0.76 traveler grows from 1,320 to 1,328 bytes with the first print.
 
+The 0.78 x86_64 build uses 1,012 bytes for a Save and 18,472 for a Game. Six records raise the bound to 1,992 bytes and 237 pairs, with room for a further 263. A finished 0.77 traveler grows from 1,352 to 1,360 bytes with the first water door.
+
 The current 26 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
@@ -626,4 +628,27 @@ A print is one list of outlines in [printshape.h](../src/render/printshape.h). T
 
 [The second board](../src/game/jobs.c) shares the five slots, their records and the needle with the first. Where the traveler stands decides which five are offered. An offer is only made if its road is open, and either board pays. Each stop carries its own area.
 
-Print plates now sit in a sheet of seven by four.
+## The drowned choir and the low crypt
+
+[choir.c](../src/game/choir.c) owns the hall, its three panels, the practice bout and the choice. [crypt.c](../src/game/crypt.c) owns the optional rooms below. Areas 34 and 35 load one static room each, on entry.
+
+| Tag | Holds |
+|---|---|
+| `0x120001` | Sixteen facts about [the choir](TRAVELERS_GUIDE.md#the-keeper-under-the-water). Exactly one of the two endings can be set. |
+| `0x130001` | Fourteen facts about [the crypt](TRAVELERS_GUIDE.md#the-low-crypt). None may exist before the traveler has met the Warden. |
+| `0xa0406`, `0xa0407` | First sightings of the wick snail and the pane fish. |
+| `0x6001b` | A pane of choir glass for the cottage, furniture 22. |
+
+The story never reads `0x130001`. A test compares every valid crypt history with none and requires the same next step and the same finished stories.
+
+**One floor plan.** Walls, columns and lamps for the crypt live in [cryptplan.c](../src/game/cryptplan.c). Walking, enemy guidance, the map page and the picture all read that table. It is a separate file because the map tools link the world without the fights.
+
+**The safe line.** Nothing hostile sees, shoots or steps past `CRYPT_LINE`. Defeat puts the traveler back at the lamp with every coin and item. `wakeCrypt` stands the suits up on entry, on a restart and after a defeat. Undertow stays down once `BEAT_UNDERTOW` is saved.
+
+**Shields.** `shieldUp` is worked out from the current state of the sentinel, never stored. It covers the front while the suit is on guard and falls for the swing and the rest after it. A blocked hit does a sixth of its damage. A perfect guard or the maul stuns the suit, which also drops the shield.
+
+`ENCOUNTERS` is 31 and `passed` holds 32 bits. The next enemy needs a second word first.
+
+Board jobs follow the traveler into areas 34 and 35. `goal` asks `workTask` there just as it does outdoors.
+
+Print plates now sit in a sheet of six by five.

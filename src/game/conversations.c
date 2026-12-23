@@ -97,7 +97,19 @@ enum {
     BOTH_FISH,
     SMALL_PRINTS,
     MET_OTTERS,
-    JUNIOR_WARDEN
+    JUNIOR_WARDEN,
+    MET_KEEPER,
+    RANG_CHANGES,
+    READ_WALL,
+    HEARD_PIPE,
+    HEARD_SLEEPER,
+    SENT_HOME,
+    LET_HER_STAY,
+    RODE_FERRY,
+    SAW_SNAIL,
+    SAW_PANES,
+    SAW_ARMOR,
+    BEAT_CAPTAIN
 };
 typedef struct {
     int key, evidence, required[2];
@@ -136,7 +148,8 @@ bool canDiscuss(const Save *p, int site) {
            (site != TANSY || (p->knock & MET_TANSY)) && (site != JOSS || (p->knock & MET_JOSS)) &&
            (site != BROCK || (p->hold & MET_BROCK)) && (site != DOT || (p->hold & MET_DOT)) &&
            (site != SEDGE || (p->march & MET_SEDGE)) &&
-           (site != POLLARD || (p->march & MET_POLLARD));
+           (site != POLLARD || (p->march & MET_POLLARD)) &&
+           (site != RIVER_WARDEN || (p->choir & MET_WARDEN));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -196,6 +209,30 @@ static bool available(const Save *p, const Topic *t) {
         return p->tracks & BEEN_KIND;
     case JUNIOR_WARDEN:
         return p->tracks & JUNIOR;
+    case MET_KEEPER:
+        return p->choir & MET_WARDEN;
+    case RANG_CHANGES:
+        return p->choir & RANG_WINDOWS;
+    case READ_WALL:
+        return p->choir & READ_WATERLIGHT;
+    case HEARD_PIPE:
+        return p->choir & HEARD_ORDER;
+    case HEARD_SLEEPER:
+        return p->choir & HEARD_BREATHER;
+    case SENT_HOME:
+        return p->choir & BELL_HOME;
+    case LET_HER_STAY:
+        return p->choir & BELL_STAYS;
+    case RODE_FERRY:
+        return p->choir & ENTERED_CHOIR;
+    case SAW_SNAIL:
+        return p->roadLife[WICK_SNAIL];
+    case SAW_ARMOR:
+        return p->crypt & SAW_SENTINEL;
+    case BEAT_CAPTAIN:
+        return p->crypt & BEAT_UNDERTOW;
+    case SAW_PANES:
+        return p->roadLife[PANE_FISH];
     case READ_HOLD_LOG:
         return p->hold & READ_LOG;
     case SOCK_CART:

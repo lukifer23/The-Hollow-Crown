@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -265,6 +265,8 @@ enum {
     TRACK_HISTORY = 0x110001,
     MARCH_FISH = 0x110011, // Two catches: pack 7, best 7, landed 14.
     MARCH_LARDER = 0x110013,
+    CHOIR_HISTORY = 0x120001,
+    CRYPT_HISTORY = 0x130001,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -306,7 +308,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -461,6 +463,22 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.tracks = value;
+                continue;
+            }
+            if (tag == CRYPT_HISTORY) {
+                if (value & ~(unsigned)CRYPT_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.crypt = value;
+                continue;
+            }
+            if (tag == CHOIR_HISTORY) {
+                if (value & ~(unsigned)CHOIR_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.choir = value;
                 continue;
             }
             if (tag == MARCH_FISH || tag == MARCH_FISH + 1) {
@@ -901,9 +919,12 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->area == BELLBOUGH && !(p->knock & ENTERED_BOUGH)) ||
             (p->area == OWLHOLD && !(p->hold & ENTERED_HOLD)) ||
             (p->area == MARCH && !(p->march & ENTERED_MARCH)) ||
+            (p->area == CHOIR && !(p->choir & ENTERED_CHOIR)) ||
+            (p->area == CRYPT && !(p->crypt & ENTERED_CRYPT)) ||
             (p->tracked == Q_WATERBELL && !(p->march & ENTERED_MARCH) &&
              !hasLead(p, Q_WATERBELL)) ||
             (p->tracked == Q_TRACKS && !p->tracks && !hasLead(p, Q_TRACKS)) ||
+            (p->tracked == Q_KEEPER && !p->choir && !hasLead(p, Q_KEEPER)) ||
             (p->tracked == Q_LIGHT && !p->hold && !hasLead(p, Q_LIGHT)))
             return -2;
         if ((p->tracked == Q_PRINTER && !p->printer && !hasLead(p, Q_PRINTER)) ||
@@ -1284,6 +1305,14 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (larder) {
             put(&b, MARCH_LARDER);
             put(&b, larder);
+        }
+        if (val->p.choir) {
+            put(&b, CHOIR_HISTORY);
+            put(&b, val->p.choir);
+        }
+        if (val->p.crypt) {
+            put(&b, CRYPT_HISTORY);
+            put(&b, val->p.crypt);
         }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

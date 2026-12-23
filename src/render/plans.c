@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -327,6 +327,43 @@ void underMap(Game *g) {
         source(MARCH_DOOR, I_BELL, p->hold & OWL_BADGE ? GOLD : MUTED);
         source(ROAD_LAMP, I_SUN, p->hold & ROAD_OPEN ? TEAL : GOLD);
         line = "Road table in the middle. Log and great lamp to the north. Soup to the west.";
+        break;
+    case CRYPT:
+        for (int i = 0; i < cryptWallCount; i++) {
+            const CryptWall *w = cryptWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x5a6884, 255);
+        }
+        rect(mx(-1.8f), my(CRYPT_LINE) - 1, mx(1.8f) - mx(-1.8f), 3, GOLD, 255);
+        if (!(p->crypt & DREW_BOLT))
+            rect(mx(-11.6f) - 2, my(-17), 4, my(-19.5f) - my(-17), RUST, 255);
+        source(OSIER_SHELF, I_BOOK, p->crypt & READ_SHELF ? TEAL : GOLD);
+        source(TIDE_BOOK, I_BOOK, p->crypt & READ_TIDES ? TEAL : GOLD);
+        source(WEST_CHEST, I_PACK, p->crypt & WEST_HOARD ? TEAL : GOLD);
+        source(EAST_CHEST, I_PACK, p->crypt & EAST_HOARD ? TEAL : GOLD);
+        line = p->crypt & BEAT_UNDERTOW
+                   ? "Undertow has stood down. The others still walk their rounds."
+                   : "The gold line is safe to stand behind. Everything past it will swing at you.";
+        break;
+    case CHOIR:
+        for (int i = 0; i < CHANNELS; i++) {
+            rect(mx(-14), my(channels[i] + CHANNEL_HALF), mx(14) - mx(-14),
+                 my(channels[i] - CHANNEL_HALF) - my(channels[i] + CHANNEL_HALF), 0x2c8a86, 255);
+            if (p->choir & (FIRST_LOCK << i))
+                rect(mx(-1.8f), my(channels[i] + CHANNEL_HALF) - 1, mx(1.8f) - mx(-1.8f),
+                     my(channels[i] - CHANNEL_HALF) - my(channels[i] + CHANNEL_HALF) + 2, 0xc98d43, 255);
+        }
+        for (int i = 0; i < CHANNELS; i++)
+            source(LOW_LOCK + i, I_COMPASS, p->choir & (FIRST_LOCK << i) ? TEAL : GOLD);
+        source(CHANGE_ROPES_SITE, I_BELL, p->choir & RANG_WINDOWS ? TEAL : GOLD);
+        source(WATER_WALL, I_LAMP, p->choir & READ_WATERLIGHT ? TEAL : GOLD);
+        source(PALACE_PIPE, I_UPDRAFT, p->choir & HEARD_ORDER ? TEAL : CREAM);
+        source(BREATH_GRATE, I_PAW, p->choir & HEARD_BREATHER ? TEAL : CREAM);
+        source(RIVER_WARDEN, I_TEA, GOLD);
+        if (p->choir & MET_WARDEN)
+            source(CRYPT_DOOR, I_SHIELD, p->crypt & BEAT_UNDERTOW ? TEAL : RUST);
+        line = "Three rafts in a row. Bell ropes to the west, words to the east. Somebody large to "
+               "the north.";
         break;
     case HOURWELL:
         tideGlyph(173, 206, 40, I_RUSH, TEAL);
@@ -582,6 +619,8 @@ void underMap(Game *g) {
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == NIGHT_ROOM               ? "To the well"
           : p->area == OWLHOLD                  ? "To the Common Tree"
+          : p->area == CHOIR                    ? "Up to the March"
+          : p->area == CRYPT                    ? "Up to the choir"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

@@ -42,6 +42,12 @@ enum {
     BUTTON_HOME,
     PATH_WOLVES,
     FERN_WOLVES,
+    // One more of each, once somebody has met the River Warden.
+    SNAIL_SUPPER,
+    LOST_CUP,
+    GOOD_EVENINGS,
+    SPOON_HOME,
+    DOCK_WOLVES,
     JOB_END
 };
 typedef struct {

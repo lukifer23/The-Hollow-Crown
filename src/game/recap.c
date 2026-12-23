@@ -29,6 +29,8 @@ enum Plate {
     ROAD_PRINT,
     BELL_PRINT,
     OTTER_PLATE,
+    KEEPER_PLATE,
+    SLEEPER_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -83,6 +85,10 @@ static unsigned witnessed(const Save *p) {
         pages |= 1u << BELL_PRINT;
     if (p->tracks)
         pages |= 1u << OTTER_PLATE;
+    if (p->choir & ENTERED_CHOIR)
+        pages |= 1u << KEEPER_PLATE;
+    if (p->choir & HEARD_BREATHER)
+        pages |= 1u << SLEEPER_PLATE;
     return pages;
 }
 
@@ -637,12 +643,49 @@ static StoryCard nobodyTrod(const Save *p) {
     return card;
 }
 
+static StoryCard riverKeeper(const Save *p) {
+    unsigned k = p->choir;
+    StoryCard card = {KEEPER_PLATE, Q_KEEPER, "The keeper under the water",
+                      "Joss's ferry goes down the red steps to a hall under the March. The lamps "
+                      "are lit. The water breathes in and out.",
+                      "Who sweeps the floor of a drowned hall?"};
+    if (k & MET_WARDEN) {
+        card.memory = "The River Warden is as big as a mill and keeps house at the bottom of the "
+                      "river. It hung Osier's bell there. It drinks from a very small cup.";
+        card.question = "Why would anyone hang a bell so low?";
+    }
+    if (k & READ_WATERLIGHT) {
+        card.memory = "The wall says they hung the bell low so the deep would hear her sing and "
+                      "sleep. They never took her. They only kept her company.";
+        card.question = "Then who gave the order to move her?";
+    }
+    if (k & BELL_CHOSEN) {
+        card.memory = k & BELL_HOME
+                          ? "The River Warden carried Osier's bell home along the bottom of the "
+                            "river. The March has a small bell now. It's very proud."
+                          : "Osier's bell stayed to sing the deep to sleep. At the old landing the "
+                            "River Warden cut five letters back into the stone. Osier.";
+        card.question = k & TOLD_JOSS ? "Who has been listening to the bells all this time?"
+                                      : "Will Joss believe where his boat has been?";
+    }
+    return card;
+}
+static StoryCard deepSleeper(const Save *p) {
+    StoryCard card = {SLEEPER_PLATE, Q_KEEPER, "Two voices",
+                      "The palace pipe said the same words twice, with the same cough. Nobody was "
+                      "there. Under the grating something enormous was really breathing.",
+                      "What sleeps under the river, and what hurts it?"};
+    if (p->choir & BELL_CHOSEN)
+        card.question = "What would help something that big feel better?";
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
-        nightRoad, bellInWater, nobodyTrod};
+        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

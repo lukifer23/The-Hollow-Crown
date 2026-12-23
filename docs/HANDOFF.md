@@ -1,12 +1,23 @@
-# The Road to King's Rest · 0.77 · Who Lives Along the Road
+# The Road to King's Rest · 0.78 · The Keeper Under the Water
 
-**0.77 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. See [Next](#next) for 0.78.
+**0.78 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. See [Next](#next) for 0.79.
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
-The original Tekko has [0.77](VALIDATION.md#physical-077) with the 0.76 rollback pair under `.pre-077`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
+The original Tekko has [0.78](VALIDATION.md#physical-078) with the 0.77 rollback pair under `.pre-078`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.78 adds [The Keeper Under the Water](TRAVELERS_GUIDE.md#the-keeper-under-the-water) and [the Low Crypt](TRAVELERS_GUIDE.md#the-low-crypt). Joss's ferry, a flooded choir with three puzzles, the River Warden, a choice that changes two places, and the first signed danger zone with a captain of its own. Nothing earlier was removed or renumbered. See the [records](ARCHITECTURE.md#the-drowned-choir-and-the-low-crypt), the [authoring rules](CONTENT.md#under-the-march), the [story notes](NARRATIVE.md#the-keeper-under-the-water) and [validation](VALIDATION.md#078--the-keeper-under-the-water).
+
+* Field plates run to 39, stories to 39 (`Q_KEEPER`), jobs to 30, outfits to ten and furniture to 22. Append only.
+* `ENCOUNTERS` is 31 of 32. Widen `passed` before the next enemy.
+* The local archive is `build/archive/Long-Road-078.tar.gz`. The private pre-update saves are in `build/device-backup`.
+* Human checks remain for the water doors, reading a raised shield, the difficulty of Undertow for a young player and the two bells by ear.
+
+**The owner's direction, December 2026.** Effort is split 35% campaign and country, 30% combat, magic, enemies, hunting, bosses and guild, 20% economy, ownership and equipment, 15% environment, art and activities. The order is this chapter, then combat feel with more enemies and magic, then the Nightwardens with hunts and the Briar King, then an inn to own, then the rest of the campaign with an ending and an optional second journey. Danger stays optional and signed. Friendly animals and people can never be hunted. Continue to the next milestone without waiting to be asked.
+
+## Previous build · 0.77
 
 0.77 adds [Nobody Trod on Anybody](TRAVELERS_GUIDE.md#nobody-trod-on-anybody) and fills in the wardens' road. Six pages in Ivi's book, five sets of prints to read, an otter family with three borrowed lamps, a second work board with ten jobs, two fish and Pollard's soup. Nothing earlier was removed or renumbered. See the [records](ARCHITECTURE.md#the-lamp-road), the [authoring rules](CONTENT.md#the-lamp-road), the [story notes](NARRATIVE.md#nobody-trod-on-anybody) and [validation](VALIDATION.md#077--who-lives-along-the-road).
 
@@ -16,7 +27,7 @@ The original Tekko has [0.77](VALIDATION.md#physical-077) with the 0.76 rollback
 * The local archive is `build/archive/Long-Road-077.tar.gz`. The private pre-update saves are in `build/device-backup`.
 * Human checks remain for telling old prints from new ones, the loudness of the small animals and reading the notes at arm's length.
 
-## Previous build · 0.76
+## Earlier build · 0.76
 
 0.76 adds [The Bell in the Water](TRAVELERS_GUIDE.md#the-bell-in-the-water). Owlhold's east doors open on the Drowned March. Three rope boards, a conversation in blinks, Sedge, Pollard and Osier's bell. Dot takes a round after dark, the pups grow and Tansy's third cup lights the ground. Nothing there can be fought. See the [records and loading](ARCHITECTURE.md#the-drowned-march), the [authoring rules](CONTENT.md#the-drowned-march), the [story notes](NARRATIVE.md#the-bell-in-the-water) and [validation](VALIDATION.md#076--the-bell-in-the-water).
 
@@ -41,7 +52,7 @@ The original Tekko has [0.77](VALIDATION.md#physical-077) with the 0.76 rollback
 
 ## Earlier build · 0.73
 
-0.73 [The Second Knock](TRAVELERS_GUIDE.md#the-second-knock) begins Act IV in Bellbough. Find Tansy's slip via **Select → L2** and press **X**, or go east through Bellwater Falls and Blackroot. Joss and the two banks can come first. Follow the stamped refusal through Sedge’s live reply, report to Tansy and check the coil on a real dodge. [The story audit](NARRATIVE.md#where-the-traveler-can-go-in-077) records which questions remain open. The Drowned March is still beyond the playable boundary.
+0.73 [The Second Knock](TRAVELERS_GUIDE.md#the-second-knock) begins Act IV in Bellbough. Find Tansy's slip via **Select → L2** and press **X**, or go east through Bellwater Falls and Blackroot. Joss and the two banks can come first. Follow the stamped refusal through Sedge’s live reply, report to Tansy and check the coil on a real dodge. [The story audit](NARRATIVE.md#where-the-traveler-can-go-in-078) records which questions remain open. The Drowned March is still beyond the playable boundary.
 
 [Validated](VALIDATION.md#073--the-second-knock) on Linux, ARM simulation and the original handheld. 69 desktop replays passed including the 36-story Odyssey. The original ran `knock` from staging and `tideletter` after installation. Both verified a new traveler on reload. Gameplay averaged 44.94 and 48.20 FPS respectively. Preserve the [arch texture budget](ARCHITECTURE.md#old-roads) and [format 29 records](ARCHITECTURE.md#bellbough-and-the-return-line). Keep an eye on the two approaches with a frame above 50 ms. Human checks remain for reading the circuits, hearing the signed reply and navigating both rims unaided.
 
@@ -125,7 +136,10 @@ The [traveler's guide](TRAVELERS_GUIDE.md) covers the 36 quests, controls and un
 | Read Tansy's slip, fix the glass first, cross the bridge, ask about supper and bring the reply back | knock |
 | Follow Joss before meeting Orrin, repair the reeds, walk both rims, leave and return for the blue cup | tideletter |
 | Pass a sleeping wolf, light three roads, read the log, blink goodnight and tell Brock | owlhold |
-| Play 39 stories, free Vesper with weapons, run a trading company, light the cottage rafters, wake the great lamp, name the bell and find the lamps | odyssey |
+| Play 40 stories, free Vesper with weapons, run a trading company, light the cottage rafters, wake the great lamp, name the bell, find the lamps and let the bell stay | odyssey |
+| Pay Joss a tale, three puzzles, a practice bout, ask Sedge and Jory, send the bell home | keeper |
+| Let the bell stay, then three jobs in and under the March, paid at Owlhold | riverjobs |
+| The low crypt with a sword, every foe, both chests, Undertow and the short way back | lowcrypt |
 | Read five sets of prints, meet the otters, fill six pages, catch both March fish, cook Bell soup and become a Junior Nightwarden | footprints |
 | Four jobs from the board at Owlhold, Kevin walked home, two ash wolves scared off, paid at both boards | wardens |
 | The March from an empty slot, every sight, three stairs, the slate, the bell, the cup and one round with Dot | march |
@@ -158,8 +172,8 @@ For a repeatable Linux frame-time run use `CPU_LIST=0,2 SYNC_GPU=1 ROUTE=longroa
 
 ## Next
 
-0.77 delivered the bestiary pages, the tracks, the wardens' board and fishing in the March. The next task is 0.78, [Osier](ROADMAP.md#the-road-to-kings-rest). Go down the red steps, meet the River Warden and reach the flooded cathedral under the bell. Read [what the bell can already prove](NARRATIVE.md#the-bell-in-the-water) first, along with both Waterworks endings. Whether the bell goes home is the traveler's choice, made with the people who would live with it. Start older-save tests from `tests/fixtures/odyssey-076.hex` and a finished 0.77 traveler.
+0.78 delivered the ferry, the River Warden, the choice and the first danger zone. The next task is 0.79, [a fair fight](ROADMAP.md#the-road-to-kings-rest). Start by measuring how combat feels: startup and recovery, buffered presses, targeting, dodge and guard windows, stagger, guard breaks, groups and the camera. Widen `passed` before adding an enemy. Then add three hostile families and a miniboss in signed places, and the first school of magic with uses in and out of a fight. Follow the danger rules in [Under the March](CONTENT.md#under-the-march). Run a combat stress scene on the handheld and hold at least 30 FPS in it. Start older-save tests from `tests/fixtures/odyssey-077.hex` and a finished 0.78 traveler.
 
-After that come the Nightwardens' chain, hunting and an optional combat dungeon. Carry trade forward to an inn with real ownership. The merchant, naturalist and returning traveler journeys in [A living kingdom](ROADMAP.md#a-living-kingdom) are in. Keep both signals, Watch, Vault, Underfair, Bellbough, Owlhold, the March and the lamp road in regression. Keep the farmer, miner, peaceful trader and angler paths alongside the campaign.
+After that come the Nightwardens with ranks, a headquarters, hunts and the Briar King, then an inn a traveler can own outright, then Emberfall, the Underdeep and King's Rest. The merchant, naturalist and returning traveler journeys in [A living kingdom](ROADMAP.md#a-living-kingdom) are in. Keep both signals, Watch, Vault, Underfair, Bellbough, Owlhold, the March, the lamp road, the choir and the crypt in regression. Keep the farmer, miner, peaceful trader and angler paths alongside the campaign.
 
 Compare the same camera paths and distinguish large subjects from ambient life. Teach the first playable spell school through an environmental problem. See [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn). Check both Vault signals, guard and Afterlight timing, the Bell board, market, both ways home, display ink and battery notice with the physical controls. Recheck identity, activity, power, storage and matched backups each time.

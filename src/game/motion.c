@@ -152,7 +152,8 @@ void moveTraveler(Game *g, float dx, float dz) {
 float targetHeight(int kind) {
     static const float center[] = {
         [HOUND] = 1.244f,    [WARDEN] = 2.057f,    [COBBLE] = .819f,   [LANTERN_MOTH] = 1.389f,
-        [BRASS_OWL] = 1.34f, [CROWN_ROOK] = 1.63f, [STAR_HERON] = 2.4f};
+        [BRASS_OWL] = 1.34f, [CROWN_ROOK] = 1.63f, [STAR_HERON] = 2.4f,
+        [SENTINEL] = 1.34f,  [WISP] = 1.36f,       [DROWNED_CAPTAIN] = 1.9f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }

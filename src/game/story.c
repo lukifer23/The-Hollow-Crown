@@ -42,6 +42,10 @@ int nearest(Game *g) {
             continue;
         if (isSalvage(i) && (!findReady(&p, i) || findEmpty(&p, i)))
             continue;
+        if (i >= CRYPT_DOOR && i <= CLASP_STAND && !cryptOpen(&p, i))
+            continue;
+        if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(&p, i))
+            continue;
         if (i >= DOTS_LOG && i <= QUAY_LINE && !trackSiteOpen(&p, i))
             continue;
         const Forage *f = sourceAt(i);
@@ -188,6 +192,16 @@ void interact(Game *g, int i) {
         if (!line)
             return;
     }
+    if (i >= CRYPT_DOOR && i <= CLASP_STAND) {
+        line = cryptVisit(g, i);
+        if (!line)
+            return;
+    }
+    if (i >= CHOIR_STEPS && i <= OAR_RACK) {
+        line = choirVisit(g, i);
+        if (!line)
+            return;
+    }
     if (i >= DOTS_LOG && i <= HOLT) {
         line = trackVisit(g, i);
         if (!line)
@@ -300,7 +314,9 @@ void interact(Game *g, int i) {
         break;
     case EDA:
     case JORY:
-        line = garlandVisit(g, i);
+        line = i == JORY ? bellWord(g, i) : NULL;
+        if (!line)
+            line = garlandVisit(g, i);
         if (!line)
             line = familyGreeting(g, i);
         break;

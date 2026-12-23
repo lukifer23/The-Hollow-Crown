@@ -388,3 +388,12 @@ void seedUplands(int area) {
         w->trees[w->count++] = (Tree){x, z, size, kind};
     }
 }
+
+// Three straight channels under the March, with a raft in the middle of each.
+const float channels[CHANNELS] = {-7.8f, 0, 7.8f};
+int choirGap(float z, float r) {
+    for (int i = 0; i < CHANNELS; i++)
+        if (fabsf(z - channels[i]) < CHANNEL_HALF + r)
+            return i;
+    return -1;
+}

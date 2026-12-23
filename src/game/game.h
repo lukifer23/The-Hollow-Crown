@@ -95,7 +95,12 @@ enum {
     LAMP_TABLE,
     TIDE_ROPES,
     BLUE_SIGNAL,
-    TRACK_BOOK
+    TRACK_BOOK,
+    WATER_DOORS,
+    WINDOW_ROPES,
+    WATER_LIGHT,
+    BELL_CHOICE,
+    OAR_BOUT
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -139,6 +144,7 @@ enum {
     Q_LIGHT = 36,
     Q_WATERBELL = 37,
     Q_TRACKS = 38,
+    Q_KEEPER = 39,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -237,6 +243,8 @@ enum {
     BELLBOUGH = 31,
     OWLHOLD = 32,
     MARCH = 33,
+    CHOIR = 34,
+    CRYPT = 35,
     AREAS
 };
 typedef struct {
@@ -537,6 +545,25 @@ enum {
     QUAY_LINE,
     STEP_LINE,
     WARDEN_BOARD,
+    CHOIR_STEPS, // The bottom of the red steps, once Joss has a boat there.
+    CHOIR_OUT,
+    LOW_LOCK,
+    MIDDLE_LOCK,
+    HIGH_LOCK,
+    RIVER_WARDEN,
+    CHANGE_ROPES_SITE,
+    WATER_WALL,
+    PALACE_PIPE,
+    BREATH_GRATE,
+    OAR_RACK, // Padded at both ends. Nobody has to.
+    CRYPT_DOOR, // Nor this. A sign says so.
+    CRYPT_OUT,
+    OSIER_SHELF,
+    TIDE_BOOK,
+    SIDE_BOLT,
+    WEST_CHEST,
+    EAST_CHEST,
+    CLASP_STAND,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -637,6 +664,8 @@ int nearbyDistrict(const Save *p, float radius);
 #include "hold.h"
 #include "march.h"
 #include "roadside.h"
+#include "choir.h"
+#include "crypt.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -815,6 +844,10 @@ typedef struct {
     TidePanel tide;
     SignalPanel blue;
     TrackPanel track;
+    LockPanel lock;
+    RopePanel ropes;
+    LightPanel light;
+    OarBout oars;
     NightWalk nightWalk;
     int folioView;
     uint8_t leafStage[PLATE_COUNT];
@@ -918,6 +951,32 @@ const char *juniorWord(Game *g);
 void trackInput(Game *g, Cmd c);
 bool boatsStop(const Save *p, float x, float z, float r);
 const char *marchVisit(Game *g, int site);
+const char *choirVisit(Game *g, int site);
+void choirDoors(Game *g, Cmd c);
+void choirRopes(Game *g, Cmd c);
+void choirLight(Game *g, Cmd c);
+bool cryptSolid(float x, float z, float r);
+bool sideDoor(const Save *p, float x, float z, float r);
+bool validCrypt(const Save *p);
+bool cryptOpen(const Save *p, int site);
+const char *cryptVisit(Game *g, int site);
+bool inDanger(const Save *p);
+bool cryptFoe(int n);
+void bookmark(Game *g, int leaf);
+void wakeCrypt(Game *g);
+bool shieldUp(const Game *g, int n);
+int cryptBlow(Game *g, int n, int weaponId, int amount);
+void cryptWon(Game *g, int n);
+void cryptPhase(Game *g);
+void cryptTick(Game *g);
+int guardCost(const Save *p);
+void oarBout(Game *g, Cmd c);
+void bellChoice(Game *g, Cmd c);
+const Chapter *choirChapter(const Save *p);
+const Task *choirTask(const Save *p, int quest); // NULL when the choir has no say
+const char *choirHint(const Game *g, int quest);
+const char *ferryWord(Game *g);  // Joss
+const char *bellWord(Game *g, int site); // Sedge and Jory, once each
 const Chapter *marchChapter(const Save *p);
 const Task *marchTask(const Save *p, int quest);
 const char *marchHint(const Game *g, int quest);
@@ -1151,7 +1210,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 25 };
+enum { STORY_PRINTS = 27 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

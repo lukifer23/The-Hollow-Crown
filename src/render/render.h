@@ -48,6 +48,8 @@ bool proofBook(Game *g);
 bool proofWork(void);
 bool proofTracks(void);
 void roadLife(const Game *g);
+void cryptBody(const Enemy *e, int kind, V pos, float t);
+void osierLanding(const Game *g, float t);
 void roadLens(const Game *g);
 void capture(const char *name);
 void shutdownGL(void);

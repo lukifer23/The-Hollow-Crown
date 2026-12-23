@@ -565,7 +565,9 @@ for key,coat,tines in (("antlerLight",3500,2500),("underBough",525,450)):
     assert pixels_in(stag[key],view,lambda r,g,b:r>189 and r>g*1.13 and g>b*1.7)>tines,key
 assert pixels_in(stag["leafBack"],(32,93,262,306),lambda r,g,b:g>r*1.4 and g>b*1.07 and g>70)>3800
 assert stag["whitePage"].crop(wings).tobytes()==stag["antlerNote"].crop(wings).tobytes()
-assert pixels_in(stag["leafBack"],(294,231,572,260),amber)>480
+# Eighth of ten, so the list has scrolled three rows and it sits fifth.
+assert pixels_in(stag["leafBack"],(294,204,572,233),amber)>480
+assert pixels_in(stag["leafBack"],(294,231,572,260),amber)<180
 print("PASS white coat and copper tines on both approaches, stag plate, Mosscloak lining")
 
 # A change of view should not require a second upload of the same plate.
@@ -666,19 +668,19 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1176*768*3
-sheet = Image.frombytes("RGB",(1176,768),printed)
+assert len(printed)==1008*960*3
+sheet = Image.frombytes("RGB",(1008,960),printed)
 def print_at(i):
-    x, y = i%7*168, i//7*192
+    x, y = i%6*168, i//6*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(25+col)
+    original = print_at(27+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -702,7 +704,7 @@ for name in ("goldMantle","wingStitch"):
     # The cloth uses dark peacock enamel. Check the body separately from the fine brass trim.
     assert pixels_in(vesper[name],(40,125,244,369),lambda r,g,b:b>88 and g>88 and r<52 and abs(g-b)<44)>2400, name
     assert pixels_in(vesper[name],(73,158,214,308),amber)>680, name
-    # The seventh outfit scrolls up two rows with nine in the list.
+    # The seventh outfit scrolls up two rows with ten in the list.
     assert pixels_in(vesper[name],(294,204,572,233),amber)>480,name
     assert pixels_in(vesper[name],(294,231,572,260),amber)<180,name
     assert pixels_in(vesper[name],(283,329,618,396),cream)>980
@@ -1439,3 +1441,59 @@ for row in (1,2,3):
 assert pixels_in(warden["kevinWalks"],(335,160,395,250),lambda r,g,b:r>120 and r>b+25)>700
 assert pixels_in(warden["eastWolf"],(160,120,460,320),grey)>4000
 print("PASS the wardens' board, Kevin on the road and two ash wolves in the ferns")
+
+# Under the March. The hall, three panels, two animals, both prints, and a coat
+# with a boat on its back. Nothing is sent to the card while anybody walks here.
+def choir_budget(frames):
+    rows = list(frames)
+    inside = [r for r in rows if int(r['area']) in (34,35)]
+    assert len(inside) > 2500
+    assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
+    assert max(int(r['tris']) for r in inside) < 45000
+    assert all(int(r['tris']) < 64000 for r in rows)
+CHECK = []
+def least(view, name, box, test, count):
+    n = pixels_in(view[name], box, test)
+    CHECK.append((name, n, count))
+    assert n > count, (name, n, count)
+choir = capture(("choirFirst","firstRaft","riverWarden","softBop","fiveBells","waterLight","bothAreKind",
+                 "paneLens","snailLens","smallProudBell","coatFront","coatBack","sleeperCut","keeperCut"),
+                width=320, route="build/keeper.txt", index="build/keeper-points.txt", verify=True,
+                metrics=choir_budget)
+moss = lambda r,g,b: g>r+12 and g>b+8 and 70<g<190
+ferry = lambda r,g,b: r>210 and 140<g<200 and b<90
+least(choir,"riverWarden",(220,120,400,420),moss,1500)
+least(choir,"softBop",(200,120,440,360),moss,1500)
+for name in ("fiveBells","waterLight","bothAreKind"):
+    least(choir,name,(20,10,620,470),cream,2500)
+    least(choir,name,(20,10,620,470),amber,900)
+least(choir,"paneLens",(160,120,420,460),lambda r,g,b:r>200 and 90<g<190 and 80<b<190,300)
+least(choir,"snailLens",(270,150,370,420),lambda r,g,b:r>190 and g>150 and b<180 and r>b+25,900)
+least(choir,"coatBack",(60,150,235,400),ferry,2500)
+least(choir,"coatFront",(60,150,235,400),lambda r,g,b:b>r+50 and g>r+50,2500)
+for name, i in (("sleeperCut",26),("keeperCut",25)):
+    delta = ImageChops.difference(print_at(i),choir[name].crop((47,95,215,287)))
+    assert max(ImageStat.Stat(delta).mean) < 2.1, name
+print("PASS the drowned choir, three panels, a very large listener, two animals and both prints")
+
+crypt = capture(("lowDoor","safeLamp","sentinelSwing","wispSpark","anchorSwing","stoodDown","cryptMap"),
+                width=320, route="build/lowcrypt.txt", index="build/lowcrypt-points.txt", verify=True,
+                metrics=choir_budget)
+warning = lambda r,g,b: r>225 and 95<g<175 and b<115
+least(crypt,"lowDoor",(220,140,350,190),lambda r,g,b:r>190 and g<110 and b<100,900)
+least(crypt,"safeLamp",(160,300,420,330),amber,60)
+least(crypt,"safeLamp",(200,120,640,480),lambda r,g,b:r>b+14 and 90<r<170,20000)
+for name in ("sentinelSwing","wispSpark","anchorSwing"):
+    least(crypt,name,(0,190,640,480),warning,1200)
+least(crypt,"cryptMap",(40,40,300,430),lambda r,g,b:abs(r-90)<9 and abs(g-104)<9 and abs(b-132)<9,14000)
+print("PASS the low crypt, its sign, its safe side and three warnings nobody can miss")
+
+river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
+                route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,
+                metrics=choir_budget)
+for page in ("riverWork","riverThanks"):
+    for row in range(5):
+        y = 76+31*row
+        least(river,page,(536,y,592,y+29),amber,90)
+least(river,"spoonFollows",(310,275,400,350),lambda r,g,b:r>b+45 and 80<r<190 and g<130,350)
+print("PASS five river slips and an otter who can be seen")

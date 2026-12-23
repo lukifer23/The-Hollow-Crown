@@ -1,9 +1,9 @@
 #pragma once
 
-// Everybody who lives along the wardens' road. Five animals beyond the original
+// Everybody who lives along the wardens' road. Seven animals beyond the original
 // guide, what the March's anglers bring home, and the trail that Dot's log
 // lost. Nothing here can be fought.
-enum { TOAST_MOTH, LANTERN_OWL, STAIR_OTTER, CURTSEY_BIRD, HUSHFIN, ROAD_KINDS };
+enum { TOAST_MOTH, LANTERN_OWL, STAIR_OTTER, CURTSEY_BIRD, HUSHFIN, WICK_SNAIL, PANE_FISH, ROAD_KINDS };
 // A creature's place is worked out from the clock. It has no slot and no save.
 typedef struct {
     Point at;

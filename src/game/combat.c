@@ -61,6 +61,8 @@ void strike(Game *g, int n, int id, int amount) {
     f->reflected = false;
     if (n == ROOK && !e->stun && !e->wait)
         amount = (amount + 1) / 2;
+    if (cryptFoe(n))
+        amount = cryptBlow(g, n, id, amount);
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -108,6 +110,10 @@ void strike(Game *g, int n, int id, int amount) {
         g->sound = CHIME;
         return;
     }
+    if (cryptFoe(n)) {
+        cryptWon(g, n);
+        return;
+    }
     if (n >= ASH_WOLVES) {
         routWolf(g, n);
         return;
@@ -145,6 +151,10 @@ static void featherGuard(Game *g) {
         enemy->state = RECOVER;
         impact(g, enemy->x, enemy->z, targetHeight(encounters[i].kind), 0xffe380, 2);
     }
+}
+int guardCost(const Save *p) {
+    int cost = 12 - rank(p, DEFENSE);
+    return p->crypt & TIDE_CLASP ? (cost + 1) / 2 : cost;
 }
 void hurt(Game *g, int n, bool wave) {
     if ((g->invul && n != CAPTAIN) || g->p.hp <= 0)
@@ -196,7 +206,7 @@ void hurt(Game *g, int n, bool wave) {
     }
     if (g->shield) {
         loss /= 4;
-        g->energy = fmaxf(0, g->energy - (12 - rank(&g->p, DEFENSE)));
+        g->energy = fmaxf(0, g->energy - guardCost(&g->p));
         g->sound = STEEL;
         if (n != CAPTAIN)
             train(g, DEFENSE, 4);
@@ -295,7 +305,7 @@ static void projectileStep(Game *g, Missile *b, float length) {
         if ((b->passed & (1u << j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
-        if (b->rise > (encounters[j].kind == WARDEN || j == ROOK || j == VESPER ? 1.69f : .754f))
+        if (b->rise > (encounters[j].kind == WARDEN || encounters[j].kind == DROWNED_CAPTAIN || j == ROOK || j == VESPER ? 1.69f : .754f))
             continue;
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
@@ -358,7 +368,8 @@ static void wolfRun(Game *g, Enemy *e) {
 }
 bool combat(Game *g, Cmd c) {
     Save *p = &g->p;
-    if (!outside(p->area) && p->area != VAULT && p->area != TRAINING && p->area != MERIDIAN)
+    if (!outside(p->area) && p->area != VAULT && p->area != TRAINING && p->area != MERIDIAN &&
+        p->area != CRYPT)
         return true;
     Fight *f = &g->fight;
     if (f->ring)
@@ -380,7 +391,7 @@ bool combat(Game *g, Cmd c) {
         --f->conflict;
     if (f->parry)
         --f->parry;
-    g->shield = (c.held & L) && g->energy >= 12 - rank(p, DEFENSE) && !g->attack && !g->dodge;
+    g->shield = (c.held & L) && g->energy >= guardCost(p) && !g->attack && !g->dodge;
     if (g->shield && (c.hit & L))
         f->parry = (g->opt.mode == 0 ? 18 : 10) + (p->outfit == FEATHER_MAIL ? 5 : 0);
     if (!g->shield)
@@ -389,7 +400,7 @@ bool combat(Game *g, Cmd c) {
         Enemy *e = g->enemy + i;
         if (e->fading) {
             --e->fading;
-            if (i >= ASH_WOLVES)
+            if (ashWolf(i))
                 wolfRun(g, e);
             if (e->flash)
                 --e->flash;
@@ -434,6 +445,15 @@ bool combat(Game *g, Cmd c) {
         g->pitch = -.074f;
         updateCamera(g, true);
         note(g, "Safe behind the line. Try a shadow.");
+        return false;
+    }
+    if (p->area == CRYPT) {
+        // Back by the lamp, with everything still in the bag.
+        enter(g, CRYPT, 0, -18.4f);
+        populate(g);
+        g->mana = g->energy = 100;
+        updateCamera(g, true);
+        note(g, "Safe by the lamp. Nothing lost.");
         return false;
     }
     p->area = FIELD;

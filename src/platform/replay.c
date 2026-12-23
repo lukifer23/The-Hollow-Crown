@@ -129,6 +129,23 @@ bool verifyRun(const Game *g, const char *name) {
                research(&s, LEAF_LANTERN) >= PICTURE && research(&s, LEAF_OTTER) >= PICTURE &&
                research(&s, LEAF_CURTSEY) >= PICTURE && research(&s, LEAF_HUSHFIN) >= PICTURE &&
                s.marchCatch[0] == 1 && s.marchCatch[1] == 1 && valid(p);
+    if (!strcmp(name, "keeper"))
+        return !s.flags && !s.weapon && !s.gold && s.xp == 226 && s.tracked == Q_KEEPER &&
+               completed(&s, Q_KEEPER) && s.choir == (CHOIR_BITS & ~BELL_STAYS) &&
+               s.choir == p->choir && !s.crypt && s.outfit == FERRY_COAT && p->outfit == s.outfit &&
+               valid(p);
+    if (!strcmp(name, "riverjobs"))
+        return !s.weapon && s.gold == 39 && s.xp == 226 && completed(&s, Q_KEEPER) &&
+               (s.choir & BELL_CHOSEN) == BELL_STAYS && s.choir == p->choir &&
+               !memcmp(s.jobs, p->jobs, sizeof s.jobs) && s.jobs[DELIVER] && s.jobs[LOOKOUT] &&
+               s.jobs[ESCORT] && !heldJob(&s, DELIVER) && !heldJob(&s, LOOKOUT) &&
+               !heldJob(&s, ESCORT) && valid(p);
+    if (!strcmp(name, "lowcrypt"))
+        return s.area == CHOIR && s.weapon == SWORD && s.gold == 97 && s.xp == 326 &&
+               s.crypt == CRYPT_BITS && s.crypt == p->crypt && s.choir == p->choir &&
+               completed(&s, Q_KEEPER) && research(&s, LEAF_SENTINEL) == FIELD_NOTE &&
+               research(&s, LEAF_WISP) == FIELD_NOTE && research(&s, LEAF_UNDERTOW) == FIELD_NOTE &&
+               valid(p);
     if (!strcmp(name, "wardens"))
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
                completed(&s, Q_LIGHT) && s.hold == HOLD_BITS && !s.cleared && !s.tracks &&
@@ -345,7 +362,7 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "odyssey"))
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == HOME && s.xp == 2136 + (s.march & WALKED_ROUND ? 24 : 0) && s.amber == p->amber &&
+               s.area == HOME && s.xp == 2226 + (s.march & WALKED_ROUND ? 24 : 0) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -366,12 +383,13 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_TRACKS && s.tracks == p->tracks &&
+               s.tracked == Q_KEEPER && (s.choir & BELL_CHOSEN) == BELL_STAYS &&
+               s.choir == p->choir && !s.crypt && !p->crypt && s.tracks == p->tracks &&
                s.tracks == (TRACK_BITS & ~HUNG_LOW) && s.march == p->march && (s.march & CARRIED_WORD) &&
                s.marchSites == p->marchSites && s.hold == p->hold && (s.hold & OWL_BADGE) &&
                !(s.hold & SENT_GOODNIGHT) && s.knock == p->knock && (s.knock & RETURN_WIRE) &&
                !(s.knock & SENT_SUPPER) && !memcmp(s.valves, p->valves, sizeof s.valves) &&
-               s.listener == p->listener && s.outfit == WARDEN_SASH && s.printer == p->printer &&
+               s.listener == p->listener && s.outfit == FERRY_COAT && p->outfit == s.outfit && s.printer == p->printer &&
                favoriteSlide(&s) == 3 && picturesMade(&s) == 2 &&
                placedAt(&s, NIGHT_GLASS) == LEFT_LEDGE && displayTurn(&s, NIGHT_GLASS) &&
                research(&s, LEAF_LISTENER) == FIELD_NOTE &&

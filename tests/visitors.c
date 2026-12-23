@@ -36,7 +36,7 @@ void visitReader(int who, const char *view) {
         approach(who, 42, "willowShade");
         approach(who, 36, "willowLight");
     } else if (who == JORY)
-        approach(who, 25, "riverbound");
+        approach(who, 25, metBefore(&g.p, JORY) ? NULL : "riverbound");
     seek(who, NULL);
     assert(g.target == who);
 }

@@ -671,6 +671,46 @@ int main(int argc, char **argv) {
                !memcmp(disk.marchBest, work.p.marchBest, sizeof disk.marchBest));
     }
     puts("PASS five prints, the holt, a page, two catches, soup and a sash under six interrupted writes each");
+    // Under the March. A door at a time, a choice, and then the low crypt.
+    static const unsigned choirLine[] = {PAID_FARE, ENTERED_CHOIR, FIRST_LOCK, SECOND_LOCK, THIRD_LOCK,
+                                         MET_WARDEN, SPARRED, RANG_WINDOWS, READ_WATERLIGHT, HEARD_ORDER,
+                                         HEARD_BREATHER, ASKED_MARCH, ASKED_OSIER, BELL_STAYS, TOLD_JOSS};
+    static const unsigned cryptLine[] = {READ_WARNING, ENTERED_CRYPT, SAW_SENTINEL, BEAT_SENTINEL,
+                                         SAW_WISP | BEAT_WISP, READ_SHELF, EAST_HOARD, SAW_UNDERTOW,
+                                         BEAT_UNDERTOW, TIDE_CLASP, READ_TIDES, WEST_HOARD, DREW_BOLT};
+    for (int stage = 0; stage < COUNT(choirLine) + COUNT(cryptLine) + 1; stage++) {
+        assert(load(2, &disk) > 0);
+        Save before = disk;
+        int deep = stage - COUNT(choirLine);
+        if (deep < 0)
+            work.p.choir |= choirLine[stage];
+        else if (deep < COUNT(cryptLine)) {
+            work.p.crypt |= cryptLine[deep];
+            if (cryptLine[deep] == EAST_HOARD) {
+                work.p.gold += 26;
+                work.p.cordial++;
+            }
+        } else
+            work.p.outfit = FERRY_COAT;
+        assert(valid(&work.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            work.save = 1;
+            finishSave(&work);
+            assert(work.page == PAUSE && work.card == expected[i] && !work.saved);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.choir == before.choir && disk.crypt == before.crypt &&
+                   disk.gold == before.gold && disk.cordial == before.cordial &&
+                   disk.outfit == before.outfit);
+        }
+        work.save = 3;
+        finishSave(&work);
+        assert(!work.card && load(2, &disk) > 0 && disk.choir == work.p.choir &&
+               disk.crypt == work.p.crypt && disk.gold == work.p.gold &&
+               disk.cordial == work.p.cordial && disk.outfit == work.p.outfit);
+    }
+    assert(completed(&work.p, Q_KEEPER) && work.p.crypt == CRYPT_BITS);
+    puts("PASS a choir, a choice, a crypt and a ferry coat under six interrupted writes each");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

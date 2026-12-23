@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.77
+### Where the traveler can go in 0.78
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -62,7 +62,7 @@ The first three acts have playable journeys. Their open questions travel forward
 | I · Playable | Orrin buried the clapper. His family remembers Rime. The broken shell, height chart, first hearth and chimes connect Cinder to a line of singers. A singer who stayed behind can answer through the bell. | Who tied the rope? Why did the hour return on this particular morning? |
 | II · Playable investigations | The omission of Osier, the register and the school account for Miss Lark and her seven. The Waterworks choice changes one river. At Saltwake, a letter can put Bess inside the enormous load that passed as empty. | Who wanted the bell moved? Where did the runners end? Bess got out and cannot testify to the bell's final destination. |
 | III · Playable through the signal | Five hours at Bellwater teach the scale of one local debt. The letters, five offices, scarred die and child's refusal challenge the claim that one hand could answer for all. All 43 got clear. Vesper is free. The repeated cough survives either signal. The stag can lead to a separate promise for one winter. | Who still wants that hour? Did the baker's family get another hearing in spring? |
-| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. [Owlhold](#leave-a-light-on) shows that wardens saw the bell go down the night road and were told to say nothing. Somebody at the water still answers a goodnight. [The Drowned March](#the-bell-in-the-water) puts Sedge in front of the traveler and the bell's own words prove it is Osier's. It was hung there with care. | Why it was hung, who gave the order and what breathes below. Reach Osier and hear the keeper. Emberfall and the Underdeep must explain the cost of the extraction and whose breath stirs the water. |
+| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. [Owlhold](#leave-a-light-on) shows that wardens saw the bell go down the night road and were told to say nothing. Somebody at the water still answers a goodnight. [The Drowned March](#the-bell-in-the-water) puts Sedge in front of the traveler and the bell's own words prove it is Osier's. It was hung there with care. [The Drowned Choir](#the-keeper-under-the-water) lets the River Warden say why, and shows that the voice in the pipe is a recording while the breath below is alive. | Who gave the order, and what is stuck in the sleeper's side. Emberfall and the Underdeep must explain the cost of the extraction and whose breath stirs the water. |
 | V · Planned | The Watch's guest and the bedtime story already suggest a place for someone without office. | Establish the original sixth chair on the Glass Coast. Let households in King's Rest speak before the player confronts the voice. |
 | VI · Planned | Choices about heat, a safe road, the river and free passage can supply witnesses. | Explain the three-century term, hold the public choice, show the cost of both settlements and bring the traveler back to the untied bell. |
 
@@ -330,3 +330,15 @@ Playable since 0.77. A small story about lamps, between two large ones about a b
 * **What stays open.** Who else has had to move. Leave that for the river.
 * **Peaceful throughout.** No animal here is hunted, carried off or sold. A warden's work is to notice.
 * **Dot is the authority.** Brock can make a Nightwarden. Only Dot can make a Junior one.
+
+## The Keeper Under the Water
+
+Playable since 0.78. The largest person in Avarra keeps the smallest cup.
+
+* **What the traveler can prove.** The River Warden moved the bell, on foot, to help something under the river sleep. The palace order in the pipe is the same words and the same cough twice. Nobody is there. The breath at the grating changes, hesitates and winces. Something down there is alive and hurting.
+* **Two voices, kept apart.** An echo repeats and never answers. A living thing never does the same breath twice. This is the test the traveler will need in King's Rest. Nobody says so.
+* **The bell belongs to people.** The Warden refuses to decide. Sedge speaks for the March and Jory for Osier, and both say yes to either answer. The traveler chooses once. Both places change for good.
+* **Neither answer is a mistake.** Sent home, the March gets a small proud bell and the Warden misses her. Let stay, Osier gets its name back in stone and the deep sleeps easier. Never score one above the other later.
+* **What stays open.** Who gave the order, and what is stuck in the sleeper's side. The Warden is the biggest person they know and can't reach it. That is a job for the smiths of Emberfall.
+* **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
+* **Keep the Warden a "they".** They hum the low part. It's the most important part.

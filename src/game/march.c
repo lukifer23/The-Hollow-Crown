@@ -111,6 +111,13 @@ bool validMarch(const Save *p) {
                         (floor > 1 && !(k & ROW_SET)));
 }
 bool boatsStop(const Save *p, float x, float z, float r) {
+    if (sideDoor(p, x, z, r))
+        return true;
+    if (p->area == CHOIR) {
+        int channel = choirGap(z, r);
+        // The raft covers the middle. Columns and open water stay on both sides.
+        return channel >= 0 && (fabsf(x) > 1.85f || !(p->choir & (FIRST_LOCK << channel)));
+    }
     int gap = p->area == MARCH ? gapAt(x, z, r) : -1;
     return gap >= 0 && !(p->march & (ROW_SET << gap));
 }
@@ -311,6 +318,9 @@ static const char *askPollard(Save *p) {
 }
 static const char *askSedge(Game *g) {
     Save *p = &g->p;
+    const char *word = bellWord(g, SEDGE);
+    if (word)
+        return word;
     if (p->march & CARRIED_WORD)
         return "Tansy sent a whole pot down the road with a warden. Burnt on the bottom! I ate the "
                "stuck bit standing up. It was perfect.";
@@ -434,7 +444,13 @@ const char *marchVisit(Game *g, int site) {
     case MARCH_BELL:
         p->march |= FOUND_BELL;
         g->sound = before & FOUND_BELL ? CHIME : DEEP_BELL;
-        line = before & NAMED_BELL
+        line = p->choir & BELL_HOME
+                   ? "A bell the size of a bucket, on ropes meant for one the size of a house. It "
+                     "rings as hard as it can. Someone has painted MARCH on it. Twice."
+               : p->choir & BELL_STAYS
+                   ? "Osier's bell. She's here because people asked her to stay. Under the filed "
+                     "place someone has chalked 'Thank you.'"
+               : before & NAMED_BELL
                    ? "Osier's bell. It hums in your teeth. There's a tarry thumbprint where the "
                      "name used to be. Sedge has been up to say good morning."
                    : "Big as a house, and green as a pond. Fat ropes hold it with its lip in the "
@@ -443,7 +459,10 @@ const char *marchVisit(Game *g, int site) {
     case BELL_RUNNERS:
         p->march |= READ_RUNNERS;
         g->sound = WOOD_LOW;
-        line = p->hold & SEEN_GROOVE
+        line = p->choir & BELL_HOME
+                   ? "Two oak runners with nothing to carry. A family of ducks has moved in. They "
+                     "look as if they've always lived here."
+               : p->hold & SEEN_GROOVE
                    ? "Two oak runners, each as wide as a barrel. You know that width. Your hand "
                      "fits it. These made the grooves in Owlhold's floor."
                    : "Two oak runners, each as wide as a barrel, still tied to the rim. This came "
@@ -452,7 +471,10 @@ const char *marchVisit(Game *g, int site) {
     case BELL_HEART:
         p->march |= READ_HEART;
         g->sound = GLASS_CALL;
-        line = p->line & WIRE_LETTER
+        line = p->choir & BELL_HOME
+                   ? "You have to look up to look inside. Very small letters. 'I am new. I am doing "
+                     "my best.'"
+               : p->line & WIRE_LETTER
                    ? "Inside, in raised letters: 'Osier made me. I ring for all who sleep by the "
                      "river.' Low down is a small sticky thumbprint. Jam. Bess was here!"
                : schoolKnown(p)

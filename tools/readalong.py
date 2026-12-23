@@ -3,7 +3,15 @@ from pathlib import Path
 import sys
 
 # Additional seconds at test markers. No frame edits or changes to live play.
-RESTS = {"march": {
+RESTS = {"keeper": {
+    "theFare": 5, "breathStar": 4, "lowDoors": 3, "firstRaft": 3, "smallCup": 6, "notVery": 6,
+    "paddedOars": 3, "bothWon": 4, "fiveBells": 6, "threeWindows": 4, "waterLight": 6,
+    "keptHerCompany": 5, "oldEcho": 6, "breathing": 6, "carryACorner": 6, "sheSaidHello": 6,
+    "bothAreKind": 8, "sheGoesHome": 7, "spareCoat": 5, "sleeperCut": 6, "keeperCut": 6
+}, "lowcrypt": {
+    "theWarning": 7, "sevenPairs": 6, "eastHoard": 5, "tideClasp": 6,
+    "tideBook": 7, "notTreasure": 5, "sideDoor": 4, "littleDoor": 6, "thursdays": 6
+}, "march": {
     "cupHandle": 5, "rowBoard": 5, "tooHigh": 4, "ropeStar": 3,
     "rowLast": 2, "rowStair": 5, "pollard": 6, "blinkSlate": 7, "notThatOne": 3,
     "slateStar": 3, "understood": 2, "comeAndHaveSome": 5, "nineteenCups": 5, "quietYokes": 5,

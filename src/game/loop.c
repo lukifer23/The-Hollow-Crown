@@ -180,6 +180,26 @@ static void menu(Game *g, Cmd c) {
         trackInput(g, c);
         return;
     }
+    if (g->page == WATER_DOORS) {
+        choirDoors(g, c);
+        return;
+    }
+    if (g->page == WATER_LIGHT) {
+        choirLight(g, c);
+        return;
+    }
+    if (g->page == OAR_BOUT) {
+        oarBout(g, c);
+        return;
+    }
+    if (g->page == BELL_CHOICE) {
+        bellChoice(g, c);
+        return;
+    }
+    if (g->page == WINDOW_ROPES) {
+        choirRopes(g, c);
+        return;
+    }
     if (g->page == BLUE_SIGNAL) {
         signalInput(g, c);
         return;
@@ -560,6 +580,7 @@ static void playTick(Game *g, Cmd c) {
         roundTick(g);
     }
     marchTick(g);
+    cryptTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

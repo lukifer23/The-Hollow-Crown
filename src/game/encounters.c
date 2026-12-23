@@ -22,6 +22,17 @@ const Encounter encounters[] = {
     [ASH_WOLVES + 7] = {"Ash wolf", HOUND, BELLBOUGH, -37, 10.5f, 46, 0, 0, 0, 0},
     [ASH_WOLVES + 8] = {"Ash wolf", HOUND, BELLBOUGH, 33, 44, 46, 0, 0, 0, 0},
     [ASH_WOLVES + 9] = {"Ash wolf", HOUND, BELLBOUGH, 31, 47, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 10] = {"Ash wolf", HOUND, BELLBOUGH, -30, -17, 46, 0, 0, 0, 0},
+    [ASH_WOLVES + 11] = {"Ash wolf", HOUND, BELLBOUGH, -33, -19.5f, 46, 0, 0, 0, 0},
+    [CRYPT_FOES] = {"Drowned sentinel", SENTINEL, CRYPT, 0, -6.4f, 66, 0, 0, 0, 0},
+    [CRYPT_FOES + 1] = {"Drowned sentinel", SENTINEL, CRYPT, .6f, 1.8f, 66, 0, 0, 0, 0},
+    [CRYPT_FOES + 2] = {"Drowned sentinel", SENTINEL, CRYPT, 11.4f, -4.6f, 66, 0, 0, 0, 0},
+    [CRYPT_FOES + 3] = {"Lantern wisp", WISP, CRYPT, -8.8f, -5.6f, 26, 0, 0, 0, 0},
+    [CRYPT_FOES + 4] = {"Lantern wisp", WISP, CRYPT, 9.4f, 2.6f, 26, 0, 0, 0, 0},
+    [CRYPT_FOES + 5] = {"Lantern wisp", WISP, CRYPT, -14.2f, -5, 26, 0, 0, 0, 0},
+    [UNDERTOW] = {"Undertow", DROWNED_CAPTAIN, CRYPT, 0, 15.6f, 260, 0, 0, 0, 0},
+    [UNDERTOW_WISPS] = {"Lantern wisp", WISP, CRYPT, -4.6f, 14, 26, 0, 0, 0, 0},
+    [UNDERTOW_WISPS + 1] = {"Lantern wisp", WISP, CRYPT, 4.6f, 14, 26, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -32,6 +43,9 @@ const Species species[] = {
     [WARDEN] = {2.41, 23, 26, .693, 3.58, 56, 54, 21},
     [COBBLE] = {2.86, 8, 11.3, .427, 2.24, 53, 48, 12},
     [LANTERN_MOTH] = {2.51, 9.2, 12, .397, 9.41, 61, 65, 14},
+    [SENTINEL] = {1.94, 8.6, 11, .52, 2.94, 58, 78, 15},
+    [WISP] = {3.42, 9.6, 12, .34, 7.8, 50, 62, 9},
+    [DROWNED_CAPTAIN] = {2.52, 13, 15, .68, 3.62, 54, 58, 18},
 };
 
 void populate(Game *g) {
@@ -43,6 +57,7 @@ void populate(Game *g) {
     }
     resetVesper(g);
     callPack(g);
+    wakeCrypt(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && encounters[n].area == g->p.area &&
@@ -109,12 +124,16 @@ static void release(Game *g, int n, bool line, float distance) {
         e->wave = 26;
         e->hitWave = 0;
         impact(g, e->x, e->z, .1f, 0xffbc56, 2);
+    } else if (kind == WISP) {
+        // Two sparks with a gap between them. One, in the gentlest mode.
+        for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
+            fire(g, n, 0, e->x, e->z, e->aim + .15f * k, s->reach + 2, s->damage);
     } else if (kind == LANTERN_MOTH) {
         fire(g, n, 0, e->x, e->z, e->aim, s->reach + 1.5f, s->damage);
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
         float dot = x * sinf(e->aim) + z * cosf(e->aim);
-        float height = kind == WARDEN ? 2.21f : kind == COBBLE ? .94f : 1.33f;
+        float height = kind == WARDEN || kind == DROWNED_CAPTAIN ? 2.21f : kind == COBBLE ? .94f : 1.33f;
         if (g->y <= height && line && distance < s->reach &&
             (distance < 1.03f || dot > distance * .26f))
             hurt(g, n, false);
@@ -162,7 +181,7 @@ void advanceEnemy(Game *g, int n) {
     const Encounter *spawn = encounters + n;
     const Species *s = species + spawn->kind;
     Save *p = &g->p;
-    bool keeper = spawn->kind == WARDEN;
+    bool captain = spawn->kind == DROWNED_CAPTAIN, keeper = spawn->kind == WARDEN || captain;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     e->speed = 0;
     if (e->pounce)
@@ -174,7 +193,8 @@ void advanceEnemy(Game *g, int n) {
         return;
     }
     float away = dist(p->x - spawn->x, p->z - spawn->z);
-    bool overhead = p->area==FIELD && g->y>=5;
+    // Behind the brass line a visitor is out of sight and out of reach.
+    bool overhead = (p->area==FIELD && g->y>=5) || (cryptFoe(n) && !inDanger(p));
     bool line = !overhead && d <= s->alert + 4 && clear(p->area, e->x, e->z, p->x, p->z);
     if (e->wave) {
         float r = (27 - e->wave) * .25f;
@@ -235,9 +255,13 @@ void advanceEnemy(Game *g, int n) {
         return;
     }
     g->fight.conflict = 175;
-    e->pulse = keeper && e->hp <= spawn->hp * .56f;
+    e->pulse = captain ? e->move && e->attacks % 2 : keeper && e->hp <= spawn->hp * .56f;
     // Wolves take turns. The second one circles while the first winds up.
-    bool wait = n >= ASH_WOLVES && g->enemy[ASH_WOLVES + ((n - ASH_WOLVES) ^ 1)].wind;
+    bool wait = ashWolf(n) && g->enemy[ASH_WOLVES + ((n - ASH_WOLVES) ^ 1)].wind;
+    // A sentinel holds still behind its shield while another one swings.
+    if (spawn->kind == SENTINEL)
+        for (int k = CRYPT_FOES; k < CRYPT_FOES + 3; k++)
+            wait |= k != n && hostile(g, k) && g->enemy[k].wind;
     if (line && !wait && d < (e->pulse ? 6.03f : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);
@@ -249,5 +273,16 @@ void advanceEnemy(Game *g, int n) {
         return;
     }
     e->state = CHASE;
+    if (spawn->kind == WISP && line) {
+        // Never straight at anyone. It circles, and changes its mind.
+        float side = (e->attacks + n) % 2 ? .72f : -.72f, a = atan2f(-dx, -dz) + side;
+        float ring = 5 + 1.1f * sinf(g->tick * .021f + 2 * n);
+        Point to = {p->x + ring * sinf(a), p->z + ring * cosf(a)};
+        if (!solid(p->area, to.x, to.z, s->radius)) {
+            enemyStep(g, n, to, s->speed, .3f);
+            e->yaw = atan2f(dx, dz);
+            return;
+        }
+    }
     enemyStep(g, n, e->last, s->speed, .7f);
 }

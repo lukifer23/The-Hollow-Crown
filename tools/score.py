@@ -105,6 +105,15 @@ phrases = {
     "mooring": ("D A Bm G", "f# - a d - . / e - c# a - . / d - f# b - a / g - - d - ."),
     "tide": ("G D Em A", "b - - a g - / f# - a d - - / g - e b - g / a - - - . ."),
     "farcup": ("Em A D G", ". c# c# . f# - / . E c# a - c# / b - f# a - . / . a f# e d -"),
+    # The River Warden's part is the low one. Five window bells come down over
+    # it, and the last bar always waits as long as one slow breath.
+    "breathing": ("Dm Bb Gm Dm", "D - a - - - / bb - - a - - / g - bb - a - / d - - - . ."),
+    "windows": ("F C Dm Bb", "a - g - f - / g - e - c - / f - a - D - / bb - - - . ."),
+    "floor": ("Dm Am Bb C", "d - - d - f / e - - - . . / d - - f - g / c - - - . ."),
+    # Two notes and a wait, like something heavy taking a step. The bell tune
+    # is in there too, upside down.
+    "undertow": ("Dm Dm Bb Am", "d - - . . . / a - d - . . / f - e - d - / e - . . . ."),
+    "emptyhelm": ("Gm Dm As Dm", "bb - a - g - / f - . . d - / e - g - bb - / a - - - . ."),
     "homefire": ("G D Em Bm", "b a g d . g / a f# d D - a / g e g b g e / b - f# b - ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
@@ -130,6 +139,8 @@ pieces = [
     ("EXCHANGE", 127, "harp", "reed", "receiver cup _door tangle decree _tangle receiver cup"),
     ("HOLD", 118, "harp", "reed", "vigil needles _vigil ninth needles _ninth vigil needles"),
     ("MARCH", 124, "lute", "reed", "mooring tide _mooring farcup tide _farcup mooring farcup"),
+    ("CHOIR", 104, "harp", "reed", "breathing windows _floor windows floor _breathing windows floor"),
+    ("CRYPT", 92, "reed", "harp", "undertow _emptyhelm undertow emptyhelm _undertow emptyhelm"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -149,7 +160,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT")
     dance = theme in ("HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

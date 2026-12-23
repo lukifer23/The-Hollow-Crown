@@ -634,12 +634,37 @@ static void fourOtters(float t) {
     limb((V){-.19f, .39f, -.045f}, (V){-.19f, .45f, -.045f}, .004f, .004f, 4, MAIZE);
 }
 
+// One arch from the drowned choir, spare since the pane fish left. A candle
+// stands behind it, so it shines on whatever is next to it.
+static void smallWindow(float t) {
+    static const Color glass[] = {0x5fb8c9, 0xf2c56a, 0xe08a62, 0xa98ad6, 0x76c7a0};
+    float glow = .95f + .06f * sinf(t * 2.3f) + .03f * sinf(t * 5.1f);
+    box3(0, 0, .03f, .25f, .045f, .11f, 0xb3a596);
+    taper(0, .045f, .1f, .045f, .04f, .16f, 7, 0xfff3d0);
+    taper(0, .205f, .1f, .022f, .003f, .07f, 6, MAIZE);
+    for (int s = -1; s <= 1; s += 2) {
+        limb((V){.2f * s, .04f, 0}, (V){.2f * s, .34f, 0}, .026f, .025f, 6, 0xb3a596);
+        limb((V){.2f * s, .34f, 0}, (V){0, .56f, 0}, .025f, .022f, 6, 0xb3a596);
+    }
+    for (int r = 0; r < 4; r++)
+        for (int c = 0; c < 3; c++)
+            box3((c - 1) * .122f, .055f + .073f * r, 0, .056f, .065f, .011f,
+                 shade(glass[(2 * r + c + r * c) % COUNT(glass)], glow));
+    for (int side = -1; side <= 1; side += 2)
+        tri((V){-.172f * side, .347f, -.011f * side}, (V){0, .53f, -.011f * side}, (V){.172f * side, .347f, -.011f * side}, shade(0x8fdcc8, glow));
+    // A bell in clear glass, where a thumb print would be.
+    taper(0, .17f, -.016f, .068f, .03f, .1f, 7, 0xfff3cd);
+    taper(0, .152f, -.016f, .076f, .068f, .02f, 7, 0xfff3cd);
+    limb((V){0, .27f, -.016f}, (V){0, .3f, -.016f}, .014f, .012f, 5, 0xfff3cd);
+}
+
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
     if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
          id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
-         id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT) &&
+         id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT ||
+         id == CHOIR_GLASS) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -691,6 +716,9 @@ static void smallPiece(const Save *p, int id, float t) {
         }
         break;
     }
+    case CHOIR_GLASS:
+        smallWindow(t);
+        break;
     case OTTER_PRINT:
         fourOtters(t);
         break;

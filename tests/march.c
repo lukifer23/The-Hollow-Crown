@@ -277,7 +277,7 @@ void marchWalk(bool returning) {
     press(Y);
     press(LEFT);
     assert(g.page == RECAP && storyCard(&g.p, g.row).quest == Q_WATERBELL &&
-           storyCard(&g.p, g.row).plate == STORY_PRINTS - 2);
+           storyCard(&g.p, g.row).plate == STORY_PRINTS - 4);
     mark("bellCut");
     press(B);
     if (g.page != PLAY)

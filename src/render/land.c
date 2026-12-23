@@ -292,6 +292,10 @@ void room(int a) {
         underfairHall();
     else if (a == OWLHOLD)
         owlHall();
+    else if (a == CHOIR)
+        choirHall();
+    else if (a == CRYPT)
+        cryptHall();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

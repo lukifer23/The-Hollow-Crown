@@ -73,8 +73,11 @@ python3 tools/tour.py --route owlhold --out build/owlhold-tour oneLamp dumpling 
 python3 tools/tour.py --route march --out build/march-tour marchFirst rowLast blinkSlate sedge greatBell bellCut cupGlow lampOne
 python3 tools/tour.py --route footprints --out build/road-tour prints whoStood owlLens mothLens otterLens ottersCut
 python3 tools/tour.py --route wardens --out build/warden-tour wardenWork kevinWalks eastWolf
-# The 39-story route includes the five lines, stag, projector, a call to the March, the night road and the bell.
-python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySeven allThirtyEight allThirtyNine insideTheRim orrinMark
+python3 tools/tour.py --route keeper --out build/choir-tour choirFirst smallCup fiveBells waterLight bothAreKind smallProudBell keeperCut
+python3 tools/tour.py --route riverjobs --out build/river-tour riverWork spoonFollows riverThanks
+python3 tools/tour.py --route lowcrypt --out build/crypt-tour lowDoor safeLamp sentinelSwing wispSpark anchorSwing cryptMap
+# The 40-story route includes the five lines, stag, projector, a call to the March, the night road and the bell.
+python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySeven allThirtyEight allThirtyNine allForty insideTheRim orrinMark
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights
 CPU_LIST=0,2 ./build.sh endurance  # 12 circuits, sanitized simulation + desktop GPU

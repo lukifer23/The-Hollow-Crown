@@ -490,6 +490,13 @@ void hud(Game *g) {
     case TRACK_BOOK:
         trackPanel(g);
         break;
+    case WATER_DOORS:
+    case WINDOW_ROPES:
+    case WATER_LIGHT:
+    case BELL_CHOICE:
+    case OAR_BOUT:
+        choirPanel(g);
+        break;
     case STAR_SCOPE:
         printPanel(g);
         break;

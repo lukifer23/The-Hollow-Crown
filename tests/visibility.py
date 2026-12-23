@@ -51,3 +51,6 @@ compare("march", ("eastDoors marchFirst boatsLow boatStair nineteenCups quietYok
 compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt otterLens quayFloat fishLens "
                        "stepFloat").split())
 compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())
+compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing smallProudBell").split())
+compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown").split())
+compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())

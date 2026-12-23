@@ -535,8 +535,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
-                      current[:92]+pack('<II',0xd0001,26), # next job after the last den
-                      current[:92]+pack('<II',0x6001b,255), # next piece after the otters
+                      current[:92]+pack('<II',0xd0001,31), # next job after the river's five
+                      current[:92]+pack('<II',0x6001c,255), # next piece after the choir glass
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
@@ -544,12 +544,16 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xb0001,128),
                       current[:92]+pack('<II',0x110001,1<<10), # a later page of the lamp road
                       current[:92]+pack('<II',0x110002,1),
+                      current[:92]+pack('<II',0x120001,1<<16), # a later page of the choir
+                      current[:92]+pack('<II',0x120002,1),
+                      current[:92]+pack('<II',0x130001,1<<14), # a later room of the crypt
+                      current[:92]+pack('<II',0x130002,1),
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),
                       current[:92]+pack('<II',0x110014,1),
                       current[:92]+pack('<II',0xa0401,0x8001),
-                      current[:92]+pack('<II',0xa0406,1), # a sixth creature of the road
-                      current[:92]+pack('<II',0x1001d,1), # next speaker after Pollard
+                      current[:92]+pack('<II',0xa0408,1), # an eighth creature of the road and river
+                      current[:92]+pack('<II',0x1001e,1), # next speaker after the River Warden
                       current[:92]+pack('<II',0x10016,1<<31),
                       current[:92]+pack('<II',0xa0001,4095), # future den
                       current[:92]+pack('<II',0xa0001,1<<31),
@@ -1109,3 +1113,24 @@ with TemporaryDirectory() as directory:
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
     print(f"PASS 0.76 to the first webbed print, {len(seed)} to {len(data)} bytes")
+
+# A finished 0.77 journey pays Joss's fare and shuts the first water door. It
+# never went looking for the low crypt, so no record of one may appear.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-077.hex").read_text())
+    assert len(seed)==1352 and signed(seed[:-4])==seed
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"choir_opens")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0x120001]==1|2|4 and not {k for k in old if k not in fields}
+        assert not {k for k in fields if 0x120001 < k}
+        moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
+        assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
+        assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
+    print(f"PASS 0.77 to the first water door, {len(seed)} to {len(data)} bytes")

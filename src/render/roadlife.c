@@ -390,6 +390,61 @@ static void rodRest(int site, float turn) {
     taper(in(&q, .8f, 0, -.2f).x, o.y, in(&q, .8f, 0, -.2f).z, .13f, .13f, .16f, 8, 0x7fa6b5);
 }
 
+// Up a column by a finger's width an hour, with the lamp it was born with.
+static void wickSnail(V o, float side, float t) {
+    Spot q = spot(o, side > 0 ? 0 : PI, 1);
+    q.cling = true;
+    float reach = .035f * sinf(t * .7f + o.x);
+    limb(in(&q, 0, .03f, -.24f), in(&q, 0, .05f, .02f), .03f, .075f, 6, 0xcdb58c);
+    limb(in(&q, 0, .05f, .02f), in(&q, 0, .07f, .25f + reach), .075f, .055f, 6, 0xe2cda3);
+    for (int s = -1; s <= 1; s += 2) {
+        V eye_ = in(&q, .07f * s, .15f, .36f + reach + .02f * sinf(t * 1.3f + s));
+        linkBeam(in(&q, .03f * s, .09f, .25f + reach), eye_, .012f, .01f, 3, 0xe2cda3);
+        limb(eye_, in(&q, .07f * s, .17f, .375f + reach), .022f, .018f, 4, DARKEST);
+    }
+    // The shell is a small round lantern with a brass rim.
+    limb(in(&q, 0, .07f, -.05f), in(&q, 0, .13f, -.05f), .2f, .19f, 9, OILED);
+    int first = nv;
+    limb(in(&q, 0, .13f, -.05f), in(&q, 0, .25f, -.05f), .17f, .07f, 9, 0xffefab);
+    limb(in(&q, 0, .25f, -.05f), in(&q, 0, .28f, -.05f), .06f, .02f, 7, 0xfff3c4);
+    for (int i = 0; i < 7; i++) // The trail stays lit for a while.
+        linkBeam(in(&q, .02f * sinf(i * 1.7f), .012f, -.27f - .13f * i), in(&q, .02f * sinf(i * 1.7f + 1.7f), .012f, -.37f - .13f * i),
+                 .028f - .003f * i, .025f - .003f * i, 4, shade(WARM, 1 - .09f * i));
+    aglow(first);
+    stats.actors++;
+}
+static void paneFish(V o, float t, int shoal) {
+    static const Color glass[] = {0x9be0e6, 0xffc979, 0xf59a86, 0xb9a5ec, 0xa2e3b4};
+    for (int i = 0; i < 5; i++) {
+        float a = .32f * t + i * 1.257f + shoal, r = .62f + .1f * sinf(t * .6f + i);
+        V at = {o.x + 1.35f * r * sinf(a), o.y + .02f * sinf(t * 1.7f + i), o.z + r * cosf(a)};
+        Spot q = spot(at, a + PI * .5f, 1);
+        float wag = .05f * sinf(t * 4 + i * 1.9f);
+        V nose = in(&q, 0, 0, .27f), tail = in(&q, wag * .5f, 0, -.16f), l = in(&q, -.17f, 0, .05f), r_ = in(&q, .17f, 0, .05f), mid = in(&q, 0, .012f, .06f);
+        // Four panes and a dark lead line, like a window that swam away.
+        limb(nose, tail, .03f, .02f, 4, 0x24424c);
+        int first = nv;
+        tri(nose, r_, mid, glass[i]);
+        tri(nose, mid, l, glass[(i + 1) % 5]);
+        tri(mid, r_, tail, glass[(i + 2) % 5]);
+        tri(mid, tail, l, glass[(i + 3) % 5]);
+        tri(tail, in(&q, .11f + wag, 0, -.33f), in(&q, -.11f + wag, 0, -.33f), glass[i]);
+        aglow(first);
+    }
+    stats.actors++;
+}
+static void choirLife(float t) {
+    static const Point column[] = {{-6.1f, -8.42f}, {6.1f, .62f}, {-6.1f, 7.18f}};
+    static const Point channel[] = {{3.6f, -7.8f}, {-3.6f, 0}, {3.6f, 7.8f}};
+    for (int i = 0; i < 3; i++) {
+        V a = {column[i].x, 2.05f, column[i].z}, b = {channel[i].x, -.26f, channel[i].z};
+        if (inView(a.x, a.z, 1))
+            wickSnail(a, i == 1 ? 1 : -1, t);
+        if (inView(b.x, b.z, 2))
+            paneFish(b, t, i);
+    }
+}
+
 void roadLife(const Game *g) {
     float t = g->poseTime * DT;
     int area = g->p.area;
@@ -404,7 +459,9 @@ void roadLife(const Game *g) {
         if (trackSiteOpen(&g->p, QUAY_LINE))
             rodRest(QUAY_LINE, -PI * .5f);
         rodRest(STEP_LINE, PI * .5f);
-    } else
+    } else if (area == CHOIR)
+        choirLife(t);
+    else
         return;
     if (g->p.tracks)
         footprints(g);
@@ -412,12 +469,12 @@ void roadLife(const Game *g) {
 
 // The closer look. Same distance rules as the small wings use.
 void roadLens(const Game *g) {
-    static const float back[ROAD_KINDS] = {2.3f, 2.9f, 3.9f, 2.8f, 1.3f}, over[ROAD_KINDS] = {-.5f, -.35f, .8f, .45f, 2.2f},
-                       middle[ROAD_KINDS] = {.05f, .32f, .3f, .15f, 0};
+    static const float back[ROAD_KINDS] = {2.3f, 2.9f, 3.9f, 2.8f, 1.3f, 1.5f, 1.7f}, over[ROAD_KINDS] = {-.5f, -.35f, .8f, .45f, 2.2f, .25f, 1.7f},
+                       middle[ROAD_KINDS] = {.05f, .32f, .3f, .15f, 0, 0, 0};
     int k = g->wild.road - 1, area = g->p.area;
     Roost h = roadPerch(g, k);
     float x = h.at.x - g->p.x, z = h.at.z - g->p.z, d = fmaxf(dist(x, z), .4f), r = fminf(d, back[k]);
-    float base = k == LANTERN_OWL ? 0 : k == HUSHFIN ? marchTide(g->tick) : surface(area, h.at.x, h.at.z);
+    float base = k == LANTERN_OWL || area == CHOIR ? 0 : k == HUSHFIN ? marchTide(g->tick) : surface(area, h.at.x, h.at.z);
     float focus = base + h.height + middle[k];
     eye.x = h.at.x - x * r / d;
     eye.z = h.at.z - z * r / d;

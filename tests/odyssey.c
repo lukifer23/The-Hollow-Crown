@@ -636,7 +636,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TRACKS &&
-           samePages(g.index.missing, onePage(Q_TRACKS)));
+           samePages(g.index.missing, joinPages(onePage(Q_TRACKS), onePage(Q_KEEPER))));
     mark("allThirtyEight");
     press(B);
     press(X);
@@ -672,15 +672,18 @@ void odysseyWalk(void) {
     xp = g.p.xp;
     roadsideWalk(true);
     reached(Q_TRACKS);
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_KEEPER)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_KEEPER &&
+           samePages(g.index.missing, onePage(Q_KEEPER)));
     mark("allThirtyNine");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // The last loose page smells of river.
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    press(B);
+    assert(g.page == PLAY);
     go(3, -6);
     go(0, -11.8f);
     use(HOLD_OUT);
@@ -693,6 +696,29 @@ void odysseyWalk(void) {
     resumeTrip();
     assert(g.p.xp == xp + 90 && g.p.gold == 44 && g.p.outfit == WARDEN_SASH && g.p.area == HOME &&
            (g.p.tracks & JUNIOR) && !(g.p.tracks & HUNG_LOW) && valid(&g.p));
+    go(0, -3);
+    use(LEAVE);
+    xp = g.p.xp;
+    keeperWalk(false, true);
+    reached(Q_KEEPER);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
+    mark("allForty");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    visitReader(KEEPER, NULL);
+    greetReader(KEEPER, NULL);
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    findCottage("homeFromTheChoir");
+    resumeTrip();
+    assert(g.p.xp == xp + 90 && g.p.gold == 44 && g.p.outfit == FERRY_COAT && g.p.area == HOME &&
+           (g.p.choir & BELL_STAYS) && !g.p.crypt && valid(&g.p));
 }
 
 static int primedPipe(int side) {

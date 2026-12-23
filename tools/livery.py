@@ -476,8 +476,47 @@ def warden(m, near):
                 m.stem("HEM_"+k, "IVORY", (x, .54, -.462+.012*j), (x, .54, -.474+.012*j), .018, .018, 5, "bt")
 
 
+def ferry(m, near):
+    # An oilskin the color of a good lamp, with waves round the hem and a paper
+    # boat on the back. The collar is the biggest in the valley. It rains a lot.
+    cloak(m, .33, .372, lambda u: .034 * (1 + cos(u * pi * 3)), "WOOL")
+    hull = ((-.17, .93, -.408), (.17, .93, -.408), (.105, .838, -.428), (-.105, .838, -.428))
+    m.poly("CAPE", "IVORY", *hull, light=14)
+    m.poly("CAPE", "IVORY", (-.004, .945, -.406), (-.004, 1.13, -.376), (-.118, .945, -.406), light=15)
+    m.poly("CAPE", "GILT", (.012, .945, -.406), (.118, .945, -.406), (.012, 1.13, -.376), light=12)
+    m.stem("CAPE", "FIRE", (0, 1.13, -.38), (0, 1.176, -.372), .012, .01, 4)
+    m.poly("CAPE", "FIRE", (0, 1.176, -.374), (.062, 1.157, -.376), (0, 1.138, -.38), light=13)
+    for s in (-1, 1):
+        k = "R" if s > 0 else "L"
+        for j in range(4 if near else 3):  # Two rows of waves under the boat.
+            x = s * (.034 + .083 * j)
+            m.stem("CAPE", "WOOL", (x - .036, .79 - .02 * (j % 2), -.424 + .012 * j), (x + .036, .795, -.424 + .012 * j), .015, .012, 4)
+            m.stem("HEM_" + k, "IVORY", (x - .03, .52, -.468 + .014 * j), (x + .034, .535, -.466 + .014 * j), .014, .011, 4)
+        # Broad turned collar, front and back.
+        m.poly("RIBS", "FABRIC", (s * .06, 1.33, .206), (s * .255, 1.31, .12), (s * .27, 1.18, .16), (s * .075, 1.165, .252), light=11)
+        m.profile("ARM_" + k, ["WOOL", "FABRIC", "WOOL"], 8 if near else 5,
+                  (1.05, .134, .131, s * .285), (1.082, .149, .143, s * .286),
+                  (1.222, .154, .147, s * .286), (1.302, .084, .097, s * .268), caps="t")
+        m.profile("ELBOW_" + k, ["IVORY", "FABRIC", "FABRIC"], 7 if near else 4,
+                  (.7, .121, .121, s * .285, .066), (.752, .127, .127, s * .285, .061),
+                  (.772, .114, .115, s * .285, .058), (.93, .101, .103, s * .285, .021))
+        # Tall red boots with a cream turn over.
+        m.profile("SHIN_" + k, ["FIRE", "FIRE", "IVORY"], 7 if near else 4,
+                  (.12, .11, .121, s * .12), (.35, .126, .134, s * .12), (.36, .145, .15, s * .12), (.418, .148, .153, s * .12))
+        if near:
+            for j in range(3):  # Wooden toggles on loops of rope.
+                y = .94 + .096 * j
+                m.stem("RIBS", "IVORY", (s * .07, y, .247), (0, y + .012, .254), .009, .009, 4)
+                m.stem("RIBS", "LEATHER", (s * .07, y - .02, .252), (s * .07, y + .02, .252), .014, .014, 5, "bt")
+    m.profile("RIBS", ["IVORY", "WOOL", "WOOL"], 10 if near else 7,
+              (1.252, .298, .238), (1.286, .315, .254), (1.36, .283, .232), (1.398, .214, .186), caps="t")
+    m.profile("WAIST", ["LEATHER", "GILT"], 9 if near else 6,
+              (.846, .24, .19), (.874, .252, .2), (.906, .247, .195))
+    crest(m, "WAIST", (0, .875, .208), .036, True, "FIRE")
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron,moss,warden):
+    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

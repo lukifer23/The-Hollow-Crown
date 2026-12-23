@@ -272,6 +272,18 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * The fish are caught in the March and cooked by Pollard. Keep Marn's recipes and the river records apart from them.
 * `footprints` is the controller route for the story, pages and fish. `road_opens` starts from a finished 0.76 save.
 
+## Under the March
+
+* A panel saves only when it's finished. Its wrong answers cost nothing, **B** always leaves and Story gets a star.
+* The choir is peaceful. The practice bout is by invitation and never worth more than listening.
+* Anything hostile needs a sign, a warning the first time, a safe place that nothing can cross and an entry on the map in red. It may never hold something the story needs. Mention it to the player before they reach it.
+* Give every hostile attack a drawn warning, a word on screen and an answer that works without a particular weapon.
+* Only empty or enchanted things can be destroyed here. People, animals and friendly wolves cannot.
+* An enemy's pose has to fit under its own ceiling. `build/poses` checks reach, height and the last frame of a defeat.
+* A reward from a dangerous place may help in a fight. It may not make a peaceful route slower or poorer by comparison.
+* A job inside a new area needs `workScene` in its picture, or the companion is invisible.
+* `keeper` sends the bell home without a weapon. `riverjobs` lets it stay and does three jobs. `lowcrypt` clears the crypt with a sword. `choir_opens` starts from a finished 0.77 save.
+
 ## The title page
 
 Add a setting to the Settings page rather than the shelf. The safe answer always comes first and is selected when a question opens. An action that can lose a traveler has to be held. Any new line in the ledger goes at the end of `LEDGER_` in [profile.h](../src/game/profile.h). Decide what an older traveler should see there before adding it.

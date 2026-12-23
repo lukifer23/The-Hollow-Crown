@@ -601,35 +601,45 @@ static void stair(const Save *p, int n, float t, float level) {
     }
 }
 // Bronze, green with water, hung a hand's breadth out of true.
-static void greatBell(float t, float strike, float level) {
+static void bronze(V lip, float size, float sway, float strike) {
     static const float ring[][2] = {{2.42f, 0}, {2.2f, .3f}, {1.86f, 1}, {1.62f, 2},
                                     {1.46f, 3}, {1.2f, 3.7f}, {.62f, 4.1f}};
-    float y = marchFloor(25, 52) + .22f, sway = .012f * sinf(t * .6f) + .02f * strike * sinf(t * 9);
-    V hang = {25, y + 7.3f, 56.6f};
     for (int j = 0; j + 1 < COUNT(ring); j++)
         for (int k = 0; k < 16; k++) {
             V q[4];
             for (int c = 0; c < 4; c++) {
                 const float *r = ring[j + (c > 1)];
                 float a = PI * (k + (c == 1 || c == 2)) / 8, h = r[1];
-                q[c] = (V){hang.x + r[0] * sinf(a) + (h - 7) * (sway - .035f),
-                           y + h + .05f * r[0] * sinf(a), hang.z + r[0] * cosf(a)};
+                q[c] = (V){lip.x + size * (r[0] * sinf(a) + (h - 7) * (sway - .035f)),
+                           lip.y + size * (h + .05f * r[0] * sinf(a)), lip.z + size * r[0] * cosf(a)};
             }
             float glow = .82f + .2f * sinf(PI * k / 8 - .9f) + .13f * strike;
             Color c = j == 0 ? BRONZE_LIT : j == 2 ? BRONZE_DARK : BRONZE_OLD;
             quad(q[0], q[1], q[2], q[3], shade(c, glow));
         }
-    taper(hang.x - .1f, y + 4.05f, hang.z, .3f, .24f, .7f, 7, BRONZE_DARK);
+    taper(lip.x - .1f * size, lip.y + 4.05f * size, lip.z, .3f * size, .24f * size, .7f * size, 7, BRONZE_DARK);
+    // The filed place, bright where the bronze shows through.
+    for (int k = 0; k < 3; k++) {
+        float y = lip.y + size * (1.25f + .2f * k), z = lip.z + size * (-1.86f + .07f * k);
+        float a = lip.x - .58f * size, b = lip.x + .4f * size;
+        quad((V){a, y, z}, (V){b, y + .02f * size, z}, (V){b, y + .16f * size, z + .05f * size},
+             (V){a, y + .14f * size, z + .05f * size}, 0xe3c98a);
+    }
+}
+static void greatBell(const Save *p, float t, float strike, float level) {
+    float y = marchFloor(25, 52) + .22f;
+    V hang = {25, y + 7.3f, 56.6f};
+    // Once the great one has gone home, a very small one does its best.
+    bool little = p->choir & BELL_HOME;
+    float size = little ? .22f : 1, lift = little ? 2.2f : 0;
+    float sway = little ? .16f * strike * sinf(t * 17) : .012f * sinf(t * .6f) + .02f * strike * sinf(t * 9);
+    bronze((V){hang.x, y + lift, hang.z}, size, sway, strike);
+    float crown = little ? y + lift + 4.6f * size : y + 4.6f;
     for (int k = 0; k < 4; k++) {
         float a = PI * k / 2 + .785f;
-        limb((V){hang.x + .25f * sinf(a), y + 4.6f, hang.z + .25f * cosf(a)},
+        limb((V){hang.x + .25f * size * sinf(a), crown, hang.z + .25f * size * cosf(a)},
              (V){hang.x + .8f * sinf(a), y + 7.3f, hang.z + .8f * cosf(a)}, .11f, .11f, 6, ROPE);
     }
-    // The filed place, bright where the bronze shows through.
-    for (int k = 0; k < 3; k++)
-        quad((V){24.42f, y + 1.25f + .2f * k, 54.74f + .07f * k}, (V){25.4f, y + 1.27f + .2f * k, 54.74f + .07f * k},
-             (V){25.4f, y + 1.41f + .2f * k, 54.79f + .07f * k}, (V){24.42f, y + 1.39f + .2f * k, 54.79f + .07f * k},
-             0xe3c98a);
     // Water in the pool, with one soft ring after each stroke.
     float pool = y - .05f + .1f * level;
     V o = {25, pool, 56.6f}, last = {25, pool, 59.4f};
@@ -639,6 +649,52 @@ static void greatBell(float t, float strike, float level) {
         tri(o, last, next, shade(k % 2 ? 0x3c8494 : 0x438f9d, .45f + .55f * day));
         last = next;
     }
+}
+// Five letters, cut deep enough for a finger. Strokes on a grid of 4 by 6.
+static void osierName(V o, float side) {
+    static const signed char stroke[][5] = {
+        {0, 0, 0, 1, 6}, {0, 3, 0, 1, 6}, {0, 1, 0, 2, 1}, {0, 1, 5, 2, 1},                  // O
+        {1, 0, 0, 4, 1}, {1, 0, 3, 4, 1}, {1, 0, 5, 4, 1}, {1, 3, 1, 1, 2}, {1, 0, 4, 1, 1}, // S
+        {2, 1, 0, 2, 6},                                                                    // I
+        {3, 0, 0, 1, 6}, {3, 1, 0, 3, 1}, {3, 1, 3, 2, 1}, {3, 1, 5, 3, 1},                  // E
+        {4, 0, 0, 1, 6}, {4, 1, 5, 2, 1}, {4, 3, 3, 1, 2}, {4, 1, 2, 2, 1}, {4, 2, 1, 1, 1}, {4, 3, 0, 1, 1}}; // R
+    const float unit = .1f;
+    for (int i = 0; i < COUNT(stroke); i++) {
+        const signed char *s = stroke[i];
+        // The last letter waves a little.
+        float x = (s[0] * 5 - 12 + s[1] + s[3] * .5f) * unit, y = (s[2] + (s[0] == 4 ? .35f * s[1] : 0)) * unit;
+        box3(o.x - side * x, o.y + y, o.z, s[3] * unit * .5f, s[4] * unit, .03f, 0x26505c);
+    }
+}
+// What the traveler and the people above and below decided, at the old school.
+void osierLanding(const Game *g, float t) {
+    const Waymark *m = waymarks + OSIER;
+    unsigned k = g->p.choir;
+    if (!(k & BELL_CHOSEN))
+        return;
+    V roof = {m->x, ground(m->x, m->z) + 3.25f, m->z};
+    if (k & BELL_STAYS) {
+        box3(roof.x + .33f, roof.y, roof.z, 1.38f, 1.12f, .3f, 0xe6d3ae); // Beside the taller pillar.
+        box3(roof.x + .33f, roof.y + 1.12f, roof.z, 1.44f, .14f, .4f, 0xb8896a);
+        for (int s = -1; s <= 1; s += 2)
+            osierName((V){roof.x + .33f, roof.y + .26f, roof.z + .31f * s}, s);
+        return;
+    }
+    static const float leg[][2] = {{-1.42f, -1.2f}, {1.42f, -1.2f}, {1.42f, 1.2f}, {-1.42f, 1.2f}};
+    float beam = roof.y + 4.9f;
+    for (int i = 0; i < 4; i++) {
+        V a = {roof.x + leg[i][0], roof.y - .2f, roof.z + leg[i][1]}, b = {roof.x + 1.35f * leg[i][0], beam, roof.z + 1.2f * leg[i][1]};
+        limb(a, b, .17f, .15f, 6, 0x7a4c3a);
+        int n = (i + 1) % 4;
+        limb(b, (V){roof.x + 1.35f * leg[n][0], beam, roof.z + 1.2f * leg[n][1]}, .15f, .15f, 6, 0x8a5a3e);
+    }
+    limb((V){roof.x - 2, beam + .1f, roof.z}, (V){roof.x + 2, beam + .1f, roof.z}, .2f, .2f, 7, 0x7a4c3a);
+    // One slow stroke at noon and at dusk, and otherwise the wind.
+    bronze((V){roof.x, roof.y + 1.25f, roof.z}, .72f, .035f + .01f * sinf(t * .7f), 0);
+    limb((V){roof.x, roof.y + 4.5f, roof.z}, (V){roof.x, beam + .1f, roof.z}, .12f, .14f, 6, ROPE);
+    for (int i = 0; i < 9; i++) // Willow, tied on by somebody who was very pleased.
+        limb((V){roof.x - 1.9f + .475f * i, beam + .16f, roof.z - .2f},
+             (V){roof.x - 1.86f + .475f * i + .05f * sinf(t + i), beam - .5f - .14f * (i % 3), roof.z - .26f}, .06f, .02f, 4, i % 2 ? 0x7faa50 : 0x5f903a);
 }
 static void cup(V p, float size, Color c, float hop) {
     p.y += hop;
@@ -674,7 +730,7 @@ void marchScene(const Game *g) {
             stair(p, i, t, level);
     }
     if (dist(eye.x - 25, eye.z - 56.6f) < 62 && inView(25, 56.6f, 4))
-        greatBell(t, strike, level);
+        greatBell(p, t, strike, level);
     for (int i = 0; i < COUNT(lamps); i++) {
         float y = marchFloor(lamps[i].x, lamps[i].z);
         if (dark > .05f && dist(eye.x - lamps[i].x, eye.z - lamps[i].z) < 40) {

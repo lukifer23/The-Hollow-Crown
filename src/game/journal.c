@@ -30,7 +30,7 @@ const char *questTitle(int i) {
         [Q_BASKET] = "A Bed for Six Feet",       [Q_LISTENER] = "An Ear to the Ground",
         [Q_PRINTER] = "A Pocketful of Sky",      [Q_KNOCK] = "The Second Knock",
         [Q_LIGHT] = "Leave a Light On",      [Q_WATERBELL] = "The Bell in the Water",
-        [Q_TRACKS] = "Nobody Trod on Anybody"};
+        [Q_TRACKS] = "Nobody Trod on Anybody", [Q_KEEPER] = "The Keeper Under the Water"};
     return titles[i];
 }
 
@@ -124,7 +124,8 @@ const Task *goal(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
-    if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD))
+    if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
+                             g->p.area == CRYPT))
         return workTask(g, workSlot(g));
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
@@ -177,6 +178,8 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    if (choirTask(p, quest))
+        return choirHint(g, quest);
     if (quest == Q_TRACKS && trackTask(p, quest))
         return trackHint(g, quest);
     if (p->area == MARCH ||

@@ -85,6 +85,8 @@ There are always five slips, one of each kind. Slips you haven't taken change at
 
 Brew tea for Brock. Leave dry socks for Joss. Count the lamps, or watch the water for Pollard. Walk Kevin or Button home. The two hunts only frighten off ash wolves. Dumpling and her family are never on a slip.
 
+**Work in the choir.** After you've met the River Warden, five more slips can go up at Owlhold. Bring the snails some honeycomb, take a lost cup home, say good evening to three windows, or walk Spoon the otter back to the red steps. The fifth frightens two ash wolves off Joss's ropes.
+
 **Walking a goose.** Stay close and it keeps pace, on foot or running. Wander off and it stops to wait. The compass leads you back. You can save halfway.
 
 **Ash wolves.** Watch for the red shape on the ground, then dodge or guard. They run for the hills when they've had enough. Nobody is hurt. The wolves are only there while you hold that job, so the other four kinds of work never lead to a fight.
@@ -228,6 +230,86 @@ Two rods lean by the water. Press **A** at the quay by the cup house or on the r
 | ![A small grey fish held up over the water](shots/road/firstHushfin.jpg) | ![A long striped eel over the water](shots/road/firstEel.jpg) |
 
 Each has its own count and best length. Take one of each to **Pollard** for a pot of **Bell soup**. It fills health and stamina and half your mana. Set the row of boats to reach the quay, and Sedge's street to reach the steps.
+
+## The Keeper Under the Water
+
+**Something hung Osier's bell under the March. Go and meet them.** Finish [The Bell in the Water](#the-bell-in-the-water) first. Then follow Joss's slip from the bell board with **Select → L2**, or talk to him in Bellbough. The fare is one tale. No weapon is needed, the water never hurts you and there's no hurry.
+
+| Joss takes a tale for a ticket | The Drowned Choir |
+|---|---|
+| ![Joss the ferryman in his blue cap](shots/choir/theFare.jpg) | ![Tall columns, glass windows and green water in a sunken hall](shots/choir/choirFirst.jpg) |
+
+Joss waits at the bottom of the red steps in the March. Three channels cross the hall. Each has a raft and a set of water doors.
+
+* **The water doors.** The water in the hall breathes. Open and close the doors to move the level, then shut them when it matches the mark. The raft stops exactly level.
+* **Five bells, three windows.** Each window shows an order. A rope makes two neighbours trade places. Pull ropes until the bells match.
+* **The words in the water.** Bounce the lamp off the water onto the wall. Move the lamp, the water or the angle until the light touches each gold mark in turn.
+
+**Y** gives a hint and **X** starts again. **B** leaves, and you can come back whenever you like. On Story the next move gets a star.
+
+| Hang the bells in order | Bounce the light |
+|---|---|
+| ![Five numbered bells under a window that shows their order](shots/choir/fiveBells.png) | ![A lamp's beam reflects off water onto marks on a wall](shots/choir/waterLight.png) |
+
+<details>
+<summary>Who lives there, and the choice</summary>
+
+![The River Warden, very large, mossy and polite, holds a tiny cup](shots/choir/smallCup.jpg)
+
+The **River Warden** is big, polite and not very lonely. They carried the bell here so that something under the river could sleep. Listen at the brass pipe twice. Then listen at the grating. One of those voices is only a very old echo. The other one is breathing.
+
+The bell isn't the Warden's to give away. Ask **Sedge** in the March and **Jory** what they would do. Then come back and choose.
+
+![Two choices for Osier's bell](shots/choir/bothAreKind.png)
+
+* **Send her home to Osier.** She hangs by her own river again. The March gets a small bell of its own.
+* **Let her stay and sing.** The deep sleeps easier. Osier gets its name back, cut into the stone.
+
+Both are kind. Visit the old ruin at Osier and the big frame in the March afterward. They look and sound different, and people will talk about it.
+
+| Sent home | The small proud bell |
+|---|---|
+| ![Osier's bell in a new timber frame by the river](shots/choir/osierHome.jpg) | ![A small bell hangs in the big frame at night](shots/choir/smallProudBell.jpg) |
+
+Tell Joss how it went. He gives you his spare **Ferry coat**, with a boat on the back. It has no special power. It just keeps the rain off.
+
+| The front | The back |
+|---|---|
+| ![A teal and gold coat](shots/choir/coatFront.png) | ![A gold cloak with a white paper boat](shots/choir/coatBack.png) |
+
+</details>
+
+**Just for fun.** Padded oars lean on a rack beside the Warden. Meet each slow swing on the same side, seven times. Missing only gets you a soft bop. Look for the **wick snails** on the columns and the **pane fish** in the channels. A snail keeps to its own side of the stone, so walk around.
+
+## The Low Crypt
+
+**This one is dangerous, and you never have to go in.** There's a low door under a red sign in the west wall of the Drowned Choir. No story asks for it. Read the sign once, then press **A** again if you want to go down.
+
+| The sign means it | The lamp is always safe |
+|---|---|
+| ![A small iron door under a red warning triangle](shots/choir/lowDoor.jpg) | ![A traveler beside a warm lamp, with a brass line across the doorway ahead](shots/choir/safeLamp.jpg) |
+
+**Nothing ever crosses the brass line in the floor.** Stand behind it as long as you like, look around and make a plan. If you fall, you wake up by the lamp with everything still in your bag.
+
+| Who | What they do | What to do |
+|---|---|---|
+| **Drowned sentinel** | Hides behind a church door | Its shield drops when it swings. Step back or guard, then hit it. Walk around behind it. A [perfect guard](#what-to-do-when-something-sees-you) or the [Bell maul](#the-bell-maul) knocks the shield aside. |
+| **Lantern wisp** | Circles and spits two sparks | Stand in the gap between the sparks. Arrows and magic reach it best. |
+
+![A suit of empty armor raises its sword, with an orange warning on the floor](shots/choir/sentinelSwing.jpg)
+
+There are two chests, an old shelf, a tide book and a side door that opens into a short way home. The map marks what you haven't found yet.
+
+<details>
+<summary>The captain at the end, and what he guards</summary>
+
+![A very tall suit of armor with a coral crest and an anchor on a pole](shots/choir/anchorSwing.jpg)
+
+**Undertow** has an anchor on a pole and a bell full of blue light. Dodge the anchor. **Jump** when he rings, because the ring runs along the floor. Halfway through he calls two wisps. Put them out first.
+
+Once he stands down, he stays down. The others get up again after a rest. It's their job. On the stand behind him is the **Tide clasp**. From then on, holding your guard costs half as much stamina, everywhere.
+
+</details>
 
 ## The Second Knock
 
@@ -1014,6 +1096,8 @@ On a keyboard, **F / R** change sections. **C** reads the other side. **Left Shi
 * **Curtsey birds** on the quays of the March.
 * **Hushfins** in the water by the cup house. They hide while the bell rings. Give them a moment.
 
+**Under the March.** Look at a **wick snail** on its column and a **pane fish** in the channels of [the choir](#the-keeper-under-the-water) the same way. The **River Warden** gets a page when you meet. Three more pages belong to [the Low Crypt](#the-low-crypt). Each opens when you see its owner and finishes when you win. You never need them for a story.
+
 **Take the trail.** On the first four pages, A tracks Ivi’s request until you earn Quiet Step. After that it sets a temporary direction for the animal. You can already use A for a hillside animal. Press A on that page again to end the trail. **X** copies the calls of the last four if you’ve drawn them. In Hearthvale, **Y** on those drawings points to Ivi for [Tor's window](#tors-window).
 
 **Some creatures come to you.** The bestiary also remembers encounters, catches, adventures and the names you chose for your companions. Watch an enemy give its warning from a safe distance and get out of the way. You can learn from it without a victory. The bird in the Vault has the same last page whichever way you freed her.
@@ -1419,6 +1503,7 @@ Choose one outfit at a time. Switching costs nothing and keeps your cloak color.
 | Heron Mantle | Choose a signal in [The Hour They Kept](#the-hour-they-kept) | A perfect guard outside practice restores 8 health and dazzles nearby foes. |
 | Mosscloak | Follow [An Ear to the Ground](#an-ear-to-the-ground) | On foot, animals hear you less, even when you run. |
 | Warden's sash | Finish [Nobody Trod on Anybody](#nobody-trod-on-anybody) | No tricks. There's a pocket for a pencil. |
+| Ferry coat | Finish [The Keeper Under the Water](#the-keeper-under-the-water) | No tricks. It keeps the rain off. |
 
 ![The mantle seen from behind in the outfit preview](shots/mantleBack.png)
 

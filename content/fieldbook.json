@@ -374,6 +374,72 @@
       "text": "Small, grey and shy. A whole school turns at once, like one big fish made of little ones.",
       "look": "Look down into the water by the cup house. If the bell just rang, give them a minute.",
       "note": "One stroke of the bell and they're gone. They lie on the bottom with their eyes shut until it's quiet."
+    },
+    {
+      "id": 34,
+      "key": "LEAF_SNAIL",
+      "group": "NIGHT_BOOK",
+      "name": "Wick snail",
+      "type": "Slow lamplighter",
+      "home": "On the choir columns",
+      "text": "Its shell glows like a small lantern. It climbs one column a year and leaves a line of light behind it.",
+      "look": "Stand on the stone in the drowned choir and look at the columns, a little above your head.",
+      "note": "The River Warden never lit the lamps down there. The snails did. The Warden only says good evening to each one."
+    },
+    {
+      "id": 35,
+      "key": "LEAF_PANEFISH",
+      "group": "NIGHT_BOOK",
+      "name": "Pane fish",
+      "type": "Fish of colored glass",
+      "home": "In the choir channels",
+      "text": "Flat, bright and nearly see-through. Each one has four colors and thin dark lines, like a piece of church window.",
+      "look": "In the drowned choir, look down into the still water beside a raft.",
+      "note": "One piece is missing from the tallest window. It swims past every few minutes to see how the others are getting on."
+    },
+    {
+      "id": 36,
+      "key": "LEAF_WARDEN",
+      "group": "NIGHT_BOOK",
+      "name": "River Warden",
+      "type": "Keeper of the choir",
+      "home": "Far end of the choir",
+      "text": "As big as a mill, with a beard of reeds and whiskers like a catfish. It sweeps, it listens and it minds a bell.",
+      "look": "Cross all three rafts and say hello. Then help it decide about the bell.",
+      "note": "I asked how old it is. It thought about that for the whole of a cup of tea. Then it said, 'Tuesday.'"
+    },
+    {
+      "id": 37,
+      "key": "LEAF_SENTINEL",
+      "group": "NIGHT_BOOK",
+      "name": "Drowned sentinel",
+      "type": "Empty armor",
+      "home": "The low crypt",
+      "text": "Old guard armor with nobody inside. It stands where it was told to, and its shield covers everything in front.",
+      "look": "In the low crypt, look down the long gallery from a safe distance.",
+      "note": "Wait for the swing. The shield comes down with it. A perfect guard or a heavy maul knocks it aside sooner."
+    },
+    {
+      "id": 38,
+      "key": "LEAF_WISP",
+      "group": "NIGHT_BOOK",
+      "name": "Lantern wisp",
+      "type": "Lost light",
+      "home": "The low crypt",
+      "text": "A flame that outlived its lantern. It circles, changes its mind and spits two sparks with a gap between them.",
+      "look": "In the low crypt, watch for a blue light that will not keep still.",
+      "note": "The gap is just wide enough for me. Arrows and spells reach it best. It goes out with a small rude noise."
+    },
+    {
+      "id": 39,
+      "key": "LEAF_UNDERTOW",
+      "group": "NIGHT_BOOK",
+      "name": "Undertow",
+      "type": "Captain of the crypt",
+      "home": "Last hall of the crypt",
+      "text": "The biggest empty armor of all, with an anchor on a pole and a bell full of blue light. He takes his job very seriously.",
+      "look": "Go through either door at the far end of the low crypt.",
+      "note": "When he rings, jump the ring on the floor. Halfway through he calls two wisps. Put them out first."
     }
   ]
 }

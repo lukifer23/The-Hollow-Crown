@@ -1,7 +1,7 @@
 #pragma once
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
-enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SPECIES };
+enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -14,9 +14,15 @@ enum {
     CHIME_KITE,
     ROOK,
     VESPER,
-    ASH_WOLVES, // Five dens of two. They only come out for an accepted hunt.
-    ENCOUNTERS = ASH_WOLVES + 10
+    ASH_WOLVES, // Six dens of two. They only come out for an accepted hunt.
+    CRYPT_FOES = ASH_WOLVES + 12, // Three sentinels and three wisps, awake whenever
+    UNDERTOW = CRYPT_FOES + 6,    // somebody comes down. Their captain only once.
+    UNDERTOW_WISPS,               // Two more, when he rings for them
+    ENCOUNTERS = UNDERTOW_WISPS + 2
 };
+static inline bool ashWolf(int n) {
+    return n >= ASH_WOLVES && n < CRYPT_FOES;
+}
 enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };
 typedef struct {
     int ticks, marks;

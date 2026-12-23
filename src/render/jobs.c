@@ -112,7 +112,7 @@ void workScene(const Game *g) {
             float size = pupSize(pupStage(p));
             WolfPose q = {.yaw = w->yaw, .awake = 1, .sit = w->pace < .05f, .stride = w->phase, .pace = w->pace, .joy = 1};
             denWolf((V){x, y, z}, &q, t, size, footing(area, x, z, w->yaw, size), 4);
-        } else if (pal == BUTTON_HOME)
+        } else if (pal == BUTTON_HOME || pal == SPOON_HOME)
             otterCub((V){x, y, z}, w->yaw, t, w->phase, w->pace);
         else
             valleyAnimal(BARLEY_GOOSE, (V){x, y, z}, w->yaw, t, w->phase, w->pace, 1,
