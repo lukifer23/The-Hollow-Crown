@@ -85,6 +85,13 @@ const Encounter encounters[] = {
     [SHADE_FOES + 1] = {"The Big Dim", BIG_DIM, UNLIT_ROOMS, 5.6f, 11.6f, 1, 0, 0, 0, 0},
     [CURIOUS_FOES] = {"Dimling", DIMLING, UNLIT_ROOMS, -11, 10.4f, 40, 0, 0, 0, 0},
     [CURIOUS_FOES + 1] = {"Dimling", DIMLING, UNLIT_ROOMS, 11, 10.4f, 40, 0, 0, 0, 0},
+    [LOOK_FOES] = {"Bottler", BOTTLER, LOOKING_ROOMS, 0, -7.4f, 46, 0, 0, 0, 0},
+    [LOOK_FOES + 1] = {"Bottler", BOTTLER, LOOKING_ROOMS, -10.4f, -1.4f, 46, 0, 0, 0, 0},
+    [LOOK_FOES + 2] = {"Bottler", BOTTLER, LOOKING_ROOMS, 10.4f, -1.4f, 46, 0, 0, 0, 0},
+    [LOOK_FOES + 3] = {"Glimmer", GLIMMER, LOOKING_ROOMS, -4.6f, -4.6f, 34, 0, 0, 0, 0},
+    [LOOK_FOES + 4] = {"Glimmer", GLIMMER, LOOKING_ROOMS, 4.8f, .4f, 34, 0, 0, 0, 0},
+    [LOOK_FOES + 5] = {"Glimmer", GLIMMER, LOOKING_ROOMS, 0, 3.6f, 34, 0, 0, 0, 0},
+    [LOOKING_FOE] = {"The Tall Mirror", LOOKING, LOOKING_ROOMS, 0, 12.6f, 240, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -115,6 +122,9 @@ const Species species[] = {
     [DIMLING] = {2.6f, 8, 12, .42f, 2.4f, 48, 72, 9, 0},
     [SNUFFER] = {2, 9.4f, 12, .42f, 8.4f, 56, 84, 8, 0},
     [BIG_DIM] = {2, 14, 18, 1, 4, 64, 72, 14, MASSIVE},
+    [BOTTLER] = {2.2f, 8.4f, 12, .46f, 6.4f, 48, 80, 11, CHARGER},
+    [GLIMMER] = {2.9f, 8.6f, 12, .38f, 2.6f, 46, 66, 9, 0},
+    [LOOKING] = {1.9f, 13, 16, .9f, 3.9f, 60, 86, 14, MASSIVE},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
 
@@ -134,6 +144,7 @@ void populate(Game *g) {
     wakeCellar(g);
     wakeWorkings(g);
     wakeUnlit(g);
+    wakeLooking(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -227,7 +238,7 @@ static void release(Game *g, int n, bool line, float distance) {
         // Two hot stones, one either side of where you were. One, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
             fire(g, n, 0, e->x, e->z, e->aim + .2f * k, 14, s->damage * 2 / 3);
-    } else if (kind == BIG_DIM && e->move == BLOTS) {
+    } else if ((kind == BIG_DIM || kind == LOOKING) && e->move == BLOTS) {
         // Three blots with gaps to stand in. Two, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
             fire(g, n, 0, e->x, e->z, e->aim + (g->opt.mode ? .3f * k : .5f * k - .25f), 14, s->damage * 2 / 3);
@@ -327,8 +338,8 @@ void advanceEnemy(Game *g, int n) {
          king = spawn->kind == BRIAR_KING,
          copper = spawn->kind == BIG_COPPER,
          colossus = spawn->kind == COLOSSUS,
-         dim = spawn->kind == BIG_DIM,
-         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim;
+         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING,
+         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -367,7 +378,7 @@ void advanceEnemy(Game *g, int n) {
         e->speed = pace;
         return;
     }
-    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n) || workFoe(n))) {
+    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n) || workFoe(n) || lookFoe(n))) {
         if (spawn->kind == HUFFER)
             huff(g, n);
         else
@@ -433,6 +444,8 @@ void advanceEnemy(Game *g, int n) {
         colossusMood(g, n, d);
     else if (dim)
         dimMood(g, n, d);
+    else if (spawn->kind == LOOKING)
+        lookingMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1
@@ -446,7 +459,7 @@ void advanceEnemy(Game *g, int n) {
                           : king && e->move      ? 15
                           : copper && e->move    ? 9.5f
                           : colossus && e->move  ? 12
-                          : dim && e->move       ? 12
+                          : (dim || mirror) && e->move ? 12
                                                  : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);

@@ -1393,6 +1393,63 @@ def afraid_of_the_dark(a):
     a.line(INK,3.6,(110,176),(97,164)); a.line(MINT,1.8,(110,176),(97,164))
 
 
+def the_sea_gives_it_back(a):
+    # Five bits of a very old window, and somebody with a bucket.
+    a.halo(126,44,9); a.disc(126,44,15,INK); a.disc(126,44,12,GILT)
+    for k in range(5):
+        y=74+k*11; a.poly((SEA,INK,SEA,MINT,SEA)[k],*[(x,y+4*((x//21+k)%2)) for x in range(0,169,21)],(168,y+13),(0,y+13))
+    a.line(MILK,1.8,(0,128),(30,122),(62,129),(98,122),(134,129),(168,123))
+    a.poly(HONEY,(0,132),(50,126),(112,131),(168,126),(168,192),(0,192)); a.line(INK,2.2,(0,132),(50,126),(112,131),(168,126))
+    for x,y,r,c in ((22,150,8,SEA),(48,170,7,MILK),(78,152,9,MINT),(112,174,8,GILT),(142,152,8,POP)):
+        a.poly(INK,(x-r-2,y+2),(x-r*.4,y-r-2),(x+r+2,y-r*.3),(x+r*.6,y+r+1)); a.poly(c,(x-r+1,y+1),(x-r*.4+1,y-r+1),(x+r-1,y-r*.3),(x+r*.5,y+r-2)); a.line(MILK,1,(x-r*.4,y-r*.4),(x+r*.4,y-r*.5))
+    # A shell as big as the person blowing it.
+    a.line(INK,6,(50,132),(50,96)); a.line(RUST,3,(50,132),(50,96))
+    for r,c in ((21,INK),(18,HONEY),(13,INK),(11,POP),(6,INK),(4.4,MILK)): a.disc(50+(21-r)*.3,82,r,c)
+    a.poly(INK,(28,72),(6,62),(8,96),(30,92)); a.poly(POP,(26,75),(10,67),(12,91),(27,89))
+    a.poly(INK,(74,132),(79,104),(95,104),(100,132)); a.poly(PINE,(78,130),(82,107),(92,107),(96,130)); a.disc(86,96,8.6,INK); a.disc(86,97,6.4,HONEY); a.poly(WINE,(77,95),(80,86),(93,86),(96,95))
+    a.line(INK,4,(80,112),(70,92)); a.line(PINE,2,(80,112),(70,92))
+    for x,y in ((18,30),(46,18),(82,34)): a.line(MILK,2.2,(x-9,y-4),(x-3,y),(x+3,y-5),(x+10,y-1))
+
+
+def the_small_chair(a):
+    # Five neighbors, budged up a bit. The empty one is for whoever is next.
+    a.poly(INDIGO,(8,14),(160,14),(160,150),(8,150)); a.halo(84,38,10); a.disc(84,38,13,INK); a.disc(84,38,10.4,GILT)
+    for i,c in enumerate((SEA,MILK,MINT,GILT,POP)):
+        x=24+i*24
+        a.poly(INK,(x-10,132),(x-10,72),(x+10,72),(x+10,132)); a.poly(RUST,(x-8,130),(x-8,75),(x+8,75),(x+8,130))
+        a.poly(INK,(x-9,124),(x-6,92),(x+6,92),(x+9,124)); a.poly(c,(x-7,124),(x-4,95),(x+4,95),(x+7,124))
+        a.disc(x,85,7,INK); a.disc(x,86,5,HONEY if i%2 else RUST); a.poly((INK,WINE,MILK,INK,WINE)[i],(x-6,84),(x-4,78),(x+4,78),(x+6,84))
+    a.poly(INK,(6,120),(136,120),(136,134),(6,134)); a.poly(HONEY,(8,122),(134,122),(134,131),(8,131))
+    for x in (16,124): a.line(INK,5,(x,134),(x,168)); a.line(HONEY,2.4,(x,134),(x,167))
+    a.poly(INK,(52,121),(56,111),(90,111),(94,121)); a.poly(GILT,(55,119),(59,113),(87,113),(91,119))
+    for k in range(3): a.line(MILK,1.4,(64+k*9,108),(67+k*9,103),(63+k*9,98))
+    # Small, and scrubbed, and nobody in it.
+    a.halo(152,130,7)
+    a.poly(INK,(141,164),(141,112),(163,112),(163,164),(158,164),(158,146),(146,146),(146,164)); a.poly(GILT,(144,142),(144,115),(160,115),(160,142)); a.poly(INDIGO,(147,134),(147,119),(157,119),(157,134)); a.line(GILT,2.4,(143.4,143),(143.4,162)); a.line(GILT,2.4,(160.6,143),(160.6,162))
+    a.line(GILT,2.2,(0,172),(168,172)); a.poly(INK,(0,174),(168,174),(168,192),(0,192))
+    for i in range(9): a.poly((SEA,MILK,MINT,GILT,POP)[i%5],(4+i*19,184),(12+i*19,178),(20+i*19,184),(12+i*19,190))
+
+
+def nice_to_look_at(a):
+    # A very grand mirror, and the first kind word it ever had.
+    for x in (10,146):
+        a.poly(INK,(x,20),(x+14,14),(x+14,110),(x,116)); a.poly(SEA,(x+3,26),(x+11,22),(x+11,104),(x+3,108)); a.line(MILK,1.2,(x+4,74),(x+10,40))
+    for k in (-1,0,1):
+        a.poly(INK,(84+k*20-9,34+abs(k)*6),(84+k*28,4+abs(k)*9),(84+k*31+4,8+abs(k)*9),(84+k*20+9,34+abs(k)*6)); a.poly(GILT,(84+k*20-5,32+abs(k)*6),(84+k*28,9+abs(k)*9),(84+k*20+5,32+abs(k)*6))
+    pts=[(84+44*__import__('math').sin(i*.3142),88+60*__import__('math').cos(i*.3142)) for i in range(20)]
+    for r,c in ((1,INK),(.94,GILT),(.8,INK),(.76,MILK)): a.poly(c,*[(84+(x-84)*r,88+(y-88)*r) for x,y in pts])
+    a.poly(SEA,(58,108),(92,46),(104,52),(66,124))
+    for k in (-1,1):
+        a.line(INK,2.6,(84+k*22,82),(84+k*15,75),(84+k*8,82)); a.disc(84+k*23,95,5,POP)
+        a.poly(INK,(84+k*18,142),(84+k*34,166),(84+k*46,166),(84+k*46,158),(84+k*28,140)); a.line(GILT,2.4,(84+k*24,144),(84+k*36,162))
+        a.line(INK,7,(84+k*42,92),(84+k*60,112)); a.line(GILT,3.4,(84+k*42,92),(84+k*60,112)); a.disc(84+k*61,113,5,INK); a.disc(84+k*61,113,3.2,GILT)
+    a.line(INK,2.8,(72,104),(78,111),(90,111),(96,104))
+    a.poly(INK,(0,170),(168,166),(168,192),(0,192)); a.line(GILT,2,(0,173),(168,169))
+    a.poly(INK,(22,190),(26,162),(40,162),(44,190)); a.poly(POP,(25,189),(29,165),(37,165),(41,189)); a.disc(33,154,8,INK); a.disc(33,155,6,HONEY); a.poly(WINE,(25,153),(28,144),(39,144),(42,153))
+    a.line(INK,4,(39,170),(52,158)); a.line(POP,2,(39,170),(52,158))
+    a.disc(58,142,2.6,POP); a.disc(63,142,2.6,POP); a.poly(POP,(55.8,143),(65.2,143),(60.5,149))
+
+
 def big_copper(a):
     # A pot forty suppers wide. Its lid is a long way from home.
     for i in range(6):
@@ -1505,10 +1562,11 @@ def main():
     pages[30:30] = [(boots_on_the_step, INDIGO, POP), (big_copper, INK, WINE)]
     pages[32:32] = [(warm_walls, INDIGO, WINE), (what_the_cup_heard, INK, SEA), (still_digging, INK, WINE)]
     pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
-    assert len(pages)==41
+    pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
+    assert len(pages)==44
     art = Image.new("RGB", (W*8, H*6), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<38 else i-26, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<41 else i-29, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

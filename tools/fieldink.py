@@ -2226,6 +2226,96 @@ def lamp_newt(n, key):
     return finish(p)
 
 
+@artist("LEAF_BOTTLER")
+def bottler(n, key):
+    p = setting(n, "stone")
+    coat("#7fcfa0", "54 92 Q 48 70 72 70 L 150 70 Q 172 76 182 94 L 204 96 L 204 122 L 182 124 Q 172 142 150 148 L 72 148 Q 48 148 54 126 Z")
+    wash("#c4f0d4", "66 80 L 148 80 Q 160 84 166 92 L 70 92 Z")
+    coat(PAPER, "84 98 L 132 98 L 132 126 L 84 126 Z", INK, 1.4)
+    for i in range(3):
+        line("#8a8a86", 1.6, (90, 105 + i * 7), (124 - i * 8, 105 + i * 7))
+    coat("#f0805a", "198 92 Q 222 88 226 108 Q 224 126 200 126 Z")
+    for y, d in ((86, -1), (132, 1)):  # Claws up. How did that look?
+        line("#f0805a", 6, (212, 108 + d * 14), (222, y))
+        coat("#f0805a", f"{216} {y} Q {214} {y+d*20} {228} {y+d*22} L {224} {y+d*10} L {234} {y+d*16} Q {238} {y+d*2} {226} {y} Z")
+    for y in (98, 114):
+        line("#f0805a", 3, (222, y), (232, y - 3))
+        dot(234, y - 3, 4, DARK, PAPER, 1)
+    for x in (70, 104, 138, 170):
+        line("#d9604a", 4, (x, 148), (x - 8, 172))
+        line("#d9604a", 3, (x - 8, 172), (x - 2, 184))
+    for i in range(4):  # Clink
+        line(SUN, 2, ray(48, 60, 10, i * pi / 3 + 2.6), ray(48, 60, 20, i * pi / 3 + 2.6))
+    return finish(p)
+
+
+@artist("LEAF_GLIMMER")
+def glimmer(n, key):
+    p = setting(n, "night")
+    coat(BRASS, "36 44 Q 36 26 58 26 L 88 26 Q 110 26 110 44 L 110 188 L 36 188 Z")
+    coat("#6f9fb8", "46 48 Q 46 36 60 36 L 86 36 Q 100 36 100 48 L 100 180 L 46 180 Z")
+    wash("#a8d8e8", "52 140 L 94 60 L 94 82 L 52 162 Z")
+    # Nobody in it. That's because somebody is out.
+    coat("#cfeef8", "152 86 L 182 86 L 178 136 L 160 136 Z", "#6fb0cc", 2)
+    dot(167, 68, 13, "#cfeef8", "#6fb0cc")
+    coat("#eefbff", "154 62 Q 158 46 176 50 Q 186 54 180 64 Q 168 56 154 62 Z", "#6fb0cc", 1.4)
+    for x in (162, 171):
+        dot(x, 70, 2.4, "#2f4f78")
+    line("#cfeef8", 6, (164, 136), (156, 184))
+    line("#cfeef8", 6, (174, 136), (186, 182))
+    line("#cfeef8", 5, (154, 90), (136, 116))
+    line("#cfeef8", 5, (180, 90), (200, 74))
+    line(PAPER, 3.4, (200, 74), (214, 36))  # Whatever you were holding
+    for x, y in ((140, 50), (206, 112), (130, 160), (212, 168)):
+        for a in range(4):
+            line(PAPER, 1.6, (x, y), ray(x, y, 9, a * pi / 2))
+    return finish(p)
+
+
+@artist("LEAF_LOOKING")
+def tall_mirror(n, key):
+    p = setting(n, "night")
+    for x, d in ((74, -1), (170, 1)):
+        coat(BRASS, f"{x} 164 Q {x+d*4} 184 {x+d*22} 184 L {x+d*22} 194 L {x-d*4} 194 Z")
+        line(BRASS, 8, (122 + d * 50, 110), (122 + d * 74, 126 + d * 8))
+        dot(122 + d * 76, 128 + d * 8, 9, BRASS, INK)
+    for k in (-1, 0, 1):
+        coat(SUN, f"{122+k*24-9} {38+abs(k)*6} Q {122+k*30} {10+abs(k)*8} {122+k*36+4} {16+abs(k)*8} Q {122+k*30+4} {26+abs(k)*6} {122+k*24+9} {38+abs(k)*6} Z")
+    coat(BRASS, "122 28 Q 180 30 180 102 Q 180 174 122 176 Q 64 174 64 102 Q 64 30 122 28 Z")
+    coat("#b8e4f0", "122 42 Q 168 44 168 102 Q 168 160 122 162 Q 76 160 76 102 Q 76 44 122 42 Z")
+    wash("#eefbff", "88 122 L 132 50 L 150 58 L 96 144 Z")
+    for x in (102, 142):  # Eyes shut, extremely pleased
+        trace("#2f4f78", 3, f"{x-10} 94 Q {x} 82 {x+10} 94")
+        dot(x + (-8 if x < 122 else 8), 110, 7, "#ffb8c0")
+    trace("#2f4f78", 3, "106 124 Q 122 140 138 124")
+    coat("#a86a8a", "26 194 L 28 160 L 44 160 L 46 194 Z")  # And somebody being nice about it
+    dot(36, 150, 10, "#e8b48a", INK)
+    coat("#5a3a30", "26 148 Q 28 134 44 138 Q 48 144 45 150 Q 36 142 26 148 Z", None)
+    line("#a86a8a", 5, (44, 168), (56, 156))
+    return finish(p)
+
+
+@artist("LEAF_GULL")
+def beach_gull(n, key):
+    p = setting(n, "water")
+    coat("#e6d3a4", "0 176 Q 60 150 124 156 Q 190 150 242 172 L 242 220 L 0 220 Z", None)
+    coat("#a98d74", "72 160 Q 122 184 176 160 L 168 178 Q 122 196 80 178 Z")
+    for i in range(7):
+        line("#6f5a55", 2, (78 + i * 14, 166 + (i % 2) * 4), (96 + i * 13, 176 - (i % 3) * 4))
+    coat(PAPER, "66 134 Q 84 108 124 112 Q 148 110 152 78 Q 154 54 174 54 Q 194 56 192 78 Q 190 100 184 120 Q 178 160 126 164 Q 92 164 66 134 Z")
+    coat("#aab6c6", "60 130 Q 96 116 140 128 Q 128 150 98 152 Q 78 150 60 130 Z")
+    line(DARK, 4, (60, 130), (80, 140))
+    coat("#ffb43a", "190 70 L 214 78 L 190 84 Z")
+    dot(178, 70, 4, DARK)
+    line(INK, 2.4, (170, 61), (186, 65))  # She's seen people like you before
+    coat("#f4fbff", "150 176 L 162 166 L 172 174 L 164 186 Z", INK, 1.6)
+    line(SUN, 2, (176, 162), (182, 156))
+    line(SUN, 2, (180, 172), (188, 172))
+    for i in range(3):
+        trace(PAPER, 2, f"{22+i*18} {54+i*12} Q {29+i*18} {46+i*12} {34+i*18} {54+i*12} Q {39+i*18} {46+i*12} {46+i*18} {54+i*12}")
+    return finish(p)
+
+
 @artist("LEAF_CLINKER")
 def clinker(n, key):
     p = setting(n, "stone")

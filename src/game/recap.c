@@ -42,6 +42,9 @@ enum Plate {
     WHISPER_PLATE,
     LOW_PLATE,
     DIM_PLATE,
+    TIDE_PLATE,
+    CHAIR_PLATE,
+    MIRROR_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -122,6 +125,12 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << LOW_PLATE;
     if (p->deep & SAW_BIG_DIM)
         pages |= 1ull << DIM_PLATE;
+    if (p->coast & MET_MARRAM)
+        pages |= 1ull << TIDE_PLATE;
+    if (p->coast & SAW_PICTURE)
+        pages |= 1ull << CHAIR_PLATE;
+    if (p->coast & SAW_LOOKING)
+        pages |= 1ull << MIRROR_PLATE;
     return pages;
 }
 
@@ -873,6 +882,39 @@ static StoryCard afraidOfTheDark(const Save *p) {
     }
     return card;
 }
+static StoryCard theSeaGivesBack(const Save *p) {
+    StoryCard card = {TIDE_PLATE, Q_COAST, "The sea gives it back",
+                      "There was a window here as big as a barn. When the palace took too much light the sea jumped and broke it. "
+                      "Marram has been picking it up for nineteen years.",
+                      "Where would a gull hide something shiny?"};
+    if (p->coast & WINDOW_WHOLE) {
+        card.title = "Five colors";
+        card.memory = "Blue from a crab, white from a gull, yellow from a cave, red from the tide and one we made. They all went "
+                      "back in. The wonky one is my favorite.";
+        card.question = "What was it a window for?";
+    }
+    return card;
+}
+static StoryCard theSmallChair(const Save *p) {
+    StoryCard card = {CHAIR_PLATE, Q_COAST, "The sixth chair",
+                      "Five neighbors, five fires, five chairs. And a small one with nobody in it, for whoever lives here next year. "
+                      "They kept it empty on purpose.",
+                      "Who sat down in it?"};
+    if (p->coast & SAW_KINGS_REST)
+        card.question = "Why is it dark over King's Rest?";
+    return card;
+}
+static StoryCard niceToLookAt(const Save *p) {
+    StoryCard card = {MIRROR_PLATE, Q_COAST, "Nobody to look at",
+                      "The palace mirrors are still in the rooms behind the caves. They've gone a bit strange. Nobody ever has to go in there.",
+                      "What does a mirror look at?"};
+    if (p->coast & BEAT_LOOKING) {
+        card.title = "It looks very nice";
+        card.memory = "The tall mirror kept showing off because nobody ever said anything. So I did. It went pink round the edges.";
+        card.question = "What do I look like when I'm not looking?";
+    }
+    return card;
+}
 
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
@@ -880,7 +922,7 @@ StoryCard storyCard(const Save *p, int row) {
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

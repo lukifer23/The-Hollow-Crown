@@ -154,6 +154,7 @@ enum {
     Q_KEEPER = 39,
     Q_EMBER = 40,
     Q_DEEP = 41,
+    Q_COAST = 42,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -267,6 +268,10 @@ enum {
     UNDERDEEP = 44,
     PILLOW = 45,
     UNLIT_ROOMS = 46,
+    GLASS_COAST = 47,
+    TIDE_CAVES = 48,
+    OBSERVATORY = 49,
+    LOOKING_ROOMS = 50,
     AREAS
 };
 typedef struct {
@@ -671,6 +676,33 @@ enum {
     LANTERN_CHEST,
     BLANKET_CHEST,
     SMALL_DIM,
+    COAST_OUT, // Up through the gap, and out into the sun
+    MARRAM,
+    BOOM, // Good morning!
+    KILN,
+    BEACH_SHELL, // Blow it and the sea turns round.
+    ROCK_POOL,
+    GULL_NEST,
+    SAFE_NET,
+    TIDE_MARKS,
+    CAVE_MOUTH,
+    RAFT_OUT,
+    RAFT_HOME,
+    ISLE_SHELL,
+    STAR_DOOR,
+    LONG_VIEW,
+    CAVE_OUT,
+    CAVE_LAMP,
+    LOOK_GATE, // Optional, and signed
+    STAR_OUT,
+    STAR_WINDOW,
+    SUN_STAND, // Three of them
+    OLD_PICTURE = SUN_STAND + 3,
+    LOOK_OUT,
+    LOOK_LAMP,
+    SHELL_CHEST,
+    FRAME_CHEST,
+    LAST_MIRROR,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -780,6 +812,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "lodge.h"
 #include "ember.h"
 #include "deep.h"
+#include "coast.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -1017,6 +1050,9 @@ typedef struct {
     LakePanel lake;
     SongPanel song;
     int waker[WAKERS]; // Ticks awake, or below zero while it dozes
+    SunPanel sunlight;
+    int tideTurn, gullWait; // The sea takes a moment. So does a gull.
+    Point gullAt;
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -1184,6 +1220,20 @@ void deepWon(Game *g, int n);
 void dimMood(Game *g, int n, float d);
 void snuffed(Game *g, int n);
 void deepTick(Game *g);
+enum { TIDE_TURN = 90, GULL_TICKS = 180 };
+bool coastSolid(int area, float x, float z, float r, float height);
+const Chapter *coastChapter(const Save *p);
+const Task *coastTask(const Save *p, int quest); // NULL when the coast has no say
+const Task *overWater(const Save *p, const Task *next);
+const char *coastHint(const Game *g, int quest);
+const char *coastVisit(Game *g, int site);
+bool lookFoe(int n);
+bool admiring(const Game *g, int n);
+void wakeLooking(Game *g);
+int lookBlow(Game *g, int n, int amount);
+void lookWon(Game *g, int n);
+void lookingMood(Game *g, int n, float d);
+void coastTick(Game *g);
 int signsRead(const Save *p, int hunt);
 bool validWild(const Save *p);
 int huntsPaid(const Save *p);
@@ -1466,7 +1516,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 38 };
+enum { STORY_PRINTS = 41 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

@@ -340,6 +340,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         dimBody(e, kind, pos, t, true);
         return;
     }
+    if (kind >= BOTTLER && kind <= LOOKING) {
+        mirrorBody(e, kind, pos, t);
+        return;
+    }
     if (kind >= POTLING && kind <= BIG_COPPER) {
         cellarBody(e, kind, pos, t);
         return;

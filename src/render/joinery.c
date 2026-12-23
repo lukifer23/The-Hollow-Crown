@@ -696,13 +696,28 @@ static void smallWindow(float t) {
     limb((V){0, .27f, -.016f}, (V){0, .3f, -.016f}, .014f, .012f, 5, 0xfff3cd);
 }
 
+// Blown by two people laughing. There's a bubble in it the shape of a bean.
+static void greenPane(float t) {
+    box3(0, 0, .02f, .24f, .05f, .12f, 0xa98d74);
+    for (int s = -1; s <= 1; s += 2)
+        limb((V){.19f * s, .05f, 0}, (V){.21f * s, .36f, 0}, .026f, .02f, 6, 0xd9a03f);
+    for (int i = 0; i < 12; i++) {
+        float a = i * PI / 6, b = a + PI / 6, r = .2f + .016f * sinf(i * 2.f), q = .2f + .016f * sinf((i + 1) % 12 * 2.f);
+        V p = {r * sinf(a), .33f + r * cosf(a), 0}, u = {q * sinf(b), .33f + q * cosf(b), 0};
+        for (int s = -1; s <= 1; s += 2)
+            tri((V){.02f, .34f, .02f * s}, s > 0 ? p : u, s > 0 ? u : p, shade(i % 3 ? 0x74d8a2 : 0xa6f0c4, .96f + .05f * sinf(t * 1.6f + i)));
+        limb(p, u, .022f, .022f, 5, 0xd9a03f);
+    }
+    limb((V){-.07f, .4f, -.02f}, (V){-.03f, .42f, -.02f}, .03f, .024f, 6, 0xf2fff8);
+    taper(.14f, .05f, -.05f, .03f, .02f, .03f, 5, 0xff8f6a);
+}
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
     if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
          id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
          id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT ||
-         id == CHOIR_GLASS) &&
+         id == CHOIR_GLASS || id == GREEN_PANE) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -756,6 +771,9 @@ static void smallPiece(const Save *p, int id, float t) {
     }
     case CHOIR_GLASS:
         smallWindow(t);
+        break;
+    case GREEN_PANE:
+        greenPane(t);
         break;
     case OTTER_PRINT:
         fourOtters(t);

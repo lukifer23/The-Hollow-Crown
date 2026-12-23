@@ -59,6 +59,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.wild = WILD_BITS;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
+    g.p.coast = COAST_BITS;
     g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
@@ -194,6 +195,9 @@ void reachChecks(void) {
     flood(UNDERDEEP, -15);
     flood(PILLOW, -13);
     flood(UNLIT_ROOMS, -18);
+    flood(TIDE_CAVES, -11);
+    flood(OBSERVATORY, -7);
+    flood(LOOKING_ROOMS, -16);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

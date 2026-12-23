@@ -31,7 +31,10 @@ const Outfit outfits[] = {
      "Find out what's hurting the mountain."},
     {NIGHTCOAT, Q_DEEP, "Quilted nightcoat",
      "Every square is from somebody in Hushwater. No tricks. It just makes you want to sit down.",
-     "Help sing the low song."}};
+     "Help sing the low song."},
+    {BEACH_COAT, Q_COAST, "Marram's good coat",
+     "Sea-green, with five glass buttons. One is wonky. No tricks. There's sand in the pockets for ever.",
+     "Find out whose chair it was."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)

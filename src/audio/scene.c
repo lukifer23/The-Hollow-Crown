@@ -245,6 +245,29 @@ Soundscape listenTo(const Game *g) {
         s.room = .6f;
         s.drips = .2f;
         s.wind = .07f;
+    } else if (a == GLASS_COAST) {
+        // In and out, about as fast as somebody asleep. It isn't a coincidence.
+        float swell = .5f - .5f * cosf(g->poseTime * DT * .8f), edge = p->coast & SEA_OUT ? CHANNEL_Z : SHORE_Z;
+        s.theme = M_COAST;
+        s.wind = .2f;
+        s.water = (.14f + .5f * swell) * clamp(1.1f - (edge - p->z) / 26, .25f, 1);
+        s.birds = .4f;
+        s.fire = .4f * nearSound(p, -4.6f, -11.4f, 6);
+    } else if (a == TIDE_CAVES) {
+        s.theme = M_HUSH;
+        s.room = .66f;
+        s.drips = .5f;
+        s.water = .2f;
+        s.wind = .1f;
+    } else if (a == OBSERVATORY) {
+        s.theme = M_COAST;
+        s.room = .5f;
+        s.water = .12f;
+        s.wind = .12f;
+    } else if (a == LOOKING_ROOMS) {
+        s.theme = M_LOOKING;
+        s.room = .7f;
+        s.drips = .16f;
     } else if (a == OLD_WORKINGS) {
         s.theme = M_WORKINGS;
         s.room = .56f;
@@ -343,7 +366,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

@@ -45,7 +45,11 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_WORKINGS] = {"The Old Workings", 17, 22, true},
                              [UNDERDEEP] = {"Hushwater", 18, 18, true},
                              [PILLOW] = {"The Pillow", 13, 16, true},
-                             [UNLIT_ROOMS] = {"The Unlit Rooms", 17, 22, true}};
+                             [UNLIT_ROOMS] = {"The Unlit Rooms", 17, 22, true},
+                             [GLASS_COAST] = {"The Glass Coast", 22, 24, false},
+                             [TIDE_CAVES] = {"The Tide Caves", 12, 16, true},
+                             [OBSERVATORY] = {"The Broken Observatory", 10, 11, true},
+                             [LOOKING_ROOMS] = {"The Looking Rooms", 15, 20, true}};
 const Site sites[SITES] = {
     [LARCH_GATE] = {BLACKROOT, 47, 29, 0xffbc74, "East to Bellbough", ""},
     [BOUGH_GATE] = {BELLBOUGH, -47, 16, 0x85ecd9, "West to Blackroot", ""},
@@ -189,7 +193,7 @@ const Site sites[SITES] = {
     [PILLOW_OUT] = {PILLOW, 0, -14.8f, 0xffc55e, "Back to Hushwater", ""},
     [EIDER] = {PILLOW, -5, 2.6f, 0xffd98a, "Eider  /  Singer", ""},
     [LOW_SEAT] = {PILLOW, 0, 9.4f, 0xffe3a3, "Sit by the sleeper", ""},
-    [SEA_CRACK] = {PILLOW, 11.4f, 1.6f, 0xbfe6f2, "Look through the new gap", ""},
+    [SEA_CRACK] = {PILLOW, 11.4f, 1.6f, 0xbfe6f2, "The new gap", ""},
     [UNLIT_GATE] = {UNDERDEEP, 15.6f, 12.4f, 0xe96452, "The unlit rooms   /   Danger", ""},
     [UNLIT_OUT] = {UNLIT_ROOMS, 0, -20.8f, 0xffd66e, "Back to Hushwater", ""},
     [UNLIT_LAMP] = {UNLIT_ROOMS, 5, -18.6f, 0xffd06a, "Rest by the wrapped-up lamp", ""},
@@ -197,6 +201,35 @@ const Site sites[SITES] = {
     [LANTERN_CHEST] = {UNLIT_ROOMS, -15.2f, -2, 0xffc64a, "Open the lantern box", ""},
     [BLANKET_CHEST] = {UNLIT_ROOMS, 15.2f, -1.6f, 0xffc64a, "Open the blanket box", ""},
     [SMALL_DIM] = {UNLIT_ROOMS, 0, 16.4f, 0xffd06a, "Sit with the small dim", ""},
+    [COAST_OUT] = {GLASS_COAST, 0, -22.8f, 0xffc55e, "Back through the gap", ""},
+    [MARRAM] = {GLASS_COAST, -8.6f, -8.4f, 0xffd98a, "Marram  /  Glass worker", ""},
+    [KILN] = {GLASS_COAST, -4.4f, -9.6f, 0xffb663, "Sit by the kiln", ""},
+    [BOOM] = {GLASS_COAST, 10, -4, 0xffb0a0, "Uncle Boom  /  Raft captain", ""},
+    [BEACH_SHELL] = {GLASS_COAST, 1, -.4f, 0x8fe8ff, "Blow the big shell", ""},
+    [ROCK_POOL] = {GLASS_COAST, 8.6f, 6.6f, 0x8fc8ff, "Look in the rock pool", ""},
+    [GULL_NEST] = {GLASS_COAST, 13.2f, -10.2f, 0xffffff, "Say hello to the gull", ""},
+    [SAFE_NET] = {GLASS_COAST, 18.8f, -2.4f, 0xe98a72, "Look in the net", ""},
+    [TIDE_MARKS] = {GLASS_COAST, -13.6f, -5.2f, 0xffe3a3, "Read the marks on the post", ""},
+    [CAVE_MOUTH] = {GLASS_COAST, -19.6f, 8.4f, 0xffd66e, "Into the tide caves", ""},
+    [RAFT_OUT] = {GLASS_COAST, 13.4f, .6f, 0xffc55e, "Take the raft", ""},
+    [RAFT_HOME] = {GLASS_COAST, 2.6f, 14.8f, 0xffc55e, "Take the raft back", ""},
+    [ISLE_SHELL] = {GLASS_COAST, -2.2f, 16.6f, 0x8fe8ff, "Blow the big shell", ""},
+    [STAR_DOOR] = {GLASS_COAST, 0, 17.8f, 0xffd66e, "Into the observatory", ""},
+    [LONG_VIEW] = {GLASS_COAST, 3, 17.4f, 0xffe3a3, "Look through the telescope", ""},
+    [CAVE_OUT] = {TIDE_CAVES, 0, -14.8f, 0xffc55e, "Out to the flats", ""},
+    [CAVE_LAMP] = {TIDE_CAVES, -5.6f, 11.4f, 0xffd06a, "Look between the rocks", ""},
+    [LOOK_GATE] = {TIDE_CAVES, 9.8f, 8.4f, 0xe96452, "The looking rooms   /   Danger", ""},
+    [STAR_OUT] = {OBSERVATORY, 0, -9.8f, 0xffc55e, "Out to the island", ""},
+    [STAR_WINDOW] = {OBSERVATORY, -4, 9, 0xffd98a, "The round window", ""},
+    [SUN_STAND] = {OBSERVATORY, 4.95f, -4.95f, 0xffe3a3, "Turn the mirror", ""},
+    [SUN_STAND + 1] = {OBSERVATORY, 4.95f, 4.05f, 0xffe3a3, "Turn the mirror", ""},
+    [SUN_STAND + 2] = {OBSERVATORY, -3.05f, 4.05f, 0xffe3a3, "Turn the mirror", ""},
+    [OLD_PICTURE] = {OBSERVATORY, 8.4f, 4.6f, 0xffd98a, "Look at the picture", ""},
+    [LOOK_OUT] = {LOOKING_ROOMS, 0, -18.8f, 0xffd66e, "Back to the caves", ""},
+    [LOOK_LAMP] = {LOOKING_ROOMS, 5, -16.6f, 0xffd06a, "Rest by the jam jar lamp", ""},
+    [SHELL_CHEST] = {LOOKING_ROOMS, -13.2f, -4, 0xffc64a, "Open the shell box", ""},
+    [FRAME_CHEST] = {LOOKING_ROOMS, 13.2f, -4, 0xffc64a, "Look behind the frame", ""},
+    [LAST_MIRROR] = {LOOKING_ROOMS, 0, 16.2f, 0xffd06a, "Say something nice to it", ""},
     [WARDEN_BOARD] = {OWLHOLD, -8.8f, 2.8f, 0xffdc72, "Wardens' board   /   Work", ""},
     [TRACK_HALL] = {OWLHOLD, 6.4f, 9.2f, 0xa8d4e8, "Look at the wet prints", ""},
     [TRACK_POST] = {BELLBOUGH, 32.2f, 18.6f, 0xc99a5c, "Look at the prints", ""},
@@ -604,4 +637,7 @@ Site liveSite(const Game *g, int id) {
         s.z=g->folk[k].at.z;
     }
     return s;
+}
+bool openAir(int area) {
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST;
 }

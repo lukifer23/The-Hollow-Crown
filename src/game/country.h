@@ -54,6 +54,8 @@ static inline int surveyIndex(int a) {
 static inline bool outside(int a) {
     return surveyIndex(a) >= 0;
 }
+// No survey of its own, but there's a sky over it.
+bool openAir(int area);
 Grove *grove(int area);
 float countryGround(int area, float x, float z);
 bool landscapeBlocks(int area, float x, float z, float r, float height);

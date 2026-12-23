@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -151,6 +151,15 @@ static void quests(Game *g) {
                              {"Tooth", p->ember & PULLED_SPLINTER}});
         if (done)
             label(55, 366, 0, TEAL, "Smith's apron   /   A stool from Ondra");
+        else
+            label(55, 366, 0, MUTED, "Nothing to fight    /    Y   Read a hint");
+    } else if (g->row == Q_COAST) {
+        milestones((Entry[]){{"Glass", (p->coast & ALL_PIECES) == ALL_PIECES},
+                             {"Window", p->coast & WINDOW_WHOLE},
+                             {"Sun", p->coast & TURNED_SUN},
+                             {"Chair", p->coast & SAW_PICTURE}});
+        if (done)
+            label(55, 366, 0, TEAL, "Marram's good coat   /   A wonky green window");
         else
             label(55, 366, 0, MUTED, "Nothing to fight    /    Y   Read a hint");
     } else if (g->row == Q_DEEP) {
@@ -838,7 +847,7 @@ void drawJournal(Game *g) {
             skyMap(g);
         else if (g->p.area == TRAINING)
             watchMap(g);
-        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || g->p.area == UNDERDEEP || g->p.area == PILLOW || signedDanger(g->p.area))
+        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || signedDanger(g->p.area))
             underMap(g);
         else if (g->p.area == FIELD && g->desk.mode)
             atlasView(g);

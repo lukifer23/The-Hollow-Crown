@@ -35,6 +35,8 @@ enum {
     M_WORKINGS,
     M_DEEP,
     M_DIM,
+    M_COAST,
+    M_LOOKING,
     THEMES
 };
 

@@ -257,6 +257,11 @@ static void foxSideTrip(void) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = ENTERED_DEEP;
             }
+            if (id == Q_COAST) {
+                t.p.ember = EMBER_BITS & ~SEAM_TODAY;
+                t.p.deep = DEEP_BITS;
+                t.p.coast = ENTERED_COAST;
+            }
             if (id == Q_LISTENER || id == Q_KNOCK)
                 addPage(&t.p.leads, id);
             if (id == Q_AMBER)

@@ -78,6 +78,8 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (deepFoe(n) && !(amount = deepBlow(g, n, amount)))
         return;
+    if (lookFoe(n) && !(amount = lookBlow(g, n, amount)))
+        return;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -153,6 +155,10 @@ void strike(Game *g, int n, int id, int amount) {
         deepWon(g, n);
         return;
     }
+    if (lookFoe(n)) {
+        lookWon(g, n);
+        return;
+    }
     if (n >= ASH_WOLVES) {
         routWolf(g, n);
         return;
@@ -226,7 +232,7 @@ void hurt(Game *g, int n, bool wave) {
     const Species *s = species + encounters[n].kind;
     int loss = s->damage * (g->opt.mode + 1) / 2;
     if (g->shield && g->fight.parry) {
-        e->stun = 60;
+        e->stun = g->p.coast & HAND_MIRROR ? 84 : 60; // They like to see how that looked.
         e->wind = 0;
         e->state = RECOVER;
         if (n != CAPTAIN)

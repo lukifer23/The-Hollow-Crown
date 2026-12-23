@@ -455,7 +455,9 @@ The 0.82 x86_64 build uses 1,072 bytes for a Save and 24,976 for a Game. One rec
 
 The 0.83 x86_64 build uses 1,092 bytes for a Save and 26,744 for a Game. One record, three contacts and a piece of furniture raise the bound to 2,144 bytes and 256 pairs, with room for a further 244. A finished 0.82 traveler grows from 1,400 to 1,408 bytes with a first look at Hushwater.
 
-The current 39 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
+The 0.84 x86_64 build uses 1,104 bytes for a Save and 27,808 for a Game. A finished 0.83 traveler grows from 1,432 to 1,440 bytes with a first look at the beach.
+
+The current 41 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
 
@@ -645,7 +647,7 @@ Before Emberfall we counted every fixed limit against the chapters still to come
 * **Opponents.** `Foes` remembers who one attack has already met, in 64 bits. `foe()` now wraps the encounter number at `FOE_BITS`, so the table can grow. It holds 72. Two opponents in the same room may never share a bit, and `check41` compares every pair.
 * **Traits.** `Species.traits` says what a kind of opponent is: `TALL`, `ROOTED`, `LEADER`, `CHARGER`, `RAMMER` or `MASSIVE`. These replace a dozen scattered lists of names in the combat code. A new opponent needs one row in the table.
 * **Dangers.** One table in [crypt.c](../src/game/crypt.c) holds each signed area with its gold line and its refuge. The line and the refuge after a fall both read it.
-* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It held 38 of 40. Since 0.83 the sheet is eight by six, 1,344 by 1,152 pixels, and holds 41 of 48.
+* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It held 38 of 40. Since 0.83 the sheet is eight by six, 1,344 by 1,152 pixels, and holds 41 of 48. In 0.84 it holds 44.
 
 Every command trace that existed in 0.81 was compared on both builds. All but `odyssey`, which gains a chapter, are byte-identical.
 
@@ -669,7 +671,19 @@ Tag `0x1c0001` holds twenty-six bits. The low twelve are the story and seven doo
 
 Glow is `Fight.glow`, a count of ticks. It goes where the traveler goes and is never saved. A dimling, a snuffer or the Big Dim takes full harm only inside that light or beside a waking crystal. The two pretend Dims are ordinary encounters that nothing can hit. All of it uses the shared danger table.
 
-`ENCOUNTERS` is 83.
+`ENCOUNTERS` was 83 here.
+
+## The Glass Coast
+
+[coast.c](../src/game/coast.c) owns the chapter, the tide, the raft, the gull, the blowholes, the mirrors and the looking rooms. [coastplan.c](../src/game/coastplan.c) holds walls, water, blowholes and the path of the beam for walking, guidance, maps and pictures. Areas are 47 to 50. The beach is the first static room under an open sky.
+
+Tag `0x1d0001` holds twenty-eight bits. They are the story, five pieces, the tide, a note on the post, the far city, the raft captain, then the sign, the rooms, three kinds seen and beaten, two chests and the hand mirror. `validCoast` refuses any fact without the one before it. It also refuses a traveler standing in the sea, or in the caves with the tide in. The mirrors, the gull's patience and the turning of the tide are transient.
+
+**The sea.** `seaAt` answers for one tide, and `seaStops` for the saved one. The water front is drawn a little below the sand and slides between its two places for a second after the shell. Walking uses the new place at once. Both shells stand on ground that is dry in either.
+
+**Running foes.** Anything with the `CHARGER` trait needs its area's foes named where `encounters.c` steps a run. The Bottlers were missed at first and froze in mid slide. `check43` now starts a run for every charger in every signed place and requires it to finish.
+
+`ENCOUNTERS` is 90.
 
 ## The inn
 

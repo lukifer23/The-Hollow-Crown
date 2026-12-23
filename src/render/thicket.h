@@ -49,7 +49,7 @@ static inline void eyes(const Stand *q, float w, float y, float z, float r, Colo
     aglow(first);
 }
 static inline float windUp(const Enemy *e) {
-    return e->wind ? 1 - e->wind / (float)(e->windLength ? e->windLength : 48) : 0;
+    return e->wind ? fmaxf(0, 1 - e->wind / (float)(e->windLength ? e->windLength : 48)) : 0;
 }
 void hedgerow(const CryptWall *w, int seed, int seen, float gap);
 void woodTrunk(float x, float z, float r, float h, int i);

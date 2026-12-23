@@ -216,6 +216,15 @@
           "ask": "How do you feed forty-three on one pot?",
           "reply": "My mum's trick. Keep an onion frying. Soon as the smell gets out, in come the neighbors. Half of them will bring a loaf.",
           "again": "What do you mean, what if they all come empty-handed? That's what the onion's for."
+        },
+        {
+          "slot": 6,
+          "key": "MARN_SIXTH",
+          "when": "SAW_CHAIR",
+          "after": [],
+          "ask": "Do you keep an empty chair?",
+          "reply": "By the window, always. In case. I thought that was just me being soft. You're telling me it's the oldest rule there is?",
+          "again": "I've put a cushion on it."
         }
       ]
     },
@@ -2532,6 +2541,15 @@
           "ask": "Do you know Talla in Brindlewick?",
           "reply": "Know Talla? We were at the same anvil. Talla hits things like they owe rent. I hit things like I'm asking a favor. We both make the same spoon.",
           "again": "Tell Talla my spoon's better. Then stand well back."
+        },
+        {
+          "slot": 7,
+          "key": "ONDRA_CHAIR",
+          "when": "SAW_CHAIR",
+          "after": [],
+          "ask": "The sixth chair was a small one.",
+          "reply": "A small one. For whoever's next. And we go on making one extra stool, and none of us knew why. Give me a minute, would you?",
+          "again": "My mum knew. She must have. She always made it a bit shorter than the others."
         }
       ]
     },
@@ -2679,6 +2697,15 @@
           "ask": "What should letter forty-two say?",
           "reply": "I wrote 'Please.' Then I couldn't think how to go on. So I left room. I thought you might want to say the rest yourself.",
           "again": "No rush. It's waited this long. It can wait till you've had supper."
+        },
+        {
+          "slot": 6,
+          "key": "NOD_BOOM",
+          "when": "KNOWS_COAST",
+          "after": [],
+          "ask": "I met Uncle Boom.",
+          "reply": "How is he? Is he eating? Is he still SO loud? Oh, good. I'd hate it if he'd gone quiet. That's when you worry.",
+          "again": "I'm going to shout hello to him. Into the cushion. But he'll know."
         }
       ]
     },
@@ -2783,6 +2810,101 @@
           "ask": "What's through the new gap?",
           "reply": "The sea, a long way up. When I was small they said there was a house of glass out there, with a picture in it that nobody had painted over.",
           "again": "I'd go and look. But first I'm going to have a lie down."
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "speaker": "MARRAM",
+      "name": "Marram",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "MARRAM_GLASS",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why is all the glass smooth?",
+          "reply": "The sea can't bear a sharp edge. It goes round and round until it's kind. I know a few people it would be good for.",
+          "again": "I had a sharp edge myself. I've been here nineteen years."
+        },
+        {
+          "slot": 2,
+          "key": "MARRAM_WINDOW",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What was the window for?",
+          "reply": "For showing people. You can argue with a book. It's hard to argue with a wall that lights up. I expect that's why nobody mended it.",
+          "again": "I only found out it was a picture after I'd picked up half a face."
+        },
+        {
+          "slot": 3,
+          "key": "MARRAM_WONKY",
+          "when": "WINDOW_MENDED",
+          "after": [],
+          "ask": "Is the green one all right?",
+          "reply": "It's the best one. The others were made by people who were showing off. That one was made by two people laughing.",
+          "again": "If you look through the bubble, everybody has a very small head."
+        },
+        {
+          "slot": 4,
+          "key": "MARRAM_CHAIR",
+          "when": "SAW_CHAIR",
+          "after": [],
+          "ask": "Who took the sixth chair?",
+          "reply": "Somebody who thought he knew what we'd all need. Perhaps he meant to get up again. It's hard to get up, once everyone's standing round you.",
+          "again": "I'd have asked him to budge up. That's all."
+        },
+        {
+          "slot": 5,
+          "key": "MARRAM_CITY",
+          "when": "SAW_CITY",
+          "after": [],
+          "ask": "What's that dark place over there?",
+          "reply": "King's Rest. It was the brightest place there was. It's had the lid on for as long as I've been here. There's no boat goes. Not yet.",
+          "again": "At night it hums. Not like Hushwater hums. More like a kettle that nobody's coming to."
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "speaker": "BOOM",
+      "name": "Uncle Boom",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "BOOM_LOUD",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Have you always been loud?",
+          "reply": "ALWAYS! I was born and the lamps fell over! They were very nice about it! They knitted me a door!",
+          "again": "IT DIDN'T HELP! It was a LOVELY door!"
+        },
+        {
+          "slot": 2,
+          "key": "BOOM_HOME",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Do you miss Hushwater?",
+          "reply": "Every day! So I say good morning! And if the wind's right, somebody down there bangs ONE spoon! Just once! That's Tuck!",
+          "again": "I can hear that spoon from ANYWHERE!"
+        },
+        {
+          "slot": 3,
+          "key": "BOOM_SHELL",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Did you put the big shells up?",
+          "reply": "I did! I used to shout at the tide MYSELF! Then I got a sore throat! Shells don't get sore throats!",
+          "again": "I still do it on my birthday!"
+        },
+        {
+          "slot": 4,
+          "key": "BOOM_CITY",
+          "when": "SAW_CITY",
+          "after": [],
+          "ask": "Could your raft reach King's Rest?",
+          "reply": "That's a LONG way for three doors and a bathtub! But I've been thinking! I've been thinking VERY LOUDLY! Ask me when I've found another bathtub!",
+          "again": "I've got my eye on ONE!"
         }
       ]
     }

@@ -202,12 +202,14 @@ void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
     float t = g->tick * DT, gy = surface(a, p.x, p.z);
-    day = !outside(a) && a != TRAINING && a != BRIAR && a != THORNWILD
+    day = !outside(a) && !openAir(a)
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
     if (a == BRIAR || a == THORNWILD) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
         day = fmaxf(day, .5f);
+    if (a == GLASS_COAST) // The sea holds on to the light. The sun gets into the observatory at any hour.
+        day = fmaxf(day, .74f);
     yaw = p.yaw - .936f * g->view.orbit;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
@@ -485,7 +487,7 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
-            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= SMALL_DIM) || i == MARCH_DOOR || i == MARCH_OUT ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= LAST_MIRROR) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -705,6 +707,15 @@ void scene(Game *g) {
         workScene(g);
     } else if (a == UNLIT_ROOMS)
         unlitScene(g);
+    else if (a == GLASS_COAST) {
+        coastScene(g);
+        workScene(g);
+    } else if (a == TIDE_CAVES)
+        caveScene(g);
+    else if (a == OBSERVATORY)
+        starScene(g);
+    else if (a == LOOKING_ROOMS)
+        lookingScene(g);
     else if (a == BRIAR) {
         briarScene(g);
         workScene(g);

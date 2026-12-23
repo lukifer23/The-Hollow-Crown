@@ -142,7 +142,11 @@ enum {
     TURNED_OVER,
     SAW_DOORSTEPS,
     DIM_HOME,
-    KNOWS_DEEP
+    KNOWS_DEEP,
+    WINDOW_MENDED,
+    SAW_CHAIR,
+    SAW_CITY,
+    KNOWS_COAST
 };
 typedef struct {
     int key, evidence, required[2];
@@ -187,7 +191,8 @@ bool canDiscuss(const Save *p, int site) {
            (site != HETTIE || (p->inn & MET_HETTIE)) && (site != BRAM || mended(p, MEND_KITCHEN)) &&
            (site != FIG || mended(p, MEND_HEARTH)) && (site != ONDRA || (p->ember & MET_ONDRA)) &&
            (site != SHALE || (p->ember & MET_SHALE)) && (site != NUB || (p->ember & MET_NUB)) &&
-           (site != NOD || (p->deep & MET_NOD)) && (site != TUCK || (p->deep & MET_TUCK)) && (site != EIDER || (p->deep & MET_EIDER));
+           (site != NOD || (p->deep & MET_NOD)) && (site != TUCK || (p->deep & MET_TUCK)) && (site != EIDER || (p->deep & MET_EIDER)) &&
+           (site != MARRAM || (p->coast & MET_MARRAM)) && (site != BOOM || (p->coast & MET_BOOM));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -335,6 +340,14 @@ static bool available(const Save *p, const Topic *t) {
         return p->deep & BEAT_BIG_DIM;
     case KNOWS_DEEP:
         return p->deep & MET_NOD;
+    case WINDOW_MENDED:
+        return p->coast & WINDOW_WHOLE;
+    case SAW_CHAIR:
+        return p->coast & SAW_PICTURE;
+    case SAW_CITY:
+        return p->coast & SAW_KINGS_REST;
+    case KNOWS_COAST:
+        return p->coast & MET_BOOM;
     case SAW_PANES:
         return p->roadLife[PANE_FISH];
     case READ_HOLD_LOG:

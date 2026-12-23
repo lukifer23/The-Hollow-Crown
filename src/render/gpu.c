@@ -477,7 +477,7 @@ void cameraUniforms(GLuint id, int a) {
     Uniform4f(GetUniformLocation(id, "cam"), eye.x, eye.y, eye.z, day);
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sinf(pitch), cosf(pitch));
     float f = .32f + .68f * day;
-    bool room = !outside(a) && a != TRAINING && a != BRIAR && a != THORNWILD;
+    bool room = !outside(a) && !openAir(a);
     float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
     float storm = (room || lensShift != 0) ? 0 : weather.cloud;
     float cool = 1 - day;
@@ -561,6 +561,22 @@ void cameraUniforms(GLuint id, int a) {
     }
     if (a == UNLIT_ROOMS) {
         Uniform4f(GetUniformLocation(id, "fog"), .07f, .06f, .14f, 44);
+        return;
+    }
+    if (a == GLASS_COAST) {
+        Uniform4f(GetUniformLocation(id, "fog"), .72f * f, .87f * f, .92f * f, 118);
+        return;
+    }
+    if (a == TIDE_CAVES) {
+        Uniform4f(GetUniformLocation(id, "fog"), .16f, .29f, .35f, 58);
+        return;
+    }
+    if (a == OBSERVATORY) {
+        Uniform4f(GetUniformLocation(id, "fog"), .2f, .19f, .31f, 60);
+        return;
+    }
+    if (a == LOOKING_ROOMS) {
+        Uniform4f(GetUniformLocation(id, "fog"), .13f, .17f, .25f, 50);
         return;
     }
     if (a == OLD_WORKINGS) {
@@ -726,7 +742,7 @@ bool frame(Game *g) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
                shade(0xffffff, .32f + day * .68f), 255);
         flush(airtex, 0);
-    } else if (outside(a) || a == TRAINING || a == BRIAR || a == THORNWILD || g->page == MOVES) {
+    } else if (outside(a) || openAir(a) || g->page == MOVES) {
         float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
         sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
                a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);

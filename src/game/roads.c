@@ -110,6 +110,27 @@ const Task *roadTo(int from, int to) {
     static const Task lamps = {0, UNLIT_OUT, "Back to Hushwater"};
     if (from == UNLIT_ROOMS && to != UNLIT_ROOMS)
         return &lamps;
+    static const Task gap = {0, SEA_CRACK, "Through the new gap"};
+    static const Task shore = {0, COAST_OUT, "Back through the gap"};
+    static const Task mouth = {0, CAVE_MOUTH, "Into the tide caves"};
+    static const Task stars = {0, STAR_DOOR, "The old observatory"};
+    static const Task starsOut = {0, STAR_OUT, "Out to the island"};
+    static const Task flats = {0, CAVE_OUT, "Out to the flats"};
+    static const Task mirrors = {0, LOOK_GATE, "The red sign in the caves"};
+    static const Task caves = {0, LOOK_OUT, "Back to the caves"};
+    if (from == LOOKING_ROOMS && to != LOOKING_ROOMS)
+        return &caves;
+    if (from == TIDE_CAVES && to != TIDE_CAVES)
+        return to == LOOKING_ROOMS ? &mirrors : &flats;
+    if (from == OBSERVATORY && to != OBSERVATORY)
+        return &starsOut;
+    if (from == GLASS_COAST && to != GLASS_COAST) // The tide has its own say. See overWater.
+        return to == OBSERVATORY ? &stars : to == TIDE_CAVES || to == LOOKING_ROOMS ? &mouth : &shore;
+    if (to >= GLASS_COAST && to <= LOOKING_ROOMS && from != to) {
+        if (from == PILLOW)
+            return &gap;
+        to = PILLOW;
+    }
     if (from == PILLOW && to != PILLOW)
         return &back;
     if (from == UNDERDEEP && to != UNDERDEEP)

@@ -680,7 +680,7 @@ def print_at(i):
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(38+col)
+    original = print_at(41+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -1615,6 +1615,38 @@ least(deep,"smallSign",(185,220,250,280),lambda r,g,b:r>120 and r>g+55 and r>b+5
 least(deep,"smallDim",(300,150,640,330),lambda r,g,b:b>120 and b>g+40,700)
 least(deep,"letterRack",(230,150,470,300),lambda r,g,b:r>215 and g>200 and b>170,3000)
 print("PASS quiet pans, a blue lake, one gold eye and a shadow the size of a cushion")
+
+# A beach made of old window, the sea in both of its places, and one small chair.
+def coast_budget(frames):
+    rows = list(frames)
+    for area, enough in ((47,1800),(48,500),(49,450),(50,1200)):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > enough, (area,len(inside))
+        assert all(int(r['tris']) < 40000 for r in inside)
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
+coast = capture(("glassCoast","marram","patientGull","lowTide","doorRaft","kingsRest","observatory","turnedMirror","sixChairs","beachCoatBack",
+                 "lookSign","lookLine","bottlerSkid","mirrorProud","calmMirror"),
+                width=320, route="build/glasscoast.txt", index="build/glasscoast-points.txt", verify=True,
+                metrics=coast_budget)
+sea = lambda r,g,b:b>r+35 and g>r+20 and b>90
+least(coast,"doorRaft",(0,220,640,360),sea,30000) # In
+assert pixels_in(coast["lowTide"],(0,250,640,330),sea)<14000 # And out
+least(coast,"kingsRest",(200,60,440,130),lambda r,g,b:r<100 and b>r and g<r,3000) # Something round, over the towers
+least(coast,"patientGull",(100,230,260,330),lambda r,g,b:min(r,g,b)>175,700)
+beam = lambda r,g,b:r>210 and g>195 and b<190
+least(coast,"observatory",(0,200,640,300),beam,1200)
+least(coast,"turnedMirror",(0,200,640,300),beam,1200)
+paint = lambda r,g,b:abs(r-0x29)<20 and abs(g-0x4b)<22 and abs(b-0x78)<26
+least(coast,"sixChairs",(190,100,440,280),paint,8000)
+assert pixels_in(coast["observatory"],(500,120,640,280),paint)<200 # Not until the light's on it
+least(coast,"beachCoatBack",(60,60,260,340),lambda r,g,b:g>r+50 and b>r+40 and g>130,6000)
+least(coast,"lookSign",(80,200,220,300),lambda r,g,b:r>100 and r>g+45 and r>b+45,2500)
+least(coast,"lookLine",(0,320,640,360),lambda r,g,b:r>190 and g>150 and b<160,1500)
+least(coast,"bottlerSkid",(280,180,400,270),lambda r,g,b:g>r+25 and g>b+10,800)
+frame = lambda r,g,b:r>150 and g>r*.6 and b<r*.65
+least(coast,"mirrorProud",(200,40,440,300),frame,5000)
+least(coast,"calmMirror",(200,90,400,330),frame,2500)
+print("PASS two tides, one patient gull, six chairs and a mirror who's feeling better")
 
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,

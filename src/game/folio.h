@@ -54,6 +54,10 @@ enum {
     LEAF_SNUFFER,
     LEAF_BIG_DIM,
     LEAF_NEWT,
+    LEAF_BOTTLER,
+    LEAF_GLIMMER,
+    LEAF_LOOKING,
+    LEAF_GULL,
     PLATE_COUNT
 };
 enum {

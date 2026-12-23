@@ -117,6 +117,14 @@ int research(const Save *p, int i) {
         return known(p->deep & SAW_BIG_DIM, p->deep & BEAT_BIG_DIM);
     case LEAF_NEWT:
         return known(p->deep & LIT_LAKE, p->deep & SANG_LOW);
+    case LEAF_BOTTLER:
+        return known(p->coast & SAW_BOTTLER, p->coast & BEAT_BOTTLER);
+    case LEAF_GLIMMER:
+        return known(p->coast & SAW_GLIMMER, p->coast & BEAT_GLIMMER);
+    case LEAF_LOOKING:
+        return known(p->coast & SAW_LOOKING, p->coast & BEAT_LOOKING);
+    case LEAF_GULL:
+        return known(p->coast & ENTERED_COAST, p->coast & PIECE_WING);
     case LEAF_BRIAR_KING:
         return known(p->court & SAW_KING, p->court & SENT_WORD);
     case LEAF_REED:

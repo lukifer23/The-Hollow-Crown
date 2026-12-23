@@ -318,6 +318,14 @@ void room(int a) {
         pillowRoom();
     else if (a == UNLIT_ROOMS)
         unlitRooms();
+    else if (a == GLASS_COAST)
+        glassCoast();
+    else if (a == TIDE_CAVES)
+        tideCaves();
+    else if (a == OBSERVATORY)
+        starRoom();
+    else if (a == LOOKING_ROOMS)
+        lookingRooms();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

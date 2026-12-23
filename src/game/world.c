@@ -252,6 +252,25 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {UNLIT_ROOMS, UNLIT_LAMP, 5.8f, -19.4f, .4f, .4f, 2},
                                    {UNLIT_ROOMS, LANTERN_CHEST, -16.2f, -2, .5f, .5f, .8f},
                                    {UNLIT_ROOMS, BLANKET_CHEST, 16.2f, -1.6f, .5f, .6f, .9f},
+                                   {GLASS_COAST, MARRAM, -8.6f, -9.6f, .45f, 0, 1.6f},
+                                   {GLASS_COAST, BOOM, 10, -5.2f, .45f, 0, 1.6f},
+                                   {GLASS_COAST, KILN, -4.6f, -11.4f, 1, 0, 2.2f},
+                                   {GLASS_COAST, BEACH_SHELL, 1, 1, .6f, 0, 1.6f},
+                                   {GLASS_COAST, ROCK_POOL, 10.6f, 7.4f, 1.3f, 0, .5f},
+                                   {GLASS_COAST, GULL_NEST, 14.4f, -11.6f, .8f, 0, .8f},
+                                   {GLASS_COAST, SAFE_NET, 20.4f, -2.4f, .7f, 1.4f, 1.6f},
+                                   {GLASS_COAST, TIDE_MARKS, -14.6f, -6, .2f, .2f, 2.6f},
+                                   {GLASS_COAST, ISLE_SHELL, -2.9f, 15.7f, .5f, 0, 1.6f},
+                                   {GLASS_COAST, STAR_DOOR, 0, 20.4f, 2.6f, 1.7f, 5},
+                                   {GLASS_COAST, LONG_VIEW, 3.8f, 18.4f, .4f, 0, 1.8f},
+                                   {TIDE_CAVES, CAVE_LAMP, -6.4f, 12.6f, .8f, 0, .8f},
+                                   {TIDE_CAVES, LOOK_GATE, 10.9f, 9.6f, .5f, .8f, 2},
+                                   {OBSERVATORY, STAR_WINDOW, -4, 10.4f, 1.6f, .3f, 4},
+                                   {OBSERVATORY, OLD_PICTURE, 9.6f, 4.6f, .2f, 2.6f, 4},
+                                   {LOOKING_ROOMS, LOOK_LAMP, 5.8f, -17.4f, .4f, .4f, 2},
+                                   {LOOKING_ROOMS, SHELL_CHEST, -14.2f, -4, .5f, .5f, .8f},
+                                   {LOOKING_ROOMS, FRAME_CHEST, 14.2f, -4, .5f, .6f, .9f},
+                                   {LOOKING_ROOMS, LAST_MIRROR, 0, 17.6f, 1.2f, .4f, 3},
                                    {THORN_COURT, KEEP_ORDER, -6, -16.9f, 1, .4f, 2},
                                    {THORN_COURT, COURT_LAMP, 6, -16.6f, .35f, .35f, 1.9f},
                                    {THORNWILD, THISTLE, 6.6f, -23.6f, .42f, 0, 1.6f},
@@ -388,6 +407,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area >= EMBERFALL && area <= OLD_WORKINGS && emberSolid(area, x, z, r, height))
             return true;
         if (area >= UNDERDEEP && area <= UNLIT_ROOMS && deepSolid(area, x, z, r, height))
+            return true;
+        if (area >= GLASS_COAST && area <= LOOKING_ROOMS && coastSolid(area, x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

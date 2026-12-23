@@ -73,6 +73,15 @@ void unlitRooms(void);
 void unlitScene(const Game *g);
 void deepLid(const Game *g);
 void smallDim(V pos, float t);
+void glassCoast(void);
+void coastScene(const Game *g);
+void tideCaves(void);
+void caveScene(const Game *g);
+void starRoom(void);
+void starScene(const Game *g);
+void lookingRooms(void);
+void lookingScene(const Game *g);
+void tallMirror(const Enemy *e, V pos, float yaw, float t); // With nobody in it, once it has settled down
 void thornArch(float x, float y, float z, bool crown);
 void frostScene(const Game *g);
 enum { BRIAR_GATE_X = 2 };

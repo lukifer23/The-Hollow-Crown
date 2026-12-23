@@ -318,6 +318,18 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Two opponents in one area must not share a number modulo 64. `check42` compares every pair.
 * `underdeep` plays the whole chapter and the unlit rooms. `deep_opens` starts from a finished 0.82 save asleep in the mine.
 
+## Tides, mirrors and waiting
+
+* The sea is a wall that moves. `seaStops` keeps feet out of it, so no one swims, sinks or loses anything. Test both shores with the tide in and out before adding anything to the beach.
+* Every shore has its own shell. A traveler must be able to get home from wherever a save was made.
+* Guidance crosses water through `overWater`. It names the shell or the raft first when the goal is on the other side. Put anything that depends on the tide in `coastOpen` as well.
+* A blowhole is weather, not an attack. Drops come first, it moves people back a few steps and it never costs health.
+* Mirrors turn in the room, not on a separate page. The beam shows what the last click did, and the right notch chimes. They go back to where they were after a reload.
+* Waiting is a skill. The gull counts stillness on her own clock, says so at once and starts again without a word of blame.
+* Anything that only copies or poses has a moment when it stops to look. Show that moment with the body and with words, never with color alone.
+* Read every sign aloud before a release, and then once more as a grown-up would.
+* `glasscoast` plays the whole chapter and the looking rooms. `coast_opens` starts from a finished 0.83 save asleep beside the gap.
+
 ## Owning things
 
 * **Price from play.** Measure what each kind of road earns before choosing a number. A proud purchase should be about a dozen calm jobs away, and no fight may be needed for it. `check40` works the sum out from the jobs themselves and fails if it drifts.

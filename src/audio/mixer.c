@@ -200,6 +200,8 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_CHUFF, 70 + v, amp * .8f);
         else if (kind >= POTLING && kind <= BIG_COPPER) {
             fx(m, S_STEEL, kind == BIG_COPPER ? 46 : kind == SKILLET ? 58 + v : 70 + v, amp * .7f);
+        } else if (kind >= BOTTLER && kind <= LOOKING) {
+            fx(m, S_BELL, kind == LOOKING ? 52 : kind == BOTTLER ? 76 + v : 84 + v, amp * .7f);
         } else if (kind >= DIMLING && kind <= BIG_DIM) {
             fx(m, kind == SNUFFER ? S_CHUFF : S_DRUM, kind == BIG_DIM ? 36 : kind == DIMLING ? 64 + v : 70 + v, amp * .7f);
         } else if (kind >= CLINKER && kind <= COLOSSUS) {

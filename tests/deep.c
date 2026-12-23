@@ -666,12 +666,12 @@ static void ledgers(void) {
             if (deepJob(offeredJob(&p, slot)))
                 seen |= 1 << (offeredJob(&p, slot) - SOFT_FEET);
     assert(seen == 7);
-    for (int id = SOFT_FEET; id < JOB_END; id++) {
+    for (int id = SOFT_FEET; id < FLASK_SOUP; id++) {
         const Job *j = jobAt(id);
         for (int i = 0; j->kind != GATHER && i < j->count; i++)
             assert(!solid(j->where[i], j->stop[i].x, j->stop[i].z, .35f));
     }
-    puts("PASS eighty-three names in a sixty-four hole rack, and three very quiet slips");
+    puts("PASS ninety names in a sixty-four hole rack, and three very quiet slips");
 }
 void deepChecks(void) {
     puzzles();

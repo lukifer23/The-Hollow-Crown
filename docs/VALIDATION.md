@@ -2420,3 +2420,46 @@ No frame reached 50 ms anywhere. The longest save was 2.8 ms. Peak RSS was 46,10
 The display check passed for 45 slips, ten print questions, 59 plates, 41 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 187 fields in 0.82 and 0.83, from either bank. The 0.82 game and a verified snapshot are kept under `.pre-083`. All 40 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for finding the lid, humming with the breath, how dark the unlit rooms look in daylight, telling the real Big Dim apart and both new tunes by ear.
+
+## 0.84 · Whose Chair Is It?
+
+[Whose Chair Is It?](TRAVELERS_GUIDE.md#whose-chair-is-it) adds story 43, a beach with a tide that turns, two small places beyond it, a mirror puzzle in the room itself and an optional signed dungeon. `glasscoast` plays the whole chapter, settles everything in the looking rooms and ends back on the beach with 669 XP and 189 coins.
+
+* All 82 routes and 44 groups of unit checks passed on the plain build and under ASan and UBSan. So did the campaign, now 43 stories long. Save migration passed on Linux and on ARMv7 under QEMU. Under QEMU we also played `glasscoast`, `underdeep`, `emberfall` and `briar`, ran four groups of checks, and ran the sound check. The other routes were not repeated there for this release. The picture suite printed 93 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 84 replays cover 925,673 frames.
+* **All 81 routes that existed in 0.83 were recorded on both builds.** Eighty are byte-identical, and so is the opening `start` recording. `odyssey` goes on to the new chapter.
+* [A finished 0.83 traveler](../tests/fixtures/odyssey-083.hex), made by the released 0.83 code, was asleep beside the gap in the Pillow. They climbed out and kept every page, job and coin. The save grew from 1,432 to 1,440 bytes.
+* Travelers pushed at the edge of the sea from 96 starting points, on both shores and in both tides. Nobody got in and nobody was stranded. Every place on the beach can be reached with the tide in or out.
+* All 512 ways to point the mirrors were tried. One lights the window. Each mirror can be turned in any order.
+* 36,864 combinations of the new record were compared with an independent rule. 564 are fair and the rest are refused.
+* Tests, pictures and reading aloud found faults before release. The Bottlers froze in the middle of a slide, because their name was missing from one list. Three cliffs leaned over the beach. The telescope faced the wrong way. The mirrors began almost solved. The Tall Mirror's arm could dip through the floor. Two lines of text were reworded. All are fixed. A new check makes every charging foe finish a run.
+* Visibility matched full geometry in all 33 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`glasscoast`](../benchmarks/desktop/0.84-glasscoast-480.csv.gz) had a 0.256 ms median, with 0.237 ms on the beach, 0.186 ms in the caves, 0.184 ms in the observatory and 0.253 ms in the looking rooms. Two lines of text changed after these runs. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.83 median ms | 0.84 median ms | 0.83 p99 | 0.84 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.283 | 0.284 | 0.619 | 0.593 |
+| Village | 0.342 | 0.345 | 0.579 | 0.585 |
+
+* The package is 25348647 bytes, SHA-256 `85c524b307ec26bb2f9fba70e056f8edee4ca0d1a1a3c7cf576cc6739e29517a`, with 88 manifest entries. The ARM executable is `048550a3c9ba8b346d49ee2ef2e85f98436e07f03675cb18937dd967d6174741`.
+
+### Physical 0.84
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and charging, 440 MiB available and 44.1 GiB free before installation. Both runs used the verified package in its staging folder and a disposable profile. The same files were then moved into place and their checksums verified. The recording was not repeated after installation.
+
+A 1,610-frame recording starts on the beach. It takes the raft, looks through the telescope, mends the window, turns all three mirrors, sees the picture, changes the tide three times, walks the caves and goes past the red sign to settle a Bottler and the Tall Mirror. It ended with the expected 2,520 XP and 110 coins. The gull, the net and the rock pool were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| The beach and the island | 546 | 18.14 | 18.34 | 19.11 | 19.82 | 55.12 |
+| The tide caves | 201 | 18.14 | 18.29 | 19.03 | 19.29 | 55.13 |
+| The observatory | 441 | 18.14 | 18.29 | 19.04 | 24.58 | 55.10 |
+| The looking rooms | 339 | 18.14 | 18.31 | 19.05 | 19.12 | 55.13 |
+| Menus | 63 | 18.13 | 18.24 | 19.12 | 19.12 | 55.14 |
+| Transitions | 19 | 18.15 | 51.88 | 51.88 | 51.88 | 46.13 |
+
+No frame in play reached 50 ms. One did behind the fade between two places, at 51.9 ms. The longest save was 2.5 ms. Peak RSS was 46,264 KiB.
+
+The display check passed for 48 slips, ten print questions, 63 plates, 44 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 188 fields in 0.83 and 0.84, from either bank. The 0.83 game and a verified snapshot are kept under `.pre-084`. All 41 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for finding the shell, sitting still for the gull, following the beam, spotting when a Bottler takes a bow and both new tunes by ear.

@@ -32,7 +32,8 @@ const char *questTitle(int i) {
         [Q_LIGHT] = "Leave a Light On",      [Q_WATERBELL] = "The Bell in the Water",
         [Q_TRACKS] = "Nobody Trod on Anybody", [Q_KEEPER] = "The Keeper Under the Water",
         [Q_EMBER] = "A Splinter in the Mountain",
-        [Q_DEEP] = "Somebody Singing Low"};
+        [Q_DEEP] = "Somebody Singing Low",
+        [Q_COAST] = "Whose Chair Is It?"};
     return titles[i];
 }
 
@@ -130,13 +131,13 @@ int nextQuest(const Save *p, int current) {
     }
     return -1;
 }
-const Task *goal(const Game *g) {
+static const Task *errand(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
-                             g->p.area == UNDERDEEP || g->p.area == PILLOW ||
+                             g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     if (guidedTravel(g) && outside(g->p.area))
@@ -169,6 +170,9 @@ const Task *goal(const Game *g) {
     if (g->pin && outside(g->p.area))
         return &pinned;
     return questStep(g, g->p.tracked);
+}
+const Task *goal(const Game *g) {
+    return overWater(&g->p, errand(g));
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
@@ -209,6 +213,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == THORNWILD)
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
+    if (coastTask(p, quest))
+        return coastHint(g, quest);
     if (deepTask(p, quest))
         return deepHint(g, quest);
     if (emberTask(p, quest))

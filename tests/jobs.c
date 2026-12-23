@@ -73,7 +73,7 @@ static void tables(void) {
                 Point at = j->stop[k];
                 int area = j->where[k];
                 assert(j->step[k].goal && j->done[k] && !solid(area, at.x, at.z, .5f));
-                assert(innJob(id) ? area == ROADHOUSE || area == BELLWATER || !k : deepJob(id) ? area == UNDERDEEP || area == PILLOW || k || area == FIELD : emberJob(id) ? area == EMBERFALL || area == LISTENING_MINE || k : roadJob(id) ? area != FIELD : area == FIELD);
+                assert(innJob(id) ? area == ROADHOUSE || area == BELLWATER || !k : coastJob(id) ? area == GLASS_COAST || area == UNDERDEEP || area == FIELD : deepJob(id) ? area == UNDERDEEP || area == PILLOW || k || area == FIELD : emberJob(id) ? area == EMBERFALL || area == LISTENING_MINE || k : roadJob(id) ? area != FIELD : area == FIELD);
                 // A stop never sits on a story's evidence.
                 for (int s = 0; s < SITES; s++)
                     if (area == FIELD && sites[s].area == FIELD && memoryIndex(s) < 0 && s != CART_LOW)

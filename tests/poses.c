@@ -677,6 +677,7 @@ static void furnished(void) {
     g.p.z = 30;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
+    g.p.coast = COAST_BITS;
     eye = (V){0, 1, -30}; // Outside, looking north, with every place in view
     int seen = 0, bare = furnish(&g, 0, 0);
     for (int id = 1; id < FURNITURE_IDS; id++)

@@ -68,6 +68,10 @@ enum {
     SOFT_FEET,
     QUIET_PIE,
     THREE_NAPS,
+    // And off the beach, with sand in the envelope.
+    FLASK_SOUP,
+    LOUD_LETTER,
+    THREE_VIEWS,
     JOB_END
 };
 typedef struct {
@@ -92,6 +96,7 @@ bool roadJob(int id);
 bool innJob(int id);
 bool emberJob(int id);
 bool deepJob(int id);
+bool coastJob(int id);
 bool jobOpen(const Save *p, int id);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);

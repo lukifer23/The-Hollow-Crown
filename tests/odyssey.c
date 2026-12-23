@@ -739,15 +739,30 @@ void odysseyWalk(void) {
     assert(g.page == PLAY);
     deepWalk();
     reached(Q_DEEP);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_COAST)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_COAST && samePages(g.index.missing, onePage(Q_COAST)));
+    press(B);
+    press(X);
+    // The last page has sand on it.
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    press(B);
+    assert(g.page == PLAY);
+    travelTo(PILLOW_DOOR);
+    use(PILLOW_DOOR);
+    coastWalk();
+    reached(Q_COAST);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
            !anyPages(g.index.missing));
-    mark("allFortyTwo");
+    mark("allFortyThree");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    travelTo(NOD); // Round the lake, not through it
     travelTo(EMBER_OUT);
     use(EMBER_OUT);
     resumeTrip();
@@ -769,9 +784,9 @@ void odysseyWalk(void) {
     press(B);
     if (g.page == TALK)
         press(B);
-    findCottage("homeFromHushwater");
+    findCottage("homeFromTheCoast");
     resumeTrip();
-    assert(g.p.xp == xp + 200 && g.p.gold == 44 && g.p.outfit == NIGHTCOAT && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
+    assert(g.p.xp == xp + 300 && g.p.gold == 44 && g.p.outfit == BEACH_COAT && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
            (g.p.ember & TOLD_ONDRA) && !(g.p.ember & READ_WORKINGS) && valid(&g.p));
 }
 

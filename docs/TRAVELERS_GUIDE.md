@@ -651,6 +651,102 @@ Say goodnight to it afterwards and it gives you **a spare light**. Your Glow las
 
 </details>
 
+## Whose Chair Is It?
+
+**The Glass Coast is on the other side of the gap the sleeper left.** It's a beach where all the sand is mixed with bits of a very old window. They're smooth now, so mind your toes but don't worry about them. **There is nothing to fight in this story.**
+
+Start in the Pillow, past Eider, when [the sleeper](#somebody-singing-low) has turned over. There's a rope in the gap.
+
+| Daylight! | Marram has been at it nineteen years |
+|---|---|
+| ![A wide sandy beach with a kiln, a small island and mountains](shots/glasscoast/glassCoast.jpg) | ![A glass worker with orange hair outside a hut hung with glass](shots/glasscoast/marram.jpg) |
+
+**Marram** is mending a round window. It needs five colors. **Uncle Boom** is from Hushwater, and he is why he had to move out. He looks after the raft.
+
+### The big shell
+
+There's a shell as big as a wheelbarrow in the middle of the beach. **Blow it and the sea turns round.** Blow it again and it comes back. There's another one on the island, so you can never be stuck, and nobody can fall in.
+
+| Tide in | Tide out |
+|---|---|
+| ![A raft made of doors floating beside the beach](shots/glasscoast/doorRaft.jpg) | ![Wet sand and rock pools where the sea was](shots/glasscoast/lowTide.jpg) |
+
+* **Tide in.** The raft floats, and things wash up in the net.
+* **Tide out.** You can walk to the rock pool and into the caves.
+
+### The gull
+
+She's sitting on something. She won't be hurried. Walk up to her, stop, and **don't do anything at all**. That's the whole trick.
+
+![A gull on her nest beside a traveler standing still](shots/glasscoast/patientGull.jpg)
+
+### Blowholes
+
+In the tide caves the sea breathes out through holes in the floor. A few drops come first, then *whoosh*. If you're standing on one you get put back a few steps, a bit damp. It never hurts.
+
+<details>
+<summary>Where the five colors are</summary>
+
+* **Red** is in the net at the right-hand end, when the tide is in.
+* **White** is under the gull.
+* **Blue** is in the rock pool, when the tide is out. Shake hands with the crab.
+* **Yellow** is at the back of the tide caves, on the left.
+* **Green** went to crumbs. Take the other four to Marram and make a new one together.
+
+</details>
+
+<details>
+<summary>The observatory, and what's in the picture</summary>
+
+Bring the tide in and take the raft. There's a telescope outside. Look through it.
+
+![A far city on a hill under a round dark shadow](shots/glasscoast/kingsRest.jpg)
+
+Inside, put the five colors in the round window. Then **turn the three mirrors** until the sun gets there. Each press of **A** turns a mirror one click, and it chimes when it's right. Start with the one the sun hits first and follow the light.
+
+| Follow the light | Five neighbors and a small chair |
+|---|---|
+| ![A beam of sunlight bouncing off a round mirror](shots/glasscoast/observatory.jpg) | ![A picture of five big chairs and one small empty one](shots/glasscoast/sixChairs.jpg) |
+
+Five neighbors, and five chairs with their own colors. The sixth is little, and nobody is in it. It isn't a throne. They left it empty on purpose, for whoever lives here next year.
+
+Go back and tell Marram. You get 100 XP, **Marram's good coat** for the Outfits page and **the wonky green pane** for the cottage.
+
+![A traveler in a sea-green coat with five glass buttons on the Outfits page](shots/glasscoast/beachCoatFront.png)
+
+The jobs board has slips from the beach after that. They're all peaceful.
+
+</details>
+
+### The looking rooms
+
+There's a red sign at the back of the tide caves. **You never need to go in.** The first press of **A** reads it, and only the second goes through. The palace kept its mirrors down there. They've had nobody to look at for a long time.
+
+| The sign | The gold line |
+|---|---|
+| ![A red sign beside a dark doorway with starfish](shots/glasscoast/lookSign.jpg) | ![A gold line across the floor of a hall of mirrors](shots/glasscoast/lookLine.jpg) |
+
+The lamp by the door is safe, and nothing in there crosses the gold line. If you fall you wake up by the lamp with everything you had.
+
+<details>
+<summary>What's in there</summary>
+
+**Nobody in there can walk past a mirror.** Wait until they've had their turn. When they stop to admire themselves, that's your moment.
+
+* **Bottlers** are crabs in bottles. They slide at you, then pop out to take a bow. Hit the bottle and it only goes *clink*.
+* **Glimmers** are reflections with nobody in front of them. You can hit those whenever you like. They're quick.
+* **The Tall Mirror** swings, throws bright patches on the floor and makes a ring. **Stand in a gap** and jump the ring. Then it has to stop and look at itself.
+
+It wasn't being mean. Nobody had ever told it that it looked nice.
+
+| Clink! | It does look nice |
+|---|---|
+| ![A crab in a green bottle sliding down a red carpet](shots/glasscoast/bottlerSkid.jpg) | ![A tall gold mirror with a smiling face](shots/glasscoast/calmMirror.jpg) |
+
+Say hello to it afterwards and it gives you **a hand mirror**. After that, a shield raised just in time stuns for longer, wherever you are. There are two chests as well.
+
+</details>
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.

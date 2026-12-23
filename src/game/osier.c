@@ -91,6 +91,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_EMBER);
     if (p->deep)
         addPage(&pages, Q_DEEP);
+    if (p->coast)
+        addPage(&pages, Q_COAST);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -106,6 +108,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_EMBER));
     if (!(p->ember & PULLED_SPLINTER))
         posted = withoutPages(posted, onePage(Q_DEEP));
+    if (!(p->deep & SANG_LOW))
+        posted = withoutPages(posted, onePage(Q_COAST));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -136,6 +140,8 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_EMBER);
     if (!(p->ember & PULLED_SPLINTER))
         addPage(&blocked, Q_DEEP);
+    if (!(p->deep & SANG_LOW))
+        addPage(&blocked, Q_COAST);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -226,6 +232,9 @@ const char *loosePage(const Save *p) {
             if (completed(p, Q_EMBER) && !p->deep && !hasLead(p, Q_DEEP))
                 return "A tiny note in blue wool. 'You fixed the sore bit! Thank you! (That was me shouting.) There's a round lid by "
                        "the lift in the mine. Knock softly.   - Nod'";
+            if (completed(p, Q_DEEP) && !p->coast && !hasLead(p, Q_COAST))
+                return "A page with sand in the fold. 'Somebody's opened a door in my cliff! Was it you? Come and see the beach. Mind the "
+                       "gull.   - Marram'";
             return NULL;
         }
         if (schoolKnown(p))

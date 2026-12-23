@@ -594,8 +594,50 @@ def night(m, near):
               (.856, .242, .194), (.874, .254, .204), (.894, .248, .198))
 
 
+def shore(m, near):
+    # Sea-green wool, short in front and long behind, with five glass buttons.
+    # One is wonky. The hem has been in the water more often than out of it.
+    cloak(m, .44, .32, lambda u: .05 * cos(u * pi * 4), "WOOL")
+    for i in range(3):  # Waves stitched across the back, a loose stitch or two
+        y = 1.02 - .15 * i
+        for j in range(4):
+            x = -.21 + .14 * j
+            m.poly("CAPE", "GILT", (x - .07, y, -.345 - .036 * i), (x, y + .045, -.35 - .036 * i), (x + .07, y, -.345 - .036 * i), (x, y + .02, -.352 - .036 * i), light=13)
+    # A big shell between the shoulders.
+    for i in range(5):
+        a, b = pi * i / 5, pi * (i + 1) / 5
+        m.poly("CAPE", "IVORY" if i % 2 else "LINING", (0, 1.13, -.33), (.105 * cos(a), 1.13 + .105 * sin(a), -.318), (.105 * cos(b), 1.13 + .105 * sin(b), -.318), light=12)
+    m.poly("RIBS", "FABRIC", (-.2, 1.27, .232), (.21, 1.29, .224), (.23, .9, .262), (-.22, .9, .262), light=11)
+    m.poly("WAIST", "FABRIC", (-.22, .9, .264), (.23, .9, .264), (.245, .62, .3), (-.245, .62, .3), light=10)
+    m.poly("WAIST", "WOOL", (-.245, .655, .302), (.245, .655, .302), (.248, .61, .306), (-.248, .61, .306), light=13)
+    for i in range(5):  # Blue, white, green, yellow, red. Near enough.
+        y = 1.2 - .115 * i
+        x = .05 + (.02 if i == 2 else 0)
+        diamond(m, "RIBS" if i < 3 else "WAIST", (x, y, .262 + .012 * i), .026 + (.008 if i == 2 else 0), .028, ("GILT", "IVORY", "GILT", "IVORY", "LINING")[i], light=14)
+    for s in (-1, 1):
+        k = "R" if s > 0 else "L"
+        # Lapels, and a pocket with something in it.
+        m.poly("RIBS", "LINING", (s * .04, 1.36, .236), (s * .22, 1.34, .15), (s * .19, 1.16, .272), (s * .05, 1.04, .286), light=12)
+        m.poly("WAIST", "WOOL", (s * .09, .82, .288), (s * .21, .82, .268), (s * .215, .72, .28), (s * .092, .72, .3), light=12)
+        m.profile("ARM_" + k, ["FABRIC", "FABRIC", "FABRIC"], 8 if near else 5,
+                  (1.05, .13, .128, s * .285), (1.1, .146, .141, s * .286),
+                  (1.222, .152, .146, s * .286), (1.302, .084, .097, s * .268), caps="t")
+        m.profile("ELBOW_" + k, ["LINING", "WOOL", "FABRIC"], 7 if near else 4,
+                  (.72, .118, .118, s * .285, .066), (.775, .124, .123, s * .285, .061),
+                  (.79, .108, .109, s * .285, .058), (.93, .1, .102, s * .285, .021))
+        # Rolled trousers, for paddling.
+        m.profile("SHIN_" + k, ["IVORY", "IVORY"], 7 if near else 4,
+                  (.33, .128, .134, s * .12), (.38, .138, .144, s * .12), (.42, .126, .132, s * .12))
+        if near:
+            diamond(m, "WAIST", (s * .15, .835, .29), .022, .03, "GILT" if s > 0 else "IVORY", light=14)
+    m.profile("RIBS", ["WOOL", "WOOL"], 10 if near else 7,
+              (1.27, .286, .226), (1.33, .282, .23), (1.39, .214, .186), caps="t")
+    m.profile("WAIST", ["LEATHER", "LEATHER"], 9 if near else 6,
+              (.862, .24, .192), (.878, .248, .2), (.892, .244, .196))
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron,night):
+    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron,night,shore):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

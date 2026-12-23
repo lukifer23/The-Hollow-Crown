@@ -19,6 +19,8 @@ static const Notice notices[] = {
                  "On the White Spine, take the path east of the lake."},
     [Q_DEEP] = {"(very small writing) Visitors welcome. Slippers provided. Please knock with one finger. We can hear you from here.   - Nod",
                 "In the Listening Mine, knock on the round lid by the lift."},
+    [Q_COAST] = {"FOUND, one beach. Bits of a very old window all over it. Help wanted picking up. Bring pockets.   - Marram",
+                 "From the Pillow, go through the gap the sleeper left."},
     [Q_LIGHT] = {"Help wanted at the old road fort. Must not mind wolves. Must not step on "
                  "them either. Soup provided.   - Dot",
                  "In Bellbough, take the path east from the Common Tree."},
@@ -97,6 +99,8 @@ int leadFirst(const Save *p, int id) {
         return Q_KNOCK;
     if (id == Q_DEEP && !(p->ember & PULLED_SPLINTER))
         return leadFirst(p, Q_EMBER);
+    if (id == Q_COAST && !(p->deep & SANG_LOW))
+        return leadFirst(p, Q_DEEP);
     if (id == Q_EMBER && !(p->choir & HEARD_BREATHER))
         return leadFirst(p, Q_KEEPER);
     if (id == Q_KEEPER && !(p->march & CARRIED_WORD))

@@ -39,7 +39,7 @@ static const struct {
     float line, refuge;
 } dangers[] = {{CRYPT, CRYPT_LINE, -18.4f},     {BRIAR, BRIAR_LINE, -18.4f},     {THORNWILD, WILD_LINE, -23.4f},
                {THORN_COURT, COURT_LINE, -14}, {INN_CELLAR, CELLAR_LINE, -9.2f}, {OLD_WORKINGS, WORK_LINE, -18.4f},
-               {UNLIT_ROOMS, UNLIT_LINE, -18.4f}};
+               {UNLIT_ROOMS, UNLIT_LINE, -18.4f}, {LOOKING_ROOMS, LOOK_LINE, -16.6f}};
 bool lineAt(int area, float *z) {
     for (int i = 0; i < COUNT(dangers); i++)
         if (dangers[i].area == area) {
@@ -55,7 +55,7 @@ float refugeAt(int area) {
     return 0;
 }
 bool lairFoe(int n) {
-    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n) || deepFoe(n);
+    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n) || deepFoe(n) || lookFoe(n);
 }
 bool signedDanger(int area) {
     float z;

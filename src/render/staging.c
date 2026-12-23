@@ -60,6 +60,12 @@ bool portraitCamera(const Game *g) {
         rimeView(g);
         return true;
     }
+    if (g->page == TALK && g->dialog == LONG_VIEW) { // Through it, not at it
+        eye = (V){10.6f, 3.4f, 37};
+        yaw = .362f;
+        pitch = .1f;
+        return true;
+    }
     if (g->page == TALK && g->dialog == THISTLE) { // Over your shoulder, whichever side you came from
         const Site *s = sites + THISTLE;
         float to = atan2f(s->x - g->p.x, s->z - g->p.z);
@@ -73,10 +79,10 @@ bool portraitCamera(const Game *g) {
             return true;
         }
     }
-    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER ||
+    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || g->dialog == BOOM ||
                             (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
         const Site *s = sites + g->dialog;
-        V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : s->z};
+        V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : g->dialog == MARRAM ? -9.6f : g->dialog == BOOM ? -5.2f : s->z};
         float to = atan2f(at.x - g->p.x, at.z - g->p.z);
         for (int k = 1; k >= -1; k -= 2) {
             float a = to + .5f * k, x = at.x - 2.3f * sinf(a), z = at.z - 2.3f * cosf(a);

@@ -111,7 +111,7 @@ bool validMarch(const Save *p) {
                         (floor > 1 && !(k & ROW_SET)));
 }
 bool boatsStop(const Save *p, float x, float z, float r) {
-    if (sideDoor(p, x, z, r))
+    if (sideDoor(p, x, z, r) || seaStops(p, x, z, r))
         return true;
     if (p->area == LISTENING_MINE)
         return mineGap(z, r) && (fabsf(x) > 1.7f || !(p->ember & SET_CARTS));

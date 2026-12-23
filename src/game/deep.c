@@ -495,8 +495,10 @@ const char *deepVisit(Game *g, int site) {
         g->sound = UI;
         return NULL;
     case SEA_CRACK:
-        return remember(g, SAW_SEA,
-                        "When it rolled, it left a gap. Far up there's daylight, and a gull. It smells of salt. A long way off, something glitters like broken glass.");
+        if (!(k & SAW_SEA))
+            return remember(g, SAW_SEA,
+                            "When it rolled, it left a gap. Far up there's daylight, and a gull. It smells of salt. A long way off, something glitters like broken glass.");
+        return coastVisit(g, SEA_CRACK);
     case UNLIT_GATE:
         if (!(k & READ_UNLIT)) {
             p->deep |= READ_UNLIT;

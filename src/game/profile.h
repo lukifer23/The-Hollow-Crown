@@ -5,7 +5,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 39, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3, ROAD_PAGES = 7 };
+enum { CONTACTS = 41, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3, ROAD_PAGES = 7 };
 // IDs also index the packed save records. Append new values. Never base
 // recovery on map position, site ordinals, or the current inventory.
 enum {
@@ -218,6 +218,7 @@ typedef struct {
     int innTill, innLarder; // Coins and suppers, both in DAY_TICKS
     unsigned ember; // Emberfall and the thing under the mountain. See ember.h.
     unsigned deep;  // Hushwater, and the low song. See deep.h.
+    unsigned coast; // The Glass Coast, and whose chair it was. See coast.h.
     unsigned choir; // The Keeper Under the Water. See choir.h.
     uint16_t roadLife[ROAD_PAGES]; // First sightings along the wardens' road.
     int hushfins, eels, soup, storedHush, storedEels, storedSoup;

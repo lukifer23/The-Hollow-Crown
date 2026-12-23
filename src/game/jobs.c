@@ -307,7 +307,25 @@ static const Job jobs[JOB_END] = {
                     {{-6.8f, -3.2f}, {6.8f, 9.6f}, {5.4f, 7}},
                     {GO("Look in on the lake"), GO("Look in on the street"), GO("Look in on the sleeper")},
                     {"One newt, upside down. Asleep.", "Somebody's snoring in B flat.", "In. Out. Very asleep."},
-                    {UNDERDEEP, UNDERDEEP, PILLOW}}};
+                    {UNDERDEEP, UNDERDEEP, PILLOW}},
+    [FLASK_SOUP] = {GATHER, 11, "Something green for soup", "Marram",
+                    "I've had nineteen years of plain soup. Four starblooms would make it taste of somewhere else. Leave them at the bell.",
+                    "It tasted of a field! I've never been so far without getting up.", STARBLOOM, 4,
+                    .step = {GO("Find 4 starblooms")}},
+    [LOUD_LETTER] = {DELIVER, 14, "A LETTER! FOR NOD!", "Uncle Boom",
+                     "IT'S A NICE ONE! Pick it up from my raft! Take it to Hushwater! Read it to Nod QUIETLY! I can't do that bit!",
+                     "Nod held it to one ear first, just in case. Then Nod laughed without making any noise at all.", 0, 2,
+                     {{11.4f, -1.6f}, {-1.6f, -11.2f}},
+                     {GO("Pick up the letter by the raft"), GO("Take the letter to Nod")},
+                     {"Letter packed   /   It's humming", "'Good morning.' Very softly."},
+                     {GLASS_COAST, UNDERDEEP}},
+    [THREE_VIEWS] = {LOOKOUT, 12, "Three good views", "Marram",
+                     "I want a new picture for the hut. Stand by the post, then on the dune, then by the big shell. Tell me which is best.",
+                     "All three? You can't pick all three. Fine. I'll need a bigger hut.", 0, 3,
+                     {{-11.4f, -5.4f}, {10.8f, -13}, {-1.4f, -1.6f}},
+                     {GO("Look out from the tide post"), GO("Look out from the dune"), GO("Look out by the big shell")},
+                     {"Cliffs, and one cloud", "Everything, and a gull looking back", "Just sea. Lots of it."},
+                     {GLASS_COAST, GLASS_COAST, GLASS_COAST}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -330,7 +348,7 @@ _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_PO
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
                    HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
                    PIES_TONIGHT == HICCUP_HONEY + ESCORT && TWO_LENSES == PIES_TONIGHT + ESCORT &&
-                   SOFT_FEET == TWO_LENSES + ESCORT && JOB_END == SOFT_FEET + ESCORT,
+                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && JOB_END == FLASK_SOUP + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -379,13 +397,18 @@ bool emberJob(int id) {
     return id >= TWO_LENSES && id < SOFT_FEET;
 }
 bool deepJob(int id) {
-    return id >= SOFT_FEET && id < JOB_END;
+    return id >= SOFT_FEET && id < FLASK_SOUP;
+}
+bool coastJob(int id) {
+    return id >= FLASK_SOUP && id < JOB_END;
 }
 bool jobOpen(const Save *p, int id) {
     if (innJob(id))
         return p->inn & (id == PIES_TONIGHT ? HIRED_BRAM : id == FIDDLE_STRING ? HIRED_FIG : INN_OPENED);
     if (emberJob(id))
         return p->ember & (id == WARM_HINGE ? LIT_FORGE : MET_SHALE);
+    if (coastJob(id))
+        return p->coast & TOLD_MARRAM;
     if (deepJob(id))
         return p->deep & TOLD_NOD;
     if (!roadJob(id))
@@ -427,6 +450,8 @@ int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
 }
 static int offerAfter(const Save *p, int slot, int turns) {
+    if (!eastward(p) && slot < ESCORT && jobOpen(p, FLASK_SOUP + slot) && (p->sunrises + turns) % 8 == 6)
+        return FLASK_SOUP + slot;
     if (!eastward(p) && slot < ESCORT && jobOpen(p, PIES_TONIGHT + slot) && (p->sunrises + turns) % 4 == 2)
         return PIES_TONIGHT + slot;
     if (!eastward(p) && slot < ESCORT && jobOpen(p, SOFT_FEET + slot) && (p->sunrises + turns) % 8 == 4)

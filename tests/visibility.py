@@ -62,3 +62,5 @@ compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelB
                       "colossus bigSitDown").split())
 compare("underdeep", ("knittedLid hushwater darkLake firstGlow blueLake thePillow newGap unlitLine dimlingHop wakerAwake snufferPuff "
                       "bigDim smallDim").split())
+compare("glasscoast", ("glassCoast patientGull tideTurning lowTide caveMouth tideCaves doorRaft starDoor observatory turnedMirror sixChairs "
+                       "lookLine bottlerSkid glimmer tallMirror calmMirror").split())

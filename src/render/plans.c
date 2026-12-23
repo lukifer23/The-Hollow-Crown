@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS ? 7.9f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -478,6 +478,81 @@ void underMap(Game *g) {
         if (p->deep & SANG_LOW)
             source(SEA_CRACK, I_COMPASS, p->deep & SAW_SEA ? TEAL : GOLD);
         line = p->deep & SANG_LOW ? "It's facing the other way now. The new gap is on the right." : "Shh. That's not a wall.";
+        break;
+    case GLASS_COAST: {
+        bool out = p->coast & SEA_OUT;
+        float edge = out ? CHANNEL_Z : SHORE_Z;
+        rect(mx(-22), my(24), mx(22) - mx(-22), my(edge) - my(24), 0x2f7f9a, 255);
+        if (out)
+            rect(mx(-22), my(CHANNEL_Z), mx(22) - mx(-22), my(SHORE_Z) - my(CHANNEL_Z), 0xb8a886, 255);
+        for (int i = -5; i <= 5; i++) {
+            float half = ISLE_R * sqrtf(1 - i * i / 30.25f), z = ISLE_Z + ISLE_R * i / 5.5f;
+            rect(mx(-half), my(z) - 4, mx(half) - mx(-half), 9, 0xd8c79a, 255);
+        }
+        for (int i = 0; i < coastWallCount; i++) {
+            const CryptWall *w = coastWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), i ? 0x8a8098 : 0xa56f5c, 255);
+        }
+        source(MARRAM, I_PEOPLE, p->coast & TOLD_MARRAM ? TEAL : GOLD);
+        source(BOOM, I_PEOPLE, p->coast & MET_BOOM ? TEAL : GOLD);
+        source(BEACH_SHELL, I_BELL, CREAM);
+        source(GULL_NEST, I_LEAF, p->coast & PIECE_WING ? TEAL : GOLD);
+        source(ROCK_POOL, I_SPARK, p->coast & PIECE_RIVER ? TEAL : out ? GOLD : MUTED);
+        source(SAFE_NET, I_SPARK, p->coast & PIECE_HAMMER ? TEAL : out ? MUTED : GOLD);
+        source(CAVE_MOUTH, I_COMPASS, out ? GOLD : MUTED);
+        source(RAFT_OUT, I_COMPASS, out ? MUTED : GOLD);
+        source(STAR_DOOR, I_CROWN, p->coast & SAW_PICTURE ? TEAL : GOLD);
+        line = out ? "The tide is out. You can walk to the caves. The raft is sitting on the sand."
+                   : "The tide is in. The raft floats, and the net is wet. Blow the big shell to turn it round.";
+        break;
+    }
+    case TIDE_CAVES:
+        for (int i = 0; i < caveWallCount; i++) {
+            const CryptWall *w = caveWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x4f7f8a, 255);
+        }
+        for (int i = 0; i < SPOUTS; i++)
+            icon(mx(spouts[i].x) - 8, my(spouts[i].z) - 8, 16, I_SPARK, 0xbfeaf2);
+        source(CAVE_LAMP, I_LAMP, p->coast & PIECE_LAMP ? TEAL : GOLD);
+        source(LOOK_GATE, I_SHIELD, p->coast & BEAT_LOOKING ? TEAL : RUST);
+        line = "The stars are blowholes. Wait for the whoosh, then walk past. The red sign is dangerous, and nobody has to go.";
+        break;
+    case OBSERVATORY: {
+        for (int i = 0; i < starWallCount; i++) {
+            const CryptWall *w = starWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x6f6a98, 255);
+        }
+        Point way[SUN_MIRRORS + 3];
+        int n = p->coast & WINDOW_WHOLE && !(p->coast & TURNED_SUN) ? sunPath(g->sunlight.turn, way, COUNT(way)) : 0;
+        for (int i = 1; i < n; i++) // The beam, all along or straight up and down or slantwise
+            for (int k = 0; k <= 24; k++) {
+                float u = k / 24.f;
+                rect(mx(way[i - 1].x + (way[i].x - way[i - 1].x) * u) - 1, my(way[i - 1].z + (way[i].z - way[i - 1].z) * u) - 1, 4, 4, GOLD, 255);
+            }
+        for (int i = 0; i < SUN_MIRRORS; i++)
+            source(SUN_STAND + i, I_SPARK, p->coast & TURNED_SUN || g->sunlight.turn[i] == sunNotch(i) ? TEAL : GOLD);
+        source(STAR_WINDOW, I_CROWN, p->coast & WINDOW_WHOLE ? TEAL : GOLD);
+        source(OLD_PICTURE, I_BOOK, p->coast & SAW_PICTURE ? TEAL : p->coast & TURNED_SUN ? GOLD : MUTED);
+        line = p->coast & TURNED_SUN ? "The picture is on the right-hand wall." : "Mirror to mirror to mirror, then the window. The dots show where the sun is going now.";
+        break;
+    }
+    case LOOKING_ROOMS:
+        for (int i = 0; i < lookWallCount; i++) {
+            const CryptWall *w = lookWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x7f9ab8, 255);
+        }
+        rect(mx(-14.8f), my(LOOK_LINE - .9f) - 1, mx(14.8f) - mx(-14.8f), 3, GOLD, 255);
+        source(LOOK_LAMP, I_LAMP, GOLD);
+        source(SHELL_CHEST, I_PACK, p->coast & SHELL_HOARD ? TEAL : GOLD);
+        source(FRAME_CHEST, I_PACK, p->coast & FRAME_HOARD ? TEAL : GOLD);
+        if (p->coast & BEAT_LOOKING)
+            source(LAST_MIRROR, I_HEART, p->coast & HAND_MIRROR ? TEAL : GOLD);
+        line = p->coast & BEAT_LOOKING ? "The tall mirror is at the north end, looking its best."
+                                       : "Everything south of the gold line is safe. They stop to admire themselves. That's the moment.";
         break;
     case UNLIT_ROOMS:
         for (int i = 0; i < unlitWallCount; i++) {
@@ -825,6 +900,10 @@ void underMap(Game *g) {
           : p->area == UNDERDEEP                ? "Up to the mine"
           : p->area == PILLOW                   ? "Back to Hushwater"
           : p->area == UNLIT_ROOMS              ? "Back to Hushwater"
+          : p->area == GLASS_COAST              ? "Back to the Pillow"
+          : p->area == TIDE_CAVES               ? "Out to the flats"
+          : p->area == OBSERVATORY              ? "Out to the island"
+          : p->area == LOOKING_ROOMS            ? "Back to the caves"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"
