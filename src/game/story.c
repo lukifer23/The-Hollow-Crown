@@ -194,7 +194,8 @@ void interact(Game *g, int i) {
                                : i < ROUND_DOOR ? cityVisit(g, i)
                                : i < DAWN_LIGHT ? tableVisit(g, i)
                                : i < HOUSE_DOOR ? againVisit(g, i)
-                               : homesVisit(g, i);
+                               : i < COTTAGE_PLANS ? homesVisit(g, i)
+                               : cottageVisit(g, i);
         if (!line)
             return;
     }

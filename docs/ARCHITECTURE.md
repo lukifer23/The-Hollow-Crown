@@ -525,13 +525,27 @@ The 0.67 static room buffers total 116,160 triangles, 219,035 packed vertices an
 | `0x200004` | One word of 28 bits: houses seen, kittens found, who lives at the cottage, puzzles done, the thing being carried, things given back and the share in the shop. See [homes.h](../src/game/homes.h). |
 | `0x210003` | The sweet shop's jar, in day-ticks. It needs a share. |
 
-The next free tags are `0x200005` and `0x210004`. Records are written in rising order and the reader insists on it. `check74` saves every kind of late record together, because [one pair was once the wrong way round](VALIDATION.md#0951--a-bow-and-a-needle).
+The next free tags are `0x200006` and `0x210004`. Records are written in rising order and the reader insists on it. `check74` saves every kind of late record together, because [one pair was once the wrong way round](VALIDATION.md#0951--a-bow-and-a-needle).
 
 **The puzzles are not saved.** `Household` holds the levers, papers and clock hands and clears on the way in. Only the finished ones are kept.
 
 **`houseOf` and `homesWay` are in `roads.c`.** The map tools link without the game. Any story followed indoors points to the door out.
 
 **The jar fills with the inn and the wagon**, in `serveCustomers`, while the traveler is moving about.
+
+## Room to grow
+
+[hillside.c](../src/game/hillside.c) holds the work on the cottage and areas 64 and 65. [annex.c](../src/render/annex.c) draws it.
+
+| Key | Stored facts |
+|---|---|
+| `0x200005` | One word of 25 bits: seven pieces of work, the wall and roof colors, how far each pot has grown and which have had water today. It needs the deed. See [hillside.h](../src/game/hillside.h). |
+
+**The cottage isn't part of the village any more.** The other eight houses are baked into the resident village buffer. This one has its own, in `cottageGeometry`, keyed on the first thirteen bits. It's built with the village while the game loads and again only when one of those changes, so nothing is uploaded on a walk. The untouched cottage is the same geometry as before.
+
+**What's built is solid.** `cottageBlocks` answers for the sunroom, the porch posts, the swing and the lamps, and only for a traveler who has them.
+
+**The plans page draws its own picture** from `rect` and `inkFace`, with the row under the cursor faded in.
 
 ## Pretty things and the world map
 

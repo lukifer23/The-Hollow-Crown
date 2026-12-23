@@ -35,6 +35,7 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P1 | No map showed where the story carries on | A gold star on the world map. 0.95 | 245 stars compared with the real walk |
 | P1 | A traveler with a pretty thing who followed a place on the world map couldn't save | Two records were written in the wrong order. [0.95.1](VALIDATION.md#0951--a-bow-and-a-needle) | Every place saved and read back, with one bow and with everything |
 | P1 | No house in Brindlewick could be entered except the inn and the cottage | Six opened, each with something to do. [0.96](VALIDATION.md#096--open-doors) | A walk through all six from a first morning |
+| P2 | The cottage never changed on the outside, however well the traveler was doing | Seven things to build and twelve colors. [0.97](VALIDATION.md#097--room-to-grow) | Every one bought and saved with the buttons |
 | P2 | About 1,440 coins to earn and 490 worth of things to buy | Sixteen pretty things, 1,125 coins in all. 0.94 | Purchase checks |
 
 ## Open

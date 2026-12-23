@@ -3029,3 +3029,40 @@ There are two new records, one for the houses and one for the sweet shop's jar. 
 This release hasn't run on a Tekko yet, so there are no frame rates for the new rooms on real hardware. No child has tried it either.
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
+
+## 0.97 · Room to Grow
+
+The cottage was the same small house from the day Orrin handed over the key. Now Talla has plans for it. Nothing was removed, and a cottage nobody has built on looks exactly as it did.
+
+![Talla's plans, with a sky blue wall and a plum roof](shots/cottage/plans.png)
+![The porch, the swing, the flower boxes and the lamps](shots/cottage/porch.jpg)
+![The loft](shots/cottage/loft.jpg)
+![The sunroom](shots/cottage/sunroom.jpg)
+
+* **Seven pieces of work**, 610 coins in all: window boxes, paint, path lamps, a weathervane, a porch, a loft and a sunroom. Each asks before it takes any money.
+* **Twelve colors.** Six for the walls and six for the roof, free to change once the paint is bought.
+* **The loft** has a telescope, a bed that bounces and ten hooks for something from each big opponent.
+* **The sunroom** has four pots. Three waterings grow a plant, and a grown one gives something small each day.
+* The drawing on the plans shows a piece of work before it's paid for.
+* The notice board points at the plans once the traveler has the cottage. Both rooms have maps.
+
+There's one new record. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* The cottage's new drawing was first uploaded in the middle of a walk. The check that nothing is loaded on a road caught it. It's now prepared with the village while the game loads.
+* A missing header in the sunroom's drawing got past the desktop compiler. The ARM one refused it.
+* The easel stood close enough to the door to answer **A** for somebody on the way out. It was moved.
+
+### Checks
+
+* All 166 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 89 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **`roomtogrow`** plays from the first morning to a new cottage with 61 coins. It buys the paint, earns ten coins from Pip's breakfast machine and comes back for the window boxes.
+* The checks beside it buy all seven with the buttons, save after each, climb to the loft, sit on the swing and water four pots for four days. Saves that couldn't have happened are refused.
+* The cottage door, the garden and the forge can still be reached with everything built. Nobody's daily walk goes through the porch.
+* The recorded routes have the same input as in 0.96, except that `odyssey` presses a button once more on a list with one more notice.
+* All picture checks passed, with a new one for the cottage. All 38 visibility routes matched full geometry.
+
+This release hasn't run on a Tekko yet, so there are no frame rates for a finished cottage on real hardware. No child has tried it either.
+
+The package is 27,738,183 bytes, SHA-256 `f2699713ec7967f8e7f004ea7d6c6caa0e53e9dcb3c3cc3a47838ee73d4de925`. The ARM executable is `b707a6089d37c6a946f1d0d8040ad330cb9dd0145ecf6f777bf24eab66cb11b9`.

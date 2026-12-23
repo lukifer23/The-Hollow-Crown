@@ -105,6 +105,7 @@ static bool primeField(const Game *start) {
     double country = elapsedMs(mark);
     mark = SDL_GetPerformanceCounter();
     staticGeometry(start, FIELD, soilP, worldP, &f);
+    cottageGeometry(&start->p, worldP, &f);
     double village = elapsedMs(mark);
     mark = SDL_GetPerformanceCounter();
     // Binding the paint alone doesn't force the Mali driver to do the work.
@@ -605,7 +606,7 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .3f, .22f, .22f, 60);
         return;
     }
-    if (houseOf(a) >= 0) {
+    if (houseOf(a) >= 0 || ownRoom(a)) {
         Uniform4f(GetUniformLocation(id, "fog"), .3f, .22f, .2f, 70);
         return;
     }
@@ -868,8 +869,10 @@ bool frame(Game *g) {
         if (cull && a != FIELD)
             frustum = openLens(yaw, pitch, lensScale, eye);
         staticGeometry(g, a, soilP, worldP, cull ? &frustum : NULL);
-        if (a == FIELD)
+        if (a == FIELD) {
+            cottageGeometry(&g->p, worldP, &frustum);
             drawCountry(meadowP, worldP, &frustum);
+        }
         finishCutaway(leavesP, worldP, a);
     }
     stats.townTris =

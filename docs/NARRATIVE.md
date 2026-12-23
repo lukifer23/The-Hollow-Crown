@@ -458,6 +458,15 @@ Playable since 0.79. Neither is a story chapter, and no chapter may ever require
 * **Straw, thorns and spite.** Nothing past the line is a person or an animal. Straw wardens are hats on sticks somebody else is moving. Beating one is untying a knot.
 * **Brock and Dot.** Brock lights the lamp every evening and never crosses the line. Dot counts the hats from the safe side and gives them names, which makes them less scary.
 
+## Talla and the cottage
+
+Playable since 0.97. Talla draws because she likes it. She builds while nobody's watching and she's never late.
+
+* She's **dry, quick and kind.** She never sells. Every line about a piece of work is a joke against herself, the spiders or the weather.
+* **The spiders kept one corner of the loft.** They were there first.
+* **Tansy gave the seeds** and wouldn't say what they were: a tired snapdragon, a sulky fern, bellflowers that ring and a very small tree. None of them can die.
+* **The hooks aren't trophies.** Most of the things on them were given, or left behind by somebody who's feeling better now.
+
 ## Behind the doors in Brindlewick
 
 Playable since 0.96. Small rooms, small troubles, and nobody in them is in danger.

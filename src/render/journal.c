@@ -890,7 +890,7 @@ static void localMap(Game *g) {
         skyMap(g);
     else if (g->p.area == TRAINING)
         watchMap(g);
-    else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == KINGS_REST || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || signedDanger(g->p.area))
+    else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == KINGS_REST || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || ownRoom(g->p.area) || signedDanger(g->p.area))
         underMap(g);
     else if (g->p.area == FIELD && g->desk.mode)
         atlasView(g);

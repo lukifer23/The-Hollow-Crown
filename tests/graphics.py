@@ -1764,3 +1764,23 @@ least(homes,"lostProperty",(0,60,640,300),lambda r,g,b:b>r+12 and r>g+8 and b>14
 least(homes,"torHimself",(200,20,360,190),lambda r,g,b:r>200 and 140<g<210 and b<120,2600)
 least(homes,"allTogether",(0,80,160,300),lambda r,g,b:r>240 and g>240 and b>225,5000) # A white face, saying three
 print("PASS six rooms, a goose, a hare, a stag and a clock that's right")
+
+# A cottage before and after. The drawing on the plans changes with it.
+grown = capture(("firstPlans","skyAndPlum","newPaint","windowBoxes"), width=320, route="build/roomtogrow.txt",
+                index="build/roomtogrow-points.txt", verify=True)
+sky = lambda r,g,b:140<r<185 and 195<g<225 and 215<b<240
+plum = lambda r,g,b:90<r<130 and 50<g<90 and 90<b<130
+least(grown,"skyAndPlum",(376,130,588,335),sky,4500)
+least(grown,"skyAndPlum",(376,130,588,335),plum,1500)
+assert pixels_in(grown["firstPlans"],(376,130,588,335),plum)==0
+least(grown,"newPaint",(150,140,460,280),sky,6000)
+def visit(name):
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder)/"dawn-0-0.save").write_bytes(bytes.fromhex(Path(f"tests/fixtures/{name}-097.hex").read_text()))
+        return title(folder, A_KEY, *[0]*4)
+yard = {name: visit(name) for name in ("porch","loft","sunroom")}
+least(yard,"porch",(80,220,480,300),lambda r,g,b:r>235 and g>225 and b>195,2200) # Rails
+least(yard,"loft",(135,140,430,240),lambda r,g,b:abs(r-0x58)<14 and abs(g-0x36)<14 and abs(b-0x26)<20,7000) # The board of hooks
+least(yard,"loft",(380,160,420,200),lambda r,g,b:r>200 and g>140 and b<110,250) # One brass cog
+least(yard,"sunroom",(0,90,640,220),lambda r,g,b:b>220 and g>200 and r<225,20000) # Nearly all sky
+print("PASS a blue cottage with a plum roof, a porch, ten hooks and a room made of windows")

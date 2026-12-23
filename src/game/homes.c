@@ -260,7 +260,7 @@ static const char *lever(Game *g, int k) {
     p->hp = 100;
     g->energy = g->mana = 100;
     reward(g, 10, 20);
-    return "Splat. Perfect. Somebody outside shouts 'IT WORKED?' That's Pip. There are 10 coins under the plate, for whoever got it going. It'll make breakfast every day.";
+    return "Splat. Perfect. Somebody outside shouts 'IT WORKED?' That's Pip. There are 10 coins under the plate for whoever got it going. It'll make breakfast every day.";
 }
 
 static bool agree(const Game *g) {

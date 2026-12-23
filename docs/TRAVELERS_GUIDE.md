@@ -2284,6 +2284,34 @@ Six houses in Brindlewick have a picture sign over the door now. Walk up and pre
 
 </details>
 
+### Room to grow
+
+Once you own [the cottage](#a-room-of-your-own), Talla leaves her plans on an easel just inside the door. Press **A** to read them. The drawing shows what each one will look like before you pay.
+
+| ![Talla's plans, with a sky blue wall and a plum roof](shots/cottage/plans.png) | ![A porch with a swing, flower boxes and four lamps](shots/cottage/porch.jpg) |
+|---|---|
+| It always asks before you pay | Five of the seven, built |
+
+| Work | Coins | What you get |
+|---|---|---|
+| Window boxes | 25 | Flowers under both windows |
+| A weathervane | 30 | A copper hare on the roof |
+| Pots of paint | 40 | Six colors for the walls and six for the roof. Change them whenever you like, for nothing. |
+| Path lamps | 45 | Four lamps up to your door |
+| A porch | 110 | Boards, a roof and a swing. A sit on the swing fills your health, stamina and mana. |
+| The loft | 160 | A ladder by the loom, a telescope that sees something new each day, a very bouncy bed and ten hooks |
+| A sunroom | 200 | A glass room on the east side, with four pots |
+
+Build them in any order. They never wear out and they never cost anything more.
+
+| ![Things on hooks in the loft](shots/cottage/loft.jpg) | ![Plants growing in the sunroom](shots/cottage/sunroom.jpg) |
+|---|---|
+| Something from each of the big ones | Water once a day |
+
+**The hooks** fill up by themselves with something from each big opponent you've met. Press **A** to look along them.
+
+**The four pots** want water once a day. After three waterings each one is grown up, and from then on it gives you something small every day you water it. Nothing dies if you forget.
+
 ### Pretty things
 
 Vico has a box under the stall. Press **Y** at his market, or pick **Pretty things** at the end of the Outfits page to see what's in it and change what's on.

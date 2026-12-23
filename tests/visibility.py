@@ -70,3 +70,4 @@ compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWi
                     "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside").split())
 compare("anotherdawn", "littleLight rememberThis windmereLight".split())
 compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse sleepyPaw allSix whistleBack".split())
+compare("roomtogrow", "newPaint windowBoxes".split())

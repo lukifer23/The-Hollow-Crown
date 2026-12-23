@@ -18,6 +18,7 @@ void passTime(Save *p, int ticks) {
         innMorning(p);
         emberMorning(p);
         homesMorning(p);
+        cottageMorning(p);
         p->works &= ~BED_PICKED;
         if (p->fold & WOOL_GIFT)
             p->fold |= TURNOUT;

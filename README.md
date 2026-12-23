@@ -6,7 +6,7 @@
 
 * **Start here.** [Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
 * **The story, in order.** [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [The mountain pass](#the-laurel-stair) · [The dragon in the pass](#the-shadow-shepherd) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [Bellbough](#the-second-knock) · [Owlhold](#leave-a-light-on) · [The Drowned March](#the-bell-in-the-water) · [The Drowned Choir](#the-keeper-under-the-water) · [Emberfall](#a-splinter-in-the-mountain) · [Hushwater](#somebody-singing-low) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [Another dawn](#another-dawn)
-* **Things to do.** [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
+* **Things to do.** [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
 * **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#the-refinement-pass)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
@@ -19,6 +19,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 | Version | What changed |
 |---|---|
+| **0.97 · Room to Grow** | Your cottage can grow. Talla will build a porch with a swing, a loft with a telescope, a sunroom with four odd plants, lamps, flowers and a copper hare. Paint the walls and the roof any color she's got. [How it works](docs/TRAVELERS_GUIDE.md#room-to-grow) |
 | **0.96 · Open Doors** | Six houses in Brindlewick open. There's a sweet shop you can own part of, a breakfast machine, a hotel for cats with no cats in it, three clocks that disagree, and Tor. One of the kittens comes home with you. [How to find them](docs/TRAVELERS_GUIDE.md#open-doors) |
 | **0.95 · Finding Your Way** | Every map has names on it now, for the doors, the people and the things, and the needle will take you to any of them. Look closer at anywhere you've been from the world map. A gold star shows where your story goes on. 0.95.1 fixes [a save fault](docs/VALIDATION.md#0951--a-bow-and-a-needle) in 0.94 and 0.95. |
 | **0.94 · A Proper Map** | One map of the whole world, and a needle that takes you anywhere on it. The notice board shows the next chapter first and twelve side adventures it never mentioned before. Vico sells sixteen pretty things for you, Rowan and your pets. [What was fixed](docs/VALIDATION.md#094--a-proper-map) |
@@ -28,6 +29,8 @@ The campaign is finished from the first morning to the last meeting. Now the who
 | **0.90 · A Proper Fight** | Big opponents last long enough to be seen, and the Briar King has a shape of his own. Story difficulty is as gentle as before. [How it works](docs/VALIDATION.md#090--a-proper-fight) |
 | **0.89 · Honest Work** | Every work slip can be finished, the inn earns by itself and old friends have heard how the story ended. [What was fixed](docs/VALIDATION.md#089--honest-work) |
 | **0.88 · The Clear Road** | Smoother walking and riding across the whole outdoor game. [Measurements](docs/VALIDATION.md#088--the-clear-road) |
+
+![The cottage with a porch, a swing, flower boxes and four lamps](docs/shots/cottage/porch.jpg)
 
 ![A pink sweet shop, a lilac lost property office, a blue clock house and a yellow cat hotel](docs/shots/doors/inside.jpg)
 
@@ -88,7 +91,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.96 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.97 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## Your first morning
 

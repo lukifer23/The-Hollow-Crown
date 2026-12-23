@@ -103,6 +103,7 @@ enum {
     OAR_BOUT,
     INN_BOOK,
     SWEET_COUNTER,
+    COTTAGE_BOOK,
     FORGE_HEAT,
     CART_SCALES,
     SLOW_PULL,
@@ -165,7 +166,7 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 13 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 14 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -293,6 +294,8 @@ enum {
     CAT_HOTEL = 61,
     LOST_PROPERTY = 62,
     CLOCK_ROOM = 63,
+    COTTAGE_LOFT = 64, // Yours, once Talla has built them. See hillside.h.
+    SUNROOM = 65,
     AREAS
 };
 typedef struct {
@@ -792,6 +795,18 @@ enum {
     COBB,
     CLOCK_DIAL, // Tall, round, cuckoo
     SPRING_DRAWERS = CLOCK_DIAL + 3,
+    COTTAGE_PLANS,
+    ATTIC_LADDER,
+    ATTIC_DOWN,
+    ATTIC_GLASS,
+    ATTIC_SHELF,
+    ATTIC_BED,
+    ATTIC_WEB,
+    PORCH_SWING,
+    SUN_DOOR,
+    SUN_OUT,
+    SUN_POT, // Four of them
+    SUN_NOTE = SUN_POT + 4,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -905,6 +920,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "city.h"
 #include "again.h"
 #include "homes.h"
+#include "hillside.h"
 #include "finery.h"
 #include "farmap.h"
 #include "table.h"
@@ -1140,6 +1156,7 @@ typedef struct {
     } deskBook;
     Lodge lodge;
     Household household;
+    Drawing drawing;
     HeatPanel heat;
     CartPanel carts;
     PullPanel pull;
@@ -1415,6 +1432,29 @@ const char *handOver(Game *g, int site);
 void mindShop(Game *g);
 void homesMorning(Save *p);
 void sweetInput(Game *g, unsigned hit);
+#define SUNROOM_X 14.45f
+#define SUNROOM_Z -11.6f
+#define SUNROOM_WIDE .85f
+#define SUNROOM_DEEP 1.65f
+#define PORCH_X 10.f
+#define PORCH_WIDE 3.3f
+#define PORCH_FRONT -17.5f
+#define SWING_X 7.9f
+#define SWING_Z -15.75f
+bool built(const Save *p, int work);
+int worksDone(const Save *p);
+int wallColor(const Save *p);
+int roofColor(const Save *p);
+int potStage(const Save *p, int k);
+bool onLoftShelf(const Save *p, int k);
+bool validCottage(const Save *p);
+void cottageMorning(Save *p);
+bool cottageOpen(const Save *p, int site);
+bool cottageBlocks(const Save *p, float x, float z, float r);
+const char *cottageVisit(Game *g, int site);
+int cottageRows(const Save *p);
+void cottageInput(Game *g, unsigned hit);
+bool ownRoom(int area); // The loft and the sunroom
 void kittenLine(const Save *p, char *out, int size);
 void lightLine(const Save *p, char *out, int size);
 bool roomForDawn(const Game *g);

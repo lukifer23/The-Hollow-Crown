@@ -521,6 +521,9 @@ void hud(Game *g) {
     case SWEET_COUNTER:
         sweetPanel(g);
         break;
+    case COTTAGE_BOOK:
+        plansPanel(g);
+        break;
     case INN_BOOK:
         innPanel(g);
         break;

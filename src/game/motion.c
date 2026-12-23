@@ -12,6 +12,8 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
         if (actor.area == area && closeTo(x, z, actor.x, actor.z, radius + .33f))
             return true;
     }
+    if (g && area == FIELD && cottageBlocks(&g->p, x, z, radius))
+        return true;
     return g && (area == KINGS_REST || area == ROUND_ROOM || area == FIELD) && companyAt(&g->p, area, x, z, radius);
 }
 

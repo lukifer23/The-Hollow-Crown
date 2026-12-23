@@ -237,7 +237,7 @@ void terrain(int area, int X, int Z, bool middle) {
 
 void villageCell(int X, int Z) {
     for (int i = 0; i < nhouses; i++)
-        if (HERE(houses[i].x, houses[i].z))
+        if (HERE(houses[i].x, houses[i].z) && i != COTTAGE_HOUSE) // That one can change. See annex.c.
             house(i);
     villageDetails(X, Z);
 #undef HERE
@@ -345,6 +345,8 @@ void room(int a) {
         badWinterRoom();
     else if (houseOf(a) >= 0)
         homeRoom(a);
+    else if (ownRoom(a))
+        annexRoom(a);
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

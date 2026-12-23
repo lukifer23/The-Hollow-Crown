@@ -25,7 +25,7 @@ bool siteStands(const Game *g, int i) {
     if (i >= CRYPT_DOOR && i <= CLASP_STAND && !cryptOpen(p, i))
         return false;
     if (i >= FROST_TUB && !(frostOpen(p, i) && briarOpen(p, i) && wildOpen(p, i) && courtOpen(p, i) && innOpen(p, i) && emberOpen(p, i) &&
-                            deepOpen(p, i) && coastOpen(p, i) && cityOpen(p, i) && tableOpen(p, i) && againOpen(p, i) && homesOpen(p, i)))
+                            deepOpen(p, i) && coastOpen(p, i) && cityOpen(p, i) && tableOpen(p, i) && againOpen(p, i) && homesOpen(p, i) && cottageOpen(p, i)))
         return false;
     if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(p, i))
         return false;
@@ -45,8 +45,10 @@ static int firstDoor(int from, int to) {
 // the one that nowhere else has to go back through.
 int wayTo(int site) {
     static short led[SITES]; // Two more than the answer
-    if ((unsigned)site >= SITES)
+    if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;
+    if (site == ATTIC_DOWN) // The needle goes on outside. The ladder doesn't.
+        return HOME;
     if (led[site])
         return led[site] - 2;
     int from = sites[site].area, found = -1;

@@ -90,6 +90,7 @@ static void diamondPane(Wall w, float y, Color frame, Color fill) {
     panelAt(w, 0, y - .427f, .046, .854, .108, frame);
     panelAt(w, 0, y - .036f, .428, .072, .108, frame);
 }
+Color cottagePaint[2] = {0xffebbf, 0x315769}; // Walls and roof. See annex.c.
 static void facade(Wall w, int style, float h, float peak, Color roof, bool front, bool gable) {
     float a = w.width;
     bool tall = h > 4.18f;
@@ -127,7 +128,7 @@ static void facade(Wall w, int style, float h, float peak, Color roof, bool fron
         panelAt(w, 0, .41f, .117f, h - .56f, .049, heartwood);
     if (!gable)
         return;
-    tri(pt(w, -a, h, 0), pt(w, a, h, 0), pt(w, 0, h + peak, 0), shade(chalk, .72f));
+    tri(pt(w, -a, h, 0), pt(w, a, h, 0), pt(w, 0, h + peak, 0), style == COTTAGE_HOUSE && cottagePaint[0] != 0xffebbf ? shade(cottagePaint[0], .88f) : shade(chalk, .72f));
     panelAt(w, 0, h, .082f, peak, .04f, heartwood);
     for (int j = -1; j <= 1; j += 2) {
         slant(w, j * (a - .16f), 0, h, h + peak - .123f, .126, .042, heartwood);
@@ -177,10 +178,13 @@ void house(int index) {
     static const Color plaster[] = {0xf4c37f, 0xffebbf, 0xeeb06a, 0xcd8553, 0xe9ddb3,
                                     0xffc28b, 0xd6a06f, 0xcc9867, 0xffc876};
     House b = houses[index];
+    bool ours = index == COTTAGE_HOUSE;
+    if (ours)
+        b.roof = cottagePaint[1];
     float x = b.x, z = b.z, y = ground(x, z), w = b.w, d = b.d, h = b.h;
     bool north = index == 1 || index == 2 || index == 4 || index == 7;
     float peak = index == 1 ? 3.52f : index == 2 ? 3.68f : index == 3 ? 1.95f : 2.61f;
-    box3(x, y - 1.6f, z, w, h + 1.6f, d, plaster[index % COUNT(plaster)]);
+    box3(x, y - 1.6f, z, w, h + 1.6f, d, ours ? cottagePaint[0] : plaster[index % COUNT(plaster)]);
     box3(x, y - 1.15f, z, w + .052, 1.63f, d + .052, 0x70606a);
     for (int j = -1; j <= 1; j += 2) {
         facade((Wall){x, y, z + d * j, 0, j, w}, index, h, peak, b.roof, j == -1, north);

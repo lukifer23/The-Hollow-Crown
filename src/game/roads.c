@@ -86,6 +86,9 @@ void connectRoads(void) {
 int houseOf(int area) {
     return area >= SWEET_SHOP && area < SWEET_SHOP + HOUSEHOLDS ? area - SWEET_SHOP : -1;
 }
+bool ownRoom(int area) {
+    return area == COTTAGE_LOFT || area == SUNROOM;
+}
 static const Task *homesWay(int from, int to) {
     static Task in[HOUSEHOLDS], out;
     int inside = houseOf(from), wanted = houseOf(to);
@@ -149,6 +152,17 @@ const Task *roadTo(int from, int to) {
     static const Task storeUp = {0, STORE_UP, "Up to the round room"};
     static const Task winter = {0, WINTER_DOOR, "The red sign in the hall"};
     static const Task winterOut = {0, WINTER_OUT, "Out to the warm"};
+    static const Task ladder = {0, ATTIC_DOWN, "Down the ladder"}, garden = {0, SUN_OUT, "Out to the garden"};
+    static const Task glass = {0, SUN_DOOR, "The sunroom"}, cottage = {0, COTTAGE, "Your cottage"}, rungs = {0, ATTIC_LADDER, "Up to the loft"};
+    if (ownRoom(from) && to != from)
+        return from == SUNROOM ? &garden : &ladder;
+    if (ownRoom(to) && to != from) {
+        if (from == HOME && to == COTTAGE_LOFT)
+            return &rungs;
+        if (from == FIELD)
+            return to == SUNROOM ? &glass : &cottage;
+        to = FIELD;
+    }
     if (from != to && (houseOf(from) >= 0 || (houseOf(to) >= 0 && from == FIELD)))
         return homesWay(from, to);
     if (houseOf(to) >= 0)

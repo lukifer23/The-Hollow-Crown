@@ -34,6 +34,7 @@ typedef struct {
     int area, spanCount, bytes, painted;
     GLuint vbo;
 } Landscape;
+void cottageOutside(const Save *p);
 static Landscape mapsInUse[3], *active, *writing;
 static GLuint surfaces[COUNT(mapsInUse)];
 enum { DISTRICT_WIDTH = 512, DISTRICT_BYTES = ((DISTRICT_WIDTH * DISTRICT_WIDTH * 4 - 1) / 3) * 2 };
@@ -481,7 +482,46 @@ bool firstScenery(void) {
     return true;
 }
 
+// Talla's customer keeps changing their mind about the roof. This one house has
+// a buffer of its own, and it's only made again when something is different.
+static struct {
+    GLuint vbo;
+    unsigned key;
+    int count;
+    Bounds bounds;
+    bool made;
+} cottage;
+bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
+    unsigned key = p->cottage & (POT_STAGE - 1);
+    if (!cottage.made || cottage.key != key) {
+        Uint64 begin = SDL_GetPerformanceCounter();
+        int start = nv;
+        cottageOutside(p);
+        cottage.count = nv - start;
+        cottage.bounds = measure(verts + start, cottage.count);
+        if (!cottage.vbo)
+            GenBuffers(1, &cottage.vbo);
+        BindBuffer(GL_ARRAY_BUFFER, cottage.vbo);
+        BufferData(GL_ARRAY_BUFFER, cottage.count * sizeof(Vertex), verts + start, GL_STATIC_DRAW);
+        stats.uploadBytes += cottage.count * sizeof(Vertex);
+        stats.prepareMs += elapsedMs(begin);
+        nv = start;
+        cottage.key = key;
+        cottage.made = GetError() == GL_NO_ERROR;
+    }
+    if (!cottage.made || !inFrustum(f, &cottage.bounds))
+        return cottage.made;
+    cameraUniforms(worldP, FIELD);
+    BindBuffer(GL_ARRAY_BUFFER, cottage.vbo);
+    VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
+    VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
+    batch(0, cottage.count);
+    return true;
+}
+
 void freeScenery(void) {
+    DeleteBuffers(1, &cottage.vbo);
+    memset(&cottage, 0, sizeof cottage);
     DeleteTextures(COUNT(surfaces), surfaces);
     for (int i = 0; i < COUNT(mapsInUse); ++i)
         DeleteBuffers(1, &mapsInUse[i].vbo);

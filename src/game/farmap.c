@@ -327,7 +327,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_LIGHTS] = {"Little lights", "Somebody keeps leaving little lights about. They aren't mine. I've counted.   - Dot",
                      "Look in places you've stood before."},
     [SIDE_KITTENS] = {"Six kittens", "LOST. Six kittens. Small. They like other people's houses. If something in your cupboard purrs, it's mine.   - Tibb",
-                      "Look in the six houses in Brindlewick. Tibb's is out west."}};
+                      "Look in the six houses in Brindlewick. Tibb's is out west."},
+    [SIDE_COTTAGE] = {"Room to grow", "You know that cottage of yours? I've drawn some plans. They're by your door. No rush. I like drawing.   - Talla",
+                      "Read the plans inside your cottage."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -357,6 +359,8 @@ bool sideDone(const Save *p, int k) {
         return p->table & BEAT_WINTER;
     case SIDE_LIGHTS:
         return p->again & SAT_DOWN;
+    case SIDE_COTTAGE:
+        return worksDone(p) == COTTAGE_WORKS;
     case SIDE_KITTENS:
         return p->homes & CATS_HOME;
     default:
@@ -392,6 +396,8 @@ bool sideOpen(const Save *p, int k) {
         return p->table & DAWN_CAME;
     case SIDE_LIGHTS:
         return p->again;
+    case SIDE_COTTAGE:
+        return p->flags & DEED;
     case SIDE_KITTENS:
         return completed(p, Q_BELL) || p->homes;
     default:
@@ -400,7 +406,7 @@ bool sideOpen(const Save *p, int k) {
 }
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
-                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL};
+                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD};
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))

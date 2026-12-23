@@ -256,6 +256,10 @@ static void menu(Game *g, Cmd c) {
         sweetInput(g, c.hit);
         return;
     }
+    if (g->page == COTTAGE_BOOK) {
+        cottageInput(g, c.hit);
+        return;
+    }
     if (g->page == INN_BOOK) {
         innInput(g, h);
         return;
