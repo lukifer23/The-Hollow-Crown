@@ -36,79 +36,88 @@ enum Plate {
     THORN_PLATE,
     INN_PLATE,
     COPPER_PLATE,
+    EMBER_PLATE,
+    SPLINTER_PLATE,
+    DIGGER_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
 
-static unsigned witnessed(const Save *p) {
-    unsigned pages = 1u << SUNRISE;
+static unsigned long long witnessed(const Save *p) {
+    unsigned long long pages = 1ull << SUNRISE;
     if (p->histories)
-        pages |= 1u << CHIME_PLATE;
+        pages |= 1ull << CHIME_PLATE;
     if (roadKnown(p))
-        pages |= 1u << TOWPATH;
+        pages |= 1ull << TOWPATH;
     if (p->works & UNDER_MILL)
-        pages |= 1u << FORK;
+        pages |= 1ull << FORK;
     if (schoolKnown(p) || p->fleet)
-        pages |= 1u << PUPILS;
+        pages |= 1ull << PUPILS;
     if (p->ledger & (WEIGHED | KEYSTONE))
-        pages |= 1u << DIADEM_PLATE;
+        pages |= 1ull << DIADEM_PLATE;
     if (p->snow & WOKE_RIME)
-        pages |= 1u << DRAGON_POST;
+        pages |= 1ull << DRAGON_POST;
     if (p->wick || p->windows)
-        pages |= 1u << DOORS;
+        pages |= 1ull << DOORS;
     if (p->petals || p->skyInk)
-        pages |= 1u << FOX_MAIL;
+        pages |= 1ull << FOX_MAIL;
     if (p->breakfast)
-        pages |= 1u << FIRST_MEAL;
+        pages |= 1ull << FIRST_MEAL;
     if (p->line)
-        pages |= 1u << THE_LOAD;
+        pages |= 1ull << THE_LOAD;
     if (p->lamps)
-        pages |= 1u << WAYLIGHT;
+        pages |= 1ull << WAYLIGHT;
     if (potKnown(p))
-        pages |= 1u << SHELL_HOUSE;
+        pages |= 1ull << SHELL_HOUSE;
     if (sailKnown(p))
-        pages |= 1u << GOLDEN_CROOK;
+        pages |= 1ull << GOLDEN_CROOK;
     if (p->watch)
-        pages |= 1u << GUEST_SEAT;
+        pages |= 1ull << GUEST_SEAT;
     if (p->skyworks & SAW_ORRERY)
-        pages |= 1u << SKY_PRINT;
+        pages |= 1ull << SKY_PRINT;
     if (p->skyworks & READ_CRADLE)
-        pages |= 1u << SATCHEL_PRINT;
+        pages |= 1ull << SATCHEL_PRINT;
     if (p->keeper & SAW_HERON)
-        pages |= 1u << HERON_PRINT;
+        pages |= 1ull << HERON_PRINT;
     if (p->amber & MET_IRIS)
-        pages |= 1u << SIX_FEET_PRINT;
+        pages |= 1ull << SIX_FEET_PRINT;
     if (p->listener & WHITE_SKETCH)
-        pages |= 1u << LISTENER_PRINT;
+        pages |= 1ull << LISTENER_PRINT;
     if (p->printer & BORROWED_GLASS)
-        pages |= 1u << PRESS_PRINT;
+        pages |= 1ull << PRESS_PRINT;
     if (p->knock & ENTERED_BOUGH)
-        pages |= 1u << COPPER_PRINT;
+        pages |= 1ull << COPPER_PRINT;
     if (p->hold)
-        pages |= 1u << ROAD_PRINT;
+        pages |= 1ull << ROAD_PRINT;
     if (p->march & ENTERED_MARCH)
-        pages |= 1u << BELL_PRINT;
+        pages |= 1ull << BELL_PRINT;
     if (p->tracks)
-        pages |= 1u << OTTER_PLATE;
+        pages |= 1ull << OTTER_PLATE;
     if (p->choir & ENTERED_CHOIR)
-        pages |= 1u << KEEPER_PLATE;
+        pages |= 1ull << KEEPER_PLATE;
     if (p->choir & HEARD_BREATHER)
-        pages |= 1u << SLEEPER_PLATE;
+        pages |= 1ull << SLEEPER_PLATE;
     if (p->frost & FROST_KNOWN)
-        pages |= 1u << FROST_PLATE;
+        pages |= 1ull << FROST_PLATE;
     if (p->briar & ENTERED_BRIAR)
-        pages |= 1u << BRIAR_PLATE;
+        pages |= 1ull << BRIAR_PLATE;
     if (p->wild & ENTERED_WILD)
-        pages |= 1u << THORN_PLATE;
+        pages |= 1ull << THORN_PLATE;
     if (p->inn & OWN_INN)
-        pages |= 1u << INN_PLATE;
+        pages |= 1ull << INN_PLATE;
     if (p->inn & SAW_COPPER)
-        pages |= 1u << COPPER_PLATE;
+        pages |= 1ull << COPPER_PLATE;
+    if (p->ember & ENTERED_EMBER)
+        pages |= 1ull << EMBER_PLATE;
+    if (p->ember & HEARD_MOUNTAIN)
+        pages |= 1ull << SPLINTER_PLATE;
+    if (p->ember & SAW_COLOSSUS)
+        pages |= 1ull << DIGGER_PLATE;
     return pages;
 }
 
 int recapCount(const Save *p) {
-    return __builtin_popcount(witnessed(p));
+    return __builtin_popcountll(witnessed(p));
 }
 
 static StoryCard sunrise(const Save *p) {
@@ -769,16 +778,60 @@ static StoryCard bigCopper(const Save *p) {
     return card;
 }
 
+static StoryCard warmWalls(const Save *p) {
+    StoryCard card = {EMBER_PLATE, Q_EMBER, "The town with warm walls",
+                      "Inside the White Spine there's a town of smiths. The walls are warm and the forge keeps going "
+                      "out. Ondra says it happens whenever the mountain winces.",
+                      "Can a mountain wince?"};
+    if (p->ember & TOLD_ONDRA) {
+        card.memory = "Ondra made five hinges and one small stool out of the tooth. They always make one extra in "
+                      "Emberfall. Nobody remembers why. I've got it at home now.";
+        card.question = "Who was the sixth hook for?";
+    } else if (p->ember & LIT_FORGE) {
+        card.memory = "I worked the big bellows and the forge went gold. There's steam in the pipes and the lift is "
+                      "awake. Emberfall smells of hot iron and toast.";
+        card.question = "What does Shale hear down there?";
+    }
+    return card;
+}
+static StoryCard whatTheCupHeard(const Save *p) {
+    StoryCard card = {SPLINTER_PLATE, Q_EMBER, "What the cup heard",
+                      "Shale gave me a tin cup and I put it to the wall. In, and out. It isn't a noise inside the "
+                      "mountain. It is the mountain. Something's sticking in it.",
+                      "How do you help somebody that big?"};
+    if (p->ember & PULLED_SPLINTER) {
+        card.title = "The splinter";
+        card.memory = "It was a tooth off an old palace drill. I pulled only when the mountain breathed out. It said "
+                      "'ahhh' and all the lamps leaned over. It was never cross. It was sore.";
+        card.question = "Who told the machines to keep digging?";
+    }
+    return card;
+}
+static StoryCard stillDigging(const Save *p) {
+    StoryCard card = {DIGGER_PLATE, Q_EMBER, "Still digging",
+                      "Past Nub's red sign the old machines never stopped. The biggest one has a furnace for a tummy. "
+                      "Nobody ever has to go in there.",
+                      "Who would tell it that it's allowed to stop?"};
+    if (p->ember & BEAT_COLOSSUS) {
+        card.title = "A very big sit down";
+        card.memory = "It dug for nine thousand days, because nobody told it not to. Now it's having a rest. Nub put "
+                      "a blanket on its knee.";
+        card.question = "What do you dream about, if you're a drill?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
-        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper};
+        nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
+        warmWalls, whatTheCupHeard, stillDigging};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
-    unsigned pages = witnessed(p);
+    unsigned long long pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)
-        if ((pages & (1u << i)) && row-- == 0)
+        if ((pages & (1ull << i)) && row-- == 0)
             return compose[i](p);
     return sunrise(p);
 }

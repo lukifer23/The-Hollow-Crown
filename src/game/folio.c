@@ -101,6 +101,14 @@ int research(const Save *p, int i) {
         return known(p->inn & SAW_SKILLET, p->inn & BEAT_SKILLET);
     case LEAF_COPPER:
         return known(p->inn & SAW_COPPER, p->inn & BEAT_COPPER);
+    case LEAF_CLINKER:
+        return known(p->ember & SAW_CLINKER, p->ember & BEAT_CLINKER);
+    case LEAF_HUFFER:
+        return known(p->ember & SAW_HUFFER, p->ember & BEAT_HUFFER);
+    case LEAF_COLOSSUS:
+        return known(p->ember & SAW_COLOSSUS, p->ember & BEAT_COLOSSUS);
+    case LEAF_MOUNTAIN:
+        return known(p->ember & HEARD_MOUNTAIN, p->ember & PULLED_SPLINTER);
     case LEAF_BRIAR_KING:
         return known(p->court & SAW_KING, p->court & SENT_WORD);
     case LEAF_REED:

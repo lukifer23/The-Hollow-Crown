@@ -101,7 +101,10 @@ enum {
     WATER_LIGHT,
     BELL_CHOICE,
     OAR_BOUT,
-    INN_BOOK
+    INN_BOOK,
+    FORGE_HEAT,
+    CART_SCALES,
+    SLOW_PULL
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -146,6 +149,7 @@ enum {
     Q_WATERBELL = 37,
     Q_TRACKS = 38,
     Q_KEEPER = 39,
+    Q_EMBER = 40,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -253,6 +257,9 @@ enum {
     THORN_COURT = 38,
     ROADHOUSE = 39,
     INN_CELLAR = 40,
+    EMBERFALL = 41,
+    LISTENING_MINE = 42,
+    OLD_WORKINGS = 43,
     AREAS
 };
 typedef struct {
@@ -613,6 +620,28 @@ enum {
     INN_HATCH = FIRST_GUEST + 3,
     CELLAR_STAIRS,
     CELLAR_CASK,
+    EMBER_GATE, // The crack in the White Spine that never has any snow in it
+    EMBER_OUT,
+    ONDRA,
+    NUB,
+    FORGE_BELLOWS,
+    HOT_SPRING,
+    FIVE_HOOKS,
+    MINE_LIFT,
+    MINE_UP,
+    CART_WEIGHTS,
+    GLASS_SEAM,
+    SHALE,
+    LISTEN_WALL,
+    DRILL_RIG,
+    DRILL_TOOTH,
+    WORKINGS_GATE, // Optional, and signed in very large letters
+    WORKINGS_OUT,
+    WORK_LAMP,
+    TALLY_BOARD,
+    CLINKER_CHEST,
+    TOOL_CHEST,
+    COLOSSUS_SEAT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -720,6 +749,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "thornwild.h"
 #include "thorncourt.h"
 #include "lodge.h"
+#include "ember.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -950,6 +980,9 @@ typedef struct {
         bool agree, copy;
     } deskBook;
     Lodge lodge;
+    HeatPanel heat;
+    CartPanel carts;
+    PullPanel pull;
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -1081,6 +1114,23 @@ void cellarWon(Game *g, int n);
 void copperMood(Game *g, int n, float d);
 void throwLid(Game *g, int n);
 void cellarTick(Game *g);
+bool emberSolid(int area, float x, float z, float r, float height);
+bool mineGap(float z, float r);
+void emberMorning(Save *p);
+const Chapter *emberChapter(const Save *p);
+const Task *emberTask(const Save *p, int quest); // NULL when Emberfall has no say
+const char *emberHint(const Game *g, int quest);
+const char *emberVisit(Game *g, int site);
+void forgeHeat(Game *g, Cmd c);
+void cartScales(Game *g, Cmd c);
+void slowPull(Game *g, Cmd c);
+bool workFoe(int n);
+void wakeWorkings(Game *g);
+int workBlow(Game *g, int n, int amount);
+void workWon(Game *g, int n);
+void colossusMood(Game *g, int n, float d);
+void huff(Game *g, int n);
+void workTick(Game *g);
 int signsRead(const Save *p, int hunt);
 bool validWild(const Save *p);
 int huntsPaid(const Save *p);
@@ -1099,6 +1149,7 @@ const char *wildVisit(Game *g, int site);
 void greetThistle(Game *g);
 // Where the gold line lies in a dangerous place, and whether an area has one.
 bool lineAt(int area, float *z);
+float refugeAt(int area);
 float ringReach(int kind);
 bool cryptFoe(int n);
 void bookmark(Game *g, int leaf);
@@ -1362,7 +1413,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 32 };
+enum { STORY_PRINTS = 35 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

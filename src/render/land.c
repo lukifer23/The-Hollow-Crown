@@ -306,6 +306,12 @@ void room(int a) {
         innRoom();
     else if (a == INN_CELLAR)
         innCellar();
+    else if (a == EMBERFALL)
+        emberTown();
+    else if (a == LISTENING_MINE)
+        listeningMine();
+    else if (a == OLD_WORKINGS)
+        oldWorkings();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

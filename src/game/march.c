@@ -113,6 +113,8 @@ bool validMarch(const Save *p) {
 bool boatsStop(const Save *p, float x, float z, float r) {
     if (sideDoor(p, x, z, r))
         return true;
+    if (p->area == LISTENING_MINE)
+        return mineGap(z, r) && (fabsf(x) > 1.7f || !(p->ember & SET_CARTS));
     if (p->area == CHOIR) {
         int channel = choirGap(z, r);
         // The raft covers the middle. Columns and open water stay on both sides.

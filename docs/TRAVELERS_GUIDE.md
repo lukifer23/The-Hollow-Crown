@@ -493,6 +493,80 @@ It only wanted to be used. Now it's back in the kitchen, and there's a sock in t
 
 </details>
 
+## A Splinter in the Mountain
+
+**Emberfall is a town inside the White Spine.** It has a forge, a hot spring and a lot of washing. The story needs patience and good ears. **There is nothing to fight in it.**
+
+It goes up on [the bell board](#the-bell-board) once you've heard the breathing under [the choir](#the-keeper-under-the-water), but you can walk there sooner. On the White Spine, follow the path east from the frozen lake. Look for the crack with no snow in it.
+
+| The snow won't settle here | Warm walls |
+|---|---|
+| ![A glowing doorway in dark rock with melted snow in front](shots/emberfall/warmDoor.jpg) | ![A cavern town with flags, lamps, houses and a forge](shots/emberfall/emberfall.jpg) |
+
+**Ondra** is the smith. Every so often the mountain winces and the forge goes out. Start with the big bellows.
+
+### The right sort of hot
+
+Bring the fire to the number on the card, no more and no less. **Left** and **Right** choose the small bellows, the big bellows or the flue. **A** pulls. **X** starts again. Press **Y** if you'd like a star on a good next move. There are three things to make and no wrong answer that can stick.
+
+![Three levers and a row of numbers from 0 to 12](shots/emberfall/bellows.png)
+
+### Two carts, one rope
+
+A lit forge means steam, and steam means the lift works. Down in the mine the bridge hangs from two carts. Use **every** stone and make both sides weigh the same. **Left** and **Right** pick a stone, **A** moves it from the ground to the left cart to the right cart. You can't fall in the gap.
+
+| The scales | The bridge |
+|---|---|
+| ![Two carts under a beam with numbered stones](shots/emberfall/twoCarts.png) | ![A level plank bridge across a dark gap](shots/emberfall/levelBridge.jpg) |
+
+**Shale** is on the other side with a tin cup. There's a spare one.
+
+<details>
+<summary>What Shale hears, and what to do about it</summary>
+
+The mountain is alive, it's asleep and it has a splinter. A drill from the palace snapped a tooth off in its side. Listen at the wall, read the brass plate on the old machine and tell Ondra. She'll make you some tongs with wool on the ends.
+
+**Pull only while the mountain breathes out.** Five gentle pulls will do it. Press at the wrong time and nothing bad happens. In Story mode it waits for you.
+
+| Shale | The wall isn't a wall |
+|---|---|
+| ![A listener in a green hood in the mine](shots/emberfall/shale.jpg) | ![A warm pink wall with a sore red patch and a brass tooth in it](shots/emberfall/breathingWall.jpg) |
+
+You get 100 XP, **Ondra's second-best apron** for the Outfits page and **the extra stool** for one of the alcoves in your cottage. Shale's seam has one new piece of sky glass each morning. The jobs board sometimes has slips from Ondra and Shale.
+
+![A traveler in a leather smith's apron on the Outfits page](shots/emberfall/apronFront.png)
+
+</details>
+
+### The old workings
+
+There's a red sign in the northwest corner. Nub painted it. **You never need to go in.** The first press of **A** reads the sign, and only the second goes through.
+
+| The sign | The gold line |
+|---|---|
+| ![A red painted sign beside a dark doorway](shots/emberfall/nubsSign.jpg) | ![A gold line across a railway in a dark stone hall](shots/emberfall/workLine.jpg) |
+
+The lamp has soup, and nothing in there crosses the gold line. If you fall you wake up by the lamp with everything you had.
+
+<details>
+<summary>What's in there</summary>
+
+**Everything is hot, and hot things hardly notice a sword.** Make them cold with [Frost](#say-please-to-the-water) (**L1 + A**) and they crack. If you haven't learned Frost, let them run into a wall or a pillar. That works too.
+
+* **Clinkers** curl up and roll in a straight line. Step sideways.
+* **Huffers** fill up and blow. Hold **R1** and the wind goes round you.
+* **The Ashen Colossus** was told to dig until somebody sent word. Nobody ever did. When it throws rubble, **stand between** the marks. Halfway through it drops two more clinkers.
+
+It doesn't break. It stops digging, goes back to the wall and sits down. Go and say hello to it afterwards.
+
+| Now something heavy | A well-earned sit down |
+|---|---|
+| ![A huge iron machine gone pale with frost](shots/emberfall/colossus.jpg) | ![The machine sitting against the wall](shots/emberfall/bigSitDown.jpg) |
+
+Two lunch boxes and a small warm stone are worth finding. With the stone in your pocket, your health creeps back to 60 when nothing is happening.
+
+</details>
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.

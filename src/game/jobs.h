@@ -60,6 +60,10 @@ enum {
     PIES_TONIGHT,
     FIDDLE_STRING,
     NAME_PLATE,
+    // And from under the mountain, on the same board.
+    TWO_LENSES,
+    WARM_HINGE,
+    COUNT_BREATHS,
     JOB_END
 };
 typedef struct {
@@ -82,6 +86,7 @@ typedef struct {
 const Job *jobAt(int id);
 bool roadJob(int id);
 bool innJob(int id);
+bool emberJob(int id);
 bool jobOpen(const Save *p, int id);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);

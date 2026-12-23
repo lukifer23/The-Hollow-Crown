@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS ? 7.2f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -408,6 +408,59 @@ void underMap(Game *g) {
         line = !(p->inn & OWN_INN)      ? "Have a look round. The price is on the board outside."
                : !(p->inn & INN_OPENED) ? "Mend any three things and the inn opens. The garden is outside."
                                         : "Ledger by the door. The hatch in the north is dangerous, and nobody has to use it.";
+        break;
+    case EMBERFALL:
+        for (int i = 0; i < emberWallCount; i++) {
+            const CryptWall *w = emberWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), i < 3 ? 0xb5573f : 0x8d6a62, 255);
+        }
+        for (int i = -4; i <= 4; i++) { // A round pool, in nine strips
+            float half = SPRING_R * sqrtf(1 - i * i / 20.25f), z = SPRING_Z + SPRING_R * i / 4.5f;
+            rect(mx(SPRING_X - half), my(z) - 3, mx(SPRING_X + half) - mx(SPRING_X - half), 7, 0x5fb9c4, 255);
+        }
+        source(ONDRA, I_HAMMER, p->ember & TOLD_ONDRA ? TEAL : GOLD);
+        source(NUB, I_LAMP, p->ember & MET_NUB ? TEAL : GOLD);
+        source(HOT_SPRING, I_HEART, TEAL);
+        source(MINE_LIFT, I_COMPASS, p->ember & LIT_FORGE ? GOLD : MUTED);
+        source(WORKINGS_GATE, I_SHIELD, p->ember & BEAT_COLOSSUS ? TEAL : RUST);
+        line = p->ember & LIT_FORGE ? "Lift in the northeast. The red sign in the northwest is dangerous, and nobody has to go."
+                                    : "The forge is at the north end. The spring is warm, and it's free.";
+        break;
+    case LISTENING_MINE:
+        rect(mx(-13), my(GAP_Z + GAP_HALF), mx(13) - mx(-13), my(GAP_Z - GAP_HALF) - my(GAP_Z + GAP_HALF), INK, 255);
+        if (p->ember & SET_CARTS)
+            rect(mx(-1.7f), my(GAP_Z + GAP_HALF), mx(1.7f) - mx(-1.7f), my(GAP_Z - GAP_HALF) - my(GAP_Z + GAP_HALF), 0xb98b58, 255);
+        for (int i = 0; i < mineWallCount; i++) {
+            const CryptWall *w = mineWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x6d5a72, 255);
+        }
+        rect(mx(-13), my(17.8f), mx(13) - mx(-13), my(15.9f) - my(17.8f), 0xd98f7a, 255);
+        source(CART_WEIGHTS, I_HAMMER, p->ember & SET_CARTS ? TEAL : GOLD);
+        source(GLASS_SEAM, I_SPARK, p->ember & SEAM_TODAY ? MUTED : GOLD);
+        source(SHALE, I_PEOPLE, p->ember & MET_SHALE ? TEAL : GOLD);
+        source(LISTEN_WALL, I_TEA, p->ember & HEARD_MOUNTAIN ? TEAL : GOLD);
+        source(DRILL_RIG, I_BOOK, p->ember & READ_DRILL ? TEAL : GOLD);
+        source(DRILL_TOOTH, I_PIN, p->ember & PULLED_SPLINTER ? TEAL : RUST);
+        line = p->ember & PULLED_SPLINTER ? "In, and out. The seam has a new bit of glass every morning."
+               : p->ember & SET_CARTS     ? "It's quiet over here. That's Shale, on the left."
+                                          : "The carts on the right level the bridge.";
+        break;
+    case OLD_WORKINGS:
+        for (int i = 0; i < workWallCount; i++) {
+            const CryptWall *w = workWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x7a5a60, 255);
+        }
+        rect(mx(-16.8f), my(WORK_LINE - .9f) - 1, mx(16.8f) - mx(-16.8f), 3, GOLD, 255);
+        source(WORK_LAMP, I_LAMP, GOLD);
+        source(TALLY_BOARD, I_BOOK, p->ember & READ_TALLY ? TEAL : CREAM);
+        source(CLINKER_CHEST, I_PACK, p->ember & CLINKER_HOARD ? TEAL : GOLD);
+        source(TOOL_CHEST, I_PACK, p->ember & TOOL_HOARD ? TEAL : GOLD);
+        source(COLOSSUS_SEAT, I_SHIELD, p->ember & BEAT_COLOSSUS ? TEAL : RUST);
+        line = p->ember & BEAT_COLOSSUS ? "It's having a sit down. The stones still like a roll."
+                                        : "Everything south of the gold line is safe. Frost cools the hot ones.";
         break;
     case INN_CELLAR:
         for (int i = 0; i < cellarWallCount; i++) {
@@ -718,6 +771,9 @@ void underMap(Game *g) {
           : p->area == THORN_COURT              ? "Back to the wood"
           : p->area == ROADHOUSE                ? "Out to Bellwater"
           : p->area == INN_CELLAR               ? "Up to the inn"
+          : p->area == EMBERFALL                ? "Out to the snow"
+          : p->area == LISTENING_MINE           ? "Up to Emberfall"
+          : p->area == OLD_WORKINGS             ? "Back to Emberfall"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

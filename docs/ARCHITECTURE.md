@@ -451,7 +451,9 @@ The 0.80 x86_64 build uses 1,032 bytes for a Save and 22,880 for a Game. Two his
 
 The 0.81 x86_64 build uses 1,056 bytes for a Save and 23,696 for a Game. Three records and three contacts raise the bound to 2,080 bytes and 248 pairs, with room for a further 252. A finished 0.80 traveler grows from 1,400 to 1,416 bytes with a look round the inn.
 
-The current 33 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
+The 0.82 x86_64 build uses 1,072 bytes for a Save and 24,976 for a Game. One record, three contacts and a piece of furniture raise the bound to 2,104 bytes and 251 pairs, with room for a further 249. A finished 0.81 traveler grows from 1,408 to 1,424 bytes with a first look at Emberfall.
+
+The current 36 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
 
@@ -634,6 +636,29 @@ A print is one list of outlines in [printshape.h](../src/render/printshape.h). T
 
 [The second board](../src/game/jobs.c) shares the five slots, their records and the needle with the first. Where the traveler stands decides which five are offered. An offer is only made if its road is open, and either board pays. Each stop carries its own area.
 
+## Room for the rest of the road
+
+Before Emberfall we counted every fixed limit against the chapters still to come. Four needed work. The save format, the bank, the renderer and the frame budget did not.
+
+* **Opponents.** `Foes` remembers who one attack has already met, in 64 bits. `foe()` now wraps the encounter number at `FOE_BITS`, so the table can grow. It holds 72. Two opponents in the same room may never share a bit, and `check41` compares every pair.
+* **Traits.** `Species.traits` says what a kind of opponent is: `TALL`, `ROOTED`, `LEADER`, `CHARGER`, `RAMMER` or `MASSIVE`. These replace a dozen scattered lists of names in the combat code. A new opponent needs one row in the table.
+* **Dangers.** One table in [crypt.c](../src/game/crypt.c) holds each signed area with its gold line and its refuge. The line and the refuge after a fall both read it.
+* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It holds 38 of 40.
+
+Every command trace that existed in 0.81 was compared on both builds. All but `odyssey`, which gains a chapter, are byte-identical.
+
+Still to come before they are needed: a second sheet of prints and a look at `LOCATIONS`, which is 23 of 32.
+
+## Emberfall
+
+[ember.c](../src/game/ember.c) owns the chapter, the seam and the old workings. [heat.c](../src/game/heat.c) and [carts.c](../src/game/carts.c) are the two boards, each with a solver that also gives the hint. [emberplan.c](../src/game/emberplan.c) holds the walls of all three rooms for walking, guidance, maps and pictures. Areas are 41 to 43, one static room each, loaded on entry.
+
+Tag `0x1b0001` holds twenty-six bits. The low twelve are the story in order, then the sign, the workings, three kinds seen and beaten, two finds, the stone, two readings and today's sky glass. `validEmber` refuses any fact without the one before it. The bridge is part of the record, so a save on the far side of a gap with no bridge is refused too.
+
+The story never reads a bit from the workings. The puzzles, the breath and the half-pulled tooth are transient and start again after a reload. The workings use the shared danger table. The Colossus keeps its two extra clinkers only while it is standing.
+
+Trees within a few meters of the door are removed after planting, as they were for the inn. Every other tree is where it has always been.
+
 ## The inn
 
 [lodge.c](../src/game/lodge.c) owns every rule about the inn. [cellarplan.c](../src/game/cellarplan.c) is the floor plan of the cellar, read by walking, enemy guidance, the map and the picture. [lodge.c in the renderer](../src/render/lodge.c) draws the house, the yard, both rooms, the pots and the ledger. Areas 39 and 40 load one static room each, on entry.
@@ -656,7 +681,7 @@ All three are absent until earned. `validInn` refuses a mended inn nobody owns, 
 
 Guests are drawn from the people a traveler has met. `innVisitor` works out who is in from the sunrise count, so nothing about them is saved.
 
-`ENCOUNTERS` is 64 of 64. **The next crowd needs a wider `Foes` or a second table first.** Speakers are 33. Print plates sit in a sheet of seven by five, 1,176 by 960 pixels.
+`ENCOUNTERS` was 64 of 64 here. [Since 0.82](#room-for-the-rest-of-the-road) it can grow. Speakers were 33. Print plates sat in a sheet of seven by five, 1,176 by 960 pixels.
 
 ## Hunts and the Thorn Court
 

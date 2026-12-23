@@ -208,6 +208,7 @@ void snowLandmarks(void) {
     sanctuary();
     lake();
     iceSheet();
+    emberGate();
     // Mail blankets and a ring of blue nesting stones.
     taper(26.32f, 5.111f, 42.7f, 3.496f, 3.572f, .083f, 18, 0x365181);
     dais(26.32f, 5.201f, 42.7f, 3.501f, .117f, 18, 0xe49049);

@@ -515,8 +515,46 @@ def ferry(m, near):
     crest(m, "WAIST", (0, .875, .208), .036, True, "FIRE")
 
 
+def apron(m, near):
+    # A leather apron that reaches the shins, with a hammer in the back of the belt.
+    # Four burn marks and one jam mark. Ondra can tell you which is which.
+    front = ((-.17, 1.24, .236), (.17, 1.24, .236), (.215, .9, .27), (-.215, .9, .27))
+    m.poly("RIBS", "LEATHER", *front, light=11)
+    m.poly("WAIST", "LEATHER", (-.215, .9, .272), (.215, .9, .272), (.235, .5, .315), (-.235, .5, .315), light=10)
+    m.poly("WAIST", "GILT", (-.235, .52, .318), (.235, .52, .318), (.236, .485, .32), (-.236, .485, .32), light=12)
+    m.poly("WAIST", "LINING", (-.13, .82, .287), (.13, .82, .287), (.12, .68, .303), (-.12, .68, .303), light=9)
+    m.stem("WAIST", "GILT", (-.13, .826, .289), (.13, .826, .289), .011, .011, 4)
+    m.stem("WAIST", "IVORY", (.06, .7, .3), (.075, .9, .295), .016, .014, 5, "bt")  # A pencil
+    for x, y, z in ((-.09, 1.02, .266), (.1, .97, .271), (-.15, .6, .312), (.13, .57, .315)):
+        diamond(m, "RIBS" if y > .9 else "WAIST", (x, y, z), .021, .021, "INK")
+    diamond(m, "WAIST", (.02, .6, .314), .026, .02, "FIRE")
+    # Straps that cross at the back, and the hammer where a cape would be.
+    for s in (-1, 1):
+        k = "R" if s > 0 else "L"
+        m.stem("RIBS", "LEATHER", (s*.15, 1.24, .23), (s*.17, 1.33, .02), .03, .03, 5)
+        m.stem("RIBS", "LEATHER", (s*.17, 1.33, 0), (-s*.13, .93, -.21), .03, .03, 5)
+        # Rolled sleeves, and gloves as long as the forearm.
+        m.profile("ARM_"+k, ["WOOL", "FABRIC", "FABRIC"], 8 if near else 5,
+                  (1.07, .142, .138, s*.285), (1.12, .15, .144, s*.286),
+                  (1.222, .148, .142, s*.286), (1.302, .084, .097, s*.268), caps="t")
+        m.profile("ELBOW_"+k, ["LEATHER", "LEATHER", "GILT"], 7 if near else 4,
+                  (.69, .116, .117, s*.285, .068), (.86, .127, .128, s*.285, .04),
+                  (.885, .137, .138, s*.285, .034), (.92, .118, .12, s*.285, .024))
+        m.profile("SHIN_"+k, ["METAL", "LEATHER"], 7 if near else 4,
+                  (.12, .116, .13, s*.12), (.2, .124, .136, s*.12), (.4, .134, .14, s*.12))
+    m.stem("WAIST", "WOOL", (-.17, .68, -.235), (.12, 1.04, -.255), .022, .018, 6, "bt")
+    m.stem("WAIST", "METAL", (.04, 1.1, -.258), (.2, .98, -.258), .052, .052, 6 if near else 4, "bt")
+    # A neckerchief the color of a good fire.
+    m.profile("RIBS", ["FIRE", "FIRE"], 10 if near else 7,
+              (1.3, .266, .21), (1.352, .25, .2), (1.394, .206, .178), caps="t")
+    m.poly("RIBS", "FIRE", (-.11, 1.32, .206), (.11, 1.32, .206), (0, 1.16, .252), light=13)
+    m.profile("WAIST", ["LEATHER", "GILT"], 9 if near else 6,
+              (.846, .238, .188), (.874, .25, .198), (.904, .245, .193))
+    crest(m, "WAIST", (0, .875, .285), .034, True, "GILT")
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry):
+    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

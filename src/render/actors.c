@@ -485,7 +485,7 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
-            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= CELLAR_CASK) || i == MARCH_DOOR || i == MARCH_OUT ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= COLOSSUS_SEAT) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -615,6 +615,7 @@ void scene(Game *g) {
             diamond(x, y + .55 + .17 * sinf(t * 3), z, b.color);
     }
     if (a == SPINE) {
+        emberGateGlow(g);
         winterScene(g);
         if (g->page == SKATING)
             return;
@@ -685,6 +686,14 @@ void scene(Game *g) {
         workScene(g);
     } else if (a == INN_CELLAR)
         cellarScene(g);
+    else if (a == EMBERFALL) {
+        emberScene(g);
+        workScene(g);
+    } else if (a == LISTENING_MINE) {
+        mineScene(g);
+        workScene(g);
+    } else if (a == OLD_WORKINGS)
+        workingsScene(g);
     else if (a == BRIAR) {
         briarScene(g);
         workScene(g);

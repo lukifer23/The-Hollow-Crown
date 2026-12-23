@@ -96,6 +96,23 @@ const Task *roadTo(int from, int to) {
     static const Task yard = {0, INN_EXIT, "Out to Bellwater"};
     static const Task stairs = {0, CELLAR_STAIRS, "Up the cellar stairs"};
     static const Task hatch = {0, INN_HATCH, "The cellar hatch"};
+    static const Task warm = {0, EMBER_GATE, "The warm crack in the Spine"};
+    static const Task snow = {0, EMBER_OUT, "Out to the White Spine"};
+    static const Task lift = {0, MINE_LIFT, "Down the lift"};
+    static const Task up = {0, MINE_UP, "Up the lift"};
+    static const Task sign = {0, WORKINGS_GATE, "Nub's red sign"};
+    static const Task lamp = {0, WORKINGS_OUT, "Back to Emberfall"};
+    if (from == OLD_WORKINGS && to != OLD_WORKINGS)
+        return &lamp;
+    if (from == LISTENING_MINE && to != LISTENING_MINE)
+        return &up;
+    if (from == EMBERFALL && to != EMBERFALL)
+        return to == LISTENING_MINE ? &lift : to == OLD_WORKINGS ? &sign : &snow;
+    if (to >= EMBERFALL && to <= OLD_WORKINGS && from != to) {
+        if (from == SPINE)
+            return &warm;
+        to = SPINE;
+    }
     if (from == INN_CELLAR && to != INN_CELLAR)
         return &stairs;
     if (from == ROADHOUSE && to != ROADHOUSE)

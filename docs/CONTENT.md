@@ -296,6 +296,18 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Print plates and field plates are fixed numbers in the tests. Append and never renumber.
 * `briar` learns Frost, crosses both rows of stones and clears the wood. `frost_opens` starts from a finished 0.78 save. `feel` checks turns, targeting, early presses and broken guards.
 
+## Quiet chapters
+
+* A main chapter may have no fight in it. If danger fits the place, put it behind its own sign and keep every fact the story needs outside.
+* The sign is read before it is a door. The first press reads and the second goes in.
+* Puzzles about one idea each, three or four short boards, every one a little longer than the last. `check41` solves every board from **every** state a player can reach, so none can be got stuck.
+* Waiting is allowed to be the answer. A wrong press during a wait costs nothing and says why.
+* In Story mode a timed step holds still until the player is ready.
+* An enemy that shrugs off a sword must have two answers, and one of them must need no magic.
+* A machine that was never told to stop can be told. It sits down, it doesn't break.
+* Put new furniture through `build/poses`. It places every piece in every spot that takes it and fails if nothing can be seen.
+* `emberfall` plays the whole chapter and the workings. `ember_opens` starts from a finished 0.81 save asleep on the path.
+
 ## Owning things
 
 * **Price from play.** Measure what each kind of road earns before choosing a number. A proud purchase should be about a dozen calm jobs away, and no fight may be needed for it. `check40` works the sum out from the jobs themselves and fails if it drifts.

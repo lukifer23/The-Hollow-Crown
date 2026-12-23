@@ -40,13 +40,13 @@ void wakeBriar(Game *g) {
 }
 bool heavyBlow(const Game *g, int n) {
     int kind = encounters[n].kind;
-    return kind == HEDGEBACK || (kind == OLD_HEDGE && !g->enemy[n].pulse);
+    return kind == HEDGEBACK || ((kind == OLD_HEDGE || kind == COLOSSUS) && !g->enemy[n].pulse);
 }
 
 // Nothing comes over the gold line to you, so nothing of yours goes over to them.
 bool behindLine(const Game *g, int n) {
     float z;
-    return (briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n)) && lineAt(g->p.area, &z) && g->p.z < z;
+    return (briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n)) && lineAt(g->p.area, &z) && g->p.z < z;
 }
 // Thorns in front of a hedgeback, bark all the way round Old Hedge.
 int briarBlow(Game *g, int n, int amount) {

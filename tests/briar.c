@@ -27,7 +27,7 @@ static void walkTo(float x, float z) {
 static void journeyTo(int site) {
     for (int hop = 0; g.p.area != sites[site].area; hop++) {
         const Task *t = wardensWay(g.p.area, sites[site].area);
-        assert(t && hop < 6);
+        assert(t && hop < 9);
         walkTo(sites[t->site].x, sites[t->site].z);
         use(t->site);
     }
@@ -35,6 +35,8 @@ static void journeyTo(int site) {
 }
 static void readSite(int site, const char *word, const char *frame) {
     look(sites[site].x, sites[site].z, .1f);
+    if (nearest(&g) != site)
+        fprintf(stderr, "Wanted %d, nearest is %d at %.1f %.1f\n", site, nearest(&g), g.p.x, g.p.z);
     assert(nearest(&g) == site);
     press(A);
     if (!strstr(g.msg, word) || g.dialog != site)
@@ -128,13 +130,13 @@ static Cmd duel(int n, bool frost) {
     float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z), face = atan2f(x, z);
     Point to = {e->x, e->z};
     bool chase = true, guard = false;
-    for (int k = BRIAR_FOES; k < CELLAR_END; k++) {
+    for (int k = BRIAR_FOES; k < WORK_END; k++) {
         const Enemy *f = g.enemy + k;
         if (!hostile(&g, k))
             continue;
         float fx = f->x - g.p.x, fz = f->z - g.p.z, fd = dist(fx, fz);
         int what = encounters[k].kind;
-        bool runs = f->drive || (f->wind && (what == HEDGEBACK || what == RATTLER || f->move == CLOCK_RUSH));
+        bool runs = f->drive || (f->wind && (is(what, CHARGER) || f->move == CLOCK_RUSH));
         if (runs && fd < 14) {
             float side = fx * cosf(f->aim) - fz * sinf(f->aim) > 0 ? -1 : 1;
             to = (Point){g.p.x + side * 3 * cosf(f->aim), g.p.z - side * 3 * sinf(f->aim)};
@@ -147,7 +149,7 @@ static Cmd duel(int n, bool frost) {
         }
         if (f->pulse && f->wave && fabsf(ringAt(f, what) - fd) < 1.1f && ringAt(f, what) < fd + .2f)
             c.hit |= Y;
-        else if (f->wind && !f->pulse && what == OLD_HEDGE && f->wind < 7 && fd < 5.2f) {
+        else if (f->wind && !f->pulse && (what == OLD_HEDGE || what == COLOSSUS) && !f->move && f->wind < 7 && fd < 5.2f) {
             c.x = sinf(atan2f(-fx, -fz) - g.p.yaw); // Too heavy for a shield. Roll away.
             c.z = cosf(atan2f(-fx, -fz) - g.p.yaw);
             c.hit |= B;
@@ -170,6 +172,15 @@ static Cmd duel(int n, bool frost) {
         return c;
     }
     float wall = 0;
+    if (chase && kind == COLOSSUS && !frost && !e->stun && !(e->wait > 8 && d < 6)) { // The same, with iron on.
+        Point best = {99, 99};
+        for (int i = 6; i < workWallCount; i++)
+            if (dist(workWalls[i].x - g.p.x, workWalls[i].z - g.p.z) < dist(best.x - g.p.x, best.z - g.p.z))
+                best = (Point){workWalls[i].x, workWalls[i].z};
+        float sx = e->x - best.x, sz = e->z - best.z, sd = fmaxf(.1f, dist(sx, sz));
+        to = (Point){best.x + 1.7f * sx / sd, best.z + 1.7f * sz / sd};
+        wall = 1;
+    }
     if (chase && kind == OLD_HEDGE && !e->stun && !(e->wait > 8 && d < 6)) { // Keep a stone behind you.
         int best = 0;
         for (int i = 1; i < briarStoneCount; i++)
@@ -241,6 +252,9 @@ void signSays(int site, const char *word, const char *frame) {
 }
 void winAgainst(int foe, const char *warning, const char *won) {
     beat(foe, false, warning, won);
+}
+void coolDown(int foe, const char *warning, const char *won) {
+    beat(foe, true, warning, won);
 }
 // Every part of the wood opens onto the middle field.
 static void toField(void) {

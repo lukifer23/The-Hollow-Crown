@@ -673,14 +673,14 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1176*960*3
-sheet = Image.frombytes("RGB",(1176,960),printed)
+assert len(printed)==1344*960*3
+sheet = Image.frombytes("RGB",(1344,960),printed)
 def print_at(i):
-    x, y = i%7*168, i//7*192
+    x, y = i%8*168, i//8*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(32+col)
+    original = print_at(35+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -1560,6 +1560,34 @@ least(inn,"lidThrow",(0,290,330,480),lambda r,g,b:r>150 and 60<g<130 and b<90,15
 least(inn,"areYouSure",(60,385,310,430),lambda r,g,b:abs(r-0x33)<12 and abs(g-0x64)<12 and abs(b-0x68)<12,4000)
 least(inn,"ledger",(48,248,592,282),lambda r,g,b:abs(r-0x33)<12 and abs(g-0x64)<12 and abs(b-0x68)<12,9000)
 print("PASS an inn for sale, an inn with a fire in it, and one flying lid")
+
+# A warm town, a mine that breathes and somewhere with a red sign on it.
+def ember_budget(frames):
+    rows = list(frames)
+    for area, enough in ((41,900),(42,900),(43,900)):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > enough, (area,len(inside))
+        assert all(int(r['tris']) < 40000 for r in inside)
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6
+ember = capture(("warmDoor","emberfall","bellows","forgeLit","standingBridge","twoCarts","levelBridge","breathingWall",
+                 "slowPull","tooth","extraStool","nubsSign","workLine","clinkerRoll","clinkerCold","colossus","bigSitDown"),
+                width=320, route="build/emberfall.txt", index="build/emberfall-points.txt", verify=True,
+                metrics=ember_budget)
+fire = lambda r,g,b:r>150 and 80<g<150 and b<80 and r>g+45
+least(ember,"warmDoor",(240,130,390,230),fire,2500) # No tree in the way of it
+rose = lambda r,g,b:r>185 and r>g+55 and g>70 and b<g+15
+least(ember,"breathingWall",(150,60,400,260),rose,9000)
+sore = lambda r,g,b:r>190 and g<110 and b<95
+least(ember,"breathingWall",(150,90,390,260),sore,5000)
+assert pixels_in(ember["tooth"],(150,90,390,260),sore)<900
+picked = lambda r,g,b:abs(r-0x33)<12 and abs(g-0x64)<12 and abs(b-0x68)<12
+least(ember,"bellows",(48,238,220,322),picked,7000)
+least(ember,"twoCarts",(272,250,368,322),picked,2500)
+least(ember,"workLine",(0,310,640,330),lambda r,g,b:r>200 and g>190 and b<170,900)
+least(ember,"clinkerRoll",(0,240,420,480),lambda r,g,b:r>220 and 110<g<200 and b<120,1500)
+least(ember,"colossus",(260,60,480,290),lambda r,g,b:b>150 and b>r+10,5000)
+least(ember,"nubsSign",(350,150,430,235),lambda r,g,b:r>190 and g<110 and b<100,2000)
+print("PASS a door in the snow, a splinter, a level bridge and a machine that has stopped")
 
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,

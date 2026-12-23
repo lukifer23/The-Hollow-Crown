@@ -515,6 +515,11 @@ void hud(Game *g) {
     case INN_BOOK:
         innPanel(g);
         break;
+    case FORGE_HEAT:
+    case CART_SCALES:
+    case SLOW_PULL:
+        emberPanel(g);
+        break;
     case SHOP:
     case SUPPLIES:
         drawShop(g);

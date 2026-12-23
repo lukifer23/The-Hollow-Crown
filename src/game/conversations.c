@@ -129,7 +129,14 @@ enum {
     BRAM_WORKS,
     FIG_PLAYS,
     READ_HATCH,
-    COPPER_HOME
+    COPPER_HOME,
+    FORGE_LIT,
+    HEARD_STONE,
+    READ_PLATE,
+    TOOTH_OUT,
+    SAW_HOOKS,
+    BIG_ONE_SAT,
+    KNOWS_EMBER
 };
 typedef struct {
     int key, evidence, required[2];
@@ -172,7 +179,8 @@ bool canDiscuss(const Save *p, int site) {
            (site != RIVER_WARDEN || (p->choir & MET_WARDEN)) &&
            (site != THISTLE || (p->wild & MET_THISTLE)) &&
            (site != HETTIE || (p->inn & MET_HETTIE)) && (site != BRAM || mended(p, MEND_KITCHEN)) &&
-           (site != FIG || mended(p, MEND_HEARTH));
+           (site != FIG || mended(p, MEND_HEARTH)) && (site != ONDRA || (p->ember & MET_ONDRA)) &&
+           (site != SHALE || (p->ember & MET_SHALE)) && (site != NUB || (p->ember & MET_NUB));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -294,6 +302,20 @@ static bool available(const Save *p, const Topic *t) {
         return p->inn & READ_CELLAR;
     case COPPER_HOME:
         return p->inn & BEAT_COPPER;
+    case FORGE_LIT:
+        return p->ember & LIT_FORGE;
+    case HEARD_STONE:
+        return p->ember & HEARD_MOUNTAIN;
+    case READ_PLATE:
+        return p->ember & READ_DRILL;
+    case TOOTH_OUT:
+        return p->ember & PULLED_SPLINTER;
+    case SAW_HOOKS:
+        return p->ember & READ_HOOKS;
+    case BIG_ONE_SAT:
+        return p->ember & BEAT_COLOSSUS;
+    case KNOWS_EMBER:
+        return p->ember & MET_ONDRA;
     case SAW_PANES:
         return p->roadLife[PANE_FISH];
     case READ_HOLD_LOG:

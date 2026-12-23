@@ -14,6 +14,9 @@ static const Notice notices[] = {
                   "At Owlhold, read the lamp log on the desk by the bunks."},
     [Q_KEEPER] = {"Keel's dry. Seats are level. I could have a boat at the red steps by supper, if somebody will pay the fare. A tale will do.   - Joss",
                   "In Bellbough, tell Joss about the red steps."},
+    [Q_EMBER] = {"My fire keeps going out and it isn't the draft. There's a town in the Spine with a warm door. Bring "
+                 "patience. I've got the arms.   - Ondra",
+                 "On the White Spine, take the path east of the lake."},
     [Q_LIGHT] = {"Help wanted at the old road fort. Must not mind wolves. Must not step on "
                  "them either. Soup provided.   - Dot",
                  "In Bellbough, take the path east from the Common Tree."},
@@ -90,6 +93,8 @@ const char *leadAction(const Save *p, int id) {
 int leadFirst(const Save *p, int id) {
     if (id == Q_LIGHT && !(p->knock & RETURN_WIRE))
         return Q_KNOCK;
+    if (id == Q_EMBER && !(p->choir & HEARD_BREATHER))
+        return leadFirst(p, Q_KEEPER);
     if (id == Q_KEEPER && !(p->march & CARRIED_WORD))
         return leadFirst(p, Q_WATERBELL);
     if ((id == Q_WATERBELL || id == Q_TRACKS) && !(p->hold & OWL_BADGE))

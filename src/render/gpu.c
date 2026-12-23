@@ -351,7 +351,7 @@ void fieldPlate(int id, int x, int y, int stage) {
 
 void drawChapter(int x, int y, int i) {
     flush(atlas, 1);
-    _Static_assert(PRINT_COLS * PRINT_ROWS == PRINT_COUNT, "complete rows of prints");
+    _Static_assert(PRINT_COLS * PRINT_ROWS >= PRINT_COUNT, "a place for every print");
     float u = 1.f / PRINT_COLS, v = 1.f / PRINT_ROWS;
     sprite(x, y, PRINT_W, PRINT_H, (i % PRINT_COLS) * u, (i / PRINT_COLS) * v, u, v, 0xffffff, 255);
     flush(storyTex, 0);
@@ -541,6 +541,18 @@ void cameraUniforms(GLuint id, int a) {
     }
     if (a == ROADHOUSE) {
         Uniform4f(GetUniformLocation(id, "fog"), .24f, .16f, .15f, 58);
+        return;
+    }
+    if (a == EMBERFALL) {
+        Uniform4f(GetUniformLocation(id, "fog"), .29f, .18f, .19f, 66);
+        return;
+    }
+    if (a == LISTENING_MINE) {
+        Uniform4f(GetUniformLocation(id, "fog"), .15f, .13f, .22f, 58);
+        return;
+    }
+    if (a == OLD_WORKINGS) {
+        Uniform4f(GetUniformLocation(id, "fog"), .2f, .12f, .16f, 56);
         return;
     }
     if (a == INN_CELLAR) {

@@ -33,14 +33,28 @@ bool inDanger(const Save *p) {
     float z;
     return lineAt(p->area, &z) && p->z > z;
 }
+// Every signed place, its gold line, and where you wake up beside the lamp.
+static const struct {
+    int area;
+    float line, refuge;
+} dangers[] = {{CRYPT, CRYPT_LINE, -18.4f},     {BRIAR, BRIAR_LINE, -18.4f},     {THORNWILD, WILD_LINE, -23.4f},
+               {THORN_COURT, COURT_LINE, -14}, {INN_CELLAR, CELLAR_LINE, -9.2f}, {OLD_WORKINGS, WORK_LINE, -18.4f}};
 bool lineAt(int area, float *z) {
-    if (area != CRYPT && area != BRIAR && area != THORNWILD && area != THORN_COURT && area != INN_CELLAR)
-        return false;
-    *z = area == INN_CELLAR ? CELLAR_LINE : area == THORN_COURT ? COURT_LINE : area == CRYPT ? CRYPT_LINE : area == BRIAR ? BRIAR_LINE : WILD_LINE;
-    return true;
+    for (int i = 0; i < COUNT(dangers); i++)
+        if (dangers[i].area == area) {
+            *z = dangers[i].line;
+            return true;
+        }
+    return false;
+}
+float refugeAt(int area) {
+    for (int i = 0; i < COUNT(dangers); i++)
+        if (dangers[i].area == area)
+            return dangers[i].refuge;
+    return 0;
 }
 bool lairFoe(int n) {
-    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n);
+    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n);
 }
 bool signedDanger(int area) {
     float z;

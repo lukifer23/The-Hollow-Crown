@@ -101,10 +101,7 @@ void innHouse(void) {
 
 // People here share the traveler's own bones. A game that nobody plays holds
 // the hair, the coat and the pose.
-typedef struct {
-    int hair, skin, style, coat, features, outfit;
-} Guest;
-static void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
+void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     static Game other;
     if (!inView(at.x, at.z, 1.6f))
         return;

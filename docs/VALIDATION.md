@@ -2336,3 +2336,46 @@ No frame reached 50 ms in play. `notices`, unchanged since 0.77, averaged 51.05 
 The display check passed from staging and after installation for 39 slips, ten print questions, 51 plates, 35 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 183 fields in 0.80 and 0.81, from either bank. The 0.80 game and a verified snapshot are kept under `.pre-081`. All earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for finding the sale board, reading the ledger at arm's length, the lid's two lanes for a young player and Fig's tune by ear.
+
+## 0.82 · Emberfall
+
+[A Splinter in the Mountain](TRAVELERS_GUIDE.md#a-splinter-in-the-mountain) adds story 41, a town, a mine, three puzzles and an optional signed dungeon. `emberfall` learns Frost, plays the whole chapter, settles everything in the old workings and ends beside the seated Colossus with 449 XP and 144 coins.
+
+* All 80 routes and 42 groups of unit checks passed on the plain build, under ASan and UBSan, and on ARMv7 under QEMU. So did the campaign, now 41 stories long, and save migration. The sound check passed on both. The picture suite printed 91 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 82 replays cover 823,777 frames.
+* **All 81 older command traces were recorded on 0.81 and 0.82.** Every one is byte-identical except `odyssey`, which goes on to the new chapter. The [wider tables and traits](ARCHITECTURE.md#room-for-the-rest-of-the-road) changed no fight.
+* [A finished 0.81 traveler](../tests/fixtures/odyssey-081.hex), made by the released 0.81 code, was asleep on the path where the door now stands. They woke beside it on clear ground, went in to get warm and kept every page, job and coin. The save grew from 1,408 to 1,424 bytes.
+* Every board of both puzzles was solved from every state a player can reach. Five breaths were pulled in all three modes with a wrong press every few ticks, and nobody was hurt.
+* 20,480 combinations of the new record were compared with an independent rule. 383 are fair and the rest are refused.
+* The Colossus was also beaten by a simple test player with no Frost. It finished with 4 health, so the Colossus now hits less hard, rests longer and tires sooner. The same player then finished with 25.
+* Tests and pictures found faults before release. **The stool could be placed in the cottage and not seen.** Trees hid the door. Thin cracks showed in the cavern walls. Two of the opponents stood slightly in the floor. A warning and a caption were too wide. All are fixed, and every piece of furniture is now checked in every place it can go.
+* Visibility matched full geometry in all 31 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`emberfall`](../benchmarks/desktop/0.82-emberfall-480.csv.gz) had a 0.258 ms median, with 0.218 ms in the town, 0.199 ms in the mine and 0.228 ms in the workings. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.81 median ms | 0.82 median ms | 0.81 p99 | 0.82 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.281 | 0.282 | 0.597 | 0.604 |
+| Village | 0.339 | 0.340 | 0.562 | 0.551 |
+
+* The package is 23,923,048 bytes, SHA-256 `6caf070e315c78ecdbe365e435b11ee12c0e01bbd50e60907d88b121b5aaf68b`, with 86 manifest entries. The ARM executable is `643939686187f0d109e1ca416228ff9552c56af72e6865a2db13bc85d2a440d4`.
+
+### Physical 0.82
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and charging, 439 MiB available and 44.3 GiB free before transfer. Both runs used the verified package in its staging folder and a disposable profile. The same files were then moved into place and their checksums verified. The recording was not repeated after installation.
+
+A 2,314-frame recording starts in the snow outside the door. It goes through the town, down the lift and over the bridge, pulls the splinter out, returns to Ondra, then settles a Clinker and the Ashen Colossus. It ended with the expected 2,500 XP and 95 coins. The two board puzzles were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| White Spine, by the door | 40 | 18.14 | 19.30 | 36.10 | 36.10 | 53.74 |
+| Emberfall | 302 | 18.14 | 18.29 | 19.04 | 19.10 | 55.13 |
+| The Listening Mine | 254 | 18.14 | 18.33 | 19.05 | 19.11 | 55.13 |
+| The old workings | 1,084 | 18.14 | 18.30 | 19.06 | 35.85 | 55.08 |
+| Menus and the slow pull | 621 | 18.14 | 18.28 | 19.07 | 21.03 | 55.13 |
+| Transitions | 12 | 18.14 | 50.26 | 50.26 | 50.26 | 47.28 |
+
+No frame reached 50 ms in play. One transition took 50.3 ms. The longest save was 2.5 ms. Peak RSS was 45,628 KiB.
+
+The display check passed for 42 slips, ten print questions, 55 plates, 38 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 186 fields in 0.81 and 0.82, from either bank. The 0.81 game and a verified snapshot are kept under `.pre-082`. All 39 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for finding the door in the snow, reading the scales at arm's length, the timing of the slow pull, the difficulty of the Colossus for a young player and both new tunes by ear.

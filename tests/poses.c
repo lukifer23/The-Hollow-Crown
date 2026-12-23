@@ -8,6 +8,7 @@
 #include "frost.h"
 #include "dungeon.h"
 #include "country.h"
+#include "room.h"
 #include <string.h>
 #include <assert.h>
 #include <float.h>
@@ -658,7 +659,38 @@ static void antlersAtRest(void) {
     printf("Stag socket worst displacement %.5f m\n", miss);
     assert(miss < .004f);
 }
+// Whatever a child can put in the cottage, they must be able to see there.
+static int furnish(Game *g, int id, int spot) {
+    for (int i = 1; i < FURNITURE_IDS; i++)
+        g->p.room.item[i] = PUT_AWAY;
+    if (id)
+        g->p.room.item[id] = spot;
+    nv = printCount = 0;
+    shelfPieces(g);
+    nookFurniture(g);
+    return nv;
+}
+static void furnished(void) {
+    static Game g;
+    g.page = PLAY;
+    g.p.area = HOME;
+    g.p.z = 30;
+    g.p.ember = EMBER_BITS;
+    eye = (V){0, 1, -30}; // Outside, looking north, with every place in view
+    int seen = 0, bare = furnish(&g, 0, 0);
+    for (int id = 1; id < FURNITURE_IDS; id++)
+        for (int spot = SILL_FIRST; spot <= BAY_LAST; spot++) {
+            if (pieceInfo(id)->nook != (spot >= BAY_FIRST))
+                continue;
+            if (furnish(&g, id, spot) < bare + 60)
+                fprintf(stderr, "%s cannot be seen in place %d\n", pieceInfo(id)->name, spot);
+            assert(nv >= bare + 60);
+            seen++;
+        }
+    printf("PASS every piece of furniture can be seen, in %d places\n", seen);
+}
 int main(void) {
+    furnished();
     meshChecks();
     packingChecks();
     nv = 0;

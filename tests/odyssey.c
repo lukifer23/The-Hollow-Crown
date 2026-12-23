@@ -701,15 +701,18 @@ void odysseyWalk(void) {
     xp = g.p.xp;
     keeperWalk(false, true);
     reached(Q_KEEPER);
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_EMBER)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_EMBER &&
+           samePages(g.index.missing, onePage(Q_EMBER)));
     mark("allForty");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // One loose page is still warm.
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    press(B);
+    assert(g.page == PLAY);
     visitReader(KEEPER, NULL);
     greetReader(KEEPER, NULL);
     press(B);
@@ -719,6 +722,39 @@ void odysseyWalk(void) {
     resumeTrip();
     assert(g.p.xp == xp + 90 && g.p.gold == 44 && g.p.outfit == FERRY_COAT && g.p.area == HOME &&
            (g.p.choir & BELL_STAYS) && !g.p.crypt && valid(&g.p));
+    go(0, -3);
+    use(LEAVE);
+    xp = g.p.xp;
+    emberWalk();
+    reached(Q_EMBER);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
+    mark("allFortyOne");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    travelTo(EMBER_OUT);
+    use(EMBER_OUT);
+    resumeTrip();
+    Site yara = liveSite(&g, YARA); // She's wherever the hour puts her.
+    trailTo(yara.x + 1.5f, yara.z - .6f);
+    greetReader(YARA, NULL);
+    askReader("warm crack", NULL);
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    visitReader(KEEPER, NULL);
+    greetReader(KEEPER, NULL);
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    findCottage("homeFromEmberfall");
+    resumeTrip();
+    assert(g.p.xp == xp + 100 && g.p.gold == 44 && g.p.outfit == SMITH_APRON && g.p.area == HOME &&
+           (g.p.ember & TOLD_ONDRA) && !(g.p.ember & READ_WORKINGS) && valid(&g.p));
 }
 
 static int primedPipe(int side) {

@@ -74,6 +74,8 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (cellarFoe(n) && !(amount = cellarBlow(g, n, amount)))
         return;
+    if (workFoe(n) && !(amount = workBlow(g, n, amount)))
+        return;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -139,6 +141,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (cellarFoe(n)) {
         cellarWon(g, n);
+        return;
+    }
+    if (workFoe(n)) {
+        workWon(g, n);
         return;
     }
     if (n >= ASH_WOLVES) {
@@ -353,7 +359,7 @@ static void projectileStep(Game *g, Missile *b, float length) {
         if ((b->passed & foe(j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
-        if (b->rise > (encounters[j].kind == WARDEN || encounters[j].kind == DROWNED_CAPTAIN || encounters[j].kind == OLD_HEDGE || encounters[j].kind == STILTS || encounters[j].kind == BRIAR_KING || encounters[j].kind == BIG_COPPER || j == ROOK || j == VESPER ? 1.69f : .754f))
+        if (b->rise > (is(encounters[j].kind, TALL) || j == ROOK || j == VESPER ? 1.69f : .754f))
             continue;
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
@@ -547,7 +553,7 @@ bool combat(Game *g, Cmd c) {
     }
     if (signedDanger(p->area)) {
         // Back by the lamp, with everything still in the bag.
-        enter(g, p->area, 0, p->area == THORNWILD ? -23.4f : p->area == THORN_COURT ? -14 : p->area == INN_CELLAR ? -9.2f : -18.4f);
+        enter(g, p->area, 0, refugeAt(p->area));
         populate(g);
         g->mana = g->energy = 100;
         updateCamera(g, true);

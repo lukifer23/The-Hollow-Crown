@@ -134,6 +134,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return trackChapter(p);
     if (quest == Q_KEEPER)
         return choirChapter(p);
+    if (quest == Q_EMBER)
+        return emberChapter(p);
     if (quest == Q_LISTENER)
         return listenerChapter(p);
     if (quest == Q_BASKET)
@@ -225,6 +227,9 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    const Task *inside = emberTask(p, quest);
+    if (inside)
+        return inside;
     const Task *below = choirTask(p, quest);
     if (below)
         return below;

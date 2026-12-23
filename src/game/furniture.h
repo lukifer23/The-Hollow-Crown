@@ -25,7 +25,8 @@ enum Furniture {
     NIGHT_GLASS = 20,
     OTTER_PRINT = 21,
     CHOIR_GLASS = 22,
-    FURNITURE_IDS = 23
+    EXTRA_STOOL = 23,
+    FURNITURE_IDS = 24
 };
 enum {
     SILL_FIRST = 1,

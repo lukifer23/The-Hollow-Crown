@@ -105,9 +105,11 @@ const Trail trails[] = {
     {BELLBOUGH, 1.45f, 5, {{26, 20.5f}, {30.5f, 16.4f}, {36, 15.2f}, {42, 15.6f}, {48.6f, 15.5f}}},
     // A little court behind the boat houses. No street has ever gone there.
     {MARCH, 2.05f, 2, {{-44, 1.9f}, {-42.8f, 1.9f}}},
+    // Out to the warm crack in the mountain, where the snow never settled.
+    {SPINE, 1.34f, 4, {{21.4f, 25}, {27, 24.6f}, {33, 24}, {38, 24}}},
 };
 const int ntrails = COUNT(trails);
-const int copperSpur = COUNT(trails) - 3;
+const int copperSpur = COUNT(trails) - 4;
 
 // The copper spur is the first road painted on an already planted district.
 // Add fresh surveys above it. Preserve this boundary when appending retrofits.
@@ -394,6 +396,11 @@ void seedUplands(int area) {
     if (area == BELLWATER)
         for (int i = 0; i < w->count; i++)
             if (fabsf(w->trees[i].x - 17.5f) < 5 && fabsf(w->trees[i].z - 3.5f) < 3.6f)
+                w->trees[i--] = w->trees[--w->count];
+    // Nothing has ever grown well on top of the warm crack.
+    if (winter)
+        for (int i = 0; i < w->count; i++)
+            if (fabsf(w->trees[i].x - 38) < 8 && fabsf(w->trees[i].z - 24) < 4.6f)
                 w->trees[i--] = w->trees[--w->count];
 }
 

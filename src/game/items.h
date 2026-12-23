@@ -74,7 +74,8 @@ enum {
     SUN_HERON = 95,
     MOSSCLOAK = 107,
     WARDEN_SASH = 119,
-    FERRY_COAT = 131
+    FERRY_COAT = 131,
+    SMITH_APRON = 143
 };
 typedef struct {
     int id, quest;

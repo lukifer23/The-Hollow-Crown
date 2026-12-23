@@ -397,6 +397,15 @@
           "ask": "Is Vesper's mantle really made of brass?",
           "reply": "Brass over goose down! Look under the collar. They riveted every quill the wrong way round. Wait. Lift your arms.",
           "again": "Clever. When you catch a blow the quills slide over each other. That's where the flash comes from."
+        },
+        {
+          "slot": 6,
+          "key": "TALLA_ONDRA",
+          "when": "KNOWS_EMBER",
+          "after": [],
+          "ask": "Ondra in Emberfall says hello.",
+          "reply": "Ondra! Still asking iron nicely? We shared one anvil and one good hammer. I got the hammer. Ondra got the jokes. I've never been sure who won.",
+          "again": "Ondra's spoon is NOT better. It's the same spoon. I've got both. I can't tell which is which."
         }
       ]
     },
@@ -931,6 +940,15 @@
           "ask": "Can you sew a sailback skin?",
           "reply": "Easier to sew a fried egg. My uncle made a cape from one. There he stood in the first rain with a nice dry line down each shoulder.",
           "again": "A wing only stays strong while it grows. Hold the skin up to a lamp. See the tiny rivers where it grew?"
+        },
+        {
+          "slot": 4,
+          "key": "YARA_WARM",
+          "when": "KNOWS_EMBER",
+          "after": [],
+          "ask": "Did you know about the warm crack?",
+          "reply": "So THAT'S where my washing dries so fast! I hung a scarf by that rock all winter. I thought it was just a very nice rock.",
+          "again": "It is a very nice rock. It's got a town in it. That's a bonus."
         }
       ]
     },
@@ -2435,6 +2453,162 @@
           "ask": "Would you play for a king who's asleep?",
           "reply": "Quietly, I would. Something with no ending, so he doesn't think he has to get up and clap. I'd just walk away playing it.",
           "again": "I've got the tune. I play it last thing, with the window open that side."
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "speaker": "ONDRA",
+      "name": "Ondra",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "ONDRA_TOWN",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why live inside a mountain?",
+          "reply": "It's warm and there's no weather. Have you SEEN the weather? My gran came in for one night, out of a blizzard. She never did find her other boot.",
+          "again": "I found the boot. It was in the flue. That explains the soup."
+        },
+        {
+          "slot": 2,
+          "key": "ONDRA_FIRE",
+          "when": "FORGE_LIT",
+          "after": [],
+          "ask": "How do you read the color of iron?",
+          "reply": "Cherry's for bending. Orange is for joining. Straw's for being proud of. White is for running to get a bucket.",
+          "again": "We've only had white once. It was a very exciting Tuesday."
+        },
+        {
+          "slot": 3,
+          "key": "ONDRA_HOOKS",
+          "when": "SAW_HOOKS",
+          "after": [],
+          "ask": "What are the six hooks for?",
+          "reply": "The five fires. My lot kept one. Every spring the smith walked down with a stool and sat with the others. That's the old story, anyway.",
+          "again": "The sixth? No idea. But my mum polished it, and hers did, so I do. Tuesdays."
+        },
+        {
+          "slot": 4,
+          "key": "ONDRA_KING",
+          "when": "READ_PLATE",
+          "after": [],
+          "ask": "Did the emperor send that drill?",
+          "reply": "It's his voice. But a voice in a horn isn't somebody deciding. Somebody could have switched it off. Nobody liked to. That's what bothers me.",
+          "again": "So now, if a thing's wrong, I say so out loud. It's embarrassing. It works."
+        },
+        {
+          "slot": 5,
+          "key": "ONDRA_SORE",
+          "when": "TOOTH_OUT",
+          "after": [],
+          "ask": "Was the mountain ever angry?",
+          "reply": "I thought so for years. I used to shout back! It was only sore. You'd wince too. I went down and said sorry to it. It took me all afternoon.",
+          "again": "It hummed. I'm counting that as 'don't mention it'."
+        },
+        {
+          "slot": 6,
+          "key": "ONDRA_TALLA",
+          "when": "FORGE_LIT",
+          "after": [],
+          "ask": "Do you know Talla in Brindlewick?",
+          "reply": "Know Talla? We were at the same anvil. Talla hits things like they owe rent. I hit things like I'm asking a favor. We both make the same spoon.",
+          "again": "Tell Talla my spoon's better. Then stand well back."
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "speaker": "SHALE",
+      "name": "Shale",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "SHALE_WHY",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why do you listen to a wall?",
+          "reply": "I came to fix the pump. I leaned on this wall to eat a sandwich, and it was breathing. I've still got the sandwich somewhere.",
+          "again": "I did fix the pump. In the end. It took nine years. It was never urgent."
+        },
+        {
+          "slot": 2,
+          "key": "SHALE_CUP",
+          "when": "HEARD_STONE",
+          "after": [],
+          "ask": "Why a tin cup?",
+          "reply": "Tried a glass. Too tinkly. Tried a boot. Never try a boot. A tin cup's just right, and at the end of the day you can have tea out of it.",
+          "again": "Nub tried a trumpet. We don't talk about the trumpet."
+        },
+        {
+          "slot": 3,
+          "key": "SHALE_WHO",
+          "when": "HEARD_STONE",
+          "after": [],
+          "ask": "What is it, down there?",
+          "reply": "Old. Older than hills, because it IS the hills. It turns over now and then and makes a valley. It doesn't want anything. It's asleep. Lovely.",
+          "again": "People always ask what it wants. It wants another five minutes. Same as you."
+        },
+        {
+          "slot": 4,
+          "key": "SHALE_CATCH",
+          "when": "TOOTH_OUT",
+          "after": [],
+          "ask": "Do you miss the catch in its breath?",
+          "reply": "No! Well. A bit. For one night. I kept waiting for it. Then I fell asleep, for the first time in years, and Nub drew a moustache on me.",
+          "again": "I kept the moustache till Friday."
+        },
+        {
+          "slot": 5,
+          "key": "SHALE_DEEP",
+          "when": "TOOTH_OUT",
+          "after": [],
+          "ask": "Does anybody live further down?",
+          "reply": "Oh yes. On still nights I hear pans. And somebody singing, very low, as you would to a baby. There's a whole country down there being quiet.",
+          "again": "I tapped once. They tapped back. Then we both got shy."
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "speaker": "NUB",
+      "name": "Nub",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "NUB_LAMP",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Is it a hard job, carrying the lamp?",
+          "reply": "It's easy till you sneeze. Then it's the hardest job in the world. I've got a way of doing it. You sneeze UP.",
+          "again": "Shale says I'm the best lamp carrier in the mountain. I'm the only one. Still counts."
+        },
+        {
+          "slot": 2,
+          "key": "NUB_LISTEN",
+          "when": "HEARD_STONE",
+          "after": [],
+          "ask": "Can you hear the mountain too?",
+          "reply": "I can hear it with my feet! Shale didn't believe me, so we did a test. I got nine out of nine. Shale's gone a bit quiet about it.",
+          "again": "You have to take your socks off. That's the secret. Don't tell anyone, I'm charging a button."
+        },
+        {
+          "slot": 3,
+          "key": "NUB_SIGN",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Did you paint the red sign?",
+          "reply": "Yes! First I put 'KEEP OUT'. But then people wondered why. So now it says why. People are all right if you tell them why.",
+          "again": "I wanted to draw a skull. Ondra said friendly but firm. So the bones are smiling."
+        },
+        {
+          "slot": 4,
+          "key": "NUB_BIG",
+          "when": "BIG_ONE_SAT",
+          "after": [],
+          "ask": "How's the Colossus getting on?",
+          "reply": "It's got my blanket and a mug. It can't drink. But it holds the mug really nicely. I think it just wanted to hold something that wasn't a rock.",
+          "again": "I told it a story yesterday. It ticked at the good bits."
         }
       ]
     }

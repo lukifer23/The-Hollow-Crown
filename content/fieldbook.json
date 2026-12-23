@@ -561,6 +561,50 @@
       "text": "It cooked for the whole road once, and then nobody came. It isn't bad. It's bored. Nothing gets through the lid, and it does love to throw the lid.",
       "look": "The far end of the cellar, past the gold line.",
       "note": "The lid goes out AND comes back. Hit it in between. When you win, all it wants is soup in it."
+    },
+    {
+      "id": 51,
+      "key": "LEAF_CLINKER",
+      "group": "NIGHT_BOOK",
+      "name": "Clinker",
+      "type": "Hot stone, rolling",
+      "home": "The old workings",
+      "text": "A lump of slag that never went cold. It curls up, thinks about it, and rolls. It can't steer. It's very embarrassed when it hits a wall.",
+      "look": "Read Nub's red sign in Emberfall. The old workings are past it.",
+      "note": "Get out of the way and it goes BONK. If you make it cold first, it cracks like a biscuit."
+    },
+    {
+      "id": 52,
+      "key": "LEAF_HUFFER",
+      "group": "NIGHT_BOOK",
+      "name": "Huffer",
+      "type": "Runaway bellows",
+      "home": "The old workings",
+      "text": "A bellows on four little feet. It was made to blow on a fire. There's no fire now, so it blows on whoever's there.",
+      "look": "Read Nub's red sign in Emberfall. The old workings are past it.",
+      "note": "It fills right up first. Hold your shield up and the wind goes round you. My hat did not go round me."
+    },
+    {
+      "id": 53,
+      "key": "LEAF_COLOSSUS",
+      "group": "NIGHT_BOOK",
+      "name": "Ashen Colossus",
+      "type": "Very tired digger",
+      "home": "The old workings",
+      "text": "It was told to dig until word came. It has a furnace for a tummy and one drill for a hand. It isn't cross. It just hasn't been told.",
+      "look": "The far end of the old workings, past the gold line.",
+      "note": "Too hot to dent. Frost it, or let it run into a pillar. Afterwards it sat down and I swear it sighed."
+    },
+    {
+      "id": 54,
+      "key": "LEAF_MOUNTAIN",
+      "group": "LEGENDS",
+      "name": "The sleeper",
+      "type": "A mountain, or nearly",
+      "home": "Under everything",
+      "text": "Older than the oldest tree. When it turns over, a valley moves. It doesn't want a crown or a war. It wants to be let sleep.",
+      "look": "Put Shale's spare cup to the wall, in the listening mine.",
+      "note": "I drew one eyelid. It took four pages. It has eyelashes like fir trees, and it smiles when it breathes out."
     }
   ]
 }

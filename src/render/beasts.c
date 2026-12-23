@@ -332,6 +332,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         coach(e, pos, t);
         return;
     }
+    if (kind >= CLINKER && kind <= COLOSSUS) {
+        slagBody(e, kind, pos, t);
+        return;
+    }
     if (kind >= POTLING && kind <= BIG_COPPER) {
         cellarBody(e, kind, pos, t);
         return;

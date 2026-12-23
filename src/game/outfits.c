@@ -25,7 +25,10 @@ const Outfit outfits[] = {
      "Read the prints on the lamp road."},
     {FERRY_COAT, Q_KEEPER, "Ferry coat",
      "Joss's spare. There is a paper boat in one pocket. No tricks. It just keeps the rain off.",
-     "Help the keeper under the water."}};
+     "Help the keeper under the water."},
+    {SMITH_APRON, Q_EMBER, "Smith's apron",
+     "Ondra's second best. Four burn marks, one jam mark. No tricks. It just keeps the sparks off.",
+     "Find out what's hurting the mountain."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)

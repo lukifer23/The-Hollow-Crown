@@ -2131,6 +2131,98 @@ def big_copper(n, key):
     return finish(p)
 
 
+@artist("LEAF_CLINKER")
+def clinker(n, key):
+    p = setting(n, "stone")
+    for i in range(4):  # Round and round, and then bonk
+        trace(TAN, 2.2, f"{22+i*20} 176 Q {32+i*20} {158-i*5} {42+i*20} 176")
+    coat("#5b4650", "96 116 L 118 78 L 156 70 L 190 92 L 200 130 L 184 168 L 146 182 L 110 164 Z")
+    coat("#7a5c62", "118 78 L 156 70 L 162 104 L 130 110 Z", INK, 1.2)
+    coat("#6a5058", "190 92 L 200 130 L 170 134 L 162 104 Z", INK, 1.2)
+    for a, b in (((130, 110), (112, 160)), ((130, 110), (162, 104)), ((162, 104), (170, 134)), ((170, 134), (148, 180)), ((130, 110), (150, 142)), ((150, 142), (170, 134))):
+        line("#ff8a3c", 5, a, b)
+        line(SUN, 1.8, a, b)
+    for x in (134, 164):
+        dot(x, 124, 8, SUN, INK)
+        dot(x + 1, 125, 3.2, DARK)
+    trace(DARK, 3, "138 150 Q 150 144 162 150")
+    for i in range(3):
+        trace(PAPER, 3, f"{122+i*26} 62 Q {116+i*26} 50 {124+i*26} 40 Q {130+i*26} 30 {122+i*26} 22")
+    return finish(p)
+
+
+@artist("LEAF_HUFFER")
+def huffer(n, key):
+    p = setting(n, "stone")
+    for i in range(4):  # All of it at once
+        trace(TAN, 2.6, f"60 {112+i*13} Q 38 {106+i*14} 12 {108+i*16}")
+    for x in (118, 146, 176, 198):
+        line(BRASS, 9, (x, 158), (x - 4, 190))
+        line(INK, 1.4, (x - 11, 191), (x + 5, 191))
+    coat("#7a4d38", "98 150 L 212 150 L 208 166 L 102 166 Z")
+    for i in range(4):
+        y = 148 - i * 19
+        coat("#a8543c" if i % 2 else "#c26a4a", f"104 {y} Q 92 {y-10} 106 {y-19} L 204 {y-19} Q 218 {y-10} 206 {y} Z")
+    coat("#7a4d38", "100 76 L 210 76 L 206 62 L 104 62 Z")
+    line(WALNUT, 7, (116, 62), (98, 34))
+    line(WALNUT, 7, (194, 62), (212, 34))
+    coat(BRASS, "104 132 L 66 118 L 66 138 L 104 152 Z")
+    dot(66, 128, 7, DARK, INK)
+    for x in (126, 154):
+        dot(x, 98, 10, SUN, INK)
+        dot(x - 2, 99, 4, DARK)
+    return finish(p)
+
+
+@artist("LEAF_COLOSSUS")
+def ashen_colossus(n, key):
+    p = setting(n, "stone")
+    for s in (-1, 1):
+        coat("#4d4252", f"{122+s*22} 152 L {122+s*50} 152 L {122+s*54} 196 L {122+s*18} 196 Z")
+    coat("#6c6070", "62 92 Q 122 70 182 92 Q 200 132 170 164 L 74 164 Q 44 132 62 92")
+    wash("#8d8194", "72 98 Q 62 132 88 158 L 100 158 Q 82 128 90 96")
+    coat(BRASS, "54 116 L 190 116 L 190 126 L 54 126 Z", INK, 1.2)
+    dot(122, 140, 21, DARK, INK, 1.4)
+    dot(122, 140, 15, "#ff8a3c", INK, 1)
+    for x in (113, 122, 131):
+        line(DARK, 3, (x, 124), (x, 156))
+    coat("#c98f3f", "96 78 L 100 44 Q 122 32 144 44 L 148 78 Q 122 88 96 78")
+    for x in (111, 133):
+        dot(x, 60, 7, SUN, INK)
+        dot(x, 61, 2.8, DARK)
+    line(DARK, 2.4, (112, 74), (132, 74))
+    dot(122, 30, 5, SUN, INK, 1)
+    line("#4d4252", 14, (62, 104), (36, 132))
+    coat(BRASS, "14 128 L 54 128 L 54 156 L 14 156 Z")
+    line("#4d4252", 14, (182, 104), (204, 126))
+    coat("#d9a03f", "186 124 L 226 124 L 206 190 Z")
+    for i in range(3):
+        line(INK, 2, (192 + i * 4, 136 + i * 14), (220 - i * 5, 132 + i * 14))
+    return finish(p)
+
+
+@artist("LEAF_MOUNTAIN")
+def the_sleeper(n, key):
+    p = setting(n, "stone")
+    # Only an eyelid. The rest would not fit in the book.
+    coat("#d98f7a", "4 60 Q 60 18 128 22 Q 200 26 240 70 L 240 200 L 4 200 Z")
+    wash("#efb28f", "18 74 Q 80 34 150 42 Q 110 62 96 106 Q 52 92 18 74")
+    trace(INK, 6, "34 118 Q 116 172 212 112")
+    for i in range(8):  # Eyelashes like fir trees
+        x = 50 + i * 21
+        y = 129 + 18 * (1 - ((i - 3.5) / 3.5) ** 2)
+        for j in range(3):
+            w = 9 - j * 2.4
+            coat(SAGE if j % 2 else REED, f"{x-w} {y+10+j*10} L {x+w} {y+10+j*10} L {x} {y+26+j*10} Z", INK, 1)
+    for i in range(12):
+        x, y = 24 + (i * 37) % 196, 52 + (i * 23) % 50
+        trace(GOLD, 2, f"{x} {y} Q {x+5} {y+4} {x+4} {y+12}")
+    dot(206, 172, 6, SUN, INK, 1)  # Somebody with a lamp, for size
+    line(DARK, 5, (198, 176), (198, 196))
+    dot(198, 170, 4.4, BUTTER, INK, 1)
+    return finish(p)
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

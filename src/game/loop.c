@@ -212,6 +212,18 @@ static void menu(Game *g, Cmd c) {
         freightInput(g, h);
         return;
     }
+    if (g->page == FORGE_HEAT) {
+        forgeHeat(g, c);
+        return;
+    }
+    if (g->page == CART_SCALES) {
+        cartScales(g, c);
+        return;
+    }
+    if (g->page == SLOW_PULL) {
+        slowPull(g, c);
+        return;
+    }
     if (g->page == INN_BOOK) {
         innInput(g, h);
         return;
@@ -589,6 +601,7 @@ static void playTick(Game *g, Cmd c) {
     wildTick(g);
     courtTick(g);
     cellarTick(g);
+    workTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

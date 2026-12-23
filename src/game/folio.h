@@ -46,6 +46,10 @@ enum {
     LEAF_POTLING,
     LEAF_SKILLET,
     LEAF_COPPER,
+    LEAF_CLINKER,
+    LEAF_HUFFER,
+    LEAF_COLOSSUS,
+    LEAF_MOUNTAIN,
     PLATE_COUNT
 };
 enum {

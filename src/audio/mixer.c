@@ -200,6 +200,10 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_CHUFF, 70 + v, amp * .8f);
         else if (kind >= POTLING && kind <= BIG_COPPER) {
             fx(m, S_STEEL, kind == BIG_COPPER ? 46 : kind == SKILLET ? 58 + v : 70 + v, amp * .7f);
+        } else if (kind >= CLINKER && kind <= COLOSSUS) {
+            if (kind != HUFFER)
+                fx(m, S_STEEL, kind == COLOSSUS ? 41 : 63 + v, amp * .7f);
+            fx(m, S_CHUFF, kind == COLOSSUS ? 38 : kind == HUFFER ? 57 + v : 66 + v, amp * .8f);
         } else if (kind >= HEDGEBACK && kind <= BRIAR_KING) {
             if (kind == RATTLER) // Spoons
                 fx(m, S_STEEL, 77 + v, amp * .5f);

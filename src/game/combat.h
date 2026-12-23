@@ -3,7 +3,7 @@
 // two legacy victories are kept in the original quest flags.
 enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN,
        HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, RATTLER, BIG_CAP, STILTS, BRIAR_KING, OLD_CORD,
-       POTLING, SKILLET, BIG_COPPER, SPECIES };
+       POTLING, SKILLET, BIG_COPPER, CLINKER, HUFFER, COLOSSUS, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -36,15 +36,22 @@ enum {
     CELLAR_FOES = COURT_END, // Two pots and two pans under the inn
     COPPER_FOE = CELLAR_FOES + 4,
     CELLAR_END,
-    ENCOUNTERS = CELLAR_END
+    WORK_FOES = CELLAR_END, // Three clinkers and two huffers in the old workings
+    COLOSSUS_FOE = WORK_FOES + 5,
+    SPILLED_FOES, // Two more, out of its own firebox
+    WORK_END = SPILLED_FOES + 2,
+    ENCOUNTERS = WORK_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;
 }
-// One bit for each foe already touched by a swing or an arrow.
+// One bit for each foe already touched by a swing or an arrow. Only foes in the
+// same place can ever be touched together, so the bits are shared between places
+// and a check keeps two neighbors from sharing one.
 typedef unsigned long long Foes;
+enum { FOE_BITS = 64 };
 static inline Foes foe(int n) {
-    return 1ull << n;
+    return 1ull << (n & (FOE_BITS - 1));
 }
 enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };
 typedef struct {
@@ -79,13 +86,26 @@ typedef struct {
     int hp, xp, coins;
     int flag, bit;
 } Encounter;
-_Static_assert(ENCOUNTERS <= 64, "Widen Foes before adding anybody else");
 extern const Encounter encounters[ENCOUNTERS];
+// What a kind is, in one place. A new creature says so here, once, and every
+// rule that used to keep its own list asks the table.
+enum {
+    TALL = 1,     // An arrow at head height still finds it.
+    ROOTED = 2,   // Too heavy to be jumped over or knocked about by a flourish
+    LEADER = 4,   // Never waits for the others to have a turn
+    CHARGER = 8,  // Every blow is a run
+    RAMMER = 16,  // Only some of them are
+    MASSIVE = TALL | ROOTED | LEADER
+};
 typedef struct {
     float speed, alert, leash, radius, reach;
     int windup, rest, damage;
+    unsigned char traits;
 } Species;
 extern const Species species[SPECIES];
+static inline bool is(int kind, int trait) {
+    return species[kind].traits & trait;
+}
 
 typedef struct {
     float x, z;

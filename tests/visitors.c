@@ -19,6 +19,8 @@ void visitReader(int who, const char *view) {
     if (view)
         mark(view);
     press(Y);
+    if (visitingSite(&g) != who)
+        fprintf(stderr, "Visit %d: page %d pin %d says %s\n", who, g.page, g.pin, g.msg);
     assert(g.page == PLAY && visitingSite(&g) == who && g.p.tracked == tracked);
     for (int hop = 0; hop < 7 && goal(&g)->site != who; hop++) {
         int site = goal(&g)->site;

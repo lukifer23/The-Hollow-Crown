@@ -8,7 +8,7 @@ enum {
     TRIM = 0xead4ae,
     BASE = 0x554858,
     IRON = 0x322e43,
-    SHALE = 0x283b53,
+    SHALEROCK = 0x283b53,
     FIRED = 0xb05038,
     GILT = 0xf5b949,
     OXIDE = 0x27717a,
@@ -67,7 +67,7 @@ static void sunDial(V at, bool west, float r, bool small) {
         }
         for (int j = 0; j < 10; j++) {
             int next = (j + 1) % 10;
-            quad(rim[j], rim[next], lens[next], lens[j], SHALE);
+            quad(rim[j], rim[next], lens[next], lens[j], SHALEROCK);
             tri(c, lens[j], lens[next], 0xffde86);
         }
     }
@@ -100,7 +100,7 @@ static void turret(const WatchWork *a, bool small) {
     taper(x, COURT_Y + start, z, r, r * .91f, h - 1 - start, 8, body);
     taper(x, y - 1, z, .91f * r, 1.104f * r, 1.35f, 8, ROCK);
     taper(x, y + .35f, z, 1.104f * r, 1.104f * r, .61f, 8, TRIM);
-    taper(x, y + .96f, z, .938f * r, .938f * r, 3.04f, 8, SHALE);
+    taper(x, y + .96f, z, .938f * r, .938f * r, 3.04f, 8, SHALEROCK);
     for (int k = 0; k < 8; k++) {
         float t = 2 * PI * k / 8;
         float u = cosf(t), v = sinf(t);
@@ -141,13 +141,13 @@ static void turret(const WatchWork *a, bool small) {
         }
     }
     float roof = high ? 11.7f : gate ? 8.54f : 6.25f;
-    taper(x, y + 4, z, r * 1.23f, r * 1.23f, .42f, 8, SHALE);
+    taper(x, y + 4, z, r * 1.23f, r * 1.23f, .42f, 8, SHALEROCK);
     taper(x, y + 4.42f, z, r * 1.23f, r * .78f, 1.89f, 8, COPPER);
     taper(x, y + 6.31f, z, r * .78f, .47f, roof, 8, OXIDE);
     taper(x, y + 6.31f + roof, z, .52f, 0, 1.5f, 6, GILT);
     if (!small) {
         taper(x, y + 4.43f, z, r * 1.24f, r * 1.2f, .17f, 8, GILT);
-        taper(x, y + 6.32f, z, r * .806f, r * .79f, .18f, 8, SHALE);
+        taper(x, y + 6.32f, z, r * .806f, r * .79f, .18f, 8, SHALEROCK);
     }
     if (gate || high)
         pennant(x, y + 6.9f + roof, z, high ? 1.83f : 1.26f, high ? GILT : FIRED, small);
@@ -245,9 +245,9 @@ static void lancet(V at, bool west, float t, float y, float depth, float scale, 
         V top = along(seam, west, 0, 1.66f * s, 0);
         quad(foot, p, u, seam, IRON);
         quad(p, q, v, u, BASE);
-        quad(q, apex, point, v, SHALE);
+        quad(q, apex, point, v, SHALEROCK);
         quad(seam, foot, apex, top, IRON);
-        tri(apex, point, top, SHALE);
+        tri(apex, point, top, SHALEROCK);
         tri(top, point, v, shine);
         V lo = along(u, west, 0, .52f * s, 0), hi = along(seam, west, 0, .52f * s, 0);
         quad(u, seam, hi, lo, OXIDE);
@@ -265,7 +265,7 @@ static void wardHouse(const WatchWork *a, bool small) {
     float w = keep ? a->d : a->w, d = keep ? a->w : a->d;
     float h = a->h, rise = keep ? 7.24f : d * .77f;
     V at = {a->x, COURT_Y, a->z};
-    Color color = keep ? OXIDE : north ? SHALE : FIRED;
+    Color color = keep ? OXIDE : north ? SHALEROCK : FIRED;
     band(at, keep, 0, -1, 0, w, h + 1, d, LIMESTONE);
     // Hipped roofs, with extra weight over the shorter stone eaves.
     V left = along(at, keep, -w * .68f, h + rise, 0),
@@ -278,7 +278,7 @@ static void wardHouse(const WatchWork *a, bool small) {
           t = along(at, keep, j * (w + .83f), h, d + .87f);
         tri(s, t, j > 0 ? right : left, shade(color, j > 0 ? .89f : 1.13f));
     }
-    band(at, keep, 0, h - .3f, 0, w + .84f, .3f, d + .88f, SHALE);
+    band(at, keep, 0, h - .3f, 0, w + .84f, .3f, d + .88f, SHALEROCK);
     if (keep) {
         // A tall center ridge capped by a hollow copper sun.
         V sun = along(at, true, 0, h + rise + 7, 0);
@@ -298,7 +298,7 @@ static void wardHouse(const WatchWork *a, bool small) {
     band(at, keep, 0, -.27f, 0, w + .14f, 1.31f, d + .13f, ROCK);
     band(at, keep, 0, h - 1.11f, 0, w + .19f, .55f, d + .17f, BASE);
     band(at, keep, 0, h - 1.4f, 0, w + .18f, .29f, d + .18f, TRIM);
-    band(at, keep, 0, h + rise - .18f, 0, w * .7f, .35f, .26f, keep ? GILT : SHALE);
+    band(at, keep, 0, h + rise - .18f, 0, w * .7f, .35f, .26f, keep ? GILT : SHALEROCK);
     for (int j = -1; j <= 1; j += 2) {
         band(at, keep, j * (w - .35f), -.13f, 0, .57f, h - .46f, d + .26f, BASE);
         band(at, keep, j * (w - .35f), h - 1.61f, 0, .63f, .43f, d + .32f, TRIM);
@@ -501,7 +501,7 @@ void watchMark(int id, float y, bool small) {
         box3(x, y + 1.11f, z, .73f, .16f, .79f, TRIM);
         if (!small) {
             // One arrow, set in dark stone, with its tip a finger short of the crown.
-            box3(x, y + 1.27f, z, .67f, .022f, .72f, SHALE);
+            box3(x, y + 1.27f, z, .67f, .022f, .72f, SHALEROCK);
             float h = y + 1.305f;
             limb((V){x - .42f, h, z}, (V){x - .08f, h, z}, .049f, .051f, 4, TRIM);
             tri((V){x + .119f, h, z}, (V){x - .132f, h, z + .204f}, (V){x - .132f, h, z - .204f},

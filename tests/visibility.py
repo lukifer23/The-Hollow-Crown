@@ -58,3 +58,5 @@ compare("briar", ("rainTub frozenTub sevenRings sevenStones onTheIce redSign lam
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake thornCourt firstCord kingRuns roseArch").split())
 compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn").split())
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
+compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
+                      "colossus bigSitDown").split())

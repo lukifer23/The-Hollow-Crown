@@ -66,31 +66,42 @@ const Encounter encounters[] = {
     [CELLAR_FOES + 2] = {"Potling", POTLING, INN_CELLAR, 4.4f, 3.4f, 26, 0, 0, 0, 0},
     [CELLAR_FOES + 3] = {"Skillet", SKILLET, INN_CELLAR, -4.6f, 4, 32, 0, 0, 0, 0},
     [COPPER_FOE] = {"The Big Copper", BIG_COPPER, INN_CELLAR, 0, 8.4f, 170, 0, 0, 0, 0},
+    [WORK_FOES] = {"Clinker", CLINKER, OLD_WORKINGS, 3.4f, -7.6f, 44, 0, 0, 0, 0},
+    [WORK_FOES + 1] = {"Clinker", CLINKER, OLD_WORKINGS, -11.6f, .8f, 44, 0, 0, 0, 0},
+    [WORK_FOES + 2] = {"Clinker", CLINKER, OLD_WORKINGS, 11.4f, 1.6f, 44, 0, 0, 0, 0},
+    [WORK_FOES + 3] = {"Huffer", HUFFER, OLD_WORKINGS, -3.6f, -3, 48, 0, 0, 0, 0},
+    [WORK_FOES + 4] = {"Huffer", HUFFER, OLD_WORKINGS, 0, 4.4f, 48, 0, 0, 0, 0},
+    [COLOSSUS_FOE] = {"Ashen Colossus", COLOSSUS, OLD_WORKINGS, 0, 14, 250, 0, 0, 0, 0},
+    [SPILLED_FOES] = {"Clinker", CLINKER, OLD_WORKINGS, -12, 10, 44, 0, 0, 0, 0},
+    [SPILLED_FOES + 1] = {"Clinker", CLINKER, OLD_WORKINGS, 12, 10, 44, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
-    [BRASS_OWL] = {0, 9, 16, .661f, 3.42f, 64, 98, 0},
-    [STAR_HERON] = {0, 36, 36, 1.22f, 39, 91, 101, 21},
-    [CROWN_ROOK] = {3.19, 24, 24, .737, 4.73, 53, 46, 0},
-    [HOUND] = {3.78, 10.1, 16, .46, 2.61, 38, 51, 13},
-    [WARDEN] = {2.41, 23, 26, .693, 3.58, 56, 54, 21},
-    [COBBLE] = {2.86, 8, 11.3, .427, 2.24, 53, 48, 12},
-    [LANTERN_MOTH] = {2.51, 9.2, 12, .397, 9.41, 61, 65, 14},
-    [SENTINEL] = {1.94, 8.6, 11, .52, 2.94, 58, 78, 15},
-    [WISP] = {3.42, 9.6, 12, .34, 7.8, 50, 62, 9},
-    [DROWNED_CAPTAIN] = {2.52, 13, 15, .68, 3.62, 54, 58, 18},
-    [HEDGEBACK] = {2.1f, 9.5f, 13, .56f, 7.6f, 46, 66, 14},
-    [GLOAMCAP] = {1, 8.6f, 12, .42f, 3.4f, 48, 78, 9},
-    [STRAW] = {2.4f, 7.6f, 13, .4f, 2.62f, 46, 70, 10},
-    [OLD_HEDGE] = {1.75f, 13, 16, 1.02f, 3.9f, 58, 64, 18},
-    [RATTLER] = {2.3f, 11, 15, .78f, 8.6f, 44, 84, 15},
-    [BIG_CAP] = {1, 10.5f, 14, .74f, 4.9f, 54, 84, 13},
-    [STILTS] = {2.2f, 12, 16, .5f, 3.7f, 56, 66, 15},
-    [BRIAR_KING] = {2, 17, 21, .95f, 3.8f, 54, 62, 16},
-    [POTLING] = {2.8f, 7.6f, 12, .4f, 2.3f, 44, 74, 8},
-    [SKILLET] = {2.2f, 7.6f, 12, .4f, 2.9f, 54, 78, 11},
-    [BIG_COPPER] = {1.7f, 10.5f, 16, .95f, 3.7f, 58, 70, 14},
-    [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0},
+    [BRASS_OWL] = {0, 9, 16, .661f, 3.42f, 64, 98, 0, 0},
+    [STAR_HERON] = {0, 36, 36, 1.22f, 39, 91, 101, 21, 0},
+    [CROWN_ROOK] = {3.19, 24, 24, .737, 4.73, 53, 46, 0, 0},
+    [HOUND] = {3.78, 10.1, 16, .46, 2.61, 38, 51, 13, 0},
+    [WARDEN] = {2.41, 23, 26, .693, 3.58, 56, 54, 21, MASSIVE},
+    [COBBLE] = {2.86, 8, 11.3, .427, 2.24, 53, 48, 12, 0},
+    [LANTERN_MOTH] = {2.51, 9.2, 12, .397, 9.41, 61, 65, 14, 0},
+    [SENTINEL] = {1.94, 8.6, 11, .52, 2.94, 58, 78, 15, 0},
+    [WISP] = {3.42, 9.6, 12, .34, 7.8, 50, 62, 9, 0},
+    [DROWNED_CAPTAIN] = {2.52, 13, 15, .68, 3.62, 54, 58, 18, TALL | LEADER},
+    [HEDGEBACK] = {2.1f, 9.5f, 13, .56f, 7.6f, 46, 66, 14, CHARGER},
+    [GLOAMCAP] = {1, 8.6f, 12, .42f, 3.4f, 48, 78, 9, 0},
+    [STRAW] = {2.4f, 7.6f, 13, .4f, 2.62f, 46, 70, 10, 0},
+    [OLD_HEDGE] = {1.75f, 13, 16, 1.02f, 3.9f, 58, 64, 18, MASSIVE | RAMMER},
+    [RATTLER] = {2.3f, 11, 15, .78f, 8.6f, 44, 84, 15, CHARGER},
+    [BIG_CAP] = {1, 10.5f, 14, .74f, 4.9f, 54, 84, 13, 0},
+    [STILTS] = {2.2f, 12, 16, .5f, 3.7f, 56, 66, 15, TALL | ROOTED},
+    [BRIAR_KING] = {2, 17, 21, .95f, 3.8f, 54, 62, 16, MASSIVE | RAMMER},
+    [POTLING] = {2.8f, 7.6f, 12, .4f, 2.3f, 44, 74, 8, 0},
+    [SKILLET] = {2.2f, 7.6f, 12, .4f, 2.9f, 54, 78, 11, 0},
+    [BIG_COPPER] = {1.7f, 10.5f, 16, .95f, 3.7f, 58, 70, 14, MASSIVE},
+    [CLINKER] = {2.3f, 8.8f, 13, .46f, 6.6f, 46, 74, 12, CHARGER},
+    [HUFFER] = {1.8f, 9, 12, .52f, 5, 52, 86, 7, 0},
+    [COLOSSUS] = {1.7f, 14, 18, 1.15f, 4.2f, 62, 72, 14, MASSIVE | RAMMER},
+    [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
 
 void populate(Game *g) {
@@ -107,6 +118,7 @@ void populate(Game *g) {
     wakeWild(g);
     wakeCourt(g);
     wakeCellar(g);
+    wakeWorkings(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -169,7 +181,13 @@ static void release(Game *g, int n, bool line, float distance) {
         e->pounce = HOUND_LANDING;
     e->wait = e->pulse ? 83 : s->rest;
     g->sound = ROAR;
-    if (kind == HEDGEBACK || kind == RATTLER || ((kind == OLD_HEDGE || kind == BRIAR_KING) && e->move == CLOCK_RUSH && !e->pulse)) {
+    if (kind == HUFFER) {
+        e->drive = GUST;
+        e->hitWave = e->wait = 0;
+        g->sound = WHIRL;
+        return;
+    }
+    if (is(kind, CHARGER) || (is(kind, RAMMER) && e->move == CLOCK_RUSH && !e->pulse)) {
         e->drive = CHARGE;
         e->hitWave = 0;
         e->wait = 0;
@@ -190,12 +208,16 @@ static void release(Game *g, int n, bool line, float distance) {
         // Three thorns with gaps you can stand in. Two, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
             fire(g, n, 0, e->x, e->z, e->aim + (g->opt.mode ? .3f * k : .5f * k - .25f), 16, s->damage * 2 / 3);
+    } else if (kind == COLOSSUS && e->move == RUBBLE) {
+        // Two hot stones, one either side of where you were. One, in the gentlest mode.
+        for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
+            fire(g, n, 0, e->x, e->z, e->aim + .2f * k, 14, s->damage * 2 / 3);
     } else if (kind == LANTERN_MOTH) {
         fire(g, n, 0, e->x, e->z, e->aim, s->reach + 1.5f, s->damage);
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
         float dot = x * sinf(e->aim) + z * cosf(e->aim);
-        float height = kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE || kind == STILTS || kind == BRIAR_KING || kind == BIG_COPPER ? 2.21f : kind == COBBLE ? .94f : 1.33f;
+        float height = is(kind, TALL) ? 2.21f : kind == COBBLE ? .94f : 1.33f;
         if (g->y <= height && line && distance < s->reach &&
             (distance < 1.03f || dot > distance * .26f))
             hurt(g, n, false);
@@ -235,7 +257,7 @@ static bool shoots(int n) {
 // together. Story mode shows a single warning. A captain waits for nobody.
 bool waitsTurn(const Game *g, int n) {
     int kind = encounters[n].kind, busy = 0;
-    if (kind == WARDEN || kind == DROWNED_CAPTAIN || kind == OLD_HEDGE || kind == BRIAR_KING || kind == BIG_COPPER)
+    if (is(kind, LEADER))
         return false;
     for (int k = 0; k < ENCOUNTERS; k++) {
         const Enemy *e = g->enemy + k;
@@ -285,7 +307,8 @@ void advanceEnemy(Game *g, int n) {
     bool captain = spawn->kind == DROWNED_CAPTAIN, old = spawn->kind == OLD_HEDGE,
          king = spawn->kind == BRIAR_KING,
          copper = spawn->kind == BIG_COPPER,
-         keeper = spawn->kind == WARDEN || captain || old || king || copper;
+         colossus = spawn->kind == COLOSSUS,
+         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -324,8 +347,11 @@ void advanceEnemy(Game *g, int n) {
         e->speed = pace;
         return;
     }
-    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n))) {
-        briarCharge(g, n);
+    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n) || workFoe(n))) {
+        if (spawn->kind == HUFFER)
+            huff(g, n);
+        else
+            briarCharge(g, n);
         return;
     }
     if (e->wind) {
@@ -383,11 +409,13 @@ void advanceEnemy(Game *g, int n) {
         kingMood(g, n, d);
     else if (copper)
         copperMood(g, n, d);
+    else if (colossus)
+        colossusMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1
                                              : keeper && e->hp <= spawn->hp * .56f;
-    if (spawn->kind == HEDGEBACK || spawn->kind == RATTLER)
+    if (is(spawn->kind, CHARGER))
         e->move = CLOCK_RUSH;
     bool wait = waitsTurn(g, n);
     if (line && !wait && d < (spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? s->reach - .3f
@@ -395,6 +423,7 @@ void advanceEnemy(Game *g, int n) {
                           : old && e->move       ? 9.5f
                           : king && e->move      ? 15
                           : copper && e->move    ? 9.5f
+                          : colossus && e->move  ? 12
                                                  : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);
@@ -437,7 +466,7 @@ void advanceEnemy(Game *g, int n) {
     }
     // Everybody else keeps a polite step back and moves around the side.
     // A sentinel holds still behind its shield instead.
-    if (wait && line && spawn->kind != SENTINEL && spawn->kind != HEDGEBACK && spawn->kind != RATTLER && d < s->reach + 1.3f) {
+    if (wait && line && spawn->kind != SENTINEL && !is(spawn->kind, CHARGER) && d < s->reach + 1.3f) {
         float a = atan2f(-dx, -dz) + (n % 2 ? .46f : -.46f), ring = s->reach + .7f;
         Point to = {p->x + ring * sinf(a), p->z + ring * cosf(a)};
         if (!solid(p->area, to.x, to.z, s->radius))

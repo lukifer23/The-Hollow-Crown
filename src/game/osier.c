@@ -87,6 +87,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_TRACKS);
     if (p->choir)
         addPage(&pages, Q_KEEPER);
+    if (p->ember)
+        addPage(&pages, Q_EMBER);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -98,6 +100,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, joinPages(onePage(Q_WATERBELL), onePage(Q_TRACKS)));
     if (!(p->march & CARRIED_WORD))
         posted = withoutPages(posted, onePage(Q_KEEPER));
+    if (!(p->choir & HEARD_BREATHER))
+        posted = withoutPages(posted, onePage(Q_EMBER));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -124,6 +128,8 @@ StoryPages availableLeads(const Save *p) {
     }
     if (!(p->march & CARRIED_WORD))
         addPage(&blocked, Q_KEEPER);
+    if (!(p->choir & HEARD_BREATHER))
+        addPage(&blocked, Q_EMBER);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -208,6 +214,9 @@ const char *loosePage(const Save *p) {
             if (completed(p, Q_WATERBELL) && !p->choir && !hasLead(p, Q_KEEPER))
                 return "A ferry ticket, still a bit damp. 'One seat. Red steps, going down. Pay with "
                        "a tale. I'm under the Common Tree in Bellbough.   - Joss'";
+            if (completed(p, Q_KEEPER) && !p->ember && !hasLead(p, Q_EMBER))
+                return "A hinge, wrapped in warm paper. 'Not frostbitten yet? Path east of the lake on the White Spine. The crack with "
+                       "no snow in it.   - Ondra'";
             return NULL;
         }
         if (schoolKnown(p))

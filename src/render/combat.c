@@ -65,6 +65,26 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
+    if (kind == COLOSSUS && e->move == RUBBLE) { // Two hot stones. Stand still, or go wide.
+        for (int j = mode ? -1 : 0; j <= (mode ? 1 : 0); j += 2) {
+            V start = at(area, e, e->aim + .2f * j, 0, .089f);
+            for (int i = 1; i <= 24; i++) {
+                V end = at(area, e, e->aim + .2f * j, 14.f * i / 24, .089f);
+                if (!missileLine(area, start.x, start.z, end.x, end.z))
+                    break;
+                if (i % 3)
+                    limb(start, end, .11f, .11f, 4, c);
+                start = end;
+            }
+        }
+        return;
+    }
+    if (kind == HUFFER) { // The whole width of the wind
+        dangerArc(area, e, r + 1, .64f, c, .069f);
+        for (int j = -1; j <= 1; j += 2)
+            limb(at(area, e, e->aim + .64f * j, near, .079f), at(area, e, e->aim + .64f * j, r + 1, .079f), .045f, .04f, 3, c);
+        return;
+    }
     if (kind == BIG_COPPER && e->move == LID_TOSS) { // As wide as the lid, there and back.
         for (int s = -1; s <= 1; s += 2) {
             V side = {.7f * s * cosf(e->aim), 0, -.7f * s * sinf(e->aim)}, start = addV(at(area, e, e->aim, 1, .089f), side);
@@ -255,7 +275,7 @@ void foes(Game *g) {
         if (i == VESPER || def->area != a || e->under || (e->hp <= 0 && !e->fading) ||
             dist(g->p.x - e->x, g->p.z - e->z) > 32)
             continue;
-        bool guard = def->kind == WARDEN || def->kind == DROWNED_CAPTAIN || def->kind == OLD_HEDGE || def->kind == STILTS || def->kind == BRIAR_KING || def->kind == BIG_COPPER;
+        bool guard = is(def->kind, TALL);
         if (e->wind || e->wave)
             warning(a, e, def->kind, g->opt.mode);
         if (!inView(e->x, e->z, 2.44f))
@@ -483,6 +503,9 @@ void danger(const Game *g) {
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
+                          : def->kind == HUFFER && (e->wind || e->drive)   ? "Shield or step aside!"
+                          : e->wind && e->move == RUBBLE                   ? g->opt.mode ? "Stand between!" : "Step aside!"
+                          : def->kind == COLOSSUS && e->chill              ? "It's cooling!   Now!"
                           : def->kind == BIG_COPPER && e->toy > 0          ? "Lid's off!   Now!"
                           : e->wind && e->move == LID_TOSS                 ? "Lid!   Step aside!"
                           : e->wind && e->move == CLOCK_VOLLEY             ? "Block or move!"

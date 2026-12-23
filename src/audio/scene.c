@@ -206,6 +206,29 @@ Soundscape listenTo(const Game *g) {
         s.theme = p->inn & HIRED_FIG ? M_INN : mended(p, MEND_HEARTH) ? M_HOLD : M_HUSH;
         s.fire = mended(p, MEND_HEARTH) ? .3f + .5f * nearSound(p, -9.7f, 0, 9) : 0;
         s.room = .22f;
+    } else if (a == EMBERFALL) {
+        bool lit = p->ember & LIT_FORGE;
+        s.theme = M_EMBER;
+        s.room = .4f;
+        s.fire = lit ? .5f * nearSound(p, 0, 13, 13) : 0;
+        s.water = .24f * nearSound(p, SPRING_X, SPRING_Z, 9);
+        s.pipes = lit ? .2f * nearSound(p, 12.8f, 15, 9) : 0;
+        if (g->page == FORGE_HEAT)
+            s.music *= .42f;
+    } else if (a == LISTENING_MINE) {
+        // The breath is the tune down here. The puzzle keeps the same time.
+        float out = g->page == SLOW_PULL ? g->pull.out : .5f - .5f * sinf(g->poseTime * DT * (p->ember & PULLED_SPLINTER ? .9f : 1.5f));
+        s.theme = M_HUSH;
+        s.room = .62f;
+        s.drips = .22f;
+        s.wind = .06f + .24f * out * nearSound(p, 0, 17, 30);
+        if (g->page == SLOW_PULL || g->page == CART_SCALES)
+            s.music *= .42f;
+    } else if (a == OLD_WORKINGS) {
+        s.theme = M_WORKINGS;
+        s.room = .56f;
+        s.fire = .34f * nearSound(p, 11.4f, 20, 13) + .34f * nearSound(p, -11.4f, 20, 13);
+        s.pipes = .18f;
     } else if (a == INN_CELLAR) {
         s.theme = M_CRYPT;
         s.room = .5f;
@@ -299,7 +322,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || (a == OLD_WORKINGS && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

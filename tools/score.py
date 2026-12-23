@@ -56,6 +56,12 @@ phrases = {
     "rest": ("Bm G Em As", ". . b f# - - / . d g . . . / . . b e - - / . . . . . ."),
     "night": ("Bm Em G F#m", "D - - C# - b / . . g e - - / . . b a - g / f# - - - . ."),
     "star": ("G Bm Em Ds", ". . . b - - / D - - F# - - / E - - b - - / a - - - . ."),
+    # Two hammers and a hum. The smith sings, and the mountain takes the low part.
+    "anvil": ("Dm C F Am","d - a d . a / c - g e - - / f . a c . a / e - - . . ."),
+    "lowbit": ("Dm Gm F Am","D - - a - f / d - g bb - - / a - f c - - / e - - - . ."),
+    "extra": ("F C Bb F","a - f c d f / g - e c - - / d f bb a g f / f - - - . ."),
+    "digdig": ("Dm Dm Bb Am","d . d a . a / d . d f . d / bb . f d . f / e . e a . ."),
+    "nobodysaid": ("Gm Dm Bb Am","g - - bb - a / f - d - - - / . . d f - g / a - - e - -"),
     "inn": ("D A G D", "a - d f# - a / C# - b a - e / d e g b - g / a - f# d - -"),
     "kettle": ("Em A Bm D", "g e f# g - b / C# a e a - C# / D - b f# - d / a - - - . ."),
     "home": ("D G Em D", "f# a D a - - / g - b d e g / b - a g - e / f# - - d - -"),
@@ -158,6 +164,8 @@ pieces = [
     ("THORNWILD", 114, "lute", "reed", "spoons _farlight spoons strawhat _farlight spoons _moth strawhat"),
     ("COURT", 88, "harp", "viol", "lastorder _decree lastorder guest _lastorder decree _guest lastorder"),
     ("INN", 152, "lute", "reed", "slowboat fastboat _slowboat homefire fastboat _guest slowboat fastboat"),
+    ("EMBER", 138, "dulcimer", "reed", "anvil lowbit _anvil extra lowbit _extra anvil lowbit"),
+    ("WORKINGS", 116, "dulcimer", "viol", "digdig _nobodysaid digdig shadows nobodysaid _digdig nobodysaid digdig"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -177,7 +185,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS")
     dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

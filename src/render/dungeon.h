@@ -48,6 +48,18 @@ void innRoom(void);
 void innScene(const Game *g);
 void innCellar(void);
 void cellarScene(const Game *g);
+// Somebody on the traveler's own bones, who looks round when you come close.
+typedef struct {
+    int hair, skin, style, coat, features, outfit;
+} Guest;
+void figure(const Game *g, Guest who, V at, float home, float reach, int seed);
+void emberTown(void);
+void emberScene(const Game *g);
+void listeningMine(void);
+void mineScene(const Game *g);
+void oldWorkings(void);
+void workingsScene(const Game *g);
+void colossusSeated(V pos, float yaw, float t);
 void thornArch(float x, float y, float z, bool crown);
 void frostScene(const Game *g);
 enum { BRIAR_GATE_X = 2 };

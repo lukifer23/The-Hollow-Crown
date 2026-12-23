@@ -226,6 +226,20 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {ROADHOUSE, -1, 2.7f, 0, .8f, 0, .9f},
                                    {ROADHOUSE, -1, -2.3f, 2.2f, .8f, 0, .9f},
                                    {INN_CELLAR, CELLAR_CASK, 7.9f, 10.2f, .8f, .8f, 1.6f},
+                                   {SPINE, EMBER_GATE, 41.6f, 24, 1.8f, 3.6f, 5},
+                                   {EMBERFALL, FORGE_BELLOWS, 6.6f, 11.8f, 1.3f, 1, 2.2f},
+                                   {EMBERFALL, FIVE_HOOKS, -6.8f, 16.4f, 1.6f, 1.4f, 3},
+                                   {EMBERFALL, -1, -1.1f, 7.6f, .5f, .3f, 1.1f},
+                                   {EMBERFALL, MINE_LIFT, 13.4f, 15.8f, 1.9f, 1.2f, 3.6f},
+                                   {EMBERFALL, WORKINGS_GATE, -16.4f, 15.6f, .8f, 1.6f, 3.4f},
+                                   {LISTENING_MINE, CART_WEIGHTS, 7.6f, -8.2f, 1, 1.7f, 1.5f},
+                                   {LISTENING_MINE, SHALE, -5.6f, 4.6f, .5f, 0, 1.2f},
+                                   {LISTENING_MINE, DRILL_RIG, 9.6f, 5.4f, 1.9f, 2.6f, 3.4f},
+                                   {LISTENING_MINE, DRILL_TOOTH, 0, 17, 13, 1.4f, 9},
+                                   {OLD_WORKINGS, WORK_LAMP, 5.8f, -19.4f, .4f, .4f, 2},
+                                   {OLD_WORKINGS, TALLY_BOARD, -5.6f, -20.2f, 1.1f, .5f, 2.4f},
+                                   {OLD_WORKINGS, CLINKER_CHEST, -16.2f, -2, .5f, .5f, .8f},
+                                   {OLD_WORKINGS, TOOL_CHEST, 16.2f, -1.6f, .5f, .6f, .9f},
                                    {THORN_COURT, KEEP_ORDER, -6, -16.9f, 1, .4f, 2},
                                    {THORN_COURT, COURT_LAMP, 6, -16.6f, .35f, .35f, 1.9f},
                                    {THORNWILD, THISTLE, 6.6f, -23.6f, .42f, 0, 1.6f},
@@ -358,6 +372,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == THORN_COURT && courtSolid(x, z, r, height))
             return true;
         if (area == INN_CELLAR && cellarSolid(x, z, r, height))
+            return true;
+        if (area >= EMBERFALL && area <= OLD_WORKINGS && emberSolid(area, x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

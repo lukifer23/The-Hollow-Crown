@@ -304,6 +304,19 @@ static void saddle(void) {
     box3(0, 1.002f, 0, .513f, .14f, .421f, COPPER);
 }
 
+// One brass leg used to be a tooth. The sixth cushion is plain.
+static void extraStool(void) {
+    for (int k = 0; k < 3; k++) {
+        float a = k * PI * 2 / 3 + 3.5f;
+        V top = {.27f * sinf(a), .56f, .27f * cosf(a)}, foot = {.42f * sinf(a), 0, .42f * cosf(a)};
+        limb(top, foot, .07f, .052f, 6, k ? BEECH : MAIZE);
+        limb((V){.33f * sinf(a), .24f, .33f * cosf(a)}, (V){.33f * sinf(a + PI * 2 / 3), .24f, .33f * cosf(a + PI * 2 / 3)}, .026f, .026f, 5, WALNUT);
+    }
+    taper(0, .54f, 0, .42f, .46f, .09f, 10, COPPER);
+    taper(0, .63f, 0, .42f, .4f, .12f, 10, 0xf2e6cc);
+    taper(0, .75f, 0, .06f, .04f, .03f, 6, MAIZE);
+}
+
 void nookFurniture(const Game *g) {
     for (int spot = BAY_FIRST; spot <= BAY_LAST; spot++) {
         V at = bayPos(spot);
@@ -313,6 +326,9 @@ void nookFurniture(const Game *g) {
         int first = nv;
         float face = bayYaw(spot);
         switch (id) {
+        case EXTRA_STOOL:
+            extraStool();
+            break;
         case SEED_CHEST:
             chest();
             break;
