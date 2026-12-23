@@ -20,6 +20,8 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P1 | Flashing on the new porch, the wheelbarrow and in other places nobody had reported | Surfaces no longer share a plane, depth has 24 bits and pools of light don't hide each other. [0.991](VALIDATION.md#0991--quick-ways-round) | `build/flicker` over the whole game, kept as a permanent test |
 | P1 | Side adventures could be on the notice board and nowhere else | A Side page, a place on the map for each, and a check that covers them all. 0.991 | `tests/discover.c` |
 | P2 | Bare rooms behind the six new doors | Furnished, with something more to do in each. 0.991 | Every room flooded for dead ends |
+| P2 | A story nobody had begun could send its map star to the place before the right one | It stops when it would turn back. 0.992 | `check74` |
+| P2 | A new room without its own sheet showed the brass vault's | Every room has one, and a test names any that hasn't. 0.992 | `tests/survey.py` |
 | P3 | A failed save closed the farewell for good | The page stays open and tries again. 0.89 | Storage failure route |
 | P3 | A Bellbough wolf ran by Hearthvale's walls | Uses its own area. 0.89 | Hunt route |
 | P1 | Big opponents fell in seconds, or could be held still until finished | Each blow does less on Adventure and Legend, and they find their feet. [0.90](VALIDATION.md#090--a-proper-fight) | Simulated fights at all three settings |

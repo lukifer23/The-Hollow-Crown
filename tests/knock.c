@@ -100,6 +100,9 @@ static void turnPipes(int i) {
     }
 }
 
+void knockEntry(void) {
+    enterWood(false);
+}
 void knockWalk(bool together) {
     enterWood(together);
     assert(goal(&g)->site == COPY_BELL);

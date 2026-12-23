@@ -168,7 +168,7 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 17 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 18 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -301,6 +301,13 @@ enum {
     CLOCK_ROOM = 63,
     COTTAGE_LOFT = 64, // Yours, once Talla has built them. See hillside.h.
     SUNROOM = 65,
+    NET_LOFT = 66, // Four in Saltwake and three in the Common Tree. See callers.h.
+    CHOWDER_HOUSE = 67,
+    CRAB_HOMES = 68,
+    TIDE_ROOM = 69,
+    TOP_BAKERY = 70,
+    ECHO_ROOM = 71,
+    ROPE_ROOM = 72,
     AREAS
 };
 typedef struct {
@@ -831,6 +838,23 @@ enum {
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
     WAYBELL_LAST = WAYBELL + 26,
+    CALL_DOOR, // Seven of each, in the order of callers.h
+    CALL_OUT = CALL_DOOR + 7,
+    CALL_AGAIN = CALL_OUT + 7,
+    NETTLE = CALL_AGAIN + 7,
+    NET_ROPE, // Red, blue, green
+    BRIM = NET_ROPE + 3,
+    WINKLE,
+    CRAB_HOUSE, // Teapot, jam jar, mitten
+    EBB = CRAB_HOUSE + 3,
+    TIDE_LIFT, // Chair, cushion, cat
+    MADDER = TIDE_LIFT + 3,
+    HARK,
+    ECHO_JAR, // Barn, well, mountain, but nobody has labelled them
+    ECHO_HOLE = ECHO_JAR + 3,
+    TWILL = ECHO_HOLE + 3,
+    SMALL_BELL, // Red, gold, green, blue
+    SMALL_BELL_LAST = SMALL_BELL + 3,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -944,6 +968,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "city.h"
 #include "again.h"
 #include "homes.h"
+#include "callers.h"
 #include "hillside.h"
 #include "housemate.h"
 #include "trades.h"
@@ -1182,6 +1207,7 @@ typedef struct {
     } deskBook;
     Lodge lodge;
     Household household;
+    Call call;
     Drawing drawing;
     Company company;
     Club club;
@@ -1459,6 +1485,21 @@ bool homesOpen(const Save *p, int site);
 const char *homesVisit(Game *g, int site);
 const char *handOver(Game *g, int site);
 void mindShop(Game *g);
+void openCounter(Game *g, int trade);
+int callOf(int area); // One of the seven in callers.h, or -1
+int callTown(int call);
+float callFacing(int call);
+int callsSeen(const Save *p);
+int nextCall(const Save *p);
+bool callsAllDone(const Save *p);
+bool validCalls(const Save *p);
+int tradeShare(const Save *p, int trade);
+int tradeRate(const Save *p, int trade);
+int tradeLimit(int trade);
+int *tradeTill(Save *p, int trade);
+void buyShare(Save *p, int trade);
+int tuneNote(int at);
+const char *callsVisit(Game *g, int site);
 void homesMorning(Save *p);
 void sweetInput(Game *g, unsigned hit);
 #define SUNROOM_X 14.45f

@@ -87,9 +87,9 @@ int spotList(const Game *g, short *ids) {
         for (int i = 0; i < SITES && n < SPOTS_MAX; i++) {
             int kind = area == FIELD && turn < SPOT_THING ? SPOT_PERSON - turn : turn;
             // The bell is as good as a neighbor.
-            int is = area == FIELD && i >= WAYBELL ? SPOT_PERSON : kindOf(i);
+            int is = area == FIELD && i >= WAYBELL && i <= WAYBELL_LAST ? SPOT_PERSON : kindOf(i);
             if (liveSite(g, i).area != area || !*sites[i].name || is != kind || !siteStands(g, i) ||
-                (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY) && !(i >= JUNIPER && kind == SPOT_PERSON) && i < WAYBELL) || (outside(area) && kind == SPOT_THING && i < WAYBELL))
+                (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY) && !(i >= JUNIPER && kind == SPOT_PERSON) && (i < WAYBELL || i > WAYBELL_LAST)) || (outside(area) && kind == SPOT_THING && i < WAYBELL))
                 continue;
             bool listed = false;
             for (int k = 0; k < nlandmarks && outside(area); k++)
@@ -149,13 +149,14 @@ const Task *journeysEnd(const Game *g, int quest, int *area) {
     Game *walker = (Game *)g;
     int home = g->p.area, at = FIELD;
     const Task *t = NULL;
+    bool seen[AREAS] = {[FIELD] = true}; // A story nobody has begun can point back the way it came
     for (int doors = 0; doors < AREAS; doors++) {
         walker->p.area = at;
         t = questStep(g, quest);
         int next = t && (unsigned)t->site < SITES && sites[t->site].area == at ? wayTo(t->site) : -1;
-        if (next < 0)
+        if (next < 0 || seen[next])
             break;
-        at = next;
+        seen[at = next] = true;
     }
     walker->p.area = home;
     *area = at;

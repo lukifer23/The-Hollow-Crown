@@ -289,7 +289,7 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_INN;
         s.room = a == SUNROOM ? .1f : .18f;
         s.wind = a == SUNROOM ? .05f : .03f;
-    } else if (houseOf(a) >= 0) {
+    } else if (houseOf(a) >= 0 || callOf(a) >= 0) {
         s.theme = M_INN;
         s.room = .16f;
         s.fire = a == TALLA_KITCHEN ? .4f * nearSound(p, -5, 3.9f, 7) : 0;

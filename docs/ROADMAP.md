@@ -32,7 +32,7 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 
 * [x] **0.99 · Muddy Knees.** Three trades.
 * [x] **0.991 · Quick ways round.** [Waybells](TRAVELERS_GUIDE.md#waybells) between found places, no more flashing, a lighter frame everywhere, six furnished rooms, and permanent checks that nothing to do can go missing from the lists and maps.
-* [ ] **0.992 · Doors in Saltwake and Bellbough.** Homes and shops with somebody in them, something to do and a funny story. No plain or empty rooms.
+* [x] **0.992 · Doors in Saltwake and Bellbough.** [Seven of them](TRAVELERS_GUIDE.md#do-come-in), with five puzzles, two shops to buy into and somebody in every one. No plain or empty rooms.
 * [ ] **0.993 · Doors in Hushwater, Emberfall and King's Rest.**
 * [ ] **0.994 · Wild things.** More kinds of animals, more of them, and new enemies where they belong. Danger is signed, and stays away from towns and main roads.
 * [ ] **0.995 · Treasures.** Weapons, one-of-a-kind items, collections and somewhere at home to show them. Better uses for Frost, Glow and the bell maul.

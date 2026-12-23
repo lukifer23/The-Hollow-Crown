@@ -1766,6 +1766,32 @@ least(homes,"torHimself",(200,20,360,190),lambda r,g,b:r>200 and 140<g<210 and b
 least(homes,"allTogether",(0,80,160,300),lambda r,g,b:r>240 and g>240 and b>225,5000) # A white face, saying three
 print("PASS six rooms, a goose, a hare, a stag and a clock that's right")
 
+# Seven more, by the sea and in the big tree.
+def calls_budget(first, last):
+    def check(frames):
+        rows = list(frames)
+        for area in range(first,last):
+            inside = [r for r in rows if int(r['area'])==area]
+            assert len(inside) > 150, (area,len(inside))
+            assert all(int(r['tris']) < 20000 for r in inside), (area,max(int(r['tris']) for r in inside))
+            assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
+    return check
+salt = capture(("tangleDoor","tangle","greenRope","crabInAKnot","secondBowl","rightShell","dryRoom","dryCat"),
+               width=320, route="build/saltdoors.txt", index="build/saltdoors-points.txt", verify=True, metrics=calls_budget(66,70))
+tree = capture(("bakeryDoor","upsideBakery","echoDoor","echoOffice","ropeDoor","twillsRopes","supper"),
+               width=320, route="build/treedoors.txt", index="build/treedoors-points.txt", verify=True, metrics=calls_budget(70,73))
+room = (0,60,640,330)
+least(salt,"tangle",room,lambda r,g,b:g>r+15 and g>200 and b>r and b>185,40000)
+least(salt,"greenRope",room,lambda r,g,b:80<r<115 and 140<g<165 and b>200,500) # The blue one's still at the bottom
+assert pixels_in(salt["crabInAKnot"],room,lambda r,g,b:80<r<115 and 140<g<165 and b>200)<200 # And now it's in a coil
+least(salt,"secondBowl",room,lambda r,g,b:r>235 and 195<g<235 and 130<b<190,40000)
+least(salt,"rightShell",room,lambda r,g,b:r>225 and 185<g<225 and 170<b<215 and r>b+18,33000)
+least(salt,"dryRoom",room,lambda r,g,b:b>g+8 and g>r+25 and b>185,40000)
+least(tree,"upsideBakery",room,lambda r,g,b:r>235 and 195<g<235 and 130<b<190,40000)
+least(tree,"echoOffice",room,lambda r,g,b:b>g+25 and r>g+8 and b>190,45000)
+least(tree,"twillsRopes",room,lambda r,g,b:g>r+15 and r>b+15 and g>190,30000)
+print("PASS seven doors with a picture over each, one crab in a knot, one dry cat and three ropes of the right color")
+
 # A cottage before and after. The drawing on the plans changes with it.
 grown = capture(("firstPlans","skyAndPlum","newPaint","windowBoxes"), width=320, route="build/roomtogrow.txt",
                 index="build/roomtogrow-points.txt", verify=True)

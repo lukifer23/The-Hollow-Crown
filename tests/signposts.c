@@ -72,7 +72,8 @@ void reachByGuide(int site) {
     bool barge = site == BARGE_STAIR;
     bool hill = site == HILL_SEAT; // No arrow goes there. Somebody has to put a flag on it.
     bool stand = site >= CART_HIGH && site <= CART_LOW;
-    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift || trail || barge || hill) &&
+    bool door = site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS;
+    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift || trail || barge || hill || door) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -94,6 +95,9 @@ void reachByGuide(int site) {
             walk.p.followFlag = 1;
             walk.pin = PERSONAL;
             assert(valid(&walk.p));
+        } else if (door) { // From the map, or from the notice on the board
+            followSpot(&walk, site);
+            assert(goal(&walk)->site == site);
         } else if (trail) {
             walk.p.amber = site == HOOF_CHALK    ? HUB_MARK
                            : site == FERRY_BOOTS ? SAW_CHALK
@@ -149,6 +153,8 @@ void reachByGuide(int site) {
             assert(!walk.pin && !walk.p.riding && valid(&walk.p));
             assert(walk.p.area == GREAT_HALL + (site - HALL_DOOR) &&
                    !solid(walk.p.area, walk.p.x, walk.p.z, .32f));
+        } else if (door) {
+            assert(walk.page == PLAY && walk.p.area == NET_LOFT + site - CALL_DOOR && !walk.p.riding && valid(&walk.p));
         } else if (lift) {
             assert(walk.page == PLAY && walk.p.area == HOURWELL && !walk.p.riding &&
                    valid(&walk.p));

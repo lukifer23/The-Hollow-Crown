@@ -357,6 +357,8 @@ void room(int a) {
         badWinterRoom();
     else if (houseOf(a) >= 0)
         homeRoom(a);
+    else if (callOf(a) >= 0)
+        callRoom(a);
     else if (ownRoom(a))
         annexRoom(a);
     else if (inSkyworks(a) || a == NIGHT_ROOM)

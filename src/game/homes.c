@@ -72,14 +72,14 @@ bool validHomes(const Save *p) {
 }
 void mindShop(Game *g) {
     Save *p = &g->p;
-    int before = p->sweetTill, cap = shopLimit();
-    if (!shopRate(p) || before >= cap)
-        return;
-    p->sweetTill += shopRate(p);
-    if (p->sweetTill > cap)
-        p->sweetTill = cap;
-    if (before / DAY_TICKS != p->sweetTill / DAY_TICKS)
-        g->save = 1;
+    for (int k = 0; k < TRADES_OPEN; k++) {
+        int *till = tradeTill(p, k), before = *till, cap = tradeLimit(k);
+        if (!tradeRate(p, k) || before >= cap)
+            continue;
+        *till = before + tradeRate(p, k) > cap ? cap : before + tradeRate(p, k);
+        if (before / DAY_TICKS != *till / DAY_TICKS)
+            g->save = 1;
+    }
 }
 void homesMorning(Save *p) {
     p->homes &= ~(unsigned)TOAST_TODAY;
@@ -339,8 +339,10 @@ static const char *mabel(Game *g) {
     return "Lost Property. I'm Mabel. Everything ends up here in the end, even me. Pick something off the table and see if you can work out whose it is.";
 }
 
-void openSweets(Game *g) {
+void openCounter(Game *g, int trade) {
     g->page = SWEET_COUNTER;
+    g->household.trade = trade;
+    g->household.eaten = 0;
     g->row = 0;
     g->household.sure = false;
     g->notice = 0;
@@ -349,6 +351,8 @@ void openSweets(Game *g) {
 void sweetInput(Game *g, unsigned h) {
     Save *p = &g->p;
     bool *sure = &g->household.sure;
+    int trade = g->household.trade;
+    const Counter *shop = counters + trade;
     if (h & (B | START | SELECT)) {
         if (*sure && (h & B)) {
             *sure = false;
@@ -369,7 +373,7 @@ void sweetInput(Game *g, unsigned h) {
     if (!(h & A))
         return;
     if (g->row < SWEETS) {
-        const Sweet *s = sweets + g->row;
+        const Sweet *s = shop->goods + g->row;
         if (p->gold < s->price) {
             note(g, "Not enough coins yet");
             return;
@@ -384,12 +388,12 @@ void sweetInput(Game *g, unsigned h) {
         return;
     }
     if (g->row == SWEETS) {
-        int n = shopShare(p);
+        int n = tradeShare(p, trade);
         if (n == SHOP_PARTS) {
-            note(g, "Dilly has everything she needs");
+            note(g, shop->full);
             return;
         }
-        if (p->gold < shopParts[n].price) {
+        if (p->gold < shop->parts[n].price) {
             note(g, "Not enough coins yet. It'll wait.");
             return;
         }
@@ -398,16 +402,16 @@ void sweetInput(Game *g, unsigned h) {
             return;
         }
         *sure = false;
-        p->gold -= shopParts[n].price;
-        p->homes = (p->homes & ~(3u * SHOP_SHARE)) | (unsigned)(n + 1) * SHOP_SHARE;
+        p->gold -= shop->parts[n].price;
+        buyShare(p, trade);
         g->save = 1;
         g->sound = BELL;
         note(g, n ? "Paid! Come round the counter and look" : "You're partners!");
         return;
     }
-    int coins = p->sweetTill / DAY_TICKS;
-    if (!shopShare(p) || !coins) {
-        note(g, shopShare(p) ? "No whole coins in your jar yet" : "Buy a share, and there'll be a jar for you");
+    int *till = tradeTill(p, trade), coins = *till / DAY_TICKS;
+    if (!tradeShare(p, trade) || !coins) {
+        note(g, tradeShare(p, trade) ? "No whole coins in your jar yet" : "Buy a share, and there'll be a jar for you");
         return;
     }
     if (coins > 9999 - p->gold)
@@ -416,7 +420,7 @@ void sweetInput(Game *g, unsigned h) {
         note(g, "Purse full. The jar will wait.");
         return;
     }
-    p->sweetTill -= coins * DAY_TICKS;
+    *till -= coins * DAY_TICKS;
     p->gold += coins;
     char line[64];
     snprintf(line, sizeof line, "%d coin%s from your jar", coins, coins == 1 ? "" : "s");
@@ -496,7 +500,7 @@ const char *homesVisit(Game *g, int site) {
         return windClock(g, site - CLOCK_DIAL);
     switch (site) {
     case DILLY:
-        openSweets(g);
+        openCounter(g, SWEET_TRADE);
         return NULL;
     case TOFFEE_PULL:
         g->sound = UI;

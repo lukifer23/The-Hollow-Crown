@@ -28,6 +28,7 @@ typedef struct {
 } Clash;
 static Facet facets[60000];
 static int count;
+static int country = FIELD; // Whose ground it stands on
 static float wide, deep; // How far anybody can be from the middle
 
 static V minus(V a, V b) {
@@ -134,7 +135,7 @@ static void scan(const char *name, bool outdoors, int show) {
             if (!hits || s->size * hits / 21 < .004f)
                 continue;
             for (int k = 0; k < hits; k += 1 + hits / 6, tried++)
-                seen += visible(in[k], s->n, outdoors ? ground(in[k].x, in[k].z) : 0);
+                seen += visible(in[k], s->n, !outdoors ? 0 : country == FIELD ? ground(in[k].x, in[k].z) : countryGround(country, in[k].x, in[k].z));
             if (seen && n < COUNT(found)) {
                 found[n] = (Clash){in[0], s->size * hits / 21 * seen / tried, a->color[0] << 16 | a->color[1] << 8 | a->color[2], b->color[0] << 16 | b->color[1] << 8 | b->color[2]};
                 sum += found[n++].size;
@@ -193,8 +194,33 @@ int main(int argc, char **argv) {
         if (!outside(a) || !MINE(200 + a))
             continue;
         nv = 0;
+        country = a;
         buildLandmarks(a);
         scan(places[a].name, true, one ? 20 : 0);
+        country = FIELD;
+        places_++;
+    }
+    if (MINE(300)) { // The town by the sea, and the doors in it
+        int done[8], n = 0;
+        for (int k = 0; k < SALT_CALLS; k++) {
+            const Site *s = sites + CALL_DOOR + k;
+            int i = blockX(s->x), j = blockZ(s->z), old = 0;
+            for (int m = 0; m < n; m++)
+                old |= done[m] == i * 1000 + j;
+            if (old)
+                continue;
+            done[n++] = i * 1000 + j;
+            nv = 0;
+            tidePage(i, j, false);
+            scan("Saltwake", true, one ? 20 : 0);
+            places_++;
+        }
+    }
+    if (MINE(301)) { // And the doors in the tree
+        nv = 0;
+        country = BELLBOUGH;
+        bellboughCell(0, (int)floorf(TREE_COURT_Z / 16.f) * 16);
+        scan("The Common Tree", true, one ? 20 : 0);
         places_++;
     }
     fflush(stdout);

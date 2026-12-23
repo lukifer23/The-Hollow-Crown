@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 ? 21 : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -684,6 +684,65 @@ void underMap(Game *g) {
         source(SPRING_DRAWERS, I_PACK, CREAM);
         line = p->homes & CLOCKS_DONE ? "It's three o'clock. It's always three o'clock." : "Cobb wants three o'clock on all three. They each have their own idea of an hour.";
         break;
+#define BLOCK(x0, z0, x1, z1, c) rect(mx(x0), my(z1), mx(x1) - mx(x0), my(z0) - my(z1), c, 255)
+    case NET_LOFT:
+        BLOCK(-2.7f, 2.9f, 2.7f, 3.9f, 0x3f8f8c);
+        source(CALL_AGAIN + TANGLE, I_PACK, CREAM);
+        source(NETTLE, I_PEOPLE, GOLD);
+        for (int i = 0; i < NET_ROPES; i++)
+            source(NET_ROPE + i, I_HAMMER, p->calls & KNOT_DONE ? TEAL : GOLD);
+        line = p->calls & KNOT_DONE ? "Three ropes, three coils, and one crab who's staying." : "Three ropes in one big knot. Pull whichever's on top.";
+        break;
+    case CHOWDER_HOUSE:
+        BLOCK(-2.2f, 1.4f, 2.2f, 2.4f, 0xd07a58);
+        source(CALL_AGAIN + SECOND_BOWL, I_HEART, CREAM);
+        source(BRIM, I_PEOPLE, GOLD);
+        line = tradeShare(p, BOWL_TRADE) ? "Your jar is by the ladle. It fills up while you're out." : "Ask Brim what's in the pot. There's a share for sale, too.";
+        break;
+    case CRAB_HOMES:
+        BLOCK(-2, 1.4f, 2, 2.4f, 0x59b6a6);
+        BLOCK(-5.8f, -2.5f, -4.8f, 3.3f, 0xb98b58);
+        source(CALL_AGAIN + RIGHT_SHELL, I_BOOK, CREAM);
+        source(WINKLE, I_PEOPLE, GOLD);
+        for (int i = 0; i < CRABS; i++)
+            source(CRAB_HOUSE + i, I_PACK, p->calls & CRABS_DONE ? TEAL : GOLD);
+        line = p->calls & CRABS_DONE ? "Every crab has the right house. Gerald's lid is on." : "Three fussy crabs, and three houses. Ask Winkle who wants what.";
+        break;
+    case TIDE_ROOM:
+        BLOCK(1.75f, -1.25f, 3.45f, .05f, 0xb98b58);
+        source(CALL_AGAIN + DRY_ROOM, I_BOOK, CREAM);
+        source(EBB, I_PEOPLE, GOLD);
+        for (int i = 0; i < LIFTS; i++)
+            source(TIDE_LIFT + i, i == LIFTS - 1 ? I_PAW : I_PACK, p->calls & TIDE_DONE ? TEAL : GOLD);
+        line = p->calls & TIDE_DONE ? "The tide came in. The cat's quite dry." : "Everything goes up on the table before four. The cat goes last.";
+        break;
+    case TOP_BAKERY:
+        BLOCK(-2.4f, 1.4f, 2.4f, 2.4f, 0xb98b58);
+        source(CALL_AGAIN + UPSIDE_BAKERY, I_HEART, CREAM);
+        source(MADDER, I_PEOPLE, GOLD);
+        line = tradeShare(p, BAKERY_TRADE) ? "Your jar is stuck under a shelf. It fills up while you're out." : "Ask Madder for a bun. There's a share for sale, too.";
+        break;
+    case ECHO_ROOM:
+        BLOCK(-1.5f, 1, 1.5f, 1.9f, 0x8468a6);
+        source(CALL_AGAIN + ECHO_OFFICE, I_BELL, CREAM);
+        source(HARK, I_PEOPLE, GOLD);
+        for (int i = 0; i < ECHOES; i++) {
+            bool home = p->calls & ECHOES_DONE || (g->p.area == ECHO_ROOM && g->call.filed >> i & 1);
+            source(ECHO_JAR + i, I_PACK, home ? TEAL : GOLD);
+            source(ECHO_HOLE + i, I_BELL, home ? TEAL : GOLD);
+        }
+        line = p->calls & ECHOES_DONE ? "All the echoes have gone home. Hark kept one." : "Listen to a jar on the west side, then take it to its hole in the north wall.";
+        break;
+    case ROPE_ROOM: {
+        static const int rope[SMALL_BELLS] = {0xe85a42, 0xffc55e, 0x6fc06a, 0x5f93d8};
+        source(CALL_AGAIN + TWILLS_ROPES, I_PACK, CREAM);
+        source(TWILL, I_PEOPLE, GOLD);
+        for (int i = 0; i < SMALL_BELLS; i++)
+            source(SMALL_BELL + i, I_BELL, rope[i]);
+        line = p->calls & TUNE_DONE ? "Play what you like. They'll bring their own spoons." : "Red, gold, green, gold, blue. That's the tune for supper.";
+        break;
+    }
+#undef BLOCK
     case BAD_WINTER:
         for (int i = 0; i < winterWallCount; i++) {
             const CryptWall *w = winterWalls + i;
@@ -1005,7 +1064,7 @@ void underMap(Game *g) {
         line =
             "Moon, star, sun. Sing it three times. Lit stones stay green. Turn the wheel up north.";
         break;
-    default:
+    default: // The brass vault, and only the brass vault. tests/survey.py makes sure.
         for (int i = 0; i < 3; i++) {
             int k = (int[]){MOON, STAR, SUN}[i];
             glyph(mx(sites[k].x), my(sites[k].z), i, p->puzzle > i ? TEAL : CREAM);
@@ -1101,6 +1160,7 @@ void underMap(Game *g) {
           : p->area == SUN_STORE                ? "Up to the round room"
           : p->area == BAD_WINTER               ? "Out to the warm"
           : houseOf(p->area) >= 0               ? "Out to Brindlewick"
+          : callOf(p->area) >= 0                ? sites[CALL_OUT + callOf(p->area)].name
           : p->area == COTTAGE_LOFT             ? "Down the ladder"
           : p->area == SUNROOM                  ? "Out to the garden"
           : p->area == HOURWELL                 ? "To the Noon Cage"

@@ -6,9 +6,6 @@
 
 // The insides of six houses in Brindlewick. One set of joinery, and then
 // everything that people have carried in since.
-typedef struct {
-    Color wall, panel, trim, boards;
-} Decor;
 static const Decor decor6[HOUSEHOLDS] = {
     {0xf9c9cf, 0xe58fa6, 0xfff0dc, 0xb9744e}, // The Sugar Mouse
     {0xe9b27a, 0xa8553c, 0x6b3a35, 0x97604a}, // Talla's kitchen
@@ -21,9 +18,7 @@ static const Color fur[KITTENS] = {0xf4efe6, 0xe89a4a, 0x4a4660, 0xf3ddb0, 0x9aa
 static const Color bib[KITTENS] = {0x2f2b3c, 0xfff0d8, 0x6a6684, 0xffffff, 0xffffff, 0x5f3a2a};
 enum { CEILING = CEILING_AT };
 
-static void shell(int house) {
-    const Decor *c = decor6 + house;
-    float w = places[SWEET_SHOP + house].width, d = places[SWEET_SHOP + house].depth;
+void roomShell(const Decor *c, float w, float d) {
     box3(0, -.3f, 0, w, .28f, d, OAKDARK);
     int n = (int)(w * 2.2f);
     for (int i = 0; i < n; i++) {
@@ -109,7 +104,7 @@ void kitten(V at, float turn, int who, float t, bool asleep) {
             part(&q, (V){-.1f, .16f + .06f * i, -.06f + .03f * i}, (V){.1f, .16f + .06f * i, -.06f + .03f * i}, .02f, .02f, 4, pale);
 }
 // Two warm lamps in every room, and somewhere for the light to land.
-static void lamps(int area, Color shadeColor) {
+void roomLamps(int area, Color shadeColor) {
     for (int k = -1; k <= 1; k += 2) {
         float x = 2.7f * k;
         limb((V){x, CEILING, -.4f}, (V){x, 3.5f, -.4f}, .02f, .02f, 4, INKY);
@@ -120,7 +115,7 @@ static void lamps(int area, Color shadeColor) {
         lampPool(area, x, -.4f, 2.5f, 110);
     }
 }
-static void pane(const Face *f, float u, Color curtain) {
+void pane(const Face *f, float u, Color curtain) {
     static const Glazing glass = {0xb98a5c, 0xfff0dc, 0xfff0c0, OAKDARK, true};
     window(f, u, 1.7f, .62f, 1.1f, false, &glass);
     for (int k = -1; k <= 1; k += 2) {
@@ -663,7 +658,7 @@ static void clockScene(const Game *g, float t) {
 void homeRoom(int area) {
     static void (*const furnish[HOUSEHOLDS])(void) = {sweetRoom, kitchenRoom, torRoom, catRoom, lostRoom, clockRoom};
     int house = houseOf(area);
-    shell(house);
+    roomShell(decor6 + house, places[area].width, places[area].depth);
     furnish[house]();
     furnishRoom(house);
 }
@@ -673,7 +668,7 @@ void homeScene(const Game *g) {
     float t = g->poseTime * DT;
     live[house](g, t);
     furnishScene(g, house, t);
-    lamps(g->p.area, decor6[house].panel);
+    roomLamps(g->p.area, decor6[house].panel);
 }
 // Whoever followed you back to the cottage, on the rug.
 void cottageCat(const Game *g) {
@@ -687,12 +682,16 @@ void cottageCat(const Game *g) {
     kitten(at, near ? atan2f(g->p.x - at.x, g->p.z - at.z) : -2.2f, who, t, !near);
 }
 
-// The counter at the Sugar Mouse.
+// The counter at the Sugar Mouse, and at two more shops since.
 void sweetPanel(const Game *g) {
     const Save *p = &g->p;
-    int share = shopShare(p), coins = p->sweetTill / DAY_TICKS;
+    Save copy = *p;
+    int trade = g->household.trade, share = tradeShare(p, trade), coins = *tradeTill(&copy, trade) / DAY_TICKS;
+    const Counter *shop = counters + trade;
+    const Sweet *goods = shop->goods;
+    const ShopPart *parts = shop->parts;
     panel(40, 26, 560, 58);
-    label(62, 40, 1, GOLD, "The Sugar Mouse");
+    label(62, 40, 1, GOLD, "%s", shop->title);
     icon(478, 43, 25, I_COIN, GOLD);
     label(511, 46, 0, CREAM, "%d", p->gold);
     panel(40, 96, 560, 320);
@@ -703,15 +702,15 @@ void sweetPanel(const Game *g) {
             rect(52, y, 536, 30, SELECTED, 255);
         if (i < SWEETS) {
             icon(62, y + 5, 21, I_HEART, hot ? GOLD : MUTED);
-            label(96, y + 6, 0, hot ? GOLD : CREAM, "%s", sweets[i].name);
+            label(96, y + 6, 0, hot ? GOLD : CREAM, "%s", goods[i].name);
             icon(512, y + 6, 20, I_COIN, GOLD);
-            label(540, y + 6, 0, p->gold >= sweets[i].price ? CREAM : MUTED, "%d", sweets[i].price);
+            label(540, y + 6, 0, p->gold >= goods[i].price ? CREAM : MUTED, "%d", goods[i].price);
         } else if (i == SWEETS) {
             icon(62, y + 5, 21, I_HOME, hot ? GOLD : TEAL);
-            label(96, y + 6, 0, hot ? GOLD : CREAM, "%s", share == SHOP_PARTS ? "Your shop too" : shopParts[share].name);
+            label(96, y + 6, 0, hot ? GOLD : CREAM, "%s", share == SHOP_PARTS ? "Your shop too" : parts[share].name);
             if (share < SHOP_PARTS) {
                 icon(512, y + 6, 20, I_COIN, GOLD);
-                label(540, y + 6, 0, p->gold >= shopParts[share].price ? CREAM : MUTED, "%d", shopParts[share].price);
+                label(540, y + 6, 0, p->gold >= parts[share].price ? CREAM : MUTED, "%d", parts[share].price);
             }
         } else {
             icon(62, y + 5, 21, I_COIN, share ? GOLD : MUTED);
@@ -722,15 +721,15 @@ void sweetPanel(const Game *g) {
     rect(62, 306, 516, 1, GOLD, 145);
     char text[160];
     if (g->household.sure)
-        snprintf(text, sizeof text, "Pay %d coins? It'll bring in %d coins a day, for as long as people like sweets.", shopParts[share].price, shopParts[share].rate);
+        snprintf(text, sizeof text, "Pay %d coins? It'll bring in %d coins a day, for as long as people like %s.", parts[share].price, parts[share].rate, shop->like);
     else if (g->row < SWEETS)
-        snprintf(text, sizeof text, "%s", g->household.eaten == g->row + 1 ? sweets[g->row].eaten : sweets[g->row].words);
+        snprintf(text, sizeof text, "%s", g->household.eaten == g->row + 1 ? goods[g->row].eaten : goods[g->row].words);
     else if (g->row == SWEETS)
-        snprintf(text, sizeof text, "%s %s", share ? shopParts[share - 1].done : "", share < SHOP_PARTS ? shopParts[share].words : "");
+        snprintf(text, sizeof text, "%s %s", share ? parts[share - 1].done : "", share < SHOP_PARTS ? parts[share].words : "");
     else if (share)
-        snprintf(text, sizeof text, "%d coins a day go in. It fills up while you're out, and never goes down by itself.", shopRate(p));
+        snprintf(text, sizeof text, "%d coins a day go in. It fills up while you're out, and never goes down by itself.", tradeRate(p, trade));
     else
-        snprintf(text, sizeof text, "Dilly keeps an empty jar here. It's for a partner, if one ever turns up.");
+        snprintf(text, sizeof text, "%s", shop->empty);
     paragraph(text, 62, 316, 510, CREAM);
     if (g->notice)
         label(62, 390, 0, GOLD, "%s", g->msg);

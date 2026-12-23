@@ -1,5 +1,7 @@
 #include "rig.h"
 
+void callFront(int call); // callers.c
+
 // Bellbough. A tree big enough to live *inside*. All four doorways and the
 // suspension span share their dimensions with the outdoor collision survey.
 // Static scenery is baked once per visit in the same 16 m cells as the wood.
@@ -554,6 +556,8 @@ void bellboughCell(int x, int z) {
     if (IN_CELL(0, TREE_COURT_Z)) {
         commonTree();
         boughStalls(floorAt(0, TREE_COURT_Z));
+        for (int i = SALT_CALLS; i < CALLS; i++)
+            callFront(i);
     }
     if (IN_CELL(sites[HOLD_DOOR].x, sites[HOLD_DOOR].z))
         owlGate();

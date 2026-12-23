@@ -178,6 +178,12 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "roomtogrow")) // A blue cottage with a plum roof, and flowers
         return s.area == FIELD && s.gold == 6 && s.cottage == p->cottage && built(&s, WORK_PAINT) && built(&s, WORK_BOXES) && worksDone(&s) == 2 &&
                wallColor(&s) == 1 && roofColor(&s) == 3 && (s.homes & TOAST_DONE) && completed(&s, Q_BELL) && valid(p);
+    if (!strcmp(name, "saltdoors")) // Four doors by the sea, and one dry cat
+        return s.area == FIELD && s.calls == p->calls && callsSeen(&s) == SALT_CALLS && (s.calls & KNOT_DONE) && (s.calls & CRABS_DONE) &&
+               (s.calls & TIDE_DONE) && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "treedoors")) // Three doors in a tree. Supper's off
+        return s.area == BELLBOUGH && s.calls == p->calls && callsSeen(&s) == CALLS - SALT_CALLS && (s.calls & ECHOES_DONE) && (s.calls & TUNE_DONE) &&
+               s.gold == p->gold && valid(p);
     if (!strcmp(name, "opendoors")) // Six houses before breakfast. And breakfast.
         return s.area == FIELD && s.gold == 21 && !s.flags && s.homes == p->homes && shopShare(&s) == 1 && houseCat(&s) == 0 &&
                (s.homes & CATS_HOME) && (s.homes & CLOCKS_DONE) && (s.homes & SHADES_DONE) && (s.homes & TOAST_DONE) && valid(p);

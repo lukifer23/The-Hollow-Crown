@@ -10,7 +10,7 @@ static const Save everywhere = {.cottage = 127, .company = 7 | 63 * DID_FAVOR, .
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .sunrises = 1};
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .calls = 4095, .sunrises = 1};
 
 // Beside the door, wherever there's floor to stand on, and then through it.
 static bool throughDoor(int site) {
@@ -91,7 +91,7 @@ void worldMapChecks(void) {
     }
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a))); // Eight of them are in the village
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || (callOf(a) >= 0 && callOf(a) < SALT_CALLS))); // Twelve of them are out in the vale
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -237,6 +237,9 @@ void boardChecks(void) {
             case SIDE_CLUB:
                 p.club = p.patch = p.finds = p.barrow = p.spoor = 0;
                 break;
+            case SIDE_CALLS:
+                p.calls = 1;
+                break;
             case SIDE_BELLS:
                 p.bells = 0;
                 break;
@@ -296,7 +299,7 @@ static void ringTo(int from, int to) {
     press(A);
 }
 void waybellChecks(void) {
-    assert(WAYBELL_LAST - WAYBELL + 1 == FAR_STOPS && SITES == WAYBELL_LAST + 1);
+    assert(WAYBELL_LAST - WAYBELL + 1 == FAR_STOPS && SITES == SMALL_BELL_LAST + 1);
     for (int i = 0; i < FAR_STOPS; i++) {
         const Site *s = sites + bellSite(i);
         assert(s->area == farStops[i].area && *bellName(i));
@@ -517,15 +520,16 @@ static void stepsAgree(Save p, int *stories) {
         if (!t)
             continue;
         // The same walk, through real doors.
+        bool been[AREAS] = {[FIELD] = true};
         for (int doors = 0; doors < 24; doors++) {
             Save there = p;
             there.area = at;
             resume(&g, there);
             const Task *step = questStep(&g, quest);
             int next = step->site >= 0 && step->site < SITES && sites[step->site].area == at && wayTo(step->site) >= 0 ? leadsTo(step->site) : -1;
-            if (next < 0)
+            if (next < 0 || been[next])
                 break;
-            at = next;
+            been[at = next] = true;
         }
         if (at != star) {
             fprintf(stderr, "The star for story %d is in %s, but it goes on in %s\n", quest, places[star].name, places[at].name);

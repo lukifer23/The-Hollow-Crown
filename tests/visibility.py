@@ -73,3 +73,5 @@ compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse 
 compare("roomtogrow", "newPaint windowBoxes".split())
 compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
 compare("muddyknees", "burdock atHome tuft".split())
+compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat".split())
+compare("treedoors", "bakeryDoor upsideBakery echoOffice ropeDoor twillsRopes".split())

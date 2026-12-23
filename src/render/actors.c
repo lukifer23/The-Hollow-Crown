@@ -466,7 +466,7 @@ void scene(Game *g) {
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
-        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || i >= WAYBELL)
+        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST))
             continue;
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
@@ -758,6 +758,8 @@ void scene(Game *g) {
         badWinterScene(g);
     else if (houseOf(a) >= 0)
         homeScene(g);
+    else if (callOf(a) >= 0)
+        callScene(g);
     else if (ownRoom(a))
         annexScene(g);
     else if (a == BRIAR) {

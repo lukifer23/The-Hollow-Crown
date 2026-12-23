@@ -228,6 +228,8 @@ typedef struct {
     int sweetTill;  // One coin per DAY_TICKS, like the others
     unsigned club, patch, finds, barrow, spoor; // The Muddy Knees Club. See trades.h.
     unsigned bells; // Which waybells have been rung. See waybell.h.
+    unsigned calls; // Seven doors in Saltwake and Bellbough. See callers.h.
+    int bowlTill, bakeryTill;
     unsigned company; // Three newcomers, and which of them moved in. See housemate.h.
     unsigned cottage; // What Talla has built, and the colors. See hillside.h.
     unsigned finery, dressed; // Pretty things, and which of them are on. See finery.h.

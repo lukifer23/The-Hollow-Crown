@@ -89,6 +89,12 @@ int houseOf(int area) {
 bool ownRoom(int area) {
     return area == COTTAGE_LOFT || area == SUNROOM;
 }
+int callOf(int area) {
+    return area >= NET_LOFT && area < NET_LOFT + CALLS ? area - NET_LOFT : -1;
+}
+int callTown(int call) {
+    return call < SALT_CALLS ? FIELD : BELLBOUGH;
+}
 static const Task *homesWay(int from, int to) {
     static Task in[HOUSEHOLDS], out;
     int inside = houseOf(from), wanted = houseOf(to);
@@ -162,6 +168,23 @@ const Task *roadTo(int from, int to) {
         if (from == FIELD)
             return to == SUNROOM ? &glass : &cottage;
         to = FIELD;
+    }
+    // Seven doors in two other towns, on the same plan.
+    if (from != to && callOf(from) >= 0) {
+        static Task outward;
+        outward = (Task){0, CALL_OUT + callOf(from), sites[CALL_OUT + callOf(from)].name};
+        return &outward;
+    }
+    if (from != to && callOf(to) >= 0) {
+        static Task in[CALLS];
+        int call = callOf(to);
+        if (from == callTown(call)) {
+            in[call] = (Task){0, CALL_DOOR + call, places[to].name};
+            return in + call;
+        }
+        to = callTown(call);
+        if (from == to)
+            return NULL;
     }
     if (from != to && (houseOf(from) >= 0 || (houseOf(to) >= 0 && from == FIELD)))
         return homesWay(from, to);

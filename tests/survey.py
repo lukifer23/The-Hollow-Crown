@@ -52,3 +52,14 @@ assert pages[319] == (3,-9) and pages[320] == (-4,-24)
 assert pages[383] == (3,-17) and (-5,-9) not in pages and (-5,-24) not in pages
 assert pages[384] == (8,-6) and pages[-1] == (15,1) and (8,2) not in pages
 print("PASS four survey sheets, graded lanes and fourteen invalid edits")
+
+# Every room with a sheet of its own says something of its own on it. A new
+# one that's forgotten here would borrow the brass vault's.
+import re
+from pathlib import Path
+_rooms = re.findall(r"\[([A-Z_]+)\] = \{\"[^\"]+\", [\d.]+f?, [\d.]+f?, true\}", Path("src/game/sites.c").read_text())
+_drawn = set(re.findall(r"\bcase ([A-Z_]+):", Path("src/render/plans.c").read_text()))
+_named = Path("src/render/plans.c").read_text()
+_lost = [r for r in _rooms if r not in _drawn and r != "VAULT" and f"area == {r}" not in _named]
+assert not _lost and len(_rooms) > 40, _lost
+print(f"PASS {len(_rooms)} rooms each have their own map")

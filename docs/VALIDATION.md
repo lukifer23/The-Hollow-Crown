@@ -3030,6 +3030,60 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.992 · Do Come In
+
+The owner asked for more of the buildings to open, with people inside, something to do and no plain rooms. Seven do, four in Saltwake and three in Bellbough's Common Tree. Nothing was removed.
+
+![Four painted signs in Saltwake](shots/callers/signs.jpg)
+![Six of the seven rooms](shots/callers/rooms.jpg)
+![Round doors in the Common Tree](shots/callers/bellbough.jpg)
+![Madder's counter](shots/callers/bakery.png)
+
+* **Seven furnished rooms**, each with somebody in it, its own colors and one thing to do as often as you like.
+* **Five small puzzles**: a knot, three fussy crabs, a cat and a tide, three lost echoes and a tune on four bells. Each pays 20 coins once. A wrong answer costs nothing.
+* **Two more shops to own part of.** They share the Sugar Mouse's counter and its rules. A jar fills while the traveler is out.
+* **A painted sign over each door**, lamps and a mat. The notice board, the Side page, the maps and the needle all know about them.
+
+There are three new records. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* A story nobody had begun could put its map star one place short of where it leads. It depended on how many areas the game has, so seven more rooms gave it away. It stops at the right place now.
+* The new rooms' own maps showed the words and symbols from the brass vault. Each has its own sheet, and a test names any room that hasn't.
+* The first signs hung behind a lantern, a window and a soup pot. All the tests had passed. The doors in the tree moved, and the signs went up over the doors.
+* The flashing check never looked at Saltwake's houses or the Common Tree, and it measured every other country against Hearthvale's ground. It covers both now and uses the right ground. A fault painted onto the door mats on purpose was caught at all seven.
+* The migration test used area 70 to stand for a place from a later version. That's a bakery now. It works out the next unused number for itself.
+
+### Checks
+
+* All 175 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 93 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **Two new routes** start on a first morning. One walks to Saltwake and one to Bellbough, and they finish every puzzle through the front door, wrong answers first.
+* **Every pair of things to do in each room** was tried in turn, before and after its puzzle. Every line fits its box and nothing is paid for twice.
+* Every door leads out onto open ground, facing away from the wall. All seven rooms were flooded for dead ends.
+* The four doors in Saltwake were reached on foot by the needle from Brindlewick.
+* The recorded routes have the same input as in 0.991, except `sail` and `odyssey`, which pass more rows on a longer list.
+* All picture checks passed in one run. All 42 visibility routes matched full geometry, and `flicker` found nothing flashing in any room or beside any door. The fullest new room drew 11,900 triangles on its route.
+
+No child has tried this release yet.
+
+The package is 28,032,136 bytes, SHA-256 `df7081d06cfcaadb97430c69d37bc90e0408b8554c66afeb724f1319586516fc`. The ARM executable is `908b4c46b4cb8896f538777657a5fa9b93111fdf1681fccf66ff1222e47759c5`.
+
+### Physical 0.992
+
+On the original Tekko, from staging, with temporary profiles. 480×360 world, 640×480 interface. Times are in milliseconds, for frames in play.
+
+| Route | Frames | Median | p95 | p99 | Worst | FPS | Over 50 ms | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Inside the Common Tree, turning round](../benchmarks/tekko/0.992-bough-480.csv.gz) | 787 | 18.14 | 19.07 | 36.21 | 43.67 | 53.61 | 0 | 47,652 KiB |
+| [Saltwake square, turning round](../benchmarks/tekko/0.992-salt-480.csv.gz) | 787 | 18.14 | 18.36 | 19.20 | 36.24 | 54.78 | 0 | 47,448 KiB |
+| [The Second Bowl, turning round](../benchmarks/tekko/0.992-bowl-480.csv.gz) | 487 | 18.14 | 18.31 | 19.01 | 19.36 | 55.13 | 0 | 47,728 KiB |
+| [The Right Shell, turning round](../benchmarks/tekko/0.992-shell-480.csv.gz) | 487 | 18.14 | 18.30 | 18.99 | 19.02 | 55.13 | 0 | 48,128 KiB |
+| [From a first morning to three doors in Bellbough](../benchmarks/tekko/0.992-tree-480.csv.gz) | 3,546 | 18.14 | 36.15 | 36.35 | 37.52 | 51.83 | 0 | 49,040 KiB |
+
+In the last route, Bellbough's paths averaged 47.4 FPS, Blackroot 49.2 and all three rooms 55.1. The longest save took 1.39 ms and the display proof passed.
+
+0.992 was then installed. The unit was idle and its saves were backed up first. All 97 packaged files matched, every save was identical afterwards, and 0.991 is kept under `.pre-0992`.
+
 ## 0.991 · Quick Ways Round
 
 The owner asked for four things: stop the flashing round the porch, travel quickly between places already found, make the rooms worth looking at, and be certain that nothing to do can go missing from the lists and maps. Nothing was removed.

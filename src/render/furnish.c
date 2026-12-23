@@ -9,19 +9,19 @@
 static const Color bright[] = {0xff7f9a, 0xffd25a, 0x7fd8b0, 0x9fb8ff, 0xffa65a, 0xd99cf0};
 static const Color cloth[] = {0xc4574a, 0x5fa8b8, 0x7fa85a, 0xffd25a, 0xb87a4e, 0xd99cf0, 0x8fa0ac};
 
-static void ball(V c, float r, Color col) {
+void ball(V c, float r, Color col) {
     taper(c.x, c.y - r, c.z, r * .5f, r, r * .7f, 7, col);
     taper(c.x, c.y - r * .3f, c.z, r, r * .92f, r * .6f, 7, col);
     taper(c.x, c.y + r * .3f, c.z, r * .92f, r * .3f, r * .7f, 7, shade(col, 1.08f));
 }
-static void stool(float x, float z, float h, Color seat) {
+void stool(float x, float z, float h, Color seat) {
     for (int k = 0; k < 3; k++) {
         float a = k * 2.09f + .4f;
         limb((V){x + .25f * sinf(a), 0, z + .25f * cosf(a)}, (V){x + .1f * sinf(a), h, z + .1f * cosf(a)}, .035f, .035f, 5, OAKDARK);
     }
     taper(x, h, z, .24f, .27f, .07f, 10, seat);
 }
-static void pot(float x, float z, float s, int plant) { // Something green by the door
+void pot(float x, float z, float s, int plant) { // Something green by the door
     taper(x, 0, z, .2f * s, .28f * s, .36f * s, 9, plant ? 0xb8674a : 0x6f8fb0);
     taper(x, .36f * s, z, .3f * s, .3f * s, .06f, 9, plant ? 0xd08058 : 0x88a8c8);
     for (int i = 0; i < 9; i++) {
@@ -35,7 +35,7 @@ static void pot(float x, float z, float s, int plant) { // Something green by th
     }
 }
 // Coats, boots and somebody's hat. Every house has the same corner.
-static void doorway2(float w, float d, int house) {
+void doorway2(float w, float d, int house) {
     Face south = inside(SOUTH_WALL, w, d);
     slab(&south, 2.05f, 1.86f, 0, .82f, .1f, .07f, OAK);
     for (int i = 0; i < 4; i++) {
@@ -63,7 +63,7 @@ static void doorway2(float w, float d, int house) {
     pot(-1.55f, -d + .5f, 1.05f, house % 2);
 }
 // Paper from the good end of the market, hung by somebody patient.
-static void papered(float w, float d, Color wall, Color sprig) {
+void papered(float w, float d, Color wall, Color sprig) {
     for (int side = 0; side < 4; side++) {
         Face f = inside(side, w, d);
         float half = side < 2 ? d : w, lit = side == EAST_WALL ? 1 : side == WEST_WALL ? .92f : side == NORTH_WALL ? 1.03f : .86f;
@@ -649,7 +649,7 @@ void furnishRoom(int house) {
     doorway2(w, d, house);
     more[house]();
 }
-static void cogwheel(V c, float r, int teeth, float turn, Color col) {
+void cogwheel(V c, float r, int teeth, float turn, Color col) {
     limb((V){c.x, c.y, c.z + .05f}, (V){c.x, c.y, c.z - .05f}, r * .86f, r * .86f, 14, col);
     limb((V){c.x, c.y, c.z - .05f}, (V){c.x, c.y, c.z - .06f}, r * .62f, r * .62f, 14, shade(col, .72f));
     for (int i = 0; i < teeth; i++) {

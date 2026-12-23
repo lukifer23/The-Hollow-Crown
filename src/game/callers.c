@@ -1,0 +1,371 @@
+#include "conversations.h"
+#include "callers.h"
+#include <stdio.h>
+
+static const Sweet bowls[SWEETS] = {
+    {"Chowder", "Potatoes, corn and something from the sea that didn't mind.", "Hot, thick and salty. The spoon stands up by itself and takes a bow.", 2},
+    {"The second bowl", "It's the same as the first bowl. It's just better. Nobody knows why.", "Oh! It IS better. You check the first bowl. It was fine. This one's better.", 2},
+    {"Bread boat", "A loaf with a sail. It floats, for a bit.", "You eat the sail first, and then the captain. The captain was a pea.", 3},
+    {"Sea foam", "Whipped egg white and honey. No sea in it at all.", "You have a white moustache now. Brim salutes it.", 1}};
+static const Sweet buns[SWEETS] = {
+    {"Upside-down bun", "The currants are underneath. So is the top.", "You turn it over. Now it's a normal bun, and it looks at you sadly.", 2},
+    {"Acorn loaf", "Nutty. It was a squirrel's idea. She gets a slice.", "It crunches, and then it's soft, and then a squirrel is looking at you.", 2},
+    {"Ceiling cake", "It fell up. It took two people and a broom to get it back.", "It's so light you hold on to it with both hands, to be on the safe side.", 3},
+    {"Doughnut middle", "The bit from the hole. Somebody has to look after them.", "It's tiny and round and perfect. Where does the hole go? Don't ask.", 1}};
+static const ShopPart bowlParts[SHOP_PARTS] = {
+    {"A share in the pot", "Brim buys more potatoes. You get some of what comes back.", "You own part of a pot! It's the part with the handle.", 70, 3},
+    {"A second pot", "One for first bowls, and one for second bowls.", "Now there are two queues. Everybody joins the wrong one, and then the other.", 100, 7},
+    {"A bench outside", "So that people can eat and look at the water.", "There are three gulls on it. They say they're waiting for a friend.", 130, 11}};
+static const ShopPart bakeryParts[SHOP_PARTS] = {
+    {"A share in the bakery", "Madder buys flour that hasn't been on the ceiling.", "You're a partner! Your name is over the door, upside down.", 80, 4},
+    {"A taller ladder", "She can reach the oven without being thrown.", "Nobody has been thrown since Tuesday. Madder says she quite misses it.", 110, 8},
+    {"A bun basket on a rope", "It goes down to the square, and the coins come up.", "Up go the coins, down go the buns. Once, up came a very surprised goose.", 140, 12}};
+const Counter counters[TRADES_OPEN] = {
+    [SWEET_TRADE] = {"The Sugar Mouse", "Dilly", "sweets", "Dilly keeps an empty jar here. It's for a partner, if one ever turns up.", "Dilly has everything she needs", sweets, shopParts},
+    [BOWL_TRADE] = {"The Second Bowl", "Brim", "chowder", "There's an empty jar by the ladle. Brim says it's for a partner. It has a fish on it.", "Brim has everything the pot needs", bowls, bowlParts},
+    [BAKERY_TRADE] = {"The Upside-Down Bakery", "Madder", "buns", "An empty jar, glued to the underside of a shelf. It's for a partner.", "Madder has everything she needs", buns, bakeryParts}};
+
+// Which way somebody faces on the way out. The tree's doors look in at the square.
+float callFacing(int call) {
+    if (call < SALT_CALLS)
+        return sites[CALL_DOOR + call].x > 50 ? -PI / 2 : PI / 2;
+    return atan2f(-sites[CALL_DOOR + call].x, TREE_COURT_Z - sites[CALL_DOOR + call].z);
+}
+static bool sawCall(const Save *p, int call) {
+    return p->calls >> call & 1;
+}
+int callsSeen(const Save *p) {
+    return __builtin_popcount(p->calls & ((SAW_CALL << CALLS) - 1));
+}
+// The first one with anything left to do. Bellbough's come last, and the board waits until it can be reached.
+int nextCall(const Save *p) {
+    static const unsigned done[CALLS] = {KNOT_DONE, 0, CRABS_DONE, TIDE_DONE, 0, ECHOES_DONE, TUNE_DONE};
+    for (int i = 0; i < CALLS; i++)
+        if (!sawCall(p, i) || (done[i] && !(p->calls & done[i])))
+            return i;
+    return 0;
+}
+bool callsAllDone(const Save *p) {
+    enum { DONE = KNOT_DONE | CRABS_DONE | TIDE_DONE | ECHOES_DONE | TUNE_DONE };
+    return callsSeen(p) == CALLS && (p->calls & DONE) == DONE;
+}
+
+// Shares. The sweet shop kept its own records before there were any others.
+int tradeShare(const Save *p, int trade) {
+    return trade == SWEET_TRADE ? shopShare(p) : (int)(p->calls / (trade == BOWL_TRADE ? BOWL_SHARE : BAKERY_SHARE) & 3);
+}
+int tradeRate(const Save *p, int trade) {
+    int n = tradeShare(p, trade);
+    return n ? counters[trade].parts[n - 1].rate : 0;
+}
+int *tradeTill(Save *p, int trade) {
+    return trade == SWEET_TRADE ? &p->sweetTill : trade == BOWL_TRADE ? &p->bowlTill : &p->bakeryTill;
+}
+int tradeLimit(int trade) {
+    return counters[trade].parts[SHOP_PARTS - 1].rate * SHOP_DAYS * DAY_TICKS;
+}
+void buyShare(Save *p, int trade) {
+    unsigned one = trade == SWEET_TRADE ? SHOP_SHARE : trade == BOWL_TRADE ? BOWL_SHARE : BAKERY_SHARE;
+    *(trade == SWEET_TRADE ? &p->homes : &p->calls) += one;
+}
+bool validCalls(const Save *p) {
+    unsigned k = p->calls;
+    static const struct { unsigned done; int call; } needs[] = {
+        {KNOT_DONE, TANGLE}, {CRABS_DONE, RIGHT_SHELL}, {TIDE_DONE, DRY_ROOM}, {ECHOES_DONE, ECHO_OFFICE}, {TUNE_DONE, TWILLS_ROPES},
+        {3u * BOWL_SHARE, SECOND_BOWL}, {3u * BAKERY_SHARE, UPSIDE_BAKERY}};
+    if (k & ~(unsigned)CALLS_BITS)
+        return false;
+    int here = callOf(p->area);
+    if (here >= 0 && !sawCall(p, here))
+        return false;
+    for (int i = 0; i < (int)(sizeof needs / sizeof *needs); i++)
+        if ((k & needs[i].done) && !sawCall(p, needs[i].call))
+            return false;
+    const int tills[] = {p->bowlTill, p->bakeryTill};
+    for (int i = 0; i < 2; i++)
+        if (tills[i] < 0 || tills[i] > tradeLimit(BOWL_TRADE + i) || (tills[i] && !tradeShare(p, BOWL_TRADE + i)))
+            return false;
+    return true;
+}
+
+static void reward(Game *g, unsigned done, int coins, int xp) {
+    Save *p = &g->p;
+    p->calls |= done;
+    p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
+    gainExperience(p, xp);
+    g->save = 1;
+    g->sound = TRUE_NOTE;
+}
+static void fed(Game *g) {
+    g->p.hp = 100;
+    g->energy = g->mana = 100;
+    g->sound = CHIME;
+}
+static void goIn(Game *g, int call) {
+    int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
+    bool first = !sawCall(&g->p, call);
+    g->p.calls |= 1u << call;
+    g->page = PLAY;
+    enter(g, NET_LOFT + call, 0, -2.2f);
+    g->p.yaw = g->face = 0;
+    g->pitch = .05f;
+    g->pin = pin;
+    g->save |= first;
+    g->call = (Call){0};
+    note(g, places[g->p.area].name);
+}
+static void goOut(Game *g, int call) {
+    int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
+    const Site *s = sites + CALL_DOOR + call;
+    // Straight out from the wall, whichever way the wall faces.
+    float turn = callFacing(call);
+    g->page = PLAY;
+    enter(g, callTown(call), s->x + 1.1f * sinf(turn), s->z + 1.1f * cosf(turn));
+    g->p.yaw = g->face = turn;
+    g->pin = pin;
+    note(g, call < SALT_CALLS ? "Saltwake" : "Bellbough");
+}
+
+// The Tangle. Green lies on top of red, and red lies on top of blue.
+static const char *rope(Game *g, int k) {
+    static const int order[NET_ROPES] = {1, 2, 0}; // When red, blue and green will come
+    static const char *const stuck[NET_ROPES] = {"You pull the red one. It creaks. The green one is lying right across it.",
+                                             "You pull the blue one. Nothing. The red one is sitting on it.", "The green one's free already. It's having a rest."};
+    static const char *const comes[NET_ROPES] = {"Swoosh! The green one slides off the top. Now you can see the red one, and one small claw.",
+                                             "Out comes the red one, all in one go. The claw waves. Only the blue one is left.", ""};
+    if (g->p.calls & KNOT_DONE)
+        return "All three ropes, in three neat coils. Nettle has labelled them NOT TO BE TANGLED. Somebody small has nibbled the label.";
+    int at = g->call.step;
+    if (order[k] != at) {
+        g->sound = RUSTLE;
+        return order[k] < at ? "That one's free already. It's in a neat coil, and proud of it." : stuck[k];
+    }
+    g->call.step++;
+    if (g->call.step < NET_ROPES) {
+        g->sound = CHIME;
+        return comes[at];
+    }
+    reward(g, KNOT_DONE, 20, 25);
+    return "The knot falls open, and there's a crab in it with a cup of tea. 'I was having some peace and quiet,' it says. You get 20 coins. The crab gets a biscuit.";
+}
+static const char *nettle(Game *g) {
+    g->sound = CHIME;
+    if (g->p.calls & KNOT_DONE)
+        return "The crab's called Knot. It lives in the button tin now. It's better at mending than I am, but it only does one side.";
+    return "I'm Nettle. I mend nets. This one's beaten me. Three ropes, and each one's lying on another. Pull whichever's on TOP. It keeps waving at me.";
+}
+
+// The Right Shell. A lid for the shy one, a view for the nosy one, two rooms for the twins.
+static const char *winkle(Game *g) {
+    static const char *const wants[CRABS] = {"This is Gerald. He's shy. He'd like a house with a LID, please, so he can shut it when people sing.",
+                                             "This is Duchess. She's nosy. She wants to see EVERYTHING, from indoors, in her slippers.",
+                                             "These are Bib and Bob. They're twins. They want one big room and one little one, and they'll fight about it."};
+    g->sound = CHIME;
+    if (g->p.calls & CRABS_DONE)
+        return "Every crab housed! Gerald had a party. He put the lid on and nobody could get in. He says it was the best party he's ever been to.";
+    return g->call.step == 0 ? "Winkle's Houses for Crabs! I've three fussy ones today. This is Gerald. He's shy. He wants a house with a LID. Which one?" : wants[g->call.step];
+}
+static const char *shell(Game *g, int k) {
+    static const char *const about[CRABS] = {"A brown teapot, with a lid. There's a small brass plate on it that says GERALD.",
+                                             "A jam jar by the window. Duchess is in it, in slippers, watching you watch her.",
+                                             "A mitten. One big room, one little one. There's a line drawn down the middle in chalk."};
+    static const char *const wrong[CRABS] = {"Clink. 'It's dark in here, and it smells of Tuesday,' says a small voice. That isn't the one.",
+                                             "Everybody can see in! There's a great deal of scuttling. That isn't the one.",
+                                             "It's very cozy, and very woolly, and it isn't the one. Winkle picks fluff off somebody."};
+    static const char *const right[CRABS] = {"In he goes. Clink goes the lid. A tiny voice says 'perfect,' and then 'go away.' Next is Duchess. She's nosy. She wants a view.",
+                                             "She walks once round the inside, and waves like a queen. Next, Bib and Bob. They're twins. One big room, one little one!", ""};
+    if (g->p.calls & CRABS_DONE)
+        return about[k];
+    if (k != g->call.step) {
+        g->sound = RUSTLE;
+        return k < g->call.step ? "That one's taken. Somebody knocks on the inside, crossly." : wrong[k];
+    }
+    if (++g->call.step < CRABS) {
+        g->sound = CHIME;
+        return right[k];
+    }
+    reward(g, CRABS_DONE, 20, 25);
+    return "Bib takes the big room. Bob takes the thumb. Then they swap. Then they swap back. Winkle gives you 20 coins and a very small rent book.";
+}
+
+// The Dry Room. Chair on the table, cushion on the chair, cat on the cushion.
+static const char *ebb(Game *g) {
+    g->sound = CHIME;
+    if (g->p.calls & TIDE_DONE)
+        return "Look at that. Dry cat! First time in nine years. I sit on the stairs now, and we watch the tide come in together. She has opinions.";
+    return "I'm Ebb. The tide comes in at four. In HERE. Chair on the table, cushion on the chair, cat on the cushion! In that order. The cat's very firm.";
+}
+static const char *lift(Game *g, int k) {
+    static const char *const early[LIFTS] = {"", "You put the cushion on the table. It slides off. It needs something to sit on, same as anybody.",
+                                             "You pick up the cat. She looks at the table. She looks at you. She goes back and sits down. Not without a cushion."};
+    static const char *const done[LIFTS] = {"Up goes the chair, onto the table. It looks surprised, and a bit grand.",
+                                            "The cushion goes on the chair. The cat has stood up. She's pretending not to look.", ""};
+    if (g->p.calls & TIDE_DONE)
+        return k == 0 ? "The chair's on the table, for good. Ebb says it's called a throne now." : k == 1 ? "It's a very good cushion. You aren't allowed on it."
+                                                                                                      : "She's asleep, up out of the wet. One paw hangs down. She'd like you to know that you may go.";
+    if (k != g->call.step) {
+        g->sound = RUSTLE;
+        return k < g->call.step ? "That's up already, and dry." : early[k];
+    }
+    if (++g->call.step < LIFTS) {
+        g->sound = CHIME;
+        return done[k];
+    }
+    reward(g, TIDE_DONE, 20, 25);
+    return "The cat walks up the whole thing like a stair, turns round twice and sits. Four o'clock. In comes the tide, and it can't reach. Ebb cries a bit. 20 coins.";
+}
+
+// The Echo Office. Listen to a jar, and take it to where it was shouted.
+static const char *const heard[ECHOES] = {"'Moo.' And then, further off, 'moo.' And then somebody saying 'not in the HAY, Daisy.' You've got the first jar.",
+                                          "'Hello-o-o. Hel...' PLOP. 'Was that my hat?' It sounds very round and wet in there. You've got the second jar.",
+                                          "'YODEL-AY-EE...' Then a rumble. Then a lot of rumble. Then 'sorry!' You've got the last jar."};
+static const char *echoJar(Game *g, int k) {
+    if (g->p.calls & ECHOES_DONE)
+        return "An empty jar, very clean. If you put your ear to it you can hear yourself putting your ear to it.";
+    g->call.jar = k + 1;
+    g->sound = k == 0 ? TONE_LOW : k == 1 ? RUSTLE : CHIME;
+    return heard[k];
+}
+static const char *echoHole(Game *g, int k) {
+    static const char *const names[ECHOES] = {"THE BARN", "THE WELL", "THE MOUNTAIN"};
+    static char line[158];
+    int jar = g->call.jar - 1;
+    if (g->p.calls & ECHOES_DONE) {
+        snprintf(line, sizeof line, "%s. It's quiet in there. Then, a long way off, something says thank you. Thank you. Thank you.", names[k]);
+        return line;
+    }
+    if (g->call.filed >> k & 1)
+        return "That echo's gone home already. You can just hear it, being pleased.";
+    if (jar < 0) {
+        snprintf(line, sizeof line, "A brass hole in the wall, marked %s. Echoes go in here. Pick up a jar and listen to it first.", names[k]);
+        return line;
+    }
+    if (jar != k) {
+        g->sound = TONE_LOW;
+        snprintf(line, sizeof line, "You hold it up to %s. The echo says 'no-o-o-o.' It's very polite about it. Listen to the jar again.", names[k]);
+        return line;
+    }
+    g->call.filed |= 1u << k;
+    g->call.jar = 0;
+    if (g->call.filed != (1u << ECHOES) - 1) {
+        g->sound = CHIME;
+        return k == 0 ? "'Mooooo!' Off it goes down the pipe. Somewhere, a cow looks up." : k == 1 ? "Plop! Off it goes. A moment later a hat comes OUT. Hark puts it on."
+                                                                                                    : "Off it goes, rumbling. Hark holds on to the shelf until it's finished.";
+    }
+    reward(g, ECHOES_DONE, 20, 25);
+    return "The last one goes home. It's quite quiet. 'Thank you,' says Hark. 'Thank you,' says the room. 'That one's mine,' says Hark. 'It can stay.' 20 coins.";
+}
+static const char *hark(Game *g) {
+    g->sound = CHIME;
+    if (g->p.calls & ECHOES_DONE)
+        return "Nobody's lost an echo all day. All day. All day. Oh, stop it. It gets lonely, so it copies me. Copies me.";
+    return "Shh. I'm Hark. This is where echoes come when nobody waits for them. Listen to a jar, then find the hole it belongs in. They do so want to go home.";
+}
+
+// Twill's Ropes. Four small bells, and a tune with five notes in it.
+static const int tune[SUPPER_NOTES] = {0, 1, 2, 1, 3};
+static const int notes[SMALL_BELLS] = {TONE_LOW, TONE_MIDDLE, TONE_HIGH, TONE_TOP};
+int tuneNote(int at) {
+    return (unsigned)at < SUPPER_NOTES ? tune[at] : -1;
+}
+static const char *twill(Game *g) {
+    g->sound = CHIME;
+    g->call.step = 0;
+    if (g->p.calls & TUNE_DONE)
+        return "They all come up when you play it now! Even the one with the bad knee. Play what you like. The ropes don't mind.";
+    return "I'm Twill. I sell ropes, and every rope needs a bell on it. Play my tune and the whole tree comes for supper! Red, gold, green, gold, blue.";
+}
+static const char *smallBell(Game *g, int k) {
+    static const char *const names[SMALL_BELLS] = {"Red", "Gold", "Green", "Blue"};
+    char line[64];
+    g->sound = notes[k];
+    g->call.played = k + 1;
+    if (!(g->p.calls & TUNE_DONE)) {
+        g->call.step = k == tune[g->call.step] ? g->call.step + 1 : k == tune[0];
+        if (g->call.step == SUPPER_NOTES) {
+            reward(g, TUNE_DONE, 20, 25);
+            return "Ding, dong, ding, dong, DING! Doors bang all the way up the tree. Forty people arrive with spoons. Twill hasn't made any supper. 20 coins, quick!";
+        }
+        snprintf(line, sizeof line, "%s   /   %d of %d", names[k], g->call.step, SUPPER_NOTES);
+    } else
+        snprintf(line, sizeof line, "%s", names[k]);
+    note(g, line);
+    return NULL;
+}
+
+// And one thing in each that can be done again tomorrow.
+static const char *again(Game *g, int call) {
+    enum { TURNS = 3 };
+    static const char *const words[CALLS][TURNS] = {
+        {"You have a go at mending. Over, under, through. It's a very good net for catching one enormous fish, slowly.",
+         "Over, under, through. You've mended your sleeve to it. Nettle cuts you out and says it happens to everybody.",
+         "Over, under, through, and it holds! Nettle hangs it up by the door, where the good ones go."},
+        {"You taste the pot. Needs salt. Brim puts salt in. You taste it again. Needs potato. This goes on for some time. You feel ready for anything.",
+         "You taste the pot. It tastes of Thursday, but a good one. You feel ready for anything.",
+         "You taste the pot. There's a bay leaf in it, and a wooden spoon, and a small note that says HELLO. You feel ready for anything."},
+        {"You look in the smallest house. It has a smallest bed, and a smallest book. The book's called 'Legs'.",
+         "There's a queue of crabs on the shelf. They all have tiny suitcases. One has a tiny hat stand.",
+         "FOR RENT, says a card. ONE SOCK. HAS CHARACTER. You sniff it. It has a lot of character."},
+        {"You look at the marks on the wall. MONDAY, knees. TUESDAY, knees. WEDNESDAY, hat. Something happened on Wednesday.",
+         "There's a fish drawn on the wall, quite high up. Next to it Ebb has written 'he was very polite about it'.",
+         "You stand by the wall and mark your own height, in chalk. The tide has been taller than you nine times."},
+        {"You shut your eyes and take a bun from the ceiling. It's still warm. You feel ready for anything.",
+         "You knead some dough. It climbs up your arm. Madder says that's how you know it likes you. You feel ready for anything.",
+         "You bounce on the flour sacks and very nearly touch the floor. The ceiling. You have a bun to get over it. You feel ready for anything."},
+        {"You shout 'HELLO' into the big brass horn. It says 'who is it?' That's new.",
+         "You whisper into the horn. It whispers back, a bit cleverer than you did.",
+         "You sing one note into the horn. It comes back as a chord, with a drum on the end."},
+        {"You tie a knot. Twill looks at it for a long time. 'That's a new one,' says Twill. 'How does it come out?' It doesn't.",
+         "You swing on the longest rope, right across the room and back. Nobody sees. Then everybody claps, from the window.",
+         "You try to jump rope with a rope as thick as your arm. The whole tree wobbles. You stop at one."}};
+    int turn = (g->call.again++ + (int)g->p.sunrises) % TURNS;
+    if (call == SECOND_BOWL || call == UPSIDE_BAKERY)
+        fed(g);
+    else
+        g->sound = call == ECHO_OFFICE ? TRUE_NOTE : RUSTLE;
+    return words[call][turn];
+}
+const char *callsVisit(Game *g, int site) {
+#define AMONG(FIRST, N) (site >= (FIRST) && site < (FIRST) + (N))
+    if (AMONG(CALL_DOOR, CALLS)) {
+        goIn(g, site - CALL_DOOR);
+        return NULL;
+    }
+    if (AMONG(CALL_OUT, CALLS)) {
+        goOut(g, site - CALL_OUT);
+        return NULL;
+    }
+    if (AMONG(CALL_AGAIN, CALLS))
+        return again(g, site - CALL_AGAIN);
+    if (AMONG(NET_ROPE, NET_ROPES))
+        return rope(g, site - NET_ROPE);
+    if (AMONG(CRAB_HOUSE, CRABS))
+        return shell(g, site - CRAB_HOUSE);
+    if (AMONG(TIDE_LIFT, LIFTS))
+        return lift(g, site - TIDE_LIFT);
+    if (AMONG(ECHO_JAR, ECHOES))
+        return echoJar(g, site - ECHO_JAR);
+    if (AMONG(ECHO_HOLE, ECHOES))
+        return echoHole(g, site - ECHO_HOLE);
+    if (AMONG(SMALL_BELL, SMALL_BELLS))
+        return smallBell(g, site - SMALL_BELL);
+#undef AMONG
+    switch (site) {
+    case NETTLE:
+        return nettle(g);
+    case BRIM:
+        openCounter(g, BOWL_TRADE);
+        return NULL;
+    case WINKLE:
+        return winkle(g);
+    case EBB:
+        return ebb(g);
+    case MADDER:
+        openCounter(g, BAKERY_TRADE);
+        return NULL;
+    case HARK:
+        return hark(g);
+    default:
+        return twill(g);
+    }
+}

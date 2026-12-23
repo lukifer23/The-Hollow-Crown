@@ -533,11 +533,31 @@ Records are written in rising order and the reader insists on it. `check74` save
 
 **The jar fills with the inn and the wagon**, in `serveCustomers`, while the traveler is moving about.
 
+## Do come in
+
+[callers.c](../src/game/callers.c) holds seven more rooms, areas 66 to 72, and [render/callers.c](../src/render/callers.c) draws them, their furniture and the signs outside. The rooms use the same carpentry as the six in Brindlewick, from [joinery.h](../src/render/joinery.h).
+
+| Key | Stored facts |
+|---|---|
+| `0x20000d` | One word of 16 bits: seven doors seen, five puzzles done and two bits for the share in each shop. See [callers.h](../src/game/callers.h). |
+| `0x210004` | The Second Bowl's jar, in day-ticks. It needs a share. |
+| `0x210005` | The bakery's jar. |
+
+**One counter serves three shops.** `openCounter` takes a trade and `counters[]` has its goods, its parts and its words. `mindShop` fills all three jars. The sweet shop's own records haven't changed.
+
+**`Call` is not saved.** It holds the ropes, crabs, jars and notes, and clears on the way in. Only a finished puzzle is kept.
+
+**A door faces whichever way its wall does.** `callFacing` is used for the way out, the sign and the tests.
+
+**`journeysEnd` stops when it would go back the way it came.** For a story nobody has begun, two places can point at each other. Where it used to stop depended on how many areas there were.
+
+The next free tags are `0x20000e` and `0x210006`. A new room also needs a case in `plans.c`, and `tests/survey.py` fails without one.
+
 ## Waybells
 
 [waybell.c](../src/game/waybell.c) holds the names and the ride, and [render/waybell.c](../src/render/waybell.c) draws the post.
 
-`0x20000c` stores one bit for each bell the traveler has rung. It only counts first rings. **Whether a bell can be ridden to comes from `farState`**, the same place that puts a badge on the world map, so an older save knows every place it has already found. A save with no rung bells has no tag and opens in 0.99. The next free tags are `0x20000d` and `0x210004`.
+`0x20000c` stores one bit for each bell the traveler has rung. It only counts first rings. **Whether a bell can be ridden to comes from `farState`**, the same place that puts a badge on the world map, so an older save knows every place it has already found. A save with no rung bells has no tag and opens in 0.99.
 
 **The map is the menu.** `ringWaybell` opens the world map with `far.ring` set, and `farmap.c` rides instead of following. `rideBell` uses `enter` like any door, so enemies go home and checkpoints work as they always have. The followed pin is kept.
 

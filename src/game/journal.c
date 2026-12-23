@@ -63,7 +63,7 @@ const Task *questStep(const Game *g, int quest) {
         return courtTask(p);
     if (p->area == ROADHOUSE || p->area == INN_CELLAR)
         return innTask(p);
-    if (houseOf(p->area) >= 0 || ownRoom(p->area)) // Indoors. The story is outside
+    if (houseOf(p->area) >= 0 || callOf(p->area) >= 0 || ownRoom(p->area)) // Indoors. The story is outside
         return roadTo(p->area, FIELD);
     const Task *local = localTask(g, quest);
     if (local)
@@ -142,7 +142,7 @@ static const Task *errand(const Game *g) {
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
                              g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
-                             g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
+                             g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     const Task *spot = spotTask(g);
@@ -210,7 +210,7 @@ const char *hintFor(const Game *g, int quest) {
     if (ownRoom(p->area))
         return p->area == SUNROOM ? "This is your sunroom. The pots like water once a day. The door's at the south end."
                                   : "This is your loft. The ladder's at the south end.";
-    if (houseOf(p->area) >= 0)
+    if (houseOf(p->area) >= 0 || callOf(p->area) >= 0)
         return "You're in somebody's house. Have a good look round. The door out is at the south end.";
     if (p->area == INN_CELLAR)
         return p->inn & BEAT_COPPER ? "It's only a cellar again. The stairs are at the south end."

@@ -2298,6 +2298,49 @@ Six houses in Brindlewick have a picture sign over the door now. Walk up and pre
 
 </details>
 
+## Do Come In
+
+Seven more doors open, in two towns by the water and up a tree. Look for a painted sign over the door and a mat to wipe your feet on. The notice board has a page for them, and the needle takes you to the next one that has something left to do.
+
+![Four painted signs in Saltwake](shots/callers/signs.jpg)
+
+| Sign | Door | Where | What's inside |
+|---|---|---|---|
+| Three loops | **The Tangle** | Saltwake | Nettle mends nets. There's a knot nobody can undo, and it waves. |
+| Two bowls | **The Second Bowl** | Saltwake | Brim's chowder. You can buy into the pot. |
+| A shell | **The Right Shell** | Saltwake | Winkle finds houses for crabs, and three of them are fussy. |
+| An umbrella | **The Dry Room** | Saltwake | It isn't. The tide comes in at four, and Ebb has a cat. |
+| A bun, upside down | **The Upside-Down Bakery** | Bellbough | Madder bakes on the ceiling. You can buy into this one, too. |
+| An echo | **The Echo Office** | Bellbough | Hark looks after echoes nobody waited for. |
+| A bell on a rope | **Twill's Ropes** | Bellbough | Four small bells, and a tune that brings the whole tree to supper. |
+
+Saltwake is a walk south from Brindlewick on the salt road, and it's open from your first morning. Bellbough's doors are round, inside the Common Tree. The notice about them waits until you've been there.
+
+| ![Bellbough's round doors](shots/callers/bellbough.jpg) | ![A cat, asleep on a cushion on a chair on a table](shots/callers/dryCat.jpg) |
+|---|---|
+| Inside the Common Tree | Dry, for the first time in nine years |
+
+**Five puzzles**, worth 20 coins each. Nothing goes wrong if you get one wrong, and you can walk out and come back.
+
+**Two shops.** Both work like the Sugar Mouse. You pay once, it always asks first, and a jar fills up while you're out and about.
+
+| Shop | First share | Second | Third | Coins a day |
+|---|---:|---:|---:|---|
+| The Second Bowl | 70 | 100, another pot | 130, a bench outside | 3, then 7, then 11 |
+| The Upside-Down Bakery | 80 | 110, a taller ladder | 140, a basket on a rope | 4, then 8, then 12 |
+
+**And one more thing in each** that you can do as often as you like: mend a net, taste the pot, look in the smallest house, read the marks on the wall, help with the dough, shout into the horn or try the longest rope. The pot and the dough make you feel ready for anything.
+
+<details><summary>Stuck? The answers are in here</summary>
+
+* **The knot:** green, then red, then blue. Whichever's on top.
+* **The crabs:** Gerald wants the teapot, because it has a lid. Duchess wants the jam jar. Bib and Bob want the mitten.
+* **The cat:** the chair, the cushion, the cat.
+* **The echoes:** the first jar goes to the barn, the second to the well and the last to the mountain.
+* **The tune:** red, gold, green, gold, blue. It's painted on the wall behind the ropes.
+
+</details>
+
 ### Muddy knees
 
 Burdock has started a club. It's for growing things, knocking on rocks and following feet, and it has one member. Look for the turquoise wheelbarrow and the yellow flag just south-east of Brindlewick. The notice board has a card for it, and it's on the village map.

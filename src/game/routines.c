@@ -223,7 +223,7 @@ const Task *visitGoal(const Save *p, int id) {
         return roadTo(p->area, FIELD);
     if (p->area == THORN_COURT)
         return roadTo(THORN_COURT, FIELD);
-    if ((houseOf(p->area) >= 0 || ownRoom(p->area)) && sites[id].area != p->area)
+    if ((houseOf(p->area) >= 0 || callOf(p->area) >= 0 || ownRoom(p->area)) && sites[id].area != p->area)
         return roadTo(p->area, FIELD);
     if (atTable(p) && (id == QUILL || id == BETTANY)) { // Gone in with the others
         static const Task standing[] = {{0, QUILL_STAND, "Find Quill"}, {0, BETTANY_STAND, "Find Bettany"}};

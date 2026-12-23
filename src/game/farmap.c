@@ -209,6 +209,8 @@ int farStopOf(int area) {
     for (int i = 0; i < FAR_STOPS; i++)
         if (farStops[i].area == area)
             return i;
+    if (callOf(area) >= 0)
+        return callTown(callOf(area)) == BELLBOUGH ? MAP_BELLBOUGH : MAP_VALE;
     return area == TIDE_CAVES || area == OBSERVATORY                          ? MAP_COAST
            : area == SUN_LOFT || area == ROUND_ROOM || area == SUN_STORE      ? MAP_PALACE
                                                                               : MAP_VALE;
@@ -352,7 +354,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_CLUB] = {"Members wanted", "THE MUDDY KNEES CLUB. We grow things, knock on rocks and follow feet. No clean trousers. We have one member so far.   - B",
                    "Find the wheelbarrow east of the south road."},
     [SIDE_BELLS] = {"Who's humming?", "There's a bell by the market and it HUMS. I rang it and I was in Windmere. I had to walk home. I'd only got one shoe on.   - Pip",
-                    "Ring the waybell near the notice board."}};
+                    "Ring the waybell near the notice board."},
+    [SIDE_CALLS] = {"Do come in", "NEW. Seven doors that open! Four are down in Saltwake and three are in our big tree. Wipe your feet, except at Ebb's.   - Tansy",
+                    "Knock at the doors in Saltwake and Bellbough."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -384,6 +388,8 @@ bool sideDone(const Save *p, int k) {
         return p->again & SAT_DOWN;
     case SIDE_BELLS:
         return p->bells;
+    case SIDE_CALLS:
+        return callsAllDone(p);
     case SIDE_CLUB:
         return fullMember(p);
     case SIDE_NEWCOMERS:
@@ -427,6 +433,8 @@ bool sideOpen(const Save *p, int k) {
         return p->again;
     case SIDE_BELLS:
         return farFound(p) > 1;
+    case SIDE_CALLS: // Saltwake is a walk from the first morning
+        return (completed(p, Q_BELL) || p->calls) && (nextCall(p) < SALT_CALLS || beenTo(p, MAP_BELLBOUGH));
     case SIDE_CLUB:
     case SIDE_NEWCOMERS:
         return completed(p, Q_BELL);
@@ -441,6 +449,8 @@ bool sideOpen(const Save *p, int k) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
+    if (k == SIDE_CALLS)
+        return sites[sideSite(p, k)].area;
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))
@@ -470,6 +480,8 @@ int sideSite(const Save *p, int k) {
         return -1;
     case SIDE_CLUB:
         return BURDOCK;
+    case SIDE_CALLS:
+        return CALL_DOOR + nextCall(p);
     case SIDE_BELLS:
         return WAYBELL + MAP_VALE;
     default:
