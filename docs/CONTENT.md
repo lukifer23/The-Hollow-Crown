@@ -127,6 +127,10 @@ Use at least one open question per speaker. Give every topic a short prompt, a f
 
 Run `./build.sh headless` to compile the C tables and `python3 tests/conversations.py` after a desktop build for the native font checks. Up to twelve prompts per speaker appear four at a time. Prompts get 468 px. Both replies must fit three lines of 560 px. The compiler checks missing or cyclic references and impossible combinations of river choices. A change to evidence needs a matching check in src/game/conversations.c. Re-run social and odyssey from empty directories and readerChecks on real format 28 data.
 
+### Answers that change
+
+The world moves on and an old answer can start to sound wrong. Add `"later": {"when": EVIDENCE, "say": "..."}` to a topic and that line replaces both replies once the evidence is true. The question, its slot and what the save remembers stay the same. Use it for something the speaker must have noticed, such as a raft that has sailed, a lid that has come off or the bell rung at home. `RAFT_SAILS`, `LID_OFF` and `DAWN_HOME` cover those three. The line obeys the same 145-character limit and must differ from both replies.
+
 ## Copper post
 
 Keep the curve in src/game/cable.c. The field artist uses wirePoint and wireHeight in the two distance bands and the ride uses both functions every tick. Changing either dock requires clearance checks along the full route, including the roofs. Keep an unobstructed walking approach within inspection reach.

@@ -330,8 +330,11 @@ static const char *askOndra(Game *g) {
         return learn(g, TOLD_ONDRA, TRUE_NOTE,
                      "That's good iron! Five hinges and a stool. We always make one extra. Nobody remembers why. The stool's yours, and the apron. You earned the burn marks.");
     }
+    const char *news = homeWords(p, ONDRA);
+    if (news)
+        return news;
     if (k & BEAT_COLOSSUS)
-        return "Nub says the big digger's sitting down in there like somebody's grandad. Good. It never had a day off.";
+        return "Nub says the big digger's sitting down in there like somebody's grandad. Good. My mum was the same. You had to hide the hammer.";
     return p->sunrises & 1 ? "The fire's not so much as blinked. I've run out of things to mend. It's awful. Don't tell anybody I'm happy."
                            : "I sing to the forge now. Shale says the mountain hums the low bit. I don't know if that's true. I sing louder just in case.";
 }
@@ -530,7 +533,7 @@ const char *emberVisit(Game *g, int site) {
             g->save = 1;
         }
         g->sound = TONE_LOW;
-        return "'Day 1. Dug. Day 2. Dug.' It goes on for forty boards. Then, 'Day 9,112. All the people went home. I am still digging. Has he sent word?'";
+        return "'Day 1. Dug. Day 2. Dug.' It goes on for forty boards. Then, 'Day 9,112. All the people went home. They said stop. I said one more.'";
     case CLINKER_CHEST:
         return hoard(g, CLINKER_HOARD, 25, SKY_GLASS, 2,
                      "A lunch box, somebody's best. 25 coins, two bits of sky glass and a note. 'Digging's no good. I'm off to be a baker.'",

@@ -345,6 +345,9 @@ static const char *askNod(Game *g) {
         return learn(g, TOLD_NOD, TRUE_NOTE,
                      "It slept! Here, a nightcoat, a night light, and letter forty-two. Don't post it. They come back. Carry it, and put it in somebody's hand.");
     }
+    const char *news = homeWords(p, NOD);
+    if (news)
+        return news;
     if (k & BEAT_BIG_DIM)
         return "I went and had a look at it, with its little lamp. All that time we were scared of it, and it was scared of the dark.";
     return p->sunrises & 1 ? "I shut a door yesterday. Just shut it. It went 'thud'. I stood there and enjoyed it for a good minute."
@@ -462,6 +465,8 @@ const char *deepVisit(Game *g, int site) {
         g->sound = UI;
         return NULL;
     case LETTER_RACK:
+        if (p->table & RANG_HOME)
+            return "Four coats, where the letter rack was. And one letter in a frame, the only one that ever got an answer.";
         if (!(k & MET_NOD))
             return "A rack of letters, tied in blue wool. It seems polite to say hello to somebody first.";
         if (k & READ_LETTERS)

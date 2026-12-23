@@ -183,7 +183,7 @@ void roadhouseWalk(void) {
     mendAt(MEND_ROOMS, false, NULL);
     int day = g.p.sunrises, till = g.p.innTill;
     signSays(MEND_ROOMS_SITE, "It's morning", NULL);
-    assert(g.p.sunrises == day + 1 && g.p.innTill <= till + 8 * innRate(&g.p));
+    assert(g.p.sunrises == day + 1 && g.p.innTill <= till + 600 * innRate(&g.p)); // The walk over, not the night
     lookAt(-9.7f, 0, "copperLid");
     travelTo(MEND_GARDEN_SITE);
     mendAt(MEND_GARDEN, stock(&g.p, STARBLOOM) >= 3, NULL);
@@ -299,6 +299,31 @@ static void stand(Save p) {
 static void tap(int button) {
     step(&t, (Cmd){.hit = button, .held = button});
     step(&t, (Cmd){0});
+}
+// The inn is a business of its own. It earns with no wagons, on any road.
+static void onItsOwn(void) {
+    for (int wagons = 0; wagons < 2; wagons++) {
+        Save p = keeper;
+        p.inn = 15 | (MENDED * 7) | INN_OPENED | HIRED_BRAM;
+        p.innLarder = 2 * DAY_TICKS;
+        p.area = FIELD;
+        p.x = 0;
+        p.z = -5;
+        stand(p);
+        t.p.partnership = wagons;
+        assert(innRate(&t.p) > 0);
+        for (int i = 0; i < 400; i++)
+            step(&t, (Cmd){.z = i & 64 ? -1 : 1});
+        int till = t.p.innTill;
+        assert(till > 0 && t.p.innLarder < 2 * DAY_TICKS);
+        for (int i = 0; i < 700; i++)
+            step(&t, (Cmd){0});
+        int waited = t.p.innTill;
+        for (int i = 0; i < 700; i++)
+            step(&t, (Cmd){0});
+        assert(waited > till && t.p.innTill == waited); // Standing about earns nothing
+    }
+    puts("PASS an inn with no wagons still sells supper");
 }
 static void money(void) {
     // Ten ordinary slips of paper buy the inn. None of these ten needs a blade.
@@ -564,6 +589,7 @@ static void cellar(void) {
 }
 void lodgeChecks(void) {
     records();
+    onItsOwn();
     money();
     days();
     gifts();

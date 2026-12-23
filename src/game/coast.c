@@ -101,7 +101,7 @@ static const Chapter finished = {
     0,
     {0, -1, "The glass coast   /   Mended"},
     "The sixth chair was for whoever lives here next year. They left it empty on purpose, and nobody minded a bit.",
-    "On a clear day you can see King's Rest across the water. It has a round shadow sitting on it."};
+    "On a clear day you can see King's Rest across the water. The big raft goes there when the tide's in."};
 const Chapter *coastChapter(const Save *p) {
     unsigned k = p->coast;
     if (!(k & ENTERED_COAST))
@@ -246,6 +246,9 @@ static const char *askMarram(Game *g) {
         return learn(g, TOLD_MARRAM, TRUE_NOTE,
                      "A little chair, and it's EMPTY? On purpose? Oh, I need to sit down. Not in that one. Here, have my good coat, and the wonky green pane.");
     }
+    const char *news = homeWords(p, MARRAM);
+    if (news)
+        return news;
     if (k & BEAT_LOOKING)
         return "You told a mirror it looked nice? And nobody ever had? Well, now I feel bad about all the mirrors.";
     return p->sunrises & 1 ? "I keep a chair by the kiln now. A small one. Nobody's sat in it yet. That's how I know it's working."
@@ -426,6 +429,8 @@ const char *coastVisit(Game *g, int site) {
                          "Five neighbors at a table. Five chairs. And a sixth, much too small for any of them, with nobody in it. 'For whoever is here next year.'");
         return "They've all pulled their chairs in a bit, to make room. The pie is still steaming.";
     case LONG_VIEW:
+        if (p->table & RANG_HOME)
+            return "A big brass telescope. King's Rest is shining, right down to the quay. Somebody very small is on the steps, waving a bun.";
         return remember(g, SAW_KINGS_REST,
                         "A big brass telescope. Far over the water there's a city on a hill, King's Rest. Even at noon it has a round shadow sitting on it.");
     case LOOK_GATE:

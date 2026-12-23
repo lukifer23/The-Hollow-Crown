@@ -661,7 +661,7 @@ void cellarWon(Game *g, int n) {
         gainExperience(p, 50);
         p->gold = p->gold > 9959 ? 9999 : p->gold + 40;
         g->sound = DEEP_BELL;
-        snprintf(line, sizeof line, "It only wanted to be used    +%d XP    +%d coins", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "Best pot on the road    +%d XP    +%d coins", p->xp - xp, p->gold - gold);
     } else {
         bool pan = encounters[n].kind == SKILLET;
         p->inn |= pan ? SAW_SKILLET | BEAT_SKILLET : SAW_POTLING | BEAT_POTLING;

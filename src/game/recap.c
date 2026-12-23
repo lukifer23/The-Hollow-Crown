@@ -715,7 +715,7 @@ static StoryCard riverKeeper(const Save *p) {
                       "Who sweeps the floor of a drowned hall?"};
     if (k & MET_WARDEN) {
         card.memory = "The River Warden is as big as a mill and keeps house at the bottom of the "
-                      "river. It hung Osier's bell there. It drinks from a very small cup.";
+                      "river. They hung Osier's bell there. They drink from a very small cup.";
         card.question = "Why would anyone hang a bell so low?";
     }
     if (k & READ_WATERLIGHT) {
@@ -810,8 +810,8 @@ static StoryCard bigCopper(const Save *p) {
                       "without anybody going down there.",
                       "What does a cross pot want?"};
     if (p->inn & BEAT_COPPER) {
-        card.title = "It only wanted soup";
-        card.memory = "Forty suppers wide, and nobody had cooked in it for nine years. No wonder it was cross. Now "
+        card.title = "Best pot on the road";
+        card.memory = "Forty suppers wide, and somebody went and bought a pan for eggs. It took that very badly. Now "
                       "it's back on the stove, and it sings when it boils.";
         card.question = "Can a pot learn the low part?";
     }
@@ -987,15 +987,15 @@ static StoryCard heGotUp(const Save *p) {
     return card;
 }
 static StoryCard sharedDawn(const Save *p) {
-    (void)p;
     return (StoryCard){SHARED_PLATE, Q_MEETING, "The Shared Dawn",
-                       "We put it all together, and share it out every winter. It's never finished. Somebody has to clear the road. We take turns.",
+                       p->table & RANG_HOME ? "We put it all together, and share it out every winter. It's never finished. Somebody has to clear the road. We take turns."
+                                            : "We'll put it all together, and share it out every winter. It won't ever be finished. Somebody will have to clear the road. We'll take turns.",
                        "Whose turn is it next?"};
 }
 static StoryCard returnedHours(const Save *p) {
-    (void)p;
     return (StoryCard){RETURNED_PLATE, Q_MEETING, "The Returned Hours",
-                       "Every borrowed morning went home. King's Rest had its first real winter. Everybody came round with blankets.",
+                       p->table & RANG_HOME ? "Every borrowed morning went home. King's Rest had its first real winter. Everybody came round with blankets."
+                                            : "Every borrowed morning is going home. King's Rest will have a real winter now. Everybody says they'll come round with blankets.",
                        "Did you know that snow squeaks?"};
 }
 static StoryCard untiedRope(const Save *p) {

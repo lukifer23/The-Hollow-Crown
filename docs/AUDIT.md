@@ -9,25 +9,33 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | | Found | Fix | Checked by |
 |---|---|---|---|
 | P1 | Village at 33 FPS, outdoor fights at 44 | Smaller vertex programs, nearest first, shared corners. [0.88](VALIDATION.md#088--the-clear-road) | Matched handheld runs, 442 picture pairs |
+| P1 | Twelve work slips with stops in later places could never be finished | Stops are looked at before the area. [0.89](VALIDATION.md#089--honest-work) | Every stop of every slip through the real game step |
+| P1 | The mended inn earned nothing without a trading company | The two now run apart. 0.89 | An inn alone for several days |
+| P1 | Nobody outside King's Rest had heard the ending | News from eight friends, greetings from Brock, Dot and Marn. 0.89 | Each of them met after the bell |
+| P1 | A year passed minutes after the choice | Those lines wait for the bell. 0.89 | Both times checked |
+| P2 | Answers, a sign, the telescope and the letter rack stuck in the past | An answer can now change once. 0.89 | Conversation checks |
+| P2 | Quill's letters, one dragon counted twice, the River Warden's pronoun, a flour sack from the wrong farm | Corrected. 0.89 | Story text checks |
+| P2 | Four guardians with the same reason | New motives. 0.89 | Read through in place |
+| P2 | Six puzzle hints too hard for a young reader | Plainer words. 0.89 | Fit and spelling. **No child has tried them yet** |
+| P3 | A failed save closed the farewell for good | The page stays open and tries again. 0.89 | Storage failure route |
+| P3 | A Bellbough wolf ran by Hearthvale's walls | Uses its own area. 0.89 | Hunt route |
 
 ## Open
 
 | | Where | What a player sees | Plan |
 |---|---|---|---|
-| P1 | Twelve work slips with stops in the inn, Bellwater, Emberfall, Hushwater, the coast or King's Rest | Standing at the marker does nothing, so the slip can only be dropped. `workStep` returns before it looks at the stop | Next release. Walk every stop of every slip through the real game step |
-| P1 | The mended inn | Earns nothing unless the traveler also owns a caravan route. `loop.c` skips the call that runs both | Next release. Test the inn on its own through the real game step |
-| P3 | A failed save during the farewell | The page closes and the rope will not open it again that session | Keep the page open and show the notice |
-| P3 | A beaten Bellbough wolf | Runs off using Hearthvale's walls | Use the wolf's own area |
+| P1 | Large enemies with late gear | Fall in a few seconds. A bell strike or a shattered shell can hold one still until it is finished | Next release. They take less from each blow and find their feet between stuns |
+| P2 | Guarding | Pressing guard again and again catches nearly every blow | Next release. A short pause after a miss, except in Story |
+| P2 | Sunstring bow | A full draw never beats quick shots with the same bow | Next release |
+| P2 | The Briar King | Looks like a large ordinary creature | Next release. A new model that changes with each cord |
+| P2 | Legend | Only changes how hard things hit | Shorter rests between attacks, tried in play first |
+| P2 | Coins | A reading of the code finds about 1,440 to earn and 490 worth of things to buy | Things worth saving for, looks before power |
+| P2 | Inn and wagon | By calculation the inn takes over three hours of walking to pay back, and the last wagon route about six | Measure per hour of play, then adjust |
+| P3 | Garden | Sleeping ripens everything at once | Look at it with the farm |
+| P3 | Bell maul | The half swing is rarely worth using | Look at it with the next fight pass |
 | P3 | Save words `inn` and `table` | One spare bit left in each | A new word before the next chapter |
-| P1 | Anybody outside King's Rest | Nobody mentions the end of the story, not even Orrin or the guests who sat at the table | Lines for both endings, Orrin and the guests first |
-| P1 | King's Rest, before the bell is rung at home | People speak of a whole year passing minutes after the choice | Hold those lines until the bell |
-| P2 | Quill | Says forty-two letters were stamped. Forty-one were. The traveler carried the last one by hand | Correct three lines |
-| P2 | Posy, Bettany, Quill, Marram, Boom | Some answers never change after the lid comes off or the raft sails | An after-answer for each |
-| P2 | Number sign, telescope, letter rack | Still describe the world before the ending | An after-line for each |
-| P2 | The farewell list | One dragon can be counted twice | Name it once |
-| P2 | Eight late adventures | Somebody old was told to wait and is let go | New motives for the Undertow, the Colossus, the Big Copper and the bad winter |
-| P2 | Vault, Citadel, Low Crypt, exchange | Six hints are hard for a seven-year-old | Plainer words, tried in play first |
-| P2 | The Briar King | Looks like a large ordinary creature | A new model and a change when each cord breaks |
-| P2 | Brock, Dot, Marn | Never notice a Warden Captain or a mended inn | A greeting each |
-| P3 | River Warden | Called he, it and they | They |
 | P3 | Village green | 36.8 FPS against a goal of 40 | [Known and accepted](VALIDATION.md#where-the-village-settles) unless scenery is thinned |
+
+## What the trades really are
+
+Fishing, cooking, trading and the inn are whole: something to learn, something to make and somebody to sell to. Smithing, gardening, farming and mining are parts of stories with a few things to do afterwards. There is no alchemy. The guide should not promise more than that.

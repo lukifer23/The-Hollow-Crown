@@ -99,8 +99,8 @@ const char *heronInteract(Game *g, int site) {
     case HORN_SIGNAL:
     case WING_SIGNAL:
         if (!(p->keeper & HEARD_BOTH))
-            return "Only a witness at both bells can answer. One pair of "
-                   "feet. One shadow. Where have I done that before?";
+            return "These won't move till you've heard both bells at once. Leave "
+                   "your shadow under one with R1. Then stand under the other.";
         if (p->keeper & RAISED_WING)
             return "The gold wing is up. Now you can see there's a road home from as far away as "
                    "the "

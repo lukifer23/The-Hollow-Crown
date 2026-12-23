@@ -130,7 +130,7 @@ static const Chapter wake = {1, {0, SIXTH_PLACE, "Look who's sitting there"},
 static const Chapter answers[] = {
     {1, {0, PLACE_SEAT + LAMP_SEAT, "Who can answer him?"}, "He says the light was only lying about in the ground, and it wasn't anybody's. Somebody here knows better.",
      "Who lives right beside the one it was taken from? Nod has a yellow lamp on the back of the chair."},
-    {1, {0, QUILL_STAND, "Who can answer him?"}, "He says nobody ever asked him to stop. Not once. Somebody here stamped forty-two letters.",
+    {1, {0, QUILL_STAND, "Who can answer him?"}, "He says nobody ever asked him to stop. Not once. Somebody here stamped forty-one letters.",
      "Quill is standing up, on the left. Quill said they'd rather."},
     {1, {0, PLACE_SEAT + WING_SEAT, "Who can answer him?"}, "He says that if he stops, the winter will come back. Somebody here lives in the snow.",
      "Yara has a white wing on the back of the chair."}};
@@ -232,7 +232,7 @@ static bool shares(const Save *p) {
 const char *tableWords(Game *g, int site) {
     const Save *p = &g->p;
     unsigned k = p->table;
-    bool dawn = k & DAWN_CAME, odd = p->sunrises & 1;
+    bool dawn = k & DAWN_CAME, home = k & RANG_HOME, odd = p->sunrises & 1;
     if (site == QUILL && (p->city & TOLD_QUILL) && !(k & ASKED_CHAIRS))
         return learn(g, ASKED_CHAIRS, GUEST_CALL,
                      "They've said yes! All five! They'll be here in a minute, on a DRAGON. Where will they SIT? There's a little door I've never tried. Would you?");
@@ -241,21 +241,28 @@ const char *tableWords(Game *g, int site) {
     switch (site) {
     case QUILL:
         return !dawn ? "I've sharpened nine pencils. I've never been to a meeting. Do I say something? I'll just write down what everybody else says."
+               : !home ? "I'm writing it down. 'The sun came up.' I've put the time. I've put 'lovely'. Is that allowed? I'm leaving it in."
                : odd ? "I answer letters now. You open them FIRST. It makes such a difference."
                      : "The queue ropes are bunting. Bettany's idea. And the sign says NOW SERVING EVERYBODY. That was mine.";
     case BETTANY:
         return !dawn       ? "Five sorts of bun, one for each valley. I've had to guess about Emberfall. I've gone with 'burnt'."
-               : shares(p) ? odd ? "Emberfall sent coal and Osier sent flour. We sent buns. I think we did best out of that, but don't say so."
+               : !home     ? "It's BLUE. All of it. I've left six trays in the oven and I don't even care. Look at it!"
+               : shares(p) ? odd ? "Emberfall sent coal and Gannet Farm sent flour. We sent buns. I think we did best out of that, but don't say so."
                                  : "It was my turn to clear the pass road. I've never been so cold in my life. I had a LOVELY time."
                : odd ? "The oven runs on wood now. I burned eleven loaves. The twelfth was the best thing I've ever made."
                      : "First frost this morning. I was so frightened. Then everybody came round to mine with a blanket.";
     case POSY:
         return !(k & ALL_GUESTS)  ? "There's a DRAGON on the quay! She's flying everybody in, and home again for tea, and back. I waved. She waved BACK."
                : !dawn            ? "Everybody's gone in to talk. I'm keeping the window lit, so they can find their way out again."
+               : !home            ? "That's the REAL one? The real sun? Is it going to stay like that? Can I stay up and check?"
                : odd ? "It gets dark, and then it gets LIGHT. All by itself! I still do the lamps. Now people say 'ooh'."
                      : "I went to sleep, and when I woke up it was a DIFFERENT DAY. Did you know about this?";
     case CITY_CLOCK:
-        return dawn ? "Tick. Somebody has wound it up. It says it's next year. It has said so every year since, right on time." : NULL;
+        return home ? "Tick. Somebody has wound it up. It says it's next year. It has said so every year since, right on time."
+               : dawn ? "Tick. Then, after a bit, tock. It sounds as surprised as anybody."
+                      : NULL;
+    case TAKE_NUMBER:
+        return home ? "NOW SERVING EVERYBODY, says the sign. The machine still gives you a number. You get 1. So does everybody." : NULL;
     case YEAR_NOTICE:
         return dawn ? "NEW YEAR: TONIGHT! BRING A BALLOON. The very small person in the drawing has been given a very big smile." : NULL;
     case VOICE_HORN:
@@ -271,6 +278,44 @@ const char *tableWords(Game *g, int site) {
                : !(k & TOOK_CHAIR) ? learn(g, TOOK_CHAIR, WOOD_LOW,
                                            "You take hold of the small chair and lift. All that gold, and it isn't even nailed down. You put his coat over your arm, too.")
                                    : "A very big gold chair with a hole in the middle. The cat from the quay has moved in.";
+    default:
+        return NULL;
+    }
+}
+
+// Word gets home before the traveler does. Three mornings in every four, so
+// that nobody forgets whatever else they had to say.
+const char *homeWords(const Save *p, int site) {
+    if (!(p->table & RANG_HOME) || (p->sunrises & 3) == 3)
+        return NULL;
+    bool one = shares(p), odd = p->sunrises & 1;
+    switch (site) {
+    case KEEPER:
+        return odd ? "That was YOU on the rope? I was halfway up to the bell in one sock. I sat down on the squeaky step, and I stayed there till she stopped."
+                   : "I told the bell all about it. King's Rest, the little chair, the lot. She already knew. She was there, in a way. She rang.";
+    case INNKEEPER:
+        return odd ? "I always kept a chair by the window for nobody. Turns out that's what it was for. Sit in it, then. You're somebody."
+                   : "I sat down for breakfast this morning. WITH everybody. Pip burned the toast. It was the best toast I've ever had.";
+    case SAGE:
+        return odd ? "Three hundred years of wrong guesses in these books. I've started a new page. It just says 'Somebody went and asked'."
+                   : "I had eleven ideas about who sat on that throne. 'Nobody' wasn't one of them. I'm thrilled. I've had to buy more ink.";
+    case SEDGE:
+        return odd ? "Nod wrote to me! One line. 'It is very quiet, are you all right?' I wrote back in capitals."
+                   : "I sat at that table dripping, and nobody said a word about the puddle. That's how I knew it would be all right.";
+    case YARA:
+        return one ? "A baker cleared half my road! In slippers! I gave her a rope and a hat. She's coming again on Tuesday."
+                   : "I took the city my spare jumpers. They'd got them on upside down. They looked so proud that I left it.";
+    case MARRAM:
+        return odd ? "My glass chair's in a palace! It's a bit wonky. The small one sits right next to it. I think they like each other."
+                   : "I waved a lamp at King's Rest last night. Somebody waved one back. That's two more of us than there used to be.";
+    case NOD:
+        return odd ? "I said something out loud. In front of people. I've been thinking about it all week. I might say something else."
+                   : one ? "A bit of the light came home. Only a bit, and they asked first. That's all we ever wanted. Asking."
+                         : "The light came home. All of it. It was so bright that we had to go and find hats.";
+    case ONDRA:
+        return odd ? "They're still using my stool. A smith's stool in a palace! It leaves a round mark on the carpet. I'm told it's an honor."
+                   : one ? "We sent King's Rest some coal, and they sent a cake back. I'd call that a proper trade."
+                         : "King's Rest wrote to ask how you light a stove. I sent a stove. And Shale, to explain it quietly.";
     default:
         return NULL;
     }
@@ -304,7 +349,7 @@ static const char *speakUp(Game *g, int who) { // 0 to 4 are the seats, then Qui
     static const int knows[] = {LAMP_SEAT, FIRES, WING_SEAT};
     static const char *const say[] = {
         "'It was somebody's,' says Nod, quite loudly. 'It belonged to somebody asleep, and it hurt.' The light goes very still. 'Oh,' he says. 'Oh, no.'",
-        "'They did,' says Quill. 'Forty-two times. I stamped them. I'm so sorry.' They look at the letters for a long while. 'Thank you for telling me.'",
+        "'They did,' says Quill. 'Forty-two times. I stamped forty-one of them. I'm so sorry.' They look at the letters a long while. 'Thank you for telling me.'",
         "'It comes back every year!' says Yara. 'You put on a jumper. Then it goes!' 'It... goes?' he says. Nobody had ever told him that part."};
     static const char *const nudge[][FIRES + 2] = {
         {"'It ran warm past my boat,' says Sedge. 'But I don't know where it came from. Who lives nearest the one asleep?'",
@@ -576,7 +621,7 @@ const char *tableVisit(Game *g, int site) {
     case WINTER_DOOR:
         if (!(k & READ_WINTER))
             return learn(g, READ_WINTER, TONE_LOW,
-                         "DANGER. The bad winter. The one he was so frightened of. It's still in here. You never need to go in. The lamp by the door is safe.");
+                         "DANGER. The bad winter. The one he was so frightened of. It's still in here, and it doesn't listen to anybody. You never need to go in.");
         p->table |= ENTERED_WINTER;
         g->save |= !(k & ENTERED_WINTER);
         arrive(g, WINTER_OUT, 0, 1);
@@ -655,7 +700,7 @@ StoryCard finaleCard(const Save *p, int i) {
             did[n++] = "There are snowdrops in the palace.";
         if (n < 4 && (p->flags & COMPANION))
             did[n++] = "Your little dragon has learned a new song.";
-        if (n < 4 && (p->flags & HATCH))
+        else if (n < 4 && (p->flags & HATCH))
             did[n++] = "Cinder sings back to the bell.";
         if (n < 4)
             did[n++] = "Orrin has stopped wearing his boots indoors.";
@@ -690,6 +735,8 @@ void finaleInput(Game *g, unsigned h) {
         g->page = PLAY;
         g->bellSwing = SWING_TICKS;
         g->sound = BELL;
+        if (g->card != CARD_OK)
+            g->save = 1;
         note(g, "Good morning   /   The road goes on");
     }
 }

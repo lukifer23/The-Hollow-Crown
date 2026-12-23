@@ -325,9 +325,13 @@ static const char *askSedge(Game *g) {
     const char *word = bellWord(g, SEDGE);
     if (word)
         return word;
-    if (p->march & CARRIED_WORD)
+    if (p->march & CARRIED_WORD) {
+        const char *news = homeWords(p, SEDGE);
+        if (news)
+            return news;
         return "Tansy sent a whole pot down the road with a warden. Burnt on the bottom! I ate the "
                "stuck bit standing up. It was perfect.";
+    }
     if (p->march & NAMED_BELL)
         return "Tell her I'm still awake. She'll know. The blue light stays here on my bow, where "
                "people can see it.";

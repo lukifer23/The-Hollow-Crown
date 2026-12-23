@@ -340,7 +340,7 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **The bell belongs to people.** The Warden refuses to decide. Sedge speaks for the March and Jory for Osier, and both say yes to either answer. The traveler chooses once. Both places change for good.
 * **Neither answer is a mistake.** Sent home, the March gets a small proud bell and the Warden misses her. Let stay, Osier gets its name back in stone and the deep sleeps easier. Never score one above the other later.
 * **What stays open.** Who gave the order, and what is stuck in the sleeper's side. The Warden is the biggest person they know and can't reach it. That is a job for the smiths of Emberfall.
-* **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
+* **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. **Undertow is the exception.** The River Warden told him the job was over. He decided it was a trick, because he wants to be Warden himself. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
 
 ## Another Dawn
@@ -368,7 +368,7 @@ Playable since 0.86. Everybody comes to one table, and the traveler decides what
 * **The traveler caused none of it.** They are asked because the sixth chair is for whoever lives here next year.
 * **The sixth hook, stool and chair.** The stool is for a visitor to sit on, the hook is for a visitor's coat, and the chair stays empty. That is how you know it's working.
 * **The bell rope.** Someone tied it with a very neat bow and someone untied it. Nobody will say who. **Leave this open.**
-* **The bad winter** is the week he was frightened of, still going because it was never let finish. Four stoves end it. It is optional and no fact the story needs is past the sign.
+* **The bad winter** is the week he was frightened of, still going because it was never let finish. It is weather. It can't be talked to, forgiven or let go, and somebody says so. Warmth is the only answer. Four stoves end it. It is optional and no fact the story needs is past the sign.
 * **Afterwards.** The road goes on, and every older activity still works. The other three neighbors and Rime are home again. Sedge and Yara can also be met at home while the meeting is on, so that no older errand is ever blocked.
 
 ## Letter Forty-Two
@@ -424,7 +424,7 @@ Playable since 0.82. The answer to what is stuck in the sleeper's side.
 * **Five hooks, and a sixth.** River, wing, glass, lamp and hammer are the five fires. The sixth hook has never held anything and somebody still polishes it. The smiths always make one extra stool. They don't know why. The traveler now owns one of those stools, which matters when the sixth chair is settled. Never explain it before then.
 * **Further down.** Shale hears pans, and somebody singing very low, as you would to a baby. That is the Underdeep. They are being quiet on purpose.
 * **The bell can be heard here.** After the choice in the choir Shale hears it under the breath, whichever way it went.
-* **The Colossus is not a villain.** It is the choir's armor and the Briar King again, at the size of a house. It was told to dig and never told to stop. It sits down. Nub gives it a blanket and a mug. It is optional and no fact the story needs is behind the red sign.
+* **The Colossus is not a villain.** It is the one that had a choice. The crew went home and told it to stop, and it said one more day, nine thousand times. It likes digging and is a bit afraid of what comes after. It sits down. Nub gives it a blanket and a mug. It is optional and no fact the story needs is behind the red sign.
 * **Nub is a child with a job** and good sense about signs.
 
 ## The inn at Bellwater
@@ -434,7 +434,7 @@ Playable since 0.81. Optional, and no chapter may ever require it.
 * **Hettie Larch** is not sad about selling. She has done the thing she wanted to do for forty years and would like somebody else to have a go. She turned down twice the money from a man who asked how many people would fit.
 * **She stays on the porch.** She never tells the traveler they're doing it wrong. She counts the boots on the step.
 * **Bram Oddy** cooks and likes to see faces. **Fig** plays a fiddle with a string for a string and is always a "they".
-* **The pots were lonely.** Nine years in the dark with nobody to cook for. The Big Copper isn't wicked, it wanted to be used. It goes back to the kitchen and sings when it boils. This is the same idea as the Low Crypt and the king, told for a very small stake.
+* **The Big Copper is vain.** It is the best pot on the road, and Hettie bought a pan for eggs. That was nine years ago and it is still cross. Praise works. It goes back to the kitchen and sings when it boils.
 * **A table for witnesses.** Tansy, Joss, Dot, the River Warden, Thistle and Yara can all be in one room here. Act VI needs exactly that. When the sixth chair is settled, some of the people who settle it should already know each other from supper.
 
 ## The Nightwardens and the Briar King

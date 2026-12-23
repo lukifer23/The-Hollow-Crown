@@ -131,6 +131,8 @@ void finishSave(Game *g) {
             g->card = CARD_IO;
         snprintf(g->msg, sizeof g->msg, "Save failed! %s", cardReason(g->card));
         g->notice = 145;
+        if (g->page == FINALE)
+            return; // Let them finish. The last page asks for another go.
         g->page = PAUSE;
         g->row = 2;
     }
@@ -813,8 +815,7 @@ static void playTick(Game *g, Cmd c) {
     updateNeighbors(g, false);
     askGlow(g, &c); // Before the feet hear about it
     travel(g, c);
-    if (p->partnership)
-        serveCustomers(g, g->moving);
+    serveCustomers(g, g->moving);
     walkHart(g, false);
     tendFlock(g,false);
     tendTern(g, false);

@@ -331,6 +331,43 @@ static void gooseKeepsPace(void) {
     }
 }
 
+// Stand at every stop of every slip and let the game itself notice. Calling
+// workStep straight from here once hid twelve slips nobody could finish.
+static void everyStop(void) {
+    int slips = 0, stops = 0;
+    uint64_t seen = 0;
+    for (int id = 1; id < JOB_END; id++) {
+        const Job *j = jobAt(id);
+        int slot = j->kind;
+        if (slot != DELIVER && slot != LOOKOUT)
+            continue;
+        Save p = fresh;
+        p.jobs[slot] = id;
+        for (int stop = 0; stop < j->count; stop++, stops++) {
+            Game v = {0};
+            p.area = j->where[stop];
+            p.x = j->stop[stop].x;
+            p.z = j->stop[stop].z;
+            resume(&v, p);
+            v.page = PLAY;
+            for (int i = 0; i < LOOK_TICKS + 2 && jobProgress(&v.p, slot) == stop; i++) {
+                step(&v, (Cmd){0});
+                v.save = 0;
+            }
+            if (jobProgress(&v.p, slot) != stop + 1)
+                printf("Slip %d, stop %d in area %d\n", id, stop, p.area);
+            assert(jobProgress(&v.p, slot) == stop + 1);
+            p.jobs[slot] = v.p.jobs[slot];
+            seen |= 1ull << j->where[stop];
+        }
+        assert(jobReady(&p, slot));
+        slips++;
+    }
+    int places = __builtin_popcountll(seen);
+    printf("PASS %d slips and %d stops in %d places, noticed by the game itself\n", slips, stops, places);
+    assert(slips >= 24 && places >= 12);
+}
+
 static void wolves(void) {
     for (int id = OAT_WOLVES; id <= FOLD_WOLVES; id++) {
         int first = ASH_WOLVES + (id - OAT_WOLVES) * WOLVES;
@@ -390,6 +427,7 @@ void jobChecks(void) {
     givingBack();
     badRecords();
     gooseKeepsPace();
+    everyStop();
     wolves();
     // No finished story gives or takes a job, and no job is a story.
     Game v = {0};

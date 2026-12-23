@@ -889,10 +889,11 @@ static void reachStop(Game *g, int slot) {
 }
 
 void workStep(Game *g) {
-    if (g->p.area != FIELD && !eastward(&g->p))
-        return;
+    // Every stop knows which place it's in, so these two work anywhere.
     reachStop(g, DELIVER);
     reachStop(g, LOOKOUT);
+    if (g->p.area != FIELD && !eastward(&g->p))
+        return;
     walkGoose(g);
     // A pack never appears around somebody already standing in its den.
     int id = heldJob(&g->p, HUNT);

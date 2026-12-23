@@ -209,7 +209,7 @@ static const char *askQuill(Game *g) {
                      "Next! Oh. There really is a next. I'm Quill. Letters come down the chute, I stamp them HE WILL SEND WORD, and up they go. Have you got one?");
     if (!(k & GAVE_LETTER))
         return learn(g, GAVE_LETTER, DEEP_BELL,
-                     "You're giving it to ME? Nobody ever... 'Please could you stop. It is asleep, and it hurts.' Forty-two of these. I stamped them. I thought HE read them.");
+                     "You're giving it to ME? Nobody ever... 'Please could you stop. It is asleep, and it hurts.' Forty-one of these I stamped. I thought HE read them.");
     if (!(k & SAME_COUGH))
         return "He's behind the curtain. He talks through the horn. I've never been past my desk. You go. I'll hold your place in the queue.";
     if (!(k & LID_OPEN))

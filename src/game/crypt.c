@@ -119,7 +119,7 @@ void cryptWon(Game *g, int n) {
                 g->enemy[k].hp = 0;
                 g->enemy[k].fading = STILL_TICKS;
             }
-        reward(g, "Undertow stands down", 60, 40);
+        reward(g, "Undertow gives in", 60, 40);
         g->sound = DEEP_BELL;
         return;
     }
@@ -238,7 +238,7 @@ const char *cryptVisit(Game *g, int site) {
                      "The chest is empty now, apart from a very smug crab made of tin.");
     case CLASP_STAND:
         if (p->crypt & TIDE_CLASP)
-            return "Undertow's helmet, tidy on its stand. It looks lighter without him. The tide "
+            return "Undertow's helmet, tidy on its stand. Under it is a list. 'Why I Should Be Warden.' It has one thing on it. The tide "
                    "clasp on your sleeve gives a small warm click.";
         p->crypt |= TIDE_CLASP;
         g->save = 1;

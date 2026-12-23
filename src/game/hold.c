@@ -160,6 +160,9 @@ const char *holdHint(const Game *g, int quest) {
 
 static const char *askBrock(Game *g) {
     Save *p = &g->p;
+    if (wardenRank(p) == WARDEN_CAPTAIN && (p->sunrises & 1))
+        return "Captain. No, I'm going to say it. Captain! I've knitted you a second owl, to go with the "
+               "first one. In case it gets lonely.";
     if (p->tracks & JUNIOR)
         return "Otters. I had my chair by those doors all week and I never heard a thing. I've "
                "started a very small pair of mittens. Three pairs. No. Six.";
@@ -211,6 +214,9 @@ static const char *askDot(Game *g) {
     if ((p->hold & OWL_BADGE) && !(p->tracks & READ_GAP) && (before & MET_DOT))
         return "Nightwarden! Good. Somebody is taking my little lamps. I've written it all down. "
                "It's in my log, on the desk by the bunks. Brock thinks it's wolves. It is not.";
+    if (wardenRank(p) == WARDEN_CAPTAIN && (p->sunrises & 1))
+        return "CAPTAIN on deck! Brock says we haven't got a deck. I saluted anyway. You have to do one "
+               "back, or my arm stays up.";
     if (p->tracks & JUNIOR)
         return "Button is the smallest one. I haven't met her yet. I just know she's called "
                "Button. We've lent out three lamps and nobody has trodden on anybody.";

@@ -19,14 +19,14 @@ Choose work by rough share: engine, speed and stability 25%, story, quests, paci
 
 * [x] **A · Baseline.** The released 0.87 game, its measurements and its save fixtures.
 * [ ] **B · Engine and speed.** The [frame rate](VALIDATION.md#088--the-clear-road) rose across the outdoor game in 0.88. Still to do: long sessions, memory growth and a route through every busy place.
-* [ ] **C · Whole journeys.** Play as a new, peaceful, fighting, exploring, collecting, trading, returning and unpredictable traveler. Fix leads, gaps and dead ends. Measure real playing time and say plainly what is an estimate.
+* [ ] **C · Whole journeys.** [0.89](VALIDATION.md#089--honest-work) made every work slip finishable, let eight friends hear the ending and put six puzzle hints in plainer words. Still to do: play as a new, peaceful, fighting, exploring, collecting, trading, returning and unpredictable traveler. Fix leads, gaps and dead ends. Measure real playing time and say plainly what is an estimate.
 * [ ] **D · World and pictures.** Settlements, interiors, wilderness, residents, creatures and bosses, with matched pictures before and after. The Briar King needs a stronger look.
-* [ ] **E · Systems.** Fights at human reaction speed, gear that stacks, uses for Frost and Glow outside their own regions, earnings per minute, the inn, companions and the cottage.
+* [ ] **E · Systems.** The inn earns by itself since 0.89. Still to do: fights at human reaction speed, gear that stacks, uses for Frost and Glow outside their own regions, earnings per minute, the inn, companions and the cottage.
 * [ ] **F · Menus, sound and access.** Every page at 640×480, every prompt on the real buttons, every sound cue with something to see.
 * [ ] **G · The whole game again.** Migrations, endurance, the handheld and a short guide for playing with children.
 * [ ] **H · What next.** What was fixed, what remains and which expansion would help the game most.
 
-Several recent stories end the same way: somebody was given a job long ago, nobody came back, and the traveler lets them rest. Vary the motives in a few of them. Keep the established facts, both endings and every reward already earned.
+Several recent stories end the same way: somebody was given a job long ago, nobody came back, and the traveler lets them rest. 0.89 gave four of them different reasons. The Undertow wants the Warden's job, the Colossus will not stop, the Big Copper is vain and the bad winter cannot be reasoned with. Keep the established facts, both endings and every reward already earned.
 
 ## The road to King's Rest
 

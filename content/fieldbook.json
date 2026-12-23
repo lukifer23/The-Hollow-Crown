@@ -404,9 +404,9 @@
       "name": "River Warden",
       "type": "Keeper of the choir",
       "home": "Far end of the choir",
-      "text": "As big as a mill, with a beard of reeds and whiskers like a catfish. It sweeps, it listens and it minds a bell.",
-      "look": "Cross all three rafts and say hello. Then help it decide about the bell.",
-      "note": "I asked how old it is. It thought about that for the whole of a cup of tea. Then it said, 'Tuesday.'"
+      "text": "As big as a mill, with a beard of reeds and whiskers like a catfish. They sweep, they listen and they mind a bell.",
+      "look": "Cross all three rafts and say hello. Then help them decide about the bell.",
+      "note": "I asked how old they are. They thought about that for the whole of a cup of tea. Then they said, 'Tuesday.'"
     },
     {
       "id": 37,
@@ -437,7 +437,7 @@
       "name": "Undertow",
       "type": "Captain of the crypt",
       "home": "Last hall of the crypt",
-      "text": "The biggest empty armor of all, with an anchor on a pole and a bell full of blue light. He takes his job very seriously.",
+      "text": "The biggest empty armor of all, with an anchor on a pole and a bell full of blue light. He wants the River Warden's job. He's never asked. He just rings louder.",
       "look": "Go through either door at the far end of the low crypt.",
       "note": "When he rings, jump the ring on the floor. Halfway through he calls two wisps. Put them out first."
     },
@@ -558,9 +558,9 @@
       "name": "The Big Copper",
       "type": "Forty suppers in one pot",
       "home": "Hettie's cellar",
-      "text": "It cooked for the whole road once, and then nobody came. It isn't bad. It's bored. Nothing gets through the lid, and it does love to throw the lid.",
+      "text": "The best pot on the road, and it will tell you so. Then somebody bought a pan for eggs. Nothing gets through the lid, and it does love to throw the lid.",
       "look": "The far end of the cellar, past the gold line.",
-      "note": "The lid goes out AND comes back. Hit it in between. When you win, all it wants is soup in it."
+      "note": "The lid goes out AND comes back. Hit it in between. Tell it the soup was lovely. It goes ever so quiet."
     },
     {
       "id": 51,
@@ -589,9 +589,9 @@
       "key": "LEAF_COLOSSUS",
       "group": "NIGHT_BOOK",
       "name": "Ashen Colossus",
-      "type": "Very tired digger",
+      "type": "Digger who won't stop",
       "home": "The old workings",
-      "text": "It was told to dig until word came. It has a furnace for a tummy and one drill for a hand. It isn't cross. It just hasn't been told.",
+      "text": "They told it to stop. It said one more day, and it has said that every day since. It has a furnace for a tummy and a drill for a hand.",
       "look": "The far end of the old workings, past the gold line.",
       "note": "Too hot to dent. Frost it, or let it run into a pillar. Afterwards it sat down and I swear it sighed."
     },
@@ -767,9 +767,9 @@
       "name": "The Bad Winter",
       "type": "One week, long ago",
       "home": "The bad winter",
-      "text": "The one he was so frightened of. It never got to finish, so it has been the same bad week in there ever since.",
+      "text": "The one he was so frightened of. You can't talk to it. I tried. It isn't cross and it isn't sad. It's weather, and weather doesn't listen.",
       "look": "Read the red sign in the long hall. The bad winter is past it.",
-      "note": "Every stove made it smaller. After four there was only a snowdrop. That's all a winter is, in the end."
+      "note": "Don't argue with it. Light a stove. After four there was only a snowdrop."
     },
     {
       "id": 70,

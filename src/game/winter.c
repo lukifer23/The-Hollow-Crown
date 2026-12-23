@@ -48,6 +48,8 @@ const char *winterVisit(Game *g, int id) {
             leadQuest(g, Q_RIME);
         p->snow |= MET_YARA;
         g->save = 1;
+        if (homeWords(p, id))
+            return homeWords(p, id);
         if (p->snow & WOKE_RIME)
             return "I promised I'd ride up with her. I'm making the longest safety rope in the "
                    "world.";

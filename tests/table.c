@@ -166,12 +166,12 @@ void meetingWalk(bool share) {
     hears(SIXTH_PLACE, "how you know it's working", NULL);
     hears(PLACE_SEAT + GLASS_SEAT, "LEAN BACK", NULL);
     through(ROUND_OUT, LONG_HALL);
-    hears(QUILL, g.p.sunrises & 1 ? "open them FIRST" : "SERVING EVERYBODY", NULL);
+    hears(QUILL, "put 'lovely'", NULL);
     through(PALACE_OUT, KINGS_REST);
     trailTo(-3, 10);
     trailTo(-3, -17);
     lookAt(0, 0, "daylightInTheSquare");
-    hears(CITY_CLOCK, "next year", NULL);
+    hears(CITY_CLOCK, "tock", NULL); // Minutes later, not a year
     assert(goal(&g)->site == RIME_QUAY);
     travelTo(RIME_QUAY);
     use(RIME_QUAY);
@@ -199,6 +199,11 @@ void meetingWalk(bool share) {
     trailTo(GREEN_TABLE_X + 1.8f, GREEN_TABLE_Z - 4.4f);
     lookAt(GREEN_TABLE_X + 3, GREEN_TABLE_Z + 2, "chairsOutside");
     assert(occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, .3f) && !occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z - 3, .3f));
+    if (homeWords(&g.p, KEEPER) && (g.p.flags & PAID) && (g.p.flags & DEED)) {
+        trailTo(.9f, -.7f); // An arm's length from Orrin
+        signSays(KEEPER, "bell", "orrinHeard");
+        resumeTrip();
+    }
     assert(completed(&g.p, Q_MEETING) && canWear(&g.p, DAWN_COAT) && valid(&g.p) && !(g.p.table & READ_WINTER) == !share);
     assert(!share || g.p.table == (TABLE_BITS & ~RETURNED_HOURS));
 }
@@ -566,6 +571,41 @@ static void cold(void) {
     }
     puts("PASS one bad week, four ways to light it, and a free second try");
 }
+// The news gets round. Nobody jumps ahead of the bell, and nothing a friend
+// still needs is hidden behind it.
+static void newsTravels(void) {
+    static const int friends[] = {KEEPER, INNKEEPER, SAGE, SEDGE, YARA, MARRAM, NOD, ONDRA};
+    Save p = {.hp = 100, .z = -5};
+    int lines = 0;
+    for (int f = 0; f < 8; f++) {
+        const char *last = NULL;
+        for (int end = 0; end < 2; end++)
+            for (int day = 0; day < 4; day++) {
+                p.sunrises = day;
+                p.table = DAWN_CAME | (end ? SHARED_DAWN : 0);
+                assert(!homeWords(&p, friends[f]));
+                p.table |= RANG_HOME;
+                const char *say = homeWords(&p, friends[f]);
+                assert(!say == (day == 3) && (!say || strlen(say) <= 157));
+                lines += say && say != last;
+                last = say ? say : last;
+            }
+    }
+    assert(lines > 24 && !homeWords(&p, POSY));
+    // A page that ends on a full card asks again, and never shuts the book early.
+    Game v = {0};
+    resume(&v, p);
+    v.page = FINALE;
+    v.row = 2;
+    v.slot = 7; // No such shelf
+    v.save = 1;
+    finishSave(&v);
+    assert(v.page == FINALE && v.row == 2 && v.card != CARD_OK && !v.save);
+    while (v.page == FINALE)
+        finaleInput(&v, A);
+    assert(v.page == PLAY && v.save == 1);
+    puts("PASS eight friends hear the news after the bell, and a full card can't shut the last page");
+}
 static void ledgers(void) {
     int seen = 0, older = 0;
     Save p = caller;
@@ -597,5 +637,6 @@ void tableChecks(void) {
     guidance();
     kindness();
     cold();
+    newsTravels();
     ledgers();
 }

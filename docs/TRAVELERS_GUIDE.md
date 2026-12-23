@@ -307,7 +307,7 @@ There are two chests, an old shelf, a tide book and a side door that opens into 
 
 **Undertow** has an anchor on a pole and a bell full of blue light. Dodge the anchor. **Jump** when he rings, because the ring runs along the floor. Halfway through he calls two wisps. Put them out first.
 
-Once he stands down, he stays down. The others get up again after a rest. It's their job. On the stand behind him is the **Tide clasp**. From then on, holding your guard costs half as much stamina, everywhere.
+Once he gives in, he stays down. The others get up again after a rest. It's their job. On the stand behind him is the **Tide clasp**. From then on, holding your guard costs half as much stamina, everywhere.
 
 </details>
 
@@ -472,6 +472,8 @@ Press **A** at the desk. **L1** and **R1** turn the page.
 
 **The inn can't lose money.** If a day comes out badly it comes out at nothing. The till fills while you're out on the road and stops when it's full. It waits for you, and so does everybody else. Nobody minds if you're away for a week.
 
+You don't need a wagon or a shop for any of this. The inn earns by itself.
+
 Your inn has a blue house on the Bellwater map. Once people work there, the notice board sometimes has jobs from Bram, Fig or Hettie.
 
 ### Something in the cellar
@@ -489,7 +491,7 @@ The pots and pans have gone funny. **Potlings** hop and **Skillets** swing.
 
 **The Big Copper** throws its lid. When it says **Lid!**, step out of the orange lane, and remember that lids come back. While the lid is off, there's nothing to block with. That's your moment.
 
-It only wanted to be used. Now it's back in the kitchen, and there's a sock in the last cask.
+It's the best pot on the road, and somebody bought another one for eggs. Now it's back in the kitchen, and there's a sock in the last cask.
 
 </details>
 
@@ -555,7 +557,7 @@ The lamp has soup, and nothing in there crosses the gold line. If you fall you w
 
 * **Clinkers** curl up and roll in a straight line. Step sideways.
 * **Huffers** fill up and blow. Hold **R1** and the wind goes round you.
-* **The Ashen Colossus** was told to dig until somebody sent word. Nobody ever did. When it throws rubble, **stand between** the marks. Halfway through it drops two more clinkers.
+* **The Ashen Colossus** was told to stop digging a very long time ago. It said one more day. When it throws rubble, **stand between** the marks. Halfway through it drops two more clinkers.
 
 It doesn't break. It stops digging, goes back to the wall and sits down. Go and say hello to it afterwards.
 
@@ -778,7 +780,7 @@ There's a sixth place, a small one. You know where its chair is.
 He's made of old sunshine and one frightened order, and he's very tired. **He isn't bad.** He just never knew. He says three things that aren't true, and for each one there's somebody in the room who knows better. Ask the wrong person and they'll kindly point you to the right one.
 
 * The light wasn't anybody's? **Nod** sat up with the one it was taken from.
-* Nobody ever asked him to stop? **Quill** stamped forty-two letters.
+* Nobody ever asked him to stop? **Quill** stamped forty-one letters.
 * The winter will come back? It does, every year, and then it goes. Ask **Yara**.
 
 Then tell him what he's been waiting to hear.

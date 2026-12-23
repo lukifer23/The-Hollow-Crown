@@ -377,6 +377,8 @@ void interact(Game *g, int i) {
         if ((p->flags & PAID) && !(p->flags & DEED))
             line = "I left the key in the door. Look south of Talla's anvil for the blue roof. "
                    "Step inside and that little cottage is yours.";
+        else if ((p->flags & PAID) && homeWords(p, i))
+            line = homeWords(p, i);
         else if (p->flags & PAID)
             line = (p->flags & COMPANION)
                        ? "That little dragon sings in its sleep. Our bell answers every note."
@@ -435,6 +437,11 @@ void interact(Game *g, int i) {
             line = "The blue flowers open at first light. Come sit by the kettle. I can wake you at dawn. No charge.";
         else if (rememberLadle(p, i))
             line = rememberLadle(p, i);
+        else if (homeWords(p, i))
+            line = homeWords(p, i);
+        else if ((p->inn & INN_OPENED) && (p->sunrises & 1))
+            line = "Hettie's place is open again? And it's YOURS? Then listen. Warm the plates. "
+                   "Never run out of jam. And sit down now and then. I forgot that one.";
         else if (p->fold & WOOL_GIFT)
             line = "Len put a pink thread in my buttonhole. At seven the ewes go up the hill to "
                    "find some more. Want to see them? I can wake you at six.";
@@ -669,7 +676,7 @@ void interact(Game *g, int i) {
         } else {
             line = p->puzzle == 2 ? "Two lights. One thing left to do. Wake the morning."
                  : p->puzzle == 1 ? "The moon keeps shining. What tiny light comes just before the sun?"
-                                  : "The stones stay dark. Night first, one last star, then dawn.";
+                                  : "The stones stay dark. The moon comes out first. Then a star. Then the sun.";
         }
         break;
     }

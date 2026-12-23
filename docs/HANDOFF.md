@@ -1,12 +1,23 @@
-# The Hollow Crown · 0.88 · The Clear Road
+# The Hollow Crown · 0.89 · Honest Work
 
-**0.88 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**0.89 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
-The original Tekko has [0.88](VALIDATION.md#physical-088) with the 0.87 rollback pair under `.pre-088`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
+The original Tekko has [0.89](VALIDATION.md#physical-089) with the 0.88 rollback pair under `.pre-089`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.89 is the first set of repairs from the [audit](AUDIT.md). Twelve work slips can be finished that never could be. The inn earns without a trading company. Friends across the valley have heard how the story ended. Nothing was removed or renumbered and the save format is unchanged. See [validation](VALIDATION.md#089--honest-work).
+
+* **A check has to go through `step()`.** Both serious faults hid because older tests called the inner function directly. `everyStop` in `tests/jobs.c` now stands on all 70 stops of all 28 slips that have them. A new slip is covered as soon as it is in the table.
+* **An answer can change once.** Give a conversation topic a `later` entry with evidence and a line. See [conversations](CONTENT.md#answers-that-change).
+* `homeWords` in `table.c` holds what eight friends say after the bell is rung at home. It is quiet one sunrise in four, so older lines still come round.
+* Time passes only after the bell. Between the choice and the bell nobody may speak of a year having gone by.
+* Quill stamped forty-one letters. The traveler carried the forty-second.
+* The local archive is `build/archive/Long-Road-089.tar.gz`. The private pre-update saves are in `build/archive/saves`.
+
+## Previous build · 0.88
 
 0.88 draws the same pictures with less work. Nothing was added, removed or renumbered, and no rule or save changed. See [how a frame is ordered](ARCHITECTURE.md#what-a-frame-costs) and [validation](VALIDATION.md#088--the-clear-road).
 
@@ -15,7 +26,7 @@ The original Tekko has [0.88](VALIDATION.md#physical-088) with the 0.87 rollback
 * **Village ranges are counted in original corners** and drawn through `landBatch`. A plain `batch` on the village buffer would draw the wrong triangles.
 * The village is held at 36.8 FPS by the rhythm of the screen, not by any one thing in view. The [experiments](VALIDATION.md#where-the-village-settles) say what it would take to pass that.
 
-## Previous build · 0.87
+## Earlier build · 0.87
 
 0.87 adds [Another Dawn](TRAVELERS_GUIDE.md#another-dawn), an optional second journey from a finished traveler into an empty slot. Nothing earlier was removed or renumbered. See the [records](ARCHITECTURE.md#another-dawn), the [authoring rules](CONTENT.md#second-journeys), the [story notes](NARRATIVE.md#another-dawn) and [validation](VALIDATION.md#087--another-dawn).
 
@@ -283,7 +294,7 @@ The owner has asked for the whole existing game to be made as good as it can be 
 
 1. **Fix what the audit has found**, most serious first. Add a check for each defect that would have caught it.
 2. **Play every act as somebody new**, without the recorded routes. Then again peacefully, for the fighting, off the road, as a collector, as a trader, after a long break and as somebody who never does the expected thing.
-3. **Give the weakest places and people a turn.** Start with the Briar King's looks, sparse interiors and residents who have not noticed how the story ended.
+3. **Give the weakest places and people a turn.** Start with the Briar King's looks and sparse interiors.
 4. **Balance gear, difficulty and money** from measurements.
 5. **Read every page at handheld size**, then check the whole game again and write the playtest guide.
 

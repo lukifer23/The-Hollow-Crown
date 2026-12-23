@@ -1323,6 +1323,7 @@ const Chapter *meetingChapter(const Save *p);
 const Task *tableTask(const Save *p, int quest); // NULL when it's somebody else's business
 const char *tableHint(const Game *g, int quest);
 const char *tableWords(Game *g, int site); // What the city says now, or NULL
+const char *homeWords(const Save *p, int site); // What a friend says once the bell has rung at home, or NULL
 const char *tableVisit(Game *g, int site);
 void dawnInput(Game *g, unsigned h);
 void finaleInput(Game *g, unsigned h);

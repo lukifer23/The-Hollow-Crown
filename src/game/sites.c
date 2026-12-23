@@ -516,8 +516,8 @@ const Site sites[SITES] = {
                    "Five dents surround a lock. Someone on the bank is counting."},
     [TIDE_STAIR] = {LEDGER, 0, -13.3f, 0xffc458, "Up to Bellwater", ""},
     [NIM] = {LEDGER, -2.11f, -2.2f, 0x863d79, "Nim  /  Last counter",
-             "We borrowed five hours of dawn. The glass bell took one more than the iron bell. Set "
-             "their weights to pay it back."},
+             "We owe five hours of dawn. Put five weights on the two bells, one for each hour. The "
+             "glass bell gets one more than the iron."},
     [WEST_DOCK] = {LEDGER, -3.8f, 0, 0xffcb5b, "Sail to the iron bell", ""},
     [EAST_DOCK] = {LEDGER, 3.8f, 0, 0x9ae6ff, "Sail to the glass bell", ""},
     [NORTH_DOCK] = {LEDGER, 0, 3.86f, 0xffeda2, "Sail to the crown", ""},

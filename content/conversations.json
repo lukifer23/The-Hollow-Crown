@@ -604,7 +604,7 @@
             "ORRIN_TALLY"
           ],
           "ask": "Orrin thinks an old stamp can do it.",
-          "reply": "A stamp can answer yes. It can't pick your three knocks out of the air. Keep the receipt. It shows something there can still listen.",
+          "reply": "A stamp only knows one word. But it copied YOUR three knocks. So something in there is still listening. Keep the receipt.",
           "again": "You're right, a pipe can do that much. I'd give a great deal to hear it change its mind."
         },
         {
@@ -2275,7 +2275,7 @@
           "when": "BEAT_CAPTAIN",
           "after": [],
           "ask": "Undertow has stood down.",
-          "reply": "Has he? He never would for me. I only ever asked nicely. I'll dust his helmet on Thursdays. He was very particular about Thursdays.",
+          "reply": "Has he? I told him the job was over years ago. He said that's just what I'd say if I wanted to be captain. I'll dust his helmet on Thursdays.",
           "again": "That's his clasp on your sleeve. It suits you. It never suited him."
         }
       ]
@@ -2399,8 +2399,8 @@
           "when": "READ_HATCH",
           "after": [],
           "ask": "What's really in the cellar?",
-          "reply": "My grandmother's copper. We never fell out, that pot and me. I stopped cooking for forty, that's all. I think it took it personally.",
-          "again": "It used to hum. If it's gone quiet and cross, that's my doing. Mind its lid."
+          "reply": "My grandmother's copper. Best pot on the road, and it knows it. I bought a second pan, for eggs. It has not forgiven me.",
+          "again": "It used to hum when anybody praised it. If it's gone quiet and cross, that's the eggs. Mind its lid."
         },
         {
           "slot": 6,
@@ -2410,7 +2410,7 @@
             "HETTIE_COPPER"
           ],
           "ask": "The copper wants to say hello.",
-          "reply": "Does it? After nine years? I'll go in and sit by it a bit. Don't make a fuss. Is it warm? It always liked to be warm.",
+          "reply": "Does it? After nine years? I'll go and tell it the eggs were never as good as its soup. That's all it wants. It's true, too.",
           "again": "We had a chat. I did the talking. It did the steam."
         }
       ]
@@ -2453,7 +2453,7 @@
           "when": "COPPER_HOME",
           "after": [],
           "ask": "How is the big copper settling in?",
-          "reply": "It had a sulk when I used the small pan. So we do soup for forty now, every night. There's nine of us. It's a LOT of soup.",
+          "reply": "It sulked when I used the small pan. So now I say 'just warming up for you'. We do soup for forty, every night. There's nine of us.",
           "again": "It likes barley best. It goes 'plup'. I say 'plup' back. That's just manners."
         },
         {
@@ -2679,7 +2679,7 @@
           "when": "BIG_ONE_SAT",
           "after": [],
           "ask": "How's the Colossus getting on?",
-          "reply": "It's got my blanket and a mug. It can't drink. But it holds the mug really nicely. I think it just wanted to hold something that wasn't a rock.",
+          "reply": "It's got my blanket and a mug. I said, you could've stopped, you know. It ticked for ages. I think it just really liked digging.",
           "again": "I told it a story yesterday. It ticked at the good bits."
         }
       ]
@@ -2750,7 +2750,7 @@
           "after": [],
           "ask": "Letter forty-two got there.",
           "reply": "In a hand? A real one? And they READ it? Say that again. No, say it quietly. I want to hear all of it.",
-          "again": "I've taken the letter rack down. I'm going to hang coats on it."
+          "again": "I'm going to take the letter rack down. Hang coats on it. Keep one letter, in a frame. The one that got an answer."
         }
       ]
     },
@@ -2906,7 +2906,11 @@
           "after": [],
           "ask": "What's that dark place over there?",
           "reply": "King's Rest. It was the brightest place there was. It's had the lid on for as long as I've been here. There's no boat goes. Not yet.",
-          "again": "At night it hums. Not like Hushwater hums. More like a kettle that nobody's coming to."
+          "again": "At night it hums. Not like Hushwater hums. More like a kettle that nobody's coming to.",
+          "later": {
+            "when": "RAFT_SAILS",
+            "say": "King's Rest. Boom's big raft goes there when the tide's in. Sit in the middle and hold on to your hat."
+          }
         },
         {
           "slot": 6,
@@ -2958,7 +2962,11 @@
           "after": [],
           "ask": "Could your raft reach King's Rest?",
           "reply": "That's a LONG way for three doors and a bathtub! But I've been thinking! I've been thinking VERY LOUDLY! Ask me when I've found another bathtub!",
-          "again": "I've got my eye on ONE!"
+          "again": "I've got my eye on ONE!",
+          "later": {
+            "when": "RAFT_SAILS",
+            "say": "It DOES! I found the other BATHTUB! Six doors! Two tubs! GET IN!"
+          }
         },
         {
           "slot": 5,
@@ -2992,7 +3000,11 @@
           "after": [],
           "ask": "What's that thing in the sky?",
           "reply": "The lid? It keeps the light in for the pipes. It's always been there. Is there something behind it? Is it nice?",
-          "again": "BLUE? The whole thing? Now you're teasing."
+          "again": "BLUE? The whole thing? Now you're teasing.",
+          "later": {
+            "when": "LID_OFF",
+            "say": "It's off! It was a LID! There was a whole sky on top of us, all this time, and nobody said."
+          }
         },
         {
           "slot": 3,
@@ -3001,7 +3013,11 @@
           "after": [],
           "ask": "Have you ever been cold?",
           "reply": "No! What's it like? Is it like being hungry? Bettany's got a drawing of somebody being cold. They've gone a funny shape.",
-          "again": "I'd like to try it. Just one finger."
+          "again": "I'd like to try it. Just one finger.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "Yes! My nose went pink and my toes went on strike. Then there was soup. I'd do it again."
+          }
         },
         {
           "slot": 4,
@@ -3044,7 +3060,11 @@
           "after": [],
           "ask": "What's the corner bun?",
           "reply": "Best on the tray. It's got two crusty sides. We've always kept it back for him. I leave it at the palace door, and it's always gone.",
-          "again": "It's the cat, isn't it?"
+          "again": "It's the cat, isn't it?",
+          "later": {
+            "when": "CHAIR_EMPTY",
+            "say": "So he never had one? Not once? Then I'm giving it to whoever's last in the shop. Nobody should be last AND bunless."
+          }
         },
         {
           "slot": 4,
@@ -3078,7 +3098,11 @@
           "after": [],
           "ask": "Is anybody ever in the queue?",
           "reply": "You're the first. I did wonder about the ropes. I polish them on Thursdays. It's always Thursday, for some reason.",
-          "again": "Number five. I'd stopped thinking there would be a five."
+          "again": "Number five. I'd stopped thinking there would be a five.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "All the time! Somebody came about a gate. Somebody came to say hello. I didn't stamp either of them."
+          }
         },
         {
           "slot": 3,

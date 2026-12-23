@@ -33,6 +33,7 @@ for t in rows:
     assert width(t["ask"]) <= 468, t["key"]
     for field in ("reply", "again"):
         assert height(t[field]) <= 3, t["key"]
+    assert "later" not in t or height(t["later"]["say"]) <= 3, t["key"]
 
 # Changing book order must not change a single persisted topic bit.
 other = deepcopy(data)
@@ -64,6 +65,10 @@ for mutation in (
     lambda d: invalid_topic(d,0,reply=""),
     lambda d: invalid_topic(d,0,reply="a"*146),
     lambda d: invalid_topic(d,1,when="MADE_PIPES"),  # no first meeting
+    lambda d: invalid_topic(d,0,later={"when":"ANYTIME","say":"Now."}),  # never the first answer
+    lambda d: invalid_topic(d,0,later={"when":"NEVER","say":"Now."}),
+    lambda d: invalid_topic(d,0,later={"when":"DAWN_HOME","say":"a"*146}),
+    lambda d: invalid_topic(d,0,later={"when":"DAWN_HOME"}),
 ):
     broken = deepcopy(data)
     mutation(broken)

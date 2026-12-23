@@ -2685,3 +2685,44 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA. Idle launcher, b
 The longest save was 1.2 ms. Peak RSS was 48,648 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation, and are unchanged since 0.86. The 0.87 game and a verified snapshot are kept under `.pre-088`. All 45 earlier recovery pairs were left alone.
 
 The runs lasted under a minute each. They do not show how the console behaves after an evening of play. That, and whether the game feels smoother in the hand, still need people.
+
+## 0.89 · Honest Work
+
+Repairs from the [refinement audit](AUDIT.md). No place, person, quest or reward was removed or renumbered. The save format is still 29 and no record changed.
+
+### What was wrong
+
+* **Twelve of the work slips could not be finished.** Their stops are in the inn, Bellwater, Emberfall, Hushwater, on the coast or in King's Rest. The game returned before it looked at a stop in any of those places. A traveler could stand at the marker for ever.
+* **A mended inn earned nothing** unless the traveler also owned a trading company. One condition guarded both.
+* **The ending had not reached anybody.** Orrin, three of the guests and the people along the road spoke as if the bell had never been rung. In King's Rest it was the reverse, and people spoke of a year passing minutes after the choice.
+* A failed save during the farewell closed the page and left the rope dead until a restart. A Bellbough wolf ran away around Hearthvale's walls.
+
+The first two were missed because their tests called the inner function directly. The new ones go through the real game step.
+
+### Checks
+
+* `everyStop` stands on all 70 stops of all 28 slips that have them, in 16 places. `onItsOwn` runs an inn for several days with no trading company. `newsTravels` meets the eight friends before and after the bell.
+* Each repair was taken out again on purpose. Its new check failed every time.
+* All 134 routes and unit groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with save migration, sound, assets, conversations, poses and storage failures. All 87 packaged replays passed.
+* **Of the 85 recorded routes, 84 and the opening are byte-identical with 0.88.** The odyssey differs because it now visits Orrin after the bell.
+* Picture suite passed. Visibility matched full geometry in all 36 routes.
+
+The six reworded hints have been read for length and plain words. No child has tried them yet.
+
+The package is 27,500,811 bytes, SHA-256 `2d4dc185435a511dd50106c71784c3cf6d30084605500a81e06aa8908fe0e23c`, with 91 manifest entries. The ARM executable is `58e1da161df0f104c374241ff8faf04a8bcae87324df508b790ffc203da00b9f`.
+
+### Physical 0.89
+
+Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle launcher, battery at 100%. Both runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recordings were not repeated after installation.
+
+| Recording and place | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Long Road, Hearthvale | 1,830 | 18.14 | 29.76 | 36.32 | 39.59 | 52.49 |
+| Briar route, Hearthvale | 428 | 18.14 | 18.99 | 36.22 | 36.38 | 53.87 |
+| Briar route, Blackroot | 654 | 18.15 | 36.33 | 37.17 | 37.25 | 46.70 |
+| Briar route, Briar Edge | 473 | 18.16 | 36.34 | 37.21 | 41.88 | 45.43 |
+| Briar route, area 8 | 611 | 18.14 | 19.16 | 36.37 | 37.23 | 52.72 |
+
+The averages are within half a percent of 0.88. No play frame reached 50 ms. The longest save was 1.24 ms and peak RSS 48,516 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.88 game and a verified snapshot are kept under `.pre-089`. All 46 earlier recovery pairs were left alone.
+
+The repaired slips and the inn were played by the automated checks, not by hand on the console.

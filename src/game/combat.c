@@ -442,7 +442,7 @@ static void projectiles(Game *g) {
 static void wolfRun(Game *g, Enemy *e) {
     float x = e->x - g->p.x, z = e->z - g->p.z, d = fmaxf(.05f, dist(x, z));
     Point from = {e->x, e->z};
-    slide(FIELD, &e->x, &e->z, 6.2f * DT * x / d, 6.2f * DT * z / d, species[HOUND].radius);
+    slide(g->p.area, &e->x, &e->z, 6.2f * DT * x / d, 6.2f * DT * z / d, species[HOUND].radius);
     float delta = dist(e->x - from.x, e->z - from.z);
     e->speed = delta / DT;
     e->walk = nextStride(e->walk, delta, legScale(HOUND_STEP), 1);

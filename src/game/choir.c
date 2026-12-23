@@ -76,7 +76,7 @@ static const struct {
       {0, LOW_LOCK, "Open the low water doors"},
       "A hall as big as a hill, under the houses. The water in it goes up and down, very slowly, "
       "like somebody asleep.",
-      "Press A at the levers on the left. Let water in on a full breath and shut the door behind it."}},
+      "Press A at the levers on the left. Open the door when the water's highest. Shut it before it sinks."}},
     {SECOND_LOCK,
      {1,
       {0, MIDDLE_LOCK, "Open the middle water doors"},
@@ -408,7 +408,7 @@ const char *ferryWord(Game *g) {
                      "believed me about the giant. Take my spare coat.");
     }
     if (p->choir & TOLD_JOSS)
-        return "I ferry on Thursdays now. The big fellow holds the rope. He's never once let go.";
+        return "I ferry on Thursdays now. The Warden holds the rope for me. They've never once let go.";
     return "Boat's at the bottom of the red steps. Mind the third one. It wobbles. I meant to fix "
            "that.";
 }

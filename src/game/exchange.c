@@ -232,8 +232,8 @@ static const char *askTansy(Game *g) {
     if (p->knock & REED_LIVE)
         return "The drum on the west bank has a very long memory. Let it play. I want to know what "
                "the children heard before they answered.";
-    return "Try the drum to the west or the reeds to the east. Follow a line in with your finger. "
-           "If it comes out the wrong side, turn the bend.";
+    return "Try the drum to the west or the reeds to the east. Follow the pipe with your finger. "
+           "If it goes the wrong way, turn that bend.";
 }
 static const char *operate(Game *g, int site) {
     Save *p = &g->p;
@@ -280,7 +280,7 @@ const char *boughVisit(Game *g, int site) {
                    ? "Northwest of here are the old ferry steps. Used to be you could reach the "
                      "March by walking down them. Now the steps go straight into a tree."
                    : "Name's Joss. I make little boats till there's water enough for a big one. "
-                     "Know what I miss? Being able to walk home on a road that moved.";
+                     "Know what I miss? Walking home over the boats, with the whole street going up and down.";
         p->knock |= MET_JOSS;
         break;
     case EVENING_POT:

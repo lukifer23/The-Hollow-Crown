@@ -151,11 +151,16 @@ enum {
     LETTER_READ,
     CHAIR_EMPTY,
     STAMP_DOWN,
-    SECOND_TIME
+    SECOND_TIME,
+    RAFT_SAILS,
+    LID_OFF,
+    DAWN_HOME
 };
 typedef struct {
     int key, evidence, required[2];
     const char *ask, *reply, *again;
+    int overtaken; // What makes both answers out of date
+    const char *later;
 } Topic;
 typedef struct {
     int site;
@@ -214,11 +219,14 @@ void introduce(Game *g, int site) {
     }
 }
 
-static bool available(const Save *p, const Topic *t) {
-    for (int i = 0; i < 2; ++i)
-        if (t->required[i] && !told(p, t->required[i]))
-            return false;
-    switch (t->evidence) {
+static bool happened(const Save *p, int evidence) {
+    switch (evidence) {
+    case RAFT_SAILS:
+        return p->coast & TOLD_MARRAM;
+    case LID_OFF:
+        return p->city & LID_OPEN;
+    case DAWN_HOME:
+        return p->table & RANG_HOME;
     case ANSWERED_CUP:
         return p->march & ANSWERED_BLUE;
     case KNEW_SEDGE:
@@ -522,6 +530,12 @@ static bool available(const Save *p, const Topic *t) {
     }
     return false;
 }
+static bool available(const Save *p, const Topic *t) {
+    for (int i = 0; i < 2; ++i)
+        if (t->required[i] && !told(p, t->required[i]))
+            return false;
+    return happened(p, t->evidence);
+}
 
 bool basketKnown(const Save *p) {
     return told(p, TOPIC_IRIS_BED);
@@ -672,7 +686,7 @@ void converse(Game *g, unsigned h) {
         return;
     Save *p = &g->p;
     bool first = !told(p, t->key);
-    const char *line = first ? t->reply : t->again;
+    const char *line = t->later && happened(p, t->overtaken) ? t->later : first ? t->reply : t->again;
     if (first) {
         bool prior = tableKnown(p);
         p->conversations[t->key / 32 - 1] |= 1u << (t->key % 32);

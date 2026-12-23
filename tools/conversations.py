@@ -34,7 +34,7 @@ EVIDENCE = {
     "FORGE_LIT", "HEARD_STONE", "READ_PLATE", "TOOTH_OUT", "SAW_HOOKS", "BIG_ONE_SAT", "KNOWS_EMBER",
     "LAKE_AWAKE", "READ_RACK", "TURNED_OVER", "SAW_DOORSTEPS", "DIM_HOME", "KNOWS_DEEP",
     "WINDOW_MENDED", "SAW_CHAIR", "SAW_CITY", "KNOWS_COAST",
-    "MARKED_PIPE", "LETTER_READ", "CHAIR_EMPTY", "STAMP_DOWN", "SECOND_TIME"
+    "MARKED_PIPE", "LETTER_READ", "CHAIR_EMPTY", "STAMP_DOWN", "SECOND_TIME", "RAFT_SAILS", "LID_OFF", "DAWN_HOME"
 }
 
 
@@ -55,7 +55,7 @@ def compile_book(data):
         check(1 <= len(topics) <= 12, f"{site} topic count")
         mask, free, prompts = 1, False, set()
         for row in topics:
-            check(row.keys() == {"slot", "key", "when", "after", "ask", "reply", "again"},
+            check(row.keys() - {"later"} == {"slot", "key", "when", "after", "ask", "reply", "again"},
                   f"topic fields for {site}")
             n, key = row["slot"], row["key"]
             check(type(n) is int and 1 <= n < 32 and not mask & (1 << n), f"{site} slot")
@@ -66,6 +66,11 @@ def compile_book(data):
             check(words(row["ask"], 42) and words(row["reply"], 145) and
                   words(row["again"], 145), f"{key} page")
             check(row["again"] != row["reply"], f"{key} repeated greeting")
+            # An answer the world has overtaken. It replaces both of the others.
+            later = row.get("later")
+            check("later" not in row or (type(later) is dict and later.keys() == {"when", "say"} and
+                  later["when"] in EVIDENCE - {"ANYTIME", row["when"]} and words(later["say"], 145) and
+                  later["say"] not in (row["reply"], row["again"])), f"{key} later answer")
             check(row["ask"] not in prompts, f"{key} duplicate question")
             prompts.add(row["ask"])
             mask |= 1 << n
@@ -108,7 +113,9 @@ def compile_book(data):
         for t in topics:
             req = ["TOPIC_"+k for k in t['after']] + ['0','0']
             out.append(f"    {{TOPIC_{t['key']}, {t['when']}, {{{req[0]}, {req[1]}}},")
-            out.append(f"     {q(t['ask'])}, {q(t['reply'])}, {q(t['again'])}}},")
+            late = t.get("later")
+            tail = f", {late['when']}, {q(late['say'])}" if late else ", 0, NULL"
+            out.append(f"     {q(t['ask'])}, {q(t['reply'])}, {q(t['again'])}{tail}}},")
         start += len(topics)
     return "\n".join(out + ["};"] + who + ["};", ""])
 

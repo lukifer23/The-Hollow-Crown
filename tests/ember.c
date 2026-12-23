@@ -186,7 +186,7 @@ void workingsWalk(void) {
         cmd((Cmd){0});
         assert(g.p.hp >= health);
     }
-    hears(TALLY_BOARD, "Has he sent word?", NULL);
+    hears(TALLY_BOARD, "one more", NULL);
     trailTo(0, -17);
     lookAt(0, -6, "workLine");
     trailTo(0, -12);
