@@ -1788,9 +1788,9 @@ print("PASS a blue cottage with a plum roof, a porch, ten hooks and a room made 
 # Three newcomers, everything they own, and one party.
 fresh = capture(("juniper","threePies","gooseCaught","perrin","lullaby","hollis","redFlag"), width=320, route="build/newcomers.txt",
                 index="build/newcomers-points.txt", verify=True)
-def moved(name, *presses):
+def moved(name, *presses, made="098"):
     with tempfile.TemporaryDirectory() as folder:
-        (Path(folder)/"dawn-0-0.save").write_bytes(bytes.fromhex(Path(f"tests/fixtures/{name}-098.hex").read_text()))
+        (Path(folder)/"dawn-0-0.save").write_bytes(bytes.fromhex(Path(f"tests/fixtures/{name}-{made}.hex").read_text()))
         return title(folder, A_KEY, *[0]*4, *presses)
 top = (0,0,640,290)
 least(fresh,"juniper",top,lambda r,g,b:r>190 and 70<g<140 and b<80,4500) # Her hair
@@ -1805,3 +1805,20 @@ least(days,"cake",(140,150,240,270),lambda r,g,b:r>215 and g>205 and b>185,700) 
 least(days,"housemate",(230,150,330,260),lambda r,g,b:r>190 and 70<g<140 and b<80,380) # Behind you, watering
 least(days,"piecart",(0,150,640,300),lambda r,g,b:r>190 and 130<g<190 and b<120,9000)
 print("PASS three newcomers, a goose with a rolling pin, a cake and somebody else in the garden")
+
+# The Muddy Knees Club: a barrow, a rock with something in it, and a hare who stayed to look.
+club = capture(("burdock","seeds","knock","fork","atHome","tuft","cart","clubBook"), width=640, route="build/muddyknees.txt",
+               index="build/muddyknees-points.txt", verify=True)
+grown = {"patch":moved("patch",made="099")}
+fluff = lambda r,g,b:r>215 and g>175 and b>130
+least(club,"burdock",(230,60,420,200),lambda r,g,b:r>190 and 130<g<215 and b<130,4000) # A great deal of hair
+least(club,"knock",(110,90,530,310),lambda r,g,b:70<r<165 and abs(r-g)<16 and 8<b-r<45,45000)
+least(club,"fork",(30,50,570,200),lambda r,g,b:r>225 and g>220 and 190<b<225,30000)
+least(club,"fork",(30,220,570,360),lambda r,g,b:r<110 and g<80 and b<70,9000)
+for name in ("atHome","tuft"): # She stays until you've finished reading
+    least(club,name,(340,230,420,300),fluff,400)
+least(club,"cart",(40,130,560,160),lambda r,g,b:r>240 and 180<g<215 and b<110,240) # Two ranks
+least(grown,"patch",(0,120,640,384),lambda r,g,b:r>200 and 110<g<190 and b<90,2200)
+least(grown,"patch",(0,120,640,384),lambda r,g,b:b>185 and g>170 and 110<r<190,400)
+least(grown,"patch",(0,120,640,480),lambda r,g,b:80<r<140 and 150<g<205 and 130<b<190,3800)
+print("PASS the club's barrow, four beds, a rock, three sets of feet and a hare who stayed to look")

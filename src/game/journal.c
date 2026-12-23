@@ -905,7 +905,7 @@ void journalInput(Game *g, Cmd c) {
         return;
     }
     int n = g->bookTab == QUESTS   ? journalCount(&g->p)
-            : g->bookTab == SKILLS ? SKILL_COUNT
+            : g->bookTab == SKILLS ? SKILL_COUNT + (g->p.club & IN_CLUB ? TRADES : 0)
                                    : weaponCount(&g->p);
     if (g->bookTab == QUESTS) {
         int row = journalRow(&g->p, g->row);
@@ -958,6 +958,8 @@ void journalInput(Game *g, Cmd c) {
         }
     } else if (g->bookTab == SKILLS && (h & Y) && keepsakes(&g->p)) {
         openKeepsakes(g);
+    } else if (g->bookTab == SKILLS && (h & A) && g->row >= SKILL_COUNT) {
+        openClubBook(g, g->row - SKILL_COUNT);
     } else if (g->bookTab == SKILLS && (h & A)) {
         g->page = SUNMARKS;
         g->notice = 0;

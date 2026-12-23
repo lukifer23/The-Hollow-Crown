@@ -521,6 +521,9 @@ void hud(Game *g) {
     case SWEET_COUNTER:
         sweetPanel(g);
         break;
+    case MUDDY_KNEES:
+        clubPanel(g);
+        break;
     case BIG_QUESTION:
         questionPanel(g);
         break;

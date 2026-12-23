@@ -6,7 +6,7 @@
 
 * **Start here.** [Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
 * **The story, in order.** [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [The mountain pass](#the-laurel-stair) · [The dragon in the pass](#the-shadow-shepherd) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [Bellbough](#the-second-knock) · [Owlhold](#leave-a-light-on) · [The Drowned March](#the-bell-in-the-water) · [The Drowned Choir](#the-keeper-under-the-water) · [Emberfall](#a-splinter-in-the-mountain) · [Hushwater](#somebody-singing-low) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [Another dawn](#another-dawn)
-* **Things to do.** [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
+* **Things to do.** [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
 * **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#the-refinement-pass)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
@@ -19,6 +19,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 | Version | What changed |
 |---|---|
+| **0.99 · Muddy Knees** | A club for getting dirty. Grow gourds that giggle, find the hollow in a rock by knocking, and follow fresh footprints to see who made them. Three new skills, five plants with secrets, twelve odd treasures and one very large pair of boots. [How to join](docs/TRAVELERS_GUIDE.md#muddy-knees) |
 | **0.98 · Room for Two** | Three newcomers with silly troubles: a pie inventor, a lost mapmaker and somebody with a very big horn. Help one of them out and they might move in, married or best friends, after a party on the green. Then they look after the garden. Look for a rainbow after the rain. [How it works](docs/TRAVELERS_GUIDE.md#room-for-two) |
 | **0.97 · Room to Grow** | Your cottage can grow. Talla will build a porch with a swing, a loft with a telescope, a sunroom with four odd plants, lamps, flowers and a copper hare. Paint the walls and the roof any color she's got. [How it works](docs/TRAVELERS_GUIDE.md#room-to-grow) |
 | **0.96 · Open Doors** | Six houses in Brindlewick open. There's a sweet shop you can own part of, a breakfast machine, a hotel for cats with no cats in it, three clocks that disagree, and Tor. One of the kittens comes home with you. [How to find them](docs/TRAVELERS_GUIDE.md#open-doors) |
@@ -49,7 +50,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.97, 0.97 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-097) · [Second](docs/VALIDATION.md#physical-097) · [Third](docs/VALIDATION.md#physical-094)
+**On the three configured Tekkos (0.99, 0.97 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-099) · [Second](docs/VALIDATION.md#physical-097) · [Third](docs/VALIDATION.md#physical-094)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -92,7 +93,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.98 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.99 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## Your first morning
 
@@ -938,7 +939,8 @@ Automated runs on the original Tekko One, 480×360 world and 640×480 output. Th
 | Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](docs/VALIDATION.md#physical-092) |
 | The Drowned March | 53.4 | [0.92](docs/VALIDATION.md#physical-092) |
 | King's Rest and the long hall | 55.0 and 55.1 | [0.91](docs/VALIDATION.md#physical-091) |
-| Around Brindlewick and the finished cottage | 42.2 and 43.5 | [0.97](docs/VALIDATION.md#physical-097) |
+| Around the finished cottage in Brindlewick | 42.8 | [0.99](docs/VALIDATION.md#physical-099) |
+| The Muddy Knees Club | 46.9 | [0.99](docs/VALIDATION.md#physical-099) |
 | The middle of Brindlewick, the slowest place in the game | 36.8 | [0.88](docs/VALIDATION.md#physical-088) |
 
 In those 0.91 to 0.93 runs no frame in play took 50 ms and memory stayed under 50 MiB.

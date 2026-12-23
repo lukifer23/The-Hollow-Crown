@@ -105,6 +105,7 @@ enum {
     SWEET_COUNTER,
     COTTAGE_BOOK,
     BIG_QUESTION,
+    MUDDY_KNEES,
     FORGE_HEAT,
     CART_SCALES,
     SLOW_PULL,
@@ -167,7 +168,7 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 15 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 16 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -822,6 +823,11 @@ enum {
     GREEN_ARCH = HORN_PEDAL + 3,
     GARDEN_MATE, // The same person, by day and by night
     INDOOR_MATE,
+    BURDOCK, // The Muddy Knees Club. See trades.h.
+    PLOT, // Four
+    SEAM_ROCK = PLOT + 4, // Six
+    SPOOR = SEAM_ROCK + 6, // Five. Each is wherever the feet have got to.
+    SPOOR_LAST = SPOOR + 4,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -937,6 +943,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "homes.h"
 #include "hillside.h"
 #include "housemate.h"
+#include "trades.h"
 #include "finery.h"
 #include "farmap.h"
 #include "table.h"
@@ -1174,6 +1181,7 @@ typedef struct {
     Household household;
     Drawing drawing;
     Company company;
+    Club club;
     HeatPanel heat;
     CartPanel carts;
     PullPanel pull;
@@ -1490,6 +1498,32 @@ const char *partyHelp(Game *g, int site);
 const char *askAlong(Game *g, int site);
 bool partyNext(Game *g);
 const char *companyVisit(Game *g, int site);
+extern const Point clues[SPOORS][CLUES];
+const char *tradeName(int k);
+const char *makeName(int k);
+const char *makeWords(int k);
+int marksIn(const Save *p, int trade);
+int tradeRank(const Save *p, int trade);
+bool madeIt(const Save *p, int make);
+bool canMake(const Save *p, int make);
+int cropsHeld(const Save *p, int crop);
+int giftsHeld(const Save *p, int trail);
+int barrowWorth(const Save *p);
+int knocksFor(const Save *p);
+bool fullMember(const Save *p);
+bool cropOpen(const Save *p, int crop);
+int nextCurio(const Save *p, int vein);
+int hollowAt(const Save *p, int vein);
+int rightFeet(const Game *g);
+int feetAt(const Game *g, int k);
+bool bedReady(const Save *p, int i);
+bool validClub(const Save *p);
+void clubMorning(Save *p);
+bool clubOpen(const Save *p, int site);
+bool clubBlocks(const Save *p, int area, float x, float z, float r);
+void clubInput(Game *g, unsigned hit);
+void openClubBook(Game *g, int page);
+const char *clubVisit(Game *g, int site);
 bool ownRoom(int area); // The loft and the sunroom
 void kittenLine(const Save *p, char *out, int size);
 void lightLine(const Save *p, char *out, int size);

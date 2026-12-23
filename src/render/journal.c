@@ -436,23 +436,34 @@ static void pack(Game *g) {
 
 static void skills(Game *g) {
     const Save *p = &g->p;
-    for (int i = 0; i < SKILL_COUNT; i++) {
-        int y = 93 + 38 * i;
-        int n = training(p, i), level = rank(p, i);
+    // Three trades join the six skills once somebody's been to the club.
+    bool club = p->club & IN_CLUB;
+    int all = SKILL_COUNT + (club ? TRADES : 0), pitch = club ? 26 : 38, tall = club ? 25 : 34, top = club ? 90 : 93, in = club ? 0 : 5;
+    for (int i = 0; i < all; i++) {
+        int y = top + pitch * i, trade = i - SKILL_COUNT;
+        int n = trade < 0 ? training(p, i) : marksIn(p, trade), level = trade < 0 ? rank(p, i) : tradeRank(p, trade);
         int next = nextRank(level);
         if (i == g->row)
-            rect(48, y, 544, 34, SELECTED, 255);
-        icon(53, y + 3, 28, i, GOLD);
-        label(91, y + 5, 0, CREAM, "%s", disciplines[i].name);
-        if (bears(p, marks[i].id))
-            icon(203, y + 6, 22, p->sunMark == marks[i].id ? I_SUN : I_MOON, TEAL);
-        label(231, y + 5, 0, GOLD, "Rank %d", level);
+            rect(48, y, 544, tall, SELECTED, 255);
+        icon(53, y + (club ? 1 : 3), club ? 23 : 28, trade < 0 ? i : trade == GROWING ? I_LEAF : trade == KNOCKING ? I_HAMMER : I_PAW, GOLD);
+        label(91, y + in, 0, CREAM, "%s", trade < 0 ? disciplines[i].name : tradeName(trade));
+        if (trade < 0 && bears(p, marks[i].id))
+            icon(203, y + in + 1, 22, p->sunMark == marks[i].id ? I_SUN : I_MOON, TEAL);
+        label(231, y + in, 0, GOLD, "Rank %d", level);
         for (int j = 0; j < 5; j++)
-            rect(319 + j * 27, y + 13, 23, 8, j < level ? GOLD : 0x49556a, 255);
+            rect(319 + j * 27, y + in + 8, 23, 8, j < level ? GOLD : 0x49556a, 255);
         if (next)
-            label(472, y + 5, 0, TEAL, "%d / %d", n, next);
+            label(472, y + in, 0, TEAL, "%d / %d", n, next);
         else
-            label(472, y + 5, 0, TEAL, "Master");
+            label(472, y + in, 0, TEAL, "Master");
+    }
+    if (g->row >= SKILL_COUNT) {
+        static const char *const does[TRADES] = {"Pick more at ranks 2 and 4", "One more knock at ranks 2 and 4", "See prints from further away"};
+        static const char *const how[TRADES] = {"Plant, water and pick at the Muddy Knees Club.", "Knock on rocks with a blue seam.", "Follow fresh prints. Pick the right feet."};
+        label(54, 336, 0, GOLD, "%s", does[g->row - SKILL_COUNT]);
+        label(54, 371, 0, CREAM, "%s", how[g->row - SKILL_COUNT]);
+        label(-320, 417, 0, CREAM, "A   Club book       X   Bestiary       B   Close");
+        return;
     }
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);

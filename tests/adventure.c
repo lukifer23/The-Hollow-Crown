@@ -442,6 +442,7 @@ static void (*const checks[])(void) = {
     homesChecks,
     hillsideChecks,
     housemateChecks,
+    tradesChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -719,6 +720,8 @@ int main(int argc, char **argv) {
         dawnWalk();
     } else if (!strcmp(argv[2], "newcomers"))
         housemateWalk();
+    else if (!strcmp(argv[2], "muddyknees"))
+        tradesWalk();
     else if (!strcmp(argv[2], "opendoors"))
         homesWalk();
     else if (!strcmp(argv[2], "roomtogrow")) {

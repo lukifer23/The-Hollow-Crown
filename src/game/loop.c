@@ -256,6 +256,10 @@ static void menu(Game *g, Cmd c) {
         sweetInput(g, c.hit);
         return;
     }
+    if (g->page == MUDDY_KNEES) {
+        clubInput(g, c.hit);
+        return;
+    }
     if (g->page == BIG_QUESTION) {
         questionInput(g, c.hit);
         return;

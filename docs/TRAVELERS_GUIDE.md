@@ -2284,6 +2284,60 @@ Six houses in Brindlewick have a picture sign over the door now. Walk up and pre
 
 </details>
 
+### Muddy knees
+
+Burdock has started a club. It's for growing things, knocking on rocks and following feet, and it has one member. Look for the turquoise wheelbarrow and the yellow flag just south-east of Brindlewick. The notice board has a card for it, and it's on the village map.
+
+| ![Burdock beside a wheelbarrow](shots/trades/burdock.jpg) | ![Four beds with a row of laughing gourds](shots/trades/patch.jpg) |
+|---|---|
+| Joining costs nothing. Burdock pays you 5 coins. | Four beds of your own |
+
+You can join on the very first morning. Each of the three trades is a skill with five ranks, and you'll find them under **Skills** in the journal. Press **A** there to open the club book. It keeps every hint and secret you've found.
+
+**Gardening.** Press **A** at a bed to pick some seeds, then **A** again to water them. A bed that's had water grows overnight. Nothing ever dies if you forget. Each plant likes something, and if you work out what, you get an extra one to pick.
+
+| Plant | Nights | Seeds | Sells for | From rank |
+|---|---:|---:|---:|---:|
+| Sunbean | 1 | 1 | 2 | 0 |
+| Giggling gourd | 2 | 1 | 3 | 0 |
+| Moon cabbage | 2 | 2 | 4 | 1 |
+| Shy carrot | 3 | 2 | 4 | 2 |
+| Singing marrow | 3 | 3 | 5 | 3 |
+
+**Prospecting.** Six gray rocks with a bright seam have something hollow inside. Knock on a square and you'll hear how many steps away the hollow is, counting along and up or down. You get five knocks to find it, and more as you get better. The rocks are by the club, over the river, in Windmere, Bellwater and Blackroot and up on the Spine. Each holds two treasures, and the second needs rank 2. Every rock is ready again each morning.
+
+| ![A rock with numbers on it](shots/trades/knock.png) | ![Three sets of footprints and a page of the club book](shots/trades/fork.png) |
+|---|---|
+| Six steps from one and four from the other | Which are the hare's? |
+
+**Tracking.** Fresh prints glow a little. Follow them, and wherever trails cross, pick the feet that match the club book. Get it wrong and a twig snaps. Somebody hears you and there's nothing there at the end, but they'll be back tomorrow. Get it right and you'll find who made them, and a small present. Nobody is ever hurt.
+
+| ![A hare beside the path](shots/trades/hare.jpg) | ![A fawn under an apple tree](shots/trades/fawn.jpg) |
+|---|---|
+| The first trail starts a few steps west of where you begin | They wait to see what you'll do |
+
+**The wheelbarrow.** Burdock buys anything you've grown or been given, and can make three useful things:
+
+| Thing | Needs | What it does |
+|---|---|---|
+| Good compost | 2 beans and 2 gourds | Water a bed once and it stays wet until you pick it |
+| A longer hammer | 3 sky glass | One more knock on every rock |
+| Soft boots | 2 tufts and 1 feather | One wrong turn doesn't count |
+
+Find every secret, treasure and pair of feet and there's an election.
+
+<details><summary>Stuck? The answers are in here</summary>
+
+* **Sunbeans** like either end of the row.
+* **Gourds** want something growing in the next bed.
+* **Moon cabbages** like their water after dark.
+* **Shy carrots** don't want any water at all.
+* **Marrows** sing in pairs. Plant two at once.
+* **Rocks:** start near the middle. Then knock on a square that's the right number of steps from every number you've got. Five knocks are always enough.
+* **Trails** start in Hearthvale, Bellwater, Windmere, the Spine and Blackroot. The last three need ranks 1, 2 and 3.
+
+</details>
+
 ### Room for two
 
 Three people have just moved to Brindlewick and they don't know anybody. Say hello, and each one has three favors to ask.

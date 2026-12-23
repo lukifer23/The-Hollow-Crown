@@ -168,6 +168,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.deep == DEEP_BITS && completed(&s, Q_DEEP) && canWear(&s, NIGHTCOAT) && s.outfit == NIGHTCOAT &&
                stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_BIG_DIM) == FIELD_NOTE &&
                research(&s, LEAF_NEWT) == FIELD_NOTE && s.ember == p->ember && valid(p);
+    if (!strcmp(name, "muddyknees")) // Two beds planted, one rock open and one very quiet walk
+        return s.area == FIELD && s.gold == 6 && s.club == p->club && s.patch == p->patch && s.finds == p->finds && bedCrop(bedAt(s.patch, 0)) == SUNBEAN &&
+               bedCrop(bedAt(s.patch, 1)) == GOURD && s.finds >> KNOWS_FEET & 1 && nextCurio(&s, 0) < 0 && !s.spoor && valid(p);
     if (!strcmp(name, "newcomers")) // Eight favors done, a goose caught, and somebody still can't see
         return s.area == FIELD && s.gold == 48 && s.company == p->company && metNew(&s, HOLLIS_TOO) && partnerOf(&s) < 0 &&
                favorsDone(&s, JUNIPER_TOO) == FAVORS && favorsDone(&s, HOLLIS_TOO) == FAVORS - 1 && favorsDone(&s, PERRIN_TOO) == FAVORS &&

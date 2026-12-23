@@ -1,0 +1,407 @@
+#include "conversations.h"
+#include "pilot.h"
+#include <stdlib.h>
+#include <string.h>
+
+// The Muddy Knees Club, from the first morning with an empty purse. Then the
+// slow parts, nights and ranks, from saves made for it.
+static void turnTo(float yaw) {
+    for (int i = 0; i < 300 && fabsf(remainderf(yaw - g.p.yaw, 2 * PI)) > .1f; i++)
+        cmd((Cmd){.turn = remainderf(yaw - g.p.yaw, 2 * PI) > 0 ? 1 : -1});
+}
+static void face(float x, float z, int site) {
+    trailTo(x, z);
+    Site s = liveSite(&g, site);
+    float yaw = atan2f(s.x - g.p.x, s.z - g.p.z);
+    if (fabsf(remainderf(yaw - g.p.yaw, 2 * PI)) > 1.5f)
+        turnTo(yaw);
+    look(s.x, s.z, .1f);
+    if (nearest(&g) != site)
+        fprintf(stderr, "Wanted %d %s, nearest is %d at %.1f %.1f in %d\n", site, s.name, nearest(&g), g.p.x, g.p.z, g.p.area);
+    assert(nearest(&g) == site);
+}
+static void bye(void) {
+    assert(g.page == TALK && strlen(g.msg) <= 157 && valid(&g.p));
+    pauseSteps(20);
+    sayGoodbye();
+}
+static void hear(const char *word, const char *frame) {
+    press(A);
+    if (g.page != TALK || !strstr(g.msg, word))
+        fprintf(stderr, "Wanted '%s': page %d %s\n", word, g.page, g.msg);
+    assert(g.page == TALK && strstr(g.msg, word));
+    if (frame) {
+        pauseSteps(20);
+        mark(frame);
+    }
+    bye();
+}
+static void row(int want) {
+    while (g.club.row != want)
+        press(DOWN);
+}
+// What somebody careful does: knock where the answer will tell them most.
+static int bestKnock(const signed char *heard) {
+    int best = -1, least = 99;
+    for (int at = 0; at < ROCK_WIDE * ROCK_HIGH; at++) {
+        int split[12] = {0}, left = 0, worst = 0;
+        for (int spot = 0; spot < ROCK_WIDE * ROCK_HIGH; spot++) {
+            bool fits = true;
+            for (int k = 0; k < ROCK_WIDE * ROCK_HIGH && fits; k++)
+                fits = !heard[k] || heard[k] - 1 == abs(spot % ROCK_WIDE - k % ROCK_WIDE) + abs(spot / ROCK_WIDE - k / ROCK_WIDE);
+            if (!fits)
+                continue;
+            left++;
+            split[abs(spot % ROCK_WIDE - at % ROCK_WIDE) + abs(spot / ROCK_WIDE - at / ROCK_WIDE)]++;
+        }
+        for (int d = 1; d < 12; d++)
+            worst = split[d] > worst ? split[d] : worst;
+        if (!heard[at] && (worst < least || (worst == least && split[0]))) {
+            least = worst;
+            best = at;
+        }
+        assert(left);
+    }
+    return best;
+}
+static void crack(const char *frame) {
+    press(A);
+    assert(g.page == MUDDY_KNEES && g.club.mode == CLUB_ROCK && g.club.knocks == knocksFor(&g.p));
+    for (int n = 0; g.page == MUDDY_KNEES && n < 10; n++) {
+        int at = bestKnock(g.club.heard);
+        while (g.club.col != at % ROCK_WIDE)
+            press(RIGHT);
+        while (g.club.line != at / ROCK_WIDE)
+            press(DOWN);
+        if (frame && n == 2)
+            mark(frame);
+        press(A);
+    }
+    assert(g.page == TALK && g.club.found);
+    bye();
+}
+static void track(int k, const char *frame) {
+    int site = SPOOR + k;
+    Point from = clues[k][0];
+    face(from.x, from.z + 1, site);
+    hear("Follow the prints", NULL);
+    assert(g.club.trail == k + 1 && g.club.clue == 1);
+    for (int i = 1; i < CLUES; i++) {
+        Point to = clues[k][i], last = clues[k][i - 1];
+        float d = dist(to.x - last.x, to.z - last.z);
+        face(to.x - 1.1f * (to.x - last.x) / d, to.z - 1.1f * (to.z - last.z) / d, site);
+        if (frame && i == CLUES - 1) {
+            pauseSteps(12);
+            mark("atHome");
+        }
+        press(A);
+        if (i == CLUES - 1)
+            break;
+        assert(g.page == MUDDY_KNEES && g.club.mode == CLUB_FORK);
+        row(rightFeet(&g));
+        if (frame && i == 1)
+            mark(frame);
+        press(A);
+        assert(g.page == PLAY && g.club.clue == i + 1);
+    }
+    assert(g.page == TALK && !g.club.trail);
+}
+static void tend(int i) {
+    face(sites[PLOT + i].x, sites[PLOT + i].z + 1.35f, PLOT + i);
+}
+void tradesWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    assert(g.p.area == FIELD && !g.p.gold && !g.p.club);
+    trailTo(12, -34);
+    face(20.2f, -34.6f, BURDOCK);
+    hear("Muddy Knees Club", "burdock");
+    assert(g.p.club == IN_CLUB && g.p.gold == 5);
+    // Beans at the end of the row, and a gourd with somebody to laugh with
+    tend(0);
+    press(A);
+    assert(g.page == MUDDY_KNEES && g.club.mode == CLUB_SEEDS);
+    pauseSteps(10);
+    mark("seeds");
+    row(MOON_CABBAGE - 1);
+    press(A);
+    assert(g.page == MUDDY_KNEES && g.p.gold == 5); // Not yet
+    row(SUNBEAN - 1);
+    press(A);
+    assert(g.page == PLAY && g.p.gold == 4 && bedCrop(bedAt(g.p.patch, 0)) == SUNBEAN);
+    press(A);
+    assert(g.page == PLAY && bedAt(g.p.patch, 0) & WET);
+    hear("Nice and muddy", NULL);
+    tend(1);
+    press(A);
+    row(GOURD - 1);
+    press(A);
+    press(A);
+    assert(bedAt(g.p.patch, 1) == (GOURD | WET) && g.p.gold == 3);
+    // A rock
+    face(28.4f, -36, SEAM_ROCK);
+    crack("knock");
+    assert(g.p.finds & 1 && marksIn(&g.p, KNOCKING) == 5 && tradeRank(&g.p, KNOCKING) == 1);
+    // And feet, all the way round to the back of the wood
+    trailTo(12, -34);
+    trailTo(0, -30);
+    track(0, "fork");
+    pauseSteps(20);
+    mark("tuft");
+    bye();
+    assert(giftsHeld(&g.p, 0) == 1 && tradeRank(&g.p, FOLLOWING) == 1 && !clubOpen(&g.p, SPOOR));
+    face(20.2f, -34.6f, BURDOCK);
+    press(A);
+    assert(g.page == MUDDY_KNEES && g.club.mode == CLUB_CART && barrowWorth(&g.p) == 3);
+    press(A);
+    assert(g.p.gold == 6 && !barrowWorth(&g.p));
+    pauseSteps(6);
+    mark("cart");
+    row(CART_NOTES);
+    press(A);
+    press(A);
+    assert(g.club.mode == CLUB_BOOK && g.club.row == KNOCKING);
+    pauseSteps(6);
+    mark("clubBook");
+    press(B);
+    assert(g.page == PLAY && valid(&g.p));
+}
+
+static const Save morning = {.z = -27, .hp = 100, .area = FIELD, .gold = 100, .xp = 900, .flags = PRINTS | BOSS | HATCH | PAID | DEED, .puzzle = 3, .tracked = Q_BELL};
+static unsigned member(int grow, int knock, int follow) {
+    return IN_CLUB | (unsigned)grow << CLUB_MARKS | (unsigned)knock << (CLUB_MARKS + 7) | (unsigned)follow << (CLUB_MARKS + 14);
+}
+static void refuse(Save p) {
+    assert(!validClub(&p) && !valid(&p));
+}
+static void saved(void) {
+    Save back;
+    assert(valid(&g.p) && writeSave(0, &g.p) && load(0, &back) > 0);
+    assert(back.club == g.p.club && back.patch == g.p.patch && back.finds == g.p.finds && back.barrow == g.p.barrow && back.spoor == g.p.spoor);
+}
+static void put(int i, int bed) {
+    g.p.patch = (g.p.patch & ~(127u << BED_BITS * i)) | (unsigned)bed << BED_BITS * i;
+}
+static int pick(int i) {
+    int crop = bedCrop(bedAt(g.p.patch, i)), before = cropsHeld(&g.p, crop);
+    assert(bedReady(&g.p, i));
+    g.dialog = PLOT + i;
+    const char *line = clubVisit(&g, PLOT + i);
+    assert(line && strlen(line) <= 157 && !bedAt(g.p.patch, i));
+    return cropsHeld(&g.p, crop) - before;
+}
+static void nights(void) {
+    Save p = morning;
+    p.club = member(100, 0, 0);
+    resume(&g, p);
+    // Dry things stay as they are. Nothing in here ever dies.
+    put(0, SUNBEAN);
+    put(1, GOURD);
+    put(2, SUNBEAN);
+    put(3, SHY_CARROT | HAPPY);
+    clubMorning(&g.p);
+    assert(!bedNights(bedAt(g.p.patch, 0)) && !bedNights(bedAt(g.p.patch, 1)) && bedNights(bedAt(g.p.patch, 3)) == 1);
+    for (int k = 0; k < 2; k++) {
+        for (int i = 0; i < 3; i++)
+            put(i, bedAt(g.p.patch, i) | WET);
+        clubMorning(&g.p);
+        assert(!(bedAt(g.p.patch, 0) & WET));
+    }
+    saved();
+    assert(bedReady(&g.p, 0) && bedReady(&g.p, 1) && bedReady(&g.p, 2) && bedReady(&g.p, 3));
+    assert(pick(2) == 3 && pick(0) == 4 && pick(3) == 4 && pick(1) == 4); // Only the one in the middle isn't pleased
+    assert((g.p.finds >> KNOWS_LIKE & 31) == (1 | 2 | 8));
+    // Two marrows, a cabbage after dark, and a carrot that got wet
+    put(0, MARROW);
+    put(3, MARROW);
+    g.p.clock = 15 * 60 * MINUTE_TICKS; // Nine at night
+    put(1, MOON_CABBAGE);
+    assert(!clubVisit(&g, PLOT + 1) && bedAt(g.p.patch, 1) & HAPPY);
+    put(2, SHY_CARROT | HAPPY);
+    assert(!clubVisit(&g, PLOT + 2) && !(bedAt(g.p.patch, 2) & HAPPY));
+    clubMorning(&g.p);
+    assert(!bedNights(bedAt(g.p.patch, 2)) && !(bedAt(g.p.patch, 2) & WET) && bedNights(bedAt(g.p.patch, 1)) == 1);
+    g.p.club |= 1u << (CLUB_MADE + COMPOST); // Stays wet from now on
+    for (int i = 0; i < 4; i++)
+        if (i != 2)
+            put(i, bedAt(g.p.patch, i) | WET);
+    for (int k = 0; k < 3; k++)
+        clubMorning(&g.p);
+    assert(pick(0) == 4 && pick(3) == 4 && pick(1) == 4 && pick(2) == 3);
+    assert((g.p.finds >> KNOWS_LIKE & 31) == 31);
+    // Somebody at home with a watering can
+    g.p.cottage = 127;
+    g.p.company = 7 | 63 * DID_FAVOR | PARTNER | ALL_READY | MOVED_IN;
+    put(0, GOURD);
+    put(1, SHY_CARROT | HAPPY);
+    clubMorning(&g.p);
+    assert(bedNights(bedAt(g.p.patch, 0)) == 1 && bedNights(bedAt(g.p.patch, 1)) == 1);
+    // A full barrow asks to be sold, and the bed waits
+    g.p.barrow = MOST;
+    put(0, SUNBEAN | 1 << 3);
+    assert(strstr(clubVisit(&g, PLOT), "full") && bedReady(&g.p, 0));
+    saved();
+}
+static void rocks(void) {
+    // Five knocks are always enough for somebody who thinks about it
+    for (int spot = 0; spot < ROCK_WIDE * ROCK_HIGH; spot++) {
+        signed char heard[ROCK_WIDE * ROCK_HIGH] = {0};
+        int n = 0, at;
+        do {
+            at = bestKnock(heard);
+            heard[at] = (signed char)(1 + abs(spot % ROCK_WIDE - at % ROCK_WIDE) + abs(spot / ROCK_WIDE - at / ROCK_WIDE));
+            n++;
+        } while (at != spot);
+        assert(n <= 5);
+    }
+    Save p = morning;
+    p.club = member(0, 0, 0);
+    int spots[ROCK_WIDE * ROCK_HIGH] = {0};
+    for (p.sunrises = 0; p.sunrises < 200; p.sunrises++)
+        for (int k = 0; k < ROCKS_HERE; k++)
+            spots[hollowAt(&p, k)]++;
+    for (int i = 0; i < ROCK_WIDE * ROCK_HIGH; i++)
+        assert(spots[i] > 25 && spots[i] < 80);
+    p.sunrises = 3;
+    for (int vein = 0; vein < ROCKS_HERE; vein++) {
+        p.area = sites[SEAM_ROCK + vein].area;
+        p.x = sites[SEAM_ROCK + vein].x;
+        float side = vein == 1 ? 1 : -1; // The river's on the south side of that one
+        p.z = sites[SEAM_ROCK + vein].z + 2.4f * side;
+        for (int day = 0; day < 3; day++) {
+            p.club = member(0, day ? 60 : 0, 0);
+            p.sunrises++;
+            p.finds &= (1u << KNOCKED) - 1;
+            resume(&g, p);
+            int glass = g.p.glass;
+            assert(clubBlocks(&g.p, p.area, sites[SEAM_ROCK + vein].x, sites[SEAM_ROCK + vein].z, .3f));
+            face(sites[SEAM_ROCK + vein].x, sites[SEAM_ROCK + vein].z + 1.6f * side, SEAM_ROCK + vein);
+            crack(NULL);
+            assert(!clubOpen(&g.p, SEAM_ROCK + vein) && g.p.glass == glass + (day == 2));
+            saved();
+            p = g.p;
+        }
+    }
+    assert((p.finds & 4095) == 4095);
+    // Walking off after a knock still uses the rock up
+    p.finds &= 4095;
+    resume(&g, p);
+    clubVisit(&g, SEAM_ROCK);
+    press(B);
+    assert(g.page == PLAY && clubOpen(&g.p, SEAM_ROCK));
+    clubVisit(&g, SEAM_ROCK);
+    if (g.club.line * ROCK_WIDE + g.club.col == hollowAt(&g.p, 0))
+        press(LEFT);
+    press(A);
+    press(B);
+    assert(g.page == PLAY && !clubOpen(&g.p, SEAM_ROCK));
+}
+static void trailsEnd(void) {
+    Save p = morning;
+    for (int k = 0; k < SPOORS; k++) {
+        p.club = member(0, 0, 60);
+        p.area = sites[SPOOR + k].area;
+        p.x = clues[k][0].x;
+        p.z = clues[k][0].z + 2;
+        resume(&g, p);
+        track(k, NULL);
+        bye();
+        assert(giftsHeld(&g.p, k) == 1 && g.p.finds >> (KNOWS_FEET + k) & 1);
+        saved();
+        p = g.p;
+    }
+    // One twig is too many. Two are, in soft boots.
+    for (int boots = 0; boots < 2; boots++)
+        for (int twigs = 0; twigs < 3; twigs++) {
+            Save q = morning;
+            q.club = member(0, 0, 0) | (unsigned)boots << (CLUB_MADE + SOFT_BOOTS);
+            resume(&g, q);
+            clubVisit(&g, SPOOR);
+            for (int i = 1; i < CLUES - 1; i++) {
+                clubVisit(&g, SPOOR);
+                assert(g.club.mode == CLUB_FORK);
+                bool seen[SPOORS] = {0};
+                for (int f = 0; f < FEET; f++) { // Three different animals, one of them right
+                    assert(!seen[feetAt(&g, f)] && (feetAt(&g, f) == 0) == (f == rightFeet(&g)));
+                    seen[feetAt(&g, f)] = true;
+                }
+                g.club.row = (rightFeet(&g) + 1) % FEET;
+                if (i <= twigs)
+                    clubInput(&g, A);
+                g.club.row = rightFeet(&g);
+                clubInput(&g, A);
+            }
+            clubVisit(&g, SPOOR);
+            assert(g.page == TALK && strlen(g.msg) <= 157 && giftsHeld(&g.p, 0) == (twigs <= boots) && !clubOpen(&g.p, SPOOR));
+        }
+}
+void tradesChecks(void) {
+    Save p = morning;
+    p.patch = SUNBEAN;
+    refuse(p); // Whose garden?
+    p.club = member(0, 0, 0);
+    p.patch = MARROW;
+    refuse(p); // Off the high shelf
+    p.patch = WET;
+    refuse(p); // Nothing in it
+    p.patch = SUNBEAN | 2 << 3;
+    refuse(p); // Overnight, twice
+    p.patch = 6;
+    refuse(p);
+    p.patch = 0;
+    p.club = member(101, 0, 0);
+    refuse(p);
+    p.club = member(0, 0, 0) | PRESIDENT;
+    refuse(p);
+    nights();
+    rocks();
+    trailsEnd();
+    // Three things to make
+    p = morning;
+    p.club = member(15, 15, 15);
+    p.barrow = 2 | 2 << 5;
+    p.spoor = 2 | 1 << 5;
+    p.glass = 3;
+    p.x = 20.2f;
+    p.z = -37;
+    resume(&g, p);
+    face(20.2f, -34.8f, BURDOCK);
+    press(A);
+    for (int k = 0; k < MAKES; k++) {
+        row(CART_MAKE + k);
+        assert(canMake(&g.p, k));
+        press(A);
+        assert(madeIt(&g.p, k) && !canMake(&g.p, k));
+        press(A);
+    }
+    assert(!g.p.barrow && !g.p.spoor && !g.p.glass && knocksFor(&g.p) == 7 && fullMember(&g.p) && sideDone(&g.p, SIDE_CLUB));
+    press(B);
+    saved();
+    // Everything there is to know
+    int gold = g.p.gold;
+    g.p.finds = (1u << KNOCKED) - 1;
+    hear("YOU are", NULL);
+    assert(g.p.club & PRESIDENT && g.p.gold == gold + 60);
+    press(A);
+    assert(g.page == MUDDY_KNEES && g.p.gold == gold + 60); // Elected once
+    press(B);
+    saved();
+    // Three more rows under Skills, for members
+    g.page = BOOK;
+    g.bookTab = SKILLS;
+    g.row = 0;
+    press(UP);
+    assert(g.row == SKILL_COUNT + TRADES - 1);
+    press(A);
+    assert(g.page == MUDDY_KNEES && g.club.mode == CLUB_BOOK && g.club.row == FOLLOWING);
+    press(B);
+    resume(&g, morning);
+    assert(sideOpen(&g.p, SIDE_CLUB) && !sideDone(&g.p, SIDE_CLUB) && !clubOpen(&g.p, PLOT) && !clubOpen(&g.p, SEAM_ROCK) && !clubOpen(&g.p, SPOOR) && clubOpen(&g.p, BURDOCK));
+    g.page = BOOK;
+    g.bookTab = SKILLS;
+    g.row = 0;
+    press(UP);
+    assert(g.row == SKILL_COUNT - 1);
+    puts("PASS four beds, five secrets, twelve curios, five pairs of feet and one new president");
+}

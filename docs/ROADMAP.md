@@ -13,7 +13,7 @@ The Long Road joined Brindlewick, the wedding tree, Bellcut and Saltwake. The cl
 
 ## The refinement pass
 
-**This comes first.** In December 2026, with the campaign finished, the owner asked for the entire existing game to be made exceptionally good before it grows again. The [Age of Dawn](#scale-to-investigate) waits for its own direction. The owner decides when the game is 1.0.
+**This comes first.** In December 2026, with the campaign finished, the owner asked for the entire existing game to be made exceptionally good before it grows again. The owner decides when the game is 1.0. See [the road to 1.0](#the-road-to-10).
 
 Choose work by rough share: engine, speed and stability 25%, story, quests, pacing and exploration 20%, art, animation and atmosphere 20%, combat, magic and progression 15%, money, trades and property 10%, menus, sound, access and first steps 10%. Do not spend the whole pass on the first of those. The [audit](AUDIT.md) lists each finding with its state.
 
@@ -26,6 +26,24 @@ Choose work by rough share: engine, speed and stability 25%, story, quests, paci
 * [ ] **G · The whole game again.** Migrations, endurance, the handheld and a short guide for playing with children.
 * [ ] **H · What next.** What was fixed, what remains and which expansion would help the game most.
 
+### The road to 1.0
+
+The owner approved this order on 23 December 2026. Each release is finished, tested and published before the next one starts. One that grows too big is split.
+
+* [x] **0.99 · Muddy Knees.** Three trades.
+* [ ] **0.991 · Doors in Saltwake and Bellbough.**
+* [ ] **0.992 · Doors in Hushwater, Emberfall and King's Rest.**
+* [ ] **0.993 · Wild things.** More kinds of animals, more of them, and new enemies where they belong.
+* [ ] **0.994 · Treasures.** Weapons, one-of-a-kind items and collections. Better uses for Frost, Glow and the bell maul.
+* [ ] **0.995 · Music and weather.**
+* [ ] **0.996 · Work and play.** Bounties, fishing and more for the club.
+* [ ] **0.997 · Money.** Fairer earnings, measured in coins per hour, and more to invest in.
+* [ ] **0.998 · The Age of Dawn, first chapter.** Rebuilding after the ending, and Rime's way to the Starless Isles. It never undoes an ending.
+* [ ] **0.999 · The candidate.** Nothing new. Everything played, checked and measured, then the owner's children play it and what they trip over is fixed.
+* [ ] **1.0.** When the owner says so.
+
+Then **1.1** is fixes, reliability and continuity only, and **1.2** is something big, planned with the owner.
+
 ### Asked for next
 
 The owner asked for these on 23 December 2026. The order is a proposal. What's ticked is built.
@@ -34,7 +52,7 @@ The owner asked for these on 23 December 2026. The order is a proposal. What's t
 * [ ] **Open doors. Brindlewick is done.** Homes and shops that couldn't be entered get an inside and a reason to visit: people to meet, things to buy, a business to put money into, a funny story or a small puzzle. [0.96](TRAVELERS_GUIDE.md#open-doors) opened six houses. Saltwake, Bellbough, Hushwater, Emberfall and King's Rest are still to do, one town at a time.
 * [x] **A bigger cottage.** Paid improvements that change how it looks. [0.97](TRAVELERS_GUIDE.md#room-to-grow) has a porch, a loft, a sunroom, paint, lamps, flowers and a weathervane.
 * [x] **Somebody to share it with.** [0.98](TRAVELERS_GUIDE.md#room-for-two) has three newcomers, nine funny favors and a party on the green. The player picks "get married" or "best friends", and it works the same either way. Everybody in it is a grown-up. The owner has approved the best friend choice.
-* [ ] **Garden, hunting and prospecting.** Each one becomes a skill with things to learn, find and make.
+* [x] **Garden, hunting and prospecting.** Each one is a skill with things to learn, find and make. [0.99](TRAVELERS_GUIDE.md#muddy-knees) has a club for them. The hunting is following footprints, and nobody gets hurt.
 * [ ] **A livelier wild.** More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
 * [ ] **Things to find.** Weapons, unique items and collections worth hunting for.
 * [ ] **Music and weather.** More tunes, and weather that changes how a place looks and sounds. [0.98](VALIDATION.md#098--room-for-two) has rainbows and drifting petals.

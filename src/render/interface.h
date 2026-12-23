@@ -75,6 +75,7 @@ void innPanel(const Game *g);
 void sweetPanel(const Game *g);
 void plansPanel(const Game *g);
 void questionPanel(const Game *g);
+void clubPanel(const Game *g);
 void emberPanel(const Game *g);
 void deepPanel(const Game *g);
 void placeList(const Game *g);

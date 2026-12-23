@@ -196,7 +196,8 @@ void interact(Game *g, int i) {
                                : i < HOUSE_DOOR ? againVisit(g, i)
                                : i < COTTAGE_PLANS ? homesVisit(g, i)
                                : i < JUNIPER ? cottageVisit(g, i)
-                               : companyVisit(g, i);
+                               : i < BURDOCK ? companyVisit(g, i)
+                               : clubVisit(g, i);
         if (!line)
             return;
     }

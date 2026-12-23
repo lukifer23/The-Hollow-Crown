@@ -331,7 +331,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_COTTAGE] = {"Room to grow", "You know that cottage of yours? I've drawn some plans. They're by your door. No rush. I like drawing.   - Talla",
                       "Read the plans inside your cottage."},
     [SIDE_NEWCOMERS] = {"Three new neighbors", "HELLO. There are three of us and we're new. One bakes, one's lost, and one has a very big horn. Come and say hello?   - J, H and P",
-                        "Meet Juniper, Hollis and Perrin in Brindlewick."}};
+                        "Meet Juniper, Hollis and Perrin in Brindlewick."},
+    [SIDE_CLUB] = {"Members wanted", "THE MUDDY KNEES CLUB. We grow things, knock on rocks and follow feet. No clean trousers. We have one member so far.   - B",
+                   "Find the wheelbarrow east of the south road."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -361,6 +363,8 @@ bool sideDone(const Save *p, int k) {
         return p->table & BEAT_WINTER;
     case SIDE_LIGHTS:
         return p->again & SAT_DOWN;
+    case SIDE_CLUB:
+        return fullMember(p);
     case SIDE_NEWCOMERS:
         return livesWithYou(p) || (favorsDone(p, 0) == FAVORS && favorsDone(p, 1) == FAVORS && favorsDone(p, 2) == FAVORS && partnerOf(p) < 0);
     case SIDE_COTTAGE:
@@ -400,6 +404,7 @@ bool sideOpen(const Save *p, int k) {
         return p->table & DAWN_CAME;
     case SIDE_LIGHTS:
         return p->again;
+    case SIDE_CLUB:
     case SIDE_NEWCOMERS:
         return completed(p, Q_BELL);
     case SIDE_COTTAGE:

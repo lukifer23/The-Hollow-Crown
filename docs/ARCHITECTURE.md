@@ -525,13 +525,35 @@ The 0.67 static room buffers total 116,160 triangles, 219,035 packed vertices an
 | `0x200004` | One word of 28 bits: houses seen, kittens found, who lives at the cottage, puzzles done, the thing being carried, things given back and the share in the shop. See [homes.h](../src/game/homes.h). |
 | `0x210003` | The sweet shop's jar, in day-ticks. It needs a share. |
 
-The next free tags are `0x200006` and `0x210004`. Records are written in rising order and the reader insists on it. `check74` saves every kind of late record together, because [one pair was once the wrong way round](VALIDATION.md#0951--a-bow-and-a-needle).
+Records are written in rising order and the reader insists on it. `check74` saves every kind of late record together, because [one pair was once the wrong way round](VALIDATION.md#0951--a-bow-and-a-needle).
 
 **The puzzles are not saved.** `Household` holds the levers, papers and clock hands and clears on the way in. Only the finished ones are kept.
 
 **`houseOf` and `homesWay` are in `roads.c`.** The map tools link without the game. Any story followed indoors points to the door out.
 
 **The jar fills with the inn and the wagon**, in `serveCustomers`, while the traveler is moving about.
+
+## Muddy knees
+
+[trades.c](../src/game/trades.c) holds the club and [render/trades.c](../src/render/trades.c) draws the beds, rocks, prints and pages.
+
+| Key | Stored facts |
+|---|---|
+| `0x200007` | `club`. Joined, seven bits of marks for each trade, three things made and the presidency. |
+| `0x200008` | `patch`. Seven bits for each of four beds: the plant, nights grown, watered and pleased. |
+| `0x200009` | `finds`. Twelve treasures, five secrets, five animals and the six rocks opened today. |
+| `0x20000a` | `barrow`. Five bits for each plant, then the five trails walked today. |
+| `0x20000b` | `spoor`. Five bits for each present. |
+
+The next free tags are `0x20000c` and `0x210004`. See [trades.h](../src/game/trades.h) for the bits.
+
+**Ranks aren't saved.** They come from the marks, with the same steps as every other skill. `validClub` uses them to refuse a marrow in the garden of somebody who couldn't have bought the seeds.
+
+**Today's hollow comes from the day and the rock** in `hollowAt`, so closing the page doesn't move it. A rock is used up by the first knock, whether or not you stay.
+
+**A trail is one site that moves.** `liveSite` puts it at the next clue, so the prompt and the needle follow without any extra sites. Half-walked trails live in `Club` and are forgotten when the game closes.
+
+**The night's work is `clubMorning`,** beside the shop's and the housemate's. Beds and rocks are solid through `clubBlocks`.
 
 ## Room for two
 

@@ -80,6 +80,8 @@ void hillsideWalk(void);
 void hillsideChecks(void);
 void housemateWalk(void);
 void housemateChecks(void);
+void tradesWalk(void);
+void tradesChecks(void);
 void browseTo(unsigned key, int site); // On the open map, one row at a time
 void lateWorkChecks(void);
 void fineryChecks(void);

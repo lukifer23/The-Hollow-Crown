@@ -3030,6 +3030,68 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.99 · Muddy Knees
+
+The owner asked for gardening, hunting and prospecting to be real skills. Burdock has started a club that teaches all three, a minute's walk from where the game begins. Nothing was removed.
+
+![Four beds, with a row of laughing gourds](shots/trades/patch.jpg)
+![A rock with two numbers on it](shots/trades/knock.png)
+![A hare beside the path](shots/trades/hare.jpg)
+
+* **Gardening.** Four beds and five plants, each with something it likes that you have to work out.
+* **Prospecting.** Six rocks, each a small puzzle in counting steps, and twelve odd treasures.
+* **Tracking.** Five trails of footprints to match against the club book. Whoever made them is standing at the end. Nobody is ever hurt.
+* **Three things to make, a book to fill and an election.** The three trades have ranks under Skills, once you've joined.
+* The notice board has a card for the club, and it's on the village map from the first morning.
+
+There are five new records. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* The rock over the river was five steps from a hollow wolf. It's now more than 15 m from any of them.
+* The gourds were laughing with their backs to you.
+* The beds followed the slope of the hill, and the soil went through the planks. They're level now.
+* A hare who was supposed to be watching wasn't drawn at all. Everybody at the end of a trail is there now, and stays until you walk on.
+
+### Checks
+
+* All 170 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 91 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **`muddyknees`** joins with an empty purse on the first morning, plants two beds, opens a rock, follows the hare and sells what she left, all with the buttons.
+* The checks beside it grow all five plants both ways, open every rock three days running, walk every trail to the end, take wrong turns with and without soft boots, make all three things and win the election.
+* Five knocks are enough to find the hollow wherever it is, for somebody who thinks about each one. The check tries all 24 places.
+* Saves that couldn't have happened are refused, such as a marrow grown by somebody who couldn't have bought the seeds.
+* The recorded routes have the same input as in 0.98, except that `sail` and `odyssey` press down again on a longer list of places.
+* All picture checks passed, with a new one for the club. All 40 visibility routes matched full geometry.
+
+### What the club costs to draw
+
+Triangles in each frame while turning around on the spot, on Linux.
+
+| Where | 0.98 | 0.99 |
+|---|---:|---:|
+| Where the game begins, average | 32,604 | 33,150 |
+| Where the game begins, busiest frame | 49,676 | 49,676 |
+| Beside the four beds, all full, average | 27,598 | 30,871 |
+| Beside the four beds, all full, busiest frame | 44,269 | 47,575 |
+
+No child has tried this release yet.
+
+The package is 27,795,326 bytes, SHA-256 `000c305c75fb2b77aca03572db2c9dd4774d6364ee99524ccfb71732511cc176`. The ARM executable is `c4422dc8de4bc873e38dce3a7fa84485c0d456ef803d2be60482788e07df8ca8`.
+
+### Physical 0.99
+
+On the original Tekko, from staging, with temporary profiles. 480×360 world, 640×480 interface. Times are in milliseconds, for frames in play.
+
+| Route | Frames | Median | p95 | p99 | Worst | FPS | Over 50 ms | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Around a finished cottage](../benchmarks/tekko/0.99-yard-480.csv.gz) | 1,075 | 18.18 | 36.34 | 37.20 | 37.42 | 42.77 | 0 | 47,596 KiB |
+| [Turning around beside the four beds, all full](../benchmarks/tekko/0.99-patch-480.csv.gz) | 549 | 18.15 | 36.33 | 37.05 | 37.18 | 46.85 | 0 | 47,596 KiB |
+| [`muddyknees`](../benchmarks/tekko/0.99-muddyknees-480.csv.gz) | 879 | 18.16 | 36.27 | 37.01 | 44.06 | 48.24 | 0 | 47,624 KiB |
+
+The first route is the same input as in [0.97](#physical-097), where it ran at 43.45 FPS. Three people, their belongings and the club have cost 0.7 FPS there, even after the lighter drawing in 0.98. The middle of the green wasn't measured again. The longest save took 1.36 ms and the display proof passed.
+
+0.99 was then installed, going straight past 0.98. The unit was idle and its saves were backed up first. All 95 packaged files matched, every save was identical afterwards, and 0.97 is kept under `.pre-099`.
+
 ## 0.98 · Room for Two
 
 The owner asked for somebody to marry who'd live at the cottage and help with the garden, by way of a small, funny side story. Three newcomers have moved to Brindlewick. Nothing was removed.
@@ -3078,7 +3140,7 @@ Triangles in each outdoor frame, from the same two recorded inputs on Linux. The
 
 So the lane and the road are a little lighter and the square is about the same, with three more people and their things in it. Frame rates have to come from a Tekko.
 
-This release hasn't run on a Tekko yet, so there are no frame rates for the party on real hardware. No child has tried it either.
+This release never ran on a Tekko. The original went straight from 0.97 to [0.99](#physical-099). There are no frame rates for the party on real hardware, and no child has tried it.
 
 The package is 27,771,462 bytes, SHA-256 `7bb1d0877a4e29617a813efa98e3343227cec6f4aa867078fa2b3df9f15203fd`. The ARM executable is `bcba46a57366130f8104c7e73bfe4b5f58f4b1f069228c4bb65b089dca67a69e`.
 

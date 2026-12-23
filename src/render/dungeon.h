@@ -55,6 +55,7 @@ void cottageFittings(const Save *p);
 void annexRoom(int area);
 void annexScene(const Game *g);
 void newcomersScene(const Game *g);
+void clubScene(const Game *g);
 void innRoom(void);
 void innScene(const Game *g);
 void innCellar(void);

@@ -458,6 +458,16 @@ Playable since 0.79. Neither is a story chapter, and no chapter may ever require
 * **Straw, thorns and spite.** Nothing past the line is a person or an animal. Straw wardens are hats on sticks somebody else is moving. Beating one is untying a knot.
 * **Brock and Dot.** Brock lights the lamp every evening and never crosses the line. Dot counts the hats from the safe side and gives them names, which makes them less scary.
 
+## The Muddy Knees Club
+
+Playable since 0.99.
+
+* **Burdock**, they, is a grown-up who never stopped liking mud. The club had one member until you came, and they aren't sad about it.
+* **Tracking is meeting, not hunting.** You find out who made the prints, and they leave something they'd finished with: fluff, a feather, a shed antler, a curl of horn.
+* **The Enormous Something is Burdock** in very big boots. They wanted a turn at being the animal.
+* **Plants have opinions.** Gourds need company, carrots need to be left alone and marrows sing duets. Nothing dies if it's forgotten.
+* **The election** has two voters and one candidate.
+
 ## Three newcomers
 
 Playable since 0.98. All three are grown-ups with jobs, and so is a traveler who's paid for a loft. The story is about having somebody to come home to.

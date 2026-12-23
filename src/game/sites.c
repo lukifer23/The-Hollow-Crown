@@ -389,6 +389,22 @@ const Site sites[SITES] = {
     [GREEN_ARCH] = {FIELD, -22.5f, 11, 0xffc55e, "The arch on the green", ""},
     [GARDEN_MATE] = {FIELD, 3, -14.6f, 0xffb870, "Your housemate", ""},
     [INDOOR_MATE] = {HOME, -2.2f, -.7f, 0xffb870, "Your housemate", ""},
+    [BURDOCK] = {FIELD, 21.4f, -33.8f, 0xb8d86a, "Burdock  /  Muddy Knees Club", ""},
+    [PLOT] = {FIELD, 18.6f, -38.2f, 0xb8d86a, "An empty bed", ""},
+    [PLOT + 1] = {FIELD, 21.2f, -38.2f, 0xb8d86a, "An empty bed", ""},
+    [PLOT + 2] = {FIELD, 23.8f, -38.2f, 0xb8d86a, "An empty bed", ""},
+    [PLOT + 3] = {FIELD, 26.4f, -38.2f, 0xb8d86a, "An empty bed", ""},
+    [SEAM_ROCK] = {FIELD, 28.4f, -34.4f, 0x9fd8e8, "Knock on the rock", ""},
+    [SEAM_ROCK + 1] = {FIELD, 14, 34, 0x9fd8e8, "Knock on the rock", ""},
+    [SEAM_ROCK + 2] = {WINDMERE, 24, -6, 0x9fd8e8, "Knock on the rock", ""},
+    [SEAM_ROCK + 3] = {BELLWATER, 21, 33, 0x9fd8e8, "Knock on the rock", ""},
+    [SEAM_ROCK + 4] = {SPINE, -24, 45, 0x9fd8e8, "Knock on the rock", ""},
+    [SEAM_ROCK + 5] = {BLACKROOT, 15, 41, 0x9fd8e8, "Knock on the rock", ""},
+    [SPOOR] = {FIELD, -12, -28, 0xf3dc9a, "Somebody's feet", ""},
+    [SPOOR + 1] = {BELLWATER, -18, -6, 0xf3dc9a, "Somebody's feet", ""},
+    [SPOOR + 2] = {WINDMERE, 12, -3, 0xf3dc9a, "Somebody's feet", ""},
+    [SPOOR + 3] = {SPINE, -11, -17, 0xf3dc9a, "Somebody's feet", ""},
+    [SPOOR + 4] = {BLACKROOT, 8, 21, 0xf3dc9a, "ENORMOUS feet", ""},
     [SNOWDROP] = {BAD_WINTER, 0, 13.6f, 0xd8f4e0, "Look at the snowdrop", ""},
     [WARDEN_BOARD] = {OWLHOLD, -8.8f, 2.8f, 0xffdc72, "Wardens' board   /   Work", ""},
     [TRACK_HALL] = {OWLHOLD, 6.4f, 9.2f, 0xa8d4e8, "Look at the wet prints", ""},
@@ -762,6 +778,13 @@ Point dumplingAt(const Game *g) {
 }
 // Where the goose goes next, when you nearly have her. She doesn't run. She leaves.
 const Point gooseStops[GOOSE_HOPS] = {{11.6f, 10.9f}, {2.6f, 12.4f}, {-2.9f, 15.6f}, {-11.2f, 10.4f}, {-25.4f, 10.2f}};
+// A trail starts at its site and goes on through these, to wherever somebody sat
+const Point clues[SPOORS][CLUES] = {
+    {{-12, -28}, {-20, -31}, {-12, -37}, {1.5f, -41}, {7, -38}},
+    {{-18, -6}, {-27, 2}, {-20, 14}, {-30, 21}, {-18, 30}},
+    {{12, -3}, {21, 3}, {31, 14}, {27, 31}, {12, 39}},
+    {{-11, -17}, {-22, -11}, {-31, 6}, {-25, 19}, {-20, 37}},
+    {{8, 21}, {-2, 31}, {-14, 27}, {-20, 40}, {-8, 48}}};
 const char *const newNames[NEWCOMERS] = {"Juniper", "Hollis", "Perrin"};
 int partnerOf(const Save *p) {
     return (p->company / PARTNER & 3) - 1;
@@ -789,6 +812,19 @@ Site liveSite(const Game *g, int id) {
     }
     if (g && (id == GARDEN_MATE || id == INDOOR_MATE) && partnerOf(&g->p) >= 0)
         s.name = newNames[partnerOf(&g->p)];
+    if (g && id >= PLOT && id < PLOT + PLOTS) {
+        static const char *const wet[CROPS + 1] = {"An empty bed", "Water the sunbeans", "Water the gourds", "Water the moon cabbages", "Shy carrots", "Water the marrows"};
+        static const char *const ripe[CROPS + 1] = {"", "Pick the sunbeans", "Pick the gourds", "Pick the moon cabbages", "Pick the shy carrots", "Pick the marrows"};
+        static const char nights[CROPS + 1] = {0, 1, 2, 2, 3, 3};
+        int bed = bedAt(g->p.patch, id - PLOT), crop = bedCrop(bed);
+        s.name = crop && bedNights(bed) >= nights[crop] ? ripe[crop] : crop && bed & WET ? "A nice wet bed" : wet[crop];
+    }
+    if (g && id >= SPOOR && id <= SPOOR_LAST && g->club.trail == id - SPOOR + 1) {
+        Point at = clues[id - SPOOR][g->club.clue % CLUES];
+        s.x = at.x;
+        s.z = at.z;
+        s.name = g->club.clue == CLUES - 1 ? "Have a look" : "Whose feet are whose?";
+    }
     if (g && id == PIN_GOOSE) {
         Point at = gooseAt(g);
         s.x = at.x;

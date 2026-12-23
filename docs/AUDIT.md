@@ -47,8 +47,8 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P3 | Garden | Sleeping ripens everything at once | Look at it with the farm |
 | P3 | Bell maul | The half swing is rarely worth using | Look at it with the next fight pass |
 | P3 | Save words `inn` and `table` | One spare bit left in each | A new word before the next chapter |
-| P3 | Village green | 36.8 FPS against a goal of 40, measured in 0.88 | Drawn more lightly in [0.98](VALIDATION.md#what-the-village-costs-to-draw). Measure again on a Tekko |
+| P3 | Village green | 36.8 FPS against a goal of 40, measured in 0.88 | Drawn more lightly in [0.98](VALIDATION.md#what-the-village-costs-to-draw). The [walk around the cottage](VALIDATION.md#physical-099) runs at 42.8. Measure the green itself again |
 
 ## What the trades really are
 
-Fishing, cooking, trading and the inn are whole: something to learn, something to make and somebody to sell to. Smithing, gardening, farming and mining are parts of stories with a few things to do afterwards. There is no alchemy. The guide should not promise more than that.
+Fishing, cooking, trading and the inn are whole: something to learn, something to make and somebody to sell to. Since [0.99](VALIDATION.md#099--muddy-knees), so are gardening, prospecting and tracking. Smithing, farming and mining are parts of stories with a few things to do afterwards. There is no alchemy. The guide should not promise more than that.

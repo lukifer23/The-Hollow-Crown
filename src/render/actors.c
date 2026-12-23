@@ -656,6 +656,8 @@ void scene(Game *g) {
     }
     if (g->page >= PLAY && (a == FIELD || a == HOME))
         newcomersScene(g);
+    if (g->page >= PLAY && outside(a))
+        clubScene(g);
     if (g->page >= PLAY)
         dawnLights(g);
     if (g->page >= PLAY && g->fight.glow)
