@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "thicket.h"
+#include "masonry.h"
 
 // Hushwater, the Pillow and the unlit rooms. Everything in the town is wrapped,
 // padded or wearing a sock, because of who is asleep on the other side.
@@ -41,6 +42,19 @@ static void nestHouse(const CryptWall *w, int seed) {
             }
             quad(p[0], p[1], p[2], p[3], shade(k ? patches[(i * 5 + k * 3 + seed) % 6] : 0x4d4a78, .86f + .2f * hushRough(seed * 40 + i * 3 + k)));
         }
+    // Running stitch, wherever two patches meet. Every house was sewn by whoever lives in it.
+    for (int k = 1; k < RINGS - 1; k++)
+        for (int i = 0; i < SIDES; i++) {
+            float a0 = (i + .2f) * 2 * PI / SIDES, a1 = (i + .8f) * 2 * PI / SIDES, r = wide[k] * 1.012f;
+            limb((V){w->x + w->wide * r * sinf(a0), high[k], w->z + w->deep * r * cosf(a0)}, (V){w->x + w->wide * r * sinf(a1), high[k], w->z + w->deep * r * cosf(a1)}, .022f, .022f, 3, LINEN);
+        }
+    for (int i = 0; i < SIDES; i++) { // A padded skirt, against stubbed toes, and tassels off the eaves
+        float a0 = i * 2 * PI / SIDES, a1 = a0 + 2 * PI / SIDES, r = 1.22f;
+        limb((V){w->x + w->wide * r * sinf(a0), .1f, w->z + w->deep * r * cosf(a0)}, (V){w->x + w->wide * r * sinf(a1), .1f, w->z + w->deep * r * cosf(a1)}, .16f, .16f, 5, patches[(i + seed) % 6]);
+        float e = wide[2] * 1.03f;
+        if (i % 2)
+            taper(w->x + w->wide * e * sinf(a0), 1.64f, w->z + w->deep * e * cosf(a0), .07f, .03f, .26f, 5, patches[(i + seed + 3) % 6]);
+    }
     // Turned to face the water.
     float a = atan2f(-w->x, LAKE_Z - w->z), s = sinf(a), c = cosf(a), r = 1.2f * w->wide;
     V at = {w->x + s * r, 0, w->z + c * r * w->deep / w->wide};
@@ -62,6 +76,8 @@ static void nestHouse(const CryptWall *w, int seed) {
 // Lamps down here all have cosies on, so they don't ping when they're set down.
 static void cosyLamp(float x, float z, int i) {
     limb((V){x, 0, z}, (V){x, 1.9f, z}, .06f, .05f, 6, IRONDARK);
+    for (int k = 0; k < 3; k++) // And a scarf, up the pole
+        taper(x, .5f + .34f * k, z, .085f, .085f, .2f, 6, patches[(i + k) % 6]);
     taper(x, 0, z, .24f, .16f, .12f, 8, patches[(i + 2) % 6]);
     taper(x, 1.86f, z, .2f, .24f, .14f, 8, patches[i % 6]);
     int first = nv;
@@ -69,6 +85,56 @@ static void cosyLamp(float x, float z, int i) {
     aglow(first);
     taper(x, 2.3f, z, .27f, .05f, .26f, 8, patches[i % 6]);
     taper(x, 2.54f, z, .07f, .04f, .1f, 6, LINEN);
+}
+// High shelves with somebody on every one, and mushrooms where it's dampest.
+static void hushShelves(float w, float d) {
+    for (int k = 0; k < 2; k++) {
+        Face f = inside(k ? WEST_WALL : EAST_WALL, w, d);
+        for (int i = 0; i < 4; i++) {
+            float z = -14.5f + 8.6f * i, y = 3.8f + .9f * ((i + k) % 2);
+            Face here = {f.x, z, f.nx, 0}, out = {f.x + f.nx * .92f, z, f.nx, 0};
+            slab(&here, 0, y - .34f, .4f, 1.9f, .34f, .95f, NIGHTDEEP);
+            slab(&here, 0, y, .3f, 1.5f, 2.2f, .62f, 0x565c8c);
+            for (int q = 0; q < 5; q++) // A quilt over the front of the house
+                for (int r = 0; r < 3; r++)
+                    slab(&here, -1.2f + .6f * q, y + .06f + .7f * r, .36f, .29f, .66f, .59f, shade(patches[(q * 5 + r * 3 + i + k) % 6], .8f));
+            float door = i % 2 ? .75f : -.75f;
+            lancet(&out, door, y, .06f, .48f, .9f, false, TIMBER);
+            lancet(&out, door, y, .09f, .37f, .9f, false, patches[(i + 2 * k + 1) % 6]);
+            int first = nv;
+            lancet(&out, -door, y + .7f, .07f, .3f, .3f, false, 0xffd98a);
+            aglow(first);
+            lancet(&out, -door, y + .66f, .05f, .37f, .34f, false, TIMBER);
+            balustrade(&here, 0, y, 1.34f, 1.7f, IRONDARK);
+            // Blankets airing over the rail
+            for (int q = 0; q < 2; q++)
+                plate(&here, -.9f + 1.3f * q + .2f * (i % 2), y - .1f, 1.44f, .42f, .74f, patches[(i * 3 + q * 2 + k) % 6]);
+        }
+        for (int i = 0; i < 9; i++) {
+            float z = -17 + 4.1f * i + hushRough(i + 9 * k), h = .3f + .5f * hushRough(i * 3 + k);
+            V at = upon(&f, k ? z : -z, 0, .3f + .24f * hushRough(i + 40));
+            at.z = z;
+            taper(at.x, -.02f, z, .08f, .06f, h, 5, 0xc9bcd8);
+            int first = nv;
+            taper(at.x, h, z, .26f, .16f, .09f, 8, i % 2 ? 0x7fd8e8 : 0xb8a0f0);
+            aglow(first);
+            taper(at.x, h + .09f, z, .24f, .03f, .15f, 8, i % 2 ? 0x4a8fae : 0x7a68b8);
+        }
+    }
+    // Lanterns let down out of the dark, each in its own knitted net.
+    for (int i = 0; i < 9; i++) {
+        float x = -10 + 10 * (i % 3) + 1.5f * hushRough(i), z = -13 + 12 * (i / 3) + 2 * hushRough(i + 20), y = 5 + 1.4f * hushRough(i + 5);
+        limb((V){x, 10.6f, z}, (V){x, y + .4f, z}, .018f, .018f, 3, LINEN);
+        int first = nv;
+        taper(x, y - .3f, z, .1f, .28f, .3f, 8, 0xffd27a);
+        taper(x, y, z, .28f, .12f, .3f, 8, 0xffe6a8);
+        aglow(first);
+        for (int k = 0; k < 6; k++) {
+            float a = k * PI / 3;
+            limb((V){x + .1f * sinf(a), y - .32f, z + .1f * cosf(a)}, (V){x + .3f * sinf(a), y, z + .3f * cosf(a)}, .018f, .018f, 3, patches[i % 6]);
+            limb((V){x + .3f * sinf(a), y, z + .3f * cosf(a)}, (V){x, y + .4f, z}, .018f, .018f, 3, patches[i % 6]);
+        }
+    }
 }
 void hushwater(void) {
     float w = places[UNDERDEEP].width, d = places[UNDERDEEP].depth;
@@ -79,6 +145,7 @@ void hushwater(void) {
         nestHouse(deepWalls + i, i + 1);
     for (int i = 0; i < TOWN_LAMPS; i++)
         cosyLamp(townLamps[i].x, townLamps[i].z, i);
+    hushShelves(w, d);
     // The lake, and a rim of stones with moss put on for sitting.
     taper(0, .012f, LAKE_Z, LAKE_R + .1f, LAKE_R - .1f, .05f, 32, LAKEDARK);
     for (int i = 0; i < 34; i++) {
@@ -307,7 +374,15 @@ void pillowScene(const Game *g) {
     for (int i = 0; i < FACE_W; i++)
         for (int j = 0; j < FACE_H; j++) {
             Color c = blend(HIDE, HIDELIT, clamp(.1f * j + .3f * in, 0, 1));
-            quad(p[i][j], p[i + 1][j], p[i + 1][j + 1], p[i][j + 1], shade(c, .86f + .16f * hushRough(i * 7 + j)));
+            float tone = .92f + .04f * sinf(i * .8f + j * .6f) + .03f * sinf(i * .41f - j * 1.7f);
+            quad(p[i][j], p[i + 1][j], p[i + 1][j + 1], p[i][j + 1], shade(c, tone));
+            V l = p[i][j + 1], r = p[i + 1][j + 1], tip = {(p[i][j].x + p[i + 1][j].x) / 2, p[i][j].y - .05f, (p[i][j].z + p[i + 1][j].z) / 2 - .07f};
+            if (dist(tip.x / (EYE_W + 2.6f), (tip.y - EYE_Y + drop) / 2.6f) < 1)
+                continue; // Softer round the eye
+            V s = {l.x, (l.y + p[i][j].y) / 2, (l.z + p[i][j].z) / 2 - .04f}, e = {r.x, s.y, (r.z + p[i + 1][j].z) / 2 - .04f};
+            l.z -= .02f, r.z -= .02f;
+            quad(l, r, e, s, shade(c, tone + .06f + .03f * (j & 1)));
+            tri(s, e, tip, shade(c, tone + .12f));
         }
     // The eye itself. Shut, or open just far enough to see who's there.
     enum { LID = 18 };

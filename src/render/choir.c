@@ -1,4 +1,7 @@
 #include "dungeon.h"
+#define window tallWindow
+#include "masonry.h"
+#undef window
 
 // The drowned choir. Warm lamps sit above green water, and the colored windows
 // are lit from below. Stone, bells and glass are baked once. The water, rafts
@@ -102,10 +105,10 @@ static void shell(void) {
         for (int i = 0; i < 3; i++)
             box3(13.98f * k, .5f + .42f * i, 0, .03f, .07f, 17, i ? shade(WATERLINE, .8f) : WATERLINE);
         box3(13.9f * k, 8.6f, 0, .14f, .2f, 17, RIB);
-        for (int i = 0; i < 26; i++) {
-            float z = -16.4f + fmodf(i * 7.31f, 32.8f), y = 1.8f + fmodf(i * 2.17f, 8);
-            box3(13.985f * k, y, z, .03f, .34f, .34f + .1f * (i % 3), i % 2 ? 0x6d6b7d : 0x474a60);
-        }
+        const Bond old = {CHOIRSTONE, WATERLINE, 0x7d7688, 1.5f, 0};
+        Face long_ = inside(k > 0 ? EAST_WALL : WEST_WALL, 14, 17), end = inside(k > 0 ? NORTH_WALL : SOUTH_WALL, 14, 17);
+        ashlar(&long_, -17, 17, 8.6f, 9, 40 + k, &old);
+        ashlar(&end, -14, 14, 10.6f, 11, 340 + k, &old);
         V a = {14 * k, 10.6f, -17}, b = {14 * k, 10.6f, 17}, c = {0, 13.4f, 17}, d = {0, 13.4f, -17};
         quad(a, b, c, d, 0x272c44);
         quad(d, c, b, a, 0x272c44);

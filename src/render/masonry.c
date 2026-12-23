@@ -360,3 +360,40 @@ void chandelier(float x, float y, float z, float r, float top, Color metal, Colo
         aglowFrom(first);
     }
 }
+
+static float chip(int i) {
+    float v = sinf(i * 61.7f + 9.1f) * 17351.3f;
+    return v - floorf(v);
+}
+static Color stain(Color a, Color b, float u) {
+    Color c = 0;
+    for (int k = 0; k < 24; k += 8)
+        c |= (Color)((a >> k & 255) * (1 - u) + (b >> k & 255) * u) << k;
+    return c;
+}
+void ashlar(const Face *f, float from, float to, float high, int rows, int seed, const Bond *b) {
+    float tall = high / rows;
+    for (int j = 0; j < rows; j++) {
+        float x = from, y = tall * j;
+        for (int i = 0; x < to - .02f; i++) {
+            int id = seed + i * 13 + j * 47;
+            float end = x + (i || j % 2 ? 1.5f : .8f) + .7f * chip(id);
+            if (end > to - .5f)
+                end = to;
+            Color c = y < b->damp ? stain(b->stone, b->low, .2f + .12f * chip(id)) : stain(b->stone, b->high, .3f * chip(id + 2));
+            facing(f, (x + end) / 2, y + .025f, .015f + .035f * chip(id + 9), (end - x) / 2 - .025f, tall - .05f, shade(c, .84f + .26f * chip(id + 5)));
+            if (b->candle && chip(id + 21) > .93f && j > 1 && end - x > 1) { // A slot, with a candle in
+                float u = (x + end) / 2;
+                lancet(f, u, y + .1f, .06f, .2f, .34f, false, 0x1c2234);
+                V at = upon(f, u, y + .1f, .12f);
+                box3(at.x, at.y - .05f, at.z, .2f, .06f, .2f, shade(b->stone, 1.2f));
+                taper(at.x, at.y, at.z, .06f, .05f, .2f, 6, 0xe6dcc2);
+                int first = nv;
+                taper(at.x, at.y + .2f, at.z, .035f, 0, .12f, 5, b->candle);
+                for (int k = first; k < nv; k++)
+                    verts[k].a = 0;
+            }
+            x = end;
+        }
+    }
+}

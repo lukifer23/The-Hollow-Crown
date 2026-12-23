@@ -47,3 +47,11 @@ void barrelVault(float w, float d, float spring, float rise, int bays, Color roo
 void painting(const Face *f, float u, float y, float half, float high, int subject, Color frame);
 void chandelier(float x, float y, float z, float r, float top, Color metal, Color light);
 enum { SIGN_BOOT, SIGN_FISH, SIGN_BOOK, SIGN_KEY, SIGN_MUG, SIGN_TRADES };
+// Dressed blocks across a wall, no two the same length. Damp goes up to a height.
+// A candle color puts a small light in a slot here and there. Zero for none.
+typedef struct {
+    Color stone, low, high;
+    float damp;
+    Color candle;
+} Bond;
+void ashlar(const Face *f, float from, float to, float high, int rows, int seed, const Bond *b);

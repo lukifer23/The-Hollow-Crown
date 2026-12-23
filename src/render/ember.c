@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "thicket.h"
+#include "masonry.h"
 
 // Emberfall, the listening mine and the old workings. Three rooms cut out of one
 // warm mountain. The rock is baked once, and everything that glows, breathes or
@@ -26,51 +27,113 @@ static float rough(int i) {
     float v = sinf(i * 127.1f + 11.7f) * 43758.55f;
     return v - floorf(v);
 }
-// Rock walls all the way round, in three courses that lean in as they rise.
+// How brightly a slab of rock catches whatever light there is, from its slope.
+static Color facet(V a, V b, V c, Color stone, float extra) {
+    V u = {b.x - a.x, b.y - a.y, b.z - a.z}, v = {c.x - a.x, c.y - a.y, c.z - a.z};
+    V n = {u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x};
+    float l = sqrtf(n.x * n.x + n.y * n.y + n.z * n.z) + .0001f, d = (.42f * n.x + .3f * n.z) / l + .55f * fabsf(n.y) / l;
+    return shade(stone, .84f + .26f * d + extra);
+}
+// Rock walls all the way round. The beds run level through the whole mountain, some
+// hard and some soft, and lean in as they rise. Nothing stands further out than a
+// hand's breadth from the old wall, except above head height.
 void cavern(float w, float d, float high, Color stone, Color roof, int seed) {
-    enum { TIERS = 4 };
+    enum { TIERS = 6 };
+    static const float bed[TIERS + 1] = {0, .1f, .24f, .4f, .58f, .8f, 1}, step[TIERS + 1] = {-.1f, .1f, -.06f, .3f, .12f, .62f, .9f};
+    static const float tone[TIERS] = {.8f, 1.02f, .86f, 1.08f, .92f, .82f};
     for (int side = 0; side < 4; side++) {
         bool along = side < 2; // North and south run along x
-        float half = along ? w : d, sign = side % 2 ? 1 : -1;
-        int n = (int)(half * 2 / 1.9f);
-        for (int i = 0; i < n; i++)
-            for (int k = 0; k < TIERS; k++) {
-                V p[4];
-                for (int c = 0; c < 4; c++) {
-                    int a = i + (c == 1 || c == 2), b = k + (c > 1);
-                    float u = -half - 1 + (2 * half + 2) * a / n, y = high * b / TIERS - (b ? 0 : .3f);
-                    float in = b * b * .1f - (b ? .55f * rough(seed + 71 * side + 13 * a + 5 * b) : 0) + .12f;
-                    float v = sign * ((along ? d : w) + .1f - fmaxf(-.4f, in - .4f) * (b ? 1 : 0));
-                    p[c] = along ? (V){u, y, v} : (V){v, y, u};
+        float half = along ? w : d, sign = side % 2 ? 1 : -1, wall = along ? d : w;
+        int n = (int)(half * 2 / 2.1f);
+        for (int i = 0; i < n; i++) {
+            V p[TIERS + 1][2];
+            for (int k = 0; k <= TIERS; k++)
+                for (int c = 0; c < 2; c++) {
+                    int a = i + c, id = seed + 71 * side + 13 * a + 5 * k;
+                    float u = -half - 1 + (2 * half + 2) * a / n + (a && a < n ? .5f * (rough(id + 3) - .5f) : 0);
+                    float y = high * (bed[k] + (k && k < TIERS ? .05f * (rough(id + 7) - .5f) : 0)) - (k ? 0 : .3f);
+                    float in = step[k] + (k ? .34f * (rough(id) - .4f) : 0);
+                    float v = sign * (wall + .12f - (k < 3 ? fminf(in, .16f) : in));
+                    p[k][c] = along ? (V){u, y, v} : (V){v, y, u};
                 }
-                quad(p[0], p[1], p[2], p[3],
-                     shade(stone, (side == 0 ? .84f : side == 1 ? 1.04f : side == 2 ? .96f : 1.08f) * (.84f + .1f * k + .16f * rough(seed + i * 7 + k * 31 + side))));
+            for (int k = 0; k < TIERS; k++) {
+                float extra = (side == 0 ? -.08f : side == 1 ? .05f : side == 2 ? 0 : .07f) + .07f * (rough(seed + i * 7 + k * 31 + side) - .5f);
+                Color c = shade(stone, tone[k]);
+                V a = p[k][0], b = p[k][1], e = p[k + 1][1], f = p[k + 1][0];
+                if ((i + k) & 1) {
+                    tri(a, b, e, facet(a, b, e, c, extra));
+                    tri(a, e, f, facet(a, e, f, c, extra));
+                } else {
+                    tri(a, b, f, facet(a, b, f, c, extra));
+                    tri(b, e, f, facet(b, e, f, c, extra));
+                }
             }
+            if (rough(seed + i * 17 + side * 5) > .62f) { // A rib of something harder, holding the roof up
+                V foot = p[0][0], top = p[TIERS][0];
+                Color c = shade(stone, .74f + .14f * rough(seed + i));
+                V waist = {foot.x + (top.x - foot.x) * .3f, high * .46f, foot.z + (top.z - foot.z) * .3f};
+                limb(foot, waist, .5f, .34f, 5, c);
+                limb(waist, top, .34f, .8f, 5, shade(c, 1.1f));
+            }
+            if (rough(seed + i * 11 + side * 3) > .45f) { // What has come down over the years
+                V foot = p[0][1];
+                float r = .22f + .26f * rough(seed + i * 5 + side);
+                taper(foot.x, -.06f, foot.z, r * 1.3f, r * .7f, r * 1.1f, 5, shade(stone, .78f + .2f * rough(i + side)));
+            }
+            if (rough(seed + i * 23 + side * 9) > .84f) { // Nobody has mined these. They're too small, and it seemed rude
+                V m = p[2][0];
+                int first = nv;
+                for (int q = 0; q < 3; q++) {
+                    float lean = .16f * (q - 1), h = .26f + .22f * rough(i + q * 3), out = -.12f * sign;
+                    V tip = {m.x + (along ? lean : out * 2), m.y + h, m.z + (along ? out * 2 : lean)};
+                    limb(m, tip, .07f, .005f, 5, blend(stone, q == 1 ? 0xffffff : 0x9fe8ff, .5f));
+                }
+                aglow(first);
+            }
+        }
     }
-    int nx = (int)(w / 1.7f), nz = (int)(d / 1.7f);
+    int nx = (int)(w / 1.9f), nz = (int)(d / 1.9f);
     for (int i = 0; i < nx; i++)
         for (int j = 0; j < nz; j++) {
             V p[4];
             for (int c = 0; c < 4; c++) {
                 int a = i + (c == 1 || c == 2), b = j + (c > 1);
                 float x = 2.f * a / nx - 1, z = 2.f * b / nz - 1;
-                p[c] = (V){x * (w + .3f), high - .5f + 1.9f * (1 - x * x) * (1 - z * z * z * z) - .5f * rough(seed + a * 17 + b * 5), z * (d + .3f)};
+                p[c] = (V){x * (w + .3f), high - .5f + 1.9f * (1 - x * x) * (1 - z * z * z * z) - .7f * rough(seed + a * 17 + b * 5), z * (d + .3f)};
             }
-            quad(p[0], p[1], p[2], p[3], shade(roof, .8f + .3f * rough(seed + i * 3 + j * 11)));
+            float up = .1f * (rough(seed + i * 3 + j * 11) - .5f);
+            tri(p[0], p[1], p[2], facet(p[0], p[1], p[2], roof, up));
+            tri(p[0], p[2], p[3], facet(p[0], p[2], p[3], roof, up));
+            float pick = rough(seed + i * 29 + j * 7);
+            if (pick > .8f) { // Dripping, very slowly
+                float h = .7f + 5 * (pick - .8f) * 1.5f;
+                V top = {p[0].x, p[0].y + .15f, p[0].z};
+                limb(top, (V){top.x + .1f, top.y - h * .55f, top.z}, .42f, .2f, 5, shade(roof, 1.08f));
+                limb((V){top.x + .1f, top.y - h * .55f, top.z}, (V){top.x + .1f, top.y - h, top.z}, .2f, .01f, 5, shade(roof, 1.24f));
+            }
         }
 }
+// Slabs cut by somebody with an eye rather than a ruler. No two joints line up.
 void flagstones(float w, float d, float size, Color c, int seed, float gap0, float gap1) {
-    int nx = (int)(w * 2 / size), nz = (int)(d * 2 / size);
-    for (int j = 0; j < nz; j++)
-        for (int i = 0; i <= nx; i++) {
-            float sx = 2 * w / nx, sz = 2 * d / nz, off = j % 2 ? -.5f : 0;
-            float x0 = clamp(-w + (i + off) * sx, -w, w), x1 = clamp(-w + (i + 1 + off) * sx, -w, w);
-            float z0 = -d + j * sz, z1 = z0 + sz;
-            if (x1 - x0 < .05f || (z1 > gap0 && z0 < gap1))
+    int nz = (int)(d * 2 / size);
+    for (int j = 0; j < nz; j++) {
+        float sz = 2 * d / nz, z0 = -d + j * sz, z1 = z0 + sz, x0 = -w;
+        for (int i = 0; x0 < w - .05f; i++) {
+            float x1 = x0 + size * (.72f + .75f * rough(seed + i * 13 + j * 41));
+            if (x1 > w - size * .5f)
+                x1 = w;
+            float a = x0 + .03f, b = x1 - .03f, wear = .07f * (rough(seed + i * 5 + j * 37) - .5f);
+            x0 = x1;
+            if (z1 > gap0 && z0 < gap1)
                 continue;
-            quad((V){x0 + .03f, 0, z0 + .03f}, (V){x1 - .03f, 0, z0 + .03f}, (V){x1 - .03f, 0, z1 - .03f}, (V){x0 + .03f, 0, z1 - .03f},
-                 shade(c, .82f + .28f * rough(seed + i * 5 + j * 37)));
+            float t = .93f + .16f * rough(seed + i * 5 + j * 37), cut = .12f * rough(seed + i * 3 + j * 19);
+            // One corner of each has been knocked off by three hundred years of boots
+            V p = {a + cut, 0, z0 + .03f}, q = {b, 0, z0 + .03f + wear * .3f}, r = {b, 0, z1 - .03f}, s = {a, 0, z1 - .03f}, m = {a, 0, z0 + .03f + cut};
+            tri(p, q, r, shade(c, t));
+            tri(p, r, s, shade(c, t));
+            tri(p, s, m, shade(c, t));
         }
+    }
 }
 void boulder(float x, float y, float z, float r, float h, Color c, int seed) {
     taper(x, y - .1f, z, r, r * .86f, h * .5f, 7, shade(c, .84f + .1f * rough(seed)));
@@ -86,45 +149,125 @@ static void lampPost(float x, float z, float h) {
     aglow(first);
 }
 // A house cut from the rock, with a front put on it afterwards.
+static const Glazing hearth = {0xb98a72, 0xd8b090, 0xffcf74, TIMBER, true};
+static void houseFront(const Face *f, float half, Color door, int seed, bool shop) {
+    Color paint = shade(door, .8f);
+    plate(f, 0, 0, .12f, half, .62f, ROCKWARM);
+    for (int s = -1; s <= 1; s += 2) {
+        quoins(f, s * half, -s, .62f, 2.6f, 0xc9a088);
+        plate(f, s * half * .34f, 2.35f, .07f, .07f, .95f, TIMBER);
+    }
+    plate(f, 0, 2.3f, .1f, half, .14f, TIMBER);
+    plate(f, 0, 3.16f, .16f, half + .1f, .16f, TIMBER);
+    float at = -half * .42f;
+    doorway(f, at, .5f, 1.35f, 0xb98a72, door, BRASSWORK);
+    wallLantern(f, at + .95f, 1.9f, LAMPGOLD);
+    float u = half * .5f, w = shop ? .72f : .46f;
+    window(f, u, .95f, w, .78f, false, &hearth);
+    if (!shop) {
+        shutterPair(f, u, .95f, w, .9f, paint);
+        flowerBox(f, u, .78f, .55f, seed);
+    }
+    hangingSign(f, at - .9f, 2.75f, (seed * 2 + 1) % SIGN_TRADES);
+}
 static void rockHouse(const CryptWall *w, Color door, int seed) {
-    float face = w->z > -5 ? -1 : 1, front = w->z + face * w->deep, h = 3.3f;
-    float side = fabsf(w->x) > 12 ? -copysignf(1, w->x) : 0;
-    box3(w->x, -.1f, w->z, w->wide, h, w->deep, shade(PLASTER, .92f + .06f * (seed % 2)));
-    box3(w->x, -.1f, w->z, w->wide + .06f, .7f, w->deep + .06f, ROCKWARM);
-    box3(w->x, h - .2f, w->z, w->wide + .16f, .22f, w->deep + .16f, TIMBER);
-    for (int k = 0; k < 4; k++) {
-        float a = 1 - k * .24f, b = a - .24f, y = h + .44f * k;
-        for (int s = -1; s <= 1; s += 2) {
-            quad((V){w->x - w->wide - .3f, y, w->z + s * (w->deep + .3f) * a}, (V){w->x + w->wide + .3f, y, w->z + s * (w->deep + .3f) * a},
-                 (V){w->x + w->wide + .3f, y + .5f, w->z + s * (w->deep + .3f) * b}, (V){w->x - w->wide - .3f, y + .5f, w->z + s * (w->deep + .3f) * b},
-                 shade(CLAYTILE, (s > 0 ? 1.06f : .84f) + .08f * (k % 2)));
-        }
-    }
+    float face = w->z > -5 ? -1 : 1, h = 3.3f, side = fabsf(w->x) > 12 ? -copysignf(1, w->x) : 0;
+    Color wall = shade(PLASTER, .92f + .06f * (seed % 2));
+    box3(w->x, -.1f, w->z, w->wide, h + .1f, w->deep, wall);
+    // Eleven courses of clay tile, and a ridge that has settled in the middle.
+    float ex = w->wide + .34f, ez = w->deep + .4f, rise = 2.1f;
+    enum { COURSES = 6 };
     for (int s = -1; s <= 1; s += 2)
-        tri((V){w->x + s * w->wide, h, w->z - w->deep}, (V){w->x + s * w->wide, h, w->z + w->deep}, (V){w->x + s * w->wide, h + 1.8f, w->z}, PLASTER);
-    if (side) { // Turned to face the square
-        float x = w->x + side * (w->wide + .03f);
-        box3(x, -.05f, w->z - 1.2f, .06f, 2.2f, .62f, TIMBER);
-        box3(x + .04f * side, -.05f, w->z - 1.2f, .05f, 2.05f, .5f, door);
-        for (int s = 0; s < 2; s++) {
-            float z = w->z + .5f + 1.5f * s;
-            box3(x, 1, z, .06f, 1.1f, .52f, TIMBER);
-            int first = nv;
-            box3(x + .05f * side, 1.08f, z, .03f, .94f, .42f, s ? 0xffcf74 : 0xffe09a);
-            aglow(first);
+        for (int k = 0; k < COURSES; k++) {
+            float a = 1 - k / (float)COURSES, b = a - 1.f / COURSES, y = h - .08f + rise * k / COURSES, y2 = h - .08f + rise * (k + 1) / COURSES;
+            int n = (int)(ex * 2 / .8f);
+            for (int i = 0; i < n; i++) {
+                float x0 = w->x - ex + 2 * ex * i / n, x1 = w->x - ex + 2 * ex * (i + 1) / n;
+                quad((V){x0, y + .07f, w->z + s * ez * a}, (V){x1, y + .07f, w->z + s * ez * a}, (V){x1, y2 + .02f, w->z + s * ez * b}, (V){x0, y2 + .02f, w->z + s * ez * b},
+                     shade(CLAYTILE, (s > 0 ? 1.04f : .84f) + .16f * (rough(seed * 31 + i * 7 + k * 13 + s) - .5f)));
+            }
+            quad((V){w->x - ex, y, w->z + s * ez * a}, (V){w->x + ex, y, w->z + s * ez * a}, (V){w->x + ex, y + .07f, w->z + s * ez * a}, (V){w->x - ex, y + .07f, w->z + s * ez * a}, shade(CLAYTILE, .62f));
         }
-        return;
-    }
-    box3(w->x - .9f, -.05f, front + .03f * face, .62f, 2.2f, .06f, TIMBER);
-    box3(w->x - .9f, -.05f, front + .08f * face, .5f, 2.05f, .05f, door);
-    taper(w->x - .55f, .95f, front + .14f * face, .05f, .05f, .09f, 6, BRASSWORK);
-    for (int s = 0; s < 2; s++) {
-        float x = w->x + .5f + 1.4f * s;
-        box3(x, 1, front + .03f * face, .52f, 1.1f, .06f, TIMBER);
+    limb((V){w->x - ex, h + rise - .02f, w->z}, (V){w->x + ex, h + rise - .02f, w->z}, .13f, .13f, 5, shade(CLAYTILE, .74f));
+    for (int s = -1; s <= 1; s += 2) {
+        tri((V){w->x + s * w->wide, h, w->z - w->deep}, (V){w->x + s * w->wide, h, w->z + w->deep}, (V){w->x + s * w->wide, h + rise - .2f, w->z}, shade(wall, s > 0 ? .94f : .84f));
+        for (int e = -1; e <= 1; e += 2)
+            limb((V){w->x + s * ex, h - .1f, w->z + e * ez}, (V){w->x + s * ex, h + rise + .02f, w->z}, .09f, .09f, 4, TIMBER);
+        Face end = {w->x + s * w->wide, w->z, s, 0};
+        lancet(&end, 0, h + .3f, .05f, .24f, .3f, false, TIMBER);
         int first = nv;
-        box3(x, 1.08f, front + .08f * face, .42f, .94f, .03f, s ? 0xffe09a : 0xffcf74);
+        lancet(&end, 0, h + .36f, .08f, .17f, .26f, false, 0xffcf74);
         aglow(first);
-        box3(x, .92f, front + .16f * face, .56f, .12f, .14f, PLANK);
+    }
+    // A stovepipe with a hat on, because even here somebody's grandmother feels the cold.
+    float cx = w->x + .5f * w->wide * (seed % 2 ? 1 : -1), cz = w->z - face * w->deep * .4f;
+    limb((V){cx, h + .6f, cz}, (V){cx, h + 2.9f, cz}, .2f, .17f, 7, BLACKIRON);
+    taper(cx, h + 2.95f, cz, .34f, .04f, .22f, 7, BRASSWORK);
+    Face front = {w->x, w->z + face * w->deep, 0, (int)face}, square = {w->x + side * w->wide, w->z, (int)side, 0};
+    if (side) {
+        houseFront(&square, w->deep, door, seed, false);
+        plate(&front, 0, 0, .1f, w->wide, .62f, ROCKWARM);
+        window(&front, 0, 1.1f, .5f, .7f, false, &hearth);
+        flowerBox(&front, 0, .92f, .6f, seed + 4);
+    } else {
+        houseFront(&front, w->wide, door, seed, seed == 1);
+        for (int s = -1; s <= 1; s += 2) {
+            Face end = {w->x + s * w->wide, w->z, s, 0};
+            plate(&end, 0, 0, .1f, w->deep, .62f, ROCKWARM);
+            window(&end, 0, 1.1f, .42f, .7f, false, &hearth);
+        }
+    }
+}
+// Upstairs, most of the town simply carries on into the mountain.
+static void cliffHome(const Face *f, float u, float y, float half, Color door, int seed) {
+    float d = .95f;
+    Face out = {f->x + f->nx * d, f->z + f->nz * d, f->nx, f->nz};
+    slab(f, u, y - .2f, .3f, half, 2.7f, .66f, shade(PLASTER, .82f + .08f * (seed % 3)));
+    slab(f, u, y - .5f, .55f, half + .2f, .3f, 1, ROCKDEEP);
+    slab(f, u, y + 2.44f, .5f, half + .16f, .16f, .7f, TIMBER);
+    for (int k = 0; k < 3; k++) { // A strip of roof, to keep the drips off
+        V a = upon(&out, u - half - .24f, y + 2.6f + .24f * (2 - k), .1f + .24f * k), b = upon(&out, u + half + .24f, y + 2.6f + .24f * (2 - k), .1f + .24f * k);
+        V p = upon(&out, u + half + .24f, y + 2.6f + .24f * (3 - k), -.18f + .24f * k), q = upon(&out, u - half - .24f, y + 2.6f + .24f * (3 - k), -.18f + .24f * k);
+        quad(a, b, p, q, shade(CLAYTILE, .8f + .1f * ((k + seed) % 3)));
+    }
+    float at = seed % 2 ? half * .46f : -half * .46f;
+    lancet(&out, at, y, .05f, .5f, 1.35f, false, 0xb98a72);
+    lancet(&out, at, y, .08f, .38f, 1.35f, false, door);
+    window(&out, -at, y + .55f, .4f, .62f, false, &hearth);
+    if (seed % 3)
+        shutterPair(&out, -at, y + .55f, .4f, .7f, shade(door, .82f));
+    balustrade(&out, u, y - .2f, .62f, half + .1f, TIMBER);
+    for (int s = -1; s <= 1; s += 2)
+        limb(upon(f, u + s * half * .8f, y - 1.6f, .3f), upon(f, u + s * half * .9f, y - .45f, 1.4f), .1f, .1f, 4, TIMBER);
+    flowerBox(&out, -at, y + .36f, .5f, seed);
+}
+static void cliffStreet(float w, float d) {
+    static const Color paint[] = {0xc4574a, 0x3f7f86, 0xe0a63a, 0x7f8f4a, 0x8a5a86};
+    Face east = inside(EAST_WALL, w, d), west = inside(WEST_WALL, w, d);
+    for (int k = 0; k < 2; k++) {
+        const Face *f = k ? &west : &east;
+        for (int i = 0; i < 3; i++) {
+            float z = (k ? -13 : -12.4f) + 7.4f * i, y = 3.7f + .7f * ((i + k) % 2);
+            Face here = {f->x, z, f->nx, 0};
+            cliffHome(&here, 0, y, 1.7f, paint[(i * 2 + k) % COUNT(paint)], i + 3 * k);
+            if (i < 2) { // A plank walk to next door, with a rope to hold
+                float next = 3.7f + .7f * ((i + 1 + k) % 2), x = f->x + f->nx * 1.36f;
+                for (int n = 0; n < 8; n++) {
+                    float t = (n + .5f) / 8, Z = z + 1.95f + 3.5f * t, Y = y - .28f + (next - y) * t - .3f * sinf(PI * t);
+                    box3(x, Y, Z, .3f, .06f, .18f, n % 2 ? PLANK : TIMBER);
+                }
+                for (int s = -1; s <= 1; s += 2)
+                    for (int n = 0; n < 4; n++) {
+                        float t0 = n / 4.f, t1 = (n + 1) / 4.f;
+                        limb((V){x + .3f * s, y + .55f + (next - y) * t0 - .3f * sinf(PI * t0), z + 1.95f + 3.5f * t0}, (V){x + .3f * s, y + .55f + (next - y) * t1 - .3f * sinf(PI * t1), z + 1.95f + 3.5f * t1}, .025f, .025f, 3, LINEN);
+                    }
+            }
+        }
+        // The stairs. Everybody's knees are excellent.
+        float x = f->x + f->nx * .72f, z = 4.4f;
+        for (int n = 0; n < 9; n++)
+            box3(x, .02f + .38f * n, z + 3.3f - .38f * n, .34f, .12f, .24f, n % 2 ? PLANK : TIMBER);
+        limb((V){x + .3f * f->nx, .8f, z + 3.5f}, (V){x + .3f * f->nx, 4.3f, z}, .04f, .04f, 4, TIMBER);
     }
 }
 static void doorFrame(float x, float z, Color c) {
@@ -140,6 +283,7 @@ void emberTown(void) {
     static const Color doors[] = {0x3f7f86, 0xc4574a, 0xe0a63a};
     for (int i = 0; i < 3; i++)
         rockHouse(emberWalls + i, doors[i], i);
+    cliffStreet(w, d);
     // The forge has the whole north wall and a chimney that goes up through the roof.
     const CryptWall *f = emberWalls + 3;
     box3(f->x, 0, f->z, f->wide, 1.1f, f->deep, ROCKDEEP);
@@ -151,6 +295,20 @@ void emberTown(void) {
     taper(f->x, 5.5f, f->z, 1.5f, 1.25f, 5.4f, 8, ROCKWARM);
     for (int k = 0; k < 3; k++)
         taper(f->x, 5.7f + 1.6f * k, f->z, 1.6f - .06f * k, 1.6f - .06f * k, .16f, 8, BLACKIRON);
+    Face hearthWall = {f->x, f->z - f->deep, 0, -1};
+    for (int i = 0; i < 3; i++) { // Big dressed stones, with the arch they were cut for
+        plate(&hearthWall, 0, 3.02f + .16f * i, .1f + .08f * i, 3.4f + .1f * i, .15f, shade(0x8d6a62, .9f + .1f * i));
+        for (int s = -1; s <= 1; s += 2)
+            plate(&hearthWall, s * 2.6f, .1f + 1 * i, .1f, .84f - .08f * (i % 2), .94f, shade(ROCKWARM, .94f + .1f * (i % 2)));
+    }
+    archBand(&hearthWall, 0, 1.9f, .12f, 1.7f, .32f, false, 0xb98a72);
+    for (int i = 0; i < 9; i++) // Tongs, rakes and one ladle, on the mantel
+        if (i != 4)
+            limb(upon(&hearthWall, -2.9f + .72f * i, 3.5f, .36f), upon(&hearthWall, -2.9f + .72f * i + .06f * (i % 3 - 1), 3.5f + .5f + .2f * (i % 3), .3f), .03f, i % 2 ? .1f : .05f, 5, i % 3 ? BLACKIRON : BRASSWORK);
+    for (int k = 0; k < 8; k++) { // Rivets round the hood
+        float a = k * PI / 4 + .39f;
+        limb((V){f->x + 2.4f * sinf(a), 3.9f, f->z + 2.4f * cosf(a)}, (V){f->x + 2.62f * sinf(a), 3.92f, f->z + 2.62f * cosf(a)}, .1f, .07f, 5, BRASSWORK);
+    }
     for (int i = 4; i < 6; i++) {
         box3(emberWalls[i].x, 0, emberWalls[i].z, .46f, 4.6f, .46f, ROCKWARM);
         box3(emberWalls[i].x, 0, emberWalls[i].z, .54f, .3f, .54f, ROCKDEEP);
@@ -240,6 +398,9 @@ static void flame(float x, float y, float z, float size, float t, int seed) {
         taper(x + r * sinf(a), y, z + r * cosf(a) * .7f, .26f * size, 0, h, 6, i % 3 == 0 ? 0xffe08a : i % 3 == 1 ? FORGEGLOW : 0xff6a34);
     }
     aglow(first);
+}
+static V middle(V a, V b) {
+    return (V){(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2};
 }
 void emberScene(const Game *g) {
     float t = g->poseTime * DT;
@@ -491,7 +652,19 @@ void mineScene(const Game *g) {
         for (int j = 0; j < HIGH; j++) {
             float sore = calm ? 0 : clamp(1.4f - .5f * dist(p[i][j].x + .7f, p[i][j].y - 1.6f), 0, 1);
             Color c = blend(blend(HIDE, HIDELIT, clamp(.16f * j + .3f * in, 0, 1)), 0xe0523f, .7f * sore);
-            quad(p[i][j], p[i + 1][j], p[i + 1][j + 1], p[i][j + 1], shade(c, .8f + .2f * rough(i * 7 + j)));
+            float tone = .9f + .05f * sinf(i * .9f + j * .7f) + .03f * sinf(i * .37f - j * 1.9f);
+            quad(p[i][j], p[i + 1][j], p[i + 1][j + 1], p[i][j + 1], shade(c, tone - .07f));
+            // Each scale laps over the one below, and every other row sits half a scale along
+            if (j & 1 && i == ACROSS - 1)
+                continue;
+            V l = p[i][j + 1], r = p[i + 1][j + 1], u = p[i][j], v = p[i + 1][j];
+            if (j & 1)
+                l = middle(l, r), r = middle(p[i + 1][j + 1], p[i + 2][j + 1]), u = middle(u, v), v = middle(p[i + 1][j], p[i + 2][j]);
+            V tip = middle(u, v), s = middle(l, u), e = middle(r, v);
+            l.z -= .02f, r.z -= .02f, s.z -= .06f, e.z -= .06f, tip.z -= .1f;
+            tip.y -= .06f;
+            quad(l, r, e, s, shade(c, tone + .05f));
+            tri(s, e, tip, shade(c, tone + .12f));
         }
     first = nv;
     for (int i = 0; i < 60; i++) { // Gold hairs that all lean the way the breath goes

@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "thicket.h"
+#include "masonry.h"
 
 // The Glass Coast, the tide caves and the observatory. The sand and the rock are
 // baked once. The sea isn't, because it changes its mind.
@@ -34,28 +35,53 @@ static void tuft(float x, float z, int i) {
     for (int k = -1; k <= 1; k++)
         tri((V){x + .07f * k - .05f, 0, z}, (V){x + .07f * k + .05f, 0, z + .04f}, (V){x + .24f * k + .1f * sinf(i), .52f - .1f * k * k, z + .1f}, i % 2 ? DUNEGRASS : 0xb7c27a);
 }
-// Chalk, in tall folds, with grass on top like a bad haircut.
+// Chalk, in level beds with a line of flints between them, and grass on top like a
+// bad haircut. It leans back as it rises and never stands out past the old foot.
 static void cliff(V a, V b, float high, float drop, int seed) {
+    enum { BEDS = 5 };
+    static const float up[BEDS + 1] = {0, .14f, .34f, .56f, .8f, 1}, back[BEDS + 1] = {0, .16f, .3f, .74f, .86f, 1.3f};
+    static const Color bed[BEDS] = {0xa08f92, 0xd6c6b4, 0xc4b0a4, 0xe2d4c2, 0xcdb9a4};
     float len = dist(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / len, nz = (b.x - a.x) / len; // Towards the beach
-    int n = (int)(len / 1.7f);
-    V p[3][2];
+    int n = (int)(len / 2);
+    V p[BEDS + 1][2];
     for (int i = 0; i <= n; i++) {
-        float u = i / (float)n, h = high * (1 - drop * u * u) * (.86f + .2f * grain(seed + i)), fold = .7f * grain(seed + i * 3 + 1);
-        for (int k = 0; k < 3; k++) {
-            float back = k * k * .34f + (k == 2 ? 0 : fold * (1 - k * .4f));
-            p[k][1] = (V){a.x + (b.x - a.x) * u - nx * back, k ? h * (k == 1 ? .52f : 1) : -.4f, a.z + (b.z - a.z) * u - nz * back};
+        float u = i / (float)n, h = high * (1 - drop * u * u) * (.88f + .18f * grain(seed + i)), fold = .8f * grain(seed + i * 3 + 1);
+        for (int k = 0; k <= BEDS; k++) {
+            float in = back[k] + fold * (1 - up[k] * .5f) + .2f * grain(seed + i * 11 + k * 5);
+            p[k][1] = (V){a.x + (b.x - a.x) * u - nx * in, k ? h * up[k] : -.4f, a.z + (b.z - a.z) * u - nz * in};
         }
         if (i) {
-            Color c = i % 3 == 1 ? CHALKDARK : CHALKY;
-            quad(p[0][0], p[0][1], p[1][1], p[1][0], shade(c, .84f + .12f * grain(seed + i * 5)));
-            quad(p[1][0], p[1][1], p[2][1], p[2][0], shade(c, .96f + .12f * grain(seed + i * 7)));
-            V q = p[2][1], r = p[2][0];
+            for (int k = 0; k < BEDS; k++) {
+                float t = .9f + .16f * grain(seed + i * 5 + k * 9);
+                V o = p[k][0], q = p[k][1], r = p[k + 1][1], s = p[k + 1][0];
+                if ((i + k) & 1) {
+                    tri(o, q, r, shade(bed[k], t));
+                    tri(o, r, s, shade(bed[k], t * 1.06f));
+                } else {
+                    tri(o, q, s, shade(bed[k], t * 1.05f));
+                    tri(q, r, s, shade(bed[k], t * .97f));
+                }
+            }
+            V m = {(p[2][0].x + p[2][1].x) / 2 + nx * .03f, (p[2][0].y + p[2][1].y) / 2, (p[2][0].z + p[2][1].z) / 2 + nz * .03f};
+            if (i % 2)
+                limb(m, (V){m.x + nx * .1f, m.y, m.z + nz * .1f}, .13f, .07f, 5, 0x5a5468); // A flint
+            V q = p[BEDS][1], r = p[BEDS][0];
             q.x -= nx * 5, q.z -= nz * 5, r.x -= nx * 5, r.z -= nz * 5;
-            quad(p[2][0], p[2][1], q, r, shade(DUNEGRASS, .9f + .2f * grain(seed + i)));
-            for (int k = 0; k < 2; k++)
-                limb((V){p[2][1].x, p[2][1].y, p[2][1].z}, (V){p[2][1].x + nx * (.2f + .14f * k), p[2][1].y - .3f + .16f * k, p[2][1].z + nz * .3f}, .1f, .02f, 4, DUNEGRASS);
+            quad(p[BEDS][0], p[BEDS][1], q, r, shade(DUNEGRASS, .9f + .2f * grain(seed + i)));
+            for (int k = 0; k < 3; k++) { // Turf, hanging over the edge to look
+                float f = (k + .5f) / 3;
+                V t = {p[BEDS][0].x + (p[BEDS][1].x - p[BEDS][0].x) * f, p[BEDS][0].y + (p[BEDS][1].y - p[BEDS][0].y) * f, p[BEDS][0].z + (p[BEDS][1].z - p[BEDS][0].z) * f};
+                limb((V){t.x - nx * .1f, t.y + .06f, t.z - nz * .1f}, (V){t.x + nx * .34f, t.y - .3f - .3f * grain(seed + i * 3 + k), t.z + nz * .34f}, .26f, .04f, 5, shade(DUNEGRASS, .84f + .1f * k));
+            }
+            if (grain(seed + i * 17) > .74f) // Something pink has got a roothold
+                for (int k = 0; k < 4; k++) {
+                    V t = {p[3][1].x + nx * .16f, p[3][1].y + .1f * (k % 2), p[3][1].z + nz * .16f};
+                    taper(t.x + .16f * nz * (k - 1.5f), t.y, t.z + .16f * nx * (k - 1.5f), .1f, .03f, .16f, 5, k % 2 ? 0xf0a0b8 : DUNEGRASS);
+                }
+            if (grain(seed + i * 7) > .4f) // And what has come down
+                boulder(p[0][1].x + nx * .1f, -.1f, p[0][1].z + nz * .1f, .34f + .3f * grain(i + seed), .4f + .3f * grain(i * 3), i % 2 ? CHALKY : CHALKDARK, seed + i);
         }
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k <= BEDS; k++)
             p[k][0] = p[k][1];
     }
 }
@@ -103,6 +129,25 @@ static void hut(const CryptWall *w) {
     for (int i = 0; i < 12; i++) // The round ends of old bottles
         limb((V){w->x - 2.2f + .42f * (i % 6), 1.05f + .42f * (i / 6), front}, (V){w->x - 2.2f + .42f * (i % 6), 1.05f + .42f * (i / 6), front + .08f}, .18f, .16f, 7, five[(i * 2 + i / 6) % 5]);
     aglow(first);
+    Face face = {w->x, front, 0, 1}, east = {w->x + w->wide, w->z, 1, 0}, west = {w->x - w->wide, w->z, -1, 0};
+    plate(&face, 0, 2.16f, .16f, w->wide + .1f, .16f, DRIFTDARK);
+    for (int k = -1; k <= 1; k += 2)
+        plate(&face, k * (w->wide - .1f), -.1f, .14f, .12f, 2.3f, DRIFTDARK);
+    archBand(&face, 1.2f, 1.94f, .14f, .62f, .16f, false, 0xbf9f7c);
+    wallLantern(&face, 2.15f, 1.75f, LAMPGOLD);
+    static const Glazing salt = {0xbf9f7c, 0xe6d0a8, 0x9fe0dc, DRIFTDARK, true};
+    window(&east, 0, .95f, .5f, .6f, false, &salt);
+    window(&west, 0, .95f, .5f, .6f, false, &salt);
+    flowerBox(&east, 0, .78f, .6f, 3);
+    flowerBox(&west, 0, .78f, .6f, 6);
+    for (int i = 0; i < 7; i++) { // Planks along the hull, and the seams between them
+        float u = 2.f * (i + .5f) / 7 - 1, wide = (w->deep + .53f) * sqrtf(1.04f - u * u * .92f);
+        limb((V){w->x + (w->wide + .7f) * u, 2.2f, w->z + wide}, (V){w->x + (w->wide + .7f) * u, 2.3f + (1.7f + .5f * u * u) * .87f, w->z + wide * .5f}, .035f, .035f, 4, 0x2f6068);
+    }
+    limb((V){w->x - 2, 3.7f, w->z}, (V){w->x - 2, 5.1f, w->z}, .15f, .13f, 7, 0x454254); // The stove
+    taper(w->x - 2, 5.1f, w->z, .26f, .05f, .2f, 7, BRASSWORK);
+    for (int i = 0; i < 4; i++) // Floats on a rope, along the eave
+        limb((V){w->x - 2.6f + .9f * i, 2, front + .24f}, (V){w->x - 2.6f + .9f * i, 1.78f, front + .24f}, .06f, .11f, 7, i % 2 ? 0xe07a5a : 0xf2e6cc);
     box3(w->x - 1.2f, .5f, front + .3f, 1.3f, .08f, .3f, DRIFTPLANK); // Her sorting shelf
     first = nv;
     for (int i = 0; i < 15; i++)
@@ -215,6 +260,39 @@ void glassCoast(void) {
         else
             for (int k = 0; k < 3; k++)
                 boulder(w->x + (k - 1) * w->wide * .6f, 0, w->z + (i == 2 ? (k - 1) * 3.2f : .3f * (k % 2)), fmaxf(.9f, w->wide * .62f), 1.6f + .9f * grain(i * 7 + k), k % 2 ? CHALKY : CHALKDARK, i * 5 + k);
+    }
+    // What the last tide left: a tree that has been to sea, weed, and pools with somebody in.
+    static const struct {
+        float x, z, turn, size;
+    } logs[] = {{-17, -1.6f, .3f, 1.2f}, {8.4f, -14.6f, 1.2f, .9f}, {17.2f, -5.4f, 2.5f, 1}, {-10.6f, 1.2f, 2.9f, .8f}};
+    for (int i = 0; i < 4; i++) {
+        if (coastSolid(GLASS_COAST, logs[i].x, logs[i].z, .4f, 0))
+            continue;
+        float s = sinf(logs[i].turn) * logs[i].size, c = cosf(logs[i].turn) * logs[i].size;
+        V foot = {logs[i].x - 1.1f * s, .1f, logs[i].z - 1.1f * c}, top = {logs[i].x + 1.2f * s, .2f, logs[i].z + 1.2f * c};
+        limb(foot, top, .2f, .12f, 6, 0xc4b2a0);
+        for (int k = 0; k < 4; k++)
+            limb(foot, (V){foot.x - .3f * s + .3f * c * (k - 1.5f), .02f + .2f * (k % 2), foot.z - .3f * c - .3f * s * (k - 1.5f)}, .08f, .02f, 4, 0xa8968a);
+        limb((V){logs[i].x + .4f * s, .18f, logs[i].z + .4f * c}, (V){logs[i].x + .5f * s + .3f * c, .5f, logs[i].z + .5f * c - .3f * s}, .06f, .02f, 4, 0xb4a294);
+    }
+    for (int i = 0; i < 40; i++) { // The weed line, which is where the glass is
+        float x = -20.6f + 1.05f * i, z = .55f + .5f * sinf(x * .5f) + .3f * grain(i + 300);
+        for (int k = 0; k < 3; k++)
+            tri((V){x + .16f * k, .012f, z - .08f}, (V){x + .16f * k + .1f, .012f, z + .1f}, (V){x + .16f * k + .34f * grain(i + k) - .1f, .03f, z + .26f - .2f * k}, i % 3 ? 0x6f7a4a : 0x8a5a4a);
+    }
+    static const Point pools[] = {{-13.4f, -.9f}, {11.8f, -1.8f}, {5.6f, -2.2f}};
+    for (int i = 0; i < 3; i++) {
+        float x = pools[i].x, z = pools[i].z;
+        if (coastSolid(GLASS_COAST, x, z, .8f, 0))
+            continue;
+        taper(x, .004f, z, .82f, .8f, .012f, 11, 0x3f97a2);
+        taper(x + .1f, .016f, z, .5f, .48f, .008f, 9, 0x6fc4c4);
+        for (int k = 0; k < 9; k++) {
+            float r = k * 2 * PI / 9;
+            taper(x + .84f * sinf(r), -.04f, z + .84f * cosf(r), .17f, .1f, .12f + .08f * grain(k + i * 9), 5, k % 2 ? CHALKY : CHALKDARK);
+        }
+        for (int k = 0; k < 5; k++)
+            limb((V){x + .2f, .04f, z - .1f}, (V){x + .2f + .16f * sinf(k * 1.257f), .03f, z - .1f + .16f * cosf(k * 1.257f)}, .05f, .015f, 4, i ? 0xf0906a : 0xe07a9a);
     }
     // The gap. Somebody has left a rope, and then a sign about the rope.
     for (int k = 0; k < 2; k++)

@@ -1,4 +1,7 @@
 #include "rig.h"
+#define inside insideRoom
+#include "masonry.h"
+#undef inside
 
 // The Drowned March. Stone quays, upper floors and washing lines are baked once
 // with the district. Water, boats, cups and lamps move, so they are drawn live.
@@ -168,6 +171,20 @@ static void townHouse(const House *h, int i) {
         tri(a, b, m, roof);
         tri(c, e, n, shade(roof, .95f));
     }
+    // Courses of tile, a shade apart, each lapping over the one below.
+    for (int side = 0; side < 4; side++) {
+        const V foot[4][2] = {{a, b}, {b, c}, {c, e}, {e, a}};
+        V l = foot[side][0], r = foot[side][1], tl, tr;
+        if (along)
+            tl = side == 0 ? m : side == 2 ? n : side == 1 ? n : m, tr = side == 0 ? n : side == 2 ? m : side == 1 ? n : m;
+        else
+            tl = side == 1 ? m : side == 3 ? n : side == 0 ? m : n, tr = side == 1 ? n : side == 3 ? m : side == 0 ? m : n;
+        for (int k = 0; k < 4; k++) {
+            float lo = .06f + .24f * k, hi = lo + .12f;
+            quad(up(mix(l, tl, lo), .05f), up(mix(r, tr, lo), .05f), up(mix(r, tr, hi), .03f), up(mix(l, tl, hi), .03f),
+                 shade(roof, (side == 0 ? .78f : side == 2 ? 1.2f : 1.1f) + .05f * (k % 2)));
+        }
+    }
     quad(a, b, c, e, shade(TIMBER, .7f));
     linkBeam(up(m, .02f), up(n, .02f), .12f, .12f, 5, COPING);
     float cx = x + (i % 3 - 1) * w * .4f, cz = z + d * .34f;
@@ -181,19 +198,43 @@ static void townHouse(const House *h, int i) {
             float o = face < 2 ? -1 : 1, u = (side ? d : w) * .5f * s;
             float wx = side ? x + o * (w + .03f) : x + u, wz = side ? z + u : z + o * (d + .03f);
             bool lit = (i * 7 + face * 3 + s) % 5 < 2;
-            box3(wx, y - .09f, wz, side ? .05f : .47f, tall + .18f, side ? .47f : .05f, TIMBER);
+            Face f = {side ? x + o * w : x, side ? z : z + o * d, side ? (int)o : 0, side ? 0 : (int)o};
+            float at = side ? wz - z : wx - x;
+            at *= upon(&f, 1, 0, 0).x - f.x + upon(&f, 1, 0, 0).z - f.z; // Along this wall, whichever way it runs
+            plate(&f, at, y - .09f, .08f, .47f, tall + .18f, TIMBER);
             int first = nv;
-            box3(wx, y, wz, side ? .075f : .37f, tall, side ? .37f : .075f, lit ? WINDOW : 0x35506e);
+            facing(&f, at, y, .1f, .37f, tall, lit ? WINDOW : 0x35506e);
             if (lit)
                 aglow(first);
             // Glazing bars.
-            box3(wx, y, wz, side ? .09f : .03f, tall, side ? .03f : .09f, TIMBER);
+            facing(&f, at, y, .115f, .03f, tall, TIMBER);
+            facing(&f, at, y + tall * .52f, .115f, .37f, .05f, TIMBER);
             box3(wx, y - .2f, wz, side ? .2f : .5f, .13f, side ? .5f : .2f, PALE_PLANK);
             if ((i + face + s) % 3 == 0)
                 for (int k = -1; k <= 1; k++)
                     taper(wx + (side ? o * .1f : k * .27f), y - .08f, wz + (side ? k * .27f : o * .1f),
                           .13f, .05f, .24f, 5, k ? 0xff9a7c : 0x7fce92);
         }
+    // Braces, shutters and a shop sign or two. The signs are all upstairs now.
+    static const Color paints[] = {CLOTH_RED, 0x4b8aa5, 0x5c9b7a, CLOTH_GOLD};
+    for (int face = 0; face < 4; face++) {
+        bool side = face & 1;
+        int o = face < 2 ? -1 : 1;
+        Face f = {side ? x + o * w : x, side ? z : z + o * d, side ? o : 0, side ? 0 : o};
+        float half = side ? d : w, floor = top * .56f;
+        for (int s = -1; s <= 1; s += 2) {
+            float foot = s * (half - .12f), lean = s * (half - .75f);
+            quad(upon(&f, foot - .07f, .56f, .05f), upon(&f, foot + .07f, .56f, .05f), upon(&f, lean + .07f, floor, .05f), upon(&f, lean - .07f, floor, .05f), TIMBER);
+            for (int k = -1; k <= 1; k += 2) // Shutters, hooked back
+                facing(&f, half * .5f * s + .6f * k, y - .04f, .06f, .17f, tall + .08f, shade(paints[(i + face) % 4], k > 0 ? 1.04f : .9f));
+        }
+        for (int k = 0; k < 3; k++) // Where the plaster has gone, and the brick hasn't
+            if ((i * 5 + face * 3 + k) % 4 == 0)
+                for (int b = 0; b < 3; b++)
+                    facing(&f, half * (.62f * k - .6f) + .14f * (b % 2), .62f + .15f * b, .02f, .2f, .11f, shade(0xb0705a, .9f + .1f * (b % 3)));
+        if ((i + face) % 5 == 0)
+            hangingSign(&f, 0, floor + .15f, i % SIGN_TRADES);
+    }
     // Half a window looks out at the water from the floor below.
     if (i % 2)
         box3(x + w * .3f, .1f, z - d - .02f, .4f, .62f, .05f, 0x1f3b52);

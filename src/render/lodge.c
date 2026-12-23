@@ -1,7 +1,13 @@
+#include <stdlib.h>
 #include "dungeon.h"
 #include "interface.h"
 #include "rig.h"
 #include "thicket.h"
+#define window tallWindow
+#define hangingSign shopSign
+#include "masonry.h"
+#undef window
+#undef hangingSign
 
 // The inn at Bellwater. The walls are baked once. Whatever a traveler has mended,
 // painted or hung up is drawn over them, so the house always looks like the work
@@ -302,6 +308,60 @@ void innRoom(void) {
         for (int k = -1; k <= 1; k += 2)
             limb((V){10.8f * k, high - 1.6f, 4 * i}, (V){9.2f * k, high - .16f, 4 * i}, .12f, .1f, 5, BEAM);
     }
+    // Panels below and timber above. The plaster has been patched by whoever was passing.
+    for (int side = 0; side < 4; side++) {
+        Face f = inside(side, 11, 9);
+        float half = side < 2 ? 9 : 11;
+        int n = (int)(half / .7f);
+        for (int i = 0; i < n; i++)
+            facing(&f, -half + (2 * i + 1) * half / n, .16f, .075f, half / n - .07f, .78f, shade(PLANKING, 1.1f + .06f * (i % 3)));
+        for (int i = -2; i <= 2; i++) {
+            float u = i * half * .46f;
+            if (side == SOUTH_WALL && abs(i) < 1) // The way out
+                continue;
+            facing(&f, u, 1.2f, .05f, .09f, high - 1.2f, BEAM);
+            quad(upon(&f, u, high - 1.2f, .06f), upon(&f, u + .16f, high - 1.2f, .06f), upon(&f, u + 1, high - .1f, .06f), upon(&f, u + .84f, high - .1f, .06f), BEAM);
+        }
+        facing(&f, 0, high - .16f, .07f, half, .16f, BEAM);
+        for (int i = 0; i < 5; i++)
+            facing(&f, half * (.38f * i - .78f), 1.5f + .55f * (i * 7 % 5), .02f, .34f + .07f * (i % 3), .24f, shade(WALL, i % 2 ? 1.1f : .84f));
+    }
+    for (int k = -1; k <= 1; k += 2) // Rafters
+        for (int i = 0; i < 13; i++)
+            limb((V){10.9f * k, high + .02f, -8.4f + 1.4f * i}, (V){0, high + 1.62f, -8.4f + 1.4f * i}, .09f, .09f, 4, i % 2 ? 0x7a5040 : BEAM);
+    // Herbs, onions and somebody's good boots, hung up to dry.
+    for (int i = 0; i < 15; i++) {
+        float x = -8.4f + 4.1f * (i % 5) + .5f * (i % 3), z = -4 + 4.f * (i / 5), y = high - .34f;
+        if (fabsf(x) > 3 && fabsf(x) < 4.4f) // Not over the lamps
+            x += 1.2f;
+        limb((V){x, y + .1f, z}, (V){x, y - .18f, z}, .015f, .015f, 3, CLOTH);
+        if (i % 4 == 3)
+            for (int k = 0; k < 4; k++)
+                taper(x + .09f * (k % 2 ? 1 : -1), y - .34f - .14f * k, z, .03f, .1f, .13f, 6, k % 2 ? 0xd9904a : 0xe8b46a);
+        else {
+            taper(x, y - .62f, z, .2f, .05f, .46f, 6, i % 3 == 0 ? 0x7f9a5a : i % 3 == 1 ? 0xa88ac0 : 0x5f8a58);
+            taper(x, y - .24f, z, .06f, .06f, .07f, 5, CLOTH);
+        }
+    }
+    Face north = inside(NORTH_WALL, 11, 9), east = inside(EAST_WALL, 11, 9), south = inside(SOUTH_WALL, 11, 9);
+    // A rail of best plates nobody has ever been allowed to use.
+    slab(&north, 6, 3.3f, 0, 4.4f, .08f, .3f, BOARD);
+    for (int i = 0; i < 11; i++) {
+        V a = upon(&north, 2 + .8f * i, 3.62f, .06f), b = upon(&north, 2 + .8f * i, 3.6f, .13f);
+        if (i % 4 == 3)
+            taper(b.x, 3.38f, b.z - .04f, .13f, .1f, .34f, 8, REDCOPPER);
+        else {
+            limb(a, b, .24f, .22f, 10, i % 3 ? CLOTH : 0x9fc0d8);
+            limb(b, upon(&north, 2 + .8f * i, 3.6f, .14f), .13f, .12f, 8, i % 2 ? 0x5f8fc0 : 0xc87a5a);
+        }
+    }
+    painting(&east, -1.6f, 2, .62f, .8f, 0, BOARD);
+    painting(&south, -8.1f, 1.9f, .7f, .9f, 2, BOARD);
+    painting(&south, 8.4f, 2, .6f, .8f, 1, BOARD);
+    // A rag rug under the middle table. It has bits of everybody in it.
+    static const Color rags[] = {0xb85a4a, 0xe0b46a, 0x5f8a8a, 0xd9c8a0, 0x7a5a86};
+    for (int i = 0; i < 5; i++)
+        taper(-2.3f, .006f + .004f * i, 2.2f, 1.75f - .32f * i, 1.75f - .32f * i, .004f, 18, rags[i]);
     skyDoor(INN_EXIT, false);
     // The chimney breast, a stage two boards high, and a counter with a dip in it.
     box3(-10.5f, 0, 0, .56f, high, 1.8f, STONEWORK);
@@ -572,8 +632,10 @@ void innCellar(void) {
         box3(0, -.3f, 13.3f * k, 9, 5.6f, .3f, 0x6f6473);
         quad((V){9 * k, 5.2f, -13}, (V){9 * k, 5.2f, 13}, (V){0, 6.4f, 13}, (V){0, 6.4f, -13}, k > 0 ? 0x4b4252 : 0x564b5e);
         tri((V){-9, 5.2f, 13 * k}, (V){9, 5.2f, 13 * k}, (V){0, 6.4f, 13 * k}, 0x5f5464);
-        for (int i = 0; i < 13; i++)
-            box3(8.98f * k, .4f + fmodf(i * 1.37f, 4), -12 + 2 * i, .04f, .32f, .5f + .1f * (i % 3), i % 2 ? 0x95889a : 0x6a5f70);
+        const Bond cool = {0x7d7280, 0x66707a, 0x9a8a90, .8f, LAMP};
+        Face side = inside(k > 0 ? EAST_WALL : WEST_WALL, 9, 13), end = inside(k > 0 ? NORTH_WALL : SOUTH_WALL, 9, 13);
+        ashlar(&side, -13, 13, 5.2f, 7, 60 + k, &cool);
+        ashlar(&end, -9, 9, 5.2f, 7, 360 + k, &cool);
     }
     for (int i = -2; i <= 2; i++)
         box3(0, 4.9f, 5 * i, 9, .3f, .2f, BEAM);

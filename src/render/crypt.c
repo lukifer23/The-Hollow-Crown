@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "render.h"
+#include "masonry.h"
 #include <stdlib.h>
 
 // The low crypt. Warm by the stairs, and cold blue past the brass line. The walls
@@ -37,22 +38,53 @@ static void slabs(void) {
                  (V){x - 1.05f, drop, z + 1.08f}, shade(warm ? 0x8d7f78 : COLDFLOOR, tone));
         }
 }
+// A candle in some of the slots, a tide line twice, and a skirting.
+static void courses(const Face *f, float from, float to, int seed) {
+    const Bond b = {COLDSTONE, TIDEMARK, 0x6a6478, 1.7f, LAMPLIGHT};
+    ashlar(f, from, to, CEILING, 6, seed, &b);
+    for (int k = 0; k < 2; k++) // How high the water came, twice
+        plate(f, (from + to) / 2, 1.1f + .6f * k, .07f, (to - from) / 2, .05f, shade(TIDEMARK, k ? .8f : 1.1f));
+    plate(f, (from + to) / 2, 0, .06f, (to - from) / 2, .32f, shade(COLDSTONE, .7f));
+}
 static void walls(void) {
     for (int i = 0; i < cryptWallCount; i++) {
         const CryptWall *w = cryptWalls + i;
-        Color c = shade(COLDSTONE, .92f + .05f * (i % 4));
-        box3(w->x, -.1f, w->z, w->wide, CEILING + .1f, w->deep, c);
-        box3(w->x, 0, w->z, w->wide + .06f, .34f, w->deep + .06f, shade(COLDSTONE, .7f));
-        // How high the water came, twice.
-        for (int k = 0; k < 2; k++)
-            box3(w->x, 1.1f + .6f * k, w->z, w->wide + .02f, .06f, w->deep + .02f, shade(TIDEMARK, k ? .8f : 1.1f));
+        box3(w->x, -.1f, w->z, w->wide, CEILING + .1f, w->deep, shade(COLDSTONE, .5f));
+        Face side[4] = {{w->x, w->z - w->deep, 0, -1}, {w->x, w->z + w->deep, 0, 1}, {w->x - w->wide, w->z, -1, 0}, {w->x + w->wide, w->z, 1, 0}};
+        for (int k = 0; k < 4; k++) {
+            float half = k < 2 ? w->wide : w->deep;
+            if (half > .6f)
+                courses(side + k, -half, half, i * 71 + k * 17);
+            else
+                plate(side + k, 0, 0, .04f, half, CEILING, shade(COLDSTONE, .96f));
+        }
     }
-    for (int k = -1; k <= 1; k += 2) {
-        box3(16.3f * k, -.1f, 0, .3f, CEILING + .1f, 22.6f, shade(COLDSTONE, k > 0 ? .9f : 1));
-        box3(0, -.1f, 22.3f * k, 16, CEILING + .1f, .3f, shade(COLDSTONE, .95f));
+    for (int k = 0; k < 4; k++) {
+        Face f = inside(k, 16, 22);
+        float half = k < 2 ? 22 : 16;
+        slab(&f, 0, -.1f, -.3f, half + .3f, CEILING + .1f, .29f, shade(COLDSTONE, .5f));
+        courses(&f, -half, half, 900 + k * 37);
     }
-    quad((V){-16, CEILING, -22}, (V){16, CEILING, -22}, (V){16, CEILING, 22}, (V){-16, CEILING, 22}, 0x232a3e);
-    quad((V){-16, CEILING, 22}, (V){16, CEILING, 22}, (V){16, CEILING, -22}, (V){-16, CEILING, -22}, 0x232a3e);
+    // Groined vaults, bay by bay, with a rib where two meet.
+    enum { BAYX = 4, BAYZ = 5 };
+    const Color web = 0x2c3450, rib = 0x59627c;
+    for (int i = 0; i < BAYX; i++)
+        for (int j = 0; j < BAYZ; j++) {
+            float x0 = -16 + 8.f * i, x1 = x0 + 8, z0 = -22 + 8.8f * j, z1 = z0 + 8.8f;
+            V m = {x0 + 4, CEILING + 1.1f, z0 + 4.4f}, c[4] = {{x0, CEILING - .5f, z0}, {x1, CEILING - .5f, z0}, {x1, CEILING - .5f, z1}, {x0, CEILING - .5f, z1}};
+            for (int k = 0; k < 4; k++) {
+                V a = c[k], b = c[(k + 1) % 4], h = {(a.x + b.x) / 2, CEILING + .75f, (a.z + b.z) / 2};
+                float t = (const float[]){.8f, 1.05f, 1.2f, .92f}[k];
+                tri(a, h, m, shade(web, t));
+                tri(h, b, m, shade(web, t * 1.07f));
+                limb(a, m, .13f, .1f, 4, rib);
+                if (k < 2 || (k == 2 && j == BAYZ - 1) || (k == 3 && !i)) {
+                    limb(a, h, .15f, .12f, 4, shade(rib, 1.1f));
+                    limb(h, b, .12f, .15f, 4, shade(rib, 1.1f));
+                }
+            }
+            taper(m.x, m.y - .2f, m.z, .16f, .34f, .2f, 7, OLDBRASS); // A boss in the middle, polished once
+        }
 }
 static void pillars(void) {
     for (int i = 0; i < cryptPillarCount; i++) {
@@ -173,7 +205,7 @@ static void part(const Stand *q, V a, V b, float r, float s, int n, Color c) {
     to.y += s * thin * q->k * flat;
     limb(from, to, r * thin * q->k, s * thin * q->k, n, c);
 }
-static void plate(const Stand *q, const V *p, Color c) {
+static void sheet(const Stand *q, const V *p, Color c) {
     V a = in(q, p[0].x, p[0].y, p[0].z), b = in(q, p[1].x, p[1].y, p[1].z), d = in(q, p[2].x, p[2].y, p[2].z),
       e = in(q, p[3].x, p[3].y, p[3].z);
     quad(a, b, d, e, c);
@@ -306,7 +338,7 @@ static void armor(const Enemy *e, bool captain, V pos, float t) {
     part(&q, elbow, (V){x, low + .8f, z - .06f}, .12f, .09f, 6, dark);
     V a = {x - .42f, low, z - turn}, b = {x + .42f, low, z + turn}, c = {x + .42f, low + 1.15f, z + turn},
       d = {x - .42f, low + 1.15f, z - turn};
-    plate(&q, (V[]){a, b, c, d}, 0x6b4a40);
+    sheet(&q, (V[]){a, b, c, d}, 0x6b4a40);
     V peak = {x, low + 1.55f, z + .02f};
     V p = in(&q, d.x, d.y, d.z), r = in(&q, c.x, c.y, c.z), s = in(&q, peak.x, peak.y, peak.z);
     tri(p, r, s, 0x6b4a40);

@@ -110,9 +110,9 @@ static void edges(float w, float d, int seed) {
     for (int k = -1; k <= 1; k += 2) {
         CryptWall side = {(w + .9f) * k, 0, .85f, d + 1}, a = {-(w + 2.4f) * .5f, (d + .9f) * k, (w - 1.6f) * .5f, .85f}, b = a;
         b.x = -a.x;
-        hedgerow(&side, seed + k, -k, 1.3f);
-        hedgerow(&a, seed + 2, -k, 1.3f);
-        hedgerow(&b, seed + 5, -k, 1.3f);
+        hedgerow(&side, seed + k, -k, 1.6f);
+        hedgerow(&a, seed + 2, -k, 1.6f);
+        hedgerow(&b, seed + 5, -k, 1.6f);
     }
 }
 void thornWood(void) {
@@ -126,7 +126,7 @@ void thornWood(void) {
         if (fabsf(x) < 28 && fabsf(z) < 30)
             x = x > 0 ? 29.5f : -29.5f;
         if (fabsf(x) > 2.8f)
-            woodTrunk(x, z, .7f + .14f * (i % 3), 6.6f + 1.1f * (i % 4), i);
+            woodBeyond(x, z, .7f + .14f * (i % 3), 6.6f + 1.1f * (i % 4), i);
     }
     for (int i = 0; i < wildTrunkCount; i++)
         woodTrunk(wildTrunks[i].x, wildTrunks[i].z, .52f, 6.4f + .6f * (i % 3), i + 2);

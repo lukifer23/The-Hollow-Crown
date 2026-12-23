@@ -53,44 +53,115 @@ static void woodFloor(void) {
                     (V){x + .16f * k - .18f, .24f + .06f * (k % 2), z + .06f}, i % 2 ? LEAFLIT : LEAFGREEN);
     }
 }
+static float sprig(int i) {
+    float v = sinf(i * 83.1f + 4.7f) * 19273.7f;
+    return v - floorf(v);
+}
+// A ball of leaves with a dark underside, a bright crown and ragged edges.
+static void clump(float x, float y, float z, float r, float h, int seed, Color c) {
+    enum { N = 5 };
+    V low[N], mid[N], top = {x + .12f * r * sinf(seed), y + h, z + .12f * r * cosf(seed)};
+    for (int k = 0; k < N; k++) {
+        float a = seed * 1.7f + k * 2 * PI / N, o = r * (.88f + .26f * sprig(seed * 11 + k));
+        low[k] = (V){x + .55f * r * sinf(a), y, z + .55f * r * cosf(a)};
+        mid[k] = (V){x + o * sinf(a + .3f), y + h * (.36f + .16f * sprig(seed * 5 + k)), z + o * cosf(a + .3f)};
+    }
+    for (int k = 0; k < N; k++) {
+        int n = (k + 1) % N;
+        float t = .9f + .22f * sprig(seed * 3 + k);
+        quad(low[k], low[n], mid[n], mid[k], shade(c, .72f * t));
+        tri(mid[k], mid[n], top, shade(c, 1.06f * t));
+        if (k % 2) { // A leaf, sticking out
+            V m = mid[k];
+            float a = seed * 1.7f + k * 2 * PI / N + .3f, s = sinf(a), e = cosf(a);
+            tri((V){m.x - .24f * r * e, m.y + .08f, m.z + .24f * r * s}, (V){m.x + .24f * r * e, m.y + .12f, m.z - .24f * r * s}, (V){m.x + .3f * r * s, m.y - .16f * r, m.z + .3f * r * e}, shade(c, 1.24f));
+        }
+    }
+}
+static void wildRose(V at, float r, Color c) {
+    for (int k = 0; k < 5; k++) {
+        float a = k * 1.257f, b = a + .9f;
+        tri(at, (V){at.x + r * sinf(a), at.y + r * cosf(a), at.z + .02f}, (V){at.x + r * sinf(b), at.y + r * cosf(b), at.z + .05f}, shade(c, k % 2 ? 1 : 1.16f));
+        tri(at, (V){at.x + .03f, at.y + r * cosf(a), at.z + r * sinf(a)}, (V){at.x + .05f, at.y + r * cosf(b), at.z + r * sinf(b)}, shade(c, k % 2 ? .92f : 1.08f));
+    }
+    taper(at.x, at.y - r * .2f, at.z, r * .24f, r * .2f, r * .4f, 5, LAMPGOLD);
+}
 // A hedge at the edge of the wood is only ever seen from inside.
 void hedgerow(const CryptWall *w, int seed, int seen, float gap) {
-    const float h = 2.7f, wide = gap / .9f;
-    box3(w->x, 0, w->z, w->wide - .1f, h - .3f, w->deep - .1f, LEAFDARK);
+    const float h = 2.7f, wide = 1.3f * gap / .9f;
+    gap *= 1.3f; // Fewer, bigger armfuls
+    box3(w->x, 0, w->z, w->wide - .1f, h - .4f, w->deep - .1f, LEAFDARK);
     float length = w->wide > w->deep ? w->wide : w->deep, across = w->wide > w->deep ? w->deep : w->wide;
     bool east = w->wide > w->deep;
     int n = (int)(length / gap) + 1;
     for (int i = 0; i < n; i++) {
         float u = n > 1 ? -length + .45f + (2 * length - .9f) * i / (n - 1) : 0;
-        float bump = .18f * sinf(i * 2.3f + seed);
+        int id = seed * 37 + i;
+        float bump = .3f * (sprig(id) - .5f);
         Color c = i % 3 == 0 ? LEAFLIT : i % 3 == 1 ? LEAFGREEN : 0x2c5543;
         float x = w->x + (east ? u : 0), z = w->z + (east ? 0 : u), r = across < .9f ? across + .1f : .9f;
         if (across < .9f)
-            taper(x, h - .75f + bump, z, r, r * .4f, .95f, 6, c);
+            clump(x, h - .95f + bump, z, r * 1.02f, 1.2f, id, c);
         for (int s = -1; s <= 1; s += 2) {
             if (seen && s != seen)
                 continue;
             float ox = east ? 0 : s * across, oz = east ? s * across : 0;
             if (across >= .9f)
-                taper(x + ox * .9f, h - .75f + bump, z + oz * .9f, .94f * wide, .36f * wide, .95f, 5, c);
-            taper(x + ox * .92f, .5f + bump, z + oz * .92f, .46f * wide, .16f * wide, 1.35f, 4, shade(c, .82f));
-            if ((i + seed) % 2 == 0) {
-                V root = {x + ox * .95f, 1.1f + .5f * ((i + seed) % 3) * .6f, z + oz * .95f};
-                limb(root, (V){root.x + (east ? .1f : s * .42f), root.y + .22f, root.z + (east ? s * .42f : .1f)},
-                     .06f, .005f, 3, THORN);
+                clump(x + ox * .9f, h - .95f + bump, z + oz * .9f, .84f * wide, 1.2f, id + s, c);
+            float side = (i % 2 ? .24f : -.24f) * wide;
+            clump(x + ox * .92f + (east ? side : 0), .62f + bump, z + oz * .92f + (east ? 0 : side), .46f * wide, 1.35f, id + 5 * s, shade(c, .88f));
+            for (int k = 0; k < 2; k++) { // And a ragged top, so nobody thinks it's been clipped
+                float along = (.55f * k - .3f) * wide, up = h - .05f + .4f * sprig(id * 5 + k), in = s * (across - .12f);
+                V l = {x + (east ? along - .34f : in), h - .75f, z + (east ? in : along - .34f)}, m = {x + (east ? along + .34f : in), h - .8f, z + (east ? in : along + .34f)};
+                tri(l, m, (V){(l.x + m.x) / 2 + (east ? .1f : 0), up, (l.z + m.z) / 2 + (east ? 0 : .1f)}, shade(LEAFDARK, .9f + .16f * k));
             }
+            for (int k = 0; k < 3; k++) { // Skirts, down in the shade
+                float along = (.3f * k - .3f) * wide, out = across + .1f + .14f * sprig(id * 3 + k);
+                V foot = {x + (east ? along : s * across * .9f), .7f, z + (east ? s * across * .9f : along)}, tip = {x + (east ? along : s * out), .02f, z + (east ? s * out : along)};
+                tri(foot, (V){tip.x - (east ? .24f : 0), tip.y, tip.z - (east ? 0 : .24f)}, (V){tip.x + (east ? .24f : 0), tip.y, tip.z + (east ? 0 : .24f)}, shade(c, .54f + .1f * k));
+            }
+            V root = {x + ox * .95f, 1.1f + .3f * ((i + seed) % 3), z + oz * .95f};
+            if ((i + seed) % 2 == 0)
+                limb(root, (V){root.x + (east ? .1f : s * .42f), root.y + .22f, root.z + (east ? s * .42f : .1f)}, .06f, .005f, 3, THORN);
+            else if (sprig(id + 11 * s) > .62f) // Roses, wherever a bee could get in
+                wildRose((V){x + ox + (east ? 0 : s * .42f), 1 + .9f * sprig(id + 4), z + oz + (east ? s * .42f : 0)}, .17f, i % 4 ? ROSE : 0xf4d8c8);
         }
     }
 }
+// One of the trees beyond the hedge. Only its head shows.
+void woodBeyond(float x, float z, float r, float h, int i) {
+    float a = i * 1.3f;
+    taper(x, 0, z, r * 1.2f, r * .7f, h, 5, shade(BARK, .84f + .07f * (i % 3)));
+    limb((V){x, h * .6f, z}, (V){x + 1.2f * sinf(a), h, z + 1.2f * cosf(a)}, r * .4f, .08f, 4, BARK);
+    clump(x + 1.2f * sinf(a), h - .7f, z + 1.2f * cosf(a), 1.5f, 1.8f, i, shade(LEAFDARK, 1.1f));
+    clump(x - 1.1f * sinf(a), h - .3f, z - 1.1f * cosf(a), 1.45f, 1.7f, i + 3, LEAFGREEN);
+    clump(x, h + .3f, z, 1.7f, 2.1f, i + 5, blend(LEAFGREEN, LEAFLIT, .3f * (i % 3)));
+}
 void woodTrunk(float x, float z, float r, float h, int i) {
-    taper(x, 0, z, r * 1.7f, r, .7f, 6, shade(BARK, .85f));
-    taper(x, .7f, z, r, r * .72f, h - .7f, 6, shade(BARK, .94f + .05f * (i % 3)));
-    for (int k = 0; k < 2; k++) {
-        float a = i * 1.3f + k * 2.6f;
-        limb((V){x, h * .7f + .4f * k, z}, (V){x + 1.9f * sinf(a), h + .5f * k, z + 1.9f * cosf(a)}, r * .4f, .07f, 4, BARK);
+    Color bark = shade(BARK, .94f + .07f * (i % 3));
+    float lean = .5f * (sprig(i) - .5f), tilt = .5f * (sprig(i + 9) - .5f);
+    V foot = {x, 0, z}, waist = {x + lean * .3f, h * .45f, z + tilt * .3f}, fork = {x + lean, h * .8f, z + tilt};
+    for (int k = 0; k < 4; k++) { // Roots, holding on with their fingers
+        float a = i + k * 1.571f, o = r * (2.1f + .5f * sprig(i + k));
+        limb((V){x + r * .5f * sinf(a), .6f, z + r * .5f * cosf(a)}, (V){x + o * sinf(a), -.06f, z + o * cosf(a)}, r * .42f, r * .12f, 4, shade(bark, k % 2 ? .82f : .94f));
     }
-    taper(x, h - .4f, z, 2.4f, 1.6f, 1.2f, 7, LEAFDARK);
-    taper(x, h + .8f, z, 1.8f, .2f, 1.7f, 7, LEAFGREEN);
+    limb(foot, waist, r * 1.16f, r * .84f, 7, shade(bark, .92f));
+    limb(waist, fork, r * .84f, r * .6f, 7, bark);
+    for (int k = 0; k < 2; k++) { // Ridges in the bark, and moss on one side of them
+        float a = i * 2.1f + k * 1.6f;
+        limb((V){x + r * 1.02f * sinf(a), .3f, z + r * 1.02f * cosf(a)}, (V){waist.x + r * .8f * sinf(a + .3f), h * .45f, waist.z + r * .8f * cosf(a + .3f)}, r * .16f, r * .1f, 3, k ? shade(bark, 1.3f) : 0x5f7a4c);
+    }
+    if (i % 4 == 1) { // A hollow. Somebody's.
+        float a = i * 1.1f;
+        limb((V){x + r * .7f * sinf(a), h * .34f, z + r * .7f * cosf(a)}, (V){x + r * 1.04f * sinf(a), h * .34f, z + r * 1.04f * cosf(a)}, r * .4f, r * .34f, 7, 0x1c1420);
+    }
+    for (int k = 0; k < 4; k++) {
+        float a = i * 1.3f + k * 1.6f, o = 1.3f + .5f * sprig(i * 5 + k), y = h - .3f + .7f * sprig(i * 3 + k);
+        V end = {fork.x + o * sinf(a), y, fork.z + o * cosf(a)};
+        limb((V){fork.x, h * (.62f + .05f * k), fork.z}, end, r * .34f, .07f, 4, shade(bark, 1.08f));
+        clump(end.x, y - .5f, end.z, 1.25f + .3f * sprig(i + k * 7), 1.6f, i * 9 + k, k % 2 ? LEAFGREEN : shade(LEAFDARK, 1.1f));
+    }
+    clump(fork.x, h + .1f, fork.z, 1.75f, 2.2f, i, blend(LEAFGREEN, LEAFLIT, .3f * (i % 3)));
 }
 void woodLamp(float x, float z, float h) {
     taper(x, 0, z, .24f, .15f, .2f, 8, 0x59606e);
@@ -122,7 +193,7 @@ void briarWood(void) {
         float x = 22.5f * r * sinf(a), z = 28.5f * r * cosf(a);
         if (fabsf(x) < 19.8f && fabsf(z) < 25.6f)
             x = x > 0 ? 21.4f : -21.4f;
-        woodTrunk(x, z, .5f + .1f * (i % 3), 5 + 1.4f * (i % 4) * .7f, i);
+        woodBeyond(x, z, .5f + .1f * (i % 3), 5 + 1.4f * (i % 4) * .7f, i);
     }
     for (int i = 0; i < briarTrunkCount; i++)
         woodTrunk(briarTrunks[i].x, briarTrunks[i].z, .46f, 5.6f + .5f * (i % 3), i + 3);

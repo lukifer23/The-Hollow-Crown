@@ -2678,7 +2678,7 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA. Idle launcher, b
 | Long Road, Hearthvale | 1,830 | 18.14 | 19.28 | 36.33 | 37.24 | 52.58 |
 | Briar route, Hearthvale | 428 | 18.14 | 19.01 | 36.24 | 36.35 | 53.86 |
 | Briar route, Blackroot | 654 | 18.15 | 36.32 | 37.19 | 37.55 | 46.52 |
-| Briar route, Briar Edge | 473 | 18.16 | 36.32 | 36.41 | 37.43 | 45.43 |
+| Briar route, Bellbough | 473 | 18.16 | 36.32 | 36.41 | 37.43 | 45.43 |
 | Briar route, Bellwater | 611 | 18.14 | 19.11 | 36.30 | 37.14 | 52.80 |
 | Village green, standing | 207 | 20.67 | 36.38 | 37.21 | 37.34 | 36.81 |
 
@@ -2720,7 +2720,7 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026
 | Long Road, Hearthvale | 1,830 | 18.14 | 29.76 | 36.32 | 39.59 | 52.49 |
 | Briar route, Hearthvale | 428 | 18.14 | 18.99 | 36.22 | 36.38 | 53.87 |
 | Briar route, Blackroot | 654 | 18.15 | 36.33 | 37.17 | 37.25 | 46.70 |
-| Briar route, Briar Edge | 473 | 18.16 | 36.34 | 37.21 | 41.88 | 45.43 |
+| Briar route, Bellbough | 473 | 18.16 | 36.34 | 37.21 | 41.88 | 45.43 |
 | Briar route, area 8 | 611 | 18.14 | 19.16 | 36.37 | 37.23 | 52.72 |
 
 The averages are within half a percent of 0.88. No play frame reached 50 ms. The longest save was 1.24 ms and peak RSS 48,516 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.88 game and a verified snapshot are kept under `.pre-089`. All 46 earlier recovery pairs were left alone.
@@ -2771,7 +2771,7 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026
 | Long Road, Hearthvale | 1,830 | 18.14 | 19.27 | 36.32 | 37.24 | 52.60 |
 | Briar route, Hearthvale | 428 | 18.14 | 18.98 | 36.25 | 36.30 | 53.75 |
 | Briar route, Blackroot | 654 | 18.15 | 36.32 | 37.18 | 37.36 | 46.70 |
-| Briar route, Briar Edge | 473 | 18.17 | 36.33 | 37.19 | 37.28 | 45.43 |
+| Briar route, Bellbough | 473 | 18.17 | 36.33 | 37.19 | 37.28 | 45.43 |
 | Briar route, area 8 | 611 | 18.14 | 19.15 | 36.34 | 37.15 | 52.80 |
 | The Thorn Court, his cord and one trip back to the lamp | 384 | 18.14 | 18.26 | 19.02 | 19.05 | 55.13 |
 
@@ -2817,3 +2817,53 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026
 | A walk round the long hall, 0.91 | 637 | 18.14 | 18.26 | 18.99 | 19.07 | 55.13 |
 
 The city keeps its speed with the new buildings. No play frame reached 50 ms. The longest save was 1.21 ms and peak RSS 49,120 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.90 game and a verified snapshot are kept under `.pre-091`. All 48 earlier recovery pairs were left alone. The palace rooms other than the long hall and the bosses were not timed on the console.
+
+## 0.92 · Somebody Lives Here
+
+The second release of the picture pass covers the later country. No rule, route, conversation, person, reward or save record changed, and nothing was removed.
+
+![Emberfall's square before and after, with timber houses and homes up the cavern wall](shots/bones/emberfallBeforeAfter.jpg)
+![Hushwater before and after, with quilted houses on high ledges and lanterns hanging from the dark](shots/bones/hushwaterBeforeAfter.jpg)
+![The chalk cliff on the Glass Coast before and after](shots/bones/coastBeforeAfter.jpg)
+![The sleeper's side before, in plain squares, and after, in overlapping scales](shots/bones/sleeperBeforeAfter.jpg)
+![A street in the Drowned March before and after](shots/bones/marchBeforeAfter.jpg)
+
+Each pair is the same frame of the same recording, with the earlier picture on the left.
+
+* **Emberfall and Hushwater.** Homes on ledges up the walls, with plank walks, stairs, blankets over the rails and lit windows. Rock lies in beds with drips from the roof.
+* **The Glass Coast.** Chalk in beds with flints and turf, rock pools, driftwood, weed and a hut with windows.
+* **The sleeper** has scales that lap over each other.
+* **The choir, the low crypt and the inn's cellar** are dressed stone. The crypt has vaults, and candles in the walls.
+* **Briar Edge, the Thornwild and the Thorn Court** have leafier hedges with roses, and trees with roots and branches.
+* **The inn** has timber and panels, rafters, herbs, a shelf of best plates and a rag rug. **The March** has tiled roofs, shutters, braces and shop signs.
+
+Owlhold was looked at next to the rest and left as it was.
+
+### Checks
+
+* All 134 routes and unit groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU. Migration, sound, assets, conversations, poses and storage failures passed too, along with all 87 packaged replays.
+* **The rules did not move.** All 85 recorded routes and the opening are byte-identical with 0.91.
+* All 96 picture checks passed and all 36 routes matched full geometry.
+* **The March went over its limit and was brought back under it.** The first drawing reached 45,203 triangles on one frame, where 45,000 is allowed. Its windows were solid blocks with backs nobody could see. They are flat now, and the limit was not changed.
+* Briar Edge first came to 26,170 triangles. Simpler trees behind the hedge took it to about 17,000 and inside the limit for one room.
+* **A label in older notes was wrong.** Three tables called the Bellbough stretch of the `briar` recording "Briar Edge". The numbers were right and the name has been corrected. Briar Edge itself is timed below for the first time.
+
+Nobody has yet looked at the new places on the small screen at arm's length.
+
+The package is 27,617,478 bytes, SHA-256 `5da33a0e58fc2c271f1813a908a85e989416746f4d39c2efa37017dbc7fef3ca`, with 91 manifest entries. The ARM executable is `4e3fa8939fc6d4a38c06d47baad643e1b50a365ef8c6710aff843dc8cb77605a`.
+### Physical 0.92
+
+Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle launcher. The runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recordings were not repeated after installation. Each place below the first row is the same 11-second walk with the camera turning.
+
+| Recording and place | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Long Road, Hearthvale | 1,830 | 18.14 | 20.01 | 36.32 | 48.28 | 52.58 |
+| Emberfall | 637 | 18.14 | 18.25 | 19.00 | 19.20 | 55.13 |
+| Hushwater | 637 | 18.14 | 18.27 | 19.01 | 22.76 | 55.11 |
+| The Glass Coast | 637 | 18.14 | 18.29 | 19.02 | 26.39 | 55.09 |
+| Briar Edge, 0.91 | 637 | 18.14 | 18.30 | 19.05 | 24.96 | 55.10 |
+| Briar Edge, 0.92 | 637 | 18.14 | 18.28 | 19.04 | 31.89 | 55.07 |
+| The Drowned March, 0.91 | 637 | 18.14 | 19.05 | 36.31 | 37.33 | 53.17 |
+| The Drowned March, 0.92 | 637 | 18.14 | 18.96 | 36.33 | 37.29 | 53.39 |
+
+No play frame reached 50 ms. The longest save was 1.99 ms and peak RSS 49,216 KiB across these runs and two longer recordings. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.91 game and a verified snapshot are kept under `.pre-092`. All 49 earlier recovery pairs were left alone. The choir, the crypt, the cellar, the inn and the Thornwild were not timed on the console.

@@ -1,12 +1,24 @@
-# The Hollow Crown · 0.91 · Best Clothes
+# The Hollow Crown · 0.92 · Somebody Lives Here
 
-**0.91 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**0.92 is complete and installed on the original Tekko.** It has been released for play. No transfer, background test or installation is pending. The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
-The original Tekko has [0.91](VALIDATION.md#physical-091) with the 0.90 rollback pair under `.pre-091`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
+The original Tekko has [0.92](VALIDATION.md#physical-092) with the 0.91 rollback pair under `.pre-092`. The [second and third](VALIDATION.md#076-on-the-second-and-third-units) have 0.76. The second came from 0.68 and the third from 0.73. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.92 carries the picture pass through the later country. Emberfall and Hushwater climb their walls, the Glass Coast has real chalk, and the choir, crypt and cellar are dressed stone. The three woods have leafier hedges and trees. The inn and the March have been furnished. No rule, route, person or record changed. See [validation](VALIDATION.md#092--somebody-lives-here).
+
+* **`cavern` and `flagstones` in `ember.c` serve five places.** Rock comes in level beds, hard and soft. Nothing stands more than 16 cm out below head height.
+* **`ashlar` in the building kit lays dressed stone** with a damp line and an optional candle in a slot here and there.
+* **`hedgerow`, `woodTrunk` and `woodBeyond` serve three woods.** Use `woodBeyond` for a tree that stands behind a hedge. The rooms are close to their limit, so measure before adding to them.
+* **Build `build/fullview` again before the visibility test.** An old copy draws old pictures and fails for no reason. `make check-visibility` does it for you.
+* The local archive is `build/archive/Long-Road-092.tar.gz`. The private pre-update saves are in `build/archive/saves`.
+
+**The owner's direction, 23 December 2026.** The look of the world comes first. Next is the older country, plainest first. That means the tree crowns in the valley and Saltwake's houses, then smaller creatures. Money and trade still get their own releases.
+
+## Previous build · 0.91
 
 0.91 is the first release of the picture pass. King's Rest has real buildings, its palace rooms have walls, windows and ceilings, and ten of the bosses have been drawn again. No rule, route, person or record changed. See [the building kit](ARCHITECTURE.md#stone-wood-and-glass) and [validation](VALIDATION.md#091--best-clothes).
 
@@ -16,9 +28,7 @@ The original Tekko has [0.91](VALIDATION.md#physical-091) with the 0.90 rollback
 * Collision is untouched. New stonework stays within the old walls up to head height.
 * The local archive is `build/archive/Long-Road-091.tar.gz`. The private pre-update saves are in `build/archive/saves`.
 
-**The owner's direction, 23 December 2026.** The look of the world comes first. Next are Emberfall, Hushwater, the Glass Coast, the March, Owlhold and the inn. Money and trade still get their own releases.
-
-## Previous build · 0.90
+## Earlier build · 0.90
 
 0.90 makes the twelve big opponents last long enough to be seen, and gives the Briar King a shape of his own. Story difficulty is unchanged. Nothing was removed or renumbered and the save format is the same. See [the rules](ARCHITECTURE.md#big-opponents) and [validation](VALIDATION.md#090--a-proper-fight).
 
@@ -317,7 +327,7 @@ The owner has asked for the whole existing game to be made as good as it can be 
 
 1. **Fix what the audit has found**, most serious first. Add a check for each defect that would have caught it.
 2. **Play every act as somebody new**, without the recorded routes. Then again peacefully, for the fighting, off the road, as a collector, as a trader, after a long break and as somebody who never does the expected thing.
-3. **Put meat on the bones.** King's Rest and most of the bosses are done in 0.91. The later towns and their interiors are next, with the smaller creatures. Then older country, plainest first.
+3. **Put meat on the bones.** King's Rest and most of the bosses are done in 0.91, and the later towns, woods and interiors in 0.92. Older country is next, plainest first, with the smaller creatures.
 4. **Balance gear, difficulty and money** from measurements.
 5. **Read every page at handheld size**, then check the whole game again and write the playtest guide.
 

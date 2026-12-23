@@ -53,6 +53,7 @@ static inline float windUp(const Enemy *e) {
 }
 void hedgerow(const CryptWall *w, int seed, int seen, float gap);
 void woodTrunk(float x, float z, float r, float h, int i);
+void woodBeyond(float x, float z, float r, float h, int i);
 void woodLamp(float x, float z, float h);
 // The same three nuisances, and their much larger relations.
 void hedgeback(const Enemy *e, V pos, float t, bool rattle);

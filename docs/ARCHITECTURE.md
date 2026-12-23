@@ -215,6 +215,7 @@ One room may use 704 KiB. The four together may use 2 MiB, which is the same tot
 * Outside: slabs, corner stones, arches, windows, shutters, doors, flower boxes, climbing plants, lanterns, hanging signs, banners, balconies and gables.
 * Inside: `inside` gives the four walls of a room. `linedWall` adds panels and pillars, `barrelVault` a ceiling, and there are paintings and chandeliers.
 * Keep new relief within 16 cm of the old wall below head height. Collision comes from the plan, not the picture.
+* `ashlar` covers a wall in dressed blocks. `Bond` gives it stone, damp and dry colors, how high the damp goes and a candle color, or zero for no candles.
 * Glass that should glow at night goes between `nv` and `aglow`.
 
 [capital.c](../src/render/capital.c) draws the city. [city.c](../src/render/city.c) and [table.c](../src/render/table.c) draw the palace rooms.
