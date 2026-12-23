@@ -25,7 +25,7 @@ void combatChecks(void) {
         assert((unsigned)d->kind < SPECIES && d->name && d->hp > 0);
         assert(!solid(d->area, d->x, d->z, species[d->kind].radius));
         if (i >= ASH_WOLVES)
-            assert(d->area == FIELD && d->kind == HOUND && !d->flag && !d->bit && !d->xp &&
+            assert(d->area == (i < ASH_WOLVES + 3 * WOLVES ? FIELD : BELLBOUGH) && d->kind == HOUND && !d->flag && !d->bit && !d->xp &&
                    !d->coins);
         else if (i == VESPER)
             assert(d->area == MERIDIAN && d->kind == STAR_HERON && !d->flag && !d->bit && !d->xp &&

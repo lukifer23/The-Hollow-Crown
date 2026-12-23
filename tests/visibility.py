@@ -48,3 +48,6 @@ compare("tideletter", "keel menders eastRim rainBook floodSteps elevenSteps mend
 compare("owlhold", "oneLamp dumpling owlFace longHall darkWindow fourPotatoes bothEyes".split())
 compare("march", ("eastDoors marchFirst boatsLow boatStair nineteenCups quietYokes elevenRed upTheStreet "
                   "greatBell oakRunners lampOne cupGlow").split())
+compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt otterLens quayFloat fishLens "
+                       "stepFloat").split())
+compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())

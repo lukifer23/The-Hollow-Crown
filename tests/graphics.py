@@ -565,7 +565,7 @@ for key,coat,tines in (("antlerLight",3500,2500),("underBough",525,450)):
     assert pixels_in(stag[key],view,lambda r,g,b:r>189 and r>g*1.13 and g>b*1.7)>tines,key
 assert pixels_in(stag["leafBack"],(32,93,262,306),lambda r,g,b:g>r*1.4 and g>b*1.07 and g>70)>3800
 assert stag["whitePage"].crop(wings).tobytes()==stag["antlerNote"].crop(wings).tobytes()
-assert pixels_in(stag["leafBack"],(294,258,572,287),amber)>480
+assert pixels_in(stag["leafBack"],(294,231,572,260),amber)>480
 print("PASS white coat and copper tines on both approaches, stag plate, Mosscloak lining")
 
 # A change of view should not require a second upload of the same plate.
@@ -671,14 +671,14 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1512*576*3
-sheet = Image.frombytes("RGB",(1512,576),printed)
+assert len(printed)==1176*768*3
+sheet = Image.frombytes("RGB",(1176,768),printed)
 def print_at(i):
-    x, y = i%9*168, i//9*192
+    x, y = i%7*168, i//7*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(24+col)
+    original = print_at(25+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -702,9 +702,9 @@ for name in ("goldMantle","wingStitch"):
     # The cloth uses dark peacock enamel. Check the body separately from the fine brass trim.
     assert pixels_in(vesper[name],(40,125,244,369),lambda r,g,b:b>88 and g>88 and r<52 and abs(g-b)<44)>2400, name
     assert pixels_in(vesper[name],(73,158,214,308),amber)>680, name
-    # The seventh outfit scrolls up one row when the eighth comes into view.
-    assert pixels_in(vesper[name],(294,231,572,260),amber)>480,name
-    assert pixels_in(vesper[name],(294,258,572,287),amber)<180,name
+    # The seventh outfit scrolls up two rows with nine in the list.
+    assert pixels_in(vesper[name],(294,204,572,233),amber)>480,name
+    assert pixels_in(vesper[name],(294,231,572,260),amber)<180,name
     assert pixels_in(vesper[name],(283,329,618,396),cream)>980
 print("PASS Vesper at all three clasps, ray, bells, and both faces of the seventh outfit")
 sky = capture(("skyPrint","satchelPrint","pocketChart","chartLines","firstSky","mouthOfFire",
@@ -1392,3 +1392,50 @@ assert all(tally(ledger, (230, 60+28*i, 330, 84+28*i), mint) > 45 for i in range
 assert tally(question, (55, 265, 230, 290), gold) > 350 > 60 > tally(question, (55, 308, 230, 330), gold)
 assert tally(tapped, (55, 308, 230, 330), gold) > 350
 print("PASS title page, a traveler with their hours, twelve ledger lines and a safe first answer")
+
+# The lamp road. Prints have to read as ground and as drawings at 320, and an
+# animal has to be in the glass when the glass says it is there.
+road = capture(("lampNotice","owlLens","whoStood","whichWay","mothLens","stillWet","birdOnTop",
+                "birdLens","wayHome","lowLamp","otterLens","firstHushfin","fishLens","firstEel",
+                "pollardsPot","sashFront","sashBack","ottersCut"), width=320,
+               route="build/footprints.txt", index="build/footprints-points.txt", verify=True,
+               metrics=march_budget)
+gold = lambda r,g,b: r>220 and 170<g<235 and b<140
+paper = lambda r,g,b: r>228 and g>205 and 150<b<200
+earth = lambda r,g,b: r<115 and g<85 and b<75 and r>g
+wet = lambda r,g,b: b>95 and b>r+35 and g<120
+for page in ("whoStood","stillWet","birdOnTop"):
+    assert pixels_in(road[page],(46,280,588,360),paper)>16000, page
+assert pixels_in(road["whoStood"],(50,60,265,275),lambda r,g,b:70<r<125 and 45<g<85 and b<65)>2600
+assert pixels_in(road["stillWet"],(50,60,265,275),wet)>5000
+assert pixels_in(road["birdOnTop"],(50,60,265,275),lambda r,g,b:b>r+20 and r<60 and b<110)>500
+assert pixels_in(road["wayHome"],(200,60,265,275),gold)>200
+assert pixels_in(road["owlLens"],(260,130,380,300),lambda r,g,b:r>235 and g>225 and b<190)>700
+assert pixels_in(road["mothLens"],(240,190,410,330),lambda r,g,b:r>235 and g>205 and b>130)>1700
+assert pixels_in(road["birdLens"],(260,100,370,350),lambda r,g,b:r>200 and 110<g<170 and 90<b<150)>300
+assert pixels_in(road["otterLens"],(180,120,440,360),lambda r,g,b:55<r<135 and 30<g<90 and b<75)>4500
+assert pixels_in(road["fishLens"],(200,180,440,360),lambda r,g,b:r>150 and g>170 and b>180)>700
+assert pixels_in(road["firstHushfin"],(200,140,440,260),lambda r,g,b:r>175 and g>190 and b>195)>1000
+assert pixels_in(road["firstEel"],(180,120,460,240),lambda r,g,b:r<130 and g<120 and b<70)>1900
+assert pixels_in(road["sashFront"],(60,150,235,400),lambda r,g,b:r>230 and 120<g<200 and b<100)>350
+assert pixels_in(road["sashBack"],(60,150,235,400),lambda r,g,b:r>240 and g>190 and b<150)>700
+delta = ImageChops.difference(print_at(24),road["ottersCut"].crop((47,95,215,287)))
+assert max(ImageStat.Stat(delta).mean) < 2.1
+print("PASS five readable prints, five animals in the glass, two catches, the sash and the otter print")
+
+def warden_budget(frames):
+    rows = list(frames)
+    assert sum(int(r['area'])==31 for r in rows) > 3000
+    assert all(int(r['tris']) < 64000 for r in rows)
+warden = capture(("wardenWork","kevinWalks","kevinThanks","owlPays","eastWolf"), width=320,
+                 route="build/wardens.txt", index="build/wardens-points.txt", verify=True,
+                 metrics=warden_budget)
+for page in ("wardenWork","owlPays","kevinThanks"):
+    for row in range(5):
+        y = 76+31*row
+        assert pixels_in(warden[page],(536,y,592,y+29),amber)>90, (page,row)
+for row in (1,2,3):
+    assert pixels_in(warden["owlPays"],(51,78+31*row,76,103+31*row),teal)>45, row
+assert pixels_in(warden["kevinWalks"],(335,160,395,250),lambda r,g,b:r>120 and r>b+25)>700
+assert pixels_in(warden["eastWolf"],(160,120,460,320),grey)>4000
+print("PASS the wardens' board, Kevin on the road and two ash wolves in the ferns")

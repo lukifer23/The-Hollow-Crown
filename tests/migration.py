@@ -535,13 +535,20 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
-                      current[:92]+pack('<II',0xd0001,16), # next job after the last den
+                      current[:92]+pack('<II',0xd0001,26), # next job after the last den
+                      current[:92]+pack('<II',0x6001b,255), # next piece after the otters
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
                       current[:92]+pack('<II',0xb0102,1), # next cache group
                       current[:92]+pack('<II',0xb0001,128),
-                      current[:92]+pack('<II',0x6001a,255),
+                      current[:92]+pack('<II',0x110001,1<<10), # a later page of the lamp road
+                      current[:92]+pack('<II',0x110002,1),
+                      current[:92]+pack('<II',0x110011,1<<28),
+                      current[:92]+pack('<II',0x110013,1<<28),
+                      current[:92]+pack('<II',0x110014,1),
+                      current[:92]+pack('<II',0xa0401,0x8001),
+                      current[:92]+pack('<II',0xa0406,1), # a sixth creature of the road
                       current[:92]+pack('<II',0x1001d,1), # next speaker after Pollard
                       current[:92]+pack('<II',0x10016,1<<31),
                       current[:92]+pack('<II',0xa0001,4095), # future den
@@ -1054,7 +1061,7 @@ with TemporaryDirectory() as directory:
         assert not {k for k in old if k not in fields}
         # Topics, quilt, jobs, homes, lines and prints from every earlier chapter.
         moved={k for k in old if 0xffff < k and old[k]!=fields[k]}
-        assert moved <= {0x90001,0xc0001,0xd0005}, [hex(k) for k in moved]
+        assert moved <= {0x90001,0xc0001,0xd0005,0xa0101}, [hex(k) for k in moved]
         # One more place found, and the followed job slip is only put away.
         assert fields[0xc0001]==old[0xc0001]|1024
         assert fields[0xd0005]|1<<18==old[0xd0005]|1<<18
@@ -1077,7 +1084,28 @@ with TemporaryDirectory() as directory:
         assert fields[0x100001]==1|2 and 0x100003 in fields
         assert not {k for k in old if k not in fields}
         moved={k for k in old if 0xffff < k < 0xe0000 and old[k]!=fields[k]}
-        assert moved <= {0x90001,0xc0001}, [hex(k) for k in moved]
+        assert moved <= {0x90001,0xc0001,0xa0101}, [hex(k) for k in moved]
         # The travel ledger only ever grows.
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
     print(f"PASS 0.75 to the first stair in the March, {len(seed)} to {len(data)} bytes")
+
+# A finished 0.76 journey reads Dot's lamp log and the first print. Every page,
+# job, coin, story and catch it brought is still there, record for record.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-076.hex").read_text())
+    assert len(seed)==1320 and signed(seed[:-4])==seed
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"road_opens")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0x110001]==1|2 and not {k for k in old if k not in fields}
+        assert not {k for k in fields if 0x110001 < k}
+        moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
+        assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
+        assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
+    print(f"PASS 0.76 to the first webbed print, {len(seed)} to {len(data)} bytes")

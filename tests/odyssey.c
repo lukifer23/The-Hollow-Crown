@@ -608,7 +608,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_WATERBELL &&
-           samePages(g.index.missing, onePage(Q_WATERBELL)));
+           samePages(g.index.missing, joinPages(onePage(Q_WATERBELL), onePage(Q_TRACKS))));
     mark("allThirtySeven");
     press(B);
     press(X);
@@ -632,15 +632,18 @@ void odysseyWalk(void) {
     int xp = g.p.xp;
     marchWalk(true);
     reached(Q_WATERBELL);
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_TRACKS)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TRACKS &&
+           samePages(g.index.missing, onePage(Q_TRACKS)));
     mark("allThirtyEight");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // One last thing between the pages, and it's drawn in crayon.
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    press(B);
+    assert(g.page == PLAY);
     // Take the news to three people who knew Osier or the bell.
     static const struct {
         int who;
@@ -664,6 +667,32 @@ void odysseyWalk(void) {
     int round = g.p.march & WALKED_ROUND ? 24 : 0;
     assert(g.p.xp == xp + 72 + round && g.p.gold == 44 && g.p.outfit == MOSSCLOAK &&
            g.p.area == HOME && (g.p.march & CARRIED_WORD) && valid(&g.p));
+    go(0, -3);
+    use(LEAVE);
+    xp = g.p.xp;
+    roadsideWalk(true);
+    reached(Q_TRACKS);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
+    mark("allThirtyNine");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    go(3, -6);
+    go(0, -11.8f);
+    use(HOLD_OUT);
+    visitReader(KEEPER, NULL);
+    greetReader(KEEPER, NULL);
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    findCottage("homeFromTheRoad");
+    resumeTrip();
+    assert(g.p.xp == xp + 90 && g.p.gold == 44 && g.p.outfit == WARDEN_SASH && g.p.area == HOME &&
+           (g.p.tracks & JUNIOR) && !(g.p.tracks & HUNG_LOW) && valid(&g.p));
 }
 
 static int primedPipe(int side) {

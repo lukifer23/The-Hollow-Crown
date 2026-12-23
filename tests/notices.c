@@ -20,7 +20,7 @@ void noticesWalk(void) {
     assert(nearest(&g) == NOTICEBOARD);
     mark("pinnedNotes");
     use(NOTICEBOARD);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == QUEST_COUNT - Q_VANISHED - 4);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == QUEST_COUNT - Q_VANISHED - 5);
     mark("firstNotes");
     press(DOWN);
     press(DOWN);
@@ -113,7 +113,7 @@ void noticesWalk(void) {
     press(SELECT);
     mark("confirmedHall");
     press(SPRINT);
-    assert(g.index.count == QUEST_COUNT - Q_VANISHED - 4 - 2);
+    assert(g.index.count == QUEST_COUNT - Q_VANISHED - 5 - 2);
     mark("afterCopy");
     press(SELECT);
     assert(g.page == PLAY && valid(&g.p) && !g.p.xp && !g.p.flags);
@@ -126,15 +126,16 @@ void referralChecks(void) {
     resume(&v, (Save){.hp = 100, .z = -27, .tea = 2});
     const Save start = v.p;
     for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
-        if (id == Q_BASKET || id == Q_PRINTER || id == Q_LIGHT || id == Q_WATERBELL)
+        if (id == Q_BASKET || id == Q_PRINTER || id == Q_LIGHT || id == Q_WATERBELL ||
+            id == Q_TRACKS)
             continue;
         resume(&v, start);
         v.pin = -1;
         openContents(&v);
         browseContents(&v, (Cmd){.hit = SPRINT});
-        assert(v.index.leads && v.index.count == QUEST_COUNT - Q_VANISHED - 4);
+        assert(v.index.leads && v.index.count == QUEST_COUNT - Q_VANISHED - 5);
         for (int i = Q_VANISHED; i < id; ++i)
-            if (i != Q_BASKET && i != Q_PRINTER && i != Q_LIGHT && i != Q_WATERBELL)
+            if (i != Q_BASKET && i != Q_PRINTER && i != Q_LIGHT && i != Q_WATERBELL && i != Q_TRACKS)
                 browseContents(&v, (Cmd){.hit = DOWN});
         assert(v.index.ids[v.index.cursor] == id && leadText(id) && leadAction(&v.p, id));
         assert(v.pin == -1 && !anyPages(v.p.leads) && v.p.tracked == start.tracked &&
@@ -177,7 +178,7 @@ void referralChecks(void) {
     bad.leads = onePage(Q_WATERBELL);
     assert(!valid(&bad) && leadFirst(&start, Q_WATERBELL) == Q_KNOCK);
     bad.leads = availableLeads(&bad);
-    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 8);
+    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 9);
     puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
          "boundaries");
 }

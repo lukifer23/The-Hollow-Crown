@@ -223,11 +223,13 @@ void outfitChecks(void) {
         tap(&t, Y);
         assert(t.closeUp && fabsf(fabsf(t.spin) - PI) < .01f && !t.p.outfit);
         tap(&t, A);
-        assert(t.page == PLAY && t.p.tracked == (o->id == SUN_HERON ? Q_SHADOW : o->quest) &&
+        assert(t.page == PLAY && t.p.tracked == (o->id == SUN_HERON     ? Q_SHADOW
+                                                         : o->id == WARDEN_SASH ? Q_KNOCK
+                                                                                : o->quest) &&
                !t.p.outfit && valid(&t.p) && journalRow(&t.p, t.p.tracked) >= 0);
         ++count;
     }
-    assert(count == noutfits - 1 && count == 7);
+    assert(count == noutfits - 1 && count == 8);
     // Check actual damage and parry opportunity before and after.
     resume(&t, base);
     t.invul = 0;

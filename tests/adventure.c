@@ -335,8 +335,12 @@ static void more(void) {
         assert(!transferStock(&g.p, id, true, false));
     }
     assert(!transferStock(&g.p, 53, false, true));
+    // Nobody has fished in the March yet. Its larder has its own test.
+    g.p.hushfins = g.p.eels = g.p.soup = 0;
+    assert(!valid(&g.p));
+    g.p.storedHush = g.p.storedEels = g.p.storedSoup = 0;
     assert(writeSave(g.slot, &g.p) && load(g.slot, &restored) == SLOT_READY);
-    for (int i = 0; i < ngoods; i++)
+    for (int i = 0; i < VALLEY_GOODS; i++)
         assert(stock(&restored, goods[i].id) == 99 && inPantry(&restored, goods[i].id) == 3);
 }
 void journalChecks(void);
@@ -469,6 +473,7 @@ static void unit(void) {
     knockChecks();
     owlholdChecks();
     marchChecks();
+    roadsideChecks();
     jobChecks();
     hushChecks();
     friendsChecks();
@@ -515,10 +520,19 @@ int main(int argc, char **argv) {
         bountiesWalk();
     else if (!strcmp(argv[2], "wolfpack"))
         wolfWalk();
+    else if (!strcmp(argv[2], "wardens"))
+        wardensWalk();
     else if (!strcmp(argv[2], "hold_opens"))
         holdOpens();
     else if (!strcmp(argv[2], "march_opens"))
         marchOpens();
+    else if (!strcmp(argv[2], "road_opens"))
+        roadOpens();
+    else if (!strcmp(argv[2], "footprints")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        roadsideWalk(false);
+    }
     else if (!strcmp(argv[2], "signs_name"))
         signsName();
     else if (!strcmp(argv[2], "board_opens"))

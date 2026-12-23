@@ -625,6 +625,52 @@ int main(int argc, char **argv) {
     resume(&work, disk);
     assert(!finishJob(&work, GATHER) && work.p.gold == 13);
     puts("PASS work accepted, carried and paid once under six interrupted writes each");
+    // The lamp road. Every page of it, an animal, two catches and a warm pot.
+    static const unsigned line[] = {READ_GAP, READ_POST, READ_BEND, READ_HALL, READ_ROW, READ_STAIR,
+                                    FOUND_HOLT, BEEN_KIND | HUNG_LOW, JUNIOR};
+    Save lampRoad = {.hp = 100, .knock = ENTERED_BOUGH, .hold = HOLD_BITS, .march = MARCH_BITS,
+                     .marchSites = MARCH_SIGHTS, .area = OWLHOLD, .x = 3, .z = -6, .weapon = SWORD,
+                     .flags = ARMED};
+    assert(valid(&lampRoad));
+    resume(&work, lampRoad);
+    assert(writeSave(2, &work.p));
+    for (int stage = 0; stage < COUNT(line) + 3; stage++) {
+        assert(load(2, &disk) > 0);
+        Save before = disk;
+        if (stage < COUNT(line))
+            work.p.tracks |= line[stage];
+        else if (stage == COUNT(line)) {
+            work.p.roadLife[LANTERN_OWL] = roadDistricts[LANTERN_OWL];
+            work.p.marchCatch[0] = work.p.marchCatch[1] = 1;
+            work.p.marchBest[0] = 29;
+            work.p.marchBest[1] = 48;
+            work.p.hushfins = work.p.eels = 1;
+        } else if (stage == COUNT(line) + 1) {
+            work.p.hushfins = work.p.eels = 0;
+            work.p.soup = 1;
+        } else
+            work.p.outfit = WARDEN_SASH;
+        assert(valid(&work.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            work.save = 1;
+            finishSave(&work);
+            assert(work.page == PAUSE && work.card == expected[i] && !work.saved);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.tracks == before.tracks && disk.outfit == before.outfit &&
+                   disk.soup == before.soup && disk.hushfins == before.hushfins &&
+                   !memcmp(disk.roadLife, before.roadLife, sizeof disk.roadLife) &&
+                   !memcmp(disk.marchCatch, before.marchCatch, sizeof disk.marchCatch) &&
+                   !memcmp(disk.marchBest, before.marchBest, sizeof disk.marchBest));
+        }
+        work.save = 3;
+        finishSave(&work);
+        assert(!work.card && load(2, &disk) > 0 && disk.tracks == work.p.tracks &&
+               disk.outfit == work.p.outfit && disk.soup == work.p.soup && disk.eels == work.p.eels &&
+               !memcmp(disk.roadLife, work.p.roadLife, sizeof disk.roadLife) &&
+               !memcmp(disk.marchBest, work.p.marchBest, sizeof disk.marchBest));
+    }
+    puts("PASS five prints, the holt, a page, two catches, soup and a sash under six interrupted writes each");
     failure = DIRECTORY_SYNC;
     g.save = 2;
     finishSave(&g);

@@ -49,6 +49,10 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.watch |= MOULD_FREE | WATCH_GLASS;
     g.p.skyworks |= SAW_RISE | CATS_EYE;
     g.p.amber |= FAIR_SPAN;
+    g.p.hold |= OWL_BADGE;
+    g.p.tracks = TRACK_BITS;
+    if (area == MARCH)
+        g.p.march |= ENTERED_MARCH | ROW_SET;
     bool reached[SITES] = {0};
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {

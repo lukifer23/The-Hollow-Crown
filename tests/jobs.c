@@ -50,7 +50,8 @@ static void ready(Game *v, int slot) {
 static void tables(void) {
     for (int id = 1; id < JOB_END; id++) {
         const Job *j = jobAt(id);
-        assert(j && j->kind == (id - 1) / JOB_POOL && j->title && j->client && j->ask &&
+        int kind = id < LONG_NIGHT_TEA ? (id - 1) / JOB_POOL : (id - LONG_NIGHT_TEA) / ROAD_POOL;
+        assert(j && j->kind == kind && j->title && j->client && j->ask &&
                j->thanks && j->pay >= 6 && j->pay <= 14);
         assert(j->step[0].goal && j->step[0].site == JOB_TARGET);
         if (j->kind == GATHER) {
@@ -67,10 +68,12 @@ static void tables(void) {
             assert(j->count >= 2 && j->count <= JOB_STOPS);
             for (int k = 0; k < j->count; k++) {
                 Point at = j->stop[k];
-                assert(j->step[k].goal && j->done[k] && !solid(FIELD, at.x, at.z, .5f));
+                int area = j->where[k];
+                assert(j->step[k].goal && j->done[k] && !solid(area, at.x, at.z, .5f));
+                assert(roadJob(id) ? area != FIELD : area == FIELD);
                 // A stop never sits on a story's evidence.
                 for (int s = 0; s < SITES; s++)
-                    if (sites[s].area == FIELD && memoryIndex(s) < 0 && s != CART_LOW)
+                    if (area == FIELD && sites[s].area == FIELD && memoryIndex(s) < 0 && s != CART_LOW)
                         assert(dist(sites[s].x - at.x, sites[s].z - at.z) > TALK_RANGE);
             }
         }
@@ -79,7 +82,7 @@ static void tables(void) {
             Point last = lanePoint(id, 0);
             for (float t = 0; t <= LANE_END; t += .5f) {
                 Point at = lanePoint(id, t);
-                assert(!solid(FIELD, at.x, at.z, .45f) && dist(at.x - last.x, at.z - last.z) < .1f);
+                assert(!solid(laneArea(id), at.x, at.z, .45f) && dist(at.x - last.x, at.z - last.z) < .1f);
                 last = at;
             }
         }
@@ -106,7 +109,7 @@ static void rotation(void) {
                 seen |= 1u << id;
             }
         }
-        assert(seen == (1u << JOB_END) - 2);
+        assert(seen == (1u << LONG_NIGHT_TEA) - 2); // The village keeps its own fifteen.
         p.sunrises = 99999;
         for (int s = 0; s < JOB_SLOTS; s++)
             assert(jobAt(offeredJob(&p, s))->kind == s);
@@ -439,8 +442,12 @@ static void showWay(int slot, const char *view) {
     if (view)
         mark(view);
     press(A);
-    assert(g.page == MAP && g.desk.mode == JOURNEY_MAP && workSlot(&g) == slot);
-    press(SELECT);
+    assert(workSlot(&g) == slot);
+    // Only Hearthvale has the paper map. Elsewhere the needle turns at once.
+    if (g.p.area == FIELD) {
+        assert(g.page == MAP && g.desk.mode == JOURNEY_MAP);
+        press(SELECT);
+    }
     assert(g.page == PLAY && goal(&g)->site == JOB_TARGET);
 }
 // Follow the live needle until a stop is reached or the goods are complete.
@@ -779,4 +786,145 @@ void holdOpens(void) {
            samePages(finishedStories(&g.p), finishedStories(&old)) &&
            !memcmp(g.p.jobs, old.jobs, sizeof old.jobs));
     puts("PASS a finished 0.74 traveler lights the near road and keeps every earlier record");
+}
+
+static void backToOwl(void) {
+    if (g.page == TALK)
+        press(B);
+    for (int hop = 0; hop < 3 && g.p.area != OWLHOLD; hop++) {
+        int site = goal(&g)->site;
+        assert(gateAt(site) || site == HOLD_DOOR || site == MARCH_OUT);
+        seek(site, NULL);
+        use(site);
+    }
+    // Around the long table, as anybody would.
+    go(3, -6);
+    go(3.2f, 1.6f);
+    go(-6.6f, 2);
+    go(sites[WARDEN_BOARD].x, sites[WARDEN_BOARD].z);
+    look(-9.75f, 3.55f, .1f);
+    use(WARDEN_BOARD);
+    assert(g.page == CONTENTS && g.index.leads);
+    if (!g.index.work)
+        press(Y);
+    assert(g.index.work && eastward(&g.p));
+}
+static void outOfOwl(void) {
+    press(B);
+    assert(g.page == PLAY && g.p.area == OWLHOLD);
+}
+static void leaveOwl(void) {
+    go(-6.6f, 2);
+    go(3.2f, 1.6f);
+    go(3, -6);
+    go(0, -11.8f);
+    use(HOLD_OUT);
+    assert(g.p.area == BELLBOUGH);
+}
+
+// The board at Owlhold. Socks, lamps and Kevin with no blade at all, then
+// back from the village with one for two wolves who only need a fright.
+void wardensWalk(void) {
+    owlholdWalk(false);
+    int xp = g.p.xp;
+    StoryPages stories = finishedStories(&g.p);
+    visitReader(DOT, NULL);
+    backToOwl();
+    mark("wardenWork");
+    slip(HUNT);
+    press(A);
+    assert(!heldJob(&g.p, HUNT) && g.notice);
+    slip(LOOKOUT);
+    press(A);
+    slip(ESCORT);
+    press(A);
+    slip(DELIVER);
+    press(A);
+    assert(heldJob(&g.p, DELIVER) == JOSS_SOCKS && heldJob(&g.p, LOOKOUT) == COUNT_LAMPS &&
+           heldJob(&g.p, ESCORT) == KEVIN_HOME && workSlot(&g) == DELIVER);
+    outOfOwl();
+    go(-6.6f, 2);
+    go(3.2f, 1.6f);
+    approach(JOB_TARGET, 3, "socks");
+    walkStop(DELIVER);
+    sameJobs();
+    go(3, -6);
+    go(0, -11.8f);
+    use(HOLD_OUT);
+    showWay(LOOKOUT, "threeSlips");
+    for (int stop = 0; stop < 3; stop++) {
+        approach(JOB_TARGET, 1.6f, NULL);
+        pauseSteps(24);
+        if (!stop)
+            mark("lampThere");
+        walkStop(LOOKOUT);
+    }
+    sameJobs();
+    showWay(DELIVER, NULL);
+    approach(JOB_TARGET, 5, "dryDock");
+    walkStop(DELIVER);
+    showWay(ESCORT, NULL);
+    approach(JOB_TARGET, 5, "foundKevin");
+    bool halfway = false;
+    for (int i = 0; i < 9000 && !jobReady(&g.p, ESCORT); i++) {
+        Point t;
+        float d;
+        assert(goal(&g)->site == JOB_TARGET && guideTurn(&g, &t, &d) && g.guide.found);
+        float x = t.x - g.p.x, z = t.z - g.p.z;
+        if (jobProgress(&g.p, ESCORT) > 480 && !halfway) {
+            halfway = true;
+            mark("kevinWalks");
+            sameJobs();
+            continue;
+        }
+        float a = atan2f(x, z), turn = clamp(remainderf(a - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
+        float dir = a - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
+        float pace = d > .4f ? 1 : 0;
+        cmd((Cmd){.turn = turn, .x = pace * sinf(dir), .z = pace * cosf(dir)});
+    }
+    assert(halfway && jobReady(&g.p, ESCORT));
+    mark("kevinHome");
+    backToOwl();
+    mark("owlPays");
+    int coins = g.p.gold;
+    paid(ESCORT, 11, "kevinThanks");
+    paid(LOOKOUT, 9, NULL);
+    paid(DELIVER, 12, "dotThanks");
+    assert(g.p.gold == coins + 32);
+    outOfOwl();
+    resumeTrip();
+
+    // Talla keeps the blades, so go home for one.
+    visitReader(SMITH, NULL);
+    use(SMITH);
+    if (g.page != PLAY)
+        press(B);
+    assert(g.p.weapon == SWORD && !eastward(&g.p));
+    int flags = g.p.flags, armed = g.p.xp;
+    visitReader(DOT, NULL);
+    backToOwl();
+    slip(HUNT);
+    mark("twoGrowls");
+    press(A);
+    int id = heldJob(&g.p, HUNT);
+    assert(id == PATH_WOLVES || id == FERN_WOLVES);
+    outOfOwl();
+    leaveOwl();
+    sameJobs();
+    approach(JOB_TARGET, 13, "eastWolves");
+    int first = ASH_WOLVES + (JOB_POOL + id - PATH_WOLVES) * WOLVES;
+    if (!hostile(&g, first))
+        first++;
+    scareWolf(first, "eastWolf");
+    scareWolf(first ^ 1, NULL);
+    pauseSteps(70);
+    assert(jobReady(&g.p, HUNT));
+    sameJobs();
+    backToOwl();
+    paid(HUNT, jobAt(id)->pay, "wolvesGone");
+    outOfOwl();
+    resumeTrip();
+    assert(g.p.xp == armed && armed >= xp && g.p.flags == flags && !g.p.cleared && !g.p.watched &&
+           samePages(finishedStories(&g.p), stories) && valid(&g.p));
+    puts("PASS four jobs from the wardens' board, Kevin home, two wolves scared and no story touched");
 }

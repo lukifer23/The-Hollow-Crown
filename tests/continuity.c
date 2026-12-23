@@ -247,6 +247,8 @@ static void foxSideTrip(void) {
                 t.p.knock = ENTERED_BOUGH, t.p.hold = ENTERED_HOLD;
             if (id == Q_WATERBELL)
                 t.p.knock = ENTERED_BOUGH, t.p.hold = HOLD_BITS, t.p.march = ENTERED_MARCH;
+            if (id == Q_TRACKS)
+                t.p.knock = ENTERED_BOUGH, t.p.hold = HOLD_BITS, t.p.tracks = READ_GAP;
             if (id == Q_LISTENER || id == Q_KNOCK)
                 addPage(&t.p.leads, id);
             if (id == Q_AMBER)
