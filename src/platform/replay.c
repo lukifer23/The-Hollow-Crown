@@ -168,6 +168,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.deep == DEEP_BITS && completed(&s, Q_DEEP) && canWear(&s, NIGHTCOAT) && s.outfit == NIGHTCOAT &&
                stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_BIG_DIM) == FIELD_NOTE &&
                research(&s, LEAF_NEWT) == FIELD_NOTE && s.ember == p->ember && valid(p);
+    if (!strcmp(name, "opendoors")) // Six houses before breakfast. And breakfast.
+        return s.area == FIELD && s.gold == 21 && !s.flags && s.homes == p->homes && shopShare(&s) == 1 && houseCat(&s) == 0 &&
+               (s.homes & CATS_HOME) && (s.homes & CLOCKS_DONE) && (s.homes & SHADES_DONE) && (s.homes & TOAST_DONE) && valid(p);
     if (!strcmp(name, "anotherdawn")) // The end of one journey, and then the first morning of the next
         return s.area == WINDMERE && !s.gold && !s.table && !s.city && s.again == p->again && s.trunk == p->trunk && canWear(&s, DAWN_COAT) &&
                s.again == (SECOND_DAWN | LAST_SHARED | LITTLE_CHAIR << KEEPSAKE_SHIFT | 1 << JOURNEY_SHIFT | FOUND_LIGHT | FOUND_LIGHT << 1) && valid(p);

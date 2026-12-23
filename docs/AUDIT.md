@@ -33,6 +33,8 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P1 | 23 groups of older checks were missing from the release scripts from 0.80 to 0.93 | One table and one count. All of them pass on 0.93 as well, after one out-of-date number was corrected. 0.94 | The program says how many there are |
 | P1 | The maps of 26 later rooms and towns showed small pictures with no names, and nothing on them could be picked | Every map lists its ways out, people and things, and the needle goes to any of them. 0.95 | 324 names and 61 ways checked against real doors |
 | P1 | No map showed where the story carries on | A gold star on the world map. 0.95 | 245 stars compared with the real walk |
+| P1 | A traveler with a pretty thing who followed a place on the world map couldn't save | Two records were written in the wrong order. [0.95.1](VALIDATION.md#0951--a-bow-and-a-needle) | Every place saved and read back, with one bow and with everything |
+| P1 | No house in Brindlewick could be entered except the inn and the cottage | Six opened, each with something to do. [0.96](VALIDATION.md#096--open-doors) | A walk through all six from a first morning |
 | P2 | About 1,440 coins to earn and 490 worth of things to buy | Sixteen pretty things, 1,125 coins in all. 0.94 | Purchase checks |
 
 ## Open

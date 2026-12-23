@@ -325,7 +325,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_WINTER] = {"The bad winter", "It's still in its room. I don't think anybody has told it that it's over.   - Quill",
                      "Find the red sign in the Long Hall."},
     [SIDE_LIGHTS] = {"Little lights", "Somebody keeps leaving little lights about. They aren't mine. I've counted.   - Dot",
-                     "Look in places you've stood before."}};
+                     "Look in places you've stood before."},
+    [SIDE_KITTENS] = {"Six kittens", "LOST. Six kittens. Small. They like other people's houses. If something in your cupboard purrs, it's mine.   - Tibb",
+                      "Look in the six houses in Brindlewick. Tibb's is out west."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -355,6 +357,8 @@ bool sideDone(const Save *p, int k) {
         return p->table & BEAT_WINTER;
     case SIDE_LIGHTS:
         return p->again & SAT_DOWN;
+    case SIDE_KITTENS:
+        return p->homes & CATS_HOME;
     default:
         return true;
     }
@@ -388,17 +392,26 @@ bool sideOpen(const Save *p, int k) {
         return p->table & DAWN_CAME;
     case SIDE_LIGHTS:
         return p->again;
+    case SIDE_KITTENS:
+        return completed(p, Q_BELL) || p->homes;
     default:
         return false;
     }
 }
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
-                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD};
+                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL};
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))
         return OWLHOLD;
+    if (k == SIDE_KITTENS) {
+        // Round the houses, and back to Tibb with whoever turned up.
+        for (int i = 0; i < KITTENS; i++)
+            if (i != CAT_HOUSE && !hasKitten(p, i))
+                return SWEET_SHOP + i;
+        return CAT_HOTEL;
+    }
     if (k == SIDE_LIGHTS)
         return nextLight(p) < 0 ? FIELD : sites[DAWN_LIGHT + nextLight(p)].area;
     return areas[k];

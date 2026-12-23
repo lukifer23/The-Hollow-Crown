@@ -1740,3 +1740,27 @@ with tempfile.TemporaryDirectory() as folder:
     hill = title(folder, A_KEY, *[0]*11) # All eight of them, over the log
 assert pixels_in(hill,(60,80,520,190),lambda r,g,b:r>225 and 180<g<225 and 90<b<150)>900
 print("PASS what comes along, a safe first answer, two little lights and eight on a hill")
+
+# Six front rooms, each its own color, and three shadows on one wall.
+def homes_budget(frames):
+    rows = list(frames)
+    for area in range(58,64):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > 200, (area,len(inside))
+        assert all(int(r['tris']) < 14000 for r in inside)
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
+homes = capture(("sugarMouse","lostProperty","torHimself","gooseShadow","hareShadow","stagShadow","tallasKitchen","allTogether"),
+                width=320, route="build/opendoors.txt", index="build/opendoors-points.txt", verify=True,
+                metrics=homes_budget)
+shade = lambda r,g,b:60<r<100 and 95<g<135 and 115<b<155
+for name in ("gooseShadow","hareShadow","stagShadow"):
+    least(homes,name,(180,40,420,270),shade,4500)
+assert pixels_in(homes["gooseShadow"],(280,40,420,110),shade)==0 # Only one of them needs the ceiling
+least(homes,"stagShadow",(280,40,420,110),shade,200)
+pink = lambda r,g,b:r>200 and g<190 and b>140 and r>g+30
+least(homes,"sugarMouse",(0,60,640,330),pink,18000)
+assert pixels_in(homes["tallasKitchen"],(0,60,640,330),pink)<2000
+least(homes,"lostProperty",(0,60,640,300),lambda r,g,b:b>r+12 and r>g+8 and b>140,50000)
+least(homes,"torHimself",(200,20,360,190),lambda r,g,b:r>200 and 140<g<210 and b<120,2600)
+least(homes,"allTogether",(0,80,160,300),lambda r,g,b:r>240 and g>240 and b>225,5000) # A white face, saying three
+print("PASS six rooms, a goose, a hare, a stag and a clock that's right")

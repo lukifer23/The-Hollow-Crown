@@ -1,12 +1,20 @@
-# The Hollow Crown · 0.95.1 · Finding Your Way
+# The Hollow Crown · 0.96 · Open Doors
 
-**0.95.1 is built and tested on Linux and under emulation. It hasn't been on a Tekko yet.** The original and third Tekkos have 0.94, which is released for play. **0.94 has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so install 0.95.1 as soon as one is connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**0.96 is built and tested on Linux and under emulation. It hasn't been on a Tekko yet.** The original and third Tekkos have 0.94, which is released for play. **0.94 has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so install 0.96 as soon as one is connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.94](VALIDATION.md#physical-094) with the 0.93 rollback pair under `.pre-094`. The [third](VALIDATION.md#physical-094) has 0.94, with 0.93 under `.pre-094` and 0.76 under `.pre-093`. The [second](VALIDATION.md#076-on-the-second-and-third-units) has 0.76, which came from 0.68. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-093`, `.pre-092`, `.pre-091`, `.pre-090`, `.pre-089`, `.pre-088`, `.pre-087`, `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.96 opens six houses in Brindlewick, each with a sign, somebody to meet and something to do. Two new records, and format 29 stays. See [validation](VALIDATION.md#096--open-doors).
+
+* **`homes.c` is the rules and `render/homes.c` is the rooms.** A house in another town needs an area, a door, a way out, a map page and a line in `houseOf`. See [architecture](ARCHITECTURE.md#open-doors).
+* **Check the package fingerprint against the last one.** It must change when the code does. The first 0.95.1 test run had been read too early and described the 0.95 package.
+* The local archive is `build/archive/Long-Road-096.tar.gz`.
+
+## Previous build · 0.95.1
 
 0.95 joins the maps together. Every local map has names, the world map opens any place you've been, and a gold star marks where the story goes on. No record changed. See [validation](VALIDATION.md#095--finding-your-way).
 

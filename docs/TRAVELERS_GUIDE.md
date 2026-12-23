@@ -2249,6 +2249,41 @@ Choose one outfit at a time. Switching costs nothing and keeps your cloak color.
 ![The sealed letter on the post runner's bag](shots/mailbag.png)
 ![The sky glass shoulders and clasp](shots/glassbinder.png)
 
+### Open doors
+
+Six houses in Brindlewick have a picture sign over the door now. Walk up and press **A**. The way out is always at the south end.
+
+| ![A lollipop sign over the Sugar Mouse](shots/doors/lollipop.jpg) | ![Four of the new rooms](shots/doors/inside.jpg) |
+|---|---|
+| Look for the sign | The Sugar Mouse, Lost Property, the Clock House and the Sleepy Paw |
+
+| Sign | House | Where | What's inside |
+|---|---|---|---|
+| Lollipop | **The Sugar Mouse** | South of the bell, west of Vico | Dilly sells four kinds of sweet. You can buy into the shop too. |
+| Hammer | **Talla's Kitchen** | Next to the forge | Pip has built a breakfast machine. It works if you ask it in the right order. |
+| Sun | **Tor's Room** | Ivi's house | Tor draws, and plays shadows on the wall. |
+| Paw | **The Sleepy Paw** | The west lane | Tibb keeps a hotel for cats. All six guests are missing. |
+| Umbrella | **Lost Property** | The east side | Mabel has three things that belong to people you know. |
+| Clock | **The Clock House** | The south-west corner | Three clocks, and none of them agree. |
+
+**Six kittens.** There's one hiding in each house. When all six are home, one of them comes to live on the rug in your cottage. Ask at the baskets to swap. The notice board and the needle take you to the next house. Tibb pays 40 coins.
+
+**Part of a shop.** At Dilly's counter you can pay 60 coins for a share, then 90 for a toffee machine and 120 for a front window. The jar fills with 3, then 6, then 10 coins a day while you're out and about. It holds eight days' worth at the best rate. It never costs you anything more.
+
+| ![Dilly's counter with a share for sale](shots/doors/share.png) | ![A stag's shadow on Tor's wall](shots/doors/stag.jpg) |
+|---|---|
+| It always asks before you pay | Tor's last shadow |
+
+<details><summary>Stuck? The answers are in here</summary>
+
+* **Breakfast:** egg, toast, butter. Pip's note on the table says so too. There are 10 coins under the first plate.
+* **Shadows:** the goose, the hare, the stag.
+* **Clocks:** they should all say three. From the start, wind the tall one twice, the round one three times and the cuckoo three times. The tall one goes forward, the round one goes back and the cuckoo skips.
+* **Lost things:** the sock is Len's, the whistle is Fen's and the tiny book is Vico's. You can carry one at a time. Each is worth 12 coins.
+* **The last kitten** never left. Look on top of the wardrobe at the Sleepy Paw, after you've found the other five.
+
+</details>
+
 ### Pretty things
 
 Vico has a box under the stall. Press **Y** at his market, or pick **Pretty things** at the end of the Outfits page to see what's in it and change what's on.

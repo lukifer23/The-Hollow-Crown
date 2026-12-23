@@ -2995,3 +2995,37 @@ The package is 27,656,630 bytes, SHA-256 `378a7ff3c883c19594e557d706712b1aa0a9e3
 Tekkos on 0.94 still have this. Until they're updated, choosing something else to follow, or arriving, lets the game save again.
 
 The package is 27,656,592 bytes, SHA-256 `7ffc36a34e12a129c90d4e2724b3cce75124b424610c7452a5999bdf854b9e8b`. The ARM executable is `4ab50f2e79f273e2be15710c30a592d9a7387c51293e8d3ef6e8c832dc7a78ab`.
+
+## 0.96 · Open Doors
+
+Six houses in Brindlewick that were only walls now have a door that opens, a sign over it and somebody inside. Nothing was removed.
+
+![A lollipop over the sweet shop door](shots/doors/lollipop.jpg)
+![Inside](shots/doors/inside.jpg)
+![Buying a share in the sweet shop](shots/doors/share.png)
+![A stag made of paper and a candle](shots/doors/stag.jpg)
+
+* **The Sugar Mouse** sells a share of itself. The money goes in a jar by the till while the traveler is out.
+* **Talla's kitchen** has a breakfast machine with three levers. **Tor's room** has paper animals to hold up to a candle. **The clock house** has three clocks that disagree.
+* **The cat hotel** has no cats. Six kittens are asleep in other people's houses, and one can come to live at the cottage.
+* **The lost property office** has three things that belong to people in the village.
+* A notice on the board leads to all of it, and the local maps name every person and thing.
+
+There are two new records, one for the houses and one for the sweet shop's jar. Format 29 stays, and profiles from earlier versions load. Earlier versions can't open a save that has the new records.
+
+### Found while testing
+
+* A share in the sweet shop paid nothing unless the traveler also owned the inn or a share in the wagons. The jar now fills by itself.
+* Story arrows inside a house pointed at places that aren't in the house. They now point to the door.
+
+### Checks
+
+* All 164 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 88 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **`opendoors`** plays a visit to all six houses with the buttons a player has. The checks beside it try every lever, clock and shadow, refuse saves that couldn't have happened, and send the needle from inside each house to places far away.
+* A save from this version was given to 0.94 and to 0.95. Both protected it and left the file exactly as it was. Damaged versions of the new records are refused.
+* Of the recorded routes, `sail` and `odyssey` press Up or Down a few more times because two lists are longer. The rest have the same input as in 0.95.
+* All picture checks passed, with a new one for the six rooms. All 37 visibility routes matched full geometry.
+
+This release hasn't run on a Tekko yet, so there are no frame rates for the new rooms on real hardware. No child has tried it either.
+
+The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.

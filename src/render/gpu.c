@@ -605,6 +605,10 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .3f, .22f, .22f, 60);
         return;
     }
+    if (houseOf(a) >= 0) {
+        Uniform4f(GetUniformLocation(id, "fog"), .3f, .22f, .2f, 70);
+        return;
+    }
     if (a == BAD_WINTER) {
         Uniform4f(GetUniformLocation(id, "fog"), .46f, .56f, .72f, 46);
         return;

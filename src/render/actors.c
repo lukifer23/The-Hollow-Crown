@@ -746,6 +746,8 @@ void scene(Game *g) {
         storeScene(g);
     else if (a == BAD_WINTER)
         badWinterScene(g);
+    else if (houseOf(a) >= 0)
+        homeScene(g);
     else if (a == BRIAR) {
         briarScene(g);
         workScene(g);

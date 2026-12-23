@@ -44,6 +44,9 @@ void thornScene(const Game *g);
 void thornHall(void);
 void courtScene(const Game *g);
 void huntStand(const Game *g);
+void homeRoom(int area);
+void homeScene(const Game *g);
+void cottageCat(const Game *g);
 void innRoom(void);
 void innScene(const Game *g);
 void innCellar(void);
@@ -52,7 +55,8 @@ void cellarScene(const Game *g);
 typedef struct {
     int hair, skin, style, coat, features, outfit;
 } Guest;
-enum { SITTING_DOWN = 0x200, DOZING_OFF = 0x100 }; // Along with an outfit, for somebody asleep on their feet
+extern float guestHeight;
+enum { STILL_SMALL = 0x400, SITTING_DOWN = 0x200, DOZING_OFF = 0x100 }; // Along with an outfit, for somebody asleep on their feet
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed);
 void emberTown(void);
 void emberScene(const Game *g);

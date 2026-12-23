@@ -457,3 +457,15 @@ Playable since 0.79. Neither is a story chapter, and no chapter may ever require
 * **The hedges woke up cross.** Something further in has been telling them what to do. Old Hedge isn't wicked, only worn out. When he sits down he flowers. He leaves a thorn with a crown cut in it. That is the first true sign of the Briar King, and nobody at the lamp post knows what it means.
 * **Straw, thorns and spite.** Nothing past the line is a person or an animal. Straw wardens are hats on sticks somebody else is moving. Beating one is untying a knot.
 * **Brock and Dot.** Brock lights the lamp every evening and never crosses the line. Dot counts the hats from the safe side and gives them names, which makes them less scary.
+
+## Behind the doors in Brindlewick
+
+Playable since 0.96. Small rooms, small troubles, and nobody in them is in danger.
+
+* **Tor at last.** The traveler has hung lamps for him and never met him. He's cheerful, funny and curious, and he isn't a lesson. He can't go out at the moment. Nobody says why and nobody promises a cure. He laughs so much the bed squeaks.
+* **Dilly** makes sweets by hand and has arms like a blacksmith's. Talla has said so.
+* **Pip** built the breakfast machine. It works, and it's too proud to work out of order.
+* **Tibb** keeps a hotel for cats and can't count them. Nobody has ever paid. Keep Tibb a "they".
+* **Mabel** keeps Lost Property. She had a system once and put it down somewhere. Everything ends up with her in the end.
+* **Cobb** has spent forty years trying to hear three clocks strike together. Keep Cobb a "they".
+* **What a new house needs:** its own color, something to do with your hands, one good joke and somebody who's pleased you came.

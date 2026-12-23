@@ -63,6 +63,8 @@ const Task *questStep(const Game *g, int quest) {
         return courtTask(p);
     if (p->area == ROADHOUSE || p->area == INN_CELLAR)
         return innTask(p);
+    if (houseOf(p->area) >= 0) // Somebody else's house. The story is outside
+        return roadTo(p->area, FIELD);
     const Task *local = localTask(g, quest);
     if (local)
         return local;
@@ -140,7 +142,7 @@ static const Task *errand(const Game *g) {
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
                              g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
-                             g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE ||
+                             g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     const Task *spot = spotTask(g);
@@ -205,6 +207,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == BRIAR)
         return "The gate back to Blackroot is behind the lamp post, at the south end. Nothing in "
                "here ever crosses the gold line.";
+    if (houseOf(p->area) >= 0)
+        return "You're in somebody's house. Have a good look round. The door out is at the south end.";
     if (p->area == INN_CELLAR)
         return p->inn & BEAT_COPPER ? "It's only a cellar again. The stairs are at the south end."
                                     : "Its lid keeps everything out, and it can't help throwing it. Hit it while the lid is "

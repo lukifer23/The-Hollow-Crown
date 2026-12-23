@@ -252,6 +252,10 @@ static void menu(Game *g, Cmd c) {
         finaleInput(g, h);
         return;
     }
+    if (g->page == SWEET_COUNTER) {
+        sweetInput(g, c.hit);
+        return;
+    }
     if (g->page == INN_BOOK) {
         innInput(g, h);
         return;

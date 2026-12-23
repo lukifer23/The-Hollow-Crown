@@ -285,6 +285,10 @@ Soundscape listenTo(const Game *g) {
         s.theme = p->table & DAWN_CAME ? M_DAWN : M_KING;
         s.room = .6f;
         s.fire = .3f;
+    } else if (houseOf(a) >= 0) {
+        s.theme = M_INN;
+        s.room = .16f;
+        s.fire = a == TALLA_KITCHEN ? .4f * nearSound(p, -5, 3.9f, 7) : 0;
     } else if (a == BAD_WINTER) {
         s.theme = p->table & BEAT_WINTER ? M_ROUND : M_WINTER;
         s.room = .5f;

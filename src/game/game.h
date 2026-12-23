@@ -102,6 +102,7 @@ enum {
     BELL_CHOICE,
     OAR_BOUT,
     INN_BOOK,
+    SWEET_COUNTER,
     FORGE_HEAT,
     CART_SCALES,
     SLOW_PULL,
@@ -164,7 +165,7 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 12 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 13 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -286,6 +287,12 @@ enum {
     ROUND_ROOM = 55,
     SUN_STORE = 56,
     BAD_WINTER = 57,
+    SWEET_SHOP = 58, // Six houses in Brindlewick. See homes.h.
+    TALLA_KITCHEN = 59,
+    TOR_ROOM = 60,
+    CAT_HOTEL = 61,
+    LOST_PROPERTY = 62,
+    CLOCK_ROOM = 63,
     AREAS
 };
 typedef struct {
@@ -765,6 +772,26 @@ enum {
     SNOWDROP = STOVE + 4,
     DAWN_LIGHT, // Eight, and only for somebody who has been before
     HILL_SEAT = DAWN_LIGHT + 8,
+    HOUSE_DOOR, // Six of each, in the order of the households
+    HOUSE_OUT = HOUSE_DOOR + 6,
+    KITTEN = HOUSE_OUT + 6,
+    DILLY = KITTEN + 6,
+    TOFFEE_PULL,
+    PIPS_NOTE,
+    EGG_LEVER, // And toast, and butter
+    SMITHS_PEGS = EGG_LEVER + 3,
+    TOR_SITE,
+    PAPER_SHADE, // Goose, hare, stag
+    TOR_WINDOW = PAPER_SHADE + 3,
+    TIBB,
+    CAT_BASKETS,
+    GUEST_BOOK,
+    MABEL,
+    LOST_THING, // Sock, whistle, tiny book
+    LOST_SHELF = LOST_THING + 3,
+    COBB,
+    CLOCK_DIAL, // Tall, round, cuckoo
+    SPRING_DRAWERS = CLOCK_DIAL + 3,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -877,6 +904,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "coast.h"
 #include "city.h"
 #include "again.h"
+#include "homes.h"
 #include "finery.h"
 #include "farmap.h"
 #include "table.h"
@@ -1111,6 +1139,7 @@ typedef struct {
         bool agree, copy;
     } deskBook;
     Lodge lodge;
+    Household household;
     HeatPanel heat;
     CartPanel carts;
     PullPanel pull;
@@ -1371,6 +1400,22 @@ int lightsFound(const Save *p);
 int nextLight(const Save *p); // -1 once they're all found, or on a first journey
 bool againOpen(const Save *p, int site);
 const char *againVisit(Game *g, int site);
+int houseOf(int area); // One of the six in Brindlewick, or -1
+bool hasKitten(const Save *p, int k);
+int kittensFound(const Save *p);
+int houseCat(const Save *p);
+int carrying(const Save *p);
+int clockHour(const Game *g, int k);
+int shopShare(const Save *p);
+int shopRate(const Save *p);
+bool validHomes(const Save *p);
+bool homesOpen(const Save *p, int site);
+const char *homesVisit(Game *g, int site);
+const char *handOver(Game *g, int site);
+void mindShop(Game *g);
+void homesMorning(Save *p);
+void sweetInput(Game *g, unsigned hit);
+void kittenLine(const Save *p, char *out, int size);
 void lightLine(const Save *p, char *out, int size);
 bool roomForDawn(const Game *g);
 int signsRead(const Save *p, int hunt);

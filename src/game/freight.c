@@ -122,7 +122,7 @@ bool validFreight(const Save *p) {
 // taking a step. Idling, opening the book and loading can't renew that.
 void serveCustomers(Game *g, bool traveling) {
     Save *p = &g->p;
-    if (!p->partnership && !(p->inn & INN_OPENED))
+    if (!p->partnership && !(p->inn & INN_OPENED) && !shopShare(p))
         return;
     if (traveling)
         g->deskBook.working = 600;
@@ -131,6 +131,7 @@ void serveCustomers(Game *g, bool traveling) {
     else
         --g->deskBook.working;
     welcomeGuests(g);
+    mindShop(g);
     if (!p->partnership)
         return;
     int rate = freightRate(p, p->partnership);

@@ -516,6 +516,23 @@ Format 29 record `0x20008` stores the eight stable facts in `afterlight.h`. No r
 
 The 0.67 static room buffers total 116,160 triangles, 219,035 packed vertices and 348,480 indices (4,103 KiB). Only one space submits its room geometry. The CSV column `render_area` identifies the drawn scene for menus and character previews where it may differ from the traveler's saved area. Use those room loads as the baseline for an on-demand cache.
 
+## Open doors
+
+[homes.c](../src/game/homes.c) holds the six houses in Brindlewick, areas 58 to 63. [render/homes.c](../src/render/homes.c) draws them with the shared half-size room.
+
+| Key | Stored facts |
+|---|---|
+| `0x200004` | One word of 28 bits: houses seen, kittens found, who lives at the cottage, puzzles done, the thing being carried, things given back and the share in the shop. See [homes.h](../src/game/homes.h). |
+| `0x210003` | The sweet shop's jar, in day-ticks. It needs a share. |
+
+The next free tags are `0x200005` and `0x210004`. Records are written in rising order and the reader insists on it. `check74` saves every kind of late record together, because [one pair was once the wrong way round](VALIDATION.md#0951--a-bow-and-a-needle).
+
+**The puzzles are not saved.** `Household` holds the levers, papers and clock hands and clears on the way in. Only the finished ones are kept.
+
+**`houseOf` and `homesWay` are in `roads.c`.** The map tools link without the game. Any story followed indoors points to the door out.
+
+**The jar fills with the inn and the wagon**, in `serveCustomers`, while the traveler is moving about.
+
 ## Pretty things and the world map
 
 [finery.c](../src/game/finery.c) is the list, the prices and who can wear what. [farmap.c](../src/game/farmap.c) is the world map and the side notices.
@@ -526,7 +543,7 @@ The 0.67 static room buffers total 116,160 triangles, 219,035 packed vertices an
 | `0x210001` | What's on. Five places of six bits, each holding an item number counted from one. Everything worn must be owned and in its own place. |
 | `0x210002` | The area the needle is following, counted from one. It cannot sit beside a flag, a place or a work slip. |
 
-The next free tags are `0x200004` and `0x210003`. `dawnAgain` carries the first two.
+`dawnAgain` carries the first two.
 
 **`farState` stores nothing.** A place has been visited if its own history says so, or if somewhere beyond it does. It's reachable if the story allows the door. Add a new region to `farStops` with the stop its road comes from, then to `steppedIn`, `wayOpen` and `farStopOf`.
 

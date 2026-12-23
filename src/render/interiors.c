@@ -1,4 +1,4 @@
-#include "render.h"
+#include "dungeon.h"
 #include "room.h"
 #include "memories.h"
 #include "conversations.h"
@@ -367,6 +367,7 @@ void furnishings(const Game *g) {
         return;
     }
     nookFurniture(g);
+    cottageCat(g);
     shelfPieces(g);
     starCeiling(g);
     cottageBoats(g);

@@ -343,6 +343,8 @@ void room(int a) {
         sunStore();
     else if (a == BAD_WINTER)
         badWinterRoom();
+    else if (houseOf(a) >= 0)
+        homeRoom(a);
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

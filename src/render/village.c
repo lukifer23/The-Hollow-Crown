@@ -292,7 +292,56 @@ static void shopCanopy(void) {
     lampAt(w, 1.553f, 1.93f);
 }
 
-static void signboard(Wall wall, float u, float y, bool inn) {
+// Every door you can go through has something hanging over it. You don't have to be able to read.
+enum { HAMMER, TANKARD, LOLLIPOP, PAINTED_SUN, PAW, UMBRELLA, CLOCK };
+static void disc(Wall w, float x, float y, float r, float d, Color c) {
+    for (int i = 0; i < 8; i++) {
+        float a = i * PI / 4 + .39f, b = a + PI / 4;
+        tri(pt(w, x, y, d), pt(w, x + r * cosf(a), y + r * sinf(a), d), pt(w, x + r * cosf(b), y + r * sinf(b), d), c);
+    }
+}
+static void signArt(Wall w, int sign) {
+    const float d = .114f, m = -.86f;
+    switch (sign) {
+    case LOLLIPOP:
+        panelAt(w, 0, m - .32f, .035f, .3f, d, 0xf6ecd2);
+        disc(w, 0, m + .1f, .26f, d, 0xf6ecd2);
+        disc(w, 0, m + .1f, .19f, d + .01f, 0xe2577f);
+        disc(w, 0, m + .1f, .11f, d + .02f, 0xf6ecd2);
+        disc(w, 0, m + .1f, .05f, d + .03f, 0xe2577f);
+        break;
+    case PAINTED_SUN:
+        for (int i = 0; i < 6; i++) {
+            float a = i * PI / 3 + .2f, u = cosf(a), v = sinf(a);
+            tri(pt(w, u * .4f, m + v * .36f, d), pt(w, u * .2f - v * .07f, m + v * .2f + u * .07f, d),
+                pt(w, u * .2f + v * .07f, m + v * .2f - u * .07f, d), 0xe8932f);
+        }
+        disc(w, 0, m, .19f, d + .01f, 0xf2b632);
+        break;
+    case PAW:
+        disc(w, 0, m - .1f, .2f, d, 0xf6ecd2);
+        for (int i = -1; i <= 1; i++)
+            disc(w, .22f * i, m + (i ? .15f : .24f), .09f, d, 0xf6ecd2);
+        break;
+    case UMBRELLA:
+        for (int i = 0; i < 4; i++) {
+            float a = i * PI / 4, b = a + PI / 4;
+            tri(pt(w, 0, m, d), pt(w, .38f * cosf(a), m + .34f * sinf(a), d), pt(w, .38f * cosf(b), m + .34f * sinf(b), d),
+                i % 2 ? 0xe2b04a : 0xc4574a);
+        }
+        panelAt(w, 0, m - .3f, .025f, .3f, d, 0xf6ecd2);
+        panelAt(w, .06f, m - .32f, .08f, .05f, d, 0xf6ecd2);
+        break;
+    default:
+        disc(w, 0, m, .32f, d, 0xe2b04a);
+        disc(w, 0, m, .26f, d + .01f, 0xf6ecd2);
+        panelAt(w, 0, m, .02f, .2f, d + .02f, shadow); // Three o'clock
+        panelAt(w, .08f, m - .02f, .09f, .04f, d + .02f, shadow);
+    }
+}
+static void signboard(Wall wall, float u, float y, int sign) {
+    static const Color ground[] = {0x73302a, 0x205050, 0x8f3d5c, 0x3f7f96, 0x9a5a2c, 0x54407c, 0x3a5272};
+    bool inn = sign == TANKARD;
     limb(pt(wall, u, y, 0), pt(wall, u, y, 1.814), .074, .066, 5, heartwood);
     Wall plaque = wall;
     V center = pt(wall, u, y, 1.083);
@@ -307,14 +356,16 @@ static void signboard(Wall wall, float u, float y, bool inn) {
     for (int j = -1; j <= 1; j += 2) {
         plaque.nx = j;
         plaque.nz = 0;
-        panelAt(plaque, 0, -1.228, .595, .769, .089, inn ? 0x205050 : 0x73302a);
+        panelAt(plaque, 0, -1.228, .595, .769, .089, ground[sign]);
         if (inn) {
             panelAt(plaque, 0, -1.046, .262, .288, .114, lamp);
             panelAt(plaque, 0, -.772, .311, .059, .114, copper);
             panelAt(plaque, 0, -.689, .094, .083, .114, lamp);
             slant(plaque, .191, .37, -.965, -.69, .068, .114, lamp);
             slant(plaque, -.215, -.369, -.981, -.826, .063, .114, copper);
-        } else {
+        } else if (sign > TANKARD)
+            signArt(plaque, sign);
+        else {
             panelAt(plaque, 0, -.88, .401, .206, .114, lamp);
             panelAt(plaque, 0, -1.124, .289, .069, .114, lamp);
             panelAt(plaque, 0, -1.06, .13, .206, .114, lamp);
@@ -350,9 +401,15 @@ void villageDetails(int X, int Z) {
         shopCanopy();
     if (WITHIN(7, 2)) {
         forge();
-        signboard((Wall){12, 0, 3, 0, -1, 3.3f}, -2.97f, 3.91f, false);
+        signboard((Wall){12, 0, 3, 0, -1, 3.3f}, -2.97f, 3.91f, HAMMER);
     }
     if (WITHIN(-12, 2))
-        signboard((Wall){-12, 0, 2, 0, -1, 4}, 3.431f, 3.834f, true);
+        signboard((Wall){-12, 0, 2, 0, -1, 4}, 3.431f, 3.834f, TANKARD);
+    static const uint8_t trade[] = {[0] = LOLLIPOP, [4] = PAINTED_SUN, [6] = PAW, [7] = UMBRELLA, [8] = CLOCK};
+    for (int i = 0; i < (int)COUNT(trade); i++) {
+        House b = houses[i];
+        if (trade[i] && WITHIN(b.x, b.z))
+            signboard((Wall){b.x, ground(b.x, b.z), b.z - b.d, 0, -1, b.w}, .33f - b.w, fminf(3.834f, b.h + .05f), trade[i]);
+    }
 #undef WITHIN
 }

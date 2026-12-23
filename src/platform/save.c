@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -282,8 +282,10 @@ enum {
     AGAIN_HISTORY = 0x200001,
     TRUNK_HISTORY = 0x200002,
     FINERY_BOUGHT = 0x200003,
+    HOMES_HISTORY = 0x200004,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
+    SWEET_TILL = 0x210003,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -325,7 +327,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 2,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -529,6 +531,20 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.table = value;
+                continue;
+            }
+            if (tag == HOMES_HISTORY) {
+                if (value & ~(unsigned)HOMES_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.homes = value;
+                continue;
+            }
+            if (tag == SWEET_TILL) {
+                if (!value || value > 1u << 24)
+                    return -1;
+                r->p.sweetTill = (int)value;
                 continue;
             }
             if (tag == AGAIN_HISTORY) {
@@ -1530,6 +1546,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, FINERY_BOUGHT);
             put(&b, val->p.finery);
         }
+        if (val->p.homes) {
+            put(&b, HOMES_HISTORY);
+            put(&b, val->p.homes);
+        }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);
             put(&b, val->p.dressed);
@@ -1537,6 +1557,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.followArea) {
             put(&b, AREA_FOLLOWED);
             put(&b, val->p.followArea);
+        }
+        if (val->p.sweetTill) {
+            put(&b, SWEET_TILL);
+            put(&b, val->p.sweetTill);
         }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

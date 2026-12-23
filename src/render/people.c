@@ -434,6 +434,7 @@ static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
     }
 }
 
+float guestHeight = 1; // For somebody who hasn't finished growing
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
     Tailoring t = g->p.stitching;
@@ -637,7 +638,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.nod -= .217f * recoil;
     }
     p.cut = t.cut;
-    skeleton(&r, &playerLook, feet, angle, p);
+    Look look = playerLook;
+    look.height *= guestHeight;
+    skeleton(&r, &look, feet, angle, p);
     if (channeling(&p)) {
         Joint *palm = r.pose + SIGNING;
         rotateJoint(palm, r.pose + WAIST, (V){0}, .311f + .67f * (1 - p.arms.charge), .639f,

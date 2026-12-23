@@ -518,6 +518,9 @@ void hud(Game *g) {
     case FINALE:
         finalePanel(g);
         break;
+    case SWEET_COUNTER:
+        sweetPanel(g);
+        break;
     case INN_BOOK:
         innPanel(g);
         break;

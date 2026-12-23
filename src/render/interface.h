@@ -72,6 +72,7 @@ int paragraph(const char *s, int x, int y, int width, Color c);
 void signBoard(const Game *g);
 void waybill(const Game *g);
 void innPanel(const Game *g);
+void sweetPanel(const Game *g);
 void emberPanel(const Game *g);
 void deepPanel(const Game *g);
 void placeList(const Game *g);

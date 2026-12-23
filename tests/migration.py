@@ -336,6 +336,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x210001, 1), # on, but never bought
               current[:92] + pack('<4I', 0x200003, 1, 0x210001, 2), # a different hat
               current[:92] + pack('<4I', 0x200003, 256, 0x210001, 9), # a blanket on somebody's head
+              current[:92] + pack('<II', 0x200004, 0), # no houses at all
+              current[:92] + pack('<II', 0x200004, 1<<6), # a kitten from a house you never saw
+              current[:92] + pack('<II', 0x200004, 3<<20), # carrying something from nowhere
+              current[:92] + pack('<4I', 0x200004, 33, 0x210003, 1), # sweet money without a sweet shop
               current[:92] + pack('<II', 0x210002, 0), # following nowhere
               current[:92] + pack('<4I', 0x40010, 5, 0x210002, 52), # two needles again
               current[:92] + pack('<II', 0xa0301, 0), # empty call
@@ -581,8 +585,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
-                      current[:92]+pack('<II',0x200004,1),
-                      current[:92]+pack('<II',0x210003,1), # whatever comes next
+                      current[:92]+pack('<II',0x200005,1),
+                      current[:92]+pack('<II',0x210004,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),
                       current[:92]+pack('<II',0x110014,1),
@@ -613,6 +617,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x100001,1<<16), # a later page in the March
                       current[:92]+pack('<II',0x100002,128),
                       current[:92]+pack('<II',0x100004,1),
+                      current[:92]+pack('<II',0x200004,1<<28), # a seventh house
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(500)),
                       current[:92]+bytes(4096),

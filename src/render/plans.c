@@ -253,13 +253,14 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 ? 21 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
     rect(192 - w, 231 - d, 2 * w + 2, 2 * d + 2, 0x738394, 255);
     rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, 0x1e3046, 255);
     label(inSkyworks(p->area) || p->area == THORNWILD ? mx(-area.width) + 11 : 46, 79, 0, MUTED, "N");
+    static char note[96];
     const char *line;
     switch (p->area) {
     case UNDERFAIR:
@@ -614,6 +615,53 @@ void underMap(Game *g) {
         source(SHARED_WHEEL, I_PEOPLE, p->table & SHARED_DAWN ? TEAL : GOLD);
         source(RETURN_WHEEL, I_SUN, p->table & RETURNED_HOURS ? TEAL : GOLD);
         line = p->table & DAWN_CAME ? "One of the wheels has six handprints on it." : "Bettany's wheel is on the left, and Nod's is on the right. Neither will do anything until you say so twice.";
+        break;
+    case SWEET_SHOP:
+        rect(mx(-3), my(2.3f), mx(3) - mx(-3), my(1.5f) - my(2.3f), 0xd98aa0, 255);
+        source(DILLY, I_HEART, GOLD);
+        source(TOFFEE_PULL, I_HAMMER, shopShare(p) >= 2 ? TEAL : CREAM);
+        line = shopShare(p) ? "Your jar is by the till. It fills up while you're out." : "Ask Dilly what's in the jars. She'll sell you a share in the shop, too.";
+        break;
+    case TALLA_KITCHEN:
+        rect(mx(-3.1f), my(4.7f), mx(3.1f) - mx(-3.1f), my(3.7f) - my(4.7f), 0xb98b58, 255);
+        source(PIPS_NOTE, I_BOOK, CREAM);
+        for (int i = 0; i < LEVERS; i++)
+            source(EGG_LEVER + i, I_HAMMER, p->homes & TOAST_DONE ? TEAL : GOLD);
+        line = p->homes & TOAST_DONE ? "Breakfast is ready once a day. Any lever will do." : "Three levers, and a note from Pip that says which comes first.";
+        break;
+    case TOR_ROOM:
+        rect(mx(-.7f), my(4.8f), mx(1.5f) - mx(-.7f), my(1.9f) - my(4.8f), 0x8fb8c8, 255);
+        source(TOR_SITE, I_PEOPLE, GOLD);
+        source(TOR_WINDOW, I_LEAF, CREAM);
+        for (int i = 0; i < SHADES; i++)
+            source(PAPER_SHADE + i, I_PAW, p->homes & SHADES_DONE ? TEAL : GOLD);
+        line = "Tor is in bed, and very busy. The paper animals are along the east wall.";
+        break;
+    case CAT_HOTEL:
+        source(TIBB, I_PEOPLE, GOLD);
+        source(GUEST_BOOK, I_BOOK, CREAM);
+        rect(mx(-6.6f), my(3.2f), mx(-5.4f) - mx(-6.6f), my(-2) - my(3.2f), 0xb98b58, 255);
+        source(CAT_BASKETS, I_PAW, p->homes & CATS_HOME ? GOLD : MUTED);
+        kittenLine(p, note, sizeof note);
+        line = note;
+        break;
+    case LOST_PROPERTY:
+        rect(mx(-3.4f), my(.6f), mx(3.4f) - mx(-3.4f), my(-.4f) - my(.6f), 0xb98b58, 255);
+        source(MABEL, I_PEOPLE, GOLD);
+        source(LOST_SHELF, I_PACK, CREAM);
+        for (int i = 0; i < LOST_THINGS; i++)
+            if (homesOpen(p, LOST_THING + i))
+                source(LOST_THING + i, I_PACK, GOLD);
+        line = carrying(p) >= 0                                ? "You have something in your bag that belongs to somebody in the village."
+               : (p->homes & ALL_RETURNED) == ALL_RETURNED ? "All three have gone home."
+                                                              : "Pick something off the table. Who it belongs to is written on it, more or less.";
+        break;
+    case CLOCK_ROOM:
+        source(COBB, I_PEOPLE, GOLD);
+        for (int i = 0; i < CLOCKS; i++)
+            source(CLOCK_DIAL + i, I_BELL, p->homes & CLOCKS_DONE ? TEAL : GOLD);
+        source(SPRING_DRAWERS, I_PACK, CREAM);
+        line = p->homes & CLOCKS_DONE ? "It's three o'clock. It's always three o'clock." : "Cobb wants three o'clock on all three. They each have their own idea of an hour.";
         break;
     case BAD_WINTER:
         for (int i = 0; i < winterWallCount; i++) {
@@ -1031,6 +1079,7 @@ void underMap(Game *g) {
           : p->area == ROUND_ROOM               ? "Out to the long hall"
           : p->area == SUN_STORE                ? "Up to the round room"
           : p->area == BAD_WINTER               ? "Out to the warm"
+          : houseOf(p->area) >= 0               ? "Out to Brindlewick"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

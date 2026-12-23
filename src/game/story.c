@@ -193,7 +193,8 @@ void interact(Game *g, int i) {
                                : i < CITY_RAFT ? coastVisit(g, i)
                                : i < ROUND_DOOR ? cityVisit(g, i)
                                : i < DAWN_LIGHT ? tableVisit(g, i)
-                               : againVisit(g, i);
+                               : i < HOUSE_DOOR ? againVisit(g, i)
+                               : homesVisit(g, i);
         if (!line)
             return;
     }
@@ -298,6 +299,16 @@ void interact(Game *g, int i) {
         line = below(g, i);
         if (!line)
             return;
+    }
+    const char *thanks = handOver(g, i);
+    if (thanks) {
+        g->page = TALK;
+        g->stories.mode = 0;
+        g->speaking = 0;
+        g->dialog = i;
+        snprintf(g->msg, sizeof g->msg, "%s", thanks);
+        g->notice = 0;
+        return;
     }
     switch (i) {
     case BESS:

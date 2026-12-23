@@ -82,6 +82,23 @@ void connectRoads(void) {
         }
     }
 }
+// Six small houses in Brindlewick, each with its own door and one way out.
+int houseOf(int area) {
+    return area >= SWEET_SHOP && area < SWEET_SHOP + HOUSEHOLDS ? area - SWEET_SHOP : -1;
+}
+static const Task *homesWay(int from, int to) {
+    static Task in[HOUSEHOLDS], out;
+    int inside = houseOf(from), wanted = houseOf(to);
+    if (inside >= 0) {
+        out = (Task){0, HOUSE_OUT + inside, sites[HOUSE_OUT + inside].name};
+        return &out;
+    }
+    if (wanted < 0 || from != FIELD)
+        return NULL;
+    in[wanted] = (Task){0, HOUSE_DOOR + wanted, places[to].name};
+    return in + wanted;
+}
+
 const Task *roadTo(int from, int to) {
     // The March is reached through the wardens' hall, not under an arch.
     static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
@@ -132,6 +149,10 @@ const Task *roadTo(int from, int to) {
     static const Task storeUp = {0, STORE_UP, "Up to the round room"};
     static const Task winter = {0, WINTER_DOOR, "The red sign in the hall"};
     static const Task winterOut = {0, WINTER_OUT, "Out to the warm"};
+    if (from != to && (houseOf(from) >= 0 || (houseOf(to) >= 0 && from == FIELD)))
+        return homesWay(from, to);
+    if (houseOf(to) >= 0)
+        to = FIELD;
     if (from == BAD_WINTER && to != BAD_WINTER)
         return &winterOut;
     if (from == SUN_STORE && to != SUN_STORE)

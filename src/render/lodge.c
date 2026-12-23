@@ -124,7 +124,9 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
         other.poseTime = other.tick = 130;
     other.opt = g->opt;
     contact(g->p.area, at.x, at.z, .5f, .42f, 150);
+    guestHeight = who.outfit & STILL_SMALL ? .74f : 1;
     traveler(&other, at, face);
+    guestHeight = 1;
     stats.actors++;
 }
 static void smoke(V at, float t, float size) {
