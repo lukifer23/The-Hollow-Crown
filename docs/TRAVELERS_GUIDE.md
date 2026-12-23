@@ -567,6 +567,90 @@ Two lunch boxes and a small warm stone are worth finding. With the stone in your
 
 </details>
 
+## Somebody Singing Low
+
+**Hushwater is the town beside the sleeper, and everybody in it whispers.** It has quilted houses, slippers for visitors and a lake that has gone dark. The story is about being quiet. **There is nothing to fight in it.**
+
+It starts when [the splinter](#a-splinter-in-the-mountain) is out. A very small notice in blue wool goes up on [the bell board](#the-bell-board). Take the lift down to the Listening Mine and look for a round lid in a knitted cover, near the lift. Knock. Softly.
+
+| A lid with a jumper on | Shh! |
+|---|---|
+| ![A traveler beside a round knitted lid in a mine floor](shots/underdeep/knittedLid.jpg) | ![A dark cavern town with quilted round houses and small lamps](shots/underdeep/hushwater.jpg) |
+
+**Nod** does the hellos. **Tuck** is on pans.
+
+### Quiet pans
+
+Move every pan to the **Shelf** hook, one at a time. A small pan sits in a big one. A big one on a small one goes CLANG, so nobody does that. **Left** and **Right** choose a hook and **A** picks up or puts down. **X** starts again. Press **Y** for a star on a good next move.
+
+![Three hooks with numbered pans, and one pan on the shelf](shots/underdeep/quietPans.png)
+
+Do it quietly and Tuck teaches you **Glow**.
+
+### Glow
+
+Hold **L1** and press **Y**. Cup your hands and think of a window. A round of warm light stays with you for a while. It uses a little magic, and there's no new button to remember.
+
+### The dark lake
+
+The crystals in the lake are only asleep. Nudge one and it changes, and so do the friends it's joined to. Get them all awake at once. **Y** shows a star here too.
+
+| Which one next? | All awake |
+|---|---|
+| ![Seven joined crystals, three of them awake](shots/underdeep/lakePatch.png) | ![A town lake shining blue between crystals](shots/underdeep/blueLake.jpg) |
+
+Then read the letters in the rack. They wrote to the palace forty-one times.
+
+<details>
+<summary>Who is singing, and how to help</summary>
+
+Go through the blue curtain to **the Pillow**. **Eider** has been humming the sleeper to sleep all night and the next singer hasn't come.
+
+**Hold A while the sleeper breathes out. Let go while it breathes in.** Five lines will do it. If a line comes out short you simply hum it again, and after two tries Eider helps. In Story mode the breath waits for you.
+
+| Out goes the breath | Somebody is awake |
+|---|---|
+| ![A huge closed eyelid with a bar showing the breath](shots/underdeep/lowSong.jpg) | ![One enormous golden eye open above the traveler](shots/underdeep/goldEye.jpg) |
+
+It looks at you. It isn't cross. Then it turns over and goes back to sleep, and there's a new gap in the wall where it was lying. You can smell the sea.
+
+Go back and tell Nod. You get 100 XP, **a quilted nightcoat** for the Outfits page, **a Hushwater night light** for the cottage and **letter forty-two**. This one is going to be carried by hand.
+
+![A traveler in a purple quilted nightcoat on the Outfits page](shots/underdeep/nightcoatFront.png)
+
+The jobs board sometimes has slips from Nod and Tuck after that. They're all quiet ones. There's a bed in Hushwater you can use whenever you like.
+
+</details>
+
+### The unlit rooms
+
+There's a very small red sign past the houses. **You never need to go in.** The first press of **A** reads it, and only the second goes through. The palace took the light from in there, and the dark stayed behind.
+
+| The sign | The gold line |
+|---|---|
+| ![A small red sign beside a black doorway](shots/underdeep/smallSign.jpg) | ![A gold line on the floor of a very dark hall](shots/underdeep/unlitLine.jpg) |
+
+The lamp by the door is safe, and nothing in there crosses the gold line. If you fall you wake up by the lamp with everything you had.
+
+<details>
+<summary>What's in there</summary>
+
+**You can hardly hit a bit of dark in the dark.** Make some light first with **Glow**. No magic left? Lead it to one of the six blue crystals. They wake up when somebody comes close.
+
+* **Dimlings** hop. In the light they're as solid as a pudding.
+* **Snuffers** are candle caps. They lean back, then go *pff* and your light goes out. Hold **R1** and it stays on.
+* **The Big Dim** splashes dark across the floor. **Stand in a gap.** Twice, it hides, and there are three of it. Only one of them is real, and your light shows you which.
+
+It wasn't putting lamps out to be mean. It wanted one. It has one now, and it's the size of a cushion.
+
+| Three of it, one real | One lamp each |
+|---|---|
+| ![A very large purple shadow standing in a round of light](shots/underdeep/bigDim.jpg) | ![A cushion-sized shadow beside its own small lamp](shots/underdeep/smallDim.jpg) |
+
+Say goodnight to it afterwards and it gives you **a spare light**. Your Glow lasts half as long again. There are two chests as well. And up in the mine, behind the dark crystal, there's something you can only find with a light.
+
+</details>
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.

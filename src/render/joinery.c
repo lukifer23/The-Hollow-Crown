@@ -317,6 +317,25 @@ static void extraStool(void) {
     taper(0, .75f, 0, .06f, .04f, .03f, 6, MAIZE);
 }
 
+// A lake crystal in a knitted cosy, on a very small table. It never goes out.
+static void nightLight(float t) {
+    for (int k = 0; k < 3; k++) {
+        float a = k * PI * 2 / 3 + 3.5f;
+        limb((V){.2f * sinf(a), .42f, .2f * cosf(a)}, (V){.3f * sinf(a), 0, .3f * cosf(a)}, .05f, .04f, 6, WALNUT);
+    }
+    taper(0, .4f, 0, .38f, .38f, .07f, 12, BEECH);
+    taper(0, .47f, 0, .24f, .28f, .16f, 10, 0x6f64ae);
+    taper(0, .6f, 0, .29f, .27f, .05f, 10, 0xf2e6da);
+    int first = nv;
+    for (int i = 0; i < 5; i++) {
+        float a = i * 1.257f, r = i ? .13f : 0, h = i ? .26f : .46f;
+        taper(r * sinf(a), .6f, r * cosf(a), .07f, .075f, h * .6f, 6, i ? 0x6fd6ea : 0xa8f4f0);
+        taper(r * sinf(a), .6f + h * .6f, r * cosf(a), .075f, 0, h * .4f + .01f * sinf(t + i), 6, 0xdffff6);
+    }
+    for (int i = first; i < nv; i++)
+        verts[i].a = 0;
+}
+
 void nookFurniture(const Game *g) {
     for (int spot = BAY_FIRST; spot <= BAY_LAST; spot++) {
         V at = bayPos(spot);
@@ -328,6 +347,9 @@ void nookFurniture(const Game *g) {
         switch (id) {
         case EXTRA_STOOL:
             extraStool();
+            break;
+        case NIGHT_LIGHT:
+            nightLight(g->poseTime * DT);
             break;
         case SEED_CHEST:
             chest();

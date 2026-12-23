@@ -2379,3 +2379,44 @@ No frame reached 50 ms in play. One transition took 50.3 ms. The longest save wa
 The display check passed for 42 slips, ten print questions, 55 plates, 38 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 186 fields in 0.81 and 0.82, from either bank. The 0.81 game and a verified snapshot are kept under `.pre-082`. All 39 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for finding the door in the snow, reading the scales at arm's length, the timing of the slow pull, the difficulty of the Colossus for a young player and both new tunes by ear.
+
+## 0.83 · Somebody Singing Low
+
+[Somebody Singing Low](TRAVELERS_GUIDE.md#somebody-singing-low) adds story 42, a town, a second school of magic, two puzzles, a song and an optional signed dungeon. `underdeep` plays the whole chapter, settles everything in the unlit rooms, goes back up for the find in the mine and ends with 559 XP and 184 coins.
+
+* All 81 routes and 43 groups of unit checks passed on the plain build, under ASan and UBSan, and on ARMv7 under QEMU. So did the campaign, now 42 stories long, and save migration. The sound check passed on both. The picture suite printed 92 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 83 replays cover 872,851 frames.
+* **All 80 routes that existed in 0.82 were recorded on both builds.** Seventy-six are byte-identical, and so is the two-part `adventure`. `odyssey` goes on to the new chapter. `spar`, `kestrel` and `crossing` page through the list of practice lines, which now has Glow in it, so they press Right once more.
+* [A finished 0.82 traveler](../tests/fixtures/odyssey-082.hex), made by the released 0.82 code, was asleep in the mine where the round lid now is. They woke beside it on clear ground, knocked and kept every page, job and coin. The save grew from 1,400 to 1,408 bytes.
+* Every stack of pans and every patch of lake was solved from every state a player can reach. The song was sung nine ways, by a player who never lets go, one who never hums and others in between, and it always ends with one gold eye.
+* 20,480 combinations of the new record were compared with an independent rule. 345 are fair and the rest are refused.
+* Tests and pictures found faults before release. Glow did nothing in a peaceful room. The Big Dim's hem sank through the floor. The words on one work slip were too wide. The goal marker sat on the traveler's nose up close. All are fixed.
+* Visibility matched full geometry in all 32 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`underdeep`](../benchmarks/desktop/0.83-underdeep-480.csv.gz) had a 0.261 ms median, with 0.225 ms in Hushwater, 0.234 ms at the Pillow and 0.276 ms in the unlit rooms. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.82 median ms | 0.83 median ms | 0.82 p99 | 0.83 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.282 | 0.286 | 0.610 | 0.595 |
+| Village | 0.340 | 0.342 | 0.559 | 0.559 |
+
+* The package is 24,619,023 bytes, SHA-256 `7d5fdc4e10a80ba8d426f04cd8055d6b576651b92437ee1f2b260496c70e71d8`, with 87 manifest entries. The ARM executable is `2328d93611eda0a3b139b3697550f78b2897e9295605093efcba8c879d3ca554`.
+
+### Physical 0.83
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and charging, 440 MiB available and 44.2 GiB free before transfer. Both runs used the verified package in its staging folder and a disposable profile. The same files were then moved into place and their checksums verified. The recording was not repeated after installation.
+
+A 2,190-frame recording starts in Hushwater. It wakes the lake, reads the letters, sings all five lines at the Pillow, then goes past the red sign to settle a Dimling, a Snuffer and the Big Dim. It ended with the expected 2,414 XP and 106 coins. The pans were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Hushwater | 330 | 18.14 | 18.32 | 19.12 | 25.50 | 55.12 |
+| The Pillow | 224 | 18.14 | 18.26 | 18.99 | 19.01 | 55.15 |
+| The unlit rooms | 559 | 18.14 | 18.31 | 19.06 | 19.63 | 55.13 |
+| Menus, the lake and the song | 1,057 | 18.14 | 18.30 | 19.08 | 36.11 | 55.03 |
+| Transitions | 19 | 18.18 | 36.49 | 36.49 | 36.49 | 49.59 |
+
+No frame reached 50 ms anywhere. The longest save was 2.8 ms. Peak RSS was 46,104 KiB.
+
+The display check passed for 45 slips, ten print questions, 59 plates, 41 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 187 fields in 0.82 and 0.83, from either bank. The 0.82 game and a verified snapshot are kept under `.pre-083`. All 40 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for finding the lid, humming with the breath, how dark the unlit rooms look in daylight, telling the real Big Dim apart and both new tunes by ear.

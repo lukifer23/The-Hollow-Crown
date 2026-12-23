@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -151,6 +151,15 @@ static void quests(Game *g) {
                              {"Tooth", p->ember & PULLED_SPLINTER}});
         if (done)
             label(55, 366, 0, TEAL, "Smith's apron   /   A stool from Ondra");
+        else
+            label(55, 366, 0, MUTED, "Nothing to fight    /    Y   Read a hint");
+    } else if (g->row == Q_DEEP) {
+        milestones((Entry[]){{"Pans", p->deep & HUNG_PANS},
+                             {"Lake", p->deep & LIT_LAKE},
+                             {"Letters", p->deep & READ_LETTERS},
+                             {"Song", p->deep & SANG_LOW}});
+        if (done)
+            label(55, 366, 0, TEAL, "Quilted nightcoat   /   A night light");
         else
             label(55, 366, 0, MUTED, "Nothing to fight    /    Y   Read a hint");
     } else if (g->row == Q_TRACKS) {
@@ -431,6 +440,8 @@ static void skills(Game *g) {
         practice = "Cold wick   /   Frost only costs 9 mana.";
     else if (g->row == DEFENSE && (p->briar & BRAMBLE_STEP))
         practice = "Bramble step   /   A close dodge snags whoever swung.";
+    else if (g->row == SORCERY && (p->deep & KNOWS_GLOW))
+        practice = "L1 + A   Frost slows a foe      L1 + Y   Glow dazzles it";
     else if (g->row == SORCERY && knowsFrost(p))
         practice = "Frost   /   L1 and A slows a foe. Then hit it hard.";
     else if (g->row == DEFENSE && (p->crypt & TIDE_CLASP))
@@ -827,7 +838,7 @@ void drawJournal(Game *g) {
             skyMap(g);
         else if (g->p.area == TRAINING)
             watchMap(g);
-        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || signedDanger(g->p.area))
+        else if (places[g->p.area].underground || g->p.area == SCHOOLROOM || g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE || g->p.area == UNDERDEEP || g->p.area == PILLOW || signedDanger(g->p.area))
             underMap(g);
         else if (g->p.area == FIELD && g->desk.mode)
             atlasView(g);

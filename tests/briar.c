@@ -130,9 +130,9 @@ static Cmd duel(int n, bool frost) {
     float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z), face = atan2f(x, z);
     Point to = {e->x, e->z};
     bool chase = true, guard = false;
-    for (int k = BRIAR_FOES; k < WORK_END; k++) {
+    for (int k = BRIAR_FOES; k < DEEP_END; k++) {
         const Enemy *f = g.enemy + k;
-        if (!hostile(&g, k))
+        if (!hostile(&g, k) || decoy(k))
             continue;
         float fx = f->x - g.p.x, fz = f->z - g.p.z, fd = dist(fx, fz);
         int what = encounters[k].kind;
@@ -149,7 +149,7 @@ static Cmd duel(int n, bool frost) {
         }
         if (f->pulse && f->wave && fabsf(ringAt(f, what) - fd) < 1.1f && ringAt(f, what) < fd + .2f)
             c.hit |= Y;
-        else if (f->wind && !f->pulse && (what == OLD_HEDGE || what == COLOSSUS) && !f->move && f->wind < 7 && fd < 5.2f) {
+        else if (f->wind && !f->pulse && (what == OLD_HEDGE || what == COLOSSUS || what == BIG_DIM) && !f->move && f->wind < 7 && fd < 5.2f) {
             c.x = sinf(atan2f(-fx, -fz) - g.p.yaw); // Too heavy for a shield. Roll away.
             c.z = cosf(atan2f(-fx, -fz) - g.p.yaw);
             c.hit |= B;
@@ -169,6 +169,11 @@ static Cmd duel(int n, bool frost) {
         fabsf(remainderf(face - g.p.yaw, 2 * PI)) < .2f && !e->under) {
         c.held = L;
         c.hit = g.shield ? A : L;
+        return c;
+    }
+    if (deepFoe(n) && kind != SNUFFER && !inLight(&g, e->x, e->z) && d < 4.6f && g.mana >= GLOW_COST && !g.attack && !g.fight.glow && !g.y) {
+        c.held = L;
+        c.hit = g.shield ? Y : L;
         return c;
     }
     float wall = 0;

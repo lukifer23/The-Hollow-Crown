@@ -27,7 +27,7 @@ static float rough(int i) {
     return v - floorf(v);
 }
 // Rock walls all the way round, in three courses that lean in as they rise.
-static void cavern(float w, float d, float high, Color stone, Color roof, int seed) {
+void cavern(float w, float d, float high, Color stone, Color roof, int seed) {
     enum { TIERS = 4 };
     for (int side = 0; side < 4; side++) {
         bool along = side < 2; // North and south run along x
@@ -59,7 +59,7 @@ static void cavern(float w, float d, float high, Color stone, Color roof, int se
             quad(p[0], p[1], p[2], p[3], shade(roof, .8f + .3f * rough(seed + i * 3 + j * 11)));
         }
 }
-static void flags(float w, float d, float size, Color c, int seed, float gap0, float gap1) {
+void flagstones(float w, float d, float size, Color c, int seed, float gap0, float gap1) {
     int nx = (int)(w * 2 / size), nz = (int)(d * 2 / size);
     for (int j = 0; j < nz; j++)
         for (int i = 0; i <= nx; i++) {
@@ -72,7 +72,7 @@ static void flags(float w, float d, float size, Color c, int seed, float gap0, f
                  shade(c, .82f + .28f * rough(seed + i * 5 + j * 37)));
         }
 }
-static void boulder(float x, float y, float z, float r, float h, Color c, int seed) {
+void boulder(float x, float y, float z, float r, float h, Color c, int seed) {
     taper(x, y - .1f, z, r, r * .86f, h * .5f, 7, shade(c, .84f + .1f * rough(seed)));
     taper(x + .1f * r, y - .1f + h * .5f, z, r * .86f, r * .34f, h * .5f, 7, shade(c, 1.02f + .1f * rough(seed + 1)));
 }
@@ -135,7 +135,7 @@ static void doorFrame(float x, float z, Color c) {
 void emberTown(void) {
     float w = places[EMBERFALL].width, d = places[EMBERFALL].depth;
     box3(0, -.4f, 0, w, .37f, d, ROCKDEEP);
-    flags(w, d, 1.9f, FLAG, 5, 99, 99);
+    flagstones(w, d, 1.9f, FLAG, 5, 99, 99);
     cavern(w, d, 9.4f, ROCKWARM, ROCK, 3);
     static const Color doors[] = {0x3f7f86, 0xc4574a, 0xe0a63a};
     for (int i = 0; i < 3; i++)
@@ -227,7 +227,7 @@ void emberTown(void) {
     }
     skyDoor(EMBER_OUT, false);
 }
-static void steam(float x, float y, float z, float t, float r) {
+void steam(float x, float y, float z, float t, float r) {
     for (int j = 0; j < 4; j++) {
         float k = fmodf(t * .6f + j, 4), a = sinf(PI * k / 4);
         taper(x + .2f * sinf(t + j) + .06f * k, y + k * .6f, z + .1f * cosf(t + j * 2), r * (.4f + .2f * k) * a, r * (.5f + .2f * k) * a, .4f * r * (a + .1f), 6, 0xd9c8c4);
@@ -532,7 +532,7 @@ static void rail(float x0, float z0, float x1, float z1) {
 void oldWorkings(void) {
     float w = places[OLD_WORKINGS].width, d = places[OLD_WORKINGS].depth;
     box3(0, -.4f, 0, w, .37f, d, 0x2b2234);
-    flags(w, d, 2.3f, 0x67565e, 23, 99, 99);
+    flagstones(w, d, 2.3f, 0x67565e, 23, 99, 99);
     cavern(w, d, 8.6f, 0x57424f, 0x3d3142, 17);
     for (int i = 0; i < workWallCount; i++) {
         const CryptWall *r = workWalls + i;

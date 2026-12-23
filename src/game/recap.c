@@ -39,6 +39,9 @@ enum Plate {
     EMBER_PLATE,
     SPLINTER_PLATE,
     DIGGER_PLATE,
+    WHISPER_PLATE,
+    LOW_PLATE,
+    DIM_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -113,6 +116,12 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << SPLINTER_PLATE;
     if (p->ember & SAW_COLOSSUS)
         pages |= 1ull << DIGGER_PLATE;
+    if (p->deep & ENTERED_DEEP)
+        pages |= 1ull << WHISPER_PLATE;
+    if (p->deep & MET_EIDER)
+        pages |= 1ull << LOW_PLATE;
+    if (p->deep & SAW_BIG_DIM)
+        pages |= 1ull << DIM_PLATE;
     return pages;
 }
 
@@ -821,13 +830,57 @@ static StoryCard stillDigging(const Save *p) {
     return card;
 }
 
+static StoryCard townOfWhispers(const Save *p) {
+    StoryCard card = {WHISPER_PLATE, Q_DEEP, "The town that whispers",
+                      "Under the mine there's a town where nobody shouts, not even at dinner. It isn't a rule. Somebody very "
+                      "big is asleep next door.",
+                      "What happens if a pan falls?"};
+    if (p->deep & READ_LETTERS) {
+        card.title = "Forty-one letters";
+        card.memory = "The palace took the light out of the rock and the sleeper rolled. Hushwater wrote to say please "
+                      "stop. Forty-one times. Every letter came back. 'He will send word.'";
+        card.question = "Who will carry letter forty-two?";
+    } else if (p->deep & LIT_LAKE) {
+        card.memory = "The lake went dark when the palace took its light. We woke it up, one nudge at a time. Nod is "
+                      "sixty-four and had never seen it blue.";
+        card.question = "Why did they need the light so badly?";
+    }
+    return card;
+}
+static StoryCard theLowSong(const Save *p) {
+    StoryCard card = {LOW_PLATE, Q_DEEP, "Somebody singing low",
+                      "Eider hums to the sleeper all night so that it won't wake and roll on anybody. Eider's gran did it, "
+                      "and hers. Nobody has ever had a night off.",
+                      "Can two people share a song?"};
+    if (p->deep & SANG_LOW) {
+        card.title = "It turned over";
+        card.memory = "I hummed when it breathed out. One gold eye opened and looked at me. It wasn't cross. It was only "
+                      "checking. Then it rolled over, and Eider went to bed.";
+        card.question = "What's making that light, out by the sea?";
+    }
+    return card;
+}
+static StoryCard afraidOfTheDark(const Save *p) {
+    StoryCard card = {DIM_PLATE, Q_DEEP, "Three of it",
+                      "The palace took the light out of the old rooms and left the dark behind. It's huge, and it keeps "
+                      "hiding. Nobody ever has to go in there.",
+                      "What does a shadow want?"};
+    if (p->deep & BEAT_BIG_DIM) {
+        card.title = "Afraid of the dark";
+        card.memory = "It had been putting out lamps because it wanted one and didn't know how to hold it. Tuck gave it a "
+                      "small one. It's about the size of a cushion now.";
+        card.question = "Do shadows sleep with the light on?";
+    }
+    return card;
+}
+
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

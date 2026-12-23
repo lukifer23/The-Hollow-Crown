@@ -398,6 +398,7 @@ static void (*const checks[])(void) = {
     outlying7,
     lodgeChecks,
     emberChecks,
+    deepChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -581,6 +582,8 @@ int main(int argc, char **argv) {
         roadhouseOpens();
     else if (!strcmp(argv[2], "ember_opens"))
         emberOpens();
+    else if (!strcmp(argv[2], "deep_opens"))
+        deepOpens();
     else if (!strcmp(argv[2], "choir_opens"))
         choirOpens();
     else if (!strcmp(argv[2], "keeper")) {
@@ -624,6 +627,14 @@ int main(int argc, char **argv) {
         frostWalk();
         emberWalk();
         workingsWalk();
+    } else if (!strcmp(argv[2], "underdeep")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        frostWalk();
+        emberWalk();
+        deepWalk();
+        unlitWalk();
     } else if (!strcmp(argv[2], "riverjobs")) {
         owlholdWalk(false);
         marchWalk(true);

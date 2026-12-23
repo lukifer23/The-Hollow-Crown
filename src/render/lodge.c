@@ -109,10 +109,12 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     float to = atan2f(g->p.x - at.x, g->p.z - at.z);
     float face = close ? to : home + .18f * sinf(g->poseTime * DT * .31f + seed);
     other.p = (Save){.hp = 100, .area = g->p.area, .x = at.x, .z = at.z, .yaw = face, .hair = who.hair, .skin = who.skin,
-                     .style = who.style, .coat = who.coat, .features = who.features, .outfit = who.outfit};
+                     .style = who.style, .coat = who.coat, .features = who.features, .outfit = who.outfit & (DOZING_OFF - 1)};
     other.page = PLAY;
     other.poseTime = g->poseTime + 61 * seed;
     other.tick = g->tick + 61 * seed;
+    if (who.outfit & DOZING_OFF) // In the middle of a very long blink
+        other.poseTime = other.tick = 130;
     other.opt = g->opt;
     contact(g->p.area, at.x, at.z, .5f, .42f, 150);
     traveler(&other, at, face);

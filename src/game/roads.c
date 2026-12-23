@@ -102,6 +102,23 @@ const Task *roadTo(int from, int to) {
     static const Task up = {0, MINE_UP, "Up the lift"};
     static const Task sign = {0, WORKINGS_GATE, "Nub's red sign"};
     static const Task lamp = {0, WORKINGS_OUT, "Back to Emberfall"};
+    static const Task lid = {0, DEEP_LID, "The round lid in the mine"};
+    static const Task climb = {0, DEEP_UP, "Up to the Listening Mine"};
+    static const Task curtain = {0, PILLOW_DOOR, "Through the quiet curtain"};
+    static const Task back = {0, PILLOW_OUT, "Back through the curtain"};
+    static const Task small = {0, UNLIT_GATE, "The small red sign"};
+    static const Task lamps = {0, UNLIT_OUT, "Back to Hushwater"};
+    if (from == UNLIT_ROOMS && to != UNLIT_ROOMS)
+        return &lamps;
+    if (from == PILLOW && to != PILLOW)
+        return &back;
+    if (from == UNDERDEEP && to != UNDERDEEP)
+        return to == PILLOW ? &curtain : to == UNLIT_ROOMS ? &small : &climb;
+    if (to >= UNDERDEEP && to <= UNLIT_ROOMS && from != to) {
+        if (from == LISTENING_MINE)
+            return &lid;
+        to = LISTENING_MINE;
+    }
     if (from == OLD_WORKINGS && to != OLD_WORKINGS)
         return &lamp;
     if (from == LISTENING_MINE && to != LISTENING_MINE)

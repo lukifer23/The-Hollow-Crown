@@ -44,7 +44,7 @@ int nearest(Game *g) {
             continue;
         if (i >= CRYPT_DOOR && i <= CLASP_STAND && !cryptOpen(&p, i))
             continue;
-        if (i >= FROST_TUB && !(frostOpen(&p, i) && briarOpen(&p, i) && wildOpen(&p, i) && courtOpen(&p, i) && innOpen(&p, i) && emberOpen(&p, i)))
+        if (i >= FROST_TUB && !(frostOpen(&p, i) && briarOpen(&p, i) && wildOpen(&p, i) && courtOpen(&p, i) && innOpen(&p, i) && emberOpen(&p, i) && deepOpen(&p, i)))
             continue;
         if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(&p, i))
             continue;
@@ -208,7 +208,8 @@ void interact(Game *g, int i) {
                                : i < THORN_DOOR ? wildVisit(g, i)
                                : i < SALE_BOARD ? courtVisit(g, i)
                                : i < EMBER_GATE ? innVisit(g, i)
-                               : emberVisit(g, i);
+                               : i < DEEP_LID ? emberVisit(g, i)
+                               : deepVisit(g, i);
         if (!line)
             return;
     }

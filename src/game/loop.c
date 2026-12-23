@@ -224,6 +224,18 @@ static void menu(Game *g, Cmd c) {
         slowPull(g, c);
         return;
     }
+    if (g->page == PAN_STACK) {
+        panShelf(g, c);
+        return;
+    }
+    if (g->page == LAKE_LIGHTS) {
+        wakeLake(g, c);
+        return;
+    }
+    if (g->page == LOW_SONG) {
+        lowSong(g, c);
+        return;
+    }
     if (g->page == INN_BOOK) {
         innInput(g, h);
         return;
@@ -602,6 +614,7 @@ static void playTick(Game *g, Cmd c) {
     courtTick(g);
     cellarTick(g);
     workTick(g);
+    deepTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)
@@ -787,6 +800,7 @@ static void playTick(Game *g, Cmd c) {
     if (c.hit & DOWN)
         consume(g, quickItem(p));
     updateNeighbors(g, false);
+    askGlow(g, &c); // Before the feet hear about it
     travel(g, c);
     if (p->partnership)
         serveCustomers(g, g->moving);

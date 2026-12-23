@@ -579,6 +579,15 @@
           "ask": "Orrin thinks an old stamp can do it.",
           "reply": "A stamp can answer yes. It can't pick your three knocks out of the air. Keep the receipt. It shows something there can still listen.",
           "again": "You're right, a pipe can do that much. I'd give a great deal to hear it change its mind."
+        },
+        {
+          "slot": 8,
+          "key": "UNA_DEEP",
+          "when": "KNOWS_DEEP",
+          "after": [],
+          "ask": "There's a town under the mine.",
+          "reply": "Under it? I've had a page headed 'Rumors of Pans' for six years! Do they have books? Do they have quiet books? Can I be very, very quiet?",
+          "again": "I've been practising. Orrin said, 'What?' three times. It's going well."
         }
       ]
     },
@@ -2029,6 +2038,15 @@
           "ask": "Joss showed me how to ask water.",
           "reply": "Then you can see the little court behind the boat houses. We leave the bench out for ferrymen. It's been a long time since anyone sat on it.",
           "again": "Go round by the west ropes and look for seven rings. They've been waiting patiently."
+        },
+        {
+          "slot": 12,
+          "key": "SEDGE_LOWSONG",
+          "when": "KNOWS_DEEP",
+          "after": [],
+          "ask": "I met somebody who hums all night.",
+          "reply": "Slow, like a boat at its mooring? I KNEW it. It comes up through the hull. I've been rowing in time to that for years.",
+          "again": "Tell them thank you. It's very good for the knees."
         }
       ]
     },
@@ -2609,6 +2627,162 @@
           "ask": "How's the Colossus getting on?",
           "reply": "It's got my blanket and a mug. It can't drink. But it holds the mug really nicely. I think it just wanted to hold something that wasn't a rock.",
           "again": "I told it a story yesterday. It ticked at the good bits."
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "speaker": "NOD",
+      "name": "Nod",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "NOD_QUIET",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Is everybody here always quiet?",
+          "reply": "We had a loud one once. Uncle Boom. Lovely man. He lives on the coast now. On a very clear night you can still hear him say good morning.",
+          "again": "He writes us letters. Even the letters are loud."
+        },
+        {
+          "slot": 2,
+          "key": "NOD_STEPS",
+          "when": "SAW_DOORSTEPS",
+          "after": [],
+          "ask": "Why keep all the old doorsteps?",
+          "reply": "So the new street has the old street in it. When it rolled, you grabbed a baby and a doorstep. Gran always did it in that order.",
+          "again": "I sit on ours on Sundays. It's got a dip in it, just my size. Well. Gran's size."
+        },
+        {
+          "slot": 3,
+          "key": "NOD_LETTERS",
+          "when": "READ_RACK",
+          "after": [],
+          "ask": "Who stamped all those letters?",
+          "reply": "Somebody with a stamp. Never a name. I used to be cross. Now I wonder if they were waiting for word too, same as everybody.",
+          "again": "If you find them, be polite first. Then be the other thing, if you need to."
+        },
+        {
+          "slot": 4,
+          "key": "NOD_LAKE",
+          "when": "LAKE_AWAKE",
+          "after": [],
+          "ask": "What do you think of the lake?",
+          "reply": "I cried in my soup. Good crying. I'd told everyone it was probably green. It's BLUE. I've never been so happy to be wrong.",
+          "again": "I go and check it every morning. Still blue."
+        },
+        {
+          "slot": 5,
+          "key": "NOD_WORD",
+          "when": "TURNED_OVER",
+          "after": [],
+          "ask": "What should letter forty-two say?",
+          "reply": "I wrote 'Please.' Then I couldn't think how to go on. So I left room. I thought you might want to say the rest yourself.",
+          "again": "No rush. It's waited this long. It can wait till you've had supper."
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "speaker": "TUCK",
+      "name": "Tuck",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "TUCK_LOUD",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Do you ever want to shout?",
+          "reply": "EVERY DAY. Oops. There's a cushion for it. You put your face in and shout, and then you put the cushion back for the next person.",
+          "again": "It's quite a flat cushion."
+        },
+        {
+          "slot": 2,
+          "key": "TUCK_GLOW",
+          "when": "LAKE_AWAKE",
+          "after": [],
+          "ask": "Who taught you to make light?",
+          "reply": "Nobody! I had a bad dream and there wasn't a lamp, so I thought about our kitchen window very hard. And my hands went all gold.",
+          "again": "You can't do it cross. I've tried. You just get warm hands."
+        },
+        {
+          "slot": 3,
+          "key": "TUCK_NEWT",
+          "when": "LAKE_AWAKE",
+          "after": [],
+          "ask": "What are the newts called?",
+          "reply": "Lamp newts. That one's Biscuit. That one's Other Biscuit. They turn their tails off when they go to sleep. So do I. I mean, my lamp.",
+          "again": "Biscuit had babies. They're all called Crumb."
+        },
+        {
+          "slot": 4,
+          "key": "TUCK_EYE",
+          "when": "TURNED_OVER",
+          "after": [],
+          "ask": "Were you scared when it moved?",
+          "reply": "A bit. My bed went sideways. Then it went back. Then nothing fell down! Because of the pans! We're heroes, you and me. Pan heroes.",
+          "again": "I drew the eye. I used up all the yellow."
+        },
+        {
+          "slot": 5,
+          "key": "TUCK_DIM",
+          "when": "DIM_HOME",
+          "after": [],
+          "ask": "How's the small dim?",
+          "reply": "It's got my old lamp. It doesn't put it out. It just looks at it. I read it a story and it went all flat, like a rug. I think that's happy.",
+          "again": "It likes the one about the bear. Don't tell it how it ends."
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "speaker": "EIDER",
+      "name": "Eider",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "EIDER_SONG",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "How do you sing all night?",
+          "reply": "You don't sing at it. You sing next to it. Same as sitting with anybody. If I get tired I hum. If I get very tired I think about humming.",
+          "again": "Once I hummed a recipe. It slept beautifully. It must have been the leeks."
+        },
+        {
+          "slot": 2,
+          "key": "EIDER_WAKE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What if it woke up properly?",
+          "reply": "It wouldn't mean any harm. But you know when you stretch, and knock the cup off the table? We're the cup.",
+          "again": "So nobody's cross with it. You can't be cross with somebody for stretching."
+        },
+        {
+          "slot": 3,
+          "key": "EIDER_LIGHT",
+          "when": "READ_RACK",
+          "after": [],
+          "ask": "Why did they take the light?",
+          "reply": "To keep somebody warm, I expect. That's the trouble. It was a kind reason. It just wasn't theirs to give away.",
+          "again": "I'd have lent it, you know. If somebody had come and asked."
+        },
+        {
+          "slot": 4,
+          "key": "EIDER_SLEEP",
+          "when": "TURNED_OVER",
+          "after": [],
+          "ask": "Did you sleep well?",
+          "reply": "I slept so well I forgot my own name. Nod had to tell me. Then I remembered I don't have to be anywhere, and I did it again.",
+          "again": "I dreamed I was somewhere noisy. It was marvelous."
+        },
+        {
+          "slot": 5,
+          "key": "EIDER_SEA",
+          "when": "TURNED_OVER",
+          "after": [],
+          "ask": "What's through the new gap?",
+          "reply": "The sea, a long way up. When I was small they said there was a house of glass out there, with a picture in it that nobody had painted over.",
+          "again": "I'd go and look. But first I'm going to have a lie down."
         }
       ]
     }

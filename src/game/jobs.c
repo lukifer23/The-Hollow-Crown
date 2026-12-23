@@ -289,7 +289,25 @@ static const Job jobs[JOB_END] = {
                        {GO("Listen by the gate in Emberfall"), GO("Listen by the hot spring"),
                         GO("Listen by Shale's wall")},
                        {"In. Out. One.", "In. Out. Two. Plop.", "In. Out. Three."},
-                       {EMBERFALL, EMBERFALL, LISTENING_MINE}}};
+                       {EMBERFALL, EMBERFALL, LISTENING_MINE}},
+    [SOFT_FEET] = {GATHER, 11, "Something soft for slippers", "Nod",
+                   "A visitor came in clogs. CLOGS. Four starblooms, please, to stuff some spare slippers. Quick as you can. Quietly as you can.",
+                   "Lovely. I put them on and walked up behind Tuck. Tuck didn't hear me. Tuck did when I fell over.", STARBLOOM, 4,
+                   .step = {GO("Find 4 starblooms")}},
+    [QUIET_PIE] = {DELIVER, 14, "One pie, no crunch", "Tuck",
+                   "Marn makes a pie with no crust, so it doesn't crunch. It's for Eider, for when Eider wakes up. Please carry it flat.",
+                   "Eider woke up, ate the whole pie, said 'hm hmm' and went back to sleep. Tuck is so proud.", 0, 2,
+                   {{2.6f, 18.4f}, {-2.2f, 2.4f}},
+                   {GO("Pick up the pie at Marn's inn"), GO("Leave the pie by Eider")},
+                   {"Pie packed   /   Keep it flat", "Shh. It's on the little table."},
+                   {FIELD, PILLOW}},
+    [THREE_NAPS] = {LOOKOUT, 12, "Who's asleep?", "Nod",
+                    "I like to know everybody's all right. Look at the lake, then the street, then the sleeper. If they're asleep, don't tell them.",
+                    "All three asleep? That's a full house. I might even sit down.", 0, 3,
+                    {{-6.8f, -3.2f}, {6.8f, 9.6f}, {5.4f, 7}},
+                    {GO("Look in on the lake"), GO("Look in on the street"), GO("Look in on the sleeper")},
+                    {"One newt, upside down. Asleep.", "Somebody's snoring in B flat.", "In. Out. Very asleep."},
+                    {UNDERDEEP, UNDERDEEP, PILLOW}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -312,7 +330,7 @@ _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_PO
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
                    HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
                    PIES_TONIGHT == HICCUP_HONEY + ESCORT && TWO_LENSES == PIES_TONIGHT + ESCORT &&
-                   JOB_END == TWO_LENSES + ESCORT,
+                   SOFT_FEET == TWO_LENSES + ESCORT && JOB_END == SOFT_FEET + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -358,13 +376,18 @@ bool innJob(int id) {
     return id >= PIES_TONIGHT && id < TWO_LENSES;
 }
 bool emberJob(int id) {
-    return id >= TWO_LENSES && id < JOB_END;
+    return id >= TWO_LENSES && id < SOFT_FEET;
+}
+bool deepJob(int id) {
+    return id >= SOFT_FEET && id < JOB_END;
 }
 bool jobOpen(const Save *p, int id) {
     if (innJob(id))
         return p->inn & (id == PIES_TONIGHT ? HIRED_BRAM : id == FIDDLE_STRING ? HIRED_FIG : INN_OPENED);
     if (emberJob(id))
         return p->ember & (id == WARM_HINGE ? LIT_FORGE : MET_SHALE);
+    if (deepJob(id))
+        return p->deep & TOLD_NOD;
     if (!roadJob(id))
         return id > NO_JOB && id < JOB_END;
     if (!(p->hold & OWL_BADGE))
@@ -406,6 +429,8 @@ int boardSite(const Save *p) {
 static int offerAfter(const Save *p, int slot, int turns) {
     if (!eastward(p) && slot < ESCORT && jobOpen(p, PIES_TONIGHT + slot) && (p->sunrises + turns) % 4 == 2)
         return PIES_TONIGHT + slot;
+    if (!eastward(p) && slot < ESCORT && jobOpen(p, SOFT_FEET + slot) && (p->sunrises + turns) % 8 == 4)
+        return SOFT_FEET + slot;
     if (!eastward(p) && slot < ESCORT && jobOpen(p, TWO_LENSES + slot) && (p->sunrises + turns) % 4 == 0)
         return TWO_LENSES + slot;
     if (!eastward(p))

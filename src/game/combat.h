@@ -3,7 +3,7 @@
 // two legacy victories are kept in the original quest flags.
 enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN,
        HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, RATTLER, BIG_CAP, STILTS, BRIAR_KING, OLD_CORD,
-       POTLING, SKILLET, BIG_COPPER, CLINKER, HUFFER, COLOSSUS, SPECIES };
+       POTLING, SKILLET, BIG_COPPER, CLINKER, HUFFER, COLOSSUS, DIMLING, SNUFFER, BIG_DIM, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -40,7 +40,12 @@ enum {
     COLOSSUS_FOE = WORK_FOES + 5,
     SPILLED_FOES, // Two more, out of its own firebox
     WORK_END = SPILLED_FOES + 2,
-    ENCOUNTERS = WORK_END
+    DEEP_FOES = WORK_END, // Four dimlings and two snuffers in the unlit rooms
+    BIG_DIM_FOE = DEEP_FOES + 6,
+    SHADE_FOES,                    // Two that only look like it
+    CURIOUS_FOES = SHADE_FOES + 2, // And two small ones, late in the evening
+    DEEP_END = CURIOUS_FOES + 2,
+    ENCOUNTERS = DEEP_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;
@@ -154,6 +159,7 @@ enum {
     STARWEAVE,
     KESTREL,
     FROST_FAN,
+    GLOW_RING,
     FORMS
 };
 enum {
@@ -219,6 +225,8 @@ typedef struct {
     int impactTime, amount, lastTarget, lastForm, hurtTime;
     int chosen; // The foe picked with A, plus one. Zero follows the nearest.
     bool askFrost; // L1 and A, already checked against the lesson.
+    bool askGlow;  // L1 and Y, the same.
+    int glow;      // Ticks of light left. It goes where you go.
     int broken; // Ticks until the shield arm recovers from a broken guard.
 } Fight;
 enum { FROST_COST = 14, FROST_CONTACT = 13, CHILL = 210, SHATTER = 60 };

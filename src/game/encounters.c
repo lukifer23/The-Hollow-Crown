@@ -74,6 +74,17 @@ const Encounter encounters[] = {
     [COLOSSUS_FOE] = {"Ashen Colossus", COLOSSUS, OLD_WORKINGS, 0, 14, 250, 0, 0, 0, 0},
     [SPILLED_FOES] = {"Clinker", CLINKER, OLD_WORKINGS, -12, 10, 44, 0, 0, 0, 0},
     [SPILLED_FOES + 1] = {"Clinker", CLINKER, OLD_WORKINGS, 12, 10, 44, 0, 0, 0, 0},
+    [DEEP_FOES] = {"Dimling", DIMLING, UNLIT_ROOMS, 3.2f, -8, 40, 0, 0, 0, 0},
+    [DEEP_FOES + 1] = {"Dimling", DIMLING, UNLIT_ROOMS, -11.4f, .4f, 40, 0, 0, 0, 0},
+    [DEEP_FOES + 2] = {"Dimling", DIMLING, UNLIT_ROOMS, 11.4f, 2, 40, 0, 0, 0, 0},
+    [DEEP_FOES + 3] = {"Dimling", DIMLING, UNLIT_ROOMS, 1.4f, 4.4f, 40, 0, 0, 0, 0},
+    [DEEP_FOES + 4] = {"Snuffer", SNUFFER, UNLIT_ROOMS, -3, -3.4f, 42, 0, 0, 0, 0},
+    [DEEP_FOES + 5] = {"Snuffer", SNUFFER, UNLIT_ROOMS, 6.8f, -2.4f, 42, 0, 0, 0, 0},
+    [BIG_DIM_FOE] = {"The Big Dim", BIG_DIM, UNLIT_ROOMS, 0, 14.4f, 230, 0, 0, 0, 0},
+    [SHADE_FOES] = {"The Big Dim", BIG_DIM, UNLIT_ROOMS, -5.6f, 11.6f, 1, 0, 0, 0, 0},
+    [SHADE_FOES + 1] = {"The Big Dim", BIG_DIM, UNLIT_ROOMS, 5.6f, 11.6f, 1, 0, 0, 0, 0},
+    [CURIOUS_FOES] = {"Dimling", DIMLING, UNLIT_ROOMS, -11, 10.4f, 40, 0, 0, 0, 0},
+    [CURIOUS_FOES + 1] = {"Dimling", DIMLING, UNLIT_ROOMS, 11, 10.4f, 40, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -101,6 +112,9 @@ const Species species[] = {
     [CLINKER] = {2.3f, 8.8f, 13, .46f, 6.6f, 46, 74, 12, CHARGER},
     [HUFFER] = {1.8f, 9, 12, .52f, 5, 52, 86, 7, 0},
     [COLOSSUS] = {1.7f, 14, 18, 1.15f, 4.2f, 62, 72, 14, MASSIVE | RAMMER},
+    [DIMLING] = {2.6f, 8, 12, .42f, 2.4f, 48, 72, 9, 0},
+    [SNUFFER] = {2, 9.4f, 12, .42f, 8.4f, 56, 84, 8, 0},
+    [BIG_DIM] = {2, 14, 18, 1, 4, 64, 72, 14, MASSIVE},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
 
@@ -119,6 +133,7 @@ void populate(Game *g) {
     wakeCourt(g);
     wakeCellar(g);
     wakeWorkings(g);
+    wakeUnlit(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -212,7 +227,11 @@ static void release(Game *g, int n, bool line, float distance) {
         // Two hot stones, one either side of where you were. One, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
             fire(g, n, 0, e->x, e->z, e->aim + .2f * k, 14, s->damage * 2 / 3);
-    } else if (kind == LANTERN_MOTH) {
+    } else if (kind == BIG_DIM && e->move == BLOTS) {
+        // Three blots with gaps to stand in. Two, in the gentlest mode.
+        for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
+            fire(g, n, 0, e->x, e->z, e->aim + (g->opt.mode ? .3f * k : .5f * k - .25f), 14, s->damage * 2 / 3);
+    } else if (kind == LANTERN_MOTH || kind == SNUFFER) {
         fire(g, n, 0, e->x, e->z, e->aim, s->reach + 1.5f, s->damage);
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
@@ -308,7 +327,8 @@ void advanceEnemy(Game *g, int n) {
          king = spawn->kind == BRIAR_KING,
          copper = spawn->kind == BIG_COPPER,
          colossus = spawn->kind == COLOSSUS,
-         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus;
+         dim = spawn->kind == BIG_DIM,
+         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -411,6 +431,8 @@ void advanceEnemy(Game *g, int n) {
         copperMood(g, n, d);
     else if (colossus)
         colossusMood(g, n, d);
+    else if (dim)
+        dimMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1
@@ -424,6 +446,7 @@ void advanceEnemy(Game *g, int n) {
                           : king && e->move      ? 15
                           : copper && e->move    ? 9.5f
                           : colossus && e->move  ? 12
+                          : dim && e->move       ? 12
                                                  : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);
@@ -453,7 +476,7 @@ void advanceEnemy(Game *g, int n) {
         strawStep(g, n);
         return;
     }
-    if (spawn->kind == WISP && line) {
+    if ((spawn->kind == WISP || spawn->kind == SNUFFER) && line) {
         // Never straight at anyone. It circles, and changes its mind.
         float side = (e->attacks + n) % 2 ? .72f : -.72f, a = atan2f(-dx, -dz) + side;
         float ring = 5 + 1.1f * sinf(g->tick * .021f + 2 * n);

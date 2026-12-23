@@ -73,7 +73,7 @@ bool portraitCamera(const Game *g) {
             return true;
         }
     }
-    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB ||
+    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER ||
                             (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
         const Site *s = sites + g->dialog;
         V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : s->z};

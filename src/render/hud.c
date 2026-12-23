@@ -520,6 +520,11 @@ void hud(Game *g) {
     case SLOW_PULL:
         emberPanel(g);
         break;
+    case PAN_STACK:
+    case LAKE_LIGHTS:
+    case LOW_SONG:
+        deepPanel(g);
+        break;
     case SHOP:
     case SUPPLIES:
         drawShop(g);

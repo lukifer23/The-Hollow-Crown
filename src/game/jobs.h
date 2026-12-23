@@ -64,6 +64,10 @@ enum {
     TWO_LENSES,
     WARM_HINGE,
     COUNT_BREATHS,
+    // And from further down, folded very small.
+    SOFT_FEET,
+    QUIET_PIE,
+    THREE_NAPS,
     JOB_END
 };
 typedef struct {
@@ -87,6 +91,7 @@ const Job *jobAt(int id);
 bool roadJob(int id);
 bool innJob(int id);
 bool emberJob(int id);
+bool deepJob(int id);
 bool jobOpen(const Save *p, int id);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);

@@ -71,6 +71,7 @@ void signBoard(const Game *g);
 void waybill(const Game *g);
 void innPanel(const Game *g);
 void emberPanel(const Game *g);
+void deepPanel(const Game *g);
 void placeList(const Game *g);
 void discoveryDot(int x, int y, bool recorded);
 const char *bearing(Point a, Point b);
@@ -98,7 +99,7 @@ enum {
     WHEEL_PATTERN,
     PRINT_COUNT,
     PRINT_COLS = 8,
-    PRINT_ROWS = (PRINT_COUNT + PRINT_COLS - 1) / PRINT_COLS, // Room for two more
+    PRINT_ROWS = (PRINT_COUNT + PRINT_COLS - 1) / PRINT_COLS, // Room for seven more
     PRINT_W = 168,
     PRINT_H = 192
 };

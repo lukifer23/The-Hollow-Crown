@@ -224,6 +224,27 @@ Soundscape listenTo(const Game *g) {
         s.wind = .06f + .24f * out * nearSound(p, 0, 17, 30);
         if (g->page == SLOW_PULL || g->page == CART_SCALES)
             s.music *= .42f;
+    } else if (a == UNDERDEEP) {
+        s.theme = M_DEEP;
+        s.room = .54f;
+        s.drips = .16f;
+        s.water = .18f * nearSound(p, 0, LAKE_Z, 11);
+        s.wind = .1f * (.5f - .5f * sinf(g->poseTime * DT * .8f)) * nearSound(p, 0, 17, 16);
+        if (g->page == PAN_STACK || g->page == LAKE_LIGHTS)
+            s.music *= .42f;
+    } else if (a == PILLOW) {
+        // Somebody very big, breathing. The song page keeps the same time.
+        float out = g->page == LOW_SONG ? g->song.out : .5f - .5f * sinf(g->poseTime * DT * .8f);
+        s.theme = M_DEEP;
+        s.room = .64f;
+        s.wind = .05f + .3f * out * nearSound(p, 0, 14, 30);
+        if (g->page == LOW_SONG)
+            s.music *= .3f;
+    } else if (a == UNLIT_ROOMS) {
+        s.theme = M_DIM;
+        s.room = .6f;
+        s.drips = .2f;
+        s.wind = .07f;
     } else if (a == OLD_WORKINGS) {
         s.theme = M_WORKINGS;
         s.room = .56f;
@@ -322,7 +343,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || (a == OLD_WORKINGS && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

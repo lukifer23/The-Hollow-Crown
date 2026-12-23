@@ -485,11 +485,11 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
-            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= COLOSSUS_SEAT) || i == MARCH_DOOR || i == MARCH_OUT ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= SMALL_DIM) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
-                dist(x - p.x, z - p.z) > 3.31f)
+                dist(x - p.x, z - p.z) > 3.31f && dist(eye.x - x, eye.z - z) > 2.4f)
                 diamond(x, y + (i <= MESS_EAST ? 2.94f : 1.76f) + .061f * sinf(t * 3), z, b.color);
             continue;
         }
@@ -638,6 +638,8 @@ void scene(Game *g) {
         showWildlife(g);
     if (!portrait && outside(a) && g->page >= PLAY)
         showSignal(g);
+    if (g->page >= PLAY && g->fight.glow)
+        glowRound(g);
     if (g->page >= PLAY && (a == BELLBOUGH || a == MARCH || a == BLACKROOT || signedDanger(a) || a == VAULT))
         frostScene(g);
     if (a == TRAINING)
@@ -691,9 +693,18 @@ void scene(Game *g) {
         workScene(g);
     } else if (a == LISTENING_MINE) {
         mineScene(g);
+        deepLid(g);
         workScene(g);
     } else if (a == OLD_WORKINGS)
         workingsScene(g);
+    else if (a == UNDERDEEP) {
+        hushScene(g);
+        workScene(g);
+    } else if (a == PILLOW) {
+        pillowScene(g);
+        workScene(g);
+    } else if (a == UNLIT_ROOMS)
+        unlitScene(g);
     else if (a == BRIAR) {
         briarScene(g);
         workScene(g);

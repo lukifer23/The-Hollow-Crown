@@ -1315,6 +1315,84 @@ def boots_on_the_step(a):
             a.poly(c,(x+k,162),(x+k+4,162),(x+k+4,170),(x+k+7,173),(x+k+7,176),(x+k,176))
 
 
+def town_that_whispers(a):
+    # Round houses, socks on a line, and a lake with nobody home in it.
+    a.poly(INK,(0,0),(168,0),(168,54),(148,30),(126,44),(104,22),(82,40),(58,20),(36,42),(16,28),(0,50))
+    for x,h in ((22,30),(52,24),(110,26),(146,33)):
+        a.line(INK,1.4,(x,0),(x,h)); a.disc(x,h+5,6,INK); a.disc(x,h+5,4.4,GILT)
+    for x,y,r,c,d in ((30,112,27,POP,SEA),(138,110,29,WINE,MINT),(84,92,20,SEA,HONEY)):
+        a.poly(INK,(x-r,y+16),(x-r*.98,y-4),(x-r*.7,y-r*.8),(x,y-r*1.12),(x+r*.7,y-r*.8),(x+r*.98,y-4),(x+r,y+16))
+        a.poly(c,(x-r+3,y+14),(x-r*.98+3,y-3),(x-r*.64,y-r*.7),(x,y-r),(x+r*.64,y-r*.7),(x+r*.98-3,y-3),(x+r-3,y+14))
+        for i in range(5):
+            u=(i-2)*r*.36; a.line(MILK,1,(x+u*.5,y-r*.88),(x+u,y+12))
+        a.line(MILK,1,(x-r+4,y-4),(x+r-4,y-4))
+        a.disc(x,y+5,9.4,INK); a.disc(x,y+5,7.4,d); a.disc(x+3.4,y+5,1.2,INK)
+    a.line(MILK,1.4,(0,62),(48,69),(84,66),(126,70),(168,60))
+    for i in range(8):
+        x=8+i*20; y=65+(i%3); c=(POP,MINT,GILT,MILK)[i%4]
+        a.poly(c,(x,y),(x+6,y),(x+6,y+10),(x+11,y+13),(x+9,y+16),(x,y+15))
+    a.poly(INK,(0,128),(168,124),(168,192),(0,192))
+    a.poly(PINE,(18,152),(50,138),(116,136),(152,150),(128,172),(44,174))
+    for i in range(9):
+        x=38+i*12; y=150+(i*7)%14; a.poly(INDIGO,(x-4,y+6),(x,y-6),(x+4,y+6)); a.line(SEA,1,(x-2,y+4),(x,y-3))
+    # Two people on tiptoe, and one finger.
+    for x,c,s in ((20,GILT,1),(148,RUST,-1)):
+        a.poly(INK,(x-9,186),(x-6,160),(x+6,160),(x+9,186)); a.poly(c,(x-6,184),(x-4,163),(x+4,163),(x+6,184))
+        a.disc(x,153,7.6,INK); a.disc(x,154,5.6,HONEY); a.poly(MILK,(x-8,151),(x-4,143),(x+4,143),(x+9,137),(x+8,151))
+        a.line(INK,3.4,(x+s*5,168),(x+s*8,158)); a.line(HONEY,1.6,(x+s*6,164),(x+s*7,155))
+    a.line(GILT,2,(0,180),(168,180))
+
+
+def the_low_song(a):
+    # One enormous eye, only just open, and somebody very small keeping it company.
+    a.poly(INK,(0,0),(168,0),(168,150),(150,128),(18,128),(0,150))
+    a.poly(WINE,(0,8),(168,8),(168,140),(148,122),(20,122),(0,140))
+    a.poly(RUST,(6,20),(50,12),(118,12),(162,20),(158,62),(128,34),(84,26),(40,34),(10,62))
+    for i in range(18):
+        x=8+(i*31)%154; y=18+(i*17)%96
+        if abs(x-84)>62 or y<34: a.line(GILT,1.6,(x,y),(x+4,y+10))
+    a.poly(INK,(12,78),(40,54),(84,45),(128,54),(156,78),(128,97),(84,104),(40,97))
+    a.poly(GILT,(21,78),(44,60),(84,52),(124,60),(147,78),(124,91),(84,97),(44,91))
+    a.poly(MILK,(40,75),(60,62),(84,58),(84,66),(62,70),(48,80))
+    a.poly(INK,(84,52),(95,75),(84,97),(73,75)); a.disc(89,66,3,MILK)
+    for i in range(9):
+        x=20+i*16; y=96+9*(1-((i-4)/4)**2)
+        for j in range(3): a.poly(INK if j%2 else PINE,(x-6+j,y+j*7),(x+6-j,y+j*7),(x,y+12+j*7))
+    for i in range(9):
+        x=20+i*16; y=60-12*(1-((i-4)/4)**2)
+        a.line(INK,2.6,(x,y),(x+(i-4)*1.3,y-12))
+    a.poly(INK,(0,140),(168,140),(168,192),(0,192))
+    # Two people in a circle of lamplight. Three notes, going up.
+    a.disc(84,170,31,INDIGO)
+    for x,c,h in ((70,SEA,WINE),(98,POP,MILK)):
+        a.poly(INK,(x-13,190),(x-7,168),(x+7,168),(x+13,190)); a.poly(c,(x-10,189),(x-4,171),(x+4,171),(x+10,189))
+        a.disc(x,162,7.4,INK); a.disc(x,163,5.4,HONEY); a.poly(h,(x-7,161),(x-5,154),(x+5,154),(x+7,161))
+    for i,(x,y) in enumerate(((58,140),(52,126),(60,112))):
+        a.disc(x,y,3.4,MINT); a.line(MINT,1.4,(x+3,y),(x+3,y-11)); a.line(MINT,1.6,(x+3,y-11),(x+8,y-8))
+
+
+def afraid_of_the_dark(a):
+    # A very large shadow, and the very small lamp it wanted.
+    a.halo(84,150,9)
+    a.poly(INK,(0,0),(168,0),(168,192),(126,192),(140,120),(120,66),(84,46),(48,66),(28,120),(42,192),(0,192))
+    a.poly(INDIGO,(16,150),(10,96),(26,52),(44,26),(54,40),(84,28),(114,40),(124,26),(142,52),(158,96),(152,150),(134,132),(118,146),(102,130),(84,142),(66,130),(50,146),(34,132))
+    for k in (-1,1):
+        a.disc(84+k*21,76,11,INK); a.disc(84+k*21,76,9,MILK); a.disc(84+k*18,80,4.6,INK); a.disc(84+k*16.6,78,1.5,MILK)
+        a.line(INK,3.6,(84+k*10,57),(84+k*34,63))  # Worried eyebrows
+        a.poly(INDIGO,(84+k*68,106),(84+k*58,128),(84+k*28,144),(84+k*22,137),(84+k*46,118))
+        for j in range(3): a.line(INK,2,(84+k*(24+j*4),142-j),(84+k*(20+j*4),136-j))
+    a.line(INK,3,(76,101),(84,97),(92,101))
+    for x,y in ((40,98),(56,116),(112,114),(130,96),(84,120)):
+        a.disc(x,y,2.6,POP); a.disc(x,y,1.2,MILK)
+    for s in (-1,1):  # It's only this one that is real. The others have no lamps in them.
+        x=84+s*66; a.poly(INDIGO,(x-13,44),(x-10,16),(x,8),(x+10,16),(x+13,44)); a.disc(x-4,24,2.4,WINE); a.disc(x+4,24,2.4,WINE)
+    a.poly(INK,(74,166),(74,142),(84,134),(94,142),(94,166)); a.poly(GILT,(77,163),(77,144),(91,144),(91,163)); a.poly(MILK,(81,163),(84,147),(87,163))
+    a.line(GILT,1.6,(78,136),(84,128),(90,136))
+    a.poly(INK,(0,168),(168,166),(168,192),(0,192)); a.line(GILT,2.2,(0,172),(168,170))
+    a.poly(INK,(106,190),(109,172),(121,172),(124,190)); a.poly(MINT,(109,189),(111,175),(119,175),(121,189)); a.disc(115,166,6.6,INK); a.disc(114,167,4.8,HONEY); a.poly(POP,(108,165),(110,158),(120,158),(122,165))
+    a.line(INK,3.6,(110,176),(97,164)); a.line(MINT,1.8,(110,176),(97,164))
+
+
 def big_copper(a):
     # A pot forty suppers wide. Its lid is a long way from home.
     for i in range(6):
@@ -1426,10 +1504,11 @@ def main():
     pages[27:27] = [(hold_still, INDIGO, SEA), (cross_hedge, INDIGO, WINE), (one_word, INDIGO, WINE)]
     pages[30:30] = [(boots_on_the_step, INDIGO, POP), (big_copper, INK, WINE)]
     pages[32:32] = [(warm_walls, INDIGO, WINE), (what_the_cup_heard, INK, SEA), (still_digging, INK, WINE)]
-    assert len(pages)==38
-    art = Image.new("RGB", (W*8, H*5), INK)
+    pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
+    assert len(pages)==41
+    art = Image.new("RGB", (W*8, H*6), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<35 else i-23, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<38 else i-26, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

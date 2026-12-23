@@ -727,12 +727,24 @@ void odysseyWalk(void) {
     xp = g.p.xp;
     emberWalk();
     reached(Q_EMBER);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_DEEP)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_DEEP && samePages(g.index.missing, onePage(Q_DEEP)));
+    press(B);
+    press(X);
+    // One very small notice, in blue wool.
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    press(B);
+    assert(g.page == PLAY);
+    deepWalk();
+    reached(Q_DEEP);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
            !anyPages(g.index.missing));
-    mark("allFortyOne");
+    mark("allFortyTwo");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
@@ -751,9 +763,15 @@ void odysseyWalk(void) {
     press(B);
     if (g.page == TALK)
         press(B);
-    findCottage("homeFromEmberfall");
+    visitReader(SAGE, NULL);
+    greetReader(SAGE, NULL);
+    askReader("under the mine", NULL);
+    press(B);
+    if (g.page == TALK)
+        press(B);
+    findCottage("homeFromHushwater");
     resumeTrip();
-    assert(g.p.xp == xp + 100 && g.p.gold == 44 && g.p.outfit == SMITH_APRON && g.p.area == HOME &&
+    assert(g.p.xp == xp + 200 && g.p.gold == 44 && g.p.outfit == NIGHTCOAT && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
            (g.p.ember & TOLD_ONDRA) && !(g.p.ember & READ_WORKINGS) && valid(&g.p));
 }
 

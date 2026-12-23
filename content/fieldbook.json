@@ -605,6 +605,50 @@
       "text": "Older than the oldest tree. When it turns over, a valley moves. It doesn't want a crown or a war. It wants to be let sleep.",
       "look": "Put Shale's spare cup to the wall, in the listening mine.",
       "note": "I drew one eyelid. It took four pages. It has eyelashes like fir trees, and it smiles when it breathes out."
+    },
+    {
+      "id": 55,
+      "key": "LEAF_DIMLING",
+      "group": "NIGHT_BOOK",
+      "name": "Dimling",
+      "type": "Lost bit of dark",
+      "home": "The unlit rooms",
+      "text": "What's left when somebody takes the light and forgets the shadow. It hops. In the dark you can hardly hit it. In the light it's as solid as a pudding.",
+      "look": "Read the very small red sign in Hushwater. The unlit rooms are past it.",
+      "note": "Make some light first. It squeaks, and then it drifts off to find a cupboard."
+    },
+    {
+      "id": 56,
+      "key": "LEAF_SNUFFER",
+      "group": "NIGHT_BOOK",
+      "name": "Snuffer",
+      "type": "Candle cap on one leg",
+      "home": "The unlit rooms",
+      "text": "It used to put the candles out at bedtime. It took great pride in it. There are no candles now, so it does lamps, and yours.",
+      "look": "Read the very small red sign in Hushwater. The unlit rooms are past it.",
+      "note": "It leans back, then goes 'pff'. Hold your shield up and your light stays on."
+    },
+    {
+      "id": 57,
+      "key": "LEAF_BIG_DIM",
+      "group": "NIGHT_BOOK",
+      "name": "The Big Dim",
+      "type": "Very large shadow",
+      "home": "The unlit rooms",
+      "text": "A whole room's worth of dark with nowhere to go. When it's worried there are three of it. Only one is real, and the light knows which.",
+      "look": "The far end of the unlit rooms, past the gold line.",
+      "note": "It wasn't putting lamps out to be mean. It wanted one. It has one now, and it's the size of a cushion."
+    },
+    {
+      "id": 58,
+      "key": "LEAF_NEWT",
+      "group": "STREAMS",
+      "name": "Lamp newt",
+      "type": "Newt, switched on",
+      "home": "Hushwater",
+      "text": "It has a light on the end of its tail, and turns it off to sleep. They lived in the dark lake all that time and just got on with it.",
+      "look": "Wake the lake in Hushwater.",
+      "note": "They all blinked together when the sleeper turned over. Then they went back to racing."
     }
   ]
 }

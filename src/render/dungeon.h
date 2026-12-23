@@ -52,6 +52,7 @@ void cellarScene(const Game *g);
 typedef struct {
     int hair, skin, style, coat, features, outfit;
 } Guest;
+enum { DOZING_OFF = 0x100 }; // Along with an outfit, for somebody asleep on their feet
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed);
 void emberTown(void);
 void emberScene(const Game *g);
@@ -60,6 +61,18 @@ void mineScene(const Game *g);
 void oldWorkings(void);
 void workingsScene(const Game *g);
 void colossusSeated(V pos, float yaw, float t);
+void cavern(float w, float d, float high, Color stone, Color roof, int seed);
+void flagstones(float w, float d, float size, Color c, int seed, float gap0, float gap1);
+void boulder(float x, float y, float z, float r, float h, Color c, int seed);
+void steam(float x, float y, float z, float t, float r);
+void hushwater(void);
+void hushScene(const Game *g);
+void pillowRoom(void);
+void pillowScene(const Game *g);
+void unlitRooms(void);
+void unlitScene(const Game *g);
+void deepLid(const Game *g);
+void smallDim(V pos, float t);
 void thornArch(float x, float y, float z, bool crown);
 void frostScene(const Game *g);
 enum { BRIAR_GATE_X = 2 };

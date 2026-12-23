@@ -673,14 +673,14 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1344*960*3
-sheet = Image.frombytes("RGB",(1344,960),printed)
+assert len(printed)==1344*1152*3
+sheet = Image.frombytes("RGB",(1344,1152),printed)
 def print_at(i):
     x, y = i%8*168, i//8*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(35+col)
+    original = print_at(38+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -1588,6 +1588,33 @@ least(ember,"clinkerRoll",(0,240,420,480),lambda r,g,b:r>220 and 110<g<200 and b
 least(ember,"colossus",(260,60,480,290),lambda r,g,b:b>150 and b>r+10,5000)
 least(ember,"nubsSign",(350,150,430,235),lambda r,g,b:r>190 and g<110 and b<100,2000)
 print("PASS a door in the snow, a splinter, a level bridge and a machine that has stopped")
+
+# A town in slippers, a lake with its lamps on, one gold eye and some lost dark.
+def deep_budget(frames):
+    rows = list(frames)
+    for area, enough in ((44,1500),(45,700),(46,900)):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > enough, (area,len(inside))
+        assert all(int(r['tris']) < 40000 for r in inside)
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
+deep = capture(("knittedLid","hushwater","quietPans","darkLake","firstGlow","lakePatch","blueLake","letterRack","thePillow","lowSong",
+                "goldEye","newGap","letterFortyTwo","smallSign","unlitLine","dimlingHop","snufferPuff","bigDim","smallDim","darkNiche"),
+               width=320, route="build/underdeep.txt", index="build/underdeep-points.txt", verify=True,
+               metrics=deep_budget)
+aqua = lambda r,g,b:g>150 and b>140 and g>r+35
+least(deep,"blueLake",(190,250,560,300),aqua,600) # Awake
+assert pixels_in(deep["darkLake"],(190,225,560,300),aqua)<300 # And dozing
+gold = lambda r,g,b:r>200 and 160<g<235 and b<130
+least(deep,"goldEye",(0,60,640,220),gold,20000)
+assert pixels_in(deep["lowSong"],(0,80,640,220),gold)<900 # Shut
+least(deep,"firstGlow",(60,300,600,470),lambda r,g,b:r>g and g>b-8 and r>125,12000) # Warm light on a cold floor
+least(deep,"quietPans",(28,92,216,330),lambda r,g,b:abs(r-0x23)<14 and abs(g-0x2b)<14 and abs(b-0x52)<14,20000)
+least(deep,"unlitLine",(0,310,640,330),lambda r,g,b:r>200 and g>180 and b<170,900)
+least(deep,"bigDim",(150,60,440,320),lambda r,g,b:b>140 and b>g+40 and r>80,9000)
+least(deep,"smallSign",(185,220,250,280),lambda r,g,b:r>120 and r>g+55 and r>b+55,500)
+least(deep,"smallDim",(300,150,640,330),lambda r,g,b:b>120 and b>g+40,700)
+least(deep,"letterRack",(230,150,470,300),lambda r,g,b:r>215 and g>200 and b>170,3000)
+print("PASS quiet pans, a blue lake, one gold eye and a shadow the size of a cushion")
 
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,

@@ -1,4 +1,5 @@
 #include "interface.h"
+#include <string.h>
 #include "rig.h"
 static V at(int area, const Enemy *e, float a, float r, float h) {
     float x = e->x + sinf(a) * r, z = e->z + cosf(a) * r;
@@ -49,7 +50,7 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
-    if (kind == BRIAR_KING && e->move == KING_TOSS) { // Stand in a gap.
+    if ((kind == BRIAR_KING && e->move == KING_TOSS) || (kind == BIG_DIM && e->move == BLOTS)) { // Stand in a gap.
         for (int j = -1; j <= 1; j++) {
             if (!mode && !j)
                 continue;
@@ -99,7 +100,7 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
-    if (kind == LANTERN_MOTH || kind == WISP || (kind != DROWNED_CAPTAIN && e->move == CLOCK_VOLLEY)) {
+    if (kind == LANTERN_MOTH || kind == WISP || kind == SNUFFER || (kind != DROWNED_CAPTAIN && e->move == CLOCK_VOLLEY)) {
         int fan = kind == CROWN_ROOK ? 1 : 0;
         for (int j = -fan; j <= fan; j++) {
             V start = at(area, e, e->aim, 0, .089f);
@@ -293,7 +294,10 @@ void foes(Game *g) {
         Point grade = def->kind == HOUND ? footing(a, x, z, e->yaw, 1) : (Point){0};
         if (e->chill && !e->fading)
             chillMark(e, species[def->kind].radius, (V){x, surface(a, x, z), z});
-        opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
+        if (deepFoe(i))
+            dimBody(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, inLight(g, e->x, e->z));
+        else
+            opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)
@@ -503,6 +507,9 @@ void danger(const Game *g) {
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
+                          : def->kind == BIG_DIM && e->wind && e->move == BLOTS ? "Stand in a gap!"
+                          : def->kind == SNUFFER && e->wind                ? "Shield your light!"
+                          : (def->kind == DIMLING || def->kind == BIG_DIM) && !e->wind ? inLight(g, e->x, e->z) ? "It's lit!   Now!" : "Make some light!"
                           : def->kind == HUFFER && (e->wind || e->drive)   ? "Shield or step aside!"
                           : e->wind && e->move == RUBBLE                   ? g->opt.mode ? "Stand between!" : "Step aside!"
                           : def->kind == COLOSSUS && e->chill              ? "It's cooling!   Now!"
@@ -553,9 +560,12 @@ void danger(const Game *g) {
             does = g->shield ? "A   Frost" : "L1 + A   Frost";
         else if (g->target < 0 && !g->parade.active && foesNear(g, SIGHT_FOE) > 1)
             does = "A   Switch";
+        // In the dark rooms the light matters more than anything else.
+        if ((g->p.deep & KNOWS_GLOW) && g->p.weapon && !g->fight.glow && deepFoe(id) && !e->pulse)
+            does = g->shield ? "Y   Glow" : "L1 + Y   Glow";
         if (does) {
             rect(211, top + 52, 218, 28, INK, 210);
-            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
+            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
         }
     }
     if (f->impactTime && f->lastTarget == id) {

@@ -17,11 +17,12 @@ const Technique forms[FORMS] = {
     [STARWEAVE] = {"Starweave", 56, WEAVE_CAST, WEAVE_LAST, 12},
     [KESTREL] = {"Kestrel", 40, DIVE_LAND, DIVE_LAND + 5, 10},
     [SUNSTRING] = {"Sunstring", 56, TAUT + 1, TAUT + 1, 18},
+    [GLOW_RING] = {"Glow", 34, GLOW_CONTACT, GLOW_CONTACT, 0},
     [FROST_FAN] = {"Frost", 34, FROST_CONTACT, FROST_CONTACT, 0},
 };
 int formWeapon(int f) {
     return f == SWING_BELL || f == GREAT_TOLL           ? MAUL
-           : f == KINDLE || f == MEND || f == STARWEAVE || f == FROST_FAN ? STAFF
+           : f == KINDLE || f == MEND || f == STARWEAVE || f == FROST_FAN || f == GLOW_RING ? STAFF
            : f == DRAW_BOW || f == SUNSTRING            ? BOW
                                                         : SWORD;
 }
@@ -222,6 +223,8 @@ static void playMove(Game *g) {
         return;
     if (a->form == FROST_FAN)
         frostSpell(g);
+    else if (a->form == GLOW_RING)
+        glowSpell(g);
     else if (a->form == STARWEAVE)
         weaveSpell(g, age);
     else if (a->form == GREAT_TOLL)
@@ -331,6 +334,17 @@ void attackStep(Game *g, Cmd c) {
     if ((c.held & L) && (c.hit & SHOT)) {
         if (!g->attack && !g->cool && !g->dodge)
             begin(g, BOW, SUNSTRING);
+        return;
+    }
+    if (g->fight.askGlow) {
+        g->fight.askGlow = false;
+        a->buffer = a->queued = 0;
+        if (g->mana < GLOW_COST)
+            note(g, "Glow needs 16 mana");
+        else if (!g->attack && !g->cool && !g->dodge) {
+            g->mana -= GLOW_COST;
+            begin(g, STAFF, GLOW_RING);
+        }
         return;
     }
     if (g->fight.askFrost) {
@@ -484,6 +498,7 @@ void moveGuide(Game *g, Cmd c) {
                    : form == SWING_BELL                      ? WEIGHT
                    : form == MEND                            ? CHIME
                    : form == FROST_FAN                           ? FROST_SOUND
+                   : form == GLOW_RING                           ? MAGIC
                    : form == STARWEAVE                       ? THREAD_ONE
                    : form == KINDLE                          ? MAGIC
                    : (form == DRAW_BOW || form == SUNSTRING) ? LOOSE

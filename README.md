@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [Emberfall](#a-splinter-in-the-mountain) · [An inn to own](#an-inn-of-your-own) · [Hunts](#the-nightwardens) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [Hushwater](#somebody-singing-low) · [Emberfall](#a-splinter-in-the-mountain) · [An inn to own](#an-inn-of-your-own) · [Hunts](#the-nightwardens) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -94,7 +94,25 @@ Ivi is out of starblooms. A goose called the Professor has been staring at a mil
 | ![Five jobs with their clients and pay](docs/shots/work/workPage.png) | ![A goose keeps pace beside the traveler on the mill road](docs/shots/work/walkHome.jpg) |
 | ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
 
-Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 41 stories, so nothing is lost by leaving them on the board.
+Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 42 stories, so nothing is lost by leaving them on the board.
+
+### Somebody Singing Low
+
+**0.83 · [Hushwater, the quietest town there is](docs/TRAVELERS_GUIDE.md#somebody-singing-low)**
+
+There's a round lid in the floor of the Listening Mine, and somebody has knitted it a cover. Under it is a town that has whispered for three hundred winters, because of who's asleep next door.
+
+| Shh! | In goes the breath |
+|---|---|
+| ![A dark cavern town with quilted round houses and small lamps](docs/shots/underdeep/hushwater.jpg) | ![A traveler humming beneath a huge closed eyelid](docs/shots/underdeep/lowSong.jpg) |
+
+Put the pans away without a clang. Learn **Glow**. Wake a lake. Then sing something very old and very low to somebody very big. This chapter of the main story **has no fighting in it** either.
+
+| One gold eye | Past the very small sign |
+|---|---|
+| ![One enormous golden eye open above the traveler](docs/shots/underdeep/goldEye.jpg) | ![A very large purple shadow standing in a round of light](docs/shots/underdeep/bigDim.jpg) |
+
+For anyone who wants it, there are the rooms the palace took the light from. The dark in there is lost, and one bit of it is very large and a little bit frightened of the dark.
 
 ### A Splinter in the Mountain
 
@@ -728,7 +746,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.82, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-082) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
+**On the three configured Tekkos (0.83, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-083) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -771,7 +789,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.82 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.83 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -797,6 +815,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.83](docs/VALIDATION.md#physical-083), a 40-second [visit to Hushwater, the Pillow and the Big Dim](benchmarks/tekko/0.83-underdeep-480.csv.gz) averaged **55.13 FPS** in play. The slowest frame in play took 25.5 ms. Peak process memory was 45.0 MiB.
 
 On the [original Tekko with 0.82](docs/VALIDATION.md#physical-082), a 42-second [visit to Emberfall, the splinter and the Colossus](benchmarks/tekko/0.82-emberfall-480.csv.gz) averaged **55.06 FPS** in play. The slowest frame in play took 36 ms. Peak process memory was 44.6 MiB.
 

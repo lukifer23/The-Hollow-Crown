@@ -104,7 +104,10 @@ enum {
     INN_BOOK,
     FORGE_HEAT,
     CART_SCALES,
-    SLOW_PULL
+    SLOW_PULL,
+    PAN_STACK,
+    LAKE_LIGHTS,
+    LOW_SONG
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -150,6 +153,7 @@ enum {
     Q_TRACKS = 38,
     Q_KEEPER = 39,
     Q_EMBER = 40,
+    Q_DEEP = 41,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -260,6 +264,9 @@ enum {
     EMBERFALL = 41,
     LISTENING_MINE = 42,
     OLD_WORKINGS = 43,
+    UNDERDEEP = 44,
+    PILLOW = 45,
+    UNLIT_ROOMS = 46,
     AREAS
 };
 typedef struct {
@@ -642,6 +649,28 @@ enum {
     CLINKER_CHEST,
     TOOL_CHEST,
     COLOSSUS_SEAT,
+    DEEP_LID, // A round lid in the listening mine, with a knitted cover
+    DARK_NICHE,
+    DEEP_UP,
+    NOD,
+    TUCK,
+    PAN_SHELF,
+    LAKE_STONE,
+    WARM_BED,
+    LETTER_RACK,
+    SEVEN_STEPS,
+    PILLOW_DOOR,
+    PILLOW_OUT,
+    EIDER,
+    LOW_SEAT,
+    SEA_CRACK,
+    UNLIT_GATE, // Optional, and signed very quietly
+    UNLIT_OUT,
+    UNLIT_LAMP,
+    UNLIT_WALL,
+    LANTERN_CHEST,
+    BLANKET_CHEST,
+    SMALL_DIM,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -750,6 +779,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "thorncourt.h"
 #include "lodge.h"
 #include "ember.h"
+#include "deep.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -983,6 +1013,10 @@ typedef struct {
     HeatPanel heat;
     CartPanel carts;
     PullPanel pull;
+    PanPanel pans;
+    LakePanel lake;
+    SongPanel song;
+    int waker[WAKERS]; // Ticks awake, or below zero while it dozes
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -1131,6 +1165,25 @@ void workWon(Game *g, int n);
 void colossusMood(Game *g, int n, float d);
 void huff(Game *g, int n);
 void workTick(Game *g);
+bool deepSolid(int area, float x, float z, float r, float height);
+const Chapter *deepChapter(const Save *p);
+const Task *deepTask(const Save *p, int quest); // NULL when Hushwater has no say
+const char *deepHint(const Game *g, int quest);
+const char *deepVisit(Game *g, int site);
+void panShelf(Game *g, Cmd c);
+void wakeLake(Game *g, Cmd c);
+void lowSong(Game *g, Cmd c);
+bool deepFoe(int n);
+bool decoy(int n);
+void wakeUnlit(Game *g);
+bool inLight(const Game *g, float x, float z);
+bool askGlow(Game *g, Cmd *c);
+void glowSpell(Game *g);
+int deepBlow(Game *g, int n, int amount);
+void deepWon(Game *g, int n);
+void dimMood(Game *g, int n, float d);
+void snuffed(Game *g, int n);
+void deepTick(Game *g);
 int signsRead(const Save *p, int hunt);
 bool validWild(const Save *p);
 int huntsPaid(const Save *p);
@@ -1413,7 +1466,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 35 };
+enum { STORY_PRINTS = 38 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

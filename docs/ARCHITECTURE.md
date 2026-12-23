@@ -453,7 +453,9 @@ The 0.81 x86_64 build uses 1,056 bytes for a Save and 23,696 for a Game. Three r
 
 The 0.82 x86_64 build uses 1,072 bytes for a Save and 24,976 for a Game. One record, three contacts and a piece of furniture raise the bound to 2,104 bytes and 251 pairs, with room for a further 249. A finished 0.81 traveler grows from 1,408 to 1,424 bytes with a first look at Emberfall.
 
-The current 36 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
+The 0.83 x86_64 build uses 1,092 bytes for a Save and 26,744 for a Game. One record, three contacts and a piece of furniture raise the bound to 2,144 bytes and 256 pairs, with room for a further 244. A finished 0.82 traveler grows from 1,400 to 1,408 bytes with a first look at Hushwater.
+
+The current 39 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
 
@@ -643,11 +645,11 @@ Before Emberfall we counted every fixed limit against the chapters still to come
 * **Opponents.** `Foes` remembers who one attack has already met, in 64 bits. `foe()` now wraps the encounter number at `FOE_BITS`, so the table can grow. It holds 72. Two opponents in the same room may never share a bit, and `check41` compares every pair.
 * **Traits.** `Species.traits` says what a kind of opponent is: `TALL`, `ROOTED`, `LEADER`, `CHARGER`, `RAMMER` or `MASSIVE`. These replace a dozen scattered lists of names in the combat code. A new opponent needs one row in the table.
 * **Dangers.** One table in [crypt.c](../src/game/crypt.c) holds each signed area with its gold line and its refuge. The line and the refuge after a fall both read it.
-* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It holds 38 of 40.
+* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It held 38 of 40. Since 0.83 the sheet is eight by six, 1,344 by 1,152 pixels, and holds 41 of 48.
 
 Every command trace that existed in 0.81 was compared on both builds. All but `odyssey`, which gains a chapter, are byte-identical.
 
-Still to come before they are needed: a second sheet of prints and a look at `LOCATIONS`, which is 23 of 32.
+Still to come before it is needed: a look at `LOCATIONS`, which was 23 of 32.
 
 ## Emberfall
 
@@ -658,6 +660,16 @@ Tag `0x1b0001` holds twenty-six bits. The low twelve are the story in order, the
 The story never reads a bit from the workings. The puzzles, the breath and the half-pulled tooth are transient and start again after a reload. The workings use the shared danger table. The Colossus keeps its two extra clinkers only while it is standing.
 
 Trees within a few meters of the door are removed after planting, as they were for the inn. Every other tree is where it has always been.
+
+## Hushwater
+
+[deep.c](../src/game/deep.c) owns the chapter, the song, Glow in a peaceful room and the unlit rooms. [pans.c](../src/game/pans.c) and [lake.c](../src/game/lake.c) are the two boards, each with a solver that also gives the hint. [deepplan.c](../src/game/deepplan.c) holds the walls and lamps of all three rooms for walking, guidance, maps and pictures. Areas are 44 to 46, one static room each, loaded on entry.
+
+Tag `0x1c0001` holds twenty-six bits. The low twelve are the story and seven doorsteps. Then come the sign, the rooms, three kinds seen and beaten, two chests, the spare light, a scratched wall, a find in the mine and the new gap. `validDeep` refuses any fact without the one before it, and any of them before the splinter is out. The boards, the lake and the song are transient and start again after a reload.
+
+Glow is `Fight.glow`, a count of ticks. It goes where the traveler goes and is never saved. A dimling, a snuffer or the Big Dim takes full harm only inside that light or beside a waking crystal. The two pretend Dims are ordinary encounters that nothing can hit. All of it uses the shared danger table.
+
+`ENCOUNTERS` is 83.
 
 ## The inn
 

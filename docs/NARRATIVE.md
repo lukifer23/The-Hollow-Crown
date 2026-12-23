@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.82
+### Where the traveler can go in 0.83
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -62,7 +62,7 @@ The first three acts have playable journeys. Their open questions travel forward
 | I · Playable | Orrin buried the clapper. His family remembers Rime. The broken shell, height chart, first hearth and chimes connect Cinder to a line of singers. A singer who stayed behind can answer through the bell. | Who tied the rope? Why did the hour return on this particular morning? |
 | II · Playable investigations | The omission of Osier, the register and the school account for Miss Lark and her seven. The Waterworks choice changes one river. At Saltwake, a letter can put Bess inside the enormous load that passed as empty. | Who wanted the bell moved? Where did the runners end? Bess got out and cannot testify to the bell's final destination. |
 | III · Playable through the signal | Five hours at Bellwater teach the scale of one local debt. The letters, five offices, scarred die and child's refusal challenge the claim that one hand could answer for all. All 43 got clear. Vesper is free. The repeated cough survives either signal. The stag can lead to a separate promise for one winter. | Who still wants that hour? Did the baker's family get another hearing in spring? |
-| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. [Owlhold](#leave-a-light-on) shows that wardens saw the bell go down the night road and were told to say nothing. Somebody at the water still answers a goodnight. [The Drowned March](#the-bell-in-the-water) puts Sedge in front of the traveler and the bell's own words prove it is Osier's. It was hung there with care. [The Drowned Choir](#the-keeper-under-the-water) lets the River Warden say why, and shows that the voice in the pipe is a recording while the breath below is alive. [Emberfall](#a-splinter-in-the-mountain) lets the traveler hear the mountain breathe, read the plate on the drill that hurt it and take the splinter out. | Who gave the order, and why nobody switched it off. The Underdeep must say what the light cost the people who live beside the sleeper. |
+| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. [Owlhold](#leave-a-light-on) shows that wardens saw the bell go down the night road and were told to say nothing. Somebody at the water still answers a goodnight. [The Drowned March](#the-bell-in-the-water) puts Sedge in front of the traveler and the bell's own words prove it is Osier's. It was hung there with care. [The Drowned Choir](#the-keeper-under-the-water) lets the River Warden say why, and shows that the voice in the pipe is a recording while the breath below is alive. [Emberfall](#a-splinter-in-the-mountain) lets the traveler hear the mountain breathe, read the plate on the drill that hurt it and take the splinter out. [Hushwater](#somebody-singing-low) says what the light cost the people beside the sleeper, and lets the sleeper look at the traveler once. | Who gave the order, why nobody switched it off, and why nobody at the palace answered forty-one letters. |
 | V · Planned | The Watch's guest and the bedtime story already suggest a place for someone without office. | Establish the original sixth chair on the Glass Coast. Let households in King's Rest speak before the player confronts the voice. |
 | VI · Planned | Choices about heat, a safe road, the river and free passage can supply witnesses. | Explain the three-century term, hold the public choice, show the cost of both settlements and bring the traveler back to the untied bell. |
 
@@ -342,6 +342,20 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **What stays open.** Who gave the order, and what is stuck in the sleeper's side. The Warden is the biggest person they know and can't reach it. That is a job for the smiths of Emberfall.
 * **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
+
+## Somebody Singing Low
+
+Playable since 0.83. The answer to who sings, and why they are so quiet.
+
+* **What the traveler can prove.** People live beside the sleeper. They have hummed to it in shifts for about three hundred winters. The palace took light from their lake and from the rooms next door. They asked it to stop, politely, forty-one times. Every letter came back stamped HE WILL SEND WORD.
+* **The stamp is the drill's order again.** The same promise in the same words as the horn in Emberfall. Nobody in Hushwater ever met whoever stamped it. Nobody here should guess.
+* **It opens one eye.** Gold, enormous and not cross. It sees a small person who was kind to it, then turns over. It never speaks, and it has no name yet. Never call it a dragon as a fact. Eider may say *little dragon* about Rime or Cinder if the traveler has heard their histories, and draws no conclusion.
+* **Letter forty-two goes by hand.** The traveler carries it out of the Underdeep. It must be delivered in King's Rest, to a person and not to a rack. Until then nobody asks for it and it is never lost.
+* **The gap smells of the sea.** The sleeper was lying on the way through. There is sand, and broken glass worn smooth. That is the road to the Glass Coast. It is not open yet and says so.
+* **Quiet is a kindness here, not a rule.** Nobody is told off. A dropped pan is met with a wince and another go.
+* **The dark is lost, not wicked.** Take the light out of a room and the shadow is left with nothing to belong to. The Big Dim is afraid of the dark. It is optional, and no fact the story needs is past the red sign.
+* **Nod, Tuck and Eider** are "they" to anyone who hasn't been told otherwise.
+* **Still open.** Who gave the order, who stamped the letters, the sixth hook and the sixth stool.
 
 ## A Splinter in the Mountain
 

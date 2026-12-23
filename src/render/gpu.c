@@ -551,6 +551,18 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .15f, .13f, .22f, 58);
         return;
     }
+    if (a == UNDERDEEP) {
+        Uniform4f(GetUniformLocation(id, "fog"), .13f, .16f, .3f, 62);
+        return;
+    }
+    if (a == PILLOW) {
+        Uniform4f(GetUniformLocation(id, "fog"), .2f, .15f, .27f, 58);
+        return;
+    }
+    if (a == UNLIT_ROOMS) {
+        Uniform4f(GetUniformLocation(id, "fog"), .07f, .06f, .14f, 44);
+        return;
+    }
     if (a == OLD_WORKINGS) {
         Uniform4f(GetUniformLocation(id, "fog"), .2f, .12f, .16f, 56);
         return;

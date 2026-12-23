@@ -80,7 +80,8 @@ python3 tools/tour.py --route briar --out build/briar-tour frozenTub sevenStones
 python3 tools/tour.py --route thorncourt --out build/thorn-tour thistle rattleRun twoPuffs longRake threeTicks kingRuns roseArch wildMap
 python3 tools/tour.py --route roadhouse --out build/inn-tour forSale hettie areYouSure biscuit bram ledger fullHouse cellarLine lidThrow ourInn innOnMap
 python3 tools/tour.py --route emberfall --out build/ember-tour warmDoor emberfall bellows forgeLit twoCarts levelBridge breathingWall slowPull extraStool nubsSign workLine colossus bigSitDown
-# The 41-story route includes the five lines, stag, projector, a call to the March, the night road and the bell.
+python3 tools/tour.py --route underdeep --out build/deep-tour knittedLid hushwater quietPans darkLake firstGlow lakePatch blueLake letterRack thePillow lowSong goldEye newGap smallSign unlitLine bigDim smallDim
+# The 42-story route includes the five lines, stag, projector, a call to the March, the night road and the bell.
 python3 tools/tour.py --route odyssey --out build/late-book heronCut pennyCut stagCut pressCut returnCut allThirtySeven allThirtyEight allThirtyNine allForty insideTheRim orrinMark
 python3 tools/tour.py --route odyssey --out build/return allThirtyOne allThirtyTwo allThirtyThree glowFromIris fullCompany theCompany mist twoCopies heronTailor
 ROUTE=sail ./build.sh capture    # The Shadow Shepherd and two flights

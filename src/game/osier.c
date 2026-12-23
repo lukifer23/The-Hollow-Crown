@@ -89,6 +89,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_KEEPER);
     if (p->ember)
         addPage(&pages, Q_EMBER);
+    if (p->deep)
+        addPage(&pages, Q_DEEP);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -102,6 +104,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_KEEPER));
     if (!(p->choir & HEARD_BREATHER))
         posted = withoutPages(posted, onePage(Q_EMBER));
+    if (!(p->ember & PULLED_SPLINTER))
+        posted = withoutPages(posted, onePage(Q_DEEP));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -130,6 +134,8 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_KEEPER);
     if (!(p->choir & HEARD_BREATHER))
         addPage(&blocked, Q_EMBER);
+    if (!(p->ember & PULLED_SPLINTER))
+        addPage(&blocked, Q_DEEP);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -217,6 +223,9 @@ const char *loosePage(const Save *p) {
             if (completed(p, Q_KEEPER) && !p->ember && !hasLead(p, Q_EMBER))
                 return "A hinge, wrapped in warm paper. 'Not frostbitten yet? Path east of the lake on the White Spine. The crack with "
                        "no snow in it.   - Ondra'";
+            if (completed(p, Q_EMBER) && !p->deep && !hasLead(p, Q_DEEP))
+                return "A tiny note in blue wool. 'You fixed the sore bit! Thank you! (That was me shouting.) There's a round lid by "
+                       "the lift in the mine. Knock softly.   - Nod'";
             return NULL;
         }
         if (schoolKnown(p))

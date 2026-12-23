@@ -16,6 +16,9 @@ static const Furnishing catalogue[FURNITURE_IDS] = {
     [EXTRA_STOOL] = {.name = "The extra stool",
                      .source = "Take the splinter out of the mountain.",
                      .nook = true},
+    [NIGHT_LIGHT] = {.name = "Hushwater night light",
+                     .source = "Help sing the low song.",
+                     .nook = true},
     [BARLEY_BOX] = {.name = "Barley music box",
                     .source = "Help Vico. Keep six notes across any rides."},
     [TOR_TREE] = {.name = "Tor's paper tree",
@@ -101,6 +104,8 @@ bool knownDesign(const Save *p, int id) {
         return p->choir & TOLD_JOSS;
     case EXTRA_STOOL:
         return p->ember & TOLD_ONDRA;
+    case NIGHT_LIGHT:
+        return p->deep & TOLD_NOD;
     case OTTER_PRINT:
         return p->tracks & JUNIOR;
     case PENNY_LAMP:

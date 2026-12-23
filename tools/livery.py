@@ -553,8 +553,49 @@ def apron(m, near):
     crest(m, "WAIST", (0, .875, .285), .034, True, "GILT")
 
 
+def night(m, near):
+    # A quilted nightcoat to the ankles. Every diamond is off somebody's old
+    # blanket, and there's a moon on the back so you know which way is up.
+    cloak(m, .3, .35, lambda u: .02 * (1 + cos(u * pi * 6)), "WOOL")
+    for i in range(3):  # Diamonds in rows, a different patch each time
+        for j in range(-2, 3):
+            x, y = .098 * j + (.049 if i % 2 else 0), 1.0 - .115 * i
+            if abs(x) < .25 and not (abs(x) < .12 and i == 0):
+                diamond(m, "CAPE", (x, y, -.355 - .032 * i + .05 * abs(x)), .044, .052, ("LEATHER", "IVORY", "LINING", "GILT")[(i * 2 + j) % 4])
+    m.poly("CAPE", "GILT", (-.075, 1.13, -.324), (.0, 1.19, -.316), (.05, 1.165, -.32), (-.012, 1.12, -.33), light=14)
+    m.poly("CAPE", "GILT", (-.075, 1.13, -.324), (-.012, 1.12, -.33), (.05, 1.035, -.346), (-.01, 1.02, -.346), light=13)
+    # The front laps over, left on right, and ties with a dressing-gown cord.
+    m.poly("RIBS", "FABRIC", (-.19, 1.27, .232), (.2, 1.29, .224), (.225, .9, .262), (-.215, .9, .262), light=11)
+    m.poly("WAIST", "FABRIC", (-.215, .9, .264), (.225, .9, .264), (.24, .46, .312), (-.24, .46, .312), light=10)
+    m.poly("WAIST", "WOOL", (-.24, .5, .315), (.24, .5, .315), (.242, .455, .318), (-.242, .455, .318), light=13)
+    for i in range(4):
+        x, y = (-.12, .11, -.07, .14)[i], (.78, .75, .6, .58)[i]
+        diamond(m, "WAIST", (x, y, .296 + .014 * (i > 1)), .05, .064, ("LEATHER", "GILT", "IVORY", "LINING")[i])
+    for s in (-1, 1):
+        k = "R" if s > 0 else "L"
+        # A thick shawl collar, turned right back.
+        m.poly("RIBS", "WOOL", (s * .05, 1.35, .235), (s * .23, 1.33, .15), (s * .19, 1.14, .272), (s * .02, .97, .292), light=13)
+        m.profile("ARM_" + k, ["LEATHER", "FABRIC", "FABRIC"], 8 if near else 5,
+                  (1.05, .142, .138, s * .285), (1.1, .158, .151, s * .286),
+                  (1.222, .16, .152, s * .286), (1.302, .084, .097, s * .268), caps="t")
+        m.profile("ELBOW_" + k, ["WOOL", "WOOL", "FABRIC"], 7 if near else 4,
+                  (.7, .136, .136, s * .285, .066), (.762, .14, .139, s * .285, .061),
+                  (.776, .118, .119, s * .285, .058), (.93, .106, .108, s * .285, .021))
+        # Slippers as big as loaves. They come up over the ankle.
+        m.profile("SHIN_" + k, ["LEATHER", "LEATHER", "WOOL"], 7 if near else 4,
+                  (.12, .13, .143, s * .12), (.2, .134, .146, s * .12), (.21, .15, .16, s * .12), (.268, .152, .162, s * .12))
+        if near:
+            diamond(m, "ARM_" + k, (s * .292, 1.16, .162), .05, .05, "GILT")
+            m.stem("WAIST", "GILT", (s * .02, .87, .286), (s * .07, .66, .312), .014, .01, 5, "b")
+            m.stem("WAIST", "IVORY", (s * .07, .67, .312), (s * .076, .615, .316), .024, .03, 5, "b")
+    m.profile("RIBS", ["WOOL", "WOOL", "WOOL"], 10 if near else 7,
+              (1.26, .292, .232), (1.3, .31, .252), (1.36, .28, .232), (1.4, .22, .192), caps="t")
+    m.profile("WAIST", ["GILT", "GILT"], 9 if near else 6,
+              (.856, .242, .194), (.874, .254, .204), (.894, .248, .198))
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron):
+    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron,night):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

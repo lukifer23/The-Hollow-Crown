@@ -31,7 +31,8 @@ const char *questTitle(int i) {
         [Q_PRINTER] = "A Pocketful of Sky",      [Q_KNOCK] = "The Second Knock",
         [Q_LIGHT] = "Leave a Light On",      [Q_WATERBELL] = "The Bell in the Water",
         [Q_TRACKS] = "Nobody Trod on Anybody", [Q_KEEPER] = "The Keeper Under the Water",
-        [Q_EMBER] = "A Splinter in the Mountain"};
+        [Q_EMBER] = "A Splinter in the Mountain",
+        [Q_DEEP] = "Somebody Singing Low"};
     return titles[i];
 }
 
@@ -135,6 +136,7 @@ const Task *goal(const Game *g) {
         return localTask(g, Q_RIDE);
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
+                             g->p.area == UNDERDEEP || g->p.area == PILLOW ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     if (guidedTravel(g) && outside(g->p.area))
@@ -207,6 +209,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == THORNWILD)
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
+    if (deepTask(p, quest))
+        return deepHint(g, quest);
     if (emberTask(p, quest))
         return emberHint(g, quest);
     if (choirTask(p, quest))

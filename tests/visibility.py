@@ -60,3 +60,5 @@ compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHous
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
 compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
                       "colossus bigSitDown").split())
+compare("underdeep", ("knittedLid hushwater darkLake firstGlow blueLake thePillow newGap unlitLine dimlingHop wakerAwake snufferPuff "
+                      "bigDim smallDim").split())

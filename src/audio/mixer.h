@@ -33,6 +33,8 @@ enum {
     M_INN,
     M_EMBER,
     M_WORKINGS,
+    M_DEEP,
+    M_DIM,
     THEMES
 };
 

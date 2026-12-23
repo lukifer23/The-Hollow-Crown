@@ -308,6 +308,16 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Put new furniture through `build/poses`. It places every piece in every spot that takes it and fails if nothing can be seen.
 * `emberfall` plays the whole chapter and the workings. `ember_opens` starts from a finished 0.81 save asleep on the path.
 
+## Light and shadow
+
+* Glow is a school like Frost. It is taught in the story, uses **L1** and a face button and costs the same magic in every mode. Anything it solves has a second way that needs no magic.
+* In a peaceful room Glow simply lights. It never hits, startles or wakes anybody.
+* Darkness is an effect of the place, set by the fog and the lamps. It must still be readable at 480 by 360. Lines, doors and the way home stay bright.
+* A pretend opponent can't be hurt and can't hurt. Something other than color must tell the real one apart, and here it is the light on the floor and its face.
+* A song or a breath is a hold, never a rhythm test. A short line is hummed again, and help comes after two.
+* Two opponents in one area must not share a number modulo 64. `check42` compares every pair.
+* `underdeep` plays the whole chapter and the unlit rooms. `deep_opens` starts from a finished 0.82 save asleep in the mine.
+
 ## Owning things
 
 * **Price from play.** Measure what each kind of road earns before choosing a number. A proud purchase should be about a dozen calm jobs away, and no fight may be needed for it. `check40` works the sum out from the jobs themselves and fails if it drifts.

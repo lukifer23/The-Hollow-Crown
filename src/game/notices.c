@@ -17,6 +17,8 @@ static const Notice notices[] = {
     [Q_EMBER] = {"My fire keeps going out and it isn't the draft. There's a town in the Spine with a warm door. Bring "
                  "patience. I've got the arms.   - Ondra",
                  "On the White Spine, take the path east of the lake."},
+    [Q_DEEP] = {"(very small writing) Visitors welcome. Slippers provided. Please knock with one finger. We can hear you from here.   - Nod",
+                "In the Listening Mine, knock on the round lid by the lift."},
     [Q_LIGHT] = {"Help wanted at the old road fort. Must not mind wolves. Must not step on "
                  "them either. Soup provided.   - Dot",
                  "In Bellbough, take the path east from the Common Tree."},
@@ -93,6 +95,8 @@ const char *leadAction(const Save *p, int id) {
 int leadFirst(const Save *p, int id) {
     if (id == Q_LIGHT && !(p->knock & RETURN_WIRE))
         return Q_KNOCK;
+    if (id == Q_DEEP && !(p->ember & PULLED_SPLINTER))
+        return leadFirst(p, Q_EMBER);
     if (id == Q_EMBER && !(p->choir & HEARD_BREATHER))
         return leadFirst(p, Q_KEEPER);
     if (id == Q_KEEPER && !(p->march & CARRIED_WORD))

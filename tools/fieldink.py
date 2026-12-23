@@ -2131,6 +2131,101 @@ def big_copper(n, key):
     return finish(p)
 
 
+@artist("LEAF_DIMLING")
+def dimling(n, key):
+    p = setting(n, "night")
+    for i in range(3):  # Hop, hop, and then gone
+        trace(BUTTER, 1.6, f"{26+i*22} 178 Q {37+i*22} {150-i*4} {48+i*22} 178")
+    coat("#332a5c", "92 176 Q 78 120 108 92 L 100 62 L 124 82 Q 146 74 166 84 L 190 60 L 186 96 Q 212 128 196 176 Q 184 164 172 178 Q 158 164 144 178 Q 130 164 118 178 Q 106 164 92 176 Z")
+    wash("#6b58a8", "108 104 Q 118 88 142 88 Q 118 108 116 148 Q 102 130 108 104")
+    for x in (128, 164):
+        dot(x, 122, 11, PAPER, INK)
+        dot(x - 3, 124, 5, DARK)
+        dot(x - 4, 122, 1.6, PAPER)
+    trace(PAPER, 2.4, "140 146 Q 146 142 152 146")
+    dot(48, 58, 8, SUN, INK)  # The edge of somebody's light
+    for i in range(8):
+        a = i * pi / 4
+        line(SUN, 1.8, ray(48, 58, 13, a), ray(48, 58, 21, a))
+    return finish(p)
+
+
+@artist("LEAF_SNUFFER")
+def snuffer(n, key):
+    p = setting(n, "night")
+    line(BRASS, 8, (134, 128), (128, 188))
+    for i in range(3):
+        dot(132 - i, 146 + i * 14, 7, BRASS, INK, 1)
+    coat("#4b4d66", "112 184 L 144 184 L 150 194 L 106 194 Z")
+    coat("#8a8fa6", "88 130 L 128 40 Q 136 32 146 40 L 184 130 Q 136 146 88 130 Z")
+    wash("#c2c6d6", "100 124 L 130 50 L 138 48 L 118 130 Z")
+    dot(137, 32, 8, BRASS, INK)
+    for x in (122, 152):
+        dot(x, 100, 8, BUTTER, INK)
+        dot(x - 2, 101, 3.4, DARK)
+    line(INK, 3, (112, 86), (128, 90))
+    line(INK, 3, (162, 86), (146, 90))
+    # One candle, just gone out, and it looks very pleased.
+    coat(PAPER, "40 192 L 40 140 L 58 140 L 58 192 Z")
+    line(INK, 2.4, (49, 140), (50, 130))
+    trace("#c2c6d6", 3, "50 126 Q 38 114 50 104 Q 62 94 50 82 Q 42 74 50 64")
+    for i in range(3):
+        trace(PAPER, 2, f"{84-i*3} {112+i*9} Q {74-i*2} {114+i*9} {66} {118+i*8}")
+    return finish(p)
+
+
+@artist("LEAF_BIG_DIM")
+def the_big_dim(n, key):
+    p = setting(n, "night")
+    for x, s in ((46, .5), (204, .5)):  # The two that are only pretending
+        coat("#2b2748", f"{x-26} 120 Q {x-24} 62 {x} 58 Q {x+24} 62 {x+26} 120 Z", None)
+        for k in (-1, 1):
+            dot(x + 8 * k, 84, 3.4, "#6f7aa8")
+    coat("#3a2f66", "58 184 Q 40 110 78 72 L 70 34 L 100 58 Q 122 50 146 58 L 176 34 L 168 72 Q 206 110 188 184 Q 172 168 158 186 Q 142 168 124 186 Q 106 168 90 186 Q 74 168 58 184 Z")
+    wash("#6b58a8", "78 84 Q 96 62 124 62 Q 88 84 82 142 Q 64 116 78 84")
+    for x in (104, 144):
+        dot(x, 94, 13, PAPER, INK)
+        dot(x + (2 if x < 124 else -2), 99, 6, DARK)
+    line(INK, 3.4, (90, 80), (112, 73))
+    line(INK, 3.4, (158, 80), (136, 73))
+    trace(PAPER, 2.6, "114 124 Q 124 116 134 124")
+    for x, y in ((80, 128), (98, 148), (150, 146), (168, 126), (124, 156)):
+        dot(x, y, 5, SUN, INK, 1)
+        dot(x, y, 2, PAPER)
+    # A cushion, for size. It is this big now.
+    coat("#6b58a8", "196 194 Q 192 176 210 174 Q 228 176 224 194 Z")
+    line(DARK, 1.8, (202, 184), (208, 185))
+    line(DARK, 1.8, (213, 185), (219, 184))
+    return finish(p)
+
+
+@artist("LEAF_NEWT")
+def lamp_newt(n, key):
+    p = setting(n, "water")
+    for i in range(5):  # The lake, with everybody in
+        x, y = 44 + i * 40, 178 - (i % 2) * 8
+        coat("#7ad3dc", f"{x-9} {y+14} L {x-6} {y-8} L {x} {y-20} L {x+7} {y-6} L {x+9} {y+14} Z", INK, 1.2)
+        line(PAPER, 2, (x - 2, y - 8), (x - 3, y + 8))
+    dot(56, 62, 24, "#ffe9a0")
+    coat("#e8906a", "56 66 Q 78 84 96 100 Q 132 78 168 92 Q 192 82 206 96 Q 212 112 192 118 Q 176 124 162 116 Q 126 136 96 122 Q 70 104 52 74 Z")
+    wash("#f6bd92", "98 112 Q 128 124 162 110 Q 176 118 192 112 Q 170 122 160 114 Q 126 132 98 112")
+    for x, y, d in ((116, 122, 1), (150, 122, 1), (120, 92, -1), (156, 88, -1)):
+        line("#c86f4e", 6, (x, y), (x - 8, y + 18 * d))
+        for k in (-1, 0, 1):
+            line("#c86f4e", 2.6, (x - 8, y + 18 * d), (x - 8 + 5 * k, y + 25 * d))
+    dot(196, 98, 5, DARK, INK)
+    dot(195, 96, 1.7, PAPER)
+    trace(INK, 1.8, "196 110 Q 202 111 206 106")
+    for i in range(5):
+        dot(110 + i * 14, 104 - (i % 2) * 5, 3, SUN)
+    dot(54, 66, 9, SUN, INK)  # On
+    dot(52, 63, 3, PAPER)
+    for i in range(8):
+        a = i * pi / 4
+        line(SUN, 2, ray(54, 66, 14, a), ray(54, 66, 21, a))
+    return finish(p)
+
+
 @artist("LEAF_CLINKER")
 def clinker(n, key):
     p = setting(n, "stone")

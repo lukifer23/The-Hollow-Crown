@@ -50,6 +50,10 @@ enum {
     LEAF_HUFFER,
     LEAF_COLOSSUS,
     LEAF_MOUNTAIN,
+    LEAF_DIMLING,
+    LEAF_SNUFFER,
+    LEAF_BIG_DIM,
+    LEAF_NEWT,
     PLATE_COUNT
 };
 enum {

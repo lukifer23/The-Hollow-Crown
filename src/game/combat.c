@@ -76,6 +76,8 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (workFoe(n) && !(amount = workBlow(g, n, amount)))
         return;
+    if (deepFoe(n) && !(amount = deepBlow(g, n, amount)))
+        return;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -147,6 +149,10 @@ void strike(Game *g, int n, int id, int amount) {
         workWon(g, n);
         return;
     }
+    if (deepFoe(n)) {
+        deepWon(g, n);
+        return;
+    }
     if (n >= ASH_WOLVES) {
         routWolf(g, n);
         return;
@@ -190,6 +196,8 @@ int guardCost(const Save *p) {
     return p->crypt & TIDE_CLASP ? (cost + 1) / 2 : cost;
 }
 void hurt(Game *g, int n, bool wave) {
+    if (decoy(n)) // It goes right through you, and looks just as surprised.
+        return;
     if ((g->invul && n != CAPTAIN) || g->p.hp <= 0)
         return;
     if (g->dodge || (wave && g->y >= .35f)) {
@@ -287,6 +295,8 @@ void hurt(Game *g, int n, bool wave) {
             --g->parade.ribbons;
     } else
         g->p.hp -= loss;
+    if (deepFoe(n))
+        snuffed(g, n);
     g->invul = 48;
 }
 

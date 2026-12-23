@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS ? 7.2f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -446,6 +446,54 @@ void underMap(Game *g) {
         line = p->ember & PULLED_SPLINTER ? "In, and out. The seam has a new bit of glass every morning."
                : p->ember & SET_CARTS     ? "It's quiet over here. That's Shale, on the left."
                                           : "The carts on the right level the bridge.";
+        break;
+    case UNDERDEEP:
+        for (int i = 0; i < deepWallCount; i++) {
+            const CryptWall *w = deepWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), i % 2 ? 0x7d6cae : 0xa56f8c, 255);
+        }
+        for (int i = -6; i <= 6; i++) { // A round lake, in thirteen strips
+            float half = LAKE_R * sqrtf(1 - i * i / 42.25f), z = LAKE_Z + LAKE_R * i / 6.5f;
+            rect(mx(-half), my(z) - 4, mx(half) - mx(-half), 9, p->deep & LIT_LAKE ? 0x5fd0e4 : 0x25305c, 255);
+        }
+        source(NOD, I_PEOPLE, p->deep & TOLD_NOD ? TEAL : GOLD);
+        source(TUCK, I_PEOPLE, p->deep & KNOWS_GLOW ? TEAL : GOLD);
+        source(PAN_SHELF, I_TEA, p->deep & HUNG_PANS ? TEAL : GOLD);
+        source(WARM_BED, I_HEART, TEAL);
+        source(LETTER_RACK, I_BOOK, p->deep & READ_LETTERS ? TEAL : GOLD);
+        source(PILLOW_DOOR, I_COMPASS, (p->deep & LIT_LAKE) && (p->deep & READ_LETTERS) ? GOLD : MUTED);
+        source(UNLIT_GATE, I_SHIELD, p->deep & BEAT_BIG_DIM ? TEAL : RUST);
+        line = "The curtain is north, past the lake. The red sign in the northeast is dangerous, and nobody has to go.";
+        break;
+    case PILLOW:
+        for (int i = 0; i < pillowWallCount; i++) {
+            const CryptWall *w = pillowWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x8f77b8, 255);
+        }
+        rect(mx(-13), my(15.6f), mx(13) - mx(-13), my(11.8f) - my(15.6f), 0xcf9cae, 255);
+        source(EIDER, I_PEOPLE, p->deep & MET_EIDER ? TEAL : GOLD);
+        source(LOW_SEAT, I_BELL, p->deep & SANG_LOW ? TEAL : GOLD);
+        if (p->deep & SANG_LOW)
+            source(SEA_CRACK, I_COMPASS, p->deep & SAW_SEA ? TEAL : GOLD);
+        line = p->deep & SANG_LOW ? "It's facing the other way now. The new gap is on the right." : "Shh. That's not a wall.";
+        break;
+    case UNLIT_ROOMS:
+        for (int i = 0; i < unlitWallCount; i++) {
+            const CryptWall *w = unlitWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), 0x5a5080, 255);
+        }
+        rect(mx(-16.8f), my(UNLIT_LINE - .9f) - 1, mx(16.8f) - mx(-16.8f), 3, GOLD, 255);
+        for (int i = 0; i < WAKERS; i++)
+            icon(mx(wakers[i].x) - 9, my(wakers[i].z) - 9, 18, I_SPARK, g->waker[i] > 0 ? CREAM : 0x7ff0ea);
+        source(UNLIT_LAMP, I_LAMP, GOLD);
+        source(UNLIT_WALL, I_BOOK, p->deep & READ_CHALK ? TEAL : CREAM);
+        source(LANTERN_CHEST, I_PACK, p->deep & LANTERN_HOARD ? TEAL : GOLD);
+        source(BLANKET_CHEST, I_PACK, p->deep & BLANKET_HOARD ? TEAL : GOLD);
+        line = p->deep & BEAT_BIG_DIM ? "It's asleep by its lamp, at the north end. The little ones still like to hop about."
+                                      : "Everything south of the gold line is safe. The stars are crystals. Stand close to wake one.";
         break;
     case OLD_WORKINGS:
         for (int i = 0; i < workWallCount; i++) {
@@ -774,6 +822,9 @@ void underMap(Game *g) {
           : p->area == EMBERFALL                ? "Out to the snow"
           : p->area == LISTENING_MINE           ? "Up to Emberfall"
           : p->area == OLD_WORKINGS             ? "Back to Emberfall"
+          : p->area == UNDERDEEP                ? "Up to the mine"
+          : p->area == PILLOW                   ? "Back to Hushwater"
+          : p->area == UNLIT_ROOMS              ? "Back to Hushwater"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

@@ -312,6 +312,12 @@ void room(int a) {
         listeningMine();
     else if (a == OLD_WORKINGS)
         oldWorkings();
+    else if (a == UNDERDEEP)
+        hushwater();
+    else if (a == PILLOW)
+        pillowRoom();
+    else if (a == UNLIT_ROOMS)
+        unlitRooms();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

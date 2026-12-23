@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -275,6 +275,7 @@ enum {
     INN_TILL = 0x190001,
     INN_LARDER = 0x1a0001,
     EMBER_HISTORY = 0x1b0001,
+    DEEP_HISTORY = 0x1c0001,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -316,7 +317,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -496,6 +497,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.ember = value;
+                continue;
+            }
+            if (tag == DEEP_HISTORY) {
+                if (value & ~(unsigned)DEEP_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.deep = value;
                 continue;
             }
             if (tag == INN_TILL || tag == INN_LARDER) {
@@ -984,6 +993,10 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->area == EMBERFALL && !(p->ember & ENTERED_EMBER)) ||
             (p->area == LISTENING_MINE && !(p->ember & ENTERED_MINE)) ||
             (p->area == OLD_WORKINGS && !(p->ember & ENTERED_WORKINGS)) ||
+            (p->area == UNDERDEEP && !(p->deep & ENTERED_DEEP)) ||
+            (p->area == PILLOW && !(p->deep & ENTERED_PILLOW)) ||
+            (p->area == UNLIT_ROOMS && !(p->deep & ENTERED_UNLIT)) ||
+            (p->tracked == Q_DEEP && !p->deep && !hasLead(p, Q_DEEP)) ||
             (p->tracked == Q_EMBER && !p->ember && !hasLead(p, Q_EMBER)) ||
             (p->tracked == Q_WATERBELL && !(p->march & ENTERED_MARCH) &&
              !hasLead(p, Q_WATERBELL)) ||
@@ -1409,6 +1422,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.ember) {
             put(&b, EMBER_HISTORY);
             put(&b, val->p.ember);
+        }
+        if (val->p.deep) {
+            put(&b, DEEP_HISTORY);
+            put(&b, val->p.deep);
         }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)

@@ -240,6 +240,18 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {OLD_WORKINGS, TALLY_BOARD, -5.6f, -20.2f, 1.1f, .5f, 2.4f},
                                    {OLD_WORKINGS, CLINKER_CHEST, -16.2f, -2, .5f, .5f, .8f},
                                    {OLD_WORKINGS, TOOL_CHEST, 16.2f, -1.6f, .5f, .6f, .9f},
+                                   {LISTENING_MINE, DEEP_LID, 10.8f, -15, 1, .9f, .6f},
+                                   {LISTENING_MINE, DARK_NICHE, 12, 12.6f, .9f, 1, 2.6f},
+                                   {UNDERDEEP, PAN_SHELF, 10.4f, -5, .7f, 1.3f, 2.4f},
+                                   {UNDERDEEP, WARM_BED, -9.4f, -5.9f, .8f, .5f, .8f},
+                                   {UNDERDEEP, LETTER_RACK, -16.2f, 7.4f, .6f, 1.5f, 2.4f},
+                                   {UNDERDEEP, SEVEN_STEPS, -7.6f, 15.2f, 3, .8f, .9f},
+                                   {UNDERDEEP, UNLIT_GATE, 17, 14.6f, .7f, .8f, 2},
+                                   {PILLOW, EIDER, -6.2f, 3.2f, .5f, .5f, 1.2f},
+                                   {PILLOW, LOW_SEAT, 0, 15.4f, 13, 3.6f, 9},
+                                   {UNLIT_ROOMS, UNLIT_LAMP, 5.8f, -19.4f, .4f, .4f, 2},
+                                   {UNLIT_ROOMS, LANTERN_CHEST, -16.2f, -2, .5f, .5f, .8f},
+                                   {UNLIT_ROOMS, BLANKET_CHEST, 16.2f, -1.6f, .5f, .6f, .9f},
                                    {THORN_COURT, KEEP_ORDER, -6, -16.9f, 1, .4f, 2},
                                    {THORN_COURT, COURT_LAMP, 6, -16.6f, .35f, .35f, 1.9f},
                                    {THORNWILD, THISTLE, 6.6f, -23.6f, .42f, 0, 1.6f},
@@ -374,6 +386,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == INN_CELLAR && cellarSolid(x, z, r, height))
             return true;
         if (area >= EMBERFALL && area <= OLD_WORKINGS && emberSolid(area, x, z, r, height))
+            return true;
+        if (area >= UNDERDEEP && area <= UNLIT_ROOMS && deepSolid(area, x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

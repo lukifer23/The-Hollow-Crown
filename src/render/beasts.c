@@ -336,6 +336,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         slagBody(e, kind, pos, t);
         return;
     }
+    if (kind >= DIMLING && kind <= BIG_DIM) {
+        dimBody(e, kind, pos, t, true);
+        return;
+    }
     if (kind >= POTLING && kind <= BIG_COPPER) {
         cellarBody(e, kind, pos, t);
         return;

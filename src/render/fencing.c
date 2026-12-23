@@ -207,7 +207,8 @@ GuardPose sampleStrike(int form, float t) {
         {reply, COUNT(reply)},       {archery, COUNT(archery)},     {spark, COUNT(spark)},
         {slip, COUNT(slip)},         {mend, COUNT(mend)},           {swing, COUNT(swing)},
         {tolling, COUNT(tolling)},   {sunstring, COUNT(sunstring)}, {sunwheel, COUNT(sunwheel)},
-        {weave, COUNT(weave)},       {kestrel, COUNT(kestrel)},   {spark, COUNT(spark)}};
+        {weave, COUNT(weave)},       {kestrel, COUNT(kestrel)},   {spark, COUNT(spark)},
+        {mend, COUNT(mend)}};
     _Static_assert(COUNT(choices) == FORMS, "one key set for each move");
     const Key *keys = choices[form].keys;
     int n = choices[form].count, i = 0;
