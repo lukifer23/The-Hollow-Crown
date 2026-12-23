@@ -29,7 +29,7 @@ bool frostOpen(const Save *p, int site) {
 }
 
 bool canChill(const Game *g, int n) {
-    return hostile(g, n) && !behindLine(g, n) && n != CAPTAIN && n != VESPER && (n < BOLT || n > ROOK);
+    return hostile(g, n) && !behindLine(g, n) && n != CAPTAIN && n != VESPER && (n < BOLT || n > ROOK) && !winterFoe(n); // They're cold already.
 }
 // Held shield and A. The label by the foe says so, and nothing has to be learned
 // by heart. With nobody about it is only a pretty cold breath.
@@ -56,7 +56,7 @@ void frostSpell(Game *g) {
         if (d > FROST_REACH + r || x * s + z * c < d * .86f - r ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
-        e->chill = CHILL + 15 * rank(p, SORCERY) + (g->opt.mode ? 0 : 90);
+        e->chill = CHILL + 15 * rank(p, SORCERY) + (g->opt.mode ? 0 : 90) + (p->table & LAST_ICICLE ? 60 : 0);
         e->flash = 6;
         e->last = (Point){p->x, p->z};
         e->memory = 174;

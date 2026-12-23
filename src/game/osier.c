@@ -95,6 +95,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_COAST);
     if (p->city)
         addPage(&pages, Q_CITY);
+    if (p->table)
+        addPage(&pages, Q_MEETING);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -114,6 +116,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_COAST));
     if (!(p->coast & TOLD_MARRAM))
         posted = withoutPages(posted, onePage(Q_CITY));
+    if (!(p->city & TOLD_QUILL))
+        posted = withoutPages(posted, onePage(Q_MEETING));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -148,6 +152,8 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_COAST);
     if (!(p->coast & TOLD_MARRAM))
         addPage(&blocked, Q_CITY);
+    if (!(p->city & TOLD_QUILL))
+        addPage(&blocked, Q_MEETING);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -238,6 +244,8 @@ const char *loosePage(const Save *p) {
             if (completed(p, Q_EMBER) && !p->deep && !hasLead(p, Q_DEEP))
                 return "A tiny note in blue wool. 'You fixed the sore bit! Thank you! (That was me shouting.) There's a round lid by "
                        "the lift in the mine. Knock softly.   - Nod'";
+            if (completed(p, Q_CITY) && !p->table && !hasLead(p, Q_MEETING))
+                return "A very neat page. 'They have all written back. ALL of them. I would be glad of your help with the chairs. Number five, please.   - Quill'";
             if (completed(p, Q_COAST) && !p->city && !hasLead(p, Q_CITY))
                 return "A page in very big pencil. 'I FOUND ANOTHER BATHTUB! The raft will reach King's Rest! BRING YOUR LETTER!   - Uncle Boom'";
             if (completed(p, Q_DEEP) && !p->coast && !hasLead(p, Q_COAST))

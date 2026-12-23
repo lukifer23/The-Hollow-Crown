@@ -344,6 +344,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         mirrorBody(e, kind, pos, t);
         return;
     }
+    if (kind >= SNOWLING && kind <= BAD_WINTER_FOE) {
+        winterBody(e, kind, pos, t);
+        return;
+    }
     if (kind >= TIN_GUARD && kind <= EMPTY_ARMOR) {
         armorBody(e, kind, pos, t);
         return;

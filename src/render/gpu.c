@@ -349,12 +349,15 @@ void fieldPlate(int id, int x, int y, int stage) {
     flush(leafTex[slot], 0);
 }
 
-void drawChapter(int x, int y, int i) {
+void drawChapterAt(int x, int y, int w, int h, int i) {
     flush(atlas, 1);
     _Static_assert(PRINT_COLS * PRINT_ROWS >= PRINT_COUNT, "a place for every print");
     float u = 1.f / PRINT_COLS, v = 1.f / PRINT_ROWS;
-    sprite(x, y, PRINT_W, PRINT_H, (i % PRINT_COLS) * u, (i / PRINT_COLS) * v, u, v, 0xffffff, 255);
+    sprite(x, y, w, h, (i % PRINT_COLS) * u, (i / PRINT_COLS) * v, u, v, 0xffffff, 255);
     flush(storyTex, 0);
+}
+void drawChapter(int x, int y, int i) {
+    drawChapterAt(x, y, PRINT_W, PRINT_H, i);
 }
 enum { LETTER_W = 256, LETTER_H = 184 };
 static void showLetters(void) {
@@ -568,7 +571,10 @@ void cameraUniforms(GLuint id, int a) {
         return;
     }
     if (a == KINGS_REST) {
-        Uniform4f(GetUniformLocation(id, "fog"), .3f, .27f, .43f, 92);
+        if (day > .5f) // The lid is off
+            Uniform4f(GetUniformLocation(id, "fog"), .78f * f, .8f * f, .92f * f, 120);
+        else
+            Uniform4f(GetUniformLocation(id, "fog"), .3f, .27f, .43f, 92);
         return;
     }
     if (a == LONG_HALL) {
@@ -577,6 +583,18 @@ void cameraUniforms(GLuint id, int a) {
     }
     if (a == SUN_LOFT) {
         Uniform4f(GetUniformLocation(id, "fog"), .22f, .18f, .3f, 60);
+        return;
+    }
+    if (a == ROUND_ROOM) {
+        Uniform4f(GetUniformLocation(id, "fog"), .24f, .19f, .27f, 60);
+        return;
+    }
+    if (a == SUN_STORE) {
+        Uniform4f(GetUniformLocation(id, "fog"), .3f, .22f, .22f, 60);
+        return;
+    }
+    if (a == BAD_WINTER) {
+        Uniform4f(GetUniformLocation(id, "fog"), .46f, .56f, .72f, 46);
         return;
     }
     if (a == ARMORY) {

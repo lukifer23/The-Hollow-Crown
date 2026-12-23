@@ -34,7 +34,8 @@ const char *questTitle(int i) {
         [Q_EMBER] = "A Splinter in the Mountain",
         [Q_DEEP] = "Somebody Singing Low",
         [Q_COAST] = "Whose Chair Is It?",
-        [Q_CITY] = "Letter Forty-Two"};
+        [Q_CITY] = "Letter Forty-Two",
+        [Q_MEETING] = "Room for One More"};
     return titles[i];
 }
 
@@ -139,7 +140,7 @@ static const Task *errand(const Game *g) {
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
                              g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
-                             g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT ||
+                             g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     if (guidedTravel(g) && outside(g->p.area))
@@ -215,6 +216,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == THORNWILD)
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
+    if (tableTask(p, quest))
+        return tableHint(g, quest);
     if (cityTask(p, quest))
         return cityHint(g, quest);
     if (coastTask(p, quest))

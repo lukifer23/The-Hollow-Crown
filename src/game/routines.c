@@ -223,7 +223,11 @@ const Task *visitGoal(const Save *p, int id) {
         return roadTo(p->area, FIELD);
     if (p->area == THORN_COURT)
         return roadTo(THORN_COURT, FIELD);
-    if (p->area >= EMBERFALL && p->area <= ARMORY && sites[id].area != p->area)
+    if (atTable(p) && (id == QUILL || id == BETTANY)) { // Gone in with the others
+        static const Task standing[] = {{0, QUILL_STAND, "Find Quill"}, {0, BETTANY_STAND, "Find Bettany"}};
+        return p->area == ROUND_ROOM ? standing + (id == BETTANY) : roadTo(p->area, ROUND_ROOM);
+    }
+    if (p->area >= EMBERFALL && p->area <= BAD_WINTER && sites[id].area != p->area)
         return roadTo(p->area, sites[id].area >= EMBERFALL ? sites[id].area : FIELD);
     // Out through the fort first, whoever it is and however they are found.
     if (p->area == MARCH && sites[id].area != MARCH)

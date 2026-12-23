@@ -488,7 +488,7 @@ static void ledgers(void) {
                 seen |= 1 << (id - CORNER_BUNS);
         }
     assert(seen == 7);
-    for (int id = CORNER_BUNS; id < JOB_END; id++) {
+    for (int id = CORNER_BUNS; id < TABLE_FLOWERS; id++) {
         const Job *j = jobAt(id);
         for (int k = 0; k < j->count && j->kind != GATHER; k++)
             assert(!solid(j->where[k], j->stop[k].x, j->stop[k].z, .33f));

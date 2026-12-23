@@ -265,7 +265,7 @@ Soundscape listenTo(const Game *g) {
         s.water = .12f;
         s.wind = .12f;
     } else if (a == KINGS_REST) {
-        s.theme = M_CITY;
+        s.theme = p->table & DAWN_CAME ? M_DAWN : M_CITY;
         s.wind = .08f;
         s.water = .3f * clamp((-12 - p->z) / 10, 0, 1);
         s.fire = .4f * nearSound(p, 12, -8, 8);
@@ -278,6 +278,17 @@ Soundscape listenTo(const Game *g) {
         s.theme = p->city & LID_OPEN ? M_COAST : M_HUSH;
         s.room = .4f;
         s.wind = p->city & LID_OPEN ? .2f : .08f;
+    } else if (a == ROUND_ROOM) {
+        s.theme = (p->table & (SIXTH_SET | KING_UP)) == SIXTH_SET ? M_KING : p->table & DAWN_CAME ? M_DAWN : M_ROUND;
+        s.room = .5f;
+    } else if (a == SUN_STORE) {
+        s.theme = p->table & DAWN_CAME ? M_DAWN : M_KING;
+        s.room = .6f;
+        s.fire = .3f;
+    } else if (a == BAD_WINTER) {
+        s.theme = p->table & BEAT_WINTER ? M_ROUND : M_WINTER;
+        s.room = .5f;
+        s.wind = p->table & BEAT_WINTER ? .06f : .5f - .1f * stovesBurning(g);
     } else if (a == ARMORY) {
         s.theme = M_ARMORY;
         s.room = .6f;
@@ -383,7 +394,9 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY || a == BAD_WINTER) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+    if (g->page == FINALE)
+        s.theme = M_DAWN;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

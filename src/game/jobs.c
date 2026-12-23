@@ -343,7 +343,25 @@ static const Job jobs[JOB_END] = {
                        {{3, -20}, {2.6f, -1.6f}, {-2, 18}},
                        {GO("Look out from the quay"), GO("Look out by the clock"), GO("Look out from the steps")},
                        {"On the water, all gold", "On the clock. Somebody's waving", "On the doors, as wide as you are"},
-                       {KINGS_REST, KINGS_REST, KINGS_REST}}};
+                       {KINGS_REST, KINGS_REST, KINGS_REST}},
+    [TABLE_FLOWERS] = {GATHER, 11, "Flowers for the middle", "Quill",
+                       "A table that size wants something in the middle. I'd like four starblooms, please. I've cleaned a pencil pot. Leave them at the bell.",
+                       "Everybody leaned in to smell them at the same time. Somebody bumped noses with a baker. It was a very good meeting.", STARBLOOM, 4,
+                       .step = {GO("Find 4 starblooms")}},
+    [SPARE_JUMPER] = {DELIVER, 14, "A jumper for a smith", "Posy",
+                      "I've knitted a jumper! For Ondra! It's never cold there, so I made it with holes. It's on the nail by my window.",
+                      "Ondra wore it all day, and only a bit of it caught fire. 'Best coat I've got,' she said.", 0, 2,
+                      {{-6.4f, -13.4f}, {-2.4f, 8.8f}},
+                      {GO("Get the jumper from Posy"), GO("Take the jumper to Ondra")},
+                      {"Jumper packed   /   It has three sleeves", "'It FITS! Sort of!'"},
+                      {KINGS_REST, EMBERFALL}},
+    [COUNT_SWIFTS] = {LOOKOUT, 14, "The birds are back", "Bettany",
+                      "There are BIRDS over the palace! My gran used to talk about birds. Look from the quay, the bakery and the steps, and tell me how many.",
+                      "Thirty-one! And you say they come every year? Without anybody asking them? Well. I'd better leave the window open.", 0, 3,
+                      {{-3, -20.6f}, {8, -4}, {3, 18}},
+                      {GO("Look out from the quay"), GO("Look out by the bakery"), GO("Look out from the steps")},
+                      {"Nine, and very fast", "Fourteen! Or seven, twice", "Too many. All of them, probably"},
+                      {KINGS_REST, KINGS_REST, KINGS_REST}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -366,7 +384,7 @@ _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_PO
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
                    HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
                    PIES_TONIGHT == HICCUP_HONEY + ESCORT && TWO_LENSES == PIES_TONIGHT + ESCORT &&
-                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && JOB_END == CORNER_BUNS + ESCORT,
+                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && TABLE_FLOWERS == CORNER_BUNS + ESCORT && JOB_END == TABLE_FLOWERS + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -421,13 +439,18 @@ bool coastJob(int id) {
     return id >= FLASK_SOUP && id < CORNER_BUNS;
 }
 bool cityJob(int id) {
-    return id >= CORNER_BUNS && id < JOB_END;
+    return id >= CORNER_BUNS && id < TABLE_FLOWERS;
+}
+bool tableJob(int id) {
+    return id >= TABLE_FLOWERS && id < JOB_END;
 }
 bool jobOpen(const Save *p, int id) {
     if (innJob(id))
         return p->inn & (id == PIES_TONIGHT ? HIRED_BRAM : id == FIDDLE_STRING ? HIRED_FIG : INN_OPENED);
     if (emberJob(id))
         return p->ember & (id == WARM_HINGE ? LIT_FORGE : MET_SHALE);
+    if (tableJob(id))
+        return p->table & RANG_HOME;
     if (cityJob(id))
         return p->city & TOLD_QUILL;
     if (coastJob(id))
@@ -473,6 +496,8 @@ int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
 }
 static int offerAfter(const Save *p, int slot, int turns) {
+    if (!eastward(p) && slot < ESCORT && jobOpen(p, TABLE_FLOWERS + slot) && (p->sunrises + turns) % 16 == 8)
+        return TABLE_FLOWERS + slot;
     if (!eastward(p) && slot < ESCORT && jobOpen(p, CORNER_BUNS + slot) && (p->sunrises + turns) % 8 == 0)
         return CORNER_BUNS + slot;
     if (!eastward(p) && slot < ESCORT && jobOpen(p, FLASK_SOUP + slot) && (p->sunrises + turns) % 8 == 6)

@@ -12,7 +12,7 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
         if (actor.area == area && closeTo(x, z, actor.x, actor.z, radius + .33f))
             return true;
     }
-    return false;
+    return g && (area == KINGS_REST || area == ROUND_ROOM || area == FIELD) && companyAt(&g->p, area, x, z, radius);
 }
 
 // Project just the inward part of a step away from a character.
@@ -161,7 +161,8 @@ float targetHeight(int kind) {
         [CLINKER] = .7f,     [HUFFER] = 1.1f,      [COLOSSUS] = 2.2f,
         [DIMLING] = .6f,     [SNUFFER] = 1.3f,     [BIG_DIM] = 1.8f,
         [BOTTLER] = .7f,     [GLIMMER] = 1.1f,     [LOOKING] = 2,
-        [TIN_GUARD] = 1.2f,  [MOTHLIGHT] = 1.3f,   [EMPTY_ARMOR] = 2};
+        [TIN_GUARD] = 1.2f,  [MOTHLIGHT] = 1.3f,   [EMPTY_ARMOR] = 2,
+        [SNOWLING] = .8f,    [FLURRY] = 1.3f,      [BAD_WINTER_FOE] = 2.1f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }

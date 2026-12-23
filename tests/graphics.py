@@ -1683,6 +1683,31 @@ least(city,"emptyArmor",(120,60,300,240),steel,3000)
 least(city,"offDuty",(290,150,420,320),steel,2200)
 print("PASS one lit window, three rings, a stripe of sun and a chair with nobody in it")
 
+def meeting_budget(frames):
+    rows = list(frames)
+    for area, enough in ((55,1200),(56,450),(57,1200)):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > enough, (area,len(inside))
+        assert all(int(r['tris']) < 40000 for r in inside), (area,max(int(r['tris']) for r in inside))
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
+meeting = capture(("winterSign","flurry","badWinter","snowdrops","rimeOnTheQuay","sedgeInTown","yaraInTown","muddledTable","everybodyFits",
+                   "hollowKing","itsWarm","sunStore","afterTheWheel","daylightInTheSquare","finaleDawn","dawnCoatBack","chairsOutside"),
+                  width=320, route="build/meeting.txt", index="build/meeting-points.txt", verify=True, metrics=meeting_budget)
+least(meeting,"winterSign",(60,120,240,290),lambda r,g,b:r<170 and b>r+15 and g>r,11000)
+least(meeting,"flurry",(200,100,330,240),lambda r,g,b:r<230 and b>240 and g>200,900)
+least(meeting,"badWinter",(260,170,350,290),lambda r,g,b:r>200 and g>200 and b>200,2100)
+least(meeting,"snowdrops",(120,240,460,310),lambda r,g,b:g>r+30 and g>b+30,2900) # Something growing in the bad winter
+least(meeting,"rimeOnTheQuay",(230,80,470,290),lambda r,g,b:b>200 and b>r+30,6200)
+least(meeting,"sedgeInTown",(190,40,420,140),lambda r,g,b:r>150 and g>140 and b<120,2500) # Her own yellow hat
+least(meeting,"yaraInTown",(200,20,420,290),lambda r,g,b:r>140 and g<70 and b<60,2100) # And her own red one
+least(meeting,"hollowKing",(220,180,420,310),lambda r,g,b:r>220 and g>160 and b<150,3300)
+least(meeting,"itsWarm",(370,20,570,310),lambda r,g,b:r>200 and g>190 and b>140,11000) # Up,and out of the chair
+least(meeting,"sunStore",(0,140,640,280),lambda r,g,b:r>190 and g>150 and b<120,6200)
+least(meeting,"daylightInTheSquare",(0,0,640,110),lambda r,g,b:g>150 and b>120,22000) # A sky where the lid was
+least(meeting,"dawnCoatBack",(30,100,260,430),lambda r,g,b:r>220 and 100<g<180 and 90<b<170,4900)
+least(meeting,"chairsOutside",(60,220,230,330),lambda r,g,b:b>r+20 and r<130 and b>70,700)
+print("PASS five guests who look like themselves, one very old piece of sunshine, a sky and six chairs on the green")
+
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,
                 metrics=choir_budget)

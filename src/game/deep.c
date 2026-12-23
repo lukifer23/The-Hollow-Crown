@@ -564,6 +564,9 @@ bool inLight(const Game *g, float x, float z) {
     for (int i = 0; p->area == UNLIT_ROOMS && i < WAKERS; i++)
         if (g->waker[i] > 0 && dist(x - wakers[i].x, z - wakers[i].z) < WAKER_REACH)
             return true;
+    for (int i = 0; p->area == BAD_WINTER && i < STOVES; i++)
+        if ((g->stovesLit >> i & 1) && dist(x - stoves[i].x, z - stoves[i].z) < WAKER_REACH)
+            return true;
     return false;
 }
 static bool knowsGlow(const Save *p) {

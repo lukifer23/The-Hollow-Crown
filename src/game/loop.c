@@ -236,6 +236,14 @@ static void menu(Game *g, Cmd c) {
         lowSong(g, c);
         return;
     }
+    if (g->page == DAWN_CHOICE) {
+        dawnInput(g, h);
+        return;
+    }
+    if (g->page == FINALE) {
+        finaleInput(g, h);
+        return;
+    }
     if (g->page == INN_BOOK) {
         innInput(g, h);
         return;
@@ -617,6 +625,7 @@ static void playTick(Game *g, Cmd c) {
     deepTick(g);
     coastTick(g);
     cityTick(g);
+    tableTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

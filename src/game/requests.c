@@ -138,6 +138,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return emberChapter(p);
     if (quest == Q_COAST)
         return coastChapter(p);
+    if (quest == Q_MEETING)
+        return meetingChapter(p);
     if (quest == Q_CITY)
         return cityChapter(p);
     if (quest == Q_DEEP)
@@ -233,6 +235,9 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    const Task *table = tableTask(p, quest);
+    if (table)
+        return table;
     const Task *city = cityTask(p, quest);
     if (city)
         return city;

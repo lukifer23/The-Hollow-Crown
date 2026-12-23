@@ -341,6 +341,16 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Keep a job's pay below what its goods cost at the market. `check29` refuses anything else.
 * `kingsrest` plays the whole chapter and the armory. `city_opens` starts from a finished 0.84 save asleep on the beach.
 
+## Endings and old friends
+
+* A choice that can't be undone says what it costs, in words, before it is made. It asks twice, and B leaves everything as it was.
+* The person who wants an outcome explains its price. Two outcomes carry the same reward and the same warmth.
+* An ending may only mention what this traveler did. `finaleCard` reads the record and fills the gaps with things that are always true.
+* Somebody who already lives in the game keeps their own face and hat wherever they go. Use `visitor` in `people.c` and never a stand-in with the same name.
+* The wrong answer gets a kind hint from the person who was asked.
+* Anything new and solid in the village must be clear of every resident's daily walk. The table on the green is over six meters from the nearest.
+* `meeting` plays the whole chapter, the bad winter and *The Shared Dawn*. `odyssey` ends with *The Returned Hours*. `table_opens` starts from a finished 0.85 save asleep on the quay.
+
 ## Owning things
 
 * **Price from play.** Measure what each kind of road earns before choosing a number. A proud purchase should be about a dozen calm jobs away, and no fight may be needed for it. `check40` works the sum out from the jobs themselves and fails if it drifts.

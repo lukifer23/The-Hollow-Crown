@@ -765,21 +765,29 @@ void odysseyWalk(void) {
     assert(g.page == PLAY);
     cityWalk();
     reached(Q_CITY);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_MEETING)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_MEETING && samePages(g.index.missing, onePage(Q_MEETING)));
+    press(B);
+    press(X);
+    // A very neat one, this time.
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    press(B);
+    assert(g.page == PLAY);
+    meetingWalk(false);
+    reached(Q_MEETING);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
            !anyPages(g.index.missing));
-    mark("allFortyFour");
+    mark("allFortyFive");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
-    travelTo(NOD); // Round the lake, not through it
-    travelTo(EMBER_OUT);
-    use(EMBER_OUT);
     resumeTrip();
-    Site yara = liveSite(&g, YARA); // She's wherever the hour puts her.
-    trailTo(yara.x + 1.5f, yara.z - .6f);
+    visitReader(YARA, NULL);
     greetReader(YARA, NULL);
     askReader("warm crack", NULL);
     press(B);
@@ -796,9 +804,9 @@ void odysseyWalk(void) {
     press(B);
     if (g.page == TALK)
         press(B);
-    findCottage("homeFromTheCity");
+    findCottage("homeFromTheMeeting");
     resumeTrip();
-    assert(g.p.xp == xp + 400 && g.p.gold == 44 && g.p.outfit == LAMP_CAPE && (g.p.city & TOLD_QUILL) && !(g.p.city & READ_ARMORY) && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
+    assert(g.p.xp == xp + 550 && g.p.gold == 44 && g.p.outfit == DAWN_COAT && (g.p.table & RANG_HOME) && !(g.p.table & READ_WINTER) && (g.p.city & TOLD_QUILL) && !(g.p.city & READ_ARMORY) && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
            (g.p.ember & TOLD_ONDRA) && !(g.p.ember & READ_WORKINGS) && valid(&g.p));
 }
 

@@ -457,7 +457,9 @@ The 0.83 x86_64 build uses 1,092 bytes for a Save and 26,744 for a Game. One rec
 
 The 0.84 x86_64 build uses 1,104 bytes for a Save and 27,808 for a Game. A finished 0.83 traveler grows from 1,432 to 1,440 bytes with a first look at the beach.
 
-The 0.85 x86_64 build uses 1,124 bytes for a Save and 29,056 for a Game. A finished 0.84 traveler grows by eight bytes with a first look at the city, from 1,456 to 1,464 in the fixture.
+The 0.86 x86_64 build uses 1,128 bytes for a Save and 30,240 for a Game. A finished 0.85 traveler grows by eight bytes when Quill asks about the chairs, from 1,488 to 1,496 in the fixture.
+
+The 0.85 x86_64 build used 1,124 bytes for a Save and 29,056 for a Game. A finished 0.84 traveler grows by eight bytes with a first look at the city, from 1,456 to 1,464 in the fixture.
 
 The current 44 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
@@ -649,7 +651,7 @@ Before Emberfall we counted every fixed limit against the chapters still to come
 * **Opponents.** `Foes` remembers who one attack has already met, in 64 bits. `foe()` now wraps the encounter number at `FOE_BITS`, so the table can grow. It holds 72. Two opponents in the same room may never share a bit, and `check41` compares every pair.
 * **Traits.** `Species.traits` says what a kind of opponent is: `TALL`, `ROOTED`, `LEADER`, `CHARGER`, `RAMMER` or `MASSIVE`. These replace a dozen scattered lists of names in the combat code. A new opponent needs one row in the table.
 * **Dangers.** One table in [crypt.c](../src/game/crypt.c) holds each signed area with its gold line and its refuge. The line and the refuge after a fall both read it.
-* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It held 38 of 40. Since 0.83 the sheet is eight by six, 1,344 by 1,152 pixels, and holds 41 of 48. In 0.84 it holds 44. Since 0.85 the number of rows follows the number of pictures, eight to a row and never past 64. It holds 47.
+* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It held 38 of 40. Since 0.83 the sheet is eight by six, 1,344 by 1,152 pixels, and holds 41 of 48. In 0.84 it holds 44. Since 0.85 the number of rows follows the number of pictures, eight to a row and never past 64. It held 47 in 0.85 and holds 52 in 0.86.
 
 Every command trace that existed in 0.81 was compared on both builds. All but `odyssey`, which gains a chapter, are byte-identical.
 
@@ -699,7 +701,23 @@ Tag `0x1e0001` holds twenty-eight bits. They are thirteen steps of the story, th
 
 **Pay.** The honeycomb job first paid more than two honeycombs cost at the market. The jobs check found it.
 
-`ENCOUNTERS` is 98.
+`ENCOUNTERS` was 98 here.
+
+## The last meeting
+
+[table.c](../src/game/table.c) owns the chapter, the seats, the choice, the ending and the bad winter. [tableplan.c](../src/game/tableplan.c) holds the walls and the seating. Areas are 55 to 57.
+
+Tag `0x1f0001` holds thirty-one bits. They are the invitation, the round room, five guests, the table, the small chair, three answers, the two ideas, one of the two endings, the bell, then the red sign, three kinds seen and beaten, the sledge and the icicle. `validTable` refuses any fact without the one before it, and refuses both endings together. Bit 31 is reserved. The order of the chairs, the stoves and the half-made choice are transient.
+
+**The seats.** `swapChair` puts the chair that belongs at a place into it. All 120 arrangements end.
+
+**The lid.** It used to be baked into the city mesh. Since 0.86 `roundLid` draws it live, so it can slide off and stay off.
+
+**People who travel.** `visitor` draws a resident with their own model away from home, with no occupation. `companyAt` makes guests, Rime and the table on the green solid only while they are there. It is asked through `occupied`, so guidance and movement agree.
+
+**Morning.** The first dawn moves the clock forward to eight o'clock through `passTime`, so crops, the inn and the board see an ordinary night.
+
+`ENCOUNTERS` is 106.
 
 ## The inn
 

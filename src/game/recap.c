@@ -48,8 +48,9 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES
+    PLATES = ROPE_PLATE + 1
 };
+_Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
 
 static unsigned long long witnessed(const Save *p) {
@@ -140,6 +141,16 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << VOICE_PLATE;
     if (p->city & SAW_THRONE)
         pages |= 1ull << COAT_PLATE;
+    if (p->table & TABLE_SET)
+        pages |= 1ull << TABLE_PLATE;
+    if (p->table & KING_UP)
+        pages |= 1ull << UP_PLATE;
+    if (p->table & SHARED_DAWN)
+        pages |= 1ull << SHARED_PLATE;
+    if (p->table & RETURNED_HOURS)
+        pages |= 1ull << RETURNED_PLATE;
+    if (p->table & RANG_HOME)
+        pages |= 1ull << ROPE_PLATE;
     return pages;
 }
 
@@ -957,13 +968,47 @@ static StoryCard behindTheCurtain(const Save *p) {
     }
     return card;
 }
+static StoryCard fiveChairs(const Save *p) {
+    StoryCard card = {TABLE_PLATE, Q_MEETING, "Five chairs, and one more",
+                      "They all came. Every one of them had carried a chair. The table is older than the palace, and there's a small place left over.",
+                      "Whose is the small place?"};
+    if (p->table & SIXTH_SET)
+        card.question = "Who has come to sit in the small chair?";
+    return card;
+}
+static StoryCard heGotUp(const Save *p) {
+    StoryCard card = {UP_PLATE, Q_MEETING, "He got up",
+                      "He was made of old sunshine and one frightened order. Three people told him the truth, and nobody shouted. Then he got up.",
+                      "What do you do with three hundred years of mornings?"};
+    if (p->table & DAWN_CAME)
+        card.question = "The chair is empty. That's how you know it's working.";
+    return card;
+}
+static StoryCard sharedDawn(const Save *p) {
+    (void)p;
+    return (StoryCard){SHARED_PLATE, Q_MEETING, "The Shared Dawn",
+                       "We put it all together, and share it out every winter. It's never finished. Somebody has to clear the road. We take turns.",
+                       "Whose turn is it next?"};
+}
+static StoryCard returnedHours(const Save *p) {
+    (void)p;
+    return (StoryCard){RETURNED_PLATE, Q_MEETING, "The Returned Hours",
+                       "Every borrowed morning went home. King's Rest had its first real winter. Everybody came round with blankets.",
+                       "Did you know that snow squeaks?"};
+}
+static StoryCard untiedRope(const Save *p) {
+    (void)p;
+    return (StoryCard){ROPE_PLATE, Q_MEETING, "Somebody untied the rope",
+                       "A long time ago somebody tied up our bell, with a very neat bow. Now somebody has untied it. I rang it as hard as I could.",
+                       "Who was it? Nobody will say. I like that."};
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

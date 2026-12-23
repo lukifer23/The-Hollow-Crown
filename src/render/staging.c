@@ -78,6 +78,22 @@ bool portraitCamera(const Game *g) {
         pitch = .2f;
         return true;
     }
+    if (g->page == TALK && g->p.area == ROUND_ROOM && (g->dialog == SIXTH_PLACE || g->dialog == QUILL_STAND || g->dialog == BETTANY_STAND || (g->dialog >= PLACE_SEAT && g->dialog < PLACE_SEAT + FIRES))) {
+        // From across the table, at whoever is talking
+        const Site *s = sites + g->dialog;
+        bool standing = g->dialog == QUILL_STAND || g->dialog == BETTANY_STAND;
+        float x = standing ? copysignf(7, s->x) : s->x * .7f, z = standing ? -5 : 1 + (s->z - 1) * .7f;
+        eye = standing ? (V){s->x * .74f, 1.75f, -2.9f} : (V){x * .12f, 1.98f, 1 + (z - 1) * .12f};
+        yaw = atan2f(x - eye.x, z - eye.z);
+        pitch = standing ? .24f : .34f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == RIME_QUAY) {
+        eye = (V){-8.2f, 2.9f, -16.2f};
+        yaw = atan2f(-14.4f - eye.x, -18.6f - eye.z);
+        pitch = .3f;
+        return true;
+    }
     if (g->page == TALK && g->dialog == GOLD_CHAIR) { // Past all the gold, at what's on the seat
         eye = (V){1.1f, 2.5f, 12.9f};
         yaw = -.41f;
@@ -103,7 +119,7 @@ bool portraitCamera(const Game *g) {
             return true;
         }
     }
-    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY ||
+    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || (g->dialog >= SQUARE_GUEST && g->dialog < SQUARE_GUEST + FIRES) || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY ||
                             (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
         const Site *s = sites + g->dialog;
         V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : g->dialog == MARRAM ? -9.6f : g->dialog == BOOM ? -5.2f : g->dialog == POSY ? -12.2f : g->dialog == BETTANY ? -5.2f : s->z};

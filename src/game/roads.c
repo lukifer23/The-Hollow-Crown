@@ -126,6 +126,23 @@ const Task *roadTo(int from, int to) {
     static const Task loftDown = {0, LOFT_DOWN, "Down to the hall"};
     static const Task armory = {0, ARMORY_GATE, "The red sign by the palace"};
     static const Task armoryOut = {0, ARMORY_OUT, "Back to the square"};
+    static const Task round = {0, ROUND_DOOR, "The little door"};
+    static const Task roundOut = {0, ROUND_OUT, "Out to the long hall"};
+    static const Task store = {0, STORE_STAIRS, "Down to the sunlight store"};
+    static const Task storeUp = {0, STORE_UP, "Up to the round room"};
+    static const Task winter = {0, WINTER_DOOR, "The red sign in the hall"};
+    static const Task winterOut = {0, WINTER_OUT, "Out to the warm"};
+    if (from == BAD_WINTER && to != BAD_WINTER)
+        return &winterOut;
+    if (from == SUN_STORE && to != SUN_STORE)
+        return &storeUp;
+    if (from == ROUND_ROOM && to != ROUND_ROOM)
+        return to == SUN_STORE ? &store : &roundOut;
+    if (to >= ROUND_ROOM && to <= BAD_WINTER && from != to) {
+        if (from == LONG_HALL)
+            return to == BAD_WINTER ? &winter : &round;
+        to = LONG_HALL;
+    }
     if (from == ARMORY && to != ARMORY)
         return &armoryOut;
     if (from == SUN_LOFT && to != SUN_LOFT)

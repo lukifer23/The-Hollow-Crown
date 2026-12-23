@@ -158,6 +158,23 @@ static void clockTower(void) {
     for (int i = 0; i < 2; i++)
         box3(x, 1.32f + .14f * i, z - 1.15f, .36f - .1f * i, .03f, .02f, ROOFINK);
 }
+// The lid, over all of it. Once it's off there are only the two gold hoops, and the sky.
+static void roundLid(bool off) {
+    int first = nv;
+    for (int i = 0; i < 24 && !off; i++) {
+        float a = i * PI / 12, b = a + PI / 12;
+        for (int k = 0; k < 3; k++) {
+            float r0 = 30 - 9 * k, r1 = 21.6f - 9 * k;
+            if (r1 < 4)
+                r1 = 3.4f;
+            quad((V){r0 * sinf(a), 17.6f + 1.1f * k, 8 + r0 * cosf(a)}, (V){r0 * sinf(b), 17.6f + 1.1f * k, 8 + r0 * cosf(b)},
+                 (V){r1 * sinf(b), 18 + 1.1f * k, 8 + r1 * cosf(b)}, (V){r1 * sinf(a), 18 + 1.1f * k, 8 + r1 * cosf(a)}, (i + k) % 2 ? LIDPLUM : 0x443a66);
+        }
+    }
+    ringOf((V){0, 17.6f, 8}, 30, .3f, 24, 0xffc98a, 0xe89a62);
+    ringOf((V){0, 18.5f, 8}, 21, .2f, 24, 0xc98a5a, 0xe89a62);
+    aglow(first);
+}
 void kingsRest(void) {
     float w = places[KINGS_REST].width, d = places[KINGS_REST].depth;
     box3(0, -.4f, 0, w + 3, .37f, d + .6f, 0x3b3f60);
@@ -227,21 +244,6 @@ void kingsRest(void) {
             if (i < 3)
                 limb((V){4.4f * k * (i + 1), .7f, -23.6f}, (V){4.4f * k * (i + 2), .7f, -23.6f}, .04f, .04f, 4, 0xc9a86a);
         }
-    // And the lid, over all of it.
-    first = nv;
-    for (int i = 0; i < 24; i++) {
-        float a = i * PI / 12, b = a + PI / 12;
-        for (int k = 0; k < 3; k++) {
-            float r0 = 30 - 9 * k, r1 = 21.6f - 9 * k;
-            if (r1 < 4)
-                r1 = 3.4f;
-            quad((V){r0 * sinf(a), 17.6f + 1.1f * k, 8 + r0 * cosf(a)}, (V){r0 * sinf(b), 17.6f + 1.1f * k, 8 + r0 * cosf(b)},
-                 (V){r1 * sinf(b), 18 + 1.1f * k, 8 + r1 * cosf(b)}, (V){r1 * sinf(a), 18 + 1.1f * k, 8 + r1 * cosf(a)}, (i + k) % 2 ? LIDPLUM : 0x443a66);
-        }
-    }
-    ringOf((V){0, 17.6f, 8}, 30, .3f, 24, 0xffc98a, 0xe89a62);
-    ringOf((V){0, 18.5f, 8}, 21, .2f, 24, 0xc98a5a, 0xe89a62);
-    aglow(first);
 }
 static void quayRaft(float x, float z, float t, bool big) {
     float y = -.34f + .07f * sinf(t * 1.1f), roll = .03f * sinf(t * .8f);
@@ -283,12 +285,23 @@ static void cat(V at, float t) {
         was = to;
     }
 }
+static void gonePlate(float x, float z) {
+    taper(x, 0, z, .34f, .3f, .7f, 9, HONEYWOOD);
+    taper(x, .7f, z, .3f, .34f, .04f, 9, 0xf2e6cc);
+    for (int i = 0; i < 4; i++)
+        taper(x + .15f * sinf(i * 1.6f), .74f, z + .15f * cosf(i * 1.6f), .11f, .04f, .1f, 6, 0xd99a52);
+}
 void cityScene(const Game *g) {
     float t = g->poseTime * DT;
     unsigned k = g->p.city;
     bool sun = k & LID_OPEN;
     figure(g, (Guest){4, 1, 3, 5, 2, LAMP_CAPE}, (V){-6.4f, 0, -12.2f}, PI, 7, 51);
-    figure(g, (Guest){1, 3, 2, 2, 3, SMITH_APRON}, (V){11.4f, 0, -5.2f}, PI, 5, 53);
+    if (!atTable(&g->p))
+        figure(g, (Guest){1, 3, 2, 2, 3, SMITH_APRON}, (V){11.4f, 0, -5.2f}, PI, 5, 53);
+    else
+        gonePlate(11.4f, -5.2f); // Back soon. Help yourself.
+    roundLid(g->p.table & DAWN_CAME);
+    companyScene(g);
     if (inView(0, -24.8f, 4))
         quayRaft(0, -25.4f, t, true);
     if (inView(7.7f, -18.4f, 1)) {
@@ -312,7 +325,7 @@ void cityScene(const Game *g) {
         glowPool(KINGS_REST, -10.8f, -5.4f, 1.8f + .1f * sinf(t * 2), 100, PIPELIT);
     if (inView(11, -9, 3))
         steam(12.6f, 5.6f, -9, t, .4f);
-    if (sun) { // One stripe, as wide as you are, all the way up the street
+    if (sun && !(g->p.table & DAWN_CAME)) { // One stripe, as wide as you are, all the way up the street
         for (int i = 0; i < 14; i++) {
             float z = -22 + 3.1f * i, x = 1.9f + .5f * sinf(i * .4f);
             if (inView(x, z, 2))
@@ -419,7 +432,7 @@ static void drape(float x0, float x1, float top, float z, float t, int folds) {
         quad((V){m, 0, z - s}, (V){b, 0, z}, (V){b, top, z}, (V){m, top, z - .1f}, CURTAINDARK);
     }
 }
-static void throne(bool bright) {
+static void throne(bool bright, bool whole) {
     float z = 15.6f;
     Color gold = bright ? THRONEGOLD : shade(THRONEGOLD, .5f), lit = bright ? PIPELIT : shade(PIPELIT, .5f);
     for (int i = 0; i < 3; i++)
@@ -436,6 +449,8 @@ static void throne(bool bright) {
         limb((V){.5f * cosf(a), 3.7f + .5f * sinf(a), z + .74f}, (V){1.24f * cosf(a), 3.7f + 1.24f * sinf(a), z + .74f}, .12f, .02f, 5, lit);
     }
     ringOf((V){0, 3.7f, z + .74f}, .01f, .02f, 3, gold, lit);
+    if (!whole)
+        return;
     // And under all that, somebody's ordinary chair.
     Color wood = bright ? 0xd39a5e : 0x5f4a4a;
     box3(0, .78f, z - .06f, .34f, .07f, .32f, wood);
@@ -455,7 +470,8 @@ static void throne(bool bright) {
 void hallScene(const Game *g) {
     float t = g->poseTime * DT;
     bool open = g->p.city & LID_OPEN;
-    figure(g, (Guest){3, 2, 1, 1, 4, WARDEN_SASH}, (V){-5.4f, 0, -3.1f}, PI, 6, 57);
+    if (!atTable(&g->p))
+        figure(g, (Guest){3, 2, 1, 1, 4, WARDEN_SASH}, (V){-5.4f, 0, -3.1f}, PI, 6, 57);
     static const Point lamps[] = {{-9, -13}, {9, -13}, {9, -7}, {-9, -7}};
     for (int i = 0; i < COUNT(lamps); i++)
         lampPool(LONG_HALL, lamps[i].x, lamps[i].z, 3.6f, 130);
@@ -468,7 +484,7 @@ void hallScene(const Game *g) {
         taper(-5.8f, 1.09f, -4.6f, .05f, .07f, .2f, 6, HONEYWOOD);
     }
     if (inView(0, 15, 4)) {
-        throne(open);
+        throne(open, !(g->p.table & TOOK_CHAIR));
         if (open) { // It came down all by itself. It was only ever pinned up.
             for (int k = -1; k <= 1; k += 2) {
                 drape(3.4f * k, 4.6f * k, 5.4f, 14, t, 2);
@@ -492,6 +508,35 @@ void hallScene(const Game *g) {
             }
         }
         aglow(first);
+    }
+    if (g->p.table & ASKED_CHAIRS) { // The little door, and the one with the red sign
+        first = nv;
+        box3(-8.6f, 0, 17.8f, .62f, 1.9f, .1f, 0x8a5a3c);
+        for (int i = 0; i < 8; i++) { // A round top, like the one at the other end
+            float u = i * PI / 8, v = u + PI / 8, z = 17.69f;
+            V p = {-8.6f + .62f * cosf(u), 1.9f + .62f * sinf(u), z}, q = {-8.6f + .62f * cosf(v), 1.9f + .62f * sinf(v), z}, mid = {-8.6f, 1.88f, z};
+            tri(mid, p, q, 0x8a5a3c);
+            tri(mid, q, p, 0x8a5a3c);
+            limb(p, q, .08f, .08f, 5, PIPEGOLD);
+        }
+        for (int k = -1; k <= 1; k += 2)
+            limb((V){-8.6f + .62f * k, 0, 17.69f}, (V){-8.6f + .62f * k, 1.9f, 17.69f}, .08f, .08f, 5, PIPEGOLD);
+        for (int k = -1; k <= 1; k++) // Planks, and one small star that somebody carved
+            box3(-8.6f + .31f * k, .04f, 17.68f, .012f, 1.84f, .012f, 0x6a4430);
+        taper(-8.6f, 2.02f, 17.66f, 0, .11f, .12f, 4, PIPELIT);
+        taper(-8.6f, 2.14f, 17.66f, .11f, 0, .16f, 4, PIPELIT);
+        taper(-8.2f, .9f, 17.62f, .06f, .06f, .1f, 6, PIPELIT);
+        glowPool(LONG_HALL, -8.6f, 16.6f, 1.5f, 130, SUNSTRIPE);
+        box3(11.8f, 0, 1, .1f, 2.3f, 1, 0x8fb4d8);
+        box3(11.62f, 1, 1, .05f, .5f, .5f, 0xd2503c);
+        box3(11.55f, 1.22f, 1, .02f, .2f, .06f, 0xfff0d8);
+        box3(11.55f, 1.08f, 1, .02f, .07f, .06f, 0xfff0d8);
+        for (int i = 0; i < 7; i++) // Icicles along the top, and snow blown out underneath
+            limb((V){11.68f, 2.34f, .1f + .3f * i}, (V){11.68f, 2 - .16f * (i % 3), .1f + .3f * i}, .07f, .01f, 5, 0xdff2ff);
+        box3(11.7f, 2.3f, 1, .16f, .14f, 1.1f, 0xf4fbff);
+        for (int i = 0; i < 3; i++)
+            taper(11.4f, 0, .3f + .7f * i, .42f, .1f, .16f + .05f * i, 7, 0xf4fbff);
+        glowPool(LONG_HALL, 10.6f, 1, 1.4f, 90, 0xbfe0ff); // It's cold round the edges
     }
     if (open) {
         for (int i = 0; i < 4; i++)

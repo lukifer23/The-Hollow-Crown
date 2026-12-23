@@ -103,6 +103,7 @@ enum {
     PRINT_W = 168,
     PRINT_H = 192
 };
+void drawChapterAt(int x, int y, int w, int h, int i);
 void drawChapter(int x, int y, int i);
 void drawJournal(Game *g);
 void surveyPanel(const Game *g);

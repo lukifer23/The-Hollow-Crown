@@ -737,6 +737,50 @@
       "text": "Gray, wide and warm all the way through. Lies on the bit of the quay with a pipe under it. Has never once hurried.",
       "look": "Take the big raft to King's Rest, and look on the quay.",
       "note": "I did its chin. It moved over about an inch, which is a great honor."
+    },
+    {
+      "id": 67,
+      "key": "LEAF_SNOWLING",
+      "group": "NIGHT_BOOK",
+      "name": "Snowling",
+      "type": "Snowball, in a scarf",
+      "home": "The bad winter",
+      "text": "Somebody rolled it, and then got called in for tea. It throws snowballs. It has been hoping for three hundred years that somebody would throw one back.",
+      "look": "Read the red sign in the long hall. The bad winter is past it.",
+      "note": "Light a stove, and it comes over to get warm. It's a bit smaller afterwards, and much happier."
+    },
+    {
+      "id": 68,
+      "key": "LEAF_FLURRY",
+      "group": "NIGHT_BOOK",
+      "name": "Flurry",
+      "type": "Small weather, cross",
+      "home": "The bad winter",
+      "text": "A bit of wind with a bit of snow in it. It spins before it throws, and it can't turn once it has thrown.",
+      "look": "Read the red sign in the long hall. The bad winter is past it.",
+      "note": "Step to one side. It hates a stove, and I think it secretly likes one."
+    },
+    {
+      "id": 69,
+      "key": "LEAF_WINTER",
+      "group": "NIGHT_BOOK",
+      "name": "The Bad Winter",
+      "type": "One week, long ago",
+      "home": "The bad winter",
+      "text": "The one he was so frightened of. It never got to finish, so it has been the same bad week in there ever since.",
+      "look": "Read the red sign in the long hall. The bad winter is past it.",
+      "note": "Every stove made it smaller. After four there was only a snowdrop. That's all a winter is, in the end."
+    },
+    {
+      "id": 70,
+      "key": "LEAF_SWIFT",
+      "group": "FRIENDS_BOOK",
+      "name": "Palace swift",
+      "type": "Bird, always late",
+      "home": "King's Rest",
+      "text": "Swifts eat, sleep and argue without ever landing. They come back every spring. This year there was a sky to come back to.",
+      "look": "Once the lid is off King's Rest, look up.",
+      "note": "Thirty-one of them, all shouting. Posy waved at every single one."
     }
   ]
 }

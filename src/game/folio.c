@@ -131,6 +131,14 @@ int research(const Save *p, int i) {
         return known(p->city & SAW_MOTHLIGHT, p->city & BEAT_MOTH);
     case LEAF_EMPTY:
         return known(p->city & SAW_EMPTY, p->city & BEAT_ARMOR);
+    case LEAF_SNOWLING:
+        return known(p->table & SAW_SNOWLING, p->table & BEAT_SNOWLING);
+    case LEAF_FLURRY:
+        return known(p->table & SAW_FLURRY, p->table & BEAT_FLURRY);
+    case LEAF_WINTER:
+        return known(p->table & SAW_WINTER, p->table & BEAT_WINTER);
+    case LEAF_SWIFT:
+        return known(p->table & DAWN_CAME, p->table & RANG_HOME);
     case LEAF_QUAYCAT:
         return known(p->city & ENTERED_CITY, p->city & MET_CAT);
     case LEAF_BRIAR_KING:

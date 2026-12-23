@@ -211,7 +211,7 @@ void scene(Game *g) {
     if (a == GLASS_COAST) // The sea holds on to the light. The sun gets into the observatory at any hour.
         day = fmaxf(day, .74f);
     if (a == KINGS_REST) // Always nearly night, whatever it's doing anywhere else
-        day = p.city & LID_OPEN ? .46f : .34f;
+        day = p.table & DAWN_CAME ? fmaxf(day, .72f) : p.city & LID_OPEN ? .46f : .34f;
     yaw = p.yaw - .936f * g->view.orbit;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
@@ -464,6 +464,8 @@ void scene(Game *g) {
     for (int i = 0; i < SITES; i++) {
         if (i >= GILT_KID && i <= HIGH_CALL)
             continue;
+        if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
+            continue;
         Site b = liveSite(g,i);
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
@@ -642,6 +644,10 @@ void scene(Game *g) {
         showWildlife(g);
     if (!portrait && outside(a) && g->page >= PLAY)
         showSignal(g);
+    if (a == FIELD) {
+        townRope(g);
+        greenTable(g);
+    }
     if (g->page >= PLAY && g->fight.glow)
         glowRound(g);
     if (g->page >= PLAY && (a == BELLBOUGH || a == MARCH || a == BLACKROOT || signedDanger(a) || a == VAULT))
@@ -728,6 +734,12 @@ void scene(Game *g) {
         loftScene(g);
     else if (a == ARMORY)
         armoryScene(g);
+    else if (a == ROUND_ROOM)
+        roundScene(g);
+    else if (a == SUN_STORE)
+        storeScene(g);
+    else if (a == BAD_WINTER)
+        badWinterScene(g);
     else if (a == BRIAR) {
         briarScene(g);
         workScene(g);

@@ -156,7 +156,7 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
             mood = g->p.flags & PAID ? 7 : 1;
             mouth = g->p.flags & PAID ? 0 : 8;
         } else if ((who == SHEPHERD && !(g->p.flags & WOOD)) ||
-                   (who == YARA && !(g->p.snow & WOKE_RIME))) {
+                   (who == YARA && g->p.area == sites[YARA].area && !(g->p.snow & WOKE_RIME))) {
             mood = 1;
             mouth = 1;
         } else if (who == PIP || who == INNKEEPER || who == AMA) {

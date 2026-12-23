@@ -263,6 +263,13 @@ static void foxSideTrip(void) {
                 t.p.coast = COAST_BITS;
                 t.p.city = ENTERED_CITY;
             }
+            if (id == Q_MEETING) {
+                t.p.ember = EMBER_BITS & ~SEAM_TODAY;
+                t.p.deep = DEEP_BITS;
+                t.p.coast = COAST_BITS;
+                t.p.city = CITY_BITS;
+                t.p.table = ASKED_CHAIRS;
+            }
             if (id == Q_COAST) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = DEEP_BITS;

@@ -2,7 +2,7 @@
 
 **A single-player fantasy action RPG for Tekko One and Linux.** Walk, ride, glide and fly through Avarra in an original 3D world. The whole adventure runs offline, including the dragon post.
 
-[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [Hushwater](#somebody-singing-low) · [Emberfall](#a-splinter-in-the-mountain) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [An inn to own](#an-inn-of-your-own) · [Hunts](#the-nightwardens) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
+[Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Side adventures](#leave-the-main-road) · [Find a lead](#scraps-by-the-bell) · [Frost and Briar Edge](#a-fair-fight) · [Hushwater](#somebody-singing-low) · [Emberfall](#a-splinter-in-the-mountain) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [An inn to own](#an-inn-of-your-own) · [Hunts](#the-nightwardens) · [The Drowned Choir](#the-keeper-under-the-water) · [The Drowned March](#the-bell-in-the-water) · [Owlhold](#leave-a-light-on) · [Bellbough](#the-second-knock) · [Inside the Citadel](#the-right-to-refuse) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [The dragon in the pass](#the-shadow-shepherd) · [The mountain pass](#the-laurel-stair) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork) · [Waypoints](#the-way-home) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md) · [Engineering](#engineering)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
 
@@ -94,7 +94,25 @@ Ivi is out of starblooms. A goose called the Professor has been staring at a mil
 | ![Five jobs with their clients and pay](docs/shots/work/workPage.png) | ![A goose keeps pace beside the traveler on the mill road](docs/shots/work/walkHome.jpg) |
 | ![Stop and take a good look at the south fork](docs/shots/work/goodLook.jpg) | ![Two ash wolves in the oats](docs/shots/work/ashWolf.jpg) |
 
-Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 44 stories, so nothing is lost by leaving them on the board.
+Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. Four of the five are always peaceful. Jobs pay a few coins and never expire once you take them. None of them count toward the 45 stories, so nothing is lost by leaving them on the board.
+
+### The Last Meeting
+
+**0.86 · [Five neighbors, five chairs, and one very small one](docs/TRAVELERS_GUIDE.md#the-last-meeting)**
+
+Everybody you've helped on the long road has come to King's Rest, on a dragon, with a chair. Somebody has to work out where they all sit. And somebody very old and very tired has to be told that it's warm now, and he can get up.
+
+| The whole long road, at one table | It's warm. You can get up now |
+|---|---|
+| ![Five people sitting at their own places round a big table](docs/shots/meeting/everybodyFits.jpg) | ![A tall figure made of pale morning light standing up](docs/shots/meeting/itsWarm.jpg) |
+
+Then there's a choice to make, with **two endings and no wrong answer**. Each one tells you what it costs, and asks you twice. After that the lid comes off, somebody has untied a certain rope, and there's a bell to ring. This chapter **has no fighting in it**, and the game carries on afterwards.
+
+| Daylight in King's Rest | The one winter he was afraid of |
+|---|---|
+| ![King's Rest under a bright sky with bunting](docs/shots/meeting/daylightInTheSquare.jpg) | ![A huge snowy creature near a lit stove](docs/shots/meeting/badWinter.jpg) |
+
+For anyone who wants it, there's a red sign on an icy door. Take a light for the stoves.
 
 ### Letter Forty-Two
 
@@ -782,7 +800,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.85, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-085) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
+**On the three configured Tekkos (0.86, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-086) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -825,7 +843,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.85 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.86 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## First journeys
 
@@ -851,6 +869,8 @@ Hearthvale spans 757 m east to west and about 1,010 m north to south at its wide
 ## Engineering
 
 **Dawnforge** is a modular C11 engine developed on Linux. The simulation advances at 60 ticks per second and accepts the same controller commands in a window, on a handheld or with no rendering at all. Terrain, character meshes, music and story data are built offline. The handheld uses SDL2 and GLES2 with a 640×480 interface. A replay makes a disposable save, closes the game state and checks the result after reload.
+
+On the [original Tekko with 0.86](docs/VALIDATION.md#physical-086), a 25-second [run through the bad winter, the choice and the bell](benchmarks/tekko/0.86-meeting-480.csv.gz) averaged **51.38 FPS** in play. The new rooms hold 55 and the middle of the village about 33. The slowest frame in play took 51.8 ms. Peak process memory was 45.6 MiB.
 
 On the [original Tekko with 0.85](docs/VALIDATION.md#physical-085), a 27-second [walk through King's Rest and into the armory](benchmarks/tekko/0.85-kingsrest-480.csv.gz) averaged **55.14 FPS** in play. The slowest frame in play took 20.0 ms. Peak process memory was 45.0 MiB.
 

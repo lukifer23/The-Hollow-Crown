@@ -2507,3 +2507,52 @@ No frame in play reached 50 ms. One did behind the fade between two places, at 5
 The display check passed for 51 slips, ten print questions, 67 plates, 47 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 189 fields in 0.84 and 0.85, from either bank. The 0.84 game and a verified snapshot are kept under `.pre-085`. All 42 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for listening twice, turning the big ring first, reading the small chair, trying nothing at all in the armory and the three new tunes by ear.
+
+## 0.86 · The Last Meeting
+
+[The Last Meeting](TRAVELERS_GUIDE.md#the-last-meeting) adds story 45, a round room, the sunlight store, two endings, the bell and an optional signed bad winter. `meeting` plays the whole chapter with *The Shared Dawn* and the bad winter, and ends on the green in the dawn coat with 947 XP and 171 coins. `odyssey` ends with *The Returned Hours*.
+
+* All 84 routes and 46 groups of unit checks passed on the plain build and under ASan and UBSan. Save migration passed on Linux and on ARMv7 under QEMU. The same routes and checks were all played under QEMU this time, with the sound check. The picture suite printed 95 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 86 replays cover 1,046,668 frames.
+* **All 83 routes that existed in 0.85 were recorded on both builds.** Eighty-two are byte-identical, and so is the opening `start` recording. `odyssey` goes on to the new chapter.
+* [A finished 0.85 traveler](../tests/fixtures/odyssey-085.hex), made by the released 0.85 code, was asleep on the quay. They asked about the chairs and kept every page, job and coin. The save grew from 1,488 to 1,496 bytes.
+* All 120 ways to sit down were tried. None needs more than eight swaps.
+* 2,098,176 combinations of the new record were compared with an independent rule. 158 are fair and the rest are refused.
+* Directions were asked for 322 times, at every step and in every place. Every door from the raft to the store was walked in both directions.
+* Both wheels say what they cost, ask twice and let you back out of either. Their rewards were compared and are the same.
+* The bad winter was settled with a sword and with the stoves alone, starting from each of the four. On all three combat settings nothing crossed the gold line in thirty seconds, and nothing could be hit from behind it.
+* Tests and pictures found faults before release. The five guests vanished the moment they spoke. Sedge and Yara had been drawn as strangers in different hats, and are now themselves. A line called Quill "he" when every earlier line says "they". Yara frowned about a dragon who was sitting right behind them. The pipe crossed Rime's face, Quill and Bettany stood behind a pillar, and the tired figure was too small and dull. Collision could be asked about without a game and crashed. Two job and bestiary lines were too wide. Flying home at night hid the first morning. The table on the green slowed the busiest view in the village and was made simpler. All are fixed.
+* Visibility matched full geometry in all 35 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`meeting`](../benchmarks/desktop/0.86-meeting-480.csv.gz) had a 0.256 ms median, with 0.342 ms in the round room, 0.224 ms in the store and 0.253 ms in the bad winter. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.85 median ms | 0.86 median ms | 0.85 p99 | 0.86 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.287 | 0.286 | 0.620 | 0.596 |
+| Village | 0.344 | 0.346 | 0.576 | 0.556 |
+
+* The package is 26949423 bytes, SHA-256 `81c5fd7c17868f0aac44e77b29a3086511a5bb0ca6f899fec16cfade4b1596a6`, with 90 manifest entries. The ARM executable is `e2144561da5ca7432fac34b8487d162c6d9de1ea3f4e5abd04106098a2aa49f6`.
+
+### Physical 0.86
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and charging, 440 MiB available and 44.0 GiB free before installation. All runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recording was not repeated after installation.
+
+A 1,271-frame recording starts in the square. It goes past the red sign to settle a Snowling with a sword, comes back out, passes the table to the store, reads what *The Shared Dawn* costs, chooses it, walks out under the sky, flies home, rings the bell, reads the ending and walks to the six chairs on the green. It ended with the expected 2,780 XP and 45 coins. The seating, the three answers and the four stoves were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| The city, with a sky | 250 | 18.14 | 18.46 | 19.31 | 33.91 | 54.93 |
+| The long hall | 347 | 18.14 | 18.27 | 19.06 | 28.58 | 55.09 |
+| The round room | 230 | 18.14 | 18.30 | 19.10 | 25.61 | 55.05 |
+| The sunlight store | 161 | 18.14 | 18.28 | 19.12 | 19.17 | 55.11 |
+| The bad winter | 128 | 18.14 | 18.49 | 19.13 | 20.37 | 55.10 |
+| The green by the bell | 133 | 36.13 | 37.06 | 44.55 | 51.81 | 32.96 |
+| Menus | 6 | 36.18 | 54.24 | 54.24 | 54.24 | 33.10 |
+| Transitions | 15 | 18.20 | 54.29 | 54.29 | 54.29 | 43.69 |
+
+**The middle of the village is below the 40 FPS goal.** It was before this release too. Standing on the green for 207 frames gave 35.67, 35.55, 35.44 and 35.55 FPS on four runs of the installed 0.85, and 35.44 twice in 0.86 before the bell has rung. The first version of the table and chairs brought it to 33.5. With plainer chairs it is 34.3, so the table costs a little over 1 FPS from beside it. The slow view itself is the first item for 0.87.
+
+One frame in play reached 50 ms, on the green, at 51.8 ms. The longest save was 2.1 ms. Peak RSS was 46,736 KiB.
+
+The display check passed for 54 slips, ten print questions, 71 plates, 52 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 190 fields in 0.85 and 0.86, from either bank. The 0.85 game and a verified snapshot are kept under `.pre-086`. All 43 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for the seating, the three answers, whether both costs are understood before choosing, lighting a stove without being told and the four new tunes by ear.

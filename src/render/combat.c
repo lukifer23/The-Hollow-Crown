@@ -50,7 +50,7 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
-    if ((kind == BRIAR_KING && e->move == KING_TOSS) || ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR) && e->move == BLOTS)) { // Stand in a gap.
+    if ((kind == BRIAR_KING && e->move == KING_TOSS) || ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE) && e->move == BLOTS)) { // Stand in a gap.
         for (int j = -1; j <= 1; j++) {
             if (!mode && !j)
                 continue;
@@ -507,10 +507,11 @@ void danger(const Game *g) {
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
-                          : (def->kind == BIG_DIM || def->kind == LOOKING || def->kind == EMPTY_ARMOR) && e->wind && e->move == BLOTS ? "Stand in a gap!"
+                          : (def->kind == BIG_DIM || def->kind == LOOKING || def->kind == EMPTY_ARMOR || def->kind == BAD_WINTER_FOE) && e->wind && e->move == BLOTS ? "Stand in a gap!"
                           : def->kind == SNUFFER && e->wind                ? "Shield your light!"
                           : (def->kind == DIMLING || def->kind == BIG_DIM) && !e->wind ? inLight(g, e->x, e->z) ? "It's lit!   Now!" : "Make some light!"
                           : def->kind == TIN_GUARD && !e->wind && g->p.z > ARMORY_LINE ? trayUp(g, id) ? "Go round it, or wait" : "No tray!   Now!"
+                          : def->kind == BAD_WINTER_FOE && !e->wind && !e->stun && stovesBurning(g) < 4 ? "Light a stove!"
                           : def->kind == EMPTY_ARMOR && !e->wind && !e->stun ? "It copies you"
                           : lookFoe(id) && def->kind != GLIMMER && !e->wind ? admiring(g, id) ? "It's admiring itself!   Now!" : "Wait for it..."
                           : def->kind == HUFFER && (e->wind || e->drive)   ? "Shield or step aside!"

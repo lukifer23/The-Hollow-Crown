@@ -62,6 +62,10 @@ enum {
     LEAF_MOTHLIGHT,
     LEAF_EMPTY,
     LEAF_QUAYCAT,
+    LEAF_SNOWLING,
+    LEAF_FLURRY,
+    LEAF_WINTER,
+    LEAF_SWIFT,
     PLATE_COUNT
 };
 enum {

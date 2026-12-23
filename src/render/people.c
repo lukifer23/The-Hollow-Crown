@@ -104,7 +104,8 @@ static const Pattern patterns[] = {
     {SMITH_APRON, &apronTravel, &apronFine, 0x454254, 0xff9a4a, 0x3c2a34, 0xf2e6cc, 0xd9a03f},
     {NIGHTCOAT, &nightTravel, &nightFine, 0x5a4a8c, 0xffd98a, 0x2f3766, 0xf0a8b8, 0x8fd0e0},
     {BEACH_COAT, &shoreTravel, &shoreFine, 0x3f8f8a, 0xff8f6a, 0x2c4a5a, 0xf2e6cc, 0x9fe8d8},
-    {LAMP_CAPE, &lampTravel, &lampFine, 0x2f3a68, 0xffc64a, 0x1d2444, 0xd9a648, 0xffe9a8}};
+    {LAMP_CAPE, &lampTravel, &lampFine, 0x2f3a68, 0xffc64a, 0x1d2444, 0xd9a648, 0xffe9a8},
+    {DAWN_COAT, &dawnTravel, &dawnFine, 0xe07a6a, 0xffd98a, 0x4a4f8c, 0xf2b0a8, 0xffe9a8}};
 const Pattern *design(int id) {
     for (int i = 0; i < COUNT(patterns); ++i)
         if (patterns[i].id == id)
@@ -186,6 +187,13 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
             colors[LINING] = 0x3c2a34;
             colors[GILT] = 0xe0a94a;
         }
+        if (s->id == DAWN_COAT) {
+            colors[FABRIC] = 0xe88a78;
+            colors[WOOL] = 0x5a5f9c;
+            colors[LEATHER] = 0x8a5a4a;
+            colors[LINING] = 0xffd98a;
+            colors[GILT] = 0xffe9a8;
+        }
         if (s->id == LAMP_CAPE) {
             colors[FABRIC] = 0x3f4f86;
             colors[WOOL] = 0x2c3766;
@@ -253,7 +261,8 @@ Look residentLook(int id) {
     return (Look){actorHeight(id), residents[index].breadth, residents[index].hair,
                   residents[index].skin, residents[index].scarf};
 }
-void villager(const Game *g, int id, V feet, float angle, float distance) {
+enum { AT_WORK, VISITING, SEATED_GUEST };
+static void neighborly(const Game *g, int id, V feet, float angle, float distance, int visit) {
     if (distance > 33)
         return;
     int index = actorIndex(id);
@@ -269,8 +278,8 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
               .turn = .055f * sinf(t * .43f)};
     p.roll = .032f * cosf(t * .79f);
     bool table = g->page == TALK && g->stories.mode == AT_TABLE;
-    if (!table)
-        occupation(g, &p);
+    if (!table && !visit)
+        occupation(g, &p); // Nobody brings their work
     if (g->page == TALK && g->dialog == id)
         storytelling(g, &p);
     if (g->page == TALK && g->stories.mode == SALT_TEA && (id == KIT || id == BESS)) {
@@ -282,6 +291,11 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
             p.look = id == BESS ? .25f : -.25f;
             p.nod += .062f * sinf(g->speaking * .064f);
         }
+    }
+    if (visit == SEATED_GUEST) {
+        p.atTable = p.seated = true;
+        p.lift = .713f / a->height - .806f;
+        p.look = .3f * sinf(t * .4f);
     }
     if (table) {
         p.atTable = p.seated = true;
@@ -332,8 +346,22 @@ void villager(const Game *g, int id, V feet, float angle, float distance) {
     drawModel(&r, costumes[index]);
     if (distance < 7.7f)
         drawModel(&r, details[index]);
-    if (!table && distance < 15.5f && (!p.talking || p.activity == SERVE_TEA))
+    if (!table && !visit && distance < 15.5f && (!p.talking || p.activity == SERVE_TEA))
         toolsInHand(&r, &p, distance < 9.3f);
+}
+
+void villager(const Game *g, int id, V feet, float angle, float distance) {
+    neighborly(g, id, feet, angle, distance, AT_WORK);
+}
+// Somebody from home, a long way from it. Still themselves, hat and all.
+void visitor(const Game *g, int id, V feet, float home, float reach, bool seated) {
+    if (!inView(feet.x, feet.z, 1.6f))
+        return;
+    float d = dist(g->p.x - feet.x, g->p.z - feet.z);
+    float face = d < reach ? atan2f(g->p.x - feet.x, g->p.z - feet.z) : home + .18f * sinf(g->poseTime * DT * .31f + id);
+    contact(g->p.area, feet.x, feet.z, .5f, .42f, 150);
+    neighborly(g, id, feet, face, d, seated ? SEATED_GUEST : VISITING);
+    stats.actors++;
 }
 
 // Rest coordinates follow the same top fold as livery.cloak. Attach both
@@ -558,6 +586,11 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             p.drape.z += p.wing * .92f;
             p.drape.x += g->gait.bank * .479f;
         }
+    }
+    if (g->sitting) {
+        p.seated = p.atTable = true;
+        p.lift = .713f - .806f;
+        p.look = .3f * sinf(p.elapsed * .4f);
     }
     if (!p.seated && !p.skating && !p.airborne && !p.surfing && !fittingRoom(g) && g->page != MOVES)
         p.grade = footing(g->p.area, g->p.x, g->p.z, angle, .792f);

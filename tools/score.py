@@ -73,6 +73,13 @@ phrases = {
     "litwindow": ("Bb F Gm A", "D - . a - . / f - a - . . / g - bb a - g / e - - - . ."),
     "onemorehour": ("Dm Dm Gm Dm", "d - - d e f / d - - . . . / g - f e - f / d - - - . ."),
     "dongdong": ("Dm Am Dm A", "d - d - a - / e - e - . . / d - f - a - / c# - e - . ."),
+    # Everybody sitting down, and then nobody needing to say anything.
+    "roundtable": ("G C Am D", "d - g - b - / c - e - g . / a - c - e - / d - f# a - ."),
+    "movealong": ("Em C G D", "g . b g . e / e - g c - . / d - g - b - / a - f# d . ."),
+    "borrowed": ("Bm G D A", "f# - - d - - / g - - b - - / a - - f# - - / e - - - . ."),
+    "getup": ("D G A D", "d - f# - a - / b - D - b - / C# - a - e - / D - - - . ."),
+    "badweek": ("Em Am Em Bm", "e - - b - - / a - - c - e / g - f# - e - / b - - - . ."),
+    "newyear": ("D A G D", "a - D - C# b / a - C# - e - / b - D - g b / a - f# - d -"),
     "smallchair": ("D Bm G D","f# - a - - - / f# - b - - - / g - b a g f# / d - - . . ."),
     "vanity": ("Em C Am Bm","e . g . b - / c . e . g - / a . c . E - / d - f# - . ."),
     "inn": ("D A G D", "a - d f# - a / C# - b a - e / d e g b - g / a - f# d - -"),
@@ -186,6 +193,10 @@ pieces = [
     ("CITY", 94, "harp", "reed", "cobbles _litwindow cobbles onemorehour _cobbles litwindow _onemorehour cobbles"),
     ("VOICE", 80, "harp", "viol", "onemorehour _onemorehour decree onemorehour _lastorder onemorehour _decree onemorehour"),
     ("ARMORY", 112, "mallet", "viol", "dongdong _tiptoe dongdong emptyhelm _dongdong tiptoe dongdong _emptyhelm"),
+    ("ROUND", 98, "harp", "reed", "roundtable _movealong roundtable smallchair _roundtable movealong _smallchair roundtable"),
+    ("KING", 76, "harp", "viol", "borrowed _borrowed getup borrowed _smallchair borrowed getup _getup"),
+    ("WINTER", 100, "mallet", "viol", "badweek _shadows badweek tiptoe _badweek shadows badweek _tiptoe"),
+    ("DAWN", 118, "harp", "reed", "newyear _getup newyear roundtable _newyear smallchair newyear _getup"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -205,7 +216,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN")
     dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

@@ -512,6 +512,12 @@ void hud(Game *g) {
     case WAYBILL:
         waybill(g);
         break;
+    case DAWN_CHOICE:
+        dawnPanel(g);
+        break;
+    case FINALE:
+        finalePanel(g);
+        break;
     case INN_BOOK:
         innPanel(g);
         break;

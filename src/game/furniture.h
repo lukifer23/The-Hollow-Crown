@@ -29,7 +29,8 @@ enum Furniture {
     NIGHT_LIGHT = 24,
     GREEN_PANE = 25,
     LIT_WINDOW = 26,
-    FURNITURE_IDS = 27
+    COAT_HOOK = 27,
+    FURNITURE_IDS = 28
 };
 enum {
     SILL_FIRST = 1,

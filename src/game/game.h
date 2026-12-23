@@ -107,7 +107,9 @@ enum {
     SLOW_PULL,
     PAN_STACK,
     LAKE_LIGHTS,
-    LOW_SONG
+    LOW_SONG,
+    DAWN_CHOICE,
+    FINALE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -156,6 +158,7 @@ enum {
     Q_DEEP = 41,
     Q_COAST = 42,
     Q_CITY = 43,
+    Q_MEETING = 44,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -277,6 +280,9 @@ enum {
     LONG_HALL = 52,
     SUN_LOFT = 53,
     ARMORY = 54,
+    ROUND_ROOM = 55,
+    SUN_STORE = 56,
+    BAD_WINTER = 57,
     AREAS
 };
 typedef struct {
@@ -733,6 +739,27 @@ enum {
     POLISH_CHEST,
     HELMET_CHEST,
     LAST_ARMOR,
+    ROUND_DOOR, // Behind the big gold chair
+    WINTER_DOOR, // Optional, and signed
+    RIME_QUAY,
+    SQUARE_GUEST, // Five of them, on their way in
+    ROUND_OUT = SQUARE_GUEST + 5,
+    ROUND_WORDS,
+    PLACE_SEAT, // Five of those as well
+    SIXTH_PLACE = PLACE_SEAT + 5,
+    QUILL_STAND,
+    BETTANY_STAND,
+    STORE_STAIRS,
+    STORE_UP,
+    SUN_TANK,
+    SHARED_WHEEL,
+    RETURN_WHEEL,
+    TOWN_ROPE,
+    WINTER_OUT,
+    WINTER_LAMP,
+    SLEDGE_CHEST,
+    STOVE, // Four, and all of them cold
+    SNOWDROP = STOVE + 4,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -844,6 +871,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "deep.h"
 #include "coast.h"
 #include "city.h"
+#include "table.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -1088,6 +1116,11 @@ typedef struct {
     int ringTurn, ringLast; // Which ring is still moving
     int standing, manners;  // How long, and how often, you have done nothing at all
     Point stoodAt;
+    Seating seating;
+    bool dawnSure;             // Asked once. It asks twice.
+    int dawnTurn, bellSwing;   // The light, and then the bell
+    unsigned stovesLit;
+    bool sitting; // Only ever somebody else's
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -1281,6 +1314,21 @@ int armorBlow(Game *g, int n, int id, int amount);
 void armorWon(Game *g, int n);
 void emptyMood(Game *g, int n, float d);
 void cityTick(Game *g);
+enum { DAWN_TICKS = 180, SWING_TICKS = 240, FINALE_PAGES = 6 };
+const Chapter *meetingChapter(const Save *p);
+const Task *tableTask(const Save *p, int quest); // NULL when it's somebody else's business
+const char *tableHint(const Game *g, int quest);
+const char *tableWords(Game *g, int site); // What the city says now, or NULL
+const char *tableVisit(Game *g, int site);
+void dawnInput(Game *g, unsigned h);
+void finaleInput(Game *g, unsigned h);
+bool winterFoe(int n);
+void wakeWinter(Game *g);
+int stovesBurning(const Game *g);
+int winterBlow(Game *g, int n, int amount);
+void winterWon(Game *g, int n);
+void winterMood(Game *g, int n, float d);
+void tableTick(Game *g);
 int signsRead(const Save *p, int hunt);
 bool validWild(const Save *p);
 int huntsPaid(const Save *p);
@@ -1563,9 +1611,12 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 44 };
+enum { STORY_PRINTS = 49 };
+// The last five woodcuts. The closing pages use them as well.
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
+StoryCard finaleCard(const Save *p, int page);
 void turnStory(Game *g, unsigned hit);
 // The first shelf is visible from the opening. Later pages can be pursued
 // as leads, without giving a character knowledge of their evidence.

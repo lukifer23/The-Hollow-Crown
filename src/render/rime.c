@@ -89,16 +89,14 @@ static void rimeEyes(Rig *r, float open) {
         drawModel(r, &iceLids);
 }
 
-void courierDragon(const Game *g) {
-    float time = g->poseTime * DT, up = waking(g);
+static void restingDragon(const Game *g, Joint origin, int area, float up, bool speak) {
+    float time = g->poseTime * DT;
     float lift = sinf(2.361f * time), prick = sinf(time * 3.127f);
     Rig body;
-    Joint origin, *j = body.pose;
-    nest(&origin);
+    Joint *j = body.pose;
     float range = dist(eye.x - origin.pos.x, eye.z - origin.pos.z);
     if (range > 57 || !inView(origin.pos.x, origin.pos.z, 5))
         return;
-    bool speak = (g->page == TALK && g->dialog == RIME) || g->page == AIRMAIL;
     frostCoat(&body, up > .18f, g->p.feathers == ALL_PLUMES);
     j[DRAGON_CHEST] = origin;
     j[DRAGON_CHEST].pos.y += lift * .036f;
@@ -135,9 +133,9 @@ void courierDragon(const Game *g) {
         drawModel(&body, &rimeHead);
         rimeEyes(&body, open);
     }
-    contact(SPINE, origin.pos.x, origin.pos.z, 2.91f, 2.57f, 188);
+    contact(area, origin.pos.x, origin.pos.z, 2.91f, 2.57f, 188);
     V snout = transform(j + RIME_HEAD, (V){0, 1.713f, 3.194f});
-    contact(SPINE, snout.x, snout.z, 1.67f, 1.68f, 204 - up * 82);
+    contact(area, snout.x, snout.z, 1.67f, 1.68f, 204 - up * 82);
     stats.actors++;
     if (range > 22)
         return;
@@ -151,6 +149,18 @@ void courierDragon(const Game *g) {
                         (V){i % 2 ? .236f : -.236f, 1.748f + u * .604f, 3.198f + u * 1.143f});
         taper(v.x, v.y, v.z, r, r * .477f, r * 1.361f, 5, 0xd7f5ff);
     }
+}
+
+void courierDragon(const Game *g) {
+    Joint home;
+    nest(&home);
+    restingDragon(g, home, SPINE, waking(g), (g->page == TALK && g->dialog == RIME) || g->page == AIRMAIL);
+}
+// Sixteen trips. She has stopped for a minute, right across the end of the quay.
+void quayRime(const Game *g) {
+    Joint quay;
+    rootJoint(&quay, (V){-16.4f, 0, -18.6f}, PI / 2, 1);
+    restingDragon(g, quay, KINGS_REST, 1, g->page == TALK && g->dialog == RIME_QUAY);
 }
 
 // A stroke starts at the breast, then runs out through wrist and primary

@@ -1,0 +1,601 @@
+#include "conversations.h"
+#include "pilot.h"
+#include <stdlib.h>
+#include <string.h>
+
+// Five chairs, one more, three true things and a rope. Walked with buttons,
+// then counted.
+static void lookAt(float x, float z, const char *frame) {
+    look(x, z, .08f);
+    pauseSteps(30);
+    mark(frame);
+}
+static void hears(int site, const char *word, const char *frame) {
+    travelTo(site);
+    signSays(site, word, frame);
+    resumeTrip();
+}
+static void through(int site, int area) {
+    travelTo(site);
+    use(site);
+    assert(g.p.area == area && valid(&g.p) && !solid(area, g.p.x, g.p.z, .31f));
+    pauseSteps(20);
+}
+static void takeLead(void) {
+    press(SELECT);
+    if (g.page != BOOK)
+        press(SELECT);
+    press(SPRINT);
+    assert(g.page == CONTENTS && g.index.leads);
+    for (int i = 0; i < g.index.count && g.index.ids[g.index.cursor] != Q_MEETING; i++)
+        press(DOWN);
+    assert(g.index.ids[g.index.cursor] == Q_MEETING);
+    press(X);
+    if (g.page == BOOK)
+        press(B);
+    assert(g.page == PLAY && g.p.tracked == Q_MEETING && !g.p.table);
+}
+// Wherever the ending left you, the raft is only as far as the tide.
+static void backToTheCity(void) {
+    if (g.p.area == GLASS_COAST) {
+        if (g.p.coast & SEA_OUT) {
+            travelTo(BEACH_SHELL);
+            use(BEACH_SHELL);
+            pauseSteps(TIDE_TURN + 10);
+        }
+        through(CITY_RAFT, KINGS_REST);
+    }
+    if (g.p.area == KINGS_REST)
+        through(PALACE_DOOR, LONG_HALL);
+    assert(g.p.area == LONG_HALL);
+}
+static void sayYes(int site, const char *word, unsigned fact, const char *frame) {
+    assert(!(g.p.table & fact) && goal(&g)->site == site);
+    hears(site, word, frame);
+    assert((g.p.table & fact) == fact);
+}
+void meetingWalk(bool share) {
+    int xp = g.p.xp, gold = g.p.gold;
+    takeLead();
+    backToTheCity();
+    sayYes(QUILL, "Where will they SIT", ASKED_CHAIRS, "whereWillTheySit");
+    travelTo(ROUND_DOOR);
+    assert(goal(&g)->site == ROUND_DOOR);
+    lookAt(-8.6f, 18, "doorByTheCurtain");
+    through(ROUND_DOOR, ROUND_ROOM);
+    trailTo(0, -7);
+    lookAt(0, 1, "roundRoom");
+    hears(ROUND_WORDS, "MOVE THE TABLE", NULL);
+    hears(SIXTH_PLACE, "NEXT YEAR", NULL);
+    assert(goal(&g)->site == ROUND_OUT);
+    through(ROUND_OUT, LONG_HALL);
+    if (share) { // One traveler goes past the red sign on the way. The other never has to.
+        winterWalk();
+        xp = g.p.xp;
+        gold = g.p.gold;
+    }
+    through(PALACE_OUT, KINGS_REST);
+    // She's enjoying herself enormously.
+    travelTo(RIME_QUAY);
+    signSays(RIME_QUAY, "SIXTEEN", "rimeOnTheQuay");
+    resumeTrip();
+    hears(POSY, "She waved BACK", NULL);
+    static const char *const hi[] = {"Is there tea", "I sing", "eating a bun", "other forty-one", "still warm"};
+    static const char *const frames[] = {"sedgeInTown", "yaraInTown", "marramInTown", "nodInTown", "ondraInTown"};
+    for (int i = 0; i < FIRES; i++)
+        sayYes(SQUARE_GUEST + i, hi[i], (unsigned)MET_GUEST << i, frames[i]);
+    through(PALACE_DOOR, LONG_HALL);
+    through(ROUND_DOOR, ROUND_ROOM);
+    assert(goal(&g)->site == PLACE_SEAT);
+    trailTo(0, -6);
+    lookAt(0, 1, "muddledTable");
+    for (int i = 0; i < FIRES; i++) {
+        travelTo(PLACE_SEAT + i);
+        look(0, 1, .2f);
+        for (int n = 0; n < FIRES && g.seating.at[i] != i; n++) {
+            assert(!(g.p.table & TABLE_SET));
+            use(PLACE_SEAT + i);
+            pauseSteps(20);
+        }
+        assert(g.seating.at[i] == i);
+    }
+    assert((g.p.table & TABLE_SET) && goal(&g)->site == ROUND_OUT);
+    resumeTrip();
+    hears(PLACE_SEAT + HAMMER_SEAT, "visitor's COAT", NULL);
+    trailTo(0, -6);
+    lookAt(0, 1, "everybodyFits");
+    through(ROUND_OUT, LONG_HALL);
+    sayYes(GOLD_CHAIR, "nailed down", TOOK_CHAIR, NULL);
+    trailTo(0, 8);
+    lookAt(0, 15, "chairTaken");
+    through(ROUND_DOOR, ROUND_ROOM);
+    sayYes(SIXTH_PLACE, "It fits", SIXTH_SET, NULL);
+    travelTo(SIXTH_PLACE);
+    signSays(SIXTH_PLACE, "kept them warm", "hollowKing");
+    resumeTrip();
+    assert(g.p.table & KING_WOKE);
+    // The wrong person is only ever kind about it.
+    hears(PLACE_SEAT + RIVER_SEAT, "nearest the one asleep", NULL);
+    hears(BETTANY_STAND, "gone pink", "bettanyStands");
+    assert(!(g.p.table & ANSWERED));
+    sayYes(PLACE_SEAT + LAMP_SEAT, "It was somebody's", ANSWERED, "nodAnswers");
+    hears(SIXTH_PLACE, "ever asked me to stop", NULL);
+    sayYes(QUILL_STAND, "Forty-two times", (unsigned)ANSWERED << 1, "quillAnswers");
+    hears(SIXTH_PLACE, "winter will come back", NULL);
+    sayYes(PLACE_SEAT + WING_SEAT, "put on a jumper", (unsigned)ANSWERED << 2, "yaraAnswers");
+    assert(!(g.p.table & KING_UP));
+    sayYes(SIXTH_PLACE, "he gets up", KING_UP, "itsWarm");
+    // Both ideas, in full, and what each of them costs.
+    hears(PLACE_SEAT + LAMP_SEAT, "Hear Bettany first", NULL);
+    through(STORE_STAIRS, SUN_STORE);
+    hears(SHARED_WHEEL, "heard both ideas", NULL);
+    through(STORE_UP, ROUND_ROOM);
+    sayYes(BETTANY_STAND, "spring meeting", HEARD_SHARED, NULL);
+    sayYes(PLACE_SEAT + LAMP_SEAT, "first year will be hard", HEARD_RETURNED, NULL);
+    hears(PLACE_SEAT + RIVER_SEAT, "Share it", NULL);
+    hears(PLACE_SEAT + GLASS_SEAT, "Give it back", NULL);
+    hears(QUILL_STAND, "three for sharing", NULL);
+    through(STORE_STAIRS, SUN_STORE);
+    trailTo(0, -8);
+    lookAt(0, 4, "sunStore");
+    hears(SUN_TANK, "very big cat", NULL);
+    // Look at one, change your mind, look at the other, and only then choose.
+    travelTo(share ? RETURN_WHEEL : SHARED_WHEEL);
+    use(share ? RETURN_WHEEL : SHARED_WHEEL);
+    assert(g.page == DAWN_CHOICE && !g.dawnSure);
+    mark(share ? "returnedCost" : "sharedCost");
+    press(A);
+    assert(g.page == DAWN_CHOICE && g.dawnSure);
+    press(B);
+    assert(g.page == DAWN_CHOICE && !g.dawnSure);
+    press(B);
+    assert(g.page == PLAY && !(g.p.table & DAWN_CAME));
+    travelTo(share ? SHARED_WHEEL : RETURN_WHEEL);
+    look(share ? -3.4f : 3.4f, 2, .1f);
+    use(share ? SHARED_WHEEL : RETURN_WHEEL);
+    press(A);
+    mark("askedTwice");
+    press(A);
+    assert(g.page == PLAY && (g.p.table & DAWN_CAME) == (share ? SHARED_DAWN : RETURNED_HOURS) && valid(&g.p));
+    pauseSteps(40);
+    mark("outItGoes");
+    pauseSteps(DAWN_TICKS);
+    resumeTrip();
+    hears(SUN_TANK, share ? "half full" : "goldfish", "afterTheWheel");
+    through(STORE_UP, ROUND_ROOM);
+    hears(SIXTH_PLACE, "how you know it's working", NULL);
+    hears(PLACE_SEAT + GLASS_SEAT, "LEAN BACK", NULL);
+    through(ROUND_OUT, LONG_HALL);
+    hears(QUILL, g.p.sunrises & 1 ? "open them FIRST" : "SERVING EVERYBODY", NULL);
+    through(PALACE_OUT, KINGS_REST);
+    trailTo(-3, 10);
+    trailTo(-3, -17);
+    lookAt(0, 0, "daylightInTheSquare");
+    hears(CITY_CLOCK, "next year", NULL);
+    assert(goal(&g)->site == RIME_QUAY);
+    travelTo(RIME_QUAY);
+    use(RIME_QUAY);
+    assert(g.p.area == FIELD && !solid(FIELD, g.p.x, g.p.z, .31f) && goal(&g)->site == TOWN_ROPE);
+    pauseSteps(20);
+    lookAt(-3, 1, "untiedRope");
+    travelTo(TOWN_ROPE);
+    use(TOWN_ROPE);
+    assert(g.page == FINALE && (g.p.table & RANG_HOME) && g.p.xp == xp + 150 && g.p.gold == gold);
+    static const char *const pages[FINALE_PAGES] = {"finaleBell", "finaleDawn", "finaleSpring", "finaleMeanwhile", "finaleChair", "finaleName"};
+    for (int i = 0; i < FINALE_PAGES; i++) {
+        assert(g.page == FINALE && g.row == i);
+        mark(pages[i]);
+        if (i == 2) { // Back a page, and on again
+            press(B);
+            assert(g.row == 1);
+            press(A);
+        }
+        press(A);
+    }
+    assert(g.page == PLAY);
+    mark("dong");
+    wearReward(DAWN_COAT, "dawnCoatFront", "dawnCoatBack");
+    resumeTrip();
+    trailTo(GREEN_TABLE_X + 1.8f, GREEN_TABLE_Z - 4.4f);
+    lookAt(GREEN_TABLE_X + 3, GREEN_TABLE_Z + 2, "chairsOutside");
+    assert(occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, .3f) && !occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z - 3, .3f));
+    assert(completed(&g.p, Q_MEETING) && canWear(&g.p, DAWN_COAT) && valid(&g.p) && !(g.p.table & READ_WINTER) == !share);
+    assert(!share || g.p.table == (TABLE_BITS & ~RETURNED_HOURS));
+}
+void winterWalk(void) {
+    travelTo(WINTER_DOOR);
+    look(11.6f, 1, .1f);
+    signSays(WINTER_DOOR, "never need to go in", "winterSign");
+    assert(g.p.area == LONG_HALL && !(g.p.table & ENTERED_WINTER));
+    press(A);
+    assert(g.p.area == BAD_WINTER && (g.p.table & ENTERED_WINTER));
+    int health = g.p.hp;
+    for (int i = 0; i < 300; i++) {
+        cmd((Cmd){0});
+        assert(g.p.hp >= health);
+    }
+    trailTo(0, -14);
+    lookAt(0, 0, "winterLine");
+    trailTo(0, -10);
+    winAgainst(WINTER_FOES, "snowling", NULL);
+    winAgainst(WINTER_FOES + 4, "flurry", NULL);
+    for (int n = WINTER_FOES; n < WINTER_FOE; n++)
+        if (g.enemy[n].hp > 0)
+            winAgainst(n, NULL, NULL);
+    hears(SLEDGE_CHEST, "snowed in", NULL);
+    hears(WINTER_LAMP, "mittens", NULL);
+    trailTo(0, -10);
+    for (int n = WINTER_FOES; n < WINTER_FOE; n++)
+        if (g.enemy[n].hp > 0)
+            winAgainst(n, NULL, NULL);
+    // Four stoves and no blows at all.
+    int gold = g.p.gold;
+    for (int i = 0; i < STOVES; i++) {
+        travelTo(STOVE + i);
+        if (i == 2) {
+            look(g.enemy[WINTER_FOE].x, g.enemy[WINTER_FOE].z, .06f);
+            mark("badWinter");
+        }
+        assert(!(g.p.table & BEAT_WINTER) && stovesBurning(&g) == i);
+        use(STOVE + i);
+    }
+    assert((g.p.table & BEAT_WINTER) && g.p.gold == gold + 75 && g.p.hp > 0);
+    pauseSteps(60);
+    trailTo(0, 9);
+    lookAt(0, 14.6f, "snowdrops");
+    hears(SNOWDROP, "small icicle", NULL);
+    assert(g.p.table & LAST_ICICLE);
+    trailTo(0, -10);
+    through(WINTER_OUT, LONG_HALL);
+    resumeTrip();
+    puts("PASS a red sign, seven snowballs and four stoves");
+}
+void tableOpens(void) {
+    init(&g);
+    assert(g.slotState[0] == SLOT_READY); // Asleep on the quay. The stamp is in the drawer.
+    press(A);
+    Save old = g.p;
+    assert(g.page == PLAY && !old.table && (old.city & TOLD_QUILL) && !solid(old.area, g.p.x, g.p.z, .31f));
+    assert(hasPage(availableLeads(&old), Q_MEETING) && journalRow(&old, Q_MEETING) < 0);
+    takeLead();
+    backToTheCity();
+    travelTo(QUILL);
+    signSays(QUILL, "Where will they SIT", NULL);
+    resumeTrip();
+    assert(g.p.table == ASKED_CHAIRS && g.p.city == old.city && g.p.deep == old.deep && g.p.ember == old.ember && g.p.gold == old.gold &&
+           g.p.xp == old.xp && g.p.inn == old.inn && g.p.court == old.court && g.p.choir == old.choir && g.p.outfit == old.outfit &&
+           samePages(finishedStories(&g.p), finishedStories(&old)) && !memcmp(g.p.jobs, old.jobs, sizeof old.jobs));
+    puts("PASS a finished 0.85 traveler is asked about chairs and keeps every earlier record");
+}
+
+static Game t;
+static const Save caller = {.hp = 100, .area = LONG_HALL, .z = -14, .gold = 60, .flags = ARMED, .weapon = SWORD,
+                            .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS, .coast = COAST_BITS, .city = CITY_BITS, .table = ASKED_CHAIRS};
+static const unsigned order[] = {ASKED_CHAIRS, ENTERED_ROUND, 4, 8, 16, 32, 64, TABLE_SET, TOOK_CHAIR, SIXTH_SET, KING_WOKE,
+                                 ANSWERED, ANSWERED << 1, ANSWERED << 2, KING_UP, HEARD_SHARED, HEARD_RETURNED, ENTERED_STORE, SHARED_DAWN, RANG_HOME};
+static void stand(Save p) {
+    resume(&t, p);
+    t.page = PLAY;
+}
+static void chairs(void) {
+    // Every way five people can sit. Going round once, each in turn, always settles it.
+    int ways = 0, most = 0;
+    for (int n = 0; n < 3125; n++) {
+        Seating s = {{n % 5, n / 5 % 5, n / 25 % 5, n / 125 % 5, n / 625}};
+        int seen = 0;
+        for (int i = 0; i < FIRES; i++)
+            seen |= 1 << s.at[i];
+        if (seen != 31)
+            continue;
+        ways++;
+        int moves = 0;
+        for (int i = 0; i < FIRES; i++)
+            while (s.at[i] != i) {
+                int held = 0;
+                for (int k = 0; k < FIRES; k++)
+                    held |= (s.at[k] == k) << k;
+                swapChair(&s, i);
+                for (int k = 0; k < FIRES; k++) // Nobody who's comfy is ever asked to move.
+                    assert(!(held >> k & 1) || s.at[k] == k);
+                assert(++moves <= 12);
+            }
+        assert(seatedWell(&s));
+        most = moves > most ? moves : most;
+    }
+    assert(ways == 120);
+    Seating s;
+    muddle(&s);
+    for (int i = 0; i < FIRES; i++)
+        assert(s.at[i] != i);
+    printf("PASS all %d ways to sit down, and never more than %d swaps\n", ways, most);
+}
+static bool fair(unsigned k) {
+    bool ok = !k || (k & ASKED_CHAIRS);
+    ok &= !(k & ALL_GUESTS) || (k & ASKED_CHAIRS);
+    ok &= !(k & TABLE_SET) || ((k & ENTERED_ROUND) && (k & ALL_GUESTS) == ALL_GUESTS);
+    static const unsigned chain[] = {TABLE_SET, TOOK_CHAIR, SIXTH_SET, KING_WOKE, ANSWERED, ANSWERED << 1, ANSWERED << 2, KING_UP};
+    for (int i = 1; i < COUNT(chain); i++)
+        ok &= !(k & chain[i]) || (k & chain[i - 1]);
+    ok &= !(k & (ENTERED_STORE | HEARD_SHARED | HEARD_RETURNED)) || (k & KING_UP);
+    ok &= !(k & DAWN_CAME) || ((k & ENTERED_STORE) && (k & HEARD_SHARED) && (k & HEARD_RETURNED));
+    ok &= (k & DAWN_CAME) != DAWN_CAME && (!(k & RANG_HOME) || (k & DAWN_CAME));
+    ok &= !(k & ENTERED_WINTER) || (k & READ_WINTER);
+    ok &= !(k & (SAW_SNOWLING | SAW_FLURRY | SAW_WINTER | SLEDGE_HOARD)) || (k & ENTERED_WINTER);
+    for (int i = 0; i < 3; i++)
+        ok &= !(k & (unsigned)BEAT_SNOWLING << i) || (k & (unsigned)SAW_SNOWLING << i);
+    ok &= !(k & LAST_ICICLE) || (k & BEAT_WINTER);
+    return ok;
+}
+static void records(void) {
+    Save p = caller, disk;
+    p.area = FIELD;
+    p.z = 20;
+    int good = 0;
+    for (unsigned story = 0; story < 1u << 21; story++) {
+        p.table = story;
+        assert(validTable(&p) == fair(story));
+        good += fair(story);
+    }
+    for (unsigned den = 0; den < 1u << 10; den++) {
+        p.table = ASKED_CHAIRS | den << 21;
+        assert(validTable(&p) == fair(p.table));
+        good += fair(p.table);
+    }
+    assert(good > 100);
+    p.table = 1u << 31 | ASKED_CHAIRS;
+    assert(!valid(&p));
+    for (int area = ROUND_ROOM; area <= BAD_WINTER; area++)
+        for (int k = 0; k < 2; k++) {
+            unsigned all = TABLE_BITS & ~(k ? SHARED_DAWN : RETURNED_HOURS);
+            p = caller;
+            p.area = area;
+            p.z = area == BAD_WINTER ? -15 : -7;
+            p.table = all;
+            assert(valid(&p) && writeSave(0, &p) && load(0, &disk) == 1 && disk.table == all && disk.area == area);
+            p.city &= ~(unsigned)TOLD_QUILL;
+            assert(!valid(&p));
+            p.city = CITY_BITS;
+            p.table = 0;
+            assert(!valid(&p));
+            p.table = ASKED_CHAIRS;
+            assert(!valid(&p));
+        }
+    printf("PASS %d fair records of one meeting, and none of the others\n", good);
+}
+static void guidance(void) {
+    // Quill and Bettany are looked for where they are standing.
+    unsigned k = 0;
+    int asked = 0;
+    for (int i = 0; i <= COUNT(order); i++) {
+        if (i)
+            for (int area = 0; area < AREAS; area++) {
+                Save p = caller;
+                p.table = k | READ_WINTER | ENTERED_WINTER;
+                p.coast &= ~(unsigned)SEA_OUT;
+                p.area = area;
+                p.tracked = Q_MEETING;
+                p.z = area == GLASS_COAST ? -18 : area == FIELD ? 20 : -6;
+                if ((area < EMBERFALL && !outside(area)) || !valid(&p))
+                    continue;
+                stand(p);
+                const Task *way = goal(&t);
+                assert(way && *hintFor(&t, Q_MEETING));
+                if (area >= KINGS_REST && way->site >= 0)
+                    assert(sites[way->site].area == area && cityOpen(&t.p, way->site) && tableOpen(&t.p, way->site));
+                asked++;
+            }
+        if (i < COUNT(order))
+            k |= order[i];
+    }
+    assert(asked > 200);
+    Save p = caller;
+    p.table = k;
+    assert(validTable(&p) && completed(&p, Q_MEETING) && meetingChapter(&p)->task.site < 0);
+    p.table = (k & ~(unsigned)SHARED_DAWN) | RETURNED_HOURS;
+    assert(validTable(&p) && completed(&p, Q_MEETING));
+    // The notice waits for the stamp to go in the drawer.
+    p = caller;
+    p.area = FIELD;
+    p.z = 20;
+    p.table = 0;
+    assert(valid(&p) && hasPage(availableLeads(&p), Q_MEETING));
+    p.city &= ~(unsigned)(TOLD_QUILL);
+    assert(valid(&p) && !hasPage(availableLeads(&p), Q_MEETING));
+    for (int from = KINGS_REST; from <= BAD_WINTER; from++)
+        for (int to = KINGS_REST; to <= BAD_WINTER; to++) {
+            p = caller;
+            p.table = TABLE_BITS & ~RETURNED_HOURS;
+            p.area = from;
+            p.z = -9;
+            stand(p);
+            int hops = 0;
+            while (t.p.area != to && hops++ < 8) {
+                const Task *way = roadTo(t.p.area, to);
+                assert(way && sites[way->site].area == t.p.area);
+                t.p.x = sites[way->site].x; // Walked there
+                t.p.z = sites[way->site].z;
+                way->site < ROUND_DOOR ? cityVisit(&t, way->site) : tableVisit(&t, way->site);
+                assert(t.page == PLAY && valid(&t.p) && !solid(t.p.area, t.p.x, t.p.z, .31f));
+            }
+            assert(t.p.area == to);
+        }
+    stand(caller);
+    for (int k = 0; k < 2; k++) { // Nothing on the green until the bell has rung
+        t.p.table = k ? TABLE_BITS & ~RETURNED_HOURS : RANG_HOME - 1;
+        assert(occupied(&t, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, .3f) == k);
+        // Quill and Bettany are looked for where they are standing.
+        t.p.area = ROUND_ROOM;
+        t.p.table = k ? TABLE_BITS & ~RETURNED_HOURS : (KING_WOKE << 1) - 1;
+        const Task *way = visitGoal(&t.p, QUILL);
+        assert(way && (way->site == QUILL_STAND) == atTable(&t.p) && atTable(&t.p) == !k);
+    }
+    printf("PASS twenty steps asked %d ways, and every door both ways\n", asked);
+}
+static void kindness(void) {
+    // Nobody but the right person moves it on, and nobody is ever unkind about it.
+    static const int right[] = {PLACE_SEAT + LAMP_SEAT, QUILL_STAND, PLACE_SEAT + WING_SEAT};
+    Save p = caller;
+    p.area = ROUND_ROOM;
+    p.z = -6;
+    unsigned k = 0;
+    for (int i = 0; i < 11; i++)
+        k |= order[i];
+    for (int round = 0; round < 3; round++) {
+        p.table = k;
+        assert(valid(&p));
+        for (int who = 0; who < FIRES + 2; who++) {
+            int site = who < FIRES ? PLACE_SEAT + who : who == FIRES ? QUILL_STAND : BETTANY_STAND;
+            stand(p);
+            const char *line = tableVisit(&t, site);
+            assert(line && *line && strlen(line) < 158);
+            assert((t.p.table != k) == (site == right[round]));
+        }
+        k |= (unsigned)ANSWERED << round;
+    }
+    // Neither wheel will turn on one press, and neither will turn twice.
+    p.area = SUN_STORE;
+    p.table = k | KING_UP | ENTERED_STORE | HEARD_SHARED;
+    stand(p);
+    assert(tableVisit(&t, SHARED_WHEEL) && t.page == PLAY);
+    p.table |= HEARD_RETURNED;
+    for (int wheel = 0; wheel < 2; wheel++) {
+        stand(p);
+        assert(!tableVisit(&t, SHARED_WHEEL + wheel) && t.page == DAWN_CHOICE);
+        dawnInput(&t, LEFT);
+        dawnInput(&t, A);
+        assert(t.page == DAWN_CHOICE && t.p.table == p.table);
+        dawnInput(&t, START);
+        assert(t.page == PLAY && t.p.table == p.table);
+        tableVisit(&t, SHARED_WHEEL + wheel);
+        assert(!t.dawnSure);
+        dawnInput(&t, A);
+        dawnInput(&t, A);
+        assert(t.page == PLAY && (t.p.table & DAWN_CAME) == (wheel ? RETURNED_HOURS : SHARED_DAWN) && valid(&t.p));
+        assert(tableVisit(&t, SHARED_WHEEL) && tableVisit(&t, RETURN_WHEEL) && t.page == PLAY);
+        // What happened next, for somebody who did everything and somebody who did one thing.
+        for (int all = 0; all < 2; all++) {
+            Save q = t.p;
+            q.area = FIELD;
+            q.x = sites[TOWN_ROPE].x;
+            q.z = sites[TOWN_ROPE].z - 1;
+            q.table |= all ? BEAT_WINTER | SAW_WINTER | ENTERED_WINTER | READ_WINTER : 0;
+            Game w = {0};
+            resume(&w, q);
+            w.page = PLAY;
+            int xp = w.p.xp;
+            tableVisit(&w, TOWN_ROPE);
+            assert(w.page == FINALE && w.p.xp == xp + 150);
+            for (int i = 0; i < FINALE_PAGES; i++) {
+                StoryCard c = finaleCard(&w.p, i);
+                assert(c.title && c.memory && strlen(c.memory) > 40 && strlen(c.memory) < 200 && c.plate >= 0 && c.plate < STORY_PRINTS);
+                finaleInput(&w, A);
+            }
+            assert(w.page == PLAY);
+            tableVisit(&w, TOWN_ROPE);
+            assert(w.page == PLAY && w.p.xp == xp + 150);
+        }
+    }
+    puts("PASS three true things, seven kind people, and two wheels that both ask twice");
+}
+static void cold(void) {
+    Save p = caller;
+    p.table = ASKED_CHAIRS | READ_WINTER | ENTERED_WINTER;
+    p.area = BAD_WINTER;
+    for (int mode = 0; mode < 3; mode++) {
+        p.z = WINTER_LINE - 1.2f;
+        assert(valid(&p));
+        stand(p);
+        t.opt.mode = mode;
+        for (int i = 0; i < 1800; i++) {
+            t.tick++;
+            combat(&t, (Cmd){0});
+            for (int n = WINTER_FOES; n < WINTER_END; n++)
+                assert(!hostile(&t, n) || t.enemy[n].z > WINTER_LINE);
+        }
+        assert(t.p.hp == 100);
+        for (int n = WINTER_FOES; n < WINTER_END; n++) {
+            int hp = t.enemy[n].hp;
+            strike(&t, n, BOW, 60);
+            assert(t.enemy[n].hp == hp);
+        }
+    }
+    p.z = -6;
+    stand(p);
+    // Frost can't surprise a snowball. A lit stove makes everything softer.
+    for (int n = WINTER_FOES; n < WINTER_END; n++)
+        assert(!canChill(&t, n));
+    Enemy *big = t.enemy + WINTER_FOE;
+    int hp = big->hp;
+    strike(&t, WINTER_FOE, SWORD, 20);
+    assert(big->hp == hp - 20);
+    t.stovesLit = 3;
+    strike(&t, WINTER_FOE, SWORD, 20);
+    assert(big->hp == hp - 50);
+    // Four stoves, any order, no blows.
+    for (int first = 0; first < STOVES; first++) {
+        stand(p);
+        for (int i = 0; i < STOVES; i++) {
+            assert(hostile(&t, WINTER_FOE) && !(t.p.table & BEAT_WINTER));
+            tableVisit(&t, STOVE + (first + i) % STOVES);
+            tableVisit(&t, STOVE + (first + i) % STOVES); // Twice is the same as once.
+        }
+        assert((t.p.table & BEAT_WINTER) && t.p.gold == 60 + 75 + (t.p.gold - 135) && !hostile(&t, WINTER_FOE) && valid(&t.p));
+    }
+    // Losing costs nothing. Winning ends it for good.
+    p.gold = 77;
+    stand(p);
+    t.p.hp = 0;
+    assert(!combat(&t, (Cmd){0}) && t.p.area == BAD_WINTER && t.p.z < WINTER_LINE && t.p.hp == 100 && t.p.gold == 77);
+    stand(p);
+    strike(&t, WINTER_FOE, SWORD, 900);
+    assert((t.p.table & BEAT_WINTER) && t.p.gold == 152 && valid(&t.p));
+    Save won = t.p;
+    stand(won);
+    assert(!hostile(&t, WINTER_FOE) && hostile(&t, WINTER_FOES) && tableOpen(&t.p, SNOWDROP) && !tableOpen(&t.p, STOVE));
+    while (changeStock(&t.p, SKY_GLASS, 1))
+        ;
+    int gold = t.p.gold;
+    tableVisit(&t, SLEDGE_CHEST);
+    assert(!(t.p.table & SLEDGE_HOARD) && t.p.gold == gold);
+    won.table = TABLE_BITS & ~RETURNED_HOURS;
+    for (int area = ROUND_ROOM; area <= SUN_STORE; area++) {
+        won.area = area;
+        assert(!inDanger(&won) && !signedDanger(area));
+        for (int n = 0; n < ENCOUNTERS; n++)
+            assert(encounters[n].area != area);
+    }
+    puts("PASS one bad week, four ways to light it, and a free second try");
+}
+static void ledgers(void) {
+    int seen = 0, older = 0;
+    Save p = caller;
+    p.area = FIELD;
+    p.z = 20;
+    for (p.sunrises = 0; p.sunrises < 32; p.sunrises++)
+        for (int slot = 0; slot < JOB_SLOTS; slot++)
+            assert(!tableJob(offeredJob(&p, slot)));
+    p.table = TABLE_BITS & ~SHARED_DAWN;
+    for (p.sunrises = 0; p.sunrises < 32; p.sunrises++)
+        for (int slot = 0; slot < JOB_SLOTS; slot++) {
+            int id = offeredJob(&p, slot);
+            if (tableJob(id))
+                seen |= 1 << (id - TABLE_FLOWERS);
+            if (cityJob(id)) // And the earlier ones still come round.
+                older |= 1 << (id - CORNER_BUNS);
+        }
+    assert(seen == 7 && older == 7);
+    for (int id = TABLE_FLOWERS; id < JOB_END; id++) {
+        const Job *j = jobAt(id);
+        for (int k = 0; k < j->count && j->kind != GATHER; k++)
+            assert(!solid(j->where[k], j->stop[k].x, j->stop[k].z, .33f));
+    }
+    puts("PASS three slips from people who are only being nice");
+}
+void tableChecks(void) {
+    chairs();
+    records();
+    guidance();
+    kindness();
+    cold();
+    ledgers();
+}

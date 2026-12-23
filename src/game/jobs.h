@@ -76,6 +76,10 @@ enum {
     CORNER_BUNS,
     THE_ANSWER,
     THREE_STRIPES,
+    // And after that, from people who are only being nice.
+    TABLE_FLOWERS,
+    SPARE_JUMPER,
+    COUNT_SWIFTS,
     JOB_END
 };
 typedef struct {
@@ -102,6 +106,7 @@ bool emberJob(int id);
 bool deepJob(int id);
 bool coastJob(int id);
 bool cityJob(int id);
+bool tableJob(int id);
 bool jobOpen(const Save *p, int id);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);

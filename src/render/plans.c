@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -562,6 +562,9 @@ void underMap(Game *g) {
             source(CITY_CLOCK, I_BELL, CREAM);
             source(QUAY_CAT, I_PAW, p->city & MET_CAT ? TEAL : GOLD);
             source(PALACE_DOOR, I_CROWN, p->city & TOLD_QUILL ? TEAL : GOLD);
+            for (int i = 0; i < FIRES; i++)
+                if (tableOpen(p, SQUARE_GUEST + i))
+                    source(SQUARE_GUEST + i, I_PEOPLE, GOLD);
             source(ARMORY_GATE, I_SHIELD, p->city & BEAT_ARMOR ? TEAL : RUST);
             line = p->city & LID_OPEN ? "There's a stripe of sun up the middle of the street. Everybody is taking turns."
                                       : "The palace is at the top. The red sign is dangerous, and nobody has to go.";
@@ -570,6 +573,10 @@ void underMap(Game *g) {
             source(LETTER_HOLES, I_BOOK, p->city & READ_HOLES ? TEAL : CREAM);
             source(VOICE_HORN, I_BELL, p->city & SAME_COUGH ? TEAL : GOLD);
             source(LOFT_STAIRS, I_SUN, p->city & LID_OPEN ? TEAL : p->city & SAME_COUGH ? GOLD : MUTED);
+            if (p->table & ASKED_CHAIRS) {
+                source(ROUND_DOOR, I_HOME, p->table & RANG_HOME ? TEAL : GOLD);
+                source(WINTER_DOOR, I_SHIELD, p->table & BEAT_WINTER ? TEAL : RUST);
+            }
             source(GOLD_CHAIR, I_CROWN, p->city & SAW_THRONE ? TEAL : p->city & LID_OPEN ? GOLD : MUTED);
             line = p->city & LID_OPEN ? "The sun has come in, right down to the far end." : "Quill's desk is on the left. The curtain is at the far end.";
         } else {
@@ -584,6 +591,45 @@ void underMap(Game *g) {
         }
         break;
     }
+    case ROUND_ROOM:
+        for (int i = 0; i < 40; i++) {
+            float a = i * PI / 20;
+            rect(mx(tableHeart.x + 2.8f * sinf(a)) - 4, my(tableHeart.z + 2.8f * cosf(a)) - 4, 8, 8, 0xb98452, 255);
+        }
+        for (int i = 0; i < FIRES; i++)
+            source(PLACE_SEAT + i, I_PEOPLE, p->table & TABLE_SET ? TEAL : GOLD);
+        source(SIXTH_PLACE, I_HOME, p->table & KING_UP ? TEAL : GOLD);
+        source(STORE_STAIRS, I_SUN, p->table & DAWN_CAME ? TEAL : p->table & KING_UP ? GOLD : MUTED);
+        source(ROUND_WORDS, I_BOOK, CREAM);
+        if (atTable(p)) {
+            source(QUILL_STAND, I_PEOPLE, GOLD);
+            source(BETTANY_STAND, I_PEOPLE, GOLD);
+        }
+        line = p->table & DAWN_CAME ? "Everybody has gone home for their tea. The small place is empty, and that's right."
+                                    : "River, wing, glass, lamp, hammer. The small place is nearest the door.";
+        break;
+    case SUN_STORE:
+        for (int i = 0; i < FIRES; i++)
+            rect(mx(sunTanks[i].x - 1.8f), my(sunTanks[i].z + 1.8f), mx(3.6f) - mx(0), my(0) - my(3.6f), p->table & DAWN_CAME ? 0x8a7a50 : 0xf2c860, 255);
+        source(SHARED_WHEEL, I_PEOPLE, p->table & SHARED_DAWN ? TEAL : GOLD);
+        source(RETURN_WHEEL, I_SUN, p->table & RETURNED_HOURS ? TEAL : GOLD);
+        line = p->table & DAWN_CAME ? "One of the wheels has six handprints on it." : "Bettany's wheel is on the left, and Nod's is on the right. Neither will do anything until you say so twice.";
+        break;
+    case BAD_WINTER:
+        for (int i = 0; i < winterWallCount; i++) {
+            const CryptWall *w = winterWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide), my(w->z - w->deep) - my(w->z + w->deep), 0x9db8dc, 255);
+        }
+        rect(mx(-14.8f), my(WINTER_LINE - .9f) - 1, mx(14.8f) - mx(-14.8f), 3, GOLD, 255);
+        source(WINTER_LAMP, I_LAMP, GOLD);
+        source(SLEDGE_CHEST, I_PACK, p->table & SLEDGE_HOARD ? TEAL : GOLD);
+        for (int i = 0; i < STOVES; i++)
+            source(STOVE + i, I_SPARK, p->table & BEAT_WINTER || g->stovesLit >> i & 1 ? TEAL : GOLD);
+        if (p->table & BEAT_WINTER)
+            source(SNOWDROP, I_LEAF, p->table & LAST_ICICLE ? TEAL : GOLD);
+        line = p->table & BEAT_WINTER ? "It's spring in here. There's a snowdrop at the north end."
+                                      : "Everything south of the gold line is safe. There are four stoves, and all of them are out.";
+        break;
     case SUN_LOFT: {
         bool open = p->city & LID_OPEN;
         static const Color bronze[] = {0x8a6a5a, 0x6f5a72, 0x54607e};
@@ -970,6 +1016,9 @@ void underMap(Game *g) {
           : p->area == LONG_HALL                ? "Out to the square"
           : p->area == SUN_LOFT                 ? "Down to the hall"
           : p->area == ARMORY                   ? "Back to the square"
+          : p->area == ROUND_ROOM               ? "Out to the long hall"
+          : p->area == SUN_STORE                ? "Up to the round room"
+          : p->area == BAD_WINTER               ? "Out to the warm"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

@@ -82,6 +82,8 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (armorFoe(n) && !(amount = armorBlow(g, n, id, amount)))
         return;
+    if (winterFoe(n) && !(amount = winterBlow(g, n, amount)))
+        return;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -163,6 +165,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (armorFoe(n)) {
         armorWon(g, n);
+        return;
+    }
+    if (winterFoe(n)) {
+        winterWon(g, n);
         return;
     }
     if (n >= ASH_WOLVES) {

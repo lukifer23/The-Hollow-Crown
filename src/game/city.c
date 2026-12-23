@@ -292,6 +292,9 @@ static void refresh(Game *g) {
 const char *cityVisit(Game *g, int site) {
     Save *p = &g->p;
     unsigned k = p->city;
+    const char *lately = tableWords(g, site);
+    if (lately)
+        return lately;
     switch (site) {
     case CITY_RAFT:
         if (p->coast & SEA_OUT)

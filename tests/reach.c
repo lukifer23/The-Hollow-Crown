@@ -61,6 +61,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.deep = DEEP_BITS;
     g.p.coast = COAST_BITS;
     g.p.city = CITY_BITS;
+    g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
@@ -85,6 +86,17 @@ static void floodLayout(int area, int startZ, int chair) {
             g.p.inn = area == ROADHOUSE ? SAW_INN : 0;
             if (mine >= 0)
                 reached[mine] = true;
+        }
+        if (area >= KINGS_REST && area <= BAD_WINTER) {
+            // Before everybody has been fetched, and again while they're all sitting down.
+            const unsigned done = g.p.table, during[] = {ASKED_CHAIRS | ENTERED_ROUND, ((KING_WOKE << 1) - 1)};
+            for (int k = 0; k < 2; k++) {
+                g.p.table = during[k];
+                int mine = nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+            g.p.table = done;
         }
         if (area == MERIDIAN)
             for (int m = MOON_SOCKET; m <= SUN_SOCKET; m++)
@@ -203,6 +215,9 @@ void reachChecks(void) {
     flood(LONG_HALL, -15);
     flood(SUN_LOFT, -7);
     flood(ARMORY, -15);
+    flood(ROUND_ROOM, -7);
+    flood(SUN_STORE, -9);
+    flood(BAD_WINTER, -15);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

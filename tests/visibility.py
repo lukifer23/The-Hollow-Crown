@@ -66,3 +66,5 @@ compare("glasscoast", ("glassCoast patientGull tideTurning lowTide caveMouth tid
                        "lookLine bottlerSkid glimmer tallMirror calmMirror").split())
 compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor palaceHall palaceClerk theVoice sunLoft bigRing sunComesIn curtainDown "
                       "emptyThrone stripeOfSun armoryLine tinGuard mothlight emptyArmor standingStill offDuty").split())
+compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWinter snowdrops rimeOnTheQuay sedgeInTown yaraInTown marramInTown nodInTown "
+                    "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside").split())

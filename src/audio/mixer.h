@@ -40,6 +40,10 @@ enum {
     M_CITY,
     M_VOICE,
     M_ARMORY,
+    M_ROUND,
+    M_KING,
+    M_WINTER,
+    M_DAWN,
     THEMES
 };
 

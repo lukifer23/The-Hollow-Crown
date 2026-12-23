@@ -287,6 +287,11 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {ARMORY, ARMORY_LAMP, 5.8f, -16.2f, .4f, .4f, 2},
                                    {ARMORY, POLISH_CHEST, -14.2f, -4, .5f, .5f, .8f},
                                    {ARMORY, HELMET_CHEST, 14.2f, -4, .5f, .6f, .9f},
+                                   {LONG_HALL, WINTER_DOOR, 11.6f, 1, .4f, 1.1f, 3},
+                                   {SUN_STORE, SHARED_WHEEL, -3.4f, 1.9f, .9f, .4f, 2},
+                                   {SUN_STORE, RETURN_WHEEL, 3.4f, 1.9f, .9f, .4f, 2},
+                                   {BAD_WINTER, WINTER_LAMP, 5.8f, -16.2f, .4f, .4f, 2},
+                                   {BAD_WINTER, SLEDGE_CHEST, -14.2f, -3.4f, .5f, .9f, .8f},
                                    {THORN_COURT, KEEP_ORDER, -6, -16.9f, 1, .4f, 2},
                                    {THORN_COURT, COURT_LAMP, 6, -16.6f, .35f, .35f, 1.9f},
                                    {THORNWILD, THISTLE, 6.6f, -23.6f, .42f, 0, 1.6f},
@@ -427,6 +432,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area >= GLASS_COAST && area <= LOOKING_ROOMS && coastSolid(area, x, z, r, height))
             return true;
         if (area >= KINGS_REST && area <= ARMORY && citySolid(area, x, z, r, height))
+            return true;
+        if (area >= ROUND_ROOM && area <= BAD_WINTER && tableSolid(area, x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

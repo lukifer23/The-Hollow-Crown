@@ -711,6 +711,17 @@ static void litWindow(float t) {
     taper(.1f, .1f, -.09f, .025f, .022f, .1f, 6, 0xf2e6cc);
     taper(.1f, .2f, -.09f, .018f, .002f, .05f + .008f * sinf(t * 9), 5, 0xffb45c);
 }
+// Six hooks along a board in Emberfall. This is what the sixth one was for.
+static void coatHook(float t) {
+    box3(0, .3f, .03f, .3f, .2f, .03f, 0xb98452);
+    box3(0, .33f, 0, .27f, .14f, .012f, 0xd09a60);
+    limb((V){0, .44f, 0}, (V){0, .44f, -.13f}, .025f, .02f, 6, 0x4a4858);
+    limb((V){0, .44f, -.13f}, (V){0, .52f, -.17f}, .022f, .03f, 6, 0x4a4858);
+    float s = .01f * sinf(t * 1.2f); // Somebody has been, and is staying for tea
+    limb((V){0, .44f, -.12f}, (V){s, .3f, -.11f}, .04f, .12f, 7, 0xe88a78);
+    limb((V){s, .3f, -.11f}, (V){2 * s, .06f, -.1f}, .12f, .16f, 7, 0x5a5f9c);
+    limb((V){2 * s, .07f, -.1f}, (V){2 * s, .04f, -.1f}, .165f, .165f, 7, 0xffd98a);
+}
 // Blown by two people laughing. There's a bubble in it the shape of a bean.
 static void greenPane(float t) {
     box3(0, 0, .02f, .24f, .05f, .12f, 0xa98d74);
@@ -732,7 +743,7 @@ static void smallPiece(const Save *p, int id, float t) {
     if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
          id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
          id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT ||
-         id == CHOIR_GLASS || id == GREEN_PANE || id == LIT_WINDOW) &&
+         id == CHOIR_GLASS || id == GREEN_PANE || id == LIT_WINDOW || id == COAT_HOOK) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -789,6 +800,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case GREEN_PANE:
         greenPane(t);
+        break;
+    case COAT_HOOK:
+        coatHook(t);
         break;
     case LIT_WINDOW:
         litWindow(t);

@@ -37,7 +37,10 @@ const Outfit outfits[] = {
      "Find out whose chair it was."},
     {LAMP_CAPE, Q_CITY, "Lamplighter's cape",
      "Midnight blue, with little lit windows round the hem. People always know where you are.",
-     "Put letter forty-two in somebody's hand."}};
+     "Put letter forty-two in somebody's hand."},
+    {DAWN_COAT, Q_MEETING, "Dawn coat",
+     "Every color the sky goes, from the hem up. Five neighbors sewed it. One sleeve is longer.",
+     "Come home from the last meeting."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)

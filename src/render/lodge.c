@@ -110,6 +110,7 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     float face = close ? to : home + .18f * sinf(g->poseTime * DT * .31f + seed);
     other.p = (Save){.hp = 100, .area = g->p.area, .x = at.x, .z = at.z, .yaw = face, .hair = who.hair, .skin = who.skin,
                      .style = who.style, .coat = who.coat, .features = who.features, .outfit = who.outfit & (DOZING_OFF - 1)};
+    other.sitting = who.outfit & SITTING_DOWN;
     other.page = PLAY;
     other.poseTime = g->poseTime + 61 * seed;
     other.tick = g->tick + 61 * seed;

@@ -2500,6 +2500,92 @@ def quay_cat(n, key):
     return finish(p)
 
 
+@artist("LEAF_SNOWLING")
+def snowling(n, key):
+    p = setting(n, "water")
+    coat("#eef6fc", "0 176 Q 70 156 128 170 Q 190 182 242 166 L 242 220 L 0 220 Z", None)
+    for x, y in ((28, 40), (58, 78), (208, 52), (190, 96), (34, 118), (216, 130)):
+        dot(x, y, 4, "#f8fcff")
+    for d in (-1, 1):
+        line("#7a5a48", 5, (122 + d * 40, 136), (122 + d * 74, 100))
+        line("#7a5a48", 3, (122 + d * 64, 111), (122 + d * 80, 114))
+    dot(122, 154, 44, "#dce9f6", INK)
+    wash("#f8fcff", "88 138 Q 98 116 122 114 Q 102 132 96 162 Z")
+    dot(122, 90, 32, "#eef6fc", INK)
+    coat("#c4574a", "90 110 Q 122 128 154 110 L 158 124 Q 122 142 88 124 Z")
+    coat("#c4574a", "142 122 L 160 120 L 166 156 L 150 158 Z", INK, 1.4)
+    for x in (111, 133):
+        dot(x, 84, 4, DARK)
+    coat("#ff9a4a", "120 92 L 121 101 L 92 99 Z", INK, 1.4)
+    trace(INK, 2, "112 108 Q 122 113 132 107")
+    dot(122, 40, 17, "#f8fcff", INK)
+    for d in (-1, 1):
+        trace("#8fb4d8", 2, f"{122+d*24} 34 Q {122+d*30} 40 {122+d*24} 48")
+    return finish(p)
+
+
+@artist("LEAF_FLURRY")
+def flurry(n, key):
+    p = setting(n, "night")
+    for i, (y, w) in enumerate(((178, 18), (156, 32), (130, 48), (102, 62), (72, 74))):
+        coat(("#8fc4ec", "#dff2ff")[i % 2], f"{122-w} {y} Q 122 {y+24} {122+w} {y} Q {122+w+6} {y-18} {122+w-8} {y-20} Q 122 {y+2} {122-w+8} {y-20} Q {122-w-6} {y-18} {122-w} {y} Z", INK, 1.6)
+    for x in (106, 138):
+        dot(x, 90, 7, PAPER, INK, 1.4)
+        dot(x, 91, 3.4, "#2f4a7a")
+    line(INK, 3, (97, 76), (112, 81))
+    line(INK, 3, (147, 76), (132, 81))
+    for i in range(11):
+        x, y = ray(122, 112, 84 + 10 * (i % 2), i * pi / 5.5)
+        for k in range(3):
+            line("#eef6fc", 1.8, ray(x, y, 6, k * pi / 3), ray(x, y, -6, k * pi / 3))
+    return finish(p)
+
+
+@artist("LEAF_WINTER")
+def bad_winter(n, key):
+    p = setting(n, "stone")
+    coat("#eef6fc", "0 186 Q 80 170 242 184 L 242 220 L 0 220 Z", None)
+    for d in (-1, 1):
+        coat("#c4d8ee", f"{122+d*40} 92 Q {122+d*98} 92 {122+d*92} 146 Q {122+d*84} 168 {122+d*62} 160 Q {122+d*64} 124 {122+d*40} 124 Z")
+        for i in range(3):
+            coat("#8fc4ec", f"{122+d*(66+i*9)} 158 L {122+d*(72+i*9)} 158 L {122+d*(70+i*9)} {182-i*4} Z", INK, 1.2)
+    coat("#dce9f6", "58 190 Q 50 92 122 84 Q 194 92 186 190 Q 122 204 58 190 Z")
+    wash("#f8fcff", "74 176 Q 72 112 112 100 Q 92 136 94 184 Z")
+    dot(122, 80, 36, "#eef6fc", INK)
+    for i in range(5):
+        x = 122 + (i - 2) * 14
+        coat("#8fc4ec", f"{x-7} 50 L {x} {22 - (10 if i == 2 else 0) + abs(i-2)*4} L {x+7} 50 Z", INK, 1.4)
+    for x in (108, 136):
+        dot(x, 76, 5, "#4f8fd8", INK, 1.2)
+    coat("#c4d8ee", "106 92 Q 122 84 138 92 Q 136 106 122 106 Q 108 106 106 92 Z", INK, 1.4)
+    trace(INK, 2, "114 98 Q 122 94 130 98")  # It's cross because it's cold
+    coat("#3b3a4c", "196 150 L 226 150 L 224 198 L 198 198 Z")  # One stove, just lit
+    coat("#ffa040", "204 166 L 218 166 L 218 184 L 204 184 Z", INK, 1.2)
+    for i in range(5):
+        line(SUN, 2.2, ray(211, 146, 8, pi + i * pi / 4), ray(211, 146, 17, pi + i * pi / 4))
+    return finish(p)
+
+
+@artist("LEAF_SWIFT")
+def palace_swift(n, key):
+    p = setting(n, "water")
+    dot(190, 52, 24, SUN)
+    dot(190, 52, 16, PAPER)
+    for x, h in ((0, 60), (34, 86), (72, 52), (170, 70), (206, 94)):
+        coat("#6a5a82", f"{x} 220 L {x} {220-h} L {x+17} {200-h} L {x+34} {220-h} L {x+34} 220 Z")
+        coat("#ffe9a8", f"{x+12} {232-h} L {x+22} {232-h} L {x+22} {248-h} L {x+12} {248-h} Z", INK, 1.2)
+    coat("#3a3450", "118 92 Q 60 58 16 84 Q 66 82 104 116 Z")
+    coat("#3a3450", "126 92 Q 150 34 212 22 Q 172 56 144 112 Z")
+    coat("#3a3450", "146 78 Q 162 84 152 100 L 112 138 L 86 158 L 98 134 L 76 142 L 102 112 Q 124 84 146 78 Z")
+    wash("#5a5474", "140 84 Q 150 88 142 98 L 116 122 Q 120 100 140 84 Z")
+    coat("#e8dcc8", "148 90 Q 158 88 154 98 L 144 104 Z", INK, 1.2)
+    dot(146, 85, 3.2, PAPER, INK, 1)
+    coat(BRASS, "157 82 L 168 80 L 158 88 Z", INK, 1.2)
+    for x, y, r in ((46, 38, 9), (80, 26, 7), (30, 122, 7)):
+        trace("#3a3450", 3, f"{x-r*2} {y-r*.4} Q {x-r*.6} {y-r} {x} {y+r*.4} Q {x+r*.6} {y-r} {x+r*2} {y-r*.4}")
+    return finish(p)
+
+
 @artist("LEAF_MOUNTAIN")
 def the_sleeper(n, key):
     p = setting(n, "stone")

@@ -200,6 +200,8 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_CHUFF, 70 + v, amp * .8f);
         else if (kind >= POTLING && kind <= BIG_COPPER) {
             fx(m, S_STEEL, kind == BIG_COPPER ? 46 : kind == SKILLET ? 58 + v : 70 + v, amp * .7f);
+        } else if (kind >= SNOWLING && kind <= BAD_WINTER_FOE) {
+            fx(m, S_CHUFF, kind == BAD_WINTER_FOE ? 48 : kind == SNOWLING ? 72 + v : 80 + v, amp * .7f);
         } else if (kind >= TIN_GUARD && kind <= EMPTY_ARMOR) {
             fx(m, S_BELL, kind == EMPTY_ARMOR ? 45 : kind == TIN_GUARD ? 64 + v : 88 + v, amp * .7f);
         } else if (kind >= BOTTLER && kind <= LOOKING) {

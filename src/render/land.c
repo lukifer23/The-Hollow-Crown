@@ -334,6 +334,12 @@ void room(int a) {
         sunLoft();
     else if (a == ARMORY)
         armoryRoom();
+    else if (a == ROUND_ROOM)
+        roundRoom();
+    else if (a == SUN_STORE)
+        sunStore();
+    else if (a == BAD_WINTER)
+        badWinterRoom();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))
