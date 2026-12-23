@@ -2955,3 +2955,5 @@ Third GA36-MB, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle 
 | Whole Saltwake route, 0.93 | 8,698 | 18.14 | 18.98 | 22.44 | 37.16 | 54.83 |
 
 No frame in play or on the new pages reached 50 ms. The longest save was 1.17 ms and peak RSS 47,976 KiB. The display check passed for 54 work slips, 27 places, 12 side notices, 16 pretty things, 71 plates, 53 prints and four lamps. All seven original profile files matched the private backup before and after both installations, and 0.93 opened copies of all three travelers. The 0.76 game and saves are kept under `.pre-093` and the 0.93 ones under `.pre-094`. The older `.pre-073` and `.pre-076` pairs were left alone.
+
+The original handheld got the same package later that day. At the owner's request the recordings weren't repeated there. The upload checksum and all 91 files matched, 0.94 opened copies of both travelers, and all six profile files were the same before and after. Its 0.93 game and saves are under `.pre-094`, and its older recovery pairs were left alone.

@@ -41,7 +41,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.93, 0.76 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-093) · [Second](docs/VALIDATION.md#076-on-the-second-and-third-units) · [Third](docs/VALIDATION.md#physical-094)
+**On the three configured Tekkos (0.94, 0.76 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-094) · [Second](docs/VALIDATION.md#076-on-the-second-and-third-units) · [Third](docs/VALIDATION.md#physical-094)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
