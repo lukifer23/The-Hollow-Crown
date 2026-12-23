@@ -1,0 +1,32 @@
+#pragma once
+#include <stdbool.h>
+
+// Pretty things. None of them does anything else, which is the point of them.
+// Saved by number, so new ones go on the end.
+enum { HAT_PLACE, BLANKET_PLACE, ANTLER_PLACE, RABBIT_PLACE, BELLWING_PLACE, FINERY_PLACES };
+enum {
+    RED_BOW,
+    DAISY_CROWN,
+    STRAW_HAT,
+    STAR_PINS,
+    FELT_EARS,
+    FEATHER_CAP,
+    TOADSTOOL_HAT,
+    MOON_CROWN,
+    CLOUD_BLANKET,
+    STAR_BLANKET,
+    ANTLER_RIBBONS,
+    ROSE_GARLAND,
+    RABBIT_SCARF,
+    RABBIT_HAT,
+    BELLWING_BOW,
+    BELLWING_CROWN,
+    FINERY_COUNT
+};
+#define FINERY_BITS ((1u << FINERY_COUNT) - 1)
+enum { WORN_SHIFT = 6, WORN_MASK = 63 }; // The number worn in each place, counted from one
+typedef struct {
+    const char *name, *words;
+    int price, place;
+} Finery;
+extern const Finery finery[FINERY_COUNT];

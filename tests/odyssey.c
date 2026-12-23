@@ -414,9 +414,9 @@ void odysseyWalk(void) {
                                          joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))))));
     mark("allTwentyEight");
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 5 && g.index.ids[4] == Q_KNOCK &&
-           g.index.ids[3] == Q_LISTENER && g.index.ids[2] == Q_AMBER &&
-           g.index.ids[1] == Q_VESPER && g.index.ids[0] == Q_CART &&
+    assert(g.index.leads && g.index.count == 5 + sidesOpen(&g.p) && g.index.ids[4 + sidesOpen(&g.p)] == Q_KNOCK &&
+           g.index.ids[3 + sidesOpen(&g.p)] == Q_LISTENER && g.index.ids[2 + sidesOpen(&g.p)] == Q_AMBER &&
+           g.index.ids[1 + sidesOpen(&g.p)] == Q_VESPER && g.index.ids[sidesOpen(&g.p)] == Q_CART &&
            strstr(loosePage(&g.p), "Six bends"));
     press(SELECT);
     assert(g.page == PLAY);
@@ -546,8 +546,10 @@ void odysseyWalk(void) {
            placedAt(&g.p, PENNY_LAMP) == EAST_GLASS);
     press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 3 && g.index.ids[2] == Q_KNOCK &&
-           g.index.ids[0] == Q_LISTENER && g.index.ids[1] == Q_PRINTER);
+    assert(g.index.leads && g.index.count == 3 + sidesOpen(&g.p) && g.index.ids[2 + sidesOpen(&g.p)] == Q_KNOCK &&
+           g.index.ids[sidesOpen(&g.p)] == Q_LISTENER && g.index.ids[1 + sidesOpen(&g.p)] == Q_PRINTER);
+    while (g.index.ids[g.index.cursor] != Q_LISTENER)
+        press(DOWN);
     press(X);
     assert(hasLead(&g.p, Q_LISTENER) && !g.p.listener && g.p.tracked == Q_LISTENER);
     go(0, -3);

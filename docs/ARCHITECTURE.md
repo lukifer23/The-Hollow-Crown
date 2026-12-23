@@ -516,6 +516,26 @@ Format 29 record `0x20008` stores the eight stable facts in `afterlight.h`. No r
 
 The 0.67 static room buffers total 116,160 triangles, 219,035 packed vertices and 348,480 indices (4,103 KiB). Only one space submits its room geometry. The CSV column `render_area` identifies the drawn scene for menus and character previews where it may differ from the traveler's saved area. Use those room loads as the baseline for an on-demand cache.
 
+## Pretty things and the world map
+
+[finery.c](../src/game/finery.c) is the list, the prices and who can wear what. [farmap.c](../src/game/farmap.c) is the world map and the side notices.
+
+| Key | Stored facts |
+|---|---|
+| `0x200003` | Sixteen bits, one for each thing bought. Append only. |
+| `0x210001` | What's on. Five places of six bits, each holding an item number counted from one. Everything worn must be owned and in its own place. |
+| `0x210002` | The area the needle is following, counted from one. It cannot sit beside a flag, a place or a work slip. |
+
+The next free tags are `0x200004` and `0x210003`. `dawnAgain` carries the first two.
+
+**`farState` stores nothing.** A place has been visited if its own history says so, or if somewhere beyond it does. It's reachable if the story allows the door. Add a new region to `farStops` with the stop its road comes from, then to `steppedIn`, `wayOpen` and `farStopOf`.
+
+**`areaWay` is the only route finder for the map.** It uses `wardensWay` and `roadTo`, which return the next door. `check70` opens every one of those doors and walks all 702 pairs, so a region without a road back fails the test.
+
+**Side notices** are numbered from `QUEST_COUNT` in the same list as the stories. `sideOpen` and `sideDone` read existing facts. A new optional adventure needs a line in each.
+
+**Checks live in one table.** `checks` in `tests/adventure.c` is the whole list, `unit` runs all of it and `adventure DIR groups` prints how many there are. Release scripts must ask, not keep a copy.
+
 ## Paper and light
 
 The Bell board and the journal use one list of unconfirmed adventures. The first 15 pages are always in the book. For each of the remaining stories, `discoveredPages` derives evidence from existing game state. Opening the board never alters a save. Choosing a lead adds a bit to the relevant format 29 word starting at `0x40011` only if the traveler needs a page. Save just the bits still awaiting evidence. Keep each personal map flag in its own record. A fitted journey bounds the actual walking path in the atlas and can pass its bends on to Trace.
@@ -768,7 +788,7 @@ Tag `0x1f0001` holds thirty-one bits. They are the invitation, the round room, f
 | `0x200001` | Seventeen bits. A second journey, which ending came last time, one of four keepsakes, how many journeys came before (up to 7), eight lights, the hill. |
 | `0x200002` | The trunk. Bits 1 to 15 are coats and 27 to 29 are cloak signs. Only allowed beside `0x200001`. |
 
-Any other bit protects the bank. The next free tags are `0x200003` and `0x210001`.
+Any other bit protects the bank. Tags from `0x200003` belong to [pretty things and the world map](#pretty-things-and-the-world-map).
 
 **Which slot.** `emptySlot` prefers one with no erased traveler still waiting to come back, then the lowest number. With nowhere to go the page says so. The card is read again at the end of the hold, in case it changed.
 

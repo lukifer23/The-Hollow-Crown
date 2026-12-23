@@ -46,7 +46,8 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 |---|---|
 | ![Papers on the bell stand in Brindlewick](shots/pinnedNotes.png) | ![An eastern lead copied into the traveler's journal](shots/copiedNote.png) |
 
-* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 19 more leads. Others appear later. Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky). The wardens' slip goes up once [the pipes](#the-second-knock) are working. Dot's goes up when you have the knitted owl.
+* **Read anywhere.** Press **Select → L2** on the quest page. On a keyboard, **Tab → Left Shift**. You can also start with **Start → X → L2**. The first 15 stories are already in your journal. A new traveler can read 19 more leads. Others appear later, and the game tells you when something new goes up. **The next chapter of the long story is always at the top.** Look for Iris's note after [the Amber Caravan](#the-amber-caravan) comes home and Fen's after you send [the Watch signal](#a-pocketful-of-sky). The wardens' slip goes up once [the pipes](#the-second-knock) are working. Dot's goes up when you have the knitted owl.
+* **Side adventures.** Below the next chapter are places nobody has to go: the inn that's for sale, the Low Crypt, the hunts in the Thornwild and nine more. Each one goes up when its door will open and comes down when it's done. **A** shows it on [the world map](#the-world-map) and **X** follows it straight away. If it's dangerous, the slip says **Only if you want to**.
 * **Browse.** Use **Up / Down** to read a slip. **Left / Right** or the shoulders skip several. **B** backs out. Reading leaves your compass alone.
 * **Pick one.** Press **X** to follow the lead. Use **A** to follow it and see the route. This replaces the current compass direction. Your four personal flag locations stay put. Follow your old quest again with **Select → R2 → Up / Down → X**.
 * **Follow the trail.** In Hearthvale the white square marks you and the blue pin is your goal. The map fits the bends of the walk. **L2** traces it. **Down** jumps to the far end. **B** returns to the whole route. **A** returns to play. If you’re in another area, follow the local directions back first.
@@ -54,9 +55,20 @@ Look for papers pinned at eye level on the **east face of the bell** in Brindlew
 * **A witness?** After examining Hobb's wheel, try Questions with Vico. Len has seen something too. The answers are optional.
 * **A different title?** If the wheel is still dry, Veil's paper boats lead you to the Waterworks first. Help Pip with the pipes before you can sort out Marn's missing ladle.
 
+## The world map
+
+Every place you've found is on one big sheet of paper. Open it with **Start → L1**, or press **Start** on the journal or on any map.
+
+![The whole world on one map, with roads, badges and a small red flag](shots/map/world.png)
+
+* **The red flag is you.** Move with the d-pad. **L1** and **R1** step through every place in turn.
+* **A badge** is somewhere you've been. **A small ! ** is somewhere new that you could walk to today, with a line about how to get there. Places further off stay off the map until you can reach them.
+* **A dark red badge** is a dangerous place behind a red sign. You never have to go in.
+* **A** takes you there. The needle leads you from door to door, however far it is, and stops when you arrive. It stays set if you save and come back tomorrow. To change your mind, follow a quest instead.
+
 ## Work at the bell
 
-The bell board has a second page. Press **Y** on the quest leads to see the **Work** page, at the bell or from **Select → L2**. **Y** or **R2** goes back to the leads.
+The bell board has a second page. Press **Y** on the notices to see the **Work** page, at the bell or from **Select → L2**. **Y** or **R2** goes back to the notices. When you've been to the inn, Emberfall or anywhere past it, two slips in three at Brindlewick come from the newer places.
 
 | Pick a slip | Paid at the bell |
 |---|---|
@@ -2223,6 +2235,16 @@ Choose one outfit at a time. Switching costs nothing and keeps your cloak color.
 
 ![The sealed letter on the post runner's bag](shots/mailbag.png)
 ![The sky glass shoulders and clasp](shots/glassbinder.png)
+
+### Pretty things
+
+Vico has a box under the stall. Press **Y** at his market, or pick **Pretty things** at the end of the Outfits page to see what's in it and change what's on.
+
+![A toadstool hat, cat ears and a moon crown on the traveler, and roses, a star blanket and a blue bow on the animals](shots/map/prettyThings.jpg)
+
+There are sixteen, from 20 coins to 160. Eight are for you, two are blankets for Rowan, two go on Rowan's antlers, two are for a rabbit and two are for a bellwing. Make friends with the animal first. Everything can be tried on before you pay, and Vico asks once to be sure.
+
+They don't make anybody stronger. They come along on [another dawn](#another-dawn).
 
 ## Working at the forge
 

@@ -262,6 +262,10 @@ void trading(Game *g, Cmd c) {
         openShop(g, g->shop == BUY ? SELL : BUY);
         return;
     }
+    if ((h & Y) && (g->shop == BUY || g->shop == SELL)) {
+        openFinery(g, true);
+        return;
+    }
     const Stall *station = stalls + g->shop;
     int d = !!(h & DOWN) - !!(h & UP);
     int rows = stallRows(&g->p, g->shop);

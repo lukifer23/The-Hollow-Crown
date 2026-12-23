@@ -13,7 +13,7 @@ void workPanel(const Game *g) {
     icon(41, 29, 36, I_BELL, GOLD);
     label(86, 26, 1, GOLD, "%s", east ? "Wardens' board" : "Bell board");
     label(east ? 335 : 288, 32, 0, TEAL, "Work");
-    label(424, 32, 0, GOLD, "Y   Quest leads");
+    label(424, 32, 0, GOLD, "Y   Notices");
     rect(41, 70, 556, 1, GOLD, 150);
     for (int i = 0; i < JOB_SLOTS; i++) {
         const Job *j = jobAt(shownJob(p, i));

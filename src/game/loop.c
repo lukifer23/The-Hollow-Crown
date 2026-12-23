@@ -35,6 +35,7 @@ void resume(Game *g, Save p) {
                 .opt = opt,
                 .p = p,
                 .finishedStories = finishedStories(&p),
+                .posted = boardNews(&p),
                 .pitch = p.area == MERIDIAN   ? -.058f
                          : p.area == HOURWELL ? .061f
                                               : .22f,
@@ -51,8 +52,10 @@ void resume(Game *g, Save p) {
         g->pin = -p.followPlace;
     else if (p.followWork > 0)
         g->pin = WORK_PIN - (p.followWork - 1);
+    else if (p.followArea > 0)
+        g->pin = AREA_PIN - (p.followArea - 1);
     g->viaSign = p.viaSign;
-    g->p.viaSign = g->p.followPlace = g->p.followFlag = g->p.followWork = 0;
+    g->p.viaSign = g->p.followPlace = g->p.followFlag = g->p.followWork = g->p.followArea = 0;
     indexBook(g, true);
     populate(g);
     if (p.area == KITE_SEA)
@@ -102,6 +105,9 @@ void finishSave(Game *g) {
         StoryPages done = finishedStories(&snapshot);
         StoryPages earned = withoutPages(done, g->finishedStories);
         g->finishedStories = done;
+        uint64_t up = boardNews(&snapshot);
+        g->freshNotice |= (up & ~g->posted) != 0;
+        g->posted = up;
         if (anyPages(earned)) {
             g->lastStory =
                 hasPage(earned, snapshot.tracked) ? snapshot.tracked : pageAtRow(earned, 0);
@@ -320,6 +326,14 @@ static void menu(Game *g, Cmd c) {
         g->sound = RUSTLE;
         return;
     }
+    if (g->page == FAR_MAP) {
+        farMapInput(g, h);
+        return;
+    }
+    if (g->page == PAUSE && (h & L) && !(h & (B | START))) {
+        openFarMap(g);
+        return;
+    }
     if (g->page == PAUSE && (h & Y) && !(h & (B | START))) {
         g->oldRow = g->row;
         g->row = 0;
@@ -469,6 +483,10 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == WEAVING) {
         loomInput(g, c);
+        return;
+    }
+    if (g->page == FINERY_BOX) {
+        fineryInput(g, c);
         return;
     }
     if (g->page == SHOP) {
@@ -829,6 +847,12 @@ static void playTick(Game *g, Cmd c) {
         const Site *s=sites+landmarks[g->pin-1].site;
         if (dist(s->x - p->x, s->z - p->z) < 2.5f)
             g->pin = 0;
+    }
+    reachArea(g);
+    if (g->freshNotice && !g->notice && !g->storyTimer && !g->skillTimer && !g->outfitTimer && !g->fight.conflict &&
+        g->page == PLAY) {
+        g->freshNotice = false;
+        note(g, "There's something new on the notice board");
     }
     chart(g);
     liftPetal(g);

@@ -54,6 +54,8 @@ Save dawnAgain(const Save *p, int souvenir) {
     q.features = p->features;
     q.stitching = p->stitching;
     q.outfit = p->outfit;
+    q.finery = p->finery; // They were saved up for
+    q.dressed = p->dressed;
     memcpy(q.name, p->name, sizeof q.name);
     int times = journeysBefore(p) + 1;
     if (times > MOST_JOURNEYS)

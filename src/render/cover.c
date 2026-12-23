@@ -55,20 +55,20 @@ void coverCompany(const Game *g) {
         Buddy b = {.active = true, .x = p->x - .68f, .z = p->z + .12f, .yaw = 2.6f};
         float y = ground(b.x, b.z);
         contact(FIELD, b.x, b.z, .31f, .379f, 150);
-        trailHare(&b, FIELD, y, t);
+        trailHare(&b, FIELD, y, t, finerOn(p, RABBIT_PLACE));
         ++stats.actors;
     }
     if (following(p, BELLWING)) {
         Buddy b = {.active = true, .x = p->x + 1.02f, .z = p->z + .9f, .yaw = 3.4f};
         float y = ground(b.x, b.z);
         contact(FIELD, b.x, b.z, .61f, .492f, 90);
-        trailDrake(&b, FIELD, y, t, .516f + .027f * p->drakeBond, false);
+        trailDrake(&b, FIELD, y, t, .516f + .027f * p->drakeBond, false, finerOn(p, BELLWING_PLACE));
         ++stats.actors;
     }
     if (p->sunhart & COURIER) {
         float x = p->x - .55f, z = p->z + 6.4f, y = ground(x, z), a = 2.2f;
         contact(FIELD, x, z, .83f, .87f, 150);
-        sunhart((V){x, y, z}, a, t, 0, 0, 1, p->fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, 0,
+        sunhart((V){x, y, z}, a, t, 0, 0, 1, rowansPost(p, finerOn(p, BLANKET_PLACE), finerOn(p, ANTLER_PLACE)), 0,
                 footing(FIELD, x, z, a, 1), (HartSpring){0});
         ++stats.actors;
     }

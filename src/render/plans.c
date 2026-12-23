@@ -1038,5 +1038,5 @@ void underMap(Game *g) {
         icon(left, 384, 20, I_MOON, TEAL);
         label(left + 28, 381, 0, TEAL, "Your shadow");
     }
-    label(-320, 418, 0, CREAM, "A   Return to play              B   Journal");
+    label(-320, 418, 0, CREAM, "A   Return to play       B   Journal       START   World");
 }

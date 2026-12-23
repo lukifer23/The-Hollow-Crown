@@ -1,0 +1,417 @@
+#include "game.h"
+#include <stdlib.h>
+
+_Static_assert((int)LIST_SIDES == (int)SIDE_NOTICES, "room on the board for each");
+const FarStop farStops[FAR_STOPS] = {
+    [MAP_VALE] = {FIELD, 178, 222, -1, false, "Home. The bell, the market, your cottage and the old fort on the pass.", ""},
+    [MAP_WINDMERE] = {WINDMERE, 84, 226, MAP_VALE, false, "Wheat, windmills and a very fast hill. Rowan's meadow is here.",
+                      "Take the west road out of Brindlewick, to the red apple arch."},
+    [MAP_BELLWATER] = {BELLWATER, 270, 214, MAP_VALE, false, "The falls, the paddle house and a river of blue glass.",
+                       "Take the east road out of Brindlewick, to the blue arch."},
+    [MAP_SPINE] = {SPINE, 88, 142, MAP_WINDMERE, false, "Snow, a frozen lake and a dragon who minds the post.",
+                   "From Windmere, go north over Heron Rise."},
+    [MAP_BLACKROOT] = {BLACKROOT, 356, 226, MAP_BELLWATER, false, "Little houses in very big trees. Wick lights the lamps.",
+                       "Follow the road east across Bellwater, to the green leaf arch."},
+    [MAP_BELLBOUGH] = {BELLBOUGH, 438, 212, MAP_BLACKROOT, false, "A town on a wire. Ropes, bells and Tansy's blue cups.",
+                       "In Blackroot, turn north before the Bookbinder and follow the copper pipe."},
+    [MAP_OWLHOLD] = {OWLHOLD, 514, 224, MAP_BELLBOUGH, false, "The Nightwardens' fort. There's another job board, and a big wolf.",
+                     "Take the lamp road east out of Bellbough."},
+    [MAP_MARCH] = {MARCH, 584, 236, MAP_OWLHOLD, false, "A town standing in the water. Mind the tide.",
+                   "Lift the bar on the east doors in Owlhold."},
+    [MAP_CHOIR] = {CHOIR, 588, 300, MAP_MARCH, false, "The River Warden's bell, down the red steps.",
+                   "Joss will row you to the red steps, if you pay him a tale."},
+    [MAP_CRYPT] = {CRYPT, 530, 306, MAP_CHOIR, true, "Dry shelves under the wet choir. It's safe by the lamp.",
+                   "There's a red sign in the choir. You never have to go in."},
+    [MAP_BRIAR] = {BRIAR, 350, 298, MAP_BLACKROOT, true, "Hedges that woke up cross. It's safe by Brock's lamp.",
+                   "There's a red sign in Blackroot. You never have to go in."},
+    [MAP_WILD] = {THORNWILD, 412, 306, MAP_BRIAR, true, "Three big hunts, and Thistle's camp. The hunt book is at Owlhold.",
+                  "The way in is past Old Hedge's roses."},
+    [MAP_COURT] = {THORN_COURT, 472, 294, MAP_WILD, true, "The Briar King's hall. It's safe by the lamp.",
+                   "There's a door with a crown on it in the Thornwild."},
+    [MAP_INN] = {ROADHOUSE, 268, 290, MAP_BELLWATER, false, "Your inn. The till, the larder and the paint are all in the ledger.",
+                 "An old inn by the Bellwater road. There's a price on the board outside."},
+    [MAP_CELLAR] = {INN_CELLAR, 204, 304, MAP_INN, true, "Pans. It's safe on the stairs.",
+                    "Read the note on the cellar hatch in your inn."},
+    [MAP_EMBER] = {EMBERFALL, 164, 92, MAP_SPINE, false, "A warm town inside the mountain. Ondra's forge is in the middle.",
+                   "On the White Spine, take the path east of the lake."},
+    [MAP_MINE] = {LISTENING_MINE, 238, 84, MAP_EMBER, false, "Shale listens to the mountain here. It listens back.",
+                  "Take the lift in the corner of Emberfall."},
+    [MAP_WORKINGS] = {OLD_WORKINGS, 172, 152, MAP_EMBER, true, "Machines that nobody told to stop. It's safe by the lamp.",
+                      "There's Nub's red sign in Emberfall. You never have to go in."},
+    [MAP_HUSHWATER] = {UNDERDEEP, 312, 90, MAP_MINE, false, "A town that whispers. Slippers are by the lid.",
+                       "Knock on the round lid by the lift in the Listening Mine."},
+    [MAP_PILLOW] = {PILLOW, 384, 82, MAP_HUSHWATER, false, "Somebody very large is asleep here. Shh.",
+                    "Through the quiet curtain, at the north end of Hushwater."},
+    [MAP_UNLIT] = {UNLIT_ROOMS, 306, 152, MAP_HUSHWATER, true, "The palace took the light and left the dark. It's safe by the lamp.",
+                   "There's a small red sign in Hushwater. You never have to go in."},
+    [MAP_COAST] = {GLASS_COAST, 456, 92, MAP_PILLOW, false, "The sea, the tide caves and the old observatory on its island.",
+                   "Go through the gap the sleeper left in the Pillow."},
+    [MAP_LOOKING] = {LOOKING_ROOMS, 440, 154, MAP_COAST, true, "Mirrors that pull faces. It's safe by the lamp.",
+                     "There's a red sign in the tide caves. You never have to go in."},
+    [MAP_CITY] = {KINGS_REST, 550, 84, MAP_COAST, false, "The old capital. Posy keeps one window lit.",
+                  "The big raft goes from the Glass Coast when the tide's in."},
+    [MAP_PALACE] = {LONG_HALL, 590, 132, MAP_CITY, false, "The Long Hall. The Sun Loft is upstairs and the Round Room is at the end.",
+                    "The tall doors are at the top of the square in King's Rest."},
+    [MAP_ARMORY] = {ARMORY, 508, 150, MAP_CITY, true, "Armor that still thinks it's on duty. It's safe by the lamp.",
+                    "There's a red sign by the palace. You never have to go in."},
+    [MAP_WINTER] = {BAD_WINTER, 580, 180, MAP_PALACE, true, "The winter he was so frightened of. It's safe by the door.",
+                    "There's a red sign in the Long Hall. You never have to go in."}};
+
+static int landmarksSeen(const Save *p, int area) {
+#define SEEN(place, image, size, flags)                                                            \
+    if (area == place)                                                                             \
+        return p->flags != 0;
+    LANDSCAPES(SEEN)
+#undef SEEN
+    return 0;
+}
+// Their own footprints there.
+static bool steppedIn(const Save *p, int i) {
+    switch (i) {
+    case MAP_VALE:
+        return true;
+    case MAP_WINDMERE:
+        return landmarksSeen(p, WINDMERE);
+    case MAP_BELLWATER:
+        return landmarksSeen(p, BELLWATER);
+    case MAP_SPINE:
+        return landmarksSeen(p, SPINE);
+    case MAP_BLACKROOT:
+        return landmarksSeen(p, BLACKROOT);
+    case MAP_BELLBOUGH:
+        return p->knock & ENTERED_BOUGH;
+    case MAP_OWLHOLD:
+        return p->hold;
+    case MAP_MARCH:
+        return p->march & ENTERED_MARCH;
+    case MAP_CHOIR:
+        return p->choir & ENTERED_CHOIR;
+    case MAP_CRYPT:
+        return p->crypt & ENTERED_CRYPT;
+    case MAP_BRIAR:
+        return p->briar & ENTERED_BRIAR;
+    case MAP_WILD:
+        return p->wild & ENTERED_WILD;
+    case MAP_COURT:
+        return p->court & ENTERED_COURT;
+    case MAP_INN:
+        return p->inn & (SAW_INN | OWN_INN);
+    case MAP_CELLAR:
+        return p->inn & ENTERED_CELLAR;
+    case MAP_EMBER:
+        return p->ember & ENTERED_EMBER;
+    case MAP_MINE:
+        return p->ember & ENTERED_MINE;
+    case MAP_WORKINGS:
+        return p->ember & ENTERED_WORKINGS;
+    case MAP_HUSHWATER:
+        return p->deep & ENTERED_DEEP;
+    case MAP_PILLOW:
+        return p->deep & ENTERED_PILLOW;
+    case MAP_UNLIT:
+        return p->deep & ENTERED_UNLIT;
+    case MAP_COAST:
+        return p->coast & ENTERED_COAST;
+    case MAP_LOOKING:
+        return p->coast & ENTERED_LOOK;
+    case MAP_CITY:
+        return p->city & ENTERED_CITY;
+    case MAP_PALACE:
+        return p->city & ENTERED_HALL;
+    case MAP_ARMORY:
+        return p->city & ENTERED_ARMORY;
+    case MAP_WINTER:
+        return p->table & ENTERED_WINTER;
+    default:
+        return false;
+    }
+}
+// Nobody gets to the far end of a road without passing the near one.
+static bool beenTo(const Save *p, int i) {
+    if (steppedIn(p, i) || i == farStopOf(p->area))
+        return true;
+    for (int k = 0; k < FAR_STOPS; k++)
+        if (farStops[k].from == i && beenTo(p, k))
+            return true;
+    return false;
+}
+// A place goes on the sheet as soon as somebody could walk there.
+static bool wayOpen(const Save *p, int i) {
+    switch (i) {
+    case MAP_WINDMERE:
+        return true;
+    case MAP_BELLWATER:
+        return true;
+    case MAP_SPINE:
+        return beenTo(p, MAP_WINDMERE);
+    case MAP_BLACKROOT:
+        return beenTo(p, MAP_BELLWATER);
+    case MAP_BELLBOUGH:
+        return beenTo(p, MAP_BLACKROOT);
+    case MAP_OWLHOLD:
+        return p->knock & ENTERED_BOUGH;
+    case MAP_MARCH:
+        return p->hold & OWL_BADGE;
+    case MAP_CHOIR:
+        return p->march & CARRIED_WORD;
+    case MAP_CRYPT:
+        return p->choir & MET_WARDEN;
+    case MAP_BRIAR:
+        return p->hold & OWL_BADGE || p->briar;
+    case MAP_WILD:
+        return p->briar & BEAT_OLD_HEDGE;
+    case MAP_COURT:
+        return huntsPaid(p) == QUARRIES;
+    case MAP_INN:
+        return beenTo(p, MAP_BELLWATER);
+    case MAP_CELLAR:
+        return p->inn & OWN_INN;
+    case MAP_EMBER:
+        return p->choir & HEARD_BREATHER;
+    case MAP_MINE:
+        return p->ember & LIT_FORGE;
+    case MAP_WORKINGS:
+        return p->ember & ENTERED_EMBER;
+    case MAP_HUSHWATER:
+        return p->ember & PULLED_SPLINTER;
+    case MAP_PILLOW:
+        return p->deep & LIT_LAKE;
+    case MAP_UNLIT:
+        return p->deep & ENTERED_DEEP;
+    case MAP_COAST:
+        return p->deep & SANG_LOW;
+    case MAP_LOOKING:
+        return p->coast & ENTERED_CAVES;
+    case MAP_CITY:
+        return p->coast & TOLD_MARRAM;
+    case MAP_PALACE:
+        return (p->city & FELT_PIPE) && (p->city & MET_BETTANY);
+    case MAP_ARMORY:
+        return p->city & ENTERED_CITY;
+    case MAP_WINTER:
+        return p->table & ENTERED_ROUND;
+    default:
+        return false;
+    }
+}
+int farState(const Save *p, int i) {
+    return beenTo(p, i) ? PLACE_BEEN : wayOpen(p, i) ? PLACE_NEW : PLACE_HIDDEN;
+}
+// Rooms count as the place they're in.
+int farStopOf(int area) {
+    for (int i = 0; i < FAR_STOPS; i++)
+        if (farStops[i].area == area)
+            return i;
+    return area == TIDE_CAVES || area == OBSERVATORY                          ? MAP_COAST
+           : area == SUN_LOFT || area == ROUND_ROOM || area == SUN_STORE      ? MAP_PALACE
+                                                                              : MAP_VALE;
+}
+int farFound(const Save *p) {
+    int n = 0;
+    for (int i = 0; i < FAR_STOPS; i++)
+        n += farState(p, i) == PLACE_BEEN;
+    return n;
+}
+// The one route finder, with the choir's own stairs put in at both ends.
+const Task *areaWay(int from, int to) {
+    static const Task crypt = {0, CRYPT_DOOR, "The red sign in the choir"};
+    static const Task steps = {0, CHOIR_STEPS, "Down the red steps"};
+    if (to == CRYPT && from != CRYPT) {
+        if (from == CHOIR)
+            return &crypt;
+        if (from == MARCH)
+            return &steps;
+        to = CHOIR;
+    }
+    return wardensWay(from, to);
+}
+void followArea(Game *g, int area) {
+    pinDirection(g, AREA_PIN - area);
+}
+void reachArea(Game *g) {
+    int to = areaPin(g);
+    if (to < 0 || farStopOf(g->p.area) != farStopOf(to))
+        return;
+    g->pin = 0;
+    char line[80];
+    snprintf(line, sizeof line, "You're here   /   %s", places[to].name);
+    note(g, line);
+}
+
+void openFarMap(Game *g) {
+    g->far.from = g->page;
+    g->far.row = g->row;
+    g->far.at = farStopOf(g->p.area);
+    int to = areaPin(g);
+    if (to >= 0)
+        g->far.at = farStopOf(to);
+    g->page = FAR_MAP;
+    g->notice = 0;
+    g->sound = RUSTLE;
+}
+void farMapInput(Game *g, unsigned h) {
+    if (h & (B | START | SELECT)) {
+        g->page = h & SELECT ? PLAY : g->far.from;
+        g->row = g->far.row;
+        return;
+    }
+    int dx = !!(h & RIGHT) - !!(h & LEFT), dy = !!(h & DOWN) - !!(h & UP);
+    if (dx || dy) {
+        // The nearest place on that side. Straight ahead counts for more.
+        const FarStop *here = farStops + g->far.at;
+        int best = 1 << 30, found = -1;
+        for (int i = 0; i < FAR_STOPS; i++) {
+            int x = farStops[i].x - here->x, y = farStops[i].y - here->y;
+            int along = x * dx + y * dy, aside = abs(dx ? y : x);
+            if (i == g->far.at || farState(&g->p, i) == PLACE_HIDDEN || along < 12)
+                continue;
+            int cost = along + 2 * aside;
+            if (cost < best) {
+                best = cost;
+                found = i;
+            }
+        }
+        if (found >= 0) {
+            g->far.at = found;
+            g->sound = RUSTLE;
+        }
+        return;
+    }
+    if (h & (L | R)) { // Every place in turn, for anybody who'd rather not aim
+        do
+            g->far.at = (g->far.at + (h & L ? FAR_STOPS - 1 : 1)) % FAR_STOPS;
+        while (farState(&g->p, g->far.at) == PLACE_HIDDEN);
+        g->sound = RUSTLE;
+        return;
+    }
+    if (!(h & A))
+        return;
+    if (g->far.at == farStopOf(g->p.area)) {
+        note(g, "You're already here");
+        return;
+    }
+    followArea(g, farStops[g->far.at].area);
+    g->page = PLAY;
+    g->sound = CHIME;
+    note(g, "The needle knows the way");
+}
+
+static const SideNotice sides[SIDE_NOTICES] = {
+    [SIDE_INN] = {"An inn for sale", "FOR SALE. One inn, a bit leaky. 120 coins. The kettle is lovely. Come and look round, it's free.   - Hettie",
+                  "Read the board outside the inn at Bellwater."},
+    [SIDE_CELLAR] = {"Noises in the cellar", "There's something banging about under your inn. It's only pans. It's quite a lot of pans, though.   - Hettie",
+                     "Read the note on the cellar hatch in your inn."},
+    [SIDE_BRIAR] = {"Cross hedges", "The hedges past Blackroot have woken up cross. My lamp by the gate stays lit. Nobody has to go.   - Brock",
+                    "Find the red sign in Blackroot."},
+    [SIDE_HUNTS] = {"Three big hunts", "Three very big things in the Thornwild. Read the hunt book before you pack your boots.   - Brock",
+                    "The hunt book is at Owlhold. The camp is safe."},
+    [SIDE_KING] = {"The door with a crown", "There's somebody behind that door. He's been king of nobody for a very long time. I think he's lonely.   - Thistle",
+                   "Go through the door with the crown in the Thornwild."},
+    [SIDE_CRYPT] = {"Under the choir", "Something is pulling at the doors in the old store. You don't have to look. I'd like to know, all the same.   - The River Warden",
+                    "Find the red sign in the Drowned Choir."},
+    [SIDE_WORKINGS] = {"Still digging", "The big digging thing is STILL digging. Nobody told it to stop. Somebody brave should tell it.   - Nub",
+                       "Find Nub's red sign in Emberfall."},
+    [SIDE_UNLIT] = {"Who's putting out the lamps?", "The lamps by the small red sign keep going out. I've left one on for you.   - Tuck",
+                    "Find the small red sign in Hushwater."},
+    [SIDE_LOOKING] = {"Rude mirrors", "There are some very big mirrors behind the caves. They pull faces. Go if you like. You needn't.   - Marram",
+                      "Find the red sign in the tide caves."},
+    [SIDE_ARMORY] = {"Armor on duty", "The palace armor is still guarding a cupboard. Could somebody tell it that it's bedtime?   - Posy",
+                     "Find the red sign by the palace."},
+    [SIDE_WINTER] = {"The bad winter", "It's still in its room. I don't think anybody has told it that it's over.   - Quill",
+                     "Find the red sign in the Long Hall."},
+    [SIDE_LIGHTS] = {"Little lights", "Somebody keeps leaving little lights about. They aren't mine. I've counted.   - Dot",
+                     "Look in places you've stood before."}};
+const SideNotice *sideNotice(int k) {
+    return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
+}
+bool sideDone(const Save *p, int k) {
+    switch (k) {
+    case SIDE_INN:
+        return p->inn & OWN_INN;
+    case SIDE_CELLAR:
+        return p->inn & BEAT_COPPER;
+    case SIDE_BRIAR:
+        return p->briar & BEAT_OLD_HEDGE;
+    case SIDE_HUNTS:
+        return huntsPaid(p) == QUARRIES;
+    case SIDE_KING:
+        return p->court & SENT_WORD;
+    case SIDE_CRYPT:
+        return p->crypt & BEAT_UNDERTOW;
+    case SIDE_WORKINGS:
+        return p->ember & BEAT_COLOSSUS;
+    case SIDE_UNLIT:
+        return p->deep & BEAT_BIG_DIM;
+    case SIDE_LOOKING:
+        return p->coast & BEAT_LOOKING;
+    case SIDE_ARMORY:
+        return p->city & BEAT_ARMOR;
+    case SIDE_WINTER:
+        return p->table & BEAT_WINTER;
+    case SIDE_LIGHTS:
+        return p->again & SAT_DOWN;
+    default:
+        return true;
+    }
+}
+// Nobody pins one up until its door will open.
+bool sideOpen(const Save *p, int k) {
+    if (sideDone(p, k))
+        return false;
+    switch (k) {
+    case SIDE_INN:
+        return completed(p, Q_BELL) || p->inn;
+    case SIDE_CELLAR:
+        return p->inn & INN_OPENED;
+    case SIDE_BRIAR:
+        return p->hold & OWL_BADGE;
+    case SIDE_HUNTS:
+        return p->briar & BEAT_OLD_HEDGE;
+    case SIDE_KING:
+        return huntsPaid(p) == QUARRIES;
+    case SIDE_CRYPT:
+        return p->choir & MET_WARDEN;
+    case SIDE_WORKINGS:
+        return p->ember & TOLD_ONDRA;
+    case SIDE_UNLIT:
+        return p->deep & SANG_LOW;
+    case SIDE_LOOKING:
+        return p->coast & TOLD_MARRAM;
+    case SIDE_ARMORY:
+        return p->city & TOLD_QUILL;
+    case SIDE_WINTER:
+        return p->table & DAWN_CAME;
+    case SIDE_LIGHTS:
+        return p->again;
+    default:
+        return false;
+    }
+}
+int sideArea(const Save *p, int k) {
+    static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
+                                            LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD};
+    if (k == SIDE_INN)
+        return BELLWATER; // The board with the price on it is outside.
+    if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))
+        return OWLHOLD;
+    if (k == SIDE_LIGHTS)
+        return nextLight(p) < 0 ? FIELD : sites[DAWN_LIGHT + nextLight(p)].area;
+    return areas[k];
+}
+int sidesOpen(const Save *p) {
+    int n = 0;
+    for (int k = 0; k < SIDE_NOTICES; k++)
+        n += sideOpen(p, k);
+    return n;
+}
+// Everything on the board at once, so that something new can be noticed.
+uint64_t boardNews(const Save *p) {
+    uint64_t up = 0;
+    StoryPages leads = pendingStories(p);
+    for (int id = 0; id < QUEST_COUNT; id++)
+        up |= (uint64_t)hasPage(leads, id) << id;
+    _Static_assert(QUEST_COUNT + SIDE_NOTICES <= 64, "one bit for each notice");
+    for (int k = 0; k < SIDE_NOTICES; k++)
+        up |= (uint64_t)sideOpen(p, k) << (QUEST_COUNT + k);
+    return up;
+}

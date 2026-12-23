@@ -531,6 +531,12 @@ void hud(Game *g) {
     case LOW_SONG:
         deepPanel(g);
         break;
+    case FAR_MAP:
+        farMapPanel(g);
+        break;
+    case FINERY_BOX:
+        fineryPanel(g);
+        break;
     case SHOP:
     case SUPPLIES:
         drawShop(g);
@@ -704,8 +710,8 @@ void hud(Game *g) {
                   g->card == CARD_READ_ONLY ? "Plug in. Ask for help before you quit."
                                             : "Keep power on. Try Save now.");
         }
-        panel(131, 78, 378, 360);
-        label(-320, 395, 0, TEAL, "X  Quests    Y  Story    R1  Travels");
+        panel(118, 78, 404, 360);
+        label(-320, 395, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
         label(-320, 88, 1, GOLD, "%s", places[p.area].name);
         char who[NAME_LETTERS + 1], time[32];
         travelerName(&p, who);

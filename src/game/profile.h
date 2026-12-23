@@ -223,6 +223,8 @@ typedef struct {
     unsigned table; // The last meeting, and what everybody chose. See table.h.
     unsigned again; // Another dawn, and the little lights. See again.h.
     unsigned trunk; // The coats and signs that came along.
+    int followArea; // A place on the world map, counted from one
+    unsigned finery, dressed; // Pretty things, and which of them are on. See finery.h.
     unsigned choir; // The Keeper Under the Water. See choir.h.
     uint16_t roadLife[ROAD_PAGES]; // First sightings along the wardens' road.
     int hushfins, eels, soup, storedHush, storedEels, storedSoup;

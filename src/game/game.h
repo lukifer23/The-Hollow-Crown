@@ -109,7 +109,9 @@ enum {
     LAKE_LIGHTS,
     LOW_SONG,
     DAWN_CHOICE,
-    FINALE
+    FINALE,
+    FINERY_BOX,
+    FAR_MAP
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -162,11 +164,12 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
+enum { LIST_SIDES = 12 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
     int from, focus, filter, cursor, count;
-    int totals[LIST_FILTERS], ids[QUEST_COUNT], metres[QUEST_COUNT];
+    int totals[LIST_FILTERS], ids[QUEST_COUNT + LIST_SIDES], metres[QUEST_COUNT];
     StoryPages complete, missing, visible;
     bool leads, work;
     int prior;
@@ -874,6 +877,8 @@ int nearbyDistrict(const Save *p, float radius);
 #include "coast.h"
 #include "city.h"
 #include "again.h"
+#include "finery.h"
+#include "farmap.h"
 #include "table.h"
 #include "sluice.h"
 #include "winter.h"
@@ -1128,10 +1133,18 @@ typedef struct {
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
+    uint64_t posted; // What was on the board last time anybody looked
+    bool freshNotice;
+    struct {
+        int at, from, row;
+    } far;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
     int newOutfit, outfitTimer;
+    struct {
+        bool stall, sure; // At the market, and asked once already
+    } box;
     Save p;
     Settings opt;
     Enemy enemy[ENCOUNTERS];
@@ -1345,6 +1358,14 @@ int coatsPacked(const Save *p);
 bool journeyDone(const Save *p); // Home from the last meeting
 Save dawnAgain(const Save *p, int souvenir);
 bool validAgain(const Save *p);
+bool ownsFinery(const Save *p, int id);
+int finerOn(const Save *p, int place); // -1 for nothing
+int fineryOwned(const Save *p);
+bool validFinery(const Save *p);
+const char *nobodyToWear(const Save *p, int id);
+const char *buyFinery(Save *p, int id);
+void openFinery(Game *g, bool stall);
+void fineryInput(Game *g, Cmd c);
 int lightsFound(const Save *p);
 int nextLight(const Save *p); // -1 once they're all found, or on a first journey
 bool againOpen(const Save *p, int site);
@@ -1479,8 +1500,12 @@ static inline int workSlot(const Game *g) {
     int k = WORK_PIN - g->pin;
     return (unsigned)k < JOB_SLOTS ? k : -1;
 }
+static inline int areaPin(const Game *g) {
+    int k = AREA_PIN - g->pin;
+    return (unsigned)k < AREAS ? k : -1;
+}
 static inline bool guidedTravel(const Game *g) {
-    return flagIndex(g) >= 0 || placeIndex(g) >= 0 || workSlot(g) >= 0;
+    return flagIndex(g) >= 0 || placeIndex(g) >= 0 || workSlot(g) >= 0 || areaPin(g) >= 0;
 }
 // The work page and its places in the world. The saved word is in jobs.h.
 bool atBellBoard(const Game *g);
@@ -1489,6 +1514,20 @@ int boardSite(const Save *p);
 int workArea(const Game *g, int slot);
 const Task *workTask(const Game *g, int slot);
 const Task *wardensWay(int from, int to);
+const Task *areaWay(int from, int to);
+int farState(const Save *p, int stop);
+int farStopOf(int area);
+int farFound(const Save *p);
+void followArea(Game *g, int area);
+void reachArea(Game *g);
+void openFarMap(Game *g);
+void farMapInput(Game *g, unsigned hit);
+const SideNotice *sideNotice(int k);
+bool sideOpen(const Save *p, int k);
+bool sideDone(const Save *p, int k);
+int sideArea(const Save *p, int k);
+int sidesOpen(const Save *p);
+uint64_t boardNews(const Save *p);
 const char *jobProblem(const Game *g, int slot);
 bool acceptJob(Game *g, int slot);
 void followJob(Game *g, int slot);

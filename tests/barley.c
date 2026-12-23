@@ -230,6 +230,8 @@ void beforeBrakes(void) {
            samePages(finishedStories(&g.p), firstPages(Q_CART)));
     press(SELECT);
     press(SPRINT);
+    for (int k = 0; k < g.index.count && g.index.ids[g.index.cursor] != Q_CART; ++k)
+        press(DOWN);
     assert(g.index.leads && g.index.ids[g.index.cursor] == Q_CART);
     press(X);
     assert(g.p.tracked == Q_CART && goal(&g)->site == LEAVE);

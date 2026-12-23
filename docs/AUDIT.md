@@ -27,12 +27,16 @@ A working list, kept short. **P0** loses a save or stops the game. **P1** blocks
 | P2 | Most bosses were a simple shape with a face | Ten drawn again. 0.91 | Pose limits and matched pictures |
 | P1 | Emberfall, Hushwater, the Glass Coast, the March, the choir, the crypt, the inn and the woods past the red signs were plain | Drawn again. Owlhold was looked at and left alone. [0.92](VALIDATION.md#092--somebody-lives-here) | Matched pictures and full-geometry comparison |
 | P2 | Valley trees, Saltwake and eight small creatures were plain | New crowns, lived-in houses and more to look at. [0.93](VALIDATION.md#093--leaves-and-little-things) | Matched pictures and full-geometry comparison |
+| P1 | Twelve optional adventures were never on the notice board, and no map showed the whole world | Side notices, a world map and a needle that crosses every region. [0.94](VALIDATION.md#094--a-proper-map) | All 702 trips between places, door by door |
+| P1 | The board said **All stories found** while later chapters were still to come | It says more go up when a chapter ends. The next chapter is always first. 0.94 | Board check after five chapters |
+| P1 | Work from the later places came up as rarely as one day in 16 | Two slips in three. 0.94 | Sixty days of slips |
+| P1 | 23 groups of older checks were missing from the release scripts from 0.80 to 0.93 | One table and one count. All of them pass on 0.93 as well, after one out-of-date number was corrected. 0.94 | The program says how many there are |
+| P2 | About 1,440 coins to earn and 490 worth of things to buy | Sixteen pretty things, 1,125 coins in all. 0.94 | Purchase checks |
 
 ## Open
 
 | | Where | What a player sees | Plan |
 |---|---|---|---|
-| P2 | Coins | A reading of the code finds about 1,440 to earn and 490 worth of things to buy | Things worth saving for, looks before power |
 | P2 | Inn and wagon | By calculation the inn takes over three hours of walking to pay back, and the last wagon route about six | Measure per hour of play, then adjust |
 | P3 | Garden | Sleeping ripens everything at once | Look at it with the farm |
 | P3 | Bell maul | The half swing is rarely worth using | Look at it with the next fight pass |

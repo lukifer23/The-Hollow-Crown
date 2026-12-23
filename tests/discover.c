@@ -1,0 +1,365 @@
+#include "conversations.h"
+#include "pilot.h"
+#include "room.h"
+#include <stdlib.h>
+#include <string.h>
+
+// Can everything be found? The world map, the notices that aren't chapters,
+// the work from the newest places, and the pretty things on Vico's stall.
+static const Save everywhere = {.z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH, .puzzle = 3, .weapon = SWORD,
+                                .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
+                                .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
+                                .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .sunrises = 1};
+
+// Beside the door, wherever there's floor to stand on, and then through it.
+static bool throughDoor(int site) {
+    const Site *s = sites + site;
+    for (int r = 0; r < 6; r++)
+        for (int k = 0; k < 32; k++) {
+            float d = .7f + .3f * r, x = s->x + d * sinf(k * PI / 16), z = s->z + d * cosf(k * PI / 16);
+            if (solid(s->area, x, z, .32f))
+                continue;
+            g.p.x = x, g.p.z = z, g.p.yaw = atan2f(s->x - x, s->z - z);
+            if (nearest(&g) != site)
+                continue;
+            cmd((Cmd){.hit = A});
+            for (int n = 0; n < 200 && (g.page != PLAY || g.p.area == s->area); n++)
+                cmd((Cmd){.hit = n % 20 == 19 && g.page != PLAY ? A : 0});
+            return g.p.area != s->area;
+        }
+    return false;
+}
+// Each real door is opened once, and where it led is remembered.
+static int leadsTo(int site) {
+    static short known[SITES];
+    if (!known[site]) {
+        Save p = everywhere;
+        p.area = sites[site].area;
+        p.x = sites[site].x, p.z = sites[site].z;
+        p.riding = 0;
+        known[site] = -1;
+        for (int tide = 0; tide < 2 && known[site] < 0; tide++) { // The coast has two ways of being
+            p.coast ^= SEA_OUT;
+            resume(&g, p);
+            if (throughDoor(site))
+                known[site] = g.p.area + 1;
+        }
+    }
+    return known[site] - 1;
+}
+// Every place to every other place, one door at a time, by the needle alone.
+static void needleWalks(void) {
+    int trips = 0, longest = 0;
+    for (int from = 0; from < FAR_STOPS; from++)
+        for (int to = 0; to < FAR_STOPS; to++) {
+            int at = farStops[from].area, goal = farStops[to].area, doors = 0;
+            if (from == to)
+                continue;
+            while (at != goal) {
+                const Task *t = areaWay(at, goal);
+                if (!t || t->site < 0 || sites[t->site].area != at || ++doors > 24) {
+                    fprintf(stderr, "Lost from %s to %s in %s (site %d)\n", places[farStops[from].area].name, places[goal].name, places[at].name, t ? t->site : -9);
+                    abort();
+                }
+                int next = leadsTo(t->site);
+                if (next < 0 || next == at) {
+                    fprintf(stderr, "No door at site %d, %s, on the way to %s\n", t->site, places[at].name, places[goal].name);
+                    abort();
+                }
+                at = next;
+            }
+            trips++;
+            if (doors > longest)
+                longest = doors;
+        }
+    printf("PASS %d trips by needle, %d doors at most\n", trips, longest);
+}
+void worldMapChecks(void) {
+    Save fresh = {.hp = 100, .z = -27, .tea = 2};
+    assert(valid(&everywhere));
+    // A first morning: home, and the two roads out of it. Nothing is given away.
+    for (int i = 0; i < FAR_STOPS; i++)
+        assert(farState(&fresh, i) == (i == MAP_VALE ? PLACE_BEEN : i == MAP_WINDMERE || i == MAP_BELLWATER ? PLACE_NEW : PLACE_HIDDEN));
+    for (int i = 0; i < FAR_STOPS; i++) {
+        const FarStop *s = farStops + i;
+        assert(s->danger == signedDanger(s->area) && s->x > 30 && s->x < 610 && s->y > 60 && s->y < 325);
+        assert(s->words && *s->words && (i == MAP_VALE || *s->news) && farStopOf(s->area) == i);
+        assert((s->from < 0) == (i == MAP_VALE) && farState(&everywhere, i) != PLACE_HIDDEN);
+        for (int j = 0; j < i; j++) // Nothing on top of anything else
+            assert(abs(s->x - farStops[j].x) > 28 || abs(s->y - farStops[j].y) > 28);
+    }
+    // Every room belongs somewhere.
+    for (int a = OWLHOLD; a < AREAS; a++)
+        assert(farStopOf(a) != MAP_VALE);
+    needleWalks();
+
+    // Open it from the pause menu, choose King's Rest, and follow.
+    resume(&g, everywhere);
+    assert(valid(&g.p));
+    press(START);
+    assert(g.page == PAUSE);
+    press(L);
+    assert(g.page == FAR_MAP && g.far.at == MAP_VALE);
+    press(A);
+    assert(g.page == FAR_MAP && !g.pin); // Already there
+    // The d-pad can reach every place that's showing.
+    bool found[FAR_STOPS] = {[MAP_VALE] = true};
+    for (int again = 1; again;) {
+        again = 0;
+        for (int i = 0; i < FAR_STOPS; i++)
+            for (int k = 0; found[i] && k < 4; k++) {
+                g.far.at = i;
+                press((unsigned[]){UP, DOWN, LEFT, RIGHT}[k]);
+                assert(farState(&g.p, g.far.at) != PLACE_HIDDEN);
+                if (!found[g.far.at]) {
+                    found[g.far.at] = true;
+                    again = 1;
+                }
+            }
+    }
+    for (int i = 0; i < FAR_STOPS; i++)
+        if (farState(&g.p, i) != PLACE_HIDDEN && !found[i]) {
+            fprintf(stderr, "Nobody can point at %s\n", places[farStops[i].area].name);
+            abort();
+        }
+    g.far.at = MAP_CITY;
+    press(A);
+    assert(g.page == PLAY && areaPin(&g) == KINGS_REST && guidedTravel(&g));
+    // It's still there after a save and a night's sleep.
+    Save kept = safeProfile(&g), back;
+    assert(kept.followArea == KINGS_REST + 1 && valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY);
+    resume(&g, back);
+    assert(areaPin(&g) == KINGS_REST && !g.p.followArea);
+    int doors = 0;
+    while (g.p.area != KINGS_REST && doors < 16) {
+        int site = goal(&g)->site, was = g.p.area;
+        assert(site >= 0 && sites[site].area == was);
+        if (site == BEACH_SHELL) {
+            unsigned tide = g.p.coast & SEA_OUT;
+            assert(!throughDoor(site) && (g.p.coast & SEA_OUT) != tide);
+            continue;
+        }
+        if (!throughDoor(site)) {
+            fprintf(stderr, "Stuck at site %d in %s, page %d: %s\n", site, places[was].name, g.page, g.msg);
+            abort();
+        }
+        doors++;
+    }
+    cmd((Cmd){0});
+    assert(g.p.area == KINGS_REST && !g.pin);
+    printf("PASS world map, every place in reach of the d-pad, and %d real doors to King's Rest\n", doors);
+}
+
+static void openBoard(void) {
+    press(SELECT);
+    if (g.page != BOOK)
+        press(SELECT);
+    if (g.bookTab != QUESTS)
+        g.bookTab = QUESTS;
+    press(SPRINT);
+    assert(g.page == CONTENTS && g.index.leads);
+}
+void boardChecks(void) {
+    // The next chapter is always the first thing on the board.
+    static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY};
+    for (int i = 0; i < COUNT(chapters); i++) {
+        Save p = everywhere;
+        if (chapters[i] < Q_MEETING)
+            p.table = 0;
+        if (chapters[i] < Q_CITY)
+            p.city = 0;
+        if (chapters[i] < Q_COAST)
+            p.coast = 0;
+        if (chapters[i] < Q_DEEP)
+            p.deep = 0;
+        if (chapters[i] < Q_EMBER)
+            p.ember = 0;
+        resume(&g, p);
+        assert(valid(&g.p) && completed(&g.p, chapters[i]));
+        openBoard();
+        g.index.cursor = 0;
+        if (g.index.ids[0] != chapters[i] + 1) {
+            fprintf(stderr, "After %s the board starts with %d\n", questTitle(chapters[i]), g.index.ids[0]);
+            abort();
+        }
+        press(X);
+        assert(hasLead(&g.p, chapters[i] + 1) && g.p.tracked == chapters[i] + 1 && valid(&g.p));
+    }
+    // Each side adventure goes up once its door will open, and comes down when it's done.
+    int up = 0;
+    for (int k = 0; k < SIDE_NOTICES; k++) {
+        const SideNotice *n = sideNotice(k);
+        Save p = everywhere, fresh = {.hp = 100, .z = -27, .tea = 2};
+        assert(n && strlen(n->title) <= 30 && strlen(n->paper) <= 130 && strlen(n->action) <= 58);
+        assert(!sideOpen(&fresh, k));
+        if (k == SIDE_LIGHTS) {
+            p.again = SECOND_DAWN | LAST_SHARED | 1 << JOURNEY_SHIFT;
+        } else {
+            assert(sideDone(&p, k) && !sideOpen(&p, k));
+            switch (k) {
+            case SIDE_INN:
+                p.inn = READ_SALE | MET_HETTIE;
+                break;
+            case SIDE_CELLAR:
+                p.inn &= ~(BEAT_COPPER | CELLAR_HOARD);
+                break;
+            case SIDE_BRIAR:
+                p.court = p.wild = p.briar = 0;
+                break;
+            case SIDE_HUNTS:
+                p.court = p.wild = 0;
+                break;
+            case SIDE_KING:
+                p.court = 0;
+                break;
+            case SIDE_CRYPT:
+                p.crypt = 0;
+                break;
+            case SIDE_WORKINGS:
+                p.ember &= ~(BEAT_COLOSSUS | WARM_STONE);
+                break;
+            case SIDE_UNLIT:
+                p.deep &= ~(BEAT_BIG_DIM | SPARE_LIGHT);
+                break;
+            case SIDE_LOOKING:
+                p.coast &= ~(BEAT_LOOKING | HAND_MIRROR);
+                break;
+            case SIDE_ARMORY:
+                p.city &= ~(BEAT_ARMOR | SPARE_STRAP);
+                break;
+            case SIDE_WINTER:
+                p.table &= ~(BEAT_WINTER | LAST_ICICLE);
+                break;
+            }
+        }
+        if (!valid(&p)) {
+            fprintf(stderr, "Nobody could be like that: %s\n", n->title);
+            abort();
+        }
+        assert(sideOpen(&p, k) && !sideDone(&p, k));
+        resume(&g, p);
+        openBoard();
+        int at = 0;
+        while (at < g.index.count && g.index.ids[at] != QUEST_COUNT + k)
+            at++;
+        assert(at < g.index.count);
+        g.index.cursor = at;
+        // A shows the place on the world map. The needle's already set.
+        press(A);
+        int area = sideArea(&g.p, k);
+        assert(g.page == FAR_MAP && (areaPin(&g) == area || area == g.p.area) && g.far.at == farStopOf(area) && farState(&g.p, g.far.at) != PLACE_HIDDEN);
+        press(B);
+        assert(g.page == PLAY && valid(&g.p));
+        up++;
+    }
+    // Finishing something puts up something new, and says so once.
+    Save p = everywhere;
+    p.court = p.wild = 0;
+    p.briar = READ_RED_SIGN | ENTERED_BRIAR;
+    resume(&g, p);
+    g.p.briar = BRIAR_BITS;
+    g.save = 1;
+    for (int i = 0; i < 400 && !strstr(g.msg, "notice board"); i++)
+        cmd((Cmd){0});
+    assert(strstr(g.msg, "something new on the notice board") && !g.freshNotice);
+    printf("PASS next chapter first after %d chapters, %d side notices up and down, and one word about it\n", COUNT(chapters), up);
+}
+void lateWorkChecks(void) {
+    static const int sets[] = {PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};
+    Save p = everywhere;
+    bool seen[JOB_END] = {0};
+    int late = 0, newest = 0, village = 0;
+    for (int day = 0; day < 60; day++) {
+        p.sunrises = day;
+        for (int slot = 0; slot < ESCORT; slot++) {
+            int id = offeredJob(&p, slot);
+            assert(id && jobOpen(&p, id));
+            seen[id] = true;
+            late += id >= PIES_TONIGHT;
+            newest += id >= TABLE_FLOWERS;
+            village += id < PIES_TONIGHT;
+        }
+    }
+    // Two slips in three are from the new places, and everybody's turn comes.
+    assert(late == 120 && village == 60 && newest >= 60);
+    for (int i = 0; i < COUNT(sets); i++)
+        for (int slot = 0; slot < ESCORT; slot++)
+            assert(seen[sets[i] + slot]);
+    for (int id = 1; id <= ESCORT * JOB_POOL; id++)
+        assert(seen[id]);
+    printf("PASS late work, %d slips from new places and %d from the village in 60 days\n", late, village);
+}
+
+void fineryChecks(void) {
+    Save p = {.hp = 100, .z = -27, .gold = 2000};
+    int cost = 0;
+    for (int i = 0; i < FINERY_COUNT; i++) {
+        const Finery *f = finery + i;
+        assert(f->price > 0 && (unsigned)f->place < FINERY_PLACES && strlen(f->name) <= 20 && strlen(f->words) <= 80);
+        cost += f->price;
+        // Rowan and the pets have to be friends first. That costs nothing.
+        if (f->place != HAT_PLACE) {
+            Save before = p;
+            assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p));
+        }
+    }
+    assert(cost == 1125);
+    p = everywhere;
+    p.sunhart |= MET_AMA | FED_ROWAN | COURIER;
+    p.apples = 7;
+    p.flags |= REED | HATCH;
+    p.gold = 19;
+    Save before = p;
+    assert(buyFinery(&p, RED_BOW) && !memcmp(&p, &before, sizeof p)); // A coin short
+    p.gold = 1125;
+    for (int i = 0; i < FINERY_COUNT; i++) {
+        int purse = p.gold;
+        assert(!buyFinery(&p, i) && ownsFinery(&p, i) && finerOn(&p, finery[i].place) == i && validFinery(&p) && p.gold == purse - finery[i].price);
+        before = p;
+        assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p)); // Never twice
+    }
+    assert(!p.gold && fineryOwned(&p) == FINERY_COUNT && p.finery == FINERY_BITS);
+    // It all comes back from the card, and bad records don't get in.
+    resume(&g, p);
+    assert(valid(&g.p) && writeSave(g.slot, &g.p) && load(g.slot, &before) == SLOT_READY);
+    assert(before.finery == g.p.finery && before.dressed == g.p.dressed);
+    Save bad = g.p;
+    bad.finery &= ~(1u << finerOn(&bad, HAT_PLACE));
+    assert(!valid(&bad)); // On, but never bought
+    bad = g.p;
+    bad.dressed = CLOUD_BLANKET + 1;
+    assert(!valid(&bad)); // A blanket on your head
+    bad = g.p;
+    bad.finery |= 1u << FINERY_COUNT;
+    assert(!valid(&bad));
+
+    // At the stall: the first A asks, the second one pays, B changes your mind.
+    p = everywhere;
+    p.gold = 100;
+    resume(&g, p);
+    openFinery(&g, true);
+    assert(g.row == RED_BOW);
+    press(A);
+    assert(g.box.sure && g.p.gold == 100 && !g.p.finery);
+    press(B);
+    assert(g.page == FINERY_BOX && !g.box.sure && g.p.gold == 100);
+    press(A);
+    press(A);
+    assert(g.p.gold == 80 && ownsFinery(&g.p, RED_BOW) && finerOn(&g.p, HAT_PLACE) == RED_BOW);
+    press(A);
+    assert(finerOn(&g.p, HAT_PLACE) < 0 && ownsFinery(&g.p, RED_BOW) && g.p.gold == 80); // Off
+    press(A);
+    assert(finerOn(&g.p, HAT_PLACE) == RED_BOW);
+    press(DOWN);
+    press(B);
+    assert(g.page == SHOP && g.shop == BUY);
+    // Away from the stall the box only dresses people.
+    openFinery(&g, false);
+    g.row = DAISY_CROWN;
+    press(A);
+    assert(g.p.gold == 80 && !ownsFinery(&g.p, DAISY_CROWN) && g.notice);
+    press(B);
+    assert(g.page == BOOK && g.bookTab == OUTFITS && valid(&g.p));
+    printf("PASS %d pretty things for %d coins, one asking, no paying twice and nothing on that isn't owned\n", FINERY_COUNT, cost);
+}

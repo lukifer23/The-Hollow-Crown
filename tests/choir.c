@@ -505,7 +505,7 @@ void choirOpens(void) {
     if (g.page != BOOK)
         press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 1 && g.index.ids[0] == Q_KEEPER);
+    assert(g.index.leads && g.index.count == 1 + sidesOpen(&g.p) && g.index.ids[0] == Q_KEEPER);
     press(X);
     if (g.page == BOOK)
         press(B);

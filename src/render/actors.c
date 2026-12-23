@@ -95,7 +95,7 @@ static void cradle(const Game *g) {
             sparkle((V){0, 1.53f, 10.451f}, t, .614f, 0xffdf86);
         }
         drake((V){0, y, 11}, angle, t, .632f + .257f * lift, 1,
-              birth ? .7f + .3f * sinf(t * 6) : .12f + .854f * voice);
+              birth ? .7f + .3f * sinf(t * 6) : .12f + .854f * voice, -1);
         stats.actors++;
         if (birth && g->hatching > 24)
             sparkle((V){0, 1.22f, 11}, t, 1.25f, PEARL);
@@ -234,6 +234,10 @@ void scene(Game *g) {
     }
     if (g->page == MOVES) {
         demonstration(g);
+        return;
+    }
+    if (g->page == FINERY_BOX) {
+        fittingScene(g);
         return;
     }
     if (fittingRoom(g)) {
@@ -438,7 +442,7 @@ void scene(Game *g) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
             Joint saddle =
                 sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1,
-                        p.fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, 0,
+                        rowansPost(&p, finerOn(&p, BLANKET_PLACE), finerOn(&p, ANTLER_PLACE)), 0,
                         footing(a, p.x, p.z, facing, 1), hartSpring(g));
             postRider(g, &saddle);
             for (int i = 0; i < 4; i++)
@@ -541,7 +545,7 @@ void scene(Game *g) {
             if (!mounted && dist(x - eye.x, z - eye.z) > 1.6f) {
                 contact(a, x, z, .83f, .87f, 165);
                 sunhart((V){x, y, z}, 1.982f, t, 0, 0, 1,
-                        p.fold & WOOL_GIFT ? HILL_BLANKET : LETTER_POST, .81f * fmaxf(0, sinf(t * 1.23f)),
+                        rowansPost(&p, finerOn(&p, BLANKET_PLACE), finerOn(&p, ANTLER_PLACE)), .81f * fmaxf(0, sinf(t * 1.23f)),
                         footing(a, x, z, 1.982f, 1), (HartSpring){0});
                 stats.actors++;
                 if (g->opt.guide && goal(g)->site == ROWAN)
@@ -611,7 +615,7 @@ void scene(Game *g) {
                 sparkle((V){x, y + 1.5, z}, t, .6, 0xffea7e);
         } else if (i == BURROW) {
             if (!(p.flags & REED))
-                hare((V){x, y + .025f, z}, PI, t, 1, 0, 0);
+                hare((V){x, y + .025f, z}, PI, t, 1, 0, 0, -1);
         } else if (i == GARDEN) {
             box3(x, y, z, 1, .13, 1, 0x774439);
             if (p.crop)

@@ -179,7 +179,7 @@ void referralChecks(void) {
     bad.leads = onePage(Q_WATERBELL);
     assert(!valid(&bad) && leadFirst(&start, Q_WATERBELL) == Q_KNOCK);
     bad.leads = availableLeads(&bad);
-    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 10);
+    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 15);
     puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
          "boundaries");
 }

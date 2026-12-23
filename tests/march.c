@@ -316,7 +316,7 @@ void marchOpens(void) {
     if (g.page != BOOK)
         press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 2 && g.index.ids[0] == Q_WATERBELL);
+    assert(g.index.leads && g.index.count == 2 + sidesOpen(&g.p) && g.index.ids[0] == Q_WATERBELL);
     press(X);
     if (g.page == BOOK)
         press(B);

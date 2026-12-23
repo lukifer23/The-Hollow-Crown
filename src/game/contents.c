@@ -19,9 +19,9 @@ const char *mapGoal(const Game *g) {
 
 const char *mapAction(const Game *g) {
     if (g->pin)
-        return "A   Clear pin         B   Journal";
-    return completed(&g->p, g->p.tracked) ? "A   Explore        B   Journal"
-                                          : "A   Follow quest        B   Journal";
+        return "A   Clear pin       B   Journal       START   World";
+    return completed(&g->p, g->p.tracked) ? "A   Explore       B   Journal       START   World"
+                                          : "A   Follow quest       B   Journal       START   World";
 }
 
 static bool matches(const QuestList *list, int filter, int id) {
@@ -81,9 +81,22 @@ void showLeads(Game *g) {
     list->prior = list->count ? list->ids[list->cursor] : g->p.tracked;
     list->leads = true;
     list->count = list->cursor = 0;
-    for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
-        if (!hasPage(list->missing, id))
-            continue;
+    // The next chapter goes at the top, where nobody can miss it. Then the
+    // side adventures, and then everything that has been up since the start.
+    int order[QUEST_COUNT + SIDE_NOTICES], n = 0;
+    for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
+        if (id != Q_TRACKS && hasPage(list->missing, id))
+            order[n++] = id;
+    if (hasPage(list->missing, Q_TRACKS)) // Dot's lamps can wait for the long story
+        order[n++] = Q_TRACKS;
+    for (int k = 0; k < SIDE_NOTICES; ++k)
+        if (sideOpen(&g->p, k))
+            order[n++] = QUEST_COUNT + k;
+    for (int id = Q_VANISHED; id < Q_LIGHT; ++id)
+        if (hasPage(list->missing, id))
+            order[n++] = id;
+    for (int i = 0; i < n; ++i) {
+        int id = order[i];
         if (id == list->prior)
             list->cursor = list->count;
         list->ids[list->count++] = id;
@@ -117,6 +130,13 @@ static void turnNotices(Game *g, unsigned h) {
         if (n <= 4 && (delta == 4 || delta == -4))
             delta /= 4;
         list->cursor = (list->cursor + n + delta) % n;
+        g->sound = RUSTLE;
+    } else if (list->count && (h & (A | X)) && list->ids[list->cursor] >= QUEST_COUNT) {
+        followArea(g, sideArea(&g->p, list->ids[list->cursor] - QUEST_COUNT));
+        g->page = PLAY;
+        note(g, "The needle knows the way");
+        if (h & A)
+            openFarMap(g);
         g->sound = RUSTLE;
     } else if (list->count && (h & (A | X))) {
         int id = copyLead(g, list->ids[list->cursor]);

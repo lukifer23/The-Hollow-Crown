@@ -2907,3 +2907,51 @@ Original GA36-MB A23, 480×360 world, 640×480 output and ALSA, 23 December 2026
 | Briar route, five areas | 2,566 | 18.14 | 36.29 | 36.38 | 37.31 | 49.85 |
 
 The new leaves and houses cost under half a frame a second. No play frame reached 50 ms. The longest save was 1.21 ms and peak RSS 48,960 KiB. The display check passed for 71 plates, 53 prints and four lamps. All six original profile files matched the private backup before and after installation. The 0.92 game and a verified snapshot are kept under `.pre-093`, and all 50 earlier recovery pairs were left alone. The eight redrawn creatures were not timed in a fight on the console.
+
+## 0.94 · A Proper Map
+
+The owner noticed that the later quests and places were hard to find. Nothing was locked, and every chapter could be finished, but the game didn't mention a lot of it. This release fixes that and adds something to spend coins on. Nothing was removed.
+
+![The whole world on one map, with roads, badges and a small red flag](shots/map/world.png)
+![The bell board with the next chapter first and side adventures below it](shots/map/board.png)
+![A toadstool hat, cat ears and a moon crown on the traveler, and roses, a star blanket and a blue bow on the animals](shots/map/prettyThings.jpg)
+
+* **A map of the whole world**, with 27 places. Pick one and the needle leads there, door by door, across every region. It is saved with the game.
+* **The notice board** starts with the next chapter. Below it are twelve side adventures that never had a notice before. When something new goes up, a line on the screen says so.
+* **The board no longer says "All stories found"** while more chapters are still to come.
+* **Work from the later places** is two slips in three at Brindlewick once those places are open. Some of it used to come up one day in 16.
+* **Sixteen pretty things** at Vico's stall, 1,125 coins in all, for the traveler, Rowan, a rabbit and a bellwing. None of them makes anybody stronger.
+
+### Checks that had been left out
+
+From 0.80 to 0.93 the release scripts kept their own list of check groups, and 23 groups were never on it. They cover wind, the post, terns, pottery, hedges, rooms, pastures, broken saves and more. The notes for those releases said all groups had passed. That was true of the listed ones only.
+
+All 23 have now been run on the released 0.93 game. They pass. One of them first stopped at a number in the test that should have been raised as chapters were added. No fault was found in the game. The groups are in one table now, and the scripts ask the program how many there are.
+
+### Checks
+
+* All 161 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU. Migration, sound, assets, conversations, poses and storage failures passed too, along with all 87 packaged replays.
+* **Every place leads to every other.** All 702 trips on the map arrive by following the needle through real doors, 17 at most. One walk from Brindlewick to King's Rest was played through each door, with the tide turned on the way.
+* **Every notice** goes up when its door opens and comes down when it's done. The next chapter came first after each of the five chapters checked.
+* Of the 87 recorded routes, 71 are byte-identical with 0.93. Fifteen take a few presses more or fewer at the board and end with the same story, coins and experience. The last needs a save from another route and is checked together with it.
+* All 96 picture checks passed and all 36 routes matched full geometry. The text on every map entry, side notice and price label is measured against its space.
+* **Records.** `0x200003`, `0x210001` and `0x210002` are new. Older saves from 0.66 to 0.86 open as before. Never launch 0.93 against a profile with pretty things or a place followed on the map. It will protect the bank.
+
+No child has tried the map or the new board yet.
+
+The package is 27,653,839 bytes, SHA-256 `d4566d47ac19341478a3fc022cb502caa1e3df08f13fb10491d6a1f7073068e2`, with 91 manifest entries. The ARM executable is `cb2505ca38afb1b3582bd04e8c8d9aab50ed63d9e735fa381e161d8ed181a57e`.
+
+### Physical 0.94
+
+Third GA36-MB, 480×360 world, 640×480 output and ALSA, 23 December 2026. Idle launcher. The runs used the verified package in its staging folder and disposable profiles. The same files were then moved into place and their checksums verified. The recordings were not repeated after installation. This handheld went from 0.76 to 0.93 earlier the same day.
+
+| Recording and place | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Long Road, 0.93 | 2,266 | 18.14 | 19.09 | 36.32 | 37.24 | 52.99 |
+| Long Road, 0.94 | 2,266 | 18.14 | 19.09 | 36.32 | 37.30 | 53.01 |
+| Brindlewick in the rain, with a rabbit | 507 | 18.15 | 36.31 | 37.12 | 37.25 | 47.07 |
+| The world map, the board and pretty things | 1,327 | 18.15 | 36.23 | 36.36 | 37.12 | 48.45 |
+| Whole Long Road, 0.93 | 8,628 | 18.14 | 19.01 | 36.29 | 37.38 | 53.79 |
+| Whole Saltwake route, 0.93 | 8,698 | 18.14 | 18.98 | 22.44 | 37.16 | 54.83 |
+
+No frame in play or on the new pages reached 50 ms. The longest save was 1.17 ms and peak RSS 47,976 KiB. The display check passed for 54 work slips, 27 places, 12 side notices, 16 pretty things, 71 plates, 53 prints and four lamps. All seven original profile files matched the private backup before and after both installations, and 0.93 opened copies of all three travelers. The 0.76 game and saves are kept under `.pre-093` and the 0.93 ones under `.pre-094`. The older `.pre-073` and `.pre-076` pairs were left alone.

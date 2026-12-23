@@ -70,7 +70,7 @@ static void quests(Game *g) {
     } else
         label(53, 193, 0, TEAL, "%s", questStep(g, g->row)->goal);
     if (anyPages(pendingStories(p)))
-        label(401, 193, 0, GOLD, "L2  Leads");
+        label(367, 193, 0, GOLD, "L2  Notices");
     label(506, 193, 0, MUTED, "R2  List");
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
     const char *rumor=done && nextQuest(p,g->row)<0 ? loosePage(p) : NULL;
@@ -405,7 +405,7 @@ static void quests(Game *g) {
                                    : rumor ? (g->hint==2 ? "A   Map        X   Put away        B   Close"
                                                         : "A   Map        X   Loose page        B   Close")
                                    : nextQuest(p, g->row) >= 0
-                                       ? "A   Map        X   Next open quest        B   Close"
+                                       ? "A  Map    X  Next open quest    START  World    B  Close"
                                        : "A   Map        X   Explore        B   Close");
 }
 
@@ -829,7 +829,7 @@ static void valleyMap(Game *g) {
     if (p->area == FIELD)
         label(383, 370, 0, GOLD, "Left / Right   Places");
     label(-320, 420, 0, CREAM, "%s",
-          selected >= 0 ? "A   Mark this place        B   Journal"
+          selected >= 0 ? "A  Mark this place      B  Journal      START  World"
                         : mapAction(g));
 }
 

@@ -1,0 +1,25 @@
+#pragma once
+// The whole world on one sheet, and the notices that aren't chapters of the
+// long story. Both are worked out from what's already saved.
+enum {
+    MAP_VALE, MAP_WINDMERE, MAP_BELLWATER, MAP_SPINE, MAP_BLACKROOT, MAP_BELLBOUGH, MAP_OWLHOLD, MAP_MARCH, MAP_CHOIR,
+    MAP_CRYPT, MAP_BRIAR, MAP_WILD, MAP_COURT, MAP_INN, MAP_CELLAR, MAP_EMBER, MAP_MINE, MAP_WORKINGS, MAP_HUSHWATER,
+    MAP_PILLOW, MAP_UNLIT, MAP_COAST, MAP_LOOKING, MAP_CITY, MAP_PALACE, MAP_ARMORY, MAP_WINTER,
+    FAR_STOPS
+};
+enum { PLACE_HIDDEN, PLACE_NEW, PLACE_BEEN };
+typedef struct {
+    int area, x, y, from; // Where it's drawn, and which place its road comes from
+    bool danger;
+    const char *words, *news; // Once you've been, and before
+} FarStop;
+extern const FarStop farStops[FAR_STOPS];
+enum { AREA_PIN = -8192 }; // One needle for each area, below the work slips
+typedef struct {
+    const char *title, *paper, *action;
+} SideNotice;
+enum {
+    SIDE_INN, SIDE_CELLAR, SIDE_BRIAR, SIDE_HUNTS, SIDE_KING, SIDE_CRYPT, SIDE_WORKINGS, SIDE_UNLIT, SIDE_LOOKING,
+    SIDE_ARMORY, SIDE_WINTER, SIDE_LIGHTS,
+    SIDE_NOTICES
+};

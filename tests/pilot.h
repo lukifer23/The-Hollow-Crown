@@ -71,6 +71,10 @@ void tableChecks(void);
 void dawnWalk(void);
 void dawnOpens(void);
 void dawnChecks(void);
+void worldMapChecks(void);
+void boardChecks(void);
+void lateWorkChecks(void);
+void fineryChecks(void);
 void bothJourneys(bool share);
 void beginJourney(void); // From the title page to the first morning
 bool secondJourney(void);

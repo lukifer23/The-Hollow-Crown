@@ -823,10 +823,10 @@ int main(void) {
     for (int i = 0; i < 120; i++) {
         float t = i * .1123f;
         nv = printCount = 0;
-        drake((V){0}, t, t, 1, i % 2, (i % 3) / 2.f);
+        drake((V){0}, t, t, 1, i % 2, (i % 3) / 2.f, i % 3 ? BELLWING_BOW + i % 2 : -1);
         creatureBounds();
         nv = printCount = 0;
-        hare((V){0}, t, t, 1, t, (i % 5) / 4.f);
+        hare((V){0}, t, t, 1, t, (i % 5) / 4.f, i % 3 ? RABBIT_SCARF + i % 2 : -1);
         creatureBounds();
     }
     puts("PASS 240 companion poses");
@@ -837,7 +837,7 @@ int main(void) {
             float level = i < 220 ? clamp(i / 43.f, 0, 1) : clamp(1 - (i - 220) / 15.f, 0, 1);
             Buddy b = {.yaw = facing * PI / 4, .settled = level, .bank = .51f * (1 - level)};
             nv = printCount = 0;
-            trailDrake(&b, HOME, 0, (244 * facing + i) * DT, .649f, false);
+            trailDrake(&b, HOME, 0, (244 * facing + i) * DT, .649f, false, -1);
             creatureBounds();
             float y = 5;
             for (int n = 0; n < nv; n++)
@@ -874,7 +874,7 @@ int main(void) {
         float low = 1, high = -1, side = 0, fore = 0, aft = 0;
         for (int i = 0; i < 540; i++) {
             nv = printCount = 0;
-            restingFriend((V){0}, PI, i * .0333f, k == HARE ? .864f : .627f, k);
+            restingFriend((V){0}, PI, i * .0333f, k == HARE ? .864f : .627f, k, -1);
             creatureBounds();
             float pad = 3;
             for (int n = 0; n < nv; n++) {

@@ -495,19 +495,29 @@ bool eastward(const Save *p) {
 int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
 }
+// The newest places send their work first. One slip in three comes from the
+// latest chapter, one from the chapters before it and one from the village.
+static int laterOffer(const Save *p, int slot, int turns) {
+    static const int sets[] = {PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};
+    int open[COUNT(sets)], n = 0, day = p->sunrises + turns, round = day / 3;
+    for (int i = 0; i < COUNT(sets); i++)
+        if (jobOpen(p, sets[i] + slot))
+            open[n++] = sets[i] + slot;
+    if (!n)
+        return NO_JOB;
+    switch ((day + slot) % 3) {
+    case 0:
+        return open[n - 1];
+    case 1:
+        return open[(round + slot) % n];
+    default:
+        return 1 + slot * JOB_POOL + round % JOB_POOL;
+    }
+}
 static int offerAfter(const Save *p, int slot, int turns) {
-    if (!eastward(p) && slot < ESCORT && jobOpen(p, TABLE_FLOWERS + slot) && (p->sunrises + turns) % 16 == 8)
-        return TABLE_FLOWERS + slot;
-    if (!eastward(p) && slot < ESCORT && jobOpen(p, CORNER_BUNS + slot) && (p->sunrises + turns) % 8 == 0)
-        return CORNER_BUNS + slot;
-    if (!eastward(p) && slot < ESCORT && jobOpen(p, FLASK_SOUP + slot) && (p->sunrises + turns) % 8 == 6)
-        return FLASK_SOUP + slot;
-    if (!eastward(p) && slot < ESCORT && jobOpen(p, PIES_TONIGHT + slot) && (p->sunrises + turns) % 4 == 2)
-        return PIES_TONIGHT + slot;
-    if (!eastward(p) && slot < ESCORT && jobOpen(p, SOFT_FEET + slot) && (p->sunrises + turns) % 8 == 4)
-        return SOFT_FEET + slot;
-    if (!eastward(p) && slot < ESCORT && jobOpen(p, TWO_LENSES + slot) && (p->sunrises + turns) % 4 == 0)
-        return TWO_LENSES + slot;
+    int later = !eastward(p) && slot < ESCORT ? laterOffer(p, slot, turns) : NO_JOB;
+    if (later)
+        return later;
     if (!eastward(p))
         return villageOffer(p, slot, turns);
     // One more for anyone who has already been to the lamp post on their own.

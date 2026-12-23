@@ -354,6 +354,14 @@ void outlying4(void);
 void outlying5(void);
 void outlying6(void);
 void outlying7(void);
+static void letterChecks(void) {
+    postChecks(false);
+}
+static void surveyChecks(void) {
+    mapSurvey(false);
+}
+static void basicsChecks(void);
+// Every check goes in here, so nothing can be left out of a release run again.
 // Each one starts from its own save, so they can also run side by side.
 static void (*const checks[])(void) = {
     journalChecks,
@@ -403,6 +411,33 @@ static void (*const checks[])(void) = {
     cityChecks,
     tableChecks,
     dawnChecks,
+    windChecks,
+    referralChecks,
+    letterChecks,
+    refusalChecks,
+    barleyChecks,
+    walkingChecks,
+    surveyChecks,
+    regionalChecks,
+    millChecks,
+    fleetChecks,
+    itineraryChecks,
+    visitorChecks,
+    larkChecks,
+    processionChecks,
+    pastureChecks,
+    socialChecks,
+    cableChecks,
+    ternChecks,
+    roomChecks,
+    potteryChecks,
+    hedgeChecks,
+    keepsakeChecks,
+    basicsChecks,
+    worldMapChecks,
+    boardChecks,
+    lateWorkChecks,
+    fineryChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -415,29 +450,8 @@ static void runPart(int part) {
         checks[i]();
     printf("PASS part %d of %d\n", part + 1, PARTS);
 }
-static void unit(void) {
-    windChecks();
-    referralChecks();
-    postChecks(false);
-    refusalChecks();
-    barleyChecks();
-    walkingChecks();
-    mapSurvey(false);
-    regionalChecks();
-    millChecks();
-    fleetChecks();
-    itineraryChecks();
-    visitorChecks();
-    larkChecks();
-    processionChecks();
-    pastureChecks();
-    socialChecks();
-    cableChecks();
-    ternChecks();
-    roomChecks();
-    potteryChecks();
-    hedgeChecks();
-    keepsakeChecks();
+// Fists, fishing, broken saves and a long wander: everything without a file of its own.
+static void basicsChecks(void) {
     double acc = 0;
     assert(ticks(&acc, 1) == 6);
     acc = 0;
@@ -519,8 +533,6 @@ static void unit(void) {
     assert(g.p.flags & FOUND && nearest(&g) != CHEST);
     more();
     movementChecks(); // Uses the saves made just above.
-    for (int i = 0; i < COUNT(checks); i++)
-        checks[i]();
     resume(&g, (Save){.hp = 100, .x = -12, .z = .5, .herbs = 2});
     use(DOOR);
     go(0, 1.7);
@@ -533,6 +545,10 @@ static void unit(void) {
         cmd((Cmd){.turn = .7, .z = .9, .hit = j % 254 ? 0 : Y});
         assert(valid(&g.p));
     }
+}
+static void unit(void) {
+    for (int i = 0; i < COUNT(checks); i++)
+        checks[i]();
 }
 static void migrate(void) {
     Save old, updated;
@@ -562,6 +578,8 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strncmp(argv[2], "part", 4) && argv[2][4] >= '0' && argv[2][4] < '0' + PARTS)
         runPart(argv[2][4] - '0');
+    else if (!strcmp(argv[2], "groups")) // How many there are, for the scripts
+        printf("%d\n", (int)COUNT(checks));
     else if (!strncmp(argv[2], "check", 5))
         runCheck(atoi(argv[2] + 5));
     else if (!strcmp(argv[2], "bounties"))

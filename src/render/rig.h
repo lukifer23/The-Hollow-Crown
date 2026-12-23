@@ -65,7 +65,13 @@ typedef struct {
     const TineRest *rest;
 } HartSpring;
 HartSpring hartSpring(const Game *g);
-enum { WILD_HART, LETTER_POST, WEDDING_POST, HILL_BLANKET, LISTENING_STAG };
+enum { WILD_HART, LETTER_POST, WEDDING_POST, HILL_BLANKET, LISTENING_STAG, CLOUD_POST, STAR_POST };
+enum { POST_FINERY = 8 }; // What's on the antlers goes above the post, counted from one
+void drawHat(const Joint *neck, int id, int style, float t);
+void drawAntlers(const Joint *skull, int id, float t, float speed);
+void drawBlanket(const Joint *body, int id, float t);
+void drawRabbit(const Joint *pose, int id, float t);
+void drawBellwing(const Joint *pose, int id, float t);
 void hillSheep(V at, float angle, float t, float phase, float pace, float size, Point grade, int id,
                float pink, float forage);
 Joint sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
@@ -75,10 +81,10 @@ void wildModel(int kind, V origin, float yaw, float time, float phase, float pac
 void roostOnTines(const Joint *head, float t, float speed);
 void fireTern(V foot, const FlightPath *f, float t);
 Joint sailback(SkyPose p, float t, bool far);
-void drake(V origin, float angle, float time, float size, float flight, float call);
-void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell);
-void hare(V origin, float angle, float time, float size, float phase, float hop);
-void restingFriend(V cushion, float angle, float t, float size, int kind);
+void drake(V origin, float angle, float time, float size, float flight, float call, int worn);
+void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell, int worn);
+void hare(V origin, float angle, float time, float size, float phase, float hop, int worn);
+void restingFriend(V cushion, float angle, float t, float size, int kind, int worn);
 void rook(const Enemy *e, V pos, float time);
 void coach(const Enemy *e, V pos, float time);
 typedef struct {

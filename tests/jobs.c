@@ -719,7 +719,7 @@ void boardOpens(void) {
         press(SELECT);
     press(SPRINT);
     // The call from the March has put one new notice up.
-    assert(g.index.leads && g.index.count == 1 && g.index.ids[0] == Q_LIGHT);
+    assert(g.index.leads && g.index.count == 1 + sidesOpen(&g.p) && g.index.ids[0] == Q_LIGHT);
     press(Y);
     for (int s = 0; s < JOB_SLOTS; s++) {
         slip(s);
@@ -786,7 +786,7 @@ void holdOpens(void) {
     if (g.page != BOOK)
         press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 1 && g.index.ids[0] == Q_LIGHT);
+    assert(g.index.leads && g.index.count == 1 + sidesOpen(&g.p) && g.index.ids[0] == Q_LIGHT);
     press(X);
     if (g.page == BOOK)
         press(B);

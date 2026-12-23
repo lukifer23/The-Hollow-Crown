@@ -48,7 +48,7 @@ typedef struct {
     bool nest;
 } HareMotion;
 void harePose(Joint *p, V at, float angle, float size, float t, float phase, HareMotion motion);
-void trailHare(const Buddy *b, int area, float height, float t);
+void trailHare(const Buddy *b, int area, float height, float t, int worn);
 void bellwingFold(Joint *tip,const Joint *arm,int side,float angle);
 void suppingCrab(V at, float size, float angle, float t, Color shell, float fit, V leap, float call,
                  float tuck);

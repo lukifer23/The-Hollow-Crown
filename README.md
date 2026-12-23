@@ -19,12 +19,17 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 | Version | What changed |
 |---|---|
+| **0.94 · A Proper Map** | One map of the whole world, and a needle that takes you anywhere on it. The notice board shows the next chapter first and twelve side adventures it never mentioned before. Vico sells sixteen pretty things for you, Rowan and your pets. [What was fixed](docs/VALIDATION.md#094--a-proper-map) |
 | **0.93 · Leaves and Little Things** | Every leafy tree in the valley has a new crown. Saltwake has shutters, nets and supper drying on a line. Eight small creatures have been dressed. One has a fried egg on its back. [Pictures and checks](docs/VALIDATION.md#093--leaves-and-little-things) |
 | **0.92 · Somebody Lives Here** | Homes on ledges in Emberfall and Hushwater, a real chalk cliff on the Glass Coast, dressed stone in the choir and crypt, leafier woods and a furnished inn. [Pictures and checks](docs/VALIDATION.md#092--somebody-lives-here) |
 | **0.91 · Best Clothes** | King's Rest and its palace built again, and ten bosses redrawn. [Pictures and checks](docs/VALIDATION.md#091--best-clothes) |
 | **0.90 · A Proper Fight** | Big opponents last long enough to be seen, and the Briar King has a shape of his own. Story difficulty is as gentle as before. [How it works](docs/VALIDATION.md#090--a-proper-fight) |
 | **0.89 · Honest Work** | Every work slip can be finished, the inn earns by itself and old friends have heard how the story ended. [What was fixed](docs/VALIDATION.md#089--honest-work) |
 | **0.88 · The Clear Road** | Smoother walking and riding across the whole outdoor game. [Measurements](docs/VALIDATION.md#088--the-clear-road) |
+
+![The whole world on one map, with roads, badges and a small red flag](docs/shots/map/world.png)
+
+![Hats for the traveler, roses and a star blanket for Rowan and a blue bow for a bellwing](docs/shots/map/prettyThings.jpg)
 
 ![The same road through the valley before and after the new trees](docs/shots/bones/treesBeforeAfter.jpg)
 
@@ -36,7 +41,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.93, 0.76 and 0.76)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-093) · [Second and third units](docs/VALIDATION.md#076-on-the-second-and-third-units)
+**On the three configured Tekkos (0.93, 0.76 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-093) · [Second](docs/VALIDATION.md#076-on-the-second-and-third-units) · [Third](docs/VALIDATION.md#physical-094)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
@@ -79,7 +84,7 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.93 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). Preview 0.94 writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## Your first morning
 

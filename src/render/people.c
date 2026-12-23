@@ -439,7 +439,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     Tailoring t = g->p.stitching;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
                              complexions[g->p.skin], threads[t.trim]};
-    const Pattern *outfit = design(outfitView(g) ? outfits[g->row].id : g->p.outfit);
+    const Pattern *outfit = design(outfitView(g) && g->row < noutfits ? outfits[g->row].id : g->p.outfit);
     if (g->trims && lookRow(g, g->row) == CLOAK_SIGN)
         outfit = NULL; // Embroidery belongs to the travel cloak.
     dyes(&r, &playerLook, coats[g->p.coat], outfit);
@@ -676,6 +676,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
     drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
+    if (!g->trims)
+        drawHat(r.pose + NECK, showing(g, HAT_PLACE), g->p.style, p.elapsed);
     if (p.leading)
         beetleLamp(grip(&r, 1));
     if (p.laden) {

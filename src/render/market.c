@@ -162,6 +162,10 @@ static void station(const Game *g) {
         if (issue)
             label(56, 374, 0, RUST, "%s", issue);
     }
+    if (merchant) {
+        label(-320, 418, 0, CREAM, "A   %s one        Y   Pretty things        B   Leave", s->verb);
+        return;
+    }
     label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   %s",
           sel->make ? "Make" : s->verb, g->campKitchen ? "Supplies" : "Leave");
 }

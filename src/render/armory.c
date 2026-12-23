@@ -212,13 +212,15 @@ void armory(Game *g) {
 
 void fittingPanel(const Game *g) {
     const Save *p = &g->p;
-    const Outfit *current = outfits + g->row;
+    bool lid = g->row == noutfits; // The last row opens the box of pretty things
+    const Outfit *current = outfits + (lid ? 0 : g->row);
     bool earned = canWear(p, current->id);
+    int rows = noutfits + 1;
     panel(265, 21, 354, 63);
     label(-411, 33, 1, GOLD, "<     Outfits     >");
     panel(265, 94, 354, 323);
-    int first = (int)clamp(g->row - 4, 0, noutfits > 7 ? noutfits - 7 : 0);
-    if (noutfits > 7)
+    int first = (int)clamp(g->row - 4, 0, rows > 7 ? rows - 7 : 0);
+    if (noutfits > 7 && !lid)
         label(555, 42, 0, MUTED, "%d/%d", g->row + 1, noutfits);
     for (int i = first; i < noutfits && i < first + 7; i++) {
         const Outfit *o = &outfits[i];
@@ -234,7 +236,22 @@ void fittingPanel(const Game *g) {
         } else if (!owned)
             label(537, y + 5, 0, MUTED, o->quest < 0 ? "Dawn" : "Quest");
     }
+    if (first + 7 > noutfits) {
+        int y = 102 + (noutfits - first) * 27;
+        if (lid)
+            rect(277, y, 330, 27, SELECTED, 255);
+        icon(285, y + 5, 24, I_CROWN, GOLD);
+        label(319, y + 5, 0, lid ? GOLD : CREAM, "Pretty things");
+        label(541, y + 5, 0, TEAL, "%d/%d", fineryOwned(p), FINERY_COUNT);
+    }
     rect(281, 293, 320, 1, GOLD, 145);
+    if (lid) {
+        label(284, 300, 0, TEAL, "Hats, ribbons and blankets");
+        paragraph("Vico sells these at his market. Press Y while you're looking at his things. You can try them all on first.", 284, 333, 321, CREAM);
+        rect(16, 428, 608, 38, INK, 241);
+        label(-320, 435, 0, CREAM, "A  Open     X  %s     Y  Turn     B  Close", g->closeUp ? "Full view" : "Zoom");
+        return;
+    }
     label(284, 300, 0, earned ? TEAL : GOLD, "%s",
           earned && current->id != WAYFARER ? "Earned in the field" : current->source);
     paragraph(current->benefit, 284, 333, 321, CREAM);

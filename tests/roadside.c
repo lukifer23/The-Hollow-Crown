@@ -605,9 +605,11 @@ void roadOpens(void) {
     if (g.page != BOOK)
         press(SELECT);
     press(SPRINT);
-    // The river has a notice of its own by now. This one was there first.
-    assert(g.index.leads && g.index.count == 2 && g.index.ids[0] == Q_TRACKS &&
-           g.index.ids[1] == Q_KEEPER);
+    // The river has a notice of its own by now, and the newest goes on top.
+    assert(g.index.leads && g.index.count == 2 + sidesOpen(&g.p) && g.index.ids[0] == Q_KEEPER &&
+           g.index.ids[1] == Q_TRACKS);
+    while (g.index.ids[g.index.cursor] != Q_TRACKS)
+        press(DOWN);
     press(X);
     if (g.page == BOOK)
         press(B);

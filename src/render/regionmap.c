@@ -221,5 +221,5 @@ void regionMap(Game *g) {
         label(391, 363, 0, CREAM, "Up / Down    %s", readCount(p) ? "Notes" : "Visits");
     label(391, 389, 0, GOLD, "Left / Right   Places");
     label(-320, 426, 0, GOLD, "%s",
-          selected >= 0 ? "A   Guide me there           B   Journal" : mapAction(g));
+          selected >= 0 ? "A  Guide me there      B  Journal      START  World" : mapAction(g));
 }

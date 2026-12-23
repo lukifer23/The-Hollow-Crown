@@ -1,0 +1,150 @@
+#include "interface.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+// The whole world, painted on one sheet of paper. Not to scale. Fox says
+// nobody ever got lost by a map being too friendly.
+static void blob(int x, int y, int rx, int ry, Color c, int a) {
+    for (int j = -ry; j <= ry; j += 3) {
+        float u = (float)j / ry;
+        int w = rx * sqrtf(fmaxf(0, 1 - u * u)) + 5 * sinf(j * .37f + x);
+        if (w > 0)
+            rect(x - w, y + j, 2 * w, 3, c, a);
+    }
+}
+static void peak(int x, int y, int s, Color rock) {
+    inkFace((Point){x - s, y}, (Point){x, y - s * 1.4f}, (Point){x + s, y}, rock, 255);
+    inkFace((Point){x, y - s * 1.4f}, (Point){x + s, y}, (Point){x + s * .2f, y}, 0x62708f, 255);
+    inkFace((Point){x - s * .36f, y - s * .9f}, (Point){x, y - s * 1.4f}, (Point){x + s * .36f, y - s * .9f}, 0xf6fbff, 255);
+}
+static void pine(int x, int y, Color c) {
+    rect(x - 1, y - 2, 3, 6, 0x6a4a3a, 255);
+    for (int i = 0; i < 2; i++)
+        inkFace((Point){x - 8 + i * 2, y - 2 - i * 7}, (Point){x, y - 15 - i * 6}, (Point){x + 8 - i * 2, y - 2 - i * 7}, c, 255);
+}
+static void bramble(int x, int y) {
+    for (int i = 0; i < 4; i++)
+        inkFace((Point){x + i * 7, y}, (Point){x + i * 7 + 4, y - 11 + (i & 1) * 4}, (Point){x + i * 7 + 9, y}, i & 1 ? 0x5d3f63 : 0x74496d, 255);
+}
+static void wave(int x, int y) {
+    for (int i = 0; i < 3; i++)
+        rect(x + i * 6, y + (i & 1) * 2, 6, 2, 0xd9f6ff, 170);
+}
+static void trodden(const FarStop *a, const FarStop *b, bool known) {
+    int n = fmaxf(abs(a->x - b->x), abs(a->y - b->y)) / 8;
+    for (int i = 1; i < n; i++) {
+        int x = a->x + (b->x - a->x) * i / n, y = a->y + (b->y - a->y) * i / n;
+        rect(x - 2, y - 2, known ? 5 : 3, known ? 5 : 3, known ? 0x7a4a2c : 0xa58a68, known ? 255 : 170);
+    }
+}
+static const unsigned char badges[FAR_STOPS] = {
+    [MAP_VALE] = I_BELL, [MAP_WINDMERE] = I_LEAF, [MAP_BELLWATER] = I_FISH, [MAP_SPINE] = I_FAR, [MAP_BLACKROOT] = I_LAMP,
+    [MAP_BELLBOUGH] = I_BELL, [MAP_OWLHOLD] = I_SHIELD, [MAP_MARCH] = I_FISH, [MAP_CHOIR] = I_BELL, [MAP_CRYPT] = I_LOCK,
+    [MAP_BRIAR] = I_BLADE, [MAP_WILD] = I_PAW, [MAP_COURT] = I_CROWN, [MAP_INN] = I_HOME, [MAP_CELLAR] = I_STOVE,
+    [MAP_EMBER] = I_HAMMER, [MAP_MINE] = I_COMPASS, [MAP_WORKINGS] = I_HAMMER, [MAP_HUSHWATER] = I_MOON, [MAP_PILLOW] = I_HEART,
+    [MAP_UNLIT] = I_MOON, [MAP_COAST] = I_SUN, [MAP_LOOKING] = I_SPARK, [MAP_CITY] = I_CROWN, [MAP_PALACE] = I_SUN,
+    [MAP_ARMORY] = I_SHIELD, [MAP_WINTER] = I_FAR};
+
+static void paper(void) {
+    rect(22, 48, 596, 288, 0x8a5f3c, 255);
+    rect(25, 51, 590, 282, 0xf1ddb0, 255);
+    blob(180, 224, 74, 40, 0xb9cf7f, 255); // The vale and the wheat
+    blob(84, 232, 50, 34, 0xe9cc6a, 255);
+    blob(272, 218, 46, 32, 0x9fcf9a, 255);
+    blob(90, 140, 52, 34, 0xe6eef5, 255); // Snow
+    blob(396, 224, 88, 36, 0x6fa470, 255); // The big trees
+    blob(414, 298, 100, 26, 0x9c7f8c, 255); // Thorns
+    blob(566, 262, 46, 60, 0x82bccb, 255); // The March
+    blob(540, 112, 74, 58, 0x79c3dd, 255); // The sea
+    blob(262, 112, 160, 46, 0xb59a94, 255); // Inside the mountain
+    blob(556, 104, 34, 34, 0xd8c39a, 255);
+    const int hills[][3] = {{52, 134, 17}, {118, 118, 15}, {130, 146, 12}, {206, 70, 11}, {350, 72, 11}, {278, 72, 9}};
+    for (int i = 0; i < COUNT(hills); i++)
+        peak(hills[i][0], hills[i][1], hills[i][2], 0x8b98b4);
+    const int trees[][2] = {{326, 212}, {384, 206}, {334, 254}, {396, 252}, {412, 226}, {464, 246}, {476, 206}, {222, 196}, {140, 250}, {304, 246}};
+    for (int i = 0; i < COUNT(trees); i++)
+        pine(trees[i][0], trees[i][1], i % 2 ? 0x2f6b52 : 0x3f8160);
+    bramble(374, 322), bramble(438, 324), bramble(320, 318);
+    const int seas[][2] = {{484, 74}, {500, 116}, {470, 120}, {544, 212}, {556, 270}, {590, 206}, {588, 264}, {596, 84}};
+    for (int i = 0; i < COUNT(seas); i++)
+        wave(seas[i][0], seas[i][1]);
+}
+void farMapPanel(const Game *g) {
+    const Save *p = &g->p;
+    int here = farStopOf(p->area), to = areaPin(g) < 0 ? -1 : farStopOf(areaPin(g));
+    rect(0, 0, 640, 480, INK, 190);
+    panel(12, 6, 616, 466);
+    label(34, 14, 1, GOLD, "The world");
+    char count[40];
+    snprintf(count, sizeof count, "%d places found", farFound(p));
+    label(604 - textWidth(count, 0), 20, 0, TEAL, "%s", count);
+    paper();
+    for (int i = 0; i < FAR_STOPS; i++)
+        if (farStops[i].from >= 0 && farState(p, i) != PLACE_HIDDEN)
+            trodden(farStops + farStops[i].from, farStops + i, farState(p, i) == PLACE_BEEN);
+    for (int i = 0; i < FAR_STOPS; i++) {
+        const FarStop *s = farStops + i;
+        int state = farState(p, i);
+        if (state == PLACE_HIDDEN)
+            continue;
+        bool hot = g->far.at == i;
+        int r = s->danger ? 11 : 14;
+        if (hot)
+            rect(s->x - r - 4, s->y - r - 4, 2 * r + 8, 2 * r + 8, 0xffffff, 255);
+        rect(s->x - r - 1, s->y - r - 1, 2 * r + 2, 2 * r + 2, hot ? 0xd23c4e : 0x5b3826, 255);
+        rect(s->x - r + 1, s->y - r + 1, 2 * r - 2, 2 * r - 2, state == PLACE_NEW ? 0xf7e3a4 : s->danger ? 0x8e3b45 : 0x24505c, 255);
+        if (state == PLACE_NEW)
+            label(-s->x, s->y - 12, 0, 0xb0362f, "!");
+        else
+            icon(s->x - r + 2, s->y - r + 2, 2 * r - 4, badges[i], s->danger ? 0xffe3c0 : GOLD);
+    }
+    if (to >= 0)
+        icon(farStops[to].x - 13, farStops[to].y - 40, 26, I_PIN, 0xd23c4e);
+    // A small flag for you, that waves about a bit.
+    float t = g->poseTime * DT;
+    int x = farStops[here].x + 10, y = farStops[here].y - 14 + (int)(2 * sinf(t * 3));
+    rect(x, y - 16, 2, 20, INK, 255);
+    inkFace((Point){x + 2, y - 16}, (Point){x + 18, y - 11}, (Point){x + 2, y - 5}, 0xff5a4e, 255);
+
+    const FarStop *s = farStops + g->far.at;
+    int state = farState(p, g->far.at);
+    label(34, 341, 1, GOLD, "%s", g->far.at == MAP_INN && (p->inn & OWN_INN) ? innTitle(p) : g->far.at == MAP_INN ? "The old inn" : places[s->area].name);
+    const char *tag = g->far.at == here ? "You are here" : state == PLACE_NEW ? "Somewhere new!" : s->danger ? "Only if you want to" : "";
+    label(604 - textWidth(tag, 0), 347, 0, state == PLACE_NEW ? RUST : TEAL, "%s", tag);
+    int next = paragraph(state == PLACE_NEW ? s->news : s->words, 34, 377, 570, CREAM);
+    for (int k = 0; k < SIDE_NOTICES; k++) // One notice from there, if it leaves a line for it
+        if (state == PLACE_BEEN && next < 408 && sideOpen(p, k) && farStopOf(sideArea(p, k)) == g->far.at) {
+            label(34, 402, 0, GOLD, "On the board:   %s", sideNotice(k)->title);
+            break;
+        }
+    if (g->notice)
+        label(-320, 402, 0, GOLD, "%s", g->msg);
+    label(-320, 437, 0, CREAM, "%s", g->far.at == here ? "D-pad   Look around        B   Back" : "D-pad   Look around       A   Take me there       B   Back");
+}
+
+// Two lines under the map for each place, three on the paper for each notice.
+bool proofMap(void) {
+    for (int i = 0; i < FAR_STOPS; i++) {
+        const FarStop *s = farStops + i;
+        const char *said[] = {s->words, s->news};
+        for (int k = 0; k < 2; k++)
+            if (paragraph(said[k], 34, 377, 570, CREAM) > 377 + 2 * 25) {
+                fprintf(stderr, "%s has too much to say: %s\n", places[s->area].name, said[k]);
+                return false;
+            }
+    }
+    for (int k = 0; k < SIDE_NOTICES; k++) {
+        const SideNotice *n = sideNotice(k);
+        if (paragraph(n->paper, 55, 240, 524, 0x362738) > 240 + 3 * 25 || textWidth(n->action, 0) > 545 || textWidth(n->title, 0) > 280) {
+            fprintf(stderr, "The notice doesn't fit: %s\n", n->title);
+            return false;
+        }
+    }
+    for (int i = 0; i < FINERY_COUNT; i++)
+        if (paragraph(finery[i].words, 284, 329, 321, CREAM) > 329 + 2 * 25 || textWidth(finery[i].name, 0) > 205) {
+            fprintf(stderr, "The label doesn't fit: %s\n", finery[i].name);
+            return false;
+        }
+    fprintf(stderr, "PASS %d places, %d side notices and %d pretty things fit\n", FAR_STOPS, SIDE_NOTICES, FINERY_COUNT);
+    return true;
+}

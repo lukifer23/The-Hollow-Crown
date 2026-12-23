@@ -141,7 +141,7 @@ void owlholdWalk(bool returning) {
         if (g.page != BOOK)
             press(SELECT);
         press(SPRINT);
-        assert(g.page == CONTENTS && g.index.leads && g.index.count == 1 &&
+        assert(g.page == CONTENTS && g.index.leads && g.index.count == 1 + sidesOpen(&g.p) &&
                g.index.ids[0] == Q_LIGHT);
         mark("helpWanted");
         press(X);

@@ -19,12 +19,26 @@ Choose work by rough share: engine, speed and stability 25%, story, quests, paci
 
 * [x] **A · Baseline.** The released 0.87 game, its measurements and its save fixtures.
 * [ ] **B · Engine and speed.** The [frame rate](VALIDATION.md#088--the-clear-road) rose across the outdoor game in 0.88. Still to do: long sessions, memory growth and a route through every busy place.
-* [ ] **C · Whole journeys.** [0.89](VALIDATION.md#089--honest-work) made every work slip finishable, let eight friends hear the ending and put six puzzle hints in plainer words. Still to do: play as a new, peaceful, fighting, exploring, collecting, trading, returning and unpredictable traveler. Fix leads, gaps and dead ends. Measure real playing time and say plainly what is an estimate.
+* [ ] **C · Whole journeys.** [0.94](VALIDATION.md#094--a-proper-map) put every optional adventure on the board, added a map of the whole world and gave the later places their share of the work. [0.89](VALIDATION.md#089--honest-work) made every work slip finishable, let eight friends hear the ending and put six puzzle hints in plainer words. Still to do: play as a new, peaceful, fighting, exploring, collecting, trading, returning and unpredictable traveler. Fix leads, gaps and dead ends. Measure real playing time and say plainly what is an estimate.
 * [ ] **D · World and pictures. Nearly done.** The owner has asked for this especially. The bones are good and now they need meat. Bosses, creatures, towns, buildings, trees, interiors and open country, with matched pictures before and after and the frame rate held on the handheld. The newest places go first: King's Rest, then the bosses, then Emberfall, Hushwater, the Glass Coast, the March, Owlhold and the inn. Older country follows, plainest first. The work on money and trade under E keeps its own releases. The Briar King has his new shape in 0.90. [King's Rest, its palace and ten bosses](VALIDATION.md#091--best-clothes) followed in 0.91, and [the later towns, woods and interiors](VALIDATION.md#092--somebody-lives-here) in 0.92. [Valley trees, Saltwake and eight small creatures](VALIDATION.md#093--leaves-and-little-things) are done in 0.93. Still to do: the coast road at night, weather, and a last look at every place side by side.
-* [ ] **E · Systems. Next.** Pretty things worth saving coins for come first. The inn earns by itself since 0.89. [Big opponents](TRAVELERS_GUIDE.md#big-ones-take-a-while) last longer and find their feet since 0.90. Still to do: fights at human reaction speed, gear that stacks, uses for Frost and Glow outside their own regions, earnings per minute, the inn, companions and the cottage.
+* [ ] **E · Systems. Next.** [Sixteen pretty things](TRAVELERS_GUIDE.md#pretty-things) to save up for arrived in 0.94. The inn earns by itself since 0.89. [Big opponents](TRAVELERS_GUIDE.md#big-ones-take-a-while) last longer and find their feet since 0.90. Still to do: fights at human reaction speed, gear that stacks, uses for Frost and Glow outside their own regions, earnings per minute, the inn, companions and the cottage.
 * [ ] **F · Menus, sound and access.** Every page at 640×480, every prompt on the real buttons, every sound cue with something to see.
 * [ ] **G · The whole game again.** Migrations, endurance, the handheld and a short guide for playing with children.
 * [ ] **H · What next.** What was fixed, what remains and which expansion would help the game most.
+
+### Asked for next
+
+The owner asked for these on 23 December 2026. The order is a proposal. Nothing here is built yet.
+
+* [ ] **Finding your way.** A whole pass on the world map, the area maps, quests, tasks and the needle, and how each leads to the next.
+* [ ] **Open doors.** Homes and shops that can't be entered today get an inside and a reason to visit: people to meet, things to buy, a business to put money into, a funny story or a small puzzle. One town at a time.
+* [ ] **A bigger cottage.** Paid improvements that change how it looks: another room, a porch and decorations.
+* [ ] **Somebody to share it with.** A small, funny storyline of favors and adventures that ends in a village wedding. They live at the cottage and help with the garden. Friendly and simple, and only between grown-ups. A best friend moving in instead is a suggestion, not yet agreed.
+* [ ] **Garden, hunting and prospecting.** Each one becomes a skill with things to learn, find and make.
+* [ ] **A livelier wild.** More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
+* [ ] **Things to find.** Weapons, unique items and collections worth hunting for.
+* [ ] **Music and weather.** More tunes, and weather that changes how a place looks and sounds.
+* [ ] **More to look at.** Buildings, bosses and interiors, alongside all of the above.
 
 Several recent stories end the same way: somebody was given a job long ago, nobody came back, and the traveler lets them rest. 0.89 gave four of them different reasons. The Undertow wants the Warden's job, the Colossus will not stop, the Big Copper is vain and the bad winter cannot be reasoned with. Keep the established facts, both endings and every reward already earned.
 

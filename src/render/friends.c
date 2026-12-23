@@ -21,11 +21,11 @@ void portraitPet(Game *g) {
     if (k == HARE) {
         float h = g->respond ? fabsf(sinf(g->respond * .095f)) : 0;
         v.y = .025f;
-        hare(v, angle, t, 1.62f, PI, h);
+        hare(v, angle, t, 1.62f, PI, h, showing(g, RABBIT_PLACE));
     } else {
         float call = g->respond ? .727f + .242f * sinf(t * 9) : .083f;
         v.y = .357f + .194f * call;
-        drake(v, angle, t, .579f, .495f, call);
+        drake(v, angle, t, .579f, .495f, call, showing(g, BELLWING_PLACE));
     }
     stats.actors++;
 }
@@ -42,12 +42,12 @@ void partyMembers(Game *g) {
         float y = surface(g->p.area, b->x, b->z);
         if (k == HARE) {
             contact(g->p.area, b->x, b->z, .31, .379, 170);
-            trailHare(b, g->p.area, y, t);
+            trailHare(b, g->p.area, y, t, showing(g, RABBIT_PLACE));
         } else {
             bool bell = g->p.area == FIELD && !following(&g->p, k);
             if (!bell)
                 contact(g->p.area, b->x, b->z, .61, .492, 99);
-            trailDrake(b, g->p.area, y, t, .516f + .027f * g->p.drakeBond, bell);
+            trailDrake(b, g->p.area, y, t, .516f + .027f * g->p.drakeBond, bell, showing(g, BELLWING_PLACE));
         }
         stats.actors++;
     }

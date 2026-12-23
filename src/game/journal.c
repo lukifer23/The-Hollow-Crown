@@ -133,6 +133,11 @@ int nextQuest(const Save *p, int current) {
     }
     return -1;
 }
+// Everywhere the route finder knows. The small rooms under Hearthvale have one
+// way out each, and their own stories to point at it.
+static bool onTheRoad(int area) {
+    return outside(area) || area >= OWLHOLD;
+}
 static const Task *errand(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
@@ -143,6 +148,8 @@ static const Task *errand(const Game *g) {
                              g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
+    if (areaPin(g) >= 0 && onTheRoad(g->p.area) && g->p.area != areaPin(g))
+        return areaWay(g->p.area, areaPin(g));
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
     if (g->p.riding && !g->pin && g->p.area == FIELD &&
@@ -727,6 +734,11 @@ void journalInput(Game *g, Cmd c) {
     if (h & SELECT) {
         g->desk.mode = ATLAS_CLOSED;
         g->page = PLAY;
+        return;
+    }
+    if ((h & START) && (g->page == MAP || (g->page == BOOK && g->bookTab == QUESTS))) {
+        g->desk.mode = ATLAS_CLOSED;
+        openFarMap(g);
         return;
     }
     if (g->page == BOOK && g->bookTab == PACK && (h & SHOT) && !(h & B) &&

@@ -90,17 +90,20 @@ static void noticesPanel(const Game *g) {
     rect(0, 0, 640, 480, INK, 155);
     panel(17, 12, 606, 456);
     icon(41, 29, 36, I_BELL, GOLD);
-    label(86, 26, 1, GOLD, "Bell board");
-    label(288, 32, 0, TEAL, "Quest leads");
+    label(86, 26, 1, GOLD, "%s", eastward(p) ? "Wardens' board" : "Bell board");
+    label(eastward(p) ? 324 : 288, 32, 0, TEAL, "Notices");
     label(424, 32, 0, GOLD, "Y   Work");
     label(-554, 32, 0, MUTED, "%d / %d", q->count ? q->cursor + 1 : 0, q->count);
     rect(41, 70, 556, 1, GOLD, 150);
     if (!q->count) {
         icon(293, 122, 54, I_CHECK, TEAL);
-        label(-320, 210, 1, GOLD, "All stories found");
+        // Later chapters aren't posted yet. Never say there are none.
+        bool more = !(p->city & TOLD_QUILL), open = q->totals[LIST_OPEN];
+        label(-320, 210, 1, GOLD, more ? "Nothing new today" : "Every notice answered");
         label(-320, 274, 0, CREAM,
-              q->totals[LIST_OPEN] ? "Open the quest list to see which stories still need you."
-                                   : "Every story in this book is complete. Enjoy the road!");
+              more   ? "More go up when a chapter ends. Your quest list has the rest."
+              : open ? "Open the quest list to see which stories still need you."
+                     : "Every story in this book is complete. Enjoy the road!");
         label(-320, 423, 0, CREAM, "Y   Work        R2   Quest list        B   Back");
         return;
     }
@@ -111,14 +114,34 @@ static void noticesPanel(const Game *g) {
         rect(41, y, 554, 34, hot ? SELECTED : 0x1a273e, 255);
         if (hot)
             rect(41, y, 4, 34, GOLD, 255);
-        icon(51, y + 4, 26, questIcon(id), hot ? GOLD : MUTED);
-        label(87, y + 5, 0, hot ? GOLD : CREAM, "%s", questTitle(id));
+        icon(51, y + 4, 26, id < QUEST_COUNT ? questIcon(id) : I_COMPASS, hot ? GOLD : MUTED);
+        const SideNotice *side = sideNotice(id - QUEST_COUNT);
+        label(87, y + 5, 0, hot ? GOLD : CREAM, "%s", side ? side->title : questTitle(id));
+        if (side) {
+            int area = sideArea(p, id - QUEST_COUNT);
+            if (areaPin(g) == area)
+                icon(372, y + 5, 23, I_PIN, TEAL);
+            label(582 - textWidth(places[area].name, 0), y + 5, 0, TEAL, "%s", places[area].name);
+            continue;
+        }
         if (hasLead(p, id))
             icon(398, y + 5, 23, p->tracked == id ? I_PIN : I_BOOK, TEAL);
         const char *place = questRegion(id);
         label(582 - textWidth(place, 0), y + 5, 0, TEAL, "%s", place);
     }
-    int chosen = q->ids[q->cursor], target = leadFirst(p, chosen);
+    int chosen = q->ids[q->cursor];
+    const SideNotice *side = sideNotice(chosen - QUEST_COUNT);
+    if (side) {
+        rect(41, 232, 555, 92, 0xf8e0b0, 255);
+        rect(41, 232, 5, 92, 0x5aa6a0, 255);
+        paragraph(side->paper, 55, 240, 524, 0x362738);
+        label(48, 331, 0, CREAM, "%s", side->action);
+        label(48, 360, 0, TEAL, "%s", signedDanger(sideArea(p, chosen - QUEST_COUNT)) ? "Side adventure   /   Only if you want to" : "Side adventure");
+        label(-320, 392, 0, MUTED, "Up / Down   Pick        Left / Right   Page");
+        label(-320, 425, 0, CREAM, "A  Follow + map     X  Follow     R2  List     B  Back");
+        return;
+    }
+    int target = leadFirst(p, chosen);
     rect(41, 232, 555, 92, 0xf8e0b0, 255);
     rect(41, 232, 5, 92, 0xc97b47, 255);
     paragraph(leadText(chosen), 55, 240, 524, 0x362738);
@@ -147,9 +170,9 @@ void contentsPanel(const Game *g) {
     panel(17, 12, 606, 456);
     icon(41, 29, 36, I_BOOK, GOLD);
     label(89, 25, 1, GOLD, "Quest list");
-    int left = pageCount(q->missing);
+    int left = pageCount(q->missing) + sidesOpen(&g->p);
     if (left)
-        label(278, 32, 0, GOLD, "L2   Leads  %d", left);
+        label(278, 32, 0, GOLD, "L2   Notices %d", left);
     label(-516, 32, 0, TEAL, "%d / %d done", q->totals[LIST_DONE], QUEST_COUNT);
 
     for (int i = 0; i < LIST_FILTERS; ++i) {

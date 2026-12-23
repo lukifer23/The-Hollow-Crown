@@ -47,6 +47,7 @@ bool renderer(const Game *start);
 bool frame(Game *g);
 bool proofBook(Game *g);
 bool proofWork(void);
+bool proofMap(void);
 bool proofTracks(void);
 void roadLife(const Game *g);
 void cryptBody(const Enemy *e, int kind, V pos, float t);
@@ -91,7 +92,7 @@ static inline bool outfitView(const Game *g) {
     return g->page == BOOK && g->bookTab == OUTFITS;
 }
 static inline bool fittingRoom(const Game *g) {
-    return g->page == CREATE || g->page == DRESSING || packView(g) || outfitView(g);
+    return g->page == CREATE || g->page == DRESSING || packView(g) || outfitView(g) || g->page == FINERY_BOX;
 }
 void surveyCamera(const Game *g);
 void tippet(const Game *g);
@@ -263,6 +264,9 @@ void sketchView(const Game *g);
 void guidePanel(Game *g);
 void sketchMeter(const Game *g);
 void portraitPet(Game *g);
+int showing(const Game *g, int place); // Pretty things on, or being tried on
+int rowansPost(const Save *p, int blanket, int antlers);
+void fittingScene(const Game *g);
 void partyMembers(Game *g);
 void friendPanel(Game *g);
 void foes(Game *g);

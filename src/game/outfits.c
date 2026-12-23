@@ -72,13 +72,17 @@ void earnedOutfit(Game *g, int id) {
 void wardrobe(Game *g, Cmd c) {
     unsigned h = c.hit;
     int d = !!(h & DOWN) - !!(h & UP);
-    g->row = (g->row + noutfits + d) % noutfits;
+    g->row = (g->row + noutfits + 1 + d) % (noutfits + 1); // The box of pretty things is last
     if (h & Y)
         g->spin = remainderf(g->spin + PI, 2 * PI);
     if (h & X)
         g->closeUp = !g->closeUp;
     if (!(h & A))
         return;
+    if (g->row == noutfits) {
+        openFinery(g, false);
+        return;
+    }
     const Outfit *item = &outfits[g->row];
     if (!canWear(&g->p, item->id) && item->quest == SECOND_ONLY) {
         g->page = PLAY;

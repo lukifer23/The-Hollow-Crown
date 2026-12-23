@@ -332,6 +332,12 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0xa0101, 23), # guardian before sight
               current[:92] + pack('<II', 0xa0101, 16 << 16), # windup without hound
               current[:92] + pack('<II', 0xa0101, 0),
+              current[:92] + pack('<II', 0x200003, 0), # an empty box
+              current[:92] + pack('<II', 0x210001, 1), # on, but never bought
+              current[:92] + pack('<4I', 0x200003, 1, 0x210001, 2), # a different hat
+              current[:92] + pack('<4I', 0x200003, 256, 0x210001, 9), # a blanket on somebody's head
+              current[:92] + pack('<II', 0x210002, 0), # following nowhere
+              current[:92] + pack('<4I', 0x40010, 5, 0x210002, 52), # two needles again
               current[:92] + pack('<II', 0xa0301, 0), # empty call
               current[:92] + pack('<II', 0xa0301, 1), # note without tap
               current[:92] + pack('<II', 0xa0301, 8), # sketch without animal
@@ -572,8 +578,11 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x1f0002,1),
                       current[:92]+pack('<II',0x200001,1<<17), # further round than anybody's been
                       current[:92]+pack('<II',0x200002,1<<16), # a coat nobody's sewn yet
-                      current[:92]+pack('<II',0x200003,1),
-                      current[:92]+pack('<II',0x210001,1), # whatever comes next
+                      current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
+                      current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
+                      current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
+                      current[:92]+pack('<II',0x200004,1),
+                      current[:92]+pack('<II',0x210003,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),
                       current[:92]+pack('<II',0x110014,1),

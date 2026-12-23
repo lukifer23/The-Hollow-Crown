@@ -26,7 +26,7 @@ void bellwingFold(Joint *tip, const Joint *arm, int side, float angle) {
 }
 
 static void drawDrake(V origin, float angle, float t, float size, float flight, float call,
-                      bool nest, float bank, Point grade, bool traveling) {
+                      bool nest, float bank, Point grade, bool traveling, int worn) {
     static const Color colors[] = {[HIDE] = 0x22a8ad,  [RIDGE] = 0x20687f,   [BELLY] = 0xffd68d,
                                    [CREST] = 0xffe1a1, [SAFFRON] = 0xffac36, [MEMBRANE] = 0xf57531,
                                    [AMBER] = 0xffad30, [ONYX] = 0x15122b,    [GLINT] = 0xffffff};
@@ -92,22 +92,23 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
                          : .286f * sinf(t * 2.94f - .711f * i) + .291f * bank + .457f * perch,
                     0);
     drawModel(&r, &bellwing);
+    drawBellwing(p, worn, t);
 }
 
-void drake(V origin, float angle, float t, float size, float flight, float call) {
-    drawDrake(origin, angle, t, size, flight, call, false, 0, (Point){0}, false);
+void drake(V origin, float angle, float t, float size, float flight, float call, int worn) {
+    drawDrake(origin, angle, t, size, flight, call, false, 0, (Point){0}, false, worn);
 }
 
-void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell) {
+void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell, int worn) {
     float settle = b->settled * b->settled * (3 - 2 * b->settled);
     float hover = (bell ? 5.989f : 1.108f) + .109f * sinf(t * 3.92f);
     Point slope = settle > 0 ? footing(area, b->x, b->z, b->yaw, size) : (Point){0};
     V pos = {b->x, height + (1 - settle) * hover - settle * .204f * size, b->z};
-    drawDrake(pos, b->yaw, t, size, 1 - settle, 0, false, b->bank, slope, true);
+    drawDrake(pos, b->yaw, t, size, 1 - settle, 0, false, b->bank, slope, true, worn);
 }
 
 static void drawHare(V origin, float angle, float t, float size, float phase, bool tame,
-                     HareMotion motion) {
+                     HareMotion motion, int worn) {
     const Color colors[] = {[HIDE] = 0xf7c485,  [RIDGE] = 0x159e9e,   [BELLY] = 0xffe9c7,
                             [CREST] = 0x9b4f2f, [SAFFRON] = 0xffb851, [MEMBRANE] = 0xeb7e70,
                             [AMBER] = 0xffbe36, [ONYX] = 0x231b2e,    [GLINT] = 0xffffff,
@@ -120,23 +121,24 @@ static void drawHare(V origin, float angle, float t, float size, float phase, bo
     drawModel(&r, &riverHare);
     if (tame)
         drawModel(&r, &hareCollar);
+    drawRabbit(p, worn, t);
 }
 
-void hare(V origin, float angle, float t, float size, float phase, float hop) {
-    drawHare(origin, angle, t, size, phase, true, (HareMotion){.speed = 1.51f * hop});
+void hare(V origin, float angle, float t, float size, float phase, float hop, int worn) {
+    drawHare(origin, angle, t, size, phase, true, (HareMotion){.speed = 1.51f * hop}, worn);
 }
 
-void trailHare(const Buddy *b, int area, float height, float t) {
+void trailHare(const Buddy *b, int area, float height, float t, int worn) {
     Point grade = footing(area, b->x, b->z, b->yaw, REED_SIZE);
     drawHare((V){b->x, height + .004f, b->z}, b->yaw, t, REED_SIZE, b->phase, true,
-             (HareMotion){b->speed, b->settled, b->bank, grade, false});
+             (HareMotion){b->speed, b->settled, b->bank, grade, false}, worn);
 }
 
-void restingFriend(V cushion, float angle, float t, float size, int kind) {
+void restingFriend(V cushion, float angle, float t, float size, int kind, int worn) {
     if (kind == HARE)
-        drawHare(cushion, angle, t * .887f, size, 0, true, (HareMotion){.nest = true});
+        drawHare(cushion, angle, t * .887f, size, 0, true, (HareMotion){.nest = true}, worn);
     else
-        drawDrake(cushion, angle, t * .84f, size, 0, 0, true, 0, (Point){0}, false);
+        drawDrake(cushion, angle, t * .84f, size, 0, 0, true, 0, (Point){0}, false, worn);
 }
 
 static void buckle(Rig *r, const Enemy *e, int kind) {
@@ -438,6 +440,8 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
 }
 Joint sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
               float graze, Point grade, HartSpring spring) {
+    int antlers = (post >> POST_FINERY) - 1;
+    post &= (1 << POST_FINERY) - 1;
     static const Color fur[] = {0xcf7137, 0x158b95, 0xffebbd, 0xffc348, 0xffbb39,
                                 0x66343b, 0xf2a03e, 0x291f35, 0xffffe9};
     Rig r;
@@ -469,13 +473,16 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
     drawModel(&r, post == LISTENING_STAG ? &listeningBough : fawn ? &reedAntlers : &courtAntlers);
     if (post == LISTENING_STAG && dist(eye.x - origin.x, eye.z - origin.z) < 15)
         roostOnTines(r.pose + SKULL, t, speed);
-    if (post == HILL_BLANKET) {
-        pigment(&r,RIDGE,0xdb4977);
-        pigment(&r,SAFFRON,0xffcd66);
+    drawAntlers(r.pose + SKULL, antlers, t, speed);
+    if (post == HILL_BLANKET || post == CLOUD_POST || post == STAR_POST) {
+        pigment(&r, RIDGE, post == CLOUD_POST ? 0x6db4ea : post == STAR_POST ? 0x2a3678 : 0xdb4977);
+        pigment(&r, SAFFRON, post == CLOUD_POST ? 0xffffff : 0xffcd66);
         drawModel(&r,&roseWool);
     }
     if (post && post != LISTENING_STAG)
         drawModel(&r, post==WEDDING_POST ? &bridalBells : &postBags);
+    if (!far)
+        drawBlanket(r.pose + BODY, post == CLOUD_POST ? CLOUD_BLANKET : post == STAR_POST ? STAR_BLANKET : -1, t);
     return r.pose[BODY];
 }
 
@@ -523,7 +530,7 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
     }
     if (kind == MEADOW_HARE) {
         drawHare(origin, angle, t, size, phase, false,
-                 (HareMotion){.speed = pace * kinds[MEADOW_HARE].speed, .grade = grade});
+                 (HareMotion){.speed = pace * kinds[MEADOW_HARE].speed, .grade = grade}, -1);
         return;
     }
     if (kind == WIND_FAWN) {

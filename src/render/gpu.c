@@ -1005,7 +1005,7 @@ bool proofBook(Game *g) {
     Disable(GL_DEPTH_TEST);
     Enable(GL_BLEND);
     // Text first. Every print below starts from a cleared page.
-    ok &= proofWork();
+    ok &= proofWork() && proofMap();
     ok &= proofTracks();
     for (int i = 0; i < PRINT_COUNT; i++) {
         rect(0, 0, 640, 480, INK, 255);
