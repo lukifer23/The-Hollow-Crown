@@ -1545,6 +1545,61 @@ def still_digging(a):
     a.poly(INK,(72,192),(75,176),(89,176),(92,192)); a.poly(SEA,(75,191),(78,178),(86,178),(89,191)); a.disc(82,171,7,INK); a.disc(82,172,5,HONEY); a.poly(WINE,(75,171),(76,163),(88,163),(89,171))
 
 
+def one_lit_window(a):
+    # A whole town with its shutters shut, and one that isn't. Under a lid.
+    a.poly(INK,(0,0),(168,0),(168,26),(84,44),(0,26)); a.poly(WINE,(0,0),(168,0),(168,19),(84,36),(0,19)); a.line(GILT,2.4,(0,24),(84,42),(168,24))
+    for i in range(7): a.line(HONEY,1,(12+i*24,0),(36+i*16,30+4*(i%2)))
+    for x,h,c in ((4,86,SEA),(40,64,PINE),(118,72,SEA)):
+        w=46 if x==118 else 34
+        a.poly(INK,(x,168),(x,h),(x+w/2,h-26),(x+w,h),(x+w,168)); a.poly(c,(x+3,168),(x+3,h+2),(x+w-3,h+2),(x+w-3,168)); a.poly(RUST,(x+3,h),(x+w/2,h-21),(x+w-3,h))
+        for y in (h+14,h+44):
+            for k in range(2):
+                q=x+8+k*(w-24); a.poly(INK,(q,y),(q+9,y),(q+9,y+17),(q,y+17)); a.line(GILT,1,(q+4.5,y+1),(q+4.5,y+16))
+    a.halo(94,82,15)
+    a.poly(INK,(72,168),(72,52),(94,26),(118,52),(118,168)); a.poly(WINE,(75,168),(75,54),(115,54),(115,168)); a.poly(RUST,(75,52),(94,31),(114,52))
+    a.poly(INK,(80,66),(110,66),(110,100),(80,100)); a.poly(MILK,(83,69),(107,69),(107,97),(83,97)); a.line(INK,2,(95,69),(95,97)); a.line(INK,2,(83,83),(107,83))
+    for x in (74,111): a.poly(INK,(x-1,65),(x+7,65),(x+7,101),(x-1,101)); a.poly(HONEY,(x+1,67),(x+5,67),(x+5,99),(x+1,99))
+    # Somebody small has just come up from the sea.
+    a.poly(GILT,(66,168),(84,104),(106,104),(126,168)); a.poly(INK,(0,168),(168,166),(168,192),(0,192)); a.line(GILT,1.8,(0,170),(168,168))
+    a.poly(INK,(82,188),(87,154),(103,154),(108,188)); a.poly(POP,(86,186),(90,157),(100,157),(104,186)); a.disc(95,146,8.6,INK); a.disc(95,147,6.2,HONEY); a.poly(WINE,(86,145),(89,136),(101,136),(104,145))
+    a.line(INK,5,(101,160),(114,148)); a.line(POP,2.4,(101,160),(113,149)); a.poly(MILK,(110,140),(123,138),(124,147),(111,149)); a.line(INK,1.2,(110,140),(118,145),(123,138))
+
+
+def the_same_cough(a):
+    # One gold horn, going round and round. Nobody is on the other end of it.
+    for x in (0,20,40,128,148): a.poly(INK,(x,0),(x+20,0),(x+17,138),(x+3,138)); a.poly(WINE if x%40 else RUST,(x+3,0),(x+17,0),(x+14,134),(x+6,134))
+    for r,c in ((60,INK),(57,HONEY),(47,INK),(44,GILT),(33,INK),(30,HONEY),(20,INK),(17,GILT),(8,INK)): a.disc(84,72,r,c)
+    a.poly(INK,(74,122),(94,122),(98,168),(70,168)); a.poly(GILT,(78,124),(90,124),(93,166),(75,166))
+    for k in range(3): # The same three words, the same three times
+        y=62+k*10; a.line(MILK,2.2,(58+k*3,y),(66,y-3),(74,y),(82,y-3),(90,y),(98,y-3),(108-k*3,y))
+    a.poly(INK,(0,166),(168,162),(168,192),(0,192)); a.line(GILT,2,(0,169),(168,165))
+    # Two listeners. One has a letter, and one has just put on their glasses.
+    for x,c,h in ((30,POP,HONEY),(138,SEA,RUST)):
+        a.poly(INK,(x-14,190),(x-9,150),(x+9,150),(x+14,190)); a.poly(c,(x-10,188),(x-6,153),(x+6,153),(x+10,188)); a.disc(x,141,9.4,INK); a.disc(x,142,7,h)
+    a.poly(WINE,(20,140),(23,131),(37,131),(40,140)); a.poly(MILK,(129,137),(132,130),(145,130),(147,137))
+    for x in (134,142): a.disc(x,143,3.4,INK); a.disc(x,143,2.1,MILK)
+    a.poly(INK,(108,160),(128,156),(130,172),(110,176)); a.poly(MILK,(110,162),(126,158.6),(128,170),(112,173.4)); a.line(POP,2,(114,166),(123,164))
+
+
+def behind_the_curtain(a):
+    # All that gold, and then a coat, a cup and somebody's ordinary chair.
+    a.poly(GILT,(66,0),(102,0),(140,176),(28,176)); a.poly(MILK,(76,0),(92,0),(116,176),(52,176))
+    for i in range(9):
+        t=3.1416*i/8; c,s_=__import__('math').cos(t),__import__('math').sin(t)
+        a.poly(INK,(84+26*c-5*s_,52-26*s_-5*c),(84+60*c,52-50*s_),(84+26*c+5*s_,52-26*s_+5*c)); a.poly(HONEY,(84+27*c-3*s_,52-27*s_-3*c),(84+54*c,52-45*s_),(84+27*c+3*s_,52-27*s_+3*c))
+    a.poly(INK,(40,168),(40,44),(128,44),(128,168)); a.poly(HONEY,(44,166),(44,48),(124,48),(124,166)); a.poly(INK,(54,166),(54,58),(114,58),(114,166)); a.poly(INDIGO,(57,166),(57,61),(111,61),(111,166))
+    for x in (34,120): a.poly(INK,(x,118),(x+14,118),(x+14,168),(x,168)); a.poly(GILT,(x+3,121),(x+11,121),(x+11,166),(x+3,166)); a.disc(x+7,115,8.6,INK); a.disc(x+7,115,6,GILT)
+    a.halo(84,120,14)
+    for x in (67,97): a.poly(INK,(x-1,78),(x+6,78),(x+6,166),(x-1,166)); a.poly(RUST,(x+1,80),(x+4,80),(x+4,164),(x+1,164))
+    for y in (86,100): a.poly(INK,(67,y-1),(102,y-1),(102,y+8),(67,y+8)); a.poly(RUST,(69,y+1),(100,y+1),(100,y+6),(69,y+6))
+    a.poly(INK,(60,130),(109,130),(112,143),(57,143)); a.poly(RUST,(63,132),(106,132),(108,140),(60,140))
+    a.poly(INK,(65,132),(68,116),(101,116),(104,132)); a.poly(SEA,(68,130),(71,119),(98,119),(101,130)); a.line(MILK,1.4,(70,125),(100,125)); a.poly(MILK,(78,112),(92,110),(93,118),(79,120)); a.line(INK,1,(81,114.6),(90,113.4))
+    a.poly(INK,(121,99),(133,99),(131,112),(123,112)); a.poly(MILK,(123.4,101),(130.6,101),(129.4,110),(124.6,110))
+    for k,x in ((-1,0),(1,168)):
+        a.poly(INK,(x,20),(x-k*24,30),(x-k*14,120),(x-k*30,176),(x,176)); a.poly(WINE,(x,24),(x-k*20,33),(x-k*11,120),(x-k*25,174),(x,174)); a.line(POP,1.6,(x-k*10,34),(x-k*5,120),(x-k*12,172))
+    a.poly(INK,(0,174),(168,174),(168,192),(0,192)); a.line(GILT,2,(0,176),(168,176))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1563,10 +1618,12 @@ def main():
     pages[32:32] = [(warm_walls, INDIGO, WINE), (what_the_cup_heard, INK, SEA), (still_digging, INK, WINE)]
     pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
     pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
-    assert len(pages)==44
-    art = Image.new("RGB", (W*8, H*6), INK)
+    pages[41:41] = [(one_lit_window, INDIGO, WINE), (the_same_cough, INK, WINE), (behind_the_curtain, INDIGO, WINE)]
+    assert len(pages)==47
+    # As many rows as it takes. The game counts the same way.
+    art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<41 else i-29, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<44 else i-32, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

@@ -457,7 +457,9 @@ The 0.83 x86_64 build uses 1,092 bytes for a Save and 26,744 for a Game. One rec
 
 The 0.84 x86_64 build uses 1,104 bytes for a Save and 27,808 for a Game. A finished 0.83 traveler grows from 1,432 to 1,440 bytes with a first look at the beach.
 
-The current 41 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
+The 0.85 x86_64 build uses 1,124 bytes for a Save and 29,056 for a Game. A finished 0.84 traveler grows by eight bytes with a first look at the city, from 1,456 to 1,464 in the fixture.
+
+The current 44 question contacts have one word apiece. Each can remember 31 topics with a smaller authoring limit. Reserve furniture entries 1–63, then a separate key for the reading record. Keep the next survey independent of the existing masks. An extra 100 contacts and 200 one-word quest states would cost 2,400 bytes in a full save even before new furniture. Pack simple completion flags in groups. Keep complex state sparse. A thousand separate object keys would exceed the bank. Reassess the bank bound and older-reader protection before adding those records. No introduced data requires a wider bank yet.
 
 ## A whistle at the pass
 
@@ -647,7 +649,7 @@ Before Emberfall we counted every fixed limit against the chapters still to come
 * **Opponents.** `Foes` remembers who one attack has already met, in 64 bits. `foe()` now wraps the encounter number at `FOE_BITS`, so the table can grow. It holds 72. Two opponents in the same room may never share a bit, and `check41` compares every pair.
 * **Traits.** `Species.traits` says what a kind of opponent is: `TALL`, `ROOTED`, `LEADER`, `CHARGER`, `RAMMER` or `MASSIVE`. These replace a dozen scattered lists of names in the combat code. A new opponent needs one row in the table.
 * **Dangers.** One table in [crypt.c](../src/game/crypt.c) holds each signed area with its gold line and its refuge. The line and the refuge after a fall both read it.
-* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It held 38 of 40. Since 0.83 the sheet is eight by six, 1,344 by 1,152 pixels, and holds 41 of 48. In 0.84 it holds 44.
+* **Prints.** Story so far has a sheet of eight by five, 1,344 by 960 pixels, and `witnessed()` is 64 bits wide. It held 38 of 40. Since 0.83 the sheet is eight by six, 1,344 by 1,152 pixels, and holds 41 of 48. In 0.84 it holds 44. Since 0.85 the number of rows follows the number of pictures, eight to a row and never past 64. It holds 47.
 
 Every command trace that existed in 0.81 was compared on both builds. All but `odyssey`, which gains a chapter, are byte-identical.
 
@@ -683,7 +685,21 @@ Tag `0x1d0001` holds twenty-eight bits. They are the story, five pieces, the tid
 
 **Running foes.** Anything with the `CHARGER` trait needs its area's foes named where `encounters.c` steps a run. The Bottlers were missed at first and froze in mid slide. `check43` now starts a run for every charger in every signed place and requires it to finish.
 
-`ENCOUNTERS` is 90.
+`ENCOUNTERS` was 90 here.
+
+## King's Rest
+
+[city.c](../src/game/city.c) owns the chapter, the voice, the rings, the raft and the armory. [cityplan.c](../src/game/cityplan.c) holds the walls and the rings for walking, guidance, maps and pictures. Areas are 51 to 54.
+
+Tag `0x1e0001` holds twenty-eight bits. They are thirteen steps of the story, the clock, the letter holes, the far shore, then the sign, the armory, three kinds seen and beaten, two chests, the strap and the cat. `validCity` refuses any fact without the one before it. The rings, the count of standing still and the last weapon used are transient.
+
+**The rings.** `turnRing` moves a ring one eighth and nudges the next one in. A ring is never moved by a smaller one, so working from the outside in always ends.
+
+**The Empty Armor.** `strike` records what it was last hit with, and `emptyMood` answers with the same. `cityTick` counts `STAND_TICKS` of stillness within nine meters and in plain sight, three times over, and then it sits down. Winning that way and winning with a weapon end in the same function and pay the same.
+
+**Pay.** The honeycomb job first paid more than two honeycombs cost at the market. The jobs check found it.
+
+`ENCOUNTERS` is 98.
 
 ## The inn
 

@@ -58,6 +58,10 @@ enum {
     LEAF_GLIMMER,
     LEAF_LOOKING,
     LEAF_GULL,
+    LEAF_TINGUARD,
+    LEAF_MOTHLIGHT,
+    LEAF_EMPTY,
+    LEAF_QUAYCAT,
     PLATE_COUNT
 };
 enum {

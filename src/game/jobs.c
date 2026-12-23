@@ -325,7 +325,25 @@ static const Job jobs[JOB_END] = {
                      {{-11.4f, -5.4f}, {10.8f, -13}, {-1.4f, -1.6f}},
                      {GO("Look out from the tide post"), GO("Look out from the dune"), GO("Look out by the big shell")},
                      {"Cliffs, and one cloud", "Everything, and a gull looking back", "Just sea. Lots of it."},
-                     {GLASS_COAST, GLASS_COAST, GLASS_COAST}}};
+                     {GLASS_COAST, GLASS_COAST, GLASS_COAST}},
+    [CORNER_BUNS] = {GATHER, 9, "Something for the corner bun", "Bettany",
+                     "The corner bun is always the best one, and now anybody can have it. I want two honeycombs for the top. Leave them at the bell.",
+                     "First bun out went to a very small person with a balloon. They said it was 'all right'. High praise.", COMB, 2,
+                     .step = {GO("Find 2 honeycombs")}},
+    [THE_ANSWER] = {DELIVER, 14, "An answer, at last", "Quill",
+                    "I've written back to Hushwater. It took nine goes. It's on my desk. Please put it in Nod's hand. I'm told that's how it's done.",
+                    "Nod read it twice, and folded it up very small, and put it in the pocket nearest the middle.", 0, 2,
+                    {{-5.4f, -6.2f}, {-1.6f, -11.2f}},
+                    {GO("Get the answer from Quill's desk"), GO("Take the answer to Nod")},
+                    {"Letter packed   /   No stamp on it", "'Somebody wrote BACK.'"},
+                    {LONG_HALL, UNDERDEEP}},
+    [THREE_STRIPES] = {LOOKOUT, 14, "Where's the sun gone?", "Posy",
+                       "The stripe of sun moves about, and I want a map of it. Look from the quay, then the clock, then the palace steps.",
+                       "It goes ALL the way across! Every day! Did you know it did that? You did. Of course you did.", 0, 3,
+                       {{3, -20}, {2.6f, -1.6f}, {-2, 18}},
+                       {GO("Look out from the quay"), GO("Look out by the clock"), GO("Look out from the steps")},
+                       {"On the water, all gold", "On the clock. Somebody's waving", "On the doors, as wide as you are"},
+                       {KINGS_REST, KINGS_REST, KINGS_REST}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -348,7 +366,7 @@ _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_PO
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
                    HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
                    PIES_TONIGHT == HICCUP_HONEY + ESCORT && TWO_LENSES == PIES_TONIGHT + ESCORT &&
-                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && JOB_END == FLASK_SOUP + ESCORT,
+                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && JOB_END == CORNER_BUNS + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -400,13 +418,18 @@ bool deepJob(int id) {
     return id >= SOFT_FEET && id < FLASK_SOUP;
 }
 bool coastJob(int id) {
-    return id >= FLASK_SOUP && id < JOB_END;
+    return id >= FLASK_SOUP && id < CORNER_BUNS;
+}
+bool cityJob(int id) {
+    return id >= CORNER_BUNS && id < JOB_END;
 }
 bool jobOpen(const Save *p, int id) {
     if (innJob(id))
         return p->inn & (id == PIES_TONIGHT ? HIRED_BRAM : id == FIDDLE_STRING ? HIRED_FIG : INN_OPENED);
     if (emberJob(id))
         return p->ember & (id == WARM_HINGE ? LIT_FORGE : MET_SHALE);
+    if (cityJob(id))
+        return p->city & TOLD_QUILL;
     if (coastJob(id))
         return p->coast & TOLD_MARRAM;
     if (deepJob(id))
@@ -450,6 +473,8 @@ int boardSite(const Save *p) {
     return eastward(p) ? WARDEN_BOARD : NOTICEBOARD;
 }
 static int offerAfter(const Save *p, int slot, int turns) {
+    if (!eastward(p) && slot < ESCORT && jobOpen(p, CORNER_BUNS + slot) && (p->sunrises + turns) % 8 == 0)
+        return CORNER_BUNS + slot;
     if (!eastward(p) && slot < ESCORT && jobOpen(p, FLASK_SOUP + slot) && (p->sunrises + turns) % 8 == 6)
         return FLASK_SOUP + slot;
     if (!eastward(p) && slot < ESCORT && jobOpen(p, PIES_TONIGHT + slot) && (p->sunrises + turns) % 4 == 2)

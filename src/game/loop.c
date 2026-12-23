@@ -616,6 +616,7 @@ static void playTick(Game *g, Cmd c) {
     workTick(g);
     deepTick(g);
     coastTick(g);
+    cityTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

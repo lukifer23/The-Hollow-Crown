@@ -2550,6 +2550,15 @@
           "ask": "The sixth chair was a small one.",
           "reply": "A small one. For whoever's next. And we go on making one extra stool, and none of us knew why. Give me a minute, would you?",
           "again": "My mum knew. She must have. She always made it a bit shorter than the others."
+        },
+        {
+          "slot": 8,
+          "key": "ONDRA_MARK",
+          "when": "MARKED_PIPE",
+          "after": [],
+          "ask": "There's a hammer on their pipes.",
+          "reply": "That's our mark! That's OUR heat going round some baker's oven? Huh. Is it at least a good baker? It is? Well, that's something.",
+          "again": "I want to be cross. But I keep thinking about the buns."
         }
       ]
     },
@@ -2706,6 +2715,15 @@
           "ask": "I met Uncle Boom.",
           "reply": "How is he? Is he eating? Is he still SO loud? Oh, good. I'd hate it if he'd gone quiet. That's when you worry.",
           "again": "I'm going to shout hello to him. Into the cushion. But he'll know."
+        },
+        {
+          "slot": 7,
+          "key": "NOD_ANSWER",
+          "when": "STAMP_DOWN",
+          "after": [],
+          "ask": "Letter forty-two got there.",
+          "reply": "In a hand? A real one? And they READ it? Say that again. No, say it quietly. I want to hear all of it.",
+          "again": "I've taken the letter rack down. I'm going to hang coats on it."
         }
       ]
     },
@@ -2862,6 +2880,15 @@
           "ask": "What's that dark place over there?",
           "reply": "King's Rest. It was the brightest place there was. It's had the lid on for as long as I've been here. There's no boat goes. Not yet.",
           "again": "At night it hums. Not like Hushwater hums. More like a kettle that nobody's coming to."
+        },
+        {
+          "slot": 6,
+          "key": "MARRAM_COAT",
+          "when": "CHAIR_EMPTY",
+          "after": [],
+          "ask": "Nobody was in the chair.",
+          "reply": "No. I thought not. Poor old thing. Frightened of one bad winter, and he sat down to wait for it to be over. That's a very long sit.",
+          "again": "I'd have made him some soup."
         }
       ]
     },
@@ -2905,6 +2932,153 @@
           "ask": "Could your raft reach King's Rest?",
           "reply": "That's a LONG way for three doors and a bathtub! But I've been thinking! I've been thinking VERY LOUDLY! Ask me when I've found another bathtub!",
           "again": "I've got my eye on ONE!"
+        },
+        {
+          "slot": 5,
+          "key": "BOOM_VOYAGE",
+          "when": "MARKED_PIPE",
+          "after": [],
+          "ask": "The big raft worked!",
+          "reply": "OF COURSE it did! TWO bathtubs! One's for sitting in! They told me to keep my voice down, in King's Rest! So I sang!",
+          "again": "A window opened! Somebody CLAPPED!"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "speaker": "POSY",
+      "name": "Posy",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "POSY_WINDOW",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why do you light one window?",
+          "reply": "Everybody else shuts theirs to keep the warm in. I thought, what if somebody comes and thinks nobody's home? So I do one.",
+          "again": "It was my grandpa's window before me. He waved at a lot of empty sea."
+        },
+        {
+          "slot": 2,
+          "key": "POSY_LID",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What's that thing in the sky?",
+          "reply": "The lid? It keeps the light in for the pipes. It's always been there. Is there something behind it? Is it nice?",
+          "again": "BLUE? The whole thing? Now you're teasing."
+        },
+        {
+          "slot": 3,
+          "key": "POSY_COLD",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Have you ever been cold?",
+          "reply": "No! What's it like? Is it like being hungry? Bettany's got a drawing of somebody being cold. They've gone a funny shape.",
+          "again": "I'd like to try it. Just one finger."
+        },
+        {
+          "slot": 4,
+          "key": "POSY_SUN",
+          "when": "STAMP_DOWN",
+          "after": [],
+          "ask": "What do you think of the sun?",
+          "reply": "It got in my EYES! It's enormous! I put my hand in it and my hand had a shadow! It did everything I did!",
+          "again": "I named my shadow. It's called Evening."
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "speaker": "BETTANY",
+      "name": "Bettany",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "BETTANY_WINTER",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Was it really that cold?",
+          "reply": "So they say. Three winters on top of each other. People burned their chairs. You'd let somebody look after you, too, after that.",
+          "again": "We've still got one chair with a burnt leg. We don't sit in it. We just keep it."
+        },
+        {
+          "slot": 2,
+          "key": "BETTANY_PIPE",
+          "when": "MARKED_PIPE",
+          "after": [],
+          "ask": "What if the neighbors are cold?",
+          "reply": "I know. You've gone and put it in my head and now I can't get it out. I looked at my oven this morning and I said 'sorry' to it.",
+          "again": "Forty people's breakfast. And somebody else's fire. It's a horrible sum."
+        },
+        {
+          "slot": 3,
+          "key": "BETTANY_BUN",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "What's the corner bun?",
+          "reply": "Best on the tray. It's got two crusty sides. We've always kept it back for him. I leave it at the palace door, and it's always gone.",
+          "again": "It's the cat, isn't it?"
+        },
+        {
+          "slot": 4,
+          "key": "BETTANY_TABLE",
+          "when": "STAMP_DOWN",
+          "after": [],
+          "ask": "Will you talk to the neighbors?",
+          "reply": "I'll talk. I'll listen as well, if I must. I'll tell them about the winter. Then I'd like to hear about theirs.",
+          "again": "You can't be properly cross with somebody who's holding your bun."
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "speaker": "QUILL",
+      "name": "Quill",
+      "topics": [
+        {
+          "slot": 1,
+          "key": "QUILL_STAMP",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Why do you stamp them all?",
+          "reply": "It was in the desk, with a note. 'Stamp these.' My mum did it, and HER mum. Nobody said what it was for. I assumed somebody knew.",
+          "again": "I did ask once. I put it in writing. It came back stamped."
+        },
+        {
+          "slot": 2,
+          "key": "QUILL_QUEUE",
+          "when": "ANYTIME",
+          "after": [],
+          "ask": "Is anybody ever in the queue?",
+          "reply": "You're the first. I did wonder about the ropes. I polish them on Thursdays. It's always Thursday, for some reason.",
+          "again": "Number five. I'd stopped thinking there would be a five."
+        },
+        {
+          "slot": 3,
+          "key": "QUILL_LETTERS",
+          "when": "LETTER_READ",
+          "after": [],
+          "ask": "Did you ever open one?",
+          "reply": "They weren't addressed to me. It's rude to open other people's letters. I never thought it might be ruder not to.",
+          "again": "I'm on the ninth now. They're all so polite. I wish somebody had shouted."
+        },
+        {
+          "slot": 4,
+          "key": "QUILL_HIM",
+          "when": "CHAIR_EMPTY",
+          "after": [],
+          "ask": "Was he a bad man?",
+          "reply": "I think he was a frightened one, with nobody who could say 'that's enough now'. It should have been any of us. It should have been me.",
+          "again": "I've put his cup on the shelf. I washed it. It seemed right."
+        },
+        {
+          "slot": 5,
+          "key": "QUILL_CHAIRS",
+          "when": "STAMP_DOWN",
+          "after": [],
+          "ask": "How many chairs will you need?",
+          "reply": "Five for the five, one for us, and I thought that was six. Then Posy said, 'And one for whoever's next.' So that's my sum wrong again.",
+          "again": "I've borrowed a stool from the armory. It was very decent about it."
         }
       ]
     }

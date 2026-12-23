@@ -80,6 +80,8 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (lookFoe(n) && !(amount = lookBlow(g, n, amount)))
         return;
+    if (armorFoe(n) && !(amount = armorBlow(g, n, id, amount)))
+        return;
     f->amount = amount;
     f->lastTarget = n;
     f->lastForm = id == BOW ? DRAW_BOW : id == STAFF ? KINDLE : f->action.form;
@@ -159,6 +161,10 @@ void strike(Game *g, int n, int id, int amount) {
         lookWon(g, n);
         return;
     }
+    if (armorFoe(n)) {
+        armorWon(g, n);
+        return;
+    }
     if (n >= ASH_WOLVES) {
         routWolf(g, n);
         return;
@@ -198,7 +204,7 @@ static void featherGuard(Game *g) {
     }
 }
 int guardCost(const Save *p) {
-    int cost = 12 - rank(p, DEFENSE);
+    int cost = 12 - rank(p, DEFENSE) - (p->city & SPARE_STRAP ? 2 : 0);
     return p->crypt & TIDE_CLASP ? (cost + 1) / 2 : cost;
 }
 void hurt(Game *g, int n, bool wave) {

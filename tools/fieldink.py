@@ -2386,6 +2386,120 @@ def ashen_colossus(n, key):
     return finish(p)
 
 
+@artist("LEAF_TINGUARD")
+def tin_guard(n, key):
+    p = setting(n, "stone")
+    for x in (104, 138):
+        line("#62708c", 12, (x, 150), (x, 182))
+        coat("#a9b6c8", f"{x-10} 180 Q {x-8} 172 {x+4} 172 L {x+18} 184 L {x+18} 190 L {x-10} 190 Z")
+    coat("#a9b6c8", "82 92 Q 122 82 160 92 L 154 154 Q 122 162 88 154 Z")
+    wash("#e4eef6", "90 96 Q 100 92 108 91 L 106 154 L 94 152 Z")
+    coat("#c4574a", "86 122 Q 122 130 157 122 L 156 132 Q 122 140 87 132 Z", INK, 1.2)
+    coat("#8a97b0", "96 46 L 146 46 L 152 88 L 90 88 Z")  # A bucket, worn proudly
+    line(INK, 5, (100, 66), (142, 66))
+    for x in (111, 131):
+        dot(x, 66, 3, "#bfeaff")
+    trace("#d9705a", 7, "121 44 Q 124 26 146 28")
+    line("#62708c", 9, (156, 100), (184, 84))
+    line(BRASS, 5, (184, 100), (190, 44))
+    coat("#e4eef6", "190 46 Q 176 40 180 22 Q 190 8 202 22 Q 206 40 190 46 Z")  # Quite a large spoon
+    dot(70, 122, 35, "#e4eef6", INK)
+    dot(70, 122, 27, "#c4d0de", "#8a97b0")
+    wash("#f8fcff", "52 112 Q 60 98 74 98 L 58 128 Z")
+    for i in range(4):  # Dong
+        line(SUN, 2.4, ray(30, 88, 8, i * pi / 3 + 2.8), ray(30, 88, 19, i * pi / 3 + 2.8))
+    return finish(p)
+
+
+@artist("LEAF_MOTHLIGHT")
+def mothlight(n, key):
+    p = setting(n, "night")
+    for r, c in ((66, "#3f3f63"), (50, "#5a5270"), (36, "#8a7470")):
+        dot(122, 150, r, c)
+    for d in (-1, 1):
+        coat("#b08aa0", f"{122+d*8} 86 Q {122+d*48} 24 {122+d*98} 42 Q {122+d*104} 84 {122+d*60} 104 Q {122+d*28} 108 {122+d*8} 98 Z")
+        coat("#f2c0a0", f"{122+d*8} 98 Q {122+d*52} 106 {122+d*66} 132 Q {122+d*48} 154 {122+d*22} 136 Z")
+        dot(122 + d * 66, 66, 12, "#f6e0c0", INK, 1.4)
+        dot(122 + d * 66, 66, 5, "#7a5a84")
+        trace("#e8d8c0", 4, f"{122+d*6} 64 Q {122+d*16} 38 {122+d*34} 30")
+        for i in range(4):
+            line("#e8d8c0", 1.6, (122 + d * (14 + i * 5), 46 - i * 4), (122 + d * (10 + i * 6), 36 - i * 4))
+    coat("#e8d8c0", "108 74 Q 122 60 136 74 Q 142 100 134 122 L 110 122 Q 102 100 108 74 Z")
+    for y in (92, 104, 116):
+        trace("#b89a84", 2, f"108 {y} Q 122 {y+7} 136 {y}")
+    for x in (115, 129):
+        dot(x, 78, 4.6, DARK, PAPER, 1)
+    coat(SUN, "106 122 Q 122 118 138 122 Q 146 150 122 166 Q 98 150 106 122 Z")  # Its own lamp
+    coat(PAPER, "115 130 Q 122 126 129 130 Q 132 146 122 154 Q 112 146 115 130 Z", None)
+    for i in range(9):
+        line(SUN, 2, ray(122, 146, 34, i * pi / 8), ray(122, 146, 44, i * pi / 8))
+    return finish(p)
+
+
+@artist("LEAF_EMPTY")
+def empty_armor(n, key):
+    p = setting(n, "stone")
+    coat("#b98452", "58 168 L 84 168 L 80 196 L 62 196 Z")  # One bucket each
+    coat("#8a97b0", "116 154 L 166 154 L 160 196 L 122 196 Z")
+    for d in (-1, 1):
+        x = 141 + d * 20
+        line("#5a6488", 15, (x, 144), (x + d * 8, 164))
+        line("#b8c2d8", 14, (x + d * 8, 164), (x + d * 9, 190))
+        dot(x + d * 8, 164, 8, BRASS, INK, 1.4)
+    coat("#b8c2d8", "106 86 Q 141 72 176 86 L 166 150 Q 141 158 116 150 Z")
+    wash("#e8eef8", "112 90 Q 122 84 128 84 L 128 150 L 120 148 Z")
+    dot(141, 112, 13, BRASS, INK, 1.6)
+    dot(141, 112, 6, DARK)
+    coat("#b8c2d8", "120 38 Q 141 26 162 38 L 164 74 Q 141 84 118 74 Z")
+    coat(DARK, "124 52 L 158 52 L 158 60 L 124 60 Z", None)  # Nobody at all
+    for i in range(5):
+        x = 121 + i * 10
+        coat(SUN, f"{x-5} 36 L {x} 16 L {x+5} 36 Z", INK, 1.4)
+    for d in (-1, 1):
+        dot(141 + d * 38, 90, 13, "#8a97b0", INK, 1.8)
+        line("#5a6488", 11, (141 + d * 40, 98), (141 + d * 42, 124))
+        line("#b8c2d8", 10, (141 + d * 42, 124), (141 + d * 26, 146))
+    # Somebody small, doing exactly the same thing.
+    line(SAGE, 8, (66, 150), (56, 176))
+    line(SAGE, 8, (76, 150), (86, 176))
+    coat("#c4574a", "58 118 Q 71 110 84 118 L 86 154 L 56 154 Z")
+    dot(71, 102, 13, "#e8b890", INK)
+    coat("#7a4638", "57 100 Q 56 84 72 84 Q 88 86 85 100 Q 72 92 57 100 Z", INK, 1.2)
+    for x in (67, 76):
+        dot(x, 104, 1.8, DARK)
+    return finish(p)
+
+
+@artist("LEAF_QUAYCAT")
+def quay_cat(n, key):
+    p = setting(n, "water")
+    coat("#6f7394", "0 138 L 242 130 L 242 220 L 0 220 Z", None)
+    for x in range(-10, 240, 46):
+        line("#565a7c", 2, (x, 138 - x * .03), (x + 24, 208))
+    coat(BRASS, "0 156 L 242 148 L 242 172 L 0 180 Z")
+    for x in (30, 118, 206):
+        coat(SUN, f"{x} {153-x*.034} L {x+10} {153-x*.034} L {x+10} {181-x*.034} L {x} {181-x*.034} Z", INK, 1.2)
+    trace("#8d90a6", 13, "190 146 Q 228 150 222 118 Q 218 106 208 110")
+    coat("#8d90a6", "62 142 Q 60 98 112 92 Q 178 86 198 128 Q 204 150 186 154 L 78 158 Q 64 156 62 142 Z")
+    wash("#aeb1c4", "92 104 Q 130 92 168 104 Q 130 104 92 118 Z")
+    for i in range(4):
+        trace("#6f7390", 3, f"{118+i*18} {94-i*1} Q {114+i*18} 108 {122+i*18} 118")
+    dot(70, 112, 28, "#8d90a6", INK)
+    for x, d in ((52, -1), (86, 1)):
+        coat("#8d90a6", f"{x-10} 94 L {x+d*4} 68 L {x+10} 90 Z")
+        wash("#e8a8b0", f"{x-4} 90 L {x+d*3} 76 L {x+5} 89 Z")
+    trace(INK, 2.6, "52 110 Q 58 116 64 110")  # One eye. That will do.
+    dot(82, 109, 5.4, "#f2d06a", INK, 1.4)
+    line(INK, 2.4, (82, 105), (82, 113))
+    coat("#d8d8e4", "56 122 Q 70 114 84 122 Q 80 136 70 134 Q 60 136 56 122 Z", None)
+    coat("#e08a94", "66 119 L 74 119 L 70 124 Z", None)
+    for d in (-1, 1):
+        for y in (122, 128):
+            line(PAPER, 1.2, (70 + d * 12, y), (70 + d * 36, y - 3 + (y - 122)))
+    coat("#d8d8e4", "78 146 Q 96 142 108 150 Q 104 160 80 159 Z", INK, 1.4)
+    return finish(p)
+
+
 @artist("LEAF_MOUNTAIN")
 def the_sleeper(n, key):
     p = setting(n, "stone")

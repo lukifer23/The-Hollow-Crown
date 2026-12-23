@@ -46,7 +46,7 @@ bool heavyBlow(const Game *g, int n) {
 // Nothing comes over the gold line to you, so nothing of yours goes over to them.
 bool behindLine(const Game *g, int n) {
     float z;
-    return (briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n) || deepFoe(n) || lookFoe(n)) && lineAt(g->p.area, &z) && g->p.z < z;
+    return (briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n) || deepFoe(n) || lookFoe(n) || armorFoe(n)) && lineAt(g->p.area, &z) && g->p.z < z;
 }
 // Thorns in front of a hedgeback, bark all the way round Old Hedge.
 int briarBlow(Game *g, int n, int amount) {

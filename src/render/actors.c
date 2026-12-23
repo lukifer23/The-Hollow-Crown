@@ -210,6 +210,8 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == GLASS_COAST) // The sea holds on to the light. The sun gets into the observatory at any hour.
         day = fmaxf(day, .74f);
+    if (a == KINGS_REST) // Always nearly night, whatever it's doing anywhere else
+        day = p.city & LID_OPEN ? .46f : .34f;
     yaw = p.yaw - .936f * g->view.orbit;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
@@ -487,7 +489,7 @@ void scene(Game *g) {
         if ((i >= COPY_BELL && i <= RAIN_GAUGE && i != JOSS) ||
             (i >= BASS_ROOT && i <= BREAD_ROOT) ||
             (i >= HOLD_DOOR && i <= BIG_WOLF && i != BROCK && i != DOT) ||
-            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= LAST_MIRROR) || i == MARCH_DOOR || i == MARCH_OUT ||
+            (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= LAST_ARMOR) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
             if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
@@ -716,6 +718,16 @@ void scene(Game *g) {
         starScene(g);
     else if (a == LOOKING_ROOMS)
         lookingScene(g);
+    else if (a == KINGS_REST) {
+        cityScene(g);
+        workScene(g);
+    } else if (a == LONG_HALL) {
+        hallScene(g);
+        workScene(g);
+    } else if (a == SUN_LOFT)
+        loftScene(g);
+    else if (a == ARMORY)
+        armoryScene(g);
     else if (a == BRIAR) {
         briarScene(g);
         workScene(g);

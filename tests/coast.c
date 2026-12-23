@@ -704,7 +704,7 @@ static void ledgers(void) {
             if (coastJob(offeredJob(&p, slot)))
                 seen |= 1 << (offeredJob(&p, slot) - FLASK_SOUP);
     assert(seen == 7);
-    for (int id = FLASK_SOUP; id < JOB_END; id++) {
+    for (int id = FLASK_SOUP; id < CORNER_BUNS; id++) {
         const Job *j = jobAt(id);
         for (int i = 0; j->kind != GATHER && i < j->count; i++) // On the beach, where it's always dry
             assert(!solid(j->where[i], j->stop[i].x, j->stop[i].z, .35f) && (j->where[i] != GLASS_COAST || j->stop[i].z < SHORE_Z - .4f));

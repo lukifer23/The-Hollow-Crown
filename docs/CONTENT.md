@@ -330,6 +330,17 @@ Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk stra
 * Read every sign aloud before a release, and then once more as a grown-up would.
 * `glasscoast` plays the whole chapter and the looking rooms. `coast_opens` starts from a finished 0.83 save asleep beside the gap.
 
+## Warm people and copied moves
+
+* Nobody in King's Rest is a villain. Anyone who is frightened gets to say why, and gets listened to, before anything is proved.
+* Proof comes from doing something twice. Listening once gives the words. Listening again gives the cough.
+* A coupled puzzle needs one order that always works, and every state must lead home. Test all of them. The rings have 512.
+* An opponent that copies must have an answer that isn't a weapon. Count stillness on its own clock, say so each time and never take away what has been counted.
+* Close cameras belong to small important things, such as a mark, a clock or a chair. Give a talk page its own camera in `staging.c` whenever the traveler would stand in front of the point.
+* Sunlight through a gap is a handful of thin rays. One thick beam looks like a pillar.
+* Keep a job's pay below what its goods cost at the market. `check29` refuses anything else.
+* `kingsrest` plays the whole chapter and the armory. `city_opens` starts from a finished 0.84 save asleep on the beach.
+
 ## Owning things
 
 * **Price from play.** Measure what each kind of road earns before choosing a number. A proud purchase should be about a dozen calm jobs away, and no fight may be needed for it. `check40` works the sum out from the jobs themselves and fails if it drifts.

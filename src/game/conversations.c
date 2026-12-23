@@ -146,7 +146,11 @@ enum {
     WINDOW_MENDED,
     SAW_CHAIR,
     SAW_CITY,
-    KNOWS_COAST
+    KNOWS_COAST,
+    MARKED_PIPE,
+    LETTER_READ,
+    CHAIR_EMPTY,
+    STAMP_DOWN
 };
 typedef struct {
     int key, evidence, required[2];
@@ -192,7 +196,8 @@ bool canDiscuss(const Save *p, int site) {
            (site != FIG || mended(p, MEND_HEARTH)) && (site != ONDRA || (p->ember & MET_ONDRA)) &&
            (site != SHALE || (p->ember & MET_SHALE)) && (site != NUB || (p->ember & MET_NUB)) &&
            (site != NOD || (p->deep & MET_NOD)) && (site != TUCK || (p->deep & MET_TUCK)) && (site != EIDER || (p->deep & MET_EIDER)) &&
-           (site != MARRAM || (p->coast & MET_MARRAM)) && (site != BOOM || (p->coast & MET_BOOM));
+           (site != MARRAM || (p->coast & MET_MARRAM)) && (site != BOOM || (p->coast & MET_BOOM)) &&
+           (site != POSY || (p->city & MET_POSY)) && (site != BETTANY || (p->city & MET_BETTANY)) && (site != QUILL || (p->city & MET_QUILL));
 }
 bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
@@ -348,6 +353,14 @@ static bool available(const Save *p, const Topic *t) {
         return p->coast & SAW_KINGS_REST;
     case KNOWS_COAST:
         return p->coast & MET_BOOM;
+    case MARKED_PIPE:
+        return p->city & FELT_PIPE;
+    case LETTER_READ:
+        return p->city & GAVE_LETTER;
+    case CHAIR_EMPTY:
+        return p->city & SAW_THRONE;
+    case STAMP_DOWN:
+        return p->city & TOLD_QUILL;
     case SAW_PANES:
         return p->roadLife[PANE_FISH];
     case READ_HOLD_LOG:

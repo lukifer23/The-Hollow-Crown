@@ -264,6 +264,23 @@ Soundscape listenTo(const Game *g) {
         s.room = .5f;
         s.water = .12f;
         s.wind = .12f;
+    } else if (a == KINGS_REST) {
+        s.theme = M_CITY;
+        s.wind = .08f;
+        s.water = .3f * clamp((-12 - p->z) / 10, 0, 1);
+        s.fire = .4f * nearSound(p, 12, -8, 8);
+        s.room = .16f;
+    } else if (a == LONG_HALL) {
+        s.theme = M_VOICE;
+        s.room = .72f;
+        s.wind = .06f;
+    } else if (a == SUN_LOFT) {
+        s.theme = p->city & LID_OPEN ? M_COAST : M_HUSH;
+        s.room = .4f;
+        s.wind = p->city & LID_OPEN ? .2f : .08f;
+    } else if (a == ARMORY) {
+        s.theme = M_ARMORY;
+        s.room = .6f;
     } else if (a == LOOKING_ROOMS) {
         s.theme = M_LOOKING;
         s.room = .7f;
@@ -366,7 +383,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)

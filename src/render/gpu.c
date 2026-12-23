@@ -567,6 +567,22 @@ void cameraUniforms(GLuint id, int a) {
         Uniform4f(GetUniformLocation(id, "fog"), .72f * f, .87f * f, .92f * f, 118);
         return;
     }
+    if (a == KINGS_REST) {
+        Uniform4f(GetUniformLocation(id, "fog"), .3f, .27f, .43f, 92);
+        return;
+    }
+    if (a == LONG_HALL) {
+        Uniform4f(GetUniformLocation(id, "fog"), .17f, .15f, .27f, 56);
+        return;
+    }
+    if (a == SUN_LOFT) {
+        Uniform4f(GetUniformLocation(id, "fog"), .22f, .18f, .3f, 60);
+        return;
+    }
+    if (a == ARMORY) {
+        Uniform4f(GetUniformLocation(id, "fog"), .16f, .15f, .25f, 52);
+        return;
+    }
     if (a == TIDE_CAVES) {
         Uniform4f(GetUniformLocation(id, "fog"), .16f, .29f, .35f, 58);
         return;

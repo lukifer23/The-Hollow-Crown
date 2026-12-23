@@ -7,7 +7,7 @@ enum {
     ENAMEL = 0x184268,
     SEA = 0x1f91a0,
     INLAY = 0x86f2de,
-    QUILL = 0xffefb7,
+    PLUME_RIB = 0xffefb7,
     SAFFRON = 0xffae33,
     PATINA = 0xbe6535,
     INK_BLUE = 0x252445
@@ -66,7 +66,7 @@ static void wing(int j, V scapula, float span, float lift, float kick, float tim
     V hook = offset(wrist, j * (.53f + .69f * span), 1.28f + .43f * lift, .41f);
     limb(scapula, elbow, .59f, .36f, 7, ENAMEL);
     limb(elbow, wrist, .394f, .305f, 7, SAFFRON);
-    limb(wrist, hook, .261f, .024f, 6, QUILL);
+    limb(wrist, hook, .261f, .024f, 6, PLUME_RIB);
     hinge(elbow, .39f, j);
     hinge(wrist, .36f, j);
     for (int i = 0; i < 10; i++) {
@@ -77,7 +77,7 @@ static void wing(int j, V scapula, float span, float lift, float kick, float tim
                            .17f * sinf(time * 1.61f + u * 3) + lift * u * .62f,
                        -.92f - .98f * arc - u * .46f - kick * arc);
         quill(a, tip, .383f + arc * .087f, j, i % 2 ? 0x4284a5 : 0x295382,
-              i % 2 ? QUILL : 0xff9d3e);
+              i % 2 ? PLUME_RIB : 0xff9d3e);
         V b = offset(a, 0, .073f, .16f);
         quill(b, offset(part(a, tip, .63f), .08f * j, -.093f, .39f), .32f, j, i % 2 ? INLAY : SEA,
               0xffd162);
@@ -91,9 +91,9 @@ static void wing(int j, V scapula, float span, float lift, float kick, float tim
     V shoulder = offset(scapula, 0, .05f, 0);
     shell(shoulder, .79f, .79f, .9f, SAFFRON);
     quill(offset(shoulder, -.08f * j, .15f, .83f), offset(elbow, .61f * j, .61f, .89f), .45f, j,
-          QUILL, SAFFRON);
+          PLUME_RIB, SAFFRON);
     quill(offset(shoulder, .06f * j, -.09f, .83f), offset(elbow, .51f * j, .14f, .8f), .35f, j,
-          INLAY, QUILL);
+          INLAY, PLUME_RIB);
     limb(offset(elbow, 0, .084f, .365f), offset(wrist, 0, .11f, .316f), .089f, .135f, 5, PEARL);
     shell(offset(wrist, 0, 0, .338f), .239f, .309f, .17f, INLAY);
 }
@@ -105,7 +105,7 @@ static void legs(int j, float dip) {
     for (int i = -1; i <= 1; i++) {
         V toe = offset(heel, i * .438f, -.079f, .836f - (i == 0 ? 0 : .25f));
         limb(heel, toe, .127f, .082f, 5, SAFFRON);
-        limb(toe, offset(toe, i * .2f, -.071f, .31f), .108f, 0, 5, QUILL);
+        limb(toe, offset(toe, i * .2f, -.071f, .31f), .108f, 0, 5, PLUME_RIB);
     }
     limb(heel, hock, .11f, .149f, 6, SAFFRON);
     hinge(hock, .224f, j);
@@ -118,9 +118,9 @@ static void legs(int j, float dip) {
 static void head(V at, float lean, float glance, float blink, float open, Color eyeColor) {
     V bend = offset(at, glance * .31f, .73f - .53f * lean, -.505f + lean * .45f);
     V skull = offset(bend, glance, 1.32f - lean * 1.05f, .78f + lean * .48f);
-    limb(at, bend, .59f, .439f, 9, QUILL);
-    limb(bend, skull, .382f, .357f, 9, QUILL);
-    shell(bend, .439f, .41f, .53f, QUILL);
+    limb(at, bend, .59f, .439f, 9, PLUME_RIB);
+    limb(bend, skull, .382f, .357f, 9, PLUME_RIB);
+    shell(bend, .439f, .41f, .53f, PLUME_RIB);
     for (int i = 1; i <= 4; i++) {
         float u = i * .18f;
         V a = part(bend, skull, u), b = part(bend, skull, u + .053f);
@@ -132,7 +132,7 @@ static void head(V at, float lean, float glance, float blink, float open, Color 
     limb(bill, tip, .298f, .013f, 5, SAFFRON);
     limb(offset(bill, 0, -.217f, 0), offset(tip, 0, -.029f - open * .43f, 0), .172f, .003f, 5,
          PATINA);
-    shell(skull, .698f, .595f, .832f, QUILL);
+    shell(skull, .698f, .595f, .832f, PLUME_RIB);
     shell(offset(skull, 0, .292f, -.129f), .67f, .409f, .975f, ENAMEL);
     for (int j = -1; j <= 1; j += 2) {
         V eye = offset(skull, j * .467f, .082f, .41f);
@@ -154,7 +154,7 @@ static void breast(V p, int n, bool open, bool flash, float spin) {
     V center = offset(p, 0, -.31f, 1.39f);
     limb(offset(center, 0, 0, -.51f), center, 1.051f, .877f, 14, SAFFRON);
     wheel(offset(center, 0, 0, .019f), .79f, .74f, 24, INK_BLUE);
-    wheel(offset(center, 0, 0, .027f), .74f, .043f, 24, open ? INLAY : QUILL);
+    wheel(offset(center, 0, 0, .027f), .74f, .043f, 24, open ? INLAY : PLUME_RIB);
     if (n < FREE_WINGS) {
         if (open) {
             rune(n, offset(center, 0, 0, .12f), .56f, true, flash ? 0xffffff : INLAY);
@@ -192,12 +192,12 @@ void vesperModel(const Game *g) {
         quill(offset(body, i * .156f, .23f, -.69f),
               offset(body, i * .52f, -1.26f + .081f * sinf(time + i),
                      -3.56f + fabsf((float)i) * .389f),
-              .482f, i >= 0 ? 1 : -1, i % 2 ? QUILL : SEA, SUNLIT);
+              .482f, i >= 0 ? 1 : -1, i % 2 ? PLUME_RIB : SEA, SUNLIT);
     for (int j = -1; j <= 1; j += 2) {
         wing(j, offset(body, j * 1.01f, .36f, -.089f), span, lift, wind, time);
         for (int k = 0; k < 3; k++)
             quill(offset(body, j * .67f, .92f, .74f - k * .29f),
-                  offset(body, j * (1.21f + .28f * k), -1.17f, .77f - k * .45f), .317f, j, QUILL,
+                  offset(body, j * (1.21f + .28f * k), -1.17f, .77f - k * .45f), .317f, j, PLUME_RIB,
                   SAFFRON);
     }
     float blink = clamp(fabsf(fmodf(time + .4f, 4.1f) - .3f) * 11, .1f, 1);

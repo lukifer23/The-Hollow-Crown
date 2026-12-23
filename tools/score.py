@@ -69,6 +69,10 @@ phrases = {
     # In, and out, and a gull that wants the last word.
     "shells": ("D G A D","a - - f# - - / b - D - b - / a - - C# - - / D - - - . ."),
     "pebbles": ("G Em A Bm",". d g b g d / e - g b - - / C# - a e - a / b - - f# - -"),
+    "cobbles": ("Dm Bb F C", "d f a - g f / d - f - . . / c f a - g - / e - g - . ."),
+    "litwindow": ("Bb F Gm A", "D - . a - . / f - a - . . / g - bb a - g / e - - - . ."),
+    "onemorehour": ("Dm Dm Gm Dm", "d - - d e f / d - - . . . / g - f e - f / d - - - . ."),
+    "dongdong": ("Dm Am Dm A", "d - d - a - / e - e - . . / d - f - a - / c# - e - . ."),
     "smallchair": ("D Bm G D","f# - a - - - / f# - b - - - / g - b a g f# / d - - . . ."),
     "vanity": ("Em C Am Bm","e . g . b - / c . e . g - / a . c . E - / d - f# - . ."),
     "inn": ("D A G D", "a - d f# - a / C# - b a - e / d e g b - g / a - f# d - -"),
@@ -179,6 +183,9 @@ pieces = [
     ("DIM", 104, "mallet", "viol", "shadows _tiptoe tiptoe shadows _lullow tiptoe _shadows tiptoe"),
     ("COAST", 112, "harp", "reed", "shells _pebbles shells smallchair _tide pebbles _shells smallchair"),
     ("LOOKING", 108, "mallet", "viol", "vanity _tiptoe vanity shadows _vanity tiptoe vanity _shadows"),
+    ("CITY", 94, "harp", "reed", "cobbles _litwindow cobbles onemorehour _cobbles litwindow _onemorehour cobbles"),
+    ("VOICE", 80, "harp", "viol", "onemorehour _onemorehour decree onemorehour _lastorder onemorehour _decree onemorehour"),
+    ("ARMORY", 112, "mallet", "viol", "dongdong _tiptoe dongdong emptyhelm _dongdong tiptoe dongdong _emptyhelm"),
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
@@ -198,7 +205,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY")
     dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

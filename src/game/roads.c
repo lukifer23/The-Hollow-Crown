@@ -118,6 +118,27 @@ const Task *roadTo(int from, int to) {
     static const Task flats = {0, CAVE_OUT, "Out to the flats"};
     static const Task mirrors = {0, LOOK_GATE, "The red sign in the caves"};
     static const Task caves = {0, LOOK_OUT, "Back to the caves"};
+    static const Task sail = {0, CITY_RAFT, "Take the big raft"};
+    static const Task quay = {0, QUAY_RAFT, "The raft home"};
+    static const Task palace = {0, PALACE_DOOR, "Into the palace"};
+    static const Task hallOut = {0, PALACE_OUT, "Out to the square"};
+    static const Task loft = {0, LOFT_STAIRS, "Up to the sun loft"};
+    static const Task loftDown = {0, LOFT_DOWN, "Down to the hall"};
+    static const Task armory = {0, ARMORY_GATE, "The red sign by the palace"};
+    static const Task armoryOut = {0, ARMORY_OUT, "Back to the square"};
+    if (from == ARMORY && to != ARMORY)
+        return &armoryOut;
+    if (from == SUN_LOFT && to != SUN_LOFT)
+        return &loftDown;
+    if (from == LONG_HALL && to != LONG_HALL)
+        return to == SUN_LOFT ? &loft : &hallOut;
+    if (from == KINGS_REST && to != KINGS_REST)
+        return to == ARMORY ? &armory : to == LONG_HALL || to == SUN_LOFT ? &palace : &quay;
+    if (to >= KINGS_REST && to <= ARMORY && from != to) {
+        if (from == GLASS_COAST)
+            return &sail;
+        to = GLASS_COAST;
+    }
     if (from == LOOKING_ROOMS && to != LOOKING_ROOMS)
         return &caves;
     if (from == TIDE_CAVES && to != TIDE_CAVES)

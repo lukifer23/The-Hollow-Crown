@@ -671,7 +671,7 @@ static void ledgers(void) {
         for (int i = 0; j->kind != GATHER && i < j->count; i++)
             assert(!solid(j->where[i], j->stop[i].x, j->stop[i].z, .35f));
     }
-    puts("PASS ninety names in a sixty-four hole rack, and three very quiet slips");
+    puts("PASS ninety-eight names in a sixty-four hole rack, and three very quiet slips");
 }
 void deepChecks(void) {
     puzzles();

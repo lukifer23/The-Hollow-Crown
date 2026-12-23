@@ -747,6 +747,99 @@ Say hello to it afterwards and it gives you **a hand mirror**. After that, a shi
 
 </details>
 
+## Letter Forty-Two
+
+**King's Rest is the city you saw through the telescope.** It's evening there all day, because there's a lid over the sun. Everybody is warm and nobody is mean. **There is nothing to fight in this story.**
+
+Finish [Whose Chair Is It?](#whose-chair-is-it) first. Then the big raft on the beach will take you. It wants the tide **in**, so blow the shell if it's out. The raft home is always waiting at the quay.
+
+| The big raft | Evening, all day long |
+|---|---|
+| ![A traveler on a sunny beach by a big raft with a bathtub on it](shots/kingsrest/bigRaft.jpg) | ![A dusky city square with lamps under a round dark lid](shots/kingsrest/kingsRestQuay.jpg) |
+
+* **Posy** lights the lamps, and keeps one window lit in case anybody comes. You're the first.
+* **Bettany** bakes. She has a very good reason to be frightened of the cold. Hear her out.
+* **Quill** sits at a desk in the palace with a big stamp and a queue of nobody.
+* The cat on the quay would like its chin done.
+
+| Five marks on a warm pipe | Five to midnight |
+|---|---|
+| ![A gold pipe with blue, white, green, yellow and red marks](shots/kingsrest/warmPipe.jpg) | ![A big clock face stopped just before midnight](shots/kingsrest/cityClock.jpg) |
+
+You still have letter forty-two in your pocket. Nod said to put it in somebody's **hand**.
+
+![A palace clerk with a gold sash behind a desk in a very long hall](shots/kingsrest/readForty.jpg)
+
+<details>
+<summary>The voice</summary>
+
+It comes out of a gold horn by the curtain. Listen to it. Then **listen again**. A living thing never does the same breath twice.
+
+![A gold horn beside a tall red curtain](shots/kingsrest/theVoice.jpg)
+
+</details>
+
+<details>
+<summary>The three rings</summary>
+
+The stairs on the right go up to the sun loft. The lid over the city is three rings, one inside another, with a gap in each. Line up the gaps and some sun gets in.
+
+**Each handle turns its own ring and gives the next one a nudge.** So start with the big ring on the left. When it's lined up, do the middle one, and then the small one. You can't break it.
+
+| Turn the big one first | There it is |
+|---|---|
+| ![A traveler at a red wheel beside a floor of rings](shots/kingsrest/bigRing.jpg) | ![Thin rays of sun coming down on lined-up rings](shots/kingsrest/sunComesIn.jpg) |
+
+</details>
+
+<details>
+<summary>Behind the curtain</summary>
+
+The sun lands on the curtain and down it comes.
+
+![A small wooden chair inside a huge gold one, with a folded coat on it](shots/kingsrest/emptyThrone.jpg)
+
+A folded coat, a cold cup and a note. There is nobody there. There hasn't been for a very long time. He was frightened of one bad winter, and he gave an order, and everybody after him thought that somebody else was allowed to stop it.
+
+Look at the chair under all that gold. You've seen it before, in the picture.
+
+Tell Quill. You get 100 XP, **the lamplighter's cape** for the Outfits page and **a lit window** for the cottage. The pipes stay warm for now. Turning them off is something everybody has to talk about, at one table, and that comes later.
+
+| Everybody has a turn standing in it | A row of little lit windows |
+|---|---|
+| ![A stripe of sunlight across a dusky city square](shots/kingsrest/stripeOfSun.jpg) | ![A dark blue cape with glowing windows round the hem](shots/kingsrest/lampCapeBack.png) |
+
+The jobs board has slips from King's Rest after that. They're all peaceful.
+
+</details>
+
+### The armory
+
+There's a red sign on the right-hand side of the square. **You never need to go in.** The first press of **A** reads it, and only the second goes through. The palace armor is still on duty in there, and nobody has ever told it to stop.
+
+| The sign | The gold line |
+|---|---|
+| ![A red sign beside a dark doorway](shots/kingsrest/armorySign.jpg) | ![A gold line across the floor of a hall of shields](shots/kingsrest/armoryLine.jpg) |
+
+The lamp by the door is safe, and nothing in there crosses the gold line. If you fall you wake up by the lamp with everything you had.
+
+<details>
+<summary>What's in there</summary>
+
+* **Tin Guards** hold a tea tray in front of them. Hit the tray and it only goes *dong*. Go round it, or wait until they've had a swing.
+* **Mothlights** are big moths who have borrowed the lamps. They're quick and not very strong.
+* **The Empty Armor** does **whatever you did last**. Swing and it swings. Shoot and it throws. Cast and it makes a ring.
+
+So what does it do if you do nothing at all? Put your shield up, stay where you are and find out. **Stand still three times** and it sits down on a bucket, very pleased. You can fight it instead if you'd rather.
+
+| It copies you | Off duty at last |
+|---|---|
+| ![A tall suit of armor with a crown copying a traveler](shots/kingsrest/emptyArmor.jpg) | ![The suit of armor sitting down quietly](shots/kingsrest/offDuty.jpg) |
+
+Say hello to it afterwards and it gives you **a spare strap**. Blocking takes a little less out of you after that, wherever you are. There are two chests as well.
+
+</details>
+
 ## The Second Knock
 
 **Act IV begins in Bellbough.** Any traveler can take this road. You can leave the cottage on an older save, bring the news from the Watch or head out before meeting Orrin. To catch up, use **Start → Y** and press **Left** to see the last page of your illustrated memories.

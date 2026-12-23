@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS ? 7.9f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -537,6 +537,68 @@ void underMap(Game *g) {
         source(STAR_WINDOW, I_CROWN, p->coast & WINDOW_WHOLE ? TEAL : GOLD);
         source(OLD_PICTURE, I_BOOK, p->coast & SAW_PICTURE ? TEAL : p->coast & TURNED_SUN ? GOLD : MUTED);
         line = p->coast & TURNED_SUN ? "The picture is on the right-hand wall." : "Mirror to mirror to mirror, then the window. The dots show where the sun is going now.";
+        break;
+    }
+    case KINGS_REST:
+    case LONG_HALL:
+    case ARMORY: {
+        bool city = p->area == KINGS_REST, hall = p->area == LONG_HALL;
+        const CryptWall *walls = city ? cityWalls : hall ? hallWalls : armoryWalls;
+        int count = city ? cityWallCount : hall ? hallWallCount : armoryWallCount;
+        if (hall)
+            rect(mx(-1.5f), my(14.4f), mx(1.5f) - mx(-1.5f), my(-16.4f) - my(14.4f), 0x7c3350, 255);
+        for (int i = 0; i < count; i++) {
+            const CryptWall *w = walls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
+                 my(w->z - w->deep) - my(w->z + w->deep), city && i > 5 ? 0x8f8cb8 : city ? 0x7a6a92 : hall && i < 5 ? 0x7f7ca8 : 0xb98452, 255);
+        }
+        if (city) {
+            rect(mx(-12.1f), my(19), 5, my(-23) - my(19), 0xd9a648, 255);
+            if (p->city & LID_OPEN)
+                rect(mx(1.4f), my(20), mx(2.8f) - mx(1.4f), my(-23) - my(20), 0xffe9a8, 255);
+            source(POSY, I_LAMP, p->city & MET_POSY ? TEAL : GOLD);
+            source(WARM_PIPE, I_SPARK, p->city & FELT_PIPE ? TEAL : GOLD);
+            source(BETTANY, I_PEOPLE, p->city & MET_BETTANY ? TEAL : GOLD);
+            source(CITY_CLOCK, I_BELL, CREAM);
+            source(QUAY_CAT, I_PAW, p->city & MET_CAT ? TEAL : GOLD);
+            source(PALACE_DOOR, I_CROWN, p->city & TOLD_QUILL ? TEAL : GOLD);
+            source(ARMORY_GATE, I_SHIELD, p->city & BEAT_ARMOR ? TEAL : RUST);
+            line = p->city & LID_OPEN ? "There's a stripe of sun up the middle of the street. Everybody is taking turns."
+                                      : "The palace is at the top. The red sign is dangerous, and nobody has to go.";
+        } else if (hall) {
+            source(QUILL, I_PEOPLE, p->city & TOLD_QUILL ? TEAL : GOLD);
+            source(LETTER_HOLES, I_BOOK, p->city & READ_HOLES ? TEAL : CREAM);
+            source(VOICE_HORN, I_BELL, p->city & SAME_COUGH ? TEAL : GOLD);
+            source(LOFT_STAIRS, I_SUN, p->city & LID_OPEN ? TEAL : p->city & SAME_COUGH ? GOLD : MUTED);
+            source(GOLD_CHAIR, I_CROWN, p->city & SAW_THRONE ? TEAL : p->city & LID_OPEN ? GOLD : MUTED);
+            line = p->city & LID_OPEN ? "The sun has come in, right down to the far end." : "Quill's desk is on the left. The curtain is at the far end.";
+        } else {
+            rect(mx(-14.8f), my(ARMORY_LINE - .9f) - 1, mx(14.8f) - mx(-14.8f), 3, GOLD, 255);
+            source(ARMORY_LAMP, I_LAMP, GOLD);
+            source(POLISH_CHEST, I_PACK, p->city & POLISH_HOARD ? TEAL : GOLD);
+            source(HELMET_CHEST, I_PACK, p->city & HELMET_HOARD ? TEAL : GOLD);
+            if (p->city & BEAT_ARMOR)
+                source(LAST_ARMOR, I_HEART, p->city & SPARE_STRAP ? TEAL : GOLD);
+            line = p->city & BEAT_ARMOR ? "It's at the north end, having a sit down."
+                                        : "Everything south of the gold line is safe. The big one does whatever you did last.";
+        }
+        break;
+    }
+    case SUN_LOFT: {
+        bool open = p->city & LID_OPEN;
+        static const Color bronze[] = {0x8a6a5a, 0x6f5a72, 0x54607e};
+        for (int k = 0; k < LID_RINGS; k++) {
+            float r = 3.9f - 1.2f * k, turn = open ? 0 : lidStep(&g->lid, k) * PI / 4;
+            for (int i = 0; i < 40; i++) {
+                float a = turn + i * PI / 20;
+                bool gap = i < 2 || i > 38;
+                rect(mx(r * sinf(a)) - 4, my(r * cosf(a)) - 4, 8, 8, gap ? GOLD : bronze[k], 255);
+            }
+            source(RING_HANDLE + k, I_SUN, open || !lidStep(&g->lid, k) ? TEAL : GOLD);
+        }
+        rect(mx(0) - 2, my(5.4f), 5, 10, CREAM, 255);
+        source(LOFT_WINDOW, I_COMPASS, p->city & SAW_HOMEWARD ? TEAL : CREAM);
+        line = open ? "All three gaps line up. The sun is coming in." : "Bring all three gaps round to the white mark. Big ring first, then middle, then small.";
         break;
     }
     case LOOKING_ROOMS:
@@ -904,6 +966,10 @@ void underMap(Game *g) {
           : p->area == TIDE_CAVES               ? "Out to the flats"
           : p->area == OBSERVATORY              ? "Out to the island"
           : p->area == LOOKING_ROOMS            ? "Back to the caves"
+          : p->area == KINGS_REST               ? "The raft home"
+          : p->area == LONG_HALL                ? "Out to the square"
+          : p->area == SUN_LOFT                 ? "Down to the hall"
+          : p->area == ARMORY                   ? "Back to the square"
           : p->area == HOURWELL                 ? "To the Noon Cage"
           : p->area == MERIDIAN                 ? "To the sky wheel"
           : p->area == POST_LOFT                ? "To Twelve Beds"

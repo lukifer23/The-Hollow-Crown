@@ -3,7 +3,8 @@
 // two legacy victories are kept in the original quest flags.
 enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN,
        HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, RATTLER, BIG_CAP, STILTS, BRIAR_KING, OLD_CORD,
-       POTLING, SKILLET, BIG_COPPER, CLINKER, HUFFER, COLOSSUS, DIMLING, SNUFFER, BIG_DIM, BOTTLER, GLIMMER, LOOKING, SPECIES };
+       POTLING, SKILLET, BIG_COPPER, CLINKER, HUFFER, COLOSSUS, DIMLING, SNUFFER, BIG_DIM, BOTTLER, GLIMMER, LOOKING,
+       TIN_GUARD, MOTHLIGHT, EMPTY_ARMOR, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -48,7 +49,10 @@ enum {
     LOOK_FOES = DEEP_END, // Three bottlers and three glimmers in the looking rooms
     LOOKING_FOE = LOOK_FOES + 6,
     LOOK_END,
-    ENCOUNTERS = LOOK_END
+    ARMOR_FOES = LOOK_END, // Four tin guards and three mothlights in the armory
+    EMPTY_FOE = ARMOR_FOES + 7,
+    ARMOR_END,
+    ENCOUNTERS = ARMOR_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;

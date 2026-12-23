@@ -271,6 +271,22 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {LOOKING_ROOMS, SHELL_CHEST, -14.2f, -4, .5f, .5f, .8f},
                                    {LOOKING_ROOMS, FRAME_CHEST, 14.2f, -4, .5f, .6f, .9f},
                                    {LOOKING_ROOMS, LAST_MIRROR, 0, 17.6f, 1.2f, .4f, 3},
+                                   {KINGS_REST, POSY, -6.4f, -12.2f, .45f, 0, 1.6f},
+                                   {KINGS_REST, WARM_PIPE, -11.8f, -5.4f, .5f, 2, 1.1f},
+                                   {KINGS_REST, BETTANY, 11.4f, -5.2f, .45f, 0, 1.6f},
+                                   {KINGS_REST, YEAR_NOTICE, 5.4f, 8.2f, .9f, .2f, 2},
+                                   {KINGS_REST, QUAY_CAT, 7.7f, -18.4f, .5f, 0, .5f},
+                                   {KINGS_REST, ARMORY_GATE, 19.2f, 16.4f, .4f, .7f, 2},
+                                   {LONG_HALL, TAKE_NUMBER, 3.6f, -12, .3f, .3f, 1.4f},
+                                   {LONG_HALL, LETTER_HOLES, -11.4f, .6f, .4f, 3.4f, 3.4f},
+                                   {LONG_HALL, VOICE_HORN, -4, 11.8f, .7f, .6f, 2},
+                                   {LONG_HALL, GOLD_CHAIR, 0, 15.4f, 2, 1.2f, 4},
+                                   {SUN_LOFT, RING_HANDLE, -7.8f, 1, .5f, .5f, 1.4f},
+                                   {SUN_LOFT, RING_HANDLE + 1, 0, 8, .5f, .5f, 1.4f},
+                                   {SUN_LOFT, RING_HANDLE + 2, 7.8f, 1, .5f, .5f, 1.4f},
+                                   {ARMORY, ARMORY_LAMP, 5.8f, -16.2f, .4f, .4f, 2},
+                                   {ARMORY, POLISH_CHEST, -14.2f, -4, .5f, .5f, .8f},
+                                   {ARMORY, HELMET_CHEST, 14.2f, -4, .5f, .6f, .9f},
                                    {THORN_COURT, KEEP_ORDER, -6, -16.9f, 1, .4f, 2},
                                    {THORN_COURT, COURT_LAMP, 6, -16.6f, .35f, .35f, 1.9f},
                                    {THORNWILD, THISTLE, 6.6f, -23.6f, .42f, 0, 1.6f},
@@ -409,6 +425,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area >= UNDERDEEP && area <= UNLIT_ROOMS && deepSolid(area, x, z, r, height))
             return true;
         if (area >= GLASS_COAST && area <= LOOKING_ROOMS && coastSolid(area, x, z, r, height))
+            return true;
+        if (area >= KINGS_REST && area <= ARMORY && citySolid(area, x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

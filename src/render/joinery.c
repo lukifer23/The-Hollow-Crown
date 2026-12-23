@@ -696,6 +696,21 @@ static void smallWindow(float t) {
     limb((V){0, .27f, -.016f}, (V){0, .3f, -.016f}, .014f, .012f, 5, 0xfff3cd);
 }
 
+// A window out of King's Rest, with the shutters open. It lights itself at dusk.
+static void litWindow(float t) {
+    box3(0, 0, 0, .27f, .05f, .12f, 0x343258);
+    box3(0, .05f, .02f, .24f, .56f, .05f, 0x6a5a82);
+    box3(0, .1f, -.035f, .17f, .42f, .02f, shade(0xffe9a8, .97f + .03f * sinf(t * 5)));
+    box3(0, .1f, -.06f, .012f, .42f, .012f, 0x343258);
+    box3(0, .3f, -.06f, .17f, .014f, .012f, 0x343258);
+    for (int s = -1; s <= 1; s += 2)
+        box3(.27f * s, .09f, -.07f, .08f, .44f, .016f, 0x3d3a5e);
+    for (int s = -1; s <= 1; s += 2)
+        quad((V){.3f * s, .58f, -.1f}, (V){0, .84f, -.1f}, (V){0, .84f, .12f}, (V){.3f * s, .58f, .12f}, 0x2f4f66);
+    tri((V){-.24f, .6f, -.05f}, (V){.24f, .6f, -.05f}, (V){0, .8f, -.05f}, 0x7a6a94);
+    taper(.1f, .1f, -.09f, .025f, .022f, .1f, 6, 0xf2e6cc);
+    taper(.1f, .2f, -.09f, .018f, .002f, .05f + .008f * sinf(t * 9), 5, 0xffb45c);
+}
 // Blown by two people laughing. There's a bubble in it the shape of a bean.
 static void greenPane(float t) {
     box3(0, 0, .02f, .24f, .05f, .12f, 0xa98d74);
@@ -717,7 +732,7 @@ static void smallPiece(const Save *p, int id, float t) {
     if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
          id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
          id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT ||
-         id == CHOIR_GLASS || id == GREEN_PANE) &&
+         id == CHOIR_GLASS || id == GREEN_PANE || id == LIT_WINDOW) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -774,6 +789,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case GREEN_PANE:
         greenPane(t);
+        break;
+    case LIT_WINDOW:
+        litWindow(t);
         break;
     case OTTER_PRINT:
         fourOtters(t);

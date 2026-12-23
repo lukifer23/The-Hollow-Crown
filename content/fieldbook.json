@@ -693,6 +693,50 @@
       "text": "She sits where she likes, on what she likes. If you hurry her she gets heavier. If you wait she may decide it was her idea.",
       "look": "Go through the gap the sleeper left, and look on the dune.",
       "note": "Stand still beside her for a bit. She gave me the white glass and looked the other way."
+    },
+    {
+      "id": 63,
+      "key": "LEAF_TINGUARD",
+      "group": "NIGHT_BOOK",
+      "name": "Tin guard",
+      "type": "Armor, on duty",
+      "home": "The armory",
+      "text": "It keeps its tray up in front, very neatly. Hit the tray and it goes 'dong'. Nobody ever told it that it has a back.",
+      "look": "Read the red sign by the palace. The armory is past it.",
+      "note": "Go round it, or wait until it has had its swing. It goes off duty looking relieved."
+    },
+    {
+      "id": 64,
+      "key": "LEAF_MOTHLIGHT",
+      "group": "NIGHT_BOOK",
+      "name": "Mothlight",
+      "type": "Moth, with its own lamp",
+      "home": "The armory",
+      "text": "It couldn't find a lamp, so it became one. It throws small sparks and then feels bad about it.",
+      "look": "Read the red sign by the palace. The armory is past it.",
+      "note": "Step to one side when it glows. Afterwards it goes and sits on a real lamp."
+    },
+    {
+      "id": 65,
+      "key": "LEAF_EMPTY",
+      "group": "NIGHT_BOOK",
+      "name": "The Empty Armor",
+      "type": "Armor, nobody in",
+      "home": "The armory",
+      "text": "It's waited so long for an order that it copies whoever turns up. Swing and it swings. Throw and it throws. Stand still and see.",
+      "look": "Read the red sign by the palace. The armory is past it.",
+      "note": "I did nothing at all, three times. It did nothing back, and then it sat down with me."
+    },
+    {
+      "id": 66,
+      "key": "LEAF_QUAYCAT",
+      "group": "FRIENDS_BOOK",
+      "name": "Quay cat",
+      "type": "Cat, retired",
+      "home": "King's Rest",
+      "text": "Gray, wide and warm all the way through. Lies on the bit of the quay with a pipe under it. Has never once hurried.",
+      "look": "Take the big raft to King's Rest, and look on the quay.",
+      "note": "I did its chin. It moved over about an inch, which is a great honor."
     }
   ]
 }

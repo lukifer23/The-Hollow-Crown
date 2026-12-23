@@ -80,3 +80,4 @@ roadhouse
 emberfall
 underdeep
 glasscoast
+kingsrest

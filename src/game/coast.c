@@ -133,7 +133,7 @@ const Chapter *coastChapter(const Save *p) {
 // Low, high, or don't mind.
 static int tideFor(int site) {
     return site == ROCK_POOL || site == CAVE_MOUTH                      ? 1
-           : site == SAFE_NET || site == RAFT_OUT || site == RAFT_HOME ? -1
+           : site == SAFE_NET || site == RAFT_OUT || site == RAFT_HOME || site == CITY_RAFT ? -1
                                                                        : 0;
 }
 // Whatever the errand, the raft comes first, and before the raft, the tide.

@@ -4,7 +4,7 @@
 // chest and both eyes clear. The secondaries lag the wrist on each stroke.
 enum {
     PLUM = 0x553059,
-    QUILL = 0x853450,
+    PLUME_RIB = 0x853450,
     TERRACOTTA = 0xc34f43,
     MARIGOLD = 0xfa9c34,
     HONEY = 0xffcd55,
@@ -37,7 +37,7 @@ static void wing(const Joint *j, const SkyPose *p, int s, bool far) {
     tri(pivot, elbow, wrist, MARIGOLD);
     tri(pivot, elbow, last, TERRACOTTA);
     limb(pivot, elbow, .212f, .128f, 4, PLUM);
-    limb(elbow, wrist, .14f, .104f, 4, QUILL);
+    limb(elbow, wrist, .14f, .104f, 4, PLUME_RIB);
     V nail = pt(j, s * (1.22f + 1.98f * fly * cosf(upper)),
                 1.72f - .98f * fly + 1.88f * sinf(upper), .37f + 1.41f * fly);
     limb(wrist, nail, .107f, 0, 5, SILK);
@@ -65,7 +65,7 @@ static void wing(const Joint *j, const SkyPose *p, int s, bool far) {
             tri(root, left, stripe, gold);
             tri(root, stripe, right, k % 2 ? MARIGOLD : 0xffb942);
             quad(left, prev, notch, stripe, k % 2 ? TERRACOTTA : 0xb7444d);
-            quad(stripe, notch, tip, right, k % 2 ? QUILL : TERRACOTTA);
+            quad(stripe, notch, tip, right, k % 2 ? PLUME_RIB : TERRACOTTA);
             if (!far) {
                 V seed = between(root, notch, .59f),
                   side = scaleV(addV(tip, scaleV(prev, -1)), .115f);
@@ -74,7 +74,7 @@ static void wing(const Joint *j, const SkyPose *p, int s, bool far) {
                       addV(between(root, notch, .74f), shift), side, k % 2 ? SILK : 0xffda67,
                       k % 2 ? HONEY : SILK);
                 if (k == 2)
-                    limb(seed, addV(seed, scaleV(j->y, .033f)), .103f, .081f, 5, QUILL);
+                    limb(seed, addV(seed, scaleV(j->y, .033f)), .103f, .081f, 5, PLUME_RIB);
             }
         }
         if (!far || !k)
@@ -104,7 +104,7 @@ static void crown(const Joint *j, float t, bool far, float rest) {
     limb(pt(&face, 0, 0, -.074f), cheek, .39f, .47f, 7, MARIGOLD);
     limb(cheek, snout, .471f, .253f, 7, HONEY);
     limb(pt(&face, 0, -.22f, .27f), pt(&face, 0, -.174f, .956f), .269f, .191f, 6, SILK);
-    limb(snout, pt(&face, 0, -.095f, 1.095f), .247f, .118f, 6, QUILL);
+    limb(snout, pt(&face, 0, -.095f, 1.095f), .247f, .118f, 6, PLUME_RIB);
     for (int s = -1; s <= 1; s += 2) {
         V horn = pt(&face, .476f * s, .65f, -.24f);
         limb(pt(&face, .245f * s, .254f, .26f), horn, .186f, .094f, 5, PLUM);
@@ -141,7 +141,7 @@ static void tail(const Joint *j, float t, float fold, bool far) {
         V tip = pt(j, u * (.986f * sinf(t * 1.691f - 4 * u) + fold),
                    -.54f * sinf(PI * u) - .762f * fold * u, -.916f - 4.19f * u);
         float r = .421f - .37f * u;
-        limb(prev, tip, r + .37f / n, r, far ? 4 : 6, i % 2 ? TERRACOTTA : QUILL);
+        limb(prev, tip, r + .37f / n, r, far ? 4 : 6, i % 2 ? TERRACOTTA : PLUME_RIB);
         if (!far || i == 2)
             plume(prev, addV(tip, scaleV(j->y, .17f + 1.21f * r)), scaleV(j->z, .39f - u * .23f),
                   HONEY, MARIGOLD);
@@ -158,7 +158,7 @@ Joint sailback(SkyPose p, float t, bool far) {
     rootJoint(&root, (V){p.x, p.y, p.z}, p.yaw, 1);
     rotateJoint(&j, &root, (V){0}, -p.pitch, 0, p.roll);
     V rump = pt(&j, 0, 0, -.89f);
-    limb(pt(&j, 0, .031f, -1.59f), rump, .343f, .583f, 6, QUILL);
+    limb(pt(&j, 0, .031f, -1.59f), rump, .343f, .583f, 6, PLUME_RIB);
     limb(rump, pt(&j, 0, .048f, .512f), .589f, .681f, 8, TERRACOTTA);
     limb(pt(&j, 0, .048f, .501f), pt(&j, 0, .083f, .99f), .68f, .423f, 7, MARIGOLD);
     limb(pt(&j, 0, -.324f, -.82f), pt(&j, 0, -.196f, .92f), .281f, .45f, 6, SILK);
@@ -172,7 +172,7 @@ Joint sailback(SkyPose p, float t, bool far) {
             V heel = pt(&j, s * .48f, -.60f - .538f * p.fold, .764f * k - 1.07f + .83f * p.fold);
             if (p.fold > .97f)
                 heel.y = ground(heel.x, heel.z) + .132f;
-            limb(hip, knee, .24f, .185f, 4, QUILL);
+            limb(hip, knee, .24f, .185f, 4, PLUME_RIB);
             limb(knee, heel, .164f, .095f, 4, PLUM);
             limb(heel, addV(heel, vector(&j, (V){0, -.022f, .41f * p.fold - .18f})), .144f, .107f,
                  4, MARIGOLD);

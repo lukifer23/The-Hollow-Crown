@@ -37,6 +37,9 @@ enum {
     M_DIM,
     M_COAST,
     M_LOOKING,
+    M_CITY,
+    M_VOICE,
+    M_ARMORY,
     THEMES
 };
 

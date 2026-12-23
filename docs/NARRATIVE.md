@@ -53,7 +53,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 | V · The Hollow Crown | Who gets the sixth chair? | The Glass Coast preserves the original image. In King's Rest, hear the order come from an empty throne. Find the price of obeying it and the families who still want it obeyed. |
 | VI · A new dawn | Who gets to answer next year? | Use the five fires and the singers to settle the first debt. Decide the future of the reserve in public. Return to a changed home. |
 
-### Where the traveler can go in 0.84
+### Where the traveler can go in 0.85
 
 The first three acts have playable journeys. Their open questions travel forward. This table describes evidence a traveler can earn in each part of the game. No one at the next stop gets to assume it.
 
@@ -62,8 +62,8 @@ The first three acts have playable journeys. Their open questions travel forward
 | I · Playable | Orrin buried the clapper. His family remembers Rime. The broken shell, height chart, first hearth and chimes connect Cinder to a line of singers. A singer who stayed behind can answer through the bell. | Who tied the rope? Why did the hour return on this particular morning? |
 | II · Playable investigations | The omission of Osier, the register and the school account for Miss Lark and her seven. The Waterworks choice changes one river. At Saltwake, a letter can put Bess inside the enormous load that passed as empty. | Who wanted the bell moved? Where did the runners end? Bess got out and cannot testify to the bell's final destination. |
 | III · Playable through the signal | Five hours at Bellwater teach the scale of one local debt. The letters, five offices, scarred die and child's refusal challenge the claim that one hand could answer for all. All 43 got clear. Vesper is free. The repeated cough survives either signal. The stag can lead to a separate promise for one winter. | Who still wants that hour? Did the baker's family get another hearing in spring? |
-| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. [Owlhold](#leave-a-light-on) shows that wardens saw the bell go down the night road and were told to say nothing. Somebody at the water still answers a goodnight. [The Drowned March](#the-bell-in-the-water) puts Sedge in front of the traveler and the bell's own words prove it is Osier's. It was hung there with care. [The Drowned Choir](#the-keeper-under-the-water) lets the River Warden say why, and shows that the voice in the pipe is a recording while the breath below is alive. [Emberfall](#a-splinter-in-the-mountain) lets the traveler hear the mountain breathe, read the plate on the drill that hurt it and take the splinter out. [Hushwater](#somebody-singing-low) says what the light cost the people beside the sleeper, and lets the sleeper look at the traveler once. | Who gave the order, why nobody switched it off, and why nobody at the palace answered forty-one letters. |
-| V · Opening playable | The Watch's guest and the bedtime story already suggest a place for someone without office. [The Glass Coast](#whose-chair-is-it) shows the picture. Five neighbors, five chairs, and a small sixth one left empty on purpose for whoever lives here next year. | Say who sat in it, and what that cost. Let households in King's Rest speak before the player confronts the voice. |
+| IV · Opening playable | [Bellbough](#the-second-knock) tests a new refusal, reaches Sedge and gives the traveler a destination beyond the blocked steps. The test works before the Watch or the stag. [Owlhold](#leave-a-light-on) shows that wardens saw the bell go down the night road and were told to say nothing. Somebody at the water still answers a goodnight. [The Drowned March](#the-bell-in-the-water) puts Sedge in front of the traveler and the bell's own words prove it is Osier's. It was hung there with care. [The Drowned Choir](#the-keeper-under-the-water) lets the River Warden say why, and shows that the voice in the pipe is a recording while the breath below is alive. [Emberfall](#a-splinter-in-the-mountain) lets the traveler hear the mountain breathe, read the plate on the drill that hurt it and take the splinter out. [Hushwater](#somebody-singing-low) says what the light cost the people beside the sleeper, and lets the sleeper look at the traveler once. | King's Rest answers who gave the order, why nobody switched it off and what became of the letters. |
+| V · Playable | The Watch's guest and the bedtime story already suggest a place for someone without office. [The Glass Coast](#whose-chair-is-it) shows the picture. Five neighbors, five chairs, and a small sixth one left empty on purpose for whoever lives here next year. [King's Rest](#letter-forty-two) lets the households speak first, reads letter forty-two and finds the same small chair with a gold one built round it. Nobody is in it. | What happens to the warmth, and who decides. |
 | VI · Planned | Choices about heat, a safe road, the river and free passage can supply witnesses. | Explain the three-century term, hold the public choice, show the cost of both settlements and bring the traveler back to the untied bell. |
 
 A returning 0.69 traveler may know the two voices in the Well. A 0.70 partner may know the weight rule and a 0.71 naturalist the spring promise. A 0.72 traveler may have a sky at home. Their illustrated pages come from saved evidence. Any of them can take Tansy's slip or go directly east, and from there on to Owlhold and the March. Keep the receipt available as evidence even for someone who never followed a single optional lead.
@@ -343,19 +343,33 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
 
+## Letter Forty-Two
+
+Playable since 0.85. The traveler puts the last letter in somebody's hand, and finds out who has been saying "one more hour".
+
+* **Who gave the order.** The last emperor. He was kind and he was frightened. One winter so cold that bread froze in the oven had made people very ill, and he promised it would never happen again. His note says so. "One bad winter. I could not bear another. I will get up when it is warm." He died a very long time ago. He was not wicked, and the game never says he was.
+* **Why nobody switched it off.** Everybody thought somebody else was allowed to. The voice is a recording going round, HE WILL SEND WORD is a stamp, and each of them kept waiting for the other. That is the whole mystery, and there is no villain in it.
+* **What the traveler can prove.** The voice says the same words with the same cough in the same place. The seat holds a folded coat, a cold cup and a note. The small wooden chair inside the gold one is the chair from the picture. The five marks on the pipe are the five households.
+* **The citizens never knew.** Posy did not know the marks belonged to anyone. Quill thought the letters were read. Bettany knew enough to be afraid, and says so. Let her argument stand. Forty people's breakfast is a real thing.
+* **Letter forty-two is delivered.** It is the first one ever opened. Quill reads it out, and later puts the stamp in a drawer and writes back to all five valleys. The other forty-one are in the letter holes.
+* **The pipes are still on.** Quill cannot turn them off with a thousand people in their socks, and the traveler is not asked to. Nothing about the reserve, the debt or the bell rope is settled here.
+* **The clock.** It stopped at five to midnight on the last night of the year. If next year never comes, nobody has to share. The empty chair was for whoever lives here next year, and that is why it matters.
+* **The Empty Armor** copies the last thing the traveler did. It is the idea from the looking rooms with nobody inside it, and it can be settled by doing nothing. It is optional, and no fact the story needs is past the red sign.
+* **Still open.** What to do with the warmth. Who sits at the table. What *The Shared Dawn* and *The Returned Hours* each cost. Who tied the bell rope. The sixth hook, the sixth stool and the sixth chair.
+
 ## Whose Chair Is It?
 
 Playable since 0.84. The answer to who the sixth chair was for.
 
 * **What the traveler can prove.** The picture is older than the palace. It shows five neighbors with their fires and five chairs, and a sixth that is small, plain and empty. The words under it say it is for whoever lives here next year. It was left empty on purpose and it was never a throne.
 * **What the traveler can't prove.** Who sat in it, who gave the order and who stamped the letters. Nobody on the beach knows. Nobody should guess.
-* **King's Rest can be seen and not reached.** It is a city on a hill across the water with something round between it and the sun, even at noon. One window is lit. The telescope says what is there and nothing about why. There is no boat to it yet.
+* **King's Rest can be seen and not reached.** It is a city on a hill across the water with something round between it and the sun, even at noon. One window is lit. The telescope says what is there and nothing about why. The big raft goes there since 0.85.
 * **People who already knew.** Marn keeps a chair by the window and thought it was only her being soft. Ondra's mother made the sixth stool shorter than the others. Both understand it when the traveler tells them. That is how a true thing lasts for three hundred years, in habits.
 * **Mending is the point.** The green piece was lost for good, so Marram and the traveler make a new one. It is wonky, and it is in the window, and the picture works. A mended thing isn't a worse one.
 * **Letter forty-two stays in the pocket.** Nobody here asks for it.
 * **Uncle Boom** is what happens when a loud person is born in a quiet town. He moved so that others could sleep. He misses them, and they miss him. Never make him the joke without the kindness.
 * **The mirrors only ever copied.** They were kept by a court that looked at itself all day. The Tall Mirror is settled by a compliment. It is optional, and no fact the story needs is past the red sign. In King's Rest the Hollow King borrows the traveler's own moves, and this is where that idea is first met safely.
-* **Still open.** Who gave the order, who stamped the letters, and who has been sitting in a chair meant for next year.
+* **Left open here.** Who gave the order, who stamped the letters, and who has been sitting in a chair meant for next year. [King's Rest](#letter-forty-two) answers all three.
 
 ## Somebody Singing Low
 

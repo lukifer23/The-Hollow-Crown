@@ -125,6 +125,14 @@ int research(const Save *p, int i) {
         return known(p->coast & SAW_LOOKING, p->coast & BEAT_LOOKING);
     case LEAF_GULL:
         return known(p->coast & ENTERED_COAST, p->coast & PIECE_WING);
+    case LEAF_TINGUARD:
+        return known(p->city & SAW_GUARD, p->city & BEAT_GUARD);
+    case LEAF_MOTHLIGHT:
+        return known(p->city & SAW_MOTHLIGHT, p->city & BEAT_MOTH);
+    case LEAF_EMPTY:
+        return known(p->city & SAW_EMPTY, p->city & BEAT_ARMOR);
+    case LEAF_QUAYCAT:
+        return known(p->city & ENTERED_CITY, p->city & MET_CAT);
     case LEAF_BRIAR_KING:
         return known(p->court & SAW_KING, p->court & SENT_WORD);
     case LEAF_REED:

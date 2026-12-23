@@ -326,6 +326,14 @@ void room(int a) {
         starRoom();
     else if (a == LOOKING_ROOMS)
         lookingRooms();
+    else if (a == KINGS_REST)
+        kingsRest();
+    else if (a == LONG_HALL)
+        longHall();
+    else if (a == SUN_LOFT)
+        sunLoft();
+    else if (a == ARMORY)
+        armoryRoom();
     else if (inSkyworks(a) || a == NIGHT_ROOM)
         skyRoom(a);
     else if (inCitadel(a))

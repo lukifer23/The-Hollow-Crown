@@ -535,8 +535,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
-                      current[:92]+pack('<II',0xd0001,49), # next job after the beach's three
-                      current[:92]+pack('<II',0x6001f,255), # next piece after the green pane
+                      current[:92]+pack('<II',0xd0001,52), # next job after King's Rest's three
+                      current[:92]+pack('<II',0x60020,255), # next piece after the lit window
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
@@ -566,13 +566,15 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x1c0002,1),
                       current[:92]+pack('<II',0x1d0001,1<<28), # further along the beach
                       current[:92]+pack('<II',0x1d0002,1),
-                      current[:92]+pack('<II',0x1e0001,1), # the next journey
+                      current[:92]+pack('<II',0x1e0001,1<<28), # further up the street
+                      current[:92]+pack('<II',0x1e0002,1),
+                      current[:92]+pack('<II',0x1f0001,1), # the next journey
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),
                       current[:92]+pack('<II',0x110014,1),
                       current[:92]+pack('<II',0xa0401,0x8001),
                       current[:92]+pack('<II',0xa0408,1), # an eighth creature of the road and river
-                      current[:92]+pack('<II',0x1002a,1), # next speaker after Uncle Boom
+                      current[:92]+pack('<II',0x1002d,1), # next speaker after Quill
                       current[:92]+pack('<II',0x10016,1<<31),
                       current[:92]+pack('<II',0xa0001,4095), # future den
                       current[:92]+pack('<II',0xa0001,1<<31),
@@ -1282,3 +1284,24 @@ with TemporaryDirectory() as directory:
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005,0x190001,0x1a0001,0x1b0001,0x1c0001}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
     print(f"PASS 0.83 to a beach through a gap in the wall, {len(seed)} to {len(data)} bytes")
+
+# A finished 0.84 journey, asleep on a beach beside a raft with one bathtub.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-084.hex").read_text())
+    assert signed(seed[:-4])==seed
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"city_opens")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    assert old[0x1d0001] and not {k for k in old if 0x1dffff < k}
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0x1e0001]==1 and fields[0x1d0001]&~(1<<26)==old[0x1d0001]&~(1<<26) and fields[0x1c0001]==old[0x1c0001] and fields[0x1b0001]&~(1<<24)==old[0x1b0001]&~(1<<24)
+        assert not {k for k in old if k not in fields}
+        moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
+        assert moved <= {0x90001,0xc0001,0xa0101,0xd0005,0x190001,0x1a0001,0x1b0001,0x1c0001,0x1d0001}, [hex(k) for k in moved]
+        assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
+    print(f"PASS 0.84 to King's Rest by raft, {len(seed)} to {len(data)} bytes")

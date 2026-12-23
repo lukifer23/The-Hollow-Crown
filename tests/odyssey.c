@@ -753,12 +753,24 @@ void odysseyWalk(void) {
     use(PILLOW_DOOR);
     coastWalk();
     reached(Q_COAST);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_CITY)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CITY && samePages(g.index.missing, onePage(Q_CITY)));
+    press(B);
+    press(X);
+    // The last page is in very big pencil.
+    assert(g.page == BOOK && g.hint == 2 && loosePage(&g.p));
+    press(B);
+    assert(g.page == PLAY);
+    cityWalk();
+    reached(Q_CITY);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
            !anyPages(g.index.missing));
-    mark("allFortyThree");
+    mark("allFortyFour");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
@@ -784,9 +796,9 @@ void odysseyWalk(void) {
     press(B);
     if (g.page == TALK)
         press(B);
-    findCottage("homeFromTheCoast");
+    findCottage("homeFromTheCity");
     resumeTrip();
-    assert(g.p.xp == xp + 300 && g.p.gold == 44 && g.p.outfit == BEACH_COAT && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
+    assert(g.p.xp == xp + 400 && g.p.gold == 44 && g.p.outfit == LAMP_CAPE && (g.p.city & TOLD_QUILL) && !(g.p.city & READ_ARMORY) && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
            (g.p.ember & TOLD_ONDRA) && !(g.p.ember & READ_WORKINGS) && valid(&g.p));
 }
 

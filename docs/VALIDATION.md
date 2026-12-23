@@ -2463,3 +2463,47 @@ No frame in play reached 50 ms. One did behind the fade between two places, at 5
 The display check passed for 48 slips, ten print questions, 63 plates, 44 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 188 fields in 0.83 and 0.84, from either bank. The 0.83 game and a verified snapshot are kept under `.pre-084`. All 41 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
 
 These were automated runs. Human checks remain for finding the shell, sitting still for the gull, following the beam, spotting when a Bottler takes a bow and both new tunes by ear.
+
+## 0.85 · Letter Forty-Two
+
+[Letter Forty-Two](TRAVELERS_GUIDE.md#letter-forty-two) adds story 44, a city under a lid, a palace hall, a loft with a ring puzzle and an optional signed armory. `kingsrest` plays the whole chapter, settles everything in the armory and ends back in the square with 787 XP and 206 coins.
+
+* All 83 routes and 45 groups of unit checks passed on the plain build and under ASan and UBSan. So did the campaign, now 44 stories long. Save migration passed on Linux and on ARMv7 under QEMU. Under QEMU we also played `kingsrest` and `glasscoast`, ran three groups of checks, and ran the sound check. The other routes were not repeated there for this release. The picture suite printed 94 PASS lines. Asset, conversation, pose and storage-failure checks passed as well.
+* Every packaged route was replayed in a new process. The 85 replays cover 981,935 frames.
+* **All 82 routes that existed in 0.84 were recorded on both builds.** Eighty-one are byte-identical, and so is the opening `start` recording. `odyssey` goes on to the new chapter.
+* [A finished 0.84 traveler](../tests/fixtures/odyssey-084.hex), made by the released 0.84 code, was asleep on the beach. They took the big raft and kept every page, job and coin. The save grew from 1,456 to 1,464 bytes.
+* All 512 ways the three rings can sit were tried. Working from the big ring inwards always ends, and one position lets the sun in. From the start it takes six turns, and any order of handles gets there.
+* 69,632 combinations of the new record were compared with an independent rule. 355 are fair and the rest are refused.
+* Directions were asked for 364 times, at every step, in every place and in both tides. Every door from the Pillow to the armory was walked in both directions.
+* The Empty Armor was settled by standing still on all three combat settings. It also answers a swing, a shot and a spell with the same.
+* Tests and pictures found faults before release. The honeycomb job paid more than honeycombs cost, so it could have made money for nothing. One job goal was too wide for its slip. The tin guard's boots dipped through the floor as it folded up. Beams of sun looked like pillars. The cape's description ran off its page. The traveler stood in front of the clerk, the five marks, the clock and the small chair, so each now has its own camera. All are fixed.
+* Visibility matched full geometry in all 34 routes it compares.
+* Three alternating runs with GPU sync on the RTX 2050 gave these medians in play. A single run of [`kingsrest`](../benchmarks/desktop/0.85-kingsrest-480.csv.gz) had a 0.251 ms median, with 0.228 ms in the city, 0.202 ms in the hall, 0.199 ms in the loft and 0.232 ms in the armory. The hourly endurance run was not repeated for this release.
+
+| Same route on both builds | 0.84 median ms | 0.85 median ms | 0.84 p99 | 0.85 p99 |
+|---|---:|---:|---:|---:|
+| Hunt | 0.285 | 0.286 | 0.603 | 0.596 |
+| Village | 0.341 | 0.344 | 0.566 | 0.557 |
+
+* The package is 26085417 bytes, SHA-256 `2d3adfc92100ed4d477089401a8719e73a099bbf52b2608cbadfa35e599f0354`, with 89 manifest entries. The ARM executable is `a8ac27f03134f96b0f5222d9d788bfcca398c9e4341537855dd19e0d50737906`.
+
+### Physical 0.85
+
+Original GA36-MB A23, Mali-400, 480×360 world, 640×480 output and ALSA. Idle launcher, battery at 100% and charging, 440 MiB available and 44.1 GiB free before installation. Both runs used the verified package in its staging folder and a disposable profile. The same files were then moved into place and their checksums verified. The recording was not repeated after installation.
+
+A 1,465-frame recording starts on the quay. It walks to the palace, climbs to the loft, lines up all three rings, looks behind the curtain, tells Quill, crosses the square and goes past the red sign to settle a Tin Guard with a sword and the Empty Armor by standing still. It ended with the expected 2,730 XP and 115 coins. The raft, Posy, the pipe and the voice were replayed on Linux and in ARM emulation, not on the handheld.
+
+| Phase | Frames | Median ms | p95 | p99 | Worst | Average FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| The city | 282 | 18.14 | 18.26 | 19.05 | 19.18 | 55.11 |
+| The long hall | 357 | 18.14 | 18.25 | 19.02 | 19.14 | 55.18 |
+| The sun loft | 261 | 18.14 | 18.65 | 19.11 | 19.93 | 55.12 |
+| The armory | 507 | 18.14 | 18.28 | 19.04 | 19.95 | 55.14 |
+| Menus | 42 | 18.15 | 18.70 | 19.20 | 19.20 | 54.99 |
+| Transitions | 15 | 18.17 | 50.06 | 50.06 | 50.06 | 45.62 |
+
+No frame in play reached 50 ms. One did behind the fade between two places, at 50.1 ms. The longest save was 2.7 ms. Peak RSS was 46,120 KiB.
+
+The display check passed for 51 slips, ten print questions, 67 plates, 47 prints and four lamps. All six original profile files on the handheld matched the private backup before and after installation. Copies of them read the same in all 189 fields in 0.84 and 0.85, from either bank. The 0.84 game and a verified snapshot are kept under `.pre-085`. All 42 earlier recovery pairs were left alone. Transfer files were removed, the card synced and the connection closed at the idle launcher.
+
+These were automated runs. Human checks remain for listening twice, turning the big ring first, reading the small chair, trying nothing at all in the armory and the three new tunes by ear.

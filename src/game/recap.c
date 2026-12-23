@@ -45,6 +45,9 @@ enum Plate {
     TIDE_PLATE,
     CHAIR_PLATE,
     MIRROR_PLATE,
+    WINDOW_PLATE,
+    VOICE_PLATE,
+    COAT_PLATE,
     PLATES
 };
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -131,6 +134,12 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << CHAIR_PLATE;
     if (p->coast & SAW_LOOKING)
         pages |= 1ull << MIRROR_PLATE;
+    if (p->city & MET_POSY)
+        pages |= 1ull << WINDOW_PLATE;
+    if (p->city & GAVE_LETTER)
+        pages |= 1ull << VOICE_PLATE;
+    if (p->city & SAW_THRONE)
+        pages |= 1ull << COAT_PLATE;
     return pages;
 }
 
@@ -916,13 +925,45 @@ static StoryCard niceToLookAt(const Save *p) {
     return card;
 }
 
+static StoryCard oneLitWindow(const Save *p) {
+    StoryCard card = {WINDOW_PLATE, Q_CITY, "One lit window",
+                      "It's always evening in King's Rest. Posy keeps one window lit, in case anybody ever comes. Then I came.",
+                      "Why is everybody so worried about being cold?"};
+    if (p->city & MET_BETTANY)
+        card.question = "Whose warmth is it?";
+    return card;
+}
+static StoryCard theSameCough(const Save *p) {
+    StoryCard card = {VOICE_PLATE, Q_CITY, "Letter forty-two",
+                      "I put it in Quill's hand, and Quill read it out loud. Nobody had ever opened one before. They only stamped them.",
+                      "Who's talking behind the curtain?"};
+    if (p->city & SAME_COUGH) {
+        card.title = "The same cough";
+        card.memory = "The voice said it would keep everyone warm. Then it said it again, with the same cough in the same place. "
+                      "It's only going round.";
+        card.question = "Then who's in the chair?";
+    }
+    return card;
+}
+static StoryCard behindTheCurtain(const Save *p) {
+    StoryCard card = {COAT_PLATE, Q_CITY, "Behind the curtain",
+                      "We let one stripe of sun in, and there was nobody there. Just a coat, a cold cup and a note. He was frightened of "
+                      "one bad winter.",
+                      "Why did nobody switch it off?"};
+    if (p->city & TOLD_QUILL) {
+        card.memory = "There was nobody there. Everybody thought somebody else was allowed to stop it. Quill has put the stamp in a "
+                      "drawer and is writing back to everyone.";
+        card.question = "How do you keep everybody warm, and be fair?";
+    }
+    return card;
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     for (int i = 0; i < PLATES; ++i)

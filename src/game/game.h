@@ -155,6 +155,7 @@ enum {
     Q_EMBER = 40,
     Q_DEEP = 41,
     Q_COAST = 42,
+    Q_CITY = 43,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -272,6 +273,10 @@ enum {
     TIDE_CAVES = 48,
     OBSERVATORY = 49,
     LOOKING_ROOMS = 50,
+    KINGS_REST = 51,
+    LONG_HALL = 52,
+    SUN_LOFT = 53,
+    ARMORY = 54,
     AREAS
 };
 typedef struct {
@@ -703,6 +708,31 @@ enum {
     SHELL_CHEST,
     FRAME_CHEST,
     LAST_MIRROR,
+    CITY_RAFT, // Six doors and two bathtubs
+    QUAY_RAFT,
+    POSY,
+    WARM_PIPE,
+    BETTANY,
+    CITY_CLOCK,
+    YEAR_NOTICE,
+    QUAY_CAT,
+    PALACE_DOOR,
+    ARMORY_GATE, // Optional, and signed
+    PALACE_OUT,
+    QUILL,
+    TAKE_NUMBER,
+    LETTER_HOLES,
+    VOICE_HORN,
+    LOFT_STAIRS,
+    GOLD_CHAIR,
+    LOFT_DOWN,
+    RING_HANDLE, // Three of them
+    LOFT_WINDOW = RING_HANDLE + 3,
+    ARMORY_OUT,
+    ARMORY_LAMP,
+    POLISH_CHEST,
+    HELMET_CHEST,
+    LAST_ARMOR,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -813,6 +843,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "ember.h"
 #include "deep.h"
 #include "coast.h"
+#include "city.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -1053,6 +1084,10 @@ typedef struct {
     SunPanel sunlight;
     int tideTurn, gullWait; // The sea takes a moment. So does a gull.
     Point gullAt;
+    LidPanel lid;
+    int ringTurn, ringLast; // Which ring is still moving
+    int standing, manners;  // How long, and how often, you have done nothing at all
+    Point stoodAt;
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
@@ -1234,6 +1269,18 @@ int lookBlow(Game *g, int n, int amount);
 void lookWon(Game *g, int n);
 void lookingMood(Game *g, int n, float d);
 void coastTick(Game *g);
+enum { RING_TICKS = 24, STAND_TICKS = 110, STATUE_TICKS = 150, MANNERS = 3 };
+const Chapter *cityChapter(const Save *p);
+const Task *cityTask(const Save *p, int quest); // NULL when the city has no say
+const char *cityHint(const Game *g, int quest);
+const char *cityVisit(Game *g, int site);
+bool armorFoe(int n);
+bool trayUp(const Game *g, int n);
+void wakeArmory(Game *g);
+int armorBlow(Game *g, int n, int id, int amount);
+void armorWon(Game *g, int n);
+void emptyMood(Game *g, int n, float d);
+void cityTick(Game *g);
 int signsRead(const Save *p, int hunt);
 bool validWild(const Save *p);
 int huntsPaid(const Save *p);
@@ -1516,7 +1563,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 41 };
+enum { STORY_PRINTS = 44 };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 void turnStory(Game *g, unsigned hit);

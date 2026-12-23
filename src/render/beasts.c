@@ -344,6 +344,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         mirrorBody(e, kind, pos, t);
         return;
     }
+    if (kind >= TIN_GUARD && kind <= EMPTY_ARMOR) {
+        armorBody(e, kind, pos, t);
+        return;
+    }
     if (kind >= POTLING && kind <= BIG_COPPER) {
         cellarBody(e, kind, pos, t);
         return;

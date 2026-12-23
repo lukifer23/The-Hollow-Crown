@@ -60,6 +60,30 @@ bool portraitCamera(const Game *g) {
         rimeView(g);
         return true;
     }
+    if (g->page == TALK && g->dialog == WARM_PIPE) { // Along the five marks
+        eye = (V){-9.3f, 1.5f, -8};
+        yaw = -.85f;
+        pitch = .38f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == CITY_CLOCK) { // Up at the face
+        eye = (V){0, 3.2f, -6.9f};
+        yaw = 0;
+        pitch = .06f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == QUILL) { // Over the desk
+        eye = (V){-6.5f, 1.72f, -5.5f};
+        yaw = .45f;
+        pitch = .2f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == GOLD_CHAIR) { // Past all the gold, at what's on the seat
+        eye = (V){1.1f, 2.5f, 12.9f};
+        yaw = -.41f;
+        pitch = .56f;
+        return true;
+    }
     if (g->page == TALK && g->dialog == LONG_VIEW) { // Through it, not at it
         eye = (V){10.6f, 3.4f, 37};
         yaw = .362f;
@@ -79,10 +103,10 @@ bool portraitCamera(const Game *g) {
             return true;
         }
     }
-    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || g->dialog == BOOM ||
+    if (g->page == TALK && (g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY ||
                             (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
         const Site *s = sites + g->dialog;
-        V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : g->dialog == MARRAM ? -9.6f : g->dialog == BOOM ? -5.2f : s->z};
+        V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : g->dialog == MARRAM ? -9.6f : g->dialog == BOOM ? -5.2f : g->dialog == POSY ? -12.2f : g->dialog == BETTANY ? -5.2f : s->z};
         float to = atan2f(at.x - g->p.x, at.z - g->p.z);
         for (int k = 1; k >= -1; k -= 2) {
             float a = to + .5f * k, x = at.x - 2.3f * sinf(a), z = at.z - 2.3f * cosf(a);

@@ -636,8 +636,47 @@ def shore(m, near):
               (.862, .24, .192), (.878, .248, .2), (.892, .244, .196))
 
 
+def lamp(m, near):
+    # A midnight cape down to the calves, with a street of little lit windows
+    # round the hem. One of them has its shutters open.
+    cloak(m, .3, .36, lambda u: .03 * cos(u * pi * 5), "FABRIC")
+    for i in range(5):
+        x, y = -.24 + .12 * i, .66 + (.035 if i % 2 else 0)
+        z = -.452 + .06 * abs(x)
+        m.poly("CAPE", "WOOL", (x - .05, y - .06, z), (x + .05, y - .06, z), (x + .05, y + .09, z + .015), (x - .05, y + .09, z + .015), light=8)
+        m.poly("CAPE", "WOOL", (x - .062, y + .09, z + .013), (x + .062, y + .09, z + .013), (x, y + .155, z + .026), light=9)
+        m.poly("CAPE", "GILT", (x - .022, y - .015, z - .004), (x + .022, y - .015, z - .004), (x + .022, y + .055, z + .004), (x - .022, y + .055, z + .004), light=15)
+    # A lantern between the shoulders.
+    m.poly("CAPE", "GILT", (-.05, 1.0, -.352), (.05, 1.0, -.352), (.06, 1.1, -.334), (-.06, 1.1, -.334), light=15)
+    m.poly("CAPE", "LEATHER", (-.075, 1.1, -.333), (.075, 1.1, -.333), (0, 1.165, -.32), light=11)
+    m.poly("CAPE", "LEATHER", (-.06, .975, -.357), (.06, .975, -.357), (.055, 1.0, -.352), (-.055, 1.0, -.352), light=11)
+    m.poly("RIBS", "FABRIC", (-.2, 1.27, .232), (.2, 1.27, .232), (.225, .9, .262), (-.225, .9, .262), light=11)
+    m.poly("WAIST", "FABRIC", (-.225, .9, .264), (.225, .9, .264), (.235, .64, .298), (-.235, .64, .298), light=10)
+    m.poly("WAIST", "GILT", (-.235, .67, .3), (.235, .67, .3), (.237, .64, .303), (-.237, .64, .303), light=13)
+    for i in range(3):
+        diamond(m, "RIBS", (0, 1.2 - .1 * i, .256 + .012 * i), .024, .03, "GILT", light=14)
+    for s in (-1, 1):
+        k = "R" if s > 0 else "L"
+        # The cape turns back over the shoulders and shows its rosy side.
+        m.poly("RIBS", "LINING", (s * .05, 1.35, .236), (s * .24, 1.33, .15), (s * .22, 1.1, .27), (s * .09, 1.18, .276), light=12)
+        m.profile("ARM_" + k, ["FABRIC", "FABRIC", "FABRIC"], 8 if near else 5,
+                  (1.05, .132, .13, s * .285), (1.1, .15, .145, s * .286),
+                  (1.222, .158, .15, s * .286), (1.302, .084, .097, s * .268), caps="t")
+        m.profile("ELBOW_" + k, ["GILT", "WOOL", "FABRIC"], 7 if near else 4,
+                  (.72, .12, .12, s * .285, .066), (.745, .122, .122, s * .285, .061),
+                  (.8, .112, .113, s * .285, .058), (.93, .102, .104, s * .285, .021))
+        m.profile("SHIN_" + k, ["LEATHER", "LEATHER"], 7 if near else 4,
+                  (.2, .126, .136, s * .12), (.36, .132, .14, s * .12), (.4, .124, .13, s * .12))
+        if near:
+            diamond(m, "ARM_" + k, (s * .292, 1.16, .16), .034, .044, "GILT")
+    m.profile("RIBS", ["WOOL", "WOOL", "WOOL"], 10 if near else 7,
+              (1.27, .29, .23), (1.32, .3, .244), (1.38, .25, .212), (1.42, .19, .172), caps="t")
+    m.profile("WAIST", ["LEATHER", "LEATHER"], 9 if near else 6,
+              (.862, .242, .194), (.88, .25, .202), (.896, .246, .198))
+
+
 def liveries():
-    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron,night,shore):
+    for designer in (guard,post,glass,snow,quilt,heron,moss,warden,ferry,apron,night,shore,lamp):
         for near in (False,True):
             m=Mesh(designer.__name__+("Fine" if near else "Travel"))
             designer(m,near)

@@ -49,7 +49,11 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [GLASS_COAST] = {"The Glass Coast", 22, 24, false},
                              [TIDE_CAVES] = {"The Tide Caves", 12, 16, true},
                              [OBSERVATORY] = {"The Broken Observatory", 10, 11, true},
-                             [LOOKING_ROOMS] = {"The Looking Rooms", 15, 20, true}};
+                             [LOOKING_ROOMS] = {"The Looking Rooms", 15, 20, true},
+                             [KINGS_REST] = {"King's Rest", 21, 24, false},
+                             [LONG_HALL] = {"The Long Hall", 12, 18, true},
+                             [SUN_LOFT] = {"The Sun Loft", 10, 10, true},
+                             [ARMORY] = {"The Armory", 15, 19, true}};
 const Site sites[SITES] = {
     [LARCH_GATE] = {BLACKROOT, 47, 29, 0xffbc74, "East to Bellbough", ""},
     [BOUGH_GATE] = {BELLBOUGH, -47, 16, 0x85ecd9, "West to Blackroot", ""},
@@ -230,6 +234,33 @@ const Site sites[SITES] = {
     [SHELL_CHEST] = {LOOKING_ROOMS, -13.2f, -4, 0xffc64a, "Open the shell box", ""},
     [FRAME_CHEST] = {LOOKING_ROOMS, 13.2f, -4, 0xffc64a, "Look behind the frame", ""},
     [LAST_MIRROR] = {LOOKING_ROOMS, 0, 16.2f, 0xffd06a, "Say something nice to it", ""},
+    [CITY_RAFT] = {GLASS_COAST, 6, .6f, 0xffc55e, "Take the big raft", ""},
+    [QUAY_RAFT] = {KINGS_REST, 0, -22.6f, 0xffc55e, "Take the raft home", ""},
+    [POSY] = {KINGS_REST, -6.4f, -13.4f, 0xffd98a, "Posy  /  Lamplighter", ""},
+    [WARM_PIPE] = {KINGS_REST, -10.6f, -5.4f, 0xffd06a, "Lean on the warm pipe", ""},
+    [BETTANY] = {KINGS_REST, 11.4f, -4, 0xffd98a, "Bettany  /  Baker", ""},
+    [CITY_CLOCK] = {KINGS_REST, 0, -4.2f, 0xffe3a3, "Read the city clock", ""},
+    [YEAR_NOTICE] = {KINGS_REST, 5.4f, 7.2f, 0xffe3a3, "Read the notice", ""},
+    [QUAY_CAT] = {KINGS_REST, 6.6f, -18.4f, 0xffffff, "Say hello to the cat", ""},
+    [PALACE_DOOR] = {KINGS_REST, 0, 21, 0xffd66e, "Into the palace", ""},
+    [ARMORY_GATE] = {KINGS_REST, 18, 16.4f, 0xe96452, "The armory   /   Danger", ""},
+    [PALACE_OUT] = {LONG_HALL, 0, -16.8f, 0xffc55e, "Out to the square", ""},
+    [QUILL] = {LONG_HALL, -5.4f, -6.2f, 0xffd98a, "Quill  /  Palace clerk", ""},
+    [TAKE_NUMBER] = {LONG_HALL, 3.6f, -13, 0xffe3a3, "Take a number", ""},
+    [LETTER_HOLES] = {LONG_HALL, -10.2f, .6f, 0xffe3a3, "Look at the letters", ""},
+    [VOICE_HORN] = {LONG_HALL, -4, 10.4f, 0xffd06a, "Listen to the horn", ""},
+    [LOFT_STAIRS] = {LONG_HALL, 10.2f, 9.4f, 0xffd66e, "Up to the sun loft", ""},
+    [GOLD_CHAIR] = {LONG_HALL, 0, 13, 0xffd98a, "Look at the chair", ""},
+    [LOFT_DOWN] = {SUN_LOFT, 0, -8.8f, 0xffc55e, "Down to the hall", ""},
+    [RING_HANDLE] = {SUN_LOFT, -6.6f, 1, 0xffe3a3, "Turn the big ring", ""},
+    [RING_HANDLE + 1] = {SUN_LOFT, 0, 6.8f, 0xffe3a3, "Turn the middle ring", ""},
+    [RING_HANDLE + 2] = {SUN_LOFT, 6.6f, 1, 0xffe3a3, "Turn the small ring", ""},
+    [LOFT_WINDOW] = {SUN_LOFT, 5.4f, -6.4f, 0xffe3a3, "Look out of the window", ""},
+    [ARMORY_OUT] = {ARMORY, 0, -17.8f, 0xffd66e, "Back to the square", ""},
+    [ARMORY_LAMP] = {ARMORY, 5, -15.4f, 0xffd06a, "Rest by the lamp", ""},
+    [POLISH_CHEST] = {ARMORY, -13.2f, -4, 0xffc64a, "Open the box of dusters", ""},
+    [HELMET_CHEST] = {ARMORY, 13.2f, -4, 0xffc64a, "Look inside the helmet", ""},
+    [LAST_ARMOR] = {ARMORY, 0, 15.2f, 0xffd06a, "Sit down with it", ""},
     [WARDEN_BOARD] = {OWLHOLD, -8.8f, 2.8f, 0xffdc72, "Wardens' board   /   Work", ""},
     [TRACK_HALL] = {OWLHOLD, 6.4f, 9.2f, 0xa8d4e8, "Look at the wet prints", ""},
     [TRACK_POST] = {BELLBOUGH, 32.2f, 18.6f, 0xc99a5c, "Look at the prints", ""},
@@ -639,5 +670,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST;
 }

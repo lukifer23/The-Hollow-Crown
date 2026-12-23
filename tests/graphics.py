@@ -2,6 +2,7 @@
 import csv
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -673,14 +674,16 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==1344*1152*3
-sheet = Image.frombytes("RGB",(1344,1152),printed)
+rows = len(printed)//(1344*192*3)
+assert len(printed)==1344*192*rows*3 and 6<=rows<=8 # witnessed() has 64 bits
+sheet = Image.frombytes("RGB",(1344,192*rows),printed)
+story_prints = int(re.search(r'STORY_PRINTS = (\d+)', Path('src/game/game.h').read_text())[1])
 def print_at(i):
     x, y = i%8*168, i//8*192
     return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    original = print_at(41+col)
+    original = print_at(story_prints+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
@@ -1647,6 +1650,38 @@ frame = lambda r,g,b:r>150 and g>r*.6 and b<r*.65
 least(coast,"mirrorProud",(200,40,440,300),frame,5000)
 least(coast,"calmMirror",(200,90,400,330),frame,2500)
 print("PASS two tides, one patient gull, six chairs and a mirror who's feeling better")
+
+# Evening all day under a lid, one stripe of sun let in, and a very small chair in a very big one.
+def city_budget(frames):
+    rows = list(frames)
+    for area, enough in ((51,1500),(52,900),(53,450),(54,1200)):
+        inside = [r for r in rows if int(r['area'])==area]
+        assert len(inside) > enough, (area,len(inside))
+        assert all(int(r['tris']) < 40000 for r in inside)
+        assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
+city = capture(("kingsRestQuay","posy","warmPipe","cityClock","palaceHall","palaceClerk","theVoice","bigRing","sunComesIn","curtainDown","emptyThrone",
+                "lampCapeBack","stripeOfSun","armorySign","armoryLine","emptyArmor","standingStill","offDuty"),
+               width=320, route="build/kingsrest.txt", index="build/kingsrest-points.txt", verify=True,
+               metrics=city_budget)
+least(city,"palaceHall",(230,100,390,300),lambda r,g,b:r>g+70 and g<70 and b<100,1800) # Shut
+gilt = lambda r,g,b:r>190 and g>140 and b<110
+least(city,"curtainDown",(260,60,390,260),gilt,3200) # And open
+assert pixels_in(city["palaceHall"],(260,60,390,260),gilt)<1200
+least(city,"cityClock",(220,0,430,200),lambda r,g,b:r>240 and g>225 and b>180,11000)
+least(city,"warmPipe",(90,120,560,290),lambda r,g,b:r<140 and b>200 and g>120,1100)
+stripe = lambda r,g,b:r>170 and g>140 and b<170 and r>b+30
+least(city,"stripeOfSun",(380,240,640,440),stripe,3200)
+assert pixels_in(city["kingsRestQuay"],(380,240,640,440),stripe)<300 # Not until somebody turns the rings
+gap = lambda r,g,b:r>230 and g>190 and 120<b<190
+least(city,"bigRing",(120,170,560,350),gap,1800)
+least(city,"emptyThrone",(250,150,420,270),lambda r,g,b:b>140 and r<140 and b>r+40,1000) # A coat, folded, and nobody
+least(city,"lampCapeBack",(60,60,260,400),lambda r,g,b:r<75 and 90<b<190 and g<110,10000)
+least(city,"armorySign",(280,180,380,290),lambda r,g,b:r>90 and r>g+35 and r>b+35,1200)
+least(city,"armoryLine",(0,300,640,350),lambda r,g,b:r>190 and g>150 and b<160,2100)
+steel = lambda r,g,b:abs(r-g)<30 and b>g and r>110
+least(city,"emptyArmor",(120,60,300,240),steel,3000)
+least(city,"offDuty",(290,150,420,320),steel,2200)
+print("PASS one lit window, three rings, a stripe of sun and a chair with nobody in it")
 
 river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,

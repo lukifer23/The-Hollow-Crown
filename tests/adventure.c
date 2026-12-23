@@ -400,6 +400,7 @@ static void (*const checks[])(void) = {
     emberChecks,
     deepChecks,
     coastChecks,
+    cityChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -587,6 +588,8 @@ int main(int argc, char **argv) {
         deepOpens();
     else if (!strcmp(argv[2], "coast_opens"))
         coastOpens();
+    else if (!strcmp(argv[2], "city_opens"))
+        cityOpens();
     else if (!strcmp(argv[2], "choir_opens"))
         choirOpens();
     else if (!strcmp(argv[2], "keeper")) {
@@ -649,6 +652,18 @@ int main(int argc, char **argv) {
         use(PILLOW_DOOR);
         coastWalk();
         lookingWalk();
+    } else if (!strcmp(argv[2], "kingsrest")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        frostWalk();
+        emberWalk();
+        deepWalk();
+        travelTo(PILLOW_DOOR);
+        use(PILLOW_DOOR);
+        coastWalk();
+        cityWalk();
+        armoryWalk();
     } else if (!strcmp(argv[2], "riverjobs")) {
         owlholdWalk(false);
         marchWalk(true);

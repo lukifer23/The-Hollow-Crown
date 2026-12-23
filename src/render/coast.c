@@ -437,6 +437,8 @@ void coastScene(const Game *g) {
         raftBoat(5.4f, 12.6f, t, true);
     else
         raftBoat(13.6f, 3.9f, t, !out || g->tideTurn);
+    if (!isle && k & TOLD_MARRAM && inView(6.2f, 3.6f, 3))
+        bigRaft(g, 3.6f);
     float turn = atan2f(g->p.x - 14.4f, g->p.z + 11.6f);
     if (inView(14.4f, -11.6f, 1)) {
         float fuss = g->gullWait > 150 ? sinf((g->gullWait - 150) * .2f) * .3f : 0;

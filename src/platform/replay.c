@@ -168,6 +168,11 @@ bool verifyRun(const Game *g, const char *name) {
                s.deep == DEEP_BITS && completed(&s, Q_DEEP) && canWear(&s, NIGHTCOAT) && s.outfit == NIGHTCOAT &&
                stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_BIG_DIM) == FIELD_NOTE &&
                research(&s, LEAF_NEWT) == FIELD_NOTE && s.ember == p->ember && valid(p);
+    if (!strcmp(name, "kingsrest")) // From a second bathtub to a seat on a bucket
+        return s.area == KINGS_REST && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.city == p->city &&
+               s.city == CITY_BITS && completed(&s, Q_CITY) && canWear(&s, LAMP_CAPE) && s.outfit == LAMP_CAPE &&
+               stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_EMPTY) == FIELD_NOTE &&
+               research(&s, LEAF_QUAYCAT) == FIELD_NOTE && s.coast == p->coast && valid(p);
     if (!strcmp(name, "glasscoast")) // From a gap in the rock to a mirror with a compliment
         return s.area == GLASS_COAST && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.coast == p->coast &&
                (s.coast | SEA_OUT) == COAST_BITS && completed(&s, Q_COAST) && canWear(&s, BEACH_COAT) && s.outfit == BEACH_COAT &&
@@ -394,7 +399,7 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "odyssey"))
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == HOME && s.xp == 2526 + (s.march & WALKED_ROUND ? 24 : 0) && s.amber == p->amber &&
+               s.area == HOME && s.xp == 2626 + (s.march & WALKED_ROUND ? 24 : 0) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -415,13 +420,13 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_COAST && (s.choir & BELL_CHOSEN) == BELL_STAYS &&
-               s.choir == p->choir && s.ember == p->ember && completed(&s, Q_EMBER) && s.deep == p->deep && completed(&s, Q_DEEP) && s.coast == p->coast && completed(&s, Q_COAST) && !s.crypt && !p->crypt && s.tracks == p->tracks &&
+               s.tracked == Q_CITY && (s.choir & BELL_CHOSEN) == BELL_STAYS &&
+               s.choir == p->choir && s.ember == p->ember && completed(&s, Q_EMBER) && s.deep == p->deep && completed(&s, Q_DEEP) && s.coast == p->coast && completed(&s, Q_COAST) && s.city == p->city && completed(&s, Q_CITY) && !s.crypt && !p->crypt && s.tracks == p->tracks &&
                s.tracks == (TRACK_BITS & ~HUNG_LOW) && s.march == p->march && (s.march & CARRIED_WORD) &&
                s.marchSites == p->marchSites && s.hold == p->hold && (s.hold & OWL_BADGE) &&
                !(s.hold & SENT_GOODNIGHT) && s.knock == p->knock && (s.knock & RETURN_WIRE) &&
                !(s.knock & SENT_SUPPER) && !memcmp(s.valves, p->valves, sizeof s.valves) &&
-               s.listener == p->listener && s.outfit == BEACH_COAT && p->outfit == s.outfit && s.printer == p->printer &&
+               s.listener == p->listener && s.outfit == LAMP_CAPE && p->outfit == s.outfit && s.printer == p->printer &&
                favoriteSlide(&s) == 3 && picturesMade(&s) == 2 &&
                placedAt(&s, NIGHT_GLASS) == LEFT_LEDGE && displayTurn(&s, NIGHT_GLASS) &&
                research(&s, LEAF_LISTENER) == FIELD_NOTE &&

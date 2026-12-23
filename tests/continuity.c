@@ -257,6 +257,12 @@ static void foxSideTrip(void) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = ENTERED_DEEP;
             }
+            if (id == Q_CITY) {
+                t.p.ember = EMBER_BITS & ~SEAM_TODAY;
+                t.p.deep = DEEP_BITS;
+                t.p.coast = COAST_BITS;
+                t.p.city = ENTERED_CITY;
+            }
             if (id == Q_COAST) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = DEEP_BITS;
