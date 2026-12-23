@@ -604,15 +604,18 @@ void odysseyWalk(void) {
     use(LEAVE);
     owlholdWalk(true);
     reached(Q_LIGHT);
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WATERBELL)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_WATERBELL &&
+           samePages(g.index.missing, onePage(Q_WATERBELL)));
     mark("allThirtySeven");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // Something else has been left between the pages.
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "cup handle"));
+    press(B);
+    assert(g.page == PLAY);
     // Fen has views on orders that tell a watch to see nothing.
     visitReader(GUARD, NULL);
     greetReader(GUARD, NULL);
@@ -624,6 +627,43 @@ void odysseyWalk(void) {
     resumeTrip();
     assert(g.p.xp == 1974 && g.p.gold == 44 && g.p.outfit == MOSSCLOAK && g.p.area == HOME &&
            (g.p.hold & OWL_BADGE) && !(g.p.hold & SENT_GOODNIGHT) && valid(&g.p));
+    go(0, -3);
+    use(LEAVE);
+    int xp = g.p.xp;
+    marchWalk(true);
+    reached(Q_WATERBELL);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
+           !anyPages(g.index.missing));
+    mark("allThirtyEight");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // Take the news to three people who knew Osier or the bell.
+    static const struct {
+        int who;
+        const char *ask, *frame;
+    } news[] = {{JORY, "Osier's bell is in", "sevenGotOut"},
+                {BESS, "bell you rode in", "jamPrint"},
+                {KEEPER, "filed the name off", "insideTheRim"}};
+    for (int i = 0; i < COUNT(news); i++) {
+        visitReader(news[i].who, NULL);
+        greetReader(news[i].who, NULL);
+        // His river story comes before what became of its bell.
+        if (news[i].who == JORY)
+            askReader("The roll only names seven.", NULL);
+        askReader(news[i].ask, news[i].frame);
+        press(B);
+        if (g.page == TALK)
+            press(B);
+    }
+    findCottage("homeFromMarch");
+    resumeTrip();
+    int round = g.p.march & WALKED_ROUND ? 24 : 0;
+    assert(g.p.xp == xp + 72 + round && g.p.gold == 44 && g.p.outfit == MOSSCLOAK &&
+           g.p.area == HOME && (g.p.march & CARRIED_WORD) && valid(&g.p));
 }
 
 static int primedPipe(int side) {

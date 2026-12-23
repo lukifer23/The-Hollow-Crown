@@ -666,23 +666,24 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
-assert len(printed)==2184*384*3
-sheet = Image.frombytes("RGB",(2184,384),printed)
+assert len(printed)==1512*576*3
+sheet = Image.frombytes("RGB",(1512,576),printed)
+def print_at(i):
+    x, y = i%9*168, i//9*192
+    return sheet.crop((x,y,x+168,y+192))
 
 def check_clue(im, col):
-    x = (10+col)*168
-    original = sheet.crop((x,192,x+168,384))
+    original = print_at(24+col)
     painted = im.crop((440,49,608,241))
     assert max(ImageStat.Stat(ImageChops.difference(painted,original)).mean)<2.1, col
     assert pixels_in(painted,(14,24,154,167),amber)>650
 for name, i in zip(chapters, (*range(15), *range(17,22)), strict=True):
-    x, y = i%13*168, i//13*192
-    plate = sheet.crop((x,y,x+168,y+192))
+    plate = print_at(i)
     delta = ImageChops.difference(plate,case[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
     assert pixels_in(case[name],(53,309,591,362),teal) > 550, name
@@ -709,8 +710,8 @@ print("PASS Vesper at all three clasps, ray, bells, and both faces of the sevent
 sky = capture(("skyPrint","satchelPrint","pocketChart","chartLines","firstSky","mouthOfFire",
                "windward","crossedGlass","herRider","fiveFromAbove","lastGuard","astronomer"),
               width=320, route="build/orbits.txt", index="build/orbits-points.txt", verify=True,metrics=room_stair)
-for x, name in ((0,"skyPrint"),(168,"satchelPrint")):
-    delta = ImageChops.difference(sheet.crop((336+x,192,504+x,384)),sky[name].crop((47,95,215,287)))
+for i, name in ((15,"skyPrint"),(16,"satchelPrint")):
+    delta = ImageChops.difference(print_at(i),sky[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
     assert pixels_in(sky[name],(53,309,591,362),teal) > 550, name
 print("PASS all seventeen story prints, questions and journal category at native UI resolution")
@@ -1290,13 +1291,55 @@ assert pixels_in(hold["darkWindow"],(180,60,560,250),night)>9000
 answer = lambda r,g,b: b>215 and 130<g<240 and r<190
 reply = pixels_in(hold["blueBlink"],(190,200,300,300),answer)
 assert reply>80 and reply>pixels_in(hold["blueAnswer"],(190,200,300,300),answer)
-plate = sheet.crop((22%13*168,192,22%13*168+168,384))
+plate = print_at(22)
 delta = ImageChops.difference(plate,hold["lampCut"].crop((47,95,215,287)))
 assert max(ImageStat.Stat(delta).mean) < 2.1
 assert pixels_in(hold["blueSock"],(40,200,200,300),lambda r,g,b:b>120 and b>r+50)>300
 lilac = lambda r,g,b: b>r+8 and b>90 and abs(r-g)<26
 assert pixels_in(hold["wolfSits"],(130,220,560,470),lilac)>9000
 print("PASS three road maps, night window, blue reply, the last print, one sock and Dumpling")
+
+# The March is brought in a slice at a time while the traveler is still inside
+# Owlhold, so its door opens at once and nothing is sent while walking there.
+def march_budget(frames):
+    rows = list(frames)
+    assert sum(int(r['area'])==33 for r in rows) > 1500
+    for n, r in enumerate(rows):
+        if int(r['area'])==33:
+            assert not int(r['upload_bytes']), (n,r['upload_bytes'])
+            assert int(r['tris']) < 45000, (n,r['tris'])
+        assert int(r['tris']) < 64000, (n,r['tris'])
+        assert not int(r['gate_cancel'])
+
+march = capture(("marchFirst","rowBoard","rowLast","ropeStar","tooHigh","blinkSlate","slateStar",
+                 "understood","notThatOne","boatsLow","boatStair","greatBell","bellCut","cupGlow",
+                 "nineteenCups","sedge"), width=320, route="build/march.txt",
+                index="build/march-points.txt", verify=True, metrics=march_budget)
+sea = lambda r,g,b: g>r+30 and b>r+30 and g>70
+assert pixels_in(march["marchFirst"],(0,180,640,400),sea)>14000
+# Each deck that is home shows a tick and teal pegs as well as its height.
+pegs = lambda r,g,b: g>205 and b>180 and r<160
+home = lambda k: pixels_in(march[k],(52,100,588,250),pegs)
+assert home("rowBoard")<60 and home("rowLast")>home("rowBoard")+120, (home("rowBoard"),home("rowLast"))
+hint = lambda r,g,b: r>230 and 110<g<180 and b<140
+assert pixels_in(march["ropeStar"],(320,275,440,315),hint)>pixels_in(march["rowBoard"],(320,275,440,315),hint)+50
+assert pixels_in(march["tooHigh"],(60,336,580,366),hint)>500
+# Her marks, my marks and the five rows are all readable at half resolution.
+blue = lambda r,g,b: b>225 and g>190 and r<215
+assert pixels_in(march["blinkSlate"],(150,112,312,152),blue)>500
+assert pixels_in(march["blinkSlate"],(60,200,170,345),lambda r,g,b:b>220 and g>190 and r<190)>1200
+assert pixels_in(march["blinkSlate"],(360,200,455,345),amber)>1000
+# Y shows her message again from the first blink. The star belongs to Story alone.
+assert pixels_in(march["slateStar"],(150,112,312,152),blue)<pixels_in(march["blinkSlate"],(150,112,312,152),blue)-100
+assert pixels_in(march["slateStar"],(550,196,584,230),hint)==0
+assert pixels_in(march["notThatOne"],(420,112,588,152),hint)>150
+assert pixels_in(march["understood"],(60,350,580,376),teal)>400
+bronze = lambda r,g,b: g>r+34 and g>b+8 and g>90
+assert pixels_in(march["greatBell"],(180,120,460,400),bronze)>9000
+delta = ImageChops.difference(print_at(23),march["bellCut"].crop((47,95,215,287)))
+assert max(ImageStat.Stat(delta).mean) < 2.1
+assert pixels_in(march["cupGlow"],(270,285,296,306),lambda r,g,b:min(r,g,b)>140)>50
+print("PASS the March, three boards, five signals, a great bell, its print and a cup after dark")
 
 # The title page: a finished traveler on the overlook, two empty slots, the
 # ledger and the question before an erase. The seed is a copy in a folder of

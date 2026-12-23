@@ -517,6 +517,8 @@ int main(int argc, char **argv) {
         wolfWalk();
     else if (!strcmp(argv[2], "hold_opens"))
         holdOpens();
+    else if (!strcmp(argv[2], "march_opens"))
+        marchOpens();
     else if (!strcmp(argv[2], "signs_name"))
         signsName();
     else if (!strcmp(argv[2], "board_opens"))
@@ -527,6 +529,10 @@ int main(int argc, char **argv) {
         tideletterWalk();
     else if (!strcmp(argv[2], "owlhold"))
         owlholdWalk(false);
+    else if (!strcmp(argv[2], "march")) {
+        owlholdWalk(false);
+        marchWalk(false);
+    }
     else if (!strcmp(argv[2], "knock"))
         knockWalk(false);
     else if (!strcmp(argv[2], "listener"))

@@ -1,3 +1,5 @@
+#include <sys/wait.h>
+#include <unistd.h>
 #include "pilot.h"
 #include "memories.h"
 
@@ -66,23 +68,8 @@ static void ask(int site, int side, const char *name, int peak) {
     assert(g.page == PLAY && !g.stories.mode && !g.dodge && g.p.flags == 0 && !g.p.weapon);
 }
 
-static void checkStorybook(void) {
-    int all = 0;
-    for (int i = 0; i < PATCHES; i++) {
-        const Memory *m = memories + i;
-        assert(actorIndex(m->site) >= 0 && i == memoryIndex(m->site));
-        assert(storyCount(m->bit) == 1 && !(all & m->bit));
-        all |= m->bit;
-        assert(strcmp(m->story[0], m->story[1]));
-        for (int k = 0; k < 2; k++)
-            assert(strlen(m->story[k]) < sizeof g.msg);
-    }
-    assert(all == (1 << PATCHES) - 1);
-    for (int i = 0; i < PATCHES; i++)
-        assert(patchAt(quiltCell(i)) == i);
-    for (int i = 0; i < RESIDENTS; i++)
-        assert(memoryIndex(actorSite(i)) >= 0);
-    for (int i = 0; i <= all; i++) {
+static void quiltQuarter(int from, int step, int all) {
+    for (int i = from; i <= all; i += step) {
         Save p = {.nightTales = i, .crafting = TO_WEAVE};
         bool ready = (i & PIP_BIT) && storyCount(i) >= TO_WEAVE;
         assert(canWeave(&p) == ready && validQuilt(&p));
@@ -101,7 +88,39 @@ static void checkStorybook(void) {
             assert(k >= 0 && !(memories[k].bit & i));
         }
     }
-    puts("PASS 24 voices, 48 memories, 16777216 selections, no duplicate rewards");
+}
+static void checkStorybook(void) {
+    int all = 0;
+    for (int i = 0; i < PATCHES; i++) {
+        const Memory *m = memories + i;
+        assert(actorIndex(m->site) >= 0 && i == memoryIndex(m->site));
+        assert(storyCount(m->bit) == 1 && !(all & m->bit));
+        all |= m->bit;
+        assert(strcmp(m->story[0], m->story[1]));
+        for (int k = 0; k < 2; k++)
+            assert(strlen(m->story[k]) < sizeof g.msg);
+    }
+    assert(all == (1 << PATCHES) - 1);
+    for (int i = 0; i < PATCHES; i++)
+        assert(patchAt(quiltCell(i)) == i);
+    for (int i = 0; i < RESIDENTS; i++)
+        assert(memoryIndex(actorSite(i)) >= 0);
+    // Every choice of 26 patches. Four processes take a quarter each.
+    pid_t part[4];
+    fflush(NULL);
+    for (int k = 0; k < COUNT(part); k++) {
+        part[k] = fork();
+        assert(part[k] >= 0);
+        if (!part[k]) {
+            quiltQuarter(k, COUNT(part), all);
+            _exit(0);
+        }
+    }
+    for (int k = 0; k < COUNT(part); k++) {
+        int status;
+        assert(waitpid(part[k], &status, 0) == part[k] && !status);
+    }
+    puts("PASS 26 voices, 52 memories, 67108864 selections, no duplicate rewards");
 }
 
 void quiltWalk(void) {

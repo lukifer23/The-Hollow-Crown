@@ -20,13 +20,17 @@ void visitReader(int who, const char *view) {
         mark(view);
     press(Y);
     assert(g.page == PLAY && visitingSite(&g) == who && g.p.tracked == tracked);
-    for (int hop = 0; hop < 5 && goal(&g)->site != who; hop++) {
+    for (int hop = 0; hop < 7 && goal(&g)->site != who; hop++) {
         int site = goal(&g)->site;
-        assert(gateAt(site) || site == HOLD_DOOR || site == HOLD_OUT);
+        assert(gateAt(site) || site == HOLD_DOOR || site == HOLD_OUT || site == MARCH_DOOR ||
+               site == MARCH_OUT);
         seek(site, NULL);
         use(site);
         assert(visitingSite(&g) == who && g.p.tracked == tracked);
     }
+    // The lamp loft is most of a kilometre away. Take it in two legs.
+    if (who == BESS && g.p.area == FIELD && g.p.z > -250)
+        approach(who, 250, NULL);
     if (who == EDA) {
         approach(who, 55, "willowEdge");
         approach(who, 42, "willowShade");
@@ -257,13 +261,22 @@ void visitorChecks(void) {
     // Exercise every source landscape, including the underfall stairs
     // and disjoint ferries. Never hand an inter-area point to the guide.
     for (int from = 0; from < AREAS; ++from) {
-        if (!outside(from) && from != LEDGER)
+        if (!outside(from) && from != LEDGER && from != OWLHOLD)
             continue;
         for (int who = 0; who < RESIDENTS; who++) {
             int id = actorSite(who);
             Save p = {.hp = 100, .area = from, .mill = REVERSED | COUNTED, .tracked = Q_LAMP};
             if (from == LEDGER)
                 p.z = -6;
+            // Beyond the east doors. Nobody is sent there before the bar is lifted.
+            bool march = from == MARCH || sites[id].area == MARCH;
+            if (march || from == OWLHOLD) {
+                p.knock = ENTERED_BOUGH;
+                p.hold = HOLD_BITS;
+                p.march = 63;
+                p.x = from == MARCH ? -46 : 0;
+                p.z = from == MARCH ? 16 : 0;
+            }
             if (id == IRIS_WAIN) {
                 resume(&sim, p);
                 sim.stories.reader = memoryIndex(id);
@@ -281,7 +294,7 @@ void visitorChecks(void) {
             assert(sim.page == PLAY && visitingSite(&sim) == id);
             // The two ends of the road are now five crossings apart. Test
             // Bellbough's extra threshold separately and keep the old bound.
-            if (from == BELLBOUGH && sites[id].area != BELLBOUGH && sites[id].area != OWLHOLD) {
+            if (from == BELLBOUGH && sites[id].area != BELLBOUGH && sites[id].area != OWLHOLD && !march) {
                 assert(goal(&sim)->site == BOUGH_GATE);
                 interact(&sim, BOUGH_GATE);
                 assert(sim.p.area == BLACKROOT && visitingSite(&sim) == id &&
@@ -289,7 +302,7 @@ void visitorChecks(void) {
             }
             // Owlhold adds its own door and two more forest roads at either end.
             int hops = 0;
-            int limit = from == OWLHOLD || sites[id].area == OWLHOLD ? 7 : 4;
+            int limit = march ? 9 : from == OWLHOLD || sites[id].area == OWLHOLD ? 7 : 4;
             while (goal(&sim)->site != id) {
                 int at = goal(&sim)->site;
                 if (sites[id].area == BELLBOUGH && at == LARCH_GATE) {
@@ -300,7 +313,8 @@ void visitorChecks(void) {
                     break;
                 }
                 assert(++hops <= limit && (gateAt(at) || at == TIDE_STAIR || at == TIDE_DOOR ||
-                                      at == HOLD_DOOR || at == HOLD_OUT));
+                                      at == HOLD_DOOR || at == HOLD_OUT || at == MARCH_DOOR ||
+                                      at == MARCH_OUT));
                 assert(sites[at].area == sim.p.area);
                 interact(&sim, at);
                 assert(visitingSite(&sim) == id && sim.p.tracked == Q_LAMP);
@@ -315,7 +329,7 @@ void visitorChecks(void) {
             ++pairs;
         }
     }
-    assert(pairs == RESIDENTS * (OUTDOORS + 1));
+    assert(pairs == RESIDENTS * (OUTDOORS + 2));
     for (int i = 0; i < 3; i++) {
         const int dockIds[] = {IRON_DOCK, GLASS_DOCK, SKY_DOCK};
         Site dock = sites[dockIds[i]];

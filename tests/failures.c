@@ -533,6 +533,51 @@ int main(int argc, char **argv) {
     }
     assert(holdVisit(&take, BROCK) && take.p.xp == 64 && completed(&take.p, Q_LIGHT));
     puts("PASS Owlhold door, three roads, log, great lamp and owl under eight interrupted writes each");
+    // The March. A stair, a signal, a name and a kept promise, whole or not at all.
+    for (int stage = 0; stage < 11; stage++) {
+        Save old = take.p;
+        take.save = 0;
+        if (stage == 0)
+            assert(!marchVisit(&take, MARCH_DOOR) && take.p.area == MARCH);
+        else if (stage == 1 || stage == 3 || stage == 5) {
+            int board = stage / 2;
+            assert(!marchVisit(&take, ROW_ROPES + board) && take.page == TIDE_ROPES);
+            while (take.page == TIDE_ROPES) {
+                int rope, way;
+                assert(tideTip(tides + board, take.tide.state, &rope, &way) > 0);
+                take.tide.rope = rope;
+                tideInput(&take, (Cmd){.hit = way > 0 ? UP : DOWN});
+            }
+        } else if (stage == 2) {
+            assert(!marchVisit(&take, SIGNAL_LAMP) && take.page == BLUE_SIGNAL);
+            while (take.page == BLUE_SIGNAL) {
+                int word = blinkWords[blinkRounds[take.blue.round]].reply;
+                for (int i = 0; i < blinkCount(word); i++)
+                    signalInput(&take, (Cmd){.hit = word >> i & 1 ? X : A});
+                while (take.page == BLUE_SIGNAL && take.blue.wait)
+                    signalInput(&take, (Cmd){0});
+            }
+        } else if (stage == 4 || stage == 9)
+            assert(marchVisit(&take, SEDGE));
+        else if (stage < 9)
+            assert(marchVisit(&take, MARCH_BELL + stage - 6));
+        else
+            assert(sisterWord(&take) && take.p.xp == 64 + 72);
+        assert(take.save && valid(&take.p) && old.march != take.p.march);
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &take.p) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.march == old.march && disk.xp == old.xp &&
+                   disk.area == old.area && disk.hold == old.hold);
+        }
+        assert(writeSave(2, &take.p) && load(2, &disk) > 0 && disk.march == take.p.march &&
+               disk.xp == take.p.xp && disk.area == take.p.area && disk.pupDay == take.p.pupDay);
+        resume(&take, disk);
+    }
+    assert(!sisterWord(&take) && take.p.xp == 136 && completed(&take.p, Q_WATERBELL));
+    puts("PASS the March's doors, stairs, signal, bell and message under eleven interrupted writes "
+         "each");
     // Work on the board. Whatever fails, the card holds the goods and no
     // pay, or the pay and no goods. The retry never pays a second time.
     Game work = {.slot = 2};

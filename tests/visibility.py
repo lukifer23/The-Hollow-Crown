@@ -46,3 +46,5 @@ compare("knock", ("mistWood commonTree fourDoors mending glassBank reedBank chim
                   "treeFromCut highExchange silkDoor twoSignals").split())
 compare("tideletter", "keel menders eastRim rainBook floodSteps elevenSteps mendingBook lastBowl barley".split())
 compare("owlhold", "oneLamp dumpling owlFace longHall darkWindow fourPotatoes bothEyes".split())
+compare("march", ("eastDoors marchFirst boatsLow boatStair nineteenCups quietYokes elevenRed upTheStreet "
+                  "greatBell oakRunners lampOne cupGlow").split())

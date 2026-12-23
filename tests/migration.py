@@ -362,6 +362,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<IIII', 0xc0002,1,0xc0100,1<<10), # sealed cell
               current[:92] + pack('<IIII', 0xc0002,1,0xc0102,1), # bypass before ticket
               current[:92] + pack('<II', 0xf0001, 0), # no visit to Owlhold
+              current[:92] + pack('<II', 0x100001, 0), # no visit to the March
+              current[:92] + pack('<II', 0x100001, 1), # the March before the owl
+              current[:92] + pack('<II', 0x100002, 1), # a sight nobody walked to
+              current[:92] + pack('<II', 0x100003, 4), # pups before the first lamp
               current[:92] + pack('<II', 0xf0001, 1), # Owlhold before Bellbough
               current[:92] + pack('<II', 0xf0001, 16), # second road before the first
               current[:92] + pack('<II', 0xd0001, 0), # empty job slot
@@ -494,7 +498,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x60010,255), # stored unknown gift
                       current[:92]+pack('<II',0x60040,32), # a sixth story
                       current[:92]+pack('<II',0x50001,4),
-                      current[:92]+pack('<II',0x50002,64), # next seam after Dot
+                      current[:92]+pack('<II',0x50002,1<<24), # the seam is full after Pollard
                       current[:92]+pack('<II',0x2000c,1<<26),
                       current[:92]+pack('<II',0x30001,1<<31),
                       current[:92]+pack('<II',0x30002,1),
@@ -538,7 +542,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xb0102,1), # next cache group
                       current[:92]+pack('<II',0xb0001,128),
                       current[:92]+pack('<II',0x6001a,255),
-                      current[:92]+pack('<II',0x1001b,1), # next speaker after Dot
+                      current[:92]+pack('<II',0x1001d,1), # next speaker after Pollard
                       current[:92]+pack('<II',0x10016,1<<31),
                       current[:92]+pack('<II',0xa0001,4095), # future den
                       current[:92]+pack('<II',0xa0001,1<<31),
@@ -560,6 +564,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',65537,1<<31), # newer topic
                       current[:92]+pack('<II',0xf0001,1<<13), # a later page at Owlhold
                       current[:92]+pack('<II',0xf0002,1),
+                      current[:92]+pack('<II',0x100001,1<<16), # a later page in the March
+                      current[:92]+pack('<II',0x100002,128),
+                      current[:92]+pack('<II',0x100004,1),
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(500)),
                       current[:92]+bytes(4096),
@@ -1052,3 +1059,25 @@ with TemporaryDirectory() as directory:
         assert fields[0xc0001]==old[0xc0001]|1024
         assert fields[0xd0005]|1<<18==old[0xd0005]|1<<18
     print(f"PASS 0.74 to Owlhold's first road, {len(seed)} to {len(data)} bytes")
+
+# A real finished 0.75 journey walks through the east doors. Nothing it already
+# had may be missing or different afterwards, down to the last record.
+with TemporaryDirectory() as directory:
+    seed = bytes.fromhex(Path("tests/fixtures/odyssey-075.hex").read_text())
+    assert len(seed)==1280 and signed(seed[:-4])==seed
+    (Path(directory)/"dawn-0-0.save").write_bytes(seed)
+    run(directory,"march_opens")
+    banks=sorted(Path(directory).glob("dawn-0-*.save"))
+    assert len(banks)==2
+    old=dict(unpack_from("<II",seed,i) for i in range(92,len(seed)-4,8))
+    for file in banks:
+        data=file.read_bytes()
+        assert signed(data[:-4])==data
+        fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
+        assert fields[0x100001]==1|2 and 0x100003 in fields
+        assert not {k for k in old if k not in fields}
+        moved={k for k in old if 0xffff < k < 0xe0000 and old[k]!=fields[k]}
+        assert moved <= {0x90001,0xc0001}, [hex(k) for k in moved]
+        # The travel ledger only ever grows.
+        assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
+    print(f"PASS 0.75 to the first stair in the March, {len(seed)} to {len(data)} bytes")

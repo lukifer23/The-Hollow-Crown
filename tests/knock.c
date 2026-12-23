@@ -190,7 +190,7 @@ void knockWalk(bool together) {
     for (int n = 0; n < (together ? 5 : 1); ++n) {
         press(LEFT);
         StoryCard card = storyCard(&g.p, g.row);
-        assert(g.page == RECAP && card.quest == books[n] && card.plate == STORY_PRINTS - 2 - n);
+        assert(g.page == RECAP && card.quest == books[n] && card.plate == STORY_PRINTS - 3 - n);
         assert(completed(&g.p, card.quest) && journalRow(&g.p, card.quest) >= 0);
         mark(cuts[n]);
     }

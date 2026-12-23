@@ -24,6 +24,8 @@ void tideletterWalk(void);
 void owlholdWalk(bool returning);
 void owlholdChecks(void);
 void marchChecks(void);
+void marchWalk(bool returning);
+void marchOpens(void);
 void holdOpens(void);
 void knockChecks(void);
 void jobChecks(void);

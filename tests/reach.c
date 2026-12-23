@@ -130,9 +130,11 @@ static void roadsCheck(void) {
                 continue;
             int here = a;
             for (int hop = 0; hop < AREAS && here != b; hop++) {
-                const Gate *step = gateAt(roadTo(here, b)->site);
-                assert(step && sites[step->site].area == here);
-                here = sites[step->other].area;
+                int at = roadTo(here, b)->site;
+                const Gate *step = gateAt(at);
+                // The March has doors instead of an arch, one at each end of the fort.
+                assert((step || at == HOLD_DOOR || at == MARCH_OUT) && sites[at].area == here);
+                here = step ? sites[step->other].area : here == MARCH ? BELLBOUGH : MARCH;
             }
             assert(here == b);
         }
@@ -149,6 +151,7 @@ void reachChecks(void) {
     flood(SPINE, -20);
     flood(BLACKROOT, 12);
     flood(BELLBOUGH, 16);
+    flood(MARCH, 16);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

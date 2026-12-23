@@ -303,8 +303,14 @@ void walkingChecks(void) {
             p.sail = SKY_BITS;
         if (id >= HALL_DOOR && id <= MESS_DOOR)
             p.watch = WATCH_GLASS;
-        Point arrivalPoint =
-            p.area == FIELD ? (Point){0, -27} : arrival(gateAt(roadTo(p.area, FIELD)->site));
+        Point arrivalPoint = p.area == FIELD   ? (Point){0, -27}
+                             : p.area == MARCH ? (Point){-47, 16}
+                                               : arrival(gateAt(roadTo(p.area, FIELD)->site));
+        // Walk the March once its three stairs have been set.
+        p.march = p.area == MARCH ? 63 : 0;
+        p.hold = p.area == MARCH ? HOLD_BITS : 0;
+        if (p.march)
+            p.knock |= ENTERED_BOUGH;
         p.x = arrivalPoint.x;
         p.z = arrivalPoint.z;
         p.riding = 0;
