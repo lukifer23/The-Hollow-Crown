@@ -48,9 +48,10 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 
 ### After 1.0
 
-* [ ] **On a real Tekko.** Nothing since 0.994 has run on one. When a handheld is back: copy its saves, install, play every place that's new, and measure the frame rate in the big room, the back yard, the show tent and the Starless Isles.
+* [ ] **On a real Tekko.** Nothing since 0.994 has run on one. When a handheld is back: copy its saves, install, play every place that's new, and measure the frame rate in Windmere, Blackroot, Bellbough and Brindlewick, which are the heaviest.
 * [ ] **Played by children.** Watch where they get stuck, what they skip and what makes them laugh. Nothing in this list matters more.
-* [ ] **1.01, 1.02 and on.** Small fixes, as they turn up.
+* [x] **1.01 · Light on its feet.** [Less to draw](VALIDATION.md#101--light-on-its-feet) in the six stretches of country outside Hearthvale, chosen from what a real Tekko was slow at. Not yet tried on one.
+* [ ] **1.02 and on.** Small fixes, as they turn up.
 * [ ] **1.1.** Fixes, reliability and continuity only.
 * [ ] **1.2.** Something big, planned with the owner. The other Starless Isles are waiting there.
 

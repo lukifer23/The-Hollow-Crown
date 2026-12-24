@@ -34,6 +34,11 @@ void foliage(float x, float y, float z, float r, float h, int n, Color c) {
 static void crown(float x, float y, float z, float h, Color color) {
     foliage(x, y - .06f * h, z, 1.42f * h, 2.38f * h, 6, color);
 }
+static V appleAt(Tree b, float y, int k) {
+    int i = k / 3, j = k % 3;
+    float h = b.size, w = b.x * .581f + b.z * .41f + 2 * PI * i / 3, t = w - .67f + .76f * j;
+    return (V){b.x + cosf(w) * 1.13f * h + .99f * h * cosf(t), y + h * (2.42f + .128f * i + .24f * cosf(j * 2.44f)), b.z + sinf(w) * 1.13f * h + .99f * h * sinf(t)};
+}
 void canopy(Tree b, float y) {
     float x = b.x, z = b.z, h = b.size;
     bool birch = b.kind == TREE_BIRCH, apple = b.kind == TREE_APPLE_TREE;
@@ -57,6 +62,13 @@ void canopy(Tree b, float y) {
         return;
     }
     float height = birch ? 4.31f : 2.28f;
+    for (int k = 0; apple && k < 9; k++) {
+        V p = appleAt(b, y, k);
+        linkBeam(p, (V){p.x, p.y + .144f, p.z}, .082f, .17f, 5, 0xaf2722);
+        taper(p.x, p.y + .139f, p.z, .169f, .112f, .157f, 5, 0xf34922);
+        tri((V){p.x, p.y + .252f, p.z}, (V){p.x + .116f, p.y + .382f, p.z + .054f},
+            (V){p.x - .028f, p.y + .411f, p.z + .096f}, 0x587335);
+    }
     taper(x, y - .62f, z, .284f * h, .141f * h, height * h + .67f, 6, bark);
     if (birch) {
         for (int i = 0; i < 4; i++)
@@ -72,21 +84,18 @@ void canopy(Tree b, float y) {
     for (int i = 0; i < 3; ++i) {
         float w = a + 2 * PI * i / 3;
         float u = x + cosf(w) * 1.13f * h, v = z + sinf(w) * 1.13f * h;
-        limb((V){x, y + 1.36f * h, z}, (V){u, y + 2.64f * h, v}, .184f * h, .094f * h, 5, bark);
+        linkBeam((V){x, y + 1.36f * h, z}, (V){u, y + 2.64f * h, v}, .184f * h, .094f * h, 5, bark);
         crown(u, y + (1.97f + .126f * i) * h, v, h * .862f, shade(leaves, 1 - .115f * i));
-        if (apple) {
-            for (int j = 0; j < 3; ++j) {
-                float t = w - .67f + .76f * j;
-                float X = u + .99f * h * cosf(t), Z = v + .99f * h * sinf(t);
-                float Y = y + h * (2.42f + .128f * i + .24f * cosf(j * 2.44f));
-                taper(X, Y, Z, .082f, .17f, .144f, 5, 0xaf2722);
-                taper(X, Y + .139f, Z, .169f, .112f, .157f, 5, 0xf34922);
-                tri((V){X, Y + .252f, Z}, (V){X + .116f, Y + .382f, Z + .054f},
-                    (V){X - .028f, Y + .411f, Z + .096f}, 0x587335);
-            }
-        }
     }
     crown(x, y + 3.08f * h, z, h, shade(leaves, 1.15f));
+}
+
+// From across a field an apple is two pixels wide.
+void farApples(Tree b, float y) {
+    for (int k = 0; k < 9; k++) {
+        V p = appleAt(b, y, k);
+        taper(p.x, p.y, p.z, .165f, 0, .33f, 3, 0xe63f22);
+    }
 }
 
 static float drawRand(uint32_t *seed) {
@@ -94,7 +103,8 @@ static float drawRand(uint32_t *seed) {
     return (*seed >> 8) * (1.f / 16777216);
 }
 
-void fieldPlants(int a, int X, int Z) {
+enum { GRASS, FLOWERS, FAR_FLOWERS };
+static void plants(int a, int X, int Z, int which) {
     bool farm = a == WINDMERE;
     unsigned seed = 17403u * X + Z * 3299u;
     for (int i = 0; i < (a == SPINE ? 21 : (a == BLACKROOT || a == BELLBOUGH) ? 72 : 102); i++) {
@@ -107,7 +117,7 @@ void fieldPlants(int a, int X, int Z) {
                      : a == SPINE                       ? 0x6385b1
                      : farm                             ? 0xc4b349
                                                         : 0x458d6c;
-        for (int j = -1; j <= 1; j++) {
+        for (int j = -1; j <= 1 && which == GRASS; j++) {
             float u = x + .118f * j;
             tri((V){u - .12f, y, z}, (V){u + .09f, y, z - .042f},
                 (V){u + .203f * j, y + h, z + .13f}, shade(leaf, .93f + .247f * j));
@@ -118,18 +128,33 @@ void fieldPlants(int a, int X, int Z) {
                       : lavender                         ? 0xad84ce
                       : farm                             ? 0xffed90
                                                          : 0x99fffa;
-            taper(x, y + h * .55f, z + .061f, .103f, .076f, lavender ? .45f : .193f, 4, c);
+            float tall = lavender ? .45f : .193f;
+            if (which == FLOWERS)
+                taper(x, y + h * .55f, z + .061f, .103f, .076f, tall, 4, c);
+            else if (which == FAR_FLOWERS)
+                taper(x, y + h * .55f, z + .061f, .1f, 0, 1.4f * tall, 3, c);
         }
     }
-    if (!farm)
-        return;
-    // Harvest rows outside the western mill. Two-sided stalks read at distance.
+}
+Meadow meadow;
+void farFlowers(int a, int X, int Z) {
+    plants(a, X, Z, FAR_FLOWERS);
+}
+void fieldPlants(int a, int X, int Z) {
+    int first = nv;
+    plants(a, X, Z, GRASS);
+    meadow.grass = nv - first;
+    plants(a, X, Z, FLOWERS);
+}
+// Rows of wheat outside the western mill
+void harvest(int X, int Z) {
+    // Two-sided stalks read at distance.
     for (int j = 0; j < 13; ++j)
         for (int i = 0; i < 26; ++i) {
             float x = -37 + j * .71f, z = 16 + i * .78f;
             if (x < X || x >= X + 16 || z < Z || z >= Z + 16)
                 continue;
-            float y = countryGround(a, x, z) - .08f, h = 1.08f + .23f * sinf(x - z);
+            float y = countryGround(WINDMERE, x, z) - .08f, h = 1.08f + .23f * sinf(x - z);
             tri((V){x - .23f, y, z}, (V){x + .31f, y, z - .17f}, (V){x + .12f, y + h, z}, 0xe6a947);
             tri((V){x - .27f, y + .57f, z}, (V){x + .29f, y + .55f, z},
                 (V){x - .084f, y + h + .179f, z}, 0xffdf77);

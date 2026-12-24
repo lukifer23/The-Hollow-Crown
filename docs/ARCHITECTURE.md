@@ -612,6 +612,15 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## Near and far in the same square
+
+The country outside Hearthvale is stored in squares of 16 meters. Since 1.01 a square starts with its grass, then its flowers and woodland trees for close to, then simpler ones for far off, then everything else. `Meadow` in `render.h` says how long each part is, and `staticGeometry` in `scenery.c` leaves out what it doesn't need. Nothing is uploaded again.
+
+* **Past 30 meters** grass thins out, a few blades at a time, down to a fifth. Apples become three triangles each.
+* **Past 48 meters** a square uses its far flowers, ferns and mushrooms. In Bellbough it also leaves out what's inside the Common Tree.
+* **Squares out of sight are skipped exactly,** by their real edges. Portraits push the picture sideways, so they keep the old, looser rule.
+* **What's left out has to be listed in the order it's stored,** or a tree that's in the way of the camera won't be hidden.
+
 ## Looking twice
 
 `tests/flicker.c` knows the shapes, and compares them two at a time, a place at a time. It never sees people, creatures or anything that moves, and it lets small patches through. `tests/twice.c` looks at the finished picture instead. It links the real game, plays a recorded journey, and every so often draws the same moment four more times with the camera less than half a millimeter away. An edge hardly moves. Two surfaces in the same place swap over in patches. If it's still happening in the next frame, it counts.

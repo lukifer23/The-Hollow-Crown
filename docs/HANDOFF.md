@@ -1,6 +1,6 @@
-# The Hollow Crown · 1.0
+# The Hollow Crown · 1.01 · Light on Its Feet
 
-**1.0 is built and tested on Linux and on ARMv7 under emulation. It's the same program as 0.9999. Neither it, 0.999, 0.9987, 0.9985, 0.998, 0.9975, 0.997, 0.996 nor 0.995 has ever run on a real Tekko.** The original Tekko has 0.994 and the second has 0.97. Both are released for play. The owner has unplugged the handhelds and asked for the work to go on through 1.1 without one, 1.0 included. **When one comes back:** back up its saves, install the newest build, then do the full physical check. **The third still has 0.94, which has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**1.01 is built and tested on Linux and on ARMv7 under emulation. Neither it, 1.0, 0.999, 0.9987, 0.9985, 0.998, 0.9975, 0.997, 0.996 nor 0.995 has ever run on a real Tekko.** The original Tekko has 0.994 and the second has 0.97. Both are released for play. The owner has unplugged the handhelds and asked for the work to go on through 1.1 without one, 1.0 included. **When one comes back:** back up its saves, install the newest build, then do the full physical check. **The third still has 0.94, which has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -8,11 +8,15 @@ The original Tekko has [0.994](VALIDATION.md#physical-0994), with 0.993 under `.
 
 ## Current build
 
-1.0 is 0.9999, unchanged. See [validation](VALIDATION.md#10--the-hollow-crown). Next is [1.01](ROADMAP.md#after-10).
+1.01 draws less in six places. No rules, words or saves changed. See [validation](VALIDATION.md#101--light-on-its-feet) and [architecture](ARCHITECTURE.md#near-and-far-in-the-same-square). Next is [1.02](ROADMAP.md#after-10).
+
+* **`tests/weight.py` is part of `make test`.** It fails if a busy view in any of seven places gets heavier. Raise a limit only on purpose.
+* **Blackroot's buffer is nearly full.** It uses 227,070 of 229,376 corners, and Windmere 223,557. Anything new there needs something else to get smaller, or `REMOTE_VERTICES` to grow. That costs memory twice, because two places are kept.
+* **Check the disk before a full run.** The picture checks need about 3 GB of temporary space. Without it they stop with status 4 or 5, which looks like a crash.
 
 * **The package is repeatable.** `tools/package.sh` leaves out the clock and the owner's name, so the same source makes the same file. If the hash changes, something in the game did.
 * **Save format 29.** The next free tag is `0x200023`.
-* The local archive is `build/archive/Long-Road-1.0.tar.gz`.
+* The local archives are `build/archive/Long-Road-1.01.tar.gz` and `Long-Road-1.0.tar.gz`.
 
 ## Previous build · 0.9999
 

@@ -3030,6 +3030,66 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 1.01 · Light on Its Feet
+
+Some places were slower than others. This is about those.
+
+![The same two moments twice, before on the left and after on the right: a blue-green wood with a pink mushroom, and an orchard with a mountain behind it. They look the same](shots/light/same.jpg)
+
+### What was slow
+
+Every run on a real Tekko since 0.99 was read again, frame by frame. A frame is late if it misses its turn on the screen.
+
+| Triangles in the frame | Late |
+|---|---:|
+| Under 25,000 | 1 in 100 or fewer |
+| 25,000 to 30,000 | 3 in 100 |
+| 30,000 to 35,000 | 7 in 100 |
+| 35,000 to 40,000 | 24 in 100 |
+| Over 45,000 | 43 in 100 or more |
+
+Windmere was late a third of the time, Hearthvale a fifth, Blackroot an eighth and Bellbough one time in eleven.
+
+### What changed
+
+| Busy view (19 frames in 20 are lighter) | 1.0 | 1.01 | |
+|---|---:|---:|---:|
+| Windmere | 59,340 | 40,017 | −33% |
+| Bellwater | 40,498 | 31,513 | −22% |
+| Blackroot | 52,603 | 42,506 | −19% |
+| The White Spine | 35,207 | 30,207 | −14% |
+| Bellbough | 54,299 | 47,095 | −13% |
+| The Drowned March | 38,304 | 34,515 | −10% |
+| Hearthvale | 44,772 | 44,540 | −1% |
+
+* **Things behind the camera and off to the sides** aren't drawn any more. These places used to guess, and guess generously.
+* **Far-off grass, apples, flowers, ferns and mushrooms** are simpler. An apple 40 meters away is two pixels wide, and it had 31 triangles.
+* **The hidden ends of branches,** inside the leaves, are gone.
+* **A bug went too.** On Mirror Lake two strips of ground were missing along the bottom of the picture.
+* **One idea was thrown away.** Not drawing what's lost in the haze would have saved a little more, but shapes disappeared from the skyline in Bellbough and the March.
+
+Hearthvale already worked this way, and it's still the place to look next.
+
+### Does it look the same?
+
+More than 300 moments from one long journey were drawn by both versions. In Hearthvale not one pixel is different. In Windmere the worst is 156 pixels out of 307,200, and in Blackroot 1,341. Mirror Lake differs more, because the missing ground is back.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation.
+
+* **Every route and check: 199 of 199,** and 199 of 199 with the memory and arithmetic checkers on.
+* **Pictures:** all 107 graphics checks and all six parts of the visibility survey. The first try ran out of temporary disk space halfway, and the second passed.
+* **Flickering:** none, in 23,732 looks. The old detector passes at 171 places.
+* **Pressing everything:** 105 pretend children, two minutes each.
+* **ARMv7, under emulation:** all 105 packaged replays, 199 of 199 routes and checks, the old saves and the sound all pass.
+* **An hour's play:** memory from 174 to 181 MB, the same as before.
+* **A new test** sets a limit for a busy view in each of the seven places.
+
+**Nobody has timed it on a Tekko.** Fewer triangles should mean fewer late frames, going by the table at the top. How many fewer isn't known. It also draws in more, smaller pieces, which costs something too.
+
+The package's SHA-256 is `7f883a57ad0c2f903139430c397604f2e992cd36063ff34832e6912c2c54195d`. The handheld program's is `ad1eaabbbad4a5169935140b24077c87538c1a25d5e8bc8d151e295a108d7778`.
+
 ## 1.0 · The Hollow Crown
 
 ![Nine places: a village lane, a bridge by a mill, a walk with a very large dog, a flight on a dragon, a wolf having its ears scratched, a town of quilted houses underground, a beach with seals, a snowy town, and a dragon on a cloud above floating islands](shots/one/avarra.jpg)
@@ -3043,7 +3103,7 @@ The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2
 
 * **A real handheld.** The last version to run on a Tekko was 0.994. Everything since has run on a desktop computer and on an emulated ARM processor. How fast it draws, how it sounds and how it feels in two hands aren't known.
 * **Children.** No child has played anything after 0.994 as far as these notes know.
-* **The slow parts.** The big room, the back yard, the show tent and the Starless Isles are the most likely places to run below 40 frames a second.
+* **The slow parts.** The heaviest places are Windmere, Blackroot, Bellbough and Brindlewick. These notes first named the big room and the Starless Isles, but they draw much less.
 
 The package's SHA-256 is `9fc50af925adf7e8975863cd21d51f255db4d83b5ec468fe794688af682f4a9a`. The handheld program's is `2d28c6ae9820dcdbde370cd258f00d51730b2eadc60a7ad63acc678fc3503191`, the same as before.
 

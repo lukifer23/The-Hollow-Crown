@@ -993,7 +993,7 @@ bool frame(Game *g) {
                 frustum.walls = 0;
             frameRidges(&frustum);
         }
-        bool cull = a == FIELD || a == BELLBOUGH || a == MARCH || (!outside(a) && !lensShift);
+        bool cull = a == FIELD || a == BELLBOUGH || a == MARCH || !lensShift;
         if (cull && a != FIELD)
             frustum = openLens(yaw, pitch, lensScale, eye);
         bool white = a == FIELD && weather.lying > 0 && lensShift == 0;

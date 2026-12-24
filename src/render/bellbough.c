@@ -163,7 +163,10 @@ static void commonTree(void) {
             }
         }
     }
-    // The small holes between the wheel spokes let the sky through.
+}
+// The small holes between the wheel spokes let the sky through.
+static void courtWheel(void) {
+    V o = floorAt(0, TREE_COURT_Z);
     for (int i = 0; i < 16; i++) {
         float a = i * PI / 8, b = a + PI / 8;
         V p = orbit(o, a, 8.35f, 5.36f), q = orbit(o, b, 8.35f, 5.36f);
@@ -548,16 +551,22 @@ static void station(V p, int id) {
     }
 }
 
-void bellboughCell(int x, int z) {
 #define IN_CELL(u, v) ((u) >= x && (u) < x + 16 && (v) >= z && (v) < z + 16)
+// Everything inside the Common Tree. Nobody can see it from the far side of the wood.
+void courtCell(int x, int z) {
+    if (!IN_CELL(0, TREE_COURT_Z))
+        return;
+    courtWheel();
+    boughStalls(floorAt(0, TREE_COURT_Z));
+    for (int i = SALT_CALLS; i < CALLS; i++)
+        callFront(i);
+}
+void bellboughCell(int x, int z) {
     for (int i = 0; i < nredwoods; i++)
         if (IN_CELL(redwoods[i].at.x, redwoods[i].at.z))
             greatCypress(redwoods + i, i);
     if (IN_CELL(0, TREE_COURT_Z)) {
         commonTree();
-        boughStalls(floorAt(0, TREE_COURT_Z));
-        for (int i = SALT_CALLS; i < CALLS; i++)
-            callFront(i);
     }
     if (IN_CELL(sites[HOLD_DOOR].x, sites[HOLD_DOOR].z))
         owlGate();

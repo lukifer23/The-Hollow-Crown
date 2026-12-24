@@ -182,15 +182,43 @@ void soil(int area, int X, int Z) {
             tri(a, c, d, shade(0xffffff, k + .035f));
         }
 }
+// Glowing mushrooms and tall ferns. Half of them are always lost in the haze.
+static bool inWoodland(Tree t) {
+    return t.kind == TREE_FERN || t.kind == TREE_FAN;
+}
+static void woodland(int area, int X, int Z, bool far) {
+    for (int i = 0; i < grove(area)->count; i++) {
+        Tree t = grove(area)->trees[i];
+        if (!inWoodland(t) || t.x < X || t.x >= X + 16 || t.z < Z || t.z >= Z + 16)
+            continue;
+        int begin = nv;
+        woodTree(t, countryGround(area, t.x, t.z), far);
+        if (!far)
+            treerange(i, begin);
+    }
+}
 void terrain(int area, int X, int Z, bool middle) {
     seed = 333u + X * 11231u + Z * 7727u;
+    meadow = (Meadow){0};
     if (area == MARCH) {
         marchCell(X, Z);
         return;
     }
-    if (area != FIELD)
+    if (area != FIELD) {
+        // Close to, then far off. See Meadow.
+        int first = nv;
         fieldPlants(area, X, Z);
-    else
+        woodland(area, X, Z, false);
+        if (area == BELLBOUGH)
+            courtCell(X, Z);
+        meadow.near = nv - first - meadow.grass;
+        first = nv;
+        woodland(area, X, Z, true);
+        farFlowers(area, X, Z);
+        meadow.far = nv - first;
+        if (area == WINDMERE)
+            harvest(X, Z);
+    } else
         for (int x = X; x < X + 16; x += 2)
             for (int z = Z; z < Z + 16; z += 2) {
                 float r = dist(x, z - 25);
@@ -230,7 +258,11 @@ void terrain(int area, int X, int Z, bool middle) {
         }
         float x = b.x, z = b.z, h = b.size, y = countryGround(area, x, z);
         int begin = nv;
+        if (inWoodland(b))
+            continue;
         if (b.kind > TREE_BOULDER) {
+            if (b.kind == TREE_APPLE_TREE)
+                farApples(b, y);
             canopy(b, y);
             treerange(i, begin);
             continue;
@@ -242,7 +274,7 @@ void terrain(int area, int X, int Z, bool middle) {
             treerange(i, begin);
             continue;
         }
-        taper(x, y - .5, z, .32 * h, .14 * h, 4 * h, 5, 0x683f36);
+        linkBeam((V){x, y - .5, z}, (V){x, y - .5 + 4 * h, z}, .32 * h, .14 * h, 5, 0x683f36); // It ends inside the leaves
         if (b.kind < 2) {
             for (int j = 0; j < 3; j++)
                 taper(x, y + h * (1.2 + j * 1.35), z, h * (1.86 - j * .34), 0, h * 3.3, 7,
@@ -250,8 +282,8 @@ void terrain(int area, int X, int Z, bool middle) {
         } else {
             Color col = b.kind == 2 ? 0xd78336 : 0x67a13e;
             // Two boughs show under the leaves, and three crowns share the light.
-            limb((V){x, y + 1.3f * h, z}, (V){x + 1.05f * h, y + 2.75f * h, z + .3f * h}, .15f * h, .07f * h, 4, 0x683f36);
-            limb((V){x, y + 1.6f * h, z}, (V){x - .95f * h, y + 2.9f * h, z - .4f * h}, .14f * h, .07f * h, 4, 0x5b3732);
+            linkBeam((V){x, y + 1.3f * h, z}, (V){x + 1.05f * h, y + 2.75f * h, z + .3f * h}, .15f * h, .07f * h, 4, 0x683f36);
+            linkBeam((V){x, y + 1.6f * h, z}, (V){x - .95f * h, y + 2.9f * h, z - .4f * h}, .14f * h, .07f * h, 4, 0x5b3732);
             foliage(x, y + 1.85f * h, z, 2.26f * h, 3.52f * h, 7, col);
             foliage(x + 1.02f * h, y + 3.5f * h, z + .1f * h, 1.18f * h, 2.2f * h, 5, shade(col, 1.13f));
             foliage(x - .82f * h, y + 3.32f * h, z - .55f * h, 1.06f * h, 1.72f * h, 5, shade(col, .95f));

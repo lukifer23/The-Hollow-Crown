@@ -134,6 +134,7 @@ void buildLandmarks(int area);
 void endLandmark(void);
 void forestCell(int x, int z);
 void bellboughCell(int x, int z);
+void courtCell(int x, int z);
 void marchCell(int x, int z);
 void marchSoil(int x, int z);
 void marchScene(const Game *g);
@@ -171,6 +172,17 @@ void countingHouse(void);
 void clockwork(Game *g);
 void countryMotion(const Game *g);
 void fieldPlants(int a, int x, int z);
+// How many corners there are at the start of the last cell of grass, of flowers
+// and woodland trees for close to, and of both again for far off. A cell draws
+// one kind or the other. The first tree is in both lists, or neither.
+typedef struct {
+    int grass, near, far;
+} Meadow;
+extern Meadow meadow;
+void farFlowers(int a, int x, int z);
+void harvest(int x, int z);
+enum { FAR_APPLES = 9 * 3 * 3, NEAR_APPLES = 9 * 26 * 3 }; // Corners, at the start of an apple tree
+void farApples(Tree b, float y);
 void canopy(Tree b, float y);
 // A broad-leaved crown: r is its reach, h its height from the lowest leaf.
 void foliage(float x, float y, float z, float r, float h, int n, Color c);

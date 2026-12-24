@@ -37,7 +37,7 @@ void woodTree(Tree t, float y, bool middle) {
     V base = {t.x, y - .64f, t.z};
     if (t.kind == TREE_FAN) {
         V head = about(base, .24f * h, 3, 1.78f * h + .41f);
-        limb(base, head, .277f * h, .109f * h, 5, 0x746378);
+        linkBeam(base, head, .277f * h, .109f * h, 5, 0x746378); // The cap hides the end
         cap(head, 1.61f * h, t.z > 35 ? 0x5abbd2 : 0xd26e9a,middle);
         float a = t.x + t.z;
         for (int j = 0; j < 3; j++) {
@@ -46,7 +46,7 @@ void woodTree(Tree t, float y, bool middle) {
                 taper(b.x,b.y,b.z,.62f*h,0,.36f*h,4,j ? 0x76eddc:0xdb92fc);
                 continue;
             }
-            limb(base, b, .094f, .052f, 4, 0x989cbd);
+            linkBeam(base, b, .094f, .052f, 4, 0x989cbd);
             parasol(b, .62f * h, j ? 0x76eddc : 0xdb92fc);
         }
         return;
@@ -57,11 +57,11 @@ void woodTree(Tree t, float y, bool middle) {
     Color c = t.x > 3 ? 0x1b8784 : 0x237690;
     for (int i = 0; i < 3; i++) {
         V tip = about(top, h * 2.38f, a + i * 2 * PI / 3, h * (1.51f + i * .45f));
-        limb(top, tip, .189f*h, middle ? 0 : .07f*h, 4, BARK);
+        linkBeam(top, tip, .189f*h, middle ? 0 : .07f*h, 4, BARK);
         cap(tip,h*2.182f,shade(c,.79f+i*.224f),middle);
         if (!i && !middle) {
             V end = addV(tip, (V){.3f, -2.06f * h, 0});
-            limb(tip, end, .036f, .057f, 3, 0x278178);
+            linkBeam(tip, end, .036f, .057f, 3, 0x278178);
             taper(end.x, end.y, end.z, .189f, 0, -.44f, 4, 0x83f5ff);
         }
     }
@@ -105,8 +105,8 @@ static void elder(const GreatTree *e, int index) {
         V knee = about(base, r - .389f, a + .14f, 1.213f);
         V shoulder = about(base, r * .81f, a + .21f, 5.18f);
         if (e->door < 0 || (fabsf(cosf(a)) < .879f)) {
-            limb(foot, knee, .5f, .569f, 5, BARK);
-            limb(knee, shoulder, .569f, .384f, 5, BURL);
+            linkBeam(foot, knee, .5f, .569f, 5, BARK);
+            linkBeam(knee, shoulder, .569f, .384f, 5, BURL);
             limb(about(knee, .548f, a, 0), about(shoulder, .41f, a, .08f), .072f, .015f, 3,
                  0x9b6652);
         }
@@ -114,14 +114,14 @@ static void elder(const GreatTree *e, int index) {
         V at = about(base, r * .41f, a, h + j % 3 * 1.74f);
         V elbow = about(base, r * .91f + 3, a + .31f, h + 4.14f + j % 3 * 2.35f);
         V end = about(base, r * .92f + 8, a, h + 5.65f + j % 3 * 2.41f);
-        limb(at, elbow, 1.137f, .86f, 5, BARK);
-        limb(elbow, end, .858f, .25f, 5, BARK);
+        linkBeam(at, elbow, 1.137f, .86f, 5, BARK);
+        linkBeam(elbow, end, .858f, .25f, 5, BARK);
         Color shadeLeaf = j % 3 == 1 ? 0x356783 : 0x267b73;
         parasol(end, 4.37f + r * .48f, shadeLeaf);
         parasol(about(end, 2.1f, a, 2.18f), 4.24f, shade(shadeLeaf, 1.46f));
         if ((index + j) % 2 == 0) {
             V down = addV(end, (V){-.22f, -7.6f - j % 4, 0});
-            limb(end, down, .046f, .032f, 3, 0x367a6a);
+            linkBeam(end, down, .046f, .032f, 3, 0x367a6a);
             pendant(down, .832f, VEIN);
         }
     }

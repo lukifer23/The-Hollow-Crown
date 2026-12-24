@@ -30,6 +30,7 @@ typedef struct {
 // and the title screen can round-trip without replacing large buffers.
 typedef struct {
     Cell cells[GROUND + CHUNKS];
+    Meadow meadow[CHUNKS];
     Span spans[CANOPY];
     int area, spanCount, bytes, painted;
     GLuint vbo;
@@ -84,6 +85,8 @@ static void buildPart(int area, int i, int total) {
         if (area == FIELD)
             endLandmark();
     }
+    if (i < CHUNKS)
+        writing->meadow[i] = meadow;
     writing->cells[i] = (Cell){total, nv, x + 8, z + 8, measure(verts, nv)};
 }
 
@@ -579,12 +582,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     for (int i = 0; i < CHUNKS; i++) {
         Cell b = cells[i];
         float x = b.x - eye.x, z = b.z - eye.z, d = x * s + z * c;
-        if (a == BELLBOUGH) {
-            // Whole crowns, the inside of the Common Tree and both banks of
-            // the bridge can stay in view well behind a 16 m cell's centre.
-            visible[i] = inFrustum(f, &b.bounds);
-            groundVisible[i] = inFrustum(f, &cells[GROUND + i].bounds);
-        } else if (field) {
+        if (field) {
             bool use = nearVillage(i % 8 / 2 - 2, i / 16 - 2);
             bool near = x * x + z * z < 30 * 30; // The village is busy enough. See middle.
             visible[i] = use && near && inFrustum(f, &b.bounds);
@@ -593,32 +591,60 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             stats.middleCells+=woods[i];
             groundVisible[i] = use && inFrustum(f, &cells[GROUND + i].bounds);
         } else {
-            visible[i] = groundVisible[i] =
-                d >= -14 && d <= 88 && fabsf(x * c - z * s) <= d * .82f / lensScale + 22;
+            // Whole crowns, the inside of the Common Tree and both banks of
+            // the bridge can stay in view well behind a 16 m cell's centre.
+            bool near = a == BELLBOUGH || (d >= -14 && d <= 88 && (f || fabsf(x * c - z * s) <= d * .82f / lensScale + 22));
+            visible[i] = near && (!f || inFrustum(f, &b.bounds));
+            groundVisible[i] = near && (!f || inFrustum(f, &cells[GROUND + i].bounds));
         }
         stats.cells += visible[i] || groundVisible[i] || (field && (woods[i] || homes[i]));
     }
     cameraUniforms(worldP, a);
     // Spans are in cell order. Keep every overlap even during a dive
     // through a dense canopy, with scratch space bounded by the source.
-    static Span skip[CANOPY];
+    static Span skip[2 * (CANOPY + CHUNKS)];
     int skips = 0;
-    if (g->page > CREATE)
-        for (int i = 0, cell = 0; i < active->spanCount; i++) {
-            while (cell + 1 < CHUNKS && cells[cell + 1].start <= spans[i].start)
-                ++cell;
-            if (!visible[cell])
+    for (int cell = 0, i = 0; cell < CHUNKS; cell++) {
+        Meadow m = active->meadow[cell];
+        int from = cells[cell].start, end = from + cells[cell].count, near = from + m.grass + m.near;
+        float away = dist(cells[cell].x - eye.x, cells[cell].z - eye.z);
+        bool simple = m.far && away > 48;
+        if (visible[cell] && m.grass + m.near) {
+            // Grass thins out with distance, a few blades at a time.
+            int tufts = m.grass / 9, kept = away > 30 ? tufts * clamp(1 - (away - 30) / 62, .2f, 1) : tufts;
+            if (kept < tufts || simple)
+                skip[skips++] = (Span){-1, from + kept * 9, simple ? near : from + m.grass};
+        }
+        bool passed = !visible[cell] || simple || !m.far; // Skips have to be in order
+        for (; i < active->spanCount && spans[i].start < end; i++) {
+            if (!visible[cell] || (simple && spans[i].start < near))
                 continue;
+            if (!passed && spans[i].start >= near) {
+                skip[skips++] = (Span){-1, near, near + m.far};
+                passed = true;
+            }
             Tree t = grove(a)->trees[spans[i].id];
             float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
+            int start = spans[i].start;
+            if (!field && t.kind == TREE_APPLE_TREE) {
+                bool far = dist(x, z) > 30;
+                skip[skips++] = far ? (Span){-1, start + FAR_APPLES, start + FAR_APPLES + NEAR_APPLES} : (Span){-1, start, start + FAR_APPLES};
+                if (far)
+                    continue; // Much too far off to be in the way
+                start += FAR_APPLES;
+            }
+            if (g->page <= CREATE)
+                continue;
             if ((g->page == ROOT_RUN || (g->p.secondFire && g->y > .36f && !g->p.riding)) &&
                 d > -3 && d < 14 && eye.y - 5 < countryGround(a, t.x, t.z) + 9 * t.size &&
                 fabsf(x * c - z * s) < 3 + 2.5f * t.size)
-                skip[skips++] = spans[i];
-            else if (trimTree(active->vbo, spans[i].start, spans[i].end, t, d,
-                              fabsf(x * c - z * s)))
-                skip[skips++] = spans[i];
+                skip[skips++] = (Span){-1, start, spans[i].end};
+            else if (trimTree(active->vbo, start, spans[i].end, t, d, fabsf(x * c - z * s)))
+                skip[skips++] = (Span){-1, start, spans[i].end};
         }
+        if (!passed)
+            skip[skips++] = (Span){-1, near, near + m.far};
+    }
     if (field)
         drawMonuments(f);
     else
