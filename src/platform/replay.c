@@ -25,7 +25,7 @@ bool readCommand(FILE *f, Cmd *out) {
             return false;
         if (n < 2 && fabs(v) > 1.01)
             return false;
-        if ((n == 2 || n == 3) && (v < 0 || v >= 16384 || v != (int)v))
+        if ((n == 2 || n == 3) && (v < 0 || v >= 2 * WONDER || v != (int)v))
             return false;
         if (n >= 4 && fabs(v) > 50)
             return false;
@@ -205,6 +205,8 @@ bool verifyRun(const Game *g, const char *name) {
                !s.supper && s.gold == p->gold && valid(p);
     if (!strcmp(name, "sayhello")) // One new friend, on a page of her own
         return s.area == FIELD && !memcmp(s.folkMet, p->folkMet, sizeof s.folkMet) && folkCount(&s) && folkCount(&s) == folkCount(p) && valid(p);
+    if (!strcmp(name, "whatnow")) // Asked, and got there
+        return s.area == FIELD && completed(&s, Q_BELL) && !memcmp(s.folkMet, p->folkMet, sizeof s.folkMet) && s.gold == p->gold && valid(p);
     if (!strcmp(name, "whatsnext")) // Four friends with news, and somewhere to sit in every town
         return s.area == FIELD && newsHeard(&s) == 4 && chairsTried(&s) == CHAIRS && !memcmp(s.news, p->news, sizeof s.news) &&
                s.gold == p->gold && s.xp == p->xp && s.table == p->table && valid(p);

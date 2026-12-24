@@ -691,6 +691,8 @@ void scene(Game *g) {
         dawnLights(g);
     if (g->page >= PLAY && g->fight.glow)
         glowRound(g);
+    if (g->page == PLAY)
+        wayLightsDrawn(g);
     if (g->page >= PLAY && (a == BELLBOUGH || a == MARCH || a == BLACKROOT || signedDanger(a) || a == VAULT))
         frostScene(g);
     if (g->page >= PLAY)

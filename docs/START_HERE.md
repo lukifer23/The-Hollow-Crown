@@ -14,11 +14,13 @@
 | **X** | Swing your sword |
 | **L2** | Run |
 | **Up** | Call your horse, when you've got one |
+| **Click a stick** | "What shall I do next?" |
 | **Select** | Your journal |
 | **Start** | Everything else, and **Save now** |
 
 ## Don't know where to go?
 
+* **Click a stick!** Press it down like a button, and the game thinks of five things to do. Pick one, press **A** and follow the little gold lights.
 * **Follow the arrow** at the top of the screen. It points at what's next in your story.
 * **Go and look at the bell** in the middle of Brindlewick. People pin notes to it.
 * **Press Start, then L1** for a map of the whole world. The gold star is your story.
@@ -47,6 +49,7 @@
 * **You got bonked?** It's all right. You'll be somewhere safe, with all your things.
 * **A sign is red?** It means fighting. Come back later, or never. You don't have to.
 * **Fighting's too hard?** Press **Start**, choose **Settings**, and turn **Difficulty** to **Story**. It's gentler.
+* **Running makes your finger tired?** In **Settings**, set **Running** to **Always**. **Camera turns itself** means you only need one stick.
 * **You're lost?** Ring a golden bell on a post. It takes you to anywhere you've already been.
 * **Before you turn it off,** press **Start**, then **Save now**. Wait until it says **Saved**.
 

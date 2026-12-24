@@ -606,6 +606,11 @@ int sideSite(const Save *p, int k) {
         return SALE_BOARD;
     case SIDE_COTTAGE:
         return COTTAGE; // The plans are just inside
+    case SIDE_KITTENS: // Whichever's still out, and then Tibb
+        for (int i = 0; i < KITTENS; i++)
+            if (i != CAT_HOUSE && !hasKitten(p, i))
+                return KITTEN + i;
+        return TIBB;
     case SIDE_NEWCOMERS:
         for (int i = 0; i < NEWCOMERS; i++)
             if (!metNew(p, i))

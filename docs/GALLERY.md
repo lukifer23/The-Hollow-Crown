@@ -6,6 +6,8 @@
 
 ![Glowing blue hoofprints: over the bridge into Brindlewick at dusk, along the road into Windmere, and up to a sunhart beside Ama](shots/story/glassTrail.jpg)
 
+![Five ideas for what to do next, lights along a path in Brindlewick, a list of places to ring a bell, change clothes and buy sweets, and two small gold lights on the way to the smith](shots/lost/next.jpg)
+
 ![Eighteen portraits in ink and watercolor, each in a round window: Orrin, Una, Len, Ama, Velvet with a feather duster, Jory, Wick, Dot, Tansy, Brock, Pocket in a saucepan, Nought, Stellum, Claude, Sasha, Andarna, a hen called Barometer and a snowman](shots/everybody/faces.jpg)
 
 ![Every section of the book, Dilly's page, a shadow with a clue, and Claude the cat in the index](shots/everybody/book.jpg)

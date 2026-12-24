@@ -100,7 +100,7 @@ def steadyflight(binary, width):
     # Switch on Steady camera through Settings. The extra pause never
     # advances flight. Start from an ordinary new traveler each time.
     cmds=Path("build/kite.txt").read_text().splitlines()
-    steps=(START,DOWN,DOWN,DOWN,A,UP,UP,A,B,B)
+    steps=(START,DOWN,DOWN,DOWN,DOWN,A,UP,UP,UP,UP,A,B,B)
     keys=[line for mask in steps for line in (f"0 0 {mask} {mask}", "0 0 0 0")]
     cmds[4:4]=keys
     key=markers("build/kite-points.txt")

@@ -1,6 +1,13 @@
 // What a small child does: press everything, all the time, for ages.
 //
 //   mash FOLDER TRACE SEED MINUTES
+//   mash FOLDER TRACE SEED nosy VISITS
+//
+// Every time the journey saves something, three nosy children set out from there.
+// The nosy one goes up to things instead, in any order at all: whatever can
+// be walked to from here and hasn't been looked at much. Stories expect one
+// order, and children pick another. Then something you've seen has a step
+// missing before it, and the game won't write that down.
 //
 // It plays a real journey up to some moment, puts the walkthrough down and
 // starts pressing. Whatever happens, the game has to stay in one piece: there
@@ -10,9 +17,12 @@
 #undef NDEBUG
 #endif
 #include "game.h"
+#include "amber.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 static Game g;
@@ -57,6 +67,153 @@ static void outOfHere(void) {
     static const unsigned keys[] = {B, B, A, B, START};
     for (int i = 0; i < 3600 && !playing(); i++)
         press((Cmd){.hit = i % 24 ? 0 : keys[i / 24 % 5], .held = i % 24 ? 0 : keys[i / 24 % 5]});
+    // Some pages only turn one way, like the end of the story. Just A, then
+    for (int i = 0; i < 1200 && !playing(); i++)
+        press((Cmd){.hit = i % 24 ? 0 : A, .held = i % 24 ? 0 : A});
+}
+// Everywhere that can be walked to from here, on a half metre grid
+enum { WIDE = 161, CELLS = WIDE * WIDE, CHILDREN = 3 };
+static bool reached[CELLS];
+static Point cellAt(Point from, int c) {
+    return (Point){from.x + (c % WIDE - WIDE / 2) * .5f, from.z + (c / WIDE - WIDE / 2) * .5f};
+}
+static bool standable(Point a) {
+    if (g.p.area == UNDERFAIR && a.z > -3.6f && (!(g.p.amber & FAIR_SPAN) || g.caravan.lowering))
+        return false; // Water, until the bridge is down. See move() in motion.c
+    return !solid(g.p.area, a.x, a.z, .33f) && !boatsStop(&g.p, a.x, a.z, .05f) && !occupied(&g, g.p.area, a.x, a.z, .33f);
+}
+static void lookAbout(Point from) {
+    static int queue[CELLS];
+    static const int way[] = {1, -1, WIDE, -WIDE};
+    int head = 0, tail = 0;
+    memset(reached, 0, sizeof reached);
+    queue[tail++] = CELLS / 2;
+    reached[CELLS / 2] = true;
+    while (head < tail) {
+        int c = queue[head++], u = c % WIDE, v = c / WIDE;
+        if (!u || !v || u == WIDE - 1 || v == WIDE - 1)
+            continue;
+        Point a = cellAt(from, c);
+        for (int k = 0; k < 4; k++) {
+            int n = c + way[k];
+            Point b = cellAt(from, n), mid = {(a.x + b.x) / 2, (a.z + b.z) / 2};
+            if (reached[n] || !standable(b) || !standable(mid) || fabsf(surface(g.p.area, a.x, a.z) - surface(g.p.area, b.x, b.z)) > .3f)
+                continue;
+            reached[n] = true;
+            queue[tail++] = n;
+        }
+    }
+}
+static bool goUpTo(int i, Point from) {
+    Site s = liveSite(&g, i);
+    if (s.area != g.p.area || fabsf(s.x - from.x) > 40 || fabsf(s.z - from.z) > 40)
+        return false;
+    float x = g.p.x, z = g.p.z, yaw = g.p.yaw;
+    int u = (int)lroundf((s.x - from.x) * 2) + WIDE / 2, v = (int)lroundf((s.z - from.z) * 2) + WIDE / 2;
+    for (int r = 0; r < 6; r++)
+        for (int j = -r; j <= r; j++)
+            for (int k = -r; k <= r; k++) {
+                int cu = u + k, cv = v + j;
+                if ((abs(j) != r && abs(k) != r) || cu < 0 || cv < 0 || cu >= WIDE || cv >= WIDE || !reached[cv * WIDE + cu])
+                    continue;
+                Point at = cellAt(from, cv * WIDE + cu);
+                g.p.x = at.x, g.p.z = at.z, g.p.yaw = atan2f(s.x - at.x, s.z - at.z);
+                if (nearest(&g) == i)
+                    return true;
+            }
+    g.p.x = x, g.p.z = z, g.p.yaw = yaw;
+    return false;
+}
+static int nosy(int visits) {
+    static int seen[LAST_SITE + 1];
+    static const unsigned face[] = {A, A, A, A, A, B, X, Y, R, L, UP, DOWN, LEFT, RIGHT};
+    int kinds = 0;
+    for (int n = 0; n < visits; n++) {
+        outOfHere();
+        if (!playing())
+            fail("no way out of this page");
+        for (int i = 0; i < 90 && (g.y > 0 || g.gait.over || g.gait.gliding); i++)
+            press((Cmd){.hit = 0});
+        Point from = {g.p.x, g.p.z};
+        lookAbout(from);
+        // The least looked at first, starting anywhere
+        // and in a different shuffle each time. Things that belong together
+        // are numbered in the order the story wants.
+        static const int primes[] = {101, 211, 307, 401, 503, 601, 701, 809};
+        int start = roll(LAST_SITE + 1), stride = primes[roll(COUNT(primes))], found = -1;
+        assert((LAST_SITE + 1) % stride);
+        for (int often = 0; often < 4 && found < 0; often++)
+            for (int k = 0; k <= LAST_SITE && found < 0; k++) {
+                int i = (start + k * stride) % (LAST_SITE + 1);
+                if (seen[i] == often && goUpTo(i, from))
+                    found = i;
+            }
+        if (found < 0) { // Seen it all. Have a stroll
+            for (int i = 0; i < 120; i++)
+                press((Cmd){.x = sinf(n), .z = cosf(n)});
+            continue;
+        }
+        kinds += !seen[found]++;
+        press((Cmd){.hit = A, .held = A});
+        check();
+        for (int i = 0, more = 2 + roll(14); i < more; i++) {
+            unsigned hit = face[roll(COUNT(face))];
+            press((Cmd){.hit = hit, .held = hit});
+            for (int k = 0; k < 9; k++)
+                press((Cmd){0});
+            check();
+        }
+        if (g.quit || g.page <= CREATE) {
+            g.quit = 0;
+            for (int i = 0; i < 1200 && g.page <= CREATE; i++)
+                press((Cmd){.hit = i % 40 ? 0 : A, .held = i % 40 ? 0 : A});
+        }
+    }
+    return kinds;
+}
+static int everyMoment(FILE *in, int visits) {
+    int moments = 0, wrong = 0, kinds = 0, last = 0;
+    Cmd c;
+    while (readCommand(in, &c)) {
+        step(&g, c);
+        bool news = g.save == 1;
+        if (g.save)
+            finishSave(&g);
+        tick_++;
+        // Two things close together are one moment
+        if (!news || g.page <= CREATE || g.quit || (last && tick_ - last < 90))
+            continue;
+        last = tick_, moments++;
+        for (int who = 0; who < CHILDREN; who++) {
+            fflush(stdout);
+            int say[2];
+            assert(!pipe(say));
+            pid_t child = fork();
+            assert(child >= 0);
+            if (!child) { // It has its own copy of everything, and somewhere else to save
+                char room[24];
+                snprintf(room, sizeof room, "nosy%d-%d", moments, who);
+                seed += (moments * CHILDREN + who) * 7919u;
+                if (mkdir(room, 0700) || !storage(room))
+                    _exit(3);
+                int n = nosy(visits);
+                if (write(say[1], &n, sizeof n) != sizeof n)
+                    _exit(3);
+                _exit(0);
+            }
+            close(say[1]);
+            int how, n = 0;
+            assert(waitpid(child, &how, 0) == child);
+            if (read(say[0], &n, sizeof n) == sizeof n)
+                kinds += n;
+            close(say[0]);
+            if (how)
+                printf("%s, moment %d\n", route, moments), wrong++;
+        }
+    }
+    fclose(in);
+    printf("%s %s seed %d, %d things from %d moments\n", wrong ? "FAIL" : "PASS", route, began, kinds, moments);
+    return wrong > 0;
 }
 int main(int argc, char **argv) {
     if (argc < 5)
@@ -72,6 +229,8 @@ int main(int argc, char **argv) {
     for (int c; (c = fgetc(in)) != EOF;)
         lines += c == '\n';
     rewind(in);
+    if (!strcmp(argv[4], "nosy"))
+        return everyMoment(in, argc > 5 ? atoi(argv[5]) : 20);
     int until = lines < 4000 ? lines : lines / 40 * (1 + roll(39));
     Cmd c;
     while (tick_ < until && readCommand(in, &c))
@@ -80,7 +239,7 @@ int main(int argc, char **argv) {
     // Somebody finds the pad
     int end = tick_ + atoi(argv[4]) * 3600, pages[256] = {0}, areas = 0;
     static bool been[AREAS];
-    static const unsigned face[] = {A, A, A, A, B, B, X, X, X, Y, Y, L, R, SPRINT, SHOT, UP, DOWN, LEFT, RIGHT, START, SELECT};
+    static const unsigned face[] = {A, A, A, A, B, B, X, X, X, Y, Y, L, R, SPRINT, SHOT, UP, DOWN, LEFT, RIGHT, START, SELECT, WONDER};
     float x = 0, z = 0, turn = 0;
     unsigned held = 0;
     bool hurry = false;

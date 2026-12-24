@@ -40,6 +40,8 @@ bool stillAgain(Still *s, unsigned look) {
 // If there's no room it's drawn with everything that moves, and next frame the
 // shelf is filled again with whatever's here now.
 void stillKeep(Still *s) {
+    if (!GenBuffers) // A test, with nothing to keep it in
+        return;
     int n = nv - s->from;
     if (s->shelf != shelf.filled || s->room < n) {
         s->shelf = 0;

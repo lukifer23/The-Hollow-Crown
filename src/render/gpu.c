@@ -1111,7 +1111,7 @@ static bool checkPage(int id, int side, int x, int y) {
 
 // Verify the decode, the upload and the actual final surface independently
 // of the player. Exercise both the first allocation and every subimage.
-static bool proofLeaves(void) {
+static bool proofLeaves(const Game *g) {
     for (int k = 0; k < PLATE_COUNT; k++) {
         for (int stage = k < KINDS || k >= LEAF_FOLK ? NO_SIGN : PICTURE; stage <= PICTURE; stage++) {
             rect(0, 0, 640, 480, INK, 255);
@@ -1153,6 +1153,15 @@ static bool proofLeaves(void) {
     for (int k = LEAF_FOLK; k < PLATE_COUNT; k++)
         if (!folkFits(k))
             return false;
+    // Each idea fits its card, for every story and everybody.
+    for (int kind = IDEA_CHAPTER; kind <= IDEA_PERSON; kind++) {
+        static const int most[] = {[IDEA_CHAPTER] = QUEST_COUNT, [IDEA_HELLO] = FOLK_PAGES, [IDEA_SIDE] = SIDE_NOTICES, [IDEA_PLACE] = FAR_STOPS, [IDEA_ERRAND] = ERRANDS, [IDEA_PERSON] = FOLK_PAGES};
+        for (int id = 0; id < most[kind]; id++)
+            if ((kind != IDEA_ERRAND || errandSite(g, id) >= 0) && !ideaFits(g, (Idea){kind, id})) {
+                fprintf(stderr, "Too long for the card: %s\n", ideaTitle(g, (Idea){kind, id}));
+                return false;
+            }
+    }
     rect(0, 0, 640, 480, INK, 255);
     flush(atlas, 1);
     fprintf(stderr, "PASS %d people fit on their pages\n", FOLK_PAGES);
@@ -1175,7 +1184,7 @@ bool proofBook(Game *g) {
         drawChapter(47, 95, i);
         ok &= checkPage(i, 0, 47, 95);
     }
-    ok &= proofLeaves();
+    ok &= proofLeaves(g);
     showLetters();
     ok &= checkPage(PRINT_COUNT, 0, 47, 128);
     ok &= checkPage(PRINT_COUNT, 1, 337, 128);

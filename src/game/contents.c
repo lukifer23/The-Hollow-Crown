@@ -64,7 +64,7 @@ static void filterList(Game *g, int chosen) {
         if (list->ids[k] == chosen)
             list->cursor = k;
 }
-static void followSide(Game *g, int k, bool map) {
+void followSide(Game *g, int k, bool map) {
     int spot = sideSite(&g->p, k);
     if (spot >= 0)
         followSpot(g, spot);

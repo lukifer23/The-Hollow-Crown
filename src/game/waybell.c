@@ -1,4 +1,5 @@
 #include "game.h"
+#include "coast.h"
 
 // Nobody remembers who hung them. They were all cast on the same afternoon out
 // of the same pot, so when one rings the others hum. Each has its own name.
@@ -95,6 +96,9 @@ bool rideBell(Game *g, int stop) {
     Point at = {s->x + 1.2f * sinf(turn), s->z + 1.2f * cosf(turn)};
     if (solid(s->area, at.x, at.z, .45f) || occupied(g, s->area, at.x, at.z, .45f))
         at = (Point){s->x, s->z};
+    // Nobody can be in the caves with the tide in, so it goes out for you.
+    if (s->area == TIDE_CAVES || s->area == LOOKING_ROOMS)
+        g->p.coast |= SEA_OUT;
     enter(g, s->area, at.x, at.z);
     populate(g);
     g->pin = pin;

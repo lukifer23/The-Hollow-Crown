@@ -164,7 +164,10 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
 #define PREFERENCES(F)     \
     F(1, deadzone, 4)      \
     F(2, steady, 1)        \
-    F(3, firstPerson, 1)
+    F(3, firstPerson, 1)   \
+    F(4, running, 2)       \
+    F(5, follow, 1)        \
+    F(6, trail, 1)
 
 // clang-format on
 // Stable IDs in the personal tailoring record. Zeroes reproduce the original outfit.

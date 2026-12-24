@@ -28,9 +28,9 @@ SCREENS = {
     "map": START_GAME + [SELECT,A],
     "pause": PAUSED,
     "pad": PAUSED + [UP, UP, A],
-    "help": PAUSED + [DOWN, A],
-    "settings": PAUSED + [DOWN, DOWN, DOWN, A],
-    "first": PAUSED + [DOWN, DOWN, DOWN, A, UP, A, B, B],
+    "help": PAUSED + [DOWN, DOWN, A],
+    "settings": PAUSED + [DOWN]*4 + [A],
+    "first": PAUSED + [DOWN]*4 + [A, UP, UP, UP, A, B, B],
 }
 
 

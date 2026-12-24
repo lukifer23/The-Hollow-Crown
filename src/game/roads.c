@@ -191,6 +191,15 @@ const Task *roadTo(int from, int to) {
             return to == SUNROOM ? &glass : &cottage;
         to = FIELD;
     }
+    // Your own front door, and the Copper Kettle's.
+    static const Task kettle = {0, DOOR, "Into the Copper Kettle"}, street = {0, RETURN, "Out to Brindlewick"}, step = {0, LEAVE, "Out to Brindlewick"};
+    if ((from == HOME || from == INN) && to != from)
+        return from == HOME ? &step : &street;
+    if ((to == HOME || to == INN) && to != from) {
+        if (from == FIELD)
+            return to == HOME ? &cottage : &kettle;
+        to = FIELD;
+    }
     // Sixteen doors in five other towns, on the same plan.
     if (from != to && callOf(from) >= 0) {
         static Task outward;

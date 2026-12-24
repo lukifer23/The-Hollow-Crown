@@ -2,11 +2,12 @@
 
 void viewSwitch(void) {
     press(START);
-    for (int j = 0; j < 3; j++)
+    for (int j = 0; j < 4; j++)
         press(DOWN);
     press(A);
     assert(g.page == OPTIONS);
-    press(UP);
+    for (int j = 0; j < 3; j++) // Up past the two for small hands
+        press(UP);
     press(A);
     press(B);
     press(B);

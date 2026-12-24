@@ -102,6 +102,8 @@ void skyHUD(const Game *g);
 void flightControls(void);
 void reticle(const Game *g, int weaponId);
 int questIcon(int id);
+void whatNextPanel(const Game *g);
+bool ideaFits(const Game *g, Idea it);
 const char *questRegion(int id);
 void contentsPanel(const Game *g);
 void workPanel(const Game *g);

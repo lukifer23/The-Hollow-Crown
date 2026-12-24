@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "news.h"
+#include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
 #define DT (1.f / 60)
@@ -33,7 +34,8 @@ enum {
     LEFT = 1024,
     RIGHT = 2048,
     START = 4096,
-    SELECT = 8192
+    SELECT = 8192,
+    WONDER = 16384 // Click either stick: what shall I do next?
 };
 typedef struct {
     float x, z, turn, tilt;
@@ -120,7 +122,8 @@ enum {
     MONEY,
     STEWPOT,
     FISH_BOOK,
-    SHOW_TABLE
+    SHOW_TABLE,
+    WHAT_NEXT
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -1371,6 +1374,11 @@ typedef struct {
         bool ring; // Standing at a waybell, with the rope in one hand
         int bell, peal; // Which one's ringing, and how much of it is left
     } far;
+    NextUp next;
+    struct {
+        bool on;
+        int still;
+    } jog; // See easyHands
     struct {
         int from, row;
     } money;
@@ -2358,6 +2366,18 @@ void populate(Game *g);
 bool hostile(const Game *g, int n);
 // Display only. A fading opponent can never be selected by aim or attacks.
 int frameOpponent(const Game *g);
+int whatNext(const Game *g, int turn, Idea out[IDEAS_SHOWN]);
+int errandSite(const Game *g, int k);
+int ideaArea(const Game *g, Idea it);
+const char *ideaTitle(const Game *g, Idea it);
+const char *ideaWords(const Game *g, Idea it);
+const char *ideaGoal(const Game *g, Idea it);
+void openNext(Game *g);
+void nextInput(Game *g, unsigned h);
+void lightTheWay(Game *g);
+int wayLights(const Game *g, Point *at, int most);
+void easyHands(Game *g, Cmd *c);
+void followSide(Game *g, int k, bool map);
 bool drawing(const Game *g);
 void lowerBow(Game *g);
 float arrowReach(const Game *g);

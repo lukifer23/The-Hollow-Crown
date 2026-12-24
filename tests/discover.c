@@ -38,7 +38,7 @@ static bool throughDoor(int site) {
     return false;
 }
 // Each real door is opened once, and where it led is remembered.
-static int leadsTo(int site) {
+int leadsTo(int site) {
     static short known[SITES];
     if (!known[site]) {
         Save p = everywhere;
@@ -412,6 +412,20 @@ void waybellChecks(void) {
             assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.bells == g.p.bells && back.area == g.p.area);
             trips++;
         }
+    }
+    // The same with the tide in. Two of them are under it.
+    for (int to = 0; to < FAR_STOPS; to++) {
+        Save wet = everywhere, back;
+        wet.coast &= ~SEA_OUT;
+        if (farStops[to].area == wet.area)
+            continue;
+        assert(valid(&wet));
+        resume(&g, wet);
+        if (!rideBell(&g, to))
+            continue;
+        Save kept = safeProfile(&g);
+        assert(g.p.area == farStops[to].area && valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.area == g.p.area);
+        trips++;
     }
     // Only to places you've been. A new one gets the needle, and a secret one isn't there at all.
     Save p = {.hp = 100, .tea = 2, .flags = ARMED | HEARD, .weapon = SWORD, .x = sites[WAYBELL].x, .z = sites[WAYBELL].z};

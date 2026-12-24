@@ -84,8 +84,8 @@ static void start(void) {
     fight(0);
     assert(g.p.gold == 8);
     press(START);
-    press(DOWN);
-    press(DOWN);
+    for (int i = 0; i < 3; i++) // Save now
+        press(DOWN);
     press(A);
     assert(g.page == PAUSE);
     press(UP);
@@ -459,6 +459,7 @@ static void (*const checks[])(void) = {
     islesChecks,
     newsChecks,
     everybodyChecks,
+    whatNextChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -783,6 +784,9 @@ int main(int argc, char **argv) {
     } else if (!strcmp(argv[2], "sayhello")) {
         beforeBellWalk();
         sayHelloWalk();
+    } else if (!strcmp(argv[2], "whatnow")) {
+        beforeBellWalk();
+        whatNowWalk();
     } else if (!strcmp(argv[2], "whatsnext")) {
         owlholdWalk(false);
         marchWalk(true);

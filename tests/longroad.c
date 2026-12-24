@@ -198,8 +198,8 @@ static void valleyCircuit(void) {
     assert(walked > 860 && changes >= 30 && __builtin_popcount((unsigned)g.p.placesRead) == 7);
     assert(g.p.xp == 21 && g.p.exploration >= 21);
     press(START);
-    press(DOWN);
-    press(DOWN);
+    for (int i = 0; i < 3; i++) // Save now
+        press(DOWN);
     press(A);
     if (g.page == PAUSE)
         press(B);

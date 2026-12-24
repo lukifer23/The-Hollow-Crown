@@ -10,6 +10,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 * **29 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
 * **87 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
+* **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
 
 | I want to... | Go here |
@@ -23,6 +24,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![Five ideas for what to do next, lights along a path in Brindlewick, a list of places to ring a bell, change clothes and buy sweets, and two small gold lights on the way to the smith](docs/shots/lost/next.jpg)
 
 ![Eighteen portraits in ink and watercolor, each in a round window: Orrin, Una, Len, Ama, Velvet with a feather duster, Jory, Wick, Dot, Tansy, Brock, Pocket in a saucepan, Nought, Stellum, Claude, Sasha, Andarna, a hen called Barometer and a snowman](docs/shots/everybody/faces.jpg)
 
@@ -48,11 +51,11 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.06 · Never Lost** | Click a stick and ask "What shall I do next?" There are always five ideas, and **A** takes you: lights come up along both sides of the path. Turn the page to ask where you can cook, fish, sleep or buy sweets, or where anybody is that you've met. For small hands, you can run without holding a button and let the camera turn itself. The needle can find its way into your cottage now, too. And two far-off places where the game sometimes couldn't save have been mended. [How it works](docs/TRAVELERS_GUIDE.md#what-shall-i-do-next) |
 | **1.05 · The Book of Everybody** | Ivi's book had eighty creatures in it and not one person. Una has sewn in more pages. Say hello to anybody, from a bellkeeper to a hen, and they get a page with their portrait on it. Get to know them and there's something in the margin. Anybody you haven't met is a shadow, with a clue, and **A** shows you the way. [How it works](docs/TRAVELERS_GUIDE.md#the-book-of-everybody) |
 | **1.04 · What Happened Next** | The bell has rung, and everybody has something to tell you about it. Look for the little speech bubbles: seventy-five people have news, from Orrin to a mole. And somebody has started putting a spare chair out. There's one in every town, no two match, and you can sit in all twelve. [How it works](docs/TRAVELERS_GUIDE.md#what-happened-next) |
 | **1.03 · A Lighter Valley** | The middle of Brindlewick is the busiest place in the game, and the handheld used to stumble there. Not now: it went from 44 frames a second to 50 on a real Tekko, and nothing's missing. The glass tracks in the village go somewhere at last, too. Follow them, and see who was in such a hurry. [What changed](docs/VALIDATION.md#103--a-lighter-valley) |
 | **1.02 · Tied Together** | Every line in the game has been read against the story, and well over a hundred now fit it better. People who hadn't heard how the story ended have heard, the diary stops asking questions you've answered, and it finally says who ran over the bridge. One job on the notice board could stop the game. That's mended. [What changed](docs/VALIDATION.md#102--tied-together) |
-| **1.01 · Light on Its Feet** | Windmere, Blackroot, Bellbough and three more places give the handheld a lot less to do. In a busy view of Windmere it draws a third less, and you can't see what's gone: it was apples two pixels wide. Mirror Lake has its bottom corners back, too. [What changed](docs/VALIDATION.md#101--light-on-its-feet) |
 
 [Every version](docs/CHANGELOG.md) · [What comes next](docs/ROADMAP.md) · [Everything found and fixed](docs/AUDIT.md)
 
@@ -85,6 +88,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | Switch weapons | Left and Right | Left and Right |
 | Quick item | Down | Down |
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
+| What shall I do next? | Click either stick | H |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | [Grand Bestiary](docs/JOURNEY.md#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
 | Story so far | Start, then Y | Escape, then Space |
@@ -98,7 +102,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | Arrange furniture and shelves anywhere in the cottage | R1 | R |
 | Change the rug, banner or windowsills at the loom | A | E |
 
-**Change the camera** with **Start → Settings → Up once → A**. This switches between Third person and First person. Press **B** twice to return. On goodluckOS, pressing Start and Select together can close the game.
+**Change the camera** with **Start → Settings → Up three times → A**. This switches between Third person and First person. Press **B** twice to return. On goodluckOS, pressing Start and Select together can close the game.
 
 In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](docs/TRAVELERS_GUIDE.md#the-cottage-wardrobe)
 
@@ -175,6 +179,7 @@ The middle of Brindlewick is still the slowest place. About one frame in ten the
 make check-map                # Probe 98,304 routes with riding clearance
 make check-flashes            # Look for anything that flickers, over every journey
 make check-mash               # Press everything, from the middle of every journey
+make check-nosy               # Look at everything within reach, in any order, from every moment of every journey
 ROUTE=kettle ./build.sh capture  # Full walk with sound and pauses to read
 ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required

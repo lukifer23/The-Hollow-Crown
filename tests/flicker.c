@@ -6,6 +6,7 @@
 #include "dungeon.h"
 #include "interface.h"
 #include "trades.h"
+#include "room.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -452,6 +453,44 @@ int main(int argc, char **argv) {
             places_++;
         }
         country = FIELD;
+    }
+    if (MINE(309)) { // Somewhere to sit in every town, before and after you've tried it, and in it
+        allowed = .012f;
+        for (int k = 1; k < CHAIRS; k++) {
+            const Site *s = sites + VISITOR_CHAIR + k;
+            for (int how = 0; how < 3; how++) {
+                g = (Game){.page = PLAY, .poseTime = 77 + 40 * k};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = s->area, .x = s->x, .z = s->z - 2, .flags = ARMED | DEED, .table = RANG_HOME};
+                if (how)
+                    chairVisit(&g, VISITOR_CHAIR + k);
+                if (how == 2)
+                    g.page = TALK, g.dialog = VISITOR_CHAIR + k;
+                country = s->area;
+                eye = (V){s->x, surface(s->area, s->x, s->z) + 2, s->z - 3};
+                nv = 0;
+                chairScene(&g, true);
+                assert(nv > 100);
+                scan(s->name, outside(s->area), one ? 20 : 0);
+            }
+            places_++;
+        }
+        country = FIELD;
+    }
+    if (MINE(310)) { // Whatever stands in the corners of the cottage, in each of them
+        static const int piece[] = {SEED_CHEST, READING_CHAIR, HARE_BASKET, WING_NEST, WRITING_DESK, SADDLERY, EXTRA_STOOL, NIGHT_LIGHT, VISITORS_CHAIR, BOOK_STAND};
+        allowed = .012f;
+        for (int k = 0; k < COUNT(piece); k++)
+            for (int spot = BAY_FIRST; spot <= BAY_LAST; spot++) {
+                g = (Game){.page = PLAY, .poseTime = 77};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = HOME, .x = 0, .z = 0, .flags = ARMED | DEED};
+                g.p.room.item[piece[k]] = spot;
+                eye = (V){0, 2, 0};
+                nv = 0;
+                nookFurniture(&g);
+                assert(onDisplay(&g.p, spot) == piece[k] && nv > 60);
+                scan("A corner of the cottage", false, one ? 20 : 0);
+                places_++;
+            }
     }
     fflush(stdout);
     assert(!failed);

@@ -644,6 +644,8 @@ Then it sends a ray through the patch, builds the area again, and prints the add
 
 `tests/mash.c` has no pictures. It plays part of a journey, then presses buttons at random with the memory checkers on. Every half second there has to be a save that's valid. Every two minutes it has to be able to get back to walking about by pressing B, A and Start.
 
+With `nosy` it looks at things instead. It plays each journey, and every time something new is saved, three copies of the game set out from there. Each works out where it can walk to and goes up to twenty things in a shuffled order. Stories are written in one order and children pick another, and then a save can have something seen with a step missing before it. The game won't write that down. The shuffle matters: things that belong together are numbered in story order.
+
 ## The Starless Isles
 
 `isleplan.c` has nine round islands and nine round things on them. `isleSolid` says no to anywhere that isn't on an island, but only for somebody on the ground. In the air `isleStep` moves the traveler with nothing underneath, and a quarter of the usual weight (`ISLE_FALL`, `ISLE_JUMP`). On landing, `islesTick` checks the ground. A near miss slides to the edge, and a real one is carried back by a cloud to the last place they stood. A save made in mid air keeps that place too.

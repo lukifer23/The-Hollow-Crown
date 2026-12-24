@@ -61,7 +61,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.03 · A lighter valley.** [Brindlewick reached 50 frames a second](VALIDATION.md#103--a-lighter-valley) on two real Tekkos, up from 44, to make room for everything below. The glass tracks lead somewhere.
 * [x] **1.04 · What happened next.** [Seventy-five people have news](TRAVELERS_GUIDE.md#what-happened-next) after the ending, whichever ending it was, and there's a spare chair to sit in in every town.
 * [x] **1.05 · The book of everybody.** [87 people and friends have a page](TRAVELERS_GUIDE.md#the-book-of-everybody) in the bestiary, with a portrait, a clue to where they are and something learned by knowing them.
-* [ ] **1.06 · Never lost.** Finding places, tasks and people. "What shall I do next?" in one press, and easier controls for small hands.
+* [x] **1.06 · Never lost.** ["What shall I do next?"](TRAVELERS_GUIDE.md#what-shall-i-do-next) in one press, somewhere to look up any place or person, lights along the path, and easier controls for small hands.
 * [ ] **1.07 · In motion.** Better movement for people, pets and creatures.
 * [ ] **1.08 · Big and beautiful.** Buildings, architecture and terrain, starting with the earliest places, which are now the plainest.
 * [ ] **1.09 · A world that's busy.** More going on: people working and visiting, animals together, carts, boats and small surprises.
@@ -69,13 +69,13 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 
 **A bigger life**
 
-* [ ] **1.11 · Loose threads.** Small stories that answer questions the game already asks.
-* [ ] **1.12 · Four seasons.** Snow, blossom and falling leaves, with gardens, fishing and animals to match.
-* [ ] **1.13 · A song for everyone.** New music, instruments to play and tunes to learn.
-* [ ] **1.14 · More open doors.** Bellwater, Windmere, Blackroot and Saltwake.
-* [ ] **1.15 · Better together.** Whoever shares the cottage comes for a walk, and the pets learn tricks.
-* [ ] **1.16 · Osier comes home.** The lost village is built again, with a boat of your own on its river.
-* [ ] **1.17 · The second hunt book.** New optional bosses, clearly signed, and another kind of gentle magic.
+* [ ] **1.11 · The second hunt book.** A pass just for hunting: more to track, signs to read, new optional bosses, clearly signed, keepsakes worth having and another kind of gentle magic. Still never an animal.
+* [ ] **1.12 · Loose threads.** Small stories that answer questions the game already asks.
+* [ ] **1.13 · Four seasons.** Snow, blossom and falling leaves, with gardens, fishing and animals to match.
+* [ ] **1.14 · A song for everyone.** New music, instruments to play and tunes to learn.
+* [ ] **1.15 · More open doors.** Bellwater, Windmere, Blackroot and Saltwake.
+* [ ] **1.16 · Better together.** Whoever shares the cottage comes for a walk, and the pets learn tricks.
+* [ ] **1.17 · Osier comes home.** The lost village is built again, with a boat of your own on its river.
 * [ ] **1.18 · Made by hand.** Sets of clothes, weapons and furniture to make, and simpler pages for the shops.
 * [ ] **1.19 · The midwinter fair.** Games, a feast and lanterns, then polish before the big one.
 

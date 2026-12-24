@@ -40,6 +40,26 @@ Travelers from before 0.75 begin with a best guess worked out from their days, s
 
 The other slots and your settings aren't touched. A save made by a newer version of the game can't be erased here.
 
+## What shall I do next?
+
+**Click either stick.** On a keyboard, press **H**. It's also the second line of the pause menu.
+
+![Five ideas for what to do next, lights along a path in Brindlewick, a list of places to ring a bell, change clothes and buy sweets, and two small gold lights on the way to the smith](shots/lost/next.jpg)
+
+There are always five ideas: your story, somebody you haven't met, something from the notice board, somewhere new, and something quiet at the bottom for when you'd rather not be busy. **Up / Down** picks one and **A** takes you. **X** thinks of some more. Looking doesn't change anything.
+
+* **Follow the lights.** You turn to face the right way and small gold lights come up along both sides of the path. They fade after most of a minute. To keep them on, choose **Start → Settings → Guidance → On, with lights**.
+* **Where can I...?** Press **R1**. This page is for when you know what you want: to sleep, cook, fish, buy and sell, get sweets, change your clothes, find the nearest waybell, see your pets or sit on the swing. More lines turn up when you've got a cottage.
+* **Where's...?** Press **R1** again for everybody you've met, by name. **Left / Right** turns five at a time. If somebody's out today, it says so.
+* **Red signs.** An idea with danger in it says **Only if you want to**, and the safe ones come up first.
+
+### Easier for small hands
+
+These are at the bottom of **Start → Settings**.
+
+* **Running.** Hold **L2**, press it once, or **Always**. With **Always** you run when you push the stick all the way and walk when you push it gently. Holding **L2** makes you walk.
+* **Camera turns itself.** The view comes round behind you as you walk, and toward whoever you're fighting. You can play with one stick. If you touch the other stick, it does what you say.
+
 ## The bell board
 
 Look for papers pinned at eye level on the **east face of the bell** in Brindlewick. Walk up to them and press **A**. For the musical chimes, walk round to the south side.
@@ -1902,7 +1922,7 @@ On the test Tekko, start at Barrelwing. Press **Down three times**, then **A** o
 
 Pick an empty slot. Use the shoulders to turn, **X** for a closer look and **Select** for more choices. Press **A** when you're ready. Later you can change your hair and clothes at the [cottage mirror](#the-cottage-wardrobe).
 
-**Changing the camera** · Press **Start**, go down three places to **Settings** and press **A**. Press **Up** once to wrap to **Camera view**. **A** switches between **First person** and **Third person**. Press **B** twice to play. On older builds look for **View** and **Shoulder**. The same setting applies to all three travelers.
+**Changing the camera** · Press **Start**, go down four places to **Settings** and press **A**. Press **Up** three times to wrap round to **Camera view**. **A** switches between **First person** and **Third person**. Press **B** twice to play. On older builds look for **View** and **Shoulder**. The same setting applies to all three travelers.
 
 ![Changing Camera view in Settings](shots/nearView.png)
 

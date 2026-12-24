@@ -1975,3 +1975,14 @@ for q in bright: # Close enough to be one star
     (home.append(q) if home else heaps.append([q]))
 assert sum(len(h)>3 for h in heaps)>=4, [len(h) for h in heaps]
 print("PASS a gap in the stars, and who was in it")
+
+lost = capture(("whatNext","moreIdeas","wheresTalla","followTheLights","lightsToTheRiver","smallHands"), width=320, route="build/whatnow.txt",
+               index="build/whatnow-points.txt", verify=True)
+paper = lambda r,g,b:abs(r-248)<3 and abs(g-224)<3 and abs(b-176)<3
+least(lost,"whatNext",(33,296,607,422),paper,50000) # The card, with something written on it
+assert ImageChops.difference(lost["whatNext"].crop((88,158,600,290)),lost["moreIdeas"].crop((88,158,600,290))).getbbox() # X thinks again
+glow = lambda r,g,b:r>250 and 180<g<225 and 55<b<130
+least(lost,"followTheLights",(300,200,400,320),glow,60)
+least(lost,"lightsToTheRiver",(360,170,560,330),glow,150) # Beside you, not behind you
+least(lost,"smallHands",(98,70,540,100),lambda r,g,b:r<70 and 80<g<120 and 80<b<120,4000)
+print("PASS five ideas, five more, and lights along the way")

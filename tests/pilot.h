@@ -107,6 +107,9 @@ void newsChecks(void);
 void whatsNextWalk(void);
 void everybodyChecks(void);
 void sayHelloWalk(void);
+void whatNextChecks(void);
+int leadsTo(int site);
+void whatNowWalk(void);
 Save beenEverywhere(void); // Everything done, and everybody's news heard
 void leaveHouse(int house);
 void muddyShowWalk(void);

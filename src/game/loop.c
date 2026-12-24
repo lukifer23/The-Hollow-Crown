@@ -140,7 +140,7 @@ void finishSave(Game *g) {
         if (g->page == FINALE)
             return; // Let them finish. The last page asks for another go.
         g->page = PAUSE;
-        g->row = 2;
+        g->row = 3; // On Save now
     }
 }
 static void hatch(Game *g) {
@@ -362,6 +362,14 @@ static void menu(Game *g, Cmd c) {
         farMapInput(g, h);
         return;
     }
+    if (g->page == WHAT_NEXT) {
+        nextInput(g, h);
+        return;
+    }
+    if (g->page == PAUSE && (h & WONDER) && !(h & (B | START))) {
+        openNext(g);
+        return;
+    }
     if (g->page == PAUSE && (h & L) && !(h & (B | START))) {
         openFarMap(g);
         return;
@@ -536,8 +544,8 @@ static void menu(Game *g, Cmd c) {
         return;
     }
     int n = (g->page == CREATE || g->page == DRESSING) ? lookRows(g)
-            : g->page == PAUSE                           ? 6
-            : g->page == OPTIONS                         ? 13
+            : g->page == PAUSE                           ? 7
+            : g->page == OPTIONS                         ? 15
             : g->page == CHOICE                          ? 2
                                                          : 1;
     int d = !!(h & DOWN) - !!(h & UP), lr = !!(h & RIGHT) - !!(h & LEFT);
@@ -568,12 +576,18 @@ static void menu(Game *g, Cmd c) {
         g->page = PLAY;
         return;
     }
+    if (g->page == OPTIONS && g->row == 1) { // Off, on, and on with lights
+        int now = (g->opt.guide ? 1 + g->opt.trail : 0) + 3 + lr + !!(h & A);
+        g->opt.guide = now % 3 > 0;
+        g->opt.trail = now % 3 == 2;
+        return;
+    }
     if (g->page == OPTIONS) {
         int *values[] = {&g->opt.mode,       &g->opt.guide,  &g->opt.assist,   &g->opt.speed,
                          &g->opt.invert,     &g->opt.volume, &g->opt.music,    &g->opt.effects,
                          &g->opt.res,        &g->opt.stats,  &g->opt.deadzone, &g->opt.steady,
-                         &g->opt.firstPerson};
-        int caps[] = {3, 2, 2, 9, 2, 11, 11, 11, 4, 2, 5, 2, 2};
+                         &g->opt.firstPerson, &g->opt.running, &g->opt.follow};
+        int caps[] = {3, 2, 2, 9, 2, 11, 11, 11, 4, 2, 5, 2, 2, 3, 2};
         int *v = values[g->row], cap = caps[g->row];
         *v = (*v + cap + lr + !!(h & A)) % cap;
         updateCamera(g, true);
@@ -611,18 +625,21 @@ static void menu(Game *g, Cmd c) {
             g->page = PLAY;
             break;
         case 1:
+            openNext(g);
+            return;
+        case 2:
             g->page = HELP;
             break;
-        case 2:
+        case 3:
             g->save = 3;
             break;
-        case 3:
+        case 4:
             g->page = OPTIONS;
             break;
-        case 4:
+        case 5:
             g->page = PAD_CHECK;
             break;
-        case 5:
+        case 6:
             g->save = 2;
             break;
         }
@@ -802,6 +819,11 @@ static void playTick(Game *g, Cmd c) {
         g->notice = 0;
         return;
     }
+    if (c.hit & WONDER) {
+        lowerBow(g);
+        openNext(g);
+        return;
+    }
     // There is no combat inside the cottage. The free shoulder button
     // opens furniture from the doorway, including after a restart.
     if (p->area == HOME && (p->flags & DEED) && (c.hit & R)) {
@@ -874,6 +896,9 @@ static void playTick(Game *g, Cmd c) {
         consume(g, quickItem(p));
     updateNeighbors(g, false);
     askGlow(g, &c); // Before the feet hear about it
+    if (!g->fight.ring)
+        easyHands(g, &c);
+    g->next.lights -= g->next.lights > 0;
     travel(g, c);
     serveCustomers(g, g->moving);
     walkHart(g, false);

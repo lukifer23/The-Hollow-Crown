@@ -62,6 +62,7 @@ void innHouse(void);
 void slagBody(const Enemy *e, int kind, V pos, float t);
 void dimBody(const Enemy *e, int kind, V pos, float t, bool lit);
 void glowRound(const Game *g);
+void wayLightsDrawn(const Game *g);
 void mirrorBody(const Enemy *e, int kind, V pos, float t);
 void armorBody(const Enemy *e, int kind, V pos, float t);
 void winterBody(const Enemy *e, int kind, V pos, float t);

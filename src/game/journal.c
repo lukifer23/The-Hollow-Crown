@@ -148,12 +148,17 @@ static const Task *errand(const Game *g) {
                              g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
+    // Somebody in one of the old rooms under the vale. Their way down is a
+    // story's, not a road, and a visit already knows it.
+    int who = spotPin(g);
+    if (who >= 0 && actorIndex(who) >= 0 && sites[who].area != HOME && sites[who].area != INN && !routed(sites[who].area))
+        return visitGoal(&g->p, who);
     const Task *spot = spotTask(g);
     if (spot)
         return spot;
     if (wildPin(g) >= 0)
         return wildTask(g);
-    if (areaPin(g) >= 0 && routed(g->p.area) && g->p.area != areaPin(g))
+    if (areaPin(g) >= 0 && (routed(g->p.area) || g->p.area == HOME || g->p.area == INN) && g->p.area != areaPin(g))
         return areaWay(g->p.area, areaPin(g));
     if (guidedTravel(g) && outside(g->p.area))
         return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);

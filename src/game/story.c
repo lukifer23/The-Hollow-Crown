@@ -614,7 +614,9 @@ void interact(Game *g, int i) {
     case LEAVE:
         enter(g, FIELD, 10, -17);
         if (p->tracked == Q_BELL && !(p->mill & COUNTED)) {
+            int pin = g->pin; // Wherever you were off to, you still are
             trackQuest(g, Q_RIVER);
+            g->pin = pin;
             note(g, "A letter from Orla at Bellwater mill");
         }
         return;

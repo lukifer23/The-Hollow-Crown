@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c src/audio/scene.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/briar.c tests/lodge.c tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c tests/news.c tests/everybody.c tests/isles.c tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c tests/jobs.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/briar.c tests/lodge.c tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c tests/news.c tests/everybody.c tests/whatnext.c tests/isles.c tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c tests/jobs.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin build/bellbough.bin build/march.bin
@@ -169,7 +169,7 @@ build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cro
 build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py build/backs
 	python3 tools/bestiary.py
 	@build/backs $@
-build/native/src/render/beasts.o build/san/src/render/beasts.o build/cross/src/render/beasts.o: build/bestiary.h
+build/native/src/render/beasts.o build/san/src/render/beasts.o build/san/tests/poses.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
 build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
 build/native/art.o: src/render/assets.S $(ART)
@@ -215,6 +215,8 @@ build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
 check-mash: build/mash trace
 	python3 tests/mash.py
+check-nosy: build/nosy trace
+	python3 tests/nosy.py
 check-flashes: build/twice trace
 	python3 tests/flashes.py
 check-visibility: desktop build/fullview trace
@@ -236,6 +238,8 @@ build/sanitize: $(san_test)
 	$(CC) $(SAN) $^ -lm -o $@
 build/mash: $(call debugobj,$(CORE) tests/mash.c)
 	$(CC) $(SAN) $^ -lm -o $@
+build/nosy: $(call native,$(CORE) tests/mash.c)
+	$(CC) $(OPT) $^ -lm -o $@
 build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
 build/shelf: $(call native,$(CORE) tests/shelf.c)
@@ -311,5 +315,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
-.PHONY: check-mash check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour
+	rm -f build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/nosy build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+.PHONY: check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

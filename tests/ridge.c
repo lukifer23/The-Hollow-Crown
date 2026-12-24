@@ -83,8 +83,8 @@ void ridgeWalk(void) {
             Point at = {g.p.x, g.p.z};
             float y = g.y;
             press(START);
-            press(DOWN);
-            press(DOWN);
+            for (int i = 0; i < 3; i++) // Save now
+                press(DOWN);
             press(A);
             Save bank;
             assert(g.page == PAUSE && g.saved && !g.notice && g.gait.gliding && g.y == y && g.p.x == at.x && g.p.z == at.z);

@@ -4157,3 +4157,78 @@ Times are in milliseconds.
 * `sayhello` finished with its new friend, and she was still there after it was loaded again.
 * **Installed.** The saves were copied off first and tried in 1.05 on the desktop. On the handheld they're the same, byte for byte, after installing and starting. It starts in 3.2 seconds. 1.04 is kept at `.pre-105`.
 * **Still to do by hand:** whether the shadows are friendly enough, and whether the clues are too hard or too easy.
+
+### The third Tekko
+
+It went from 0.94 straight to 1.05 on 24 December. Its saves were copied off first, and they're the same, byte for byte, after installing and starting. It starts in 3.5 seconds. 0.94 is kept at `.pre-105`. This was the last handheld with the [save fault](#0951--a-bow-and-a-needle).
+
+## 1.06 · Never Lost
+
+Ask what to do next, follow the lights, and play with one thumb if you like.
+
+![Five ideas for what to do next, lights along a path in Brindlewick, a list of places to ring a bell, change clothes and buy sweets, and two small gold lights on the way to the smith](shots/lost/next.jpg)
+
+### What's new
+
+* **What shall I do next?** Click either stick, or press **H**. Five ideas, and **X** for more. **Where can I...?** and **Where's...?** are the next two pages.
+* **Lights** down both sides of the path. They stay where they are while you walk past them.
+* **Running** by holding, by pressing once or always, and a camera that turns itself. Both are off until somebody turns them on.
+* **The needle goes indoors,** into the cottage and the Copper Kettle.
+
+A traveler's save hasn't changed. The settings file has three new lines, written only when they're used. An older version that reads them goes back to its usual settings and leaves the travelers alone.
+
+### Old faults, now mended
+
+| | What happened | Since |
+|---|---|---|
+| P1 | Look inside or underneath the great bell in the Drowned March before touching the front, and nothing would save until you did. The last good save was safe, and the game said so, but anything after it could be lost | 0.76 |
+| P1 | Ring a waybell to the Looking Rooms with the tide in, and nothing would save until you left | 0.991 |
+| P2 | The needle couldn't get into the cottage or the Copper Kettle | 0.95 |
+| P2 | Leaving the cottage for the first time put the needle out | The first version |
+| P3 | The notice about six kittens came down as soon as it went up | 0.96 |
+| P3 | Nim's page in the Book of Everybody led nowhere | 1.05 |
+
+The first was found by one of the pretend children who press everything. So now there are nosy ones as well. Every time a journey saves something, three of them set out from that moment and look at whatever they can walk to, in a shuffled order. With the first fault put back on purpose, they find it. They found the second by themselves.
+
+### What was missed
+
+`make test` stops at the first thing that fails. From 1.03 to 1.05 it stopped at `build/poses`, and the notes for those versions didn't say so.
+
+* **The poses.** 1.03 stopped drawing faces that are turned away, so a hare close by got lighter, and the test for a hare far away compared the two. The game was right. The test now compares it with the whole model.
+* **`build/flicker`,** which looks for two colors in the same place, crashed. It has no graphics memory, and 1.03 began to use some. It's mended, and it now looks at the twelve spare chairs and everything for the corners of the cottage as well. 222 places, and nothing flashes. The other flashing check, which watches every journey, was working all along.
+* Everything after those two in the list has been run for 1.06, and passes.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-106).
+
+* **Every route and check: 205 of 205,** and 205 of 205 with the memory and arithmetic checkers on. Two are new: a check on every idea, and `whatnow`, a journey that asks, follows the lights and finds Talla.
+* **The new check** follows the needle for 345 ideas, and to 110 people and places door by door. It reads every name in order, tries the ways in, plays with one thumb and makes sure the lights are there when you ask and not before.
+* **Nosy children:** about 300,000 things looked at in any order, from 6,200 moments in 108 journeys, twice with a different shuffle. The first time found the waybell fault. The second, with everything mended, found nothing.
+* **Words:** 11,323 lines read, no slips.
+* **Pictures:** all the graphics checks, with one new one, all six parts of the visibility survey, and a proof that every idea fits on its card.
+* **Packaged journeys:** 108 of 108 play from start to finish with their rewards checked.
+* **Old saves:** every layout since the first opens. In copies of five real travelers from two handhelds, everything's still there after opening and saving again.
+* **Flashing:** nothing flashes, in 24,974 looks at every journey.
+* **Mashing buttons:** 108 pretend children, two minutes each. One found the bell, and after it was mended nobody found anything. They press the new button too.
+* **ARMv7, under emulation:** 205 of 205 routes and checks, the old saves and the sound.
+
+The package is 32.8 MB, SHA-256 `85dda520d8ea3896e84e4363916a803d4208bb52ff9398b91ce07c54eca7427b`.
+
+### Physical 1.06
+
+The original Tekko, plugged in, at 480 wide with sound on. The village walk is the eleven seconds from 1.04, in the crowd by the bell, run in the order 1.05, 1.06, 1.06, 1.05.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [The crowd by the bell, 1.05](../benchmarks/tekko/1.06-bell-with-1.05-480.csv.gz) | 43.8, 44.3 | 18.2 | 36.4 | 37.2 | 46.5 |
+| [The crowd by the bell, 1.06](../benchmarks/tekko/1.06-bell-with-1.06-480.csv.gz) | 44.1, 44.1 | 18.2 | 36.4 | 37.2 | 37.6 |
+| [`whatnow`, playing, lights and all](../benchmarks/tekko/1.06-whatnow-480.csv.gz) | 49.6 | 18.1 | 36.3 | 36.5 | 40.7 |
+| `whatnow`, in the menus | 50.4 | 18.1 | 36.2 | 42.9 | 45.1 |
+
+Times are in milliseconds.
+
+* **Saving** took 56 ms at the most, once, while going through a door. Memory stayed under 50 MB.
+* **Both stick clicks** are in the controller's own list. Nobody has pressed one for this yet.
+* **Installed.** On the handheld the saves are the same, byte for byte, after installing and starting. It starts in 3.2 seconds. 1.05 is kept at `.pre-106`.
+* **Still to do by hand:** whether small hands like the two new settings, whether the lights are bright enough outdoors on the panel, and whether clicking a stick is easy or happens by accident.

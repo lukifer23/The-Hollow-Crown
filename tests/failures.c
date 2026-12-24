@@ -113,7 +113,7 @@ int main(int argc, char **argv) {
         finishSave(&g);
         assert(g.page == PAUSE && g.notice && strstr(g.msg, "failed"));
         assert(!g.storyTimer && !hasPage(g.finishedStories, Q_LAMP));
-        assert(g.card == expected[i] && g.row == 2 && !g.saved &&
+        assert(g.card == expected[i] && g.row == 3 && !g.saved &&
                strstr(g.msg, cardReason(g.card)));
         for (int wait = 0; wait < 190; wait++)
             step(&g, (Cmd){0});

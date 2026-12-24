@@ -5,6 +5,7 @@
 #include "memories.h"
 #include "expression.h"
 #include "animal.h"
+#include "bestiary.h"
 #include "frost.h"
 #include "dungeon.h"
 #include "country.h"
@@ -908,7 +909,7 @@ int main(void) {
         }
     }
     printf("PASS %d field guide poses\n", KINDS * 96);
-    // From a field away a hare is the same animal in a tenth of the corners.
+    // From a field away a hare is the same animal in far fewer corners.
     // It has to stand on the same ground and take up the same room.
     for (int i = 0; i < 96; i++) {
         float t = i * .061f, low[2], high[2];
@@ -923,7 +924,9 @@ int main(void) {
                 low[far] = fminf(low[far], verts[j].y), high[far] = fmaxf(high[far], verts[j].y);
             }
         }
-        assert(corners[1] * 5 < corners[0] && corners[1] > 90);
+        // Up close, faces turned away aren't drawn. So a fifth of the whole
+        // model, and a third of what's left of it.
+        assert(corners[1] * 5 < riverHare.triangles * 3 && corners[1] * 3 < corners[0] && corners[1] > 90);
         assert(low[1] > -.071f && fabsf(low[1] - low[0]) < .09f && fabsf(high[1] - high[0]) < .16f);
     }
     eye = (V){0, 1, -30};

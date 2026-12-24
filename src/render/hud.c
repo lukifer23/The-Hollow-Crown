@@ -216,7 +216,7 @@ static void hudPlay(Game *g) {
     }
     if (g->parade.active)
         paradeHUD(g);
-    else if (g->opt.guide && (p.area == HOME || p.area == INN)) {
+    else if (g->opt.guide && (p.area == HOME || p.area == INN) && areaPin(g) < 0) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
@@ -558,6 +558,9 @@ void hud(Game *g) {
     case FAR_MAP:
         farMapPanel(g);
         break;
+    case WHAT_NEXT:
+        whatNextPanel(g);
+        break;
     case FINERY_BOX:
         fineryPanel(g);
         break;
@@ -742,13 +745,13 @@ void hud(Game *g) {
         playedTime(&p, time, sizeof time);
         label(-320, 122, 0, TEAL, "%s%sLv %d     %s", who, *who ? "     " : "", 1 + p.xp / 50,
               time);
-        const char *items[] = {"Resume",   "Field notes",      "Save now",
-                               "Settings", "Controller check", "Save and return to title"};
-        for (int j = 0; j < 6; j++)
-            row(g, j, 145, 148 + j * 39, 350, items[j]);
-        label(350, 268, 0, TEAL, "%s", g->opt.firstPerson ? "First person" : "Third person");
+        const char *items[] = {"Resume",   "What shall I do next?", "Field notes",             "Save now",
+                               "Settings", "Controller check",      "Save and return to title"};
+        for (int j = 0; j < 7; j++)
+            row(g, j, 145, 150 + j * 34, 350, items[j]);
+        label(350, 289, 0, TEAL, "%s", g->opt.firstPerson ? "First person" : "Third person");
         if (g->saved)
-            label(384, 230, 0, TEAL, "Saved");
+            label(384, 255, 0, TEAL, "Saved");
         break;
     }
     case OPTIONS: {
@@ -758,7 +761,8 @@ void hud(Game *g) {
         const char *keys[] = {
             "Difficulty",      "Guidance",      "Aim assist", "Look speed", "Invert vertical",
             "Master volume",   "Music",         "Effects",    "3D width",   "Performance",
-            "Stick dead zone", "Steady camera", "Camera view"};
+            "Stick dead zone", "Steady camera", "Camera view", "Running",
+            "Camera turns itself"};
         const char *modes[] = {"Story", "Adventure", "Legend"};
         int vals[] = {0,
                       s.guide,
@@ -772,19 +776,24 @@ void hud(Game *g) {
                       s.stats,
                       deadPercent(s.deadzone),
                       s.steady,
-                      s.firstPerson};
+                      s.firstPerson,
+                      s.running,
+                      s.follow};
+        static const char *const running[] = {"Hold L2", "Press L2 once", "Always"};
         for (int i = 0; i < COUNT(keys); i++) {
-            row(g, i, 104, 50 + 29 * i, 432, keys[i]);
+            row(g, i, 104, 46 + 26 * i, 432, keys[i]);
             char b[22];
             snprintf(b, sizeof b, "%d%s", vals[i], i == 10 ? "%" : "");
-            label(364, 53 + 29 * i, 0, TEAL, "%s",
+            label(364, 49 + 26 * i, 0, TEAL, "%s",
                   !i        ? modes[s.mode]
+                  : i == 1 && s.guide && s.trail ? "On, with lights"
+                  : i == 13 ? running[s.running]
                   : i == 12 ? (s.firstPerson ? "First person" : "Third person")
-                  : i == 1 || i == 2 || i == 4 || i == 9 || i == 11 ? vals[i] ? "On" : "Off"
+                  : i == 1 || i == 2 || i == 4 || i == 9 || i == 11 || i == 14 ? vals[i] ? "On" : "Off"
                                                                     : b);
         }
-        rect(104, 432, 432, 1, GOLD, 120);
-        label(-320, 439, 0, CREAM, "Left / Right   Change       B   Save and back");
+        rect(104, 440, 432, 1, GOLD, 120);
+        label(-320, 445, 0, CREAM, "Left / Right   Change       B   Save and back");
         break;
     }
     case PAD_CHECK: {
@@ -803,7 +812,7 @@ void hud(Game *g) {
         }
         for (int i = 0; i < 2; i++) {
             int x = 142 + i * 150, y = 270;
-            rect(x - 54, y - 54, 109, 109, 0x243752, 255);
+            rect(x - 54, y - 54, 109, 109, g->pad.buttons & WONDER ? 0x2f7472 : 0x243752, 255); // Clicked
             int dead = deadPercent(g->opt.deadzone) * 54 / 100;
             rect(x - dead, y - dead, dead * 2, dead * 2, 0x466070, 220);
             rect(x - 53, y, 107, 1, CREAM, 130);
@@ -838,9 +847,10 @@ void hud(Game *g) {
                                p.sunhart & COURIER ? "Hold Up    Ride       B / Q    Dismount"
                                                    : "Left / Right    Change weapon",
                                "Select / Tab    Journal      Start / Esc    Pause",
-                               "B / Q    Back        Enter    Confirm"};
+                               "B / Q    Back        Enter    Confirm",
+                               "Click a stick / H    What shall I do next?"};
         for (int i = 0; i < COUNT(lines); i++)
-            label(83, 101 + 29 * i, 0, CREAM, "%s", lines[i]);
+            label(83, 96 + 27 * i, 0, i == COUNT(lines) - 1 ? GOLD : CREAM, "%s", lines[i]);
         if (p.sunhart & COURIER)
             label(83, 395, 0, TEAL, "Left / Right    Change weapon");
         break;

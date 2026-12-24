@@ -471,7 +471,7 @@ const char *marchVisit(Game *g, int site) {
                      "water. Where the name should be, somebody has filed it smooth.";
         break;
     case BELL_RUNNERS:
-        p->march |= READ_RUNNERS;
+        p->march |= FOUND_BELL | READ_RUNNERS; // You can walk round it before you touch it
         g->sound = WOOD_LOW;
         line = p->choir & BELL_HOME
                    ? "Two oak runners with nothing to carry. A family of ducks has moved in. They "
@@ -483,7 +483,7 @@ const char *marchVisit(Game *g, int site) {
                      "by road, on a sledge, over a lot of stone.";
         break;
     case BELL_HEART:
-        p->march |= READ_HEART;
+        p->march |= FOUND_BELL | READ_HEART;
         g->sound = GLASS_CALL;
         line = p->choir & BELL_HOME
                    ? "You have to look up to look inside. Very small letters. 'I am new. I am doing "
