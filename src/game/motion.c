@@ -14,7 +14,7 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
     }
     if (g && area == FIELD && cottageBlocks(&g->p, x, z, radius))
         return true;
-    if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius)))
+    if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius) || snowmanBlocks(&g->p, area, x, z, radius)))
         return true;
     return g && (area == KINGS_REST || area == ROUND_ROOM || area == FIELD) && companyAt(&g->p, area, x, z, radius);
 }

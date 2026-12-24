@@ -669,6 +669,7 @@ static void playTick(Game *g, Cmd c) {
     tableTick(g);
     gullyTick(g);
     troveTick(g);
+    skyTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)
@@ -957,5 +958,6 @@ static void playTick(Game *g, Cmd c) {
 void step(Game *g, Cmd c) {
     Moment was = {g->page, g->p.area, g->p.gold, g->p.x, g->p.z};
     playTick(g, c);
+    pealTick(g);
     keepLedger(g, &was);
 }

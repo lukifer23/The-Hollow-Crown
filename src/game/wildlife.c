@@ -121,7 +121,7 @@ static void choose(Game *g, int n, bool flee) {
             !clear(h->area, a->at.x, a->at.z, to.x, to.z) ||
             !freeOfFlock(&g->wild, to, n, kind->radius))
             continue;
-        float score = (flee ? away : randomUnit(a) * 2) - origin * (flee ? .29f : .43f);
+        float score = (flee ? away : randomUnit(a) * 2) - origin * (flee ? .29f : .43f + 1.2f * g->skies.shake); // A rumble sends them home
         if (!flee && h->kind >= IVI_PAGES) {
             if (g->wild.chorus && g->wild.call == h->kind)
                 score -= fabsf(away - 2.88f) * 2.7f;
@@ -170,7 +170,7 @@ static void wander(Game *g, int n, bool alarm, float d) {
     bool answering = g->wild.chorus && h->kind == g->wild.call && d < 14;
     if (answering && !a->rethink && d > 3.48f && !g->attack) {
         choose(g, n, false);
-    } else if (!a->rethink && (d < 1.15f || (alarm && !answering && d < kind->shy))) {
+    } else if (!a->rethink && (d < 1.15f || (alarm && !answering && d < kind->shy * (1 - .4f * weatherAt(&g->p).fog)))) {
         choose(g, n, true);
         if (bird && !g->sound)
             g->sound = BIRD;

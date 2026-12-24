@@ -389,6 +389,26 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_BELL, 74 + v, .07f);
         fx(m, S_DRUM, 57, .16f);
         break;
+    case FAR_THUNDER:
+        // Somebody moving furniture, four valleys away.
+        fx(m, S_DRUM, 34 + v, .15f);
+        fx(m, S_DRUM, 29, .12f);
+        cue(m, 1, S_VIOL, 29, MIX_HZ * 2, .05f);
+        m->thunder = 1;
+        break;
+    case WAY_RING: {
+        // A little brass bell on a rope. Up, down and up again, and no two
+        // neighbors on the same note.
+        static const int note[] = {86, 81, 88, 83, 90};
+        int key = note[g->far.bell % 5] - (g->far.peal / 10 == 1 ? 4 : 0);
+        fx(m, S_BELL, key, .21f);
+        fx(m, S_MALLET, key, .07f);
+        break;
+    }
+    case FOG_HORN:
+        cue(m, 1, S_REED, 38, MIX_HZ * 2, .15f);
+        cue(m, 1, S_VIOL, 33, MIX_HZ * 2, .06f);
+        break;
     case DEEP_BELL:
         // Osier's bell, from under the water. More felt than heard.
         fx(m, S_DRUM, 38, .27f);
@@ -415,8 +435,20 @@ static void effect(Mixer *m, const Game *g) {
         break;
     }
 }
+// Out of doors the tunes meet along lines that nobody can see. Wait to be sure
+// before changing, or somebody walking up and down one would never get past the
+// first bar.
+static bool country(int theme) {
+    return theme == M_FIELDS || theme == M_WILD || theme == M_SALT || theme == M_RAIN || theme == M_SNOWDAY || theme == M_NIGHT || theme == M_ORCHARD || theme == M_FALLS || theme == M_PASS;
+}
 void mixGame(Mixer *m, const Game *g) {
+    int before = m->playing;
     m->scene = listenTo(g);
+    if (before >= 0 && before != m->scene.theme && country(before) && country(m->scene.theme) && m->patience < 150) {
+        m->scene.theme = before;
+        m->patience++;
+    } else
+        m->patience = 0;
     // Trigger the pair of hooves from the articulated gait. Cadence follows
     // the measured distance travelled rather than a second timer.
     bool foot = g->hart.step >= PI;
@@ -454,7 +486,11 @@ static float ambience(Mixer *m) {
     // noise stream so the storm never acquires additional voices.
     m->drops += .56f * (n - m->drops);
     float shower = .058f * (m->drops - m->air) + (fabsf(n) > .997f ? .113f * m->drops : 0);
-    return shower * m->level.rain + air * m->level.wind +
+    // Thunder is the same noise with everything taken out except the bottom.
+    m->low += .009f * (n - m->low);
+    m->thunder *= .999972f;
+    float roll = 1.5f * m->low * m->thunder * (1 - m->thunder) * 4;
+    return roll + shower * m->level.rain + air * m->level.wind +
            (m->rush * .055f + m->air * .081f) * m->level.water + m->level.crossing * m->air * .196f;
 }
 

@@ -6,7 +6,15 @@ from PIL import ImageChops
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from tour import capture
 
+# With "2 4", only the second quarter of the routes, so that several can run at once.
+part, parts = map(int, sys.argv[1:3]) if len(sys.argv) > 2 else (0, 1)
+turn = 0
+
 def compare(route, names):
+    global turn
+    turn += 1
+    if turn % parts != part % parts:
+        return
     route_args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     visible = capture(names, **route_args)
     reference = capture(names, binary="build/fullview", **route_args)

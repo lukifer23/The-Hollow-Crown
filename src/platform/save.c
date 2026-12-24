@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validTrove(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validTrove(p) || !validSkies(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -295,6 +295,9 @@ enum {
     ARMS_HISTORY = 0x200011,
     ODD_HISTORY = 0x200012,
     KEEPING_HISTORY = 0x200013,
+    SKY_HISTORY = 0x200014,
+    TUNES_HISTORY = 0x200015, // And the next one
+    BOX_TUNE = 0x200017,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -342,7 +345,7 @@ enum {
     PREF = 0 SETS(ONE),
     // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
-    TAGGED = 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
+    TAGGED = 4 + 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
         COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
@@ -516,6 +519,20 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 *(tag == ARMS_HISTORY ? &r->p.arms : tag == ODD_HISTORY ? &r->p.oddities : &r->p.keeping) = value;
+                continue;
+            }
+            if (tag >= SKY_HISTORY && tag <= BOX_TUNE) {
+                bool newer = tag == SKY_HISTORY ? value & ~(unsigned)SKIES_BITS : tag == TUNES_HISTORY + 1 ? value >> (THEMES - 32) : tag == BOX_TUNE && value > THEMES;
+                if (newer)
+                    return -2;
+                if (!value)
+                    return -1;
+                if (tag == SKY_HISTORY)
+                    r->p.skies = value;
+                else if (tag == BOX_TUNE)
+                    r->p.boxTune = (int)value;
+                else
+                    r->p.heardTunes[tag - TUNES_HISTORY] = value;
                 continue;
             }
             if (tag == FRAME_HISTORY) {
@@ -1714,6 +1731,19 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.keeping) {
             put(&b, KEEPING_HISTORY);
             put(&b, val->p.keeping);
+        }
+        if (val->p.skies) {
+            put(&b, SKY_HISTORY);
+            put(&b, val->p.skies);
+        }
+        for (int i = 0; i < 2; i++)
+            if (val->p.heardTunes[i]) {
+                put(&b, TUNES_HISTORY + i);
+                put(&b, val->p.heardTunes[i]);
+            }
+        if (val->p.boxTune) {
+            put(&b, BOX_TUNE);
+            put(&b, val->p.boxTune);
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

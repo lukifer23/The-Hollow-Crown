@@ -32,6 +32,8 @@ def body(data):
         last = tag
         if tag < 0xe0001:
             kept += data[at:at+8]
+        elif 0x200014 <= tag <= 0x200016: # Since 0.996, skies stood under and tunes heard. Nobody has met Izzy yet.
+            assert value and (tag != 0x200014 or value < 1<<7) and (tag != 0x200016 or value < 1<<24), hex(value)
         else:
             assert value and tag in (0xe0001, 0xe0002) or value and 0xe0101 <= tag <= 0xe0109, hex(tag)
     return kept
@@ -345,6 +347,9 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200006, 0), # nobody new
               current[:92] + pack('<II', 0x200007, 0), # no club
               current[:92] + pack('<II', 0x20000c, 0), # no bells
+              current[:92] + pack('<II', 0x200014, 0), # no weather
+              current[:92] + pack('<II', 0x200014, 1<<8), # an umbrella nobody gave you
+              current[:92] + pack('<II', 0x200017, 3), # a tune you've never heard
               current[:92] + pack('<II', 0x200008, 1), # a bean, and nobody to grow it
               current[:92] + pack('<IIII', 0x200007, 1, 0x200008, 5), # marrows on the first day
               current[:92] + pack('<II', 0x200006, 8), # a favor for somebody you haven't met
@@ -597,7 +602,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
-                      current[:92]+pack('<II',0x200014,1),
+                      current[:92]+pack('<II',0x200018,1),
+                      current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
+                      current[:92]+pack('<II',0x200016,1<<24), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
                       current[:92]+pack('<II',0x20000d,1<<16), # an eighth door
                       current[:92]+pack('<II',0x20000c,1<<28), # a twenty-ninth bell
@@ -1167,7 +1174,7 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
         assert fields[0x110001]==1|2 and not {k for k in old if k not in fields}
-        assert not {k for k in fields if 0x110001 < k}
+        assert not {k for k in fields if 0x110001 < k and not 0x200014 <= k <= 0x200016} # Weather and tunes come along by themselves
         moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
@@ -1188,7 +1195,7 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
         assert fields[0x120001]==1|2|4 and not {k for k in old if k not in fields}
-        assert not {k for k in fields if 0x120001 < k}
+        assert not {k for k in fields if 0x120001 < k and not 0x200014 <= k <= 0x200016}
         moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)

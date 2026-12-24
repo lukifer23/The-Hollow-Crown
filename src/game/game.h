@@ -171,7 +171,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 27 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 29 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -240,7 +240,10 @@ enum {
     SQUEAK,
     SNUFFLE,
     SOFT_COO,
-    PAN_DONG // Number Nine
+    PAN_DONG, // Number Nine
+    FAR_THUNDER, // Miles away. It's only loud.
+    FOG_HORN,
+    WAY_RING // Ting-a-ling. Every waybell has its own
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -911,7 +914,12 @@ enum {
     SET_WALL = PLINTH + 12,
     VELVET_MOLE = SET_WALL + 3,
     CELLAR_GUEST,
-    LAST_SITE = CELLAR_GUEST,
+    IZZY_BARR, // The weather station. See skies.h
+    WEATHER_HEN,
+    SNOW_HEAP,
+    MUSIC_BOX,
+    WEATHER_SEAT,
+    LAST_SITE = WEATHER_SEAT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1036,6 +1044,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "table.h"
 #include "gully.h"
 #include "trove.h"
+#include "skies.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -1292,6 +1301,7 @@ typedef struct {
     int dawnTurn, bellSwing;   // The light, and then the bell
     unsigned stovesLit;
     Trove trove;
+    Skies skies;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
     Cable line;
@@ -1303,6 +1313,7 @@ typedef struct {
         int at, from, row;
         int look; // One more than the area whose own map is open from here
         bool ring; // Standing at a waybell, with the rope in one hand
+        int bell, peal; // Which one's ringing, and how much of it is left
     } far;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
@@ -1557,6 +1568,20 @@ int troveDamage(const Save *p, int id);
 float weaponReach(const Save *p, int id);
 void troveMorning(Save *p);
 void troveTick(Game *g);
+bool snowmanBlocks(const Save *p, int area, float x, float z, float r);
+int skiesSeen(const Save *p);
+int snowRolled(const Save *p);
+int snowmen(const Save *p);
+int tunesHeard(const Save *p);
+bool tuneHeard(const Save *p, int k);
+bool validSkies(const Save *p);
+bool skyOpen(const Save *p, int site);
+int daysUntil(const Save *p, int sky);
+const char *skyVisit(Game *g, int site);
+int homeTune(const Save *p, int usual);
+bool umbrellaUp(const Game *g);
+void skyMorning(Save *p);
+void skyTick(Game *g);
 bool winterFoe(int n);
 void wakeWinter(Game *g);
 int stovesBurning(const Game *g);
@@ -1997,9 +2022,11 @@ void guideCrossing(const Save *p, Point *to);
 enum { DAY_TICKS=51840, MINUTE_TICKS=36 };
 typedef struct {
     float sun, mist, cloud, rain, snow, wind;
+    float fog, rumble, lying; // A foggy day, thunder a long way off, and how much snow is on the ground
     float bow; // A rainbow. It comes out on the far side of a shower and stays about an hour.
 } Weather;
 Weather weatherAt(const Save *p);
+int dayInMind(int sunrise);
 int localMinute(const Save *p);
 void passTime(Save *p, int ticks);
 void updateNeighbors(Game *g, bool place);

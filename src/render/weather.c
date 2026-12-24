@@ -91,7 +91,7 @@ static void drops(const Game *g, Weather w, V right) {
             if (depth < 1.2f || depth > 10 || !inView(x, z, .71f))
                 continue;
             float height = snow ? 6.8f : 5.4f;
-            float age = t * (snow ? .24f : 1.65f) + phase;
+            float age = t * (snow ? .24f : 1.65f) + phase, gale = clamp(w.wind * 1.8f - .5f, 0, 1);
             age -= floorf(age);
             float y = eye.y + (1 - age) * height - 2.83f;
             float groundY = surface(g->p.area, x, z);
@@ -100,8 +100,8 @@ static void drops(const Game *g, Weather w, V right) {
             float fade = clamp((10 - depth) * .54f, 0, 1) * clamp((depth - 1.2f) * .87f, 0, 1);
             float width = .0019f * depth + .003f;
             if (snow) {
-                x += .34f * sinf(t + phase * 13);
-                softDot((V){x, y, z}, width * 2.4f, width * 2.4f, 0xffffff, (int)(fade * 230),
+                x += .34f * sinf(t + phase * 13) - 1.6f * gale * (age - .5f);
+                softDot((V){x, y, z}, width * 3.3f, width * 3.3f, 0xffffff, (int)(fade * 235),
                         right);
             } else {
                 float h = .257f + ((key >> 8) & 7) * .018f;
@@ -224,13 +224,37 @@ static void flecks(const Game *g, float strength) {
                 verts[n].a = alpha;
         }
 }
+// Where you've been. Two small dents at a time, filling in behind you.
+static void footprints(const Game *g) {
+    const Skies *s = &g->skies;
+    int kept = s->steps < STEPS_KEPT ? s->steps : STEPS_KEPT;
+    for (int k = 1; k <= kept; k++) {
+        int i = (s->steps - k) % STEPS_KEPT;
+        float x = s->step[i].x, z = s->step[i].z, d = dist(x - eye.x, z - eye.z);
+        if (s->step[i].area != g->p.area || d > 16 || !inView(x, z, .3f))
+            continue;
+        float a = sinf(s->step[i].yaw), b = cosf(s->step[i].yaw);
+        int alpha = (int)(125 * clamp((STEPS_KEPT - k) * .12f, 0, 1) * clamp((16 - d) * .4f, 0, 1)), first = nv;
+        V p[6];
+        for (int j = 0; j < 6; j++) {
+            float m = j * PI / 3, u = .085f * sinf(m), v = .155f * cosf(m);
+            p[j] = (V){x + u * b + v * a, 0, z - u * a + v * b};
+            p[j].y = surface(g->p.area, p[j].x, p[j].z) + .034f;
+        }
+        for (int j = 1; j < 5; j++)
+            tri(p[0], p[j], p[j + 1], 0x6f8fb8);
+        for (int n = first; n < nv; n++)
+            verts[n].a = alpha;
+    }
+}
 void weatherEffects(const Game *g, Weather w) {
     // Reserve for every lattice point even if the frustum cull accepts
     // them all. A crowded scene can shed weather before it sheds actors.
     int reserve = 121 * 12 + 121 * 6 + 48 * (nhouses + 4) + 36;
+    reserve += STEPS_KEPT * 12;
     reserve += w.bow > .02f ? BANDS * STEPS * 6 : 0;
     reserve += w.snow > 0 ? 441 * 12 : 441 * 3 + 63 * 8 * 6;
-    if ((g->page != PLAY && g->page != ANGLING) || !outside(g->p.area) ||
+    if ((g->page != PLAY && g->page != ANGLING) || (!outside(g->p.area) && !openAir(g->p.area)) || g->p.area == TRAINING ||
         nv + reserve > COUNT(verts))
         return;
     V right = {cosf(yaw), 0, -sinf(yaw)};
@@ -239,10 +263,11 @@ void weatherEffects(const Game *g, Weather w) {
     if (w.bow > .02f)
         rainbow(g, w.bow);
     // The gusts come with the clouds. Rain soaks them out of the air.
-    if (g->p.area != SPINE && w.wind > .3f && w.rain < .1f && w.sun > .4f)
+    if (g->p.area != SPINE && w.wind > .3f && w.rain < .1f && !w.snow && (w.sun > .4f || g->p.area != FIELD))
         flecks(g, clamp((w.wind - .3f) * 2.2f, 0, 1));
     if (w.rain > .03f)
         puddles(g, w.rain);
+    footprints(g);
     if (w.rain > 0 || w.snow > 0)
         drops(g, w, right);
 }

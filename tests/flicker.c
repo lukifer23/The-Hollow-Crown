@@ -301,6 +301,29 @@ int main(int argc, char **argv) {
             places_++;
         }
     }
+    if (MINE(304)) { // Izzy's station in every sort of weather, and the box in the cellar
+        allowed = .012f;
+        static const int day[] = {0, 0, 3, 8, 8, 13}, hour[] = {4, 7, 6, 6, 10, 2};
+        for (int k = 0; k < COUNT(day); k++) {
+            g.p = (Save){.hp = 100, .area = FIELD, .x = sites[IZZY_BARR].x, .z = sites[IZZY_BARR].z + 2, .sunrises = day[k], .clock = hour[k] * 60 * MINUTE_TICKS, .weapon = SWORD, .flags = ARMED};
+            g.p.skies = (MET_IZZY - 1) | MET_IZZY | OWNS_UMBRELLA | (k == 4 ? 3u << SNOW_ROLLED | 2u << SNOWMEN : k == 3 ? 1u << SNOW_ROLLED : 0);
+            nv = 0;
+            country = FIELD;
+            eye = (V){g.p.x, surface(FIELD, g.p.x, g.p.z) + 2, g.p.z + 3};
+            weatherStation(&g);
+            umbrella((V){g.p.x, surface(FIELD, g.p.x, g.p.z), g.p.z}, 0, 1.6f, 0xd2503c, 0xffe09a, 1);
+            scan("The weather station", true, one ? 20 : 0);
+            places_++;
+        }
+        g.p = (Save){.hp = 100, .area = TREASURE_HALL, .x = 0, .z = 4.6f, .heardTunes = {~0u, 0xffffff}, .boxTune = 3, .weapon = SWORD, .flags = ARMED | DEED};
+        nv = 0;
+        country = TREASURE_HALL;
+        eye = (V){0, 2, 4};
+        musicBox(&g);
+        scan("The musical box", false, one ? 20 : 0);
+        country = FIELD;
+        places_++;
+    }
     fflush(stdout);
     assert(!failed);
     printf("PASS %d places, nothing flashes: %.3f square metres at the most, %.1f in all\n", places_, worst, total);

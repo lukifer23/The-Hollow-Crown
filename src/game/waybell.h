@@ -8,4 +8,5 @@ int bellSite(int stop);
 int bellsRung(const Save *p);
 bool bellReady(const Save *p, int stop); // Somewhere to go, from anywhere
 void ringWaybell(Game *g, int site);
+void pealTick(Game *g);
 bool rideBell(Game *g, int stop);

@@ -124,6 +124,9 @@ static void visit(int site) {
     fprintf(stderr, "%d of 16 are taken. Nowhere to stand by %s, %d in %s, from %.1f %.1f, nearest %d\n", shut, s->name, site, places[s->area].name, g.p.x, g.p.z, nearest(&g));
     assert(0);
 }
+void strollTo(int site) {
+    visit(site);
+}
 static void toArea(int area) {
     if (g.p.area != area && farStopOf(g.p.area) != farStopOf(area))
         ringFor(farStopOf(area));

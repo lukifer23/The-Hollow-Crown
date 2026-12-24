@@ -625,6 +625,11 @@ const Site sites[SITES] = {
     [SET_WALL + 2] = {TREASURE_HALL, 0, -2.7f, 0x9be0c8, "The fountain", ""},
     [VELVET_MOLE] = {TREASURE_HALL, 3.6f, -7.6f, 0xd8b8ff, "Velvet  /  Keeper of the cellar", ""},
     [CELLAR_GUEST] = {TREASURE_HALL, -4, -7.4f, 0xffc8a0, "A visitor", ""},
+    [IZZY_BARR] = {FIELD, -37, -30, 0xffd23e, "Izzy Barr  /  Weather", ""},
+    [WEATHER_HEN] = {FIELD, -35.1f, -29.5f, 0xffd23e, "Ask Barometer", ""},
+    [SNOW_HEAP] = {FIELD, -39.5f, -31.6f, 0xe6f4ff, "Roll a snowball", ""},
+    [WEATHER_SEAT] = {FIELD, -37.4f, -34.2f, 0xffd98a, "Sit and wait for weather", ""},
+    [MUSIC_BOX] = {TREASURE_HALL, 0, 6.4f, 0xffd25a, "Wind the musical box", ""},
     [BURDOCK] = {FIELD, 21.4f, -33.8f, 0xb8d86a, "Burdock  /  Muddy Knees Club", ""},
     [PLOT] = {FIELD, 18.6f, -38.2f, 0xb8d86a, "An empty bed", ""},
     [PLOT + 1] = {FIELD, 21.2f, -38.2f, 0xb8d86a, "An empty bed", ""},
@@ -1063,6 +1068,8 @@ Site liveSite(const Game *g, int id) {
     }
     if (g && id >= PLINTH && id < PLINTH + ODDITIES && treasured(&g->p, id - PLINTH))
         s.name = oddities[id - PLINTH].name;
+    if (g && id == SNOW_HEAP && g->p.skies >> SNOW_ROLLED & 3)
+        s.name = (g->p.skies >> SNOW_ROLLED & 3) == FULL_SNOWMAN ? "Talk to the snowman" : "Roll another";
     if (g && id == PIN_GOOSE) {
         Point at = gooseAt(g);
         s.x = at.x;

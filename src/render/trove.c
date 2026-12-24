@@ -856,6 +856,7 @@ static void mole(V at, float yaw, float t, bool busy) {
     stats.actors++;
 }
 void treasureScene(const Game *g) {
+    musicBox(g);
     const Save *p = &g->p;
     float t = g->poseTime * DT;
     for (int i = 0; i < ODDITIES; i++) {

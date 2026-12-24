@@ -36,10 +36,11 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 * [x] **0.993 · Doors in Hushwater, Emberfall and King's Rest.** [Nine of them](TRAVELERS_GUIDE.md#nobody-ever-knocks), with seven things to work out, three more shops and a portrait of whoever's playing.
 * [x] **0.994 · Wild things.** [Eight new neighbors](TRAVELERS_GUIDE.md#wild-neighbors), thirty more of the old ones, and [Snaffle Gully](TRAVELERS_GUIDE.md#snaffle-gully), where the danger is signed and one hot supper settles it.
 * [x] **0.995 · Finders keepers.** [Four weapons, twelve treasures and three collections](TRAVELERS_GUIDE.md#finders-keepers), and a palace under the rug to keep them in. Frost, Glow and the bell maul open hiding places all over the kingdom. Not yet tried on a Tekko.
-* [ ] **0.996 · Music and weather.**
-* [ ] **0.997 · Work, play and money.** Bounties, fishing, more for the club, fairer earnings measured in coins per hour, and more to invest in.
-* [ ] **0.998 · The Age of Dawn, first chapter.** Rebuilding after the ending, and Rime's way to the Starless Isles. It never undoes an ending.
-* [ ] **0.999 · The candidate.** Nothing new. Everything played, checked and measured, with the flashing detector over the whole game again, with a one-page guide for the owner's children. They play it when a handheld is back, and what they trip over is fixed in the next small release.
+* [x] **0.996 · Whatever the weather.** [Snow, fog, wind and far-off thunder](TRAVELERS_GUIDE.md#whatever-the-weather), fifteen new tunes, a musical box, a snowman and a hen who's always right. Every waybell has a ring of its own. Not yet tried on a Tekko.
+* [ ] **0.997 · Four new friends.** The owner asked for these on 23 December 2026. A bigger cottage with room for Stellum the blue and gold macaw, who talks, and Claude, a cream and orange long-haired cat with a very flat face. A fenced yard and a dog house for Sasha, a Caucasian Shepherd. Somewhere far away, Andarna, a wise yellow bearded dragon with blue markings.
+* [ ] **0.998 · Work, play and money.** More to cook and eat, investing that explains itself, bounties, fishing, more for the club, and fairer earnings measured in coins per hour.
+* [ ] **0.999 · The Age of Dawn, first chapter.** Rebuilding after the ending, and Rime's way to the Starless Isles. It never undoes an ending.
+* [ ] **0.9999 · The candidate.** Nothing new. Everything played, checked and measured, with the flashing detector over the whole game again, with a one-page guide for the owner's children. They play it when a handheld is back, and what they trip over is fixed in the next small release.
 * [ ] **1.0.** The owner gave the go-ahead on 23 December 2026 to publish it on the way to 1.1, without a handheld. The notes will say so.
 
 Then **1.1** is fixes, reliability and continuity only, and **1.2** is something big, planned with the owner.
@@ -55,7 +56,7 @@ The owner asked for these on 23 December 2026. The order is a proposal. What's t
 * [x] **Garden, hunting and prospecting.** Each one is a skill with things to learn, find and make. [0.99](TRAVELERS_GUIDE.md#muddy-knees) has a club for them. The hunting is following footprints, and nobody gets hurt.
 * [x] **A livelier wild.** [0.994](TRAVELERS_GUIDE.md#wild-neighbors). More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
 * [x] **Things to find.** [0.995](TRAVELERS_GUIDE.md#finders-keepers). Weapons, unique items and collections worth hunting for.
-* [ ] **Music and weather.** More tunes, and weather that changes how a place looks and sounds. [0.98](VALIDATION.md#098--room-for-two) has rainbows and drifting petals.
+* [x] **Music and weather.** [0.996](TRAVELERS_GUIDE.md#whatever-the-weather). More tunes, and weather that changes how a place looks and sounds.
 * [ ] **More to look at.** Buildings, bosses and interiors, alongside all of the above.
 
 Several recent stories end the same way: somebody was given a job long ago, nobody came back, and the traveler lets them rest. 0.89 gave four of them different reasons. The Undertow wants the Warden's job, the Colossus will not stop, the Big Copper is vain and the bad winter cannot be reasoned with. Keep the established facts, both endings and every reward already earned.

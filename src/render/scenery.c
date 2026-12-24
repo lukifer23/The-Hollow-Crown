@@ -188,12 +188,16 @@ static bool makeScenery(int area) {
     int normal=COUNT(active->cells);
     for (int i = 0; i < normal+(area==FIELD?2*CHUNKS:0); i++) {
         if(i < normal)
+            {
             buildPart(area, i, total);
+            if (area == FIELD && i < GROUND)
+                snowCaps(0);
+            }
         else {
             int k=(i-normal)%CHUNKS, x=k%8*16-64, z=k/8*16-40;
             bool homes=i>=normal+CHUNKS;
             nv=0;
-            if(homes) villageCell(x,z);
+            if(homes) villageCell(x,z), snowCaps(0);
             else terrain(FIELD,x,z,true);
             (homes?buildings:middle)[k]=(Cell){total,nv,x+8,z+8,measure(verts,nv)};
         }
@@ -497,6 +501,7 @@ bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
         Uint64 begin = SDL_GetPerformanceCounter();
         int start = nv;
         cottageOutside(p);
+        snowCaps(start);
         cottage.count = nv - start;
         cottage.bounds = measure(verts + start, cottage.count);
         if (!cottage.vbo)

@@ -49,6 +49,24 @@ int bellsRung(const Save *p) {
 bool bellReady(const Save *p, int stop) {
     return (unsigned)stop < FAR_STOPS && farState(p, stop) == PLACE_BEEN;
 }
+// Ting-a-ling: three strikes, a sixth of a second apart. Anything else that
+// wants to be heard goes first.
+enum { STRIKE = 10, TING = 3 * STRIKE };
+static void peal(Game *g, int stop) {
+    g->far.bell = stop;
+    g->far.peal = TING - 1;
+    g->sound = WAY_RING;
+}
+void pealTick(Game *g) {
+    if (g->far.peal <= 0 || g->sound == WAY_RING)
+        return;
+    if (g->far.peal % STRIKE == 0) {
+        if (g->sound)
+            return;
+        g->sound = WAY_RING;
+    }
+    --g->far.peal;
+}
 void ringWaybell(Game *g, int site) {
     Save *p = &g->p;
     int stop = site - WAYBELL;
@@ -59,7 +77,7 @@ void ringWaybell(Game *g, int site) {
     openFarMap(g);
     g->far.at = stop;
     g->far.ring = true;
-    g->sound = BELL;
+    peal(g, stop);
 }
 // The same as walking in at the door, only quicker. Whatever lives there is
 // back where it lives, and in the places with a red sign you're by the lamp.
@@ -87,6 +105,6 @@ bool rideBell(Game *g, int stop) {
     char line[80];
     snprintf(line, sizeof line, "%s   /   %s", bells[stop].name, places[s->area].name);
     note(g, line);
-    g->sound = BELL;
+    peal(g, stop); // And that one answers
     return true;
 }

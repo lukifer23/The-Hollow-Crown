@@ -11,6 +11,23 @@ void tri(V a, V b, V c, Color col) {
     for (int i = 0; i < 3; i++)
         verts[nv++] = (Vertex){pts[i].x, pts[i].y, pts[i].z, col >> 16, col >> 8, col, 255};
 }
+// Roofs and branches, once, when they're made. The last bit of a corner's
+// alpha says so, and nothing looks at it until there's snow. Flat things are
+// floors, tables and the undersides of them, and upright ones are walls.
+void snowCaps(int first) {
+    for (int i = first; i + 2 < nv; i += 3) {
+        Vertex *v = verts + i;
+        if (v[0].a != 255 || v[1].a != 255 || v[2].a != 255)
+            continue;
+        float ax = v[1].x - v[0].x, ay = v[1].y - v[0].y, az = v[1].z - v[0].z;
+        float bx = v[2].x - v[0].x, by = v[2].y - v[0].y, bz = v[2].z - v[0].z;
+        float x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx;
+        float n = x * x + y * y + z * z;
+        // A steep fir keeps some of its green.
+        if (y * y < .96f * n && (y * y > .16f * n || (y * y > .05f * n && i / 3 % 5 & 1)))
+            v[0].a = v[1].a = v[2].a = 254;
+    }
+}
 void quad(V a, V b, V c, V d, Color col) {
     tri(a, b, c, col);
     tri(c, d, a, col);

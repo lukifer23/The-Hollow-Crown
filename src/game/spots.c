@@ -29,7 +29,9 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i == IVI_FRAMES && !framesOpen(p))
         return false;
-    if (i >= ODD_PLACE && !troveOpen(p, i))
+    if (i >= IZZY_BARR && !skyOpen(p, i))
+        return false;
+    if (i >= ODD_PLACE && i < IZZY_BARR && !troveOpen(p, i))
         return false;
     if (i >= GULLY_GATE && i < ODD_PLACE && !gullyOpen(p, i))
         return false;

@@ -2418,6 +2418,48 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 
 </details>
 
+## Whatever the Weather
+
+West of the clock house in Brindlewick there's a striped pole with a windsock on it. **Izzy Barr** forecasts the weather there. It's always going to be hot and sunny. Sitting next to Izzy is a hen called **Barometer**, and she's never been wrong.
+
+![Snow on the roofs in Brindlewick, a snowman in a crown, and an umbrella in the rain](shots/weather/week.jpg)
+
+### Seven skies
+
+Izzy has a book with seven empty pages. You don't have to catch anything. Stand under one of these and it counts, wherever you are and whatever else you're doing, even if you haven't met Izzy yet.
+
+| Sky | Where to look |
+|---|---|
+| A good shower | Hearthvale, most days |
+| A rainbow | Just after the rain, while the sun's up |
+| Far-off thunder | It's only a noise, and it's always miles away |
+| A fog | Hearthvale before dinner, or Saltwake at breakfast |
+| A proper wind | Hearthvale. Look at the windsock |
+| Snow in the village | Hearthvale, about once a fortnight |
+| Snow on the White Spine | Up there, whenever it's raining down here |
+
+**Ask Barometer.** She knows about today and tomorrow. Izzy will tell you how many days it is to a page you need.
+
+**Can't wait?** There's a bench by the pole. Press **A** to sit, and time goes by until the weather changes or it's tomorrow.
+
+Fill the book and Izzy gives you an **umbrella**. It opens by itself when it rains, and both your hands stay free. Ask Izzy if you'd rather get wet.
+
+### Snow
+
+It lies on the roofs and the trees all day, and you leave footprints. There's a heap by Izzy's bench. Press **A** three times and you've got a snowman. He's gone by morning, and every new one has a different hat.
+
+### What everybody else does
+
+People put umbrellas up. Shy animals are braver in fog, because they can't be seen either. A rumble sends them home to bed. Weather never hurts anybody, never shuts a road and never flashes.
+
+### The musical box
+
+There's one in the [Treasure Cellar](#finders-keepers), behind the arches. It knows 56 tunes, but it only plays the ones you've heard, so go and hear some. Press **A** for the next. It plays all over your cottage. When you've been right round, it stops. Little dancers come out as you collect more.
+
+![A musical box in front of the arches](shots/weather/box.jpg)
+
+Fifteen of the tunes are new. The White Spine, Saltwake's shore, the school, the gully, your cottage and several other places have one of their own now, and so do rain and snow.
+
 ## Wild Neighbors
 
 Eight animals live here who weren't in anybody's book. Ivi has put up eight empty frames by the house in Brindlewick, and there's a notice about it on the board.

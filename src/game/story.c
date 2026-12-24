@@ -206,7 +206,8 @@ void interact(Game *g, int i) {
                                : i < IVI_FRAMES ? callsVisit(g, i)
                                : i < GULLY_GATE ? framesVisit(g)
                                : i < ODD_PLACE ? gullyVisit(g, i)
-                                               : troveVisit(g, i);
+                               : i < IZZY_BARR ? troveVisit(g, i)
+                                               : skyVisit(g, i);
         if (!line)
             return;
     }

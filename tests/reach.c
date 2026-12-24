@@ -89,6 +89,12 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (area == FIELD && !reached[SNOW_HEAP]) { // There's a heap when there's snow
+            int clock = g.p.clock, day = g.p.sunrises;
+            g.p.clock = 6 * 60 * MINUTE_TICKS, g.p.sunrises = 8;
+            reached[SNOW_HEAP] = skyOpen(&g.p, SNOW_HEAP) && nearest(&g) == SNOW_HEAP;
+            g.p.clock = clock, g.p.sunrises = day;
+        }
         if (area == BELLWATER || area == ROADHOUSE) {
             // The sale board goes when the key does, and the garden arrives.
             g.p.inn = INN_BITS & ~(TEA_TODAY | BLOOM_TODAY);

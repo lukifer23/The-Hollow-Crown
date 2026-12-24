@@ -380,7 +380,11 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_TREASURES] = {"Wanted: treasures", "Twelve empty stands, very well dusted. If you find something odd, I'd love to look after it. I'm under your rug.   - Velvet",
                         "Look for something odd in every place you go."},
     [SIDE_KEEPING] = {"Eight of everything", "Lost bells. Odd socks. Stones with faces. There are eight of each, and they're ever so small. Mind your feet.   - Velvet",
-                      "Look on the ground, all over the kingdom."}};
+                      "Look on the ground, all over the kingdom."},
+    [SIDE_SKIES] = {"Wanted: weather", "All seven kinds, for my book. You only have to stand under it. It'll be sunny all week, so there's no hurry.   - Izzy Barr",
+                    "Ask Izzy, past the clock house. Ask her hen, too."},
+    [SIDE_TUNES] = {"What's that tune?", "A musical box, behind the boots! It plays all over your cottage. It only knows tunes that you've heard.   - Velvet",
+                    "Hear 40 tunes. Every place has its own."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -420,6 +424,10 @@ bool sideDone(const Save *p, int k) {
         return wildFriend(p);
     case SIDE_GULLY:
         return gullyDone(p);
+    case SIDE_SKIES:
+        return p->skies & OWNS_UMBRELLA;
+    case SIDE_TUNES:
+        return tunesHeard(p) >= TUNES_ENOUGH;
     case SIDE_BODKIN:
     case SIDE_HOPSCOTCH:
     case SIDE_COME_BACK:
@@ -480,6 +488,10 @@ bool sideOpen(const Save *p, int k) {
         return framesOpen(p);
     case SIDE_GULLY:
         return p->snow & MET_YARA || p->gully;
+    case SIDE_SKIES: // The same morning as Burdock's
+        return sideOpen(p, SIDE_CLUB) || sideDone(p, SIDE_CLUB) || p->skies & MET_IZZY;
+    case SIDE_TUNES:
+        return p->flags & DEED;
     case SIDE_BODKIN: // Each goes up once you've been where it starts, or near whoever can teach you
         return beenTo(p, MAP_BELLBOUGH) || armStep(p, BODKIN);
     case SIDE_HOPSCOTCH:
@@ -568,6 +580,10 @@ int sideSite(const Save *p, int k) {
             if (nextPiece(p, i) >= 0)
                 return KEEPING + nextPiece(p, i);
         return -1;
+    case SIDE_SKIES:
+        return IZZY_BARR;
+    case SIDE_TUNES:
+        return MUSIC_BOX;
     case SIDE_CLUB:
         return BURDOCK;
     case SIDE_CALLS:

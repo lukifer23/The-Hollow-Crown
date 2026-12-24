@@ -16,6 +16,8 @@ void waybell(const Game *g) {
     bool rung = g->p.bells >> stop & 1, near = dist(g->p.x - x, g->p.z - z) < 2.2f;
     // It nods to anybody who comes close. It can't help it.
     float swing = (near ? .2f : .05f) * sinf(t * (near ? 4.4f : 1.3f));
+    if (g->far.peal > 0 && g->far.bell == stop) // Somebody has just this minute arrived
+        swing += .55f * g->far.peal / 30.f * sinf(g->far.peal * .42f);
     taper(x, y + .008f, z, .92f, .88f, .03f, 14, 0x6d6880);
     taper(x, y + .042f, z, .74f, .74f, .012f, 14, 0xb98f4a);
     taper(x, y + .058f, z, .62f, .62f, .012f, 14, 0x565273);

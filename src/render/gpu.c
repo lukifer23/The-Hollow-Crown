@@ -18,7 +18,7 @@ static float lensShift;
 static Weather weather;
 static bool nearLight;
 static GLuint cloudTex, atlasTex, passTex, letterTex, storyTex, windowTex, facesP, facesTex, worldP,
-    soilP, meadowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
+    soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width;
 void batch(int start, int count) {
     if (count <= 0)
@@ -184,12 +184,18 @@ bool renderer(const Game *start) {
                            "tint=vec4(mix(lit(),fog.rgb,v),color.a);}",
                      "precision mediump float;varying lowp vec4 tint;"
                      "void main(){gl_FragColor=tint;}");
+    // A white roof is a corner that says it's a roof, on a day when that matters.
+#define SETTLED "vec3 settled(){return mix(lit(),frost.rgb,frost.a*step(color.a,.998)*step(.994,color.a));}"
+    worldSnowP = program(PLACE "uniform vec4 frost;varying lowp vec4 tint;" SETTLED "void main(){float v=place();"
+                               "tint=vec4(mix(settled(),fog.rgb,v),color.a);}",
+                         "precision mediump float;varying lowp vec4 tint;"
+                         "void main(){gl_FragColor=tint;}");
     // Only a handful of partially obstructing crowns use screen-door
     // coverage. Solid fragments still write depth. No alpha sorting or
     // sampling from the scene, and the ordinary world shader stays opaque.
     leavesP = program(
-        PLACE "varying lowp vec4 tint;uniform vec4 opening,cam,rot;varying mediump vec2 cover;"
-              "void main(){float v=place();tint=vec4(mix(lit(),fog.rgb,v),1.);"
+        PLACE "uniform vec4 frost;varying lowp vec4 tint;uniform vec4 opening,cam,rot;varying mediump vec2 cover;"
+              SETTLED "void main(){float v=place();tint=vec4(mix(settled(),fog.rgb,v),1.);"
               "vec2 p=pos.xz-cam.xz;float d=dot(p,rot.xy);"
               "cover=vec2((d-opening.x-.78*clamp(pos.y-opening.z,0.,2.6))*opening.y,"
               "dot(p,vec2(rot.y,-rot.x))-opening.w*d);}",
@@ -215,6 +221,23 @@ bool renderer(const Game *start) {
                 "void main(){lowp vec3 c=texture2D(tex,uv*survey.x+survey.yz).rgb*tint.rgb;"
                 "lowp vec3 grit=texture2D(detail,uv*16.).rgb;"
                 "gl_FragColor=vec4(mix(c*(.39+grit*.83),haze.rgb,haze.a),1.);}");
+    // Snow lies under the haze and over the paint. The corner works out both at
+    // once, so a white field costs the fragments nothing, and a green one costs
+    // nobody anything, because it never uses these two.
+    const char *white =
+        PLACE "uniform vec4 frost;varying lowp vec4 tint,haze;varying mediump vec2 uv;void main(){float v=place();"
+              "uv=(pos.xz+vec2(64.,40.))/128.;float a=1.-(1.-frost.a)*(1.-v);"
+              "haze=vec4(mix(frost.rgb,fog.rgb,v/max(a,.001)),a);tint=vec4(lit(),color.a);}";
+    soilSnowP = program(white, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
+                               "uniform sampler2D tex;void main(){lowp vec3 c=texture2D(tex,uv).rgb*tint.rgb;"
+                               "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
+    meadowSnowP = program(white, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
+                                 "uniform sampler2D tex;uniform sampler2D detail;uniform vec4 survey;"
+                                 "void main(){lowp vec3 c=texture2D(tex,uv*survey.x+survey.yz).rgb*tint.rgb;"
+                                 "lowp vec3 grit=texture2D(detail,uv*16.).rgb;"
+                                 "gl_FragColor=vec4(mix(c*(.39+grit*.83),haze.rgb,haze.a),1.);}");
+    UseProgram(meadowSnowP);
+    Uniform1i(GetUniformLocation(meadowSnowP, "detail"), 1);
     UseProgram(meadowP);
     Uniform1i(GetUniformLocation(meadowP, "detail"), 1);
     // Ink alpha describes how much pigment covers the base skin colour.
@@ -229,6 +252,7 @@ bool renderer(const Game *start) {
         "lowp vec3 c=mix(skin,t.rgb,t.a)*light;"
         "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
 #undef PLACE
+#undef SETTLED
     quadP = program(
         "attribute vec4 pos;attribute vec4 color;uniform float back;varying mediump vec2 uv;"
         "varying lowp vec4 tint;void "
@@ -508,7 +532,11 @@ static void aim(GLuint id, V from, float s, float c, float sp, float cp, float s
     Uniform4f(GetUniformLocation(id, "rot"), s, c, sp, cp);
 }
 // Haze begins a quarter of the way to where it's solid.
+static float murk; // How much closer the weather brings it
+static Color hazed;  // And its colour, for the sky behind
 static void hazeOver(GLuint id, float r, float g, float b, float solid) {
+    solid *= 1 - murk;
+    hazed = (Color)(clamp(r, 0, 1) * 255) << 16 | (Color)(clamp(g, 0, 1) * 255) << 8 | (Color)(clamp(b, 0, 1) * 255);
     Uniform4f(GetUniformLocation(id, "fog"), r, g, b, 1.f / (.75f * solid));
 }
 void cameraUniforms(GLuint id, int a) {
@@ -541,17 +569,20 @@ void cameraUniforms(GLuint id, int a) {
     }
     Uniform4f(GetUniformLocation(id, "lightScale"), r, g, b, 1);
     Uniform4f(GetUniformLocation(id, "gain"), r - 1, g - 1, b - 1, 0);
+    murk = room || valley || lensShift != 0 ? 0 : fmaxf(.6f * weather.fog, .28f * weather.rain);
+    if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == leavesP)
+        Uniform4f(GetUniformLocation(id, "frost"), fminf(1, .98f * r), fminf(1, g), fminf(1, 1.05f * b), valley ? .84f * weather.lying : 0);
     if (a == KITE_SEA) {
         hazeOver(id, .745f * f, .863f * f, .941f * f, 178);
         return;
     }
     if (valley) {
-        float veil = clamp(weather.mist + .93f * weather.rain, 0, 1);
+        float veil = clamp(weather.mist + .93f * weather.rain + .6f * weather.snow, 0, 1);
         hazeOver(id,
                   .133f + .509f * day + .184f * amber + .077f * veil - .112f * storm,
                   .194f + .58f * day - .134f * amber - .113f * storm,
                   .337f + .466f * day - .196f * amber - .048f * storm,
-                  288 - 166 * veil - 68 * cool);
+                  288 - 166 * veil - 68 * cool - 72 * weather.fog);
         return;
     }
     if (a == BELLBOUGH) {
@@ -750,6 +781,14 @@ static void backdrop(const Game *g, int a, bool fitting) {
             flush(cloudTex, 1);
             Disable(GL_BLEND);
         }
+        if (weather.fog > .01f) { // Fog doesn't stop at the hills. Thickest low down.
+            Enable(GL_BLEND);
+            int band = (int)clamp(48 - 48 * lensScale * sinf(pitch), 24, 80);
+            for (int k = 0; k < 6; k++)
+                rect(0, k * band, 640, k == 5 ? 480 - 5 * band : band, hazed, weather.fog * (92 + 27 * k));
+            flush(atlas, 1);
+            Disable(GL_BLEND);
+        }
         if (day < .6f) {
             Enable(GL_BLEND);
             for (int j = 0; j < 430; j++) {
@@ -861,7 +900,7 @@ bool frame(Game *g) {
     nv = printCount = 0;
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
-    weather = (outside(a) && g->page > CREATE && !fitting && g->page != MOVES)
+    weather = ((outside(a) || (openAir(a) && a != TRAINING)) && g->page > CREATE && !fitting && g->page != MOVES)
                   ? weatherAt(&g->p)
                   : (Weather){.sun = day};
     int opaque = finishContacts();
@@ -911,12 +950,14 @@ bool frame(Game *g) {
         bool cull = a == FIELD || a == BELLBOUGH || a == MARCH || (!outside(a) && !lensShift);
         if (cull && a != FIELD)
             frustum = openLens(yaw, pitch, lensScale, eye);
-        staticGeometry(g, a, soilP, worldP, cull ? &frustum : NULL);
+        bool white = a == FIELD && weather.lying > 0 && lensShift == 0;
+        GLuint settledP = white ? worldSnowP : worldP;
+        staticGeometry(g, a, white ? soilSnowP : soilP, settledP, cull ? &frustum : NULL);
         if (a == FIELD) {
-            cottageGeometry(&g->p, worldP, &frustum);
-            drawCountry(meadowP, worldP, &frustum);
+            cottageGeometry(&g->p, settledP, &frustum);
+            drawCountry(white ? meadowSnowP : meadowP, settledP, &frustum);
         }
-        finishCutaway(leavesP, worldP, a);
+        finishCutaway(leavesP, white ? worldSnowP : worldP, a);
     }
     stats.townTris =
         stats.tris - before - stats.movingTris - stats.closeTris - stats.horizonTris;
@@ -1129,6 +1170,9 @@ void shutdownGL(void) {
     DeleteTextures(1, &windowTex);
     DeleteProgram(soilP);
     DeleteProgram(meadowP);
+    DeleteProgram(soilSnowP);
+    DeleteProgram(meadowSnowP);
+    DeleteProgram(worldSnowP);
     DeleteProgram(quadP);
     freeScenery();
     DeleteTextures(1, &woodtex);

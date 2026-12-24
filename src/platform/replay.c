@@ -183,6 +183,8 @@ bool verifyRun(const Game *g, const char *name) {
                (s.calls & TIDE_DONE) && s.gold == p->gold && valid(p);
     if (!strcmp(name, "neighbors")) // Two rows of four frames
         return s.frames == p->frames && s.gold == p->gold && sideDone(&s, SIDE_FRAMES) && valid(p);
+    if (!strcmp(name, "weatherbook")) // Seven pages, an umbrella, one snowman and a tune on the box
+        return s.skies == p->skies && s.skies & OWNS_UMBRELLA && skiesSeen(&s) == SKIES && snowmen(&s) == 1 && s.boxTune == p->boxTune && s.boxTune && sideDone(&s, SIDE_SKIES) && valid(p);
     if (!strcmp(name, "underarug")) // One boot, a few small things, and a visitor already
         return s.area == TREASURE_HALL && s.arms == p->arms && treasured(&s, LEFT_BOOT) && s.keeping == p->keeping && cellarGuest(&s) && s.gold == p->gold && valid(p);
     if (!strcmp(name, "treasures")) // All forty

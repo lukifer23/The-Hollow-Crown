@@ -1,0 +1,58 @@
+#pragma once
+#include <stdbool.h>
+
+// Whatever the weather. Seven skies for Izzy's weather book, a hen who is never
+// wrong, a snowman, and a musical box that knows every tune you've heard.
+enum { SKY_SHOWER, SKY_BOW, SKY_RUMBLE, SKY_FOG, SKY_BLOW, SKY_VILLAGE_SNOW, SKY_PASS_SNOW, SKIES };
+enum {
+    MET_IZZY = 1 << SKIES,
+    OWNS_UMBRELLA = 1 << 8,
+    SHUT_UMBRELLA = 1 << 9, // Some people like getting wet
+    SNOW_ROLLED = 10,       // Two bits: how much of a snowman there is today
+    SNOWMEN = 12,           // Four bits: how many there have been
+    SKIES_BITS = (1 << 16) - 1
+};
+enum { FULL_SNOWMAN = 3, DANCERS = 5, TUNES_ENOUGH = 40 };
+// What the valley has in mind, beyond its ordinary showers.
+enum { DAY_SHOWERY, DAY_WINDY, DAY_SNOWY, DAY_FOGGY };
+extern const char *const skyNames[SKIES];
+
+// Every tune there is. The numbers are kept by the musical box, so new ones go
+// on the end.
+// clang-format off
+#define TUNES(T) \
+    T(TITLE, "The Crown in the Hill") T(FIELDS, "Morning in Hearthvale") T(ORCHARD, "Nine Hundred Apples") \
+    T(FALLS, "The Wheel Goes Round") T(NIGHT, "One Owl, Awake") T(HEARTH, "Put the Kettle On") \
+    T(HUSH, "Drip") T(CLOCK, "A Quarter Past Something") T(CHASE, "Run!") T(BOSS, "Something Large") \
+    T(POST, "The Nine O'Clock Post") T(PARADE, "Left, Right, Left, Left") T(FLIGHT, "Nothing Under Your Feet") \
+    T(WICK, "The Wood With the Lights On") T(BRANCHES, "Down the Big Root") T(WATCH, "Boots in a Stone Hall") \
+    T(SKYWORKS, "Where They Wind the Sky") T(ECLIPSE, "Somebody Stood on the Sun") T(FAIR, "The Fair Under the Road") \
+    T(EXCHANGE, "Hello, Who's Calling?") T(HOLD, "Brock's Knitting") T(MARCH, "Boats, Asleep") \
+    T(CHOIR, "The River Sings Low") T(CRYPT, "Mind the Step") T(BRIAR, "The Hedge Is Behind You") \
+    T(THORNWILD, "Seven Spoons in a Bush") T(COURT, "A King Made of Twigs") T(INN, "The Slow Boat and the Fast One") \
+    T(EMBER, "Two Hammers") T(WORKINGS, "Dig, Dig, Stop") T(DEEP, "Big Quiet Water") T(DIM, "Who Turned That Off?") \
+    T(COAST, "A Gull Stole My Lunch") T(LOOKING, "Not Your Reflection") T(CITY, "One More Hour") \
+    T(VOICE, "He Asked Nicely") T(ARMORY, "Dong") T(ROUND, "Six Chairs") T(KING, "Good Morning, Your Majesty") \
+    T(WINTER, "The Bad Winter") T(DAWN, "The First New Day") T(PASS, "Crunch, Crunch") T(SALT, "Salt in Your Sandwiches") \
+    T(WILD, "Past the Last Fence") T(RAIN, "Tin Roof") T(SNOWDAY, "Nobody's Trodden on It Yet") T(TIPTOE, "Shh") \
+    T(GULLY, "Eight Cousins and a Bucket") T(TREASURE, "Very Old, Very Shiny") T(COTTAGE, "These Are My Curtains") \
+    T(NEIGHBOR, "Knock, Knock") T(VISITS, "Come In, Mind the Stairs") T(SCHOOL, "Ten Minutes Till Home Time") \
+    T(PILLOW, "Do Not Wake") T(STARS, "The Long Glass") T(CAVES, "Plink")
+#define TUNE_ID(id, name) M_##id,
+enum { TUNES(TUNE_ID) THEMES };
+#undef TUNE_ID
+// clang-format on
+extern const char *const tuneNames[THEMES];
+// The day you've been having. None of it is saved.
+enum { STEPS_KEPT = 36 };
+typedef struct {
+    int hop;             // Barometer has something to say
+    float shake;         // The last rumble, dying away
+    int steps, turn;     // Footprints, newest last
+    float walked;
+    float wasX, wasZ;
+    struct {
+        float x, z, yaw;
+        int area;
+    } step[STEPS_KEPT];
+} Skies;

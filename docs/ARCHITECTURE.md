@@ -612,7 +612,25 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
-The next free tags are `0x200014` and `0x210009`.
+## Whatever the weather
+
+[day.c](../src/game/day.c) works the weather out from the sunrise count, the clock and the place. Nothing is rolled and nothing about the sky is saved. [skies.c](../src/game/skies.c) has Izzy, the hen, the snowman, the book, the umbrella and the musical box. [render/skies.c](../src/render/skies.c) draws them, and [weather.c](../src/render/weather.c) draws rain, snow and footprints.
+
+| Key | Stored facts |
+|---|---|
+| `0x200014` | Seven skies, Izzy met, the umbrella and whether it's buttoned, today's snowballs and up to fifteen snowmen. |
+| `0x200015`, `0x200016` | One bit for each of 56 tunes that's been heard. |
+| `0x200017` | What the musical box is playing, counted from one. It has to be a tune that's been heard. |
+
+**The calendar.** The valley keeps its five days of rain. Every fifth sunrise, starting with the fourth, is a dry one, and `dayInMind` gives those to wind, snow and fog in turn. `elsewhere` gives other regions their own.
+
+**Snow costs nothing on other days.** When the valley's meshes are made, `snowCaps` changes the alpha of sloping corners from 255 to 254. The everyday programs treat both alike. On a snowy day three other programs mix white in at the corners, where this GPU already does its haze.
+
+**The sound of it.** `listenTo` picks the theme. Outdoors a change has to last 150 frames before the tune follows it. Thunder is `FAR_THUNDER`, a sound and never a light.
+
+**Waybells ring three times.** `far.bell` and `far.peal` belong to the session and are never saved. Neighboring stops never share a note.
+
+The next free tags are `0x200018` and `0x210009`.
 
 ## Waybells
 

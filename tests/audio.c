@@ -251,6 +251,19 @@ static void soundChecks(void) {
             if (i != j)
                 assert(tone > 4 * powerAt(samples, 8192, pitch[j]));
     }
+    // Two waybells next to each other never ring the same note, and you can hear both.
+    double ring[2];
+    g.page = PLAY;
+    for (int k = 0; k < 2; k++) {
+        mixInit(&a);
+        g.sound = WAY_RING;
+        g.far.bell = k;
+        mixGame(&a, &g);
+        mixFrames(&a, samples, 8192);
+        ring[k] = powerAt(samples, 8192, k ? 880 : 1174.66);
+        assert(ring[k] > 200 && ring[k] > 3 * powerAt(samples, 8192, k ? 1174.66 : 880));
+    }
+    g.far.bell = 0;
     g.p.area = BELLWATER;
     g.p.z = 60;
     g.page = PLAY;

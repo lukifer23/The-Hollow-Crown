@@ -2,50 +2,6 @@
 #include "game.h"
 
 enum { MIX_HZ = 22050, MUSIC_VOICES = 14, VOICES = 24, ECHO = 4096 };
-enum {
-    M_TITLE,
-    M_FIELDS,
-    M_ORCHARD,
-    M_FALLS,
-    M_NIGHT,
-    M_HEARTH,
-    M_HUSH,
-    M_CLOCK,
-    M_CHASE,
-    M_BOSS,
-    M_POST,
-    M_PARADE,
-    M_FLIGHT,
-    M_WICK,
-    M_BRANCHES,
-    M_WATCH,
-    M_SKYWORKS,
-    M_ECLIPSE,
-    M_FAIR,
-    M_EXCHANGE,
-    M_HOLD,
-    M_MARCH,
-    M_CHOIR,
-    M_CRYPT,
-    M_BRIAR,
-    M_THORNWILD,
-    M_COURT,
-    M_INN,
-    M_EMBER,
-    M_WORKINGS,
-    M_DEEP,
-    M_DIM,
-    M_COAST,
-    M_LOOKING,
-    M_CITY,
-    M_VOICE,
-    M_ARMORY,
-    M_ROUND,
-    M_KING,
-    M_WINTER,
-    M_DAWN,
-    THEMES
-};
 
 typedef struct {
     int theme;
@@ -60,11 +16,11 @@ typedef struct {
 typedef struct {
     Soundscape scene, level;
     uint32_t random, event, position, nature, timber, spark, drip, gate;
-    float air, rush, gust, drops;
+    float air, rush, gust, drops, low, thunder;
     Voice voices[VOICES];
     float tail[2], delay[2][ECHO];
     unsigned echo, steps, tack, breath, signalNote, stolen[2], peakVoices, limited;
-    int playing;
+    int playing, patience;
     bool hoof;
     int axle;
 } Mixer;

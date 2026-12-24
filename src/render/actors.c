@@ -455,6 +455,8 @@ void scene(Game *g) {
             contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
         if (!mounted)
             traveler(g, (V){p.x, gy + g->y, p.z}, facing);
+        if (!mounted)
+            ownUmbrella(g, (V){p.x, gy + g->y, p.z}, facing);
     }
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,
@@ -571,6 +573,8 @@ void scene(Game *g) {
                 facing = (i == BESS ? 1 : -1) * (g->dialog == i ? .67f : 1.09f);
             contact(a, x, z, .54f, .43f, 167);
             villager(g, i, (V){x, y, z}, facing, d);
+            if (d < 24 && showery(g))
+                neighborUmbrella(g, i, (V){x, y, z}, facing, actorHeight(i));
             stats.actors++;
             if (!portrait && g->opt.guide && goal(g)->site == i)
                 diamond(x, y + 2.4 + .14 * sinf(t * 3), z, 0xffce38);
@@ -675,6 +679,7 @@ void scene(Game *g) {
     if ((!portrait || sketch) && g->page >= PLAY) {
         neighborScene(g);
         gullyGate(g);
+        weatherStation(g);
         troveOutdoors(g);
         ivisFrames(g);
     }

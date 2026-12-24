@@ -120,6 +120,13 @@ bool portraitCamera(const Game *g);
 void contact(int area, float x, float z, float w, float d, int density);
 void lampPool(int area, float x, float z, float r, int density);
 int finishContacts(void);
+void umbrella(V feet, float yaw, float tall, Color a, Color b, float t);
+bool showery(const Game *g);
+void neighborUmbrella(const Game *g, int id, V feet, float yaw, float tall);
+void ownUmbrella(const Game *g, V feet, float yaw);
+void snowCaps(int first); // Whatever slopes, from here on, is somewhere snow can lie
+void weatherStation(const Game *g);
+void musicBox(const Game *g);
 void weatherEffects(const Game *g, Weather w);
 Color skyColour(Weather w);
 float waterline(float x);

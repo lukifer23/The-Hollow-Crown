@@ -10,7 +10,7 @@ static const Save everywhere = {.cottage = 127, .company = 7 | 63 * DID_FAVOR, .
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .heardTunes = {~0u, 0xffffff}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -264,6 +264,12 @@ void boardChecks(void) {
             case SIDE_KEEPING:
                 p.keeping = 0;
                 break;
+            case SIDE_SKIES:
+                p.skies = 0;
+                break;
+            case SIDE_TUNES:
+                p.heardTunes[0] = p.heardTunes[1] = 0;
+                break;
             case SIDE_BELLS:
                 p.bells = 0;
                 break;
@@ -376,8 +382,15 @@ void waybellChecks(void) {
     assert(g.page == PLAY && g.p.area == FIELD && areaPin(&g) == wanted);
     for (int i = 0; i < FAR_STOPS; i++)
         assert(!rideBell(&g, i));
-    // Letting go of the rope is only letting go of the rope.
+    // Letting go of the rope is only letting go of the rope. It still rings, three times.
+    pauseSteps(60); // The last one is still going
     press(A);
+    int rings = g.sound == WAY_RING;
+    for (int i = 0; i < 60; i++) {
+        pauseSteps(1);
+        rings += g.sound == WAY_RING;
+    }
+    assert(g.page == FAR_MAP && g.far.bell == MAP_VALE && !g.far.peal && rings >= 2 && rings <= 3);
     press(B);
     assert(g.page == PLAY && g.p.area == FIELD);
     // The map in your bag never jumps. It'll show you to the bell, though.

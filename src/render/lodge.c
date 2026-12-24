@@ -128,6 +128,8 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     float away = dist(eye.x - at.x, eye.z - at.z);
     guestFar = (away > 10) + (away > 21); // The same as everybody else in town
     traveler(&other, at, face);
+    if (away < 24 && showery(g) && !other.sitting)
+        neighborUmbrella(g, seed, at, face, guestHeight);
     guestFar = 0;
     guestHeight = 1;
     stats.actors++;

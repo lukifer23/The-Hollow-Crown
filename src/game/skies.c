@@ -1,0 +1,283 @@
+#include "game.h"
+#include "mixer.h"
+
+#define TUNE_NAME(id, name) name,
+const char *const tuneNames[THEMES] = {TUNES(TUNE_NAME)};
+#undef TUNE_NAME
+const char *const skyNames[SKIES] = {"a good shower", "a rainbow", "far-off thunder", "a fog", "a proper wind", "snow in the village", "snow on the White Spine"};
+
+int skiesSeen(const Save *p) {
+    return __builtin_popcount(p->skies & (MET_IZZY - 1));
+}
+int snowRolled(const Save *p) {
+    return p->skies >> SNOW_ROLLED & 3;
+}
+int snowmen(const Save *p) {
+    return p->skies >> SNOWMEN & 15;
+}
+int tunesHeard(const Save *p) {
+    return __builtin_popcount(p->heardTunes[0]) + __builtin_popcount(p->heardTunes[1]);
+}
+bool tuneHeard(const Save *p, int k) {
+    return (unsigned)k < THEMES && p->heardTunes[k / 32] >> k % 32 & 1;
+}
+bool validSkies(const Save *p) {
+    _Static_assert(THEMES > 32 && THEMES <= 64, "two words of tunes");
+    if (p->skies & ~(unsigned)SKIES_BITS || p->heardTunes[1] >> (THEMES - 32) || (unsigned)p->boxTune > THEMES)
+        return false;
+    if (p->skies & OWNS_UMBRELLA && (skiesSeen(p) < SKIES || !(p->skies & MET_IZZY)))
+        return false;
+    return (!(p->skies & SHUT_UMBRELLA) || p->skies & OWNS_UMBRELLA) && (!p->boxTune || tuneHeard(p, p->boxTune - 1));
+}
+bool skyOpen(const Save *p, int site) {
+    return site != SNOW_HEAP || (weatherAt(p).lying > .5f && p->area == FIELD);
+}
+void skyMorning(Save *p) {
+    p->skies &= ~(3u << SNOW_ROLLED); // He had to go. He'll be back.
+}
+
+// What it's going to do, and the hen's way of saying so. The pass and the
+// village keep the same calendar, so one answer does for both.
+static const char *truth(int sunrise) {
+    switch (dayInMind(sunrise)) {
+    case DAY_WINDY:
+        return "a proper wind";
+    case DAY_SNOWY:
+        return "SNOW in the village";
+    case DAY_FOGGY:
+        return "fog till dinner time";
+    }
+    return sunrise % 5 == 0 ? "rain at about one" : sunrise % 5 == 1 ? "rain and rumbles at tea time" : sunrise % 5 == 2 ? "rain in the morning" : "rain and rumbles at bedtime";
+}
+static const char *when(int days, char *room, size_t n) {
+    if (days == 0)
+        return "today";
+    if (days == 1)
+        return "tomorrow";
+    snprintf(room, n, "in %d days", days);
+    return room;
+}
+// How many sunrises until a page of the book has a chance of turning up
+int daysUntil(const Save *p, int sky) {
+    for (int k = 0; k < 15; k++) {
+        int d = p->sunrises + k, mind = dayInMind(d);
+        bool on = sky == SKY_SHOWER ? !mind : sky == SKY_BOW ? !mind && d % 5 < 3 : sky == SKY_RUMBLE ? !mind && (d % 5 == 1 || d % 5 == 4)
+                : sky == SKY_FOG ? mind == DAY_FOGGY : sky == SKY_BLOW ? mind == DAY_WINDY : sky == SKY_VILLAGE_SNOW ? mind == DAY_SNOWY : mind != DAY_WINDY && mind != DAY_FOGGY;
+        if (on)
+            return k;
+    }
+    return 0;
+}
+static const char *izzy(Game *g) {
+    Save *p = &g->p;
+    static char line[200];
+    if (!(p->skies & MET_IZZY)) {
+        p->skies |= MET_IZZY;
+        g->save = 1;
+        g->sound = CHIME;
+        return "Izzy Barr, weather! Hot and sunny all week, I'm sure of it. That's Barometer. She's a hen. She disagrees, and she's never been wrong. It's awful.";
+    }
+    if (skiesSeen(p) == SKIES && !(p->skies & OWNS_UMBRELLA)) {
+        p->skies |= OWNS_UMBRELLA;
+        gainExperience(p, 90);
+        g->save = 1;
+        g->sound = TRUE_NOTE;
+        note(g, "Izzy's second-best umbrella    +90 XP");
+        return "All seven skies! My book's FULL! Have my second-best umbrella. It pops up by itself when it rains, so your hands are free. The best one blew away.";
+    }
+    if (p->skies & OWNS_UMBRELLA) {
+        p->skies ^= SHUT_UMBRELLA;
+        g->save = 1;
+        g->sound = RUSTLE;
+        return p->skies & SHUT_UMBRELLA ? "You'd like to get wet? I'll do up the button, then. Come back if you change your mind. Dry socks are on the line."
+                                        : "Button undone! It'll pop up the next time it rains. Which it won't. I've got a very good feeling about today.";
+    }
+    int want = -1, soon = 99;
+    for (int k = 0; k < SKIES; k++)
+        if (!(p->skies & 1u << k) && daysUntil(p, k) < soon) {
+            want = k;
+            soon = daysUntil(p, k);
+        }
+    char room[24];
+    snprintf(line, sizeof line, "%d of 7 skies in my book! Just stand under one, and it counts. Next, I'd like %s. Barometer thinks %s. I think sunshine. We'll see.", skiesSeen(p), skyNames[want],
+             when(soon, room, sizeof room));
+    return line;
+}
+static const char *hen(Game *g) {
+    static char line[200];
+    static const char *const ways[] = {"She sits down flat", "She faces backwards", "She stands on one leg", "She shuts both eyes"};
+    int mind = dayInMind(g->p.sunrises), next = dayInMind(g->p.sunrises + 1);
+    g->sound = SOFT_COO;
+    g->skies.hop = 40;
+    snprintf(line, sizeof line, "%s. That's %s, today. Then %s. That's %s, tomorrow.", ways[mind], truth(g->p.sunrises),
+             next == DAY_SHOWERY ? mind ? "she sits down flat" : "she wriggles" : next == DAY_WINDY ? "she turns her back" : next == DAY_SNOWY ? "she lifts a leg" : "she shuts her eyes", truth(g->p.sunrises + 1));
+    return line;
+}
+static const char *rollSnow(Game *g) {
+    Save *p = &g->p;
+    int k = snowRolled(p);
+    if (k == FULL_SNOWMAN) {
+        static const char *const chat[] = {"He's a very good listener.", "He says that it's a lovely day for it.", "He hasn't blinked once. You tried.", "You ask him if he's cold. He thinks that's very funny."};
+        return chat[g->tick / 7 % COUNT(chat)];
+    }
+    p->skies += 1u << SNOW_ROLLED;
+    g->save = 1;
+    g->sound = k == 2 ? BELL : RUSTLE;
+    if (k < 2) {
+        note(g, k ? "Heave! Two snowballs, one on the other" : "One very big snowball");
+        return NULL;
+    }
+    int xp = p->xp;
+    if (snowmen(p) < 15)
+        p->skies += 1u << SNOWMEN;
+    gainExperience(p, 15);
+    char line[80];
+    snprintf(line, sizeof line, "He's got a hat! Snowman number %d    +%d XP", snowmen(p), p->xp - xp);
+    note(g, line);
+    return NULL;
+}
+static const char *windBox(Game *g) {
+    Save *p = &g->p;
+    int at = p->boxTune;
+    do
+        at = (at + 1) % (THEMES + 1);
+    while (at && !tuneHeard(p, at - 1));
+    if (p->boxTune == at) {
+        note(g, "It only plays tunes that you've heard");
+        return NULL;
+    }
+    p->boxTune = at;
+    g->save = 1;
+    g->sound = CHIME;
+    char line[96];
+    if (at)
+        snprintf(line, sizeof line, "%s   /   %d of %d tunes", tuneNames[at - 1], tunesHeard(p), THEMES);
+    else
+        snprintf(line, sizeof line, "Wound down. Back to the usual tunes");
+    note(g, line);
+    return NULL;
+}
+// A good seat, and somebody to sit with. It lasts until the weather does
+// something, or until tomorrow.
+static bool doing(const Save *p) {
+    Weather w = weatherAt(p);
+    return w.rain > .6f || w.bow > .6f || w.fog > .6f || w.snow > .5f || (w.wind > .8f && w.rain < .1f);
+}
+static const char *waitAWhile(Game *g) {
+    Save *p = &g->p;
+    if (g->fight.conflict)
+        return "Not just now. There's somebody cross about.";
+    bool was = doing(p), came = false;
+    while (!came && p->clock + 5 * MINUTE_TICKS < DAY_TICKS) {
+        passTime(p, 5 * MINUTE_TICKS);
+        came = doing(p) && !was;
+        was = doing(p);
+    }
+    if (!came)
+        passTime(p, DAY_TICKS - p->clock);
+    updateNeighbors(g, true); // Everybody else's morning went by as well
+    placeWildlife(g);
+    walkHart(g, true);
+    tendFlock(g, true);
+    g->save = 1;
+    g->sound = came ? SOFT_COO : BELL;
+    g->skies.hop = came ? 60 : 0;
+    note(g, came ? "Barometer fluffs up. Here it comes!" : "You both nod off. It's tomorrow!");
+    return NULL;
+}
+const char *skyVisit(Game *g, int site) {
+    if (site == WEATHER_SEAT)
+        return waitAWhile(g);
+    return site == IZZY_BARR ? izzy(g) : site == WEATHER_HEN ? hen(g) : site == SNOW_HEAP ? rollSnow(g) : windBox(g);
+}
+// The musical box plays all over the cottage, and nowhere else.
+int homeTune(const Save *p, int usual) {
+    return p->boxTune ? p->boxTune - 1 : usual;
+}
+bool umbrellaUp(const Game *g) {
+    return (g->p.skies & (OWNS_UMBRELLA | SHUT_UMBRELLA)) == OWNS_UMBRELLA && weatherAt(&g->p).rain > .12f;
+}
+
+static bool sees(const Save *p, const Weather *w, int sky) {
+    switch (sky) {
+    case SKY_SHOWER:
+        return w->rain > .5f;
+    case SKY_BOW:
+        return w->bow > .4f;
+    case SKY_FOG:
+        return w->fog > .5f;
+    case SKY_BLOW:
+        return p->area == FIELD && w->wind > .7f && w->rain < .1f && !w->snow;
+    case SKY_VILLAGE_SNOW:
+        return p->area == FIELD && w->snow > .4f;
+    case SKY_PASS_SNOW:
+        return p->area == SPINE && w->snow > .4f;
+    }
+    return false;
+}
+static void bookIt(Game *g, int sky) {
+    Save *p = &g->p;
+    if (p->skies & 1u << sky || (g->notice && p->skies & MET_IZZY))
+        return;
+    static const char *const said[SKIES] = {"Rain!", "A rainbow!", "Far-off thunder! It's miles away", "Fog! The birds won't see you coming", "Hold on to your hat!", "It's SNOWING in the village!", "Snow on the White Spine!"};
+    p->skies |= 1u << sky;
+    if (!(p->skies & MET_IZZY)) // She'll be very pleased when she hears
+        return;
+    g->save = 1;
+    if (!g->sound)
+        g->sound = CHIME;
+    char line[100];
+    snprintf(line, sizeof line, "%s   /   %d of 7", said[sky], skiesSeen(p));
+    note(g, line);
+}
+void skyTick(Game *g) {
+    Save *p = &g->p;
+    Skies *s = &g->skies;
+    s->hop -= s->hop > 0;
+    s->shake = fmaxf(0, s->shake - .003f);
+    if (g->page != PLAY)
+        return;
+    if (g->tick % 120 == 0) { // Long enough to have been listening
+        int tune = listenTo(g).theme;
+        if (!tuneHeard(p, tune)) {
+            int before = tunesHeard(p);
+            p->heardTunes[tune / 32] |= 1u << tune % 32;
+            if (setShown(p, LOST_BELLS) || p->arms & SAW_CELLAR)
+                g->save |= tunesHeard(p) / 10 > before / 10;
+        }
+    }
+    if (!outside(p->area) && !openAir(p->area))
+        return;
+    Weather w = weatherAt(p);
+    // One track in deep snow, two feet at a time. The pass always has some.
+    if ((w.lying > .4f || p->area == SPINE) && !p->riding && g->y <= 0 && g->moving) {
+        s->walked += fminf(dist(p->x - s->wasX, p->z - s->wasZ), .3f);
+        if (s->walked > .56f) {
+            float side = (s->turn ^= 1) ? .13f : -.13f;
+            s->step[s->steps % STEPS_KEPT].x = p->x + side * cosf(g->face);
+            s->step[s->steps % STEPS_KEPT].z = p->z - side * sinf(g->face);
+            s->step[s->steps % STEPS_KEPT].yaw = g->face;
+            s->step[s->steps % STEPS_KEPT].area = p->area;
+            s->steps++;
+            s->walked = 0;
+        }
+    }
+    s->wasX = p->x;
+    s->wasZ = p->z;
+    bool rumble = w.rumble > .5f && g->tick % 660 == 0;
+    if (rumble && !g->sound) {
+        g->sound = FAR_THUNDER;
+        s->shake = 1;
+    }
+    if (p->area == MARCH && w.fog > .4f && g->tick % 1140 == 0 && !g->sound)
+        g->sound = FOG_HORN;
+    if (g->fight.conflict)
+        return;
+    if (g->tick % 30 == 0)
+        for (int k = 0; k < SKIES; k++)
+            if (k == SKY_RUMBLE ? s->shake > .05f : sees(p, &w, k))
+                bookIt(g, k);
+}
+bool snowmanBlocks(const Save *p, int area, float x, float z, float r) {
+    return area == FIELD && snowRolled(p) && dist(x - sites[SNOW_HEAP].x, z - sites[SNOW_HEAP].z) < r + .4f && dist(p->x - sites[SNOW_HEAP].x, p->z - sites[SNOW_HEAP].z) > .8f;
+}

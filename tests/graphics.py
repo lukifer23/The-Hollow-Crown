@@ -1421,7 +1421,8 @@ assert pixels_in(road["stillWet"],(50,60,265,275),wet)>5000
 assert pixels_in(road["birdOnTop"],(50,60,265,275),lambda r,g,b:b>r+20 and r<60 and b<110)>500
 assert pixels_in(road["wayHome"],(200,60,265,275),gold)>200
 assert pixels_in(road["owlLens"],(260,130,380,300),lambda r,g,b:r>235 and g>225 and b<190)>700
-assert pixels_in(road["mothLens"],(240,190,410,330),lambda r,g,b:r>235 and g>205 and b>130)>1700
+# It rains in the wood at this hour, so the wings are a shade under what they are in the dry
+assert pixels_in(road["mothLens"],(240,190,410,330),lambda r,g,b:r>215 and g>190 and b>120)>1700
 assert pixels_in(road["birdLens"],(260,100,370,350),lambda r,g,b:r>200 and 110<g<170 and 90<b<150)>300
 assert pixels_in(road["otterLens"],(180,120,440,360),lambda r,g,b:55<r<135 and 30<g<90 and b<75)>4500
 assert pixels_in(road["fishLens"],(200,180,440,360),lambda r,g,b:r>150 and g>170 and b>180)>700
@@ -1870,7 +1871,7 @@ least(wild,"sealWave",(40,180,640,300),lambda r,g,b:r>205 and g>185 and b>160,90
 least(wild,"warmBrick",(260,320,400,440),lambda r,g,b:r>230 and 175<g<215 and b<120,2600) # Whoever's first gets the warm bit
 least(wild,"foxPounce",(220,130,420,310),lambda r,g,b:r<45 and g<45 and b<60,900) # Two black socks, and no head
 least(wild,"buttonFound",(50,120,480,300),lambda r,g,b:70<r<140 and 35<g<75 and b<60,5000)
-least(wild,"lastPiglet",(340,170,560,320),lambda r,g,b:r<70 and g<45 and b<55 and r>=b,8000)
+least(wild,"lastPiglet",(340,170,560,320),lambda r,g,b:r<70 and g<45 and b<55 and r>=b-8,8000) # Brown, even under a cloud. The ground is far bluer
 least(wild,"sweptStep",(320,150,460,420),lambda r,g,b:min(r,g,b)>105 and max(r,g,b)-min(r,g,b)<45,3500)
 least(wild,"overTheTop",(90,110,600,440),lambda r,g,b:g>r+15 and g>b+30 and g>70,3500)
 def drawn(image): # Ink on the paper in the frames

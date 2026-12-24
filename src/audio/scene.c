@@ -4,6 +4,10 @@ static float nearSound(const Save *p, float x, float z, float radius) {
     float t = clamp(1 - dist(p->x - x, p->z - z) / radius, 0, 1);
     return t * t * (3 - 2 * t);
 }
+// One valley, four tunes by daylight. The village has the one that you know best.
+static int valleyTune(const Save *p, const Weather *w) {
+    return w->lying > .3f ? M_SNOWDAY : p->z < SOUTH_EDGE ? M_SALT : dist(p->x, p->z) > 92 ? M_WILD : M_FIELDS;
+}
 Soundscape listenTo(const Game *g) {
     const Save *p = &g->p;
     int a = p->area;
@@ -30,7 +34,7 @@ Soundscape listenTo(const Game *g) {
         SkyPoint garden = perches[PEAR_WATCH].sky;
         s.birds = nearSound(p, garden.x, garden.z, 28);
     } else if (outside(a)) {
-        s.theme = night ? M_NIGHT : a == BELLWATER ? M_FALLS : a == WINDMERE ? M_ORCHARD : M_FIELDS;
+        s.theme = night ? M_NIGHT : weather.rain > .35f && a != SPINE ? M_RAIN : a == BELLWATER ? M_FALLS : a == WINDMERE ? M_ORCHARD : a == SPINE ? M_PASS : valleyTune(p, &weather);
         s.wind = a == WINDMERE ? .8f : .53f;
         s.birds = night ? 0 : g->fight.conflict ? .13f : .7f;
         s.owls = night ? .75f : 0;
@@ -160,7 +164,7 @@ Soundscape listenTo(const Game *g) {
         s.wind = .67f;
         s.birds = .44f;
     } else if (a == SCHOOLROOM) {
-        s.theme = p->lark & EIGHTH_LIGHT ? M_HEARTH : M_ORCHARD;
+        s.theme = p->lark & EIGHTH_LIGHT ? M_HEARTH : M_SCHOOL;
         s.birds = .19f * nearSound(p, 0, 6, 11);
         s.room = .28f;
         if (g->page == ROSE_WINDOW) s.music *= .36f;
@@ -197,7 +201,7 @@ Soundscape listenTo(const Game *g) {
         s.water = .14f * nearSound(p, 11.6f, -18, 9);
     } else if (a == GULLY) {
         // A tune for tiptoeing to. Once everybody's friends it's only a tune.
-        s.theme = gullySettled(p) ? M_INN : M_BRIAR;
+        s.theme = gullySettled(p) ? M_GULLY : M_TIPTOE;
         s.wind = .3f + .12f * clamp((p->z + 12) / 24, 0, 1);
         s.fire = .5f * nearSound(p, -12.4f, 18.4f, 9);
     } else if (a == THORNWILD) {
@@ -240,7 +244,7 @@ Soundscape listenTo(const Game *g) {
     } else if (a == PILLOW) {
         // Somebody very big, breathing. The song page keeps the same time.
         float out = g->page == LOW_SONG ? g->song.out : .5f - .5f * sinf(g->poseTime * DT * .8f);
-        s.theme = M_DEEP;
+        s.theme = M_PILLOW;
         s.room = .64f;
         s.wind = .05f + .3f * out * nearSound(p, 0, 14, 30);
         if (g->page == LOW_SONG)
@@ -259,13 +263,13 @@ Soundscape listenTo(const Game *g) {
         s.birds = .4f;
         s.fire = .4f * nearSound(p, -4.6f, -11.4f, 6);
     } else if (a == TIDE_CAVES) {
-        s.theme = M_HUSH;
+        s.theme = M_CAVES;
         s.room = .66f;
         s.drips = .5f;
         s.water = .2f;
         s.wind = .1f;
     } else if (a == OBSERVATORY) {
-        s.theme = M_COAST;
+        s.theme = M_STARS;
         s.room = .5f;
         s.water = .12f;
         s.wind = .12f;
@@ -291,17 +295,17 @@ Soundscape listenTo(const Game *g) {
         s.room = .6f;
         s.fire = .3f;
     } else if (a == TREASURE_HALL) {
-        s.theme = M_INN;
+        s.theme = homeTune(p, M_TREASURE);
         s.room = .55f;
         s.water = setShown(p, PAINTED_STONES) ? .5f * nearSound(p, 0, 0, 11) : 0;
         s.drips = setShown(p, PAINTED_STONES) ? 0 : .16f;
         s.wind = .02f;
     } else if (ownRoom(a)) {
-        s.theme = M_INN;
+        s.theme = homeTune(p, M_COTTAGE);
         s.room = a == SUNROOM ? .1f : .18f;
         s.wind = a == SUNROOM ? .05f : .03f;
     } else if (houseOf(a) >= 0 || callOf(a) >= 0) {
-        s.theme = M_INN;
+        s.theme = houseOf(a) >= 0 ? M_NEIGHBOR : M_VISITS;
         s.room = .16f;
         s.fire = a == TALLA_KITCHEN ? .4f * nearSound(p, -5, 3.9f, 7) : 0;
     } else if (a == BAD_WINTER) {
@@ -402,9 +406,14 @@ Soundscape listenTo(const Game *g) {
         if (g->page == FERRY)
             s.crossing = 1;
     } else {
-        s.theme = M_HEARTH;
+        s.theme = a == HOME ? homeTune(p, M_HEARTH) : M_HEARTH;
         s.fire = .34f + .66f * nearSound(p, sites[HEARTH].x, sites[HEARTH].z, 6);
         s.room = .19f;
+    }
+    if (openAir(a) && a != TRAINING) {
+        s.rain = weather.rain;
+        s.wind += weather.wind * .4f;
+        s.birds *= 1 - .84f * weather.rain;
     }
     if (p->keeper & SOUND_HORN) {
         if (a == FIELD)

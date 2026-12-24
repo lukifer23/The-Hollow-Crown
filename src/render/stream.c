@@ -182,6 +182,7 @@ static bool populateRow(Row *r, int slot) {
         GenBuffers(1, &r->buffer);
         ++stats.cachedRows;
     }
+    snowCaps(0);
     owners[slot] = r;
     r->bytes = nv * sizeof(Vertex);
     stats.rowCpuMs += elapsedMs(begin);
@@ -317,6 +318,7 @@ static bool buildPatch(Patch *p, int i, int j) {
     Uint64 begin = SDL_GetPerformanceCounter();
     if (!fieldMesh(&p->mesh, i, j))
         return false;
+    snowCaps(0);
     stats.cellCpuMs += elapsedMs(begin);
     begin = SDL_GetPerformanceCounter();
     if (!p->buffer) {

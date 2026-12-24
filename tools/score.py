@@ -153,6 +153,60 @@ phrases = {
     "strawhat": ("G Em C D", "b - D b g - / e - g b - . / c - b a g - / a - f# d - ."),
     # The order from the Watch, still going round. Nobody ever answered it here.
     "lastorder": ("Dm Gm Bb Am", "D - a - e - / d - - . . . / . . f - e - / e - - - . ."),
+    # Boots in deep snow, and a bell a long way down the mountain.
+    "crunch": ("Em C G D", "e - g b - . / c - e g - . / b - a g - d / f# - - - . ."),
+    "farbell": ("G D Am Em", "D - - b - - / a - - f# - - / c - E - D - / b - - - . ."),
+    "breathcloud": ("C G Am D", ". e g E - - / . d g b - - / . c e a - g / f# - - d - ."),
+    # Salt on the wind. Every line goes out, waits, and comes in again.
+    "saltwind": ("Dm C Bb F", "d - a - g f / e - g - . . / f - bb - a g / a - - f - ."),
+    "gullstep": ("F C Gm Dm", "c f a c f a / g - e c - . / bb a g d g bb / a - - - . ."),
+    # Somewhere past the last fence, with nobody to tell you to come back.
+    "lastfence": ("G Em C D", "d g b - a g / e g b - - . / c e g E D c / a - - f# - ."),
+    "openmap": ("D A G D", "f# - a D - - / E - C# a - - / b - D g - b / a - f# d - ."),
+    "whistlinghill": ("Bm G D A", "b . D b f# . / g . b g d . / f# - a D - f# / e - - - . ."),
+    # Rain on a tin roof. The gaps are where you listen for it.
+    "tinroof": ("Am F C G", "a . a . E . / a . f . c . / g . g . e . / d - - b . ."),
+    "puddle": ("C G F G", "e g . e g . / d g . b - . / a . f a . c / b - g d - ."),
+    "drainpipe": ("F C Dm G", "f - a c - . / g - e c - . / d f a D a f / g - - - . ."),
+    # The first morning, before anybody's trodden on it.
+    "nobodyup": ("D G Bm A", "f# . . a . . / g . . D . . / f# . . b . . / a - - C# - -"),
+    "snowball": ("G D C D", "g b D b g b / a f# d f# a . / c e g c - e / f# a D - . ."),
+    "mittens": ("D Bm Em A", "a - a f# - d / b - b f# - . / g - b E - b / C# - a e - ."),
+    # On the toes. Stop. Did anybody hear that?
+    "shush": ("Em Em Am Bm", "e . f# g . . / . . e . . . / a . b c . . / . . f# . . ."),
+    "bigfeet": ("Em G Am Bm", "e - . . b . / g - . . d . / a - . c . e / f# . f# . . ."),
+    # Eight cousins, five instruments, and one of those is a bucket.
+    "bucketband": ("G C D G", "g . d g . b / c . g E . c / a f# d a f# D / b . g d . ."),
+    "washingline": ("C G D Em", "E D c g - c / b - d g b - / a . f# D . a / g - e b - ."),
+    "maslaugh": ("G G C D", "D . D b g . / D . D b g . / E D c b a g / f# - a d - ."),
+    # Very old gold, and somebody very small keeping it clean.
+    "goldlamp": ("D A Bm F#m", "D - f# a - f# / C# - e a - - / b - D f# - b / a - - C# - -"),
+    "ninestands": ("G A D Bm", "b - - D - b / C# - - E - a / F# - D a - f# / b - - - . ."),
+    "featherduster": ("Em A D G", "g . b g . e / a . C# a . e / f# a D f# a D / b - g - . ."),
+    # A room that you chose the curtains for.
+    "curtains": ("G Em Am D", "b - g d - g / b - e g - . / c - a e - a / f# - - a - ."),
+    "secondcup": ("C G Am G", "e - g c - . / d - g b - . / c - b a - e / g - - - . ."),
+    "loftwindow": ("D G A D", ". . a D - a / . . b D - b / . . C# E - C# / D - - - . ."),
+    # Knock, knock. Come in, mind the cat, sit down, have one of these.
+    "knockknock": ("D G D A", "d . d a - . / g . g b - . / f# a D a f# a / e - - C# - ."),
+    "havebiscuit": ("G D Em A", "b a g b a g / a - f# d - . / e g b e g b / C# - a - . ."),
+    "mindthecat": ("Bm Em A D", "f# . b f# . b / g - e b - . / a . e C# . a / D - f# - . ."),
+    # Three towns up a tree, under a hill and beside a very long street.
+    "upthestairs": ("F Bb C F", "c f a c f a / d f bb D - . / c e g E - g / f - a - . ."),
+    "steamykettle": ("Bb F Gm C", "D - bb f - . / c - a f - . / bb - g d - g / e - g c - ."),
+    "lostslipper": ("Dm Gm C F", "a . f d - . / bb . g d - . / g . e c - e / f - - - . ."),
+    # Chalk, ink, and the last ten minutes before home.
+    "chalkdust": ("C F G C", "c d e g - e / f g a c - a / b a g d - g / e - c - . ."),
+    "hometime": ("G C D G", "b b . D - b / c c . E - c / a a . D - F# / G - - - . ."),
+    # Something enormous, asleep, and you're sitting on it.
+    "bigsleep": ("D D G D", "d - - - - - / a - - f# - - / g - - b - - / a - - - . ."),
+    "turnover": ("Bm G Em A", "b - - f# - - / d - - g - - / e - - b - - / a - - - . ."),
+    # One lens, and a very great deal of sky.
+    "longglass": ("Em D C Bm", "b - E - - g / a - F# - - d / g - E - - c / f# - D - - ."),
+    "countingstars": ("C D Em G", "g c E g c E / a d F# - - . / b e G - - . / D - b - . ."),
+    # Water in the dark, going plink. It thinks that it's a piano.
+    "plink": ("Am Em F C", "E . . a . . / b . . g . . / c . . a . . / g . . e - -"),
+    "greenlight": ("F Am Dm G", "a - c - f - / e - a - - . / d - f - a - / g - - b - ."),
     "homefire": ("G D Em Bm", "b a g d . g / a f# d D - a / g e g b g e / b - f# b - ."),
     "run": ("C G D G", "c e g E D c / g b d g - b / D f# a D - E / g - b g - -"),
 }
@@ -200,6 +254,21 @@ pieces = [
     ("FAIR", 161, "lute", "reed", "hawker towboat _hawker twolights penny _towboat twolights penny"),
     ("ECLIPSE", 224, "dulcimer", "viol", "claws eclipse claws counter _eclipse decree counter answering"),
     ("POST", 237, "lute", "reed", "antlers run _sails corn pace _run antlers corn"),
+    ("PASS", 122, "harp", "reed", "crunch _breathcloud farbell crunch _farbell breathcloud _crunch farbell"),
+    ("SALT", 134, "lute", "reed", "saltwind _gullstep saltwind mooring gullstep _saltwind _mooring gullstep"),
+    ("WILD", 158, "lute", "reed", "lastfence openmap _whistlinghill lastfence bell _openmap whistlinghill openmap"),
+    ("RAIN", 128, "dulcimer", "mallet", "tinroof puddle _tinroof drainpipe puddle _drainpipe tinroof drainpipe"),
+    ("SNOWDAY", 164, "mallet", "dulcimer", "nobodyup snowball mittens _nobodyup snowball mittens _snowball nobodyup"),
+    ("TIPTOE", 116, "lute", "mallet", "shush _bigfeet shush bigfeet _shush _bigfeet shush bigfeet"),
+    ("GULLY", 192, "lute", "reed", "bucketband washingline maslaugh _bucketband washingline maslaugh _washingline bucketband"),
+    ("TREASURE", 126, "harp", "dulcimer", "goldlamp ninestands _featherduster featherduster goldlamp _ninestands ninestands goldlamp"),
+    ("COTTAGE", 140, "lute", "dulcimer", "curtains secondcup _curtains loftwindow home _secondcup curtains loftwindow"),
+    ("NEIGHBOR", 172, "lute", "reed", "knockknock havebiscuit mindthecat _knockknock havebiscuit _mindthecat mindthecat knockknock"),
+    ("VISITS", 156, "dulcimer", "reed", "upthestairs steamykettle _lostslipper upthestairs lostslipper _steamykettle steamykettle upthestairs"),
+    ("SCHOOL", 176, "lute", "mallet", "chalkdust hometime _chalkdust child hometime _hometime chalkdust hometime"),
+    ("PILLOW", 66, "harp", "reed", "bigsleep _turnover lullow bigsleep turnover _lullow _bigsleep turnover"),
+    ("STARS", 104, "harp", "mallet", "longglass countingstars _longglass star countingstars _countingstars longglass countingstars"),
+    ("CAVES", 98, "harp", "mallet", "plink _greenlight plink pebbles greenlight _plink _greenlight plink"),
 ]
 
 def pitch(token):
@@ -216,8 +285,8 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN")
-    dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN","PASS","SALT","TIPTOE","TREASURE","PILLOW","STARS","CAVES")
+    dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR","SNOWDAY","GULLY","COTTAGE","NEIGHBOR","VISITS","SCHOOL")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
         chords_in_line, melody = phrases[code.strip("_")]
@@ -325,6 +394,28 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+3, "viol", third+12, 2.92, .104)
                 if line in (1, 6) and measure > 1:
                     emit(t+2.94, "harp", top+19, 2.7, .109)
+            if theme == "PASS" and measure in (0, 2):
+                emit(t+3.03, "bell", top+12, 4.6, .052)
+            if theme == "RAIN":
+                # Two drips from the gutter that never quite agree.
+                emit(t+1.5, "mallet", top+12, 1.1, .05)
+                emit(t+(4.34 if measure%2 else 3.8), "wood", 69, .5, .036)
+            if theme == "SNOWDAY" and measure in (1, 3):
+                emit(t+3.02, "bell", top+12, 3.2, .06)
+            if theme == "TIPTOE":
+                emit(t+.02, "wood", 52, .5, .06)
+                emit(t+(5.5 if measure==3 else 3.02), "wood", 57, .5, .042)
+            if theme == "GULLY":
+                emit(t+1.03, "wood", 64, .5, .075)
+                emit(t+4.03, "wood", 64, .5, .066)
+            if theme == "TREASURE" and measure in (0, 3):
+                for j in range(3):
+                    emit(t+3+j*.5, "bell", top+(12, 15, 19)[j], 2.2, .05-.008*j)
+            if theme == "NEIGHBOR" and measure == 0 and line in (0, 4, 7):
+                emit(t+.02, "wood", 55, .5, .1)
+                emit(t+2.02, "wood", 55, .5, .085)
+            if theme == "STARS" and measure%2 == 0:
+                emit(t+4.51, "harp", top+19, 3, .062)
             if ticking:
                 emit(t,"wood",56,1,.067)
                 emit(t+3,"wood",62,1,.053)

@@ -241,7 +241,7 @@ static void mindBoots(Game *g, Cmd c) {
         if (h->area != p->area)
             continue;
         float d = dist(h->at.x - p->x, h->at.z - p->z), *shy = g->neighbors.shy + k;
-        bool scared = (loud && d < manners[h->kind].shyness) || d < (h->kind == SAND_SEAL ? 1.6f : 2);
+        bool scared = (loud && d < manners[h->kind].shyness * (1 - .4f * weatherAt(p).fog)) || d < (h->kind == SAND_SEAL ? 1.6f : 2);
         *shy = clamp(*shy + (scared ? .045f : -.009f), 0, 1);
     }
 }

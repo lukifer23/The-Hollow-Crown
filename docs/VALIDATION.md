@@ -3030,6 +3030,51 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.996 · Whatever the Weather
+
+The owner asked for more music, and weather that changes how a place looks and sounds. A later request added a bell sound for the waybells. Nothing was removed.
+
+![A week of weather](shots/weather/week.jpg)
+![The musical box](shots/weather/box.jpg)
+
+* **Snow, fog, wind and far-off thunder,** on a calendar of fifteen days, with their own versions by the sea, in the woods, in the gully and in King's Rest.
+* **Izzy Barr's weather station:** a book of seven skies, a hen with a true forecast, a bench for waiting on, a snowman and an umbrella.
+* **Fifteen new tunes,** 56 in all and a little over 85 minutes, and a musical box that plays the ones you've heard.
+* **Snow lies on the ground, the roofs and the trees,** and you leave footprints in it.
+* **Every waybell rings,** three times, and no two neighboring stops share a note. The one where you arrive answers.
+* **Two more notices** on the board and the Side page.
+
+There are four new records. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* Izzy's first words were too long for the speech box.
+* The snow tune began before there was any snow lying.
+* A page for thunder could be filled before the thunder was heard.
+* **Walking about with no idea that Izzy existed gave you experience for the weather.** That changed the totals in 18 older tests, and they were right. Skies seen early are still kept for the book, and the reward comes with the umbrella.
+* The heap of snow is only there in snow, so the check that every place can be reached has to look on a snowy day.
+* The waybells borrowed one low note from the village bell, and it was easy to miss.
+* Snow lay on the ground and not on anything else.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+- 188 routes and checks pass three times over: natively, with the address and undefined-behavior sanitizers, and as an ARM program. `check84` failed the first native and sanitizer runs, and both pass since the fix.
+- All 100 packaged replays pass in the packaged version.
+- 96 of 98 earlier routes play out exactly as they did in 0.995. `odyssey` and `sail` differ, because Saltwake has its own weather now, and both still finish. `weatherbook` is new.
+- The flashing detector is clean in 136 places. All 56 tunes, about 85 minutes of them, pass the sound check, natively and on ARM.
+- Every picture check passes. They found a real fault first: umbrellas stayed up in close conversations and covered faces. They come down for a chat now.
+- Two color tests moved a little, because it rains and clouds over in the wood now. A moth's wings and a pig's back are each a shade grayer than in the dry. Both still have to cover the same area as before.
+- `tests/shard.py` is new. It runs the picture checks in parts, side by side, with nothing left out.
+- Nine ARM checks aborted the first time because the computer's temporary disk was full. All nine passed when run again.
+
+No child has tried this release yet.
+
+`First-Light.tar.gz` is 30,227,184 bytes, SHA-256 `e7e0105cc4c5b7beda8ba6e50e081b76bce176380be5aef43b0407f1d9cbbdb1`. The ARM program inside is `46a10fe8dc008a1aa776aadac3f6e13cdf1c71d27eae20b7ddd243326534afce`.
+
+**No physical test.** The handhelds are still unplugged, at the owner's request. Nothing here has been measured on a Tekko, and there are no frame rates to report. Snowy days use three extra shader programs, which is the first thing to measure when one comes back.
+
 ## 0.995 · Finders Keepers
 
 The owner asked for weapons, unique items and collections worth hunting for, and then for the room that shows them to live up to its name. Nothing was removed.
