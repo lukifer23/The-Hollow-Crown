@@ -1,9 +1,12 @@
 #include "game.h"
+#include <stdlib.h>
 #include "folio.inc"
 
 const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country",
                                           "Patrol",      "Clockwork",      "Water",
-                                          "Small wings", "Legends",      "The night road",  "Neighbors"};
+                                          "Small wings", "Legends",      "The night road",  "Neighbors",
+                                          "Brindlewick",  "The shops", "The valley", "The deep woods",
+                                          "Under the hill", "The far shore"};
 _Static_assert((int)KINDS == (int)FIELD_PAGES && (int)LEAF_REED == (int)KINDS,
                "Preserve old sketch and lamp records");
 _Static_assert(PLATE_COUNT <= UINT16_MAX, "Reserve new bookmark space");
@@ -67,6 +70,8 @@ static int known(bool met, bool studied) {
     return studied ? FIELD_NOTE : met ? PICTURE : NO_SIGN;
 }
 int research(const Save *p, int i) {
+    if (i >= LEAF_FOLK)
+        return i >= PLATE_COUNT ? NO_SIGN : folkKnown(p, i - LEAF_FOLK) ? FIELD_NOTE : folkMet(p, i - LEAF_FOLK) ? PICTURE : NO_SIGN;
     if ((unsigned)i < KINDS) {
         if (!sketched(p, i))
             return p->observations[i] ? GLIMPSE : NO_SIGN;
@@ -193,7 +198,7 @@ int research(const Save *p, int i) {
     }
 }
 bool bookHas(const Save *p, int i) {
-    return (unsigned)i < KINDS || research(p, i) != NO_SIGN;
+    return (unsigned)i < KINDS || (i >= LEAF_FOLK && i < PLATE_COUNT && folkNear(p, i - LEAF_FOLK)) || research(p, i) != NO_SIGN;
 }
 
 #define AT(place) (1u << (place))
@@ -239,8 +244,9 @@ bool validNotes(const Save *p) {
 // ownership depends on it. Compare at a checkpoint or opening the book,
 // never scan the catalogue in the simulation loop. Old profiles don't
 // suddenly learn a room full of "new" subjects.
+// People don't take the bookmark. You know who you've just been talking to.
 void indexBook(Game *g, bool opening) {
-    for (int i = 0; i < PLATE_COUNT; i++) {
+    for (int i = 0; i < LEAF_FOLK; i++) {
         int stage = research(&g->p, i);
         if (!opening && stage > g->leafStage[i])
             g->p.latestNote = (uint16_t)(i + 1);
@@ -251,6 +257,8 @@ void indexBook(Game *g, bool opening) {
 // A glimpse rides with the next normal checkpoint. Several birds in the
 // same flock, or a glimpse followed by a sketch, need only one card write.
 void bookmark(Game *g, int i) {
+    if ((unsigned)i >= LEAF_FOLK)
+        return;
     g->p.latestNote = (uint16_t)(i + 1);
     g->leafStage[i] = research(&g->p, i);
 }
@@ -327,6 +335,8 @@ void observePatrol(Game *g) {
 const char *plateName(const Save *p, int i, char *buffer) {
     if ((unsigned)i < KINDS)
         return kinds[i].name;
+    if (i >= LEAF_FOLK && !folkMet(p, i - LEAF_FOLK))
+        return "Somebody new";
     if (i == LEAF_REED || i == LEAF_CINDER) {
         int name = petName(p, i == LEAF_REED ? HARE : BELLWING);
         if (name) {
@@ -347,6 +357,14 @@ int leafNumbers(const Save *p, int group, int *list) {
     return n;
 }
 
+void openEverybody(Game *g) {
+    g->wild.binding = false;
+    g->page = FIELD_GUIDE;
+    indexBook(g, false);
+    g->folioView = LEAF_SECTIONS;
+    g->row = LEAF_FOLK;
+    g->sound = RUSTLE;
+}
 bool turnLeaf(Game *g, unsigned hit) {
     int k = g->row, mode = g->folioView;
     if (!hit)
@@ -355,6 +373,25 @@ bool turnLeaf(Game *g, unsigned hit) {
         if (mode == LEAF_PAGE)
             return false;
         g->folioView = LEAF_PAGE;
+    } else if (mode == LEAF_SECTIONS) {
+        // Creatures on the left, people on the right. See allSections
+        int from = folio[k].group, at = from, list[PLATE_COUNT];
+        if (hit & A)
+            g->folioView = LEAF_INDEX;
+        else if (hit & (LEFT | RIGHT)) {
+            int near = DIVISIONS, line = from % BELL_FOLK;
+            for (int s = from < BELL_FOLK ? BELL_FOLK : 0; s < (from < BELL_FOLK ? DIVISIONS : BELL_FOLK); s++)
+                if (abs(s % BELL_FOLK - line) < near && leafNumbers(&g->p, s, list))
+                    near = abs(s % BELL_FOLK - line), at = s;
+            leafNumbers(&g->p, at, list);
+        } else if (hit & (UP | DOWN | L | R))
+            do
+                at = (at + (hit & (UP | L) ? DIVISIONS - 1 : 1)) % DIVISIONS;
+            while (!leafNumbers(&g->p, at, list)); // The first eight animals are always there
+        if (at != folio[k].group)
+            g->row = list[0];
+    } else if ((hit & Y) && !(mode == LEAF_PAGE && k >= IVI_PAGES && k < KINDS && sketched(&g->p, k))) {
+        g->folioView = LEAF_SECTIONS;
     } else if (hit & (R | L)) {
         int group = folio[k].group, list[PLATE_COUNT];
         do {
@@ -388,7 +425,7 @@ bool turnLeaf(Game *g, unsigned hit) {
         g->folioView = (mode == LEAF_DETAIL) ? LEAF_PAGE : LEAF_DETAIL;
     } else if ((hit & SPRINT) && k < KINDS && sketched(&g->p, k)) {
         g->folioView = (mode == LEAF_MODEL) ? LEAF_PAGE : LEAF_MODEL;
-    } else if (k >= KINDS && (hit & A)) {
+    } else if (k >= KINDS && k < LEAF_FOLK && (hit & A)) {
         g->folioView = (mode == LEAF_DETAIL) ? LEAF_PAGE : LEAF_DETAIL;
     } else
         return mode == LEAF_INDEX;

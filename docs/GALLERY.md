@@ -6,6 +6,10 @@
 
 ![Glowing blue hoofprints: over the bridge into Brindlewick at dusk, along the road into Windmere, and up to a sunhart beside Ama](shots/story/glassTrail.jpg)
 
+![Eighteen portraits in ink and watercolor, each in a round window: Orrin, Una, Len, Ama, Velvet with a feather duster, Jory, Wick, Dot, Tansy, Brock, Pocket in a saucepan, Nought, Stellum, Claude, Sasha, Andarna, a hen called Barometer and a snowman](shots/everybody/faces.jpg)
+
+![Every section of the book, Dilly's page, a shadow with a clue, and Claude the cat in the index](shots/everybody/book.jpg)
+
 ![The same traveler in twelve different chairs, one in each town: at the green table, on an apple crate, a mill wheel, half a boat, a sledge, a tree stump, a soup barrel, a ferry seat with oars, a warm iron chair, a heap of cushions, driftwood with green glass and a small yellow chair](shots/news/chairs.jpg)
 
 ![Speech bubbles over the shepherd and the sage, Orrin's news, Tor with something to say, and a patchwork chair in the cottage](shots/news/news.jpg)

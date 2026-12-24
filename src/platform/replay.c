@@ -203,6 +203,8 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
         return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
                !s.supper && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "sayhello")) // One new friend, on a page of her own
+        return s.area == FIELD && !memcmp(s.folkMet, p->folkMet, sizeof s.folkMet) && folkCount(&s) && folkCount(&s) == folkCount(p) && valid(p);
     if (!strcmp(name, "whatsnext")) // Four friends with news, and somewhere to sit in every town
         return s.area == FIELD && newsHeard(&s) == 4 && chairsTried(&s) == CHAIRS && !memcmp(s.news, p->news, sizeof s.news) &&
                s.gold == p->gold && s.xp == p->xp && s.table == p->table && valid(p);

@@ -1,4 +1,5 @@
 #include "interface.h"
+#include <string.h>
 
 // The closed spine and page shadow lie outside the illustration. No alpha
 // cut-outs over the scene, even on an RGBA framebuffer read by the shell.
@@ -9,7 +10,7 @@
 #define RULE 0xbb874d
 enum { MIDDLE = 155, TITLE_X = 466, TEXT_X = 325, TEXT_WIDTH = 282 };
 
-static void openBook(void) {
+static void paperBook(void) {
     rect(0, 0, 640, 480, INK, 255);
     rect(5, 6, 630, 403, 0x623522, 255);
     rect(8, 9, 624, 396, 0xa77340, 255);
@@ -36,29 +37,44 @@ static void openBook(void) {
 }
 
 static const char *const stageText[] = {"Unseen", "First sighting", "Illustrated", "Field note"};
+static const char *const folkText[] = {"Not met yet", "Met", "Met", "Known well"};
+enum { INDEX_ROWS = 8 };
 static void plateSide(const Save *p, int k, int stage) {
     char buf[8];
     label(-MIDDLE, 23, 1, INK, "%s", plateName(p, k, buf));
-    label(-MIDDLE, 67, 0, SEA, "%s", folio[k].type);
+    bool folk = k >= LEAF_FOLK;
+    const char *so = folk ? folkText[stage] : stageText[stage];
+    label(-MIDDLE, 67, 0, SEA, "%s", folk && !stage ? "Who could it be?" : folio[k].type);
     fieldPlate(k, MIDDLE - LEAF_WIDTH / 2, 91, stage);
     label(-MIDDLE, 310, 0, PRESS, "%s", folio[k].home);
     rect(35, 340, 241, 1, RULE, 255);
-    int x = MIDDLE - 22 - textWidth(stageText[stage], 0) / 2;
-    icon(x, 351, 24, stage == FIELD_NOTE ? I_CHECK : stage == PICTURE ? I_BOOK : I_PAW, SEA);
-    label(x + 32, 351, 0, SEA, "%s", stageText[stage]);
+    int x = MIDDLE - 22 - textWidth(so, 0) / 2;
+    icon(x, 351, 24, stage == FIELD_NOTE ? I_CHECK : stage == PICTURE ? (folk ? I_PEOPLE : I_BOOK) : folk ? I_PEOPLE : I_PAW, SEA);
+    label(x + 32, 351, 0, SEA, "%s", so);
     for (int j = 0; j < 3; j++)
         rect(111 + j * 30, 380, 26, 3, j < stage ? SEA : 0xcca872, 255);
 }
 
 static void leafIndex(const Save *p, int k, const int *list, int n) {
     label(-TITLE_X, 72, 0, SEA, "Contents");
-    for (int j = 0; j < n; j++) {
-        int y = 104 + 34 * j, i = list[j], level = research(p, i);
+    int at = 0;
+    while (at < n - 1 && list[at] != k)
+        at++;
+    int top = clamp(at - INDEX_ROWS / 2, 0, n > INDEX_ROWS ? n - INDEX_ROWS : 0);
+    if (n > INDEX_ROWS) // Where you are in a long one
+        rect(613, 104 + 268 * top / n, 3, 268 * INDEX_ROWS / n, SEA, 255);
+    for (int j = 0; j < n - top && j < INDEX_ROWS; j++) {
+        int y = 104 + 34 * j, i = list[top + j], level = research(p, i);
         char buffer[8];
         bool active = i == k;
         if (active)
             rect(320, y - 3, 292, 31, SEA, 255);
-        label(329, y, 0, active ? CREAM : INK, "%s", plateName(p, i, buffer));
+        if (i >= LEAF_FOLK && !level) { // Whereabouts, until there's a name to go with it
+            char place[40];
+            snprintf(place, sizeof place, "%.*s", (int)strcspn(folio[i].home, ","), folio[i].home);
+            label(329, y, 0, active ? 0xb9d6c8 : 0x96704e, "%s", place);
+        } else
+            label(329, y, 0, active ? CREAM : INK, "%s", plateName(p, i, buffer));
         if (level == FIELD_NOTE)
             icon(579, y, 22, I_CHECK, active ? GOLD : SEA);
         for (int m = 0; m < 3; m++)
@@ -69,7 +85,48 @@ static void leafIndex(const Save *p, int k, const int *list, int n) {
                  255);
     }
     label(-320, 415, 0, TEAL, "Up / Down   Choose a page      L1 / R1   Section");
-    label(-320, 446, 0, CREAM, "A   Read       B   Back");
+    label(-320, 446, 0, CREAM, "A   Read       Y   All sections       B   Back");
+}
+bool folkFits(int k) {
+    const Plate *q = folio + k;
+    char place[40];
+    snprintf(place, sizeof place, "%.*s", (int)strcspn(q->home, ","), q->home);
+    if (textWidth(q->name, 1) <= 240 && textWidth(q->type, 0) <= 268 && textWidth(q->home, 0) <= 268 && textWidth(place, 0) <= 174 &&
+        paragraph(q->opening, TEXT_X, 123, TEXT_WIDTH, INK) <= 330 && paragraph(q->question, TEXT_X, 123, TEXT_WIDTH, INK) <= 380 && paragraph(q->answer, TEXT_X, 123, TEXT_WIDTH, INK) <= 380)
+        return true;
+    fprintf(stderr, "%s doesn't fit: type %d, home %d, place %d, words to %d\n", q->name, textWidth(q->type, 0), textWidth(q->home, 0), textWidth(place, 0), paragraph(q->opening, TEXT_X, 123, TEXT_WIDTH, INK));
+    return false;
+}
+// Every section, and how much of it you've got. Creatures on the left.
+static void allSections(const Save *p, int k) {
+    label(-MIDDLE, 25, 1, INK, "Creatures");
+    label(-TITLE_X, 25, 1, INK, "People");
+    for (int s = 0; s < DIVISIONS; s++) {
+        int list[PLATE_COUNT], n = leafNumbers(p, s, list), have = 0, all = 0;
+        for (int i = 0; i < PLATE_COUNT; i++)
+            all += folio[i].group == s;
+        for (int j = 0; j < n; j++)
+            have += research(p, list[j]) >= PICTURE;
+        int left = s < 10 ? 30 : 320, y = s < 10 ? 72 + 31 * s : 72 + 31 * (s - 10);
+        bool active = folio[k].group == s;
+        if (active)
+            rect(left, y - 3, s < 10 ? 250 : 292, 29, SEA, 255);
+        label(left + 8, y, 0, active ? CREAM : n ? INK : RULE, "%s", n ? divisions[s] : "?");
+        if (n && have == all)
+            icon(left + (s < 10 ? 222 : 264), y, 22, I_CHECK, active ? GOLD : SEA);
+        else if (n) {
+            char count[16];
+            snprintf(count, sizeof count, "%d of %d", have, all);
+            label(left + (s < 10 ? 244 : 286) - textWidth(count, 0), y, 0, active ? GOLD : SEA, "%s", count);
+        }
+    }
+    char line[60];
+    snprintf(line, sizeof line, "You've met %d of %d", folkCount(p), FOLK_PAGES);
+    label(-TITLE_X, 270, 1, RIBBON, "%s", line);
+    paragraph(folkCount(p) < FOLK_PAGES ? "Say hello to somebody, and they get a page of their own." : "Everybody's in it. Every single one. Una's had to buy more thread.",
+              TEXT_X, 312, TEXT_WIDTH, INK);
+    label(-320, 415, 0, TEAL, "D-pad   Choose a section");
+    label(-320, 446, 0, CREAM, "A   Open       B   Back");
 }
 
 void fieldBookPanel(const Game *g) {
@@ -79,19 +136,27 @@ void fieldBookPanel(const Game *g) {
     int list[PLATE_COUNT], pos = 0, n = leafNumbers(p, q->group, list);
     while (pos < n && list[pos] != k)
         ++pos;
-    openBook();
+    paperBook();
+    if (g->folioView == LEAF_SECTIONS) {
+        allSections(p, k);
+        return;
+    }
     plateSide(p, k, stage);
     label(-TITLE_X, 25, 0, PRESS, "L1   %s   %d / %d   R1", divisions[q->group], pos + 1, n);
     if (g->folioView == LEAF_INDEX) {
         leafIndex(p, k, list, n);
         return;
     }
-    bool wild = k < KINDS, illustrated = stage >= PICTURE, detail = g->folioView == LEAF_DETAIL;
-    const char *title = detail ? (stage == FIELD_NOTE ? "In the margin" : "What to watch for")
+    bool folk = k >= LEAF_FOLK, wild = k < KINDS, illustrated = stage >= PICTURE, detail = g->folioView == LEAF_DETAIL;
+    const char *title = folk ? (!stage ? "Where to look" : !detail ? "Hello!" : stage == FIELD_NOTE ? "Between friends" : "Get to know them")
+                        : detail ? (stage == FIELD_NOTE ? "In the margin" : "What to watch for")
                         : wild && !illustrated ? "Where to look"
                                                : "From the field";
     label(TEXT_X, 78, 1, detail ? SEA : RIBBON, "%s", title);
-    const char *copy = detail ? (stage == FIELD_NOTE ? q->answer : q->question)
+    const char *copy = folk ? (!stage ? q->question : !detail ? q->opening : stage == FIELD_NOTE ? q->answer
+                               : folkTalker(k - LEAF_FOLK) ? "Say hello, and then press R1. Ask them about something."
+                                                           : "Say hello to somebody else, and then come back. They like it when you come back.")
+                       : detail ? (stage == FIELD_NOTE ? q->answer : q->question)
                        : wild ? (illustrated ? kinds[k].notes : kinds[k].habitat)
                               : q->opening;
     paragraph(copy, TEXT_X, 123, TEXT_WIDTH, INK);
@@ -113,15 +178,19 @@ void fieldBookPanel(const Game *g) {
         label(-463, 335, 0, GOLD, "%s",
               p->area == FIELD ? "X   Call      Y   Find Ivi" : "X   Imitate the call");
     } else if (!detail && stage == FIELD_NOTE) {
-        label(TEXT_X, 343, 0, SEA, "R2   Read the field note");
+        label(TEXT_X, 343, 0, SEA, folk ? "R2   Something you know" : "R2   Read the field note");
     }
     label(-320, 415, 0, TEAL, "Left / Right   Page      %s      B   Back",
           p->latestNote ? "Down   Index      Up   Latest" : "Up / Down   Index");
+    if (folk) {
+        label(-320, 446, 0, CREAM, "A   Show me the way      %sY   All sections", !stage ? "" : detail ? "R2   Hello      " : "R2   Notes      ");
+        return;
+    }
     const char *action = !wild                           ? ""
                          : k < IVI_PAGES && !p->softStep ? "A   Track quest"
                          : fieldPin(g) == k              ? "A   End trail"
                          : outside(p->area)              ? "A   Find animal"
                                                          : "A   Return";
     label(-320, 446, 0, CREAM, "%s%s%s%s", action, wild ? "      R2   " : "A or R2   ",
-          detail ? "Field page" : "Notes", wild && illustrated ? "      L2   Live model" : "");
+          detail ? "Field page" : "Notes", wild && illustrated ? "      L2   Live model" : wild && detail ? "" : "      Y   All sections");
 }

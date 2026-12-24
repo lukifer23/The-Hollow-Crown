@@ -291,6 +291,12 @@ void boardChecks(void) {
             case SIDE_CHAIRS:
                 p.news[2] &= (1u << (NEWS_FOLK - 64)) - 1;
                 break;
+            case SIDE_BOOK: // Everybody they've met, and every way of telling
+                memset(p.folkMet, 0, sizeof p.folkMet);
+                memset(p.folkKnown, 0, sizeof p.folkKnown);
+                memset(p.conversations, 0, sizeof p.conversations);
+                p.news[0] = p.news[1] = 0;
+                break;
             case SIDE_FISH:
                 p.tackle = 0;
                 memset(p.shoal, 0, sizeof p.shoal);

@@ -506,7 +506,7 @@ void scene(Game *g) {
             continue;
         }
         if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING ||
-            g->page == ARRANGE || g->page == READING || i == LOOM || i == STORY_CHAIR ||
+            g->page == ARRANGE || g->page == READING || i == LOOM || i == STORY_CHAIR || i == BOOK_STAND_SITE ||
             i == CLOSET || (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
             continue;
         if (g->page == SKATING)

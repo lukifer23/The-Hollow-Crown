@@ -105,6 +105,8 @@ void goneFishingWalk(void);
 void showChecks(void);
 void newsChecks(void);
 void whatsNextWalk(void);
+void everybodyChecks(void);
+void sayHelloWalk(void);
 Save beenEverywhere(void); // Everything done, and everybody's news heard
 void leaveHouse(int house);
 void muddyShowWalk(void);

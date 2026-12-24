@@ -1,0 +1,115 @@
+#include "conversations.h"
+
+// Who's in the book, and how well you know them. Old travelers have met a lot
+// of people already, so anything that proves it counts as well as the bit.
+static bool bit(const uint32_t *words, int k) {
+    return words[k / 32] >> k % 32 & 1;
+}
+bool folkMet(const Save *p, int k) {
+    const FolkPage *f = everybody + k;
+    if (bit(p->folkMet, k))
+        return true;
+    switch (f->site) {
+    case SHOW_JUDGE:
+        return p->show >> (JUDGES_PLEASED + f->judge) & 1;
+    case STELLUM:
+        return p->pets & MET_PET << STELLUM_PET;
+    case CLAUDE:
+        return p->pets & MET_PET << CLAUDE_PET;
+    case SASHA:
+        return p->pets & MET_PET << SASHA_PET;
+    case ANDARNA:
+        return p->pets & MET_PET << ANDARNA_PET;
+    case IZZY_BARR:
+        return p->skies & MET_IZZY;
+    case SNOW_HEAP:
+        return snowmen(p);
+    case FATHOM:
+        return p->tackle & MET_FATHOM;
+    case TIBB:
+        return p->homes & MET_TIBB;
+    case VELVET_MOLE:
+        return p->arms & MET_VELVET;
+    case POCKET:
+        return p->gully & MET_POCKET;
+    case NOUGHT:
+        return p->isles & MET_NOUGHT;
+    default:
+        return metBefore(p, f->site) || (!f->pet && newsFrom(p, f->site));
+    }
+}
+bool folkKnown(const Save *p, int k) {
+    return bit(p->folkKnown, k) || (folkMet(p, k) && storiesAsked(p, everybody[k].site));
+}
+bool folkTalker(int k) {
+    return *speakerName(everybody[k].site) && !everybody[k].pet;
+}
+int folkCount(const Save *p) {
+    int n = 0;
+    for (int k = 0; k < FOLK_PAGES; k++)
+        n += folkMet(p, k);
+    return n;
+}
+// A page with nobody on it yet is only there once you've been to their town.
+bool folkNear(const Save *p, int k) {
+    return folkMet(p, k) || beenTo(p, farStopOf(sites[everybody[k].site].area));
+}
+// Somebody new, for the needle: here first, then the next door along.
+int nextFolk(const Save *p) {
+    int best = -1;
+    float nearest = 0;
+    for (int k = 0; k < FOLK_PAGES; k++) {
+        const Site *s = sites + everybody[k].site;
+        if (folkMet(p, k) || !folkNear(p, k) || !folkAbout(p, k))
+            continue;
+        float far = s->area == p->area ? dist(s->x - p->x, s->z - p->z) : farStopOf(s->area) == farStopOf(p->area) ? 3000 + k : 6000 + k;
+        if (best < 0 || far < nearest)
+            best = k, nearest = far;
+    }
+    return best;
+}
+// Can anybody say hello to them today?
+bool folkAbout(const Save *p, int k) {
+    int site = everybody[k].site;
+    switch (site) {
+    case SHOW_JUDGE:
+        return everybody[k].judge == judgeToday(p);
+    case SNOW_HEAP:
+        return weatherAt(p).lying > .5f;
+    case STELLUM:
+    case CLAUDE:
+    case SASHA:
+        return p->flags & DEED;
+    default:
+        return isAbout(p, site);
+    }
+}
+static void greet(Game *g, int k) {
+    Save *p = &g->p;
+    if (!folkMet(p, k) || !bit(p->folkMet, k))
+        p->folkMet[k / 32] |= 1u << k % 32;
+    else if (!folkKnown(p, k) && !folkTalker(k) && g->lastHello != k + 1) // They're pleased you came back
+        p->folkKnown[k / 32] |= 1u << k % 32;
+}
+// Everything you can say hello to comes through here first. It says nothing and
+// changes nothing else. The next save picks it up.
+void sayHello(Game *g, int site) {
+    int first = -1;
+    if ((site == GARDEN_MATE || site == INDOOR_MATE) && partnerOf(&g->p) >= 0)
+        site = JUNIPER + partnerOf(&g->p);
+    for (int k = 0; k < FOLK_PAGES; k++) {
+        const FolkPage *f = everybody + k;
+        if (f->site != site || (site == SHOW_JUDGE && f->judge != judgeToday(&g->p)) || (site == SNOW_HEAP && (g->p.skies >> SNOW_ROLLED & 3) != FULL_SNOWMAN))
+            continue;
+        greet(g, k);
+        first = first < 0 ? k : first;
+    }
+    if (first >= 0)
+        g->lastHello = first + 1;
+}
+bool validFolk(const Save *p) {
+    for (int i = 0; i < FOLK_WORDS; i++)
+        if (p->folkKnown[i] & ~p->folkMet[i])
+            return false;
+    return !(p->folkMet[FOLK_PAGES / 32] >> FOLK_PAGES % 32) && !p->folkMet[FOLK_WORDS - 1];
+}

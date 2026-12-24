@@ -463,6 +463,7 @@ const Site sites[SITES] = {
     [GAME_SPOT + 5] = {STARLESS, 8.9f, 18, 0xd8c8ff, "Look through the stone", ""},
     [ISLE_KETTLE] = {STARLESS, 4, -.6f, 0xff9a5c, "Have some floating tea", ""},
     [ISLE_EDGE] = {STARLESS, -4.4f, -.4f, 0x8fd8ff, "Look over the edge", ""},
+    [BOOK_STAND_SITE] = {HOME, -4.41f, -1.2075f, 0xffcb77, "The Book of Everybody", ""},
     [VISITOR_CHAIR] = {FIELD, -1.35f, 9.6f, 0xffd66e, "A spare chair", ""},
     [VISITOR_CHAIR + 1] = {WINDMERE, 7.3f, 15.5f, 0xffd66e, "A spare chair", ""},
     [VISITOR_CHAIR + 2] = {BELLWATER, 15.8f, 16.4f, 0xffd66e, "A spare chair", ""},
@@ -1116,6 +1117,15 @@ static Site siteNow(const Game *g, int id) {
     }
     if (g && id == STORY_CHAIR && g->p.area == HOME) {
         int spot = placedAt(&g->p, READING_CHAIR);
+        if (spot) {
+            Point pt = roomBay(spot);
+            s.x = copysignf(4.41f, pt.x);
+            s.z = pt.z;
+        } else
+            s.area = -1;
+    }
+    if (g && id == BOOK_STAND_SITE && g->p.area == HOME) {
+        int spot = placedAt(&g->p, BOOK_STAND);
         if (spot) {
             Point pt = roomBay(spot);
             s.x = copysignf(4.41f, pt.x);

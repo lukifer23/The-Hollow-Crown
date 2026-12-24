@@ -1802,7 +1802,7 @@ Both choices in the Branch House open a new journal page. Veil, the traveler bey
 
 ## Ivi's field guide
 
-Open the **Grand Bestiary** with **Select → Right → Right → X**. That’s the **Skills** page. On a keyboard, start with **Tab**.
+Open the **Grand Bestiary** with **Select → Right → Right → X**. The other half of it is [the Book of Everybody](#the-book-of-everybody). That’s the **Skills** page. On a keyboard, start with **Tab**.
 
 **Small wings.** Look for orange butterflies in the grass near the wagon. Face them on foot from a few steps away. Hold **L1** for a close look. Keep still for two seconds to earn Ivi’s note. Try the white reeds by Bellwater in daylight. After six in the evening a different visitor takes over. Look for it all day by the blue ferns in Blackroot. Watch how the light travels across the wings, or read the note with **R2**. These pages are separate from the four drawings for Tor.
 
@@ -2620,6 +2620,33 @@ The blue flowers, honey and trout come from the valley. The vegetables come from
 | Rainbow stew | Sunbean, giggling gourd, shy carrot | Everything above |
 
 </details>
+
+## The Book of Everybody
+
+Ivi's book had eighty creatures in it and not one person. Una noticed. She's sewn in some more pages.
+
+![Eighteen portraits in ink and watercolor, each in a round window: Orrin, Una, Len, Ama, Velvet with a feather duster, Jory, Wick, Dot, Tansy, Brock, Pocket in a saucepan, Nought, Stellum, Claude, Sasha, Andarna, a hen called Barometer and a snowman](shots/everybody/faces.jpg)
+
+**Say hello to somebody, and they get a page.** That's all there is to it. There are 87: everybody with a name, all six judges from the Muddy Show, your own animals, a shy crab, a newt the size of a sofa and a snowman.
+
+**Get to know them, and there's something in the margin.** If somebody has stories, press **R1** while you're talking and ask about one. If they don't, say hello to somebody else and then come back. They like it when you come back.
+
+| To do this | Press |
+|---|---|
+| Open the book | **Select → Right → Right → X** |
+| See every section, people on the right | **Y** |
+| Choose a section, then a page | the D-pad, then **A** |
+| Read what's in the margin | **R2** on their page |
+| Be shown the way to somebody | **A** on their page |
+
+![Every section, with creatures on the left and people on the right; Dilly's page; somebody new, who's only a shadow; and Claude the cat in the index](shots/everybody/book.jpg)
+
+* **A shadow is somebody you haven't met.** There's a clue, and where to look. They only appear once you've been to the part of the kingdom where they live, so the book never tells you about a place you haven't found.
+* **Judges take turns.** There's a different one every morning in the striped tent. The snowman needs snow, and somebody to build him.
+* **Already been playing?** Anybody you've talked to before is in it already.
+* **The Book of Everybody** on the notice board, or in **Side adventures**, takes you to one new person after another, nearest first. Sixty finishes it, and then there's a stand for the big book that goes in any nook in your cottage. Walk up to it and press **A**.
+
+![An open book on a wooden stand in the cottage, with somebody's portrait in it](shots/everybody/stand.jpg)
 
 ## Money
 

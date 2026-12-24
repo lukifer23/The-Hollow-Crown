@@ -168,6 +168,7 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    sayHello(g, i);
     const char *latest = tellNews(g, i);
     if (latest) {
         g->page = TALK;
@@ -222,7 +223,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
-                                               : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
+                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
             return;
     }

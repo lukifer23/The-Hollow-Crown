@@ -305,6 +305,38 @@ static void saddle(void) {
 }
 
 // One brass leg used to be a tooth. The sixth cushion is plain.
+// Una's stand: three turned feet, a sloping desk, and the big book lying open.
+// On the slope, x goes across, u goes up it, and h stands off it.
+static V onSlope(float x, float u, float h) {
+    return (V){x * -1.2f, 1 + u * .62f + h * 1.03f, u * 1.03f - h * .62f};
+}
+static void slab(float x0, float x1, float u0, float u1, float h0, float h1, Color top, Color side) {
+    quad(onSlope(x0, u0, h1), onSlope(x1, u0, h1), onSlope(x1, u1, h1), onSlope(x0, u1, h1), top);
+    for (int k = 0; k < 2; k++) {
+        float u = k ? u1 : u0, x = k ? x1 : x0;
+        quad(onSlope(x0, u, h0), onSlope(x1, u, h0), onSlope(x1, u, h1), onSlope(x0, u, h1), side);
+        quad(onSlope(x, u0, h0), onSlope(x, u1, h0), onSlope(x, u1, h1), onSlope(x, u0, h1), side);
+    }
+}
+static void bookStand(void) {
+    for (int k = 0; k < 3; k++) {
+        float a = k * PI * 2 / 3 + .5f;
+        limb((V){.05f * sinf(a), .16f, .05f * cosf(a)}, (V){.36f * sinf(a), .02f, .36f * cosf(a)}, .05f, .035f, 5, WALNUT);
+    }
+    taper(0, .1f, 0, .07f, .045f, .86f, 8, BEECH);
+    taper(0, .5f, 0, .085f, .085f, .07f, 8, COPPER);
+    slab(-.46f, .46f, -.3f, .33f, -.03f, .02f, BEECH, WALNUT);
+    slab(-.46f, .46f, -.34f, -.3f, -.03f, .1f, WALNUT, WALNUT); // Stops it sliding off
+    slab(-.41f, .41f, -.27f, .28f, .03f, .05f, 0xb8455a, 0x8c3048);
+    slab(-.38f, -.015f, -.24f, .25f, .055f, .1f, 0xf6e4bd, 0xd9c08f);
+    slab(.015f, .38f, -.24f, .25f, .055f, .1f, 0xf6e4bd, 0xd9c08f);
+    slab(-.31f, -.09f, -.09f, .2f, .105f, .114f, 0x8fc4b8, 0x8fc4b8); // Somebody's portrait
+    slab(-.25f, -.15f, -.07f, .05f, .12f, .13f, 0xc46636, 0xc46636);
+    slab(-.235f, -.165f, .06f, .15f, .12f, .13f, 0xf0c39a, 0xf0c39a);
+    for (int k = 0; k < 5; k++)
+        slab(.07f, k == 4 ? .2f : .32f, .17f - .075f * k, .19f - .075f * k, .105f, .114f, 0x6d5a78, 0x6d5a78);
+    slab(-.03f, .03f, -.36f, .2f, .115f, .125f, MAIZE, COPPER); // The ribbon
+}
 static void extraStool(void) {
     for (int k = 0; k < 3; k++) {
         float a = k * PI * 2 / 3 + 3.5f;
@@ -351,6 +383,9 @@ void nookFurniture(const Game *g) {
             break;
         case VISITORS_CHAIR:
             visitorsChair();
+            break;
+        case BOOK_STAND:
+            bookStand();
             break;
         case NIGHT_LIGHT:
             nightLight(g->poseTime * DT);

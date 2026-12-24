@@ -17,6 +17,8 @@ GROUPS = (
     "NEIGHBOR_BOOK",
 )
 KEYS = ("key", "group", "name", "type", "home", "text", "look", "note")
+PEOPLE = ("BELL_FOLK", "SHOP_FOLK", "VALLEY_FOLK", "NIGHT_FOLK", "DEEP_FOLK", "SHORE_FOLK", "FRIENDS_BOOK")
+PETS = ("STELLUM", "CLAUDE", "SASHA", "ANDARNA", "GERALD", "OLD_MOSS", "EBBS_CAT", "BAROMETER", "SNOWMAN")
 
 
 def register(src):
@@ -58,18 +60,45 @@ def register(src):
     return [pages[n] for n in range(len(pages))]
 
 
+def everybody():
+    """The other half of the book, one line each. See content/everybody.txt."""
+    folk, group = [], None
+    for line in Path("content/everybody.txt").read_text().splitlines():
+        if line.startswith("="):
+            group = line[1:].strip()
+            if group not in PEOPLE:
+                raise ValueError(group)
+        elif line and not line.startswith("#"):
+            cells = [cell.strip() for cell in line.split("|")]
+            row = dict(zip(("key", "site", "name", "type", "home", "text", "look", "note"), cells), group=group)
+            if len(cells) != 8 or not line.isascii() or not all(cells) or max(map(len, cells)) > 160 or row["key"] in [f["key"] for f in folk]:
+                raise ValueError(f"bad page: {line[:60]}")
+            folk.append(row)
+    return folk
+
+
 def load():
     return register(json.loads(Path("content/fieldbook.json").read_text()))
 
 
+def quoted(*values):
+    return ", ".join(json.dumps(v) if v else "NULL" for v in values)
+
+
 def compile_book(plates):
-    lines = [f'_Static_assert(PLATE_COUNT == {len(plates)}, "Illustrate each leaf");']
+    folk = everybody()
+    lines = [f'_Static_assert(LEAF_FOLK == {len(plates)} && FOLK_PAGES == {len(folk)}, "Illustrate each leaf");']
     for p in plates:
         lines.append(f'_Static_assert({p["key"]} == {p["id"]}, "Permanent plate number");')
     lines.append("const Plate folio[PLATE_COUNT] = {")
     for p in plates:
-        values = ", ".join(json.dumps(p[k]) if p[k] else "NULL" for k in KEYS[2:])
-        lines.append(f"    [{p['key']}] = {{{p['group']}, {values}}},")
+        lines.append(f"    [{p['key']}] = {{{p['group']}, {quoted(*(p[k] for k in KEYS[2:]))}}},")
+    for n, p in enumerate(folk):
+        lines.append(f"    [LEAF_FOLK + {n}] = {{{p['group']}, {quoted(*(p[k] for k in KEYS[2:]))}}},")
+    lines += ["};", "const FolkPage everybody[FOLK_PAGES] = {"]
+    for p in folk:
+        judge = int(p["site"]) if p["site"].isdigit() else -1
+        lines.append(f"    {{{'SHOW_JUDGE' if judge >= 0 else p['site']}, {judge}, {str(p['key'] in PETS).lower()}}},")
     return "\n".join([*lines, "};", ""])
 
 

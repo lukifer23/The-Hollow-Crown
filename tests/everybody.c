@@ -1,0 +1,255 @@
+#include "conversations.h"
+#include "folio.h"
+#include "memories.h"
+#include "pilot.h"
+#include "room.h"
+#include <stdlib.h>
+#include <string.h>
+
+// The Book of Everybody. A page for each person, each of them somewhere you can
+// say hello, and all of it still there tomorrow.
+static Game t;
+static void tap(unsigned b) {
+    step(&t, (Cmd){.hit = b, .held = b});
+    step(&t, (Cmd){0});
+}
+static Save stranger(void) { // Been everywhere, and somehow never said hello to anybody
+    Save p = beenEverywhere();
+    p.amber = amberHousehold();
+    p.knock |= MET_TANSY;
+    p.folkMet[0] = p.folkMet[1] = p.folkMet[2] = p.folkMet[3] = 0;
+    memset(p.folkKnown, 0, sizeof p.folkKnown);
+    memset(p.conversations, 0, sizeof p.conversations);
+    p.news[0] = p.news[1] = 0, p.news[2] &= ~((1u << (NEWS_FOLK - 64)) - 1);
+    p.homes &= ~MET_TIBB;
+    p.tackle = p.show = p.pets = 0, p.isles &= ~MET_NOUGHT;
+    p.skies &= ~(MET_IZZY | 15u << SNOWMEN), p.gully &= ~MET_POCKET, p.arms &= ~MET_VELVET;
+    memset(p.shoal, 0, sizeof p.shoal);
+    return p;
+}
+static void aPageEach(void) {
+    int talkers = 0, places[DIVISIONS] = {0};
+    for (int k = 0; k < FOLK_PAGES; k++) {
+        const Plate *q = folio + LEAF_FOLK + k;
+        const char *const lines[] = {q->name, q->type, q->home, q->opening, q->question, q->answer};
+        for (int i = 0; i < COUNT(lines); i++) {
+            assert(lines[i] && *lines[i]);
+            for (const char *c = lines[i]; *c; c++)
+                assert(*c >= ' ' && *c <= '~');
+        }
+        assert(strlen(q->opening) <= 157 && strlen(q->answer) <= 157 && strlen(q->question) <= 157);
+        assert(!strstr(q->question, q->name)); // A clue doesn't tell you who it is
+        assert(q->group >= BELL_FOLK || q->group == FRIENDS_BOOK);
+        assert((unsigned)everybody[k].site < SITES);
+        for (int j = 0; j < k; j++)
+            assert(strcmp(q->name, folio[LEAF_FOLK + j].name) && strcmp(q->question, folio[LEAF_FOLK + j].question) &&
+                   (everybody[j].site != everybody[k].site || everybody[j].judge != everybody[k].judge || everybody[j].pet != everybody[k].pet));
+        talkers += folkTalker(k);
+        places[q->group]++;
+    }
+    for (int s = BELL_FOLK; s < DIVISIONS; s++)
+        assert(places[s]);
+    // Everybody with news, and everybody with stories, is in it somewhere
+    int missing = 0;
+    for (int i = 0; i < SITES; i++) {
+        bool has = false;
+        for (int k = 0; k < FOLK_PAGES; k++)
+            has |= everybody[k].site == i;
+        bool person = *speakerName(i) || newsFrom(&(Save){.news = {~0u, ~0u, ~0u}}, i);
+        if (person && !has && i != RIVER_WARDEN && i != THORN_THRONE && i != MA_STAND && i != RIME) { // They've got pages of their own
+            fprintf(stderr, "%s isn't in the Book of Everybody\n", sites[i].name);
+            missing++;
+        }
+    }
+    assert(!missing);
+    printf("PASS %d people and friends, %d with stories to ask about, and a page each\n", FOLK_PAGES, talkers);
+}
+// The needle could fill the whole book by itself, and saying hello does it.
+static void sayHelloToAll(void) {
+    t = (Game){.p = stranger(), .opt = {.mode = 1}};
+    int n = 0;
+    assert(!folkCount(&t.p) && !sideDone(&t.p, SIDE_BOOK) && !knownDesign(&t.p, BOOK_STAND) && sideOpen(&t.p, SIDE_BOOK));
+    for (int day = 0; day < 40 && folkCount(&t.p) < FOLK_PAGES; day++) {
+        for (int k; (k = nextFolk(&t.p)) >= 0; n++) {
+            int site = everybody[k].site, was = folkCount(&t.p);
+            assert(n < FOLK_PAGES && sideSite(&t.p, SIDE_BOOK) == site && research(&t.p, LEAF_FOLK + k) == NO_SIGN && bookHas(&t.p, LEAF_FOLK + k));
+            Site s = sites[site];
+            t.p.area = s.area, t.p.x = s.x, t.p.z = s.z;
+            if (site == SNOW_HEAP)
+                t.p.skies |= 3u << SNOW_ROLLED;
+            Save before = t.p;
+            sayHello(&t, site);
+            if (!folkMet(&t.p, k)) {
+                fprintf(stderr, "%s doesn't notice you\n", folio[LEAF_FOLK + k].name);
+                abort();
+            }
+            assert(folkCount(&t.p) > was && !folkKnown(&t.p, k) && t.p.xp == before.xp && t.p.gold == before.gold);
+            assert(sideDone(&t.p, SIDE_BOOK) == (folkCount(&t.p) >= ENOUGH_FOLK));
+        }
+        t.p.sunrises++; // Another day, another judge
+        t.p.clock = 14 * 60 * MINUTE_TICKS;
+    }
+    for (int k = 0; k < FOLK_PAGES; k++)
+        if (!folkMet(&t.p, k)) {
+            fprintf(stderr, "The needle never finds %s\n", folio[LEAF_FOLK + k].name);
+            abort();
+        }
+    assert(validFolk(&t.p) && knownDesign(&t.p, BOOK_STAND) && nextFolk(&t.p) < 0);
+    // Come back later and you know them, if they've no stories to tell
+    for (int k = 0; k < FOLK_PAGES; k++) {
+        if (folkTalker(k) || everybody[k].site == SHOW_JUDGE || everybody[k].site == SNOW_HEAP)
+            continue;
+        t.lastHello = 0;
+        sayHello(&t, everybody[k].site);
+        assert(folkKnown(&t.p, k) && research(&t.p, LEAF_FOLK + k) == FIELD_NOTE);
+    }
+    Save back;
+    t.p = beenEverywhere();
+    for (int k = 0; k < FOLK_PAGES; k++)
+        t.p.folkMet[k / 32] |= 1u << k % 32, t.p.folkKnown[k / 32] |= (unsigned)(k % 3 == 0) << k % 32;
+    assert(valid(&t.p) && writeSave(1, &t.p) && load(1, &back) > 0 && !memcmp(back.folkMet, t.p.folkMet, sizeof back.folkMet) && !memcmp(back.folkKnown, t.p.folkKnown, sizeof back.folkKnown));
+    back.folkMet[0] &= ~1u, back.folkKnown[0] |= 1;
+    assert(!validFolk(&back));
+    back = t.p, back.folkMet[FOLK_PAGES / 32] |= 1u << 31;
+    assert(!validFolk(&back));
+    printf("PASS %d hellos, all found by the needle, and nobody forgotten\n", n);
+}
+static void theStand(void) {
+    Save p = beenEverywhere();
+    p.folkMet[0] = p.folkMet[1] = ~0u;
+    p.area = HOME, p.x = 0, p.z = 2.455f;
+    t = (Game){.p = p, .opt = {.mode = 1}};
+    resume(&t, t.p);
+    t.page = PLAY;
+    assert(folkCount(&t.p) >= ENOUGH_FOLK && !siteStands(&t, BOOK_STAND_SITE));
+    for (int k = 0; k < 64 && nearest(&t) != LOOM; k++) {
+        Site s = liveSite(&t, LOOM);
+        t.p.x = s.x + (.7f + .2f * (k / 32)) * sinf(k * PI / 16), t.p.z = s.z + (.7f + .2f * (k / 32)) * cosf(k * PI / 16);
+        t.p.yaw = t.face = atan2f(s.x - t.p.x, s.z - t.p.z);
+    }
+    tap(A), tap(R);
+    assert(t.page == ARRANGE && t.room.spot == BAY_FIRST);
+    for (int n = 0; n < FURNITURE_IDS && t.room.choice != BOOK_STAND; n++)
+        tap(DOWN);
+    assert(t.room.choice == BOOK_STAND);
+    tap(A), tap(A);
+    assert(onDisplay(&t.p, BAY_FIRST) == BOOK_STAND && valid(&t.p));
+    for (int n = 0; n < 6 && t.page != PLAY; n++)
+        tap(B);
+    assert(siteStands(&t, BOOK_STAND_SITE));
+    Site s = liveSite(&t, BOOK_STAND_SITE);
+    bool reached = false;
+    for (int k = 0; k < 96 && !reached; k++) {
+        float r = .7f + .2f * (k / 32);
+        t.p.x = s.x + r * sinf(k * PI / 16), t.p.z = s.z + r * cosf(k * PI / 16);
+        t.p.yaw = t.face = atan2f(s.x - t.p.x, s.z - t.p.z);
+        reached = !solid(HOME, t.p.x, t.p.z, .33f) && !occupied(&t, HOME, t.p.x, t.p.z, .33f) && nearest(&t) == BOOK_STAND_SITE;
+    }
+    assert(reached);
+    tap(A);
+    assert(t.page == FIELD_GUIDE && t.folioView == LEAF_SECTIONS && t.row == LEAF_FOLK);
+    // Every section can be reached from here, and every page in it
+    bool seen[PLATE_COUNT] = {0};
+    int list[PLATE_COUNT];
+    int start = folio[t.row].group, opened = 0;
+    do {
+        tap(A);
+        assert(t.folioView == LEAF_INDEX);
+        for (int i = 0, n = leafNumbers(&t.p, folio[t.row].group, list); i < n; i++)
+            seen[t.row] = true, tap(DOWN);
+        tap(Y);
+        assert(t.folioView == LEAF_SECTIONS);
+        int left = t.row;
+        tap(LEFT);
+        assert((folio[t.row].group < BELL_FOLK) != (folio[left].group < BELL_FOLK));
+        tap(RIGHT), t.row = left;
+        tap(DOWN);
+        opened++;
+    } while (folio[t.row].group != start);
+    assert(opened <= DIVISIONS);
+    for (int k = 0; k < PLATE_COUNT; k++)
+        assert(seen[k] == bookHas(&t.p, k));
+    tap(B), tap(B);
+    printf("PASS the stand opens at everybody, and every page in the book turns\n");
+}
+// Somebody who played this last week has already met a lot of people.
+static void oldFriends(void) {
+    Save p = beenEverywhere();
+    memset(p.folkMet, 0, sizeof p.folkMet), memset(p.folkKnown, 0, sizeof p.folkKnown);
+    int n = folkCount(&p);
+    assert(n > 20 && valid(&p));
+    Save early = {.hp = 100, .z = -27, .tea = 2};
+    assert(!folkCount(&early) && !sideOpen(&early, SIDE_BOOK) && !sideDone(&early, SIDE_BOOK));
+    for (int k = 0; k < FOLK_PAGES; k++) // Nobody's shown before you've been anywhere near
+        assert(!bookHas(&early, LEAF_FOLK + k) || farStopOf(sites[everybody[k].site].area) == MAP_VALE);
+    printf("PASS an old save has already met %d of them\n", n);
+}
+void everybodyChecks(void) {
+    aPageEach();
+    sayHelloToAll();
+    theStand();
+    oldFriends();
+}
+static void openTheBook(void) {
+    press(SELECT), press(RIGHT), press(RIGHT), press(X);
+    assert(g.page == FIELD_GUIDE);
+    press(Y);
+    assert(g.folioView == LEAF_SECTIONS);
+}
+static void helloTo(int site, int k) {
+    strollTo(site);
+    press(A);
+    assert(folkMet(&g.p, k) && valid(&g.p));
+}
+// Una's sewn some more pages into Ivi's book. The first few are easy.
+void sayHelloWalk(void) {
+    assert(completed(&g.p, Q_BELL) && g.p.area == HOME && sideOpen(&g.p, SIDE_BOOK));
+    go(0, -2.4f);
+    use(LEAVE);
+    assert(g.p.area == FIELD);
+    int met = folkCount(&g.p);
+    openTheBook();
+    press(RIGHT);
+    assert(folio[g.row].group >= BELL_FOLK);
+    while (folio[g.row].group != BELL_FOLK)
+        press(UP);
+    mark("allSections");
+    press(A);
+    assert(g.folioView == LEAF_INDEX);
+    while (folkMet(&g.p, g.row - LEAF_FOLK) || everybody[g.row - LEAF_FOLK].site != SAGE)
+        press(DOWN);
+    mark("somebodysHere");
+    press(A);
+    assert(g.folioView == LEAF_PAGE && research(&g.p, g.row) == NO_SIGN);
+    pauseSteps(4);
+    mark("somebodyNew");
+    int una = g.row - LEAF_FOLK;
+    press(A);
+    assert(g.page == PLAY && spotPin(&g) == SAGE); // Show me the way
+    helloTo(SAGE, una);
+    assert(!folkKnown(&g.p, una) && folkCount(&g.p) == met + 1);
+    press(R);
+    assert(g.stories.mode == QUESTIONS && !questionAt(&g, g.stories.topic).heard);
+    press(A);
+    assert(g.stories.mode == ANSWERING);
+    pauseSteps(20);
+    for (int i = 0; i < 6 && g.page != PLAY; i++)
+        press(B);
+    assert(g.page == PLAY && folkKnown(&g.p, una));
+    openTheBook();
+    while (folio[g.row].group != BELL_FOLK)
+        press(g.row < LEAF_FOLK ? RIGHT : UP);
+    press(A);
+    while (g.row != LEAF_FOLK + una)
+        press(DOWN);
+    press(A);
+    pauseSteps(4);
+    mark("unasPage");
+    press(SHOT);
+    assert(g.folioView == LEAF_DETAIL);
+    mark("betweenFriends");
+    for (int i = 0; i < 4 && g.page != PLAY; i++)
+        press(B);
+    assert(g.page == PLAY && valid(&g.p));
+    puts("PASS the book finds somebody new, and one story later she's a friend");
+}

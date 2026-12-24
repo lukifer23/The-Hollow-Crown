@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(wildcard src/game/*.c) src/platform/save.c src/audio/scene.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/briar.c tests/lodge.c tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c tests/news.c tests/isles.c tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c tests/jobs.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/briar.c tests/lodge.c tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c tests/news.c tests/everybody.c tests/isles.c tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c tests/jobs.c
 ALL := $(wildcard src/*/*.c)
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin build/bellbough.bin build/march.bin
@@ -44,10 +44,10 @@ build/portraits.bin: tools/portraits.py
 $(TYPE) &: tools/art.py tools/icons.py
 	@mkdir -p build
 	python3 tools/art.py
-build/fieldink.bin: tools/fieldink.py tools/folio.py content/fieldbook.json
+build/fieldink.bin: tools/fieldink.py tools/folio.py content/fieldbook.json content/everybody.txt $(wildcard content/faces/*.png)
 	@mkdir -p build
 	python3 tools/fieldink.py $@
-build/folio.inc: tools/folio.py content/fieldbook.json
+build/folio.inc: tools/folio.py content/fieldbook.json content/everybody.txt
 	@mkdir -p build
 	python3 tools/folio.py $@
 build/native/src/game/folio.o build/cross/src/game/folio.o build/san/src/game/folio.o: build/folio.inc
@@ -208,6 +208,11 @@ build/twice-rig.c: src/render/rig.c
 	grep -q noteModel $@
 build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(native_game)) build/twice.c build/twice-rig.c tests/twice.c
 	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillAgain -Wl,--wrap=stillKeep -o $@
+build/sitting-gpu.c: src/render/gpu.c
+	sed -e 's/^bool frame(Game \*g) {/extern bool sitting;\n&/' -e 's/^    drawStills();/    if (!sitting)\n    &/' -e 's/^    if (!fitting \&\& g->page != MOVES \&\& g->page != KEEPSAKES) {/    if (!sitting \&\& !fitting \&\& g->page != MOVES \&\& g->page != KEEPSAKES) {/' -e 's/^    backdrop(g, a, fitting);/    if (!sitting)\n    &/' -e 's/^    ClearColor(.09, .085, .16, 1);/    if (sitting) ClearColor(0, 1, 0, 1); else\n&/' -e 's/^    if (nv > opaque) {/    if (nv > opaque \&\& !sitting) {/' -e 's/^    hud(g->page == FIELD_GUIDE/    if (!sitting)\n&/' $< > $@
+	test `grep -c sitting $@` = 7
+build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/sitting.c
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
 check-mash: build/mash trace
 	python3 tests/mash.py
 check-flashes: build/twice trace

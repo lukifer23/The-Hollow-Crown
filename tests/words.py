@@ -43,6 +43,10 @@ def content():
                 yield from walk(item, f"{where}.{key}")
     for path in sorted(Path("content").glob("*.json")):
         yield from walk(json.loads(path.read_text()), str(path))
+    for n, line in enumerate(Path("content/everybody.txt").read_text().splitlines()):
+        if "|" in line and not line.startswith("#"):
+            _, _, name, does, _, met, clue, known = (cell.strip() for cell in line.split("|"))
+            yield from ((f"content/everybody.txt:{n + 1}", words) for words in (f"{name}. {does}", met, clue, known))
 
 
 def slips(where, words):

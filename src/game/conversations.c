@@ -209,6 +209,10 @@ bool metBefore(const Save *p, int site) {
     const Speaker *s = person(site);
     return s && (p->conversations[s - speakers] & 1);
 }
+int storiesAsked(const Save *p, int site) {
+    const Speaker *s = person(site);
+    return s ? __builtin_popcount(p->conversations[s - speakers] & ~1u) : 0;
+}
 void introduce(Game *g, int site) {
     if (!canDiscuss(&g->p, site))
         return;

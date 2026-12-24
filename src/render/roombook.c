@@ -138,6 +138,8 @@ void roomPanel(const Game *g) {
             info = "A little copy of Old Bell's new house.";
         else if (id == VISITORS_CHAIR)
             info = "A bit from every town. The card says FOR WHOEVER'S NEXT.";
+        else if (id == BOOK_STAND)
+            info = "Walk up to it and press A. Everybody's in it.";
         else if (id == READING_CHAIR)
             info = "Walk to the chair and press A to read.";
         else if (id == WING_NEST && watchesTown(p))

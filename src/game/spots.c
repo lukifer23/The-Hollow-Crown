@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "room.h"
 #include <string.h>
 
 // Everything on a local map that has a name: the ways out, the people, and then
@@ -37,6 +38,8 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i >= ODD_PLACE && i < IZZY_BARR && !troveOpen(p, i))
         return false;
+    if (i == BOOK_STAND_SITE)
+        return placedAt(p, BOOK_STAND);
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))
         return false;
     if (i >= HOMEWARD_LAMP && i < VISITOR_CHAIR && !islesOpen(p, i))

@@ -1,4 +1,5 @@
 #pragma once
+#include "everybody.h"
 
 // Plate numbers stay with their subjects. Groups and position on the page
 // may change. The first eight also refer to the original field guide.
@@ -78,7 +79,8 @@ enum {
     LEAF_SLINGER,
     LEAF_GRUMBLE,
     LEAF_MA,
-    PLATE_COUNT
+    LEAF_FOLK, // Everybody else, in the order of content/everybody.txt
+    PLATE_COUNT = LEAF_FOLK + FOLK_PAGES
 };
 enum {
     TRAILS,
@@ -91,6 +93,12 @@ enum {
     LEGENDS,
     NIGHT_BOOK,
     NEIGHBOR_BOOK,
+    BELL_FOLK, // And the people, by where you'd find them
+    SHOP_FOLK,
+    VALLEY_FOLK,
+    NIGHT_FOLK,
+    DEEP_FOLK,
+    SHORE_FOLK,
     DIVISIONS
 };
 enum { NO_SIGN, GLIMPSE, PICTURE, FIELD_NOTE };
@@ -124,7 +132,7 @@ enum {
     LOCATIONS
 };
 enum { LOCALE_BITS = 4095, DUSK_NOTED = 4096, RAIN_NOTED = 8192, ACTION_NOTED = 16384 };
-enum { LEAF_PAGE, LEAF_DETAIL, LEAF_INDEX, LEAF_MODEL };
+enum { LEAF_PAGE, LEAF_DETAIL, LEAF_INDEX, LEAF_MODEL, LEAF_SECTIONS };
 typedef struct {
     int group;
     const char *name, *type, *home, *opening, *question, *answer;

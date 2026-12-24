@@ -4106,3 +4106,54 @@ In `roomtogrow` the rooms ran at 55.1 FPS and Brindlewick outdoors at 42.2. The 
 * **The second** came from 0.76, kept under `.pre-097` beside `.pre-068` and `.pre-076`. It has the same hardware, so it only had the installation checked and no routes run.
 
 The third still has 0.94 and needs this or a later version.
+
+## 1.05 · The Book of Everybody
+
+A page for everybody you say hello to.
+
+![Eighteen portraits in ink and watercolor, each in a round window](shots/everybody/faces.jpg)
+
+### What's new
+
+* **87 pages** in the bestiary: 78 people and nine animals. Each has a portrait, a line for when you've met, a clue for when you haven't and something you only learn by knowing them.
+* **Six sections of people,** a page that lists all sixteen sections with how many you've got, and an index that scrolls. Before this, a section with more than eight pages ran off the bottom.
+* **A shadow** for anybody you haven't met, once you've been where they live. **A** points the needle at them.
+* **A notice from Una,** which takes you round them one after another. Sixty finishes it, and gives you a stand for the book in the cottage.
+
+The save gains tags `0x200026` to `0x20002d` and furniture `0x60023`. Format 29 stays. Old saves open unchanged, and anybody they can prove they've talked to is already in the book. An older version won't open a save with new friends in it, and won't write over it either.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-105).
+
+* **Every route and check: 203 of 203,** and 203 of 203 with the memory and arithmetic checkers on. Two are new: a check on every page, and `sayhello`, a journey that finds somebody new in the book, follows the needle to her and gets to know her.
+* **The new check** makes sure that everybody with news or stories has a page, that no two clues are the same and none gives the name away, that the needle finds all 87 of them, that nobody is forgotten after saving, and that every page can be reached from the stand in the cottage.
+* **It found something first.** The stand was in the cottage, but nobody could walk up to it.
+* **Words:** 11,270 lines read, no slips. It reads the new pages too.
+* **Pictures:** all the graphics checks, with one new one, all six parts of the visibility survey, and a proof of all 170 plates. That proof measures the words on each person's page as well.
+* **Packaged journeys:** 107 of 107 play from start to finish with their rewards checked.
+* **Flashing:** nothing flashes in any of them.
+* **Old saves:** every layout since the first opens. A save from a newer game, with somebody in it who hasn't moved in yet, is left alone. In a copy of two real saves, 27 and 8 people were in the book already.
+* **Mashing buttons:** 107 pretend children, two minutes each, found nothing.
+* **ARMv7, under emulation:** 203 of 203 routes and checks, the old saves and the sound. The old-save test failed the first time, because its idea of a damaged save was wrong, and passed when it was put right.
+
+The package is 32.8 MB, SHA-256 `0a3f9a87992fc0a83b2aff36481bc2b0c2870dcd1a0fcdefd328e01abae46ce5`.
+
+### Physical 1.05
+
+The original Tekko, plugged in, at 480 wide with sound on. The village walk is the eleven seconds from 1.04, in the crowd by the bell, run in the order 1.04, 1.05, 1.05, 1.04.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [The crowd by the bell, 1.04](../benchmarks/tekko/1.05-bell-with-1.04-480.csv.gz) | 43.8, 44.2 | 18.2 | 36.4 | 37.1 | 37.4 |
+| [The crowd by the bell, 1.05](../benchmarks/tekko/1.05-bell-with-1.05-480.csv.gz) | 44.3, 44.1 | 18.2 | 36.3 | 37.2 | 37.4 |
+| [`sayhello`, playing](../benchmarks/tekko/1.05-sayhello-480.csv.gz) | 49.4 | 18.1 | 36.3 | 36.4 | 37.4 |
+| `sayhello`, in the menus and the book | 52.6 | 18.1 | 26.5 | 36.2 | 41.4 |
+
+Times are in milliseconds.
+
+* **Turning to a new portrait takes about 3 ms,** 4.5 at the most, and no page missed a frame.
+* **Saving** took 20 ms at the most, and memory stayed under 50 MB.
+* `sayhello` finished with its new friend, and she was still there after it was loaded again.
+* **Installed.** The saves were copied off first and tried in 1.05 on the desktop. On the handheld they're the same, byte for byte, after installing and starting. It starts in 3.2 seconds. 1.04 is kept at `.pre-105`.
+* **Still to do by hand:** whether the shadows are friendly enough, and whether the clues are too hard or too easy.

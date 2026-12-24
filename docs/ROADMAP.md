@@ -60,7 +60,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.02 · Tied together.** [The story pass](VALIDATION.md#102--tied-together), and a clearer front page.
 * [x] **1.03 · A lighter valley.** [Brindlewick reached 50 frames a second](VALIDATION.md#103--a-lighter-valley) on two real Tekkos, up from 44, to make room for everything below. The glass tracks lead somewhere.
 * [x] **1.04 · What happened next.** [Seventy-five people have news](TRAVELERS_GUIDE.md#what-happened-next) after the ending, whichever ending it was, and there's a spare chair to sit in in every town.
-* [ ] **1.05 · The book of everybody.** The bestiary grows to hold every animal, creature, pet and person, with a picture and something learned by meeting them.
+* [x] **1.05 · The book of everybody.** [87 people and friends have a page](TRAVELERS_GUIDE.md#the-book-of-everybody) in the bestiary, with a portrait, a clue to where they are and something learned by knowing them.
 * [ ] **1.06 · Never lost.** Finding places, tasks and people. "What shall I do next?" in one press, and easier controls for small hands.
 * [ ] **1.07 · In motion.** Better movement for people, pets and creatures.
 * [ ] **1.08 · Big and beautiful.** Buildings, architecture and terrain, starting with the earliest places, which are now the plainest.

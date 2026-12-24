@@ -1,6 +1,7 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
+#include "room.h"
 #include "pilot.h"
 #include <assert.h>
 
@@ -77,6 +78,8 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.flags |= DEED, g.p.pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6);
     if (area == TREASURE_HALL) // With things on show, and somebody come to look at them
         g.p.flags |= DEED, g.p.arms = SAW_CELLAR | MET_VELVET, g.p.oddities = 7, g.p.clock = 5 * 60 * MINUTE_TICKS;
+    if (area == HOME) // Everybody in the book, and somewhere to read it
+        g.p.room.item[BOOK_STAND] = chair == BAY_LAST ? BAY_FIRST : BAY_LAST;
     g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)

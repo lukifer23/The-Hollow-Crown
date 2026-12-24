@@ -177,7 +177,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 37 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 38 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -965,7 +965,8 @@ enum {
     ISLE_KETTLE = GAME_SPOT + 6,
     ISLE_EDGE,
     VISITOR_CHAIR, // One in every town. See news.h
-    LAST_SITE = VISITOR_CHAIR + CHAIRS - 1,
+    BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
+    LAST_SITE = BOOK_STAND_SITE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1283,6 +1284,7 @@ typedef struct {
     OarBout oars;
     NightWalk nightWalk;
     int folioView;
+    int lastHello; // Who you spoke to last, counting from one
     uint8_t leafStage[PLATE_COUNT];
     int whistle, lapTicks;
     bool timed;
@@ -1576,6 +1578,18 @@ const char *tableWords(Game *g, int site); // What the city says now, or NULL
 bool hasNews(const Save *p, int site); // Something to tell you, once the bell has rung at home
 const char *tellNews(Game *g, int site); // Said once, or NULL
 int newsHeard(const Save *p);
+bool newsFrom(const Save *p, int site); // Has this one told you theirs?
+bool isAbout(const Save *p, int site);  // Anywhere to be found at all
+void sayHello(Game *g, int site);          // The Book of Everybody. See everybody.h
+bool folkMet(const Save *p, int k);
+bool folkKnown(const Save *p, int k);
+bool folkTalker(int k); // Has stories to ask about
+bool folkNear(const Save *p, int k);
+bool folkAbout(const Save *p, int k);
+int folkCount(const Save *p);
+void openEverybody(Game *g); // At everybody
+int nextFolk(const Save *p); // The nearest person you've never met, or -1
+bool validFolk(const Save *p);
 int nextNews(const Save *p); // The nearest person with any, or -1
 int newsSite(int person);
 const char *newsLine(const Save *p, int person);

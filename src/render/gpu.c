@@ -361,6 +361,8 @@ static bool unpackLeaf(int i, int stage) {
             int mix = light < 171 ? shadow : paper;
             if (stage == GLIMPSE)
                 mix = light >= 227 ? paper : paper - (227 - light) * 3 / 5;
+            if (i >= LEAF_FOLK) // Only a shadow, with where they live behind it. See tools/faces.py
+                mix = p < FOLK_SCENE ? ink[p * 3 + k] : shadow;
             pigment[p][k] = stage >= PICTURE ? ink[p * 3 + k] : mix;
         }
     }
@@ -1111,7 +1113,7 @@ static bool checkPage(int id, int side, int x, int y) {
 // of the player. Exercise both the first allocation and every subimage.
 static bool proofLeaves(void) {
     for (int k = 0; k < PLATE_COUNT; k++) {
-        for (int stage = k < KINDS ? NO_SIGN : PICTURE; stage <= PICTURE; stage++) {
+        for (int stage = k < KINDS || k >= LEAF_FOLK ? NO_SIGN : PICTURE; stage <= PICTURE; stage++) {
             rect(0, 0, 640, 480, INK, 255);
             fieldPlate(k, 31, 91, stage);
             if (leafKey[leafSlot] != 3 * k + stage)
@@ -1140,14 +1142,22 @@ static bool proofLeaves(void) {
     }
     // Revisit both of the last two drawings. Neither should trigger
     // a decode or upload, even if both pages turn in the same frame.
+    fieldPlate(PLATE_COUNT - 2, 31, 91, PICTURE);
+    fieldPlate(PLATE_COUNT - 1, 31, 91, PICTURE);
     stats.plateBytes = 0;
     for (int k = PLATE_COUNT - 2; k < PLATE_COUNT; k++) {
         fieldPlate(k, 31, 91, PICTURE);
         if (leafKey[leafSlot] != 3 * k + PICTURE || stats.plateBytes || GetError() != GL_NO_ERROR)
             return false;
     }
+    for (int k = LEAF_FOLK; k < PLATE_COUNT; k++)
+        if (!folkFits(k))
+            return false;
+    rect(0, 0, 640, 480, INK, 255);
+    flush(atlas, 1);
+    fprintf(stderr, "PASS %d people fit on their pages\n", FOLK_PAGES);
     fprintf(stderr, "PASS %d field plates, %d silhouettes and %d pencil studies\n", PLATE_COUNT,
-            KINDS, KINDS);
+            KINDS + FOLK_PAGES, KINDS);
     return true;
 }
 

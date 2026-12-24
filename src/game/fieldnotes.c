@@ -181,6 +181,14 @@ void guideInput(Game *g, Cmd c) {
     } else if (c.hit & B) {
         g->page = BOOK;
         g->row = EXPLORING;
+    } else if (k >= LEAF_FOLK && (c.hit & A)) {
+        int site = everybody[k - LEAF_FOLK].site;
+        if (!folkAbout(&g->p, k - LEAF_FOLK)) {
+            note(g, site == SHOW_JUDGE ? "Not today. There's a new judge every morning" : "They're not about just now");
+            return;
+        }
+        g->page = PLAY;
+        markSpot(g, site);
     } else if (k >= KINDS) {
         return;
     } else if ((c.hit & Y) && k >= IVI_PAGES && sketched(&g->p, k) && g->p.area == FIELD) {

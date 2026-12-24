@@ -115,6 +115,10 @@ bool hasNews(const Save *p, int site) {
     int i = journeyDone(p) ? whoIs(site) : -1;
     return i >= 0 && !heard(p, i);
 }
+bool newsFrom(const Save *p, int site) {
+    int i = whoIs(site);
+    return i >= 0 && heard(p, i);
+}
 const char *newsLine(const Save *p, int i) {
     return news[i].returned && !(p->table & SHARED_DAWN) ? news[i].returned : news[i].line;
 }
@@ -129,7 +133,7 @@ int newsHeard(const Save *p) {
 }
 // Where they are, if they're anywhere yet. Some have to be hired, or found,
 // or made friends with, and one of them might be at your house.
-static bool about(const Save *p, int site) {
+bool isAbout(const Save *p, int site) {
     switch (site) {
     case HOBB:
     case IRIS_WAIN:
@@ -158,7 +162,7 @@ int nextNews(const Save *p) {
     float nearest = 0;
     for (int i = 0; journeyDone(p) && i < NEWS_FOLK; i++) {
         const Site *s = sites + news[i].site;
-        if (heard(p, i) || !about(p, news[i].site) || (s->area != p->area && !beenTo(p, farStopOf(s->area))))
+        if (heard(p, i) || !isAbout(p, news[i].site) || (s->area != p->area && !beenTo(p, farStopOf(s->area))))
             continue;
         // Here first, then through a door, then somewhere else altogether
         float far = s->area == p->area                              ? dist(s->x - p->x, s->z - p->z)
@@ -175,7 +179,7 @@ const char *tellNews(Game *g, int site) {
     Save *p = &g->p;
     if ((site == GARDEN_MATE || site == INDOOR_MATE) && partnerOf(p) >= 0)
         site = JUNIPER + partnerOf(p);
-    else if (!about(p, site))
+    else if (!isAbout(p, site))
         return NULL;
     if (!hasNews(p, site) || (*speakerName(site) && !metBefore(p, site))) // Hello comes first
         return NULL;

@@ -563,7 +563,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
                       current[:92]+pack('<II',0xd0001,61), # next job after the club's three
-                      current[:92]+pack('<II',0x60023,255), # next piece after everybody's chair
+                      current[:92]+pack('<II',0x60024,255), # next piece after the book stand
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
@@ -609,7 +609,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200021,1<<23),
                       current[:92]+pack('<II',0x200022,1<<21), # more hiding than anybody's done yet
                       current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
-                      current[:92]+pack('<II',0x200026,1),
+                      current[:92]+pack('<II',0x200028,1<<23), # somebody who hasn't moved in yet
+                      current[:92]+pack('<II',0x200029,1),
+                      current[:92]+pack('<II',0x20002e,1),
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
                       current[:92]+pack('<II',0x200016,1<<25), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
@@ -1181,7 +1183,7 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
         assert fields[0x110001]==1|2 and not {k for k in old if k not in fields}
-        assert not {k for k in fields if 0x110001 < k and not 0x200014 <= k <= 0x200016} # Weather and tunes come along by themselves
+        assert not {k for k in fields if 0x110001 < k and not 0x200014 <= k <= 0x200016 and not 0x200026 <= k <= 0x20002d} # Weather and tunes come along by themselves
         moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
@@ -1202,7 +1204,7 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
         assert fields[0x120001]==1|2|4 and not {k for k in old if k not in fields}
-        assert not {k for k in fields if 0x120001 < k and not 0x200014 <= k <= 0x200016}
+        assert not {k for k in fields if 0x120001 < k and not 0x200014 <= k <= 0x200016 and not 0x200026 <= k <= 0x20002d}
         moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)

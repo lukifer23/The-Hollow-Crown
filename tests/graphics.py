@@ -1949,6 +1949,15 @@ least(chairs,"newsSoFar",(160,395,480,425),lambda r,g,b:r<150 and g>200 and b>18
 assert ImageChops.difference(chairs["chairStump"].crop((100,40,540,280)),chairs["chairWheel"].crop((100,40,540,280))).getbbox()
 print("PASS twelve spare chairs, and somebody sitting in them")
 
+people = capture(("allSections","somebodysHere","somebodyNew","unasPage","betweenFriends"), width=320, route="build/sayhello.txt",
+                 index="build/sayhello-points.txt", verify=True)
+least(people,"somebodyNew",(60,95,250,305),lambda r,g,b:abs(r-93)<4 and abs(g-76)<4 and abs(b-72)<4,12000) # Only a shadow
+least(people,"unasPage",(60,95,250,305),lambda r,g,b:r<150 and g<110 and 110<b<200,4000) # And then a purple coat
+assert pixels_in(people["unasPage"],(60,95,250,305),lambda r,g,b:abs(r-93)<2 and abs(g-76)<2 and abs(b-72)<2)<900
+least(people,"allSections",(320,68,612,98),lambda r,g,b:r<60 and 70<g<110 and 70<b<110,5000) # On Brindlewick
+assert ImageChops.difference(people["unasPage"].crop((320,70,620,330)),people["betweenFriends"].crop((320,70,620,330))).getbbox()
+print("PASS a shadow, then Una, then something only a friend would know")
+
 isles = capture(("rimesLamp","starlessIsle","nought","lastStar","allFour","fourNewStars"), width=320, route="build/readyornot.txt",
                 index="build/readyornot-points.txt", verify=True)
 least(isles,"rimesLamp",(80,0,320,240),lambda r,g,b:r>235 and 190<g<225 and 70<b<130,2500) # Lit, and you can't miss it

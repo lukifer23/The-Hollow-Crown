@@ -11,7 +11,7 @@ import re
 import sys
 from PIL import Image, ImageDraw
 
-from folio import load
+from folio import everybody, load
 
 W, H, S = 248, 216, 4
 PAPER, WHITE, BUTTER, INK = "#f6e4bd", "#fff9e0", "#ffe49b", "#402f39"
@@ -1253,10 +1253,11 @@ def hushmoth(n, key):
     return finish(p)
 
 
-def encode(image):
+def encode(pic):
     # Each unflagged byte names a pigment. A flagged byte repeats the
     # following pigment 1..128 times. This includes the bare paper.
-    pic = image.quantize(colors=128, dither=Image.Dither.NONE)
+    if pic.mode != "P":
+        pic = pic.quantize(colors=128, dither=Image.Dither.NONE)
     src = pic.tobytes()
     out = bytearray(pic.getpalette()[:384])
     out.extend(bytes(384 - len(out)))
@@ -3008,10 +3009,13 @@ def main():
         key = p["key"]
         starts.append(len(payload))
         payload += encode(subjects[key](p["id"], key))
+    for p in everybody():  # These sat for theirs. See tools/faces.py
+        starts.append(len(payload))
+        payload += encode(Image.open(f"content/faces/{p['key'].lower()}.png"))
     starts.append(len(payload))
     data = b"".join(pack("<I", offset + 4 * len(starts)) for offset in starts)
     Path(sys.argv[1]).write_bytes(data + payload)
-    print(len(book), "field plates,", len(data + payload), "bytes, one", W * H * 3, "byte image")
+    print(len(starts) - 1, "field plates,", len(data + payload), "bytes, one", W * H * 3, "byte image")
 
 
 if __name__ == "__main__":

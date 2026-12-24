@@ -13,6 +13,7 @@ typedef struct {
 
 bool canDiscuss(const Save *p, int site);
 bool metBefore(const Save *p, int site);
+int storiesAsked(const Save *p, int site);
 void introduce(Game *g, int site);
 int questionCount(const Game *g);
 Question questionAt(const Game *g, int row);

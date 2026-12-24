@@ -69,6 +69,7 @@ void farMapPanel(const Game *g);
 void fineryPanel(const Game *g);
 int textWidth(const char *text, int size);
 int paragraph(const char *s, int x, int y, int width, Color c);
+bool folkFits(int plate); // Name, place and words, on one page
 void signBoard(const Game *g);
 void waybill(const Game *g);
 void innPanel(const Game *g);

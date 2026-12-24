@@ -9,6 +9,11 @@ static void openLeaves(void) {
     assert(g.page == FIELD_GUIDE && !g.wild.binding && g.folioView == LEAF_PAGE &&
            g.row == MEADOW_HARE);
 }
+static void section(int group) {
+    for (int n = 0; n < DIVISIONS && folio[g.row].group != group; n++)
+        press(R);
+    assert(folio[g.row].group == group);
+}
 static void closeLeaves(void) {
     if (g.folioView != LEAF_PAGE)
         press(B);
@@ -26,7 +31,9 @@ void leavesWalk(void) {
     openLeaves();
     press(DOWN);
     assert(g.folioView == LEAF_INDEX);
-    press(R);
+    press(R); // Nothing else written yet, only shadows of the people at home
+    assert(g.row >= LEAF_FOLK && g.folioView == LEAF_INDEX);
+    section(TRAILS);
     assert(g.row == MEADOW_HARE && g.folioView == LEAF_INDEX);
     press(DOWN);
     press(RIGHT);
@@ -70,9 +77,9 @@ void leavesWalk(void) {
     mark("patrol");
     press(A);
     mark("watchFeet");
-    press(L);
+    section(TRAILS);
     assert(g.row == MEADOW_HARE && g.folioView == LEAF_PAGE);
-    press(R);
+    section(folio[LEAF_HOUND].group);
     assert(g.row == LEAF_HOUND);
     closeLeaves();
     puts("PASS First impressions, trails index, full model, locked tabs and the stone hound's "
@@ -179,7 +186,7 @@ void leafChecks(void) {
     for (int i = IVI_PAGES; i < PLATE_COUNT; i++)
         assert(research(&old, i) == NO_SIGN);
     for (int tab = 1; tab < DIVISIONS; tab++)
-        assert(!leafNumbers(&old, tab, list));
+        assert(!leafNumbers(&old, tab, list) || list[0] >= LEAF_FOLK); // Only shadows, and only from near home
     Game t = {0};
     for (int i = 0; i < denCount; i++) {
         const Habitat *h = habitat + i;
@@ -302,7 +309,7 @@ void nectarWalk(void) {
     resumeTrip();
     assert(!g.p.weapon && g.p.area == BLACKROOT && g.p.latestNote == LEAF_ECHO + 1);
     openLeaves();
-    press(L);
+    section(folio[LEAF_FAN].group);
     assert(g.row == LEAF_FAN);
     press(DOWN);
     press(UP);

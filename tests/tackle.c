@@ -59,7 +59,7 @@ static bool findTime(Save *p, int kind) {
         }
     return false;
 }
-static void everybody(void) {
+static void everybodyFishes(void) {
     int before = 0;
     for (int k = OLD_FISH; k < FISH_KINDS; k++) {
         const Fish *f = fishes + k;
@@ -167,7 +167,7 @@ static void prizes(void) {
 }
 void tackleChecks(void) {
     beforeFathom();
-    everybody();
+    everybodyFishes();
     prizes();
 }
 static void landOne(int kind) {
