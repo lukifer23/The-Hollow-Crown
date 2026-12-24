@@ -46,6 +46,12 @@ void rootJoint(Joint *j, V base, float yaw, float scale);
 void rotateJoint(Joint *j, const Joint *parent, V hinge, float bend, float twist, float roll);
 void pigment(Rig *r, int index, Color tint);
 void paintRig(Rig *r, const Color *palette, int n);
+// To and fro at one speed, or another, or on the way from one to the other.
+// Never multiply t by something that changes: t is a big number, and all of it jumps.
+static inline float twoSpeeds(float t, float slow, float quick, float k, float phase) {
+    return (1 - k) * sinf(t * slow + phase) + k * sinf(t * quick + phase);
+}
+void modelVertices(const Rig *r, const Model *m, V *out);
 void drawModel(const Rig *r, const Model *m);
 void drawEmbers(const Rig *r, const Model *m, int remaining, float height);
 void traveler(const Game *g, V feet, float angle);

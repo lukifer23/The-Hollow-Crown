@@ -646,7 +646,7 @@ static void tinGuard(const Enemy *e, V pos, float t) {
         part(&q, (V){.02f * k, 1.2f, .23f}, (V){.14f * k, 1.17f, .2f}, .035f, .01f, 4, dark); // A riveted mustache
         part(&q, (V){.21f * k, 1.38f, 0}, (V){.25f * k, 1.38f, 0}, .04f, .03f, 5, lit);
     }
-    float wind = t * (e->wind ? 9 : 1.4f);
+    float wind = t * 1.4f + 4 * PI * windUp(e) * windUp(e);
     part(&q, (V){0, .84f, -.3f}, (V){0, .84f, -.46f}, .03f, .03f, 5, HONEYWOOD);
     for (int k = -1; k <= 1; k += 2) {
         V hub = {0, .84f, -.46f}, ear = {.15f * k * cosf(wind), .84f + .15f * k * sinf(wind), -.46f};

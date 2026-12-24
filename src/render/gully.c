@@ -126,7 +126,7 @@ static void snaffler(const Enemy *e, V pos, float t) {
     part(&q, (V){h.x + .25f * (tip.x - h.x), h.y + .25f * (tip.y - h.y), h.z + .25f * (tip.z - h.z)}, (V){h.x + .85f * (tip.x - h.x), h.y + .85f * (tip.y - h.y), h.z + .85f * (tip.z - h.z)}, .065f, .065f, 7, 0xe0b078);
 }
 static void slinger(const Enemy *e, V pos, float t) {
-    float w = windUp(e), swing = t * (6 + 9 * w);
+    float w = windUp(e), swing = t * 6 + 4 * PI * w * w; // Whole turns, so letting go doesn't show
     bool proud = !e->stun && e->state == RECOVER && e->wait > 0;
     Stand q = upright(e, pos, t, .96f);
     if (e->stun > 20) {

@@ -25,8 +25,9 @@ void waybell(const Game *g) {
     if (behindHouse(area, (V){x, y, z}, 1.1f, 2.5f))
         return;
     bool rung = g->p.bells >> stop & 1, near = dist(g->p.x - x, g->p.z - z) < 2.2f;
+    float eager = clamp((3.2f - dist(g->p.x - x, g->p.z - z)) * .8f, 0, 1);
     // It nods to anybody who comes close. It can't help it.
-    float swing = (near ? .2f : .05f) * sinf(t * (near ? 4.4f : 1.3f));
+    float swing = (.05f + .15f * eager) * twoSpeeds(t, 1.3f, 4.4f, eager, 0);
     if (g->far.peal > 0 && g->far.bell == stop) // Somebody has just this minute arrived
         swing += .55f * g->far.peal / 30.f * sinf(g->far.peal * .42f);
     static Still still[FAR_STOPS];

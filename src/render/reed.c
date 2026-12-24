@@ -72,7 +72,7 @@ void harePose(Joint *p, V at, float angle, float size, float t, float phase, Har
                 .239f * spring * drive + .084f * sinf(t * 7.2f), .32f * sinf(t * 3.82f), 0);
     rotateJoint(p + SKULL, p + BODY, (V){0, .31f, .187f},
                 .31f * nap + .12f * sinf(t * 3.261f) + look * .55f - .56f * tilt,
-                .097f * sinf(t * 4.17f) + .162f * look * sinf(t * 3.18f),
+                .097f * sinf(t * 4.17f) + .162f * look * sinf(t * 3.18f) + .75f * motion.watch * (1 - drive),
                 .084f * sinf(t * 2.4f) - .261f * nap + .164f * look);
     float sniff = .078f * (1 - nap) * sinf(t * 17.633f) * clamp(1.21f * sinf(t * 3.04f), 0, 1);
     rotateJoint(p + JAW, p + SKULL, (V){0, .336f, .348f}, sniff, 0, 0);

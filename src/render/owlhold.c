@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "rig.h"
+#include "manners.h"
 
 // Owlhold. The gatehouse has an owl's face, and the hall behind it is one
 // long room. Everything that stays put is baked once. Lamps, the wolf and the
@@ -215,6 +216,8 @@ void owlRoad(const Game *g) {
                      b->stride, b->speed / species[HOUND].speed};
     if (!b->here)
         self = (WolfPose){.yaw = n ? PI : -2.25f, .lie = 1};
+    self.yaw = turnTo(g, 3000, self.yaw);
+    self.lie = easeTo(g, 3001, self.lie, .035f), self.sit = easeTo(g, 3002, self.sit, .045f), self.look = easeTo(g, 3003, self.look, .06f), self.joy = easeTo(g, 3004, self.joy, .03f);
     contact(BELLBOUGH, at.x, at.z, .85f, .95f, 150);
     denWolf(earth(at.x, at.z), &self, t, 1.12f, footing(BELLBOUGH, at.x, at.z, self.yaw, 1), 0);
     stats.actors++;
@@ -236,16 +239,18 @@ void owlRoad(const Game *g) {
             q.stride = play ? remainderf(a * 7, 2 * PI) : 0;
             q.joy = 1;
             q.sit = !play;
-            if (play) {
-                x += r * sinf(a);
-                z += r * cosf(a);
-            }
+            // Off the ring and onto their haunches, and off again
+            float out = easeTo(g, 3010 + i, play, .03f);
+            q.pace = .3f * out, q.sit = easeTo(g, 3015 + i, q.sit, .05f), q.stride = remainderf(a * 7, 2 * PI);
+            x += out * r * sinf(a);
+            z += out * r * cosf(a);
         } else if (i == 2) {
             q.sit = 1;
             q.look = d < 7 ? clamp(remainderf(side - q.yaw, 2 * PI), -.85f, .85f) : .4f * sinf(t * .7f);
             q.joy = d < 4;
         } else
             q = (WolfPose){.yaw = 2.2f, .lie = 1};
+        q.yaw = turnTo(g, 3020 + i, q.yaw), q.joy = easeTo(g, 3025 + i, q.joy, .03f);
         contact(BELLBOUGH, x, z, .8f * size, .9f * size, 110);
         denWolf(earth(x, z), &q, t + i * 1.7f, size, footing(BELLBOUGH, x, z, q.yaw, size), 1 + i);
         stats.actors++;

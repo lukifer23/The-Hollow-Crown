@@ -1,4 +1,5 @@
 #include "humanoid.h"
+#include "manners.h"
 
 // Counter-rotate the forearm's bind slope after solving toward the grip.
 // The thumb closes around the same point used to attach carried objects.
@@ -156,8 +157,10 @@ void poseArms(Joint *j, const Pose *p, float step) {
             reachHand(j, k, (V){s * .245f, 1.056f, .423f}, (V){s * .56f, -.92f, -.43f}, s * .19f);
             continue;
         }
-        if (gesture(j, p, k))
+        if (gesture(j, p, k)) {
+            mannerHand(j, p, k);
             continue;
+        }
         if (p->surfing) {
             high = s * (.404f - .55f * p->turnSpeed) + .091f * p->breath;
             low = -.384f - .541f * p->soar;
@@ -196,5 +199,6 @@ void poseArms(Joint *j, const Pose *p, float step) {
         rotateJoint(j + ELBOW_L + k, j + ARM_L + k, (V){x, .963f, 0}, low, 0, 0);
         rotateJoint(j + PALM_L + k, j + ELBOW_L + k, (V){x, .742f, .066f}, .131f, s * .081f,
                     -.032f * s);
+        mannerHand(j, p, k);
     }
 }

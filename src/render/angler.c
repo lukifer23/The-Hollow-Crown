@@ -45,7 +45,7 @@ static void swimmer(int kind, int lane, V mid, float half, float low, float high
         y = low + .05f + .015f * sinf(t + lane);
     float size = big ? .62f : eel ? .36f : kind == RAINDROP || kind == LANTERN_GUPPY ? .2f : kind == MOON_CARP || kind == TOMORROW_TROUT ? .36f : .29f;
     Frame f = stood((V){x, y, z}, turn, size);
-    drawFish(kind, &f, t + lane * 3, .28f * sinf(t * (3 + speed * 9) + lane));
+    drawFish(kind, &f, t + lane * 3, .28f * twoSpeeds(t, 3, 12, clamp(speed, 0, 1), lane));
 }
 void fishTank(const Game *g) {
     const Save *p = &g->p;

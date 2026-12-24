@@ -1348,7 +1348,7 @@ bronze = lambda r,g,b: g>r+34 and g>b+8 and g>90
 assert pixels_in(march["greatBell"],(180,120,460,400),bronze)>9000
 delta = ImageChops.difference(print_at(23),march["bellCut"].crop((47,95,215,287)))
 assert max(ImageStat.Stat(delta).mean) < 2.1
-assert pixels_in(march["cupGlow"],(270,285,296,306),lambda r,g,b:min(r,g,b)>140)>50
+assert pixels_in(march["cupGlow"],(270,296,296,317),lambda r,g,b:min(r,g,b)>140)>50
 print("PASS the March, three boards, five signals, a great bell, its print and a cup after dark")
 
 # The title page: a finished traveler on the overlook, two empty slots, the

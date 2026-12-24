@@ -646,6 +646,10 @@ Then it sends a ray through the patch, builds the area again, and prints the add
 
 With `nosy` it looks at things instead. It plays each journey, and every time something new is saved, three copies of the game set out from there. Each works out where it can walk to and goes up to twenty things in a shuffled order. Stories are written in one order and children pick another, and then a save can have something seen with a step missing before it. The game won't write that down. The shuffle matters: things that belong together are numbered in story order.
 
+**How people stand about** is in `src/render/manners.c`. Only drawing knows about it, so nothing there is saved and nobody's day changes. Each person drawn lately has a small memory: which way they've got to in turning round, when they last waved, and where their hands and head were. `mannersOf` turns that into a pose. If a pose changes all at once, `softenPose` and `softenHands` carry on from the old one. Animals use `turnTo` and `easeTo`, and `noticing` says how far to turn a head to look at you.
+
+`tests/film.c` walks up to everybody, talks to them and walks away, and measures every hand, boot and head at every tick. `tests/jerks.c` follows everything with joints through the recorded journeys and compares each corner with where it was two ticks before. It leaves out you, anything beside another just like it, and camera cuts.
+
 ## The Starless Isles
 
 `isleplan.c` has nine round islands and nine round things on them. `isleSolid` says no to anywhere that isn't on an island, but only for somebody on the ground. In the air `isleStep` moves the traveler with nothing underneath, and a quarter of the usual weight (`ISLE_FALL`, `ISLE_JUMP`). On landing, `islesTick` checks the ground. A near miss slides to the edge, and a real one is carried back by a cloud to the last place they stood. A save made in mid air keeps that place too.

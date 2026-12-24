@@ -1,4 +1,5 @@
 #include "humanoid.h"
+#include "manners.h"
 
 // All targets are local to the pelvis. Straight limbs point down in the
 // author's bind pose. The bend plane follows a chosen direction (the pole).
@@ -139,6 +140,19 @@ static Foot placement(const Pose *p, int sign) {
         height += p->spring * (sign < 0 ? .263f : .197f);
         z -= p->spring * (sign < 0 ? .27f : .055f);
         heel += p->spring * (sign < 0 ? .741f : .21f);
+    }
+    if (p->pivot && !p->airborne && !p->evading) {
+        // Turning on the spot. The planted boot stays where it is while the
+        // body goes round above it, then it's lifted and put down again ahead.
+        float u = fmodf(p->foot / (2 * PI) + (sign > 0 ? .5f : 0), 1), w = p->pivot * (1 - strength);
+        float lift = u < .5f ? 0 : sinf(PI * (2 * u - 1));
+        float ahead = u < .5f ? .29f - 1.16f * u : -.29f * cosf(PI * (2 * u - 1));
+        float turn = w * ahead, across = x * cosf(turn) + z * sinf(turn);
+        z = z * cosf(turn) - x * sinf(turn);
+        x = across;
+        facing += turn;
+        height += .062f * lift * fabsf(w);
+        heel += .17f * lift * fabsf(w);
     }
     if (p->evading) {
         evadeStep(p, sign, &x, &z, &height, &heel);
@@ -311,6 +325,7 @@ static void fitCoat(Joint *j, int cut) {
 
 void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     Joint *j = r->pose;
+    softenPose(&p);
     float step = armDrive(&p);
     float bounce = -.016f - .028f * p.stride * cosf(2 * p.phase) + p.push * .012f;
     float drop = p.lift + bounce - .13f * p.land;
@@ -339,6 +354,16 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
                 right.at.x -= shift;
                 p.roll += .042f * transfer;
                 p.tilt -= .017f * transfer;
+            }
+            if (p.sway && !p.surfing && !p.attacking && !p.guard) {
+                // Hips over one boot, shoulders the other way to make up for it.
+                float shift = .043f * p.sway * (1 - strength), width = shift * a->height * a->breadth;
+                feet.x += cosf(angle) * width;
+                feet.z -= sinf(angle) * width;
+                left.at.x -= shift;
+                right.at.x -= shift;
+                p.roll -= 1.15f * shift;
+                p.tilt += .8f * shift;
             }
             drop -= .066f * side * side;
             p.roll -= .111f * side;
@@ -391,6 +416,7 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     if (p.offDuty && p.role != SHEPHERD)
         p.role = -1; // Free arm swing without losing the resident's proportions.
     poseArms(j, &p, step);
+    softenHands(j, &p);
     if (p.cut)
         fitCoat(j, p.cut);
     cloth(j, &p, step);

@@ -167,8 +167,9 @@ static void answer(Game *g) {
                                       "Two lamps   /   On to Saltwake",
                                       "All three lit!   A note from Bess"};
     note(g, lit[f->leg]);
+    float yaw = f->yaw;
     settle(f, f->leg + 1);
-    f->yaw = g->p.yaw;
+    f->yaw = yaw; // Still looking wherever he was looking
 }
 void tendTern(Game *g, bool reset) {
     FlightPath *f = &g->tern;

@@ -1,6 +1,8 @@
 #include <stdlib.h>
+#include <string.h>
 #include "dungeon.h"
 #include "interface.h"
+#include "manners.h"
 #include "rig.h"
 #include "thicket.h"
 #define window tallWindow
@@ -113,7 +115,12 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
         return;
     bool close = dist(g->p.x - at.x, g->p.z - at.z) < reach;
     float to = atan2f(g->p.x - at.x, g->p.z - at.z);
-    float face = close ? to : home + .18f * sinf(g->poseTime * DT * .31f + seed);
+    Manners m = mannersOf(g, seed, at, close ? to : home + .18f * sinf(g->poseTime * DT * .31f + seed), reach > 0, close);
+    float face = m.face;
+    m.asleep = who.outfit & DOZING_OFF;
+    m.talking &= !m.asleep;
+    if (who.outfit & SITTING_DOWN && m.habit != WAVING && m.habit != HEAD_SCRATCH && m.habit != CHIN_REST)
+        m.habit = AT_EASE;
     other.p = (Save){.hp = 100, .area = g->p.area, .x = at.x, .z = at.z, .yaw = face, .hair = who.hair, .skin = who.skin,
                      .style = who.style, .coat = who.coat, .features = who.features, .outfit = who.outfit & (DOZING_OFF - 1)};
     other.sitting = who.outfit & SITTING_DOWN;
@@ -127,7 +134,15 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     guestHeight = who.outfit & STILL_SMALL ? .74f : 1;
     float away = dist(eye.x - at.x, eye.z - at.z);
     guestFar = (away > 10) + (away > 21); // The same as everybody else in town
+    if (m.talking) { // They know what they're saying
+        memcpy(other.msg, g->msg, sizeof other.msg);
+        other.speaking = g->speaking;
+    }
+    guestManners = &m;
+    guestTalking = m.talking;
     traveler(&other, at, face);
+    guestManners = NULL;
+    guestTalking = false;
     if (away < 24 && showery(g) && !other.sitting)
         neighborUmbrella(g, seed, at, face, guestHeight);
     guestFar = 0;

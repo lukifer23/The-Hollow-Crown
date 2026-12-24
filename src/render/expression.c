@@ -1,4 +1,5 @@
 #include "expression.h"
+#include "dungeon.h"
 #include "humanoid.h"
 #include "memories.h"
 #include <assert.h>
@@ -118,10 +119,14 @@ static int syllable(const Game *g, int fallback) {
 }
 void expression(const Game *g, const Joint *head, Color skin, int who, int style) {
     bool player = who < 0;
-    bool talking = !player && g->page == TALK && g->dialog == who;
+    bool talking = !player && ((g->page == TALK && g->dialog == who) || guestTalking);
     int clock = g->poseTime + ((who + 1) * 53);
     int mood = 0, mouth = 0, glance = 0;
-    if (player) {
+    if (player && guestTalking) {
+        mouth = syllable(g, 11);
+        if (g->speaking % 236 > 30 && g->speaking % 236 < 92)
+            mood = 7;
+    } else if (player) {
         if (g->attack || g->shield || g->dodge) {
             mood = 2;
             mouth = 1;

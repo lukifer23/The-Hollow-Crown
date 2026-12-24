@@ -8,10 +8,12 @@ static void cornBird(Rig *r, float t, float phase, float pace, float feed) {
                                   0x432d40, 0xffb234, 0x292440, 0xffffff};
     paintRig(r, cream, COUNT(cream));
     Joint *p = r->pose;
-    float dip = feed * (1.32f + .122f * sinf(t * 8.91f)) + .075f * sinf(t * 2.13f);
-    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .511f, .242f}, dip, .048f * sinf(t * 2.14f), 0);
+    // Up on its toes, both wings out, and a good flap. Then back to breakfast.
+    float flap = fidget(t, 11.3f, 1.7f) * (1 - pace), care = noticed(p + BODY, t) * (1 - .8f * feed);
+    float dip = feed * (1.32f + .122f * sinf(t * 8.91f)) * (1 - flap) + .075f * sinf(t * 2.13f) - .3f * flap;
+    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .511f, .242f}, dip, .048f * sinf(t * 2.14f) + .5f * care, 0);
     rotateJoint(p + SKULL, p + TENDRIL0, (V){0, 1.042f, .29f},
-                .066f * sinf(phase) * pace - .41f * feed, .482f * sinf(t * 1.39f) * (1 - pace),
+                .066f * sinf(phase) * pace - .41f * feed, .482f * sinf(t * 1.39f) * (1 - pace) * (1 - fabsf(care)) + .55f * care,
                 .098f * sinf(t * 2.647f));
     for (int i = 0; i < 2; i++) {
         float j = i ? 1 : -1;
@@ -19,7 +21,7 @@ static void cornBird(Rig *r, float t, float phase, float pace, float feed) {
         rotateJoint(p + LEG0 + i, p + BODY, (V){.13f * j, .307f, -.022f}, swing * .72f * pace, 0,
                     0);
         rotateJoint(p + SAIL0 + i, p + BODY, (V){j * .204f, .6f, .023f}, .033f * sinf(t * 2.94f), 0,
-                    j * (.038f + .167f * pace + .091f * pace * sinf(t * 14)));
+                    j * (.038f + .167f * pace + .091f * pace * sinf(t * 14) + flap * (1.45f + .5f * sinf(t * 21))));
     }
     drawModel(r, &barleyGoose);
 }
@@ -30,9 +32,10 @@ static void hollowOwl(Rig *r, float t, float flight, float sleeping) {
     paintRig(r, indigo, COUNT(indigo));
     Joint *p = r->pose;
     // A quick twist, a pause, then a tilt in the opposite direction.
+    float care = noticed(p + BODY, t) * (1 - sleeping) * (1 - flight);
     float watch = clamp(2.6f * sinf(t * 1.42f), -1, 1) * (1 - sleeping);
     rotateJoint(p + SKULL, p + BODY, (V){0, .583f, .042f},
-                .399f * sleeping + .07f * sinf(t * 1.66f), (.466f - .32f * flight) * watch,
+                .399f * sleeping + .07f * sinf(t * 1.66f), (.466f - .32f * flight) * watch * (1 - fabsf(care)) + 1.1f * care,
                 .197f * sinf(t * 2.27f) * (1 - flight));
     for (int i = 0; i < 2; i++) {
         float k = i ? 1 : -1;
@@ -51,12 +54,13 @@ static void cragGoat(Rig *r, const Joint *base, Point grade, float size, float t
     paintRig(r, dusk, COUNT(dusk));
     Joint *p = r->pose;
     float bob = .037f * sinf(t * 2.36f) + .053f * pace * sinf(phase * 2);
-    float lower = 1.71f * graze * (1 - pace);
+    float toss = fidget(t, 12.1f, 1.1f) * (1 - pace), care = noticed(base, t) * (1 - .8f * graze);
+    float lower = 1.71f * graze * (1 - pace) * (1 - toss) - .34f * toss * cosf(t * 13);
     rotateJoint(p + BODY, base, (V){0, .762f, 0}, -atanf(grade.z), 0, atanf(grade.x));
     p[BODY].pos.y += size * (.008f * sinf(t * 2.187f) - pace * (.025f + .046f * cosf(phase * 2)));
-    rotateJoint(p + NECK_RUFF, p + BODY, (V){0, .884f, .308f}, lower, 0, 0);
+    rotateJoint(p + NECK_RUFF, p + BODY, (V){0, .884f, .308f}, lower, .5f * care, 0);
     rotateJoint(p + SKULL, p + NECK_RUFF, (V){0, 1.255f, .436f}, bob + .112f * pace - .29f * lower,
-                .372f * sinf(t * 1.64f) * (1 - pace), .054f * sinf(t * 3.12f));
+                .372f * sinf(t * 1.64f) * (1 - pace) * (1 - fabsf(care)) + .5f * care, .054f * sinf(t * 3.12f));
     for (int i = 0; i < 2; i++) {
         int s = i ? 1 : -1;
         rotateJoint(p + EAR0 + i, p + SKULL, (V){s * .133f, 1.389f, .471f}, .414f * pace,

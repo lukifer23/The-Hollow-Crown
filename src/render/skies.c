@@ -132,7 +132,7 @@ static void station(const Game *g, float t, const Weather *w) {
     // The sock hangs limp, or stands straight out, or somewhere in between.
     V last = {x, top - .24f, z};
     for (int k = 0; k < 5; k++) {
-        float droop = (1 - blow) * (.5f + .12f * k) + .05f * sinf(t * (3 + 5 * blow) + k), out = .34f * cosf(droop * 1.3f), fall = .34f * sinf(droop * 1.3f);
+        float droop = (1 - blow) * (.5f + .12f * k) + .05f * twoSpeeds(t, 3, 8, blow, k), out = .34f * cosf(droop * 1.3f), fall = .34f * sinf(droop * 1.3f);
         V next = {last.x - out, last.y - fall, last.z + .07f * sinf(t * 2.6f + k) * blow};
         limb(last, next, .17f - .022f * k, .155f - .022f * k, 8, k % 2 ? MAST : 0xff8a3a);
         last = next;

@@ -38,6 +38,15 @@ enum AnimalBone {
 _Static_assert((int)THIGH1 < MAX_JOINTS, "Sunhart leg joints exceed rig capacity");
 enum Paint { HIDE, RIDGE, BELLY, CREST, SAFFRON, MEMBRANE, AMBER, ONYX, GLINT, TAWNY };
 
+float noticing(V at, float angle, float t); // manners.c
+// Now and then, for a moment, between nought and one
+static inline float fidget(float t, float every, float lasts) {
+    float u = fmodf(fabsf(t), every) / lasts;
+    return u < 1 ? sinf(PI * u) : 0;
+}
+static inline float noticed(const Joint *body, float t) {
+    return noticing(body->pos, atan2f(body->z.x, body->z.z), t);
+}
 void animalFeet(Joint *j, const Joint *root, StepKind kind, float phase, float effort, Point grade,
                 HartSpring spring);
 void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed, float size,
@@ -46,6 +55,7 @@ typedef struct {
     float speed, alert, bank;
     Point grade;
     bool nest;
+    float watch;
 } HareMotion;
 void harePose(Joint *p, V at, float angle, float size, float t, float phase, HareMotion motion);
 void trailHare(const Buddy *b, int area, float height, float t, int worn);

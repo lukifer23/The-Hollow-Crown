@@ -81,6 +81,27 @@ void storytelling(const Game *g, Pose *p) {
         p->nod += .151f * turn;
 }
 
+// Everybody who came to the valley later. They change what they're doing with
+// their hands every couple of seconds, and stop when they've finished talking.
+void guestTalk(const Game *g, Pose *p, int seed) {
+    static const uint8_t cues[] = {OPEN_HAND, PALM_UP, FINGER_POINT, OPEN_HAND, PROMISE, PALM_UP, FINGER_POINT};
+    int beat = g->speaking / 118, t = g->speaking % 118 - 14, pick = seed * 3 + beat;
+    float left = clamp((3 * strlen(g->msg) + 8.f - g->speaking) * .045f, 0, 1);
+    float emphasis = rise(t / 24.f) * rise((86 - t) / 26.f) * left;
+    float alive = sinf(.041f * g->poseTime + seed), turn = rise((t + 4) / 18.f) * rise((62 - t) / 24.f) * left;
+    p->talking = true;
+    p->hand = (seed + beat) & 1;
+    p->cue = cues[pick % COUNT(cues)];
+    float side = p->hand ? 1 : -1;
+    p->gesture = emphasis;
+    p->swing = sinf(t * .201f) * emphasis;
+    p->turn = .029f * alive - .1f * side * emphasis;
+    p->lean = -.01f + .024f * alive + .07f * turn;
+    p->look = .038f * alive + (p->cue == FINGER_POINT ? .3f : .07f) * side * turn;
+    p->tilt = .05f * alive + .07f * side * turn;
+    p->nod = (.056f * sinf(.099f * g->speaking) + .032f * sinf(.17f * g->speaking)) * left + (p->cue == PROMISE ? .12f * turn : 0);
+}
+
 bool speakingHand(Joint *j, const Pose *p, int k) {
     if (k != p->hand)
         return false;

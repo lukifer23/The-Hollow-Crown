@@ -52,6 +52,8 @@ typedef struct {
     float turnSpeed, push, direction, vertical, land, elapsed, nod, tilt;
     float gesture, evadeAge, work, welcome, swing;
     int beat, cue, hand;
+    float pivot, foot, sway, habitWeight, habitAge; // Standing about. See manners.c
+    int habit, carry; // Whose movements to carry on with, plus one
     float brace, ready, link, plant, closeGuard;
     float gather, previous, soar, spring, wing;
     int form, age;
@@ -101,6 +103,7 @@ void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V t
 void reachHand(Joint *j, int k, V target, V pole, float wrist);
 enum { OPEN_HAND, FINGER_POINT, PALM_UP, PROMISE, SALUTE, SPECTACLES };
 void storytelling(const Game *g, Pose *p);
+void guestTalk(const Game *g, Pose *p, int seed);
 bool speakingHand(Joint *j, const Pose *p, int k);
 int glanceAt(const Game *g, int role);
 void occupation(const Game *g, Pose *pose);

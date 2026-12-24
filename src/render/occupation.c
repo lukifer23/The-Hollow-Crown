@@ -18,6 +18,7 @@ enum {
     LEAF
 };
 #include "workshop.h"
+#include "manners.h"
 
 static float ease(float t) {
     t = clamp(t, 0, 1);
@@ -222,6 +223,8 @@ bool workHand(Joint *j, const Pose *p, int k) {
     } else
         return false;
     reachHand(j, k, to, (V){s * .738f, -.892f, -.663f}, s * .204f);
+    if (k == helloHand(p))
+        helloPalm(j, k, sinf(p->welcome * 11.64f));
     return true;
 }
 

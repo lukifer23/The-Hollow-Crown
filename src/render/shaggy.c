@@ -533,21 +533,21 @@ static void dogDown(Bones *b, float breath) { // Like a lion outside a library
     }
 }
 static void dogPose(Bones *b, const Sitter *s, float look, int mood) {
-    float t = s->t, breath = .009f * sinf(t * 1.9f), glad = s->happy > 0 ? 1 : 0, wag = sinf(t * (glad ? 12 : 2.6f)) * (glad ? 1 : .3f);
+    float t = s->t, breath = .009f * sinf(t * 1.9f), glad = clamp(s->happy / 45.f, 0, 1), wag = (1 - glad) * .3f * sinf(t * 2.6f) + glad * sinf(t * 12);
     memset(b, 0, sizeof *b);
     b->pivot = .5f;
     b->shut = blink(t + .5f, 4.4f, .2f);
     b->prick = .4f * sinf(floorf(t * .7f) * 2.3f);
     b->yaw = look;
     b->gape = b->pant = glad || s->pace > .5f ? .6f + .2f * sinf(t * 11) : 0;
-    b->cock = glad ? .16f * sinf(t * 1.1f) : 0;
+    b->cock = glad * .16f * sinf(t * 1.1f);
     float low = 0;
     switch (mood) {
     case TUMMY: { // Four feet in the air, and no shame at all
         dogStand(b, &(Sitter){.t = t}, t);
-        b->tip = PI + .16f * sinf(t * 3.1f) * (glad ? 1 : .4f), b->rise = -.3f;
+        b->tip = PI + .16f * sinf(t * 3.1f) * (.4f + .6f * glad), b->rise = -.3f;
         for (int i = 0; i < 4; i++) {
-            float k = i % 2 ? 1 : -1, w = .05f * sinf(t * 5 + i * 1.7f) * (glad ? 1 : .4f), kick = i == 3 && glad ? .06f * sinf(t * 24) : 0; // That one goes by itself
+            float k = i % 2 ? 1 : -1, w = .05f * sinf(t * 5 + i * 1.7f) * (.4f + .6f * glad), kick = i == 3 ? glad * .06f * sinf(t * 24) : 0; // That one goes by itself
             limbs(b, i, (V){.13f * k, .42f, i < 2 ? .24f : -.3f}, (V){.17f * k + w, .14f + kick, i < 2 ? .4f : -.4f + kick}, .2f, .2f, i < 2 ? -1 : 1, .03f * k, .08f);
         }
         b->head = (V){.02f * wag, .68f, .5f};
@@ -623,7 +623,7 @@ static void dogPose(Bones *b, const Sitter *s, float look, int mood) {
     // Up, over, and down one side, like a big feathery question mark. Lying
     // down, it's more of a comma. Gladness starts at the tail and goes forward.
     V root = add(b->back[0].at, (V){0, .03f, .02f}, 1), swing = {.2f * wag, 0, 0};
-    float up = 1 - low, sweep = .05f * wag * (glad ? 1 : .2f);
+    float up = 1 - low, sweep = .05f * wag * (.2f + .8f * glad);
     b->back[0].at.x += sweep, b->back[1].at.x += .6f * sweep;
     root.x += sweep;
     trail(b, root, add(root, (V){.4f * swing.x, .3f * up + .01f, -.14f - .12f * low}, 1), add(root, (V){swing.x + .24f * low, .42f * up - .06f * low, .02f - .3f * low}, 1), add(root, (V){1.3f * swing.x + .1f + .3f * low, .2f * up - .07f * low, .2f - .12f * low}, 1));

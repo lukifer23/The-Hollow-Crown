@@ -171,7 +171,7 @@ void drawHat(const Joint *neck, int id, int style, float t) {
 void drawAntlers(const Joint *skull, int id, float t, float speed) {
     if (id == ANTLER_RIBBONS)
         for (int k = -1; k <= 1; k += 2) {
-            float f = (.03f + .1f * speed) * sinf(t * (3 + 5 * speed) + k);
+            float f = (.03f + .1f * speed) * twoSpeeds(t, 3, 8, clamp(speed, 0, 1), k);
             V at = {.36f * k, 2.36f, .85f};
             bow(skull, at, .82f, 1, f, 0xff5c8f, 0xd63a70);
             sheet(skull, at, addV(at, (V){.05f * k, 0, 0}), addV(at, (V){(.12f + f) * k, -.42f, -.12f - .2f * speed}),

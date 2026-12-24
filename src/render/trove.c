@@ -543,10 +543,10 @@ static void atTheCottage(const Game *g, float t) {
     if (!inView(10, -18, 9) || dist(eye.x - 10, eye.z + 18) > 40)
         return;
     if (setShown(p, LOST_BELLS)) {
-        float x = DOOR_BELLS_X + .1f, z = -15.2f, y = ground(x, z), ring = g->trove.bell > 360 ? 1 : 0;
+        float x = DOOR_BELLS_X + .1f, z = -15.2f, y = ground(x, z), ring = clamp((g->trove.bell - 330) / 60.f, 0, 1);
         limb((V){x - .58f, y + 2.3f, z}, (V){x + .58f, y + 2.3f, z}, .035f, .035f, 5, 0x7a5236);
         for (int i = 0; i < SET_SIZE; i++)
-            smallBell((V){x - .5f + .143f * i, y + 2.28f - .05f * (i % 2), z}, .42f, bellInk[i], (.1f + .4f * ring) * sinf(t * (1.6f + 5 * ring) + i * .8f));
+            smallBell((V){x - .5f + .143f * i, y + 2.28f - .05f * (i % 2), z}, .42f, bellInk[i], (.1f + .4f * ring) * twoSpeeds(t, 1.6f, 6.6f, ring, i * .8f));
     }
     if (setShown(p, PAINTED_STONES))
         for (int i = 0; i < SET_SIZE; i++) {

@@ -1,5 +1,6 @@
 #include "interface.h"
 #include "animal.h"
+#include "manners.h"
 
 Point footing(int area, float x, float z, float yaw, float size) {
     float s = sinf(yaw), c = cosf(yaw);
@@ -98,19 +99,20 @@ void showWildlife(const Game *g) {
             continue;
         float r = kinds[h->kind].radius;
         int first = nv;
+        float face = turnTo(g, 4000 + (int)(h->den.x * 97 + h->den.z * 8191), a->face);
         if (stats.census && faunaFramed(x, surface(area, x, z) + a->lift + r * h->size, z))
             stats.wildFramed++;
         contact(area, x, z, r * 1.46f, r * 1.34f, a->lift > 0 ? 78 : 149);
         if (h->kind >= IVI_PAGES)
-            valleyAnimal(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face,
+            valleyAnimal(h->kind, (V){x, surface(area, x, z) + a->lift, z}, face,
                          t + h->key * 2.43f, a->phase, a->pace, h->size,
-                         h->kind == LOCKET_OWL ? (Point){0} : footing(area, x, z, a->face, h->size),
+                         h->kind == LOCKET_OWL ? (Point){0} : footing(area, x, z, face, h->size),
                          a->flight, a->forage);
         else
-            wildModel(h->kind, (V){x, surface(area, x, z) + a->lift, z}, a->face,
+            wildModel(h->kind, (V){x, surface(area, x, z) + a->lift, z}, face,
                       t + h->key * 2.43f, a->phase, a->pace, h->size,
                       (h->kind == WIND_FAWN || h->kind == FOLD_LAMB || h->kind == MEADOW_HARE)
-                          ? footing(area, x, z, a->face, h->size)
+                          ? footing(area, x, z, face, h->size)
                           : (Point){0},
                       a->forage);
         stats.wildTris += (nv - first) / 3;

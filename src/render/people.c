@@ -2,6 +2,8 @@
 #include "memories.h"
 #include "expression.h"
 #include "conversations.h"
+#include "manners.h"
+#include "dungeon.h"
 
 enum Material {
     WOOL,
@@ -252,7 +254,7 @@ static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool f
     drawModel(r, far ? &townDistant : clothes);
     if ((clothes == &residentsNear || clothes == &townField) && !far) {
         for (int i = 0; i < 2; i++) {
-            if (!i && channeling(p))
+            if ((!i && channeling(p)) || i == helloHand(p))
                 drawModel(r, &openPalm);
             else if (!p->talking || p->hand != i)
                 drawModel(r, i ? &fistRight : &fistLeft);
@@ -278,7 +280,7 @@ Look residentLook(int id) {
                   residents[index].skin, residents[index].scarf};
 }
 enum { AT_WORK, VISITING, SEATED_GUEST };
-static void neighborly(const Game *g, int id, V feet, float angle, float distance, int visit) {
+static void neighborly(const Game *g, int id, V feet, float angle, float distance, int visit, const Manners *m) {
     if (distance > 33)
         return;
     int index = actorIndex(id);
@@ -308,6 +310,8 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
             p.nod += .062f * sinf(g->speaking * .064f);
         }
     }
+    if (m->talking && visit)
+        storytelling(g, &p);
     if (visit == SEATED_GUEST) {
         p.atTable = p.seated = true;
         p.lift = .713f / a->height - .806f;
@@ -348,11 +352,18 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
         p.lean += rest * (.064f + .041f * p.breath);
         p.nod -= .086f * rest;
     }
+    if (!table) {
+        Manners own = *m;
+        own.sway *= rest;
+        withManners(&p, &own);
+    }
+    guestTalking = visit && m->talking;
     skeleton(&r, a, feet, angle, p);
     static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0,
                                             2, 3, 1, 5, 3, 2, 5, 0, 4, 1, 3, 5, 2, 3, 0};
     if (distance <= 10.f)
         expression(g, r.pose + NECK, a->skin, id, eyeStyle[index]);
+    guestTalking = false;
     body(&r, &residentsNear, distance > 10.f,
          id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER, p.talking,
          id == KEEPER ? FEATURES
@@ -367,7 +378,10 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
 }
 
 void villager(const Game *g, int id, V feet, float angle, float distance) {
-    neighborly(g, id, feet, angle, distance, AT_WORK);
+    Manners m = mannersOf(g, id, feet, angle, false, false);
+    m.habit = AT_EASE; // They've plenty to do
+    m.talking = false;
+    neighborly(g, id, feet, angle, distance, AT_WORK, &m);
 }
 // Somebody from home, a long way from it. Still themselves, hat and all.
 void visitor(const Game *g, int id, V feet, float home, float reach, bool seated) {
@@ -376,7 +390,8 @@ void visitor(const Game *g, int id, V feet, float home, float reach, bool seated
     float d = dist(g->p.x - feet.x, g->p.z - feet.z);
     float face = d < reach ? atan2f(g->p.x - feet.x, g->p.z - feet.z) : home + .18f * sinf(g->poseTime * DT * .31f + id);
     contact(g->p.area, feet.x, feet.z, .5f, .42f, 150);
-    neighborly(g, id, feet, face, d, seated ? SEATED_GUEST : VISITING);
+    Manners m = mannersOf(g, 400 + id, feet, face, reach > 0, d < reach);
+    neighborly(g, id, feet, m.face, d, seated ? SEATED_GUEST : VISITING, &m);
     stats.actors++;
 }
 
@@ -442,6 +457,8 @@ static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
     }
 }
 
+bool guestTalking;
+const struct Manners *guestManners;
 float guestHeight = 1; // For somebody who hasn't finished growing
 int guestFar; // One, plainer hands and face. Two, right across the square: same colors, simpler hair and coat.
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
@@ -647,6 +664,15 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.lift -= .074f * recoil;
         p.nod -= .217f * recoil;
     }
+    if (guestManners) {
+        if (guestManners->talking)
+            guestTalk(g, &p, guestManners->who);
+        if (!guestManners->asleep)
+            withManners(&p, guestManners);
+    } else if (g->page == PLAY && !saddle && !p.seated && !p.airborne && !p.skating && !p.evading && !p.surfing && !p.laden && !p.leading) {
+        Manners idle = idleManners(g, feet, angle);
+        withManners(&p, &idle);
+    }
     p.cut = t.cut;
     Look look = playerLook;
     look.height *= guestHeight;
@@ -726,8 +752,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         }
     }
     // Tansy's third cup hangs from the belt, and lights itself outdoors after dark.
+    // It hangs clear of the elbow, or an arm that's resting would hide the light.
     if (g->p.march & CARRIED_WORD)
-        beltCup(transform(r.pose + WAIST, (V){.335f, .8f, -.06f}), cupLight(&g->p));
+        beltCup(transform(r.pose + WAIST, (V){.345f, .71f, -.06f}), cupLight(&g->p));
     if (p.wing > .001f)
         leafMantle(&r, &p, &g->p);
     if ((p.weapon && !(p.wing > 0 && p.fold >= 1)) || p.guard)

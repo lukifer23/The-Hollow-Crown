@@ -63,7 +63,7 @@ void paintRig(Rig *r, const Color *palette, int n) {
     for (int i = 0; i < n; i++)
         pigment(r, i, palette[i]);
 }
-static void modelVertices(const Rig *r, const Model *m, V *out) {
+void modelVertices(const Rig *r, const Model *m, V *out) {
     assert(m->count <= 1024);
     for (int i = 0; i < m->count; i++) {
         const JointPoint *p = m->points + i;

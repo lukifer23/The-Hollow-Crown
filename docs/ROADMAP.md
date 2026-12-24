@@ -62,7 +62,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.04 · What happened next.** [Seventy-five people have news](TRAVELERS_GUIDE.md#what-happened-next) after the ending, whichever ending it was, and there's a spare chair to sit in in every town.
 * [x] **1.05 · The book of everybody.** [87 people and friends have a page](TRAVELERS_GUIDE.md#the-book-of-everybody) in the bestiary, with a portrait, a clue to where they are and something learned by knowing them.
 * [x] **1.06 · Never lost.** ["What shall I do next?"](TRAVELERS_GUIDE.md#what-shall-i-do-next) in one press, somewhere to look up any place or person, lights along the path, and easier controls for small hands.
-* [ ] **1.07 · In motion.** Better movement for people, pets and creatures.
+* [x] **1.07 · In motion.** [Better movement](VALIDATION.md#107--in-motion) for people, pets and creatures.
 * [ ] **1.08 · Big and beautiful.** Buildings, architecture and terrain, starting with the earliest places, which are now the plainest.
 * [ ] **1.09 · A world that's busy.** More going on: people working and visiting, animals together, carts, boats and small surprises.
 * [ ] **1.10 · Safe and sound.** Nothing new. Reliability, and the full check on the original Tekko. A crowd in the village [still runs at 44 frames a second](VALIDATION.md#physical-104), so that too.

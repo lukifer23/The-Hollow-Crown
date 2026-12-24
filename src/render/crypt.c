@@ -401,7 +401,7 @@ static void wisp(const Enemy *e, V pos, float t) {
     taper(o.x, o.y - .04f, o.z, r, .01f, .3f + .12f * w + .03f * sinf(t * 13), 7, flame);
     taper(o.x, o.y - .1f, o.z, .06f, .01f, .2f, 5, 0xffffff);
     for (int i = 0; i < 5; i++) {
-        float a = t * (1.7f + 2 * w) + i * 1.257f, d = .42f + .1f * sinf(t * 2 + i);
+        float a = t * 1.7f + 2 * PI * w * w + i * 1.257f, d = .42f + .1f * sinf(t * 2 + i);
         taper(o.x + d * sinf(a), o.y + .18f * sinf(a * 1.7f), o.z + d * cosf(a), .035f, .005f, .1f, 4, flame);
     }
     aglow(first);

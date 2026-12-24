@@ -48,7 +48,7 @@ void petSitting(const Game *g, int pet) {
         flatCat(&(Sitter){.at = {x, .17f, z + .1f}, .turn = turn, .t = t, .size = 1.3f, .mood = hello ? KNEAD : fmodf(t, 24) < 9 ? LOAF : fmodf(t, 24) < 17 ? SIT_CAT : WASH, .who = ON_THE_PAGE});
     } else if (pet == SASHA_PET) {
         contact(HOME, x, z + .35f, .6f, .8f, 144);
-        bigDog(&(Sitter){.at = {x, .02f, z + .35f}, .turn = turn + .5f, .t = t, .size = 1.1f, .mood = hello || fmodf(t, 22) > 12 ? SIT_DOG : LIE, .who = ON_THE_PAGE, .happy = hello});
+        bigDog(&(Sitter){.at = {x, .02f, z + .35f}, .turn = turn + .5f, .t = t, .size = 1.1f, .mood = hello || fmodf(t, 22) > 12 ? SIT_DOG : LIE, .who = ON_THE_PAGE, .happy = hello ? 90 : 0});
     } else {
         taper(x, 0, z + .2f, .6f, .5f, .42f, 9, 0xc99a6a);
         taper(x, .41f, z + .2f, .49f, .42f, .05f, 9, 0xf4d29a);

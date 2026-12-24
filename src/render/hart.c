@@ -178,6 +178,7 @@ void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed
     float browse = clamp(graze, 0, 1) * (1 - gait.drive);
     float rhythm = sinf(t * 1.76f);
     V shoulder = {0, 1.187f, .526f}, poll = {0, 1.732f, .81f};
+    float care = noticing(origin, angle, t) * (1 - gait.drive) * (1 - .8f * browse) * (1 - reach);
     float neck = browse * 1.994f + rhythm * .043f - nod * .37f;
     float head = .067f * rhythm + .122f * speed * sinf(phase * 2) - .311f * browse - .37f * nod;
     if (reach > 0) {
@@ -195,9 +196,9 @@ void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed
         neck += reach * (stem - bend - neck);
         head += reach * (slope + arc - atan2f(.183f, 1.304f) - stem - head);
     }
-    rotateJoint(j + NECK_RUFF, j + BODY, shoulder, neck, .093f * s.turn * (1 - reach), 0);
+    rotateJoint(j + NECK_RUFF, j + BODY, shoulder, neck, .093f * s.turn * (1 - reach) + .4f * care, 0);
     rotateJoint(j + SKULL, j + NECK_RUFF, poll, head,
-                (.153f * sinf(t * 2.573f) * (1 - speed) + .337f * s.turn) * (1 - reach),
+                (.153f * sinf(t * 2.573f) * (1 - speed) * (1 - fabsf(care)) + .337f * s.turn) * (1 - reach) + .55f * care,
                 (.052f * sinf(t * 1.5f) - .45f * rock) * (1 - reach));
     for (int i = 0; i < 2; i++) {
         int side = i ? 1 : -1;

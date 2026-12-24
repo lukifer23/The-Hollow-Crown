@@ -18,6 +18,7 @@ enum {
     INK
 };
 #include "wick.h"
+#include "manners.h"
 void wick(const Game *g) {
     const Site *s = sites + WICK;
     if (!inView(s->x, s->z, 1.4f) || dist(s->x - eye.x, s->z - eye.z) > 31)
@@ -32,9 +33,9 @@ void wick(const Game *g) {
     float voice = talking ? clamp((1.53f - f) * 2, 0, 1) : 0;
     float hop = voice * .055f * fabsf(sinf(4.1f * f));
     float x = s->x, y = surface(BLACKROOT, x, s->z), z = s->z;
-    float face = talking                            ? yaw + PI + .19f
-                 : dist(g->p.x - x, g->p.z - z) < 6 ? atan2f(g->p.x - x, g->p.z - z)
-                                                    : -1.8f;
+    float face = turnTo(g, WICK, dist(g->p.x - x, g->p.z - z) < 6 ? atan2f(g->p.x - x, g->p.z - z) : -1.8f);
+    if (talking)
+        face = yaw + PI + .19f;
     Joint *b = r.pose;
     rootJoint(b, (V){x, y + hop, z}, face, 1);
     rotateJoint(b + BODY, b, (V){0, .194f, 0}, .067f * sinf(t * 4.1f), .045f * cosf(t * 3),

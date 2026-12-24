@@ -1,6 +1,7 @@
 #include "shoal.h"
 void showScene(const Game *g);
 #include "dungeon.h"
+#include "manners.h"
 #include "memories.h"
 #include "rig.h"
 static float viewSin, viewCos;
@@ -203,6 +204,7 @@ static void inspectFind(int id) {
 void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
+    beholder = g->page > CREATE && g->page != FIELD_GUIDE ? (V){p.x, 0, p.z} : (V){1e6f, 0, 1e6f};
     float t = g->tick * DT, gy = surface(a, p.x, p.z);
     day = !outside(a) && !openAir(a)
               ? 1

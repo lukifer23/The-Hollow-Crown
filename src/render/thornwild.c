@@ -383,19 +383,10 @@ void wildBody(const Enemy *e, int kind, V pos, float t) {
 // Another traveler, on the same bones as you. A copy of the game that nobody
 // plays holds the hair, the coat and the pose.
 static void rival(const Game *g) {
-    static Game other;
     const Site *s = sites + THISTLE;
     if (!inView(s->x, s->z, 2))
         return;
-    bool close = dist(g->p.x - s->x, g->p.z - s->z) < 5;
-    float home = -2.5f, to = atan2f(g->p.x - s->x, g->p.z - s->z), face = close ? to : home;
-    other.p = (Save){.hp = 100, .area = THORNWILD, .x = s->x, .z = s->z, .yaw = face, .hair = 3, .skin = 1, .style = 5,
-                     .coat = 2, .features = 1};
-    other.page = PLAY;
-    other.poseTime = g->poseTime + 97;
-    other.tick = g->tick + 97;
-    other.opt = g->opt;
-    traveler(&other, (V){s->x, 0, s->z}, face);
+    figure(g, (Guest){3, 1, 5, 2, 1, 0}, (V){s->x, 0, s->z}, -2.5f, 5, 98);
     // A tent for one, and a net that has never caught anything.
     float x = s->x + 3.6f, z = s->z - .7f;
     for (int k = -1; k <= 1; k += 2) {

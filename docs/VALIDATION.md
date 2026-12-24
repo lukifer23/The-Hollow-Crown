@@ -4232,3 +4232,64 @@ Times are in milliseconds.
 * **Both stick clicks** are in the controller's own list. Nobody has pressed one for this yet.
 * **Installed.** On the handheld the saves are the same, byte for byte, after installing and starting. It starts in 3.2 seconds. 1.05 is kept at `.pre-106`.
 * **Still to do by hand:** whether small hands like the two new settings, whether the lights are bright enough outdoors on the panel, and whether clicking a stick is easy or happens by accident.
+
+## 1.07 · In Motion
+
+Everybody turns, waves, fidgets and talks with their hands, and nobody spins on the spot.
+
+![Strips of film, eight frames each: Nod lifts a hand and waves, Dilly talks with both hands and looks into the distance, a hare sits up, and an owl turns its head](shots/motion/film.jpg)
+
+### What's new
+
+* **Everybody in the newer towns.** About sixty people were drawn the simple way. They faced you the moment you came close, and never moved a hand or their lips. Now they look first and then turn, a step at a time, with one boot planted. They wave the first time you come by, with an open hand. They put their weight on one leg and then the other. Each has three habits out of seven, like a stretch or a hand on the chin.
+* **The first villagers** take steps when they turn, and wave with an open hand rather than a fist.
+* **You** look about when you've stopped for a few seconds.
+* **Wild animals** turn their heads to watch you. Hares sit up, geese flap, lambs shake and goats toss their horns.
+* **One thing runs into the next.** If somebody's hands were on their hips when you said hello, they lower them. They used to be in one place and then in another.
+
+All of this is only drawing. Nobody's day goes any differently, and saves haven't changed.
+
+### Old faults, now mended
+
+| | What happened | Since |
+|---|---|---|
+| Later townspeople | Spun round to face you, up to half a turn between two frames | The first of them, at Bellwater |
+| Wick, owls | The same | They arrived |
+| Brass, the lantern bird | Turned to face whichever way you were facing each time you rang him on | He arrived |
+| The big wolf | Her tail thrashed about as she calmed down after a fuss | She arrived |
+| Sasha, waybells, tank fish, a windsock, some bells, five opponents | The same mistake: the time was multiplied by something that was changing | Each arrived |
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-107).
+
+* **Every route and check: 205 of 205,** and 205 of 205 with the memory and arithmetic checkers on.
+* **Filming:** the new check walks up to everybody who has news, talks to them and walks away. 67 people, and nobody's hand, boot or head goes further than 13 centimeters in a tick. The other eight aren't built like people. It's part of `make test`.
+* **Jumps:** the other new check follows everything with joints, except you, through all 108 journeys: 7,476,491 movements. Nothing jumps by its own size. With the old Wick put back, it finds him.
+* **Pictures:** all the graphics checks and all six parts of the visibility survey. They found that a resting arm hid the light in the blue cup, so the cup hangs lower now.
+* **Packaged journeys:** 108 of 108 play from start to finish with their rewards checked.
+* **Words:** 11,323 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **Flashing:** nothing flashes, in 24,974 looks at every journey.
+* **Mashing buttons and nosy children:** 108 of each, and nobody found anything.
+* **ARMv7, under emulation:** 205 of 205 routes and checks, the old saves and the sound.
+
+The package is 32.8 MB, SHA-256 `23d172afade0890c5b510188d560934043f1d72e6dcadcf9e9b627586c63142d`.
+
+### Physical 1.07
+
+The original Tekko, plugged in, at 480 wide with sound on. The village walk is the eleven seconds from 1.04, in the crowd by the bell, run in the order 1.06, 1.07, 1.07, 1.06.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [The crowd by the bell, 1.06](../benchmarks/tekko/1.07-bell-with-1.06-480.csv.gz) | 43.3, 44.1 | 18.2 | 36.4 | 37.1 | 43.5 |
+| [The crowd by the bell, 1.07](../benchmarks/tekko/1.07-bell-with-1.07-480.csv.gz) | 43.3, 44.0 | 18.2 | 36.4 | 37.2 | 38.2 |
+| [`sayhello`, playing](../benchmarks/tekko/1.07-sayhello-480.csv.gz) | 49.3 | 18.1 | 36.3 | 36.5 | 59.7 |
+| [`wild`, playing, with the animals](../benchmarks/tekko/1.07-wild-480.csv.gz) | 51.2 | 18.1 | 36.2 | 36.4 | 43.3 |
+
+Times are in milliseconds. All the new movement costs nothing that shows.
+
+* **Saving** took 55 ms at the most. Memory stayed under 50 MB.
+* **Installed on the original.** On the handheld the saves are the same, byte for byte, after installing and starting. It starts in 3.2 seconds. 1.06 is kept at `.pre-107`.
+* **Installed on the second,** straight from 1.03, with only the short check. Its saves are the same, byte for byte, after installing and starting. It starts in 3.4 seconds. 1.03 is kept at `.pre-107`.
+* **Still to do by hand:** whether people feel friendlier or fussier, and whether anybody waves too often.

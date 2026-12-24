@@ -148,7 +148,7 @@ void hare(V origin, float angle, float t, float size, float phase, float hop, in
 void trailHare(const Buddy *b, int area, float height, float t, int worn) {
     Point grade = footing(area, b->x, b->z, b->yaw, REED_SIZE);
     drawHare((V){b->x, height + .004f, b->z}, b->yaw, t, REED_SIZE, b->phase, true,
-             (HareMotion){b->speed, b->settled, b->bank, grade, false}, worn);
+             (HareMotion){b->speed, b->settled, b->bank, grade, false, noticing((V){b->x, height, b->z}, b->yaw, t)}, worn);
 }
 
 void restingFriend(V cushion, float angle, float t, float size, int kind, int worn) {
@@ -249,7 +249,7 @@ static void dogPose(Rig *r, const Enemy *e, const Joint *base, Point grade, floa
         V base = transform(p + BODY, (V){0, 1.19f, -.206f});
         V tip = transform(p + BODY, (V){0, 1.78f, -.206f});
         limb(base, tip, .076f, .044f, 6, 0xeeba47);
-        float a = t * (e->drive ? 12 : 2.57f);
+        float a = t * 2.57f + 6 * PI * (float)e->drive / RUSH_LENGTH;
         for (int s = -1; s <= 1; s += 2) {
             V prev = tip;
             for (int i = 1; i <= 8; i++) {
@@ -303,7 +303,9 @@ void denWolf(V at, const WolfPose *q, float t, float size, Point grade, int pup)
     paintRig(&r, coat, COUNT(coat));
     Joint *p = r.pose, base;
     float still = 1 - clamp(q->pace * 4, 0, 1), low = gaitMix(q->lie), sit = gaitMix(q->sit);
-    float breath = sinf(t * (1.4f + 1.1f * q->awake));
+    // Two speeds, one fading into the other. Changing the speed itself makes
+    // everything jump, because t is already a very big number.
+    float breath = (1 - q->awake) * sinf(t * 1.4f) + q->awake * sinf(t * 2.5f);
     rootJoint(&base, at, q->yaw, size);
     rotateJoint(p + BODY, &base, (V){0, .74f, 0},
                 -.52f * sit + .06f * q->pace * sinf(q->stride) - atanf(grade.z), 0,
@@ -335,10 +337,10 @@ void denWolf(V at, const WolfPose *q, float t, float size, Point grade, int pup)
     }
     animalFeet(p, &base, HOUND_STEP, q->stride, animalEffort(HOUND_STEP, q->pace), grade,
                (HartSpring){0});
-    float wag = q->awake * (.12f + .5f * q->joy), beat = t * (3 + 8 * q->joy);
-    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .852f, -.581f}, .5f * sit - .4f * low, wag * sinf(beat) + .7f * doze, 0);
+    float slow = q->awake * .12f * (1 - q->joy), glad = q->awake * .62f * q->joy;
+    rotateJoint(p + TENDRIL0, p + BODY, (V){0, .852f, -.581f}, .5f * sit - .4f * low, slow * sinf(t * 3) + glad * sinf(t * 11) + .7f * doze, 0);
     rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146f, -1.076f}, -.25f * low,
-                wag * sinf(beat - .5f) + .9f * doze, 0);
+                slow * sinf(t * 3 - .5f) + glad * sinf(t * 11 - .5f) + .9f * doze, 0);
     drawModel(&r, &denMother);
 }
 
@@ -527,17 +529,19 @@ void hillSheep(V origin, float angle, float t, float phase, float pace, float si
     Joint bed;
     rootJoint(&bed,origin,angle,size);
     float bounce = .009f * sinf(3.28f * t) - pace * (.013f + .032f * cosf(2 * phase));
-    rotateJoint(p + BODY, &bed, (V){0, .455f, 0}, -atanf(grade.z), 0, atanf(grade.x));
+    // All the way from the nose to the tail, and it feels much better afterwards
+    float shake = fidget(t, 13.7f, 1.2f) * (1 - pace) * sinf(t * 31), care = noticing(origin, angle, t);
+    rotateJoint(p + BODY, &bed, (V){0, .455f, 0}, -atanf(grade.z), 0, atanf(grade.x) + .075f * shake);
     p[BODY].pos.y += size * bounce;
     float nibble = (1 - pace) * forage * (id >= 0 ? gaitMix((sinf(t * 1.64f) + .14f) * 1.3f) : 1);
     rotateJoint(p + NECK_RUFF, p + BODY, (V){0, .536f, .246f}, 1.323f * nibble, 0, 0);
-    rotateJoint(p + SKULL, p + NECK_RUFF, (V){0, .653, .285}, look * .52f, .24f * sinf(t * 2.39f),
-                .053f * sinf(t * 3.7f));
+    rotateJoint(p + SKULL, p + NECK_RUFF, (V){0, .653, .285}, look * .52f, .24f * sinf(t * 2.39f) * (1 - fabsf(care)) + .8f * care * (1 - nibble),
+                .053f * sinf(t * 3.7f) + .17f * shake);
     for (int i = 0; i < 2; i++) {
         int side = i ? 1 : -1;
         float flick = fmaxf(0, sinf(t * 4.15f + side * 1.46f) - .893f);
         rotateJoint(p + EAR0 + i, p + SKULL, (V){side * .183f, .835f, .515f}, 0, 0,
-                    side * (.263f * pace * cosf(phase * 2) + flick * 2.62f));
+                    side * (.263f * pace * cosf(phase * 2) + flick * 2.62f + .5f * shake));
     }
     rotateJoint(p + TENDRIL0, p + BODY, (V){0, .55f, -.439f}, .336f * pace, .441f * sinf(t * 6.38f),
                 0);
@@ -555,7 +559,8 @@ void wildModel(int kind, V origin, float angle, float t, float phase, float pace
     }
     if (kind == MEADOW_HARE) {
         drawHare(origin, angle, t, size, phase, false,
-                 (HareMotion){.speed = pace * kinds[MEADOW_HARE].speed, .grade = grade}, -1);
+                 (HareMotion){.speed = pace * kinds[MEADOW_HARE].speed, .grade = grade,
+                              .alert = (1 - clamp(1.5f * pace, 0, 1)) * fminf(1, 1.4f * fidget(t, 9.4f, 3.1f)), .watch = noticing(origin, angle, t)}, -1);
         return;
     }
     if (kind == WIND_FAWN) {

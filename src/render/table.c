@@ -584,7 +584,7 @@ static void snowling(const Enemy *e, V pos, float t) { // Somebody rolled it, an
         part(&q, (V){0, 1.16f + .3f * w, .12f}, (V){0, 1.4f + .3f * w, .12f}, .16f, .15f, 7, SNOWLIT);
 }
 static void flurry(const Enemy *e, V pos, float t) { // A small bit of weather with opinions
-    float gone = fadingOut(e), w = windUp(e), spin = t * (3 + 5 * w);
+    float gone = fadingOut(e), w = windUp(e), spin = t * 3 + 2 * PI * w * w;
     Stand q = {{pos.x, pos.y + .24f + .1f * sinf(t * 2 + pos.x), pos.z}, sinf(e->yaw), cosf(e->yaw), 1 + .5f * gone, 1};
     Color c = e->flash ? 0xffffff : 0xdff2ff, dark = e->flash ? 0xffffff : ICECOLD;
     for (int i = 0; i < 5 && gone < .9f; i++) {
