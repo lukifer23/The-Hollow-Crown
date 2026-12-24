@@ -236,8 +236,8 @@ const Chapter *marchChapter(const Save *p) {
          "Go round the west side of the bell. Whoever moved it left something behind."},
         {1,
          {0, BELL_HEART, "Look inside the bell"},
-         "Oak runners, still tied on. They fit the two grooves in Owlhold's floor. So this is "
-         "what went past in the dark.",
+         "Oak runners, still tied on, each as wide as a barrel. So this is what went past "
+         "Owlhold in the dark.",
          "There's a gap under the east side of the rim. Rain never got in there and neither did "
          "the file."},
         {1,
@@ -256,9 +256,15 @@ const Chapter *marchChapter(const Save *p) {
          "Osier's bell is in the Drowned March. Somebody hid it there on purpose. Two sisters are "
          "writing to each other again.",
          "The cup lights itself outdoors after dark. Ask Bess, Joss, Brock and Dot what they make "
+         "of the bell."},
+        {0,
+         {0, -1, "Little blue cup   /   A light at your feet after dark"},
+         "Osier's bell has gone home, and the March has a small one of its own. Two sisters are "
+         "writing to each other again.",
+         "The cup lights itself outdoors after dark. Ask Bess, Joss, Brock and Dot what they make "
          "of the bell."}};
     unsigned k = p->march;
-    return pages + ((k & CARRIED_WORD)    ? 11
+    return pages + ((k & CARRIED_WORD)    ? p->choir & BELL_HOME ? 12 : 11
                     : (k & NAMED_BELL)    ? 10
                     : (k & READ_HEART) && (k & READ_RUNNERS) ? 9
                     : (k & READ_RUNNERS)  ? 8
@@ -315,7 +321,7 @@ static const char *askPollard(Save *p) {
         return "She blinks, you look it up on the slate, you blink back. I always send 'Yes "
                "please.' You'd be surprised how often it's the right answer.";
     if (!(p->march & MARKET_SET))
-        return "Haul one boat up and its neighbour goes down. That's ropes for you. Somebody has "
+        return "Haul one boat up and its neighbor goes down. That's ropes for you. Somebody has "
                "to give a bit.";
     return "Bowl goes on the hook, never on the table. When she rings, everything on a table is "
            "soup.";
@@ -482,12 +488,15 @@ const char *marchVisit(Game *g, int site) {
         line = p->choir & BELL_HOME
                    ? "You have to look up to look inside. Very small letters. 'I am new. I am doing "
                      "my best.'"
-               : p->line & WIRE_LETTER
+               : metWriter(p)
                    ? "Inside, in raised letters: 'Osier made me. I ring for all who sleep by the "
                      "river.' Low down is a small sticky thumbprint. Jam. Bess was here!"
-               : schoolKnown(p)
+               : p->line & WIRE_LETTER
                    ? "Inside, in raised letters: 'Osier made me. I ring for all who sleep by the "
-                     "river.' Under it, a bird. The same bird as on the old school key."
+                     "river.' Low down is a small sticky thumbprint. It smells of jam. Whose is it?"
+               : p->lark & KEEL_PRINT
+                   ? "Inside, in raised letters: 'Osier made me. I ring for all who sleep by the "
+                     "river.' Under it, a bird. The same bird as on the old school boat."
                    : "Inside, in raised letters: 'Osier made me. I ring for all who sleep by the "
                      "river.' The file never came in here.";
         break;

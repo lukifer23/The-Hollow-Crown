@@ -266,6 +266,8 @@ static const char *askBoom(Game *g) {
         g->sound = GUEST_CALL;
         return "GOOD MORNING! I'm Boom! Uncle Boom! I'm from Hushwater! I know! That's why I LIVE OUT HERE! That's my raft! It floats when the tide's in!";
     }
+    if (p->table & RANG_HOME && p->sunrises & 1)
+        return "I TOOK THE RAFT ROUND TO KING'S REST! I shouted GOOD MORNING! And it WAS! They've asked me to do it every day!";
     if (p->coast & SAW_PICTURE)
         return "A LITTLE CHAIR! I had to go and sit on a rock! I'm not crying! It's SPRAY!";
     return p->sunrises & 1 ? "I wrote to Nod about you! I used the BIG pencil! Nod wrote back 'shh', which is what Nod puts for love!"

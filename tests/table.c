@@ -607,6 +607,35 @@ static void newsTravels(void) {
     assert(v.page == PLAY && v.save == 1);
     puts("PASS eight friends hear the news after the bell, and a full card can't shut the last page");
 }
+
+// Nobody goes on asking a question the traveler has already answered.
+static void oldNews(void) {
+    static const char *const answered[] = {"Who was the sixth hook for?", "Who will carry letter forty-two?", "Who sat down in it?",
+                                           "Why is it dark over King's Rest?", "How do you keep everybody warm, and be fair?",
+                                           "Whose voice was it, down in the roots?", "Who told the machines to keep digging?",
+                                           "Where do the tracks of a bell end?", "Is that the bell I saw in Wick's drowned city?",
+                                           "How do you ring a bell under water?", "It's always evening", "Are the other three windows"};
+    for (int way = 0; way < 2; way++) {
+        Save p = {.hp = 100, .z = -27, .flags = ~0, .coast = ~0u, .city = ~0u, .deep = ~0u, .ember = ~0u, .court = ~0u, .wild = ~0u,
+                  .march = ~0u, .knock = ~0u, .works = ROLL_READ | MILL_FLOW | UNDER_MILL, .ledger = ~0, .choir = way ? BELL_HOME : BELL_STAYS,
+                  .firstFire = 1, .secondFire = 1, .sunhart = FED_ROWAN, .wick = 1};
+        p.table = RANG_HOME | TABLE_SET | KING_UP | (way ? SHARED_DAWN : RETURNED_HOURS);
+        assert(recapCount(&p) > 20);
+        for (int i = 0; i < recapCount(&p); i++) {
+            StoryCard c = storyCard(&p, i);
+            for (int k = 0; k < (int)COUNT(answered); k++)
+                assert(!strstr(c.question, answered[k]) && !strstr(c.memory, answered[k]));
+        }
+        // And the people the voice touched most hear that it stopped.
+        static const int told[] = {KEEPER, INNKEEPER, SAGE, PIP, STRANGER, WICK, BROCK, DOT, SEDGE, YARA, MARRAM, NOD, ONDRA};
+        for (int k = 0; k < (int)COUNT(told); k++) {
+            int said = 0;
+            for (p.sunrises = 0; p.sunrises < 4; p.sunrises++)
+                said += !!homeWords(&p, told[k]);
+            assert(said > 0 && said < 4); // And one morning in four they talk about something else
+        }
+    }
+}
 static void ledgers(void) {
     int seen = 0, older = 0;
     Save p = caller;
@@ -639,5 +668,6 @@ void tableChecks(void) {
     kindness();
     cold();
     newsTravels();
+    oldNews();
     ledgers();
 }

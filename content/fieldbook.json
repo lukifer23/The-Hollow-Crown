@@ -262,7 +262,7 @@
       "type": "Freshwater fish",
       "home": "Brindlewick river",
       "text": "Look for the silver flash beside the float. The line pulls harder on some days. Rain can bring a much bigger fish to the surface.",
-      "look": "Land a fish of forty centimetres or more. Try casting in the rain.",
+      "look": "Land a fish of forty centimeters or more. Try casting in the rain.",
       "note": "The largest trout have a second stripe of spots near the tail. A scale left on the hook bends the daylight into a tiny rainbow."
     },
     {
@@ -360,7 +360,7 @@
       "name": "Curtsey bird",
       "type": "Wading bird",
       "home": "The quays of the March",
-      "text": "Long pink legs and a grey tail coat. It stands at the edge of the water and bobs politely at nothing.",
+      "text": "Long pink legs and a gray tail coat. It stands at the edge of the water and bobs politely at nothing.",
       "look": "Watch one on a quay in the March. See what it does just before the bell rings.",
       "note": "It isn't being polite. It feels the bell in its feet before anyone can hear it. Then up comes the water."
     },
@@ -369,9 +369,9 @@
       "key": "LEAF_HUSHFIN",
       "group": "NIGHT_BOOK",
       "name": "Hushfin",
-      "type": "Harbour fish",
+      "type": "Harbor fish",
       "home": "Below the cup house",
-      "text": "Small, grey and shy. A whole school turns at once, like one big fish made of little ones.",
+      "text": "Small, gray and shy. A whole school turns at once, like one big fish made of little ones.",
       "look": "Look down into the water by the cup house. If the bell just rang, give them a minute.",
       "note": "One stroke of the bell and they're gone. They lie on the bottom with their eyes shut until it's quiet."
     },
@@ -404,7 +404,7 @@
       "name": "River Warden",
       "type": "Keeper of the choir",
       "home": "Far end of the choir",
-      "text": "As big as a mill, with a beard of reeds and whiskers like a catfish. They sweep, they listen and they mind a bell.",
+      "text": "As big as a mill, with a beard of reeds and whiskers like a catfish. They sweep, they listen and they minded a bell.",
       "look": "Cross all three rafts and say hello. Then help them decide about the bell.",
       "note": "I asked how old they are. They thought about that for the whole of a cup of tea. Then they said, 'Tuesday.'"
     },
@@ -789,7 +789,7 @@
       "name": "Broom badger",
       "type": "Very clean badger",
       "home": "Willowwood, after dark",
-      "text": "Grey coat, striped face and a broom of dry grass. It sweeps its front step every single night.",
+      "text": "Gray coat, striped face and a broom of dry grass. It sweeps its front step every single night.",
       "look": "Go to Willowwood when it's dark. Stand still by a little round door in a bank.",
       "note": "It isn't tidy because somebody might come. It's tidy because somebody did, once. It was so pleased."
     },
@@ -866,7 +866,7 @@
       "name": "Crown pigeon",
       "type": "City bird",
       "home": "King's Rest, by crumbs",
-      "text": "A plump grey bird with a tuft like a small gold crown. They walk about as if they own the place. They sort of do.",
+      "text": "A plump gray bird with a tuft like a small gold crown. They walk about as if they own the place. They sort of do.",
       "look": "Stand still near some pigeons in King's Rest. See who gets the crumb.",
       "note": "Whoever finds the crumb is king, and the rest all bow. Then the crumb's gone and nobody is. It works very well."
     },

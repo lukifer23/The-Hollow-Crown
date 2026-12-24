@@ -113,9 +113,12 @@ const char *countHours(Game *g, int id) {
         return NULL;
     }
     if (id == NIM) {
+        if ((p->ledger & KEYSTONE) && p->firstFire && p->secondFire && (p->table & RANG_HOME))
+            return "Two lights in five here. The other three are burning in their own valleys, where they "
+                   "belong. I counted twice. At last the ledger adds up.";
         if ((p->ledger & KEYSTONE) && p->firstFire && p->secondFire)
-            return "Two lights in five! My sister copied the third mark off a ferry ticket. "
-                   "The boat never came back from the marsh.";
+            return "Two lights in five! My sister copied the third mark off an old ferry ticket. It says "
+                   "Drowned March. One copper, dogs ride free.";
         if ((p->ledger & KEYSTONE) && p->secondFire)
             return "One light in five. That little leaf is Wick's. See the snowflake beside it? "
                    "There's a dragon in the White Spine who'd like to see you.";
@@ -133,7 +136,7 @@ const char *countHours(Game *g, int id) {
             trackQuest(g, Q_LEDGER);
         g->save = 1;
         if (weight(p, 0) == 2 && weight(p, 1) == 3)
-            return "You've counted them already! Two iron. Three glass. Use the dial in the centre "
+            return "You've counted them already! Two iron. Three glass. Use the dial in the center "
                    "and I'll listen for the bells.";
         return sites[id].line;
     }

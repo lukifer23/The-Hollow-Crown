@@ -5,7 +5,7 @@ const Inscription marks[SKILL_COUNT] = {
                 "Dodge with B. Press X as you land to lunge forward with a rising cut.",
                 "Equip Sunsteel. Face your target before landing."},
     [ARCHERY] = {AMBER_EYE, "Amber Eye",
-                 "Arrows deal 12 more damage from 5 metres away or farther.",
+                 "Arrows deal 12 more damage from 5 meters away or farther.",
                  "Try a shot from outside the Captain's gold ring."},
     [SORCERY] = {HEARTHFIRE, "Hearthfire", "Hold L1, then tap R1 to heal 30 health for 32 mana.",
                  "Take cover first. You lower your guard to cast."},

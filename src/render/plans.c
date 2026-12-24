@@ -568,7 +568,8 @@ void underMap(Game *g) {
                 if (tableOpen(p, SQUARE_GUEST + i))
                     source(SQUARE_GUEST + i, I_PEOPLE, GOLD);
             source(ARMORY_GATE, I_SHIELD, p->city & BEAT_ARMOR ? TEAL : RUST);
-            line = p->city & LID_OPEN ? "There's a stripe of sun up the middle of the street. Everybody is taking turns."
+            line = p->table & DAWN_CAME ? "The sun is on the whole street now. Nobody has to take turns."
+                   : p->city & LID_OPEN ? "There's a stripe of sun up the middle of the street. Everybody is taking turns."
                                       : "The palace is at the top. The red sign is dangerous, and nobody has to go.";
         } else if (hall) {
             source(QUILL, I_PEOPLE, p->city & TOLD_QUILL ? TEAL : GOLD);

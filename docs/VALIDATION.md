@@ -1930,7 +1930,7 @@ The full QEMU run emitted 397 PASS lines before the final antler fit. Reran the 
 
 ### 0.72a · A Pocketful of Sky
 
-Linux `./build.sh test` recorded 1,083 PASS lines including sanitizers, graphical checks, storage faults and both recovery banks. `nightprint` takes a fresh unarmed traveler through the Watch to the ribbon press. `odyssey` now connects 35 stories and projects a chosen slide at home (1,852 XP, 346 coins earned, 302 spent, 44 left). Its room cache built 22 rooms, reused a room 40 times and evicted 18 in four slots. The new static workshop used 9,386 triangles and 320,940 packed bytes. Reviewed the dial, hints, changed room and cottage projection in [640×480 captures](../README.md#a-pocketful-of-sky).
+Linux `./build.sh test` recorded 1,083 PASS lines including sanitizers, graphical checks, storage faults and both recovery banks. `nightprint` takes a fresh unarmed traveler through the Watch to the ribbon press. `odyssey` now connects 35 stories and projects a chosen slide at home (1,852 XP, 346 coins earned, 302 spent, 44 left). Its room cache built 22 rooms, reused a room 40 times and evicted 18 in four slots. The new static workshop used 9,386 triangles and 320,940 packed bytes. Reviewed the dial, hints, changed room and cottage projection in [640×480 captures](JOURNEY.md#a-pocketful-of-sky).
 
 `skyhome` continues a prior 0.70 traveler after the other signal. Both saved banks grew from 1,064 to 1,112 bytes. Checked a saved favorite, two exposures, the still available third picture and existing commercial and naturalist progress. ARM and physical testing of the workshop follow the wider Watch pass.
 
@@ -1944,7 +1944,7 @@ After the final adjustments the packaged command traces passed all 67 desktop ro
 
 ### Room cost
 
-[Matched gameplay](../README.md#the-last-shift) at 640×480. Static meshes only. Camera, people, air, water, active machinery and finds can add to a frame. All fit the same four 512 KiB cache slots. The older placement of a hero in front of a low cache and the hem crossing the boots prompted the final close-up pass.
+[Matched gameplay](JOURNEY.md#the-last-shift) at 640×480. Static meshes only. Camera, people, air, water, active machinery and finds can add to a frame. All fit the same four 512 KiB cache slots. The older placement of a hero in front of a low cache and the hem crossing the boots prompted the final close-up pass.
 
 | Interior | 0.71 triangles | 0.72 triangles | Packed bytes in 0.72 |
 |---|---:|---:|---:|
@@ -1986,7 +1986,7 @@ The host kept a verified private copy of all six active profile files. Both disp
 * Linux `./build.sh test` gave 1,118 PASS lines including ASan, UBSan, all 256 interaction sites, 2,332 poses across 22 residents and 268 answers across 134 topics for 24 speakers. All eight signatures, both questions, the three reply notes in the signed order, assistance, invalid boards, repeated turn-in and the distinction between a dodge, a jump and a practice bout have coverage.
 * [The 0.72 Odyssey fixture](../tests/fixtures/odyssey-072.hex) came from the previous release in disposable storage. Both banks continued from 1,136 bytes to 1,184, keeping the horn, pocket sky, stag, partnership, balance and prior conversation records. At each of six checkpoints, [host fault injection](../tests/failures.c) exercised full media, short write, failed sync, denied rename, read-only media and remount. Each failed attempt recovered the preceding valves, history and XP. Successful retries survived reload and the other traveler stayed independent.
 * All 69 packaged desktop controller routes passed (505,355 frames). Visibility matched full geometry in 266 frames over 20 routes, 21 checks on the two new journeys. The map sample covered 98,304 directed trips, 391.17 m mean, 2,801 nodes at peak and at most 92 turns. All 88 sign routes across 16 junctions passed. Endurance covered 12 laps, 13,400.1 m, 507 crossings and 24 save and continue pairs, with 118,786 graphics frames in 66 simulated minutes.
-* The [unpaced Linux trace](../benchmarks/desktop/0.73-knock-480.csv.gz) on the RTX 2050 measured 0.127 / 0.227 / 0.317 / 1.064 ms median / p95 / p99 / worst in play. These timings include submission and do not wait for GPU completion. Across `detour`, `knock`, `tideletter` and `kestrel`, 133 sampled RGB frames matched across the change to [two remote terrain textures](ARCHITECTURE.md#old-roads). Reviewed [640×480 captures](../README.md#the-second-knock) and a local 5,857-frame recording with audio and extra reading time.
+* The [unpaced Linux trace](../benchmarks/desktop/0.73-knock-480.csv.gz) on the RTX 2050 measured 0.127 / 0.227 / 0.317 / 1.064 ms median / p95 / p99 / worst in play. These timings include submission and do not wait for GPU completion. Across `detour`, `knock`, `tideletter` and `kestrel`, 133 sampled RGB frames matched across the change to [two remote terrain textures](ARCHITECTURE.md#old-roads). Reviewed [640×480 captures](JOURNEY.md#the-second-knock) and a local 5,857-frame recording with audio and extra reading time.
 * ARMv7 QEMU produced 419 PASS lines for simulation and sound, including both routes, Odyssey and the 0.72 migration. The final graphics and approach changes were checked on desktop and in the standalone build on the handheld. The archived standalone package is 19,008,920 bytes, SHA-256 `27a021214037680adf52d786eea00ed3b4ca283d2a5e2f884383e25855622387`. A second package build matched the installed executable and all 73 manifest entries. The ARM executable has SHA-256 `682910e1d0df9922885870c5ec5f381ff49f69afc1b871bb283513a81959dbc9`.
 
 ### Physical 0.73
@@ -3030,6 +3030,67 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 1.02 · Tied Together
+
+The story pass. Every line somebody can say, and every page of the diary, sign, letter and map, was read against [the story notes](NARRATIVE.md).
+
+![Three pictures: glass hoofprints that turn out to be Rowan's, Jory talking about chairs, and a diary page about a window that was kept lit](shots/story/tied.jpg)
+
+### What was wrong
+
+* **One job could stop the game.** "Something to laugh at" on the notice board asks for three gourds. Taking that slip, or looking at it later before you had them, closed the game, in every version since 0.9985. Nothing saved was lost. The old code stops in the new test, and the new code passes.
+* **Old news.** Many people went on as if the ending hadn't happened. The diary asked who the sixth hook was for after you'd hung your coat on it.
+* **Somebody was in the way.** Marn's lines about sitting down to breakfast never showed for anybody who had found her ladle, and Quill's never showed at all.
+* **Things that couldn't be true.** Orrin rang a bell whose rope was tied out of reach. The River Warden was "it" in three places and "they" everywhere else. Osier's bell was still in the March after it had gone home.
+
+### What changed
+
+* **Eight new things to ask** after the ending: Pip, Ivi, Rime, Veil, Jory, Talla, Vico and Len.
+* **Five more people have heard** when you say hello: Pip, Veil, Wick, Brock and Dot.
+* **Twenty-two old answers** change once they're out of date.
+* **Twelve diary pages** change once their question is answered.
+* **One small mystery has an answer.** Look at the glass prints by the bridge again, once you've fed Rowan.
+* **Nothing was taken out,** no choice changed, and there's nothing new in the save. Both endings are still as good as each other.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-102).
+
+* **Every route and check: 199 of 199,** and 199 of 199 with the memory and arithmetic checkers on. The first run found three long journeys still looking for a question under its old wording. The test was brought up to date and they pass.
+* **Pictures:** all 107 graphics checks and all six parts of the visibility survey.
+* **Flickering:** none, in 23,732 looks. The old detector passes at 171 places.
+* **Pressing everything:** 105 pretend children, two minutes each, and nothing found.
+* **ARMv7, under emulation:** all 105 packaged replays, 199 of 199 routes and checks, the old saves and the sound. Five replays first stopped because the temporary disk was full, and passed when run again.
+* **Speed:** the seven busy views draw exactly what they drew in 1.01.
+* **An hour's play:** twelve times round the valley with 24 saves and reloads. Memory went from 173 to 178 MB on a desktop.
+
+Three new tests stay for good. One reads all 10,771 lines for the diary's voice, people's pronouns, the names of places and unkind words. One opens every slip on the notice board. One finishes the story both ways and fails if the diary asks something that's been answered.
+
+### Physical 1.02
+
+24 December 2026, the original Tekko, idle, on its battery at 100%. The package was copied beside the installed game and run from there, with throwaway saves.
+
+| Route | Frames | Per second | Median | 95th | 99th | Worst | Late |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Windmere, a walk](../benchmarks/tekko/1.02-windmere-480.csv.gz) | 607 | 54.5 | 18.1 | 18.6 | 28.3 | 36.2 | 1.3% |
+| [Blackroot, a walk](../benchmarks/tekko/1.02-blackroot-480.csv.gz) | 607 | 54.3 | 18.1 | 18.8 | 36.2 | 37.0 | 1.5% |
+| [Bellbough, a walk](../benchmarks/tekko/1.02-bellbough-480.csv.gz) | 607 | 50.8 | 18.1 | 36.3 | 37.2 | 43.8 | 8.4% |
+| [The Drowned March, a walk](../benchmarks/tekko/1.02-march-480.csv.gz) | 607 | 55.0 | 18.1 | 18.3 | 19.1 | 36.2 | 0.3% |
+| [Hearthvale, a walk](../benchmarks/tekko/1.02-hearthvale-480.csv.gz) | 607 | 44.2 | 18.2 | 36.3 | 37.1 | 37.3 | 25.0% |
+| [The village, talking](../benchmarks/tekko/1.02-social-480.csv.gz) | 1,807 | 44.7 | 18.2 | 36.3 | 37.1 | 37.5 | 23.6% |
+| [The four pets](../benchmarks/tekko/1.02-friends-480.csv.gz) | 5,920 | 48.8 | 18.1 | 36.3 | 36.4 | 37.6 | 13.3% |
+| [The Muddy Show](../benchmarks/tekko/1.02-muddyshow-480.csv.gz) | 4,139 | 45.3 | 18.2 | 36.3 | 37.1 | 37.4 | 22.4% |
+| [Vesper, the boss](../benchmarks/tekko/1.02-vesper-480.csv.gz) | 9,189 | 55.0 | 18.1 | 18.3 | 19.1 | 39.2 | 0.3% |
+
+Times are in milliseconds. Late means over 20 ms. Memory stayed under 49 MB.
+
+* **The middle of Hearthvale is still the slow part,** in every route that goes there. That's what 1.03 is about.
+* **The same as the second Tekko** in all five walks, to within a frame a second.
+* **Not installed.** The original still has 0.994, and goes straight to 1.03.
+* **Not done:** nobody has listened to it, read it at arm's length or played it for an evening.
+
+The package's SHA-256 is `ca876e252c70656f0520019406bc8e66c13a37845c007963f79b91719727ba7f`. The handheld program's is `0e8b760aa51832d4737f96ae09e7b3fde7a1d5e7b01177a7469be30a978b18e7`.
+
 ## 1.01 · Light on Its Feet
 
 Some places were slower than others. This is about those.
@@ -3086,7 +3147,24 @@ All on a desktop computer. The ARM results are the handheld's own program run un
 * **An hour's play:** memory from 174 to 181 MB, the same as before.
 * **A new test** sets a limit for a busy view in each of the seven places.
 
-**Nobody has timed it on a Tekko.** Fewer triangles should mean fewer late frames, going by the table at the top. How many fewer isn't known. It also draws in more, smaller pieces, which costs something too.
+### Physical 1.01
+
+24 December 2026, the second Tekko, charging and idle. The same walk of 587 frames, about eleven seconds, in the same five places, once with 1.0 and once with 1.01.
+
+| Where | 1.0 | 1.01 | Late, 1.0 | Late, 1.01 |
+|---|---:|---:|---:|---:|
+| [Windmere](../benchmarks/tekko/1.01-windmere-480.csv.gz) | 47.2 | **54.8** | 17.0% | 0.9% |
+| [Blackroot](../benchmarks/tekko/1.01-blackroot-480.csv.gz) | 50.4 | **54.3** | 9.4% | 1.5% |
+| [Bellbough](../benchmarks/tekko/1.01-bellbough-480.csv.gz) | 49.1 | **51.2** | 12.3% | 7.7% |
+| [The Drowned March](../benchmarks/tekko/1.01-march-480.csv.gz) | 54.9 | **55.1** | 0.3% | 0.0% |
+| [Hearthvale](../benchmarks/tekko/1.01-hearthvale-480.csv.gz) | 44.5 | **44.7** | 24.5% | 23.7% |
+
+Average frames a second. Late means over 20 ms. In Windmere the slowest twentieth of frames went from 36.3 ms to 18.3 ms. The median was 18.1 ms, no frame took more than 37 ms, and memory was 48.5 to 50.6 MB.
+
+* **Saves:** copied off first. The same files were still there, unchanged, after installing. The old traveler loads.
+* **Proof run:** the installed game played its short check and passed.
+* **To go back:** 0.97 and its saves are kept at `.pre-101`.
+* **Not done:** these are short automated walks. Nobody has listened to it, read it at arm's length or played it for an evening. The full physical check is still to come.
 
 The package's SHA-256 is `7f883a57ad0c2f903139430c397604f2e992cd36063ff34832e6912c2c54195d`. The handheld program's is `ad1eaabbbad4a5169935140b24077c87538c1a25d5e8bc8d151e295a108d7778`.
 

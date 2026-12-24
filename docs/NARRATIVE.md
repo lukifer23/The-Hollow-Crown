@@ -38,7 +38,9 @@ These are decisions for authors. Reveal them to the player through evidence, one
 
 **The Snaffles** are a raccoon family in Snaffle Gully, on the White Spine. They take washing because it's there. **Ma Snaffle** isn't wicked. She's cross because nobody ever comes to supper. Pocket is the lookout, and small. Both endings are the same ending: she says sorry and everything goes home. They aren't in the story of the sun, and no plot may depend on them. The grumblestones are stones that like a lie-in. They have nothing to do with the family, the giants or the mountain.
 
-**The waybells.** Twenty-seven small bells on posts, cast out of one pot on one afternoon, so when one rings the rest hum. Nobody remembers who hung them, and nobody in the game should explain it. Each has a name and a temperament. They are not Orrin's bell, the Palace bell or any other bell in the story, and no plot may depend on them.
+**The waybells.** Twenty-nine small bells on posts, cast out of one pot on one afternoon, so when one rings the rest hum. Nobody remembers who hung them, and nobody in the game should explain it. Each has a name and a temperament. They are not Orrin's bell, the Palace bell or any other bell in the story, and no plot may depend on them.
+
+**Who crossed the bridge.** The warm hoofprints under the blue glass are Rowan's. He saw his shadow for the first time and ran all the way home to Ama, with a loose brass chain round one foot. The chain was the keeper's, from under the tower. A traveler who has fed Rowan works it out by looking at the prints again.
 
 **A household bell.** Rime once carried a small clapper to Orrin's grandfather. When an empty church answered the song from beneath the hill, the family feared that Brindlewick might be next. Years ago Orrin buried that clapper. He kept climbing the steps to tell the bell the news. His bell, the bell on Rime's ear, the sky post bells, the pair behind the falls and the vast palace bell are separate instruments. The village rope really was tied in a bow.
 
@@ -331,7 +333,7 @@ Playable since 0.76. The great bell under the boats is **Osier's river bell**, h
 * **What the traveler can prove.** Which bell it is. The outside was filed smooth. The oak runners underneath fit the grooves in Owlhold's floor. Raised letters inside the rim say *Osier made me*, where no file could reach. Nobody needs to have met Bess or seen the school's key first.
 * **It was hung, not lost.** Ropes hold it under the water on purpose. It rings when the ground below draws a breath, just before the water climbs. The people of the March use it as a warning, tie their cups down and carry on with supper. The lines cut beside the red steps get closer together every year.
 * **What stays open.** Who wanted it moved, whose voice gave the order and what is breathing. Sedge knows the noise and the water. She has no evidence about the palace end of the pipe. The River Warden and the flooded cathedral wait for a later chapter.
-* **Keep distinct.** Brindlewick's bell without a clapper, the bell on Rime's ear, the sky post bells, the pair behind the falls and the palace bell are other instruments.
+* **Keep distinct.** Brindlewick's bell without a clapper, the bell on Rime's ear, the sky post bells and the pair behind the falls are other instruments. The "palace bell" in Wick's model is this one. People called it that after the palace took it, and it's Osier's.
 * **Peaceful throughout.** The water is slow and shallow where people walk. Nobody drowns and nothing here can be fought.
 * **Who can compare notes.** Tansy gets her sister back and gives away the third cup. Joss, Brock, Dot, Jory, Bess and Orrin each answer from what they know. Bess hears where the load ended. Orrin explains why a maker writes inside the rim.
 * **What the March taught us about tone.** Everyone here is a little damp and quite cheerful. Danger is something they mention between two sentences about soup.
@@ -340,7 +342,7 @@ Playable since 0.76. The great bell under the boats is **Osier's river bell**, h
 
 Playable since 0.77. A small story about lamps, between two large ones about a bell.
 
-* **What the traveler can prove.** Somebody with webbed feet and four children took three lamps from the wardens' road and walked home with them. That is all.
+* **What the traveler can prove.** Somebody with webbed feet and three children took three lamps from the wardens' road and walked home with them. That is all.
 * **Nobody is a thief.** Dot worries about robbers for about a minute. The mother only wants a light the cubs can sleep by. Keeping the lamps and hanging a new one are both right, and Dot is pleased either way.
 * **What it says about the water.** The old holt flooded. That is why the family moved up beside the houses. It is the first sign that the water is moving animals as well as people. Nobody in the story explains it.
 * **What stays open.** Who else has had to move. Leave that for the river.
@@ -452,7 +454,7 @@ Playable since 0.82. The answer to what is stuck in the sleeper's side.
 * **Five hooks, and a sixth.** River, wing, glass, lamp and hammer are the five fires. The sixth hook has never held anything and somebody still polishes it. The smiths always make one extra stool. They don't know why. The traveler now owns one of those stools, which matters when the sixth chair is settled. Never explain it before then.
 * **Further down.** Shale hears pans, and somebody singing very low, as you would to a baby. That is the Underdeep. They are being quiet on purpose.
 * **The bell can be heard here.** After the choice in the choir Shale hears it under the breath, whichever way it went.
-* **The Colossus is not a villain.** It is the one that had a choice. The crew went home and told it to stop, and it said one more day, nine thousand times. It likes digging and is a bit afraid of what comes after. It sits down. Nub gives it a blanket and a mug. It is optional and no fact the story needs is behind the red sign.
+* **The Colossus is not a villain.** It is the one that had a choice. The crew went home and told it to stop, and it said one more day, a hundred thousand times. It likes digging and is a bit afraid of what comes after. It sits down. Nub gives it a blanket and a mug. It is optional and no fact the story needs is behind the red sign.
 * **Nub is a child with a job** and good sense about signs.
 
 ## The inn at Bellwater

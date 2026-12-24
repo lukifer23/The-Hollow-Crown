@@ -16,7 +16,7 @@ const Item goods[] = {
      "Blue glass from the hills. Take two and a honeycomb to Talla for a maul.", 0, 0, 0},
     {BELL_SOUP, "Bell soup", "Hold on to the bowl. Fills health and stamina, and half your mana.",
      100, 100, 50},
-    {HUSHFIN_FISH, "Hushfin", "A small grey fish that hides from the bell. Pollard puts one in "
+    {HUSHFIN_FISH, "Hushfin", "A small gray fish that hides from the bell. Pollard puts one in "
      "every pot.", 0, 0, 0},
     {STAIR_EEL, "Stair eel", "Long, polite and slippery. Pollard cooks them. Vico says he'd "
      "rather not hold it.", 0, 0, 0}};

@@ -369,7 +369,7 @@ const Chapter *trackChapter(const Save *p) {
          "Press A at the slipway. You can let them keep the lamps or hang one there for them."},
         {1,
          {0, DOT, "Tell Dot who has the lamps"},
-         "Three little lamps in a row, one for each cub. Dot will want to know. Dot will want to "
+         "The cubs have a light to sleep by now. Dot will want to know. Dot will want to "
          "know everything.",
          "Go back up the walk, west along the mooring row and through the doors. Dot is by the "
          "road table."},
@@ -445,8 +445,11 @@ const char *trackVisit(Game *g, int site) {
     if (site == DOTS_LOG) {
         g->sound = RUSTLE;
         if (p->tracks & JUNIOR)
-            return "'Forty lamps and three more. Those three are lent. Nobody trod on anybody.' "
-                   "Dot has drawn four otters, all waving.";
+            return p->tracks & HUNG_LOW
+                       ? "'Forty lamps. All home.' Then, in a box of its own: 'One extra, for otters. "
+                         "Nobody trod on anybody.' Dot has drawn four otters, all waving."
+                       : "'Forty lamps. Thirty seven here and three lent. Nobody trod on anybody.' "
+                         "Dot has drawn four otters, all waving.";
         if (p->tracks & BEEN_KIND)
             return "The gap is still there. Dot has sharpened a pencil and put it ready.";
         p->tracks |= READ_GAP;

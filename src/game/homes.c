@@ -166,16 +166,18 @@ static const char *tibb(Game *g) {
             return "Shh, they're asleep. This is a hotel for cats! Six kittens checked in on Monday. I can count to none of them. They do love other people's houses.";
     }
     if (p->homes & CATS_HOME)
-        return houseCat(p) < 0 ? "All asleep! One of them keeps looking at you, though. Go to the baskets and see. A cottage with nobody in it is only a box."
+        return houseCat(p) < 0 ? "All asleep! One of them keeps looking at you, though. Go to the baskets and see. There's always room by a fire for one more."
                                : "They came back for a visit yesterday and told the others all about you. I think it was good. There was purring.";
     int n = kittensFound(p);
     if (n == KITTENS) {
         p->homes |= CATS_HOME;
         reward(g, 40, 30);
-        return "All six! And that one was on my own wardrobe? Don't tell anybody. Here's 40 coins. Now go and look in the baskets. I think you've been picked.";
+        return "All six! And one of them was on my own wardrobe? Don't tell anybody. Here's 40 coins. Now go and look in the baskets. I think you've been picked.";
     }
     if (n == KITTENS - 1)
-        return "Five! There's one more, and I've looked everywhere. I've looked under everything. I haven't looked on TOP of anything.";
+        return p->homes & (FOUND_KITTEN << 3) // The one on the wardrobe
+                   ? "Five! There's one more, and I've looked everywhere in here. It'll be in somebody else's house, then. Somewhere warm, with a lid."
+                   : "Five! There's one more, and I've looked everywhere. I've looked under everything. I haven't looked on TOP of anything.";
     snprintf(line, sizeof line, "%s They get into the houses round the square. Warm places. Jars. Bins. Anywhere with a lid.",
              n ? n == 1 ? "One! Only five to go." : n == 2 ? "Two! They've missed you already." : n == 3 ? "Three! That's half a set." : "Four! I can hear myself think."
                : "Still six gone.");
@@ -206,7 +208,9 @@ static const char *tor(Game *g) {
         return p->sunrises & 1 ? "I'm drawing everybody who comes in. You're on page one. I did your nose twice, because it was good the first time."
                                : "I counted eleven clouds today. One was you. You waved, so I put that in.";
     if (g->household.shade == 0)
-        return "You're the one who goes OUTSIDE! I'm Tor. I can't, just now. Let's play shadows. It goes HONK and it's cross about bread. Fetch me that paper!";
+        return livesWithYou(p) // He came to the party
+                   ? "It's you! I'm still telling everybody about the party. Let's play shadows. It goes HONK and it's cross about bread. Fetch me that paper!"
+                   : "You're the one who goes OUTSIDE! I'm Tor. I can't, just now. Let's play shadows. It goes HONK and it's cross about bread. Fetch me that paper!";
     return riddles[g->household.shade];
 }
 static const char *shade(Game *g, int k) {
@@ -451,7 +455,7 @@ static const char *homely(Game *g, int house) {
         {"", "", "", ""},
         {"A straw one with cherries. You look like a pudding. Mabel says it suits you, and then has to go and stand behind a shelf.",
          "An admiral's hat. It comes down to your chin. From inside, everything smells of sea and peppermint. 'Ahoy,' you say.",
-         "This one's a tea cosy. You wear it anyway. The mirror doesn't say anything. It's a very polite mirror.",
+         "This one's a tea cozy. You wear it anyway. The mirror doesn't say anything. It's a very polite mirror.",
          "The tallest hat in the shop. There's a smaller hat inside it. And inside that one there's a biscuit. Finders keepers."},
         {"Three o'clock exactly. Tea for two, and a slice with the number six on it. The whole room ticks. You feel completely mended.",
          "Cobb pours. It takes twelve seconds. It always takes twelve seconds. You have the slice with the seven. You feel completely mended.",

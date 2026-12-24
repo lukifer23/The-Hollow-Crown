@@ -296,11 +296,13 @@ static const char *setWall(Game *g, int set) {
         "All eight, round the fountain, and up comes the water! They'd like to see the sky too, so they've lined up along your garden path."};
     Save *p = &g->p;
     int n = setCount(p, set);
+    static const char *const whose = "Eight socks, and not one pair! Four of them would fit a horse. There's a sunhart called Rowan at Windmere. He'd look WONDERFUL in them.";
+    bool noHorse = set == ODD_SOCKS && !(p->sunhart & FED_ROWAN);
     if (n == SET_SIZE && !setShown(p, set)) {
         p->keeping |= (unsigned)SET_SHOWN << set;
         prize(g, 60, 40);
         g->trove.tune = set == LOST_BELLS ? SET_SIZE : 0;
-        return finished[set];
+        return noHorse ? whose : finished[set];
     }
     g->sound = UI;
     if (n == SET_SIZE) {
@@ -310,6 +312,8 @@ static const char *setWall(Game *g, int set) {
         }
         if (set == PAINTED_STONES)
             return "The one with the mustache salutes. The one with the crown pretends that it was for her.";
+        if (noHorse)
+            return whose;
         p->keeping ^= SOCKS_OFF;
         g->save = 1;
         return p->keeping & SOCKS_OFF ? "You take Rowan's socks in for a wash. Rowan sighs, all the way from the stable."

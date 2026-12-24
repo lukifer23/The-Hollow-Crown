@@ -160,12 +160,18 @@ const char *holdHint(const Game *g, int quest) {
 
 static const char *askBrock(Game *g) {
     Save *p = &g->p;
+    const char *home = p->hold & OWL_BADGE ? homeWords(p, BROCK) : NULL;
+    if (home)
+        return home;
     if (wardenRank(p) == WARDEN_CAPTAIN && (p->sunrises & 1))
         return "Captain. No, I'm going to say it. Captain! I've knitted you a second owl, to go with the "
                "first one. In case it gets lonely.";
     if (p->tracks & JUNIOR)
         return "Otters. I had my chair by those doors all week and I never heard a thing. I've "
                "started a very small pair of mittens. Three pairs. No. Six.";
+    if ((p->march & NAMED_BELL) && (p->hold & OWL_BADGE) && (p->choir & BELL_HOME))
+        return "Osier's bell went home? Good. I've kept the lamp lit by the east doors all the same. "
+               "Somebody else might need to find their way back.";
     if ((p->march & NAMED_BELL) && (p->hold & OWL_BADGE))
         return "Osier's bell. So that's what the old wardens saw go by. I've lit one more lamp, by "
                "the east doors. It's for whoever comes looking for it.";
@@ -214,9 +220,15 @@ static const char *askDot(Game *g) {
     if ((p->hold & OWL_BADGE) && !(p->tracks & READ_GAP) && (before & MET_DOT))
         return "Nightwarden! Good. Somebody is taking my little lamps. I've written it all down. "
                "It's in my log, on the desk by the bunks. Brock thinks it's wolves. It is not.";
+    const char *home = !(p->tracks & READ_GAP) || (p->tracks & JUNIOR) ? homeWords(p, DOT) : NULL;
+    if (home && (p->hold & OWL_BADGE))
+        return home;
     if (wardenRank(p) == WARDEN_CAPTAIN && (p->sunrises & 1))
         return "CAPTAIN on deck! Brock says we haven't got a deck. I saluted anyway. You have to do one "
                "back, or my arm stays up.";
+    if (p->tracks & JUNIOR && p->tracks & HUNG_LOW)
+        return "Button is the smallest one. I haven't met her yet. I just know she's called "
+               "Button. Now they've got a lamp and nobody has trodden on anybody.";
     if (p->tracks & JUNIOR)
         return "Button is the smallest one. I haven't met her yet. I just know she's called "
                "Button. We've lent out three lamps and nobody has trodden on anybody.";

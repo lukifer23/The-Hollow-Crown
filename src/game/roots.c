@@ -113,6 +113,9 @@ const char *forestVisit(Game *g, int site) {
         bool met = p->wick;
         p->wick = 1;
         g->save = 1;
+        const char *news = p->secondFire ? homeWords(p, WICK) : NULL;
+        if (news)
+            return news;
         if (p->secondFire && (p->works & ROLL_READ))
             return "Seven children out, one bell in. Now look at my city. See that line under the houses? That's where the river used to run.";
         if (p->secondFire && roadOpen(p))

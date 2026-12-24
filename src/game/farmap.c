@@ -18,7 +18,7 @@ const FarStop farStops[FAR_STOPS] = {
                      "Take the lamp road east out of Bellbough."},
     [MAP_MARCH] = {MARCH, 584, 236, MAP_OWLHOLD, false, "A town standing in the water. Mind the tide.",
                    "Lift the bar on the east doors in Owlhold."},
-    [MAP_CHOIR] = {CHOIR, 588, 300, MAP_MARCH, false, "The River Warden's bell, down the red steps.",
+    [MAP_CHOIR] = {CHOIR, 588, 300, MAP_MARCH, false, "The River Warden's home, down the red steps.",
                    "Joss will row you to the red steps, if you pay him a tale."},
     [MAP_CRYPT] = {CRYPT, 530, 306, MAP_CHOIR, true, "Dry shelves under the wet choir. It's safe by the lamp.",
                    "There's a red sign in the choir. You never have to go in."},
@@ -36,7 +36,7 @@ const FarStop farStops[FAR_STOPS] = {
                    "On the White Spine, take the path east of the lake."},
     [MAP_MINE] = {LISTENING_MINE, 238, 84, MAP_EMBER, false, "Shale listens to the mountain here. It listens back.",
                   "Take the lift in the corner of Emberfall."},
-    [MAP_WORKINGS] = {OLD_WORKINGS, 172, 152, MAP_EMBER, true, "Machines that nobody told to stop. It's safe by the lamp.",
+    [MAP_WORKINGS] = {OLD_WORKINGS, 172, 152, MAP_EMBER, true, "Old machines, still walking their rounds. It's safe by the lamp.",
                       "There's Nub's red sign in Emberfall. You never have to go in."},
     [MAP_HUSHWATER] = {UNDERDEEP, 312, 90, MAP_MINE, false, "A town that whispers. Slippers are by the lid.",
                        "Knock on the round lid by the lift in the Listening Mine."},
@@ -255,7 +255,7 @@ void reachArea(Game *g) {
         return;
     g->pin = 0;
     char line[80];
-    snprintf(line, sizeof line, "You're here   /   %s", places[to].name);
+    snprintf(line, sizeof line, "You're here   /   %s", to == ROADHOUSE ? innTitle(&g->p) : places[to].name);
     note(g, line);
 }
 
@@ -369,8 +369,8 @@ static const SideNotice sides[SIDE_NOTICES] = {
                     "Ring the waybell near the notice board."},
     [SIDE_CALLS] = {"Do come in", "NEW. Seven doors that open! Four are down in Saltwake and three are in our big tree. Wipe your feet, except at Ebb's.   - Tansy",
                     "Knock at the doors in Saltwake and Bellbough."},
-    [SIDE_VISITS] = {"Nobody ever knocks", "Nine people are sitting at home with the kettle on. Three in Emberfall, three in Hushwater, three in King's Rest.   - Posy",
-                     "Knock in Emberfall, Hushwater or King's Rest."},
+    [SIDE_VISITS] = {"Nobody ever knocks", "Nine people are sitting at home with the kettle on. Three are here in Emberfall, and the rest are further along.   - Pop",
+                     "Knock in Emberfall first, then further along."},
     [SIDE_FRAMES] = {"Eight empty frames", "Eight neighbors live in eight places and NOBODY has drawn them. Stand still and they'll come out. Frames by my house. - Ivi",
                      "Look at the frames beside Ivi's house."},
     [SIDE_GULLY] = {"Who took my sock?", "One sock, one rolling pin, one tea cozy. ALL GONE. There are small muddy feet going up the mountain.   - Yara",

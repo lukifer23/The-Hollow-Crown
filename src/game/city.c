@@ -63,7 +63,7 @@ static const Chapter baker = {1, {0, BETTANY, "Talk to the baker"},
                               "The pipe has five marks on it. River, wing, glass, lamp and hammer. All that warmth came from somebody else's house.",
                               "The bakery is on the right-hand side of the square."};
 static const Chapter door = {1, {0, PALACE_DOOR, "Into the palace"},
-                             "Bettany's great-gran had one winter so cold that the bread froze in the oven. I'd be frightened too.",
+                             "Bettany's great-gran's great-gran saw the bread freeze in the oven. I'd be frightened too.",
                              "The palace doors are at the top of the square. They aren't locked. Nobody has liked to try them."};
 static const Chapter clerk = {1, {0, QUILL, "Talk to the clerk"},
                               "It's a very long room, and somebody is stamping things at the far end of a very long queue of nobody.",
@@ -223,8 +223,7 @@ static const char *askQuill(Game *g) {
         return learn(g, TOLD_QUILL, TRUE_NOTE,
                      "Nobody. And each of us thought somebody ELSE was allowed to stop it. Right. The stamp goes in the drawer. I'm writing back. To everyone.");
     }
-    return p->sunrises & 1 ? "Dear Hushwater. I am so sorry. No, that's not enough. Dear Hushwater, I am coming to say so myself."
-                           : "I can't just switch it off. There's a thousand people in their socks. It has to be all of us, at one table. I'm working out the chairs.";
+    return tableWords(g, QUILL); // The rest of it is about chairs
 }
 static const char *voice(Game *g) {
     unsigned k = g->p.city;
@@ -244,7 +243,9 @@ static const char *turnHandle(Game *g, int i) {
     Save *p = &g->p;
     char line[72];
     if (p->city & LID_OPEN)
-        return "It's lined up. There's a piece of paper tucked in the handle now. PLEASE LEAVE OPEN. - Quill";
+        return p->table & DAWN_CAME
+                   ? "It spins round and round now. There's no lid on the other end. There's a piece of paper tucked in the handle. THANK YOU. - Quill"
+                   : "It's lined up. There's a piece of paper tucked in the handle now. PLEASE LEAVE OPEN. - Quill";
     turnRing(&g->lid, i);
     g->ringTurn = RING_TICKS;
     g->ringLast = i;

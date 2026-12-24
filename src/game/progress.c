@@ -65,7 +65,7 @@ void gainExperience(Save *p, int xp) {
 
 // Flags stay fixed when the order on a map changes.
 const Landmark landmarks[] = {
-    {1, KEEPER, "Brindlewick", "The bronze bell rang for the first time in three centuries."},
+    {1, KEEPER, "Brindlewick", "The empty bronze bell rang by itself on the morning the sun came back."},
     {2, SMITH, "Talla's forge", "The village smith tempers sunsteel for fifteen coins."},
     {4, DOOR, "Copper Kettle", "Brew two starblooms into a cup of healing sun tea."},
     {8, TRADER, "Market cross", "Vico follows the old roads and pays for river trout."},

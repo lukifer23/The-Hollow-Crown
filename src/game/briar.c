@@ -306,6 +306,9 @@ const char *briarVisit(Game *g, int site) {
             g->save = 1;
         }
         g->sound = RUSTLE;
+        if (p->court & SENT_WORD)
+            return "'Lamp lit, 7 o'clock. All quiet. Something further in is SNORING, and it smells of "
+                   "roses. Whoever did it, have two biscuits. Brock.'";
         if (p->briar & BEAT_OLD_HEDGE)
             return "'Lamp lit, 7 o'clock. Old Hedge has SAT DOWN. Never seen that. Whoever did it, "
                    "have a biscuit. There's still something further in, though. Brock.'";
@@ -328,6 +331,9 @@ const char *briarVisit(Game *g, int site) {
                      "list. 'Things to do today. 1. Go round the wood, NOT through it.'",
                      "The cart is empty. Number one on the list has been underlined.");
     case HEDGE_BED:
+        if (p->briar & BRAMBLE_STEP && p->court & SENT_WORD)
+            return "Old Hedge has put his roots down, and there are roses on him. The thorn with the "
+                   "little crown has dropped off. There's a bud there now.";
         if (p->briar & BRAMBLE_STEP)
             return "Old Hedge has put his roots down, and there are roses on him. The thorn with "
                    "the little crown points further in, where the wood is darkest.";

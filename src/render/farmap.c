@@ -128,7 +128,7 @@ void farMapPanel(const Game *g) {
     label(34, 341, 1, GOLD, "%s", g->far.at == MAP_INN && (p->inn & OWN_INN) ? innTitle(p) : g->far.at == MAP_INN ? "The old inn" : places[s->area].name);
     const char *tag = g->far.at == star ? "Your story goes on here" : g->far.at == here ? (g->far.ring ? bellName(here) : "You are here") : state == PLACE_NEW ? "Somewhere new!" : g->far.ring ? bellName(g->far.at) : s->danger ? "Only if you want to" : "";
     label(604 - textWidth(tag, 0), 347, 0, g->far.at == star ? GOLD : state == PLACE_NEW ? RUST : TEAL, "%s", tag);
-    int next = paragraph(g->far.ring && g->far.at == here ? bellWords(p, here) : state == PLACE_NEW ? s->news : s->words, 34, 377, 570, CREAM);
+    int next = paragraph(g->far.ring && g->far.at == here ? bellWords(p, here) : state == PLACE_NEW ? s->news : g->far.at == MAP_INN && !(p->inn & OWN_INN) ? "An old inn with a very good kettle. The price is on the board outside." : s->words, 34, 377, 570, CREAM);
     bool said = star == g->far.at && next < 408;
     if (said) {
         icon(34, 402, 22, I_SPARK, GOLD);

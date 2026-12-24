@@ -13,7 +13,7 @@ The Long Road joined Brindlewick, the wedding tree, Bellcut and Saltwake. The cl
 
 ## The refinement pass
 
-In December 2026, with the campaign finished, the owner asked for the entire existing game to be made exceptionally good before it grows again. 1.0 came out on 24 December 2026, at the end of [the road to 1.0](#the-road-to-10). What's still open here goes on into 1.1.
+In December 2026, with the campaign finished, the owner asked for the entire existing game to be made exceptionally good before it grows again. 1.0 came out on 24 December 2026, at the end of [the road to 1.0](#the-road-to-10). What's still open here goes on into [1.02 to 1.25](#102-to-125).
 
 Choose work by rough share: engine, speed and stability 25%, story, quests, pacing and exploration 20%, art, animation and atmosphere 20%, combat, magic and progression 15%, money, trades and property 10%, menus, sound, access and first steps 10%. Do not spend the whole pass on the first of those. The [audit](AUDIT.md) lists each finding with its state.
 
@@ -48,12 +48,78 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 
 ### After 1.0
 
-* [ ] **On a real Tekko.** Nothing since 0.994 has run on one. When a handheld is back: copy its saves, install, play every place that's new, and measure the frame rate in Windmere, Blackroot, Bellbough and Brindlewick, which are the heaviest.
 * [ ] **Played by children.** Watch where they get stuck, what they skip and what makes them laugh. Nothing in this list matters more.
-* [x] **1.01 · Light on its feet.** [Less to draw](VALIDATION.md#101--light-on-its-feet) in the six stretches of country outside Hearthvale, chosen from what a real Tekko was slow at. Not yet tried on one.
-* [ ] **1.02 and on.** Small fixes, as they turn up.
-* [ ] **1.1.** Fixes, reliability and continuity only.
-* [ ] **1.2.** Something big, planned with the owner. The other Starless Isles are waiting there.
+* [x] **1.01 · Light on its feet.** [Less to draw](VALIDATION.md#101--light-on-its-feet) in the six stretches of country outside Hearthvale. [On a real Tekko](VALIDATION.md#physical-101) Windmere went from 47 to 55 frames a second.
+
+### 1.02 to 1.25
+
+The owner approved this on 24 December 2026. Each release is finished, tested and published before the next one starts, and one that grows too big is split. Old saves always work and nothing is taken out.
+
+**Tie it together**
+
+* [x] **1.02 · Tied together.** [The story pass](VALIDATION.md#102--tied-together), and a clearer front page.
+* [ ] **1.03 · A lighter valley.** Brindlewick and Hearthvale are the slowest places left. Aim for 50 frames a second on a real Tekko, to make room for everything below.
+* [ ] **1.04 · What happened next.** Everybody in every town has something new to say and do after the ending, whichever ending it was.
+* [ ] **1.05 · The book of everybody.** The bestiary grows to hold every animal, creature, pet and person, with a picture and something learned by meeting them.
+* [ ] **1.06 · Never lost.** Finding places, tasks and people. "What shall I do next?" in one press, and easier controls for small hands.
+* [ ] **1.07 · In motion.** Better movement for people, pets and creatures.
+* [ ] **1.08 · Big and beautiful.** Buildings, architecture and terrain, starting with the earliest places, which are now the plainest.
+* [ ] **1.09 · A world that's busy.** More going on: people working and visiting, animals together, carts, boats and small surprises.
+* [ ] **1.10 · Safe and sound.** Nothing new. Reliability, and the full check on the original Tekko.
+
+**A bigger life**
+
+* [ ] **1.11 · Loose threads.** Small stories that answer questions the game already asks.
+* [ ] **1.12 · Four seasons.** Snow, blossom and falling leaves, with gardens, fishing and animals to match.
+* [ ] **1.13 · A song for everyone.** New music, instruments to play and tunes to learn.
+* [ ] **1.14 · More open doors.** Bellwater, Windmere, Blackroot and Saltwake.
+* [ ] **1.15 · Better together.** Whoever shares the cottage comes for a walk, and the pets learn tricks.
+* [ ] **1.16 · Osier comes home.** The lost village is built again, with a boat of your own on its river.
+* [ ] **1.17 · The second hunt book.** New optional bosses, clearly signed, and another kind of gentle magic.
+* [ ] **1.18 · Made by hand.** Sets of clothes, weapons and furniture to make, and simpler pages for the shops.
+* [ ] **1.19 · The midwinter fair.** Games, a feast and lanterns, then polish before the big one.
+
+**The Starless Isles**
+
+* [ ] **1.20 · Where the others are hiding.** A new campaign among the sky islands. The owner sees a plan of it before it is built.
+* [ ] **1.21 to 1.24 · An island each.** Every one with its own town, puzzle, creatures and boss.
+* [ ] **1.25 · All the stars.** The finale, and another full check on a real Tekko.
+
+### 1.26 to 1.51
+
+Approved the same day. The owner sees a short plan before 1.20, 1.28 and 1.44. 1.10, 1.30, 1.40 and 1.50 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
+
+**The Dragon Roads**
+
+* [ ] **1.26 · Everybody heard.** People, pets and places react to the Isles.
+* [ ] **1.27 · Cinder grows up.** She learns to glide, fetch and light lamps. She can stay small for anybody who likes her that way.
+* [ ] **1.28 · The old post roads.** A new campaign. Where the other post dragons went, and the letters still to deliver.
+* [ ] **1.29 · Warm Rock.** A dragon valley with nests, hot springs and a school for very small dragons.
+* [ ] **1.30 · Safe and sound again.** Reliability.
+* [ ] **1.31 · Six kinds of dragon.** Each with a story and a page.
+* [ ] **1.32 · Wings and weather.** Better flying: races, rescues and cloud caves.
+* [ ] **1.33 · The grumbling peak.** Sky fights and a storm to calm. Every fight can be settled kindly.
+* [ ] **1.34 · A roost at home.** A dragon house by the cottage.
+* [ ] **1.35 · All the post delivered.** The finale.
+
+**Friends and deep places**
+
+* [ ] **1.36 · Good company.** Friends, pets and dragons get better at helping and staying close.
+* [ ] **1.37 · Everybody's day.** Routines, birthdays, friendships and small quarrels to mend.
+* [ ] **1.38 · Under the green water.** A lake to dive in, a village and a sunken theater.
+* [ ] **1.39 · The art pass.** The plainest places, faces, skies and rooms again.
+* [ ] **1.40 · Safe and sound, third time.** Reliability.
+* [ ] **1.41 · The warden's trials.** New fights and team moves. All optional.
+* [ ] **1.42 · Three schools of magic.** Frost, Glow and Growing, each with a teacher, a place and puzzles.
+* [ ] **1.43 · The traveling fair.** It moves from town to town.
+
+**The far shore**
+
+* [ ] **1.44 · A ship with a kitchen.** Built with friends from every town.
+* [ ] **1.45 to 1.48 · Four new lands.** A jungle of bells, a desert of clocks, a city on stilts and a forest that walks.
+* [ ] **1.49 · Threads together.** Long stories meet. The mysteries kept on purpose stay kept.
+* [ ] **1.50 · The golden edition.** The whole game played, polished and checked on every Tekko.
+* [ ] **1.51 · Home by supper.** The finale, in Brindlewick.
 
 ### Asked for next
 
@@ -194,7 +260,7 @@ Pursue these journeys alongside [the six acts](NARRATIVE.md#the-campaign). Keep 
 
 1. **The market opens.** [Six Feet Trading](TRAVELERS_GUIDE.md#six-feet-trading) now takes a new traveler from the missing rope maker to a choice between cheaper local goods and a larger share. The controller journey covers two orders, collection and reinvestment. Keep full purses, fractional earnings, sleep skips and failed writes under test.
 2. **A naturalist's kingdom.** [Ivi's illustrated field guide](TRAVELERS_GUIDE.md#ivis-field-guide) now has 71 original plates, progressive observations, a trout record, companions, hostile subjects and both guardian outcomes. We have a [baseline across ten routes](../benchmarks/desktop/0.70-wildlife.txt). The first density pass added 108 homes for those species with a 14-animal simulation limit. A hundred groups of flowers, reeds and ferns now support three small visitors. [An Ear to the Ground](TRAVELERS_GUIDE.md#an-ear-to-the-ground) follows Ivi’s prints and the moth song to the white stag, the baker’s voice and the Mosscloak. Share navigation with the later herbarium, angler, mineral, relic, cooking and artisan books.
-3. **Return to the Watch.** [A Pocketful of Sky](TRAVELERS_GUIDE.md#a-pocketful-of-sky) keeps both old signals and brings a working display home. [The Last Shift](../README.md#the-last-shift) revisits all six original rooms, the four Citadel interiors and the Underfair. Six caches support partial claims, including an earned guard accessory. Reuse that record for other regions.
+3. **Return to the Watch.** [A Pocketful of Sky](TRAVELERS_GUIDE.md#a-pocketful-of-sky) keeps both old signals and brings a working display home. [The Last Shift](JOURNEY.md#the-last-shift) revisits all six original rooms, the four Citadel interiors and the Underfair. Six caches support partial claims, including an earned guard accessory. Reuse that record for other regions.
 4. **A working landscape.** Prepare soil, grow rain-fed plants, supply the inn and reinvest. Care for named farm animals. Work a safe quarry and a hidden mine, bring ore to Talla and display the result. Add harvesting, storage, distinct regional recipes, alchemy and safe tools. Carry common fish forward without inventing records. Connect tackle, catches, protected aquarium specimens and cooking.
 5. **Work and adventure.** Keep authored notices separate from rotating jobs. Hold accepted work through rotation and let players turn it in once. Follow a peaceful contract and property journey. Join the optional Nightwardens for tracking, drills, patrols, caravan defense, rivalries, arena records and demanding hunts with earned armor and home trophies. Use deliberate danger cues, fair attack windows and distinct enemies. Keep essential services and ordinary roads safe.
 6. **Company and community.** Link regional specialties, producer contracts, relationships, settlement routines, visible construction, festivals, dock restoration, inns and other distinct businesses. Extend companion care, joint-mounted accessories and encounters. Revisit costs, reputation and affordable progression across peaceful, action and trading routes.

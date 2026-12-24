@@ -188,7 +188,8 @@ static StoryCard sunrise(const Save *p) {
     } else if (f & PRINTS) {
         page.memory = "Blue glass over warm hoofprints on the far side of the village bridge. "
                       "Something dragged a heavy chain toward the watchtower.";
-        page.question = "What crossed the bridge at first light?";
+        page.question = p->sunhart & FED_ROWAN ? "It was Rowan, running from his own shadow! Then whose was the chain?"
+                                              : "What crossed the bridge at first light?";
     } else if (f & HEARD) {
         page.memory = "Orrin buried the clapper himself. Yet the minute the sun came up, the empty "
                       "bell rang. Something crossed the bridge.";
@@ -266,6 +267,7 @@ static StoryCard millRecord(const Save *p) {
         page.question =
             !(p->works & MILL_FLOW)
                 ? "One river, two channels. Where would the children have sent the water?"
+            : p->march & READ_HEART ? "The tracks ended in the Drowned March. Does the river remember?"
             : seenPlace(p, BELL_RUNNER) ? "Could that great sledge have carried the bell south?"
             : p->secondFire             ? "Is that the bell I saw in Wick's drowned city?"
                                         : "Where do the tracks of a bell end?";
@@ -320,7 +322,8 @@ static StoryCard band(const Save *p) {
             DIADEM_PLATE, Q_LEDGER, "A circle of people",
             "The first crown was a circle of people. Each kept a piece of dawn. The emperor shut "
             "their light in gold. I carry that hollow band.",
-            (p->firstFire && p->secondFire)
+            p->table & RANG_HOME ? "Are the other three shining at home, in their own valleys?"
+            : (p->firstFire && p->secondFire)
                 ? "Snow and leaf are singing. Whose voices belong in the other three windows?"
                 : "There are five windows in the band. Who kept those fires?"};
     return (StoryCard){DIADEM_PLATE, Q_LEDGER, "Borrowed hours",
@@ -362,7 +365,10 @@ static StoryCard flight(const Save *p) {
 static StoryCard doors(const Save *p) {
     if (p->secondFire)
         return (StoryCard){DOORS, Q_ROOTS, "The second fire",
-                           "The four lamps brought a street map to life. Wick showed me a drowned "
+                           p->march & READ_HEART
+                               ? "The four lamps brought a street map to life. Wick showed me a drowned city with a "
+                                 "bell in the middle. I know her name now. Osier."
+                               : "The four lamps brought a street map to life. Wick showed me a drowned "
                            "city with a palace bell that still rings under water.",
                            p->works & ROLL_READ
                                ? "Was the city already under water when the bell arrived?"
@@ -415,7 +421,7 @@ static StoryCard letter(const Save *p) {
                       "sleeves so nobody would hear their cries.";
         page.question = "Did her father ever find her?";
     } else if (metWriter(p)) {
-        page.memory = "Bess recognised the writing and a little bit of jam. The child who hid in "
+        page.memory = "Bess recognized the writing and a little bit of jam. The child who hid in "
                       "the last load grew up to make lamps in Saltwake.";
         page.question = "What made Bess climb back inside?";
     } else if (p->line & WIRE_LETTER) {
@@ -538,7 +544,8 @@ static StoryCard heronMemory(const Save *p) {
                       "and all. I chose gold wings to guide people at night."
                     : "The palace kept asking for the hour after all forty-three were safe. I "
                       "chose the horn so travelers could hear the way through fog.";
-        card.question = (p->knock & FALSE_RECEIPT)
+        card.question = p->city & TOLD_QUILL ? "Quill opens the letters now. Who will write one to Vesper?"
+                        : (p->knock & FALSE_RECEIPT)
                             ? "The stamp knew my three marks. Did the voice hear them too?"
                             : "What if we sent the palace a message it had never heard?";
     }
@@ -610,7 +617,8 @@ static StoryCard secondKnock(const Save *p) {
                   "ask for the burnt bit of supper. There's a bell under her boat."
                 : "The exchange stamped my no as a yes. I got past it. Sedge still has her blue "
                   "cup. A great bell rings under the boats in the Drowned March.";
-        card.question = k & RETURN_WIRE ? "How do you ring a bell under water?"
+        card.question = k & RETURN_WIRE && p->march & FOUND_BELL ? "The ground breathes and the bell hums. Who is breathing?"
+                        : k & RETURN_WIRE ? "How do you ring a bell under water?"
                                         : "How will Tansy take the news?";
     }
     return card;
@@ -751,13 +759,13 @@ static StoryCard deepSleeper(const Save *p) {
 static StoryCard holdStill(const Save *p) {
     unsigned k = p->frost;
     StoryCard card = {FROST_PLATE, Q_KNOCK, "Say please to the water",
-                      "Joss put your hand on a tub of rain and told you to breathe out. The water "
+                      "Joss put my hand on a tub of rain and told me to breathe out. The water "
                       "held still. A paper boat stopped in the middle, looking pleased.",
-                      "What else might hold still, if you asked it nicely?"};
+                      "What else might hold still, if I asked it nicely?"};
     if (k & (MARCH_ICE | POND_ICE)) {
-        card.memory = "You ask the water to hold still, and white stones come up one behind the "
+        card.memory = "I ask the water to hold still, and white stones come up one behind the "
                       "other. Ferrymen left things on the far side for whoever learned next.";
-        card.question = "Who will you leave something for?";
+        card.question = "Who will I leave something for?";
     }
     return card;
 }
@@ -781,11 +789,12 @@ static StoryCard oneWord(const Save *p) {
                       "Who else has their eye on that hunt book?"};
     if (p->court & SENT_WORD) {
         card.title = "One word";
-        card.memory = "A king made of briars was told to guard until word came. Nobody ever sent it. So you did. He "
+        card.memory = "A king made of briars was told to guard until word came. Nobody ever sent it. So I did. He "
                       "laughed until he flowered, and now he's asleep.";
-        card.question = "Whose voice was it, down in the roots?";
+        card.question = p->city & SAW_THRONE ? "It was the same tired voice as the pipe. Who else was still waiting for word?"
+                                             : "Whose voice was it, down in the roots?";
     } else if (huntsPaid(p) == QUARRIES) {
-        card.memory = "Spoons, a cold lamp and a very tall hat hang on the board at Owlhold. You're a Thorn Warden now. "
+        card.memory = "Spoons, a cold lamp and a very tall hat hang on the board at Owlhold. I'm a Thorn Warden now. "
                       "There's a door at the north end with a crown on it.";
         card.question = "What has been waiting behind it?";
     }
@@ -830,7 +839,8 @@ static StoryCard warmWalls(const Save *p) {
     if (p->ember & TOLD_ONDRA) {
         card.memory = "Ondra made five hinges and one small stool out of the tooth. They always make one extra in "
                       "Emberfall. Nobody remembers why. I've got it at home now.";
-        card.question = "Who was the sixth hook for?";
+        card.question = p->table & RANG_HOME ? "The sixth hook was for a visitor's coat. Whose coat is on it today?"
+                                             : "Who was the sixth hook for?";
     } else if (p->ember & LIT_FORGE) {
         card.memory = "I worked the big bellows and the forge went gold. There's steam in the pipes and the lift is "
                       "awake. Emberfall smells of hot iron and toast.";
@@ -847,7 +857,8 @@ static StoryCard whatTheCupHeard(const Save *p) {
         card.title = "The splinter";
         card.memory = "It was a tooth off an old palace drill. I pulled only when the mountain breathed out. It said "
                       "'ahhh' and all the lamps leaned over. It was never cross. It was sore.";
-        card.question = "Who told the machines to keep digging?";
+        card.question = p->city & SAW_THRONE ? "He only wanted everybody warm. Did he know that it hurt?"
+                                             : "Who told the machines to keep digging?";
     }
     return card;
 }
@@ -858,7 +869,7 @@ static StoryCard stillDigging(const Save *p) {
                       "Who would tell it that it's allowed to stop?"};
     if (p->ember & BEAT_COLOSSUS) {
         card.title = "A very big sit down";
-        card.memory = "It dug for nine thousand days, because nobody told it not to. Now it's having a rest. Nub put "
+        card.memory = "It dug for a hundred thousand days, because nobody told it not to. Now it's having a rest. Nub put "
                       "a blanket on its knee.";
         card.question = "What do you dream about, if you're a drill?";
     }
@@ -874,7 +885,8 @@ static StoryCard townOfWhispers(const Save *p) {
         card.title = "Forty-one letters";
         card.memory = "The palace took the light out of the rock and the sleeper rolled. Hushwater wrote to say please "
                       "stop. Forty-one times. Every letter came back. 'He will send word.'";
-        card.question = "Who will carry letter forty-two?";
+        card.question = p->city & GAVE_LETTER ? "I carried letter forty-two myself. What will Nod write next?"
+                                              : "Who will carry letter forty-two?";
     } else if (p->deep & LIT_LAKE) {
         card.memory = "The lake went dark when the palace took its light. We woke it up, one nudge at a time. Nod is "
                       "sixty-four and had never seen it blue.";
@@ -926,7 +938,9 @@ static StoryCard theSmallChair(const Save *p) {
                       "Five neighbors, five fires, five chairs. And a small one with nobody in it, for whoever lives here next year. "
                       "They kept it empty on purpose.",
                       "Who sat down in it?"};
-    if (p->coast & SAW_KINGS_REST)
+    if (p->table & DAWN_CAME)
+        card.question = "Who will it be for next year?";
+    else if (p->coast & SAW_KINGS_REST)
         card.question = "Why is it dark over King's Rest?";
     return card;
 }
@@ -948,6 +962,10 @@ static StoryCard oneLitWindow(const Save *p) {
                       "Why is everybody so worried about being cold?"};
     if (p->city & MET_BETTANY)
         card.question = "Whose warmth is it?";
+    if (p->table & DAWN_CAME) {
+        card.memory = "It used to be evening all day long in King\'s Rest. Posy kept one window lit, in case anybody ever came. Then I came. So did the sun.";
+        card.question = "What does Posy do with the lamps now?";
+    }
     return card;
 }
 static StoryCard theSameCough(const Save *p) {
@@ -970,7 +988,8 @@ static StoryCard behindTheCurtain(const Save *p) {
     if (p->city & TOLD_QUILL) {
         card.memory = "There was nobody there. Everybody thought somebody else was allowed to stop it. Quill has put the stamp in a "
                       "drawer and is writing back to everyone.";
-        card.question = "How do you keep everybody warm, and be fair?";
+        card.question = p->table & DAWN_CAME ? "We asked everybody. Why did nobody think of that before?"
+                                             : "How do you keep everybody warm, and be fair?";
     }
     return card;
 }
@@ -998,7 +1017,7 @@ static StoryCard sharedDawn(const Save *p) {
 }
 static StoryCard returnedHours(const Save *p) {
     return (StoryCard){RETURNED_PLATE, Q_MEETING, "The Returned Hours",
-                       p->table & RANG_HOME ? "Every borrowed morning went home. King's Rest had its first real winter. Everybody came round with blankets."
+                       p->table & RANG_HOME ? "Every borrowed morning went home. King's Rest is having its first real winter. Everybody came round with blankets."
                                             : "Every borrowed morning is going home. King's Rest will have a real winter now. Everybody says they'll come round with blankets.",
                        "Did you know that snow squeaks?"};
 }
@@ -1012,6 +1031,8 @@ static StoryCard sameRoad(const Save *p) {
     StoryCard card = {AGAIN_PLATE, Q_BELL, "I know this road",
                       "I've walked it before. I'm nearly sure. Everybody is just where I left them, and nobody knows my name yet.",
                       "Who keeps leaving little lights about?"};
+    if (p->table & RANG_HOME)
+        card.memory = "I\'ve walked it before. I\'m nearly sure. Everybody was just where I left them, and I got to learn their names all over again.";
     if (p->again & SAT_DOWN)
         card.question = "It was me. I left them for me.";
     else if ((p->again & ALL_LIGHTS) == ALL_LIGHTS)

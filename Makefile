@@ -260,6 +260,7 @@ test: build/soundcheck build/soundcheck-san trace desktop build/failures build/s
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
 	python3 tests/graphics.py
 	python3 tests/weight.py
+	python3 tests/words.py
 	bash tests/run.sh build/adventure
 	bash tests/run.sh build/sanitize
 build/arm-test: $(arm_test)

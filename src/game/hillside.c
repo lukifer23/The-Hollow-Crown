@@ -10,7 +10,7 @@ const CottageWork cottageWorks[COTTAGE_WORKS] = {
     [WORK_LAMPS] = {"Path lamps", "Four lamps up to the door. Then you can find it in the dark without using your shins.",
                     "Four lamps, all the way to the door. Your shins say thank you.", 45},
     [WORK_VANE] = {"A weathervane", "A copper hare for the roof. It points at the weather, or at carrots.",
-                   "One copper hare, on the roof. Rowan doesn't trust it.", 30},
+                   "One copper hare, on the roof. The real hares don't trust it.", 30},
     [WORK_PORCH] = {"A porch", "Boards, posts, a roof and a swing. You sit on it and nothing happens. That's the whole idea.",
                     "A porch with a swing on it. Go and do nothing.", 110},
     [WORK_LOFT] = {"The loft", "There's a whole room up there with nothing in it but spiders. I'll ask them nicely. You get a ladder.",
@@ -128,7 +128,7 @@ static const char *spyglass(Game *g) {
         "A cloud shaped like a cloud. You'd think that would happen more."};
     g->sound = RUSTLE;
     if (p->table & DAWN_CAME && p->sunrises % 3 == 0)
-        return "The sun, coming up. It has done it every day since. You check anyway.";
+        return "The hill where the sun comes up. It has done it every day since. You check anyway.";
     return views[p->sunrises % COUNT(views)];
 }
 static const char *shelf(Game *g) {

@@ -201,7 +201,7 @@ static const char *lull(Game *g) {
 static const char *blankets(Game *g) {
     g->sound = RUSTLE;
     if (g->p.visits & NEWTS_TUCKED)
-        return "An empty basket. No, wait. There's a newt in it. He's come back for a bit of peace and quiet.";
+        return "An empty basket. No, wait. There's one spare blanket in it, fast asleep.";
     if (g->call.jar)
         return "You've got a blanket already. It's holding on to you. Off to one of the cots with it, on tiptoe.";
     g->call.jar = 1;
@@ -216,7 +216,7 @@ static const char *cot(Game *g, int k) {
         return asleep[k];
     }
     if (g->call.filed >> k & 1)
-        return "That one's tucked in already. Don't breathe on him. He's ticklish.";
+        return "That one's tucked in already. Don't breathe on those toes. They're ticklish.";
     if (!g->call.jar)
         return "A newt in a cot, wide awake, with cold toes. The blankets are in the basket by the door.";
     g->call.jar = 0;
@@ -388,8 +388,10 @@ static void toyTick(Game *g) {
     speakUp(g, RATCHET, "DING! All three at once! The snail bows, the duck claps, and the mouse goes round and round in a circle. Ratchet has to sit down. You get 20 coins.");
 }
 static const char *jackBox(Game *g) {
-    static const char *const words[] = {"You turn the handle. Tinkle, tinkle, tinkle... nothing. You lean in. 'BOO,' says the box, and then, 'sorry. Was that too much?'",
-                                        "Tinkle, tinkle... up comes Jack, in his pajamas. 'Do you KNOW what time it is?' he says. It's evening. It's always evening.",
+    const char *const words[] = {"You turn the handle. Tinkle, tinkle, tinkle... nothing. You lean in. 'BOO,' says the box, and then, 'sorry. Was that too much?'",
+                                 g->p.table & DAWN_CAME
+                                     ? "Tinkle, tinkle... up comes Jack, in his pajamas. 'Do you KNOW what time it is?' he says. You look out of the window. Now you can tell!"
+                                     : "Tinkle, tinkle... up comes Jack, in his pajamas. 'Do you KNOW what time it is?' he says. It's evening. It's always evening.",
                                         "Tinkle, tinkle... up comes a small flag. It says BACK SOON."};
     g->sound = CHIME;
     return TURN(words);

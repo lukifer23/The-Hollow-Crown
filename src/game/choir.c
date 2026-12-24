@@ -119,7 +119,7 @@ static const struct {
     {ASKED_MARCH,
      {1,
       {0, SEDGE, "Ask Sedge about the bell"},
-      "Something enormous is asleep down there, and something hurts it. Osier's bell helps. But "
+      "Something enormous is asleep down there, and it's had a hard time of it. Osier's bell helps. But "
       "it's Osier's.",
       "Sedge is in her boat yard, up the last street in the March."}},
     {ASKED_OSIER,
@@ -454,6 +454,9 @@ static const char *askWarden(Game *g) {
         g->sound = UI;
         return NULL;
     }
+    if (g->p.table & RANG_HOME && g->p.sunrises & 1)
+        return "So nobody was giving the orders. It was only a cough, going round. I've got my sock back. "
+               "I'm wearing it. It's a bit stretched, but so am I.";
     return k & BELL_HOME
                ? "It's quiet without her. A good quiet. I hum her tune to the grating at bedtime. "
                  "Something hums back."
@@ -461,6 +464,8 @@ static const char *askWarden(Game *g) {
                  "a second cup.";
 }
 static const char *listenPipe(Game *g) {
+    if (g->p.choir & HEARD_ORDER && g->p.table & KING_UP)
+        return "You listen. No order, and no cough. Only somebody a long way off, asking who'd like the last bun.";
     if (g->p.choir & HEARD_ORDER)
         return "'Bring me the bell. Leave no witnesses.' A small cough. You wait. 'Bring me the "
                "bell. Leave no witnesses.' A small cough. You put the sock back.";
@@ -472,6 +477,10 @@ static const char *hearBreath(Game *g) {
     if (g->p.choir & HEARD_BREATHER)
         return "In. The water sinks. Out. The water climbs. You find you're breathing along with "
                "it. For a moment it goes a little slower.";
+    if (g->p.ember & PULLED_SPLINTER)
+        return learn(g, HEARD_BREATHER, DEEP_BELL,
+                     "In. The water sinks. Out. The water climbs. It isn't the sea. You know that breath. "
+                     "It's the mountain! And there's no catch at the end of it any more.");
     return learn(g, HEARD_BREATHER, DEEP_BELL,
                  "In. The water sinks. Out. The water climbs. It isn't the sea. Something enormous "
                  "is asleep down there, and every so often it winces.");
@@ -579,8 +588,8 @@ const char *choirVisit(Game *g, int site) {
     }
     if (site == WATER_WALL) {
         if (p->choir & READ_WATERLIGHT)
-            return "'We hung her low so the deep would hear her and sleep. We did not take her. "
-                   "We only kept her company.' The letters are as deep as your thumb.";
+            return "'We hung her low so the deep would hear her sing and sleep. We only kept her company.' "
+                   "Eleven names and a thumbprint. The letters are as deep as your thumb.";
         openLight(g);
         return NULL;
     }

@@ -216,6 +216,9 @@ const char *cryptVisit(Game *g, int site) {
             g->save = 1;
         }
         g->sound = RUSTLE;
+        if (p->choir & BELL_HOME)
+            return "'Bell at Osier, forty quiet winters. Bell gone to the palace, and the deep turned "
+                   "over. We lost nine streets. She's home now. It still sleeps.'";
         return "'Bell at Osier, forty quiet winters. Bell gone to the palace, and the deep turned "
                "over. We lost nine streets.' The last line is new. 'She's here now. It sleeps.'";
     case SIDE_BOLT:

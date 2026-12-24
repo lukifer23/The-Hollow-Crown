@@ -354,7 +354,7 @@ static const char *askNod(Game *g) {
     if (k & BEAT_BIG_DIM)
         return "I went and had a look at it, with its little lamp. All that time we were scared of it, and it was scared of the dark.";
     return p->sunrises & 1 ? "I shut a door yesterday. Just shut it. It went 'thud'. I stood there and enjoyed it for a good minute."
-                           : "Eider's still asleep. Two days now. We take turns to go and look, and then we tiptoe out and hug each other.";
+                           : "Eider's still asleep. We take turns to go and look, and then we tiptoe out and hug each other.";
 }
 static const char *askTuck(Game *g) {
     unsigned k = g->p.deep;
@@ -381,7 +381,7 @@ static const char *askEider(Game *g) {
                      "Hm hmm. Oh! A visitor. I'm Eider. Hm hmm. I'd stop, but I'm on till morning. It's been a long morning coming. Do you know the low bit?");
     if (!(k & SANG_LOW))
         return "Sit by me. When it breathes out, hum. When it breathes in, don't. If you run short I'll carry it. That's what two people are for.";
-    return g->p.histories ? "You knew the tune already. Three notes up, and home. A little dragon's song? Ours came from one too. My gran said it had cold feet."
+    return g->p.histories ? "(Eider opens one eye.) You knew the tune already. Three notes up, and home. Ours came from a little dragon, too. My gran said it had cold feet. Zzz."
                           : "Zzz. Hm hmm. Zzz. (Eider is asleep standing up, smiling, with a cup of tea that has gone quite cold.)";
 }
 static void arrive(Game *g, int door, int dx, int dz) {
@@ -469,7 +469,7 @@ const char *deepVisit(Game *g, int site) {
         return NULL;
     case LETTER_RACK:
         if (p->table & RANG_HOME)
-            return "Four coats, where the letter rack was. And one letter in a frame, the only one that ever got an answer.";
+            return "Four coats, where the letter rack was. And letter forty-two in a frame, with its answer next to it. The answer starts with 'sorry'.";
         if (!(k & MET_NOD))
             return "A rack of letters, tied in blue wool. It seems polite to say hello to somebody first.";
         if (k & READ_LETTERS)

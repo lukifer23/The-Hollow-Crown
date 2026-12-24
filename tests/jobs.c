@@ -424,7 +424,22 @@ static void wolves(void) {
     }
 }
 
+// The board reads every slip aloud, whatever it asks for. A gourd isn't in the shops.
+static void everySlip(void) {
+    for (int id = 1; id < JOB_END; id++) {
+        const Job *j = jobAt(id);
+        Game v = {.p = fresh};
+        char line[80];
+        for (int empty = 0; empty < 2; empty++) {
+            v.p.jobs[j->kind] = empty ? 0 : (uint32_t)id;
+            *line = 0;
+            jobStatus(&v, j->kind, line, sizeof line);
+            assert(*line && strlen(line) < 60 && !strstr(line, "null"));
+        }
+    }
+}
 void jobChecks(void) {
+    everySlip();
     tables();
     rotation();
     holding();

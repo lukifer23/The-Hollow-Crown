@@ -36,7 +36,7 @@ void moneyPanel(const Game *g) {
     Business b = business(p, g->row);
     char text[200];
     if (!b.known && g->row == WAGON_TRADE)
-        snprintf(text, sizeof text, "Iris sells things from a wagon in Brindlewick. Help her with her story, and she'll want a partner.");
+        snprintf(text, sizeof text, "There's an orange wagon at the south end of Brindlewick, and it's lost a wheel. Help the family it belongs to, and they'll want a partner.");
     else if (!b.known && g->row == INN_TRADE)
         snprintf(text, sizeof text, "An old inn by the road at Bellwater. There'll be a board outside it, once the bell has rung.");
     else if (!b.known && farState(p, farStopOf(sites[b.site].area)) == PLACE_HIDDEN)

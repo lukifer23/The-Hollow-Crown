@@ -37,7 +37,7 @@ const Contract runs[RUNS] = {
      {{{NECTAR, 3}, 26}, {{COMB, 4}, 23}},
      "The rope shop",
      "Greywater rise",
-     "Visit the wheel at Greywater mill.",
+     "Visit the split wheel in Greywater.",
      "A roof over the bench at last. I'll make a sling for every jar the mill can fill."},
     {68,
      16,

@@ -145,8 +145,8 @@ const Memory memories[PATCHES] = {
      "Tansy",
      {"When I was six we ran a pipe between our pillows. Sedge would whisper 'Are you asleep?' "
       "till I said yes. Then she could go to sleep.",
-      "There was a coin of light on my wall with a leaf dancing in it. I woke Sedge up to show "
-      "her. For once she didn't mind."}},
+      "There was a coin of light on my wall with a leaf dancing in it. I yelled down both pipes "
+      "to tell Sedge. The pipe said yes. For once, so did I."}},
     {JOSS_BIT,
      JOSS,
      "Joss",

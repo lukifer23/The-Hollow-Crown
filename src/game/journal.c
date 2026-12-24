@@ -454,7 +454,7 @@ const char *questStory(const Game *g, int quest) {
     if (quest == Q_SKY && p->area == SPINE && !(p->snow & RANG_GONG))
         return winterChapter(p)->story;
     if (quest == Q_SKY && p->firstFire && p->secondFire)
-        return "Rime and Wick kept two pieces of the sun safe for three hundred years. When the "
+        return "The dragon post and the oldest tree kept two pieces of the sun safe for three hundred years. When the "
                "snowflake touched the leaf, both began to sing.";
     if (quest == Q_PETALS && p->skyInk)
         return foxAnswer(p->skyInk);

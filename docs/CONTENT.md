@@ -239,7 +239,7 @@ Each stand has one site, one stable bit and an authored name, clue, caption and 
 
 ### Clothing, voices and water at the Watch
 
-[The Last Shift](../README.md#the-last-shift) shows the matched views. The static pieces in [lastshift.c](../src/render/lastshift.c) and [vaultlife.c](../src/render/vaultlife.c) belong in the packed rooms. Check a view from the opposite wall at 480×360 before accepting overlapping planes. The side jets, desks, listening rings and boss floor have to read over the new work. Keep both boots and the blanket scrap visible. The nose of the cat is glass even before the player finds the middle tile.
+[The Last Shift](JOURNEY.md#the-last-shift) shows the matched views. The static pieces in [lastshift.c](../src/render/lastshift.c) and [vaultlife.c](../src/render/vaultlife.c) belong in the packed rooms. Check a view from the opposite wall at 480×360 before accepting overlapping planes. The side jets, desks, listening rings and boss floor have to read over the new work. Keep both boots and the blanket scrap visible. The nose of the cat is glass even before the player finds the middle tile.
 
 Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk straight past. Keep each glint on the actual object. Use the full-size note view to check the object, the story text and the amount left behind. Never use the actor's visibility or camera to grant a reward. Check both parts of a [recovery byte](ARCHITECTURE.md#finds-left-for-travelers) against the full pack tests.
 

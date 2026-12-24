@@ -313,7 +313,7 @@ const Chapter *towpathChapter(const Save *p) {
                                  "Osier. A village off the maps. The surveyors who measured the "
                                  "King's Road camped near a windmill.",
                                  "Search the little camp east of Gannet Farm. A second glass "
-                                 "travelled west on a blue wagon."};
+                                 "traveled west on a blue wagon."};
     static const Chapter tied = {MOORING,
                                  {0, ROAD_TARGET, "Study the dry bridge"},
                                  "Three pictures on the rim of a glass. A sheaf, a reed and a "
@@ -430,6 +430,11 @@ const char *lostRoadDialogue(Game *g, int site) {
                    "Find the survey camp east of the windmill.";
         }
     }
+    if (site == PIP && (p->table & RANG_HOME))
+        return NULL; // There's newer news than any of this
+    if (site == PIP && (p->works & ROLL_READ) && (p->march & NAMED_BELL))
+        return "It WAS a bell on that sledge! It went all the way to the March, on runners! Did anybody "
+               "get to ride on it? I'd have asked to ride on it.";
     if (site == PIP && (p->works & ROLL_READ) && seenPlace(p, BELL_RUNNER))
         return "A ring of green dust on the sledge! Brass does that. I've got a green nose "
                "from trying to tune the pipes by ear. See?";

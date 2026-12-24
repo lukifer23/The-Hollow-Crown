@@ -83,7 +83,7 @@ static const Job jobs[JOB_END] = {
                     "In she marched, straight past me to the crusts. Not even a nod.", 0, 1,
                     .step = {GO("Find Mrs. Puddle on the lane"), GO("Walk Mrs. Puddle to town"),
                              GO("Go back for Mrs. Puddle")}},
-    [OAT_WOLVES] = {HUNT, 13, "Grey shapes in the oats", "Fen",
+    [OAT_WOLVES] = {HUNT, 13, "Gray shapes in the oats", "Fen",
                     "Two ash wolves came down from the hills. Give them a fright and they'll run "
                     "home. Nobody needs to be hurt, them included.",
                     "I saw them go. Tails like flags! The farm can sleep.", 0, 0,
@@ -340,11 +340,11 @@ static const Job jobs[JOB_END] = {
                     {"Letter packed   /   No stamp on it", "'Somebody wrote BACK.'"},
                     {LONG_HALL, UNDERDEEP}},
     [THREE_STRIPES] = {LOOKOUT, 14, "Where's the sun gone?", "Posy",
-                       "The stripe of sun moves about, and I want a map of it. Look from the quay, then the clock, then the palace steps.",
+                       "The sun moves about, and I want a map of it. Look from the quay, then the clock, then the palace steps.",
                        "It goes ALL the way across! Every day! Did you know it did that? You did. Of course you did.", 0, 3,
                        {{3, -20}, {2.6f, -1.6f}, {-2, 18}},
                        {GO("Look out from the quay"), GO("Look out by the clock"), GO("Look out from the steps")},
-                       {"On the water, all gold", "On the clock. Somebody's waving", "On the doors, as wide as you are"},
+                       {"On the water, all gold", "On the clock. Somebody's waving", "On the doors, warm as a bun"},
                        {KINGS_REST, KINGS_REST, KINGS_REST}},
     [TABLE_FLOWERS] = {GATHER, 11, "Flowers for the middle", "Quill",
                        "A table that size wants something in the middle. I'd like four starblooms, please. I've cleaned a pencil pot. Leave them at the bell.",
@@ -985,7 +985,8 @@ void jobStatus(const Game *g, int slot, char *line, int size) {
         snprintf(line, size, atBellBoard(g) ? "Ready to pay" : eastward(p) ? "Done   /   Pay is at Owlhold"
                                                               : "Done   /   Pay is at the bell");
     else if (j->kind == GATHER)
-        snprintf(line, size, "%s   %d / %d", item(j->item)->name, stock(p, j->item), j->count);
+        snprintf(line, size, "%s   %d / %d", j->item > CROP_GOODS ? crops[j->item - CROP_GOODS].name : item(j->item)->name,
+                 jobGoods(p, j->item), j->count);
     else if (j->kind == ESCORT)
         snprintf(line, size, progress ? "%d%% of the way home" : "Waiting on the road",
                  progress * 100 / LANE_END);

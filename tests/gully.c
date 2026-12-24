@@ -137,7 +137,7 @@ void snafflesWalk(void) {
         if (g.enemy[n].hp > 0)
             winAgainst(n, NULL, NULL);
     int gold = g.p.gold;
-    hears(GULLY_CHEST, "HOLLIDAY MONEY", "sockBox");
+    hears(GULLY_CHEST, "HOLIDAY MONEY", "sockBox");
     assert(g.p.gold == gold + 45);
     hears(GULLY_LAMP, "nailed down", NULL);
     // Stand by the middle line until she's under it.

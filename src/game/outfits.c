@@ -45,7 +45,7 @@ const Outfit outfits[] = {
      "Come home from the last meeting."},
     {STAR_CAPE, Q_STARS, "Star-finder's cape",
      "Midnight, with four small lights in the hem. Nought sewed it with the lights off. No tricks. It just twinkles.",
-     "Find everybody who's hiding on the Starless Isle."},
+     "Find everybody who's hiding on the Starless Isles."},
     {STORY_COAT, SECOND_ONLY, "Storyteller's coat",
      "Plum, with eight little lamps down the back. No tricks. People just start telling you things.",
      "Find eight lights on another dawn."}};

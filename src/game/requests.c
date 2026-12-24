@@ -422,7 +422,7 @@ const char *villageRequest(Game *g, int site) {
             const char *road = lostRoadDialogue(g, site);
             const char *bowl = rememberLadle(p,site);
             const char *news = homeWords(p, site);
-            return road ? road : bowl ? bowl : news ? news : f->after;
+            return road ? road : p->breakfast && news ? news : bowl ? bowl : news ? news : f->after;
         }
         int quest = site == SAGE || site == PIP ? Q_SCORE : Q_ROAD;
         if (chapter(p, quest)->condition == f->condition) {
@@ -471,6 +471,6 @@ const char *villageRequest(Game *g, int site) {
         return "Look for the chest northwest of here. If you find a note, take it to the traveler "
                "by the old road.";
     }
-    const char *road = lostRoadDialogue(g, site);
-    return road ? road : sites[site].line;
+    const char *road = lostRoadDialogue(g, site), *news = homeWords(p, site);
+    return road ? road : news ? news : sites[site].line;
 }

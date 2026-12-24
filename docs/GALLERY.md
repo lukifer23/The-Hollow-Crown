@@ -1,0 +1,65 @@
+# Pictures
+
+[Front page](../README.md) · [The journey, with spoilers](JOURNEY.md)
+
+![The Meridian from inside Brindlewick](shots/skyline.png)
+
+![Rime on her own small cloud, floating islands with a tea cozy for a house, Nought in a nightcap, and four new stars over Brindlewick at night](shots/isles/isle.jpg)
+
+![Rime's lamp blazing beside her nest, the last star with its hands over its eyes, a star popping out from under a bucket, and stars holding hands on their way up](shots/isles/found.jpg)
+
+![Four portraits: Stellum, a blue and gold macaw with a white face; Claude, a fluffy cream and orange cat with round blue eyes and a very flat face; Sasha, an enormous shaggy dog, holding out a paw; and Andarna, a yellow bearded dragon in spectacles, waving from a rock by the sea](shots/pets/faces.jpg)
+
+![Claude having a long stretch, Claude washing one paw, Sasha bowing because she'd like the ball thrown again, and a walk in the woods with Sasha at heel and Stellum on one shoulder](shots/pets/moves.jpg)
+
+![A striped tent by the south gate, a red ribbon for a jar of star jam, grumpy sprouts beside cloud melons on strings, and ribbons and cups along the mantelpiece](shots/show/show.jpg)
+
+![Fathom on a stool by the river, a hole in the ice on Mirror Lake, the fish tank in the big room, and the page about the foghorn goby](shots/fish/gone.jpg)
+
+![A copper range in the big room, a pot of star jam, a great deal of BLORP, and the cookbook](shots/pot/supper.jpg)
+
+![A week of weather: snow on the roofs in Brindlewick, a snowman in a crown, and an umbrella in the rain](shots/weather/week.jpg)
+
+![The Treasure Cellar: a great hall with gold arches, marble pillars, a fountain with painted stones, and a frying pan in pride of place](shots/treasures/hall.jpg)
+
+| Something odd in every place you go | Eight odd socks, and a horse to put four of them on |
+|---|---|
+| ![A smart boot with a path round it, a glowing picture of a wizard and two frozen pools](shots/treasures/hunt.jpg) | ![A sock line in the cellar and Rowan in four socks that don't match](shots/treasures/socks.jpg) |
+
+![Eight neighbors: a badger with a broom, frogs at leapfrog, a fox head first in the snow, truffle pigs, squirrels with a button, mice on a warm brick, seals and pigeons with crowns](shots/wild/neighbors.jpg)
+
+![Snaffle Gully: the warning sign, the lookout in a raincoat, Ma under a wet sheet, and the family's washing](shots/wild/gully.jpg)
+
+![Nine rooms: a toast works, a hat knitter for chimneys, a bubble house, a very quiet kitchen, a newt nursery, a whispering library, a painter's studio, a toy mender and a chocolate tap](shots/visits/rooms.jpg)
+
+![Six rooms in Saltwake and Bellbough: a net loft, a chowder house, a house shop for crabs, a dry room that isn't, a bakery and an echo office](shots/callers/rooms.jpg)
+
+
+| Look for the sign | Three round doors in the Common Tree |
+|---|---|
+| ![Four houses in Saltwake with painted signs over their doors](shots/callers/signs.jpg) | ![Round doors with signs inside Bellbough's great tree](shots/callers/bellbough.jpg) |
+
+| Ring a waybell and off you go | Pick anywhere you've been |
+|---|---|
+| ![A golden bell on a wooden post by the village tables](shots/bells/waybell.jpg) | ![The world map with 27 bells on it](shots/bells/ring.png) |
+
+![Six furnished rooms in Brindlewick: a sweet shop, a cat hotel, a kitchen, Tor's bedroom, a lost property office and a clock house](shots/bells/rooms.jpg)
+
+| The club | A party on the green | Room to grow |
+|---|---|---|
+| ![Four beds with laughing gourds](shots/trades/patch.jpg) | ![Everybody at a party on the green](shots/newcomers/party.jpg) | ![The cottage with a porch, a swing, flower boxes and four lamps](shots/cottage/porch.jpg) |
+
+| Pretty things | The whole world on one map |
+|---|---|
+| ![Hats for the traveler, roses and a star blanket for Rowan and a blue bow for a bellwing](shots/map/prettyThings.jpg) | ![Roads, badges and a small red flag](shots/map/world.png) |
+
+<details>
+<summary>Before and after the visual pass</summary>
+
+![The same road through the valley before and after the new trees](shots/bones/treesBeforeAfter.jpg)
+
+![The square in King's Rest before and after](shots/bones/squareBeforeAfter.jpg)
+
+![Emberfall before and after, with homes up the cavern wall](shots/bones/emberfallBeforeAfter.jpg)
+
+</details>

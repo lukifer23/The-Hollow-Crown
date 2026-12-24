@@ -933,7 +933,7 @@ static void askFirst(const Game *g) {
     if (k->review == INN_BUY) {
         yes = "Buy it";
         label(62, 98, 1, GOLD, "For sale, to the right person");
-        paragraph("Five rooms to put right, one garden, one pony who won't leave. Hettie will stay on the porch. She says "
+        paragraph("Four rooms to put right, one garden, one pony who won't leave. Hettie will stay on the porch. She says "
                   "that's not extra.", 62, 146, 516, CREAM);
         label(62, 238, 0, TEAL, "One price     %d coins", INN_PRICE);
         label(62, 268, 0, CREAM, p->gold >= INN_PRICE ? "You have %d. That would leave %d." : "You have %d so far.", p->gold, p->gold - INN_PRICE);

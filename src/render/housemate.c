@@ -354,7 +354,7 @@ void questionPanel(const Game *g) {
     panel(40, 96, 560, 316);
     icon(62, 114, 32, I_HEART, GOLD);
     label(108, 114, 1, GOLD, "A big question for %s", newNames[who]);
-    paragraph("You've got a house with a loft in it. They've got a favorite person, and it's you. It only gets asked once, so pick your words.", 62, 158, 510, CREAM);
+    paragraph("You've got a house with a loft in it. There's somebody here whose favorite person is you. You can say yes to one friend, so pick your words.", 62, 158, 510, CREAM);
     for (int i = 0; i < ANSWERS; i++) {
         int y = 236 + 32 * i;
         if (row == i)

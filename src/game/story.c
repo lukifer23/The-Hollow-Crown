@@ -444,6 +444,8 @@ void interact(Game *g, int i) {
             line = "I know those folds. You want beeswax and sky glass? I can wake you at dawn. The kettle and the bed are free.";
         else if (needsDawn(p))
             line = "The blue flowers open at first light. Come sit by the kettle. I can wake you at dawn. No charge.";
+        else if (p->breakfast && homeWords(p, i)) // Bigger news than the ladle
+            line = homeWords(p, i);
         else if (rememberLadle(p, i))
             line = rememberLadle(p, i);
         else if (homeWords(p, i))
@@ -569,6 +571,9 @@ void interact(Game *g, int i) {
     case TRACK:
         if (!(p->flags & PRINTS))
             award(g, PRINTS, 0, 10);
+        if (p->sunhart & FED_ROWAN) // Ama said he ran all the way home that morning
+            line = "Glass, and hoofprints. You know those feet! Rowan came this way that first morning, running from "
+                   "his own shadow, with a brass chain round one foot.";
         break;
     case TOWER:
         p->flags |= OPEN;

@@ -10,8 +10,8 @@ const Perch perches[PERCHES] = {
 // The seal order deliberately differs from the order on the flight chart.
 const Letter letters[POST_BAG] = {
     {"A pinch of flour",
-     "To my little brother. The sun has gone. Take the sails off one tower for blankets. Leave the "
-     "other four turning. We still need bread.  - Tess",
+     "To my little brother. The sun has gone. Take the sails off one mill for blankets. Leave the "
+     "other one turning. We still need bread.  - Tess",
      "A scrap of red cloth tumbles free. On it, one word stitched in a child's careful hand. Warm.",
      TWIN_MILLS},
     {"A tiny scale",

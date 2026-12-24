@@ -5,7 +5,7 @@ static const Chapter watch[] = {
      {0, COACH_TARGET, "Land the third sword cut"},
      "Fen learned to fight on this roof. His teacher is an owl made of ticking brass and old "
      "pillows. She insists on being called Captain.",
-     "Equip Sunsteel and hold X for three swings within three metres of Captain Clack. Her padded "
+     "Equip Sunsteel and hold X for three swings within three meters of Captain Clack. Her padded "
      "wings can't hurt you."},
     {GUARD_MARK,
      {0, COACH_TARGET, "Block or dodge a wing"},

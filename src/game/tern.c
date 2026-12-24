@@ -102,8 +102,8 @@ const char *coastWelcome(Game *g, int id) {
                       "all soot."
                     : "I can get home in the rain. Can't say the same for a sack of salt.";
     if (bess && rescuedBirds(p))
-        return "There are two tiny holes in this sleeve. Dad offered to darn them. I asked him to "
-               "go round.";
+        return "There are two tiny holes in this old sleeve, one for each chick. I've had better "
+               "coats since. This is the one I keep.";
     if (now >= 1140 || now < 360)
         return bess ? "If you look down into the water you'll see another Saltwake. I used to "
                       "wonder if anyone lit their lamps."

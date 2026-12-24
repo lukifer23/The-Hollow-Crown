@@ -81,6 +81,9 @@ const char *winterVisit(Game *g, int id) {
         g->save = 1;
         g->sound = BELL;
         gainExperience(p, 22);
+        if (p->table & DAWN_CAME)
+            return "Mmm. Sixteen trips, and I went straight back to sleep. You found my breakfast! Ring the "
+                   "storm gong on the west ridge, so my family know I'm home.";
         return "Mmm. You found my breakfast. Ring the storm gong on the west ridge. I want to let "
                "my family know I'm home.";
     }

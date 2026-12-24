@@ -21,7 +21,7 @@ const Crop crops[CROPS + 1] = {
 const Curio curios[CURIOS] = {
     {"A stone biscuit", "Somebody dropped it in the mud a very long time ago. It's got a bite out of it."},
     {"A snail's front door", "It's got a knocker. It's a very small knocker."},
-    {"A king's lost button", "Real gold. There's a king out there somewhere with a draft."},
+    {"A king's lost button", "Real gold. Somebody important had a draft, once."},
     {"A bean from before beans", "Nobody's going to plant it. Burdock looks at it a lot, though."},
     {"A windmill's milk tooth", "It fell off the big wheel. A new one grew. That's what the miller says."},
     {"A lump of old thunder", "It still grumbles if you put it down too hard."},

@@ -28,7 +28,7 @@ const Dish dishes[DISHES + 1] = {
 _Static_assert(DISHES == 10 && KNOWS_DISH << DISHES < MEAL, "The record holds ten dishes");
 const char *const hungry[HUNGRY] = {"Marn", "Pip", "Talla", "Vico", "Ivi", "Dilly", "Tibb", "Cobb"};
 const char *const sludges[SLUDGES] = {
-    "It's grey. It's looking at you. You fish everything out again and say sorry to it.",
+    "It's gray. It's looking at you. You fish everything out again and say sorry to it.",
     "BLORP, it says. Nobody asked it. Everything comes out again, only a bit slimy.",
     "It's stuck to the spoon. The spoon's stuck to you. You get it all back in the end.",
     "It has made a small, rude noise. You take everything out and open a window.",

@@ -654,7 +654,7 @@ void odysseyWalk(void) {
     static const struct {
         int who;
         const char *ask, *frame;
-    } news[] = {{JORY, "Osier's bell is in", "sevenGotOut"},
+    } news[] = {{JORY, "old river bell", "sevenGotOut"},
                 {BESS, "bell you rode in", "jamPrint"},
                 {KEEPER, "filed the name off", "insideTheRim"}};
     for (int i = 0; i < COUNT(news); i++) {

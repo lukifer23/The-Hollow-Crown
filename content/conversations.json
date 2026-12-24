@@ -61,6 +61,15 @@
           "ask": "Do you know me?",
           "reply": "No! But I KNEW you'd say that. And I knew I'd say this. Do you get that, or is it only me?",
           "again": "Think of a number. Seven? See? It WAS seven."
+        },
+        {
+          "slot": 7,
+          "key": "PIP_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "Did you hear the bell, that morning?",
+          "reply": "I heard it from UNDER THE BED. I thought I'd broken something! Then I thought, no, that's a proper Dong. That's somebody happy.",
+          "again": "Marn sat down. For breakfast! I burned the toast and Marn ATE it. I've framed a crust."
         }
       ]
     },
@@ -171,6 +180,15 @@
           "ask": "Is the new rope shop bad for trade?",
           "reply": "I used to lose a jar of honey on every trip down from the mill. Iris made me a net. Now I just lose the jar I give her.",
           "again": "She tried to pay me back. Had to shut the stall and hide. Never known anybody so determined to be square."
+        },
+        {
+          "slot": 12,
+          "key": "VICO_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "Do you go to King's Rest now?",
+          "reply": "Me? I smelled buns at the beach and got on the raft. Not one toll, all the way! I sold a hat there, and bought it back. I'd missed it.",
+          "again": "I left a pear on the small empty chair, for whoever turns up. Next time I went, there was a thank-you note and a core."
         }
       ]
     },
@@ -317,7 +335,11 @@
           "after": [],
           "ask": "Even the king's cough came round again.",
           "reply": "When I pull the rope twice, you can hear the second pull. When I play back the glass, you hear the first pull twice.",
-          "again": "I'd put a fresh question to that voice. Something nobody asked a king. What did you have for tea?"
+          "again": "I'd put a fresh question to that voice. Something nobody asked a king. What did you have for tea?",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "So you told him something new, and he listened? All that time I was busy with the cough. I should have been listening to the rest."
+          }
         },
         {
           "slot": 8,
@@ -337,7 +359,11 @@
           ],
           "ask": "The drum coughs like the Well.",
           "reply": "Then somebody cut copies. I can fit a whole service on a glass strip. Harder to get it to listen to the congregation.",
-          "again": "I'd still like you to ask him something he couldn't have known we'd ask."
+          "again": "I'd still like you to ask him something he couldn't have known we'd ask.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "Copies, all of them. And you went and found the one that could still hear. I'd have asked him what he had for tea. Yours was better."
+          }
         },
         {
           "slot": 10,
@@ -355,7 +381,7 @@
           "after": [],
           "ask": "Osier's bell sings underwater now.",
           "reply": "Under the water? The low notes would carry for miles. I put my ear to our well at supper. There she was. I had to sit down.",
-          "again": "I ring ours a bit softer at bedtime. It seems polite, with somebody asleep."
+          "again": "I tap ours a bit softer at bedtime. It seems polite, with somebody asleep."
         },
         {
           "slot": 12,
@@ -363,7 +389,7 @@
           "when": "SENT_HOME",
           "after": [],
           "ask": "Osier has its bell back.",
-          "reply": "At noon I rang ours, and waited. Then, very far off, somebody rang back. Do you know how long it's been since anybody rang back?",
+          "reply": "At noon I tapped ours with a spoon, and waited. Then, very far off, somebody rang back. Do you know how long it's been since anybody did?",
           "again": "We're one beat apart. Neither of us will hurry. It's the nicest argument I've ever had."
         }
       ]
@@ -430,9 +456,18 @@
           "key": "TALLA_ONDRA",
           "when": "KNOWS_EMBER",
           "after": [],
-          "ask": "Ondra in Emberfall says hello.",
+          "ask": "I met a smith called Ondra, in Emberfall.",
           "reply": "Ondra! Still asking iron nicely? We shared one anvil and one good hammer. I got the hammer. Ondra got the jokes. I've never been sure who won.",
-          "again": "Ondra's spoon is NOT better. It's the same spoon. I've got both. I can't tell which is which."
+          "again": "If you hear that Ondra's spoon is better, it's NOT. It's the same spoon. I've got both. I can't tell which is which."
+        },
+        {
+          "slot": 7,
+          "key": "TALLA_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "What did you make of the big day?",
+          "reply": "I came out to look at the sky and left the tongs in the fire. First pair I've ever lost. I hung them by the door. Good tongs. Good day.",
+          "again": "Ondra's stool is in a palace now. I've told everybody I taught her that joint. She says she taught me. We're both very proud."
         }
       ]
     },
@@ -530,6 +565,15 @@
           "ask": "I saw fish made of colored glass.",
           "reply": "Four colors and a lead line? Hold still. Tell me again, slowly. I've no paint left that's blue enough, and I'm going to need all of it.",
           "again": "I drew one on the window. The sun came through it at breakfast and swam across the wall."
+        },
+        {
+          "slot": 11,
+          "key": "IVI_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "Did Tor hear the bell?",
+          "reply": "Before I did! He drew the sound. It's yellow, and it goes off both sides of the page. I've hung it by his bed, where the light gets to it.",
+          "again": "The children asked if they can have an empty chair too. We've put one by the window. Tor counts it every morning."
         }
       ]
     },
@@ -594,7 +638,11 @@
           ],
           "ask": "Orrin thinks it's a recording.",
           "reply": "What if it can answer? Take two copies. Ask one a question and keep the other in a drawer. I'd like to see which one changes.",
-          "again": "One day somebody will have to ask it who counts as 'my people'."
+          "again": "One day somebody will have to ask it who counts as 'my people'.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "It could answer! It only needed the right people to talk to. I've shut that drawer, and started a new page. It's headed 'Ask'."
+          }
         },
         {
           "slot": 7,
@@ -605,7 +653,11 @@
           ],
           "ask": "Orrin thinks an old stamp can do it.",
           "reply": "A stamp only knows one word. But it copied YOUR three knocks. So something in there is still listening. Keep the receipt.",
-          "again": "You're right, a pipe can do that much. I'd give a great deal to hear it change its mind."
+          "again": "You're right, a pipe can do that much. I'd give a great deal to hear it change its mind.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "And it did change its mind, in the end! Keep the receipt anyway. It's the last 'yes' anybody ever had stamped on them."
+          }
         },
         {
           "slot": 8,
@@ -614,7 +666,7 @@
           "after": [],
           "ask": "There's a town under the mine.",
           "reply": "Under it? I've had a page headed 'Rumors of Pans' for six years! Do they have books? Do they have quiet books? Can I be very, very quiet?",
-          "again": "I've been practising. Orrin said, 'What?' three times. It's going well."
+          "again": "I've been practicing. Orrin said, 'What?' three times. It's going well."
         }
       ]
     },
@@ -697,7 +749,16 @@
           ],
           "ask": "Have you got any short wool?",
           "reply": "A little. Enough for a lamp beetle. Here. Let Iris know it's the wool I use for bottle lambs. Washes a treat.",
-          "again": "You can spin the long stuff. The short bits I put on a gate. Ever seen a wren leave with a whole moustache?"
+          "again": "You can spin the long stuff. The short bits I put on a gate. Ever seen a wren leave with a whole mustache?"
+        },
+        {
+          "slot": 9,
+          "key": "LEN_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "Do the sheep know what happened?",
+          "reply": "They all looked up at the bell, at once. Then they all looked at me, as if I'd done it. I said no. I said I knew who had, though.",
+          "again": "I saw the whole thing, before breakfast. For once, so did everybody else. I'm not used to it."
         }
       ]
     },
@@ -812,7 +873,7 @@
           ],
           "ask": "Can you see the gold wings?",
           "reply": "From the sentry box, yes. From here, no. I'll build a little step for the children. They'll want to see her too.",
-          "again": "Yesterday I caught him waving a towel at the gate. He says it's polite to wave back."
+          "again": "Yesterday I caught a recruit waving a towel at the gate. He says it's polite to wave back."
         },
         {
           "slot": 12,
@@ -821,7 +882,7 @@
           "after": [],
           "ask": "The wardens were told to see nothing.",
           "reply": "That's no order to give a watch. And somebody wrote it down anyway? Then there was one good soldier on that road. I'd like to shake their hand.",
-          "again": "I've put a line in our own book. 'Any order to look away gets written down first.' Barley signed it too."
+          "again": "I've put a line in our own book. 'Any order to look away gets written down first.' All the recruits signed it too."
         }
       ]
     },
@@ -857,7 +918,20 @@
           "after": [],
           "ask": "I met a king who was only waiting.",
           "reply": "He heard an order in the roots and took it for a promise. It's the same voice, up at King's Rest. It never says when to stop. Listen for that.",
-          "again": "You ended one with a single kind word. Remember that. The next one won't be listening so hard."
+          "again": "You ended one with a single kind word. Remember that. The next one won't be listening so hard.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "That's two of them you've told. One in the briars, one in a chair. There isn't a knot for that. I'll have to make one up."
+          }
+        },
+        {
+          "slot": 4,
+          "key": "VEIL_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "I met the voice at King's Rest.",
+          "reply": "And it stopped? Because you asked nicely? I've been in or out of a lot of doors, and I never thought of asking. Gran will want to know.",
+          "again": "Gran's still got one question. 'Did they get a bun?' I said I'd find out."
         }
       ]
     },
@@ -1065,9 +1139,13 @@
           "after": [
             "JORY_EIGHT"
           ],
-          "ask": "Osier's bell is in the Drowned March.",
+          "ask": "I found your old river bell.",
           "reply": "It rang for supper. It rang when a boat was late. We'd argue whose turn it was to pull. I'd give a lot to argue about that again.",
-          "again": "If you put your hand on it, tell it seven of us got out. I know it's a bell. Tell it anyway."
+          "again": "If you put your hand on it, tell it seven of us got out. I know it's a bell. Tell it anyway.",
+          "later": {
+            "when": "SENT_HOME",
+            "say": "She's home! We argue about whose turn it is to pull, same as ever. Sunday's mine. It cost me a whole cake, and it's worth it."
+          }
         },
         {
           "slot": 5,
@@ -1086,6 +1164,15 @@
           "ask": "Have you seen the name on the stone?",
           "reply": "I put my finger in every letter. The R's a bit crooked. That's how I know it's real. Nobody carves a crooked R on purpose.",
           "again": "I tell people I'm from Osier now. Then I show them. It's down there, look, in stone."
+        },
+        {
+          "slot": 7,
+          "key": "JORY_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "We kept a chair empty, on purpose.",
+          "reply": "Good. Count it anyway. Miss Lark always counted the one who hadn't come yet. Six chairs, and one more to look forward to.",
+          "again": "I say good morning to the one by my own door. Nobody's sat in it. It looks pleased, though."
         }
       ]
     },
@@ -1138,6 +1225,15 @@
           "ask": "Have you flown with me before?",
           "reply": "Certainly not. I would have complained. Although your knees go exactly where somebody's knees used to go.",
           "again": "I'm not saying I missed you. I'm saying my back did."
+        },
+        {
+          "slot": 6,
+          "key": "RIME_DAWN",
+          "when": "DAWN_HOME",
+          "after": [],
+          "ask": "Are you glad it's all settled?",
+          "reply": "Sixteen trips. One of them had an iron stool. I have never been so tired, or so pleased, and I'll thank you not to tell Yara which.",
+          "again": "I looked down on the way home. Every window I could see was open. I flew round twice, to count them."
         }
       ]
     },
@@ -1170,7 +1266,7 @@
           "when": "RETURNED_FIRE",
           "after": [],
           "ask": "Rime is flying again.",
-          "reply": "Then I'd better light the high windows first. I left them till last once. Found a dragon in the pantry, apologising to a bag of flour.",
+          "reply": "Then I'd better light the high windows first. I left them till last once. Found a dragon in the pantry, apologizing to a bag of flour.",
           "again": "High windows first. I wrote it on my ladder. If you ever meet a dragon with flour on its nose, keep it to yourself."
         },
         {
@@ -1207,7 +1303,11 @@
           "after": [],
           "ask": "The hedge had a crown on a thorn.",
           "reply": "I used to clip that hedge into a duck. Then the lamps went out and something began to call itself a king. It's further in. Don't hurry.",
-          "again": "A lamp first, then a look. That's the whole of lamplighting. It works on kings as well."
+          "again": "A lamp first, then a look. That's the whole of lamplighting. It works on kings as well.",
+          "later": {
+            "when": "WORD_SENT",
+            "say": "I used to clip that hedge into a duck. Now I hear the one further in is all roses, and fast asleep. I might ask if he'd like to be a duck."
+          }
         }
       ]
     },
@@ -1313,7 +1413,7 @@
           "key": "BESS_DEPTH",
           "when": "REACHED_SEDGE",
           "after": [],
-          "ask": "There's a bell under the March.",
+          "ask": "Sedge heard a bell under her boat.",
           "reply": "Big enough to shake a boat? If I wanted sound to travel a good long way I'd hang it in the water. Whales do it all the time.",
           "again": "Look for the ropes. A bell can sink by accident. If it's hanging there someone put it there on purpose."
         },
@@ -1573,7 +1673,7 @@
           "when": "SHARED_CUP",
           "after": [],
           "ask": "How did you lose the handle?",
-          "reply": "I dropped mine trying to catch hers. Stupid thing to do. There were four hundred more in that shop.",
+          "reply": "I dropped mine trying to catch hers. Silly thing to do. There were four hundred more in that shop.",
           "again": "She glued it on upside down. I let it stay that way till it fell off again. It made her laugh."
         },
         {
@@ -1591,7 +1691,7 @@
           "when": "CARRIED_HOME",
           "after": [],
           "ask": "How is it, having her back?",
-          "reply": "Loud! She taps the pipe at bedtime and I tap back. Last night we did a whole song. The neighbours have asked if we could learn a second one.",
+          "reply": "Loud! She taps the pipe at bedtime and I tap back. Last night we did a whole song. The neighbors have asked if we could learn a second one.",
           "again": "I hung my cup by the window. It's a silly place to keep a cup. She can't see it from there. I like it there."
         },
         {
@@ -1718,7 +1818,7 @@
           "when": "MET_KEEPER",
           "after": [],
           "ask": "Did your gran know the River Warden?",
-          "reply": "Danced with it! She stood on one boot, it stood quite still, and they both said it was the best dance of the night.",
+          "reply": "Danced with them! She stood on one boot, they kept quite still, and they both said it was the best dance of the night.",
           "again": "She always said mind the third step. I thought that was advice about life."
         },
         {
@@ -1780,7 +1880,11 @@
           "after": [],
           "ask": "Who do you think blinked back?",
           "reply": "Somebody who's awake when everyone else is asleep. I know how that feels. I hope they've got soup.",
-          "again": "I've started a second owl. This one's blue. It'll need to be posted, I suppose. Or sailed."
+          "again": "I've started a second owl. This one's blue. It'll need to be posted, I suppose. Or sailed.",
+          "later": {
+            "when": "KNEW_SEDGE",
+            "say": "Sedge did, the boat mender. Awake when everyone else is asleep, same as me. We say good night now. One long, two short."
+          }
         },
         {
           "slot": 5,
@@ -1815,7 +1919,7 @@
           "when": "MET_KEEPER",
           "after": [],
           "ask": "There's another Warden, underwater.",
-          "reply": "A River Warden? On duty all this time, on its own? That's the longest watch I've ever heard of. I'm knitting it a scarf. A long one.",
+          "reply": "A River Warden? On duty all this time, with nobody else? That's the longest watch I've ever heard of. I'm knitting them a scarf. A long one.",
           "again": "I'm eleven feet in. I'd like a measurement before I do the ends."
         },
         {
@@ -1893,7 +1997,7 @@
           "key": "DOT_BLUE",
           "when": "BLUE_ANSWER",
           "after": [],
-          "ask": "I know somebody with a blue cup.",
+          "ask": "I think I know who has the blue light.",
           "reply": "A lady in a boat? With a lamp in her cup? Then what does she drink her tea out of?",
           "again": "I'm doing two blinks tonight. That means 'Have you had your tea?'"
         },
@@ -2001,7 +2105,11 @@
           "after": [],
           "ask": "Did somebody hang it there on purpose?",
           "reply": "Look at the knots. That's not a bell that fell off something. That's a bell somebody tucked in. What for, I couldn't tell you.",
-          "again": "Whoever tied those ropes knew boats. I'd like a word with them. I'd bring soup, but I'd want an answer."
+          "again": "Whoever tied those ropes knew boats. I'd like a word with them. I'd bring soup, but I'd want an answer.",
+          "later": {
+            "when": "MET_KEEPER",
+            "say": "Whoever sweeps the floor below me did. On purpose, and ever so gently. I wanted a word with them about those knots. The word is 'lovely'."
+          }
         },
         {
           "slot": 4,
@@ -2010,7 +2118,11 @@
           "after": [],
           "ask": "What makes it ring?",
           "reply": "Nobody touches it. The ground goes 'hhhhh' and the bell goes 'mmmm.' I've had my ear on the hull. Something down there is breathing.",
-          "again": "It isn't cross. You can tell when a thing's cross. It breathes like someone asleep who can't get comfortable."
+          "again": "It isn't cross. You can tell when a thing's cross. It breathes like somebody having a very long sleep.",
+          "later": {
+            "when": "SENT_HOME",
+            "say": "Our little one rings for anything at all. The big one only rang when the ground breathed. It still breathes. I say good night to it."
+          }
         },
         {
           "slot": 5,
@@ -2026,9 +2138,9 @@
           "key": "SEDGE_BIRD",
           "when": "BIRD_BOWED",
           "after": [],
-          "ask": "Why does that grey bird bow?",
+          "ask": "Why does that gray bird bow?",
           "reply": "She feels the bell in her toes before it sounds. When she curtseys I put the lid on the glue. She has never once been late.",
-          "again": "I curtsey back now. It would be rude not to. The neighbours have started doing it too."
+          "again": "I curtsey back now. It would be rude not to. The neighbors have started doing it too."
         },
         {
           "slot": 7,
@@ -2080,7 +2192,7 @@
           "key": "SEDGE_LOWSONG",
           "when": "KNOWS_DEEP",
           "after": [],
-          "ask": "I met somebody who hums all night.",
+          "ask": "There are people below who hum all night.",
           "reply": "Slow, like a boat at its mooring? I KNEW it. It comes up through the hull. I've been rowing in time to that for years.",
           "again": "Tell them thank you. It's very good for the knees."
         }
@@ -2115,7 +2227,7 @@
           "when": "ANYTIME",
           "after": [],
           "ask": "Why don't you move somewhere dry?",
-          "reply": "And leave my stove? My neighbours are here. A house is only the box they come in. Ours happen to be a bit damp.",
+          "reply": "And leave my stove? My neighbors are here. A house is only the box they come in. Ours happen to be a bit damp.",
           "again": "My sister moved to the hills. She writes that it's lovely, and is there any eel."
         },
         {
@@ -2125,7 +2237,11 @@
           "after": [],
           "ask": "Did you hear the bell arrive?",
           "reply": "One night the ducks all left at once. In the morning there was a hum in the water. I thought it was my knees.",
-          "again": "It hums a bit flat before rain. I bring the washing in. It's never once been wrong."
+          "again": "It hums a bit flat before rain. I bring the washing in. It's never once been wrong.",
+          "later": {
+            "when": "SENT_HOME",
+            "say": "I did, and I heard it leave. It went home much quieter than it came. The ducks still haven't forgiven the little one."
+          }
         },
         {
           "slot": 5,
@@ -2151,7 +2267,7 @@
           "when": "MET_KEEPER",
           "after": [],
           "ask": "Someone below borrowed a cup.",
-          "reply": "That's where it went! And washed it? Then it can have it any time. I'll put it on the hook marked 'Downstairs'.",
+          "reply": "That's where it went! And washed it? Then they can have it any time. I'll put it on the hook marked 'Downstairs'.",
           "again": "I lowered a bowl on a string. It came up empty, with a pebble in it. I think that's a tip."
         },
         {
@@ -2231,7 +2347,11 @@
           "after": [],
           "ask": "What is it, under the grating?",
           "reply": "I've never seen all of it. Nobody has. It was here before the river. It's kind. It moves its foot when a boat goes over.",
-          "again": "It has something in its side. I can't reach. I'm the biggest person I know, and I can't reach."
+          "again": "It has something in its side. I can't reach. I'm the biggest person I know, and I can't reach.",
+          "later": {
+            "when": "TOOTH_OUT",
+            "say": "It's kind, and it doesn't wince any more. Somebody small got the splinter out. I told the snails it was you. They clapped. It took all day."
+          }
         },
         {
           "slot": 8,
@@ -2348,7 +2468,7 @@
           "after": [],
           "ask": "So who won?",
           "reply": "You did. By miles. I was going to say it was a tie. Then I thought, no. You were really good. Same again next year?",
-          "again": "I'm practising being a good loser. I'm winning at it."
+          "again": "I'm practicing being a good loser. I'm winning at it."
         }
       ]
     },
@@ -2373,7 +2493,11 @@
           "after": [],
           "ask": "Who are you hoping will buy it?",
           "reply": "Somebody who sits down. You'd be amazed. They come in, they measure things, they never once sit down. What's a chair for, then?",
-          "again": "You sat in three of them. I was watching through the window. Four's the best, isn't it?"
+          "again": "They never look at the fireplace, either. It's a very good fireplace. Go in and sit down. Fourth chair's the best.",
+          "later": {
+            "when": "HAS_KEY",
+            "say": "You. I didn't know it was you till you looked at the fireplace. Then I thought, oh, there they are. What kept you?"
+          }
         },
         {
           "slot": 3,
@@ -2540,7 +2664,11 @@
           "after": [],
           "ask": "What are the six hooks for?",
           "reply": "The five fires. My lot kept one. Every spring the smith walked down with a stool and sat with the others. That's the old story, anyway.",
-          "again": "The sixth? No idea. But my mum polished it, and hers did, so I do. Tuesdays."
+          "again": "The sixth? No idea. But my mum polished it, and hers did, so I do. Tuesdays.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "Five for the five fires, and the sixth is for a visitor's COAT. All this time! So hang yours up. No, properly. I polished it for you."
+          }
         },
         {
           "slot": 4,
@@ -2585,7 +2713,11 @@
           "after": [],
           "ask": "There's a hammer on their pipes.",
           "reply": "That's our mark! That's OUR heat going round some baker's oven? Huh. Is it at least a good baker? It is? Well, that's something.",
-          "again": "I want to be cross. But I keep thinking about the buns."
+          "again": "I want to be cross. But I keep thinking about the buns.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "I've met the baker. She said sorry, and handed me a bun. It's hard to be cross with your mouth full. I think that's how she does it."
+          }
         }
       ]
     },
@@ -2627,8 +2759,8 @@
           "when": "TOOTH_OUT",
           "after": [],
           "ask": "Do you miss the catch in its breath?",
-          "reply": "No! Well. A bit. For one night. I kept waiting for it. Then I fell asleep, for the first time in years, and Nub drew a moustache on me.",
-          "again": "I kept the moustache till Friday."
+          "reply": "No! Well. A bit. For one night. I kept waiting for it. Then I fell asleep, for the first time in years, and Nub drew a mustache on me.",
+          "again": "I kept the mustache till Friday."
         },
         {
           "slot": 5,
@@ -2714,7 +2846,11 @@
           "after": [],
           "ask": "Who stamped all those letters?",
           "reply": "Somebody with a stamp. Never a name. I used to be cross. Now I wonder if they were waiting for word too, same as everybody.",
-          "again": "If you find them, be polite first. Then be the other thing, if you need to."
+          "again": "If you find them, be polite first. Then be the other thing, if you need to.",
+          "later": {
+            "when": "STAMP_DOWN",
+            "say": "Somebody called Quill, with a desk? And nobody ever told THEM why, either? Oh. Then I'm not cross. I'm going to knit them something."
+          }
         },
         {
           "slot": 4,
@@ -2732,7 +2868,11 @@
           "after": [],
           "ask": "What should letter forty-two say?",
           "reply": "I wrote 'Please.' Then I couldn't think how to go on. So I left room. I thought you might want to say the rest yourself.",
-          "again": "No rush. It's waited this long. It can wait till you've had supper."
+          "again": "No rush. It's waited this long. It can wait till you've had supper.",
+          "later": {
+            "when": "LETTER_READ",
+            "say": "It said enough, didn't it? I got as far as 'Please'. You carried it the rest of the way. I think that was the best bit of the letter."
+          }
         },
         {
           "slot": 6,
@@ -2895,9 +3035,9 @@
           "key": "MARRAM_CHAIR",
           "when": "SAW_CHAIR",
           "after": [],
-          "ask": "Who took the sixth chair?",
-          "reply": "Somebody who thought he knew what we'd all need. Perhaps he meant to get up again. It's hard to get up, once everyone's standing round you.",
-          "again": "I'd have asked him to budge up. That's all."
+          "ask": "Who was the sixth chair for?",
+          "reply": "Whoever's here next year, it says. They can't come to the meeting yet. So you keep them a place, and you mind your manners.",
+          "again": "I'd have put a cushion on it. That's all."
         },
         {
           "slot": 5,
@@ -3051,7 +3191,11 @@
           "after": [],
           "ask": "What if the neighbors are cold?",
           "reply": "I know. You've gone and put it in my head and now I can't get it out. I looked at my oven this morning and I said 'sorry' to it.",
-          "again": "Forty people's breakfast. And somebody else's fire. It's a horrible sum."
+          "again": "Forty people's breakfast. And somebody else's fire. It's a horrible sum.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "I asked them myself, over buns. It was the hardest thing I've ever said out loud. Then it was only neighbors, talking."
+          }
         },
         {
           "slot": 3,
@@ -3073,7 +3217,11 @@
           "after": [],
           "ask": "Will you talk to the neighbors?",
           "reply": "I'll talk. I'll listen as well, if I must. I'll tell them about the winter. Then I'd like to hear about theirs.",
-          "again": "You can't be properly cross with somebody who's holding your bun."
+          "again": "You can't be properly cross with somebody who's holding your bun.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "I did! I talked, and I listened, and nobody went home hungry. We're doing it again in the spring. I've already started on the buns."
+          }
         }
       ]
     },
@@ -3089,7 +3237,11 @@
           "after": [],
           "ask": "Why do you stamp them all?",
           "reply": "It was in the desk, with a note. 'Stamp these.' My mum did it, and HER mum. Nobody said what it was for. I assumed somebody knew.",
-          "again": "I did ask once. I put it in writing. It came back stamped."
+          "again": "I did ask once. I put it in writing. It came back stamped.",
+          "later": {
+            "when": "STAMP_DOWN",
+            "say": "It was in the desk, with a note. 'Stamp these.' So I did. It's in the drawer now. I looked in on it once. It hasn't moved. Good."
+          }
         },
         {
           "slot": 2,
@@ -3111,7 +3263,11 @@
           "after": [],
           "ask": "Did you ever open one?",
           "reply": "They weren't addressed to me. It's rude to open other people's letters. I never thought it might be ruder not to.",
-          "again": "I'm on the ninth now. They're all so polite. I wish somebody had shouted."
+          "again": "I'm on the ninth now. They're all so polite. I wish somebody had shouted.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "I've read them all now. Every one has an answer pinned to it. My hand aches, and I've used up four pencils. I've never felt better."
+          }
         },
         {
           "slot": 4,
@@ -3129,7 +3285,11 @@
           "after": [],
           "ask": "How many chairs will you need?",
           "reply": "Five for the five, one for us, and I thought that was six. Then Posy said, 'And one for whoever's next.' So that's my sum wrong again.",
-          "again": "I've borrowed a stool from the armory. It was very decent about it."
+          "again": "I've borrowed a stool from the armory. It was very decent about it.",
+          "later": {
+            "when": "DAWN_HOME",
+            "say": "Six! Five for the five, and a small one that stays empty. I stood up the whole time, and I have never been so comfortable."
+          }
         },
         {
           "slot": 6,

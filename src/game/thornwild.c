@@ -261,6 +261,9 @@ static const char *thistle(Game *g) {
     if (!(p->wild & MET_THISTLE)) {
         p->wild |= MET_THISTLE;
         g->save = 1;
+        if (beaten)
+            return "Oh no. Another warden. I'm Thistle. I was going to settle all three before anybody else "
+                   "did. I've been here since Tuesday. So far I've settled my tent.";
         return "Oh no. Another warden. I'm Thistle, and I'm going to settle all three before you do. I've been here "
                "since Tuesday. So far I've settled my tent.";
     }

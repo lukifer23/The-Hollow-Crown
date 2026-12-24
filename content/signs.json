@@ -5,13 +5,13 @@
     "GOLDEN_MILL": ["Gannet Farm", "GANNET", "The windmill above the fields of barley."],
     "SHAREHOUSE": ["Willowwood", "WOOD", "A small house sheltered by trees."],
     "SUN_RING": ["The Meridian", "RIDGE", "Stone rings high on the ridge."],
-    "SPLIT_MILL": ["Greywater mill", "MILL", "The great wheel east of the Toll House."],
+    "SPLIT_MILL": ["Split wheel", "MILL", "The great wheel east of the Toll House."],
     "BELL_CUT": ["Bellcut", "CUT", "The wire crossing above the gorge."],
     "TIDE_COURT": ["Saltwake", "SEA", "Find the tide court among the copper roofs."],
     "LAUREL_POST": ["Laurel Stair", "STAIR", "The high road into the eastern pass."],
     "WATCH_SEAL": ["Last Watch", "FORT", "The gate of the fortress in the east."],
-    "HIGH_WINCH": ["West winch", "WINCH", "The windlass high above the cut."],
-    "LAMP_HOUSE": ["Wickwood", "WICK", "The wick house on the other side of the gorge."],
+    "HIGH_WINCH": ["West windlass", "WINCH", "The windlass high above the cut."],
+    "LAMP_HOUSE": ["Wick house", "WICK", "The wick house on the other side of the gorge."],
     "GULL_BACK": ["Gull's Back", "GULL", "The high path above the salt pools."]
   },
   "forks": [

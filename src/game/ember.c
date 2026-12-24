@@ -472,6 +472,8 @@ const char *emberVisit(Game *g, int site) {
             g->save = 1;
         }
         g->sound = TONE_LOW;
+        if (p->table & RANG_HOME)
+            return "Six hooks, and a visitor's coat on the last one. So that's what it was for! Somebody has polished it anyway. Five little stools, and room for one more.";
         return "Six hooks, five little stools. River, wing, glass, lamp and hammer, one cut into each. The sixth hook has never held anything. Somebody still polishes it.";
     case MINE_LIFT:
         if (!(k & LIT_FORGE))
@@ -536,7 +538,7 @@ const char *emberVisit(Game *g, int site) {
             g->save = 1;
         }
         g->sound = TONE_LOW;
-        return "'Day 1. Dug. Day 2. Dug.' It goes on for forty boards. Then, 'Day 9,112. All the people went home. They said stop. I said one more.'";
+        return "'Day 1. Dug. Day 2. Dug.' It goes on for four hundred boards. Then, 'Day 109,112. All the people went home. They said stop. I said one more.'";
     case CLINKER_CHEST:
         return hoard(g, CLINKER_HOARD, 25, SKY_GLASS, 2,
                      "A lunch box, somebody's best. 25 coins, two bits of sky glass and a note. 'Digging's no good. I'm off to be a baker.'",

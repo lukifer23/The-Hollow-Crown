@@ -235,12 +235,14 @@ const char *tableWords(Game *g, int site) {
     bool dawn = k & DAWN_CAME, home = k & RANG_HOME, odd = p->sunrises & 1;
     if (site == QUILL && (p->city & TOLD_QUILL) && !(k & ASKED_CHAIRS))
         return learn(g, ASKED_CHAIRS, GUEST_CALL,
-                     "They've said yes! All five! They'll be here in a minute, on a DRAGON. Where will they SIT? There's a little door I've never tried. Would you?");
+                     "They've said yes! All five! The dragon post is QUICK. They'll be here in a minute. Where will they SIT? There's a little door I've never tried. Would you?");
     if (!(k & ASKED_CHAIRS))
         return NULL;
     switch (site) {
     case QUILL:
-        return !dawn ? "I've sharpened nine pencils. I've never been to a meeting. Do I say something? I'll just write down what everybody else says."
+        return !dawn && p->sunrises % 3 == 1 ? "Dear Hushwater. I am so sorry. No, that's not enough. Dear Hushwater, I am coming to say so myself."
+               : !dawn && p->sunrises % 3 == 2 ? "I can't just switch it off. There's a thousand people in their socks. It has to be all of us, at one table. I've counted the chairs twice."
+               : !dawn ? "I've sharpened nine pencils. I've never been to a meeting. Do I say something? I'll just write down what everybody else says."
                : !home ? "I'm writing it down. 'The sun came up.' I've put the time. I've put 'lovely'. Is that allowed? I'm leaving it in."
                : odd ? "I answer letters now. You open them FIRST. It makes such a difference."
                      : "The queue ropes are bunting. Bettany's idea. And the sign says NOW SERVING EVERYBODY. That was mine.";
@@ -258,7 +260,7 @@ const char *tableWords(Game *g, int site) {
                : odd ? "It gets dark, and then it gets LIGHT. All by itself! I still do the lamps. Now people say 'ooh'."
                      : "I went to sleep, and when I woke up it was a DIFFERENT DAY. Did you know about this?";
     case CITY_CLOCK:
-        return home ? "Tick. Somebody has wound it up. It says it's next year. It has said so every year since, right on time."
+        return home ? "Tick. Somebody has wound it up. It says it's next year, and it sounds very proud of itself."
                : dawn ? "Tick. Then, after a bit, tock. It sounds as surprised as anybody."
                       : NULL;
     case TAKE_NUMBER:
@@ -277,7 +279,7 @@ const char *tableWords(Game *g, int site) {
         return !(k & TABLE_SET)    ? NULL
                : !(k & TOOK_CHAIR) ? learn(g, TOOK_CHAIR, WOOD_LOW,
                                            "You take hold of the small chair and lift. All that gold, and it isn't even nailed down. You put his coat over your arm, too.")
-                                   : "A very big gold chair with a hole in the middle. The cat from the quay has moved in.";
+                                   : "A very big gold chair with a hole in the middle. There's gray fur on the cushion. The cat from the quay has been trying it out.";
     default:
         return NULL;
     }
@@ -299,6 +301,20 @@ const char *homeWords(const Save *p, int site) {
     case SAGE:
         return odd ? "Three hundred years of wrong guesses in these books. I've started a new page. It just says 'Somebody went and asked'."
                    : "I had eleven ideas about who sat on that throne. 'Nobody' wasn't one of them. I'm thrilled. I've had to buy more ink.";
+    case PIP:
+        return odd ? "Nobody in the chair! I guessed a very big owl. Can I see the bell rope? I only want to look. I'm holding my hands behind my back."
+                   : "I've made a sundial out of a frying pan. It's lunch o'clock. It's nearly always lunch o'clock. I might have put it on crooked.";
+    case STRANGER:
+        return odd ? "A crown is a circle, I said. I never guessed it was a ring of chairs. I've tied a knot for it. Six loops. One's empty."
+                   : "People ask me the way to King's Rest now. I tell them to follow the road until somebody offers them a bun.";
+    case WICK:
+        return odd ? "You rang the bell! Every lamp on my model jumped. I lit the high windows first, then I sat on my ladder and watched the sun do the rest."
+                   : NULL;
+    case BROCK:
+        return odd ? "So the tired voice was only going round. All those lamps put out, and nobody there. I've written it in the log, and I've lit every one."
+                   : "The sun came up over the fort, and I still lit the lamps at seven. The wolves like the dark just as much as they ever did. So do I, nearly.";
+    case DOT:
+        return odd ? NULL : "You told the voice it could stop! I'd have told it too. I'd have said please. Then I'd have said bedtime.";
     case SEDGE:
         return odd ? "Nod wrote to me! One line. 'It is very quiet, are you all right?' I wrote back in capitals."
                    : "I sat at that table dripping, and nobody said a word about the puddle. That's how I knew it would be all right.";
@@ -349,7 +365,7 @@ static const char *speakUp(Game *g, int who) { // 0 to 4 are the seats, then Qui
     static const int knows[] = {LAMP_SEAT, FIRES, WING_SEAT};
     static const char *const say[] = {
         "'It was somebody's,' says Nod, quite loudly. 'It belonged to somebody asleep, and it hurt.' The light goes very still. 'Oh,' he says. 'Oh, no.'",
-        "'They did,' says Quill. 'Forty-two times. I stamped forty-one of them. I'm so sorry.' They look at the letters a long while. 'Thank you for telling me.'",
+        "'Hushwater did,' says Quill. 'Forty-two times. I stamped forty-one of them. I'm so sorry.' They look at the letters a long while. 'Thank you for telling me.'",
         "'It comes back every year!' says Yara. 'You put on a jumper. Then it goes!' 'It... goes?' he says. Nobody had ever told him that part."};
     static const char *const nudge[][FIRES + 2] = {
         {"'It ran warm past my boat,' says Sedge. 'But I don't know where it came from. Who lives nearest the one asleep?'",
@@ -550,6 +566,8 @@ const char *tableVisit(Game *g, int site) {
         return stoveLit(g, site - STOVE);
     switch (site) {
     case RIME_QUAY:
+        if (!(k & DAWN_CAME) && !(p->snow & WOKE_RIME))
+            return "'Sixteen trips,' says the dragon. 'SIXTEEN. I'm Rime. I was having a nap. And one of them brought a stool made of iron.' She's enjoying herself enormously.";
         if (!(k & DAWN_CAME))
             return "'Sixteen trips,' says Rime. 'SIXTEEN. And one of them brought a stool made of iron.' She's enjoying herself enormously.";
         if (!(k & RANG_HOME))

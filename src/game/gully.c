@@ -201,6 +201,7 @@ static const char *heap(Game *g) {
         "Nub's left glove. Nub's been wearing two right ones since spring. 12 coins, and a very warm handshake.",
         "Posy's tea cozy, all the way from King's Rest. Nobody will say how they got it. 12 coins, and Posy's pot is warm again.",
         "And one odd sock. Yara's! That's everything. Ma starches your coat for you, so stiff that knocks land softer from now on."};
+    static const char *const faraway = "A tea cozy, all the way from a city nobody will name. 12 coins come back, and somewhere a long way off somebody's teapot is warm again.";
     Save *p = &g->p;
     int n = gaveBack(p);
     if (n == BORROWED)
@@ -209,7 +210,7 @@ static const char *heap(Game *g) {
     p->gold = p->gold > 9987 ? 9999 : p->gold + 12;
     g->save = 1;
     g->sound = n == BORROWED - 1 ? TRUE_NOTE : CHIME;
-    return home[n];
+    return n == 3 && !beenTo(p, MAP_CITY) ? faraway : home[n];
 }
 static const char *maSays(Game *g) {
     const Save *p = &g->p;
@@ -266,7 +267,7 @@ const char *gullyVisit(Game *g, int site) {
         *p = next;
         g->save = 1;
         g->sound = CHIME;
-        return "It's all socks. Under the socks there's a jar marked HOLLIDAY MONEY. 45 coins and two bits of sky glass. They never did go.";
+        return "It's all socks. Under the socks there's a jar marked HOLIDAY MONEY. 45 coins and two bits of sky glass. They never did go.";
     }
     default:
         return site >= PEG && site < PEG + PEGS ? pullPeg(g, site - PEG) : NULL;
