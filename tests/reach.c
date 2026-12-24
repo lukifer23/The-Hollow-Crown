@@ -73,6 +73,8 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.company = area == HOME || chair == -2 ? SETTLED : chair == -1 ? 7 | 2 * DID_FAVOR | DID_FAVOR << 2 : 7;
     if (chair == -2)
         g.p.clock = 4 * 60 * MINUTE_TICKS; // Ten o'clock, in the garden
+    if (area == BIG_ROOM || area == BACK_YARD || area == HOME) // Everybody's friend, and nobody out for a walk
+        g.p.flags |= DEED, g.p.pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6);
     if (area == TREASURE_HALL) // With things on show, and somebody come to look at them
         g.p.flags |= DEED, g.p.arms = SAW_CELLAR | MET_VELVET, g.p.oddities = 7, g.p.clock = 5 * 60 * MINUTE_TICKS;
     g.p.court = COURT_BITS;
@@ -253,6 +255,8 @@ void reachChecks(void) {
     flood(SUN_STORE, -9);
     flood(BAD_WINTER, -15);
     flood(TREASURE_HALL, -9);
+    flood(BIG_ROOM, -3);
+    flood(BACK_YARD, -7);
     flood(GULLY, -15);
     floodLayout(GULLY, -15, 1);
     flood(VAULT, -10);

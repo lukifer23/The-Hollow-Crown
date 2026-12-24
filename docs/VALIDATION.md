@@ -3030,6 +3030,49 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.997 · Four New Friends
+
+The owner asked for four animals, with special care over how they look, move and behave, and for a bigger cottage to put them in. Nothing was removed.
+
+![Stellum, Claude, Sasha and Andarna](shots/pets/friends.jpg)
+![The big room, the yard, a walk and a page in the Friends book](shots/pets/home.jpg)
+
+* **The big room and the back yard,** through a new door in the cottage with a sign and a trail of paw prints.
+* **Stellum** flies between five perches, talks, dances, hangs upside down and rides on your shoulder.
+* **Claude** follows the sun round the room and then the fire, washes, flops and comes to be brushed.
+* **Sasha** has a dog house, a bowl, a ball she brings back and a lead for walks.
+* **Andarna** sits on the Glass Coast and teaches three lessons.
+* **Everybody comes close for a conversation,** at their own height. Four new pages in the Friends book, two notices, two floor plans and four new sounds.
+
+There's one new record. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* **When the tide was in, the sea covered the place where you'd stand to talk to Andarna.** She was moved up the beach, and a check now walks all the way round her at both tides.
+* Her notice on the board pointed at Hearthvale on the world map. The permanent check that every notice leads somewhere found it.
+* The new door first stood where the reading chair goes.
+* The big room's plan claimed to have a south door. It has a west one and an east one.
+* The Friends book didn't know about any of the four.
+* Claude's first words describe his blue eyes, and he had them shut.
+* Four animals with every whisker drawn cost more than they needed to from across a room. They have fewer sides at a distance now. The middle frame of the big room went from 19,545 triangles to 14,518, and the yard from 16,583 to 15,897. Brindlewick outdoors is about 39,000 on the same route.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+- 190 routes and checks pass three times over: natively, with the address and undefined-behavior sanitizers, and as an ARM program. `check5` and `check71` failed at first, for the reasons above, and pass since the fixes. After the last change, to Claude's eyes, the native and ARM runs were done again in full, and the sanitizer run was repeated for the four checks that cover the pets.
+- All 101 packaged replays pass in the packaged version.
+- 91 earlier routes play out exactly as they did in 0.996. Eight differ: `anotherdawn`, `fardoors`, `glasscoast`, `kingsrest`, `meeting`, `neighbors`, `odyssey` and `treasures`. All eight still finish with everything they set out to do. `friends` is new.
+- The flashing detector is clean in 141 places, including the two new places, every mood of the three animals at home, and Andarna on her rock.
+- Every picture check passes, with a new one that looks for each animal's own colors. Every visibility route matches full geometry. The first run of that didn't, because the program it compares with was out of date.
+- The four new noises can each be heard, and none is loud enough to make anybody jump.
+
+No child has tried this release yet.
+
+`First-Light.tar.gz` is 30,313,275 bytes, SHA-256 `dae7ef20a9ed182e6cc44d176adc7b21f36cb88874dfb6c667ce20c08943b7ed`. The ARM program inside is `385c28e59f538b61d310414c9f8232a830a959e8111c7ed4006d12d8fd53c421`.
+
+**No physical test.** The handhelds are still unplugged, at the owner's request. Nothing here has been measured on a Tekko, and there are no frame rates to report. The yard with Sasha close by is the thing to measure first.
+
 ## 0.996 · Whatever the Weather
 
 The owner asked for more music, and weather that changes how a place looks and sounds. A later request added a bell sound for the waybells. Nothing was removed.

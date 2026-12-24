@@ -207,7 +207,8 @@ void interact(Game *g, int i) {
                                : i < GULLY_GATE ? framesVisit(g)
                                : i < ODD_PLACE ? gullyVisit(g, i)
                                : i < IZZY_BARR ? troveVisit(g, i)
-                                               : skyVisit(g, i);
+                               : i < BIG_DOOR  ? skyVisit(g, i)
+                                               : petsVisit(g, i);
         if (!line)
             return;
     }

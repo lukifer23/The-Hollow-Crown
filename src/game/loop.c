@@ -670,6 +670,7 @@ static void playTick(Game *g, Cmd c) {
     gullyTick(g);
     troveTick(g);
     skyTick(g);
+    petsTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

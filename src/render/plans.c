@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -503,6 +503,7 @@ void underMap(Game *g) {
         source(SAFE_NET, I_SPARK, p->coast & PIECE_HAMMER ? TEAL : out ? MUTED : GOLD);
         source(CAVE_MOUTH, I_COMPASS, out ? GOLD : MUTED);
         source(RAFT_OUT, I_COMPASS, out ? MUTED : GOLD);
+        source(ANDARNA, I_SUN, lessonsLearned(p) == ALL_LESSONS ? TEAL : GOLD);
         source(STAR_DOOR, I_CROWN, p->coast & SAW_PICTURE ? TEAL : GOLD);
         line = out ? "The tide is out. You can walk to the caves. The raft is sitting on the sand."
                    : "The tide is in. The raft floats, and the net is wet. Blow the big shell to turn it round.";
@@ -632,6 +633,27 @@ void underMap(Game *g) {
         source(VELVET_MOLE, I_PEOPLE, GOLD);
         line = "The Treasure Cellar. Whatever you find goes on show by itself. Velvet knows where to look for the rest.";
         break;
+    case BIG_ROOM:
+    case BACK_YARD: {
+        const Lump *k = p->area == BIG_ROOM ? bigLumps : yardLumps;
+        for (int i = 0; i < (p->area == BIG_ROOM ? bigLumpCount : yardLumpCount); i++, k++) {
+            float d = k->d ? k->d : k->w;
+            rect(mx(k->x - k->w), my(k->z + d), mx(k->x + k->w) - mx(k->x - k->w), my(k->z - d) - my(k->z + d), k->d ? 0xb98b58 : 0x7fae62, 255);
+        }
+        if (p->area == BIG_ROOM) {
+            source(STELLUM, I_LEAF, petBond(p, STELLUM_PET) == BEST_OF_FRIENDS ? TEAL : GOLD);
+            source(CLAUDE, I_HEART, petBond(p, CLAUDE_PET) == BEST_OF_FRIENDS ? TEAL : GOLD);
+            source(NUT_JAR, I_LEAF, p->pets & TREATED ? TEAL : CREAM);
+            source(CAT_BRUSH, I_PACK, p->pets & TREATED << CLAUDE_PET ? TEAL : CREAM);
+            line = "Nuts for Stellum are by the window. Claude's brush is on the south wall.";
+        } else {
+            source(SASHA, I_HEART, petBond(p, SASHA_PET) == BEST_OF_FRIENDS ? TEAL : GOLD);
+            source(DOG_BOWL, I_LEAF, p->pets & TREATED << SASHA_PET ? TEAL : CREAM);
+            source(DOG_BALL, I_SUN, CREAM);
+            line = "Sasha goes all the way round the fence every evening. Nothing has ever got in. Nothing has ever tried.";
+        }
+        break;
+    }
     case COTTAGE_LOFT:
         rect(mx(4.3f), my(2.7f), mx(4.9f) - mx(4.3f), my(-1.9f) - my(2.7f), 0xb98b58, 255);
         rect(mx(-4.2f), my(2.7f), mx(-1.6f) - mx(-4.2f), my(-.7f) - my(2.7f), 0xe0705a, 255);
@@ -1185,6 +1207,9 @@ void underMap(Game *g) {
     if (p->area == TIDE_GLASS || p->area == EMBER_RISE) {
         int d = p->area == TIDE_GLASS ? TIDE_OUT : RISE_OUT;
         rect(mx(sites[d].x) - 5, my(sites[d].z) - 14, 10, 28, TEAL, 255);
+    } else if (p->area == BIG_ROOM) { // One each side
+        rect(mx(-BIG_WIDE) - 5, my(sites[BIG_OUT].z) - 14, 10, 28, TEAL, 255);
+        rect(mx(BIG_WIDE) - 5, my(sites[YARD_DOOR].z) - 14, 10, 28, TEAL, 255);
     } else if (p->area == POST_LOFT)
         rect(179, 227 - d, 28, 10, TEAL, 255);
     else if (p->area == GREAT_HALL)
@@ -1227,7 +1252,8 @@ void underMap(Game *g) {
           : p->area == EMBER_RISE   ? "West door"
           : p->area == GREAT_HALL   ? "West door"
           : p->area == SHIELD_FORGE ? "North door"
-                                    : "South door");
+           : p->area == BIG_ROOM     ? "West door"
+                                   : "South door");
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == NIGHT_ROOM               ? "To the well"
@@ -1260,6 +1286,8 @@ void underMap(Game *g) {
           : houseOf(p->area) >= 0               ? "Out to Brindlewick"
           : callOf(p->area) >= 0                ? sites[callOut(callOf(p->area))].name
           : p->area == TREASURE_HALL            ? "Up to the cottage"
+          : p->area == BIG_ROOM                 ? "Back to the cottage"
+          : p->area == BACK_YARD                ? "Back indoors"
           : p->area == COTTAGE_LOFT             ? "Down the ladder"
           : p->area == SUNROOM                  ? "Out to the garden"
           : p->area == HOURWELL                 ? "To the Noon Cage"

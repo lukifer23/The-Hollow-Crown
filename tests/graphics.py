@@ -1895,3 +1895,19 @@ least(fight,"snafflerSwing",(120,250,400,360),orange,700) # Where not to stand
 least(fight,"grumbleRush",(0,170,640,480),orange,2500)
 least(fight,"wetSheet",(200,130,420,330),lambda r,g,b:170<r<205 and g>200 and b>200,4500) # Mostly laundry
 print("PASS eight neighbors at it, one signed gully, and a family before and after supper")
+
+def pets_budget(frames): # A lived-in room, a yard with a dog in it, and no dearer than anybody else's
+    for area, name in ((84,"big room"),(85,"yard")):
+        inside = [r for r in frames if int(r['area'])==area]
+        tris = sorted(int(r['tris']) for r in inside)
+        assert len(inside)>300, name
+        print(name, "triangles, middle and most:", tris[len(tris)//2], tris[-1])
+        assert tris[len(tris)//2]<17000 and tris[-1]<26000, (name,tris[len(tris)//2],tris[-1])
+pets = capture(("stellum","claude","sasha","fetch","walkies"), width=320, route="build/friends.txt",
+               index="build/friends-points.txt", verify=True, metrics=lambda rows: pets_budget(list(rows)))
+least(pets,"stellum",(230,60,420,290),lambda r,g,b:r>200 and 130<g<215 and b<80,3500) # Gold in front
+least(pets,"stellum",(230,60,420,290),lambda r,g,b:b>150 and b>r+90 and g<170,1500) # Blue behind
+least(pets,"claude",(220,60,450,290),lambda r,g,b:r>205 and g>190 and b>170 and r>b+8,6000) # Mostly fluff
+least(pets,"claude",(220,60,450,290),lambda r,g,b:r>200 and 110<g<190 and b<150 and r>g+45,2500) # With points
+least(pets,"sasha",(180,20,500,290),lambda r,g,b:110<r<235 and r>g+8 and g>b+15 and g>85,12000) # A lot of dog
+print("PASS a macaw in gold and blue, one very flat cat and a dog the size of a sofa")

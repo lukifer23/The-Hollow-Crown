@@ -521,10 +521,43 @@ void annexScene(const Game *g) {
             tri(m, (V){m.x + .13f * k, m.y + flap, m.z + .09f}, (V){m.x + .12f * k, m.y + flap, m.z - .09f}, i ? 0xffb45c : 0x9ad0ff);
     }
 }
+// One paw. Flat on the floor, or up on a sign that faces west.
+static void printOf(V at, float turn, bool wall, float r, Color c) {
+    float s = sinf(turn), k = cosf(turn);
+    for (int i = 0; i < 5; i++) {
+        float a = (i - 2.5f) * .62f, u = i ? r * .78f * sinf(a) : 0, v = i ? r * .78f * cosf(a) : -.12f * r, size = i ? .19f * r : .42f * r;
+        V m = wall ? (V){at.x, at.y + v, at.z + u} : (V){at.x + u * k + v * s, at.y, at.z - u * s + v * k};
+        if (wall)
+            limb(m, (V){m.x - .02f, m.y, m.z}, size, size, 8, c);
+        else
+            taper(m.x, m.y, m.z, size, size, .003f, 8, c);
+    }
+}
 // What stands inside the cottage itself: the plans, and the ladder.
 void cottageFittings(const Save *p) {
     if (!(p->flags & DEED))
         return;
+    // The new door. Talla measured it by asking a dog to stand in it.
+    Face east = inside(EAST_WALL, places[HOME].width, places[HOME].depth);
+    east.x -= .13f; // Clear of the paneling
+    doorway(&east, -3.36f, .62f, 1.95f, WHITEWASH, 0x4d8a9c, COPPERY);
+    // It's behind the pantry, so there's a sign that isn't
+    for (int k = -1; k <= 1; k += 2)
+        limb((V){4.1f, 3.9f, 3 + .55f * k}, (V){4.1f, 3.08f, 3 + .55f * k}, .018f, .018f, 4, COPPERY);
+    box3(4.1f, 2.5f, 3, .045f, .6f, .74f, WHITEWASH);
+    box3(4.045f, 2.54f, 3, .015f, .52f, .67f, 0x4d8a9c);
+    printOf((V){4, 2.72f, 3}, 0, true, .3f, 0xffe2a0);
+    // and three people have been this way with paint on their feet
+    static const Point went[] = {{.35f, 2.35f}, {.8f, 2.72f}, {1.27f, 2.9f}, {1.78f, 2.82f}, {2.28f, 2.98f}, {2.8f, 3.04f}, {3.3f, 3.2f}, {3.8f, 3.28f}};
+    for (int i = 0; i < (int)COUNT(went); i++) {
+        float side = i % 2 ? .1f : -.1f;
+        printOf((V){went[i].x, .024f, went[i].z + side}, i ? 1.3f : .8f, false, .13f, 0xffa65a);
+        if (i % 2)
+            printOf((V){went[i].x + .2f, .026f, went[i].z - 1.9f * side}, 1.4f, false, .2f, 0xc9d6dc);
+        if (i % 3 == 1)
+            for (int k = -1; k <= 1; k++) // That one's got claws
+                limb((V){went[i].x - .16f, .028f, went[i].z + 2.1f * side}, (V){went[i].x - .03f, .028f, went[i].z + 2.1f * side + .06f * k}, .011f, .005f, 4, 0x5fb4e0);
+    }
     for (int k = -1; k <= 1; k += 2)
         limb((V){2.55f + .4f * k, 0, -3.2f}, (V){2.55f + .1f * k, 1.6f, -3.42f}, .035f, .03f, 4, PALEWOOD);
     limb((V){2.55f, 0, -3.72f}, (V){2.55f, 1.55f, -3.44f}, .03f, .03f, 4, PALEWOOD);

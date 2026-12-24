@@ -602,7 +602,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
-                      current[:92]+pack('<II',0x200018,1),
+                      current[:92]+pack('<II',0x200018,1<<25), # a fifth friend
+                      current[:92]+pack('<II',0x200019,1),
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
                       current[:92]+pack('<II',0x200016,1<<24), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door

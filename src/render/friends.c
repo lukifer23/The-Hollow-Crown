@@ -13,6 +13,10 @@ void portraitPet(Game *g) {
     pitch = .159f;
     yaw = 0;
     furnishings(g);
+    if (k >= FIRST_LODGER) {
+        petSitting(g, k - FIRST_LODGER);
+        return;
+    }
     if (k == PETS || !adopted(&g->p, k))
         return;
     float angle = PI - .371f + .19f * sinf(t * 1.712f);
@@ -80,6 +84,46 @@ static void namePanel(Game *g) {
     label(-320, 380, 0, CREAM, "A   Add     X   Erase     Y   Keep     B   Back");
 }
 
+static void lodgerPanel(const Game *g, int pet) {
+    static const char *const names[ALL_PETS] = {"Stellum", "Claude", "Sasha", "Andarna"};
+    static const char *const kinds[ALL_PETS] = {"Macaw", "Cat", "Dog", "Dragon"};
+    static const char *const clues[ALL_PETS] = {"Somebody loud lives in your cottage. Follow the paw prints on the floor.",
+                                                "Somebody flat lives in your cottage. Look for the warmest place.",
+                                                "Somebody HUGE lives in your back yard. There's a door in the big room.",
+                                                "Somebody very wise sits on a warm rock, where the sand is colored glass."};
+    static const char *const about[ALL_PETS] = {"Loves nuts, dancing and the last word.",
+                                                "Loves the brush, the sun and your chair.",
+                                                "Loves dinner, the red ball and you.",
+                                                "Knows three things worth knowing."};
+    const Save *p = &g->p;
+    bool known = metPet(p, pet);
+    panel(24, 403, 257, 51);
+    label(40, 416, 0, CREAM, "Up / Down    Pets & quilt");
+    panel(288, 86, 328, 371);
+    label(-452, 100, 0, TEAL, "Up / Down    %s", known ? kinds[pet] : "Somebody new");
+    label(-452, 133, 1, GOLD, "%s", known ? names[pet] : "A new friend");
+    if (!known) {
+        paragraph(pet < HOUSE_PETS && !(p->flags & DEED) ? "A cottage of your own comes first. Then you'll see who moves in!" : clues[pet], 313, 197, 283, CREAM);
+        if (petFindable(p, pet))
+            label(313, 359, 0, TEAL, "A   Show me the way");
+        label(313, 406, 0, MUTED, "B   Close");
+        return;
+    }
+    int most = pet == ANDARNA_PET ? ALL_LESSONS : BEST_OF_FRIENDS, have = pet == ANDARNA_PET ? lessonsLearned(p) : petBond(p, pet);
+    for (int i = 0; i < most; i++)
+        icon(452 - 41 * most / 2 + 41 * i + 4, 174, 33, pet == ANDARNA_PET ? I_SUN : I_HEART, i < have ? pet == ANDARNA_PET ? GOLD : RUST : 0x475772);
+    paragraph(about[pet], 306, 212, 294, CREAM);
+    bool along = (pet == STELLUM_PET && p->pets & ON_SHOULDER) || (pet == SASHA_PET && p->pets & WALKIES);
+    label(-451, 268, 0, TEAL, "%s", along ? "Traveling together" : pet == ANDARNA_PET ? "On the Glass Coast" : have == most ? "Best friends" : pet == SASHA_PET ? "In the back yard" : "In the big room");
+    rect(304, 301, 297, 1, GOLD, 125);
+    if (petFindable(p, pet))
+        label(309, 314, 0, CREAM, "A   Show me the way");
+    else
+        label(309, 314, 0, MUTED, pet == STELLUM_PET ? "On your shoulder" : "Right beside you");
+    label(309, 346, 0, CREAM, "X   Say hello");
+    label(309, 413, 0, MUTED, "B   Close");
+}
+
 void friendPanel(Game *g) {
     if (g->page == NAMING) {
         namePanel(g);
@@ -88,6 +132,10 @@ void friendPanel(Game *g) {
     int k = g->row;
     if (k == PETS) {
         quiltPreview(g);
+        return;
+    }
+    if (k >= FIRST_LODGER) {
+        lodgerPanel(g, k - FIRST_LODGER);
         return;
     }
     Save *p = &g->p;

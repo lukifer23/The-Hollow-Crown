@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validTrove(p) || !validSkies(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -298,6 +298,7 @@ enum {
     SKY_HISTORY = 0x200014,
     TUNES_HISTORY = 0x200015, // And the next one
     BOX_TUNE = 0x200017,
+    PETS_HISTORY = 0x200018,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -533,6 +534,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     r->p.boxTune = (int)value;
                 else
                     r->p.heardTunes[tag - TUNES_HISTORY] = value;
+                continue;
+            }
+            if (tag == PETS_HISTORY) {
+                if (value & ~(unsigned)PETS_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.pets = value;
                 continue;
             }
             if (tag == FRAME_HISTORY) {
@@ -1744,6 +1753,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.boxTune) {
             put(&b, BOX_TUNE);
             put(&b, val->p.boxTune);
+        }
+        if (val->p.pets) {
+            put(&b, PETS_HISTORY);
+            put(&b, val->p.pets);
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

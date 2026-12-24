@@ -405,6 +405,22 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_MALLET, key, .07f);
         break;
     }
+    case SQUAWK: // Stellum has only one volume.
+        fx(m, S_GOOSE, 66 + v, .13f);
+        fx(m, S_REED, 80 + v, .09f);
+        break;
+    case PURR:
+        cue(m, 1, S_CHUFF, 31, MIX_HZ, .16f);
+        cue(m, 1, S_DRUM, 30, MIX_HZ, .05f);
+        break;
+    case WOOF:
+        fx(m, S_CHUFF, 38 + v, .27f);
+        fx(m, S_DRUM, 41 + v, .15f);
+        break;
+    case CRUNCH:
+        fx(m, S_TWIG, 60 + 2 * v, .22f);
+        fx(m, S_TURF, 66 + v, .1f);
+        break;
     case FOG_HORN:
         cue(m, 1, S_REED, 38, MIX_HZ * 2, .15f);
         cue(m, 1, S_VIOL, 33, MIX_HZ * 2, .06f);

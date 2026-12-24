@@ -6,7 +6,7 @@
 
 * **Start here.** [Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
 * **The story, in order.** [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [The mountain pass](#the-laurel-stair) · [The dragon in the pass](#the-shadow-shepherd) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [Bellbough](#the-second-knock) · [Owlhold](#leave-a-light-on) · [The Drowned March](#the-bell-in-the-water) · [The Drowned Choir](#the-keeper-under-the-water) · [Emberfall](#a-splinter-in-the-mountain) · [Hushwater](#somebody-singing-low) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [Another dawn](#another-dawn)
-* **Things to do.** [Waybells](docs/TRAVELERS_GUIDE.md#waybells) · [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Finders keepers](docs/TRAVELERS_GUIDE.md#finders-keepers) · [Whatever the weather](docs/TRAVELERS_GUIDE.md#whatever-the-weather) · [Wild neighbors](docs/TRAVELERS_GUIDE.md#wild-neighbors) · [Snaffle Gully](docs/TRAVELERS_GUIDE.md#snaffle-gully) · [Do come in](docs/TRAVELERS_GUIDE.md#do-come-in) · [Nobody ever knocks](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
+* **Things to do.** [Waybells](docs/TRAVELERS_GUIDE.md#waybells) · [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Finders keepers](docs/TRAVELERS_GUIDE.md#finders-keepers) · [Whatever the weather](docs/TRAVELERS_GUIDE.md#whatever-the-weather) · [Four new friends](docs/TRAVELERS_GUIDE.md#four-new-friends) · [Wild neighbors](docs/TRAVELERS_GUIDE.md#wild-neighbors) · [Snaffle Gully](docs/TRAVELERS_GUIDE.md#snaffle-gully) · [Do come in](docs/TRAVELERS_GUIDE.md#do-come-in) · [Nobody ever knocks](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
 * **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#the-refinement-pass)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
@@ -19,6 +19,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 | Version | What changed |
 |---|---|
+| **0.997 · Four New Friends** | There's a new door in your cottage, with paw prints going to it. Stellum the macaw talks all day long, Claude the cat has a perfectly flat face, and Sasha is a dog the size of a sofa with a yard of her own. Stroke them, feed them, and they'll come on adventures. Far away on a warm rock, a very small dragon called Andarna knows three things. [How to meet them](docs/TRAVELERS_GUIDE.md#four-new-friends) |
 | **0.996 · Whatever the Weather** | Snow on the roofs, fog in the lanes, wind in the windsock and thunder a very long way off. Izzy is always wrong about the weather and a hen is always right. Build a snowman, fill a book with seven skies and win an umbrella. There are fifteen new tunes, and a musical box that plays the ones you've heard. [What to look for](docs/TRAVELERS_GUIDE.md#whatever-the-weather) |
 | **0.995 · Finders Keepers** | There's a palace under your rug. A mole called Velvet has twelve empty stands and four empty arches, and it's up to you to fill them. Find a sword that gets there first, a bow whose arrows hop, a staff whose light comes home and a very loud frying pan. Then there are eight lost bells, eight odd socks and eight stones with faces. [How to start](docs/TRAVELERS_GUIDE.md#finders-keepers) |
 | **0.994 · Wild Things** | Eight new neighbors to watch, from a badger who sweeps the step to a seal who waves, and thirty more of the animals you know. Up on the White Spine there's a signed gully full of raccoons who pinch washing. Fight them, or bring a hot supper. [Where they live](docs/TRAVELERS_GUIDE.md#wild-neighbors) |
@@ -26,13 +27,13 @@ The campaign is finished from the first morning to the last meeting. Now the who
 | **0.992 · Do Come In** | Seven more front doors, four in Saltwake and three in the big tree at Bellbough. Pull a crab out of a knot, find the right shell for a shy one, get a cat above the tide and send lost echoes home. Two of them are shops you can own part of. [How to find them](docs/TRAVELERS_GUIDE.md#do-come-in) |
 | **0.991 · Quick Ways Round** | Twenty-seven waybells, one in every place you can find. Ring one and it takes you to any other you've been to. Side adventures have their own page in the quest list, the six open houses are properly furnished, the flashing round the porch is gone and the whole game draws a little faster. [How to ring](docs/TRAVELERS_GUIDE.md#waybells) |
 | **0.99 · Muddy Knees** | A club for getting dirty. Grow gourds that giggle, find the hollow in a rock by knocking, and follow fresh footprints to see who made them. Three new skills, five plants with secrets, twelve odd treasures and one very large pair of boots. [How to join](docs/TRAVELERS_GUIDE.md#muddy-knees) |
-| **0.98 · Room for Two** | Three newcomers with silly troubles: a pie inventor, a lost mapmaker and somebody with a very big horn. Help one of them out and they might move in, married or best friends, after a party on the green. Then they look after the garden. Look for a rainbow after the rain. [How it works](docs/TRAVELERS_GUIDE.md#room-for-two) |
 
 <details>
 <summary>Earlier releases</summary>
 
 | Version | What changed |
 |---|---|
+| **0.98 · Room for Two** | Three newcomers with silly troubles: a pie inventor, a lost mapmaker and somebody with a very big horn. Help one of them out and they might move in, married or best friends, after a party on the green. Then they look after the garden. Look for a rainbow after the rain. [How it works](docs/TRAVELERS_GUIDE.md#room-for-two) |
 | **0.97 · Room to Grow** | Your cottage can grow. Talla will build a porch with a swing, a loft with a telescope, a sunroom with four odd plants, lamps, flowers and a copper hare. Paint the walls and the roof any color she's got. [How it works](docs/TRAVELERS_GUIDE.md#room-to-grow) |
 | **0.96 · Open Doors** | Six houses in Brindlewick open. There's a sweet shop you can own part of, a breakfast machine, a hotel for cats with no cats in it, three clocks that disagree, and Tor. One of the kittens comes home with you. [How to find them](docs/TRAVELERS_GUIDE.md#open-doors) |
 | **0.95 · Finding Your Way** | Every map has names on it now, for the doors, the people and the things, and the needle will take you to any of them. Look closer at anywhere you've been from the world map. A gold star shows where your story goes on. 0.95.1 fixes [a save fault](docs/VALIDATION.md#0951--a-bow-and-a-needle) in 0.94 and 0.95. |
@@ -45,6 +46,12 @@ The campaign is finished from the first morning to the last meeting. Now the who
 | **0.88 · The Clear Road** | Smoother walking and riding across the whole outdoor game. [Measurements](docs/VALIDATION.md#088--the-clear-road) |
 
 </details>
+
+![Four portraits: Stellum, a blue and gold macaw on a branch; Claude, a cream cat with orange ears, blue eyes and a very flat face; Sasha, an enormous shaggy dog in a red scarf; and Andarna, a yellow bearded dragon with blue stripes and spectacles, on a rock by the sea](docs/shots/pets/friends.jpg)
+
+![The big room with a perching tree and a round rug, Sasha by her dog house in the back yard, a walk in the woods with a dog at heel and a macaw on one shoulder, and Claude's page in the Friends book](docs/shots/pets/home.jpg)
+
+![A week of weather: snow on the roofs in Brindlewick, a snowman in a crown, and an umbrella in the rain](docs/shots/weather/week.jpg)
 
 ![The Treasure Cellar: a great hall with gold arches, marble pillars, a fountain with painted stones, and a frying pan in pride of place](docs/shots/treasures/hall.jpg)
 

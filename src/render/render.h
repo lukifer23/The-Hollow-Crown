@@ -279,6 +279,7 @@ void sketchView(const Game *g);
 void guidePanel(Game *g);
 void sketchMeter(const Game *g);
 void portraitPet(Game *g);
+void petSitting(const Game *g, int pet);
 int showing(const Game *g, int place); // Pretty things on, or being tried on
 int rowansPost(const Save *p, int blanket, int antlers);
 void fittingScene(const Game *g);

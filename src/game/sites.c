@@ -82,7 +82,9 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [TOY_ROOM] = {"The Toy Mender", 6, 5, true},
                              [COCOA_ROOM] = {"The Chocolate Tap", 6, 5, true},
                              [GULLY] = {"Snaffle Gully", 20, 24, false},
-                             [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true}};
+                             [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
+                             [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
+                             [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false}};
 const Site sites[SITES] = {
     [LARCH_GATE] = {BLACKROOT, 47, 29, 0xffbc74, "East to Bellbough", ""},
     [BOUGH_GATE] = {BELLBOUGH, -47, 16, 0x85ecd9, "West to Blackroot", ""},
@@ -628,6 +630,20 @@ const Site sites[SITES] = {
     [IZZY_BARR] = {FIELD, -37, -30, 0xffd23e, "Izzy Barr  /  Weather", ""},
     [WEATHER_HEN] = {FIELD, -35.1f, -29.5f, 0xffd23e, "Ask Barometer", ""},
     [SNOW_HEAP] = {FIELD, -39.5f, -31.6f, 0xe6f4ff, "Roll a snowball", ""},
+    [BIG_DOOR] = {HOME, 4.35f, 3.35f, 0xffc55e, "Into the big room", ""},
+    [BIG_OUT] = {BIG_ROOM, -7.2f, -4.2f, 0xffc55e, "Back to the cottage", ""},
+    [YARD_DOOR] = {BIG_ROOM, 7.2f, -2.3f, 0xffc55e, "Out to the yard", ""},
+    [YARD_OUT] = {BACK_YARD, 0, -9.1f, 0xffc55e, "Back indoors", ""},
+    [STELLUM] = {BIG_ROOM, -2.75f, 2.75f, 0x5fb4ff, "Stellum", ""},
+    [NUT_JAR] = {BIG_ROOM, 2.2f, 4.5f, 0xffd25a, "A nut for Stellum", ""},
+    [STEP_UP] = {BIG_ROOM, -4.6f, 2.6f, 0x5fb4ff, "Step up, Stellum!", ""},
+    [CLAUDE] = {BIG_ROOM, 0, .2f, 0xffb27a, "Claude", ""},
+    [CAT_BRUSH] = {BIG_ROOM, 3, -5.2f, 0xffb27a, "Brush Claude", ""},
+    [SASHA] = {BACK_YARD, 4, 3.4f, 0xe8d0b0, "Sasha", ""},
+    [DOG_BOWL] = {BACK_YARD, 3.8f, -5.2f, 0xffa65a, "Fill Sasha's bowl", ""},
+    [DOG_BALL] = {BACK_YARD, -3, -5.2f, 0xff6f5a, "Throw the ball", ""},
+    [DOG_LEAD] = {BACK_YARD, -5.6f, -8.6f, 0xe8d0b0, "Walkies, Sasha!", ""},
+    [ANDARNA] = {GLASS_COAST, -5.5f, -3, 0xffd23e, "Andarna", ""},
     [WEATHER_SEAT] = {FIELD, -37.4f, -34.2f, 0xffd98a, "Sit and wait for weather", ""},
     [MUSIC_BOX] = {TREASURE_HALL, 0, 6.4f, 0xffd25a, "Wind the musical box", ""},
     [BURDOCK] = {FIELD, 21.4f, -33.8f, 0xb8d86a, "Burdock  /  Muddy Knees Club", ""},
@@ -1070,6 +1086,19 @@ Site liveSite(const Game *g, int id) {
         s.name = oddities[id - PLINTH].name;
     if (g && id == SNOW_HEAP && g->p.skies >> SNOW_ROLLED & 3)
         s.name = (g->p.skies >> SNOW_ROLLED & 3) == FULL_SNOWMAN ? "Talk to the snowman" : "Roll another";
+    if (g && g->pets.seed && g->pets.area == g->p.area) { // Wherever they've got to
+        const PetsNow *n = &g->pets;
+        if (id == STELLUM)
+            s.x = stellumPerches[n->bird.perch].x, s.z = stellumPerches[n->bird.perch].z;
+        else if (id == CLAUDE)
+            s.x = n->cat.x, s.z = n->cat.z;
+        else if (id == SASHA && g->p.area == BACK_YARD)
+            s.x = n->dog.x, s.z = n->dog.z;
+    }
+    if (g && id == STEP_UP && g->p.pets & ON_SHOULDER)
+        s.name = "Home, Stellum";
+    if (g && id == DOG_LEAD && g->p.pets & WALKIES)
+        s.name = "Home, Sasha";
     if (g && id == PIN_GOOSE) {
         Point at = gooseAt(g);
         s.x = at.x;
@@ -1096,5 +1125,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == BACK_YARD;
 }

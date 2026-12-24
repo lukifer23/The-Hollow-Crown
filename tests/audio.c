@@ -286,6 +286,33 @@ static void soundChecks(void) {
     mixGame(&a, &g);
     mixFrames(&a, samples, 8192);
     assert(energy(samples + 6144, 2048) == 0);
+    // Three voices and a biscuit. Each can be heard, none is anybody else's, and
+    // none is anywhere near loud enough to make a small person jump.
+    g.opt.effects = 10;
+    static const int noises[] = {SQUAWK, PURR, WOOF, CRUNCH};
+    double heardAt[4] = {0};
+    for (int k = 0; k < 4; k++) {
+        g.p.area = BIG_ROOM;
+        g.p.x = g.p.z = 0;
+        g.sound = 0;
+        mixInit(&a);
+        mixGame(&a, &g);
+        b = a;
+        g.sound = noises[k];
+        mixGame(&a, &g);
+        mixFrames(&a, samples, 8192);
+        mixFrames(&b, other, 8192);
+        int loudest = 0;
+        for (int i = 0; i < 8192; i++) {
+            int d = abs(samples[i] - other[i]);
+            heardAt[k] += (double)d * d;
+            loudest = d > loudest ? d : loudest;
+        }
+        printf("noise %d peak %d energy %.0f\n", k, loudest, heardAt[k]);
+        assert(loudest > 300 && loudest < 16000);
+        for (int j = 0; j < k; j++)
+            assert(heardAt[j] != heardAt[k]);
+    }
     g.opt.music = g.opt.effects = 10;
     mixInit(&b);
     for (int i = 0; i < 320; i++) {

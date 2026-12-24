@@ -1,0 +1,396 @@
+#include "pilot.h"
+#include <stdlib.h>
+#include <string.h>
+
+// Four new friends. Two days at home with a macaw, a cat and a dog, and then a
+// walk with two of them. Andarna is a very long way off, so she's in the checks.
+static void hears(int site, const char *has, const char *frame) {
+    assert(nearest(&g) == site);
+    press(A);
+    if (g.page != TALK || !strstr(g.msg, has))
+        fprintf(stderr, "%s, page %d, says: %s\n", sites[site].name, g.page, g.msg);
+    assert(g.page == TALK && g.dialog == site && strstr(g.msg, has) && strlen(g.msg) <= 157);
+    if (frame)
+        pauseSteps(40), mark(frame);
+    press(A);
+    assert(g.page == PLAY && valid(&g.p));
+}
+// Wherever they've got to by now
+static void meet(int site) {
+    for (int tries = 0; tries < 40; tries++) {
+        Site s = liveSite(&g, site);
+        for (int r = 3; r < 9; r++)
+            for (int k = 0; k < 16; k++) {
+                float x = s.x + .22f * r * sinf(k * PI / 8), z = s.z + .22f * r * cosf(k * PI / 8);
+                if (solid(s.area, x, z, .34f) || dist(x, z) > dist(s.x, s.z) + .1f)
+                    continue;
+                if (g.p.area == BIG_ROOM) // By way of the rug, like everybody
+                    go(0, dist(g.p.x, g.p.z) < 1 ? g.p.z : .3f);
+                go(x, z);
+                if (nearest(&g) == site)
+                    return;
+            }
+        pauseSteps(30);
+    }
+    fprintf(stderr, "%s won't be met\n", sites[site].name);
+    abort();
+}
+static void restHere(void) {
+    use(BED);
+    for (int i = 0; i < 400 && g.page != PLAY; i++)
+        cmd((Cmd){.hit = i % 40 == 39 ? A : 0});
+    assert(g.page == PLAY && g.p.area == HOME);
+}
+static void indoors(bool first) {
+    strollTo(BIG_DOOR);
+    use(BIG_DOOR);
+    assert(g.p.area == BIG_ROOM && g.p.pets & SAW_BIG_ROOM);
+    pauseSteps(20);
+    if (first)
+        mark("bigRoom");
+    meet(STELLUM);
+    hears(STELLUM, first ? "I'm Stellum" : "", first ? "stellum" : NULL);
+    assert(metPet(&g.p, STELLUM_PET));
+    go(0, .3f);
+    go(1.5f, 3.3f);
+    strollTo(NUT_JAR);
+    int coins = g.p.gold;
+    hears(NUT_JAR, "", first ? "aNut" : NULL);
+    assert(g.p.gold == coins && g.pets.bird.perch == 3 && g.pets.bird.mood == NIBBLING); // On the house
+    go(0, 1);
+    meet(CLAUDE);
+    hears(CLAUDE, first ? "says CLAUDE" : "", first ? "claude" : NULL);
+    go(0, -2);
+    go(3, -4.2f);
+    use(CAT_BRUSH);
+    for (int i = 0; i < 2600 && g.pets.cat.mood != FLOP; i++)
+        cmd((Cmd){0});
+    assert(g.pets.cat.mood == FLOP && dist(g.pets.cat.x, g.pets.cat.z - .2f) < .2f);
+    go(1.5f, -2);
+    look(0, .2f, .3f);
+    if (first)
+        mark("brushed");
+}
+static void yard(bool first) {
+    go(5.6f, -2.3f);
+    use(YARD_DOOR);
+    assert(g.p.area == BACK_YARD && openAir(BACK_YARD));
+    pauseSteps(20);
+    if (first)
+        mark("backYard");
+    meet(SASHA);
+    hears(SASHA, first ? "It's SASHA" : "", first ? "sasha" : NULL);
+    go(2, -5);
+    strollTo(DOG_BOWL);
+    hears(DOG_BOWL, "", NULL);
+    for (int i = 0; i < 1500 && dist(g.pets.dog.x - 2.9f, g.pets.dog.z + 4.7f) > .3f; i++)
+        cmd((Cmd){0});
+    assert(dist(g.pets.dog.x - 2.9f, g.pets.dog.z + 4.7f) <= .3f && g.pets.dog.mood == EATING_DOG);
+    pauseSteps(40);
+    if (first)
+        mark("dinner");
+    strollTo(DOG_BALL);
+    look(0, 3, .1f);
+    press(A);
+    assert(g.page == PLAY && g.pets.dog.ball && g.pets.dog.mood == FETCHING);
+    for (int i = 0; i < 1500 && !g.pets.dog.carrying; i++)
+        cmd((Cmd){0});
+    assert(g.pets.dog.carrying);
+    pauseSteps(12);
+    if (first)
+        mark("fetch");
+    for (int i = 0; i < 1500 && g.pets.dog.ball; i++)
+        cmd((Cmd){0});
+    assert(!g.pets.dog.ball && dist(g.pets.dog.x - g.p.x, g.pets.dog.z - g.p.z) < 1.8f);
+}
+static void homeAgain(void) {
+    go(-1.5f, -6);
+    go(0, -7.6f);
+    use(YARD_OUT);
+    assert(g.p.area == BIG_ROOM);
+    go(0, -2.3f);
+    go(-5.6f, -4.2f);
+    use(BIG_OUT);
+    assert(g.p.area == HOME);
+}
+void petsWalk(void) {
+    assert(g.p.area == HOME && g.p.flags & DEED && !g.p.pets && sideOpen(&g.p, SIDE_FRIENDS) && !sideOpen(&g.p, SIDE_SAGE) && sideSite(&g.p, SIDE_FRIENDS) == STELLUM);
+    int xp = g.p.xp;
+    for (int day = 0; day < BEST_OF_FRIENDS / 2; day++) {
+        indoors(!day);
+        yard(!day);
+        for (int k = 0; k < HOUSE_PETS; k++)
+            assert(petBond(&g.p, k) == 2 * day + 2);
+        // Twice is enough. They'd still love it a third time.
+        meet(SASHA);
+        press(A);
+        assert(g.page == TALK && petBond(&g.p, SASHA_PET) == 2 * day + 2);
+        press(A);
+        assert(sideSite(&g.p, SIDE_FRIENDS) == BED || day);
+        homeAgain();
+        go(1.2f, 3);
+        go(0, 1);
+        go(-1.5f, 1.62f);
+        restHere();
+        assert(!(g.p.pets & (7u * TREATED | 15u * CUDDLED)));
+    }
+    assert(bestOfFriends(&g.p) && sideDone(&g.p, SIDE_FRIENDS) && !sideOpen(&g.p, SIDE_FRIENDS) && g.p.xp >= xp + 3 * (3 * 5 + 25));
+    // Out for the day with two of them. Claude's busy.
+    strollTo(BIG_DOOR);
+    use(BIG_DOOR);
+    go(-3.6f, 1.2f);
+    strollTo(STEP_UP);
+    press(A);
+    assert(g.page == PLAY && g.p.pets & ON_SHOULDER && !petsOpen(&g.p, STELLUM));
+    go(0, .3f);
+    go(5.6f, -2.3f);
+    use(YARD_DOOR);
+    strollTo(DOG_LEAD);
+    press(A);
+    assert(g.page == PLAY && g.p.pets & WALKIES && !petsOpen(&g.p, SASHA));
+    homeAgain();
+    go(1.2f, 3);
+    go(0, 0);
+    go(0, -2.4f);
+    use(LEAVE);
+    assert(g.p.area == FIELD);
+    float furthest = 0;
+    int away = 0;
+    static const Point way[] = {{8, -21}, {4, -24}, {-4, -24}, {-10, -23}, {-4, -24}, {4, -24}, {6, -20}};
+    for (int i = 0; i < COUNT(way); i++) {
+        go(way[i].x, way[i].z);
+        float d = dist(g.pets.dog.x - g.p.x, g.pets.dog.z - g.p.z);
+        furthest = fmaxf(furthest, d);
+        away += d > 5;
+        assert(!solid(FIELD, g.pets.dog.x, g.pets.dog.z, .2f));
+    }
+    pauseSteps(180);
+    assert(!away && dist(g.pets.dog.x - g.p.x, g.pets.dog.z - g.p.z) < 2.6f);
+    mark("walkies");
+    fprintf(stderr, "Never more than %.1f metres behind\n", furthest);
+    // It's all still so after a save.
+    Save kept = safeProfile(&g), back;
+    assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.pets == g.p.pets && back.pets & WALKIES && back.pets & ON_SHOULDER);
+    puts("PASS a macaw, a cat, a dog and a walk with two of them");
+}
+
+static Game t;
+static const Save owner = {.hp = 100, .area = HOME, .z = -2, .gold = 5, .xp = 900, .flags = ARMED | FORGED | WOOD | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD, .homes = 63};
+static void steps(int n, Cmd c) {
+    while (n--)
+        step(&t, c);
+}
+static void records(void) {
+    Save p = owner;
+    p.pets = MET_PET;
+    assert(valid(&p));
+    p.flags &= ~DEED;
+    assert(!valid(&p)); // It's your cottage that they live in
+    p = owner;
+    p.pets = 1u << BOND;
+    assert(!valid(&p)); // Nobody's fond of a stranger
+    p.pets = MET_PET | 5u << BOND;
+    assert(!valid(&p));
+    p.pets = MET_PET | 3u << BOND | ON_SHOULDER;
+    assert(!valid(&p));
+    p.pets = MET_PET | 4u << BOND | ON_SHOULDER;
+    assert(valid(&p) && petBond(&p, STELLUM_PET) == 4);
+    p.pets = (unsigned)MET_PET << SASHA_PET | 4u << (BOND + 6) | WALKIES;
+    assert(valid(&p));
+    p.pets = 1u << LESSONS;
+    assert(!valid(&p));
+    p.pets = PETS_BITS + 1;
+    assert(!valid(&p));
+    // A best friend after a year away is still a best friend.
+    p.pets = 15u * MET_PET | 7u * TREATED | 15u * CUDDLED | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | ON_SHOULDER | WALKIES | 3u << LESSONS | SAW_BIG_ROOM;
+    assert(valid(&p) && writeSave(2, &p));
+    Save q;
+    assert(load(2, &q) == SLOT_READY && q.pets == p.pets);
+    for (int day = 0; day < 365; day++)
+        petsMorning(&q);
+    assert(bestOfFriends(&q) && lessonsLearned(&q) == ALL_LESSONS && q.pets & WALKIES && !(q.pets & (7u * TREATED | 15u * CUDDLED)) && valid(&q));
+    puts("PASS four friends in a save, and nobody forgets you");
+}
+static void words(void) {
+    // Everything that any of them can say, on any day, in a box that it fits.
+    static const int who[] = {STELLUM, NUT_JAR, CLAUDE, CAT_BRUSH, SASHA, DOG_BOWL};
+    int said = 0;
+    char heard[80][160];
+    for (int round = 0; round < 900; round++)
+        for (int k = 0; k < COUNT(who); k++) {
+            if (round % 90 == 0 && !k) {
+                t = (Game){0};
+                Save p = owner;
+                p.area = BIG_ROOM;
+                p.sunrises = round;
+                p.clock = round % 180 ? 16 * 60 * MINUTE_TICKS : 3 * 60 * MINUTE_TICKS;
+                packName("MMMMMMMMMMMM", p.name);
+                p.pets = round ? 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) : 0;
+                resume(&t, p);
+                placePets(&t);
+            }
+            t.p.area = k < 4 ? BIG_ROOM : BACK_YARD;
+            const char *line = petsVisit(&t, who[k]);
+            if (strlen(line) > 157)
+                fprintf(stderr, "%zu: %s\n", strlen(line), line);
+            assert(strlen(line) <= 157);
+            int i = 0;
+            while (i < said && strncmp(heard[i], line, 159))
+                i++;
+            if (i == said && said < COUNT(heard))
+                snprintf(heard[said++], sizeof *heard, "%s", line);
+        }
+    assert(said >= 60);
+    printf("PASS more than %d different things to hear, and they all fit\n", said - 1);
+}
+static void days(void) {
+    // Ten hours of being left to themselves. Nobody goes through anything, and
+    // everybody can be reached whenever you come in.
+    int spots = 0, perches = 0, moods = 0;
+    t = (Game){0};
+    Save p = owner;
+    p.area = BIG_ROOM, p.x = -5.2f, p.z = -4.2f;
+    p.pets = 7u * MET_PET;
+    resume(&t, p);
+    for (int i = 0; i < 24 * 60 * 60; i++) {
+        t.p.clock = (int)((long long)i * DAY_TICKS / (24 * 60 * 60));
+        float x = t.pets.cat.x, z = t.pets.cat.z;
+        petsTick(&t);
+        assert(!i || dist(t.pets.cat.x - x, t.pets.cat.z - z) < .03f);
+        assert(fabsf(t.pets.cat.x) < BIG_WIDE - .5f && fabsf(t.pets.cat.z) < BIG_DEEP - .5f && t.pets.cat.y >= 0 && t.pets.cat.y < 1.5f);
+        spots |= 1 << t.pets.cat.spot, perches |= 1 << t.pets.bird.perch, moods |= 1 << t.pets.bird.mood;
+        assert(t.p.hp == 100);
+    }
+    assert(spots == 31 && perches == 31 && !(~moods & (1 << SIT | 1 << TALKING | 1 << PREEN | 1 << DANCE | 1 << STRETCH | 1 << UPSIDE_DOWN)));
+    // The dog, for a day, with somebody standing in the way
+    p.area = BACK_YARD, p.x = 0, p.z = 2;
+    resume(&t, p);
+    int went = 0;
+    for (int i = 0; i < 24 * 60 * 60; i++) {
+        t.p.clock = (int)((long long)i * DAY_TICKS / (24 * 60 * 60));
+        if (i % 9000 == 4500) {
+            t.p.yaw = i;
+            petsVisit(&t, i % 2 ? DOG_BOWL : DOG_BALL);
+            t.page = PLAY;
+        }
+        petsTick(&t);
+        const float x = t.pets.dog.x, z = t.pets.dog.z;
+        if (petsSolid(BACK_YARD, x, z, .3f, 0))
+            fprintf(stderr, "Sasha's in something at %.1f %.1f, %d\n", x, z, t.pets.dog.mood);
+        assert(!petsSolid(BACK_YARD, x, z, .3f, 0) && fabsf(x) < YARD_WIDE - 1 && fabsf(z) < YARD_DEEP - 1);
+        went |= 1 << ((x > 0) + 2 * (z > 0));
+    }
+    assert(went == 15);
+    puts("PASS a day in the life of all three");
+}
+// Everybody has a page in the Friends book, met or not, and every page can take you there.
+static void friendPages(void) {
+    static Game t;
+    for (int met = 0; met < 2; met++)
+        for (int pet = 0; pet < ALL_PETS; pet++) {
+            Save p = {.hp = 100, .area = FIELD, .z = -8, .flags = ARMED | FORGED | WOOD | BOSS | HATCH | PAID | DEED | FOUND, .puzzle = 3, .weapon = SWORD};
+            p.pets = met ? 15u * MET_PET : 0;
+            resume(&t, p);
+            t.page = BOOK;
+            t.bookTab = FRIENDS;
+            t.row = HARE;
+            handleFriends(&t, (Cmd){.hit = UP});
+            assert(t.row == PETS); // The quilt's still one press away
+            int seen = 0;
+            for (int i = 0; i < FRIEND_PAGES; i++) {
+                seen |= 1 << t.row;
+                handleFriends(&t, (Cmd){.hit = DOWN});
+            }
+            assert(seen == (1 << FRIEND_PAGES) - 1 && t.row == PETS);
+            for (int i = 0; i < FRIEND_PAGES && t.row != FIRST_LODGER + pet; i++)
+                handleFriends(&t, (Cmd){.hit = UP});
+            unsigned was = t.p.pets;
+            handleFriends(&t, (Cmd){.hit = X});
+            assert(t.p.pets == was && !!t.respond == met); // A hello in a book doesn't earn a heart
+            bool can = petFindable(&t.p, pet);
+            assert(can || (pet == ANDARNA_PET && !met));
+            handleFriends(&t, (Cmd){.hit = A});
+            assert(can ? t.page == PLAY && spotPin(&t) == petSite(pet) : t.page == BOOK);
+        }
+    Save p = {.flags = DEED, .pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 6) | ON_SHOULDER | WALKIES};
+    assert(!petFindable(&p, STELLUM_PET) && petFindable(&p, CLAUDE_PET) && !petFindable(&p, SASHA_PET)); // They're right here
+    p.flags = 0, p.pets = 0;
+    assert(!petFindable(&p, STELLUM_PET));
+}
+static void lessons(void) {
+    for (int out = 0; out < 2; out++) { // Dry feet, all the way round her, whatever the sea's doing
+        Save beach = {.area = GLASS_COAST, .coast = out ? SEA_OUT : 0};
+        for (int i = 0; i < 16; i++) {
+            float x = sites[ANDARNA].x + 2 * sinf(i * PI / 8), z = sites[ANDARNA].z + 2 * cosf(i * PI / 8);
+            assert(!solid(GLASS_COAST, x, z, .34f) && !seaStops(&beach, x, z, .34f));
+        }
+    }
+    // Andarna. Still, brave, kind, and then something wise every day.
+    t = (Game){0};
+    Save p = owner;
+    p.area = GLASS_COAST;
+    p.x = sites[ANDARNA].x, p.z = sites[ANDARNA].z - 1.6f;
+    p.coast = COAST_BITS & ~SEA_OUT;
+    p.flags |= FOUND;
+    p.gold = 0;
+    if (!valid(&p))
+        p.coast = 0;
+    resume(&t, p);
+    steps(2, (Cmd){0});
+    int xp = t.p.xp;
+    steps(400, (Cmd){0});
+    assert(!lessonsLearned(&t.p)); // You have to be introduced
+    assert(nearest(&t) == ANDARNA && strstr(petsVisit(&t, ANDARNA), "I am Andarna") && metPet(&t.p, ANDARNA_PET));
+    assert(strstr(petsVisit(&t, ANDARNA), "STILL"));
+    for (int i = 0; i < 6; i++) {
+        steps(120, (Cmd){0});
+        steps(12, (Cmd){.x = i % 2 ? 1 : -1});
+    }
+    assert(!lessonsLearned(&t.p)); // That's fidgeting
+    steps(310, (Cmd){0});
+    assert(lessonsLearned(&t.p) == 1);
+    assert(strstr(petsVisit(&t, ANDARNA), "BRAVE"));
+    for (int i = 0; i < 3; i++) {
+        assert(lessonsLearned(&t.p) == 1);
+        step(&t, (Cmd){.hit = Y, .held = Y});
+        steps(90, (Cmd){0});
+    }
+    assert(lessonsLearned(&t.p) == 2);
+    assert(strstr(petsVisit(&t, ANDARNA), "Here's a coin") && t.p.gold == 1 && lessonsLearned(&t.p) == 2);
+    assert(strstr(petsVisit(&t, ANDARNA), "KIND") && t.p.gold == 2 && lessonsLearned(&t.p) == ALL_LESSONS);
+    assert(t.p.xp >= xp + 90 && sideDone(&t.p, SIDE_SAGE) && validPets(&t.p));
+    const char *line = NULL;
+    for (int day = 0; day < 400; day++) { // She'll always point at somebody who's waiting
+        t.p.sunrises = day;
+        line = petsVisit(&t, ANDARNA);
+        if (strlen(line) > 157)
+            fprintf(stderr, "%zu: %s\n", strlen(line), line);
+        assert(strlen(line) <= 157 && t.p.gold == 2);
+    }
+    puts("PASS three lessons from a very small dragon");
+}
+static void walks(void) {
+    // Through every sort of door she's still there, and never inside a wall.
+    t = (Game){0};
+    Save p = owner;
+    p.pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | WALKIES | ON_SHOULDER;
+    p.area = FIELD, p.x = 8, p.z = -25;
+    resume(&t, p);
+    steps(30, (Cmd){0});
+    for (int a = 0; a < 4; a++) {
+        static const int place[] = {HOME, BIG_ROOM, FIELD, BACK_YARD};
+        enter(&t, place[a], place[a] == BIG_ROOM ? -5.2f : place[a] == FIELD ? 8 : 0, place[a] == BIG_ROOM ? -4.2f : place[a] == HOME ? -2 : place[a] == FIELD ? -25 : -7);
+        steps(200, (Cmd){0});
+        assert(dist(t.pets.dog.x - t.p.x, t.pets.dog.z - t.p.z) < 3 && t.p.hp == 100);
+    }
+    assert(!petsOpen(&t.p, SASHA) && !petsOpen(&t.p, DOG_BALL) && !petsOpen(&t.p, STELLUM) && petsOpen(&t.p, NUT_JAR));
+    puts("PASS there and back with a dog and a parrot. Macaw");
+}
+void petsChecks(void) {
+    records();
+    words();
+    days();
+    friendPages();
+    lessons();
+    walks();
+}

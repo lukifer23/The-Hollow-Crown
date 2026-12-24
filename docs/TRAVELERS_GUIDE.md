@@ -2418,6 +2418,50 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 
 </details>
 
+## Four New Friends
+
+Once you've got a cottage, Talla knocks a hole in it. Look for the sign with a paw on it, behind the pantry, and follow the painted paw prints. Through there is a **big room**, and somebody's already moved in.
+
+![Stellum, Claude, Sasha and Andarna](shots/pets/friends.jpg)
+
+| Who | Where | Loves |
+|---|---|---|
+| **Stellum**, a blue and gold macaw | The big room, usually up the tree | Nuts from the jar by the window, dancing, and having the last word |
+| **Claude**, a long-haired cat with a very, very flat face | Wherever's warmest. The sun in the daytime, the fire at night | The brush on the south wall, and your chair |
+| **Sasha**, a Caucasian Shepherd | The back yard, through the big room's east door | Dinner, the red ball and you |
+| **Andarna**, a small dragon with a large beard | A sunny rock on the Glass Coast, by a blue flag | Sitting still |
+
+### Best friends
+
+Say hello to the three at home by pressing **A**, and give each one a treat: a nut, a brush or a bowl of dinner. Each of those is worth a heart, once a day. Four hearts and you're best friends.
+
+* **Stellum** will ride on your shoulder. Press **A** at "Step up, Stellum!"
+* **Sasha** will come for a walk. Her lead is by the back door. She trots along at your side, and nothing out there bothers her.
+* **Claude** will keep you. You don't get a choice, and he isn't going anywhere.
+
+**They're never hungry, lonely or cross while you're away.** Go for as long as you like. They'll only be pleased to see you.
+
+![The big room, the yard, a walk in the woods and a page in the Friends book](shots/pets/home.jpg)
+
+### The small dragon
+
+Andarna knows three things, and she'll teach you all of them. If you'd rather work them out yourself, don't open this.
+
+<details>
+<summary>The three things</summary>
+
+1. **Still.** Stand by her rock and don't touch anything for a few seconds.
+2. **Brave.** Jump three times beside her. She'll puff up her beard.
+3. **Kind.** Give her a coin. If you haven't got one, she'll give you one first.
+
+After that she has something wise to say each day, and she can often tell you which notice on the board you haven't followed yet.
+
+</details>
+
+### Finding them again
+
+The **Friends** pages in your journal have one for each of them. **A** shows you the way and **X** says hello. There are two notices about them on the board, they're on the maps, and the needle will take you to any of them.
+
 ## Whatever the Weather
 
 West of the clock house in Brindlewick there's a striped pole with a windsock on it. **Izzy Barr** forecasts the weather there. It's always going to be hot and sunny. Sitting next to Izzy is a hen called **Barometer**, and she's never been wrong.

@@ -171,7 +171,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 29 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 31 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -243,7 +243,11 @@ enum {
     PAN_DONG, // Number Nine
     FAR_THUNDER, // Miles away. It's only loud.
     FOG_HORN,
-    WAY_RING // Ting-a-ling. Every waybell has its own
+    WAY_RING, // Ting-a-ling. Every waybell has its own
+    SQUAWK,
+    PURR,
+    WOOF, // From a very long way down
+    CRUNCH
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -331,6 +335,8 @@ enum {
     COCOA_ROOM = 81,
     GULLY = 82,
     TREASURE_HALL = 83, // Under your rug. See trove.h.
+    BIG_ROOM = 84,      // Through the new door in the cottage. See pets.h.
+    BACK_YARD = 85,
     AREAS
 };
 typedef struct {
@@ -919,7 +925,21 @@ enum {
     SNOW_HEAP,
     MUSIC_BOX,
     WEATHER_SEAT,
-    LAST_SITE = WEATHER_SEAT,
+    BIG_DOOR, // Four new friends. See pets.h
+    BIG_OUT,
+    YARD_DOOR,
+    YARD_OUT,
+    STELLUM,
+    NUT_JAR,
+    STEP_UP,
+    CLAUDE,
+    CAT_BRUSH,
+    SASHA,
+    DOG_BOWL,
+    DOG_BALL,
+    DOG_LEAD,
+    ANDARNA,
+    LAST_SITE = ANDARNA,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1044,6 +1064,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "table.h"
 #include "gully.h"
 #include "trove.h"
+#include "pets.h"
 #include "skies.h"
 #include "sluice.h"
 #include "winter.h"
@@ -1302,6 +1323,7 @@ typedef struct {
     unsigned stovesLit;
     Trove trove;
     Skies skies;
+    PetsNow pets;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
     Cable line;
@@ -1582,6 +1604,18 @@ int homeTune(const Save *p, int usual);
 bool umbrellaUp(const Game *g);
 void skyMorning(Save *p);
 void skyTick(Game *g);
+bool metPet(const Save *p, int pet);
+int petBond(const Save *p, int pet);
+bool bestOfFriends(const Save *p);
+int lessonsLearned(const Save *p);
+bool validPets(const Save *p);
+void petsMorning(Save *p);
+bool petsOpen(const Save *p, int site);
+bool petsSolid(int area, float x, float z, float r, float height);
+const char *petsVisit(Game *g, int site);
+int petTalk(const Game *g);
+void placePets(Game *g);
+void petsTick(Game *g);
 bool winterFoe(int n);
 void wakeWinter(Game *g);
 int stovesBurning(const Game *g);
@@ -1742,7 +1776,7 @@ bool clubBlocks(const Save *p, int area, float x, float z, float r);
 void clubInput(Game *g, unsigned hit);
 void openClubBook(Game *g, int page);
 const char *clubVisit(Game *g, int site);
-bool ownRoom(int area); // The loft and the sunroom
+bool ownRoom(int area); // The loft, the sunroom, the cellar, the big room and the yard
 void kittenLine(const Save *p, char *out, int size);
 void lightLine(const Save *p, char *out, int size);
 bool roomForDawn(const Game *g);
@@ -2171,6 +2205,8 @@ int bond(const Save *p, int kind);
 int petName(const Save *p, int kind);
 void nameText(int name, char *buf);
 void handleFriends(Game *g, Cmd c);
+int petSite(int pet);
+bool petFindable(const Save *p, int pet);
 void follow(Game *g);
 void populate(Game *g);
 bool hostile(const Game *g, int n);

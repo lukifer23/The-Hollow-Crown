@@ -384,7 +384,11 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_SKIES] = {"Wanted: weather", "All seven kinds, for my book. You only have to stand under it. It'll be sunny all week, so there's no hurry.   - Izzy Barr",
                     "Ask Izzy, past the clock house. Ask her hen, too."},
     [SIDE_TUNES] = {"What's that tune?", "A musical box, behind the boots! It plays all over your cottage. It only knows tunes that you've heard.   - Velvet",
-                    "Hear 40 tunes. Every place has its own."}};
+                    "Hear 40 tunes. Every place has its own."},
+    [SIDE_FRIENDS] = {"Three new lodgers", "I knocked a hole in your cottage. It's a room now! Three friends live in it. One's loud, one's flat, one's HUGE.   - Talla",
+                      "Say hello to each, and give each a treat, every day."},
+    [SIDE_SAGE] = {"A very small dragon", "She sits on a warm rock on the Glass Coast. She's yellow, and she's got a beard. She knows three things.   - Boom",
+                   "Learn Andarna's three things."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -428,6 +432,10 @@ bool sideDone(const Save *p, int k) {
         return p->skies & OWNS_UMBRELLA;
     case SIDE_TUNES:
         return tunesHeard(p) >= TUNES_ENOUGH;
+    case SIDE_FRIENDS:
+        return bestOfFriends(p);
+    case SIDE_SAGE:
+        return lessonsLearned(p) == ALL_LESSONS;
     case SIDE_BODKIN:
     case SIDE_HOPSCOTCH:
     case SIDE_COME_BACK:
@@ -491,7 +499,10 @@ bool sideOpen(const Save *p, int k) {
     case SIDE_SKIES: // The same morning as Burdock's
         return sideOpen(p, SIDE_CLUB) || sideDone(p, SIDE_CLUB) || p->skies & MET_IZZY;
     case SIDE_TUNES:
+    case SIDE_FRIENDS:
         return p->flags & DEED;
+    case SIDE_SAGE:
+        return beenTo(p, MAP_COAST);
     case SIDE_BODKIN: // Each goes up once you've been where it starts, or near whoever can teach you
         return beenTo(p, MAP_BELLBOUGH) || armStep(p, BODKIN);
     case SIDE_HOPSCOTCH:
@@ -521,7 +532,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_CALLS || k == SIDE_VISITS)
+    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_FRAMES)
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
@@ -584,6 +595,16 @@ int sideSite(const Save *p, int k) {
         return IZZY_BARR;
     case SIDE_TUNES:
         return MUSIC_BOX;
+    case SIDE_FRIENDS:
+        for (int k = 0; k < HOUSE_PETS; k++) // Whoever you haven't said hello to today, and then whoever hasn't had a treat
+            if (petBond(p, k) < BEST_OF_FRIENDS && !(p->pets & (unsigned)CUDDLED << k))
+                return k == STELLUM_PET ? STELLUM : k == CLAUDE_PET ? CLAUDE : SASHA;
+        for (int k = 0; k < HOUSE_PETS; k++)
+            if (petBond(p, k) < BEST_OF_FRIENDS && !(p->pets & (unsigned)TREATED << k))
+                return k == STELLUM_PET ? NUT_JAR : k == CLAUDE_PET ? CAT_BRUSH : DOG_BOWL;
+        return BED; // They'd all like it to be tomorrow
+    case SIDE_SAGE:
+        return ANDARNA;
     case SIDE_CLUB:
         return BURDOCK;
     case SIDE_CALLS:

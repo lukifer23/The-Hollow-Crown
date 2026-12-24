@@ -55,6 +55,16 @@ static void editName(Game *g, unsigned h) {
     }
 }
 
+int petSite(int pet) {
+    static const int homes[ALL_PETS] = {STELLUM, CLAUDE, SASHA, ANDARNA};
+    return homes[pet];
+}
+// Somewhere to be sent, that is, and not somebody who's already come with you.
+bool petFindable(const Save *p, int pet) {
+    if (pet == ANDARNA_PET)
+        return metPet(p, pet) || beenTo(p, MAP_COAST);
+    return p->flags & DEED && !(pet == STELLUM_PET && p->pets & ON_SHOULDER) && !(pet == SASHA_PET && p->pets & WALKIES);
+}
 void handleFriends(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (g->page == NAMING) {
@@ -62,7 +72,11 @@ void handleFriends(Game *g, Cmd c) {
         return;
     }
     if (h & (UP | DOWN)) {
-        g->row = (g->row + (h & UP ? PETS : 1)) % (PETS + 1);
+        static const int order[FRIEND_PAGES] = {HARE, BELLWING, FIRST_LODGER, FIRST_LODGER + 1, FIRST_LODGER + 2, FIRST_LODGER + 3, PETS};
+        int at = 0;
+        while (at < FRIEND_PAGES - 1 && order[at] != g->row)
+            at++;
+        g->row = order[(at + (h & UP ? FRIEND_PAGES - 1 : 1)) % FRIEND_PAGES];
         g->notice = 0;
         g->respond = 0;
         return;
@@ -72,6 +86,20 @@ void handleFriends(Game *g, Cmd c) {
     if (k == PETS) {
         if (h & A)
             openAlbum(g);
+        return;
+    }
+    if (k >= FIRST_LODGER) {
+        int pet = k - FIRST_LODGER;
+        if (h & A && petFindable(p, pet)) {
+            followSpot(g, petSite(pet));
+            g->page = PLAY;
+            note(g, "The needle knows the way");
+            g->sound = RUSTLE;
+        } else if (h & X && metPet(p, pet)) { // Only saying hello. It's a book.
+            static const int voices[ALL_PETS] = {SQUAWK, PURR, WOOF, CHIME};
+            g->respond = 100;
+            g->sound = voices[pet];
+        }
         return;
     }
     if (!adopted(p, k)) {

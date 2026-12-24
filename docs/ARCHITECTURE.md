@@ -612,6 +612,22 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## Four new friends
+
+[pets.c](../src/game/pets.c) is the rules and the words. [petsplan.c](../src/game/petsplan.c) is the furniture, the perches and the rock, without any rules, because the map tools link it. [render/pets.c](../src/render/pets.c) draws the four animals and [render/bigroom.c](../src/render/bigroom.c) draws the big room (area 84) and the yard (area 85).
+
+| Key | Stored facts |
+|---|---|
+| `0x200018` | 25 bits: who's been met, who's had a treat and a stroke since sunrise, up to four hearts each for the three at home, whether Stellum and Sasha are with you, how many of Andarna's lessons you know and whether you've seen the big room. |
+
+**Moods aren't saved.** `PetsNow` is made afresh by `placePets` whenever you arrive. Nothing counts how long you've been away, so there's nothing for a pet to be unhappy about.
+
+**Closer means finer.** `lookedAt` chooses how many sides an animal's parts have from how far away it is. That took the middle frame of the big room from 19,545 triangles to 14,518. A picture check holds both new places under a limit.
+
+**The Friends pages** run Reed, Cinder, the four, then the quilt. `FIRST_LODGER` is 3, after `PETS`, so older rows keep their numbers and the quilt is still one press up.
+
+**Andarna's rock has to be dry.** The sea in that bay is a rule and not a wall, so a place can look free and still be under water when the tide's in. `tests/pets.c` walks round her at both tides.
+
 ## Whatever the weather
 
 [day.c](../src/game/day.c) works the weather out from the sunrise count, the clock and the place. Nothing is rolled and nothing about the sky is saved. [skies.c](../src/game/skies.c) has Izzy, the hen, the snowman, the book, the umbrella and the musical box. [render/skies.c](../src/render/skies.c) draws them, and [weather.c](../src/render/weather.c) draws rain, snow and footprints.
@@ -630,7 +646,7 @@ The next free tags are in the section below.
 
 **Waybells ring three times.** `far.bell` and `far.peal` belong to the session and are never saved. Neighboring stops never share a note.
 
-The next free tags are `0x200018` and `0x210009`.
+The next free tags are `0x200019` and `0x210009`.
 
 ## Waybells
 

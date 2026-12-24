@@ -468,6 +468,7 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {FIELD, IZZY_BARR, -37, -30, .34f, 0, 1.6f},
                                    {FIELD, WEATHER_HEN, -35.1f, -29.5f, .34f, 0, 1.3f},
                                    {FIELD, -1, -33.9f, -32.2f, .24f, 0, 4},
+                                   {GLASS_COAST, ANDARNA, -5.5f, -3, .8f, 0, .7f},
                                    {FIELD, WEATHER_SEAT, -37.4f, -34.2f, .8f, .22f, .5f},
                                    {FIELD, IVI_FRAMES, -2.75f, 16.9f, 1.02f, .16f, 2},
                                    {BLACKROOT, NIGHT_WELL, 29, 39, .87f, 0, 1.4f},
@@ -590,6 +591,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == GULLY && gullySolid(x, z, r, height))
             return true;
         if (area == TREASURE_HALL && troveSolid(x, z, r, height))
+            return true;
+        if ((area == BIG_ROOM || area == BACK_YARD) && petsSolid(area, x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

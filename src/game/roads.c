@@ -87,7 +87,7 @@ int houseOf(int area) {
     return area >= SWEET_SHOP && area < SWEET_SHOP + HOUSEHOLDS ? area - SWEET_SHOP : -1;
 }
 bool ownRoom(int area) {
-    return area == COTTAGE_LOFT || area == SUNROOM || area == TREASURE_HALL;
+    return area == COTTAGE_LOFT || area == SUNROOM || area == TREASURE_HALL || area == BIG_ROOM || area == BACK_YARD;
 }
 int callOf(int area) {
     return area >= NET_LOFT && area < NET_LOFT + ALL_CALLS ? area - NET_LOFT : -1;
@@ -172,6 +172,13 @@ const Task *roadTo(int from, int to) {
     static const Task ladder = {0, ATTIC_DOWN, "Down the ladder"}, garden = {0, SUN_OUT, "Out to the garden"};
     static const Task glass = {0, SUN_DOOR, "The sunroom"}, cottage = {0, COTTAGE, "Your cottage"}, rungs = {0, ATTIC_LADDER, "Up to the loft"};
     static const Task under = {0, CELLAR_HATCH, "Down under the rug"}, upstairs = {0, CELLAR_OUT, "Up to the cottage"};
+    static const Task bigDoor = {0, BIG_DOOR, "Into the big room"}, bigOut = {0, BIG_OUT, "Back to the cottage"}, yardDoor = {0, YARD_DOOR, "Out to the yard"}, indoors = {0, YARD_OUT, "Back indoors"};
+    if (from == BACK_YARD && to != from)
+        return &indoors;
+    if (from == BIG_ROOM && to != from)
+        return to == BACK_YARD ? &yardDoor : &bigOut;
+    if (from == HOME && (to == BIG_ROOM || to == BACK_YARD))
+        return &bigDoor;
     if (ownRoom(from) && to != from)
         return from == SUNROOM ? &garden : from == TREASURE_HALL ? &upstairs : &ladder;
     if (ownRoom(to) && to != from) {

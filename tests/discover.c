@@ -10,7 +10,7 @@ static const Save everywhere = {.cottage = 127, .company = 7 | 63 * DID_FAVOR, .
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .heardTunes = {~0u, 0xffffff}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, 0xffffff}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -270,6 +270,12 @@ void boardChecks(void) {
             case SIDE_TUNES:
                 p.heardTunes[0] = p.heardTunes[1] = 0;
                 break;
+            case SIDE_FRIENDS:
+                p.pets &= ~(7u << BOND);
+                break;
+            case SIDE_SAGE:
+                p.pets &= ~(3u << LESSONS);
+                break;
             case SIDE_BELLS:
                 p.bells = 0;
                 break;
@@ -296,6 +302,8 @@ void boardChecks(void) {
         // A shows the place on the world map. The needle's already set.
         press(A);
         int area = sideArea(&g.p, k);
+        if (!(g.page == FAR_MAP && (areaPin(&g) == area || area == g.p.area) && g.far.at == farStopOf(area)))
+            fprintf(stderr, "%s: page %d, area %d, needle %d, map %d\n", n->title, g.page, area, areaPin(&g), g.far.at);
         assert(g.page == FAR_MAP && (areaPin(&g) == area || area == g.p.area) && g.far.at == farStopOf(area) && farState(&g.p, g.far.at) != PLACE_HIDDEN);
         press(B);
         assert(g.page == PLAY && valid(&g.p));

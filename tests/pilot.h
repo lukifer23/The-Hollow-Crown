@@ -95,6 +95,8 @@ void troveChecks(void);
 void strollTo(int site); // Over any distance, to wherever there's room to stand
 void weatherWalk(void);
 void skiesChecks(void);
+void petsWalk(void);
+void petsChecks(void);
 void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);

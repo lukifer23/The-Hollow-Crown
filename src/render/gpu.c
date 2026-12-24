@@ -680,7 +680,7 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .27f, .17f, .26f, 74);
         return;
     }
-    if (houseOf(a) >= 0 || callOf(a) >= 0 || ownRoom(a)) {
+    if (houseOf(a) >= 0 || callOf(a) >= 0 || (ownRoom(a) && a != BACK_YARD)) {
         hazeOver(id, .3f, .22f, .2f, 70);
         return;
     }

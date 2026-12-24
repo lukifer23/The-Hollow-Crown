@@ -302,8 +302,10 @@ Soundscape listenTo(const Game *g) {
         s.wind = .02f;
     } else if (ownRoom(a)) {
         s.theme = homeTune(p, M_COTTAGE);
-        s.room = a == SUNROOM ? .1f : .18f;
-        s.wind = a == SUNROOM ? .05f : .03f;
+        s.room = a == BACK_YARD ? 0 : a == SUNROOM ? .1f : .18f;
+        s.wind = a == BACK_YARD ? .08f : a == SUNROOM ? .05f : .03f;
+        s.birds = a == BACK_YARD ? .5f : 0;
+        s.fire = a == BIG_ROOM ? .5f * nearSound(p, -7.1f, -1.35f, 7) : 0;
     } else if (houseOf(a) >= 0 || callOf(a) >= 0) {
         s.theme = houseOf(a) >= 0 ? M_NEIGHBOR : M_VISITS;
         s.room = .16f;

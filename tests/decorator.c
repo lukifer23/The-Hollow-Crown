@@ -68,7 +68,7 @@ static void letSleep(int id) {
     press(SELECT);
     press(LEFT);
     assert(g.page == BOOK && g.bookTab == FRIENDS);
-    for (int k = 0; k < 4 && g.row != id; k++)
+    for (int k = 0; k < FRIEND_PAGES && g.row != id; k++)
         press(DOWN);
     assert(g.row == id && following(&g.p, id));
     press(A);

@@ -324,6 +324,37 @@ int main(int argc, char **argv) {
         country = FIELD;
         places_++;
     }
+    if (MINE(305)) { // Four friends, whatever they're up to
+        allowed = .012f;
+        g = (Game){.page = PLAY};
+        for (int k = 0; k < BIRD_MOODS + DOG_MOODS; k++) {
+            g.p = (Save){.hp = 100, .area = k < BIRD_MOODS ? BIG_ROOM : BACK_YARD, .x = 3, .z = -3, .clock = 9000, .weapon = SWORD, .flags = ARMED | DEED, .pets = 15u * MET_PET};
+            placePets(&g);
+            g.poseTime = 77 + 31 * k;
+            g.pets.bird.mood = k % BIRD_MOODS;
+            g.pets.cat.mood = k % CAT_MOODS;
+            g.pets.dog.mood = k % DOG_MOODS;
+            g.pets.dog.pace = k % 2;
+            g.pets.dog.happy = k % 3 * 20;
+            country = g.p.area;
+            eye = (V){0, 2, 0};
+            nv = 0;
+            if (k < BIRD_MOODS)
+                bigRoomScene(&g);
+            else
+                backYardScene(&g);
+            scan(k < BIRD_MOODS ? "The big room, lived in" : "The yard, with a dog in it", false, one ? 20 : 0);
+        }
+        g.p.area = GLASS_COAST;
+        g.p.pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | ON_SHOULDER | WALKIES;
+        country = GLASS_COAST;
+        nv = 0;
+        warmRock(&g);
+        petsAlong(&g, (V){g.p.x, surface(GLASS_COAST, g.p.x, g.p.z), g.p.z}, 0, false);
+        scan("A small dragon, a dog and a macaw", true, one ? 20 : 0);
+        country = FIELD;
+        places_ += 3;
+    }
     fflush(stdout);
     assert(!failed);
     printf("PASS %d places, nothing flashes: %.3f square metres at the most, %.1f in all\n", places_, worst, total);

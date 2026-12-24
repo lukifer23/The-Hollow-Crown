@@ -271,6 +271,8 @@ void scene(Game *g) {
     bool portrait = portraitCamera(g);
     if (inSkyworks(a) && (g->page == TALK || g->page == CLOCK_FACE))
         portrait = instrumentView(g);
+    if (petTalk(g))
+        portrait = petCamera(g);
     if (a == NIGHT_ROOM && g->page == TALK)
         portrait = nightCamera(g->dialog);
     if (a == OWLHOLD && g->page == TALK && actorIndex(g->dialog) < 0)
@@ -457,6 +459,7 @@ void scene(Game *g) {
             traveler(g, (V){p.x, gy + g->y, p.z}, facing);
         if (!mounted)
             ownUmbrella(g, (V){p.x, gy + g->y, p.z}, facing);
+        petsAlong(g, (V){p.x, gy + g->y, p.z}, facing, mounted);
     }
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,
@@ -468,8 +471,8 @@ void scene(Game *g) {
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
-        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST))
-            continue;
+        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || petTalk(g))
+            continue; // You can see them perfectly well
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
         Site b = liveSite(g,i);
@@ -745,7 +748,7 @@ void scene(Game *g) {
     } else if (a == UNLIT_ROOMS)
         unlitScene(g);
     else if (a == GLASS_COAST) {
-        coastScene(g);
+        coastScene(g), warmRock(g);
         workScene(g);
     } else if (a == TIDE_CAVES)
         caveScene(g);
@@ -777,6 +780,10 @@ void scene(Game *g) {
         callScene(g);
     else if (a == TREASURE_HALL)
         treasureScene(g);
+    else if (a == BIG_ROOM)
+        bigRoomScene(g);
+    else if (a == BACK_YARD)
+        backYardScene(g);
     else if (ownRoom(a))
         annexScene(g);
     else if (a == BRIAR) {
